@@ -15,7 +15,7 @@ use std::sync::Arc;
 const LH: &str = "Liliana, the Last Hope";
 
 fn board() -> Game {
-    table(&["emet_selch", "sheoldred", "gix"])
+    table(&["emet_selch_retired", "sheoldred", "gix"])
 }
 
 fn human(g: &mut Game, pick: &'static str) {

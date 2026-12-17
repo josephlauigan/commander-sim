@@ -9,7 +9,7 @@ use sim_core::state::{CopyExc, Ctx, Step};
 use std::sync::{Arc, Mutex};
 
 fn tbl() -> Game {
-    table(&["emiel", "emet_selch"])
+    table(&["emiel", "emet_selch_retired"])
 }
 
 fn person(g: &mut Game, f: impl Fn(&Request) -> Answer + Send + 'static) -> Arc<ScriptHuman> {

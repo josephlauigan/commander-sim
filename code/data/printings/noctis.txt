@@ -1,54 +1,69 @@
+1 Alpharael, Dreaming Acolyte (eoe) 212
 1 An Offer You Can't Refuse (fdn) 311
-1 Animate Dead (soc) 207
-1 Arcane Signet (slz) 215
-1 Ashnod's Altar (cmm) 368
+1 Arcane Denial (all) 22a
+1 Arcane Signet (msc) 191
 1 Baleful Strix (blc) 86
-1 Bitter Triumph (sch) 42
-1 Butcher of Malakir (clb) 741
-1 Cabal Coffers (mh2) 325
-1 Chainer's Edict (wc02) cr57
+1 Barrin, Master Wizard (usg) 63
+1 Bitter Triumph (soa) 26
+1 Bolas's Citadel (plg21) 3
+1 Brainstorm (5ed) 76
 1 Coalition Relic (dmc) 180
-1 Command Tower (sld) 1697
-1 Conjurer's Closet (inr) 321
+1 Command Tower (scd) 297
 1 Counterspell (wc00) tvdl61b
-1 Demonic Tutor (sta) 90
-1 Diabolic Edict (tmp) 128
-1 Dictate of Erebos (plst) JOU-65
+1 Cut Down (dmu) 432
+1 Damnation (2x2) 353
+1 Deadly Dispute (sld) 2091
+1 Diabolic Tutor (sld) 1592
+1 Dimir Signet (rav) 260
+1 Dismember (tsr) 322
 1 Drowned Catacomb (trc) 525
+1 Emet-Selch of the Third Seat (fic) 473
 1 Entomb (dmr) 304
-1 Fact or Fiction (cmm) 631
-1 Fleshbag Marauder (cmr) 648
-1 Grave Pact (cmm) 639
-1 Grave Titan (sld) 223
+1 Exsanguinate (cmm) 638
+1 Extinguish the Light (j25) 438
+1 Fact or Fiction (dmr) 283
+1 Fatal Push (fca) 9
+1 Feed the Swarm (soa) 29
+1 Forbidden Alchemy (isd) 55
+1 Glacial Fortress (msc) 248
+1 Go for the Throat (fdc) 100
+1 Hallowed Fountain (trk) 286
 1 Impulse (vis) 34
-1 Infernal Grasp (mar) 18
-1 Innocent Blood (ody) 145
-6 Island (mdd) 294
-1 Liliana of the Veil (pdmu) 97p
-1 Liliana's Triumph (war) 98
-1 Lotho, Corrupt Shirriff (hoc) 34
+1 Intuition (tmp) 70
+3 Island (3ed) 297
 1 Mana Confluence (sld) 1012a
 1 Mana Drain (2x2) 348
-1 Massacre Wurm (m21) 316
+1 Marauding Blight-Priest (znr) 112
+1 Meteor Golem (sld) 285
 1 Mind Stone (mbc) 76
-1 Mox Tantalite (sld) 1073
-1 Orcish Bowmasters (hoc) 19
-1 Path of Ancestry (p30a) 25
-1 Phyrexian Delver (inv) 115
+1 Mindbreak Trap (mar) 11
+1 Morphic Pool (trc) 540
+1 Mystic Sanctuary (eld) 247
+1 Night's Whisper (ema) 100
+1 Path of Ancestry (fic) 411
 1 Phyrexian Metamorph (2xm) 341
-1 Plaguecrafter (grn) 82
-1 Priest of Forgotten Gods (rvr) 90
-1 Reanimate (fic) 282
-1 Sheoldred's Edict (one) 108
-1 Snuff Out (mb2) 187
-1 Sol Ring (fic) 357
+6 Plains (mdd) 292
+1 Polluted Delta (mh3) 224
+1 Raffine's Tower (snc) 292
+1 Rewrite Regrets (fra) 62
+1 Sauron, the Necromancer (ltr) 310
+1 Scalding Tarn (mh2) 439
+1 Sheoldred, the Apocalypse (dmu) 436
+1 Skullclamp (sld) 1663
+1 Snapcaster Mage (inr) 478
+1 Sol Ring (slz) 356
+1 Solemn Simulacrum (m21) 319
 1 Spire of Industry (brc) 203
-1 Stroke of Genius (moc) 238
-8 Swamp (mdd) 296
-1 Talisman of Dominance (mrd) 253
-1 Tergrid, God of Fright // Tergrid's Lantern (khm) 307
-1 Toxic Deluge (mh3) 412
+1 Sunken Hollow (trc) 564
+7 Swamp (3ed) 300
+1 Swords to Plowshares (ice) 54
+1 Talisman of Dominance (mic) 164
+1 Toxic Deluge (2xm) 345
+1 Treno, Dark City (fin) 290
 1 Underground River (wc98) bs362
-1 Urborg, Tomb of Yawgmoth (ltc) 375
-1 Varragoth, Bloodsky Sire (fca) 37
+1 Unearth (ulg) 72
+1 Unmarked Grave (mh2) 106
+1 Vohar, Vodalian Desecrator (dmu) 226
 1 Watery Grave (rvr) 301
+1 Wayfarer's Bauble (plst) 5DN-165
+1 Yawgmoth's Will (usg) 171

@@ -1058,10 +1058,6 @@ const UNPROBED: &[(&str, &str)] = &[
         "found 2026-12-14 (JD put it in the Garth list): Approximate (tag only): its dies trigger did not fire in the driven moments; cause not investigated, open for JD (not accepted)",
     ),
     (
-        "emet_selch: Professor Onyx",
-        "found 2026-12-13 (JD put it in the Emet-Selch list): Partial: her -8 (each opponent may discard a card or lose 3 life, repeated) is not modelled and the driven moments never fire it; cause not investigated, open for JD (not accepted).",
-    ),
-    (
         "noctis: Cryogen Relic",
         "found 2026-12-13 (JD put it in the Noctis list): the sacrifice ability ({1}{U}, stun counter on an opposing tapped creature) did not fire in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
@@ -1074,7 +1070,7 @@ const UNPROBED: &[(&str, &str)] = &[
         "the upkeep return needs Harnessed; the driven moments never harness the stone (common::soul_stone_upkeep asks a person when harnessed); PT-unprobed (documents/engine-limits.md, open)",
     ),
     (
-        "noctis: Varragoth, Bloodsky Sire",
+        "lurrus: Varragoth, Bloodsky Sire",
         "Partial, body only: Boast is unmodelled, and the driven moments do not attack; PA-varragoth and PT-unprobed (documents/engine-limits.md, open)",
     ),
     (
@@ -1174,7 +1170,6 @@ const UNPROBED: &[(&str, &str)] = &[
         "ulamog: Ulamog, the Infinite Gyre",
         "not modelled yet: a body-only record with its cast trigger (destroy target permanent), annihilator 4 and graveyard shuffle unparsed, so the driven moments never offer them (the Karn engine work adds them)",
     ),
-    ("emet_selch: Ob Nixilis, the Hate-Twisted", "Partial: the ping on each opponent's draw is unparsed, so no trigger fires in the driven moments (CM-obnixilis)"),
     ("scion: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),
     (
         "emiel: The Mind Stone",

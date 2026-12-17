@@ -24,8 +24,7 @@ macro_rules! rust_srv {
 }
 
 fn images_event(c: &mut Client, images: bool) -> (Vec<serde_json::Value>, serde_json::Value) {
-    let r =
-        c.post("/api/new", json!({"deck": "emet_selch", "tier": "t2", "seed": 5, "ai": "adaptive", "images": images}));
+    let r = c.post("/api/new", json!({"deck": "noctis", "tier": "t2", "seed": 5, "ai": "adaptive", "images": images}));
     assert_eq!(r.status, 200, "{}", String::from_utf8_lossy(&r.body));
     let mut evs = c.stream(0, None).until(120, |e| e["kind"] == "images");
     let img = evs.pop().unwrap();
@@ -65,12 +64,12 @@ fn test_cards_tokens_and_progress() {
     // progress: loading events count up to the total
     let last = loading.iter().rev().find(|e| e["kind"] == "loading").expect("loading events");
     assert_eq!(last["done"], last["total"]);
-    // your deck's own printings (data/printings/emet_selch.txt): every copy by set and collector number
-    let own = img["printed"]["emet_selch"].as_object().expect("Emet-Selch's printings");
+    // your deck's own printings (data/printings/noctis.txt): every copy by set and collector number
+    let own = img["printed"]["noctis"].as_object().expect("Noctis's printings");
     let swamps = own["Swamp"].as_array().expect("Swamp copies");
-    assert_eq!(swamps.len(), 11); // 10 Swamp (3ed 300) and 1 Swamp (mdd 296), in the file's order (the 2026-12-13 list has one more Swamp)
+    assert_eq!(swamps.len(), 7); // 7 Swamp (3ed 300), in the 2026-12-17 list's file order
     assert!(swamps[0][0].as_str().unwrap().starts_with("print-3ed-"), "{swamps:?}");
-    assert!(swamps[10][0].as_str().unwrap().starts_with("print-mdd-"), "{swamps:?}");
+    assert!(swamps[6][0].as_str().unwrap().starts_with("print-3ed-"), "{swamps:?}");
     let f = own["Arcane Signet"][0][0].as_str().unwrap();
     assert_eq!(c.get(&format!("/images/{f}")).status, 200);
     c.quit();

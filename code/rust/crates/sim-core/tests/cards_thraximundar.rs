@@ -19,7 +19,7 @@ mod thraximundar_tests {
 
     /// P0 plays the emet_selch deck (UB) with Thraximundar on the battlefield; P1 and P2 have empty boards
     fn tbl() -> (Game, PermId) {
-        let mut g = table(&["emet_selch", "yshtola", "sauron"]);
+        let mut g = table(&["emet_selch_retired", "yshtola", "sauron"]);
         set_commander(&mut g, P0, THRAX);
         let cmd = g.player(P0).cmd;
         assert!(cast::cast_card(&mut g, P0, cmd, "cmd", Ctx::default()).unwrap());
@@ -294,7 +294,7 @@ mod thraximundar_tests {
 
     #[test]
     fn cast_from_the_command_zone_costs_seven_then_two_more_each_time() {
-        let mut g = table(&["emet_selch", "yshtola", "sauron"]);
+        let mut g = table(&["emet_selch_retired", "yshtola", "sauron"]);
         set_commander(&mut g, P0, THRAX);
         let cmd = g.player(P0).cmd;
         assert_eq!(g.db.get(cmd).name.as_ref(), THRAX);
@@ -334,7 +334,7 @@ mod thraximundar_tests {
     }
 
     fn board_with_mikaeus_and_cast_commander() -> Game {
-        let mut g = table(&["emet_selch", "yshtola", "sauron"]);
+        let mut g = table(&["emet_selch_retired", "yshtola", "sauron"]);
         set_commander(&mut g, P0, THRAX);
         perm(&mut g, P0, MIKAEUS);
         for n in ["Island", "Swamp", "Mountain"] {
@@ -374,7 +374,7 @@ mod thraximundar_tests {
 
     #[test]
     fn without_mikaeus_a_dying_commander_goes_to_the_command_zone() {
-        let mut g = table(&["emet_selch", "yshtola", "sauron"]);
+        let mut g = table(&["emet_selch_retired", "yshtola", "sauron"]);
         set_commander(&mut g, P0, THRAX);
         for n in ["Island", "Swamp", "Mountain"] {
             lands(&mut g, P0, n, 1, false);
@@ -393,7 +393,7 @@ mod thraximundar_tests {
     fn first_cast(seed: u64, rounds: u32) -> Option<(u32, usize, i32)> {
         use sim_core::settings::{AiMode, Profile, Settings};
         let db = db();
-        let mut me = seat_spec("emet_selch");
+        let mut me = seat_spec("emet_selch_retired");
         me.commander = db.id(THRAX).unwrap();
         // Pin the former three-colour list: the live deck now has no red mana sources.
         me.ident = sim_core::cards::Colors::from_letters("UBR");
@@ -437,7 +437,7 @@ mod thraximundar_tests {
     /// Phaeron sentence as an enters-with-tokens clause.
     #[test]
     fn imotekh_the_stormlord_makes_no_tokens_as_it_enters() {
-        let mut g = table(&["noctis", "bontu", "ulamog"]);
+        let mut g = table(&["noctis_retired", "bontu", "ulamog"]);
         let before = g.player(P0).perms.len();
         let imotekh = perm(&mut g, P0, "Imotekh the Stormlord");
         assert!(g.perm(imotekh).on_bf && !g.perm(imotekh).token);

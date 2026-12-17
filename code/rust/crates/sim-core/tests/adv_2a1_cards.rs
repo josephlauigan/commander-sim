@@ -20,7 +20,7 @@ const KEEPER: &str = "Keeper of the Accord";
 const RITES: &str = "Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun";
 
 fn game(stack: bool) -> Game {
-    let mut g = table(&["gix", "sheoldred", "emet_selch"]);
+    let mut g = table(&["gix", "sheoldred", "emet_selch_retired"]);
     g.registry = Arc::new(sim_core::impls::registry(&g.db).unwrap());
     for p in &mut g.players {
         p.hand.clear();

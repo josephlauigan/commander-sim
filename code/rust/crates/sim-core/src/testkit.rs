@@ -253,6 +253,21 @@ fn retired_decks() -> Vec<RawDeck> {
                 include_str!("../../../../../decklists/pool/retired/tymna-thrasios-artifact-combo.md"),
             )
         },
+        // Reworked 2026-12-17: preserve the original lists for card-code regression tests.
+        listed(
+            "emet_selch_retired",
+            "Emet-Selch",
+            "Emet-Selch of the Third Seat",
+            "UB",
+            include_str!("../../../../../decklists/pool/retired/emet_selch_spells_retired.md"),
+        ),
+        listed(
+            "noctis_retired",
+            "Noctis",
+            "Noctis, Prince of Lucis",
+            "WUB",
+            include_str!("../../../../../decklists/pool/retired/noctis_edicts_retired.md"),
+        ),
         // --- ghave: JD's Seph/Atraxa deck, retired 2026-10-30 (Ghave took its seat): the tests of its card code
         // (the loops in impls::mine, the reanimation spells, Sephiroth's cards) still seat it with its real list
         listed(

@@ -19,7 +19,7 @@
 1 Corpse Dance (tmp) 116
 1 Crypt Ghast (rvr) 322
 1 Dark Confidant (rav) 81
-1 Dark Ritual (sta) 89
+1 Dark Ritual (3ed) 99
 1 Deadly Rollick (cmm) 695
 1 Demonic Tutor (cmm) 696
 1 Eldrazi Monument (sld) 603
@@ -64,7 +64,7 @@
 1 Sorin, Imperious Bloodlord (sld) 1244
 23 Swamp (mdd) 296
 1 Takenuma, Abandoned Mire (neo) 416
-1 Terror (dmr) 103
+1 Lash of the Balrog (ltr) 408
 1 The Soul Stone (spm) 66
 1 Tombstone Stairwell (mir) 149
 1 Urborg, Tomb of Yawgmoth (ltc) 375

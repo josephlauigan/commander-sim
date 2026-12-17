@@ -314,9 +314,9 @@ fn validate_covers_each_of_your_decks_under_its_own_format() {
         [
             ("arzakon", "commander"),
             ("bontu", "commander"),
-            ("emet_selch", "commander"),
             ("emiel", "commander"),
             ("karn_reforged", "commander"),
+            ("lurrus", "commander"),
             ("noctis", "commander"),
             ("scion", "commander"),
             ("tymna_esior", "commander"),

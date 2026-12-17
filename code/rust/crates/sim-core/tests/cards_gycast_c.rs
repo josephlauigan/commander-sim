@@ -8,7 +8,7 @@ use play_common::*;
 use sim_core::engine::{gycast, life, stack, zones};
 use sim_core::ids::{CardId, PermId};
 use sim_core::settings::Profile;
-use sim_core::state::{Ctx, Step, StackItem, StackKind};
+use sim_core::state::{Ctx, StackItem, StackKind, Step};
 use std::sync::Arc;
 
 const EMET: &str = "Emet-Selch of the Third Seat";
@@ -17,11 +17,11 @@ const STRIP: &str = "Bösium Strip";
 /// P0 (the emet_selch seat) answers on P1's turn; every seat's counter threshold is far below any spell's importance, so a
 /// counterspell the AI can cast against a spell it was shown is cast
 fn game() -> Game {
-    let mut g = table(&["emet_selch", "seph"]);
+    let mut g = table(&["emet_selch_retired", "seph"]);
     let mut s = (*g.settings).clone();
     s.profile = Profile::Loose;
     s.cthresh_default = -50;
-    s.cthresh.insert("emet_selch".into(), -50);
+    s.cthresh.insert("emet_selch_retired".into(), -50);
     s.cthresh.insert("seph".into(), -50);
     g.settings = Arc::new(s);
     g.active = Some(P1);

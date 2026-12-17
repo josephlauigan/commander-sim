@@ -12,10 +12,10 @@ use std::path::{Path, PathBuf};
 /// your decks: key -> (owner folder in decklists/, file), as deck_files.FILES
 pub const FILES: [(&str, &str, &str); 9] = [
     ("ulamog", "JD", "ulamog_eldrazi.md"),
-    ("emet_selch", "JD", "emet_selch_spells.md"),
+    ("noctis", "JD", "noctis_artifact_recursion.md"),
     ("tymna_esior", "JD", "tymna_esior_replenish.md"),
     ("scion", "JD", "scion_dragons.md"),
-    ("noctis", "JD", "noctis_artifact_recursion.md"),
+    ("lurrus", "JD", "lurrus_sacrifice_lock.md"),
     ("karn_reforged", "JD", "karn_reforged_ramp.md"),
     ("emiel", "JD", "emiel_tokens.md"),
     ("bontu", "JD", "bontu_aristocrats.md"),
@@ -23,17 +23,8 @@ pub const FILES: [(&str, &str, &str); 9] = [
 ];
 
 /// compare.KEYS / poolmode.MINE: your decks, in the order --all-decks runs them
-pub const MINE: [&str; 9] = [
-    "ulamog",
-    "emet_selch",
-    "tymna_esior",
-    "scion",
-    "noctis",
-    "karn_reforged",
-    "emiel",
-    "bontu",
-    "arzakon",
-];
+pub const MINE: [&str; 9] =
+    ["ulamog", "noctis", "tymna_esior", "scion", "lurrus", "karn_reforged", "emiel", "bontu", "arzakon"];
 
 pub const TIERS: [&str; 7] = ["t0", "t1", "t2", "t3", "t4", "t5", "t6"];
 
@@ -229,7 +220,12 @@ pub fn refused_key(key: &str) -> Option<&'static str> {
         "tymna_thrasios" => Some("deck key tymna_thrasios was renamed to tymna_esior; use --deck tymna_esior"),
         "mikaeus" => Some("deck key mikaeus was renamed to bontu; use --deck bontu"),
         "garth" => Some("deck key garth was renamed to arzakon; use --deck arzakon"),
-        "thraximundar" => Some("deck key thraximundar was renamed to noctis; use --deck noctis"),
+        "emet_selch" => Some(
+            "deck key emet_selch was renamed to noctis on 2026-12-17 (the deck's commander is now Noctis, Prince of Lucis); use --deck noctis",
+        ),
+        "thraximundar" => Some(
+            "deck key thraximundar was renamed to noctis on 2026-12-16 and to lurrus on 2026-12-17; use --deck lurrus",
+        ),
         _ => None,
     }
 }
@@ -251,11 +247,15 @@ mod tests {
         assert!(refused_key("urdragon").unwrap().contains("use --deck scion"));
         assert!(refused_key("mikaeus").unwrap().contains("use --deck bontu"));
         assert!(refused_key("garth").unwrap().contains("use --deck arzakon"));
-        assert!(refused_key("thraximundar").unwrap().contains("use --deck noctis"));
+        assert!(refused_key("thraximundar").unwrap().contains("use --deck lurrus"));
         assert_eq!(refused_key("arzakon"), None);
+        assert_eq!(refused_key("lurrus"), None);
+        assert!(refused_key("emet_selch").unwrap().contains("use --deck noctis"));
         assert_eq!(refused_key("noctis"), None);
         assert_eq!(refused_key("bontu"), None);
         assert_eq!(refused_key("tymna_thrasios_retired"), None);
+        assert_eq!(refused_key("emet_selch_retired"), None);
+        assert_eq!(refused_key("noctis_retired"), None);
         assert_eq!(refused_key("tymna_esior"), None);
     }
 

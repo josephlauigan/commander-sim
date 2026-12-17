@@ -12,7 +12,7 @@ use sim_core::impls::lili_last_hope as lh;
 use sim_core::state::Step;
 
 fn board() -> (Game, PermId) {
-    let mut g = table(&["emet_selch", "sheoldred", "gix"]);
+    let mut g = table(&["emet_selch_retired", "sheoldred", "gix"]);
     g.step = Step::Main1;
     let t = perm(&mut g, P0, "Grave Titan"); // 6/6, P0's, so the caster never matters to who owns it
     (g, t)

@@ -29,7 +29,7 @@ fn disturb(g: &mut Game, src: Src, _: PlayerId) -> Res {
     Ok(())
 }
 fn game(stack: bool, full: bool) -> Game {
-    let mut g = table(&["gix", "sheoldred", "emet_selch"]);
+    let mut g = table(&["gix", "sheoldred", "emet_selch_retired"]);
     for q in &mut g.players {
         q.hand.clear();
     }

@@ -87,7 +87,7 @@ fn clean_hook(g: &mut Game, src: Src, _p: PlayerId) -> Res {
 /// trigger; otherwise the fast path probes all but the one that resolves first.
 fn audited(d: Dirt, stack: bool) -> ProbeAudit {
     set_dirt(d);
-    let mut g = table(&["gix", "sheoldred", "emet_selch"]);
+    let mut g = table(&["gix", "sheoldred", "emet_selch_retired"]);
     let mut r = sim_core::impls::registry(&g.db).unwrap();
     // all three are marked `checks_on_trigger`: the fast path probes only the hooks with an intervening "if"
     for (name, f) in [(WALL, dirty_hook as sim_core::hooks::PlayerFn), (RING, clean_hook), (SIGNET, clean_hook)] {

@@ -18,7 +18,7 @@ const LH: &str = "Liliana, the Last Hope";
 const LILI: &str = "Liliana the Repentant";
 
 fn board() -> Game {
-    let mut g = table(&["emet_selch", "sheoldred"]);
+    let mut g = table(&["emet_selch_retired", "sheoldred"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g
@@ -236,7 +236,7 @@ fn shrink_lasts_until_the_departed_casters_next_turn_would_begin() {
 
 #[test]
 fn shrink_by_a_caster_at_seat_one_lasts_until_its_seat_comes_round_again() {
-    let mut g = table(&["emet_selch", "sheoldred", "gix"]);
+    let mut g = table(&["emet_selch_retired", "sheoldred", "gix"]);
     g.step = Step::Main1;
     let t = perm(&mut g, P0, "Serra Angel");
     lh::pt_until_next_turn(&mut g, P1, t, -2, -1);

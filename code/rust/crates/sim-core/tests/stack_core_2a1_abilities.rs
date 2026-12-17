@@ -36,7 +36,7 @@ fn watcher(g: &mut Game) -> Arc<Mutex<Vec<usize>>> {
 }
 
 fn table3(stack: bool, watch: bool) -> (Game, Arc<Mutex<Vec<usize>>>) {
-    let mut g = table(&["gix", "sheoldred", "emet_selch"]);
+    let mut g = table(&["gix", "sheoldred", "emet_selch_retired"]);
     for p in [P0, P1, P2] {
         g.player_mut(p).hand.clear();
     }

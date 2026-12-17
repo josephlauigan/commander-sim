@@ -325,18 +325,20 @@ mod tests {
 
     #[test]
     fn a_card_the_deck_ranks_positive_does_not() {
-        // Emet-Selch plays the generic policy and his plan file
+        // Noctis plays the generic policy.
         let s = sim();
-        let out = s.mine["emet_selch"]
+        let out = s.mine["noctis"]
             .iter()
-            .find(|c| *c != "Woe Strider" && *c != "Sol Ring" && s.engine.db.id(c).is_some_and(|i| !s.engine.db.get(i).land))
+            .find(|c| {
+                *c != "Woe Strider" && *c != "Sol Ring" && s.engine.db.id(c).is_some_and(|i| !s.engine.db.get(i).land)
+            })
             .unwrap()
             .clone();
-        // Woe Strider: his plan file ranks it (a `[[prio]]` rule, which the generic policy reads), so no warning
-        let strider = rules(&s, "emet_selch", &out, "Woe Strider", "t3");
+        // Woe Strider and Sol Ring rank positively under the generic policy, so no warning.
+        let strider = rules(&s, "noctis", &out, "Woe Strider", "t3");
         assert!(!strider.warns() && strider.prio > 0 && !strider.deck_rule, "{strider:?}");
         assert!(strider.line().ends_with("(generic)"), "{}", strider.line());
-        let ring = rules(&s, "emet_selch", &out, "Sol Ring", "t3");
+        let ring = rules(&s, "noctis", &out, "Sol Ring", "t3");
         assert!(!ring.warns() && ring.prio > 0 && !ring.deck_rule, "{ring:?}");
         assert!(ring.line().ends_with("(generic)"));
     }

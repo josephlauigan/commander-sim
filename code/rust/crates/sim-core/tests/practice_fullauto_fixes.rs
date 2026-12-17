@@ -9,7 +9,7 @@ use sim_core::engine::{pool::Kind, stack};
 use std::sync::{Arc, Mutex};
 
 fn game() -> Game {
-    let mut g = table(&["noctis", "bontu", "ulamog"]);
+    let mut g = table(&["noctis_retired", "bontu", "ulamog"]);
     let mut settings = (*g.settings).clone();
     settings.profile = sim_core::settings::Profile::Loose;
     g.settings = Arc::new(settings);

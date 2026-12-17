@@ -13,7 +13,7 @@ const UNSUMMON: &str = "Unsummon";
 
 /// P0 plays the emet_selch deck (UB); P1 is Y'shtola's, P2 Sauron's
 fn tbl() -> Game {
-    table(&["emet_selch", "yshtola", "sauron"])
+    table(&["emet_selch_retired", "yshtola", "sauron"])
 }
 
 /// P0 casts Unsummon on m (the payment is done; it goes through the spell machinery)

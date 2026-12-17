@@ -25,7 +25,7 @@ mod thraximundar_marchesa_tests {
 
     /// P0 plays the emet_selch deck's seat, with a log kept
     fn tbl() -> Game {
-        let mut g = table(&["emet_selch", "yshtola", "sauron"]);
+        let mut g = table(&["emet_selch_retired", "yshtola", "sauron"]);
         g.log = Some(vec![]);
         g
     }

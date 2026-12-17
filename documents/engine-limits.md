@@ -1,7 +1,7 @@
 # Engine limits ledger
 
 One bullet for each known engine limit, ticket and practice gap that reaches one of JD's eight decks (scion, ulamog,
-emiel, tymna_esior, noctis, karn_reforged, bontu, emet_selch), or is listed in the last section because it reaches
+emiel, tymna_esior, lurrus, karn_reforged, bontu, noctis), or is listed in the last section because it reaches
 none of them. Built from origin/main at 05dc666f on 2026-12-06, the probe lists and ignored tests in
 `code/rust/crates/sim-core/tests`, each deck's `documents/audit/<deck>/FINDINGS.md`, `documents/engine-support.md`, and the unmerged branches
 named below. This file is the place to add or change a line the day a limit is accepted, proposed or fixed (during a batch of engine PRs, in the docs-sync PR: see "Engine PRs leave the shared docs to one docs sync" in `CLAUDE.md` and `AGENTS.md`).
@@ -9,8 +9,8 @@ named below. This file is the place to add or change a line the day a limit is a
 **2026-12-11 reshuffle.** The keys sheoldred, gix and karn_gilded left `my_decks.toml` (retired test seats now: their lists, plan files and FINDINGS are kept) and ulamog, thraximundar and bontu (`mikaeus` until 2026-12-11 later) took their places. In the entries below a retired key still names the retired seat. Entries were not re-audited card by card for the new keys: where an entry names a card that now sits in ulamog, thraximundar or mikaeus, the new deck reaches it too (Mikaeus's list holds the Gix engine, the sacrifice and drain package and Recurring Nightmare; Thraximundar's holds the edicts, Grave Pact, Tergrid and Hexing Squelcher; Ulamog's holds the Eldrazi, Urza lands and Karn Liberated). A card-by-card remap of the "Decks:" fields is a follow-up.
 
 Reach rule (used for every "Decks:" entry): a limit reaches a deck if the card or rule is in that deck's own list, or in a pool deck
-(`code/data/decks.json` `pool`) that the deck plays against at one of its own tiers (`code/data/my_decks.toml`; emet_selch and
-noctis t3-t4, karn_reforged, emiel, ulamog and bontu t4-t5, tymna_esior t5-t6, scion t5). A pool deck's card reaches by the
+(`code/data/decks.json` `pool`) that the deck plays against at one of its own tiers (`code/data/my_decks.toml`; noctis and
+lurrus t3-t4, karn_reforged, emiel, ulamog and bontu t4-t5, tymna_esior t5-t6, scion t5). A pool deck's card reaches by the
 second route is written "as an opponent at tN". A limit is in the last section only if neither route reaches any of the eight.
 The 2026-12-06 audit of the entries that moved decks recorded the moved decks and, where it checked, the opponent routes; an "as an opponent" note on such an entry is not a complete list of the decks that route reaches.
 
@@ -77,7 +77,7 @@ person activation):
   person can use none of her loyalty abilities. Decks: gix (Partial on main). Status: fixed in PR #456
   (a card-code walker with a person's choices; Full). Source:
   `practice_ability_probe.rs:224`.
-- PA-varragoth - Varragoth, Bloodsky Sire: body-only record, so the Boast tutor is not offered. Decks: noctis (Partial; in for Diabolic Tutor 2026-12-11 later; it was in the retired gix box). Status: open;
+- PA-varragoth - Varragoth, Bloodsky Sire: body-only record, so the Boast tutor is not offered. Decks: lurrus (Partial; in for Diabolic Tutor 2026-12-11 later; it was in the retired gix box). Status: open;
   ticket (plan item 3a). Source: `practice_ability_probe.rs:225`.
 
 Triggers where the AI chooses for the person (`practice_trigger_probe.rs` TO_FIX, lines 1010-1016):
@@ -108,7 +108,7 @@ Other practice gaps:
   `agent_for` is checked, so under an opposing Opposition Agent the person keeps the card the Agent should take; the AI path honours
   it. Decks: emet_selch (Unmarked Grave), scion (Entomb), at the t4 and t5 tables that hold the Agent. Status:
   accepted by JD 2026-12-02 (Liliana package, limit L9 of the Repentant note); plan item 2d proposes a fix. Source:
-  `engine/tutors.rs:104-122`, `engine/zones.rs:2183-2190,2343-2349`; `adv_stage2_piles.rs:112`; documents/audit/emet_selch/FINDINGS.md:209.
+  `engine/tutors.rs:104-122`, `engine/zones.rs:2183-2190,2343-2349`; `adv_stage2_piles.rs:112`; documents/audit/noctis/FINDINGS.md:222.
 - PX-cancel - "cancel" ends the session and `yes_no` falls back to "yes" after five invalid answers, so cancel is not "no" on an
   optional prompt. Decks: all eight. Status: spec given by JD 2026-12-06 ("cancel" on an optional prompt declines the optional choice;
   mandatory choices keep asking); build in plan step 2d after an Opus spec check. Source: `human/choices.rs:110,122,431`;
@@ -126,7 +126,7 @@ Other practice gaps:
 - PX-braids - a person who is the chapter III target of Braids's Frightful Return is made to sacrifice whenever any eligible
   permanent exists; the "lose 2 life and the controller draws" branch is not offered. Decks: emet_selch. Status: open (in the guide
   and engine-support; the person's other Braids choices were fixed in #434). Source: documents/engine-support.md (Emet-Selch);
-  documents/audit/emet_selch/FINDINGS.md:156.
+  documents/audit/noctis/FINDINGS.md:169.
 - PX-necro - a person's practice Necropotence offers the whole life total, is refused under a life or ability lock, and checks for a
   loss before exiling. Decks: gix, tymna_esior. Status: accepted by JD 2026-12-04 ("accept all the limits", #437). Source:
   documents/audit/tymna_esior/FINDINGS.md:476 (reads "Named limits, for JD"); memory tymna-thrasios-novel-wins-2026-12-04.md:14 (the acceptance).
@@ -310,22 +310,22 @@ Death, leaving play and replacement effects:
   Source: /tmp/handoff/engine-plan-opus-brief.md:33.
 - RIP-MILL - `zones::mill` and discards put cards into the graveyard under Rest in Peace (no `repl::no_graveyard` check), so Tergrid
   can take a card discarded under it at gix t5 against Zur, and Liliana the Repentant's mills see cards the real game exiles. Decks:
-  gix (t5 table), emet_selch (LIL-L7). Status: ticket (Karn engine PR graveyard step). Source: documents/audit/emet_selch/FINDINGS.md:207,211;
+  gix (t5 table), emet_selch (LIL-L7). Status: ticket (Karn engine PR graveyard step). Source: documents/audit/noctis/FINDINGS.md:220,224;
   /tmp/handoff/opus-pr3-final.md:361-364.
 - RIP-SAC - Rest in Peace and Hushbringer drop the sacrifice event for every card that listens to it on the death path (Mirkwood Bats
   misses its drain). Decks: gix (Mirkwood Bats, moved from emet_selch 2026-12-06), emet_selch (as an opponent at t3 and t4: Mirkwood Bats in korvold-jund-sacrifice and prosper-rakdos-exile-treasure). Status: accepted by JD 2026-12-02 (named L3 of the Thraximundar note) and 2026-11-30 (Bats).
-  Source: documents/audit/emet_selch/FINDINGS.md:241,337-338; `adv_thraximundar.rs:94,105,462,474`.
+  Source: documents/audit/noctis/FINDINGS.md:254,350-351; `adv_thraximundar.rs:94,105,462,474`.
 - LIFE-DMG - some "loses life" triggers are treated as damage, so damage prevention and Phyrexian Unlife wrongly apply (Marionette
   Apprentice among them; Tinybones fixed in PR3). Decks: emet_selch. Status: ticket (a short census-and-fix PR). Source:
   /tmp/handoff/opus-pr3-final.md:365-368.
 - MIK-CMD - Mikaeus's undying on a commander: a destroy wipe that kills Mikaeus first loses the undying; the return overwrites Doubling
   Season and Solemnity effects; a borrowed commander cannot use that player's Mikaeus; the AI cannot undie it a second time; a person
   is not offered the command-zone choice. Decks: gix (Mikaeus, the Unhallowed, moved from emet_selch 2026-12-06; the commander is now Gix). Status: accepted by JD 2026-12-02 (named
-  for Thraximundar; same path, JD has not re-confirmed for Emet-Selch). Source: documents/audit/emet_selch/FINDINGS.md:238-246;
+  for Thraximundar; same path, JD has not re-confirmed for Emet-Selch). Source: documents/audit/noctis/FINDINGS.md:251-259;
   `adv_thraximundar.rs:72,130,142,166,178,190,548,630`.
 - CMD-RETURN - a graveyard-exile effect (Bojuka Bog) before the end step strands a commander in exile with no command-zone choice, and
   a commander that returns and dies again before the same end step can be returned again. Decks: emet_selch. Status: open
-  (named in the findings, no acceptance recorded). Source: documents/audit/emet_selch/FINDINGS.md:476-478.
+  (named in the findings, no acceptance recorded). Source: documents/audit/noctis/FINDINGS.md:489-491.
 - GIX-L7 - a commander discarded from the hand always goes to the command zone (the owner may legally leave it in the graveyard);
   a discarded commander skips the graveyard (CR 903.9a). Decks: gix. Status: accepted by JD 2026-12-02. Source:
   documents/audit/gix/FINDINGS.md:48-49.
@@ -361,7 +361,7 @@ Casting, costs, mana:
   cannot select it; the printed life cost blocks the mana-only grant. A marked counterspell is never cast as a counter, and an X spell
   the AI casts from the graveyard has X = 0. Decks: emet_selch (Snapcaster Mage, Forbidden Alchemy). Status: open (three of the four
   ignored tests are on the AI and payment side; fixing moves emet_selch sims); plan item 2e. Source: `adv_snapcaster.rs:78,90,101,114`;
-  documents/audit/emet_selch/FINDINGS.md:86.
+  documents/audit/noctis/FINDINGS.md:99.
 - AETHER - Aetherflux Reservoir triggers only on instants and sorceries (`engine/cast.rs`), even for an ordinary paid cast. Decks:
   trostani. Status: ticket; plan item 2e. Source: `adv2_molecule_man.rs:182`.
 - GSZ - the generic creature tutor (Green Sun's Zenith) ends in the graveyard instead of shuffling back into the library. Decks:
@@ -389,7 +389,7 @@ Casting, costs, mana:
   Tidebinder or a 0-toughness token; L5 there is the Orc Army, not an F item); F3 and F4 are fixed on main and pass (`self_mill.rs:149-155`,
   `self_mill.rs:464-470`). Ticket: the stale `#[ignore = "F3..."]` and `"F4..."` attributes at `adv_liliana_repentant.rs:548,562`
   should be removed after a run confirms the two tests pass; test-only, for the next engine PR that touches self_mill. Source:
-  `adv_liliana_repentant.rs:216,299,548,562,702`; documents/audit/emet_selch/FINDINGS.md:198-209.
+  `adv_liliana_repentant.rs:216,299,548,562,702`; documents/audit/noctis/FINDINGS.md:211-222.
 - KUPKEEP - Karn's upkeep artifact counter misses Constructs (`DataKey::Artifact`). Decks: karn_reforged. Status: open; JD reserved
   this fix. Source: `cards_mycosynth_golem.rs:156`.
 - HYDRA-DATA - Genesis Hydra is exported as 0/1 instead of 0/0, so every Hydra is X/(X+1) and survives a blink; the fix is one tag and
@@ -484,32 +484,32 @@ Emet-Selch engine limits (accepted):
   Syr Konrad's "creature card leaves your graveyard" clause; L5 a new Orc Army fires no enters event for other cards; L6 Tishana's
   Tidebinder silences other enters hooks; L7 mill ignores Rest in Peace; L8 a 0-toughness token gives no trigger; L9 a person's Unmarked
   Grave, Entomb or Buried Alive ignores Opposition Agent (see the practice-gaps section). Decks: emet_selch (Liliana the Repentant; the L1 Mikaeus and Yawgmoth examples and the L4 Syr Konrad clause moved to gix 2026-12-06 (Konrad left gix 2026-12-09), so those parts reach emet_selch only as an opponent's cards at t3: Yawgmoth, Thran Physician and Syr Konrad in korvold-jund-sacrifice; Mikaeus is in no t3 or t4 pool deck). Status: accepted by JD 2026-12-02 (L1-L9).
-  Tickets T1-T6 from Opus's final review follow the same numbers. Source: documents/audit/emet_selch/FINDINGS.md:200-216.
+  Tickets T1-T6 from Opus's final review follow the same numbers. Source: documents/audit/noctis/FINDINGS.md:213-229.
 - MON-M - Eldrazi Monument: M1 the sacrifice resolves after the controller's other upkeep triggers, M2 the Monument-aware reads are gated
   on a live Monument, M3 an AI Toxic Deluge still kills every creature, M4 the AI reads Ruinous Ultimatum as creature-only, M5 no
   in-response sacrifice, M6 damage does not accumulate, M7-M16 AI reads and gating (the Stairwell's AI reads only its own controller's
-  Monument). Decks: gix (moved from emet_selch 2026-12-06). Status: accepted by JD 2026-12-01 (M1-M16); carried over to the Bontu and Ulamog lists by JD 2026-12-12. Source: documents/audit/emet_selch/FINDINGS.md:256.
+  Monument). Decks: gix (moved from emet_selch 2026-12-06). Status: accepted by JD 2026-12-01 (M1-M16); carried over to the Bontu and Ulamog lists by JD 2026-12-12. Source: documents/audit/noctis/FINDINGS.md:269.
 - STW-L - Tombstone Stairwell: L1 the World rule is not modelled, L2 Tombspawn stay if their Stairwell's controller is eliminated, L3
   the two upkeep triggers always resolve tokens first, L4 the AI's in-response sacrifices happen as the end-step trigger resolves, L6
   the AI's danger reading counts opposing Tombspawn, L8 Divine Visitation's Angels, L9 token names in log lines, L10 every AI constant is
   provisional, L11 Marionette Apprentice's drain counts only in the Stairwell's value; U1 no end step when the active player is
   eliminated, U2 a person with too few lands makes Altar mana in the trigger window, U3 token hooks run as a player's tokens enter.
   Decks: gix (moved from emet_selch 2026-12-06). Status: accepted by JD 2026-12-01 for L1-L4, L9-L11 and U1-U3 (carried over to the Bontu list by JD 2026-12-12); L6 and L8 are not in that acceptance ("L1 to L4, L9 to L11"), so they
-  are open. Source: documents/audit/emet_selch/FINDINGS.md:273-285.
+  are open. Source: documents/audit/noctis/FINDINGS.md:286-298.
 - BATS - Mirkwood Bats: one drain per batch of tokens, Powerstone and land copies do not tell Bats, counter-token sacrifices and a Rest
   in Peace token sacrifice fire no sacrifice event, animated-land stand-ins read as tokens, artifact-enters listeners do not hear a
   Servo or Thopter made through `make_tokens`. Decks: gix (moved from emet_selch 2026-12-06), emet_selch (as an opponent at t3 and t4: Mirkwood Bats in korvold-jund-sacrifice and prosper-rakdos-exile-treasure). Status: accepted by JD 2026-11-30 (items marked ticket stay
   tickets: Pia Nalaar and Marvin tokens, Rest in Peace, animated lands, TokenCreated listeners). Source:
-  documents/audit/emet_selch/FINDINGS.md:333-342.
+  documents/audit/noctis/FINDINGS.md:346-355.
 - EM-altars - Goblin Bombardment (none in the deck) and the two Altars: both Altars' person mana goes through a response window (a mana
   ability should not use the stack). Decks: gix (Ashnod's Altar, Phyrexian Altar, moved from emet_selch 2026-12-06), emet_selch (as an opponent at t3: both Altars in korvold-jund-sacrifice). Status: accepted by JD 2026-11-30. Source:
-  documents/audit/emet_selch/FINDINGS.md:343.
+  documents/audit/noctis/FINDINGS.md:356.
 - EM-braids - Braids's Frightful Return: lore counters come at your upkeep, not after the draw; the AI's proliferate never adds a lore
   counter (a person's does); at chapter III the AI opponent gives up only a permanent of mana value 0 or 1. Decks: emet_selch. Status:
-  accepted by JD 2026-12-03 (the narrower wording). Source: documents/audit/emet_selch/FINDINGS.md:155-171; documents/engine-support.md.
+  accepted by JD 2026-12-03 (the narrower wording). Source: documents/audit/noctis/FINDINGS.md:168-184; documents/engine-support.md.
 - EM-yawgmoth - the Yawgmoth loop needs two nontoken undying creatures, as the rules do; a graveyard-exile effect before the end step
   strands a commander (CMD-RETURN). Decks: gix (Yawgmoth, Thran Physician and the undying creatures of Mikaeus, moved from emet_selch 2026-12-06), emet_selch (as an opponent at t3: Yawgmoth, Thran Physician in korvold-jund-sacrifice; the CMD-RETURN part through Bojuka Bog in its own list). Status: engine fix in #408 (merged); see CMD-RETURN for the open part.
-  Source: documents/audit/emet_selch/FINDINGS.md:467-480.
+  Source: documents/audit/noctis/FINDINGS.md:480-493.
 
 Karn Gilded and Karn Reforged engine facts:
 - KG-fire-crystal - The Fire Crystal: 14 named limits (animated land not a copy target, a token copy inherits a one-shot indestructible
@@ -580,16 +580,16 @@ sheoldred (9):
 - CM-priest-grant - proposed ticket: effects that make creatures tap for mana skip a creature only if it has a `Source::Perm` unit, so a Priest of Yawgmoth could also get a granted unit and tap twice (Rishkar impls/fixes.rs:649, the Elf grant impls/rules2.rs:943, Tyvar impls/t12_lathril.rs:655, Relic of Legends impls/mine.rs:4613, Trostani's sunblast_prio impls/trostani_misc.rs:171; Enduring Vitality is fixed). No owned list has both. Status: open; proposed, not accepted.
   `cardgen audit --mine`.
 
-emet_selch (15):
+emet_selch (15; the old Emet-Selch list, now the test seat `emet_selch_retired`):
 - CM-emet - Emet-Selch of the Third Seat (Partial): body only, so neither the {2} discount on spells cast from the graveyard nor the
   once-each-turn recast when an opponent loses life exists; a paired sim measures a commander that does nothing. Decks: emet_selch.
   Status: open; plan item 3a (parked, no build approved). Source: documents/engine-support.md (Emet-Selch);
-  documents/audit/emet_selch/FINDINGS.md:129.
+  documents/audit/noctis/FINDINGS.md:142.
 - CM-dralnu - Dralnu, Lich Lord (Partial): the damage-to-sacrifice replacement and the {T} flashback grant are not built. Decks:
-  emet_selch. Status: open; plan item 3a. Source: documents/audit/emet_selch/FINDINGS.md:84.
+  emet_selch. Status: open; plan item 3a. Source: documents/audit/noctis/FINDINGS.md:97.
 - CM-forbidden - Forbidden Alchemy (Approximate): regex-tagged draw and flashback; see the Snapcaster bullet for its flashback cost. Decks:
   emet_selch. Status: open. Source: `cardgen audit --mine`.
-- CM-dissection - Dissection Practice (Partial): the -1/-1 mode on up to one target creature is unparsed. Decks: emet_selch. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`.
+- CM-dissection - Dissection Practice (Partial): the -1/-1 mode on up to one target creature is unparsed. Decks: lurrus (moved from emet_selch 2026-12-17). Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`.
 - CM-drown - Drown in the Loch (Unmodeled): JD chose overrides 2026-12-07. The compiler had kept only an invented "exile every player's graveyard" mode; the override removes it (`dsl = []`), so the card now has no effect: the counter mode and the destroy mode (each limited by mana value against the cards in the spell controller's graveyard) are not built. Decks: emet_selch. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`; code/data/card_overrides.toml (override 2026-12-07).
 - CM-ebony - Ebony Charm (Partial): JD chose overrides 2026-12-07. Only the first mode (target opponent loses 1 life and you gain 1 life) is built; the graveyard mode (exile up to three target cards from a single graveyard) and fear are not. The compiled "exile every player's whole graveyard" mode was removed. Decks: emet_selch. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`; code/data/card_overrides.toml (override 2026-12-07).
 - CM-leechridden - Leechridden Swamp (Partial): the audit's land-utility label; the {B}, {T} drain (each opponent loses 1 life) is compiled and offered to the AI and a person, but its condition (two or more black permanents) is not compiled, and its use is unmeasured; it is one of the deck's enablers for Emet-Selch's trigger. Decks: emet_selch. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`; code/data/card_overrides.toml (paths_ok).
@@ -631,9 +631,9 @@ scion (1), ulamog (1), noctis (3), docs sync 2026-12-12 (all accepted by JD 2026
 - CM-noctis - Noctis, Prince of Lucis (Partial): body only; casting artifact spells from the graveyard for 3 life and the finality counter are not
   modelled. Decks: noctis (the commander since 2026-12-12). Status: accepted by JD 2026-12-12; no paired sim can measure the list until it is built. Source:
   `cardgen audit --mine`; PR #503.
-- CM-lurrus - Lurrus of the Dream-Den (Partial): body only; the once-a-turn recast of a permanent of mana value 2 or less and the companion clause are not modelled.
+- CM-lurrus - Lurrus of the Dream-Den (Partial in this ledger; `cardgen find` reports Full since 2026-12-17: recheck at the docs sync): body only; the once-a-turn recast of a permanent of mana value 2 or less and the companion clause are not modelled. Decks: lurrus (the commander since 2026-12-17).
   Decks: noctis (since 2026-12-12). Status: accepted by JD 2026-12-12. Source: `cardgen audit --mine`; PR #503.
-- CM-whip - Whip of Erebos (Partial): the engine's version returns the creature for good, with no haste and no end-step exile. Decks: noctis (since 2026-12-12).
+- CM-whip - Whip of Erebos (Partial): the engine's version returns the creature for good, with no haste and no end-step exile. Decks: lurrus (since 2026-12-12).
   Status: accepted by JD 2026-12-12. Source: `cardgen audit --mine`; PR #503.
 
 scion (3), karn_reforged (8), gix (6):
@@ -667,12 +667,12 @@ scion (3), karn_reforged (8), gix (6):
   `cardgen audit --mine`.
 - CM-lili-lh - Liliana, the Last Hope (Partial): the +1 and the -7 emblem are unparsed (PA-liliana-lh). Decks: gix. Status: fixed in PR #456
   (Full). Source: `cardgen audit --mine`.
-- CM-varragoth - Varragoth, Bloodsky Sire (Partial): body only; Boast is not built. Decks: noctis (in for Diabolic Tutor 2026-12-11 later; it was in the retired gix box). Status: open; plan item 3a. Source:
+- CM-varragoth - Varragoth, Bloodsky Sire (Partial): body only; Boast is not built. Decks: lurrus (in for Diabolic Tutor 2026-12-11 later; it was in the retired gix box). Status: open; plan item 3a. Source:
   documents/audit/gix/FINDINGS.md:235.
 - CM-monument - Eldrazi Monument (Approximate): the AI numbers are provisional; see MON-M. Decks: bontu and ulamog (gix is a retired seat; moved from emet_selch 2026-12-06). Status: accepted by JD
   2026-12-01 for the Gix list; carried over to the Bontu and Ulamog lists by JD 2026-12-12. Source: `cardgen audit --mine`.
 - CM-konrad - Syr Konrad, the Grim (Approximate): the "creature card leaves your graveyard" clause is not modelled, so undying returns,
-  Liliana's exhaust, Rewrite Regrets and Sauron's attack ping nothing (in the Gix deck the misses are undying returns, Liliana, the Last Hope's -2 and Reassembling Skeleton's return). Decks: noctis (in the Noctis list since 2026-12-12; he left gix 2026-12-09, for Recurring Nightmare; moved from emet_selch 2026-12-06); he is still in the pool decks teysa-orzhov-aristocrats (t1), meren-golgari-recursion (t2), korvold-jund-sacrifice (t3) and tergrid-mono-black-disruption (t3), none in the tiers of gix (t4-t5), and in the t3 pool that sheoldred and emet_selch face. Status: accepted by JD 2026-12-02 (LIL-L L4); carried over to the Noctis list by JD 2026-12-12.
+  Liliana's exhaust, Rewrite Regrets and Sauron's attack ping nothing (in the Gix deck the misses are undying returns, Liliana, the Last Hope's -2 and Reassembling Skeleton's return). Decks: lurrus (in the list since 2026-12-12, when it was the Noctis list; he left gix 2026-12-09, for Recurring Nightmare; moved from emet_selch 2026-12-06); he is still in the pool decks teysa-orzhov-aristocrats (t1), meren-golgari-recursion (t2), korvold-jund-sacrifice (t3) and tergrid-mono-black-disruption (t3), none in the tiers of gix (t4-t5), and in the t3 pool that sheoldred and emet_selch face. Status: accepted by JD 2026-12-02 (LIL-L L4); carried over to the Noctis list by JD 2026-12-12.
   Source: documents/engine-support.md (Gix).
 - CM-nightmare - FIXED in the Mikaeus recursion PR (Recurring Nightmare is Full; JD's Unmodeled acceptance is no longer needed; the card has left the Bontu deck and its house waiver is gone). Remove this line after merge. Original: a Scryfall stub record; the activated ability (sacrifice a creature, return the card to hand, return a creature card from the graveyard to the battlefield, sorcery timing) is unparsed, so the simulator never activates it and cannot find the infinite loop with Priest of Gix, Pawn of Ulamog and Ashnod's Altar. Decks: none in the live lists since 2026-12-11 (later): it left the Bontu deck (key mikaeus; moved there from gix 2026-12-11) when JD stopped wanting a banned card in it; the retired gix seat still has it. Status: accepted by JD 2026-12-09 for gix and for mikaeus 2026-12-11; no longer applies to a live deck. Source: documents/engine-support.md (Mikaeus).
 - CM-stairwell - Tombstone Stairwell (Approximate): the AI's cast and pay rules are provisional; see STW-L. Decks: bontu (gix is a retired seat; moved from emet_selch 2026-12-06). Status:
@@ -708,7 +708,7 @@ These change what the AI opponents and the AI seats do, not what a person is off
 - AI-necro-gate - Necropotence under a life lock: the AI pays nothing (TT-necro-lock). Decks: gix, tymna_esior. Status: accepted by
   JD 2026-12-04. Source: documents/audit/tymna_esior/FINDINGS.md:476.
 - AI-braids - the AI starts Braids's Frightful Return on a chapter chosen by its own rule, and its proliferate adds no lore counter
-  (EM-braids). Decks: emet_selch. Status: accepted by JD 2026-12-03. Source: documents/audit/emet_selch/FINDINGS.md:156.
+  (EM-braids). Decks: emet_selch. Status: accepted by JD 2026-12-03. Source: documents/audit/noctis/FINDINGS.md:169.
 - AI-trostani - the AI plays Trostani from card code and a small plan: Emiel's mana reserve is not built, Austere Command's mode choice
   is not tuned, Guiding Hydra moves a counter on totals only (T14, a protective blink of a Hydra or Wildwood Scourge is not checked),
   Prayer of Binding is never cast at an opponent's end step or against a lethal attacker (T21), Sunpearl Kirin returns a Detention Sphere
@@ -729,7 +729,7 @@ These change what the AI opponents and the AI seats do, not what a person is off
   documents/audit/karn_reforged/FINDINGS.md:59,121,175; documents/engine-support.md.
 - AI-mikaeus - the AI cannot undie a commander a second time after its counter is removed; the AI declines the Emet-Selch counter
   while its own Mikaeus is out. Decks: gix (Mikaeus, the Unhallowed, moved from emet_selch 2026-12-06; the Emet-Selch counter half needs Emet-Selch and Mikaeus in one list, and no deck of the eight has both). Status: accepted by JD 2026-12-02 (named for Thraximundar). Source:
-  documents/audit/emet_selch/FINDINGS.md:244-246.
+  documents/audit/noctis/FINDINGS.md:257-259.
 
 ## Ledgered: reaches none of the eight decks
 
@@ -755,9 +755,9 @@ list, and not in a pool deck it plays against at its tiers, or only on a path no
   /tmp/handoff/engine-plan-opus.md:53-56.
 - THRAX - Thraximundar's counter choice, sacrifice event and undying edges (L1-L6 and 13 ignored tests): the commander left the list
   on 2026-12-04, so these reach gix only through MIK-CMD and RIP-SAC (Mikaeus and Mirkwood Bats moved there from emet_selch 2026-12-06). Decks: scion (Thraximundar joined its list 2026-12-07; the edges apply to its attack edict and counters). Status: accepted by JD 2026-12-02.
-  Source: documents/audit/emet_selch/FINDINGS.md:238-246; `adv_thraximundar.rs`.
+  Source: documents/audit/noctis/FINDINGS.md:251-259; `adv_thraximundar.rs`.
 - TIDEBINDER - Tishana's Tidebinder's response skips every enters hook (LIL-F F1). Decks: none (no Tidebinder in any deck). Status:
-  accepted by JD 2026-12-02. Source: documents/audit/emet_selch/FINDINGS.md:206.
+  accepted by JD 2026-12-02. Source: documents/audit/noctis/FINDINGS.md:219.
 - UD-garth - the Ur-Dragon AI's Garth One-Eye / Twinflame lethal-release limits (L1-L9), Twinflame's hold with no timeout, and the
   Spark Double ordering gap. Decks: none of the eight hold Garth or Twinflame today; the release logic is keyed to the scion seat.
   Twinflame is also in miirym-temur-dragons (t5) and kaalia-mardu-creature-cheat (t2); whether it reaches the t5 decks as an opponent
@@ -805,7 +805,7 @@ list, and not in a pool deck it plays against at its tiers, or only on a path no
   `cardgen audit --mine`.
 - SPELLBOOK-GAPS - two Commander Spellbook combos have no engine line (Walking Ballista + Mikaeus; Priest of Gix + Nim Deathmantle +
   Phyrexian Altar) and Karn the Great Creator + Aetherflux Reservoir. Decks: none (left every deck 2026-12-06; it was emet_selch and karn_reforged, as a missing AI line, not a rules defect: Walking Ballista is in karn_reforged and tymna_esior, Mikaeus, Priest of Gix and Phyrexian Altar in gix, Karn the Great Creator in karn_reforged, Aetherflux Reservoir in trostani and Nim Deathmantle in no list, so no list holds both cards of any of the three combos). Status: open (listed in `KNOWN_GAPS` in
-  `spellbook.rs`). Source: documents/audit/emet_selch/FINDINGS.md:479; documents/audit/karn_reforged/FINDINGS.md:64.
+  `spellbook.rs`). Source: documents/audit/noctis/FINDINGS.md:492; documents/audit/karn_reforged/FINDINGS.md:64.
 
 ## Emiel engine PR (engine-emiel-cards-2026-12-07): proposed, none accepted
 
@@ -853,6 +853,18 @@ rename PR). "Decks" is the Emiel list unless it says more. Tests: `cards_emiel_c
 - EM-L10 - a morph or disguise creature cast face down (`galadriel::enter_face_down`) runs its printed enters abilities (Wall of Omens draws;
   a forced test shows Eyeless Watcher making its two Scions, but the engine has no manifest or cloak path, so Watcher cannot enter face down in
   a game). Unchanged from main. Decks: no list known to be affected. Status: proposed (pre-existing). Source: ignored tests `face_down_watcher_has_no_enters_trigger` and its control in `adv_emiel_sol_rules.rs`.
+
+## Lurrus and Noctis rework (2026-12-17): proposed, none accepted
+
+Found by the probe and census tests when the Lurrus deck (the old Noctis list) took new cards. No engine or card code was changed; each is a row in a test allow-list marked "proposed, not accepted (JD, 2026-12-17: pending)". Ids use the prefix LR; none is in another open PR's text.
+
+- LR-1 - Cartel Aristocrat: the person is offered no activation (the sacrifice ability) in the driven moments of the ability probe. Decks: lurrus. Status: proposed, none accepted. Source: `practice_ability_probe.rs` (TO_FIX row `lurrus: Cartel Aristocrat`).
+- LR-2 - Silent Clearing: the person is offered no activation (the sacrifice-for-a-card ability) in the ability probe. Decks: lurrus. Status: proposed, none accepted. Source: `practice_ability_probe.rs` (TO_FIX row `lurrus: Silent Clearing`).
+- LR-3 - Vault of the Archangel: the person is offered no activation (deathtouch and lifelink for creatures) in the ability probe. Decks: lurrus. Status: proposed, none accepted. Source: `practice_ability_probe.rs` (TO_FIX row `lurrus: Vault of the Archangel`).
+- LR-4 - Archon of Cruelty: under an own entry doubler the additional instance of its enter trigger changes none of the census metrics 12, 13, 15 and 19, though the first instance does; the cause is not investigated. Decks: lurrus. Status: proposed, none accepted (deferred). Source: `enters_census_double_allow.txt:11`.
+- LR-5 - Kitesail Freebooter (Partial, body only): its enter trigger resolves without asking the person, and the census sees no difference under an opposing Elesh Norn or a doubler; in sims it takes nothing from a hand. Decks: lurrus. Status: proposed, none accepted (deferred). Source: `practice_choice_probe.rs` (row `lurrus: Kitesail Freebooter`), `enters_census_allow.txt:64`, `enters_census_double_allow.txt:63`.
+- LR-6 - Midnight Reaper with Vault of the Archangel: the Reaper's damage site does not read the lifelink the Vault grants. Decks: lurrus. Status: proposed, none accepted. Source: `cards_lifelink.rs` (KNOWN_OPEN).
+- LR-7 - Syr Konrad, the Grim with Vault of the Archangel: Konrad's damage site does not read the granted lifelink. Decks: lurrus. Status: proposed, none accepted. Source: `cards_lifelink.rs` (KNOWN_OPEN).
 
 ## Test tickets
 

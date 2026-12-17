@@ -9,11 +9,11 @@ commander = "Molecule Man"
 ident = "C"
 tiers = ["t4", "t5"]
 
-[emet_selch]
-file = "JD/emet_selch_spells.md"
-name = "Emet-Selch"
-commander = "Emet-Selch of the Third Seat"
-ident = "UB"
+[noctis]
+file = "JD/noctis_artifact_recursion.md"
+name = "Noctis"
+commander = "Noctis, Prince of Lucis"
+ident = "WUB"
 tiers = ["t3", "t4"]
 
 [tymna_esior]
@@ -31,11 +31,11 @@ commander = "Scion of the Ur-Dragon"
 ident = "WUBRG"
 tiers = ["t5"]
 
-[noctis]
-file = "JD/noctis_artifact_recursion.md"
-name = "Noctis"
-commander = "Noctis, Prince of Lucis"
-ident = "WUB"
+[lurrus]
+file = "JD/lurrus_sacrifice_lock.md"
+name = "Lurrus"
+commander = "Lurrus of the Dream-Den"
+ident = "WB"
 tiers = ["t3", "t4"]
 
 [karn_reforged]

@@ -12,6 +12,11 @@ The deck's living list of strengths and weaknesses and what was tested.
 ## Strengths and weaknesses
 Not measured (no sim has run on this list). Nothing here is a finding yet.
 
+## 2026-12-17: Terror => Lash of the Balrog (JD's choice; list change only, NOT simulated)
+
+- **Pair:** Terror ({1}{B} instant) => Lash of the Balrog ({B} sorcery; sacrifice a creature or pay {4}: destroy target creature), slot for slot (removal for removal, no count the plan relies on changes). Terror could not hit black or artifact creatures; Lash hits any creature, and the sacrifice is a body that was dying anyway for the drain engine. Lash is Full in the engine; no paired sim has run.
+- **Ownership:** JD's Lash comes from the old Emet-Selch box (now the Noctis box); Terror's copy is freed with no home.
+
 ## 2026-12-14: The Black Gate => Swamp (JD's choice, 2026-12-14; list change only, not simulated)
 - **Pair:** land for land, slot for slot (both make {B}; the land count stays 33; Swamps 22 => 23). Job lost: the {1}{B}, {T} evasion ability (a creature can't be blocked by creatures of the player with the most life). Job gained: an untapped land with no 3-life payment, in a deck whose plan spends life (Necropotence, Yawgmoth, Phyrexian Arena, Bolas's Citadel, the tutors), and a Swamp for Castle Locthwain, Cabal Coffers and Crypt Ghast.
 - **Checks:** the cut was in the current `bontu` list; a basic Swamp needs no legality or colour-identity check beyond B. Ownership: The Black Gate `have` (hoc 47) leaves with no deck; the Swamp is a basic and is not recorded.

@@ -1,0 +1,33 @@
+# Win-line rows for JD's Lurrus of the Dream-Den deck (key `lurrus`, W/B, Bracket 3; guide
+# decklists/JD/lurrus_sacrifice_lock.md). Data only (JD, 2026-12-13): no [[prio]], [[wish]], [mulligan], [commander] or [knobs] rows, so the
+# cast priorities, the keep rule and the commander timing stay the generic policy's. The deck has no hand code, so `plan_on(key, false)` plays any
+# plan file whatever its `default` says; `default = "plan"` is kept to match the other plan files (Emet-Selch's) and changes nothing here.
+# PROVISIONAL: the three rows below are the guide's own lines ("How the deck wins"), not measured by any sim.
+# What they do: the tutors (Demonic Tutor; Varragoth's boast once built) fetch the first missing group of the closest row; a `pieces` row is not a
+# catalogue combo, so none of these rows ends the game or sets a combo milestone (they count readiness for the tutors only).
+# 2026-12-17: the rows are the old Noctis deck's, which is now the Lurrus deck; every card named is still in the list (Archon of Cruelty replaces Noxious Gearhulk in the finisher row).
+# Left out (see the handoff): Test of Endurance and Felidar Sovereign (in neither list), the old Imotekh / Thopter Foundry recast engine (now the Noctis deck's),
+# any Spellbook variant (0 included combos; each of the 35 near-misses needs a card the deck does not play), commander damage (Lurrus is a 3/2 that is often out; no row).
+deck = "lurrus"
+default = "plan"
+
+# The sacrifice lock: a creature outlet first, then Grave Pact or Dictate of Erebos (the guide: tutor the Pact "when an outlet is out"; a Pact with
+# no outlet and a table holding fodder lets their own edicts hit us). Tergrid and the fodder creatures are not groups: Tergrid is a bonus and the list
+# always has bodies. Skullport Merchant sacrifices a creature or a Treasure (a Treasure is no edict), so the creature case is the one counted.
+[[line]]
+name = "Grave Pact / Dictate of Erebos + a sacrifice outlet"
+kind = "lock"
+pieces = [["Warren Soultrader", "Priest of Forgotten Gods", "Ashnod's Altar"], ["Grave Pact", "Dictate of Erebos"]]
+ordered = true
+
+# The drains: a death payoff out, then a sweeper (the guide: "a sweeper with either out is a lot of damage at once").
+[[line]]
+name = "Syr Konrad / Elas il-Kor + a sweeper"
+kind = "drain"
+pieces = [["Syr Konrad, the Grim", "Elas il-Kor, Sadistic Pilgrim"], ["Toxic Deluge", "Massacre Wurm"]]
+
+# The finishers on turn 3-4: Entomb puts the creature in the graveyard at instant speed, Reanimate or Animate Dead returns it.
+[[line]]
+name = "Entomb + Reanimate / Animate Dead + a finisher"
+kind = "combat"
+pieces = [["Entomb"], ["Reanimate", "Animate Dead"], ["Grave Titan", "Butcher of Malakir", "Massacre Wurm", "Archon of Cruelty"]]

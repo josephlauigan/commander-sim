@@ -45,13 +45,13 @@ fn digest(g: &Game) -> u64 {
 }
 
 const GAMES: &[(&[&str], u64)] = &[
-    (&["emet_selch", "emiel"], 1),
-    (&["emet_selch", "emiel"], 2),
+    (&["emet_selch_retired", "emiel"], 1),
+    (&["emet_selch_retired", "emiel"], 2),
     (&["mikaeus", "scion"], 1),
     (&["mikaeus", "scion"], 2),
-    (&["noctis", "tymna_esior"], 1),
-    (&["noctis", "tymna_esior"], 2),
-    (&["tymna_esior", "emet_selch", "emiel", "scion"], 3),
+    (&["noctis_retired", "tymna_esior"], 1),
+    (&["noctis_retired", "tymna_esior"], 2),
+    (&["tymna_esior", "emet_selch_retired", "emiel", "scion"], 3),
     (&["kinnan-simic-mana-combo", "kinnan-bonder-mana-combo"], 1),
     (&["kinnan-simic-mana-combo", "chulane-bant-value-combo"], 2),
     (&["urza-mono-blue-artifacts", "krenko-mono-red-goblins"], 1),
@@ -65,7 +65,7 @@ const GAMES: &[(&[&str], u64)] = &[
     (&["karn_reforged", "mikaeus"], 1),
     (&["karn_reforged", "emiel"], 2),
     (&["karn_reforged", "urza-mono-blue-artifacts"], 3),
-    (&["dack-fayden-white-stax", "emet_selch"], 1),
+    (&["dack-fayden-white-stax", "emet_selch_retired"], 1),
     (&["dack-fayden-white-stax", "kinnan-simic-mana-combo"], 2),
 ];
 

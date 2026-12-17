@@ -12,7 +12,7 @@ use sim_core::state::Ctx;
 use std::sync::{Arc, Mutex};
 
 fn game() -> Game {
-    let mut g = table(&["noctis", "bontu", "ulamog"]);
+    let mut g = table(&["noctis_retired", "bontu", "ulamog"]);
     let mut settings = (*g.settings).clone();
     settings.profile = sim_core::settings::Profile::Loose;
     g.settings = Arc::new(settings);
@@ -156,7 +156,7 @@ fn targeted_edict(name: &str, flashback: bool) {
         assert!(g.player(P0).exile.contains(&c) && !g.player(P0).gy.contains(&c));
     }
 
-    let mut g = table(&["noctis", "ulamog"]);
+    let mut g = table(&["noctis_retired", "ulamog"]);
     fund(&mut g, P0);
     let keep = token(&mut g, P1, 1);
     let chosen = perm(&mut g, P1, "Ulamog's Dreadsire");

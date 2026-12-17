@@ -21,7 +21,7 @@ const KARN: &str = "Karn, Gilded Guardian";
 const ORACLE: &str = "Thassa's Oracle";
 
 fn game(key: &str) -> Game {
-    let mut g = table(&[key, "yshtola", "emet_selch"]);
+    let mut g = table(&[key, "yshtola", "emet_selch_retired"]);
     // These are position tests, not deck simulations; keep the requested loose interaction profile.
     g.settings = Arc::new(sim_core::settings::Settings::new(
         sim_core::settings::Profile::Loose,

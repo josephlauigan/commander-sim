@@ -16,6 +16,8 @@ fn deck_cards(key: &str, retired: bool) -> BTreeSet<String> {
         // the retired guides of the `thrasios`, `cloud`, `yshtola`, `yoshimaru`, `sheoldred`, `gix` and `karn_gilded`
         // keys have their own file names
         let file = match key {
+            "emet_selch_retired" => "emet_selch_spells_retired",
+            "noctis_retired" => "noctis_edicts_retired",
             "tymna_thrasios_retired" => "tymna-thrasios-artifact-combo",
             "thrasios" => "tymna-thrasios-doomsday",
             "cloud" => "cloud-midgar-equipment",
