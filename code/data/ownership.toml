@@ -546,7 +546,7 @@ missing = []
 
 
 [deck.lurrus]
-# 2026-12-17 (later; JD): Dance of the Dead (`proxy`) out for Liliana the Repentant (`have`: his copy comes out of the binder, no deck held it) and Vrock (`missing`: not owned) out for Torment of Hailfire (`have`: his copy comes out of the binder). The list is otherwise unchanged; the Dance proxy is not made and Vrock is not bought.
+# 2026-12-17 (later; JD): Dance of the Dead (`proxy`) out for Liliana the Repentant (`have`: his copy comes out of the binder, no deck held it) and Night's Whisper (`proxy`; he owns two real copies elsewhere) out for Torment of Hailfire (`have`: his copy comes out of the binder). Vrock stays in the list, `missing` (not owned). The Dance and Night's Whisper proxies are not made.
 # 2026-12-17: `confirmed` (was "2026-12-15") is dropped: about a third of the list is new `proxy` records JD has not confirmed.
 # 2026-12-17 (later): Feed the Swarm and Night's Whisper are `proxy` here (JD owns two copies of each, in the Noctis box and the Bontu box or the Arzakon box; Opus's card map counted a third).
 # 2026-12-17 (later): Snuff Out (`have`; the copy moves to the Arzakon box, see there) out for Ritual of the Machine (`have`, from the Emet-Selch box; sorcery for instant, a steal that feeds the lock). The Lurrus and Noctis lists change in one PR, so each card moves between the boxes in the same commit.
@@ -637,7 +637,6 @@ proxy = [
   "Midnight Reaper",
   "Mind Stone",
   "Mother of Runes",
-  "Night's Whisper",
   "Orzhov Signet",
   "Reanimate",
   "Scrubland",
@@ -653,6 +652,9 @@ proxy = [
   "Vindicate",
   "Warren Soultrader",
   "Whip of Erebos",
+]
+missing = [
+  "Vrock",
 ]
 
 [deck.karn_reforged]

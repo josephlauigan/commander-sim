@@ -33,7 +33,6 @@
 1 Massacre Wurm (m21) 316
 1 Mind Stone (mbc) 76
 1 Mox Tantalite (sld) 1073
-1 Night's Whisper (ema) 100
 1 Ophiomancer (mh3) 276
 1 Orcish Bowmasters (hoc) 19
 1 Path of Ancestry (p30a) 25
