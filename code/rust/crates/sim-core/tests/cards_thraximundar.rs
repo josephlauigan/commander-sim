@@ -437,7 +437,7 @@ mod thraximundar_tests {
     /// Phaeron sentence as an enters-with-tokens clause.
     #[test]
     fn imotekh_the_stormlord_makes_no_tokens_as_it_enters() {
-        let mut g = table(&["noctis_retired", "bontu", "ulamog"]);
+        let mut g = table(&["noctis_retired", "bontu", "molecule_man"]);
         let before = g.player(P0).perms.len();
         let imotekh = perm(&mut g, P0, "Imotekh the Stormlord");
         assert!(g.perm(imotekh).on_bf && !g.perm(imotekh).token);

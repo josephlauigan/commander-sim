@@ -1,4 +1,4 @@
-//! The Eldrazi cast and enters creatures of the ulamog deck (impls/eldrazi_cast.rs): Thought-Knot Seer, Oblivion Sower,
+//! The Eldrazi cast and enters creatures of the molecule_man deck (impls/eldrazi_cast.rs): Thought-Knot Seer, Oblivion Sower,
 //! Desolation Twin, Matter Reshaper and Ulamog, the Ceaseless Hunger. Each clause of the Oracle text on a hand-built
 //! position, and the AI's provisional rules. A person's choices are in `practice_eldrazi_cast.rs`.
 //!
@@ -25,16 +25,16 @@ const RESHAPER: &str = "Matter Reshaper";
 const HUNGER: &str = "Ulamog, the Ceaseless Hunger";
 const ELESH: &str = "Elesh Norn, Mother of Machines";
 
-/// seat 0 plays the ulamog deck, three opponents
+/// seat 0 plays the molecule_man deck, three opponents
 fn tbl() -> Game {
-    let mut g = table(&["ulamog", "tymna_esior", "seph", "kefka"]);
+    let mut g = table(&["molecule_man", "tymna_esior", "seph", "kefka"]);
     g.log = Some(vec![]);
     g
 }
 
 /// seat 0 against one opponent: the only legal target opponent is P1
 fn duel() -> Game {
-    let mut g = table(&["ulamog", "tymna_esior"]);
+    let mut g = table(&["molecule_man", "tymna_esior"]);
     g.log = Some(vec![]);
     g
 }

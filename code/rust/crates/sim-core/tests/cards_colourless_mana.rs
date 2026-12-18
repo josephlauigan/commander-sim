@@ -1,5 +1,5 @@
 //! E3a, colourless mana (impls/colourless.rs, engine/mana.rs, engine/pool.rs, dsl/mod.rs, impls/karn_engines.rs, cardgen's
-//! `conv_cost`; the `ulamog` deck, whose colour identity is empty). Each test names the line it guards. Expectations
+//! `conv_cost`; the `molecule_man` deck, whose colour identity is empty). Each test names the line it guards. Expectations
 //! follow the Oracle text (data/scryfall_cache.json): {C} is colourless mana, never "one mana of any colour"; Eldrazi
 //! Temple's and Shrine of the Forsaken Gods' second ability; Forsaken Monument's three abilities.
 mod play_common;
@@ -12,7 +12,7 @@ use sim_core::state::{Ctx, DataKey, Step, Val};
 use sim_core::tag::Tag;
 
 fn tbl() -> Game {
-    let mut g = table(&["ulamog", "sheoldred"]);
+    let mut g = table(&["molecule_man", "sheoldred"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g.player_mut(P0).hand.clear();
@@ -613,7 +613,7 @@ fn voltaic_keys_untap_mana_follows_the_rock_it_untaps() {
 /// against opponents that share none of its colours makes no coloured mana a person could choose.
 #[test]
 fn an_empty_colour_set_is_c_in_a_coloured_deck() {
-    let mut g = table(&["emiel", "ulamog"]);
+    let mut g = table(&["emiel", "molecule_man"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g.player_mut(P0).hand.clear();
@@ -627,7 +627,7 @@ fn an_empty_colour_set_is_c_in_a_coloured_deck() {
 /// P2-1: Lotus Field under Damping Sphere taps for one {C}, which pays a {C} pip in a coloured deck
 #[test]
 fn lotus_field_under_damping_sphere_pays_a_c_pip_in_a_coloured_deck() {
-    let mut g = table(&["emiel", "ulamog"]);
+    let mut g = table(&["emiel", "molecule_man"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g.player_mut(P0).hand.clear();

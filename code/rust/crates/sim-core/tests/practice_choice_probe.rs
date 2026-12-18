@@ -278,7 +278,7 @@ const TO_FIX: &[&str] = &[
     "arzakon: Lim-Dûl's Vault", // found 2026-12-14 (JD put it in the Garth list): the repeat-or-keep choice and the order of the top five resolve without asking the person; cause not investigated, open for JD (not accepted).
     "arzakon: Ranger-Captain of Eos", // found 2026-12-15 (JD kept it in the Garth list): the enter search resolves without asking the person (the list has no creature of mana value 1 or less, so it finds nothing); open for JD (not accepted).
     "emiel: Final Showdown", // found 2026-12-13 (JD put it in the Emiel list): Partial: the spree's "choose a creature you control" mode resolves without asking the person; cause not investigated, open for JD (not accepted).
-    "ulamog: Inventors' Fair", // found 2026-12-13 (JD put it in the Ulamog list): the search is an activated ability, not an enter effect, so the probe never uses it, exactly as for the karn_reforged copy listed under FALSE_ALARMS (whose person path play_karn_abilities inventors_fair_searches_with_three_artifacts pins on the Karn table); listed here as not yet probed on this deck, open for JD (not accepted).
+    "molecule_man: Inventors' Fair", // found 2026-12-13 (JD put it in the Ulamog list): the search is an activated ability, not an enter effect, so the probe never uses it, exactly as for the karn_reforged copy listed under FALSE_ALARMS (whose person path play_karn_abilities inventors_fair_searches_with_three_artifacts pins on the Karn table); listed here as not yet probed on this deck, open for JD (not accepted).
     "karn_reforged: Talon Gates of Madara", // gates_phase picks the AI's best opposing creature without asking the person; open for JD (not accepted). The {4} hand ability has a second gap, recorded under FALSE_ALARMS in practice_ability_probe.rs: a person is offered it only under the AI's conditions.
     "tymna_esior: Donate", // found 2026-12-09 (JD put it in the Tymna/Esior list): resolves without asking the person for the player/permanent targets; cause not investigated, open for JD (not accepted).
     "scion: Temple of the Dragon Queen", // the reveal and color choices are not offered as it enters.
@@ -288,7 +288,7 @@ const TO_FIX: &[&str] = &[
 /// listed by the probe but not a gap, each with why
 const FALSE_ALARMS: &[(&str, &str)] = &[
     (
-        "ulamog: Eye of Ugin",
+        "molecule_man: Eye of Ugin",
         "the search is an activated ability, not an enter effect, and the card is not modelled yet (the Karn engine work adds the tutor and its person path)",
     ),
     (
@@ -296,7 +296,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "the search is an activated ability, not an enter effect; the probe never activates this non-fetch land (play_karn_abilities inventors_fair_searches_with_three_artifacts covers the person path)",
     ),
     (
-        "ulamog: Mithril Coat",
+        "molecule_man: Mithril Coat",
         "the probe has no legendary creature you control: no legal attach target (practice_gaps_c mithril_coat_attaches_to_the_legendary_creature_you_pick covers the person path)",
     ),
     (

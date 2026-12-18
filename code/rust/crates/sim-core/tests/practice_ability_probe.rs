@@ -222,12 +222,12 @@ const TO_FIX: &[&str] = &[
     "lurrus: Varragoth, Bloodsky Sire", // Partial, body only: Boast is unmodelled; the probe also does not attack; ticket PA-varragoth (documents/engine-limits.md, open).
     "tymna_esior: Attunement", // Unmodeled: the bounce/draw/discard activation has no person path, open for JD (not accepted).
     "tymna_esior: Parallax Wave", // Unmodeled: fading and the exile/return abilities are absent, open for JD (not accepted).
-    "ulamog: Helm of Possession", // Unmodeled: the sacrifice/control activation has no person path, open for JD (not accepted).
-    "ulamog: Phyrexian Portal", // Unmodeled: the opponent's piles and search activation are absent; CM-portal (documents/engine-limits.md, accepted by JD 2026-12-12).
+    "molecule_man: Helm of Possession", // Unmodeled: the sacrifice/control activation has no person path, open for JD (not accepted).
+    "molecule_man: Phyrexian Portal", // Unmodeled: the opponent's piles and search activation are absent; CM-portal (documents/engine-limits.md, accepted by JD 2026-12-12).
     "karn_reforged: Ugin's Labyrinth", // [deferred] found 2026-12-11 (JD put it in the Karn Reforged list): Partial: its imprint and {T}: return-the-exiled-card ability are unparsed (land utility ignored), so a person is offered no activation; open for JD (not accepted).
-    "ulamog: Kozilek, the Great Distortion", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): Partial: the discard-to-counter ability is unparsed, so a person is offered no activation; open for JD (not accepted).
-    "ulamog: Sensei's Divining Top", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): no person activation in the driven state, as for the Karn Reforged copy below: the rearrange and the {T} draw are the AI's automatic path; open for JD (not accepted).
-    "ulamog: Scroll Rack", // [deferred] found 2026-12-14 (JD put it in the Ulamog list): no person activation in the driven state: the hand-for-top swap is the AI's automatic upkeep path; ticket PA-rack (documents/engine-limits.md, open), now also on the Ulamog deck; open for JD (not accepted).
+    "molecule_man: Kozilek, the Great Distortion", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): Partial: the discard-to-counter ability is unparsed, so a person is offered no activation; open for JD (not accepted).
+    "molecule_man: Sensei's Divining Top", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): no person activation in the driven state, as for the Karn Reforged copy below: the rearrange and the {T} draw are the AI's automatic path; open for JD (not accepted).
+    "molecule_man: Scroll Rack", // [deferred] found 2026-12-14 (JD put it in the Ulamog list): no person activation in the driven state: the hand-for-top swap is the AI's automatic upkeep path; ticket PA-rack (documents/engine-limits.md, open), now also on the Ulamog deck; open for JD (not accepted).
     "tymna_esior: Hall of Heliod's Generosity", // found 2026-12-09 (JD put it in the Tymna/Esior list): no person activation in the driven state; cause not investigated, open for JD (not accepted).
     "karn_reforged: Hall of Echoes",            // engine4-practice: no person activation in the driven state.
     "bontu: Sorin, Imperious Bloodlord",        // engine4-practice: no person activation in the driven state.

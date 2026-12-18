@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 
 /// your decks: key -> (owner folder in decklists/, file), as deck_files.FILES
 pub const FILES: [(&str, &str, &str); 9] = [
-    ("ulamog", "JD", "ulamog_eldrazi.md"),
+    ("molecule_man", "JD", "molecule_man_eldrazi.md"),
     ("noctis", "JD", "noctis_artifact_recursion.md"),
     ("tymna_esior", "JD", "tymna_esior_replenish.md"),
     ("scion", "JD", "scion_dragons.md"),
@@ -24,7 +24,7 @@ pub const FILES: [(&str, &str, &str); 9] = [
 
 /// compare.KEYS / poolmode.MINE: your decks, in the order --all-decks runs them
 pub const MINE: [&str; 9] =
-    ["ulamog", "noctis", "tymna_esior", "scion", "lurrus", "karn_reforged", "emiel", "bontu", "arzakon"];
+    ["molecule_man", "noctis", "tymna_esior", "scion", "lurrus", "karn_reforged", "emiel", "bontu", "arzakon"];
 
 pub const TIERS: [&str; 7] = ["t0", "t1", "t2", "t3", "t4", "t5", "t6"];
 
@@ -223,6 +223,9 @@ pub fn refused_key(key: &str) -> Option<&'static str> {
         "emet_selch" => Some(
             "deck key emet_selch was renamed to noctis on 2026-12-17 (the deck's commander is now Noctis, Prince of Lucis); use --deck noctis",
         ),
+        "ulamog" => Some(
+            "deck key ulamog was renamed to molecule_man on 2026-12-17 (the deck's commander is Molecule Man); use --deck molecule_man",
+        ),
         "thraximundar" => Some(
             "deck key thraximundar was renamed to noctis on 2026-12-16 and to lurrus on 2026-12-17; use --deck lurrus",
         ),
@@ -251,6 +254,8 @@ mod tests {
         assert_eq!(refused_key("arzakon"), None);
         assert_eq!(refused_key("lurrus"), None);
         assert!(refused_key("emet_selch").unwrap().contains("use --deck noctis"));
+        assert!(refused_key("ulamog").unwrap().contains("use --deck molecule_man"));
+        assert_eq!(refused_key("molecule_man"), None);
         assert_eq!(refused_key("noctis"), None);
         assert_eq!(refused_key("bontu"), None);
         assert_eq!(refused_key("tymna_thrasios_retired"), None);

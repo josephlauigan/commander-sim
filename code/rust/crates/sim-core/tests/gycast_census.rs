@@ -92,7 +92,7 @@ fn every_emet_selch_instant_and_sorcery_the_ai_casts_from_the_hand_is_cast_from_
     let seats: Vec<(&str, String)> =
         ["noctis", "emet_selch_retired"].into_iter().flat_map(|k| deck(k).into_iter().map(move |n| (k, n))).collect();
     for (key, name) in seats {
-        let mut g = table(&[key, "bontu", "ulamog"]);
+        let mut g = table(&[key, "bontu", "molecule_man"]);
         g.active = Some(P0);
         g.player_mut(P0).hand.clear();
         for (n, k) in [("Swamp", 9), ("Island", 9)] {

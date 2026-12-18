@@ -1,4 +1,4 @@
-//! Practice mode (a person): colourless mana, E3a (human/mana.rs, engine/mana.rs; the `ulamog` deck). A person taps sources
+//! Practice mode (a person): colourless mana, E3a (human/mana.rs, engine/mana.rs; the `molecule_man` deck). A person taps sources
 //! by hand and spends the pool: "one mana of any colour" is never {C}, Eldrazi Temple's and Shrine of the Forsaken Gods'
 //! restricted {C}{C} is a bucket of the pool, Forsaken Monument's extra {C} comes with the tap.
 mod play_common;
@@ -7,7 +7,7 @@ use sim_core::human::mana::{self, ManaPool, Spending};
 use sim_core::state::Step;
 
 fn person() -> Game {
-    let mut g = table(&["ulamog", "sheoldred"]);
+    let mut g = table(&["molecule_man", "sheoldred"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g.player_mut(P0).hand.clear();

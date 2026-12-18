@@ -12,7 +12,7 @@ use std::sync::Arc;
 
 /// the decks people can play: every deck in data/my_decks.toml, in its order (a test checks it against decks.json) (`emiel` was `trostani` until 2026-12-08: the old key is refused)
 pub const MY_DECKS: [&str; 9] = [
-    "ulamog",
+    "molecule_man",
     "noctis",
     "tymna_esior",
     "scion",

@@ -159,7 +159,7 @@ A colourless Bracket 4 deck: 14 mana artifacts and the Urza lands ramp into ten-
 
 Bracket 4. Tell the table before the game:
 
-- **Infinite or near-infinite lines** (Commander Spellbook variants, `code/data/spellbook/ulamog.json`):
+- **Infinite or near-infinite lines** (Commander Spellbook variants, `code/data/spellbook/molecule_man.json`):
   - Basalt Monolith with Forsaken Monument makes infinite colourless mana (4131-4547);
   - Sensei's Divining Top with Ugin, the Ineffable and either Mystic Forge or Echoes of Eternity makes infinite card draw (985-2604-5078, 2604-5078-5642);
   - Sensei's Divining Top with Glaring Fleshraker and either Mystic Forge or Echoes of Eternity makes infinite card draw and near-infinite damage to each opponent (985-5078-5705, 5078-5642-5705);

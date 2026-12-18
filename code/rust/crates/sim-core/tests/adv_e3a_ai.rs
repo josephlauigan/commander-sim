@@ -1,5 +1,5 @@
 //! Adversarial tests for E3a (colourless mana), the AI / engine side. Each test says what it expects and why. A test that
-//! fails here is a defect in the E3a diff (or a limit the builder proposed and JD has not accepted). Table: the `ulamog`
+//! fails here is a defect in the E3a diff (or a limit the builder proposed and JD has not accepted). Table: the `molecule_man`
 //! deck (colour identity empty) against `sheoldred` (mono black).
 mod play_common;
 use play_common::*;
@@ -9,7 +9,7 @@ use sim_core::engine::pool::{Kind, Restr};
 use sim_core::state::{Ctx, Step};
 
 fn tbl() -> Game {
-    let mut g = table(&["ulamog", "sheoldred"]);
+    let mut g = table(&["molecule_man", "sheoldred"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g.player_mut(P0).hand.clear();
@@ -17,7 +17,7 @@ fn tbl() -> Game {
 }
 
 fn tbl_black() -> Game {
-    let mut g = table(&["sheoldred", "ulamog"]);
+    let mut g = table(&["sheoldred", "molecule_man"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g.player_mut(P0).hand.clear();

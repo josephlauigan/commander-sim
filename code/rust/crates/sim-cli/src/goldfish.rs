@@ -547,7 +547,7 @@ mod tests {
         use sim_core::ai::search::LAST_SCORES;
 
         let sim = Sim::load(RunOpts { ai: AiMode::Lookahead, temp: 1.0, jobs: 1 }).unwrap();
-        let key = "ulamog";
+        let key = "molecule_man";
         let deck = sim.seat(key, &list_of(&sim, key).unwrap()).unwrap();
         let seats = seats(&sim, &deck).unwrap();
         let st = settings_of(&sim, key, profile("loose").unwrap());

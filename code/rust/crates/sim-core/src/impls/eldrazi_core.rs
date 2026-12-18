@@ -1,4 +1,4 @@
-//! The Eldrazi core of the ulamog deck (E1a): annihilator, the graveyard shuffle, three cast triggers, Ulamog's Crusher's
+//! The Eldrazi core of the molecule_man deck (E1a): annihilator, the graveyard shuffle, three cast triggers, Ulamog's Crusher's
 //! attack requirement and Darksteel Colossus. Oracle text (data/scryfall_cache.json):
 //!
 //! - **Ulamog, the Infinite Gyre** ({11}, 10/10, legendary): "When you cast this spell, destroy target permanent.
