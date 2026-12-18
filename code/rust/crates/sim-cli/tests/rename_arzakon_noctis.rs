@@ -10,7 +10,7 @@ fn old_keys_are_refused_and_new_keys_list_cards_without_playing() {
             .output()
             .unwrap()
     };
-    for (old_key, new_key) in [("garth", "arzakon"), ("thraximundar", "noctis")] {
+    for (old_key, new_key) in [("garth", "arzakon"), ("thraximundar", "lurrus"), ("emet_selch", "noctis")] {
         let old = run(old_key);
         assert!(!old.status.success());
         assert!(String::from_utf8_lossy(&old.stderr).contains(&format!("use --deck {new_key}")));

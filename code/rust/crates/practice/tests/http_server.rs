@@ -229,7 +229,7 @@ fn test_options() {
     decks.sort();
     assert_eq!(
         decks,
-        ["arzakon", "bontu", "emet_selch", "emiel", "karn_reforged", "noctis", "scion", "tymna_esior", "ulamog"]
+        ["arzakon", "bontu", "emiel", "karn_reforged", "lurrus", "noctis", "scion", "tymna_esior", "ulamog"]
     );
     let tiers: Vec<&str> = d["tiers"].as_array().unwrap().iter().map(|x| x["key"].as_str().unwrap()).collect();
     assert_eq!(tiers, ["t0", "t1", "t2", "t3", "t4", "t5", "t6"]);
@@ -247,14 +247,14 @@ fn test_bad_new_game() {
     let r = c.post("/api/new", json!({"deck": "nobody", "tier": "t1"}));
     assert_eq!(r.status, 400);
     assert!(r.error().starts_with("deck: one of"), "{}", r.error());
-    let r = c.post("/api/new", json!({"deck": "emet_selch", "tier": "t9"}));
+    let r = c.post("/api/new", json!({"deck": "noctis", "tier": "t9"}));
     assert_eq!((r.status, r.error().starts_with("tier: one of")), (400, true));
-    let r = c.post("/api/new", json!({"deck": "emet_selch", "tier": "t1", "opponents": ["isshin"], "images": false}));
+    let r = c.post("/api/new", json!({"deck": "noctis", "tier": "t1", "opponents": ["isshin"], "images": false}));
     assert_eq!(r.status, 400);
     assert!(r.error().contains("pick three"), "{}", r.error());
-    assert_eq!(c.post("/api/new", json!({"deck": "emet_selch", "tier": "t1", "seat": "first"})).status, 400);
-    assert_eq!(c.post("/api/new", json!({"deck": "emet_selch", "tier": "t1", "opponents": "isshin"})).status, 400);
-    let r = c.post("/api/new", json!({"deck": "emet_selch", "tier": "t1", "seats": [1, 2]}));
+    assert_eq!(c.post("/api/new", json!({"deck": "noctis", "tier": "t1", "seat": "first"})).status, 400);
+    assert_eq!(c.post("/api/new", json!({"deck": "noctis", "tier": "t1", "opponents": "isshin"})).status, 400);
+    let r = c.post("/api/new", json!({"deck": "noctis", "tier": "t1", "seats": [1, 2]}));
     assert_eq!((r.status, r.error()), (400, "seats: four deck keys in turn order".to_string()));
 }
 

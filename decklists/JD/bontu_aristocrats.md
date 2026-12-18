@@ -57,7 +57,7 @@ A mono-black Bracket 4 deck: cheap bodies and sacrifice outlets feed a wall of d
   - Sanguine Bond, Vito or Enduring Tenacity with Exquisite Blood or Bloodthirsty Conqueror is an infinite loop on its own (see Rule 0).
 - **Engines and value (7):** Necropotence, Phyrexian Arena (at your upkeep draw a card and lose 1 life: a card every turn that costs no more mana after it is cast, and with Sheoldred each draw gains 2 life; with Necropotence it is your one draw a turn), Infernal Tribute ({2}, sacrifice a nontoken permanent: draw a card), Dark Confidant, Skullclamp, Bolas's Citadel (cast from the top of the library for life), Gix, Yawgmoth Praetor (pay 1 life to draw when a creature deals combat damage to an opponent).
 - **Tutors (7):** Demonic Tutor, Diabolic Intent ({1}{B} sorcery: sacrifice a creature, any card to hand), Vampiric Tutor, Imperial Seal, Grim Tutor, Profane Tutor (suspend {1}{B}), Grim Servant.
-- **Removal (7):** Bitter Triumph, Terror, Feed the Swarm, Overkill, Deadly Rollick, Ravenous Chupacabra, Bone Shards; Liliana, the Last Hope kills an X/1.
+- **Removal (7):** Bitter Triumph, Lash of the Balrog, Feed the Swarm, Overkill, Deadly Rollick, Ravenous Chupacabra, Bone Shards; Liliana, the Last Hope kills an X/1.
 - **Mana (9 and lands):** Sol Ring, Chrome Mox (imprint a black card), Mana Vault, The Soul Stone (indestructible, taps for {B}; once a creature is worth returning, {6}{B} and an exiled creature make it return one every upkeep), Jet Medallion (black spells cost {1} less), Dark Ritual, Priest of Gix, Priest of Yawgmoth ({B} equal to a sacrificed artifact's mana value), Crypt Ghast (each Swamp taps for an extra {B}; extort on each spell).
 - **Loop and finishers (6):** Mikaeus, K'rrik (pay 2 life for each {B} of a cost; grows with black spells), Eldrazi Monument, Tombstone Stairwell, Sorin, Imperious Bloodlord (Vampire sacrifice: 3 damage), Bloodline Keeper.
 - **Instant recursion (1):** Corpse Dance ({2}{B}, buyback {2}): the top creature card of the graveyard returns with haste and is exiled at the next end step unless it dies first; with buyback it returns to hand. Gray Merchant, Ravenous Chupacabra, Grim Servant and Priest of Gix are the best targets; sacrifice the creature before the end step.
@@ -104,7 +104,7 @@ A mono-black Bracket 4 deck: cheap bodies and sacrifice outlets feed a wall of d
 - **Respond with outlets:** sacrifice a body in response to a removal spell (the free outlets without mana, Bontu for {1}{B}); a body with undying returns once while Mikaeus is out.
 - **Sweepers:** Bastion of Remembrance, Nim Deathmantle (if {4} is open) and the Altars rebuild.
 - **Graveyard hate:** play Gravecrawler, the Skeleton and Nim Deathmantle around it; Takenuma and Volrath's Stronghold are graveyard lands.
-- **Removal:** Ravenous Chupacabra, Overkill and Terror clear blockers (Terror cannot target black creatures).
+- **Removal:** Ravenous Chupacabra, Overkill and Lash of the Balrog clear blockers (Lash costs {B} plus a sacrifice or {4}, and can destroy any creature, black ones included; sacrifice a creature that was dying anyway).
 
 ### Interaction
 
@@ -166,9 +166,9 @@ Bracket 4. Tell the table before the game:
 
 **Artifacts (11).** Ashnod's Altar, Bolas's Citadel, Chrome Mox, Eldrazi Monument, Jet Medallion, Mana Vault, Nim Deathmantle, Phyrexian Altar, Skullclamp, Sol Ring, The Soul Stone
 
-**Sorceries (7).** Bone Shards, Demonic Tutor, Diabolic Intent, Feed the Swarm, Grim Tutor, Imperial Seal, Profane Tutor
+**Sorceries (8).** Bone Shards, Demonic Tutor, Diabolic Intent, Feed the Swarm, Grim Tutor, Imperial Seal, Lash of the Balrog, Profane Tutor
 
-**Instants (7).** Bitter Triumph, Corpse Dance, Dark Ritual, Deadly Rollick, Overkill, Terror, Vampiric Tutor
+**Instants (6).** Bitter Triumph, Corpse Dance, Dark Ritual, Deadly Rollick, Overkill, Vampiric Tutor
 
 ## Import list (100)
 
@@ -215,6 +215,7 @@ Bracket 4. Tell the table before the game:
 1 Jadar, Ghoulcaller of Nephalia
 1 Jet Medallion
 1 K'rrik, Son of Yawgmoth
+1 Lash of the Balrog
 1 Liliana, the Last Hope
 1 Mana Vault
 1 Marauding Blight-Priest
@@ -240,7 +241,6 @@ Bracket 4. Tell the table before the game:
 1 Sol Ring
 1 Sorin, Imperious Bloodlord
 1 Takenuma, Abandoned Mire
-1 Terror
 1 The Soul Stone
 1 Tombstone Stairwell
 1 Urborg, Tomb of Yawgmoth

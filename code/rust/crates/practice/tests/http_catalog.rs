@@ -25,11 +25,11 @@ fn test_your_decks() {
         o["decks"].as_array().unwrap().iter().map(|x| (x["key"].as_str().unwrap(), x)).collect();
     assert_eq!(
         d.keys().copied().collect::<Vec<_>>(),
-        ["arzakon", "bontu", "emet_selch", "emiel", "karn_reforged", "noctis", "scion", "tymna_esior", "ulamog"]
+        ["arzakon", "bontu", "emiel", "karn_reforged", "lurrus", "noctis", "scion", "tymna_esior", "ulamog"]
     );
-    assert_eq!(d["emet_selch"]["name"], "Emet-Selch of the Third Seat"); // the deck file's commander line
-    assert_eq!(d["emet_selch"]["commander"], "Emet-Selch of the Third Seat"); // the card the engine (and image) uses
-    assert_eq!(d["emet_selch"]["bracket"], 3);
+    assert_eq!(d["noctis"]["name"], "Noctis Prince of Lucis"); // the deck file's commander line
+    assert_eq!(d["noctis"]["commander"], "Noctis, Prince of Lucis"); // the card the engine (and image) uses
+    assert_eq!(d["noctis"]["bracket"], 3);
     assert_eq!(d["karn_reforged"]["bracket"], 4);
     assert!(d["karn_reforged"]["game_changers"].as_array().unwrap().len() > 3); // band 1 (10/18): only the Karn deck and Seph FS above 3
     for x in d.values() {

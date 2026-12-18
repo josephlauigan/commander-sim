@@ -46,7 +46,7 @@ fn alter(g: &mut Game, src: Src, _: PlayerId) -> Res {
 }
 fn setup(stack: bool, full: bool) -> Game {
     HITS.with(|x| x.borrow_mut().clear());
-    let mut g = table(&["gix", "sheoldred", "emet_selch"]);
+    let mut g = table(&["gix", "sheoldred", "emet_selch_retired"]);
     for q in &mut g.players {
         q.hand.clear();
     }

@@ -1,0 +1,62 @@
+1 Animate Dead (soc) 207
+1 Arcane Signet (slz) 215
+1 Ashnod's Altar (cmm) 368
+1 Barad-dûr (ltr) 425
+1 Bitter Triumph (sch) 42
+1 Bojuka Bog (soc) 363
+1 Braids's Frightful Return (dmu) 85
+1 Butcher of Malakir (clb) 741
+1 Cabal Coffers (mh2) 325
+1 Caves of Koilos (dmu) 378
+1 Chainer's Edict (wc02) cr57
+1 Command Tower (sld) 1697
+1 Concealed Courtyard (sld) 1372
+1 Conjurer's Closet (inr) 321
+1 Dance of the Dead (ice) 118
+1 Dark Matter Manipulator (fra) 340
+1 Demonic Tutor (sta) 90
+1 Diabolic Edict (tmp) 128
+1 Diabolic Intent (mp2) 22
+1 Dictate of Erebos (plst) JOU-65
+1 Entomb (dmr) 304
+1 Feed the Swarm (soa) 29
+1 Fleshbag Marauder (cmr) 648
+1 Godless Shrine (trk) 285
+1 Grave Pact (cmm) 639
+1 Grave Titan (sld) 223
+1 Infernal Grasp (mar) 18
+1 Innocent Blood (ody) 145
+1 Liliana of the Veil (pdmu) 97p
+1 Liliana's Triumph (war) 98
+1 Lotho, Corrupt Shirriff (hoc) 34
+1 Marsh Flats (spg) 110
+1 Massacre Wurm (m21) 316
+1 Mind Stone (mbc) 76
+1 Mox Tantalite (sld) 1073
+1 Night's Whisper (ema) 100
+1 Ophiomancer (mh3) 276
+1 Orcish Bowmasters (hoc) 19
+1 Path of Ancestry (p30a) 25
+1 Phyrexian Delver (inv) 115
+1 Plaguecrafter (grn) 82
+6 Plains (mdd) 292
+1 Priest of Forgotten Gods (rvr) 90
+1 Read the Bones (dmc) 117
+1 Reanimate (fic) 282
+1 Ritual of the Machine (all) 59
+1 Sheoldred's Edict (one) 108
+1 Sign in Blood (m13) 110
+1 Skullclamp (sld) 1663
+1 Sol Ring (fic) 357
+1 Stitcher's Supplier (fic) 287
+11 Swamp (mdd) 296
+1 Swords to Plowshares (ice) 54
+1 Takenuma, Abandoned Mire (neo) 278
+1 Talisman of Hierarchy (h1r) 36
+1 Tergrid, God of Fright // Tergrid's Lantern (khm) 307
+1 Toxic Deluge (mh3) 412
+1 Urborg, Tomb of Yawgmoth (ltc) 375
+1 Varragoth, Bloodsky Sire (fca) 37
+1 Victimize (mh3) 413
+1 Vindicate (trc) 482
+1 Woe Strider (clb) 774

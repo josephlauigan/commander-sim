@@ -32,7 +32,7 @@ const ELVES: &str = "Llanowar Elves";
 const ORACLE: &str = "Thassa's Oracle";
 
 fn tbl() -> Game {
-    let mut g = table(&["noctis", "emiel"]);
+    let mut g = table(&["noctis_retired", "emiel"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     for p in &mut g.players {

@@ -210,14 +210,16 @@ fn every_activated_ability_of_the_owned_decks_is_offered_to_a_person() {
 /// cannot activate these in practice mode (or only when the AI's own conditions say so). Fixing one means taking it
 /// off this list; a new gap fails the test.
 const TO_FIX: &[&str] = &[
+    "lurrus: Cartel Aristocrat", // proposed, not accepted (JD, 2026-12-17: pending): no person activation in the driven state; cause not investigated.
+    "lurrus: Silent Clearing", // proposed, not accepted (JD, 2026-12-17: pending): no person activation in the driven state; cause not investigated.
+    "lurrus: Vault of the Archangel", // proposed, not accepted (JD, 2026-12-17: pending): no person activation in the driven state; cause not investigated.
     "tymna_esior: Elspeth Tirel", // found 2026-12-14 (JD put it in the Tymna/Esior list): Full-auto (compiled from Oracle text): its loyalty abilities (+2 gain life per creature, -2 three Soldiers) are not offered to a person in the driven state; cause not investigated, open for JD (not accepted).
-    "emet_selch: Professor Onyx", // found 2026-12-13 (JD put it in the Emet-Selch list): Partial (the +1's look at the top three and the -8's discard are not modelled): a person is offered no loyalty activation in the driven state; cause not investigated, open for JD (not accepted).
     "noctis: Cryogen Relic", // found 2026-12-13 (JD put it in the Noctis list): Full for the AI ({1}{U}, sacrifice: a stun counter on an opponent's tapped creature at the end of their turn, or the card draw with two or fewer in hand), but a person is offered no activation in the driven state; cause not investigated, open for JD (not accepted).
     "arzakon: Emergence Zone", // found 2026-12-14 (JD put it in the Garth list): Full for the AI (it sacrifices it at an opponent's end step holding a creature spell, t6_lands.rs), but a person is offered no activation in the driven state; cause not investigated, open for JD (not accepted).
     "emiel: Emergence Zone", // found 2026-12-13 (JD put it in the Emiel list): Full for the AI (it sacrifices it at an opponent's end step holding a creature spell, t6_lands.rs), but a person is offered no activation in the driven state; cause not investigated, open for JD (not accepted).
     "bontu: The Soul Stone", // Its harness options explicitly exclude a human seat (common::soul_stone); person activation is pending, not accepted; the ledger has no row for this probe entry (PT-unprobed covers only the trigger-probe row).
-    "emet_selch: Bösium Strip", // Unmodeled: no graveyard-casting activation; added to the list on 2026-12-12, open for JD (not accepted).
-    "noctis: Varragoth, Bloodsky Sire", // Partial, body only: Boast is unmodelled; the probe also does not attack; ticket PA-varragoth (documents/engine-limits.md, open).
+    "noctis: Bösium Strip", // Unmodeled: no graveyard-casting activation; added to the list on 2026-12-12, open for JD (not accepted).
+    "lurrus: Varragoth, Bloodsky Sire", // Partial, body only: Boast is unmodelled; the probe also does not attack; ticket PA-varragoth (documents/engine-limits.md, open).
     "tymna_esior: Attunement", // Unmodeled: the bounce/draw/discard activation has no person path, open for JD (not accepted).
     "tymna_esior: Parallax Wave", // Unmodeled: fading and the exile/return abilities are absent, open for JD (not accepted).
     "ulamog: Helm of Possession", // Unmodeled: the sacrifice/control activation has no person path, open for JD (not accepted).
@@ -227,17 +229,15 @@ const TO_FIX: &[&str] = &[
     "ulamog: Sensei's Divining Top", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): no person activation in the driven state, as for the Karn Reforged copy below: the rearrange and the {T} draw are the AI's automatic path; open for JD (not accepted).
     "ulamog: Scroll Rack", // [deferred] found 2026-12-14 (JD put it in the Ulamog list): no person activation in the driven state: the hand-for-top swap is the AI's automatic upkeep path; ticket PA-rack (documents/engine-limits.md, open), now also on the Ulamog deck; open for JD (not accepted).
     "tymna_esior: Hall of Heliod's Generosity", // found 2026-12-09 (JD put it in the Tymna/Esior list): no person activation in the driven state; cause not investigated, open for JD (not accepted).
-    "karn_reforged: Hall of Echoes", // engine4-practice: no person activation in the driven state.
-    "bontu: Sorin, Imperious Bloodlord", // engine4-practice: no person activation in the driven state.
-    "emet_selch: Ob Nixilis, the Hate-Twisted", // Partial: the driven state offers a person no activation; the -2 is compiled, so the cause is not found yet (PA-obnixilis).
-    "scion: Sarkhan, Dragonsoul",    // engine4-walkers: no person activation in the driven state.
+    "karn_reforged: Hall of Echoes",            // engine4-practice: no person activation in the driven state.
+    "bontu: Sorin, Imperious Bloodlord",        // engine4-practice: no person activation in the driven state.
+    "scion: Sarkhan, Dragonsoul",               // engine4-walkers: no person activation in the driven state.
     "scion: Arnim Zola, Bio-Fanatic", // found 2026-12-15 (JD put it in the Scion list): the {3}, {T} Villain-token ability needs two creature cards in the graveyard; not verified whether a person is offered it once they are there, open for JD (not accepted).
     "karn_reforged: Mutavault", // lands::manland_options retains AI attack/just-played guards; no unrestricted person path.
     "karn_reforged: Sensei's Divining Top", // topdeck only offers the AI-desired draw; rearranging is automatic at upkeep.
     "karn_reforged: Dark Depths", // no person activation in the driven state: the {3} ice-counter removal is the AI's hand-written path (impls/t12_windgrace.rs), so a person is offered nothing to make Marit Lage with here yet.
     "karn_reforged: Thespian's Stage", // no person activation in the driven state: the {2}, {T} copy of Dark Depths is the AI's hand-written path (impls/t12_windgrace.rs), so a person is offered nothing to copy with here yet.
     "karn_reforged: Karn, Living Legacy", // not modelled yet: a stub record with her three loyalty abilities unparsed, so practice mode offers a person none of them until the Karn engine work.
-    "emet_selch: Dralnu, Lich Lord", // --- gycast-b: the {T} flashback grant is modelled (impls/gy_casters.rs dralnu_options, offered to a person when an instant or sorcery card is in the graveyard); the probe's table has none there, so no activation is listed. Run on the P2c tip: still not found, the row stays (a "NO LONGER FOUND" line would take it off).
 ];
 
 /// listed by the probe but not a gap, each with why

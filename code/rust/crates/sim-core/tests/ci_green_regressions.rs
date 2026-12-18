@@ -17,7 +17,7 @@ fn person(g: &mut Game) -> Arc<ScriptHuman> {
 }
 
 fn cycle_unearth(via_hook: bool) {
-    let mut g = table(&["emet_selch", "seph"]);
+    let mut g = table(&["emet_selch_retired", "seph"]);
     g.active = Some(P0);
     perm(&mut g, P0, "Rings of Brighthearth");
     let c = hand(&mut g, P0, &["Unearth"])[0];

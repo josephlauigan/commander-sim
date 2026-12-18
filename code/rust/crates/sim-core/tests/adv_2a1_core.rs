@@ -19,7 +19,7 @@ thread_local! {
 }
 
 fn game(stack: bool) -> Game {
-    let mut g = table(&["gix", "sheoldred", "emet_selch"]);
+    let mut g = table(&["gix", "sheoldred", "emet_selch_retired"]);
     for p in &mut g.players {
         p.hand.clear();
     }

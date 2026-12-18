@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-16",
+  "fetched": "2026-12-17",
   "deck": "noctis",
   "commanders": [
     "Noctis, Prince of Lucis"
   ],
-  "request_sha256": "2f564202bb611aef3ea4d546db2a92583691c39f82b9b9b648adbaa73cf74def",
+  "request_sha256": "746598c55dcdfd44222957c8bfd9fb24b69be7cb6ec1e0882a127d0e2474be0d",
   "identity": "WUB",
   "included": [],
   "included_by_changing_commanders": [],
@@ -37,7 +37,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 383021,
+      "popularity": 383636,
       "missing": [
         "Hullbreaker Horror"
       ]
@@ -68,9 +68,40 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 63913,
+      "popularity": 64032,
       "missing": [
         "Exquisite Blood"
+      ]
+    },
+    {
+      "id": "1561-2498",
+      "cards": [
+        {
+          "name": "Sheoldred, the Apocalypse",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Peer into the Abyss",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite card draw for target opponent",
+        "Near-infinite lifeloss for target opponent",
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "An opponent has a library size that is at least half their life total.",
+      "mana": "{4}{B}{B}{B}",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 55346,
+      "missing": [
+        "Peer into the Abyss"
       ]
     },
     {
@@ -99,41 +130,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 52174,
+      "popularity": 52273,
       "missing": [
         "Bloodthirsty Conqueror"
-      ]
-    },
-    {
-      "id": "1561-3862",
-      "cards": [
-        {
-          "name": "Orcish Bowmasters",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Peer into the Abyss",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature",
-        "Near-infinite card draw for target opponent",
-        "Near-infinite damage",
-        "Target opponent loses the game"
-      ],
-      "requires": [],
-      "prerequisites": "An opponent has a library size which is larger than or equal to their life total.",
-      "mana": "{4}{B}{B}{B}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 48853,
-      "missing": [
-        "Peer into the Abyss"
       ]
     },
     {
@@ -160,9 +159,46 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 39088,
+      "popularity": 39138,
       "missing": [
         "Tidespout Tyrant"
+      ]
+    },
+    {
+      "id": "2173-2498-5078",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sheoldred, the Apocalypse",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Bolas's Citadel",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Near-infinite lifegain",
+        "Near-infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 27915,
+      "missing": [
+        "Sensei's Divining Top"
       ]
     },
     {
@@ -189,38 +225,9 @@
       "mana": "{4}{U}{U}",
       "bracket": "R",
       "legal": true,
-      "popularity": 25175,
+      "popularity": 25234,
       "missing": [
         "Bruvac the Grandiloquent"
-      ]
-    },
-    {
-      "id": "1819-6003",
-      "cards": [
-        {
-          "name": "The Mindskinner",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Syr Konrad, the Grim",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite mill"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to deal damage to an opponent.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 21051,
-      "missing": [
-        "The Mindskinner"
       ]
     },
     {
@@ -247,38 +254,9 @@
       "mana": "{6}{U}{U}{U}{U}",
       "bracket": "E",
       "legal": true,
-      "popularity": 20181,
+      "popularity": 20221,
       "missing": [
         "Riverchurn Monument"
-      ]
-    },
-    {
-      "id": "372-4812",
-      "cards": [
-        {
-          "name": "Abdel Adrian, Gorion's Ward",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Animate Dead",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{B}",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 17547,
-      "missing": [
-        "Abdel Adrian, Gorion's Ward"
       ]
     },
     {
@@ -305,7 +283,7 @@
       "mana": "{4}{U}{U}",
       "bracket": "P",
       "legal": true,
-      "popularity": 13970,
+      "popularity": 13994,
       "missing": [
         "Fraying Sanity"
       ]
@@ -332,65 +310,40 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 10670,
+      "popularity": 10673,
       "missing": [
         "Felidar Guardian"
       ]
     },
     {
-      "id": "553-4105",
+      "id": "2498-8192",
       "cards": [
         {
-          "name": "Approach of the Second Sun",
+          "name": "Niv-Mizzet, Ghost Counsel",
           "zones": [
-            "H"
+            "B"
           ]
         },
         {
-          "name": "Demonic Tutor",
+          "name": "Sheoldred, the Apocalypse",
           "zones": [
-            "H"
+            "B"
           ]
         }
       ],
       "results": [
-        "Win the game"
+        "Infinite card draw",
+        "Near-infinite lifegain triggers",
+        "Near-infinite lifegain"
       ],
       "requires": [],
-      "prerequisites": "",
-      "mana": "{13}{W}{W}{B}",
-      "bracket": "P",
+      "prerequisites": "You have a way to draw a card.",
+      "mana": "",
+      "bracket": "R",
       "legal": true,
-      "popularity": 10329,
+      "popularity": 8017,
       "missing": [
-        "Approach of the Second Sun"
-      ]
-    },
-    {
-      "id": "4812-5276",
-      "cards": [
-        {
-          "name": "Leonin Relic-Warder",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Animate Dead",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 9054,
-      "missing": [
-        "Leonin Relic-Warder"
+        "Niv-Mizzet, Ghost Counsel"
       ]
     },
     {
@@ -415,737 +368,86 @@
       "mana": "{3}{U/P}",
       "bracket": "E",
       "legal": true,
-      "popularity": 7850,
+      "popularity": 7858,
       "missing": [
         "Sharuum the Hegemon"
       ]
     },
     {
-      "id": "2034-5003-6199",
+      "id": "1329-2478-3338",
       "cards": [
         {
-          "name": "Nim Deathmantle",
+          "name": "Emry, Lurker of the Loch",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Ashnod's Altar",
+          "name": "Mirran Spy",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Marionette Apprentice",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{2}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 7474,
-      "missing": [
-        "Nim Deathmantle"
-      ]
-    },
-    {
-      "id": "2034-2558-4139",
-      "cards": [
-        {
-          "name": "Thopter Foundry",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Sword of the Meek",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite lifegain",
-        "Infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 7289,
-      "missing": [
-        "Sword of the Meek"
-      ]
-    },
-    {
-      "id": "2577-2811-5670",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Gravecrawler",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Elas il-Kor, Sadistic Pilgrim",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is at least 2.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 6685,
-      "missing": [
-        "Gravecrawler"
-      ]
-    },
-    {
-      "id": "1020-1913-2034-2866",
-      "cards": [
-        {
-          "name": "Imotekh the Stormlord",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Scrap Trawler",
+          "name": "Mishra's Bauble",
           "zones": [
             "G"
           ]
-        },
-        {
-          "name": "Myr Retriever",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
         }
       ],
       "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 6220,
-      "missing": [
-        "Scrap Trawler"
-      ]
-    },
-    {
-      "id": "1020-1117-1913-2034",
-      "cards": [
-        {
-          "name": "Imotekh the Stormlord",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Junk Diver",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Myr Retriever",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 5012,
-      "missing": [
-        "Junk Diver"
-      ]
-    },
-    {
-      "id": "1913-2034-5003",
-      "cards": [
-        {
-          "name": "Imotekh the Stormlord",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Nim Deathmantle",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "You control at least one nontoken artifact creature.",
-      "mana": "{2}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 4329,
-      "missing": [
-        "Nim Deathmantle"
-      ]
-    },
-    {
-      "id": "1020-1913-2034-3689",
-      "cards": [
-        {
-          "name": "Imotekh the Stormlord",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Myr Retriever",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Workshop Assistant",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 3980,
-      "missing": [
-        "Workshop Assistant"
-      ]
-    },
-    {
-      "id": "1020-2034-7714",
-      "cards": [
-        {
-          "name": "Myr Retriever",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Ultron, Artificial Malevolence",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{2}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 3751,
-      "missing": [
-        "Ultron, Artificial Malevolence"
-      ]
-    },
-    {
-      "id": "479-7100",
-      "cards": [
-        {
-          "name": "Triskaidekaphile",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Stroke of Genius",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Win the game at the beginning of your next upkeep"
-      ],
-      "requires": [],
-      "prerequisites": "You have 13 or fewer cards in hand.",
-      "mana": "{15}{U} at most",
-      "bracket": "C",
-      "legal": true,
-      "popularity": 2760,
-      "missing": [
-        "Triskaidekaphile"
-      ]
-    },
-    {
-      "id": "1020-2034-5129",
-      "cards": [
-        {
-          "name": "Myr Retriever",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Mirrorworks",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{2}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 2323,
-      "missing": [
-        "Mirrorworks"
-      ]
-    },
-    {
-      "id": "2034-3968-5003",
-      "cards": [
-        {
-          "name": "Nim Deathmantle",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Grave Titan",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{2}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 2274,
-      "missing": [
-        "Nim Deathmantle"
-      ]
-    },
-    {
-      "id": "2034-6199-6972",
-      "cards": [
-        {
-          "name": "Eirdu, Carrier of Dawn // Isilu, Carrier of Twilight",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Marionette Apprentice",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite lifeloss"
+        "Infinite card draw at the beginning of the next upkeep"
       ],
       "requires": [],
       "prerequisites": "",
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 2267,
+      "popularity": 7158,
       "missing": [
-        "Eirdu, Carrier of Dawn // Isilu, Carrier of Twilight"
+        "Mirran Spy"
       ]
     },
     {
-      "id": "2034-3862-5003",
+      "id": "1167-1329",
       "cards": [
         {
-          "name": "Nim Deathmantle",
+          "name": "Emry, Lurker of the Loch",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Orcish Bowmasters",
+          "name": "Mindslaver",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite damage"
+        "You control one opponent on each of their turns"
       ],
       "requires": [],
-      "prerequisites": "You do not control an Army.",
-      "mana": "{2}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 2237,
-      "missing": [
-        "Nim Deathmantle"
-      ]
-    },
-    {
-      "id": "4413-4812",
-      "cards": [
-        {
-          "name": "Kederekt Leviathan",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Animate Dead",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Return all nonland permanents to owner's hand each turn"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{B}",
+      "prerequisites": "Emry does not have summoning sickness.",
+      "mana": "{10} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 2126,
+      "popularity": 7129,
       "missing": [
-        "Kederekt Leviathan"
+        "Mindslaver"
       ]
     },
     {
-      "id": "3862-6804",
+      "id": "444-2498",
       "cards": [
         {
-          "name": "Requiem Monolith",
+          "name": "Drogskol Reaver",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Orcish Bowmasters",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw for target opponent",
-        "Near-infinite +1/+1 counters on a creature token"
-      ],
-      "requires": [],
-      "prerequisites": "An opponent controls an indestructible creature, or you have a way to give an opponent's creature indestructible.\nYou have a way to deal damage to the indestructible creature.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 1997,
-      "missing": [
-        "Requiem Monolith"
-      ]
-    },
-    {
-      "id": "379-1367",
-      "cards": [
-        {
-          "name": "Varragoth, Bloodsky Sire",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Nexus of Fate",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite turns"
-      ],
-      "requires": [],
-      "prerequisites": "Varragoth does not have summoning sickness.\nVarragoth cannot be blocked and killed by an opponent.",
-      "mana": "{6}{U}{U}{B} each turn",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 1921,
-      "missing": [
-        "Nexus of Fate"
-      ]
-    },
-    {
-      "id": "678-2034",
-      "cards": [
-        {
-          "name": "Enduring Renewal",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "You control a nontoken creature that can be cast using {C}{C}.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 1539,
-      "missing": [
-        "Enduring Renewal"
-      ]
-    },
-    {
-      "id": "2811-5670-6291",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Elas il-Kor, Sadistic Pilgrim",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Stridehangar Automaton",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite artifact tokens",
-        "Infinite colored mana",
-        "Infinite lifeloss",
-        "Infinite Treasure tokens",
-        "Infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "You control at least one additional creature.\nYour life total is at least 2.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1387,
-      "missing": [
-        "Stridehangar Automaton"
-      ]
-    },
-    {
-      "id": "2034-2143",
-      "cards": [
-        {
-          "name": "Spawnsire of Ulamog",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1341,
-      "missing": [
-        "Spawnsire of Ulamog"
-      ]
-    },
-    {
-      "id": "2034-4733-5038",
-      "cards": [
-        {
-          "name": "Overseer of the Damned",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dictate of Erebos",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You control at least one additional creature.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 1075,
-      "missing": [
-        "Overseer of the Damned"
-      ]
-    },
-    {
-      "id": "205-933",
-      "cards": [
-        {
-          "name": "Azor, the Lawbringer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Conjurer's Closet",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 1014,
-      "missing": [
-        "Azor, the Lawbringer"
-      ]
-    },
-    {
-      "id": "2677-3862",
-      "cards": [
-        {
-          "name": "Orcish Bowmasters",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Flumph",
+          "name": "Sheoldred, the Apocalypse",
           "zones": [
             "B"
           ]
@@ -1153,17 +455,174 @@
       ],
       "results": [
         "Infinite card draw",
-        "Near-infinite +1/+1 counters on certain creatures",
-        "Near-infinite card draw for target opponent"
+        "Near-infinite lifegain",
+        "Near-infinite lifegain triggers"
       ],
       "requires": [],
-      "prerequisites": "You have a way to give Flumph indestructible.\nYou have a way to deal damage to Flumph.",
+      "prerequisites": "You have a way to draw a card.",
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 819,
+      "popularity": 6221,
       "missing": [
-        "Flumph"
+        "Drogskol Reaver"
+      ]
+    },
+    {
+      "id": "679-2498",
+      "cards": [
+        {
+          "name": "Sheoldred, the Apocalypse",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lich's Mastery",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Near-infinite lifegain",
+        "Near-infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to draw a card.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 5882,
+      "missing": [
+        "Lich's Mastery"
+      ]
+    },
+    {
+      "id": "553-5273",
+      "cards": [
+        {
+          "name": "Approach of the Second Sun",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Diabolic Tutor",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{14}{W}{W}{B}{B}",
+      "bracket": "C",
+      "legal": true,
+      "popularity": 4235,
+      "missing": [
+        "Approach of the Second Sun"
+      ]
+    },
+    {
+      "id": "2498-4322",
+      "cards": [
+        {
+          "name": "Sheoldred, the Apocalypse",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Griselbrand",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Near-infinite lifegain",
+        "Near-infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "Your life total is at least 8.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 3947,
+      "missing": [
+        "Griselbrand"
+      ]
+    },
+    {
+      "id": "1329-2478-3152",
+      "cards": [
+        {
+          "name": "Emry, Lurker of the Loch",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Chakram Retriever",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mishra's Bauble",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw at the beginning of the next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 3541,
+      "missing": [
+        "Chakram Retriever"
+      ]
+    },
+    {
+      "id": "2498-6033",
+      "cards": [
+        {
+          "name": "Marina Vendrell's Grimoire",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Sheoldred, the Apocalypse",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Near-infinite lifegain",
+        "Near-infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{5}{U}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 1912,
+      "missing": [
+        "Marina Vendrell's Grimoire"
       ]
     },
     {
@@ -1221,73 +680,45 @@
       "mana": "{5}{W}",
       "bracket": "P",
       "legal": true,
-      "popularity": 563,
+      "popularity": 567,
       "missing": [
         "Beacon of Immortality"
       ]
     },
     {
-      "id": "379-3258",
+      "id": "1329-1636-2363",
       "cards": [
         {
-          "name": "Varragoth, Bloodsky Sire",
+          "name": "Emry, Lurker of the Loch",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Beacon of Tomorrows",
+          "name": "Intruder Alarm",
           "zones": [
-            "H"
+            "B"
+          ]
+        },
+        {
+          "name": "Hangarback Walker",
+          "zones": [
+            "G"
           ]
         }
       ],
       "results": [
-        "Infinite turns"
+        "Infinite mana creatures you control can produce",
+        "Infinite untap of creatures"
       ],
       "requires": [],
-      "prerequisites": "Varragoth does not have summoning sickness.\nVarragoth cannot be blocked and killed by an opponent.",
-      "mana": "{7}{U}{U}{B} each turn",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 552,
-      "missing": [
-        "Beacon of Tomorrows"
-      ]
-    },
-    {
-      "id": "1020-2034-6263",
-      "cards": [
-        {
-          "name": "Mendicant Core, Guidelight",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Myr Retriever",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "You have max speed.",
-      "mana": "{4}",
+      "prerequisites": "Emry does not have summoning sickness.",
+      "mana": "",
       "bracket": "E",
       "legal": true,
       "popularity": 513,
       "missing": [
-        "Mendicant Core, Guidelight"
+        "Intruder Alarm"
       ]
     },
     {
@@ -1318,114 +749,67 @@
       "mana": "{1}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 447,
+      "popularity": 449,
       "missing": [
         "Mirror-Mad Phantasm"
       ]
     },
     {
-      "id": "5670-6291-6830",
+      "id": "202-2498",
       "cards": [
         {
-          "name": "Stridehangar Automaton",
+          "name": "Sheoldred, the Apocalypse",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pactdoll Terror",
+          "name": "Lich",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite artifact tokens",
-        "Infinite colored mana",
-        "Infinite lifegain triggers",
-        "Infinite lifegain",
-        "Infinite lifeloss",
-        "Infinite Treasure tokens"
+        "Infinite card draw"
       ],
       "requires": [],
-      "prerequisites": "You control at least one additional creature.\nYour life total is at least 2.",
+      "prerequisites": "You have a way to draw a card.",
       "mana": "",
-      "bracket": "E",
+      "bracket": "S",
       "legal": true,
-      "popularity": 389,
+      "popularity": 448,
       "missing": [
-        "Stridehangar Automaton"
+        "Lich"
       ]
     },
     {
-      "id": "228-594-2034",
+      "id": "2498-4126",
       "cards": [
         {
-          "name": "Scuttletide",
+          "name": "Sheoldred, the Apocalypse",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Skullclamp",
+          "name": "Nefarious Lich",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite looting",
-        "Near-infinite card draw",
-        "Near-infinite colorless mana",
-        "Near-infinite creature tokens"
+        "Infinite card draw"
       ],
       "requires": [],
-      "prerequisites": "You have at least one card in hand.",
-      "mana": "{2}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 323,
-      "missing": [
-        "Scuttletide"
-      ]
-    },
-    {
-      "id": "2034-4640",
-      "cards": [
-        {
-          "name": "Oathkeeper, Takeno's Daisho",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You conrtol a nontoken Samurai and/or a nontoken creature with changeling.",
+      "prerequisites": "You have a way to draw a card.",
       "mana": "",
-      "bracket": "E",
+      "bracket": "S",
       "legal": true,
-      "popularity": 257,
+      "popularity": 365,
       "missing": [
-        "Oathkeeper, Takeno's Daisho"
+        "Nefarious Lich"
       ]
     },
     {
@@ -1450,7 +834,7 @@
       "mana": "{3}{U/P}",
       "bracket": "E",
       "legal": true,
-      "popularity": 231,
+      "popularity": 233,
       "missing": [
         "Leonin Relic-Warder"
       ]
@@ -1504,7 +888,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 187,
+      "popularity": 188,
       "missing": [
         "Wispweaver Angel"
       ]
@@ -1534,114 +918,42 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 143,
+      "popularity": 146,
       "missing": [
         "Aettir and Priwen"
       ]
     },
     {
-      "id": "1819-6527",
+      "id": "1329-2178-2363",
       "cards": [
         {
-          "name": "Sway of the Stars",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Syr Konrad, the Grim",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Each opponent loses the game",
-        "Near-infinite lifeloss for all players",
-        "Shuffle all hands, graveyards and permanents on the battlefield into their owner's library"
-      ],
-      "requires": [],
-      "prerequisites": "There are at least seven creature cards in your graveyard.",
-      "mana": "{8}{U}{U}",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 136,
-      "missing": [
-        "Sway of the Stars"
-      ]
-    },
-    {
-      "id": "678-2811-5670",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
+          "name": "Emry, Lurker of the Loch",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Enduring Renewal",
+          "name": "Thornbite Staff",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Elas il-Kor, Sadistic Pilgrim",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "You have a creature card in hand that can be cast using one colored mana with the mana to cast it.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 125,
-      "missing": [
-        "Enduring Renewal"
-      ]
-    },
-    {
-      "id": "2034-3734-4375",
-      "cards": [
-        {
-          "name": "Technomancer",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Phyrexian Metamorph",
+          "name": "Hangarback Walker",
           "zones": [
             "G"
           ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
         }
       ],
-      "results": [
-        "Infinite self-mill",
-        "Infinite colorless mana",
-        "Put all artifact creature cards with mana value 2 or less from your library onto the battlefield",
-        "Put all artifact creature cards with mana value 2 or less from your graveyard onto the battlefield"
-      ],
+      "results": [],
       "requires": [],
-      "prerequisites": "",
-      "mana": "{5}{B}{B}",
+      "prerequisites": "Thornbite Staff attached to Emry. Emry does not have summoning sickness.",
+      "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 107,
+      "popularity": 109,
       "missing": [
-        "Technomancer"
+        "Thornbite Staff"
       ]
     },
     {
@@ -1705,6 +1017,40 @@
       ]
     },
     {
+      "id": "2173-2363-5220",
+      "cards": [
+        {
+          "name": "Mortuary",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Hangarback Walker",
+          "zones": [
+            "H",
+            "L"
+          ]
+        },
+        {
+          "name": "Bolas's Citadel",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 64,
+      "missing": [
+        "Mortuary"
+      ]
+    },
+    {
       "id": "1162-7428",
       "cards": [
         {
@@ -1732,42 +1078,6 @@
       "popularity": 62,
       "missing": [
         "Enduring Angel // Angelic Enforcer"
-      ]
-    },
-    {
-      "id": "2034-3968-4013",
-      "cards": [
-        {
-          "name": "Eldrazi Displacer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Grave Titan",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{2}{C}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 50,
-      "missing": [
-        "Eldrazi Displacer"
       ]
     },
     {
@@ -1801,22 +1111,59 @@
       ]
     },
     {
-      "id": "2034-4812-5145",
+      "id": "2498-7844",
       "cards": [
         {
-          "name": "Archon of Falling Stars",
+          "name": "Sheoldred, the Apocalypse",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Animate Dead",
+          "name": "Yawgmoth's Bargain",
           "zones": [
-            "G"
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Near-infinite lifegain",
+        "Near-infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "Your life total is at least 2.",
+      "mana": "",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Yawgmoth's Bargain"
+      ]
+    },
+    {
+      "id": "43-1329-2478-5034",
+      "cards": [
+        {
+          "name": "Paradox Engine",
+          "zones": [
+            "B"
           ]
         },
         {
-          "name": "Ashnod's Altar",
+          "name": "Mishra's Bauble",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Emry, Lurker of the Loch",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sol Ring",
           "zones": [
             "B"
           ]
@@ -1828,149 +1175,11 @@
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 35,
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
       "missing": [
-        "Archon of Falling Stars"
-      ]
-    },
-    {
-      "id": "2034-4812-6867",
-      "cards": [
-        {
-          "name": "Appa, Steadfast Guardian",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Animate Dead",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 28,
-      "missing": [
-        "Appa, Steadfast Guardian"
-      ]
-    },
-    {
-      "id": "2034-3734-6981",
-      "cards": [
-        {
-          "name": "Perigee Beckoner",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Phyrexian Metamorph",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 10,
-      "missing": [
-        "Perigee Beckoner"
-      ]
-    },
-    {
-      "id": "2363-5006-8170",
-      "cards": [
-        {
-          "name": "Lurrus of the Dream-Den",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Flickering Hound",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Hangarback Walker",
-          "zones": [
-            "H",
-            "G"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You haven't cast a spell using Lurrus this turn if Hangarback Walker is in your graveyard.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 5,
-      "missing": [
-        "Flickering Hound"
-      ]
-    },
-    {
-      "id": "678-1913-2034",
-      "cards": [
-        {
-          "name": "Imotekh the Stormlord",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Enduring Renewal",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "You control a nontoken artifact creature that can be cast using {C}{C}{C}{C}{C}.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 3,
-      "missing": [
-        "Enduring Renewal"
+        "Paradox Engine"
       ]
     }
   ]

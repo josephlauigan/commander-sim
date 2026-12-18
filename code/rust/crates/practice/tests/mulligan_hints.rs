@@ -17,7 +17,7 @@ use sim_core::state::Game;
 /// is the retired test seat (`testkit::retired_decks`, its real list), built the way the engine tests build theirs
 fn game_with(deck: &str, hand: &[&str]) -> (Game, PlayerId) {
     let e = engine();
-    let others = ["emet_selch", "scion", "tymna_esior", "karn_reforged"];
+    let others = ["noctis", "scion", "tymna_esior", "karn_reforged"];
     let mut seats: Vec<String> = vec![deck.to_string()];
     seats.extend(others.iter().filter(|k| **k != deck).take(3).map(|s| s.to_string()));
     let mut g = if ["sheoldred", "gix", "karn_gilded"].contains(&deck) {
@@ -345,9 +345,9 @@ fn karn_gilded_and_sheoldred_have_no_table_and_say_so() {
 fn the_verdict_is_keeps_hand_over_many_hands() {
     let e = engine();
     for deck in
-        ["tymna_esior", "karn_reforged", "emiel", "emet_selch", "scion", "kraum-tymna-blue-breach-midrange"]
+        ["tymna_esior", "karn_reforged", "emiel", "noctis", "scion", "kraum-tymna-blue-breach-midrange"]
     {
-        let others = ["emet_selch", "scion", "tymna_esior", "karn_reforged"];
+        let others = ["noctis", "scion", "tymna_esior", "karn_reforged"];
         let mut seats: Vec<String> = vec![deck.to_string()];
         seats.extend(others.iter().filter(|k| **k != deck).take(3).map(|s| s.to_string()));
         for seed in 0..12u64 {

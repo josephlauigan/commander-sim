@@ -590,8 +590,12 @@ const IGNORES_LIFELINK: &[&str] = &[
     "Jagged-Scar Archers",
 ];
 
-/// pairs awaiting a decision (convert the site, or accept it): none; the two found when the guard was written are converted
-const KNOWN_OPEN: &[(&str, &str)] = &[];
+/// pairs awaiting a decision (convert the site, or accept it)
+const KNOWN_OPEN: &[(&str, &str)] = &[
+    // proposed, not accepted (JD, 2026-12-17: pending): Vault of the Archangel reaches these damage sites.
+    ("lurrus", "Midnight Reaper"),
+    ("lurrus", "Syr Konrad, the Grim"),
+];
 
 fn reaches(reach: Reach, card: &str) -> bool {
     let db = sim_core::testkit::db();

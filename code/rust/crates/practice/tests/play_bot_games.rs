@@ -151,8 +151,8 @@ fn play(deck: &str, tier: &str, seed: u64) {
 }
 
 #[test]
-fn emet_selch_t3() {
-    play("emet_selch", "t3", 1);
+fn noctis_t3() {
+    play("noctis", "t3", 1);
 }
 #[test]
 fn urdragon_t5() {
@@ -163,8 +163,8 @@ fn karn_reforged_t3() {
     play("karn_reforged", "t3", 1);
 }
 #[test]
-fn emet_selch_t4() {
-    play("emet_selch", "t4", 2);
+fn noctis_t4() {
+    play("noctis", "t4", 2);
 }
 // The decks the bot games didn't cover (2026-11-04): each on one of its own tiers (`data/my_decks.toml`)
 #[test]

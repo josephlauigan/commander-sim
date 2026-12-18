@@ -29,7 +29,7 @@ thread_local! {
 }
 
 fn table3(stack: bool) -> Game {
-    let mut g = table(&["gix", "sheoldred", "emet_selch"]);
+    let mut g = table(&["gix", "sheoldred", "emet_selch_retired"]);
     g.force_stack_path = stack;
     g.probe_audit = Some(Default::default());
     g.active = Some(P0);

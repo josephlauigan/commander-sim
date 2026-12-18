@@ -16,7 +16,7 @@ const ELESH: &str = "Elesh Norn, Mother of Machines";
 
 /// P0 plays the emet_selch deck (UB); the opponents have empty boards
 fn tbl() -> Game {
-    table(&["emet_selch", "yshtola", "sauron"])
+    table(&["emet_selch_retired", "yshtola", "sauron"])
 }
 
 /// p's library is exactly these cards, top first
@@ -346,7 +346,7 @@ fn the_life_loss_line_counts_the_utility_land_in_play_without_wishing_for_it() {
 fn ai_picks(board: &[&str]) -> Vec<(String, u32)> {
     let mut out = vec![];
     for seed in 1..=12u64 {
-        let mut g = table_with(&["emet_selch", "yshtola", "sauron"], seed, 40);
+        let mut g = table_with(&["emet_selch_retired", "yshtola", "sauron"], seed, 40);
         for b in board {
             perm(&mut g, P0, b);
         }

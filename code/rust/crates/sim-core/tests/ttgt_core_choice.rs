@@ -90,7 +90,7 @@ fn hook(g: &Game, src: PermId, e: Event) -> Trigger {
 
 /// a table with the fixture hooks registered: Sol Ring (targeted), Mind Stone (killer), Arcane Signet (modal)
 fn fixture(stack: bool, full: bool, first: bool) -> Game {
-    let mut g = table(&["gix", "sheoldred", "emet_selch"]);
+    let mut g = table(&["gix", "sheoldred", "emet_selch_retired"]);
     for p in [P0, P1] {
         g.player_mut(p).hand.clear();
     }

@@ -37,7 +37,7 @@ fn game_of(keys: &[&str], stack: bool) -> Game {
     g
 }
 fn game(stack: bool) -> Game {
-    game_of(&["gix", "sheoldred", "emet_selch"], stack)
+    game_of(&["gix", "sheoldred", "emet_selch_retired"], stack)
 }
 fn put(g: &mut Game, p: PlayerId, name: &str) -> PermId {
     let c = card(g, name);

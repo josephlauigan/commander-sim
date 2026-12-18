@@ -182,7 +182,7 @@ fn all_decks_t6_leaves_arzakon_out_and_plays_nothing() {
     let (code, out, err) = sim(&["--all-decks", "--pool", "t6", "--quiet", "--games", "1"]);
     eprintln!("exit {code}\nstdout:\n{out}\nstderr:\n{err}");
     assert!(out.contains("leaves out tymna_esior"), "{out}");
-    assert!(!out.contains("leaves out karn_reforged") && !out.contains("leaves out emet_selch"));
+    assert!(!out.contains("leaves out karn_reforged") && !out.contains("leaves out noctis"));
     no_game(&out);
 }
 

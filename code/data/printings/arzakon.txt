@@ -73,7 +73,7 @@
 1 Savai Triome (iko) 253
 1 Scalding Tarn (mh2) 439
 1 Silence (m14) 35
-1 Snuff Out (fic) 285
+1 Snuff Out (mb2) 187
 1 Sol Ring (trc) 499
 1 Solve the Equation (sld) 2570
 2 Swamp (mdd) 296

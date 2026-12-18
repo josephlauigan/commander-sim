@@ -23,7 +23,7 @@ thread_local! {
 }
 
 fn table3(stack: bool) -> Game {
-    let mut g = table(&["gix", "sheoldred", "emet_selch"]);
+    let mut g = table(&["gix", "sheoldred", "emet_selch_retired"]);
     for p in [P0, P1, P2] {
         g.player_mut(p).hand.clear();
     }

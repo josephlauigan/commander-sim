@@ -17,11 +17,7 @@ use sim_core::ids::CardId;
 use std::collections::BTreeSet;
 
 fn deck(key: &str) -> Vec<String> {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data/decks.json");
-    let v: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
-    let d = v["mine"].as_array().unwrap().iter().find(|d| d["key"] == key).unwrap_or_else(|| panic!("no deck {key}"));
-    let names: BTreeSet<String> = d["cards"].as_array().unwrap().iter().map(|c| c.as_str().unwrap().to_string()).collect();
-    names.into_iter().collect()
+    sim_core::testkit::deck(key).cards.iter().cloned().collect::<BTreeSet<_>>().into_iter().collect()
 }
 
 fn allowed() -> BTreeSet<String> {
@@ -53,8 +49,11 @@ fn report(failures: Vec<String>, allow: &BTreeSet<String>, used: &BTreeSet<Strin
 fn every_cheap_permanent_of_the_noctis_deck_has_a_lurrus_way_and_every_artifact_a_noctis_way() {
     let allow: BTreeSet<String> = allowed().into_iter().filter(|a| !a.starts_with("emet")).collect();
     let (mut failures, mut used) = (vec![], BTreeSet::new());
-    for name in deck("noctis") {
-        let mut g = table(&["noctis", "bontu"]);
+    // the live Lurrus and Noctis decks and the retired old Noctis list (a test seat) are all checked
+    let seats: Vec<(&str, String)> =
+        ["lurrus", "noctis", "noctis_retired"].into_iter().flat_map(|k| deck(k).into_iter().map(move |n| (k, n))).collect();
+    for (key, name) in seats {
+        let mut g = table(&[key, "bontu"]);
         g.active = Some(P0);
         let Some(c) = g.db.id(&name) else { panic!("{name} is not in the card data") };
         let d = g.db.get(c).clone();
@@ -68,7 +67,11 @@ fn every_cheap_permanent_of_the_noctis_deck_has_a_lurrus_way_and_every_artifact_
         let ways = gycast::ways(&g, P0, c);
         for (kind, needed, has) in [
             ("lurrus", d.cmc <= 2, ways.iter().any(|w| matches!(w.way, Way::Lurrus(_)))),
-            ("noctis", d.types.has(sim_core::cards::Types::ARTIFACT), ways.iter().any(|w| matches!(w.way, Way::Noctis(_)))),
+            (
+                "noctis",
+                d.types.has(sim_core::cards::Types::ARTIFACT),
+                ways.iter().any(|w| matches!(w.way, Way::Noctis(_))),
+            ),
         ] {
             let key = format!("{kind}: {name}");
             if needed && !has && !allow.contains(&key) {
@@ -85,8 +88,11 @@ fn every_cheap_permanent_of_the_noctis_deck_has_a_lurrus_way_and_every_artifact_
 fn every_emet_selch_instant_and_sorcery_the_ai_casts_from_the_hand_is_cast_from_the_graveyard_too_for_two_less() {
     let allow = allowed();
     let (mut failures, mut used) = (vec![], BTreeSet::new());
-    for name in deck("emet_selch") {
-        let mut g = table(&["emet_selch", "bontu", "ulamog"]);
+    // the live Noctis deck (which plays Emet-Selch of the Third Seat) and the retired Emet-Selch list (a test seat)
+    let seats: Vec<(&str, String)> =
+        ["noctis", "emet_selch_retired"].into_iter().flat_map(|k| deck(k).into_iter().map(move |n| (k, n))).collect();
+    for (key, name) in seats {
+        let mut g = table(&[key, "bontu", "ulamog"]);
         g.active = Some(P0);
         g.player_mut(P0).hand.clear();
         for (n, k) in [("Swamp", 9), ("Island", 9)] {

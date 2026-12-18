@@ -18,7 +18,7 @@ const SPLENDOR: &str = "Gleaming Splendor";
 
 // 0: AI no-response path; 1: forced stack; 2: actual person passing priority.
 fn game(mode: u8, seats: usize) -> Game {
-    let mut g = table(&["gix", "sheoldred", "emet_selch", "karn_gilded"][..seats]);
+    let mut g = table(&["gix", "sheoldred", "emet_selch_retired", "karn_gilded"][..seats]);
     g.force_stack_path = mode == 1;
     g.active = Some(P1);
     g.probe_audit = Some(Default::default());

@@ -17,7 +17,7 @@ const STAIR: &str = "Tombstone Stairwell";
 const MIK: &str = "Mikaeus, the Unhallowed";
 
 fn board() -> Game {
-    let mut g = table(&["emet_selch", "sheoldred"]);
+    let mut g = table(&["emet_selch_retired", "sheoldred"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g

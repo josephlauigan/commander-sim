@@ -468,7 +468,7 @@ mod tests {
     #[test]
     fn the_keep_arm_starts_with_the_hand_and_reshuffles_the_rest() {
         let sim = sim();
-        let key = "emet_selch";
+        let key = "noctis";
         let ctx = ctx_for(&sim, key, "loose", 2).unwrap();
         let e = &sim.engine;
         let th = &opening_tries(&e.db, &e.registry, &ctx.settings, 500003, &ctx.seats)[0];

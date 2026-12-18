@@ -25,7 +25,7 @@ const SUPPLIER: &str = "Stitcher's Supplier";
 const RIP: &str = "Rest in Peace";
 
 fn board() -> Game {
-    let mut g = table(&["emet_selch", "sheoldred"]);
+    let mut g = table(&["emet_selch_retired", "sheoldred"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g
@@ -300,7 +300,7 @@ fn laboratory_maniac_wins_a_draw_from_the_library_liliana_emptied() {
 fn a_tidebinder_counters_the_creatures_own_trigger_not_lilianas_mill() {
     // Tidebinder counters up to one target triggered ability: the AI picks the creature's own enters trigger; Liliana's
     // "another creature enters" trigger is a separate ability that still resolves
-    let mut g = table(&["emet_selch", "scion"]);
+    let mut g = table(&["emet_selch_retired", "scion"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     perm(&mut g, P0, LILI);
@@ -750,7 +750,7 @@ fn a_held_amass_trigger_is_not_lost_when_liliana_dies_before_the_next_stack_wind
 #[test]
 fn amass_leaves_the_other_tokens_enter_hooks_alone() {
     // Trostani's life, Kindred Discovery and Wildwood Scourge hear the Army exactly as before the change
-    let mut g = table(&["trostani_retired", "emet_selch"]);
+    let mut g = table(&["trostani_retired", "emet_selch_retired"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     perm(&mut g, P0, "Kindred Discovery");
@@ -859,7 +859,7 @@ fn every_legendary_card_in_the_deck_is_tagged_legendary_and_every_tagged_one_is_
     // the printed type line against the engine's `leg`, for the whole 99 and the commander
     let cache: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(data_dir().join("scryfall_cache.json")).unwrap()).unwrap();
-    let d = deck("emet_selch");
+    let d = deck("emet_selch_retired");
     let db = db();
     let mut names: Vec<&str> = d.cards.iter().map(|s| s.as_str()).collect();
     names.push(d.commander.as_str());

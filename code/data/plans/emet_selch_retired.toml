@@ -1,8 +1,10 @@
+# Retired 2026-12-17: the old Emet-Selch spells list is a test seat of its card code (`testkit::retired_decks`); the live deck is now the Noctis deck (key `noctis`).
 # Generic policy for the spells-engine list. 2026-12-06 (JD's list change, not measured): the sacrifice package (its outlets, payoffs and
 # Mikaeus, Eldrazi Monument, Tombstone Stairwell) moved to the Gix deck, so the old priority rows for those cards are gone and only the commander and
 # Woe Strider (the fodder kit) keep a row. PROVISIONAL: the priorities for the new enablers and the instants and sorceries, and a wish row for the
 # life-loss pieces, are a ticket (no sim has run on this list).
-deck = "emet_selch"
+deck = "emet_selch_retired"
+retired = true
 default = "plan"
 
 [commander]

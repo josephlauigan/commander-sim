@@ -665,8 +665,8 @@ mod tests {
     #[test]
     fn only_the_decks_own_tiers_are_played() {
         let sim = sim();
-        // karn_reforged is t4-t5, emet_selch t3-t4
-        let p = check_args(&sim, &args("--mulligan-oracle karn_reforged,emet_selch --vs-tier")).unwrap();
+        // karn_reforged is t4-t5, noctis t3-t4
+        let p = check_args(&sim, &args("--mulligan-oracle karn_reforged,noctis --vs-tier")).unwrap();
         assert_eq!(p[0].1, ["t4", "t5"]);
         assert_eq!(p[1].1, ["t3", "t4"]);
         assert_eq!(
@@ -677,7 +677,7 @@ mod tests {
         let e = check_args(&sim, &args("--mulligan-oracle karn_reforged --vs-tier --pool t2")).unwrap_err();
         assert!(e.contains("only simulated against") && e.contains("t4, t5"), "{e}");
         assert!(
-            check_args(&sim, &args("--mulligan-oracle emet_selch,karn_reforged --vs-tier --pool t3")).is_err(),
+            check_args(&sim, &args("--mulligan-oracle noctis,karn_reforged --vs-tier --pool t3")).is_err(),
             "karn_reforged has no t3"
         );
         // no --any-tier, no conservative profile, your decks only
@@ -705,7 +705,7 @@ mod tests {
     fn the_arms_are_paired() {
         let sim = sim();
         let e = &sim.engine;
-        for key in ["karn_reforged", "emet_selch"] {
+        for key in ["karn_reforged", "noctis"] {
             let tier = &deck_tiers(&sim, key).unwrap()[0];
             let ctx = TierCtx::new(&sim, key, tier, "loose", 2, false).unwrap();
             for seed in 500000..500006u64 {

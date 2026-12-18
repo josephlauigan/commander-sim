@@ -26,7 +26,7 @@ Each deck plays only the opponent tiers listed for it in `code/data/my_decks.tom
 | --- | --- |
 | scion | t5 |
 | tymna_esior | t5-t6 |
-| noctis, emet_selch | t3-t4 |
+| lurrus, noctis | t3-t4 |
 | ulamog, karn_reforged, emiel, bontu, arzakon | t4-t5 |
 
 `--pool all`, `--all-decks`, `--analyze`, swap runs and `searchtest` use only these tiers; `--deck X --pool tN` outside
