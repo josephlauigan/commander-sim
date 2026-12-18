@@ -19,7 +19,7 @@ The deck's living list of strengths and weaknesses and what was tested.
 **Checks:** Commander-legal and black-only for both; both cuts were in the current list (`code/data/decks.json` on main); lands, Game Changers (three), edicts (ten), answers (ten) and the four repeating drains are unchanged; paper curve about 2.73 (unchanged: both pairs are 2 for 2, Torment at X=0).
 **Risk to watch:** Liliana's mill is mandatory, two cards per creature or planeswalker that enters; Opus cut her from the Noctis deck for that (Necron tokens). Lurrus makes fewer bodies, but Ophiomancer's Snake at every upkeep, the Supplier and Skullclamp loop, Grave Titan and the recasts all mill; a lock turn can take 15 to 20 cards a round (Opus, paper). The guide says to sacrifice her to a free outlet when the library runs short.
 **Spellbook:** the file was fetched 2026-12-17 before this change (0 included, 35 near-misses). Eleven near-misses name Dance of the Dead, which is out; Liliana and Torment are not in the snapshot. A refetch needs JD's OK (it sends card names to Commander Spellbook).
-**Ownership and printings:** `[deck.lurrus]` has Liliana the Repentant and Torment of Hailfire as `have` (printings fra 305 and sld 9992, from the old Emet-Selch file); Dance of the Dead and Night's Whisper are removed (JD's real copies stay `have` elsewhere: Dance in the Tymna and Esior deck, Night's Whisper in the Noctis and Arzakon or Bontu boxes); Vrock stays `missing`.
+**Ownership and printings:** `[deck.lurrus]` has Liliana the Repentant and Torment of Hailfire as `have` (printings fra 305 and sld 9992, from the old Emet-Selch file); Dance of the Dead and Night's Whisper are removed (JD's real copies stay `have` elsewhere: Dance in the Tymna and Esior deck, Night's Whisper in the Noctis and Arzakon boxes); Vrock stays `missing`.
 **Engine facts (after the verdict; not part of it):** `cardgen audit --mine` after this change: 85 unique cards, 10 not Full (the 11 above minus Dance of the Dead; Vrock stays Partial). Liliana the Repentant and Torment of Hailfire are Full, so a paired sim would measure them. No sim has run.
 **KB:** `cardgen find --name NAME --full` for Vrock, Dance of the Dead, Night's Whisper, Feed the Swarm, Mother of Runes, Kitesail Freebooter, Torment of Hailfire and Liliana the Repentant (data Scryfall bulk 2026-12-11, roles rules-only).
 
@@ -32,7 +32,7 @@ The deck's living list of strengths and weaknesses and what was tested.
 **Weakness to watch:** all three counterspells leave, so the deck answers fast combo only with Kitesail Freebooter, Swords to Plowshares, Vindicate and Anguished Unmaking.
 
 ### Engine facts (after the verdict; not part of it)
-- `cardgen audit --mine` (2026-12-17): 85 unique cards, 11 not Full: Unmodeled Ritual of the Machine; Partial Dance of the Dead, Indulging Patrician, Kitesail Freebooter, Martyr's Cry, Mox Tantalite, Tithing Blade, Varragoth, Vrock, Whip of Erebos; Approximate Syr Konrad. Lurrus of the Dream-Den is Full. Lurrus of the Dream-Den is Full.
+- `cardgen audit --mine` (2026-12-17): 85 unique cards, 11 not Full: Unmodeled Ritual of the Machine; Partial Dance of the Dead, Indulging Patrician, Kitesail Freebooter, Martyr's Cry, Mox Tantalite, Tithing Blade, Varragoth, Vrock, Whip of Erebos; Approximate Syr Konrad. Lurrus of the Dream-Den is Full.
 - Seven practice and census gaps found by the rework are proposed, none accepted: `documents/engine-limits.md`, LR-1 to LR-7.
 
 ## Strengths and weaknesses
