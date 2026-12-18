@@ -20,7 +20,7 @@ A five-colour Bracket 4 deck that tutors for Doomsday and Necropotence, builds a
 >   - Mana Crypt's coin flip: a lost flip is 3 damage at your upkeep, which counts against the life floor of the combo turn;
 >   - Arzakon himself: at 1 loyalty after the Lotus he is easy to attack or burn out (the token stays);
 >   - a symmetrical draw or wheel on an opponent's turn after the pay-down: your library is empty, so you lose (see "The combo turn");
-  - a go-wide creature table that attacks you before the combo turn (answer: Planar Collapse, tutored for; it also destroys your own creature lock, see "Board insurance" in the packages).
+>   - a go-wide creature table that attacks you before the combo turn (answer: Planar Collapse, tutored for; it also destroys your own creature lock, see "Board insurance" in the packages).
 
 ---
 
@@ -81,8 +81,8 @@ A five-colour Bracket 4 deck that tutors for Doomsday and Necropotence, builds a
   - **Disenchant** ({1}{W}, instant): destroys a hate artifact or enchantment (Rule of Law, Torpor Orb, Null Rod and the like) at instant speed.
 - **Board insurance (1):** Planar Collapse.
   - **Planar Collapse** ({1}{W} enchantment): at the beginning of your upkeep, if there are four or more creatures on the battlefield, sacrifice it and destroy all creatures (they cannot be regenerated). It answers a go-wide creature table that attacks you before the combo turn, costs no life, and Blightsteel Colossus (indestructible) survives it.
-  - **It also destroys your own creatures:** Grand Abolisher, Voice of Victory, Hexing Squelcher, Garth One-Eye, Academy Rector, Ranger-Captain of Eos and the Conqueror's Flail carrier. Cast it before you cast the lock creatures, find it with a tutor only when a creature table is attacking you, and never leave it on the battlefield with four or more creatures out at the start of your combo turn unless Silence is in hand.
-  - **It fires at your upkeep,** after the table's attack, so it is not a fog. Orim's Chant (kicked) and Teferi's Protection stop an attack this turn.
+  - **It also destroys your own creatures:** every creature of yours except Blightsteel Colossus (Grand Abolisher, Voice of Victory, Hexing Squelcher, Garth One-Eye, Dockside Extortionist, Academy Rector, Ranger-Captain of Eos, and the carrier of Conqueror's Flail). It checks at every upkeep while it is on the battlefield, so every creature you cast counts toward the four and dies with the rest. Find it with a tutor only when a creature table is attacking you, cast it into a wide board, deploy the lock creatures after it has fired, and never leave it on the battlefield with four or more creatures out at the start of your combo turn unless Silence is in hand.
+  - **It fires at your upkeep,** after the table's attack, so it is not a fog. Kicked Orim's Chant stops attacks for a turn; Teferi's Protection makes attacks harmless until your next turn (but it is the combo's protection piece).
 - **Disruption (1):** Duress.
   - **Duress** ({B}, sorcery): see an opponent's hand and take a noncreature, nonland card. Cast it before going, to learn whether a counterspell, removal or life-gain answer is waiting.
 - **Recovery (2):** Yawgmoth's Will, Regrowth.
@@ -224,7 +224,7 @@ The stack resolves last in, first out (rule 405.5). Costs, including life, are p
 4. Casting a draw spell after Doomsday.
 5. Using Arzakon's −7 (it shuffles hand and graveyard into the library and would destroy the pile), or spending his loyalty before the −3.
 6. Casting Tinker after Doomsday (it shuffles the pile), or sacrificing the Black Lotus token to it.
-7. Leaving Planar Collapse on the battlefield with four or more creatures out at the start of the combo turn, or casting it after Grand Abolisher or Voice of Victory: it destroys them at your next upkeep. If Near-Death Experience and Planar Collapse trigger together, put Near-Death Experience on the stack last so it resolves first.
+7. Leaving Planar Collapse on the battlefield with four or more creatures out at the start of the combo turn, or casting Grand Abolisher or Voice of Victory while it is still on the battlefield: they die at the next upkeep with four or more creatures out. If Near-Death Experience and Planar Collapse trigger together, put Near-Death Experience on the stack last so it resolves first.
 
 ---
 
@@ -247,8 +247,8 @@ Bracket 4. Tell the table before the game:
 
 - **Four Commander-banned cards, allowed by JD's house rule:** Dockside Extortionist, Mana Crypt, Tinker and Yawgmoth's Bargain. Banned cards sit outside the bracket system, so ask whether the table accepts them.
 - **Fifteen Game Changers:** Teferi's Protection, Necropotence, Ad Nauseam, Force of Will, Demonic Tutor, Vampiric Tutor, Imperial Seal, Mystical Tutor, Worldly Tutor, Enlightened Tutor, Intuition, Gifts Ungiven, Grim Monolith, Chrome Mox, Mox Diamond.
-- **Seventeen tutors** (Tinker counted; see "The packages"), a combo that wins on your own upkeep, and cheap counterspells and protection to carry it.
-- **Commander Spellbook lists three included combos for this deck** (fetched 2026-12-16 for this list; none of the three uses Tinker, Blightsteel Colossus, Yawgmoth's Bargain, Mana Crypt or Dockside Extortionist):
+- **Sixteen tutors** (Tinker counted; see "The packages"), a combo that wins on your own upkeep, and cheap counterspells and protection to carry it.
+- **Commander Spellbook lists three included combos for this deck** (fetched 2026-12-16 for the list of that date; none of the three uses Tinker, Blightsteel Colossus, Yawgmoth's Bargain, Mana Crypt or Dockside Extortionist):
   - Near-Death Experience with Necropotence: win the game at the beginning of your next upkeep (the plan).
   - Ad Nauseam with Teferi's Protection, and Ad Nauseam with Flare of Fortitude: infinite card draw. They are not a win by themselves: they draw your whole library. Do not cast Ad Nauseam while your life is locked unless you mean to do that. Yawgmoth's Bargain does not do this: its life payment is a cost, which a locked life total cannot pay.
 - **No extra turns, no mass land destruction.** Two win routes. The main one is Doomsday, Necropotence (or Yawgmoth's Bargain), Teferi's Protection and Near-Death Experience: say it is a combo deck and that Near-Death Experience wins at your upkeep when you are at exactly 1 life. The second is Tinker into Blightsteel Colossus: infect, ten poison loses, so three hits for three opponents, and the list has no haste source.
