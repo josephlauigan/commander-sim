@@ -12,7 +12,6 @@
 1 Command Tower (sld) 1697
 1 Concealed Courtyard (sld) 1372
 1 Conjurer's Closet (inr) 321
-1 Dance of the Dead (ice) 118
 1 Dark Matter Manipulator (fra) 340
 1 Demonic Tutor (sta) 90
 1 Diabolic Edict (tmp) 128
@@ -27,6 +26,7 @@
 1 Infernal Grasp (mar) 18
 1 Innocent Blood (ody) 145
 1 Liliana of the Veil (pdmu) 97p
+1 Liliana the Repentant (fra) 305
 1 Liliana's Triumph (war) 98
 1 Lotho, Corrupt Shirriff (hoc) 34
 1 Marsh Flats (spg) 110
@@ -54,6 +54,7 @@
 1 Takenuma, Abandoned Mire (neo) 278
 1 Talisman of Hierarchy (h1r) 36
 1 Tergrid, God of Fright // Tergrid's Lantern (khm) 307
+1 Torment of Hailfire (sld) 9992
 1 Toxic Deluge (mh3) 412
 1 Urborg, Tomb of Yawgmoth (ltc) 375
 1 Varragoth, Bloodsky Sire (fca) 37

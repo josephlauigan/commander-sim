@@ -8,8 +8,20 @@ The deck's living list of strengths and weaknesses and what was tested.
 
 ## Plan (what the deck is meant to do)
 - **Engines:** edicts and forced sacrifice (Chainer's Edict, Diabolic Edict, Sheoldred's Edict, Liliana's Triumph, Innocent Blood, Fleshbag Marauder, Plaguecrafter, Liliana of the Veil, Accursed Marauder) and Lurrus in the command zone, who recasts one permanent of mana value 2 or less each turn: a free body for the lock.
-- **Wins:** the Grave Pact or Dictate of Erebos sacrifice lock with an outlet, the drains (Elas il-Kor, Syr Konrad, Indulging Patrician, Vrock, Massacre Wurm), reanimated finishers (Archon of Cruelty, Grave Titan, Butcher of Malakir), lifelink attacks (Lurrus, Indulging Patrician, Whip of Erebos).
+- **Wins:** the Grave Pact or Dictate of Erebos sacrifice lock with an outlet, the drains (Elas il-Kor, Syr Konrad, Indulging Patrician, Massacre Wurm) and Torment of Hailfire as an X finisher, reanimated finishers (Archon of Cruelty, Grave Titan, Butcher of Malakir), lifelink attacks (Lurrus, Indulging Patrician, Whip of Erebos).
 - **Rule 0:** no infinite combo known; the Spellbook file `code/data/spellbook/lurrus.json` was refetched for the Lurrus list on 2026-12-17 (JD's yes): 0 included combos, 35 near-misses; the guide names the completing cards never to add.
+
+## 2026-12-17 (later): Dance of the Dead => Liliana the Repentant, Vrock => Torment of Hailfire (JD's plan; NOT simulated)
+
+**Why:** JD asked to put both cards in the Lurrus deck and to cut cards that were still to be made or bought. Dance of the Dead was a `proxy` not yet made; Vrock was `missing` (not owned). Both incoming cards are JD's own (`have`, out of the binder since the rework).
+**Out => In:** Dance of the Dead => Liliana the Repentant (both mana value 2, both graveyard-reanimation cards and Lurrus targets: the 20 targets and the six reanimation cards stay); Vrock => Torment of Hailfire (a repeating flying drain for an X finisher; the repeating drains go from four to three).
+**Job lost:** Dance was a two-mana Aura reanimator that Lurrus recast each turn (Aura reanimation goes from 2 to 1; Animate Dead is now the one cheap loop piece, and Liliana's loop costs 8: recast, then exhaust); Vrock drained 3 at nearly every end step the lock ran, and a creature body is not replaced.
+**Checks:** Commander-legal and black-only for both; both cuts were in the current list (`code/data/decks.json` on main); lands, Game Changers (three), edicts (ten) and answers are unchanged; paper curve about 2.69 (Torment counted at X=0; was 2.73).
+**Risk to watch:** Liliana's mill is mandatory, two cards per creature or planeswalker that enters; Opus cut her from the Noctis deck for that (Necron tokens). Lurrus makes fewer bodies, but Ophiomancer's Snake at every upkeep, the Supplier and Skullclamp loop, Grave Titan and the recasts all mill; a lock turn can take 15 to 20 cards a round (Opus, paper). The guide says to sacrifice her to a free outlet when the library runs short.
+**Spellbook:** the file was fetched 2026-12-17 before this change (0 included, 35 near-misses). Eleven near-misses name Dance of the Dead, which is out; Liliana and Torment are not in the snapshot. A refetch needs JD's OK (it sends card names to Commander Spellbook).
+**Ownership and printings:** `[deck.lurrus]` has Liliana the Repentant and Torment of Hailfire as `have` (printings fra 305 and sld 9992, from the old Emet-Selch file); Dance of the Dead and Vrock are removed (his real Dance of the Dead stays `have` in the Tymna and Esior deck).
+**Engine facts (after the verdict; not part of it):** `cardgen audit --mine` after this change: 85 unique cards, 9 not Full (the 11 above minus Dance of the Dead and Vrock). Liliana the Repentant and Torment of Hailfire are Full, so a paired sim would measure them. No sim has run.
+**KB:** `cardgen find --name NAME --full` for Vrock, Dance of the Dead, Mother of Runes, Kitesail Freebooter, Torment of Hailfire and Liliana the Repentant (data Scryfall bulk 2026-12-11, roles rules-only).
 
 ## 2026-12-17: rework around Lurrus as commander (NOT simulated)
 
@@ -20,7 +32,7 @@ The deck's living list of strengths and weaknesses and what was tested.
 **Weakness to watch:** all three counterspells leave, so the deck answers fast combo only with Kitesail Freebooter, Swords to Plowshares, Vindicate and Anguished Unmaking.
 
 ### Engine facts (after the verdict; not part of it)
-- `cardgen audit --mine` (2026-12-17): 85 unique cards, 11 not Full: Unmodeled Ritual of the Machine; Partial Dance of the Dead, Indulging Patrician, Kitesail Freebooter, Martyr's Cry, Mox Tantalite, Tithing Blade, Varragoth, Vrock, Whip of Erebos; Approximate Syr Konrad. Lurrus of the Dream-Den is Full.
+- `cardgen audit --mine` (2026-12-17): 85 unique cards, 11 not Full: Unmodeled Ritual of the Machine; Partial Dance of the Dead, Indulging Patrician, Kitesail Freebooter, Martyr's Cry, Mox Tantalite, Tithing Blade, Varragoth, Vrock, Whip of Erebos; Approximate Syr Konrad. Lurrus of the Dream-Den is Full. Lurrus of the Dream-Den is Full.
 - Seven practice and census gaps found by the rework are proposed, none accepted: `documents/engine-limits.md`, LR-1 to LR-7.
 
 ## Strengths and weaknesses
