@@ -60,7 +60,6 @@
 1 Parallax Wave (plst) NEM-17
 1 Pearl Medallion (tmp) 300
 3 Plains (mdd) 292
-1 Planar Collapse (ulg) 18
 1 Polluted Delta (mh3) 356
 1 Raffine's Tower (snc) 292
 1 Replenish (uds) 15

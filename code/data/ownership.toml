@@ -324,6 +324,7 @@ missing = [
 # 2026-12-13 (JD): Orcish Bowmasters, Overlord of the Balemurk, Force of Negation (all `proxy` here; they leave the deck, no spare record; JD's real Bowmasters is `have` in the Noctis deck and is not touched) and Teleportation Circle (`have`: his copy; it leaves the deck with no home in any deck and there is no spares file) out for Beseech the Mirror, Clutch of the Undercity, Perplex and Dimir House Guard (all `proxy`, PROVISIONAL: JD has not said whether he owns them, move each to `have` if he does; no printing lines yet). Beseech the Mirror was `proxy` in the Emet-Selch and Thraximundar decks earlier and is in no deck now. Mana Confluence and Diabolic Intent stay. JD's choice after the Opus paper consults, list change only, not simulated.
 # 2026-12-12 (JD): Ripples of Undeath, Unmarked Grave and Polluted Cistern // Dim Oubliette (all `proxy`) out for Attunement, Frantic Search and Opalescence. JD has not said whether he owns the three, so they are `proxy` here, PROVISIONAL: move to `have` if he does. Later the same day (JD): Talisman of Dominance (`proxy`) out for Pearl Medallion (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does). Later the same day (JD): Overlord of the Mistmoors (`proxy`) out for Parallax Wave (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does).
 [deck.tymna_esior]
+# 2026-12-18 (JD, plan approved 2026-12-18; list change only, not simulated): Planar Collapse (`have`; one of his two copies, the Arzakon deck takes the copy that leaves here, see there) out for Telepathy (`have`: JD owns it; no printing line yet). Slot for slot: an enchantment for an enchantment, mana value 2 to 1.
 confirmed = "2026-12-15"
 # 2026-12-15 (JD): his tagged list of the Tymna/Esior deck. Out: Clutch of the Undercity. In: Planar Collapse (`have`). Flips from his tags, `proxy` to `have`: Attunement, Cyclonic Rift, Elspeth Tirel, Frantic Search, Opalescence, Parallax Wave, Pearl Medallion, The Queen of Dale. List change only, not simulated.
 # 2026-12-14 (JD, later): Dimir House Guard (`proxy`) out for Elspeth Tirel (recorded `proxy`, PROVISIONAL: JD has not said whether he owns her; move her to `have` if he does).
@@ -370,7 +371,6 @@ have = [
   "Opalescence",
   "Parallax Wave",
   "Pearl Medallion",
-  "Planar Collapse",
   "Replenish",
   { card = "Restoration Angel", copies = 2 },
   "Resurgent Belief",
@@ -381,6 +381,7 @@ have = [
   "Spirited Companion",
   { card = "Swords to Plowshares", copies = 2 },
   "Talisman of Hierarchy",
+  "Telepathy",
   "Test of Endurance",
   "The Cruelty of Gix",
   "The Eldest Reborn",
@@ -546,6 +547,7 @@ missing = []
 
 
 [deck.lurrus]
+# 2026-12-18 (JD): Martyr's Cry `proxy` => `have` (JD owns it; Reserved List; no printing line yet). The list does not change.
 # 2026-12-17 (later; JD): Dance of the Dead (`proxy`) out for Liliana the Repentant (`have`: his copy comes out of the binder, no deck held it) and Night's Whisper (`proxy`; he owns two real copies elsewhere) out for Torment of Hailfire (`have`: his copy comes out of the binder). Vrock stays in the list, `missing` (not owned). The Dance and Night's Whisper proxies are not made.
 # 2026-12-17: `confirmed` (was "2026-12-15") is dropped: about a third of the list is new `proxy` records JD has not confirmed.
 # 2026-12-17 (later): Feed the Swarm and Night's Whisper are `proxy` here (JD owns two copies of each, in the Noctis box and the Bontu box or the Arzakon box; Opus's card map counted a third).
@@ -589,6 +591,7 @@ have = [
   "Liliana's Triumph",
   "Lotho, Corrupt Shirriff",
   "Marionette Apprentice",
+  "Martyr's Cry",
   "Massacre Wurm",
   "Mox Tantalite",
   "Ophiomancer",
@@ -633,7 +636,6 @@ proxy = [
   "Kitesail Freebooter",
   "Lurrus of the Dream-Den",
   "Marsh Flats",
-  "Martyr's Cry",
   "Midnight Reaper",
   "Mind Stone",
   "Mother of Runes",
@@ -950,6 +952,7 @@ proxy = [
 ]
 
 [deck.arzakon]
+# 2026-12-18 (JD, plan approved 2026-12-18; list change only, not simulated): Solve the Equation (`proxy`; no deck now, no spare record) out for Planar Collapse (`have`: JD's own copy, he owns two; the printing line is the one from the Tymna/Esior box, ulg 18, PROVISIONAL: confirm the second copy is the same printing). A package change: a tutor becomes insurance against creature aggro.
 confirmed = "2026-12-15"
 # 2026-12-16: the key `garth` is renamed `arzakon` (the deck is the Arzakon deck); ownership unchanged. Earlier comments below name the old key.
 # 2026-12-15 (JD): his tagged list of the Arzakon deck; the deck is confirmed (every card tagged). Out, `proxy`: Coalition Relic, Imperial Recruiter, Mind Stone, Mother of Runes, Veil of Summer. In: Mana Crypt, Dockside Extortionist, Tinker (his own copies, `have`, moved here from the Scion deck, with their printings), Yawgmoth's Bargain (`have`) and Blightsteel Colossus (`proxy`: his real copy stays in the Karn Reforged deck). Twenty-one cards flipped from `proxy` to `have` with his tags (including Garth One-Eye, Doomsday, Necropotence, Near-Death Experience and Yawgmoth's Will). Four Commander-banned cards are waived in `allow_banned`. List change only, not simulated.
@@ -977,6 +980,7 @@ have = [
   "Near-Death Experience",
   { card = "Necropotence", copies = 2 },
   { card = "Night's Whisper", copies = 2 },
+  "Planar Collapse",
   "Ponder",
   "Preordain",
   "Snuff Out",
@@ -1036,7 +1040,6 @@ proxy = [
   "Scalding Tarn",
   "Silence",
   "Sol Ring",
-  "Solve the Equation",
   "Swan Song",
   "Swords to Plowshares",
   "Teferi's Protection",
