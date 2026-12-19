@@ -19,7 +19,8 @@ A five-colour Bracket 4 deck that tutors for Doomsday and Necropotence, builds a
 >   - a library of five or fewer cards: every draw spell and every Yawgmoth's Bargain activation kills you once the pile has been taken;
 >   - Mana Crypt's coin flip: a lost flip is 3 damage at your upkeep, which counts against the life floor of the combo turn;
 >   - Arzakon himself: at 1 loyalty after the Lotus he is easy to attack or burn out (the token stays);
->   - a symmetrical draw or wheel on an opponent's turn after the pay-down: your library is empty, so you lose (see "The combo turn").
+>   - a symmetrical draw or wheel on an opponent's turn after the pay-down: your library is empty, so you lose (see "The combo turn");
+>   - a go-wide creature table that attacks you before the combo turn (answer: Planar Collapse, tutored for; it also destroys your own creature lock, see "Board insurance" in the packages).
 
 ---
 
@@ -51,12 +52,12 @@ A five-colour Bracket 4 deck that tutors for Doomsday and Necropotence, builds a
   - Both are cast only from spare mana: the planned combo-turn mana below does not include them.
   - Force of Will's alternative cost is 1 life: never at 1 life, and impossible while Teferi's Protection locks your life.
   - Pact of Negation only on the combo turn: its upkeep trigger resolves under Near-Death Experience's.
-- **Tutors (17):**
+- **Tutors (16):**
   - **Any card to hand:** Demonic Tutor, Grim Tutor, Diabolic Intent, Diabolic Tutor, Tainted Pact, Beseech the Mirror, Intuition, Gifts Ungiven.
   - **To the top of the library:** Vampiric Tutor, Imperial Seal, Mystical Tutor (instants and sorceries), Worldly Tutor (creatures), Enlightened Tutor (artifact or enchantment), Lim-Dûl's Vault (resets the top five).
-  - **Enchantments and instants:** Idyllic Tutor (an enchantment: Necropotence, Yawgmoth's Bargain), Solve the Equation (an instant or sorcery: Doomsday, Teferi's Protection, Silence, Borne Upon a Wind).
+  - **Enchantments:** Idyllic Tutor (an enchantment: Necropotence, Yawgmoth's Bargain, or Planar Collapse against a creature table).
   - **Artifact onto the battlefield:** Tinker (see "Second win route").
-  - **Targets, in order:** Necropotence, Doomsday, then a static lock (Grand Abolisher, Voice of Victory, Teferi, Time Raveler); Yawgmoth's Bargain when Necropotence is gone or to skip the flash source. Near-Death Experience and Teferi's Protection come from the pile.
+  - **Targets, in order:** Necropotence, Doomsday, then a static lock (Grand Abolisher, Voice of Victory, Teferi, Time Raveler); Yawgmoth's Bargain when Necropotence is gone or to skip the flash source. Near-Death Experience and Teferi's Protection come from the pile. Planar Collapse (Enlightened Tutor, Idyllic Tutor or Academy Rector's death trigger) only when a creature table shows up.
 - **Draw (4):** Brainstorm, Ponder, Preordain, Night's Whisper. Brainstorm is a second pile-drawer on an instant-speed turn.
 - **Mana (12):** Sol Ring, Mana Crypt, Grim Monolith, Chrome Mox, Mox Diamond, Lotus Petal, Dark Ritual, Cabal Ritual, Arcane Signet, Fellwar Stone, Chromatic Lantern, Mox Amber (live while Arzakon or Garth is out).
   - **Mana Crypt** ({T}: add {C}{C}; at your upkeep flip a coin, and on a lost flip it deals 3 damage to you) is a turn-1 burst. Its flips average 1.5 life per upkeep, so count a lost flip against the life floor of the combo turn (see "The combo turn").
@@ -78,6 +79,10 @@ A five-colour Bracket 4 deck that tutors for Doomsday and Necropotence, builds a
   - Blightsteel Colossus is dead in hand without Tinker, and Intuition and Gifts Ungiven cannot put it into the graveyard (it shuffles back).
 - **Interaction (4):** Swords to Plowshares, Path to Exile, Vindicate, Disenchant.
   - **Disenchant** ({1}{W}, instant): destroys a hate artifact or enchantment (Rule of Law, Torpor Orb, Null Rod and the like) at instant speed.
+- **Board insurance (1):** Planar Collapse.
+  - **Planar Collapse** ({1}{W} enchantment): at the beginning of your upkeep, if there are four or more creatures on the battlefield, sacrifice it and destroy all creatures (they cannot be regenerated). It answers a go-wide creature table that attacks you before the combo turn, costs no life, and Blightsteel Colossus (indestructible) survives it.
+  - **It also destroys your own creatures:** every creature of yours except Blightsteel Colossus (Grand Abolisher, Voice of Victory, Hexing Squelcher, Garth One-Eye, Dockside Extortionist, Academy Rector, Ranger-Captain of Eos, and the carrier of Conqueror's Flail). It checks at every upkeep while it is on the battlefield, so every creature you cast counts toward the four and dies with the rest. Find it with a tutor only when a creature table is attacking you, cast it into a wide board, deploy the lock creatures after it has fired, and never leave it on the battlefield with four or more creatures out at the start of your combo turn unless Silence is in hand.
+  - **It fires at your upkeep,** after the table's attack, so it is not a fog. Kicked Orim's Chant stops attacks for a turn; Teferi's Protection makes attacks harmless until your next turn (but it is the combo's protection piece).
 - **Disruption (1):** Duress.
   - **Duress** ({B}, sorcery): see an opponent's hand and take a noncreature, nonland card. Cast it before going, to learn whether a counterspell, removal or life-gain answer is waiting.
 - **Recovery (2):** Yawgmoth's Will, Regrowth.
@@ -219,6 +224,7 @@ The stack resolves last in, first out (rule 405.5). Costs, including life, are p
 4. Casting a draw spell after Doomsday.
 5. Using Arzakon's −7 (it shuffles hand and graveyard into the library and would destroy the pile), or spending his loyalty before the −3.
 6. Casting Tinker after Doomsday (it shuffles the pile), or sacrificing the Black Lotus token to it.
+7. Leaving Planar Collapse on the battlefield with four or more creatures out at the start of the combo turn, or casting Grand Abolisher or Voice of Victory while it is still on the battlefield: they die at the next upkeep with four or more creatures out. If Near-Death Experience and Planar Collapse trigger together, put Near-Death Experience on the stack last so it resolves first.
 
 ---
 
@@ -241,8 +247,8 @@ Bracket 4. Tell the table before the game:
 
 - **Four Commander-banned cards, allowed by JD's house rule:** Dockside Extortionist, Mana Crypt, Tinker and Yawgmoth's Bargain. Banned cards sit outside the bracket system, so ask whether the table accepts them.
 - **Fifteen Game Changers:** Teferi's Protection, Necropotence, Ad Nauseam, Force of Will, Demonic Tutor, Vampiric Tutor, Imperial Seal, Mystical Tutor, Worldly Tutor, Enlightened Tutor, Intuition, Gifts Ungiven, Grim Monolith, Chrome Mox, Mox Diamond.
-- **Seventeen tutors** (Tinker counted; see "The packages"), a combo that wins on your own upkeep, and cheap counterspells and protection to carry it.
-- **Commander Spellbook lists three included combos for this deck** (fetched 2026-12-16 for this list; none of the three uses Tinker, Blightsteel Colossus, Yawgmoth's Bargain, Mana Crypt or Dockside Extortionist):
+- **Sixteen tutors** (Tinker counted; see "The packages"), a combo that wins on your own upkeep, and cheap counterspells and protection to carry it.
+- **Commander Spellbook lists three included combos for this deck** (fetched 2026-12-16 for the list of that date; none of the three uses Tinker, Blightsteel Colossus, Yawgmoth's Bargain, Mana Crypt or Dockside Extortionist):
   - Near-Death Experience with Necropotence: win the game at the beginning of your next upkeep (the plan).
   - Ad Nauseam with Teferi's Protection, and Ad Nauseam with Flare of Fortitude: infinite card draw. They are not a win by themselves: they draw your whole library. Do not cast Ad Nauseam while your life is locked unless you mean to do that. Yawgmoth's Bargain does not do this: its life payment is a cost, which a locked life total cannot pay.
 - **No extra turns, no mass land destruction.** Two win routes. The main one is Doomsday, Necropotence (or Yawgmoth's Bargain), Teferi's Protection and Near-Death Experience: say it is a combo deck and that Near-Death Experience wins at your upkeep when you are at exactly 1 life. The second is Tinker into Blightsteel Colossus: infect, ten poison loses, so three hits for three opponents, and the list has no haste source.
@@ -305,11 +311,11 @@ The rules and card text the combo turn relies on. Rule numbers are from the Magi
 
 **Artifacts (12).** Arcane Signet, Chromatic Lantern, Chrome Mox, Conqueror's Flail, Fellwar Stone, Grim Monolith, Lotus Petal, Mana Crypt, Mox Amber, Mox Diamond, Sol Ring, Vedalken Orrery
 
-**Enchantments (3).** Near-Death Experience, Necropotence, Yawgmoth's Bargain
+**Enchantments (4).** Near-Death Experience, Necropotence, Planar Collapse, Yawgmoth's Bargain
 
 **Instants (28).** Ad Nauseam, Borne Upon a Wind, Brainstorm, Cabal Ritual, Dark Ritual, Disenchant, Dovin's Veto, Enlightened Tutor, Flare of Fortitude, Flusterstorm, Force of Negation, Force of Will, Gifts Ungiven, Intuition, Lim-Dûl's Vault, Mana Drain, Mystical Tutor, Orim's Chant, Pact of Negation, Path to Exile, Silence, Snuff Out, Swan Song, Swords to Plowshares, Tainted Pact, Teferi's Protection, Vampiric Tutor, Worldly Tutor
 
-**Sorceries (17).** Beseech the Mirror, Demonic Tutor, Diabolic Intent, Diabolic Tutor, Doomsday, Duress, Grim Tutor, Idyllic Tutor, Imperial Seal, Night's Whisper, Ponder, Preordain, Regrowth, Solve the Equation, Tinker, Vindicate, Yawgmoth's Will
+**Sorceries (16).** Beseech the Mirror, Demonic Tutor, Diabolic Intent, Diabolic Tutor, Doomsday, Duress, Grim Tutor, Idyllic Tutor, Imperial Seal, Night's Whisper, Ponder, Preordain, Regrowth, Tinker, Vindicate, Yawgmoth's Will
 
 ---
 
@@ -376,6 +382,7 @@ The rules and card text the combo turn relies on. Rule numbers are from the Magi
 1 Overgrown Tomb
 1 Pact of Negation
 1 Path to Exile
+1 Planar Collapse
 1 Ponder
 1 Preordain
 1 Raffine's Tower
@@ -389,7 +396,6 @@ The rules and card text the combo turn relies on. Rule numbers are from the Magi
 1 Silence
 1 Snuff Out
 1 Sol Ring
-1 Solve the Equation
 1 Swan Song
 1 Swords to Plowshares
 1 Tainted Pact

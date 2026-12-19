@@ -63,7 +63,7 @@ The 64 spells besides Emiel; 34 lands and the Witch Enchanter land slot are the 
 - **Removal (6):** Path to Exile, Generous Gift, Song of the Dryads, Darksteel Mutation, Aura Shards, Ultima. Song of the Dryads ({2}{G} Aura, sorcery speed) turns any permanent into a colourless Forest land, so it answers a creature, an artifact, an enchantment or a planeswalker; Ultima is a sweeper (see "Removal on your own turn" and "Protecting the engine"). Aura Shards destroys an artifact or enchantment whenever a creature enters under your control, so a token loop clears every opposing Propaganda, Ghostly Prison, Winter Orb or Aluren; Witch Enchanter, counted with the lands, and Boseiju are the other artifact and enchantment answers.
 - **Protection (9):** Heroic Intervention, Flawless Maneuver, Akroma's Will, Teferi's Protection, Final Showdown, Restoration Angel, Sunpearl Kirin, Grand Abolisher, Sphere of Safety.
   - Grand Abolisher is the only card that interacts with a counterspell: on your turn opponents cannot cast spells or activate abilities of artifacts, creatures or enchantments.
-- **Flash (1):** Vedalken Orrery ({4} artifact): you may cast spells as though they had flash, so Natural Order, Doubling Season, Overwhelming Stampede, Finale of Devastation and Elven Chorus can wait for an opponent's end step. Emergence Zone (counted with the lands) gives the same for one turn.
+- **Land engine (1):** Icetill Explorer ({2}{G}{G}, 2/4): you may play an additional land each turn and play lands from your graveyard, and every land you control that enters mills a card. It replays Evolving Wilds, Fabled Passage and a sacrificed Emergence Zone from the graveyard, so each fetch is a second landfall for Avenger of Zendikar and Emergence Zone's flash is available again on a later turn. The mill is random and can bin a loop piece or a finisher.
 
 ### How the deck wins
 
@@ -117,7 +117,7 @@ Three loops with Emiel, a no-loop line with the finishers, and the fair game as 
 - **Turns 3-5: assemble the loop.** The cheapest are Bell-Ringer with creature mana of {3} (turn 4) and Dionus with three Elves.
   - Cast creature spells into blue mana before enchantments: Fierce Guardianship and Force of Negation cannot counter a creature spell, and a blink or a token is not a spell.
 - **Tutor with intent** (see "What to tutor for"): Worldly Tutor at instant speed puts the missing piece on top.
-- **Before you win, check the stack.** Cast the key spell (Natural Order, Doubling Season, Craterhoof, Stampede) with Grand Abolisher out or after the opponents tap out; with Vedalken Orrery or Emergence Zone, at an opponent's end step.
+- **Before you win, check the stack.** Cast the key spell (Natural Order, Doubling Season, Craterhoof, Stampede) with Grand Abolisher out or after the opponents tap out; with Emergence Zone, at an opponent's end step.
 - **Hold Ultima and Final Showdown's destroy-all mode:** both hit your board too (see "Removal on your own turn"). Cast them when behind, with Flawless Maneuver or Heroic Intervention in response.
   - Both kill your dorks and Emiel (mana value 4); Final Showdown's indestructible mode ({1} more) saves one creature.
 
@@ -131,7 +131,7 @@ Three loops with Emiel, a no-loop line with the finishers, and the fair game as 
 ### What to tutor for
 
 - **Worldly Tutor** (any creature, to the top of the library): line 1 Village Bell-Ringer; line 2 Kozilek's Predator or Eyeless Watcher; line 3 Dionus or Elvish Archdruid; Craterhoof Behemoth to finish; Grand Abolisher against a counterspell deck; Genesis Hydra, to cast with infinite mana.
-- **Enlightened Tutor** (artifact or enchantment, to the top): Doubling Season or Parallel Lives for line 2; Cathars' Crusade (infinite counters off any loop); Elven Chorus or Vedalken Orrery; Aura Shards against Propaganda, Ghostly Prison or Winter Orb. It helps the fewest lines.
+- **Enlightened Tutor** (artifact or enchantment, to the top): Doubling Season or Parallel Lives for line 2; Cathars' Crusade (infinite counters off any loop); Elven Chorus; Aura Shards against Propaganda, Ghostly Prison or Winter Orb. It helps the fewest lines.
 - **Natural Order** (sacrifice a green creature; a green creature onto the battlefield): Kozilek's Predator, Dionus, Elvish Archdruid, Seedborn Muse, or Craterhoof Behemoth on a wide board.
   - Not Eyeless Watcher (devoid, so colourless: not fetchable, nor a green creature to sacrifice) and not Village Bell-Ringer (white).
   - Sacrifice a spare green creature: Elvish Mystic, Fyndhorn Elves, Avacyn's Pilgrim or an Avenger Plant. Eldrazi tokens are colourless; Soldiers and Humans are white.
@@ -169,7 +169,7 @@ Keep {W} up from turn 3 (Path to Exile, Final Showdown, Enlightened Tutor) and {
 - **Aura Shards** ({1}{G}{W}): a token loop clears every opposing Propaganda, Ghostly Prison, Winter Orb, Static Orb or Aluren; you choose targets, so your own permanents stay.
 - **Witch Enchanter** ({3}{W} creature): destroys an artifact or enchantment an opponent controls as it enters. Keep it in hand as a spell against a table with such a plan.
 - **Darksteel Mutation** ({1}{W} Aura, sorcery speed): the creature becomes a 0/1 indestructible Insect artifact creature with no other abilities.
-- **Ultima** ({3}{W}{W}, sorcery): destroy all artifacts and creatures, then end the turn. It is symmetric: Emiel, your mana creatures, tokens, your rocks (Sol Ring, Talisman of Unity), Vedalken Orrery and Birthing Pod die; The Mind Stone is indestructible and stays.
+- **Ultima** ({3}{W}{W}, sorcery): destroy all artifacts and creatures, then end the turn. It is symmetric: Emiel, your mana creatures, Icetill Explorer, tokens, your rocks (Sol Ring, Talisman of Unity) and Birthing Pod die; The Mind Stone is indestructible and stays.
   - Enchantments, planeswalkers and ordinary lands stay (Doubling Season, Parallel Lives, Cathars' Crusade, Aura Shards, Elven Chorus, Elspeth, Castle Ardenvale, Gavony Township), so you rebuild first.
   - No combat, second main phase or end step follows, and it exiles everything else on the stack: attack first, cast it last in main phase 2.
   - It needs {W}{W}: the deck has 21 white sources and the green dorks make only {G}.
@@ -217,7 +217,7 @@ Keep {W} up from turn 3 (Path to Exile, Final Showdown, Enlightened Tutor) and {
   - Bloom Tender makes {W} only once a white permanent is out.
 - **Tapped lands:** Path of Ancestry always; Sunpetal Grove and Castle Ardenvale unless you control the right land; Fabled Passage and Evolving Wilds (the fetched land is tapped); Temple Garden for 2 life or tapped.
 - **Exotic Orchard** makes only colours an opponent's land could make, possibly none.
-- **Emergence Zone** taps for {C}. {1}, {T}, sacrifice it: this turn you may cast spells as though they had flash, so Natural Order, Doubling Season or Overwhelming Stampede can be cast at an opponent's end step. It is the only flash source while Vedalken Orrery is not out.
+- **Emergence Zone** taps for {C}. {1}, {T}, sacrifice it: this turn you may cast spells as though they had flash, so Natural Order, Doubling Season or Overwhelming Stampede can be cast at an opponent's end step. It is the only card that gives other spells flash; Icetill Explorer replays it from the graveyard on a later turn.
 - **Late-game lands:** Castle Ardenvale ({2}{W}{W}, {T}: a 1/1 Human) and Gavony Township ({2}{G}{W}, {T}: a +1/+1 counter on each creature).
 - **Witch Enchanter // Witch-Blessed Meadow** is the 35th land slot: a land that taps for {W} and enters tapped unless you pay 3 life, or a creature ({3}{W}, 2/2) that destroys an opponent's artifact or enchantment as it enters and counts for Emiel's counter and Aura Shards.
 
@@ -240,13 +240,13 @@ Bracket 4. Tell the table before the game:
 
 **Lands (34).** Boseiju Who Endures, Castle Ardenvale, Command Tower, Emergence Zone, Evolving Wilds, Exotic Orchard, Fabled Passage, Gavony Township, Path of Ancestry, Sunpetal Grove, Temple Garden, 11 Forest, 12 Plains
 
-**Creatures (32).** Avacyn's Pilgrim, Avenger of Zendikar, Badgermole Cub, Birds of Paradise, Black Panther Wakandan King, Bloom Tender, Conclave Mentor, Craterhoof Behemoth, Dionus Elvish Archdruid, Elvish Archdruid, Elvish Mystic, Eyeless Watcher, Faeburrow Elder, Fyndhorn Elves, Genesis Hydra, Grand Abolisher, Hardbristle Bandit, Kozilek's Predator, Llanowar Elves, Mirri Weatherlight Duelist, Paradise Druid, Priest of Titania, Restoration Angel, Satyr Wayfinder, Seedborn Muse, Sunpearl Kirin, Tireless Tracker, Topiary Lecturer, Village Bell-Ringer, Wall of Omens, Wildwood Scourge, Witch Enchanter // Witch-Blessed Meadow
+**Creatures (33).** Avacyn's Pilgrim, Avenger of Zendikar, Badgermole Cub, Birds of Paradise, Black Panther Wakandan King, Bloom Tender, Conclave Mentor, Craterhoof Behemoth, Dionus Elvish Archdruid, Elvish Archdruid, Elvish Mystic, Eyeless Watcher, Faeburrow Elder, Fyndhorn Elves, Genesis Hydra, Grand Abolisher, Hardbristle Bandit, Icetill Explorer, Kozilek's Predator, Llanowar Elves, Mirri Weatherlight Duelist, Paradise Druid, Priest of Titania, Restoration Angel, Satyr Wayfinder, Seedborn Muse, Sunpearl Kirin, Tireless Tracker, Topiary Lecturer, Village Bell-Ringer, Wall of Omens, Wildwood Scourge, Witch Enchanter // Witch-Blessed Meadow
 
 **Planeswalkers (1).** Elspeth Sun's Champion
 
 **Enchantments (11).** Aura Shards, Awakening Zone, Cathars' Crusade, Darksteel Mutation, Doubling Season, Elven Chorus, Guardian Project, Parallel Lives, Song of the Dryads, Sphere of Safety, Sylvan Library
 
-**Artifacts (5).** Birthing Pod, Sol Ring, Talisman of Unity, The Mind Stone, Vedalken Orrery
+**Artifacts (4).** Birthing Pod, Sol Ring, Talisman of Unity, The Mind Stone
 
 **Sorceries (5).** Eldritch Evolution, Finale of Devastation, Natural Order, Overwhelming Stampede, Ultima
 
@@ -300,6 +300,7 @@ Bracket 4. Tell the table before the game:
 1 Guardian Project
 1 Hardbristle Bandit
 1 Heroic Intervention
+1 Icetill Explorer
 1 Kozilek's Predator
 1 Llanowar Elves
 1 Mirri, Weatherlight Duelist
@@ -326,7 +327,6 @@ Bracket 4. Tell the table before the game:
 1 Tireless Tracker
 1 Topiary Lecturer
 1 Ultima
-1 Vedalken Orrery
 1 Village Bell-Ringer
 1 Wall of Omens
 1 Wildwood Scourge

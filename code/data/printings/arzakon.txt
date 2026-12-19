@@ -62,6 +62,7 @@
 1 Pact of Negation (tsr) 77
 1 Path to Exile (trc) 425
 3 Plains (mdd) 292
+1 Planar Collapse (ulg) 18
 1 Ponder (m10) 68
 1 Preordain (sch) 39
 1 Raffine's Tower (snc) 254
@@ -73,15 +74,14 @@
 1 Savai Triome (iko) 253
 1 Scalding Tarn (mh2) 439
 1 Silence (m14) 35
-1 Snuff Out (mb2) 187
+1 Snuff Out (fic) 285
 1 Sol Ring (trc) 499
-1 Solve the Equation (sld) 2570
 2 Swamp (mdd) 296
 1 Swan Song (eoc) 46
 1 Swords to Plowshares (trc) 429
 1 Tainted Pact (slc) 59
-1 Teferi's Protection (2x2) 32
 1 Teferi, Time Raveler (rvr) 232
+1 Teferi's Protection (2x2) 32
 1 Temple Garden (trk) 301
 1 Tinker (plst) ULG-45
 1 Urborg, Tomb of Yawgmoth (tsr) 287

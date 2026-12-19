@@ -9,7 +9,7 @@
 1 Bloodletter of Aclazotz (sld) 2502
 1 Bloodline Keeper // Lord of Lineage (inr) 461
 1 Bloodthirsty Conqueror (fdn) 318
-1 Bolas's Citadel (fca) 7
+1 Bolas's Citadel (plg21) 3
 1 Bone Shards (mh2) 395
 1 Bontu the Glorified (mp2) 20
 1 Cabal Coffers (mh2) 325
@@ -19,10 +19,12 @@
 1 Corpse Dance (tmp) 116
 1 Crypt Ghast (rvr) 322
 1 Dark Confidant (rav) 81
-1 Dark Ritual (3ed) 99
+1 Dark Ritual (sta) 89
 1 Deadly Rollick (cmm) 695
 1 Demonic Tutor (cmm) 696
+1 Diabolic Intent (mp2) 22
 1 Eldrazi Monument (sld) 603
+1 Enduring Tenacity (dsk) 390
 1 Exquisite Blood (sld) 206
 1 Falkenrath Noble (isd) 100
 1 Feed the Swarm (mar) 16
@@ -38,6 +40,7 @@
 1 Jadar, Ghoulcaller of Nephalia (mid) 315
 1 Jet Medallion (cmm) 610
 1 K'rrik, Son of Yawgmoth (sld) 1204
+1 Lash of the Balrog (ltr) 408
 1 Liliana, the Last Hope (2x2) 333
 1 Mana Vault (2ed) 260
 1 Marauding Blight-Priest (znr) 112
@@ -64,7 +67,6 @@
 1 Sorin, Imperious Bloodlord (sld) 1244
 23 Swamp (mdd) 296
 1 Takenuma, Abandoned Mire (neo) 416
-1 Lash of the Balrog (ltr) 408
 1 The Soul Stone (spm) 66
 1 Tombstone Stairwell (mir) 149
 1 Urborg, Tomb of Yawgmoth (ltc) 375

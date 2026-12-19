@@ -1,13 +1,20 @@
 1 All Is Dust (mm2) 1
+1 Altar of Dementia (brr) 3
 1 Ancient Tomb (tmp) 315
 1 Artisan of Kozilek (arc) 123
+1 Ashnod's Altar (cmm) 368
 1 Basalt Monolith (3ed) 235
+1 Blasting Station (plst) 5DN-107
 1 Bonders' Enclave (fic) 376
 1 Cavern of Souls (ltc) 362
 1 Command Beacon (trc) 520
 1 Conduit of Ruin (bfz) 4
+1 Conduit Pylons (otj) 254
 1 Cosmic Cube (msh) 312
+1 Crystal Ball (plst) C18-201
+1 Crystal Grotto (woe) 254
 1 Desolation Twin (bfz) 6
+1 Echoes of Eternity (mh3) 4
 1 Eldrazi Monument (m3c) 290
 1 Eldrazi Temple (m3c) 339
 1 Emrakul, the Exigent Doom (fra) 1
@@ -17,11 +24,19 @@
 1 Eye of Ugin (mm2) 242
 1 Fellwar Stone (4ed) 319
 1 Forsaken Monument (trc) 491
+1 Glaring Fleshraker (mh3) 7
 1 Grim Monolith (ulg) 126
+1 Hall of the Bandit Lord (plst) CHK-277
 1 Hedron Archive (cmm) 952
+1 Helm of Possession (tmp) 291
+1 Helm of the Host (msc) 200
+1 Hidden Grotto (blb) 254
+1 Inventors' Fair (sld) 1735
+1 It That Heralds the End (mh3) 385
 1 Kozilek, Butcher of Truth (roe) 6
 1 Kozilek, the Great Distortion (cmm) 2
 1 Kozilek's Command (mh3) 11
+1 Lavaspur Boots (otj) 243
 1 Lightning Greaves (sld) 2558
 1 Mana Vault (4ed) 334
 1 Meteor Golem (sld) 285
@@ -33,14 +48,23 @@
 1 Mox Opal (2xm) 362
 1 Mystic Forge (brr) 99
 1 Oblivion Sower (ddp) 41
+1 Phyrexian Portal (all) 126
+1 Planar Portal (8ed) 311
+1 Planetarium of Wan Shi Tong (tla) 259
+1 Portal to Phyrexia (bro) 240
 1 Reliquary Tower (sld) 7104
+1 Ring of Three Wishes (plst) M14-216
+1 Sanctum of Ugin (bfz) 242
+1 Scroll Rack (tmp) 308
 1 Sensei's Divining Top (2x2) 398
 1 Shrine of the Forsaken Gods (m3c) 376
 1 Skullclamp (sld) 1663
 1 Sol Ring (sld) 2467
 1 Solemn Simulacrum (m21) 319
+1 Spawnbed Protector (m3c) 36
 1 Spawnsire of Ulamog (roe) 11
 1 Strip Mine (4ed) 363
+1 Surveillance Room (msh) 274
 1 Swiftfoot Boots (brr) 58
 1 The One Ring (ltr) 451
 1 Thought Vessel (sld) 2561
@@ -63,4 +87,5 @@
 1 Wayfarer's Bauble (plst) 5DN-165
 1 Whispersilk Cloak (dst) 160
 1 Worn Powerstone (lcc) 120
+1 Zhalfirin Void (afc) 273
 1 Zhulodok, Void Gorger (cmm) 779

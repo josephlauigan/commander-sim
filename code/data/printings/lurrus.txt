@@ -1,5 +1,8 @@
-1 Animate Dead (soc) 207
+1 Accursed Marauder (mh3) 80
+1 Anguished Unmaking (soc) 293
+1 Animate Dead (ced) 93
 1 Arcane Signet (slz) 215
+1 Archon of Cruelty (frc) 47
 1 Ashnod's Altar (cmm) 368
 1 Barad-dûr (ltr) 425
 1 Bitter Triumph (sch) 42
@@ -7,56 +10,76 @@
 1 Braids's Frightful Return (dmu) 85
 1 Butcher of Malakir (clb) 741
 1 Cabal Coffers (mh2) 325
+1 Cartel Aristocrat (rvr) 170
+1 Cathar Commando (fdn) 139
 1 Caves of Koilos (dmu) 378
 1 Chainer's Edict (wc02) cr57
+1 Chrome Companion (eoe) 236
 1 Command Tower (sld) 1697
 1 Concealed Courtyard (sld) 1372
 1 Conjurer's Closet (inr) 321
+1 Cruel Celebrant (lcc) 267
 1 Dark Matter Manipulator (fra) 340
-1 Demonic Tutor (sta) 90
 1 Diabolic Edict (tmp) 128
 1 Diabolic Intent (mp2) 22
 1 Dictate of Erebos (plst) JOU-65
+1 Elas il-Kor, Sadistic Pilgrim (dmu) 198
 1 Entomb (dmr) 304
 1 Feed the Swarm (soa) 29
+1 Fetid Heath (frc) 72
 1 Fleshbag Marauder (cmr) 648
-1 Godless Shrine (trk) 285
+1 Godless Shrine (rvr) 294
 1 Grave Pact (cmm) 639
 1 Grave Titan (sld) 223
+1 Indulging Patrician (tdc) 292
 1 Infernal Grasp (mar) 18
 1 Innocent Blood (ody) 145
+1 Isolated Chapel (soc) 382
 1 Liliana of the Veil (pdmu) 97p
 1 Liliana the Repentant (fra) 305
 1 Liliana's Triumph (war) 98
 1 Lotho, Corrupt Shirriff (hoc) 34
-1 Marsh Flats (spg) 110
+1 Lurrus of the Dream-Den (mul) 51
+1 Marionette Apprentice (mh3) 410
+1 Marsh Flats (spg) 115
+1 Martyr's Cry (drk) 12
 1 Massacre Wurm (m21) 316
-1 Mind Stone (mbc) 76
-1 Mox Tantalite (sld) 1073
+1 Midnight Reaper (drc) 44
+1 Mind Stone (ltc) 282
+1 Mother of Runes (sld) 297
+1 Night's Whisper (ema) 100
 1 Ophiomancer (mh3) 276
 1 Orcish Bowmasters (hoc) 19
+1 Orzhov Signet (drc) 134
 1 Path of Ancestry (p30a) 25
 1 Phyrexian Delver (inv) 115
 1 Plaguecrafter (grn) 82
 6 Plains (mdd) 292
 1 Priest of Forgotten Gods (rvr) 90
 1 Read the Bones (dmc) 117
-1 Reanimate (fic) 282
+1 Reanimate (tmp) 151
 1 Ritual of the Machine (all) 59
+1 Scrubland (3ed) 286
 1 Sheoldred's Edict (one) 108
 1 Sign in Blood (m13) 110
+1 Silent Clearing (plst) MH1-246
 1 Skullclamp (sld) 1663
 1 Sol Ring (fic) 357
 1 Stitcher's Supplier (fic) 287
 11 Swamp (mdd) 296
 1 Swords to Plowshares (ice) 54
-1 Takenuma, Abandoned Mire (neo) 278
+1 Syr Konrad, the Grim (fca) 10
+1 Takenuma, Abandoned Mire (neo) 416
 1 Talisman of Hierarchy (h1r) 36
 1 Tergrid, God of Fright // Tergrid's Lantern (khm) 307
-1 Torment of Hailfire (sld) 9992
+1 The Masamune (fin) 353
+1 Tithing Blade // Consuming Sepulcher (lci) 128
 1 Toxic Deluge (mh3) 412
 1 Urborg, Tomb of Yawgmoth (ltc) 375
 1 Varragoth, Bloodsky Sire (fca) 37
+1 Vault of the Archangel (tdc) 410
 1 Victimize (mh3) 413
 1 Vindicate (trc) 482
+1 Warren Soultrader (mh3) 332
+1 Whip of Erebos (dsc) 159
 1 Woe Strider (clb) 774

@@ -15,6 +15,15 @@ Not measured for the current list (no sim has run on it; see Tested). Nothing he
 
 ## Tested
 
+### Vedalken Orrery => Icetill Explorer (2026-12-18): NOT simulated
+- **Why:** JD wanted Icetill Explorer in his decks; Opus picked the cut. The Orrery's job was flash for the end-step plays (Natural Order, Doubling Season, Finale of Devastation); Emergence Zone is still a one-shot flash source and Icetill replays it from the graveyard.
+- **Out => In:** Vedalken Orrery => Icetill Explorer (mana value 4 => 4; an artifact for a creature): an extra land drop each turn, lands from the graveyard, and a mill on every land that enters. Creatures 32 => 33, artifacts 5 => 4; Game Changers 6 (6).
+- **Job lost:** a flash source for the whole spell suite at an opponent's end step.
+- **Job gained:** a second landfall for Avenger of Zendikar; replaying Evolving Wilds, Fabled Passage, Boseiju and a sacrificed Emergence Zone; ramp from the graveyard. The mill is random and can bin a loop piece or a finisher.
+- **Checks:** commander-legal, identity G, not a Game Changer; the Orrery was in the current `emiel` list.
+- **Engine facts (after the verdict; not a reason for or against):** Icetill Explorer is Full; the Orrery was Unmodeled.
+- **KB:** `cardgen find --name NAME --full` for every card named above (data 2026-12-11, roles rules-only); `cardgen validate`, `cardgen ownership --check`, `cardgen export --offline` into a scratch directory (`decks.json` byte-identical, `cards.json` gains only the new records). Not simulated: no sim covers these changes.
+
 ### Trostani, Selesnya's Voice => Mirri, Weatherlight Duelist (2026-12-14): NOT simulated
 - **Why:** JD asked how crucial Trostani is (not crucial: no loop, finisher or tutor line needs her; her job is infinite life, a defence against a race) and chose Mirri for her slot. Mirri is cheaper ({1}{G}{W}), makes the Craterhoof or Overwhelming Stampede alpha strike meet one blocker per opponent, and pillowforts while she is tapped.
 - **Pair:** a small package change, not slot for slot. Job lost: infinite life with every loop, life for Sylvan Library, populate. Job gained: see above. Traps: Seedborn Muse untaps her on the opponents' turns, so the defence does nothing with Muse out; she must have been under your control since your turn began to attack; attacking taps her and a lone 3/2 can be killed.
