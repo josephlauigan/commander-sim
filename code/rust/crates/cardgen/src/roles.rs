@@ -750,6 +750,8 @@ pub const RULES: &[Rule] = &[
         negative: r"",
         id: "restriction",
     },
+    // A stun counter is a lock (JD, 2026-12-19): it keeps a permanent tapped, so it is `stax`, never `counters`.
+    Rule { role: "stax", pattern: r"\bstun counters?\b", negative: r"", id: "stun-lock" },
 ];
 
 /// Explicit boilerplate: these explain no deck-building role. Unknown effects must stay visible to routing.
@@ -1158,6 +1160,8 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
             Some("cost/zone change")
         }
         "sac-outlet" if self_cost => Some("self-sacrifice cost"),
+        "counters" if effect.contains("stun counter") => Some("stun counter is a lock (stax)"),
+        "stax" if full.contains("stun counter") => Some("stun counter on itself is a drawback"),
         "counters" if !effect.contains("counter") && !effect.contains("proliferate") => Some("cost-only counter"),
         "counters"
             if has(full, &["enters with", "enters the battlefield with", " with a ", " with an "])
@@ -1168,7 +1172,7 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
         "lifegain" if full.contains("lifelink") && spell || self_cost => Some("one-turn/self-sacrifice life"),
         "lifegain" if full.contains("until end of turn") && activation_cost(full).is_none() => Some("one-turn life"),
         "lifegain" if has(full, &["its controller gains", "that player gains"]) => Some("opponent compensation"),
-        "tokens" if has(full, &["its controller creates", "that player creates", "they create"]) => {
+        "tokens" if has(full, &["its controller creates", "that player creates", "they create", "owner creates"]) => {
             Some("opponent compensation")
         }
         "tokens" if ["food", "blood", "map", "junk", "powerstone"].iter().any(|k| creates(full, k)) => {
@@ -1195,6 +1199,32 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
         }
         _ => None,
     }
+}
+
+/// A stun counter put on something that is not the card itself (a target, or "each of those creatures") locks it down:
+/// `stax`. A stun counter on the card itself ("enters tapped with six stun counters on it", "put a stun counter on it"
+/// after an attack, a cost) is a drawback and gets neither `stax` nor `counters` (JD, 2026-12-19).
+fn stun_lock(s: &str) -> bool {
+    grammar!(r"\b(?:put|distribute) (?:a|an|one|two|three|x|that many|[a-z]+) stun counters? (?:on|among)\b", s)
+        && grammar!(
+            concat!(
+                r"\btarget\b|\beach of (?:those|them)\b|\bthose creatures\b|\bthat creature\b|",
+                r"\bcreatures? (?:your opponents|an opponent|opponents) control"
+            ),
+            s,
+        )
+        && !grammar!(r"stun counters? on (?:up to one )?(?:another )?target [^.,]*\byou control\b", s)
+}
+
+/// C12: tokens that its controller, that player or the card's owner creates compensate the other side of an exile or
+/// destroy; they are not the card's own token making. "Target player", "each player" and "you" stay. The owner form
+/// needs an exile or destroy on the line (Yes Man's own owner is you) and no graveyard (the owner of a card in a
+/// graveyard can be you: Pharika).
+fn compensation_creator(s: &str) -> bool {
+    (has(s, &["its controller creates", "that player creates", "opponent creates", "they create"])
+        || s.contains("owner creates") && !s.contains("graveyard") && has(s, &["exile", "destroy"])
+        || grammar!(r"(?:target|that) creature.s controller[^.]*creates?", s))
+        && !has(s, &["you create", "each player creates", "another target player creates"])
 }
 
 /// C17: exiling any number of cards from your hand to get that many back (Scroll Rack's shape) filters the hand.
@@ -1657,6 +1687,10 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                 return false;
             }
             if creates(s, "treasure") {
+                // C12: the exclusion below also covers Treasure that its controller or that player is given.
+                if has(s, &["its controller", "that player adds", "opponent adds"]) {
+                    return false;
+                }
                 return repeat || !grammar!(r"create (?:a|one|1) treasure token\b", s);
             }
             if r.id == "land-ramp" {
@@ -1759,6 +1793,7 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                     s,
                     &[
                         "exile all cards",
+                        "exile all other cards",
                         "exile all graveyards",
                         "exile each graveyard",
                         "return all cards",
@@ -2034,10 +2069,7 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
         }
         "copy" => s.contains("create") || !s.contains("a copy of ~") && !s.contains("copy of this"),
         "tokens" => {
-            if (has(s, &["its controller creates", "that player creates", "opponent creates", "they create"])
-                || grammar!(r"(?:target|that) creature.s controller[^.]*creates?", s))
-                && !has(s, &["you create", "each player creates", "another target player creates"])
-            {
+            if compensation_creator(s) {
                 return false;
             }
             if has(s, &["investigate", "amass", "populate", "incubate", "mobilize", "afterlife", "recruit"]) {
@@ -2166,6 +2198,13 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                     || s.starts_with("you gain"))
         }
         "counters" => {
+            // A stun counter is a lock (`stax`), so only the other counters on the sentence can make `counters`.
+            if s.contains("stun counter") {
+                let rest = s.replace("stun counters", "").replace("stun counter", "");
+                if !has(&rest, &["counter", "proliferate", "backup", "bolster", "support", "adapt", "awaken", "amass"]) {
+                    return false;
+                }
+            }
             if s.contains("proliferate") {
                 return true;
             }
@@ -2185,6 +2224,7 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                     "target creature",
                     "target artifact",
                     "target permanent",
+                    "oil counter",
                     "on each",
                     "on another",
                     "backup",
@@ -2237,6 +2277,7 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
         }
         "extra-phase" => true,
         "evasion" => (grant || s.starts_with("all ")) && keyword_grant(s) && !s.contains("can't attack"),
+        "stax" if r.id == "stun-lock" => stun_lock(s),
         "stax" => {
             !(s.contains("cost") && s.contains("less"))
                 && !s.contains("this spell")
