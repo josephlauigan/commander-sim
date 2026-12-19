@@ -10,6 +10,8 @@
 1 Darksteel Citadel (dst) 164
 1 Darksteel Colossus (fdn) 671
 1 Darksteel Forge (2xm) 248
+1 Darksteel Plate (mbs) 104
+1 Duplicant (mrd) 165
 1 Everflowing Chalice (lcc) 111
 1 Expedition Map (2xm) 359
 1 Fellwar Stone (sld) 2557
@@ -56,6 +58,7 @@
 1 Sculpting Steel (sld) 864
 1 Sensei's Divining Top (mb2) 231
 1 Skullclamp (sld) 1112
+1 Snow-Covered Wastes (mh3) 229
 1 Sol Ring (sld) 1696
 1 Solemn Simulacrum (m21) 319
 1 Spine of Ish Sah (blc) 285
@@ -66,6 +69,7 @@
 1 Sword of Fire and Ice (2xm) 365
 1 Sword of the Animist (ltc) 355
 1 Talon Gates of Madara (m3c) 134
+1 Temple of the False God (scg) 143
 1 Tezzeret, Cruel Captain (eoe) 287
 1 The Mightstone and Weakstone (bro) 238
 1 The One Ring (ltr) 451
@@ -88,6 +92,6 @@
 1 War Room (pcmr) 361p
 1 Wasteland (olgc) 2021A
 4 Wastes (plg25) 2
-1 Wayfarer's Bauble (5dn) 165
+1 Wayfarer's Bauble (sld) 7113
 1 Whispersilk Cloak (m10) 221
 1 Wurmcoil Engine (sld) 1661

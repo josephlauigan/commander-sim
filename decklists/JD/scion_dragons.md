@@ -82,7 +82,7 @@ Eminence works only while The Ur-Dragon is out, so the reducers carry the load. 
 - **Morophon, the Boundless** ({7}, changeling): Dragon spells cost {W}{U}{B}{R}{G} less, so Scion costs only its tax and The
   Ur-Dragon {4}. The Incubator and Shaman cut only Scion's tax (a first recast costs {W}{U}{B}{R}{G}).
 - **The Fire Crystal** ({2}{R}{R}, legendary artifact): red spells cost {1} less (the generic part only), which takes one off most of the Dragons and the red engines, and our creatures have haste, so Scion, a reanimated Dragon, The Ur-Dragon and the non-red Dragons attack the turn they arrive. Its {4}{R}{R} copy ability is a late extra attack. It is legendary, so Yoshimaru gets a +1/+1 counter (two with Gandalf). Haste overlaps Rhythm of the Wild's riot and Dragonlord Kolaghan, but the Crystal also covers tokens (Lathliss's and Draconic Visitor's 5/5 Dragons, Miirym's copies) and its own copies, and the copy ability re-triggers the enter payoffs that count tokens (Terror of the Peaks, Ganax) when it copies a Dragon; Lathliss and Miirym need a nontoken Dragon, so a token copy does not trigger them. It does nothing the turn it lands except grant haste, and it needs {R}{R}.
-- **Lightning Greaves** ({2}, Equipment): the equipped creature has haste and shroud; equip {0}. It puts haste and shroud on one creature a turn, for no mana: Scion, a reanimated or Sneak Attacked Dragon, Beast of Burden or a token. Team-wide haste comes only from The Fire Crystal and Dragonlord Kolaghan, and fliers get it from Dragon Tempest. Shroud also stops your own targeted spells and abilities on the carrier (Seize the Day, Kyodai's enters trigger, Kiki-Jiki's copy, Swords to Plowshares): move it off first or put it on another creature.
+- **Lightning Greaves** ({2}, Equipment): the equipped creature has haste and shroud; equip {0}. It puts haste and shroud on one creature a turn, for no mana: Scion, a reanimated or Sneak Attacked Dragon, Bygone Colossus or a token. Team-wide haste comes only from The Fire Crystal and Dragonlord Kolaghan, and fliers get it from Dragon Tempest. Shroud also stops your own targeted spells and abilities on the carrier (Seize the Day, Kyodai's enters trigger, Kiki-Jiki's copy, Swords to Plowshares): move it off first or put it on another creature.
 - **Dragon Tempest** ({1}{R}, enchantment): a creature with flying gains haste when it enters (almost every Dragon, Scion included), and whenever a Dragon enters it deals damage equal to the number of Dragons we control to any target. It is also a damage outlet for the Dragon-token loop.
 - **Talisman of Curiosity** ({2}): {C}, or {G} or {U} for 1 damage to you; a turn-2 rock into a turn-3 four-drop.
 - **Sol Ring** ({1}): {C}{C}. **Ancient Tomb** makes {C}{C} for 2 life a tap. On turn 1, Ancient Tomb with Sol Ring, Mox Diamond or Chrome Mox pays for Urza's Incubator.
@@ -156,7 +156,7 @@ combat to copy one, and attack the turn protection is up. A connecting Dragon le
 - **Scourge of Valkas** ({2}{R}{R}{R}, 4/4 flier): whenever it or another Dragon enters, X damage to any target, X = the Dragons we control; {R}: +1/+0. Each Dragon that enters
   after it hits for the whole Dragon count, with Terror of the Peaks and Dragon Tempest on top. RRR on turn 5 next to Scion's five colours is the strain: cast it after Scion.
 - **Arnim Zola, Bio-Fanatic** ({2}{B}, 2/3 legendary artifact creature): {3}, {T}: a tapped 2/1 black Villain token with menace, only while two or more creature cards are in your graveyard (Scion's {2}, Entomb and Gamble's discard fill it). Each token that enters is damage from Terror of the Peaks, so spare mana becomes a token a turn. Lightning Greaves lets it activate the turn it lands. It is legendary and an artifact: Yoshimaru gets a counter, Gandalf gives it flash and doubles Terror's trigger for it, and Kiki-Jiki cannot copy it.
-- **Beast of Burden** ({6}, colourless artifact creature): power and toughness each equal the number of creatures on the battlefield (all players, itself included). It gets no Dragon discount and no payoff except Terror of the Peaks (damage equal to its power when each trigger resolves, twice with Gandalf, since it is an artifact; its power moves with the creature count, so the two hits can differ). It is a Sneak Attack, Kiki-Jiki copy and Spark Double target, and Lightning Greaves or Rhythm of the Wild's riot gives it haste; the bigger the table's board, the bigger it is.
+- **Bygone Colossus** ({9}, colourless artifact creature, 9/9): warp {3} lets you cast it from hand for {3}; it is exiled at the next end step and can be cast from exile on a later turn. It gets no Dragon discount, and its payoff is Terror of the Peaks (9 damage when it enters, 18 with Gandalf, since it is an artifact; Gandalf also gives it flash, so it can be warped in at an opponent's end step). Lightning Greaves, The Fire Crystal, Dragonlord Kolaghan or Rhythm of the Wild's riot give it haste, so a {3} warp is a 9/9 attacker for a turn. It is also a Sneak Attack and Kiki-Jiki copy target.
 - **Atsushi, the Blazing Sky** ({2}{R}{R}, legendary 4/4 flying trample Dragon): when it dies, exile the top two cards (play them until the end of our next turn) or make three Treasures.
   A four-mana flier (the Crystal takes {1} off it and gives it haste), a copy target for Scion and a legendary body for Yoshimaru and Gandalf; Kiki-Jiki cannot copy it.
 - **Old Gnawbone** ({5}{G}{G}, legendary 7/7 flier): whenever a creature of ours deals combat damage to a player, that many Treasures: Smaug the Magnificent counts them, Draconic Visitor turns each into a 5/5 flying Dragon, and
@@ -171,7 +171,7 @@ combat to copy one, and attack the turn protection is up. A connecting Dragon le
 
 ### The Dragons
 
-- **Cost 4:** Smaug the Magnificent (early hasty flier, a Treasure every upkeep); Kyodai, Soul of Kamigawa; Atsushi, the Blazing Sky.
+- **Cost 4:** Smaug the Magnificent (early hasty flier, a Treasure every upkeep); Kyodai, Soul of Kamigawa; Atsushi, the Blazing Sky; Manaform Hellkite ({2}{R}{R}, 4/4 flying Dragon): whenever you cast a noncreature spell it makes an X/X red Dragon Illusion token with flying and haste, X being the mana spent on that spell, exiled at the next end step. The deck has 30 noncreature spells; a token is as big as the spell was expensive (Gamble or Sol Ring a 1/1, Crux of Fate or Call the Spirit Dragons a 5/5, a free Mox a 0/0 that dies at once). The token is a Dragon, so it enters as a hasty flier that triggers Terror of the Peaks (damage equal to its power), Scourge of Valkas and Dragon Tempest (each deals damage equal to the number of Dragons); Lathliss and Miirym need a nontoken Dragon and see nothing. The Hellkite is a Dragon too: Dragonspeaker Shaman takes {2} off it, and it counts for Scourge of Valkas, Dragon Tempest and Call the Spirit Dragons.
 - **Cost 5, the core:** Terror of the Peaks, Glorybringer, Thundermaw Hellkite, Scourge of Valkas, Dragonlord Ojutai.
 - **Cost 6:** Dragonlord Kolaghan ({4}{B}{R}, 6/5 flying, haste; legendary): other creatures you control have haste, so a reanimated or Sneak Attacked Dragon (and Scion) attacks the turn it arrives. Whenever an opponent casts a creature or planeswalker spell with the same name as a card in their graveyard, they lose 10 life. A black Dragon for Call the Spirit Dragons' five-colour win; Kiki-Jiki cannot copy it (legendary).
 - **Cost 7:** Smaug the Impenetrable (hasty, indestructible so it survives a destroy wipe, turns noncombat damage dealt to it
@@ -275,7 +275,7 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 
 - **Game Changers (6):** Ancient Tomb, Chrome Mox, Demonic Tutor, Fierce Guardianship, Gamble, Mox Diamond
 - **Disclose:** the mandatory Dragon-token loop. The list is fully Commander-legal.
-- **Commander Spellbook:** five included combos (fetched 2026-12-16 for this list): Ganax with Draconic Visitor, Kiki-Jiki with Spark Double (two), and Draconic Visitor with Smaug the Impenetrable and either Terror of the Peaks or Dragon Tempest.
+- **Commander Spellbook:** three included combos (fetched 2026-12-16; not refetched for Manaform Hellkite or Bygone Colossus): Ganax with Draconic Visitor, and Draconic Visitor with Smaug the Impenetrable and either Terror of the Peaks or Dragon Tempest.
 - **Buys:** none; every card not owned is proxied.
 
 ### Deployment, copies and token engines
@@ -295,7 +295,7 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 
 **Commander (1).** Scion of the Ur-Dragon
 
-**Creatures (37).** Ancient Brass Dragon, Arnim Zola, Bio-Fanatic, Atsushi, the Blazing Sky, Beast of Burden, Birds of Paradise, Delighted Halfling, Draconic Visitor, Dragonlord Dromoka, Dragonlord Kolaghan, Dragonlord Ojutai, Dragonspeaker Shaman, Ganax, Astral Hunter, Gandalf the White, Glorybringer, Hellkite Tyrant, Isshin, Two Heavens as One, Kiki-Jiki, Mirror Breaker, Kyodai, Soul of Kamigawa, Lathliss, Dragon Queen, Llanowar Elves, Lotho, Corrupt Shirriff, Miirym, Sentinel Wyrm, Morophon, the Boundless, Old Gnawbone, Ragavan, Nimble Pilferer, Rivaz of the Claw, Scion of Draco, Scourge of Valkas, Smaug the Impenetrable, Smaug the Magnificent, Spark Double, Summon: Bahamut, Teeka's Dragon, Terror of the Peaks, The Ur-Dragon, Thundermaw Hellkite, Yoshimaru, Ever Faithful
+**Creatures (37).** Ancient Brass Dragon, Arnim Zola, Bio-Fanatic, Atsushi, the Blazing Sky, Birds of Paradise, Bygone Colossus, Delighted Halfling, Draconic Visitor, Dragonlord Dromoka, Dragonlord Kolaghan, Dragonlord Ojutai, Dragonspeaker Shaman, Ganax, Astral Hunter, Gandalf the White, Glorybringer, Hellkite Tyrant, Isshin, Two Heavens as One, Kiki-Jiki, Mirror Breaker, Kyodai, Soul of Kamigawa, Lathliss, Dragon Queen, Llanowar Elves, Lotho, Corrupt Shirriff, Manaform Hellkite, Miirym, Sentinel Wyrm, Morophon, the Boundless, Old Gnawbone, Ragavan, Nimble Pilferer, Rivaz of the Claw, Scion of Draco, Scourge of Valkas, Smaug the Impenetrable, Smaug the Magnificent, Summon: Bahamut, Teeka's Dragon, Terror of the Peaks, The Ur-Dragon, Thundermaw Hellkite, Yoshimaru, Ever Faithful
 
 **Artifacts (10).** Arcane Signet, Chrome Mox, Dragon's Hoard, Lightning Greaves, Mox Diamond, Relic of Sauron, Sol Ring, Talisman of Curiosity, The Fire Crystal, Urza's Incubator
 
@@ -319,10 +319,10 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 1 Arid Mesa
 1 Arnim Zola, Bio-Fanatic
 1 Atsushi, the Blazing Sky
-1 Beast of Burden
 1 Bedevil
 1 Birds of Paradise
 1 Bloodsoaked Insight // Sanguine Morass
+1 Bygone Colossus
 1 Call the Spirit Dragons
 1 Chaos Warp
 1 Chrome Mox
@@ -360,6 +360,7 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 1 Lotho, Corrupt Shirriff
 1 Maelstrom of the Spirit Dragon
 1 Mana Confluence
+1 Manaform Hellkite
 1 Marsh Flats
 1 Miirym, Sentinel Wyrm
 1 Minas Tirith
@@ -386,7 +387,6 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 1 Smaug the Magnificent
 1 Sneak Attack
 1 Sol Ring
-1 Spark Double
 1 Sulfur Falls
 1 Sulfurous Springs
 1 Summon: Bahamut

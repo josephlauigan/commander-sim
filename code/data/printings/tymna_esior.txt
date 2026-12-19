@@ -2,7 +2,6 @@
 1 Archangel of Thune (sld) 2430
 1 Archon of Sun's Grace (pthb) 3p
 1 Attunement (usg) 61
-1 Baleful Strix (blc) 86
 1 Beseech the Mirror (woe) 82
 1 Caves of Koilos (dmu) 378
 1 Cemetery Tampering (snc) 418
@@ -18,7 +17,6 @@
 1 Dance of the Dead (ice) 118
 1 Darkslick Shores (one) 372
 1 Demonic Tutor (3ed) 105
-1 Diabolic Intent (ltc) 526
 1 Donate (uds) 31
 1 Doomwake Giant (jou) 66
 1 Dovin's Veto (p30a) 27
@@ -66,6 +64,7 @@
 1 Restoration Angel (2x2) 421
 1 Resurgent Belief (mh2) 443
 1 Return to Dust (slz) 8
+1 Samut, Tyrant of Naktamun (fra) 220
 1 Sea of Clouds (trc) 399
 1 Seachrome Coast (one) 374
 1 Silence (sld) 7003
@@ -75,11 +74,13 @@
 1 Spire of Industry (drc) 172
 1 Spirited Companion (neo) 38
 1 Starfield of Nyx (ori) 33
+1 Stiltzkin, Moogle Merchant (fin) 327
 1 Swamp (mdd) 296
 1 Swords to Plowshares (ice) 54
 1 Talisman of Hierarchy (h1r) 36
-1 Teferi's Protection (mar) 51
 1 Teferi, Time Raveler (sld) 252
+1 Teferi's Protection (mar) 51
+1 Telepathy (usg) 102
 1 Test of Endurance (jud) 29
 1 The Cruelty of Gix (dmu) 87
 1 The Eldest Reborn (dom) 90
