@@ -1097,3 +1097,1029 @@ primary = "tokens"
 source = "deck"
 not_roles = []
 note = "'Whenever you cast an instant or sorcery spell, create a 1/1 red Elemental creature token.'"
+
+[[card]]
+name = "Time Wipe"
+oracle_id = "36c78a5f-0148-4596-a346-f8e35037b694"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3a"
+not_roles = ["blink"]
+note = "'destroy all creatures' is a wipe; 'Return a creature you control to its owner's hand' is part of the spell's cost-like first step, not blink (it never returns to the battlefield). Hand mention does not cancel the wipe."
+
+[[card]]
+name = "Singularity Rupture"
+oracle_id = "e1976b6c-7e43-4f4a-b082-f95495a1b260"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3a"
+not_roles = ["self-mill"]
+note = "'Destroy all creatures' is a wipe; 'any number of target players each mill half their library' is opponent-aimed mill, none of the 26 roles (as Ruin Crab). The library sentence does not cancel the wipe."
+
+[[card]]
+name = "Necromantic Selection"
+oracle_id = "b48a149c-aead-43b2-a99e-c964d6d28aa0"
+roles = ["wipe", "reanimate"]
+primary = "wipe"
+source = "new-3a"
+not_roles = []
+note = "'Destroy all creatures' is a wipe; 'return a creature card put into a graveyard this way to the battlefield under your control' is creature reanimation (C4: creature cards only). The graveyard clause does not cancel the wipe."
+
+[[card]]
+name = "Life's Finale"
+oracle_id = "0c1d5e6b-f6b6-4dc6-9bc1-3cc00b78da36"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3a"
+not_roles = ["tutor", "self-mill"]
+note = "'Destroy all creatures' is a wipe; 'search target opponent's library for up to three creature cards and put them into their graveyard' searches the opponent's library into their graveyard, not a tutor for you and not self-mill. The library clause does not cancel the wipe."
+
+[[card]]
+name = "Immolating Gyre"
+oracle_id = "1888b473-e26a-4882-ae18-5a0a6caee410"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3a"
+not_roles = []
+note = "'deals X damage to each creature and planeswalker you don't control' is damage to each creature (C14); the graveyard only sets X."
+
+[[card]]
+name = "Calamitous Cave-In"
+oracle_id = "558135b3-babc-40b6-9d9d-57ab0965ee3d"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3a"
+not_roles = []
+note = "'deals X damage to each creature and each planeswalker' is damage to each creature (C14); the graveyard only sets X."
+
+[[card]]
+name = "Structural Assault"
+oracle_id = "23cf22fe-483f-4841-882e-e1513bb1d495"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3a"
+not_roles = []
+note = "'Destroy all artifacts, then ... deals damage to each creature' removes 2+ permanents at once (each/all) and damages each creature (C14); the graveyard only sets the damage."
+
+[[card]]
+name = "Deathbringer Regent"
+oracle_id = "71b5fdf2-4475-4102-85eb-9be164a9ae29"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3a"
+not_roles = []
+note = "'When this creature enters, if you cast it from your hand and there are five or more other creatures on the battlefield, destroy all other creatures.' is a conditional mass destroy that is the card's main ability (convention 6); the 'cast from your hand' clause does not cancel the wipe. Flying is its own keyword (convention 1)."
+
+[[card]]
+name = "Dread Cacodemon"
+oracle_id = "1d34e78e-4fe9-44e1-88d3-a98fd64555a9"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3a"
+not_roles = []
+note = "'if you cast it from your hand, destroy all creatures your opponents control' is a mass destroy (conditional on a hard cast, convention 6); 'tap all other creatures you control' is nothing (convention 11)."
+
+[[card]]
+name = "Furnace Dragon"
+oracle_id = "13d92af9-a6e2-4847-b2e9-179fe0cc840e"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3a"
+not_roles = []
+note = "'if you cast it from your hand, exile all artifacts' removes 2+ permanents at once (each/all); affinity and flying are its own keywords (convention 1)."
+
+[[card]]
+name = "Worldfire"
+oracle_id = "ae0b8c13-0a71-4a60-bf9f-6e2da9503e9c"
+roles = ["wipe", "gy-hate"]
+primary = "wipe"
+source = "new-3a"
+not_roles = []
+note = "'Exile all permanents.' is a wipe; 'Exile all cards from all hands and graveyards' exiles every graveyard (gy-hate). 'Each player's life total becomes 1' is not drain (convention 16)."
+
+[[card]]
+name = "Aetherspouts"
+oracle_id = "48369aec-a991-4bef-8554-01c84302b063"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3a"
+not_roles = []
+note = "'For each attacking creature, its owner puts it on their choice of the top or bottom of their library.' is a mass tuck of one group (attackers), swept like C14's group damage: wipe (a tuck of a permanent is removal-class, see the tuck cards in this set)."
+
+[[card]]
+name = "Archangel Elspeth"
+oracle_id = "0b2481d6-97a0-4f92-b7e5-3451863fd7fb"
+roles = ["tokens", "counters", "evasion"]
+primary = "tokens"
+source = "new-3a"
+not_roles = ["wipe", "recursion", "reanimate"]
+note = "+1 'Create a 1/1 white Soldier creature token with lifelink' is a repeatable token maker; -2 puts two +1/+1 counters on another creature (repeatable activation, convention 4) and gives it flying (repeatable evasion grant, Helitrooper precedent). The -6 'Return all nonland permanent cards ... to the battlefield' is a planeswalker ultimate (it costs more than the starting loyalty of 4) and gives no role (convention 13). Not a wipe: it returns permanents, it removes none."
+
+[[card]]
+name = "Estrid, the Masked"
+oracle_id = "7cf1fa2e-1572-4d9d-8e93-e49016b34458"
+roles = ["protection"]
+primary = "protection"
+source = "new-3a"
+not_roles = ["wipe", "reanimate", "recursion", "self-mill", "tokens"]
+note = "-1 repeatably attaches an Aura token with umbra armor (a destroy-replacement shield) to another permanent: protection. The Aura token is not a creature, Treasure or Clue token (convention 14, C2). +2 untaps enchanted permanents (a bare untap gives nothing). The -7 (mill and return enchantments) is an ultimate (convention 13), so no self-mill, recursion or reanimate. Borderline: umbra armor read as protection."
+
+[[card]]
+name = "The Promise of Kahless"
+oracle_id = "a5866d5e-ee03-4bca-9964-0d391eae9011"
+roles = ["reanimate"]
+primary = "reanimate"
+source = "new-3a"
+not_roles = ["wipe", "sac-outlet"]
+note = "'return all other Klingon and Warrior creature cards from your graveyard to the battlefield' is mass creature reanimation; 'You may sacrifice a Klingon or Warrior' is the optional additional step of this one spell (convention 2), not an outlet. Not a wipe: it removes no permanent."
+
+[[card]]
+name = "Mimic Vat"
+oracle_id = "6ebdc9f3-6b23-4716-8011-48f00d7e30c8"
+roles = ["copy", "tokens"]
+primary = "copy"
+source = "new-3a"
+not_roles = ["wipe", "gy-hate", "removal"]
+note = "'{3},{T}: Create a token that's a copy of a card exiled with this artifact' is a repeatable token copy: copy and tokens (C5). The imprint exile of a dying creature is a cost-like setup, not graveyard hate; 'return each other card exiled ... to its owner's graveyard' is bookkeeping."
+
+[[card]]
+name = "Northampton Farm"
+oracle_id = "e05f1a43-16ce-4e88-b0ad-2202efb25516"
+roles = ["blink"]
+primary = "blink"
+source = "new-3a"
+not_roles = ["wipe", "removal"]
+note = "'{1},{T}: Exile target creature you own' then '{2},{T}, Sacrifice this land: Return a creature card exiled with this land to the battlefield under your control' exiles and returns your own creature (blink, convention 13 alternate mode). The land taps for {C} only (nothing beyond a land). Borderline: a delayed one-shot blink."
+
+[[card]]
+name = "Mirror of Life Trapping"
+oracle_id = "3ec7ae18-b203-49bd-95f9-ad5482459a23"
+roles = ["stax"]
+primary = "stax"
+source = "new-3a"
+not_roles = ["wipe", "removal", "blink"]
+note = "'Whenever a creature enters, if it was cast, exile it, then return all other permanent cards exiled with this artifact' exiles every cast creature, yours included, until the next creature is cast: a standing symmetric restriction (stax). Not a wipe: it exiles one creature at a time. Borderline: could be read as removal or blink; read as symmetric restriction (see handoff)."
+
+[[card]]
+name = "Denizen of the Deep"
+oracle_id = "fc1bb5b9-5e36-4154-b683-e62f4f66f2b6"
+roles = []
+primary = ""
+source = "new-3a"
+not_roles = ["wipe", "removal", "blink"]
+note = "'return each other creature you control to its owner's hand' bounces only your own creatures: it removes no opposing permanent (not wipe, not removal) and nothing returns to the battlefield (not blink)."
+
+[[card]]
+name = "Crypt Incursion"
+oracle_id = "ce00e0d0-c6f4-4fe8-97c3-7279b06d8fdb"
+roles = ["gy-hate", "lifegain"]
+primary = "gy-hate"
+source = "new-3a"
+not_roles = ["wipe", "removal"]
+note = "'Exile all creature cards from target player's graveyard' is graveyard hate; 'You gain 3 life for each card exiled this way' scales with the exiled cards and is the effect's second purpose (convention 16). Cards in a graveyard are not permanents, so not a wipe."
+
+[[card]]
+name = "Honor the Fallen"
+oracle_id = "db557d5e-eecd-4891-90fa-c5bcb8532015"
+roles = ["gy-hate"]
+primary = "gy-hate"
+source = "new-3a"
+not_roles = ["wipe", "removal"]
+note = "'Exile all cards... from all graveyards' is graveyard hate; the 'gain 1 life for each card exiled' is a small rider (convention 16, as Scavenging Ooze's 1 life). Cards in a graveyard are not permanents, so not a wipe. Borderline against Crypt Incursion's 3 life per card (see handoff)."
+
+[[card]]
+name = "Zombie Mob"
+oracle_id = "c56f0f4c-c85a-4931-b22a-42dc5d1dc7dd"
+roles = []
+primary = ""
+source = "new-3a"
+not_roles = ["wipe", "gy-hate", "counters"]
+note = "'enters with a +1/+1 counter on it for each creature card in your graveyard' is a one-time counter on itself (convention 4: not counters); 'exile all creature cards from your graveyard' is its own cost-like drawback on your graveyard, not graveyard hate and not a wipe."
+
+[[card]]
+name = "Spoils of the Vault"
+oracle_id = "ef86f861-1fdf-4be0-9497-8adc064af3de"
+roles = ["tutor"]
+primary = "tutor"
+source = "new-3a"
+not_roles = ["wipe", "self-mill"]
+note = "'Choose a card name. Reveal cards from the top of your library until you reveal a card with that name, then put that card into your hand' finds a named card in the library: tutor. 'Exile all other cards revealed this way' exiles (not self-mill, not wipe); the life lost is the caster's own (convention 16)."
+
+[[card]]
+name = "Demonic Consultation"
+oracle_id = "9a1412db-45ad-46ea-8f12-a85d203113d8"
+roles = ["tutor"]
+primary = "tutor"
+source = "new-3a"
+not_roles = ["wipe", "gy-hate", "self-mill"]
+note = "'Choose a card name ... reveal cards ... until you reveal a card with the chosen name. Put that card into your hand' is a named-card tutor. 'Exile the top six cards' and 'exile all other cards revealed' exile your own library cards, not a graveyard (no self-mill, no gy-hate), and are not a wipe."
+
+[[card]]
+name = "Divining Witch"
+oracle_id = "ebd77c52-97ea-421f-99eb-c6e2263cdecf"
+roles = ["tutor"]
+primary = "tutor"
+source = "new-3a"
+not_roles = ["wipe", "self-mill", "discard"]
+note = "'{1}{B},{T}, Discard a card: Choose a card name ... put that card into your hand' is a repeatable named-card tutor; the discard is part of the activation's cost together with mana (convention 2: no discard outlet, no self-mill); the exiled cards leave from the library, not to a graveyard."
+
+[[card]]
+name = "Isperia the Inscrutable"
+oracle_id = "7aa39b85-6646-4365-99c3-9de31ab0594f"
+roles = ["tutor"]
+primary = "tutor"
+source = "new-3a"
+not_roles = []
+note = "'choose a card name. That player reveals their hand. If a card with the chosen name is revealed ... search your library for a creature card with flying, reveal it, put it into your hand' is a repeatable (per combat damage) library search for a creature card, conditional on the guess (convention 6). Flying is its own keyword (convention 1). Disagrees with the class heading (bait); labelled from the text."
+
+[[card]]
+name = "Pithing Needle"
+oracle_id = "a188fe7e-68de-4c7c-806c-bfe8fc7b44bf"
+roles = ["stax"]
+primary = "stax"
+source = "new-3a"
+not_roles = ["tutor"]
+note = "'choose a card name ... Activated abilities of sources with the chosen name can't be activated' restricts all players' abilities (stax). Naming a card is not a library search."
+
+[[card]]
+name = "Phyrexian Revoker"
+oracle_id = "786b3657-b595-4b38-83f2-d40915e51e2b"
+roles = ["stax"]
+primary = "stax"
+source = "new-3a"
+not_roles = ["tutor"]
+note = "'choose a nonland card name. Activated abilities of sources with the chosen name can't be activated.' is a standing restriction (stax). Naming a card is not a library search."
+
+[[card]]
+name = "Meddling Mage"
+oracle_id = "a5d02339-9f6d-486e-87d8-5ec2274cf680"
+roles = ["stax"]
+primary = "stax"
+source = "new-3a"
+not_roles = ["tutor"]
+note = "'choose a nonland card name. Spells with the chosen name can't be cast.' is a standing restriction (stax). Naming a card is not a library search."
+
+[[card]]
+name = "Runed Halo"
+oracle_id = "14cefb15-d833-4c70-80c9-f2d34b6c846b"
+roles = ["protection"]
+primary = "protection"
+source = "new-3a"
+not_roles = ["tutor"]
+note = "'You have protection from the chosen card name' protects yourself (protection). Naming a card is not a library search."
+
+[[card]]
+name = "Cabal Therapy"
+oracle_id = "018107d1-ebf7-4657-bc91-c8374af55cc5"
+roles = ["discard"]
+primary = "discard"
+source = "new-3a"
+not_roles = ["tutor"]
+note = "'Choose a nonland card name. Target player reveals their hand and discards all cards with that name' makes an opponent discard (discard); flashback with a creature sacrifice is the spell's own alternate cost (convention 2, 13): no sac-outlet. It searches nothing."
+
+[[card]]
+name = "Tunnel Vision"
+oracle_id = "0e134040-1fe3-410c-aac5-94ae1bd17637"
+roles = []
+primary = ""
+source = "new-3a"
+not_roles = ["tutor", "self-mill"]
+note = "'Target player reveals cards from the top of their library until a card with that name is revealed ... puts the rest ... into their graveyard and puts the card with the chosen name on top of their library' is aimed at 'target player' and puts the card on top of the library, not into hand (no library search for you); milling a player is none of the roles (as Ruin Crab). Borderline: it can target yourself (see handoff)."
+
+[[card]]
+name = "Predict"
+oracle_id = "72a7faa0-cb0c-4841-84f3-e340b19fe045"
+roles = []
+primary = ""
+source = "new-3a"
+not_roles = ["tutor", "draw", "self-mill"]
+note = "'Choose a card name, then target player mills a card. If a card with the chosen name was milled this way, you draw two cards. Otherwise, you draw a card.' draws one card in the normal case, so it replaces itself like a cantrip (convention 3); a one-card mill of a target player is not self-mill; nothing is searched."
+
+[[card]]
+name = "Desperate Research"
+oracle_id = "308b49ad-ebab-41c4-9e09-44202549bafc"
+roles = ["selection"]
+primary = "selection"
+source = "new-3a"
+not_roles = ["tutor"]
+note = "'Reveal the top seven cards of your library and put all of them with that name into your hand. Exile the rest.' digs a seven-card window for a named card and nets no card (convention 15 dig, as Bond of Flourishing): selection. It searches only the top seven, not the library, so not a tutor."
+
+[[card]]
+name = "Tamiyo, Collector of Tales"
+oracle_id = "75d56a0a-2f64-4e80-b83e-85942d3e6dd7"
+roles = ["self-mill", "selection", "recursion", "protection"]
+primary = "self-mill"
+source = "new-3a"
+not_roles = ["tutor"]
+note = "+1 'reveal the top four cards of your library. Put all cards with the chosen name ... into your hand and the rest into your graveyard' repeatably mills your own cards (self-mill) and is a no-net dig (convention 15: selection), not a library search; -3 'Return target card from your graveyard to your hand' is recursion; 'can't cause you to discard cards or sacrifice permanents' protects you (protection)."
+
+[[card]]
+name = "Primal Might"
+oracle_id = "58d7b8b3-ac47-4805-8259-4ba8e70d7dc3"
+roles = ["removal"]
+primary = "removal"
+source = "new-3a"
+not_roles = []
+note = "'Target creature you control gets +X/+X ... Then it fights up to one target creature you don't control.' is fight removal (definition: removal includes fight); the pump targets one creature (not anthem, C9)."
+
+[[card]]
+name = "Ancient Animus"
+oracle_id = "4c9a38f8-8fcb-45f9-8b70-e54298c7b485"
+roles = ["removal"]
+primary = "removal"
+source = "new-3a"
+not_roles = ["counters"]
+note = "'it fights target creature an opponent controls' is fight removal; the conditional +1/+1 counter is a one-shot rider on a fight spell (not counters, as Cost of Brilliance's rider)."
+
+[[card]]
+name = "Prey Upon"
+oracle_id = "b3c12848-528d-4005-878f-4f950a07240a"
+roles = ["removal"]
+primary = "removal"
+source = "new-3a"
+not_roles = []
+note = "'Target creature you control fights target creature you don't control.' is fight removal."
+
+[[card]]
+name = "Savage Stomp"
+oracle_id = "2ecda58d-9aa9-4857-bdc5-b6b7b70a79c0"
+roles = ["removal"]
+primary = "removal"
+source = "new-3a"
+not_roles = ["counters"]
+note = "'Put a +1/+1 counter on target creature you control. Then that creature fights target creature you don't control.' is fight removal; the counter is a one-shot rider that serves the fight (not counters)."
+
+[[card]]
+name = "Bushwhack"
+oracle_id = "c61374e5-a7f6-455e-a40b-a481751b536b"
+roles = ["removal", "fixing"]
+primary = "removal"
+source = "new-3a"
+not_roles = ["tutor", "ramp"]
+note = "Mode 2 'Target creature you control fights target creature you don't control' is removal (real alternate mode, convention 13); mode 1 'Search your library for a basic land card ... put it into your hand' reaches any basic type, so fixing (convention 5), but goes to hand (not ramp) and is a land search (not tutor)."
+
+[[card]]
+name = "Voracious Hydra"
+oracle_id = "ff8f5a4b-112a-425e-b489-7ee26d1d9fb3"
+roles = ["removal"]
+primary = "removal"
+source = "new-3a"
+not_roles = ["counters"]
+note = "'When this creature enters, choose one — ... This creature fights target creature you don't control' is fight removal; it enters with X counters on itself and the other mode doubles them (one-time counters on itself, convention 4: not counters); trample is its own keyword."
+
+[[card]]
+name = "Titanic Brawl"
+oracle_id = "e8434c77-10df-4456-af27-acb95d624189"
+roles = ["removal"]
+primary = "removal"
+source = "new-3a"
+not_roles = []
+note = "'Target creature you control fights target creature you don't control.' is fight removal; the cost reduction is for itself only (convention 7)."
+
+[[card]]
+name = "Kogla, the Titan Ape"
+oracle_id = "8b21062e-97b0-4967-96df-30e8309f4fba"
+roles = ["removal"]
+primary = "removal"
+source = "new-3a"
+not_roles = []
+note = "'When Kogla enters, it fights up to one target creature you don't control' (fight removal) and 'Whenever Kogla attacks, destroy target artifact or enchantment defending player controls' (repeatable removal). Returning a Human to hand and indestructible are on its own ability and Human; no blink or protection (conventions 1, 11)."
+
+[[card]]
+name = "Prizefight"
+oracle_id = "c0c4ecf6-84e6-443e-8a81-e395b31c631d"
+roles = ["removal", "tokens"]
+primary = "removal"
+source = "new-3a"
+not_roles = ["ramp"]
+note = "'Target creature you control fights target creature you don't control' is fight removal; 'Create a Treasure token' is a single Treasure rider on another effect: tokens only (C6, convention 14), not ramp."
+
+[[card]]
+name = "Neyith of the Dire Hunt"
+oracle_id = "aba04455-c13f-48f7-9674-56803b39a42b"
+roles = ["draw"]
+primary = "draw"
+source = "new-3a"
+not_roles = ["removal"]
+note = "'Whenever one or more creatures you control fight or become blocked, draw a card' is a repeatable draw trigger. Neyith makes no creature fight: no removal; doubling one creature's power is a one-creature effect (not anthem, C9)."
+
+[[card]]
+name = "Grothama, All-Devouring"
+oracle_id = "34fd52c1-3d81-4005-b826-eeefbd7fd874"
+roles = ["draw"]
+primary = "draw"
+source = "new-3a"
+not_roles = ["removal"]
+note = "'Other creatures have \"Whenever this creature attacks, you may have it fight Grothama\"' lets creatures fight Grothama at their controller's choice: no removal of an opposing permanent; 'each player draws cards equal to the amount of damage dealt to Grothama' is a variable draw (C19), symmetric."
+
+[[card]]
+name = "Golden Guardian // Gold-Forge Garrison"
+oracle_id = "58afb897-4d57-4b53-a5c3-b532cb3d5180"
+roles = ["ramp", "fixing", "tokens"]
+primary = "ramp"
+source = "new-3a"
+not_roles = ["removal"]
+note = "'{2}: This creature fights another target creature you control' fights your own creature (not removal). The transformed face is judged as part of the whole card: 'Add two mana of any one color' (ramp: two mana from one land; fixing: any colour) and '{4},{T}: Create a 4/4 Golem token' (tokens). Borderline: the land face is reached only after dying."
+
+[[card]]
+name = "Boon of Emrakul"
+oracle_id = "20d30d4d-cf38-41fe-a2ce-8327f7c87c01"
+roles = ["removal"]
+primary = "removal"
+source = "new-3a"
+not_roles = []
+note = "'Enchanted creature gets +3/-3.' JD's ruling (class 3a): a toughness-drop aura that can kill counts as removal. [JD ruled; the +3 power is a drawback, the -3 toughness is real removal text.]"
+
+[[card]]
+name = "Clinging Darkness"
+oracle_id = "5ad3abf3-1ae5-4c4c-9950-ba7bff0d75ad"
+roles = ["removal"]
+primary = "removal"
+source = "new-3a"
+not_roles = []
+note = "'Enchanted creature gets -4/-1.' JD's ruling (class 3a): shrink auras that can kill count as removal. [JD ruled; strictly a -1 toughness kills only toughness-1 creatures, so this is the weakest case of the ruling.]"
+
+[[card]]
+name = "Dead Weight"
+oracle_id = "b1804304-fac1-4b19-a48d-6ade9407972a"
+roles = ["removal"]
+primary = "removal"
+source = "new-3a"
+not_roles = []
+note = "'Enchanted creature gets -2/-2.' is a -X/-X on a creature that kills small ones: removal (definition: mass or single -X/-X), consistent with JD's ruling for shrink auras."
+
+[[card]]
+name = "Skullclamp"
+oracle_id = "65986c1b-8e51-4604-b685-d82fa7d1263a"
+roles = ["draw"]
+primary = "draw"
+source = "new-3a"
+not_roles = ["removal"]
+note = "'Equipped creature gets +1/-1' is the cost of the draw engine, not removal; 'Whenever equipped creature dies, draw two cards' draws two cards, so draw (not a one-card cantrip, C15)."
+
+[[card]]
+name = "Barbed Battlegear"
+oracle_id = "b81fed36-07c4-4903-b5b4-24e62d2ce239"
+roles = []
+primary = ""
+source = "new-3a"
+not_roles = ["removal"]
+note = "'Equipped creature gets +4/-1.' is a pump with a toughness drawback on your own equipped creature; no role."
+
+[[card]]
+name = "Barbed Batterfist"
+oracle_id = "93c2b91d-7d4e-483c-a11f-4a525f881503"
+roles = ["tokens"]
+primary = "tokens"
+source = "new-3a"
+not_roles = ["removal"]
+note = "'For Mirrodin! ... create a 2/2 red Rebel creature token' makes a creature token; 'Equipped creature gets +1/-1' is a small drawback pump, not removal."
+
+[[card]]
+name = "Immolation"
+oracle_id = "9f40ad89-3767-4837-a078-f2dcfaf368df"
+roles = []
+primary = ""
+source = "new-3a"
+not_roles = ["removal"]
+note = "'Enchanted creature gets +2/-2.' JD listed this as not removal (class 3a bait), unlike Boon of Emrakul (+3/-3). Labelled as JD listed it; it is the same shape as Boon of Emrakul with a smaller drop."
+
+[[card]]
+name = "Mogis's Favor"
+oracle_id = "312dbc3a-3ffb-4ed2-a278-8950d8ce8c86"
+roles = []
+primary = ""
+source = "new-3a"
+not_roles = ["removal", "recursion"]
+note = "'Enchanted creature gets +2/-1.' is a pump with a toughness drawback, not removal (JD's bait list); escape on itself is its own recast, not recursion of other cards."
+
+[[card]]
+name = "Infectious Rage"
+oracle_id = "ed0402d7-02cb-4763-a661-82280d6c9af8"
+roles = []
+primary = ""
+source = "new-3a"
+not_roles = ["removal"]
+note = "'Enchanted creature gets +2/-1' is a pump with a toughness drawback, not removal (JD's bait list); the return-on-death trigger is the aura's own persistence."
+
+[[card]]
+name = "Twisted Experiment"
+oracle_id = "4066d4df-d98f-44cd-bf25-ebb5e9d9ddeb"
+roles = []
+primary = ""
+source = "new-3a"
+not_roles = ["removal"]
+note = "'Enchanted creature gets +3/-1.' is a pump with a toughness drawback, not removal (JD's bait list)."
+
+[[card]]
+name = "Guise of Fire"
+oracle_id = "69d4d459-d680-45d9-a3dc-468e4ecce12e"
+roles = []
+primary = ""
+source = "new-3a"
+not_roles = ["removal"]
+note = "'Enchanted creature gets +1/-1 and attacks each combat if able.' is a pump with a toughness drawback and a forced attack, not removal (JD's bait list); a one-creature restriction is not stax (convention 11 by analogy)."
+
+[[card]]
+name = "Pemmin's Aura"
+oracle_id = "ada2f380-bca7-4d64-9587-bab11c776ba8"
+roles = ["protection", "evasion"]
+primary = "protection"
+source = "new-3a"
+not_roles = ["removal"]
+note = "'{U}: Enchanted creature gains shroud' and '{U}: ... gains flying' are repeatable grants to the enchanted creature (protection and evasion, convention 1); '{U}: Untap' is a bare untap; '{1}: +1/-1 or -1/+1' is an optional shrink that the controller chooses, not removal (JD's bait list)."
+
+[[card]]
+name = "Endless Detour"
+oracle_id = "d65728cf-e9ce-46d8-a890-e1295b18cfbe"
+roles = ["removal"]
+primary = "removal"
+source = "new-3a"
+not_roles = ["counter"]
+note = "'The owner of target spell, nonland permanent, or card in a graveyard puts it on their choice of the top or bottom of their library.' tucks a nonland permanent: removal (JD's ruling: tucks are removal). Putting a spell back is not 'counter target spell' by the rules, and the graveyard option adds no role (one-shot)."
+
+[[card]]
+name = "Moonsnare Prototype"
+oracle_id = "7346c266-19d8-4432-acf5-f00aff074ad5"
+roles = ["ramp", "removal"]
+primary = "ramp"
+source = "new-3a"
+not_roles = []
+note = "'{T}, Tap an untapped artifact or creature you control: Add {C}' adds mana from an otherwise unused permanent (ramp, convention 6); 'Channel — ... The owner of target nonland permanent puts it on their choice of the top or bottom of their library' is a tuck (removal, JD's ruling; channel is a real alternate mode, convention 13)."
+
+[[card]]
+name = "Plan for All Outcomes"
+oracle_id = "7fd2cac5-cd29-4a47-9e89-9c6be39a0b67"
+roles = ["removal", "draw"]
+primary = "removal"
+source = "new-3a"
+not_roles = []
+note = "'the owner of up to one other target nonland permanent puts it on their choice of the top or bottom of their library' is a tuck (removal, JD's ruling); the repeatable 'empower Jace' loyalty on a Jace token with '-3: Draw a card' is repeatable draw. The Jace token is a planeswalker token (not a creature, Treasure or Clue token, convention 14), and Surveil 1 is not selection (convention 15)."
+
+[[card]]
+name = "Horned Loch-Whale // Lagoon Breach"
+oracle_id = "adca3929-4ecc-45bc-932e-604bcc32550a"
+roles = ["removal"]
+primary = "removal"
+source = "new-3a"
+not_roles = []
+note = "Adventure 'The owner of target attacking creature you don't control puts it on their choice of the top or bottom of their library' is a tuck (removal, JD's ruling; an adventure is a real mode, convention 13). Flash and ward are its own keywords (convention 1)."
+
+[[card]]
+name = "Ominous Cemetery"
+oracle_id = "d002391f-1dad-4966-ac36-56cc3ec015b2"
+roles = ["removal"]
+primary = "removal"
+source = "new-3a"
+not_roles = []
+note = "'{5},{T}, Exile this land: Target creature's owner shuffles it into their library.' is a tuck (removal, JD's ruling; a real second function of the land, convention 13). It taps for {C} only."
+
+[[card]]
+name = "This Is How It Ends"
+oracle_id = "53467cf4-5db2-4b9c-af2b-03b044c558cd"
+roles = ["removal"]
+primary = "removal"
+source = "new-3a"
+not_roles = ["drain"]
+note = "'Target creature's owner shuffles it into their library, then faces a villainous choice' is a shuffle-tuck of a creature (removal, JD's ruling); the 'lose 5 life' is the opponent's optional choice on a one-shot spell (convention 8: not drain)."
+
+[[card]]
+name = "Aether Gust"
+oracle_id = "ecf1e378-d6bc-4ee0-800e-eb8a955d781f"
+roles = ["removal"]
+primary = "removal"
+source = "new-3a"
+not_roles = ["counter"]
+note = "'Choose target spell or permanent that's red or green. Its owner puts it on their choice of the top or bottom of their library.' tucks a permanent: removal (JD's ruling). The spell half is not 'counter target spell' by the rules."
+
+[[card]]
+name = "Sensei's Divining Top"
+oracle_id = "13575cf9-65c1-4861-b21e-eb2155e07766"
+roles = ["selection"]
+primary = "selection"
+source = "new-3a"
+not_roles = ["removal", "draw"]
+note = "'{1}: Look at the top three cards of your library, then put them back in any order' is a repeatable filter with no net card (selection, convention 15); '{T}: Draw a card, then put this artifact on top of its owner's library' redraws itself, so the draw nets nothing (convention 3). Putting itself on top is not removal."
+
+[[card]]
+name = "Gandalf the Grey"
+oracle_id = "dfd12e3c-2b2a-4461-a08d-09d4e6c4626e"
+roles = ["copy", "drain"]
+primary = "copy"
+source = "new-3a"
+not_roles = ["removal"]
+note = "Modes of the cast trigger: 'Copy target instant or sorcery spell you control' (copy) and 'deals 3 damage to each opponent' (repeatable opponent damage, drain); 'You may tap or untap target permanent' is a bare tap (convention 11); 'Put Gandalf on top of its owner's library' is his own bounce, not removal. Borderline: each mode is chosen once."
+
+[[card]]
+name = "Timestream Navigator"
+oracle_id = "d0896996-ee31-402e-b642-4e7cca4929fe"
+roles = ["extra-phase"]
+primary = "extra-phase"
+source = "new-3a"
+not_roles = ["removal"]
+note = "'Put this creature on the bottom of its owner's library: Take an extra turn after this one' is an extra turn; the self-tuck is the activation's cost (convention 2 by analogy), not removal."
+
+[[card]]
+name = "Darksteel Colossus"
+oracle_id = "1b09d0cf-403c-4a15-aeee-602a1bdaf0c1"
+roles = []
+primary = ""
+source = "new-3a"
+not_roles = ["removal"]
+note = "'If Darksteel Colossus would be put into a graveyard from anywhere, reveal ... and shuffle it into its owner's library instead' is a self-replacement; trample and indestructible are its own keywords (convention 1); a large body is not a finisher (finisher definition)."
+
+[[card]]
+name = "Progenitus"
+oracle_id = "2d7e00b6-12f0-4b03-82a6-50e3d1b5395e"
+roles = []
+primary = ""
+source = "new-3a"
+not_roles = ["removal", "protection"]
+note = "'Protection from everything' and 'shuffle it into its owner's library' affect only itself (convention 1); a large body is not a finisher (finisher definition)."
+
+[[card]]
+name = "Vigor"
+oracle_id = "70787d8b-0a40-43ea-837a-9617dc13e7e5"
+roles = ["protection", "counters"]
+primary = "protection"
+source = "new-3a"
+not_roles = ["removal"]
+note = "'If damage would be dealt to another creature you control, prevent that damage. Put a +1/+1 counter on that creature for each 1 damage prevented' is a standing damage prevention for your other creatures (protection) that repeatably adds counters to other permanents (counters, convention 4); the library shuffle on death is a self-replacement. Trample is its own keyword."
+
+[[card]]
+name = "Serra Avatar"
+oracle_id = "c363725f-15cf-4955-aaf1-536b1f8daaed"
+roles = []
+primary = ""
+source = "new-3a"
+not_roles = ["removal"]
+note = "'power and toughness are each equal to your life total' and the shuffle into the library are self-referential; a large body is not a finisher."
+
+[[card]]
+name = "Junktroller"
+oracle_id = "6ef46fd7-82db-45d3-b02e-7312384577f3"
+roles = ["gy-hate"]
+primary = "gy-hate"
+source = "new-3a"
+not_roles = ["removal"]
+note = "'{T}: Put target card from a graveyard on the bottom of its owner's library.' repeatably removes cards from graveyards (gy-hate, as the existing Chrome Companion entry); it targets cards in graveyards, not permanents, so not removal."
+
+[[card]]
+name = "Memory Lapse"
+oracle_id = "bbfb3e4a-b389-4391-8141-13b68c0ef2e0"
+roles = ["counter"]
+primary = "counter"
+source = "new-3a"
+not_roles = ["removal"]
+note = "'Counter target spell.' is a counter; putting the spell on top of the library instead of the graveyard is a rider, not removal of a permanent."
+
+[[card]]
+name = "Hinder"
+oracle_id = "c9db6b94-a7b1-4b93-b454-4dead8f85e34"
+roles = ["counter"]
+primary = "counter"
+source = "new-3a"
+not_roles = ["removal"]
+note = "'Counter target spell.' is a counter; the tuck of the countered card is a rider, not removal of a permanent."
+
+[[card]]
+name = "Lapse of Certainty"
+oracle_id = "1b721ad3-d0f6-4eec-9bf0-f57ea9dfa392"
+roles = ["counter"]
+primary = "counter"
+source = "new-3a"
+not_roles = ["removal"]
+note = "'Counter target spell.' is a counter; the tuck of the countered card is a rider, not removal of a permanent."
+
+[[card]]
+name = "Subtlety"
+oracle_id = "377179d5-ac83-4d34-b5b1-f3d8caa60f79"
+roles = []
+primary = ""
+source = "new-3a"
+not_roles = ["removal", "counter"]
+note = "'choose up to one target creature spell or planeswalker spell. Its owner puts it on their choice of the top or bottom of their library' tucks a SPELL on the stack, not a permanent: not removal (no opposing permanent) and not 'counter target spell' by the rules. Flash, flying and evoke are keywords of the card itself (convention 1). Borderline: functionally a soft counter (see handoff)."
+
+[[card]]
+name = "The Cauldron of Eternity"
+oracle_id = "a7308a1f-ec46-478e-86ea-33b2ebbd995f"
+roles = ["reanimate"]
+primary = "reanimate"
+source = "new-3a"
+not_roles = ["removal"]
+note = "'{2}{B}, {T}, Pay 2 life: Return target creature card from your graveyard to the battlefield' is creature reanimation (C4: creature cards only); 'Whenever a creature you control dies, put it on the bottom of its owner's library' is a replacement of your own creatures, not removal; the cost reduction is for itself only (convention 7)."
+
+[[card]]
+name = "Zask, Skittering Swarmlord"
+oracle_id = "3c4966b9-26f9-46ff-8d41-7fd01c70986d"
+roles = ["recursion", "self-mill"]
+primary = "recursion"
+source = "new-3a"
+not_roles = ["removal"]
+note = "'You may play lands and cast Insect spells from your graveyard' lets you cast or play cards from the graveyard (C4 recursion); 'Whenever another Insect you control dies, put it on the bottom ... then mill two cards' is a repeatable mill of your own cards (self-mill). '{1}{B/G}: Target Insect gets +1/+0 and gains deathtouch' is a one-creature pump (C9, not anthem)."
+
+[[card]]
+name = "Weeping Angel"
+oracle_id = "1a89c623-c9c3-443c-bbd3-834767b6bdb8"
+roles = []
+primary = ""
+source = "new-3a"
+not_roles = ["removal"]
+note = "'If this creature would deal combat damage to a creature, prevent that damage and that creature's owner shuffles it into their library' is combat-only (convention 8: combat-only damage is not removal); 'isn't a creature until end of turn' and first strike/vigilance apply to itself only (convention 1)."
+
+[[card]]
+name = "Skyclave Apparition"
+oracle_id = "d90af00a-d322-4265-9954-7b1e80702e18"
+roles = ["removal"]
+primary = "removal"
+source = "new-3a"
+not_roles = ["tokens"]
+note = "'exile up to one target nonland, nontoken permanent you don't control with mana value 4 or less' is removal; 'the exiled card's owner creates an X/X ... Illusion creature token' gives the token to the opponent as compensation: not tokens (C12)."
+
+[[card]]
+name = "Pharika, God of Affliction"
+oracle_id = "b7d05d00-1e69-4d11-bff0-c1ca2026aad6"
+roles = ["gy-hate", "tokens"]
+primary = "gy-hate"
+source = "new-3a"
+not_roles = []
+note = "'{B}{G}: Exile target creature card from a graveyard' is repeatable graveyard hate; 'Its owner creates a 1/1 ... Snake ... token with deathtouch' goes to the card's owner, who can be you (exile your own creature card for a Snake), so it is a repeatable token maker rather than compensation to an opponent (C12 does not apply). Disagrees with the class heading (must lose tokens); labelled from the text. The 'Pharika, Cultivator of Wonder' named in the brief is not in the catalog."
+
+[[card]]
+name = "An Offer You Can't Refuse"
+oracle_id = "234a734b-ba28-4f1b-9d01-3c3e7d516590"
+roles = ["counter"]
+primary = "counter"
+source = "new-3a"
+not_roles = ["tokens", "ramp"]
+note = "'Counter target noncreature spell.' is a counter; 'Its controller creates two Treasure tokens' gives the Treasures to the countered spell's controller: not tokens and not ramp for you (C12 and C6)."
+
+[[card]]
+name = "Excavation Technique"
+oracle_id = "bcd3e6a1-7b76-408d-9236-3791c3e1064a"
+roles = ["removal"]
+primary = "removal"
+source = "new-3a"
+not_roles = ["tokens", "ramp", "copy"]
+note = "'Destroy target nonland permanent.' is removal; 'Its controller creates two Treasure tokens' goes to the destroyed permanent's controller: not tokens, not ramp (C12). Demonstrate only copies this one spell, a keyword rider (as the prepare reminder in convention 21): no copy role."
+
+[[card]]
+name = "Verdant Command"
+oracle_id = "5a5d426b-e5eb-44f0-b5fe-c258bec6d59e"
+roles = ["tokens", "counter", "gy-hate", "lifegain"]
+primary = "tokens"
+source = "new-3a"
+not_roles = []
+note = "A charm whose every mode is a real function (convention 13): 'Target player creates two tapped 1/1 green Squirrel creature tokens' (tokens: the target may be you, so C12 does not apply), 'Counter target loyalty ability of a planeswalker' (counter an ability), 'Exile target card from a graveyard' (gy-hate), 'Target player gains 3 life' (lifegain)."
+
+[[card]]
+name = "Shadrix Silverquill"
+oracle_id = "2143f413-7baa-4fd6-a7ca-32f52bfa553f"
+roles = ["tokens", "draw", "counters", "anthem"]
+primary = "tokens"
+source = "new-3a"
+not_roles = []
+note = "Beginning-of-combat modes, each aimed at a different player (so you can aim them at yourself): Inkling token (tokens), 'draws a card and loses 1 life' (repeatable draw), '+1/+1 counter on each creature they control' (counters and anthem, C3). Flying and double strike are its own keywords (convention 1)."
+
+[[card]]
+name = "Descent into Avernus"
+oracle_id = "1313da2f-92bb-4862-9153-373972cc1520"
+roles = ["tokens", "ramp", "drain"]
+primary = "tokens"
+source = "new-3a"
+not_roles = []
+note = "'each player creates X Treasure tokens' every upkeep with a growing X is a repeatable multi-Treasure maker (tokens and ramp, C6) and you are one of the players who get them; 'deals X damage to each player' every upkeep is symmetric repeatable life loss, drain by the Havoc Festival precedent (header borderline calls)."
+
+[[card]]
+name = "Marching Duodrone"
+oracle_id = "939b77f1-d7c4-4e52-b487-5866145ace01"
+roles = ["tokens", "ramp"]
+primary = "tokens"
+source = "new-3a"
+not_roles = []
+note = "'Whenever this creature attacks, each player creates a Treasure token' is a repeatable Treasure maker you also benefit from (tokens and ramp, C6)."
+
+[[card]]
+name = "Alchemax Slayer-Bots"
+oracle_id = "cdc7356c-9621-4420-9fda-c8b91df0ec7c"
+roles = ["stax"]
+primary = "stax"
+source = "new-3a"
+not_roles = ["counters"]
+note = "Stun counters are a lock (JD's ruling 2026-12-19: a stun counter is a lock, so stax and not counters). 'tap target creature an opponent controls and put a stun counter on it' (the tap alone would give nothing, convention 11)."
+
+[[card]]
+name = "Grappling Kraken"
+oracle_id = "1ba99ade-df8d-4654-882a-a5f4256ada3d"
+roles = ["stax"]
+primary = "stax"
+source = "new-3a"
+not_roles = ["counters"]
+note = "Stun counters are a lock (JD's ruling 2026-12-19: a stun counter is a lock, so stax and not counters). Landfall: 'tap target creature an opponent controls and put a stun counter on it' is a repeatable lock."
+
+[[card]]
+name = "Mjölnir, Storm Hammer"
+oracle_id = "f497e9a5-0ad3-4aec-8422-14be8e0dba4c"
+roles = ["stax", "drain"]
+primary = "stax"
+source = "new-3a"
+not_roles = ["counters"]
+note = "Stun counters are a lock (JD's ruling 2026-12-19: a stun counter is a lock, so stax and not counters). 'Whenever equipped creature attacks, tap target creature defending player controls and put a stun counter on it' (stax); 'deals damage to each opponent equal to the number of tapped creatures' is a repeatable trigger of damage to each opponent (drain). Equip {4} is for itself only."
+
+[[card]]
+name = "Lulu, Stern Guardian"
+oracle_id = "969fa9b9-161f-461e-8878-9ebcff5a2669"
+roles = ["stax", "counters"]
+primary = "stax"
+source = "new-3a"
+not_roles = []
+note = "Stun counters are a lock (JD's ruling 2026-12-19: a stun counter is a lock, so stax and not counters). 'choose target creature attacking you. Put a stun counter on that creature' (stax); '{3}{U}: Proliferate' is a repeatable proliferate (counters, convention 4 and C3), so it keeps counters."
+
+[[card]]
+name = "The Watcher in the Water"
+oracle_id = "a9ddb3dc-f289-46a1-af17-3a8523a26b0d"
+roles = ["tokens", "stax"]
+primary = "tokens"
+source = "new-3a"
+not_roles = ["counters"]
+note = "Stun counters are a lock (JD's ruling 2026-12-19: a stun counter is a lock, so stax and not counters). It 'enters tapped with nine stun counters on it': those are on itself, a drawback and bookkeeping, not counters. 'create a 1/1 blue Tentacle creature token' on a draw during an opponent's turn is a repeatable token maker; 'put a stun counter on up to one target nonland permanent' when a Tentacle dies is a repeatable lock (stax)."
+
+[[card]]
+name = "Cryogen Relic"
+oracle_id = "106e9c0d-67a2-4db7-97d9-03e1ea1b40b5"
+roles = ["draw", "stax"]
+primary = "draw"
+source = "new-3a"
+not_roles = ["counters"]
+note = "Stun counters are a lock (JD's ruling 2026-12-19: a stun counter is a lock, so stax and not counters). 'When this artifact enters or leaves the battlefield, draw a card' draws two cards over its life for one card (net card advantage, draw); '{1}{U}, Sacrifice this artifact: Put a stun counter on up to one target tapped creature' (stax; the sacrifice is its own cost, convention 2)."
+
+[[card]]
+name = "Monstrosity of the Lake"
+oracle_id = "c5f52c7f-5dba-4d4c-8acc-068732964031"
+roles = ["stax"]
+primary = "stax"
+source = "new-3a"
+not_roles = ["counters", "wipe", "fixing"]
+note = "Stun counters are a lock (JD's ruling 2026-12-19: a stun counter is a lock, so stax and not counters). 'tap all creatures your opponents control, then put a stun counter on each of those creatures' is a mass lock. It destroys or removes nothing, so not a wipe. Islandcycling is a search for one basic type (convention 5: not fixing, goes to hand)."
+
+[[card]]
+name = "Lost in the Maze"
+oracle_id = "3a024389-91a1-460c-b4e8-3f212d2b8400"
+roles = ["stax", "protection"]
+primary = "stax"
+source = "new-3a"
+not_roles = ["counters"]
+note = "Stun counters are a lock (JD's ruling 2026-12-19: a stun counter is a lock, so stax and not counters). 'tap X target creatures. Put a stun counter on each of those creatures you don't control' (stax); 'Tapped creatures you control have hexproof' is a standing hexproof grant to your creatures (protection, convention 1)."
+
+[[card]]
+name = "Sharae of Numbing Depths"
+oracle_id = "c736935a-e006-4a67-b942-e8ccf1cd9abb"
+roles = ["stax", "draw"]
+primary = "stax"
+source = "new-3a"
+not_roles = ["counters"]
+note = "Stun counters are a lock (JD's ruling 2026-12-19: a stun counter is a lock, so stax and not counters). 'tap target creature an opponent controls and put a stun counter on it' (stax); 'Whenever you tap one or more untapped creatures your opponents control, draw a card' is a repeatable draw trigger."
+
+[[card]]
+name = "Floodpits Drowner"
+oracle_id = "43c69d19-c06c-470a-bdba-a0335ff2d655"
+roles = ["stax", "removal"]
+primary = "stax"
+source = "new-3a"
+not_roles = ["counters"]
+note = "Stun counters are a lock (JD's ruling 2026-12-19: a stun counter is a lock, so stax and not counters). 'tap target creature an opponent controls and put a stun counter on it' (stax); '{1}{U},{T}: Shuffle this creature and target creature with a stun counter on it into their owners' libraries' tucks an opposing creature (removal, JD's tuck ruling), at the cost of itself. Flash and vigilance are its own keywords."
+
+[[card]]
+name = "Mechanozoa"
+oracle_id = "1aeb43f7-4d8a-4648-9c13-fd101081b448"
+roles = ["stax"]
+primary = "stax"
+source = "new-3a"
+not_roles = ["counters"]
+note = "Stun counters are a lock (JD's ruling 2026-12-19: a stun counter is a lock, so stax and not counters). 'tap target artifact or creature an opponent controls and put a stun counter on it'; warp is a cost alternative for itself (convention 7)."
+
+[[card]]
+name = "Donatello, Rad Scientist"
+oracle_id = "671209d5-8b56-4ce7-94a0-d770d698c0df"
+roles = ["stax"]
+primary = "stax"
+source = "new-3a"
+not_roles = ["counters"]
+note = "Stun counters are a lock (JD's ruling 2026-12-19: a stun counter is a lock, so stax and not counters). 'tap up to three target creatures your opponents control. Put a stun counter on each of them.' Vigilance is its own keyword."
+
+[[card]]
+name = "Hapatra, the Desert Frost"
+oracle_id = "ac0f161a-e5ec-4a95-9f37-305bdf1ac900"
+roles = ["stax"]
+primary = "stax"
+source = "new-3a"
+not_roles = ["counters"]
+note = "Stun counters are a lock (JD's ruling 2026-12-19: a stun counter is a lock, so stax and not counters). 'tap up to one target creature that player controls. Put a stun counter on each' (per opponent); '{2}{U}: Untap target creature' is a bare untap (convention 11 by analogy)."
+
+[[card]]
+name = "Stunning Shot"
+oracle_id = "0c0bb9b0-e7e0-465e-826b-2e56032aed1b"
+roles = ["stax", "counters"]
+primary = "stax"
+source = "new-3a"
+not_roles = []
+note = "Stun counters are a lock (JD's ruling 2026-12-19: a stun counter is a lock, so stax and not counters). 'Tap up to one target creature an opponent controls and put a stun counter on it' (stax); 'Put two +1/+1 counters on up to one target creature you control' is a real counter placement on another permanent, so it keeps counters (convention 4, Arbor Armament precedent)."
+
+[[card]]
+name = "Unstoppable Slasher"
+oracle_id = "6662968e-ca9e-454c-be44-24ad10e43d3e"
+roles = ["drain"]
+primary = "drain"
+source = "new-3a"
+not_roles = ["stax", "counters"]
+note = "Stun counters on itself are a drawback, not a lock: 'it had no counters on it, return it ... with two stun counters on it' (own stun counters are bookkeeping, convention 4; no stax). 'they lose half their life, rounded up' on combat damage is a repeatable trigger of opponent life loss (drain). Deathtouch is its own keyword."
+
+[[card]]
+name = "Baloth Prime"
+oracle_id = "dba3dcc1-2177-4a8c-8cf3-7d4fb83c7a16"
+roles = ["tokens", "lifegain"]
+primary = "tokens"
+source = "new-3a"
+not_roles = ["stax", "counters"]
+note = "'enters tapped with six stun counters on it' is a stun counter on itself (no stax, no counters); 'Whenever you sacrifice a land, create a tapped 4/4 ... Beast creature token' (tokens) and '{4}, Sacrifice a land: You gain 2 life' (lifegain, convention 16; a mana-plus-sacrifice activation, convention 2, gives no sac-outlet)."
+
+[[card]]
+name = "Slumbering Trudge"
+oracle_id = "d04bce9a-822b-4a52-8826-b503ef5f5b2e"
+roles = []
+primary = ""
+source = "new-3a"
+not_roles = ["stax", "counters"]
+note = "'enters with a number of stun counters on it equal to three minus X' puts stun counters on itself only (not stax, not counters); no other ability."
+
+[[card]]
+name = "Pugnacious Hammerskull"
+oracle_id = "da989677-3647-46b8-aa56-b2cfb60f7a2a"
+roles = []
+primary = ""
+source = "new-3a"
+not_roles = ["stax", "counters"]
+note = "'Whenever this creature attacks ... put a stun counter on it' puts a stun counter on itself as a drawback (not stax, not counters); no other ability."
+
+[[card]]
+name = "Jessica Jones, Private Eye"
+oracle_id = "6677cd5a-0785-499b-ba99-f6bdcfb196d5"
+roles = ["draw"]
+primary = "draw"
+source = "new-3a"
+not_roles = ["stax", "counters"]
+note = "'{T}, Put a stun counter on Jessica Jones: Exile the top X cards ... You may play those cards this turn' is a repeatable impulse draw (convention 3); the stun counter is paid on itself as a cost (not stax, not counters)."
+
+[[card]]
+name = "Cathars' Crusade"
+oracle_id = "cc65ac73-5bef-4ecb-ad8e-39199084c027"
+roles = ["counters", "anthem"]
+primary = "counters"
+source = "new-3a"
+not_roles = ["stax"]
+note = "'put a +1/+1 counter on each creature you control' on a repeatable trigger is counters and anthem (C3); no stun counters."
+
+[[card]]
+name = "Walking Ballista"
+oracle_id = "4b515bb0-f275-4400-8032-3173b799ab40"
+roles = ["removal", "counters"]
+primary = "removal"
+source = "new-3a"
+not_roles = ["stax"]
+note = "'{4}: Put a +1/+1 counter on this creature' (repeatable counters on itself, convention 4) and 'Remove a +1/+1 counter: It deals 1 damage to any target' (repeatable damage to any target, removal, as Orcish Bowmasters); 'enters with X +1/+1 counters' alone would not count. No stun counters."
+
+[[card]]
+name = "Protection Magic"
+oracle_id = "1380f0cc-e875-46ec-a802-c6684bf3965c"
+roles = ["protection", "counters"]
+primary = "protection"
+source = "new-3a"
+not_roles = ["stax"]
+note = "'Put a shield counter on each of up to three target creatures' puts a protective counter (destroy and damage replacement) on other permanents: protection, and a real counter placement (counters, convention 4). No stun counters."
+
+[[card]]
+name = "Boon of Safety"
+oracle_id = "34f0beae-a8e2-4474-9f7f-4735d3f26863"
+roles = ["protection", "counters"]
+primary = "protection"
+source = "new-3a"
+not_roles = ["stax"]
+note = "'Put a shield counter on target creature' is protection and a real counter placement on another permanent (counters); 'Scry 1' is not selection (convention 15). No stun counters."
+
+[[card]]
+name = "Armored Scrapgorger"
+oracle_id = "0d3a4db2-df79-4946-8f87-b174cf9c293c"
+roles = ["ramp", "fixing", "gy-hate", "counters"]
+primary = "ramp"
+source = "new-3a"
+not_roles = ["stax"]
+note = "'{T}: Add one mana of any color' (ramp and fixing); 'Whenever this creature becomes tapped, exile target card from a graveyard and put an oil counter on this creature' is a repeatable graveyard exile (gy-hate) and a repeatable counter on itself (counters, convention 4). No stun counters."
+
+[[card]]
+name = "Urabrask's Forge"
+oracle_id = "7c4b2203-a937-4d91-8e39-2283fe686b45"
+roles = ["tokens", "counters"]
+primary = "tokens"
+source = "new-3a"
+not_roles = ["stax"]
+note = "'At the beginning of combat ... put an oil counter on this artifact, then create an X/1 ... Phyrexian Horror creature token' is a repeatable token maker and a repeatable counter on itself (counters, convention 4). No stun counters."
