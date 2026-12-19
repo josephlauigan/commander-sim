@@ -1070,6 +1070,10 @@ const UNPROBED: &[(&str, &str)] = &[
         "the upkeep return needs Harnessed; the driven moments never harness the stone (common::soul_stone_upkeep asks a person when harnessed); PT-unprobed (documents/engine-limits.md, open)",
     ),
     (
+        "lurrus: Chrome Companion",
+        "found 2026-12-18 (JD put it in the Lurrus list): Partial: the {2},{T} graveyard-to-library ability has no card code (the ability its Partial note names), so it did not fire in the driven moments; open for JD (not accepted).",
+    ),
+    (
         "lurrus: Varragoth, Bloodsky Sire",
         "Partial, body only: Boast is unmodelled, and the driven moments do not attack; PA-varragoth and PT-unprobed (documents/engine-limits.md, open)",
     ),
@@ -1132,6 +1136,10 @@ const UNPROBED: &[(&str, &str)] = &[
     (
         "tymna_esior: Starfield of Nyx",
         "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
+    ),
+    (
+        "tymna_esior: Stiltzkin, Moogle Merchant",
+        "found 2026-12-18 (JD put it in the Tymna/Esior list): Approximate from regex tags, no card code: the {2},{T} donate-and-draw ability did not fire in the driven moments; open for JD (not accepted).",
     ),
     (
         "tymna_esior: The Cruelty of Gix",

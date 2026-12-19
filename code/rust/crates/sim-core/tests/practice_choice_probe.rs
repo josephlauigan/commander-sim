@@ -272,7 +272,6 @@ const ASKS_TWICE_BY_DESIGN: &[&str] = &[];
 /// a new gap fails the test.
 /// (2026-11-05: Doomsday and Ponder, listed by the rewire, were fixed by the doomsday branch.)
 const TO_FIX: &[&str] = &[
-    "lurrus: Kitesail Freebooter", // proposed, not accepted (JD, 2026-12-17: pending): its entry resolves without asking the person; cause not investigated.
     "arzakon: Duress", // found 2026-12-14 (JD put it in the Garth list): the card to discard resolves without asking the person; cause not investigated, open for JD (not accepted).
     "arzakon: Flare of Fortitude", // found 2026-12-14 (JD put it in the Garth list): Approximate; the choice of a nontoken white creature to sacrifice as the alternative cost resolves without asking the person; cause not investigated, open for JD (not accepted).
     "arzakon: Lim-Dûl's Vault", // found 2026-12-14 (JD put it in the Garth list): the repeat-or-keep choice and the order of the top five resolve without asking the person; cause not investigated, open for JD (not accepted).

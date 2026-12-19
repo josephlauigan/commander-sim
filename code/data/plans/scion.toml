@@ -1,6 +1,5 @@
 # JD's Dragon combat and token-engine deck; retained rows only, not simulated for the final list.
-# Card code behind this plan (restored from the pre-2026-11-29 header). The final list holds Spark Double but
-# neither Tiamat (out 2026-12-07 for Thraximundar), Twinflame nor Garth One-Eye, so the Twinflame hold, the Spark Double hold and the Garth branches below stay in the engine
+# Card code behind this plan (restored from the pre-2026-11-29 header). The final list holds none of Spark Double (out 2026-12-18 for Manaform Hellkite), Tiamat (out 2026-12-07 for Thraximundar), Twinflame or Garth One-Eye, so the Twinflame hold, the Spark Double hold and the Garth branches below stay in the engine
 # (they run only for the raw key `scion`; tests keep them on the frozen fixture list) and do nothing for this list; the Tiamat card-code fix still applies to any list that holds her.
 # Card-code fixes (the Garth branches run only for the raw key `scion`, so no other deck's choices change): The
 # Ur-Dragon's free drop never puts Tiamat onto the battlefield (`ur_pick`: her search is "if you cast it"); Twinflame is
@@ -59,7 +58,7 @@ prio = 88
 # does not resolve a loop and does not end the game. The Ganax and Smaug loops are the engine's own Draconic Visitor
 # code (card code, not this file). Names only cards in the list on origin/main (PR #513 changes lands only).
 # Left out: Thassa's Oracle / Demonic Consultation / Tainted Pact (the list plays no Oracle or Consultation),
-# Kiki-Jiki + Spark Double (Spellbook 618-3908 has no result), Hellkite Tyrant's 20-artifact win (not a line to tutor for).
+# Kiki-Jiki + Spark Double (Spellbook 618-3908 has no result; Spark Double left the list on 2026-12-18), Hellkite Tyrant's 20-artifact win (not a line to tutor for).
 [[line]]
 name = "Ganax + Draconic Visitor + Terror of the Peaks"
 kind = "combo"

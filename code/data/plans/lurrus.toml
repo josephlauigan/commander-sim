@@ -3,7 +3,7 @@
 # cast priorities, the keep rule and the commander timing stay the generic policy's. The deck has no hand code, so `plan_on(key, false)` plays any
 # plan file whatever its `default` says; `default = "plan"` is kept to match the other plan files (Emet-Selch's) and changes nothing here.
 # PROVISIONAL: the three rows below are the guide's own lines ("How the deck wins"), not measured by any sim.
-# What they do: the tutors (Demonic Tutor; Varragoth's boast once built) fetch the first missing group of the closest row; a `pieces` row is not a
+# What they do: the tutors (Diabolic Intent; Varragoth's boast once built) fetch the first missing group of the closest row; a `pieces` row is not a
 # catalogue combo, so none of these rows ends the game or sets a combo milestone (they count readiness for the tutors only).
 # 2026-12-17: the rows are the old Noctis deck's, which is now the Lurrus deck; every card named is still in the list (Archon of Cruelty replaces Noxious Gearhulk in the finisher row).
 # Left out (see the handoff): Test of Endurance and Felidar Sovereign (in neither list), the old Imotekh / Thopter Foundry recast engine (now the Noctis deck's),

@@ -55,6 +55,9 @@ const FASTER_PAIRS: &[(&str, &str)] = &[
 // JD's later list change (2026-12-14): Trostani, Selesnya's Voice (in the 99) => Mirri, Weatherlight Duelist.
 const MIRRI_PAIRS: &[(&str, &str)] = &[("Trostani, Selesnya's Voice", "Mirri, Weatherlight Duelist")];
 
+// JD's list change (2026-12-18, from his physical list): Vedalken Orrery => Icetill Explorer.
+const ICETILL_PAIRS: &[(&str, &str)] = &[("Vedalken Orrery", "Icetill Explorer")];
+
 // The approved baseline, frozen from 7824f7a8:data/decks.json, not the PR's retired copy or regenerated fixture.
 const BASELINE: &str = r#"Aetherflux Reservoir
 Akroma's Will
@@ -201,6 +204,10 @@ fn live_list_is_exactly_the_approved_pairs_placements_and_faster_package_and_com
         assert_eq!(expected.remove(out), Some(1), "Mirri-swap cut {out}");
         assert_eq!(expected.insert(incoming, 1), None, "Mirri-swap card {incoming}");
     }
+    for &(out, incoming) in ICETILL_PAIRS {
+        assert_eq!(expected.remove(out), Some(1), "Icetill cut {out}");
+        assert_eq!(expected.insert(incoming, 1), None, "Icetill card {incoming}");
+    }
     assert_eq!(counts(d.cards.iter().map(String::as_str)), expected);
     assert_eq!(d.cards.len(), 100);
     assert_eq!(d.commander, "Emiel the Blessed");
@@ -336,9 +343,10 @@ fn guide_package_member_totals_match_the_declared_counts() {
     for line in section.lines().filter(|l| l.starts_with("- **")) {
         let (head, rest) = line.split_once(":** ").unwrap();
         let expected: usize = head.split_once('(').unwrap().1.trim_end_matches(')').parse().unwrap();
-        // A bullet that opens with one card and then explains it ("Vedalken Orrery ({4} artifact): ...") lists that card only.
+        // A bullet that opens with one card and then explains it ("Icetill Explorer ({2}{G}{G}, 2/4): ...") lists that card only;
+        // the commas inside its parenthesis are not member separators.
         let first = rest.split(". ").next().unwrap();
-        let list = first.split_once("): ").map_or(first, |(card, _)| card);
+        let list = first.split_once("): ").map_or(first, |(card, _)| card.split(" (").next().unwrap());
         let members = list.split(", ").count();
         // Commas within full legendary names (Elspeth, Sun's Champion) are not member separators.
         let embedded = deck("emiel").cards.iter().filter(|n| n.contains(", ") && list.contains(n.as_str())).count();
@@ -413,7 +421,7 @@ fn song_and_ultima_are_removal_and_gargaroth_and_path_are_gone() {
     let value = bullet("- **Value and bodies (10):**");
     assert!(!value.contains("Elder Gargaroth"));
     assert!(
-        guide.contains("**Creatures (32).**")
+        guide.contains("**Creatures (33).**")
             && guide.contains("**Sorceries (5).**")
             && guide.contains("**Instants (11).**")
     );
