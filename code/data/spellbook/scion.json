@@ -681,33 +681,6 @@
       ]
     },
     {
-      "id": "2781-3908",
-      "cards": [
-        {
-          "name": "Spark Double",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Felidar Guardian",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You have enough mana to cast Spark Double.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 9772,
-      "missing": [
-        "Felidar Guardian"
-      ]
-    },
-    {
       "id": "876-7070--141",
       "cards": [
         {
@@ -1120,33 +1093,6 @@
       ]
     },
     {
-      "id": "3908-7073",
-      "cards": [
-        {
-          "name": "Pramikon, Sky Rampart",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Spark Double",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "Pramikon and Spark Double are naming different directions.\nYou have at least two opponents.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 5266,
-      "missing": [
-        "Pramikon, Sky Rampart"
-      ]
-    },
-    {
       "id": "876-4944",
       "cards": [
         {
@@ -1289,36 +1235,6 @@
       "popularity": 3120,
       "missing": [
         "Rite of Replication"
-      ]
-    },
-    {
-      "id": "3908-6575",
-      "cards": [
-        {
-          "name": "Terra, Magical Adept // Esper Terra",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Spark Double",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana",
-        "Infinite creature tokens with haste"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}{U}",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 3095,
-      "missing": [
-        "Terra, Magical Adept // Esper Terra"
       ]
     },
     {
@@ -2689,39 +2605,6 @@
       ]
     },
     {
-      "id": "2084-3908",
-      "cards": [
-        {
-          "name": "Mirror-Mad Phantasm",
-          "zones": [
-            "H",
-            "B",
-            "C",
-            "E",
-            "G"
-          ]
-        },
-        {
-          "name": "Spark Double",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite self-mill"
-      ],
-      "requires": [],
-      "prerequisites": "Spark Double is a copy of Mirror-Mad Phantasm.",
-      "mana": "{1}{U}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 466,
-      "missing": [
-        "Mirror-Mad Phantasm"
-      ]
-    },
-    {
       "id": "618-4284--112",
       "cards": [
         {
@@ -3044,40 +2927,6 @@
       ]
     },
     {
-      "id": "2920-3908",
-      "cards": [
-        {
-          "name": "Garruk Relentless // Garruk, the Veil-Cursed",
-          "zones": [
-            "H",
-            "B",
-            "C",
-            "E",
-            "G",
-            "L"
-          ]
-        },
-        {
-          "name": "Spark Double",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Draw the game"
-      ],
-      "requires": [],
-      "prerequisites": "Three loyalty counters on Spark Double.\nAny creature on the battlefield has 1 or 2 power.",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 282,
-      "missing": [
-        "Garruk Relentless // Garruk, the Veil-Cursed"
-      ]
-    },
-    {
       "id": "618-4358",
       "cards": [
         {
@@ -3223,35 +3072,6 @@
       ]
     },
     {
-      "id": "1965-3908",
-      "cards": [
-        {
-          "name": "Omarthis, Ghostfire Initiate",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Spark Double",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on certain creatures"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}{U}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 255,
-      "missing": [
-        "Omarthis, Ghostfire Initiate"
-      ]
-    },
-    {
       "id": "618-2085",
       "cards": [
         {
@@ -3394,33 +3214,6 @@
       "popularity": 236,
       "missing": [
         "Lore Drakkis"
-      ]
-    },
-    {
-      "id": "1621-3908",
-      "cards": [
-        {
-          "name": "Spark Double",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Wispweaver Angel",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You have enough mana to cast Spark Double.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 230,
-      "missing": [
-        "Wispweaver Angel"
       ]
     },
     {
@@ -4968,35 +4761,6 @@
       "popularity": 66,
       "missing": [
         "Necropanther"
-      ]
-    },
-    {
-      "id": "2808-3908",
-      "cards": [
-        {
-          "name": "Enduring Scalelord",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Spark Double",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on certain creatures"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}{U}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 64,
-      "missing": [
-        "Enduring Scalelord"
       ]
     },
     {

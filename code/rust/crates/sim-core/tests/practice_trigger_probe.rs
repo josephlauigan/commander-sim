@@ -1071,7 +1071,7 @@ const UNPROBED: &[(&str, &str)] = &[
     ),
     (
         "lurrus: Chrome Companion",
-        "found 2026-12-18 (JD put it in the Lurrus list): Partial: the {2},{T} graveyard-to-library ability did not fire in the driven moments; cause not investigated, open for JD (not accepted).",
+        "found 2026-12-18 (JD put it in the Lurrus list): Partial: the {2},{T} graveyard-to-library ability has no card code (the ability its Partial note names), so it did not fire in the driven moments; open for JD (not accepted).",
     ),
     (
         "lurrus: Varragoth, Bloodsky Sire",
@@ -1139,7 +1139,7 @@ const UNPROBED: &[(&str, &str)] = &[
     ),
     (
         "tymna_esior: Stiltzkin, Moogle Merchant",
-        "found 2026-12-18 (JD put it in the Tymna/Esior list): Approximate: the {2},{T} donate-and-draw ability did not fire in the driven moments; cause not investigated, open for JD (not accepted).",
+        "found 2026-12-18 (JD put it in the Tymna/Esior list): Approximate from regex tags, no card code: the {2},{T} donate-and-draw ability did not fire in the driven moments; open for JD (not accepted).",
     ),
     (
         "tymna_esior: The Cruelty of Gix",
