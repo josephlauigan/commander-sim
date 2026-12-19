@@ -555,6 +555,33 @@ fn full_adds_the_rest_of_the_record() {
 }
 
 #[test]
+fn full_prints_each_role_with_its_evidence() {
+    let e = Env::new();
+    // no roles.json yet: the text says so instead of staying silent
+    let t = e.ok(&["--name", "Sol Ring", "--full"]);
+    assert!(t.contains("roles: unavailable"), "{t}");
+    let index = Index::load(&e.dir().join("oracle.json")).unwrap();
+    let map = cardgen::roles::generate(&index, "").unwrap();
+    std::fs::write(e.dir().join("roles.json"), cardgen::roles::bytes(&map).unwrap()).unwrap();
+    // a card with a role: the role, the rule that found it and the Oracle line it read
+    let t = e.ok(&["--name", "Sol Ring", "--full"]);
+    assert!(t.contains("roles: ramp"), "{t}");
+    assert!(t.contains("  ramp: rule "), "{t}");
+    assert!(t.contains("\"{T}: Add {C}{C}.\""), "{t}");
+    // the text agrees with the JSON row it comes from
+    let json_roles = e.json(&["--name", "Sol Ring", "--full"])[0]["roles"].clone();
+    assert_eq!(json_roles[0], "ramp", "{json_roles}");
+    // a card with no role says so
+    let t = e.ok(&["--name", "Island", "--legal", "any", "--full"]);
+    assert!(t.contains("roles: "), "{t}");
+    // a table that cannot be used (here: unreadable) is named in the card block, not only on stderr
+    std::fs::write(e.dir().join("roles.json"), "not json").unwrap();
+    let t = e.ok(&["--name", "Sol Ring", "--full"]);
+    assert!(t.contains("roles: unavailable"), "{t}");
+    assert!(!t.contains("  ramp: rule"), "{t}");
+}
+
+#[test]
 fn the_table_has_a_header_and_one_row_per_card() {
     let e = Env::new();
     let t = e.ok(&["--name", "Sol Ring"]);

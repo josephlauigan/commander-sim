@@ -1267,7 +1267,7 @@ fn table(cards: &[&Card]) -> String {
     out
 }
 
-fn readable(c: &Card, i: Option<u32>, facts: &Facts) -> String {
+fn readable(c: &Card, i: Option<u32>, facts: &Facts, index: &Index) -> String {
     let r = &c.raw;
     let mut s = String::new();
     let _ = writeln!(s, "{}  {}  (cmc {})", r.name, dash(&c.cost()), c.cmc);
@@ -1323,6 +1323,7 @@ fn readable(c: &Card, i: Option<u32>, facts: &Facts) -> String {
         if r.reserved { "yes" } else { "no" }
     );
     if let Some(i) = i {
+        s.push_str(&roles_block(c, index.roles(i)));
         match (&facts.engine.unavailable, facts.status_of(i)) {
             (Some(why), _) => {
                 let _ = writeln!(s, "engine status: unavailable ({why}; run cardgen export)");
@@ -1351,6 +1352,43 @@ fn readable(c: &Card, i: Option<u32>, facts: &Facts) -> String {
             }
         }
     }
+    s
+}
+
+/// The `roles:` lines of `find --full`: each role with where it came from (rule id, hand override or LLM, certain or
+/// not) and the Oracle line that earned it. `None` means no current `roles.json` was attached (the reason is on stderr).
+fn roles_block(c: &Card, a: Option<&crate::roles::Assignment>) -> String {
+    use crate::roles::Source;
+    let Some(a) = a else {
+        return "roles: unavailable (no current roles.json; run `cardgen roles --rules`; see the note on stderr)\n".into();
+    };
+    let route = if a.route.is_empty() {
+        String::new()
+    } else {
+        format!("  routed (roles unreviewed): {}\n", a.route.iter().map(|r| format!("{r:?}")).collect::<Vec<_>>().join(", "))
+    };
+    if a.roles.is_empty() {
+        return format!("roles: none\n{route}");
+    }
+    let mut s = format!("roles: {}\n", a.roles.join(", "));
+    for role in &a.roles {
+        let Some(e) = a.evidence.get(role) else { continue };
+        let src = match e.source {
+            Source::Rule => format!("rule {}", e.rule),
+            Source::Override => "override".to_string(),
+            Source::Llm => "llm".to_string(),
+        };
+        let line = e.line.map(|l| crate::roles::line_text(c, l)).filter(|t| !t.is_empty());
+        let _ = write!(s, "  {role}: {src}{}", if e.certain { ", certain" } else { "" });
+        match line {
+            Some(t) => {
+                let t: String = t.chars().take(160).collect();
+                let _ = writeln!(s, "  \"{t}\"");
+            }
+            None => s.push('\n'),
+        }
+    }
+    s.push_str(&route);
     s
 }
 
@@ -1503,7 +1541,7 @@ pub fn find_with_notes(project: &Project, args: &[String]) -> Result<FindOutput,
     let mut role_note = None;
     // Role filters require the table. JSON may enrich its rows when the table is current.
     // Plain text/count searches never depend on the derived role data.
-    if !q.roles.is_empty() || q.json || !role_file.exists() {
+    if !q.roles.is_empty() || q.json || q.full || !role_file.exists() {
         let attached = crate::roles::load(&role_file).and_then(|roles| index.attach_roles(&roles));
         if let Err(error) = attached {
             if !q.roles.is_empty() {
@@ -1616,7 +1654,7 @@ pub fn find_with_notes(project: &Project, args: &[String]) -> Result<FindOutput,
         (if total == 0 { "no matches\n" } else { "no matches in this page\n" }).to_string()
     } else if q.full {
         let f = facts.as_ref().expect("facts are loaded for --full");
-        shown.iter().zip(&shown_ids).map(|(c, i)| readable(c, Some(*i), f)).collect::<Vec<_>>().join("\n")
+        shown.iter().zip(&shown_ids).map(|(c, i)| readable(c, Some(*i), f, &index)).collect::<Vec<_>>().join("\n")
     } else {
         table(&shown)
     };
