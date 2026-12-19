@@ -63,7 +63,7 @@ The 64 spells besides Emiel; 34 lands and the Witch Enchanter land slot are the 
 - **Removal (6):** Path to Exile, Generous Gift, Song of the Dryads, Darksteel Mutation, Aura Shards, Ultima. Song of the Dryads ({2}{G} Aura, sorcery speed) turns any permanent into a colourless Forest land, so it answers a creature, an artifact, an enchantment or a planeswalker; Ultima is a sweeper (see "Removal on your own turn" and "Protecting the engine"). Aura Shards destroys an artifact or enchantment whenever a creature enters under your control, so a token loop clears every opposing Propaganda, Ghostly Prison, Winter Orb or Aluren; Witch Enchanter, counted with the lands, and Boseiju are the other artifact and enchantment answers.
 - **Protection (9):** Heroic Intervention, Flawless Maneuver, Akroma's Will, Teferi's Protection, Final Showdown, Restoration Angel, Sunpearl Kirin, Grand Abolisher, Sphere of Safety.
   - Grand Abolisher is the only card that interacts with a counterspell: on your turn opponents cannot cast spells or activate abilities of artifacts, creatures or enchantments.
-- **Land engine (1):** Icetill Explorer ({2}{G}{G}, 2/4): you may play an additional land each turn and play lands from your graveyard, and every land that enters mills a card. It replays Evolving Wilds, Fabled Passage and a sacrificed Emergence Zone from the graveyard, so each fetch is a second landfall for Avenger of Zendikar and Emergence Zone's flash is available again on a later turn. The mill is random and can bin a loop piece or a finisher.
+- **Land engine (1):** Icetill Explorer ({2}{G}{G}, 2/4): you may play an additional land each turn and play lands from your graveyard, and every land you control that enters mills a card. It replays Evolving Wilds, Fabled Passage and a sacrificed Emergence Zone from the graveyard, so each fetch is a second landfall for Avenger of Zendikar and Emergence Zone's flash is available again on a later turn. The mill is random and can bin a loop piece or a finisher.
 
 ### How the deck wins
 
@@ -217,7 +217,7 @@ Keep {W} up from turn 3 (Path to Exile, Final Showdown, Enlightened Tutor) and {
   - Bloom Tender makes {W} only once a white permanent is out.
 - **Tapped lands:** Path of Ancestry always; Sunpetal Grove and Castle Ardenvale unless you control the right land; Fabled Passage and Evolving Wilds (the fetched land is tapped); Temple Garden for 2 life or tapped.
 - **Exotic Orchard** makes only colours an opponent's land could make, possibly none.
-- **Emergence Zone** taps for {C}. {1}, {T}, sacrifice it: this turn you may cast spells as though they had flash, so Natural Order, Doubling Season or Overwhelming Stampede can be cast at an opponent's end step. It is the deck's only flash source; Icetill Explorer replays it from the graveyard on a later turn.
+- **Emergence Zone** taps for {C}. {1}, {T}, sacrifice it: this turn you may cast spells as though they had flash, so Natural Order, Doubling Season or Overwhelming Stampede can be cast at an opponent's end step. It is the only card that gives other spells flash; Icetill Explorer replays it from the graveyard on a later turn.
 - **Late-game lands:** Castle Ardenvale ({2}{W}{W}, {T}: a 1/1 Human) and Gavony Township ({2}{G}{W}, {T}: a +1/+1 counter on each creature).
 - **Witch Enchanter // Witch-Blessed Meadow** is the 35th land slot: a land that taps for {W} and enters tapped unless you pay 3 life, or a creature ({3}{W}, 2/2) that destroys an opponent's artifact or enchantment as it enters and counts for Emiel's counter and Aura Shards.
 

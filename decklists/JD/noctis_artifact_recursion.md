@@ -93,7 +93,7 @@ An Esper (white-blue-black) artifact deck: every artifact is cast once from hand
   - **Skullclamp** ({1}, equip {1}): a 1/1 Thopter under it dies at once and draws two. A finality creature does not die, so it draws nothing.
 - **Treasure and cost reduction (2): Smothering Tithe, Geist of Saint Thalia.**
   - **Smothering Tithe** ({3}{W}, Game Changer): whenever an opponent draws a card, that player may pay {2}; if they do not, you create a Treasure. A Treasure is an artifact entering: Pactdoll Terror drains 1 for each one (a gain, so Blight-Priest drains 1 more), and the tokens are fodder for Bolas's Citadel, Barrin and Fatal Push, and any-colour mana. Imotekh and Sai do not see it (it is no card leaving the graveyard and no spell cast). It makes a Treasure each draw step per opponent that does not pay, and Sheoldred makes the draws cost them life as well. It is the deck's fourth {W} card.
-  - **Geist of Saint Thalia** ({1}{U}, 1/2 flier): noncreature spells you cast cost {1} less, so the artifacts, instants and sorceries (Noctis's graveyard casts included, on top of Emet-Selch's {2}) lose one generic mana. It does nothing for creature spells, and a 1/2 dies to anything: cast it on turn 2 and do not rely on it surviving a sweeper.
+  - **Geist of Saint Thalia** ({1}{U}, 1/2 flier): noncreature spells you cast cost {1} less, so the noncreature artifacts, instants and sorceries (Noctis's graveyard casts included, on top of Emet-Selch's {2}) lose one generic mana. It does nothing for creature spells, and a 1/2 dies to anything: cast it on turn 2 and do not rely on it surviving a sweeper.
 - **Recast routes and returns (8): Emry, Emet-Selch, Bösium Strip, Yawgmoth's Will, Snapcaster Mage, Sauron, Unearth, Rewrite Regrets.** See "The recast routes".
 - **Two-cast artifacts (11).** What the second cast does:
   - **Mishra's Bauble** ({0}): a free artifact entering, twice; the draw comes at the next upkeep. The cheapest drain trigger in the deck.
@@ -108,7 +108,7 @@ An Esper (white-blue-black) artifact deck: every artifact is cast once from hand
     removal. A legendary copy loses to the legend rule.
   - **Hangarback Walker** ({X}{X}): cast it from hand for X of 1 or more; it grows with {1}, {T}. It makes Thopters when it dies from hand, but not from a finality cast.
     The graveyard cast is an artifact entering, a body and a Thopter outlet. Unearth would return it with no counters, so it dies at once.
-  - **Gold-Forged Thopteryx** ({W}{U}, 1/3 flying lifelink): every legendary permanent you control has ward {2} (Noctis, Emet-Selch, Imotekh, Sai, Sheoldred, Sauron, Emry, Vohar, Alpharael, Barrin,
+  - **Gold-Forged Thopteryx** ({W}{U}, 1/3 flying lifelink): every legendary permanent you control has ward {2} (Noctis, Emet-Selch, Imotekh, Sai, Sheoldred, Sauron, Emry, Vohar, Alpharael, Barrin, Geist of Saint Thalia,
     Bolas's Citadel); its lifelink is a gain.
   - **Solemn Simulacrum** ({4}): a basic land on entering, twice; it draws only when it dies after a hand cast.
 - **Mana artifacts (6): Sol Ring, Arcane Signet, Dimir Signet, Talisman of Dominance, Talisman of Progress, Coalition Relic.** Each is an artifact entering
@@ -120,7 +120,7 @@ An Esper (white-blue-black) artifact deck: every artifact is cast once from hand
   - **Alpharael** ({1}{U}{B}, 2/3): draw two, then discard two unless you discard an artifact (23 in the deck). **Vohar** ({U}{B}, 1/2): {T}: draw then discard; an
     instant or sorcery discarded drains 1 (a recast), and an artifact is binned. {2}, sacrifice: cast an instant or sorcery from the graveyard (sorcery speed).
   - **Brainstorm**, **Impulse**, **Night's Whisper** ({1}{B}: draw two, lose 2) and **Diabolic Tutor** ({2}{B}{B}) find the pieces.
-  - **Gitaxian Probe** ({U/P}, sorcery): look at an opponent's hand and draw; free for 2 life, and it shows which counterspell or sweeper you play around. **Lunar Insight** ({2}{U}, sorcery): draw a card for each different mana value among your nonland permanents; a board of Baubles, Signets, Sol Ring, Strix, Thopteryx and the engine creatures spans many values (Bauble 0, Sol Ring 1, Signet 2, Strix 3, Pactdoll 4). Both are sorceries, so Emet-Selch can recast them.
+  - **Gitaxian Probe** ({U/P}, sorcery): look at an opponent's hand and draw; free for 2 life, and it shows which counterspell or sweeper you play around. **Lunar Insight** ({2}{U}, sorcery): draw a card for each different mana value among your nonland permanents; a board of Mishra's Bauble, Signets, Sol Ring, Strix, Thopteryx and the engine creatures spans many values (Bauble 0, Sol Ring 1, Signet 2, Sai 3, Pactdoll 4). Both are sorceries, so Emet-Selch can recast them.
 - **Counters (5): Counterspell, Mana Drain, Arcane Denial, An Offer You Can't Refuse, Mindbreak Trap.** Mana Drain returns the countered spell's mana value as {C} next main phase.
   Offer counters a noncreature spell and gives its controller two Treasures. Mindbreak Trap is free if an opponent cast three or more spells this turn. Snapcaster Mage rebuys one.
 - **Removal and sweepers (9): Swords to Plowshares, Cut Down, Fatal Push, Bitter Triumph, Feed the Swarm, Extinguish the Light, Dismember, Damnation, Toxic Deluge.**
@@ -233,7 +233,7 @@ Sample hands:
   - Counter it (Arcane Denial, Mana Drain, Mindbreak Trap), or answer it (Feed the Swarm, Meteor Golem, Swords for a creature).
   - Under Dauthi Voidwalker our dying cards are exiled with void counters for its controller: keep the sacrifices to tokens.
   - In response to a graveyard exile, make an opponent lose life (Vohar's loot, an instant-speed drain) so Emet-Selch recasts the best instant or sorcery first.
-- **Artifact hate** (Null Rod, Stony Silence, Collector Ouphe): the rocks, Foundry, Skullclamp, Strip and Baubles stop. Pactdoll, Imotekh and the creatures still work; answer it with Meteor Golem or Gearhulk.
+- **Artifact hate** (Null Rod, Stony Silence, Collector Ouphe): the rocks, Foundry, Skullclamp, Strip and Mishra's Bauble stop. Pactdoll, Imotekh and the creatures still work; answer it with Meteor Golem or Gearhulk.
 - **Counters:** cast Noctis and the engine creatures with a counter's mana up; Snapcaster Mage rebuys one, and Arcane Denial protects Yawgmoth's Will.
 - **Tergrid** (a God whose controller takes any permanent card you sacrifice or discard): discard instants and sorceries, never an artifact to Alpharael or Vohar; sacrifice tokens
   or finality artifacts (exiled, so nothing to take).
