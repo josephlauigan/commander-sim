@@ -51,9 +51,9 @@ a new session or for delegated work that the user explicitly requests, route wor
 
 ## Working as a herdr worker under Claude
 
-When a Claude coordinator starts this session as a herdr worker (JD, 2026-11-08), the coordinator is Sonnet 5.5, with
-Opus 5.5 as advisor and final reviewer and Haiku 5.5 for searches and lookups; the routing is in `CLAUDE.md`
-("Models and routing"). Codex's roles there:
+When a Claude coordinator starts this session as a herdr worker (JD, 2026-11-08), the coordinator is Opus 5.5, with
+Sonnet 5.5 as implementer, Haiku 5.5 for searches and lookups, and Fable 5.2 as a consult only when the coordinator is
+highly uncertain (JD, 2026-12-19); the routing is in `CLAUDE.md` ("Models and routing"). Codex's roles there:
 
 - **Autonomous worker**: long run → fail → fix loops with a checkable finish condition (tests, builds, difftests,
   engine debugging, bisects), competing attempts on a bug the coordinator failed twice, large mechanical migrations.
@@ -67,7 +67,7 @@ Opus 5.5 as advisor and final reviewer and Haiku 5.5 for searches and lookups; t
   cards follows "Card recommendations" below, and its handoff ends with a `KB:` section naming the queries run;
   card-related reports end with a `KB:` line. Judge cards and packages on strategy and consistency only, never on
   engine work ("Judge cards and packages on strategy, never on engine work" below).
-- Your diff is reviewed by the coordinator and then by Opus before it merges; you are never the final check on your
+- Your diff is reviewed and re-checked by the coordinator before it merges; you are never the final check on your
   own work.
 - Reasoning effort: medium by default, high for debugging and reviews, xhigh/max for competing attempts on hard bugs.
 - The approval rule still applies: the coordinator's handoff states that JD approved the task.
@@ -249,7 +249,7 @@ those numbers, and FINDINGS lines recorded while it was so, are not evidence abo
 inside the run's noise is evidence for nothing. Report the engine facts afterwards, in a separate section placed after
 the verdict: the engine status, what a build would involve, and what a paired sim can and cannot measure. The
 below-Full step still applies as a gate to pass, not a deterrent: such cards go to JD in one list. Every card-touching
-brief, Opus consults included, carries this rule.
+brief, Fable consults included, carries this rule.
 
 ## Card recommendations: use the card knowledge base
 

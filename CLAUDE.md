@@ -29,46 +29,49 @@ This follows JD's global model organization and routing rules (`~/.claude/CLAUDE
 too. **Routing decides who does the work, never that work may start:** the approval rule above always applies.
 
 **Roles**
-- **Sonnet 5.5 (main agent, coordinator)**: `claude-sonnet-5-5`, high effort, set in `.claude/settings.json` (effort in
-  `~/.claude/settings.json`). Plans, routes, writes handoffs, implements scoped work, checks every result, talks to JD.
-- **Opus 5.5 (advisor, final reviewer)**: an Agent call with `model: "opus"`, `effort: "high"` (xhigh for
-  architecture and root-cause), one short consult that ends when it answers. Send it the code, files and evidence,
-  not your conclusion.
+- **Opus 5.5 (main agent, coordinator)**: `opus` (`claude-opus-5-5`), high effort, set in `.claude/settings.json` and
+  `~/.claude/settings.json` (JD, 2026-12-19; it was Sonnet 5.5 before). Plans, routes, writes handoffs, checks every
+  result, re-runs the checks before any merge, talks to JD. It does coordination and small edits itself and delegates
+  scoped implementation.
+- **Sonnet 5.5 (implementer and default subagent)**: Agent calls with `model: "sonnet"`, `effort: "high"`: scoped
+  features and fixes, tests, refactors, build scripts, docs, and any other subagent work, workflow agents included.
 - **Haiku 5.5 (scout, clerk)**: Agent calls with `model: "haiku"`, `effort: "low"`: searching, grepping,
   `cardgen audit`, file reads, legality and colour-identity lookups, summarizing sim output, one-file mechanical edits
   with an exact spec. No card modelling, rules judgements or deck advice. Returns paths, lines, snippets and counts,
-  not conclusions. Sonnet checks every Haiku result and diff (open the cited files and lines, re-run the key search
-  or lookup) and never passes it on unchecked.
+  not conclusions. The coordinator checks every Haiku result and diff (open the cited files and lines, re-run the key
+  search or lookup) and never passes it on unchecked.
+- **Fable 5.2 (consult)**: an Agent call with `model: "fable"` (`claude-fable-5-2`), `effort: "high"`, one short
+  consult that ends when it answers. **Only when the coordinator is highly uncertain** (below). Send it the code,
+  files and evidence, not your conclusion.
 - **GPT-6.1 Sol (Codex, via `sol-run`)**: long run → fail → fix loops with a checkable finish condition (tests, builds,
   difftests, engine debugging, bisects), competing attempts on a bug Sonnet failed twice, adversarial tests against
   Sonnet's card and engine code. Effort: medium; high for debugging and reviews; xhigh/max for competing attempts on
-  hard bugs.
-- **Every other subagent: Sonnet 5.5 at high effort**: pass `model: "sonnet"` and `effort: "high"` on every other Agent
-  call, workflow agents included. No subagent default is set: `CLAUDE_CODE_SUBAGENT_MODEL` was removed from both
-  settings files (JD, 2026-11-09) because it overrode the `model` passed on Agent calls, so Haiku requests ran as
-  Sonnet. The explicit `model` is required.
+  hard bugs. Unchanged (JD, 2026-12-19).
+- **Every Agent call passes `model` and `effort` explicitly.** No subagent default is set: `CLAUDE_CODE_SUBAGENT_MODEL`
+  was removed from both settings files (JD, 2026-11-09) because it overrode the `model` passed on Agent calls, so
+  Haiku requests ran as Sonnet.
 
-**Decision procedure** (first match wins): (1) irreversible or high blast radius → Opus approves the plan, JD signs
-off; (2) ambiguous requirements, a design trade-off, competing options or agents disagreeing → Opus first, then
-re-route the clarified task; (3) read-only "where / what / how many" → Haiku; (4) mechanical, exact spec, one file,
-small diff → Haiku; (5) many run/fail/fix iterations with a machine-checkable finish → Sol; (6) everything else →
-Sonnet. A task that fits nothing is under-specified: write its finish condition first.
+**Decision procedure** (first match wins): (1) irreversible or high blast radius → JD signs off on the coordinator's
+plan; (2) ambiguous requirements, a design trade-off, competing options or agents disagreeing → the coordinator
+decides, and consults Fable only if it is still highly uncertain after reading the evidence; (3) read-only "where / what
+/ how many" → Haiku; (4) mechanical, exact spec, one file, small diff → Haiku; (5) many run/fail/fix iterations with a
+machine-checkable finish → Sol; (6) everything else → Sonnet. A task that fits nothing is under-specified: write its
+finish condition first.
 
-**Consult Opus** for: a plan, before it goes to JD; ambiguous or conflicting requirements; the design of a tricky or
-cross-cutting change before building it; a recommendation JD will act on; surprising or conflicting evidence;
-accepting any limitation or "out of scope"; Sonnet and Sol disagreeing; a worker failing the same task twice; changes
-to rule or config files; declaring a multi-step task done; and the final review of every diff. In this repository
-also:
-- deck swap, cut and buy proposals, and package adoption (it reads the swap breakdown, not just the `delta` line);
-- surprising sim deltas, regressions against the recorded baseline, numbers that contradict `FINDINGS.md`;
-- any card left below Full, before it is put to JD;
-- modelling a card with tricky Oracle text (replacement effects, layers, stack timing) before building it.
-Not for routine edits, status updates, searches or log reading.
+**Consult Fable only when the coordinator is highly uncertain** (JD, 2026-12-19: "only do the consult if there is
+high uncertainty from opus"). High uncertainty means: it cannot choose between options after reading the evidence;
+evidence conflicts and it cannot explain why; or the next step would be a guess. No consult is mandatory: plans, rule
+and config changes, swap and package proposals, below-Full cards, surprising sim deltas, tricky Oracle text, a
+multi-step task being done, and every diff are all the coordinator's call. In this repository the places where
+uncertainty most often arises are reading a swap breakdown beyond the `delta` line, a sim delta that contradicts
+`FINDINGS.md` or the recorded baseline, and modelling a card with replacement effects, layers or stack timing. Never for
+routine edits, status updates, searches or log reading. No diff gets an automatic Fable review.
 
-**Review chain**: Opus is the final reviewer of every change, not only on disputes. Haiku's work → Sonnet → Opus;
-Sonnet's → Sol (adversarial tests) → Opus; Sol's → Sonnet → Opus; high-risk → Opus → JD. Then Sonnet re-runs the
-checks itself before merging (next section). No agent is the last check on its own work. Escalation: Haiku fails →
-Sonnet; Sonnet fails twice → Sol competing attempt; both fail → Opus root-cause; Opus unsure → JD.
+**Review chain**: the coordinator checks every result before it merges. Haiku's work → coordinator; Sonnet's → Sol
+(adversarial tests) → coordinator; Sol's → Sonnet → coordinator; high-risk → coordinator → JD. The coordinator reads the
+diff and re-runs the checks itself before merging (next section). No agent is the last check on its own work.
+Escalation: Haiku fails → Sonnet; Sonnet fails twice → Sol competing attempt; both fail → Fable root-cause consult (that
+counts as high uncertainty); Fable unsure → JD.
 
 **Handoffs** state GOAL, SCOPE (files allowed to change), DONE WHEN (a command and its expected result), CONSTRAINTS
 (minimal diff, no new deps without asking, no destructive git), and end with "Write your results to
@@ -93,9 +96,10 @@ never on engine work" (below).
   limit`; it can happen at any point in a run). Do not wait for the reset and do not skip the step: give the same brief
   to a fresh Sonnet agent (`model: "sonnet"`, `effort: "high"`), a new instance and never the author of the code under
   test, with the same scope, finish condition and handoff path; a review or adversarial-test pass opens with "You are
-  an independent adversarial reviewer, not the author". The Opus final review stays and its brief says which pass was
+  an independent adversarial reviewer, not the author". The coordinator's final check stays and notes which pass was
   Sonnet's. Tell JD in the next report that Sol was out of usage and who did the work. A competing attempt on a bug
-  Sonnet failed twice is not handed back to Sonnet: it goes to Opus root-cause (JD, 2026-11-23). Full rule: ROUTING.md §3.
+  Sonnet failed twice is not handed back to Sonnet: it goes to a Fable root-cause consult (JD, 2026-11-23, then
+  2026-12-19). Full rule: ROUTING.md §3.
 
 ## Checking subagents' work
 
@@ -265,7 +269,7 @@ those numbers, and FINDINGS lines recorded while it was so, are not evidence abo
 inside the run's noise is evidence for nothing. Report the engine facts afterwards, in a separate section placed after
 the verdict: the engine status, what a build would involve, and what a paired sim can and cannot measure. The
 below-Full step still applies as a gate to pass, not a deterrent: such cards go to JD in one list. Every card-touching
-brief, Opus consults included, carries this rule.
+brief, Fable consults included, carries this rule.
 
 ## Card recommendations: use the card knowledge base
 
