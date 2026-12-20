@@ -12,7 +12,12 @@ const P0: PlayerId = PlayerId(0);
 const P1: PlayerId = PlayerId(1);
 
 fn tbl() -> Game {
-    let mut g = table(&["scion", "miirym-temur-dragons", "urza-mono-blue-artifacts", "zur-esper-enchantment-control"]);
+    let mut g = table(&[
+        "scion_dragons_retired",
+        "miirym-temur-dragons",
+        "urza-mono-blue-artifacts",
+        "zur-esper-enchantment-control",
+    ]);
     g.player_mut(P0).hand.clear();
     g.active = Some(P0);
     g.step = Step::Main1;

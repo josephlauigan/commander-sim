@@ -9,8 +9,12 @@ const P: PlayerId = PlayerId(0);
 #[test]
 fn dragon_token_damage_measurement() {
     for (source, expected) in [("Scourge of Valkas", 4), ("Dragon Tempest", 2)] {
-        let mut g =
-            table(&["scion", "miirym-temur-dragons", "urza-mono-blue-artifacts", "zur-esper-enchantment-control"]);
+        let mut g = table(&[
+            "scion_dragons_retired",
+            "miirym-temur-dragons",
+            "urza-mono-blue-artifacts",
+            "zur-esper-enchantment-control",
+        ]);
         perm(&mut g, P, "Lathliss, Dragon Queen");
         perm(&mut g, P, source);
         let before: i32 = g.players.iter().skip(1).map(|p| p.life).sum();

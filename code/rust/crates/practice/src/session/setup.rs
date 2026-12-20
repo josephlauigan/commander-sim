@@ -15,7 +15,7 @@ pub const MY_DECKS: [&str; 9] = [
     "molecule_man",
     "noctis",
     "tymna_esior",
-    "scion",
+    "zirda",
     "lurrus",
     "karn_reforged",
     "emiel",

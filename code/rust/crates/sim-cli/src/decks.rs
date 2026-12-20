@@ -14,7 +14,7 @@ pub const FILES: [(&str, &str, &str); 9] = [
     ("molecule_man", "JD", "molecule_man_eldrazi.md"),
     ("noctis", "JD", "noctis_artifact_recursion.md"),
     ("tymna_esior", "JD", "tymna_esior_replenish.md"),
-    ("scion", "JD", "scion_dragons.md"),
+    ("zirda", "JD", "zirda_dragon_foundry.md"),
     ("lurrus", "JD", "lurrus_sacrifice_lock.md"),
     ("karn_reforged", "JD", "karn_reforged_ramp.md"),
     ("emiel", "JD", "emiel_tokens.md"),
@@ -24,7 +24,7 @@ pub const FILES: [(&str, &str, &str); 9] = [
 
 /// compare.KEYS / poolmode.MINE: your decks, in the order --all-decks runs them
 pub const MINE: [&str; 9] =
-    ["molecule_man", "noctis", "tymna_esior", "scion", "lurrus", "karn_reforged", "emiel", "bontu", "arzakon"];
+    ["molecule_man", "noctis", "tymna_esior", "zirda", "lurrus", "karn_reforged", "emiel", "bontu", "arzakon"];
 
 pub const TIERS: [&str; 7] = ["t0", "t1", "t2", "t3", "t4", "t5", "t6"];
 
@@ -216,7 +216,12 @@ pub fn structural_problems(cards: &[String], commander: &str, size: usize) -> Ve
 /// Retired spellings of JD's current deck keys. An exact match: `tymna_thrasios_retired` (a test seat) is not refused.
 pub fn refused_key(key: &str) -> Option<&'static str> {
     match key {
-        "urdragon" => Some("deck key urdragon was renamed to scion; use --deck scion"),
+        "urdragon" => Some(
+            "deck key urdragon was renamed to scion on 2026-12-06, and the Scion deck was retired on 2026-12-19 (the Zirda, the Dawnwaker deck replaced it); use --deck zirda",
+        ),
+        "scion" => Some(
+            "deck key scion was retired on 2026-12-19 (the Zirda, the Dawnwaker deck replaced it; the old list is the test seat scion_dragons_retired); use --deck zirda",
+        ),
         "tymna_thrasios" => Some("deck key tymna_thrasios was renamed to tymna_esior; use --deck tymna_esior"),
         "mikaeus" => Some("deck key mikaeus was renamed to bontu; use --deck bontu"),
         "garth" => Some("deck key garth was renamed to arzakon; use --deck arzakon"),
@@ -247,7 +252,10 @@ mod tests {
     #[test]
     fn renamed_keys_are_refused_and_the_retired_seat_is_not() {
         assert!(refused_key("tymna_thrasios").unwrap().contains("use --deck tymna_esior"));
-        assert!(refused_key("urdragon").unwrap().contains("use --deck scion"));
+        assert!(refused_key("urdragon").unwrap().contains("use --deck zirda"));
+        assert!(refused_key("scion").unwrap().contains("use --deck zirda"));
+        assert_eq!(refused_key("scion_dragons_retired"), None);
+        assert_eq!(refused_key("zirda"), None);
         assert!(refused_key("mikaeus").unwrap().contains("use --deck bontu"));
         assert!(refused_key("garth").unwrap().contains("use --deck arzakon"));
         assert!(refused_key("thraximundar").unwrap().contains("use --deck lurrus"));

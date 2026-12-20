@@ -18,7 +18,7 @@ const TERROR: &str = "Terror of the Peaks";
 const THUNDERMAW: &str = "Thundermaw Hellkite";
 
 fn tbl() -> Game {
-    let mut g = table(&["scion", "seph"]);
+    let mut g = table(&["scion_dragons_retired", "seph"]);
     set_commander(&mut g, P0, SCION);
     let ur = card(&g, UR_DRAGON);
     g.player_mut(P0).library.push(ur);
@@ -468,7 +468,7 @@ fn scion_commander_seat_plays_seeded_games() {
     let mut copies = 0;
     let mut acts = 0;
     for seed in 1..=8u64 {
-        let mut mine = seat_spec("scion");
+        let mut mine = seat_spec("scion_dragons_retired");
         mine.commander = db.id(SCION).unwrap();
         let mut cards: Vec<_> = mine.cards.to_vec();
         cards.retain(|&c| c != mine.commander);

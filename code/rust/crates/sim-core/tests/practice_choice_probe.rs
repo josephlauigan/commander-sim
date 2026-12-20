@@ -280,8 +280,9 @@ const TO_FIX: &[&str] = &[
     "molecule_man: Inventors' Fair", // found 2026-12-13 (JD put it in the Ulamog list): the search is an activated ability, not an enter effect, so the probe never uses it, exactly as for the karn_reforged copy listed under FALSE_ALARMS (whose person path play_karn_abilities inventors_fair_searches_with_three_artifacts pins on the Karn table); listed here as not yet probed on this deck, open for JD (not accepted).
     "karn_reforged: Talon Gates of Madara", // gates_phase picks the AI's best opposing creature without asking the person; open for JD (not accepted). The {4} hand ability has a second gap, recorded under FALSE_ALARMS in practice_ability_probe.rs: a person is offered it only under the AI's conditions.
     "tymna_esior: Donate", // found 2026-12-09 (JD put it in the Tymna/Esior list): resolves without asking the person for the player/permanent targets; cause not investigated, open for JD (not accepted).
-    "scion: Temple of the Dragon Queen", // the reveal and color choices are not offered as it enters.
-    "scion: Seize the Day", // found 2026-12-15 (JD put it in the Scion list): the creature to untap resolves without asking the person; cause not investigated, open for JD (not accepted).
+    "zirda: Belbe's Portal", // found 2026-12-19 (JD put it in the Zirda list): Unmodeled: the creature type to choose as it enters is not offered to a person; open for JD (not accepted).
+    "zirda: Seize the Day", // found 2026-12-15 (JD put it in the Scion list, now in the Zirda list): the creature to untap resolves without asking the person; cause not investigated, open for JD (not accepted).
+    "zirda: Zealous Conscripts", // found 2026-12-19 (JD put it in the Zirda list): the target of its enters trigger (gain control of target permanent until end of turn) resolves without asking the person; cause not investigated, open for JD (not accepted).
 ];
 
 /// listed by the probe but not a gap, each with why
@@ -297,10 +298,6 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
     (
         "molecule_man: Mithril Coat",
         "the probe has no legendary creature you control: no legal attach target (practice_gaps_c mithril_coat_attaches_to_the_legendary_creature_you_pick covers the person path)",
-    ),
-    (
-        "scion: Maelstrom of the Spirit Dragon",
-        "an activated ability, not used as it enters (its person path, human/model_gaps.rs, asks which Dragon to find: practice_trigger_probe's Activate pass)",
     ),
 ];
 

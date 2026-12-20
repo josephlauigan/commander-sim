@@ -974,7 +974,7 @@ mod tier_tests {
             ("molecule_man", &["t4", "t5"], None), // Bracket 4, registered 2026-12-11 (took the sheoldred slot)
             ("noctis", &["t3", "t4"], None),
             ("tymna_esior", &["t5", "t6"], None), // current Commander partner list; tiers are provisional
-            ("scion", &["t5"], None),
+            ("zirda", &["t4", "t5"], None), // Bracket 4, registered 2026-12-19 (took the scion slot)
             ("lurrus", &["t3", "t4"], None), // Bracket 3, registered 2026-12-11 (took the karn_gilded slot)
             ("karn_reforged", &["t4", "t5"], None),
             ("emiel", &["t4", "t5"], None),
@@ -1051,7 +1051,7 @@ mod tier_tests {
         let want = vec![
             ("molecule_man".to_string(), v(&["t4", "t5"])),
             ("noctis".to_string(), v(&["t3", "t4"])),
-            ("scion".to_string(), v(&["t5"])),
+            ("zirda".to_string(), v(&["t4", "t5"])),
             ("lurrus".to_string(), v(&["t3", "t4"])),
             ("karn_reforged".to_string(), v(&["t4", "t5"])),
             ("emiel".to_string(), v(&["t4", "t5"])),
@@ -1068,14 +1068,14 @@ mod tier_tests {
         let plan = tier_plan(&sim, &args("--all-decks --pool t5")).unwrap();
         assert_eq!(
             plan.per_deck.iter().map(|(d, _)| d.as_str()).collect::<Vec<_>>(),
-            ["molecule_man", "scion", "karn_reforged", "emiel", "bontu", "arzakon"]
+            ["molecule_man", "zirda", "karn_reforged", "emiel", "bontu", "arzakon"]
         );
         assert!(tier_plan(&sim, &args("--all-decks --pool t6")).unwrap().per_deck.is_empty());
         // --any-tier lifts the tier limit, not the format one
         let plan = tier_plan(&sim, &args("--all-decks --pool all --any-tier")).unwrap();
         assert_eq!(
             plan.per_deck.iter().map(|(d, _)| d.as_str()).collect::<Vec<_>>(),
-            ["molecule_man", "noctis", "scion", "lurrus", "karn_reforged", "emiel", "bontu", "arzakon"]
+            ["molecule_man", "noctis", "zirda", "lurrus", "karn_reforged", "emiel", "bontu", "arzakon"]
         );
         assert!(plan.per_deck.iter().all(|(_, t)| t.len() == 7));
         assert_eq!(plan.skipped.len(), 1);

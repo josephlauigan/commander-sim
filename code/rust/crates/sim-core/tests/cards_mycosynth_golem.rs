@@ -16,7 +16,7 @@ const P: PlayerId = PlayerId(0);
 const Q: PlayerId = PlayerId(1);
 const GOLEM: &str = "Mycosynth Golem";
 fn tbl() -> Game {
-    table(&["karn_reforged", "scion", "miirym-temur-dragons"])
+    table(&["karn_reforged", "scion_dragons_retired", "miirym-temur-dragons"])
 }
 fn cost(g: &Game, name: &str) -> u32 {
     cost_of(g, P, card(g, name)).0

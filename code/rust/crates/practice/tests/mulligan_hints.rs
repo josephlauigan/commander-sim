@@ -17,11 +17,11 @@ use sim_core::state::Game;
 /// is the retired test seat (`testkit::retired_decks`, its real list), built the way the engine tests build theirs
 fn game_with(deck: &str, hand: &[&str]) -> (Game, PlayerId) {
     let e = engine();
-    let others = ["noctis", "scion", "tymna_esior", "karn_reforged"];
+    let others = ["noctis", "zirda", "tymna_esior", "karn_reforged"];
     let mut seats: Vec<String> = vec![deck.to_string()];
     seats.extend(others.iter().filter(|k| **k != deck).take(3).map(|s| s.to_string()));
-    let mut g = if ["sheoldred", "gix", "karn_gilded"].contains(&deck) {
-        sim_core::testkit::table(&[deck, "cloud", "scion", "tymna_esior"])
+    let mut g = if ["sheoldred", "gix", "karn_gilded", "scion_dragons_retired"].contains(&deck) {
+        sim_core::testkit::table(&[deck, "cloud", "zirda", "tymna_esior"])
     } else {
         practice::session::setup::build_game(&e, settings("loose", "adaptive", 1.0).unwrap(), 77, &seats, &[])
             .unwrap()
@@ -180,7 +180,7 @@ fn kraum_colours_say_what_ad_nauseam_needs() {
 #[test]
 fn scion_one_lander_without_fast_mana_goes_back_by_its_row() {
     let (mut g, p) = game_with(
-        "scion",
+        "scion_dragons_retired",
         &[
             "Swamp",
             "Gamble",
@@ -244,7 +244,7 @@ fn tymna_one_lander_with_too_little_fast_mana_goes_back() {
 /// Cloud's retired test seat (`testkit::retired_decks`: its real list and its retired plan file): the practice setup no
 /// longer offers the deck, so the seat is built the way the engine tests build theirs
 fn cloud_game_with(hand: &[&str]) -> (Game, PlayerId) {
-    let mut g = sim_core::testkit::table(&["cloud", "sheoldred", "scion", "tymna_esior"]);
+    let mut g = sim_core::testkit::table(&["cloud", "sheoldred", "zirda", "tymna_esior"]);
     let p = PlayerId(0);
     for n in hand {
         let i = g
@@ -345,9 +345,9 @@ fn karn_gilded_and_sheoldred_have_no_table_and_say_so() {
 fn the_verdict_is_keeps_hand_over_many_hands() {
     let e = engine();
     for deck in
-        ["tymna_esior", "karn_reforged", "emiel", "noctis", "scion", "kraum-tymna-blue-breach-midrange"]
+        ["tymna_esior", "karn_reforged", "emiel", "noctis", "zirda", "kraum-tymna-blue-breach-midrange"]
     {
-        let others = ["noctis", "scion", "tymna_esior", "karn_reforged"];
+        let others = ["noctis", "zirda", "tymna_esior", "karn_reforged"];
         let mut seats: Vec<String> = vec![deck.to_string()];
         seats.extend(others.iter().filter(|k| **k != deck).take(3).map(|s| s.to_string()));
         for seed in 0..12u64 {
@@ -451,7 +451,7 @@ fn print_example_hints() {
 fn a_hand_no_row_fits_says_why_it_is_kept() {
     // The Ur-Dragon's rows are all reasons to mulligan: passing them all keeps the hand
     let (mut g, p) = game_with(
-        "scion",
+        "scion_dragons_retired",
         &[
             "Sulfur Falls",
             "Command Tower",

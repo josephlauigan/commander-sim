@@ -15,11 +15,18 @@ use sim_core::state::{Game, Step};
 /// seat 0 is `deck` at its main phase on round 3, with these lands on the battlefield and exactly this hand
 fn game_with(deck: &str, lands: &[&str], hand: &[&str]) -> (Game, PlayerId) {
     let e = engine();
-    let others = ["noctis", "scion", "tymna_esior", "karn_reforged"];
+    let others = ["noctis", "zirda", "tymna_esior", "karn_reforged"];
     let mut seats: Vec<String> = vec![deck.to_string()];
     seats.extend(others.iter().filter(|k| **k != deck).take(3).map(|s| s.to_string()));
-    let (mut g, _) =
-        practice::session::setup::build_game(&e, settings("loose", "adaptive", 1.0).unwrap(), 77, &seats, &[]).unwrap();
+    // the Scion Dragons list (retired 2026-12-19) is not offered by the practice setup any more: its seat is the retired
+    // test seat (`testkit::retired_decks`, its real list), built the way the engine tests build theirs
+    let mut g = if deck == "scion_dragons_retired" {
+        sim_core::testkit::table(&[deck, "cloud", "zirda", "tymna_esior"])
+    } else {
+        practice::session::setup::build_game(&e, settings("loose", "adaptive", 1.0).unwrap(), 77, &seats, &[])
+            .unwrap()
+            .0
+    };
     let p = PlayerId(0);
     let back = std::mem::take(&mut g.player_mut(p).hand);
     g.player_mut(p).library.extend(back);
@@ -72,7 +79,7 @@ fn the_hint_plays_the_ais_land_first_and_says_why() {
     // The Ur-Dragon with a Swamp out: Sulfurous Springs (black and red, untapped; red is new)
     // against Path of Ancestry (four new colours, tapped)
     let (mut g, p) = game_with(
-        "scion",
+        "scion_dragons_retired",
         &["Swamp"],
         &["Sulfurous Springs", "Path of Ancestry", "Sol Ring", "Swords to Plowshares"],
     );
@@ -115,7 +122,7 @@ fn a_new_colour_beats_a_basic_of_a_colour_you_have() {
 #[test]
 fn no_land_once_the_land_drop_is_used() {
     let (mut g, p) = game_with(
-        "scion",
+        "scion_dragons_retired",
         &["Swamp"],
         &["Sulfurous Springs", "Sol Ring", "Swords to Plowshares"],
     );

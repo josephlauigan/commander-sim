@@ -233,8 +233,12 @@ const TO_FIX: &[&str] = &[
     "tymna_esior: Hall of Heliod's Generosity", // found 2026-12-09 (JD put it in the Tymna/Esior list): no person activation in the driven state; cause not investigated, open for JD (not accepted).
     "karn_reforged: Hall of Echoes",            // engine4-practice: no person activation in the driven state.
     "bontu: Sorin, Imperious Bloodlord",        // engine4-practice: no person activation in the driven state.
-    "scion: Sarkhan, Dragonsoul",               // engine4-walkers: no person activation in the driven state.
-    "scion: Arnim Zola, Bio-Fanatic", // found 2026-12-15 (JD put it in the Scion list): the {3}, {T} Villain-token ability needs two creature cards in the graveyard; not verified whether a person is offered it once they are there, open for JD (not accepted).
+    "zirda: Sarkhan, Dragonsoul",               // engine4-walkers: no person activation in the driven state.
+    "zirda: Belbe's Portal", // found 2026-12-19 (JD put it in the Zirda list): Unmodeled: the {3}, {T} put-onto-the-battlefield ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
+    "zirda: Castle Embereth", // found 2026-12-19 (JD put it in the Zirda list): the {1}{R}{R}, {T} anthem is not offered to a person in the driven state; cause not investigated, open for JD (not accepted).
+    "zirda: Fable of the Mirror-Breaker // Reflection of Kiki-Jiki", // found 2026-12-19 (JD put it in the Zirda list): the Reflection's {1}, {T} copy ability is not offered to a person in the driven state (no nonlegendary copy target); cause not investigated, open for JD (not accepted).
+    "zirda: Purphoros, Bronze-Blooded", // found 2026-12-19 (JD put it in the Zirda list): Partial: the {2}{R} put-onto-the-battlefield ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
+    "zirda: Zirda, the Dawnwaker", // found 2026-12-19 (JD put it in the Zirda list): Partial, body only: the {1}, {T} can't-block ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
     "karn_reforged: Mutavault", // lands::manland_options retains AI attack/just-played guards; no unrestricted person path.
     "karn_reforged: Sensei's Divining Top", // topdeck only offers the AI-desired draw; rearranging is automatic at upkeep.
     "karn_reforged: Dark Depths", // no person activation in the driven state: the {3} ice-counter removal is the AI's hand-written path (impls/t12_windgrace.rs), so a person is offered nothing to make Marit Lage with here yet.

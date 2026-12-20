@@ -83,7 +83,8 @@ fn every_plan_file_fits_its_deck() {
             // Keep the exception exact; the deck lists and fixtures are deliberately outside this worker's scope.
             let pending_model = matches!(
                 (*key, n.as_str()),
-                ("scion", "Draconic Visitor" | "Ganax, Astral Hunter") | ("karn_reforged", "Mycosynth Golem")
+                ("scion_dragons_retired", "Draconic Visitor" | "Ganax, Astral Hunter")
+                    | ("karn_reforged", "Mycosynth Golem")
             );
             if !deck.contains(&n) && !pending_model {
                 errs.push(format!("{key}: {n:?} is not in the deck"));

@@ -1012,6 +1012,9 @@ const TO_FIX: &[&str] = &[
     "emiel: Avenger of Zendikar (Main1, SelfEnter)", // found 2026-12-13 (JD put it in the Emiel list): the landfall "you may put a +1/+1 counter on each Plant creature you control" is chosen for the person, who is not asked; cause not investigated, open for JD (not accepted).
     "emiel: Awakening Zone (Start)", // found 2026-12-08 (JD put it in the Emiel list): the upkeep "you may create a Spawn" is chosen for the person, who is not asked; cause not investigated, open for JD (not accepted).
     "bontu: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
+    "zirda: Fable of the Mirror-Breaker // Reflection of Kiki-Jiki (Start)", // found 2026-12-19 (JD put it in the Zirda list): the driven chapter ("you may discard up to two cards, then draw that many") resolves without asking; cause not investigated, open for JD (not accepted).
+    "zirda: Goldspan Dragon (Combat)", // found 2026-12-19 (JD put it in the Zirda list): the attack/target Treasure trigger resolves without asking the person; cause not investigated, open for JD (not accepted).
+    "zirda: Grenzo, Havoc Raiser (Combat)", // found 2026-12-19 (JD put it in the Zirda list): the combat-damage "choose one" resolves without asking the person; cause not investigated, open for JD (not accepted).
 ];
 
 /// listed by the probe but not a gap, each with why
@@ -1178,7 +1181,11 @@ const UNPROBED: &[(&str, &str)] = &[
         "molecule_man: Ulamog, the Infinite Gyre",
         "not modelled yet: a body-only record with its cast trigger (destroy target permanent), annihilator 4 and graveyard shuffle unparsed, so the driven moments never offer them (the Karn engine work adds them)",
     ),
-    ("scion: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),
+    ("zirda: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),
+    ("zirda: Belbe's Portal", "found 2026-12-19 (JD put it in the Zirda list): Unmodeled; no choice fired in the driven moments; open for JD (not accepted)."),
+    ("zirda: Captain Lannery Storm", "found 2026-12-19 (JD put it in the Zirda list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted)."),
+    ("zirda: Purphoros, Bronze-Blooded", "found 2026-12-19 (JD put it in the Zirda list): Partial; no choice fired in the driven moments; open for JD (not accepted)."),
+    ("zirda: Zirda, the Dawnwaker", "found 2026-12-19 (JD put it in the Zirda list): Partial, body only; no choice fired in the driven moments; open for JD (not accepted)."),
     (
         "emiel: The Mind Stone",
         "its end-step ability exists only once the stone is harnessed ({5}{W}): the driven moments never harness it, so the trigger does not fire",

@@ -32,7 +32,7 @@ const P1: PlayerId = PlayerId(1);
 /// the decks with Rings of Brighthearth (karn, thanos) or Peter Parker's Camera (sauron) first, then the rest: a card
 /// added to any of them later is covered too
 const DECKS: &[&str] =
-    &["karn", "alela", "cloud", "galadriel", "sheoldred", "noctis", "tymna_esior", "scion", "yshtola"];
+    &["karn", "alela", "cloud", "galadriel", "sheoldred", "noctis", "tymna_esior", "scion_dragons_retired", "yshtola"];
 
 /// where the ability is used from
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -436,7 +436,6 @@ fn sweep(decks: &[&str]) -> BTreeMap<String, Out> {
 /// `rust/agents/report-model-gaps-b2.md`): not one of them is an activated ability Rings could copy, or the probe cannot
 /// set the position up. An entry that is now offered (or no longer found) fails the test: take it off the list.
 const EXCEPTIONS: &[(&str, &str)] = &[
-    ("scion: Kiki-Jiki, Mirror Breaker #0", "engine4-practice: probe lacks a nonlegendary copy target"),
     (
         "noctis: Bolas's Citadel #0",
         "playing the top card of the library (Citadel's static permission): a spell cast, not an ability",

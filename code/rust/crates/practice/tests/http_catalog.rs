@@ -25,7 +25,7 @@ fn test_your_decks() {
         o["decks"].as_array().unwrap().iter().map(|x| (x["key"].as_str().unwrap(), x)).collect();
     assert_eq!(
         d.keys().copied().collect::<Vec<_>>(),
-        ["arzakon", "bontu", "emiel", "karn_reforged", "lurrus", "molecule_man", "noctis", "scion", "tymna_esior"]
+        ["arzakon", "bontu", "emiel", "karn_reforged", "lurrus", "molecule_man", "noctis", "tymna_esior", "zirda"]
     );
     assert_eq!(d["noctis"]["name"], "Noctis Prince of Lucis"); // the deck file's commander line
     assert_eq!(d["noctis"]["commander"], "Noctis, Prince of Lucis"); // the card the engine (and image) uses
@@ -73,7 +73,7 @@ fn test_win_rates_from_a_fixture_results_table_reach_the_response() {
     }
     // the registry: one deck, a copy of a live Commander deck's record under the key `sheoldred`
     let mut doc: Value = serde_json::from_slice(&std::fs::read(real.join("decks.json")).unwrap()).unwrap();
-    let mut deck = doc["mine"].as_array().unwrap().iter().find(|d| d["key"] == "scion").unwrap().clone();
+    let mut deck = doc["mine"].as_array().unwrap().iter().find(|d| d["key"] == "zirda").unwrap().clone();
     deck["key"] = "sheoldred".into();
     doc["mine"] = Value::Array(vec![deck]);
     std::fs::write(data.join("decks.json"), serde_json::to_vec(&doc).unwrap()).unwrap();
