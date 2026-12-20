@@ -317,7 +317,8 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
             assert_eq!(recorded.get(n), None, "{n} left the list");
             continue;
         }
-        let want = if matches!(n, "Parallel Lives" | "Bloom Tender" | "Grand Abolisher") {
+        // JD's tagged list of 2026-12-19 (later): Bloom Tender is his copy now
+        let want = if matches!(n, "Parallel Lives" | "Grand Abolisher") {
             "proxy"
         } else {
             "have"
@@ -328,8 +329,12 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
     for n in ["Delighted Halfling", "Dragonlord Dromoka"] {
         assert_eq!(recorded.get(n), Some(&"have"), "{n}");
     }
-    for n in ["Privileged Position", "Reclamation Sage", "Clever Concealment", "Wood Elves", "Eternal Witness"] {
+    // JD's tagged list of 2026-12-19 (later): Reclamation Sage and Wood Elves are his copies (Getting), the other three proxies
+    for n in ["Privileged Position", "Clever Concealment", "Eternal Witness"] {
         assert_eq!(recorded.get(n), Some(&"proxy"), "{n}");
+    }
+    for n in ["Reclamation Sage", "Wood Elves"] {
+        assert_eq!(recorded.get(n), Some(&"have"), "{n}");
     }
     // the reshuffle's placements (2026-12-11): the three incoming cards are his copies, and Akroma's Will, the same card
     // in the list, is now his copy too

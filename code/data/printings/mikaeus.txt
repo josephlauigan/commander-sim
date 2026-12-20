@@ -29,7 +29,7 @@
 1 Geier Reach Sanitarium (emn) 203
 1 Gix, Yawgmoth Praetor (mb2) 245
 1 Gravecrawler (plst) DDQ-59
-1 Gray Merchant of Asphodel (thb) 99
+1 Gray Merchant of Asphodel (slz) 43
 1 Grim Servant (mh3) 97
 1 Grim Tutor (s99) 79
 1 Hypnotic Specter (3ed) 115
@@ -53,10 +53,12 @@
 1 Phyrexian Arena (fdn) 322
 1 Phyrexian Tower (usg) 322
 1 Pitiless Plunderer (rix) 81
+1 Plague Belcher (drc) 97
 1 Polluted Mire (usg) 323
 1 Priest of Gix (usg) 150
 1 Priest of Yawgmoth (atq) 19
 1 Profane Tutor (mh2) 401
+1 Putrid Goblin (plst) MH1-101
 1 Ravenous Chupacabra (rix) 82
 1 Reassembling Skeleton (m19) 116
 1 Sanguine Bond (tsr) 330
@@ -74,4 +76,4 @@
 1 Vito, Thorn of the Dusk Rose (j25) 71
 1 Volrath's Stronghold (sth) 143
 1 Yawgmoth, Thran Physician (fca) 11
-1 Zulaport Cutthroat (ea2) 11
+1 Zulaport Cutthroat (clb) 775

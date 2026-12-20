@@ -5,11 +5,12 @@
 1 Birds of Paradise (dmr) 439
 1 Birthing Pod (nph) 104
 1 Black Panther, Wakandan King (mar) 87
-1 Bloom Tender (ecl) 390
+1 Bloom Tender (ecl) 166
 1 Boseiju, Who Endures (neo) 412
 1 Castle Ardenvale (eld) 238
 1 Cathars' Crusade (inr) 17
 1 Chord of Calling (rvr) 134
+1 Clever Concealment (msc) 125
 1 Command Tower (tdc) 107
 1 Conclave Mentor (2x2) 195
 1 Craterhoof Behemoth (tdm) 404
@@ -25,6 +26,7 @@
 1 Elvish Mystic (cmm) 648
 1 Emergence Zone (war) 245
 1 Emiel the Blessed (2x2) 338
+1 Eternal Witness (m3c) 227
 1 Evolving Wilds (dbl) 530
 1 Exotic Orchard (frc) 70
 1 Eyeless Watcher (bfz) 166
@@ -40,10 +42,10 @@
 1 Grand Abolisher (cmm) 625
 1 Guardian Project (rvr) 433
 1 Hardbristle Bandit (otj) 168
-1 Heroic Intervention (sld) 1872
+1 Heroic Intervention (sld) 1750
 1 Icetill Explorer (eoe) 192
 1 Kozilek's Predator (roe) 193
-1 Llanowar Elves (fdn) 227
+1 Llanowar Elves (4ed) 261
 1 Mirri, Weatherlight Duelist (sld) 26
 1 Natural Order (mb2) 210
 1 Overwhelming Stampede (m11) 189
@@ -53,6 +55,8 @@
 1 Path to Exile (blc) 147
 12 Plains (3ed) 293
 1 Priest of Titania (mh3) 286
+1 Privileged Position (2x2) 385
+1 Reclamation Sage (fdn) 231
 1 Restoration Angel (j22) 233
 1 Satyr Wayfinder (c15) 201
 1 Seedborn Muse (plst) C19-179
@@ -71,4 +75,5 @@
 1 Wall of Omens (2x2) 344
 1 Wildwood Scourge (fdn) 236
 1 Witch Enchanter // Witch-Blessed Meadow (mh3) 239
+1 Wood Elves (hob) 142
 1 Worldly Tutor (dmr) 442

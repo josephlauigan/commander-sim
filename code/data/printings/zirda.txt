@@ -1,25 +1,58 @@
+1 Abrade (soa) 37
+1 Aggravated Assault (ons) 185
 1 Arcane Signet (fic) 333
-1 Arid Mesa (mh2) 436
+1 Arid Mesa (spg) 109
 1 Atsushi, the Blazing Sky (neo) 410
+1 Battlefield Forge (blc) 293
+1 Beast of Burden (ulg) 122
+1 Belbe's Portal (nem) 127
+1 Big Score (snc) 102
+1 Bonehoard Dracosaur (lci) 134
+1 Breeches, Brazen Plunderer (spg) 6
 1 Bygone Colossus (eoe) 235
+1 Captain Lannery Storm (fca) 38
+1 Castle Embereth (tdc) 347
 1 Chaos Warp (pw24) 7
-1 Command Tower (cmm) 659
+1 Clifftop Retreat (fic) 381
+1 Command Tower (drc) 59
+1 Deflecting Swat (cmm) 214
 1 Draconic Visitor (fra) 368
 1 Dragon Tempest (scd) 133
 1 Dragon's Hoard (pw25) 18
+1 Dragon's Rage Channeler (mb2) 56
+1 Dragonlord's Servant (tdc) 210
 1 Dragonspeaker Shaman (pw25) 3
+1 Enlightened Tutor (dmr) 412
 1 Exotic Orchard (brc) 185
+1 Fable of the Mirror-Breaker // Reflection of Kiki-Jiki (neo) 141
+1 Fellwar Stone (frc) 57
+1 Furycalm Snarl (fic) 397
 1 Gamble (dmr) 433
 1 Glorybringer (tdc) 215
+1 Goldspan Dragon (sld) 1780
+1 Grenzo, Havoc Raiser (m3c) 213
 1 Hellkite Tyrant (fic) 295
+1 Helm of the Host (msc) 200
+1 Inspiring Vantage (otj) 269
+1 Jeska's Will (sld) 1744
 1 Kiki-Jiki, Mirror Breaker (sld) 1659
 1 Lathliss, Dragon Queen (fdn) 627
-1 Lightning Greaves (trc) 496
+1 Lightning Bolt (3ed) 162
+1 Lightning Greaves (sld) 2465
 1 Manaform Hellkite (vow) 380
 1 Minas Tirith (hoc) 49
+1 Mind Stone (onc) 137
+18 Mountain (mdd) 298
+1 Mox Amber (brr) 98
 1 Path of Ancestry (cmm) 661
-1 Path to Exile (blc) 147
+1 Path to Exile (tsr) 299
+4 Plains (mdd) 292
+1 Professional Face-Breaker (trc) 291
+1 Purphoros, Bronze-Blooded (thb) 150
+1 Quicksilver Amulet (m12) 214
 1 Ragavan, Nimble Pilferer (mh2) 315
+1 Rugged Prairie (fic) 417
+1 Sacred Foundry (trk) 295
 1 Sarkhan, Dragonsoul (sld) 1245
 1 Scion of Draco (mh2) 323
 1 Scourge of Valkas (scd) 157
@@ -28,10 +61,20 @@
 1 Sneak Attack (sld) 2178
 1 Sol Ring (fdc) 286
 1 Summon: Bahamut (fin) 356
-1 Swords to Plowshares (ice) 54
+1 Swords to Plowshares (fdc) 53
+1 Talisman of Conviction (pip) 243
 1 Teeka's Dragon (mir) 320
+1 Teferi's Protection (sta) 74
 1 Terror of the Peaks (pspl) 1
 1 The Fire Crystal (fin) 337
+1 Thran Dynamo (msc) 290
 1 Thundermaw Hellkite (scd) 164
+1 Triple Triad (fin) 340
+1 Unexpected Windfall (pip) 193
 1 Urza's Incubator (dmr) 453
+1 Vandalblast (fic) 298
+1 War Room (soc) 422
 1 Yoshimaru, Ever Faithful (pf25) 5
+1 Young Pyromancer (2x2) 364
+1 Zealous Conscripts (avr) 166
+1 Zirda, the Dawnwaker (mul) 65

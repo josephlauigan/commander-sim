@@ -11,7 +11,7 @@
 1 Cabal Ritual (tor) 51
 1 Chromatic Lantern (grn) 233
 1 Chrome Mox (2xm) 240
-1 Command Tower (trc) 521
+1 Command Tower (cmm) 659
 1 Conqueror's Flail (fic) 340
 1 Dark Ritual (3ed) 99
 1 Demonic Tutor (cmm) 150
@@ -45,7 +45,7 @@
 2 Island (dmr) 404
 1 Kyodai, Soul of Kamigawa (neo) 407
 1 Leyline of the Guildpact (mkm) 418
-1 Lim-Dûl's Vault (c13) 197
+1 Lim-Dûl's Vault (all) 107
 1 Lotus Petal (plst) TMP-294
 1 Mana Crypt (2xm) 361
 1 Mana Drain (2x2) 57
@@ -60,7 +60,7 @@
 1 Orim's Chant (mh3) 265
 1 Overgrown Tomb (trk) 289
 1 Pact of Negation (tsr) 77
-1 Path to Exile (trc) 425
+1 Path to Exile (blc) 147
 3 Plains (mdd) 292
 1 Planar Collapse (ulg) 18
 1 Ponder (m10) 68
@@ -78,10 +78,10 @@
 1 Sol Ring (trc) 499
 2 Swamp (mdd) 296
 1 Swan Song (eoc) 46
-1 Swords to Plowshares (trc) 429
+1 Swords to Plowshares (ice) 54
 1 Tainted Pact (slc) 59
 1 Teferi, Time Raveler (rvr) 232
-1 Teferi's Protection (2x2) 32
+1 Teferi's Protection (2x2) 424
 1 Temple Garden (trk) 301
 1 Tinker (plst) ULG-45
 1 Urborg, Tomb of Yawgmoth (tsr) 287
