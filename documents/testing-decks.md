@@ -24,7 +24,7 @@ Each deck plays only the opponent tiers listed for it in `code/data/my_decks.tom
 
 | Decks | Tiers |
 | --- | --- |
-| scion | t5 |
+| zirda | t4-t5 |
 | tymna_esior | t5-t6 |
 | lurrus, noctis | t3-t4 |
 | molecule_man, karn_reforged, emiel, mikaeus, arzakon | t4-t5 |

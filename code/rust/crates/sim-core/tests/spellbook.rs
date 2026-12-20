@@ -51,6 +51,7 @@ const KNOWN_GAPS: &[(&str, &str)] = &[
     ("karn_reforged", "4740-5089"), // Karn, the Great Creator + Aetherflux Reservoir (2026-11-27; documents/audit/karn_reforged/FINDINGS.md)
     ("mikaeus", "2292-2577-4871"), // [deferred] found 2026-12-11 (JD put it in the Mikaeus list): Gravecrawler + Pitiless Plunderer + Viscera Seer; no catalogue line for this loop; open for JD (not accepted).
     ("mikaeus", "2438-2577-4871"), // [deferred] found 2026-12-11 (JD put it in the Mikaeus list): Gravecrawler + Pitiless Plunderer + Carrion Feeder; no catalogue line for this loop; open for JD (not accepted).
+    ("zirda", "618-1692"), // Kiki-Jiki, Mirror Breaker + Helm of the Host (registered 2026-12-19; no catalogue line plays this pair, open for JD, not accepted)
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]

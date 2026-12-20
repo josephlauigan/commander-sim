@@ -1,0 +1,174 @@
+# Zirda, the Dawnwaker — Dragon Foundry (Bracket 4)
+
+A red-white Bracket 4 deck built on Zirda, the Dawnwaker: activated abilities cost {2} less, so the cheat and copy pieces (Sneak Attack, Quicksilver Amulet, Belbe's Portal, Purphoros, The Fire Crystal, Helm of the Host, Kiki-Jiki) put 15 Dragons in play with haste and copy them. Zirda's {1}, {T} makes a blocker unable to block.
+
+---
+
+## At a glance
+
+> - **Commander:** Zirda, the Dawnwaker ({1}{R/W}{R/W}, 3/3). Abilities you activate that aren't mana abilities cost {2} less (never below one mana); {1}, {T}: target creature can't block this turn.
+> - **Bracket:** 4, against Tiers 4 and 5. Four Game Changers: Gamble, Jeska's Will, Enlightened Tutor, Teferi's Protection.
+> - **The plan:** Dragon Foundry. Cheat Dragons in (Sneak Attack, Quicksilver Amulet, Belbe's Portal, Purphoros, Triple Triad) and copy them with haste (The Fire Crystal, Helm of the Host, Kiki-Jiki, Fable's Reflection); Zirda's can't-block ability lets them connect.
+> - **Backup:** Pirate's Hoard (Ragavan, Breeches, Captain Lannery Storm, Professional Face-Breaker, Grenzo and the Treasure makers, paid off by Hellkite Tyrant and Draconic Visitor).
+> - **Wins:** hasty Dragons in combat; Kiki-Jiki (or Fable's Reflection) with Zealous Conscripts; extra combats (Aggravated Assault, Seize the Day); Dragon burn (Scourge of Valkas, Terror of the Peaks, Glorybringer, Lathliss, Sarkhan).
+> - ⚠️ **Weak to:**
+>   - wipes (Teferi's Protection and Lightning Greaves are the only protection);
+>   - artifact hate on the cheat pieces (Quicksilver Amulet, Belbe's Portal, Helm of the Host, The Fire Crystal);
+>   - a slow start: five mana by turn 4 in about 44% of no-mulligan draws (a rough paper count, not a sim result).
+
+---
+
+## Strategy
+
+### The commander
+
+**Zirda, the Dawnwaker** ({1}{R/W}{R/W}, 3/3, legendary Elemental Fox). *Companion — Each permanent card in your starting deck has an activated ability. Abilities you activate that aren't mana abilities cost {2} less to activate. This effect can't reduce the mana in that cost to less than one mana. {1}, {T}: Target creature can't block this turn.*
+
+- **The discount is the engine:** The Fire Crystal's copy costs {2}{R}{R} instead of {4}{R}{R}, Helm of the Host equips for {3} instead of {5}, Aggravated Assault's extra combat costs {1}{R}{R} instead of {3}{R}{R}, and Quicksilver Amulet and Belbe's Portal each cost two less to use (never below one mana).
+- **The can't-block ability** clears the way for a hasty Dragon or copy to connect.
+- **Zirda is a legendary red-white creature**, so Mox Amber taps for red or white while it is out.
+
+### The packages
+
+- **Dragon Foundry (main).**
+  - **Cheat:** Sneak Attack ({R}), Quicksilver Amulet, Belbe's Portal (names Dragon), Purphoros ({2}{R}, puts in a red or artifact creature), Triple Triad (free cards from each upkeep).
+  - **Copy with haste:** The Fire Crystal (also gives haste), Helm of the Host, Kiki-Jiki, Fable of the Mirror-Breaker (Reflection of Kiki-Jiki).
+  - **Dragons (15):** Smaug the Magnificent, Hellkite Tyrant, Glorybringer, Thundermaw Hellkite, Atsushi, Scourge of Valkas, Lathliss, Manaform Hellkite, Draconic Visitor, Summon: Bahamut, Teeka's Dragon, Scion of Draco, Goldspan Dragon, Terror of the Peaks, Bonehoard Dracosaur.
+  - **Cost reducers:** Urza's Incubator (Dragons), Dragonspeaker Shaman, The Fire Crystal (red spells).
+- **Pirate's Hoard (backup).** Ragavan, Breeches, Captain Lannery Storm, Professional Face-Breaker and Grenzo. Treasure makers: Smaug, Goldspan Dragon, Big Score, Unexpected Windfall, Jeska's Will, Atsushi, Bonehoard Dracosaur, Fable. Payoffs: Hellkite Tyrant (20 artifacts wins) and Draconic Visitor (artifact tokens become 5/5 Dragons).
+- **Combo finish.** Kiki-Jiki (or Fable's Reflection) with Zealous Conscripts; extra combats with Aggravated Assault and Seize the Day.
+- **Dragon burn.** Scourge of Valkas, Terror of the Peaks, Glorybringer, Lathliss, Sarkhan, Dragonsoul.
+- **Mana and tutors.** Sol Ring, Arcane Signet, Mind Stone, Fellwar Stone, Talisman of Conviction, Thran Dynamo, Mox Amber; Gamble and Enlightened Tutor.
+- **Interaction and protection.** Swords to Plowshares, Path to Exile, Abrade, Chaos Warp, Lightning Bolt, Vandalblast, Deflecting Swat, Teferi's Protection, Lightning Greaves.
+
+### How the deck wins
+
+- **Hasty Dragons:** Sneak Attack or Purphoros puts a Dragon in with haste for the turn; The Fire Crystal or Helm of the Host copies it; Zirda stops a blocker.
+- **Kiki-Jiki and Zealous Conscripts:** each copy of Conscripts takes control of Kiki-Jiki and untaps it, so the copies are unlimited and have haste.
+- **Extra combats:** Aggravated Assault ({1}{R}{R} with Zirda) untaps every creature and adds a combat; Seize the Day untaps one creature and adds a combat (flashback {2}{R}).
+- **Enters damage:** Scourge of Valkas deals X damage (X is the number of Dragons you control) when it or another Dragon enters; Terror of the Peaks deals damage equal to the power of each other creature that enters under your control.
+- **Hellkite Tyrant:** gains control of a player's artifacts on combat damage, and wins at 20 artifacts.
+
+---
+
+## Mana
+
+35 land slots: Path of Ancestry, Exotic Orchard, Minas Tirith, Clifftop Retreat, Command Tower, Sacred Foundry, Rugged Prairie, Battlefield Forge, Inspiring Vantage, Arid Mesa, Furycalm Snarl, Castle Embereth, War Room, 18 Mountain and 4 Plains.
+
+- **Red is the main colour:** 18 Mountain and 4 Plains are 22 of the 35 slots. Zirda's cost is hybrid (either colour pays it); white is for Enlightened Tutor, Swords to Plowshares, Path to Exile, Teferi's Protection and Yoshimaru.
+- **Rocks (7):** Sol Ring, Arcane Signet, Mind Stone, Fellwar Stone, Talisman of Conviction, Thran Dynamo, Mox Amber.
+
+---
+
+## Bracket and Rule 0
+
+Bracket 4. Tell the table before the game:
+
+- **Four Game Changers** (Gamble, Jeska's Will, Enlightened Tutor, Teferi's Protection) and two tutors (Gamble, Enlightened Tutor).
+- **Kiki-Jiki (or Fable's Reflection) with Zealous Conscripts** is an infinite line: the copy of Conscripts takes control of Kiki-Jiki and untaps it, and Kiki-Jiki copies Conscripts again.
+- **No extra turns, no mass land destruction.**
+
+---
+
+## Decklist by type (100)
+
+**Commander (1).** Zirda, the Dawnwaker
+
+**Lands (35).** Arid Mesa, Battlefield Forge, Castle Embereth, Clifftop Retreat, Command Tower, Exotic Orchard, Furycalm Snarl, Inspiring Vantage, Minas Tirith, Path of Ancestry, Rugged Prairie, Sacred Foundry, War Room, 18 Mountain, 4 Plains
+
+**Creatures (29, five of them artifact creatures and one an enchantment creature).** Atsushi, the Blazing Sky, Beast of Burden, Bonehoard Dracosaur, Breeches, Brazen Plunderer, Bygone Colossus, Captain Lannery Storm, Draconic Visitor, Dragon's Rage Channeler, Dragonlord's Servant, Dragonspeaker Shaman, Glorybringer, Goldspan Dragon, Grenzo, Havoc Raiser, Hellkite Tyrant, Kiki-Jiki, Mirror Breaker, Lathliss, Dragon Queen, Manaform Hellkite, Professional Face-Breaker, Ragavan, Nimble Pilferer, Scion of Draco, Scourge of Valkas, Smaug the Magnificent, Summon: Bahamut, Teeka's Dragon, Terror of the Peaks, Thundermaw Hellkite, Yoshimaru, Ever Faithful, Young Pyromancer, Zealous Conscripts
+
+**Artifacts (14).** Arcane Signet, Belbe's Portal, Dragon's Hoard, Fellwar Stone, Helm of the Host, Lightning Greaves, Mind Stone, Mox Amber, Quicksilver Amulet, Sol Ring, Talisman of Conviction, The Fire Crystal, Thran Dynamo, Urza's Incubator
+
+**Enchantments (6, Purphoros is an enchantment creature).** Aggravated Assault, Dragon Tempest, Fable of the Mirror-Breaker // Reflection of Kiki-Jiki, Purphoros, Bronze-Blooded, Sneak Attack, Triple Triad
+
+**Planeswalkers (1).** Sarkhan, Dragonsoul
+
+**Instants (10).** Abrade, Big Score, Chaos Warp, Deflecting Swat, Enlightened Tutor, Lightning Bolt, Path to Exile, Swords to Plowshares, Teferi's Protection, Unexpected Windfall
+
+**Sorceries (4).** Gamble, Jeska's Will, Seize the Day, Vandalblast
+
+## Import list (100)
+
+```
+1 Abrade
+1 Aggravated Assault
+1 Arcane Signet
+1 Arid Mesa
+1 Atsushi, the Blazing Sky
+1 Battlefield Forge
+1 Beast of Burden
+1 Belbe's Portal
+1 Big Score
+1 Bonehoard Dracosaur
+1 Breeches, Brazen Plunderer
+1 Bygone Colossus
+1 Captain Lannery Storm
+1 Castle Embereth
+1 Chaos Warp
+1 Clifftop Retreat
+1 Command Tower
+1 Deflecting Swat
+1 Draconic Visitor
+1 Dragon Tempest
+1 Dragon's Hoard
+1 Dragon's Rage Channeler
+1 Dragonlord's Servant
+1 Dragonspeaker Shaman
+1 Enlightened Tutor
+1 Exotic Orchard
+1 Fable of the Mirror-Breaker // Reflection of Kiki-Jiki
+1 Fellwar Stone
+1 Furycalm Snarl
+1 Gamble
+1 Glorybringer
+1 Goldspan Dragon
+1 Grenzo, Havoc Raiser
+1 Hellkite Tyrant
+1 Helm of the Host
+1 Inspiring Vantage
+1 Jeska's Will
+1 Kiki-Jiki, Mirror Breaker
+1 Lathliss, Dragon Queen
+1 Lightning Bolt
+1 Lightning Greaves
+1 Manaform Hellkite
+1 Minas Tirith
+1 Mind Stone
+1 Mox Amber
+1 Path of Ancestry
+1 Path to Exile
+1 Professional Face-Breaker
+1 Purphoros, Bronze-Blooded
+1 Quicksilver Amulet
+1 Ragavan, Nimble Pilferer
+1 Rugged Prairie
+1 Sacred Foundry
+1 Sarkhan, Dragonsoul
+1 Scion of Draco
+1 Scourge of Valkas
+1 Seize the Day
+1 Smaug the Magnificent
+1 Sneak Attack
+1 Sol Ring
+1 Summon: Bahamut
+1 Swords to Plowshares
+1 Talisman of Conviction
+1 Teeka's Dragon
+1 Teferi's Protection
+1 Terror of the Peaks
+1 The Fire Crystal
+1 Thran Dynamo
+1 Thundermaw Hellkite
+1 Triple Triad
+1 Unexpected Windfall
+1 Urza's Incubator
+1 Vandalblast
+1 War Room
+1 Yoshimaru, Ever Faithful
+1 Young Pyromancer
+1 Zealous Conscripts
+1 Zirda, the Dawnwaker
+18 Mountain
+4 Plains
+```

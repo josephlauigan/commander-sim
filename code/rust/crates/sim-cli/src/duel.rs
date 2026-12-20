@@ -291,7 +291,7 @@ mod tests {
     fn table_for_commander_is_seats_for_three_for_200_seeds() {
         let sim = sim();
         let cmd = &sim.engine.formats["commander"];
-        for me in ["molecule_man", "noctis", "tymna_esior", "scion", "lurrus", "karn_reforged", "emiel", "mikaeus", "arzakon"] {
+        for me in ["molecule_man", "noctis", "tymna_esior", "zirda", "lurrus", "karn_reforged", "emiel", "mikaeus", "arzakon"] {
             for tier in ["t3", "t5", "t6"] {
                 let keys = sim.opponents(tier, cmd);
                 assert_eq!(keys, sim.pool_keys(tier), "a Commander table admits every pool deck");

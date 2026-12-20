@@ -12,7 +12,7 @@ const HELM: &str = "Helm of the Host";
 const HAMMER: &str = "Hammer of Nazahn";
 
 fn urdragon_table() -> Game {
-    table(&["scion", "kinnan-simic-mana-combo", "urza-mono-blue-artifacts"])
+    table(&["scion_dragons_retired", "kinnan-simic-mana-combo", "urza-mono-blue-artifacts"])
 }
 
 /// the Godo package moved to Sauron in the 11/03 Ur-Dragon rebuild: the tests whose searches need Godo's Equipment in

@@ -1,7 +1,8 @@
+# Retired 2026-12-19: the Scion of the Ur-Dragon Dragons list is a test seat of its card code (`testkit::retired_decks`, key `scion_dragons_retired`); the live deck of that seat is now the Zirda deck (key `zirda`).
 # JD's Dragon combat and token-engine deck; retained rows only, not simulated for the final list.
 # Card code behind this plan (restored from the pre-2026-11-29 header). The final list holds none of Spark Double (out 2026-12-18 for Manaform Hellkite), Tiamat (out 2026-12-07 for Thraximundar), Twinflame or Garth One-Eye, so the Twinflame hold, the Spark Double hold and the Garth branches below stay in the engine
-# (they run only for the raw key `scion`; tests keep them on the frozen fixture list) and do nothing for this list; the Tiamat card-code fix still applies to any list that holds her.
-# Card-code fixes (the Garth branches run only for the raw key `scion`, so no other deck's choices change): The
+# (they run only for the raw key `scion_dragons_retired`; tests keep them on the frozen fixture list) and do nothing for this list; the Tiamat card-code fix still applies to any list that holds her.
+# Card-code fixes (the Garth branches run only for the raw key `scion_dragons_retired`, so no other deck's choices change): The
 # Ur-Dragon's free drop never puts Tiamat onto the battlefield (`ur_pick`: her search is "if you cast it"); Twinflame is
 # held while the Garth line is alive (Garth, Spark Double and Doubling Season each in hand, library or on the
 # battlefield) and released when a piece is dead, the table can kill you, or this turn's copies and ready fliers are
@@ -34,7 +35,8 @@
 # the copy decides), Garth (or the tutor that fetches it) cannot be paid for by next
 # turn, or the table's danger (incoming damage over life) reaches 1.0. While it is held Twinflame is held too (the
 # line stays alive). Not done: releasing the hold for a better copy target.
-deck = "scion"
+deck = "scion_dragons_retired"
+retired = true
 default = "plan"
 engines = []
 

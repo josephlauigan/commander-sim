@@ -225,8 +225,8 @@ fn hold_problems_passes_the_real_rows_and_the_adoption_row() {
 /// every plan file's hold rows today (plan, card): the ones this test pins
 const ROWS: [(&str, &str); 6] = [
     ("aurelia-boros-extra-combats", "Teferi's Protection"),
-    ("scion", "Draconic Visitor"),
-    ("scion", "Ganax, Astral Hunter"),
+    ("scion_dragons_retired", "Draconic Visitor"),
+    ("scion_dragons_retired", "Ganax, Astral Hunter"),
     ("tymna_esior", "Teferi's Protection"),
     ("tymna_thrasios_retired", "Teferi's Protection"),
     ("yoshimaru", "Eerie Interlude"),
@@ -239,7 +239,8 @@ fn real_hold_rows_are_pinned_and_only_loop_pieces_have_conditions() {
     for (key, l) in plan_data::all() {
         assert_eq!(l.plan.hold.len(), l.hold_when.len(), "{key}");
         for h in &l.plan.hold {
-            let loop_piece = *key == "scion" && matches!(h.card.as_str(), "Draconic Visitor" | "Ganax, Astral Hunter");
+            let loop_piece = *key == "scion_dragons_retired"
+                && matches!(h.card.as_str(), "Draconic Visitor" | "Ganax, Astral Hunter");
             assert_eq!(!h.when.is_empty(), loop_piece, "{key}: {:?} conditional hold", h.card);
             let d = db.by_name(&h.card).unwrap_or_else(|| panic!("{key}: {:?}", h.card));
             // the check in card_utility is `has_dsl() && held_back`: a card without a DSL never reaches `held_back`

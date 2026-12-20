@@ -1,16 +1,18 @@
 # Engine limits ledger
 
-One bullet for each known engine limit, ticket and practice gap that reaches one of JD's eight decks (scion, molecule_man,
+One bullet for each known engine limit, ticket and practice gap that reaches one of JD's eight decks (scion (zirda since 2026-12-19), molecule_man,
 emiel, tymna_esior, lurrus, karn_reforged, bontu, noctis), or is listed in the last section because it reaches
 none of them. Built from origin/main at 05dc666f on 2026-12-06, the probe lists and ignored tests in
 `code/rust/crates/sim-core/tests`, each deck's `documents/audit/<deck>/FINDINGS.md`, `documents/engine-support.md`, and the unmerged branches
 named below. This file is the place to add or change a line the day a limit is accepted, proposed or fixed (during a batch of engine PRs, in the docs-sync PR: see "Engine PRs leave the shared docs to one docs sync" in `CLAUDE.md` and `AGENTS.md`).
 
+**2026-12-19 Scion retirement.** The key `scion` left `my_decks.toml` (the Scion Dragons list is the retired test seat `scion_dragons_retired`; its plan file, Commander Spellbook file and FINDINGS are kept under that name or in `documents/audit/retired/scion_dragons/`) and `zirda` (Zirda, the Dawnwaker, t4-t5) took its slot. In the entries below `scion` still names the retired Dragons list (a test seat); Zirda's engine facts are in `documents/audit/zirda/FINDINGS.md` and no ledger entry has been audited against it yet (below-Full cards in the Zirda list: Zirda, Breeches, Beast of Burden, Bygone Colossus, Dragon's Rage Channeler, Manaform Hellkite, Purphoros, Sarkhan, Dragonsoul, Teeka's Dragon, Teferi's Protection, Belbe's Portal).
+
 **2026-12-11 reshuffle.** The keys sheoldred, gix and karn_gilded left `my_decks.toml` (retired test seats now: their lists, plan files and FINDINGS are kept) and ulamog, thraximundar and bontu (`mikaeus` until 2026-12-11 later) took their places. In the entries below a retired key still names the retired seat. Entries were not re-audited card by card for the new keys: where an entry names a card that now sits in ulamog, thraximundar or mikaeus, the new deck reaches it too (Mikaeus's list holds the Gix engine, the sacrifice and drain package and Recurring Nightmare; Thraximundar's holds the edicts, Grave Pact, Tergrid and Hexing Squelcher; Ulamog's holds the Eldrazi, Urza lands and Karn Liberated). A card-by-card remap of the "Decks:" fields is a follow-up.
 
 Reach rule (used for every "Decks:" entry): a limit reaches a deck if the card or rule is in that deck's own list, or in a pool deck
 (`code/data/decks.json` `pool`) that the deck plays against at one of its own tiers (`code/data/my_decks.toml`; noctis and
-lurrus t3-t4, karn_reforged, emiel, molecule_man and bontu t4-t5, tymna_esior t5-t6, scion t5). A pool deck's card reaches by the
+lurrus t3-t4, karn_reforged, emiel, molecule_man and mikaeus t4-t5, tymna_esior t5-t6, scion t5 (zirda t4-t5 since 2026-12-19)). A pool deck's card reaches by the
 second route is written "as an opponent at tN". A limit is in the last section only if neither route reaches any of the eight.
 The 2026-12-06 audit of the entries that moved decks recorded the moved decks and, where it checked, the opponent routes; an "as an opponent" note on such an entry is not a complete list of the decks that route reaches.
 
@@ -638,7 +640,7 @@ scion (1), molecule_man (1), noctis (3), docs sync 2026-12-12 (all accepted by J
 
 scion (3), karn_reforged (8), gix (6):
 - CM-emrakul-at - Emrakul, the Aeons Torn (Partial): annihilator 6, the extra-turn cast trigger, protection from coloured spells and the
-  graveyard shuffle are not modelled, and `code/data/plans/scion.toml` has no Sneak Attack rule for it. Decks: none now (the card left the Scion list on 2026-12-09). Status: open;
+  graveyard shuffle are not modelled, and `code/data/plans/scion_dragons_retired.toml` has no Sneak Attack rule for it. Decks: none now (the card left the Scion list on 2026-12-09). Status: open;
   JD approved modelling annihilator and an AI rule 2026-12-03, work stopped; plan item 3b with the extra-turn stamp fix. Source:
   documents/engine-support.md (State on 2026-12-03).
 - CM-tantalite - Mox Tantalite (Partial): suspend 3 is not modelled. Decks: scion. Status: open; plan item 3b. Source:
@@ -761,7 +763,7 @@ list, and not in a pool deck it plays against at its tiers, or only on a path no
 - UD-garth - the Ur-Dragon AI's Garth One-Eye / Twinflame lethal-release limits (L1-L9), Twinflame's hold with no timeout, and the
   Spark Double ordering gap. Decks: none of the eight hold Garth or Twinflame today; the release logic is keyed to the scion seat.
   Twinflame is also in miirym-temur-dragons (t5) and kaalia-mardu-creature-cheat (t2); whether it reaches the t5 decks as an opponent
-  was not checked (see Open questions in the handoff). Status: open. Source: documents/audit/scion/FINDINGS.md:315-328.
+  was not checked (see Open questions in the handoff). Status: open. Source: documents/audit/retired/scion_dragons/FINDINGS.md:315-328 (moved 2026-12-19).
 - GIX-pr-only - L10 (cards exiled with permission held in the hand list), L-B (one taken card per card id), L-C (other raw-hand choosers
   can use an exiled card), L-D (Gitrog misses milled lands), L-E (discard triggers from a mana ability's cost resolve early). Decks:
   none of the eight. Status: accepted by JD 2026-12-02 (named in the PR text only). Source: documents/audit/gix/FINDINGS.md:81-83.

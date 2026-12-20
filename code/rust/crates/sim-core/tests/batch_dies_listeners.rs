@@ -538,7 +538,7 @@ fn seeded_games_digest() {
     let pods: Vec<(&str, Vec<&str>, bool)> = vec![
         ("t1", sim_core::testkit::tier("t1").into_iter().take(4).collect(), true),
         ("t2", sim_core::testkit::tier("t2").into_iter().take(4).collect(), true),
-        ("mine-ordinary", vec!["karn_reforged", "emiel", "scion", "tymna_esior"], true),
+        ("mine-ordinary", vec!["karn_reforged", "emiel", "scion_dragons_retired", "tymna_esior"], true),
         (
             "listeners",
             vec!["noctis_retired", "mikaeus", "yawgmoth-mono-black-aristocrats", "korvold-jund-sacrifice"],

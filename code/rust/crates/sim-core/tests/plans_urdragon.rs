@@ -1,4 +1,4 @@
-//! `data/plans/scion.toml`: the keep rule and the plan's wiring for JD's Ur-Dragon deck (the guide's Mulligans table).
+//! `data/plans/scion_dragons_retired.toml`: the keep rule and the plan's wiring for JD's Ur-Dragon deck (the guide's Mulligans table).
 
 use sim_core::ai::plan_data;
 use sim_core::ids::PlayerId;
@@ -8,7 +8,12 @@ use sim_core::testkit::*;
 const P0: PlayerId = PlayerId(0);
 
 fn tbl() -> Game {
-    table(&["scion", "miirym-temur-dragons", "urza-mono-blue-artifacts", "zur-esper-enchantment-control"])
+    table(&[
+        "scion_dragons_retired",
+        "miirym-temur-dragons",
+        "urza-mono-blue-artifacts",
+        "zur-esper-enchantment-control",
+    ])
 }
 
 fn keeps(cards: &[&str]) -> bool {

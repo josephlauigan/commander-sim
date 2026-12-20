@@ -100,22 +100,13 @@ fn retired_decks() -> Vec<RawDeck> {
         ),
         // JD's Karn and Ur-Dragon decks, retired 2026-11-05 (their cards went to the new Thanos deck and the binder): the
         // tests of their card code still seat them with their real lists (decklists/pool/retired/); no deck AI or plan
-        // keys on these keys any more
-        // (the `scion` entry below is shadowed by the live deck: decks() puts JD's decks first and deck() takes the first
-        // match, so it is never seated)
+        // keys on these keys any more (the Ur-Dragon list's `scion` entry was dropped 2026-12-19, see `scion_dragons_retired`)
         listed(
             "karn",
             "Karn",
             "Karn, Legacy Reforged",
             "",
             include_str!("../../../../../decklists/pool/retired/karn-colorless-artifacts.md"),
-        ),
-        listed(
-            "scion",
-            "The Ur-Dragon",
-            "The Ur-Dragon",
-            "WUBRG",
-            include_str!("../../../../../decklists/pool/retired/ur-dragon-dragon-copies.md"),
         ),
         // Avery's Alela and Galadriel decks, no longer tracked from 2026-11-06 (JD): the tests of their card code still
         // seat them with their real lists (decklists/pool/retired/); no deck AI or plan keys on these keys any more
@@ -267,6 +258,18 @@ fn retired_decks() -> Vec<RawDeck> {
             "Noctis, Prince of Lucis",
             "WUB",
             include_str!("../../../../../decklists/pool/retired/noctis_edicts_retired.md"),
+        ),
+        // JD's Scion of the Ur-Dragon Dragons list, retired 2026-12-19 (the Zirda, the Dawnwaker deck replaced it): the tests
+        // of its card code and Garth line still seat it with its real list (key `scion` until then; `t45_urdragon_combos::
+        // scion_seat` keys on `scion_dragons_retired`, and its plan file data/plans/scion_dragons_retired.toml stays with
+        // `retired = true`). The old Ur-Dragon list (`decklists/pool/retired/ur-dragon-dragon-copies.md`) was a never-seated
+        // `scion` entry here, shadowed by the live deck, and is dropped with the key.
+        listed(
+            "scion_dragons_retired",
+            "Scion",
+            "Scion of the Ur-Dragon",
+            "WUBRG",
+            include_str!("../../../../../decklists/pool/retired/scion_dragons_retired.md"),
         ),
         // --- ghave: JD's Seph/Atraxa deck, retired 2026-10-30 (Ghave took its seat): the tests of its card code
         // (the loops in impls::mine, the reanimation spells, Sephiroth's cards) still seat it with its real list

@@ -8,7 +8,12 @@ use sim_core::testkit::*;
 const P0: PlayerId = PlayerId(0);
 
 fn tbl() -> Game {
-    let mut g = table(&["scion", "miirym-temur-dragons", "urza-mono-blue-artifacts", "zur-esper-enchantment-control"]);
+    let mut g = table(&[
+        "scion_dragons_retired",
+        "miirym-temur-dragons",
+        "urza-mono-blue-artifacts",
+        "zur-esper-enchantment-control",
+    ]);
     g.active = Some(P0);
     g
 }

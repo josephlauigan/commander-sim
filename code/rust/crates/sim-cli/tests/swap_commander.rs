@@ -1,12 +1,12 @@
 //! `--swap-commander "OLD=>NEW"` through the real binary: the refusals before any game, and one very small paired run
-//! (scion, Scion of the Ur-Dragon -> Karn, Gilded Guardian, 8 games on t5) whose baseline must equal a plain run on the same seeds. The
+//! (zirda, Zirda, the Dawnwaker -> Aurelia, the Warleader, 8 games on t5) whose baseline must equal a plain run on the same seeds. The
 //! only game-playing here; the checks of the pairs themselves are unit tests in src/swapcmd.rs.
 
 use std::process::Command;
 
-const ARZAKON: &str = "Scion of the Ur-Dragon"; // the deck's commander
-const GOLEM: &str = "Relic of Sauron"; // a card of the 99
-const URDRAGON: &str = "Karn, Gilded Guardian"; // five colours, a legendary creature, Commander-legal, in no scion list
+const ARZAKON: &str = "Zirda, the Dawnwaker"; // the deck's commander
+const GOLEM: &str = "Mind Stone"; // a card of the 99
+const URDRAGON: &str = "Aurelia, the Warleader"; // red-white (inside zirda's WR), a legendary creature, Commander-legal, in no zirda list
 
 fn sim(args: &[&str]) -> (i32, String, String) {
     let out = Command::new(env!("CARGO_BIN_EXE_commander-sim")).args(args).output().expect("run commander-sim");
@@ -31,7 +31,7 @@ fn refused(args: &[&str], must: &[&str]) {
 }
 
 fn swap_cmd(pair: &str) -> Vec<String> {
-    ["--deck", "scion", "--pool", "t5", "--games", "2", "--quiet", "--swap-commander", pair]
+    ["--deck", "zirda", "--pool", "t5", "--games", "2", "--quiet", "--swap-commander", pair]
         .iter()
         .map(|s| s.to_string())
         .collect()
@@ -47,17 +47,19 @@ fn refused_pair(pair: &str, extra: &[&str], must: &[&str]) {
 #[test]
 fn a_bad_commander_change_is_refused_before_any_game() {
     // the old commander is not the deck's
-    refused_pair(&format!("Sheoldred, the Apocalypse=>{URDRAGON}"), &[], &["is not scion's commander", ARZAKON]);
+    refused_pair(&format!("Sheoldred, the Apocalypse=>{URDRAGON}"), &[], &["is not zirda's commander", ARZAKON]);
     // a malformed pair, and the same commander
     refused_pair("just a name", &[], &["--swap-commander must look like"]);
     refused_pair(&format!("{ARZAKON}=>{ARZAKON}"), &[], &["is already the commander"]);
     // a card the card data does not have
     refused_pair(&format!("{ARZAKON}=>No Such Card"), &[], &["Not in data/cards.json", "No Such Card"]);
-    // not a legendary creature; outside the deck's colours (Sheoldred is mono-black, the list is five colours)
+    // not a legendary creature; outside the deck's colours (Atraxa is white, blue, black and green, the deck is red and white)
     refused_pair(&format!("{ARZAKON}=>Swiftfoot Boots"), &[], &["is not a legendary creature"]);
-    refused_pair(&format!("{ARZAKON}=>Atraxa, Praetors' Voice"), &[], &["outside colour identity"]);
+    refused_pair(&format!("{ARZAKON}=>Atraxa, Praetors' Voice"), &[], &["Outside zirda's color identity"]);
+    // a commander inside the deck's colours that does not cover the list: the red cards fall outside a white one
+    refused_pair(&format!("{ARZAKON}=>Adeline, Resplendent Cathar"), &[], &["outside colour identity"]);
     // a card of the 99 as the new commander
-    refused_pair(&format!("{ARZAKON}=>Counterspell"), &[], &["Counterspell"]);
+    refused_pair(&format!("{ARZAKON}=>Lightning Bolt"), &[], &["Lightning Bolt"]);
     // a --swap whose card out is not in the list, and one that names the commander as a card out
     refused_pair(&format!("{ARZAKON}=>{URDRAGON}"), &["--swap", "No Such Card=>Sol Ring"], &["No Such Card"]);
     refused_pair(
@@ -75,14 +77,14 @@ fn a_bad_commander_change_is_refused_before_any_game() {
         &["--swap-commander needs --deck"],
     );
     // a second --swap-commander is a usage error
-    let (code, _, err) = sim(&["--deck", "scion", "--swap-commander", "A=>B", "--swap-commander", "C=>D"]);
+    let (code, _, err) = sim(&["--deck", "zirda", "--swap-commander", "A=>B", "--swap-commander", "C=>D"]);
     assert_eq!(code, 2, "{err}");
 }
 
 /// a plain `--swap` may not name the deck's commander, out or in; the message points at `--swap-commander`
 #[test]
 fn a_plain_swap_naming_the_commander_is_refused_before_any_game() {
-    let base = ["--deck", "scion", "--pool", "t5", "--games", "2", "--quiet", "--swap"];
+    let base = ["--deck", "zirda", "--pool", "t5", "--games", "2", "--quiet", "--swap"];
     for pair in [format!("{ARZAKON}=>Sol Ring"), format!("{GOLEM}=>{ARZAKON}")] {
         let args: Vec<&str> = base.iter().copied().chain([pair.as_str()]).collect();
         refused(&args, &[&format!("'{ARZAKON}' is the deck's commander"), "--swap-commander"]);
@@ -99,7 +101,7 @@ fn field<'a>(text: &'a str, label: &str) -> &'a str {
 fn a_paired_commander_run_plays_both_lists_explains_the_commander_and_keeps_the_baseline() {
     // This assertion covers the two-seat play/draw report explicitly; owned decks now default to Commander.
     let common = [
-        "--deck", "scion", "--format", "cali", "--pool", "t5", "--games", "8", "--ai", "adaptive", "--quiet", "--jobs",
+        "--deck", "zirda", "--format", "cali", "--pool", "t5", "--games", "8", "--ai", "adaptive", "--quiet", "--jobs",
         "2",
     ];
     let (code, plain, err) = sim(&common);
@@ -113,7 +115,7 @@ fn a_paired_commander_run_plays_both_lists_explains_the_commander_and_keeps_the_
     assert!(out.contains("Model status of the swapped-in cards") && out.contains(URDRAGON), "{out}");
     assert!(out.contains(&format!("Swaps: commander {ARZAKON} -> {URDRAGON}")), "{out}");
     // the variant's coverage line counts the new commander, not the old one
-    assert!(out.contains("scion (swapped)"), "{out}");
+    assert!(out.contains("zirda (swapped)"), "{out}");
 
     // both lists were played: the paired line "win a% -> b%" has both, n games each
     assert!(out.contains("baseline vs variant (paired"), "{out}");
@@ -143,13 +145,13 @@ fn a_paired_commander_run_plays_both_lists_explains_the_commander_and_keeps_the_
 }
 
 /// `--no-explain` keeps the paired line and drops the breakdown, as for --swap; a --swap rides along on the 99 and the
-/// old commander can come in as a card (here Scion comes back into the slot of Relic of Sauron while Karn takes the
+/// old commander can come in as a card (here Zirda comes back into the slot of Mind Stone while Aurelia takes the
 /// command zone)
 #[test]
 fn no_explain_and_a_combined_swap_work() {
     let (code, out, err) = sim(&[
         "--deck",
-        "scion",
+        "zirda",
         "--pool",
         "t5",
         "--games",
@@ -177,7 +179,7 @@ fn no_explain_and_a_combined_swap_work() {
 fn the_preflight_reads_the_new_commander() {
     let (code, out, err) = sim(&[
         "--deck",
-        "scion",
+        "zirda",
         "--pool",
         "t5",
         "--quiet",

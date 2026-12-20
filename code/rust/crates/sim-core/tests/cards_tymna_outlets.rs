@@ -471,7 +471,7 @@ fn remora_and_ring_decline_with_empty_library() {
 }
 #[test]
 fn other_decks_unchanged_by_the_gates() {
-    for key in ["sheoldred", "gix", "karn_gilded", "scion"] {
+    for key in ["sheoldred", "gix", "karn_gilded", "scion_dragons_retired"] {
         let mut g = table(&[key, "sheoldred"]);
         g.active = Some(P0);
         g.step = Step::Main1;

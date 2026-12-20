@@ -11,7 +11,12 @@ const P0: PlayerId = PlayerId(0);
 const P1: PlayerId = PlayerId(1);
 
 fn tbl() -> Game {
-    table(&["scion", "miirym-temur-dragons", "urza-mono-blue-artifacts", "zur-esper-enchantment-control"])
+    table(&[
+        "scion_dragons_retired",
+        "miirym-temur-dragons",
+        "urza-mono-blue-artifacts",
+        "zur-esper-enchantment-control",
+    ])
 }
 
 fn live(g: &Game, m: PermId) -> bool {

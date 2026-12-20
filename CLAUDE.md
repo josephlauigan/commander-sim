@@ -184,7 +184,7 @@ also exported to `code/data/decks.json`). The nine live decks:
 - molecule_man t4-t5 (colourless Eldrazi ramp list, registered 2026-12-11 as `ulamog` with Ulamog, the Infinite Gyre as commander; Molecule Man since 2026-12-14, Ulamog in the 99; renamed to `molecule_man` 2026-12-17, and `--deck ulamog` is now refused);
 - noctis t3-t4 (Noctis, Prince of Lucis Esper artifact-recast list, Bracket 3, W/U/B: every artifact cast once from hand and once from the graveyard; since 2026-12-17 this is the old Emet-Selch deck rebuilt around Noctis; the key was `emet_selch` 12/05-12/17 (the Dimir spells engine, registered 11/26 as a UB sacrifice and recursion list), `thraximundar` until 12/05 and `marchesa` until 12/03; `--deck emet_selch` is now refused and `--deck marchesa` gets the generic unknown-deck error);
 - tymna_esior t5-t6 (Tymna and Esior W/U/B enchantment and Replenish list since 2026-12-08, tiers still placeholders; this key was `tymna_thrasios` until 2026-12-09, and `--deck tymna_thrasios` is now refused);
-- scion t5 (new Dragons list 11/13; the old Ur-Dragon list retired 11/05; this key was `urdragon` until 12/06, and `--deck urdragon` is now refused);
+- zirda t4-t5 (Zirda, the Dawnwaker R/W Dragon foundry list, Bracket 4, registered 2026-12-19 in the slot of the retired `scion` deck; `--deck scion` and `--deck urdragon` are now refused with a pointer to `zirda`);
 - lurrus t3-t4 (Lurrus of the Dream-Den W/B sacrifice-lock and edicts list, Bracket 3; since 2026-12-17 this is the old Noctis deck rebuilt around Lurrus; the key was `noctis` 12/16-12/17 and `thraximundar` 12/11-12/16 (Thraximundar was its commander until 12/12, Noctis until 12/17), and `--deck thraximundar` is now refused with a pointer to `lurrus`);
 - karn_reforged t4-t5;
 - emiel t4-t5 (Emiel Bracket 4 tokens and blink list; this key was `trostani` until 2026-12-08; `--deck trostani` gets the generic unknown-deck error);
@@ -200,6 +200,7 @@ and the card code stays in the engine):
 - ghave retired 11/02;
 - cloud retired 11/21 (JD; its Equipment package moved into the yoshimaru deck); veyran retired 11/01;
 - scion_retired retired 10/30 (test seat only);
+- scion was t5 (Scion of the Ur-Dragon Dragons list, key `urdragon` until 12/06), retired 2026-12-19, list kept as test seat `scion_dragons_retired`;
 - thrasios retired 11/21 (the Tymna/Thrasios Doomsday list);
 - aragorn retired 11/15 (Kefka and Sauron had been merged into it, both keys retired 11/06);
 - karn retired 11/05; Avery's alela and galadriel no longer tracked 11/06.
