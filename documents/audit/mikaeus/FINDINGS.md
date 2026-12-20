@@ -1,13 +1,17 @@
-# Mikaeus, the Unhallowed (key `bontu`; it was `mikaeus` until 2026-12-11 later): findings (living file)
+# Mikaeus, the Unhallowed (key `mikaeus`; `bontu` from 2026-12-11 later until 2026-12-19): findings (living file)
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/bontu_aristocrats.md`, registered 2026-12-11 (the four-deck reshuffle; JD's list). Commander (Mikaeus, the Unhallowed since 2026-12-19; Bontu the Glorified from 2026-12-11 later to 2026-12-19, now in the 99; Mikaeus before that) plus 99: 33 lands (23 Swamp), eight Game Changers (Demonic Tutor, Vampiric Tutor, Imperial Seal, Necropotence, Mana Vault, Chrome Mox, Ancient Tomb, Bolas's Citadel). Bracket 4. **Tiers:** t4 and t5 (`code/data/my_decks.toml`; no ban waiver: Recurring Nightmare left the list on 2026-12-11). **Ownership:** `code/data/ownership.toml` section `[deck.bontu]`, confirmed 2026-12-11; 23 cards are proxies (Feign Death's status is provisional).
+**List:** `decklists/JD/mikaeus_aristocrats.md`, registered 2026-12-11 (the four-deck reshuffle; JD's list). Commander (Mikaeus, the Unhallowed since 2026-12-19; Bontu the Glorified from 2026-12-11 later to 2026-12-19, now in the 99; Mikaeus before that) plus 99: 33 lands (23 Swamp), eight Game Changers (Demonic Tutor, Vampiric Tutor, Imperial Seal, Necropotence, Mana Vault, Chrome Mox, Ancient Tomb, Bolas's Citadel). Bracket 4. **Tiers:** t4 and t5 (`code/data/my_decks.toml`; no ban waiver: Recurring Nightmare left the list on 2026-12-11). **Ownership:** `code/data/ownership.toml` section `[deck.mikaeus]`, confirmed 2026-12-11; 23 cards are proxies (Feign Death's status is provisional).
+
+## 2026-12-19: deck key rename
+
+Renamed `bontu` to `mikaeus` and the display name to Mikaeus. The guide, printings, Spellbook file, ownership section and audit folder follow the key; `--deck bontu` is refused with a pointer to `mikaeus`. The list is unchanged; older entries below retain their historical keys and commands.
 
 ## Plan (what the deck is meant to do)
 - **Engine:** cheap bodies (Bitterblossom, Gravecrawler, Reassembling Skeleton, Jadar, Pawn of Ulamog) and free outlets (Viscera Seer, Carrion Feeder, the Altars, Yawgmoth); each death drains through a payoff (Blood Artist, Zulaport Cutthroat, Falkenrath Noble, Bastion of Remembrance, Mirkwood Bats, Gray Merchant). Mikaeus, the commander, gives other non-Humans +1/+1 and undying; Putrid Goblin and Plague Belcher loop with him and a free outlet.
 - **Wins:** the drain loops, Gray Merchant, the life-gain drains (Vito, Sanguine Bond, Enduring Tenacity, Exquisite Blood, Bloodthirsty Conqueror), Bolas's Citadel's ten-permanent drain.
-- **Rule 0:** nine infinite lines named in the guide (Loop 1 Yawgmoth with Mikaeus; 2 Reassembling Skeleton with the Altars; 3 Nim Deathmantle with Priest of Gix and Ashnod's Altar; 4 the life-gain drain pairs; 5 Bontu with Gravecrawler, Phyrexian Altar, Pitiless Plunderer and another Zombie; 6 Corpse Dance with Priest of Gix and Ashnod's Altar; 7 Mikaeus with Putrid Goblin and a free outlet; 8 Mikaeus with Plague Belcher and a free outlet; 9 Nim Deathmantle and Ashnod's Altar with a persist or undying creature; 7 to 9 from the 2026-12-19 commander change). Commander Spellbook data: `code/data/spellbook/bontu.json`.
+- **Rule 0:** nine infinite lines named in the guide (Loop 1 Yawgmoth with Mikaeus; 2 Reassembling Skeleton with the Altars; 3 Nim Deathmantle with Priest of Gix and Ashnod's Altar; 4 the life-gain drain pairs; 5 Bontu with Gravecrawler, Phyrexian Altar, Pitiless Plunderer and another Zombie; 6 Corpse Dance with Priest of Gix and Ashnod's Altar; 7 Mikaeus with Putrid Goblin and a free outlet; 8 Mikaeus with Plague Belcher and a free outlet; 9 Nim Deathmantle and Ashnod's Altar with a persist or undying creature; 7 to 9 from the 2026-12-19 commander change). Commander Spellbook data: `code/data/spellbook/mikaeus.json`.
 
 ## Strengths and weaknesses
 Not measured (no sim has run on this list). Nothing here is a finding yet.

@@ -860,7 +860,8 @@ proxy = [
 missing = []
 
 
-[deck.bontu]
+[deck.mikaeus]
+# 2026-12-19 (JD): deck key `bontu` renamed to `mikaeus`; guide renamed to `mikaeus_aristocrats.md`.
 # 2026-12-18 (JD, from his physical Bontu list with a tag and a printing on each card): statuses and printings re-recorded from it. Have and Getting are `have` (JD: the Getting cards are owned, so `missing` is empty); a card with no tag (the default colour) is `proxy`; basic lands, snow basics and Wastes are never listed; `copies` is the number of decks that have the card. The deck is `confirmed` 2026-12-18. No list change. Status changes: `have` => `proxy`: Dark Ritual, Necropotence; `proxy` => `have`: Bolas's Citadel, Diabolic Intent.
 confirmed = "2026-12-18"
 # 2026-12-19 (JD): commander change, Mikaeus, the Unhallowed (`have`) to the command zone and Bontu the Glorified (`have`) to the 99; Deadly Rollick (`proxy`; no deck now, no spare record; printing cmm 695 removed) out for Putrid Goblin, and Eldrazi Monument (`proxy`; it stays in the Molecule Man deck; printing sld 603 removed) out for Plague Belcher. Both incoming cards recorded `proxy`, PROVISIONAL: JD has not said whether he owns them; no printings lines yet. List change only, not simulated.
