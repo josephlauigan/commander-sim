@@ -1,3 +1,5 @@
+> **Retired 2026-12-19:** replaced by the Zirda, the Dawnwaker deck (`decklists/JD/zirda_dragon_foundry.md`, key `zirda`). This list is kept as the test seat `scion_dragons_retired`; it is not simulated.
+
 # Scion of the Ur-Dragon — Five-Colour Dragons (High Bracket 4)
 
 A five-colour Dragon deck led by Scion of the Ur-Dragon: combat, enters-the-battlefield damage, Treasure-to-Dragon replacement and a reanimation package that Scion feeds.

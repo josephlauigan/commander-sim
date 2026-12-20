@@ -11741,6 +11741,50 @@
    "spell_prio": false
   },
   {
+   "name": "Belbe's Portal",
+   "types": "A",
+   "generic": 5,
+   "pips": "",
+   "tags": {},
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "static",
+     "static": "note",
+     "text": "as ~ enters, choose a creature type"
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [
+    "{3}, {T}: You may put a creature card of the chosen type from your hand onto the battlefield."
+   ],
+   "derived": {
+    "cmc": 5,
+    "land": false,
+    "creature": false,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Benevolent Blessing",
    "types": "E",
    "generic": 1,
@@ -17367,6 +17411,54 @@
     "cmc": 4,
     "land": false,
     "creature": false,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Breeches, Brazen Plunderer",
+   "types": "C",
+   "generic": 3,
+   "pips": "R",
+   "tags": {
+    "leg": true,
+    "pow": "3"
+   },
+   "pow": 3,
+   "tgh": 3,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [
+    "menace",
+    "partner"
+   ],
+   "subtypes": [
+    "goblin",
+    "pirate"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "R",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "Whenever one or more Pirates you control deal damage to your opponents, exile the top card of each of those opponents' libraries. You may play those cards this turn, and you may spend mana as though it were mana of any color to cast those spells.",
+    "Partner"
+   ],
+   "derived": {
+    "cmc": 4,
+    "land": false,
+    "creature": true,
     "instant": false,
     "sorcery": false,
     "perm": true
@@ -37805,6 +37897,68 @@
     "cmc": 3,
     "land": false,
     "creature": false,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Dragon's Rage Channeler",
+   "types": "C",
+   "generic": 0,
+   "pips": "R",
+   "tags": {
+    "human": true,
+    "shaman": true,
+    "pow": "1"
+   },
+   "pow": 1,
+   "tgh": 1,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "triggered",
+     "effects": [
+      {
+       "do": "surveil",
+       "n": 1
+      }
+     ],
+     "event": "cast",
+     "who": "you",
+     "spell": "noncreature",
+     "nth": null
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [
+    "delirium",
+    "surveil"
+   ],
+   "subtypes": [
+    "human",
+    "shaman"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "R",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [
+    "Delirium — As long as there are four or more card types among cards in your graveyard, ~ gets +2/+2, has flying, and attacks each combat if able."
+   ],
+   "derived": {
+    "cmc": 1,
+    "land": false,
+    "creature": true,
     "instant": false,
     "sorcery": false,
     "perm": true
@@ -107252,6 +107406,65 @@
    "spell_prio": false
   },
   {
+   "name": "Purphoros, Bronze-Blooded",
+   "types": "CE",
+   "generic": 4,
+   "pips": "R",
+   "tags": {
+    "leg": true,
+    "pow": "7",
+    "tgh": "6",
+    "bomb": "7"
+   },
+   "pow": 7,
+   "tgh": 6,
+   "bomb": 7,
+   "dsl": [
+    {
+     "type": "static",
+     "static": "keyword",
+     "keyword": "haste",
+     "filter": {
+      "type": "creature",
+      "controller": "you",
+      "other": true
+     }
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [
+    "indestructible"
+   ],
+   "subtypes": [
+    "god"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "R",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [
+    "As long as your devotion to red is less than five, ~ isn't a creature.",
+    "{2}{R}: You may put a red creature card or an artifact creature card from your hand onto the battlefield. Sacrifice it at the beginning of the next end step."
+   ],
+   "derived": {
+    "cmc": 5,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Purphoros, God of the Forge",
    "types": "E",
    "generic": 3,
@@ -137999,7 +138212,7 @@
    "generic": 2,
    "pips": "",
    "tags": {
-    "rock": "1:RW",
+    "rock": "1:C",
     "pain": true
    },
    "pow": 0,
@@ -164143,6 +164356,57 @@
    },
    "phyrexian": "",
    "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Zirda, the Dawnwaker",
+   "types": "C",
+   "generic": 1,
+   "pips": "RR",
+   "tags": {
+    "leg": true,
+    "pow": "3"
+   },
+   "pow": 3,
+   "tgh": 3,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [
+    "companion"
+   ],
+   "subtypes": [
+    "elemental",
+    "fox"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "RW",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "Companion — Each permanent card in your starting deck has an activated ability.",
+    "Abilities you activate that aren't mana abilities cost {2} less to activate. This effect can't reduce the mana in that cost to less than one mana.",
+    "{1}, {T}: Target creature can't block this turn."
+   ],
+   "derived": {
+    "cmc": 3,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [
+    "RW",
+    "RW"
+   ],
    "xcount": 0,
    "enters_rule": null,
    "land_types": [],

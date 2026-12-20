@@ -24,12 +24,12 @@ commander2 = "Esior, Wardwing Familiar"
 ident = "WUB"
 tiers = ["t5", "t6"]
 
-[scion]
-file = "JD/scion_dragons.md"
-name = "Scion"
-commander = "Scion of the Ur-Dragon"
-ident = "WUBRG"
-tiers = ["t5"]
+[zirda]
+file = "JD/zirda_dragon_foundry.md"
+name = "Zirda"
+commander = "Zirda, the Dawnwaker"
+ident = "WR"
+tiers = ["t4", "t5"]
 
 [lurrus]
 file = "JD/lurrus_sacrifice_lock.md"
