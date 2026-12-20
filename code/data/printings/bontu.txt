@@ -20,10 +20,8 @@
 1 Crypt Ghast (rvr) 322
 1 Dark Confidant (rav) 81
 1 Dark Ritual (sta) 89
-1 Deadly Rollick (cmm) 695
 1 Demonic Tutor (cmm) 696
 1 Diabolic Intent (mp2) 22
-1 Eldrazi Monument (sld) 603
 1 Enduring Tenacity (dsk) 390
 1 Exquisite Blood (sld) 206
 1 Falkenrath Noble (isd) 100
