@@ -32,7 +32,6 @@
 1 Force of Will (dmr) 284
 1 Forest (dmr) 411
 1 Garth One-Eye (slz) 211
-1 Gifts Ungiven (2x2) 51
 1 Godless Shrine (trk) 285
 1 Grand Abolisher (big) 2
 1 Grim Monolith (ulg) 126
@@ -44,6 +43,8 @@
 1 Indatha Triome (iko) 248
 1 Intuition (tmp) 70
 2 Island (dmr) 404
+1 Kyodai, Soul of Kamigawa (neo) 407
+1 Leyline of the Guildpact (mkm) 418
 1 Lim-Dûl's Vault (c13) 197
 1 Lotus Petal (plst) TMP-294
 1 Mana Crypt (2xm) 361
@@ -51,7 +52,6 @@
 1 Marsh Flats (mh2) 437
 1 Misty Rainforest (mh2) 438
 1 Mountain (tdm) 290
-1 Mox Amber (dom) 224
 1 Mox Diamond (sth) 138
 1 Mystical Tutor (dmr) 289
 1 Near-Death Experience (roe) 38
@@ -68,8 +68,8 @@
 1 Raffine's Tower (snc) 254
 1 Ranger-Captain of Eos (h1r) 5
 1 Raugrin Triome (iko) 251
-1 Reflecting Pool (frc) 23
 1 Regrowth (3ed) 214
+1 Relic of Sauron (hoc) 46
 1 Sacred Foundry (trk) 295
 1 Savai Triome (iko) 253
 1 Scalding Tarn (mh2) 439

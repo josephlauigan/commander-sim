@@ -26,8 +26,8 @@ Each deck plays only the opponent tiers listed for it in `code/data/my_decks.tom
 | --- | --- |
 | zirda | t4-t5 |
 | tymna_esior | t5-t6 |
-| lurrus, noctis | t3-t4 |
-| molecule_man, karn_reforged, emiel, mikaeus, arzakon | t4-t5 |
+| lurrus, noctis, emiel | t3-t4 |
+| molecule_man, karn_reforged, mikaeus, arzakon | t4-t5 |
 
 `--pool all`, `--all-decks`, `--analyze`, swap runs and `searchtest` use only these tiers; `--deck X --pool tN` outside
 them is refused. Report averages over the deck's own tiers and label them ("over t3-t4"). `--any-tier` lifts the

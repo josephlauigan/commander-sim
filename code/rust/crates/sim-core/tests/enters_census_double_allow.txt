@@ -59,6 +59,7 @@ Jadar, Ghoulcaller of Nephalia | [deferred] Tok=1 entry proxy invents an ETB for
 Kaalia, Zenith Seeker | [exhausted] The successive revealed library slices contain different eligible Goblins/Angels; the extra queued reveal is not an identical hand/library delta.
 Kazuul, Tyrant of the Cliffs | [deferred] Tok=1 entry proxy invents an ETB for an opponent-attacking ability. Correcting the underlying card model is outside the source/event-copy scope.
 Kindred Discovery | [fixture] Raw observer installation bypasses the as-enters creature-type choice; the hook has no chosen type to match against the standard entrants.
+Kitesail Freebooter | [fixture] Partial: body only, the enters ability is not modelled, so no enters clause is exercised in the standard entrant set. List change of 2026-12-19 (Noctis).
 Lathliss, Dragon Queen | [fixture] No standard observer entrant is a Dragon; the Dragon-enter guard is not exercised.
 Light-Paws, Emperor's Voice | [fixture] The standard observer entrants contain neither an Aura nor an Equipment; the cast-Aura or Equipment-enter guard is not exercised.
 Linvala, the Preserver | [fixture] Every seat starts at 50 life, and no opponent has more creatures after Linvala enters; neither intervening-if condition fires.

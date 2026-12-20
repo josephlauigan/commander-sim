@@ -187,7 +187,7 @@ also exported to `code/data/decks.json`). The nine live decks:
 - zirda t4-t5 (Zirda, the Dawnwaker R/W Dragon foundry list, Bracket 4, registered 2026-12-19 in the slot of the retired `scion` deck; `--deck scion` and `--deck urdragon` are now refused with a pointer to `zirda`);
 - lurrus t3-t4 (Lurrus of the Dream-Den W/B sacrifice-lock and edicts list, Bracket 3; since 2026-12-17 this is the old Noctis deck rebuilt around Lurrus; the key was `noctis` 12/16-12/17 and `thraximundar` 12/11-12/16 (Thraximundar was its commander until 12/12, Noctis until 12/17), and `--deck thraximundar` is now refused with a pointer to `lurrus`);
 - karn_reforged t4-t5;
-- emiel t4-t5 (Emiel Bracket 4 tokens and blink list; this key was `trostani` until 2026-12-08; `--deck trostani` gets the generic unknown-deck error);
+- emiel t3-t4 (Emiel Bracket 3 tokens and blink list, Bracket 3 and tiers t3-t4 since 2026-12-19 (it was Bracket 4, t4-t5); this key was `trostani` until 2026-12-08; `--deck trostani` gets the generic unknown-deck error);
 - arzakon t4-t5 (Arzakon Bracket 4 five-colour Doomsday and Near-Death Experience list, registered 2026-12-14 as `garth` with Garth One-Eye as commander, Arzakon since 2026-12-14; the key was `garth` until 2026-12-16, and `--deck garth` is now refused; the key `arzakon` was the Cali Arzakon deck's until 2026-11-29);
 - mikaeus t4-t5 (Mikaeus, the Unhallowed mono-black sacrifice and drain list, registered 2026-12-11 as `mikaeus`, renamed `bontu` later that day and back to `mikaeus` on 2026-12-19; `--deck bontu` is now refused; Bontu the Glorified was its commander from 2026-12-11 later until 2026-12-19 and is now in the 99).
 

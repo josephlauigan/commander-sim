@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-17",
+  "fetched": "2026-12-20",
   "deck": "noctis",
   "commanders": [
     "Noctis, Prince of Lucis"
   ],
-  "request_sha256": "746598c55dcdfd44222957c8bfd9fb24b69be7cb6ec1e0882a127d0e2474be0d",
+  "request_sha256": "e92ac10d68ea0ebebcaf1ff66dd1287c6e199c749ea2e8c629b23694c75427bb",
   "identity": "WUB",
   "included": [],
   "included_by_changing_commanders": [],
@@ -37,7 +37,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 383636,
+      "popularity": 384224,
       "missing": [
         "Hullbreaker Horror"
       ]
@@ -68,7 +68,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 64032,
+      "popularity": 64127,
       "missing": [
         "Exquisite Blood"
       ]
@@ -99,7 +99,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 55346,
+      "popularity": 55639,
       "missing": [
         "Peer into the Abyss"
       ]
@@ -130,7 +130,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 52273,
+      "popularity": 52372,
       "missing": [
         "Bloodthirsty Conqueror"
       ]
@@ -159,7 +159,7 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 39138,
+      "popularity": 39203,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -196,7 +196,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 27915,
+      "popularity": 28059,
       "missing": [
         "Sensei's Divining Top"
       ]
@@ -225,7 +225,7 @@
       "mana": "{4}{U}{U}",
       "bracket": "R",
       "legal": true,
-      "popularity": 25234,
+      "popularity": 25326,
       "missing": [
         "Bruvac the Grandiloquent"
       ]
@@ -254,7 +254,7 @@
       "mana": "{6}{U}{U}{U}{U}",
       "bracket": "E",
       "legal": true,
-      "popularity": 20221,
+      "popularity": 20300,
       "missing": [
         "Riverchurn Monument"
       ]
@@ -283,7 +283,7 @@
       "mana": "{4}{U}{U}",
       "bracket": "P",
       "legal": true,
-      "popularity": 13994,
+      "popularity": 14040,
       "missing": [
         "Fraying Sanity"
       ]
@@ -310,9 +310,65 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 10673,
+      "popularity": 10682,
       "missing": [
         "Felidar Guardian"
+      ]
+    },
+    {
+      "id": "1025-4682",
+      "cards": [
+        {
+          "name": "Stasis",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Smothering Tithe",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 8767,
+      "missing": [
+        "Stasis"
+      ]
+    },
+    {
+      "id": "4821-5803",
+      "cards": [
+        {
+          "name": "Kitsa, Otterball Elite",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dramatic Reversal",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Kitsa does not have summoning sickness.\nKitsa has power 2 or greater.\nNonland permanents you control can tap to produce at least {2}.",
+      "mana": "{1}{U}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 8474,
+      "missing": [
+        "Dramatic Reversal"
       ]
     },
     {
@@ -341,7 +397,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 8017,
+      "popularity": 8180,
       "missing": [
         "Niv-Mizzet, Ghost Counsel"
       ]
@@ -368,7 +424,7 @@
       "mana": "{3}{U/P}",
       "bracket": "E",
       "legal": true,
-      "popularity": 7858,
+      "popularity": 7874,
       "missing": [
         "Sharuum the Hegemon"
       ]
@@ -403,7 +459,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 7158,
+      "popularity": 7180,
       "missing": [
         "Mirran Spy"
       ]
@@ -432,7 +488,7 @@
       "mana": "{10} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 7129,
+      "popularity": 7131,
       "missing": [
         "Mindslaver"
       ]
@@ -463,7 +519,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 6221,
+      "popularity": 6248,
       "missing": [
         "Drogskol Reaver"
       ]
@@ -494,38 +550,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5882,
+      "popularity": 5898,
       "missing": [
         "Lich's Mastery"
-      ]
-    },
-    {
-      "id": "553-5273",
-      "cards": [
-        {
-          "name": "Approach of the Second Sun",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Diabolic Tutor",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Win the game"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{14}{W}{W}{B}{B}",
-      "bracket": "C",
-      "legal": true,
-      "popularity": 4235,
-      "missing": [
-        "Approach of the Second Sun"
       ]
     },
     {
@@ -554,9 +581,38 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 3947,
+      "popularity": 5074,
       "missing": [
         "Griselbrand"
+      ]
+    },
+    {
+      "id": "553-5273",
+      "cards": [
+        {
+          "name": "Approach of the Second Sun",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Diabolic Tutor",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{14}{W}{W}{B}{B}",
+      "bracket": "C",
+      "legal": true,
+      "popularity": 4242,
+      "missing": [
+        "Approach of the Second Sun"
       ]
     },
     {
@@ -589,9 +645,36 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 3541,
+      "popularity": 3559,
       "missing": [
         "Chakram Retriever"
+      ]
+    },
+    {
+      "id": "2781-4284",
+      "cards": [
+        {
+          "name": "Clone",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Felidar Guardian",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You have enough mana to cast Clone.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 2421,
+      "missing": [
+        "Felidar Guardian"
       ]
     },
     {
@@ -620,105 +703,38 @@
       "mana": "{5}{U}",
       "bracket": "R",
       "legal": true,
-      "popularity": 1912,
+      "popularity": 1918,
       "missing": [
         "Marina Vendrell's Grimoire"
       ]
     },
     {
-      "id": "4624-7428",
+      "id": "202-2498",
       "cards": [
         {
-          "name": "Revival // Revenge",
+          "name": "Sheoldred, the Apocalypse",
           "zones": [
-            "H"
+            "B"
           ]
         },
         {
-          "name": "Defiling Daemogoth",
+          "name": "Lich",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Near-infinite lifegain",
-        "Near-infinite lifeloss"
+        "Infinite card draw"
       ],
       "requires": [],
-      "prerequisites": "",
-      "mana": "{4}{W}{B}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 625,
-      "missing": [
-        "Revival // Revenge"
-      ]
-    },
-    {
-      "id": "4996-7428",
-      "cards": [
-        {
-          "name": "Beacon of Immortality",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Defiling Daemogoth",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite lifegain",
-        "Near-infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{5}{W}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 567,
-      "missing": [
-        "Beacon of Immortality"
-      ]
-    },
-    {
-      "id": "1329-1636-2363",
-      "cards": [
-        {
-          "name": "Emry, Lurker of the Loch",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Intruder Alarm",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Hangarback Walker",
-          "zones": [
-            "G"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite mana creatures you control can produce",
-        "Infinite untap of creatures"
-      ],
-      "requires": [],
-      "prerequisites": "Emry does not have summoning sickness.",
+      "prerequisites": "You have a way to draw a card.",
       "mana": "",
-      "bracket": "E",
+      "bracket": "S",
       "legal": true,
-      "popularity": 513,
+      "popularity": 453,
       "missing": [
-        "Intruder Alarm"
+        "Lich"
       ]
     },
     {
@@ -749,38 +765,9 @@
       "mana": "{1}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 449,
+      "popularity": 450,
       "missing": [
         "Mirror-Mad Phantasm"
-      ]
-    },
-    {
-      "id": "202-2498",
-      "cards": [
-        {
-          "name": "Sheoldred, the Apocalypse",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Lich",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to draw a card.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 448,
-      "missing": [
-        "Lich"
       ]
     },
     {
@@ -807,7 +794,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 365,
+      "popularity": 371,
       "missing": [
         "Nefarious Lich"
       ]
@@ -834,36 +821,36 @@
       "mana": "{3}{U/P}",
       "bracket": "E",
       "legal": true,
-      "popularity": 233,
+      "popularity": 236,
       "missing": [
         "Leonin Relic-Warder"
       ]
     },
     {
-      "id": "678-2363",
+      "id": "4112-4284",
       "cards": [
         {
-          "name": "Hangarback Walker",
+          "name": "Sharuum the Hegemon",
           "zones": [
-            "H"
+            "B"
           ]
         },
         {
-          "name": "Enduring Renewal",
+          "name": "Clone",
           "zones": [
-            "B"
+            "H"
           ]
         }
       ],
       "results": [],
       "requires": [],
       "prerequisites": "",
-      "mana": "",
+      "mana": "{3}{U}",
       "bracket": "E",
       "legal": true,
-      "popularity": 221,
+      "popularity": 194,
       "missing": [
-        "Enduring Renewal"
+        "Sharuum the Hegemon"
       ]
     },
     {
@@ -894,220 +881,270 @@
       ]
     },
     {
-      "id": "6649-7428",
+      "id": "151-5803",
       "cards": [
         {
-          "name": "Defiling Daemogoth",
+          "name": "Kitsa, Otterball Elite",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Aettir and Priwen",
+          "name": "To Arms!",
           "zones": [
-            "B"
+            "H"
           ]
         }
       ],
       "results": [
-        "Near-infinite lifegain",
-        "Near-infinite lifeloss"
+        "Infinite card draw",
+        "Near-infinite untap of creatures you control",
+        "Near-infinite mana creatures you control can produce"
       ],
       "requires": [],
-      "prerequisites": "Aettir and Priwen attached to a creature you control that has lifelink, doesn't have summoning sickness and cannot be blocked by an opponent.",
-      "mana": "",
+      "prerequisites": "Kitsa does not have summoning sickness.\nKitsa has power 2 or greater.\nCreatures you control can tap to produce at least {2}.",
+      "mana": "{1}{W}",
       "bracket": "S",
       "legal": true,
-      "popularity": 146,
+      "popularity": 178,
       "missing": [
-        "Aettir and Priwen"
+        "To Arms!"
       ]
     },
     {
-      "id": "1329-2178-2363",
+      "id": "1621-4284",
       "cards": [
         {
-          "name": "Emry, Lurker of the Loch",
+          "name": "Clone",
           "zones": [
-            "B"
+            "H"
           ]
         },
         {
-          "name": "Thornbite Staff",
+          "name": "Wispweaver Angel",
           "zones": [
             "B"
-          ]
-        },
-        {
-          "name": "Hangarback Walker",
-          "zones": [
-            "G"
           ]
         }
       ],
       "results": [],
       "requires": [],
-      "prerequisites": "Thornbite Staff attached to Emry. Emry does not have summoning sickness.",
+      "prerequisites": "You have enough mana to cast Clone.",
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 109,
+      "popularity": 121,
       "missing": [
-        "Thornbite Staff"
+        "Wispweaver Angel"
       ]
     },
     {
-      "id": "113-7428",
+      "id": "2084-4284",
       "cards": [
         {
-          "name": "Celestial Mantle",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Defiling Daemogoth",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite lifegain",
-        "Near-infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 103,
-      "missing": [
-        "Celestial Mantle"
-      ]
-    },
-    {
-      "id": "1738-7428",
-      "cards": [
-        {
-          "name": "Defiling Daemogoth",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Serra Avatar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite lifegain",
-        "Near-infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "Serra Avatar has lifelink and cannot be blocked by an opponent.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 78,
-      "missing": [
-        "Serra Avatar"
-      ]
-    },
-    {
-      "id": "2173-2363-5220",
-      "cards": [
-        {
-          "name": "Mortuary",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Hangarback Walker",
+          "name": "Mirror-Mad Phantasm",
           "zones": [
             "H",
-            "L"
+            "B",
+            "C",
+            "E",
+            "G"
           ]
         },
         {
-          "name": "Bolas's Citadel",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 64,
-      "missing": [
-        "Mortuary"
-      ]
-    },
-    {
-      "id": "1162-7428",
-      "cards": [
-        {
-          "name": "Defiling Daemogoth",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Enduring Angel // Angelic Enforcer",
+          "name": "Clone",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Near-infinite lifegain",
-        "Near-infinite lifeloss"
+        "Infinite self-mill"
       ],
       "requires": [],
-      "prerequisites": "Angelic Enforcer has lifelink and cannot be blocked by an opponent.",
-      "mana": "",
+      "prerequisites": "Clone is a copy of Mirror-Mad Phantasm.",
+      "mana": "{1}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 62,
+      "popularity": 110,
       "missing": [
-        "Enduring Angel // Angelic Enforcer"
+        "Mirror-Mad Phantasm"
       ]
     },
     {
-      "id": "4658-7428",
+      "id": "5803-5892",
       "cards": [
         {
-          "name": "Defiling Daemogoth",
+          "name": "Kitsa, Otterball Elite",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Soul of Eternity",
+          "name": "Rustler Rampage",
           "zones": [
-            "B"
+            "H"
           ]
         }
       ],
       "results": [
-        "Near-infinite lifegain",
-        "Near-infinite lifeloss"
+        "Infinite mana creatures you control can produce"
       ],
       "requires": [],
-      "prerequisites": "Soul of Eternity has lifelink and cannot be blocked by an opponent.",
-      "mana": "",
+      "prerequisites": "Kitsa does not have summoning sickness.\nKitsa has power 2 or greater.\nCreatures you control can tap to produce at least {2}.",
+      "mana": "{1}{W}",
       "bracket": "S",
       "legal": true,
-      "popularity": 49,
+      "popularity": 80,
       "missing": [
-        "Soul of Eternity"
+        "Rustler Rampage"
+      ]
+    },
+    {
+      "id": "3469-5803",
+      "cards": [
+        {
+          "name": "Kitsa, Otterball Elite",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Energy Arc",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Kitsa does not have summoning sickness.\nKitsa has power 2 or greater.\nCreatures you control can tap to produce at least {2}.",
+      "mana": "{W}{U}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 59,
+      "missing": [
+        "Energy Arc"
+      ]
+    },
+    {
+      "id": "5107-5803",
+      "cards": [
+        {
+          "name": "Kitsa, Otterball Elite",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rally of Wings",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana creatures you control can produce",
+        "Infinite power and toughness for certain creatures until end of turn"
+      ],
+      "requires": [],
+      "prerequisites": "Kitsa does not have summoning sickness.\nKitsa has power 2 or greater.\nCreatures you control can tap to produce at least {2}.",
+      "mana": "{1}{W}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 34,
+      "missing": [
+        "Rally of Wings"
+      ]
+    },
+    {
+      "id": "822-5803",
+      "cards": [
+        {
+          "name": "Kitsa, Otterball Elite",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Roar of the Kha",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Kitsa does not have summoning sickness.\nKitsa has power 2 or greater.\nCreatures you control can tap to produce at least {2}.",
+      "mana": "{1}{W}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 23,
+      "missing": [
+        "Roar of the Kha"
+      ]
+    },
+    {
+      "id": "5803-5893",
+      "cards": [
+        {
+          "name": "Kitsa, Otterball Elite",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Thoughtweft Gambit",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Kitsa does not have summoning sickness.\nKitsa has power 2 or greater.\nCreatures you control can tap to produce at least {2}.",
+      "mana": "{4}{W/U}{W/U}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 21,
+      "missing": [
+        "Thoughtweft Gambit"
+      ]
+    },
+    {
+      "id": "1436-5803",
+      "cards": [
+        {
+          "name": "Kitsa, Otterball Elite",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Call to Glory",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana creatures you control can produce",
+        "Infinite power and toughness for certain creatures until end of turn"
+      ],
+      "requires": [],
+      "prerequisites": "Kitsa does not have summoning sickness.\nKitsa has power 2 or greater.\nCreatures you control can tap to produce at least {2}.",
+      "mana": "{1}{W}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 18,
+      "missing": [
+        "Call to Glory"
       ]
     },
     {

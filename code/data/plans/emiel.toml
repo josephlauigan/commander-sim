@@ -1,12 +1,14 @@
 # Deck plan (Phase 4, audit/phase4/plans-design.md). Read by rust/crates/sim-core/src/ai/plan_data.rs and the generic
-# policy (ai/plans.rs `config`). JD's Emiel the Blessed deck (key `emiel`, tiers t4-t5, Bracket 4:
+# policy (ai/plans.rs `config`). JD's Emiel the Blessed deck (key `emiel`, tiers t3-t4, Bracket 3 since 2026-12-19:
 # decklists/JD/emiel_tokens.md, Selesnya tokens, creature mana and loops). The plan: mana creatures first, then Emiel,
 # then the doublers (Doubling Season, Parallel Lives) and the loop pieces, with Craterhoof Behemoth or Overwhelming
-# Stampede for a wide board. The deck has three infinite lines with Emiel (Village Bell-Ringer; Eyeless Watcher or
-# Kozilek's Predator with a doubler; Dionus). The `[[line]]` rows below name the first two and the no-loop finishes so the
+# Stampede for a wide board. The deck has one infinite line with Emiel (Eyeless Watcher or Kozilek's Predator with a
+# doubler); the two-card lines (Village Bell-Ringer, Dionus) left the list on 2026-12-19 with their cards, and so did
+# their `[[line]]` and `[[wish]]` rows. The `[[line]]` rows below name that line and the no-loop finish so the
 # goldfish's "Ready turn" and "Crude best case" count them: they are `pieces` rows that count READINESS ONLY, no catalogue
-# combo resolves them, and the simulator still plays the fair game (documents/engine-limits.md EM-L1, EM-L5, EM-L6). The
-# Dionus line has no row: its Oracle ruling is open (EM-L5), so a row would count a line that may not exist.
+# combo resolves them, and the simulator still plays the fair game (documents/engine-limits.md EM-L1, EM-L5, EM-L6).
+# The cards that came in on 2026-12-19 (Delighted Halfling, Dragonlord Dromoka, Privileged Position, Reclamation Sage,
+# Clever Concealment, Wood Elves, Eternal Witness) have no row: nothing tuned for them yet.
 # Natural Order and Birthing Pod (Green Sun's Zenith left the list 2026-12-11) must never fetch Genesis Hydra or Wildwood
 # Scourge (put onto the battlefield they enter with X = 0 and die), so neither is named in any row; Eyeless Watcher is devoid
 # (colourless), so Natural Order cannot find it, and only Worldly Tutor, Eladamri's Call and Birthing Pod can.
@@ -23,26 +25,11 @@ engines = ["Doubling Season", "Parallel Lives", "Cathars' Crusade", "Seedborn Mu
 prio = 90
 
 [[prio]]
-cards = ["Doubling Season", "Parallel Lives", "Emiel the Blessed", "Cathars' Crusade", "Aura Shards"]
+cards = ["Doubling Season", "Parallel Lives", "Emiel the Blessed", "Cathars' Crusade"]
 value = 60
 
 # Win lines, best first (the tutors want the first missing piece of the closest line). All READINESS ONLY.
-# Line 1: Emiel + Village Bell-Ringer, with creature mana of {4}+ (Spellbook 2059-4499: "creatures you control can tap to
-# produce at least {4}"; three mana creatures, with Badgermole Cub counted in the group, is the working need). The commander
-# in the command zone counts as held. Ordered: the Ringer first, then the mana creatures.
-[[line]]
-name = "Emiel + Village Bell-Ringer + creature mana"
-kind = "combo"
-spellbook = "2059-4499"
-pieces = [
-  ["Emiel the Blessed"],
-  ["Village Bell-Ringer"],
-  ["Llanowar Elves", "Elvish Mystic", "Birds of Paradise", "Hardbristle Bandit", "Topiary Lecturer", "Bloom Tender", "Faeburrow Elder", "Priest of Titania", "Elvish Archdruid", "Badgermole Cub"],
-]
-counts = [1, 1, 3]
-ordered = true
-
-# Line 2: Emiel + Eyeless Watcher or Kozilek's Predator + Doubling Season or Parallel Lives (Spellbook 108-2557-4499 is the
+# Line 1: Emiel + Eyeless Watcher or Kozilek's Predator + Doubling Season or Parallel Lives (Spellbook 108-2557-4499 is the
 # Watcher + Parallel Lives variant; the other three variants differ only in which card of each group). No creature mana needed.
 [[line]]
 name = "Emiel + Eyeless Watcher or Kozilek's Predator + a token doubler"
@@ -67,19 +54,9 @@ when = ["lands+rocks>=4"]
 score = 85
 
 [[wish]]
-cards = ["Village Bell-Ringer"]
-when = ["commander-out"]
-score = 90
-
-[[wish]]
 cards = ["Kozilek's Predator", "Eyeless Watcher"]
 when = ["commander-out & (out:Doubling Season | out:Parallel Lives)"]
 score = 88
-
-[[wish]]
-cards = ["Dionus, Elvish Archdruid"]
-when = ["commander-out"]
-score = 80
 
 [[wish]]
 cards = ["Craterhoof Behemoth"]
