@@ -101,7 +101,7 @@ fn every_registered_deck_in_a_rotating_pod() {
 #[ignore = "plays about 200 full games; run on demand"]
 fn listener_and_wipe_heavy_pods() {
     let pods: Vec<(&str, Vec<&str>)> = vec![
-        ("jd-listeners", vec!["lurrus", "bontu", "yawgmoth-mono-black-aristocrats", "korvold-jund-sacrifice"]),
+        ("jd-listeners", vec!["lurrus", "mikaeus", "yawgmoth-mono-black-aristocrats", "korvold-jund-sacrifice"]),
         (
             "vamp-aristo",
             vec![
@@ -125,7 +125,7 @@ fn listener_and_wipe_heavy_pods() {
             ],
         ),
         ("mine", vec!["karn_reforged", "emiel", "scion", "tymna_esior"]),
-        ("mine2", vec!["sheoldred_unused_placeholder", "molecule_man", "noctis", "bontu"]),
+        ("mine2", vec!["sheoldred_unused_placeholder", "molecule_man", "noctis", "mikaeus"]),
     ];
     let mut lines = vec![];
     for (name, keys) in &pods {
@@ -153,7 +153,7 @@ fn random_pods() {
     let all = all_keys();
     let heavy: Vec<&str> = [
         "lurrus",
-        "bontu",
+        "mikaeus",
         "noctis",
         "molecule_man",
         "edgar-markov-mardu-vampires",

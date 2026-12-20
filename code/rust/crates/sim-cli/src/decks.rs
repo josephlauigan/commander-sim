@@ -18,13 +18,13 @@ pub const FILES: [(&str, &str, &str); 9] = [
     ("lurrus", "JD", "lurrus_sacrifice_lock.md"),
     ("karn_reforged", "JD", "karn_reforged_ramp.md"),
     ("emiel", "JD", "emiel_tokens.md"),
-    ("bontu", "JD", "bontu_aristocrats.md"),
+    ("mikaeus", "JD", "mikaeus_aristocrats.md"),
     ("arzakon", "JD", "arzakon_doomsday.md"),
 ];
 
 /// compare.KEYS / poolmode.MINE: your decks, in the order --all-decks runs them
 pub const MINE: [&str; 9] =
-    ["molecule_man", "noctis", "tymna_esior", "scion", "lurrus", "karn_reforged", "emiel", "bontu", "arzakon"];
+    ["molecule_man", "noctis", "tymna_esior", "scion", "lurrus", "karn_reforged", "emiel", "mikaeus", "arzakon"];
 
 pub const TIERS: [&str; 7] = ["t0", "t1", "t2", "t3", "t4", "t5", "t6"];
 
@@ -218,7 +218,7 @@ pub fn refused_key(key: &str) -> Option<&'static str> {
     match key {
         "urdragon" => Some("deck key urdragon was renamed to scion; use --deck scion"),
         "tymna_thrasios" => Some("deck key tymna_thrasios was renamed to tymna_esior; use --deck tymna_esior"),
-        "mikaeus" => Some("deck key mikaeus was renamed to bontu; use --deck bontu"),
+        "bontu" => Some("deck key bontu was renamed to mikaeus; use --deck mikaeus"),
         "garth" => Some("deck key garth was renamed to arzakon; use --deck arzakon"),
         "emet_selch" => Some(
             "deck key emet_selch was renamed to noctis on 2026-12-17 (the deck's commander is now Noctis, Prince of Lucis); use --deck noctis",
@@ -248,7 +248,7 @@ mod tests {
     fn renamed_keys_are_refused_and_the_retired_seat_is_not() {
         assert!(refused_key("tymna_thrasios").unwrap().contains("use --deck tymna_esior"));
         assert!(refused_key("urdragon").unwrap().contains("use --deck scion"));
-        assert!(refused_key("mikaeus").unwrap().contains("use --deck bontu"));
+        assert!(refused_key("bontu").unwrap().contains("use --deck mikaeus"));
         assert!(refused_key("garth").unwrap().contains("use --deck arzakon"));
         assert!(refused_key("thraximundar").unwrap().contains("use --deck lurrus"));
         assert_eq!(refused_key("arzakon"), None);
@@ -257,7 +257,7 @@ mod tests {
         assert!(refused_key("ulamog").unwrap().contains("use --deck molecule_man"));
         assert_eq!(refused_key("molecule_man"), None);
         assert_eq!(refused_key("noctis"), None);
-        assert_eq!(refused_key("bontu"), None);
+        assert_eq!(refused_key("mikaeus"), None);
         assert_eq!(refused_key("tymna_thrasios_retired"), None);
         assert_eq!(refused_key("emet_selch_retired"), None);
         assert_eq!(refused_key("noctis_retired"), None);

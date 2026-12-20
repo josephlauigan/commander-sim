@@ -281,6 +281,7 @@ const TO_FIX: &[&str] = &[
     "karn_reforged: Talon Gates of Madara", // gates_phase picks the AI's best opposing creature without asking the person; open for JD (not accepted). The {4} hand ability has a second gap, recorded under FALSE_ALARMS in practice_ability_probe.rs: a person is offered it only under the AI's conditions.
     "tymna_esior: Donate", // found 2026-12-09 (JD put it in the Tymna/Esior list): resolves without asking the person for the player/permanent targets; cause not investigated, open for JD (not accepted).
     "scion: Temple of the Dragon Queen", // the reveal and color choices are not offered as it enters.
+    "mikaeus: Plague Belcher", // found 2026-12-19 (JD put it in the Mikaeus list): Partial: its enters trigger (two -1/-1 counters on target creature you control) is not modelled, so no target is asked of the person; open for JD (not accepted).
     "scion: Seize the Day", // found 2026-12-15 (JD put it in the Scion list): the creature to untap resolves without asking the person; cause not investigated, open for JD (not accepted).
 ];
 
