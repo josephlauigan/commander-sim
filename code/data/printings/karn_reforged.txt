@@ -89,7 +89,7 @@
 1 Urza's Tower (2xm) 372
 1 Voltaic Key (usg) 314
 1 Walking Ballista (sld) 58
-1 War Room (pcmr) 361p
+1 War Room (soc) 422
 1 Wasteland (olgc) 2021A
 4 Wastes (plg25) 2
 1 Wayfarer's Bauble (sld) 7113

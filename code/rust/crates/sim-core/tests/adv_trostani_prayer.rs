@@ -441,15 +441,14 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
         let rows = ownership["deck"]["emiel"][flag].as_array().unwrap();
         assert!(!rows.iter().any(|v| v.as_str() == Some(PRAYER) || v.get("card").and_then(|c| c.as_str()) == Some(PRAYER)), "{flag}");
     }
-    // JD's marks of 2026-12-09 (PR #479): Grand Abolisher is still proxy, as are the five incoming proxies of 2026-12-19 (Privileged
-    // Position, Reclamation Sage, Clever Concealment, Wood Elves, Eternal Witness); Worldly Tutor and Natural Order are `have`
+    // JD's marks of 2026-12-09 (PR #479): Grand Abolisher is still proxy, as are three incoming cards of 2026-12-19 (Privileged
+    // Position, Clever Concealment, Eternal Witness); Worldly Tutor and Natural Order are `have`, and so are Reclamation Sage and
+    // Wood Elves (JD's tagged list of 2026-12-19, later)
     let proxy = ownership["deck"]["emiel"]["proxy"].as_array().unwrap();
-    for incoming in
-        ["Grand Abolisher", "Privileged Position", "Reclamation Sage", "Clever Concealment", "Wood Elves", "Eternal Witness"]
-    {
+    for incoming in ["Grand Abolisher", "Privileged Position", "Clever Concealment", "Eternal Witness"] {
         assert!(proxy.iter().any(|v| v.as_str() == Some(incoming)), "{incoming} is a proxy");
     }
-    for owned in ["Worldly Tutor", "Natural Order"] {
+    for owned in ["Worldly Tutor", "Natural Order", "Reclamation Sage", "Wood Elves"] {
         assert!(ownership["deck"]["emiel"]["have"].as_array().unwrap().iter().any(|v| v.as_str() == Some(owned)), "{owned} is have");
         assert!(!proxy.iter().any(|v| v.as_str() == Some(owned)), "{owned} is not a proxy");
     }

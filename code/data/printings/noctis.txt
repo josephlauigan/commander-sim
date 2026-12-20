@@ -8,7 +8,8 @@
 1 Bolas's Citadel (plg21) 3
 1 Bösium Strip (wth) 147
 1 Brainstorm (5ed) 76
-1 Chromatic Star (tsr) 263
+1 Chromatic Star (tsp) 251
+1 Clone (slz) 15
 1 Coalition Relic (dmc) 180
 1 Command Tower (scd) 297
 1 Counterspell (wc00) tvdl61b
@@ -21,7 +22,7 @@
 1 Dismember (tsr) 322
 1 Drowned Catacomb (trc) 525
 1 Emet-Selch of the Third Seat (fic) 473
-1 Emry, Lurker of the Loch (eoc) 71
+1 Emry, Lurker of the Loch (peld) 43p
 1 Entomb (dmr) 304
 1 Exsanguinate (cmm) 638
 1 Extinguish the Light (j25) 438
@@ -31,20 +32,22 @@
 1 Forbidden Alchemy (isd) 55
 1 Gandalf the White (ltr) 442
 1 Geist of Saint Thalia (fra) 299
-1 Glacial Fortress (msc) 248
+1 Glacial Fortress (m10) 226
 1 Gold-Forged Thopteryx (mat) 31
 1 Hallowed Fountain (trk) 286
-1 Ichor Wellspring (fdc) 265
+1 Ichor Wellspring (mbs) 110
 1 Imotekh the Stormlord (40k) 169
 1 Impulse (vis) 34
 3 Island (3ed) 297
 1 Jidoor, Aristocratic Capital // Overture (fin) 284
+1 Kitesail Freebooter (xln) 110
+1 Kitsa, Otterball Elite (blb) 304
 1 Lunar Insight (fdn) 46
 1 Mana Confluence (sld) 1012a
 1 Marauding Blight-Priest (znr) 112
-1 Meteor Golem (sld) 285
+1 Meteor Golem (sld) 1660
 1 Mindbreak Trap (mar) 11
-1 Mishra's Bauble (plst) IMA-221
+1 Mishra's Bauble (mb2) 97
 1 Morphic Pool (trc) 540
 1 Mystic Sanctuary (eld) 247
 1 Night's Whisper (ema) 100
@@ -58,7 +61,7 @@
 1 Prairie Stream (trc) 548
 1 Raffine's Tower (snc) 292
 1 Rewrite Regrets (fra) 62
-1 Sai, Master Thopterist (drc) 82
+1 Sai, Master Thopterist (m19) 69
 1 Sauron, the Necromancer (ltr) 310
 1 Scalding Tarn (mh2) 439
 1 Sheoldred, the Apocalypse (dmu) 436
