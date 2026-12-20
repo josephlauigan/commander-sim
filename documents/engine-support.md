@@ -27,7 +27,7 @@ deck document said before 2026-12-03, moved word for word; nothing in it has bee
   `sim-core/tests/ai_eldrazi_monument.rs::a15_three_rounds_on_the_deck_table`) and one difference from the design (the
   Liliana emblem makes 3 Zombies, then 6, by the Oracle text).
 - **Emrakul, the Aeons Torn** (Ur-Dragon deck) is Partial per `cardgen audit`: the body and "can't be countered" are modelled; annihilator 6 is a keyword not modelled, and the status line lists the extra-turn cast trigger, protection from coloured spells and the graveyard shuffle among the clauses not built. Also,
-  `code/data/plans/scion.toml` has no Sneak Attack rule for it. JD approved modelling annihilator and an AI rule; the work did
+  `code/data/plans/scion_dragons_retired.toml` has no Sneak Attack rule for it. JD approved modelling annihilator and an AI rule; the work did
   not start (stopped 2026-12-03).
 - **Triskelion** left the Thraximundar list on 2026-12-03; Scuttlemutt replaced it. The engine's combo catalogue still has a
   Mikaeus + Triskelion entry (`code/rust/crates/sim-core/src/impls/mikaeus_trisk.rs`); it was left untouched.
@@ -259,11 +259,11 @@ Engine limits (for JD): no end-step Vault under Teferi, Time Raveler's +1 (an AI
 
 ## Ur-Dragon
 
-Deck document: `decklists/JD/scion_dragons.md`.
+Deck document: `decklists/pool/retired/scion_dragons_retired.md` (retired 2026-12-19; the Zirda deck, `decklists/JD/zirda_dragon_foundry.md`, took the `scion` slot and has its own FINDINGS in `documents/audit/zirda/FINDINGS.md`).
 
 ### Header row
 
-- Deck key `scion`, tier T5; findings in `documents/audit/scion/FINDINGS.md`, history in `decklists/CHANGELOG.md`; plan file `code/data/plans/scion.toml`
+- Retired test seat `scion_dragons_retired` (was deck key `scion`, tier T5); findings in `documents/audit/retired/scion_dragons/FINDINGS.md`, history in `decklists/CHANGELOG.md`; plan file `code/data/plans/scion_dragons_retired.toml`
 
 ### Engine status of the cards in the list (`code/scripts/cardgen find --name NAME --full`)
 
