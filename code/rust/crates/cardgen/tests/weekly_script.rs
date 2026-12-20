@@ -41,6 +41,16 @@ impl Sandbox {
         ));
         std::fs::create_dir_all(root.join("home")).unwrap();
         std::fs::create_dir_all(root.join("bin")).unwrap();
+        // the job sends a desktop notification when a stage fails: a stub that records it, first in PATH for every
+        // run (env()), keeps the tests' deliberate failures off the user's desktop
+        std::fs::create_dir_all(root.join("quiet")).unwrap();
+        let notify = root.join("quiet/notify-send");
+        std::fs::write(&notify, format!("#!/usr/bin/env bash\necho notify-send \"$@\" >> {}/notify-calls\n", root.display()))
+            .unwrap();
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&notify, std::fs::Permissions::from_mode(0o755)).unwrap();
+        }
         // the knowledge directory with the tracked role files the job reads
         std::fs::create_dir_all(root.join("out")).unwrap();
         std::fs::copy(repo_root().join("data/knowledge/roles.toml"), root.join("out/roles.toml")).unwrap();
@@ -95,6 +105,8 @@ impl Sandbox {
         e.insert("KNOWLEDGE_PROC_ROOT".into(), s(self.p("proc")));
         e.insert("CARDGEN_KNOWLEDGE_DIR".into(), String::new());
         e.insert("CARGO_TARGET_DIR".into(), s(self.p("target")));
+        let path = std::env::var("PATH").unwrap_or_default();
+        e.insert("PATH".into(), format!("{}:{path}", self.p("quiet").display()));
         e
     }
 
@@ -128,7 +140,8 @@ impl Sandbox {
     }
 
     fn with_stubs_first(&self, env: &mut BTreeMap<String, String>) {
-        let path = std::env::var("PATH").unwrap_or_default();
+        // on top of the run's PATH, which already starts with the notify-send stub
+        let path = env.get("PATH").cloned().unwrap_or_else(|| std::env::var("PATH").unwrap_or_default());
         env.insert("PATH".into(), format!("{}:{path}", self.p("bin").display()));
     }
 }
@@ -319,6 +332,9 @@ fn a_failed_stage_is_recorded_the_previous_outputs_stay_and_the_exit_code_is_zer
     let action = report.split("## Run").next().unwrap();
     assert!(action.contains("Stage `bulk-sync` failed: bulk-sync failed"), "{action}");
     assert!(report.contains("the catalog sync failed this run"), "{report}");
+    // the failure notification went to the sandbox's notify-send stub, not to the desktop
+    let notified = std::fs::read_to_string(sb.p("notify-calls")).unwrap_or_default();
+    assert!(notified.contains("stage(s) failed"), "notify-send stub not called: {notified:?}");
     assert!(listing(&sb.p("out")).iter().all(|f| !f.ends_with(".tmp")), "no temp files left");
 }
 
