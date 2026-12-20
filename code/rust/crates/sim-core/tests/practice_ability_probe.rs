@@ -219,7 +219,7 @@ const TO_FIX: &[&str] = &[
     "noctis: Cryogen Relic", // found 2026-12-13 (JD put it in the Noctis list): Full for the AI ({1}{U}, sacrifice: a stun counter on an opponent's tapped creature at the end of their turn, or the card draw with two or fewer in hand), but a person is offered no activation in the driven state; cause not investigated, open for JD (not accepted).
     "arzakon: Emergence Zone", // found 2026-12-14 (JD put it in the Garth list): Full for the AI (it sacrifices it at an opponent's end step holding a creature spell, t6_lands.rs), but a person is offered no activation in the driven state; cause not investigated, open for JD (not accepted).
     "emiel: Emergence Zone", // found 2026-12-13 (JD put it in the Emiel list): Full for the AI (it sacrifices it at an opponent's end step holding a creature spell, t6_lands.rs), but a person is offered no activation in the driven state; cause not investigated, open for JD (not accepted).
-    "bontu: The Soul Stone", // Its harness options explicitly exclude a human seat (common::soul_stone); person activation is pending, not accepted; the ledger has no row for this probe entry (PT-unprobed covers only the trigger-probe row).
+    "mikaeus: The Soul Stone", // Its harness options explicitly exclude a human seat (common::soul_stone); person activation is pending, not accepted; the ledger has no row for this probe entry (PT-unprobed covers only the trigger-probe row).
     "noctis: Bösium Strip", // Unmodeled: no graveyard-casting activation; added to the list on 2026-12-12, open for JD (not accepted).
     "lurrus: Varragoth, Bloodsky Sire", // Partial, body only: Boast is unmodelled; the probe also does not attack; ticket PA-varragoth (documents/engine-limits.md, open).
     "tymna_esior: Attunement", // Unmodeled: the bounce/draw/discard activation has no person path, open for JD (not accepted).
@@ -232,7 +232,7 @@ const TO_FIX: &[&str] = &[
     "molecule_man: Scroll Rack", // [deferred] found 2026-12-14 (JD put it in the Ulamog list): no person activation in the driven state: the hand-for-top swap is the AI's automatic upkeep path; ticket PA-rack (documents/engine-limits.md, open), now also on the Ulamog deck; open for JD (not accepted).
     "tymna_esior: Hall of Heliod's Generosity", // found 2026-12-09 (JD put it in the Tymna/Esior list): no person activation in the driven state; cause not investigated, open for JD (not accepted).
     "karn_reforged: Hall of Echoes",            // engine4-practice: no person activation in the driven state.
-    "bontu: Sorin, Imperious Bloodlord",        // engine4-practice: no person activation in the driven state.
+    "mikaeus: Sorin, Imperious Bloodlord",        // engine4-practice: no person activation in the driven state.
     "zirda: Sarkhan, Dragonsoul",               // engine4-walkers: no person activation in the driven state.
     "zirda: Belbe's Portal", // found 2026-12-19 (JD put it in the Zirda list): Unmodeled: the {3}, {T} put-onto-the-battlefield ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
     "zirda: Castle Embereth", // found 2026-12-19 (JD put it in the Zirda list): the {1}{R}{R}, {T} anthem is not offered to a person in the driven state; cause not investigated, open for JD (not accepted).
@@ -263,7 +263,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "harnessing costs {5}{W}: the probe's table does not give that much mana, so nothing is offered in its state",
     ),
     (
-        "bontu: Reassembling Skeleton",
+        "mikaeus: Reassembling Skeleton",
         "the ability works only from the graveyard and the probe puts the card on the battlefield; a person is offered it there (pinned by `reassembling_skeleton_in_the_graveyard_is_offered_to_a_person` below)",
     ),
     (

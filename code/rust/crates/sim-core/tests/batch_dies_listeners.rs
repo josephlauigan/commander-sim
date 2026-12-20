@@ -18,7 +18,7 @@ use sim_core::state::Ctx;
 use std::sync::Arc;
 
 fn game() -> Game {
-    let mut g = table(&["noctis_retired", "bontu", "molecule_man"]);
+    let mut g = table(&["noctis_retired", "mikaeus", "molecule_man"]);
     let mut settings = (*g.settings).clone();
     settings.profile = sim_core::settings::Profile::Loose;
     g.settings = Arc::new(settings);
@@ -541,7 +541,7 @@ fn seeded_games_digest() {
         ("mine-ordinary", vec!["karn_reforged", "emiel", "scion_dragons_retired", "tymna_esior"], true),
         (
             "listeners",
-            vec!["noctis_retired", "bontu", "yawgmoth-mono-black-aristocrats", "korvold-jund-sacrifice"],
+            vec!["noctis_retired", "mikaeus", "yawgmoth-mono-black-aristocrats", "korvold-jund-sacrifice"],
             false,
         ),
     ];

@@ -20,7 +20,7 @@ const EXSANGUINATE: &str = "Exsanguinate";
 
 /// P0 is the Y'shtola seat: its plan casts the X drains (`plays`), so the AI's graveyard twin of the hand option is on
 fn game() -> Game {
-    let mut g = table(&["yshtola", "bontu", "molecule_man"]);
+    let mut g = table(&["yshtola", "mikaeus", "molecule_man"]);
     let mut settings = (*g.settings).clone();
     settings.profile = sim_core::settings::Profile::Loose;
     g.settings = Arc::new(settings);

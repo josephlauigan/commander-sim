@@ -283,6 +283,7 @@ const TO_FIX: &[&str] = &[
     "zirda: Belbe's Portal", // found 2026-12-19 (JD put it in the Zirda list): Unmodeled: the creature type to choose as it enters is not offered to a person; open for JD (not accepted).
     "zirda: Seize the Day", // found 2026-12-15 (JD put it in the Scion list, now in the Zirda list): the creature to untap resolves without asking the person; cause not investigated, open for JD (not accepted).
     "zirda: Zealous Conscripts", // found 2026-12-19 (JD put it in the Zirda list): the target of its enters trigger (gain control of target permanent until end of turn) resolves without asking the person; cause not investigated, open for JD (not accepted).
+    "mikaeus: Plague Belcher", // found 2026-12-19 (JD put it in the Mikaeus list): Partial: its enters trigger (two -1/-1 counters on target creature you control) is not modelled, so no target is asked of the person; open for JD (not accepted).
 ];
 
 /// listed by the probe but not a gap, each with why

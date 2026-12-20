@@ -12,7 +12,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 pub const TIERS: [&str; 7] = ["t0", "t1", "t2", "t3", "t4", "t5", "t6"];
-/// the decks the setup screen offers, in the order of data/my_decks.toml (error messages list them so) (`emiel` was `trostani` until 2026-12-08; the old key is refused, and its list stays a test seat only: `trostani_retired`; `bontu` was `mikaeus` until 2026-12-11 later and the old key is refused; `ulamog`, `thraximundar` and `bontu` took the places of `sheoldred`, `karn_gilded` and `gix` on 2026-12-11, and those three keys are test seats only; `thraximundar` was renamed `noctis` and `garth` was renamed `arzakon` on 2026-12-16, and both old keys are refused; `noctis` was renamed `lurrus` on 2026-12-17; `scion` was retired and replaced by `zirda` on 2026-12-19, and its list is the test seat `scion_dragons_retired`)
+/// the decks the setup screen offers, in the order of data/my_decks.toml (error messages list them so) (`emiel` was `trostani` until 2026-12-08; the old key is refused, and its list stays a test seat only: `trostani_retired`; `bontu` was `mikaeus` became `bontu` on 2026-12-11 later and was renamed back on 2026-12-19; `bontu` is now refused; `ulamog`, `thraximundar` and `bontu` took the places of `sheoldred`, `karn_gilded` and `gix` on 2026-12-11, and those three keys are test seats only; `thraximundar` was renamed `noctis` and `garth` was renamed `arzakon` on 2026-12-16, and both old keys are refused; `noctis` was renamed `lurrus` on 2026-12-17; `scion` was retired and replaced by `zirda` on 2026-12-19, and its list is the test seat `scion_dragons_retired`)
 pub const MY_DECKS: [&str; 9] = [
     "molecule_man",
     "noctis",
@@ -21,7 +21,7 @@ pub const MY_DECKS: [&str; 9] = [
     "lurrus",
     "karn_reforged",
     "emiel",
-    "bontu",
+    "mikaeus",
     "arzakon",
 ];
 

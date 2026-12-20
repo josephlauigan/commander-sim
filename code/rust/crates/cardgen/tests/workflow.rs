@@ -313,10 +313,10 @@ fn validate_covers_each_of_your_decks_under_its_own_format() {
         mine,
         [
             ("arzakon", "commander"),
-            ("bontu", "commander"),
             ("emiel", "commander"),
             ("karn_reforged", "commander"),
             ("lurrus", "commander"),
+            ("mikaeus", "commander"),
             ("molecule_man", "commander"),
             ("noctis", "commander"),
             ("tymna_esior", "commander"),

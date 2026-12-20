@@ -11052,3 +11052,10 @@ note = "2/2 body only: no token as it enters; both triggers are not modelled: th
 pool_remove_tags = ["tok", "tokp"] # the tok tags read the Phaeron sentence as an enters clause and made two 2/2 Necron Warriors as it entered; the card has no enters clause
 status = "Partial"
 note = "3/3 body only: no tokens as it enters; Phaeron (two 2/2 Necron Warrior artifact tokens when artifact cards leave your graveyard) and Grand Strategist (+2/+2 and menace to another artifact creature at the beginning of combat) are not modelled"
+
+# --- mikaeus-commander-2026-12-19: Lake of the Dead (JD put it in the Mikaeus list)
+["Lake of the Dead"]
+types = "L"
+tags = "c=B" # the compiled amt=4 made it tap for {B}{B}{B}{B} every turn at no cost; it now taps for {B} only
+status = "Partial"
+note = "taps for {B} only: the {T}, sacrifice a Swamp: add {B}{B}{B}{B} ability and the enters replacement (sacrifice a Swamp, or it goes to the graveyard) are not modelled; open for JD (not accepted), left for the engine work"

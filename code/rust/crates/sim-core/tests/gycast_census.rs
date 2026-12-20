@@ -53,7 +53,7 @@ fn every_cheap_permanent_of_the_noctis_deck_has_a_lurrus_way_and_every_artifact_
     let seats: Vec<(&str, String)> =
         ["lurrus", "noctis", "noctis_retired"].into_iter().flat_map(|k| deck(k).into_iter().map(move |n| (k, n))).collect();
     for (key, name) in seats {
-        let mut g = table(&[key, "bontu"]);
+        let mut g = table(&[key, "mikaeus"]);
         g.active = Some(P0);
         let Some(c) = g.db.id(&name) else { panic!("{name} is not in the card data") };
         let d = g.db.get(c).clone();
@@ -92,7 +92,7 @@ fn every_emet_selch_instant_and_sorcery_the_ai_casts_from_the_hand_is_cast_from_
     let seats: Vec<(&str, String)> =
         ["noctis", "emet_selch_retired"].into_iter().flat_map(|k| deck(k).into_iter().map(move |n| (k, n))).collect();
     for (key, name) in seats {
-        let mut g = table(&[key, "bontu", "molecule_man"]);
+        let mut g = table(&[key, "mikaeus", "molecule_man"]);
         g.active = Some(P0);
         g.player_mut(P0).hand.clear();
         for (n, k) in [("Swamp", 9), ("Island", 9)] {
