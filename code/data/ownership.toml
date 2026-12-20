@@ -842,6 +842,7 @@ missing = []
 confirmed = "2026-12-18"
 # 2026-12-19 (JD, later): a basic Swamp out for Lake of the Dead (`have`, JD's copy; printing all 140, Alliances, its only paper printing). List change only, not simulated.
 # 2026-12-19 (JD): commander change, Mikaeus, the Unhallowed (`have`) to the command zone and Bontu the Glorified (`have`) to the 99; Deadly Rollick (`proxy`; no deck now, no spare record; printing cmm 695 removed) out for Putrid Goblin, and Eldrazi Monument (`proxy`; it stays in the Molecule Man deck; printing sld 603 removed) out for Plague Belcher. Both incoming cards recorded `proxy`, PROVISIONAL: JD has not said whether he owns them; no printings lines yet. List change only, not simulated.
+# 2026-12-19 (JD, later): "I own them": Putrid Goblin and Plague Belcher move from `proxy` to `have` (no printings lines; JD did not give them).
 # 2026-12-17 (JD): Terror (`have`; the freed copy has no home and no spare record) out for Lash of the Balrog (`have`, from the Emet-Selch box), slot for slot (removal for removal).
 # 2026-12-13 (JD, later): Fell the Profane // Fell Mire (`proxy`; no deck now, no spare record; printing mh3 244 removed) out for Enduring Tenacity, and Infernal Grasp (`proxy`; no spare record; it stays in the Noctis deck; printing mar 18 removed) out for Diabolic Intent. Both incoming cards recorded `proxy`, PROVISIONAL: JD has not said whether he owns Enduring Tenacity, and his real Diabolic Intent copies stay in the Emet-Selch deck (`have`, `copies` 1), so a copy is not free to move here; no printings lines yet. List change only, not simulated.
 # 2026-12-13 (JD): Feign Death (`proxy`; no deck now, no spare record) out for Phyrexian Arena (`have`: his real copy, freed when the Noctis deck cuts it in the Noctis coloured-artifact PR; printing fdn 322). A package change, list change only, not simulated.
@@ -896,10 +897,12 @@ have = [
   "Phyrexian Arena",
   "Phyrexian Tower",
   "Pitiless Plunderer",
+  "Plague Belcher",
   "Polluted Mire",
   "Priest of Gix",
   "Priest of Yawgmoth",
   "Profane Tutor",
+  "Putrid Goblin",
   "Ravenous Chupacabra",
   "Reassembling Skeleton",
   "Sanguine Bond",
@@ -932,8 +935,6 @@ proxy = [
   "Mana Vault",
   "Necropotence",
   "Nim Deathmantle",
-  "Plague Belcher",
-  "Putrid Goblin",
   "Sol Ring",
   "Takenuma, Abandoned Mire",
   "Vampiric Tutor",
