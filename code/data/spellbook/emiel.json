@@ -6,7 +6,7 @@
   "commanders": [
     "Emiel the Blessed"
   ],
-  "request_sha256": "9c6e6d57f789e49b9c40c8a4baea3936cc78bb24f695b9d73613110d7d679719",
+  "request_sha256": "27acbd6b7e5f5738db79e9f1c558d9878d50c96b15a4679230d15dd6435b9b0e",
   "identity": "GW",
   "included": [
     {
@@ -40,7 +40,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 139
+      "popularity": 140
     },
     {
       "id": "2038-2557-4499",
@@ -73,7 +73,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 119
+      "popularity": 120
     },
     {
       "id": "108-4499-4772",
@@ -106,7 +106,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 100
+      "popularity": 101
     },
     {
       "id": "2038-4499-4772",
@@ -139,7 +139,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 80
+      "popularity": 81
     }
   ],
   "included_by_changing_commanders": [],
@@ -166,7 +166,7 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 58126,
+      "popularity": 58207,
       "missing": [
         "Felidar Guardian"
       ]
@@ -199,7 +199,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 39080,
+      "popularity": 39118,
       "missing": [
         "Staff of Domination"
       ]
@@ -232,7 +232,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 35400,
+      "popularity": 35419,
       "missing": [
         "Staff of Domination"
       ]
@@ -259,7 +259,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 26432,
+      "popularity": 26496,
       "missing": [
         "Glacial Chasm"
       ]
@@ -291,7 +291,7 @@
       "mana": "{2}{G} plus enough mana to animate the land",
       "bracket": "E",
       "legal": true,
-      "popularity": 24946,
+      "popularity": 24976,
       "missing": [
         "Springheart Nantuko"
       ]
@@ -322,7 +322,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 23327,
+      "popularity": 23357,
       "missing": [
         "Umbral Mantle"
       ]
@@ -353,7 +353,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 20318,
+      "popularity": 20334,
       "missing": [
         "Umbral Mantle"
       ]
@@ -385,7 +385,7 @@
       "mana": "{2}{G} plus enough mana to animate the land",
       "bracket": "E",
       "legal": true,
-      "popularity": 19945,
+      "popularity": 19962,
       "missing": [
         "Springheart Nantuko"
       ]
@@ -418,7 +418,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 15823,
+      "popularity": 15845,
       "missing": [
         "Staff of Domination"
       ]
@@ -449,7 +449,7 @@
       "mana": "{1}{G}",
       "bracket": "S",
       "legal": true,
-      "popularity": 12268,
+      "popularity": 12276,
       "missing": [
         "Basking Broodscale"
       ]
@@ -485,7 +485,7 @@
       "mana": "{1}{G}",
       "bracket": "P",
       "legal": true,
-      "popularity": 10935,
+      "popularity": 10961,
       "missing": [
         "Gaea's Cradle"
       ]
@@ -512,7 +512,7 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 10572,
+      "popularity": 10590,
       "missing": [
         "Icewind Stalwart"
       ]
@@ -542,7 +542,7 @@
       "mana": "{2}{G}",
       "bracket": "R",
       "legal": true,
-      "popularity": 9946,
+      "popularity": 9954,
       "missing": [
         "Scurry Oak"
       ]
@@ -572,7 +572,7 @@
       "mana": "{8}{W}{W}",
       "bracket": "C",
       "legal": true,
-      "popularity": 6124,
+      "popularity": 6132,
       "missing": [
         "Storm Herd"
       ]
@@ -602,7 +602,7 @@
       "mana": "{3}{G}{G}",
       "bracket": "R",
       "legal": true,
-      "popularity": 6081,
+      "popularity": 6086,
       "missing": [
         "Herd Baloth"
       ]
@@ -632,7 +632,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5764,
+      "popularity": 5776,
       "missing": [
         "Sword of the Paruns"
       ]
@@ -662,7 +662,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5355,
+      "popularity": 5363,
       "missing": [
         "Sword of the Paruns"
       ]
@@ -691,7 +691,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5271,
+      "popularity": 5284,
       "missing": [
         "Village Bell-Ringer"
       ]
@@ -724,7 +724,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 4260,
+      "popularity": 4265,
       "missing": [
         "Staff of Domination"
       ]
@@ -753,7 +753,7 @@
       "mana": "{1}{G}",
       "bracket": "S",
       "legal": true,
-      "popularity": 2596,
+      "popularity": 2599,
       "missing": [
         "Enduring Scalelord"
       ]
@@ -788,7 +788,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2461,
+      "popularity": 2464,
       "missing": [
         "Lightning Greaves"
       ]
@@ -818,7 +818,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 1980,
+      "popularity": 1978,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
       ]
@@ -853,7 +853,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1964,
+      "popularity": 1972,
       "missing": [
         "Hollowhenge Overlord"
       ]
@@ -889,7 +889,7 @@
       "mana": "{2}{C}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1903,
+      "popularity": 1905,
       "missing": [
         "Eldrazi Displacer"
       ]
@@ -952,7 +952,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1656,
+      "popularity": 1660,
       "missing": [
         "Sword of the Paruns"
       ]
@@ -985,7 +985,7 @@
       "mana": "{3}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1603,
+      "popularity": 1606,
       "missing": []
     },
     {
@@ -1019,7 +1019,7 @@
       "mana": "{2}{C}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1531,
+      "popularity": 1533,
       "missing": [
         "Eldrazi Displacer"
       ]
@@ -1050,7 +1050,7 @@
       "mana": "{2} at most",
       "bracket": "R",
       "legal": true,
-      "popularity": 1493,
+      "popularity": 1497,
       "missing": [
         "Umbral Mantle"
       ]
@@ -1086,7 +1086,7 @@
       "mana": "{2}{C}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1176,
+      "popularity": 1181,
       "missing": [
         "Eldrazi Displacer"
       ]
@@ -1113,7 +1113,7 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1115,
+      "popularity": 1114,
       "missing": [
         "Spawnsire of Ulamog"
       ]
@@ -1140,7 +1140,7 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1062,
+      "popularity": 1060,
       "missing": [
         "Spawnsire of Ulamog"
       ]
@@ -1176,7 +1176,7 @@
       "mana": "{2}{C}",
       "bracket": "E",
       "legal": true,
-      "popularity": 923,
+      "popularity": 928,
       "missing": [
         "Eldrazi Displacer"
       ]
@@ -1203,7 +1203,7 @@
       "mana": "{3}",
       "bracket": "E",
       "legal": true,
-      "popularity": 888,
+      "popularity": 890,
       "missing": [
         "Brood Monitor"
       ]
@@ -1263,7 +1263,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 466,
+      "popularity": 467,
       "missing": [
         "Sword of the Paruns"
       ]
@@ -1294,7 +1294,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 445,
+      "popularity": 444,
       "missing": [
         "Dionus, Elvish Archdruid"
       ]
@@ -1321,7 +1321,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 432,
+      "popularity": 433,
       "missing": [
         "Workhorse"
       ]
@@ -1387,7 +1387,7 @@
       "mana": "{3}{G}",
       "bracket": "E",
       "legal": true,
-      "popularity": 368,
+      "popularity": 370,
       "missing": [
         "Nykthos, Shrine to Nyx"
       ]
@@ -1417,7 +1417,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 264,
+      "popularity": 265,
       "missing": [
         "Gauntlets of Light"
       ]
@@ -1517,7 +1517,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 97,
+      "popularity": 99,
       "missing": [
         "Pili-Pala"
       ]
@@ -1553,7 +1553,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 93,
+      "popularity": 94,
       "missing": [
         "Anointed Procession"
       ]
@@ -1589,7 +1589,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 91,
+      "popularity": 92,
       "missing": [
         "Mondrak, Glory Dominus"
       ]
@@ -1625,7 +1625,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 80,
+      "popularity": 81,
       "missing": [
         "Anointed Procession"
       ]
@@ -1698,7 +1698,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 75,
+      "popularity": 76,
       "missing": [
         "Mondrak, Glory Dominus"
       ]
@@ -1734,7 +1734,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 58,
+      "popularity": 59,
       "missing": [
         "Ojer Taq, Deepest Foundation // Temple of Civilization"
       ]
@@ -1770,7 +1770,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 45,
+      "popularity": 46,
       "missing": [
         "Ojer Taq, Deepest Foundation // Temple of Civilization"
       ]
@@ -1835,7 +1835,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 32,
+      "popularity": 33,
       "missing": [
         "Primal Vigor"
       ]
@@ -1871,7 +1871,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 32,
+      "popularity": 33,
       "missing": [
         "Primal Vigor"
       ]
@@ -1907,7 +1907,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 31,
+      "popularity": 32,
       "missing": [
         "Exalted Sunborn"
       ]
@@ -1943,7 +1943,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 31,
+      "popularity": 32,
       "missing": [
         "Elspeth, Storm Slayer"
       ]
@@ -1979,7 +1979,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 28,
+      "popularity": 29,
       "missing": [
         "Exalted Sunborn"
       ]
@@ -2015,7 +2015,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 27,
+      "popularity": 28,
       "missing": [
         "Elspeth, Storm Slayer"
       ]

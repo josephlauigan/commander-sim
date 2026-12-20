@@ -19,13 +19,13 @@
 deck = "emiel"
 default = "plan"
 # card engines the tutors want once no line wants a card: the doublers, the commander's payoffs and the untap engine
-engines = ["Doubling Season", "Parallel Lives", "Cathars' Crusade", "Seedborn Muse"]
+engines = ["Doubling Season", "Parallel Lives", "Elesh Norn, Mother of Machines", "Cathars' Crusade", "Seedborn Muse"]
 
 [commander]
 prio = 90
 
 [[prio]]
-cards = ["Doubling Season", "Parallel Lives", "Emiel the Blessed", "Cathars' Crusade"]
+cards = ["Doubling Season", "Parallel Lives", "Elesh Norn, Mother of Machines", "Emiel the Blessed", "Cathars' Crusade"]
 value = 60
 
 # Win lines, best first (the tutors want the first missing piece of the closest line). All READINESS ONLY.
@@ -35,7 +35,9 @@ value = 60
 name = "Emiel + Eyeless Watcher or Kozilek's Predator + a token doubler"
 kind = "combo"
 spellbook = "108-2557-4499"
-pieces = [["Emiel the Blessed"], ["Eyeless Watcher", "Kozilek's Predator"], ["Doubling Season", "Parallel Lives"]]
+# 2026-12-20 (list change, not simulated): Elesh Norn, Mother of Machines joins the doubler group: the Watcher's or Predator's
+# enters trigger happens twice (four tokens), as with a token doubler. Spellbook does not list this variant (cards' text).
+pieces = [["Emiel the Blessed"], ["Eyeless Watcher", "Kozilek's Predator"], ["Doubling Season", "Parallel Lives", "Elesh Norn, Mother of Machines"]]
 
 # No-loop finish from the guide: Overwhelming Stampede once the board is wide. Craterhoof Behemoth (and Natural Order) has no
 # line: a line's `when` does not gate the tutors, so a Craterhoof line would make Natural Order put it onto a small board;
@@ -49,13 +51,13 @@ when = ["creatures>=5"]
 # What the tutors fetch. The doublers first (they make the Watcher and Predator loop pay), then the loop pieces once Emiel
 # is out, then the finisher once the board is wide.
 [[wish]]
-cards = ["Doubling Season", "Parallel Lives"]
+cards = ["Elesh Norn, Mother of Machines", "Doubling Season", "Parallel Lives"]
 when = ["lands+rocks>=4"]
 score = 85
 
 [[wish]]
 cards = ["Kozilek's Predator", "Eyeless Watcher"]
-when = ["commander-out & (out:Doubling Season | out:Parallel Lives)"]
+when = ["commander-out & (out:Doubling Season | out:Parallel Lives | out:Elesh Norn, Mother of Machines)"]
 score = 88
 
 [[wish]]

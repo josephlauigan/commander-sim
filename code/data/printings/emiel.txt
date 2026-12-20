@@ -20,6 +20,7 @@
 1 Dragonlord Dromoka (2x2) 376
 1 Eladamri's Call (a25) 203
 1 Eldritch Evolution (inr) 195
+1 Elesh Norn, Mother of Machines (one) 416
 1 Elspeth, Sun's Champion (blc) 97
 1 Elven Chorus (hoc) 26
 1 Elvish Archdruid (m12) 172
@@ -32,7 +33,6 @@
 1 Eyeless Watcher (bfz) 166
 1 Fabled Passage (soc) 130
 1 Faeburrow Elder (eld) 380
-1 Final Showdown (otj) 11
 1 Finale of Devastation (cmm) 289
 11 Forest (3ed) 305
 1 Fyndhorn Elves (fdc) 204
