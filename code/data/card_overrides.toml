@@ -5056,8 +5056,7 @@ status = "Full"
 note = "a +1/+1 counter, lifelink and indestructible until end of turn: the AI casts it to save Y'shtola or another key creature from destruction or damage"
 
 ["Talisman of Conviction"]
-add_tags = ["pain"]
-pool_add_tags = ["rock=1:RW"]
+add_tags = ["pain", "rock=1:RW"]  # in JD's decks too (Zirda): the autotag sees only {T}: Add {C}
 status = "Full"
 note = "{T}: {C}, or one of its colours for 1 damage"
 
