@@ -12,7 +12,7 @@ The deck's living list of strengths and weaknesses and what was tested.
 - **Job lost / cost:** one Swamp; Lake cannot enter without a Swamp out, and each use costs a land, shrinking Cabal Coffers and Crypt Ghast.
 - **Swap checks:** `legal` in Commander, colour identity B; a basic Swamp was in the list.
 - **Ownership:** `[deck.mikaeus]`: Lake of the Dead `have` (JD's copy); printing `1 Lake of the Dead (all) 140` (Alliances, its only paper printing; Reserved List).
-- **Engine facts (after the verdict; not a reason for or against):** Lake of the Dead is Partial (land utility ignored: its enters replacement and sacrifice ability are not modelled); it goes to JD's below-Full list.
+- **Engine facts (after the verdict; not a reason for or against):** Lake of the Dead is Partial. The compiled record read it as a land that taps for {B}{B}{B}{B} every turn at no cost (`amt=4`; caught by `adv_arzakon_mana2`); a `card_overrides.toml` entry (JD's yes, 2026-12-19) makes it tap for {B} only. Not modelled: the {T}, sacrifice a Swamp: {B}{B}{B}{B} burst and the enters replacement (sacrifice a Swamp, or it goes to the graveyard). Proposed limit MKL-lake, open for JD (not accepted), left for the engine work; sims understate the card until then. It goes to JD's below-Full list.
 - **KB:** `cardgen find --name "Lake of the Dead" --full`; `find --in-deck KEY --type Swamp --count` and `--type Land --count` for bontu (now mikaeus), noctis, lurrus, tymna_esior, arzakon and scion; Scryfall prints search for the printing.
 
 ## 2026-12-19: deck key rename

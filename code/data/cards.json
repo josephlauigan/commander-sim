@@ -78731,7 +78731,6 @@
    "generic": 0,
    "pips": "",
    "tags": {
-    "amt": "4",
     "c": "B"
    },
    "pow": 0,
@@ -78745,10 +78744,8 @@
    "ward": 0,
    "identity": "B",
    "game_changer": false,
-   "source": "scryfall",
-   "unparsed": [
-    "If ~ would enter, sacrifice a Swamp instead. If you do, put ~ onto the battlefield. If you don't, put it into its owner's graveyard."
-   ],
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 0,
     "land": true,
