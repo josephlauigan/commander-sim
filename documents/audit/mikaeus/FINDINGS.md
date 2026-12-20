@@ -2,7 +2,18 @@
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/mikaeus_aristocrats.md`, registered 2026-12-11 (the four-deck reshuffle; JD's list). Commander (Mikaeus, the Unhallowed since 2026-12-19; Bontu the Glorified from 2026-12-11 later to 2026-12-19, now in the 99; Mikaeus before that) plus 99: 33 lands (23 Swamp), eight Game Changers (Demonic Tutor, Vampiric Tutor, Imperial Seal, Necropotence, Mana Vault, Chrome Mox, Ancient Tomb, Bolas's Citadel). Bracket 4. **Tiers:** t4 and t5 (`code/data/my_decks.toml`; no ban waiver: Recurring Nightmare left the list on 2026-12-11). **Ownership:** `code/data/ownership.toml` section `[deck.mikaeus]`, confirmed 2026-12-11; 23 cards are proxies (Feign Death's status is provisional).
+**List:** `decklists/JD/mikaeus_aristocrats.md`, registered 2026-12-11 (the four-deck reshuffle; JD's list). Commander (Mikaeus, the Unhallowed since 2026-12-19; Bontu the Glorified from 2026-12-11 later to 2026-12-19, now in the 99; Mikaeus before that) plus 99: 33 lands (22 Swamp and Lake of the Dead), eight Game Changers (Demonic Tutor, Vampiric Tutor, Imperial Seal, Necropotence, Mana Vault, Chrome Mox, Ancient Tomb, Bolas's Citadel). Bracket 4. **Tiers:** t4 and t5 (`code/data/my_decks.toml`; no ban waiver: Recurring Nightmare left the list on 2026-12-11). **Ownership:** `code/data/ownership.toml` section `[deck.mikaeus]`, confirmed 2026-12-11; 23 cards are proxies (Feign Death's status is provisional).
+
+## 2026-12-19 (latest): Swamp => Lake of the Dead (JD's choice; list change only, NOT simulated)
+
+- **Why:** JD asked which deck should take his Lake of the Dead; Opus's paper read (KB: `find --in-deck KEY --type Swamp` and `--type Land` for every deck with B in its identity): this deck, with 23 basic Swamps, Urborg, Cabal Coffers and Crypt Ghast and a mono-black curve, against Lurrus (11 Swamps, Bracket 3) and Noctis (7) next. JD: "yes, I own it. lets do that swap".
+- **Pair (slot for slot, land for land):** a basic Swamp => Lake of the Dead (land; "If this land would enter, sacrifice a Swamp instead. If you do, put this land onto the battlefield. If you don't, put it into its owner's graveyard. {T}: Add {B}. {T}, Sacrifice a Swamp: Add {B}{B}{B}{B}."). Lands 33 (33), black sources unchanged, basic Swamps 22 (23).
+- **Job gained:** a burst of four black mana for one Swamp: tapping a Swamp and then sacrificing it gives 5 mana from 2 lands, so Mikaeus on turn 3 with Sol Ring or Dark Ritual, or a recast after removal.
+- **Job lost / cost:** one Swamp; Lake cannot enter without a Swamp out, and each use costs a land, shrinking Cabal Coffers and Crypt Ghast.
+- **Swap checks:** `legal` in Commander, colour identity B; a basic Swamp was in the list.
+- **Ownership:** `[deck.mikaeus]`: Lake of the Dead `have` (JD's copy); printing `1 Lake of the Dead (all) 140` (Alliances, its only paper printing; Reserved List).
+- **Engine facts (after the verdict; not a reason for or against):** Lake of the Dead is Partial (land utility ignored: its enters replacement and sacrifice ability are not modelled); it goes to JD's below-Full list.
+- **KB:** `cardgen find --name "Lake of the Dead" --full`; `find --in-deck KEY --type Swamp --count` and `--type Land --count` for bontu (now mikaeus), noctis, lurrus, tymna_esior, arzakon and scion; Scryfall prints search for the printing.
 
 ## 2026-12-19: deck key rename
 

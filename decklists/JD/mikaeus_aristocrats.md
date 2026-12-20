@@ -80,7 +80,7 @@ A mono-black Bracket 4 deck: cheap bodies and sacrifice outlets feed a wall of d
 ### Game plan
 
 - **Turns 1-2:** Sol Ring or Chrome Mox with a black card; a cheap body (Gravecrawler, Bitterblossom, Skeleton) and the outlet (Viscera Seer, Carrion Feeder). Dark Ritual, Vampiric Tutor or Imperial Seal only when the follow-up is in hand.
-- **Turn 3:** Bontu the Glorified if drawn (keep {1}{B} open once the board has a body to feed it), Plague Belcher (its counters on itself or a body that is about to die); Dark Confidant or Necropotence if life allows; Priest of Gix and a second three-drop in the same main phase; Pawn of Ulamog before the outlet.
+- **Turn 3:** with Lake of the Dead and a second Swamp, Mikaeus off Sol Ring or Dark Ritual (tap the Swamp, then sacrifice it to Lake); otherwise Bontu the Glorified if drawn (keep {1}{B} open once the board has a body to feed it), Plague Belcher (its counters on itself or a body that is about to die); Dark Confidant or Necropotence if life allows; Priest of Gix and a second three-drop in the same main phase; Pawn of Ulamog before the outlet.
 - **Turns 4-5:** payoffs (Blood Artist, Zulaport Cutthroat, Falkenrath Noble, Mirkwood Bats) before the outlets use the fodder; a sweeper or edict-resistant outlet first if the table is a creature deck.
 - **Turns 5-6:** Mikaeus; with Yawgmoth, Putrid Goblin or Plague Belcher and a free outlet out he starts a loop the same turn. Cast the engine pieces before him when the table holds a sweeper.
 - **Order the triggers.** With Necropotence out, put its trigger on the stack first so it resolves last.
@@ -132,12 +132,13 @@ A mono-black Bracket 4 deck: cheap bodies and sacrifice outlets feed a wall of d
 
 ## Mana
 
-33 land slots: Ancient Tomb, Barren Moor, Cabal Coffers, Castle Locthwain, Geier Reach Sanitarium, Phyrexian Tower, Polluted Mire, Takenuma, Abandoned Mire, Urborg, Tomb of Yawgmoth, Volrath's Stronghold and 23 Swamp.
+33 land slots: Ancient Tomb, Barren Moor, Cabal Coffers, Castle Locthwain, Geier Reach Sanitarium, Lake of the Dead, Phyrexian Tower, Polluted Mire, Takenuma, Abandoned Mire, Urborg, Tomb of Yawgmoth, Volrath's Stronghold and 22 Swamp.
 
 - **Mono-black:** every coloured source makes {B}; Urborg makes every land a Swamp, and Cabal Coffers ({2}, {T}) and Crypt Ghast scale with Swamps.
 - **Tapped lands:** Barren Moor and Polluted Mire enter tapped and cycle; Castle Locthwain enters tapped unless we control a Swamp.
 - **Utility:** Takenuma (channel: mill three, return a creature or planeswalker), Volrath's Stronghold ({1}{B}, {T}: a creature card to the top of the library), Phyrexian Tower (sacrifice for {B}{B}), Geier Reach Sanitarium (each player loots) and Castle Locthwain (draw).
 - **Ancient Tomb** makes {C}{C} for 2 life; colourless mana pays generic costs only.
+- **Lake of the Dead** enters only by sacrificing a Swamp (otherwise it goes to the graveyard), so play it with a Swamp out; it taps for {B}, or {T} and sacrifice a Swamp for {B}{B}{B}{B}. Tap a Swamp for {B} first and then sacrifice that same Swamp to Lake: 5 mana from 2 lands, which is Mikaeus on turn 3 with Sol Ring or Dark Ritual, or a second Mikaeus after removal. Each use costs a land and shrinks Cabal Coffers and Crypt Ghast, so keep it for the turn that wins or recasts Mikaeus. With Urborg out Lake is itself a Swamp (Crypt Ghast adds {B} when it taps).
 
 ---
 
@@ -165,19 +166,19 @@ Bracket 4. Tell the table before the game:
 
 **Commander (1).** Mikaeus, the Unhallowed
 
-**Lands (33).** Ancient Tomb, Barren Moor, Cabal Coffers, Castle Locthwain, Geier Reach Sanitarium, Phyrexian Tower, Polluted Mire, Takenuma Abandoned Mire, Urborg Tomb of Yawgmoth, Volrath's Stronghold, 23 Swamp
-
-**Creatures (33, one an enchantment creature).** Bitterbloom Bearer, Blood Artist, Bloodletter of Aclazotz, Bloodline Keeper // Lord of Lineage, Bloodthirsty Conqueror, Bontu the Glorified, Carrion Feeder, Crypt Ghast, Dark Confidant, Enduring Tenacity, Falkenrath Noble, Gix Yawgmoth Praetor, Gravecrawler, Gray Merchant of Asphodel, Grim Servant, Hypnotic Specter, Jadar Ghoulcaller of Nephalia, K'rrik Son of Yawgmoth, Marauding Blight-Priest, Mirkwood Bats, Pawn of Ulamog, Pitiless Plunderer, Plague Belcher, Priest of Gix, Priest of Yawgmoth, Putrid Goblin, Ravenous Chupacabra, Reassembling Skeleton, Sheoldred the Apocalypse, Viscera Seer, Vito Thorn of the Dusk Rose, Yawgmoth Thran Physician, Zulaport Cutthroat
+**Lands (33).** Ancient Tomb, Barren Moor, Cabal Coffers, Castle Locthwain, Geier Reach Sanitarium, Lake of the Dead, Phyrexian Tower, Polluted Mire, Takenuma Abandoned Mire, Urborg Tomb of Yawgmoth, Volrath's Stronghold, 22 Swamp
 
 **Planeswalkers (2).** Liliana the Last Hope, Sorin Imperious Bloodlord
-
-**Enchantments (8, noncreature).** Bastion of Remembrance, Bitterblossom, Exquisite Blood, Infernal Tribute, Necropotence, Phyrexian Arena, Sanguine Bond, Tombstone Stairwell
 
 **Artifacts (10).** Ashnod's Altar, Bolas's Citadel, Chrome Mox, Jet Medallion, Mana Vault, Nim Deathmantle, Phyrexian Altar, Skullclamp, Sol Ring, The Soul Stone
 
 **Sorceries (8).** Bone Shards, Demonic Tutor, Diabolic Intent, Feed the Swarm, Grim Tutor, Imperial Seal, Lash of the Balrog, Profane Tutor
 
 **Instants (5).** Bitter Triumph, Corpse Dance, Dark Ritual, Overkill, Vampiric Tutor
+
+**Creatures (33).** Bitterbloom Bearer, Blood Artist, Bloodletter of Aclazotz, Bloodline Keeper // Lord of Lineage, Bloodthirsty Conqueror, Bontu the Glorified, Carrion Feeder, Crypt Ghast, Dark Confidant, Enduring Tenacity, Falkenrath Noble, Gix Yawgmoth Praetor, Gravecrawler, Gray Merchant of Asphodel, Grim Servant, Hypnotic Specter, Jadar Ghoulcaller of Nephalia, K'rrik Son of Yawgmoth, Marauding Blight-Priest, Mirkwood Bats, Pawn of Ulamog, Pitiless Plunderer, Plague Belcher, Priest of Gix, Priest of Yawgmoth, Putrid Goblin, Ravenous Chupacabra, Reassembling Skeleton, Sheoldred the Apocalypse, Viscera Seer, Vito Thorn of the Dusk Rose, Yawgmoth Thran Physician, Zulaport Cutthroat
+
+**Enchantments (8).** Bastion of Remembrance, Bitterblossom, Exquisite Blood, Infernal Tribute, Necropotence, Phyrexian Arena, Sanguine Bond, Tombstone Stairwell
 
 ## Import list (100)
 
@@ -222,6 +223,7 @@ Bracket 4. Tell the table before the game:
 1 Jadar, Ghoulcaller of Nephalia
 1 Jet Medallion
 1 K'rrik, Son of Yawgmoth
+1 Lake of the Dead
 1 Lash of the Balrog
 1 Liliana, the Last Hope
 1 Mana Vault
@@ -259,5 +261,5 @@ Bracket 4. Tell the table before the game:
 1 Volrath's Stronghold
 1 Yawgmoth, Thran Physician
 1 Zulaport Cutthroat
-23 Swamp
+22 Swamp
 ```
