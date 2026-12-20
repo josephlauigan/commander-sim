@@ -86,7 +86,7 @@ One three-card loop with Emiel, a no-loop line with the finishers, and the fair 
 
 - ⚠️ **The mana is colourless.** It cannot pay Emiel's {G/W}, Craterhoof's {G}{G}{G} or Gavony Township. It pays Genesis Hydra's {X}, Wildwood Scourge's {X}, Emiel's {3} and Overwhelming Stampede's generic cost.
 - ⚠️ **Without a doubler the loop loses {1} each time and ends:** do not start it.
-- With Elven Chorus out (every creature taps for mana of any colour) the same loop can make coloured mana: Emiel, Elven Chorus, a creature that makes two or more tokens when it enters and a haste source (Craterhoof Behemoth, or Finale of Devastation for X of 10 or more) is the four-card line Commander Spellbook describes by category (see "Bracket and Rule 0").
+- Elven Chorus is not a loop piece in this list. Commander Spellbook's four-card line (Emiel, Elven Chorus, a creature that makes two or more tokens when it enters, and a haste source) needs haste that keeps reaching the new tokens each time, a static effect, and the deck has none: Craterhoof Behemoth has haste itself but gives the other creatures only trample and +X/+X, and Finale of Devastation's haste reaches only the creatures on the battlefield as it resolves (see "Bracket and Rule 0").
 
 #### Without a loop
 
@@ -215,7 +215,7 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 
 - **Game Changers:** three, Natural Order, Seedborn Muse and Worldly Tutor; none is Permanent Fast Mana. (Aura Shards, Enlightened Tutor and Teferi's Protection left the list for the cap.)
 - **No two-card combo.** Commander Spellbook (refetched for this list, the file `code/data/spellbook/emiel.json` is stamped 2026-12-20, UTC) lists four included combos, each of three cards with the commander: Emiel plus Eyeless Watcher or Kozilek's Predator plus Parallel Lives or Doubling Season, making infinite colourless mana and creature tokens. The two-card combos of the earlier list (Emiel with Village Bell-Ringer, Emiel with Dionus) left with those cards.
-- **Elven Chorus adds a four-card combination** (Commander Spellbook lists it with categories for the other pieces): Emiel, Elven Chorus, a creature that makes two or more tokens when it enters (Eyeless Watcher, Kozilek's Predator, Avenger of Zendikar) and a haste source (Craterhoof Behemoth, Finale of Devastation for X of 10 or more) make infinite mana of any colour and hasty tokens.
+- **Elven Chorus: a four-card combination this list cannot assemble.** Commander Spellbook lists Emiel, Elven Chorus, a creature that makes two or more tokens when it enters (Eyeless Watcher, Kozilek's Predator, Avenger of Zendikar) and a haste source as infinite mana of any colour. The haste must reach each new token, which needs a static haste effect; the deck has none (Craterhoof Behemoth gives the others trample and +X/+X, not haste; Finale of Devastation's haste reaches only the creatures there as it resolves). It is not a two-card combination in any case.
 - **How it wins:** with Craterhoof Behemoth, Finale of Devastation or Overwhelming Stampede, after the loop or on a wide board.
 - **Sweepers:** Ultima and Final Showdown's destroy-all mode are the only ones, cast only when behind or with protection.
 - **Not in the deck:** extra turns and mass land destruction. Six tutors and Birthing Pod, all of them finding creatures (see "At a glance").
