@@ -1022,7 +1022,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
     ),
     (
         "arzakon: Necropotence (Discard)",
-        "no choice: Necropotence's mandatory discard trigger exiles the discarded card; a person orders it against their other discard triggers through the trigger-order prompt (tests/cards_gix_discard.rs), as in the Bontu deck",
+        "no choice: Necropotence's mandatory discard trigger exiles the discarded card; a person orders it against their other discard triggers through the trigger-order prompt (tests/cards_gix_discard.rs), as in the Mikaeus deck",
     ),
     (
         "emiel: Tireless Tracker (SacOwn)",

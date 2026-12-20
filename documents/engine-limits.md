@@ -669,7 +669,7 @@ scion (3), karn_reforged (8), gix (6):
   (Full). Source: `cardgen audit --mine`.
 - CM-varragoth - Varragoth, Bloodsky Sire (Partial): body only; Boast is not built. Decks: lurrus (in for Diabolic Tutor 2026-12-11 later; it was in the retired gix box). Status: open; plan item 3a. Source:
   documents/audit/gix/FINDINGS.md:235.
-- CM-monument - Eldrazi Monument (Approximate): the AI numbers are provisional; see MON-M. Decks: mikaeus and molecule_man (gix is a retired seat; moved from emet_selch 2026-12-06). Status: accepted by JD
+- CM-monument - Eldrazi Monument (Approximate): the AI numbers are provisional; see MON-M. Decks: molecule_man (gix is a retired seat; moved from emet_selch 2026-12-06; it left the mikaeus deck on 2026-12-19). Status: accepted by JD
   2026-12-01 for the Gix list; carried over to the Bontu and Ulamog lists by JD 2026-12-12. Source: `cardgen audit --mine`.
 - CM-konrad - Syr Konrad, the Grim (Approximate): the "creature card leaves your graveyard" clause is not modelled, so undying returns,
   Liliana's exhaust, Rewrite Regrets and Sauron's attack ping nothing (in the Gix deck the misses are undying returns, Liliana, the Last Hope's -2 and Reassembling Skeleton's return). Decks: lurrus (in the list since 2026-12-12, when it was the Noctis list; he left gix 2026-12-09, for Recurring Nightmare; moved from emet_selch 2026-12-06); he is still in the pool decks teysa-orzhov-aristocrats (t1), meren-golgari-recursion (t2), korvold-jund-sacrifice (t3) and tergrid-mono-black-disruption (t3), none in the tiers of gix (t4-t5), and in the t3 pool that sheoldred and emet_selch face. Status: accepted by JD 2026-12-02 (LIL-L L4); carried over to the Noctis list by JD 2026-12-12.
