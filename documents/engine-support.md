@@ -203,7 +203,7 @@ Deck document: `decklists/JD/emiel_tokens.md`.
 
 ### Header row
 
-- deck key `emiel` (tiers t4 and t5, Bracket 4; key `trostani` until 2026-12-08); plan file `code/data/plans/emiel.toml`; findings in `documents/audit/emiel/FINDINGS.md`, history in `decklists/CHANGELOG.md`
+- deck key `emiel` (tiers t3 and t4, Bracket 3 since 2026-12-19, t4-t5 and Bracket 4 before; key `trostani` until 2026-12-08); plan file `code/data/plans/emiel.toml`; findings in `documents/audit/emiel/FINDINGS.md`, history in `decklists/CHANGELOG.md`
 
 ### Section "What the simulator cannot do yet"
 
