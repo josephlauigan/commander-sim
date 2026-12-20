@@ -16,7 +16,6 @@
 1 Cut Down (dmu) 432
 1 Damnation (2x2) 353
 1 Deadly Dispute (sld) 2091
-1 Defiling Daemogoth (soc) 25
 1 Diabolic Tutor (sld) 1592
 1 Dimir Signet (rav) 260
 1 Dismember (tsr) 322
@@ -30,12 +29,11 @@
 1 Fatal Push (fca) 9
 1 Feed the Swarm (soa) 29
 1 Forbidden Alchemy (isd) 55
+1 Gandalf the White (ltr) 442
 1 Geist of Saint Thalia (fra) 299
-1 Gitaxian Probe (plst) NPH-35
 1 Glacial Fortress (msc) 248
 1 Gold-Forged Thopteryx (mat) 31
 1 Hallowed Fountain (trk) 286
-1 Hangarback Walker (soc) 348
 1 Ichor Wellspring (fdc) 265
 1 Imotekh the Stormlord (40k) 169
 1 Impulse (vis) 34
@@ -43,7 +41,6 @@
 1 Jidoor, Aristocratic Capital // Overture (fin) 284
 1 Lunar Insight (fdn) 46
 1 Mana Confluence (sld) 1012a
-1 Mana Drain (2x2) 348
 1 Marauding Blight-Priest (znr) 112
 1 Meteor Golem (sld) 285
 1 Mindbreak Trap (mar) 11
@@ -76,12 +73,12 @@
 1 Swords to Plowshares (ice) 54
 1 Talisman of Dominance (mic) 164
 1 Talisman of Progress (trc) 508
+1 The Theorist, Jace Beleren (fra) 363
 1 Thopter Foundry (plst) ARB-133
 1 Toxic Deluge (2xm) 345
 1 Treno, Dark City (fin) 290
 1 Underground River (wc98) bs362
 1 Unearth (ulg) 72
 1 Unmarked Grave (mh2) 106
-1 Vohar, Vodalian Desecrator (dmu) 226
 1 Watery Grave (rvr) 301
 1 Yawgmoth's Will (usg) 171

@@ -100,8 +100,8 @@ the same opponents and draws.
 | --- | --- |
 | zirda | t4-t5 |
 | tymna_esior | t5-t6 |
-| lurrus, noctis | t3-t4 |
-| molecule_man, karn_reforged, emiel, mikaeus, arzakon | t4-t5 |
+| lurrus, noctis, emiel | t3-t4 |
+| molecule_man, karn_reforged, mikaeus, arzakon | t4-t5 |
 
 ## The realism loop
 

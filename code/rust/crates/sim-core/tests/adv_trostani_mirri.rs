@@ -370,12 +370,10 @@ fn line_free_plan_loads_and_tutors_only_request_cards_still_in_the_deck() {
         .chain(loaded.lines.iter().flat_map(|(gs, _)| gs.iter().flatten().map(String::as_str)))
         .collect();
     for want in [
-        "Village Bell-Ringer",
         "Eyeless Watcher",
         "Kozilek's Predator",
         "Doubling Season",
         "Parallel Lives",
-        "Dionus, Elvish Archdruid",
         "Craterhoof Behemoth",
     ] {
         assert!(wished.contains(want), "a wish row names {want}");
@@ -443,11 +441,11 @@ fn creature_tutor_shuffles_itself_back_after_finding_a_creature() {
     assert!(!g.player(P0).gy.contains(&c));
 }
 
-/// the live deck has no combo lines for its three infinite lines (EM-L6): when the engine gets them this test is replaced
+/// the live deck has no combo lines for its infinite line (EM-L6): when the engine gets them this test is replaced
 #[test]
 fn emiel_loop_pieces_have_no_combo_lines_yet() {
     let mut g = live_position();
-    for name in ["Emiel the Blessed", "Village Bell-Ringer", "Eyeless Watcher", "Doubling Season", "Dionus, Elvish Archdruid"] {
+    for name in ["Emiel the Blessed", "Eyeless Watcher", "Kozilek's Predator", "Doubling Season", "Parallel Lives"] {
         perm(&mut g, P0, name);
     }
     assert!(sim_core::impls::combos::deck_combos(&g, P0).is_empty());
@@ -468,7 +466,7 @@ fn retained_engines_do_not_activate_the_removed_combo_lines() {
 
 #[test]
 fn bounded_full_ai_turns_against_each_matched_tier_do_not_panic_or_break_zones() {
-    for tier in ["t4", "t5"] {
+    for tier in ["t3", "t4"] {
         assert!(deck("emiel").tiers.iter().any(|t| t == tier));
         let opponents: Vec<_> = decks().iter().filter(|d| d.tier.as_deref() == Some(tier)).take(3).collect();
         assert_eq!(opponents.len(), 3);
@@ -583,23 +581,24 @@ fn guide_import_types_packages_fixture_and_export_agree() {
         .collect();
     for (heading, count) in [
         ("Ramp", 16),
-        ("Loop pieces", 4),
+        ("Loop pieces", 2),
+        ("Blink creatures", 3),
         ("Token engines", 4),
         ("Finishers", 6),
-        ("Tutors", 8),
-        ("Value and bodies", 10),
-        ("Removal", 6),
+        ("Tutors", 7),
+        ("Value and bodies", 11),
+        ("Removal", 5),
         ("Protection", 9),
         ("Land engine", 1),
     ] {
         assert!(packages.contains(&(heading, count)), "{heading} ({count})");
     }
     assert_eq!(packages.iter().map(|p| p.1).sum::<usize>(), 64);
-    // the pieces of the three infinite lines are in the 99 and the guide says Bracket 4
-    for piece in ["Village Bell-Ringer", "Eyeless Watcher", "Kozilek's Predator", "Dionus, Elvish Archdruid"] {
+    // the pieces of the one three-card infinite line are in the 99 and the guide says Bracket 3
+    for piece in ["Eyeless Watcher", "Kozilek's Predator", "Doubling Season", "Parallel Lives"] {
         assert!(exported.iter().any(|n| n == piece), "{piece} is in the deck");
     }
-    assert!(guide.contains("Bracket 4"));
+    assert!(guide.contains("Bracket 3"));
     for stale in ["Bracket 2", "35 lands", "Hardened Scales"] {
         assert!(!guide.contains(stale), "stale text: {stale}");
     }
@@ -610,7 +609,7 @@ fn guide_import_types_packages_fixture_and_export_agree() {
     let creatures =
         exported.iter().filter(|n| cache[n.to_lowercase()]["type_line"].as_str().unwrap().contains("Creature")).count();
     let walkers = exported.iter().filter(|n| db.get(db.id(n).unwrap()).types.has(Types::PLANESWALKER)).count();
-    assert_eq!((creatures, walkers), (34, 1), "34 creature cards (Emiel among them) and Elspeth");
+    assert_eq!((creatures, walkers), (36, 1), "36 creature cards (Emiel among them) and Elspeth");
     let normalize =
         |s: &str| s.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect::<String>();
     let mut typed = Vec::new();

@@ -76380,6 +76380,77 @@
    "spell_prio": false
   },
   {
+   "name": "Kitsa, Otterball Elite",
+   "types": "C",
+   "generic": 1,
+   "pips": "U",
+   "tags": {
+    "leg": true,
+    "wizard": true,
+    "pow": "1",
+    "tgh": "3",
+    "vig": true
+   },
+   "pow": 1,
+   "tgh": 3,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "activated",
+     "cost": {
+      "tap": true
+     },
+     "effects": [
+      {
+       "do": "draw",
+       "n": 1,
+       "who": "you"
+      },
+      {
+       "do": "discard",
+       "n": 1,
+       "who": "you"
+      }
+     ],
+     "sorcery": false,
+     "once": false
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [
+    "prowess",
+    "vigilance"
+   ],
+   "subtypes": [
+    "otter",
+    "wizard"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "U",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [
+    "{2}, {T}: Copy target instant or sorcery spell you control. You may choose new targets for the copy. Activate only if ~'s power is 3 or greater."
+   ],
+   "derived": {
+    "cmc": 2,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Kitsune Dawnblade",
    "types": "C",
    "generic": 4,

@@ -50,7 +50,7 @@ file = "JD/emiel_tokens.md"
 name = "Emiel"
 commander = "Emiel the Blessed"
 ident = "WG"
-tiers = ["t4", "t5"]
+tiers = ["t3", "t4"]
 
 [mikaeus]
 file = "JD/mikaeus_aristocrats.md"

@@ -1,68 +1,14 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-14",
+  "fetched": "2026-12-20",
   "deck": "emiel",
   "commanders": [
     "Emiel the Blessed"
   ],
-  "request_sha256": "010930ecd6c9260d31a4023217d478d7755e26af7bd1cd3ca13ed8158b1e5836",
+  "request_sha256": "9c6e6d57f789e49b9c40c8a4baea3936cc78bb24f695b9d73613110d7d679719",
   "identity": "GW",
   "included": [
-    {
-      "id": "2059-4499",
-      "cards": [
-        {
-          "name": "Village Bell-Ringer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite mana creatures you control can produce"
-      ],
-      "requires": [],
-      "prerequisites": "Creatures you control can tap to produce at least {4}.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 5239
-    },
-    {
-      "id": "4499-6111",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dionus, Elvish Archdruid",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite mana Elves you control can produce",
-        "Infinite untap of Elves you control",
-        "Infinite +1/+1 counters on certain creatures"
-      ],
-      "requires": [],
-      "prerequisites": "Elves you control can tap to produce at least {3}.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 446
-    },
     {
       "id": "108-2557-4499",
       "cards": [
@@ -94,7 +40,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 141
+      "popularity": 139
     },
     {
       "id": "2038-2557-4499",
@@ -127,7 +73,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 121
+      "popularity": 119
     },
     {
       "id": "108-4499-4772",
@@ -193,7 +139,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 82
+      "popularity": 80
     }
   ],
   "included_by_changing_commanders": [],
@@ -220,7 +166,7 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 57850,
+      "popularity": 58126,
       "missing": [
         "Felidar Guardian"
       ]
@@ -253,7 +199,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 38885,
+      "popularity": 39080,
       "missing": [
         "Staff of Domination"
       ]
@@ -286,9 +232,36 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 35255,
+      "popularity": 35400,
       "missing": [
         "Staff of Domination"
+      ]
+    },
+    {
+      "id": "3946-6850",
+      "cards": [
+        {
+          "name": "Glacial Chasm",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Icetill Explorer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control another land.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 26432,
+      "missing": [
+        "Glacial Chasm"
       ]
     },
     {
@@ -318,7 +291,7 @@
       "mana": "{2}{G} plus enough mana to animate the land",
       "bracket": "E",
       "legal": true,
-      "popularity": 24753,
+      "popularity": 24946,
       "missing": [
         "Springheart Nantuko"
       ]
@@ -349,7 +322,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 23217,
+      "popularity": 23327,
       "missing": [
         "Umbral Mantle"
       ]
@@ -380,7 +353,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 20239,
+      "popularity": 20318,
       "missing": [
         "Umbral Mantle"
       ]
@@ -412,7 +385,7 @@
       "mana": "{2}{G} plus enough mana to animate the land",
       "bracket": "E",
       "legal": true,
-      "popularity": 19811,
+      "popularity": 19945,
       "missing": [
         "Springheart Nantuko"
       ]
@@ -445,7 +418,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 15614,
+      "popularity": 15823,
       "missing": [
         "Staff of Domination"
       ]
@@ -476,7 +449,7 @@
       "mana": "{1}{G}",
       "bracket": "S",
       "legal": true,
-      "popularity": 12226,
+      "popularity": 12268,
       "missing": [
         "Basking Broodscale"
       ]
@@ -512,7 +485,7 @@
       "mana": "{1}{G}",
       "bracket": "P",
       "legal": true,
-      "popularity": 10788,
+      "popularity": 10935,
       "missing": [
         "Gaea's Cradle"
       ]
@@ -539,7 +512,7 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 10459,
+      "popularity": 10572,
       "missing": [
         "Icewind Stalwart"
       ]
@@ -569,7 +542,7 @@
       "mana": "{2}{G}",
       "bracket": "R",
       "legal": true,
-      "popularity": 9923,
+      "popularity": 9946,
       "missing": [
         "Scurry Oak"
       ]
@@ -599,7 +572,7 @@
       "mana": "{8}{W}{W}",
       "bracket": "C",
       "legal": true,
-      "popularity": 6075,
+      "popularity": 6124,
       "missing": [
         "Storm Herd"
       ]
@@ -629,38 +602,9 @@
       "mana": "{3}{G}{G}",
       "bracket": "R",
       "legal": true,
-      "popularity": 6064,
+      "popularity": 6081,
       "missing": [
         "Herd Baloth"
-      ]
-    },
-    {
-      "id": "847-2059",
-      "cards": [
-        {
-          "name": "Gilraen, Dúnedain Protector",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Village Bell-Ringer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite mana creatures you control can produce"
-      ],
-      "requires": [],
-      "prerequisites": "Gilraen does not have summoning sickness.\nCreatures you control can tap to produce at least {2}.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 5996,
-      "missing": [
-        "Gilraen, Dúnedain Protector"
       ]
     },
     {
@@ -688,7 +632,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5732,
+      "popularity": 5764,
       "missing": [
         "Sword of the Paruns"
       ]
@@ -718,9 +662,38 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5321,
+      "popularity": 5355,
       "missing": [
         "Sword of the Paruns"
+      ]
+    },
+    {
+      "id": "2059-4499",
+      "cards": [
+        {
+          "name": "Village Bell-Ringer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Emiel the Blessed",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Creatures you control can tap to produce at least {4}.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 5271,
+      "missing": [
+        "Village Bell-Ringer"
       ]
     },
     {
@@ -751,40 +724,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 4210,
+      "popularity": 4260,
       "missing": [
         "Staff of Domination"
-      ]
-    },
-    {
-      "id": "215-6111",
-      "cards": [
-        {
-          "name": "Dionus, Elvish Archdruid",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Temur Sabertooth",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite mana Elves you control can produce",
-        "Infinite untap of Elves you control",
-        "Infinite +1/+1 counters on certain creatures"
-      ],
-      "requires": [],
-      "prerequisites": "Elves you control can tap to produce at least {4}{G}{G}.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 3679,
-      "missing": [
-        "Temur Sabertooth"
       ]
     },
     {
@@ -811,7 +753,7 @@
       "mana": "{1}{G}",
       "bracket": "S",
       "legal": true,
-      "popularity": 2590,
+      "popularity": 2596,
       "missing": [
         "Enduring Scalelord"
       ]
@@ -846,38 +788,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2426,
+      "popularity": 2461,
       "missing": [
         "Lightning Greaves"
-      ]
-    },
-    {
-      "id": "215-2059",
-      "cards": [
-        {
-          "name": "Village Bell-Ringer",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Temur Sabertooth",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite mana creatures you control can produce"
-      ],
-      "requires": [],
-      "prerequisites": "Creatures you control can tap to produce at least {3}{G}{W}.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 2198,
-      "missing": [
-        "Temur Sabertooth"
       ]
     },
     {
@@ -905,7 +818,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 1969,
+      "popularity": 1980,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
       ]
@@ -940,7 +853,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1933,
+      "popularity": 1964,
       "missing": [
         "Hollowhenge Overlord"
       ]
@@ -976,7 +889,7 @@
       "mana": "{2}{C}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1900,
+      "popularity": 1903,
       "missing": [
         "Eldrazi Displacer"
       ]
@@ -1009,7 +922,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 1751,
+      "popularity": 1784,
       "missing": [
         "Staff of Domination"
       ]
@@ -1039,7 +952,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1639,
+      "popularity": 1656,
       "missing": [
         "Sword of the Paruns"
       ]
@@ -1072,7 +985,7 @@
       "mana": "{3}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1594,
+      "popularity": 1603,
       "missing": []
     },
     {
@@ -1106,38 +1019,9 @@
       "mana": "{2}{C}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1524,
+      "popularity": 1531,
       "missing": [
         "Eldrazi Displacer"
-      ]
-    },
-    {
-      "id": "1328-5141",
-      "cards": [
-        {
-          "name": "Teferi's Protection",
-          "zones": [
-            "E"
-          ]
-        },
-        {
-          "name": "Spellbinder",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Your life total can't change during your opponents' turns"
-      ],
-      "requires": [],
-      "prerequisites": "Spellbinder attached to a creature that can attack this turn and that cannot be blocked and killed by an opponent.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 1507,
-      "missing": [
-        "Spellbinder"
       ]
     },
     {
@@ -1166,7 +1050,7 @@
       "mana": "{2} at most",
       "bracket": "R",
       "legal": true,
-      "popularity": 1467,
+      "popularity": 1493,
       "missing": [
         "Umbral Mantle"
       ]
@@ -1202,7 +1086,7 @@
       "mana": "{2}{C}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1174,
+      "popularity": 1176,
       "missing": [
         "Eldrazi Displacer"
       ]
@@ -1256,7 +1140,7 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1060,
+      "popularity": 1062,
       "missing": [
         "Spawnsire of Ulamog"
       ]
@@ -1292,7 +1176,7 @@
       "mana": "{2}{C}",
       "bracket": "E",
       "legal": true,
-      "popularity": 926,
+      "popularity": 923,
       "missing": [
         "Eldrazi Displacer"
       ]
@@ -1319,101 +1203,9 @@
       "mana": "{3}",
       "bracket": "E",
       "legal": true,
-      "popularity": 883,
+      "popularity": 888,
       "missing": [
         "Brood Monitor"
-      ]
-    },
-    {
-      "id": "70-5141",
-      "cards": [
-        {
-          "name": "Balancing Act",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Teferi's Protection",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4}{W}{W}{W}",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 808,
-      "missing": [
-        "Balancing Act"
-      ]
-    },
-    {
-      "id": "1545-4499-8160",
-      "cards": [
-        {
-          "name": "Kwia Vigorbloom",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Trostani, Selesnya's Voice",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain",
-        "Infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 722,
-      "missing": [
-        "Kwia Vigorbloom"
-      ]
-    },
-    {
-      "id": "2059-4013",
-      "cards": [
-        {
-          "name": "Village Bell-Ringer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Eldrazi Displacer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite mana creatures you control can produce"
-      ],
-      "requires": [],
-      "prerequisites": "Creatures you control can tap to produce at least {3}{C}.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 587,
-      "missing": [
-        "Eldrazi Displacer"
       ]
     },
     {
@@ -1441,7 +1233,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 560,
+      "popularity": 562,
       "missing": [
         "Sword of the Paruns"
       ]
@@ -1471,39 +1263,40 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 458,
+      "popularity": 466,
       "missing": [
         "Sword of the Paruns"
       ]
     },
     {
-      "id": "1952-2059",
+      "id": "4499-6111",
       "cards": [
         {
-          "name": "Livio, Oathsworn Sentinel",
+          "name": "Emiel the Blessed",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Village Bell-Ringer",
+          "name": "Dionus, Elvish Archdruid",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite colored mana",
-        "Infinite colorless mana"
+        "Infinite mana Elves you control can produce",
+        "Infinite untap of Elves you control",
+        "Infinite +1/+1 counters on certain creatures"
       ],
       "requires": [],
-      "prerequisites": "Livio does not have summoning sickness.",
-      "mana": "{4}{W}{W} from creature sources",
+      "prerequisites": "Elves you control can tap to produce at least {3}.",
+      "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 446,
+      "popularity": 445,
       "missing": [
-        "Livio, Oathsworn Sentinel"
+        "Dionus, Elvish Archdruid"
       ]
     },
     {
@@ -1558,7 +1351,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 417,
+      "popularity": 419,
       "missing": [
         "Gauntlets of Light"
       ]
@@ -1594,7 +1387,7 @@
       "mana": "{3}{G}",
       "bracket": "E",
       "legal": true,
-      "popularity": 358,
+      "popularity": 368,
       "missing": [
         "Nykthos, Shrine to Nyx"
       ]
@@ -1624,7 +1417,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 259,
+      "popularity": 264,
       "missing": [
         "Gauntlets of Light"
       ]
@@ -1689,7 +1482,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 151,
+      "popularity": 152,
       "missing": [
         "Aerie Ouphes"
       ]
@@ -1724,45 +1517,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 93,
+      "popularity": 97,
       "missing": [
         "Pili-Pala"
-      ]
-    },
-    {
-      "id": "108-4365-4499",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Eyeless Watcher",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mondrak, Glory Dominus",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 93,
-      "missing": [
-        "Mondrak, Glory Dominus"
       ]
     },
     {
@@ -1802,6 +1559,42 @@
       ]
     },
     {
+      "id": "108-4365-4499",
+      "cards": [
+        {
+          "name": "Emiel the Blessed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Eyeless Watcher",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mondrak, Glory Dominus",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 91,
+      "missing": [
+        "Mondrak, Glory Dominus"
+      ]
+    },
+    {
       "id": "1308-2038-4499",
       "cards": [
         {
@@ -1838,42 +1631,6 @@
       ]
     },
     {
-      "id": "2038-4365-4499",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Kozilek's Predator",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mondrak, Glory Dominus",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 77,
-      "missing": [
-        "Mondrak, Glory Dominus"
-      ]
-    },
-    {
       "id": "145-4499-7008",
       "cards": [
         {
@@ -1905,9 +1662,45 @@
       "mana": "{1}{G}",
       "bracket": "P",
       "legal": true,
-      "popularity": 74,
+      "popularity": 76,
       "missing": [
         "Serra's Sanctum"
+      ]
+    },
+    {
+      "id": "2038-4365-4499",
+      "cards": [
+        {
+          "name": "Emiel the Blessed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Kozilek's Predator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mondrak, Glory Dominus",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 75,
+      "missing": [
+        "Mondrak, Glory Dominus"
       ]
     },
     {
@@ -1941,7 +1734,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 61,
+      "popularity": 58,
       "missing": [
         "Ojer Taq, Deepest Foundation // Temple of Civilization"
       ]
@@ -1977,7 +1770,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 47,
+      "popularity": 45,
       "missing": [
         "Ojer Taq, Deepest Foundation // Temple of Civilization"
       ]
@@ -2042,45 +1835,9 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 33,
-      "missing": [
-        "Primal Vigor"
-      ]
-    },
-    {
-      "id": "108-4499-6441",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Eyeless Watcher",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Elspeth, Storm Slayer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
       "popularity": 32,
       "missing": [
-        "Elspeth, Storm Slayer"
+        "Primal Vigor"
       ]
     },
     {
@@ -2150,13 +1907,13 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 30,
+      "popularity": 31,
       "missing": [
         "Exalted Sunborn"
       ]
     },
     {
-      "id": "2038-4499-6441",
+      "id": "108-4499-6441",
       "cards": [
         {
           "name": "Emiel the Blessed",
@@ -2165,7 +1922,7 @@
           ]
         },
         {
-          "name": "Kozilek's Predator",
+          "name": "Eyeless Watcher",
           "zones": [
             "B"
           ]
@@ -2186,7 +1943,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 28,
+      "popularity": 31,
       "missing": [
         "Elspeth, Storm Slayer"
       ]
@@ -2222,9 +1979,45 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 27,
+      "popularity": 28,
       "missing": [
         "Exalted Sunborn"
+      ]
+    },
+    {
+      "id": "2038-4499-6441",
+      "cards": [
+        {
+          "name": "Emiel the Blessed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Kozilek's Predator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Elspeth, Storm Slayer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 27,
+      "missing": [
+        "Elspeth, Storm Slayer"
       ]
     },
     {

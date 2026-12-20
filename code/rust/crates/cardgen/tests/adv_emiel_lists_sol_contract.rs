@@ -58,6 +58,17 @@ const MIRRI_PAIRS: &[(&str, &str)] = &[("Trostani, Selesnya's Voice", "Mirri, We
 // JD's list change (2026-12-18, from his physical list): Vedalken Orrery => Icetill Explorer.
 const ICETILL_PAIRS: &[(&str, &str)] = &[("Vedalken Orrery", "Icetill Explorer")];
 
+// JD's Bracket 3 move (2026-12-19, list-only PR): seven pairs, applied last, after Icetill Explorer.
+const BRACKET3_PAIRS: &[(&str, &str)] = &[
+    ("Avacyn's Pilgrim", "Delighted Halfling"),
+    ("Flawless Maneuver", "Dragonlord Dromoka"),
+    ("Enlightened Tutor", "Privileged Position"),
+    ("Aura Shards", "Reclamation Sage"),
+    ("Teferi's Protection", "Clever Concealment"),
+    ("Dionus, Elvish Archdruid", "Wood Elves"),
+    ("Village Bell-Ringer", "Eternal Witness"),
+];
+
 // The approved baseline, frozen from 7824f7a8:data/decks.json, not the PR's retired copy or regenerated fixture.
 const BASELINE: &str = r#"Aetherflux Reservoir
 Akroma's Will
@@ -208,16 +219,20 @@ fn live_list_is_exactly_the_approved_pairs_placements_and_faster_package_and_com
         assert_eq!(expected.remove(out), Some(1), "Icetill cut {out}");
         assert_eq!(expected.insert(incoming, 1), None, "Icetill card {incoming}");
     }
+    for &(out, incoming) in BRACKET3_PAIRS {
+        assert_eq!(expected.remove(out), Some(1), "Bracket 3 cut {out}");
+        assert_eq!(expected.insert(incoming, 1), None, "Bracket 3 card {incoming}");
+    }
     assert_eq!(counts(d.cards.iter().map(String::as_str)), expected);
     assert_eq!(d.cards.len(), 100);
     assert_eq!(d.commander, "Emiel the Blessed");
-    assert_eq!(d.tiers, ["t4", "t5"]);
+    assert_eq!(d.tiers, ["t3", "t4"]);
 }
 
 #[test]
 fn incoming_cards_are_legal_in_wg_and_only_basics_repeat() {
     let c = cache();
-    for &(_, name) in PAIRS.iter().chain(PLACEMENTS).chain(FASTER_PAIRS).chain(MIRRI_PAIRS) {
+    for &(_, name) in PAIRS.iter().chain(PLACEMENTS).chain(FASTER_PAIRS).chain(MIRRI_PAIRS).chain(BRACKET3_PAIRS) {
         let r = &c[name.to_lowercase()];
         assert_eq!(r["legalities"]["commander"], "legal", "{name}");
         assert!(
@@ -231,21 +246,15 @@ fn incoming_cards_are_legal_in_wg_and_only_basics_repeat() {
 }
 
 #[test]
-fn list_has_exactly_six_game_changers_and_34_lands_plus_one_mdfc() {
+fn list_has_exactly_three_game_changers_and_34_lands_plus_one_mdfc() {
     let c = cache();
     let d = deck("emiel");
     let gcs: BTreeSet<_> =
         d.cards.iter().filter(|n| c[n.to_lowercase()]["game_changer"] == true).map(String::as_str).collect();
     assert_eq!(
         gcs,
-        BTreeSet::from([
-            "Aura Shards",
-            "Enlightened Tutor",
-            "Natural Order",
-            "Seedborn Muse",
-            "Teferi's Protection",
-            "Worldly Tutor"
-        ])
+        // Bracket 3 (2026-12-19): Aura Shards, Enlightened Tutor and Teferi's Protection left the list
+        BTreeSet::from(["Natural Order", "Seedborn Muse", "Worldly Tutor"])
     );
     let lands = d
         .cards
@@ -301,23 +310,26 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
     // JD owns Badgermole Cub (2026-12-08, Avatar: The Last Airbender #167), Song of the Dryads and Ultima: `have`. His
     // marks of 2026-12-09 (data/ownership.toml, PR #479) changed ten more incoming cards from proxy to `have`; these
     // eight incoming cards are still proxy
+    // (five of the eight, Aura Shards, Enlightened Tutor, Teferi's Protection, Village Bell-Ringer and Dionus, left on 2026-12-19:
+    // they have no ownership row now and are skipped here)
     for &(_, n) in PAIRS {
-        let want = if matches!(
-            n,
-            "Aura Shards"
-                | "Enlightened Tutor"
-                | "Teferi's Protection"
-                | "Parallel Lives"
-                | "Village Bell-Ringer"
-                | "Bloom Tender"
-                | "Dionus, Elvish Archdruid"
-                | "Grand Abolisher"
-        ) {
+        if BRACKET3_PAIRS.iter().any(|&(out, _)| out == n) {
+            assert_eq!(recorded.get(n), None, "{n} left the list");
+            continue;
+        }
+        let want = if matches!(n, "Parallel Lives" | "Bloom Tender" | "Grand Abolisher") {
             "proxy"
         } else {
             "have"
         };
         assert_eq!(recorded.get(n), Some(&want), "{n}");
+    }
+    // the Bracket 3 move (2026-12-19): two incoming cards are his copies (from the retired Scion), five are proxies
+    for n in ["Delighted Halfling", "Dragonlord Dromoka"] {
+        assert_eq!(recorded.get(n), Some(&"have"), "{n}");
+    }
+    for n in ["Privileged Position", "Reclamation Sage", "Clever Concealment", "Wood Elves", "Eternal Witness"] {
+        assert_eq!(recorded.get(n), Some(&"proxy"), "{n}");
     }
     // the reshuffle's placements (2026-12-11): the three incoming cards are his copies, and Akroma's Will, the same card
     // in the list, is now his copy too
@@ -383,7 +395,7 @@ fn findings_do_not_count_non_mana_elves_as_mana_creatures() {
 }
 
 #[test]
-fn badgermole_cub_is_a_ramp_amplifier_not_a_loop_piece_and_the_elf_count_is_nine() {
+fn badgermole_cub_is_a_ramp_amplifier_not_a_loop_piece_and_the_elf_count_is_ten() {
     let c = cache();
     let d = deck("emiel");
     assert!(d.cards.iter().any(|n| n == "Badgermole Cub") && !d.cards.iter().any(|n| n == "Quirion Ranger"));
@@ -395,12 +407,12 @@ fn badgermole_cub_is_a_ramp_amplifier_not_a_loop_piece_and_the_elf_count_is_nine
             t.split(" // ").next().unwrap().contains("Creature") && t.contains("Elf")
         })
         .collect();
-    assert_eq!(elves.len(), 9, "{elves:?}");
+    assert_eq!(elves.len(), 10, "{elves:?}");
     let guide = include_str!("../../../../../decklists/JD/emiel_tokens.md");
     let bullet = |head: &str| guide.lines().find(|l| l.starts_with(head)).unwrap().to_string();
     let ramp = bullet("- **Ramp (16):**");
-    assert!(ramp.contains("Badgermole Cub") && ramp.contains("the deck has nine Elves"));
-    let loops = bullet("- **Loop pieces (4):**");
+    assert!(ramp.contains("Badgermole Cub") && ramp.contains("the deck has ten Elves"));
+    let loops = bullet("- **Loop pieces (2):**");
     assert!(!loops.contains("Badgermole Cub"));
     assert!(!guide.contains("Quirion Ranger"));
 }
@@ -416,14 +428,14 @@ fn song_and_ultima_are_removal_and_gargaroth_and_path_are_gone() {
     assert_eq!(d.cards.iter().filter(|x| x.as_str() == "Path to Exile").count(), 1);
     let guide = include_str!("../../../../../decklists/JD/emiel_tokens.md");
     let bullet = |head: &str| guide.lines().find(|l| l.starts_with(head)).unwrap().to_string();
-    let removal = bullet("- **Removal (6):**");
+    let removal = bullet("- **Removal (5):**");
     assert!(removal.contains("Song of the Dryads") && removal.contains("Ultima") && removal.contains("Path to Exile"));
-    let value = bullet("- **Value and bodies (10):**");
+    let value = bullet("- **Value and bodies (11):**");
     assert!(!value.contains("Elder Gargaroth"));
     assert!(
-        guide.contains("**Creatures (33).**")
+        guide.contains("**Creatures (35).**")
             && guide.contains("**Sorceries (5).**")
-            && guide.contains("**Instants (11).**")
+            && guide.contains("**Instants (9).**")
     );
     assert!(guide.contains("**Enchantments (11).**"));
     assert!(!guide.contains("Elder Gargaroth"));

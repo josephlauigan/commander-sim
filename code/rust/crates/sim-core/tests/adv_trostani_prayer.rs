@@ -367,10 +367,12 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
     // other tests of this file keep using it as an engine card in the retired seat
     assert!(!exported.iter().any(|n| n == PRAYER));
     assert!(!guide.split("### Matchups").next().unwrap().contains(PRAYER));
-    // Teferi's Protection came back with the Bracket 4 list: in the deck and in the guide's own text (before the matchups)
-    assert!(exported.iter().any(|n| n == "Teferi's Protection"));
-    assert!(guide.split("### Matchups").next().unwrap().contains("Teferi's Protection"));
-    assert!(guide.contains("**Bracket:** 4"));
+    // Teferi's Protection left the list with the Bracket 3 move (Teferi's Protection => Clever Concealment, 2026-12-19): out of
+    // the deck (the guide names it only as a card that left); Clever Concealment is in the deck and the guide
+    assert!(!exported.iter().any(|n| n == "Teferi's Protection"));
+    assert!(exported.iter().any(|n| n == "Clever Concealment"));
+    assert!(guide.split("### Matchups").next().unwrap().contains("Clever Concealment"));
+    assert!(guide.contains("**Bracket:** 3"));
     assert!(!guide.contains("Bracket 2"));
     let packages: usize = guide
         .split("### The packages")
@@ -384,13 +386,16 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
         .map(|l| l.split_once(" (").unwrap().1.split(')').next().unwrap().parse::<usize>().unwrap())
         .sum();
     assert_eq!(packages, 64);
-    // the six Game Changers
-    for gc in ["Aura Shards", "Enlightened Tutor", "Natural Order", "Seedborn Muse", "Teferi's Protection", "Worldly Tutor"] {
+    // the three Game Changers of Bracket 3 (Aura Shards, Enlightened Tutor and Teferi's Protection left on 2026-12-19)
+    for gc in ["Natural Order", "Seedborn Muse", "Worldly Tutor"] {
         assert!(exported.iter().any(|n| n == gc), "{gc}");
+    }
+    for gone in ["Aura Shards", "Enlightened Tutor", "Teferi's Protection"] {
+        assert!(!exported.iter().any(|n| n == gone), "{gone} left the list");
     }
     let cache: Value =
         serde_json::from_str(&std::fs::read_to_string(data_dir().join("scryfall_cache.json")).unwrap()).unwrap();
-    for (heading, ty, count) in [("Enchantments", "Enchantment", 11), ("Instants", "Instant", 11)] {
+    for (heading, ty, count) in [("Enchantments", "Enchantment", 11), ("Instants", "Instant", 9)] {
         assert!(guide.contains(&format!("**{heading} ({count}).**")));
         assert_eq!(
             exported
@@ -436,9 +441,12 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
         let rows = ownership["deck"]["emiel"][flag].as_array().unwrap();
         assert!(!rows.iter().any(|v| v.as_str() == Some(PRAYER) || v.get("card").and_then(|c| c.as_str()) == Some(PRAYER)), "{flag}");
     }
-    // JD's marks of 2026-12-09 (PR #479): these incoming cards are still proxy; Worldly Tutor and Natural Order are `have`
+    // JD's marks of 2026-12-09 (PR #479): Grand Abolisher is still proxy, as are the five incoming proxies of 2026-12-19 (Privileged
+    // Position, Reclamation Sage, Clever Concealment, Wood Elves, Eternal Witness); Worldly Tutor and Natural Order are `have`
     let proxy = ownership["deck"]["emiel"]["proxy"].as_array().unwrap();
-    for incoming in ["Teferi's Protection", "Grand Abolisher", "Village Bell-Ringer"] {
+    for incoming in
+        ["Grand Abolisher", "Privileged Position", "Reclamation Sage", "Clever Concealment", "Wood Elves", "Eternal Witness"]
+    {
         assert!(proxy.iter().any(|v| v.as_str() == Some(incoming)), "{incoming} is a proxy");
     }
     for owned in ["Worldly Tutor", "Natural Order"] {
