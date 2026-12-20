@@ -114,7 +114,7 @@
 # 2026-12-09 (JD, from his deck lists with Have, proxy and Getting marks and printings): all eight decks' ownership statuses, copies and printings re-recorded from his lists (Getting is recorded as `missing`); every deck is confirmed 2026-12-09. Karn Reforged's list in his export has Ugin's Labyrinth for one Wastes; the repo list is unchanged until JD says so.
 # 2026-12-11 (JD, later): pasted the lists of all eight decks with Have and proxy marks and printings; every `[deck.*]` section and every printings file is re-recorded from them and all eight decks are confirmed 2026-12-11 (`copies` is the number of decks that have the card; basic lands, snow basics included, are never listed). Status changes against the earlier records: Bontu deck: Bontu the Glorified, Corpse Dance, Hypnotic Specter, Imperial Seal, Infernal Tribute, Jet Medallion and Vito are `have`; Ancient Tomb, Dark Ritual, Deadly Rollick, Eldrazi Monument and Gravecrawler are `proxy`. Ulamog: Eldrazi Monument, Thought Vessel and Worn Powerstone are `have`; Basalt Monolith, Karn Liberated, Lightning Greaves, Mana Vault and Wurmcoil Engine are `proxy`. Tymna/Esior: Entomb and Mana Confluence are `have`, Test of Endurance is `have` (new), Force of Negation is `proxy`. Karn Reforged: one Wastes out for Talon Gates of Madara (`have`; JD's own swap, now in his list), Lotus Petal `have`; All Is Dust, Buried Ruin, Spine of Ish Sah and Staff of Domination `proxy`. Thraximundar: Jet Medallion, Luxury Suite and Mana Confluence are `proxy`. Emet-Selch: Torment of Hailfire is `have`. Scion and Emiel: no status changes (Scion's Entomb now has `copies = 2`). Snow-Covered Forest and Snow-Covered Mountain are basics and so not listed. Recurring Nightmare, Phyrexian Arena and the other cards out of the Bontu deck keep no record there.
 # 2026-12-11 (JD): four-deck reshuffle. The Sheoldred, Karn, Gilded Guardian and Gix boxes are dissolved: their `[deck.*]` sections are removed (the keys leave `data/decks.json` `mine`, so the checker would reject them) and three new sections take their place (`ulamog` for sheoldred, `thraximundar` for karn_gilded, `mikaeus` for gix; `thraximundar` was also the Emet-Selch key from 2026-12-03 to 2026-12-05). Each owned copy is one `have` entry in one live deck: a copy that moves is recorded in its new deck only, from JD's move plan; the statuses of the new stack follow the per-card move plan (the cards he is printing are `proxy`, the others `have` or `proxy` as the plan marks them); owned cards of the dissolved boxes with no place in a new list leave the records (no spares file). `copies` is recomputed over the eight live decks. The new sections are not confirmed. PROVISIONAL (JD did not answer): the extra copy counts All Is Dust 2, Mana Vault 2, Whispersilk Cloak 2, Ancient Tomb 2, Night's Whisper 3, Viscera Seer 2, Chaos Warp 2, Read the Bones 2, Talisman of Dominance 2, Fact or Fiction 2 and Sulfur Falls 2. Placements: the 16 owned Karn, Gilded Guardian cards that replace proxies elsewhere are `have`, plus Dragonlord Kolaghan, which was not in that deck and which JD separately confirmed owning (Emiel: Akroma's Will, Path to Exile, The Mind Stone, Birthing Pod; Scion: Swords to Plowshares, Leyline of the Guildpact, Yoshimaru, Lotho, Gandalf the White, Dragonlord Kolaghan; Tymna/Esior: Skyclave Apparition, Caves of Koilos, Glacial Fortress, Gleaming Splendor, Esper Sentinel, Elesh Norn, Mother of Machines, Teleportation Circle). Karn, Legacy Reforged: Ugin's Labyrinth (`have`) replaces one Wastes; Buster Sword leaves the records. Mikaeus: Recurring Nightmare's `allow_banned` waiver moves from gix (JD accepts the Unmodeled limit and the Rule 0 loop). Printing lines for new cards wait for JD (the 36 cards he is printing are `proxy`).
-# 2026-12-19 (JD): the Scion deck retired; the Zirda, the Dawnwaker deck replaces it (key `zirda`, R/W, Bracket 4, tiers t4-t5; list change only, not simulated). The Scion records leave: the `[deck.scion]` section is replaced by `[deck.zirda]`, and the 34 owned cards the Zirda list does not play as `have` are in `[spare]` (a `[spare]` table is back for this move, as this PR's brief asks, although JD said on 2026-12-03 "don't keep a spares file": confirm with JD; a later PR puts the spares into other decks). One `copies` count drops in the decks that kept a copy: Command Tower 5 => 4, and Swords to Plowshares, Path to Exile and Llanowar Elves 2 => 1.
+# 2026-12-19 (JD): the Scion deck retired; the Zirda, the Dawnwaker deck replaces it (key `zirda`, R/W, Bracket 4, tiers t4-t5; list change only, not simulated). The `[deck.scion]` section is replaced by `[deck.zirda]`. No spares file (JD, 2026-12-03): the 34 owned Scion cards the Zirda list does not play leave no record here; the 14 that move to other decks are recorded `have` there by the Step 3 list PR, and the other 20 leave JD's collection. A `have` card whose copy left with Scion has its `copies` lowered to the decks that keep it.
 version = 1
 updated = "2026-12-19"
 
@@ -438,7 +438,7 @@ missing = []
 # 2026-12-09 (JD): Karn, Legacy Reforged: Coalition Relic, Duplicant and Scroll Rack (proxies here) out for Basalt Monolith, Karn Liberated and Rings of Brighthearth. JD owns all three, but the copies are recorded `have` in the Tymna/Esior deck (`tymna_thrasios`) until that list change merges, so they are `proxy` here, PROVISIONAL: flip them to `have` when it merges.
 # 2026-12-09 (JD): Karn, Legacy Reforged: Crucible of Worlds and Hangarback Walker (his copies, `have` here) out for Cavern of Souls and Helm of the Host (both `proxy`: JD owns neither). The two owned copies have no home in any deck and there is no spares file.
 [deck.zirda]
-# 2026-12-19 (JD): the Scion deck is retired (its list is the test seat `scion_dragons_retired`) and the Zirda, the Dawnwaker deck takes its slot: JD's list marks 37 cards `have` (Zirda, the Dawnwaker is recorded here like any card) and 41 `proxy`; basic lands are never listed. Seven `have` cards are new records (Zirda, the Dawnwaker; Breeches, Brazen Plunderer; Beast of Burden; Young Pyromancer; Triple Triad; Lightning Bolt; Clifftop Retreat: owned, in no deck's records before, and in no spare list to leave); the other 30 keep their Scion records. Dragon's Rage Channeler and Furycalm Snarl are `proxy` until JD says he owns them. The 34 owned cards the Zirda list does not play as `have` are in `[spare]` (Swords to Plowshares, Path to Exile and Command Tower are in the Zirda list as `proxy`; Llanowar Elves, Swords to Plowshares, Path to Exile and Command Tower lose one `copies` in the decks that still have them); the Scion proxies not in the Zirda list just leave. A later PR moves the spares into other decks.
+# 2026-12-19 (JD): the Scion deck is retired (its list is the test seat `scion_dragons_retired`) and the Zirda, the Dawnwaker deck takes its slot: JD's list marks 37 cards `have` (Zirda, the Dawnwaker is recorded here like any card) and 41 `proxy`; basic lands are never listed. Seven `have` cards are new records (Zirda, the Dawnwaker; Breeches, Brazen Plunderer; Beast of Burden; Young Pyromancer; Triple Triad; Lightning Bolt; Clifftop Retreat: owned, in no deck's records before, and in no spare list to leave); the other 30 keep their Scion records. Dragon's Rage Channeler and Furycalm Snarl are `proxy` until JD says he owns them. The 34 owned cards the Zirda list does not play as `have` leave no record here (no spares file, JD 2026-12-03; Swords to Plowshares, Path to Exile and Command Tower are in the Zirda list as `proxy` because JD's copies go to the Arzakon deck; Llanowar Elves, Swords to Plowshares, Path to Exile and Command Tower lose one `copies` in the decks that still have them); the Scion proxies not in the Zirda list just leave. The Step 3 list PR records the 14 cards that move to other decks as `have` there.
 confirmed = "2026-12-19"
 have = [
   { card = "Arcane Signet", copies = 4 },
@@ -1039,41 +1039,3 @@ proxy = [
   "Zagoth Triome",
 ]
 missing = []
-
-[spare]
-cards = [
-  "Animate Dead",
-  "Arnim Zola, Bio-Fanatic",
-  "Bedevil",
-  "Bloodsoaked Insight // Sanguine Morass",
-  "Call the Spirit Dragons",
-  "City of Brass",
-  "Command Tower",
-  "Crux of Fate",
-  "Delighted Halfling",
-  "Dragonlord Dromoka",
-  "Dragonlord Kolaghan",
-  "Dragonlord Ojutai",
-  "Gandalf the White",
-  "Heroic Intervention",
-  "Isshin, Two Heavens as One",
-  "Kyodai, Soul of Kamigawa",
-  "Leyline of the Guildpact",
-  "Llanowar Elves",
-  "Miirym, Sentinel Wyrm",
-  "Morophon, the Boundless",
-  "Path to Exile",
-  "Reanimate",
-  "Relic of Sauron",
-  "Rhythm of the Wild",
-  "Rivaz of the Claw",
-  "Rootbound Crag",
-  "Scion of the Ur-Dragon",
-  "Smaug the Impenetrable",
-  "Sulfur Falls",
-  "Sulfurous Springs",
-  "Swords to Plowshares",
-  "Talisman of Curiosity",
-  "The Theorist, Jace Beleren",
-  "The Ur-Dragon",
-]
