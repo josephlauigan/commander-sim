@@ -125,8 +125,9 @@
 # 2026-12-20 (JD, second list PR after the Jin rebuild; list change only, not simulated by the engine): more of JD's own cards that left the Karn deck go `have` where they land: Karn, the Great Creator and The Mightstone and Weakstone (Noctis), Darksteel Colossus, Mutavault, Hall of Echoes, Field of the Dead, Urza's Factory, Ugin's Labyrinth, Dark Depths and Thespian's Stage (Molecule Man), Platinum Angel (Arzakon). Four cards in this change are the same card as before and only change status: Quicksilver Amulet (Zirda) and Ugin, the Spirit Dragon (Molecule Man) `proxy` => `have`; the Mutavault and Hall of Echoes records replace the Mishra's Foundry and Hall of the Bandit Lord proxies. The cards that go out are all `proxy` and leave with no spare record. No `copies` changes (none of the incoming cards is `have` in another deck).
 # 2026-12-20 (JD, land swaps in the Jin deck; list change only, not simulated by the engine): five lands out of `karn_reforged`, all `proxy`, leaving with no spare record: Command Beacon, Cavern of Souls, Buried Ruin, Mishra's Workshop and Inventors' Fair. In: Tolaria West and Seat of the Synod (`proxy`, PROVISIONAL: JD does not have either; no printing lines) and three Islands (basics, never recorded). No `copies` changes.
 # 2026-12-20 (JD, one more swap in the Jin deck; list change only, not simulated by the engine): Transmute Artifact (`proxy`, a Reserved List card JD does not have) out of `karn_reforged`, leaving with no spare record; Muddle the Mixture in (`proxy`, PROVISIONAL: JD does not have it; no printing line). No `copies` changes.
+# 2026-12-21 (JD, list PR; list change only, not simulated by the engine): Lurrus, Scrubland (`proxy`, Reserved List; no deck now, no spare record) out for Foot Headquarters (`have`: JD owns a copy, JD 2026-12-21; no printing line). No `copies` changes.
 version = 1
-updated = "2026-12-20"
+updated = "2026-12-21"
 
 [deck.molecule_man]
 # 2026-12-20 (JD, list PR; list change only, not simulated by the engine; five Wastes out is basic lands, never recorded): Mishra's Foundry, Hall of the Bandit Lord and Ring of Three Wishes (all `proxy`; no deck now, no spare record) out for Mutavault, Hall of Echoes and Darksteel Colossus (`have`: JD's own copies, moved here from the Karn deck, printings carried over); five of the ten Wastes out for Field of the Dead, Urza's Factory, Ugin's Labyrinth, Dark Depths and Thespian's Stage (`have`, same source). Ugin, the Spirit Dragon `proxy` => `have` (JD's own copy, printing m21 1 from the Karn file; list unchanged).
@@ -557,6 +558,7 @@ missing = []
 
 
 [deck.lurrus]
+# 2026-12-21 (JD): Scrubland (`proxy`) out for Foot Headquarters (`have`: JD owns a copy, JD 2026-12-21; no printing line yet). Scrubland leaves no spare record.
 # 2026-12-20 (JD): Whip of Erebos (`proxy`) out for Final Parting (`have`: JD's copy, cmm 160, JD 2026-12-20). Whip leaves no spare record.
 # 2026-12-19 (JD, from his tagged Archidekt list of the Lurrus deck, each card with a tag and a printing): statuses and printings re-recorded from it, as on 2026-12-18 (Have and Getting are `have`, no tag is `proxy`; basic lands, snow basics and Wastes are never listed; `copies` is the number of decks that have the card). No list change. Status changes: `proxy` => `have`: Mother of Runes, Talisman of Hierarchy.
 # 2026-12-18 (JD, from his physical Lurrus list with a tag and a printing on each card): statuses and printings re-recorded from it. Have and Getting are `have` (JD: the Getting cards are owned, so `missing` is empty); a card with no tag (the default colour) is `proxy`; basic lands, snow basics and Wastes are never listed; `copies` is the number of decks that have the card. The deck is `confirmed` 2026-12-18. List change: out Demonic Tutor (`proxy`), Kitesail Freebooter (`proxy`), Mox Tantalite (`have`), Torment of Hailfire (`have`), Vrock (`missing`); in Cathar Commando (`have`), Chrome Companion (`have`), Cruel Celebrant (`proxy`), Night's Whisper (`have`), The Masamune (`have`). No spare record is kept for a card that left (JD: no spares file). Status changes: `have` => `proxy`: Diabolic Intent; `proxy` => `have`: Accursed Marauder, Cartel Aristocrat, Feed the Swarm, Isolated Chapel, Lurrus of the Dream-Den, Midnight Reaper, Mind Stone, Orzhov Signet, Syr Konrad, the Grim, Warren Soultrader.
@@ -601,6 +603,7 @@ have = [
   { card = "Feed the Swarm", copies = 3 },
   "Final Parting",
   "Fleshbag Marauder",
+  "Foot Headquarters",
   "Grave Pact",
   "Grave Titan",
   "Infernal Grasp",
@@ -660,7 +663,6 @@ proxy = [
   "Godless Shrine",
   "Indulging Patrician",
   "Marsh Flats",
-  "Scrubland",
   "Silent Clearing",
   "Skullclamp",
   "Swords to Plowshares",

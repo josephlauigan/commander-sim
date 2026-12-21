@@ -37,8 +37,8 @@
 1 Innocent Blood (ody) 145
 1 Isolated Chapel (soc) 382
 1 Liliana of the Veil (pdmu) 97p
-1 Liliana the Repentant (fra) 305
 1 Liliana's Triumph (war) 98
+1 Liliana the Repentant (fra) 305
 1 Lotho, Corrupt Shirriff (hoc) 34
 1 Lurrus of the Dream-Den (mul) 51
 1 Marionette Apprentice (mh3) 410
@@ -60,7 +60,6 @@
 1 Read the Bones (dmc) 117
 1 Reanimate (plst) TMP-151
 1 Ritual of the Machine (all) 59
-1 Scrubland (3ed) 286
 1 Sheoldred's Edict (one) 108
 1 Sign in Blood (m13) 110
 1 Silent Clearing (acr) 115
