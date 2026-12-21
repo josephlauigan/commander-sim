@@ -759,6 +759,7 @@ missing = []
 
 
 [deck.emiel]
+# 2026-12-20 (JD): Doubling Season is now owned: `proxy` => `have`. No list change; printing line in data/printings/emiel.txt unchanged.
 # 2026-12-19 (JD, from his tagged Archidekt list of the Emiel deck, each card with a tag and a printing): statuses and printings re-recorded from it, as on 2026-12-18 (Have and Getting are `have`, no tag is `proxy`; basic lands, snow basics and Wastes are never listed; `copies` is the number of decks that have the card). No list change. Status changes: `proxy` => `have`: Bloom Tender, Craterhoof Behemoth, Reclamation Sage, Wood Elves.
 # 2026-12-19 (JD, Step 3 list PR; list change only, not simulated): seven pairs, and the deck moves to Bracket 3, tiers t3-t4. Avacyn's Pilgrim, Flawless Maneuver, Enlightened Tutor, Aura Shards, Teferi's Protection, Dionus, Elvish Archdruid and Village Bell-Ringer (all `proxy`; no deck now, no spare record; Enlightened Tutor and Teferi's Protection stay `proxy` in the Zirda, Tymna/Esior and Arzakon decks) out for Delighted Halfling and Dragonlord Dromoka (`have`: JD's copies from the retired Scion deck, printings carried over) and Privileged Position, Reclamation Sage, Clever Concealment, Wood Elves and Eternal Witness (`proxy`, as JD named them).
 # 2026-12-18 (JD, from his physical Emiel list with a tag and a printing on each card): statuses and printings re-recorded from it. Have and Getting are `have` (JD: the Getting cards are owned, so `missing` is empty); a card with no tag (the default colour) is `proxy`; basic lands, snow basics and Wastes are never listed; `copies` is the number of decks that have the card. The deck is `confirmed` 2026-12-18. List change: out Vedalken Orrery (`proxy`); in Icetill Explorer (`have`). No spare record is kept for a card that left (JD: no spares file). Status changes: `have` => `proxy`: Doubling Season; `proxy` => `have`: Paradise Druid.
@@ -779,6 +780,7 @@ have = [
   "Craterhoof Behemoth",
   "Darksteel Mutation",
   "Delighted Halfling",
+  "Doubling Season",
   "Dragonlord Dromoka",
   "Eladamri's Call",
   "Elspeth, Sun's Champion",
@@ -832,7 +834,6 @@ proxy = [
   "Cathars' Crusade",
   "Chord of Calling",
   "Clever Concealment",
-  "Doubling Season",
   "Eldritch Evolution",
   "Emergence Zone",
   "Eternal Witness",
