@@ -295,10 +295,6 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "the search is an activated ability, not an enter effect, and the card is not modelled yet (the Karn engine work adds the tutor and its person path)",
     ),
     (
-        "karn_reforged: Inventors' Fair",
-        "the search is an activated ability, not an enter effect; the probe never activates this non-fetch land (play_karn_abilities inventors_fair_searches_with_three_artifacts covers the person path)",
-    ),
-    (
         "molecule_man: Mithril Coat",
         "the probe has no legendary creature you control: no legal attach target (practice_gaps_c mithril_coat_attaches_to_the_legendary_creature_you_pick covers the person path)",
     ),

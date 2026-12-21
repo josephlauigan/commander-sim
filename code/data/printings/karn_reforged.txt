@@ -2,15 +2,11 @@
 1 Basalt Monolith (3ed) 235
 1 Batterskull (2xm) 234
 1 Blightsteel Colossus (mbs) 99
-1 Buried Ruin (eoc) 150
-1 Cavern of Souls (ltc) 362
-1 Command Beacon (sld) 470
 1 Everflowing Chalice (lcc) 111
 1 Fellwar Stone (sld) 2557
 1 Foundry Inspector (brr) 79
 1 Galvanic Key (mrd) 173
 1 Grim Monolith (ulg) 126
-1 Inventors' Fair (plst) KLD-247
 1 Karn Liberated (2xm) 333
 1 Karn, Legacy Reforged (mb2) 255
 1 Karn, Scion of Urza (dom) 1
@@ -19,7 +15,6 @@
 1 Lotus Petal (p30m) 2
 1 Mana Vault (4ed) 334
 1 Metalworker (wc00) jf135
-1 Mishra's Workshop (atq) 81
 1 Mox Diamond (sth) 138
 1 Mox Opal (2xm) 275
 1 Myr Battlesphere (som) 180

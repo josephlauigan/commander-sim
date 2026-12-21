@@ -46,7 +46,10 @@ fn the_reveal_list_matches_the_oracle_text() {
     // spell with mana value 7 or greater, sacrifice the land to search for a colourless creature, reveal it, put it into
     // your hand) is not modelled (the record is mana only), so its tutor is not in `tutors::REVEALS`; open for JD (not
     // accepted).
-    const PENDING: &[&str] = &["World Map", "Eye of Ugin", "Conduit of Ruin", "Sanctum of Ugin"];
+    // [deferred] found 2026-12-20 (JD put it in the Jin-Gitaxias list): Tolaria West's transmute (a hand option in
+    // `impls/lands.rs`) logs "transmutes Tolaria West for <card>" itself, which names the card for everyone, and does not go
+    // through `tutors::log_found`, so it is not in `tutors::REVEALS`; open for JD (not accepted).
+    const PENDING: &[&str] = &["World Map", "Eye of Ugin", "Conduit of Ruin", "Sanctum of Ugin", "Tolaria West"];
     let mut missing = vec![];
     for d in ["mine", "pool"].iter().flat_map(|k| decks[k].as_array().unwrap()) {
         for c in d["cards"].as_array().unwrap().iter().filter_map(Value::as_str) {

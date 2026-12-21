@@ -6,7 +6,7 @@
 # his card code (karn_prio, search_bonus, impls/karn.rs) still sets his cast priority and his mana use; Jin has no [commander] row
 # here, so the generic commander timing and priority apply.
 # What the rows do: the tutors (Fabricate, Transmute Artifact, Whir of Invention, Reshape, Tezzeret the Seeker, Tezzeret, Cruel Captain,
-# Mystical Tutor, Kuldotha Forgemaster, Trinket Mage, Tribute Mage, Urza's Saga, Inventors' Fair) fetch the first missing piece of the
+# Mystical Tutor, Kuldotha Forgemaster, Trinket Mage, Tribute Mage, Urza's Saga) fetch the first missing piece of the
 # closest line, then the `engines`; the two `prio` rows and the `wish` row move a few cast priorities. Every card named is in the list.
 deck = "karn_reforged"
 default = "plan"
