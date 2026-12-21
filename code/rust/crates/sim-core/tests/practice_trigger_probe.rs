@@ -1009,6 +1009,7 @@ const TWICE_OK: &[(&str, &str)] = &[];
 /// (`human/walkers.rs`, `human/cards.rs` blightspeaker; tests in `practice_trigger_fixes.rs`).
 const TO_FIX: &[&str] = &[
     "tymna_esior: The Eldest Reborn (Start)", // found 2026-12-09 (JD put it in the Tymna/Esior list): the driven chapter resolves without asking; cause not investigated, open for JD (not accepted).
+    "karn_reforged: Tezzeret the Seeker (Activate(0), Activate(1))", // found 2026-12-20 (JD put it in the Jin-Gitaxias list under the karn_reforged key): the +1 (untap up to two artifacts) and the -X search resolve without asking the person; cause not investigated, open for JD (not accepted).
     "emiel: Avenger of Zendikar (Main1, SelfEnter)", // found 2026-12-13 (JD put it in the Emiel list): the landfall "you may put a +1/+1 counter on each Plant creature you control" is chosen for the person, who is not asked; cause not investigated, open for JD (not accepted).
     "emiel: Awakening Zone (Start)", // found 2026-12-08 (JD put it in the Emiel list): the upkeep "you may create a Spawn" is chosen for the person, who is not asked; cause not investigated, open for JD (not accepted).
     "mikaeus: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
@@ -1164,14 +1165,9 @@ const UNPROBED: &[(&str, &str)] = &[
         "molecule_man: Eye of Ugin",
         "not modelled yet: its {7}, {T} tutor is an ability the driven moments never offer (the Karn engine work adds it with its person path)",
     ),
-    ("karn_reforged: Hall of Echoes", "engine4-practice: no choice fired in the driven moments"),
     (
-        "karn_reforged: Thespian's Stage",
-        "engine4-practice: no choice fired in the driven moments (the {2}, {T} copy of Dark Depths is the AI's hand-written path, impls/t12_windgrace.rs)",
-    ),
-    (
-        "karn_reforged: Karn, Living Legacy",
-        "not modelled yet: her +1, -1 and -7 loyalty abilities are unparsed in her stub record, so the driven moments never offer them (the Karn engine work adds them)",
+        "karn_reforged: Academy Ruins",
+        "found 2026-12-20 (JD put it in the Jin-Gitaxias list under the karn_reforged key): its {1}{U}, {T} return-an-artifact ability did not fire in the driven moments; cause not investigated, open for JD (not accepted)",
     ),
     (
         "molecule_man: Ulamog, the Defiler",

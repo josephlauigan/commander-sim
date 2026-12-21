@@ -40,9 +40,9 @@ tiers = ["t3", "t4"]
 
 [karn_reforged]
 file = "JD/karn_reforged_ramp.md"
-name = "Karn, Legacy Reforged"
-commander = "Karn, Legacy Reforged"
-ident = "C"
+name = "Jin-Gitaxias"
+commander = "Jin-Gitaxias, Progress Tyrant"
+ident = "U"
 tiers = ["t4", "t5"]
 
 [emiel]

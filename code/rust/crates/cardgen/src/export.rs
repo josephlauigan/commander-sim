@@ -59,6 +59,9 @@ impl Inputs {
         // Bone Miser: played only by the retired gix seat since the four-deck reshuffle (2026-12-11); its pool_remove_tags
         // override applies only to a played card, so it stays in `played`
         played.insert("Bone Miser".to_string());
+        // The Mightstone and Weakstone: left every list in the 2026-12-20 Jin-Gitaxias rebuild, but its card code and tests
+        // (the artifact-only mana, tag `pstone`) stay, and tag edits apply only to a played card
+        played.insert("The Mightstone and Weakstone".to_string());
         let mut extra: BTreeSet<String> = self.my.iter().map(|d| d.commander.clone()).collect();
         extra.extend(self.my.iter().filter_map(|d| d.commander2.clone()));
         extra.extend(self.pool.iter().map(|d| d.commander.clone()));

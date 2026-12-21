@@ -415,6 +415,7 @@ fn ordinary_topdeck_order_and_yuriko_high_mv_mode_are_preserved() {
 #[test]
 fn karn_is_cast_before_forge_when_both_are_affordable() {
     let mut g = game();
+    set_commander(&mut g, P0, "Karn, Legacy Reforged"); // the karn_reforged deck's commander is Jin-Gitaxias since 2026-12-20
     Arc::make_mut(&mut g.settings).temp_scale = 0.0;
     g.player_mut(P0).turns = 4; // the generic commander policy intentionally waits until turn two
     g.round = 4;

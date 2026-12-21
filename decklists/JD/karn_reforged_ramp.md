@@ -1,27 +1,27 @@
-# Karn, Legacy Reforged — Colourless Artifact Ramp (Bracket 4)
+# Jin-Gitaxias, Progress Tyrant — Artifact Ramp and Infinite Mana (Bracket 4)
 
-A colourless artifact deck: Karn arrives on turn 2 or 3, each artifact adds mana at upkeep, and equipment, heavy artifacts and mana sinks end the game.
+A blue artifact deck built on Jin-Gitaxias, Progress Tyrant: ten tutors, fast mana and cost reducers assemble an infinite colourless-mana line (Rings of Brighthearth, Power Artifact or Isochron Scepter) and a mana sink ends the game the same turn; a midrange artifact board and a spare-mana draw engine keep the deck busy when the combo stalls.
+
+*Rebuilt on 2026-12-20 from the Karn, Legacy Reforged list (the deck key `karn_reforged` and this file name are unchanged; a rename is a later change). Karn, Legacy Reforged is now one of the 99.*
 
 ---
 
 ## At a glance
 
-> - **Commander:** Karn, Legacy Reforged ({5}, legendary artifact creature, colourless).
-> - **Bracket:** 4. Seven Game Changers, one lock, one one-sided sweeper, infinite colourless-mana lines (through Rings of Brighthearth, or Staff of Domination with Metalworker) that end the game with Walking Ballista. Played against Tiers 4 and 5. No buys: every card not owned is proxied.
-> - **The engine:** Karn is as big as your biggest artifact and adds {C} per artifact at each upkeep. That mana pays for
->   artifact spells and every ability cost (equip, Mystic Forge, Skullclamp, land abilities), never for nonartifact spells.
->   A Sword or a Clamp ramps like a rock.
-> - **Start:** Mana Crypt and Jeweled Lotus are banned in Commander, so the fastest Karn is turn 2.
-> - **Packages:** fast mana (14), cheap artifacts, card flow and tutors, equipment and threats, planeswalkers, interaction, late
->   engines, the pump, the heavy artifacts, mana sinks.
-> - **Wins:** an evasive or hexproof Karn, with Wurmcoil Engine, Blightsteel Colossus, Darksteel Colossus, Myr Battlesphere, Portal to Phyrexia
->   and the planeswalkers behind him. Spare mana goes into Walking Ballista, Dark Depths with Thespian's Stage (Marit Lage) and Planar Bridge, which
->   kill without Karn connecting.
+> - **Commander:** Jin-Gitaxias, Progress Tyrant ({5}{U}{U}, 5/5, legendary Phyrexian Praetor). Copies your first artifact, instant or sorcery spell each turn; counters an opponent's first artifact, instant or sorcery spell each turn.
+> - **Bracket:** 4 (as registered; to be re-evaluated, see "Bracket and Rule 0"), against Tiers 4 and 5. Eleven Game Changers under Wizards' 2026-12-14 list: Ancient Tomb, Grim Monolith, Mana Vault, Mishra's Workshop, Mox Diamond, Mox Opal, Cyclonic Rift, Force of Will, Mystical Tutor, Mana Drain, The One Ring. Three two-card infinite colourless-mana lines.
+> - **The plan:**
+>   - **Ramp hard, turns 1-5:** 17 mana pieces and cost reducers, the Urza lands and Ancient Tomb. Sapphire Medallion takes {1} off Jin and the blue spells with generic mana in their cost.
+>   - **Assemble infinite mana:** ten tutors and Urza's Saga find the pieces; Jin copies the first tutor you cast each turn, so Fabricate finds two cards.
+>   - **Win the same turn:** spend the mana on Walking Ballista, Rocket Launcher, Stroke of Genius or Staff of Domination draws; Jin's counter, Force of Will, Pact of Negation and Mana Drain protect the turn.
+>   - **If the combo stalls, beat down:** Wurmcoil Engine, Myr Battlesphere, Blightsteel Colossus, Steel Hellkite and the equipment.
+>   - **Never waste a turn:** Endless Atlas, Retrofitter Foundry, Shark Typhoon, Skullclamp, Sensei's Divining Top, Mystic Forge and The One Ring turn spare mana into cards or bodies.
+> - **Wins:** infinite colourless mana into a mana sink (the ping finishers, a draw-out, or Staff of Domination drawing the library to find one); Blightsteel Colossus (one infect hit); an artifact board with equipment.
+> - **Goldfish evidence (a Monte Carlo script with no opponents, not the engine):** ready to win by turn 8 in 47% of games (the old Karn list: 25%); Jin on the battlefield by turn 6 in 64% (Karn: 84%). See "Monte Carlo evidence".
 > - ⚠️ **Weak to:**
->   - artifact removal that exiles or destroys everything (Vandalblast, Bane of Progress, Austere Command);
->   - Collector Ouphe, Null Rod and Stony Silence;
->   - a counterspell on Karn as he is cast, unless Cavern of Souls names Golem;
->   - chump blockers when Karn has no evasion.
+>   - a counterspell on Jin or on the combo piece, and artifact hate (Collector Ouphe, Null Rod, Stony Silence, Vandalblast, Bane of Progress, Austere Command);
+>   - Jin is a seven-mana spell that needs {U}{U}, and Karn's mana cannot pay for it (see "The commander");
+>   - a slow start: Jin is on the battlefield by turn 6 in 64% of goldfish games, so the early turns rest on the rocks, the tutors and the combo, not the commander.
 
 ---
 
@@ -29,242 +29,163 @@ A colourless artifact deck: Karn arrives on turn 2 or 3, each artifact adds mana
 
 ### The commander
 
-**Karn, Legacy Reforged** ({5}, colourless). *Karn's power and toughness are each equal to the greatest mana value among artifacts you control. At the beginning of your upkeep, add {C} for each artifact you control. This mana can't be spent to cast nonartifact spells. Until end of turn, you don't lose this mana as steps and phases end.*
+**Jin-Gitaxias, Progress Tyrant** ({5}{U}{U}, 5/5, Legendary Creature — Phyrexian Praetor). *Whenever you cast an artifact, instant, or sorcery spell, copy that spell. You may choose new targets for the copy. This ability triggers only once each turn. (A copy of a permanent spell becomes a token.) Whenever an opponent casts an artifact, instant, or sorcery spell, counter that spell. This ability triggers only once each turn.*
 
-- He is an artifact and counts himself, so he is at least 5/5. Blightsteel Colossus (mana value 12) makes him 12/12; Darksteel Forge (9) makes him 9/9.
-- The mana lasts the turn: with six artifacts, {C}{C}{C}{C}{C}{C} on top of your lands.
-- ⚠️ **Nonartifact spells need lands and rocks, not Karn's mana:** the seven planeswalkers and All Is Dust. Mishra's Workshop pays for artifact spells only.
-- **Turn-2 Karn needs {5}:** Sol Ring plus Ancient Tomb, Mana Vault, Grim Monolith, Lotus Petal or Mishra's Workshop; or Mox Diamond plus Mana Vault, Grim Monolith or Mishra's Workshop. Mox Opal needs three artifacts, so it is not a turn-2 piece.
-- **If he is removed:** Command Beacon ({T}, sacrifice) puts him into your hand from the command zone, so he is cast with no tax (from the command zone the recasts cost {7}, then {9}). Swiftfoot Boots (hexproof), Lightning Greaves (shroud, haste) and Darksteel Plate (indestructible, equip {2}) keep him alive.
-- **Darksteel Forge** ({9}): every artifact you control, Karn included, is indestructible against destroy effects and lethal damage. Karn's upkeep mana pays for it. It does not stop exile or bounce.
-- **Nevinyrral's Disk** ({4}, enters tapped; {1}, {T}: destroy all artifacts, creatures and enchantments). Karn's mana pays the {1}.
-  - With Darksteel Forge out it is one-sided: Karn and our artifacts, the Disk included, survive. Every creature of ours is an artifact, so none go.
-  - ⚠️ **Without the Forge it destroys Karn and the artifact board: do not activate it.**
+- **The copy is the first artifact, instant or sorcery you cast each turn once Jin is on the battlefield, whatever it is:** cast Jin before the spells you want copied, then lead with the one you most want twice. A tutor (Fabricate, Transmute Artifact, Reshape, Whir of Invention) finds two cards; Sol Ring or Mana Vault becomes two rocks (a copy of a permanent spell is a token); Stroke of Genius draws twice. Cast a cheap spell you do not want twice only after the one you do.
+- **The counter is once each turn, for the first spell only:** an opponent's second artifact, instant or sorcery spell in that turn is not countered. Force of Will, Pact of Negation and Mana Drain cover the rest.
+- **He costs {5}{U}{U}.** Sapphire Medallion makes him {4}{U}{U}. Karn, Legacy Reforged's upkeep mana ("can't be spent to cast nonartifact spells") and Mishra's Workshop (artifact spells only) cannot pay for him or for any blue spell, so the blue spells and Jin come from Islands, rocks and the other lands. Etherium Sculptor and Foundry Inspector discount artifact spells only, and Ugin, the Ineffable discounts colourless spells only: none of them discounts Jin.
+- **Cavern of Souls can protect him:** name Praetor (his type) and its coloured mana, spent on a Praetor spell, makes that spell uncounterable.
+- **If he is removed,** Command Beacon ({T}, sacrifice) puts him into your hand from the command zone, so he is cast with no tax; from the command zone each recast costs {2} more (commander tax: rules memory, unchecked).
+- **Jin is not needed to win:** the infinite lines work without him. He is the engine for turns when the combo is not assembled yet, and the protection when it is.
 
 ### The packages
 
-- **Fast mana (14):** Sol Ring, Mana Vault, Grim Monolith, Mox Opal, Lotus Petal, Mox Diamond, Unstable Obelisk, Liquimetal Torque, Thran Dynamo, Mind Stone, Everflowing Chalice, Basalt Monolith, Fellwar Stone and Solemn Simulacrum. Each is also an artifact for Karn's count.
-  - Unwinding Clock untaps your artifacts during each opponent's untap step.
-  - **Metalworker** ({3}, 1/2 artifact creature): {T}: reveal any number of artifact cards in your hand and add {C}{C} for each. The mana is unrestricted, so it casts the planeswalkers and All Is Dust; tap it before you cast the artifacts it revealed. It is summoning sick (Lightning Greaves or Swiftfoot Boots give haste) and makes nothing with no artifact card in hand. Voltaic Key ({1}, Karn's mana pays) untaps it, and Unwinding Clock untaps it in each opponent's untap step.
-  - **Basalt Monolith** ({3}) taps for {C}{C}{C} and doesn't untap by itself; {3}: untap. Karn's upkeep mana pays the {3}, so it turns restricted mana into three mana that casts nonartifact spells. Voltaic Key untaps it for {1} and Unwinding Clock untaps it in each opponent's untap step. With Rings of Brighthearth it makes infinite colourless mana (see Bracket and Rule 0).
-  - **Unstable Obelisk** taps for {C}; late, {7}, {T}, sacrifice destroys any permanent (Karn's mana pays).
-  - **Liquimetal Torque** taps for {C} or makes a nonland permanent an artifact until end of turn: Ugin, the Spirit Dragon becomes an artifact and Karn grows to 8/8. Aimed at an opponent's permanent while Karn, the Great Creator is out, it stops that permanent's activated abilities for the turn.
-  - *Chrome Mox, Mox Amber, Arcane Signet and Commander's Sphere are not in the list: they cannot make mana with a colourless commander.*
-- **Cheap artifacts (3):** Ornithopter, Foundry Inspector and Wayfarer's Bauble raise Karn's count for little.
-- **Card flow and tutors (6):** Skullclamp turns every X/1 into cards; The One Ring protects and draws; Mystic Forge plays the top artifact; Sensei's Divining Top finds the next piece; Expedition Map fetches the land you need; Sculpting Steel copies the best artifact (copying Karn while he is out loses one to the legend rule, so copy a Helm of the Host token instead; Helm itself is legendary).
-- **Equipment and threats (12):** Sword of Fire and Ice, Sword of Feast and Famine, Sword of the Animist, Batterskull, Umezawa's Jitte, Helm of the Host, Hammer of Nazahn, Kaldra Compleat, Whispersilk Cloak (unblockable, shroud), Wurmcoil Engine, Steel Hellkite and Blightsteel Colossus. Rogue's Passage ({4}, {T}) also makes Karn unblockable, paid by Karn's mana.
-  - **Helm of the Host** ({4}, legendary Equipment, equip {5}): at the beginning of combat on your turn, a token copy of the equipped creature that isn't legendary and has haste. On Karn each token is another Karn: an artifact that adds its own upkeep mana and attacks as a 5/5 or bigger. Cast and equip it in the first main phase (Karn's mana pays both, {9} in all) to get a token that turn; the first mana from a token comes at the next upkeep. The upkeep mana grows each turn (Karns times artifacts): not infinite. The tokens are not commanders (ordinary damage, no commander damage), keep their triggers if Karn is removed, and Helm can be equipped to one. Equip it before Greaves or the Cloak. An artifact wipe takes Helm and every token; Nevinyrral's Disk needs Darksteel Forge.
-  - **Sword of the Animist** ({2}, equip {2}): +1/+1; each attack puts a basic land (a Wastes or the Snow-Covered Wastes) onto the battlefield tapped. Lands cast the nonartifact cards and stuck big spells.
-  - **Hammer of Nazahn** ({4}, legendary Equipment, equip {4}): equipped creature gets +2/+0 and indestructible. Whenever Hammer or another Equipment you control enters, you may attach it to target creature you control: with Hammer out, each Sword, Jitte, Helm, Boots, Greaves and Cloak we cast attaches to Karn with no equip cost, and Karn's mana pays the casts. Indestructible stops destroy effects and lethal damage, not exile or bounce. Cast it before the other equipment.
-  - **Kaldra Compleat** ({7}, legendary Equipment, living weapon, indestructible, equip {7}): the 5/5 Germ has first strike, trample, indestructible and haste, and exiles any creature it deals combat damage to; equipped, it gives Karn the same +5/+5 and keywords. Karn's mana pays the cast and the equip. As Karn's biggest artifact it makes him 7/7 before the +5/+5.
-- **Planeswalkers (7):** Tezzeret, Cruel Captain; Karn, the Great Creator (opponents' artifacts can't use their abilities); Karn Liberated; Karn, Scion of Urza; Karn, Living Legacy; Ugin, the Ineffable; Ugin, the Spirit Dragon.
-  - **Karn Liberated** ({7}, loyalty 6; lands and rocks cast him, not Karn's mana): +4, target player exiles a card from their hand; -3, exile target permanent, colourless ones included; -14, restart the game with the cards he exiled. Ugin, the Ineffable makes him cost {5}. After a -3 he sits at loyalty 3 and dies to any attack: treat him as a one-shot exile with a hand attack on the side. The -14 is not a win at a real table.
-  - **Karn, Living Legacy** ({4}, loyalty 4; lands and rocks cast her).
-    - +1: a tapped Powerstone token (taps for {C}, for artifact spells and abilities only). Each is one more artifact for Karn's mana and Tezzeret's loyalty trigger.
-    - -1: pay any amount, look at that many cards from the top, one to hand, the rest on the bottom at random. Karn's upkeep mana and Powerstones pay the {X}: with eight artifacts, a dig eight deep.
-    - -7: an emblem, "tap an untapped artifact you control: 1 damage to any target". With Unwinding Clock it fires again in each opponent's untap step; with Mycosynth Lattice every permanent you control can tap for it.
-    - She has her own name, so the legend rule ignores her beside the other Karn planeswalkers; Karn's Bastion proliferates her.
-    - ⚠️ **She dies to a table that attacks her:** at loyalty 5 after the first +1, a token board (Krenko's, Edgar's) or any power-5 creature kills her, and Powerstones don't block. Play her when the table is not attacking her.
-- **Interaction (7):** Pithing Needle, All Is Dust, Duplicant, The Mightstone and Weakstone (-5/-5 or draw two; an artifact, so Karn's mana pays), Spine of Ish Sah, Nevinyrral's Disk and Portal to Phyrexia (see The heavy artifacts).
-  - **Answers to one permanent, colourless ones too:** Karn Liberated's -3 (exile), Unstable Obelisk ({7}, {T}, sacrifice; Karn's mana pays) and Spine of Ish Sah (destroy; it returns to hand if it is put into a graveyard).
-  - **Duplicant** ({6}, 2/4 artifact creature; Karn's mana pays): when it enters, exile target nontoken creature; it takes that creature's power, toughness and creature types. A creature answer, not an answer to a noncreature permanent.
-  - All Is Dust, Ugin, the Spirit Dragon's -X and Ugin, the Ineffable's -3 touch only coloured permanents.
-- **Late engines (4):** Mycosynth Golem, Mycosynth Lattice, Platinum Angel, Quicksilver Amulet.
-  - **Mycosynth Lattice:** every permanent becomes an artifact, so Karn's mana counts every permanent you control and his size is the greatest mana value among them. It also makes everything colourless, which turns off All Is Dust and Ugin, the Spirit Dragon's -X. With Karn, the Great Creator it locks the opponents' lands.
-  - **Quicksilver Amulet** ({4}, {T}; Karn's mana pays): put a creature card from your hand onto the battlefield at instant speed without casting it, so no counterspell and no cast trigger.
-    - Targets: Blightsteel Colossus, Darksteel Colossus, Myr Battlesphere (its four Myr still enter), Mycosynth Golem, Platinum Angel or Wurmcoil Engine.
-    - It works only from the hand, not the command zone: after Command Beacon returns Karn to hand it can put him in.
-    - ⚠️ **With few other creatures it can have nothing to put in:** keep it for a hand with a seven-drop or bigger.
-- **The pump (3):** Thran Weaponry, Voltaic Key and Galvanic Key. Karn's mana pays for all of it.
-  - **Thran Weaponry** ({4}, echo {4}; you may choose not to untap it; {2}, {T}: all creatures get +2/+2 while it stays tapped). **Voltaic Key** ({1}, {T}: untap target artifact). **Galvanic Key** (flash; {3}, {T}: untap target artifact).
-  - On the rules as written (no official ruling was found), each activation gives its own +2/+2 while Weaponry stays tapped. With all activations on the stack, untapping Weaponry in response to each, the pumps stack: the two Keys untap it twice, so three activations (+6/+6) for about {10}. A Key untapping the other Key only restores the untap it spent.
-  - ⚠️ **Use it only after blockers are declared, with Karn unblocked** (Whispersilk Cloak, Rogue's Passage). It pumps every creature: before blocks it grows the blockers; tapped through the opponents' turns it grows their attackers.
-  - End the pump with Unwinding Clock (untaps Weaponry at the next opponent's untap step) or by holding back one untap. Loop it only when it kills the last opponent, or with Clock out, or with one untap held back to end the pump after combat damage.
-  - **Echo** is paid at the next upkeep: order Karn's mana trigger first and pay it with his mana. Removal on Weaponry in response makes every pending activation do nothing.
-- **The heavy artifacts (6):** Darksteel Colossus, Myr Battlesphere, Portal to Phyrexia, Spine of Ish Sah, Panharmonicon and Staff of Domination. All are artifacts, so Karn's mana pays for them and Darksteel Forge covers them.
-  - **Darksteel Colossus** ({11}, 11/11 Golem, trample, indestructible): shuffles into the library instead of going to a graveyard. It makes Karn 11/11, Karn's mana pays for it, and Cavern of Souls naming Golem covers it.
-  - **Myr Battlesphere** ({7}, 4/7): four 1/1 Myr artifact tokens when it enters, each one more artifact for Karn's count and for Kuldotha Forgemaster. When it attacks, tap X untapped Myr: it gets +X/+0 and deals X damage to the player or planeswalker it attacks.
-  - **Portal to Phyrexia** ({9}): when it enters, each opponent sacrifices three creatures of their choice; at each of our upkeeps, put a creature card from any graveyard onto the battlefield under our control. A reanimation engine that also takes the table's dead creatures.
-  - **Spine of Ish Sah** ({7}): when it enters, destroy target permanent; when it is put into a graveyard from the battlefield, return it to hand. A repeatable answer against destroy effects on it, and it destroys a colourless permanent too.
-  - **Panharmonicon** ({4}): an artifact or creature entering that triggers an ability of one of our permanents triggers it an additional time. Doubles Portal to Phyrexia (six sacrifices), Spine of Ish Sah (two destroys), Myr Battlesphere (eight Myr), Solemn Simulacrum (two lands) and Hammer of Nazahn's attach.
-  - **Staff of Domination** ({3}): {1}: untap it; {2}, {T}: gain 1 life; {3}, {T}: untap target creature; {4}, {T}: tap target creature; {5}, {T}: draw a card. A mana sink for Karn's mana that taps down a blocker or draws. With Metalworker and three artifact cards in hand it makes infinite colourless mana without Rings (see Rule 0).
-- **Mana sinks, two tutors and a copier (6):** Walking Ballista, Dark Depths, Thespian's Stage, Planar Bridge, Kuldotha Forgemaster and Rings of Brighthearth. They turn spare mana and a big artifact board into damage or the card the game needs, so the deck closes without the six to twelve Karn swings (an estimate) three opponents would otherwise need.
-  - **Rings of Brighthearth** ({3}): whenever you activate an ability that isn't a mana ability, you may pay {2} to copy it. Karn's mana pays the {2}. It doubles Planar Bridge, Kuldotha Forgemaster, Inventors' Fair, Walking Ballista's pings, Dark Depths' counters, Karn's Bastion, Urza's Factory and the planeswalkers' loyalty abilities (Karn Liberated's -3 exiles two permanents; Karn, Living Legacy's +1 makes two Powerstones). With Basalt Monolith it makes infinite colourless mana.
-  - **Walking Ballista** ({X}{X}, artifact creature): enters with X +1/+1 counters; {4}: another counter; remove a counter: 1 damage to any target. Karn's mana pays the X and each {4}: with eight artifacts, two counters a turn on top of lands, each a point of damage at instant speed. It also kills X/1 creatures and tokens. Tezzeret's -3 finds it (mana value 0 in the library); Urza's Saga cannot.
-  - **Dark Depths** (legendary snow land, makes no mana): ten ice counters; {3}: remove one; with none left, sacrifice it for Marit Lage, a legendary 20/20 flying, indestructible Avatar token. Alone that is a {30} sink: Karn's mana pays on your turn, lands and rocks at an opponent's end step.
-    - ⚠️ **Do not proliferate Dark Depths with Karn's Bastion:** it adds an ice counter.
-  - **Thespian's Stage** (land, {T}: {C}): {2}, {T}: becomes a copy of target land, keeping this ability. Copy Dark Depths and the copy has no ice counters, so it is sacrificed at once for Marit Lage; the legend rule sends the real Dark Depths to the graveyard. That is {2} and a land tap at instant speed (Karn's mana pays).
-    - The two cards are rarely together (about 2% of games by the fifteenth card, an estimate); Planar Bridge fetches the missing half.
-  - **Marit Lage's limits:** no trample, no haste, so a flying chump blocker stops it; it dies to exile, bounce and edicts (Swords to Plowshares, Path to Exile, Cyclonic Rift, a sacrifice edict), which indestructible does not stop.
-    - Make it at an opponent's end step, or equip Lightning Greaves or Swiftfoot Boots for haste.
-    - Whispersilk Cloak makes it unblockable with shroud, which stops targeted exile and bounce.
-  - **Planar Bridge** ({6}, legendary artifact): {8}, {T}: search for a permanent card, put it onto the battlefield, shuffle. With eight artifacts Karn's upkeep mana alone pays the {8} each turn. It finds permanents only, not instants or sorceries.
-    - The card is put onto the battlefield, not cast: no counterspell and no cast trigger. Its enters triggers (Portal to Phyrexia, Spine of Ish Sah, Myr Battlesphere) still work.
-    - Targets: the missing half of Dark Depths and Thespian's Stage, Blightsteel Colossus (with Greaves or Boots out for haste), Darksteel Colossus, Portal to Phyrexia, Platinum Angel against a combo, Darksteel Forge, Mycosynth Lattice or Karn, the Great Creator for the lock, Wurmcoil Engine.
-  - **Kuldotha Forgemaster** ({5}, 3/5 artifact creature): {T}, sacrifice three artifacts: search for an artifact card, put it onto the battlefield, shuffle. It needs to have been under your control since the start of the turn (Lightning Greaves or Swiftfoot Boots gives haste).
-    - Pay with the cheapest artifacts (Powerstone tokens, Ornithopter, Construct and Assembly-Worker tokens), never Karn.
-    - It reaches Blightsteel Colossus, Darksteel Colossus, Darksteel Forge, Mycosynth Lattice, Platinum Angel, Portal to Phyrexia, a Sword, Batterskull or Planar Bridge.
+- **Combo: infinite mana (12).** Rings of Brighthearth, Basalt Monolith, Grim Monolith, Voltaic Key, Galvanic Key, Everflowing Chalice, Metalworker, Staff of Domination, Isochron Scepter, Dramatic Reversal, Sculpting Steel and Power Artifact (lines in "How the deck wins").
+- **Combo: finishers (3).** Walking Ballista, Stroke of Genius and Rocket Launcher.
+  - **Walking Ballista** ({X}{X}; {4}: a counter; remove a counter: 1 damage to any target) turns any amount of mana into damage at instant speed.
+  - **Rocket Launcher** ({4}; {2}: 1 damage to any target; destroy it at the beginning of the next end step; activate only if you have controlled it continuously since the beginning of your most recent turn): cast it a turn early, or search for it with the artifact tutors; it needs no blue mana.
+  - **Stroke of Genius** ({X}{2}{U}, instant): target player draws X cards. With infinite mana, an opponent draws their library out, and Jin copies it for a second target; one more cast the same turn is not copied.
+- **Tutors (10).** Fabricate, Transmute Artifact, Whir of Invention, Reshape, Tezzeret the Seeker, Tezzeret, Cruel Captain, Mystical Tutor, Kuldotha Forgemaster, Trinket Mage and Tribute Mage; Urza's Saga and Inventors' Fair are two more.
+  - **Fabricate** ({2}{U} sorcery): any artifact card to hand.
+  - **Transmute Artifact** ({U}{U} sorcery): sacrifice an artifact, search for an artifact card; if its mana value is no more than the sacrificed artifact's it goes onto the battlefield, else you may pay the difference to put it onto the battlefield (otherwise it goes to the graveyard).
+  - **Whir of Invention** ({X}{U}{U}{U} instant, improvise): an artifact card with mana value X or less onto the battlefield; your artifacts can pay part of it.
+  - **Reshape** ({X}{U}{U} sorcery): sacrifice an artifact as an additional cost; an artifact card with mana value X or less onto the battlefield.
+  - **Tezzeret the Seeker** ({3}{U}{U}, loyalty 4): +1 untaps up to two artifacts; -X puts an artifact card with mana value X or less onto the battlefield.
+  - **Tezzeret, Cruel Captain** ({3}, loyalty 4): -3 fetches an artifact card with mana value 1 or less to hand (Sol Ring, Mana Vault, Mox Opal, Mox Diamond, Lotus Petal, Voltaic Key, Sensei's Divining Top, Skullclamp, Retrofitter Foundry, Everflowing Chalice, Walking Ballista); 0 untaps a target artifact or creature.
+  - **Trinket Mage** ({2}{U}): an artifact card with mana value 1 or less to hand. **Tribute Mage** ({2}{U}): an artifact card with mana value 2 to hand (Grim Monolith, Isochron Scepter, Umezawa's Jitte, Lightning Greaves, the 2-mana rocks, Galvanic Key, Endless Atlas, Etherium Sculptor).
+  - **Mystical Tutor** ({U}, instant): an instant or sorcery card on top of the library (Dramatic Reversal, Stroke of Genius, Force of Will, Reshape).
+  - **Kuldotha Forgemaster** ({5}): {T}, sacrifice three artifacts: an artifact card onto the battlefield.
+- **Mana and cost reducers (17).** Sol Ring, Mana Vault, Thran Dynamo, Mox Opal, Mox Diamond, Lotus Petal, Fellwar Stone, Karn, Legacy Reforged, Etherium Sculptor, Foundry Inspector, Solemn Simulacrum, Unwinding Clock, Arcane Signet, Coalition Relic, Mind Stone, Thought Vessel and Sapphire Medallion; Basalt Monolith, Grim Monolith and Everflowing Chalice are in the combo package.
+  - **Sapphire Medallion** ({2}): blue spells cost {1} less (generic mana only, rules memory, unchecked: Jin, Force of Will, Tezzeret the Seeker and the tutors with a generic part; not Ugin's Binding, which is colourless).
+  - **Karn, Legacy Reforged** ({5}): at your upkeep, {C} for each artifact you control, kept until end of turn; it pays for artifact spells and abilities only (equip, Endless Atlas, Retrofitter Foundry, Isochron Scepter's {2}, the Monolith untaps, Walking Ballista's {4}). He is also a 5/5 or bigger body.
+  - **Unwinding Clock** ({4}): your artifacts untap during each other player's untap step, so rocks, The One Ring and Endless Atlas work again on their turns.
+  - **Mox Opal** needs three artifacts; **Fellwar Stone** makes a colour an opponent's land can make; **Arcane Signet** makes blue (Jin's colour identity); **Coalition Relic** makes any colour.
+- **Card flow and mana sinks (10).** The One Ring, Mystic Forge, Sensei's Divining Top, Karn, Scion of Urza, Sai, Master Thopterist, Skullclamp, Ugin, the Ineffable, Endless Atlas, Retrofitter Foundry and Shark Typhoon.
+  - **Endless Atlas** ({2}; {2}, {T}: draw a card; only with three or more lands with the same name: the 17 Islands).
+  - **Retrofitter Foundry** ({1}): {3}: untap it; {2}, {T}: a 1/1 Servo; {1}, {T}, sacrifice a Servo: a 1/1 flying Thopter; {T}, sacrifice a Thopter: a 4/4 Construct. A sink at every mana amount, and the tokens are artifacts for Mox Opal, Karn and Kuldotha Forgemaster.
+  - **Shark Typhoon** ({5}{U} enchantment): whenever you cast a noncreature spell, an X/X flying Shark, X the spell's mana value; or cycle it ({X}{1}{U}) for an X/X Shark at instant speed.
+  - **Skullclamp** ({1}, equip {1}): +1/-1; when the equipped creature dies, draw two. A 1/1 Servo or Thopter equipped dies at once (toughness 0).
+  - **The One Ring** ({4}): protection from everything until your next turn when cast; at your upkeep you lose 1 life for each burden counter; {T}: a burden counter, then draw a card for each. **Mystic Forge** lets you cast artifact and colourless spells from the top of the library ({T}, pay 1 life: exile the top card). **Sensei's Divining Top**: {1}: look at three; {T}: draw, then put Top on top.
+  - **Karn, Scion of Urza** ({4}, loyalty 5): +1 reveal two, an opponent chooses one for your hand, the other is exiled with a silver counter; -1 returns a silver-counter card; -2 a Construct. **Ugin, the Ineffable** ({6}): colourless spells cost {2} less; +1 a 2/2 Spirit that returns the exiled card when it leaves; -3 destroys a coloured permanent. **Sai** ({2}{U}): a 1/1 flying Thopter for each artifact spell you cast.
+- **Midrange threats (8).** Wurmcoil Engine, Myr Battlesphere, Blightsteel Colossus, Steel Hellkite, Batterskull, Umezawa's Jitte, Sword of Feast and Famine and Karn Liberated.
+  - **Blightsteel Colossus** ({12}, 11/11 trample, infect, indestructible): one hit that connects kills a player (10 poison). Whir of Invention and Reshape put it in without casting it; Ugin, the Ineffable makes it cost {10}.
+  - **Karn Liberated** ({7}, lands and rocks pay, not Karn's mana): +4 a card from a hand, -3 exile a permanent, -14 restart the game with the cards he exiled. After one -3 he sits at loyalty 3.
+- **Interaction (5).** Force of Will, Pact of Negation, Mana Drain, Cyclonic Rift and Ugin's Binding.
+  - **Force of Will:** pay 1 life and exile a blue card from your hand instead of paying its cost. The deck has 18 blue cards (Force of Will included), so the exile usually exists.
+  - **Pact of Negation:** free; at your next upkeep pay {3}{U}{U} or lose the game. Cast it only when you can pay.
+  - **Mana Drain** ({U}{U}): counter a spell; at your next main phase add {C} equal to its mana value.
+  - **Cyclonic Rift** ({1}{U}): bounce a nonland permanent you don't control; overloaded ({6}{U}) it bounces each one, a one-sided reset.
+  - **Ugin's Binding** ({2}{U}, devoid): bounce a nonland permanent you don't control at instant speed, and Jin copies it; whenever you cast a colourless spell with mana value 7 or more (Myr Battlesphere, Karn Liberated, Blightsteel Colossus), you may exile it from your graveyard to return each nonland permanent you don't control.
+- **Protection (2).** Lightning Greaves (shroud, haste, equip {0}) and Whispersilk Cloak (can't be blocked, shroud, equip {2}); both stop your own equip abilities from targeting the creature, so equip the Swords, Batterskull and Jitte first.
+- **Lands (32).** 17 Islands, Mystic Sanctuary and 14 utility lands (see "Mana").
+
 ### How the deck wins
 
-- **Commander damage.** Equipped and unblockable (Whispersilk Cloak, Rogue's Passage), Karn needs 21: four hits as a 5/5, fewer as he grows or carries a Sword or Batterskull.
-- **Karn, the Great Creator + Mycosynth Lattice:** their lands stop making mana.
-- **Helm of the Host:** each combat adds a hasty Karn copy and the upkeep mana grows, so the clock shortens in games where Karn sticks.
-- **Wurmcoil, Blightsteel and the Ugins** close when the commander plan is stopped.
-- **Darksteel Colossus, Myr Battlesphere and Portal to Phyrexia.** An 11/11 trampler that cannot die, a 4/7 with four Myr that add damage, and a three-creature edict with a reanimation engine behind it.
-- **Karn, Living Legacy's emblem.** Loyalty 7 after three +1s, so the -7 comes on her fourth turn (her third if Karn's Bastion proliferates her at the end of her first two turns). It clears X/1 token boards and finishes a player when the artifact board is large.
-- **Staff of Domination + Metalworker:** infinite colourless mana with three artifact cards in hand (no Rings), turned into damage by Walking Ballista (and Dark Depths); a Metalworker that is summoning sick or already tapped, or fewer than three artifact cards in hand, stops it.
-- **Walking Ballista, Marit Lage, Planar Bridge and Kuldotha Forgemaster** close without Karn connecting; the Bridge and Forgemaster fetch the finisher (rules in The packages).
+Six lines make infinite colourless mana or infinite draws, and a seventh wins without either. The mana pays Walking Ballista's counters, Rocket Launcher's {2}, Stroke of Genius's X, or the draws of Staff of Domination. Combo mana is colourless: Stroke of Genius also needs a real {U}.
+
+- **Rings of Brighthearth + Basalt Monolith** (Commander Spellbook 4131-4235, in the old Karn list's file): tap the Monolith for {C}{C}{C}, pay {3} to untap it and {2} to copy that untap; the first pass needs {2} from elsewhere.
+- **Power Artifact + Basalt Monolith or Grim Monolith** (two cards, arithmetic from the Oracle text): Power Artifact makes the enchanted artifact's activated abilities cost {2} less, never below one mana, so Basalt Monolith untaps for {1} (it taps for three: a net gain of two a pass) and Grim Monolith untaps for {2} (a net gain of one). Enchant the Monolith.
+- **Isochron Scepter + Dramatic Reversal:** imprint Dramatic Reversal ({1}{U}, mana value 2) on the Scepter; {2}, {T}: copy it and cast the copy free, untapping every nonland permanent you control, the Scepter included. It is infinite when your untapped rocks make more than the Scepter's {2}; the engine's check wants three or more mana from rocks and creatures. The mana is colourless unless a blue source untaps too.
+- **Metalworker + Staff of Domination** (Spellbook 578-2645): Metalworker ({T}: reveal artifact cards in hand, add {C}{C} for each) must not be summoning sick; with three artifact cards in hand besides the Staff, tap it for six, pay {3} and tap the Staff to untap Metalworker and {1} to untap the Staff, a net two each pass. The Staff's {5}, {T}: draw a card also draws the library.
+- **Voltaic Key + Rings of Brighthearth + Metalworker** (Spellbook 578-617-4235): with two or more artifact cards in hand and Metalworker not summoning sick (the old guide's count for Galvanic Key is three). **Voltaic or Galvanic Key + Rings + Everflowing Chalice** (Spellbook 617-4235-4563 and 3911-4235-4563): Chalice with four or more charge counters for Voltaic Key, six or more for Galvanic Key. Sculpting Steel can copy Rings of Brighthearth.
+- **Sensei's Divining Top + Mystic Forge + Foundry Inspector** (Spellbook 777-985-5078): infinite card draw. It draws the library but makes no mana and has no payoff of its own: use it to find the finisher or protection, not as a kill. Etherium Sculptor discounts artifact spells like the Inspector does.
+- **Blightsteel Colossus:** one infect hit kills, so a hasty or unblockable Colossus (Lightning Greaves, Whispersilk Cloak) is a one-card finish that needs no combo.
+
+When the combo is not there, win with the board: Wurmcoil Engine, Myr Battlesphere, Steel Hellkite, Batterskull, Umezawa's Jitte, Sword of Feast and Famine, the 4/4 Constructs from Retrofitter Foundry and the Sharks from Shark Typhoon.
 
 ### Game plan
 
-- **Turn 1:** a fast rock or a cheap artifact. **Turn 2-3:** Karn, with a protection piece ready if you can.
-- **Each upkeep:** count the artifacts, then spend Karn's mana first (equip, Mystic Forge, Skullclamp, Rogue's Passage, Karn's Bastion, artifact spells). Keep lands and rocks for the nonartifact cards.
-- **Wasteland** destroys only a nonbasic land, **Ghost Quarter** any land: take a utility or fixing land when it costs the opponent most.
+- **Turn 1-3:** a fast rock or a cheap artifact; Sol Ring, Mana Vault, Mox Opal or Mox Diamond early. Find a blue source (an Island, Mox Opal, Lotus Petal, Arcane Signet) before the blue tutors.
+- **Turn 3-5:** tutors for the pieces of the closest infinite line, led by whichever spell is best copied. Sapphire Medallion, Etherium Sculptor and Foundry Inspector first if a tutor is in hand.
+- **Turn 4-6:** Jin if mana is spare and the combo is not ready; hold Force of Will, Pact of Negation or Mana Drain with the combo turn.
+- **Combo turn:** cast the piece that completes the line, protect it, then spend the mana on the finisher. Keep a blue mana for Stroke of Genius.
+- **Every turn the combo is not there:** use the spare mana on Endless Atlas, Retrofitter Foundry, Shark Typhoon, Skullclamp, Sensei's Divining Top, Mystic Forge and The One Ring. An idle turn (four or more mana and under half spent) happens in about 12% of goldfish turns.
 
 ### Mulligans
 
-- ✅ **Keep:** a fast rock and Karn in reach (two or more of Sol Ring, Mox Diamond, Ancient Tomb, Mana Vault, Grim Monolith, Mox Opal, Lotus Petal, Mishra's Workshop); or a cheap artifact engine (Skullclamp plus Ornithopter) and a land.
-- ❌ **Ship:** only lands with no artifact; only five-plus-drops; no land and no fast mana.
+- ✅ **Keep:** a blue source, a rock or two, and a tutor or an engine; or a combo piece with the tutor for its partner.
+- ❌ **Ship:** only lands; no blue source and no way to get one (Mox Opal, Arcane Signet, Lotus Petal, Fellwar Stone, Talon Gates); only seven-drops.
 
 ### What to tutor for
 
-Karn's mana pays every activation cost below, and the searches are abilities, so a counterspell cannot stop them.
+- **Urza's Saga, chapter III:** an artifact with mana cost {0} or {1} onto the battlefield: Sol Ring, Mana Vault, Mox Opal, Mox Diamond, Lotus Petal, Voltaic Key, Skullclamp, Sensei's Divining Top, Retrofitter Foundry, Everflowing Chalice (no counters). Walking Ballista's cost is {X}{X}, so Saga does not find it.
+- **Tezzeret, Cruel Captain, Trinket Mage:** the same cards plus Walking Ballista (the library holds it at mana value 0).
+- **Inventors' Fair** ({4}, {T}, sacrifice; three or more artifacts): any artifact card to hand. **Fabricate:** the same, and Jin's copy fetches a second. **Transmute Artifact, Reshape, Whir of Invention, Tezzeret the Seeker, Kuldotha Forgemaster:** onto the battlefield.
+- **Academy Ruins** ({1}{U}, {T}: an artifact card from the graveyard on top of the library) and **Buried Ruin** ({2}, {T}, sacrifice: an artifact card from the graveyard to hand) rebuy a Ballista or Rings. **Mystic Sanctuary** puts an instant or sorcery from the graveyard on top (enters untapped with three other Islands).
+- **What to look for:** a blue source if none; the missing piece of the closest infinite line; a finisher once the line is assembled (Walking Ballista first: it needs no blue mana); protection (Force of Will, Pact, Mana Drain) when the combo is one piece away.
 
-What each search reaches:
+### Protecting the turn
 
-- **Urza's Saga, chapter III:** an artifact with mana cost {0} or {1}, onto the battlefield: Sol Ring, Mana Vault, Mox Opal, Lotus Petal, Mox Diamond, Ornithopter, Skullclamp, Sensei's Divining Top, Pithing Needle, Expedition Map, Wayfarer's Bauble, Everflowing Chalice (no counters) or Voltaic Key.
-- **Tezzeret, Cruel Captain, -3:** an artifact with mana value 1 or less, to hand: the same cards, plus Walking Ballista.
-- **Inventors' Fair** ({4}, {T}, sacrifice; needs three or more artifacts): any artifact card, to hand: the Swords, Jitte, Batterskull, Swiftfoot Boots, Lightning Greaves, Whispersilk Cloak, Darksteel Plate, Darksteel Forge, Mycosynth Lattice.
-- **Helm of the Host** ({4}): Inventors' Fair, Kuldotha Forgemaster and Planar Bridge can find it; **Cavern of Souls:** Expedition Map and Planar Bridge can find it.
-- **Expedition Map** ({2}, {T}, sacrifice): any land, to hand (Rogue's Passage, Mishra's Workshop, Ancient Tomb, Ugin's Labyrinth, Karn's Bastion, Wasteland, Buried Ruin, an Urza land).
-- **Karn, the Great Creator, -2:** a face-up artifact card you own in exile.
-- **Kuldotha Forgemaster:** any artifact card, onto the battlefield. **Planar Bridge:** any permanent card, a land too, so it completes Dark Depths and Thespian's Stage.
-- **Wayfarer's Bauble, Sword of the Animist and Solemn Simulacrum:** a basic land, a Wastes or the Snow-Covered Wastes here (five in the library).
-
-What to look for:
-
-- **Karn not cast, mana short:** Saga or Tezzeret for Sol Ring or Mana Vault; Expedition Map for Ancient Tomb or Mishra's Workshop (Karn is an artifact, so the Workshop pays for him).
-- **Karn out, unprotected, table holding removal:** Inventors' Fair for Swiftfoot Boots (hexproof) or, against destroy effects, Darksteel Plate. Tezzeret cannot find them (mana value 2 and 3).
-- **Karn out, blockers in the way:** Inventors' Fair for Whispersilk Cloak, or Expedition Map for Rogue's Passage ({4}, {T}: target creature can't be blocked this turn). Or the Sword that fits the table (see Protecting the engine).
-- **One creature, usually a commander, is winning:** Karn Liberated's -3 or Spine of Ish Sah (destroy) removes it, or Platinum Angel against a combo (they can't win while it is out).
-- **Their combo needs one activated ability:** Pithing Needle (from Tezzeret or Inventors' Fair) naming that card, such as Walking Ballista, Isochron Scepter, Basalt Monolith, Heliod, Sun-Crowned, Krenko, Mob Boss or Yawgmoth, Thran Physician. It stops activated abilities that are not mana abilities.
-- **Karn, the Great Creator and Mycosynth Lattice, one missing:** Inventors' Fair finds Lattice. Karn, the Great Creator is not an artifact, so no search finds him: put him on top with Sensei's Divining Top and draw him.
-- **Stuck seven-drop or bigger:** Wayfarer's Bauble or Sword of the Animist for a basic land, or Ugin's Labyrinth to double a land's mana with a seven-drop imprinted.
-- **Spare mana, no card, or closing without Karn connecting:** Walking Ballista ({4}: a counter), Dark Depths ({3}), Thespian's Stage once Depths is out, or Planar Bridge for the card that ends the game.
-- ⚠️ **Opposition Agent:** search only when no other play exists; it takes what the search finds, Inventors' Fair, Expedition Map, Saga and Tezzeret included. Kill it first: Karn Liberated's -3, The Mightstone and Weakstone's -5/-5 or Spine of Ish Sah.
-
-### Protecting the engine
-
-The engine is Karn plus his artifact count. Protect Karn first, then the artifact board.
-
-- **Colour protection from a Sword.** Sword of Fire and Ice (red and blue) or Sword of Feast and Famine (black and green) gives Karn protection from two colours: those creatures can't block him, those spells and abilities can't target him, and that damage is prevented. Fetch the one that fits the table with Inventors' Fair; both together cover red and black.
-- **Targeted removal, exile effects and Auras** (Swords to Plowshares, Path to Exile, Chaos Warp, Darksteel Mutation, Imprisoned in the Moon): give Karn hexproof or shroud. Swiftfoot Boots (hexproof, haste, equip {1}), Lightning Greaves (shroud, haste, equip {0}), Whispersilk Cloak (shroud, unblockable, equip {2}). Equip before you pass; Karn's mana pays.
-- ⚠️ **Shroud blocks your own equip.** With Greaves or the Cloak on him, Karn can't be the target of your equip abilities: equip the Swords, Jitte, Batterskull, Helm of the Host and Boots first, Greaves or the Cloak last. Hexproof (Boots) lets you keep equipping. Darksteel Plate's equip targets too, so equip it before Karn has shroud.
-- **Destroy effects and creature wipes** (Terminate, Heartless Act, Damn, Supreme Verdict): Darksteel Plate ({3}, equip {2}) or Darksteel Forge. The Plate has no flash: cast and equip it before the removal (against a table that holds destroy effects, keep it on Karn).
-- **Exile, bounce, tuck, -X/-X** (Swords to Plowshares, Path to Exile, Chaos Warp, Cyclonic Rift, Toxic Deluge): indestructible does not help. Karn's size helps against -X/-X (at least 5/5). Cyclonic Rift returns him to hand, recast with no tax. If he goes to the command zone, Command Beacon puts him in hand for {5}: keep Beacon as a land until then.
-- **A Karn that won't resolve** (counterspells, Drannith Magistrate): Command Beacon plus Quicksilver Amulet puts Karn onto the battlefield at an opponent's end step past any counterspell. Drannith Magistrate stops casting from the command zone: Beacon first, then cast him from hand.
-- **Counterspells on other threats:** Fierce Guardianship, Force of Negation and Dovin's Veto counter only noncreature spells, Swan Song only enchantments, instants and sorceries: Wurmcoil Engine, Blightsteel Colossus, Darksteel Colossus, Myr Battlesphere and Platinum Angel dodge the first three (Portal to Phyrexia and Spine of Ish Sah do not). Counterspell, Mana Drain, Force of Will and Flare of Denial hit anything: lead with an ability (Inventors' Fair, Planar Bridge). Karn's mana can pay Rhystic Study's {1}.
-- **Artifact removal** (Abrade, Aura Shards, Boseiju, Reclamation Sage; Vandalblast overloaded for {4}{R} destroys every artifact you control): hexproof on Karn stops the targeted ones. Only Darksteel Forge, or Darksteel Plate on Karn alone, answers the overload.
-- **Winter Orb, Static Orb, Back to Basics:** Karn's upkeep mana comes after the untap step, so the Orbs don't touch it: pay equip and artifact spells with it, keep lands for the nonartifact cards. Nevinyrral's Disk with Darksteel Forge destroys the Orbs (under Static Orb, make the Disk one of your two untaps); Unstable Obelisk destroys one.
-- **Chump blockers:** before Karn attacks, have evasion (the Cloak, Rogue's Passage), or a Sword's protection.
-- **The One Ring:** when cast, you have protection from everything until your next turn. Cast it into a table that can swing for lethal. Each upkeep it costs one life per burden counter: stop tapping it when a swing or drain is coming.
-- **Platinum Angel:** you can't lose and the opponents can't win, so no combo kill, drain loop or Thassa's Oracle ends the game. Karn's mana pays the {7}. ⚠️ If it leaves while your life is 0 or less, you lose at once.
-- ⚠️ **Treasure Nabber** takes control of each artifact you tap for mana: kill it, or tap lands and Karn's mana instead.
-- ⚠️ **Exquisite Blood and Sanguine Bond:** Mystic Forge's life payment, The One Ring's upkeep loss and Mana Vault's damage at your draw step each feed them. Let Karn's upkeep trigger resolve before Mana Vault's untap trigger, so his mana can pay the {4}.
-- **Token boards** (Krenko's Goblins, Edgar's Vampires): use All Is Dust, Ugin, the Spirit Dragon's -X with X of 0, Jitte or the Disk with Darksteel Forge.
-
-### Interaction on opponents' turns
-
-Karn's mana exists only on your turn: everything here is paid with lands and rocks. With Unwinding Clock out, your artifacts untap in each opponent's untap step.
-
-- **Darksteel Plate** ({3}, equip {2}; Karn's mana pays for both): the answer to a destroy effect or wipe aimed at Karn, once it is on him.
-- **Quicksilver Amulet** ({4}, {T}): Platinum Angel at end of turn or in response to a combo piece, or Blightsteel Colossus or Darksteel Colossus.
-- **Inventors' Fair**: searches at its end step, so the card is in hand for your turn.
-- **Wasteland** ({T}, sacrifice): the nonbasic land that makes a colour they lack sources of. **Ghost Quarter** destroys any land (the owner may fetch a basic), best on a nonbasic land or a land the table needs to reach a colour.
-- **Unstable Obelisk** ({7}, {T}, sacrifice): destroy any permanent; mostly an answer on your turn.
-- **Mutavault** ({1}): a 2/2 blocker. **Command Beacon:** Karn to hand.
-- **At their end step, if the mana is there:** Dark Depths ({3}) and Thespian's Stage ({2}, {T}) for Marit Lage; Walking Ballista counters and pings; Planar Bridge or Kuldotha Forgemaster.
-- ⚠️ **Equipment is not instant speed:** no equip on their turn.
+- **Jin's counter** stops the first artifact, instant or sorcery an opponent casts each turn; the second goes through.
+- **Force of Will, Pact of Negation, Mana Drain** counter anything; Pact needs {3}{U}{U} at your next upkeep (infinite mana pays it). Mana Drain's mana arrives at your next main phase, so it funds the turn after.
+- **Cyclonic Rift** (bounce a blocker or a removal target at instant speed; overloaded, every permanent of theirs) and **Ugin's Binding** protect the board from a creature or a permanent that threatens it.
+- **Against a sweeper or artifact hate:** Lightning Greaves and Whispersilk Cloak protect one creature; Ugin, the Ineffable's -3 and Cyclonic Rift answer a coloured threat. Nothing in the list stops Vandalblast overloaded or Bane of Progress, so assemble the combo before it can be cast, or hold a counter.
+- **The One Ring** gives protection from everything until your next turn when cast: cast it into a table that can swing for lethal, then stop tapping it when the life loss matters.
 
 ### Common mistakes
 
-1. Casting Karn into open counter mana with nothing behind him: lead with an ability or a creature, name Golem on Cavern of Souls, or put him in with Quicksilver Amulet.
-2. Equipping Greaves or the Cloak before the other equipment (Helm of the Host included).
-3. Passing with Karn unprotected into removal.
-4. Spending lands on equip and ability costs, leaving nothing for the nonartifact cards.
-5. Activating Nevinyrral's Disk without Darksteel Forge out.
-6. Casting All Is Dust or Ugin, the Spirit Dragon's -X with Mycosynth Lattice out (everything is colourless), or All Is Dust against Urza (their artifacts are colourless and stay).
-7. Casting Mycosynth Lattice against Urza before Karn, the Great Creator is out: it lets Urza tap any permanent he controls for {U}.
-8. Sacrificing Command Beacon for no reason: it is the only way to bring Karn from the command zone to hand.
-9. Paying life or leaving Mana Vault tapped into your draw step while their drain pieces are out.
-10. Using Thran Weaponry before blockers, or leaving it tapped through their turn.
-11. Attacking with a bare Karn into untapped blockers.
-12. Searching while an opponent controls Opposition Agent, or tapping rocks while Treasure Nabber is out.
-13. Relying on Platinum Angel at 0 or less life while the table can remove it.
-14. Paying for Karn Liberated with Karn's mana: he is a nonartifact spell, so lands, rocks, Basalt Monolith and Metalworker pay.
+1. Casting a tutor or a rock before Jin in the turn Jin comes down: the copy is the first artifact, instant or sorcery you cast while he is on the battlefield, so cast Jin first, then the spell you most want twice.
+2. Paying for a blue spell or Jin from Karn's mana or Mishra's Workshop: they pay for artifact spells and abilities only.
+3. Casting Pact of Negation without {3}{U}{U} for the next upkeep.
+4. Casting Rocket Launcher the turn you want to use it: it must have been under your control since the beginning of your most recent turn.
+5. Equipping Lightning Greaves or Whispersilk Cloak before the other equipment: their shroud stops your own equip abilities.
+6. Attacking with a bare Karn, Legacy Reforged or Jin into untapped blockers while the combo is one tutor away.
+7. Casting Karn Liberated with Karn's mana: he is a nonartifact spell.
+8. Leaving Mana Vault tapped into your draw step at a low life total (1 damage), or tapping Ancient Tomb (2 damage) at one.
+
+---
+
+## Monte Carlo evidence
+
+Goldfish runs (no opponents; one player, 10 turns, 25,000 games per list on each of two seeds), from a standalone Python script, not the engine. Absolute rates run 2-4 points low for every deck; gaps between lists are good to about 1-2 points. "Ready to win" is an infinite-mana engine on the battlefield plus a usable finisher (Walking Ballista, a Rocket Launcher held since the start of the turn, Stroke of Genius with a real {U}, or the Staff of Domination's draw with a kill card in the library or hand; the Top and Mystic Forge draw line does not count); the script was reviewed four times (Sol and Fable) before these runs. The final list (jin4b), averaged over two seeds:
+
+- **Jin on the battlefield:** by turn 4 21%, turn 5 44%, turn 6 64% (the old Karn list: 84% by turn 6).
+- **Ready to win:** by turn 6 18%, turn 8 47%, turn 10 71% (Karn: 6%, 25%, 48%).
+- **Ready to win or board power 8 or more:** by turn 6 61%, by turn 8 89% (Karn: 71% and 90%).
+- **Idle turns (turns 2-8, four or more mana and under half spent):** 12.1% (Karn: 10%; the list before the five last swaps: 15%).
+- **How the list got there:** a first Jin draft was 56% (commander by turn 6) and 38% (ready by turn 8); five rocks for weaker cards moved it to 66% and 43%; Power Artifact and Rocket Launcher to 46% for turn 8; five swaps for busier turns (Sapphire Medallion, Endless Atlas, Ugin's Binding, Shark Typhoon, Retrofitter Foundry) to 47% and 12.1% idle.
+- **What it leaves out:** opponents never interact; the counterspells, Cyclonic Rift and Ugin's Binding are never cast; Jin's counter ability is not modelled. It makes the deck look less busy than it is. The details are in `documents/audit/karn_reforged/FINDINGS.md`.
 
 ---
 
 ## Known limits of the list
 
-- The Sensei's Divining Top + Mystic Forge draw loop (with Foundry Inspector or Ugin, the Ineffable) has no payoff card.
-- Basalt Monolith + Rings of Brighthearth, Voltaic Key + Rings + Everflowing Chalice with enough charge counters, and Voltaic Key + Rings + Metalworker with two or more artifact cards in hand, make infinite colourless mana (also with Sculpting Steel copying Rings); Staff of Domination + Metalworker does it without Rings when three artifact cards are in hand besides the Staff. Kill with Walking Ballista; Dark Depths then makes one Marit Lage at once. Rings copies only abilities that aren't mana abilities, and each copy costs {2}.
-- Metalworker makes nothing with no artifact card in hand, is summoning sick the turn it arrives and dies to creature removal; late in the game Karn's mana has often cast the artifacts it would reveal.
-- Helm of the Host needs {9} of Karn's mana before the first token and does nothing in a game where Karn never sticks.
-- Karn Liberated needs lands and rocks, not Karn's mana, and sits at loyalty 3 after a -3, so any attack kills him; his -14 restarts the game and is not a win at a real table.
-- Nevinyrral's Disk is a liability without Darksteel Forge: activate it only when the opponents lose clearly more than you (indestructible permanents counted).
-- Sword of the Animist fetches only Wastes or the Snow-Covered Wastes (the only basic lands; five in the library).
-- Karn, Living Legacy's -1 can be paid from Karn's upkeep mana (it lasts the turn) and from Powerstones.
-- Marit Lage has no haste or trample, dies to exile, bounce and edicts, and is stopped by one flying chump blocker. Dark Depths and Thespian's Stage are rarely drawn together (about 2% of games by the fifteenth card, an estimate); Dark Depths alone needs {30}.
-- Planar Bridge puts a permanent in without casting it: no counterspell and no cast trigger (Portal to Phyrexia and Spine of Ish Sah are enters triggers and still work).
-- Kuldotha Forgemaster sacrifices three artifacts for one: a tutor for the game-ending card, not a value engine, and a creature that can be answered before it untaps.
-
-### Affinity, copy land and named-ability denial
-
-- Mycosynth Golem gives your artifact creature spells affinity for artifacts.
-- Hall of Echoes becomes a copy of a creature you control until end of turn for {5}, and disables your legend rule for the turn.
-- Pithing Needle names a card and stops activated abilities of sources with that name, except mana abilities.
-- These support artifact deployment, reuse a creature for a turn and disrupt an opposing ability; the Needle supplies no untap or evasion ability.
+- Pithing Needle left with the rebuild: the deck has no answer to an opposing activated-ability combo or a planeswalker except Cyclonic Rift, Ugin's Binding and Ugin, the Ineffable's -3 (coloured permanents only).
+- Most of the tutors (Fabricate, Transmute Artifact, Whir of Invention, Reshape, Tezzeret the Seeker, Mystical Tutor, Trinket Mage, Tribute Mage) need blue mana; with no blue source in the first hand the deck's main engine is slow.
+- Karn, Legacy Reforged's mana does not reach Jin or the blue spells; Mishra's Workshop only artifact spells.
+- Commander Spellbook was not refetched for this list: the combos above come from the Oracle text and the Spellbook file for the old Karn list (fetched 2026-12-14), and the file still names cards that left.
 
 ---
 
 ## Mana
 
-30 lands: Ancient Tomb, Buried Ruin, Cavern of Souls, Mishra's Workshop, Urza's Saga, Darksteel Citadel, Command Beacon, Urza's Mine, Urza's Power Plant, Urza's Tower, Hall of Echoes, Ghost Quarter, Wasteland, Mutavault, Inventors' Fair, Rogue's Passage, Karn's Bastion, War Room, Dark Depths, Thespian's Stage, Ugin's Labyrinth, Urza's Factory, Talon Gates of Madara, Field of the Dead, Temple of the False God, four Wastes and the Snow-Covered Wastes.
+32 lands: 17 Island, Mystic Sanctuary, Ancient Tomb, Mishra's Workshop, Urza's Saga, Buried Ruin, Inventors' Fair, Cavern of Souls, Command Beacon, Temple of the False God, Urza's Mine, Urza's Power Plant, Urza's Tower, Talon Gates of Madara, War Room and Academy Ruins.
 
-- **Mana sources:** the three Urza lands make seven mana together ({C}{C}, {C}{C}{C} and {C}{C}); with the fourteen mana artifacts that is 43 sources before Karn. Dark Depths makes no mana.
-- **Urza's Saga** fetches an artifact with mana cost {0} or {1} (list under What to tutor for).
-- **Karn's Bastion** ({T}: {C}; {4}, {T}: proliferate; Karn's mana pays): a loyalty counter on every planeswalker (Karn Liberated, Karn, the Great Creator, Karn, Scion of Urza, Karn, Living Legacy, Tezzeret and both Ugins), a charge counter on Everflowing Chalice, a lore counter on Urza's Saga.
-- **War Room** draws for {3} and no life, because Karn has no colours.
-- **Dark Depths and Thespian's Stage** make Marit Lage (see the mana sinks); Thespian's Stage taps for {C} until then.
-- **Cavern of Souls** ({T}: {C}): name Golem. Its coloured mana, spent on a creature spell of the chosen type, makes that spell uncounterable. Karn is a Golem, so pay at least one mana of his cost from Cavern; it also covers Solemn Simulacrum, Mycosynth Golem, Blightsteel Colossus and Darksteel Colossus. It protects one type a game, and as a nonbasic land it is open to Wasteland and Blood Moon.
-- **Five basics, all colourless:** four Wastes and the Snow-Covered Wastes; Sword of the Animist, Wayfarer's Bauble and Solemn Simulacrum each find one of the five, and either name counts for Field of the Dead. Talon Gates of Madara ({T}: {C}; {1}, {T}: any colour) is the one land that fixes colour, can be put onto the battlefield from hand for {4}, and phases out a creature of ours when it enters (a way to dodge removal).
-- **Field of the Dead** (enters tapped; {T}: {C}): whenever it or another land enters under your control while you control seven or more lands with different names, create a 2/2 black Zombie. The deck has 27 land names: a second Wastes does not count, so the Snow-Covered Wastes and Temple of the False God are other names. Sword of the Animist, Wayfarer's Bauble and Solemn Simulacrum put a basic land onto the battlefield, and Planar Bridge any land, each a trigger. The Zombies carry Equipment and chump block; it is a Game Changer and a nonbasic land, open to Wasteland and Blood Moon.
-- **Temple of the False God** ({T}: {C}{C}, only if you control five or more lands): a land that makes two mana from the fifth land on; before that it makes nothing.
-- **Ugin's Labyrinth** ({T}: {C}): when it enters, exile a colourless card with mana value 7 or more from hand (Blightsteel Colossus, Darksteel Colossus, Myr Battlesphere, Portal to Phyrexia, Spine of Ish Sah, Kaldra Compleat, Platinum Angel, Karn Liberated, Ugin, the Spirit Dragon, Darksteel Forge, All Is Dust) and it taps for {C}{C}; {T}: return the card to hand. Imprint a stuck seven-drop, then take it back when the mana is there.
-- **Buried Ruin** ({T}: {C}; {2}, {T}, sacrifice: return an artifact card from the graveyard to hand) rebuys a Ballista, Rings of Brighthearth or a mana rock. **Ghost Quarter** is the second land-destruction land.
-- **Urza's Factory** ({T}: {C}) is not one of the three Urza lands that make seven mana together. Its {7}, {T}: a 2/2 colourless Assembly-Worker artifact creature token, a late mana sink (Karn's mana or spare mana pays) that makes an artifact each turn.
+- **Blue:** 18 lands with the Island type (17 Islands and Mystic Sanctuary), Mox Opal, Mox Diamond, Lotus Petal, Fellwar Stone, Arcane Signet, Coalition Relic and Talon Gates of Madara ({1}, {T}: any colour). Cavern of Souls makes blue only for a creature spell of the named type.
+- **Colourless:** the three Urza lands make seven mana together ({C}{C}, {C}{C}{C}, {C}{C}); Ancient Tomb ({C}{C}, 2 damage), Temple of the False God ({C}{C} with five or more lands) and Mishra's Workshop ({C}{C}{C}, artifact spells only).
+- **Endless Atlas** needs three lands with the same name: the 17 Islands. Mystic Sanctuary's name is its own.
+- **War Room** draws for {3} and one life (Jin's commander identity is one colour). **Inventors' Fair** gains life with three artifacts and searches. **Urza's Saga** makes Constructs and tutors. **Academy Ruins** and **Buried Ruin** rebuy artifacts.
+- **Cavern of Souls** ({T}: {C}): name Praetor, and its coloured mana, spent on Jin, makes him uncounterable. Naming Golem (Karn, Solemn Simulacrum, Blightsteel Colossus) or Construct (Metalworker, Walking Ballista, Foundry Inspector, Kuldotha Forgemaster, Myr Battlesphere) covers those creature spells instead. One type per game.
+- **Mana pieces:** fourteen rocks (Sol Ring, Mana Vault, Thran Dynamo, Mox Opal, Mox Diamond, Lotus Petal, Fellwar Stone, Arcane Signet, Coalition Relic, Mind Stone, Thought Vessel, Basalt Monolith, Grim Monolith, Everflowing Chalice), Metalworker, Solemn Simulacrum and Karn, Legacy Reforged, with Etherium Sculptor, Foundry Inspector and Sapphire Medallion as cost reducers.
 
 ---
 
 ## Bracket and Rule 0
 
-**Bracket 4,** with seven Game Changers: **Ancient Tomb**, **Field of the Dead**, **Grim Monolith**, **Mana Vault**, **Mishra's Workshop**, **Mox Diamond** and **The One Ring**. No extra turns. It does have land destruction (Wasteland).
+**Bracket 4 as registered (tiers t4-t5).** JD, 2026-12-20: the 2026-12-14 Brackets update waits for its own change, so the bracket is to be re-evaluated in that later change. The Game Changers below are stated by hand under Wizards' 2026-12-14 list, as JD gave it (not checked against Wizards' page here, and the repo's Game Changer flags predate the update and flag only nine of these):
 
-Disclose before the game:
+- **Eleven Game Changers:** Ancient Tomb, Grim Monolith, Mana Vault, Mishra's Workshop, Mox Diamond and Mox Opal (the six Permanent Fast Mana cards), Cyclonic Rift, Force of Will, Mystical Tutor, Mana Drain and The One Ring.
 
-- **Lock:** Karn, the Great Creator with Mycosynth Lattice (the opponents' lands can't be activated).
-- **Infinite card draw, no kill:** Sensei's Divining Top with Mystic Forge and Foundry Inspector (or Ugin, the Ineffable) draws the library; no card turns it into damage.
-- **Infinite colourless mana, kill with Walking Ballista:** Basalt Monolith with Rings of Brighthearth (tap for {C}{C}{C}, pay {3} to untap, pay {2} to copy the untap; the first pass needs {2} from elsewhere, Karn's mana will do), Voltaic Key with Rings and Everflowing Chalice (four or more charge counters; point the copy at the Key), Voltaic Key with Rings and Metalworker (two or more artifact cards in hand: tap Metalworker, pay {1} to untap it with the Key and {2} to copy the activation, aimed at the Key; each pass nets 2N minus 3 mana, so N of 2 is infinite and the first pass needs no other mana, and Galvanic Key needs N of 3; Metalworker must not be summoning sick, since the Key untaps it but gives no haste), Staff of Domination with Metalworker, no Rings needed (an untapped Metalworker that is not summoning sick and three or more artifact cards in hand besides the Staff: tap Metalworker to reveal three for six mana, pay {3} and tap the Staff to untap Metalworker, pay {1} to untap the Staff; each pass nets 2N minus 4, so two mana at N of 3, and the first pass needs no other mana; the Staff also turns the mana into any amount of life, or a card for {5} each pass), and variants with Sculpting Steel copying Rings. The mana is colourless: it pays Walking Ballista's {4} counters, and Dark Depths' {3} counters make one Marit Lage at once (one 20/20, no haste). Say so before the game.
+Tell the table before the game:
+
+- **Three two-card infinite colourless-mana lines:** Rings of Brighthearth + Basalt Monolith; Power Artifact + Basalt Monolith or Grim Monolith; Isochron Scepter + Dramatic Reversal (with three or more mana from rocks). More with three cards (Metalworker + Staff of Domination; Voltaic or Galvanic Key + Rings + Metalworker or Everflowing Chalice).
+- **How it ends the game:** Walking Ballista, Rocket Launcher, Stroke of Genius (an opponent draws out) or the Staff's draws finding one. Infinite card draw with no kill: Sensei's Divining Top + Mystic Forge + Foundry Inspector.
+- **Tutors:** Fabricate, Transmute Artifact, Whir of Invention, Reshape, Tezzeret the Seeker, Tezzeret, Cruel Captain, Mystical Tutor, Kuldotha Forgemaster, Trinket Mage, Tribute Mage, Urza's Saga and Inventors' Fair.
+- **Counterspells and Jin's counter:** Force of Will, Pact of Negation, Mana Drain, and Jin counters an opponent's first artifact, instant or sorcery spell each turn.
+- **One-sided resets:** Cyclonic Rift overloaded and Ugin's Binding's graveyard ability bounce every nonland permanent the opponents control.
 - **Restart:** Karn Liberated's -14 restarts the game with the cards he exiled. Say so before the game.
-- **One-sided sweeper:** Nevinyrral's Disk with Darksteel Forge destroys the opponents' artifacts, creatures and enchantments while ours are indestructible.
-- **Two-card combo:** Dark Depths with Thespian's Stage makes Marit Lage, a 20/20 flying indestructible token (no haste, no trample). Not infinite, not a lock; Dark Depths alone makes it for {30}.
-- **Repeatable damage:** Walking Ballista ({4} per point) and Karn, Living Legacy's -7 emblem (1 per untapped artifact). Without the infinite-mana lines neither is infinite or a lock, but they can kill a table with a large artifact board.
-- **Land destruction:** Wasteland ({T}, sacrifice: destroy a nonbasic land) and Ghost Quarter ({T}, sacrifice: destroy a land; its controller may fetch a basic), one use each.
-- **Growing army:** Helm of the Host on Karn makes a hasty, nonlegendary Karn copy each combat, and each copy adds its own upkeep mana. The growth is quadratic, not infinite, and the copies do no commander damage.
-- **Table removal on entering:** Portal to Phyrexia (each opponent sacrifices three creatures) and Spine of Ish Sah (destroy a permanent), each doubled by Panharmonicon.
-- **Tutors:** Urza's Saga, Expedition Map, Karn, the Great Creator's -2, Kuldotha Forgemaster and Planar Bridge (any permanent).
-- **Fast mana:** Sol Ring, Mana Vault, Grim Monolith, Mox Opal, Lotus Petal, Mox Diamond, Ancient Tomb, Mishra's Workshop.
+- **No extra turns, no mass land destruction.**
+- **Infect:** Blightsteel Colossus (10 poison from one hit).
 
 Re-check the official list at https://commanderbrackets.com/faq before an event.
 
@@ -272,106 +193,98 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 
 ## Decklist by type (100)
 
-**Commander (1).** Karn, Legacy Reforged
+**Commander (1).** Jin-Gitaxias, Progress Tyrant
 
-**Creatures (14).** Blightsteel Colossus, Darksteel Colossus, Duplicant, Foundry Inspector, Kuldotha Forgemaster, Metalworker, Mycosynth Golem, Myr Battlesphere, Ornithopter, Platinum Angel, Solemn Simulacrum, Steel Hellkite, Walking Ballista, Wurmcoil Engine
+**Lands (32).** Academy Ruins, Ancient Tomb, Buried Ruin, Cavern of Souls, Command Beacon, Inventors' Fair, Mishra's Workshop, Mystic Sanctuary, Talon Gates of Madara, Temple of the False God, Urza's Mine, Urza's Power Plant, Urza's Saga, Urza's Tower, War Room, 17 Island
 
-**Lands (30).** Ancient Tomb, Buried Ruin, Cavern of Souls, Command Beacon, Dark Depths, Darksteel Citadel, Field of the Dead, Ghost Quarter, Hall of Echoes, Inventors' Fair, Karn's Bastion, Mishra's Workshop, Mutavault, Rogue's Passage, Snow-Covered Wastes, Talon Gates of Madara, Temple of the False God, Thespian's Stage, Ugin's Labyrinth, Urza's Factory, Urza's Mine, Urza's Power Plant, Urza's Saga, Urza's Tower, War Room, Wasteland, 4 Wastes
+**Creatures (14, eleven of them artifact creatures).** Blightsteel Colossus, Etherium Sculptor, Foundry Inspector, Karn, Legacy Reforged, Kuldotha Forgemaster, Metalworker, Myr Battlesphere, Sai, Master Thopterist, Solemn Simulacrum, Steel Hellkite, Tribute Mage, Trinket Mage, Walking Ballista, Wurmcoil Engine
 
-**Planeswalkers (7).** Karn Liberated, Karn Living Legacy, Karn Scion of Urza, Karn the Great Creator, Tezzeret Cruel Captain, Ugin the Ineffable, Ugin the Spirit Dragon
+**Artifacts (34).** Arcane Signet, Basalt Monolith, Batterskull, Coalition Relic, Endless Atlas, Everflowing Chalice, Fellwar Stone, Galvanic Key, Grim Monolith, Isochron Scepter, Lightning Greaves, Lotus Petal, Mana Vault, Mind Stone, Mox Diamond, Mox Opal, Mystic Forge, Retrofitter Foundry, Rings of Brighthearth, Rocket Launcher, Sapphire Medallion, Sculpting Steel, Sensei's Divining Top, Skullclamp, Sol Ring, Staff of Domination, Sword of Feast and Famine, The One Ring, Thought Vessel, Thran Dynamo, Umezawa's Jitte, Unwinding Clock, Voltaic Key, Whispersilk Cloak
 
-**Artifacts (47).** Basalt Monolith, Batterskull, Darksteel Forge, Darksteel Plate, Everflowing Chalice, Expedition Map, Fellwar Stone, Galvanic Key, Grim Monolith, Hammer of Nazahn, Helm of the Host, Kaldra Compleat, Lightning Greaves, Liquimetal Torque, Lotus Petal, Mana Vault, Mox Diamond, Mox Opal, Mycosynth Lattice, Mystic Forge, Nevinyrral's Disk, Panharmonicon, Pithing Needle, Planar Bridge, Portal to Phyrexia, Quicksilver Amulet, Rings of Brighthearth, Sculpting Steel, Sensei's Divining Top, Skullclamp, Sol Ring, Spine of Ish Sah, Staff of Domination, Swiftfoot Boots, Sword of Feast and Famine, Sword of Fire and Ice, Sword of the Animist, The Mightstone and Weakstone, The One Ring, Thran Dynamo, Thran Weaponry, Umezawa's Jitte, Unstable Obelisk, Unwinding Clock, Voltaic Key, Wayfarer's Bauble, Whispersilk Cloak
+**Planeswalkers (5).** Karn Liberated, Karn, Scion of Urza, Tezzeret the Seeker, Tezzeret, Cruel Captain, Ugin, the Ineffable
 
-**Sorceries (1).** All Is Dust
+**Enchantments (2).** Power Artifact, Shark Typhoon
+
+**Instants (9).** Cyclonic Rift, Dramatic Reversal, Force of Will, Mana Drain, Mystical Tutor, Pact of Negation, Stroke of Genius, Ugin's Binding, Whir of Invention
+
+**Sorceries (3).** Fabricate, Reshape, Transmute Artifact
 
 ## Import list (100)
 
 ```
-1 All Is Dust
+1 Academy Ruins
 1 Ancient Tomb
+1 Arcane Signet
 1 Basalt Monolith
 1 Batterskull
 1 Blightsteel Colossus
 1 Buried Ruin
 1 Cavern of Souls
+1 Coalition Relic
 1 Command Beacon
-1 Dark Depths
-1 Darksteel Citadel
-1 Darksteel Colossus
-1 Darksteel Forge
-1 Darksteel Plate
-1 Duplicant
+1 Cyclonic Rift
+1 Dramatic Reversal
+1 Endless Atlas
+1 Etherium Sculptor
 1 Everflowing Chalice
-1 Expedition Map
+1 Fabricate
 1 Fellwar Stone
-1 Field of the Dead
+1 Force of Will
 1 Foundry Inspector
 1 Galvanic Key
-1 Ghost Quarter
 1 Grim Monolith
-1 Hall of Echoes
-1 Hammer of Nazahn
-1 Helm of the Host
 1 Inventors' Fair
-1 Kaldra Compleat
+1 Isochron Scepter
+1 Jin-Gitaxias, Progress Tyrant
 1 Karn Liberated
-1 Karn's Bastion
 1 Karn, Legacy Reforged
-1 Karn, Living Legacy
 1 Karn, Scion of Urza
-1 Karn, the Great Creator
 1 Kuldotha Forgemaster
 1 Lightning Greaves
-1 Liquimetal Torque
 1 Lotus Petal
+1 Mana Drain
 1 Mana Vault
 1 Metalworker
+1 Mind Stone
 1 Mishra's Workshop
 1 Mox Diamond
 1 Mox Opal
-1 Mutavault
-1 Mycosynth Golem
-1 Mycosynth Lattice
 1 Myr Battlesphere
 1 Mystic Forge
-1 Nevinyrral's Disk
-1 Ornithopter
-1 Panharmonicon
-1 Pithing Needle
-1 Planar Bridge
-1 Platinum Angel
-1 Portal to Phyrexia
-1 Quicksilver Amulet
+1 Mystic Sanctuary
+1 Mystical Tutor
+1 Pact of Negation
+1 Power Artifact
+1 Reshape
+1 Retrofitter Foundry
 1 Rings of Brighthearth
-1 Rogue's Passage
+1 Rocket Launcher
+1 Sai, Master Thopterist
+1 Sapphire Medallion
 1 Sculpting Steel
 1 Sensei's Divining Top
+1 Shark Typhoon
 1 Skullclamp
-1 Snow-Covered Wastes
 1 Sol Ring
 1 Solemn Simulacrum
-1 Spine of Ish Sah
 1 Staff of Domination
 1 Steel Hellkite
-1 Swiftfoot Boots
+1 Stroke of Genius
 1 Sword of Feast and Famine
-1 Sword of Fire and Ice
-1 Sword of the Animist
 1 Talon Gates of Madara
 1 Temple of the False God
+1 Tezzeret the Seeker
 1 Tezzeret, Cruel Captain
-1 The Mightstone and Weakstone
 1 The One Ring
-1 Thespian's Stage
+1 Thought Vessel
 1 Thran Dynamo
-1 Thran Weaponry
-1 Ugin's Labyrinth
+1 Transmute Artifact
+1 Tribute Mage
+1 Trinket Mage
+1 Ugin's Binding
 1 Ugin, the Ineffable
-1 Ugin, the Spirit Dragon
 1 Umezawa's Jitte
-1 Unstable Obelisk
 1 Unwinding Clock
-1 Urza's Factory
 1 Urza's Mine
 1 Urza's Power Plant
 1 Urza's Saga
@@ -379,9 +292,8 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Voltaic Key
 1 Walking Ballista
 1 War Room
-1 Wasteland
-1 Wayfarer's Bauble
+1 Whir of Invention
 1 Whispersilk Cloak
 1 Wurmcoil Engine
-4 Wastes
+17 Island
 ```

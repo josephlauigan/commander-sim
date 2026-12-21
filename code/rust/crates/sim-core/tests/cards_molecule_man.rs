@@ -402,6 +402,7 @@ fn darksteel_forge_is_cast_when_nothing_better_is_payable() {
 }
 
 #[test]
+#[ignore = "the 2026-12-20 Jin-Gitaxias rebuild removed the Darksteel Forge row (and the Forge) from the karn_reforged plan; re-pin it if the Forge row returns (open for JD)"]
 fn darksteel_forge_waits_for_a_threat_and_is_worth_more_with_karn_out() {
     use sim_core::ai::decks::deck_prio_f;
     let mut g = mm_table();

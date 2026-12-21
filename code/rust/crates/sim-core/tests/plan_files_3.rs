@@ -44,6 +44,7 @@ fn hand_options(g: &mut Game, c: CardId, post: Option<bool>) -> Vec<Opt> {
 
 // ------------------------------------------------------------------ the default is unchanged
 /// the new schema features are used by these plan files only (and Sauron's `plays`), and they are always read
+/// (karn_reforged used `[equip]` and `prio_add` until the 2026-12-20 Jin-Gitaxias rebuild: its plan file is still read)
 #[test]
 fn only_the_listed_plan_files_use_the_new_features() {
     for (k, l) in plan_data::all() {
@@ -57,7 +58,7 @@ fn only_the_listed_plan_files_use_the_new_features() {
         // --- generic-paths (2026-11-01): sauron's plan lists Exsanguinate in `plays` (its hand AI is deleted, so its
         // plan file is always read: that changes its default play, on purpose)
         let sauron_plays = *k == "sauron" && p.plays == ["Exsanguinate"];
-        assert_eq!(uses, matches!(*k, "cloud" | "yshtola" | "sheoldred" | "karn_reforged") || sauron_plays, "{k}");
+        assert_eq!(uses, matches!(*k, "cloud" | "yshtola" | "sheoldred") || sauron_plays, "{k}");
     }
     for (key, t) in [("cloud", "t1"), ("yshtola", "t5"), ("sheoldred", "t3"), ("karn_reforged", "t4")] {
         let g = seated(key, t);
