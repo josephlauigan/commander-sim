@@ -90,6 +90,8 @@ fn inventory_every_compiled_zone_filter_against_every_card() {
                             d.creature && (d.has_subtype("dragon") || d.has_kw("changeling"))
                         }
                         "Misery Charm" => d.has_subtype("cleric") || d.has_kw("changeling"),
+                        // "search your library for a legendary card": the old predicate had no legendary field
+                        "Captain Sisay" => d.tag(Tag::Leg),
                         "Morcant's Loyalist" => (d.has_subtype("elf") || d.has_kw("changeling")) && &*d.name != name,
                         // "another target artifact card": the `other` filter leaves out the card itself, an artifact creature
                         "Myr Retriever" => d.types.has(Types::ARTIFACT) && &*d.name != name,
@@ -123,10 +125,12 @@ fn inventory_every_compiled_zone_filter_against_every_card() {
     // card": found in the review of 15d329d1; open for JD (not accepted; engine-support.md already lists "Spawnbed
     // Protector's target" as left to the engine plan).
     // The Noctis list (2026-12-13) adds Myr Retriever's compiled artifact regrow: 116.
-    assert_eq!(count, 116);
+    // Captain Sisay (the Captain Sisay deck, 2026-12-20) adds one compiled library search for a legendary card: 117.
+    assert_eq!(count, 117);
     assert_eq!(
         changed,
         [
+            "Captain Sisay",
             "Maelstrom of the Spirit Dragon",
             "Misery Charm",
             "Morcant's Loyalist",

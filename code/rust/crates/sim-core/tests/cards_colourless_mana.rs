@@ -613,7 +613,7 @@ fn voltaic_keys_untap_mana_follows_the_rock_it_untaps() {
 /// against opponents that share none of its colours makes no coloured mana a person could choose.
 #[test]
 fn an_empty_colour_set_is_c_in_a_coloured_deck() {
-    let mut g = table(&["emiel", "molecule_man"]);
+    let mut g = table(&["captain_sisay", "molecule_man"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g.player_mut(P0).hand.clear();
@@ -627,7 +627,7 @@ fn an_empty_colour_set_is_c_in_a_coloured_deck() {
 /// P2-1: Lotus Field under Damping Sphere taps for one {C}, which pays a {C} pip in a coloured deck
 #[test]
 fn lotus_field_under_damping_sphere_pays_a_c_pip_in_a_coloured_deck() {
-    let mut g = table(&["emiel", "molecule_man"]);
+    let mut g = table(&["captain_sisay", "molecule_man"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g.player_mut(P0).hand.clear();

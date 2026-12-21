@@ -26,9 +26,9 @@ fn tbl() -> Game {
 }
 
 /// the same table with the seat the Cloudshift rule belongs to: `ai/pool.rs` asks `trostani_misc::cloudshift_protects`, which
-/// is keyed to the live deck's key (`emiel`); the retired seat above is not that deck
+/// is keyed to the live deck's key (`captain_sisay`); the retired seat above is not that deck
 fn tbl_cloudshift() -> Game {
-    let mut g = table(&["emiel", OPP]);
+    let mut g = table(&["captain_sisay", OPP]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g

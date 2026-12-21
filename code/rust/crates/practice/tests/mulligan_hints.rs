@@ -344,8 +344,7 @@ fn karn_gilded_and_sheoldred_have_no_table_and_say_so() {
 #[test]
 fn the_verdict_is_keeps_hand_over_many_hands() {
     let e = engine();
-    for deck in
-        ["tymna_esior", "karn_reforged", "emiel", "noctis", "zirda", "kraum-tymna-blue-breach-midrange"]
+    for deck in ["tymna_esior", "karn_reforged", "captain_sisay", "noctis", "zirda", "kraum-tymna-blue-breach-midrange"]
     {
         let others = ["noctis", "zirda", "tymna_esior", "karn_reforged"];
         let mut seats: Vec<String> = vec![deck.to_string()];

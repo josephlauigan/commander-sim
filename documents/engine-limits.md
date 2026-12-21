@@ -1,10 +1,12 @@
 # Engine limits ledger
 
 One bullet for each known engine limit, ticket and practice gap that reaches one of JD's eight decks (scion (zirda since 2026-12-19), molecule_man,
-emiel, tymna_esior, lurrus, karn_reforged, bontu, noctis), or is listed in the last section because it reaches
+captain_sisay (emiel until 2026-12-20), tymna_esior, lurrus, karn_reforged, bontu, noctis), or is listed in the last section because it reaches
 none of them. Built from origin/main at 05dc666f on 2026-12-06, the probe lists and ignored tests in
 `code/rust/crates/sim-core/tests`, each deck's `documents/audit/<deck>/FINDINGS.md`, `documents/engine-support.md`, and the unmerged branches
 named below. This file is the place to add or change a line the day a limit is accepted, proposed or fixed (during a batch of engine PRs, in the docs-sync PR: see "Engine PRs leave the shared docs to one docs sync" in `CLAUDE.md` and `AGENTS.md`).
+
+**2026-12-20 key rename.** The key `emiel` became `captain_sisay` (Captain Sisay is the commander, Emiel the Blessed is in the 99); the deck's findings are under `documents/audit/captain_sisay/` and its guide is `decklists/JD/captain_sisay_tokens.md`. In the entries below a deck written "Emiel" or `emiel` names this deck.
 
 **2026-12-19 Scion retirement.** The key `scion` left `my_decks.toml` (the Scion Dragons list is the retired test seat `scion_dragons_retired`; its plan file, Commander Spellbook file and FINDINGS are kept under that name or in `documents/audit/retired/scion_dragons/`) and `zirda` (Zirda, the Dawnwaker, t4-t5) took its slot. In the entries below `scion` still names the retired Dragons list (a test seat); Zirda's engine facts are in `documents/audit/zirda/FINDINGS.md` and no ledger entry has been audited against it yet (below-Full cards in the Zirda list: Zirda, Breeches, Beast of Burden, Bygone Colossus, Dragon's Rage Channeler, Manaform Hellkite, Purphoros, Sarkhan, Dragonsoul, Teeka's Dragon, Teferi's Protection, Belbe's Portal).
 
@@ -12,7 +14,7 @@ named below. This file is the place to add or change a line the day a limit is a
 
 Reach rule (used for every "Decks:" entry): a limit reaches a deck if the card or rule is in that deck's own list, or in a pool deck
 (`code/data/decks.json` `pool`) that the deck plays against at one of its own tiers (`code/data/my_decks.toml`; noctis and
-lurrus t3-t4, emiel t3-t4 (t4-t5 until 2026-12-19), karn_reforged, molecule_man and mikaeus t4-t5, tymna_esior t5-t6, scion t5 (zirda t4-t5 since 2026-12-19)). A pool deck's card reaches by the
+lurrus t3-t4, captain_sisay t3-t4 (key `emiel`; t4-t5 until 2026-12-19), karn_reforged, molecule_man and mikaeus t4-t5, tymna_esior t5-t6, scion t5 (zirda t4-t5 since 2026-12-19)). A pool deck's card reaches by the
 second route is written "as an opponent at tN". A limit is in the last section only if neither route reaches any of the eight.
 The 2026-12-06 audit of the entries that moved decks recorded the moved decks and, where it checked, the opponent routes; an "as an opponent" note on such an entry is not a complete list of the decks that route reaches.
 
@@ -142,10 +144,10 @@ Other practice gaps:
   accepted by JD 2026-11-21 (engine-wide, three ignored tests); plan item 2f proposes the fix. Source: `theorist_adversarial.rs:265,279,292`.
 - PX-hydra - Trostani: a person with several counter effects is asked the order once for each creature Guiding Hydra's trigger
   touches (T16), and a trigger with nothing to do is not put on the stack, so a person cannot respond to it (T17). Decks: trostani.
-  Status: open (put to JD, not accepted). Source: documents/audit/emiel/FINDINGS.md:192-246.
+  Status: open (put to JD, not accepted). Source: documents/audit/captain_sisay/FINDINGS.md:192-246.
 - PX-oring - the shared Oblivion Ring helper (Prayer of Binding's family): in practice a person cannot cast one with no legal target
   and the target a person picks at the cast is ignored. Decks: trostani (Prayer of Binding is fixed; the rest of the family is in no
-  deck of the eight). Status: ticket T23, open. Source: documents/audit/emiel/FINDINGS.md:238-241.
+  deck of the eight). Status: ticket T23, open. Source: documents/audit/captain_sisay/FINDINGS.md:238-241.
 
 ## Rules and timing limits (shared engine)
 
@@ -159,11 +161,11 @@ Trigger order and timing:
   `engine-2a1-stack-core-2026-12-06`; the sweep of the remaining hooks (2a-2) is open. Source: `engine/stack.rs:594-597`; census in /tmp/handoff/pr4/census.txt.
 - T6 - on the no-response (fast) path, an intervening "if" (CR 603.4) is read when the trigger is processed, not when it triggers;
   PR4 narrows the fix to hooks whose Oracle text has such an "if". Decks: trostani (Felidar Sovereign), tymna_esior
-  (Near-Death Experience, Triskaidekaphile); gix left this line when Asylum Visitor left its list 2026-12-06. Status: fixed in PR4 (unmerged, in progress). Source: documents/audit/emiel/FINDINGS.md:215;
+  (Near-Death Experience, Triskaidekaphile); gix left this line when Asylum Visitor left its list 2026-12-06. Status: fixed in PR4 (unmerged, in progress). Source: documents/audit/captain_sisay/FINDINGS.md:215;
   `adv_trostani_life.rs:453`.
 - T7 - the no-response trigger loop resolves the active player's triggers first, ignoring APNAP for a late key. Decks: all eight at
   tables with a non-active player's trigger. Status: ticket (not built in PR4 so far). Source:
-  `adv_trostani_life.rs:541`; `adv_gix_c.rs:586`; documents/audit/emiel/FINDINGS.md:216.
+  `adv_trostani_life.rs:541`; `adv_gix_c.rs:586`; documents/audit/captain_sisay/FINDINGS.md:216.
 - T6c - a targeted trigger with no legal target when the batch began that gains one mid-batch (CR 603.3d) is not probed on the fast
   path; rare, and the fast path picks targets at resolution. Decks: all eight (rare). Status: ticket. Source: /tmp/handoff/opus-pr4-t6.md:129-130.
 - T-tgt - hand-written triggered abilities with targets or modes chose them as they resolved, not as they went on the stack
@@ -368,7 +370,7 @@ Casting, costs, mana:
   trostani. Status: ticket; plan item 2e. Source: `adv2_molecule_man.rs:182`.
 - GSZ - the generic creature tutor (Green Sun's Zenith) ends in the graveyard instead of shuffling back into the library. Decks:
   trostani. Status: ticket T20; changes every deck that plays it, so same-seed checks first. Source: `adv_trostani_mirri.rs:389`;
-  documents/audit/emiel/FINDINGS.md:226.
+  documents/audit/captain_sisay/FINDINGS.md:226.
 - STAGE2 - colour indicators are ignored when a card has no coloured mana cost (Dryad Arbor, Pact of Negation), "other" excludes by
   CardId not by name (Morcant's Loyalist), Intuition's search does not require different names, and cancelling an opponent's pile split
   loses the pile. Decks: emet_selch (Intuition, in its own list since 2026-12-06); as an opponent: Intuition (kraum-tymna-blue-breach-midrange, t6) and Dryad Arbor (rograkh-thrasios-creature-combo,
@@ -377,7 +379,7 @@ Casting, costs, mana:
   not checked. Status: ticket. Source: `adv_stage2_filters.rs:183,194`; `adv_stage2_piles.rs:89,95,166`.
 - MIRRI - Mirri's "each opponent can't block with more than one creature" is a block hook tied to her being on the battlefield, so it
   ends if she leaves before blockers (T18), and it restricts only the opponent she attacks in a split attack (T19). Decks: trostani.
-  Status: ticket, open (put to JD, not accepted). Source: `adv_trostani_mirri.rs:262,279`; documents/audit/emiel/FINDINGS.md:222-225.
+  Status: ticket, open (put to JD, not accepted). Source: `adv_trostani_mirri.rs:262,279`; documents/audit/captain_sisay/FINDINGS.md:222-225.
 - REAPER-KING - Living Death returns creatures one at a time so King misses the simultaneous Scarecrow (named limit 2). Decks:
   karn_gilded. Status: ticket; plan item 2e. Source: `adv2_reaper_king.rs:590`. Reaper King's selected target in its stack context
   is closed by T-tgt step 2a-5a (the stack item carries it; `adv2_reaper_king.rs:576` passes).
@@ -396,23 +398,23 @@ Casting, costs, mana:
   this fix. Source: `cards_mycosynth_golem.rs:156`.
 - HYDRA-DATA - Genesis Hydra is exported as 0/1 instead of 0/0, so every Hydra is X/(X+1) and survives a blink; the fix is one tag and
   a `cardgen export`. Decks: trostani. Status: ticket; waiting on JD's OK for the export. Source: `adv_trostani_choices.rs:501`;
-  documents/audit/emiel/FINDINGS.md:204-206.
+  documents/audit/captain_sisay/FINDINGS.md:204-206.
 - TR-T1..T5 - counter-replacement tickets and a last-known-information gap: T1 replacements can revive a zero-counter placement, T2
   above six counter modifiers the order is not the best one, T3 changeling list lacks Hydra, T4 face-down creature subtypes, T5 no
   general last-known information (equipped bonus lost before the dies trigger; also Trostani's last known toughness). Decks: trostani.
   Status: open (pending JD; the deck reaches T5 only). Source: `adv_trostani_counters.rs:103,117,227,238,339`;
-  `adv_trostani_life.rs:163`; documents/audit/emiel/FINDINGS.md:208-215.
+  `adv_trostani_life.rs:163`; documents/audit/captain_sisay/FINDINGS.md:208-215.
 - TR-A - Hushbringer / Torpor Orb and Panharmonicon with Wildwood Scourge: whether counters put on a creature as it enters count as
   "caused by entering" (A5, A7), and the 2^16 cap on seventeen Branching Evolutions (A14). Decks: trostani (one Branching Evolution,
   no Panharmonicon). Status: open (rules question pending JD). Source: `adv_trostani_counters.rs:191,204,544`;
-  documents/audit/emiel/FINDINGS.md:195-200.
+  documents/audit/captain_sisay/FINDINGS.md:195-200.
 - TR-C - Trostani engine tickets: C4 (T8) block triggers bypass trigger-copier extras (Roaming Throne), C8 (T9) Sphere of Safety counts
   itself but not a phased enchantment, C2/C5 Cloudshift in practice, T10 a non-lethal Dismember ignores its -5/-5 so Hydra
   distributes anyway (`adv_trostani_guiding.rs:467`). Decks: trostani (Sphere of Safety, Guiding Hydra). Status: open (pending JD).
-  Source: `adv_trostani_misc.rs:165,568`; documents/audit/emiel/FINDINGS.md:216-217.
+  Source: `adv_trostani_misc.rs:165,568`; documents/audit/captain_sisay/FINDINGS.md:216-217.
 - TR-ANIM - `Perm.plus` is the only store for a land's +1/+1 counters, so counters put on an animated land's stand-in are lost when it
   ends and proliferate cannot find them. Decks: trostani (no animate or proliferate card today). Status: open (put to JD, not accepted).
-  Source: documents/audit/emiel/FINDINGS.md:52-55.
+  Source: documents/audit/captain_sisay/FINDINGS.md:52-55.
 
 Mana and payment (the shared planner):
 - MANA-LANTERN - Chromatic Lantern's granted ability: the payment planner checks life per land, not the combined cost of several
@@ -716,7 +718,7 @@ These change what the AI opponents and the AI seats do, not what a person is off
   Prayer of Binding is never cast at an opponent's end step or against a lethal attacker (T21), Sunpearl Kirin returns a Detention Sphere
   that holds a card (T22), Prayer's combo-response target is not what its trigger uses (T24), Mirri's block cap is not weighed, and the
   AI flashback grant bypasses Rule of Law and the noncreature tax (T11-T13; no deck card grants flashback). Decks: trostani. Status: open
-  (put to JD, not accepted). Source: documents/audit/emiel/FINDINGS.md:214-246; `adv_trostani_prayer.rs:258,271,441`;
+  (put to JD, not accepted). Source: documents/audit/captain_sisay/FINDINGS.md:214-246; `adv_trostani_prayer.rs:258,271,441`;
   `adv_trostani_conclave.rs:430,448,465`.
 - AI-gix-seer - the Gix AI sacrifices Eldrazi-Monument-shielded Tombspawn (indestructible 3/3 flying haste) to Viscera Seer's scry when no Blood Artist is out; `doomed()` in `impls/marchesa.rs` excludes indestructible tokens, so the sacrifice comes from the general outlet rule. The a15 test (`ai_eldrazi_monument.rs`) uses seed 8, where the AI never draws Seer. Decks: gix. Status: open; found in the 2026-12-07 review (weigh a scry against a shielded army that is not doomed and the next Monument upkeep). Source: `ai_eldrazi_monument.rs` a15.
 - AI-sheoldred - the AI aims Sign in Blood only at itself, the AI's draw-punisher count (`draw_toll`) omits Orcish Bowmasters, the

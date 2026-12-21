@@ -73,6 +73,21 @@ const BRACKET3_PAIRS: &[(&str, &str)] = &[
 // applied last, after the Bracket 3 pairs.
 const NORN_PAIRS: &[(&str, &str)] = &[("Final Showdown", "Elesh Norn, Mother of Machines")];
 
+// JD's list change (2026-12-20, list-only, not simulated): the Captain Sisay deck (key `captain_sisay`, was `emiel`). Nine
+// pairs: Emiel the Blessed (commander) => Captain Sisay (commander), and Emiel moves into the 99 in place of Grand Abolisher.
+// As a change of the 100 cards that is eight net pairs, applied last, after the Norn pair: Grand Abolisher leaves and Captain
+// Sisay comes in (Emiel stays in the list, as the commander before and as a card of the 99 now).
+const SISAY_PAIRS: &[(&str, &str)] = &[
+    ("Grand Abolisher", "Captain Sisay"),
+    ("Emergence Zone", "Three Tree City"),
+    ("Clever Concealment", "Elspeth, Storm Slayer"),
+    ("Wildwood Scourge", "Mondrak, Glory Dominus"),
+    ("Genesis Hydra", "Ojer Taq, Deepest Foundation // Temple of Civilization"),
+    ("Hardbristle Bandit", "Selvala, Heart of the Wilds"),
+    ("Topiary Lecturer", "Master Chef"),
+    ("Wall of Omens", "Inspiring Leader"),
+];
+
 // The approved baseline, frozen from 7824f7a8:data/decks.json, not the PR's retired copy or regenerated fixture.
 const BASELINE: &str = r#"Aetherflux Reservoir
 Akroma's Will
@@ -197,7 +212,7 @@ fn retired_seat_preserves_the_original_commander_and_card_multiset() {
 
 #[test]
 fn live_list_is_exactly_the_approved_pairs_placements_and_faster_package_and_commander_change() {
-    let d = deck("emiel");
+    let d = deck("captain_sisay");
     let mut expected = counts(BASELINE.lines());
     for &(out, incoming) in PAIRS {
         assert_eq!(expected.remove(out), Some(1), "approved cut {out}");
@@ -231,17 +246,29 @@ fn live_list_is_exactly_the_approved_pairs_placements_and_faster_package_and_com
         assert_eq!(expected.remove(out), Some(1), "Norn cut {out}");
         assert_eq!(expected.insert(incoming, 1), None, "Norn card {incoming}");
     }
+    for &(out, incoming) in SISAY_PAIRS {
+        assert_eq!(expected.remove(out), Some(1), "Sisay cut {out}");
+        assert_eq!(expected.insert(incoming, 1), None, "Sisay card {incoming}");
+    }
     assert_eq!(counts(d.cards.iter().map(String::as_str)), expected);
     assert_eq!(d.cards.len(), 100);
-    assert_eq!(d.commander, "Emiel the Blessed");
+    // Captain Sisay is the commander; Emiel the Blessed is one of the 99
+    assert_eq!(d.commander, "Captain Sisay");
+    assert_eq!(d.cards.iter().filter(|n| n.as_str() == "Emiel the Blessed").count(), 1);
     assert_eq!(d.tiers, ["t3", "t4"]);
 }
 
 #[test]
 fn incoming_cards_are_legal_in_wg_and_only_basics_repeat() {
     let c = cache();
-    for &(_, name) in
-        PAIRS.iter().chain(PLACEMENTS).chain(FASTER_PAIRS).chain(MIRRI_PAIRS).chain(BRACKET3_PAIRS).chain(NORN_PAIRS)
+    for &(_, name) in PAIRS
+        .iter()
+        .chain(PLACEMENTS)
+        .chain(FASTER_PAIRS)
+        .chain(MIRRI_PAIRS)
+        .chain(BRACKET3_PAIRS)
+        .chain(NORN_PAIRS)
+        .chain(SISAY_PAIRS)
     {
         let r = &c[name.to_lowercase()];
         assert_eq!(r["legalities"]["commander"], "legal", "{name}");
@@ -250,7 +277,7 @@ fn incoming_cards_are_legal_in_wg_and_only_basics_repeat() {
             "{name}"
         );
     }
-    for (name, n) in counts(deck("emiel").cards.iter().map(String::as_str)) {
+    for (name, n) in counts(deck("captain_sisay").cards.iter().map(String::as_str)) {
         assert!(n == 1 || matches!(name, "Forest" | "Plains"), "duplicate {name}");
     }
 }
@@ -258,7 +285,7 @@ fn incoming_cards_are_legal_in_wg_and_only_basics_repeat() {
 #[test]
 fn list_has_exactly_three_game_changers_and_34_lands_plus_one_mdfc() {
     let c = cache();
-    let d = deck("emiel");
+    let d = deck("captain_sisay");
     let gcs: BTreeSet<_> =
         d.cards.iter().filter(|n| c[n.to_lowercase()]["game_changer"] == true).map(String::as_str).collect();
     assert_eq!(
@@ -277,13 +304,14 @@ fn list_has_exactly_three_game_changers_and_34_lands_plus_one_mdfc() {
 
 #[test]
 fn every_plan_reference_is_in_the_live_list_and_no_x_creature_is_wished_for() {
-    let loaded = plan_data::load("emiel", include_str!("../../../../data/plans/emiel.toml")).unwrap();
+    // 2026-12-20: Genesis Hydra and Wildwood Scourge left the list; the check below stays (neither may come back as a target)
+    let loaded = plan_data::load("captain_sisay", include_str!("../../../../data/plans/captain_sisay.toml")).unwrap();
     assert!(!loaded.lines.is_empty());
-    let d = deck("emiel");
+    let d = deck("captain_sisay");
     for name in plan_data::named_cards(&loaded) {
         assert!(d.cards.contains(&name), "plan reference: {name}");
     }
-    let text: toml::Value = toml::from_str(include_str!("../../../../data/plans/emiel.toml")).unwrap();
+    let text: toml::Value = toml::from_str(include_str!("../../../../data/plans/captain_sisay.toml")).unwrap();
     for kind in ["wish", "prio"] {
         for row in text[kind].as_array().unwrap() {
             for name in row["cards"].as_array().unwrap() {
@@ -305,10 +333,10 @@ fn every_plan_reference_is_in_the_live_list_and_no_x_creature_is_wished_for() {
 
 #[test]
 fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards() {
-    let d = deck("emiel");
+    let d = deck("captain_sisay");
     let text = include_str!("../../../../data/ownership.toml");
     let own: toml::Value = toml::from_str(text).unwrap();
-    let table = &own["deck"]["emiel"];
+    let table = &own["deck"]["captain_sisay"];
     let mut recorded = BTreeMap::new();
     for flag in ["have", "proxy", "missing"] {
         for row in table[flag].as_array().unwrap() {
@@ -323,7 +351,7 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
     // (five of the eight, Aura Shards, Enlightened Tutor, Teferi's Protection, Village Bell-Ringer and Dionus, left on 2026-12-19:
     // they have no ownership row now and are skipped here)
     for &(_, n) in PAIRS {
-        if BRACKET3_PAIRS.iter().any(|&(out, _)| out == n) {
+        if BRACKET3_PAIRS.iter().chain(SISAY_PAIRS).any(|&(out, _)| out == n) {
             assert_eq!(recorded.get(n), None, "{n} left the list");
             continue;
         }
@@ -340,7 +368,7 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
         assert_eq!(recorded.get(n), Some(&"have"), "{n}");
     }
     // JD's tagged list of 2026-12-19 (later): Reclamation Sage and Wood Elves are his copies (Getting), the other three proxies
-    for n in ["Privileged Position", "Clever Concealment", "Eternal Witness"] {
+    for n in ["Privileged Position", "Eternal Witness"] {
         assert_eq!(recorded.get(n), Some(&"proxy"), "{n}");
     }
     for n in ["Reclamation Sage", "Wood Elves"] {
@@ -349,15 +377,34 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
     // 2026-12-20: Elesh Norn is JD's copy, moved from Tymna/Esior; Final Showdown (a proxy) has no row now
     assert_eq!(recorded.get("Elesh Norn, Mother of Machines"), Some(&"have"));
     assert_eq!(recorded.get("Final Showdown"), None);
+    // 2026-12-20 (Captain Sisay): JD said every incoming card is a proxy (not provisional); Emiel the Blessed stays his copy;
+    // the eight cut cards have no row now (five were his copies, no spares file)
+    for n in [
+        "Captain Sisay",
+        "Mondrak, Glory Dominus",
+        "Elspeth, Storm Slayer",
+        "Ojer Taq, Deepest Foundation // Temple of Civilization",
+        "Master Chef",
+        "Inspiring Leader",
+        "Selvala, Heart of the Wilds",
+        "Three Tree City",
+    ] {
+        assert_eq!(recorded.get(n), Some(&"proxy"), "{n}");
+    }
+    assert_eq!(recorded.get("Emiel the Blessed"), Some(&"have"));
+    for &(out, _) in SISAY_PAIRS {
+        assert_eq!(recorded.get(out), None, "{out} left the list");
+    }
     // the reshuffle's placements (2026-12-11): the three incoming cards are his copies, and Akroma's Will, the same card
     // in the list, is now his copy too
     for n in ["Path to Exile", "The Mind Stone", "Birthing Pod", "Akroma's Will"] {
         assert_eq!(recorded.get(n), Some(&"have"), "{n}");
     }
-    assert!(include_str!("../../../../data/printings/emiel.txt").contains("1 Badgermole Cub (tla) 167"));
+    assert!(include_str!("../../../../data/printings/captain_sisay.txt").contains("1 Badgermole Cub (tla) 167"));
     assert!(text.contains("PROVISIONAL: JD has not confirmed ownership of the incoming cards (2026-12-08)"));
-    for line in
-        include_str!("../../../../data/printings/emiel.txt").lines().filter(|l| !l.is_empty() && !l.starts_with('#'))
+    for line in include_str!("../../../../data/printings/captain_sisay.txt")
+        .lines()
+        .filter(|l| !l.is_empty() && !l.starts_with('#'))
     {
         let (_, rest) = line.split_once(' ').unwrap();
         let (name, _) = rest.rsplit_once(" (").unwrap();
@@ -367,7 +414,7 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
 
 #[test]
 fn guide_package_member_totals_match_the_declared_counts() {
-    let guide = include_str!("../../../../../decklists/JD/emiel_tokens.md");
+    let guide = include_str!("../../../../../decklists/JD/captain_sisay_tokens.md");
     let section = guide.split("### The packages").nth(1).unwrap().split("### How the deck wins").next().unwrap();
     let mut total = 0;
     for line in section.lines().filter(|l| l.starts_with("- **")) {
@@ -379,7 +426,8 @@ fn guide_package_member_totals_match_the_declared_counts() {
         let list = first.split_once("): ").map_or(first, |(card, _)| card.split(" (").next().unwrap());
         let members = list.split(", ").count();
         // Commas within full legendary names (Elspeth, Sun's Champion) are not member separators.
-        let embedded = deck("emiel").cards.iter().filter(|n| n.contains(", ") && list.contains(n.as_str())).count();
+        let embedded =
+            deck("captain_sisay").cards.iter().filter(|n| n.contains(", ") && list.contains(n.as_str())).count();
         assert_eq!(members - embedded, expected, "{head}");
         total += expected;
     }
@@ -389,13 +437,13 @@ fn guide_package_member_totals_match_the_declared_counts() {
 #[test]
 fn findings_do_not_count_non_mana_elves_as_mana_creatures() {
     let c = cache();
-    let d = deck("emiel");
+    let d = deck("captain_sisay");
+    // Hardbristle Bandit and Topiary Lecturer left on 2026-12-20; Selvala (an Elf) took a slot
     let mana_names = [
         "Elvish Mystic",
         "Llanowar Elves",
         "Birds of Paradise",
-        "Hardbristle Bandit",
-        "Topiary Lecturer",
+        "Selvala, Heart of the Wilds",
         "Bloom Tender",
         "Faeburrow Elder",
         "Priest of Titania",
@@ -405,7 +453,7 @@ fn findings_do_not_count_non_mana_elves_as_mana_creatures() {
     let elves =
         mana_names.iter().filter(|n| c[n.to_lowercase()]["type_line"].as_str().unwrap().contains("Elf")).count();
     assert_eq!(elves, 6);
-    let findings = include_str!("../../../../../documents/audit/emiel/FINDINGS.md");
+    let findings = include_str!("../../../../../documents/audit/captain_sisay/FINDINGS.md");
     assert!(
         !findings.contains("nine mana creatures, eight of them Elves"),
         "FINDINGS claims eight of nine mana creatures are Elves; cache and ramp package show six"
@@ -415,7 +463,7 @@ fn findings_do_not_count_non_mana_elves_as_mana_creatures() {
 #[test]
 fn badgermole_cub_is_a_ramp_amplifier_not_a_loop_piece_and_the_elf_count_is_ten() {
     let c = cache();
-    let d = deck("emiel");
+    let d = deck("captain_sisay");
     assert!(d.cards.iter().any(|n| n == "Badgermole Cub") && !d.cards.iter().any(|n| n == "Quirion Ranger"));
     let elves: Vec<_> = d
         .cards
@@ -426,9 +474,9 @@ fn badgermole_cub_is_a_ramp_amplifier_not_a_loop_piece_and_the_elf_count_is_ten(
         })
         .collect();
     assert_eq!(elves.len(), 10, "{elves:?}");
-    let guide = include_str!("../../../../../decklists/JD/emiel_tokens.md");
+    let guide = include_str!("../../../../../decklists/JD/captain_sisay_tokens.md");
     let bullet = |head: &str| guide.lines().find(|l| l.starts_with(head)).unwrap().to_string();
-    let ramp = bullet("- **Ramp (16):**");
+    let ramp = bullet("- **Ramp (15):**");
     assert!(ramp.contains("Badgermole Cub") && ramp.contains("the deck has ten Elves"));
     let loops = bullet("- **Loop pieces (2):**");
     assert!(!loops.contains("Badgermole Cub"));
@@ -437,25 +485,26 @@ fn badgermole_cub_is_a_ramp_amplifier_not_a_loop_piece_and_the_elf_count_is_ten(
 
 #[test]
 fn song_and_ultima_are_removal_and_gargaroth_and_path_are_gone() {
-    let d = deck("emiel");
+    let d = deck("captain_sisay");
     for n in ["Song of the Dryads", "Ultima"] {
         assert_eq!(d.cards.iter().filter(|x| x.as_str() == n).count(), 1, "{n}");
     }
     // Path to Exile came back on 2026-12-11 (for Swords to Plowshares): it is in the list and the guide again
     assert!(!d.cards.iter().any(|x| x == "Elder Gargaroth"), "Elder Gargaroth left the list");
     assert_eq!(d.cards.iter().filter(|x| x.as_str() == "Path to Exile").count(), 1);
-    let guide = include_str!("../../../../../decklists/JD/emiel_tokens.md");
+    let guide = include_str!("../../../../../decklists/JD/captain_sisay_tokens.md");
     let bullet = |head: &str| guide.lines().find(|l| l.starts_with(head)).unwrap().to_string();
     let removal = bullet("- **Removal (5):**");
     assert!(removal.contains("Song of the Dryads") && removal.contains("Ultima") && removal.contains("Path to Exile"));
-    let value = bullet("- **Value and bodies (11):**");
+    let value = bullet("- **Value and bodies (10):**");
     assert!(!value.contains("Elder Gargaroth"));
     assert!(
-        guide.contains("**Creatures (36).**")
+        guide.contains("**Creatures (34).**")
             && guide.contains("**Sorceries (5).**")
-            && guide.contains("**Instants (8).**")
+            && guide.contains("**Instants (7).**")
     );
-    assert!(guide.contains("**Enchantments (11).**"));
+    assert!(guide.contains("**Enchantments (13).**") && guide.contains("**Planeswalkers (2).**"));
+    assert!(guide.contains("**Commander (1).** Captain Sisay"));
     assert!(!guide.contains("Elder Gargaroth"));
     // Ultima: a sorcery with no engine effect (below Full: the engine cannot end the turn), so the AI never casts it.
     let cards: Value = serde_json::from_str(&std::fs::read_to_string(data_dir().join("cards.json")).unwrap()).unwrap();
@@ -476,7 +525,7 @@ fn guide_does_not_treat_eldrazi_token_mana_as_sweeper_proof() {
     use sim_core::testkit::{card, perm, table};
     let p0 = PlayerId(0);
     let p1 = PlayerId(1);
-    let mut g = table(&["emiel", "seph"]);
+    let mut g = table(&["captain_sisay", "seph"]);
     perm(&mut g, p0, "Eyeless Watcher");
     flush_triggers(&mut g).unwrap();
     assert_eq!(g.player(p0).perms.iter().filter(|&&m| g.perm(m).token).count(), 2);
@@ -484,7 +533,7 @@ fn guide_does_not_treat_eldrazi_token_mana_as_sweeper_proof() {
     cast::resolve(&mut g, p1, deluge, &Ctx { x: 1, ..Ctx::default() }, "hand").unwrap();
     flush_triggers(&mut g).unwrap();
     assert_eq!(g.player(p0).perms.iter().filter(|&&m| g.perm(m).token).count(), 0);
-    let guide = include_str!("../../../../../decklists/JD/emiel_tokens.md");
+    let guide = include_str!("../../../../../decklists/JD/captain_sisay_tokens.md");
     assert!(
         !guide.contains("Cultivate and the Eldrazi tokens are the part of the mana a sweeper does not take"),
         "guide line 92 promises token mana survives exile/-X/-X/bounce sweepers; Toxic Deluge X=1 removes both Scions"
@@ -498,9 +547,10 @@ fn cloudshift_preserves_the_actual_live_commander_card_and_flag() {
     use sim_core::testkit::{card, hand, lands, perm, table};
     let p0 = PlayerId(0);
     let p1 = PlayerId(1);
-    let mut g = table(&["emiel", "seph"]);
+    let mut g = table(&["captain_sisay", "seph"]);
     let cmd = g.player(p0).cmd;
-    let m = perm(&mut g, p0, "Emiel the Blessed");
+    // 2026-12-20: the commander is Captain Sisay (Emiel the Blessed is in the 99 now)
+    let m = perm(&mut g, p0, "Captain Sisay");
     g.perm_mut(m).is_cmd = true;
     g.player_mut(p0).cmd_in_zone = false;
     assert_eq!(g.perm(m).cd, Some(cmd));

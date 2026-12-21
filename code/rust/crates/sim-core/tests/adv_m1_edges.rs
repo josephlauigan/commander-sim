@@ -277,7 +277,7 @@ fn ai_loop_fixture_finishes_within_four_turns_and_work_budget() {
 
 #[test]
 fn feign_response_hooks_are_state_neutral_when_card_is_absent() {
-    for keys in [["mikaeus", "seph"], ["sheoldred", "yshtola"], ["noctis_retired", "emiel"]] {
+    for keys in [["mikaeus", "seph"], ["sheoldred", "yshtola"], ["noctis_retired", "captain_sisay"]] {
         let mut g = table(&keys);
         let m = perm(&mut g, P0, "Grave Titan");
         hand(&mut g, P0, &["Malakir Rebirth // Malakir Mire"]);

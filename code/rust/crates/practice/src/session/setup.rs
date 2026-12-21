@@ -10,7 +10,7 @@ use sim_core::settings::Settings;
 use sim_core::state::Game;
 use std::sync::Arc;
 
-/// the decks people can play: every deck in data/my_decks.toml, in its order (a test checks it against decks.json) (`emiel` was `trostani` until 2026-12-08: the old key is refused)
+/// the decks people can play: every deck in data/my_decks.toml, in its order (a test checks it against decks.json) (`captain_sisay` was `emiel` until 2026-12-20 and `trostani` until 2026-12-08: the old keys are refused or unknown)
 pub const MY_DECKS: [&str; 9] = [
     "molecule_man",
     "noctis",
@@ -18,7 +18,7 @@ pub const MY_DECKS: [&str; 9] = [
     "zirda",
     "lurrus",
     "karn_reforged",
-    "emiel",
+    "captain_sisay",
     "mikaeus",
     "arzakon",
 ];

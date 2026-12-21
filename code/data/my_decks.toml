@@ -45,10 +45,10 @@ commander = "Jin-Gitaxias, Progress Tyrant"
 ident = "U"
 tiers = ["t4", "t5"]
 
-[emiel]
-file = "JD/emiel_tokens.md"
-name = "Emiel"
-commander = "Emiel the Blessed"
+[captain_sisay]
+file = "JD/captain_sisay_tokens.md"
+name = "Captain Sisay"
+commander = "Captain Sisay"
 ident = "WG"
 tiers = ["t3", "t4"]
 

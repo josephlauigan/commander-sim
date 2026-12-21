@@ -1,7 +1,7 @@
 //! The three cards the Emiel deck needs and the devoid colour fix (data/card_overrides.toml; the enters triggers are
 //! compiled, the AI's flash timing is impls/emiel_cards.rs, devoid is cards.rs). Every expected number is derived from the
 //! card's Oracle text and the comprehensive rules, not from what the engine printed. Seats are neutral keys (`seph`, a pool
-//! deck), never `trostani` or `emiel`.
+//! deck), never `trostani`, `emiel` or `captain_sisay`.
 //!
 //! - Village Bell-Ringer {2}{W} 1/4 flash: "When this creature enters, untap all creatures you control."
 //! - Eyeless Watcher {3}{G} 1/1 devoid: "When this creature enters, create two 1/1 colorless Eldrazi Scion creature tokens.

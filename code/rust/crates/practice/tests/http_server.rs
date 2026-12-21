@@ -229,7 +229,17 @@ fn test_options() {
     decks.sort();
     assert_eq!(
         decks,
-        ["arzakon", "emiel", "karn_reforged", "lurrus", "mikaeus", "molecule_man", "noctis", "tymna_esior", "zirda"]
+        [
+            "arzakon",
+            "captain_sisay",
+            "karn_reforged",
+            "lurrus",
+            "mikaeus",
+            "molecule_man",
+            "noctis",
+            "tymna_esior",
+            "zirda"
+        ]
     );
     let tiers: Vec<&str> = d["tiers"].as_array().unwrap().iter().map(|x| x["key"].as_str().unwrap()).collect();
     assert_eq!(tiers, ["t0", "t1", "t2", "t3", "t4", "t5", "t6"]);

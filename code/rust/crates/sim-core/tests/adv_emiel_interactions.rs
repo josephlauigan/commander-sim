@@ -1,6 +1,6 @@
 //! How the three new cards (Village Bell-Ringer, Eyeless Watcher, Kozilek's Predator) meet the rest of the Emiel deck:
 //! Emiel the Blessed's counter, Trostani, Aura Shards, Dionus, and the library tutors. Positions are built by hand on a
-//! neutral seat (`seph`, never `trostani` or `emiel`). Every expected number comes from the Oracle texts.
+//! neutral seat (`seph`, never `trostani`, `emiel` or `captain_sisay`). Every expected number comes from the Oracle texts.
 //!
 //! - Emiel the Blessed: "{3}: Exile another target creature you control, then return it to the battlefield under its
 //!   owner's control. Whenever another creature you control enters, you may pay {G/W}. If you do, put a +1/+1 counter on it

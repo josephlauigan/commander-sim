@@ -977,7 +977,7 @@ mod tier_tests {
             ("zirda", &["t4", "t5"], None), // Bracket 4, registered 2026-12-19 (took the scion slot)
             ("lurrus", &["t3", "t4"], None), // Bracket 3, registered 2026-12-11 (took the karn_gilded slot)
             ("karn_reforged", &["t4", "t5"], None),
-            ("emiel", &["t3", "t4"], None), // Bracket 3, 2026-12-19
+            ("captain_sisay", &["t3", "t4"], None), // Bracket 3, 2026-12-19
             ("mikaeus", &["t4", "t5"], None), // Bracket 4, registered 2026-12-11 (took the gix slot)
             ("arzakon", &["t4", "t5"], None), // Bracket 4, registered 2026-12-14
         ];
@@ -1054,7 +1054,7 @@ mod tier_tests {
             ("zirda".to_string(), v(&["t4", "t5"])),
             ("lurrus".to_string(), v(&["t3", "t4"])),
             ("karn_reforged".to_string(), v(&["t4", "t5"])),
-            ("emiel".to_string(), v(&["t3", "t4"])),
+            ("captain_sisay".to_string(), v(&["t3", "t4"])),
             ("mikaeus".to_string(), v(&["t4", "t5"])),
             ("arzakon".to_string(), v(&["t4", "t5"])),
         ];
@@ -1068,14 +1068,14 @@ mod tier_tests {
         let plan = tier_plan(&sim, &args("--all-decks --pool t5")).unwrap();
         assert_eq!(
             plan.per_deck.iter().map(|(d, _)| d.as_str()).collect::<Vec<_>>(),
-            ["molecule_man", "zirda", "karn_reforged", "mikaeus", "arzakon"] // emiel is t3-t4 since 2026-12-19
+            ["molecule_man", "zirda", "karn_reforged", "mikaeus", "arzakon"] // captain_sisay is t3-t4 since 2026-12-19
         );
         assert!(tier_plan(&sim, &args("--all-decks --pool t6")).unwrap().per_deck.is_empty());
         // --any-tier lifts the tier limit, not the format one
         let plan = tier_plan(&sim, &args("--all-decks --pool all --any-tier")).unwrap();
         assert_eq!(
             plan.per_deck.iter().map(|(d, _)| d.as_str()).collect::<Vec<_>>(),
-            ["molecule_man", "noctis", "zirda", "lurrus", "karn_reforged", "emiel", "mikaeus", "arzakon"]
+            ["molecule_man", "noctis", "zirda", "lurrus", "karn_reforged", "captain_sisay", "mikaeus", "arzakon"]
         );
         assert!(plan.per_deck.iter().all(|(_, t)| t.len() == 7));
         assert_eq!(plan.skipped.len(), 1);
