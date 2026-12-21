@@ -13,6 +13,8 @@
 1 Cosmic Cube (msh) 312
 1 Crystal Ball (plst) C18-201
 1 Crystal Grotto (woe) 254
+1 Dark Depths (dmr) 244
+1 Darksteel Colossus (fdn) 671
 1 Desolation Twin (bfz) 6
 1 Echoes of Eternity (mh3) 4
 1 Eldrazi Monument (m3c) 290
@@ -23,10 +25,11 @@
 1 Expedition Map (lcc) 112
 1 Eye of Ugin (mm2) 242
 1 Fellwar Stone (4ed) 319
+1 Field of the Dead (spg) 28
 1 Forsaken Monument (trc) 491
 1 Glaring Fleshraker (mh3) 7
 1 Grim Monolith (ulg) 126
-1 Hall of the Bandit Lord (plst) CHK-277
+1 Hall of Echoes (fra) 379
 1 Hedron Archive (cmm) 952
 1 Helm of Possession (tmp) 291
 1 Helm of the Host (msc) 200
@@ -41,11 +44,11 @@
 1 Mana Vault (4ed) 334
 1 Meteor Golem (sld) 285
 1 Mind Stone (dmr) 385
-1 Mishra's Foundry (bro) 378
 1 Mithril Coat (hoc) 43
 1 Molecule Man (msc) 9
 1 Mox Diamond (sth) 138
 1 Mox Opal (2xm) 362
+1 Mutavault (pgpx) 2018
 1 Mystic Forge (brr) 99
 1 Oblivion Sower (ddp) 41
 1 Phyrexian Portal (all) 126
@@ -53,7 +56,6 @@
 1 Planetarium of Wan Shi Tong (tla) 259
 1 Portal to Phyrexia (bro) 240
 1 Reliquary Tower (sld) 7104
-1 Ring of Three Wishes (plst) M14-216
 1 Sanctum of Ugin (bfz) 242
 1 Scroll Rack (tmp) 308
 1 Sensei's Divining Top (2x2) 398
@@ -67,23 +69,26 @@
 1 Surveillance Room (msh) 274
 1 Swiftfoot Boots (brr) 58
 1 The One Ring (ltr) 451
+1 Thespian's Stage (who) 531
 1 Thought Vessel (sld) 2561
 1 Thran Dynamo (cmm) 658
+1 Ugin's Labyrinth (pmh3) 233p
 1 Ugin, the Ineffable (sld) 1243
-1 Ugin, the Spirit Dragon (m21) 285
+1 Ugin, the Spirit Dragon (m21) 1
 1 Ulamog, the Ceaseless Hunger (cmm) 5
 1 Ulamog, the Defiler (mh3) 476
 1 Ulamog, the Infinite Gyre (2x2) 577
 1 Ulamog's Crusher (m3c) 161
 1 Ulamog's Dreadsire (m3c) 38
 1 Ur-Golem's Eye (dst) 155
+1 Urza's Factory (tsp) 280
 1 Urza's Incubator (uds) 142
 1 Urza's Mine (2xm) 370
 1 Urza's Power Plant (2xm) 371
 1 Urza's Tower (2xm) 372
 1 Void Winnower (sld) 2122
 1 Wasteland (ema) 248
-10 Wastes (eoc) 191
+5 Wastes (eoc) 191
 1 Wayfarer's Bauble (plst) 5DN-165
 1 Whispersilk Cloak (dst) 160
 1 Worn Powerstone (lcc) 120

@@ -63,10 +63,10 @@
 1 Path to Exile (blc) 147
 3 Plains (mdd) 292
 1 Planar Collapse (ulg) 18
+1 Platinum Angel (10e) 339
 1 Ponder (m10) 68
 1 Preordain (sch) 39
 1 Raffine's Tower (snc) 254
-1 Ranger-Captain of Eos (h1r) 5
 1 Raugrin Triome (iko) 251
 1 Regrowth (3ed) 214
 1 Relic of Sauron (hoc) 46

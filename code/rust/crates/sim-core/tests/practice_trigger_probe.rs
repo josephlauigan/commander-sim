@@ -1094,10 +1094,6 @@ const UNPROBED: &[(&str, &str)] = &[
         "Unmodeled: the opponent's piles and search activation are absent; CM-portal (documents/engine-limits.md, accepted by JD 2026-12-12)",
     ),
     (
-        "molecule_man: Ring of Three Wishes",
-        "the compiled wish-counter setup is a static note and the remove-a-wish-counter cost is unsupported (dsl::pay_ability_cost rejects cost.other); open for JD (not accepted)",
-    ),
-    (
         "molecule_man: Sanctum of Ugin",
         "the record is mana only: its colourless-spell cast trigger is absent, so no choice fires; open for JD (not accepted)",
     ),
@@ -1160,6 +1156,11 @@ const UNPROBED: &[(&str, &str)] = &[
     (
         "tymna_esior: Tymaret Calls the Dead",
         "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
+    ),
+    ("molecule_man: Hall of Echoes", "engine4-practice: no choice fired in the driven moments (found 2026-12-20: JD put it in the Molecule Man list)"),
+    (
+        "molecule_man: Thespian's Stage",
+        "engine4-practice: no choice fired in the driven moments (the {2}, {T} copy of Dark Depths is the AI's hand-written path, impls/t12_windgrace.rs; found 2026-12-20: JD put it in the Molecule Man list)",
     ),
     (
         "molecule_man: Eye of Ugin",

@@ -15,6 +15,10 @@ The deck's living list of strengths and weaknesses and what was tested.
 ## Strengths and weaknesses
 Not measured (no sim has run on this list). Nothing here is a finding yet. The guide names the weaknesses as paper reads: wipes (Teferi's Protection and Lightning Greaves are the only protection), artifact hate on the cheat pieces, and a slow start (five mana by turn 4 in about 44% of no-mulligan draws, a rough paper count, not a sim result).
 
+## 2026-12-20 (later): Quicksilver Amulet proxy => have (JD's own copy; ownership only, no card change)
+- **What:** JD's own Quicksilver Amulet (ulg 130) was in the Karn deck; with the Jin rebuild it goes to Zirda in place of the proxy. The list, counts and guide are unchanged; `ownership.toml` marks the card `have` (Zirda: 56 `have`, 22 `proxy`), and the printings line is now JD's copy (it was the proxy printing m12 214).
+- **KB:** `cardgen ownership --check` (0 errors).
+
 ## 2026-12-20: Bonehoard Dracosaur => Planar Bridge, Castle Embereth => Mycosynth Lattice (JD's choice, his own cards from the Karn deck; list change only, not simulated by the engine)
 - **Why:** JD's own Planar Bridge and Mycosynth Lattice left the Karn deck when it was rebuilt around Jin-Gitaxias (2026-12-20) and go to this deck.
 - **Out => In:** Bonehoard Dracosaur => Planar Bridge (mana value 5 => 6); Castle Embereth => Mycosynth Lattice (land 0 => nonland 6). A package change, not slot for slot: a creature for an artifact and a land for a spell.

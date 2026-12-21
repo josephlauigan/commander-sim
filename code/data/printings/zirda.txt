@@ -49,7 +49,7 @@
 1 Planar Bridge (2x2) 313
 1 Professional Face-Breaker (trc) 291
 1 Purphoros, Bronze-Blooded (thb) 150
-1 Quicksilver Amulet (m12) 214
+1 Quicksilver Amulet (ulg) 130
 1 Ragavan, Nimble Pilferer (mh2) 315
 1 Rugged Prairie (fic) 417
 1 Sacred Foundry (trk) 295
