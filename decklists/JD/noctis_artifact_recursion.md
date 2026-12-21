@@ -46,7 +46,7 @@ An Esper (white-blue-black) artifact deck: every artifact is cast once from hand
 - **He has to be on the battlefield.** If Noctis dies or is exiled, he returns to the command zone and each later cast costs {2} more (6, then 8). Keep Barrin
   ready, and cast a sweeper only when he can survive it (Toxic Deluge for X of 2 or less leaves him, Damnation does not).
 - **Lifelink is a drain trigger.** A hit gains life for Blight-Priest, and combat damage is life lost for Emet-Selch.
-- **The life is a budget.** 3 per graveyard cast, plus Mana Confluence, Spire of Industry, painlands (Adarkar Wastes, Underground River) and Talismans. Pactdoll
+- **The life is a budget.** 3 per graveyard cast, plus Mana Confluence, Spire of Industry, Underground River and Talismans. Pactdoll
   Terror gives 1 back for each artifact that enters, so with Imotekh out a graveyard cast returns 3.
 
 ### Emet-Selch of the Third Seat (a creature in the 99)
@@ -209,7 +209,7 @@ The first mulligan is free, then London. A hand does not need Noctis: four mana 
 Sample hands:
 
 - ✅ **Keep:** Arcane Sanctum, Swamp, Island, Sol Ring, Chromatic Star, Baleful Strix, Pactdoll Terror. Sanctum turn 1, Sol Ring and Star turn 2, Pactdoll turn 3, Strix turn 4.
-- ✅ **Keep:** Adarkar Wastes, Swamp, Plains, Dimir Signet, Sai, Thopter Foundry, Chromatic Star. Signet turn 2, Sai and Star turn 3 for a Thopter.
+- ✅ **Keep:** Port Town, Swamp, Plains, Dimir Signet, Sai, Thopter Foundry, Chromatic Star. Signet turn 2, Sai and Star turn 3 for a Thopter.
 - ✅ **Keep:** Command Tower, Swamp, Island, Emry, Cryogen Relic, Brainstorm, Entomb. Relic, then Emry with affinity.
 - ❌ **Ship:** Island, Island, Plains, Bolas's Citadel, Mycosynth Golem, Noxious Gearhulk, Damnation. Nothing before turn 4.
 - ❌ **Ship:** Plains, Island, Arcane Denial, Counterspell, Fact or Fiction, Snapcaster Mage, Mindbreak Trap. No {B} source and no plays.
@@ -268,10 +268,10 @@ Sample hands:
 
 ## Mana
 
-34 lands: Adarkar Wastes, Arcane Sanctum, Choked Estuary, Command Tower, Drowned Catacomb, Fetid Pools, Glacial Fortress, Jidoor Aristocratic Capital // Overture,
-Mana Confluence, Mystic Sanctuary, Path of Ancestry, Prairie Stream, Spire of Industry, Sunken Hollow, Treno Dark City, Underground River, 3 Island, 8 Swamp, 7 Plains.
+34 lands: Arcane Sanctum, Choked Estuary, Command Tower, Drowned Catacomb, Fetid Pools, Glacial Fortress, Jidoor Aristocratic Capital // Overture,
+Mana Confluence, Mystic Sanctuary, Path of Ancestry, Port Town, Prairie Stream, Spire of Industry, Sunken Hollow, Treno Dark City, Underground River, 3 Island, 8 Swamp, 7 Plains.
 On 2026-12-21 the fetchlands, shocklands, Morphic Pool and Raffine's Tower (all proxies) gave way to basics and budget duals: Polluted Delta => Swamp, Scalding Tarn => Plains,
-Hallowed Fountain => Adarkar Wastes, Watery Grave => Choked Estuary, Morphic Pool => Fetid Pools, Raffine's Tower => Arcane Sanctum.
+Hallowed Fountain => Adarkar Wastes, Watery Grave => Choked Estuary, Morphic Pool => Fetid Pools, Raffine's Tower => Arcane Sanctum; then Adarkar Wastes => Port Town (JD's own copy).
 
 - **Sources:** {W} 14, {U} 18, {B} 18; Spire of Industry adds any colour once you control an artifact (15, 19, 19).
   Rocks: Arcane Signet and Coalition Relic make any of the three, Dimir Signet {U}{B} for {1}, Talisman of Dominance {U} or {B}, Talisman of Progress {W} or {U}, Sol Ring {C}{C};
@@ -279,16 +279,17 @@ Hallowed Fountain => Adarkar Wastes, Watery Grave => Choked Estuary, Morphic Poo
 - **Black is heaviest.** Bolas's Citadel ({3}{B}{B}{B}) is the hardest cost; Imotekh, Sheoldred, Noxious Gearhulk, Sauron, Damnation, Extinguish the Light,
   Diabolic Tutor and Exsanguinate need {B}{B}.
 - **Blue next.** Counterspell, Mindbreak Trap, The Theorist and Barrin need {U}{U}; Emet-Selch, Sai, Emry, Kitsa, Clone, Alpharael, Strix, Snapcaster Mage, Geist of Saint Thalia, Lunar Insight and the card-flow spells one {U}.
-- **White is four cards:** Noctis, Swords to Plowshares, Smothering Tithe and Gandalf the White, who needs {W}{W} (Thopter Foundry's {W/B} takes {B}). Count the {W} source before you plan Noctis: Adarkar Wastes, Prairie Stream,
+- **White is four cards:** Noctis, Swords to Plowshares, Smothering Tithe and Gandalf the White, who needs {W}{W} (Thopter Foundry's {W/B} takes {B}). Count the {W} source before you plan Noctis: Port Town, Prairie Stream,
   Glacial Fortress, Arcane Sanctum, Command Tower, Path of Ancestry, Mana Confluence, the seven Plains, Arcane Signet, Coalition Relic, Talisman of Progress.
-- **Painlands:** Adarkar Wastes ({W} or {U}) and Underground River ({U} or {B}) tap for {C} free, or a colour for 1 damage.
+- **Painland:** Underground River ({U} or {B}) taps for {C} free, or a colour for 1 damage.
+- **Port Town:** enters untapped if you reveal a Plains or Island card from your hand (the 7 Plains, 3 Island, Prairie Stream or Mystic Sanctuary).
 - **Choked Estuary:** enters untapped if you reveal an Island or Swamp card from your hand (the 3 Island, 8 Swamp, Sunken Hollow, Fetid Pools or Mystic Sanctuary).
 - **Mystic Sanctuary:** enters tapped unless you control three other Islands; entering untapped, it may put an instant or sorcery from the graveyard on top of the library (a spell to
   recast or to draw). Five other cards are Islands (the 3 basics, Prairie Stream, Sunken Hollow, Fetid Pools), so hold it
   until three are out when the return matters.
 - **Jidoor, Aristocratic Capital // Overture:** a land that enters tapped for {U}. Late in a game, Overture ({4}{U}{U} sorcery) makes an opponent mill half their library, and the land can still be played from exile.
 - **Spire of Industry:** {C}, or any colour for 1 life with an artifact in play. Mana Confluence: any colour for 1 life.
-- **Lands that enter tapped:** Jidoor, Treno, Path of Ancestry, Arcane Sanctum and Fetid Pools (cycling {2}) always. Choked Estuary unless you reveal an Island or Swamp. Mystic Sanctuary unless three other Islands. Drowned Catacomb unless an Island or Swamp.
+- **Lands that enter tapped:** Jidoor, Treno, Path of Ancestry, Arcane Sanctum and Fetid Pools (cycling {2}) always. Choked Estuary unless you reveal an Island or Swamp; Port Town unless you reveal a Plains or Island. Mystic Sanctuary unless three other Islands. Drowned Catacomb unless an Island or Swamp.
   Glacial Fortress unless a Plains or Island. Prairie Stream and Sunken Hollow unless two basic lands.
   Plan the turn-4 Noctis around them.
 - **Underground River, Talisman of Dominance and Talisman of Progress** ping you for coloured mana.
@@ -319,7 +320,7 @@ Engines to name at Rule 0:
 ## Decklist by type (100)
 **Commander (1).** Noctis Prince of Lucis
 
-**Lands (34).** Adarkar Wastes, Arcane Sanctum, Choked Estuary, Command Tower, Drowned Catacomb, Fetid Pools, Glacial Fortress, Jidoor Aristocratic Capital // Overture, Mana Confluence, Mystic Sanctuary, Path of Ancestry, Prairie Stream, Spire of Industry, Sunken Hollow, Treno Dark City, Underground River, 3 Island, 8 Swamp, 7 Plains
+**Lands (34).** Arcane Sanctum, Choked Estuary, Command Tower, Drowned Catacomb, Fetid Pools, Glacial Fortress, Jidoor Aristocratic Capital // Overture, Mana Confluence, Mystic Sanctuary, Path of Ancestry, Port Town, Prairie Stream, Spire of Industry, Sunken Hollow, Treno Dark City, Underground River, 3 Island, 8 Swamp, 7 Plains
 
 **Creatures (21).** Alpharael Dreaming Acolyte, Baleful Strix, Barrin Master Wizard, Clone, Emet-Selch of the Third Seat, Emry Lurker of the Loch, Gandalf the White, Geist of Saint Thalia, Imotekh the Stormlord, Kitesail Freebooter, Kitsa Otterball Elite, Marauding Blight-Priest, Mycosynth Golem, Noxious Gearhulk, Pactdoll Terror, Phyrexian Metamorph, Sai Master Thopterist, Sauron the Necromancer, Sheoldred the Apocalypse, Snapcaster Mage, Solemn Simulacrum
 
@@ -336,7 +337,6 @@ Engines to name at Rule 0:
 ## Import list (100)
 
 ```
-1 Adarkar Wastes
 1 Alpharael, Dreaming Acolyte
 1 An Offer You Can't Refuse
 1 Arcane Denial
@@ -394,6 +394,7 @@ Engines to name at Rule 0:
 1 Pactdoll Terror
 1 Path of Ancestry
 1 Phyrexian Metamorph
+1 Port Town
 1 Prairie Stream
 1 Rewrite Regrets
 1 Sai, Master Thopterist

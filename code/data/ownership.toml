@@ -130,6 +130,7 @@
 # 2026-12-21 (JD, list PR; list change only, not simulated by the engine): Lurrus, Indulging Patrician and Vault of the Archangel (both `proxy`; no deck now, no spare record) out for Susurian Voidborn and Rogue's Passage (`have`: JD owns both, JD 2026-12-21; no printing lines). No `copies` changes.
 # 2026-12-21 (JD, list PR; list change only, not simulated by the engine): Lurrus, Concealed Courtyard and Silent Clearing (both `proxy`; no deck now, no spare record) out for Temple of Silence and Vivid Meadow (`have`: JD owns both, JD 2026-12-21; no printing lines). No `copies` changes.
 # 2026-12-21 (JD, list PR; list change only, not simulated by the engine): Lurrus, Fetid Heath (`proxy`; no deck now, no spare record) out for Ash Barrens (`have`: JD owns it, JD 2026-12-21; no printing line). No `copies` changes.
+# 2026-12-21 (JD, list PR; list change only, not simulated by the engine): Noctis, Adarkar Wastes (`proxy`, PROVISIONAL; in the list only since the mana-base change earlier this day; no spare record) out for Port Town (`have`: JD owns it, JD 2026-12-21; no printing line). No `copies` changes.
 version = 1
 updated = "2026-12-21"
 
@@ -249,6 +250,7 @@ missing = []
 
 
 [deck.noctis]
+# 2026-12-21 (JD): Adarkar Wastes (`proxy`) out for Port Town (`have`: JD's copy, no printing line yet).
 # 2026-12-21 (JD, Bracket 3 mana bases; list change only, not simulated by the engine): Polluted Delta => Swamp, Scalding Tarn => Plains, Hallowed Fountain => Adarkar Wastes, Watery Grave => Choked Estuary, Raffine's Tower => Arcane Sanctum, Morphic Pool => Fetid Pools. The six outgoing lands were `proxy` and leave no spare record (Morphic Pool and Raffine's Tower stay `proxy` in other decks). The four incoming nonbasics are `proxy`, PROVISIONAL (JD has not said whether JD owns them; no printing lines); basics are never listed.
 # 2026-12-20 (JD, from their tagged Archidekt list of the Noctis deck, each card with a tag and a printing; JD: "my list is correct"): statuses and printings re-recorded from it (Have and Getting are `have`, `proxy` is `proxy`). No list change. `proxy` => `have`: Cryogen Relic, Noxious Gearhulk, Prairie Stream, Talisman of Progress, Thopter Foundry, and Glacial Fortress (Getting: a second copy; the Tymna/Esior copy stays, so both decks carry copies = 2). `have` => `proxy`: Bolas's Citadel and Brainstorm (JD has one copy of each: it plays in the Mikaeus and Arzakon decks, which drop copies = 2). Printings: Diabolic Tutor m14 95, Jidoor fin 311, Prairie Stream msc 257, Talisman of Progress msc 221, Thopter Foundry plst C16-237.
 # 2026-12-20 (JD, list PR; list change only, not simulated by the engine): Gold-Forged Thopteryx and Meteor Golem (both `proxy`; no deck now, no spare record; JD's real Meteor Golem stays `have` in the Molecule Man deck) out for Karn, the Great Creator and The Mightstone and Weakstone (`have`: JD's own copies, moved here from the Karn deck, printings carried over).
@@ -310,6 +312,7 @@ have = [
   "Noxious Gearhulk",
   { card = "Path of Ancestry", copies = 4 },
   "Phyrexian Metamorph",
+  "Port Town",
   "Prairie Stream",
   "Rewrite Regrets",
   "Sai, Master Thopterist",
@@ -330,7 +333,6 @@ have = [
   "Unmarked Grave",
 ]
 proxy = [
-  "Adarkar Wastes",
   "Arcane Sanctum",
   "Bolas's Citadel",
   "Brainstorm",
