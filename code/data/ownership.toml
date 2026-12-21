@@ -244,6 +244,7 @@ missing = []
 
 
 [deck.noctis]
+# 2026-12-20 (JD, from their tagged Archidekt list of the Noctis deck, each card with a tag and a printing; JD: "my list is correct"): statuses and printings re-recorded from it (Have and Getting are `have`, `proxy` is `proxy`). No list change. `proxy` => `have`: Cryogen Relic, Noxious Gearhulk, Prairie Stream, Talisman of Progress, Thopter Foundry, and Glacial Fortress (Getting: a second copy; the Tymna/Esior copy stays, so both decks carry copies = 2). `have` => `proxy`: Bolas's Citadel and Brainstorm (JD has one copy of each: it plays in the Mikaeus and Arzakon decks, which drop copies = 2). Printings: Diabolic Tutor m14 95, Jidoor fin 311, Prairie Stream msc 257, Talisman of Progress msc 221, Thopter Foundry plst C16-237.
 # 2026-12-20 (JD, list PR; list change only, not simulated by the engine): Gold-Forged Thopteryx and Meteor Golem (both `proxy`; no deck now, no spare record; JD's real Meteor Golem stays `have` in the Molecule Man deck) out for Karn, the Great Creator and The Mightstone and Weakstone (`have`: JD's own copies, moved here from the Karn deck, printings carried over).
 # 2026-12-20 (JD, list PR; list change only, not simulated by the engine): Mishra's Bauble (`proxy`; no deck now, no spare record) out for Mycosynth Golem (`have`: JD's own copy, moved here from the Karn deck, printing carried over).
 # 2026-12-19 (JD, from his tagged Archidekt list of the Noctis deck, each card with a tag and a printing): statuses and printings re-recorded from it, as on 2026-12-18 (Have and Getting are `have`, no tag is `proxy`; basic lands, snow basics and Wastes are never listed; `copies` is the number of decks that have the card). No list change. Status changes: none.
@@ -254,7 +255,7 @@ missing = []
 # 2026-12-15 (JD: "i own bosium strip and phyrexian portal"): Bösium Strip is JD's own copy: `proxy` to `have`. No list change.
 # 2026-12-13 (JD): six pairs, a spells-engine package (list change only, not simulated). Out: Altar of Dementia, Baleful Mastery and Drown in the Loch (all `proxy`; no deck now, no spare record), Propaganda and Carrier Thrall (both `have`, his copies; they leave no deck and no spare record) and a basic Island (basics are never recorded). In, all `proxy`, PROVISIONAL (JD has not said whether he owns them; move to `have` if he does): Sheoldred, the Apocalypse and Gray Merchant of Asphodel (`have` in the Bontu deck, one copy each, so not free; the 2026-12-05 Sheoldred rebuild also freed a Fate Unraveler and a second Gray Merchant as `have`, but no record of them exists now: JD to say what he still owns), Fate Unraveler, Professor Onyx and Vision Skeins (no record anywhere). A basic Swamp comes in for the Island. Yawgmoth's Will stays here (`have`, one copy); it moves to no other deck.
 # 2026-12-12 (JD): Bloodstained Mire (`proxy`) out for Bösium Strip (`proxy`, PROVISIONAL: JD has not said whether he owns it); list change only, not simulated.
-confirmed = "2026-12-19"
+confirmed = "2026-12-20"
 have = [
   "Alpharael, Dreaming Acolyte",
   "An Offer You Can't Refuse",
@@ -263,14 +264,13 @@ have = [
   "Baleful Strix",
   "Barrin, Master Wizard",
   { card = "Bitter Triumph", copies = 3 },
-  { card = "Bolas's Citadel", copies = 2 },
-  { card = "Brainstorm", copies = 2 },
   "Bösium Strip",
   "Chromatic Star",
   "Clone",
   "Coalition Relic",
   { card = "Command Tower", copies = 6 },
   { card = "Counterspell", copies = 2 },
+  "Cryogen Relic",
   "Cut Down",
   "Damnation",
   "Deadly Dispute",
@@ -287,6 +287,7 @@ have = [
   "Forbidden Alchemy",
   "Gandalf the White",
   "Geist of Saint Thalia",
+  { card = "Glacial Fortress", copies = 2 },
   "Ichor Wellspring",
   "Impulse",
   "Jidoor, Aristocratic Capital // Overture",
@@ -300,8 +301,10 @@ have = [
   "Mystic Sanctuary",
   { card = "Night's Whisper", copies = 3 },
   "Noctis, Prince of Lucis",
+  "Noxious Gearhulk",
   { card = "Path of Ancestry", copies = 4 },
   "Phyrexian Metamorph",
+  "Prairie Stream",
   "Rewrite Regrets",
   "Sai, Master Thopterist",
   "Sauron, the Necromancer",
@@ -311,34 +314,32 @@ have = [
   "Solemn Simulacrum",
   "Spire of Industry",
   "Talisman of Dominance",
+  "Talisman of Progress",
   "The Mightstone and Weakstone",
   "The Theorist, Jace Beleren",
+  "Thopter Foundry",
   "Treno, Dark City",
   { card = "Underground River", copies = 2 },
   "Unearth",
   "Unmarked Grave",
 ]
 proxy = [
-  "Cryogen Relic",
+  "Bolas's Citadel",
+  "Brainstorm",
   "Drowned Catacomb",
   "Entomb",
-  "Glacial Fortress",
   "Hallowed Fountain",
   "Imotekh the Stormlord",
   "Mana Confluence",
   "Morphic Pool",
-  "Noxious Gearhulk",
   "Pactdoll Terror",
   "Polluted Delta",
-  "Prairie Stream",
   "Raffine's Tower",
   "Scalding Tarn",
   "Sheoldred, the Apocalypse",
   "Sol Ring",
   "Sunken Hollow",
   "Swords to Plowshares",
-  "Talisman of Progress",
-  "Thopter Foundry",
   "Toxic Deluge",
   "Watery Grave",
   "Yawgmoth's Will",
@@ -389,7 +390,7 @@ have = [
   "Force of Will",
   "Frantic Search",
   "Gifts Ungiven",
-  "Glacial Fortress",
+  { card = "Glacial Fortress", copies = 2 },
   "Gleaming Splendor",
   "Grand Abolisher",
   "Grim Tutor",
@@ -890,7 +891,7 @@ have = [
   "Bitterbloom Bearer",
   "Bitterblossom",
   "Blood Artist",
-  { card = "Bolas's Citadel", copies = 2 },
+  "Bolas's Citadel",
   "Bone Shards",
   "Bontu the Glorified",
   "Cabal Coffers",
@@ -981,7 +982,7 @@ have = [
   "Ad Nauseam",
   { card = "Arcane Signet", copies = 4 },
   "Arzakon",
-  { card = "Brainstorm", copies = 2 },
+  "Brainstorm",
   { card = "Chromatic Lantern", copies = 2 },
   "Conqueror's Flail",
   "Dark Ritual",
