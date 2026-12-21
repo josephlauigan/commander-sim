@@ -2,7 +2,6 @@
 1 Archangel of Thune (sld) 2430
 1 Archon of Sun's Grace (pthb) 3p
 1 Attunement (usg) 61
-1 Beseech the Mirror (woe) 82
 1 Caves of Koilos (dmu) 378
 1 Cemetery Tampering (snc) 418
 1 Chromatic Lantern (sld) 202
@@ -84,7 +83,6 @@
 1 Test of Endurance (jud) 29
 1 The Cruelty of Gix (dmu) 87
 1 The Eldest Reborn (dom) 90
-1 The One Ring (ltr) 451
 1 The Queen of Dale (hob) 217
 1 The Restoration of Eiganjo // Architect of Restoration (neo) 34
 1 Three Blind Mice (woe) 35
