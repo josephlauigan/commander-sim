@@ -2,7 +2,6 @@
 1 Archangel of Thune (sld) 2430
 1 Archon of Sun's Grace (pthb) 3p
 1 Attunement (usg) 61
-1 Beseech the Mirror (woe) 82
 1 Caves of Koilos (dmu) 378
 1 Cemetery Tampering (snc) 418
 1 Chromatic Lantern (sld) 202

@@ -118,6 +118,7 @@
 # 2026-12-19 (JD's approved moves, recorded with the retirement so no owned copy loses its record): JD's own copies from the Scion deck replace a proxy of the same card, list unchanged: Animate Dead and Reanimate (Lurrus), Swords to Plowshares, Path to Exile and Command Tower (Arzakon), City of Brass (Tymna/Esior), Heroic Intervention (Emiel) are `have` there now; `copies` counts the decks that hold a copy. The seven moves that change a list wait for the Step 3 PR.
 # 2026-12-19 (JD, Step 3 list PR; list change only, not simulated): 16 swaps in four decks plus the Emiel tier move. Seven `have` records for JD's copies from the retired Scion deck (Leyline of the Guildpact, Relic of Sauron and Kyodai, Soul of Kamigawa in Arzakon; Delighted Halfling and Dragonlord Dromoka in Emiel; Gandalf the White and The Theorist, Jace Beleren in Noctis: with the seven recorded at the retirement these are the 14 cards that moved out of the Scion deck), four `have` records for his loose cards (Kitsa, Otterball Elite, Clone and Kitesail Freebooter in Noctis, Rhystic Study in Tymna/Esior) and five new `proxy` records in Emiel (Privileged Position, Reclamation Sage, Clever Concealment, Wood Elves, Eternal Witness). Every card out was `proxy` and leaves with no spare record. None of the new `have` cards is `have` in another deck, so no `copies` changes. The Mikaeus, Zirda, Lurrus, Karn and Molecule Man sections are untouched.
 # 2026-12-20 (JD, list PR; list change only, not simulated by the engine): Lurrus, Whip of Erebos (`proxy`) out for Final Parting (`have`: JD owns a copy, Commander Masters 160, JD 2026-12-20). Whip leaves no spare record. No `copies` changes.
+# 2026-12-20 (JD, list PR; list change only, not simulated by the engine): Tymna/Esior, Beseech the Mirror (`proxy`) out for Sakashima the Impostor (`have`: JD's copy, no printing line yet). Beseech leaves no spare record (it stays `proxy` in the Arzakon deck). No `copies` changes.
 version = 1
 updated = "2026-12-20"
 
@@ -333,6 +334,7 @@ missing = []
 # 2026-12-13 (JD): Orcish Bowmasters, Overlord of the Balemurk, Force of Negation (all `proxy` here; they leave the deck, no spare record; JD's real Bowmasters is `have` in the Noctis deck and is not touched) and Teleportation Circle (`have`: his copy; it leaves the deck with no home in any deck and there is no spares file) out for Beseech the Mirror, Clutch of the Undercity, Perplex and Dimir House Guard (all `proxy`, PROVISIONAL: JD has not said whether he owns them, move each to `have` if he does; no printing lines yet). Beseech the Mirror was `proxy` in the Emet-Selch and Thraximundar decks earlier and is in no deck now. Mana Confluence and Diabolic Intent stay. JD's choice after the Opus paper consults, list change only, not simulated.
 # 2026-12-12 (JD): Ripples of Undeath, Unmarked Grave and Polluted Cistern // Dim Oubliette (all `proxy`) out for Attunement, Frantic Search and Opalescence. JD has not said whether he owns the three, so they are `proxy` here, PROVISIONAL: move to `have` if he does. Later the same day (JD): Talisman of Dominance (`proxy`) out for Pearl Medallion (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does). Later the same day (JD): Overlord of the Mistmoors (`proxy`) out for Parallax Wave (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does).
 [deck.tymna_esior]
+# 2026-12-20 (JD): Beseech the Mirror (`proxy`) out for Sakashima the Impostor (`have`: JD's copy; no printing line until JD gives one). Beseech leaves no spare record.
 # 2026-12-19 (JD, from his tagged Archidekt list of the Tymna/Esior deck, each card with a tag and a printing): statuses and printings re-recorded from it, as on 2026-12-18 (Have and Getting are `have`, no tag is `proxy`; basic lands, snow basics and Wastes are never listed; `copies` is the number of decks that have the card). No list change. Status changes: `proxy` => `have`: Otawara, Soaring City.
 # 2026-12-19 (JD, Step 3 list PR; list change only, not simulated): Overlord of the Floodpits (`proxy`; no deck now, no spare record) out for Rhystic Study (`have`: JD's loose card, no printing line).
 # 2026-12-18 (JD, from his physical Tymna/Esior list with a tag and a printing on each card): statuses and printings re-recorded from it. Have and Getting are `have` (JD: the Getting cards are owned, so `missing` is empty); a card with no tag (the default colour) is `proxy`; basic lands, snow basics and Wastes are never listed; `copies` is the number of decks that have the card. The deck is `confirmed` 2026-12-18. List change: out Baleful Strix (`proxy`), Diabolic Intent (`proxy`); in Samut, Tyrant of Naktamun (`have`), Stiltzkin, Moogle Merchant (`have`). No spare record is kept for a card that left (JD: no spares file). No status changes.
@@ -389,6 +391,7 @@ have = [
   "Resurgent Belief",
   "Return to Dust",
   "Rhystic Study",
+  "Sakashima the Impostor",
   "Samut, Tyrant of Naktamun",
   "Silence",
   "Skyclave Apparition",
@@ -413,7 +416,6 @@ have = [
 ]
 proxy = [
   "Archangel of Thune",
-  "Beseech the Mirror",
   "Concealed Courtyard",
   "Court of Cunning",
   "Darkslick Shores",
