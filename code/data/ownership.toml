@@ -335,6 +335,7 @@ missing = []
 # 2026-12-13 (JD): Orcish Bowmasters, Overlord of the Balemurk, Force of Negation (all `proxy` here; they leave the deck, no spare record; JD's real Bowmasters is `have` in the Noctis deck and is not touched) and Teleportation Circle (`have`: his copy; it leaves the deck with no home in any deck and there is no spares file) out for Beseech the Mirror, Clutch of the Undercity, Perplex and Dimir House Guard (all `proxy`, PROVISIONAL: JD has not said whether he owns them, move each to `have` if he does; no printing lines yet). Beseech the Mirror was `proxy` in the Emet-Selch and Thraximundar decks earlier and is in no deck now. Mana Confluence and Diabolic Intent stay. JD's choice after the Opus paper consults, list change only, not simulated.
 # 2026-12-12 (JD): Ripples of Undeath, Unmarked Grave and Polluted Cistern // Dim Oubliette (all `proxy`) out for Attunement, Frantic Search and Opalescence. JD has not said whether he owns the three, so they are `proxy` here, PROVISIONAL: move to `have` if he does. Later the same day (JD): Talisman of Dominance (`proxy`) out for Pearl Medallion (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does). Later the same day (JD): Overlord of the Mistmoors (`proxy`) out for Parallax Wave (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does).
 [deck.tymna_esior]
+# 2026-12-21 (JD): JD owns Trouble in Pairs: `proxy` => `have` (no printing line, JD's choice).
 # 2026-12-20 (JD): The One Ring (`proxy`) out for Trouble in Pairs (`proxy`, PROVISIONAL: JD has not said whether JD owns it; no printing line until then). The One Ring leaves no spare record here.
 # 2026-12-20 (JD): Beseech the Mirror (`proxy`) out for Sakashima the Impostor (`have`: JD's copy; no printing line until JD gives one). Beseech leaves no spare record.
 # 2026-12-19 (JD, from his tagged Archidekt list of the Tymna/Esior deck, each card with a tag and a printing): statuses and printings re-recorded from it, as on 2026-12-18 (Have and Getting are `have`, no tag is `proxy`; basic lands, snow basics and Wastes are never listed; `copies` is the number of decks that have the card). No list change. Status changes: `proxy` => `have`: Otawara, Soaring City.
@@ -409,6 +410,7 @@ have = [
   "The Queen of Dale",
   "The Restoration of Eiganjo // Architect of Restoration",
   "Three Blind Mice",
+  "Trouble in Pairs",
   "Tymaret Calls the Dead",
   "Tymna the Weaver",
   { card = "Underground River", copies = 2 },
@@ -439,7 +441,6 @@ proxy = [
   "Starfield of Nyx",
   "Teferi's Protection",
   "Teferi, Time Raveler",
-  "Trouble in Pairs",
   "Urborg, Tomb of Yawgmoth",
   "Vault of Champions",
 ]
