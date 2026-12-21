@@ -61,7 +61,7 @@ A white-black Bracket 3 deck that makes the table sacrifice its creatures, one b
   - Sweepers (3): Toxic Deluge (pay X life: all creatures get -X/-X), Massacre Wurm (one-sided) and Martyr's Cry ({W}{W}: exile all white creatures, each controller draws a card per creature exiled).
 - **Disruption (1):** Orcish Bowmasters (flash; 1 damage and an Orc Army on entering and whenever an opponent draws an extra card).
 - **Graveyard answer (1):** Chrome Companion ({2}, 2/1 artifact creature; whenever it becomes tapped we gain 1 life; {2}, {T}: put target card from a graveyard on the bottom of its owner's library). A Lurrus target and Skullclamp fodder that also removes an opponent's reanimation target or a card they want to flash back or recur; aim it at their graveyard, never ours.
-- **Card flow and tutors (10):** Read the Bones, Sign in Blood, Midnight Reaper (draws a card, and deals 1 damage to us, whenever a nontoken creature of ours dies), Skullclamp, Mind Stone, Silent Clearing, Night's Whisper ({1}{B} sorcery: draw two cards, lose 2 life; Lurrus cannot recast it, but it digs for the lock), Diabolic Intent (sacrifice a creature as a cost) and Varragoth, Bloodsky Sire (2/3 deathtouch; boast {1}{B}, only if it attacked, once a turn: search for a card and put it on top). Activate boast in the declare-attackers step: the cost is paid even if a blocker then kills Varragoth, and deathtouch takes the blocker too. Final Parting ({3}{B}{B} sorcery: search for two cards, put one into our hand and the other into our graveyard) is Entomb and a tutor in one card: a finisher to the graveyard and Animate Dead or Reanimate to hand, so with six mana (Reanimate) or seven (Animate Dead) the finisher is out the same turn. Entomb bins a creature.
+- **Card flow and tutors (9):** Read the Bones, Sign in Blood, Midnight Reaper (draws a card, and deals 1 damage to us, whenever a nontoken creature of ours dies), Skullclamp, Mind Stone, Night's Whisper ({1}{B} sorcery: draw two cards, lose 2 life; Lurrus cannot recast it, but it digs for the lock), Diabolic Intent (sacrifice a creature as a cost) and Varragoth, Bloodsky Sire (2/3 deathtouch; boast {1}{B}, only if it attacked, once a turn: search for a card and put it on top). Activate boast in the declare-attackers step: the cost is paid even if a blocker then kills Varragoth, and deathtouch takes the blocker too. Final Parting ({3}{B}{B} sorcery: search for two cards, put one into our hand and the other into our graveyard) is Entomb and a tutor in one card: a finisher to the graveyard and Animate Dead or Reanimate to hand, so with six mana (Reanimate) or seven (Animate Dead) the finisher is out the same turn. Entomb bins a creature.
 - **Mana (5 rocks, Altar and lands):** Sol Ring, Arcane Signet, Orzhov Signet ({1},{T}: {W}{B}), Talisman of Hierarchy and Mind Stone. Cabal Coffers with Urborg makes {B} for every land.
 - **Value (1):** Conjurer's Closet (at our end step, blink an enters-the-battlefield body: Fleshbag Marauder, Plaguecrafter, Accursed Marauder, Archon of Cruelty, Phyrexian Delver, Woe Strider).
 
@@ -125,11 +125,11 @@ A white-black Bracket 3 deck that makes the table sacrifice its creatures, one b
 
 ## Mana
 
-33 land slots: Urborg, Tomb of Yawgmoth, Cabal Coffers, Caves of Koilos, Command Tower, Concealed Courtyard, Fetid Heath, Shineshadow Snarl, Isolated Chapel, Path of Ancestry, Foot Headquarters, Silent Clearing, Barad-dûr, Bojuka Bog, Takenuma, Rogue's Passage, 11 Swamp and 7 Plains (15 nonbasics; the basic split is provisional). On 2026-12-21 three proxies gave way to cheaper lands (Scrubland => Foot Headquarters, Godless Shrine => Shineshadow Snarl, Marsh Flats => Plains) and Rogue's Passage replaced Vault of the Archangel.
+33 land slots: Urborg, Tomb of Yawgmoth, Cabal Coffers, Caves of Koilos, Command Tower, Temple of Silence, Fetid Heath, Shineshadow Snarl, Isolated Chapel, Path of Ancestry, Foot Headquarters, Vivid Meadow, Barad-dûr, Bojuka Bog, Takenuma, Rogue's Passage, 11 Swamp and 7 Plains (15 nonbasics; the basic split is provisional). On 2026-12-21 proxies gave way to JD's own or cheaper lands (Scrubland => Foot Headquarters, Godless Shrine => Shineshadow Snarl, Concealed Courtyard => Temple of Silence, Silent Clearing => Vivid Meadow, Marsh Flats => Plains) and Rogue's Passage replaced Vault of the Archangel.
 
-- **Sources by colour:** 25 lands make {B} (11 Swamp and fourteen nonbasics, Urborg and Cabal Coffers among them) and 16 make {W} (7 Plains and nine nonbasics). Arcane Signet, Orzhov Signet and Talisman of Hierarchy add more; Urborg makes every land a Swamp.
-- **Enter tapped:** Path of Ancestry, Bojuka Bog and Foot Headquarters (gain 1 life when it enters) always; Shineshadow Snarl unless you reveal a Plains or Swamp card from your hand; Isolated Chapel unless you control a Plains or a Swamp; Concealed Courtyard unless you control two or fewer other lands; Barad-dûr unless you control a legendary creature (Lurrus, Elas il-Kor, Lotho, Syr Konrad, Varragoth, Tergrid).
-- **Pain:** Caves of Koilos and Talisman of Hierarchy (1 damage per coloured mana), Silent Clearing (1 life per tap).
+- **Sources by colour:** 24 lands make {B} (11 Swamp and thirteen nonbasics, Urborg and Cabal Coffers among them), plus Vivid Meadow twice (a charge counter each time), and 16 make {W} (7 Plains and nine nonbasics, Vivid Meadow included). Arcane Signet, Orzhov Signet and Talisman of Hierarchy add more; Urborg makes every land a Swamp.
+- **Enter tapped:** Path of Ancestry, Bojuka Bog, Foot Headquarters (gain 1 life when it enters), Temple of Silence (scry 1 when it enters) and Vivid Meadow (two charge counters: {T}: {W}, or remove a counter for any colour) always; Shineshadow Snarl unless you reveal a Plains or Swamp card from your hand; Isolated Chapel unless you control a Plains or a Swamp; Barad-dûr unless you control a legendary creature (Lurrus, Elas il-Kor, Lotho, Syr Konrad, Varragoth, Tergrid).
+- **Pain:** Caves of Koilos and Talisman of Hierarchy (1 damage per coloured mana).
 - **Colourless:** Rogue's Passage ({C}; {4}, {T}: target creature can't be blocked this turn), Caves of Koilos, Fetid Heath ({W/B},{T}: {W}{W}, {W}{B} or {B}{B}, so it needs another coloured mana to filter).
 - **Black-heavy:** Grave Pact {1}{B}{B}{B}, Massacre Wurm {3}{B}{B}{B}, and many {B}{B} cards (Dictate of Erebos, Butcher of Malakir, Archon of Cruelty, Grave Titan, Syr Konrad, Phyrexian Delver, Final Parting, Tergrid, Liliana of the Veil, Sign in Blood). Martyr's Cry is the only {W}{W} card; Swords to Plowshares, Mother of Runes, Cathar Commando ({1}{W}) and Cruel Celebrant ({W}{B}) each need one {W}.
 - **Cabal Coffers** ({2},{T}: {B} for each Swamp you control) with Urborg makes {B} for every land.
@@ -153,7 +153,7 @@ Bracket 3. Tell the table before the game:
 
 **Commander (1).** Lurrus of the Dream-Den
 
-**Lands (33).** Barad-dûr, Bojuka Bog, Cabal Coffers, Caves of Koilos, Command Tower, Concealed Courtyard, Fetid Heath, Foot Headquarters, Isolated Chapel, Path of Ancestry, Rogue's Passage, Shineshadow Snarl, Silent Clearing, Takenuma Abandoned Mire, Urborg Tomb of Yawgmoth, 7 Plains, 11 Swamp
+**Lands (33).** Barad-dûr, Bojuka Bog, Cabal Coffers, Caves of Koilos, Command Tower, Fetid Heath, Foot Headquarters, Isolated Chapel, Path of Ancestry, Rogue's Passage, Shineshadow Snarl, Takenuma Abandoned Mire, Temple of Silence, Urborg Tomb of Yawgmoth, Vivid Meadow, 7 Plains, 11 Swamp
 
 **Creatures (29).** Accursed Marauder, Archon of Cruelty, Butcher of Malakir, Cartel Aristocrat, Cathar Commando, Chrome Companion, Cruel Celebrant, Dark Matter Manipulator, Elas il-Kor Sadistic Pilgrim, Fleshbag Marauder, Grave Titan, Liliana the Repentant, Lotho Corrupt Shirriff, Marionette Apprentice, Massacre Wurm, Midnight Reaper, Mother of Runes, Ophiomancer, Orcish Bowmasters, Phyrexian Delver, Plaguecrafter, Priest of Forgotten Gods, Stitcher's Supplier, Susurian Voidborn, Syr Konrad the Grim, Tergrid God of Fright // Tergrid's Lantern, Varragoth Bloodsky Sire, Warren Soultrader, Woe Strider
 
@@ -188,7 +188,6 @@ Bracket 3. Tell the table before the game:
 1 Chainer's Edict
 1 Chrome Companion
 1 Command Tower
-1 Concealed Courtyard
 1 Conjurer's Closet
 1 Cruel Celebrant
 1 Dark Matter Manipulator
@@ -233,7 +232,6 @@ Bracket 3. Tell the table before the game:
 1 Sheoldred's Edict
 1 Shineshadow Snarl
 1 Sign in Blood
-1 Silent Clearing
 1 Skullclamp
 1 Sol Ring
 1 Stitcher's Supplier
@@ -242,6 +240,7 @@ Bracket 3. Tell the table before the game:
 1 Syr Konrad, the Grim
 1 Takenuma, Abandoned Mire
 1 Talisman of Hierarchy
+1 Temple of Silence
 1 Tergrid, God of Fright // Tergrid's Lantern
 1 The Masamune
 1 Tithing Blade // Consuming Sepulcher
@@ -250,6 +249,7 @@ Bracket 3. Tell the table before the game:
 1 Varragoth, Bloodsky Sire
 1 Victimize
 1 Vindicate
+1 Vivid Meadow
 1 Warren Soultrader
 1 Woe Strider
 7 Plains

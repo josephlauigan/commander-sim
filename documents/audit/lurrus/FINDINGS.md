@@ -11,6 +11,17 @@ The deck's living list of strengths and weaknesses and what was tested.
 - **Wins:** the Grave Pact or Dictate of Erebos sacrifice lock with an outlet, the drains (Cruel Celebrant, Susurian Voidborn, Elas il-Kor, Syr Konrad, Massacre Wurm), reanimated finishers (Archon of Cruelty, Grave Titan, Butcher of Malakir), Lurrus's lifelink attacks and Rogue's Passage to get a finisher past blockers (Vrock and Torment of Hailfire left on 2026-12-18, Whip of Erebos on 2026-12-20, Indulging Patrician and Vault of the Archangel on 2026-12-21).
 - **Rule 0:** no infinite combo known; the Spellbook file `code/data/spellbook/lurrus.json` was refetched for the Lurrus list on 2026-12-17 (JD's yes): 0 included combos, 35 near-misses; the guide names the completing cards never to add.
 
+## 2026-12-21 (last of the day): Concealed Courtyard => Temple of Silence, Silent Clearing => Vivid Meadow (JD's choice; list change only, not simulated by the engine)
+- **Why:** JD owns both incoming lands; both outgoing were proxies (Concealed Courtyard about $1.52, Silent Clearing about $3.99).
+- **Out => In (land for land):** Concealed Courtyard => Temple of Silence (always tapped, scry 1, {W} or {B}); Silent Clearing => Vivid Meadow (always tapped with two charge counters; {T}: {W}, or remove a counter for any colour).
+- **Job lost:** two lands that could enter untapped (Concealed Courtyard early, Silent Clearing always; lands that always enter tapped 3 => 5: Path of Ancestry, Bojuka Bog, Foot Headquarters, Temple of Silence, Vivid Meadow); Silent Clearing's {1}, {T}, sacrifice: draw a card (card flow and tutors 10 => 9); one steady {B} source.
+- **Job gained:** scry 1; no life paid for coloured mana from Silent Clearing.
+- **Counts:** {B} sources 25 => 24 plus Vivid Meadow's two counters; {W} 16 unchanged; lands 33 (15 nonbasics, 11 Swamp, 7 Plains); Game Changers (2) and the rest unchanged. Shineshadow Snarl stays.
+- **Checks:** Temple of Silence (W/B) and Vivid Meadow (W) are Commander-legal, inside W/B, not Game Changers; both outgoing lands were in the `lurrus` list on this branch.
+- **Ownership:** Temple of Silence and Vivid Meadow `have` (JD 2026-12-21; no printing lines); Concealed Courtyard and Silent Clearing were `proxy` and leave no record.
+- **Engine facts:** both incoming lands are Full. No engine sim has run on this change.
+- **KB:** `cardgen find --name NAME --full` for Temple of Silence, Vivid Meadow and Silent Clearing; `cardgen find --ident WB --text "Add {W} or {B}"` for Concealed Courtyard's price (data 2026-12-11).
+
 ## 2026-12-21 (latest): Indulging Patrician => Susurian Voidborn, Vault of the Archangel => Rogue's Passage (JD's choice; list change only, not simulated by the engine)
 - **Why:** JD's package: Vault was Indulging Patrician's main enabler, so the two leave together. JD owns both incoming cards; both outgoing were proxies. JD first asked for Cruel Celebrant => Susurian Voidborn; Opus advised against it (Celebrant drains each opponent and is a Lurrus target) and Celebrant stays.
 - **Out => In:** Indulging Patrician => Susurian Voidborn (a 3-mana drain creature for a 3-mana drain creature; neither is a Lurrus target); Vault of the Archangel => Rogue's Passage (a colourless utility land for a colourless utility land).
