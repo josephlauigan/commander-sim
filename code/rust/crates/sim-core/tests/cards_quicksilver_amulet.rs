@@ -22,7 +22,7 @@ const BLIGHTSTEEL: &str = "Blightsteel Colossus";
 
 /// seat 0 plays the Karn, Legacy Reforged deck
 fn tbl() -> Game {
-    table(&["karn_reforged", "kefka", "seph", "sauron"])
+    table(&["jin_gitaxias", "kefka", "seph", "sauron"])
 }
 
 fn on(g: &Game, m: PermId) -> bool {

@@ -1,12 +1,14 @@
 # Engine limits ledger
 
 One bullet for each known engine limit, ticket and practice gap that reaches one of JD's eight decks (scion (zirda since 2026-12-19), molecule_man,
-captain_sisay (emiel until 2026-12-20), tymna_esior, lurrus, karn_reforged, bontu, noctis), or is listed in the last section because it reaches
+captain_sisay (emiel until 2026-12-20), tymna_esior, lurrus, jin_gitaxias, bontu, noctis), or is listed in the last section because it reaches
 none of them. Built from origin/main at 05dc666f on 2026-12-06, the probe lists and ignored tests in
 `code/rust/crates/sim-core/tests`, each deck's `documents/audit/<deck>/FINDINGS.md`, `documents/engine-support.md`, and the unmerged branches
 named below. This file is the place to add or change a line the day a limit is accepted, proposed or fixed (during a batch of engine PRs, in the docs-sync PR: see "Engine PRs leave the shared docs to one docs sync" in `CLAUDE.md` and `AGENTS.md`).
 
 **2026-12-20 key rename.** The key `emiel` became `captain_sisay` (Captain Sisay is the commander, Emiel the Blessed is in the 99); the deck's findings are under `documents/audit/captain_sisay/` and its guide is `decklists/JD/captain_sisay_tokens.md`. In the entries below a deck written "Emiel" or `emiel` names this deck.
+
+**2026-12-21 key rename.** The key `karn_reforged` became `jin_gitaxias` (the commander is Jin-Gitaxias, Progress Tyrant since 2026-12-20; no card changes); the deck's findings are under `documents/audit/jin_gitaxias/` and its guide is `decklists/JD/jin_gitaxias_artifacts.md`. In the entries below a deck written `jin_gitaxias` was `karn_reforged` when the entry was written, and `--deck karn_reforged` is now refused.
 
 **2026-12-19 Scion retirement.** The key `scion` left `my_decks.toml` (the Scion Dragons list is the retired test seat `scion_dragons_retired`; its plan file, Commander Spellbook file and FINDINGS are kept under that name or in `documents/audit/retired/scion_dragons/`) and `zirda` (Zirda, the Dawnwaker, t4-t5) took its slot. In the entries below `scion` still names the retired Dragons list (a test seat); Zirda's engine facts are in `documents/audit/zirda/FINDINGS.md` and no ledger entry has been audited against it yet (below-Full cards in the Zirda list: Zirda, Breeches, Beast of Burden, Bygone Colossus, Dragon's Rage Channeler, Manaform Hellkite, Purphoros, Sarkhan, Dragonsoul, Teeka's Dragon, Teferi's Protection, Belbe's Portal).
 
@@ -14,7 +16,7 @@ named below. This file is the place to add or change a line the day a limit is a
 
 Reach rule (used for every "Decks:" entry): a limit reaches a deck if the card or rule is in that deck's own list, or in a pool deck
 (`code/data/decks.json` `pool`) that the deck plays against at one of its own tiers (`code/data/my_decks.toml`; noctis and
-lurrus t3-t4, captain_sisay t3-t4 (key `emiel`; t4-t5 until 2026-12-19), karn_reforged, molecule_man and mikaeus t4-t5, tymna_esior t5-t6, scion t5 (zirda t4-t5 since 2026-12-19)). A pool deck's card reaches by the
+lurrus t3-t4, captain_sisay t3-t4 (key `emiel`; t4-t5 until 2026-12-19), jin_gitaxias, molecule_man and mikaeus t4-t5, tymna_esior t5-t6, scion t5 (zirda t4-t5 since 2026-12-19)). A pool deck's card reaches by the
 second route is written "as an opponent at tN". A limit is in the last section only if neither route reaches any of the eight.
 The 2026-12-06 audit of the entries that moved decks recorded the moved decks and, where it checked, the opponent routes; an "as an opponent" note on such an entry is not a complete list of the decks that route reaches.
 
@@ -55,18 +57,18 @@ Reopened by JD on 2026-12-06 (earlier accepted under the old standard):
 Abilities a person cannot activate (`practice_ability_probe.rs` TO_FIX, lines 212-227; each entry is a card the probe finds with no
 person activation):
 - PA-top - Sensei's Divining Top: only the AI's desired draw is offered, and rearranging runs automatically at upkeep. Decks:
-  karn_reforged. Status: open; plan item 2b. Source: `practice_ability_probe.rs:219`.
-- PA-rack - Scroll Rack runs automatically at upkeep; a person has no manual activation or hand selection. Decks: karn_reforged.
+  jin_gitaxias. Status: open; plan item 2b. Source: `practice_ability_probe.rs:219`.
+- PA-rack - Scroll Rack runs automatically at upkeep; a person has no manual activation or hand selection. Decks: jin_gitaxias.
   Status: open; plan item 2b. Source: `practice_ability_probe.rs:218`.
-- PA-mutavault - Mutavault keeps the AI's attack and just-played guards; no unrestricted person activation. Decks: karn_reforged.
+- PA-mutavault - Mutavault keeps the AI's attack and just-played guards; no unrestricted person activation. Decks: jin_gitaxias.
   Status: open; plan item 2b. Source: `practice_ability_probe.rs:217`.
-- PA-hall - Hall of Echoes: no person activation in the driven state. Decks: karn_reforged. Status: open; plan item 2b. Source:
+- PA-hall - Hall of Echoes: no person activation in the driven state. Decks: jin_gitaxias. Status: open; plan item 2b. Source:
   `practice_ability_probe.rs:213`.
 - PA-depths - Dark Depths' {3} ice-counter removal is the AI's hand-written path, so a person cannot make Marit Lage. Decks:
-  karn_reforged. Status: open; plan item 2b. Source: `practice_ability_probe.rs:220`.
+  jin_gitaxias. Status: open; plan item 2b. Source: `practice_ability_probe.rs:220`.
 - PA-stage - Thespian's Stage's {2},{T} copy of Dark Depths is the AI's hand-written path; a person has nothing to copy with.
-  Decks: karn_reforged (engine status Approximate). Status: open; plan item 2b. Source: `practice_ability_probe.rs:221`.
-- PA-klegacy - Karn, Living Legacy: a stub record, so a person is offered none of her three loyalty abilities. Decks: karn_reforged
+  Decks: jin_gitaxias (engine status Approximate). Status: open; plan item 2b. Source: `practice_ability_probe.rs:221`.
+- PA-klegacy - Karn, Living Legacy: a stub record, so a person is offered none of her three loyalty abilities. Decks: jin_gitaxias
   (Unmodeled). Status: open; ticket (Karn engine work, plan item 3a). Source: `practice_ability_probe.rs:222`;
   documents/engine-support.md (Karn, Legacy Reforged limits).
 - PA-sorin - Sorin, Imperious Bloodlord: a person cannot activate it; the trigger probe also shows the AI choosing for the person
@@ -96,7 +98,7 @@ Triggers where the AI chooses for the person (`practice_trigger_probe.rs` TO_FIX
 - PT-unprobed - sixteen cards the trigger probe cannot drive, each with its reason (cards not modelled, or a trigger the driven
   moments never fire): Eye of Ugin, Hall of Echoes, Thespian's Stage, Karn Living Legacy, Ulamog the Defiler, Ulamog the Infinite
   Gyre, Emet-Selch of the Third Seat, Dralnu, Liliana the Last Hope, Varragoth, Nicol Bolas, The Black Gate, Sarkhan Dragonsoul,
-  Reaper King, The Mind Stone, The Soul Stone. Decks: karn_reforged, emet_selch, gix, karn_gilded, sheoldred, scion. Status:
+  Reaper King, The Mind Stone, The Soul Stone. Decks: jin_gitaxias, emet_selch, gix, karn_gilded, sheoldred, scion. Status:
   open. The probe cannot see a person path for them. Source: `practice_trigger_probe.rs:1083-1136`.
 
 Choices made by the AI for the person (`practice_choice_probe.rs` TO_FIX, lines 261-264):
@@ -122,7 +124,7 @@ Other practice gaps:
 - PX-rankle - Rankle's modes are asked when the trigger resolves, not as it goes on the stack. Decks: gix. Status: ticket
   (practice-UX list); plan item 2d. Source: documents/audit/gix/FINDINGS.md:309-312.
 - PX-miracle - the miracle prompt occurs inside Sensei's Divining Top's resolution, before Top is put on the library (CR 603.3).
-  Decks: karn_reforged (Molecule Man, Top). Status: ticket; plan item 2e. Source: `adv2_molecule_man.rs:497`.
+  Decks: jin_gitaxias (Molecule Man, Top). Status: ticket; plan item 2e. Source: `adv2_molecule_man.rs:497`.
 - PX-pod - Birthing Pod: FIXED in the T1 PR (the two-life Phyrexian payment for the AI and a person; a person now picks any creature as fodder, token and commander included, and the card; the Pod can be activated the turn it enters). Remaining AI-side limits are T1-L2, T1-L5, T1-L13 and T1-L15 below, all open for JD (not accepted). Remove this line after merge.
 - PX-reaper-may - The Reaper, King No More: a person is never offered its "may" (the card is always taken, once each turn); Reaper
   King's enters hook asks which permanent to destroy and has no decline. Decks: karn_gilded. Status: open (named in the probe's
@@ -259,8 +261,8 @@ Trigger order and timing:
 - T-wipe - creatures destroyed together do not die at the same moment for leaves-the-battlefield look-back (CR 603.10a): `zones::die`
   runs one death at a time, so a Blood Artist or Pawn of Ulamog earlier in the order sees only what died before it. Decks:
   gix (Blood Artist, Pawn of Ulamog, Mikaeus and its Servant, moved from emet_selch 2026-12-06; Falkenrath Noble in a wipe), karn_gilded (Dread Tiller, The Reaper),
-  emet_selch (as an opponent at t3: Blood Artist and Pawn of Ulamog in korvold-jund-sacrifice), karn_reforged annihilator (Karn Eldrazi build) and Emrakul, the Exigent Doom's ward sacrifice (two drain observers, Blood
-  Artist and Zulaport Cutthroat, among the three sacrificed: the earlier sees one death fewer, 5 drains instead of 6; reached by karn_reforged at t5
+  emet_selch (as an opponent at t3: Blood Artist and Pawn of Ulamog in korvold-jund-sacrifice), jin_gitaxias annihilator (Karn Eldrazi build) and Emrakul, the Exigent Doom's ward sacrifice (two drain observers, Blood
+  Artist and Zulaport Cutthroat, among the three sacrificed: the earlier sees one death fewer, 5 drains instead of 6; reached by jin_gitaxias at t5
   against yawgmoth-mono-black-aristocrats only; ignored test `adv_lili2_emrakul.rs` `ward_sacrifice_of_two_drain_observers_drains_for_every_death_each_saw`). Status: accepted by JD 2026-11-25 for The Reaper and Dread Tiller only; open
   for the others; ticket; plan item 2g. Source: `adv_e2.rs:564,584,594,433,958`; documents/audit/karn_gilded/FINDINGS.md:34-37.
 - BAHAMUT - Summon: Bahamut counted its stats twice (`bahamut_enters` ran in the probe as well as the resolution). Decks: scion.
@@ -282,17 +284,17 @@ Trigger order and timing:
   2026-11-26; on the unmerged branch). Source: that branch's FINDINGS:161; the ignored test `human_may_put_aura_onto_existing_legal_creature`.
 - UD-2 - `magda_attack` (`impls/t6_legends2.rs`) has the same early return on the source leaving that `ur_attack` had. Decks: Magda,
   Brazen Outlaw is in no deck of the eight; it is in prosper-rakdos-exile-treasure, so it reaches emet_selch, gix, karn_gilded,
-  karn_reforged, sheoldred and trostani as an opponent at t4. Status: ticket (JD 2026-11-26; on the unmerged branch). Source: that
+  jin_gitaxias, sheoldred and trostani as an opponent at t4. Status: ticket (JD 2026-11-26; on the unmerged branch). Source: that
   branch's FINDINGS:161.
 - UD-3 - other attack hooks count their attackers when they resolve instead of as the attack was declared and could adopt
   `attack_counts`, each after an Oracle check: `kindred_attack` (`impls/mine.rs`), `linden_attack` (`t45_heliod_zur.rs`), `t3.rs`
   FableGoblin, `t0_giada.rs`, `titania.rs`, `t12_isshin.rs`, `cloud.rs`. Decks: scion (Isshin, by card name) and, as an opponent, Giada (aurelia-boros-extra-combats, t3: emet_selch, sheoldred, trostani)
   and Titania (t3 and t4 pool decks); the other hooks were not looked up. Status: ticket (JD 2026-11-26; on the unmerged branch). Source: that branch's FINDINGS:161.
 - UD-4 - the guards on `hoard_etb` and `other_nontoken_dragon` read the battlefield when the trigger resolves. Decks: scion (Lathliss, Miirym) and, as an opponent at t5 (miirym-temur-dragons: Dragon's Hoard, Lathliss,
-  Miirym), gix, karn_gilded, karn_reforged, tymna_esior and scion. Status: ticket (JD 2026-11-26; on the unmerged branch). Source:
+  Miirym), gix, karn_gilded, jin_gitaxias, tymna_esior and scion. Status: ticket (JD 2026-11-26; on the unmerged branch). Source:
   that branch's FINDINGS:161.
 - HORN-AJANI - Herald's Horn looked at the top card too early, and Ajani Fells the Godsire added a lore counter in the probe. Decks:
-  Herald's Horn is in edgar-markov-mardu-vampires, so it reaches emet_selch, gix, karn_gilded, karn_reforged, sheoldred and trostani as
+  Herald's Horn is in edgar-markov-mardu-vampires, so it reaches emet_selch, gix, karn_gilded, jin_gitaxias, sheoldred and trostani as
   an opponent at t4 (the Horn fix moves their t4 tables; gix's L-C1 names it); Ajani Fells the Godsire is in no listed deck. Status:
   fixed in PR4 (unmerged, in progress). Source: /tmp/handoff/pr4-build.md; documents/audit/gix/FINDINGS.md:57-60.
 
@@ -309,7 +311,7 @@ Death, leaving play and replacement effects:
   opponent at t3 (tergrid-mono-black-disruption): emet_selch, sheoldred, trostani; no deck of the eight holds it. Status: fixed in
   PR3 (#452, open, commits 08b4c2ac and 05a868ee). Source: /tmp/handoff/opus-pr3-final.md:201.
 - RUNDVELT - the Rundvelt Hordemaster record was corrected to Approximate (a data override and re-export; a ticket to model it properly
-  stays open). Decks: as an opponent at t4 (krenko-mono-red-goblins): emet_selch, gix, karn_gilded, karn_reforged, sheoldred, trostani.
+  stays open). Decks: as an opponent at t4 (krenko-mono-red-goblins): emet_selch, gix, karn_gilded, jin_gitaxias, sheoldred, trostani.
   Status: record fixed in PR3 (#452, open; decision 4 of /tmp/handoff/overnight-decisions-2026-12-06.md); the full model is a ticket.
   Source: /tmp/handoff/engine-plan-opus-brief.md:33.
 - RIP-MILL - `zones::mill` and discards put cards into the graveyard under Rest in Peace (no `repl::no_graveyard` check), so Tergrid
@@ -334,7 +336,7 @@ Death, leaving play and replacement effects:
   a discarded commander skips the graveyard (CR 903.9a). Decks: gix. Status: accepted by JD 2026-12-02. Source:
   documents/audit/gix/FINDINGS.md:48-49.
 - STOLEN-CMD - a stolen opponent's commander turns on the Karn Reforged Forge bonus (`Atom::CmdOut` reads `perm.is_cmd` of any
-  permanent the player controls). Decks: karn_reforged (rare). Status: open. Source: `adv_e2.rs:846`.
+  permanent the player controls). Decks: jin_gitaxias (rare). Status: open. Source: `adv_e2.rs:846`.
 - DEVOTION-CMC - `CardDef::cmc` differs from the printed mana value for 9 cards (Spite // Malice, Wear // Tear, Gitaxian Probe among
   them), so Grim Servant's devotion and tutor read wrongly in a library holding one. Decks: gix (Grim Servant, moved from emet_selch 2026-12-06) only if its library holds one
   of the nine (the three named are not in the list). Status: open. Source: `adv_e2.rs:173`.
@@ -342,20 +344,20 @@ Death, leaving play and replacement effects:
 Ward, protection, targeting:
 - WARD-ALL - ward is paid per target inside `engine/removal.rs` `apply_removal`, which returns success after an unpaid ward, so an
   unpaid ward counters only the warded target of a multi-target ability, and the AI picks the warded permanent although "up to one"
-  would let it skip it. Decks: scion (The Theorist), karn_gilded (Hexing Squelcher), karn_reforged (Emrakul, the Exigent Doom,
+  would let it skip it. Decks: scion (The Theorist), karn_gilded (Hexing Squelcher), jin_gitaxias (Emrakul, the Exigent Doom,
   ward). Status: accepted by JD 2026-11-21 (three engine-wide limits); plan item 2f fixes it together with the Karn Eldrazi ward limit. Source:
   `theorist_adversarial.rs:265,279,292`.
-- ELD-L7 - ward paid as the effect lands (the same root as the limit above), for Ulamog and Emrakul. Decks: karn_reforged. Status:
+- ELD-L7 - ward paid as the effect lands (the same root as the limit above), for Ulamog and Emrakul. Decks: jin_gitaxias. Status:
   proposed by Opus 2026-12-02, not accepted; closed by the ward fix. Source: memory ledger (Karn Eldrazi proposals).
 - KG-ward - Hexing Squelcher's ward and "can't be countered" are applied where a targeted effect lands, and about 185 card-code
   `untargetable` call sites were not audited one by one. Decks: scion (the card is in the Scion list since 2026-12-12; karn_gilded is retired). Status: accepted by JD 2026-11-05 for the Karn Gilded deck; carried over to the Scion deck by JD 2026-12-12. Source:
   documents/audit/karn_gilded/FINDINGS.md (Hexing Squelcher note); documents/engine-support.md.
 - PROT-RECHECK - `apply_removal` does not recheck protection from the spell's colour at resolution (Unsummon). Decks: none of the
   eight (Unsummon left the emet_selch list 2026-12-05). Status: open. Source: `cards_unsummon.rs:265`.
-- WALK-neut - walker options ignore `neutered`. Decks: scion, karn_reforged, karn_gilded, tymna_esior (walkers at a table with
+- WALK-neut - walker options ignore `neutered`. Decks: scion, jin_gitaxias, karn_gilded, tymna_esior (walkers at a table with
   an opposing effect). Status: accepted by JD 2026-11-21. Source: memory (theorist-map-bauble-swaps-2026-11-21).
 - TURNSTAMP - loyalty uses are stamped by round and seat, so a consecutive extra turn of the same seat is not a new turn and a
-  planeswalker used the turn before cannot activate on it. Decks: scion (Emrakul, the Aeons Torn's extra turn), karn_reforged
+  planeswalker used the turn before cannot activate on it. Decks: scion (Emrakul, the Aeons Torn's extra turn), jin_gitaxias
   (Emrakul, the Exigent Doom). Status: accepted by JD 2026-11-21 (loyalty stamp); proposed as limit L1 of the Karn Eldrazi build, not
   accepted; build it with the Emrakul card (plan item 3b). Source: `adv_molecule_man.rs:269`; `theorist_adversarial.rs:571,577`.
 
@@ -374,7 +376,7 @@ Casting, costs, mana:
 - STAGE2 - colour indicators are ignored when a card has no coloured mana cost (Dryad Arbor, Pact of Negation), "other" excludes by
   CardId not by name (Morcant's Loyalist), Intuition's search does not require different names, and cancelling an opponent's pile split
   loses the pile. Decks: emet_selch (Intuition, in its own list since 2026-12-06); as an opponent: Intuition (kraum-tymna-blue-breach-midrange, t6) and Dryad Arbor (rograkh-thrasios-creature-combo,
-  t6) reach tymna_esior; Pact of Negation (five t5 and t6 pool decks) reaches gix, karn_gilded, karn_reforged, scion at t5 and
+  t6) reach tymna_esior; Pact of Negation (five t5 and t6 pool decks) reaches gix, karn_gilded, jin_gitaxias, scion at t5 and
   tymna_esior at t5 and t6; Morcant's Loyalist is in lathril-golgari-elves (t1) and reaches none. The pile tutor's other users were
   not checked. Status: ticket. Source: `adv_stage2_filters.rs:183,194`; `adv_stage2_piles.rs:89,95,166`.
 - MIRRI - Mirri's "each opponent can't block with more than one creature" is a block hook tied to her being on the battlefield, so it
@@ -394,7 +396,7 @@ Casting, costs, mana:
   `self_mill.rs:464-470`). Ticket: the stale `#[ignore = "F3..."]` and `"F4..."` attributes at `adv_liliana_repentant.rs:548,562`
   should be removed after a run confirms the two tests pass; test-only, for the next engine PR that touches self_mill. Source:
   `adv_liliana_repentant.rs:216,299,548,562,702`; documents/audit/noctis/FINDINGS.md:211-222.
-- KUPKEEP - Karn's upkeep artifact counter misses Constructs (`DataKey::Artifact`). Decks: karn_reforged. Status: open; JD reserved
+- KUPKEEP - Karn's upkeep artifact counter misses Constructs (`DataKey::Artifact`). Decks: jin_gitaxias. Status: open; JD reserved
   this fix. Source: `cards_mycosynth_golem.rs:156`.
 - HYDRA-DATA - Genesis Hydra is exported as 0/1 instead of 0/0, so every Hydra is X/(X+1) and survives a blink; the fix is one tag and
   a `cardgen export`. Decks: trostani. Status: ticket; waiting on JD's OK for the export. Source: `adv_trostani_choices.rs:501`;
@@ -433,13 +435,13 @@ Mana and payment (the shared planner):
   only at tables with an opposing Blood Moon or Damping Sphere; none of the interacting cards is in the deck. Status: open. Source:
   `adv_kyodai_leyline.rs:405-889`; documents/audit/tymna_esior/FINDINGS.md:217.
 - BRG-L8 - Planar Bridge can be tapped for Urza's mana and again for its own {T}; needs the shared mana planner to reserve the source.
-  Decks: karn_reforged. Status: open (named limit, see the PR text). Source: `adv2_planar_bridge.rs:310`.
-- BRG-L10 - a Bridge-fetched fetch land ignores an opponent's nonbasic-lands-enter-tapped effect. Decks: karn_reforged (rare; the deck
+  Decks: jin_gitaxias. Status: open (named limit, see the PR text). Source: `adv2_planar_bridge.rs:310`.
+- BRG-L10 - a Bridge-fetched fetch land ignores an opponent's nonbasic-lands-enter-tapped effect. Decks: jin_gitaxias (rare; the deck
   holds no fetch land). Status: open (named limit). Source: `adv2_planar_bridge.rs:123`.
 - KR-art-cost - Power Artifact's {2} reduction: an {X} cost is overcharged, and so is a hybrid or Phyrexian cost; a compiled ability of an
   artifact only through an effect keeps the printed check; the AI never pays Walking Ballista's {4}; ward is not paid when the Aura is
   aimed at an opponent's warded artifact; the Staff of Domination + Faeburrow Elder loop and Thrasios or the Staff as mana sinks
-  are not modelled. Decks: tymna_esior (Power Artifact), karn_reforged (the charge reaches its artifacts). Status: open (none
+  are not modelled. Decks: tymna_esior (Power Artifact), jin_gitaxias (the charge reaches its artifacts). Status: open (none
   accepted). Source: `code/data/card_overrides.toml` (Power Artifact note, line 3801); documents/audit/tymna_esior/FINDINGS.md:423,438.
 
 Combat:
@@ -447,15 +449,15 @@ Combat:
   ignored test says accepted, the findings say JD to accept; no date). Source: `adv_kr_model.rs:99`.
 - COMBAT-WALKER - planeswalker attacks are assigned after blockers, opponents' generic burn never aims at planeswalkers, damage to a
   noncreature planeswalker skips prevention and ward, and opponents over-value a walker whose ultimate reads as game-ending.
-  Decks: scion (Arzakon, Sarkhan), karn_reforged and tymna_esior (walkers). Status: accepted by JD 2026-11-23. Source:
+  Decks: scion (Arzakon, Sarkhan), jin_gitaxias and tymna_esior (walkers). Status: accepted by JD 2026-11-23. Source:
   documents/audit/tymna_esior/FINDINGS.md:154-157.
 - KR-jitte - Umezawa's Jitte: no trigger for Pariah-redirected damage, Gisela's halving not applied, and the counters are added at once
-  instead of by a stack trigger (the opponent gets no priority, lifelink comes after). Decks: karn_reforged. Status: open (the
+  instead of by a stack trigger (the opponent gets no priority, lifelink comes after). Decks: jin_gitaxias. Status: open (the
   ignored tests say accepted limit; the findings say JD to accept; no date). Source: `adv_kr_model.rs:225,288,627,646`;
-  documents/audit/karn_reforged/FINDINGS.md:59.
+  documents/audit/jin_gitaxias/FINDINGS.md:59.
 - GIX-L1 - vehicles crew only on their controller's turn, before combat, to attack: Smuggler's Copter never loots when it blocks and
   Cryptcaller Chariot never blocks. Decks: gix (Smuggler's Copter left the deck 2026-12-06; the Chariot stays). Status: accepted by JD 2026-12-02. Source: documents/audit/gix/FINDINGS.md:43-44.
-- GIX-L4 - Drana's first-strike counters arrive after this combat's regular damage (combat damage is one step). Decks: as an opponent at t4 (Drana, Liberator of Malakir in edgar-markov-mardu-vampires): sheoldred, emet_selch, trostani, karn_gilded, karn_reforged, gix. Left gix 2026-12-06.
+- GIX-L4 - Drana's first-strike counters arrive after this combat's regular damage (combat damage is one step). Decks: as an opponent at t4 (Drana, Liberator of Malakir in edgar-markov-mardu-vampires): sheoldred, emet_selch, trostani, karn_gilded, jin_gitaxias, gix. Left gix 2026-12-06.
   (Approximate). Status: accepted by JD (earlier; date not recorded). Source: documents/audit/gix/FINDINGS.md:45-46.
 - TT-fblthp - Fblthp with first or double strike: end-of-combat cleanup is skipped for a defender eliminated after the first-strike
   step, blocker damage carried between the steps leaves out `flare_star`, and other combat-damage triggers resolve before Fblthp's.
@@ -529,18 +531,18 @@ Karn Gilded and Karn Reforged engine facts:
   the card is drawn, not as a stack trigger. Decks: karn_gilded. Status: Iron Man accepted by JD 2026-11-25; the rest open (the
   findings say JD-accepted or open, no dates). Source: documents/audit/karn_gilded/FINDINGS.md:30-40.
 - KR-weaponry - Thran Weaponry and Galvanic Key named limits (Swat-style untap redirect, untap and re-tap in one resolution, ward as the
-  ability resolves, Mycosynth Lattice, the AI's lethal sum, the loop gate L1-L5, `hand_key_locked` drift). Decks: karn_reforged.
-  Status: accepted by JD 2026-11-29 (#412). Source: documents/audit/karn_reforged/FINDINGS.md:175-176; memory ledger.
+  ability resolves, Mycosynth Lattice, the AI's lethal sum, the loop gate L1-L5, `hand_key_locked` drift). Decks: jin_gitaxias.
+  Status: accepted by JD 2026-11-29 (#412). Source: documents/audit/jin_gitaxias/FINDINGS.md:175-176; memory ledger.
 - KR-kozilek-cmd - Kozilek's Command pays its {C}{C} with any two mana (the card data has no {C} pips); the AI spends all spare mana
-  on X. Decks: karn_reforged. Status: open (named in the findings, no acceptance). Source: documents/audit/karn_reforged/FINDINGS.md:121;
+  on X. Decks: jin_gitaxias. Status: open (named in the findings, no acceptance). Source: documents/audit/jin_gitaxias/FINDINGS.md:121;
   documents/engine-support.md.
 - KR-misc - Karn's mana is modelled to cast only artifact spells and pay ability costs; no infinite line ends the game; Sword of the
-  Animist fetches only Wastes; Buster Sword's free cast needs combat damage to a player. Decks: karn_reforged. Status: open (the
+  Animist fetches only Wastes; Buster Sword's free cast needs combat damage to a player. Decks: jin_gitaxias. Status: open (the
   guide's list, no acceptance dates). Source: documents/engine-support.md (Karn, Legacy Reforged).
 - ELD - Karn Eldrazi engine PR (Ulamog the Defiler and Infinite Gyre, Kozilek, Emrakul the Exigent Doom, Eye of Ugin, Zhulodok):
   proposed limits L2 annihilator sacrifices are one batch but earlier ones do not see later ones die (the simultaneous-death ticket), L3 Ulamog's exile census
   may miss a store, L4 Kozilek's Command {C}{C} generic in the data, L5 Rest in Peace only modelled for dying creatures, L6 Urza's
-  Incubator discounts only its controller's spells (L1, the extra-turn stamp, and L7, ward, have their own bullets above). Decks: karn_reforged. Status: proposed
+  Incubator discounts only its controller's spells (L1, the extra-turn stamp, and L7, ward, have their own bullets above). Decks: jin_gitaxias. Status: proposed
   by Opus 2026-12-02; JD has accepted none; the engine is not built. Source: memory ledger.
 
 Teferi's Protection, Rings, power artifacts, spellbook (Tymna/Thrasios):
@@ -640,7 +642,7 @@ scion (1), molecule_man (1), noctis (3), docs sync 2026-12-12 (all accepted by J
 - CM-whip - Whip of Erebos (Partial): the engine's version returns the creature for good, with no haste and no end-step exile. Decks: lurrus (since 2026-12-12).
   Status: accepted by JD 2026-12-12. Source: `cardgen audit --mine`; PR #503.
 
-scion (3), karn_reforged (8), gix (6):
+scion (3), jin_gitaxias (8), gix (6):
 - CM-emrakul-at - Emrakul, the Aeons Torn (Partial): annihilator 6, the extra-turn cast trigger, protection from coloured spells and the
   graveyard shuffle are not modelled, and `code/data/plans/scion_dragons_retired.toml` has no Sneak Attack rule for it. Decks: none now (the card left the Scion list on 2026-12-09). Status: open;
   JD approved modelling annihilator and an AI rule 2026-12-03, work stopped; plan item 3b with the extra-turn stamp fix. Source:
@@ -649,25 +651,25 @@ scion (3), karn_reforged (8), gix (6):
   `cardgen audit --mine`.
 - CM-sarkhan - Sarkhan, Dragonsoul (Partial): the 1-damage-to-each-opponent-and-their-creatures ability is not modelled. Decks:
   scion. Status: open; plan items 2c and 3b. Source: `cardgen audit --mine`.
-- CM-klegacy - Karn, Living Legacy (Unmodeled): stub record, no abilities (PA-klegacy). Decks: karn_reforged. Status: open; plan item
+- CM-klegacy - Karn, Living Legacy (Unmodeled): stub record, no abilities (PA-klegacy). Decks: jin_gitaxias. Status: open; plan item
   3a. Source: `cardgen audit --mine`.
 - CM-exigent - Emrakul, the Exigent Doom (was Partial): untap-all-lands cast trigger and ward--sacrifice three permanents are not
-  modelled. Decks: karn_reforged. Status: fixed in PR #456 (Full, with the limits LX-D04, LX-D05a, LX-D08,
+  modelled. Decks: jin_gitaxias. Status: fixed in PR #456 (Full, with the limits LX-D04, LX-D05a, LX-D08,
   LX-D09 and the T-wipe observer case). Source: `cardgen audit --mine`;
   documents/engine-support.md (State on 2026-12-03).
-- CM-eye - Eye of Ugin (Partial): the cost reduction and the {7},{T} tutor are not modelled. Decks: karn_reforged. Status: open; Karn
+- CM-eye - Eye of Ugin (Partial): the cost reduction and the {7},{T} tutor are not modelled. Decks: jin_gitaxias. Status: open; Karn
   Eldrazi engine PR (ELD). Source: `cardgen audit --mine`.
-- CM-kozilek - Kozilek, Butcher of Truth (Partial): body only (draw four, annihilator 4, graveyard shuffle). Decks: karn_reforged.
+- CM-kozilek - Kozilek, Butcher of Truth (Partial): body only (draw four, annihilator 4, graveyard shuffle). Decks: jin_gitaxias.
   Status: open; ELD. Source: `cardgen audit --mine`.
-- CM-ulamog-d - Ulamog, the Defiler (Partial): body only (the exile-half cast trigger, annihilator). Decks: karn_reforged. Status: open;
+- CM-ulamog-d - Ulamog, the Defiler (Partial): body only (the exile-half cast trigger, annihilator). Decks: jin_gitaxias. Status: open;
   ELD. Source: `cardgen audit --mine`.
 - CM-ulamog-g - Ulamog, the Infinite Gyre (Partial): body only (destroy cast trigger, annihilator 4, graveyard shuffle). Decks:
-  karn_reforged. Status: open; ELD. Source: `cardgen audit --mine`; documents/audit/karn_reforged/FINDINGS.md:299.
-- CM-zhulodok - Zhulodok, Void Gorger (Partial): body only (the colourless cost reduction). Decks: karn_reforged. Status: open; ELD.
+  jin_gitaxias. Status: open; ELD. Source: `cardgen audit --mine`; documents/audit/jin_gitaxias/FINDINGS.md:299.
+- CM-zhulodok - Zhulodok, Void Gorger (Partial): body only (the colourless cost reduction). Decks: jin_gitaxias. Status: open; ELD.
   Source: `cardgen audit --mine`.
-- CM-stage - Thespian's Stage (Approximate): a hand-written copy of Dark Depths only (PA-stage). Decks: karn_reforged. Status: open;
+- CM-stage - Thespian's Stage (Approximate): a hand-written copy of Dark Depths only (PA-stage). Decks: jin_gitaxias. Status: open;
   plan item 2b. Source: `cardgen audit --mine`.
-- CM-winnower - Void Winnower (Approximate): hand-written; see its override note. Decks: karn_reforged. Status: open. Source:
+- CM-winnower - Void Winnower (Approximate): hand-written; see its override note. Decks: jin_gitaxias. Status: open. Source:
   `cardgen audit --mine`.
 - CM-lili-lh - Liliana, the Last Hope (Partial): the +1 and the -7 emblem are unparsed (PA-liliana-lh). Decks: gix. Status: fixed in PR #456
   (Full). Source: `cardgen audit --mine`.
@@ -682,7 +684,7 @@ scion (3), karn_reforged (8), gix (6):
 - CM-stairwell - Tombstone Stairwell (Approximate): the AI's cast and pay rules are provisional; see STW-L. Decks: bontu (gix is a retired seat; moved from emet_selch 2026-12-06). Status:
   accepted by JD 2026-12-01 for the Gix list; carried over to the Bontu list by JD 2026-12-12. Source: `cardgen audit --mine`.
 - CM-jadar - Jadar, Ghoulcaller of Nephalia (Approximate): regex-tagged token maker (tok, tokp), not hand-built. Decks: gix. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`.
-- CM-drana - Drana, Liberator of Malakir (Approximate): see GIX-L4. Decks: as an opponent at t4 (Drana, Liberator of Malakir in edgar-markov-mardu-vampires): sheoldred, emet_selch, trostani, karn_gilded, karn_reforged, gix. Left gix 2026-12-06.. Status: accepted by JD (earlier, no date). Source:
+- CM-drana - Drana, Liberator of Malakir (Approximate): see GIX-L4. Decks: as an opponent at t4 (Drana, Liberator of Malakir in edgar-markov-mardu-vampires): sheoldred, emet_selch, trostani, karn_gilded, jin_gitaxias, gix. Left gix 2026-12-06.. Status: accepted by JD (earlier, no date). Source:
   documents/audit/gix/FINDINGS.md:45-46.
 - CM-volrath - Volrath's Stronghold: FIXED in the Mikaeus cards PR (Full; the {1}{B}, {T} ability is offered to a person and the AI at the end of turn). Decks: mikaeus. Proposed limits PL-5 (its target is chosen on activation and rechecked at resolution, not tracked as a stack target), PL-6 (AI rule thresholds), PL-9 (a Rings copy's target is chosen at activation), not accepted. Status: fixed on branch engine-mikaeus-cards-2026-12-11, remove this line after merge.
 
@@ -697,7 +699,7 @@ These change what the AI opponents and the AI seats do, not what a person is off
   all eight. Status: ticket. Source: /tmp/handoff/opus-pr4-design.md:47.
 - AI-discard - `discard_bonus` is not step-aware and the AI's cleanup chooser is a heuristic. Decks: gix, sheoldred (discard
   engines; emet_selch plays none of them since 2026-12-06). Status: ticket. Source: `impls/discard_engine.rs:526`; `ai::cleanup_discard`.
-- ELD-L8 - the AI rules for the Eldrazi titans are provisional (the engine is not built). Decks: karn_reforged. Status: proposed by
+- ELD-L8 - the AI rules for the Eldrazi titans are provisional (the engine is not built). Decks: jin_gitaxias. Status: proposed by
   Opus 2026-12-02, not accepted. Source: memory ledger.
 - AI-gix-deal - the AI never casts Dark Deal (its only AI play needs Sheoldred, the Apocalypse out) and never returns Reassembling
   Skeleton (needs a free sacrifice outlet; the list now has Viscera Seer, Carrion Feeder, the Altars and Yawgmoth, so whether the AI uses them is unmeasured); a person can do both. Decks: gix (Reassembling Skeleton; Dark Deal left the list 2026-12-06). Status: accepted by JD 2026-12-03.
@@ -729,8 +731,8 @@ These change what the AI opponents and the AI seats do, not what a person is off
   FINDINGS lines above.
 - AI-karn-r - the AI loops Thran Weaponry only when it kills the last opponent, with Unwinding Clock out, or with one Key held back;
   the AI uses Nevinyrral's Disk when the opponents lose clearly more, and spends Jitte counters only after blocks and in its own main
-  phase. Decks: karn_reforged. Status: Weaponry accepted by JD 2026-11-29; the Disk and Jitte AI rules open. Source:
-  documents/audit/karn_reforged/FINDINGS.md:59,121,175; documents/engine-support.md.
+  phase. Decks: jin_gitaxias. Status: Weaponry accepted by JD 2026-11-29; the Disk and Jitte AI rules open. Source:
+  documents/audit/jin_gitaxias/FINDINGS.md:59,121,175; documents/engine-support.md.
 - AI-mikaeus - the AI cannot undie a commander a second time after its counter is removed; the AI declines the Emet-Selch counter
   while its own Mikaeus is out. Decks: gix (Mikaeus, the Unhallowed, moved from emet_selch 2026-12-06; the Emet-Selch counter half needs Emet-Selch and Mikaeus in one list, and no deck of the eight has both). Status: accepted by JD 2026-12-02 (named for Thraximundar). Source:
   documents/audit/noctis/FINDINGS.md:257-259.
@@ -747,7 +749,7 @@ list, and not in a pool deck it plays against at its tiers, or only on a path no
   `oath_allows_exactly_two_human_activations`). Decks: none of the eight hold Oath of Teferi, and a person's
   seat never plays atraxa-infect's copy (it is in that t3 pool deck, an AI opponent for emet_selch, sheoldred and trostani); the
   ignored test names the practice path only. Status: accepted by JD 2026-11-21. Source: `theorist_adversarial.rs:541`.
-- BRG-L9 - a Bridge-fetched shock land enters untapped without paying or asking. Decks: none (karn_reforged, the only Bridge deck, holds
+- BRG-L9 - a Bridge-fetched shock land enters untapped without paying or asking. Decks: none (jin_gitaxias, the only Bridge deck, holds
   no shock land). Status: open (named limit L9, see the PR text). Source: `adv2_planar_bridge.rs:172,184`.
 - DEATH-CULTIST - a compiled sacrifice-cost ability with a target (Death Cultist, Grima Wormtongue) should ask the target at activation,
   with a cancel. Decks: none (Death Cultist is in no deck). Status: ticket (practice-UX list). Source: documents/audit/gix/FINDINGS.md:310.
@@ -777,21 +779,21 @@ list, and not in a pool deck it plays against at its tiers, or only on a path no
   Decks: none. Status: n/a. Source: `code/rust/crates/cardgen/tests`.
 - LX-D04 - two grants of Emrakul, the Exigent Doom's exile ability on one land share one slot (`DataKey::ExigentGrant` holds one owner/object pair),
   so casting the second player's copy ends the first copy's grant too; it needs two players each exiling their own Emrakul at the same land.
-  Decks: karn_reforged (one Emrakul in the list; reached only when an opponent also plays one: no pool deck does, so no sim reaches it). Status: accepted by JD 2026-12-06. Source:
+  Decks: jin_gitaxias (one Emrakul in the list; reached only when an opponent also plays one: no pool deck does, so no sim reaches it). Status: accepted by JD 2026-12-06. Source:
   `adv_lili2_emrakul.rs` (`two_independent_grants_on_one_land_survive_either_cast_order`, ignored).
 - LX-D05a - a granted land whose own ability already makes three or more mana (Lotus Field, Gaea's Cradle at three or more creatures), or two mana of any one colour,
   hides Emrakul's granted {C}{C}, so the grant cannot pay a {C} pip from it; generic payments are unaffected. Under Damping Sphere a granted
-  coloured land can make its own colour but not the grant's single {C} for a {C} pip. Decks: karn_reforged. Reach: none in sims (the AI gives the
-  grant only to a land making less than two mana; karn_reforged's lands are colourless); a person aiming the grant at such a land only. Status:
+  coloured land can make its own colour but not the grant's single {C} for a {C} pip. Decks: jin_gitaxias. Reach: none in sims (the AI gives the
+  grant only to a land making less than two mana; jin_gitaxias's lands are colourless); a person aiming the grant at such a land only. Status:
   accepted by JD 2026-12-06 (Damping Sphere case noted by the builder, not yet put to JD). Source: `adv_lili2_fix2_mana.rs`
   (`granted_lotus_field_pays_a_colourless_pip_with_the_grant`, `granted_forest_under_damping_sphere_pays_a_colourless_pip_with_the_grant`, both ignored).
 - LX-D08 - animating the target land (Mutavault) in response parks the original land handle behind the animated representation, so Emrakul's
-  exile ability fizzles (no grant, no casting permission), which strands that Emrakul in exile uncastable. Decks: karn_reforged (the cost,
+  exile ability fizzles (no grant, no casting permission), which strands that Emrakul in exile uncastable. Decks: jin_gitaxias (the cost,
   exiling Emrakul, is still paid). Reach: none in sims (the AI never aims the grant at Mutavault or Hall of Echoes: `UTILITY_LANDS` scores
-  them below 0; no other karn_reforged land animates); a person aiming the ability at an animatable land only. Status: accepted by
+  them below 0; no other jin_gitaxias land animates); a person aiming the ability at an animatable land only. Status: accepted by
   JD 2026-12-06. Source: `adv_lili2_emrakul.rs` (`animated_mutavault_is_still_a_legal_target_land`, ignored).
 - LX-D09 - the grant can reappear on an animated land: casting Emrakul from exile while the granted land is animated misses the parked land, and
-  the land has the grant again after the animation ends. Decks: karn_reforged. Reach: none in sims (as LX-D08). Status: accepted by JD 2026-12-06. Source: `adv_lili2_emrakul.rs`
+  the land has the grant again after the animation ends. Decks: jin_gitaxias. Reach: none in sims (as LX-D08). Status: accepted by JD 2026-12-06. Source: `adv_lili2_emrakul.rs`
   (`animating_granted_land_does_not_restart_ended_grant`, ignored).
 - T7c - event batching: compiled triggers are flushed one at a time outside a resolution, and inline upkeep effects run in fixed
   order, so one event's triggers do not all go into one batch. Decks: none (left every deck 2026-12-06; it was gix, through Asylum Visitor against an opponent's inline delayed draw
@@ -808,8 +810,8 @@ list, and not in a pool deck it plays against at its tiers, or only on a path no
 - CM-beast - Beast of Burden (Partial): an amount the compiler could not name runs as 3. Decks: none (left every deck 2026-12-06: Beast of Burden left gix). Status: open. Source:
   `cardgen audit --mine`.
 - SPELLBOOK-GAPS - two Commander Spellbook combos have no engine line (Walking Ballista + Mikaeus; Priest of Gix + Nim Deathmantle +
-  Phyrexian Altar) and Karn the Great Creator + Aetherflux Reservoir. Decks: none (left every deck 2026-12-06; it was emet_selch and karn_reforged, as a missing AI line, not a rules defect: Walking Ballista is in karn_reforged and tymna_esior, Mikaeus, Priest of Gix and Phyrexian Altar in gix, Karn the Great Creator in karn_reforged, Aetherflux Reservoir in trostani and Nim Deathmantle in no list, so no list holds both cards of any of the three combos). Status: open (listed in `KNOWN_GAPS` in
-  `spellbook.rs`). Source: documents/audit/noctis/FINDINGS.md:492; documents/audit/karn_reforged/FINDINGS.md:64.
+  Phyrexian Altar) and Karn the Great Creator + Aetherflux Reservoir. Decks: none (left every deck 2026-12-06; it was emet_selch and jin_gitaxias, as a missing AI line, not a rules defect: Walking Ballista is in jin_gitaxias and tymna_esior, Mikaeus, Priest of Gix and Phyrexian Altar in gix, Karn the Great Creator in jin_gitaxias, Aetherflux Reservoir in trostani and Nim Deathmantle in no list, so no list holds both cards of any of the three combos). Status: open (listed in `KNOWN_GAPS` in
+  `spellbook.rs`). Source: documents/audit/noctis/FINDINGS.md:492; documents/audit/jin_gitaxias/FINDINGS.md:64.
 
 ## Emiel engine PR (engine-emiel-cards-2026-12-07): proposed, none accepted
 

@@ -424,7 +424,7 @@ pub fn flash_eot(g: &Game, c: CardId) -> bool {
     &*g.db.get(c).name == GALVANIC
 }
 
-/// the AI's cast value of Thran Weaponry (a card-code priority: `data/plans/karn_reforged.toml` has no row for it): 40 with
+/// the AI's cast value of Thran Weaponry (a card-code priority: `data/plans/jin_gitaxias.toml` has no row for it): 40 with
 /// its commander on the battlefield and an untapper on the battlefield or in the real hand, else 0 (not cast)
 fn weaponry_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     if commander_live(g, p) && holds_untapper(g, p) { 40 } else { 0 }

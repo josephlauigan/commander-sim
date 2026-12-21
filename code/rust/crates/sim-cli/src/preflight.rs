@@ -300,7 +300,7 @@ mod tests {
 
     fn args(extra: &[&str]) -> Args {
         let mut v: Vec<String> =
-            ["--deck", "karn_reforged", "--pool", "t4", "--swap", "A=>B"].iter().map(|s| s.to_string()).collect();
+            ["--deck", "jin_gitaxias", "--pool", "t4", "--swap", "A=>B"].iter().map(|s| s.to_string()).collect();
         v.extend(extra.iter().map(|s| s.to_string()));
         crate::args::parse(&v).unwrap()
     }
@@ -311,9 +311,7 @@ mod tests {
     fn a_card_the_deck_rule_ranks_zero_gets_the_warning() {
         let s = sim();
         let (out, inn) = ("Dovin's Veto", "Cost of Brilliance");
-        assert!(
-            s.mine["tymna_esior"].iter().any(|c| c == out) && !s.mine["tymna_esior"].iter().any(|c| c == inn)
-        );
+        assert!(s.mine["tymna_esior"].iter().any(|c| c == out) && !s.mine["tymna_esior"].iter().any(|c| c == inn));
         let r = rules_at(&s, "tymna_esior", out, inn, "t5", 500000);
         assert_eq!(r.prio, 0, "{r:?}");
         assert!(r.warns() && !r.response, "{r:?}");

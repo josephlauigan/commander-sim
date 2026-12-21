@@ -51,18 +51,7 @@ fn a_commander_table_refuses_arzakon() {
     );
     refused(&["--deck", "tymna_esior", "--pool", "t5", "--games", "2", "--quiet", "--format", "commander"], &why);
     refused(
-        &[
-            "--deck",
-            "tymna_esior",
-            "--pool",
-            "all",
-            "--games",
-            "2",
-            "--quiet",
-            "--any-tier",
-            "--format",
-            "commander",
-        ],
+        &["--deck", "tymna_esior", "--pool", "all", "--games", "2", "--quiet", "--any-tier", "--format", "commander"],
         &why,
     );
     refused(
@@ -86,7 +75,7 @@ fn the_four_seat_modes_are_refused_for_a_cali_deck() {
     let cases: [(&[&str], &str); 5] = [
         (&["--deck", "tymna_esior", "--calibrate", "within", "--quiet"], "--calibrate"),
         (&["--mulligan-oracle", "tymna_esior", "--quiet"], "--mulligan-oracle"),
-        (&["--mulligan-oracle", "karn_reforged,tymna_esior", "--quiet"], "--mulligan-oracle"),
+        (&["--mulligan-oracle", "jin_gitaxias,tymna_esior", "--quiet"], "--mulligan-oracle"),
         (&["--mulligan-oracle", "tymna_esior", "--vs-tier", "--quiet"], "--vs-tier"),
         (&["--mulligan-oracle", "t6,tymna_esior", "--vs-tier", "--quiet"], "--vs-tier"),
     ];
@@ -108,8 +97,8 @@ fn the_four_seat_modes_are_refused_at_a_cali_table() {
         (&["--calibrate", "within", "--format", "cali", "--quiet"], "--calibrate"),
         (&["--realism", "--pool", "t5", "--format", "cali", "--quiet"], "--realism"),
         (&["--fit", "--pool", "t5", "--format", "cali", "--quiet"], "--fit"),
-        (&["--deck", "karn_reforged", "--calibrate", "within", "--format", "cali", "--quiet"], "--calibrate"),
-        (&["--mulligan-oracle", "karn_reforged", "--format", "cali", "--quiet"], "--mulligan-oracle"),
+        (&["--deck", "jin_gitaxias", "--calibrate", "within", "--format", "cali", "--quiet"], "--calibrate"),
+        (&["--mulligan-oracle", "jin_gitaxias", "--format", "cali", "--quiet"], "--mulligan-oracle"),
     ];
     for (args, mode) in cases {
         refused(args, &[mode, "Cali Commander", "is not available for Cali Commander yet"]);
@@ -144,7 +133,7 @@ fn a_deckless_trace_refuses_a_cali_format() {
 #[test]
 fn the_format_flag_is_checked() {
     refused(
-        &["--deck", "karn_reforged", "--pool", "t5", "--format", "nowhere", "--quiet"],
+        &["--deck", "jin_gitaxias", "--pool", "t5", "--format", "nowhere", "--quiet"],
         &["--format nowhere", "cali, commander"],
     );
     refused(&["--all-decks", "--pool", "t5", "--format", "cali", "--quiet"], &["--format", "--all-decks"]);

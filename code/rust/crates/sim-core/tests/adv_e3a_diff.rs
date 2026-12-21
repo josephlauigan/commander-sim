@@ -62,9 +62,9 @@ const GAMES: &[(&[&str], u64)] = &[
     (&["prosper-rakdos-exile-treasure", "zur-esper-enchantment-control"], 1),
     (&["atraxa-infect", "miirym-temur-dragons"], 1),
     (&["captain-america-avengers-assemble", "edgar-markov-mardu-vampires"], 1),
-    (&["karn_reforged", "mikaeus"], 1),
-    (&["karn_reforged", "captain_sisay"], 2),
-    (&["karn_reforged", "urza-mono-blue-artifacts"], 3),
+    (&["jin_gitaxias", "mikaeus"], 1),
+    (&["jin_gitaxias", "captain_sisay"], 2),
+    (&["jin_gitaxias", "urza-mono-blue-artifacts"], 3),
     (&["dack-fayden-white-stax", "emet_selch_retired"], 1),
     (&["dack-fayden-white-stax", "kinnan-simic-mana-combo"], 2),
 ];

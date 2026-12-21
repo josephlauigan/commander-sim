@@ -84,7 +84,7 @@ fn every_plan_file_fits_its_deck() {
             let pending_model = matches!(
                 (*key, n.as_str()),
                 ("scion_dragons_retired", "Draconic Visitor" | "Ganax, Astral Hunter")
-                    | ("karn_reforged", "Mycosynth Golem")
+                    | ("jin_gitaxias", "Mycosynth Golem")
             );
             if !deck.contains(&n) && !pending_model {
                 errs.push(format!("{key}: {n:?} is not in the deck"));

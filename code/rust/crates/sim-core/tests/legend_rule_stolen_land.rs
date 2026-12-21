@@ -19,7 +19,7 @@ fn depths_in_gy(g: &Game, p: PlayerId) -> usize {
 
 #[test]
 fn a_stolen_legendary_land_and_the_players_own_copy_leave_one_and_the_loser_goes_to_its_owner() {
-    let mut g = table(&["karn_reforged", "sauron", "seph", "kefka"]);
+    let mut g = table(&["jin_gitaxias", "sauron", "seph", "kefka"]);
     let theirs = lands(&mut g, P1, DEPTHS, 1, false)[0];
     assert!(gain_control(&mut g, P0, theirs, Duration::Permanent));
     assert_eq!(g.perm(theirs).orig, P1);
@@ -38,7 +38,7 @@ fn a_stolen_legendary_land_and_the_players_own_copy_leave_one_and_the_loser_goes
 
 #[test]
 fn each_player_with_their_own_legendary_land_keeps_it() {
-    let mut g = table(&["karn_reforged", "sauron", "seph", "kefka"]);
+    let mut g = table(&["jin_gitaxias", "sauron", "seph", "kefka"]);
     let mine = lands(&mut g, P0, DEPTHS, 1, false)[0];
     let theirs = lands(&mut g, P1, DEPTHS, 1, false)[0];
     sim_core::engine::life::check_state(&mut g).unwrap();

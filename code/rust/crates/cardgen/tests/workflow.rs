@@ -235,7 +235,8 @@ fn list_of(p: &Project, key: &str) -> (PathBuf, Vec<String>) {
 /// swap Mana Crypt and Tinker into the Tymna list; this returns that list.
 fn tymna_with_waiver(p: &Project) -> Vec<String> {
     let toml = std::fs::read_to_string(p.data("my_decks.toml")).unwrap();
-    std::fs::write(p.data("my_decks.toml"), toml.replace("[tymna_esior]\n", "[tymna_esior]\nignore_bans = true\n")).unwrap();
+    std::fs::write(p.data("my_decks.toml"), toml.replace("[tymna_esior]\n", "[tymna_esior]\nignore_bans = true\n"))
+        .unwrap();
     let (_, mut cards) = list_of(p, "tymna_esior");
     for (out, new) in [("Arcane Signet", "Mana Crypt"), ("Talisman of Hierarchy", "Tinker")] {
         let i = cards.iter().position(|c| c == out).unwrap();
@@ -314,7 +315,7 @@ fn validate_covers_each_of_your_decks_under_its_own_format() {
         [
             ("arzakon", "commander"),
             ("captain_sisay", "commander"),
-            ("karn_reforged", "commander"),
+            ("jin_gitaxias", "commander"),
             ("lurrus", "commander"),
             ("mikaeus", "commander"),
             ("molecule_man", "commander"),
@@ -380,7 +381,9 @@ fn rule_zero_waivers_apply_to_validation_and_updates_but_not_structure_or_colour
         .replace("allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Tinker\", \"Yawgmoth's Bargain\"]\n", "")
         .replace("ignore_bans = true\n", "");
     std::fs::write(p.data("my_decks.toml"), strict).unwrap();
-    for (key, expected) in [("arzakon", "banned in Commander: Dockside Extortionist, Mana Crypt, Tinker, Yawgmoth's Bargain")] {
+    for (key, expected) in
+        [("arzakon", "banned in Commander: Dockside Extortionist, Mana Crypt, Tinker, Yawgmoth's Bargain")]
+    {
         let (_, cards) = list_of(&p, key);
         let result = dry(&p, key, &cards);
         assert!(!result.ok && result.text.contains(expected), "{}", result.text);
@@ -436,9 +439,18 @@ fn ban_waiver_fields_reject_wrong_types() {
         .replace("[tymna_esior]\n", "[tymna_esior]\nignore_bans = true\n");
     for (from, to) in [
         ("ignore_bans = true", "ignore_bans = \"true\""),
-        ("allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Tinker\", \"Yawgmoth's Bargain\"]", "allow_banned = true"),
-        ("allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Tinker\", \"Yawgmoth's Bargain\"]", "allow_banned = [1]"),
-        ("allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Tinker\", \"Yawgmoth's Bargain\"]", "allow_banned = [\"\"]"),
+        (
+            "allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Tinker\", \"Yawgmoth's Bargain\"]",
+            "allow_banned = true",
+        ),
+        (
+            "allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Tinker\", \"Yawgmoth's Bargain\"]",
+            "allow_banned = [1]",
+        ),
+        (
+            "allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Tinker\", \"Yawgmoth's Bargain\"]",
+            "allow_banned = [\"\"]",
+        ),
     ] {
         let edited = original.replace(from, to);
         assert_ne!(edited, original, "waiver fixture must contain {from}");

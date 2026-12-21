@@ -1,5 +1,5 @@
 //! Emrakul, the Exigent Doom (impls/exigent_doom.rs, engine/ward.rs, engine/mana.rs, engine/exile.rs,
-//! impls/generic_paths.rs; the `karn_reforged` deck). Each expectation follows the Oracle text (data/scryfall_cache.json):
+//! impls/generic_paths.rs; the `jin_gitaxias` deck). Each expectation follows the Oracle text (data/scryfall_cache.json):
 //! "When you cast this spell, untap all lands you control. Flying, trample. Ward-Sacrifice three permanents. {3}, Exile
 //! this card from your hand: Target land gains '{T}: Add {C}{C}' until this card is cast from exile. You may cast this
 //! card for as long as it remains exiled." The AI's numbers are PROVISIONAL; the tests pin the rules.
@@ -17,7 +17,7 @@ use sim_core::state::{Ctx, DataKey, Step, Val};
 const EM: &str = "Emrakul, the Exigent Doom";
 
 fn tbl() -> Game {
-    let mut g = table(&["karn_reforged", "sheoldred"]);
+    let mut g = table(&["jin_gitaxias", "sheoldred"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g.player_mut(P0).hand.clear();

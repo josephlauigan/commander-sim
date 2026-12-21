@@ -119,7 +119,7 @@ fn texts_for_a_commander_request_are_as_before() {
         (
             json!({"deck": "nope", "tier": tier}),
             "",
-            "deck: one of molecule_man, noctis, tymna_esior, zirda, lurrus, karn_reforged, captain_sisay, mikaeus, arzakon"
+            "deck: one of molecule_man, noctis, tymna_esior, zirda, lurrus, jin_gitaxias, captain_sisay, mikaeus, arzakon"
                 .into(),
         ),
         (json!({"deck": deck, "tier": "t9"}), "", "tier: one of t0, t1, t2, t3, t4, t5, t6".into()),
@@ -552,14 +552,11 @@ fn terminal_arguments() {
         (vec!["--text", "--deck", "tymna_esior", "--format="], "unknown format \"\""),
         (vec!["--text", "--deck", "tymna_esior", "--tier", "t5", "--seat", "3"], "seat is 1 to 2"),
         (vec!["--text", "--deck", "tymna_esior", "--tier", "t5", "--seat", "0"], "seat is 1 to 2"),
-        (
-            vec!["--text", "--deck", "tymna_esior", "--tier", "t5", "--seat", "9", "--format", "cali"],
-            "seat is 1 to 2",
-        ),
-        (vec!["--text", "--deck", "karn_reforged", "--seat", "9"], "seat is 1 to 4"),
-        (vec!["--text", "--deck", "karn_reforged", "--seat", "0"], "seat is 1 to 4"),
-        (vec!["--text", "--deck", "karn_reforged", "--seat", "18446744073709551615"], "seat is 1 to 4"),
-        (vec!["--text", "--deck", "karn_reforged", "--opponents", "a,b"], "pick three of: "),
+        (vec!["--text", "--deck", "tymna_esior", "--tier", "t5", "--seat", "9", "--format", "cali"], "seat is 1 to 2"),
+        (vec!["--text", "--deck", "jin_gitaxias", "--seat", "9"], "seat is 1 to 4"),
+        (vec!["--text", "--deck", "jin_gitaxias", "--seat", "0"], "seat is 1 to 4"),
+        (vec!["--text", "--deck", "jin_gitaxias", "--seat", "18446744073709551615"], "seat is 1 to 4"),
+        (vec!["--text", "--deck", "jin_gitaxias", "--opponents", "a,b"], "pick three of: "),
         (vec!["--text", "--deck", "tymna_esior", "--tier", "t5", "--opponents", "a,b,c"], "pick one of: "),
     ] {
         let (code, _, err) = run(&args);
@@ -567,7 +564,7 @@ fn terminal_arguments() {
         assert!(err.contains(want), "{args:?}: wanted {want:?} in {err:?}");
     }
     // `--format=cali` (inline value) is the same as two words
-    let (code, _, err) = run(&["--text", "--deck", "karn_reforged", "--format=cali", "--seat", "3"]);
+    let (code, _, err) = run(&["--text", "--deck", "jin_gitaxias", "--format=cali", "--seat", "3"]);
     assert_eq!(code, 1, "{err}");
     assert!(err.contains("seat is 1 to 2"), "{err}");
 }

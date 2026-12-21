@@ -44,11 +44,11 @@ const KNOWN_GAPS: &[(&str, &str)] = &[
     ("yawgmoth-mono-black-aristocrats", "3240-4050-4314"), // Nether Traitor + Phyrexian Altar + Pawn of Ulamog
     ("yawgmoth-mono-black-aristocrats", "2393-3240-4050"), // Nether Traitor + Phyrexian Altar + Sifter of Skulls
     ("kraum-tymna-blue-breach-midrange", "1368-1414-4856"), // Underworld Breach + Lotus Petal + Brain Freeze
-    ("yoshimaru", "1090-2781"), // Restoration Angel + Felidar Guardian (the guide's Line D, needs a payoff)
+    ("yoshimaru", "1090-2781"),        // Restoration Angel + Felidar Guardian (the guide's Line D, needs a payoff)
     ("rograkh-silas-turbo-breach", "1368-1414-4856"), // Underworld Breach + Lotus Petal + Brain Freeze
     ("sisay-legends-toolbox", "2364-2608-4499"), // Derevi, Empyrial Tactician + Emiel the Blessed + Mana Vault
     ("sisay-legends-toolbox", "527-2608-4499"), // Derevi, Empyrial Tactician + Emiel the Blessed + Selvala, Heart of the Wilds
-    ("karn_reforged", "4740-5089"), // Karn, the Great Creator + Aetherflux Reservoir (2026-11-27; documents/audit/karn_reforged/FINDINGS.md)
+    ("jin_gitaxias", "4740-5089"), // Karn, the Great Creator + Aetherflux Reservoir (2026-11-27; documents/audit/jin_gitaxias/FINDINGS.md)
     ("mikaeus", "2292-2577-4871"), // [deferred] found 2026-12-11 (JD put it in the Mikaeus list): Gravecrawler + Pitiless Plunderer + Viscera Seer; no catalogue line for this loop; open for JD (not accepted).
     ("mikaeus", "2438-2577-4871"), // [deferred] found 2026-12-11 (JD put it in the Mikaeus list): Gravecrawler + Pitiless Plunderer + Carrion Feeder; no catalogue line for this loop; open for JD (not accepted).
     ("zirda", "618-1692"), // Kiki-Jiki, Mirror Breaker + Helm of the Host (registered 2026-12-19; no catalogue line plays this pair, open for JD, not accepted)

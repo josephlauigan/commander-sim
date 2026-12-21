@@ -1,4 +1,4 @@
-//! Wasteland and Umezawa's Jitte (the karn_reforged deck's two cards with no record; impls/kr_model.rs). Every expectation
+//! Wasteland and Umezawa's Jitte (the jin_gitaxias deck's two cards with no record; impls/kr_model.rs). Every expectation
 //! follows the Oracle text:
 //!
 //! Wasteland: {T}: Add {C}. / {T}, Sacrifice this land: Destroy target nonbasic land.

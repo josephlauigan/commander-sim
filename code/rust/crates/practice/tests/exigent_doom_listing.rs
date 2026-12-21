@@ -11,7 +11,7 @@ const P0: PlayerId = PlayerId(0);
 
 #[test]
 fn a_flagged_emrakul_is_listed_with_zone_warp_in_a_main_phase_only() {
-    let mut g = table(&["karn_reforged", "seph"]);
+    let mut g = table(&["jin_gitaxias", "seph"]);
     g.player_mut(P0).hand.clear();
     let land = lands(&mut g, P0, "Wastes", 2, false)[0];
     let c = take(&mut g, P0, "Emrakul, the Exigent Doom");

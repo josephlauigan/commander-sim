@@ -8,7 +8,7 @@ use sim_core::impls::kr_bridge::{self, BRIDGE, bridge_go, context, fetch_value};
 use sim_core::state::{DataKey, Val};
 
 fn board(names: &[&str]) -> (Game, PermId) {
-    let mut g = table(&["karn_reforged", "sauron", "seph", "kefka"]);
+    let mut g = table(&["jin_gitaxias", "sauron", "seph", "kefka"]);
     g.settings = Arc::new({
         let mut s = (*g.settings).clone();
         s.profile = sim_core::settings::Profile::Loose;
@@ -439,7 +439,7 @@ fn bridge_goldfish_finishes_two_seeded_games_without_work_exhaustion() {
     use sim_core::settings::{AiMode, Profile, Settings};
     for seed in [500000, 500001] {
         let db = db();
-        let mut seats = vec![seat_spec("karn_reforged")];
+        let mut seats = vec![seat_spec("jin_gitaxias")];
         seats.extend(sim_core::goldfish::inert_seats(&db, 3).unwrap());
         let settings = Arc::new(Settings::new(Profile::Loose, AiMode::Adaptive, 1.0));
         let mut g = setup_game(db, registry(), settings, seed, &seats, false);

@@ -814,7 +814,7 @@ fn the_new_decks_conditional_activations_are_exercised() {
     for name in ["Aetherflux Reservoir", "Hope of Ghirapur"] {
         let text = oracle(&cache, name).unwrap();
         let want = &activated_lines(&text)[0];
-        let o = run("karn_reforged", name, name, false, false, false, Sc::Activate(0), want);
+        let o = run("jin_gitaxias", name, name, false, false, false, Sc::Activate(0), want);
         assert!(o.error.is_none() && o.fired && !o.asked.is_empty(), "{name}: {:?}, {:?}", o.error, o.asked);
     }
 }
@@ -1000,7 +1000,7 @@ const TWICE_OK: &[(&str, &str)] = &[];
 /// (`human/walkers.rs`, `human/cards.rs` blightspeaker; tests in `practice_trigger_fixes.rs`).
 const TO_FIX: &[&str] = &[
     "tymna_esior: The Eldest Reborn (Start)", // found 2026-12-09 (JD put it in the Tymna/Esior list): the driven chapter resolves without asking; cause not investigated, open for JD (not accepted).
-    "karn_reforged: Tezzeret the Seeker (Activate(0), Activate(1))", // found 2026-12-20 (JD put it in the Jin-Gitaxias list under the karn_reforged key): the +1 (untap up to two artifacts) and the -X search resolve without asking the person; cause not investigated, open for JD (not accepted).
+    "jin_gitaxias: Tezzeret the Seeker (Activate(0), Activate(1))", // found 2026-12-20 (JD put it in the Jin-Gitaxias list under the jin_gitaxias key): the +1 (untap up to two artifacts) and the -X search resolve without asking the person; cause not investigated, open for JD (not accepted).
     "captain_sisay: Avenger of Zendikar (Main1, SelfEnter)", // found 2026-12-13 (JD put it in the Emiel list): the landfall "you may put a +1/+1 counter on each Plant creature you control" is chosen for the person, who is not asked; cause not investigated, open for JD (not accepted).
     "captain_sisay: Awakening Zone (Start)", // found 2026-12-08 (JD put it in the Emiel list): the upkeep "you may create a Spawn" is chosen for the person, who is not asked; cause not investigated, open for JD (not accepted).
     "mikaeus: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
@@ -1028,15 +1028,15 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "a mandatory drain with no target and no choice (\"sacrifice a\" and \"token\" only matched the trigger condition)",
     ),
     (
-        "karn_reforged: Karn, Scion of Urza (Activate(0))",
+        "jin_gitaxias: Karn, Scion of Urza (Activate(0))",
         "the +1 asks an opponent which revealed card goes to your hand; the opponent is an AI seat, so the person controlling Karn has no further choice (human/walkers.rs karn_su_plus)",
     ),
     (
-        "karn_reforged: Tezzeret, Cruel Captain (Activate(2))",
+        "jin_gitaxias: Tezzeret, Cruel Captain (Activate(2))",
         "the -7 only creates the emblem; its target is chosen at the beginning of combat, not during this activation (t6_godo::tez_emblem asks the person)",
     ),
     (
-        "karn_reforged: Umezawa's Jitte (Activate(0))",
+        "jin_gitaxias: Umezawa's Jitte (Activate(0))",
         "with two charge counters (`precondition`) the person is offered the three modes as separate abilities in the \"which ability?\" menu (+2/+2, -1/-1, gain 2 life) and picks one there, so no further question follows; the probe skips that menu when it looks for what the person was asked (`cards_kr_model.rs` drives each mode)",
     ),
 ];
@@ -1156,7 +1156,10 @@ const UNPROBED: &[(&str, &str)] = &[
         "tymna_esior: Tymaret Calls the Dead",
         "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
-    ("molecule_man: Hall of Echoes", "engine4-practice: no choice fired in the driven moments (found 2026-12-20: JD put it in the Molecule Man list)"),
+    (
+        "molecule_man: Hall of Echoes",
+        "engine4-practice: no choice fired in the driven moments (found 2026-12-20: JD put it in the Molecule Man list)",
+    ),
     (
         "molecule_man: Thespian's Stage",
         "engine4-practice: no choice fired in the driven moments (the {2}, {T} copy of Dark Depths is the AI's hand-written path, impls/t12_windgrace.rs; found 2026-12-20: JD put it in the Molecule Man list)",
@@ -1166,8 +1169,8 @@ const UNPROBED: &[(&str, &str)] = &[
         "not modelled yet: its {7}, {T} tutor is an ability the driven moments never offer (the Karn engine work adds it with its person path)",
     ),
     (
-        "karn_reforged: Academy Ruins",
-        "found 2026-12-20 (JD put it in the Jin-Gitaxias list under the karn_reforged key): its {1}{U}, {T} return-an-artifact ability did not fire in the driven moments; cause not investigated, open for JD (not accepted)",
+        "jin_gitaxias: Academy Ruins",
+        "found 2026-12-20 (JD put it in the Jin-Gitaxias list under the jin_gitaxias key): its {1}{U}, {T} return-an-artifact ability did not fire in the driven moments; cause not investigated, open for JD (not accepted)",
     ),
     (
         "molecule_man: Ulamog, the Defiler",
@@ -1178,10 +1181,22 @@ const UNPROBED: &[(&str, &str)] = &[
         "not modelled yet: a body-only record with its cast trigger (destroy target permanent), annihilator 4 and graveyard shuffle unparsed, so the driven moments never offer them (the Karn engine work adds them)",
     ),
     ("zirda: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),
-    ("zirda: Belbe's Portal", "found 2026-12-19 (JD put it in the Zirda list): Unmodeled; no choice fired in the driven moments; open for JD (not accepted)."),
-    ("zirda: Captain Lannery Storm", "found 2026-12-19 (JD put it in the Zirda list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted)."),
-    ("zirda: Purphoros, Bronze-Blooded", "found 2026-12-19 (JD put it in the Zirda list): Partial; no choice fired in the driven moments; open for JD (not accepted)."),
-    ("zirda: Zirda, the Dawnwaker", "found 2026-12-19 (JD put it in the Zirda list): Partial, body only; no choice fired in the driven moments; open for JD (not accepted)."),
+    (
+        "zirda: Belbe's Portal",
+        "found 2026-12-19 (JD put it in the Zirda list): Unmodeled; no choice fired in the driven moments; open for JD (not accepted).",
+    ),
+    (
+        "zirda: Captain Lannery Storm",
+        "found 2026-12-19 (JD put it in the Zirda list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
+    ),
+    (
+        "zirda: Purphoros, Bronze-Blooded",
+        "found 2026-12-19 (JD put it in the Zirda list): Partial; no choice fired in the driven moments; open for JD (not accepted).",
+    ),
+    (
+        "zirda: Zirda, the Dawnwaker",
+        "found 2026-12-19 (JD put it in the Zirda list): Partial, body only; no choice fired in the driven moments; open for JD (not accepted).",
+    ),
     (
         "captain_sisay: The Mind Stone",
         "its end-step ability exists only once the stone is harnessed ({5}{W}): the driven moments never harness it, so the trigger does not fire",

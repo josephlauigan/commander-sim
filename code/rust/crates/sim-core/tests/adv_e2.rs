@@ -797,7 +797,7 @@ fn whole_games_with_the_emet_selch_deck_finish() {
 
 // ====================================================================== Darksteel Forge plan row
 fn kd() -> Game {
-    table(&["karn_reforged", "emet_selch_retired", "seph"])
+    table(&["jin_gitaxias", "emet_selch_retired", "seph"])
 }
 
 fn karn_out(g: &mut Game) -> PermId {
@@ -809,7 +809,7 @@ fn karn_out(g: &mut Game) -> PermId {
 }
 
 #[test]
-#[ignore = "the 2026-12-20 Jin-Gitaxias rebuild removed the Darksteel Forge row (and the Forge) from the karn_reforged plan; re-pin it if the Forge row returns (open for JD)"]
+#[ignore = "the 2026-12-20 Jin-Gitaxias rebuild removed the Darksteel Forge row (and the Forge) from the jin_gitaxias plan; re-pin it if the Forge row returns (open for JD)"]
 fn the_forge_bonus_is_ten_only_with_the_commander_on_the_battlefield() {
     let mut g = kd();
     let forge = card(&g, "Darksteel Forge");
@@ -824,7 +824,7 @@ fn the_forge_bonus_is_ten_only_with_the_commander_on_the_battlefield() {
 }
 
 #[test]
-#[ignore = "the 2026-12-20 Jin-Gitaxias rebuild removed the Darksteel Forge row (and the Forge) from the karn_reforged plan; re-pin it if the Forge row returns (open for JD)"]
+#[ignore = "the 2026-12-20 Jin-Gitaxias rebuild removed the Darksteel Forge row (and the Forge) from the jin_gitaxias plan; re-pin it if the Forge row returns (open for JD)"]
 fn the_forge_bonus_is_ten_on_top_of_a_positive_base() {
     let mut g = kd();
     let forge = card(&g, "Darksteel Forge");
@@ -836,7 +836,7 @@ fn the_forge_bonus_is_ten_on_top_of_a_positive_base() {
 
 #[test]
 fn another_deck_gets_no_forge_bonus_even_with_a_commander_out() {
-    let mut g = table(&["emet_selch_retired", "karn_reforged", "seph"]);
+    let mut g = table(&["emet_selch_retired", "jin_gitaxias", "seph"]);
     let cmd = g.player(P0).cmd;
     let m = zones::enter(&mut g, P0, cmd, zones::Enter { sick: false, ..Default::default() }).unwrap();
     g.perm_mut(m).is_cmd = true;
@@ -848,7 +848,7 @@ fn another_deck_gets_no_forge_bonus_even_with_a_commander_out() {
 
 /// "commander-out" is "a commander of p's on the battlefield": an opponent's commander that p took control of is not p's
 #[test]
-#[ignore = "BUG (plan_data Atom::CmdOut reads `perm.is_cmd` of any permanent p controls): a stolen opponent's commander turns the karn_reforged Forge bonus on"]
+#[ignore = "BUG (plan_data Atom::CmdOut reads `perm.is_cmd` of any permanent p controls): a stolen opponent's commander turns the jin_gitaxias Forge bonus on"]
 fn a_stolen_commander_is_not_my_commander() {
     let mut g = kd();
     let theirs = g.player(P1).cmd;
@@ -884,7 +884,7 @@ fn karn_out_then_blightsteel_then_forge_at_every_mana_count() {
 fn karn_is_cast_before_the_forge_at_every_mana_count() {
     for n in 5..=14usize {
         let mut g = kd();
-        set_commander(&mut g, P0, "Karn, Legacy Reforged"); // the karn_reforged deck's commander is Jin-Gitaxias since 2026-12-20
+        set_commander(&mut g, P0, "Karn, Legacy Reforged"); // the jin_gitaxias deck's commander is Jin-Gitaxias since 2026-12-20
         Arc::make_mut(&mut g.settings).temp_scale = 0.0;
         g.player_mut(P0).turns = 6;
         g.round = 6;
@@ -950,9 +950,9 @@ fn attack_response_does_not_waste_unsummon_on_a_harmless_token_or_a_protected_at
 }
 
 #[test]
-#[ignore = "the 2026-12-20 Jin-Gitaxias rebuild removed the Darksteel Forge row (and the Forge) from the karn_reforged plan; re-pin it if the Forge row returns (open for JD)"]
+#[ignore = "the 2026-12-20 Jin-Gitaxias rebuild removed the Darksteel Forge row (and the Forge) from the jin_gitaxias plan; re-pin it if the Forge row returns (open for JD)"]
 fn the_forge_bonus_applies_in_any_seat() {
-    let mut g = table(&["emet_selch_retired", "yshtola", "karn_reforged"]);
+    let mut g = table(&["emet_selch_retired", "yshtola", "jin_gitaxias"]);
     let cmd = g.player(P2).cmd;
     let m = zones::enter(&mut g, P2, cmd, zones::Enter { sick: false, ..Default::default() }).unwrap();
     g.perm_mut(m).is_cmd = true;

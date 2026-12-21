@@ -206,7 +206,7 @@ fn every_activated_ability_of_the_owned_decks_is_offered_to_a_person() {
     check(&gaps);
 }
 
-/// gaps found on 2026-11-04 and not yet fixed (the four karn_reforged entries below were found on 2026-11-26): the person
+/// gaps found on 2026-11-04 and not yet fixed (the four jin_gitaxias entries below were found on 2026-11-26, when the key was karn_reforged): the person
 /// cannot activate these in practice mode (or only when the AI's own conditions say so). Fixing one means taking it
 /// off this list; a new gap fails the test.
 const TO_FIX: &[&str] = &[
@@ -239,16 +239,16 @@ const TO_FIX: &[&str] = &[
     "molecule_man: Dark Depths", // found 2026-12-20 (JD put it in the Molecule Man list): no person activation in the driven state: the {3} ice-counter removal is the AI's hand-written path (impls/t12_windgrace.rs), so a person is offered nothing to make Marit Lage with here yet.
     "molecule_man: Thespian's Stage", // found 2026-12-20 (JD put it in the Molecule Man list): no person activation in the driven state: the {2}, {T} copy of Dark Depths is the AI's hand-written path (impls/t12_windgrace.rs), so a person is offered nothing to copy with here yet.
     "tymna_esior: Hall of Heliod's Generosity", // found 2026-12-09 (JD put it in the Tymna/Esior list): no person activation in the driven state; cause not investigated, open for JD (not accepted).
-    "karn_reforged: Academy Ruins", // found 2026-12-20 (JD put it in the Jin-Gitaxias list under the karn_reforged key): its {1}{U}, {T} return-an-artifact-to-the-top ability is not offered to a person in the driven state; cause not investigated, open for JD (not accepted).
-    "karn_reforged: Isochron Scepter", // found 2026-12-20 (JD put it in the Jin-Gitaxias list under the karn_reforged key): its {2}, {T} copy-the-exiled-card ability is not offered to a person in the driven state; cause not investigated, open for JD (not accepted).
-    "karn_reforged: Retrofitter Foundry", // found 2026-12-20 (JD put it in the Jin-Gitaxias list under the karn_reforged key): its {3} untap and Servo, Thopter and Construct abilities are not offered to a person in the driven state; cause not investigated, open for JD (not accepted).
-    "mikaeus: Sorin, Imperious Bloodlord",        // engine4-practice: no person activation in the driven state.
-    "zirda: Sarkhan, Dragonsoul",               // engine4-walkers: no person activation in the driven state.
+    "jin_gitaxias: Academy Ruins", // found 2026-12-20 (JD put it in the Jin-Gitaxias list under the jin_gitaxias key): its {1}{U}, {T} return-an-artifact-to-the-top ability is not offered to a person in the driven state; cause not investigated, open for JD (not accepted).
+    "jin_gitaxias: Isochron Scepter", // found 2026-12-20 (JD put it in the Jin-Gitaxias list under the jin_gitaxias key): its {2}, {T} copy-the-exiled-card ability is not offered to a person in the driven state; cause not investigated, open for JD (not accepted).
+    "jin_gitaxias: Retrofitter Foundry", // found 2026-12-20 (JD put it in the Jin-Gitaxias list under the jin_gitaxias key): its {3} untap and Servo, Thopter and Construct abilities are not offered to a person in the driven state; cause not investigated, open for JD (not accepted).
+    "mikaeus: Sorin, Imperious Bloodlord", // engine4-practice: no person activation in the driven state.
+    "zirda: Sarkhan, Dragonsoul",        // engine4-walkers: no person activation in the driven state.
     "zirda: Belbe's Portal", // found 2026-12-19 (JD put it in the Zirda list): Unmodeled: the {3}, {T} put-onto-the-battlefield ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
     "zirda: Fable of the Mirror-Breaker // Reflection of Kiki-Jiki", // found 2026-12-19 (JD put it in the Zirda list): the Reflection's {1}, {T} copy ability is not offered to a person in the driven state (no nonlegendary copy target); cause not investigated, open for JD (not accepted).
     "zirda: Purphoros, Bronze-Blooded", // found 2026-12-19 (JD put it in the Zirda list): Partial: the {2}{R} put-onto-the-battlefield ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
     "zirda: Zirda, the Dawnwaker", // found 2026-12-19 (JD put it in the Zirda list): Partial, body only: the {1}, {T} can't-block ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
-    "karn_reforged: Sensei's Divining Top", // topdeck only offers the AI-desired draw; rearranging is automatic at upkeep.
+    "jin_gitaxias: Sensei's Divining Top", // topdeck only offers the AI-desired draw; rearranging is automatic at upkeep.
 ];
 
 /// listed by the probe but not a gap, each with why
@@ -260,7 +260,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
     // activate in practice mode, or only when the AI's own conditions say so); it is kept here only because this probe
     // reports the card for the wrong-zone reason. Pending for JD, not accepted (review of 15d329d1, finding 1).
     (
-        "karn_reforged: Talon Gates of Madara",
+        "jin_gitaxias: Talon Gates of Madara",
         "the {4} ability is used from the hand; this probe puts the land onto the battlefield, where only its mana abilities remain",
     ),
     (
@@ -272,7 +272,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "the ability works only from the graveyard and the probe puts the card on the battlefield; a person is offered it there (pinned by `reassembling_skeleton_in_the_graveyard_is_offered_to_a_person` below)",
     ),
     (
-        "karn_reforged: Metalworker",
+        "jin_gitaxias: Metalworker",
         "a mana ability: its Add follows a reveal, so the probe's text filter misses it; the engine taps it as a mana source (impls/t6_mana.rs dyn_mana_perm), not a menu ability",
     ),
 ];

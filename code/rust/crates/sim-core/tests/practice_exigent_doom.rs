@@ -16,7 +16,7 @@ const P1: PlayerId = PlayerId(1);
 const EM: &str = "Emrakul, the Exigent Doom";
 
 fn seat() -> (Game, sim_core::ids::CardId) {
-    let mut g: Game = table(&["karn_reforged", "seph"]);
+    let mut g: Game = table(&["jin_gitaxias", "seph"]);
     g.player_mut(P0).hand.clear();
     lands(&mut g, P0, "Wastes", 3, false);
     let c = hand(&mut g, P0, &[EM])[0];

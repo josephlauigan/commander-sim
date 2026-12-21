@@ -38,8 +38,8 @@ commander = "Lurrus of the Dream-Den"
 ident = "WB"
 tiers = ["t3", "t4"]
 
-[karn_reforged]
-file = "JD/karn_reforged_ramp.md"
+[jin_gitaxias]
+file = "JD/jin_gitaxias_artifacts.md"
 name = "Jin-Gitaxias"
 commander = "Jin-Gitaxias, Progress Tyrant"
 ident = "U"

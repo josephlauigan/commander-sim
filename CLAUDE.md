@@ -186,7 +186,7 @@ also exported to `code/data/decks.json`). The nine live decks:
 - tymna_esior t5-t6 (Tymna and Esior W/U/B enchantment and Replenish list since 2026-12-08, tiers still placeholders; this key was `tymna_thrasios` until 2026-12-09, and `--deck tymna_thrasios` is now refused);
 - zirda t4-t5 (Zirda, the Dawnwaker R/W Dragon foundry list, Bracket 4, registered 2026-12-19 in the slot of the retired `scion` deck; `--deck scion` and `--deck urdragon` are now refused with a pointer to `zirda`);
 - lurrus t3-t4 (Lurrus of the Dream-Den W/B sacrifice-lock and edicts list, Bracket 3; since 2026-12-17 this is the old Noctis deck rebuilt around Lurrus; the key was `noctis` 12/16-12/17 and `thraximundar` 12/11-12/16 (Thraximundar was its commander until 12/12, Noctis until 12/17), and `--deck thraximundar` is now refused with a pointer to `lurrus`);
-- karn_reforged t4-t5 (since 2026-12-20 the list is the Jin-Gitaxias, Progress Tyrant rebuild of the Karn, Legacy Reforged artifact deck, mono-blue, under the same key; the key and the guide file name keep the old name until a later rename);
+- jin_gitaxias t4-t5 (Jin-Gitaxias, Progress Tyrant blue artifact and infinite-mana list, Bracket 4, mono-blue; since 2026-12-20 this is the old Karn, Legacy Reforged artifact deck rebuilt around Jin-Gitaxias; the key was `karn_reforged` until 2026-12-21 (and so was the guide file name, `karn_reforged_ramp.md`), and `--deck karn_reforged` is now refused with a pointer to `jin_gitaxias`);
 - captain_sisay t3-t4 (Captain Sisay Bracket 3 legends, tokens and blink list, Bracket 3 and tiers t3-t4 since 2026-12-19 (it was Bracket 4, t4-t5); since 2026-12-20 Captain Sisay is the commander and Emiel the Blessed is in the 99; the key was `emiel` 12/08-12/20 (`--deck emiel` is now refused with a pointer to `captain_sisay`) and `trostani` until 2026-12-08 (`--deck trostani` gets the generic unknown-deck error));
 - arzakon t4-t5 (Arzakon Bracket 4 five-colour Doomsday and Near-Death Experience list, registered 2026-12-14 as `garth` with Garth One-Eye as commander, Arzakon since 2026-12-14; the key was `garth` until 2026-12-16, and `--deck garth` is now refused; the key `arzakon` was the Cali Arzakon deck's until 2026-11-29);
 - mikaeus t4-t5 (Mikaeus, the Unhallowed mono-black sacrifice and drain list, registered 2026-12-11 as `mikaeus`, renamed `bontu` later that day and back to `mikaeus` on 2026-12-19; `--deck bontu` is now refused; Bontu the Glorified was its commander from 2026-12-11 later until 2026-12-19 and is now in the 99).
@@ -208,6 +208,20 @@ and the card code stays in the engine):
 `--pool all`, `--all-decks`, `--analyze`,
 swap runs and `searchtest` use only those tiers; `--deck X --pool tN` outside them is refused. Report averages over
 the deck's own tiers (label them, e.g. "over t1-t3"). Use `--any-tier` only when JD asks for it. `--calibrate` is unchanged.
+
+## A new commander renames the deck
+
+(JD, 2026-12-21, after the Jin-Gitaxias deck kept the Karn key and guide name for a day, the latest of several such misses.) When a
+deck's commander changes, the same PR renames the deck everywhere; keeping the old name "until a later rename" is not allowed.
+
+- **Key:** a new key from the new commander's name (`captain_sisay`, `jin_gitaxias`). `refused_key` in
+  `code/rust/crates/sim-cli/src/decks.rs` refuses the old key with "use --deck NEW", and a `rename_NEW.rs` test checks it.
+- **Files named after the key,** moved with `git mv`: the guide `decklists/JD/<key>_<theme>.md` (and `file =`, `name =` and
+  `commander =` in `code/data/my_decks.toml`), `code/data/plans/<key>.toml` (and its `deck =`), `code/data/printings/<key>.txt`,
+  `code/data/spellbook/<key>.json`, `documents/audit/<key>/FINDINGS.md`, and the `[deck.<key>]` table in `code/data/ownership.toml`.
+- **No live use of the old key is left:** `git grep -n -w OLD` shows only dated history, card names, modules or tests named after a
+  card, and the refusal.
+- The cardgen test `deck_names_follow_the_commander` fails when a key or its files do not match the deck's commander.
 
 ## Loose profile only
 
@@ -233,7 +247,7 @@ Before you propose a card for one of JD's decks (or test, model or buy-advise it
 1. **Commander legality**: `legalities.commander` must be `legal` (Scryfall: `code/data/scryfall_cache.json`, or
    `https://api.scryfall.com/cards/named?exact=<name>`). Banned or not legal: don't propose it (Primeval Titan,
    10/18).
-2. **Colour identity**: the card's `color_identity` must fit the deck's `ident` in `code/data/decks.json` (Mikaeus is mono-B; Noctis is W/U/B; Molecule Man is colourless; karn_reforged is mono-U since 2026-12-20, it was colourless; Captain Sisay is G/W).
+2. **Colour identity**: the card's `color_identity` must fit the deck's `ident` in `code/data/decks.json` (Mikaeus is mono-B; Noctis is W/U/B; Molecule Man is colourless; jin_gitaxias is mono-U since 2026-12-20, it was colourless; Captain Sisay is G/W).
 3. **The cut is in the current list**: fetch origin/main first and check the card out is in that deck's `cards` in
    `code/data/decks.json`; FINDINGS files can name cards that have since left.
 

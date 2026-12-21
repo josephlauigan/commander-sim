@@ -1,6 +1,6 @@
 # Deck plan (Phase 4, audit/phase4/plans-design.md). Read by rust/crates/sim-core/src/ai/plan_data.rs and the generic
-# policy (ai/plans.rs `config`). JD's Jin-Gitaxias, Progress Tyrant deck (key `karn_reforged`, tiers t4-t5:
-# decklists/JD/karn_reforged_ramp.md, a blue artifact deck with infinite colourless-mana lines, Commander Bracket 4). The deck was the
+# policy (ai/plans.rs `config`). JD's Jin-Gitaxias, Progress Tyrant deck (key `jin_gitaxias`, tiers t4-t5:
+# decklists/JD/jin_gitaxias_artifacts.md, a blue artifact deck with infinite colourless-mana lines, Commander Bracket 4). The deck was the
 # Karn, Legacy Reforged tempo list until 2026-12-20; this file was rewritten for the Jin list the same day (list change only, not
 # simulated by the engine; PROVISIONAL: none of the rows below has been measured). Karn, Legacy Reforged is now one of the 99 and
 # his card code (karn_prio, search_bonus, impls/karn.rs) still sets his cast priority and his mana use; Jin has no [commander] row
@@ -8,7 +8,7 @@
 # What the rows do: the tutors (Fabricate, Whir of Invention, Reshape, Tezzeret the Seeker, Tezzeret, Cruel Captain,
 # Mystical Tutor, Kuldotha Forgemaster, Trinket Mage, Tribute Mage, Urza's Saga) fetch the first missing piece of the
 # closest line, then the `engines`; the two `prio` rows and the `wish` row move a few cast priorities. Every card named is in the list.
-deck = "karn_reforged"
+deck = "jin_gitaxias"
 default = "plan"
 # card engines the tutors want once no line wants a card: the card-flow pieces and the spare-mana sinks
 engines = ["The One Ring", "Mystic Forge", "Skullclamp", "Endless Atlas", "Retrofitter Foundry"]

@@ -17,7 +17,7 @@ use sim_core::state::Game;
 /// is the retired test seat (`testkit::retired_decks`, its real list), built the way the engine tests build theirs
 fn game_with(deck: &str, hand: &[&str]) -> (Game, PlayerId) {
     let e = engine();
-    let others = ["noctis", "zirda", "tymna_esior", "karn_reforged"];
+    let others = ["noctis", "zirda", "tymna_esior", "jin_gitaxias"];
     let mut seats: Vec<String> = vec![deck.to_string()];
     seats.extend(others.iter().filter(|k| **k != deck).take(3).map(|s| s.to_string()));
     let mut g = if ["sheoldred", "gix", "karn_gilded", "scion_dragons_retired"].contains(&deck) {
@@ -181,15 +181,7 @@ fn kraum_colours_say_what_ad_nauseam_needs() {
 fn scion_one_lander_without_fast_mana_goes_back_by_its_row() {
     let (mut g, p) = game_with(
         "scion_dragons_retired",
-        &[
-            "Swamp",
-            "Gamble",
-            "Chaos Warp",
-            "Summon: Bahamut",
-            "Demonic Tutor",
-            "Rhythm of the Wild",
-            "Sneak Attack",
-        ],
+        &["Swamp", "Gamble", "Chaos Warp", "Summon: Bahamut", "Demonic Tutor", "Rhythm of the Wild", "Sneak Attack"],
     );
     let h = hint(&mut g, p);
     verdict_unchanged(&mut g, p, &h);
@@ -344,9 +336,9 @@ fn karn_gilded_and_sheoldred_have_no_table_and_say_so() {
 #[test]
 fn the_verdict_is_keeps_hand_over_many_hands() {
     let e = engine();
-    for deck in ["tymna_esior", "karn_reforged", "captain_sisay", "noctis", "zirda", "kraum-tymna-blue-breach-midrange"]
+    for deck in ["tymna_esior", "jin_gitaxias", "captain_sisay", "noctis", "zirda", "kraum-tymna-blue-breach-midrange"]
     {
-        let others = ["noctis", "zirda", "tymna_esior", "karn_reforged"];
+        let others = ["noctis", "zirda", "tymna_esior", "jin_gitaxias"];
         let mut seats: Vec<String> = vec![deck.to_string()];
         seats.extend(others.iter().filter(|k| **k != deck).take(3).map(|s| s.to_string()));
         for seed in 0..12u64 {

@@ -110,7 +110,7 @@ fn wall_human_attacker_filter_still_enforces_defender() {
 #[test]
 fn defender_filter_does_not_stop_an_ordinary_attacker_in_another_deck() {
     let mut g = tbl();
-    g.player_mut(P0).key = sim_core::sym::intern("karn_reforged");
+    g.player_mut(P0).key = sim_core::sym::intern("jin_gitaxias");
     token(&mut g, P0, 5);
     combat::combat(&mut g, P0).unwrap();
     assert_eq!(g.player(P1).life, 35);
@@ -321,7 +321,7 @@ fn reservoir_two_copies_do_not_allow_a_second_payment_from_51() {
 #[test]
 fn reservoir_karn_reforged_can_take_a_winning_shot() {
     let mut g = reservoir(60);
-    g.player_mut(P0).key = sim_core::sym::intern("karn_reforged");
+    g.player_mut(P0).key = sim_core::sym::intern("jin_gitaxias");
     let o = shot(&mut g).expect("the new rule is global, including Karn");
     assert!(use_opt(&mut g, &o));
     assert!(g.player(P1).life <= 0, "50 damage is lethal; the outer action loop checks state-based actions");
@@ -458,7 +458,7 @@ fn protection(g: &mut Game, m: PermId) -> bool {
 
 #[test]
 fn cloudshift_scope_requires_the_exact_seat_key() {
-    for key in ["trostani-x", "Trostani", "not-trostani", "karn_reforged"] {
+    for key in ["trostani-x", "Trostani", "not-trostani", "jin_gitaxias"] {
         let mut g = fixed();
         g.player_mut(P0).key = sim_core::sym::intern(key);
         let a = perm(&mut g, P0, "Elder Gargaroth");

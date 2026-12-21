@@ -28,7 +28,7 @@ fn test_your_decks() {
         [
             "arzakon",
             "captain_sisay",
-            "karn_reforged",
+            "jin_gitaxias",
             "lurrus",
             "mikaeus",
             "molecule_man",
@@ -40,8 +40,8 @@ fn test_your_decks() {
     assert_eq!(d["noctis"]["name"], "Noctis Prince of Lucis"); // the deck file's commander line
     assert_eq!(d["noctis"]["commander"], "Noctis, Prince of Lucis"); // the card the engine (and image) uses
     assert_eq!(d["noctis"]["bracket"], 3);
-    assert_eq!(d["karn_reforged"]["bracket"], 4);
-    assert!(d["karn_reforged"]["game_changers"].as_array().unwrap().len() > 3); // band 1 (10/18): only the Karn deck and Seph FS above 3
+    assert_eq!(d["jin_gitaxias"]["bracket"], 4);
+    assert!(d["jin_gitaxias"]["game_changers"].as_array().unwrap().len() > 3); // band 1 (10/18): only the Karn deck and Seph FS above 3
     for x in d.values() {
         for k in ["key", "commander", "name", "bracket", "game_changers", "win_rates"] {
             assert!(x.get(k).is_some(), "{} lacks {k}", x["key"]);
