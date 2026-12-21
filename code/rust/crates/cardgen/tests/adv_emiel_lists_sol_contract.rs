@@ -69,6 +69,10 @@ const BRACKET3_PAIRS: &[(&str, &str)] = &[
     ("Village Bell-Ringer", "Eternal Witness"),
 ];
 
+// JD's list change (2026-12-20, list-only): Elesh Norn, Mother of Machines (his copy, from Tymna/Esior) for Final Showdown,
+// applied last, after the Bracket 3 pairs.
+const NORN_PAIRS: &[(&str, &str)] = &[("Final Showdown", "Elesh Norn, Mother of Machines")];
+
 // The approved baseline, frozen from 7824f7a8:data/decks.json, not the PR's retired copy or regenerated fixture.
 const BASELINE: &str = r#"Aetherflux Reservoir
 Akroma's Will
@@ -223,6 +227,10 @@ fn live_list_is_exactly_the_approved_pairs_placements_and_faster_package_and_com
         assert_eq!(expected.remove(out), Some(1), "Bracket 3 cut {out}");
         assert_eq!(expected.insert(incoming, 1), None, "Bracket 3 card {incoming}");
     }
+    for &(out, incoming) in NORN_PAIRS {
+        assert_eq!(expected.remove(out), Some(1), "Norn cut {out}");
+        assert_eq!(expected.insert(incoming, 1), None, "Norn card {incoming}");
+    }
     assert_eq!(counts(d.cards.iter().map(String::as_str)), expected);
     assert_eq!(d.cards.len(), 100);
     assert_eq!(d.commander, "Emiel the Blessed");
@@ -232,7 +240,9 @@ fn live_list_is_exactly_the_approved_pairs_placements_and_faster_package_and_com
 #[test]
 fn incoming_cards_are_legal_in_wg_and_only_basics_repeat() {
     let c = cache();
-    for &(_, name) in PAIRS.iter().chain(PLACEMENTS).chain(FASTER_PAIRS).chain(MIRRI_PAIRS).chain(BRACKET3_PAIRS) {
+    for &(_, name) in
+        PAIRS.iter().chain(PLACEMENTS).chain(FASTER_PAIRS).chain(MIRRI_PAIRS).chain(BRACKET3_PAIRS).chain(NORN_PAIRS)
+    {
         let r = &c[name.to_lowercase()];
         assert_eq!(r["legalities"]["commander"], "legal", "{name}");
         assert!(
@@ -336,6 +346,9 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
     for n in ["Reclamation Sage", "Wood Elves"] {
         assert_eq!(recorded.get(n), Some(&"have"), "{n}");
     }
+    // 2026-12-20: Elesh Norn is JD's copy, moved from Tymna/Esior; Final Showdown (a proxy) has no row now
+    assert_eq!(recorded.get("Elesh Norn, Mother of Machines"), Some(&"have"));
+    assert_eq!(recorded.get("Final Showdown"), None);
     // the reshuffle's placements (2026-12-11): the three incoming cards are his copies, and Akroma's Will, the same card
     // in the list, is now his copy too
     for n in ["Path to Exile", "The Mind Stone", "Birthing Pod", "Akroma's Will"] {
@@ -438,9 +451,9 @@ fn song_and_ultima_are_removal_and_gargaroth_and_path_are_gone() {
     let value = bullet("- **Value and bodies (11):**");
     assert!(!value.contains("Elder Gargaroth"));
     assert!(
-        guide.contains("**Creatures (35).**")
+        guide.contains("**Creatures (36).**")
             && guide.contains("**Sorceries (5).**")
-            && guide.contains("**Instants (9).**")
+            && guide.contains("**Instants (8).**")
     );
     assert!(guide.contains("**Enchantments (11).**"));
     assert!(!guide.contains("Elder Gargaroth"));

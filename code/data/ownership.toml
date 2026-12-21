@@ -338,6 +338,7 @@ missing = []
 # 2026-12-21 (JD): JD owns Trouble in Pairs: `proxy` => `have` (no printing line, JD's choice).
 # 2026-12-20 (JD): The One Ring (`proxy`) out for Trouble in Pairs (`proxy`, PROVISIONAL: JD has not said whether JD owns it; no printing line until then). The One Ring leaves no spare record here.
 # 2026-12-20 (JD): Beseech the Mirror (`proxy`) out for Sakashima the Impostor (`have`: JD's copy; no printing line until JD gives one). Beseech leaves no spare record.
+# 2026-12-20 (JD, list change only, not simulated): Elesh Norn, Mother of Machines (`have`, his copy, printing one 416) moves to the Emiel deck; Overlord of the Mistmoors comes back in her slot (`proxy`: JD, 2026-12-21, it is a proxy; no printing line). Parallax Wave, which replaced it on 2026-12-12, stays.
 # 2026-12-19 (JD, from his tagged Archidekt list of the Tymna/Esior deck, each card with a tag and a printing): statuses and printings re-recorded from it, as on 2026-12-18 (Have and Getting are `have`, no tag is `proxy`; basic lands, snow basics and Wastes are never listed; `copies` is the number of decks that have the card). No list change. Status changes: `proxy` => `have`: Otawara, Soaring City.
 # 2026-12-19 (JD, Step 3 list PR; list change only, not simulated): Overlord of the Floodpits (`proxy`; no deck now, no spare record) out for Rhystic Study (`have`: JD's loose card, no printing line).
 # 2026-12-18 (JD, from his physical Tymna/Esior list with a tag and a printing on each card): statuses and printings re-recorded from it. Have and Getting are `have` (JD: the Getting cards are owned, so `missing` is empty); a card with no tag (the default colour) is `proxy`; basic lands, snow basics and Wastes are never listed; `copies` is the number of decks that have the card. The deck is `confirmed` 2026-12-18. List change: out Baleful Strix (`proxy`), Diabolic Intent (`proxy`); in Samut, Tyrant of Naktamun (`have`), Stiltzkin, Moogle Merchant (`have`). No spare record is kept for a card that left (JD: no spares file). No status changes.
@@ -363,7 +364,6 @@ have = [
   "Donate",
   "Doomwake Giant",
   "Dovin's Veto",
-  "Elesh Norn, Mother of Machines",
   "Elspeth Conquers Death",
   "Elspeth Tirel",
   "Enduring Innocence",
@@ -432,6 +432,7 @@ proxy = [
   "Mana Vault",
   "Marsh Flats",
   "Morphic Pool",
+  "Overlord of the Mistmoors",
   "Polluted Delta",
   "Raffine's Tower",
   "Sea of Clouds",
@@ -765,6 +766,7 @@ missing = []
 
 [deck.emiel]
 # 2026-12-20 (JD): Doubling Season is now owned: `proxy` => `have`. No list change; printing line in data/printings/emiel.txt unchanged.
+# 2026-12-20 (JD, list change only, not simulated): Final Showdown (`proxy`; no deck now, no spare record; printing otj 11 removed) out for Elesh Norn, Mother of Machines (`have`, JD's copy, moved here from the Tymna/Esior deck with its printing one 416).
 # 2026-12-19 (JD, from his tagged Archidekt list of the Emiel deck, each card with a tag and a printing): statuses and printings re-recorded from it, as on 2026-12-18 (Have and Getting are `have`, no tag is `proxy`; basic lands, snow basics and Wastes are never listed; `copies` is the number of decks that have the card). No list change. Status changes: `proxy` => `have`: Bloom Tender, Craterhoof Behemoth, Reclamation Sage, Wood Elves.
 # 2026-12-19 (JD, Step 3 list PR; list change only, not simulated): seven pairs, and the deck moves to Bracket 3, tiers t3-t4. Avacyn's Pilgrim, Flawless Maneuver, Enlightened Tutor, Aura Shards, Teferi's Protection, Dionus, Elvish Archdruid and Village Bell-Ringer (all `proxy`; no deck now, no spare record; Enlightened Tutor and Teferi's Protection stay `proxy` in the Zirda, Tymna/Esior and Arzakon decks) out for Delighted Halfling and Dragonlord Dromoka (`have`: JD's copies from the retired Scion deck, printings carried over) and Privileged Position, Reclamation Sage, Clever Concealment, Wood Elves and Eternal Witness (`proxy`, as JD named them).
 # 2026-12-18 (JD, from his physical Emiel list with a tag and a printing on each card): statuses and printings re-recorded from it. Have and Getting are `have` (JD: the Getting cards are owned, so `missing` is empty); a card with no tag (the default colour) is `proxy`; basic lands, snow basics and Wastes are never listed; `copies` is the number of decks that have the card. The deck is `confirmed` 2026-12-18. List change: out Vedalken Orrery (`proxy`); in Icetill Explorer (`have`). No spare record is kept for a card that left (JD: no spares file). Status changes: `have` => `proxy`: Doubling Season; `proxy` => `have`: Paradise Druid.
@@ -788,6 +790,7 @@ have = [
   "Doubling Season",
   "Dragonlord Dromoka",
   "Eladamri's Call",
+  "Elesh Norn, Mother of Machines",
   "Elspeth, Sun's Champion",
   "Elven Chorus",
   "Elvish Archdruid",
@@ -802,6 +805,7 @@ have = [
   "Genesis Hydra",
   "Guardian Project",
   "Hardbristle Bandit",
+  "Heroic Intervention",
   "Icetill Explorer",
   "Kozilek's Predator",
   "Llanowar Elves",
@@ -831,7 +835,6 @@ have = [
   "Witch Enchanter // Witch-Blessed Meadow",
   "Wood Elves",
   "Worldly Tutor",
-  "Heroic Intervention",
 ]
 proxy = [
   "Avenger of Zendikar",
@@ -842,7 +845,6 @@ proxy = [
   "Eldritch Evolution",
   "Emergence Zone",
   "Eternal Witness",
-  "Final Showdown",
   "Finale of Devastation",
   "Fyndhorn Elves",
   "Gavony Township",

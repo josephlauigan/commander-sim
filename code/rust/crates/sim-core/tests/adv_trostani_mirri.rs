@@ -583,12 +583,12 @@ fn guide_import_types_packages_fixture_and_export_agree() {
         ("Ramp", 16),
         ("Loop pieces", 2),
         ("Blink creatures", 3),
-        ("Token engines", 4),
+        ("Token engines", 5),
         ("Finishers", 6),
         ("Tutors", 7),
         ("Value and bodies", 11),
         ("Removal", 5),
-        ("Protection", 9),
+        ("Protection", 8),
         ("Land engine", 1),
     ] {
         assert!(packages.contains(&(heading, count)), "{heading} ({count})");
@@ -609,7 +609,7 @@ fn guide_import_types_packages_fixture_and_export_agree() {
     let creatures =
         exported.iter().filter(|n| cache[n.to_lowercase()]["type_line"].as_str().unwrap().contains("Creature")).count();
     let walkers = exported.iter().filter(|n| db.get(db.id(n).unwrap()).types.has(Types::PLANESWALKER)).count();
-    assert_eq!((creatures, walkers), (36, 1), "36 creature cards (Emiel among them) and Elspeth");
+    assert_eq!((creatures, walkers), (37, 1), "37 creature cards (Emiel among them) and Elspeth");
     let normalize =
         |s: &str| s.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect::<String>();
     let mut typed = Vec::new();

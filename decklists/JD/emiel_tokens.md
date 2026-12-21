@@ -13,7 +13,7 @@ A Selesnya (green-white) Bracket 3 deck that wins by making more creatures and m
 > - **The engine:** Emiel's {3} exiles and returns another creature you control, so every enters trigger replays. His counter
 >   trigger rewards each creature or token that enters.
 > - **The loop (three cards with Emiel):** Eyeless Watcher or Kozilek's Predator makes Eldrazi tokens that sacrifice for mana, with
->   Parallel Lives or Doubling Season. Nothing else loops: the two-card lines (Emiel with Village Bell-Ringer or Dionus) left the list.
+>   Parallel Lives, Doubling Season or Elesh Norn, Mother of Machines (the only one a tutor finds: every creature tutor but Natural Order, since she is white). Nothing else loops: the two-card lines (Emiel with Village Bell-Ringer or Dionus) left the list.
 > - **Blink value:** Reclamation Sage (destroy an artifact or enchantment), Eternal Witness (a card back), Wood Elves (a Forest) and the
 >   other enters triggers, one per {3}.
 > - **Payoffs:** Cathars' Crusade turns each creature that enters into counters; Craterhoof Behemoth, Overwhelming Stampede,
@@ -37,7 +37,7 @@ A Selesnya (green-white) Bracket 3 deck that wins by making more creatures and m
 - **The counter is optional and needs {G} or {W}.** Colourless mana (Eldrazi Spawn and Scion, Sol Ring) cannot pay it, so in a token loop choose each time whether to spend a coloured source. Keep {G}{G}{G} for Craterhoof Behemoth.
 - ⚠️ **Emiel cannot blink himself and has no protection of his own, and every loop needs him.**
   - Protect him with Restoration Angel (he is not an Angel), Sunpearl Kirin (to hand; recast from hand with no tax),
-    Heroic Intervention, Akroma's Will, Clever Concealment (phase him out in response) or Final Showdown (its indestructible mode, {1}{W}, against destroy and damage only); Privileged Position gives him hexproof against targeted removal.
+    Heroic Intervention, Akroma's Will or Clever Concealment (phase him out in response); Privileged Position gives him hexproof against targeted removal.
   - Akroma's Will keys off him ("if you control a commander"). With him dead it chooses one mode.
 - **Mirri, Weatherlight Duelist** ({1}{G}{W}, 3/2 first strike), in the 99: whenever she attacks, each opponent can't block with more than one creature, so the Craterhoof Behemoth or Overwhelming Stampede alpha strike meets one blocker per opponent. While she is tapped, no more than one creature can attack you each combat: a pillowfort against a race, not a kill.
   - **She must have been under your control since your turn began to attack,** so she is on the table a turn before the finish. Attacking taps her (no vigilance), and a 3/2 attacking alone can be blocked and killed; Elven Chorus is the other way to tap her.
@@ -54,7 +54,8 @@ The 64 spells besides Emiel; 34 lands and the Witch Enchanter land slot are the 
   - **Reclamation Sage** ({2}{G}, 2/1 Elf): destroys an artifact or enchantment on entering (a "may"). Each blink destroys another: a Propaganda, a Ghostly Prison, a Rest in Peace or a Null Rod, one at a time, or all of them in a token loop with spare mana.
   - **Eternal Witness** ({1}{G}{G}, 2/1): returns a card from the graveyard to hand on entering. Each blink is a card back: a countered Natural Order, a sweeper's victim, a tutor or Craterhoof Behemoth.
   - **Wood Elves** ({2}{G}, 1/1 Elf): fetches a Forest card onto the battlefield, untapped (the 11 Forests and Temple Garden). Each blink is a land that taps at once, a landfall for Avenger of Zendikar and a thinner library.
-- **Token engines (4):** Doubling Season, Parallel Lives, Awakening Zone, Elspeth, Sun's Champion. The doublers make the Watcher and Predator loop net positive.
+- **Token engines (5):** Doubling Season, Parallel Lives, Elesh Norn, Mother of Machines, Awakening Zone, Elspeth, Sun's Champion. The doublers make the Watcher and Predator loop net positive.
+  - **Elesh Norn, Mother of Machines** ({4}{W}, 4/7 vigilance): a permanent entering makes your triggered abilities trigger an additional time, and the table's enters triggers do not trigger at all. The Watcher's and the Predator's enters trigger happens twice (four tokens, like a doubler), and so do Emiel's counter trigger, Cathars' Crusade, Avenger of Zendikar's Plants and landfall, Craterhoof Behemoth and each blink creature's trigger. With Parallel Lives or Doubling Season too, a blink makes eight tokens. She is the one doubler that is a creature, so six of the seven tutors find her: Worldly Tutor, Eladamri's Call, Chord of Calling (X = 5), Finale of Devastation (X = 5), Eldritch Evolution and Birthing Pod; Natural Order finds only a green creature (JD's copy, from Tymna/Esior, 2026-12-20).
   - Awakening Zone makes a 0/1 Eldrazi Spawn each upkeep: {C} when sacrificed.
 - **Finishers (6):** Craterhoof Behemoth, Overwhelming Stampede, Avenger of Zendikar, Cathars' Crusade, Genesis Hydra, Wildwood Scourge. Craterhoof and Stampede end a wide board.
   - Avenger of Zendikar ({5}{G}{G}) makes a 0/1 Plant for each land you control, and each land that enters puts a +1/+1 counter on every Plant. Emiel's {3} blink makes a second set, and each Plant is a creature entering for Emiel's counter and Cathars' Crusade.
@@ -65,7 +66,7 @@ The 64 spells besides Emiel; 34 lands and the Witch Enchanter land slot are the 
 - **Value and bodies (11):** Mirri, Black Panther, Conclave Mentor, Seedborn Muse, Elven Chorus, Tireless Tracker, Satyr Wayfinder, Wall of Omens, Sylvan Library, Guardian Project, Dragonlord Dromoka. Seedborn Muse untaps your permanents in each opponent's untap step, so the blink and Gavony Township are available every turn cycle.
   - Elven Chorus ({3}{G}): every creature you control has "{T}: add one mana of any colour", and you may cast creature spells from the top of your library. It fixes Emiel's {W}{W} and Craterhoof's {G}{G}{G} from turn 4, and any creature that has been under your control since the turn began counts toward the loops.
 - **Removal (5):** Path to Exile, Generous Gift, Song of the Dryads, Darksteel Mutation, Ultima. Song of the Dryads ({2}{G} Aura, sorcery speed) turns any permanent into a colourless Forest land, so it answers a creature, an artifact, an enchantment or a planeswalker; Ultima is a sweeper (see "Removal on your own turn" and "Protecting the engine"). Reclamation Sage (in "Blink creatures"), Witch Enchanter, counted with the lands, and Boseiju are the artifact and enchantment answers.
-- **Protection (9):** Heroic Intervention, Akroma's Will, Clever Concealment, Final Showdown, Restoration Angel, Sunpearl Kirin, Grand Abolisher, Sphere of Safety, Privileged Position.
+- **Protection (8):** Heroic Intervention, Akroma's Will, Clever Concealment, Restoration Angel, Sunpearl Kirin, Grand Abolisher, Sphere of Safety, Privileged Position.
   - Grand Abolisher is the card that turns off a counterspell on your own turn: opponents cannot cast spells or activate abilities of artifacts, creatures or enchantments. Dragonlord Dromoka does the same for spells once she is out: she cannot be countered herself and your opponents can't cast spells during your turn.
   - Clever Concealment and Privileged Position are the two new ones (see "Protection" below).
 - **Land engine (1):** Icetill Explorer ({2}{G}{G}, 2/4): you may play an additional land each turn and play lands from your graveyard, and every land you control that enters mills a card. It replays Evolving Wilds, Fabled Passage and a sacrificed Emergence Zone from the graveyard, so each fetch is a second landfall for Avenger of Zendikar and Emergence Zone's flash is available again on a later turn. The mill is random and can bin a loop piece or a finisher.
@@ -74,9 +75,9 @@ The 64 spells besides Emiel; 34 lands and the Witch Enchanter land slot are the 
 
 One three-card loop with Emiel, a no-loop line with the finishers, and the fair game as the fall-back. Bracket 3 has no two-card combination, so Emiel with Village Bell-Ringer and Emiel with Dionus are out of the list and nothing below needs fewer than three cards.
 
-#### The loop: Emiel, Eyeless Watcher or Kozilek's Predator, and a doubler
+#### The loop: Emiel, Eyeless Watcher or Kozilek's Predator, and a doubler (or Elesh Norn)
 
-1. Blink the Watcher (two 1/1 Eldrazi Scions) or the Predator (two 0/1 Eldrazi Spawn) for {3}. Doubling Season or Parallel Lives makes it four tokens; with both, eight.
+1. Blink the Watcher (two 1/1 Eldrazi Scions) or the Predator (two 0/1 Eldrazi Spawn) for {3}. Doubling Season or Parallel Lives makes it four tokens, and so does Elesh Norn (the enters trigger happens twice); with two of them, eight.
 2. Sacrifice the tokens for {C} each (a summoning-sick token can be sacrificed). Four tokens pay for the next blink and leave {C}, so each loop nets one {C}.
 3. A loop alone is infinite counters (Cathars' Crusade) or infinite enters triggers. Add a blink creature and the extra mana pays for each replay: Reclamation Sage destroys one artifact or enchantment per blink, Eternal Witness returns one card per blink, Wood Elves fetches a Forest per blink. The win needs one more piece:
    - Craterhoof Behemoth, cast with green from elsewhere: +X/+X to a huge board that is not summoning sick.
@@ -99,12 +100,12 @@ One three-card loop with Emiel, a no-loop line with the finishers, and the fair 
 
 - **Turns 1-2: mana creatures.** Llanowar Elves, Elvish Mystic, Fyndhorn Elves or Delighted Halfling; then Bloom Tender, Paradise Druid, Hardbristle Bandit, Priest of Titania or Topiary Lecturer. Badgermole Cub once mana creatures are out.
 - **Turn 3: Emiel** ({2}{W}{W}) off two dorks and a land, or Faeburrow Elder, Birds or a rock. Keep Heroic Intervention up, or Privileged Position out.
-- **Turns 3-5: assemble the loop or the board.** The loop needs Emiel, the Watcher or the Predator ({4}) and a doubler (Parallel Lives {3}{G}, Doubling Season {4}{G}); without one, blink Reclamation Sage, Eternal Witness or Wood Elves with spare {3} and build a wide board for Cathars' Crusade and Overwhelming Stampede.
+- **Turns 3-5: assemble the loop or the board.** The loop needs Emiel, the Watcher or the Predator ({4}) and a doubler (Parallel Lives {3}{G}, Doubling Season {4}{G}, or Elesh Norn {4}{W}, the one a tutor finds); without one, blink Reclamation Sage, Eternal Witness or Wood Elves with spare {3} and build a wide board for Cathars' Crusade and Overwhelming Stampede.
   - Cast creature spells into blue mana before enchantments: Fierce Guardianship and Force of Negation cannot counter a creature spell, and a blink or a token is not a spell.
 - **Tutor with intent** (see "What to tutor for"): Worldly Tutor at instant speed puts the missing piece on top.
 - **Before you win, check the stack.** Cast the key spell (Natural Order, Doubling Season, Craterhoof, Stampede) with Grand Abolisher out or after the opponents tap out; with Emergence Zone, at an opponent's end step.
-- **Hold Ultima and Final Showdown's destroy-all mode:** both hit your board too (see "Removal on your own turn"). Cast them when behind, with Heroic Intervention or Clever Concealment in response.
-  - Both kill your dorks and Emiel (mana value 4); Final Showdown's indestructible mode ({1} more) saves one creature.
+- **Hold Ultima:** it hits your board too (see "Removal on your own turn"). Cast it when behind, with Heroic Intervention or Clever Concealment in response.
+  - It kills your dorks and Emiel (mana value 4).
 
 ### Mulligans
 
@@ -115,7 +116,7 @@ One three-card loop with Emiel, a no-loop line with the finishers, and the fair 
 
 ### What to tutor for
 
-- ⚠️ **Every tutor in the deck finds a creature.** No enchantment tutor is left (Enlightened Tutor left), so Doubling Season, Parallel Lives and Cathars' Crusade are drawn, not found; Worldly Tutor, Natural Order, Eladamri's Call, Chord of Calling, Finale of Devastation, Eldritch Evolution and Birthing Pod all take creatures.
+- ⚠️ **Every tutor in the deck finds a creature.** No enchantment tutor is left (Enlightened Tutor left), so Doubling Season, Parallel Lives and Cathars' Crusade are drawn, not found. Elesh Norn is the loop's third doubler and a creature, so every tutor but Natural Order (green creatures only; she is white) finds her: Worldly Tutor, Eladamri's Call or Chord of Calling for Norn with Emiel and the Watcher or Predator out is the loop. Worldly Tutor, Natural Order, Eladamri's Call, Chord of Calling, Finale of Devastation, Eldritch Evolution and Birthing Pod all take creatures.
 - **Worldly Tutor** (any creature, to the top of the library): Kozilek's Predator or Eyeless Watcher once a doubler is out; Craterhoof Behemoth to finish; Eternal Witness to get a doubler or Natural Order back, or Reclamation Sage against a hate artifact or enchantment; Grand Abolisher against a counterspell deck; Genesis Hydra, to cast with infinite mana.
 - **Natural Order** (sacrifice a green creature; a green creature onto the battlefield): Kozilek's Predator, Elvish Archdruid, Seedborn Muse, Dragonlord Dromoka (green and white, so a green creature card) or Craterhoof Behemoth on a wide board.
   - Not Eyeless Watcher (devoid, so colourless: not fetchable, nor a green creature to sacrifice) and not a white creature (Restoration Angel, Sunpearl Kirin, Grand Abolisher).
@@ -132,11 +133,11 @@ One three-card loop with Emiel, a no-loop line with the finishers, and the fair 
 - **Enchantments** (Doubling Season, Parallel Lives, Cathars' Crusade, Awakening Zone, Elven Chorus, Privileged Position) die to Boseiju-style effects, Austere Command and Nevinyrral's Disk. Heroic Intervention and Clever Concealment cover them; Privileged Position gives the others hexproof, so a targeted Disenchant cannot pick them (it can pick Privileged Position itself); Akroma's Will covers creatures only.
 - **Destroy or damage sweeper:** Heroic Intervention, Akroma's Will (both modes with Emiel out) or Clever Concealment.
 - **Exile, -X/-X or bounce sweeper** (Toxic Deluge, Farewell, an overloaded Cyclonic Rift): only Clever Concealment answers it, by phasing the nonland permanents you choose out until your next turn (lands stay, and it gives you no protection of your own). The Eldrazi Scions and Spawn are creatures and go too (sacrifice them for {C} in response, but that mana does not last).
-- **Targeted removal on Emiel or a loop piece:** Privileged Position already out (hexproof for the others, no response needed), Heroic Intervention, Clever Concealment (phase out in response), Restoration Angel and Sunpearl Kirin, Final Showdown's indestructible mode (destroy and damage only), or Emiel's own {3} blink for any creature but himself.
+- **Targeted removal on Emiel or a loop piece:** Privileged Position already out (hexproof for the others, no response needed), Heroic Intervention, Clever Concealment (phase out in response), Restoration Angel and Sunpearl Kirin, or Emiel's own {3} blink for any creature but himself.
 
 ### Interaction on opponents' turns
 
-Keep {W} up from turn 3 (Path to Exile, Final Showdown) and {1}{G} once the engine is out (Heroic Intervention, Worldly Tutor); Clever Concealment ({2}{W}{W}) needs four mana or creatures to tap for convoke. Cast protection with the removal still on the stack; Heroic Intervention lasts until end of turn only, and Clever Concealment's phase-out lasts until your next turn.
+Keep {W} up from turn 3 (Path to Exile) and {1}{G} once the engine is out (Heroic Intervention, Worldly Tutor); Clever Concealment ({2}{W}{W}) needs four mana or creatures to tap for convoke. Cast protection with the removal still on the stack; Heroic Intervention lasts until end of turn only, and Clever Concealment's phase-out lasts until your next turn.
 
 - ⚠️ **The one hole: a counterspell on the stack.** Grand Abolisher on your own turn answers it, and so does Dragonlord Dromoka once she is out (she cannot be countered herself); Emiel cast with Delighted Halfling's mana cannot be countered either.
   - The loops are creature spells and activated abilities, which Fierce Guardianship, Force of Negation and Swan Song cannot hit. Natural Order, Doubling Season, Parallel Lives and Overwhelming Stampede can be countered by every counterspell in the pool: cast a creature spell first, wait for the opponent to tap out, or cast them with Grand Abolisher out.
@@ -167,7 +168,6 @@ Keep {W} up from turn 3 (Path to Exile, Final Showdown) and {1}{G} once the engi
 - **Clever Concealment** ({2}{W}{W}, instant, convoke): any number of target nonland permanents you control phase out until your next turn. Answers Cyclonic Rift overloaded, Toxic Deluge, Farewell and a destroy or damage sweeper, because phased-out permanents are treated as though they don't exist. Convoke lets your creatures tap to pay ({1} each, or one mana of their colour), so tap the ones that have already done their job. Phasing in is not entering, so no enters trigger replays when they return; lands are not targets, and it gives you no protection from anything.
 - **Privileged Position** ({2}{G/W}{G/W}{G/W}, enchantment): other permanents you control have hexproof, so targeted removal cannot pick Emiel, a loop piece or Doubling Season, with no mana held up. It does nothing against a sweeper or an effect that does not target, and it can be removed itself.
 - **Dragonlord Dromoka** ({4}{G}{W}, 5/7 flying, lifelink): can't be countered, and your opponents can't cast spells during your turn, so once she is out the combo turn cannot be answered with a spell. She is legendary, so Delighted Halfling's coloured mana pays for her.
-- **Final Showdown** ({W}, instant, spree): each mode adds to the cost. {1}: one creature you control gains indestructible; {1}: all creatures lose all abilities until end of turn; {3}{W}{W}: destroy all creatures. The indestructible mode alone ({1}{W}) answers a destroy or damage effect on Emiel or a loop piece; the destroy-all and indestructible modes together ({4}{W}{W}{W}, seven mana) are a sweeper that leaves one creature of yours standing.
 - **Restoration Angel** ({3}{W}, flash) blinks a non-Angel, Emiel included: in response to removal or at an opponent's end step to replay an enters trigger.
 - **Sunpearl Kirin** ({1}{W}, flash) returns a permanent you control to hand in response to removal on Emiel, Doubling Season or a loop piece; recast it (Emiel costs no tax from hand).
 - **Grand Abolisher** ({W}{W}): on your turn it turns off every counterspell and instant-speed removal, mid-loop included. Cast it before the combo turn.
@@ -181,8 +181,8 @@ Keep {W} up from turn 3 (Path to Exile, Final Showdown) and {1}{G} once the engi
 4. Fetching Genesis Hydra, Wildwood Scourge or Eyeless Watcher with Natural Order (see "What to tutor for").
 5. Paying Emiel's {G/W} for every Scion and Spawn when you need {G}{G}{G} for Craterhoof Behemoth.
 6. Tapping creatures for mana the turn they enter. Eldrazi tokens can be sacrificed at once, but a creature that just entered, a blinked mana creature included, has summoning sickness and cannot use {T}.
-7. Casting Ultima or Final Showdown's destroy-all mode when ahead or without checking your board: both kill your dorks (Genesis Hydra and Wildwood Scourge are mana value 2 and 1 on the battlefield), Emiel and Mirri.
-8. Starting a loop without protection for Emiel: keep Heroic Intervention, Clever Concealment or Final Showdown up, or Privileged Position out.
+7. Casting Ultima when ahead or without checking your board: it kills your dorks (Genesis Hydra and Wildwood Scourge are mana value 2 and 1 on the battlefield), Emiel and Mirri.
+8. Starting a loop without protection for Emiel: keep Heroic Intervention or Clever Concealment up, or Privileged Position out.
 9. Playing Boseiju or Witch Enchanter as a land against Blood Moon, Aluren, Sanguine Bond, Exquisite Blood, Propaganda or Winter Orb.
 10. Searching into open black mana against Opposition Agent, or into Aven Mindcensor.
 11. Keeping a hand of only Craterhoof Behemoth, Overwhelming Stampede and Cathars' Crusade: they finish a game the creatures have already started.
@@ -217,7 +217,7 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 - **No two-card combo.** Commander Spellbook (refetched for this list, the file `code/data/spellbook/emiel.json` is stamped 2026-12-20, UTC) lists four included combos, each of three cards with the commander: Emiel plus Eyeless Watcher or Kozilek's Predator plus Parallel Lives or Doubling Season, making infinite colourless mana and creature tokens. The two-card combos of the earlier list (Emiel with Village Bell-Ringer, Emiel with Dionus) left with those cards.
 - **Elven Chorus: a four-card combination this list cannot assemble.** Commander Spellbook lists Emiel, Elven Chorus, a creature that makes two or more tokens when it enters (Eyeless Watcher, Kozilek's Predator, Avenger of Zendikar) and a haste source as infinite mana of any colour. The haste must reach each new token, which needs a static haste effect; the deck has none (Craterhoof Behemoth gives the others trample and +X/+X, not haste; Finale of Devastation's haste reaches only the creatures there as it resolves). It is not a two-card combination in any case.
 - **How it wins:** with Craterhoof Behemoth, Finale of Devastation or Overwhelming Stampede, after the loop or on a wide board.
-- **Sweepers:** Ultima and Final Showdown's destroy-all mode are the only ones, cast only when behind or with protection.
+- **Sweepers:** Ultima is the only one, cast only when behind or with protection.
 - **Not in the deck:** extra turns and mass land destruction. Six tutors and Birthing Pod, all of them finding creatures (see "At a glance").
 
 ---
@@ -227,7 +227,7 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 
 **Lands (34).** Boseiju Who Endures, Castle Ardenvale, Command Tower, Emergence Zone, Evolving Wilds, Exotic Orchard, Fabled Passage, Gavony Township, Path of Ancestry, Sunpetal Grove, Temple Garden, 11 Forest, 12 Plains
 
-**Creatures (35).** Avenger of Zendikar, Badgermole Cub, Birds of Paradise, Black Panther Wakandan King, Bloom Tender, Conclave Mentor, Craterhoof Behemoth, Delighted Halfling, Dragonlord Dromoka, Elvish Archdruid, Elvish Mystic, Eternal Witness, Eyeless Watcher, Faeburrow Elder, Fyndhorn Elves, Genesis Hydra, Grand Abolisher, Hardbristle Bandit, Icetill Explorer, Kozilek's Predator, Llanowar Elves, Mirri Weatherlight Duelist, Paradise Druid, Priest of Titania, Reclamation Sage, Restoration Angel, Satyr Wayfinder, Seedborn Muse, Sunpearl Kirin, Tireless Tracker, Topiary Lecturer, Wall of Omens, Wildwood Scourge, Witch Enchanter // Witch-Blessed Meadow, Wood Elves
+**Creatures (36).** Avenger of Zendikar, Badgermole Cub, Birds of Paradise, Black Panther Wakandan King, Bloom Tender, Conclave Mentor, Craterhoof Behemoth, Delighted Halfling, Dragonlord Dromoka, Elesh Norn Mother of Machines, Elvish Archdruid, Elvish Mystic, Eternal Witness, Eyeless Watcher, Faeburrow Elder, Fyndhorn Elves, Genesis Hydra, Grand Abolisher, Hardbristle Bandit, Icetill Explorer, Kozilek's Predator, Llanowar Elves, Mirri Weatherlight Duelist, Paradise Druid, Priest of Titania, Reclamation Sage, Restoration Angel, Satyr Wayfinder, Seedborn Muse, Sunpearl Kirin, Tireless Tracker, Topiary Lecturer, Wall of Omens, Wildwood Scourge, Witch Enchanter // Witch-Blessed Meadow, Wood Elves
 
 **Planeswalkers (1).** Elspeth Sun's Champion
 
@@ -237,7 +237,7 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 
 **Sorceries (5).** Eldritch Evolution, Finale of Devastation, Natural Order, Overwhelming Stampede, Ultima
 
-**Instants (9).** Akroma's Will, Chord of Calling, Clever Concealment, Eladamri's Call, Final Showdown, Generous Gift, Heroic Intervention, Path to Exile, Worldly Tutor
+**Instants (8).** Akroma's Will, Chord of Calling, Clever Concealment, Eladamri's Call, Generous Gift, Heroic Intervention, Path to Exile, Worldly Tutor
 
 ## Import list (100)
 
@@ -264,6 +264,7 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 1 Dragonlord Dromoka
 1 Eladamri's Call
 1 Eldritch Evolution
+1 Elesh Norn, Mother of Machines
 1 Elspeth, Sun's Champion
 1 Elven Chorus
 1 Elvish Archdruid
@@ -276,7 +277,6 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 1 Eyeless Watcher
 1 Fabled Passage
 1 Faeburrow Elder
-1 Final Showdown
 1 Finale of Devastation
 1 Fyndhorn Elves
 1 Gavony Township

@@ -132,17 +132,19 @@ protects = ["commander"]
 tutors = ["Demonic Tutor", "Vampiric Tutor", "Enlightened Tutor", "Mystical Tutor", "Grim Tutor", "Idyllic Tutor", "Imperial Seal"]
 engines = ["Trouble in Pairs", "Mystic Remora"]
 # 2026-12-20 (list change, not simulated): The One Ring left the list for Trouble in Pairs, which takes its place in `engines`, the turn-3 wish and the turn-6 prio row (PROVISIONAL, not measured) and joins `enchantments`; Teferi's Protection now protects only the commander.
+# 2026-12-20 (list change, not simulated): Elesh Norn left for Emiel (she was in no set); Overlord of the Mistmoors returns to
+# `enchantments` and `pieces` (it was in both until 2026-12-12; PROVISIONAL).
 # 2026-12-19 (list change, not simulated): Overlord of the Floodpits left the list; Rhystic Study takes its place in `enchantments` (same count; PROVISIONAL) and Overlord leaves `pieces`.
 enchantments = ["Attunement", "Cemetery Tampering", "Court of Cunning", "Court of Grace", "Dance of the Dead", "Doomwake Giant",
     "Elspeth Conquers Death", "Enduring Innocence", "Gleaming Splendor", "Illusions of Grandeur", "Leyline of Hope", "Mystic Remora",
-    "Opalescence", "Parallax Wave", "Rhystic Study",
+    "Opalescence", "Overlord of the Mistmoors", "Parallax Wave", "Rhystic Study",
     "Spirited Companion", "Starfield of Nyx", "Test of Endurance",
     "The Cruelty of Gix", "The Eldest Reborn", "The Restoration of Eiganjo // Architect of Restoration", "Three Blind Mice",
     "Telepathy", "Trouble in Pairs", "Tymaret Calls the Dead", "Underworld Coinsmith"]
 pieces = ["Restoration Angel", "Skyclave Apparition", "Solitude", "Archangel of Thune",
     "The Eldest Reborn", "Elspeth Conquers Death", "The Cruelty of Gix",
     "Tymaret Calls the Dead", "Three Blind Mice", "The Restoration of Eiganjo // Architect of Restoration", "Court of Grace",
-    "Enduring Innocence", "Spirited Companion"]
+    "Enduring Innocence", "Spirited Companion", "Overlord of the Mistmoors"]
 # the two cards the Replenish line returns (read only by `gy:finish` in that row; the keep rule does not use it)
 finish = ["Test of Endurance", "Illusions of Grandeur"]
 
