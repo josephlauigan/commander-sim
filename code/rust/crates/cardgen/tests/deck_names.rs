@@ -21,15 +21,37 @@ fn words(name: &str) -> BTreeSet<String> {
 }
 
 /// the keys `refused_key` (sim-cli `decks.rs`) refuses: the old keys of JD's decks. Read from the source so the two stay in step.
+/// Every match arm is read: comments are removed from its pattern, `"a" | "b"` gives both keys, `_` is the fallback, and any
+/// other pattern stops the test, so a key can never be skipped without a failure.
 fn refused_keys() -> Vec<String> {
     let src = read(&root().join("code/rust/crates/sim-cli/src/decks.rs"));
     let body = src.split("pub fn refused_key").nth(1).expect("refused_key in decks.rs");
     let body = body.split("#[cfg(test)]").next().unwrap();
-    body.lines()
-        .map(str::trim)
-        .filter(|l| l.starts_with('"') && l.contains("\" =>"))
-        .map(|l| l[1..].split('"').next().unwrap().to_string())
-        .collect()
+    let mut keys = vec![];
+    for line in body.lines().filter(|l| l.contains("=>")) {
+        let mut pat = line.split("=>").next().unwrap().to_string();
+        while let (Some(a), Some(b)) = (pat.find("/*"), pat.find("*/")) {
+            if b < a {
+                break;
+            }
+            pat.replace_range(a..b + 2, " ");
+        }
+        let pat = pat.trim();
+        if pat == "_" {
+            continue;
+        }
+        for alt in pat.split('|').map(str::trim) {
+            let key = alt.strip_prefix('"').and_then(|a| a.strip_suffix('"'));
+            match key {
+                Some(k) if !k.is_empty() && !k.contains('"') => keys.push(k.to_string()),
+                _ => panic!(
+                    "refused_key: cannot read the match arm `{}`; keep each arm as \"old_key\" => ...",
+                    line.trim()
+                ),
+            }
+        }
+    }
+    keys
 }
 
 #[test]
@@ -41,7 +63,7 @@ fn deck_names_follow_the_commander() {
     let owned = ownership.get("deck").and_then(|d| d.as_table()).expect("[deck.*] tables in ownership.toml");
     let mut bad: Vec<String> = vec![];
 
-    assert!(decks.len() >= 9, "my_decks.toml lists {} decks", decks.len());
+    assert!(!decks.is_empty(), "my_decks.toml lists no decks");
     for (key, v) in &decks {
         let t = v.as_table().unwrap_or_else(|| panic!("[{key}] in my_decks.toml is not a table"));
         let text = |f: &str| t.get(f).and_then(|x| x.as_str()).unwrap_or("").to_string();

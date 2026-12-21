@@ -32,7 +32,7 @@ pub mod draconic_visitor;
 pub mod eldrazi_cast; // --- ulamog E2a (2026-12-12): Thought-Knot Seer, Oblivion Sower, Desolation Twin, Matter Reshaper, Ulamog the Ceaseless Hunger
 pub mod eldrazi_core; // --- ulamog (2026-12-11): annihilator, the graveyard shuffle, Ulamog/Kozilek/Artisan cast triggers, Crusher, Darksteel
 pub mod emiel_cards; // --- emiel (2026-12-07): Village Bell-Ringer's AI timing (the cards' enters triggers are compiled)
-pub mod exigent_doom; // --- jin_gitaxias (2026-12-03): Emrakul, the Exigent Doom
+pub mod exigent_doom; // --- karn_reforged (2026-12-03): Emrakul, the Exigent Doom
 pub mod fixes;
 pub mod fullauto_fixes; // --- T3a (2026-12-11): Stroke of Genius's AI X, Ulamog's Dreadsire's ward
 pub mod galadriel;
@@ -55,9 +55,9 @@ pub mod karn_gilded; // --- karn_gilded (2026-11-24): Karn, Gilded Guardian's en
 pub mod karn_gilded_cards; // --- karn_gilded: the deck's other cards with no record
 pub mod karn_gilded_selfdeck; // --- karn_gilded (2026-11-29): the self-deck backup win
 pub mod kefka;
-pub mod kr_bridge; // --- jin_gitaxias (2026-12-05): Planar Bridge
-pub mod kr_model; // --- jin_gitaxias (2026-11-26): Wasteland and Umezawa's Jitte, modelled before the deck is registered
-pub mod kr_weaponry; // --- jin_gitaxias (2026-11-29): Thran Weaponry, Galvanic Key and the Weaponry loop
+pub mod kr_bridge; // --- karn_reforged (2026-12-05): Planar Bridge
+pub mod kr_model; // --- karn_reforged (2026-11-26): Wasteland and Umezawa's Jitte, modelled before the deck is registered
+pub mod kr_weaponry; // --- karn_reforged (2026-11-29): Thran Weaponry, Galvanic Key and the Weaponry loop
 pub mod krrik;
 pub mod kuja;
 pub mod kyodai; // --- thanos (2026-11-22): Kyodai, Soul of Kamigawa's enter trigger
@@ -288,14 +288,14 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     karn_gilded::register(&mut r, db)?; // --- karn_gilded: Karn, Gilded Guardian
     karn_gilded_cards::register(&mut r, db)?; // --- karn_gilded: the deck's other cards
     karn_gilded_selfdeck::register(&mut r, db)?; // --- karn_gilded: Demonic Consultation, Tainted Pact
-    kr_model::register(&mut r, db)?; // --- jin_gitaxias: Wasteland, Umezawa's Jitte
-    kr_weaponry::register(&mut r, db)?; // --- jin_gitaxias: Thran Weaponry
-    kr_bridge::register(&mut r, db)?; // --- jin_gitaxias: Planar Bridge
+    kr_model::register(&mut r, db)?; // --- karn_reforged: Wasteland, Umezawa's Jitte
+    kr_weaponry::register(&mut r, db)?; // --- karn_reforged: Thran Weaponry
+    kr_bridge::register(&mut r, db)?; // --- karn_reforged: Planar Bridge
     grim_servant::register(&mut r, db)?; // --- marchesa: Grim Servant
     thraximundar::register(&mut r, db)?; // --- marchesa: Thraximundar
     self_mill::register(&mut r, db)?; // --- marchesa: Liliana the Repentant, Unmarked Grave, Dark Matter Manipulator
     lili_last_hope::register(&mut r, db)?; // --- marchesa: Liliana, the Last Hope
-    exigent_doom::register(&mut r, db)?; // --- jin_gitaxias: Emrakul, the Exigent Doom
+    exigent_doom::register(&mut r, db)?; // --- karn_reforged: Emrakul, the Exigent Doom
     eldrazi_core::register(&mut r, db)?; // --- ulamog: annihilator, the graveyard shuffle, the cast triggers, Crusher
     eldrazi_cast::register(&mut r, db)?; // --- ulamog E2a: before push_choice::register, which marks Thought-Knot Seer's hooks
     trostani_counters::register(&mut r, db)?; // --- trostani: batch A

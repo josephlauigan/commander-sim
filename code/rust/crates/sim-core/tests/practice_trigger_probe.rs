@@ -1000,7 +1000,7 @@ const TWICE_OK: &[(&str, &str)] = &[];
 /// (`human/walkers.rs`, `human/cards.rs` blightspeaker; tests in `practice_trigger_fixes.rs`).
 const TO_FIX: &[&str] = &[
     "tymna_esior: The Eldest Reborn (Start)", // found 2026-12-09 (JD put it in the Tymna/Esior list): the driven chapter resolves without asking; cause not investigated, open for JD (not accepted).
-    "jin_gitaxias: Tezzeret the Seeker (Activate(0), Activate(1))", // found 2026-12-20 (JD put it in the Jin-Gitaxias list under the jin_gitaxias key): the +1 (untap up to two artifacts) and the -X search resolve without asking the person; cause not investigated, open for JD (not accepted).
+    "jin_gitaxias: Tezzeret the Seeker (Activate(0), Activate(1))", // found 2026-12-20 (JD put it in the Jin-Gitaxias list under the karn_reforged key): the +1 (untap up to two artifacts) and the -X search resolve without asking the person; cause not investigated, open for JD (not accepted).
     "captain_sisay: Avenger of Zendikar (Main1, SelfEnter)", // found 2026-12-13 (JD put it in the Emiel list): the landfall "you may put a +1/+1 counter on each Plant creature you control" is chosen for the person, who is not asked; cause not investigated, open for JD (not accepted).
     "captain_sisay: Awakening Zone (Start)", // found 2026-12-08 (JD put it in the Emiel list): the upkeep "you may create a Spawn" is chosen for the person, who is not asked; cause not investigated, open for JD (not accepted).
     "mikaeus: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
@@ -1170,7 +1170,7 @@ const UNPROBED: &[(&str, &str)] = &[
     ),
     (
         "jin_gitaxias: Academy Ruins",
-        "found 2026-12-20 (JD put it in the Jin-Gitaxias list under the jin_gitaxias key): its {1}{U}, {T} return-an-artifact ability did not fire in the driven moments; cause not investigated, open for JD (not accepted)",
+        "found 2026-12-20 (JD put it in the Jin-Gitaxias list under the karn_reforged key): its {1}{U}, {T} return-an-artifact ability did not fire in the driven moments; cause not investigated, open for JD (not accepted)",
     ),
     (
         "molecule_man: Ulamog, the Defiler",
