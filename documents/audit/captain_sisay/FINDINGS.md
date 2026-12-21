@@ -15,6 +15,16 @@ Not measured for the current list (no sim has run on it; see Tested). Nothing he
 
 ## Tested
 
+### Temple Garden => Canopy Vista (2026-12-21): NOT simulated
+- **Why:** JD wants the Bracket 3 decks close to proxy-free. Temple Garden was a proxy (about $5.25); Canopy Vista costs about $0.34.
+- **Out => In (land for land):** Temple Garden => Canopy Vista. Both are Forest Plains, so Wood Elves still fetches it and Sunpetal Grove still counts it; Canopy Vista enters untapped once you control two basics (the deck runs 23), where Temple Garden cost 2 life or entered tapped.
+- **Kept:** Evolving Wilds and Fabled Passage (JD's own copies, not proxies): each is a second landfall for Avenger of Zendikar and Tireless Tracker, and Icetill Explorer replays them from the graveyard.
+- **Counts:** sources {G} 19, {W} 21 unchanged; lands 34 plus one modal double-faced card; Game Changers (3) unchanged.
+- **Checks:** Canopy Vista is Commander-legal, G/W, not a Game Changer; Temple Garden was in the `captain_sisay` list on origin/main (099307a4).
+- **Ownership:** Canopy Vista `proxy`, PROVISIONAL; Temple Garden was `proxy` and leaves no record.
+- **Engine facts:** Canopy Vista had a Full record. No engine sim has run on this change.
+- **KB:** `cardgen find --ident WU|UB|WB|WG --text "Add ..."`, `cardgen find --ident WUB --text "{W}, {U}, or {B}"`, `cardgen find --name NAME --full` for each incoming land (data 2026-12-11).
+
 ### The Captain Sisay list (2026-12-20): NOT simulated
 - **Why:** JD's choice (2026-12-20; "approved, use captain_sisay, all proxies, not simulated"): the deck's commander becomes Captain Sisay ({2}{G}{W}, 2/2: {T}: search your library for a legendary card, put it into your hand), and Emiel the Blessed moves into the 99. The deck has 15 legendary cards in the library (7 before: Emiel was the commander, so he was not in the library) and the loop's first piece and its legendary doublers become tutor targets. The key `emiel` becomes `captain_sisay` (`--deck emiel` is refused); guide, plan file, ownership section, printings, Commander Spellbook file and this folder were renamed.
 - **Out => In (nine pairs):** Emiel the Blessed (commander) => Captain Sisay (commander); Grand Abolisher => Emiel the Blessed (the 99); Emergence Zone => Three Tree City (land for land; name Elf); Clever Concealment => Elspeth, Storm Slayer; Wildwood Scourge => Mondrak, Glory Dominus; Genesis Hydra => Ojer Taq, Deepest Foundation // Temple of Civilization; Hardbristle Bandit => Selvala, Heart of the Wilds; Topiary Lecturer => Master Chef; Wall of Omens => Inspiring Leader. Still 100 cards (as a change of the 100 cards: eight pairs, and Emiel stays in the list). The Norn swap of the same day stays.

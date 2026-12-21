@@ -62,7 +62,6 @@
 1 Sunpetal Grove (ltc) 336
 1 Sylvan Library (5ed) 329
 1 Talisman of Unity (mrd) 257
-1 Temple Garden (trk) 301
 1 The Mind Stone (msh) 21
 1 Tireless Tracker (inr) 318
 1 Ultima (fin) 328

@@ -75,7 +75,7 @@ The 64 spells besides Captain Sisay; 34 lands and the Witch Enchanter land slot 
 - **Blink creatures (3):** Reclamation Sage, Eternal Witness, Wood Elves. Each is a creature with an enters trigger that Emiel's {3} replays, so a spare {3} is a repeatable effect.
   - **Reclamation Sage** ({2}{G}, 2/1 Elf): destroys an artifact or enchantment on entering (a "may"). Each blink destroys another: a Propaganda, a Ghostly Prison, a Rest in Peace or a Null Rod, one at a time, or all of them in a token loop with spare mana.
   - **Eternal Witness** ({1}{G}{G}, 2/1): returns a card from the graveyard to hand on entering. Each blink is a card back: a countered Natural Order, a sweeper's victim, Emiel himself, a tutor or Craterhoof Behemoth.
-  - **Wood Elves** ({2}{G}, 1/1 Elf): fetches a Forest card onto the battlefield, untapped (the 11 Forests and Temple Garden). Each blink is a land that taps at once, a landfall for Avenger of Zendikar and a thinner library.
+  - **Wood Elves** ({2}{G}, 1/1 Elf): fetches a Forest card onto the battlefield, untapped (the 11 Forests and Canopy Vista). Each blink is a land that taps at once, a landfall for Avenger of Zendikar and a thinner library.
 - **Token engines (8):** Doubling Season, Parallel Lives, Mondrak, Glory Dominus, Elspeth, Storm Slayer, Ojer Taq, Elesh Norn, Mother of Machines, Awakening Zone, Elspeth, Sun's Champion. The doublers make the Watcher and Predator loop net positive; the four legendary ones are Sisay's targets, and Mondrak, Elspeth, Storm Slayer and Ojer Taq are three more doublers than a tutor could find before (Doubling Season and Parallel Lives are drawn, not found).
   - **Elesh Norn, Mother of Machines** ({4}{W}, 4/7 vigilance): a permanent entering makes your triggered abilities trigger an additional time, and the table's enters triggers do not trigger at all. The Watcher's and the Predator's enters trigger happens twice (four tokens, like a doubler), and so do Emiel's counter trigger, Cathars' Crusade, Avenger of Zendikar's Plants and landfall, Craterhoof Behemoth and each blink creature's trigger. With Parallel Lives or Doubling Season too, a blink makes eight tokens. Sisay finds her, and six of the seven tutors find her as a creature: Worldly Tutor, Eladamri's Call, Chord of Calling (X = 5), Finale of Devastation (X = 5), Eldritch Evolution and Birthing Pod; Natural Order finds only a green creature.
   - **Mondrak, Glory Dominus** ({2}{W}{W}, 4/4): twice as many tokens for the Watcher, the Predator, Elspeth, Sun's Champion and Awakening Zone. Four mana, the cheapest doubler; Emiel's counter trigger sees each token.
@@ -217,15 +217,15 @@ Keep {W} up from turn 3 (Path to Exile) and {1}{G} once Sisay is out (Heroic Int
 
 ## Mana
 
-35 land slots (34 lands and one modal double-faced card): Command Tower, Path of Ancestry, Exotic Orchard, Temple Garden, Sunpetal Grove, Fabled Passage, Evolving Wilds, Gavony Township, Boseiju Who Endures, Castle Ardenvale, Three Tree City, Witch Enchanter // Witch-Blessed Meadow, 11 Forest and 12 Plains.
+35 land slots (34 lands and one modal double-faced card): Command Tower, Path of Ancestry, Exotic Orchard, Canopy Vista, Sunpetal Grove, Fabled Passage, Evolving Wilds, Gavony Township, Boseiju Who Endures, Castle Ardenvale, Three Tree City, Witch Enchanter // Witch-Blessed Meadow, 11 Forest and 12 Plains.
 
-- **Sources:** 19 lands make {G} (11 Forests, Command Tower, Path of Ancestry, Exotic Orchard, Temple Garden, Sunpetal Grove, Fabled Passage, Evolving Wilds, Boseiju). 21 make {W} (12 Plains, Castle Ardenvale, Witch-Blessed Meadow and the same seven fixing lands). Three Tree City is not counted: it makes {C}.
+- **Sources:** 19 lands make {G} (11 Forests, Command Tower, Path of Ancestry, Exotic Orchard, Canopy Vista, Sunpetal Grove, Fabled Passage, Evolving Wilds, Boseiju). 21 make {W} (12 Plains, Castle Ardenvale, Witch-Blessed Meadow and the same seven fixing lands). Three Tree City is not counted: it makes {C}.
 - **Ramp on top (14):** eleven mana creatures (Elvish Mystic, Llanowar Elves, Fyndhorn Elves, Delighted Halfling, Paradise Druid, Birds of Paradise, Selvala, Bloom Tender, Faeburrow Elder, Priest of Titania, Elvish Archdruid) and three rocks.
   - Rocks: Sol Ring, The Mind Stone ({W} only) and Talisman of Unity ({G} or {W} for 1 damage to you).
 - **Count both colours.** Sisay needs {G}{W}, Emiel and Mondrak {W}{W}, Mirri {G}{W}, Ultima {3}{W}{W}, Craterhoof {5}{G}{G}{G}.
   - The green dorks make {G} only. White comes from lands, Birds, Paradise Druid, Selvala, Faeburrow Elder, The Mind Stone and Talisman of Unity, and from every creature once Elven Chorus is out.
   - Bloom Tender makes {W} only once a white permanent is out.
-- **Tapped lands:** Path of Ancestry always; Sunpetal Grove and Castle Ardenvale unless you control the right land; Fabled Passage and Evolving Wilds (the fetched land is tapped); Temple Garden for 2 life or tapped.
+- **Tapped lands:** Path of Ancestry always; Sunpetal Grove and Castle Ardenvale unless you control the right land; Fabled Passage and Evolving Wilds (the fetched land is tapped); Canopy Vista unless you control two or more basic lands (the deck runs 23).
 - **Exotic Orchard** makes only colours an opponent's land could make, possibly none.
 - **Three Tree City** (legendary land, so Sisay finds it): as it enters, choose a creature type; it taps for {C}, and {2}, {T}: choose a colour and add that much mana for each creature you control of the chosen type. Name Elf: the deck has ten Elves, and the mana is one colour of your choice, so with three or more Elves out it makes {W}{W} for Emiel or Mondrak (it nets the number of Elves less 2).
 - **Late-game lands:** Castle Ardenvale ({2}{W}{W}, {T}: a 1/1 Human) and Gavony Township ({2}{G}{W}, {T}: a +1/+1 counter on each creature).
@@ -250,7 +250,7 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 ## Decklist by type (100)
 **Commander (1).** Captain Sisay
 
-**Lands (34).** Boseiju Who Endures, Castle Ardenvale, Command Tower, Evolving Wilds, Exotic Orchard, Fabled Passage, Gavony Township, Path of Ancestry, Sunpetal Grove, Temple Garden, Three Tree City, 11 Forest, 12 Plains
+**Lands (34).** Boseiju Who Endures, Canopy Vista, Castle Ardenvale, Command Tower, Evolving Wilds, Exotic Orchard, Fabled Passage, Gavony Township, Path of Ancestry, Sunpetal Grove, Three Tree City, 11 Forest, 12 Plains
 
 **Creatures (34).** Avenger of Zendikar, Badgermole Cub, Birds of Paradise, Black Panther Wakandan King, Bloom Tender, Conclave Mentor, Craterhoof Behemoth, Delighted Halfling, Dragonlord Dromoka, Elesh Norn Mother of Machines, Elvish Archdruid, Elvish Mystic, Emiel the Blessed, Eternal Witness, Eyeless Watcher, Faeburrow Elder, Fyndhorn Elves, Icetill Explorer, Kozilek's Predator, Llanowar Elves, Mirri Weatherlight Duelist, Mondrak Glory Dominus, Ojer Taq Deepest Foundation // Temple of Civilization, Paradise Druid, Priest of Titania, Reclamation Sage, Restoration Angel, Satyr Wayfinder, Seedborn Muse, Selvala Heart of the Wilds, Sunpearl Kirin, Tireless Tracker, Witch Enchanter // Witch-Blessed Meadow, Wood Elves
 
@@ -276,6 +276,7 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 1 Black Panther, Wakandan King
 1 Bloom Tender
 1 Boseiju, Who Endures
+1 Canopy Vista
 1 Captain Sisay
 1 Castle Ardenvale
 1 Cathars' Crusade
@@ -336,7 +337,6 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 1 Sunpetal Grove
 1 Sylvan Library
 1 Talisman of Unity
-1 Temple Garden
 1 The Mind Stone
 1 Three Tree City
 1 Tireless Tracker

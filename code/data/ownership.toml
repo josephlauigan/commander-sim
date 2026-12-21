@@ -126,6 +126,7 @@
 # 2026-12-20 (JD, land swaps in the Jin deck; list change only, not simulated by the engine): five lands out of `karn_reforged`, all `proxy`, leaving with no spare record: Command Beacon, Cavern of Souls, Buried Ruin, Mishra's Workshop and Inventors' Fair. In: Tolaria West and Seat of the Synod (`proxy`, PROVISIONAL: JD does not have either; no printing lines) and three Islands (basics, never recorded). No `copies` changes.
 # 2026-12-20 (JD, one more swap in the Jin deck; list change only, not simulated by the engine): Transmute Artifact (`proxy`, a Reserved List card JD does not have) out of `karn_reforged`, leaving with no spare record; Muddle the Mixture in (`proxy`, PROVISIONAL: JD does not have it; no printing line). No `copies` changes.
 # 2026-12-21 (JD, list PR; list change only, not simulated by the engine): Lurrus, Scrubland (`proxy`, Reserved List; no deck now, no spare record) out for Foot Headquarters (`have`: JD owns a copy, JD 2026-12-21; no printing line). No `copies` changes.
+# 2026-12-21 (JD, Bracket 3 mana bases; list change only, not simulated by the engine): fetchlands, shocklands, Raffine's Tower and Morphic Pool (all `proxy`) leave the Noctis, Lurrus and Captain Sisay decks for basics and budget duals; the incoming nonbasics (Adarkar Wastes, Choked Estuary, Arcane Sanctum, Fetid Pools, Shineshadow Snarl, Canopy Vista) are `proxy`, PROVISIONAL. Details in each deck's section. No `copies` changes.
 version = 1
 updated = "2026-12-21"
 
@@ -245,6 +246,7 @@ missing = []
 
 
 [deck.noctis]
+# 2026-12-21 (JD, Bracket 3 mana bases; list change only, not simulated by the engine): Polluted Delta => Swamp, Scalding Tarn => Plains, Hallowed Fountain => Adarkar Wastes, Watery Grave => Choked Estuary, Raffine's Tower => Arcane Sanctum, Morphic Pool => Fetid Pools. The six outgoing lands were `proxy` and leave no spare record (Morphic Pool and Raffine's Tower stay `proxy` in other decks). The four incoming nonbasics are `proxy`, PROVISIONAL (JD has not said whether JD owns them; no printing lines); basics are never listed.
 # 2026-12-20 (JD, from their tagged Archidekt list of the Noctis deck, each card with a tag and a printing; JD: "my list is correct"): statuses and printings re-recorded from it (Have and Getting are `have`, `proxy` is `proxy`). No list change. `proxy` => `have`: Cryogen Relic, Noxious Gearhulk, Prairie Stream, Talisman of Progress, Thopter Foundry, and Glacial Fortress (Getting: a second copy; the Tymna/Esior copy stays, so both decks carry copies = 2). `have` => `proxy`: Bolas's Citadel and Brainstorm (JD has one copy of each: it plays in the Mikaeus and Arzakon decks, which drop copies = 2). Printings: Diabolic Tutor m14 95, Jidoor fin 311, Prairie Stream msc 257, Talisman of Progress msc 221, Thopter Foundry plst C16-237.
 # 2026-12-20 (JD, list PR; list change only, not simulated by the engine): Gold-Forged Thopteryx and Meteor Golem (both `proxy`; no deck now, no spare record; JD's real Meteor Golem stays `have` in the Molecule Man deck) out for Karn, the Great Creator and The Mightstone and Weakstone (`have`: JD's own copies, moved here from the Karn deck, printings carried over).
 # 2026-12-20 (JD, list PR; list change only, not simulated by the engine): Mishra's Bauble (`proxy`; no deck now, no spare record) out for Mycosynth Golem (`have`: JD's own copy, moved here from the Karn deck, printing carried over).
@@ -325,24 +327,22 @@ have = [
   "Unmarked Grave",
 ]
 proxy = [
+  "Adarkar Wastes",
+  "Arcane Sanctum",
   "Bolas's Citadel",
   "Brainstorm",
+  "Choked Estuary",
   "Drowned Catacomb",
   "Entomb",
-  "Hallowed Fountain",
+  "Fetid Pools",
   "Imotekh the Stormlord",
   "Mana Confluence",
-  "Morphic Pool",
   "Pactdoll Terror",
-  "Polluted Delta",
-  "Raffine's Tower",
-  "Scalding Tarn",
   "Sheoldred, the Apocalypse",
   "Sol Ring",
   "Sunken Hollow",
   "Swords to Plowshares",
   "Toxic Deluge",
-  "Watery Grave",
   "Yawgmoth's Will",
 ]
 missing = []
@@ -558,6 +558,7 @@ missing = []
 
 
 [deck.lurrus]
+# 2026-12-21 (JD, Bracket 3 mana bases; list change only, not simulated by the engine): Marsh Flats => Plains, Godless Shrine => Shineshadow Snarl. Both outgoing lands were `proxy` and leave no spare record. Shineshadow Snarl is `proxy`, PROVISIONAL (JD has not said whether JD owns it; no printing line).
 # 2026-12-21 (JD): Scrubland (`proxy`) out for Foot Headquarters (`have`: JD owns a copy, JD 2026-12-21; no printing line yet). Scrubland leaves no spare record.
 # 2026-12-20 (JD): Whip of Erebos (`proxy`) out for Final Parting (`have`: JD's copy, cmm 160, JD 2026-12-20). Whip leaves no spare record.
 # 2026-12-19 (JD, from his tagged Archidekt list of the Lurrus deck, each card with a tag and a printing): statuses and printings re-recorded from it, as on 2026-12-18 (Have and Getting are `have`, no tag is `proxy`; basic lands, snow basics and Wastes are never listed; `copies` is the number of decks that have the card). No list change. Status changes: `proxy` => `have`: Mother of Runes, Talisman of Hierarchy.
@@ -660,9 +661,8 @@ proxy = [
   "Elas il-Kor, Sadistic Pilgrim",
   "Entomb",
   "Fetid Heath",
-  "Godless Shrine",
   "Indulging Patrician",
-  "Marsh Flats",
+  "Shineshadow Snarl",
   "Silent Clearing",
   "Skullclamp",
   "Swords to Plowshares",
@@ -772,6 +772,7 @@ missing = []
 
 
 [deck.captain_sisay]
+# 2026-12-21 (JD, Bracket 3 mana bases; list change only, not simulated by the engine): Temple Garden => Canopy Vista. Temple Garden was `proxy` and leaves no spare record. Canopy Vista is `proxy`, PROVISIONAL (JD has not said whether JD owns it; no printing line). Evolving Wilds and Fabled Passage (JD's own copies, landfall fuel) stay.
 # 2026-12-20 (JD, list change only, not simulated): the Captain Sisay deck (key `captain_sisay`, was `emiel`): nine pairs. Captain Sisay becomes the commander and Emiel the Blessed (`have`) moves into the 99 in place of Grand Abolisher (`proxy`; it stays `have` in `[deck.tymna_esior]` and `proxy` in `[deck.arzakon]`, so no spare record). Emergence Zone and Clever Concealment (`proxy`) and Wildwood Scourge, Genesis Hydra, Hardbristle Bandit, Topiary Lecturer and Wall of Omens (the last five `have`: his copies; no deck has them now and there is no spares file, so they leave the records, printing lines removed) are out for Three Tree City, Elspeth, Storm Slayer, Mondrak, Glory Dominus, Ojer Taq, Deepest Foundation // Temple of Civilization, Selvala, Heart of the Wilds, Master Chef and Inspiring Leader. JD: every incoming card is a proxy (his word, not provisional): Captain Sisay, Mondrak, Elspeth, Storm Slayer, Ojer Taq, Master Chef, Inspiring Leader, Selvala and Three Tree City are `proxy`, with no printing lines. Emiel the Blessed stays `have` (printing 2x2 338).
 # 2026-12-20 (JD, list change only, not simulated): Final Showdown (`proxy`; no deck now, no spare record; printing otj 11 removed) out for Elesh Norn, Mother of Machines (`have`, JD's copy, moved here from the Tymna/Esior deck with its printing one 416).
 # 2026-12-20 (JD): Doubling Season is now owned: `proxy` => `have`. No list change; printing line in data/printings/captain_sisay.txt unchanged.
@@ -842,6 +843,7 @@ have = [
 proxy = [
   "Avenger of Zendikar",
   "Boseiju, Who Endures",
+  "Canopy Vista",
   "Captain Sisay",
   "Cathars' Crusade",
   "Chord of Calling",
@@ -859,7 +861,6 @@ proxy = [
   "Parallel Lives",
   "Privileged Position",
   "Selvala, Heart of the Wilds",
-  "Temple Garden",
   "Three Tree City",
 ]
 missing = []

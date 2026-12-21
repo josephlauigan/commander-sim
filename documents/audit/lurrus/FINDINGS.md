@@ -11,6 +11,17 @@ The deck's living list of strengths and weaknesses and what was tested.
 - **Wins:** the Grave Pact or Dictate of Erebos sacrifice lock with an outlet, the drains (Elas il-Kor, Syr Konrad, Indulging Patrician, Vrock, Massacre Wurm) and Torment of Hailfire as an X finisher, reanimated finishers (Archon of Cruelty, Grave Titan, Butcher of Malakir), lifelink attacks (Lurrus, Indulging Patrician, Vault of the Archangel; Whip of Erebos left on 2026-12-20).
 - **Rule 0:** no infinite combo known; the Spellbook file `code/data/spellbook/lurrus.json` was refetched for the Lurrus list on 2026-12-17 (JD's yes): 0 included combos, 35 near-misses; the guide names the completing cards never to add.
 
+## 2026-12-21 (later): Marsh Flats => Plains, Godless Shrine => Shineshadow Snarl (JD's choice; list change only, not simulated by the engine)
+- **Why:** JD wants the Bracket 3 decks close to proxy-free. Both lands were proxies with no real copy recorded (Marsh Flats about $35.07, Godless Shrine about $6.46); Shineshadow Snarl costs about $0.29.
+- **Out => In (land for land):** Marsh Flats => Plains; Godless Shrine => Shineshadow Snarl ({W} or {B}; enters untapped if you reveal a Plains or Swamp card; 18 basics).
+- **Job lost:** the fetch's shuffle and 1 life; Godless Shrine's untapped entry for 2 life and its Plains and Swamp types (Isolated Chapel still counts any of the 18 basics; Cabal Coffers counts one Swamp fewer until Urborg).
+- **Counts:** lands 33 (15 nonbasics, 11 Swamp, 7 Plains); {B} sources 26 => 25, {W} 16 unchanged; Game Changers (2) and every non-land count unchanged.
+- **Also considered:** Vault of the Archangel => Rogue's Passage; JD kept Vault (one of two lifelink sources, Indulging Patrician's enabler; about $1.68).
+- **Checks:** Shineshadow Snarl is Commander-legal, W/B, not a Game Changer; both outgoing lands were in the `lurrus` list on origin/main (099307a4).
+- **Ownership:** Shineshadow Snarl `proxy`, PROVISIONAL; Marsh Flats and Godless Shrine were `proxy` and leave no record.
+- **Engine facts (after the verdict):** Shineshadow Snarl had a Full record. No engine sim has run on this change.
+- **KB:** `cardgen find --ident WU|UB|WB|WG --text "Add ..."`, `cardgen find --ident WUB --text "{W}, {U}, or {B}"`, `cardgen find --name NAME --full` for each incoming land (data 2026-12-11).
+
 ## 2026-12-21: Scrubland => Foot Headquarters (JD's choice; list change only, not simulated by the engine)
 - **Why:** JD wants fewer proxies in the Bracket 3 decks. Scrubland was a `proxy` with no real copy recorded in any deck (a Reserved List card). JD first chose a seventh Plains, then Foot Headquarters.
 - **Out => In:** Scrubland => Foot Headquarters. Slot for slot: land for land, both tap for {W} or {B}.
