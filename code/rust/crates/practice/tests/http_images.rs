@@ -67,9 +67,9 @@ fn test_cards_tokens_and_progress() {
     // your deck's own printings (data/printings/noctis.txt): every copy by set and collector number
     let own = img["printed"]["noctis"].as_object().expect("Noctis's printings");
     let swamps = own["Swamp"].as_array().expect("Swamp copies");
-    assert_eq!(swamps.len(), 7); // 7 Swamp (3ed 300), in the 2026-12-17 list's file order
+    assert_eq!(swamps.len(), 8); // 8 Swamp (3ed 300) since the 2026-12-21 mana-base change (7 before)
     assert!(swamps[0][0].as_str().unwrap().starts_with("print-3ed-"), "{swamps:?}");
-    assert!(swamps[6][0].as_str().unwrap().starts_with("print-3ed-"), "{swamps:?}");
+    assert!(swamps[7][0].as_str().unwrap().starts_with("print-3ed-"), "{swamps:?}");
     let f = own["Arcane Signet"][0][0].as_str().unwrap();
     assert_eq!(c.get(&format!("/images/{f}")).status, 200);
     c.quit();

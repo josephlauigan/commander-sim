@@ -511,7 +511,10 @@ fn bounded_full_ai_turns_against_each_matched_tier_do_not_panic_or_break_zones()
                         for &c in pl.library.iter().chain(&pl.hand).chain(&pl.gy).chain(&pl.exile) {
                             *actual.entry(c).or_insert(0usize) += 1;
                         }
-                        for &m in pl.perms.iter().chain(&pl.lands) {
+                        // a permanent counts for its owner (`orig`), not its controller (`owner`): Oko, Thief of Crowns' -5
+                        // exchanges control (t3, seed 83: Atraxa takes Aurelia's Grand Abolisher)
+                        let all_bf = g.players.iter().flat_map(|q| q.perms.iter().chain(&q.lands)).copied();
+                        for m in all_bf.filter(|&m| g.perm(m).orig == pl.id).collect::<Vec<_>>() {
                             // a copy (Phyrexian Metamorph, Mirage Mirror) has the copied card's `cd`: count the physical card
                             if !g.perm(m).token
                                 && let Some(c) = g.perm(m).phys.or(g.perm(m).cd)
