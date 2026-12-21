@@ -1,46 +1,52 @@
 # Deck plan (Phase 4, audit/phase4/plans-design.md). Read by rust/crates/sim-core/src/ai/plan_data.rs and the generic
-# policy (ai/plans.rs `config`). JD's Karn, Legacy Reforged deck (key `karn_reforged`, tiers t4-t5:
-# decklists/JD/karn_reforged_ramp.md, colourless artifact tempo, Commander Bracket 4). The plan: fast mana and cheap
-# artifacts first, Karn on turn 2-3, his upkeep mana spent on equip and artifact spells, equipment on Karn. The list has infinite
-# colourless-mana lines (Rings of Brighthearth + Basalt Monolith, Staff of Domination or Voltaic Key + Metalworker; the `[[line]]`
-# rows below say which resolve in the engine and which count readiness only). Karn's cast priority and his mana are CARD
-# CODE (karn_prio, search_bonus, impls/karn.rs): there is NO [commander] or [[prio]] row for Karn here, on purpose, because
-# the card-code priority decides (a plan row would override it).
-# PROVISIONAL: the rows below have not been measured (the baseline is in audit/karn_reforged/FINDINGS.md). The keep rule and the tutor order are the
-# generic ones plus the rows below.
+# policy (ai/plans.rs `config`). JD's Jin-Gitaxias, Progress Tyrant deck (key `karn_reforged`, tiers t4-t5:
+# decklists/JD/karn_reforged_ramp.md, a blue artifact deck with infinite colourless-mana lines, Commander Bracket 4). The deck was the
+# Karn, Legacy Reforged tempo list until 2026-12-20; this file was rewritten for the Jin list the same day (list change only, not
+# simulated by the engine; PROVISIONAL: none of the rows below has been measured). Karn, Legacy Reforged is now one of the 99 and
+# his card code (karn_prio, search_bonus, impls/karn.rs) still sets his cast priority and his mana use; Jin has no [commander] row
+# here, so the generic commander timing and priority apply.
+# What the rows do: the tutors (Fabricate, Whir of Invention, Reshape, Tezzeret the Seeker, Tezzeret, Cruel Captain,
+# Mystical Tutor, Kuldotha Forgemaster, Trinket Mage, Tribute Mage, Urza's Saga) fetch the first missing piece of the
+# closest line, then the `engines`; the two `prio` rows and the `wish` row move a few cast priorities. Every card named is in the list.
 deck = "karn_reforged"
 default = "plan"
-# card engines the tutors want once no line wants a card: the card-flow pieces and the mana sinks for Karn's mana
-engines = ["The One Ring", "Skullclamp", "Mystic Forge"]
+# card engines the tutors want once no line wants a card: the card-flow pieces and the spare-mana sinks
+engines = ["The One Ring", "Mystic Forge", "Skullclamp", "Endless Atlas", "Retrofitter Foundry"]
 
-# A tempo deck: it wants its commander down on turn 2-3 and then equips and attacks.
+# A combo deck with counters held up: it wants its mana pieces early, then casts Jin with spare mana and holds the counterspells.
 [style]
 temp = 1.0
-aggression = 0.7
-caution = 0.4
+aggression = 0.5
+caution = 0.6
 
-# Win lines, best first: the tutors want the first missing piece (2026-12-13, data only, PROVISIONAL, not measured). Every card
-# below is in the deck's list. Which rows RESOLVE (the engine plays the line) and which only COUNT READINESS (`pieces` rows: the
-# goldfish's "Ready turn" and "Crude best case" see them, no loop is resolved and no kill is made from them):
-# - resolves: the three `combo` rows (catalogue names in impls/combos.rs and impls/t12_windgrace.rs);
-# - readiness only: the two Metalworker rows and the commander-damage row. The Staff, Voltaic Key and Metalworker loops are in the
-#   guide and the Spellbook file but not in the combo catalogue, and the engine's Rings copies run only inside the Monolith loop.
-# Left out on purpose: Voltaic Key / Galvanic Key + Rings + Everflowing Chalice (the Chalice needs 4 or 6 charge counters, so
-# readiness by pieces would overstate it); Sensei's Divining Top + Mystic Forge + Foundry Inspector / Ugin, the Ineffable (a draw
-# loop with no payoff card in the list); Nevinyrral's Disk + Darksteel Forge + Mycosynth Lattice + Unwinding Clock (no result).
+# Win lines, best first (the tutors want the first missing piece, 2026-12-20, data only, PROVISIONAL). Which rows RESOLVE (the engine
+# plays the line) and which only COUNT READINESS (`pieces` rows: the goldfish's "Ready turn" and "Crude best case" see them, no loop is
+# resolved and no kill is made from them):
+# - resolves: the two `combo` rows (catalogue names in impls/combos.rs); both end in a mana sink, and Walking Ballista is the one in
+#   this list (Rocket Launcher and Stroke of Genius are not in the catalogue's sink list);
+# - readiness only: the two Metalworker rows and the draw row (not catalogue combos).
+# Left out on purpose: Voltaic Key / Galvanic Key + Rings + Everflowing Chalice (the Chalice needs 4 or 6 charge counters, so readiness
+# by pieces would overstate it); Blightsteel Colossus (a one-card finish, no line to count); the Staff of Domination draw (it only finds
+# a kill card); Rocket Launcher and Stroke of Genius as finishers (no catalogue sink).
 
 # Infinite colourless mana, then any mana sink. The catalogue's sinks are Walking Ballista, Urza, Kinnan and Thassa's Oracle: in this
-# list only Walking Ballista (in hand or on the battlefield; the engine does not count a Staff of Domination draw to the Ballista).
-# Rings of Brighthearth + Basalt Monolith is Spellbook 4131-4235 (a `combo` row carries no `spellbook` id: the plan test reads it from
-# `pieces`). Power Artifact is not in the list.
+# list only Walking Ballista (in hand or on the battlefield). Rings of Brighthearth + Basalt Monolith is Spellbook 4131-4235, Power
+# Artifact + a Monolith is the same catalogue row (Basalt Monolith or Grim Monolith).
 [[line]]
 name = "Power Artifact / Rings of Brighthearth + Monolith"
 kind = "combo"
 combo = "Power Artifact / Rings of Brighthearth + Monolith"
 
+# Isochron Scepter imprinting Dramatic Reversal ({1}{U}, mana value 2): infinite mana when three or more mana come from rocks and
+# creatures; the catalogue wants a blue source and the Ballista.
+[[line]]
+name = "Isochron Scepter + Dramatic Reversal"
+kind = "combo"
+combo = "Isochron Scepter + Dramatic Reversal"
+
 # Infinite colourless mana with no Rings (Spellbook 578-2645): an untapped Metalworker that is not summoning sick, three artifact
-# cards in hand besides the Staff. Readiness only; `when` omitted (no condition for "artifact cards in hand" without a set of
-# every artifact). The outlet is Walking Ballista, or the Staff's own draw to it.
+# cards in hand besides the Staff. Readiness only; `when` omitted (no condition for "artifact cards in hand" without a set of every
+# artifact). The outlet is Walking Ballista, or the Staff's own draw to find it.
 [[line]]
 name = "Staff of Domination + Metalworker"
 kind = "combo"
@@ -54,54 +60,32 @@ kind = "combo"
 spellbook = "578-617-4235"
 pieces = [["Voltaic Key"], ["Rings of Brighthearth"], ["Metalworker"]]
 
-# Marit Lage (a 20/20 flier, no haste): the catalogue combo, resolved by impls/t12_windgrace.rs.
+# Infinite card draw (Spellbook 777-985-5078), no kill of its own: it finds the finisher. A value line, readiness only.
 [[line]]
-name = "Dark Depths + Thespian's Stage"
-kind = "combo"
-combo = "Dark Depths + Thespian's Stage"
+name = "Sensei's Divining Top + Mystic Forge + Foundry Inspector"
+kind = "value"
+spellbook = "777-985-5078"
+pieces = [["Sensei's Divining Top"], ["Mystic Forge"], ["Foundry Inspector"]]
 
-# The lock, not a kill: Karn, the Great Creator stops the opponents' artifact abilities and Mycosynth Lattice makes every land one.
-[[line]]
-name = "Karn, the Great Creator + Mycosynth Lattice"
-kind = "lock"
-combo = "Karn, the Great Creator + Mycosynth Lattice"
-
-# The guide's main plan: Karn carrying a Sword or Batterskull, or unblockable (Whispersilk Cloak). Readiness only, and it counts
-# early (the commander and one piece), so "Ready turn" will mean "Karn can win by commander damage", not the infinite lines above.
-[[line]]
-name = "Karn, Legacy Reforged + Equipment"
-kind = "commander-damage"
-pieces = [["Karn, Legacy Reforged"], ["Sword of Fire and Ice", "Sword of Feast and Famine", "Batterskull", "Whispersilk Cloak"]]
-
-# What the tutors fetch.
+# What the tutors fetch: the ring early.
 [[wish]]
 cards = ["The One Ring"]
 when = ["turn<=3"]
 score = 80
 
-# The deck's plan is equipment on Karn: the AI equips the commander first. PROVISIONAL: the utility is Cloud's equip value, not
-# tuned by any sim (the worker measured the default at 1.9, a Sword scoring about 2 higher).
-[equip]
-holder = "commander"
-utility = 4.5
-
-# Darksteel Forge: its derived worth is in data/values_overrides.toml (it has no tags the profile reads, so it was never cast); 10
-# more once Karn is out (a {9} artifact makes him a 9/9 and adds to his upkeep mana). Still below the mana, Karn and the threats.
-[[prio_add]]
-cards = ["Darksteel Forge"]
-when = ["commander-out"]
-value = 10
-
-# Affinity engine before the artifact creatures it discounts, after early mana (generic priority 85+).
+# Cost reducers before the tutors they discount, after early mana (generic priority 85+). Sapphire Medallion takes {1} off every blue
+# spell, Etherium Sculptor and Foundry Inspector off every artifact spell.
 [[prio]]
-cards = ["Mycosynth Golem"]
-when = ["hand:golem_followups>=1"]
+cards = ["Sapphire Medallion", "Etherium Sculptor", "Foundry Inspector"]
+when = ["hand:tutors>=1"]
 value = 84
 
-# Thran Weaponry package (2026-11-29, PROVISIONAL: untuned by any sim): no plan rows. The cast values of Thran Weaponry (40 with
-# Karn on the battlefield and a Key on the battlefield or in the real hand, else 0) and of Galvanic Key (45 with Karn out) are card
-# code (impls/kr_weaponry.rs `weaponry_prio`, `galvanic_prio`), because the plan conditions `hand:` and `commander-out` count
-# exiled cards staged in the hand and a phased-out commander. Voltaic Key keeps its derived priority (it is in another deck too).
+# Spare-mana sinks once the mana base is up: the deck's "never waste a turn" cards.
+[[prio]]
+cards = ["Endless Atlas", "Retrofitter Foundry"]
+when = ["lands>=3"]
+value = 80
 
 [sets]
-golem_followups = ["Blightsteel Colossus", "Metalworker", "Wurmcoil Engine", "Solemn Simulacrum", "Foundry Inspector", "Karn, Legacy Reforged", "Ornithopter", "Platinum Angel", "Steel Hellkite", "Kuldotha Forgemaster", "Walking Ballista", "Darksteel Colossus", "Myr Battlesphere", "Duplicant"]
+tutors = ["Fabricate", "Whir of Invention", "Reshape", "Tezzeret the Seeker", "Tezzeret, Cruel Captain",
+    "Mystical Tutor", "Kuldotha Forgemaster", "Trinket Mage", "Tribute Mage"]

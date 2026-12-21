@@ -17,7 +17,7 @@
 1 Cut Down (dmu) 432
 1 Damnation (2x2) 353
 1 Deadly Dispute (sld) 2091
-1 Diabolic Tutor (sld) 1592
+1 Diabolic Tutor (m14) 95
 1 Dimir Signet (rav) 260
 1 Dismember (tsr) 322
 1 Drowned Catacomb (trc) 525
@@ -33,22 +33,21 @@
 1 Gandalf the White (ltr) 442
 1 Geist of Saint Thalia (fra) 299
 1 Glacial Fortress (m10) 226
-1 Gold-Forged Thopteryx (mat) 31
 1 Hallowed Fountain (trk) 286
 1 Ichor Wellspring (mbs) 110
 1 Imotekh the Stormlord (40k) 169
 1 Impulse (vis) 34
 3 Island (3ed) 297
-1 Jidoor, Aristocratic Capital // Overture (fin) 284
+1 Jidoor, Aristocratic Capital // Overture (fin) 311
+1 Karn, the Great Creator (sld) 253
 1 Kitesail Freebooter (xln) 110
 1 Kitsa, Otterball Elite (blb) 304
 1 Lunar Insight (fdn) 46
 1 Mana Confluence (sld) 1012a
 1 Marauding Blight-Priest (znr) 112
-1 Meteor Golem (sld) 1660
 1 Mindbreak Trap (mar) 11
-1 Mishra's Bauble (mb2) 97
 1 Morphic Pool (trc) 540
+1 Mycosynth Golem (slz) 350
 1 Mystic Sanctuary (eld) 247
 1 Night's Whisper (ema) 100
 1 Noctis, Prince of Lucis (fin) 401
@@ -58,7 +57,7 @@
 1 Phyrexian Metamorph (2xm) 341
 6 Plains (mdd) 292
 1 Polluted Delta (mh3) 224
-1 Prairie Stream (trc) 548
+1 Prairie Stream (msc) 257
 1 Raffine's Tower (snc) 292
 1 Rewrite Regrets (fra) 62
 1 Sai, Master Thopterist (m19) 69
@@ -75,9 +74,10 @@
 7 Swamp (3ed) 300
 1 Swords to Plowshares (ice) 54
 1 Talisman of Dominance (mic) 164
-1 Talisman of Progress (trc) 508
+1 Talisman of Progress (msc) 221
+1 The Mightstone and Weakstone (bro) 238
 1 The Theorist, Jace Beleren (fra) 363
-1 Thopter Foundry (plst) ARB-133
+1 Thopter Foundry (plst) C16-237
 1 Toxic Deluge (2xm) 345
 1 Treno, Dark City (fin) 290
 1 Underground River (wc98) bs362

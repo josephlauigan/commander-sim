@@ -122,11 +122,13 @@ fn test_a_saved_game_comes_back_the_same() {
 
 #[test]
 fn test_hints_change_nothing() {
+    // seed 12: with the 2026-12-20 (later) land swaps seed 11 has no main-phase hint starting with "Look-ahead" in 60 answers
+    // (seeds 12 to 16 all do); the test needs any game that does, not a particular one
     let s = srv!();
     let mut c = s.client();
-    start(&mut c, "karn_reforged", 11, "lookahead", json!({"compare": false}));
+    start(&mut c, "karn_reforged", 12, "lookahead", json!({"compare": false}));
     let with = play_with(&mut c, 60, true);
-    start(&mut c, "karn_reforged", 11, "lookahead", json!({"compare": false}));
+    start(&mut c, "karn_reforged", 12, "lookahead", json!({"compare": false}));
     let without = play_with(&mut c, 60, false);
     assert_eq!(with.seen, without.seen);
     let main: Vec<&Value> = with

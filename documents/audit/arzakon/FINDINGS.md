@@ -15,6 +15,17 @@ The deck's living list of strengths and weaknesses and what was tested.
 ## Strengths and weaknesses
 Not measured (no sim has run on this list). Nothing here is a finding yet.
 
+## 2026-12-20: Ranger-Captain of Eos => Platinum Angel (JD's choice, his own card from the Karn deck; list change only, not simulated by the engine)
+- **Why:** JD's own Platinum Angel left the Karn deck in the Jin rebuild (2026-12-20) and goes to this deck, in place of a proxy.
+- **Out => In:** Ranger-Captain of Eos => Platinum Angel (mana value 3 => 7): a package change, a cheap white creature for a {7} colourless artifact creature. Creatures stay nine.
+- **Job lost (Ranger-Captain of Eos):** an enter search for a creature with mana value 1 or less, which found nothing (the deck has none); sacrifice it, free: opponents can't cast noncreature spells this turn (a fourth Silence-like piece, after Silence, Orim's Chant and Grand Abolisher); and a cheap white creature to sacrifice to Flare of Fortitude (Garth, Academy Rector and Kyodai remain).
+- **Job gained (Platinum Angel):** "You can't lose the game and your opponents can't win the game" while it is on the battlefield: the can't-lose protection Near-Death Experience's one-life plan wants. Limits: {7} (found with Tinker for {2}{U} or Worldly Tutor, since it is a creature card; Tinker's artifact sacrifice needs one); Teferi's Protection phases it out on opponents' turns, so after the pay-down it protects nothing, and the symmetrical-draw weakness in the guide stays; Planar Collapse destroys it; a colourless creature, so no Flare fodder without Leyline of the Guildpact. It completes a Commander Spellbook near-miss, 335-4591: Ad Nauseam with Platinum Angel, infinite card draw (the life Ad Nauseam costs cannot lose us the game); not a win by itself.
+- **Checks:** commander-legal and colourless (fits the five-colour identity); not a Game Changer; the cut was in the current list. Bracket 4 unchanged, guide bracket and Game Changer lines untouched.
+- **Ownership:** Platinum Angel `have` (10e 339, printing carried over); Ranger-Captain of Eos was `proxy` and leaves with no spare record.
+- **Spellbook:** `code/data/spellbook/arzakon.json` was fetched 2026-12-16, before this change, and was not refetched (outward-facing; JD decides); the near-miss above comes from that file.
+- **Engine facts (after the verdict; not a reason for or against):** Platinum Angel is Full. No plan file exists for the deck.
+- **KB:** `cardgen find --name NAME --full` for Platinum Angel and Ranger-Captain of Eos; `cardgen validate`; `cardgen ownership --check`.
+
 ## 2026-12-19: Reflecting Pool => Leyline of the Guildpact, Mox Amber => Relic of Sauron, Gifts Ungiven => Kyodai, Soul of Kamigawa (JD's choice; list change only, not simulated)
 - **Why:** JD moved three of his cards out of the retired Scion deck into this one.
 - **Out => In:** Reflecting Pool => Leyline of the Guildpact (mana value 0 => 4: a land for an enchantment); Mox Amber => Relic of Sauron (0 => 4: a free rock for a four-mana rock); Gifts Ungiven => Kyodai, Soul of Kamigawa (4 => 4: an instant tutor for a flash creature). Lands 30 => 29, enchantments 4 => 5, creatures 8 => 9, instants 28 => 27, tutors 16 => 15; Game Changers 15 => 14 (Gifts Ungiven was one; by the repo's data flags); mana pieces 12 (12).

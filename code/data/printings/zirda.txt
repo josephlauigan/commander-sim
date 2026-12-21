@@ -7,11 +7,9 @@
 1 Beast of Burden (ulg) 122
 1 Belbe's Portal (nem) 127
 1 Big Score (snc) 102
-1 Bonehoard Dracosaur (lci) 134
 1 Breeches, Brazen Plunderer (spg) 6
 1 Bygone Colossus (eoe) 235
 1 Captain Lannery Storm (fca) 38
-1 Castle Embereth (tdc) 347
 1 Chaos Warp (pw24) 7
 1 Clifftop Retreat (fic) 381
 1 Command Tower (drc) 59
@@ -44,12 +42,14 @@
 1 Mind Stone (onc) 137
 18 Mountain (mdd) 298
 1 Mox Amber (brr) 98
+1 Mycosynth Lattice (p23) 3
 1 Path of Ancestry (cmm) 661
 1 Path to Exile (tsr) 299
 4 Plains (mdd) 292
+1 Planar Bridge (2x2) 313
 1 Professional Face-Breaker (trc) 291
 1 Purphoros, Bronze-Blooded (thb) 150
-1 Quicksilver Amulet (m12) 214
+1 Quicksilver Amulet (ulg) 130
 1 Ragavan, Nimble Pilferer (mh2) 315
 1 Rugged Prairie (fic) 417
 1 Sacred Foundry (trk) 295

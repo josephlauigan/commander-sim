@@ -227,24 +227,25 @@ const TO_FIX: &[&str] = &[
     "tymna_esior: Parallax Wave", // Unmodeled: fading and the exile/return abilities are absent, open for JD (not accepted).
     "molecule_man: Helm of Possession", // Unmodeled: the sacrifice/control activation has no person path, open for JD (not accepted).
     "molecule_man: Phyrexian Portal", // Unmodeled: the opponent's piles and search activation are absent; CM-portal (documents/engine-limits.md, accepted by JD 2026-12-12).
-    "karn_reforged: Ugin's Labyrinth", // [deferred] found 2026-12-11 (JD put it in the Karn Reforged list): Partial: its imprint and {T}: return-the-exiled-card ability are unparsed (land utility ignored), so a person is offered no activation; open for JD (not accepted).
     "molecule_man: Kozilek, the Great Distortion", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): Partial: the discard-to-counter ability is unparsed, so a person is offered no activation; open for JD (not accepted).
     "molecule_man: Sensei's Divining Top", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): no person activation in the driven state, as for the Karn Reforged copy below: the rearrange and the {T} draw are the AI's automatic path; open for JD (not accepted).
     "molecule_man: Scroll Rack", // [deferred] found 2026-12-14 (JD put it in the Ulamog list): no person activation in the driven state: the hand-for-top swap is the AI's automatic upkeep path; ticket PA-rack (documents/engine-limits.md, open), now also on the Ulamog deck; open for JD (not accepted).
+    "molecule_man: Ugin's Labyrinth", // [deferred] found 2026-12-20 (JD put it in the Molecule Man list; found 2026-12-11 in the Karn Reforged list): Partial: its imprint and {T}: return-the-exiled-card ability are unparsed (land utility ignored), so a person is offered no activation; open for JD (not accepted).
+    "molecule_man: Hall of Echoes", // found 2026-12-20 (JD put it in the Molecule Man list; engine4-practice in the Karn Reforged list): no person activation in the driven state.
+    "molecule_man: Mutavault", // found 2026-12-20 (JD put it in the Molecule Man list): lands::manland_options retains AI attack/just-played guards; no unrestricted person path.
+    "molecule_man: Dark Depths", // found 2026-12-20 (JD put it in the Molecule Man list): no person activation in the driven state: the {3} ice-counter removal is the AI's hand-written path (impls/t12_windgrace.rs), so a person is offered nothing to make Marit Lage with here yet.
+    "molecule_man: Thespian's Stage", // found 2026-12-20 (JD put it in the Molecule Man list): no person activation in the driven state: the {2}, {T} copy of Dark Depths is the AI's hand-written path (impls/t12_windgrace.rs), so a person is offered nothing to copy with here yet.
     "tymna_esior: Hall of Heliod's Generosity", // found 2026-12-09 (JD put it in the Tymna/Esior list): no person activation in the driven state; cause not investigated, open for JD (not accepted).
-    "karn_reforged: Hall of Echoes",            // engine4-practice: no person activation in the driven state.
+    "karn_reforged: Academy Ruins", // found 2026-12-20 (JD put it in the Jin-Gitaxias list under the karn_reforged key): its {1}{U}, {T} return-an-artifact-to-the-top ability is not offered to a person in the driven state; cause not investigated, open for JD (not accepted).
+    "karn_reforged: Isochron Scepter", // found 2026-12-20 (JD put it in the Jin-Gitaxias list under the karn_reforged key): its {2}, {T} copy-the-exiled-card ability is not offered to a person in the driven state; cause not investigated, open for JD (not accepted).
+    "karn_reforged: Retrofitter Foundry", // found 2026-12-20 (JD put it in the Jin-Gitaxias list under the karn_reforged key): its {3} untap and Servo, Thopter and Construct abilities are not offered to a person in the driven state; cause not investigated, open for JD (not accepted).
     "mikaeus: Sorin, Imperious Bloodlord",        // engine4-practice: no person activation in the driven state.
     "zirda: Sarkhan, Dragonsoul",               // engine4-walkers: no person activation in the driven state.
     "zirda: Belbe's Portal", // found 2026-12-19 (JD put it in the Zirda list): Unmodeled: the {3}, {T} put-onto-the-battlefield ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
-    "zirda: Castle Embereth", // found 2026-12-19 (JD put it in the Zirda list): the {1}{R}{R}, {T} anthem is not offered to a person in the driven state; cause not investigated, open for JD (not accepted).
     "zirda: Fable of the Mirror-Breaker // Reflection of Kiki-Jiki", // found 2026-12-19 (JD put it in the Zirda list): the Reflection's {1}, {T} copy ability is not offered to a person in the driven state (no nonlegendary copy target); cause not investigated, open for JD (not accepted).
     "zirda: Purphoros, Bronze-Blooded", // found 2026-12-19 (JD put it in the Zirda list): Partial: the {2}{R} put-onto-the-battlefield ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
     "zirda: Zirda, the Dawnwaker", // found 2026-12-19 (JD put it in the Zirda list): Partial, body only: the {1}, {T} can't-block ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
-    "karn_reforged: Mutavault", // lands::manland_options retains AI attack/just-played guards; no unrestricted person path.
     "karn_reforged: Sensei's Divining Top", // topdeck only offers the AI-desired draw; rearranging is automatic at upkeep.
-    "karn_reforged: Dark Depths", // no person activation in the driven state: the {3} ice-counter removal is the AI's hand-written path (impls/t12_windgrace.rs), so a person is offered nothing to make Marit Lage with here yet.
-    "karn_reforged: Thespian's Stage", // no person activation in the driven state: the {2}, {T} copy of Dark Depths is the AI's hand-written path (impls/t12_windgrace.rs), so a person is offered nothing to copy with here yet.
-    "karn_reforged: Karn, Living Legacy", // not modelled yet: a stub record with her three loyalty abilities unparsed, so practice mode offers a person none of them until the Karn engine work.
 ];
 
 /// listed by the probe but not a gap, each with why

@@ -93,7 +93,8 @@ fn karns_artifact_only_mana_pays_the_eight_and_the_card_goes_onto_the_battlefiel
     let lev = card(&g, "Cityscape Leveler"); // not in the deck: put it in the library for the search to find
     g.player_mut(P0).library.push(lev);
     // the Eldrazi left the deck in the 2026-12-11 reshuffle: put a Titan (a permanent card) and an instant in the library
-    for n in ["Kozilek, Butcher of Truth", "Kozilek's Command"] {
+    // Wasteland left in the 2026-12-20 Jin-Gitaxias rebuild: put it in the library too
+    for n in ["Kozilek, Butcher of Truth", "Kozilek's Command", "Wasteland"] {
         let c = card(&g, n);
         g.player_mut(P0).library.push(c);
     }
@@ -121,6 +122,8 @@ fn a_land_comes_in_as_a_land_and_a_creature_summoning_sick() {
     let mut g = tbl();
     let b = perm(&mut g, P0, BRIDGE);
     pool(&mut g, P0, &[('C', 8)]);
+    let waste = card(&g, "Wasteland"); // not in the deck since the 2026-12-20 Jin-Gitaxias rebuild: put it in the library
+    g.player_mut(P0).library.push(waste);
     person(&mut g, b, choice("Wasteland"));
     main_phase(&mut g);
     assert!(g.player(P0).lands.iter().any(|&l| card_name(&g, l) == Some("Wasteland")), "a land");

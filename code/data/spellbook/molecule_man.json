@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-14",
+  "fetched": "2026-12-21",
   "deck": "molecule_man",
   "commanders": [
-    "Ulamog, the Infinite Gyre"
+    "Molecule Man"
   ],
-  "request_sha256": "de3e25cd896b3d14f28edfa1ab39dcf5a72b3bc15dd7432e5a25b69b2479ce8e",
+  "request_sha256": "31f868e1892197d74a729e5929dfb86f1011e124b5e20f5012a5b8e2740cfe6d",
   "identity": "C",
   "included": [
     {
@@ -33,7 +33,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 69898
+      "popularity": 70515
     },
     {
       "id": "985-5078-5705",
@@ -66,7 +66,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 28252
+      "popularity": 28714
     },
     {
       "id": "985-2604-5078",
@@ -98,7 +98,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 24529
+      "popularity": 24860
     },
     {
       "id": "5078-5642-5705",
@@ -131,7 +131,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 18082
+      "popularity": 18393
     },
     {
       "id": "2604-5078-5642",
@@ -163,7 +163,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 17152
+      "popularity": 17436
     },
     {
       "id": "2034-2143",
@@ -187,7 +187,7 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1339
+      "popularity": 1347
     }
   ],
   "included_by_changing_commanders": [],
@@ -222,7 +222,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 62359,
+      "popularity": 63037,
       "missing": [
         "Foundry Inspector"
       ]
@@ -251,7 +251,7 @@
       "mana": "{2}",
       "bracket": "R",
       "legal": true,
-      "popularity": 56001,
+      "popularity": 56313,
       "missing": [
         "Rings of Brighthearth"
       ]
@@ -286,7 +286,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 40113,
+      "popularity": 40632,
       "missing": [
         "Cloud Key"
       ]
@@ -321,7 +321,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 26305,
+      "popularity": 26525,
       "missing": [
         "Jhoira's Familiar"
       ]
@@ -356,7 +356,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 14466,
+      "popularity": 14617,
       "missing": [
         "Semblance Anvil"
       ]
@@ -391,7 +391,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 10968,
+      "popularity": 11132,
       "missing": [
         "Foundry Inspector"
       ]
@@ -420,7 +420,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 10365,
+      "popularity": 10422,
       "missing": [
         "Mesmeric Orb"
       ]
@@ -455,7 +455,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 9488,
+      "popularity": 9575,
       "missing": [
         "Helm of Awakening"
       ]
@@ -490,7 +490,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 8262,
+      "popularity": 8399,
       "missing": [
         "Cloud Key"
       ]
@@ -525,7 +525,7 @@
       "mana": "{2}",
       "bracket": "P",
       "legal": true,
-      "popularity": 8129,
+      "popularity": 8175,
       "missing": [
         "Rings of Brighthearth"
       ]
@@ -560,7 +560,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 7481,
+      "popularity": 7600,
       "missing": [
         "Jhoira's Familiar"
       ]
@@ -595,7 +595,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5396,
+      "popularity": 5455,
       "missing": [
         "The Immortal Sun"
       ]
@@ -630,7 +630,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 4324,
+      "popularity": 4379,
       "missing": [
         "Semblance Anvil"
       ]
@@ -659,7 +659,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 4170,
+      "popularity": 4223,
       "missing": [
         "Crackdown Construct"
       ]
@@ -694,7 +694,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2763,
+      "popularity": 2787,
       "missing": [
         "The Immortal Sun"
       ]
@@ -723,7 +723,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1599,
+      "popularity": 1607,
       "missing": [
         "Crackdown Construct"
       ]
@@ -758,7 +758,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1446,
+      "popularity": 1454,
       "missing": [
         "Helm of Awakening"
       ]
@@ -785,7 +785,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 571,
+      "popularity": 575,
       "missing": [
         "Thornbite Staff"
       ]
@@ -821,7 +821,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 364,
+      "popularity": 365,
       "missing": [
         "Thornbite Staff"
       ]
@@ -884,7 +884,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 337,
+      "popularity": 356,
       "missing": [
         "Umbilicus"
       ]
@@ -911,7 +911,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 314,
+      "popularity": 326,
       "missing": [
         "Blood Clock"
       ]
@@ -946,7 +946,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 302,
+      "popularity": 307,
       "missing": [
         "Stone Calendar"
       ]
@@ -981,7 +981,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 280,
+      "popularity": 283,
       "missing": [
         "Thornbite Staff"
       ]
@@ -1008,7 +1008,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 255,
+      "popularity": 260,
       "missing": [
         "Oathkeeper, Takeno's Daisho"
       ]
@@ -1035,7 +1035,7 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 225,
+      "popularity": 228,
       "missing": [
         "Illusionist's Bracers"
       ]
@@ -1070,7 +1070,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 159,
+      "popularity": 160,
       "missing": [
         "Stone Calendar"
       ]
@@ -1132,7 +1132,7 @@
       "mana": "{10} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 39,
+      "popularity": 42,
       "missing": [
         "Obelisk of Undoing"
       ]
@@ -1168,7 +1168,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 36,
+      "popularity": 37,
       "missing": [
         "Omarthis, Ghostfire Initiate"
       ]

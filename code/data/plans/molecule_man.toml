@@ -4,7 +4,7 @@
 # want any engine work"): this file has the win-line rows and nothing else, so the goldfish's "Ready turn" and "Crude best
 # case" lines can register. No [commander], [[prio]], [mulligan], [[wish]] or `engines` rows: the commander timing, the cast
 # priorities and the keep rule stay the generic ones (a deck with no plan file already used them), so the only play a row
-# changes is what the tutors (Planar Portal, Phyrexian Portal, Ring of Three Wishes, Eye of Ugin, Sanctum of Ugin) fetch
+# changes is what the tutors (Planar Portal, Phyrexian Portal, Eye of Ugin, Sanctum of Ugin) fetch
 # while a line piece is missing.
 # NONE of the rows below is a catalogue combo (`combo = ...` names in impls/combos.rs `all()`): the catalogue has no entry
 # for these cards, so every row only COUNTS READINESS (pieces held in hand or on the battlefield); none resolves, and none

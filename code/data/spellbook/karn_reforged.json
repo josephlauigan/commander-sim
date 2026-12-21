@@ -1,14 +1,41 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-14",
+  "fetched": "2026-12-21",
   "deck": "karn_reforged",
   "commanders": [
-    "Karn, Legacy Reforged"
+    "Jin-Gitaxias, Progress Tyrant"
   ],
-  "request_sha256": "1763704b33f1ee0c632968a97548d7f4ee398edf038b2d3b3a9cbb3209d185a5",
-  "identity": "C",
+  "request_sha256": "9fa6d168aa3e551aef39c57b957bae9f371ce559ef57cb0340dc1f8df9cc0fe5",
+  "identity": "U",
   "included": [
+    {
+      "id": "4821-5261",
+      "cards": [
+        {
+          "name": "Dramatic Reversal",
+          "zones": [
+            "E"
+          ]
+        },
+        {
+          "name": "Isochron Scepter",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana nonland permanents you control can produce",
+        "Infinite untap of nonland permanents you control"
+      ],
+      "requires": [],
+      "prerequisites": "Nonland permanents you control can tap to produce at least {3}.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 111215
+    },
     {
       "id": "777-985-5078",
       "cards": [
@@ -39,7 +66,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 62359
+      "popularity": 63037
     },
     {
       "id": "4131-4235",
@@ -65,7 +92,39 @@
       "mana": "{2}",
       "bracket": "R",
       "legal": true,
-      "popularity": 56001
+      "popularity": 56313
+    },
+    {
+      "id": "985-1976-5078",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Etherium Sculptor",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mystic Forge",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 43884
     },
     {
       "id": "985-2604-5078",
@@ -97,31 +156,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 24529
-    },
-    {
-      "id": "3263-5089",
-      "cards": [
-        {
-          "name": "Karn, the Great Creator",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mycosynth Lattice",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 23455
+      "popularity": 24860
     },
     {
       "id": "578-2645",
@@ -151,7 +186,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 12670
+      "popularity": 12835
     },
     {
       "id": "617-4235-4563",
@@ -184,7 +219,59 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 12509
+      "popularity": 12656
+    },
+    {
+      "id": "4131-5149",
+      "cards": [
+        {
+          "name": "Power Artifact",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Basalt Monolith",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "Power Artifact attached to Basalt Monolith.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 11556
+    },
+    {
+      "id": "2585-5149",
+      "cards": [
+        {
+          "name": "Power Artifact",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Grim Monolith",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "Power Artifact attached to Grim Monolith.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 10500
     },
     {
       "id": "578-617-4235",
@@ -217,43 +304,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 9187
-    },
-    {
-      "id": "422-1050-2636-3263",
-      "cards": [
-        {
-          "name": "Nevinyrral's Disk",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Darksteel Forge",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mycosynth Lattice",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Unwinding Clock",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 3777
+      "popularity": 9323
     },
     {
       "id": "3911-4235-4563",
@@ -292,6 +343,68 @@
   "included_by_changing_commanders": [],
   "almost_included": [
     {
+      "id": "513-5034--46",
+      "cards": [
+        {
+          "name": "Hullbreaker Horror",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sol Ring",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [
+        "Permanent Castable for {C}"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 384785,
+      "missing": [
+        "Hullbreaker Horror"
+      ]
+    },
+    {
+      "id": "513-2364--47",
+      "cards": [
+        {
+          "name": "Hullbreaker Horror",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mana Vault",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [
+        "Permanent Castable for {C}{C}"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 81837,
+      "missing": [
+        "Hullbreaker Horror"
+      ]
+    },
+    {
       "id": "4131-4547",
       "cards": [
         {
@@ -315,7 +428,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 69898,
+      "popularity": 70515,
       "missing": [
         "Forsaken Monument"
       ]
@@ -350,9 +463,73 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 40113,
+      "popularity": 40632,
       "missing": [
         "Cloud Key"
+      ]
+    },
+    {
+      "id": "542-5034",
+      "cards": [
+        {
+          "name": "Tidespout Tyrant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sol Ring",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "You control a nontoken permanent that can be cast using {C} or {0}.",
+      "mana": "{1}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 39242,
+      "missing": [
+        "Tidespout Tyrant"
+      ]
+    },
+    {
+      "id": "1976-5078-5243",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Etherium Sculptor",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The Reality Chip",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 29651,
+      "missing": [
+        "The Reality Chip"
       ]
     },
     {
@@ -386,9 +563,38 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 28252,
+      "popularity": 28714,
       "missing": [
         "Glaring Fleshraker"
+      ]
+    },
+    {
+      "id": "4131-5390",
+      "cards": [
+        {
+          "name": "Basalt Monolith",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Forensic Gadgeteer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 27570,
+      "missing": [
+        "Forensic Gadgeteer"
       ]
     },
     {
@@ -421,9 +627,44 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 26305,
+      "popularity": 26525,
       "missing": [
         "Jhoira's Familiar"
+      ]
+    },
+    {
+      "id": "777-5078-5243",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Foundry Inspector",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The Reality Chip",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 23384,
+      "missing": [
+        "The Reality Chip"
       ]
     },
     {
@@ -450,9 +691,44 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 19745,
+      "popularity": 19941,
       "missing": [
         "Cybermen Squadron"
+      ]
+    },
+    {
+      "id": "1976-5078-5741",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Etherium Sculptor",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Crystal Skull, Isu Spyglass",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 17523,
+      "missing": [
+        "Crystal Skull, Isu Spyglass"
       ]
     },
     {
@@ -485,7 +761,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 17152,
+      "popularity": 17436,
       "missing": [
         "Echoes of Eternity"
       ]
@@ -520,9 +796,100 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 14466,
+      "popularity": 14617,
       "missing": [
         "Semblance Anvil"
+      ]
+    },
+    {
+      "id": "777-5078-5741",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Foundry Inspector",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Crystal Skull, Isu Spyglass",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 14408,
+      "missing": [
+        "Crystal Skull, Isu Spyglass"
+      ]
+    },
+    {
+      "id": "542-2364",
+      "cards": [
+        {
+          "name": "Tidespout Tyrant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mana Vault",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "You control a nontoken permanent that can be cast using {C}{C}.",
+      "mana": "{1}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 14163,
+      "missing": [
+        "Tidespout Tyrant"
+      ]
+    },
+    {
+      "id": "542-4009",
+      "cards": [
+        {
+          "name": "Tidespout Tyrant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mox Opal",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control at least three artifacts.\nYou control a nontoken permanent that can be cast using one colored mana.",
+      "mana": "",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 12152,
+      "missing": [
+        "Tidespout Tyrant"
       ]
     },
     {
@@ -555,9 +922,46 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 10968,
+      "popularity": 11132,
       "missing": [
         "Echoes of Eternity"
+      ]
+    },
+    {
+      "id": "985-1170-5078--30",
+      "cards": [
+        {
+          "name": "Displacer Kitten",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mystic Forge",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [
+        "Artifact / Creature with \"{T}: Add Mana\" that can tap upon ETB (Mana Rock)"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 10684,
+      "missing": [
+        "Displacer Kitten"
       ]
     },
     {
@@ -597,9 +1001,36 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 10401,
+      "popularity": 10537,
       "missing": [
         "Forsaken Monument"
+      ]
+    },
+    {
+      "id": "1999-3363",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Master Transmuter",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}{U} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 10531,
+      "missing": [
+        "Master Transmuter"
       ]
     },
     {
@@ -626,39 +1057,9 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 10365,
+      "popularity": 10422,
       "missing": [
         "Mesmeric Orb"
-      ]
-    },
-    {
-      "id": "4740-5089",
-      "cards": [
-        {
-          "name": "Karn, the Great Creator",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Aetherflux Reservoir",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to give Aetherflux Reservoir lifelink.\nYour life total is at least 51.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 10222,
-      "missing": [
-        "Aetherflux Reservoir"
       ]
     },
     {
@@ -691,9 +1092,96 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 9488,
+      "popularity": 9575,
       "missing": [
         "Helm of Awakening"
+      ]
+    },
+    {
+      "id": "542-2585",
+      "cards": [
+        {
+          "name": "Tidespout Tyrant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Grim Monolith",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "You control a nontoken permanent that can be cast using {C} or {0}.",
+      "mana": "{2}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 8910,
+      "missing": [
+        "Tidespout Tyrant"
+      ]
+    },
+    {
+      "id": "4821-5803",
+      "cards": [
+        {
+          "name": "Kitsa, Otterball Elite",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dramatic Reversal",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Kitsa does not have summoning sickness.\nKitsa has power 2 or greater.\nNonland permanents you control can tap to produce at least {2}.",
+      "mana": "{1}{U}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 8479,
+      "missing": [
+        "Kitsa, Otterball Elite"
+      ]
+    },
+    {
+      "id": "5078-5849",
+      "cards": [
+        {
+          "name": "Fortune Teller's Talent",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 8207,
+      "missing": [
+        "Fortune Teller's Talent"
       ]
     },
     {
@@ -726,9 +1214,44 @@
       "mana": "{2}",
       "bracket": "P",
       "legal": true,
-      "popularity": 8129,
+      "popularity": 8175,
       "missing": [
         "Forsaken Monument"
+      ]
+    },
+    {
+      "id": "1976-5078-6766",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Etherium Sculptor",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mm'menon, the Right Hand",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 7858,
+      "missing": [
+        "Mm'menon, the Right Hand"
       ]
     },
     {
@@ -768,9 +1291,181 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 7730,
+      "popularity": 7823,
       "missing": [
         "Forsaken Monument"
+      ]
+    },
+    {
+      "id": "1167-1384",
+      "cards": [
+        {
+          "name": "Mindslaver",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Academy Ruins",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "You control one opponent on each of their turns"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{11}{U} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 7713,
+      "missing": [
+        "Mindslaver"
+      ]
+    },
+    {
+      "id": "3363-4067",
+      "cards": [
+        {
+          "name": "Mind Over Matter",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The One Ring",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite card draw",
+        "Infinite looting",
+        "Near-infinite untap of permanents you control",
+        "Near-infinite mana permanents you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 7614,
+      "missing": [
+        "Mind Over Matter"
+      ]
+    },
+    {
+      "id": "1367-2856-5261",
+      "cards": [
+        {
+          "name": "Nexus of Fate",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Isochron Scepter",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mystical Tutor",
+          "zones": [
+            "E"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite turns"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{7}{U}{U} every turn",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 7580,
+      "missing": [
+        "Nexus of Fate"
+      ]
+    },
+    {
+      "id": "777-5078-6766",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Foundry Inspector",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mm'menon, the Right Hand",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 6676,
+      "missing": [
+        "Mm'menon, the Right Hand"
+      ]
+    },
+    {
+      "id": "1170-1976-3363-5078",
+      "cards": [
+        {
+          "name": "Displacer Kitten",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The One Ring",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Etherium Sculptor",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 6607,
+      "missing": [
+        "Displacer Kitten"
       ]
     },
     {
@@ -814,7 +1509,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5796,
+      "popularity": 5848,
       "missing": [
         "Clock of Omens"
       ]
@@ -849,7 +1544,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5396,
+      "popularity": 5455,
       "missing": [
         "The Immortal Sun"
       ]
@@ -886,7 +1581,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5376,
+      "popularity": 5452,
       "missing": [
         "Chromatic Orrery"
       ]
@@ -925,9 +1620,41 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5249,
+      "popularity": 5295,
       "missing": [
         "Myr Welder"
+      ]
+    },
+    {
+      "id": "3094-4821",
+      "cards": [
+        {
+          "name": "Dramatic Reversal",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Lithoform Engine",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana",
+        "Infinite colorless mana",
+        "Infinite untap of nonland permanents you control",
+        "Infinite mana nonland permanents you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Nonland mana sources that can tap for at least {4} on the battlefield.",
+      "mana": "{4}{U}",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 5089,
+      "missing": [
+        "Lithoform Engine"
       ]
     },
     {
@@ -954,9 +1681,38 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 4884,
+      "popularity": 4944,
       "missing": [
         "Blade of Selves"
+      ]
+    },
+    {
+      "id": "2539-4821",
+      "cards": [
+        {
+          "name": "Twinning Staff",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dramatic Reversal",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana nonland permanents you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Nonland permanents you control can tap to produce at least {4}.",
+      "mana": "{8}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 4789,
+      "missing": [
+        "Twinning Staff"
       ]
     },
     {
@@ -1000,7 +1756,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 4627,
+      "popularity": 4665,
       "missing": [
         "Clock of Omens"
       ]
@@ -1046,9 +1802,50 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 4442,
+      "popularity": 4479,
       "missing": [
         "Clock of Omens"
+      ]
+    },
+    {
+      "id": "777-1170-3363-5078",
+      "cards": [
+        {
+          "name": "Displacer Kitten",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The One Ring",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Foundry Inspector",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 4325,
+      "missing": [
+        "Displacer Kitten"
       ]
     },
     {
@@ -1082,9 +1879,44 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 4219,
+      "popularity": 4309,
       "missing": [
         "The Eternity Elevator"
+      ]
+    },
+    {
+      "id": "985-5078-7692",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Shuri, Wakandan Inventor",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mystic Forge",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 4309,
+      "missing": [
+        "Shuri, Wakandan Inventor"
       ]
     },
     {
@@ -1111,7 +1943,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 4170,
+      "popularity": 4223,
       "missing": [
         "Crackdown Construct"
       ]
@@ -1140,7 +1972,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 4136,
+      "popularity": 4170,
       "missing": [
         "Voltaic Construct"
       ]
@@ -1186,48 +2018,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 3849,
+      "popularity": 3881,
       "missing": [
         "Clock of Omens"
-      ]
-    },
-    {
-      "id": "661-777-3685-4659",
-      "cards": [
-        {
-          "name": "Krark-Clan Ironworks",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Spine of Ish Sah",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Sculpting Steel",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Foundry Inspector",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{2}",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 3651,
-      "missing": [
-        "Krark-Clan Ironworks"
       ]
     },
     {
@@ -1271,9 +2064,44 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 3448,
+      "popularity": 3480,
       "missing": [
         "Clock of Omens"
+      ]
+    },
+    {
+      "id": "1976-5078-7902",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Etherium Sculptor",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Fateful Discovery",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 3453,
+      "missing": [
+        "Fateful Discovery"
       ]
     },
     {
@@ -1310,9 +2138,36 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 3389,
+      "popularity": 3409,
       "missing": [
         "Myr Welder"
+      ]
+    },
+    {
+      "id": "3363-4331",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Drafna, Founder of Lat-Nam",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{5}{U} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 3392,
+      "missing": [
+        "Drafna, Founder of Lat-Nam"
       ]
     },
     {
@@ -1341,22 +2196,51 @@
       "mana": "{5}",
       "bracket": "O",
       "legal": true,
-      "popularity": 3202,
+      "popularity": 3280,
       "missing": [
         "Chrome Dome"
       ]
     },
     {
-      "id": "1978-4131-5089",
+      "id": "985-5078-8176",
       "cards": [
         {
-          "name": "Voltaic Construct",
+          "name": "Sensei's Divining Top",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Karn, the Great Creator",
+          "name": "Geist of Saint Thalia",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mystic Forge",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 2942,
+      "missing": [
+        "Geist of Saint Thalia"
+      ]
+    },
+    {
+      "id": "74-4131",
+      "cards": [
+        {
+          "name": "The Enigma Jewel // Locus of Enlightenment",
           "zones": [
             "B"
           ]
@@ -1374,46 +2258,134 @@
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "E",
+      "bracket": "R",
       "legal": true,
-      "popularity": 3069,
+      "popularity": 2795,
       "missing": [
-        "Voltaic Construct"
+        "The Enigma Jewel // Locus of Enlightenment"
       ]
     },
     {
-      "id": "1766-1978-5089",
+      "id": "479-7100",
       "cards": [
         {
-          "name": "Voltaic Construct",
+          "name": "Triskaidekaphile",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Karn, the Great Creator",
+          "name": "Stroke of Genius",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "You have 13 or fewer cards in hand.",
+      "mana": "{15}{U} at most",
+      "bracket": "C",
+      "legal": true,
+      "popularity": 2776,
+      "missing": [
+        "Triskaidekaphile"
+      ]
+    },
+    {
+      "id": "777-5078-7902",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Foundry Inspector",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Thran Dynamo",
+          "name": "Fateful Discovery",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite colorless mana"
+        "Infinite card draw"
       ],
       "requires": [],
       "prerequisites": "",
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2874,
+      "popularity": 2648,
       "missing": [
-        "Voltaic Construct"
+        "Fateful Discovery"
+      ]
+    },
+    {
+      "id": "3236-4821",
+      "cards": [
+        {
+          "name": "Sigil Tracer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dramatic Reversal",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana nonland permanents you control can produce",
+        "Infinite untap of nonland permanents you control"
+      ],
+      "requires": [],
+      "prerequisites": "You control nonland permanents that can produce {1}{U}.\nYou control an additional Wizard.",
+      "mana": "{2}{U}{U}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 2385,
+      "missing": [
+        "Sigil Tracer"
+      ]
+    },
+    {
+      "id": "876-2904",
+      "cards": [
+        {
+          "name": "Cephalid Illusionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lightning Greaves",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite self-mill"
+      ],
+      "requires": [],
+      "prerequisites": "You control an additional creature.",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 2306,
+      "missing": [
+        "Cephalid Illusionist"
       ]
     },
     {
@@ -1450,118 +2422,79 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2198,
+      "popularity": 2210,
       "missing": [
         "Myr Welder"
       ]
     },
     {
-      "id": "1978-2364-5089",
+      "id": "1976-5078-6666",
       "cards": [
         {
-          "name": "Voltaic Construct",
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Etherium Sculptor",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Karn, the Great Creator",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mana Vault",
+          "name": "Rook Turret",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 1924,
-      "missing": [
-        "Voltaic Construct"
-      ]
-    },
-    {
-      "id": "1978-4563-5089",
-      "cards": [
-        {
-          "name": "Voltaic Construct",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Karn, the Great Creator",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Everflowing Chalice",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
+        "Infinite looting"
       ],
       "requires": [],
       "prerequisites": "",
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1800,
+      "popularity": 2125,
       "missing": [
-        "Voltaic Construct"
+        "Rook Turret"
       ]
     },
     {
-      "id": "132-2364-2645",
+      "id": "777-5078-6666",
       "cards": [
         {
-          "name": "Myr Welder",
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Foundry Inspector",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Mana Vault",
+          "name": "Rook Turret",
           "zones": [
-            "E"
-          ]
-        },
-        {
-          "name": "Staff of Domination",
-          "zones": [
-            "E"
+            "B"
           ]
         }
       ],
       "results": [
-        "Infinite card draw",
-        "Infinite lifegain",
-        "Infinite lifegain triggers",
-        "Infinite mana creatures you control can produce",
-        "Infinite colorless mana"
+        "Infinite looting"
       ],
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "P",
+      "bracket": "E",
       "legal": true,
-      "popularity": 1796,
+      "popularity": 1983,
       "missing": [
-        "Myr Welder"
+        "Rook Turret"
       ]
     },
     {
@@ -1605,9 +2538,48 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 1796,
+      "popularity": 1816,
       "missing": [
         "Clock of Omens"
+      ]
+    },
+    {
+      "id": "132-2364-2645",
+      "cards": [
+        {
+          "name": "Myr Welder",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mana Vault",
+          "zones": [
+            "E"
+          ]
+        },
+        {
+          "name": "Staff of Domination",
+          "zones": [
+            "E"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite mana creatures you control can produce",
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 1801,
+      "missing": [
+        "Myr Welder"
       ]
     },
     {
@@ -1640,7 +2612,7 @@
       "mana": "{10}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1770,
+      "popularity": 1798,
       "missing": [
         "Doubling Cube"
       ]
@@ -1679,48 +2651,45 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1736,
+      "popularity": 1747,
       "missing": [
         "Myr Welder"
       ]
     },
     {
-      "id": "661-2604-3685-4659",
+      "id": "74-617-5034",
       "cards": [
         {
-          "name": "Krark-Clan Ironworks",
+          "name": "Voltaic Key",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Spine of Ish Sah",
+          "name": "The Enigma Jewel // Locus of Enlightenment",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Sculpting Steel",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Ugin, the Ineffable",
+          "name": "Sol Ring",
           "zones": [
             "B"
           ]
         }
       ],
-      "results": [],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite mana artifacts you control can produce"
+      ],
       "requires": [],
       "prerequisites": "",
-      "mana": "{1}",
-      "bracket": "R",
+      "mana": "",
+      "bracket": "E",
       "legal": true,
-      "popularity": 1727,
+      "popularity": 1658,
       "missing": [
-        "Krark-Clan Ironworks"
+        "The Enigma Jewel // Locus of Enlightenment"
       ]
     },
     {
@@ -1747,7 +2716,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1599,
+      "popularity": 1607,
       "missing": [
         "Crackdown Construct"
       ]
@@ -1778,44 +2747,114 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1565,
+      "popularity": 1574,
       "missing": [
         "Umbral Mantle"
       ]
     },
     {
-      "id": "1978-2585-5089",
+      "id": "2604-5078-5243",
       "cards": [
         {
-          "name": "Voltaic Construct",
+          "name": "Sensei's Divining Top",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Karn, the Great Creator",
+          "name": "Ugin, the Ineffable",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Grim Monolith",
+          "name": "The Reality Chip",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite colorless mana"
+        "Infinite card draw"
       ],
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "P",
+      "bracket": "S",
       "legal": true,
-      "popularity": 1446,
+      "popularity": 1511,
       "missing": [
-        "Voltaic Construct"
+        "The Reality Chip"
+      ]
+    },
+    {
+      "id": "2856-3258-5261",
+      "cards": [
+        {
+          "name": "Beacon of Tomorrows",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Isochron Scepter",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mystical Tutor",
+          "zones": [
+            "E"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite turns"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{8}{U}{U} every turn",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 1393,
+      "missing": [
+        "Beacon of Tomorrows"
+      ]
+    },
+    {
+      "id": "1976-4311-5078",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Etherium Sculptor",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Future Sight",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1316,
+      "missing": [
+        "Future Sight"
       ]
     },
     {
@@ -1852,9 +2891,145 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 1303,
+      "popularity": 1304,
       "missing": [
         "Myr Welder"
+      ]
+    },
+    {
+      "id": "2825-4821",
+      "cards": [
+        {
+          "name": "Elite Arcanist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dramatic Reversal",
+          "zones": [
+            "E"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Elite Arcanist does not have summoning sickness.Nonland permanents you control can tap for at least {3}.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1289,
+      "missing": [
+        "Elite Arcanist"
+      ]
+    },
+    {
+      "id": "1766-2495-3094",
+      "cards": [
+        {
+          "name": "Lithoform Engine",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Tezzeret the Seeker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Thran Dynamo",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana artifacts you control can produce",
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1206,
+      "missing": [
+        "Lithoform Engine"
+      ]
+    },
+    {
+      "id": "2364-2495-3094",
+      "cards": [
+        {
+          "name": "Lithoform Engine",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Tezzeret the Seeker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mana Vault",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana artifacts you control can produce",
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 1108,
+      "missing": [
+        "Lithoform Engine"
+      ]
+    },
+    {
+      "id": "1467-2047-4840",
+      "cards": [
+        {
+          "name": "Jin-Gitaxias, Progress Tyrant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mechanized Production",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Myr Battlesphere",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "You have not copied a spell using Jin-Gitaxias this turn.",
+      "mana": "{7}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1078,
+      "missing": [
+        "Mechanized Production"
       ]
     },
     {
@@ -1882,28 +3057,195 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1064,
+      "popularity": 1073,
       "missing": [
         "Cogwork Assembler"
       ]
     },
     {
-      "id": "186-4131-5089",
+      "id": "985-5078-7650",
       "cards": [
         {
-          "name": "Heartstone",
+          "name": "Sensei's Divining Top",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Basalt Monolith",
+          "name": "Bilbo, Thief in the Night",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Karn, the Great Creator",
+          "name": "Mystic Forge",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1017,
+      "missing": [
+        "Bilbo, Thief in the Night"
+      ]
+    },
+    {
+      "id": "777-4311-5078",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Foundry Inspector",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Future Sight",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 997,
+      "missing": [
+        "Future Sight"
+      ]
+    },
+    {
+      "id": "275-1976-5078",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Etherium Sculptor",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Transplant Theorist",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite looting"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 946,
+      "missing": [
+        "Transplant Theorist"
+      ]
+    },
+    {
+      "id": "2341-2495-5034",
+      "cards": [
+        {
+          "name": "Tezzeret the Seeker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The Peregrine Dynamo",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sol Ring",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite mana artifacts you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 939,
+      "missing": [
+        "The Peregrine Dynamo"
+      ]
+    },
+    {
+      "id": "2645-3784",
+      "cards": [
+        {
+          "name": "Vhal, Candlekeep Researcher",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Staff of Domination",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Infinite colorless mana that can't be spent to cast spells from your hand",
+        "Infinite lifegain",
+        "Infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "Vhal has at least five toughness.\nVhal does not have summoning sickness.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 894,
+      "missing": [
+        "Vhal, Candlekeep Researcher"
+      ]
+    },
+    {
+      "id": "74-2585",
+      "cards": [
+        {
+          "name": "The Enigma Jewel // Locus of Enlightenment",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Grim Monolith",
           "zones": [
             "B"
           ]
@@ -1913,13 +3255,13 @@
         "Infinite colorless mana"
       ],
       "requires": [],
-      "prerequisites": "Basalt Monolith does not have summoning sickness.",
-      "mana": "",
-      "bracket": "E",
+      "prerequisites": "",
+      "mana": "{1}",
+      "bracket": "R",
       "legal": true,
-      "popularity": 924,
+      "popularity": 887,
       "missing": [
-        "Heartstone"
+        "The Enigma Jewel // Locus of Enlightenment"
       ]
     },
     {
@@ -1953,9 +3295,114 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 857,
+      "popularity": 873,
       "missing": [
         "Astral Cornucopia"
+      ]
+    },
+    {
+      "id": "2604-5078-5741",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ugin, the Ineffable",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Crystal Skull, Isu Spyglass",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 850,
+      "missing": [
+        "Crystal Skull, Isu Spyglass"
+      ]
+    },
+    {
+      "id": "275-777-5078",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Foundry Inspector",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Transplant Theorist",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite looting"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 816,
+      "missing": [
+        "Transplant Theorist"
+      ]
+    },
+    {
+      "id": "985-4067-5078",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mystic Forge",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mind Over Matter",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite looting"
+      ],
+      "requires": [],
+      "prerequisites": "You control a mana-producing permanent.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 763,
+      "missing": [
+        "Mind Over Matter"
       ]
     },
     {
@@ -1989,65 +3436,354 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 729,
+      "popularity": 742,
       "missing": [
         "Empowered Autogenerator"
       ]
     },
     {
-      "id": "2-3003",
+      "id": "1456-1976-5078",
       "cards": [
         {
-          "name": "Mycosynth Golem",
+          "name": "Sensei's Divining Top",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Ancestral Statue",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You control at least four artifacts.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 722,
-      "missing": [
-        "Ancestral Statue"
-      ]
-    },
-    {
-      "id": "3263-4246",
-      "cards": [
-        {
-          "name": "Null Rod",
+          "name": "Etherium Sculptor",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Mycosynth Lattice",
+          "name": "One with the Multiverse",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Nobody can activate the abilites of any permanent on the battlefield"
+        "Infinite card draw"
       ],
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "R",
+      "bracket": "E",
       "legal": true,
-      "popularity": 476,
+      "popularity": 673,
       "missing": [
-        "Null Rod"
+        "One with the Multiverse"
+      ]
+    },
+    {
+      "id": "74-617-1766",
+      "cards": [
+        {
+          "name": "Voltaic Key",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The Enigma Jewel // Locus of Enlightenment",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Thran Dynamo",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite mana artifacts you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 653,
+      "missing": [
+        "The Enigma Jewel // Locus of Enlightenment"
+      ]
+    },
+    {
+      "id": "74-617-2364",
+      "cards": [
+        {
+          "name": "Voltaic Key",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The Enigma Jewel // Locus of Enlightenment",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mana Vault",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite mana artifacts you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 612,
+      "missing": [
+        "The Enigma Jewel // Locus of Enlightenment"
+      ]
+    },
+    {
+      "id": "74-617-4563",
+      "cards": [
+        {
+          "name": "Voltaic Key",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The Enigma Jewel // Locus of Enlightenment",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Everflowing Chalice",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite mana artifacts you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 562,
+      "missing": [
+        "The Enigma Jewel // Locus of Enlightenment"
+      ]
+    },
+    {
+      "id": "1976-5078-5642",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Echoes of Eternity",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Etherium Sculptor",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 558,
+      "missing": [
+        "Echoes of Eternity"
+      ]
+    },
+    {
+      "id": "777-1456-5078",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Foundry Inspector",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "One with the Multiverse",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 530,
+      "missing": [
+        "One with the Multiverse"
+      ]
+    },
+    {
+      "id": "1976-5078-6650",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Etherium Sculptor",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The Lunar Whale",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "The Lunar Whale has attacked this turn.\n",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 454,
+      "missing": [
+        "The Lunar Whale"
+      ]
+    },
+    {
+      "id": "2604-5078-6766",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ugin, the Ineffable",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mm'menon, the Right Hand",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 445,
+      "missing": [
+        "Mm'menon, the Right Hand"
+      ]
+    },
+    {
+      "id": "2529-3363",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Vedalken Mastermind",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Vedalken Mastermind does not have summoning sickness.",
+      "mana": "{4}{U} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 394,
+      "missing": [
+        "Vedalken Mastermind"
+      ]
+    },
+    {
+      "id": "777-5078-6650",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Foundry Inspector",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The Lunar Whale",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "The Lunar Whale has attacked this turn.\n",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 394,
+      "missing": [
+        "The Lunar Whale"
       ]
     },
     {
@@ -2072,9 +3808,77 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 337,
+      "popularity": 356,
       "missing": [
         "Umbilicus"
+      ]
+    },
+    {
+      "id": "2645-8398",
+      "cards": [
+        {
+          "name": "Ring of Unity",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Staff of Domination",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Infinite colorless mana",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 347,
+      "missing": [
+        "Ring of Unity"
+      ]
+    },
+    {
+      "id": "1661-1976-5078",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Etherium Sculptor",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Magus of the Future",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 329,
+      "missing": [
+        "Magus of the Future"
       ]
     },
     {
@@ -2099,7 +3903,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 314,
+      "popularity": 326,
       "missing": [
         "Blood Clock"
       ]
@@ -2129,9 +3933,36 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 311,
+      "popularity": 315,
       "missing": [
         "Sword of the Paruns"
+      ]
+    },
+    {
+      "id": "3363-5302",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Keeper of the Nine Gales",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Keeper of the Nine Gales does not have summoning sickness.\nYou control at least two other untapped Birds.",
+      "mana": "{4} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 311,
+      "missing": [
+        "Keeper of the Nine Gales"
       ]
     },
     {
@@ -2164,75 +3995,202 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 302,
+      "popularity": 307,
       "missing": [
         "Stone Calendar"
       ]
     },
     {
-      "id": "2645-8398",
+      "id": "378-4821",
       "cards": [
         {
-          "name": "Ring of Unity",
+          "name": "Meletis Charlatan",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Staff of Domination",
+          "name": "Dramatic Reversal",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana nonland permanents you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "You control nonland permanents that can produce {3}{U}.\nMeletis Charlatan does not have summoning sickness.",
+      "mana": "{3}{U}{U}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 301,
+      "missing": [
+        "Meletis Charlatan"
+      ]
+    },
+    {
+      "id": "712-4131",
+      "cards": [
+        {
+          "name": "Wake Thrasher",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Basalt Monolith",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite card draw",
-        "Infinite colorless mana",
-        "Infinite lifegain",
-        "Infinite lifegain triggers",
-        "Infinite mana creatures you control can produce"
+        "Infinitely large creature until end of turn"
       ],
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "R",
+      "bracket": "S",
       "legal": true,
-      "popularity": 281,
+      "popularity": 260,
       "missing": [
-        "Ring of Unity"
+        "Wake Thrasher"
       ]
     },
     {
-      "id": "2636-3263-4787",
+      "id": "2341-2495-4563",
       "cards": [
         {
-          "name": "Kill Switch",
+          "name": "Tezzeret the Seeker",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Mycosynth Lattice",
+          "name": "The Peregrine Dynamo",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Unwinding Clock",
+          "name": "Everflowing Chalice",
           "zones": [
             "B"
           ]
         }
       ],
-      "results": [],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite mana artifacts you control can produce"
+      ],
       "requires": [],
-      "prerequisites": "You control permanents that can tap for at least {2}.",
-      "mana": "{2}",
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 253,
+      "missing": [
+        "The Peregrine Dynamo"
+      ]
+    },
+    {
+      "id": "777-1661-5078",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Foundry Inspector",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Magus of the Future",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 251,
+      "missing": [
+        "Magus of the Future"
+      ]
+    },
+    {
+      "id": "876-2796",
+      "cards": [
+        {
+          "name": "Cephalid Aristocrat",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lightning Greaves",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite self-mill"
+      ],
+      "requires": [],
+      "prerequisites": "You control an additional creature.",
+      "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 252,
+      "popularity": 214,
       "missing": [
-        "Kill Switch"
+        "Cephalid Aristocrat"
+      ]
+    },
+    {
+      "id": "985-3835-5078",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sage of the Beyond",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mystic Forge",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 211,
+      "missing": [
+        "Sage of the Beyond"
       ]
     },
     {
@@ -2266,9 +4224,646 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 202,
+      "popularity": 207,
       "missing": [
         "Nyx Lotus"
+      ]
+    },
+    {
+      "id": "2341-2364-2495",
+      "cards": [
+        {
+          "name": "Tezzeret the Seeker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The Peregrine Dynamo",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mana Vault",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite mana artifacts you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 181,
+      "missing": [
+        "The Peregrine Dynamo"
+      ]
+    },
+    {
+      "id": "1766-2341-2495",
+      "cards": [
+        {
+          "name": "Tezzeret the Seeker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The Peregrine Dynamo",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Thran Dynamo",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite mana artifacts you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 176,
+      "missing": [
+        "The Peregrine Dynamo"
+      ]
+    },
+    {
+      "id": "1456-2604-5078",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ugin, the Ineffable",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "One with the Multiverse",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 175,
+      "missing": [
+        "One with the Multiverse"
+      ]
+    },
+    {
+      "id": "985-5078-7753",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Valeria Richards, Precocious",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mystic Forge",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 174,
+      "missing": [
+        "Valeria Richards, Precocious"
+      ]
+    },
+    {
+      "id": "985-5078-6709",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ballad of the Black Flag",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Mystic Forge",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "Ballad of the Black Flag's fourth chapter ability has triggered this turn\n",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 152,
+      "missing": [
+        "Ballad of the Black Flag"
+      ]
+    },
+    {
+      "id": "2604-4311-5078",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ugin, the Ineffable",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Future Sight",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 149,
+      "missing": [
+        "Future Sight"
+      ]
+    },
+    {
+      "id": "2341-2495-4131",
+      "cards": [
+        {
+          "name": "Tezzeret the Seeker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The Peregrine Dynamo",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Basalt Monolith",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite mana artifacts you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 139,
+      "missing": [
+        "The Peregrine Dynamo"
+      ]
+    },
+    {
+      "id": "3363-4782",
+      "cards": [
+        {
+          "name": "Heidar, Rimewind Master",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The One Ring",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Heidar does not have summoning sickness.\nYou control at least four snow permanents.",
+      "mana": "{6} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 122,
+      "missing": [
+        "Heidar, Rimewind Master"
+      ]
+    },
+    {
+      "id": "2604-5078-7902",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Ugin, the Ineffable",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Fateful Discovery",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 113,
+      "missing": [
+        "Fateful Discovery"
+      ]
+    },
+    {
+      "id": "1976-5078-6089",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Etherium Sculptor",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Skyswimmer Koi",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite looting"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 111,
+      "missing": [
+        "Skyswimmer Koi"
+      ]
+    },
+    {
+      "id": "1363-3363",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Tradewind Rider",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Tradewind Rider does not have summoning sickness.\nYou control at least two other untapped creatures.",
+      "mana": "{4} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 107,
+      "missing": [
+        "Tradewind Rider"
+      ]
+    },
+    {
+      "id": "3363-8186",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Esperzoa",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 106,
+      "missing": [
+        "Esperzoa"
+      ]
+    },
+    {
+      "id": "777-5078-6089",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Foundry Inspector",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Skyswimmer Koi",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite looting"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 101,
+      "missing": [
+        "Skyswimmer Koi"
+      ]
+    },
+    {
+      "id": "985-5078-7010",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Gran-Gran",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mystic Forge",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "There are at least three Lesson cards in your graveyard.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 98,
+      "missing": [
+        "Gran-Gran"
+      ]
+    },
+    {
+      "id": "1111-3363",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Temporal Adept",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Temporal Adept does not have summoning sickness.",
+      "mana": "{4}{U}{U}{U} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 85,
+      "missing": [
+        "Temporal Adept"
+      ]
+    },
+    {
+      "id": "2341-2495-2585",
+      "cards": [
+        {
+          "name": "Tezzeret the Seeker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The Peregrine Dynamo",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Grim Monolith",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite mana artifacts you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 68,
+      "missing": [
+        "The Peregrine Dynamo"
+      ]
+    },
+    {
+      "id": "1976-5078-6918",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Etherium Sculptor",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Madame Web, Clairvoyant",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 55,
+      "missing": [
+        "Madame Web, Clairvoyant"
+      ]
+    },
+    {
+      "id": "275-2604-5078",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Ugin, the Ineffable",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Transplant Theorist",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite looting"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 53,
+      "missing": [
+        "Transplant Theorist"
+      ]
+    },
+    {
+      "id": "777-5078-6918",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Foundry Inspector",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Madame Web, Clairvoyant",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 50,
+      "missing": [
+        "Madame Web, Clairvoyant"
       ]
     },
     {
@@ -2293,9 +4888,384 @@
       "mana": "{10} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 39,
+      "popularity": 42,
       "missing": [
         "Obelisk of Undoing"
+      ]
+    },
+    {
+      "id": "2604-5078-6666",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Ugin, the Ineffable",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rook Turret",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite looting"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 42,
+      "missing": [
+        "Rook Turret"
+      ]
+    },
+    {
+      "id": "3363-4780",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Tolarian Sentinel",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Tolarian Sentinel does not have summoning sickness.\nYou have at least one card in hand.",
+      "mana": "{4}{U} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 38,
+      "missing": [
+        "Tolarian Sentinel"
+      ]
+    },
+    {
+      "id": "3363-3823",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Time Elemental",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Time Elemental does not have summoning sickness.\nThe One Ring does not have an Aura attached.",
+      "mana": "{6}{U}{U} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 32,
+      "missing": [
+        "Time Elemental"
+      ]
+    },
+    {
+      "id": "2604-5078-6650",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ugin, the Ineffable",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The Lunar Whale",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "The Lunar Whale has attacked this turn.\n",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 31,
+      "missing": [
+        "The Lunar Whale"
+      ]
+    },
+    {
+      "id": "3363-8189",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Shi'ar Soldier",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Shi'ar Soldier doesn't have summoning sickness.",
+      "mana": "{4} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 22,
+      "missing": [
+        "Shi'ar Soldier"
+      ]
+    },
+    {
+      "id": "617-4235-5527",
+      "cards": [
+        {
+          "name": "Voltaic Key",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rings of Brighthearth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Five Hundred Year Diary",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite blue mana",
+        "Infinite mana artifacts you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least four Clues.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 22,
+      "missing": [
+        "Five Hundred Year Diary"
+      ]
+    },
+    {
+      "id": "1661-2604-5078",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ugin, the Ineffable",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Magus of the Future",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 19,
+      "missing": [
+        "Magus of the Future"
+      ]
+    },
+    {
+      "id": "306-3363",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Cache Raiders",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 16,
+      "missing": [
+        "Cache Raiders"
+      ]
+    },
+    {
+      "id": "3363-8188",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Salvage Scuttler",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Salvage Scuttler doesn't have summoning sickness and cannot be blocked and killed by an opponent.",
+      "mana": "{4} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 10,
+      "missing": [
+        "Salvage Scuttler"
+      ]
+    },
+    {
+      "id": "578-7500",
+      "cards": [
+        {
+          "name": "Metalworker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ringing Strike Mastery",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "You have at least three artifact cards in hand.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 4,
+      "missing": [
+        "Ringing Strike Mastery"
+      ]
+    },
+    {
+      "id": "2604-5078-6089",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Ugin, the Ineffable",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Skyswimmer Koi",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite looting"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 4,
+      "missing": [
+        "Skyswimmer Koi"
+      ]
+    },
+    {
+      "id": "2604-5078-6918",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ugin, the Ineffable",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Madame Web, Clairvoyant",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 4,
+      "missing": [
+        "Madame Web, Clairvoyant"
       ]
     },
     {
@@ -2383,6 +5353,89 @@
       "popularity": 0,
       "missing": [
         "Time Vault"
+      ]
+    },
+    {
+      "id": "43-5261",
+      "cards": [
+        {
+          "name": "Paradox Engine",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Isochron Scepter",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite copies of cards exiled with Isochron Scepter",
+        "Infinite mana nonland permanents you control can produce",
+        "Infinite untap of nonland permanents you control"
+      ],
+      "requires": [],
+      "prerequisites": "You have an instant card exiled by Isochron Scepter.\nNonland permanents you control can tap to produce at least {2}.",
+      "mana": "",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Paradox Engine"
+      ]
+    },
+    {
+      "id": "1261-2495",
+      "cards": [
+        {
+          "name": "Time Vault",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Tezzeret the Seeker",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite turns"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Time Vault"
+      ]
+    },
+    {
+      "id": "513--62",
+      "cards": [
+        {
+          "name": "Hullbreaker Horror",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Permanent castable for {0} that survives"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 0,
+      "missing": [
+        "Hullbreaker Horror"
       ]
     }
   ]
