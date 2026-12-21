@@ -129,6 +129,7 @@
 # 2026-12-21 (JD, Bracket 3 mana bases; list change only, not simulated by the engine): fetchlands, shocklands, Raffine's Tower and Morphic Pool (all `proxy`) leave the Noctis, Lurrus and Captain Sisay decks for basics and budget duals; the incoming nonbasics (Adarkar Wastes, Choked Estuary, Arcane Sanctum, Fetid Pools, Shineshadow Snarl, Canopy Vista) are `proxy`, PROVISIONAL. Details in each deck's section. No `copies` changes.
 # 2026-12-21 (JD, list PR; list change only, not simulated by the engine): Lurrus, Indulging Patrician and Vault of the Archangel (both `proxy`; no deck now, no spare record) out for Susurian Voidborn and Rogue's Passage (`have`: JD owns both, JD 2026-12-21; no printing lines). No `copies` changes.
 # 2026-12-21 (JD, list PR; list change only, not simulated by the engine): Lurrus, Concealed Courtyard and Silent Clearing (both `proxy`; no deck now, no spare record) out for Temple of Silence and Vivid Meadow (`have`: JD owns both, JD 2026-12-21; no printing lines). No `copies` changes.
+# 2026-12-21 (JD, list PR; list change only, not simulated by the engine): Lurrus, Fetid Heath (`proxy`; no deck now, no spare record) out for Ash Barrens (`have`: JD owns it, JD 2026-12-21; no printing line). No `copies` changes.
 version = 1
 updated = "2026-12-21"
 
@@ -560,6 +561,7 @@ missing = []
 
 
 [deck.lurrus]
+# 2026-12-21 (JD): Fetid Heath (`proxy`) out for Ash Barrens (`have`: JD's copy, no printing line yet).
 # 2026-12-21 (JD): Concealed Courtyard and Silent Clearing (`proxy`) out for Temple of Silence and Vivid Meadow (`have`: JD's copies, no printing lines yet).
 # 2026-12-21 (JD): Indulging Patrician and Vault of the Archangel (`proxy`) out for Susurian Voidborn and Rogue's Passage (`have`: JD's copies, no printing lines yet).
 # 2026-12-21 (JD, Bracket 3 mana bases; list change only, not simulated by the engine): Marsh Flats => Plains, Godless Shrine => Shineshadow Snarl. Both outgoing lands were `proxy` and leave no spare record. Shineshadow Snarl is `proxy`, PROVISIONAL (JD has not said whether JD owns it; no printing line).
@@ -592,6 +594,7 @@ missing = []
 confirmed = "2026-12-19"
 have = [
   "Accursed Marauder",
+  "Ash Barrens",
   "Barad-dûr",
   { card = "Bitter Triumph", copies = 3 },
   "Bojuka Bog",
@@ -667,7 +670,6 @@ proxy = [
   "Dictate of Erebos",
   "Elas il-Kor, Sadistic Pilgrim",
   "Entomb",
-  "Fetid Heath",
   "Shineshadow Snarl",
   "Skullclamp",
   "Swords to Plowshares",

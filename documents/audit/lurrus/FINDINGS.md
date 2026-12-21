@@ -11,6 +11,17 @@ The deck's living list of strengths and weaknesses and what was tested.
 - **Wins:** the Grave Pact or Dictate of Erebos sacrifice lock with an outlet, the drains (Cruel Celebrant, Susurian Voidborn, Elas il-Kor, Syr Konrad, Massacre Wurm), reanimated finishers (Archon of Cruelty, Grave Titan, Butcher of Malakir), Lurrus's lifelink attacks and Rogue's Passage to get a finisher past blockers (Vrock and Torment of Hailfire left on 2026-12-18, Whip of Erebos on 2026-12-20, Indulging Patrician and Vault of the Archangel on 2026-12-21).
 - **Rule 0:** no infinite combo known; the Spellbook file `code/data/spellbook/lurrus.json` was refetched for the Lurrus list on 2026-12-17 (JD's yes): 0 included combos, 35 near-misses; the guide names the completing cards never to add.
 
+## 2026-12-21 (Ash Barrens): Fetid Heath => Ash Barrens (JD's choice; list change only, not simulated by the engine)
+- **Why:** JD owns Ash Barrens and relies on its basic landcycling for colour; Fetid Heath was a proxy (about $0.34). Opus noted Fetid Heath is the better land for a black-heavy deck (it filters to {B}{B} for Grave Pact) and Ash Barrens is fine if owned.
+- **Out => In (land for land):** Fetid Heath => Ash Barrens ({C}; basic landcycling {1}).
+- **Job lost:** a filter land that makes {W}{W}, {W}{B} or {B}{B} with another coloured land; steady sources {B} 24 => 23 (plus Vivid Meadow twice), {W} 16 => 15.
+- **Job gained:** fixing from hand: {1} and a discard find the missing Plains or Swamp (18 basics); a little deck thinning.
+- **Counts:** lands 33 (15 nonbasics, 11 Swamp, 7 Plains); colourless-only lands 1 => 2 (Rogue's Passage, Ash Barrens); Game Changers (2) unchanged.
+- **Checks:** Ash Barrens is colourless, Commander-legal, not a Game Changer; Fetid Heath was in the `lurrus` list on this branch.
+- **Ownership:** Ash Barrens `have` (JD 2026-12-21; no printing line); Fetid Heath was `proxy` and leaves no record.
+- **Engine facts (after the verdict):** Ash Barrens's record is Full (tags `c=C`); whether the AI uses its basic landcycling is not checked here. No engine sim has run on this change.
+- **KB:** `cardgen find --name "Ash Barrens" --full`, `cardgen find --name "Fetid Heath" --full` (data 2026-12-11).
+
 ## 2026-12-21 (last of the day): Concealed Courtyard => Temple of Silence, Silent Clearing => Vivid Meadow (JD's choice; list change only, not simulated by the engine)
 - **Why:** JD owns both incoming lands; both outgoing were proxies (Concealed Courtyard about $1.52, Silent Clearing about $3.99).
 - **Out => In (land for land):** Concealed Courtyard => Temple of Silence (always tapped, scry 1, {W} or {B}); Silent Clearing => Vivid Meadow (always tapped with two charge counters; {T}: {W}, or remove a counter for any colour).
