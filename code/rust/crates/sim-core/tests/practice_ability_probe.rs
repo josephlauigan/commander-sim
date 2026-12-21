@@ -237,7 +237,6 @@ const TO_FIX: &[&str] = &[
     "mikaeus: Sorin, Imperious Bloodlord",        // engine4-practice: no person activation in the driven state.
     "zirda: Sarkhan, Dragonsoul",               // engine4-walkers: no person activation in the driven state.
     "zirda: Belbe's Portal", // found 2026-12-19 (JD put it in the Zirda list): Unmodeled: the {3}, {T} put-onto-the-battlefield ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
-    "zirda: Castle Embereth", // found 2026-12-19 (JD put it in the Zirda list): the {1}{R}{R}, {T} anthem is not offered to a person in the driven state; cause not investigated, open for JD (not accepted).
     "zirda: Fable of the Mirror-Breaker // Reflection of Kiki-Jiki", // found 2026-12-19 (JD put it in the Zirda list): the Reflection's {1}, {T} copy ability is not offered to a person in the driven state (no nonlegendary copy target); cause not investigated, open for JD (not accepted).
     "zirda: Purphoros, Bronze-Blooded", // found 2026-12-19 (JD put it in the Zirda list): Partial: the {2}{R} put-onto-the-battlefield ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
     "zirda: Zirda, the Dawnwaker", // found 2026-12-19 (JD put it in the Zirda list): Partial, body only: the {1}, {T} can't-block ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).

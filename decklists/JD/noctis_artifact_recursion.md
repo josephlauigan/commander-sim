@@ -14,9 +14,9 @@ An Esper (white-blue-black) artifact deck: every artifact is cast once from hand
 >   **a drain on every artifact that enters**. Noctis is in the command zone, so the bottleneck is mana and a stocked graveyard.
 > - **The drain:** Pactdoll Terror (each artifact entering: 1 loss, 1 gain), Marauding Blight-Priest (each life gain: 1 loss),
 >   Imotekh the Stormlord (two Necron Warriors whenever artifact cards leave your graveyard). With all three out, one graveyard cast of
->   Mishra's Bauble is 6 life from each opponent (estimate, not simulated), and Gandalf the White makes each artifact entering trigger Pactdoll Terror twice.
-> - **Two-cast artifacts (10):** Mishra's Bauble, Chromatic Star, Ichor Wellspring, Cryogen Relic, Baleful Strix, Noxious Gearhulk,
->   Phyrexian Metamorph, Meteor Golem, Gold-Forged Thopteryx, Solemn Simulacrum.
+>   Chromatic Star is 6 life from each opponent (estimate, not simulated), and Gandalf the White makes each artifact entering trigger Pactdoll Terror twice.
+> - **Two-cast artifacts (10):** Chromatic Star, Ichor Wellspring, Cryogen Relic, Baleful Strix, Noxious Gearhulk,
+>   Phyrexian Metamorph, Meteor Golem, Gold-Forged Thopteryx, Solemn Simulacrum, Mycosynth Golem.
 > - **Extra routes:** Emry (an artifact from the graveyard with no life cost), Yawgmoth's Will, Emet-Selch (graveyard casts cost {2} less;
 >   an instant or sorcery recast whenever an opponent loses life), Snapcaster Mage, Bösium Strip.
 > - **Wins:** the recast drain, stacked life gain for Blight-Priest, a Yawgmoth's Will turn, Bolas's Citadel sacrificing ten permanents, a big Exsanguinate,
@@ -56,9 +56,9 @@ An Esper (white-blue-black) artifact deck: every artifact is cast once from hand
 - **The {2} discount covers every graveyard route and removes generic mana only**: Noctis's artifact casts, Emry's, Yawgmoth's Will, Snapcaster
   Mage, Forbidden Alchemy's flashback and Bösium Strip's own graveyard cast.
   - From the graveyard through Noctis, plus 3 life: Pactdoll Terror {1}{B}, Imotekh {B}{B}, Noxious Gearhulk {2}{B}{B}, Meteor Golem {5},
-    Phyrexian Metamorph {1}{U/P}, Solemn Simulacrum {2}, Bolas's Citadel {1}{B}{B}{B}, Cryogen Relic {U}.
+    Mycosynth Golem {9} before its affinity, Phyrexian Metamorph {1}{U/P}, Solemn Simulacrum {2}, Bolas's Citadel {1}{B}{B}{B}, Cryogen Relic {U}.
   - Free (plus the 3 life): Sol Ring, Arcane Signet, the Signets and Talismans, Chromatic Star, Ichor Wellspring, Skullclamp.
-  - No generic mana, no discount: Baleful Strix, Gold-Forged Thopteryx, Mishra's Bauble.
+  - No generic mana, no discount: Baleful Strix, Gold-Forged Thopteryx.
   - Bösium Strip's {3} activation is an ability and is not reduced. He reduces Strip's graveyard cast and the instants and sorceries Strip casts.
 - **Every point of life an opponent loses is a recast of an instant or sorcery, once each turn, on any turn.** Sources: Pactdoll Terror,
   Blight-Priest, Sheoldred (2 per card an opponent draws, so their draw step is a recast), Exsanguinate, Bolas's
@@ -72,7 +72,7 @@ An Esper (white-blue-black) artifact deck: every artifact is cast once from hand
 
 ### The packages
 
-65 noncommander spells (22 creatures, 14 other artifacts, 16 instants, 11 sorceries, 1 enchantment, 1 planeswalker) and 34 lands. Eight of the 22 creatures are artifacts, so 22 artifacts in all.
+65 noncommander spells (23 creatures, 13 other artifacts, 16 instants, 11 sorceries, 1 enchantment, 1 planeswalker) and 34 lands. Nine of the 23 creatures are artifacts, so 22 artifacts in all.
 
 - **Drain engine (5): Pactdoll Terror, Imotekh, Marauding Blight-Priest, Sheoldred, Exsanguinate.**
   - **Pactdoll Terror** ({3}{B}, 3/4 artifact creature): whenever it or another artifact you control enters, each opponent loses 1 and you gain 1. Tokens count.
@@ -98,7 +98,6 @@ An Esper (white-blue-black) artifact deck: every artifact is cast once from hand
   - **Kitesail Freebooter** ({1}{B}, 1/2 flier): when it enters, look at an opponent's hand and exile a noncreature, nonland card from it until the Freebooter leaves the battlefield: the counterspell or sweeper you would play around. It is a creature and not an artifact, so one cast; if it dies the card returns.
 - **Recast routes and returns (8): Emry, Emet-Selch, Bösium Strip, Yawgmoth's Will, Snapcaster Mage, Sauron, Unearth, Rewrite Regrets.** See "The recast routes".
 - **Two-cast artifacts (10).** What the second cast does:
-  - **Mishra's Bauble** ({0}): a free artifact entering, twice; the draw comes at the next upkeep. The cheapest drain trigger in the deck.
   - **Cryogen Relic** ({1}{U}): draws on entering and on leaving, and a finality exile still leaves the battlefield: both casts draw twice.
     {1}{U}, sacrifice it (the stun target is optional) to cash in.
   - **Chromatic Star** ({1}) and **Ichor Wellspring** ({2}): the first cast draws (Star when sacrificed, Wellspring on entering and when put into a graveyard); the second only
@@ -111,6 +110,7 @@ An Esper (white-blue-black) artifact deck: every artifact is cast once from hand
   - **Gold-Forged Thopteryx** ({W}{U}, 1/3 flying lifelink): every legendary permanent you control has ward {2} (Noctis, Emet-Selch, Imotekh, Sai, Sheoldred, Sauron, Emry, Kitsa, Alpharael, Barrin, Geist of Saint Thalia, Gandalf the White, The Theorist,
     Bolas's Citadel); its lifelink is a gain.
   - **Solemn Simulacrum** ({4}): a basic land on entering, twice; it draws only when it dies after a hand cast.
+  - **Mycosynth Golem** ({11}, 4/5 artifact creature, affinity for artifacts): costs {1} less for each artifact we control, and every artifact creature spell we cast has affinity for artifacts too, graveyard casts included: Pactdoll Terror, Imotekh, Noxious Gearhulk, Meteor Golem, Phyrexian Metamorph and Solemn Simulacrum get cheaper (Baleful Strix and Gold-Forged Thopteryx have no generic mana to save). With six artifacts out it costs {5} and Noxious Gearhulk {B}{B}; Necron Warriors, Thopters and Treasures all count (arithmetic from the Oracle text, not simulated). It replaced Mishra's Bauble on 2026-12-20: the deck lost its cheapest two-cast artifact (the {0} drain trigger; Sol Ring and Chromatic Star at {1}, or {0} with Emet-Selch, stand in for it) and gained a discount for its artifact creatures.
 - **Mana artifacts (6): Sol Ring, Arcane Signet, Dimir Signet, Talisman of Dominance, Talisman of Progress, Coalition Relic.** Each is an artifact entering
   for Pactdoll and Sai. A second cast is worth its 3 life once an engine piece is out, and with Emet-Selch most of them cost {0}; Sol Ring and Coalition Relic are the best.
 - **Graveyard fill, flow and tutors (11): Entomb, Unmarked Grave, Forbidden Alchemy, Alpharael, Kitsa, Diabolic Tutor, Brainstorm, Impulse, Fact or Fiction, Night's Whisper, Lunar Insight.**
@@ -119,11 +119,11 @@ An Esper (white-blue-black) artifact deck: every artifact is cast once from hand
     **Fact or Fiction**: the pile you do not take is ammunition.
   - **Alpharael** ({1}{U}{B}, 2/3): draw two, then discard two unless you discard an artifact (22 in the deck). **Kitsa, Otterball Elite** ({1}{U}, 1/3 vigilance, prowess, legendary): {T}: draw then discard, which bins an artifact for Noctis; {2}, {T}: copy target instant or sorcery spell you control, only if her power is 3 or greater (she is 1/3 and prowess adds +1/+1 for each noncreature spell cast, so two noncreature spells in a turn, artifacts included, turn it on). A copied Exsanguinate, Toxic Deluge or draw spell is the use.
   - **Brainstorm**, **Impulse**, **Night's Whisper** ({1}{B}: draw two, lose 2) and **Diabolic Tutor** ({2}{B}{B}) find the pieces.
-  - **Lunar Insight** ({2}{U}, sorcery): draw a card for each different mana value among your nonland permanents; a board of Mishra's Bauble, Signets, Sol Ring, Strix, Thopteryx and the engine creatures spans many values (Bauble 0, Sol Ring 1, Signet 2, Sai 3, Pactdoll 4). It is a sorcery, so Emet-Selch can recast it.
+  - **Lunar Insight** ({2}{U}, sorcery): draw a card for each different mana value among your nonland permanents; a board of tokens, Signets, Sol Ring, Strix, Thopteryx and the engine creatures spans many values (Treasure and Thopter tokens 0, Sol Ring 1, Signet 2, Sai 3, Pactdoll 4). It is a sorcery, so Emet-Selch can recast it.
 - **Counters (4): Counterspell, Arcane Denial, An Offer You Can't Refuse, Mindbreak Trap.**
   Offer counters a noncreature spell and gives its controller two Treasures. Mindbreak Trap is free if an opponent cast three or more spells this turn. Snapcaster Mage rebuys one.
 - **Removal and sweepers (9): Swords to Plowshares, Cut Down, Fatal Push, Bitter Triumph, Feed the Swarm, Extinguish the Light, Dismember, Damnation, Toxic Deluge.**
-  - **Fatal Push** reaches mana value 4 once a permanent left under your control this turn: a sacrificed Bauble, Star or Treasure turns it on.
+  - **Fatal Push** reaches mana value 4 once a permanent left under your control this turn: a sacrificed Star or Treasure turns it on.
     **Feed the Swarm** takes a creature or enchantment (Rest in Peace, Sulfuric Vortex, Rhystic Study) for life equal to its mana value. **Swords to Plowshares** is the white card.
   - **Damnation** kills every creature, yours too. **Toxic Deluge** is -X/-X: X of 2 spares Noctis, Imotekh, Pactdoll Terror, Emet-Selch, Sai, Sheoldred, Gearhulk and Meteor
     Golem, and kills Blight-Priest and the Necron Warriors; X of 3 kills Noctis and Imotekh but leaves Sheoldred, Pactdoll, Emet-Selch, Sai and Gearhulk.
@@ -136,11 +136,11 @@ An Esper (white-blue-black) artifact deck: every artifact is cast once from hand
 
 ### The drain, worked through
 
-The estimate below is paper, not simulated. Noctis, Pactdoll Terror, Imotekh and Blight-Priest are out, and Mishra's Bauble is in the graveyard.
+The estimate below is paper, not simulated. Noctis, Pactdoll Terror, Imotekh and Blight-Priest are out, and Chromatic Star is in the graveyard.
 
-- Noctis casts Bauble for {0} and 3 life. The card leaves the graveyard, Imotekh triggers, and two Necron Warriors enter before the Bauble resolves.
+- Noctis casts Chromatic Star for {1} and 3 life ({0} with Emet-Selch out). The card leaves the graveyard, Imotekh triggers, and two Necron Warriors enter before the Star resolves.
 - Three artifacts enter, so Pactdoll triggers three times: each opponent loses 3, you gain 3. Each gain triggers Blight-Priest: each opponent loses 3 more.
-- **6 from each opponent for {0} and 3 life, and the 3 life comes back.** Emet-Selch recasts an instant or sorcery, and with Gandalf the White out each Pactdoll trigger happens twice (estimate: 12 from each opponent).
+- **6 from each opponent for {1} and 3 life, and the 3 life comes back.** Emet-Selch recasts an instant or sorcery, and with Gandalf the White out each Pactdoll trigger happens twice (estimate: 12 from each opponent).
 - Without Imotekh the same cast is 2 from each opponent. Each Foundry activation is 3.
 - A table of three opponents takes it three times over, and every cast with Sai out also makes a Thopter, another artifact entering.
 
@@ -170,14 +170,14 @@ The estimate below is paper, not simulated. Noctis, Pactdoll Terror, Imotekh and
   Cast each artifact from hand when it does its job there, so it is ready for Noctis.
 - **Line 2, stacked life gain.** Stack the gains in one turn: Pactdoll triggers, Noctis lifelink, Sheoldred's draws, the Foundry, Gearhulk's toughness, Exsanguinate. Each gain is a Blight-Priest trigger (1 from each opponent); with Gandalf the White out the Pactdoll gains double.
 - **Line 3, the Yawgmoth's Will turn.** Artifacts in the graveyard, Imotekh and Emet-Selch out: every artifact cast is three entering and costs {2} less and no life. Cheap artifacts first
-  (Bauble, Sol Ring), then Gearhulk or Meteor Golem to clear the way. Hold a counter if the table has open blue mana.
+  (Chromatic Star, Sol Ring), then Gearhulk or Meteor Golem to clear the way. Hold a counter if the table has open blue mana.
 - **Line 4, Bolas's Citadel.** Ten nonland permanents (Necron Warriors, Thopters, Treasures, rocks), tap and sacrifice: 10 from each opponent. Pactdoll sees each token enter.
 - **Line 5, a big Exsanguinate.** Dark mana from rocks and Sol Ring; Emet-Selch recasts it for X minus 2 plus {B}{B} (the loss triggers him, and it can target itself).
 - **The board closes the game:** Noctis, Sheoldred and Gearhulk hit while the sweepers stay in hand. Combat damage is life lost, so every unblocked swing is a recast.
 
 ### Game plan
 
-- **Turns 1-3:** a cheap artifact (Mishra's Bauble, Sol Ring, Strix, a Signet), Geist of Saint Thalia, Kitsa, Kitesail Freebooter, Emry for little with affinity, Thopter Foundry or Sai. Count the {W} source: Noctis needs
+- **Turns 1-3:** a cheap artifact (Sol Ring, Chromatic Star, Strix, a Signet), Geist of Saint Thalia, Kitsa, Kitesail Freebooter, Emry for little with affinity, Thopter Foundry or Sai. Count the {W} source: Noctis needs
   all three colours.
 - **Turns 4-6:** Noctis once the mana allows, or Pactdoll Terror and Blight-Priest first when the table is passive. Then Imotekh, Emet-Selch, Sheoldred. Hold {U}{U} for a counter
   on the turn that matters.
@@ -200,12 +200,12 @@ The first mulligan is free, then London. A hand does not need Noctis: four mana 
 - **6 or 5 cards:** 2-4 lands with a {B} source, and two plays that cost 3 or less. **4 cards:** keep.
 - ❌ **Ship:** no {B} source; only five- and six-drops; a hand of counters with no plays.
 - **Bottom first:** Meteor Golem, Bolas's Citadel, Noxious Gearhulk, Damnation, Diabolic Tutor, and the reactive blue cards when the hand has no engine.
-- **Early plays that start the graveyard:** Mishra's Bauble, Chromatic Star, Emry, Brainstorm, Alpharael, Kitsa, Entomb.
+- **Early plays that start the graveyard:** Chromatic Star, Emry, Brainstorm, Alpharael, Kitsa, Entomb.
 
 Sample hands:
 
-- ✅ **Keep:** Raffine's Tower, Swamp, Island, Sol Ring, Mishra's Bauble, Baleful Strix, Pactdoll Terror. Tower turn 1, Sol Ring and Bauble turn 2, Pactdoll turn 3, Strix turn 4.
-- ✅ **Keep:** Hallowed Fountain, Swamp, Plains, Dimir Signet, Sai, Thopter Foundry, Mishra's Bauble. Signet turn 2, Sai and Bauble turn 3 for a Thopter.
+- ✅ **Keep:** Raffine's Tower, Swamp, Island, Sol Ring, Chromatic Star, Baleful Strix, Pactdoll Terror. Tower turn 1, Sol Ring and Star turn 2, Pactdoll turn 3, Strix turn 4.
+- ✅ **Keep:** Hallowed Fountain, Swamp, Plains, Dimir Signet, Sai, Thopter Foundry, Chromatic Star. Signet turn 2, Sai and Star turn 3 for a Thopter.
 - ✅ **Keep:** Command Tower, Swamp, Island, Emry, Cryogen Relic, Brainstorm, Entomb. Relic, then Emry with affinity.
 - ❌ **Ship:** Island, Island, Plains, Bolas's Citadel, Meteor Golem, Noxious Gearhulk, Damnation. Nothing before turn 4.
 - ❌ **Ship:** Plains, Island, Arcane Denial, Counterspell, Fact or Fiction, Snapcaster Mage, Mindbreak Trap. No {B} source and no plays.
@@ -231,7 +231,7 @@ Sample hands:
   - Counter it (Arcane Denial, Mindbreak Trap), or answer it (Feed the Swarm, Meteor Golem, Swords for a creature).
   - Under Dauthi Voidwalker our dying cards are exiled with void counters for its controller: keep the sacrifices to tokens.
   - In response to a graveyard exile, make an opponent lose life (a Pactdoll or Blight-Priest trigger, an instant-speed drain) so Emet-Selch recasts the best instant or sorcery first.
-- **Artifact hate** (Null Rod, Stony Silence, Collector Ouphe): the rocks, Foundry, Skullclamp, Strip and Mishra's Bauble stop. Pactdoll, Imotekh and the creatures still work; answer it with Meteor Golem or Gearhulk.
+- **Artifact hate** (Null Rod, Stony Silence, Collector Ouphe): the rocks, Foundry, Skullclamp, Strip and Chromatic Star stop. Pactdoll, Imotekh and the creatures still work; answer it with Meteor Golem or Gearhulk.
 - **Counters:** cast Noctis and the engine creatures with a counter's mana up; Snapcaster Mage rebuys one, and Arcane Denial protects Yawgmoth's Will.
 - **Tergrid** (a God whose controller takes any permanent card you sacrifice or discard): discard instants and sorceries, never an artifact to Alpharael or Kitsa; sacrifice tokens
   or finality artifacts (exiled, so nothing to take).
@@ -314,9 +314,9 @@ Engines to name at Rule 0:
 
 **Lands (34).** Command Tower, Drowned Catacomb, Glacial Fortress, Hallowed Fountain, Jidoor Aristocratic Capital // Overture, Mana Confluence, Morphic Pool, Mystic Sanctuary, Path of Ancestry, Polluted Delta, Prairie Stream, Raffine's Tower, Scalding Tarn, Spire of Industry, Sunken Hollow, Treno Dark City, Underground River, Watery Grave, 3 Island, 7 Swamp, 6 Plains
 
-**Creatures (22).** Alpharael Dreaming Acolyte, Baleful Strix, Barrin Master Wizard, Clone, Emet-Selch of the Third Seat, Emry Lurker of the Loch, Gandalf the White, Geist of Saint Thalia, Gold-Forged Thopteryx, Imotekh the Stormlord, Kitesail Freebooter, Kitsa Otterball Elite, Marauding Blight-Priest, Meteor Golem, Noxious Gearhulk, Pactdoll Terror, Phyrexian Metamorph, Sai Master Thopterist, Sauron the Necromancer, Sheoldred the Apocalypse, Snapcaster Mage, Solemn Simulacrum
+**Creatures (23).** Alpharael Dreaming Acolyte, Baleful Strix, Barrin Master Wizard, Clone, Emet-Selch of the Third Seat, Emry Lurker of the Loch, Gandalf the White, Geist of Saint Thalia, Gold-Forged Thopteryx, Imotekh the Stormlord, Kitesail Freebooter, Kitsa Otterball Elite, Marauding Blight-Priest, Meteor Golem, Mycosynth Golem, Noxious Gearhulk, Pactdoll Terror, Phyrexian Metamorph, Sai Master Thopterist, Sauron the Necromancer, Sheoldred the Apocalypse, Snapcaster Mage, Solemn Simulacrum
 
-**Artifacts (14).** Arcane Signet, Bolas's Citadel, Bösium Strip, Chromatic Star, Coalition Relic, Cryogen Relic, Dimir Signet, Ichor Wellspring, Mishra's Bauble, Skullclamp, Sol Ring, Talisman of Dominance, Talisman of Progress, Thopter Foundry
+**Artifacts (13).** Arcane Signet, Bolas's Citadel, Bösium Strip, Chromatic Star, Coalition Relic, Cryogen Relic, Dimir Signet, Ichor Wellspring, Skullclamp, Sol Ring, Talisman of Dominance, Talisman of Progress, Thopter Foundry
 
 **Sorceries (11).** Damnation, Diabolic Tutor, Exsanguinate, Feed the Swarm, Lunar Insight, Night's Whisper, Rewrite Regrets, Toxic Deluge, Unearth, Unmarked Grave, Yawgmoth's Will
 
@@ -377,8 +377,8 @@ Engines to name at Rule 0:
 1 Marauding Blight-Priest
 1 Meteor Golem
 1 Mindbreak Trap
-1 Mishra's Bauble
 1 Morphic Pool
+1 Mycosynth Golem
 1 Mystic Sanctuary
 1 Night's Whisper
 1 Noctis, Prince of Lucis

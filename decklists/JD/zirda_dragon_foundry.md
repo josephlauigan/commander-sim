@@ -1,6 +1,6 @@
 # Zirda, the Dawnwaker — Dragon Foundry (Bracket 4)
 
-A red-white Bracket 4 deck built on Zirda, the Dawnwaker: activated abilities cost {2} less, so the cheat and copy pieces (Sneak Attack, Quicksilver Amulet, Belbe's Portal, Purphoros, The Fire Crystal, Helm of the Host, Kiki-Jiki) put 15 Dragons in play with haste and copy them. Zirda's {1}, {T} makes a blocker unable to block.
+A red-white Bracket 4 deck built on Zirda, the Dawnwaker: activated abilities cost {2} less, so the cheat and copy pieces (Sneak Attack, Quicksilver Amulet, Belbe's Portal, Purphoros, The Fire Crystal, Helm of the Host, Kiki-Jiki) put 14 Dragons in play with haste and copy them. Zirda's {1}, {T} makes a blocker unable to block.
 
 ---
 
@@ -10,11 +10,12 @@ A red-white Bracket 4 deck built on Zirda, the Dawnwaker: activated abilities co
 > - **Bracket:** 4, against Tiers 4 and 5. Four Game Changers: Gamble, Jeska's Will, Enlightened Tutor, Teferi's Protection.
 > - **The plan:** Dragon Foundry. Cheat Dragons in (Sneak Attack, Quicksilver Amulet, Belbe's Portal, Purphoros, Triple Triad) and copy them with haste (The Fire Crystal, Helm of the Host, Kiki-Jiki, Fable's Reflection); Zirda's can't-block ability lets them connect.
 > - **Backup:** Pirate's Hoard (Ragavan, Breeches, Captain Lannery Storm, Professional Face-Breaker, Grenzo and the Treasure makers, paid off by Hellkite Tyrant and Draconic Visitor).
+> - **Tutor and Tyrant line (since 2026-12-20):** Planar Bridge ({8}, {6} with Zirda: any permanent card onto the battlefield, every turn it untaps) and Mycosynth Lattice (every permanent is an artifact, so Hellkite Tyrant's hit takes all of a player's permanents and its 20-artifact win counts lands too).
 > - **Wins:** hasty Dragons in combat; Kiki-Jiki (or Fable's Reflection) with Zealous Conscripts; extra combats (Aggravated Assault, Seize the Day); Dragon burn (Scourge of Valkas, Terror of the Peaks, Glorybringer, Lathliss, Sarkhan).
 > - ⚠️ **Weak to:**
 >   - wipes (Teferi's Protection and Lightning Greaves are the only protection);
 >   - artifact hate on the cheat pieces (Quicksilver Amulet, Belbe's Portal, Helm of the Host, The Fire Crystal);
->   - a slow start: five mana by turn 4 in about 44% of no-mulligan draws (a rough paper count, not a sim result).
+>   - a slow start: five mana by turn 4 in about 44% of no-mulligan draws (a rough paper count, not a sim result, made with 35 lands before the 2026-12-20 swaps and not redone for 34).
 
 ---
 
@@ -33,9 +34,14 @@ A red-white Bracket 4 deck built on Zirda, the Dawnwaker: activated abilities co
 - **Dragon Foundry (main).**
   - **Cheat:** Sneak Attack ({R}), Quicksilver Amulet, Belbe's Portal (names Dragon), Purphoros ({2}{R}, puts in a red or artifact creature), Triple Triad (free cards from each upkeep).
   - **Copy with haste:** The Fire Crystal (also gives haste), Helm of the Host, Kiki-Jiki, Fable of the Mirror-Breaker (Reflection of Kiki-Jiki).
-  - **Dragons (15):** Smaug the Magnificent, Hellkite Tyrant, Glorybringer, Thundermaw Hellkite, Atsushi, Scourge of Valkas, Lathliss, Manaform Hellkite, Draconic Visitor, Summon: Bahamut, Teeka's Dragon, Scion of Draco, Goldspan Dragon, Terror of the Peaks, Bonehoard Dracosaur.
+  - **Dragons (14):** Smaug the Magnificent, Hellkite Tyrant, Glorybringer, Thundermaw Hellkite, Atsushi, Scourge of Valkas, Lathliss, Manaform Hellkite, Draconic Visitor, Summon: Bahamut, Teeka's Dragon, Scion of Draco, Goldspan Dragon, Terror of the Peaks.
   - **Cost reducers:** Urza's Incubator (Dragons), Dragonspeaker Shaman, The Fire Crystal (red spells).
-- **Pirate's Hoard (backup).** Ragavan, Breeches, Captain Lannery Storm, Professional Face-Breaker and Grenzo. Treasure makers: Smaug, Goldspan Dragon, Big Score, Unexpected Windfall, Jeska's Will, Atsushi, Bonehoard Dracosaur, Fable. Payoffs: Hellkite Tyrant (20 artifacts wins) and Draconic Visitor (artifact tokens become 5/5 Dragons).
+- **Pirate's Hoard (backup).** Ragavan, Breeches, Captain Lannery Storm, Professional Face-Breaker and Grenzo. Treasure makers: Smaug, Goldspan Dragon, Big Score, Unexpected Windfall, Jeska's Will, Atsushi, Fable. Payoffs: Hellkite Tyrant (20 artifacts wins) and Draconic Visitor (artifact tokens become 5/5 Dragons).
+- **Planar Bridge (repeatable tutor, since 2026-12-20).** Planar Bridge ({6}) is a legendary artifact: {8}, {T}: search your library for a permanent card, put it onto the battlefield, then shuffle. With Zirda out the activation costs {6} (the discount never goes below one mana). The card is put in, not cast: no counterspell and no cast trigger, but a creature comes in without haste (Sneak Attack and Purphoros give haste), and it can be a Dragon, a copy piece (The Fire Crystal, Helm of the Host, Kiki-Jiki), Sneak Attack, Mycosynth Lattice or a land. It took the slot of Bonehoard Dracosaur (a 5/5 flying first strike Dragon that exiled two cards each upkeep to play, with a Treasure or a 3/1 Dinosaur): the deck traded a Dragon and a Treasure maker for a way to find the piece it is missing.
+- **Mycosynth Lattice (Hellkite Tyrant line, since 2026-12-20).** Mycosynth Lattice ({6} artifact): all permanents are artifacts in addition to their other types, all cards not on the battlefield, spells and permanents are colourless, and players may spend mana as though it were mana of any colour.
+  - **With Hellkite Tyrant:** every permanent is an artifact, lands included, so the Tyrant's combat damage takes all of that player's permanents (not only their artifacts), and its upkeep win counts all of our permanents: twenty permanents, lands included, win the game.
+  - **Mana:** any colour pays any cost, so the 18 Mountain and 4 Plains fix each other for Zirda, Enlightened Tutor and the white spells.
+  - **What it turns off (Oracle text, not simulated):** our permanents are colourless, so Mox Amber (it adds a colour among our legendary creatures and planeswalkers) adds nothing and Purphoros can put in only an artifact creature card (Beast of Burden, Bygone Colossus, Scion of Draco): cards outside the battlefield are colourless, so no card in hand is a red creature card. Abrade and Vandalblast can target any permanent, since every permanent is an artifact; **never overload Vandalblast while Lattice is out** (it would destroy every permanent an opponent controls, lands included: mass land denial, which Bracket 4 does not allow).
 - **Combo finish.** Kiki-Jiki (or Fable's Reflection) with Zealous Conscripts; extra combats with Aggravated Assault and Seize the Day.
 - **Dragon burn.** Scourge of Valkas, Terror of the Peaks, Glorybringer, Lathliss, Sarkhan, Dragonsoul.
 - **Mana and tutors.** Sol Ring, Arcane Signet, Mind Stone, Fellwar Stone, Talisman of Conviction, Thran Dynamo, Mox Amber; Gamble and Enlightened Tutor.
@@ -47,15 +53,15 @@ A red-white Bracket 4 deck built on Zirda, the Dawnwaker: activated abilities co
 - **Kiki-Jiki and Zealous Conscripts:** each copy of Conscripts takes control of Kiki-Jiki and untaps it, so the copies are unlimited and have haste.
 - **Extra combats:** Aggravated Assault ({1}{R}{R} with Zirda) untaps every creature and adds a combat; Seize the Day untaps one creature and adds a combat (flashback {2}{R}).
 - **Enters damage:** Scourge of Valkas deals X damage (X is the number of Dragons you control) when it or another Dragon enters; Terror of the Peaks deals damage equal to the power of each other creature that enters under your control.
-- **Hellkite Tyrant:** gains control of a player's artifacts on combat damage, and wins at 20 artifacts.
+- **Hellkite Tyrant:** gains control of a player's artifacts on combat damage, and wins at 20 artifacts. With Mycosynth Lattice out both count every permanent, lands included.
 
 ---
 
 ## Mana
 
-35 land slots: Path of Ancestry, Exotic Orchard, Minas Tirith, Clifftop Retreat, Command Tower, Sacred Foundry, Rugged Prairie, Battlefield Forge, Inspiring Vantage, Arid Mesa, Furycalm Snarl, Castle Embereth, War Room, 18 Mountain and 4 Plains.
+34 land slots: Path of Ancestry, Exotic Orchard, Minas Tirith, Clifftop Retreat, Command Tower, Sacred Foundry, Rugged Prairie, Battlefield Forge, Inspiring Vantage, Arid Mesa, Furycalm Snarl, War Room, 18 Mountain and 4 Plains (Castle Embereth left on 2026-12-20 for Mycosynth Lattice).
 
-- **Red is the main colour:** 18 Mountain and 4 Plains are 22 of the 35 slots. Zirda's cost is hybrid (either colour pays it); white is for Enlightened Tutor, Swords to Plowshares, Path to Exile, Teferi's Protection and Yoshimaru.
+- **Red is the main colour:** 18 Mountain and 4 Plains are 22 of the 34 slots. Zirda's cost is hybrid (either colour pays it); white is for Enlightened Tutor, Swords to Plowshares, Path to Exile, Teferi's Protection and Yoshimaru.
 - **Rocks (7):** Sol Ring, Arcane Signet, Mind Stone, Fellwar Stone, Talisman of Conviction, Thran Dynamo, Mox Amber.
 
 ---
@@ -66,6 +72,8 @@ Bracket 4. Tell the table before the game:
 
 - **Four Game Changers** (Gamble, Jeska's Will, Enlightened Tutor, Teferi's Protection) and two tutors (Gamble, Enlightened Tutor).
 - **Kiki-Jiki (or Fable's Reflection) with Zealous Conscripts** is an infinite line: the copy of Conscripts takes control of Kiki-Jiki and untaps it, and Kiki-Jiki copies Conscripts again.
+- **Planar Bridge** is a third tutor (permanent cards only, onto the battlefield, {6} with Zirda each turn it untaps); it is not a Game Changer.
+- **Mycosynth Lattice with Hellkite Tyrant** is a two-card win line (twenty permanents, lands included, at our upkeep, or the Tyrant's hit taking a player's whole board): say so at the table. Commander Spellbook's 2026-12-20 file (fetched before Lattice joined the list, so not refetched) lists it as a near-miss that Lattice completes: Lattice with Hellkite Tyrant (523-3263: gain control of all permanents an opponent controls on each of your turns; win at the next upkeep) and Lattice with Vandalblast (2552-3263). Never overload Vandalblast while Lattice is out.
 - **No extra turns, no mass land destruction.**
 
 ---
@@ -74,11 +82,11 @@ Bracket 4. Tell the table before the game:
 
 **Commander (1).** Zirda, the Dawnwaker
 
-**Lands (35).** Arid Mesa, Battlefield Forge, Castle Embereth, Clifftop Retreat, Command Tower, Exotic Orchard, Furycalm Snarl, Inspiring Vantage, Minas Tirith, Path of Ancestry, Rugged Prairie, Sacred Foundry, War Room, 18 Mountain, 4 Plains
+**Lands (34).** Arid Mesa, Battlefield Forge, Clifftop Retreat, Command Tower, Exotic Orchard, Furycalm Snarl, Inspiring Vantage, Minas Tirith, Path of Ancestry, Rugged Prairie, Sacred Foundry, War Room, 18 Mountain, 4 Plains
 
-**Creatures (29, five of them artifact creatures and one an enchantment creature).** Atsushi, the Blazing Sky, Beast of Burden, Bonehoard Dracosaur, Breeches, Brazen Plunderer, Bygone Colossus, Captain Lannery Storm, Draconic Visitor, Dragon's Rage Channeler, Dragonlord's Servant, Dragonspeaker Shaman, Glorybringer, Goldspan Dragon, Grenzo, Havoc Raiser, Hellkite Tyrant, Kiki-Jiki, Mirror Breaker, Lathliss, Dragon Queen, Manaform Hellkite, Professional Face-Breaker, Ragavan, Nimble Pilferer, Scion of Draco, Scourge of Valkas, Smaug the Magnificent, Summon: Bahamut, Teeka's Dragon, Terror of the Peaks, Thundermaw Hellkite, Yoshimaru, Ever Faithful, Young Pyromancer, Zealous Conscripts
+**Creatures (28, five of them artifact creatures and one an enchantment creature).** Atsushi, the Blazing Sky, Beast of Burden, Breeches, Brazen Plunderer, Bygone Colossus, Captain Lannery Storm, Draconic Visitor, Dragon's Rage Channeler, Dragonlord's Servant, Dragonspeaker Shaman, Glorybringer, Goldspan Dragon, Grenzo, Havoc Raiser, Hellkite Tyrant, Kiki-Jiki, Mirror Breaker, Lathliss, Dragon Queen, Manaform Hellkite, Professional Face-Breaker, Ragavan, Nimble Pilferer, Scion of Draco, Scourge of Valkas, Smaug the Magnificent, Summon: Bahamut, Teeka's Dragon, Terror of the Peaks, Thundermaw Hellkite, Yoshimaru, Ever Faithful, Young Pyromancer, Zealous Conscripts
 
-**Artifacts (14).** Arcane Signet, Belbe's Portal, Dragon's Hoard, Fellwar Stone, Helm of the Host, Lightning Greaves, Mind Stone, Mox Amber, Quicksilver Amulet, Sol Ring, Talisman of Conviction, The Fire Crystal, Thran Dynamo, Urza's Incubator
+**Artifacts (16).** Arcane Signet, Belbe's Portal, Dragon's Hoard, Fellwar Stone, Helm of the Host, Lightning Greaves, Mind Stone, Mox Amber, Mycosynth Lattice, Planar Bridge, Quicksilver Amulet, Sol Ring, Talisman of Conviction, The Fire Crystal, Thran Dynamo, Urza's Incubator
 
 **Enchantments (6, Purphoros is an enchantment creature).** Aggravated Assault, Dragon Tempest, Fable of the Mirror-Breaker // Reflection of Kiki-Jiki, Purphoros, Bronze-Blooded, Sneak Attack, Triple Triad
 
@@ -100,11 +108,9 @@ Bracket 4. Tell the table before the game:
 1 Beast of Burden
 1 Belbe's Portal
 1 Big Score
-1 Bonehoard Dracosaur
 1 Breeches, Brazen Plunderer
 1 Bygone Colossus
 1 Captain Lannery Storm
-1 Castle Embereth
 1 Chaos Warp
 1 Clifftop Retreat
 1 Command Tower
@@ -136,8 +142,10 @@ Bracket 4. Tell the table before the game:
 1 Minas Tirith
 1 Mind Stone
 1 Mox Amber
+1 Mycosynth Lattice
 1 Path of Ancestry
 1 Path to Exile
+1 Planar Bridge
 1 Professional Face-Breaker
 1 Purphoros, Bronze-Blooded
 1 Quicksilver Amulet

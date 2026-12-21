@@ -162,7 +162,7 @@ fn karn_upkeep_counter_should_include_data_key_constructs() {
 }
 
 #[test]
-#[ignore = "the 2026-12-20 Jin-Gitaxias rebuild removed Mycosynth Golem and its sequencing row from the karn_reforged deck and plan; re-pin it where the Golem row next lives (open for JD)"]
+#[ignore = "the 2026-12-20 Jin-Gitaxias rebuild removed Mycosynth Golem and its sequencing row (prio 84, set golem_followups) from the karn_reforged deck and plan; the Golem now lives in the noctis deck, whose plan file is deliberately row-free (no sim has run on it), so re-pin this test when JD or a Noctis sim asks for a Golem row there (open for JD)"]
 fn g10_sequencing_row_covers_every_artifact_creature_in_the_current_deck() {
     let mut g = tbl();
     let golem = card(&g, GOLEM);

@@ -47,8 +47,8 @@
 1 Marauding Blight-Priest (znr) 112
 1 Meteor Golem (sld) 1660
 1 Mindbreak Trap (mar) 11
-1 Mishra's Bauble (mb2) 97
 1 Morphic Pool (trc) 540
+1 Mycosynth Golem (slz) 350
 1 Mystic Sanctuary (eld) 247
 1 Night's Whisper (ema) 100
 1 Noctis, Prince of Lucis (fin) 401
