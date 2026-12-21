@@ -83,7 +83,6 @@
 1 Test of Endurance (jud) 29
 1 The Cruelty of Gix (dmu) 87
 1 The Eldest Reborn (dom) 90
-1 The One Ring (ltr) 451
 1 The Queen of Dale (hob) 217
 1 The Restoration of Eiganjo // Architect of Restoration (neo) 34
 1 Three Blind Mice (woe) 35
