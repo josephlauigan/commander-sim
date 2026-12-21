@@ -13,7 +13,7 @@ A white-black Bracket 3 deck that makes the table sacrifice its creatures, one b
 > - **The lock:** Grave Pact, Dictate of Erebos, Butcher of Malakir and Tergrid, with five outlets (Warren Soultrader, Ashnod's Altar, Priest of Forgotten Gods, Woe Strider, Cartel Aristocrat) and bodies from Lurrus, Ophiomancer and Accursed Marauder.
 > - **Reanimation (5):** Animate Dead, Reanimate, Victimize, Phyrexian Delver and Liliana the Repentant's exhaust, set up by Entomb and Final Parting and aimed at Archon of Cruelty, Grave Titan, Massacre Wurm and Butcher of Malakir.
 > - **Answers (11):** spot removal (6) Swords to Plowshares, Bitter Triumph, Infernal Grasp, Anguished Unmaking, Vindicate, Feed the Swarm; sweepers (3) Toxic Deluge, Massacre Wurm, Martyr's Cry; steal (1) Ritual of the Machine; a repeatable artifact and enchantment answer (1) Cathar Commando. No counterspells.
-> - **Wins:** the sacrifice lock, reanimated finishers, the drains (Cruel Celebrant, Indulging Patrician, Syr Konrad, Elas il-Kor; The Masamune doubles the death-triggered ones it equips) and lifelink attacks (Lurrus, Vault of the Archangel).
+> - **Wins:** the sacrifice lock, reanimated finishers, the drains (Cruel Celebrant, Susurian Voidborn, Syr Konrad, Elas il-Kor; The Masamune doubles the death-triggered ones it equips) and attacks (Lurrus's lifelink; Rogue's Passage makes a finisher unblockable).
 > - ⚠️ **Weak to:**
 >   - graveyard hate (Rest in Peace, Bojuka Bog and the like: Lurrus, Reanimate and Animate Dead stop);
 >   - enchantment removal on Grave Pact, Dictate of Erebos and Animate Dead;
@@ -52,7 +52,7 @@ A white-black Bracket 3 deck that makes the table sacrifice its creatures, one b
 - **Other reanimation (3):** Reanimate (lose life equal to the mana value: 8 for Archon of Cruelty, so prefer Animate Dead for her), Victimize (sacrifice a creature, return two creature cards tapped) and Phyrexian Delver (a 3/2 body that returns a creature, losing life equal to its mana value).
 - **Reanimation targets:** Archon of Cruelty ({6}{B}{B}, 6/6 flying: whenever it enters or attacks, target opponent sacrifices a creature or planeswalker, discards a card and loses 3 life, and we draw a card and gain 3), Grave Titan, Massacre Wurm (opponents' creatures get -2/-2 on entering; each opponent creature that dies costs that player 2 life), Butcher of Malakir. Entomb puts one in the graveyard at instant speed and Final Parting at sorcery speed (with the reanimation spell to hand); Stitcher's Supplier, Dark Matter Manipulator, Syr Konrad's mill and Takenuma fill it.
 - **Creature reanimation (1):** Liliana the Repentant ({1}{B} 2/2: whenever another creature or planeswalker enters under our control, mill two cards; exhaust, once, sorcery speed: {5}{B}, return a creature or planeswalker card from our graveyard to the battlefield, and put a +1/+1 counter on her; it can return Liliana of the Veil too). She is a Lurrus target, so a sacrificed or removed Liliana is back next turn (a recast Liliana is a new object and can exhaust again), and the mill stocks the graveyard for Animate Dead and Reanimate. Every body that enters mills two, so watch the library when Ophiomancer, the Marauders and Lurrus recasts all enter in one turn.
-- **Drains (4):** Cruel Celebrant ({W}{B}, 1/2: whenever it or another creature or planeswalker we control dies, each opponent loses 1 and we gain 1, so each sacrifice is a drain, and the life gained counts toward Indulging Patrician), Indulging Patrician (flying lifelink; at our end step, if we gained 3 or more life this turn, each opponent loses 3: Lurrus connecting, Archon's 3 life or Vault of the Archangel's lifelink all do it), Syr Konrad (1 damage to each opponent whenever another creature dies, whenever a creature card goes to a graveyard from anywhere but the battlefield, and whenever a creature card leaves our graveyard, so every Lurrus recast, Reanimate and mill counts; {1}{B}: each player mills a card) and Elas il-Kor (we gain 1 whenever another creature of ours enters and each opponent loses 1 whenever another creature of ours dies; deathtouch).
+- **Drains (4):** Cruel Celebrant ({W}{B}, 1/2: whenever it or another creature or planeswalker we control dies, each opponent loses 1 and we gain 1, so each sacrifice is a drain), Susurian Voidborn ({2}{B}, 2/2: whenever it or another creature or artifact of ours dies, target opponent loses 1 and we gain 1, so Warren Soultrader's Treasures and Chrome Companion count too; warp {B}: cast it from hand for {B}, it is exiled at the next end step (exile, not death) and can be cast from exile on a later turn), Syr Konrad (1 damage to each opponent whenever another creature dies, whenever a creature card goes to a graveyard from anywhere but the battlefield, and whenever a creature card leaves our graveyard, so every Lurrus recast, Reanimate and mill counts; {1}{B}: each player mills a card) and Elas il-Kor (we gain 1 whenever another creature of ours enters and each opponent loses 1 whenever another creature of ours dies; deathtouch).
 - **Doubler (1):** The Masamune ({3}, Equipment, equip {2}): the equipped creature has first strike and must be blocked if able while attacking, and a trigger of its own that a creature dying causes triggers an additional time. On Butcher of Malakir each death is two edicts for each opponent; on Cruel Celebrant it is 2 lost and 2 gained; on Elas il-Kor it is 2 lost; on Syr Konrad each creature that dies is 2 damage. It doubles only the carrier's own triggers: Grave Pact and Dictate of Erebos are enchantments, so it does nothing for them, and on Tergrid a second trigger finds the card already taken (rules memory, unchecked). It does not move itself: equip {2} again when the carrier dies, and the Equipment stays.
 - **Answers (11):**
   - Spot removal (6): Swords to Plowshares ({W}, exile), Bitter Triumph (discard a card or pay 3 life), Infernal Grasp, Anguished Unmaking (exile any nonland permanent, 3 life), Vindicate (destroy any permanent) and Feed the Swarm (a creature or enchantment, life equal to its mana value). Anguished Unmaking, Vindicate and Feed the Swarm answer the enchantments and artifacts the deck otherwise cannot touch.
@@ -60,7 +60,7 @@ A white-black Bracket 3 deck that makes the table sacrifice its creatures, one b
   - Repeatable artifact and enchantment answer (1): Cathar Commando ({1}{W}, 3/1, flash; {1}, sacrifice it: destroy target artifact or enchantment). Lurrus recasts it each turn (mana value 2), so it answers Null Rod, Stony Silence or an opposing rock again and again, and the sacrifice is a death for Grave Pact, Butcher of Malakir and Cruel Celebrant at instant speed. Against Rest in Peace it works once: the Commando is exiled, not put into the graveyard, so it is no death trigger and Lurrus cannot recast it. It is white: Martyr's Cry exiles it.
   - Sweepers (3): Toxic Deluge (pay X life: all creatures get -X/-X), Massacre Wurm (one-sided) and Martyr's Cry ({W}{W}: exile all white creatures, each controller draws a card per creature exiled).
 - **Disruption (1):** Orcish Bowmasters (flash; 1 damage and an Orc Army on entering and whenever an opponent draws an extra card).
-- **Graveyard answer (1):** Chrome Companion ({2}, 2/1 artifact creature; whenever it becomes tapped we gain 1 life; {2}, {T}: put target card from a graveyard on the bottom of its owner's library). A Lurrus target and Skullclamp fodder that also removes an opponent's reanimation target or a card they want to flash back or recur; aim it at their graveyard, never ours. Each tap is 1 of the 3 life Indulging Patrician needs.
+- **Graveyard answer (1):** Chrome Companion ({2}, 2/1 artifact creature; whenever it becomes tapped we gain 1 life; {2}, {T}: put target card from a graveyard on the bottom of its owner's library). A Lurrus target and Skullclamp fodder that also removes an opponent's reanimation target or a card they want to flash back or recur; aim it at their graveyard, never ours.
 - **Card flow and tutors (10):** Read the Bones, Sign in Blood, Midnight Reaper (draws a card, and deals 1 damage to us, whenever a nontoken creature of ours dies), Skullclamp, Mind Stone, Silent Clearing, Night's Whisper ({1}{B} sorcery: draw two cards, lose 2 life; Lurrus cannot recast it, but it digs for the lock), Diabolic Intent (sacrifice a creature as a cost) and Varragoth, Bloodsky Sire (2/3 deathtouch; boast {1}{B}, only if it attacked, once a turn: search for a card and put it on top). Activate boast in the declare-attackers step: the cost is paid even if a blocker then kills Varragoth, and deathtouch takes the blocker too. Final Parting ({3}{B}{B} sorcery: search for two cards, put one into our hand and the other into our graveyard) is Entomb and a tutor in one card: a finisher to the graveyard and Animate Dead or Reanimate to hand, so with six mana (Reanimate) or seven (Animate Dead) the finisher is out the same turn. Entomb bins a creature.
 - **Mana (5 rocks, Altar and lands):** Sol Ring, Arcane Signet, Orzhov Signet ({1},{T}: {W}{B}), Talisman of Hierarchy and Mind Stone. Cabal Coffers with Urborg makes {B} for every land.
 - **Value (1):** Conjurer's Closet (at our end step, blink an enters-the-battlefield body: Fleshbag Marauder, Plaguecrafter, Accursed Marauder, Archon of Cruelty, Phyrexian Delver, Woe Strider).
@@ -69,8 +69,8 @@ A white-black Bracket 3 deck that makes the table sacrifice its creatures, one b
 
 - **The sacrifice lock:** Grave Pact or Dictate of Erebos with an outlet makes each sacrifice we choose an edict for every opponent, and Tergrid takes what they lose. Lurrus recasts a body every turn to keep it fed, and the Marauder and Ophiomancer add edicts of their own. It needs the lock piece, an outlet and a body, and takes a few turns to end a game.
 - **Reanimated finishers:** Archon of Cruelty, Grave Titan, Massacre Wurm and Butcher of Malakir, put in the graveyard by Entomb, a mill or a discard and returned by Animate Dead, Reanimate or Victimize; Final Parting does both halves at once. With an Aura and an outlet the same finisher enters every turn.
-- **The drains:** Cruel Celebrant, Indulging Patrician, Syr Konrad and Elas il-Kor turn each sacrifice, each Lurrus recast and each life gained into damage that ignores blockers and edicts. Toxic Deluge or Massacre Wurm with Konrad or Elas out is a lot of damage at once.
-- **Lifelink attacks:** Lurrus and Vault of the Archangel (deathtouch and lifelink for {2}{W}{B}) win a race and refill the life the deck spends.
+- **The drains:** Cruel Celebrant, Susurian Voidborn, Syr Konrad and Elas il-Kor turn each sacrifice and each Lurrus recast into damage that ignores blockers and edicts. Toxic Deluge or Massacre Wurm with Konrad or Elas out is a lot of damage at once.
+- **Combat:** Lurrus's lifelink refills the life the deck spends; Rogue's Passage ({4}, {T}: target creature can't be blocked this turn) puts a reanimated Archon of Cruelty or Grave Titan past blockers.
 - **The fall-back is a fair game:** kill the first threat, edict the second, and draw with Read the Bones, Sign in Blood and Skullclamp.
 
 ### Game plan
@@ -103,7 +103,7 @@ A white-black Bracket 3 deck that makes the table sacrifice its creatures, one b
 - **Sweepers (3):**
   - **Toxic Deluge** also kills our creatures, Lurrus among them. When Grave Pact or Butcher of Malakir is out, each of our dying creatures is an edict, and with Elas il-Kor or Syr Konrad out each one is also drain. The lock pieces outlive it (none is a creature) and restart with the next body.
   - **Massacre Wurm** leaves our creatures alone and costs each opponent 2 life for each of their creatures that dies.
-  - **Martyr's Cry exiles, and exile is not death:** Grave Pact, Dictate of Erebos, Butcher, Elas il-Kor, Marionette Apprentice and Syr Konrad see nothing, and Lurrus, Reanimate and Animate Dead cannot return what it exiled. Only white creatures go: Lurrus, Cartel Aristocrat, Cathar Commando, Cruel Celebrant, Elas il-Kor, Lotho, Indulging Patrician, Mother of Runes and the Goat token. Black and colourless creatures and every other token stay.
+  - **Martyr's Cry exiles, and exile is not death:** Grave Pact, Dictate of Erebos, Butcher, Elas il-Kor, Marionette Apprentice and Syr Konrad see nothing, and Lurrus, Reanimate and Animate Dead cannot return what it exiled. Only white creatures go: Lurrus, Cartel Aristocrat, Cathar Commando, Cruel Celebrant, Elas il-Kor, Lotho, Mother of Runes and the Goat token. Black and colourless creatures and every other token stay.
   - **Play rule:** cast it before Lurrus lands, or when no white creature of ours is out; with Lurrus out, use Toxic Deluge or Massacre Wurm instead. When it is the right sweeper: the table's board is white creatures, especially indestructible or hard-to-target ones that Toxic Deluge and Massacre Wurm do not handle. Each victim draws a card per creature exiled, so it is poor against a wide white board unless that board is the threat; it does nothing against a table with no white creatures.
   - **Our commander:** Lurrus is exiled and his controller draws a card for him; as a commander he may then move to the command zone (rule 903.9a, a state-based action, rules memory, unchecked) and returns for {2} more.
 
@@ -115,22 +115,22 @@ A white-black Bracket 3 deck that makes the table sacrifice its creatures, one b
 ### Common mistakes
 
 1. Casting an edict into a board of three creatures: it takes the worst one. Remove the others first.
-2. Casting Martyr's Cry with Lurrus, Elas il-Kor, Lotho, Cartel Aristocrat, Cathar Commando, Cruel Celebrant, Indulging Patrician, Mother of Runes or a Goat out and expecting death payoffs: they are exiled, nothing dies and none of them comes back.
+2. Casting Martyr's Cry with Lurrus, Elas il-Kor, Lotho, Cartel Aristocrat, Cathar Commando, Cruel Celebrant, Mother of Runes or a Goat out and expecting death payoffs: they are exiled, nothing dies and none of them comes back.
 3. Starting the Grave Pact or Dictate of Erebos lock with no outlet while the table holds sacrifice fodder: their own edicts then hit us.
 4. Reanimating Archon of Cruelty with Reanimate or Phyrexian Delver at low life: it costs 8. Animate Dead costs no life.
-5. Casting Indulging Patrician with nothing to gain life that turn: it needs 3 or more life gained, so hold it for a turn when Lurrus connects, Archon enters or Vault of the Archangel can be activated.
+5. Warping Susurian Voidborn ({B}) and counting on it to stay: it is exiled at the next end step, which is not a death, so nothing triggers; cast it from exile on a later turn.
 6. Milling our own library without counting what is left: Stitcher's Supplier, Dark Matter Manipulator, Syr Konrad's ability and Liliana the Repentant (her mill is mandatory, two cards for each creature or planeswalker that enters: Ophiomancer's Snake at every upkeep, Grave Titan and each Lurrus recast all count). When the library runs short, sacrifice Liliana to a free outlet; Lurrus can bring her back.
 
 ---
 
 ## Mana
 
-33 land slots: Urborg, Tomb of Yawgmoth, Cabal Coffers, Caves of Koilos, Command Tower, Concealed Courtyard, Fetid Heath, Shineshadow Snarl, Isolated Chapel, Path of Ancestry, Foot Headquarters, Silent Clearing, Barad-dûr, Bojuka Bog, Takenuma, Vault of the Archangel, 11 Swamp and 7 Plains (15 nonbasics; the basic split is provisional). On 2026-12-21 three proxies gave way to cheaper lands: Scrubland => Foot Headquarters, Godless Shrine => Shineshadow Snarl, Marsh Flats => Plains.
+33 land slots: Urborg, Tomb of Yawgmoth, Cabal Coffers, Caves of Koilos, Command Tower, Concealed Courtyard, Fetid Heath, Shineshadow Snarl, Isolated Chapel, Path of Ancestry, Foot Headquarters, Silent Clearing, Barad-dûr, Bojuka Bog, Takenuma, Rogue's Passage, 11 Swamp and 7 Plains (15 nonbasics; the basic split is provisional). On 2026-12-21 three proxies gave way to cheaper lands (Scrubland => Foot Headquarters, Godless Shrine => Shineshadow Snarl, Marsh Flats => Plains) and Rogue's Passage replaced Vault of the Archangel.
 
 - **Sources by colour:** 25 lands make {B} (11 Swamp and fourteen nonbasics, Urborg and Cabal Coffers among them) and 16 make {W} (7 Plains and nine nonbasics). Arcane Signet, Orzhov Signet and Talisman of Hierarchy add more; Urborg makes every land a Swamp.
 - **Enter tapped:** Path of Ancestry, Bojuka Bog and Foot Headquarters (gain 1 life when it enters) always; Shineshadow Snarl unless you reveal a Plains or Swamp card from your hand; Isolated Chapel unless you control a Plains or a Swamp; Concealed Courtyard unless you control two or fewer other lands; Barad-dûr unless you control a legendary creature (Lurrus, Elas il-Kor, Lotho, Syr Konrad, Varragoth, Tergrid).
 - **Pain:** Caves of Koilos and Talisman of Hierarchy (1 damage per coloured mana), Silent Clearing (1 life per tap).
-- **Colourless:** Vault of the Archangel ({C}; {2}{W}{B}, {T}: creatures gain deathtouch and lifelink until end of turn), Caves of Koilos, Fetid Heath ({W/B},{T}: {W}{W}, {W}{B} or {B}{B}, so it needs another coloured mana to filter).
+- **Colourless:** Rogue's Passage ({C}; {4}, {T}: target creature can't be blocked this turn), Caves of Koilos, Fetid Heath ({W/B},{T}: {W}{W}, {W}{B} or {B}{B}, so it needs another coloured mana to filter).
 - **Black-heavy:** Grave Pact {1}{B}{B}{B}, Massacre Wurm {3}{B}{B}{B}, and many {B}{B} cards (Dictate of Erebos, Butcher of Malakir, Archon of Cruelty, Grave Titan, Syr Konrad, Phyrexian Delver, Final Parting, Tergrid, Liliana of the Veil, Sign in Blood). Martyr's Cry is the only {W}{W} card; Swords to Plowshares, Mother of Runes, Cathar Commando ({1}{W}) and Cruel Celebrant ({W}{B}) each need one {W}.
 - **Cabal Coffers** ({2},{T}: {B} for each Swamp you control) with Urborg makes {B} for every land.
 - **Takenuma** (legendary; channel {3}{B}, discard: mill three, then return a creature or planeswalker card to hand; {1} less per legendary creature) is a land that is also a recovery spell and a graveyard fill. **Barad-dûr** ({X}{X}{B},{T}: amass Orcs X, only if a creature died this turn) makes an Orc Army after each sacrifice.
@@ -153,9 +153,9 @@ Bracket 3. Tell the table before the game:
 
 **Commander (1).** Lurrus of the Dream-Den
 
-**Lands (33).** Barad-dûr, Bojuka Bog, Cabal Coffers, Caves of Koilos, Command Tower, Concealed Courtyard, Fetid Heath, Foot Headquarters, Isolated Chapel, Path of Ancestry, Shineshadow Snarl, Silent Clearing, Takenuma Abandoned Mire, Urborg Tomb of Yawgmoth, Vault of the Archangel, 7 Plains, 11 Swamp
+**Lands (33).** Barad-dûr, Bojuka Bog, Cabal Coffers, Caves of Koilos, Command Tower, Concealed Courtyard, Fetid Heath, Foot Headquarters, Isolated Chapel, Path of Ancestry, Rogue's Passage, Shineshadow Snarl, Silent Clearing, Takenuma Abandoned Mire, Urborg Tomb of Yawgmoth, 7 Plains, 11 Swamp
 
-**Creatures (29).** Accursed Marauder, Archon of Cruelty, Butcher of Malakir, Cartel Aristocrat, Cathar Commando, Chrome Companion, Cruel Celebrant, Dark Matter Manipulator, Elas il-Kor Sadistic Pilgrim, Fleshbag Marauder, Grave Titan, Indulging Patrician, Liliana the Repentant, Lotho Corrupt Shirriff, Marionette Apprentice, Massacre Wurm, Midnight Reaper, Mother of Runes, Ophiomancer, Orcish Bowmasters, Phyrexian Delver, Plaguecrafter, Priest of Forgotten Gods, Stitcher's Supplier, Syr Konrad the Grim, Tergrid God of Fright // Tergrid's Lantern, Varragoth Bloodsky Sire, Warren Soultrader, Woe Strider
+**Creatures (29).** Accursed Marauder, Archon of Cruelty, Butcher of Malakir, Cartel Aristocrat, Cathar Commando, Chrome Companion, Cruel Celebrant, Dark Matter Manipulator, Elas il-Kor Sadistic Pilgrim, Fleshbag Marauder, Grave Titan, Liliana the Repentant, Lotho Corrupt Shirriff, Marionette Apprentice, Massacre Wurm, Midnight Reaper, Mother of Runes, Ophiomancer, Orcish Bowmasters, Phyrexian Delver, Plaguecrafter, Priest of Forgotten Gods, Stitcher's Supplier, Susurian Voidborn, Syr Konrad the Grim, Tergrid God of Fright // Tergrid's Lantern, Varragoth Bloodsky Sire, Warren Soultrader, Woe Strider
 
 **Planeswalkers (1).** Liliana of the Veil
 
@@ -204,7 +204,6 @@ Bracket 3. Tell the table before the game:
 1 Foot Headquarters
 1 Grave Pact
 1 Grave Titan
-1 Indulging Patrician
 1 Infernal Grasp
 1 Innocent Blood
 1 Isolated Chapel
@@ -230,6 +229,7 @@ Bracket 3. Tell the table before the game:
 1 Read the Bones
 1 Reanimate
 1 Ritual of the Machine
+1 Rogue's Passage
 1 Sheoldred's Edict
 1 Shineshadow Snarl
 1 Sign in Blood
@@ -237,6 +237,7 @@ Bracket 3. Tell the table before the game:
 1 Skullclamp
 1 Sol Ring
 1 Stitcher's Supplier
+1 Susurian Voidborn
 1 Swords to Plowshares
 1 Syr Konrad, the Grim
 1 Takenuma, Abandoned Mire
@@ -247,7 +248,6 @@ Bracket 3. Tell the table before the game:
 1 Toxic Deluge
 1 Urborg, Tomb of Yawgmoth
 1 Varragoth, Bloodsky Sire
-1 Vault of the Archangel
 1 Victimize
 1 Vindicate
 1 Warren Soultrader

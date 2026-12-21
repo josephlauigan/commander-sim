@@ -127,6 +127,7 @@
 # 2026-12-20 (JD, one more swap in the Jin deck; list change only, not simulated by the engine): Transmute Artifact (`proxy`, a Reserved List card JD does not have) out of `karn_reforged`, leaving with no spare record; Muddle the Mixture in (`proxy`, PROVISIONAL: JD does not have it; no printing line). No `copies` changes.
 # 2026-12-21 (JD, list PR; list change only, not simulated by the engine): Lurrus, Scrubland (`proxy`, Reserved List; no deck now, no spare record) out for Foot Headquarters (`have`: JD owns a copy, JD 2026-12-21; no printing line). No `copies` changes.
 # 2026-12-21 (JD, Bracket 3 mana bases; list change only, not simulated by the engine): fetchlands, shocklands, Raffine's Tower and Morphic Pool (all `proxy`) leave the Noctis, Lurrus and Captain Sisay decks for basics and budget duals; the incoming nonbasics (Adarkar Wastes, Choked Estuary, Arcane Sanctum, Fetid Pools, Shineshadow Snarl, Canopy Vista) are `proxy`, PROVISIONAL. Details in each deck's section. No `copies` changes.
+# 2026-12-21 (JD, list PR; list change only, not simulated by the engine): Lurrus, Indulging Patrician and Vault of the Archangel (both `proxy`; no deck now, no spare record) out for Susurian Voidborn and Rogue's Passage (`have`: JD owns both, JD 2026-12-21; no printing lines). No `copies` changes.
 version = 1
 updated = "2026-12-21"
 
@@ -558,6 +559,7 @@ missing = []
 
 
 [deck.lurrus]
+# 2026-12-21 (JD): Indulging Patrician and Vault of the Archangel (`proxy`) out for Susurian Voidborn and Rogue's Passage (`have`: JD's copies, no printing lines yet).
 # 2026-12-21 (JD, Bracket 3 mana bases; list change only, not simulated by the engine): Marsh Flats => Plains, Godless Shrine => Shineshadow Snarl. Both outgoing lands were `proxy` and leave no spare record. Shineshadow Snarl is `proxy`, PROVISIONAL (JD has not said whether JD owns it; no printing line).
 # 2026-12-21 (JD): Scrubland (`proxy`) out for Foot Headquarters (`have`: JD owns a copy, JD 2026-12-21; no printing line yet). Scrubland leaves no spare record.
 # 2026-12-20 (JD): Whip of Erebos (`proxy`) out for Final Parting (`have`: JD's copy, cmm 160, JD 2026-12-20). Whip leaves no spare record.
@@ -631,10 +633,12 @@ have = [
   "Priest of Forgotten Gods",
   "Read the Bones",
   "Ritual of the Machine",
+  "Rogue's Passage",
   "Sheoldred's Edict",
   "Sign in Blood",
   { card = "Sol Ring", copies = 5 },
   "Stitcher's Supplier",
+  "Susurian Voidborn",
   "Syr Konrad, the Grim",
   { card = "Talisman of Hierarchy", copies = 2 },
   "Tergrid, God of Fright // Tergrid's Lantern",
@@ -661,7 +665,6 @@ proxy = [
   "Elas il-Kor, Sadistic Pilgrim",
   "Entomb",
   "Fetid Heath",
-  "Indulging Patrician",
   "Shineshadow Snarl",
   "Silent Clearing",
   "Skullclamp",
@@ -669,7 +672,6 @@ proxy = [
   "Takenuma, Abandoned Mire",
   "Tithing Blade // Consuming Sepulcher",
   "Urborg, Tomb of Yawgmoth",
-  "Vault of the Archangel",
   "Vindicate",
 ]
 missing = []

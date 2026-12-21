@@ -8,15 +8,27 @@ The deck's living list of strengths and weaknesses and what was tested.
 
 ## Plan (what the deck is meant to do)
 - **Engines:** edicts and forced sacrifice (Chainer's Edict, Diabolic Edict, Sheoldred's Edict, Liliana's Triumph, Innocent Blood, Fleshbag Marauder, Plaguecrafter, Liliana of the Veil, Accursed Marauder) and Lurrus in the command zone, who recasts one permanent of mana value 2 or less each turn: a free body for the lock.
-- **Wins:** the Grave Pact or Dictate of Erebos sacrifice lock with an outlet, the drains (Elas il-Kor, Syr Konrad, Indulging Patrician, Vrock, Massacre Wurm) and Torment of Hailfire as an X finisher, reanimated finishers (Archon of Cruelty, Grave Titan, Butcher of Malakir), lifelink attacks (Lurrus, Indulging Patrician, Vault of the Archangel; Whip of Erebos left on 2026-12-20).
+- **Wins:** the Grave Pact or Dictate of Erebos sacrifice lock with an outlet, the drains (Cruel Celebrant, Susurian Voidborn, Elas il-Kor, Syr Konrad, Massacre Wurm), reanimated finishers (Archon of Cruelty, Grave Titan, Butcher of Malakir), Lurrus's lifelink attacks and Rogue's Passage to get a finisher past blockers (Vrock and Torment of Hailfire left on 2026-12-18, Whip of Erebos on 2026-12-20, Indulging Patrician and Vault of the Archangel on 2026-12-21).
 - **Rule 0:** no infinite combo known; the Spellbook file `code/data/spellbook/lurrus.json` was refetched for the Lurrus list on 2026-12-17 (JD's yes): 0 included combos, 35 near-misses; the guide names the completing cards never to add.
+
+## 2026-12-21 (latest): Indulging Patrician => Susurian Voidborn, Vault of the Archangel => Rogue's Passage (JD's choice; list change only, not simulated by the engine)
+- **Why:** JD's package: Vault was Indulging Patrician's main enabler, so the two leave together. JD owns both incoming cards; both outgoing were proxies. JD first asked for Cruel Celebrant => Susurian Voidborn; Opus advised against it (Celebrant drains each opponent and is a Lurrus target) and Celebrant stays.
+- **Out => In:** Indulging Patrician => Susurian Voidborn (a 3-mana drain creature for a 3-mana drain creature; neither is a Lurrus target); Vault of the Archangel => Rogue's Passage (a colourless utility land for a colourless utility land).
+- **Opus's view (given before JD chose):** keep both. With Cruel Celebrant gaining 1 per death, Patrician's end-step trigger (each opponent loses 3 if we gained 3 or more) is one of the deck's strongest finishers; Voidborn drains one target opponent for 1 per creature or artifact death.
+- **Job lost:** Patrician's 3-to-each-opponent end-step drain, its 1/4 flying lifelink body; Vault's team deathtouch and lifelink (a defensive and racing tool). Lifelink sources 3 => 1 (Lurrus); life gain now comes from Cruel Celebrant, Susurian Voidborn, Elas il-Kor, Chrome Companion, Foot Headquarters and Lurrus.
+- **Job gained:** a drain that needs no life gain and counts artifacts (Warren Soultrader's Treasures, Chrome Companion); warp {B} as a turn-1 or turn-2 play that returns later; Rogue's Passage gets a reanimated Archon of Cruelty or Grave Titan past blockers. One white card fewer.
+- **Counts:** drains 4 (4); creatures 29 (29); Lurrus targets unchanged (both pairs at mana value 3 or a land); lands 33; Game Changers (2) unchanged.
+- **Checks:** Susurian Voidborn (B) and Rogue's Passage (colourless) are Commander-legal, inside W/B, not Game Changers; both outgoing cards were in the `lurrus` list on origin/main (099307a4).
+- **Ownership:** Susurian Voidborn and Rogue's Passage `have` (JD owns both, 2026-12-21; no printing lines); Indulging Patrician and Vault of the Archangel were `proxy` and leave no record.
+- **Engine facts (after the verdict):** Susurian Voidborn and Rogue's Passage are Full; Indulging Patrician was Partial (body only). No engine sim has run on this change.
+- **KB:** `cardgen find --name NAME --full` for Susurian Voidborn, Cruel Celebrant, Indulging Patrician, Rogue's Passage and Vault of the Archangel (data 2026-12-11).
 
 ## 2026-12-21 (later): Marsh Flats => Plains, Godless Shrine => Shineshadow Snarl (JD's choice; list change only, not simulated by the engine)
 - **Why:** JD wants the Bracket 3 decks close to proxy-free. Both lands were proxies with no real copy recorded (Marsh Flats about $35.07, Godless Shrine about $6.46); Shineshadow Snarl costs about $0.29.
 - **Out => In (land for land):** Marsh Flats => Plains; Godless Shrine => Shineshadow Snarl ({W} or {B}; enters untapped if you reveal a Plains or Swamp card; 18 basics).
 - **Job lost:** the fetch's shuffle and 1 life; Godless Shrine's untapped entry for 2 life and its Plains and Swamp types (Isolated Chapel still counts any of the 18 basics; Cabal Coffers counts one Swamp fewer until Urborg).
 - **Counts:** lands 33 (15 nonbasics, 11 Swamp, 7 Plains); {B} sources 26 => 25, {W} 16 unchanged; Game Changers (2) and every non-land count unchanged.
-- **Also considered:** Vault of the Archangel => Rogue's Passage; JD kept Vault (one of two lifelink sources, Indulging Patrician's enabler; about $1.68).
+- **Also considered:** Vault of the Archangel => Rogue's Passage alone; JD kept Vault at first, then made that swap together with Indulging Patrician => Susurian Voidborn (next entry).
 - **Checks:** Shineshadow Snarl is Commander-legal, W/B, not a Game Changer; both outgoing lands were in the `lurrus` list on origin/main (099307a4).
 - **Ownership:** Shineshadow Snarl `proxy`, PROVISIONAL; Marsh Flats and Godless Shrine were `proxy` and leave no record.
 - **Engine facts (after the verdict):** Shineshadow Snarl had a Full record. No engine sim has run on this change.

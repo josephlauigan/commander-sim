@@ -31,7 +31,6 @@
 1 Fleshbag Marauder (cmr) 648
 1 Grave Pact (cmm) 639
 1 Grave Titan (sld) 223
-1 Indulging Patrician (tdc) 292
 1 Infernal Grasp (mar) 18
 1 Innocent Blood (ody) 145
 1 Isolated Chapel (soc) 382
@@ -75,7 +74,6 @@
 1 Toxic Deluge (mh3) 412
 1 Urborg, Tomb of Yawgmoth (ltc) 375
 1 Varragoth, Bloodsky Sire (fca) 37
-1 Vault of the Archangel (sld) 350
 1 Victimize (mh3) 413
 1 Vindicate (brc) 131
 1 Warren Soultrader (mh3) 332
