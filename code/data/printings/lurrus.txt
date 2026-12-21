@@ -27,6 +27,7 @@
 1 Entomb (dmr) 304
 1 Feed the Swarm (soa) 29
 1 Fetid Heath (exp) 31
+1 Final Parting (cmm) 160
 1 Fleshbag Marauder (cmr) 648
 1 Godless Shrine (rvr) 294
 1 Grave Pact (cmm) 639
@@ -81,5 +82,4 @@
 1 Victimize (mh3) 413
 1 Vindicate (brc) 131
 1 Warren Soultrader (mh3) 332
-1 Whip of Erebos (dsc) 159
 1 Woe Strider (clb) 774

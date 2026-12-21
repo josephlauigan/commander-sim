@@ -117,8 +117,9 @@
 # 2026-12-19 (JD): the Scion deck retired; the Zirda, the Dawnwaker deck replaces it (key `zirda`, R/W, Bracket 4, tiers t4-t5; list change only, not simulated). The `[deck.scion]` section is replaced by `[deck.zirda]`. No spares file (JD, 2026-12-03): the 34 owned Scion cards the Zirda list does not play leave no record here; the 14 that move to other decks are recorded `have` there by the Step 3 list PR, and the other 20 leave JD's collection. A `have` card whose copy left with Scion has its `copies` lowered to the decks that keep it.
 # 2026-12-19 (JD's approved moves, recorded with the retirement so no owned copy loses its record): JD's own copies from the Scion deck replace a proxy of the same card, list unchanged: Animate Dead and Reanimate (Lurrus), Swords to Plowshares, Path to Exile and Command Tower (Arzakon), City of Brass (Tymna/Esior), Heroic Intervention (Emiel) are `have` there now; `copies` counts the decks that hold a copy. The seven moves that change a list wait for the Step 3 PR.
 # 2026-12-19 (JD, Step 3 list PR; list change only, not simulated): 16 swaps in four decks plus the Emiel tier move. Seven `have` records for JD's copies from the retired Scion deck (Leyline of the Guildpact, Relic of Sauron and Kyodai, Soul of Kamigawa in Arzakon; Delighted Halfling and Dragonlord Dromoka in Emiel; Gandalf the White and The Theorist, Jace Beleren in Noctis: with the seven recorded at the retirement these are the 14 cards that moved out of the Scion deck), four `have` records for his loose cards (Kitsa, Otterball Elite, Clone and Kitesail Freebooter in Noctis, Rhystic Study in Tymna/Esior) and five new `proxy` records in Emiel (Privileged Position, Reclamation Sage, Clever Concealment, Wood Elves, Eternal Witness). Every card out was `proxy` and leaves with no spare record. None of the new `have` cards is `have` in another deck, so no `copies` changes. The Mikaeus, Zirda, Lurrus, Karn and Molecule Man sections are untouched.
+# 2026-12-20 (JD, list PR; list change only, not simulated by the engine): Lurrus, Whip of Erebos (`proxy`) out for Final Parting (`have`: JD owns a copy, Commander Masters 160, JD 2026-12-20). Whip leaves no spare record. No `copies` changes.
 version = 1
-updated = "2026-12-19"
+updated = "2026-12-20"
 
 [deck.molecule_man]
 # 2026-12-19 (JD, from his tagged Archidekt list of the Molecule Man deck, each card with a tag and a printing): statuses and printings re-recorded from it, as on 2026-12-18 (Have and Getting are `have`, no tag is `proxy`; basic lands, snow basics and Wastes are never listed; `copies` is the number of decks that have the card). No list change. Status changes: `proxy` => `have`: Lavaspur Boots.
@@ -534,6 +535,7 @@ missing = []
 
 
 [deck.lurrus]
+# 2026-12-20 (JD): Whip of Erebos (`proxy`) out for Final Parting (`have`: JD's copy, cmm 160, JD 2026-12-20). Whip leaves no spare record.
 # 2026-12-19 (JD, from his tagged Archidekt list of the Lurrus deck, each card with a tag and a printing): statuses and printings re-recorded from it, as on 2026-12-18 (Have and Getting are `have`, no tag is `proxy`; basic lands, snow basics and Wastes are never listed; `copies` is the number of decks that have the card). No list change. Status changes: `proxy` => `have`: Mother of Runes, Talisman of Hierarchy.
 # 2026-12-18 (JD, from his physical Lurrus list with a tag and a printing on each card): statuses and printings re-recorded from it. Have and Getting are `have` (JD: the Getting cards are owned, so `missing` is empty); a card with no tag (the default colour) is `proxy`; basic lands, snow basics and Wastes are never listed; `copies` is the number of decks that have the card. The deck is `confirmed` 2026-12-18. List change: out Demonic Tutor (`proxy`), Kitesail Freebooter (`proxy`), Mox Tantalite (`have`), Torment of Hailfire (`have`), Vrock (`missing`); in Cathar Commando (`have`), Chrome Companion (`have`), Cruel Celebrant (`proxy`), Night's Whisper (`have`), The Masamune (`have`). No spare record is kept for a card that left (JD: no spares file). Status changes: `have` => `proxy`: Diabolic Intent; `proxy` => `have`: Accursed Marauder, Cartel Aristocrat, Feed the Swarm, Isolated Chapel, Lurrus of the Dream-Den, Midnight Reaper, Mind Stone, Orzhov Signet, Syr Konrad, the Grim, Warren Soultrader.
 # 2026-12-18 (JD): Martyr's Cry `proxy` => `have` (JD owns it; Reserved List; no printing line yet). The list does not change.
@@ -575,6 +577,7 @@ have = [
   "Dark Matter Manipulator",
   "Diabolic Edict",
   { card = "Feed the Swarm", copies = 3 },
+  "Final Parting",
   "Fleshbag Marauder",
   "Grave Pact",
   "Grave Titan",
@@ -644,7 +647,6 @@ proxy = [
   "Urborg, Tomb of Yawgmoth",
   "Vault of the Archangel",
   "Vindicate",
-  "Whip of Erebos",
 ]
 missing = []
 
