@@ -36,7 +36,6 @@ pub mod exigent_doom; // --- karn_reforged (2026-12-03): Emrakul, the Exigent Do
 pub mod fixes;
 pub mod fullauto_fixes; // --- T3a (2026-12-11): Stroke of Genius's AI X, Ulamog's Dreadsire's ward
 pub mod galadriel;
-pub mod gy_casters; // --- gycast (2026-12-13): Emet-Selch's discount, Lurrus, Noctis, Rona (engine/gycast.rs)
 pub mod garland;
 pub mod garland_cards;
 pub mod garth; // --- garth (2026-11-04): Garth One-Eye
@@ -46,6 +45,7 @@ pub mod gix_outlets; // --- gix (2026-12-02): the discard outlets (Cryptbreaker'
 pub mod green_cards;
 pub mod grim_servant; // --- marchesa (2026-11-27): Grim Servant's enter trigger
 pub mod guiding_hydra; // --- trostani (2026-11-28): Guiding Hydra
+pub mod gy_casters; // --- gycast (2026-12-13): Emet-Selch's discount, Lurrus, Noctis, Rona (engine/gycast.rs)
 pub mod hall_echoes;
 pub mod intervening_if; // --- PR4 (2026-12-06): the hooks with an intervening "if", probed on the no-response path (CR 603.4)
 pub mod karn;

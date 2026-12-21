@@ -20,7 +20,7 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 ### The registered list (2026-12-11): NOT simulated
 **Goal:** a colourless Eldrazi ramp deck with Ulamog, the Infinite Gyre as commander.
 **What came from where (package by package):**
-- **The Eldrazi package, ten cards from Karn Reforged:** Ulamog, the Infinite Gyre; Ulamog, the Defiler; Kozilek, Butcher of Truth; Emrakul, the Exigent Doom; Void Winnower; Zhulodok, Void Gorger; Kozilek's Command; All Is Dust; Urza's Incubator; Eye of Ugin. The Karn Reforged deck loses them (`documents/audit/karn_reforged/FINDINGS.md`, 2026-12-11).
+- **The Eldrazi package, ten cards from Karn Reforged:** Ulamog, the Infinite Gyre; Ulamog, the Defiler; Kozilek, Butcher of Truth; Emrakul, the Exigent Doom; Void Winnower; Zhulodok, Void Gorger; Kozilek's Command; All Is Dust; Urza's Incubator; Eye of Ugin. The Karn Reforged deck loses them (`documents/audit/jin_gitaxias/FINDINGS.md`, 2026-12-11).
 - **Loose cards (four) and cards from the Gix (one: Mox Diamond) and Karn Gilded (one: Reliquary Tower) lists:** the same cards, moved.
 - **A new stack:** Reality Smasher, Endbringer, Artisan of Kozilek, Oblivion Sower, Spawnsire of Ulamog, Desolation Twin, Ulamog's Crusher, Warping Wail, the mana artifacts, the lands and the protection cards; 19 are printed as proxies (`toprint`).
 **Counts:** 100 cards, 32 lands, 17 mana artifacts, 20 Eldrazi, five Game Changers (Ancient Tomb, Grim Monolith, Mana Vault, Mox Diamond, The One Ring). Bracket 4.

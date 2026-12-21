@@ -16,24 +16,15 @@ pub const FILES: [(&str, &str, &str); 9] = [
     ("tymna_esior", "JD", "tymna_esior_replenish.md"),
     ("zirda", "JD", "zirda_dragon_foundry.md"),
     ("lurrus", "JD", "lurrus_sacrifice_lock.md"),
-    ("karn_reforged", "JD", "karn_reforged_ramp.md"),
+    ("jin_gitaxias", "JD", "jin_gitaxias_artifacts.md"),
     ("captain_sisay", "JD", "captain_sisay_tokens.md"),
     ("mikaeus", "JD", "mikaeus_aristocrats.md"),
     ("arzakon", "JD", "arzakon_doomsday.md"),
 ];
 
 /// compare.KEYS / poolmode.MINE: your decks, in the order --all-decks runs them
-pub const MINE: [&str; 9] = [
-    "molecule_man",
-    "noctis",
-    "tymna_esior",
-    "zirda",
-    "lurrus",
-    "karn_reforged",
-    "captain_sisay",
-    "mikaeus",
-    "arzakon",
-];
+pub const MINE: [&str; 9] =
+    ["molecule_man", "noctis", "tymna_esior", "zirda", "lurrus", "jin_gitaxias", "captain_sisay", "mikaeus", "arzakon"];
 
 pub const TIERS: [&str; 7] = ["t0", "t1", "t2", "t3", "t4", "t5", "t6"];
 
@@ -233,6 +224,7 @@ pub fn refused_key(key: &str) -> Option<&'static str> {
         ),
         "tymna_thrasios" => Some("deck key tymna_thrasios was renamed to tymna_esior; use --deck tymna_esior"),
         "emiel" => Some("deck key emiel was renamed to captain_sisay; use --deck captain_sisay"),
+        "karn_reforged" => Some("deck key karn_reforged was renamed to jin_gitaxias; use --deck jin_gitaxias"),
         "bontu" => Some("deck key bontu was renamed to mikaeus; use --deck mikaeus"),
         "garth" => Some("deck key garth was renamed to arzakon; use --deck arzakon"),
         "emet_selch" => Some(
@@ -264,6 +256,9 @@ mod tests {
         assert!(refused_key("tymna_thrasios").unwrap().contains("use --deck tymna_esior"));
         assert!(refused_key("emiel").unwrap().contains("use --deck captain_sisay"));
         assert_eq!(refused_key("captain_sisay"), None);
+        assert!(refused_key("karn_reforged").unwrap().contains("use --deck jin_gitaxias"));
+        assert_eq!(refused_key("jin_gitaxias"), None);
+        assert_eq!(refused_key("karn_gilded"), None);
         assert!(refused_key("urdragon").unwrap().contains("use --deck zirda"));
         assert!(refused_key("scion").unwrap().contains("use --deck zirda"));
         assert_eq!(refused_key("scion_dragons_retired"), None);

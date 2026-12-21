@@ -16,7 +16,7 @@ macro_rules! srv {
 }
 
 fn new_karn_reforged(c: &mut Client, seed: u64) -> Value {
-    let r = c.new_game("karn_reforged", "t2", seed);
+    let r = c.new_game("jin_gitaxias", "t2", seed);
     assert_eq!(r.status, 200, "{}", String::from_utf8_lossy(&r.body));
     r.json()
 }
@@ -60,7 +60,7 @@ fn test_hint() {
     assert!(r.json().get("text").is_some()); // mulligan: no hint for it yet
     c.post(
         "/api/new",
-        json!({"deck": "karn_reforged", "tier": "t2", "seed": 4, "ai": "adaptive", "images": false, "tools": {"hint": false}}),
+        json!({"deck": "jin_gitaxias", "tier": "t2", "seed": 4, "ai": "adaptive", "images": false, "tools": {"hint": false}}),
     );
     wait_for(&mut c, 0, is_request);
     let r = c.post("/api/hint", json!({}));
@@ -162,7 +162,7 @@ fn test_the_game_saves_itself_at_each_of_your_decisions() {
     assert!(listed["saves"].as_array().unwrap().iter().all(|x| x["name"] != "autosave.json")); // not among your saved games
     assert_eq!(
         (listed["autosave"]["deck"].as_str(), listed["autosave"]["seed"].as_u64()),
-        (Some("karn_reforged"), Some(4))
+        (Some("jin_gitaxias"), Some(4))
     );
     // the app closed by iOS: the game is gone, its autosave isn't (loading replaces the running game, as a restart does)
     assert!(s.save_file("autosave.json").is_some());
@@ -193,7 +193,7 @@ fn test_card_images_are_served() {
 fn test_the_loading_screen_comes_first() {
     let s = srv!();
     let mut c = s.client();
-    c.post("/api/new", json!({"deck": "karn_reforged", "tier": "t1", "seed": 3, "ai": "adaptive", "images": false}));
+    c.post("/api/new", json!({"deck": "jin_gitaxias", "tier": "t1", "seed": 3, "ai": "adaptive", "images": false}));
     let seen = c.stream(0, None).until(120, |e| matches!(e["kind"].as_str(), Some("images" | "request" | "log")));
     assert_eq!(seen.last().unwrap()["kind"], "images");
     c.quit();
@@ -232,7 +232,7 @@ fn test_options() {
         [
             "arzakon",
             "captain_sisay",
-            "karn_reforged",
+            "jin_gitaxias",
             "lurrus",
             "mikaeus",
             "molecule_man",
@@ -300,13 +300,13 @@ fn test_picked_opponents_seat_and_tools() {
         .collect();
     let r = c.post(
         "/api/new",
-        json!({"deck": "karn_reforged", "tier": "t1", "opponents": t1, "seat": 2, "ai": "adaptive", "images": false,
+        json!({"deck": "jin_gitaxias", "tier": "t1", "opponents": t1, "seat": 2, "ai": "adaptive", "images": false,
                                       "tools": {"hint": false}}),
     );
     assert_eq!(r.status, 200);
     let seats: Vec<String> =
         r.json()["seats"].as_array().unwrap().iter().map(|x| x.as_str().unwrap().to_string()).collect();
-    assert_eq!(seats[1], "karn_reforged");
+    assert_eq!(seats[1], "jin_gitaxias");
     let mut others: Vec<String> = seats[..1].iter().chain(&seats[2..]).cloned().collect();
     others.sort();
     let mut want = t1.clone();
@@ -321,10 +321,10 @@ fn test_picked_opponents_seat_and_tools() {
 fn test_auto_pass() {
     let s = srv!();
     let mut c = s.client();
-    assert_eq!(c.post("/api/new", json!({"deck": "karn_reforged", "tier": "t2", "autopass": "never"})).status, 400);
+    assert_eq!(c.post("/api/new", json!({"deck": "jin_gitaxias", "tier": "t2", "autopass": "never"})).status, 400);
     c.post(
         "/api/new",
-        json!({"deck": "karn_reforged", "tier": "t2", "seed": 3, "ai": "adaptive", "images": false, "autopass": "all"}),
+        json!({"deck": "jin_gitaxias", "tier": "t2", "seed": 3, "ai": "adaptive", "images": false, "autopass": "all"}),
     );
     wait_for(&mut c, 0, is_request);
     assert_eq!(c.state()["game"]["autopass"], "all");
@@ -339,7 +339,7 @@ fn test_a_game_from_the_browser() {
     let s = srv!();
     let mut c = s.client();
     let r = new_karn_reforged(&mut c, 7);
-    assert!(r["seats"].as_array().unwrap().iter().any(|x| x == "karn_reforged"));
+    assert!(r["seats"].as_array().unwrap().iter().any(|x| x == "jin_gitaxias"));
     assert_eq!(r["seed"], 7);
     let mull = wait_for(&mut c, 0, is_request);
     assert_eq!(mull["request"]["kind"], "mulligan");
@@ -355,7 +355,7 @@ fn test_a_game_from_the_browser() {
     let view = &state["view"];
     let players = view["players"].as_array().unwrap();
     let me = players.iter().find(|p| p["you"] == true).unwrap();
-    assert_eq!(me["key"], "karn_reforged");
+    assert_eq!(me["key"], "jin_gitaxias");
     assert!(me.get("hand").is_some());
     assert!(players.iter().filter(|p| p["you"] != true).all(|p| p.get("hand").is_none())); // their hands are counts only
     for k in ["game", "busy", "host", "lan", "lobby", "view", "pending", "images", "last_event", "proposal"] {

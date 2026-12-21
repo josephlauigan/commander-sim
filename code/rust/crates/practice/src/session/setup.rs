@@ -11,17 +11,8 @@ use sim_core::state::Game;
 use std::sync::Arc;
 
 /// the decks people can play: every deck in data/my_decks.toml, in its order (a test checks it against decks.json) (`captain_sisay` was `emiel` until 2026-12-20 and `trostani` until 2026-12-08: the old keys are refused or unknown)
-pub const MY_DECKS: [&str; 9] = [
-    "molecule_man",
-    "noctis",
-    "tymna_esior",
-    "zirda",
-    "lurrus",
-    "karn_reforged",
-    "captain_sisay",
-    "mikaeus",
-    "arzakon",
-];
+pub const MY_DECKS: [&str; 9] =
+    ["molecule_man", "noctis", "tymna_esior", "zirda", "lurrus", "jin_gitaxias", "captain_sisay", "mikaeus", "arzakon"];
 pub const TIERS: [&str; 7] = ["t0", "t1", "t2", "t3", "t4", "t5", "t6"];
 
 /// the pool decks of a tier, sorted by key

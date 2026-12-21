@@ -60,7 +60,7 @@ fn only_the_listed_plan_files_use_the_new_features() {
         let sauron_plays = *k == "sauron" && p.plays == ["Exsanguinate"];
         assert_eq!(uses, matches!(*k, "cloud" | "yshtola" | "sheoldred") || sauron_plays, "{k}");
     }
-    for (key, t) in [("cloud", "t1"), ("yshtola", "t5"), ("sheoldred", "t3"), ("karn_reforged", "t4")] {
+    for (key, t) in [("cloud", "t1"), ("yshtola", "t5"), ("sheoldred", "t3"), ("jin_gitaxias", "t4")] {
         let g = seated(key, t);
         assert!(plan_data::active(&g, P).is_some(), "{key}: its plan file is read");
         assert!(plans::plays_plan(key));

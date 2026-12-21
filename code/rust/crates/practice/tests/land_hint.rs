@@ -15,7 +15,7 @@ use sim_core::state::{Game, Step};
 /// seat 0 is `deck` at its main phase on round 3, with these lands on the battlefield and exactly this hand
 fn game_with(deck: &str, lands: &[&str], hand: &[&str]) -> (Game, PlayerId) {
     let e = engine();
-    let others = ["noctis", "zirda", "tymna_esior", "karn_reforged"];
+    let others = ["noctis", "zirda", "tymna_esior", "jin_gitaxias"];
     let mut seats: Vec<String> = vec![deck.to_string()];
     seats.extend(others.iter().filter(|k| **k != deck).take(3).map(|s| s.to_string()));
     // the Scion Dragons list (retired 2026-12-19) is not offered by the practice setup any more: its seat is the retired
@@ -121,11 +121,8 @@ fn a_new_colour_beats_a_basic_of_a_colour_you_have() {
 
 #[test]
 fn no_land_once_the_land_drop_is_used() {
-    let (mut g, p) = game_with(
-        "scion_dragons_retired",
-        &["Swamp"],
-        &["Sulfurous Springs", "Sol Ring", "Swords to Plowshares"],
-    );
+    let (mut g, p) =
+        game_with("scion_dragons_retired", &["Swamp"], &["Sulfurous Springs", "Sol Ring", "Swords to Plowshares"]);
     g.player_mut(p).lands_played = 1;
     let h = hint(&mut g, p);
     assert!(!h["text"].as_str().unwrap().starts_with("Play "), "{h}");

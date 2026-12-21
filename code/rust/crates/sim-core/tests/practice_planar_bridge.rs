@@ -14,7 +14,7 @@ const BRIDGE: &str = "Planar Bridge";
 const SEARCH: &str = "Planar Bridge: search for a permanent card";
 
 fn tbl() -> Game {
-    let mut g = table(&["karn_reforged", "sauron", "seph", "kefka"]);
+    let mut g = table(&["jin_gitaxias", "sauron", "seph", "kefka"]);
     g.log = Some(vec![]);
     g
 }

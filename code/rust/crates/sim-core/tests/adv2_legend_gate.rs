@@ -8,7 +8,7 @@ use std::sync::Arc;
 const DEPTHS: &str = "Dark Depths";
 
 fn board() -> Game {
-    table(&["karn_reforged", "sauron", "seph", "kefka"])
+    table(&["jin_gitaxias", "sauron", "seph", "kefka"])
 }
 
 #[test]

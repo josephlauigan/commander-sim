@@ -216,6 +216,20 @@ Before proposing, modeling, testing, or recommending a card swap, verify and rep
 Use `code/data/scryfall_cache.json` for legality and color identity when available, `code/data/decks.json` for current exported
 lists, and `cardgen audit` or `commander-sim --deck <key> --cards` for model status.
 
+## A new commander renames the deck
+
+(JD, 2026-12-21, after the Jin-Gitaxias deck kept the Karn key and guide name for a day, the latest of several such misses.) When a
+deck's commander changes, the same PR renames the deck everywhere; keeping the old name "until a later rename" is not allowed.
+
+- **Key:** a new key from the new commander's name (`captain_sisay`, `jin_gitaxias`). `refused_key` in
+  `code/rust/crates/sim-cli/src/decks.rs` refuses the old key with "use --deck NEW", and a `rename_NEW.rs` test checks it.
+- **Files named after the key,** moved with `git mv`: the guide `decklists/JD/<key>_<theme>.md` (and `file =`, `name =` and
+  `commander =` in `code/data/my_decks.toml`), `code/data/plans/<key>.toml` (and its `deck =`), `code/data/printings/<key>.txt`,
+  `code/data/spellbook/<key>.json`, `documents/audit/<key>/FINDINGS.md`, and the `[deck.<key>]` table in `code/data/ownership.toml`.
+- **No live use of the old key is left:** `git grep -n -w OLD` shows only dated history, card names, modules or tests named after a
+  card, and the refusal.
+- The cardgen test `deck_names_follow_the_commander` fails when a key or its files do not match the deck's commander.
+
 ## Recommend packages, not loose cards
 
 (JD, 2026-11-22.) Decks run their strategy through packages: cards that do one job together (an engine with its

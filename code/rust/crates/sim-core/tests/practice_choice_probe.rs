@@ -259,7 +259,10 @@ fn every_choice_of_the_owned_decks_is_asked_of_a_person() {
     }
     assert!(twice.is_empty(), "asked the same question twice (before a trigger's first window?): {twice:?}");
     for w in ASKS_TWICE_BY_DESIGN {
-        assert!(asked_twice_by_design.iter().any(|x| x == w), "{w} no longer asks twice: take it off ASKS_TWICE_BY_DESIGN");
+        assert!(
+            asked_twice_by_design.iter().any(|x| x == w),
+            "{w} no longer asks twice: take it off ASKS_TWICE_BY_DESIGN"
+        );
     }
     check(&silent);
 }
@@ -277,9 +280,9 @@ const TO_FIX: &[&str] = &[
     "arzakon: Lim-Dûl's Vault", // found 2026-12-14 (JD put it in the Garth list): the repeat-or-keep choice and the order of the top five resolve without asking the person; cause not investigated, open for JD (not accepted).
     "captain_sisay: Eternal Witness", // found 2026-12-19 (JD put it in the Emiel list): the optional return of a card from the graveyard resolves without asking the person; cause not investigated, open for JD (not accepted).
     "noctis: Kitesail Freebooter", // found 2026-12-19 (JD put it in the Noctis list): Partial: its enters trigger (reveal an opponent's hand, exile a noncreature nonland card) is not modelled, so no choice is asked of the person; open for JD (not accepted).
-    "molecule_man: Inventors' Fair", // found 2026-12-13 (JD put it in the Ulamog list): the search is an activated ability, not an enter effect, so the probe never uses it, exactly as for the karn_reforged copy listed under FALSE_ALARMS (whose person path play_karn_abilities inventors_fair_searches_with_three_artifacts pins on the Karn table); listed here as not yet probed on this deck, open for JD (not accepted).
+    "molecule_man: Inventors' Fair", // found 2026-12-13 (JD put it in the Ulamog list): the search is an activated ability, not an enter effect, so the probe never uses it, exactly as for the jin_gitaxias copy listed under FALSE_ALARMS (whose person path play_karn_abilities inventors_fair_searches_with_three_artifacts pins on the Karn table); listed here as not yet probed on this deck, open for JD (not accepted).
     "lurrus: Final Parting", // found 2026-12-20 (JD put it in the Lurrus list for Whip of Erebos): no engine record beyond its unparsed text (Unmodeled), so the two searches (one card to hand, one to the graveyard) are not asked of the person; open for JD (not accepted).
-    "karn_reforged: Talon Gates of Madara", // gates_phase picks the AI's best opposing creature without asking the person; open for JD (not accepted). The {4} hand ability has a second gap, recorded under FALSE_ALARMS in practice_ability_probe.rs: a person is offered it only under the AI's conditions.
+    "jin_gitaxias: Talon Gates of Madara", // gates_phase picks the AI's best opposing creature without asking the person; open for JD (not accepted). The {4} hand ability has a second gap, recorded under FALSE_ALARMS in practice_ability_probe.rs: a person is offered it only under the AI's conditions.
     "tymna_esior: Donate", // found 2026-12-09 (JD put it in the Tymna/Esior list): resolves without asking the person for the player/permanent targets; cause not investigated, open for JD (not accepted).
     "zirda: Belbe's Portal", // found 2026-12-19 (JD put it in the Zirda list): Unmodeled: the creature type to choose as it enters is not offered to a person; open for JD (not accepted).
     "zirda: Seize the Day", // found 2026-12-15 (JD put it in the Scion list, now in the Zirda list): the creature to untap resolves without asking the person; cause not investigated, open for JD (not accepted).

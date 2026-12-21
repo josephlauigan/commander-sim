@@ -21,7 +21,7 @@ const ECHO: &str = "Thran Weaponry: pay its echo cost {4}? (otherwise sacrifice 
 const UNTAP: &str = "Thran Weaponry: untap it? (if you don't, it stays tapped and its +2/+2 stays)";
 
 fn tbl() -> Game {
-    let mut g = table(&["karn_reforged", "sauron", "seph", "kefka"]);
+    let mut g = table(&["jin_gitaxias", "sauron", "seph", "kefka"]);
     g.log = Some(vec![]);
     g
 }

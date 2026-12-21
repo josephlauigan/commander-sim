@@ -16,7 +16,7 @@ const P: PlayerId = PlayerId(0);
 const Q: PlayerId = PlayerId(1);
 const GOLEM: &str = "Mycosynth Golem";
 fn tbl() -> Game {
-    table(&["karn_reforged", "scion_dragons_retired", "miirym-temur-dragons"])
+    table(&["jin_gitaxias", "scion_dragons_retired", "miirym-temur-dragons"])
 }
 fn cost(g: &Game, name: &str) -> u32 {
     cost_of(g, P, card(g, name)).0
@@ -86,7 +86,7 @@ fn g3_affinity_instances_stack_including_the_spell_itself() {
 #[test]
 fn g4_commander_tax_is_in_the_same_reduced_generic_cost() {
     let mut g = tbl();
-    set_commander(&mut g, P, "Karn, Legacy Reforged"); // the karn_reforged deck's commander is Jin-Gitaxias since 2026-12-20
+    set_commander(&mut g, P, "Karn, Legacy Reforged"); // the jin_gitaxias deck's commander is Jin-Gitaxias since 2026-12-20
     perm(&mut g, P, GOLEM);
     g.player_mut(P).treasures = 2;
     g.player_mut(P).tax = 4;
@@ -162,11 +162,11 @@ fn karn_upkeep_counter_should_include_data_key_constructs() {
 }
 
 #[test]
-#[ignore = "the 2026-12-20 Jin-Gitaxias rebuild removed Mycosynth Golem and its sequencing row (prio 84, set golem_followups) from the karn_reforged deck and plan; the Golem now lives in the noctis deck, whose plan file is deliberately row-free (no sim has run on it), so re-pin this test when JD or a Noctis sim asks for a Golem row there (open for JD)"]
+#[ignore = "the 2026-12-20 Jin-Gitaxias rebuild removed Mycosynth Golem and its sequencing row (prio 84, set golem_followups) from the jin_gitaxias deck and plan; the Golem now lives in the noctis deck, whose plan file is deliberately row-free (no sim has run on it), so re-pin this test when JD or a Noctis sim asks for a Golem row there (open for JD)"]
 fn g10_sequencing_row_covers_every_artifact_creature_in_the_current_deck() {
     let mut g = tbl();
     let golem = card(&g, GOLEM);
-    for name in &deck("karn_reforged").cards {
+    for name in &deck("jin_gitaxias").cards {
         let c = card(&g, name);
         let d = g.db.get(c);
         if c != golem && d.creature && d.types.has(sim_core::cards::Types::ARTIFACT) {

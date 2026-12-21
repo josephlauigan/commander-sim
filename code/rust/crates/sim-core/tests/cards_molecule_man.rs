@@ -1,4 +1,4 @@
-//! Molecule Man ("Nonland cards in your hand have miracle {0}") on hand-built positions, for JD's karn_reforged deck:
+//! Molecule Man ("Nonland cards in your hand have miracle {0}") on hand-built positions, for JD's jin_gitaxias deck:
 //! the grant is checked as the card is drawn (the first card of the turn, any turn), one cast window opens once the
 //! draw has finished, the cast is a real one for {0} plus taxes, and the AI casts what it would cast normally.
 //! The Reforge the Soul test first pins its own miracle ({1}{R}) as it was before the grant existed.
@@ -17,7 +17,7 @@ const P1: PlayerId = PlayerId(1);
 const MM: &str = "Molecule Man";
 
 fn mm_table() -> Game {
-    table(&["karn_reforged", "seph", "cloud"])
+    table(&["jin_gitaxias", "seph", "cloud"])
 }
 
 /// the card goes on top of p's library
@@ -250,7 +250,7 @@ fn free_cast_can_be_countered() {
     // the spell ends on the battlefield or in the graveyard, never in hand
     let mut countered = 0;
     for seed in 1..=40u64 {
-        let mut g = table_with(&["karn_reforged", "seph", "cloud"], seed, 40);
+        let mut g = table_with(&["jin_gitaxias", "seph", "cloud"], seed, 40);
         perm(&mut g, P0, MM);
         lands(&mut g, P1, "Island", 2, false);
         let ctr = take(&mut g, P1, "Counterspell");
@@ -402,7 +402,7 @@ fn darksteel_forge_is_cast_when_nothing_better_is_payable() {
 }
 
 #[test]
-#[ignore = "the 2026-12-20 Jin-Gitaxias rebuild removed the Darksteel Forge row (and the Forge) from the karn_reforged plan; re-pin it if the Forge row returns (open for JD)"]
+#[ignore = "the 2026-12-20 Jin-Gitaxias rebuild removed the Darksteel Forge row (and the Forge) from the jin_gitaxias plan; re-pin it if the Forge row returns (open for JD)"]
 fn darksteel_forge_waits_for_a_threat_and_is_worth_more_with_karn_out() {
     use sim_core::ai::decks::deck_prio_f;
     let mut g = mm_table();
@@ -411,7 +411,7 @@ fn darksteel_forge_waits_for_a_threat_and_is_worth_more_with_karn_out() {
     let without = deck_prio_f(&g, P0, c);
     assert!(without > 0.0 && without < 60.0, "castable, but below the threats: {without}");
     let karn = perm(&mut g, P0, "Karn, Legacy Reforged");
-    g.perm_mut(karn).is_cmd = true; // the plan's `commander-out` row (data/plans/karn_reforged.toml) reads the commander flag
+    g.perm_mut(karn).is_cmd = true; // the plan's `commander-out` row (data/plans/jin_gitaxias.toml) reads the commander flag
     let with = deck_prio_f(&g, P0, c);
     assert!(with > without && with < 60.0, "{with} vs {without}");
 }

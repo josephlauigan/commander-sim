@@ -24,7 +24,7 @@ const DOUBLERS: [&str; 3] = ["Elesh Norn, Mother of Machines", "Starfield Vocali
 
 /// the table (five creatures per seat; the doubler, if any, on seat 0), the card cast from the hand, state checked
 fn cast_with(doubler: Option<&str>, name: &str) -> (Game, sim_core::ids::CardId) {
-    let mut g = table(&["karn_reforged", "seph", "sauron"]);
+    let mut g = table(&["jin_gitaxias", "seph", "sauron"]);
     g.log = Some(vec![]);
     g.active = Some(P0);
     g.step = Step::Main1;

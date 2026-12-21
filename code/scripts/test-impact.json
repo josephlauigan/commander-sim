@@ -59,9 +59,9 @@
     "code/data/plans/gaa-azorius-stax-control.toml",
     "code/data/plans/gix.toml",
     "code/data/plans/heliod-mono-white-stax.toml",
+    "code/data/plans/jin_gitaxias.toml",
     "code/data/plans/kaalia-mardu-creature-cheat.toml",
     "code/data/plans/karn_gilded.toml",
-    "code/data/plans/karn_reforged.toml",
     "code/data/plans/kinnan-bonder-mana-combo.toml",
     "code/data/plans/kraum-tymna-blue-breach-midrange.toml",
     "code/data/plans/light-paws-aura-voltron.toml",
@@ -85,7 +85,7 @@
     "code/data/printings/",
     "code/data/printings/arzakon.txt",
     "code/data/printings/captain_sisay.txt",
-    "code/data/printings/karn_reforged.txt",
+    "code/data/printings/jin_gitaxias.txt",
     "code/data/printings/lurrus.txt",
     "code/data/printings/mikaeus.txt",
     "code/data/printings/molecule_man.txt",
@@ -120,8 +120,8 @@
     "code/data/spellbook/edgar-markov-mardu-vampires.json",
     "code/data/spellbook/giada-calling-all-angels.json",
     "code/data/spellbook/isshin-mardu-attack-triggers.json",
+    "code/data/spellbook/jin_gitaxias.json",
     "code/data/spellbook/kaalia-mardu-creature-cheat.json",
-    "code/data/spellbook/karn_reforged.json",
     "code/data/spellbook/kinnan-bonder-mana-combo.json",
     "code/data/spellbook/kinnan-simic-mana-combo.json",
     "code/data/spellbook/korvold-jund-sacrifice.json",
@@ -163,7 +163,7 @@
     "decklists/JD/",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -277,7 +277,7 @@
     "code/data/scryfall_cache.json",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -387,7 +387,7 @@
     "code/data/scryfall_cache.json",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -468,7 +468,7 @@
     "code/data/scryfall_cache.json",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -595,9 +595,9 @@
     "code/data/plans/gaa-azorius-stax-control.toml",
     "code/data/plans/gix.toml",
     "code/data/plans/heliod-mono-white-stax.toml",
+    "code/data/plans/jin_gitaxias.toml",
     "code/data/plans/kaalia-mardu-creature-cheat.toml",
     "code/data/plans/karn_gilded.toml",
-    "code/data/plans/karn_reforged.toml",
     "code/data/plans/kinnan-bonder-mana-combo.toml",
     "code/data/plans/kraum-tymna-blue-breach-midrange.toml",
     "code/data/plans/light-paws-aura-voltron.toml",
@@ -621,7 +621,7 @@
     "code/data/printings/",
     "code/data/printings/arzakon.txt",
     "code/data/printings/captain_sisay.txt",
-    "code/data/printings/karn_reforged.txt",
+    "code/data/printings/jin_gitaxias.txt",
     "code/data/printings/lurrus.txt",
     "code/data/printings/mikaeus.txt",
     "code/data/printings/molecule_man.txt",
@@ -656,8 +656,8 @@
     "code/data/spellbook/edgar-markov-mardu-vampires.json",
     "code/data/spellbook/giada-calling-all-angels.json",
     "code/data/spellbook/isshin-mardu-attack-triggers.json",
+    "code/data/spellbook/jin_gitaxias.json",
     "code/data/spellbook/kaalia-mardu-creature-cheat.json",
-    "code/data/spellbook/karn_reforged.json",
     "code/data/spellbook/kinnan-bonder-mana-combo.json",
     "code/data/spellbook/kinnan-simic-mana-combo.json",
     "code/data/spellbook/korvold-jund-sacrifice.json",
@@ -699,7 +699,7 @@
     "decklists/JD/",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -802,6 +802,100 @@
    "scans_decks": true,
    "uses": []
   },
+  "cardgen/deck_names": {
+   "reads": [
+    "code/data/my_decks.toml",
+    "code/data/ownership.toml",
+    "code/data/plans/arzakon.toml",
+    "code/data/plans/bontu.toml",
+    "code/data/plans/captain_sisay.toml",
+    "code/data/plans/emet_selch.toml",
+    "code/data/plans/emiel.toml",
+    "code/data/plans/garth.toml",
+    "code/data/plans/jin_gitaxias.toml",
+    "code/data/plans/karn_reforged.toml",
+    "code/data/plans/lurrus.toml",
+    "code/data/plans/mikaeus.toml",
+    "code/data/plans/molecule_man.toml",
+    "code/data/plans/noctis.toml",
+    "code/data/plans/scion.toml",
+    "code/data/plans/thraximundar.toml",
+    "code/data/plans/tymna_esior.toml",
+    "code/data/plans/tymna_thrasios.toml",
+    "code/data/plans/ulamog.toml",
+    "code/data/plans/urdragon.toml",
+    "code/data/plans/zirda.toml",
+    "code/data/printings/arzakon.txt",
+    "code/data/printings/bontu.txt",
+    "code/data/printings/captain_sisay.txt",
+    "code/data/printings/emet_selch.txt",
+    "code/data/printings/emiel.txt",
+    "code/data/printings/garth.txt",
+    "code/data/printings/jin_gitaxias.txt",
+    "code/data/printings/karn_reforged.txt",
+    "code/data/printings/lurrus.txt",
+    "code/data/printings/mikaeus.txt",
+    "code/data/printings/molecule_man.txt",
+    "code/data/printings/noctis.txt",
+    "code/data/printings/scion.txt",
+    "code/data/printings/thraximundar.txt",
+    "code/data/printings/tymna_esior.txt",
+    "code/data/printings/tymna_thrasios.txt",
+    "code/data/printings/ulamog.txt",
+    "code/data/printings/urdragon.txt",
+    "code/data/printings/zirda.txt",
+    "code/data/spellbook/arzakon.json",
+    "code/data/spellbook/bontu.json",
+    "code/data/spellbook/captain_sisay.json",
+    "code/data/spellbook/emet_selch.json",
+    "code/data/spellbook/emiel.json",
+    "code/data/spellbook/garth.json",
+    "code/data/spellbook/jin_gitaxias.json",
+    "code/data/spellbook/karn_reforged.json",
+    "code/data/spellbook/lurrus.json",
+    "code/data/spellbook/mikaeus.json",
+    "code/data/spellbook/molecule_man.json",
+    "code/data/spellbook/noctis.json",
+    "code/data/spellbook/scion.json",
+    "code/data/spellbook/thraximundar.json",
+    "code/data/spellbook/tymna_esior.json",
+    "code/data/spellbook/tymna_thrasios.json",
+    "code/data/spellbook/ulamog.json",
+    "code/data/spellbook/urdragon.json",
+    "code/data/spellbook/zirda.json",
+    "decklists/JD/arzakon_doomsday.md",
+    "decklists/JD/captain_sisay_tokens.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
+    "decklists/JD/lurrus_sacrifice_lock.md",
+    "decklists/JD/mikaeus_aristocrats.md",
+    "decklists/JD/molecule_man_eldrazi.md",
+    "decklists/JD/noctis_artifact_recursion.md",
+    "decklists/JD/tymna_esior_replenish.md",
+    "decklists/JD/zirda_dragon_foundry.md",
+    "documents/audit/arzakon/FINDINGS.md",
+    "documents/audit/bontu",
+    "documents/audit/captain_sisay/FINDINGS.md",
+    "documents/audit/emet_selch",
+    "documents/audit/emiel",
+    "documents/audit/garth",
+    "documents/audit/jin_gitaxias/FINDINGS.md",
+    "documents/audit/karn_reforged",
+    "documents/audit/lurrus/FINDINGS.md",
+    "documents/audit/mikaeus/FINDINGS.md",
+    "documents/audit/molecule_man/FINDINGS.md",
+    "documents/audit/noctis/FINDINGS.md",
+    "documents/audit/scion",
+    "documents/audit/thraximundar",
+    "documents/audit/tymna_esior/FINDINGS.md",
+    "documents/audit/tymna_thrasios",
+    "documents/audit/ulamog",
+    "documents/audit/urdragon",
+    "documents/audit/zirda/FINDINGS.md"
+   ],
+   "scans_cards": false,
+   "scans_decks": false,
+   "uses": []
+  },
   "cardgen/digest": {
    "reads": [
     "code/data/knowledge/roles.toml",
@@ -864,7 +958,7 @@
     "code/tests/fixtures/my_decks_parsed.json",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -945,7 +1039,7 @@
     "code/data/scryfall_cache.json",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -1013,8 +1107,8 @@
     "documents/audit/arzakon/FINDINGS.md",
     "documents/audit/captain_sisay",
     "documents/audit/captain_sisay/FINDINGS.md",
-    "documents/audit/karn_reforged",
-    "documents/audit/karn_reforged/FINDINGS.md",
+    "documents/audit/jin_gitaxias",
+    "documents/audit/jin_gitaxias/FINDINGS.md",
     "documents/audit/lurrus",
     "documents/audit/lurrus/FINDINGS.md",
     "documents/audit/mikaeus",
@@ -1111,7 +1205,7 @@
     "code/data/scryfall_cache.json",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -1334,9 +1428,9 @@
     "code/data/plans/gaa-azorius-stax-control.toml",
     "code/data/plans/gix.toml",
     "code/data/plans/heliod-mono-white-stax.toml",
+    "code/data/plans/jin_gitaxias.toml",
     "code/data/plans/kaalia-mardu-creature-cheat.toml",
     "code/data/plans/karn_gilded.toml",
-    "code/data/plans/karn_reforged.toml",
     "code/data/plans/kinnan-bonder-mana-combo.toml",
     "code/data/plans/kraum-tymna-blue-breach-midrange.toml",
     "code/data/plans/light-paws-aura-voltron.toml",
@@ -1360,7 +1454,7 @@
     "code/data/printings/",
     "code/data/printings/arzakon.txt",
     "code/data/printings/captain_sisay.txt",
-    "code/data/printings/karn_reforged.txt",
+    "code/data/printings/jin_gitaxias.txt",
     "code/data/printings/lurrus.txt",
     "code/data/printings/mikaeus.txt",
     "code/data/printings/molecule_man.txt",
@@ -1395,8 +1489,8 @@
     "code/data/spellbook/edgar-markov-mardu-vampires.json",
     "code/data/spellbook/giada-calling-all-angels.json",
     "code/data/spellbook/isshin-mardu-attack-triggers.json",
+    "code/data/spellbook/jin_gitaxias.json",
     "code/data/spellbook/kaalia-mardu-creature-cheat.json",
-    "code/data/spellbook/karn_reforged.json",
     "code/data/spellbook/kinnan-bonder-mana-combo.json",
     "code/data/spellbook/kinnan-simic-mana-combo.json",
     "code/data/spellbook/korvold-jund-sacrifice.json",
@@ -1445,6 +1539,7 @@
     "code/rust/crates/cardgen/tests/common",
     "code/rust/crates/cardgen/tests/common/",
     "code/rust/crates/cardgen/tests/common/mod.rs",
+    "code/rust/crates/cardgen/tests/deck_names.rs",
     "code/rust/crates/cardgen/tests/digest.rs",
     "code/rust/crates/cardgen/tests/digest_adversarial.rs",
     "code/rust/crates/cardgen/tests/digest_real.rs",
@@ -1564,6 +1659,7 @@
     "code/rust/crates/sim-cli/tests/realism.rs",
     "code/rust/crates/sim-cli/tests/rename_arzakon_noctis.rs",
     "code/rust/crates/sim-cli/tests/rename_captain_sisay.rs",
+    "code/rust/crates/sim-cli/tests/rename_jin_gitaxias.rs",
     "code/rust/crates/sim-cli/tests/rename_mikaeus.rs",
     "code/rust/crates/sim-cli/tests/rename_scion.rs",
     "code/rust/crates/sim-cli/tests/rename_tymna_esior.rs",
@@ -2256,7 +2352,7 @@
     "decklists/JD/",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -2488,6 +2584,9 @@
     "documents/audit/jd-packages/2026-11-06-card-pile/runs/A2-aragorn.txt",
     "documents/audit/jd-packages/2026-11-06-card-pile/runs/S-sheoldred.txt",
     "documents/audit/jd-packages/2026-11-06-card-pile/runs/TD-thanos.txt",
+    "documents/audit/jin_gitaxias",
+    "documents/audit/jin_gitaxias/",
+    "documents/audit/jin_gitaxias/FINDINGS.md",
     "documents/audit/jodah",
     "documents/audit/jodah/",
     "documents/audit/jodah/.gitignore",
@@ -2495,7 +2594,6 @@
     "documents/audit/jodah/latulla",
     "documents/audit/jodah/latulla/",
     "documents/audit/jodah/latulla/README.md",
-    "documents/audit/karn_reforged",
     "documents/audit/karn_reforged-amulet-weaponry-paired-2026-11-29",
     "documents/audit/karn_reforged-amulet-weaponry-paired-2026-11-29/",
     "documents/audit/karn_reforged-amulet-weaponry-paired-2026-11-29/README.md",
@@ -2504,8 +2602,6 @@
     "documents/audit/karn_reforged-amulet-weaponry-paired-2026-11-29/run.sh",
     "documents/audit/karn_reforged-amulet-weaponry-paired-2026-11-29/status.txt",
     "documents/audit/karn_reforged-amulet-weaponry-paired-2026-11-29/weaponry-old-vs-new.txt",
-    "documents/audit/karn_reforged/",
-    "documents/audit/karn_reforged/FINDINGS.md",
     "documents/audit/kefka-veyran",
     "documents/audit/kefka-veyran/",
     "documents/audit/kefka-veyran/.gitignore",
@@ -3126,9 +3222,9 @@
     "code/data/plans/gaa-azorius-stax-control.toml",
     "code/data/plans/gix.toml",
     "code/data/plans/heliod-mono-white-stax.toml",
+    "code/data/plans/jin_gitaxias.toml",
     "code/data/plans/kaalia-mardu-creature-cheat.toml",
     "code/data/plans/karn_gilded.toml",
-    "code/data/plans/karn_reforged.toml",
     "code/data/plans/kinnan-bonder-mana-combo.toml",
     "code/data/plans/kraum-tymna-blue-breach-midrange.toml",
     "code/data/plans/light-paws-aura-voltron.toml",
@@ -3152,7 +3248,7 @@
     "code/data/printings/",
     "code/data/printings/arzakon.txt",
     "code/data/printings/captain_sisay.txt",
-    "code/data/printings/karn_reforged.txt",
+    "code/data/printings/jin_gitaxias.txt",
     "code/data/printings/lurrus.txt",
     "code/data/printings/mikaeus.txt",
     "code/data/printings/molecule_man.txt",
@@ -3187,8 +3283,8 @@
     "code/data/spellbook/edgar-markov-mardu-vampires.json",
     "code/data/spellbook/giada-calling-all-angels.json",
     "code/data/spellbook/isshin-mardu-attack-triggers.json",
+    "code/data/spellbook/jin_gitaxias.json",
     "code/data/spellbook/kaalia-mardu-creature-cheat.json",
-    "code/data/spellbook/karn_reforged.json",
     "code/data/spellbook/kinnan-bonder-mana-combo.json",
     "code/data/spellbook/kinnan-simic-mana-combo.json",
     "code/data/spellbook/korvold-jund-sacrifice.json",
@@ -3230,7 +3326,7 @@
     "decklists/JD/",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -3334,7 +3430,7 @@
    "uses": [
     "arzakon",
     "captain_sisay",
-    "karn_reforged",
+    "jin_gitaxias",
     "kraum-tymna-blue-breach-midrange",
     "lurrus",
     "mikaeus",
@@ -3365,7 +3461,7 @@
     "code/data/my_decks.toml",
     "code/data/printings/arzakon.txt",
     "code/data/printings/captain_sisay.txt",
-    "code/data/printings/karn_reforged.txt",
+    "code/data/printings/jin_gitaxias.txt",
     "code/data/printings/lurrus.txt",
     "code/data/printings/mikaeus.txt",
     "code/data/printings/molecule_man.txt",
@@ -3375,7 +3471,7 @@
     "code/data/scryfall_cache.json",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -3426,7 +3522,7 @@
    "uses": [
     "arzakon",
     "captain_sisay",
-    "karn_reforged",
+    "jin_gitaxias",
     "lurrus",
     "mikaeus",
     "molecule_man",
@@ -3445,7 +3541,7 @@
    "uses": [
     "arzakon",
     "captain_sisay",
-    "karn_reforged",
+    "jin_gitaxias",
     "lurrus",
     "mikaeus",
     "molecule_man",
@@ -3464,7 +3560,7 @@
    "scans_cards": true,
    "scans_decks": true,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "tymna_esior"
    ]
   },
@@ -3476,7 +3572,7 @@
     "code/data/my_decks.toml",
     "code/data/printings/arzakon.txt",
     "code/data/printings/captain_sisay.txt",
-    "code/data/printings/karn_reforged.txt",
+    "code/data/printings/jin_gitaxias.txt",
     "code/data/printings/lurrus.txt",
     "code/data/printings/mikaeus.txt",
     "code/data/printings/molecule_man.txt",
@@ -3486,7 +3582,7 @@
     "code/data/scryfall_cache.json",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -3547,7 +3643,7 @@
     "code/data/my_decks.toml",
     "code/data/printings/arzakon.txt",
     "code/data/printings/captain_sisay.txt",
-    "code/data/printings/karn_reforged.txt",
+    "code/data/printings/jin_gitaxias.txt",
     "code/data/printings/lurrus.txt",
     "code/data/printings/mikaeus.txt",
     "code/data/printings/molecule_man.txt",
@@ -3557,7 +3653,7 @@
     "code/data/scryfall_cache.json",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -3641,7 +3737,7 @@
     "code/data/printings/",
     "code/data/printings/arzakon.txt",
     "code/data/printings/captain_sisay.txt",
-    "code/data/printings/karn_reforged.txt",
+    "code/data/printings/jin_gitaxias.txt",
     "code/data/printings/lurrus.txt",
     "code/data/printings/mikaeus.txt",
     "code/data/printings/molecule_man.txt",
@@ -3657,7 +3753,7 @@
     "decklists/JD/",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -3759,7 +3855,7 @@
    "scans_cards": true,
    "scans_decks": true,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "tymna_esior"
    ]
   },
@@ -3771,7 +3867,7 @@
     "code/data/my_decks.toml",
     "code/data/printings/arzakon.txt",
     "code/data/printings/captain_sisay.txt",
-    "code/data/printings/karn_reforged.txt",
+    "code/data/printings/jin_gitaxias.txt",
     "code/data/printings/lurrus.txt",
     "code/data/printings/mikaeus.txt",
     "code/data/printings/molecule_man.txt",
@@ -3781,7 +3877,7 @@
     "code/data/scryfall_cache.json",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -3830,7 +3926,7 @@
    "scans_cards": true,
    "scans_decks": true,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "tymna_esior"
    ]
   },
@@ -3842,7 +3938,7 @@
    "scans_cards": true,
    "scans_decks": true,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "tymna_esior"
    ]
   },
@@ -3851,7 +3947,7 @@
    "scans_cards": false,
    "scans_decks": false,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "tymna_esior"
    ]
   },
@@ -3863,7 +3959,7 @@
    "scans_cards": true,
    "scans_decks": true,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "seph"
    ]
   },
@@ -3887,7 +3983,7 @@
    "scans_cards": true,
    "scans_decks": true,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "noctis",
     "tymna_esior",
     "zirda"
@@ -3901,7 +3997,7 @@
     "code/data/my_decks.toml",
     "code/data/printings/arzakon.txt",
     "code/data/printings/captain_sisay.txt",
-    "code/data/printings/karn_reforged.txt",
+    "code/data/printings/jin_gitaxias.txt",
     "code/data/printings/lurrus.txt",
     "code/data/printings/mikaeus.txt",
     "code/data/printings/molecule_man.txt",
@@ -3911,7 +4007,7 @@
     "code/data/scryfall_cache.json",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -3962,7 +4058,7 @@
    "uses": [
     "arzakon",
     "captain_sisay",
-    "karn_reforged",
+    "jin_gitaxias",
     "kraum-tymna-blue-breach-midrange",
     "lurrus",
     "mikaeus",
@@ -3983,8 +4079,8 @@
     "code/data/my_decks.toml",
     "code/data/printings/arzakon.txt",
     "code/data/printings/captain_sisay.txt",
+    "code/data/printings/jin_gitaxias.txt",
     "code/data/printings/kaalia-mardu-creature-cheat.txt",
-    "code/data/printings/karn_reforged.txt",
     "code/data/printings/lord-windgrace-jund-lands.txt",
     "code/data/printings/lurrus.txt",
     "code/data/printings/meren-golgari-recursion.txt",
@@ -3996,7 +4092,7 @@
     "code/data/scryfall_cache.json",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -4057,7 +4153,7 @@
     "code/data/my_decks.toml",
     "code/data/printings/arzakon.txt",
     "code/data/printings/captain_sisay.txt",
-    "code/data/printings/karn_reforged.txt",
+    "code/data/printings/jin_gitaxias.txt",
     "code/data/printings/lurrus.txt",
     "code/data/printings/mikaeus.txt",
     "code/data/printings/molecule_man.txt",
@@ -4067,7 +4163,7 @@
     "code/data/scryfall_cache.json",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -4116,7 +4212,7 @@
    "scans_cards": true,
    "scans_decks": true,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "noctis",
     "tymna_esior"
    ]
@@ -4129,7 +4225,7 @@
     "code/data/my_decks.toml",
     "code/data/printings/arzakon.txt",
     "code/data/printings/captain_sisay.txt",
-    "code/data/printings/karn_reforged.txt",
+    "code/data/printings/jin_gitaxias.txt",
     "code/data/printings/lurrus.txt",
     "code/data/printings/mikaeus.txt",
     "code/data/printings/molecule_man.txt",
@@ -4139,7 +4235,7 @@
     "code/data/scryfall_cache.json",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -4199,7 +4295,7 @@
     "code/data/my_decks.toml",
     "code/data/printings/arzakon.txt",
     "code/data/printings/captain_sisay.txt",
-    "code/data/printings/karn_reforged.txt",
+    "code/data/printings/jin_gitaxias.txt",
     "code/data/printings/lurrus.txt",
     "code/data/printings/mikaeus.txt",
     "code/data/printings/molecule_man.txt",
@@ -4209,7 +4305,7 @@
     "code/data/scryfall_cache.json",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -4258,7 +4354,7 @@
    "scans_cards": true,
    "scans_decks": true,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "noctis",
     "tymna_esior"
    ]
@@ -4271,7 +4367,7 @@
     "code/data/my_decks.toml",
     "code/data/printings/arzakon.txt",
     "code/data/printings/captain_sisay.txt",
-    "code/data/printings/karn_reforged.txt",
+    "code/data/printings/jin_gitaxias.txt",
     "code/data/printings/lurrus.txt",
     "code/data/printings/mikaeus.txt",
     "code/data/printings/molecule_man.txt",
@@ -4281,7 +4377,7 @@
     "code/data/scryfall_cache.json",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -4332,7 +4428,7 @@
    "uses": [
     "arzakon",
     "captain_sisay",
-    "karn_reforged",
+    "jin_gitaxias",
     "lurrus",
     "mikaeus",
     "molecule_man",
@@ -4349,7 +4445,7 @@
    "scans_cards": true,
    "scans_decks": true,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "miirym-temur-dragons",
     "noctis",
     "tymna_esior",
@@ -4361,7 +4457,7 @@
    "scans_cards": false,
    "scans_decks": false,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "noctis",
     "tymna_esior",
     "zirda"
@@ -4376,7 +4472,7 @@
    "scans_decks": true,
    "uses": [
     "cloud",
-    "karn_reforged",
+    "jin_gitaxias",
     "kraum-tymna-blue-breach-midrange",
     "noctis",
     "scion_dragons_retired",
@@ -4393,7 +4489,7 @@
    "scans_cards": true,
    "scans_decks": true,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "tymna_esior"
    ]
   },
@@ -4408,8 +4504,8 @@
     "captain_sisay",
     "cloud",
     "gix",
+    "jin_gitaxias",
     "karn_gilded",
-    "karn_reforged",
     "kraum-tymna-blue-breach-midrange",
     "miirym-temur-dragons",
     "noctis",
@@ -4428,7 +4524,7 @@
    "scans_cards": true,
    "scans_decks": true,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "noctis",
     "tymna_esior",
     "zirda"
@@ -4445,7 +4541,7 @@
     "code/data/printings/b.txt",
     "code/data/printings/c.txt",
     "code/data/printings/captain_sisay.txt",
-    "code/data/printings/karn_reforged.txt",
+    "code/data/printings/jin_gitaxias.txt",
     "code/data/printings/lurrus.txt",
     "code/data/printings/mikaeus.txt",
     "code/data/printings/molecule_man.txt",
@@ -4455,7 +4551,7 @@
     "code/data/scryfall_cache.json",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -4506,7 +4602,7 @@
    "uses": [
     "arzakon",
     "captain_sisay",
-    "karn_reforged",
+    "jin_gitaxias",
     "lurrus",
     "mikaeus",
     "molecule_man",
@@ -4523,7 +4619,7 @@
    "scans_cards": true,
    "scans_decks": true,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "molecule_man",
     "tymna_esior"
    ]
@@ -4547,7 +4643,7 @@
    "scans_cards": true,
    "scans_decks": true,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "noctis",
     "tymna_esior",
     "zirda"
@@ -4577,7 +4673,7 @@
     "code/data/scryfall_cache.json",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -4663,7 +4759,7 @@
     "code/data/scryfall_cache.json",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -4731,7 +4827,7 @@
    "scans_cards": true,
    "scans_decks": true,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "noctis",
     "tymna_esior"
    ]
@@ -4746,7 +4842,7 @@
     "code/data/knobs/t6.toml",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -4809,7 +4905,7 @@
    "scans_decks": true,
    "uses": [
     "dack-fayden-white-stax",
-    "karn_reforged",
+    "jin_gitaxias",
     "krenko-mono-red-goblins",
     "tymna_esior"
    ]
@@ -4831,7 +4927,7 @@
     "code/data/scryfall_cache.json",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -4899,7 +4995,7 @@
    "scans_cards": true,
    "scans_decks": true,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "tymna_esior"
    ]
   },
@@ -4913,7 +5009,7 @@
     "code/data/knobs/t6.toml",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -4988,7 +5084,7 @@
     "code/data/knobs/t6.toml",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -5051,7 +5147,7 @@
    "scans_decks": true,
    "uses": [
     "dack-fayden-white-stax",
-    "karn_reforged",
+    "jin_gitaxias",
     "tymna_esior"
    ]
   },
@@ -5074,7 +5170,7 @@
     "code/data/scryfall_cache.json",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -5155,7 +5251,7 @@
     "code/data/knobs/t6.toml",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -5233,7 +5329,7 @@
     "code/data/knobs/t6.toml",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -5298,6 +5394,82 @@
     "captain_sisay"
    ]
   },
+  "sim-cli/rename_jin_gitaxias": {
+   "reads": [
+    "code/data/cards.json",
+    "code/data/decks.json",
+    "code/data/knobs/",
+    "code/data/knobs/t3.toml",
+    "code/data/knobs/t5.toml",
+    "code/data/knobs/t6.toml",
+    "decklists/JD/arzakon_doomsday.md",
+    "decklists/JD/captain_sisay_tokens.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
+    "decklists/JD/lurrus_sacrifice_lock.md",
+    "decklists/JD/mikaeus_aristocrats.md",
+    "decklists/JD/molecule_man_eldrazi.md",
+    "decklists/JD/noctis_artifact_recursion.md",
+    "decklists/JD/tymna_esior_replenish.md",
+    "decklists/JD/zirda_dragon_foundry.md",
+    "decklists/pool/",
+    "decklists/pool/t0-b2-precons",
+    "decklists/pool/t0-b2-precons/",
+    "decklists/pool/t0-b2-precons/anikthea-enduring-enchantments.md",
+    "decklists/pool/t0-b2-precons/captain-america-avengers-assemble.md",
+    "decklists/pool/t0-b2-precons/giada-calling-all-angels.md",
+    "decklists/pool/t0-b2-precons/stella-lee-quick-draw.md",
+    "decklists/pool/t0-b2-precons/zurgo-mardu-surge.md",
+    "decklists/pool/t1-high-b2-low-b3",
+    "decklists/pool/t1-high-b2-low-b3/",
+    "decklists/pool/t1-high-b2-low-b3/isshin-mardu-attack-triggers.md",
+    "decklists/pool/t1-high-b2-low-b3/lathril-golgari-elves.md",
+    "decklists/pool/t1-high-b2-low-b3/light-paws-aura-voltron.md",
+    "decklists/pool/t1-high-b2-low-b3/tatyova-simic-landfall.md",
+    "decklists/pool/t1-high-b2-low-b3/teysa-orzhov-aristocrats.md",
+    "decklists/pool/t2-mid-b3",
+    "decklists/pool/t2-mid-b3/",
+    "decklists/pool/t2-mid-b3/brago-azorius-blink-control.md",
+    "decklists/pool/t2-mid-b3/kaalia-mardu-creature-cheat.md",
+    "decklists/pool/t2-mid-b3/lord-windgrace-jund-lands.md",
+    "decklists/pool/t2-mid-b3/meren-golgari-recursion.md",
+    "decklists/pool/t2-mid-b3/sythis-selesnya-enchantress.md",
+    "decklists/pool/t3-high-b3",
+    "decklists/pool/t3-high-b3/",
+    "decklists/pool/t3-high-b3/atraxa-infect.md",
+    "decklists/pool/t3-high-b3/aurelia-boros-extra-combats.md",
+    "decklists/pool/t3-high-b3/korvold-jund-sacrifice.md",
+    "decklists/pool/t3-high-b3/marwyn-mono-green-elves.md",
+    "decklists/pool/t3-high-b3/tergrid-mono-black-disruption.md",
+    "decklists/pool/t4-low-b4",
+    "decklists/pool/t4-low-b4/",
+    "decklists/pool/t4-low-b4/chulane-bant-value-combo.md",
+    "decklists/pool/t4-low-b4/edgar-markov-mardu-vampires.md",
+    "decklists/pool/t4-low-b4/krenko-mono-red-goblins.md",
+    "decklists/pool/t4-low-b4/prosper-rakdos-exile-treasure.md",
+    "decklists/pool/t4-low-b4/yuriko-dimir-ninjas.md",
+    "decklists/pool/t5-high-b4",
+    "decklists/pool/t5-high-b4/",
+    "decklists/pool/t5-high-b4/kinnan-simic-mana-combo.md",
+    "decklists/pool/t5-high-b4/miirym-temur-dragons.md",
+    "decklists/pool/t5-high-b4/urza-mono-blue-artifacts.md",
+    "decklists/pool/t5-high-b4/yawgmoth-mono-black-aristocrats.md",
+    "decklists/pool/t5-high-b4/zur-esper-enchantment-control.md",
+    "decklists/pool/t6-cedh",
+    "decklists/pool/t6-cedh/",
+    "decklists/pool/t6-cedh/dack-fayden-white-stax.md",
+    "decklists/pool/t6-cedh/kinnan-bonder-mana-combo.md",
+    "decklists/pool/t6-cedh/kraum-tymna-blue-breach-midrange.md",
+    "decklists/pool/t6-cedh/rograkh-silas-turbo-breach.md",
+    "decklists/pool/t6-cedh/rograkh-thrasios-creature-combo.md",
+    "decklists/pool/t6-cedh/sisay-legends-toolbox.md"
+   ],
+   "scans_cards": true,
+   "scans_decks": true,
+   "uses": [
+    "jin_gitaxias",
+    "karn_gilded"
+   ]
+  },
   "sim-cli/rename_mikaeus": {
    "reads": [
     "code/data/cards.json",
@@ -5308,7 +5480,7 @@
     "code/data/knobs/t6.toml",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -5383,7 +5555,7 @@
     "code/data/knobs/t6.toml",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -5458,7 +5630,7 @@
     "code/data/knobs/t6.toml",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -5533,7 +5705,7 @@
     "code/data/knobs/t6.toml",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -5616,7 +5788,7 @@
     "code/data/scryfall_cache.json",
     "decklists/JD/arzakon_doomsday.md",
     "decklists/JD/captain_sisay_tokens.md",
-    "decklists/JD/karn_reforged_ramp.md",
+    "decklists/JD/jin_gitaxias_artifacts.md",
     "decklists/JD/lurrus_sacrifice_lock.md",
     "decklists/JD/mikaeus_aristocrats.md",
     "decklists/JD/molecule_man_eldrazi.md",
@@ -5703,9 +5875,9 @@
     "code/data/plans/gaa-azorius-stax-control.toml",
     "code/data/plans/gix.toml",
     "code/data/plans/heliod-mono-white-stax.toml",
+    "code/data/plans/jin_gitaxias.toml",
     "code/data/plans/kaalia-mardu-creature-cheat.toml",
     "code/data/plans/karn_gilded.toml",
-    "code/data/plans/karn_reforged.toml",
     "code/data/plans/kinnan-bonder-mana-combo.toml",
     "code/data/plans/kraum-tymna-blue-breach-midrange.toml",
     "code/data/plans/light-paws-aura-voltron.toml",
@@ -5786,7 +5958,7 @@
    "scans_cards": false,
    "scans_decks": false,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "seph"
    ]
   },
@@ -5799,7 +5971,7 @@
    "scans_decks": false,
    "uses": [
     "cloud",
-    "karn_reforged",
+    "jin_gitaxias",
     "seph",
     "yuriko-dimir-ninjas"
    ]
@@ -5812,7 +5984,7 @@
    "scans_cards": false,
    "scans_decks": false,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "seph"
    ]
   },
@@ -5964,9 +6136,9 @@
     "code/data/plans/gaa-azorius-stax-control.toml",
     "code/data/plans/gix.toml",
     "code/data/plans/heliod-mono-white-stax.toml",
+    "code/data/plans/jin_gitaxias.toml",
     "code/data/plans/kaalia-mardu-creature-cheat.toml",
     "code/data/plans/karn_gilded.toml",
-    "code/data/plans/karn_reforged.toml",
     "code/data/plans/kinnan-bonder-mana-combo.toml",
     "code/data/plans/kraum-tymna-blue-breach-midrange.toml",
     "code/data/plans/light-paws-aura-voltron.toml",
@@ -6111,7 +6283,7 @@
    "scans_decks": false,
    "uses": [
     "emet_selch_retired",
-    "karn_reforged",
+    "jin_gitaxias",
     "seph",
     "yshtola"
    ]
@@ -6156,7 +6328,7 @@
     "dack-fayden-white-stax",
     "edgar-markov-mardu-vampires",
     "emet_selch_retired",
-    "karn_reforged",
+    "jin_gitaxias",
     "kinnan-bonder-mana-combo",
     "kinnan-simic-mana-combo",
     "kraum-tymna-blue-breach-midrange",
@@ -6260,7 +6432,7 @@
    "scans_decks": false,
    "uses": [
     "gix",
-    "karn_reforged",
+    "jin_gitaxias",
     "kraum-tymna-blue-breach-midrange",
     "rograkh-silas-turbo-breach",
     "sheoldred",
@@ -6418,7 +6590,7 @@
    "scans_decks": false,
    "uses": [
     "gix",
-    "karn_reforged",
+    "jin_gitaxias",
     "sheoldred"
    ]
   },
@@ -6431,7 +6603,7 @@
    "scans_decks": false,
    "uses": [
     "gix",
-    "karn_reforged",
+    "jin_gitaxias",
     "scion_dragons_retired",
     "sheoldred"
    ]
@@ -6500,7 +6672,7 @@
    "scans_decks": false,
    "uses": [
     "cloud",
-    "karn_reforged",
+    "jin_gitaxias",
     "seph"
    ]
   },
@@ -6526,7 +6698,7 @@
    "scans_cards": false,
    "scans_decks": false,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "seph"
    ]
   },
@@ -6761,8 +6933,8 @@
     "captain_sisay",
     "dack-fayden-white-stax",
     "edgar-markov-mardu-vampires",
+    "jin_gitaxias",
     "kaalia-mardu-creature-cheat",
-    "karn_reforged",
     "korvold-jund-sacrifice",
     "lathril-golgari-elves",
     "lurrus",
@@ -6880,7 +7052,7 @@
    "scans_decks": false,
    "uses": [
     "captain_sisay",
-    "karn_reforged",
+    "jin_gitaxias",
     "seph",
     "sheoldred"
    ]
@@ -7509,7 +7681,7 @@
    "scans_decks": true,
    "uses": [
     "captain_sisay",
-    "karn_reforged",
+    "jin_gitaxias",
     "korvold-jund-sacrifice",
     "mikaeus",
     "molecule_man",
@@ -8215,7 +8387,7 @@
    "scans_cards": false,
    "scans_decks": false,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "sheoldred"
    ]
   },
@@ -8451,7 +8623,7 @@
    "scans_cards": false,
    "scans_decks": false,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "miirym-temur-dragons",
     "scion_dragons_retired"
    ]
@@ -8693,7 +8865,7 @@
    "scans_cards": false,
    "scans_decks": false,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "seph",
     "sheoldred"
    ]
@@ -8939,7 +9111,7 @@
    "scans_decks": false,
    "uses": [
     "cloud",
-    "karn_reforged",
+    "jin_gitaxias",
     "seph"
    ]
   },
@@ -8951,7 +9123,7 @@
    "scans_cards": false,
    "scans_decks": false,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "miirym-temur-dragons",
     "noctis",
     "scion_dragons_retired"
@@ -9001,7 +9173,7 @@
    "scans_cards": false,
    "scans_decks": false,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "seph"
    ]
   },
@@ -9013,7 +9185,7 @@
    "scans_cards": false,
    "scans_decks": false,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "seph"
    ]
   },
@@ -9983,7 +10155,7 @@
    "scans_cards": false,
    "scans_decks": false,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "seph"
    ]
   },
@@ -11420,7 +11592,7 @@
    "uses": [
     "arzakon",
     "gix",
-    "karn_reforged",
+    "jin_gitaxias",
     "seph"
    ]
   },
@@ -11567,7 +11739,7 @@
    "scans_cards": false,
    "scans_decks": false,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "seph"
    ]
   },
@@ -12184,7 +12356,7 @@
    "scans_cards": false,
    "scans_decks": false,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "seph"
    ]
   },
@@ -12425,7 +12597,7 @@
    "scans_decks": true,
    "uses": [
     "cloud",
-    "karn_reforged",
+    "jin_gitaxias",
     "sheoldred",
     "yshtola"
    ]
@@ -12467,7 +12639,7 @@
     "code/data/cards.json",
     "code/data/decks.json",
     "code/data/spellbook/captain_sisay.json",
-    "code/data/spellbook/karn_reforged.json",
+    "code/data/spellbook/jin_gitaxias.json",
     "code/data/spellbook/molecule_man.json",
     "code/data/spellbook/scion_dragons_retired.json",
     "decklists/pool/retired/cloud-midgar-equipment.md",
@@ -12491,9 +12663,9 @@
     "dack-fayden-white-stax",
     "emet_selch_retired",
     "gix",
+    "jin_gitaxias",
     "kaalia-mardu-creature-cheat",
     "karn_gilded",
-    "karn_reforged",
     "kinnan-bonder-mana-combo",
     "noctis_retired",
     "scion_dragons_retired",
@@ -12948,7 +13120,7 @@
    "scans_decks": false,
    "uses": [
     "cloud",
-    "karn_reforged",
+    "jin_gitaxias",
     "seph",
     "tymna_thrasios_retired"
    ]
@@ -12965,7 +13137,7 @@
     "arzakon",
     "captain_sisay",
     "gix",
-    "karn_reforged",
+    "jin_gitaxias",
     "lurrus",
     "mikaeus",
     "molecule_man",
@@ -13035,7 +13207,7 @@
    "uses": [
     "arzakon",
     "captain_sisay",
-    "karn_reforged",
+    "jin_gitaxias",
     "lurrus",
     "mikaeus",
     "molecule_man",
@@ -13115,7 +13287,7 @@
    "scans_cards": false,
    "scans_decks": false,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "seph"
    ]
   },
@@ -13230,7 +13402,7 @@
    "scans_cards": false,
    "scans_decks": false,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "tymna_esior"
    ]
   },
@@ -13347,7 +13519,7 @@
    "scans_cards": false,
    "scans_decks": false,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "seph"
    ]
   },
@@ -13359,7 +13531,7 @@
    "scans_cards": false,
    "scans_decks": false,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "seph"
    ]
   },
@@ -13438,7 +13610,7 @@
    "scans_cards": false,
    "scans_decks": false,
    "uses": [
-    "karn_reforged",
+    "jin_gitaxias",
     "seph"
    ]
   },
@@ -13491,7 +13663,7 @@
    "uses": [
     "arzakon",
     "captain_sisay",
-    "karn_reforged",
+    "jin_gitaxias",
     "lurrus",
     "mikaeus",
     "molecule_man",
@@ -13774,8 +13946,8 @@
     "code/data/spellbook/edgar-markov-mardu-vampires.json",
     "code/data/spellbook/giada-calling-all-angels.json",
     "code/data/spellbook/isshin-mardu-attack-triggers.json",
+    "code/data/spellbook/jin_gitaxias.json",
     "code/data/spellbook/kaalia-mardu-creature-cheat.json",
-    "code/data/spellbook/karn_reforged.json",
     "code/data/spellbook/kinnan-bonder-mana-combo.json",
     "code/data/spellbook/kinnan-simic-mana-combo.json",
     "code/data/spellbook/korvold-jund-sacrifice.json",
@@ -13811,8 +13983,8 @@
    "scans_cards": false,
    "scans_decks": true,
    "uses": [
+    "jin_gitaxias",
     "karn_gilded",
-    "karn_reforged",
     "kinnan-simic-mana-combo",
     "kraum-tymna-blue-breach-midrange",
     "krenko-mono-red-goblins",
@@ -14273,6 +14445,7 @@
   "sim-cli/realism",
   "sim-cli/rename_arzakon_noctis",
   "sim-cli/rename_captain_sisay",
+  "sim-cli/rename_jin_gitaxias",
   "sim-cli/rename_mikaeus",
   "sim-cli/rename_scion",
   "sim-cli/rename_tymna_esior",
@@ -14472,6 +14645,7 @@
    "sim-cli/realism",
    "sim-cli/rename_arzakon_noctis",
    "sim-cli/rename_captain_sisay",
+   "sim-cli/rename_jin_gitaxias",
    "sim-cli/rename_mikaeus",
    "sim-cli/rename_scion",
    "sim-cli/rename_tymna_esior",
@@ -14500,15 +14674,15 @@
   "variants": {
    "V1 unknown card in a new pool deck": {
     "failed": 15,
-    "readers": 598
+    "readers": 599
    },
    "V2 deck whose cards is a number": {
-    "failed": 593,
-    "readers": 598
+    "failed": 594,
+    "readers": 599
    },
    "V3 duplicated card record": {
-    "failed": 590,
-    "readers": 593
+    "failed": 591,
+    "readers": 594
    }
   }
  },
@@ -14530,9 +14704,9 @@
   "gix",
   "heliod-mono-white-stax",
   "isshin-mardu-attack-triggers",
+  "jin_gitaxias",
   "kaalia-mardu-creature-cheat",
   "karn_gilded",
-  "karn_reforged",
   "kinnan-bonder-mana-combo",
   "kinnan-simic-mana-combo",
   "korvold-jund-sacrifice",
@@ -14600,9 +14774,69 @@
    "code/data/plans/gaa-azorius-stax-control.toml",
    "code/data/plans/gix.toml",
    "code/data/plans/heliod-mono-white-stax.toml",
+   "code/data/plans/jin_gitaxias.toml",
    "code/data/plans/kaalia-mardu-creature-cheat.toml",
    "code/data/plans/karn_gilded.toml",
-   "code/data/plans/karn_reforged.toml",
+   "code/data/plans/kinnan-bonder-mana-combo.toml",
+   "code/data/plans/kraum-tymna-blue-breach-midrange.toml",
+   "code/data/plans/light-paws-aura-voltron.toml",
+   "code/data/plans/lurrus.toml",
+   "code/data/plans/molecule_man.toml",
+   "code/data/plans/noctis.toml",
+   "code/data/plans/noctis_retired.toml",
+   "code/data/plans/rograkh-silas-turbo-breach.toml",
+   "code/data/plans/rograkh-thrasios-creature-combo.toml",
+   "code/data/plans/scion_dragons_retired.toml",
+   "code/data/plans/sheoldred.toml",
+   "code/data/plans/sisay-legends-toolbox.toml",
+   "code/data/plans/thrasios.toml",
+   "code/data/plans/tymna_esior.toml",
+   "code/data/plans/tymna_thrasios_retired.toml",
+   "code/data/plans/yawgmoth-mono-black-aristocrats.toml",
+   "code/data/plans/yoshimaru.toml",
+   "code/data/plans/yshtola.toml",
+   "code/data/plans/yuriko-dimir-ninjas.toml",
+   "code/data/values_overrides.toml",
+   "decklists/pool/retired/alela-esper-faeries.md",
+   "decklists/pool/retired/aragorn-uniter.md",
+   "decklists/pool/retired/cloud-midgar-equipment.md",
+   "decklists/pool/retired/emet_selch_spells_retired.md",
+   "decklists/pool/retired/galadriel-bant-rebels.md",
+   "decklists/pool/retired/gix_discard.md",
+   "decklists/pool/retired/godo-cedh-equipment.md",
+   "decklists/pool/retired/karn-colorless-artifacts.md",
+   "decklists/pool/retired/karn_gilded_artifacts.md",
+   "decklists/pool/retired/kefka-grixis-discard.md",
+   "decklists/pool/retired/noctis_edicts_retired.md",
+   "decklists/pool/retired/omnath-landfall.md",
+   "decklists/pool/retired/sauron-grixis-amass.md",
+   "decklists/pool/retired/scion-ur-dragon-turbo.md",
+   "decklists/pool/retired/scion_dragons_retired.md",
+   "decklists/pool/retired/sephiroth-fs-wipe-steal.md",
+   "decklists/pool/retired/sephiroth-phyrexian-reanimator.md",
+   "decklists/pool/retired/sheoldred_drain.md",
+   "decklists/pool/retired/trostani-counters.md",
+   "decklists/pool/retired/tymna-thrasios-artifact-combo.md",
+   "decklists/pool/retired/tymna-thrasios-doomsday.md",
+   "decklists/pool/retired/yoshimaru-tymna-blink.md",
+   "decklists/pool/retired/yshtola-esper-drain.md"
+  ],
+  "sim-cli": [
+   "code/data/eval/model.toml",
+   "code/data/knowledge/roles.toml",
+   "code/data/plans/aurelia-boros-extra-combats.toml",
+   "code/data/plans/brago-azorius-blink-control.toml",
+   "code/data/plans/captain_sisay.toml",
+   "code/data/plans/chulane-bant-value-combo.toml",
+   "code/data/plans/cloud.toml",
+   "code/data/plans/dack-fayden-white-stax.toml",
+   "code/data/plans/emet_selch_retired.toml",
+   "code/data/plans/gaa-azorius-stax-control.toml",
+   "code/data/plans/gix.toml",
+   "code/data/plans/heliod-mono-white-stax.toml",
+   "code/data/plans/jin_gitaxias.toml",
+   "code/data/plans/kaalia-mardu-creature-cheat.toml",
+   "code/data/plans/karn_gilded.toml",
    "code/data/plans/kinnan-bonder-mana-combo.toml",
    "code/data/plans/kraum-tymna-blue-breach-midrange.toml",
    "code/data/plans/light-paws-aura-voltron.toml",
@@ -14660,9 +14894,9 @@
    "code/data/plans/gaa-azorius-stax-control.toml",
    "code/data/plans/gix.toml",
    "code/data/plans/heliod-mono-white-stax.toml",
+   "code/data/plans/jin_gitaxias.toml",
    "code/data/plans/kaalia-mardu-creature-cheat.toml",
    "code/data/plans/karn_gilded.toml",
-   "code/data/plans/karn_reforged.toml",
    "code/data/plans/kinnan-bonder-mana-combo.toml",
    "code/data/plans/kraum-tymna-blue-breach-midrange.toml",
    "code/data/plans/light-paws-aura-voltron.toml",
@@ -14709,6 +14943,6 @@
   ]
  },
  "incomplete": [],
- "tree_hash": "bf6637bcb7841921906e9ba093c4fae53b3941b31fa156eb826360dff19cdae9",
+ "tree_hash": "ee929dc3c2b583aa9798351777706fb0b408938ab75a74931d93e734f4c0b756",
  "version": 2
 }

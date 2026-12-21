@@ -233,7 +233,7 @@ fn a_game_through_the_routes() {
         (
             400,
             Some(
-                "deck: one of molecule_man, noctis, tymna_esior, zirda, lurrus, karn_reforged, captain_sisay, mikaeus, arzakon"
+                "deck: one of molecule_man, noctis, tymna_esior, zirda, lurrus, jin_gitaxias, captain_sisay, mikaeus, arzakon"
             )
         )
     );
@@ -423,18 +423,21 @@ fn lobby_and_join_with_lan() {
     let join = |cookie: &str, code: &str, deck: &str| {
         call(p, "POST", "/api/join", Some(cookie), Some(&json!({"code": code, "deck": deck}))).2
     };
-    assert_eq!(join("guest", "000000x", "karn_reforged")["error"], "That code is not right: the host's screen shows it.");
+    assert_eq!(
+        join("guest", "000000x", "jin_gitaxias")["error"],
+        "That code is not right: the host's screen shows it."
+    );
     assert_eq!(join("guest", &code, "noctis")["error"], "The host plays that deck: pick another.");
     assert_eq!(
-        join("host", &code, "karn_reforged")["error"],
+        join("host", &code, "jin_gitaxias")["error"],
         "This browser is the host's: join from the other computer."
     );
     assert_eq!(
         join("guest", &code, "bogus")["error"],
-        "deck: one of molecule_man, noctis, tymna_esior, zirda, lurrus, karn_reforged, captain_sisay, mikaeus, arzakon"
+        "deck: one of molecule_man, noctis, tymna_esior, zirda, lurrus, jin_gitaxias, captain_sisay, mikaeus, arzakon"
     );
-    assert_eq!(join("guest", &code, "karn_reforged")["ok"], true);
-    assert_eq!(join("guest", &code, "karn_reforged")["error"], "There is no game waiting for a second player.");
+    assert_eq!(join("guest", &code, "jin_gitaxias")["ok"], true);
+    assert_eq!(join("guest", &code, "jin_gitaxias")["error"], "There is no game waiting for a second player.");
     let (_, _, s) = call(p, "GET", "/api/state", Some("guest"), None);
-    assert_eq!(s["game"]["you"], "karn_reforged");
+    assert_eq!(s["game"]["you"], "jin_gitaxias");
 }

@@ -10,7 +10,7 @@ use sim_core::state::{DataKey, Val};
 use std::sync::{Arc, Mutex};
 
 fn board(names: &[&str]) -> (Game, PermId) {
-    let mut g = table(&["karn_reforged", "sauron", "seph", "kefka"]);
+    let mut g = table(&["jin_gitaxias", "sauron", "seph", "kefka"]);
     let mut s = (*g.settings).clone();
     s.profile = sim_core::settings::Profile::Loose;
     g.settings = Arc::new(s);
@@ -334,7 +334,7 @@ fn bridge_cannot_be_tapped_for_urza_mana_and_its_own_activation() {
 
 #[test]
 fn a_copied_bridge_uses_its_controllers_library_and_mana() {
-    let mut g = table(&["karn_reforged", "sauron", "seph", "kefka"]);
+    let mut g = table(&["jin_gitaxias", "sauron", "seph", "kefka"]);
     let original = perm(&mut g, P1, BRIDGE);
     let b = perm(&mut g, P0, "Sculpting Steel");
     assert_eq!(g.perm(b).name, BRIDGE);

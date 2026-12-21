@@ -15,7 +15,7 @@ use std::sync::Arc;
 const MM: &str = "Molecule Man";
 
 fn game() -> Game {
-    let mut g = table(&["karn_reforged", "seph", "cloud"]);
+    let mut g = table(&["jin_gitaxias", "seph", "cloud"]);
     Arc::make_mut(&mut g.settings).profile = Profile::Loose;
     g
 }
@@ -402,7 +402,7 @@ fn missed_window_clears_even_if_revealed_card_left_hand() {
 
 #[test]
 fn ordinary_topdeck_order_and_yuriko_high_mv_mode_are_preserved() {
-    for (key, highest) in [("karn_reforged", false), ("yuriko-dimir-ninjas", true)] {
+    for (key, highest) in [("jin_gitaxias", false), ("yuriko-dimir-ninjas", true)] {
         let mut g = table(&[key, "seph"]);
         let land = take(&mut g, P0, "Island");
         let bomb = take(&mut g, P0, "Blightsteel Colossus");
@@ -415,7 +415,7 @@ fn ordinary_topdeck_order_and_yuriko_high_mv_mode_are_preserved() {
 #[test]
 fn karn_is_cast_before_forge_when_both_are_affordable() {
     let mut g = game();
-    set_commander(&mut g, P0, "Karn, Legacy Reforged"); // the karn_reforged deck's commander is Jin-Gitaxias since 2026-12-20
+    set_commander(&mut g, P0, "Karn, Legacy Reforged"); // the jin_gitaxias deck's commander is Jin-Gitaxias since 2026-12-20
     Arc::make_mut(&mut g.settings).temp_scale = 0.0;
     g.player_mut(P0).turns = 4; // the generic commander policy intentionally waits until turn two
     g.round = 4;
