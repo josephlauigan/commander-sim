@@ -1,10 +1,12 @@
 # Jin-Gitaxias, Progress Tyrant — Artifact Ramp and Infinite Mana (Bracket 4)
 
-A blue artifact deck built on Jin-Gitaxias, Progress Tyrant: ten tutors, fast mana and cost reducers assemble an infinite colourless-mana line (Rings of Brighthearth, Power Artifact or Isochron Scepter) and a mana sink ends the game the same turn; a midrange artifact board and a spare-mana draw engine keep the deck busy when the combo stalls.
+A blue artifact deck built on Jin-Gitaxias, Progress Tyrant: nine tutors, fast mana and cost reducers assemble an infinite colourless-mana line (Rings of Brighthearth, Power Artifact or Isochron Scepter) and a mana sink ends the game the same turn; a midrange artifact board and a spare-mana draw engine keep the deck busy when the combo stalls.
 
 *Rebuilt on 2026-12-20 from the Karn, Legacy Reforged list (the deck key `karn_reforged` and this file name are unchanged; a rename is a later change). Karn, Legacy Reforged is now one of the 99.*
 
 *Five land swaps on 2026-12-20 (later, JD's choice after a goldfish): Command Beacon => Tolaria West, Cavern of Souls => Seat of the Synod, and Buried Ruin, Mishra's Workshop and Inventors' Fair => Island. See "Mana" and "Monte Carlo evidence".*
+
+*One more swap on 2026-12-20 (later still, JD's choice): Transmute Artifact => Muddle the Mixture. See "Monte Carlo evidence".*
 
 ---
 
@@ -14,16 +16,16 @@ A blue artifact deck built on Jin-Gitaxias, Progress Tyrant: ten tutors, fast ma
 > - **Bracket:** 4 (as registered; to be re-evaluated, see "Bracket and Rule 0"), against Tiers 4 and 5. Ten Game Changers under Wizards' 2026-12-14 list: Ancient Tomb, Grim Monolith, Mana Vault, Mox Diamond, Mox Opal, Cyclonic Rift, Force of Will, Mystical Tutor, Mana Drain, The One Ring. Three two-card infinite colourless-mana lines.
 > - **The plan:**
 >   - **Ramp hard, turns 1-5:** 17 mana pieces and cost reducers, the Urza lands and Ancient Tomb. Sapphire Medallion takes {1} off Jin and the blue spells with generic mana in their cost.
->   - **Assemble infinite mana:** ten tutors and Urza's Saga find the pieces; Jin copies the first tutor you cast each turn, so Fabricate finds two cards.
+>   - **Assemble infinite mana:** nine tutors, Urza's Saga and the transmutes of Tolaria West and Muddle the Mixture find the pieces; Jin copies the first tutor you cast each turn, so Fabricate finds two cards.
 >   - **Win the same turn:** spend the mana on Walking Ballista, Rocket Launcher, Stroke of Genius or Staff of Domination draws; Jin's counter, Force of Will, Pact of Negation and Mana Drain protect the turn.
 >   - **If the combo stalls, beat down:** Wurmcoil Engine, Myr Battlesphere, Blightsteel Colossus, Steel Hellkite and the equipment.
 >   - **Never waste a turn:** Endless Atlas, Retrofitter Foundry, Shark Typhoon, Skullclamp, Sensei's Divining Top, Mystic Forge and The One Ring turn spare mana into cards or bodies.
 > - **Wins:** infinite colourless mana into a mana sink (the ping finishers, a draw-out, or Staff of Domination drawing the library to find one); Blightsteel Colossus (one infect hit); an artifact board with equipment.
-> - **Goldfish evidence (a Monte Carlo script with no opponents, not the engine):** ready to win by turn 8 in 45% of games (the old Karn list: 25%); Jin on the battlefield by turn 6 in 67% (Karn: 84%). See "Monte Carlo evidence".
+> - **Goldfish evidence (a Monte Carlo script with no opponents, not the engine):** ready to win by turn 8 in 43.5% of games (the old Karn list: 25%); Jin on the battlefield by turn 6 in 66% (Karn: 84%). See "Monte Carlo evidence".
 > - ⚠️ **Weak to:**
 >   - a counterspell on Jin or on the combo piece, and artifact hate (Collector Ouphe, Null Rod, Stony Silence, Vandalblast, Bane of Progress, Austere Command);
 >   - Jin is a seven-mana spell that needs {U}{U}, and Karn's mana cannot pay for it (see "The commander");
->   - a slow start: Jin is on the battlefield by turn 6 in 67% of goldfish games, so the early turns rest on the rocks, the tutors and the combo, not the commander.
+>   - a slow start: Jin is on the battlefield by turn 6 in 66% of goldfish games, so the early turns rest on the rocks, the tutors and the combo, not the commander.
 
 ---
 
@@ -33,7 +35,7 @@ A blue artifact deck built on Jin-Gitaxias, Progress Tyrant: ten tutors, fast ma
 
 **Jin-Gitaxias, Progress Tyrant** ({5}{U}{U}, 5/5, Legendary Creature — Phyrexian Praetor). *Whenever you cast an artifact, instant, or sorcery spell, copy that spell. You may choose new targets for the copy. This ability triggers only once each turn. (A copy of a permanent spell becomes a token.) Whenever an opponent casts an artifact, instant, or sorcery spell, counter that spell. This ability triggers only once each turn.*
 
-- **The copy is the first artifact, instant or sorcery you cast each turn once Jin is on the battlefield, whatever it is:** cast Jin before the spells you want copied, then lead with the one you most want twice. A tutor (Fabricate, Transmute Artifact, Reshape, Whir of Invention) finds two cards; Sol Ring or Mana Vault becomes two rocks (a copy of a permanent spell is a token); Stroke of Genius draws twice. Cast a cheap spell you do not want twice only after the one you do.
+- **The copy is the first artifact, instant or sorcery you cast each turn once Jin is on the battlefield, whatever it is:** cast Jin before the spells you want copied, then lead with the one you most want twice. A tutor (Fabricate, Reshape, Whir of Invention) finds two cards; Sol Ring or Mana Vault becomes two rocks (a copy of a permanent spell is a token); Stroke of Genius draws twice. Cast a cheap spell you do not want twice only after the one you do.
 - **The counter is once each turn, for the first spell only:** an opponent's second artifact, instant or sorcery spell in that turn is not countered. Force of Will, Pact of Negation and Mana Drain cover the rest.
 - **He costs {5}{U}{U}.** Sapphire Medallion makes him {4}{U}{U}. Karn, Legacy Reforged's upkeep mana ("can't be spent to cast nonartifact spells") cannot pay for him or for any blue spell, so the blue spells and Jin come from Islands, rocks and the other lands. Etherium Sculptor and Foundry Inspector discount artifact spells only, and Ugin, the Ineffable discounts colourless spells only: none of them discounts Jin.
 - **If he is removed,** he can go back to the command zone and each recast costs {2} more (commander tax: rules memory, unchecked). Command Beacon and Cavern of Souls left the list on 2026-12-20: nothing puts him into your hand without the tax, and nothing makes him uncounterable (Jin's own counter and the counterspells protect him).
@@ -46,9 +48,8 @@ A blue artifact deck built on Jin-Gitaxias, Progress Tyrant: ten tutors, fast ma
   - **Walking Ballista** ({X}{X}; {4}: a counter; remove a counter: 1 damage to any target) turns any amount of mana into damage at instant speed.
   - **Rocket Launcher** ({4}; {2}: 1 damage to any target; destroy it at the beginning of the next end step; activate only if you have controlled it continuously since the beginning of your most recent turn): cast it a turn early, or search for it with the artifact tutors; it needs no blue mana.
   - **Stroke of Genius** ({X}{2}{U}, instant): target player draws X cards. With infinite mana, an opponent draws their library out, and Jin copies it for a second target; one more cast the same turn is not copied.
-- **Tutors (10).** Fabricate, Transmute Artifact, Whir of Invention, Reshape, Tezzeret the Seeker, Tezzeret, Cruel Captain, Mystical Tutor, Kuldotha Forgemaster, Trinket Mage and Tribute Mage; Urza's Saga and Tolaria West are two more.
+- **Tutors (9).** Fabricate, Whir of Invention, Reshape, Tezzeret the Seeker, Tezzeret, Cruel Captain, Mystical Tutor, Kuldotha Forgemaster, Trinket Mage and Tribute Mage; Urza's Saga, Tolaria West and Muddle the Mixture are three more.
   - **Fabricate** ({2}{U} sorcery): any artifact card to hand.
-  - **Transmute Artifact** ({U}{U} sorcery): sacrifice an artifact, search for an artifact card; if its mana value is no more than the sacrificed artifact's it goes onto the battlefield, else you may pay the difference to put it onto the battlefield (otherwise it goes to the graveyard).
   - **Whir of Invention** ({X}{U}{U}{U} instant, improvise): an artifact card with mana value X or less onto the battlefield; your artifacts can pay part of it.
   - **Reshape** ({X}{U}{U} sorcery): sacrifice an artifact as an additional cost; an artifact card with mana value X or less onto the battlefield.
   - **Tezzeret the Seeker** ({3}{U}{U}, loyalty 4): +1 untaps up to two artifacts; -X puts an artifact card with mana value X or less onto the battlefield.
@@ -57,6 +58,7 @@ A blue artifact deck built on Jin-Gitaxias, Progress Tyrant: ten tutors, fast ma
   - **Mystical Tutor** ({U}, instant): an instant or sorcery card on top of the library (Dramatic Reversal, Stroke of Genius, Force of Will, Reshape).
   - **Kuldotha Forgemaster** ({5}): {T}, sacrifice three artifacts: an artifact card onto the battlefield.
   - **Tolaria West** (land, enters tapped, {T}: {U}; transmute {1}{U}{U}, discard it, sorcery speed): a card with mana value 0 to hand: Mox Opal, Mox Diamond, Lotus Petal, Pact of Negation, Everflowing Chalice, Walking Ballista (the library holds it at mana value 0), Ancient Tomb, Urza's Saga or an Urza land. It is a land early and a tutor late, and the transmute is an ability, not a spell, so Jin does not copy it (rules memory, unchecked).
+  - **Muddle the Mixture** ({U}{U} instant): counter target instant or sorcery spell; or transmute it ({1}{U}{U}, discard it, sorcery speed): a card with mana value 2 to hand, both halves of two infinite lines (Isochron Scepter or Dramatic Reversal, Power Artifact or Grim Monolith) or any of Arcane Signet, Endless Atlas, Etherium Sculptor, Fellwar Stone, Galvanic Key, Lightning Greaves, Mind Stone, Reshape, Sapphire Medallion, Thought Vessel, Umezawa's Jitte, Cyclonic Rift and Mana Drain. The transmute is an ability, so Jin does not copy it; a cast Muddle is an instant and he copies it (rules memory, unchecked).
 - **Mana and cost reducers (17).** Sol Ring, Mana Vault, Thran Dynamo, Mox Opal, Mox Diamond, Lotus Petal, Fellwar Stone, Karn, Legacy Reforged, Etherium Sculptor, Foundry Inspector, Solemn Simulacrum, Unwinding Clock, Arcane Signet, Coalition Relic, Mind Stone, Thought Vessel and Sapphire Medallion; Basalt Monolith, Grim Monolith and Everflowing Chalice are in the combo package.
   - **Sapphire Medallion** ({2}): blue spells cost {1} less (generic mana only, rules memory, unchecked: Jin, Force of Will, Tezzeret the Seeker and the tutors with a generic part; not Ugin's Binding, which is colourless).
   - **Karn, Legacy Reforged** ({5}): at your upkeep, {C} for each artifact you control, kept until end of turn; it pays for artifact spells and abilities only (equip, Endless Atlas, Retrofitter Foundry, Isochron Scepter's {2}, the Monolith untaps, Walking Ballista's {4}). He is also a 5/5 or bigger body.
@@ -72,10 +74,11 @@ A blue artifact deck built on Jin-Gitaxias, Progress Tyrant: ten tutors, fast ma
 - **Midrange threats (8).** Wurmcoil Engine, Myr Battlesphere, Blightsteel Colossus, Steel Hellkite, Batterskull, Umezawa's Jitte, Sword of Feast and Famine and Karn Liberated.
   - **Blightsteel Colossus** ({12}, 11/11 trample, infect, indestructible): one hit that connects kills a player (10 poison). Whir of Invention and Reshape put it in without casting it; Ugin, the Ineffable makes it cost {10}.
   - **Karn Liberated** ({7}, lands and rocks pay, not Karn's mana): +4 a card from a hand, -3 exile a permanent, -14 restart the game with the cards he exiled. After one -3 he sits at loyalty 3.
-- **Interaction (5).** Force of Will, Pact of Negation, Mana Drain, Cyclonic Rift and Ugin's Binding.
+- **Interaction (6).** Force of Will, Pact of Negation, Mana Drain, Muddle the Mixture, Cyclonic Rift and Ugin's Binding.
   - **Force of Will:** pay 1 life and exile a blue card from your hand instead of paying its cost. The deck has 18 blue cards (Force of Will included), so the exile usually exists.
   - **Pact of Negation:** free; at your next upkeep pay {3}{U}{U} or lose the game. Cast it only when you can pay.
   - **Mana Drain** ({U}{U}): counter a spell; at your next main phase add {C} equal to its mana value.
+  - **Muddle the Mixture** ({U}{U} instant): counter target instant or sorcery spell only (a creature, artifact, enchantment or planeswalker spell is not hit); its transmute is a tutor (see "Tutors").
   - **Cyclonic Rift** ({1}{U}): bounce a nonland permanent you don't control; overloaded ({6}{U}) it bounces each one, a one-sided reset.
   - **Ugin's Binding** ({2}{U}, devoid): bounce a nonland permanent you don't control at instant speed, and Jin copies it; whenever you cast a colourless spell with mana value 7 or more (Myr Battlesphere, Karn Liberated, Blightsteel Colossus), you may exile it from your graveyard to return each nonland permanent you don't control.
 - **Protection (2).** Lightning Greaves (shroud, haste, equip {0}) and Whispersilk Cloak (can't be blocked, shroud, equip {2}); both stop your own equip abilities from targeting the creature, so equip the Swords, Batterskull and Jitte first.
@@ -112,14 +115,14 @@ When the combo is not there, win with the board: Wurmcoil Engine, Myr Battlesphe
 
 - **Urza's Saga, chapter III:** an artifact with mana cost {0} or {1} onto the battlefield: Sol Ring, Mana Vault, Mox Opal, Mox Diamond, Lotus Petal, Voltaic Key, Skullclamp, Sensei's Divining Top, Retrofitter Foundry, Everflowing Chalice (no counters). Walking Ballista's cost is {X}{X}, so Saga does not find it.
 - **Tezzeret, Cruel Captain, Trinket Mage:** the same cards plus Walking Ballista (the library holds it at mana value 0).
-- **Fabricate:** any artifact card to hand, and Jin's copy fetches a second. **Transmute Artifact, Reshape, Whir of Invention, Tezzeret the Seeker, Kuldotha Forgemaster:** onto the battlefield. **Tolaria West** ({1}{U}{U}, discard, sorcery speed): any card with mana value 0 to hand (the mana-value-0 pieces above, Pact of Negation, a land).
+- **Fabricate:** any artifact card to hand, and Jin's copy fetches a second. **Reshape, Whir of Invention, Tezzeret the Seeker, Kuldotha Forgemaster:** onto the battlefield. **Tolaria West** ({1}{U}{U}, discard, sorcery speed): any card with mana value 0 to hand (the mana-value-0 pieces above, Pact of Negation, a land). **Muddle the Mixture** ({1}{U}{U}, discard, sorcery speed): any card with mana value 2 to hand, the missing half of the Scepter line (Isochron Scepter, Dramatic Reversal) or of the Power Artifact + Grim Monolith line.
 - **Academy Ruins** ({1}{U}, {T}: an artifact card from the graveyard on top of the library) rebuys a Ballista or Rings (Buried Ruin, the one-shot rebuy to hand, left on 2026-12-20). **Mystic Sanctuary** puts an instant or sorcery from the graveyard on top (enters untapped with three other Islands).
 - **What to look for:** a blue source if none; the missing piece of the closest infinite line; a finisher once the line is assembled (Walking Ballista first: it needs no blue mana); protection (Force of Will, Pact, Mana Drain) when the combo is one piece away.
 
 ### Protecting the turn
 
 - **Jin's counter** stops the first artifact, instant or sorcery an opponent casts each turn; the second goes through.
-- **Force of Will, Pact of Negation, Mana Drain** counter anything; Pact needs {3}{U}{U} at your next upkeep (infinite mana pays it). Mana Drain's mana arrives at your next main phase, so it funds the turn after.
+- **Force of Will, Pact of Negation, Mana Drain** counter anything; Pact needs {3}{U}{U} at your next upkeep (infinite mana pays it). Mana Drain's mana arrives at your next main phase, so it funds the turn after. **Muddle the Mixture** counters an instant or a sorcery only, for {U}{U}.
 - **Cyclonic Rift** (bounce a blocker or a removal target at instant speed; overloaded, every permanent of theirs) and **Ugin's Binding** protect the board from a creature or a permanent that threatens it.
 - **Against a sweeper or artifact hate:** Lightning Greaves and Whispersilk Cloak protect one creature; Ugin, the Ineffable's -3 and Cyclonic Rift answer a coloured threat. Nothing in the list stops Vandalblast overloaded or Bane of Progress, so assemble the combo before it can be cast, or hold a counter.
 - **The One Ring** gives protection from everything until your next turn when cast: cast it into a table that can swing for lethal, then stop tapping it when the life loss matters.
@@ -139,29 +142,32 @@ When the combo is not there, win with the board: Wurmcoil Engine, Myr Battlesphe
 
 ## Monte Carlo evidence
 
-Goldfish runs (no opponents; one player, 10 turns, 25,000 games per list on each of two seeds), from a standalone Python script, not the engine. Absolute rates run 2-4 points low for every deck; gaps between lists are good to about 1-2 points (the two seeds agree within about 1 point on every number below, within 0.5 point on most). "Ready to win" is an infinite-mana engine on the battlefield plus a usable finisher (Walking Ballista, a Rocket Launcher held since the start of the turn, Stroke of Genius with a real {U}, or the Staff of Domination's draw with a kill card in the library or hand; the Top and Mystic Forge draw line does not count); the script was reviewed four times (Sol and Fable) before these runs. The list in this file is **jin6**, averaged over two seeds; **jin4b** is the list before the five land swaps of 2026-12-20 (later):
+Goldfish runs (no opponents; one player, 10 turns, 25,000 games per list on each of two seeds), from a standalone Python script, not the engine. Absolute rates run 2-4 points low for every deck; gaps between lists are good to about 1-2 points (the two seeds agree within about 1 point on every number below, within 0.5 point on most). "Ready to win" is an infinite-mana engine on the battlefield plus a usable finisher (Walking Ballista, a Rocket Launcher held since the start of the turn, Stroke of Genius with a real {U}, or the Staff of Domination's draw with a kill card in the library or hand; the Top and Mystic Forge draw line does not count); the script was reviewed four times (Sol and Fable) before the first of these runs; the Muddle the Mixture code added for jin7 (about 40 lines and eight tests) was tested but not reviewed separately. The list in this file is **jin7**, averaged over two seeds; **jin6** is the list before the Muddle the Mixture swap of 2026-12-20 (later still: Transmute Artifact => Muddle the Mixture), and **jin4b** the list before the five land swaps:
 
-- **Jin on the battlefield:** by turn 4 22%, turn 5 47%, turn 6 67% (jin4b: 21%, 44%, 64%; the old Karn list: 84% by turn 6).
-- **Ready to win:** by turn 6 17%, turn 8 45%, turn 10 68% (jin4b: 18%, 47%, 71%; Karn: 6%, 25%, 48%).
-- **Engine on the battlefield (infinite mana, no finisher required):** by turn 6 23%, turn 8 50.5% (jin4b: 24%, 52.5%).
-- **Ready to win or board power 8 or more:** by turn 6 60%, by turn 8 88.5% (jin4b: 61%, 89%; Karn: 71% and 90%).
-- **Games with a turn stuck on a blue pip (turns 1-8):** 16% (jin4b: 25%).
-- **Idle turns (turns 2-8, four or more mana and under half spent):** 11.9% (jin4b 12.1%; Karn: 10%).
-- **Tolaria West:** transmuted in 7.6% of games, mostly for Everflowing Chalice, Walking Ballista, Mox Opal and Lotus Petal (Mox Diamond next).
-- **The trade, plainly:** the five swaps bring Jin down sooner (about 2.6 points more games with Jin out by turn 6) and cut blue shortfalls by about a third (25% to 16% of games), and they cost about 2.5 points of wins by turn 10 (71% to 68%) in a goldfish with no opponents; the loss comes from cutting Mishra's Workshop (the fastest artifact start) and Inventors' Fair (an artifact tutor), because the three-swap list that keeps them loses nothing. JD chose all five (he does not want Mishra's Workshop or Inventors' Fair in the deck). With only the three swaps that keep Workshop and Fair (jin6b: Tolaria West, Seat of the Synod, an Island for Buried Ruin), Jin by turn 6 is 65%, ready to win by turn 6, 8 and 10 is 18%, 47% and 71% (no loss), and blue shortfalls are 20%.
-- **How the list got there:** a first Jin draft was 56% (commander by turn 6) and 38% (ready by turn 8); five rocks for weaker cards moved it to 66% and 43%; Power Artifact and Rocket Launcher to 46% for turn 8; five swaps for busier turns (Sapphire Medallion, Endless Atlas, Ugin's Binding, Shark Typhoon, Retrofitter Foundry) to 47% and 12.1% idle (jin4b); the five land swaps to 45% (jin6).
-- **What it leaves out:** opponents never interact; the counterspells, Cyclonic Rift and Ugin's Binding are never cast; Jin's counter ability is not modelled. It makes the deck look less busy than it is. The details are in `documents/audit/karn_reforged/FINDINGS.md`, and the script and its outputs (`mc.py`, `big7/jin4b_s21.json` ... `jin6b_s22.json`) are in `code/data/saves/2026-12-20-karn-jin/` in the main checkout (untracked).
+- **Jin on the battlefield:** by turn 4 21%, turn 5 46%, turn 6 66% (jin6: 22%, 47%, 67%; jin4b: 21%, 44%, 64%; the old Karn list: 84% by turn 6).
+- **Ready to win:** by turn 6 16%, turn 8 43.5%, turn 10 67% (jin6: 17%, 45%, 68%; jin4b: 18%, 47%, 71%; Karn: 6%, 25%, 48%).
+- **Engine on the battlefield (infinite mana, no finisher required):** by turn 6 22%, turn 8 49.5% (jin6: 23%, 50.5%; jin4b: 24%, 52.5%).
+- **Ready to win or board power 8 or more:** by turn 6 60%, by turn 8 88.5% (jin6: 60%, 88.5%; jin4b: 61%, 89%; Karn: 71% and 90%).
+- **Games with a turn stuck on a blue pip (turns 1-8):** 14% (jin6: 16%; jin4b: 25%).
+- **Idle turns (turns 2-8, four or more mana and under half spent):** 11.6% (jin6: 11.9%; jin4b 12.1%; Karn: 10%).
+- **Tolaria West:** transmuted in 7.7% of games, mostly for Everflowing Chalice, Walking Ballista, Mox Opal and Lotus Petal (Mox Diamond next).
+- **Muddle the Mixture:** transmuted in 23.2% of games (both seeds 23.3% and 23.2%). In a goldfish its counter has no target, so the script never casts it and only the transmute counts. It fetched Power Artifact in 31% of those games, Isochron Scepter 28%, Dramatic Reversal 18%, Galvanic Key 14%, Grim Monolith 8% and Etherium Sculptor 1% (the script picks the first mana value 2 card the closest line misses).
+- **Transmute Artifact, in jin6:** cast in 27.5% of games (seed 21; first cast by turn 6 in 10% of games, the rest on turns 7-10), so it was a late card; it put the artifact onto the battlefield without casting it, which a transmute to hand cannot do.
+- **The Muddle trade, plainly:** the swap costs about 1-2 points of wins in a goldfish (ready to win by turn 6, 8 and 10: 17 / 45 / 68% => 16 / 43.5 / 67%; both seeds agree, the turn-8 drop is 1.7 points) and Jin comes down about half a point later by turn 6 (67% => 66%); blue shortfalls improve by about two points (16% => 14%) and idle turns by about a quarter of a point. The goldfish cannot see the counter (opponents never cast anything) nor the price: Transmute Artifact is a very expensive Reserved List card that JD does not have, and JD asked for the cut for that reason.
+- **The land swaps, plainly (the jin4b to jin6 step, unchanged):** the five swaps bring Jin down sooner (about 2.6 points more games with Jin out by turn 6) and cut blue shortfalls by about a third (25% to 16% of games), and they cost about 2.5 points of wins by turn 10 (71% to 68%) in a goldfish with no opponents; the loss comes from cutting Mishra's Workshop (the fastest artifact start) and Inventors' Fair (an artifact tutor), because the three-swap list that keeps them loses nothing. JD chose all five (he does not want Mishra's Workshop or Inventors' Fair in the deck). With only the three swaps that keep Workshop and Fair (jin6b: Tolaria West, Seat of the Synod, an Island for Buried Ruin), Jin by turn 6 is 65%, ready to win by turn 6, 8 and 10 is 18%, 47% and 71% (no loss), and blue shortfalls are 20%.
+- **How the list got there:** a first Jin draft was 56% (commander by turn 6) and 38% (ready by turn 8); five rocks for weaker cards moved it to 66% and 43%; Power Artifact and Rocket Launcher to 46% for turn 8; five swaps for busier turns (Sapphire Medallion, Endless Atlas, Ugin's Binding, Shark Typhoon, Retrofitter Foundry) to 47% and 12.1% idle (jin4b); the five land swaps to 45% (jin6); Muddle the Mixture for Transmute Artifact to 43.5% (jin7).
+- **What it leaves out:** opponents never interact; the counterspells (Muddle the Mixture's counter included), Cyclonic Rift and Ugin's Binding are never cast; Jin's counter ability is not modelled. It makes the deck look less busy than it is. The details are in `documents/audit/karn_reforged/FINDINGS.md`, and the script and its outputs (`mc.py`, `big7/jin4b_s21.json` ... `jin7_s22.json`) are in `code/data/saves/2026-12-20-karn-jin/` in the main checkout (untracked).
 
 ---
 
 ## Known limits of the list
 
 - Pithing Needle left with the rebuild: the deck has no answer to an opposing activated-ability combo or a planeswalker except Cyclonic Rift, Ugin's Binding and Ugin, the Ineffable's -3 (coloured permanents only).
-- Most of the tutors (Fabricate, Transmute Artifact, Whir of Invention, Reshape, Tezzeret the Seeker, Mystical Tutor, Trinket Mage, Tribute Mage) need blue mana; with no blue source in the first hand the deck's main engine is slow.
+- Most of the tutors (Fabricate, Whir of Invention, Reshape, Tezzeret the Seeker, Mystical Tutor, Trinket Mage, Tribute Mage; Muddle the Mixture's counter and transmute) need blue mana; with no blue source in the first hand the deck's main engine is slow.
 - Karn, Legacy Reforged's mana does not reach Jin or the blue spells.
 - Seat of the Synod is an artifact land: Null Rod, Stony Silence and Collector Ouphe stop its mana, and Vandalblast, Bane of Progress and Austere Command destroy it with the rocks.
 - The land swaps of 2026-12-20 (later) gave up Mishra's Workshop's {C}{C}{C} start and Inventors' Fair's artifact tutor, and Cavern of Souls's uncounterable Jin and Command Beacon's way to save the commander tax; Buried Ruin's one-shot rebuy is gone too (Academy Ruins stays).
-- Commander Spellbook was refetched for this list (after the Jin rebuild, and again after the land swaps of 2026-12-20: 11 included combos, 152 almost included) and every Spellbook id cited above is in the file; the lines marked "arithmetic from the Oracle text" and the Isochron Scepter line are not Spellbook combos.
+- Commander Spellbook was refetched for this list (after the Jin rebuild, and again after the land swaps and after the Muddle the Mixture swap of 2026-12-20: 11 included combos, 152 almost included each time) and every Spellbook id cited above is in the file; the lines marked "arithmetic from the Oracle text" and the Isochron Scepter line are not Spellbook combos.
 
 ---
 
@@ -172,7 +178,7 @@ Goldfish runs (no opponents; one player, 10 turns, 25,000 games per list on each
 - **Blue:** 23 lands make {U} on their own: 20 Islands, Mystic Sanctuary (the Island type), Tolaria West (enters tapped) and Seat of the Synod (untapped, an artifact); plus Mox Opal, Mox Diamond, Lotus Petal, Fellwar Stone, Arcane Signet, Coalition Relic and Talon Gates of Madara ({1}, {T}: any colour). Before the land swaps of 2026-12-20 (later) there were 18 (17 Islands and Mystic Sanctuary), and Cavern of Souls made blue only for a creature spell of the named type.
 - **Colourless:** the three Urza lands make seven mana together ({C}{C}, {C}{C}{C}, {C}{C}); Ancient Tomb ({C}{C}, 2 damage) and Temple of the False God ({C}{C} with five or more lands). Mishra's Workshop ({C}{C}{C}, artifact spells only) left in the same change.
 - **Endless Atlas** needs three lands with the same name: the 20 Islands. Mystic Sanctuary's name is its own.
-- **Tolaria West** enters tapped; its transmute ({1}{U}{U}, discard, sorcery speed) fetches a card with mana value 0 (see "What to tutor for"). **Seat of the Synod** is an artifact: it counts for Mox Opal's metalcraft, for Karn, Legacy Reforged's upkeep mana and as a sacrifice for Transmute Artifact, Reshape or Kuldotha Forgemaster, and it dies to the artifact removal named in "Known limits".
+- **Tolaria West** enters tapped; its transmute ({1}{U}{U}, discard, sorcery speed) fetches a card with mana value 0 (see "What to tutor for"). **Seat of the Synod** is an artifact: it counts for Mox Opal's metalcraft, for Karn, Legacy Reforged's upkeep mana and as a sacrifice for Reshape or Kuldotha Forgemaster, and it dies to the artifact removal named in "Known limits".
 - **War Room** draws for {3} and one life (Jin's commander identity is one colour). **Urza's Saga** makes Constructs and tutors. **Academy Ruins** rebuys artifacts.
 - **Mana pieces:** fourteen rocks (Sol Ring, Mana Vault, Thran Dynamo, Mox Opal, Mox Diamond, Lotus Petal, Fellwar Stone, Arcane Signet, Coalition Relic, Mind Stone, Thought Vessel, Basalt Monolith, Grim Monolith, Everflowing Chalice), Metalworker, Solemn Simulacrum and Karn, Legacy Reforged, with Etherium Sculptor, Foundry Inspector and Sapphire Medallion as cost reducers.
 
@@ -188,8 +194,8 @@ Tell the table before the game:
 
 - **Three two-card infinite colourless-mana lines:** Rings of Brighthearth + Basalt Monolith; Power Artifact + Basalt Monolith or Grim Monolith; Isochron Scepter + Dramatic Reversal (with three or more mana from rocks). More with three cards (Metalworker + Staff of Domination; Voltaic or Galvanic Key + Rings + Metalworker or Everflowing Chalice).
 - **How it ends the game:** Walking Ballista, Rocket Launcher, Stroke of Genius (an opponent draws out) or the Staff's draws finding one. Infinite card draw with no kill: Sensei's Divining Top + Mystic Forge + Foundry Inspector.
-- **Tutors:** Fabricate, Transmute Artifact, Whir of Invention, Reshape, Tezzeret the Seeker, Tezzeret, Cruel Captain, Mystical Tutor, Kuldotha Forgemaster, Trinket Mage, Tribute Mage, Urza's Saga and Tolaria West (transmute for a mana value 0 card).
-- **Counterspells and Jin's counter:** Force of Will, Pact of Negation, Mana Drain, and Jin counters an opponent's first artifact, instant or sorcery spell each turn.
+- **Tutors:** Fabricate, Whir of Invention, Reshape, Tezzeret the Seeker, Tezzeret, Cruel Captain, Mystical Tutor, Kuldotha Forgemaster, Trinket Mage, Tribute Mage, Urza's Saga, Tolaria West (transmute for a mana value 0 card) and Muddle the Mixture (transmute for a mana value 2 card).
+- **Counterspells and Jin's counter:** Force of Will, Pact of Negation, Mana Drain, Muddle the Mixture (instants and sorceries only), and Jin counters an opponent's first artifact, instant or sorcery spell each turn.
 - **One-sided resets:** Cyclonic Rift overloaded and Ugin's Binding's graveyard ability bounce every nonland permanent the opponents control.
 - **Restart:** Karn Liberated's -14 restarts the game with the cards he exiled. Say so before the game.
 - **No extra turns, no mass land destruction.**
@@ -213,9 +219,9 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 
 **Enchantments (2).** Power Artifact, Shark Typhoon
 
-**Instants (9).** Cyclonic Rift, Dramatic Reversal, Force of Will, Mana Drain, Mystical Tutor, Pact of Negation, Stroke of Genius, Ugin's Binding, Whir of Invention
+**Instants (10).** Cyclonic Rift, Dramatic Reversal, Force of Will, Mana Drain, Muddle the Mixture, Mystical Tutor, Pact of Negation, Stroke of Genius, Ugin's Binding, Whir of Invention
 
-**Sorceries (3).** Fabricate, Reshape, Transmute Artifact
+**Sorceries (2).** Fabricate, Reshape
 
 ## Import list (100)
 
@@ -252,6 +258,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Mind Stone
 1 Mox Diamond
 1 Mox Opal
+1 Muddle the Mixture
 1 Myr Battlesphere
 1 Mystic Forge
 1 Mystic Sanctuary
@@ -283,7 +290,6 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Thought Vessel
 1 Thran Dynamo
 1 Tolaria West
-1 Transmute Artifact
 1 Tribute Mage
 1 Trinket Mage
 1 Ugin's Binding
