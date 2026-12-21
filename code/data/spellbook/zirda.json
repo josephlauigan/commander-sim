@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-20",
+  "fetched": "2026-12-21",
   "deck": "zirda",
   "commanders": [
     "Zirda, the Dawnwaker"
   ],
-  "request_sha256": "3c241d89db035b231b27e7104efab8fcbb6342d3e18d2b2ccfeacdf8bf581bba",
+  "request_sha256": "693342492ac8f46e9d06b111ac0c57d531fdf108158c357bfce2f37991726578",
   "identity": "RW",
   "included": [
     {
@@ -33,7 +33,31 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 28933
+      "popularity": 28972
+    },
+    {
+      "id": "2552-3263",
+      "cards": [
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Vandalblast",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{5}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 22888
     },
     {
       "id": "618-1692",
@@ -59,7 +83,34 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 16059
+      "popularity": 16077
+    },
+    {
+      "id": "523-3263",
+      "cards": [
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Hellkite Tyrant",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Gain control of all permanents an opponent controls during each of your turns",
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "An opponent cannot block Hellkite Tyrant.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 12421
     }
   ],
   "included_by_changing_commanders": [],
@@ -93,7 +144,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 50620,
+      "popularity": 50704,
       "missing": [
         "The Reaver Cleaver"
       ]
@@ -123,7 +174,7 @@
       "mana": "{6}{R}{R}{R}",
       "bracket": "P",
       "legal": true,
-      "popularity": 40514,
+      "popularity": 40562,
       "missing": [
         "Reiterate"
       ]
@@ -152,7 +203,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 39259,
+      "popularity": 39315,
       "missing": [
         "Sword of Feast and Famine"
       ]
@@ -183,7 +234,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 33962,
+      "popularity": 34003,
       "missing": [
         "Aurelia, the Warleader"
       ]
@@ -217,7 +268,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 33364,
+      "popularity": 33414,
       "missing": [
         "Ancient Copper Dragon"
       ]
@@ -246,7 +297,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 29542,
+      "popularity": 29568,
       "missing": [
         "Ancient Gold Dragon"
       ]
@@ -277,7 +328,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 27447,
+      "popularity": 27491,
       "missing": [
         "Combat Celebrant"
       ]
@@ -307,7 +358,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 26437,
+      "popularity": 26457,
       "missing": [
         "Godo, Bandit Warlord"
       ]
@@ -338,36 +389,36 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 24728,
+      "popularity": 24750,
       "missing": [
         "Neheb, the Eternal"
       ]
     },
     {
-      "id": "2552-3263",
+      "id": "3263-5089",
       "cards": [
         {
-          "name": "Mycosynth Lattice",
+          "name": "Karn, the Great Creator",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Vandalblast",
+          "name": "Mycosynth Lattice",
           "zones": [
-            "H"
+            "B"
           ]
         }
       ],
       "results": [],
       "requires": [],
       "prerequisites": "",
-      "mana": "{5}",
+      "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 22878,
+      "popularity": 23544,
       "missing": [
-        "Mycosynth Lattice"
+        "Karn, the Great Creator"
       ]
     },
     {
@@ -395,7 +446,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 19414,
+      "popularity": 19421,
       "missing": [
         "Combat Celebrant"
       ]
@@ -424,7 +475,7 @@
       "mana": "{6}{R}{R}{R}",
       "bracket": "C",
       "legal": true,
-      "popularity": 16486,
+      "popularity": 16500,
       "missing": [
         "Orthion, Hero of Lavabrink"
       ]
@@ -454,7 +505,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 13631,
+      "popularity": 13649,
       "missing": [
         "Cavern-Hoard Dragon"
       ]
@@ -484,7 +535,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 12809,
+      "popularity": 12823,
       "missing": [
         "Village Bell-Ringer"
       ]
@@ -513,39 +564,9 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 12769,
+      "popularity": 12782,
       "missing": [
         "Felidar Guardian"
-      ]
-    },
-    {
-      "id": "523-3263",
-      "cards": [
-        {
-          "name": "Mycosynth Lattice",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Hellkite Tyrant",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Gain control of all permanents an opponent controls during each of your turns",
-        "Win the game at the beginning of your next upkeep"
-      ],
-      "requires": [],
-      "prerequisites": "An opponent cannot block Hellkite Tyrant.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 12422,
-      "missing": [
-        "Mycosynth Lattice"
       ]
     },
     {
@@ -572,7 +593,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 11490,
+      "popularity": 11512,
       "missing": [
         "Magda, Brazen Outlaw"
       ]
@@ -601,7 +622,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 10518,
+      "popularity": 10529,
       "missing": [
         "Basalt Monolith"
       ]
@@ -630,9 +651,38 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 9937,
+      "popularity": 9947,
       "missing": [
         "Delina, Wild Mage"
+      ]
+    },
+    {
+      "id": "876-7070--141",
+      "cards": [
+        {
+          "name": "Monk Gyatso",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lightning Greaves",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Creature with Affinity"
+      ],
+      "prerequisites": "You are able to reduce the affinity creature's cost by {2} or more.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 9828,
+      "missing": [
+        "Monk Gyatso"
       ]
     },
     {
@@ -663,38 +713,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 9816,
+      "popularity": 9823,
       "missing": [
         "Port Razer"
-      ]
-    },
-    {
-      "id": "876-7070--141",
-      "cards": [
-        {
-          "name": "Monk Gyatso",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Lightning Greaves",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [
-        "Creature with Affinity"
-      ],
-      "prerequisites": "You are able to reduce the affinity creature's cost by {2} or more.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 9805,
-      "missing": [
-        "Monk Gyatso"
       ]
     },
     {
@@ -721,7 +742,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 9060,
+      "popularity": 9075,
       "missing": [
         "Rionya, Fire Dancer"
       ]
@@ -750,7 +771,7 @@
       "mana": "{10}{R}",
       "bracket": "C",
       "legal": true,
-      "popularity": 8377,
+      "popularity": 8392,
       "missing": [
         "Devastating Onslaught"
       ]
@@ -780,7 +801,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 7833,
+      "popularity": 7837,
       "missing": [
         "Scourge of the Throne"
       ]
@@ -810,7 +831,7 @@
       "mana": "{3}{R}{R}",
       "bracket": "P",
       "legal": true,
-      "popularity": 7694,
+      "popularity": 7762,
       "missing": [
         "Ganax, Astral Hunter"
       ]
@@ -842,7 +863,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 7091,
+      "popularity": 7099,
       "missing": [
         "Combat Celebrant"
       ]
@@ -873,7 +894,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 6481,
+      "popularity": 6491,
       "missing": [
         "Akki Battle Squad"
       ]
@@ -902,7 +923,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 6131,
+      "popularity": 6139,
       "missing": [
         "Restoration Angel"
       ]
@@ -935,7 +956,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5931,
+      "popularity": 5934,
       "missing": [
         "Neheb, Dreadhorde Champion"
       ]
@@ -964,7 +985,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 5926,
+      "popularity": 5929,
       "missing": [
         "Coercive Recruiter"
       ]
@@ -997,7 +1018,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5818,
+      "popularity": 5822,
       "missing": [
         "Port Razer"
       ]
@@ -1028,7 +1049,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5325,
+      "popularity": 5328,
       "missing": [
         "Fear of Missing Out"
       ]
@@ -1057,7 +1078,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 4868,
+      "popularity": 4877,
       "missing": [
         "Splinter Twin"
       ]
@@ -1086,7 +1107,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 4396,
+      "popularity": 4402,
       "missing": [
         "Grim Monolith"
       ]
@@ -1115,7 +1136,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 4215,
+      "popularity": 4223,
       "missing": [
         "Crackdown Construct"
       ]
@@ -1147,7 +1168,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 4113,
+      "popularity": 4115,
       "missing": [
         "Howlsquad Heavy"
       ]
@@ -1180,7 +1201,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 3900,
+      "popularity": 3908,
       "missing": [
         "Fear of Missing Out"
       ]
@@ -1216,7 +1237,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 3721,
+      "popularity": 3725,
       "missing": [
         "Combat Celebrant"
       ]
@@ -1247,7 +1268,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 3326,
+      "popularity": 3328,
       "missing": [
         "Breath of Fury"
       ]
@@ -1305,7 +1326,7 @@
       "mana": "{8}{R}{R}{W}",
       "bracket": "R",
       "legal": true,
-      "popularity": 2444,
+      "popularity": 2446,
       "missing": [
         "Obliterate"
       ]
@@ -1335,7 +1356,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 2190,
+      "popularity": 2193,
       "missing": [
         "Village Bell-Ringer"
       ]
@@ -1399,7 +1420,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 2188,
+      "popularity": 2187,
       "missing": [
         "Hoard Hauler"
       ]
@@ -1432,7 +1453,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2049,
+      "popularity": 2050,
       "missing": [
         "Monk Gyatso"
       ]
@@ -1468,7 +1489,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1916,
+      "popularity": 1924,
       "missing": [
         "Combat Celebrant"
       ]
@@ -1497,9 +1518,36 @@
       "mana": "{3}{R}{R}{R}",
       "bracket": "R",
       "legal": true,
-      "popularity": 1892,
+      "popularity": 1895,
       "missing": [
         "Worldgorger Dragon"
+      ]
+    },
+    {
+      "id": "3263-7259",
+      "cards": [
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Anzrag's Rampage",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{5}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 1816,
+      "missing": [
+        "Anzrag's Rampage"
       ]
     },
     {
@@ -1536,7 +1584,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1678,
+      "popularity": 1683,
       "missing": [
         "Combat Celebrant"
       ]
@@ -1571,7 +1619,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1630,
+      "popularity": 1632,
       "missing": [
         "Panharmonicon"
       ]
@@ -1602,7 +1650,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1612,
+      "popularity": 1614,
       "missing": [
         "Alena, Kessig Trapper"
       ]
@@ -1631,7 +1679,7 @@
       "mana": "{6}{R}{R}{R}",
       "bracket": "C",
       "legal": true,
-      "popularity": 1605,
+      "popularity": 1606,
       "missing": [
         "Orthion, Hero of Lavabrink"
       ]
@@ -1660,7 +1708,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1514,
+      "popularity": 1515,
       "missing": [
         "Spellbinder"
       ]
@@ -1696,7 +1744,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1504,
+      "popularity": 1505,
       "missing": [
         "Mana Echoes"
       ]
@@ -1729,7 +1777,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1399,
+      "popularity": 1401,
       "missing": [
         "J. Jonah Jameson"
       ]
@@ -1763,7 +1811,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1231,
+      "popularity": 1234,
       "missing": [
         "Thorin, Company's Leader"
       ]
@@ -1823,7 +1871,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1050,
+      "popularity": 1051,
       "missing": [
         "Akki Battle Squad"
       ]
@@ -1859,7 +1907,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 998,
+      "popularity": 1001,
       "missing": [
         "Combat Celebrant"
       ]
@@ -1892,6 +1940,33 @@
       ]
     },
     {
+      "id": "3263-7277",
+      "cards": [
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Broadcast Takeover",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}{R}{R}{R}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 805,
+      "missing": [
+        "Broadcast Takeover"
+      ]
+    },
+    {
       "id": "1645-3809",
       "cards": [
         {
@@ -1913,7 +1988,7 @@
       "mana": "{R}",
       "bracket": "E",
       "legal": true,
-      "popularity": 790,
+      "popularity": 792,
       "missing": [
         "Crown of Flames"
       ]
@@ -1948,7 +2023,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 782,
+      "popularity": 784,
       "missing": [
         "Thornbite Staff"
       ]
@@ -1981,7 +2056,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 718,
+      "popularity": 719,
       "missing": [
         "Poetic Ingenuity"
       ]
@@ -2020,6 +2095,43 @@
       ]
     },
     {
+      "id": "523-3263-3851",
+      "cards": [
+        {
+          "name": "Hellkite Tyrant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Blade of Selves",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Gain control of all permanents an opponent controls during each of your turns",
+        "Gain control of all permanents",
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "Blade of Selves attached to Hellkite Tyrant.\nOpponents are unable to block and kill creatures you control.\nThere are at least twenty permanents on the battlefield.\nHellkite Tyrant does not have summoning sickness.",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 675,
+      "missing": [
+        "Blade of Selves"
+      ]
+    },
+    {
       "id": "1692-2972-3750",
       "cards": [
         {
@@ -2054,7 +2166,7 @@
       "mana": "{6}",
       "bracket": "E",
       "legal": true,
-      "popularity": 662,
+      "popularity": 664,
       "missing": [
         "Ganax, Astral Hunter"
       ]
@@ -2083,7 +2195,7 @@
       "mana": "{4}{R}{R}{R}{W}",
       "bracket": "R",
       "legal": true,
-      "popularity": 640,
+      "popularity": 641,
       "missing": [
         "Apocalypse"
       ]
@@ -2112,9 +2224,38 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 492,
+      "popularity": 491,
       "missing": [
         "Sparring Mummy"
+      ]
+    },
+    {
+      "id": "3263-4246",
+      "cards": [
+        {
+          "name": "Null Rod",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Nobody can activate the abilites of any permanent on the battlefield"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 475,
+      "missing": [
+        "Null Rod"
       ]
     },
     {
@@ -2151,7 +2292,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 444,
+      "popularity": 447,
       "missing": [
         "Rionya, Fire Dancer"
       ]
@@ -2180,7 +2321,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 406,
+      "popularity": 407,
       "missing": [
         "Icewind Stalwart"
       ]
@@ -2215,9 +2356,38 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 398,
+      "popularity": 400,
       "missing": [
         "Elesh Norn, Mother of Machines"
+      ]
+    },
+    {
+      "id": "1155-3263",
+      "cards": [
+        {
+          "name": "Consulate Crackdown",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Exile all permanents opponents control"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{5}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 362,
+      "missing": [
+        "Consulate Crackdown"
       ]
     },
     {
@@ -2244,9 +2414,36 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 343,
+      "popularity": 344,
       "missing": [
         "Everquill Phoenix"
+      ]
+    },
+    {
+      "id": "3263-4325",
+      "cards": [
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Stony Silence",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 336,
+      "missing": [
+        "Stony Silence"
       ]
     },
     {
@@ -2273,7 +2470,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 266,
+      "popularity": 267,
       "missing": [
         "Cloudpiercer"
       ]
@@ -2302,7 +2499,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 246,
+      "popularity": 247,
       "missing": [
         "Porcuparrot"
       ]
@@ -2394,6 +2591,33 @@
       ]
     },
     {
+      "id": "3263-7000",
+      "cards": [
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Clarion Conqueror",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 149,
+      "missing": [
+        "Clarion Conqueror"
+      ]
+    },
+    {
       "id": "618-1621",
       "cards": [
         {
@@ -2446,7 +2670,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 129,
+      "popularity": 131,
       "missing": [
         "Cubwarden"
       ]
@@ -2475,7 +2699,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 96,
+      "popularity": 98,
       "missing": [
         "Vulpikeet"
       ]
@@ -2531,7 +2755,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 83,
+      "popularity": 85,
       "missing": [
         "Regal Leosaur"
       ]
@@ -2560,7 +2784,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 81,
+      "popularity": 82,
       "missing": [
         "Huntmaster Liger"
       ]
@@ -2592,6 +2816,33 @@
       "popularity": 79,
       "missing": [
         "Dominating Vampire"
+      ]
+    },
+    {
+      "id": "3263-5276",
+      "cards": [
+        {
+          "name": "Leonin Relic-Warder",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{W}{W}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 78,
+      "missing": [
+        "Leonin Relic-Warder"
       ]
     },
     {
@@ -2647,7 +2898,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 57,
+      "popularity": 58,
       "missing": [
         "Majestic Auricorn"
       ]
@@ -2686,6 +2937,43 @@
       ]
     },
     {
+      "id": "523-3263-4711",
+      "cards": [
+        {
+          "name": "Hellkite Tyrant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Legion Loyalty",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Gain control of all permanents an opponent controls during each of your turns",
+        "Gain control of all permanents",
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents are unable to block and kill creatures you control.\nThere are at least twenty permanents on the battlefield.\nHellkite Tyrant does not have summoning sickness.",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 30,
+      "missing": [
+        "Legion Loyalty"
+      ]
+    },
+    {
       "id": "3750-7283-7651",
       "cards": [
         {
@@ -2721,6 +3009,79 @@
       "popularity": 22,
       "missing": [
         "Raphael, Ninja Destroyer"
+      ]
+    },
+    {
+      "id": "411-3263-3593",
+      "cards": [
+        {
+          "name": "Grinning Ignus",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sneak Attack",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana",
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 13,
+      "missing": [
+        "Grinning Ignus"
+      ]
+    },
+    {
+      "id": "3263-3598-3750",
+      "cards": [
+        {
+          "name": "Rapacious One",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Aggravated Assault",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite combat damage",
+        "Infinite combat phases",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Rapacious One does not have summoning sickness.\nAn opponent is unable to block and kill Rapacious One.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1,
+      "missing": [
+        "Rapacious One"
       ]
     },
     {

@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-16",
+  "fetched": "2026-12-21",
   "deck": "arzakon",
   "commanders": [
     "Arzakon"
   ],
-  "request_sha256": "0e891e7b04348d270170f8a354c7128f138ac46c2cea0dc5bca10c1585c0eeb6",
+  "request_sha256": "530c13a9eae69e814edca5a06bc50aefeff6ee047f5c299248f2a5a3e74e3280",
   "identity": "WUBRG",
   "included": [
     {
@@ -33,7 +33,33 @@
       "mana": "{3}{B}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 8435
+      "popularity": 8473
+    },
+    {
+      "id": "335-4591",
+      "cards": [
+        {
+          "name": "Ad Nauseam",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Platinum Angel",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{B}{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 2550
     },
     {
       "id": "335-6793",
@@ -59,7 +85,7 @@
       "mana": "{3}{B}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 1848
+      "popularity": 1856
     },
     {
       "id": "1624-3591",
@@ -85,7 +111,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 1024
+      "popularity": 1026
     }
   ],
   "included_by_changing_commanders": [],
@@ -116,7 +142,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 383021,
+      "popularity": 384785,
       "missing": [
         "Hullbreaker Horror"
       ]
@@ -145,38 +171,9 @@
       "mana": "{1}{U}{U}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 136134,
+      "popularity": 136631,
       "missing": [
         "Thassa's Oracle"
-      ]
-    },
-    {
-      "id": "513-3682",
-      "cards": [
-        {
-          "name": "Hullbreaker Horror",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mox Amber",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana"
-      ],
-      "requires": [],
-      "prerequisites": "You control a legendary creature that has a color that matches the mana symbol in the other permanent's mana cost.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 70702,
-      "missing": [
-        "Hullbreaker Horror"
       ]
     },
     {
@@ -210,7 +207,7 @@
       "mana": "{1}",
       "bracket": "P",
       "legal": true,
-      "popularity": 47569,
+      "popularity": 47623,
       "missing": [
         "Displacer Kitten"
       ]
@@ -239,7 +236,7 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 39088,
+      "popularity": 39242,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -268,7 +265,7 @@
       "mana": "{12}{W}{W}{U}",
       "bracket": "P",
       "legal": true,
-      "popularity": 26929,
+      "popularity": 27007,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -297,46 +294,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 19837,
+      "popularity": 19941,
       "missing": [
         "Cybermen Squadron"
-      ]
-    },
-    {
-      "id": "1170-3682-4761",
-      "cards": [
-        {
-          "name": "Teferi, Time Raveler",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Displacer Kitten",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mox Amber",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw",
-        "Near-infinite mana among colors of legendary creatures and planeswalkers you control",
-        "Near-infinite colored mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 18794,
-      "missing": [
-        "Displacer Kitten"
       ]
     },
     {
@@ -363,7 +323,7 @@
       "mana": "{U}{U}{B}{B}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 14987,
+      "popularity": 15064,
       "missing": [
         "Thassa's Oracle"
       ]
@@ -399,7 +359,7 @@
       "mana": "{2}",
       "bracket": "P",
       "legal": true,
-      "popularity": 13247,
+      "popularity": 13236,
       "missing": [
         "Displacer Kitten"
       ]
@@ -428,65 +388,9 @@
       "mana": "{W}",
       "bracket": "R",
       "legal": true,
-      "popularity": 13138,
+      "popularity": 13226,
       "missing": [
         "Jumbo Cactuar"
-      ]
-    },
-    {
-      "id": "542-3682",
-      "cards": [
-        {
-          "name": "Tidespout Tyrant",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mox Amber",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You control at least one colored legendary creature or planeswalker.\nYou control a nontoken permanent that can be cast using one mana that can be generated by Mox Amber.",
-      "mana": "{1}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 12858,
-      "missing": [
-        "Tidespout Tyrant"
-      ]
-    },
-    {
-      "id": "553-7164",
-      "cards": [
-        {
-          "name": "Approach of the Second Sun",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Solve the Equation",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Win the game"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{14}{W}{W}{U}",
-      "bracket": "C",
-      "legal": true,
-      "popularity": 12438,
-      "missing": [
-        "Approach of the Second Sun"
       ]
     },
     {
@@ -513,7 +417,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 10485,
+      "popularity": 10500,
       "missing": [
         "Power Artifact"
       ]
@@ -542,7 +446,7 @@
       "mana": "{13}{W}{W}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 10329,
+      "popularity": 10393,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -571,9 +475,38 @@
       "mana": "{1}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 9882,
+      "popularity": 9906,
       "missing": [
         "Laboratory Maniac"
+      ]
+    },
+    {
+      "id": "1024-5364",
+      "cards": [
+        {
+          "name": "Leyline of the Guildpact",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Coalition Victory",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least one land.\nYou control at least one creature.",
+      "mana": "{3}{W}{U}{B}{R}{G}",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 8934,
+      "missing": [
+        "Coalition Victory"
       ]
     },
     {
@@ -596,11 +529,11 @@
         "Infinite colorless mana"
       ],
       "requires": [],
-      "prerequisites": "You control a nontoken permanent that can be cast using {C}.",
+      "prerequisites": "You control a nontoken permanent that can be cast using {C} or {0}.",
       "mana": "{2}",
       "bracket": "S",
       "legal": true,
-      "popularity": 8896,
+      "popularity": 8910,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -629,7 +562,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 8886,
+      "popularity": 8891,
       "missing": [
         "Nyxbloom Ancient"
       ]
@@ -658,7 +591,7 @@
       "mana": "{12}{W}{W}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 8041,
+      "popularity": 8107,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -687,7 +620,7 @@
       "mana": "{1}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 7187,
+      "popularity": 7208,
       "missing": [
         "Jace, Wielder of Mysteries"
       ]
@@ -716,7 +649,7 @@
       "mana": "{3}{R}{R}",
       "bracket": "R",
       "legal": true,
-      "popularity": 6921,
+      "popularity": 6962,
       "missing": [
         "Chandra's Ignition"
       ]
@@ -745,9 +678,69 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 4914,
+      "popularity": 4944,
       "missing": [
         "Blade of Selves"
+      ]
+    },
+    {
+      "id": "2656-3591--84",
+      "cards": [
+        {
+          "name": "Repay in Kind",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Necropotence",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Each opponent loses the game",
+        "Near-infinite lifeloss for all players",
+        "Near-infinite looting"
+      ],
+      "requires": [
+        "Permanent with \"You don't lose the game due to having 0 or less life\""
+      ],
+      "prerequisites": "",
+      "mana": "{5}{B}{B}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 4782,
+      "missing": [
+        "Repay in Kind"
+      ]
+    },
+    {
+      "id": "3903-4761",
+      "cards": [
+        {
+          "name": "Teferi, Time Raveler",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Knowledge Pool",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 4421,
+      "missing": [
+        "Knowledge Pool"
       ]
     },
     {
@@ -774,36 +767,9 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 4398,
+      "popularity": 4402,
       "missing": [
         "Zirda, the Dawnwaker"
-      ]
-    },
-    {
-      "id": "3903-4761",
-      "cards": [
-        {
-          "name": "Teferi, Time Raveler",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Knowledge Pool",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 4398,
-      "missing": [
-        "Knowledge Pool"
       ]
     },
     {
@@ -830,7 +796,7 @@
       "mana": "{14}{W}{W}{B}{B}",
       "bracket": "C",
       "legal": true,
-      "popularity": 4227,
+      "popularity": 4248,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -859,38 +825,9 @@
       "mana": "{6}{W} each turn",
       "bracket": "P",
       "legal": true,
-      "popularity": 2792,
+      "popularity": 2806,
       "missing": [
         "Approach of the Second Sun"
-      ]
-    },
-    {
-      "id": "335-4591",
-      "cards": [
-        {
-          "name": "Ad Nauseam",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Platinum Angel",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}{B}{B}",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 2523,
-      "missing": [
-        "Platinum Angel"
       ]
     },
     {
@@ -944,7 +881,7 @@
       "mana": "{8}{R}{R}{W}",
       "bracket": "R",
       "legal": true,
-      "popularity": 2439,
+      "popularity": 2446,
       "missing": [
         "Obliterate"
       ]
@@ -974,7 +911,7 @@
       "mana": "{8}{R}{R}{R}{W}",
       "bracket": "R",
       "legal": true,
-      "popularity": 2181,
+      "popularity": 2189,
       "missing": [
         "Worldfire"
       ]
@@ -1003,7 +940,7 @@
       "mana": "{2}{W} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 2165,
+      "popularity": 2174,
       "missing": [
         "Zethi, Arcane Blademaster"
       ]
@@ -1030,7 +967,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 2025,
+      "popularity": 2035,
       "missing": [
         "Omen Machine"
       ]
@@ -1059,7 +996,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 1811,
+      "popularity": 1813,
       "missing": [
         "Wall of Blood"
       ]
@@ -1088,7 +1025,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1513,
+      "popularity": 1515,
       "missing": [
         "Spellbinder"
       ]
@@ -1117,7 +1054,7 @@
       "mana": "{13}{W}{W}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 1373,
+      "popularity": 1379,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -1144,9 +1081,67 @@
       "mana": "{U} plus enough mana to cast the instant or sorcery card",
       "bracket": "E",
       "legal": true,
-      "popularity": 1091,
+      "popularity": 1105,
       "missing": [
         "Guile"
+      ]
+    },
+    {
+      "id": "3591-7792",
+      "cards": [
+        {
+          "name": "Necropotence",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Cool but Rude",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 1054,
+      "missing": [
+        "Cool but Rude"
+      ]
+    },
+    {
+      "id": "3473-4591",
+      "cards": [
+        {
+          "name": "Transcendence",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Platinum Angel",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Draw the game"
+      ],
+      "requires": [],
+      "prerequisites": "Your life total is 20 or higher.",
+      "mana": "{3}{W}{W}{W}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 1023,
+      "missing": [
+        "Transcendence"
       ]
     },
     {
@@ -1173,7 +1168,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 985,
+      "popularity": 987,
       "missing": [
         "Mana Reflection"
       ]
@@ -1208,38 +1203,9 @@
       "mana": "{4}{W}{B}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 974,
+      "popularity": 977,
       "missing": [
         "Lethal Vapors"
-      ]
-    },
-    {
-      "id": "3591-7792",
-      "cards": [
-        {
-          "name": "Necropotence",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Cool but Rude",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite damage"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 945,
-      "missing": [
-        "Cool but Rude"
       ]
     },
     {
@@ -1266,9 +1232,46 @@
       "mana": "{1}",
       "bracket": "R",
       "legal": true,
-      "popularity": 886,
+      "popularity": 887,
       "missing": [
         "The Enigma Jewel // Locus of Enlightenment"
+      ]
+    },
+    {
+      "id": "3591-4591-8089",
+      "cards": [
+        {
+          "name": "Mister Negative",
+          "zones": [
+            "H",
+            "C"
+          ]
+        },
+        {
+          "name": "Necropotence",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Platinum Angel",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite lifeloss for target opponent",
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 884,
+      "missing": [
+        "Mister Negative"
       ]
     },
     {
@@ -1295,9 +1298,44 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 852,
+      "popularity": 847,
       "missing": [
         "Selenia, Dark Angel"
+      ]
+    },
+    {
+      "id": "253-3591-4591",
+      "cards": [
+        {
+          "name": "Platinum Angel",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Soul Conduit",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Necropotence",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target player loses the game on each of your turns"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{6}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 846,
+      "missing": [
+        "Soul Conduit"
       ]
     },
     {
@@ -1324,9 +1362,44 @@
       "mana": "{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 826,
+      "popularity": 833,
       "missing": [
         "Blood Celebrant"
+      ]
+    },
+    {
+      "id": "937-3591-4591",
+      "cards": [
+        {
+          "name": "Platinum Angel",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Magus of the Mirror",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Necropotence",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target player loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 824,
+      "missing": [
+        "Magus of the Mirror"
       ]
     },
     {
@@ -1351,7 +1424,7 @@
       "mana": "{4}{W}{W}{W}",
       "bracket": "R",
       "legal": true,
-      "popularity": 810,
+      "popularity": 813,
       "missing": [
         "Balancing Act"
       ]
@@ -1378,9 +1451,44 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 735,
+      "popularity": 731,
       "missing": [
         "Ashiok, Wicked Manipulator"
+      ]
+    },
+    {
+      "id": "3350-3591-4591",
+      "cards": [
+        {
+          "name": "Platinum Angel",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Axis of Mortality",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Necropotence",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target player loses the game on each of your turns"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 720,
+      "missing": [
+        "Axis of Mortality"
       ]
     },
     {
@@ -1407,7 +1515,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 694,
+      "popularity": 697,
       "missing": [
         "Doom Whisperer"
       ]
@@ -1436,7 +1544,7 @@
       "mana": "{4}{R}{R}{R}{W}",
       "bracket": "R",
       "legal": true,
-      "popularity": 638,
+      "popularity": 641,
       "missing": [
         "Apocalypse"
       ]
@@ -1465,7 +1573,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 569,
+      "popularity": 575,
       "missing": [
         "Legion Loyalty"
       ]
@@ -1492,7 +1600,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 468,
+      "popularity": 469,
       "missing": [
         "Possibility Storm"
       ]
@@ -1521,7 +1629,7 @@
       "mana": "{3}{B}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 440,
+      "popularity": 447,
       "missing": [
         "Lich"
       ]
@@ -1550,7 +1658,7 @@
       "mana": "{3}{B}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 396,
+      "popularity": 401,
       "missing": [
         "Triskaidekaphile"
       ]
@@ -1579,7 +1687,7 @@
       "mana": "{3}{B}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 384,
+      "popularity": 382,
       "missing": [
         "Cloudsteel Kirin"
       ]
@@ -1608,7 +1716,7 @@
       "mana": "{3}{B}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 370,
+      "popularity": 373,
       "missing": [
         "Platinum Emperion"
       ]
@@ -1642,7 +1750,7 @@
       "mana": "{3}{B}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 363,
+      "popularity": 362,
       "missing": [
         "Gideon of the Trials"
       ]
@@ -1671,7 +1779,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 341,
+      "popularity": 342,
       "missing": [
         "Duke Ulder Ravengard"
       ]
@@ -1700,7 +1808,7 @@
       "mana": "{1}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 298,
+      "popularity": 303,
       "missing": [
         "Plunge into Darkness"
       ]
@@ -1729,7 +1837,7 @@
       "mana": "{3}{B}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 197,
+      "popularity": 195,
       "missing": [
         "Soul Echo"
       ]
@@ -1758,7 +1866,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 193,
+      "popularity": 194,
       "missing": [
         "Ethereal Champion"
       ]
@@ -1787,7 +1895,7 @@
       "mana": "{7}{W}{W}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 103,
+      "popularity": 102,
       "missing": [
         "Perch Protection"
       ]
@@ -1816,7 +1924,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 32,
+      "popularity": 33,
       "missing": [
         "Lord of the Forsaken"
       ]

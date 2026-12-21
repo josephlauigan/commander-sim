@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-20",
+  "fetched": "2026-12-21",
   "deck": "noctis",
   "commanders": [
     "Noctis, Prince of Lucis"
   ],
-  "request_sha256": "e92ac10d68ea0ebebcaf1ff66dd1287c6e199c749ea2e8c629b23694c75427bb",
+  "request_sha256": "332cfad07965578ed9a9795474da612bc8ad901a5c445e50a05245f8b4b01c3b",
   "identity": "WUB",
   "included": [],
   "included_by_changing_commanders": [],
@@ -37,7 +37,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 384224,
+      "popularity": 384785,
       "missing": [
         "Hullbreaker Horror"
       ]
@@ -68,7 +68,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 64127,
+      "popularity": 64207,
       "missing": [
         "Exquisite Blood"
       ]
@@ -99,7 +99,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 55639,
+      "popularity": 55774,
       "missing": [
         "Peer into the Abyss"
       ]
@@ -130,7 +130,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 52372,
+      "popularity": 52433,
       "missing": [
         "Bloodthirsty Conqueror"
       ]
@@ -159,7 +159,7 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 39203,
+      "popularity": 39242,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -196,7 +196,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 28059,
+      "popularity": 28123,
       "missing": [
         "Sensei's Divining Top"
       ]
@@ -225,9 +225,36 @@
       "mana": "{4}{U}{U}",
       "bracket": "R",
       "legal": true,
-      "popularity": 25326,
+      "popularity": 25367,
       "missing": [
         "Bruvac the Grandiloquent"
+      ]
+    },
+    {
+      "id": "3263-5089",
+      "cards": [
+        {
+          "name": "Karn, the Great Creator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 23544,
+      "missing": [
+        "Mycosynth Lattice"
       ]
     },
     {
@@ -254,7 +281,7 @@
       "mana": "{6}{U}{U}{U}{U}",
       "bracket": "E",
       "legal": true,
-      "popularity": 20300,
+      "popularity": 20333,
       "missing": [
         "Riverchurn Monument"
       ]
@@ -283,7 +310,7 @@
       "mana": "{4}{U}{U}",
       "bracket": "P",
       "legal": true,
-      "popularity": 14040,
+      "popularity": 14062,
       "missing": [
         "Fraying Sanity"
       ]
@@ -310,9 +337,39 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 10682,
+      "popularity": 10693,
       "missing": [
         "Felidar Guardian"
+      ]
+    },
+    {
+      "id": "4740-5089",
+      "cards": [
+        {
+          "name": "Karn, the Great Creator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Aetherflux Reservoir",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage",
+        "Infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to give Aetherflux Reservoir lifelink.\nYour life total is at least 51.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 10284,
+      "missing": [
+        "Aetherflux Reservoir"
       ]
     },
     {
@@ -337,7 +394,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 8767,
+      "popularity": 8774,
       "missing": [
         "Stasis"
       ]
@@ -366,7 +423,7 @@
       "mana": "{1}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 8474,
+      "popularity": 8479,
       "missing": [
         "Dramatic Reversal"
       ]
@@ -397,7 +454,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 8180,
+      "popularity": 8298,
       "missing": [
         "Niv-Mizzet, Ghost Counsel"
       ]
@@ -430,41 +487,6 @@
       ]
     },
     {
-      "id": "1329-2478-3338",
-      "cards": [
-        {
-          "name": "Emry, Lurker of the Loch",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mirran Spy",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mishra's Bauble",
-          "zones": [
-            "G"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw at the beginning of the next upkeep"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 7180,
-      "missing": [
-        "Mirran Spy"
-      ]
-    },
-    {
       "id": "1167-1329",
       "cards": [
         {
@@ -488,7 +510,7 @@
       "mana": "{10} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 7131,
+      "popularity": 7136,
       "missing": [
         "Mindslaver"
       ]
@@ -519,7 +541,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 6248,
+      "popularity": 6262,
       "missing": [
         "Drogskol Reaver"
       ]
@@ -550,7 +572,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5898,
+      "popularity": 5907,
       "missing": [
         "Lich's Mastery"
       ]
@@ -581,7 +603,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5074,
+      "popularity": 5519,
       "missing": [
         "Griselbrand"
       ]
@@ -610,44 +632,9 @@
       "mana": "{14}{W}{W}{B}{B}",
       "bracket": "C",
       "legal": true,
-      "popularity": 4242,
+      "popularity": 4248,
       "missing": [
         "Approach of the Second Sun"
-      ]
-    },
-    {
-      "id": "1329-2478-3152",
-      "cards": [
-        {
-          "name": "Emry, Lurker of the Loch",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Chakram Retriever",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mishra's Bauble",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw at the beginning of the next upkeep"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 3559,
-      "missing": [
-        "Chakram Retriever"
       ]
     },
     {
@@ -672,7 +659,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2421,
+      "popularity": 2427,
       "missing": [
         "Felidar Guardian"
       ]
@@ -703,9 +690,36 @@
       "mana": "{5}{U}",
       "bracket": "R",
       "legal": true,
-      "popularity": 1918,
+      "popularity": 1922,
       "missing": [
         "Marina Vendrell's Grimoire"
+      ]
+    },
+    {
+      "id": "2-3003",
+      "cards": [
+        {
+          "name": "Mycosynth Golem",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ancestral Statue",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control at least four artifacts.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 736,
+      "missing": [
+        "Ancestral Statue"
       ]
     },
     {
@@ -732,7 +746,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 453,
+      "popularity": 454,
       "missing": [
         "Lich"
       ]
@@ -794,7 +808,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 371,
+      "popularity": 373,
       "missing": [
         "Nefarious Lich"
       ]
@@ -906,7 +920,7 @@
       "mana": "{1}{W}",
       "bracket": "S",
       "legal": true,
-      "popularity": 178,
+      "popularity": 180,
       "missing": [
         "To Arms!"
       ]
@@ -1027,6 +1041,33 @@
       "popularity": 59,
       "missing": [
         "Energy Arc"
+      ]
+    },
+    {
+      "id": "1319-3003",
+      "cards": [
+        {
+          "name": "Brinelin, the Moon Kraken",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mycosynth Golem",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You have an artifact creature card in hand with mana value six or greater that can be cast for {0} due to Mycosynth Golem.\nYou control at least eleven artifacts.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 43,
+      "missing": [
+        "Brinelin, the Moon Kraken"
       ]
     },
     {
@@ -1176,47 +1217,6 @@
       "popularity": 0,
       "missing": [
         "Yawgmoth's Bargain"
-      ]
-    },
-    {
-      "id": "43-1329-2478-5034",
-      "cards": [
-        {
-          "name": "Paradox Engine",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mishra's Bauble",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Emry, Lurker of the Loch",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Sol Ring",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Paradox Engine"
       ]
     }
   ]
