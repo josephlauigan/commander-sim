@@ -19,9 +19,9 @@ fn position() -> Game {
     seated("trostani_retired")
 }
 
-/// the live deck's seat (the key its plan file `data/plans/emiel.toml` is read for)
+/// the live deck's seat (the key its plan file `data/plans/captain_sisay.toml` is read for)
 fn live_position() -> Game {
-    seated("emiel")
+    seated("captain_sisay")
 }
 
 fn seated(key: &str) -> Game {
@@ -356,7 +356,7 @@ fn legend_rule_leaves_one_mirri_and_one_ugin() {
 
 #[test]
 fn line_free_plan_loads_and_tutors_only_request_cards_still_in_the_deck() {
-    let loaded = plan_data::load("emiel", include_str!("../../../../data/plans/emiel.toml")).unwrap();
+    let loaded = plan_data::load("captain_sisay", include_str!("../../../../data/plans/captain_sisay.toml")).unwrap();
     // Readiness rows now supplement the wish rows; they do not add catalogue combo execution.
     assert!(!loaded.lines.is_empty());
     assert_eq!(loaded.lines.len(), loaded.groups.len());
@@ -467,11 +467,11 @@ fn retained_engines_do_not_activate_the_removed_combo_lines() {
 #[test]
 fn bounded_full_ai_turns_against_each_matched_tier_do_not_panic_or_break_zones() {
     for tier in ["t3", "t4"] {
-        assert!(deck("emiel").tiers.iter().any(|t| t == tier));
+        assert!(deck("captain_sisay").tiers.iter().any(|t| t == tier));
         let opponents: Vec<_> = decks().iter().filter(|d| d.tier.as_deref() == Some(tier)).take(3).collect();
         assert_eq!(opponents.len(), 3);
         for seed in [17, 83, 241] {
-            let keys = ["emiel", &opponents[0].key, &opponents[1].key, &opponents[2].key];
+            let keys = ["captain_sisay", &opponents[0].key, &opponents[1].key, &opponents[2].key];
             let mut g = table_with(&keys, seed, 40);
             let mut settings = (*g.settings).clone();
             settings.profile = Profile::Loose;
@@ -541,7 +541,7 @@ fn bounded_full_ai_turns_against_each_matched_tier_do_not_panic_or_break_zones()
 
 #[test]
 fn guide_import_types_packages_fixture_and_export_agree() {
-    let guide = include_str!("../../../../../decklists/JD/emiel_tokens.md");
+    let guide = include_str!("../../../../../decklists/JD/captain_sisay_tokens.md");
     let block = guide.split("## Import list").nth(1).unwrap().split("```").nth(1).unwrap();
     let mut imported = Vec::new();
     for line in block.trim().lines() {
@@ -550,12 +550,12 @@ fn guide_import_types_packages_fixture_and_export_agree() {
     }
     imported.sort();
     assert_eq!(imported.len(), 100);
-    let mut exported = deck("emiel").cards.clone();
+    let mut exported = deck("captain_sisay").cards.clone();
     exported.sort();
     assert_eq!(imported, exported);
     let fixture: Value = serde_json::from_str(include_str!("../../../../tests/fixtures/my_decks_parsed.json")).unwrap();
     let mut fixture_cards: Vec<_> =
-        fixture["emiel"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
+        fixture["captain_sisay"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
     fixture_cards.sort();
     assert_eq!(imported, fixture_cards);
     for old in ["Walking Ballista", "Hangarback Walker"] {
@@ -563,7 +563,7 @@ fn guide_import_types_packages_fixture_and_export_agree() {
         // the matchups name opposing finishers (Walking Ballista), so only the deck's own text is checked
         assert!(!guide.split("### Matchups").next().unwrap().contains(old));
     }
-    // the packages are bullets ("- **Ramp (16):** ...") in "### The packages"; they sum to the 64 spells besides Emiel
+    // the packages are bullets ("- **Ramp (15):** ...") in "### The packages"; they sum to the 64 spells besides Captain Sisay
     let packages: Vec<(&str, usize)> = guide
         .split("### The packages")
         .nth(1)
@@ -580,15 +580,17 @@ fn guide_import_types_packages_fixture_and_export_agree() {
         })
         .collect();
     for (heading, count) in [
-        ("Ramp", 16),
+        ("Ramp", 15),
         ("Loop pieces", 2),
+        ("Blink engine", 1),
         ("Blink creatures", 3),
-        ("Token engines", 5),
-        ("Finishers", 6),
+        ("Token engines", 8),
+        ("Backgrounds", 2),
+        ("Finishers", 4),
         ("Tutors", 7),
-        ("Value and bodies", 11),
+        ("Value and bodies", 10),
         ("Removal", 5),
-        ("Protection", 8),
+        ("Protection", 6),
         ("Land engine", 1),
     ] {
         assert!(packages.contains(&(heading, count)), "{heading} ({count})");
@@ -609,7 +611,7 @@ fn guide_import_types_packages_fixture_and_export_agree() {
     let creatures =
         exported.iter().filter(|n| cache[n.to_lowercase()]["type_line"].as_str().unwrap().contains("Creature")).count();
     let walkers = exported.iter().filter(|n| db.get(db.id(n).unwrap()).types.has(Types::PLANESWALKER)).count();
-    assert_eq!((creatures, walkers), (37, 1), "37 creature cards (Emiel among them) and Elspeth");
+    assert_eq!((creatures, walkers), (35, 2), "35 creature cards (Captain Sisay and Emiel among them), Elspeth, Sun's Champion and Elspeth, Storm Slayer");
     let normalize =
         |s: &str| s.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect::<String>();
     let mut typed = Vec::new();

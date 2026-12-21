@@ -18,6 +18,7 @@ use crate::tag::Tag;
 pub const REVEALS: &[&str] = &[
     "Angel of the Ruins",
     "Ash Barrens",
+    "Captain Sisay",
     "Cloud, Midgar Mercenary",
     "Clutch of the Undercity",
     "Cultivate",

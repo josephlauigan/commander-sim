@@ -98,7 +98,7 @@
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
 # 2026-12-06 (JD): pasted the lists of the Gix, Tymna/Thrasios, Karn Legacy Reforged, Karn Gilded Guardian, Ur-Dragon, Sheoldred, Emet-Selch and Trostani decks with printings and a tag on each card. The six whose cards match the lists in `data/decks.json` (all but Sheoldred and Karn Legacy Reforged, whose pastes carry swaps not yet in the lists) have their `[deck.KEY]` sections and `data/printings/KEY.txt` rewritten from the paste (`confirmed = "2026-12-06"`; `Have`, `Getting` and no tag => `have`, `proxy` => `proxy`; `copies` is recomputed as the number of decks that have the card). The Emet-Selch proxy list of the same day is part of that paste.
 # 2026-12-08 (JD): the deck key `trostani` is now `emiel` (a rename: the table `[deck.trostani]` is `[deck.emiel]`; no card or status changes).
-# 2026-12-08 (JD): Emiel the Blessed becomes the commander of the `emiel` deck (Trostani, Selesnya's Voice moves into the 99), Bracket 4, 19 swaps; his choice, not simulated. The 19 cards out leave their `have`/`proxy` lines (Something Worth Saving, Archon of Absolution, Follow the Lumarets, Cartographer's Survey, Sunblast Angel, Guiding Hydra, The Doctor, EMH and Vinelasher Adept were `have`; the other eleven were `proxy`). PROVISIONAL: JD has not confirmed ownership of the incoming cards (2026-12-08), so each of the 19 is recorded as `proxy` (Worldly Tutor and Grand Abolisher are certainly proxies: his copies are in the Tymna/Thrasios deck), except Badgermole Cub, which JD says he owns (Avatar: The Last Airbender #167, set tla): `have`, printing in data/printings/emiel.txt. Cards that stayed keep their flag.
+# 2026-12-08 (JD): Emiel the Blessed becomes the commander of the `emiel` deck (Trostani, Selesnya's Voice moves into the 99), Bracket 4, 19 swaps; his choice, not simulated. The 19 cards out leave their `have`/`proxy` lines (Something Worth Saving, Archon of Absolution, Follow the Lumarets, Cartographer's Survey, Sunblast Angel, Guiding Hydra, The Doctor, EMH and Vinelasher Adept were `have`; the other eleven were `proxy`). PROVISIONAL: JD has not confirmed ownership of the incoming cards (2026-12-08), so each of the 19 is recorded as `proxy` (Worldly Tutor and Grand Abolisher are certainly proxies: his copies are in the Tymna/Thrasios deck), except Badgermole Cub, which JD says he owns (Avatar: The Last Airbender #167, set tla): `have`, printing in data/printings/captain_sisay.txt. Cards that stayed keep their flag.
 # 2026-12-08 (JD): the `tymna_thrasios` deck becomes Tymna/Esior (a W/U/B enchantment and Replenish deck; 46 cards out, 46 in plus Esior replacing Thrasios; his plan, not simulated). The cards out leave their `have`/`proxy` lines. Twenty-five were `have`: Avacyn's Pilgrim, Basalt Monolith, Birds of Paradise, Dark Ritual, Demonic Consultation, Doomsday, Faeburrow Elder, Farewell, Fellwar Stone, Giver of Runes, Karn Liberated, Lightning Greaves, Mystic Confluence, Near-Death Experience, Paradise Druid, Reality Shift, Rings of Brighthearth, Staff of Domination, Tainted Pact, Talisman of Progress, Thrasios, Triskaidekaphile, Voltaic Key, Walking Ballista and Worldly Tutor; they have no home in another deck yet (see the card homes ledger). PROVISIONAL: JD has not confirmed ownership of the 42 incoming cards (2026-12-08), so each is recorded as `proxy`, including Donate and Illusions of Grandeur (his copies are in the Emet-Selch deck until he moves them) and cards he has in other decks (Restoration Angel, Skyclave Apparition, Baleful Strix, Orcish Bowmasters, Felidar Retreat, Entomb, Unmarked Grave). Fellwar Stone, Voltaic Key and Walking Ballista leave this deck, so their `copies = 2` lines in the Karn Legacy Reforged section are now one copy.
 # 2026-12-08 (JD, later): two more pairs in the Emiel list: Path to Exile (`proxy`) out for Song of the Dryads and Elder Gargaroth (`proxy`) out for Ultima (the sorcery, fin); JD owns both incoming cards, so both are `have` (printings not stated: default printings, no printing line). His choice, not simulated.
 # 2026-12-09 (JD): Tymna/Esior mana base without original duals or shock lands: Tundra, Underground Sea, Scrubland, Hallowed Fountain (his copy; it has no home in another deck yet), Watery Grave, Godless Shrine and five one-type fetches (Bloodstained Mire, Verdant Catacombs, Misty Rainforest, Scalding Tarn, Windswept Heath) out; Sea of Clouds, Morphic Pool, Vault of Champions, Seachrome Coast, Darkslick Shores, Concealed Courtyard, Caves of Koilos, Raffine's Tower, Spire of Industry and Exotic Orchard in, all `proxy`, PROVISIONAL (JD to confirm; Caves of Koilos and Spire of Industry are `have` in the Karn, Gilded Guardian deck, one copy each). A third Plains and a second Island come in and one Swamp leaves (basics are never recorded).
@@ -768,9 +768,10 @@ proxy = [
 missing = []
 
 
-[deck.emiel]
-# 2026-12-20 (JD): Doubling Season is now owned: `proxy` => `have`. No list change; printing line in data/printings/emiel.txt unchanged.
+[deck.captain_sisay]
+# 2026-12-20 (JD, list change only, not simulated): the Captain Sisay deck (key `captain_sisay`, was `emiel`): nine pairs. Captain Sisay becomes the commander and Emiel the Blessed (`have`) moves into the 99 in place of Grand Abolisher (`proxy`; it stays `have` in `[deck.tymna_esior]` and `proxy` in `[deck.arzakon]`, so no spare record). Emergence Zone and Clever Concealment (`proxy`) and Wildwood Scourge, Genesis Hydra, Hardbristle Bandit, Topiary Lecturer and Wall of Omens (the last five `have`: his copies; no deck has them now and there is no spares file, so they leave the records, printing lines removed) are out for Three Tree City, Elspeth, Storm Slayer, Mondrak, Glory Dominus, Ojer Taq, Deepest Foundation // Temple of Civilization, Selvala, Heart of the Wilds, Master Chef and Inspiring Leader. JD: every incoming card is a proxy (his word, not provisional): Captain Sisay, Mondrak, Elspeth, Storm Slayer, Ojer Taq, Master Chef, Inspiring Leader, Selvala and Three Tree City are `proxy`, with no printing lines. Emiel the Blessed stays `have` (printing 2x2 338).
 # 2026-12-20 (JD, list change only, not simulated): Final Showdown (`proxy`; no deck now, no spare record; printing otj 11 removed) out for Elesh Norn, Mother of Machines (`have`, JD's copy, moved here from the Tymna/Esior deck with its printing one 416).
+# 2026-12-20 (JD): Doubling Season is now owned: `proxy` => `have`. No list change; printing line in data/printings/captain_sisay.txt unchanged.
 # 2026-12-19 (JD, from his tagged Archidekt list of the Emiel deck, each card with a tag and a printing): statuses and printings re-recorded from it, as on 2026-12-18 (Have and Getting are `have`, no tag is `proxy`; basic lands, snow basics and Wastes are never listed; `copies` is the number of decks that have the card). No list change. Status changes: `proxy` => `have`: Bloom Tender, Craterhoof Behemoth, Reclamation Sage, Wood Elves.
 # 2026-12-19 (JD, Step 3 list PR; list change only, not simulated): seven pairs, and the deck moves to Bracket 3, tiers t3-t4. Avacyn's Pilgrim, Flawless Maneuver, Enlightened Tutor, Aura Shards, Teferi's Protection, Dionus, Elvish Archdruid and Village Bell-Ringer (all `proxy`; no deck now, no spare record; Enlightened Tutor and Teferi's Protection stay `proxy` in the Zirda, Tymna/Esior and Arzakon decks) out for Delighted Halfling and Dragonlord Dromoka (`have`: JD's copies from the retired Scion deck, printings carried over) and Privileged Position, Reclamation Sage, Clever Concealment, Wood Elves and Eternal Witness (`proxy`, as JD named them).
 # 2026-12-18 (JD, from his physical Emiel list with a tag and a printing on each card): statuses and printings re-recorded from it. Have and Getting are `have` (JD: the Getting cards are owned, so `missing` is empty); a card with no tag (the default colour) is `proxy`; basic lands, snow basics and Wastes are never listed; `copies` is the number of decks that have the card. The deck is `confirmed` 2026-12-18. List change: out Vedalken Orrery (`proxy`); in Icetill Explorer (`have`). No spare record is kept for a card that left (JD: no spares file). Status changes: `have` => `proxy`: Doubling Season; `proxy` => `have`: Paradise Druid.
@@ -806,9 +807,7 @@ have = [
   "Fabled Passage",
   "Faeburrow Elder",
   "Generous Gift",
-  "Genesis Hydra",
   "Guardian Project",
-  "Hardbristle Bandit",
   "Heroic Intervention",
   "Icetill Explorer",
   "Kozilek's Predator",
@@ -832,10 +831,7 @@ have = [
   "Talisman of Unity",
   "The Mind Stone",
   "Tireless Tracker",
-  "Topiary Lecturer",
   "Ultima",
-  "Wall of Omens",
-  "Wildwood Scourge",
   "Witch Enchanter // Witch-Blessed Meadow",
   "Wood Elves",
   "Worldly Tutor",
@@ -843,20 +839,25 @@ have = [
 proxy = [
   "Avenger of Zendikar",
   "Boseiju, Who Endures",
+  "Captain Sisay",
   "Cathars' Crusade",
   "Chord of Calling",
-  "Clever Concealment",
   "Eldritch Evolution",
-  "Emergence Zone",
+  "Elspeth, Storm Slayer",
   "Eternal Witness",
   "Finale of Devastation",
   "Fyndhorn Elves",
   "Gavony Township",
-  "Grand Abolisher",
+  "Inspiring Leader",
+  "Master Chef",
   "Mirri, Weatherlight Duelist",
+  "Mondrak, Glory Dominus",
+  "Ojer Taq, Deepest Foundation // Temple of Civilization",
   "Parallel Lives",
   "Privileged Position",
+  "Selvala, Heart of the Wilds",
   "Temple Garden",
+  "Three Tree City",
 ]
 missing = []
 

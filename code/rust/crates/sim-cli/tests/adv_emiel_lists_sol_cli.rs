@@ -10,8 +10,8 @@ fn cards(key: &str) -> Output {
 }
 
 #[test]
-fn emiel_cards_mode_accepts_the_new_key_and_prints_the_new_list() {
-    let out = cards("emiel");
+fn captain_sisay_cards_mode_accepts_the_new_key_and_prints_the_new_list() {
+    let out = cards("captain_sisay");
     let stdout = String::from_utf8_lossy(&out.stdout);
     let stderr = String::from_utf8_lossy(&out.stderr);
     assert!(out.status.success(), "{stdout}\n{stderr}");
@@ -32,10 +32,10 @@ fn cards_mode_refuses_the_old_live_key_and_the_test_only_retired_key() {
 }
 
 #[test]
-fn unknown_deck_error_lists_emiel_instead_of_trostani() {
+fn unknown_deck_error_lists_captain_sisay_instead_of_trostani() {
     let out = cards("not-a-deck");
     assert!(!out.status.success());
     let text = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
-    assert!(text.contains("emiel"), "{text}");
+    assert!(text.contains("captain_sisay"), "{text}");
     assert!(!text.contains("trostani"), "{text}");
 }

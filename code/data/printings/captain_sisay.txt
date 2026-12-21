@@ -10,7 +10,6 @@
 1 Castle Ardenvale (eld) 238
 1 Cathars' Crusade (inr) 17
 1 Chord of Calling (rvr) 134
-1 Clever Concealment (msc) 125
 1 Command Tower (tdc) 107
 1 Conclave Mentor (2x2) 195
 1 Craterhoof Behemoth (tdm) 404
@@ -25,7 +24,6 @@
 1 Elven Chorus (hoc) 26
 1 Elvish Archdruid (m12) 172
 1 Elvish Mystic (cmm) 648
-1 Emergence Zone (war) 245
 1 Emiel the Blessed (2x2) 338
 1 Eternal Witness (m3c) 227
 1 Evolving Wilds (dbl) 530
@@ -38,10 +36,7 @@
 1 Fyndhorn Elves (fdc) 204
 1 Gavony Township (moc) 406
 1 Generous Gift (cmr) 620
-1 Genesis Hydra (otc) 193
-1 Grand Abolisher (cmm) 625
 1 Guardian Project (rvr) 433
-1 Hardbristle Bandit (otj) 168
 1 Heroic Intervention (sld) 1750
 1 Icetill Explorer (eoe) 192
 1 Kozilek's Predator (roe) 193
@@ -70,10 +65,7 @@
 1 Temple Garden (trk) 301
 1 The Mind Stone (msh) 21
 1 Tireless Tracker (inr) 318
-1 Topiary Lecturer (sos) 165
 1 Ultima (fin) 328
-1 Wall of Omens (2x2) 344
-1 Wildwood Scourge (fdn) 236
 1 Witch Enchanter // Witch-Blessed Meadow (mh3) 239
 1 Wood Elves (hob) 142
 1 Worldly Tutor (dmr) 442

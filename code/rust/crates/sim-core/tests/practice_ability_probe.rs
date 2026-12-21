@@ -105,7 +105,7 @@ fn offered(key: &str, name: &str, land: bool, active: PlayerId, step: Step) -> R
         } else {
             perm(&mut g, P0, name)
         };
-        if key == "emiel" {
+        if key == "captain_sisay" {
             // the deck's activations that a person pays from their pool: Level 2 {G}, populate (Sterling Grove {1} for the decks that play it)
             // {1}{G}{W} (which also needs a creature token to copy)
             for c in ['W', 'G', 'C'] {
@@ -219,7 +219,10 @@ const TO_FIX: &[&str] = &[
     "tymna_esior: Sakashima the Impostor", // found 2026-12-20 (JD put it in the Tymna/Esior list): Partial, body only: the {2}{U}{U} return-to-hand activation is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
     "noctis: Cryogen Relic", // found 2026-12-13 (JD put it in the Noctis list): Full for the AI ({1}{U}, sacrifice: a stun counter on an opponent's tapped creature at the end of their turn, or the card draw with two or fewer in hand), but a person is offered no activation in the driven state; cause not investigated, open for JD (not accepted).
     "arzakon: Emergence Zone", // found 2026-12-14 (JD put it in the Garth list): Full for the AI (it sacrifices it at an opponent's end step holding a creature spell, t6_lands.rs), but a person is offered no activation in the driven state; cause not investigated, open for JD (not accepted).
-    "emiel: Emergence Zone", // found 2026-12-13 (JD put it in the Emiel list): Full for the AI (it sacrifices it at an opponent's end step holding a creature spell, t6_lands.rs), but a person is offered no activation in the driven state; cause not investigated, open for JD (not accepted).
+    "captain_sisay: Elspeth, Storm Slayer", // found 2026-12-20 (JD put it in the Captain Sisay list): Partial: her loyalty abilities (+1 Soldier token, 0 counters and flying, -3 destroy) are not offered to a person in the driven state; cause not investigated, proposed, not accepted (open for JD).
+    "captain_sisay: Mondrak, Glory Dominus", // found 2026-12-20 (JD put it in the Captain Sisay list): Partial: the {1}{W/P}{W/P}, sacrifice two other artifacts and/or creatures indestructible-counter ability is not offered to a person in the driven state; cause not investigated, proposed, not accepted (open for JD).
+    "captain_sisay: Ojer Taq, Deepest Foundation // Temple of Civilization", // found 2026-12-20 (JD put it in the Captain Sisay list): Partial: the back face's {2}{W}, {T} transform (after attacking with three or more creatures) is not offered to a person in the driven state; cause not investigated, proposed, not accepted (open for JD).
+    "captain_sisay: Three Tree City", // found 2026-12-20 (JD put it in the Captain Sisay list): Approximate: the {2}, {T} chosen-type mana ability is not offered to a person in the driven state; cause not investigated, proposed, not accepted (open for JD).
     "mikaeus: The Soul Stone", // Its harness options explicitly exclude a human seat (common::soul_stone); person activation is pending, not accepted; the ledger has no row for this probe entry (PT-unprobed covers only the trigger-probe row).
     "noctis: Bösium Strip", // Unmodeled: no graveyard-casting activation; added to the list on 2026-12-12, open for JD (not accepted).
     "lurrus: Varragoth, Bloodsky Sire", // Partial, body only: Boast is unmodelled; the probe also does not attack; ticket PA-varragoth (documents/engine-limits.md, open).
@@ -261,7 +264,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "the {4} ability is used from the hand; this probe puts the land onto the battlefield, where only its mana abilities remain",
     ),
     (
-        "emiel: The Mind Stone",
+        "captain_sisay: The Mind Stone",
         "harnessing costs {5}{W}: the probe's table does not give that much mana, so nothing is offered in its state",
     ),
     (

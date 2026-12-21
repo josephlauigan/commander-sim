@@ -32,7 +32,7 @@ const ELVES: &str = "Llanowar Elves";
 const ORACLE: &str = "Thassa's Oracle";
 
 fn tbl() -> Game {
-    let mut g = table(&["noctis_retired", "emiel"]);
+    let mut g = table(&["noctis_retired", "captain_sisay"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     for p in &mut g.players {
@@ -169,7 +169,7 @@ fn life_lock_also_stops_dismember_life() {
 
 // ================================================================== Birthing Pod
 fn pod_position(fodder: &str) -> (Game, PermId) {
-    let mut g = table(&["emiel", "yshtola"]);
+    let mut g = table(&["captain_sisay", "yshtola"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     for p in &mut g.players {

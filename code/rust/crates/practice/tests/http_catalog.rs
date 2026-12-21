@@ -25,7 +25,17 @@ fn test_your_decks() {
         o["decks"].as_array().unwrap().iter().map(|x| (x["key"].as_str().unwrap(), x)).collect();
     assert_eq!(
         d.keys().copied().collect::<Vec<_>>(),
-        ["arzakon", "emiel", "karn_reforged", "lurrus", "mikaeus", "molecule_man", "noctis", "tymna_esior", "zirda"]
+        [
+            "arzakon",
+            "captain_sisay",
+            "karn_reforged",
+            "lurrus",
+            "mikaeus",
+            "molecule_man",
+            "noctis",
+            "tymna_esior",
+            "zirda"
+        ]
     );
     assert_eq!(d["noctis"]["name"], "Noctis Prince of Lucis"); // the deck file's commander line
     assert_eq!(d["noctis"]["commander"], "Noctis, Prince of Lucis"); // the card the engine (and image) uses

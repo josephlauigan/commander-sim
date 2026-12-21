@@ -14,7 +14,7 @@ use sim_core::tag::Tag;
 
 #[test]
 fn ordinary_entry_matches_pre_refactor_state_and_rng() {
-    for deck in ["emiel", "tymna_esior", "yoshimaru"] {
+    for deck in ["captain_sisay", "tymna_esior", "yoshimaru"] {
         for name in [
             "Llanowar Elves",
             "Grave Titan",
@@ -45,7 +45,7 @@ fn ordinary_entry_matches_pre_refactor_state_and_rng() {
 
 #[test]
 fn counters_token_copy_and_commander_entry_match_pre_refactor() {
-    for deck in ["emiel", "tymna_esior", "yoshimaru"] {
+    for deck in ["captain_sisay", "tymna_esior", "yoshimaru"] {
         for is_token in [false, true] {
             let mut current = table(&[deck, "yshtola"]);
             current.log = Some(vec![]);
@@ -64,7 +64,7 @@ fn counters_token_copy_and_commander_entry_match_pre_refactor() {
 
 #[test]
 fn repeated_blink_entries_preserve_queue_order_and_rng() {
-    for deck in ["emiel", "tymna_esior", "yoshimaru"] {
+    for deck in ["captain_sisay", "tymna_esior", "yoshimaru"] {
         let mut current = table(&[deck, "yshtola"]);
         current.log = Some(vec![]);
         for n in ["Panharmonicon", "Soul Warden", "Yoshimaru, Ever Faithful"] {
@@ -114,7 +114,7 @@ fn crusade_tapped_mox_copy_and_quiet_entries_match_pre_refactor() {
         (&[(1, "Tishana's Tidebinder")], None, "Grave Titan", false, true),
     ];
     for (i, (setup, in_hand, name, skip_etb, was_cast)) in cases.iter().enumerate() {
-        let mut current = table(&["emiel", "yshtola"]);
+        let mut current = table(&["captain_sisay", "yshtola"]);
         current.log = Some(vec![]);
         for &(seat, n) in *setup {
             perm(&mut current, PlayerId(seat as u8), n);

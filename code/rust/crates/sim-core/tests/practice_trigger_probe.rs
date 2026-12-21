@@ -332,9 +332,6 @@ impl Human for Probe {
             }
             "attack" => Answer::Picks((0..req.choices.len()).collect()),
             "block" => Answer::Picks(vec![]),
-            // Genesis Hydra's cast trigger reveals the top X cards: X = 3 (the three Equipment `equipment_on_top` puts there),
-            // so the person has something to choose from
-            _ if req.prompt.starts_with("Genesis Hydra: choose X") => Answer::Pick(3),
             _ if req.prompt.ends_with(": which ability?") => {
                 let mut n = self.n_abil.lock().unwrap();
                 *n = (*n).max(req.choices.len());
@@ -561,12 +558,6 @@ fn run(key: &str, name: &str, put: &str, land: bool, saga: bool, equip: bool, sc
     }
     let m = if land {
         lands(&mut g, P0, put, 1, false)[0]
-    } else if key == "emiel" && put == "Genesis Hydra" && sc == Sc::Main1 {
-        // "when you cast this spell": the Hydra is cast from the person's hand (after the land drop), not put onto the
-        // battlefield; the Elves stand in for it as the card that must stay on the battlefield
-        let c = take(&mut g, P0, put);
-        g.player_mut(P0).hand.insert(1, c);
-        e0
     } else if put == "Walking Ballista" {
         // cast with X = 6: it enters with three counters (a card put onto the battlefield enters with none and dies)
         g.last_x = 6;
@@ -1010,8 +1001,8 @@ const TWICE_OK: &[(&str, &str)] = &[];
 const TO_FIX: &[&str] = &[
     "tymna_esior: The Eldest Reborn (Start)", // found 2026-12-09 (JD put it in the Tymna/Esior list): the driven chapter resolves without asking; cause not investigated, open for JD (not accepted).
     "karn_reforged: Tezzeret the Seeker (Activate(0), Activate(1))", // found 2026-12-20 (JD put it in the Jin-Gitaxias list under the karn_reforged key): the +1 (untap up to two artifacts) and the -X search resolve without asking the person; cause not investigated, open for JD (not accepted).
-    "emiel: Avenger of Zendikar (Main1, SelfEnter)", // found 2026-12-13 (JD put it in the Emiel list): the landfall "you may put a +1/+1 counter on each Plant creature you control" is chosen for the person, who is not asked; cause not investigated, open for JD (not accepted).
-    "emiel: Awakening Zone (Start)", // found 2026-12-08 (JD put it in the Emiel list): the upkeep "you may create a Spawn" is chosen for the person, who is not asked; cause not investigated, open for JD (not accepted).
+    "captain_sisay: Avenger of Zendikar (Main1, SelfEnter)", // found 2026-12-13 (JD put it in the Emiel list): the landfall "you may put a +1/+1 counter on each Plant creature you control" is chosen for the person, who is not asked; cause not investigated, open for JD (not accepted).
+    "captain_sisay: Awakening Zone (Start)", // found 2026-12-08 (JD put it in the Emiel list): the upkeep "you may create a Spawn" is chosen for the person, who is not asked; cause not investigated, open for JD (not accepted).
     "mikaeus: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
     "zirda: Fable of the Mirror-Breaker // Reflection of Kiki-Jiki (Start)", // found 2026-12-19 (JD put it in the Zirda list): the driven chapter ("you may discard up to two cards, then draw that many") resolves without asking; cause not investigated, open for JD (not accepted).
     "zirda: Goldspan Dragon (Combat)", // found 2026-12-19 (JD put it in the Zirda list): the attack/target Treasure trigger resolves without asking the person; cause not investigated, open for JD (not accepted).
@@ -1029,7 +1020,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "no choice: Necropotence's mandatory discard trigger exiles the discarded card; a person orders it against their other discard triggers through the trigger-order prompt (tests/cards_gix_discard.rs), as in the Mikaeus deck",
     ),
     (
-        "emiel: Tireless Tracker (SacOwn)",
+        "captain_sisay: Tireless Tracker (SacOwn)",
         "\"whenever you sacrifice a Clue, put a +1/+1 counter on this creature\": a mandatory trigger with no target and no choice, so there is nothing to ask a person (the probe cracks a Clue for it)",
     ),
     (
@@ -1057,6 +1048,14 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
 /// untap: the person's Rings offer exists only for the abilities that carry out their copies (`stack::ability_run`,
 /// `ability_window_ex`, `ability_window_rc`), see `tests/play_rings.rs`.
 const UNPROBED: &[(&str, &str)] = &[
+    (
+        "captain_sisay: Elspeth, Storm Slayer",
+        "found 2026-12-20 (JD put it in the Captain Sisay list): Partial: the -3 (destroy target creature an opponent controls with mana value 3 or greater) did not fire in the driven moments; cause not investigated, proposed, not accepted (open for JD).",
+    ),
+    (
+        "captain_sisay: Three Tree City",
+        "found 2026-12-20 (JD put it in the Captain Sisay list): Approximate: the {2}, {T} chosen-type mana ability did not fire in the driven moments; cause not investigated, proposed, not accepted (open for JD).",
+    ),
     (
         "arzakon: Academy Rector",
         "found 2026-12-14 (JD put it in the Garth list): Approximate (tag only): its dies trigger did not fire in the driven moments; cause not investigated, open for JD (not accepted)",
@@ -1184,7 +1183,7 @@ const UNPROBED: &[(&str, &str)] = &[
     ("zirda: Purphoros, Bronze-Blooded", "found 2026-12-19 (JD put it in the Zirda list): Partial; no choice fired in the driven moments; open for JD (not accepted)."),
     ("zirda: Zirda, the Dawnwaker", "found 2026-12-19 (JD put it in the Zirda list): Partial, body only; no choice fired in the driven moments; open for JD (not accepted)."),
     (
-        "emiel: The Mind Stone",
+        "captain_sisay: The Mind Stone",
         "its end-step ability exists only once the stone is harnessed ({5}{W}): the driven moments never harness it, so the trigger does not fire",
     ),
 ];
