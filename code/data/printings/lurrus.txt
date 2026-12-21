@@ -27,6 +27,7 @@
 1 Entomb (dmr) 304
 1 Feed the Swarm (soa) 29
 1 Fetid Heath (exp) 31
+1 Final Parting (cmm) 160
 1 Fleshbag Marauder (cmr) 648
 1 Godless Shrine (rvr) 294
 1 Grave Pact (cmm) 639

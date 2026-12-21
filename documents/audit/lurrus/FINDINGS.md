@@ -22,7 +22,7 @@ The deck's living list of strengths and weaknesses and what was tested.
   - the lock (Grave Pact or Dictate of Erebos + Warren Soultrader, Priest of Forgotten Gods or Ashnod's Altar) by turn 7 10.2% => 11.0%, turn 10 22.1% => 23.9%;
   - Final Parting cast in 13.6% of games, and every cast binned a finisher.
 - **What the goldfish leaves out (it favours Final Parting):** Whip's lifelink for the team, repeated Whip activations after the first finisher, opponents and their graveyard hate (Final Parting's graveyard half is lost to a Bojuka Bog in response), Lurrus casting from the graveyard, Takenuma's channel, Braids's Frightful Return and Syr Konrad's mill. Read the gain as a ceiling on the reanimation line, paid for in lifegain.
-- **Ownership:** Final Parting `proxy`, PROVISIONAL (JD has not said whether he owns it; no printing line); Whip of Erebos was `proxy` and leaves no record.
+- **Ownership:** Final Parting `have` (JD owns a copy: Commander Masters 160, printing line added); Whip of Erebos was `proxy` and leaves no record.
 - **Engine facts (after the verdict; not a reason for or against):** Final Parting has no engine record (`m:N`; `cardgen export` gives it whatever record it can, see the PR text); Whip of Erebos was Partial. A paired engine sim would first need Final Parting modelled (card code: one card to hand, one to the graveyard, with an AI choice of the pair). No engine sim has run on this change.
 - **KB:** `cardgen map`; `cardgen digest --deck lurrus`; `cardgen find --name "Final Parting" --full` (data 2026-12-11, roles rules-only).
 
