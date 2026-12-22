@@ -19,6 +19,32 @@ fn classify(i: &Index, name: &str) -> Assignment {
     Classifier::new().unwrap().classify(card(i, name)).unwrap()
 }
 
+// Real records (classifier fields only, 2026-12-11 bulk catalog) for rule ids whose real positive or decoy text the
+// 364-card fixture above does not hold. One record per line; the fixture itself stays frozen.
+const EXTRA_ORACLE: &str = r###"{"meta":{"schema":1,"bulk_updated_at":"2026-12-11T22:01:57.523+00:00"},"cards":[
+{"name":"Demonic Consultation","mana_cost":"{B}","cmc":1.0,"type_line":"Instant","oracle_text":"Choose a card name. Exile the top six cards of your library, then reveal cards from the top of your library until you reveal a card with the chosen name. Put that card into your hand and exile all other cards revealed this way.","color_identity":["B"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"9a1412db-45ad-46ea-8f12-a85d203113d8"},
+{"name":"Abundant Harvest","mana_cost":"{G}","cmc":1.0,"type_line":"Sorcery","oracle_text":"Choose land or nonland. Reveal cards from the top of your library until you reveal a card of the chosen kind. Put that card into your hand and the rest on the bottom of your library in a random order.","color_identity":["G"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"34841228-31ac-48ac-b6d6-486b5e1e07dd"},
+{"name":"Blizzard Brawl","mana_cost":"{G}","cmc":1.0,"type_line":"Snow Sorcery","oracle_text":"Choose target creature you control and target creature you don't control. If you control three or more snow permanents, the creature you control gets +1/+0 and gains indestructible until end of turn. Then those creatures fight each other. (Each deals damage equal to its power to the other.)","color_identity":["G"],"keywords":["Fight"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"25a0fe3b-59c8-496a-a8d6-fca966ca6602"},
+{"name":"Golden Guardian // Gold-Forge Garrison","cmc":4.0,"type_line":"Artifact Creature — Golem // Land","color_identity":[],"keywords":["Transform","Fight","Defender"],"produced_mana":["B","G","R","U","W"],"layout":"transform","legalities":{"commander":"legal"},"card_faces":[{"name":"Golden Guardian","mana_cost":"{4}","type_line":"Artifact Creature — Golem","oracle_text":"Defender\n{2}: This creature fights another target creature you control. When this creature dies this turn, return it to the battlefield transformed under your control.","power":"4","toughness":"4","colors":[]},{"name":"Gold-Forge Garrison","mana_cost":"","type_line":"Land","oracle_text":"(Transforms from Golden Guardian.)\n{T}: Add two mana of any one color.\n{4}, {T}: Create a 4/4 colorless Golem artifact creature token.","colors":[]}],"oracle_id":"58afb897-4d57-4b53-a5c3-b532cb3d5180"},
+{"name":"Deglamer","mana_cost":"{1}{G}","cmc":2.0,"type_line":"Instant","oracle_text":"Choose target artifact or enchantment. Its owner shuffles it into their library.","color_identity":["G"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"049d2e18-8fa9-44d9-8618-f675592cb624"},
+{"name":"Memory Lapse","mana_cost":"{1}{U}","cmc":2.0,"type_line":"Instant","oracle_text":"Counter target spell. If that spell is countered this way, put it on top of its owner's library instead of into that player's graveyard.","color_identity":["U"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"bbfb3e4a-b389-4391-8141-13b68c0ef2e0"},
+{"name":"Aetherspouts","mana_cost":"{3}{U}{U}","cmc":5.0,"type_line":"Instant","oracle_text":"For each attacking creature, its owner puts it on their choice of the top or bottom of their library.","color_identity":["U"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"48369aec-a991-4bef-8554-01c84302b063"},
+{"name":"Endless Detour","mana_cost":"{G}{W}{U}","cmc":3.0,"type_line":"Instant","oracle_text":"The owner of target spell, nonland permanent, or card in a graveyard puts it on their choice of the top or bottom of their library.","color_identity":["G","U","W"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"d65728cf-e9ce-46d8-a890-e1295b18cfbe"},
+{"name":"Weakness","mana_cost":"{B}","cmc":1.0,"type_line":"Enchantment — Aura","oracle_text":"Enchant creature\nEnchanted creature gets -2/-1.","color_identity":["B"],"keywords":["Enchant"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"f07a24c0-bf3c-4733-9473-c6be3b16950e"},
+{"name":"Riot Spikes","mana_cost":"{B/R}","cmc":1.0,"type_line":"Enchantment — Aura","oracle_text":"({B/R} can be paid with either {B} or {R}.)\nEnchant creature\nEnchanted creature gets +2/-1.","color_identity":["B","R"],"keywords":["Enchant"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"3df676fe-c4f8-41c0-9743-781090bdc547"},
+{"name":"Procrastinate","mana_cost":"{X}{U}","cmc":1.0,"type_line":"Sorcery","oracle_text":"Tap target creature. Put twice X stun counters on it. (If a permanent with a stun counter would become untapped, remove one from it instead.)","color_identity":["U"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"6f8fa68e-e961-4ae1-b27d-22d87e90f26b"},
+{"name":"Sleep-Cursed Faerie","mana_cost":"{U}","cmc":1.0,"type_line":"Creature — Faerie Wizard","oracle_text":"Flying, ward {2}\nThis creature enters tapped with three stun counters on it. (If it would become untapped, remove a stun counter from it instead.)\n{1}{U}: Untap this creature.","color_identity":["U"],"keywords":["Flying","Ward"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"a17633aa-b1a7-4ae5-b051-6747975d8a2f","power":"3","toughness":"3"}
+]}"###;
+fn extra_index() -> Index {
+    let dir = std::env::temp_dir().join(format!("roles-extra-oracle-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("oracle.json");
+    std::fs::write(&path, EXTRA_ORACLE).unwrap();
+    let index = Index::load(&path).unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+    index
+}
+
 #[test]
 fn every_rule_has_real_positive_and_decoy_oracle_text() {
     // One independently chosen positive and negative per rule id, including reminder and incidental-effect bait.
@@ -50,14 +76,32 @@ fn every_rule_has_real_positive_and_decoy_oracle_text() {
         ("extra-phase", "Time Warp", "Ogre Berserker"),
         ("grant-evasion", "Silverblade Paladin", "Invisible Stalker"),
         ("restriction", "Propaganda", "Mask of Intolerance"),
+        ("name-tutor", "Demonic Consultation", "Abundant Harvest"),
+        ("fight", "Blizzard Brawl", "Golden Guardian // Gold-Forge Garrison"),
+        ("tuck", "Deglamer", "Memory Lapse"),
+        ("tuck-spell", "Endless Detour", "Deglamer"),
+        ("tuck-all", "Aetherspouts", "Endless Detour"),
+        ("aura-shrink", "Weakness", "Riot Spikes"),
+        ("stun-lock", "Procrastinate", "Sleep-Cursed Faerie"),
     ];
     let i = index();
+    let extra = extra_index();
+    // The fixture first, then the extra records.
+    let real = |name: &str| {
+        let (index, hits) = [&i, &extra]
+            .into_iter()
+            .map(|x| (x, x.lookup(name)))
+            .find(|(_, h)| !h.is_empty())
+            .unwrap_or_else(|| panic!("no real record for {name}"));
+        assert_eq!(hits.len(), 1, "lookup {name}");
+        &index.cards[hits[0] as usize]
+    };
     let classifier = Classifier::new().unwrap();
     assert_eq!(cases.len(), RULES.len());
     for rule in RULES {
         let (_, positive, negative) = cases.iter().find(|(id, _, _)| *id == rule.id).unwrap();
-        let yes = classifier.classify(card(&i, positive)).unwrap();
-        let no = classifier.classify(card(&i, negative)).unwrap();
+        let yes = classifier.classify(real(positive)).unwrap();
+        let no = classifier.classify(real(negative)).unwrap();
         assert_eq!(
             yes.evidence.get(rule.role).map(|e| e.rule.as_str()),
             Some(rule.id),
@@ -658,7 +702,11 @@ fn round_three_precision_audit_regressions() {
         ("Broodlord", &["counters"]),
         ("Blossom Dryad", &["ramp"]),
         ("Icefeather Aven", &["removal"]),
-        ("Duel for Dominance", &["counters", "removal"]),
+        // 3a: the fight is the main effect; the conditional +1/+1 counter on the creature that fights is a rider on a one-shot
+        // spell, which the labelling rule ("MAIN or REPEATABLE effect", roles_gold.toml header) and the blind 3a gold
+        // labels (Ancient Animus, Savage Stomp) do not count. Convention 4's one-shot case is Arbor Armament, where the
+        // counter is the main effect.
+        ("Duel for Dominance", &["removal"]),
         ("Loki, the Deceiver", &["copy", "draw", "tokens"]),
         ("Legerdemain", &["removal"]),
         ("Shadow of Doubt", &["stax"]),
