@@ -1216,7 +1216,9 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
         {
             Some("a two-colour bounce land is ramp by the bounce-land rule")
         }
-        "fixing" if mana_doubler(full) => Some("a mana doubler repeats the mana tapped, it does not fix"),
+        "fixing" if mana_doubler(full) && !grammar!(r"additional one mana of any colou?r", full) => {
+            Some("a mana doubler repeats the mana tapped, it does not fix")
+        }
         "fixing" if creates(full, "treasure") && !full.contains("add") => Some("Treasure maker is never fixing (C18)"),
         "fixing" if grammar!(r"^add [^.]*mana of the chosen colou?r\.?$", effect) => {
             Some("one chosen colour is ramp, not fixing (C16)")
@@ -1896,7 +1898,8 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
             if intrinsic || mana_filter(full) {
                 return true;
             }
-            if mana_doubler(full) && !full.contains("enchanted land") {
+            // A doubler that repeats the mana tapped does not fix; one that adds a mana of any colour does (Regal Behemoth).
+            if mana_doubler(full) && !full.contains("enchanted land") && !grammar!(r"additional one mana of any colou?r", full) {
                 return false;
             }
             if r.id == "dual-land" {
