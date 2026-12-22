@@ -88,8 +88,9 @@ const SISAY_PAIRS: &[(&str, &str)] = &[
     ("Wall of Omens", "Inspiring Leader"),
 ];
 
-// JD's Bracket 3 mana-base swap (2026-12-21; list change only, not simulated): a proxy shockland out for a budget dual.
-const MANA_PAIRS: &[(&str, &str)] = &[("Temple Garden", "Canopy Vista")];
+// JD's Bracket 3 mana-base swaps (2026-12-21; list change only, not simulated): a proxy shockland out for a budget dual,
+// and Gavony Township (a proxy) out for Karn's Bastion (JD's copy)
+const MANA_PAIRS: &[(&str, &str)] = &[("Temple Garden", "Canopy Vista"), ("Gavony Township", "Karn's Bastion")];
 
 // The approved baseline, frozen from 7824f7a8:data/decks.json, not the PR's retired copy or regenerated fixture.
 const BASELINE: &str = r#"Aetherflux Reservoir

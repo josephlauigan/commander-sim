@@ -15,6 +15,17 @@ Not measured for the current list (no sim has run on it; see Tested). Nothing he
 
 ## Tested
 
+### Gavony Township => Karn's Bastion (2026-12-21): NOT simulated
+- **Why:** JD owns Karn's Bastion; Gavony Township was a proxy (about $4.52). JD wants the Bracket 3 decks close to proxy-free.
+- **Out => In (land for land):** Gavony Township ({2}{G}{W}, {T}: a +1/+1 counter on each creature you control) => Karn's Bastion ({4}, {T}: proliferate). Both tap for {C}.
+- **Job lost:** a counter on every creature, including tokens with no counter yet; Gavony is the stronger card when nothing else has put counters down.
+- **Job gained:** proliferate also reaches the two Elspeths' loyalty and any other counter; the deck puts +1/+1 counters on most creatures (Master Chef on every creature that enters, Cathars' Crusade, Avenger of Zendikar's landfall, Black Panther and Badgermole Cub on lands), and Doubling Season and Conclave Mentor increase what proliferate adds. Its {4} takes any mana, so the token loop's colourless mana pays it; Gavony's {G}{W} it could not.
+- **Counts:** lands 34 plus one MDFC; sources {G} 19, {W} 21 unchanged; Game Changers (3) unchanged; proxies 21 => 20.
+- **Checks:** Karn's Bastion is Commander-legal, colourless, not a Game Changer; Gavony Township was in the `captain_sisay` list on origin/main (099307a4).
+- **Ownership:** Karn's Bastion `have` (JD 2026-12-21; no printing line); Gavony Township was `proxy` and leaves no record (printing moc 406 removed).
+- **Engine facts:** Karn's Bastion is Full ({4},{T}: proliferate at end of turn when it helps). The AI's Gavony Township logic (impls/trostani_counters.rs land_options) no longer applies to this list. No engine sim has run on this change.
+- **KB:** `cardgen find --name NAME --full` for Karn's Bastion and Gavony Township; Oracle text of the deck's counter cards (data 2026-12-11).
+
 ### Temple Garden => Canopy Vista (2026-12-21): NOT simulated
 - **Why:** JD wants the Bracket 3 decks close to proxy-free. Temple Garden was a proxy (about $5.25); Canopy Vista costs about $0.34.
 - **Out => In (land for land):** Temple Garden => Canopy Vista. Both are Forest Plains, so Wood Elves still fetches it and Sunpetal Grove still counts it; Canopy Vista enters untapped once you control two basics (the deck runs 23), where Temple Garden cost 2 life or entered tapped.

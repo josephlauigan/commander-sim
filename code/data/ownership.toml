@@ -132,6 +132,7 @@
 # 2026-12-21 (JD, list PR; list change only, not simulated by the engine): Lurrus, Fetid Heath (`proxy`; no deck now, no spare record) out for Ash Barrens (`have`: JD owns it, JD 2026-12-21; no printing line). No `copies` changes.
 # 2026-12-21 (JD, list PR; list change only, not simulated by the engine): Noctis, Adarkar Wastes (`proxy`, PROVISIONAL; in the list only since the mana-base change earlier this day; no spare record) out for Port Town (`have`: JD owns it, JD 2026-12-21; no printing line). No `copies` changes.
 # 2026-12-21 (JD, list PR; list change only, not simulated by the engine): Lurrus, Shineshadow Snarl (`proxy`, PROVISIONAL; in the list only since the mana-base change earlier this day; no spare record) out for Concealed Courtyard (`proxy`, as on main; it is also `proxy` in `[deck.tymna_esior]`, so no real copy is recorded). JD keeps the Courtyard over the Snarl. No `copies` changes.
+# 2026-12-21 (JD, list PR; list change only, not simulated by the engine): Captain Sisay, Gavony Township (`proxy`; no deck now, no spare record; printing moc 406 removed) out for Karn's Bastion (`have`: JD owns it, JD 2026-12-21; no printing line). No `copies` changes.
 version = 1
 updated = "2026-12-21"
 
@@ -782,6 +783,7 @@ missing = []
 
 
 [deck.captain_sisay]
+# 2026-12-21 (JD): Gavony Township (`proxy`) out for Karn's Bastion (`have`: JD's copy, no printing line yet).
 # 2026-12-21 (JD, Bracket 3 mana bases; list change only, not simulated by the engine): Temple Garden => Canopy Vista. Temple Garden was `proxy` and leaves no spare record. Canopy Vista is `proxy`, PROVISIONAL (JD has not said whether JD owns it; no printing line). Evolving Wilds and Fabled Passage (JD's own copies, landfall fuel) stay.
 # 2026-12-20 (JD, list change only, not simulated): the Captain Sisay deck (key `captain_sisay`, was `emiel`): nine pairs. Captain Sisay becomes the commander and Emiel the Blessed (`have`) moves into the 99 in place of Grand Abolisher (`proxy`; it stays `have` in `[deck.tymna_esior]` and `proxy` in `[deck.arzakon]`, so no spare record). Emergence Zone and Clever Concealment (`proxy`) and Wildwood Scourge, Genesis Hydra, Hardbristle Bandit, Topiary Lecturer and Wall of Omens (the last five `have`: his copies; no deck has them now and there is no spares file, so they leave the records, printing lines removed) are out for Three Tree City, Elspeth, Storm Slayer, Mondrak, Glory Dominus, Ojer Taq, Deepest Foundation // Temple of Civilization, Selvala, Heart of the Wilds, Master Chef and Inspiring Leader. JD: every incoming card is a proxy (his word, not provisional): Captain Sisay, Mondrak, Elspeth, Storm Slayer, Ojer Taq, Master Chef, Inspiring Leader, Selvala and Three Tree City are `proxy`, with no printing lines. Emiel the Blessed stays `have` (printing 2x2 338).
 # 2026-12-20 (JD, list change only, not simulated): Final Showdown (`proxy`; no deck now, no spare record; printing otj 11 removed) out for Elesh Norn, Mother of Machines (`have`, JD's copy, moved here from the Tymna/Esior deck with its printing one 416).
@@ -824,6 +826,7 @@ have = [
   "Guardian Project",
   "Heroic Intervention",
   "Icetill Explorer",
+  "Karn's Bastion",
   "Kozilek's Predator",
   "Llanowar Elves",
   "Natural Order",
@@ -862,7 +865,6 @@ proxy = [
   "Eternal Witness",
   "Finale of Devastation",
   "Fyndhorn Elves",
-  "Gavony Township",
   "Inspiring Leader",
   "Master Chef",
   "Mirri, Weatherlight Duelist",
