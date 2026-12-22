@@ -483,6 +483,11 @@ pub struct Rule {
     pub id: &'static str,
 }
 const NAME_TUTOR: &str = r"reveal cards from the top of your library until you reveal a card with (?:that|the chosen) name";
+// The owner of a permanent puts it into its library: a tuck.
+const TUCK: &str = concat!(
+    r"\bowner (?:of [^.]*? )?(?:puts|shuffles) it (?:on (?:their choice of )?the (?:top|bottom)(?: or bottom)? of|into) their library|",
+    r"\bshuffle (?:~|this [a-z]+) and target creature[^.]*into their owners.? libraries"
+);
 pub const RULES: &[Rule] = &[
     Rule {
         role: "finisher",
@@ -570,6 +575,16 @@ pub const RULES: &[Rule] = &[
         pattern: r"\bfights? (?:up to one )?(?:another |other )?target\b|\bfights the creature you don't control",
         negative: r"",
         id: "fight",
+    },
+    // A tuck removes a target permanent from the battlefield (JD, 2026-12-19: tucks are removal). Self tucks, cards in
+    // a zone and spells are not: a tucked spell is `counter` (tuck-spell), a tucked attacking group is a `wipe`.
+    Rule { role: "removal", pattern: TUCK, negative: r"", id: "tuck" },
+    Rule { role: "counter", pattern: TUCK, negative: r"", id: "tuck-spell" },
+    Rule {
+        role: "wipe",
+        pattern: r"\bfor each (?:[a-z]+ )?creature, its owner puts it on (?:their choice of )?the (?:top|bottom)(?: or bottom)? of their library",
+        negative: r"",
+        id: "tuck-all",
     },
     // A shrink aura on a creature that can die from it: toughness -2 or lower, or -N/-1 (JD, 2026-12-21: Boon of
     // Emrakul, Immolation and -N/-1 auras are removal; +N/-1 is a pump with a drawback). The accept check reads the Aura.
@@ -1101,6 +1116,7 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
         {
             Some("one-time self counter")
         }
+        "removal" | "counter" if full.contains("its owner shuffles it") && !full.contains("target") => Some("self tuck"),
         "removal" | "wipe"
             if has(effect, &["graveyard", "your hand"])
                 && accepted.iter().any(|r| ["recursion", "reanimate", "gy-hate"].contains(r))
@@ -1812,7 +1828,9 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                 && !has(q, &["land card", "land cards", "plains", "island", "swamp", "mountain", "forest"])
                 || q.contains("nonland") && !q.contains("named ~")
         }
+        "counter" if r.id == "tuck-spell" => grammar!(r"\btarget [^.]*?\bspells?\b", full),
         "counter" => !has(full, &["whenever this creature becomes the target", "whenever ~ becomes the target"]),
+        "wipe" if r.id == "tuck-all" => true,
         "wipe" => {
             if full.contains("leaves the battlefield") && has(full, &["when ~", "when this"])
                 || has(s, &["library", "graveyard", "hand"])
@@ -1865,6 +1883,14 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
             // A fight takes on a creature that is not yours; "fights another target creature you control" is not removal.
             if r.id == "fight" {
                 return !s.split("fights ").nth(1).unwrap_or("").contains("you control");
+            }
+            // A tuck needs a targeted permanent (a spell, a card in a zone or the card itself is not one).
+            if r.id == "tuck" {
+                return s.contains("and target creature")
+                    || grammar!(
+                        r"\btarget [^.]*?\b(?:permanent|creature|artifact|enchantment|planeswalker|land)\b(?! spell)",
+                        full
+                    );
             }
             // A shrink aura is removal only on an Aura that enchants a creature that is not yours, and not for one turn only.
             if r.id == "aura-shrink" {
