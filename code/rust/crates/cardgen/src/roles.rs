@@ -528,6 +528,14 @@ const MULTI_TARGET: &str = concat!(
     r"permanents?|lands?|battles?)\b(?![^.]*\b(?:you control|you own)\b)|",
     r"\bexile up to [a-z]+ other target creatures from the battlefield and/or creature cards from graveyards"
 );
+// Two or more -1/-1 counters (or X) on a target creature that is not yours kill it (Skinrender, Blight Rot): removal, not
+// `counters`. Any number of -1/-1 counters on your own creature is a cost (Plague Belcher, Baleful Ammit), neither role.
+// The existing removal rule reads one -1/-1 counter.
+const MINUS_COUNTERS: &str = concat!(
+    r"\bput (?:two|three|four|five|six|seven|eight|nine|ten|x|[2-9]|[1-9][0-9]+) -1/-1 counters? on (?:up to one |another )?",
+    r"target (?:creature|permanent)\b(?![^.]*\byou control\b)"
+);
+const OWN_MINUS_COUNTERS: &str = r"\bput (?:an?|one|two|three|four|five|six|seven|eight|nine|ten|x|[0-9]+) -1/-1 counters? on (?:up to one |another )?target creature you control\b";
 const NAME_TUTOR: &str = r"reveal cards from the top of your library until you reveal a card with (?:that|the chosen) name";
 // The owner of a permanent puts it into its library: a tuck.
 const TUCK: &str = concat!(
@@ -650,6 +658,7 @@ pub const RULES: &[Rule] = &[
     Rule { role: "removal", pattern: BITE, negative: r"", id: "bite" },
     Rule { role: "removal", pattern: TARGETED_DAMAGE, negative: r"", id: "targeted-damage" },
     Rule { role: "removal", pattern: MULTI_TARGET, negative: r"", id: "multi-target" },
+    Rule { role: "removal", pattern: MINUS_COUNTERS, negative: r"", id: "minus-counters" },
     // A tuck removes a target permanent from the battlefield (JD, 2026-12-19: tucks are removal). Self tucks, cards in
     // a zone and spells are not: a tucked spell is `counter` (tuck-spell), a tucked attacking group is a `wipe`.
     Rule { role: "removal", pattern: TUCK, negative: r"", id: "tuck" },
@@ -1141,6 +1150,12 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
                 && grammar!(r"\breturn (?:those|that|it|them|each)\b[^.]*\b(?:to|onto) the battlefield|\breveals? cards from the top of their library", full) =>
         {
             Some("exile and return, or compensation from the library (not a class 3 removal)")
+        }
+        "removal" | "counters"
+            if (grammar!(MINUS_COUNTERS, effect) || grammar!(OWN_MINUS_COUNTERS, effect))
+                && !has(effect, &["+1/+1", "proliferate"]) =>
+        {
+            Some("-1/-1 counters on a target creature are removal or a cost (read by minus-counters)")
         }
         "gy-hate" if grammar!(r"target creatures from the battlefield and/or creature cards from graveyards", effect) => {
             Some("exile from the battlefield or a graveyard (removal)")
@@ -2065,8 +2080,12 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                 }
                 return !s.split("fights ").nth(1).unwrap_or("").contains("you control");
             }
-            if r.id == "targeted-damage" {
+            if r.id == "targeted-damage" || r.id == "minus-counters" {
                 return true;
+            }
+            // -1/-1 counters on your own creature are a cost, not removal (Baleful Ammit, Ornery Kudu).
+            if grammar!(OWN_MINUS_COUNTERS, s) {
+                return false;
             }
             // The multi-target exile that gives the creatures back (Morningtide's Light) is a blink; Chaos Mutation style
             // compensation from the library needs a ruling (JD 2026-12-22 delegation: not 3c).
@@ -2494,6 +2513,12 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
         "counters" => {
             if r.id == "counter-double" {
                 return true;
+            }
+            // -1/-1 counters that kill a target creature, or that you put on your own creature as a cost, are not `counters`.
+            if (grammar!(MINUS_COUNTERS, s) || grammar!(OWN_MINUS_COUNTERS, s))
+                && !has(s, &["+1/+1", "proliferate"])
+            {
+                return false;
             }
             // A stun counter is a lock (`stax`), so only the other counters on the sentence can make `counters`.
             if s.contains("stun counter") {
