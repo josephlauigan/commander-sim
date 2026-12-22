@@ -10,7 +10,6 @@
 1 Karn Liberated (2xm) 333
 1 Karn, Legacy Reforged (mb2) 255
 1 Karn, Scion of Urza (dom) 1
-1 Kuldotha Forgemaster (som) 169
 1 Lightning Greaves (sld) 1662
 1 Lotus Petal (p30m) 2
 1 Mana Vault (4ed) 334
@@ -40,6 +39,7 @@
 1 Urza's Power Plant (2xm) 371
 1 Urza's Saga (mh2) 259
 1 Urza's Tower (2xm) 372
+1 Urza, Lord High Artificer (fca) 5
 1 Voltaic Key (usg) 314
 1 Walking Ballista (sld) 58
 1 War Room (soc) 422

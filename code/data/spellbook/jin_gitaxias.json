@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-21",
+  "fetched": "2026-12-22",
   "deck": "jin_gitaxias",
   "commanders": [
     "Jin-Gitaxias, Progress Tyrant"
   ],
-  "request_sha256": "9fa6d168aa3e551aef39c57b957bae9f371ce559ef57cb0340dc1f8df9cc0fe5",
+  "request_sha256": "2a858f4fabb9c9346737bcd8760a52d0ddf2ff5312ac10bf5b5f2aa8ca9e5699",
   "identity": "U",
   "included": [
     {
@@ -34,7 +34,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 111215
+      "popularity": 111346
     },
     {
       "id": "777-985-5078",
@@ -66,7 +66,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 63037
+      "popularity": 63134
     },
     {
       "id": "4131-4235",
@@ -92,7 +92,7 @@
       "mana": "{2}",
       "bracket": "R",
       "legal": true,
-      "popularity": 56313
+      "popularity": 56376
     },
     {
       "id": "985-1976-5078",
@@ -124,7 +124,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 43884
+      "popularity": 43953
     },
     {
       "id": "985-2604-5078",
@@ -156,7 +156,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 24860
+      "popularity": 24891
     },
     {
       "id": "578-2645",
@@ -186,7 +186,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 12835
+      "popularity": 12865
     },
     {
       "id": "617-4235-4563",
@@ -219,7 +219,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 12656
+      "popularity": 12675
     },
     {
       "id": "4131-5149",
@@ -245,7 +245,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 11556
+      "popularity": 11584
     },
     {
       "id": "2585-5149",
@@ -271,7 +271,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 10500
+      "popularity": 10524
     },
     {
       "id": "578-617-4235",
@@ -304,7 +304,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 9323
+      "popularity": 9338
     },
     {
       "id": "3911-4235-4563",
@@ -368,7 +368,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 384785,
+      "popularity": 385313,
       "missing": [
         "Hullbreaker Horror"
       ]
@@ -399,7 +399,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 81837,
+      "popularity": 81930,
       "missing": [
         "Hullbreaker Horror"
       ]
@@ -428,7 +428,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 70515,
+      "popularity": 70582,
       "missing": [
         "Forsaken Monument"
       ]
@@ -463,7 +463,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 40632,
+      "popularity": 40690,
       "missing": [
         "Cloud Key"
       ]
@@ -492,7 +492,7 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 39242,
+      "popularity": 39281,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -527,7 +527,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 29651,
+      "popularity": 29670,
       "missing": [
         "The Reality Chip"
       ]
@@ -563,7 +563,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 28714,
+      "popularity": 28782,
       "missing": [
         "Glaring Fleshraker"
       ]
@@ -592,7 +592,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 27570,
+      "popularity": 27595,
       "missing": [
         "Forensic Gadgeteer"
       ]
@@ -627,7 +627,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 26525,
+      "popularity": 26543,
       "missing": [
         "Jhoira's Familiar"
       ]
@@ -662,7 +662,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 23384,
+      "popularity": 23411,
       "missing": [
         "The Reality Chip"
       ]
@@ -691,7 +691,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 19941,
+      "popularity": 19963,
       "missing": [
         "Cybermen Squadron"
       ]
@@ -726,7 +726,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 17523,
+      "popularity": 17533,
       "missing": [
         "Crystal Skull, Isu Spyglass"
       ]
@@ -761,9 +761,50 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 17436,
+      "popularity": 17472,
       "missing": [
         "Echoes of Eternity"
+      ]
+    },
+    {
+      "id": "457-1976-5078-5390",
+      "cards": [
+        {
+          "name": "Urza, Lord High Artificer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Forensic Gadgeteer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Etherium Sculptor",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 16779,
+      "missing": [
+        "Forensic Gadgeteer"
       ]
     },
     {
@@ -796,7 +837,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 14617,
+      "popularity": 14620,
       "missing": [
         "Semblance Anvil"
       ]
@@ -831,7 +872,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 14408,
+      "popularity": 14418,
       "missing": [
         "Crystal Skull, Isu Spyglass"
       ]
@@ -860,9 +901,50 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 14163,
+      "popularity": 14165,
       "missing": [
         "Tidespout Tyrant"
+      ]
+    },
+    {
+      "id": "457-777-5078-5390",
+      "cards": [
+        {
+          "name": "Urza, Lord High Artificer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Forensic Gadgeteer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Foundry Inspector",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 12914,
+      "missing": [
+        "Forensic Gadgeteer"
       ]
     },
     {
@@ -887,7 +969,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 12152,
+      "popularity": 12149,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -922,7 +1004,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 11132,
+      "popularity": 11153,
       "missing": [
         "Echoes of Eternity"
       ]
@@ -959,7 +1041,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 10684,
+      "popularity": 10698,
       "missing": [
         "Displacer Kitten"
       ]
@@ -1001,7 +1083,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 10537,
+      "popularity": 10548,
       "missing": [
         "Forsaken Monument"
       ]
@@ -1028,7 +1110,7 @@
       "mana": "{4}{U} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 10531,
+      "popularity": 10544,
       "missing": [
         "Master Transmuter"
       ]
@@ -1057,7 +1139,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 10422,
+      "popularity": 10438,
       "missing": [
         "Mesmeric Orb"
       ]
@@ -1092,7 +1174,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 9575,
+      "popularity": 9580,
       "missing": [
         "Helm of Awakening"
       ]
@@ -1121,7 +1203,7 @@
       "mana": "{2}",
       "bracket": "S",
       "legal": true,
-      "popularity": 8910,
+      "popularity": 8906,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -1150,7 +1232,7 @@
       "mana": "{1}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 8479,
+      "popularity": 8485,
       "missing": [
         "Kitsa, Otterball Elite"
       ]
@@ -1179,7 +1261,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 8207,
+      "popularity": 8208,
       "missing": [
         "Fortune Teller's Talent"
       ]
@@ -1214,7 +1296,7 @@
       "mana": "{2}",
       "bracket": "P",
       "legal": true,
-      "popularity": 8175,
+      "popularity": 8189,
       "missing": [
         "Forsaken Monument"
       ]
@@ -1249,7 +1331,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 7858,
+      "popularity": 7877,
       "missing": [
         "Mm'menon, the Right Hand"
       ]
@@ -1291,7 +1373,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 7823,
+      "popularity": 7832,
       "missing": [
         "Forsaken Monument"
       ]
@@ -1320,7 +1402,7 @@
       "mana": "{11}{U} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 7713,
+      "popularity": 7726,
       "missing": [
         "Mindslaver"
       ]
@@ -1352,7 +1434,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 7614,
+      "popularity": 7623,
       "missing": [
         "Mind Over Matter"
       ]
@@ -1387,7 +1469,7 @@
       "mana": "{7}{U}{U} every turn",
       "bracket": "R",
       "legal": true,
-      "popularity": 7580,
+      "popularity": 7586,
       "missing": [
         "Nexus of Fate"
       ]
@@ -1422,7 +1504,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 6676,
+      "popularity": 6695,
       "missing": [
         "Mm'menon, the Right Hand"
       ]
@@ -1463,7 +1545,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 6607,
+      "popularity": 6610,
       "missing": [
         "Displacer Kitten"
       ]
@@ -1509,7 +1591,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5848,
+      "popularity": 5853,
       "missing": [
         "Clock of Omens"
       ]
@@ -1544,7 +1626,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5455,
+      "popularity": 5463,
       "missing": [
         "The Immortal Sun"
       ]
@@ -1581,7 +1663,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5452,
+      "popularity": 5459,
       "missing": [
         "Chromatic Orrery"
       ]
@@ -1620,9 +1702,76 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5295,
+      "popularity": 5302,
       "missing": [
         "Myr Welder"
+      ]
+    },
+    {
+      "id": "457-4331-4947--44",
+      "cards": [
+        {
+          "name": "Drafna, Founder of Lat-Nam",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Urza, Lord High Artificer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sai, Master Thopterist",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [
+        "Artifact Castable for {0} that survives"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 5212,
+      "missing": [
+        "Drafna, Founder of Lat-Nam"
+      ]
+    },
+    {
+      "id": "141-802",
+      "cards": [
+        {
+          "name": "Snap",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Naru Meha, Master Wizard",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana lands you control can produce",
+        "Infinite untap of lands you control"
+      ],
+      "requires": [],
+      "prerequisites": "There is a creature on the battlefield. You control two lands that collectively tap for enough to cast Naru Meha.",
+      "mana": "{3}{U}{U}{U}",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 5171,
+      "missing": [
+        "Naru Meha, Master Wizard"
       ]
     },
     {
@@ -1681,7 +1830,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 4944,
+      "popularity": 4954,
       "missing": [
         "Blade of Selves"
       ]
@@ -1710,7 +1859,7 @@
       "mana": "{8}{U}",
       "bracket": "E",
       "legal": true,
-      "popularity": 4789,
+      "popularity": 4801,
       "missing": [
         "Twinning Staff"
       ]
@@ -1756,7 +1905,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 4665,
+      "popularity": 4673,
       "missing": [
         "Clock of Omens"
       ]
@@ -1802,9 +1951,44 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 4479,
+      "popularity": 4488,
       "missing": [
         "Clock of Omens"
+      ]
+    },
+    {
+      "id": "985-5078-7692",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Shuri, Wakandan Inventor",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mystic Forge",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 4336,
+      "missing": [
+        "Shuri, Wakandan Inventor"
       ]
     },
     {
@@ -1843,7 +2027,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 4325,
+      "popularity": 4329,
       "missing": [
         "Displacer Kitten"
       ]
@@ -1879,44 +2063,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 4309,
+      "popularity": 4314,
       "missing": [
         "The Eternity Elevator"
-      ]
-    },
-    {
-      "id": "985-5078-7692",
-      "cards": [
-        {
-          "name": "Sensei's Divining Top",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Shuri, Wakandan Inventor",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mystic Forge",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 4309,
-      "missing": [
-        "Shuri, Wakandan Inventor"
       ]
     },
     {
@@ -1943,7 +2092,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 4223,
+      "popularity": 4238,
       "missing": [
         "Crackdown Construct"
       ]
@@ -1972,7 +2121,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 4170,
+      "popularity": 4169,
       "missing": [
         "Voltaic Construct"
       ]
@@ -2018,7 +2167,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 3881,
+      "popularity": 3885,
       "missing": [
         "Clock of Omens"
       ]
@@ -2064,7 +2213,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 3480,
+      "popularity": 3487,
       "missing": [
         "Clock of Omens"
       ]
@@ -2099,7 +2248,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 3453,
+      "popularity": 3486,
       "missing": [
         "Fateful Discovery"
       ]
@@ -2138,7 +2287,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 3409,
+      "popularity": 3412,
       "missing": [
         "Myr Welder"
       ]
@@ -2165,7 +2314,7 @@
       "mana": "{5}{U} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 3392,
+      "popularity": 3387,
       "missing": [
         "Drafna, Founder of Lat-Nam"
       ]
@@ -2196,7 +2345,7 @@
       "mana": "{5}",
       "bracket": "O",
       "legal": true,
-      "popularity": 3280,
+      "popularity": 3289,
       "missing": [
         "Chrome Dome"
       ]
@@ -2231,7 +2380,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 2942,
+      "popularity": 2986,
       "missing": [
         "Geist of Saint Thalia"
       ]
@@ -2260,7 +2409,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 2795,
+      "popularity": 2799,
       "missing": [
         "The Enigma Jewel // Locus of Enlightenment"
       ]
@@ -2289,7 +2438,7 @@
       "mana": "{15}{U} at most",
       "bracket": "C",
       "legal": true,
-      "popularity": 2776,
+      "popularity": 2777,
       "missing": [
         "Triskaidekaphile"
       ]
@@ -2324,7 +2473,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2648,
+      "popularity": 2680,
       "missing": [
         "Fateful Discovery"
       ]
@@ -2354,7 +2503,7 @@
       "mana": "{2}{U}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 2385,
+      "popularity": 2391,
       "missing": [
         "Sigil Tracer"
       ]
@@ -2383,7 +2532,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 2306,
+      "popularity": 2310,
       "missing": [
         "Cephalid Illusionist"
       ]
@@ -2422,7 +2571,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2210,
+      "popularity": 2211,
       "missing": [
         "Myr Welder"
       ]
@@ -2457,7 +2606,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2125,
+      "popularity": 2130,
       "missing": [
         "Rook Turret"
       ]
@@ -2492,7 +2641,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1983,
+      "popularity": 1987,
       "missing": [
         "Rook Turret"
       ]
@@ -2538,7 +2687,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 1816,
+      "popularity": 1815,
       "missing": [
         "Clock of Omens"
       ]
@@ -2577,7 +2726,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 1801,
+      "popularity": 1805,
       "missing": [
         "Myr Welder"
       ]
@@ -2612,7 +2761,7 @@
       "mana": "{10}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1798,
+      "popularity": 1801,
       "missing": [
         "Doubling Cube"
       ]
@@ -2651,7 +2800,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1747,
+      "popularity": 1750,
       "missing": [
         "Myr Welder"
       ]
@@ -2687,7 +2836,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1658,
+      "popularity": 1662,
       "missing": [
         "The Enigma Jewel // Locus of Enlightenment"
       ]
@@ -2747,7 +2896,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1574,
+      "popularity": 1576,
       "missing": [
         "Umbral Mantle"
       ]
@@ -2782,7 +2931,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1511,
+      "popularity": 1510,
       "missing": [
         "The Reality Chip"
       ]
@@ -2852,7 +3001,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1316,
+      "popularity": 1318,
       "missing": [
         "Future Sight"
       ]
@@ -2891,7 +3040,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 1304,
+      "popularity": 1305,
       "missing": [
         "Myr Welder"
       ]
@@ -2920,7 +3069,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1289,
+      "popularity": 1291,
       "missing": [
         "Elite Arcanist"
       ]
@@ -2956,7 +3105,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1206,
+      "popularity": 1210,
       "missing": [
         "Lithoform Engine"
       ]
@@ -3057,7 +3206,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1073,
+      "popularity": 1072,
       "missing": [
         "Cogwork Assembler"
       ]
@@ -3092,7 +3241,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1017,
+      "popularity": 1019,
       "missing": [
         "Bilbo, Thief in the Night"
       ]
@@ -3127,9 +3276,47 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 997,
+      "popularity": 999,
       "missing": [
         "Future Sight"
+      ]
+    },
+    {
+      "id": "457-1409-4840",
+      "cards": [
+        {
+          "name": "Urza, Lord High Artificer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Myr Battlesphere",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Cast all spells in your library",
+        "Infinite blue mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{U}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 971,
+      "missing": [
+        "Deadeye Navigator"
       ]
     },
     {
@@ -3162,7 +3349,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 946,
+      "popularity": 949,
       "missing": [
         "Transplant Theorist"
       ]
@@ -3198,7 +3385,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 939,
+      "popularity": 935,
       "missing": [
         "The Peregrine Dynamo"
       ]
@@ -3230,7 +3417,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 894,
+      "popularity": 895,
       "missing": [
         "Vhal, Candlekeep Researcher"
       ]
@@ -3259,7 +3446,7 @@
       "mana": "{1}",
       "bracket": "R",
       "legal": true,
-      "popularity": 887,
+      "popularity": 888,
       "missing": [
         "The Enigma Jewel // Locus of Enlightenment"
       ]
@@ -3295,7 +3482,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 873,
+      "popularity": 876,
       "missing": [
         "Astral Cornucopia"
       ]
@@ -3330,7 +3517,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 850,
+      "popularity": 852,
       "missing": [
         "Crystal Skull, Isu Spyglass"
       ]
@@ -3365,7 +3552,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 816,
+      "popularity": 820,
       "missing": [
         "Transplant Theorist"
       ]
@@ -3400,7 +3587,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 763,
+      "popularity": 767,
       "missing": [
         "Mind Over Matter"
       ]
@@ -3436,9 +3623,45 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 742,
+      "popularity": 741,
       "missing": [
         "Empowered Autogenerator"
+      ]
+    },
+    {
+      "id": "457-1247-5149",
+      "cards": [
+        {
+          "name": "Urza, Lord High Artificer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pili-Pala",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Power Artifact",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Cast all spells in your library",
+        "Infinite colored mana"
+      ],
+      "requires": [],
+      "prerequisites": "Power Artifact attached to Pili-Pala. Pili-Pala does not have summoning sickness.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 701,
+      "missing": [
+        "Pili-Pala"
       ]
     },
     {
@@ -3507,7 +3730,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 653,
+      "popularity": 655,
       "missing": [
         "The Enigma Jewel // Locus of Enlightenment"
       ]
@@ -3543,9 +3766,50 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 612,
+      "popularity": 615,
       "missing": [
         "The Enigma Jewel // Locus of Enlightenment"
+      ]
+    },
+    {
+      "id": "457-2604-5078-5390",
+      "cards": [
+        {
+          "name": "Urza, Lord High Artificer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Forensic Gadgeteer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Ugin, the Ineffable",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 606,
+      "missing": [
+        "Forensic Gadgeteer"
       ]
     },
     {
@@ -3725,33 +3989,6 @@
       ]
     },
     {
-      "id": "2529-3363",
-      "cards": [
-        {
-          "name": "The One Ring",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Vedalken Mastermind",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "Vedalken Mastermind does not have summoning sickness.",
-      "mana": "{4}{U} each turn",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 394,
-      "missing": [
-        "Vedalken Mastermind"
-      ]
-    },
-    {
       "id": "777-5078-6650",
       "cards": [
         {
@@ -3781,9 +4018,36 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 394,
+      "popularity": 395,
       "missing": [
         "The Lunar Whale"
+      ]
+    },
+    {
+      "id": "2529-3363",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Vedalken Mastermind",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Vedalken Mastermind does not have summoning sickness.",
+      "mana": "{4}{U} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 394,
+      "missing": [
+        "Vedalken Mastermind"
       ]
     },
     {
@@ -3808,7 +4072,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 356,
+      "popularity": 357,
       "missing": [
         "Umbilicus"
       ]
@@ -3841,7 +4105,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 347,
+      "popularity": 352,
       "missing": [
         "Ring of Unity"
       ]
@@ -3876,7 +4140,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 329,
+      "popularity": 328,
       "missing": [
         "Magus of the Future"
       ]
@@ -4089,7 +4353,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 253,
+      "popularity": 251,
       "missing": [
         "The Peregrine Dynamo"
       ]
@@ -4124,7 +4388,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 251,
+      "popularity": 249,
       "missing": [
         "Magus of the Future"
       ]
@@ -4153,7 +4417,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 214,
+      "popularity": 215,
       "missing": [
         "Cephalid Aristocrat"
       ]
@@ -4188,7 +4452,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 211,
+      "popularity": 210,
       "missing": [
         "Sage of the Beyond"
       ]
@@ -4260,9 +4524,44 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 181,
+      "popularity": 180,
       "missing": [
         "The Peregrine Dynamo"
+      ]
+    },
+    {
+      "id": "985-5078-7753",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Valeria Richards, Precocious",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mystic Forge",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 176,
+      "missing": [
+        "Valeria Richards, Precocious"
       ]
     },
     {
@@ -4331,44 +4630,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 175,
-      "missing": [
-        "One with the Multiverse"
-      ]
-    },
-    {
-      "id": "985-5078-7753",
-      "cards": [
-        {
-          "name": "Sensei's Divining Top",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Valeria Richards, Precocious",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mystic Forge",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
       "popularity": 174,
       "missing": [
-        "Valeria Richards, Precocious"
+        "One with the Multiverse"
       ]
     },
     {
@@ -4505,41 +4769,6 @@
       ]
     },
     {
-      "id": "2604-5078-7902",
-      "cards": [
-        {
-          "name": "Sensei's Divining Top",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Ugin, the Ineffable",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Fateful Discovery",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 113,
-      "missing": [
-        "Fateful Discovery"
-      ]
-    },
-    {
       "id": "1976-5078-6089",
       "cards": [
         {
@@ -4569,9 +4798,44 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 111,
+      "popularity": 114,
       "missing": [
         "Skyswimmer Koi"
+      ]
+    },
+    {
+      "id": "2604-5078-7902",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Ugin, the Ineffable",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Fateful Discovery",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 114,
+      "missing": [
+        "Fateful Discovery"
       ]
     },
     {
@@ -4658,7 +4922,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 101,
+      "popularity": 103,
       "missing": [
         "Skyswimmer Koi"
       ]
@@ -4693,7 +4957,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 98,
+      "popularity": 97,
       "missing": [
         "Gran-Gran"
       ]
@@ -4756,7 +5020,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 68,
+      "popularity": 67,
       "missing": [
         "The Peregrine Dynamo"
       ]
@@ -4826,7 +5090,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 53,
+      "popularity": 54,
       "missing": [
         "Transplant Theorist"
       ]
@@ -5170,35 +5434,6 @@
       ]
     },
     {
-      "id": "578-7500",
-      "cards": [
-        {
-          "name": "Metalworker",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ringing Strike Mastery",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "You have at least three artifact cards in hand.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 4,
-      "missing": [
-        "Ringing Strike Mastery"
-      ]
-    },
-    {
       "id": "2604-5078-6089",
       "cards": [
         {
@@ -5228,9 +5463,38 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 4,
+      "popularity": 5,
       "missing": [
         "Skyswimmer Koi"
+      ]
+    },
+    {
+      "id": "578-7500",
+      "cards": [
+        {
+          "name": "Metalworker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ringing Strike Mastery",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "You have at least three artifact cards in hand.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 4,
+      "missing": [
+        "Ringing Strike Mastery"
       ]
     },
     {
