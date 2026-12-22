@@ -10,7 +10,7 @@
 # for these cards, so every row only COUNTS READINESS (pieces held in hand or on the battlefield); none resolves, and none
 # ends the game in the simulator. The rows name the lines the guide's Rule 0 section and the Commander Spellbook cache
 # (code/data/spellbook/molecule_man.json, fetched 2026-12-13) already name, and only cards in the current list.
-# Left out on purpose: the annihilation finish (a titan, with Lightning Greaves or Swiftfoot Boots for haste): the commander
+# Left out on purpose: the annihilation finish (a titan, with Swiftfoot Boots or Lavaspur Boots for haste): the commander
 # sits in the command zone, which counts as held, so a row naming him is ready from turn 1; a row of the other titans is
 # ready in most hands and says nothing about a line. Emrakul, the Promised End's borrowed turn: not a line.
 # Not in the current list, so not named: Glaring Fleshraker (the Top + Mystic Forge + Fleshraker damage line and the

@@ -11,7 +11,6 @@
 1 Conduit of Ruin (bfz) 4
 1 Conduit Pylons (otj) 254
 1 Cosmic Cube (msh) 312
-1 Crystal Ball (plst) C18-201
 1 Crystal Grotto (woe) 254
 1 Dark Depths (dmr) 244
 1 Darksteel Colossus (fdn) 671
@@ -22,7 +21,6 @@
 1 Emrakul, the Exigent Doom (fra) 1
 1 Endbringer (ogw) 3
 1 Everflowing Chalice (ddf) 60
-1 Expedition Map (lcc) 112
 1 Eye of Ugin (mm2) 242
 1 Fellwar Stone (4ed) 319
 1 Field of the Dead (spg) 28
@@ -40,7 +38,6 @@
 1 Kozilek, the Great Distortion (cmm) 2
 1 Kozilek's Command (mh3) 11
 1 Lavaspur Boots (otj) 243
-1 Lightning Greaves (sld) 2558
 1 Mana Vault (4ed) 334
 1 Meteor Golem (sld) 285
 1 Mind Stone (dmr) 385
@@ -62,7 +59,6 @@
 1 Shrine of the Forsaken Gods (m3c) 376
 1 Skullclamp (sld) 1663
 1 Sol Ring (sld) 2467
-1 Solemn Simulacrum (m21) 319
 1 Spawnbed Protector (m3c) 36
 1 Spawnsire of Ulamog (roe) 11
 1 Strip Mine (4ed) 363
