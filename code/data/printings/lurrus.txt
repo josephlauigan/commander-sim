@@ -16,6 +16,7 @@
 1 Chainer's Edict (wc02) cr57
 1 Chrome Companion (eoe) 236
 1 Command Tower (sld) 1697
+1 Concealed Courtyard (sld) 1372
 1 Conjurer's Closet (inr) 321
 1 Cruel Celebrant (lcc) 267
 1 Dark Matter Manipulator (fra) 340

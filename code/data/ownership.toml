@@ -131,6 +131,7 @@
 # 2026-12-21 (JD, list PR; list change only, not simulated by the engine): Lurrus, Concealed Courtyard and Silent Clearing (both `proxy`; no deck now, no spare record) out for Temple of Silence and Vivid Meadow (`have`: JD owns both, JD 2026-12-21; no printing lines). No `copies` changes.
 # 2026-12-21 (JD, list PR; list change only, not simulated by the engine): Lurrus, Fetid Heath (`proxy`; no deck now, no spare record) out for Ash Barrens (`have`: JD owns it, JD 2026-12-21; no printing line). No `copies` changes.
 # 2026-12-21 (JD, list PR; list change only, not simulated by the engine): Noctis, Adarkar Wastes (`proxy`, PROVISIONAL; in the list only since the mana-base change earlier this day; no spare record) out for Port Town (`have`: JD owns it, JD 2026-12-21; no printing line). No `copies` changes.
+# 2026-12-21 (JD, list PR; list change only, not simulated by the engine): Lurrus, Shineshadow Snarl (`proxy`, PROVISIONAL; in the list only since the mana-base change earlier this day; no spare record) out for Concealed Courtyard (`proxy`, as on main; it is also `proxy` in `[deck.tymna_esior]`, so no real copy is recorded). JD keeps the Courtyard over the Snarl. No `copies` changes.
 version = 1
 updated = "2026-12-21"
 
@@ -563,6 +564,7 @@ missing = []
 
 
 [deck.lurrus]
+# 2026-12-21 (JD): Shineshadow Snarl (`proxy`, PROVISIONAL) out for Concealed Courtyard (`proxy`: back in the list, JD keeps it over the Snarl; printing sld 1372 as on main).
 # 2026-12-21 (JD): Fetid Heath (`proxy`) out for Ash Barrens (`have`: JD's copy, no printing line yet).
 # 2026-12-21 (JD): Concealed Courtyard and Silent Clearing (`proxy`) out for Temple of Silence and Vivid Meadow (`have`: JD's copies, no printing lines yet).
 # 2026-12-21 (JD): Indulging Patrician and Vault of the Archangel (`proxy`) out for Susurian Voidborn and Rogue's Passage (`have`: JD's copies, no printing lines yet).
@@ -667,12 +669,12 @@ proxy = [
   "Ashnod's Altar",
   "Cabal Coffers",
   "Caves of Koilos",
+  "Concealed Courtyard",
   "Cruel Celebrant",
   "Diabolic Intent",
   "Dictate of Erebos",
   "Elas il-Kor, Sadistic Pilgrim",
   "Entomb",
-  "Shineshadow Snarl",
   "Skullclamp",
   "Swords to Plowshares",
   "Takenuma, Abandoned Mire",

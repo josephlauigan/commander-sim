@@ -125,10 +125,10 @@ A white-black Bracket 3 deck that makes the table sacrifice its creatures, one b
 
 ## Mana
 
-33 land slots: Urborg, Tomb of Yawgmoth, Cabal Coffers, Caves of Koilos, Command Tower, Temple of Silence, Ash Barrens, Shineshadow Snarl, Isolated Chapel, Path of Ancestry, Foot Headquarters, Vivid Meadow, Barad-dûr, Bojuka Bog, Takenuma, Rogue's Passage, 11 Swamp and 7 Plains (15 nonbasics; the basic split is provisional). On 2026-12-21 proxies gave way to JD's own or cheaper lands (Scrubland => Foot Headquarters, Godless Shrine => Shineshadow Snarl, Concealed Courtyard => Temple of Silence, Silent Clearing => Vivid Meadow, Fetid Heath => Ash Barrens, Marsh Flats => Plains) and Rogue's Passage replaced Vault of the Archangel.
+33 land slots: Urborg, Tomb of Yawgmoth, Cabal Coffers, Caves of Koilos, Command Tower, Temple of Silence, Ash Barrens, Concealed Courtyard, Isolated Chapel, Path of Ancestry, Foot Headquarters, Vivid Meadow, Barad-dûr, Bojuka Bog, Takenuma, Rogue's Passage, 11 Swamp and 7 Plains (15 nonbasics; the basic split is provisional). On 2026-12-21 proxies gave way to JD's own or cheaper lands (Scrubland => Foot Headquarters, Godless Shrine => Temple of Silence (by way of Shineshadow Snarl; JD then kept Concealed Courtyard over the Snarl), Silent Clearing => Vivid Meadow, Fetid Heath => Ash Barrens, Marsh Flats => Plains) and Rogue's Passage replaced Vault of the Archangel.
 
 - **Sources by colour:** 23 lands make {B} (11 Swamp and twelve nonbasics, Urborg and Cabal Coffers among them), plus Vivid Meadow twice (a charge counter each time), and 15 make {W} (7 Plains and eight nonbasics, Vivid Meadow included). Ash Barrens fixes from hand: basic landcycling {1} finds the Plains or Swamp you are short of. Arcane Signet, Orzhov Signet and Talisman of Hierarchy add more; Urborg makes every land a Swamp.
-- **Enter tapped:** Path of Ancestry, Bojuka Bog, Foot Headquarters (gain 1 life when it enters), Temple of Silence (scry 1 when it enters) and Vivid Meadow (two charge counters: {T}: {W}, or remove a counter for any colour) always; Shineshadow Snarl unless you reveal a Plains or Swamp card from your hand; Isolated Chapel unless you control a Plains or a Swamp; Barad-dûr unless you control a legendary creature (Lurrus, Elas il-Kor, Lotho, Syr Konrad, Varragoth, Tergrid).
+- **Enter tapped:** Path of Ancestry, Bojuka Bog, Foot Headquarters (gain 1 life when it enters), Temple of Silence (scry 1 when it enters) and Vivid Meadow (two charge counters: {T}: {W}, or remove a counter for any colour) always; Concealed Courtyard unless you control three or more other lands (untapped on turns 1-3); Isolated Chapel unless you control a Plains or a Swamp; Barad-dûr unless you control a legendary creature (Lurrus, Elas il-Kor, Lotho, Syr Konrad, Varragoth, Tergrid).
 - **Pain:** Caves of Koilos and Talisman of Hierarchy (1 damage per coloured mana).
 - **Colourless:** Rogue's Passage ({C}; {4}, {T}: target creature can't be blocked this turn), Caves of Koilos, Ash Barrens ({C}; basic landcycling {1}: discard it to search for a basic land card and put it into your hand). Cycle Ash Barrens early when a colour is missing; play it as a land only when the colours are already there.
 - **Black-heavy:** Grave Pact {1}{B}{B}{B}, Massacre Wurm {3}{B}{B}{B}, and many {B}{B} cards (Dictate of Erebos, Butcher of Malakir, Archon of Cruelty, Grave Titan, Syr Konrad, Phyrexian Delver, Final Parting, Tergrid, Liliana of the Veil, Sign in Blood). Martyr's Cry is the only {W}{W} card; Swords to Plowshares, Mother of Runes, Cathar Commando ({1}{W}) and Cruel Celebrant ({W}{B}) each need one {W}.
@@ -153,7 +153,7 @@ Bracket 3. Tell the table before the game:
 
 **Commander (1).** Lurrus of the Dream-Den
 
-**Lands (33).** Ash Barrens, Barad-dûr, Bojuka Bog, Cabal Coffers, Caves of Koilos, Command Tower, Foot Headquarters, Isolated Chapel, Path of Ancestry, Rogue's Passage, Shineshadow Snarl, Takenuma Abandoned Mire, Temple of Silence, Urborg Tomb of Yawgmoth, Vivid Meadow, 7 Plains, 11 Swamp
+**Lands (33).** Ash Barrens, Barad-dûr, Bojuka Bog, Cabal Coffers, Caves of Koilos, Command Tower, Concealed Courtyard, Foot Headquarters, Isolated Chapel, Path of Ancestry, Rogue's Passage, Takenuma Abandoned Mire, Temple of Silence, Urborg Tomb of Yawgmoth, Vivid Meadow, 7 Plains, 11 Swamp
 
 **Creatures (29).** Accursed Marauder, Archon of Cruelty, Butcher of Malakir, Cartel Aristocrat, Cathar Commando, Chrome Companion, Cruel Celebrant, Dark Matter Manipulator, Elas il-Kor Sadistic Pilgrim, Fleshbag Marauder, Grave Titan, Liliana the Repentant, Lotho Corrupt Shirriff, Marionette Apprentice, Massacre Wurm, Midnight Reaper, Mother of Runes, Ophiomancer, Orcish Bowmasters, Phyrexian Delver, Plaguecrafter, Priest of Forgotten Gods, Stitcher's Supplier, Susurian Voidborn, Syr Konrad the Grim, Tergrid God of Fright // Tergrid's Lantern, Varragoth Bloodsky Sire, Warren Soultrader, Woe Strider
 
@@ -189,6 +189,7 @@ Bracket 3. Tell the table before the game:
 1 Chainer's Edict
 1 Chrome Companion
 1 Command Tower
+1 Concealed Courtyard
 1 Conjurer's Closet
 1 Cruel Celebrant
 1 Dark Matter Manipulator
@@ -230,7 +231,6 @@ Bracket 3. Tell the table before the game:
 1 Ritual of the Machine
 1 Rogue's Passage
 1 Sheoldred's Edict
-1 Shineshadow Snarl
 1 Sign in Blood
 1 Skullclamp
 1 Sol Ring

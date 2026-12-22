@@ -11,6 +11,16 @@ The deck's living list of strengths and weaknesses and what was tested.
 - **Wins:** the Grave Pact or Dictate of Erebos sacrifice lock with an outlet, the drains (Cruel Celebrant, Susurian Voidborn, Elas il-Kor, Syr Konrad, Massacre Wurm), reanimated finishers (Archon of Cruelty, Grave Titan, Butcher of Malakir), Lurrus's lifelink attacks and Rogue's Passage to get a finisher past blockers (Vrock and Torment of Hailfire left on 2026-12-18, Whip of Erebos on 2026-12-20, Indulging Patrician and Vault of the Archangel on 2026-12-21).
 - **Rule 0:** no infinite combo known; the Spellbook file `code/data/spellbook/lurrus.json` was refetched for the Lurrus list on 2026-12-17 (JD's yes): 0 included combos, 35 near-misses; the guide names the completing cards never to add.
 
+## 2026-12-21 (Courtyard kept): Shineshadow Snarl => Concealed Courtyard (JD's choice; list change only, not simulated by the engine)
+- **Why:** JD keeps Concealed Courtyard over Shineshadow Snarl. Net against origin/main, the Courtyard stays and Godless Shrine became Temple of Silence.
+- **Out => In (land for land):** Shineshadow Snarl => Concealed Courtyard; both make {W} or {B}.
+- **Job lost:** untapped late, when you reveal a Plains or Swamp (18 basics). **Job gained:** untapped on turns 1-3 with nothing to reveal; tapped once you control three or more other lands.
+- **Counts:** sources {B} 23 plus Vivid Meadow's two counters, {W} 15, unchanged; lands 33 (15 nonbasics, 11 Swamp, 7 Plains); Game Changers (2) unchanged; proxies 18 unchanged.
+- **Checks:** Concealed Courtyard is Commander-legal, W/B, not a Game Changer; it was in the `lurrus` list on origin/main (099307a4).
+- **Ownership:** Concealed Courtyard `proxy` (as on main; also `proxy` in Tymna/Esior, so no real copy is recorded); Shineshadow Snarl was `proxy`, PROVISIONAL, and leaves no record.
+- **Engine facts (after the verdict):** Concealed Courtyard is Full (mana only). No engine sim has run on this change.
+- **KB:** `cardgen find --name "Concealed Courtyard" --full` (data 2026-12-11).
+
 ## 2026-12-21 (Ash Barrens): Fetid Heath => Ash Barrens (JD's choice; list change only, not simulated by the engine)
 - **Why:** JD owns Ash Barrens and relies on its basic landcycling for colour; Fetid Heath was a proxy (about $0.34). Opus noted Fetid Heath is the better land for a black-heavy deck (it filters to {B}{B} for Grave Pact) and Ash Barrens is fine if owned.
 - **Out => In (land for land):** Fetid Heath => Ash Barrens ({C}; basic landcycling {1}).
