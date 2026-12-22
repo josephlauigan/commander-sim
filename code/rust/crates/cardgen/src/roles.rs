@@ -560,6 +560,20 @@ const GY_EXILE: &str = concat!(
     r"\bif (?:a|an|one or more|any) [a-z ]*?cards?(?: or tokens?)? would be put into (?:an opponent.s|a) graveyard from anywhere, ",
     r"exile it instead"
 );
+// Landwalk given to another creature (Nighthaze, Zombie Master, Dryad's Favor), and double strike given to a target or to
+// another creature that attacks (Duelist's Heritage, Atarka, World Render). A printed landwalk or a self grant is not
+// evasion (convention 1); the existing evasion rule reads the other double strike grants.
+const LANDWALK_GRANT: &str = concat!(
+    r"(?<!didn.t )(?<!that )\b(?:gains?|has|have)\b[^.]*?\b(?:(?:island|swamp|mountain|forest|plains)walk|",
+    r"(?:nonbasic|snow|legendary|artifact|desert|snow-covered) landwalk|landwalk of)\b"
+);
+const DOUBLE_STRIKE_GRANT: &str = concat!(
+    r"\btarget [^.]*?\b(?:gains?|have|has)\b[^.]*?\bdouble strike\b|",
+    r"\bwhenever (?:a|an|another|one or more|each) [^.,]*?\battacks?\b[^.,]*?, (?:it|that creature|they|each of them) ",
+    r"(?:gains?|have|has)\b[^.]*?\bdouble strike\b|",
+    r"\beach (?:[a-z]+ )*attacking creature (?:gains?|has)\b[^.]*?\bdouble strike\b|",
+    r"\byou(?:r team)? controls? (?:gains?|have|has)\b[^.]*?\bdouble strike\b"
+);
 const NAME_TUTOR: &str = r"reveal cards from the top of your library until you reveal a card with (?:that|the chosen) name";
 // The owner of a permanent puts it into its library: a tuck.
 const TUCK: &str = concat!(
@@ -879,6 +893,8 @@ pub const RULES: &[Rule] = &[
         negative: r"",
         id: "grant-evasion",
     },
+    Rule { role: "evasion", pattern: LANDWALK_GRANT, negative: r"", id: "landwalk-grant" },
+    Rule { role: "evasion", pattern: DOUBLE_STRIKE_GRANT, negative: r"", id: "double-strike-grant" },
     Rule {
         role: "stax",
         pattern: concat!(
@@ -1175,6 +1191,8 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
         {
             Some("exile and return, or compensation from the library (not a class 3 removal)")
         }
+        "evasion" if grammar!(LANDWALK_GRANT, effect) => Some("landwalk on the card itself or on an opponent's creature"),
+        "evasion" if grammar!(DOUBLE_STRIKE_GRANT, effect) => Some("double strike on a creature (read by double-strike-grant)"),
         "removal" if grammar!(GY_EXILE, effect) => Some("exile from a graveyard (read by the graveyard-exile rule)"),
         "removal" if grammar!(HAND_EXILE, effect) => Some("exile from hand (read by the hand-exile discard rule)"),
         "removal" | "counters"
@@ -2633,6 +2651,13 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                 ) || repeat)
         }
         "extra-phase" => true,
+        // The grant must go to another creature: not "this creature" (a self grant) and not an opponent's creature.
+        "evasion" if r.id == "landwalk-grant" || r.id == "double-strike-grant" => {
+            // A grant the card makes to itself (Camato Scout, Veldrane of Sengir) is not a grant to another creature.
+            let own = grammar!(r"(?:~|this creature|it) (?:gets [^.]*? and )?(?:gains?|has)\b|^[a-z-]+ gets [^.]*? and gains\b", s);
+            !(own && !has(s, &["target", "other ", "equipped", "enchanted", "creatures"]))
+                && !has(s, &["an opponent controls", "opponents control", "defending player controls"])
+        }
         "evasion" => (grant || s.starts_with("all ")) && keyword_grant(s) && !s.contains("can't attack"),
         "stax" if r.id == "stun-lock" => stun_lock(s),
         "stax" => {
