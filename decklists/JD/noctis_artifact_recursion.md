@@ -26,7 +26,7 @@ An Esper (white-blue-black) artifact deck: every artifact is cast once from hand
 >   - artifact hate that shuts activated abilities (Null Rod, Stony Silence, Collector Ouphe): the rocks, Thopter Foundry and Skullclamp stop;
 >   - a table that kills Noctis (each command-zone cast costs {2} more) or sweeps creatures while the engine pieces are out;
 >   - counterspells on Noctis and the engine creatures;
->   - life-gain stoppers (Sulfuric Vortex) and decks that punish life paid: Noctis, fetchlands, painlands and Night's Whisper all pay.
+>   - life-gain stoppers (Sulfuric Vortex) and decks that punish life paid: Noctis, painlands and Night's Whisper all pay.
 
 ---
 
@@ -46,7 +46,7 @@ An Esper (white-blue-black) artifact deck: every artifact is cast once from hand
 - **He has to be on the battlefield.** If Noctis dies or is exiled, he returns to the command zone and each later cast costs {2} more (6, then 8). Keep Barrin
   ready, and cast a sweeper only when he can survive it (Toxic Deluge for X of 2 or less leaves him, Damnation does not).
 - **Lifelink is a drain trigger.** A hit gains life for Blight-Priest, and combat damage is life lost for Emet-Selch.
-- **The life is a budget.** 3 per graveyard cast, plus fetchlands, Mana Confluence, Spire of Industry, painlands and Talismans. Pactdoll
+- **The life is a budget.** 3 per graveyard cast, plus Mana Confluence, Spire of Industry, Underground River and Talismans. Pactdoll
   Terror gives 1 back for each artifact that enters, so with Imotekh out a graveyard cast returns 3.
 
 ### Emet-Selch of the Third Seat (a creature in the 99)
@@ -160,7 +160,7 @@ The estimate below is paper, not simulated. Noctis, Pactdoll Terror, Imotekh and
 - **Snapcaster Mage** ({1}{U}, flash): once, when it enters. Keep it for Counterspell, Swords to Plowshares or Fatal Push at instant speed, or Toxic Deluge in main phase.
 - **Bösium Strip** ({3} artifact; {3}, {T}: until end of turn cast instants and sorceries from the top of your graveyard; a spell cast this way is exiled instead of going to the graveyard).
   - A backup route when Noctis is gone or no opponent lost life. Noctis can cast Strip from the graveyard once.
-  - Only the top card counts. Cracked fetchlands, a sacrificed artifact and milled or discarded cards land on top and can block it; Emry's mill puts four cards above it.
+  - Only the top card counts. A sacrificed artifact and milled or discarded cards land on top and can block it; Emry's mill puts four cards above it.
   - It costs {3} to cast and {3} a turn to use, which competes with Exsanguinate's X. Graveyard hate turns it off, and Null Rod or Stony Silence stops the activation.
 - **Forbidden Alchemy's** own flashback ({6}{B}, {4}{B} with Emet-Selch).
 - **Sauron, the Necromancer** ({3}{B}{B}, 4/4 menace): on attack, exile a creature card from your graveyard and make a tapped attacking 3/3 copy, exiled at the next end step. Exiling an artifact
@@ -192,7 +192,7 @@ The estimate below is paper, not simulated. Noctis, Pactdoll Terror, Imotekh and
 >
 > - Engine pieces (Pactdoll, Blight-Priest) before the graveyard casts; Imotekh before the cheap casts.
 > - Cast an artifact from hand first if it does its job there: both casts are worth having.
-> - Check the life total before a chain: each graveyard cast pays 3, on top of the fetchlands and Talismans.
+> - Check the life total before a chain: each graveyard cast pays 3, on top of the painlands and Talismans.
 > - Sweepers last: Damnation also kills Noctis and every creature engine piece; Toxic Deluge for X of 2 or less spares most of them.
 
 ### Mulligans
@@ -208,8 +208,8 @@ The first mulligan is free, then London. A hand does not need Noctis: four mana 
 
 Sample hands:
 
-- ✅ **Keep:** Raffine's Tower, Swamp, Island, Sol Ring, Chromatic Star, Baleful Strix, Pactdoll Terror. Tower turn 1, Sol Ring and Star turn 2, Pactdoll turn 3, Strix turn 4.
-- ✅ **Keep:** Hallowed Fountain, Swamp, Plains, Dimir Signet, Sai, Thopter Foundry, Chromatic Star. Signet turn 2, Sai and Star turn 3 for a Thopter.
+- ✅ **Keep:** Arcane Sanctum, Swamp, Island, Sol Ring, Chromatic Star, Baleful Strix, Pactdoll Terror. Sanctum turn 1, Sol Ring and Star turn 2, Pactdoll turn 3, Strix turn 4.
+- ✅ **Keep:** Port Town, Swamp, Plains, Dimir Signet, Sai, Thopter Foundry, Chromatic Star. Signet turn 2, Sai and Star turn 3 for a Thopter.
 - ✅ **Keep:** Command Tower, Swamp, Island, Emry, Cryogen Relic, Brainstorm, Entomb. Relic, then Emry with affinity.
 - ❌ **Ship:** Island, Island, Plains, Bolas's Citadel, Mycosynth Golem, Noxious Gearhulk, Damnation. Nothing before turn 4.
 - ❌ **Ship:** Plains, Island, Arcane Denial, Counterspell, Fact or Fiction, Snapcaster Mage, Mindbreak Trap. No {B} source and no plays.
@@ -224,7 +224,7 @@ Sample hands:
 - **The table has counters or wipes:** Mindbreak Trap, Counterspell, Arcane Denial; Kitesail Freebooter to take the counter or the wipe from a hand.
 - **A threat on their side:** Swords to Plowshares, Cut Down, Extinguish the Light; Gearhulk or The Mightstone and Weakstone for a creature.
 - **Graveyard hate or artifact hate out:** Feed the Swarm for Rest in Peace or Stony Silence; Null Rod has no answer in the list (Meteor Golem left on 2026-12-20).
-- **Opposition Agent out:** no search at all (Entomb, Unmarked Grave, Diabolic Tutor, fetchlands, Solemn); kill the Agent first.
+- **Opposition Agent out:** no search at all (Entomb, Unmarked Grave, Diabolic Tutor, Solemn); kill the Agent first.
 
 ### Protecting the engine
 
@@ -258,7 +258,7 @@ Sample hands:
 5. Casting Damnation, or Toxic Deluge for X of 3 or more, with Noctis out and no way back.
 6. Spending Emet-Selch's one trigger a turn on a small spell when something better is in the graveyard; a second life-loss event in the turn adds nothing.
 7. Using Bösium Strip's {3} expecting Emet-Selch to cut it (it does not), or expecting Strip to cast artifacts (it casts instants and sorceries).
-8. Letting life run down: Noctis, fetchlands, Mana Confluence, Spire, painlands, Talismans, Night's Whisper, Toxic Deluge's X, Dismember and each Bolas's Citadel cast all pay.
+8. Letting life run down: Noctis, Mana Confluence, Spire, painlands, Talismans, Night's Whisper, Toxic Deluge's X, Dismember and each Bolas's Citadel cast all pay.
 9. Binning with Unmarked Grave and expecting a legendary card (Imotekh, Citadel): Entomb.
 10. Tutoring (Entomb and Unmarked Grave included) while an opponent controls Opposition Agent.
 11. Discarding an artifact to Alpharael or Kitsa under Tergrid.
@@ -268,27 +268,29 @@ Sample hands:
 
 ## Mana
 
-34 lands: Command Tower, Drowned Catacomb, Glacial Fortress, Hallowed Fountain, Jidoor Aristocratic Capital // Overture, Mana Confluence,
-Morphic Pool, Mystic Sanctuary, Path of Ancestry, Polluted Delta, Prairie Stream, Raffine's Tower, Scalding Tarn, Spire of Industry, Sunken Hollow, Treno
-Dark City, Underground River, Watery Grave, 3 Island, 7 Swamp, 6 Plains.
+34 lands: Arcane Sanctum, Choked Estuary, Command Tower, Drowned Catacomb, Fetid Pools, Glacial Fortress, Jidoor Aristocratic Capital // Overture,
+Mana Confluence, Mystic Sanctuary, Path of Ancestry, Port Town, Prairie Stream, Spire of Industry, Sunken Hollow, Treno Dark City, Underground River, 3 Island, 8 Swamp, 7 Plains.
+On 2026-12-21 the fetchlands, shocklands, Morphic Pool and Raffine's Tower (all proxies) gave way to basics and budget duals: Polluted Delta => Swamp, Scalding Tarn => Plains,
+Hallowed Fountain => Adarkar Wastes, Watery Grave => Choked Estuary, Morphic Pool => Fetid Pools, Raffine's Tower => Arcane Sanctum; then Adarkar Wastes => Port Town (JD's own copy).
 
-- **Sources, counting fetchlands by what they can find:** {W} 15, {U} 20, {B} 19; Spire of Industry adds any colour once you control an artifact (16, 21, 20).
+- **Sources:** {W} 14, {U} 18, {B} 18; Spire of Industry adds any colour once you control an artifact (15, 19, 19).
   Rocks: Arcane Signet and Coalition Relic make any of the three, Dimir Signet {U}{B} for {1}, Talisman of Dominance {U} or {B}, Talisman of Progress {W} or {U}, Sol Ring {C}{C};
   Chromatic Star is one mana of any colour; Deadly Dispute and Treasures make any.
 - **Black is heaviest.** Bolas's Citadel ({3}{B}{B}{B}) is the hardest cost; Imotekh, Sheoldred, Noxious Gearhulk, Sauron, Damnation, Extinguish the Light,
   Diabolic Tutor and Exsanguinate need {B}{B}.
 - **Blue next.** Counterspell, Mindbreak Trap, The Theorist and Barrin need {U}{U}; Emet-Selch, Sai, Emry, Kitsa, Clone, Alpharael, Strix, Snapcaster Mage, Geist of Saint Thalia, Lunar Insight and the card-flow spells one {U}.
-- **White is four cards:** Noctis, Swords to Plowshares, Smothering Tithe and Gandalf the White, who needs {W}{W} (Thopter Foundry's {W/B} takes {B}). Count the {W} source before you plan Noctis: Hallowed Fountain, Prairie Stream,
-  Glacial Fortress, Raffine's Tower, Command Tower, Path of Ancestry, Mana Confluence, the six Plains, Arcane Signet, Coalition Relic, Talisman of Progress.
-- **Fetchlands:** Polluted Delta finds 16 cards (3 Island, 7 Swamp, Hallowed Fountain, Prairie Stream, Raffine's Tower, Watery Grave, Sunken Hollow, Mystic Sanctuary);
-  Scalding Tarn finds 9 (the 3 Island and those same six). Both reach {W} through Hallowed Fountain, Prairie Stream and Raffine's Tower; neither finds a Plains. They pay 1 life.
+- **White is four cards:** Noctis, Swords to Plowshares, Smothering Tithe and Gandalf the White, who needs {W}{W} (Thopter Foundry's {W/B} takes {B}). Count the {W} source before you plan Noctis: Port Town, Prairie Stream,
+  Glacial Fortress, Arcane Sanctum, Command Tower, Path of Ancestry, Mana Confluence, the seven Plains, Arcane Signet, Coalition Relic, Talisman of Progress.
+- **Painland:** Underground River ({U} or {B}) taps for {C} free, or a colour for 1 damage.
+- **Port Town:** enters untapped if you reveal a Plains or Island card from your hand (the 7 Plains, 3 Island, Prairie Stream or Mystic Sanctuary).
+- **Choked Estuary:** enters untapped if you reveal an Island or Swamp card from your hand (the 3 Island, 8 Swamp, Sunken Hollow, Fetid Pools or Mystic Sanctuary).
 - **Mystic Sanctuary:** enters tapped unless you control three other Islands; entering untapped, it may put an instant or sorcery from the graveyard on top of the library (a spell to
-  recast or to draw). Eight other cards are Islands (the 3 basics, Hallowed Fountain, Prairie Stream, Raffine's Tower, Watery Grave, Sunken Hollow), so hold it
+  recast or to draw). Five other cards are Islands (the 3 basics, Prairie Stream, Sunken Hollow, Fetid Pools), so hold it
   until three are out when the return matters.
 - **Jidoor, Aristocratic Capital // Overture:** a land that enters tapped for {U}. Late in a game, Overture ({4}{U}{U} sorcery) makes an opponent mill half their library, and the land can still be played from exile.
 - **Spire of Industry:** {C}, or any colour for 1 life with an artifact in play. Mana Confluence: any colour for 1 life.
-- **Lands that enter tapped:** Jidoor, Treno, Path of Ancestry and Raffine's Tower always. Mystic Sanctuary unless three other Islands. Drowned Catacomb unless an Island or Swamp.
-  Glacial Fortress unless a Plains or Island. Prairie Stream and Sunken Hollow unless two basic lands. Hallowed Fountain and Watery Grave unless you pay 2 life. Morphic Pool unless two or more opponents.
+- **Lands that enter tapped:** Jidoor, Treno, Path of Ancestry, Arcane Sanctum and Fetid Pools (cycling {2}) always. Choked Estuary unless you reveal an Island or Swamp; Port Town unless you reveal a Plains or Island. Mystic Sanctuary unless three other Islands. Drowned Catacomb unless an Island or Swamp.
+  Glacial Fortress unless a Plains or Island. Prairie Stream and Sunken Hollow unless two basic lands.
   Plan the turn-4 Noctis around them.
 - **Underground River, Talisman of Dominance and Talisman of Progress** ping you for coloured mana.
 
@@ -318,7 +320,7 @@ Engines to name at Rule 0:
 ## Decklist by type (100)
 **Commander (1).** Noctis Prince of Lucis
 
-**Lands (34).** Command Tower, Drowned Catacomb, Glacial Fortress, Hallowed Fountain, Jidoor Aristocratic Capital // Overture, Mana Confluence, Morphic Pool, Mystic Sanctuary, Path of Ancestry, Polluted Delta, Prairie Stream, Raffine's Tower, Scalding Tarn, Spire of Industry, Sunken Hollow, Treno Dark City, Underground River, Watery Grave, 3 Island, 7 Swamp, 6 Plains
+**Lands (34).** Arcane Sanctum, Choked Estuary, Command Tower, Drowned Catacomb, Fetid Pools, Glacial Fortress, Jidoor Aristocratic Capital // Overture, Mana Confluence, Mystic Sanctuary, Path of Ancestry, Port Town, Prairie Stream, Spire of Industry, Sunken Hollow, Treno Dark City, Underground River, 3 Island, 8 Swamp, 7 Plains
 
 **Creatures (21).** Alpharael Dreaming Acolyte, Baleful Strix, Barrin Master Wizard, Clone, Emet-Selch of the Third Seat, Emry Lurker of the Loch, Gandalf the White, Geist of Saint Thalia, Imotekh the Stormlord, Kitesail Freebooter, Kitsa Otterball Elite, Marauding Blight-Priest, Mycosynth Golem, Noxious Gearhulk, Pactdoll Terror, Phyrexian Metamorph, Sai Master Thopterist, Sauron the Necromancer, Sheoldred the Apocalypse, Snapcaster Mage, Solemn Simulacrum
 
@@ -338,6 +340,7 @@ Engines to name at Rule 0:
 1 Alpharael, Dreaming Acolyte
 1 An Offer You Can't Refuse
 1 Arcane Denial
+1 Arcane Sanctum
 1 Arcane Signet
 1 Baleful Strix
 1 Barrin, Master Wizard
@@ -345,6 +348,7 @@ Engines to name at Rule 0:
 1 Bolas's Citadel
 1 Brainstorm
 1 Bösium Strip
+1 Choked Estuary
 1 Chromatic Star
 1 Clone
 1 Coalition Relic
@@ -366,11 +370,11 @@ Engines to name at Rule 0:
 1 Fact or Fiction
 1 Fatal Push
 1 Feed the Swarm
+1 Fetid Pools
 1 Forbidden Alchemy
 1 Gandalf the White
 1 Geist of Saint Thalia
 1 Glacial Fortress
-1 Hallowed Fountain
 1 Ichor Wellspring
 1 Imotekh the Stormlord
 1 Impulse
@@ -382,7 +386,6 @@ Engines to name at Rule 0:
 1 Mana Confluence
 1 Marauding Blight-Priest
 1 Mindbreak Trap
-1 Morphic Pool
 1 Mycosynth Golem
 1 Mystic Sanctuary
 1 Night's Whisper
@@ -391,13 +394,11 @@ Engines to name at Rule 0:
 1 Pactdoll Terror
 1 Path of Ancestry
 1 Phyrexian Metamorph
-1 Polluted Delta
+1 Port Town
 1 Prairie Stream
-1 Raffine's Tower
 1 Rewrite Regrets
 1 Sai, Master Thopterist
 1 Sauron, the Necromancer
-1 Scalding Tarn
 1 Sheoldred, the Apocalypse
 1 Skullclamp
 1 Smothering Tithe
@@ -417,9 +418,8 @@ Engines to name at Rule 0:
 1 Underground River
 1 Unearth
 1 Unmarked Grave
-1 Watery Grave
 1 Yawgmoth's Will
 3 Island
-6 Plains
-7 Swamp
+7 Plains
+8 Swamp
 ```

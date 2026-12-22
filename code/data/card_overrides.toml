@@ -11059,3 +11059,8 @@ types = "L"
 tags = "c=B" # the compiled amt=4 made it tap for {B}{B}{B}{B} every turn at no cost; it now taps for {B} only
 status = "Partial"
 note = "taps for {B} only: the {T}, sacrifice a Swamp: add {B}{B}{B}{B} ability and the enters replacement (sacrifice a Swamp, or it goes to the graveyard) are not modelled; open for JD (not accepted), left for the engine work"
+
+# --- lurrus-scrubland-2026-12-21
+
+["Foot Headquarters"]
+paths_ok = "compiled: the enter life gain, the one path (zones::lands_entered fires a land's enter trigger through dsl::fire; Phase 3, land_etb_fx is gone); card code: the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"

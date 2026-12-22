@@ -211,8 +211,6 @@ fn every_activated_ability_of_the_owned_decks_is_offered_to_a_person() {
 /// off this list; a new gap fails the test.
 const TO_FIX: &[&str] = &[
     "lurrus: Cartel Aristocrat", // proposed, not accepted (JD, 2026-12-17: pending): no person activation in the driven state; cause not investigated.
-    "lurrus: Silent Clearing", // proposed, not accepted (JD, 2026-12-17: pending): no person activation in the driven state; cause not investigated.
-    "lurrus: Vault of the Archangel", // proposed, not accepted (JD, 2026-12-17: pending): no person activation in the driven state; cause not investigated.
     "lurrus: Chrome Companion", // found 2026-12-18 (JD put it in the Lurrus list): Partial: the {2},{T} graveyard-to-library activation has no card code (the ability its Partial note names), so a person is offered nothing; open for JD (not accepted).
     "tymna_esior: Elspeth Tirel", // found 2026-12-14 (JD put it in the Tymna/Esior list): Full-auto (compiled from Oracle text): its loyalty abilities (+2 gain life per creature, -2 three Soldiers) are not offered to a person in the driven state; cause not investigated, open for JD (not accepted).
     "tymna_esior: Stiltzkin, Moogle Merchant", // found 2026-12-18 (JD put it in the Tymna/Esior list): Approximate from regex tags, no card code: the {2},{T} donate-and-draw activation is not offered to a person; open for JD (not accepted).

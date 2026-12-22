@@ -8,8 +8,74 @@ The deck's living list of strengths and weaknesses and what was tested.
 
 ## Plan (what the deck is meant to do)
 - **Engines:** edicts and forced sacrifice (Chainer's Edict, Diabolic Edict, Sheoldred's Edict, Liliana's Triumph, Innocent Blood, Fleshbag Marauder, Plaguecrafter, Liliana of the Veil, Accursed Marauder) and Lurrus in the command zone, who recasts one permanent of mana value 2 or less each turn: a free body for the lock.
-- **Wins:** the Grave Pact or Dictate of Erebos sacrifice lock with an outlet, the drains (Elas il-Kor, Syr Konrad, Indulging Patrician, Vrock, Massacre Wurm) and Torment of Hailfire as an X finisher, reanimated finishers (Archon of Cruelty, Grave Titan, Butcher of Malakir), lifelink attacks (Lurrus, Indulging Patrician, Vault of the Archangel; Whip of Erebos left on 2026-12-20).
+- **Wins:** the Grave Pact or Dictate of Erebos sacrifice lock with an outlet, the drains (Cruel Celebrant, Susurian Voidborn, Elas il-Kor, Syr Konrad, Massacre Wurm), reanimated finishers (Archon of Cruelty, Grave Titan, Butcher of Malakir), Lurrus's lifelink attacks and Rogue's Passage to get a finisher past blockers (Vrock and Torment of Hailfire left on 2026-12-18, Whip of Erebos on 2026-12-20, Indulging Patrician and Vault of the Archangel on 2026-12-21).
 - **Rule 0:** no infinite combo known; the Spellbook file `code/data/spellbook/lurrus.json` was refetched for the Lurrus list on 2026-12-17 (JD's yes): 0 included combos, 35 near-misses; the guide names the completing cards never to add.
+
+## 2026-12-21 (Courtyard kept): Shineshadow Snarl => Concealed Courtyard (JD's choice; list change only, not simulated by the engine)
+- **Why:** JD keeps Concealed Courtyard over Shineshadow Snarl. Net against origin/main, the Courtyard stays and Godless Shrine became Temple of Silence.
+- **Out => In (land for land):** Shineshadow Snarl => Concealed Courtyard; both make {W} or {B}.
+- **Job lost:** untapped late, when you reveal a Plains or Swamp (18 basics). **Job gained:** untapped on turns 1-3 with nothing to reveal; tapped once you control three or more other lands.
+- **Counts:** sources {B} 23 plus Vivid Meadow's two counters, {W} 15, unchanged; lands 33 (15 nonbasics, 11 Swamp, 7 Plains); Game Changers (2) unchanged; proxies 18 unchanged.
+- **Checks:** Concealed Courtyard is Commander-legal, W/B, not a Game Changer; it was in the `lurrus` list on origin/main (099307a4).
+- **Ownership:** Concealed Courtyard `proxy` (as on main; also `proxy` in Tymna/Esior, so no real copy is recorded); Shineshadow Snarl was `proxy`, PROVISIONAL, and leaves no record.
+- **Engine facts (after the verdict):** Concealed Courtyard is Full (mana only). No engine sim has run on this change.
+- **KB:** `cardgen find --name "Concealed Courtyard" --full` (data 2026-12-11).
+
+## 2026-12-21 (Ash Barrens): Fetid Heath => Ash Barrens (JD's choice; list change only, not simulated by the engine)
+- **Why:** JD owns Ash Barrens and relies on its basic landcycling for colour; Fetid Heath was a proxy (about $0.34). Opus noted Fetid Heath is the better land for a black-heavy deck (it filters to {B}{B} for Grave Pact) and Ash Barrens is fine if owned.
+- **Out => In (land for land):** Fetid Heath => Ash Barrens ({C}; basic landcycling {1}).
+- **Job lost:** a filter land that makes {W}{W}, {W}{B} or {B}{B} with another coloured land; steady sources {B} 24 => 23 (plus Vivid Meadow twice), {W} 16 => 15.
+- **Job gained:** fixing from hand: {1} and a discard find the missing Plains or Swamp (18 basics); a little deck thinning.
+- **Counts:** lands 33 (15 nonbasics, 11 Swamp, 7 Plains); colourless-only lands 1 => 2 (Rogue's Passage, Ash Barrens); Game Changers (2) unchanged.
+- **Checks:** Ash Barrens is colourless, Commander-legal, not a Game Changer; Fetid Heath was in the `lurrus` list on this branch.
+- **Ownership:** Ash Barrens `have` (JD 2026-12-21; no printing line); Fetid Heath was `proxy` and leaves no record.
+- **Engine facts (after the verdict):** Ash Barrens's record is Full (tags `c=C`); whether the AI uses its basic landcycling is not checked here. No engine sim has run on this change.
+- **KB:** `cardgen find --name "Ash Barrens" --full`, `cardgen find --name "Fetid Heath" --full` (data 2026-12-11).
+
+## 2026-12-21 (last of the day): Concealed Courtyard => Temple of Silence, Silent Clearing => Vivid Meadow (JD's choice; list change only, not simulated by the engine)
+- **Why:** JD owns both incoming lands; both outgoing were proxies (Concealed Courtyard about $1.52, Silent Clearing about $3.99).
+- **Out => In (land for land):** Concealed Courtyard => Temple of Silence (always tapped, scry 1, {W} or {B}); Silent Clearing => Vivid Meadow (always tapped with two charge counters; {T}: {W}, or remove a counter for any colour).
+- **Job lost:** two lands that could enter untapped (Concealed Courtyard early, Silent Clearing always; lands that always enter tapped 3 => 5: Path of Ancestry, Bojuka Bog, Foot Headquarters, Temple of Silence, Vivid Meadow); Silent Clearing's {1}, {T}, sacrifice: draw a card (card flow and tutors 10 => 9); one steady {B} source.
+- **Job gained:** scry 1; no life paid for coloured mana from Silent Clearing.
+- **Counts:** {B} sources 25 => 24 plus Vivid Meadow's two counters; {W} 16 unchanged; lands 33 (15 nonbasics, 11 Swamp, 7 Plains); Game Changers (2) and the rest unchanged. Shineshadow Snarl stays.
+- **Checks:** Temple of Silence (W/B) and Vivid Meadow (W) are Commander-legal, inside W/B, not Game Changers; both outgoing lands were in the `lurrus` list on this branch.
+- **Ownership:** Temple of Silence and Vivid Meadow `have` (JD 2026-12-21; no printing lines); Concealed Courtyard and Silent Clearing were `proxy` and leave no record.
+- **Engine facts:** both incoming lands are Full. No engine sim has run on this change.
+- **KB:** `cardgen find --name NAME --full` for Temple of Silence, Vivid Meadow and Silent Clearing; `cardgen find --ident WB --text "Add {W} or {B}"` for Concealed Courtyard's price (data 2026-12-11).
+
+## 2026-12-21 (latest): Indulging Patrician => Susurian Voidborn, Vault of the Archangel => Rogue's Passage (JD's choice; list change only, not simulated by the engine)
+- **Why:** JD's package: Vault was Indulging Patrician's main enabler, so the two leave together. JD owns both incoming cards; both outgoing were proxies. JD first asked for Cruel Celebrant => Susurian Voidborn; Opus advised against it (Celebrant drains each opponent and is a Lurrus target) and Celebrant stays.
+- **Out => In:** Indulging Patrician => Susurian Voidborn (a 3-mana drain creature for a 3-mana drain creature; neither is a Lurrus target); Vault of the Archangel => Rogue's Passage (a colourless utility land for a colourless utility land).
+- **Opus's view (given before JD chose):** keep both. With Cruel Celebrant gaining 1 per death, Patrician's end-step trigger (each opponent loses 3 if we gained 3 or more) is one of the deck's strongest finishers; Voidborn drains one target opponent for 1 per creature or artifact death.
+- **Job lost:** Patrician's 3-to-each-opponent end-step drain, its 1/4 flying lifelink body; Vault's team deathtouch and lifelink (a defensive and racing tool). Lifelink sources 3 => 1 (Lurrus); life gain now comes from Cruel Celebrant, Susurian Voidborn, Elas il-Kor, Chrome Companion, Foot Headquarters and Lurrus.
+- **Job gained:** a drain that needs no life gain and counts artifacts (Warren Soultrader's Treasures, Chrome Companion); warp {B} as a turn-1 or turn-2 play that returns later; Rogue's Passage gets a reanimated Archon of Cruelty or Grave Titan past blockers. One white card fewer.
+- **Counts:** drains 4 (4); creatures 29 (29); Lurrus targets unchanged (both pairs at mana value 3 or a land); lands 33; Game Changers (2) unchanged.
+- **Checks:** Susurian Voidborn (B) and Rogue's Passage (colourless) are Commander-legal, inside W/B, not Game Changers; both outgoing cards were in the `lurrus` list on origin/main (099307a4).
+- **Ownership:** Susurian Voidborn and Rogue's Passage `have` (JD owns both, 2026-12-21; no printing lines); Indulging Patrician and Vault of the Archangel were `proxy` and leave no record.
+- **Engine facts (after the verdict):** Susurian Voidborn and Rogue's Passage are Full; Indulging Patrician was Partial (body only). No engine sim has run on this change.
+- **KB:** `cardgen find --name NAME --full` for Susurian Voidborn, Cruel Celebrant, Indulging Patrician, Rogue's Passage and Vault of the Archangel (data 2026-12-11).
+
+## 2026-12-21 (later): Marsh Flats => Plains, Godless Shrine => Shineshadow Snarl (JD's choice; list change only, not simulated by the engine)
+- **Why:** JD wants the Bracket 3 decks close to proxy-free. Both lands were proxies with no real copy recorded (Marsh Flats about $35.07, Godless Shrine about $6.46); Shineshadow Snarl costs about $0.29.
+- **Out => In (land for land):** Marsh Flats => Plains; Godless Shrine => Shineshadow Snarl ({W} or {B}; enters untapped if you reveal a Plains or Swamp card; 18 basics).
+- **Job lost:** the fetch's shuffle and 1 life; Godless Shrine's untapped entry for 2 life and its Plains and Swamp types (Isolated Chapel still counts any of the 18 basics; Cabal Coffers counts one Swamp fewer until Urborg).
+- **Counts:** lands 33 (15 nonbasics, 11 Swamp, 7 Plains); {B} sources 26 => 25, {W} 16 unchanged; Game Changers (2) and every non-land count unchanged.
+- **Also considered:** Vault of the Archangel => Rogue's Passage alone; JD kept Vault at first, then made that swap together with Indulging Patrician => Susurian Voidborn (next entry).
+- **Checks:** Shineshadow Snarl is Commander-legal, W/B, not a Game Changer; both outgoing lands were in the `lurrus` list on origin/main (099307a4).
+- **Ownership:** Shineshadow Snarl `proxy`, PROVISIONAL; Marsh Flats and Godless Shrine were `proxy` and leave no record.
+- **Engine facts (after the verdict):** Shineshadow Snarl had a Full record. No engine sim has run on this change.
+- **KB:** `cardgen find --ident WU|UB|WB|WG --text "Add ..."`, `cardgen find --ident WUB --text "{W}, {U}, or {B}"`, `cardgen find --name NAME --full` for each incoming land (data 2026-12-11).
+
+## 2026-12-21: Scrubland => Foot Headquarters (JD's choice; list change only, not simulated by the engine)
+- **Why:** JD wants fewer proxies in the Bracket 3 decks. Scrubland was a `proxy` with no real copy recorded in any deck (a Reserved List card). JD first chose a seventh Plains, then Foot Headquarters.
+- **Out => In:** Scrubland => Foot Headquarters. Slot for slot: land for land, both tap for {W} or {B}.
+- **Job lost:** an untapped dual; its Plains and Swamp types (Marsh Flats now fetches only a Plains or Godless Shrine; Cabal Coffers counts one fewer Swamp until Urborg is out; Isolated Chapel is unaffected because a basic of either type still counts).
+- **Job gained:** 1 life when it enters, toward Indulging Patrician's 3-life check in the same turn.
+- **Counts:** lands 33 (16 nonbasics, 11 Swamp, 6 Plains); {B} sources 26 and {W} sources 16 unchanged; lands that always enter tapped 2 => 3 (Path of Ancestry, Bojuka Bog, Foot Headquarters); Game Changers (Orcish Bowmasters, Tergrid) and every non-land count unchanged.
+- **Checks:** Foot Headquarters is Commander-legal, colour identity W/B (the deck's), not a Game Changer; Scrubland was in the `lurrus` list on origin/main (099307a4).
+- **Ownership:** Foot Headquarters `have` (JD owns a copy, JD 2026-12-21; no printing line yet); Scrubland was `proxy` and leaves no record, so the deck has one proxy fewer (25 => 24).
+- **Engine facts (after the verdict; not a reason for or against):** Foot Headquarters is new to `cards.json` (fetched from Scryfall by `cardgen export`); its record matches Scoured Barrens' field for field (enters tapped, a compiled enter trigger that gains 1 life), and it carries the same `paths_ok` override as the other gain lands (`card_overrides.toml`, section `lurrus-scrubland-2026-12-21`). Status: Full. No engine sim has run on this change.
+- **KB:** `cardgen map`; `cardgen find --name Scrubland --full`; `cardgen find --name "Foot Headquarters" --full` (data 2026-12-11).
 
 ## 2026-12-20: Whip of Erebos => Final Parting (JD's choice after a paired Monte Carlo goldfish; list change only, not simulated by the engine)
 - **Why:** the deck has three tutors (Diabolic Intent, Entomb, Varragoth's boast) and one way to bin a finisher on purpose (Entomb). Final Parting ({3}{B}{B} sorcery: search for two cards, one to hand, the other to the graveyard) is the Entomb + reanimation-spell line in one card: Archon of Cruelty or Grave Titan to the graveyard, Animate Dead or Reanimate to hand. With no finisher wanted it bins a Lurrus target and tutors a lock piece. Whip was the cut: a `proxy` (cut proxies first), the slowest reanimator in the list ({2}{B}{B}, then {2}{B}{B} and {T} each time), and a creature it returns is exiled, not killed, so it never triggers Grave Pact.
