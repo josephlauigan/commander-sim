@@ -178,11 +178,13 @@ fn outpost_siege_and_chandra_repeat_one_card_impulse_is_draw_convention_3() {
 }
 
 #[test]
-fn abbot_bloodbraid_ragavan_and_brainstealer_are_not_draw_per_3c_ruling() {
-    for name in ["Abbot of Keral Keep", "Bloodbraid Elf", "Ragavan, Nimble Pilferer", "Brainstealer Dragon"] {
-        check(name, &[], &["draw"]);
+fn abbot_is_not_draw_but_bloodbraid_ragavan_and_brainstealer_are_draw_convention_3() {
+    // Relabelled 2026-12-22: a one-card enter-trigger impulse is a cantrip (not draw); cascade and cards exiled from an
+    // opponent's library are net card advantage (convention 3), as before 3c.
+    check("Abbot of Keral Keep", &[], &["draw"]);
+    for name in ["Bloodbraid Elf", "Ragavan, Nimble Pilferer", "Brainstealer Dragon"] {
+        check(name, &["draw"], &[]);
     }
-    assert!(assigned("Bloodbraid Elf").route.contains(&RouteReason::NoRole));
 }
 
 #[test]

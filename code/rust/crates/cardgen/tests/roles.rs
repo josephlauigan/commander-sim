@@ -52,6 +52,29 @@ const EXTRA_ORACLE: &str = r###"{"meta":{"schema":1,"bulk_updated_at":"2026-12-1
 {"name":"Peregrin Took","mana_cost":"{2}{G}","cmc":3.0,"type_line":"Legendary Creature — Halfling Citizen","oracle_text":"If one or more tokens would be created under your control, those tokens plus an additional Food token are created instead. (It's an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\")\nSacrifice three Foods: Draw a card.","color_identity":["G"],"keywords":["Food"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"188da0ad-8524-4fb2-915e-1876dc9df89f","power":"2","toughness":"3"},
 {"name":"Loading Zone","mana_cost":"{3}{G}","cmc":4.0,"type_line":"Enchantment","oracle_text":"If one or more counters would be put on a creature, Spacecraft, or Planet you control, twice that many of each of those kinds of counters are put on it instead.\nWarp {G} (You may cast this card from your hand for its warp cost. Exile this enchantment at the beginning of the next end step, then you may cast it from exile on a later turn.)","color_identity":["G"],"keywords":["Warp"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"16156274-8dc0-439c-94c4-e8c89bbb5687"},
 {"name":"Halving Season","mana_cost":"{4}{B}","cmc":5.0,"type_line":"Enchantment","oracle_text":"If an opponent would create one or more tokens, they create half that many of each of those kinds of tokens instead, rounded down.\nIf an opponent would put one or more counters on a permanent or player, they put half that many of each of those kinds of counters on that permanent or player instead, rounded down.","color_identity":["B"],"keywords":[],"layout":"normal","legalities":{"commander":"not_legal"},"oracle_id":"4d4ad5b2-b22d-497f-bd9a-282bf5c33947"}
+,
+{"name":"All Is Dust","mana_cost":"{7}","cmc":7.0,"type_line":"Kindred Sorcery — Eldrazi","oracle_text":"Each player sacrifices all permanents they control that are one or more colors.","color_identity":[],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"14693689-d087-43b6-9c3f-63ab0648fc20"},
+{"name":"Diabolic Edict","mana_cost":"{1}{B}","cmc":2.0,"type_line":"Instant","oracle_text":"Target player sacrifices a creature of their choice.","color_identity":["B"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"058917c1-21ab-488a-9f9c-591c55f3c596"},
+{"name":"Ravenous Tyrannosaurus","mana_cost":"{4}{R}{G}","cmc":6.0,"type_line":"Creature — Dinosaur","oracle_text":"Devour 3 (As this creature enters, you may sacrifice any number of creatures. It enters with three times that many +1/+1 counters on it.)\nWhenever this creature attacks, it deals damage equal to its power to up to one other target creature. Excess damage is dealt to that creature's controller instead.","color_identity":["G","R"],"keywords":["Devour"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"9cfac390-4638-4654-8b50-65c0f0886b18","power":"6","toughness":"6"},
+{"name":"Gravitic Punch","mana_cost":"{3}{R}","cmc":4.0,"type_line":"Sorcery","oracle_text":"Target creature you control deals damage equal to its power to target player.\nJump-start (You may cast this card from your graveyard by discarding a card in addition to paying its other costs. Then exile this card.)","color_identity":["R"],"keywords":["Jump","Jump-start"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"90ea4c57-e0ff-4697-912c-c6e2dc873529"},
+{"name":"Crackle with Power","mana_cost":"{X}{X}{X}{R}{R}","cmc":2.0,"type_line":"Sorcery","oracle_text":"Crackle with Power deals five times X damage to each of up to X targets.","color_identity":["R"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"273f5483-b67e-4dd6-bba8-c0a047fa34d7"},
+{"name":"Ashmouth Hound","mana_cost":"{1}{R}","cmc":2.0,"type_line":"Creature — Elemental Dog","oracle_text":"Whenever this creature blocks or becomes blocked by a creature, this creature deals 1 damage to that creature.","color_identity":["R"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"d40fd63b-f55d-49f6-b4e5-a8d00f22e8e1","power":"2","toughness":"1"},
+{"name":"Descent of the Dragons","mana_cost":"{4}{R}{R}","cmc":6.0,"type_line":"Sorcery","oracle_text":"Destroy any number of target creatures. For each creature destroyed this way, its controller creates a 4/4 red Dragon creature token with flying.","color_identity":["R"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"d32c6f64-c4b0-4451-8986-a0abc1fc2bb3"},
+{"name":"Morningtide's Light","mana_cost":"{3}{W}","cmc":4.0,"type_line":"Sorcery","oracle_text":"Exile any number of target creatures. At the beginning of the next end step, return those cards to the battlefield tapped under their owners' control.\nUntil your next turn, prevent all damage that would be dealt to you.\nExile Morningtide's Light.","color_identity":["W"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"a25bcf65-4417-45e9-a4b1-94e0ea78af63"},
+{"name":"Skinrender","mana_cost":"{2}{B}{B}","cmc":4.0,"type_line":"Creature — Phyrexian Zombie","oracle_text":"When this creature enters, put three -1/-1 counters on target creature.","color_identity":["B"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"c5c225a6-6a5e-4905-9412-dad15ba645b4","power":"3","toughness":"3"},
+{"name":"Plague Belcher","mana_cost":"{2}{B}","cmc":3.0,"type_line":"Creature — Zombie Beast","oracle_text":"Menace\nWhen this creature enters, put two -1/-1 counters on target creature you control.\nWhenever another Zombie you control dies, each opponent loses 1 life.","color_identity":["B"],"keywords":["Menace"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"f086a82d-8dbe-4d02-a076-03789704e9d4","power":"5","toughness":"4"},
+{"name":"Jeska's Will","mana_cost":"{2}{R}","cmc":3.0,"type_line":"Sorcery","oracle_text":"Choose one. If you control a commander as you cast this spell, you may choose both instead.\n• Add {R} for each card in target opponent's hand.\n• Exile the top three cards of your library. You may play them this turn.","color_identity":["R"],"keywords":[],"produced_mana":["R"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"0fd114c4-092b-4e28-b0dc-ef529f3bc73e"},
+{"name":"Abbot of Keral Keep","mana_cost":"{1}{R}","cmc":2.0,"type_line":"Creature — Human Monk","oracle_text":"Prowess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.)\nWhen this creature enters, exile the top card of your library. Until end of turn, you may play that card.","color_identity":["R"],"keywords":["Prowess"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"09be0f69-9c7f-491f-964d-bfbbc2d4251f","power":"2","toughness":"1"},
+{"name":"Cabal Therapy","mana_cost":"{B}","cmc":1.0,"type_line":"Sorcery","oracle_text":"Choose a nonland card name. Target player reveals their hand and discards all cards with that name.\nFlashback—Sacrifice a creature. (You may cast this card from your graveyard for its flashback cost. Then exile it.)","color_identity":["B"],"keywords":["Flashback"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"018107d1-ebf7-4657-bc91-c8374af55cc5"},
+{"name":"Telepathy","mana_cost":"{U}","cmc":1.0,"type_line":"Enchantment","oracle_text":"Your opponents play with their hands revealed.","color_identity":["U"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"d2e647ac-717f-46e6-baa8-6a793e7bdc32"},
+{"name":"Skullcap Snail","mana_cost":"{1}{B}","cmc":2.0,"type_line":"Creature — Fungus Snail","oracle_text":"When this creature enters, target opponent exiles a card from their hand.","color_identity":["B"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"6420e8a0-3ef4-4f95-bb6a-12409eef4d48","power":"1","toughness":"1"},
+{"name":"Ensnaring Bridge","mana_cost":"{3}","cmc":3.0,"type_line":"Artifact","oracle_text":"Creatures with power greater than the number of cards in your hand can't attack.","color_identity":[],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"dade5835-ccaf-45e3-b9a3-46017e0384b3"},
+{"name":"Leyline of the Void","mana_cost":"{2}{B}{B}","cmc":4.0,"type_line":"Enchantment","oracle_text":"If this card is in your opening hand, you may begin the game with it on the battlefield.\nIf a card would be put into an opponent's graveyard from anywhere, exile it instead.","color_identity":["B"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"f4e32fc1-1b8d-441e-8e76-71f19f98e925"},
+{"name":"Treasure Cruise","mana_cost":"{7}{U}","cmc":8.0,"type_line":"Sorcery","oracle_text":"Delve (Each card you exile from your graveyard while casting this spell pays for {1}.)\nDraw three cards.","color_identity":["U"],"keywords":["Delve"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"5b6bdf5a-2742-4851-92cd-a857a3852836"},
+{"name":"Zombie Master","mana_cost":"{1}{B}{B}","cmc":3.0,"type_line":"Creature — Zombie","oracle_text":"Other Zombie creatures have swampwalk. (They can't be blocked as long as defending player controls a Swamp.)\nOther Zombies have \"{B}: Regenerate this permanent.\"","color_identity":["B"],"keywords":["Regenerate"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"5446c92f-ff22-4e9b-a2f6-e64c8560c1e0","power":"2","toughness":"3"},
+{"name":"Bog Wraith","mana_cost":"{3}{B}","cmc":4.0,"type_line":"Creature — Wraith","oracle_text":"Swampwalk (This creature can't be blocked as long as defending player controls a Swamp.)","color_identity":["B"],"keywords":["Landwalk","Swampwalk"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"508248d1-09a4-4e41-a4c9-286618e5061e","power":"3","toughness":"3"},
+{"name":"Duelist's Heritage","mana_cost":"{2}{W}","cmc":3.0,"type_line":"Enchantment","oracle_text":"Whenever one or more creatures attack, you may have target attacking creature gain double strike until end of turn.","color_identity":["W"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"5cdc4654-b8c5-4599-a1d2-9e9d5f6509cb"},
+{"name":"Boros Swiftblade","mana_cost":"{R}{W}","cmc":2.0,"type_line":"Creature — Human Soldier","oracle_text":"Double strike","color_identity":["R","W"],"keywords":["Double strike"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"377e4dad-866b-4e02-8c10-072bf7f000be","power":"1","toughness":"2"}
 ]}"###;
 fn extra_index() -> Index {
     let dir = std::env::temp_dir().join(format!("roles-extra-oracle-{}", std::process::id()));
@@ -110,6 +133,17 @@ fn every_rule_has_real_positive_and_decoy_oracle_text() {
         ("bounce-land", "Simic Growth Chamber", "Coral Atoll"),
         ("token-double", "Doubling Season", "Peregrin Took"),
         ("counter-double", "Loading Zone", "Halving Season"),
+        ("mass-sacrifice", "All Is Dust", "Diabolic Edict"),
+        ("bite", "Ravenous Tyrannosaurus", "Gravitic Punch"),
+        ("targeted-damage", "Crackle with Power", "Ashmouth Hound"),
+        ("multi-target", "Descent of the Dragons", "Morningtide's Light"),
+        ("minus-counters", "Skinrender", "Plague Belcher"),
+        ("impulse", "Jeska's Will", "Abbot of Keral Keep"),
+        ("reveal-discard", "Cabal Therapy", "Telepathy"),
+        ("hand-exile", "Skullcap Snail", "Ensnaring Bridge"),
+        ("graveyard-exile", "Leyline of the Void", "Treasure Cruise"),
+        ("landwalk-grant", "Zombie Master", "Bog Wraith"),
+        ("double-strike-grant", "Duelist's Heritage", "Boros Swiftblade"),
     ];
     let i = index();
     let extra = extra_index();
@@ -543,7 +577,10 @@ fn certainty_audit_secondary_effects_have_real_positive_and_negative_text() {
         ("Bloodcrazed Paladin", "counters", false),
         ("Pearl-Ear, Imperial Advisor", "ramp", true),
         ("Moltensteel Dragon", "ramp", false),
-        ("Minamo's Meddling", "discard", true),
+        // 3c: "reveals their hand, then discards each card with the same name as a card spliced onto that spell" is a
+        // splice rider, not a main or repeatable effect, so it gives no discard (roles_gold.toml labelling rule: incidental
+        // effects do not count; the blind 3c gold label for Minamo's Meddling is `counter` only).
+        ("Minamo's Meddling", "discard", false),
         ("Wild Guess", "discard", false),
         ("Render Silent", "stax", true),
         ("Decree of Pain", "stax", false),
@@ -757,7 +794,9 @@ fn round_three_precision_audit_regressions() {
         ("Cybernetica Datasmith", &["draw", "tokens"]),
         ("Adéwalé, Breaker of Chains", &["recursion", "selection"]),
         ("Inspiring Paladin", &["anthem"]),
-        ("Parallax Nexus", &[]),
+        // 3c: its fade-counter activation makes an opponent exile a card from their hand, read by the hand-exile rule as
+        // hand disruption (a discard, the 3c gold label); the fade counters are still not `counters`.
+        ("Parallax Nexus", &["discard"]),
         ("Tymaret, the Murder King", &["drain", "recursion", "sac-outlet"]),
         ("Celestial Mantle", &["lifegain"]),
         ("Fire Shrine Keeper", &["removal"]),
@@ -985,8 +1024,10 @@ fn ignore_prefixes_do_not_read_later_sentences() {
         concat!("Choose a nonland card name. Target player reveals their hand and discards all cards with that name."),
         &[],
     );
-    assert!(a.route.contains(&roles::RouteReason::NoRole), "{a:?}");
-    assert!(a.route.contains(&roles::RouteReason::UnknownLine), "{a:?}");
+    // 3c: Cabal Therapy's second sentence is now read by the reveal-discard rule (the roles_gold.toml definition: discard
+    // makes opponents discard; 3a gold labels it `discard`), so it no longer routes as an unread line.
+    assert_eq!(a.roles, ["discard"], "{a:?}");
+    assert_eq!(a.evidence["discard"].rule, "reveal-discard", "{a:?}");
     let a = round5_synthetic(
         "Instant",
         concat!(

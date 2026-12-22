@@ -5832,74 +5832,74 @@ note = "'Target creature you control deals damage equal to its power to each oth
 [[card]]
 name = "Stolen Strategy"
 oracle_id = "6807167a-e290-4259-940e-3cbbfa75d0a1"
-roles = []
-primary = ""
+roles = ["draw"]
+primary = "draw"
 source = "new-3c"
-not_roles = ["draw"]
-note = "'exile the top card of each opponent's library. Until end of turn, you may cast spells from among those exiled cards' uses opponents' libraries, not yours: not draw by definition (net cards from your own resources), and none of the other 25 roles."
+not_roles = []
+note = "'exile the top card of each opponent's library. Until end of turn, you may cast spells from among those exiled cards' uses opponents' libraries, not yours: not draw by definition (net cards from your own resources), and none of the other 25 roles. [relabelled 2026-12-22: convention 3 counts cascade/discover/opponent-library impulse as net card advantage, so this card is now draw.]"
 
 [[card]]
 name = "Cunning Rhetoric"
 oracle_id = "e7eb7ac8-08ab-419b-8508-987afd0bb93b"
-roles = []
-primary = ""
+roles = ["draw"]
+primary = "draw"
 source = "new-3c"
-not_roles = ["draw"]
-note = "'exile the top card of that player's library. You may play that card' takes a card from an attacker's library when they attack you: not draw (it is not your library) and not stax."
+not_roles = []
+note = "'exile the top card of that player's library. You may play that card' takes a card from an attacker's library when they attack you: not draw (it is not your library) and not stax. [relabelled 2026-12-22: convention 3 counts cascade/discover/opponent-library impulse as net card advantage, so this card is now draw.]"
 
 [[card]]
 name = "Inside Information"
 oracle_id = "66961bcb-f588-47a7-b3f3-12f4ac674477"
-roles = []
-primary = ""
+roles = ["draw"]
+primary = "draw"
 source = "new-3c"
-not_roles = ["draw"]
-note = "'Exile the top X cards of target opponent's library. You may play those cards this turn' (paying life) takes cards from an opponent's library: not draw by definition, no other role."
+not_roles = []
+note = "'Exile the top X cards of target opponent's library. You may play those cards this turn' (paying life) takes cards from an opponent's library: not draw by definition, no other role. [relabelled 2026-12-22: convention 3 counts cascade/discover/opponent-library impulse as net card advantage, so this card is now draw.]"
 
 [[card]]
 name = "Robber of the Rich"
 oracle_id = "4df0d381-fc05-4d30-9307-48963aa2ecfd"
-roles = []
-primary = ""
+roles = ["draw"]
+primary = "draw"
 source = "new-3c"
-not_roles = ["draw"]
-note = "'exile the top card of their library ... you may cast that card' is a conditional steal from the defending player's library: not draw; reach and haste are printed keywords."
+not_roles = []
+note = "'exile the top card of their library ... you may cast that card' is a conditional steal from the defending player's library: not draw; reach and haste are printed keywords. [relabelled 2026-12-22: convention 3 counts cascade/discover/opponent-library impulse as net card advantage, so this card is now draw.]"
 
 [[card]]
 name = "Bloodbraid Elf"
 oracle_id = "3f0c9466-5ab9-4205-a84f-b4b27b5a678e"
-roles = []
-primary = ""
+roles = ["draw"]
+primary = "draw"
 source = "new-3c"
-not_roles = ["draw"]
-note = "'Cascade' casts one free spell from your library when cast: cascade is not impulse draw (not draw, per the brief's bait rule); haste is printed."
+not_roles = []
+note = "'Cascade' casts one free spell from your library when cast: cascade is not impulse draw (not draw, per the brief's bait rule); haste is printed. [relabelled 2026-12-22: convention 3 counts cascade/discover/opponent-library impulse as net card advantage, so this card is now draw.]"
 
 [[card]]
 name = "Shardless Agent"
 oracle_id = "2afbaa9a-c171-4a8b-90f3-5250d8498356"
-roles = []
-primary = ""
+roles = ["draw"]
+primary = "draw"
 source = "new-3c"
-not_roles = ["draw"]
-note = "'Cascade' casts one free spell from your library when cast: cascade is not impulse draw."
+not_roles = []
+note = "'Cascade' casts one free spell from your library when cast: cascade is not impulse draw. [relabelled 2026-12-22: convention 3 counts cascade/discover/opponent-library impulse as net card advantage, so this card is now draw.]"
 
 [[card]]
 name = "Maelstrom Wanderer"
 oracle_id = "ad9b7fbc-61c8-43ee-a65c-99206fd1e4df"
-roles = []
-primary = ""
+roles = ["draw"]
+primary = "draw"
 source = "new-3c"
-not_roles = ["draw", "anthem"]
-note = "'Cascade, cascade' casts free spells from your library when cast: not draw; 'Creatures you control have haste' is a team-wide haste grant, which is not anthem (clause C8)."
+not_roles = ["anthem"]
+note = "'Cascade, cascade' casts free spells from your library when cast: not draw; 'Creatures you control have haste' is a team-wide haste grant, which is not anthem (clause C8). [relabelled 2026-12-22: convention 3 counts cascade/discover/opponent-library impulse as net card advantage, so this card is now draw.]"
 
 [[card]]
 name = "Chimil, the Inner Sun"
 oracle_id = "119d9671-61ba-4629-89b1-f94bdec5cb74"
-roles = []
-primary = ""
+roles = ["draw"]
+primary = "draw"
 source = "new-3c"
-not_roles = ["draw", "counter", "protection"]
-note = "'At the beginning of your end step, discover 5' casts a free spell from your library: discover is not impulse draw; 'Spells you control can't be countered' is neither counter nor protection (convention 17)."
+not_roles = ["counter", "protection"]
+note = "'At the beginning of your end step, discover 5' casts a free spell from your library: discover is not impulse draw; 'Spells you control can't be countered' is neither counter nor protection (convention 17). [relabelled 2026-12-22: convention 3 counts cascade/discover/opponent-library impulse as net card advantage, so this card is now draw.]"
 
 [[card]]
 name = "Languish"
