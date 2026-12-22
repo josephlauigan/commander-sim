@@ -564,6 +564,13 @@ pub const RULES: &[Rule] = &[
         negative: r"until end of turn.*gain control|gain control.*until end of turn",
         id: "single-removal",
     },
+    // A fight is removal when the fighter takes on a creature that is not yours (the accept check reads the object).
+    Rule {
+        role: "removal",
+        pattern: r"\bfights? (?:up to one )?(?:another |other )?target\b|\bfights the creature you don't control",
+        negative: r"",
+        id: "fight",
+    },
     Rule {
         role: "blink",
         pattern: concat!(
@@ -1845,6 +1852,10 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
         }
         "removal" => {
             let s = s.split(", where x is ").next().unwrap_or(s);
+            // A fight takes on a creature that is not yours; "fights another target creature you control" is not removal.
+            if r.id == "fight" {
+                return !s.split("fights ").nth(1).unwrap_or("").contains("you control");
+            }
             if s.contains("exile")
                 && has(s, &["you own", "you control"])
                 && has(full, &["return", "put both"])
@@ -2241,6 +2252,10 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
             }
             if s.contains("proliferate") {
                 return true;
+            }
+            // A +1/+1 counter on the creature about to fight serves the fight: a rider on the spell, like a pump.
+            if spell && grammar!(r"\bfights\b", full) {
+                return false;
             }
             if s.contains("amass") || creates(s, "map") {
                 return repeat && !self_sac && !spell;
