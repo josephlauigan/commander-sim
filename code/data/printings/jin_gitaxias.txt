@@ -10,7 +10,6 @@
 1 Karn Liberated (2xm) 333
 1 Karn, Legacy Reforged (mb2) 255
 1 Karn, Scion of Urza (dom) 1
-1 Kuldotha Forgemaster (som) 169
 1 Lightning Greaves (sld) 1662
 1 Lotus Petal (p30m) 2
 1 Mana Vault (4ed) 334

@@ -673,6 +673,7 @@ proxy = [
 missing = []
 
 [deck.jin_gitaxias]
+# 2026-12-21 (JD, Kuldotha Forgemaster => Snap in the Jin deck; list change only, not simulated): Kuldotha Forgemaster (`proxy`) leaves with no spare record (its printing line goes too); Snap is `proxy`, PROVISIONAL (JD has not said whether he owns it; move it to `have` if he does; no printing line). Proxy 39 => 39, have 41.
 # 2026-12-21 (JD, Coalition Relic => Urza, Lord High Artificer in the Jin deck; list change only, not simulated): Coalition Relic (`proxy`) leaves with no spare record; Urza, Lord High Artificer is `have`: JD's own copy, a spare with no deck since it left the Tymna/Thrasios list on 2026-12-05 (printing `(fca) 5`, from that note). Proxy 40 => 39, have 40 => 41.
 # 2026-12-21 (JD): the deck key `karn_reforged` is now `jin_gitaxias` (a rename: the table `[deck.karn_reforged]` is `[deck.jin_gitaxias]`; no card or status changes).
 # 2026-12-20 (JD, Transmute Artifact => Muddle the Mixture in the Jin deck, after a goldfish; list change only, not simulated by the engine; evidence in the guide and FINDINGS): Transmute Artifact (`proxy`) leaves with no spare record; Muddle the Mixture is `proxy`, PROVISIONAL (JD does not have it yet; move it to `have` when he does; no printing line for a new card). Proxy 40 => 40, have 40.
@@ -738,7 +739,6 @@ proxy = [
   "Force of Will",
   "Isochron Scepter",
   "Jin-Gitaxias, Progress Tyrant",
-  "Kuldotha Forgemaster",
   "Mana Drain",
   "Mind Stone",
   "Mox Diamond",
@@ -756,6 +756,7 @@ proxy = [
   "Seat of the Synod",
   "Shark Typhoon",
   "Skullclamp",
+  "Snap",
   "Solemn Simulacrum",
   "Staff of Domination",
   "Stroke of Genius",

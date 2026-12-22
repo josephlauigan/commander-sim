@@ -6,7 +6,7 @@
   "commanders": [
     "Jin-Gitaxias, Progress Tyrant"
   ],
-  "request_sha256": "ce657d5fb7c11f8a1f31742ac6b5a5445491a513c771736e69e7d9f42ac3bcea",
+  "request_sha256": "2a858f4fabb9c9346737bcd8760a52d0ddf2ff5312ac10bf5b5f2aa8ca9e5699",
   "identity": "U",
   "included": [
     {
@@ -1742,6 +1742,36 @@
       "popularity": 5212,
       "missing": [
         "Drafna, Founder of Lat-Nam"
+      ]
+    },
+    {
+      "id": "141-802",
+      "cards": [
+        {
+          "name": "Snap",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Naru Meha, Master Wizard",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana lands you control can produce",
+        "Infinite untap of lands you control"
+      ],
+      "requires": [],
+      "prerequisites": "There is a creature on the battlefield. You control two lands that collectively tap for enough to cast Naru Meha.",
+      "mana": "{3}{U}{U}{U}",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 5171,
+      "missing": [
+        "Naru Meha, Master Wizard"
       ]
     },
     {
