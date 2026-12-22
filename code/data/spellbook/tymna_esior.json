@@ -1,13 +1,13 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-21",
+  "fetched": "2026-12-22",
   "deck": "tymna_esior",
   "commanders": [
     "Tymna the Weaver",
     "Esior, Wardwing Familiar"
   ],
-  "request_sha256": "b70bb3e410522af7fef2e7ee24479d18cbc25552b2c709812f1d9e93755bb245",
+  "request_sha256": "e6b139a81f3834a2973bb2e8846d8583a45b4e8ab3344e7e29ee85203ec78738",
   "identity": "WUB",
   "included": [
     {
@@ -32,7 +32,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1682
+      "popularity": 1681
     },
     {
       "id": "2517-5299",
@@ -56,7 +56,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1630
+      "popularity": 1632
     }
   ],
   "included_by_changing_commanders": [],
@@ -87,7 +87,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 384785,
+      "popularity": 385313,
       "missing": [
         "Hullbreaker Horror"
       ]
@@ -118,7 +118,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 81837,
+      "popularity": 81930,
       "missing": [
         "Hullbreaker Horror"
       ]
@@ -145,45 +145,9 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 58207,
+      "popularity": 58265,
       "missing": [
         "Felidar Guardian"
-      ]
-    },
-    {
-      "id": "1170-4761-5034",
-      "cards": [
-        {
-          "name": "Teferi, Time Raveler",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Displacer Kitten",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Sol Ring",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw",
-        "Near-infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 47623,
-      "missing": [
-        "Displacer Kitten"
       ]
     },
     {
@@ -210,45 +174,9 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 39242,
+      "popularity": 39281,
       "missing": [
         "Tidespout Tyrant"
-      ]
-    },
-    {
-      "id": "1170-2364-4761",
-      "cards": [
-        {
-          "name": "Teferi, Time Raveler",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Displacer Kitten",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mana Vault",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw",
-        "Near-infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 27936,
-      "missing": [
-        "Displacer Kitten"
       ]
     },
     {
@@ -275,7 +203,7 @@
       "mana": "{12}{W}{W}{U}",
       "bracket": "P",
       "legal": true,
-      "popularity": 27007,
+      "popularity": 27048,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -311,7 +239,7 @@
       "mana": "{4}{W}{W} plus enough mana to pay for command tax, if applicable",
       "bracket": "S",
       "legal": true,
-      "popularity": 17965,
+      "popularity": 17983,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
       ]
@@ -340,7 +268,7 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 14163,
+      "popularity": 14165,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -372,7 +300,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 13794,
+      "popularity": 13810,
       "missing": [
         "Walking Ballista"
       ]
@@ -402,7 +330,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 12015,
+      "popularity": 12007,
       "missing": [
         "Secret Arcade // Dusty Parlor"
       ]
@@ -429,7 +357,7 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 10590,
+      "popularity": 10621,
       "missing": [
         "Icewind Stalwart"
       ]
@@ -458,7 +386,7 @@
       "mana": "{13}{W}{W}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 10393,
+      "popularity": 10416,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -487,7 +415,7 @@
       "mana": "{3}{B}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 8473,
+      "popularity": 8494,
       "missing": [
         "Ad Nauseam"
       ]
@@ -516,7 +444,7 @@
       "mana": "{1}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 8257,
+      "popularity": 8262,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
       ]
@@ -545,7 +473,7 @@
       "mana": "{12}{W}{W}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 8107,
+      "popularity": 8123,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -575,36 +503,9 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 4949,
+      "popularity": 4950,
       "missing": [
         "Enchanted Evening"
-      ]
-    },
-    {
-      "id": "3903-4761",
-      "cards": [
-        {
-          "name": "Teferi, Time Raveler",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Knowledge Pool",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 4421,
-      "missing": [
-        "Knowledge Pool"
       ]
     },
     {
@@ -656,7 +557,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 3651,
+      "popularity": 3658,
       "missing": [
         "Felidar Guardian"
       ]
@@ -683,7 +584,7 @@
       "mana": "{2}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 3466,
+      "popularity": 3470,
       "missing": [
         "Touch the Spirit Realm"
       ]
@@ -712,7 +613,7 @@
       "mana": "{2}{W} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 2174,
+      "popularity": 2175,
       "missing": [
         "Zethi, Arcane Blademaster"
       ]
@@ -744,7 +645,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 2165,
+      "popularity": 2166,
       "missing": [
         "Triskelion"
       ]
@@ -771,36 +672,9 @@
       "mana": "{2}{W}{U}{U}",
       "bracket": "E",
       "legal": true,
-      "popularity": 2072,
+      "popularity": 2068,
       "missing": [
         "Naru Meha, Master Wizard"
-      ]
-    },
-    {
-      "id": "1725-4761",
-      "cards": [
-        {
-          "name": "Teferi, Time Raveler",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Omen Machine",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 2035,
-      "missing": [
-        "Omen Machine"
       ]
     },
     {
@@ -825,7 +699,7 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1918,
+      "popularity": 1923,
       "missing": [
         "Felidar Guardian"
       ]
@@ -858,7 +732,7 @@
       "mana": "{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1724,
+      "popularity": 1723,
       "missing": [
         "Lumbering Battlement"
       ]
@@ -887,7 +761,7 @@
       "mana": "{2}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 1563,
+      "popularity": 1566,
       "missing": [
         "Demonic Pact"
       ]
@@ -914,7 +788,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 1556,
+      "popularity": 1554,
       "missing": [
         "Enchanted Evening"
       ]
@@ -943,7 +817,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1515,
+      "popularity": 1514,
       "missing": [
         "Spellbinder"
       ]
@@ -972,7 +846,7 @@
       "mana": "{2}",
       "bracket": "S",
       "legal": true,
-      "popularity": 1051,
+      "popularity": 1053,
       "missing": [
         "Demonic Pact"
       ]
@@ -1007,7 +881,7 @@
       "mana": "{4}{W}{B}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 977,
+      "popularity": 981,
       "missing": [
         "Lethal Vapors"
       ]
@@ -1034,7 +908,7 @@
       "mana": "{4}{W}{W}{W}",
       "bracket": "R",
       "legal": true,
-      "popularity": 813,
+      "popularity": 812,
       "missing": [
         "Balancing Act"
       ]
@@ -1063,7 +937,7 @@
       "mana": "{3}{U}{W} each turn",
       "bracket": "R",
       "legal": true,
-      "popularity": 700,
+      "popularity": 699,
       "missing": [
         "Second Chance"
       ]
@@ -1090,7 +964,7 @@
       "mana": "{1}{W}{W}",
       "bracket": "S",
       "legal": true,
-      "popularity": 635,
+      "popularity": 637,
       "missing": [
         "Out of Time"
       ]
@@ -1119,7 +993,7 @@
       "mana": "{1}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 580,
+      "popularity": 583,
       "missing": [
         "Kederekt Leviathan"
       ]
@@ -1148,7 +1022,7 @@
       "mana": "{2}",
       "bracket": "S",
       "legal": true,
-      "popularity": 567,
+      "popularity": 582,
       "missing": [
         "Kobayashi Maru Scenario"
       ]
@@ -1239,7 +1113,7 @@
       "mana": "{2}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 417,
+      "popularity": 424,
       "missing": [
         "Kobayashi Maru Scenario"
       ]
@@ -1266,7 +1140,7 @@
       "mana": "{1}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 344,
+      "popularity": 343,
       "missing": [
         "Journey to Nowhere"
       ]
@@ -1326,7 +1200,7 @@
       "mana": "{1}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 130,
+      "popularity": 128,
       "missing": [
         "Mirror-Mad Phantasm"
       ]
@@ -1410,7 +1284,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 108,
+      "popularity": 109,
       "missing": [
         "Wispweaver Angel"
       ]
