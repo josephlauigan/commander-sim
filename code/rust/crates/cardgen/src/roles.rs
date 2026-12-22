@@ -482,6 +482,7 @@ pub struct Rule {
     pub negative: &'static str,
     pub id: &'static str,
 }
+const NAME_TUTOR: &str = r"reveal cards from the top of your library until you reveal a card with (?:that|the chosen) name";
 pub const RULES: &[Rule] = &[
     Rule {
         role: "finisher",
@@ -517,6 +518,8 @@ pub const RULES: &[Rule] = &[
         id: "fixing",
     },
     Rule { role: "tutor", pattern: r"search your library|\btransmute\b", negative: r"", id: "library-search" },
+    // Naming a card and revealing your library down to it finds that card (Demonic Consultation, Spoils of the Vault).
+    Rule { role: "tutor", pattern: NAME_TUTOR, negative: r"", id: "name-tutor" },
     Rule {
         role: "counter",
         pattern: concat!(
@@ -1783,7 +1786,7 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                             && (colours >= 1 || grammar!(r"\badd \{[wubrg]\}", &c.text.to_lowercase())))
         }
         "tutor" => {
-            if s.starts_with("transmute") {
+            if s.starts_with("transmute") || r.id == "name-tutor" {
                 return true;
             }
             let q = s.split("search your library").nth(1).unwrap_or("").split([',', '.']).next().unwrap_or("");
@@ -1969,7 +1972,7 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                 }
                 return true;
             }
-            if s.contains("search your library") {
+            if s.contains("search your library") || grammar!(NAME_TUTOR, s) {
                 return false;
             }
             if s.contains("repeat this process") && s.contains("into your hand") {
