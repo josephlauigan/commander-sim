@@ -686,6 +686,8 @@ proxy = [
 missing = []
 
 [deck.jin_gitaxias]
+# 2026-12-21 (JD, Kuldotha Forgemaster => Snap in the Jin deck; list change only, not simulated): Kuldotha Forgemaster (`proxy`) leaves with no spare record (its printing line goes too); Snap is `have` (JD, 2026-12-21: he owns it; no printing line yet). Proxy 39 => 38, have 41 => 42.
+# 2026-12-21 (JD, Coalition Relic => Urza, Lord High Artificer in the Jin deck; list change only, not simulated): Coalition Relic (`proxy`) leaves with no spare record; Urza, Lord High Artificer is `have`: JD's own copy, a spare with no deck since it left the Tymna/Thrasios list on 2026-12-05 (printing `(fca) 5`, from that note). Proxy 40 => 39, have 40 => 41.
 # 2026-12-21 (JD): the deck key `karn_reforged` is now `jin_gitaxias` (a rename: the table `[deck.karn_reforged]` is `[deck.jin_gitaxias]`; no card or status changes).
 # 2026-12-20 (JD, Transmute Artifact => Muddle the Mixture in the Jin deck, after a goldfish; list change only, not simulated by the engine; evidence in the guide and FINDINGS): Transmute Artifact (`proxy`) leaves with no spare record; Muddle the Mixture is `proxy`, PROVISIONAL (JD does not have it yet; move it to `have` when he does; no printing line for a new card). Proxy 40 => 40, have 40.
 # 2026-12-20 (JD, land swaps after the Jin rebuild; list change only, not simulated by the engine; goldfish evidence in the guide and FINDINGS): Command Beacon => Tolaria West, Cavern of Souls => Seat of the Synod, Buried Ruin, Mishra's Workshop and Inventors' Fair => Island (three Islands, basics, never recorded). The five cards out are `proxy` and leave with no spare record; Tolaria West and Seat of the Synod are `proxy`, PROVISIONAL (JD does not have them yet; move one to `have` when he does; no printing lines for new cards). Proxy 43 => 40, have 40.
@@ -716,6 +718,7 @@ have = [
   "Sapphire Medallion",
   "Sculpting Steel",
   "Sensei's Divining Top",
+  "Snap",
   { card = "Sol Ring", copies = 5 },
   "Steel Hellkite",
   "Sword of Feast and Famine",
@@ -732,6 +735,7 @@ have = [
   "Urza's Power Plant",
   "Urza's Saga",
   "Urza's Tower",
+  "Urza, Lord High Artificer",
   "Voltaic Key",
   "Walking Ballista",
   "War Room",
@@ -740,7 +744,6 @@ have = [
 proxy = [
   "Academy Ruins",
   "Arcane Signet",
-  "Coalition Relic",
   "Cyclonic Rift",
   "Dramatic Reversal",
   "Endless Atlas",
@@ -750,7 +753,6 @@ proxy = [
   "Force of Will",
   "Isochron Scepter",
   "Jin-Gitaxias, Progress Tyrant",
-  "Kuldotha Forgemaster",
   "Mana Drain",
   "Mind Stone",
   "Mox Diamond",

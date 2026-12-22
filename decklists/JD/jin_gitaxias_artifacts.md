@@ -1,6 +1,6 @@
 # Jin-Gitaxias, Progress Tyrant — Artifact Ramp and Infinite Mana (Bracket 4)
 
-A blue artifact deck built on Jin-Gitaxias, Progress Tyrant: nine tutors, fast mana and cost reducers assemble an infinite colourless-mana line (Rings of Brighthearth, Power Artifact or Isochron Scepter) and a mana sink ends the game the same turn; a midrange artifact board and a spare-mana draw engine keep the deck busy when the combo stalls.
+A blue artifact deck built on Jin-Gitaxias, Progress Tyrant: eight tutors, fast mana and cost reducers assemble an infinite colourless-mana line (Rings of Brighthearth, Power Artifact or Isochron Scepter) and a mana sink ends the game the same turn; a midrange artifact board and a spare-mana draw engine keep the deck busy when the combo stalls.
 
 *Rebuilt on 2026-12-20 from the Karn, Legacy Reforged list (the deck key was `karn_reforged` and this file was `karn_reforged_ramp.md` until 2026-12-21, when both were renamed to `jin_gitaxias` and `jin_gitaxias_artifacts.md`; `--deck karn_reforged` is now refused). Karn, Legacy Reforged is now one of the 99.*
 
@@ -16,7 +16,7 @@ A blue artifact deck built on Jin-Gitaxias, Progress Tyrant: nine tutors, fast m
 > - **Bracket:** 4 (as registered; to be re-evaluated, see "Bracket and Rule 0"), against Tiers 4 and 5. Ten Game Changers under Wizards' 2026-12-14 list: Ancient Tomb, Grim Monolith, Mana Vault, Mox Diamond, Mox Opal, Cyclonic Rift, Force of Will, Mystical Tutor, Mana Drain, The One Ring. Three two-card infinite colourless-mana lines.
 > - **The plan:**
 >   - **Ramp hard, turns 1-5:** 17 mana pieces and cost reducers, the Urza lands and Ancient Tomb. Sapphire Medallion takes {1} off Jin and the blue spells with generic mana in their cost.
->   - **Assemble infinite mana:** nine tutors, Urza's Saga and the transmutes of Tolaria West and Muddle the Mixture find the pieces; Jin copies the first tutor you cast each turn, so Fabricate finds two cards.
+>   - **Assemble infinite mana:** eight tutors, Urza's Saga and the transmutes of Tolaria West and Muddle the Mixture find the pieces; Jin copies the first tutor you cast each turn, so Fabricate finds two cards.
 >   - **Win the same turn:** spend the mana on Walking Ballista, Rocket Launcher, Stroke of Genius or Staff of Domination draws; Jin's counter, Force of Will, Pact of Negation and Mana Drain protect the turn.
 >   - **If the combo stalls, beat down:** Wurmcoil Engine, Myr Battlesphere, Blightsteel Colossus, Steel Hellkite and the equipment.
 >   - **Never waste a turn:** Endless Atlas, Retrofitter Foundry, Shark Typhoon, Skullclamp, Sensei's Divining Top, Mystic Forge and The One Ring turn spare mana into cards or bodies.
@@ -48,7 +48,7 @@ A blue artifact deck built on Jin-Gitaxias, Progress Tyrant: nine tutors, fast m
   - **Walking Ballista** ({X}{X}; {4}: a counter; remove a counter: 1 damage to any target) turns any amount of mana into damage at instant speed.
   - **Rocket Launcher** ({4}; {2}: 1 damage to any target; destroy it at the beginning of the next end step; activate only if you have controlled it continuously since the beginning of your most recent turn): cast it a turn early, or search for it with the artifact tutors; it needs no blue mana.
   - **Stroke of Genius** ({X}{2}{U}, instant): target player draws X cards. With infinite mana, an opponent draws their library out, and Jin copies it for a second target; one more cast the same turn is not copied.
-- **Tutors (9).** Fabricate, Whir of Invention, Reshape, Tezzeret the Seeker, Tezzeret, Cruel Captain, Mystical Tutor, Kuldotha Forgemaster, Trinket Mage and Tribute Mage; Urza's Saga, Tolaria West and Muddle the Mixture are three more.
+- **Tutors (8).** Fabricate, Whir of Invention, Reshape, Tezzeret the Seeker, Tezzeret, Cruel Captain, Mystical Tutor, Trinket Mage and Tribute Mage; Urza's Saga, Tolaria West and Muddle the Mixture are three more.
   - **Fabricate** ({2}{U} sorcery): any artifact card to hand.
   - **Whir of Invention** ({X}{U}{U}{U} instant, improvise): an artifact card with mana value X or less onto the battlefield; your artifacts can pay part of it.
   - **Reshape** ({X}{U}{U} sorcery): sacrifice an artifact as an additional cost; an artifact card with mana value X or less onto the battlefield.
@@ -56,17 +56,17 @@ A blue artifact deck built on Jin-Gitaxias, Progress Tyrant: nine tutors, fast m
   - **Tezzeret, Cruel Captain** ({3}, loyalty 4): -3 fetches an artifact card with mana value 1 or less to hand (Sol Ring, Mana Vault, Mox Opal, Mox Diamond, Lotus Petal, Voltaic Key, Sensei's Divining Top, Skullclamp, Retrofitter Foundry, Everflowing Chalice, Walking Ballista); 0 untaps a target artifact or creature.
   - **Trinket Mage** ({2}{U}): an artifact card with mana value 1 or less to hand. **Tribute Mage** ({2}{U}): an artifact card with mana value 2 to hand (Grim Monolith, Isochron Scepter, Umezawa's Jitte, Lightning Greaves, the 2-mana rocks, Galvanic Key, Endless Atlas, Etherium Sculptor).
   - **Mystical Tutor** ({U}, instant): an instant or sorcery card on top of the library (Dramatic Reversal, Stroke of Genius, Force of Will, Reshape).
-  - **Kuldotha Forgemaster** ({5}): {T}, sacrifice three artifacts: an artifact card onto the battlefield.
   - **Tolaria West** (land, enters tapped, {T}: {U}; transmute {1}{U}{U}, discard it, sorcery speed): a card with mana value 0 to hand: Mox Opal, Mox Diamond, Lotus Petal, Pact of Negation, Everflowing Chalice, Walking Ballista (the library holds it at mana value 0), Ancient Tomb, Urza's Saga or an Urza land. It is a land early and a tutor late, and the transmute is an ability, not a spell, so Jin does not copy it (rules memory, unchecked).
   - **Muddle the Mixture** ({U}{U} instant): counter target instant or sorcery spell; or transmute it ({1}{U}{U}, discard it, sorcery speed): a card with mana value 2 to hand, both halves of two infinite lines (Isochron Scepter or Dramatic Reversal, Power Artifact or Grim Monolith) or any of Arcane Signet, Endless Atlas, Etherium Sculptor, Fellwar Stone, Galvanic Key, Lightning Greaves, Mind Stone, Reshape, Sapphire Medallion, Thought Vessel, Umezawa's Jitte, Cyclonic Rift and Mana Drain. The transmute is an ability, so Jin does not copy it; a cast Muddle is an instant and he copies it (rules memory, unchecked).
-- **Mana and cost reducers (17).** Sol Ring, Mana Vault, Thran Dynamo, Mox Opal, Mox Diamond, Lotus Petal, Fellwar Stone, Karn, Legacy Reforged, Etherium Sculptor, Foundry Inspector, Solemn Simulacrum, Unwinding Clock, Arcane Signet, Coalition Relic, Mind Stone, Thought Vessel and Sapphire Medallion; Basalt Monolith, Grim Monolith and Everflowing Chalice are in the combo package.
+- **Mana and cost reducers (17).** Sol Ring, Mana Vault, Thran Dynamo, Mox Opal, Mox Diamond, Lotus Petal, Fellwar Stone, Karn, Legacy Reforged, Etherium Sculptor, Foundry Inspector, Solemn Simulacrum, Unwinding Clock, Arcane Signet, Urza, Lord High Artificer, Mind Stone, Thought Vessel and Sapphire Medallion; Basalt Monolith, Grim Monolith and Everflowing Chalice are in the combo package.
   - **Sapphire Medallion** ({2}): blue spells cost {1} less (generic mana only, rules memory, unchecked: Jin, Force of Will, Tezzeret the Seeker and the tutors with a generic part; not Ugin's Binding, which is colourless).
   - **Karn, Legacy Reforged** ({5}): at your upkeep, {C} for each artifact you control, kept until end of turn; it pays for artifact spells and abilities only (equip, Endless Atlas, Retrofitter Foundry, Isochron Scepter's {2}, the Monolith untaps, Walking Ballista's {4}). He is also a 5/5 or bigger body.
   - **Unwinding Clock** ({4}): your artifacts untap during each other player's untap step, so rocks, The One Ring and Endless Atlas work again on their turns.
-  - **Mox Opal** needs three artifacts (Seat of the Synod counts); **Fellwar Stone** makes a colour an opponent's land can make; **Arcane Signet** makes blue (Jin's colour identity); **Coalition Relic** makes any colour.
+  - **Mox Opal** needs three artifacts (Seat of the Synod counts); **Fellwar Stone** makes a colour an opponent's land can make; **Arcane Signet** makes blue (Jin's colour identity).
+  - **Urza, Lord High Artificer** ({2}{U}{U}, 1/4 legendary creature): when he enters, a 0/0 Construct artifact token that gets +1/+1 for each artifact you control; tap an untapped artifact you control: add {U}; {5}: shuffle your library, exile the top card, and you may play it free this turn. Every artifact that makes no mana (Isochron Scepter, Skullclamp, the equipment, Retrofitter Foundry, Endless Atlas, Seat of the Synod, the Construct) becomes a blue source for Jin's {U}{U}, the blue tutors and Stroke of Genius. His mana is an ability of Urza, not of the artifact, so tapping a rock for Urza's {U} replaces its own mana that turn. He is a creature: a wipe or spot removal takes the mana with him. With infinite mana, his {5} plays the whole library free.
 - **Card flow and mana sinks (10).** The One Ring, Mystic Forge, Sensei's Divining Top, Karn, Scion of Urza, Sai, Master Thopterist, Skullclamp, Ugin, the Ineffable, Endless Atlas, Retrofitter Foundry and Shark Typhoon.
   - **Endless Atlas** ({2}; {2}, {T}: draw a card; only with three or more lands with the same name: the 20 Islands).
-  - **Retrofitter Foundry** ({1}): {3}: untap it; {2}, {T}: a 1/1 Servo; {1}, {T}, sacrifice a Servo: a 1/1 flying Thopter; {T}, sacrifice a Thopter: a 4/4 Construct. A sink at every mana amount, and the tokens are artifacts for Mox Opal, Karn and Kuldotha Forgemaster.
+  - **Retrofitter Foundry** ({1}): {3}: untap it; {2}, {T}: a 1/1 Servo; {1}, {T}, sacrifice a Servo: a 1/1 flying Thopter; {T}, sacrifice a Thopter: a 4/4 Construct. A sink at every mana amount, and the tokens are artifacts for Mox Opal, Karn and Reshape's sacrifice.
   - **Shark Typhoon** ({5}{U} enchantment): whenever you cast a noncreature spell, an X/X flying Shark, X the spell's mana value; or cycle it ({X}{1}{U}) for an X/X Shark at instant speed.
   - **Skullclamp** ({1}, equip {1}): +1/-1; when the equipped creature dies, draw two. A 1/1 Servo or Thopter equipped dies at once (toughness 0).
   - **The One Ring** ({4}): protection from everything until your next turn when cast; at your upkeep you lose 1 life for each burden counter; {T}: a burden counter, then draw a card for each. **Mystic Forge** lets you cast artifact and colourless spells from the top of the library ({T}, pay 1 life: exile the top card). **Sensei's Divining Top**: {1}: look at three; {T}: draw, then put Top on top.
@@ -74,13 +74,14 @@ A blue artifact deck built on Jin-Gitaxias, Progress Tyrant: nine tutors, fast m
 - **Midrange threats (8).** Wurmcoil Engine, Myr Battlesphere, Blightsteel Colossus, Steel Hellkite, Batterskull, Umezawa's Jitte, Sword of Feast and Famine and Karn Liberated.
   - **Blightsteel Colossus** ({12}, 11/11 trample, infect, indestructible): one hit that connects kills a player (10 poison). Whir of Invention and Reshape put it in without casting it; Ugin, the Ineffable makes it cost {10}.
   - **Karn Liberated** ({7}, lands and rocks pay, not Karn's mana): +4 a card from a hand, -3 exile a permanent, -14 restart the game with the cards he exiled. After one -3 he sits at loyalty 3.
-- **Interaction (6).** Force of Will, Pact of Negation, Mana Drain, Muddle the Mixture, Cyclonic Rift and Ugin's Binding.
-  - **Force of Will:** pay 1 life and exile a blue card from your hand instead of paying its cost. The deck has 18 blue cards (Force of Will included), so the exile usually exists.
+- **Interaction (7).** Force of Will, Pact of Negation, Mana Drain, Muddle the Mixture, Cyclonic Rift, Ugin's Binding and Snap.
+  - **Force of Will:** pay 1 life and exile a blue card from your hand instead of paying its cost. The deck has 20 blue cards (Force of Will included), so the exile usually exists.
   - **Pact of Negation:** free; at your next upkeep pay {3}{U}{U} or lose the game. Cast it only when you can pay.
   - **Mana Drain** ({U}{U}): counter a spell; at your next main phase add {C} equal to its mana value.
   - **Muddle the Mixture** ({U}{U} instant): counter target instant or sorcery spell only (a creature, artifact, enchantment or planeswalker spell is not hit); its transmute is a tutor (see "Tutors").
   - **Cyclonic Rift** ({1}{U}): bounce a nonland permanent you don't control; overloaded ({6}{U}) it bounces each one, a one-sided reset.
   - **Ugin's Binding** ({2}{U}, devoid): bounce a nonland permanent you don't control at instant speed, and Jin copies it; whenever you cast a colourless spell with mana value 7 or more (Myr Battlesphere, Karn Liberated, Blightsteel Colossus), you may exile it from your graveyard to return each nonland permanent you don't control.
+  - **Snap** ({1}{U}, instant): return target creature to its owner's hand, then untap up to two lands, so it costs no mana net. Jin copies it (the first instant each turn): the copy bounces a second creature and untaps two more lands, two mana ahead. Its mana value is 2, so Isochron Scepter can imprint it for a free bounce each turn (Jin copies the Scepter's cast copy too; not infinite, the Scepter taps). On your own creature it rebuys an enters effect (Trinket Mage, Tribute Mage, Urza's Construct) or saves Jin from removal. Mystical Tutor finds it.
 - **Protection (2).** Lightning Greaves (shroud, haste, equip {0}) and Whispersilk Cloak (can't be blocked, shroud, equip {2}); both stop your own equip abilities from targeting the creature, so equip the Swords, Batterskull and Jitte first.
 - **Lands (32).** 20 Islands, Mystic Sanctuary and 11 utility lands (see "Mana").
 
@@ -90,7 +91,7 @@ Six lines make infinite colourless mana or infinite draws, and a seventh wins wi
 
 - **Rings of Brighthearth + Basalt Monolith** (Commander Spellbook 4131-4235): tap the Monolith for {C}{C}{C}, pay {3} to untap it and {2} to copy that untap; the first pass needs {2} from elsewhere.
 - **Power Artifact + Basalt Monolith or Grim Monolith** (two cards, arithmetic from the Oracle text): Power Artifact makes the enchanted artifact's activated abilities cost {2} less, never below one mana, so Basalt Monolith untaps for {1} (it taps for three: a net gain of two a pass) and Grim Monolith untaps for {2} (a net gain of one). Enchant the Monolith.
-- **Isochron Scepter + Dramatic Reversal:** imprint Dramatic Reversal ({1}{U}, mana value 2) on the Scepter; {2}, {T}: copy it and cast the copy free, untapping every nonland permanent you control, the Scepter included. It is infinite when your untapped rocks make more than the Scepter's {2}; the engine's check wants three or more mana from rocks and creatures. The mana is colourless unless a blue source untaps too.
+- **Isochron Scepter + Dramatic Reversal:** imprint Dramatic Reversal ({1}{U}, mana value 2) on the Scepter; {2}, {T}: copy it and cast the copy free, untapping every nonland permanent you control, the Scepter included. It is infinite when your untapped rocks make more than the Scepter's {2}; the engine's check wants three or more mana from rocks and creatures. The mana is colourless unless a blue source untaps too: with Urza, Lord High Artificer out, every artifact the copy untaps taps for {U} again, so the loop makes infinite blue mana (arithmetic from the Oracle text, not a Spellbook id), and his {5} then plays the library free.
 - **Metalworker + Staff of Domination** (Spellbook 578-2645): Metalworker ({T}: reveal artifact cards in hand, add {C}{C} for each) must not be summoning sick; with three artifact cards in hand besides the Staff, tap it for six, pay {3} and tap the Staff to untap Metalworker and {1} to untap the Staff, a net two each pass. The Staff's {5}, {T}: draw a card also draws the library.
 - **Voltaic Key + Rings of Brighthearth + Metalworker** (Spellbook 578-617-4235): with two or more artifact cards in hand and Metalworker not summoning sick (the old guide's count for Galvanic Key is three). **Voltaic or Galvanic Key + Rings + Everflowing Chalice** (Spellbook 617-4235-4563 and 3911-4235-4563): Chalice with four or more charge counters for Voltaic Key, six or more for Galvanic Key. Sculpting Steel can copy Rings of Brighthearth.
 - **Sensei's Divining Top + Mystic Forge + Foundry Inspector** (Spellbook 777-985-5078): infinite card draw. It draws the library but makes no mana and has no payoff of its own: use it to find the finisher or protection, not as a kill. Etherium Sculptor discounts artifact spells like the Inspector does.
@@ -115,7 +116,7 @@ When the combo is not there, win with the board: Wurmcoil Engine, Myr Battlesphe
 
 - **Urza's Saga, chapter III:** an artifact with mana cost {0} or {1} onto the battlefield: Sol Ring, Mana Vault, Mox Opal, Mox Diamond, Lotus Petal, Voltaic Key, Skullclamp, Sensei's Divining Top, Retrofitter Foundry, Everflowing Chalice (no counters). Walking Ballista's cost is {X}{X}, so Saga does not find it.
 - **Tezzeret, Cruel Captain, Trinket Mage:** the same cards plus Walking Ballista (the library holds it at mana value 0).
-- **Fabricate:** any artifact card to hand, and Jin's copy fetches a second. **Reshape, Whir of Invention, Tezzeret the Seeker, Kuldotha Forgemaster:** onto the battlefield. **Tolaria West** ({1}{U}{U}, discard, sorcery speed): any card with mana value 0 to hand (the mana-value-0 pieces above, Pact of Negation, a land). **Muddle the Mixture** ({1}{U}{U}, discard, sorcery speed): any card with mana value 2 to hand, the missing half of the Scepter line (Isochron Scepter, Dramatic Reversal) or of the Power Artifact + Grim Monolith line.
+- **Fabricate:** any artifact card to hand, and Jin's copy fetches a second. **Reshape, Whir of Invention, Tezzeret the Seeker:** onto the battlefield. **Tolaria West** ({1}{U}{U}, discard, sorcery speed): any card with mana value 0 to hand (the mana-value-0 pieces above, Pact of Negation, a land). **Muddle the Mixture** ({1}{U}{U}, discard, sorcery speed): any card with mana value 2 to hand, the missing half of the Scepter line (Isochron Scepter, Dramatic Reversal) or of the Power Artifact + Grim Monolith line.
 - **Academy Ruins** ({1}{U}, {T}: an artifact card from the graveyard on top of the library) rebuys a Ballista or Rings (Buried Ruin, the one-shot rebuy to hand, left on 2026-12-20). **Mystic Sanctuary** puts an instant or sorcery from the graveyard on top (enters untapped with three other Islands).
 - **What to look for:** a blue source if none; the missing piece of the closest infinite line; a finisher once the line is assembled (Walking Ballista first: it needs no blue mana); protection (Force of Will, Pact, Mana Drain) when the combo is one piece away.
 
@@ -167,7 +168,7 @@ Goldfish runs (no opponents; one player, 10 turns, 25,000 games per list on each
 - Karn, Legacy Reforged's mana does not reach Jin or the blue spells.
 - Seat of the Synod is an artifact land: Null Rod, Stony Silence and Collector Ouphe stop its mana, and Vandalblast, Bane of Progress and Austere Command destroy it with the rocks.
 - The land swaps of 2026-12-20 (later) gave up Mishra's Workshop's {C}{C}{C} start and Inventors' Fair's artifact tutor, and Cavern of Souls's uncounterable Jin and Command Beacon's way to save the commander tax; Buried Ruin's one-shot rebuy is gone too (Academy Ruins stays).
-- Commander Spellbook was refetched for this list (after the Jin rebuild, and again after the land swaps and after the Muddle the Mixture swap of 2026-12-20: 11 included combos, 152 almost included each time) and every Spellbook id cited above is in the file; the lines marked "arithmetic from the Oracle text" and the Isochron Scepter line are not Spellbook combos.
+- Commander Spellbook was refetched for this list (after the Jin rebuild, and again after the land swaps and after the Muddle the Mixture swap of 2026-12-20: 11 included combos, 152 almost included each time; after Coalition Relic => Urza, Lord High Artificer on 2026-12-21: 11 included, 158 almost included, and no included combo names Urza; after Kuldotha Forgemaster => Snap the same day: 11 included, 159 almost included) and every Spellbook id cited above is in the file; the lines marked "arithmetic from the Oracle text" and the Isochron Scepter line are not Spellbook combos.
 
 ---
 
@@ -175,12 +176,12 @@ Goldfish runs (no opponents; one player, 10 turns, 25,000 games per list on each
 
 32 lands: 20 Island, Mystic Sanctuary, Tolaria West, Seat of the Synod, Ancient Tomb, Urza's Saga, Temple of the False God, Urza's Mine, Urza's Power Plant, Urza's Tower, Talon Gates of Madara, War Room and Academy Ruins.
 
-- **Blue:** 23 lands make {U} on their own: 20 Islands, Mystic Sanctuary (the Island type), Tolaria West (enters tapped) and Seat of the Synod (untapped, an artifact); plus Mox Opal, Mox Diamond, Lotus Petal, Fellwar Stone, Arcane Signet, Coalition Relic and Talon Gates of Madara ({1}, {T}: any colour). Before the land swaps of 2026-12-20 (later) there were 18 (17 Islands and Mystic Sanctuary), and Cavern of Souls made blue only for a creature spell of the named type.
+- **Blue:** 23 lands make {U} on their own: 20 Islands, Mystic Sanctuary (the Island type), Tolaria West (enters tapped) and Seat of the Synod (untapped, an artifact); plus Mox Opal, Mox Diamond, Lotus Petal, Fellwar Stone, Arcane Signet and Talon Gates of Madara ({1}, {T}: any colour); with Urza, Lord High Artificer out, every untapped artifact. Before the land swaps of 2026-12-20 (later) there were 18 (17 Islands and Mystic Sanctuary), and Cavern of Souls made blue only for a creature spell of the named type.
 - **Colourless:** the three Urza lands make seven mana together ({C}{C}, {C}{C}{C}, {C}{C}); Ancient Tomb ({C}{C}, 2 damage) and Temple of the False God ({C}{C} with five or more lands). Mishra's Workshop ({C}{C}{C}, artifact spells only) left in the same change.
 - **Endless Atlas** needs three lands with the same name: the 20 Islands. Mystic Sanctuary's name is its own.
-- **Tolaria West** enters tapped; its transmute ({1}{U}{U}, discard, sorcery speed) fetches a card with mana value 0 (see "What to tutor for"). **Seat of the Synod** is an artifact: it counts for Mox Opal's metalcraft, for Karn, Legacy Reforged's upkeep mana and as a sacrifice for Reshape or Kuldotha Forgemaster, and it dies to the artifact removal named in "Known limits".
+- **Tolaria West** enters tapped; its transmute ({1}{U}{U}, discard, sorcery speed) fetches a card with mana value 0 (see "What to tutor for"). **Seat of the Synod** is an artifact: it counts for Mox Opal's metalcraft, for Karn, Legacy Reforged's upkeep mana and as a sacrifice for Reshape, and it dies to the artifact removal named in "Known limits".
 - **War Room** draws for {3} and one life (Jin's commander identity is one colour). **Urza's Saga** makes Constructs and tutors. **Academy Ruins** rebuys artifacts.
-- **Mana pieces:** fourteen rocks (Sol Ring, Mana Vault, Thran Dynamo, Mox Opal, Mox Diamond, Lotus Petal, Fellwar Stone, Arcane Signet, Coalition Relic, Mind Stone, Thought Vessel, Basalt Monolith, Grim Monolith, Everflowing Chalice), Metalworker, Solemn Simulacrum and Karn, Legacy Reforged, with Etherium Sculptor, Foundry Inspector and Sapphire Medallion as cost reducers.
+- **Mana pieces:** thirteen rocks (Sol Ring, Mana Vault, Thran Dynamo, Mox Opal, Mox Diamond, Lotus Petal, Fellwar Stone, Arcane Signet, Mind Stone, Thought Vessel, Basalt Monolith, Grim Monolith, Everflowing Chalice), Metalworker, Urza, Lord High Artificer, Solemn Simulacrum and Karn, Legacy Reforged, with Etherium Sculptor, Foundry Inspector and Sapphire Medallion as cost reducers.
 
 ---
 
@@ -194,7 +195,7 @@ Tell the table before the game:
 
 - **Three two-card infinite colourless-mana lines:** Rings of Brighthearth + Basalt Monolith; Power Artifact + Basalt Monolith or Grim Monolith; Isochron Scepter + Dramatic Reversal (with three or more mana from rocks). More with three cards (Metalworker + Staff of Domination; Voltaic or Galvanic Key + Rings + Metalworker or Everflowing Chalice).
 - **How it ends the game:** Walking Ballista, Rocket Launcher, Stroke of Genius (an opponent draws out) or the Staff's draws finding one. Infinite card draw with no kill: Sensei's Divining Top + Mystic Forge + Foundry Inspector.
-- **Tutors:** Fabricate, Whir of Invention, Reshape, Tezzeret the Seeker, Tezzeret, Cruel Captain, Mystical Tutor, Kuldotha Forgemaster, Trinket Mage, Tribute Mage, Urza's Saga, Tolaria West (transmute for a mana value 0 card) and Muddle the Mixture (transmute for a mana value 2 card).
+- **Tutors:** Fabricate, Whir of Invention, Reshape, Tezzeret the Seeker, Tezzeret, Cruel Captain, Mystical Tutor, Trinket Mage, Tribute Mage, Urza's Saga, Tolaria West (transmute for a mana value 0 card) and Muddle the Mixture (transmute for a mana value 2 card).
 - **Counterspells and Jin's counter:** Force of Will, Pact of Negation, Mana Drain, Muddle the Mixture (instants and sorceries only), and Jin counters an opponent's first artifact, instant or sorcery spell each turn.
 - **One-sided resets:** Cyclonic Rift overloaded and Ugin's Binding's graveyard ability bounce every nonland permanent the opponents control.
 - **Restart:** Karn Liberated's -14 restarts the game with the cards he exiled. Say so before the game.
@@ -211,17 +212,17 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 
 **Lands (32).** Academy Ruins, Ancient Tomb, Mystic Sanctuary, Seat of the Synod, Talon Gates of Madara, Temple of the False God, Tolaria West, Urza's Mine, Urza's Power Plant, Urza's Saga, Urza's Tower, War Room, 20 Island
 
-**Creatures (14, eleven of them artifact creatures).** Blightsteel Colossus, Etherium Sculptor, Foundry Inspector, Karn, Legacy Reforged, Kuldotha Forgemaster, Metalworker, Myr Battlesphere, Sai, Master Thopterist, Solemn Simulacrum, Steel Hellkite, Tribute Mage, Trinket Mage, Walking Ballista, Wurmcoil Engine
-
-**Artifacts (34).** Arcane Signet, Basalt Monolith, Batterskull, Coalition Relic, Endless Atlas, Everflowing Chalice, Fellwar Stone, Galvanic Key, Grim Monolith, Isochron Scepter, Lightning Greaves, Lotus Petal, Mana Vault, Mind Stone, Mox Diamond, Mox Opal, Mystic Forge, Retrofitter Foundry, Rings of Brighthearth, Rocket Launcher, Sapphire Medallion, Sculpting Steel, Sensei's Divining Top, Skullclamp, Sol Ring, Staff of Domination, Sword of Feast and Famine, The One Ring, Thought Vessel, Thran Dynamo, Umezawa's Jitte, Unwinding Clock, Voltaic Key, Whispersilk Cloak
+**Artifacts (33).** Arcane Signet, Basalt Monolith, Batterskull, Endless Atlas, Everflowing Chalice, Fellwar Stone, Galvanic Key, Grim Monolith, Isochron Scepter, Lightning Greaves, Lotus Petal, Mana Vault, Mind Stone, Mox Diamond, Mox Opal, Mystic Forge, Retrofitter Foundry, Rings of Brighthearth, Rocket Launcher, Sapphire Medallion, Sculpting Steel, Sensei's Divining Top, Skullclamp, Sol Ring, Staff of Domination, Sword of Feast and Famine, The One Ring, Thought Vessel, Thran Dynamo, Umezawa's Jitte, Unwinding Clock, Voltaic Key, Whispersilk Cloak
 
 **Planeswalkers (5).** Karn Liberated, Karn, Scion of Urza, Tezzeret the Seeker, Tezzeret, Cruel Captain, Ugin, the Ineffable
 
 **Enchantments (2).** Power Artifact, Shark Typhoon
 
-**Instants (10).** Cyclonic Rift, Dramatic Reversal, Force of Will, Mana Drain, Muddle the Mixture, Mystical Tutor, Pact of Negation, Stroke of Genius, Ugin's Binding, Whir of Invention
+**Instants (11).** Cyclonic Rift, Dramatic Reversal, Force of Will, Mana Drain, Muddle the Mixture, Mystical Tutor, Pact of Negation, Snap, Stroke of Genius, Ugin's Binding, Whir of Invention
 
 **Sorceries (2).** Fabricate, Reshape
+
+**Creatures (14).** Blightsteel Colossus, Etherium Sculptor, Foundry Inspector, Karn, Legacy Reforged, Metalworker, Myr Battlesphere, Sai, Master Thopterist, Solemn Simulacrum, Steel Hellkite, Tribute Mage, Trinket Mage, Urza, Lord High Artificer, Walking Ballista, Wurmcoil Engine
 
 ## Import list (100)
 
@@ -232,7 +233,6 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Basalt Monolith
 1 Batterskull
 1 Blightsteel Colossus
-1 Coalition Relic
 1 Cyclonic Rift
 1 Dramatic Reversal
 1 Endless Atlas
@@ -249,7 +249,6 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Karn Liberated
 1 Karn, Legacy Reforged
 1 Karn, Scion of Urza
-1 Kuldotha Forgemaster
 1 Lightning Greaves
 1 Lotus Petal
 1 Mana Drain
@@ -276,6 +275,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Sensei's Divining Top
 1 Shark Typhoon
 1 Skullclamp
+1 Snap
 1 Sol Ring
 1 Solemn Simulacrum
 1 Staff of Domination
@@ -300,6 +300,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Urza's Power Plant
 1 Urza's Saga
 1 Urza's Tower
+1 Urza, Lord High Artificer
 1 Voltaic Key
 1 Walking Ballista
 1 War Room
