@@ -210,11 +210,6 @@ add = ["lifegain"]
 note = "Colourless role review 2026-12-12: blind Opus audit adds lifegain."
 
 [[patch]]
-name = "Mirrormind Crown"
-add = ["tokens"]
-note = "Colourless role review 2026-12-12: blind Opus audit adds tokens."
-
-[[patch]]
 name = "Moonsilver Key"
 add = ["fixing"]
 note = "Colourless role review 2026-12-12: blind Opus audit adds fixing."
@@ -333,11 +328,6 @@ note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
 name = "Stonework Packbeast"
 remove = ["ramp"]
 note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
-
-[[patch]]
-name = "Stridehangar Automaton"
-add = ["tokens"]
-note = "Colourless role review 2026-12-12: blind Opus audit adds tokens."
 
 [[patch]]
 name = "Super-Adaptoid"

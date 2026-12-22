@@ -494,6 +494,18 @@ const X_LAND: &str = concat!(
 );
 const CHOSEN_COLOUR_LAND: &str =
     r"(?:^|: )(?:add one mana of the chosen colou?r|choose a colou?r\. add one mana of that colou?r)";
+// A replacement effect on the tokens you would create (Doubling Season, Divine Visitation, Chatterfang). One that only adds a
+// Food, Clue, Mutagen, Treasure or similar extra token (Peregrin Took, Flitwing) is not a token doubler.
+const TOKEN_DOUBLE: &str = concat!(
+    r"\btokens? would be created(?![^.]*\b(?:food|clue|mutagen|treasure|blood|map|junk|powerstone)\b)|",
+    r"\b(?:you|an effect) would create (?:one or more |an? )?(?:(?!(?:food|clue|mutagen|treasure|blood|map|junk|powerstone)\b)[a-z]+ )?tokens?",
+    r"(?![^.]*\b(?:food|clue|mutagen|treasure|blood|map|junk|powerstone)\b)"
+);
+// The counter half of Doubling Season and Primal Vigor (+1/+1 or unnamed counters, not a named kind such as charge counters).
+const COUNTER_DOUBLE: &str = concat!(
+    r"\bcounters? would be put on [^.]*?(?:twice|three times) that many|",
+    r"\bwould put one or more (?:\+1/\+1 )?counters? on [^.]*?(?:twice|three times) that many"
+);
 const NAME_TUTOR: &str = r"reveal cards from the top of your library until you reveal a card with (?:that|the chosen) name";
 // The owner of a permanent puts it into its library: a tuck.
 const TUCK: &str = concat!(
@@ -743,6 +755,7 @@ pub const RULES: &[Rule] = &[
         negative: r"",
         id: "create-token",
     },
+    Rule { role: "tokens", pattern: TOKEN_DOUBLE, negative: r"", id: "token-double" },
     Rule {
         role: "anthem",
         pattern: concat!(
@@ -786,6 +799,7 @@ pub const RULES: &[Rule] = &[
         negative: r"",
         id: "counters",
     },
+    Rule { role: "counters", pattern: COUNTER_DOUBLE, negative: r"", id: "counter-double" },
     Rule {
         role: "extra-phase",
         pattern: r"(?:extra|additional) (?:turn|combat|beginning phase)",
@@ -1243,6 +1257,9 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
         "lifegain" if full.contains("lifelink") && spell || self_cost => Some("one-turn/self-sacrifice life"),
         "lifegain" if full.contains("until end of turn") && activation_cost(full).is_none() => Some("one-turn life"),
         "lifegain" if has(full, &["its controller gains", "that player gains"]) => Some("opponent compensation"),
+        "tokens" if accepted.contains("tokens") && grammar!(r"\btokens? would be created|\bwould create ", full) => {
+            Some("a token replacement effect, which the token-double rule reads")
+        }
         "tokens" if has(full, &["its controller creates", "that player creates", "they create", "owner creates"]) => {
             Some("opponent compensation")
         }
@@ -2256,6 +2273,9 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
         }
         "copy" => s.contains("create") || !s.contains("a copy of ~") && !s.contains("copy of this"),
         "tokens" => {
+            if r.id == "token-double" {
+                return true;
+            }
             if compensation_creator(s) {
                 return false;
             }
@@ -2385,6 +2405,9 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                     || s.starts_with("you gain"))
         }
         "counters" => {
+            if r.id == "counter-double" {
+                return true;
+            }
             // A stun counter is a lock (`stax`), so only the other counters on the sentence can make `counters`.
             if s.contains("stun counter") {
                 let rest = s.replace("stun counters", "").replace("stun counter", "");
