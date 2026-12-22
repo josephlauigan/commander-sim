@@ -268,10 +268,10 @@ Sample hands:
 
 ## Mana
 
-34 lands: Arcane Sanctum, Choked Estuary, Command Tower, Drowned Catacomb, Fetid Pools, Glacial Fortress, Jidoor Aristocratic Capital // Overture,
-Mana Confluence, Mystic Sanctuary, Path of Ancestry, Port Town, Prairie Stream, Spire of Industry, Sunken Hollow, Treno Dark City, Underground River, 3 Island, 8 Swamp, 7 Plains.
-On 2026-12-21 the fetchlands, shocklands, Morphic Pool and Raffine's Tower (all proxies) gave way to basics and budget duals: Polluted Delta => Swamp, Scalding Tarn => Plains,
-Hallowed Fountain => Adarkar Wastes, Watery Grave => Choked Estuary, Morphic Pool => Fetid Pools, Raffine's Tower => Arcane Sanctum; then Adarkar Wastes => Port Town (JD's own copy).
+34 lands: Arcane Sanctum, Command Tower, Drowned Catacomb, Glacial Fortress, Jidoor Aristocratic Capital // Overture, Mana Confluence, Morphic Pool,
+Mystic Sanctuary, Path of Ancestry, Port Town, Prairie Stream, Spire of Industry, Sunken Hollow, Treno Dark City, Underground River, Watery Grave, 3 Island, 8 Swamp, 7 Plains.
+On 2026-12-21 the fetchlands, Hallowed Fountain and Raffine's Tower (all proxies) gave way to basics and JD's own lands: Polluted Delta => Swamp, Scalding Tarn => Plains,
+Hallowed Fountain => Port Town, Raffine's Tower => Arcane Sanctum. Watery Grave and Morphic Pool stay (JD's physical deck keeps them).
 
 - **Sources:** {W} 14, {U} 18, {B} 18; Spire of Industry adds any colour once you control an artifact (15, 19, 19).
   Rocks: Arcane Signet and Coalition Relic make any of the three, Dimir Signet {U}{B} for {1}, Talisman of Dominance {U} or {B}, Talisman of Progress {W} or {U}, Sol Ring {C}{C};
@@ -283,13 +283,13 @@ Hallowed Fountain => Adarkar Wastes, Watery Grave => Choked Estuary, Morphic Poo
   Glacial Fortress, Arcane Sanctum, Command Tower, Path of Ancestry, Mana Confluence, the seven Plains, Arcane Signet, Coalition Relic, Talisman of Progress.
 - **Painland:** Underground River ({U} or {B}) taps for {C} free, or a colour for 1 damage.
 - **Port Town:** enters untapped if you reveal a Plains or Island card from your hand (the 7 Plains, 3 Island, Prairie Stream or Mystic Sanctuary).
-- **Choked Estuary:** enters untapped if you reveal an Island or Swamp card from your hand (the 3 Island, 8 Swamp, Sunken Hollow, Fetid Pools or Mystic Sanctuary).
+- **Watery Grave:** an Island Swamp: pay 2 life as it enters, or it enters tapped. **Morphic Pool:** {U} or {B}; enters untapped with two or more opponents, so always in a four-player game.
 - **Mystic Sanctuary:** enters tapped unless you control three other Islands; entering untapped, it may put an instant or sorcery from the graveyard on top of the library (a spell to
-  recast or to draw). Five other cards are Islands (the 3 basics, Prairie Stream, Sunken Hollow, Fetid Pools), so hold it
+  recast or to draw). Five other cards are Islands (the 3 basics, Prairie Stream, Sunken Hollow, Watery Grave), so hold it
   until three are out when the return matters.
 - **Jidoor, Aristocratic Capital // Overture:** a land that enters tapped for {U}. Late in a game, Overture ({4}{U}{U} sorcery) makes an opponent mill half their library, and the land can still be played from exile.
 - **Spire of Industry:** {C}, or any colour for 1 life with an artifact in play. Mana Confluence: any colour for 1 life.
-- **Lands that enter tapped:** Jidoor, Treno, Path of Ancestry, Arcane Sanctum and Fetid Pools (cycling {2}) always. Choked Estuary unless you reveal an Island or Swamp; Port Town unless you reveal a Plains or Island. Mystic Sanctuary unless three other Islands. Drowned Catacomb unless an Island or Swamp.
+- **Lands that enter tapped:** Jidoor, Treno, Path of Ancestry and Arcane Sanctum always. Watery Grave unless you pay 2 life; Morphic Pool unless two or more opponents; Port Town unless you reveal a Plains or Island. Mystic Sanctuary unless three other Islands. Drowned Catacomb unless an Island or Swamp.
   Glacial Fortress unless a Plains or Island. Prairie Stream and Sunken Hollow unless two basic lands.
   Plan the turn-4 Noctis around them.
 - **Underground River, Talisman of Dominance and Talisman of Progress** ping you for coloured mana.
@@ -320,7 +320,7 @@ Engines to name at Rule 0:
 ## Decklist by type (100)
 **Commander (1).** Noctis Prince of Lucis
 
-**Lands (34).** Arcane Sanctum, Choked Estuary, Command Tower, Drowned Catacomb, Fetid Pools, Glacial Fortress, Jidoor Aristocratic Capital // Overture, Mana Confluence, Mystic Sanctuary, Path of Ancestry, Port Town, Prairie Stream, Spire of Industry, Sunken Hollow, Treno Dark City, Underground River, 3 Island, 8 Swamp, 7 Plains
+**Lands (34).** Arcane Sanctum, Command Tower, Drowned Catacomb, Glacial Fortress, Jidoor Aristocratic Capital // Overture, Mana Confluence, Morphic Pool, Mystic Sanctuary, Path of Ancestry, Port Town, Prairie Stream, Spire of Industry, Sunken Hollow, Treno Dark City, Underground River, Watery Grave, 3 Island, 8 Swamp, 7 Plains
 
 **Creatures (21).** Alpharael Dreaming Acolyte, Baleful Strix, Barrin Master Wizard, Clone, Emet-Selch of the Third Seat, Emry Lurker of the Loch, Gandalf the White, Geist of Saint Thalia, Imotekh the Stormlord, Kitesail Freebooter, Kitsa Otterball Elite, Marauding Blight-Priest, Mycosynth Golem, Noxious Gearhulk, Pactdoll Terror, Phyrexian Metamorph, Sai Master Thopterist, Sauron the Necromancer, Sheoldred the Apocalypse, Snapcaster Mage, Solemn Simulacrum
 
@@ -348,7 +348,6 @@ Engines to name at Rule 0:
 1 Bolas's Citadel
 1 Brainstorm
 1 Bösium Strip
-1 Choked Estuary
 1 Chromatic Star
 1 Clone
 1 Coalition Relic
@@ -370,7 +369,6 @@ Engines to name at Rule 0:
 1 Fact or Fiction
 1 Fatal Push
 1 Feed the Swarm
-1 Fetid Pools
 1 Forbidden Alchemy
 1 Gandalf the White
 1 Geist of Saint Thalia
@@ -386,6 +384,7 @@ Engines to name at Rule 0:
 1 Mana Confluence
 1 Marauding Blight-Priest
 1 Mindbreak Trap
+1 Morphic Pool
 1 Mycosynth Golem
 1 Mystic Sanctuary
 1 Night's Whisper
@@ -418,6 +417,7 @@ Engines to name at Rule 0:
 1 Underground River
 1 Unearth
 1 Unmarked Grave
+1 Watery Grave
 1 Yawgmoth's Will
 3 Island
 7 Plains

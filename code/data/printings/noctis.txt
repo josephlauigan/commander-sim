@@ -1,6 +1,7 @@
 1 Alpharael, Dreaming Acolyte (eoe) 212
 1 An Offer You Can't Refuse (fdn) 311
 1 Arcane Denial (all) 22a
+1 Arcane Sanctum (brc) 173
 1 Arcane Signet (msc) 191
 1 Baleful Strix (blc) 86
 1 Barrin, Master Wizard (usg) 63
@@ -45,6 +46,7 @@
 1 Mana Confluence (sld) 1012a
 1 Marauding Blight-Priest (znr) 112
 1 Mindbreak Trap (mar) 11
+1 Morphic Pool (trc) 540
 1 Mycosynth Golem (slz) 350
 1 Mystic Sanctuary (eld) 247
 1 Night's Whisper (ema) 100
@@ -78,4 +80,5 @@
 1 Underground River (wc98) bs362
 1 Unearth (ulg) 72
 1 Unmarked Grave (mh2) 106
+1 Watery Grave (trk) 306
 1 Yawgmoth's Will (usg) 171

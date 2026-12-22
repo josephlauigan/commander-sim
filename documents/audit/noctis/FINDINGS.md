@@ -7,6 +7,16 @@ work. Updated after every run. Newest evidence first; numbers are look-ahead, lo
 tiers (t3, t4: `data/my_decks.toml`) unless noted. The guide is `decklists/JD/noctis_artifact_recursion.md` (`emet_selch_spells.md` until 2026-12-17); the
 plan file is `data/plans/noctis.toml` (`emet_selch.toml` until 2026-12-17).
 
+## 2026-12-21 (last): Choked Estuary => Watery Grave, Fetid Pools => Morphic Pool (JD's physical deck; list change only, not simulated by the engine)
+- **Why:** JD's physical deck kept Watery Grave and Morphic Pool and made the day's other four land swaps; the records now match it (checked against JD's tagged Archidekt list of 2026-12-21, which lists 99 cards: Port Town is the one not on it).
+- **Out => In (land for land):** Choked Estuary => Watery Grave (Island Swamp; 2 life or tapped); Fetid Pools => Morphic Pool (untapped with two or more opponents).
+- **Job lost:** Fetid Pools' cycling {2}; no life paid for Choked Estuary. **Job gained:** both lands enter untapped in a four-player game; Watery Grave is an Island for Mystic Sanctuary (still five other Islands).
+- **Counts:** sources {W} 14, {U} 18, {B} 18 unchanged; lands 34 (3 Island, 8 Swamp, 7 Plains); Game Changers (2) unchanged; proxies 16 => 15.
+- **Checks:** Watery Grave and Morphic Pool are Commander-legal, U/B, not Game Changers; both were in the `noctis` list on 099307a4.
+- **Ownership:** Watery Grave (trk 306) and Morphic Pool (trc 540) `proxy` (JD's tagged list); Choked Estuary and Fetid Pools leave the records; Arcane Sanctum `proxy` PROVISIONAL => `have` (JD's tagged list, brc 173).
+- **Engine facts:** Watery Grave and Morphic Pool are in the engine's card data, as before the day's swaps. No engine sim has run on this change.
+- **KB:** `cardgen find --name NAME --full` for Watery Grave and Morphic Pool (data 2026-12-11).
+
 ## 2026-12-21 (later): Adarkar Wastes => Port Town (JD's choice; list change only, not simulated by the engine)
 - **Why:** JD owns Port Town; Adarkar Wastes came in earlier the same day as a proxy. JD also owns Vivid Creek and Lake-town: Opus rated Vivid Creek for Arcane Sanctum as acceptable (steady sources 14/18/18 => 13/18/17) and Lake-town as a poor fit (a tapped {W}/{U} land would cost a {B} source in the remaining blue-black slots); JD took only Port Town.
 - **Out => In (land for land):** Adarkar Wastes => Port Town; both make {W} or {U}.
