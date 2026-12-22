@@ -2655,11 +2655,11 @@ note = "'Whenever you tap a Swamp for mana, add an additional {B}.' (ramp); '{B}
 [[card]]
 name = "Regal Behemoth"
 oracle_id = "797c2b1c-c373-4735-b397-f561559c7c61"
-roles = ["draw", "ramp"]
+roles = ["draw", "ramp", "fixing"]
 primary = "draw"
 source = "new-3b"
 not_roles = []
-note = "'you become the monarch' (C13: draw); 'Whenever you tap a land for mana while you're the monarch, add an additional one mana of any color.' (ramp, conditional, convention 6); trample is a printed keyword."
+note = "'you become the monarch' (C13: draw); 'Whenever you tap a land for mana while you're the monarch, add an additional one mana of any color.' (ramp, conditional, convention 6; and fixing: one mana of any colour, as the role definition reads 'mana of any'). Coordinator 2026-12-22: fixing added after a second blind labeller disagreed with the first; the definition decides. Trample is a printed keyword."
 
 [[card]]
 name = "Spell Stutter"
