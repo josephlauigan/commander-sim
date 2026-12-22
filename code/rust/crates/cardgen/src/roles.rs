@@ -572,7 +572,7 @@ pub const RULES: &[Rule] = &[
     // A fight is removal when the fighter takes on a creature that is not yours (the accept check reads the object).
     Rule {
         role: "removal",
-        pattern: r"\bfights? (?:up to one )?(?:another |other )?target\b|\bfights the creature you don't control",
+        pattern: r"\bfights? (?:up to one )?(?:another |other )?target\b|\bfights the creature you don't control|\bthose creatures fight each other\b",
         negative: r"",
         id: "fight",
     },
@@ -1241,11 +1241,11 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
 /// `stax`. A stun counter on the card itself ("enters tapped with six stun counters on it", "put a stun counter on it"
 /// after an attack, a cost) is a drawback and gets neither `stax` nor `counters` (JD, 2026-12-19).
 fn stun_lock(s: &str) -> bool {
-    grammar!(r"\b(?:put|distribute) (?:a|an|one|two|three|x|that many|[a-z]+) stun counters? (?:on|among)\b", s)
+    grammar!(r"\b(?:put|distribute) (?:twice |three times )?(?:a|an|one|two|three|x|that many|[a-z]+) stun counters? (?:on|among)\b", s)
         && grammar!(
             concat!(
                 r"\btarget\b|\beach of (?:those|them)\b|\bthose creatures\b|\bthat creature\b|",
-                r"\bcreatures? (?:your opponents|an opponent|opponents) control"
+                r"\bcreatures? (?:your opponents|an opponent|opponents) control|\bcreatures? you don.t control\b"
             ),
             s,
         )
@@ -1882,6 +1882,13 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
             let s = s.split(", where x is ").next().unwrap_or(s);
             // A fight takes on a creature that is not yours; "fights another target creature you control" is not removal.
             if r.id == "fight" {
+                // "Those creatures fight each other": the targets were chosen earlier on the card; one must not be yours.
+                if s.contains("fight each other") {
+                    return grammar!(
+                        r"\btarget creature (?:you don.t control|an opponent controls|of an opponent.s choice they control)",
+                        full
+                    );
+                }
                 return !s.split("fights ").nth(1).unwrap_or("").contains("you control");
             }
             // A tuck needs a targeted permanent (a spell, a card in a zone or the card itself is not one).
@@ -2296,7 +2303,7 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                 return true;
             }
             // A +1/+1 counter on the creature about to fight serves the fight: a rider on the spell, like a pump.
-            if spell && grammar!(r"\bfights\b", full) {
+            if spell && grammar!(r"\bfights?\b", full) {
                 return false;
             }
             if s.contains("amass") || creates(s, "map") {
