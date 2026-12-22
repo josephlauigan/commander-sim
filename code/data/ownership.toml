@@ -133,6 +133,7 @@
 # 2026-12-21 (JD, list PR; list change only, not simulated by the engine): Noctis, Adarkar Wastes (`proxy`, PROVISIONAL; in the list only since the mana-base change earlier this day; no spare record) out for Port Town (`have`: JD owns it, JD 2026-12-21; no printing line). No `copies` changes.
 # 2026-12-21 (JD, list PR; list change only, not simulated by the engine): Lurrus, Shineshadow Snarl (`proxy`, PROVISIONAL; in the list only since the mana-base change earlier this day; no spare record) out for Concealed Courtyard (`proxy`, as on main; it is also `proxy` in `[deck.tymna_esior]`, so no real copy is recorded). JD keeps the Courtyard over the Snarl. No `copies` changes.
 # 2026-12-21 (JD, list PR; list change only, not simulated by the engine): Captain Sisay, Gavony Township (`proxy`; no deck now, no spare record; printing moc 406 removed) out for Karn's Bastion (`have`: JD owns it, JD 2026-12-21; no printing line). No `copies` changes.
+# 2026-12-21 (JD, list PR; list change only, not simulated by the engine): Noctis, JD's physical deck keeps Watery Grave and Morphic Pool: Choked Estuary and Fetid Pools (`proxy`, PROVISIONAL; no deck now) out, Watery Grave (trk 306) and Morphic Pool (trc 540) back as `proxy` (JD's tagged list). Arcane Sanctum `proxy` PROVISIONAL => `have` (JD's tagged list, brc 173). No `copies` changes.
 version = 1
 updated = "2026-12-21"
 
@@ -253,6 +254,7 @@ missing = []
 
 
 [deck.noctis]
+# 2026-12-21 (JD, his tagged list): Choked Estuary and Fetid Pools (`proxy`) out for Watery Grave and Morphic Pool (`proxy`, back); Arcane Sanctum is his copy (`have`, brc 173).
 # 2026-12-21 (JD): Adarkar Wastes (`proxy`) out for Port Town (`have`: JD's copy, no printing line yet).
 # 2026-12-21 (JD, Bracket 3 mana bases; list change only, not simulated by the engine): Polluted Delta => Swamp, Scalding Tarn => Plains, Hallowed Fountain => Adarkar Wastes, Watery Grave => Choked Estuary, Raffine's Tower => Arcane Sanctum, Morphic Pool => Fetid Pools. The six outgoing lands were `proxy` and leave no spare record (Morphic Pool and Raffine's Tower stay `proxy` in other decks). The four incoming nonbasics are `proxy`, PROVISIONAL (JD has not said whether JD owns them; no printing lines); basics are never listed.
 # 2026-12-20 (JD, from their tagged Archidekt list of the Noctis deck, each card with a tag and a printing; JD: "my list is correct"): statuses and printings re-recorded from it (Have and Getting are `have`, `proxy` is `proxy`). No list change. `proxy` => `have`: Cryogen Relic, Noxious Gearhulk, Prairie Stream, Talisman of Progress, Thopter Foundry, and Glacial Fortress (Getting: a second copy; the Tymna/Esior copy stays, so both decks carry copies = 2). `have` => `proxy`: Bolas's Citadel and Brainstorm (JD has one copy of each: it plays in the Mikaeus and Arzakon decks, which drop copies = 2). Printings: Diabolic Tutor m14 95, Jidoor fin 311, Prairie Stream msc 257, Talisman of Progress msc 221, Thopter Foundry plst C16-237.
@@ -271,6 +273,7 @@ have = [
   "Alpharael, Dreaming Acolyte",
   "An Offer You Can't Refuse",
   "Arcane Denial",
+  "Arcane Sanctum",
   { card = "Arcane Signet", copies = 4 },
   "Baleful Strix",
   "Barrin, Master Wizard",
@@ -336,21 +339,20 @@ have = [
   "Unmarked Grave",
 ]
 proxy = [
-  "Arcane Sanctum",
   "Bolas's Citadel",
   "Brainstorm",
-  "Choked Estuary",
   "Drowned Catacomb",
   "Entomb",
-  "Fetid Pools",
   "Imotekh the Stormlord",
   "Mana Confluence",
+  "Morphic Pool",
   "Pactdoll Terror",
   "Sheoldred, the Apocalypse",
   "Sol Ring",
   "Sunken Hollow",
   "Swords to Plowshares",
   "Toxic Deluge",
+  "Watery Grave",
   "Yawgmoth's Will",
 ]
 missing = []
