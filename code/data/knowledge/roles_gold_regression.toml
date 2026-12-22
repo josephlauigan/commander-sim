@@ -1578,11 +1578,10 @@ note = "'For Mirrodin! ... create a 2/2 red Rebel creature token' makes a creatu
 [[card]]
 name = "Immolation"
 oracle_id = "9f40ad89-3767-4837-a078-f2dcfaf368df"
-roles = []
-primary = ""
+roles = ["removal"]
+primary = "removal"
 source = "new-3a"
-not_roles = ["removal"]
-note = "'Enchanted creature gets +2/-2.' JD listed this as not removal (class 3a bait), unlike Boon of Emrakul (+3/-3). Labelled as JD listed it; it is the same shape as Boon of Emrakul with a smaller drop."
+note = "JD 2026-12-21: removal, the same shape as Boon of Emrakul (+3/-3) under JD's shrink-aura ruling. Earlier text: 'Enchanted creature gets +2/-2.' JD listed this as not removal (class 3a bait), unlike Boon of Emrakul (+3/-3). Labelled as JD listed it; it is the same shape as Boon of Emrakul with a smaller drop."
 
 [[card]]
 name = "Mogis's Favor"
@@ -1632,11 +1631,10 @@ note = "'{U}: Enchanted creature gains shroud' and '{U}: ... gains flying' are r
 [[card]]
 name = "Endless Detour"
 oracle_id = "d65728cf-e9ce-46d8-a890-e1295b18cfbe"
-roles = ["removal"]
+roles = ["removal", "counter"]
 primary = "removal"
 source = "new-3a"
-not_roles = ["counter"]
-note = "'The owner of target spell, nonland permanent, or card in a graveyard puts it on their choice of the top or bottom of their library.' tucks a nonland permanent: removal (JD's ruling: tucks are removal). Putting a spell back is not 'counter target spell' by the rules, and the graveyard option adds no role (one-shot)."
+note = "JD 2026-12-21: removal + counter (a tucked spell never resolves). Earlier text: 'The owner of target spell, nonland permanent, or card in a graveyard puts it on their choice of the top or bottom of their library.' tucks a nonland permanent: removal (JD's ruling: tucks are removal). Putting a spell back is not 'counter target spell' by the rules, and the graveyard option adds no role (one-shot)."
 
 [[card]]
 name = "Moonsnare Prototype"
@@ -1686,11 +1684,10 @@ note = "'Target creature's owner shuffles it into their library, then faces a vi
 [[card]]
 name = "Aether Gust"
 oracle_id = "ecf1e378-d6bc-4ee0-800e-eb8a955d781f"
-roles = ["removal"]
+roles = ["removal", "counter"]
 primary = "removal"
 source = "new-3a"
-not_roles = ["counter"]
-note = "'Choose target spell or permanent that's red or green. Its owner puts it on their choice of the top or bottom of their library.' tucks a permanent: removal (JD's ruling). The spell half is not 'counter target spell' by the rules."
+note = "JD 2026-12-21: removal + counter (a tucked spell never resolves). Earlier text: 'Choose target spell or permanent that's red or green. Its owner puts it on their choice of the top or bottom of their library.' tucks a permanent: removal (JD's ruling). The spell half is not 'counter target spell' by the rules."
 
 [[card]]
 name = "Sensei's Divining Top"
@@ -1794,11 +1791,11 @@ note = "'Counter target spell.' is a counter; the tuck of the countered card is 
 [[card]]
 name = "Subtlety"
 oracle_id = "377179d5-ac83-4d34-b5b1-f3d8caa60f79"
-roles = []
-primary = ""
+roles = ["counter"]
+primary = "counter"
 source = "new-3a"
-not_roles = ["removal", "counter"]
-note = "'choose up to one target creature spell or planeswalker spell. Its owner puts it on their choice of the top or bottom of their library' tucks a SPELL on the stack, not a permanent: not removal (no opposing permanent) and not 'counter target spell' by the rules. Flash, flying and evoke are keywords of the card itself (convention 1). Borderline: functionally a soft counter (see handoff)."
+not_roles = ["removal"]
+note = "JD 2026-12-21: counter (a soft counter: the tucked spell never resolves). 'choose up to one target creature spell or planeswalker spell. Its owner puts it on their choice of the top or bottom of their library' tucks a SPELL on the stack, not a permanent: not removal (no opposing permanent) and not 'counter target spell' by the rules. Flash, flying and evoke are keywords of the card itself (convention 1). Borderline: functionally a soft counter (see handoff)."
 
 [[card]]
 name = "The Cauldron of Eternity"
