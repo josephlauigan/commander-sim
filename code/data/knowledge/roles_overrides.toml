@@ -403,7 +403,7 @@ note = "Hand patch 2026-12-22 (audit step 4): 'return the chosen cards to the ba
 [[patch]]
 name = "Song of the Dryads"
 add = ["removal"]
-note = "Hand patch 2026-12-22: 'Enchanted permanent is a colorless Forest land' neutralises any one opposing permanent, as a shrink Aura does (JD ruling 2026-12-19: Auras that shut off a permanent are removal)."
+note = "Hand patch 2026-12-22: 'Enchanted permanent is a colorless Forest land' turns any one opposing permanent into a basic Forest, which answers it: removal by the role definition (deals with one opposing threat)."
 
 [[patch]]
 name = "Arzakon"
