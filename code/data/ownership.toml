@@ -137,6 +137,7 @@ version = 1
 updated = "2026-12-21"
 
 [deck.molecule_man]
+# 2026-12-21 (JD, the Library of Leng package, four for four; list change only, not simulated): Crystal Ball, Solemn Simulacrum, Lightning Greaves and Expedition Map (all `proxy`) leave with no spare record (their printing lines go too); Library of Leng, Collector's Vault, Bag of Holding and Currency Converter are `have` (JD: he owns all four; no printing lines yet). Proxy 45 => 41, have 50 => 54.
 # 2026-12-20 (JD, list PR; list change only, not simulated by the engine; five Wastes out is basic lands, never recorded): Mishra's Foundry, Hall of the Bandit Lord and Ring of Three Wishes (all `proxy`; no deck now, no spare record) out for Mutavault, Hall of Echoes and Darksteel Colossus (`have`: JD's own copies, moved here from the Karn deck, printings carried over); five of the ten Wastes out for Field of the Dead, Urza's Factory, Ugin's Labyrinth, Dark Depths and Thespian's Stage (`have`, same source). Ugin, the Spirit Dragon `proxy` => `have` (JD's own copy, printing m21 1 from the Karn file; list unchanged).
 # 2026-12-19 (JD, from his tagged Archidekt list of the Molecule Man deck, each card with a tag and a printing): statuses and printings re-recorded from it, as on 2026-12-18 (Have and Getting are `have`, no tag is `proxy`; basic lands, snow basics and Wastes are never listed; `copies` is the number of decks that have the card). No list change. Status changes: `proxy` => `have`: Lavaspur Boots.
 # 2026-12-18 (JD, from his physical Molecule Man list with a tag and a printing on each card): statuses and printings re-recorded from it. Have and Getting are `have` (JD: the Getting cards are owned, so `missing` is empty); a card with no tag (the default colour) is `proxy`; basic lands, snow basics and Wastes are never listed; `copies` is the number of decks that have the card. The deck is `confirmed` 2026-12-18. No list change. Status changes: `have` => `proxy`: Molecule Man; `proxy` => `have`: Altar of Dementia, Crystal Grotto, Helm of Possession, Hidden Grotto, Planar Portal, Sanctum of Ugin, Spawnbed Protector.
@@ -153,9 +154,12 @@ have = [
   "All Is Dust",
   "Altar of Dementia",
   "Artisan of Kozilek",
+  "Bag of Holding",
   "Bonders' Enclave",
+  "Collector's Vault",
   "Cosmic Cube",
   "Crystal Grotto",
+  "Currency Converter",
   "Dark Depths",
   "Darksteel Colossus",
   "Desolation Twin",
@@ -173,6 +177,7 @@ have = [
   "Kozilek's Command",
   "Kozilek, Butcher of Truth",
   "Lavaspur Boots",
+  "Library of Leng",
   "Meteor Golem",
   { card = "Mind Stone", copies = 3 },
   "Mithril Coat",
@@ -210,10 +215,8 @@ proxy = [
   "Command Beacon",
   "Conduit Pylons",
   "Conduit of Ruin",
-  "Crystal Ball",
   "Echoes of Eternity",
   "Eldrazi Temple",
-  "Expedition Map",
   "Forsaken Monument",
   "Glaring Fleshraker",
   "Grim Monolith",
@@ -221,7 +224,6 @@ proxy = [
   "Inventors' Fair",
   "It That Heralds the End",
   "Kozilek, the Great Distortion",
-  "Lightning Greaves",
   "Mana Vault",
   "Molecule Man",
   "Mox Diamond",
@@ -234,7 +236,6 @@ proxy = [
   "Shrine of the Forsaken Gods",
   "Skullclamp",
   "Sol Ring",
-  "Solemn Simulacrum",
   "Strip Mine",
   "Surveillance Room",
   "The One Ring",
