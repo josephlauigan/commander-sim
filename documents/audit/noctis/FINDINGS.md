@@ -7,6 +7,28 @@ work. Updated after every run. Newest evidence first; numbers are look-ahead, lo
 tiers (t3, t4: `data/my_decks.toml`) unless noted. The guide is `decklists/JD/noctis_artifact_recursion.md` (`emet_selch_spells.md` until 2026-12-17); the
 plan file is `data/plans/noctis.toml` (`emet_selch.toml` until 2026-12-17).
 
+## 2026-12-21 (later): Adarkar Wastes => Port Town (JD's choice; list change only, not simulated by the engine)
+- **Why:** JD owns Port Town; Adarkar Wastes came in earlier the same day as a proxy. JD also owns Vivid Creek and Lake-town: Opus rated Vivid Creek for Arcane Sanctum as acceptable (steady sources 14/18/18 => 13/18/17) and Lake-town as a poor fit (a tapped {W}/{U} land would cost a {B} source in the remaining blue-black slots); JD took only Port Town.
+- **Out => In (land for land):** Adarkar Wastes => Port Town; both make {W} or {U}.
+- **Job lost:** always untapped. **Job gained:** no damage for coloured mana; untapped when you reveal a Plains or Island (7 Plains, 3 Island, Prairie Stream, Mystic Sanctuary).
+- **Counts:** sources {W} 14, {U} 18, {B} 18 unchanged; lands 34; Game Changers (2) unchanged.
+- **Checks:** Port Town is Commander-legal, W/U, not a Game Changer.
+- **Ownership:** Port Town `have` (JD 2026-12-21; no printing line); Adarkar Wastes was `proxy` and leaves no record.
+- **Engine facts:** Port Town is Full. No engine sim has run on this change.
+- **KB:** `cardgen find --name NAME --full` for Port Town, Vivid Creek, Lake-town and the Noctis proxy lands (data 2026-12-11).
+
+## 2026-12-21: Bracket 3 mana base: fetchlands, shocklands, Raffine's Tower and Morphic Pool out for basics and budget duals (JD's choice; list change only, not simulated by the engine)
+- **Why:** JD wants the Bracket 3 decks close to proxy-free. All six outgoing lands were proxies with no real copy recorded (about $100 of cards at catalog prices: Scalding Tarn $36.00, Polluted Delta $21.99, Raffine's Tower $15.98, Morphic Pool $10.85, Watery Grave $8.25, Hallowed Fountain $6.66); the four incoming duals cost about $1.30 together.
+- **Out => In (land for land):** Polluted Delta => Swamp; Scalding Tarn => Plains; Hallowed Fountain => Adarkar Wastes (untapped painland, {W} or {U}); Watery Grave => Choked Estuary (untapped if you reveal an Island or Swamp); Raffine's Tower => Arcane Sanctum (tapped, {W}, {U} or {B}); Morphic Pool => Fetid Pools (tapped Island Swamp, cycling {2}).
+- **Basics:** JD chose a Swamp and a Plains for the fetches (black is the heaviest colour: Bolas's Citadel {B}{B}{B} and eight {B}{B} cards), over two Plains (W 15 / U 18 / B 17).
+- **Job lost:** the fetches' shuffle (after Brainstorm) and 2 life; land types (Mystic Sanctuary's other Islands 8 => 5; Drowned Catacomb and Glacial Fortress see fewer typed lands, offset by the two basics); two shocklands that could enter untapped; Morphic Pool's untapped entry in multiplayer; Raffine's Tower's cycling.
+- **Job gained:** two basics (Prairie Stream and Sunken Hollow need two basics; Solemn Simulacrum finds one), Fetid Pools' cycling.
+- **Counts:** lands 34 (16 nonbasics, 3 Island, 8 Swamp, 7 Plains); sources {W} 14, {U} 18, {B} 18, with Spire of Industry 15, 19, 19 (were 15, 20, 19 and 16, 21, 20 counting fetches by what they find); always-tapped lands 4 => 5; Game Changers (Bolas's Citadel, Smothering Tithe) and every non-land count unchanged.
+- **Checks:** all four incoming lands are Commander-legal, inside W/U/B, not Game Changers; the six outgoing lands were in the `noctis` list on origin/main (099307a4).
+- **Ownership:** the four incoming lands `proxy`, PROVISIONAL (JD has not said whether JD owns them; no printing lines); the six outgoing were `proxy` and leave no record.
+- **Engine facts (after the verdict; not a reason for or against):** Adarkar Wastes, Arcane Sanctum and Choked Estuary had Full records; Fetid Pools is new to `cards.json` (fetched by `cardgen export`) and exports Full (mana only; cycling not modelled). No engine sim has run on this change.
+- **KB:** `cardgen find --ident WU|UB|WB|WG --text "Add ..."`, `cardgen find --ident WUB --text "{W}, {U}, or {B}"`, `cardgen find --name NAME --full` for each incoming land (data 2026-12-11).
+
 ## 2026-12-20 (later): Gold-Forged Thopteryx => Karn, the Great Creator, Meteor Golem => The Mightstone and Weakstone (JD's choice, his own cards from the Karn deck; list change only, not simulated by the engine)
 - **Why:** JD's own Karn, the Great Creator and The Mightstone and Weakstone left the Karn deck in the Jin rebuild (2026-12-20) and go to this deck, in place of two proxies.
 - **Out => In:** Gold-Forged Thopteryx => Karn, the Great Creator (mana value 2 => 4); Meteor Golem => The Mightstone and Weakstone (7 => 5). Neither is slot for slot (a creature for a planeswalker; a creature for a legendary artifact).

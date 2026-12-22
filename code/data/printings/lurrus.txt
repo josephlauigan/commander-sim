@@ -26,23 +26,19 @@
 1 Elas il-Kor, Sadistic Pilgrim (dmu) 198
 1 Entomb (dmr) 304
 1 Feed the Swarm (soa) 29
-1 Fetid Heath (exp) 31
 1 Final Parting (cmm) 160
 1 Fleshbag Marauder (cmr) 648
-1 Godless Shrine (rvr) 294
 1 Grave Pact (cmm) 639
 1 Grave Titan (sld) 223
-1 Indulging Patrician (tdc) 292
 1 Infernal Grasp (mar) 18
 1 Innocent Blood (ody) 145
 1 Isolated Chapel (soc) 382
 1 Liliana of the Veil (pdmu) 97p
-1 Liliana the Repentant (fra) 305
 1 Liliana's Triumph (war) 98
+1 Liliana the Repentant (fra) 305
 1 Lotho, Corrupt Shirriff (hoc) 34
 1 Lurrus of the Dream-Den (mul) 51
 1 Marionette Apprentice (mh3) 410
-1 Marsh Flats (spg) 115
 1 Martyr's Cry (drk) 12
 1 Massacre Wurm (m21) 316
 1 Midnight Reaper (moc) 257
@@ -55,15 +51,13 @@
 1 Path of Ancestry (p30a) 25
 1 Phyrexian Delver (inv) 115
 1 Plaguecrafter (grn) 82
-6 Plains (mdd) 292
+7 Plains (mdd) 292
 1 Priest of Forgotten Gods (rvr) 90
 1 Read the Bones (dmc) 117
 1 Reanimate (plst) TMP-151
 1 Ritual of the Machine (all) 59
-1 Scrubland (3ed) 286
 1 Sheoldred's Edict (one) 108
 1 Sign in Blood (m13) 110
-1 Silent Clearing (acr) 115
 1 Skullclamp (sld) 1663
 1 Sol Ring (fic) 357
 1 Stitcher's Supplier (fic) 287
@@ -78,7 +72,6 @@
 1 Toxic Deluge (mh3) 412
 1 Urborg, Tomb of Yawgmoth (ltc) 375
 1 Varragoth, Bloodsky Sire (fca) 37
-1 Vault of the Archangel (sld) 350
 1 Victimize (mh3) 413
 1 Vindicate (brc) 131
 1 Warren Soultrader (mh3) 332

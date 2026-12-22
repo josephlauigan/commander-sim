@@ -88,6 +88,10 @@ const SISAY_PAIRS: &[(&str, &str)] = &[
     ("Wall of Omens", "Inspiring Leader"),
 ];
 
+// JD's Bracket 3 mana-base swaps (2026-12-21; list change only, not simulated): a proxy shockland out for a budget dual,
+// and Gavony Township (a proxy) out for Karn's Bastion (JD's copy)
+const MANA_PAIRS: &[(&str, &str)] = &[("Temple Garden", "Canopy Vista"), ("Gavony Township", "Karn's Bastion")];
+
 // The approved baseline, frozen from 7824f7a8:data/decks.json, not the PR's retired copy or regenerated fixture.
 const BASELINE: &str = r#"Aetherflux Reservoir
 Akroma's Will
@@ -249,6 +253,10 @@ fn live_list_is_exactly_the_approved_pairs_placements_and_faster_package_and_com
     for &(out, incoming) in SISAY_PAIRS {
         assert_eq!(expected.remove(out), Some(1), "Sisay cut {out}");
         assert_eq!(expected.insert(incoming, 1), None, "Sisay card {incoming}");
+    }
+    for &(out, incoming) in MANA_PAIRS {
+        assert_eq!(expected.remove(out), Some(1), "mana-base cut {out}");
+        assert_eq!(expected.insert(incoming, 1), None, "mana-base card {incoming}");
     }
     assert_eq!(counts(d.cards.iter().map(String::as_str)), expected);
     assert_eq!(d.cards.len(), 100);

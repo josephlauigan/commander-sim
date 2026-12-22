@@ -592,9 +592,8 @@ const IGNORES_LIFELINK: &[&str] = &[
 
 /// pairs awaiting a decision (convert the site, or accept it)
 const KNOWN_OPEN: &[(&str, &str)] = &[
-    // proposed, not accepted (JD, 2026-12-17: pending): Vault of the Archangel reaches these damage sites.
-    ("lurrus", "Midnight Reaper"),
-    ("lurrus", "Syr Konrad, the Grim"),
+    // none: the two Lurrus pairs (Vault of the Archangel reaching Midnight Reaper and Syr Konrad, pending since 2026-12-17)
+    // closed when Vault left the Lurrus list (JD, 2026-12-21: Vault of the Archangel => Rogue's Passage).
 ];
 
 fn reaches(reach: Reach, card: &str) -> bool {

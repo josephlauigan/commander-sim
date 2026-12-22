@@ -75,7 +75,7 @@ The 64 spells besides Captain Sisay; 34 lands and the Witch Enchanter land slot 
 - **Blink creatures (3):** Reclamation Sage, Eternal Witness, Wood Elves. Each is a creature with an enters trigger that Emiel's {3} replays, so a spare {3} is a repeatable effect.
   - **Reclamation Sage** ({2}{G}, 2/1 Elf): destroys an artifact or enchantment on entering (a "may"). Each blink destroys another: a Propaganda, a Ghostly Prison, a Rest in Peace or a Null Rod, one at a time, or all of them in a token loop with spare mana.
   - **Eternal Witness** ({1}{G}{G}, 2/1): returns a card from the graveyard to hand on entering. Each blink is a card back: a countered Natural Order, a sweeper's victim, Emiel himself, a tutor or Craterhoof Behemoth.
-  - **Wood Elves** ({2}{G}, 1/1 Elf): fetches a Forest card onto the battlefield, untapped (the 11 Forests and Temple Garden). Each blink is a land that taps at once, a landfall for Avenger of Zendikar and a thinner library.
+  - **Wood Elves** ({2}{G}, 1/1 Elf): fetches a Forest card onto the battlefield, untapped (the 11 Forests and Canopy Vista). Each blink is a land that taps at once, a landfall for Avenger of Zendikar and a thinner library.
 - **Token engines (8):** Doubling Season, Parallel Lives, Mondrak, Glory Dominus, Elspeth, Storm Slayer, Ojer Taq, Elesh Norn, Mother of Machines, Awakening Zone, Elspeth, Sun's Champion. The doublers make the Watcher and Predator loop net positive; the four legendary ones are Sisay's targets, and Mondrak, Elspeth, Storm Slayer and Ojer Taq are three more doublers than a tutor could find before (Doubling Season and Parallel Lives are drawn, not found).
   - **Elesh Norn, Mother of Machines** ({4}{W}, 4/7 vigilance): a permanent entering makes your triggered abilities trigger an additional time, and the table's enters triggers do not trigger at all. The Watcher's and the Predator's enters trigger happens twice (four tokens, like a doubler), and so do Emiel's counter trigger, Cathars' Crusade, Avenger of Zendikar's Plants and landfall, Craterhoof Behemoth and each blink creature's trigger. With Parallel Lives or Doubling Season too, a blink makes eight tokens. Sisay finds her, and six of the seven tutors find her as a creature: Worldly Tutor, Eladamri's Call, Chord of Calling (X = 5), Finale of Devastation (X = 5), Eldritch Evolution and Birthing Pod; Natural Order finds only a green creature.
   - **Mondrak, Glory Dominus** ({2}{W}{W}, 4/4): twice as many tokens for the Watcher, the Predator, Elspeth, Sun's Champion and Awakening Zone. Four mana, the cheapest doubler; Emiel's counter trigger sees each token.
@@ -87,7 +87,7 @@ The 64 spells besides Captain Sisay; 34 lands and the Witch Enchanter land slot 
   - Avenger of Zendikar ({5}{G}{G}) makes a 0/1 Plant for each land you control, and each land that enters puts a +1/+1 counter on every Plant. Emiel's {3} blink makes a second set, and each Plant is a creature entering for Emiel's counter and Cathars' Crusade.
   - Cathars' Crusade: every creature that enters puts a counter on each creature.
 - **Tutors (7):** Worldly Tutor, Natural Order, Eladamri's Call, Finale of Devastation, Chord of Calling, Eldritch Evolution, Birthing Pod (see "What to tutor for"; all seven find creatures and none of them finds an enchantment; Captain Sisay is the eighth and finds legendary cards of any type including the Backgrounds Master Chef and Inspiring Leader). **Birthing Pod** ({3}{G/P}, sorcery-speed): {1}{G/P}, {T}, sacrifice a creature: put a creature with mana value one higher from the library onto the battlefield. A token (value 0) fetches a one-drop and a dork steps up one value per activation; each fetched creature replays its enters trigger, and Emiel's counter trigger sees each creature that enters.
-- **Value and bodies (10):** Mirri, Black Panther, Conclave Mentor, Seedborn Muse, Elven Chorus, Tireless Tracker, Satyr Wayfinder, Sylvan Library, Guardian Project, Dragonlord Dromoka. Seedborn Muse untaps your permanents in each opponent's untap step, so Sisay's search, the blink and Gavony Township are available every turn cycle.
+- **Value and bodies (10):** Mirri, Black Panther, Conclave Mentor, Seedborn Muse, Elven Chorus, Tireless Tracker, Satyr Wayfinder, Sylvan Library, Guardian Project, Dragonlord Dromoka. Seedborn Muse untaps your permanents in each opponent's untap step, so Sisay's search, the blink and Karn's Bastion are available every turn cycle.
   - Elven Chorus ({3}{G}): every creature you control has "{T}: add one mana of any colour", and you may cast creature spells from the top of your library. It fixes Emiel's {W}{W} and Craterhoof's {G}{G}{G} from turn 4, and any creature that has been under your control since the turn began counts toward the loops.
 - **Removal (5):** Path to Exile, Generous Gift, Song of the Dryads, Darksteel Mutation, Ultima. Song of the Dryads ({2}{G} Aura, sorcery speed) turns any permanent into a colourless Forest land, so it answers a creature, an artifact, an enchantment or a planeswalker; Ultima is a sweeper (see "Removal on your own turn" and "Protecting the engine"). Reclamation Sage (in "Blink creatures"), Elspeth, Storm Slayer's -3, Witch Enchanter, counted with the lands, and Boseiju are the other answers.
 - **Protection (6):** Heroic Intervention, Akroma's Will, Restoration Angel, Sunpearl Kirin, Sphere of Safety, Privileged Position.
@@ -108,7 +108,7 @@ One three-card loop with Emiel, a no-loop line with the finishers, and the fair 
    - Finale of Devastation for X of 10 or more: +X/+X and haste for every creature. It needs {G}{G}, which the line's colourless mana cannot pay.
    - Cathars' Crusade with Overwhelming Stampede.
 
-- ⚠️ **The mana is colourless.** It cannot pay Emiel's {G/W}, Craterhoof's {G}{G}{G} or Gavony Township. It pays Finale of Devastation's {X}, Emiel's {3} and Overwhelming Stampede's generic cost. (Genesis Hydra and Wildwood Scourge, which took {X} from the loop, left the list on 2026-12-20.)
+- ⚠️ **The mana is colourless.** It cannot pay Emiel's {G/W} or Craterhoof's {G}{G}{G}. It pays Finale of Devastation's {X}, Emiel's {3}, Karn's Bastion's {4} and Overwhelming Stampede's generic cost. (Genesis Hydra and Wildwood Scourge, which took {X} from the loop, left the list on 2026-12-20.)
 - ⚠️ **Without a doubler the loop loses {1} each time and ends:** do not start it.
 - Inspiring Leader ({2}{W}) adds +2/+2 to every token while Sisay is out: with infinite tokens it makes each of them huge, but a token that just entered is summoning sick, so it feeds Craterhoof and Finale rather than replacing them.
 - Elven Chorus is not a loop piece in this list. Commander Spellbook's four-card line (Emiel, Elven Chorus, a creature that makes two or more tokens when it enters, and a haste source) needs haste that keeps reaching the new tokens each time, a static effect, and the deck has none: Craterhoof Behemoth has haste itself but gives the other creatures only trample and +X/+X, and Finale of Devastation's haste reaches only the creatures on the battlefield as it resolves (see "Bracket and Rule 0").
@@ -181,7 +181,7 @@ Keep {W} up from turn 3 (Path to Exile) and {1}{G} once Sisay is out (Heroic Int
 - **Witch Enchanter** ({3}{W} creature): destroys an artifact or enchantment an opponent controls as it enters. Keep it in hand as a spell against a table with such a plan.
 - **Darksteel Mutation** ({1}{W} Aura, sorcery speed): the creature becomes a 0/1 indestructible Insect artifact creature with no other abilities.
 - **Ultima** ({3}{W}{W}, sorcery): destroy all artifacts and creatures, then end the turn. It is symmetric: Sisay, Emiel, your mana creatures, Icetill Explorer, tokens, your rocks (Sol Ring, Talisman of Unity) and Birthing Pod die; The Mind Stone is indestructible and stays.
-  - Enchantments, planeswalkers and ordinary lands stay (Doubling Season, Parallel Lives, Cathars' Crusade, Elven Chorus, Privileged Position, both Elspeths, Master Chef, Inspiring Leader, Castle Ardenvale, Gavony Township), so you rebuild first; Master Chef and Inspiring Leader do nothing until a commander creature is back, and Sisay returns from the command zone for {2} more.
+  - Enchantments, planeswalkers and ordinary lands stay (Doubling Season, Parallel Lives, Cathars' Crusade, Elven Chorus, Privileged Position, both Elspeths, Master Chef, Inspiring Leader, Castle Ardenvale, Karn's Bastion), so you rebuild first; Master Chef and Inspiring Leader do nothing until a commander creature is back, and Sisay returns from the command zone for {2} more.
   - No combat, second main phase or end step follows, and it exiles everything else on the stack: attack first, cast it last in main phase 2.
   - It needs {W}{W}: the deck has 21 white sources and the green dorks make only {G}.
   - One-sided with Heroic Intervention ({1}{G}, 7 mana in all): everything you control survives. With Akroma's Will ({3}{W}) your creatures survive but your artifacts die.
@@ -217,18 +217,18 @@ Keep {W} up from turn 3 (Path to Exile) and {1}{G} once Sisay is out (Heroic Int
 
 ## Mana
 
-35 land slots (34 lands and one modal double-faced card): Command Tower, Path of Ancestry, Exotic Orchard, Temple Garden, Sunpetal Grove, Fabled Passage, Evolving Wilds, Gavony Township, Boseiju Who Endures, Castle Ardenvale, Three Tree City, Witch Enchanter // Witch-Blessed Meadow, 11 Forest and 12 Plains.
+35 land slots (34 lands and one modal double-faced card): Command Tower, Path of Ancestry, Exotic Orchard, Canopy Vista, Sunpetal Grove, Fabled Passage, Evolving Wilds, Karn's Bastion, Boseiju Who Endures, Castle Ardenvale, Three Tree City, Witch Enchanter // Witch-Blessed Meadow, 11 Forest and 12 Plains.
 
-- **Sources:** 19 lands make {G} (11 Forests, Command Tower, Path of Ancestry, Exotic Orchard, Temple Garden, Sunpetal Grove, Fabled Passage, Evolving Wilds, Boseiju). 21 make {W} (12 Plains, Castle Ardenvale, Witch-Blessed Meadow and the same seven fixing lands). Three Tree City is not counted: it makes {C}.
+- **Sources:** 19 lands make {G} (11 Forests, Command Tower, Path of Ancestry, Exotic Orchard, Canopy Vista, Sunpetal Grove, Fabled Passage, Evolving Wilds, Boseiju). 21 make {W} (12 Plains, Castle Ardenvale, Witch-Blessed Meadow and the same seven fixing lands). Three Tree City is not counted: it makes {C}.
 - **Ramp on top (14):** eleven mana creatures (Elvish Mystic, Llanowar Elves, Fyndhorn Elves, Delighted Halfling, Paradise Druid, Birds of Paradise, Selvala, Bloom Tender, Faeburrow Elder, Priest of Titania, Elvish Archdruid) and three rocks.
   - Rocks: Sol Ring, The Mind Stone ({W} only) and Talisman of Unity ({G} or {W} for 1 damage to you).
 - **Count both colours.** Sisay needs {G}{W}, Emiel and Mondrak {W}{W}, Mirri {G}{W}, Ultima {3}{W}{W}, Craterhoof {5}{G}{G}{G}.
   - The green dorks make {G} only. White comes from lands, Birds, Paradise Druid, Selvala, Faeburrow Elder, The Mind Stone and Talisman of Unity, and from every creature once Elven Chorus is out.
   - Bloom Tender makes {W} only once a white permanent is out.
-- **Tapped lands:** Path of Ancestry always; Sunpetal Grove and Castle Ardenvale unless you control the right land; Fabled Passage and Evolving Wilds (the fetched land is tapped); Temple Garden for 2 life or tapped.
+- **Tapped lands:** Path of Ancestry always; Sunpetal Grove and Castle Ardenvale unless you control the right land; Fabled Passage and Evolving Wilds (the fetched land is tapped); Canopy Vista unless you control two or more basic lands (the deck runs 23).
 - **Exotic Orchard** makes only colours an opponent's land could make, possibly none.
 - **Three Tree City** (legendary land, so Sisay finds it): as it enters, choose a creature type; it taps for {C}, and {2}, {T}: choose a colour and add that much mana for each creature you control of the chosen type. Name Elf: the deck has ten Elves, and the mana is one colour of your choice, so with three or more Elves out it makes {W}{W} for Emiel or Mondrak (it nets the number of Elves less 2).
-- **Late-game lands:** Castle Ardenvale ({2}{W}{W}, {T}: a 1/1 Human) and Gavony Township ({2}{G}{W}, {T}: a +1/+1 counter on each creature).
+- **Late-game lands:** Castle Ardenvale ({2}{W}{W}, {T}: a 1/1 Human) and Karn's Bastion ({4}, {T}: proliferate, one more of each kind of counter already there: the +1/+1 counters from Master Chef, Cathars' Crusade and Avenger of Zendikar, and both Elspeths' loyalty; Doubling Season and Conclave Mentor add to it). Unlike Gavony Township, which it replaced on 2026-12-21, it does nothing for a creature with no counter yet.
 - **Witch Enchanter // Witch-Blessed Meadow** is the 35th land slot: a land that taps for {W} and enters tapped unless you pay 3 life, or a creature ({3}{W}, 2/2) that destroys an opponent's artifact or enchantment as it enters and counts for Emiel's counter and Cathars' Crusade.
 
 ---
@@ -250,7 +250,7 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 ## Decklist by type (100)
 **Commander (1).** Captain Sisay
 
-**Lands (34).** Boseiju Who Endures, Castle Ardenvale, Command Tower, Evolving Wilds, Exotic Orchard, Fabled Passage, Gavony Township, Path of Ancestry, Sunpetal Grove, Temple Garden, Three Tree City, 11 Forest, 12 Plains
+**Lands (34).** Boseiju Who Endures, Canopy Vista, Castle Ardenvale, Command Tower, Evolving Wilds, Exotic Orchard, Fabled Passage, Karn's Bastion, Path of Ancestry, Sunpetal Grove, Three Tree City, 11 Forest, 12 Plains
 
 **Creatures (34).** Avenger of Zendikar, Badgermole Cub, Birds of Paradise, Black Panther Wakandan King, Bloom Tender, Conclave Mentor, Craterhoof Behemoth, Delighted Halfling, Dragonlord Dromoka, Elesh Norn Mother of Machines, Elvish Archdruid, Elvish Mystic, Emiel the Blessed, Eternal Witness, Eyeless Watcher, Faeburrow Elder, Fyndhorn Elves, Icetill Explorer, Kozilek's Predator, Llanowar Elves, Mirri Weatherlight Duelist, Mondrak Glory Dominus, Ojer Taq Deepest Foundation // Temple of Civilization, Paradise Druid, Priest of Titania, Reclamation Sage, Restoration Angel, Satyr Wayfinder, Seedborn Muse, Selvala Heart of the Wilds, Sunpearl Kirin, Tireless Tracker, Witch Enchanter // Witch-Blessed Meadow, Wood Elves
 
@@ -276,6 +276,7 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 1 Black Panther, Wakandan King
 1 Bloom Tender
 1 Boseiju, Who Endures
+1 Canopy Vista
 1 Captain Sisay
 1 Castle Ardenvale
 1 Cathars' Crusade
@@ -304,12 +305,12 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 1 Faeburrow Elder
 1 Finale of Devastation
 1 Fyndhorn Elves
-1 Gavony Township
 1 Generous Gift
 1 Guardian Project
 1 Heroic Intervention
 1 Icetill Explorer
 1 Inspiring Leader
+1 Karn's Bastion
 1 Kozilek's Predator
 1 Llanowar Elves
 1 Master Chef
@@ -336,7 +337,6 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 1 Sunpetal Grove
 1 Sylvan Library
 1 Talisman of Unity
-1 Temple Garden
 1 The Mind Stone
 1 Three Tree City
 1 Tireless Tracker
