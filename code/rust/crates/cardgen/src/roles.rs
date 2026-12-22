@@ -574,6 +574,20 @@ const DOUBLE_STRIKE_GRANT: &str = concat!(
     r"\beach (?:[a-z]+ )*attacking creature (?:gains?|has)\b[^.]*?\bdouble strike\b|",
     r"\byou(?:r team)? controls? (?:gains?|have|has)\b[^.]*?\bdouble strike\b"
 );
+// Impulse draw (convention 3): exile the top N (N >= 2, or X) cards of your own library, then play or cast them. A single
+// card on a spell or a one-shot trigger, a card from an opponent's library, and cascade or discover are not draw.
+const IMPULSE_DRAW: &str = concat!(
+    r"exile the top (?:two|three|four|five|six|seven|eight|nine|ten|x|[2-9]|that many) cards? of your library[^.]*\.",
+    r"[^.]*?\b(?:you|they) may (?:play|cast) (?:them|those cards|those exiled cards|cards exiled this way|any number of|up to|",
+    r"spells from among|lands and cast|one of)"
+);
+const IMPULSE_OPPONENT: &str = concat!(
+    r"exile (?:the top|cards from the top)[^.]*?(?:each opponent|target opponent|target player|that player|defending player|",
+    r"an opponent).s library|(?:defending player|an opponent|that player)[^.]*?exile the top [^.]*? of their library"
+);
+fn impulse_one(s: &str) -> bool {
+    grammar!(r"exile the top card of your library", s) && !grammar!(r"exile the top (?!card of your library)", s)
+}
 const NAME_TUTOR: &str = r"reveal cards from the top of your library until you reveal a card with (?:that|the chosen) name";
 // The owner of a permanent puts it into its library: a tuck.
 const TUCK: &str = concat!(
@@ -749,6 +763,7 @@ pub const RULES: &[Rule] = &[
         negative: r"",
         id: "card-advantage",
     },
+    Rule { role: "draw", pattern: IMPULSE_DRAW, negative: r"", id: "impulse" },
     Rule {
         role: "selection",
         pattern: concat!(
@@ -1347,6 +1362,9 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
         {
             Some("loot/cantrip")
         }
+        "draw" if has(effect, &["cascade", "discover"]) && !effect.contains("draw") => Some("cascade is not impulse draw"),
+        "draw" if grammar!(IMPULSE_OPPONENT, effect) => Some("impulse from an opponent's library"),
+        "draw" if impulse_one(effect) && has(effect, &["may play", "may cast"]) => Some("a single exiled card"),
         "draw" if full.contains("would draw") => Some("replacement condition"),
         "draw" if !effect.contains("draw") && full.contains("draw") => Some("trigger condition"),
         "draw" if creates(full, "clue") || full.contains("investigate") => Some("single Clue"),
@@ -2255,7 +2273,7 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
             if !s.contains("draw") && (s.contains("investigate") || creates(s, "clue") || creates(s, "junk")) {
                 return repeat && !self_sac && !spell;
             }
-            if s.trim().starts_with("cascade") || s.contains("mill a card") && s.contains("may play that card") {
+            if s.contains("mill a card") && s.contains("may play that card") {
                 return true;
             }
             if s.contains("draw") {
@@ -2297,6 +2315,13 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
             if has(s, &["look at the top", "reveal the top"])
                 && s.contains("from among them")
                 && !has(s, &["cast the exiled", "play the exiled"])
+            {
+                return false;
+            }
+            if has(s, &["exile the top"])
+                && has(s, &["may play", "may cast"])
+                && (grammar!(IMPULSE_OPPONENT, s)
+                    || impulse_one(s) && (spell || !repeat && !grammar!(r"^(?:i|ii|iii|iv|v), (?:ii|iii|iv|v|vi)\b", full)))
             {
                 return false;
             }
