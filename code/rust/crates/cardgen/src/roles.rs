@@ -482,6 +482,10 @@ pub struct Rule {
     pub negative: &'static str,
     pub id: &'static str,
 }
+const EXTRA_LAND: &str = concat!(
+    r"\bplay (?:up to )?(?:an?|x|[a-z]+) additional lands?\b|",
+    r"\bput (?:an?|up to [a-z]+|any number of|x) (?:basic )?land cards? [^.]*?from (?:your|their) hand[^.]*? onto the battlefield"
+);
 const NAME_TUTOR: &str = r"reveal cards from the top of your library until you reveal a card with (?:that|the chosen) name";
 // The owner of a permanent puts it into its library: a tuck.
 const TUCK: &str = concat!(
@@ -516,6 +520,8 @@ pub const RULES: &[Rule] = &[
         negative: r"",
         id: "land-ramp",
     },
+    // An extra land drop, or a land put onto the battlefield from hand, is ramp (symmetric ones too).
+    Rule { role: "ramp", pattern: EXTRA_LAND, negative: r"", id: "extra-land" },
     Rule {
         role: "fixing",
         pattern: r"\badd\b|search your library|basic landcycling|mana of any|enchanted land is",
@@ -1756,6 +1762,9 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                     return false;
                 }
                 return repeat || !grammar!(r"create (?:a|one|1) treasure token\b", s);
+            }
+            if r.id == "extra-land" {
+                return true;
             }
             if r.id == "land-ramp" {
                 return !land && !has(s, &["its controller", "their library", "that player"]);
