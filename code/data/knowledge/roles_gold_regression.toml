@@ -3303,11 +3303,11 @@ note = "JD's ruling: token replacers are tokens ('that many 5/5 red Dragon creat
 [[card]]
 name = "Primal Vigor"
 oracle_id = "c665544f-557b-4631-a1dc-39571470ca2e"
-roles = ["tokens"]
+roles = ["tokens", "counters"]
 primary = "tokens"
 source = "new-3b"
 not_roles = []
-note = "JD's ruling: Primal Vigor (symmetric) is tokens ('If one or more tokens would be created, twice that many of those tokens are created instead.'). Its +1/+1 counter doubling is left unlabelled (Open questions)."
+note = "JD's ruling: Primal Vigor (symmetric) is tokens ('If one or more tokens would be created, twice that many of those tokens are created instead.'). Coordinator 2026-12-21 (JD delegated the call overnight): its '+1/+1 counters ... twice that many' half is counters, the same as JD's Doubling Season ruling."
 
 [[card]]
 name = "Holo-Engineer"
