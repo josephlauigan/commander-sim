@@ -1227,6 +1227,34 @@ fn compensation_creator(s: &str) -> bool {
         && !has(s, &["you create", "each player creates", "another target player creates"])
 }
 
+/// C14: a mass effect names what it sweeps ("destroy all creatures", "damage to each creature", "return all creatures to
+/// their owners' hands"); a library, graveyard or hand elsewhere in the sentence is a cost, a condition or a rider
+/// ("if you cast it from your hand", "then search their library", "where X is the cards in your graveyard"), not the
+/// swept object. True when some swept object, read up to the next ", then", ", where" or period, sits on the
+/// battlefield and is not only your own. Cards, zones and your own creatures coming back to hand are not swept.
+fn sweeps_battlefield(s: &str) -> bool {
+    static RE: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
+    let re = RE.get_or_init(|| {
+        regex(concat!(
+            r"\b(destroy|exile|return|sacrifices?) (?:all|each)\b([^.]*?)(?:, then |, where |\.|$)|",
+            r"\bdamage (?:[^.,]*? )?to (?:each|all)\b([^.]*?)(?:, then |, where |\.|$)|",
+            r"\b(?:all|each)\b([^.,]*?)\bgets? -"
+        ))
+        .expect("fixed grammar")
+    });
+    re.captures_iter(s).flatten().any(|caps| {
+        let verb = caps.get(1).map_or("", |m| m.as_str());
+        let clause = [2, 3, 4].iter().find_map(|&i| caps.get(i)).map_or("", |m| m.as_str());
+        if verb == "return" {
+            return grammar!(
+                r"^ (?:[a-z-]+ ){0,2}?(?:creatures?|permanents?|artifacts?|enchantments?|lands?|planeswalkers?|tokens?)\b[^.]* to (?:their|its) owners?.{1,2} hands?$",
+                clause
+            ) && !has(clause, &["graveyard", "library", "exile", "card", "you control"]);
+        }
+        !has(clause, &["library", "graveyard", "hand", "card", "you control"])
+    })
+}
+
 /// C17: exiling any number of cards from your hand to get that many back (Scroll Rack's shape) filters the hand.
 fn hand_swap(s: &str) -> bool {
     grammar!(r"exile any number of cards from your hand[^.]*[.,] (?:then )?(?:draw|put) that many", s)
@@ -1778,6 +1806,7 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                             "sacrifices all creatures",
                         ],
                     )
+                    && !sweeps_battlefield(s)
             {
                 return false;
             }
@@ -1789,6 +1818,8 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
             let sweeps_creatures = grammar!(r"\beach (?:other )?creature", s);
             if has(s, &["damage to each opponent", "damage to each player"]) && !sweeps_creatures
                 || s.contains("return all other permanent cards")
+                // "Exile all" needs a permanent noun: cards (revealed, in a zone) are not swept permanents.
+                || grammar!(r"\bexile (?:all|each) [^,.]*\bcards?\b(?!.s)", s)
                 || has(
                     s,
                     &[
