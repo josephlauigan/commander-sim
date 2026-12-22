@@ -146,12 +146,6 @@ remove = ["ramp"]
 note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
 
 [[patch]]
-name = "Extraplanar Lens"
-add = ["ramp"]
-remove = ["fixing"]
-note = "Colourless role review 2026-12-12: blind Opus audit adds ramp; removes fixing."
-
-[[patch]]
 name = "Eye of Jace"
 remove = ["lifegain"]
 note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
@@ -160,11 +154,6 @@ note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
 name = "Filigree Familiar"
 remove = ["lifegain"]
 note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
-
-[[patch]]
-name = "Gauntlet of Power"
-add = ["ramp"]
-note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
 
 [[patch]]
 name = "Gemstone Array"

@@ -486,6 +486,8 @@ const EXTRA_LAND: &str = concat!(
     r"\bplay (?:up to )?(?:an?|x|[a-z]+) additional lands?\b|",
     r"\bput (?:an?|up to [a-z]+|any number of|x) (?:basic )?land cards? [^.]*?from (?:your|their) hand[^.]*? onto the battlefield"
 );
+const MANA_DOUBLE: &str =
+    r"\badds? (?:an|one) additional|\badds? one mana of any type that [a-z]+ produced|produces (?:twice|three times) as much";
 const NAME_TUTOR: &str = r"reveal cards from the top of your library until you reveal a card with (?:that|the chosen) name";
 // The owner of a permanent puts it into its library: a tuck.
 const TUCK: &str = concat!(
@@ -522,6 +524,15 @@ pub const RULES: &[Rule] = &[
     },
     // An extra land drop, or a land put onto the battlefield from hand, is ramp (symmetric ones too).
     Rule { role: "ramp", pattern: EXTRA_LAND, negative: r"", id: "extra-land" },
+    // A mana doubler adds more of the mana a permanent was tapped for (symmetric ones too).
+    Rule { role: "ramp", pattern: MANA_DOUBLE, negative: r"", id: "mana-double" },
+    // The Aura that gives its land two mana of any colour is fixing too (the other doublers repeat the mana tapped).
+    Rule {
+        role: "fixing",
+        pattern: r"\badds? an additional[^.]*\bany combination of colou?rs",
+        negative: r"",
+        id: "mana-double-fixing",
+    },
     Rule {
         role: "fixing",
         pattern: r"\badd\b|search your library|basic landcycling|mana of any|enchanted land is",
@@ -1166,6 +1177,7 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
             Some("inspection without filtering")
         }
         "fixing" if grammar!(r"^\{t\}: add \{[wubrgc]\}\.$", full) => Some("one-colour tap mana"),
+        "fixing" if mana_doubler(full) => Some("a mana doubler repeats the mana tapped, it does not fix"),
         "fixing" if creates(full, "treasure") && !full.contains("add") => Some("Treasure maker is never fixing (C18)"),
         "fixing" if grammar!(r"^add [^.]*mana of the chosen colou?r\.?$", effect) => {
             Some("one chosen colour is ramp, not fixing (C16)")
@@ -1295,6 +1307,23 @@ fn sweeps_battlefield(s: &str) -> bool {
         }
         !has(clause, &["library", "graveyard", "hand", "card", "you control"])
     })
+}
+
+/// A line that doubles (or repeats) the mana a permanent is tapped for: "its controller adds an additional {G}",
+/// "adds one mana of any type that land produced", "produces twice as much". It is ramp, not fixing.
+fn mana_doubler(s: &str) -> bool {
+    grammar!(
+        concat!(
+            r"for (?:mana\b|\{[wubrgc]\})[^.]*?\badds? (?:(?:an|one) additional|one mana of any type that)|",
+            r"produces (?:twice|three times) as much|causes you to add one or more mana"
+        ),
+        s,
+    )
+}
+
+/// A mana doubler's `produced_mana` lists whatever it repeats; that is no sign of a missed fixing role.
+fn has_mana_doubler(card: &Card) -> bool {
+    card.lines().iter().any(|(_, line)| mana_doubler(&normalize(card, line).to_lowercase()))
 }
 
 /// C17: exiling any number of cards from your hand to get that many back (Scroll Rack's shape) filters the hand.
@@ -1651,6 +1680,7 @@ impl Classifier {
                 })
                 && !treasure_mana_only(card)
                 && !chosen_colour_only(card)
+                && !has_mana_doubler(card)
         {
             route.insert(RouteReason::NoRole);
         }
@@ -1766,6 +1796,9 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
             if r.id == "extra-land" {
                 return true;
             }
+            if r.id == "mana-double" {
+                return true;
+            }
             if r.id == "land-ramp" {
                 return !land && !has(s, &["its controller", "their library", "that player"]);
             }
@@ -1792,6 +1825,9 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
         "fixing" => {
             if intrinsic || mana_filter(full) {
                 return true;
+            }
+            if mana_doubler(full) && !full.contains("enchanted land") {
+                return false;
             }
             if s.contains("enchanted land is") {
                 return ["plains", "island", "swamp", "mountain", "forest"].iter().filter(|t| s.contains(**t)).count()
