@@ -19,6 +19,50 @@ fn classify(i: &Index, name: &str) -> Assignment {
     Classifier::new().unwrap().classify(card(i, name)).unwrap()
 }
 
+// Real records (classifier fields only, 2026-12-11 bulk catalog) for rule ids whose real positive or decoy text the
+// 364-card fixture above does not hold. One record per line; the fixture itself stays frozen.
+const EXTRA_ORACLE: &str = r###"{"meta":{"schema":1,"bulk_updated_at":"2026-12-11T22:01:57.523+00:00"},"cards":[
+{"name":"Demonic Consultation","mana_cost":"{B}","cmc":1.0,"type_line":"Instant","oracle_text":"Choose a card name. Exile the top six cards of your library, then reveal cards from the top of your library until you reveal a card with the chosen name. Put that card into your hand and exile all other cards revealed this way.","color_identity":["B"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"9a1412db-45ad-46ea-8f12-a85d203113d8"},
+{"name":"Abundant Harvest","mana_cost":"{G}","cmc":1.0,"type_line":"Sorcery","oracle_text":"Choose land or nonland. Reveal cards from the top of your library until you reveal a card of the chosen kind. Put that card into your hand and the rest on the bottom of your library in a random order.","color_identity":["G"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"34841228-31ac-48ac-b6d6-486b5e1e07dd"},
+{"name":"Blizzard Brawl","mana_cost":"{G}","cmc":1.0,"type_line":"Snow Sorcery","oracle_text":"Choose target creature you control and target creature you don't control. If you control three or more snow permanents, the creature you control gets +1/+0 and gains indestructible until end of turn. Then those creatures fight each other. (Each deals damage equal to its power to the other.)","color_identity":["G"],"keywords":["Fight"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"25a0fe3b-59c8-496a-a8d6-fca966ca6602"},
+{"name":"Golden Guardian // Gold-Forge Garrison","cmc":4.0,"type_line":"Artifact Creature — Golem // Land","color_identity":[],"keywords":["Transform","Fight","Defender"],"produced_mana":["B","G","R","U","W"],"layout":"transform","legalities":{"commander":"legal"},"card_faces":[{"name":"Golden Guardian","mana_cost":"{4}","type_line":"Artifact Creature — Golem","oracle_text":"Defender\n{2}: This creature fights another target creature you control. When this creature dies this turn, return it to the battlefield transformed under your control.","power":"4","toughness":"4","colors":[]},{"name":"Gold-Forge Garrison","mana_cost":"","type_line":"Land","oracle_text":"(Transforms from Golden Guardian.)\n{T}: Add two mana of any one color.\n{4}, {T}: Create a 4/4 colorless Golem artifact creature token.","colors":[]}],"oracle_id":"58afb897-4d57-4b53-a5c3-b532cb3d5180"},
+{"name":"Deglamer","mana_cost":"{1}{G}","cmc":2.0,"type_line":"Instant","oracle_text":"Choose target artifact or enchantment. Its owner shuffles it into their library.","color_identity":["G"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"049d2e18-8fa9-44d9-8618-f675592cb624"},
+{"name":"Memory Lapse","mana_cost":"{1}{U}","cmc":2.0,"type_line":"Instant","oracle_text":"Counter target spell. If that spell is countered this way, put it on top of its owner's library instead of into that player's graveyard.","color_identity":["U"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"bbfb3e4a-b389-4391-8141-13b68c0ef2e0"},
+{"name":"Aetherspouts","mana_cost":"{3}{U}{U}","cmc":5.0,"type_line":"Instant","oracle_text":"For each attacking creature, its owner puts it on their choice of the top or bottom of their library.","color_identity":["U"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"48369aec-a991-4bef-8554-01c84302b063"},
+{"name":"Endless Detour","mana_cost":"{G}{W}{U}","cmc":3.0,"type_line":"Instant","oracle_text":"The owner of target spell, nonland permanent, or card in a graveyard puts it on their choice of the top or bottom of their library.","color_identity":["G","U","W"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"d65728cf-e9ce-46d8-a890-e1295b18cfbe"},
+{"name":"Weakness","mana_cost":"{B}","cmc":1.0,"type_line":"Enchantment — Aura","oracle_text":"Enchant creature\nEnchanted creature gets -2/-1.","color_identity":["B"],"keywords":["Enchant"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"f07a24c0-bf3c-4733-9473-c6be3b16950e"},
+{"name":"Riot Spikes","mana_cost":"{B/R}","cmc":1.0,"type_line":"Enchantment — Aura","oracle_text":"({B/R} can be paid with either {B} or {R}.)\nEnchant creature\nEnchanted creature gets +2/-1.","color_identity":["B","R"],"keywords":["Enchant"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"3df676fe-c4f8-41c0-9743-781090bdc547"},
+{"name":"Procrastinate","mana_cost":"{X}{U}","cmc":1.0,"type_line":"Sorcery","oracle_text":"Tap target creature. Put twice X stun counters on it. (If a permanent with a stun counter would become untapped, remove one from it instead.)","color_identity":["U"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"6f8fa68e-e961-4ae1-b27d-22d87e90f26b"},
+{"name":"Sleep-Cursed Faerie","mana_cost":"{U}","cmc":1.0,"type_line":"Creature — Faerie Wizard","oracle_text":"Flying, ward {2}\nThis creature enters tapped with three stun counters on it. (If it would become untapped, remove a stun counter from it instead.)\n{1}{U}: Untap this creature.","color_identity":["U"],"keywords":["Flying","Ward"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"a17633aa-b1a7-4ae5-b051-6747975d8a2f","power":"3","toughness":"3"}
+,
+{"name":"Explore","mana_cost":"{1}{G}","cmc":2.0,"type_line":"Sorcery","oracle_text":"You may play an additional land this turn.\nDraw a card.","color_identity":["G"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"b8f566ea-8283-4afa-9ac8-737e26419283"},
+{"name":"Crucible of Worlds","mana_cost":"{3}","cmc":3.0,"type_line":"Artifact","oracle_text":"You may play lands from your graveyard.","color_identity":[],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"33c722cf-b4bf-431f-aefd-ee96241a7fbf"},
+{"name":"Mana Reflection","mana_cost":"{4}{G}{G}","cmc":6.0,"type_line":"Enchantment","oracle_text":"If you tap a permanent for mana, it produces twice as much of that mana instead.","color_identity":["G"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"a3a8a044-283d-443e-bc40-c2f826d70c22"},
+{"name":"Damping Sphere","mana_cost":"{2}","cmc":2.0,"type_line":"Artifact","oracle_text":"If a land is tapped for two or more mana, it produces {C} instead of any other type and amount.\nEach spell a player casts costs {1} more to cast for each other spell that player has cast this turn.","color_identity":[],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"fd50d76c-7654-47b9-a5b6-d075874e4357"},
+{"name":"Gaea's Cradle","mana_cost":"","cmc":0.0,"type_line":"Legendary Land","oracle_text":"{T}: Add {G} for each creature you control.","color_identity":["G"],"keywords":[],"produced_mana":["G"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"7c427c3d-ecd8-45ef-bebd-8f10f4a311db"},
+{"name":"Arbor Elf","mana_cost":"{G}","cmc":1.0,"type_line":"Creature — Elf Druid","oracle_text":"{T}: Untap target Forest.","color_identity":["G"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"4567a528-75f0-4ea6-b927-3a500caf76ac","power":"1","toughness":"1"},
+{"name":"Dawn's Reflection","mana_cost":"{3}{G}","cmc":4.0,"type_line":"Enchantment — Aura","oracle_text":"Enchant land\nWhenever enchanted land is tapped for mana, its controller adds an additional two mana in any combination of colors.","color_identity":["G"],"keywords":["Enchant"],"produced_mana":["B","G","R","U","W"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"362b7838-3b70-4a00-8c26-1c8b8a3b6acf"},
+{"name":"Mana Flare","mana_cost":"{2}{R}","cmc":3.0,"type_line":"Enchantment","oracle_text":"Whenever a player taps a land for mana, that player adds one mana of any type that land produced.","color_identity":["R"],"keywords":[],"produced_mana":["B","G","R","U","W"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"97159138-c34b-416e-b079-5c952383a243"},
+{"name":"Barkchannel Pathway // Tidechannel Pathway","cmc":0.0,"type_line":"Land // Land","color_identity":["G","U"],"keywords":[],"produced_mana":["G","U"],"layout":"modal_dfc","legalities":{"commander":"legal"},"card_faces":[{"name":"Barkchannel Pathway","mana_cost":"","type_line":"Land","oracle_text":"{T}: Add {G}.","colors":[]},{"name":"Tidechannel Pathway","mana_cost":"","type_line":"Land","oracle_text":"{T}: Add {U}.","colors":[]}],"oracle_id":"59d22de5-e310-44d7-89cf-ef3529e40cef"},
+{"name":"Coral Atoll","mana_cost":"","cmc":0.0,"type_line":"Land","oracle_text":"This land enters tapped.\nWhen this land enters, sacrifice it unless you return an untapped Island you control to its owner's hand.\n{T}: Add {C}{U}.","color_identity":["U"],"keywords":[],"produced_mana":["C","U"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"3f347ebf-e0d2-4ae0-ad84-df7a460404e0"},
+{"name":"Shimmerdrift Vale","mana_cost":"","cmc":0.0,"type_line":"Snow Land","oracle_text":"This land enters tapped.\nAs this land enters, choose a color.\n{T}: Add one mana of the chosen color.","color_identity":[],"keywords":[],"produced_mana":["B","G","R","U","W"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"2ac34f3e-822d-4fde-99ca-a31c4d9503fd"},
+{"name":"Utopia Sprawl","mana_cost":"{G}","cmc":1.0,"type_line":"Enchantment — Aura","oracle_text":"Enchant Forest\nAs this Aura enters, choose a color.\nWhenever enchanted Forest is tapped for mana, its controller adds an additional one mana of the chosen color.","color_identity":["G"],"keywords":["Enchant"],"produced_mana":["B","G","R","U","W"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"00d8efa6-a2d9-4249-8da7-b45173675329"},
+{"name":"Simic Growth Chamber","mana_cost":"","cmc":0.0,"type_line":"Land","oracle_text":"This land enters tapped.\nWhen this land enters, return a land you control to its owner's hand.\n{T}: Add {G}{U}.","color_identity":["G","U"],"keywords":[],"produced_mana":["G","U"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"046f5783-cc7b-416a-8cf6-2bcef9c2cc1a"},
+{"name":"Doubling Season","mana_cost":"{4}{G}","cmc":5.0,"type_line":"Enchantment","oracle_text":"If an effect would create one or more tokens under your control, it creates twice that many of those tokens instead.\nIf an effect would put one or more counters on a permanent you control, it puts twice that many of those counters on that permanent instead.","color_identity":["G"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"01546b7d-a233-4176-8843-d732074dc5b6"},
+{"name":"Peregrin Took","mana_cost":"{2}{G}","cmc":3.0,"type_line":"Legendary Creature — Halfling Citizen","oracle_text":"If one or more tokens would be created under your control, those tokens plus an additional Food token are created instead. (It's an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\")\nSacrifice three Foods: Draw a card.","color_identity":["G"],"keywords":["Food"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"188da0ad-8524-4fb2-915e-1876dc9df89f","power":"2","toughness":"3"},
+{"name":"Loading Zone","mana_cost":"{3}{G}","cmc":4.0,"type_line":"Enchantment","oracle_text":"If one or more counters would be put on a creature, Spacecraft, or Planet you control, twice that many of each of those kinds of counters are put on it instead.\nWarp {G} (You may cast this card from your hand for its warp cost. Exile this enchantment at the beginning of the next end step, then you may cast it from exile on a later turn.)","color_identity":["G"],"keywords":["Warp"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"16156274-8dc0-439c-94c4-e8c89bbb5687"},
+{"name":"Halving Season","mana_cost":"{4}{B}","cmc":5.0,"type_line":"Enchantment","oracle_text":"If an opponent would create one or more tokens, they create half that many of each of those kinds of tokens instead, rounded down.\nIf an opponent would put one or more counters on a permanent or player, they put half that many of each of those kinds of counters on that permanent or player instead, rounded down.","color_identity":["B"],"keywords":[],"layout":"normal","legalities":{"commander":"not_legal"},"oracle_id":"4d4ad5b2-b22d-497f-bd9a-282bf5c33947"}
+]}"###;
+fn extra_index() -> Index {
+    let dir = std::env::temp_dir().join(format!("roles-extra-oracle-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("oracle.json");
+    std::fs::write(&path, EXTRA_ORACLE).unwrap();
+    let index = Index::load(&path).unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+    index
+}
+
 #[test]
 fn every_rule_has_real_positive_and_decoy_oracle_text() {
     // One independently chosen positive and negative per rule id, including reminder and incidental-effect bait.
@@ -50,14 +94,41 @@ fn every_rule_has_real_positive_and_decoy_oracle_text() {
         ("extra-phase", "Time Warp", "Ogre Berserker"),
         ("grant-evasion", "Silverblade Paladin", "Invisible Stalker"),
         ("restriction", "Propaganda", "Mask of Intolerance"),
+        ("name-tutor", "Demonic Consultation", "Abundant Harvest"),
+        ("fight", "Blizzard Brawl", "Golden Guardian // Gold-Forge Garrison"),
+        ("tuck", "Deglamer", "Memory Lapse"),
+        ("tuck-spell", "Endless Detour", "Deglamer"),
+        ("tuck-all", "Aetherspouts", "Endless Detour"),
+        ("aura-shrink", "Weakness", "Riot Spikes"),
+        ("stun-lock", "Procrastinate", "Sleep-Cursed Faerie"),
+        ("extra-land", "Explore", "Crucible of Worlds"),
+        ("mana-double", "Mana Reflection", "Damping Sphere"),
+        ("x-land", "Gaea's Cradle", "Arbor Elf"),
+        ("mana-double-fixing", "Dawn's Reflection", "Mana Flare"),
+        ("dual-land", "Barkchannel Pathway // Tidechannel Pathway", "Coral Atoll"),
+        ("chosen-colour-land", "Shimmerdrift Vale", "Utopia Sprawl"),
+        ("bounce-land", "Simic Growth Chamber", "Coral Atoll"),
+        ("token-double", "Doubling Season", "Peregrin Took"),
+        ("counter-double", "Loading Zone", "Halving Season"),
     ];
     let i = index();
+    let extra = extra_index();
+    // The fixture first, then the extra records.
+    let real = |name: &str| {
+        let (index, hits) = [&i, &extra]
+            .into_iter()
+            .map(|x| (x, x.lookup(name)))
+            .find(|(_, h)| !h.is_empty())
+            .unwrap_or_else(|| panic!("no real record for {name}"));
+        assert_eq!(hits.len(), 1, "lookup {name}");
+        &index.cards[hits[0] as usize]
+    };
     let classifier = Classifier::new().unwrap();
     assert_eq!(cases.len(), RULES.len());
     for rule in RULES {
         let (_, positive, negative) = cases.iter().find(|(id, _, _)| *id == rule.id).unwrap();
-        let yes = classifier.classify(card(&i, positive)).unwrap();
-        let no = classifier.classify(card(&i, negative)).unwrap();
+        let yes = classifier.classify(real(positive)).unwrap();
+        let no = classifier.classify(real(negative)).unwrap();
         assert_eq!(
             yes.evidence.get(rule.role).map(|e| e.rule.as_str()),
             Some(rule.id),
@@ -658,7 +729,11 @@ fn round_three_precision_audit_regressions() {
         ("Broodlord", &["counters"]),
         ("Blossom Dryad", &["ramp"]),
         ("Icefeather Aven", &["removal"]),
-        ("Duel for Dominance", &["counters", "removal"]),
+        // 3a: the fight is the main effect; the conditional +1/+1 counter on the creature that fights is a rider on a one-shot
+        // spell, which the labelling rule ("MAIN or REPEATABLE effect", roles_gold.toml header) and the blind 3a gold
+        // labels (Ancient Animus, Savage Stomp) do not count. Convention 4's one-shot case is Arbor Armament, where the
+        // counter is the main effect.
+        ("Duel for Dominance", &["removal"]),
         ("Loki, the Deceiver", &["copy", "draw", "tokens"]),
         ("Legerdemain", &["removal"]),
         ("Shadow of Doubt", &["stax"]),
@@ -797,10 +872,14 @@ fn approved_rulings_and_shared_effect_vocabulary_use_real_text() {
 fn rejected_hits_and_same_line_roles_record_routing_without_changing_mana_exemptions() {
     use roles::RouteReason::*;
     let i = rulings_index();
-    for name in ["Victimize", "Dawn's Reflection"] {
-        let a = classify(&i, name);
-        assert!(a.needs_llm && a.route.contains(&RejectedHit), "{name}: {a:?}");
-    }
+    let a = classify(&i, "Victimize");
+    assert!(a.needs_llm && a.route.contains(&RejectedHit), "Victimize: {a:?}");
+    // 3b: a mana doubler is ramp, and the Aura that adds two mana of any combination of colours also fixes (the roles_gold.toml
+    // definitions: ramp adds mana beyond a land drop, fixing produces 2+ colours or any colour; JD 2026-12-19: doublers are
+    // ramp). Its mana hit is no longer rejected, so it needs no review.
+    let a = classify(&i, "Dawn's Reflection");
+    assert_eq!(a.roles, ["ramp", "fixing"], "{a:?}");
+    assert!(!a.needs_llm && !a.route.contains(&RejectedHit), "{a:?}");
     let a = classify(&i, "Twinflame");
     assert!(a.route.contains(&SameLine), "{a:?}");
     let mana = classify(&i, "Phyrexian Altar");
@@ -876,7 +955,10 @@ fn roleless_anthem_hits_cannot_excuse_an_unread_team_effect() {
 fn variable_mana_is_not_excused_as_a_one_mana_land() {
     // Gaea's Cradle.
     let a = round5_synthetic("Land", "{T}: Add {G} for each creature you control.", &["G"]);
-    assert!(a.route.contains(&roles::RouteReason::NoRole), "{a:?}");
+    // 3b: a land that adds more than one mana is ramp ("Lands get roles only beyond tapping for one mana", roles_gold.toml);
+    // the rejected one-mana hit still routes it to review.
+    assert_eq!(a.roles, ["ramp"], "{a:?}");
+    assert_eq!(a.evidence["ramp"].rule, "x-land", "{a:?}");
     assert!(a.route.contains(&roles::RouteReason::RejectedHit), "{a:?}");
 }
 
@@ -936,7 +1018,10 @@ fn negative_toughness_auras_are_not_boilerplate() {
 fn two_produced_colors_require_fixing_or_review() {
     // Two independently ordinary tap abilities must still be checked together.
     let a = round5_synthetic("Land", "{T}: Add {G}.\n{T}: Add {W}.", &["G", "W"]);
-    assert!(a.route.contains(&roles::RouteReason::NoRole), "{a:?}");
+    // 3b: separate one-colour taps on one land produce two colours: fixing by the roles_gold.toml definition (Pathways,
+    // Verges), so the pair is read and accepted rather than left unread.
+    assert_eq!(a.roles, ["fixing"], "{a:?}");
+    assert_eq!(a.evidence["fixing"].rule, "dual-land", "{a:?}");
     for text in ["Flying, vigilance", "Ward {2}", "Equip {3}", "{T}: Add {C}."] {
         let a = round5_synthetic("Land", text, &[]);
         assert!(!a.route.contains(&roles::RouteReason::NoRole), "{text}: {a:?}");

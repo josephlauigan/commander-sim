@@ -3166,15 +3166,6 @@ not_roles = ["fixing"]
 note = "'{X}{X}, {T}, Sacrifice this land: Create X Treasure tokens.' makes multiple Treasure (C6: tokens and ramp); a Treasure maker is never fixing (C18); the self-sacrifice gives no sac-outlet."
 
 [[card]]
-name = "Pitiless Plunderer"
-oracle_id = "a784481f-eccb-4112-bb38-04a659319660"
-roles = ["tokens", "ramp"]
-primary = "tokens"
-source = "new-3b"
-not_roles = ["fixing"]
-note = "'Whenever another creature you control dies, create a Treasure token.' is a repeatable Treasure maker (C6: tokens and ramp); never fixing (C18)."
-
-[[card]]
 name = "Ancient Copper Dragon"
 oracle_id = "48daee9d-ddaf-410f-8c3a-12fa1064ab56"
 roles = ["tokens", "ramp"]
