@@ -429,8 +429,9 @@ the taxonomy step).
 
 Rulings behind 3c (made 2026-12-22 by the coordinator under JD's delegation, for JD to confirm): an opponent's hand
 exile, including "reveal their hand, you choose a card, exile it", is `discard`; a mass -1/-1 for a turn is `wipe` (C14's
-analogy); exiling cards from an opponent's library to play them is not `draw`, nor are cascade and discover, and a
-one-card impulse is `draw` only when repeatable (or when storm copies it); a grant of landwalk or double strike to other
+analogy); a one-card impulse from your own library is `draw` only when repeatable (or when storm copies it), as a
+cantrip is not draw (convention 3), while cascade and exiling cards from an opponent's library to play them stay `draw`
+(net card advantage, as before 3c; discover is not read as draw yet, a known gap); a grant of landwalk or double strike to other
 creatures, tribal lords included, is `evasion`; -1/-1 counters on your own creature as a cost are neither removal nor
 counters.
 
@@ -446,7 +447,7 @@ fixing: chosen-colour lands). Each PR had a Sol adversarial pass (`tests/adv_rol
 `tests/adv_roles_3c.rs`).
 
 Known gaps left for later: explore is not read as `counters`; the ramp accept's `contains("less")` also matches
-"unless" (Rhystic Cave keeps its patch); one -1/-1 counter on a target still gives `counters` and `removal`; the
+"unless" (Rhystic Cave keeps its patch); one -1/-1 counter on a target still gives `counters` and `removal`; discover is not read as `draw`; the
 families that need a ruling first (steal and exchange, temporary +N/-M, fabricate, goad, "target player mills", wheels,
 polymorph with compensation, stax restrictions on opponents).
 
