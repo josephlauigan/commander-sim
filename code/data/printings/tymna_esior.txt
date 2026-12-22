@@ -76,7 +76,6 @@
 1 Swamp (mdd) 296
 1 Swords to Plowshares (ice) 54
 1 Talisman of Hierarchy (h1r) 36
-1 Teferi, Time Raveler (sld) 252
 1 Teferi's Protection (mar) 51
 1 Telepathy (usg) 102
 1 Test of Endurance (jud) 29
@@ -91,4 +90,3 @@
 1 Underworld Coinsmith (jou) 157
 1 Urborg, Tomb of Yawgmoth (ltc) 375
 1 Vampiric Tutor (soa) 100
-1 Vault of Champions (trc) 576
