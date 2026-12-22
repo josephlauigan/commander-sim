@@ -249,6 +249,14 @@ payoffs, enablers and tutors; a combo with its protection; an answer suite; a ma
    marked confirmed there; otherwise ask JD which cards are proxies or not owned.
 5. Every card gets the swap checks; all below-Full cards go to JD in one list; the package runs as one paired test (all
    pairs together, the deck's own tiers, explain on) in the plan JD approves. Details: `documents/card-knowledge.md`.
+6. **Count the role, not only the best card in it** (JD, 2026-12-21: "i will not always be drawing a single card in my
+   deck. so i want to make sure i have multiple cards that do similar roles"). For each card in and each card out, give
+   the role's size before and after (the cards that do the job, plus the tutors that find one) and the odds of seeing
+   at least one by the turn it matters (hypergeometric: with 12 cards seen, about turn 5, from a 98-card library, 1 card
+   12%, 4 cards 41%, 8 cards 66%, 9 cards 71%). A weaker extra copy of a role the plan relies on, or of one the guide
+   names as a weakness, is a consistency gain and can earn a slot: never pass a card only because the deck already has
+   a better card for that job. Each verdict says which it is: an upgrade (does the job better), a consistency gain
+   (another copy of a role that needs one) or neither; a cut from a thin role says how far its odds drop.
 
 ## Judge cards and packages on strategy, never on engine work
 
