@@ -486,8 +486,7 @@ const EXTRA_LAND: &str = concat!(
     r"\bplay (?:up to )?(?:an?|x|[a-z]+) additional lands?\b|",
     r"\bput (?:an?|up to [a-z]+|any number of|x) (?:basic )?land cards? [^.]*?from (?:your|their) hand[^.]*? onto the battlefield"
 );
-const MANA_DOUBLE: &str =
-    r"\badds? (?:an|one) additional|\badds? one mana of any type that [a-z]+ produced|produces (?:twice|three times) as much";
+const MANA_DOUBLE: &str = r"\badds? (?:an|one) additional|\badds? one mana of any type that [a-z]+ produced|produces (?:twice|three times) as much";
 const X_LAND: &str = concat!(
     r"\badd (?:\{[wubrgc]\})+ for each (?!storage counters? removed)|\badd an amount of mana\b|",
     r"\badd x mana of any one colou?r"
@@ -564,7 +563,12 @@ pub const RULES: &[Rule] = &[
     // other chosen-colour permanents stay ramp), and the two-colour bounce land (fixing, which the plain rule gives, and ramp).
     Rule { role: "fixing", pattern: r"(?:^|: )add \{[wubrg]\}\.", negative: r"", id: "dual-land" },
     Rule { role: "fixing", pattern: CHOSEN_COLOUR_LAND, negative: r"", id: "chosen-colour-land" },
-    Rule { role: "ramp", pattern: r"(?:^|: )add \{([wubrg])\}\{(?!\1\})[wubrg]\}\.$", negative: r"", id: "bounce-land" },
+    Rule {
+        role: "ramp",
+        pattern: r"(?:^|: )add \{([wubrg])\}\{(?!\1\})[wubrg]\}\.$",
+        negative: r"",
+        id: "bounce-land",
+    },
     Rule { role: "tutor", pattern: r"search your library|\btransmute\b", negative: r"", id: "library-search" },
     // Naming a card and revealing your library down to it finds that card (Demonic Consultation, Spoils of the Vault).
     Rule { role: "tutor", pattern: NAME_TUTOR, negative: r"", id: "name-tutor" },
@@ -1205,7 +1209,11 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
             Some("inspection without filtering")
         }
         "fixing" if grammar!(r"^\{t\}: add \{[wubrgc]\}\.$", full) => Some("one-colour tap mana"),
-        "ramp" if accepted.contains("ramp") && typ.contains("Land") && grammar!(r"^\{t\}: add \{[wubrg]\}\{[wubrg]\}\.$", full) => {
+        "ramp"
+            if accepted.contains("ramp")
+                && typ.contains("Land")
+                && grammar!(r"^\{t\}: add \{[wubrg]\}\{[wubrg]\}\.$", full) =>
+        {
             Some("a two-colour bounce land is ramp by the bounce-land rule")
         }
         "fixing" if mana_doubler(full) => Some("a mana doubler repeats the mana tapped, it does not fix"),
@@ -1855,7 +1863,10 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
             if r.id == "x-land" && land {
                 return true;
             }
-            if r.id == "bounce-land" && land && c.text.to_lowercase().contains("return a land you control to its owner's hand") {
+            if r.id == "bounce-land"
+                && land
+                && c.text.to_lowercase().contains("return a land you control to its owner's hand")
+            {
                 return true;
             }
             if r.id == "land-ramp" {
@@ -1892,7 +1903,9 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                 return full.starts_with("{t}: add {") && land_front_colours(c) >= 2;
             }
             if r.id == "chosen-colour-land" {
-                return land && full.starts_with("{t}: ") && (chosen_colour_only(c) || full.contains("choose a color."));
+                return land
+                    && full.starts_with("{t}: ")
+                    && (chosen_colour_only(c) || full.contains("choose a color."));
             }
             if s.contains("enchanted land is") {
                 return ["plains", "island", "swamp", "mountain", "forest"].iter().filter(|t| s.contains(**t)).count()
