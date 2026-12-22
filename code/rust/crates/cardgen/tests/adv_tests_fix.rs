@@ -114,7 +114,6 @@ fn widened_discard_guard_keeps_real_hand_exile_and_optional_choices() {
 }
 
 #[test]
-#[ignore = "BUG: widened discard guard accepts Arcane Artisan's draw-then-exile hand filter as LLM evidence"]
 fn discard_guard_rejects_draw_then_exile_hand_filter() {
     // Arcane Artisan: "Target player draws a card, then exiles a card from their hand."
     // This is a hand filter, not net hand disruption. The old guard rejected this cited line.
@@ -141,7 +140,7 @@ fn discard_guard_rejects_draw_then_exile_hand_filter() {
 }
 
 #[test]
-#[ignore = "BUG: Chimil was relabelled draw in regression gold but discover still has no draw rule"]
+#[ignore = "KNOWN GAP (not a 3c class): discover is not read as draw; Chimil's gold follows convention 3"]
 fn relabelled_discover_gold_has_the_required_draw_role() {
     // Newly relabelled gold: "At the beginning of your end step, discover 5."
     let gold: toml::Value =
