@@ -360,6 +360,7 @@ missing = []
 # 2026-12-13 (JD): Orcish Bowmasters, Overlord of the Balemurk, Force of Negation (all `proxy` here; they leave the deck, no spare record; JD's real Bowmasters is `have` in the Noctis deck and is not touched) and Teleportation Circle (`have`: his copy; it leaves the deck with no home in any deck and there is no spares file) out for Beseech the Mirror, Clutch of the Undercity, Perplex and Dimir House Guard (all `proxy`, PROVISIONAL: JD has not said whether he owns them, move each to `have` if he does; no printing lines yet). Beseech the Mirror was `proxy` in the Emet-Selch and Thraximundar decks earlier and is in no deck now. Mana Confluence and Diabolic Intent stay. JD's choice after the Opus paper consults, list change only, not simulated.
 # 2026-12-12 (JD): Ripples of Undeath, Unmarked Grave and Polluted Cistern // Dim Oubliette (all `proxy`) out for Attunement, Frantic Search and Opalescence. JD has not said whether he owns the three, so they are `proxy` here, PROVISIONAL: move to `have` if he does. Later the same day (JD): Talisman of Dominance (`proxy`) out for Pearl Medallion (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does). Later the same day (JD): Overlord of the Mistmoors (`proxy`) out for Parallax Wave (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does).
 [deck.tymna_esior]
+# 2026-12-21 (JD, list change only, not simulated): Mana Vault (`proxy`) out for Abeyance (`have`: JD owns it; no printing line yet). Mana Vault leaves no spare record and its printing line goes. Proxy 22 => 21, have 72 => 73.
 # 2026-12-21 (JD, steal-and-exile package, three for three; list change only, not simulated): Teferi, Time Raveler, Overlord of the Mistmoors and Vault of Champions (all `proxy`) leave with no spare record (their printing lines go too); Treachery, Control Magic and City of Shadows are `have` (JD: "I will own them": Getting counts as `have`; no printing lines yet). Proxy 25 => 22, have 69 => 72.
 # 2026-12-21 (JD): JD owns Trouble in Pairs: `proxy` => `have` (no printing line, JD's choice).
 # 2026-12-20 (JD): The One Ring (`proxy`) out for Trouble in Pairs (`proxy`, PROVISIONAL: JD has not said whether JD owns it; no printing line until then). The One Ring leaves no spare record here.
@@ -374,6 +375,7 @@ confirmed = "2026-12-19"
 # 2026-12-14 (JD, later): Dimir House Guard (`proxy`) out for Elspeth Tirel (recorded `proxy`, PROVISIONAL: JD has not said whether he owns her; move her to `have` if he does).
 # 2026-12-14 (JD, later): Perplex (`proxy`) out for The Queen of Dale (recorded `proxy`, PROVISIONAL: JD has not said whether he owns her; move her to `have` if he does; no printing line).
 have = [
+  "Abeyance",
   { card = "Arcane Signet", copies = 4 },
   "Archon of Sun's Grace",
   "Attunement",
@@ -458,7 +460,6 @@ proxy = [
   "Idyllic Tutor",
   "Imperial Seal",
   "Ishgard, the Holy See // Faith & Grief",
-  "Mana Vault",
   "Marsh Flats",
   "Morphic Pool",
   "Polluted Delta",

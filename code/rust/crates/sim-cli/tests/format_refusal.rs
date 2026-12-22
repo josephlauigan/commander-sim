@@ -152,7 +152,7 @@ fn a_pool_deck_with_a_cali_banned_card_is_refused_at_a_cali_table() {
 fn cards_and_swaptest_are_unchanged() {
     let (code, out, err) = commander_sim(&["--deck", "tymna_esior", "--cards"]);
     assert_eq!(code, 0, "{out}\n{err}");
-    assert!(out.contains("tymna_esior:") && out.contains("Mana Vault"), "{out}");
+    assert!(out.contains("tymna_esior:") && out.contains("Sol Ring"), "{out}");
     let (code, _, err) = commander_sim(&["swaptest", "tymna_esior", "t5", "1", "Sol Ring>Swiftfoot Boots"]);
     assert_eq!(code, 1);
     assert!(err.contains("no pool deck"), "{err}");

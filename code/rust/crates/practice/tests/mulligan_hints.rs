@@ -139,7 +139,7 @@ fn tymna_zero_lander_is_sent_back_and_the_hint_says_what_it_holds() {
         "tymna_esior",
         &[
             "Sol Ring",
-            "Mana Vault",
+            "Arcane Signet",
             "Chrome Mox",
             "Demonic Tutor",
             "Restoration Angel",

@@ -152,7 +152,7 @@ fn cards_listing_still_works_for_arzakon() {
         let (code, out, err) = sim(&args);
         assert_eq!(code, 0, "{args:?}\n{out}\n{err}");
         assert!(out.contains("tymna_esior:") && out.contains("unique cards"), "{args:?}: {out}");
-        assert!(out.contains("Mana Vault"), "{args:?}: {out}");
+        assert!(out.contains("Chrome Mox"), "{args:?}: {out}");
     }
     // another deck is unaffected
     let (code, out, _) = sim(&["--deck", "jin_gitaxias", "--cards"]);
