@@ -588,6 +588,13 @@ const IMPULSE_OPPONENT: &str = concat!(
 fn impulse_one(s: &str) -> bool {
     grammar!(r"exile the top card of your library", s) && !grammar!(r"exile the top (?!card of your library)", s)
 }
+// Mass sacrifice (C14 analogy): every player, or an opponent, sacrifices all or half of their creatures or permanents.
+// An edict ("sacrifices a creature") is removal; lands only (Keldon Firebombers) are not a wipe.
+const MASS_SACRIFICE: &str = concat!(
+    r"\b(?:each player|each opponent|each other player|target opponent|target player|that player|defending player|",
+    r"then) sacrifices (?:all|half) (?:of )?(?:the |their )?(?:other |non[a-z-]+ |nonland |nontoken )*",
+    r"(?:[a-z]+ )?(?:creatures|permanents)\b"
+);
 const NAME_TUTOR: &str = r"reveal cards from the top of your library until you reveal a card with (?:that|the chosen) name";
 // The owner of a permanent puts it into its library: a tuck.
 const TUCK: &str = concat!(
@@ -675,6 +682,7 @@ pub const RULES: &[Rule] = &[
         negative: r"",
         id: "mass-removal",
     },
+    Rule { role: "wipe", pattern: MASS_SACRIFICE, negative: r"", id: "mass-sacrifice" },
     Rule {
         role: "removal",
         pattern: concat!(
@@ -1208,6 +1216,7 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
         }
         "evasion" if grammar!(LANDWALK_GRANT, effect) => Some("landwalk on the card itself or on an opponent's creature"),
         "evasion" if grammar!(DOUBLE_STRIKE_GRANT, effect) => Some("double strike on a creature (read by double-strike-grant)"),
+        "removal" if grammar!(MASS_SACRIFICE, effect) => Some("mass sacrifice (read by the mass-sacrifice rule)"),
         "removal" if grammar!(GY_EXILE, effect) => Some("exile from a graveyard (read by the graveyard-exile rule)"),
         "removal" if grammar!(HAND_EXILE, effect) => Some("exile from hand (read by the hand-exile discard rule)"),
         "removal" | "counters"
@@ -2083,7 +2092,13 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
         "counter" => !has(full, &["whenever this creature becomes the target", "whenever ~ becomes the target"]),
         "wipe" if r.id == "tuck-all" => true,
         "wipe" => {
-            if full.contains("leaves the battlefield") && has(full, &["when ~", "when this"])
+            if r.id == "mass-sacrifice" {
+                return true;
+            }
+            // A creature that sweeps as it leaves (Night Incarnate) is a wipe; one that only sacrifices or returns is not.
+            if full.contains("leaves the battlefield")
+                && has(full, &["when ~", "when this"])
+                && !grammar!(r"all creatures get -[0-9x]+/-[0-9x]+", s)
                 || has(s, &["library", "graveyard", "hand"])
                     && !has(
                         s,
@@ -2131,6 +2146,10 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
         }
         "removal" => {
             let s = s.split(", where x is ").next().unwrap_or(s);
+            // "Each player sacrifices all permanents": a mass sacrifice (read by mass-sacrifice), not an edict.
+            if grammar!(MASS_SACRIFICE, s) {
+                return false;
+            }
             // A fight takes on a creature that is not yours; "fights another target creature you control" is not removal.
             if r.id == "fight" {
                 // "Those creatures fight each other": the targets were chosen earlier on the card; one must not be yours.
