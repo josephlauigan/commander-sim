@@ -520,6 +520,14 @@ const TARGETED_DAMAGE: &str = concat!(
     r"(?:creature|planeswalker|permanent|battle)\b(?![^.]*\byou control\b)|",
     r"\bdeals? [^.]*?\bdamage to each of up to (?:one|two|three|four|five|x|[a-z]+) (?:other )?targets?\b"
 );
+// Destroy or exile "any number of" target permanents that are not yours (Descent of the Dragons, Consign to Dust), and the
+// exile of creatures from the battlefield or a graveyard (Angel of Serenity). The existing removal rule reads "up to N",
+// "two" and "X" targets. Your own permanents (a blink) and cards in a graveyard are not removal.
+const MULTI_TARGET: &str = concat!(
+    r"\b(?:destroy|exile) any number of (?:other )?target (?:[a-z-]+ )?(?:creatures?|artifacts?|enchantments?|planeswalkers?|",
+    r"permanents?|lands?|battles?)\b(?![^.]*\b(?:you control|you own)\b)|",
+    r"\bexile up to [a-z]+ other target creatures from the battlefield and/or creature cards from graveyards"
+);
 const NAME_TUTOR: &str = r"reveal cards from the top of your library until you reveal a card with (?:that|the chosen) name";
 // The owner of a permanent puts it into its library: a tuck.
 const TUCK: &str = concat!(
@@ -641,6 +649,7 @@ pub const RULES: &[Rule] = &[
     // A bite is removal when the damage lands on a creature or planeswalker the card targets (see `BITE`).
     Rule { role: "removal", pattern: BITE, negative: r"", id: "bite" },
     Rule { role: "removal", pattern: TARGETED_DAMAGE, negative: r"", id: "targeted-damage" },
+    Rule { role: "removal", pattern: MULTI_TARGET, negative: r"", id: "multi-target" },
     // A tuck removes a target permanent from the battlefield (JD, 2026-12-19: tucks are removal). Self tucks, cards in
     // a zone and spells are not: a tucked spell is `counter` (tuck-spell), a tucked attacking group is a `wipe`.
     Rule { role: "removal", pattern: TUCK, negative: r"", id: "tuck" },
@@ -1123,6 +1132,18 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
         "draw" if self_replacing_draw(typ, full) => Some("self-replacing death draw"),
         "draw" if grammar!(r"^search your library for (?:a|up to [a-z]+) basic land cards?", effect) => {
             Some("land search to hand")
+        }
+        "removal" if grammar!(r"target creatures from the battlefield and/or creature cards from graveyards", effect) => {
+            Some("exile from the battlefield or a graveyard (read by multi-target)")
+        }
+        "removal"
+            if grammar!(r"\b(?:destroy|exile) any number of (?:other )?target", effect)
+                && grammar!(r"\breturn (?:those|that|it|them|each)\b[^.]*\b(?:to|onto) the battlefield|\breveals? cards from the top of their library", full) =>
+        {
+            Some("exile and return, or compensation from the library (not a class 3 removal)")
+        }
+        "gy-hate" if grammar!(r"target creatures from the battlefield and/or creature cards from graveyards", effect) => {
+            Some("exile from the battlefield or a graveyard (removal)")
         }
         "removal" if grammar!(r"power(?: plus [0-9x]+)? to that (?:creature|permanent)", effect) => {
             Some("damage to a creature the card did not target (attacker or blocker trigger)")
@@ -2047,6 +2068,12 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
             if r.id == "targeted-damage" {
                 return true;
             }
+            // The multi-target exile that gives the creatures back (Morningtide's Light) is a blink; Chaos Mutation style
+            // compensation from the library needs a ruling (JD 2026-12-22 delegation: not 3c).
+            if r.id == "multi-target" {
+                return !grammar!(r"\breturn (?:those|that|it|them|each)\b[^.]*\b(?:to|onto) the battlefield", full)
+                    && !grammar!(r"\breveals? cards from the top of their library", full);
+            }
             // A bite is not a combat damage trigger, and "that creature" must be a target the card chose earlier that is not
             // yours (Abyssal Hunter, Moonlight Hunt).
             if r.id == "bite" {
@@ -2274,6 +2301,10 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
         }
         "discard" => !(s.contains("draw") && has(s, &["each player", "players discard"])),
         "gy-hate" => {
+            // Exile of creatures from the battlefield or a graveyard (Angel of Serenity) is removal; the graveyard is a rider.
+            if grammar!(r"target creatures from the battlefield and/or creature cards from graveyards", s) {
+                return false;
+            }
             // Paying with your own graveyard is a cost, not disruption. Exile must act on a graveyard card,
             // not put a card from exile into a graveyard or borrow cards before returning them to play.
             if has(s, &["instead exile", "graveyard can't", "graveyards can't", "can't cast", "can't enter"]) {
