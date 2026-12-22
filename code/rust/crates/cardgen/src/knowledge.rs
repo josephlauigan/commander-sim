@@ -1362,6 +1362,11 @@ fn roles_block(c: &Card, a: Option<&crate::roles::Assignment>) -> String {
     let Some(a) = a else {
         return "roles: unavailable (no current roles.json; run `cardgen roles --rules`; see the note on stderr)\n".into();
     };
+    // Stickers and Attractions are outside the role table: they hold a blank row, which must not read as "classified,
+    // no role"
+    if !crate::roles::is_deck_card(c) {
+        return "roles: not classified (Stickers and Attractions are outside the role table)\n".into();
+    }
     let route = if a.route.is_empty() {
         String::new()
     } else {
