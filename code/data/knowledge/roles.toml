@@ -209,7 +209,7 @@ definition = "makes opponents discard: each opponent or a target opponent discar
 clauses = []
 no = "your own discard as a cost, echo or a loot; a one-shot hand dump; random self-discard; a mana-plus-discard activation."
 src = "rules"
-guard = '(?i)discard|exiles? (?:a|an|one|two|three|four|five|x) cards? (?:at random )?from their hand|reveals their hand. you choose|reveals their hand and you (?:may )?choose'
+guard = '(?i)discard|exiles? (?:a|an|one|two|three|four|five|x) cards? (?:at random )?from their hand|reveals their hand. you (?:may )?choose|reveals their hand and you (?:may )?choose'
 keep_rule = true
 llm_add = false
 
