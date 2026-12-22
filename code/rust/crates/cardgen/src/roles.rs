@@ -1205,17 +1205,26 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
         "draw" if grammar!(r"^search your library for (?:a|up to [a-z]+) basic land cards?", effect) => {
             Some("land search to hand")
         }
-        "removal" if grammar!(r"target creatures from the battlefield and/or creature cards from graveyards", effect) => {
+        "removal"
+            if grammar!(r"target creatures from the battlefield and/or creature cards from graveyards", effect) =>
+        {
             Some("exile from the battlefield or a graveyard (read by multi-target)")
         }
         "removal"
             if grammar!(r"\b(?:destroy|exile) any number of (?:other )?target", effect)
-                && grammar!(r"\breturn (?:those|that|it|them|each)\b[^.]*\b(?:to|onto) the battlefield|\breveals? cards from the top of their library", full) =>
+                && grammar!(
+                    r"\breturn (?:those|that|it|them|each)\b[^.]*\b(?:to|onto) the battlefield|\breveals? cards from the top of their library",
+                    full
+                ) =>
         {
             Some("exile and return, or compensation from the library (not a class 3 removal)")
         }
-        "evasion" if grammar!(LANDWALK_GRANT, effect) => Some("landwalk on the card itself or on an opponent's creature"),
-        "evasion" if grammar!(DOUBLE_STRIKE_GRANT, effect) => Some("double strike on a creature (read by double-strike-grant)"),
+        "evasion" if grammar!(LANDWALK_GRANT, effect) => {
+            Some("landwalk on the card itself or on an opponent's creature")
+        }
+        "evasion" if grammar!(DOUBLE_STRIKE_GRANT, effect) => {
+            Some("double strike on a creature (read by double-strike-grant)")
+        }
         "removal" if grammar!(MASS_SACRIFICE, effect) => Some("mass sacrifice (read by the mass-sacrifice rule)"),
         "removal" if grammar!(GY_EXILE, effect) => Some("exile from a graveyard (read by the graveyard-exile rule)"),
         "removal" if grammar!(HAND_EXILE, effect) => Some("exile from hand (read by the hand-exile discard rule)"),
@@ -1225,7 +1234,9 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
         {
             Some("-1/-1 counters on a target creature are removal or a cost (read by minus-counters)")
         }
-        "gy-hate" if grammar!(r"target creatures from the battlefield and/or creature cards from graveyards", effect) => {
+        "gy-hate"
+            if grammar!(r"target creatures from the battlefield and/or creature cards from graveyards", effect) =>
+        {
             Some("exile from the battlefield or a graveyard (removal)")
         }
         "removal" if grammar!(r"power(?: plus [0-9x]+)? to that (?:creature|permanent)", effect) => {
@@ -1371,7 +1382,9 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
         {
             Some("loot/cantrip")
         }
-        "draw" if has(effect, &["cascade", "discover"]) && !effect.contains("draw") => Some("cascade is not impulse draw"),
+        "draw" if has(effect, &["cascade", "discover"]) && !effect.contains("draw") => {
+            Some("cascade is not impulse draw")
+        }
         "draw" if grammar!(IMPULSE_OPPONENT, effect) => Some("impulse from an opponent's library"),
         "draw" if impulse_one(effect) && has(effect, &["may play", "may cast"]) => Some("a single exiled card"),
         "draw" if full.contains("would draw") => Some("replacement condition"),
@@ -2340,7 +2353,8 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
             if has(s, &["exile the top"])
                 && has(s, &["may play", "may cast"])
                 && (grammar!(IMPULSE_OPPONENT, s)
-                    || impulse_one(s) && (spell || !repeat && !grammar!(r"^(?:i|ii|iii|iv|v), (?:ii|iii|iv|v|vi)\b", full)))
+                    || impulse_one(s)
+                        && (spell || !repeat && !grammar!(r"^(?:i|ii|iii|iv|v), (?:ii|iii|iv|v|vi)\b", full)))
             {
                 return false;
             }
@@ -2608,9 +2622,7 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                 return true;
             }
             // -1/-1 counters that kill a target creature, or that you put on your own creature as a cost, are not `counters`.
-            if (grammar!(MINUS_COUNTERS, s) || grammar!(OWN_MINUS_COUNTERS, s))
-                && !has(s, &["+1/+1", "proliferate"])
-            {
+            if (grammar!(MINUS_COUNTERS, s) || grammar!(OWN_MINUS_COUNTERS, s)) && !has(s, &["+1/+1", "proliferate"]) {
                 return false;
             }
             // A stun counter is a lock (`stax`), so only the other counters on the sentence can make `counters`.
@@ -2698,7 +2710,10 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
         // The grant must go to another creature: not "this creature" (a self grant) and not an opponent's creature.
         "evasion" if r.id == "landwalk-grant" || r.id == "double-strike-grant" => {
             // A grant the card makes to itself (Camato Scout, Veldrane of Sengir) is not a grant to another creature.
-            let own = grammar!(r"(?:~|this creature|it) (?:gets [^.]*? and )?(?:gains?|has)\b|^[a-z-]+ gets [^.]*? and gains\b", s);
+            let own = grammar!(
+                r"(?:~|this creature|it) (?:gets [^.]*? and )?(?:gains?|has)\b|^[a-z-]+ gets [^.]*? and gains\b",
+                s
+            );
             !(own && !has(s, &["target", "other ", "equipped", "enchanted", "creatures"]))
                 && !has(s, &["an opponent controls", "opponents control", "defending player controls"])
         }
