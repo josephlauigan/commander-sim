@@ -488,6 +488,10 @@ const EXTRA_LAND: &str = concat!(
 );
 const MANA_DOUBLE: &str =
     r"\badds? (?:an|one) additional|\badds? one mana of any type that [a-z]+ produced|produces (?:twice|three times) as much";
+const X_LAND: &str = concat!(
+    r"\badd (?:\{[wubrgc]\})+ for each (?!storage counters? removed)|\badd an amount of mana\b|",
+    r"\badd x mana of any one colou?r"
+);
 const NAME_TUTOR: &str = r"reveal cards from the top of your library until you reveal a card with (?:that|the chosen) name";
 // The owner of a permanent puts it into its library: a tuck.
 const TUCK: &str = concat!(
@@ -526,6 +530,8 @@ pub const RULES: &[Rule] = &[
     Rule { role: "ramp", pattern: EXTRA_LAND, negative: r"", id: "extra-land" },
     // A mana doubler adds more of the mana a permanent was tapped for (symmetric ones too).
     Rule { role: "ramp", pattern: MANA_DOUBLE, negative: r"", id: "mana-double" },
+    // A land that taps for an amount of mana that grows with the board (Gaea's Cradle, Cabal Coffers, Nykthos) is ramp.
+    Rule { role: "ramp", pattern: X_LAND, negative: r"", id: "x-land" },
     // The Aura that gives its land two mana of any colour is fixing too (the other doublers repeat the mana tapped).
     Rule {
         role: "fixing",
@@ -1797,6 +1803,9 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                 return true;
             }
             if r.id == "mana-double" {
+                return true;
+            }
+            if r.id == "x-land" && land {
                 return true;
             }
             if r.id == "land-ramp" {
