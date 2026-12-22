@@ -571,6 +571,16 @@ pub const RULES: &[Rule] = &[
         negative: r"",
         id: "fight",
     },
+    // A shrink aura on a creature that can die from it: toughness -2 or lower, or -N/-1 (JD, 2026-12-21: Boon of
+    // Emrakul, Immolation and -N/-1 auras are removal; +N/-1 is a pump with a drawback). The accept check reads the Aura.
+    Rule {
+        role: "removal",
+        pattern: concat!(
+            r"\benchanted creature gets? (?:[+-]?[0-9x]+/-(?:[2-9x]|[1-9][0-9]+)|-[1-9x][0-9]*/-1)\b"
+        ),
+        negative: r"",
+        id: "aura-shrink",
+    },
     Rule {
         role: "blink",
         pattern: concat!(
@@ -1855,6 +1865,12 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
             // A fight takes on a creature that is not yours; "fights another target creature you control" is not removal.
             if r.id == "fight" {
                 return !s.split("fights ").nth(1).unwrap_or("").contains("you control");
+            }
+            // A shrink aura is removal only on an Aura that enchants a creature that is not yours, and not for one turn only.
+            if r.id == "aura-shrink" {
+                return typ.contains("Aura")
+                    && !s.contains("until end of turn")
+                    && !grammar!(r"enchant (?:creature|permanent) you control", &c.text.to_lowercase());
             }
             if s.contains("exile")
                 && has(s, &["you own", "you control"])
