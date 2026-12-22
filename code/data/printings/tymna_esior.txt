@@ -45,7 +45,6 @@
 2 Island (mdd) 294
 1 Leyline of Hope (dsk) 369
 1 Mana Confluence (sld) 1012a
-1 Mana Vault (4ed) 334
 1 Marsh Flats (spg) 110
 1 Morphic Pool (zne) 17
 1 Mystic Remora (dmr) 420

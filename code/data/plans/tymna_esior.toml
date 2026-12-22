@@ -92,7 +92,7 @@ when = ["turn<=3"]
 score = 80
 
 [[prio]]
-cards = ["Sol Ring", "Mana Vault", "Arcane Signet", "Chrome Mox", "Talisman of Hierarchy", "Pearl Medallion"]
+cards = ["Sol Ring", "Arcane Signet", "Chrome Mox", "Talisman of Hierarchy", "Pearl Medallion"]
 when = ["turn<=4"]
 value = 86
 else = 46
