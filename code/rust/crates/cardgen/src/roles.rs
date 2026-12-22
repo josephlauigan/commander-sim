@@ -505,6 +505,14 @@ const COUNTER_DOUBLE: &str = concat!(
     r"\bcounters? would be put on [^.]*?(?:twice|three times) that many|",
     r"\bwould put one or more (?:\+1/\+1 )?counters? on [^.]*?(?:twice|three times) that many"
 );
+// A bite: your creature (or "it") deals damage equal to its power to another creature, a planeswalker or any target. A bite
+// onto a player (Gravitic Punch, Fiendlash) is not removal; the existing removal rule already reads "to target creature".
+const BITE: &str = concat!(
+    r"(?<!those creatures )\bdeals? damage equal to (?:twice |double )?(?:its|his|her|their|~.s|this creature.s) power",
+    r"(?: plus [0-9x]+)? to ",
+    r"(?:another target (?!player|opponent)|any other target|another creature|up to one (?:other )?target (?!player|opponent)|",
+    r"that (?:creature|permanent)|target (?!player|opponent)(?:creature|planeswalker|permanent)|any target)"
+);
 const NAME_TUTOR: &str = r"reveal cards from the top of your library until you reveal a card with (?:that|the chosen) name";
 // The owner of a permanent puts it into its library: a tuck.
 const TUCK: &str = concat!(
@@ -623,6 +631,8 @@ pub const RULES: &[Rule] = &[
         negative: r"",
         id: "fight",
     },
+    // A bite is removal when the damage lands on a creature or planeswalker the card targets (see `BITE`).
+    Rule { role: "removal", pattern: BITE, negative: r"", id: "bite" },
     // A tuck removes a target permanent from the battlefield (JD, 2026-12-19: tucks are removal). Self tucks, cards in
     // a zone and spells are not: a tucked spell is `counter` (tuck-spell), a tucked attacking group is a `wipe`.
     Rule { role: "removal", pattern: TUCK, negative: r"", id: "tuck" },
@@ -1105,6 +1115,12 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
         "draw" if self_replacing_draw(typ, full) => Some("self-replacing death draw"),
         "draw" if grammar!(r"^search your library for (?:a|up to [a-z]+) basic land cards?", effect) => {
             Some("land search to hand")
+        }
+        "removal" if grammar!(r"power(?: plus [0-9x]+)? to that (?:creature|permanent)", effect) => {
+            Some("damage to a creature the card did not target (attacker or blocker trigger)")
+        }
+        "removal" if effect.contains("combat damage") && grammar!(BITE, effect) => {
+            Some("bite behind a combat damage condition")
         }
         "removal" if grammar!(r"^(?:when|whenever) this aura enters, tap enchanted creature\.?$", full) => {
             Some("bare tapping")
@@ -2019,6 +2035,16 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                     );
                 }
                 return !s.split("fights ").nth(1).unwrap_or("").contains("you control");
+            }
+            // A bite is not a combat damage trigger, and "that creature" must be a target the card chose earlier that is not
+            // yours (Abyssal Hunter, Moonlight Hunt).
+            if r.id == "bite" {
+                return !s.contains("combat damage")
+                    && (!grammar!(r"power(?: plus [0-9x]+)? to that (?:creature|permanent)", s)
+                        || grammar!(
+                            r"\btarget (?:creature|permanent)[^.]*?(?:you don.t control|an opponent controls|that player controls)|(?:tap|choose) target creature\b(?! you control)",
+                            full
+                        ));
             }
             // A tuck needs a targeted permanent (a spell, a card in a zone or the card itself is not one).
             if r.id == "tuck" {
