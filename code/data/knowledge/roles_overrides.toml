@@ -388,3 +388,181 @@ note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
 name = "White Lotus Hideout"
 remove = ["ramp"]
 note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
+
+# --- hand patches 2026-12-22 (knowledge-base audit step 4; JD ruled 2026-12-19 that audit cards no rule class reaches, and the
+# narrow 'damage to that creature' removals, get hand patches). Each decided from Oracle text under the written standard.
+# Section A: JD's deck cards. Section B: audit sample cards. Section C: 'damage to that creature' removals lacking removal.
+
+# --- section A
+
+[[patch]]
+name = "Victimize"
+add = ["reanimate"]
+note = "Hand patch 2026-12-22 (audit step 4): 'return the chosen cards to the battlefield tapped' puts two creature cards from your graveyard onto the battlefield (reanimate); the sacrifice is an additional cost of the card's own effect (convention 2)."
+
+[[patch]]
+name = "Song of the Dryads"
+add = ["removal"]
+note = "Hand patch 2026-12-22: 'Enchanted permanent is a colorless Forest land' neutralises any one opposing permanent, as a shrink Aura does (JD ruling 2026-12-19: Auras that shut off a permanent are removal)."
+
+[[patch]]
+name = "Arzakon"
+add = ["removal", "ramp"]
+note = "Hand patch 2026-12-22: '+2: deals 3 damage to any other target' is repeatable damage that can hit a creature (convention 8: removal); '-3: Create a Black Lotus token' makes a three-mana ritual (ramp; its loyalty cost 3 is below the starting loyalty 4, so convention 13 does not apply). The -7 reshuffle is an ultimate and gives no role."
+
+[[patch]]
+name = "Orim's Chant"
+add = ["protection"]
+note = "Hand patch 2026-12-22: 'Target player can't cast spells this turn' and, kicked, 'creatures can't attack this turn' are a one-turn Silence and Fog; roles_gold_regression.toml labels it protection (not stax), and the rules gave no role."
+
+[[patch]]
+name = "Steel Hellkite"
+add = ["wipe", "removal"]
+note = "Hand patch 2026-12-22: '{X}: Destroy each nonland permanent with mana value X whose controller was dealt combat damage by this creature this turn' is a repeatable mass destroy (wipe) that also removes a single permanent when X fits one (removal). The rule class rejected it because the sentence mentions combat damage."
+
+[[patch]]
+name = "Bösium Strip"
+add = ["recursion"]
+note = "Hand patch 2026-12-22: 'you may cast instant and sorcery spells from the top of your graveyard' lets you cast cards from the graveyard (clause C4: recursion)."
+
+[[patch]]
+name = "Oblivion Sower"
+add = ["ramp"]
+note = "Hand patch 2026-12-22: 'you may put any number of land cards that player owns from exile onto the battlefield under your control' puts lands onto the battlefield beyond a land drop (convention 5: ramp). The opponent's four exiled cards are mill-like and fit no role."
+
+[[patch]]
+name = "Varragoth, Bloodsky Sire"
+add = ["tutor"]
+note = "Hand patch 2026-12-22: 'Boast: Target player searches their library for a card, then shuffles and puts that card on top' can target yourself and finds any card (tutor), repeatable each turn it attacks."
+
+[[patch]]
+name = "Pithing Needle"
+add = ["stax"]
+note = "Hand patch 2026-12-22: 'Activated abilities of sources with the chosen name can't be activated unless they're mana abilities' restricts opponents' abilities (stax)."
+
+[[patch]]
+name = "Urborg, Tomb of Yawgmoth"
+add = ["fixing"]
+note = "Hand patch 2026-12-22: 'Each land is a Swamp in addition to its other land types' makes every land tap for {B}, so a deck whose lands lack black gets black mana from them. That is colour fixing by the definition (mana of colours you need) even though it names one colour; it adds no mana beyond the land drop, so not ramp. Ruling the taxonomy lacks: JD to confirm."
+
+[[patch]]
+name = "Terror of the Peaks"
+remove = ["stax"]
+note = "Hand patch 2026-12-22: 'Spells your opponents cast that target this creature cost an additional 3 life' only protects the creature itself (convention 1: self-only text gives no protection or stax role). Removal stays: 'deals damage equal to that creature's power to any target' on each creature entering."
+
+# --- section B
+
+[[patch]]
+name = "Darkstar Augur"
+add = ["draw"]
+remove = ["selection"]
+note = "Hand patch 2026-12-22: 'At the beginning of your upkeep, reveal the top card of your library and put that card into your hand' draws a card every turn (draw), not a filter; the life loss is the cost (convention 16)."
+
+[[patch]]
+name = "Demonic Counsel"
+remove = ["recursion"]
+note = "Hand patch 2026-12-22: both modes search the library for a card (tutor); the delirium clause only checks your graveyard's card types and returns nothing from it, so no recursion."
+
+[[patch]]
+name = "Puppeteer Clique"
+remove = ["removal"]
+note = "Hand patch 2026-12-22: 'put target creature card from an opponent's graveyard onto the battlefield under your control' takes a card from a graveyard (reanimate, kept), not an opposing permanent; the exile is the temporary reanimate's own cleanup."
+
+[[patch]]
+name = "Prowling Geistcatcher"
+remove = ["removal"]
+note = "Hand patch 2026-12-22: it exiles only creatures YOU sacrifice, and returns them when it leaves; nothing opposing is removed. The +1/+1 counter on itself (counters, kept) is a repeatable trigger on the card itself (convention 4)."
+
+[[patch]]
+name = "Vault Plunderer"
+remove = ["draw"]
+note = "Hand patch 2026-12-22: 'When this creature enters, target player draws a card and loses 1 life' is one fixed card on an enter trigger (clause C19: replaces itself, not draw); the 1 life is incidental (convention 16)."
+
+[[patch]]
+name = "Pyrrhic Blast"
+remove = ["draw"]
+note = "Hand patch 2026-12-22: 'Draw a card' is a spell's cantrip (convention 3: not draw); 'deals damage equal to the sacrificed creature's power to any target' is removal (convention 8, kept); the sacrifice is an additional cost (convention 2)."
+
+[[patch]]
+name = "Rile"
+remove = ["removal"]
+note = "Hand patch 2026-12-22: 'deals 1 damage to target creature you control' hits your own creature to give it trample, so it is not removal; 'Draw a card' is a cantrip (convention 3). No role."
+
+[[patch]]
+name = "Regent's Authority"
+remove = ["counters"]
+note = "Hand patch 2026-12-22: the +1/+1 counter is a one-shot alternative to a +2/+2 pump on one target creature, a combat trick (clause C9 for the pump, convention 4 for the counter): no counters, no anthem."
+
+[[patch]]
+name = "Watcher of the Roost"
+remove = ["lifegain"]
+note = "Hand patch 2026-12-22: 'When this creature is turned face up, you gain 2 life' is a one-shot small gain on a morph flip, incidental (convention 16; the colourless review removed lifegain from comparable one-shot gains). Flying is printed (convention 1). No role."
+
+[[patch]]
+name = "Endurance"
+add = ["gy-hate"]
+remove = ["recursion"]
+note = "Hand patch 2026-12-22: 'up to one target player puts all the cards from their graveyard on the bottom of their library' removes a graveyard from play (gy-hate); nothing returns to your hand or battlefield, so no recursion."
+
+[[patch]]
+name = "Harmony of Nature"
+add = ["lifegain"]
+note = "Hand patch 2026-12-22: 'You gain 4 life for each creature tapped this way' is the whole point of the spell (convention 16: the effect's purpose, scaling); the tapping is bare (convention 11)."
+
+[[patch]]
+name = "S.S. Botany Bay"
+add = ["gy-hate"]
+remove = ["wipe"]
+note = "Hand patch 2026-12-22: '{T}: Each opponent exiles a card from their graveyard' exiles graveyard cards repeatedly (gy-hate); nothing is swept off the battlefield, so no wipe. Whether the exiled-creature return is reanimate is left open."
+
+[[patch]]
+name = "Epochrasite"
+remove = ["removal"]
+note = "Hand patch 2026-12-22: three +1/+1 counters on entering are a one-time bookkeeping gift (convention 4) and suspend returns the card itself; nothing opposing is removed. No role."
+
+# --- section C
+
+[[patch]]
+name = "Galvanic Discharge"
+add = ["removal"]
+note = "Hand patch 2026-12-22 ('damage to that creature' class): 'Choose target creature or planeswalker ... deals that much damage to that permanent' is targeted damage removal (convention 8)."
+
+[[patch]]
+name = "Harnessed Lightning"
+add = ["removal"]
+note = "Hand patch 2026-12-22 ('damage to that creature' class): 'Choose target creature ... deals that much damage to that creature' is targeted damage removal (convention 8)."
+
+[[patch]]
+name = "Spark of Creativity"
+add = ["removal"]
+note = "Hand patch 2026-12-22 ('damage to that creature' class): 'You may have Spark of Creativity deal damage to that creature equal to the exiled card's mana value' on a chosen target creature is targeted damage removal; the other mode is impulse draw (draw, kept first)."
+
+[[patch]]
+name = "Trial of Agony"
+add = ["removal"]
+note = "Hand patch 2026-12-22 ('damage to that creature' class): 'Choose two target creatures controlled by the same opponent ... deals 5 damage to that creature' (the opponent picks which of the two) is targeted damage removal."
+
+[[patch]]
+name = "Case of the Gateway Express"
+add = ["removal"]
+note = "Hand patch 2026-12-22 ('damage to that creature' class): 'choose target creature you don't control. Each creature you control deals 1 damage to that creature' is targeted damage removal on the enter trigger; the solved anthem stays first."
+
+[[patch]]
+name = "Crash Landing"
+add = ["removal"]
+note = "Hand patch 2026-12-22 ('damage to that creature' class): 'Target creature with flying loses flying ... deals damage to that creature equal to the number of Forests you control' is targeted damage removal (convention 6: a narrow target still counts)."
+
+[[patch]]
+name = "Wisecrack"
+add = ["removal"]
+note = "Hand patch 2026-12-22 ('damage to that creature' class): 'Target creature deals damage equal to its power to itself' kills any creature whose power meets its toughness: targeted damage removal."
+
+[[patch]]
+name = "Dwarven Sea Clan"
+add = ["removal"]
+note = "Hand patch 2026-12-22 ('damage to that creature' class): '{T}: Choose target attacking or blocking creature whose controller controls an Island. This creature deals 2 damage to that creature' is a repeatable targeted damage ability; narrow but it is the card's whole ability (convention 6)."
+
+[[patch]]
+name = "Practiced Tactics"
+add = ["removal"]
+note = "Hand patch 2026-12-22 ('damage to that creature' class): 'Choose target attacking or blocking creature. ... deals damage to that creature equal to twice the number of creatures in your party' is targeted damage removal."
