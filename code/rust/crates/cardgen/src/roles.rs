@@ -513,6 +513,13 @@ const BITE: &str = concat!(
     r"(?:another target (?!player|opponent)|any other target|another creature|up to one (?:other )?target (?!player|opponent)|",
     r"that (?:creature|permanent)|target (?!player|opponent)(?:creature|planeswalker|permanent)|any target)"
 );
+// Damage to "up to one" target creature or planeswalker, or to each of up to N targets (Mjolnir, Crackle with Power). The
+// existing removal rule reads "to target creature", "to any target" and "divided". Not a player or a creature you control.
+const TARGETED_DAMAGE: &str = concat!(
+    r"\bdeals? [^.]*?\bdamage to up to (?:one|two|three|four|five|x|[a-z]+) (?:other )?target ",
+    r"(?:creature|planeswalker|permanent|battle)\b(?![^.]*\byou control\b)|",
+    r"\bdeals? [^.]*?\bdamage to each of up to (?:one|two|three|four|five|x|[a-z]+) (?:other )?targets?\b"
+);
 const NAME_TUTOR: &str = r"reveal cards from the top of your library until you reveal a card with (?:that|the chosen) name";
 // The owner of a permanent puts it into its library: a tuck.
 const TUCK: &str = concat!(
@@ -633,6 +640,7 @@ pub const RULES: &[Rule] = &[
     },
     // A bite is removal when the damage lands on a creature or planeswalker the card targets (see `BITE`).
     Rule { role: "removal", pattern: BITE, negative: r"", id: "bite" },
+    Rule { role: "removal", pattern: TARGETED_DAMAGE, negative: r"", id: "targeted-damage" },
     // A tuck removes a target permanent from the battlefield (JD, 2026-12-19: tucks are removal). Self tucks, cards in
     // a zone and spells are not: a tucked spell is `counter` (tuck-spell), a tucked attacking group is a `wipe`.
     Rule { role: "removal", pattern: TUCK, negative: r"", id: "tuck" },
@@ -2035,6 +2043,9 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                     );
                 }
                 return !s.split("fights ").nth(1).unwrap_or("").contains("you control");
+            }
+            if r.id == "targeted-damage" {
+                return true;
             }
             // A bite is not a combat damage trigger, and "that creature" must be a target the card chose earlier that is not
             // yours (Abyssal Hunter, Moonlight Hunt).
