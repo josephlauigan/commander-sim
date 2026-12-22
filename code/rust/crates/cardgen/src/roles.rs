@@ -492,7 +492,7 @@ const X_LAND: &str = concat!(
     r"\badd x mana of any one colou?r"
 );
 const CHOSEN_COLOUR_LAND: &str =
-    r"(?:^|: )(?:add one mana of the chosen colou?r|choose a colou?r\. add one mana of that colou?r)";
+    r"(?:^|: )(?:add one mana of the chosen colou?r|choose a colou?r(?: of a permanent you control)?\. add one mana of that colou?r)";
 // A replacement effect on the tokens you would create (Doubling Season, Divine Visitation, Chatterfang). One that only adds a
 // Food, Clue, Mutagen, Treasure or similar extra token (Peregrin Took, Flitwing) is not a token doubler.
 const TOKEN_DOUBLE: &str = concat!(
@@ -1795,6 +1795,9 @@ fn prominence(role: &str, s: &str, line: usize, typ: &str) -> usize {
         "lifegain" => usize::MAX,
         // In a paired unblockable/shroud grant, evasion is the leading effect in the Oracle sentence.
         "evasion" if s.contains("can't be blocked and has") => 107 + line * 30,
+        // On an instant or sorcery a land from hand or an extra land drop rides on the spell's main effect (Broken Bond,
+        // Urban Evolution): it ranks after every other role on its line.
+        "ramp" if has(typ, &["Instant", "Sorcery"]) && grammar!(EXTRA_LAND, s) => 100 + line * 30 + 27,
         _ => 100 + line * 30 + IDS.iter().position(|r| *r == role).unwrap_or(26),
     }
 }
@@ -1908,7 +1911,7 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
             if r.id == "chosen-colour-land" {
                 return land
                     && full.starts_with("{t}: ")
-                    && (chosen_colour_only(c) || full.contains("choose a color."));
+                    && (chosen_colour_only(c) || grammar!(r"choose a colou?r(?: of a permanent you control)?\.", full));
             }
             if s.contains("enchanted land is") {
                 return ["plains", "island", "swamp", "mountain", "forest"].iter().filter(|t| s.contains(**t)).count()
