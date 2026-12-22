@@ -511,7 +511,8 @@ const BITE: &str = concat!(
     r"(?<!those creatures )\bdeals? damage equal to (?:twice |double )?(?:its|his|her|their|~.s|this creature.s) power",
     r"(?: plus [0-9x]+)? to ",
     r"(?:another target (?!player|opponent)|any other target|another creature|up to one (?:other )?target (?!player|opponent)|",
-    r"that (?:creature|permanent)|target (?!player|opponent)(?:creature|planeswalker|permanent)|any target)"
+    r"that (?:creature|permanent)|the (?:creature|permanent) an opponent controls|each of up to [a-z]+ (?:other )?target(?! (?:players?|opponents?))|",
+    r"target (?!player|opponent)(?:creature|planeswalker|permanent)|any target)"
 );
 // Damage to "up to one" target creature or planeswalker, or to each of up to N targets (Mjolnir, Crackle with Power). The
 // existing removal rule reads "to target creature", "to any target" and "divided". Not a player or a creature you control.
@@ -544,19 +545,22 @@ const REVEAL_DISCARD: &str =
 const HAND_EXILE: &str = concat!(
     r"\b(?:target (?:opponent|player)|each opponent|that player|an opponent) exiles? (?:a|an|one|two|three|four|five|x) ",
     r"cards? (?:at random )?from their hand(?! and may (?:play|cast))(?!\. the player may)|",
-    r"\breveals? their hand\b[^.]*?(?:\.|,| and) (?:then )?you (?:may )?choose [^.]*?\bfrom it\b[^.]*?",
-    r"(?:\.\s*|\s+and\s+)(?:that player )?exiles? (?:that card|it|the chosen cards?|those cards)\b"
+    r"\breveals? their hand\b[^.]*?(?:\.|,| and) (?:then )?you (?:may )?choose [^.]*?",
+    r"\bfrom (?:it|that player.s (?:graveyard or )?hand)\b[^.]*?",
+    r"(?:\.\s*(?:if you do, )?|\s+and\s+)(?:that player )?exiles? (?:that card|it|them|the chosen cards?|those cards)\b"
 );
 // Exiling cards from a graveyard that is not only yours: "exile target card from an opponent's graveyard", "up to N target
 // cards from a single graveyard", "exile all opponents' graveyards", Surgical Extraction, and Leyline of the Void's replacement.
 const GY_EXILE: &str = concat!(
-    r"\bexiles? (?:up to (?:[a-z]+|x) |any number of |x )?(?:other )?target (?:[a-z-]+ (?:or [a-z-]+ )?)?cards?\b[^.]*?",
+    r"\bexiles? (?:up to (?:[a-z]+|x) |any number of |x |two |three |four |five )?(?:other )?target (?:[a-z-]+ (?:or [a-z-]+ )?)?cards?\b[^.]*?",
     r"\bfrom (?:a single graveyard|an opponent.s graveyard|that player.s graveyard|defending player.s graveyard|a graveyard|",
     r"target (?:player|opponent).s graveyard)|",
     r"\bexile (?:all )?(?:opponents.|target (?:player|opponent).s|each opponent.s|that player.s) graveyards?|",
     r"\bexile all (?:[a-z-]+ )*cards? [^.]*?from (?:target (?:player|opponent).s|an opponent.s|that player.s|each opponent.s|",
     r"all opponents.) graveyards?|",
     r"\bchoose target card in a graveyard other than a basic land card|",
+    r"\bsearch (?:target (?:player|opponent)|that player|an opponent|each opponent).s graveyard, hand, and library for ",
+    r"[^.]*?\bcards? with (?:that name|the same name)[^.]*? and exile them|",
     r"\bif (?:a|an|one or more|any) [a-z ]*?cards?(?: or tokens?)? would be put into (?:an opponent.s|a) graveyard from anywhere, ",
     r"exile it instead"
 );
@@ -572,7 +576,14 @@ const DOUBLE_STRIKE_GRANT: &str = concat!(
     r"\bwhenever (?:a|an|another|one or more|each) [^.,]*?\battacks?\b[^.,]*?, (?:it|that creature|they|each of them) ",
     r"(?:gains?|have|has)\b[^.]*?\bdouble strike\b|",
     r"\beach (?:[a-z]+ )*attacking creature (?:gains?|has)\b[^.]*?\bdouble strike\b|",
-    r"\byou(?:r team)? controls? (?:gains?|have|has)\b[^.]*?\bdouble strike\b"
+    r"\byou(?:r team)? controls? (?:gains?|have|has)\b[^.]*?\bdouble strike\b|",
+    r"\b(?:it|that creature) (?:gains?|has)\b[^.]*?\bdouble strike\b"
+);
+// The trigger of "whenever a creature you control attacks alone, it gains double strike", read from the whole line
+// because the effect is judged without its trigger.
+const DOUBLE_STRIKE_TRIGGER: &str = concat!(
+    r"\bwhenever (?:a|an|another|one or more|each) [^.,]*?\battacks?\b[^.,]*?, (?:it|that creature|they|each of them) ",
+    r"(?:gains?|have|has)\b[^.]*?\bdouble strike\b"
 );
 // Impulse draw (convention 3): exile the top N (N >= 2, or X) cards of your own library, then play or cast them. A single
 // card on a spell or a one-shot trigger, a card from an opponent's library, and cascade or discover are not draw.
@@ -586,7 +597,13 @@ const IMPULSE_OPPONENT: &str = concat!(
     r"an opponent).s library|(?:defending player|an opponent|that player)[^.]*?exile the top [^.]*? of their library"
 );
 fn impulse_one(s: &str) -> bool {
-    grammar!(r"exile the top card of your library", s) && !grammar!(r"exile the top (?!card of your library)", s)
+    grammar!(r"exile the top card of your library", s)
+        && !grammar!(r"exile the top (?!card of your library)", s)
+        // One card per target or per vote (Soulfire Eruption, Fateful Tempest) is several cards.
+        && !grammar!(
+            r"for each [^.]*?, exile the top card of your library|exile the top card of your library for each",
+            s
+        )
 }
 // Mass sacrifice (C14 analogy): every player, or an opponent, sacrifices all or half of their creatures or permanents.
 // An edict ("sacrifices a creature") is removal; lands only (Keldon Firebombers) are not a wipe.
@@ -1701,6 +1718,10 @@ fn mana_filter(s: &str) -> bool {
     mana_amount(mana_cost).zip(mana_amount(added)).is_some_and(|(cost, added)| cost > 0 && cost == added)
 }
 fn draws_for_you(s: &str) -> bool {
+    // Gix: the controller of the creature pays life, then draws; the only card with that sentence pair.
+    if grammar!(r"\bits controller may pay [0-9x]+ life\. if they do, they draw (?:a|one|[0-9x]+) cards?\b", s) {
+        return true;
+    }
     // A third-person subject persists through coordinated verbs ("that player exiles ..., then draws").
     s.split(". ").any(|sentence| {
         if !grammar!(r"\bdraws? (?:NUMBER|an additional|cards|that)\b", sentence) {
@@ -1762,7 +1783,8 @@ impl Classifier {
             let text = normalize(card, original);
             let s = text.to_lowercase();
             if !s.starts_with('•') {
-                modal_repeat = has(&s, &["at the beginning", "whenever", ":"]) && s.contains("choose one");
+                modal_repeat =
+                    has(&s, &["at the beginning", "whenever", ":"]) && has(&s, &["choose one", "choose up to"]);
                 modal_face = face;
             }
             let contextual = if s.starts_with('•') && modal_repeat && face == modal_face {
@@ -2707,6 +2729,21 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                 ) || repeat)
         }
         "extra-phase" => true,
+        // "It" or "that creature" gains double strike: the attacker of a trigger on another creature, or a target named
+        // earlier on the card (Rafiq of the Many, Reyav, Violent Urge).
+        "evasion"
+            if r.id == "double-strike-grant"
+                && !grammar!(r"\btarget [^.]*?\bdouble strike\b", s)
+                && grammar!(r"\b(?:it|that creature) (?:gains?|has)\b[^.]*?\bdouble strike\b", s) =>
+        {
+            (grammar!(DOUBLE_STRIKE_TRIGGER, full)
+                || s.contains("that creature")
+                    && grammar!(
+                        r"\btarget (?:[a-z-]+ )*creature\b[^.]*\.[^.]*\bthat creature\b",
+                        &c.text.to_lowercase()
+                    ))
+                && !has(full, &["an opponent controls", "opponents control", "defending player controls"])
+        }
         // The grant must go to another creature: not "this creature" (a self grant) and not an opponent's creature.
         "evasion" if r.id == "landwalk-grant" || r.id == "double-strike-grant" => {
             // A grant the card makes to itself (Camato Scout, Veldrane of Sengir) is not a grant to another creature.

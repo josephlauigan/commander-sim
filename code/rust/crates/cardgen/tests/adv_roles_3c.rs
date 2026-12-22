@@ -236,34 +236,29 @@ fn oracle_fixture_rule_generation_is_byte_deterministic() {
 }
 
 #[test]
-#[ignore = "BUG: choose up to X loses the repeating trigger context and removes real impulse draw"]
 fn riku_modal_repeatable_impulse_keeps_draw_convention_3() {
     check("Riku of Many Paths", &["draw", "counters", "tokens"], &[]);
     assert_eq!(assigned("Riku of Many Paths").primary, "draw");
 }
 
 #[test]
-#[ignore = "BUG: removing opponent impulse also leaves Gix without its real repeatable draw role"]
 fn gix_real_repeatable_draw_survives_opponent_impulse_removal_convention_3() {
     check("Gix, Yawgmoth Praetor", &["draw"], &[]);
     assert!(!assigned("Gix, Yawgmoth Praetor").route.contains(&RouteReason::NoRole));
 }
 
 #[test]
-#[ignore = "BUG: one-card impulse filter ignores for-each-target multiplicity and wrongly routes NoRole"]
 fn soulfire_eruption_exiles_one_card_per_target_for_net_draw_convention_3() {
     check("Soulfire Eruption", &["draw"], &[]);
     assert!(!assigned("Soulfire Eruption").route.contains(&RouteReason::NoRole));
 }
 
 #[test]
-#[ignore = "BUG: one-card impulse filter ignores for-each-vote multiplicity"]
 fn fateful_tempest_exiles_one_card_per_vote_for_net_draw_convention_3() {
     check("Fateful Tempest", &["draw"], &[]);
 }
 
 #[test]
-#[ignore = "BUG: double-strike-grant misses attacks alone and loses the trigger subject"]
 fn rafiq_and_seifer_attack_alone_grant_other_creatures_double_strike_convention_1() {
     for name in ["Rafiq of the Many", "Seifer Almasy"] {
         check(name, &["evasion"], &[]);
@@ -271,37 +266,31 @@ fn rafiq_and_seifer_attack_alone_grant_other_creatures_double_strike_convention_
 }
 
 #[test]
-#[ignore = "BUG: double-strike-grant is re-matched after the triggering creature is stripped"]
 fn reyav_attack_trigger_grants_another_creature_double_strike_convention_1() {
     check("Reyav, Master Smith", &["evasion"], &[]);
 }
 
 #[test]
-#[ignore = "BUG: double-strike-grant loses the target across linked sentences"]
 fn violent_urge_linked_sentences_retain_target_context_convention_1() {
     check("Violent Urge", &["evasion"], &[]);
 }
 
 #[test]
-#[ignore = "BUG: bite does not read to the creature an opponent controls after target choice"]
 fn beastie_beatdown_bites_the_previously_targeted_opposing_creature_convention_8() {
     check("Beastie Beatdown", &["removal"], &[]);
 }
 
 #[test]
-#[ignore = "BUG: bite and targeted-damage both miss power-based damage to each of up to X targets"]
 fn batroc_damage_equal_to_power_hits_each_of_up_to_x_targets_c14() {
     check("Batroc the Leaper", &["removal"], &[]);
 }
 
 #[test]
-#[ignore = "BUG: graveyard-exile accepts up to two and X but not two target cards"]
 fn deadeye_tracker_exiles_two_target_cards_from_opponents_graveyard_per_3c_ruling() {
     check("Deadeye Tracker", &["gy-hate"], &[]);
 }
 
 #[test]
-#[ignore = "BUG: graveyard-exile same-name search support is limited to the Surgical Extraction template"]
 fn cranial_extraction_same_name_search_exiles_opponents_graveyard_per_3c_ruling() {
     for name in ["Cranial Extraction", "Slaughter Games", "Reap Intellect"] {
         check(name, &["gy-hate"], &[]);
@@ -309,13 +298,11 @@ fn cranial_extraction_same_name_search_exiles_opponents_graveyard_per_3c_ruling(
 }
 
 #[test]
-#[ignore = "BUG: hand-exile omits exile them after revealing and choosing cards"]
 fn reap_intellect_reveal_choose_and_exile_them_is_discard_per_3c_ruling() {
     check("Reap Intellect", &["discard"], &[]);
 }
 
 #[test]
-#[ignore = "BUG: hand-exile misses explicit graveyard-or-hand choices and conditional exile"]
 fn memory_leak_and_severance_priest_reveal_choose_exile_is_discard_per_3c_ruling() {
     for name in ["Memory Leak", "Severance Priest"] {
         check(name, &["discard"], &[]);
