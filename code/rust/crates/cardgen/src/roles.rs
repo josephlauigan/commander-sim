@@ -536,6 +536,17 @@ const MINUS_COUNTERS: &str = concat!(
     r"target (?:creature|permanent)\b(?![^.]*\byou control\b)"
 );
 const OWN_MINUS_COUNTERS: &str = r"\bput (?:an?|one|two|three|four|five|six|seven|eight|nine|ten|x|[0-9]+) -1/-1 counters? on (?:up to one |another )?target creature you control\b";
+// An opponent reveals their hand and discards (all cards of a colour, with a name, one of your choice): Cabal Therapy, Amnesia.
+const REVEAL_DISCARD: &str =
+    r"\b(?:target (?:opponent|player)|that player|each opponent) reveals? their hand(?: and|,) (?:then )?discards?\b";
+// An opponent exiles a card from their hand (Skullcap Snail), or reveals their hand and you choose a card from it and exile
+// it (Thoughtseize style, Castigate, Kitesail Freebooter): JD 2026-12-19 delegation, the same role as a discard.
+const HAND_EXILE: &str = concat!(
+    r"\b(?:target (?:opponent|player)|each opponent|that player|an opponent) exiles? (?:a|an|one|two|three|four|five|x) ",
+    r"cards? (?:at random )?from their hand(?! and may (?:play|cast))(?!\. the player may)|",
+    r"\breveals? their hand\b[^.]*?(?:\.|,| and) (?:then )?you (?:may )?choose [^.]*?\bfrom it\b[^.]*?",
+    r"(?:\.\s*|\s+and\s+)(?:that player )?exiles? (?:that card|it|the chosen cards?|those cards)\b"
+);
 const NAME_TUTOR: &str = r"reveal cards from the top of your library until you reveal a card with (?:that|the chosen) name";
 // The owner of a permanent puts it into its library: a tuck.
 const TUCK: &str = concat!(
@@ -724,13 +735,12 @@ pub const RULES: &[Rule] = &[
     },
     Rule {
         role: "discard",
-        pattern: concat!(
-            r"SUBJECT(?: or [^.]*?controller)? discards?\b|",
-            r"controller reveals their hand, then discards",
-        ),
+        pattern: r"SUBJECT(?: or [^.]*?controller)? discards?\b",
         negative: r"",
         id: "opponent-discard",
     },
+    Rule { role: "discard", pattern: REVEAL_DISCARD, negative: r"", id: "reveal-discard" },
+    Rule { role: "discard", pattern: HAND_EXILE, negative: r"", id: "hand-exile" },
     Rule {
         role: "gy-hate",
         pattern: concat!(
@@ -1151,6 +1161,7 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
         {
             Some("exile and return, or compensation from the library (not a class 3 removal)")
         }
+        "removal" if grammar!(HAND_EXILE, effect) => Some("exile from hand (read by the hand-exile discard rule)"),
         "removal" | "counters"
             if (grammar!(MINUS_COUNTERS, effect) || grammar!(OWN_MINUS_COUNTERS, effect))
                 && !has(effect, &["+1/+1", "proliferate"]) =>
@@ -2318,6 +2329,7 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                 || has(s, &["into your hand", "from among them into your hand"])
                 || s.contains("look at the top") && has(s, &["put", "shuffle"])
         }
+        "discard" if r.id == "reveal-discard" || r.id == "hand-exile" => true,
         "discard" => !(s.contains("draw") && has(s, &["each player", "players discard"])),
         "gy-hate" => {
             // Exile of creatures from the battlefield or a graveyard (Angel of Serenity) is removal; the graveyard is a rider.
