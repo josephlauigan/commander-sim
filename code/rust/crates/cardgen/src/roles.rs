@@ -547,6 +547,19 @@ const HAND_EXILE: &str = concat!(
     r"\breveals? their hand\b[^.]*?(?:\.|,| and) (?:then )?you (?:may )?choose [^.]*?\bfrom it\b[^.]*?",
     r"(?:\.\s*|\s+and\s+)(?:that player )?exiles? (?:that card|it|the chosen cards?|those cards)\b"
 );
+// Exiling cards from a graveyard that is not only yours: "exile target card from an opponent's graveyard", "up to N target
+// cards from a single graveyard", "exile all opponents' graveyards", Surgical Extraction, and Leyline of the Void's replacement.
+const GY_EXILE: &str = concat!(
+    r"\bexiles? (?:up to (?:[a-z]+|x) |any number of |x )?(?:other )?target (?:[a-z-]+ (?:or [a-z-]+ )?)?cards?\b[^.]*?",
+    r"\bfrom (?:a single graveyard|an opponent.s graveyard|that player.s graveyard|defending player.s graveyard|a graveyard|",
+    r"target (?:player|opponent).s graveyard)|",
+    r"\bexile (?:all )?(?:opponents.|target (?:player|opponent).s|each opponent.s|that player.s) graveyards?|",
+    r"\bexile all (?:[a-z-]+ )*cards? [^.]*?from (?:target (?:player|opponent).s|an opponent.s|that player.s|each opponent.s|",
+    r"all opponents.) graveyards?|",
+    r"\bchoose target card in a graveyard other than a basic land card|",
+    r"\bif (?:a|an|one or more|any) [a-z ]*?cards?(?: or tokens?)? would be put into (?:an opponent.s|a) graveyard from anywhere, ",
+    r"exile it instead"
+);
 const NAME_TUTOR: &str = r"reveal cards from the top of your library until you reveal a card with (?:that|the chosen) name";
 // The owner of a permanent puts it into its library: a tuck.
 const TUCK: &str = concat!(
@@ -751,6 +764,7 @@ pub const RULES: &[Rule] = &[
         negative: r"",
         id: "graveyard-hate",
     },
+    Rule { role: "gy-hate", pattern: GY_EXILE, negative: r"", id: "graveyard-exile" },
     Rule {
         role: "recursion",
         pattern: concat!(
@@ -1161,6 +1175,7 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
         {
             Some("exile and return, or compensation from the library (not a class 3 removal)")
         }
+        "removal" if grammar!(GY_EXILE, effect) => Some("exile from a graveyard (read by the graveyard-exile rule)"),
         "removal" if grammar!(HAND_EXILE, effect) => Some("exile from hand (read by the hand-exile discard rule)"),
         "removal" | "counters"
             if (grammar!(MINUS_COUNTERS, effect) || grammar!(OWN_MINUS_COUNTERS, effect))
@@ -2335,6 +2350,10 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
             // Exile of creatures from the battlefield or a graveyard (Angel of Serenity) is removal; the graveyard is a rider.
             if grammar!(r"target creatures from the battlefield and/or creature cards from graveyards", s) {
                 return false;
+            }
+            // Exiling cards from another player's graveyard; the graveyard exile that is your own cost or value is not read here.
+            if r.id == "graveyard-exile" {
+                return !s.contains("your graveyard");
             }
             // Paying with your own graveyard is a cost, not disruption. Exile must act on a graveyard card,
             // not put a card from exile into a graveyard or borrow cards before returning them to play.
