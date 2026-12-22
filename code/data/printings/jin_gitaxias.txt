@@ -40,6 +40,7 @@
 1 Urza's Power Plant (2xm) 371
 1 Urza's Saga (mh2) 259
 1 Urza's Tower (2xm) 372
+1 Urza, Lord High Artificer (fca) 5
 1 Voltaic Key (usg) 314
 1 Walking Ballista (sld) 58
 1 War Room (soc) 422
