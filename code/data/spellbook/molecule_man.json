@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-21",
+  "fetched": "2026-12-22",
   "deck": "molecule_man",
   "commanders": [
     "Molecule Man"
   ],
-  "request_sha256": "31f868e1892197d74a729e5929dfb86f1011e124b5e20f5012a5b8e2740cfe6d",
+  "request_sha256": "0677727e9abc84a94b1ca76f086321371ed8777cafcf9486ecfbdda751f45435",
   "identity": "C",
   "included": [
     {
@@ -33,7 +33,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 70515
+      "popularity": 70582
     },
     {
       "id": "985-5078-5705",
@@ -66,7 +66,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 28714
+      "popularity": 28782
     },
     {
       "id": "985-2604-5078",
@@ -98,7 +98,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 24860
+      "popularity": 24891
     },
     {
       "id": "5078-5642-5705",
@@ -131,7 +131,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 18393
+      "popularity": 18436
     },
     {
       "id": "2604-5078-5642",
@@ -163,7 +163,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 17436
+      "popularity": 17472
     },
     {
       "id": "2034-2143",
@@ -187,7 +187,7 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1347
+      "popularity": 1344
     }
   ],
   "included_by_changing_commanders": [],
@@ -222,7 +222,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 63037,
+      "popularity": 63134,
       "missing": [
         "Foundry Inspector"
       ]
@@ -251,7 +251,7 @@
       "mana": "{2}",
       "bracket": "R",
       "legal": true,
-      "popularity": 56313,
+      "popularity": 56376,
       "missing": [
         "Rings of Brighthearth"
       ]
@@ -286,7 +286,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 40632,
+      "popularity": 40690,
       "missing": [
         "Cloud Key"
       ]
@@ -321,7 +321,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 26525,
+      "popularity": 26543,
       "missing": [
         "Jhoira's Familiar"
       ]
@@ -356,7 +356,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 14617,
+      "popularity": 14620,
       "missing": [
         "Semblance Anvil"
       ]
@@ -391,7 +391,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 11132,
+      "popularity": 11153,
       "missing": [
         "Foundry Inspector"
       ]
@@ -420,7 +420,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 10422,
+      "popularity": 10438,
       "missing": [
         "Mesmeric Orb"
       ]
@@ -455,7 +455,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 9575,
+      "popularity": 9580,
       "missing": [
         "Helm of Awakening"
       ]
@@ -490,7 +490,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 8399,
+      "popularity": 8408,
       "missing": [
         "Cloud Key"
       ]
@@ -525,7 +525,7 @@
       "mana": "{2}",
       "bracket": "P",
       "legal": true,
-      "popularity": 8175,
+      "popularity": 8189,
       "missing": [
         "Rings of Brighthearth"
       ]
@@ -560,7 +560,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 7600,
+      "popularity": 7609,
       "missing": [
         "Jhoira's Familiar"
       ]
@@ -595,7 +595,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5455,
+      "popularity": 5463,
       "missing": [
         "The Immortal Sun"
       ]
@@ -630,38 +630,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 4379,
+      "popularity": 4383,
       "missing": [
         "Semblance Anvil"
-      ]
-    },
-    {
-      "id": "876-4944",
-      "cards": [
-        {
-          "name": "Crackdown Construct",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Lightning Greaves",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinitely large creature until end of turn"
-      ],
-      "requires": [],
-      "prerequisites": "You control another creature.",
-      "mana": "",
-      "bracket": "O",
-      "legal": true,
-      "popularity": 4223,
-      "missing": [
-        "Crackdown Construct"
       ]
     },
     {
@@ -694,7 +665,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2787,
+      "popularity": 2792,
       "missing": [
         "The Immortal Sun"
       ]
@@ -758,7 +729,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1454,
+      "popularity": 1456,
       "missing": [
         "Helm of Awakening"
       ]
@@ -785,7 +756,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 575,
+      "popularity": 574,
       "missing": [
         "Thornbite Staff"
       ]
@@ -821,7 +792,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 365,
+      "popularity": 364,
       "missing": [
         "Thornbite Staff"
       ]
@@ -884,7 +855,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 356,
+      "popularity": 357,
       "missing": [
         "Umbilicus"
       ]
