@@ -124,3 +124,21 @@ fn a_phased_out_land_is_neither_sacrificed_nor_counted() {
     assert_eq!(g.player(P0).lands, l);
     assert!(g.player(P0).gy.is_empty());
 }
+
+#[test]
+fn the_ais_count_of_open_mana_takes_the_signets_one_off() {
+    let mut g = board();
+    perm(&mut g, P0, "Boros Signet");
+    assert_eq!(sim_core::ai::brain::open_mana(&g, P0, None), 0);
+    lands(&mut g, P0, "Forest", 1, false);
+    assert_eq!(sim_core::ai::brain::open_mana(&g, P0, None), 2);
+}
+
+#[test]
+fn next_turns_mana_counts_a_signet_as_one() {
+    let mut g = board();
+    lands(&mut g, P0, "Forest", 1, false);
+    let before = sim_core::engine::mana::next_turn_mana(&g, P0);
+    perm(&mut g, P0, "Boros Signet");
+    assert_eq!(sim_core::engine::mana::next_turn_mana(&g, P0), before + 1);
+}

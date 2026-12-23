@@ -565,8 +565,8 @@ fn tainted_field_needs_a_swamp_for_coloured_mana_and_sungrass_prairie_is_one_man
     lands(&mut g, P0, "Swamp", 1, false);
     let c = land_colors_now(&g, P0, tf);
     assert!(c.has('W') && c.has('B'));
-    let sp = lands(&mut g, P0, "Sungrass Prairie", 1, false)[0];
-    let u = sim_core::engine::mana::mana_units(&g, P0, false);
-    let unit = u.iter().find(|x| x.src == sim_core::engine::mana::Source::Land(sp)).unwrap();
-    assert_eq!(unit.amt, 1, "{{1}},{{T}}: add {{G}}{{W}} nets one mana");
+    let before = sim_core::engine::mana::total_mana(&g, P0, false);
+    lands(&mut g, P0, "Sungrass Prairie", 1, false);
+    let after = sim_core::engine::mana::total_mana(&g, P0, false);
+    assert_eq!(after, before + 1, "{{1}},{{T}}: add {{G}}{{W}} nets one mana");
 }

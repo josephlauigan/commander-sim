@@ -186,7 +186,7 @@ fn line_state(g: &Game, p: PlayerId) -> LineState {
         }
     }
     LineState {
-        land: real.iter().map(|u| u.amt).sum(),
+        land: real.iter().map(|u| crate::engine::mana::net_amt(g, &real, u)).sum(),
         float: fb + fr + fa,
         float_r: fr,
         u: colour('U'),

@@ -1624,6 +1624,16 @@ pub(crate) fn seeds(g: &Game, w: &Unit) -> bool {
     }
 }
 
+/// the mana unit w adds to `units` net of what activating it costs: a "{1}, {T}" source makes one less than it shows,
+/// and nothing without other mana to activate it
+pub(crate) fn net_amt(g: &Game, units: &[Unit], w: &Unit) -> u32 {
+    if w.shape != Shape::Filter {
+        return w.amt;
+    }
+    let own = if units.iter().any(|x| seeds(g, x)) { w.amt.saturating_sub(1) } else { 0 };
+    own.max(if w.lent.is_empty() { 0 } else { w.lent_n })
+}
+
 /// what a planned unit's colours hold besides the pips of the cost: 'S' and 'T' (its mana activates a "{1}, {T}"
 /// source) and `OWN_FILTER` (this source is itself activated that way, not tapped for an ability lent to it)
 const OWN_FILTER: char = 'F';
@@ -2478,7 +2488,8 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
     let own = own_used(g, &w, n, col);
     let (cost, damage) = life_cost(g, &w, n, col);
     let lent = uses_lent(g, &w, n, col);
-    let produced = if lent { w.lent_n } else { w.amt }.saturating_sub(w.extra.total());
+    // (a `Shape::Lent` unit is the lent ability itself: `amt` is its mana)
+    let produced = if lent && w.shape != Shape::Lent { w.lent_n } else { w.amt }.saturating_sub(w.extra.total());
     let col = &*real_pips(col);
     let trigger_cost = brass_cost(g, w.src); // (City of Brass's own hook deals it)
     // Emrakul's granted {C}{C} is colourless mana even from a land whose own ability makes coloured mana (Void Mirror)
@@ -2486,7 +2497,7 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
     // (a unit with no colours that stands for "any colour" in a colourless-identity deck is coloured mana: E3a; a lent
     // ability makes colours even where the source's own makes none)
     // (a pain source that paid no coloured pip made {C}, which costs nothing)
-    let colourless = (lent && w.cols.is_empty())
+    let colourless = (w.shape == Shape::Lent && w.cols.is_empty())
         || !lent
             && ((w.cols.is_empty() && crate::impls::colourless::makes_colourless(g, &w))
                 || (!col.is_empty() && col.chars().all(|c| c == 'C') && pain_source(g, w.src)));
@@ -3377,7 +3388,9 @@ pub fn next_turn_mana(g: &Game, p: PlayerId) -> u32 {
         .filter_map(|&m| g.perm(m).cd)
         .map(|c| {
             let t = &g.db.get(c).tags;
-            if let Some(r) = t.str(Tag::Rock) {
+            if filter_pair(&g.db.get(c).name).is_some() {
+                1 // a Signet: two mana for one put in
+            } else if let Some(r) = t.str(Tag::Rock) {
                 r.split_once(':').map_or(r, |x| x.0).parse().unwrap_or(1)
             } else if t.has(Tag::Dork) || t.has(Tag::Chromemox) {
                 1

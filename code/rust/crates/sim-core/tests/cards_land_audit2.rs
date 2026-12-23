@@ -50,17 +50,20 @@ fn two_filter_lands_alone_make_nothing_but_a_fed_one_feeds_the_next() {
 #[test]
 fn sungrass_prairie_and_ferrous_lake_need_another_untapped_land_and_net_one_mana() {
     let mut g = table(&["sythis-selesnya-enchantress", "cloud"]);
-    let sp = lands(&mut g, P0, "Sungrass Prairie", 1, false)[0];
-    assert_eq!(amt(&g, sp), 0, "nothing to pay the {{1}}");
+    let made = |g: &Game| mana::total_mana(g, P0, false);
+    lands(&mut g, P0, "Sungrass Prairie", 1, false);
+    assert_eq!(made(&g), 0, "nothing to pay the {{1}}");
     let f = lands(&mut g, P0, "Forest", 1, true)[0];
-    assert_eq!(amt(&g, sp), 0, "a tapped Forest cannot pay");
+    assert_eq!(made(&g), 0, "a tapped Forest cannot pay");
     g.perm_mut(f).tapped = false;
-    assert_eq!(amt(&g, sp), 1);
+    assert_eq!(made(&g), 2, "the Forest's mana goes in, two come out");
+    assert!(mana::can_pay(&g, P0, 0, "GW", false) && !mana::can_pay(&g, P0, 1, "GW", false));
     let mut g = table(&["thrasios", "cloud"]);
-    let fl = lands(&mut g, P0, "Ferrous Lake", 1, false)[0];
-    assert_eq!(amt(&g, fl), 0);
+    lands(&mut g, P0, "Ferrous Lake", 1, false);
+    assert_eq!(made(&g), 0);
     lands(&mut g, P0, "Island", 1, false);
-    assert_eq!(amt(&g, fl), 1);
+    assert_eq!(made(&g), 2);
+    assert!(mana::can_pay(&g, P0, 0, "UR", false) && !mana::can_pay(&g, P0, 1, "UR", false));
 }
 
 #[test]

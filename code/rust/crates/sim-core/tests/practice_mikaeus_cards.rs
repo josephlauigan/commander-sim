@@ -330,7 +330,8 @@ fn tapping_an_entry_taps_the_priest_sacrifices_that_artifact_and_adds_black_mana
 #[test]
 fn the_automatic_payment_never_sacrifices_for_the_person() {
     let (mut g, pr, cheap, dear) = priest_board();
-    assert!(!mana::can_tap_to_pay(&g, P0, 0, "B"), "the automatic tapping policy leaves sacrifices to the person");
+    seat(&mut g, P0, vec![pick(1)]); // the person says no to the sacrifice
+    assert!(mana::can_tap_to_pay(&g, P0, 0, "B"), "payable: the sacrifice is asked at payment");
     assert!(!mana::tap_to_pay(&mut g, P0, 0, "B").unwrap());
     assert!(!g.perm(pr).tapped && g.perm(cheap).on_bf && g.perm(dear).on_bf);
     // with a Swamp it pays with the Swamp, as before

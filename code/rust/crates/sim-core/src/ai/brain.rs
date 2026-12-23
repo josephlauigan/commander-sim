@@ -65,7 +65,7 @@ pub fn prob_holding(g: &Game, q: PlayerId, pred: impl Fn(CardId) -> bool) -> f64
 /// brain.open_mana: q's untapped mana (of one colour: all of it if any source makes that colour, else 0)
 pub fn open_mana(g: &Game, q: PlayerId, colour: Option<char>) -> u32 {
     let us = mana_units(g, q, false);
-    let tot: u32 = us.iter().map(|u| u.amt).sum();
+    let tot: u32 = us.iter().map(|u| crate::engine::mana::net_amt(g, &us, u)).sum();
     match colour {
         None => tot,
         Some(ch) if us.iter().any(|u| u.colours().has(ch)) => tot,
@@ -1976,7 +1976,7 @@ fn spare_of(g: &Game, units: &[crate::engine::mana::Unit], used: &[u32]) -> Spar
         .iter()
         .enumerate()
         .filter(|(i, w)| used.get(*i).is_none_or(|&n| n == 0) && !matches!(w.src, crate::engine::mana::Source::Pool(_)))
-        .map(|(_, w)| (mana_creature(g, w), w.amt))
+        .map(|(_, w)| (mana_creature(g, w), crate::engine::mana::net_amt(g, units, w)))
         .collect()
 }
 

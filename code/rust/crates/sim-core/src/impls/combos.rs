@@ -1029,7 +1029,10 @@ pub(crate) fn mana_for_lines(g: &Game, p: PlayerId) -> Vec<CardId> {
                 v.push(land_card_unit(g, p, c));
                 if drop_now && units_pay_with_rituals(g, p, &v, gn, &pips, &skip) {
                     now.push(c);
-                } else if !land_in_hand && next < total && next + land_card_unit(g, p, c).amt >= total {
+                } else if !land_in_hand
+                    && next < total
+                    && next + crate::engine::mana::net_amt(g, &v, &v[u.len()]) >= total
+                {
                     later.push(c);
                 }
             } else if rock || ritual_out(g, p, c).is_some() {
