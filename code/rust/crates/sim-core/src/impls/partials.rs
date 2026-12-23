@@ -260,13 +260,14 @@ pub(crate) fn hordechief_blocks(
         }
         return Ok(());
     }
+    // each attacker's size read once: each reads the whole board, and picking blocks changes none of it
+    let sizes: Vec<(PermId, i32, i32)> =
+        atk.iter().copied().filter(|&a| on(g, p, a)).map(|a| (a, epow(g, a), etgh(g, a))).collect();
     for b in bs {
-        let good: Vec<PermId> = atk
-            .iter()
-            .copied()
-            .filter(|&a| on(g, p, a) && epow(g, a) >= etgh(g, b) && epow(g, b) < etgh(g, a))
-            .collect();
-        if let Some(a) = max_by(&good, |a| epow(g, a) as f64)
+        let (bp, bt) = (epow(g, b), etgh(g, b));
+        let good: Vec<(PermId, i32)> =
+            sizes.iter().filter(|&&(_, ap, at)| ap >= bt && bp < at).map(|&(a, ap, _)| (a, ap)).collect();
+        if let Some((a, _)) = max_by(&good, |x| x.1 as f64)
             && !assign.iter().any(|x| x.0 == a)
         {
             assign.push((a, b));

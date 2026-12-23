@@ -460,6 +460,21 @@ pub fn elves(g: &Game, p: PlayerId) -> Vec<PermId> {
     g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m) && has_type(g, m, "elf")).collect()
 }
 
+/// q's untapped creatures with their toughness, the smallest first. Each toughness is read once: it reads the whole board,
+/// and a sort inside a loop over the attackers read it millions of times
+pub(crate) fn by_toughness(g: &Game, q: PlayerId) -> Vec<(i32, PermId)> {
+    let mut out: Vec<(i32, PermId)> = g
+        .player(q)
+        .perms
+        .iter()
+        .copied()
+        .filter(|&b| live(g, b) && g.is_creature(b) && !g.perm(b).tapped)
+        .map(|b| (etgh(g, b), b))
+        .collect();
+    out.sort_by_key(|x| x.0); // stable
+    out
+}
+
 /// the damage p's creatures that can attack get through to q when all of them attack it: each blocker of q chumps one
 /// of the biggest attackers it can block (a menace creature needs two), trample passes the excess over the blocker's
 /// toughness. `pumped`: the Elves have +3/+3 and trample.
@@ -477,21 +492,19 @@ fn damage_through(g: &Game, p: PlayerId, q: PlayerId, pumped: bool) -> i32 {
         }
     }
     atk.sort_by_key(|a| -a.1);
-    let mut blockers: Vec<PermId> =
-        g.player(q).perms.iter().copied().filter(|&b| live(g, b) && g.is_creature(b) && !g.perm(b).tapped).collect();
+    let mut blockers = by_toughness(g, q);
     let mut total = 0;
     for (a, pw, trample) in atk {
-        let mut cand: Vec<PermId> = blockers.iter().copied().filter(|&b| can_block(g, b, a)).collect();
         let need = if kw(g, a, "menace") { 2 } else { 1 };
-        if cand.len() < need {
+        let used: Vec<(i32, PermId)> =
+            blockers.iter().copied().filter(|&(_, b)| can_block(g, b, a)).take(need).collect();
+        if used.len() < need {
             total += pw;
             continue;
         }
-        cand.sort_by_key(|&b| etgh(g, b));
-        let used: Vec<PermId> = cand.into_iter().take(need).collect();
         blockers.retain(|b| !used.contains(b));
         if trample {
-            let tough: i32 = used.iter().map(|&b| etgh(g, b).max(0)).sum();
+            let tough: i32 = used.iter().map(|&(t, _)| t.max(0)).sum();
             total += (pw - tough).max(0);
         }
     }

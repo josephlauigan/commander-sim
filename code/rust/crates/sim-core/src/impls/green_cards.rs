@@ -147,22 +147,20 @@ fn damage_through(g: &Game, p: PlayerId, q: PlayerId, doubled: bool) -> i32 {
         }
     }
     atk.sort_by_key(|a| -a.1);
-    let mut blockers: Vec<PermId> =
-        g.player(q).perms.iter().copied().filter(|&b| live(g, b) && g.is_creature(b) && !g.perm(b).tapped).collect();
+    let mut blockers = crate::impls::model_gaps_a4::by_toughness(g, q);
     let mut total = 0;
     for (a, pw) in atk {
-        let mut cand: Vec<PermId> = blockers.iter().copied().filter(|&b| can_block(g, b, a)).collect();
         let need = if kw(g, a, "menace") { 2 } else { 1 };
-        if cand.len() < need {
+        // use the blockers that can block the fewest of the remaining attackers' kind: the smallest first
+        let used: Vec<(i32, PermId)> =
+            blockers.iter().copied().filter(|&(_, b)| can_block(g, b, a)).take(need).collect();
+        if used.len() < need {
             total += pw;
             continue;
         }
-        // use the blockers that can block the fewest of the remaining attackers' kind: the smallest first
-        cand.sort_by_key(|&b| etgh(g, b));
-        let used: Vec<PermId> = cand.into_iter().take(need).collect();
         blockers.retain(|b| !used.contains(b));
         if kw(g, a, "trample") {
-            let tough: i32 = used.iter().map(|&b| etgh(g, b).max(0)).sum();
+            let tough: i32 = used.iter().map(|&(t, _)| t.max(0)).sum();
             total += (pw - tough).max(0);
         }
     }

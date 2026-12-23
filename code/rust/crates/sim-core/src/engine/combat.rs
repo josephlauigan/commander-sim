@@ -791,7 +791,11 @@ pub fn ai_blocks(
     let mut assign = vec![];
     let mut used: Vec<PermId> = vec![];
     let mut order = atk.to_vec();
-    order.sort_by_key(|&m| -epow(g, m)); // stable
+    order.sort_by_cached_key(|&m| -epow(g, m)); // stable
+    // each blocker's size and value read once: each reads the whole board, and the plan changes none of them
+    let seen: indexmap::IndexMap<PermId, (i32, i32, f64)> =
+        blockers.iter().map(|&b| (b, (epow(g, b), etgh(g, b), pval(g, b)))).collect();
+    let (bp, bt, bv) = (|b: PermId| seen[&b].0, |b: PermId| seen[&b].1, |b: PermId| seen[&b].2);
     for a in order {
         if unbl.contains(&a) || !g.perm(a).on_bf {
             continue;
@@ -812,9 +816,8 @@ pub fn ai_blocks(
             .iter()
             .copied()
             .filter(|&b| {
-                ((epow(g, b).saturating_mul(fd) >= at || g.perm(b).dt)
-                    && !(mon_p && !counters(b) && indestructible(g, a)))
-                    && !((ap.saturating_mul(fp) >= etgh(g, b) || g.perm(a).dt)
+                ((bp(b).saturating_mul(fd) >= at || g.perm(b).dt) && !(mon_p && !counters(b) && indestructible(g, a)))
+                    && !((ap.saturating_mul(fp) >= bt(b) || g.perm(a).dt)
                         && !(mon_d && !counters_a && indestructible(g, b)))
             })
             .collect();
@@ -825,21 +828,21 @@ pub fn ai_blocks(
         } else {
             vec![]
         };
-        let b = if let Some(b) = min_by(&good, |x| pval(g, x)) {
+        let b = if let Some(b) = min_by(&good, bv) {
             b
-        } else if let Some(b) = min_by(&safe, |x| pval(g, x)) {
+        } else if let Some(b) = min_by(&safe, bv) {
             b
         } else {
             let trade: Vec<PermId> = cands
                 .iter()
                 .copied()
                 .filter(|&b| {
-                    (epow(g, b).saturating_mul(fd) >= at || g.perm(b).dt || card_name(g, b) == Some("Defiant Vanguard"))
+                    (bp(b).saturating_mul(fd) >= at || g.perm(b).dt || card_name(g, b) == Some("Defiant Vanguard"))
                         && !(mon_p && !counters(b) && indestructible(g, a))
                 })
                 .collect();
-            if !trade.is_empty() && pval(g, a) >= trade.iter().map(|&x| pval(g, x)).fold(f64::INFINITY, f64::min) {
-                min_by(&trade, |x| pval(g, x)).unwrap()
+            if !trade.is_empty() && pval(g, a) >= trade.iter().map(|&x| bv(x)).fold(f64::INFINITY, f64::min) {
+                min_by(&trade, bv).unwrap()
             } else if shielded(g, d) {
                 continue; // the damage is prevented anyway: no chump blocks
             } else if (ap >= 2 || poison_hit(g, a) > 0)
@@ -853,7 +856,7 @@ pub fn ai_blocks(
                         continue;
                     }
                 }
-                min_by(&cs, |x| pval(g, x)).unwrap()
+                min_by(&cs, bv).unwrap()
             } else {
                 continue;
             }
@@ -864,8 +867,7 @@ pub fn ai_blocks(
         poison_in -= poison_hit(g, a).min(poison_in);
         if kw(g, a, "menace") {
             // the second blocker is spent; only the first fights
-            if let Some(second) = min_by(&cands.iter().copied().filter(|&x| x != b).collect::<Vec<_>>(), |x| pval(g, x))
-            {
+            if let Some(second) = min_by(&cands.iter().copied().filter(|&x| x != b).collect::<Vec<_>>(), bv) {
                 used.push(second);
             }
         }
