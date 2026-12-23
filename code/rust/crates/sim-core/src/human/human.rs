@@ -949,6 +949,7 @@ fn use_perm(g: &mut Game, p: PlayerId, m: PermId) -> Res<Option<String>> {
             crate::impls::cloud::note_equip(g, p); // Forge Anew: the first equip of the turn is spent
             crate::glog!(g, "  {} equips {} to {}", name_of(g, p), mname, perm_name(g, t));
             stack::equip_ability(g, p, m, t)?;
+            engine::life::check_state(g)?; // (Skullclamp's -1 kills an X/1)
             Ok(None)
         }
         AbilityKind::Extra(f) => f(g, p, m),

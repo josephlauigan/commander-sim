@@ -146,7 +146,6 @@ fn zirda_offers_cant_block() {
 }
 
 #[test]
-#[ignore = "engine audit: Skullclamp stats, open"]
 fn skullclamp_gives_plus_one_minus_one() {
     let mut g = game();
     let c = perm(&mut g, P, "Skullclamp");
@@ -156,7 +155,6 @@ fn skullclamp_gives_plus_one_minus_one() {
 }
 
 #[test]
-#[ignore = "engine audit: Skullclamp death draw, open"]
 fn skullclamp_draws_two_when_the_equipped_creature_dies() {
     let mut g = game();
     let c = perm(&mut g, P, "Skullclamp");
@@ -169,7 +167,6 @@ fn skullclamp_draws_two_when_the_equipped_creature_dies() {
 }
 
 #[test]
-#[ignore = "engine audit: Skullclamp equip for a person, open"]
 fn skullclamp_can_be_equipped_by_a_person() {
     let mut g = game();
     let c = perm(&mut g, P, "Skullclamp");
@@ -1188,7 +1185,6 @@ fn ai_cut_down_does_not_aim_at_a_large_creature() {
 }
 
 #[test]
-#[ignore = "engine audit: AI Skullclamp only on toughness 1, open"]
 fn ai_equips_skullclamp_to_a_larger_creature() {
     let mut g = game_for("lurrus");
     lands(&mut g, P, "Plains", 1, false);

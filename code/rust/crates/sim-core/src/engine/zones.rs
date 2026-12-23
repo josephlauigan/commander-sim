@@ -1092,6 +1092,19 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
         }
         return flush_gy_shuffles(g);
     }
+    // Skullclamp: the ones on it, read before it leaves (leaving unattaches them)
+    let clamps: Vec<(PlayerId, PermId)> = if creature {
+        g.players
+            .iter()
+            .flat_map(|q| q.perms.iter().map(|&e| (q.id, e)))
+            .filter(|&(_, e)| {
+                let x = g.perm(e);
+                x.attached == Some(m) && x.on_bf && !x.phased && !x.neutered && card_tag(g, e, Tag::Clamp)
+            })
+            .collect()
+    } else {
+        vec![]
+    };
     let prev = g.dying.replace(m); // Auras that care how their creature left (Gift of Immortality)
     let r = leave(g, m);
     g.dying = prev;
@@ -1100,11 +1113,24 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
         g.died_turn = Some(g.turn_stamp()); // Barad-dûr
     }
     g.resolving += 1; // its dies triggers wait until the card is in the graveyard
-    let r = die_triggers(g, m, p, cause, selfdies.is_some(), creature);
+    let r = die_triggers(g, m, p, cause, selfdies.is_some(), creature).and_then(|()| clamp_draws(g, m, &clamps));
     g.resolving -= 1;
     r?;
     if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
         crate::engine::stack::flush_triggers(g)?;
+    }
+    Ok(())
+}
+
+/// "Whenever equipped creature dies, draw two cards" (Skullclamp): `clamps` are the ones that were on m
+fn clamp_draws(g: &mut Game, m: PermId, clamps: &[(PlayerId, PermId)]) -> Res {
+    for &(q, e) in clamps {
+        for _ in 0..dies_times(g, q, m) {
+            if g.player(q).alive && trigger_window(g, q, Some(e), "draw two cards", None)? {
+                draw(g, q, 2, false)?;
+                g.player_mut(q).stat("clamp_draws", 2);
+            }
+        }
     }
     Ok(())
 }

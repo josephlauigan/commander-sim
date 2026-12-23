@@ -74,7 +74,6 @@ Satyr Wayfinder|C|1G|fill=wayfinder pow=1 noatk
 Sephiroth, Planet's Heir|C|4UB|bomb=5 pow=4 vig leg heir
 Sheoldred, the Apocalypse|C|2BB|bomb=7 pow=4 tgh=5 dt leg sheoA
 Sheoldred, Whispering One|C|5BB|bomb=8 pow=6 leg sheoW swampwalk
-Skullclamp|A|1|clamp
 Avacyn's Pilgrim|C|G|dork=W noatk human pow=1
 Brush Off|I|2UU|ctr=any brushoff
 Melira, Sylvok Outcast|C|1G|pow=2 leg human melira

@@ -127328,9 +127328,23 @@
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
-   "dsl": null,
+   "dsl": [
+    {
+     "type": "static",
+     "static": "equip_cost",
+     "mana": 1
+    },
+    {
+     "type": "static",
+     "static": "equip_bonus",
+     "pow": 1,
+     "tgh": -1
+    }
+   ],
    "start_loyalty": null,
-   "kws": [],
+   "kws": [
+    "equip"
+   ],
    "subtypes": [
     "equipment"
    ],
@@ -127338,7 +127352,7 @@
    "ward": 0,
    "identity": "",
    "game_changer": false,
-   "source": "manual",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 1,

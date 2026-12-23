@@ -2958,7 +2958,8 @@ pub fn equip_options(g: &Game, p: PlayerId) -> Vec<crate::hooks::Opt> {
         } else {
             crate::ai::plan_data::equip_extra(g, p, &d.name).or_else(|| manual_equip(g, p, &d.tags))
         };
-        if (!d.has_dsl() && extra.is_none()) || d.tags.str(Tag::Prot) == Some("boots") {
+        // (Boots and Skullclamp are equipped by their own code: ai/pool.rs)
+        if (!d.has_dsl() && extra.is_none()) || d.tags.str(Tag::Prot) == Some("boots") || d.tags.has(Tag::Clamp) {
             continue;
         }
         let Some(n) = d

@@ -1247,7 +1247,7 @@ pub fn sac_before_wipe(g: &mut Game, q: PlayerId, victims: &[PermId]) -> Res<usi
 /// What a sacrifice of one of q's doomed Tombspawn costs q while an opponent still holds doomed tokens: q's edicts (Grave
 /// Pact) would resolve now and take those, where the simultaneous end-step destroy leaves the opponents their real
 /// creatures. For each edict of q and each opponent holding a doomed token, 0.5 + 0.8 times the value of that opponent's
-/// cheapest nontoken creature (0 when it has none). Shared by `sac_doomed` and the Skullclamp option.
+/// cheapest nontoken creature (0 when it has none). Read by `sac_doomed`.
 pub fn edict_penalty(g: &Game, q: PlayerId) -> f64 {
     let edicts =
         g.player(q).perms.iter().filter(|&&x| g.perm(x).cd.is_some() && EDICTS.contains(&card_name(g, x))).count();
