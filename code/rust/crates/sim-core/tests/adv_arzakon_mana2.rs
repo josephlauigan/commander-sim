@@ -35,7 +35,8 @@ fn every_printed_multimana_land_keeps_its_native_payments() {
         db().iter().filter(|d| d.land && d.tags.int(Tag::Amt).unwrap_or(1) >= 2).map(|d| d.name.to_string()).collect();
     // 22: Eldrazi Temple and Shrine of the Forsaken Gods lost their unrestricted `amt` tag (E3a: their {C}{C} is a second,
     // restricted ability, `Source::RestrLand`, tests/cards_colourless_mana.rs)
-    assert_eq!(names.len(), 22);
+    // 23: Saprazzan Skerry (the Vivi Ornitier list, 2026-12-23) adds {U}{U}
+    assert_eq!(names.len(), 23);
     for name in names {
         let mut g = game();
         let l = lands(&mut g, P0, &name, 1, false)[0];

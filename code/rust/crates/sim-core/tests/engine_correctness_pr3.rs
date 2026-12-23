@@ -369,12 +369,13 @@ fn ai_scry_to_the_bottom_is_not_heard_in_the_graveyard() {
 
 // ================================================================== MDFC: one LandFace rule in `cardcode::land_etb`
 /// the land faces by card name: every card the registry gives `land_cols` whose printed data is not a land
-const LAND_FACES: [&str; 12] = [
+const LAND_FACES: [&str; 13] = [
     "Aclazotz, Deepest Betrayal // Temple of the Dead",
     "Agadeem's Awakening // Agadeem, the Undercrypt",
     "Fell the Profane // Fell Mire",
     "Hydroelectric Specimen // Hydroelectric Laboratory",
     "Malakir Rebirth // Malakir Mire",
+    "Pinnacle Monk // Mystic Peak", // the Vivi Ornitier list, 2026-12-23
     "Razorgrass Ambush // Razorgrass Field",
     "Sea Gate Restoration // Sea Gate, Reborn",
     "Shatterskull Smashing",
