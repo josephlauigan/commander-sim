@@ -925,7 +925,9 @@ const WHEEL_EXILE: &str = concat!(
 );
 const WHEEL_NOT: &str = r"\bwould draw\b|\bwhenever you discard your hand\b|\bdiscard your hand:[^.]*\bwhenever\b";
 fn wheel_line(s: &str) -> bool {
-    (grammar!(WHEEL_DISCARD, s) || grammar!(WHEEL_SHUFFLE, s) || grammar!(WHEEL_EXILE, s)) && !grammar!(WHEEL_NOT, s)
+    s.contains("hand")
+        && (grammar!(WHEEL_DISCARD, s) || grammar!(WHEEL_SHUFFLE, s) || grammar!(WHEEL_EXILE, s))
+        && !grammar!(WHEEL_NOT, s)
 }
 /// A wheel only opponents get: the drawn cards are not yours.
 fn opponent_wheel(s: &str) -> bool {
@@ -2302,8 +2304,58 @@ fn keyword_grant(s: &str) -> bool {
     ) || s.contains("can't be blocked")
 }
 
+/// Words a rule's pattern cannot match without (any one of them, lower case). A line with none of them skips the regex:
+/// the 2026-12-22 rules would otherwise more than double the time per line. Only speed depends on this table, so a word
+/// belongs here only if every alternative of the pattern contains one.
+pub const RULE_WORDS: &[(&[&str], &[&str])] = &[
+    (&["gain-control", "control-aura", "exchange-control"], &["control"]),
+    (
+        &[
+            "theft-library",
+            "cheat-library",
+            "cheat-hand",
+            "cheat-search",
+            "cheat-until",
+            "cheat-top",
+            "cheat-chosen",
+            "cheat-stored",
+            "cheat-ramp",
+        ],
+        &["onto the battlefield"],
+    ),
+    (&["discover"], &["discover"]),
+    (&["turn-cast-lock", "turn-attack-lock"], &["this turn", "until end of turn"]),
+    (&["mill", "mill-double"], &["mill"]),
+    (&["mill-dredge"], &["dredge"]),
+    (&["mill-rad"], &["rad counter"]),
+    (&["mill-reveal", "fill-search", "fill-look"], &["graveyard"]),
+    (&["fill-outlet"], &["discard"]),
+    (&["fill-manifest"], &["manifest dread"]),
+    (&["wheel-discard", "wheel-shuffle", "wheel-exile", "wheel-draw-discard", "wheel-draw-shuffle"], &["hand"]),
+    (
+        &[
+            "untap-target",
+            "untap-all",
+            "untap-count",
+            "untap-attached",
+            "untap-pronoun",
+            "untap-team",
+            "untap-trigger",
+            "untap-mode",
+        ],
+        &["untap"],
+    ),
+    (&["goad"], &["goad"]),
+    (&["force-group", "force-all", "force-one", "force-given", "force-away"], &["attack"]),
+    (&["pump-shrink", "chosen-shrink", "mass-pump-shrink"], &["/-"]),
+    (&["minus-shrink", "minus-put"], &["-1/-1 counter", "blight"]),
+    (&["mass-minus-counters"], &["-1/-1 counter"]),
+];
+
 pub struct Classifier {
     rules: Vec<(Regex, Regex)>,
+    /// the `RULE_WORDS` of each rule; empty = always try the pattern
+    words: Vec<&'static [&'static str]>,
     ignore: Vec<Regex>,
     certain: Vec<(&'static str, Regex)>,
     /// the compiled text of each `RULE_SUBS` entry
@@ -2313,6 +2365,10 @@ impl Classifier {
     pub fn new() -> Result<Self, String> {
         Ok(Self {
             rules: RULES.iter().map(|r| Ok((regex(r.pattern)?, regex(r.negative)?))).collect::<Result<_, String>>()?,
+            words: RULES
+                .iter()
+                .map(|r| RULE_WORDS.iter().find(|(ids, _)| ids.contains(&r.id)).map_or(&[][..], |(_, words)| *words))
+                .collect(),
             ignore: IGNORE.iter().map(|p| regex(p)).collect::<Result<_, _>>()?,
             certain: CERTAIN.iter().map(|(role, p)| Ok((*role, regex(p)?))).collect::<Result<_, String>>()?,
             rule_subs: RULE_SUBS.iter().map(|(_, p, _)| p.map(regex).transpose()).collect::<Result<_, _>>()?,
@@ -2372,6 +2428,9 @@ impl Classifier {
             };
             for (n, r) in RULES.iter().enumerate() {
                 let (positive, negative) = &self.rules[n];
+                if !self.words[n].is_empty() && !has(&s, self.words[n]) {
+                    continue;
+                }
                 let matched = (r.id == "fixing" && intrinsic_fixing) || safe_hit(positive, &s);
                 if !matched {
                     continue;

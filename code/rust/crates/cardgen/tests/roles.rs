@@ -3,7 +3,8 @@ use cardgen::data::Project;
 use cardgen::knowledge::{self, FindError, Index, Query};
 use cardgen::roles::{self, Assignment, Classifier, IDS, RULES, Taxonomy};
 use serde_json::{Value, json};
-use std::path::PathBuf;
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 const TAXONOMY: &str = include_str!("../../../../data/knowledge/roles.toml");
@@ -739,7 +740,7 @@ fn audit_is_seeded_gold_excluding_legal_without_replacement_and_independent_of_s
     assert_ne!(a, e.command(&["--audit", "--seed", "1", "--n", "80"]).unwrap().0);
     let sampled: Vec<_> = a.lines().filter(|l| l.starts_with('[')).collect();
     assert_eq!(sampled.len(), 80);
-    let mut ids = std::collections::BTreeSet::new();
+    let mut ids = BTreeSet::new();
     for row in sampled {
         let id = row.split(" | ").nth(1).unwrap();
         assert!(ids.insert(id));
@@ -1429,4 +1430,36 @@ fn copy_never_cites_a_prepare_becomes_prepared_line() {
     let evidence = &a.evidence["copy"];
     assert_eq!(evidence.face, Some(1));
     assert!(!c.lines()[evidence.line.unwrap()].1.contains("becomes prepared"));
+}
+
+#[test]
+fn a_rule_word_is_in_every_line_its_pattern_matches() {
+    // RULE_WORDS only saves time: a line without the word must be one the pattern cannot match.
+    let ids: BTreeSet<&str> = RULES.iter().map(|r| r.id).collect();
+    let indexes = [index(), extra_index()];
+    let mut lines: Vec<String> =
+        indexes.iter().flat_map(|i| &i.cards).flat_map(|c| c.lines()).map(|(_, l)| l.to_lowercase()).collect();
+    for fixture in ["adv_roles_nr_oracle.json", "adv_roles_nr2_oracle.json"] {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures").join(fixture);
+        let v: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        for c in v["cards"].as_array().unwrap() {
+            let faces = c["card_faces"].as_array().cloned().unwrap_or_default();
+            for text in std::iter::once(c).chain(&faces).filter_map(|x| x["oracle_text"].as_str()) {
+                lines.extend(text.lines().map(str::to_lowercase));
+            }
+        }
+    }
+    let mut seen = BTreeSet::new();
+    for (rules, words) in roles::RULE_WORDS {
+        for id in *rules {
+            assert!(ids.contains(id) && seen.insert(*id), "{id}: unknown or listed twice");
+            let rule = RULES.iter().find(|r| r.id == *id).unwrap();
+            let pattern = fancy_regex::Regex::new(&format!("(?i){}", rule.pattern)).unwrap();
+            let hits: Vec<_> = lines.iter().filter(|l| pattern.is_match(l).unwrap_or(false)).collect();
+            assert!(!hits.is_empty(), "{id}: no fixture line exercises it");
+            for l in hits {
+                assert!(words.iter().any(|w| l.contains(w)), "{id}: matches without any of {words:?}: {l}");
+            }
+        }
+    }
 }
