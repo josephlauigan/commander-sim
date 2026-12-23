@@ -587,13 +587,16 @@ pub fn spell_importance(g: &Game, p: PlayerId, c: CardId) -> f64 {
 /// what is in a hand or a library). `WIN_IMP`: it wins as it resolves. `LIKELY_IMP`: it very likely wins from what is
 /// visible. 0: neither, or the win cannot happen as the board stands (`ai::prereq`); the spell keeps its ordinary value.
 pub fn win_danger(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> f64 {
+    let danger = if_nothing_stops_the_win(g, p, c, ctx);
+    // no one wins past Platinum Angel or an Angel's Grace of an opponent's. Asked only of a card that could win: it
+    // reads the whole table, and most spells are none
+    if danger > 0.0 && !prereq::may_win(g, p) { 0.0 } else { danger }
+}
+
+fn if_nothing_stops_the_win(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> f64 {
     let d = g.db.get(c);
     let pl = g.player(p);
     let lib = pl.library.len();
-    // no one wins past Platinum Angel or an Angel's Grace of an opponent's
-    if !prereq::may_win(g, p) {
-        return 0.0;
-    }
     let labman = repl::labman(g, p);
     // in the graveyard, or a permanent that is there and has its abilities
     let visible =
