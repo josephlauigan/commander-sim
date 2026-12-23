@@ -256,6 +256,8 @@ pub struct CardDef {
     pub mana_restr: crate::engine::pool::Restr,
     /// what that mana does as it is spent (`engine::mana::rider_of`: Cavern of Souls)
     pub mana_rider: crate::engine::pool::Rider,
+    /// the two colours of a "{1}, {T}: add two" source (`engine::mana::filter_pair`, looked up once at load)
+    pub mana_filter: Option<&'static str>,
     pub id: CardId,
     pub name: Box<str>,
     pub types: Types,
@@ -368,6 +370,7 @@ impl CardDef {
             repl: repl::fx_of(&r.name, &tags),
             mana_restr: crate::engine::mana::restr_of(&r.name, &tags),
             mana_rider: crate::engine::mana::rider_of(&r.name),
+            mana_filter: crate::engine::mana::filter_pair(&r.name),
             types,
             generic,
             pips: pips.into(),

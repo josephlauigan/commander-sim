@@ -592,10 +592,13 @@ fn equipment_fx(g: &Game, m: PermId) -> impl Iterator<Item = NamedFx> + '_ {
 /// some player's land makes every land this basic type (Yavimaya, Urborg); not one that is a plain Mountain under
 /// Blood Moon: it has lost that ability (layer 4 depends on layer 6 here)
 pub fn lands_are(g: &Game, ch: char) -> bool {
-    g.players.iter().filter(|q| q.alive).any(|q| {
-        crate::impls::lands::controlled(g, q.id)
-            .any(|l| is_fx(g, l, NamedFx::LandsAre(ch)) && !crate::engine::mana::moon_land(g, l))
-    })
+    // (read for every list of mana sources: the card is looked at first, the rest only for one that says so)
+    let says = |l: PermId| is_fx(g, l, NamedFx::LandsAre(ch)) && !crate::engine::mana::moon_land(g, l);
+    g.players.iter().filter(|q| q.alive).any(|q| q.lands.iter().any(|&l| says(l) && !g.perm(l).phased))
+        || g.animated.iter().any(|a| {
+            let body = g.perm(a.1); // (the creature an animated land became: `lands::controlled`)
+            says(a.2) && body.on_bf && !body.phased && g.player(body.owner).alive
+        })
 }
 
 /// layer 4: land l's basic land types (WUBRG letters: Plains, Island, Swamp, Mountain, Forest). Blood Moon makes a

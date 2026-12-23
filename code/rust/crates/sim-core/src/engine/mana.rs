@@ -286,7 +286,7 @@ fn land_cols(g: &Game, p: PlayerId, l: PermId, anyc: bool, moon: bool, dryad: bo
 
 /// The "{1}, {T}: Add" two mana sources (the Signets and the lands printed like them) and their pair. One mana from
 /// elsewhere has to pay the {1} (`Shape::Filter`), so none of them makes mana by itself
-fn filter_pair(name: &str) -> Option<&'static str> {
+pub(crate) fn filter_pair(name: &str) -> Option<&'static str> {
     Some(match name {
         "Azorius Signet" | "Skycloud Expanse" => "WU",
         "Dimir Signet" => "UB",
@@ -346,7 +346,7 @@ fn land_amt(g: &Game, p: PlayerId, l: PermId, plain: bool) -> i32 {
         return 1;
     }
     let d = g.db.get(g.perm(l).card());
-    if filter_pair(&d.name).is_some() {
+    if d.mana_filter.is_some() {
         return 2;
     }
     cardcode::dyn_mana_land(g, p, l).map_or_else(|| d.tags.int(Tag::Amt).unwrap_or(1), |n| n as i32)
@@ -1037,7 +1037,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
         let flat = flat_cost(g, Source::Land(l));
         let usable = (plain || restr_ok_for(g, p, pay_for, g.db.get(land.card()).mana_restr))
             && flat.is_none_or(|c| affordable(g, p, c));
-        let filter = if plain { None } else { filter_pair(&g.db.get(land.card()).name) };
+        let filter = if plain { None } else { g.db.get(land.card()).mana_filter };
         let mut amt = land_amt(g, p, l, plain);
         if !plain && (no_mana_ability(t, &g.db.get(land.card()).name) || !usable) {
             amt = 0;
@@ -1168,7 +1168,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
             let (a, col) = rock.split_once(':').unwrap_or((rock, "C"));
             let mut amt = cardcode::dyn_mana_perm(g, p, m).unwrap_or_else(|| a.parse().unwrap_or(1));
             let mut cols = tag_colors(col, ident);
-            let filter = filter_pair(&d.name);
+            let filter = d.mana_filter;
             if let Some(pair) = filter {
                 (amt, cols) = (2, Colors::from_letters(pair));
             }
@@ -3249,7 +3249,7 @@ pub fn units_after_cast(g: &Game, p: PlayerId, c: CardId, u: &[Unit]) -> Option<
         let (a, col) = rock.split_once(':').unwrap_or((rock, "C"));
         let amt: u32 = a.parse().unwrap_or(1);
         let cols = tag_colors(col, g.player(p).ident);
-        v.push(match filter_pair(&d.name) {
+        v.push(match d.mana_filter {
             Some(pair) => Unit::shaped(Source::float(Kind::Any), Colors::from_letters(pair), 2, Shape::Filter),
             None => Unit::shaped(Source::float(Kind::Any), cols, amt, shape_of(&d.tags, col, cols, amt, amt, true)),
         });
@@ -3388,7 +3388,7 @@ pub fn next_turn_mana(g: &Game, p: PlayerId) -> u32 {
         .filter_map(|&m| g.perm(m).cd)
         .map(|c| {
             let t = &g.db.get(c).tags;
-            if filter_pair(&g.db.get(c).name).is_some() {
+            if g.db.get(c).mana_filter.is_some() {
                 1 // a Signet: two mana for one put in
             } else if let Some(r) = t.str(Tag::Rock) {
                 r.split_once(':').map_or(r, |x| x.0).parse().unwrap_or(1)
@@ -3443,7 +3443,7 @@ pub fn next_turn_perm_units(g: &Game, p: PlayerId) -> Vec<Unit> {
             let (a, col) = rock.split_once(':').unwrap_or((rock, "C"));
             let mut amt = cardcode::dyn_mana_perm(g, p, m).unwrap_or_else(|| a.parse().unwrap_or(1));
             let mut cols = tag_colors(col, ident);
-            let filter = filter_pair(&d.name);
+            let filter = d.mana_filter;
             if let Some(pair) = filter {
                 (amt, cols) = (2, Colors::from_letters(pair));
             }
