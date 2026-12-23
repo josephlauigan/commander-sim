@@ -940,9 +940,17 @@ pub fn turn_start(g: &mut Game, p: PlayerId) -> Res {
     crate::impls::t0_captain::turn_start(g, p);
     for q in 0..g.players.len() {
         let q = PlayerId(q as u8);
-        let n = g.player(q).delayed_draws;
-        if n > 0 && g.player(q).alive {
-            g.player_mut(q).delayed_draws = 0; // Baubles: draw at the beginning of the next upkeep
+        let (mut n, may) = (g.player(q).delayed_draws, g.player(q).may_draws);
+        if n + may > 0 && g.player(q).alive {
+            (g.player_mut(q).delayed_draws, g.player_mut(q).may_draws) = (0, 0); // Baubles, Arcane Denial
+            // Arcane Denial: "may draw up to two". A person says how many; the AI takes them all
+            if may > 0 && crate::human::is_human(g, q) {
+                let labels: Vec<String> = (0..=may).rev().map(|k| k.to_string()).collect();
+                let prompt = "Arcane Denial: draw how many cards?";
+                n += may - crate::human::choices::choose_one(g, q, "choose", prompt, &labels)? as u32;
+            } else {
+                n += may;
+            }
             crate::engine::zones::draw(g, q, n, false)?;
         }
     }

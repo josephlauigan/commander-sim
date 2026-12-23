@@ -512,6 +512,9 @@ fn check_counter_by(g: &Game, p: PlayerId, ctr: CardId, spell: CardId, tapping: 
     if !g.db.get(ctr).tag(Tag::Ctr) {
         return Some(format!("{} isn't a counterspell.", nm(g, ctr)));
     }
+    if !engine::stack::additional_counter_cost_ok(g, p, ctr) {
+        return Some(format!("{} needs a land of yours to return.", nm(g, ctr)));
+    }
     // (Pyroblast may be aimed at any spell: it does nothing unless it is blue)
     if nm(g, ctr) != "Pyroblast" && !engine::stack::counter_ok_by(g, p, ctr, spell) {
         return Some(format!("{} can't counter {}.", nm(g, ctr), nm(g, spell)));

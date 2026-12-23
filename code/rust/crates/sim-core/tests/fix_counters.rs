@@ -757,3 +757,74 @@ fn a_person_may_decline_the_spell_tibalts_trickery_finds() {
         assert_eq!(has_perm(&g, P0, "Grave Titan"), cast);
     }
 }
+
+// ======================================================== costs and riders
+
+#[test]
+fn deprive_returns_a_land_as_an_additional_cost() {
+    // no land to return: it can't be cast, by the AI or a person
+    let mut g = table(&["tymna_esior", "seph"]);
+    let c = hand(&mut g, P0, &["Deprive"])[0];
+    pool(&mut g, P0, &[('U', 2)]);
+    let (_, tutor) = on_stack(&mut g, P1, "Demonic Tutor", Ctx::default());
+    assert_ne!(stack::pick_counter_only(&g, P0, tutor, None), Some(c));
+    assert!(sim_core::human::legal::check_counter(&g, P0, c, tutor).is_some());
+    // the person picks the land
+    let mut g = table(&["tymna_esior", "seph"]);
+    g.active = Some(P1);
+    lands(&mut g, P0, "Island", 1, false);
+    lands(&mut g, P0, "Watery Grave", 1, false);
+    hand(&mut g, P0, &["Deprive"]);
+    pool(&mut g, P0, &[('U', 2)]);
+    seat(&mut g, P0, respond_with(vec![by_text("Watery Grave")]));
+    let it = item_of(&mut g, P1, "Demonic Tutor", Ctx::default());
+    assert!(cast_by_p1(&mut g, it).countered);
+    let names: Vec<&str> = g.player(P0).hand.iter().map(|&c| &*g.db.get(c).name).collect();
+    assert_eq!(names, vec!["Watery Grave"]);
+    // the AI
+    let mut g = table(&["tymna_esior", "seph"]);
+    lands(&mut g, P0, "Island", 3, false);
+    let c = hand(&mut g, P0, &["Deprive"])[0];
+    let (s, _) = on_stack(&mut g, P1, "Demonic Tutor", Ctx::default());
+    assert!(stack::cast_counter_spell(&mut g, P0, c, s).unwrap());
+    assert_eq!(g.player(P0).lands.len(), 2);
+    assert_eq!(g.player(P0).hand.len(), 1, "the Island is in hand");
+}
+
+#[test]
+fn arcane_denials_victim_may_draw_up_to_two() {
+    for (pick, drawn) in [("2", 2), ("1", 1), ("0", 0)] {
+        let mut g = table(&["tymna_esior", "seph"]);
+        let denial = hand(&mut g, P1, &["Arcane Denial"])[0];
+        lands(&mut g, P1, "Island", 2, false);
+        let (s, _) = on_stack(&mut g, P0, "Demonic Tutor", Ctx::default());
+        seat(&mut g, P0, vec![pass(), by_text(pick)]);
+        assert!(stack::cast_counter_spell(&mut g, P1, denial, s).unwrap());
+        stack::settle_stack(&mut g).unwrap();
+        let before = g.player(P0).hand.len();
+        sim_core::cardcode::turn_start(&mut g, P1).unwrap();
+        assert_eq!(g.player(P0).hand.len(), before + drawn, "{pick}");
+    }
+    // the AI takes both, and the caster's own card is not a "may"
+    let mut g = table(&["tymna_esior", "seph"]);
+    let denial = hand(&mut g, P1, &["Arcane Denial"])[0];
+    lands(&mut g, P1, "Island", 2, false);
+    let (s, _) = on_stack(&mut g, P0, "Demonic Tutor", Ctx::default());
+    assert!(stack::cast_counter_spell(&mut g, P1, denial, s).unwrap());
+    stack::settle_stack(&mut g).unwrap();
+    let (a, b) = (g.player(P0).hand.len(), g.player(P1).hand.len());
+    sim_core::cardcode::turn_start(&mut g, P0).unwrap();
+    assert_eq!((g.player(P0).hand.len(), g.player(P1).hand.len()), (a + 2, b + 1));
+}
+
+#[test]
+fn a_counterspell_still_does_the_rest_when_the_spell_cant_be_countered() {
+    let mut g = table(&["tymna_esior", "seph"]);
+    let offer = hand(&mut g, P0, &["An Offer You Can't Refuse"])[0];
+    lands(&mut g, P0, "Island", 1, false);
+    let (s, _) = on_stack(&mut g, P1, "Demonic Tutor", Ctx::default());
+    g.player_mut(P1).veil_turn = Some(g.turn_stamp());
+    assert!(stack::cast_counter_spell(&mut g, P0, offer, s).unwrap());
+    assert!(g.stack.iter().any(|x| x.id == s && !x.countered), "the spell is not countered");
+    assert_eq!(g.player(P1).treasures, 2);
+}

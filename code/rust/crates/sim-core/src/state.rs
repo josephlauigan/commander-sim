@@ -790,6 +790,8 @@ pub struct Player {
     pub drain_mana: u32,
     /// Arcane Denial: draws at the next upkeep
     pub delayed_draws: u32,
+    /// cards the player may draw at the next upkeep (Arcane Denial's victim)
+    pub may_draws: u32,
     /// the tutor being chosen puts the card on top (tutor_pick reads it)
     pub to_top: bool,
     /// --- ai-fix: B: the cards p put on top of its library itself (Vampiric Tutor, Imperial Seal, Mystical Tutor,
@@ -1050,6 +1052,7 @@ impl Player {
             yawg_gy: vec![],
             drain_mana: 0,
             delayed_draws: 0,
+            may_draws: 0,
             to_top: false,
             known_top: vec![], // --- ai-fix: B
             tutored: vec![],   // --- phase4-rules

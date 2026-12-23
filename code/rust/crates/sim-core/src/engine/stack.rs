@@ -2614,7 +2614,7 @@ pub fn pick_counter_only(g: &Game, q: PlayerId, c: CardId, only: Option<&str>) -
             }
             continue;
         }
-        if !t.has(Tag::Ctr) || !counter_ok_by(g, q, ctr, c) {
+        if !t.has(Tag::Ctr) || !counter_ok_by(g, q, ctr, c) || !additional_counter_cost_ok(g, q, ctr) {
             continue;
         }
         if g.cast_checks() && !castable(g, q, ctr, zone) {
@@ -2772,10 +2772,41 @@ pub fn pay_counter(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardId>
 /// `pay_counter`; `mana_only`: the card's mana cost and no alternative cost (a counterspell cast from the graveyard with the
 /// flashback a mark gave it)
 pub fn pay_counter_mode(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardId>, mana_only: bool) -> Res<bool> {
+    if !additional_counter_cost_ok(g, q, ctr) {
+        return Ok(false);
+    }
     let prev = g.pay_for.replace(ctr);
     let result = pay_counter_inner(g, q, ctr, spell, mana_only);
     g.pay_for = prev;
+    if matches!(result, Ok(true)) && &*g.db.get(ctr).name == "Deprive" {
+        deprive_land(g, q)?;
+    }
     result
+}
+
+/// can q pay counterspell ctr's additional cost (Deprive: return a land they control)
+pub fn additional_counter_cost_ok(g: &Game, q: PlayerId, ctr: CardId) -> bool {
+    &*g.db.get(ctr).name != "Deprive" || !g.player(q).lands.is_empty()
+}
+
+/// Deprive: q returns a land they control to its owner's hand. A person picks; the AI takes a tapped basic first
+fn deprive_land(g: &mut Game, q: PlayerId) -> Res {
+    let lands = g.player(q).lands.clone();
+    let key = |l: PermId| {
+        let basic = crate::engine::zones::BASIC_LANDS.contains(&&*g.db.get(g.perm(l).card()).name);
+        f64::from(u8::from(!g.perm(l).tapped)) * 2.0 + f64::from(u8::from(!basic))
+    };
+    let Some(mut l) = crate::engine::zones::min_by(&lands, key) else { return Ok(()) };
+    if crate::human::is_human(g, q) && lands.len() > 1 {
+        let labels: Vec<String> = lands
+            .iter()
+            .map(|&l| format!("{}{}", g.perm(l).name, if g.perm(l).tapped { " (tapped)" } else { "" }))
+            .collect();
+        let prompt = "Deprive: return which land to your hand?";
+        l = lands[crate::human::choices::choose_one(g, q, "target", prompt, &labels)?];
+    }
+    crate::engine::turn::remove_land(g, q, l, Some(crate::engine::zones::Zone::Hand));
+    Ok(())
 }
 
 fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardId>, mana_only: bool) -> Res<bool> {
@@ -3072,8 +3103,13 @@ fn resolve_counter_with(
     }
     if crate::engine::values::veil_shield(g, p) && !moves_spell(g, ctr) {
         // Veil of Summer: the spell can't be countered, so the counterspell does nothing (Mindbreak Trap exiles)
-        let (sn, cn) = (g.db.get(c).name.to_string(), g.db.get(ctr).name.to_string());
-        crate::glog!(g, "    {sn} can't be countered (Veil of Summer): {cn} does nothing");
+        let sn = g.db.get(c).name.to_string();
+        crate::glog!(g, "    {sn} can't be countered (Veil of Summer)");
+        // (the rest of the counterspell still happens: Treasures, a Bird, draws, life, Mana Drain's mana)
+        counter_riders(g, q, p, ctr, &t)?;
+        if &*g.db.get(ctr).name == "Tibalt's Trickery" {
+            crate::impls::t6_counters::tibalt_after(g, q, p, c)?;
+        }
         return Ok(());
     }
     let d = g.db.get(ctr);
@@ -3100,10 +3136,7 @@ fn resolve_counter_with(
         return Ok(()); // "unless its controller discards their hand"
     }
     crate::glog!(g, "    {} counters {} with {}", g.player(q).name, g.db.get(c).name, g.db.get(ctr).name);
-    counter_side_effects(g, q, p, ctr)?;
-    if &*g.db.get(ctr).name == "Mana Drain" {
-        g.player_mut(q).drain_mana += spell_mv(g, c, t.ctx.x);
-    }
+    counter_riders(g, q, p, ctr, &t)?;
     g.player_mut(p).stat("spells_countered", 1);
     g.last_counter = Some(ctr);
     crate::t6stats::counter_hit(g, q, ctr, p);
@@ -3132,6 +3165,17 @@ fn resolve_counter_with(
     }
     if &*g.db.get(ctr).name == "Tibalt's Trickery" {
         crate::impls::t6_counters::tibalt_after(g, q, p, c)?; // its controller mills, then casts a card free
+    }
+    Ok(())
+}
+
+/// what q's counterspell does besides countering p's spell (stack item t)
+fn counter_riders(g: &mut Game, q: PlayerId, p: PlayerId, ctr: CardId, t: &StackItem) -> Res {
+    counter_side_effects(g, q, p, ctr)?;
+    if &*g.db.get(ctr).name == "Mana Drain"
+        && let Some(c) = t.card
+    {
+        g.player_mut(q).drain_mana += spell_mv(g, c, t.ctx.x);
     }
     Ok(())
 }
@@ -3252,7 +3296,7 @@ pub fn counter_side_effects(g: &mut Game, q: PlayerId, p: PlayerId, ctr: CardId)
     }
     if t.has(Tag::Denial) {
         // Arcane Denial (at the next upkeep)
-        g.player_mut(p).delayed_draws += 2;
+        g.player_mut(p).may_draws += 2;
         g.player_mut(q).delayed_draws += 1;
     }
     if t.has(Tag::Undermine) {
