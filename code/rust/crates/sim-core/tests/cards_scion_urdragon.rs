@@ -463,10 +463,22 @@ fn the_clash_guard_is_inert_elsewhere() {
 // ------------------------------------------------------------------ smoke
 #[test]
 fn scion_commander_seat_plays_seeded_games() {
+    // a set position that shows the activation: Scion ready to attack, {2} open, The Ur-Dragon in the library. On its own
+    // turn the AI activates, and the copy is one made to attack
+    let mut g = tbl();
+    for p in &mut g.players {
+        p.hand.clear();
+    }
+    scion(&mut g, 2);
+    set_lib(&mut g, P0, &[UR_DRAGON, "Plains", "Plains", "Plains", "Plains", "Plains", "Plains", "Plains", "Plains"]);
+    sim_core::engine::turn::take_turn(&mut g, P0).unwrap();
+    let stat = |k: &str| g.player(P0).stats.iter().filter(|(n, _)| n.starts_with(k)).map(|(_, v)| *v).sum::<i64>();
+    assert!(stat("scion|act|") > 0, "Scion did not activate: {:?}", g.player(P0).stats);
+    assert!(stat("scion|urd|copy") > 0, "Scion did not copy to attack: {:?}", g.player(P0).stats);
+
+    // and the seat plays seeded games to an end
     use sim_core::settings::{AiMode, Profile, Settings};
     let db = db();
-    let mut copies = 0;
-    let mut acts = 0;
     for seed in 1..=8u64 {
         let mut mine = seat_spec("scion_dragons_retired");
         mine.commander = db.id(SCION).unwrap();
@@ -482,15 +494,5 @@ fn scion_commander_seat_plays_seeded_games() {
         let mut g = sim_core::engine::turn::setup_game(db.clone(), registry(), settings, seed, &seats, false);
         sim_core::engine::turn::run_rounds(&mut g, 20);
         assert!(!g.stopped, "seed {seed} stopped");
-        for (k, v) in &g.player(P0).stats {
-            if k.starts_with("scion|act|") {
-                acts += v;
-            }
-            if *k == "scion|urd|copy" {
-                copies += v;
-            }
-        }
     }
-    assert!(acts > 0, "Scion never activated in 8 games");
-    assert!(copies > 0, "Scion never copied to attack in 8 games");
 }

@@ -424,8 +424,8 @@ fn jaxis_go(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
             return Ok(());
         }
         let marks = [(DataKey::JaxisCopy, Val::Bool(true))]; // drawn for and sacrificed at the end step (Jaxis's own hook)
-        for tok in zones::token_copy_with(g, p, t, &marks, CopyExc { haste: true, ..CopyExc::default() })? {
-            g.perm_mut(tok).sick = false; // haste
+        for tok in zones::token_copy_of(g, p, t, &marks)? {
+            g.perm_mut(tok).sick = false; // "It gains haste": no part of the copy (CR 707.2)
         }
         crate::engine::life::check_state(g)
     })?;

@@ -2871,7 +2871,7 @@ fn activate_ability(g: &mut Game, p: PlayerId, src: PermId, cd: CardId, idx: u16
         let r = crate::engine::stack::ability_window_ex(g, p, Some(src), "ability", None, ctx)?;
         for _ in 0..r.copies {
             let mut copy = DslCtx { target: None, ..dctx.clone() };
-            execute(g, p, effects, Some(src), &mut copy, None, 0)?;
+            g.as_new_object(|g| execute(g, p, effects, Some(src), &mut copy, None, 0))?; // an ability of its own
         }
         if r.copies > 0 && r.resolves {
             let nm = g.perm(src).name.to_string(); // Rings of Brighthearth: priority before the original resolves
@@ -2924,7 +2924,7 @@ pub fn use_loyalty(g: &mut Game, p: PlayerId, src: PermId, idx: u16) -> Res<bool
     let ctx = Ctx { target: aimed, dsl_ab: Some((cd, idx)), ..Ctx::default() };
     let r = crate::engine::stack::ability_window_ex(g, p, Some(src), &format!("{loyalty:+}"), None, ctx)?;
     for _ in 0..r.copies {
-        execute(g, p, effects, Some(src), &mut DslCtx::base(), None, 0)?;
+        g.as_new_object(|g| execute(g, p, effects, Some(src), &mut DslCtx::base(), None, 0))?; // an ability of its own
     }
     if r.copies > 0 && r.resolves {
         let nm = g.perm(src).name.to_string();

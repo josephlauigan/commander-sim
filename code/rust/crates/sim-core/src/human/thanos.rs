@@ -310,7 +310,8 @@ fn grapeshot(g: &mut Game, p: PlayerId, ctx: &Ctx) -> Res {
     }
     for &m in &ctx.perms {
         if g.perm(m).on_bf {
-            choices::apply_damage(g, p, Target::Perm(m), 1, "Grapeshot", "burn")?;
+            // the spell and each storm copy are spells of their own: each pays the ward of what it targets
+            g.as_new_object(|g| choices::apply_damage(g, p, Target::Perm(m), 1, "Grapeshot", "burn"))?;
         }
     }
     crate::glog!(g, "    Grapeshot: {n} damage");

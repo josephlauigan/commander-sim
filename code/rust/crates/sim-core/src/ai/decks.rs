@@ -820,13 +820,27 @@ pub fn protect_response(
     actor: Option<PlayerId>,
     spell: Option<CardId>,
 ) -> Res<bool> {
-    if crate::impls::tymna_cards::protect(g, owner, m, kind, actor, spell)? {
+    protect_response_for(g, owner, m, kind, actor, spell, true)
+}
+
+/// `protect_response` told whether the removal targets `m`: what changes a target or gives hexproof answers only one
+/// that does
+pub fn protect_response_for(
+    g: &mut Game,
+    owner: PlayerId,
+    m: PermId,
+    kind: Sym,
+    actor: Option<PlayerId>,
+    spell: Option<CardId>,
+    targets: bool,
+) -> Res<bool> {
+    if crate::impls::tymna_cards::protect(g, owner, m, kind, actor, spell, targets)? {
         return Ok(true); // Razia redirects burn, King Darien saves tokens
     }
-    if redirect_response(g, owner, m, kind, actor, spell)? {
+    if targets && redirect_response(g, owner, m, kind, actor, spell)? {
         return Ok(true); // Redirect Lightning, Ricochet Trap, Untimely Malfunction, Deflecting Swat
     }
-    if protect_main(g, owner, m, kind, actor, spell)? {
+    if protect_main(g, owner, m, kind, actor, spell, targets)? {
         return Ok(true);
     }
     if g.humans.get(owner).is_some() || !is_main(hand_key(g, owner)) || silenced(g, owner) || !g.perm(m).on_bf {
@@ -842,6 +856,7 @@ fn protect_main(
     kind: Sym,
     actor: Option<PlayerId>,
     spell: Option<CardId>,
+    targets: bool,
 ) -> Res<bool> {
     if g.humans.get(owner).is_some() {
         return Ok(false); // practice mode: the person protects in their own window
@@ -860,7 +875,7 @@ fn protect_main(
         if crate::impls::mikaeus_recursion::feign_protect(g, owner, m, kind)? {
             return Ok(false); // Feign Death: the removal goes through, the creature comes back tapped with a +1/+1 counter
         }
-        if crate::impls::t45_chulane_kinnan::protect(g, owner, m, kind, actor, spell)? {
+        if crate::impls::t45_chulane_kinnan::protect(g, owner, m, kind, actor, spell, targets)? {
             return Ok(true); // --- Tiers 4/5 (chulane-kinnan): Spellskite redirects, Nezahal exiles itself
         }
         if key == "kraum" && crate::impls::bulk_white::white_protect(g, owner, m, kind, actor, spell)? {
@@ -869,7 +884,7 @@ fn protect_main(
         if crate::impls::t12_lightpaws::protect(g, owner, m, kind, actor, spell)? {
             return Ok(true); // --- Tiers 1/2 (lightpaws): the Light-Paws deck's flash Auras, Blessings, Flickerform
         }
-        return pool::protect(g, owner, m, kind, actor, spell);
+        return pool::protect_for(g, owner, m, kind, actor, spell, targets);
     }
     if silenced(g, owner) {
         return Ok(false);
@@ -1109,7 +1124,7 @@ fn redirect_response(
     actor: Option<PlayerId>,
     spell: Option<CardId>,
 ) -> Res<bool> {
-    if spell.is_none() || g.untargeted || g.humans.get(owner).is_some() || silenced(g, owner) || !g.perm(m).on_bf {
+    if spell.is_none() || g.humans.get(owner).is_some() || silenced(g, owner) || !g.perm(m).on_bf {
         return Ok(false);
     }
     let hand = &g.player(owner).hand;

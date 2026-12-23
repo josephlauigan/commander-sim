@@ -1600,15 +1600,28 @@ pub fn protect(
     owner: PlayerId,
     m: PermId,
     kind: Sym,
-    _actor: Option<PlayerId>,
+    actor: Option<PlayerId>,
     spell: Option<CardId>,
+) -> Res<bool> {
+    protect_for(g, owner, m, kind, actor, spell, true)
+}
+
+/// `protect` told whether the removal targets `m` (the search's "let it resolve" plays it as it is)
+pub fn protect_for(
+    g: &mut Game,
+    owner: PlayerId,
+    m: PermId,
+    kind: Sym,
+    actor: Option<PlayerId>,
+    spell: Option<CardId>,
+    targets: bool,
 ) -> Res<bool> {
     let note = super::ismcts::noting(g, owner); // --- phase4-search-b: how often it comes up
     if note {
         let hot = !protect_cands(g, owner, m, kind, spell, false).is_empty();
         super::ismcts::note(g, owner, crate::state::SearchCost::PROTECT, hot, false);
     }
-    if let Some(r) = super::ismcts::choose_protect(g, owner, m, kind, _actor, spell)? {
+    if let Some(r) = super::ismcts::choose_protect(g, owner, m, kind, actor, spell, targets)? {
         return Ok(r); // --- phase4-search-b: searched (AI_SEARCH_B)
     }
     if !worth_protecting(g, owner, m) {

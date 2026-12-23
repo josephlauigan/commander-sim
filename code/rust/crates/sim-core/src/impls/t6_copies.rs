@@ -746,9 +746,12 @@ fn token_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
         return Ok("gy");
     };
     crate::glog!(g, "    {n}: a token copy of {}", g.perm(t).name);
-    // Molten Duplication's token is an artifact in addition to its other types
+    // Molten Duplication's token is an artifact in addition to its other types, and it only "gains" haste; the other
+    // two copy "except it has haste", which is part of the copy (CR 707.9a): a copy of the token has it too
+    let molten = n == "Molten Duplication";
     let own = CopyExc {
-        add_types: if n == "Molten Duplication" { Types::ARTIFACT } else { Types::default() },
+        add_types: if molten { Types::ARTIFACT } else { Types::default() },
+        haste: !lasting && !molten,
         ..CopyExc::default()
     };
     for m in token_copy_with(g, p, t, &[], own)? {

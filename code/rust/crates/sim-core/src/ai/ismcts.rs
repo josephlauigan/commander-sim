@@ -873,6 +873,7 @@ pub fn choose_protect(
     kind: Sym,
     actor: Option<PlayerId>,
     spell: Option<CardId>,
+    targets: bool,
 ) -> crate::flow::Res<Option<bool>> {
     if actor == Some(owner) || !on_b(g, owner) {
         return Ok(None);
@@ -895,7 +896,7 @@ pub fn choose_protect(
                 Some((i, src)) => super::pool::protect_play(g2, owner, m, i, src),
                 None => {
                     crate::cardcode::sac_in_response(g2, owner, m, kind)?;
-                    crate::engine::removal::apply_removal_rest(g2, actor, m, kind, spell)?;
+                    crate::engine::removal::apply_removal_rest_for(g2, actor, m, kind, spell, targets)?;
                     Ok(true)
                 }
             }

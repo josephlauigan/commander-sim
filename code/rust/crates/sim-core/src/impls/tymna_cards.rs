@@ -559,17 +559,19 @@ pub fn protect(
     kind: Sym,
     actor: Option<PlayerId>,
     spell: Option<CardId>,
+    targets: bool,
 ) -> Res<bool> {
     if !g.perm(m).on_bf || g.humans.get(owner_p).is_some() {
         return Ok(false);
     }
     if let (Some(s), Some(a)) = (spell, actor)
         && a != owner_p
+        && targets
         && hexproof_from(g, m, g.db.get(s).colors)
     {
         return Ok(true); // Skrelv gave it hexproof from the spell's colour this turn: the spell has no legal target
     }
-    if skrelv_protect(g, owner_p, m, actor, spell)? {
+    if targets && skrelv_protect(g, owner_p, m, actor, spell)? {
         return Ok(true);
     }
     if endurance_protect(g, owner_p, m, kind, actor)? {

@@ -729,14 +729,8 @@ fn jaxis_copy_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
         return Ok(true);
     }
     let marks = [(DataKey::JaxisCopy, Val::Bool(true))];
-    for tok in crate::engine::zones::token_copy_with(
-        g,
-        p,
-        t,
-        &marks,
-        crate::state::CopyExc { haste: true, ..Default::default() },
-    )? {
-        g.perm_mut(tok).sick = false;
+    for tok in crate::engine::zones::token_copy_of(g, p, t, &marks)? {
+        g.perm_mut(tok).sick = false; // "It gains haste": no part of the copy (CR 707.2)
     }
     Ok(true)
 }

@@ -1868,14 +1868,8 @@ fn rionya_x(g: &mut Game, src: Src, p: PlayerId) -> Res<Vec<PermId>> {
     let x = 1 + casts_isc(g, p);
     let mut out = vec![];
     for _ in 0..x {
-        for tok in crate::engine::zones::token_copy_with(
-            g,
-            p,
-            t,
-            &[],
-            crate::state::CopyExc { haste: true, ..Default::default() },
-        )? {
-            g.perm_mut(tok).sick = false;
+        for tok in crate::engine::zones::token_copy_of(g, p, t, &[])? {
+            g.perm_mut(tok).sick = false; // "They gain haste": no part of the copy (CR 707.2)
             g.perm_mut(tok).data.set(DataKey::Rionya, Val::Bool(true));
             out.push(tok);
         }

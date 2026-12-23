@@ -1668,8 +1668,6 @@ pub struct Game {
     pub object: ObjectId,
     /// the last number `new_object` gave out
     pub objects: ObjectId,
-    /// `removal::apply_removal_each` is running: nothing is targeted, so nothing redirects it
-    pub untargeted: bool,
     /// the source and controller of the hook trigger being probed or resolved (`hooks::trigger_controller`)
     pub trig_ctl: Option<(PermId, PlayerId)>,
     /// the abilities of the multi-ability hook being resolved that it may run (0 = all): `Trigger::abs`, set by
@@ -1960,7 +1958,6 @@ impl Game {
             trig_current: None,
             object: ObjectId::default(),
             objects: ObjectId::default(),
-            untargeted: false,
             trig_ctl: None,
             trig_abs: 0,
             probe_wins: vec![],
@@ -2199,6 +2196,14 @@ impl Game {
     pub fn new_object(&mut self) {
         self.objects.0 += 1;
         self.object = self.objects;
+    }
+
+    /// run f as a spell or ability of its own (a copy: CR 707.10) and come back to the one being carried out
+    pub fn as_new_object<T>(&mut self, f: impl FnOnce(&mut Game) -> T) -> T {
+        self.keep_object(|g| {
+            g.new_object();
+            f(g)
+        })
     }
 
     /// run f (a response, a nested trigger) and come back to the spell or ability that was being carried out

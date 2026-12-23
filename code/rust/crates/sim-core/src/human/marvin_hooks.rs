@@ -142,9 +142,6 @@ fn aimed(
                 t = x;
             }
         }
-        if is_copy {
-            g.new_object(); // a copy is an ability of its own: what it targets becomes its target anew
-        }
         if live(g, t) && crate::engine::ward::pay_ward(g, p, t)? {
             eff(g, t)?;
         }

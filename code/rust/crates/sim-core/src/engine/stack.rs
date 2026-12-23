@@ -1946,7 +1946,7 @@ pub fn ability_run_w(
         _ => ability_window_ex(g, p, src, name, imp, ctx)?,
     };
     for _ in 0..r.copies {
-        eff(g, true)?;
+        g.as_new_object(|g| eff(g, true))?; // what a copy targets "becomes the target" anew: ward triggers again
         crate::impls::kr_weaponry::boundary(g)?; // a Weaponry pump that ended is cleaned up before anyone gets priority
     }
     if r.copies > 0 && r.resolves {

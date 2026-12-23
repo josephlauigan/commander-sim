@@ -160,13 +160,13 @@ pub fn apply_removal(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind: &st
     g.keep_object(|g| remove_one(g, actor, m, kind, spell, true))
 }
 
+// (whether the effect targets is an argument all the way down: a dies trigger that resolves inside a wipe targets as
+// usual, so nothing nested may inherit it)
+
 /// `apply_removal` for an effect that targets nothing ("each creature", damage dealt back): no hexproof, shroud or
 /// ward, nothing "becomes the target", and nothing to redirect
 pub fn apply_removal_each(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind: &str, spell: Option<CardId>) -> Res {
-    let prev = std::mem::replace(&mut g.untargeted, true);
-    let r = g.keep_object(|g| remove_one(g, actor, m, kind, spell, false));
-    g.untargeted = prev;
-    r
+    g.keep_object(|g| remove_one(g, actor, m, kind, spell, false))
 }
 
 fn remove_one(
@@ -221,23 +221,34 @@ fn remove_one(
         crate::glog!(g, "    {} ({}) is indestructible", g.perm(m).name, g.player(owner).name);
         return Ok(());
     }
-    if ai::protect_response(g, owner, m, kind, actor, spell)? {
+    if ai::protect_response_for(g, owner, m, kind, actor, spell, targets)? {
         crate::glog!(g, "    {} protects {}", g.player(owner).name, g.perm(m).name);
         crate::holdstats::protected(g, owner, m);
         return Ok(());
     }
-    apply_removal_rest(g, actor, m, kind, spell)
+    apply_removal_rest_for(g, actor, m, kind, spell, targets)
 }
 
 /// --- phase4-search-b: actor's removal of m once its owner has not protected it: ward, then the removal itself (the
 /// second half of `apply_removal`, also a protection playout's "let it resolve")
 pub fn apply_removal_rest(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind: Sym, spell: Option<CardId>) -> Res {
+    apply_removal_rest_for(g, actor, m, kind, spell, true)
+}
+
+/// `apply_removal_rest` for an effect that targets `m` (`targets`) or does not (`apply_removal_each`)
+pub fn apply_removal_rest_for(
+    g: &mut Game,
+    actor: Option<PlayerId>,
+    m: PermId,
+    kind: Sym,
+    spell: Option<CardId>,
+    targets: bool,
+) -> Res {
     let owner = g.perm(m).owner;
     if !g.perm(m).on_bf {
         return Ok(());
     }
     // ward: any spell or ability an opponent controls that targets m (`ward::pay_ward`)
-    let targets = !g.untargeted;
     if let Some(a) = actor.filter(|&a| a != owner && targets)
         && !crate::engine::ward::pay_ward(g, a, m)?
     {

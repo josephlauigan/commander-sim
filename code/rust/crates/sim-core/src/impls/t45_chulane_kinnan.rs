@@ -436,11 +436,13 @@ pub fn protect(
     kind: Sym,
     actor: Option<PlayerId>,
     spell: Option<CardId>,
+    targets: bool,
 ) -> Res<bool> {
     if nezahal_dodge(g, p, m, kind)? {
         return Ok(true);
     }
-    skite_redirect(g, p, m, kind, actor, spell)
+    // Spellskite changes a target: an effect that targets nothing has none
+    Ok(targets && skite_redirect(g, p, m, kind, actor, spell)?)
 }
 
 // ================================================================== Nyxbloom Ancient

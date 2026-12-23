@@ -211,7 +211,6 @@ fn ward_questions(h: &ScriptHuman) -> usize {
 }
 
 #[test]
-#[ignore = "adv: a copied ability's ward payment also pays for the ability, open"]
 fn a_copied_ability_and_the_ability_are_each_asked_for_ward() {
     let (_, h, done) = rings_and_ward(&[]);
     assert!(h.asked().iter().any(|r| r.prompt.contains("Rings of Brighthearth")), "{:?}", h.asked());
@@ -220,7 +219,6 @@ fn a_copied_ability_and_the_ability_are_each_asked_for_ward() {
 
 /// "each creature" targets nothing, but a trigger that starts while it runs may: Juri's damage pays the Radical's ward
 #[test]
-#[ignore = "adv: a trigger during a wipe skips ward, open"]
 fn a_dies_trigger_during_an_untargeted_wipe_still_pays_ward() {
     let mut g = game();
     let t = perm(&mut g, P0, WARDED);
@@ -566,7 +564,6 @@ fn fabricate_makes_servos_when_the_source_has_left() {
 // ================================================================== token copies
 /// Jaxis: "It gains haste": not part of the copy effect, so a Clone of the token has no haste (707.2)
 #[test]
-#[ignore = "adv: the haste a token gains is copied, open"]
 fn a_clone_of_jaxiss_token_has_no_haste() {
     let mut g = game();
     let j = perm(&mut g, P0, "Jaxis, the Troublemaker");
@@ -974,7 +971,7 @@ fn a_targeted_removal_after_a_wipe_pays_ward() {
     let t = perm(&mut g, P1, WARDED);
     removal::apply_removal_each(&mut g, Some(P0), a, "dmg4", None).unwrap();
     removal::apply_removal_each(&mut g, Some(P0), a, "dmg4", None).unwrap(); // already gone
-    assert!(!g.perm(a).on_bf && !g.untargeted);
+    assert!(!g.perm(a).on_bf);
     cast_at(&mut g, P0, "Swords to Plowshares", t);
     assert!(g.perm(t).on_bf, "no mana for ward {{2}}");
 }
@@ -1063,7 +1060,6 @@ fn a_goblin_engineer_that_left_searches_once() {
 /// Electroduplicate and Heat Shimmer: "a copy ..., except it has haste": part of the copy (707.9a), so a copy of the
 /// token has haste too
 #[test]
-#[ignore = "adv: the haste a token-copy spell's exception gives is not copied, open"]
 fn a_copy_of_an_electroduplicate_token_has_haste() {
     for spell in ["Electroduplicate", "Heat Shimmer", "Twinflame"] {
         let mut g = game();

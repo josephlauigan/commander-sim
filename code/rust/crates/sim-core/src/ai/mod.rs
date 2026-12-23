@@ -443,7 +443,20 @@ pub fn protect_response(
     actor: Option<PlayerId>,
     spell: Option<CardId>,
 ) -> Res<bool> {
-    g.keep_object(|g| decks::protect_response(g, owner, m, kind, actor, spell))
+    protect_response_for(g, owner, m, kind, actor, spell, true)
+}
+
+/// `protect_response` for a removal that targets `m` (`targets`) or does not ("each creature": nothing to redirect)
+pub fn protect_response_for(
+    g: &mut Game,
+    owner: PlayerId,
+    m: PermId,
+    kind: Sym,
+    actor: Option<PlayerId>,
+    spell: Option<CardId>,
+    targets: bool,
+) -> Res<bool> {
+    g.keep_object(|g| decks::protect_response_for(g, owner, m, kind, actor, spell, targets))
 }
 
 /// ais.wipe_modes (Farewell, Austere Command's modes)

@@ -23,7 +23,7 @@ use crate::engine::cast::{castable, on_cast};
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay_spell};
 use crate::engine::stack::{camera_ready, counter_window};
-use crate::engine::zones::{Enter, enter, token_copy_with};
+use crate::engine::zones::{Enter, enter, token_copy_of, token_copy_with};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{CopyExc, DataKey, Game, Val};
@@ -332,9 +332,11 @@ fn copy_spell_cast(g: &mut Game, p: PlayerId, c: CardId, target: PermId, resolve
     }
     if resolve && live(g, target) {
         let exiled = cname(g, c) == "Heat Shimmer" || cname(g, c) == "Twinflame"; // at the end step
+        // "except it has haste" is part of the copy (CR 707.9a); Molten Duplication's token only "gains" it
+        let molten = cname(g, c) == "Molten Duplication";
         let own = CopyExc {
-            haste: true,
-            add_types: if cname(g, c) == "Molten Duplication" { Types::ARTIFACT } else { Types::default() },
+            haste: !molten,
+            add_types: if molten { Types::ARTIFACT } else { Types::default() },
             ..CopyExc::default()
         };
         for t in token_copy_with(g, p, target, &[], own)? {
@@ -416,8 +418,8 @@ pub(crate) fn jaxis_src(g: &Game, p: PlayerId) -> Option<PermId> {
 pub(crate) fn jaxis_copy(g: &mut Game, p: PlayerId) -> Res<bool> {
     let (Some(j), Some(godo)) = (bf(g, p, JAXIS), bf(g, p, GODO)) else { return Ok(false) };
     g.perm_mut(j).tapped = true;
-    for t in token_copy_with(g, p, godo, &[], CopyExc { haste: true, ..CopyExc::default() })? {
-        g.perm_mut(t).sick = false;
+    for t in token_copy_of(g, p, godo, &[])? {
+        g.perm_mut(t).sick = false; // "It gains haste": no part of the copy (CR 707.2)
         g.perm_mut(t).temp = true;
     }
     Ok(bf(g, p, HELM).is_some())

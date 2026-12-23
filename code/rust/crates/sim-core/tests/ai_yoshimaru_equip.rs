@@ -298,7 +298,7 @@ fn court_without_the_crown_still_returns_ballista_to_hand() {
 // ------------------------------------------------------------------ the free attach paths in the list (Kor Outfitter, Ardenn)
 fn ballista_counters(g: &mut Game, p: PlayerId, n: i32) -> PermId {
     let c = take(g, p, BALLISTA);
-    enter(g, p, c, Enter { sick: false, x: n, plus: n, ..Enter::default() }).unwrap()
+    enter(g, p, c, Enter { sick: false, plus: n, ..Enter::default() }).unwrap()
 }
 
 fn combat_start(g: &mut Game) {
