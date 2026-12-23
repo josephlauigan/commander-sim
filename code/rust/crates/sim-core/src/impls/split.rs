@@ -83,7 +83,7 @@ fn targets(g: &Game, p: PlayerId, mode: &str) -> Vec<PermId> {
     g.players
         .iter()
         .filter(|q| q.alive)
-        .flat_map(|q| q.perms.iter().copied())
+        .flat_map(|q| q.perms.iter().chain(&q.lands).copied())
         .filter(|&m| legal(g, p, mode, m))
         .collect()
 }
@@ -96,10 +96,16 @@ fn has_targets(g: &Game, p: PlayerId, mode: &str) -> bool {
     }
 }
 
+/// may p fuse c: only a card really in the hand (CR 702.102a), not one held there as an exiled card with a permission
+fn fusable(g: &Game, p: PlayerId, c: CardId) -> bool {
+    g.player(p).hand.contains(&c) && crate::engine::values::exiled_copies(g, p, c) == 0
+}
+
 /// the ways p can cast c now: a target for each half, and `pays` says the cost is payable
 pub fn open<'a>(g: &Game, p: PlayerId, c: CardId, pays: &dyn Fn(&Game, u32, &str) -> bool) -> Vec<&'a Way> {
     ways(g, c)
         .iter()
+        .filter(|w| w.mode != FUSE || fusable(g, p, c))
         .filter(|w| has_targets(g, p, w.mode))
         .filter(|w| {
             let (gn, pips) = cost(g, p, c, w);
@@ -173,6 +179,7 @@ pub fn ai_way(
             .max_by(|&a, &b| crate::engine::values::pval(g, a).total_cmp(&crate::engine::values::pval(g, b)))
             .filter(|&b| crate::engine::values::pval(g, b) >= 2.0);
         if let Some(b) = second
+            && fusable(g, p, c)
             && affords(fuse)
         {
             return Some((fuse, Some(b)));

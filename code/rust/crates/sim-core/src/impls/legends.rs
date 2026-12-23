@@ -171,7 +171,7 @@ fn jodah_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
         Some((x, _, zone)) if *x == c && *zone == "hand" => {} // only spells cast from your hand
         _ => return Ok(()),
     }
-    let mv = g.db.get(c).cmc;
+    let mv = crate::engine::cast::spell_mv(g, c);
     if !trigger_window(g, o, Some(src), &format!("cascade into a legend with mana value below {mv}"), Some(4.0))? {
         return Ok(());
     }
@@ -341,7 +341,7 @@ fn nexus(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     if caster != o || !first {
         return Ok(());
     }
-    let mv = g.db.get(c).cmc;
+    let mv = crate::engine::cast::spell_mv(g, c);
     if !trigger_window(g, o, Some(src), &format!("cascade (mana value below {mv})"), Some(4.0))? {
         return Ok(());
     }

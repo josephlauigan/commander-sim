@@ -2457,12 +2457,12 @@ pub fn counter_ok(g: &Game, ctr: CardId, c: CardId) -> bool {
         Some("nc") => !d.creature,
         Some("ise") => d.instant || d.sorcery || (d.types.has(crate::cards::Types::ENCHANTMENT) && !d.creature),
         Some("is") => d.instant || d.sorcery, // Muddle the Mixture
-        Some("mv4") => d.cmc >= 4,
+        Some("mv4") => crate::engine::cast::spell_mv(g, c) >= 4,
         Some("cre") => d.creature,
-        Some("mv1") => d.cmc == 1,                                // Mental Misstep
+        Some("mv1") => crate::engine::cast::spell_mv(g, c) == 1, // Mental Misstep
         Some("cre2") => d.creature && (d.pow <= 2 || d.tgh <= 2), // Stern Scolding
-        Some("blue") => d.colors.has('U'),                        // Pyroblast / Red Elemental Blast
-        Some("crleg") => d.creature || d.tag(Tag::Leg),           // Icy Reception: creature or legendary spell
+        Some("blue") => d.colors.has('U'),                       // Pyroblast / Red Elemental Blast
+        Some("crleg") => d.creature || d.tag(Tag::Leg),          // Icy Reception: creature or legendary spell
         // Disrupting Shoal counters a spell only if its mana value is X. The AI always chooses X equal to the spell's
         // mana value (`counter_cost`; the pitch needs a blue card of that value, `t6_counters::shoal_pitch`).
         Some("mvx") => true,
@@ -2491,7 +2491,7 @@ fn counter_cost_base(g: &Game, ctr: CardId, spell: Option<CardId>, q: Option<Pla
     if &*d.name == "Disrupting Shoal"
         && let Some(s) = spell
     {
-        return (g.db.get(s).cmc, d.pips.to_string()); // {X}{U}{U}, X = the spell's mana value
+        return (crate::engine::cast::spell_mv(g, s), d.pips.to_string()); // {X}{U}{U}, X = the spell's mana value
     }
     if &*d.name == "Louisoix's Sacrifice" {
         return (d.generic + 2, d.pips.to_string()); // the additional cost: pay {2} (or sacrifice a legendary creature)
@@ -3049,7 +3049,8 @@ fn resolve_counter_with(
     crate::glog!(g, "    {} counters {} with {}", g.player(q).name, g.db.get(c).name, g.db.get(ctr).name);
     counter_side_effects(g, q, p, ctr)?;
     if &*g.db.get(ctr).name == "Mana Drain" {
-        g.player_mut(q).drain_mana += g.db.get(c).cmc;
+        let mv = crate::engine::cast::spell_mv(g, c);
+        g.player_mut(q).drain_mana += mv;
     }
     g.player_mut(p).stat("spells_countered", 1);
     g.last_counter = Some(ctr);

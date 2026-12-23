@@ -1156,15 +1156,20 @@ fn demon_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
     let mut out = vec![];
     for &c in g.player(p).hand.iter() {
         let d = g.db.get(c);
-        if !is_ench(g, c) || d.land || d.cmc == 0 || life - (d.cmc as i32) < 12 || d.tag(crate::tag::Tag::Needsac) {
+        if !is_ench(g, c)
+            || d.land
+            || d.face_mv == 0
+            || life - (d.face_mv as i32) < 12
+            || d.tag(crate::tag::Tag::Needsac)
+        {
             continue;
         }
         if !crate::engine::cast::castable(g, p, c, "hand") || crate::engine::cast::ai_wastes_free_cast(g, p, c) {
             continue;
         }
         out.push(Opt {
-            utility: 1.0 + 0.7 * d.cmc as f64,
-            label: format!("Demon of Fate's Design: cast {} for {} life", d.name, d.cmc),
+            utility: 1.0 + 0.7 * d.face_mv as f64,
+            label: format!("Demon of Fate's Design: cast {} for {} life", d.name, d.face_mv),
             act: Some(Action::Ability { src, f: demon_go, arg: c.0 as i64 }),
         });
     }
@@ -1180,7 +1185,7 @@ fn demon_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if matches!(g.perm(src).data.get(DataKey::Act), Some(Val::Stamp(s)) if *s == st) {
         return Ok(false);
     }
-    let cmc = g.db.get(c).cmc as i32;
+    let cmc = g.db.get(c).face_mv as i32; // of what is cast (a Room: its first half)
     if g.player(p).life - cmc < 12 {
         return Ok(false);
     }
@@ -1247,11 +1252,11 @@ fn rhetoric_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
                     act: Some(Action::Ability { src, f: rhetoric_go, arg: c.0 as i64 }),
                 });
             }
-        } else if d.cmc > 0 && !crate::engine::mana::can_pay_spell(g, p, c, d.generic, &d.pips, false) {
+        } else if d.face_mv > 0 && !crate::engine::mana::can_pay_spell(g, p, c, d.generic, &d.pips, false) {
             // not payable with its own colours: pay the whole mana value as generic
-            if crate::engine::mana::can_pay_spell(g, p, c, d.cmc, "", false) && !d.tag(crate::tag::Tag::Ctr) {
+            if crate::engine::mana::can_pay_spell(g, p, c, d.face_mv, "", false) && !d.tag(crate::tag::Tag::Ctr) {
                 out.push(Opt {
-                    utility: 1.0 + 0.5 * d.cmc as f64,
+                    utility: 1.0 + 0.5 * d.face_mv as f64,
                     label: format!("Cunning Rhetoric: cast {} with any colour", d.name),
                     act: Some(Action::Ability { src, f: rhetoric_go, arg: c.0 as i64 }),
                 });
@@ -1276,7 +1281,7 @@ fn rhetoric_go(g: &mut Game, _src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         crate::engine::turn::play_land_card(g, p, c, "plays")?;
         return Ok(true);
     }
-    if !crate::engine::mana::pay_spell(g, p, c, d.cmc, "", false)? {
+    if !crate::engine::mana::pay_spell(g, p, c, d.face_mv, "", false)? {
         return Ok(false);
     }
     g.player_mut(p).impulse_long.retain(|x| x.0 != c);

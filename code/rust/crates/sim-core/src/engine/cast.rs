@@ -413,7 +413,7 @@ fn ai_cast_countered(g: &Game, p: PlayerId, c: CardId) -> bool {
         return free_cast_countered(g, p, c, a.mana);
     }
     let mut spent = gn + pips.chars().count() as u32;
-    let mut mv = d.cmc;
+    let mut mv = d.face_mv;
     if d.xcount > 0 {
         match crate::cardcode::auto_x(g, p, c) {
             // the X the card's code picks is already in the price
@@ -598,14 +598,25 @@ pub fn mana_spent_on(g: &Game, c: CardId) -> u32 {
 pub fn stack_mv(g: &Game, c: CardId, ctx: &Ctx) -> u32 {
     ctx.mv.unwrap_or_else(|| {
         let d = g.db.get(c);
-        d.cmc + d.xcount * ctx.x.max(0) as u32
+        d.face_mv + d.xcount * ctx.x.max(0) as u32
     })
+}
+
+/// The mana value of spell c while it is being cast or is on the stack (CR 202.3): of the part that is cast, X included.
+/// Every cast trigger and counterspell that reads "that spell's mana value" reads this
+pub fn spell_mv(g: &Game, c: CardId) -> u32 {
+    match &g.cur_cast {
+        Some((x, ctx, _)) if *x == c => stack_mv(g, c, ctx),
+        _ => {
+            g.stack.iter().rev().find(|it| it.card == Some(c)).map_or(g.db.get(c).face_mv, |it| stack_mv(g, c, &it.ctx))
+        }
+    }
 }
 
 /// the mana value of spell c when `paid` mana went on its {X} symbols together
 pub fn mv_for_x_mana(g: &Game, c: CardId, paid: u32) -> u32 {
     let d = g.db.get(c);
-    d.cmc + paid.checked_div(d.xcount).map_or(0, |x| x * d.xcount)
+    d.face_mv + paid.checked_div(d.xcount).map_or(0, |x| x * d.xcount)
 }
 
 /// A permanent counters c as p casts it (Vexing Bauble, Chalice of the Void, Void Mirror, Lavinia, Boromir), by what was
@@ -711,7 +722,8 @@ pub fn on_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     }
     let d = g.db.get(c);
     let (instant_or_sorcery, creature, artifact) = (d.instant || d.sorcery, d.creature, d.types.has(Types::ARTIFACT));
-    let cmc = d.cmc;
+    let cmc = spell_mv(g, c);
+    let d = g.db.get(c);
     if let Some(cost) = d.tags.str(Tag::Pactpay) {
         let pc = parse_cost(cost); // Slaughter Pact: pay at your next upkeep or lose the game
         g.player_mut(p).pact_debts.push(pc);

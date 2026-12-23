@@ -850,7 +850,6 @@ fn split_card() -> (Game, CardId) {
 
 /// fuse: "you may cast one or both halves of this card from your hand" (CR 702.102a)
 #[test]
-#[ignore = "adv4: fuse is offered from the library, open"]
 fn a_split_card_is_fused_only_from_the_hand() {
     let (mut g, c) = split_card();
     let seen = Arc::new(std::sync::Mutex::new(vec![]));
@@ -876,7 +875,6 @@ fn a_split_card_is_fused_only_from_the_hand() {
 
 /// Wear destroys "target artifact", Tear "target enchantment": a land can be either
 #[test]
-#[ignore = "adv4: Wear and Tear cannot target lands, open"]
 fn split_halves_can_hit_artifact_and_enchantment_lands() {
     let mut g = game();
     lands(&mut g, Q, "Darksteel Citadel", 1, false);
@@ -889,7 +887,6 @@ fn split_halves_can_hit_artifact_and_enchantment_lands() {
 
 /// the mana value a hoser sees: 2, 1 and 3 on the stack; 3 everywhere else (CR 709.4b)
 #[test]
-#[ignore = "adv4: a split card off the stack has only its first half's mana value, open"]
 fn split_card_values_on_the_stack_and_elsewhere() {
     for (n, half, countered) in [
         (2, "Wear (", true),
@@ -947,7 +944,6 @@ fn a_sunforger_card_that_cannot_be_paid_for_is_not_put_into_the_hand() {
 
 /// Bolas's Citadel: "pay life equal to its mana value": the spell cast is Tear, mana value 1
 #[test]
-#[ignore = "adv4: Citadel charges the first half for either half, open"]
 fn a_split_half_from_bolass_citadel_costs_that_halfs_life() {
     let (mut g, c) = split_card();
     person(&mut g, P, &[("which half", "Tear ("), ("(tear)", "Rhystic Study")]);

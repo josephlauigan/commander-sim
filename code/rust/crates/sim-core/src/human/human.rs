@@ -1175,7 +1175,15 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
                 }
                 let k = if ws.len() > 1 {
                     let labels: Vec<String> = ws.iter().map(|w| engine::gycast::label(g, w)).collect();
-                    pick!(choices::choose(g, p, "choose", &format!("Cast {cname} from your graveyard how?"), &labels, Some("cancel"), None)?)
+                    pick!(choices::choose(
+                        g,
+                        p,
+                        "choose",
+                        &format!("Cast {cname} from your graveyard how?"),
+                        &labels,
+                        Some("cancel"),
+                        None
+                    )?)
                 } else {
                     0
                 };
@@ -1515,9 +1523,10 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             return Ok(Some("The top card of your library has changed.".into()));
         }
         g.player_mut(p).library.pop();
-        engine::life::lose_life(g, p, d.cmc as i32, Some(p), "other", None)?;
+        let mv = ctx.mv.unwrap_or(d.face_mv); // of the part cast (a split card's half)
+        engine::life::lose_life(g, p, mv as i32, Some(p), "other", None)?;
         g.player_mut(p).stat(intern("citadel_casts"), 1);
-        crate::glog!(g, "  {me} casts {cname} from the top for {} life (Citadel)", d.cmc);
+        crate::glog!(g, "  {me} casts {cname} from the top for {mv} life (Citadel)");
     }
     if d.tags.has(Tag::Crackle) && !free && !cit {
         // {X}{X}{X}{R}{R}: X from what's left in the pool

@@ -1508,7 +1508,7 @@ fn citadel_options(g: &mut Game, p: PlayerId) -> Vec<Opt> {
         }
     } else if (g.cast_checks() && !castable(g, p, top, "lib")) || crate::engine::cast::ai_wastes_free_cast(g, p, top) {
         // Drannith Magistrate, Rule of Law ...; life is no mana, so Vexing Bauble and the like would counter it
-    } else if g.player(p).life - d.cmc as i32 >= floor
+    } else if g.player(p).life - d.face_mv as i32 >= floor
         && !t.has(Tag::Ctr)
         && !t.has(Tag::X)
         && !t.has(Tag::Tokx)
@@ -1559,7 +1559,7 @@ fn citadel_land(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 fn citadel_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let top = CardId(arg as u16);
-    let cmc = g.db.get(top).cmc as i32;
+    let cmc = g.db.get(top).face_mv as i32;
     if g.player(p).library.last() != Some(&top) || g.player(p).life - cmc < crate::ai::plans::citadel_floor(g, p) {
         return Ok(false);
     }

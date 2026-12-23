@@ -202,7 +202,12 @@ fn weartear_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym>
     };
     for (half, t) in halves {
         if let Some(t) = t.filter(|&t| live(g, t) && split::legal(g, p, half, t)) {
-            apply_removal(g, Some(p), t, "destroy", Some(c))?;
+            let q = g.perm(t).owner;
+            if g.player(q).lands.contains(&t) {
+                crate::impls::fixes::destroy_land(g, q, t)?; // an artifact land, Urza's Saga
+            } else {
+                apply_removal(g, Some(p), t, "destroy", Some(c))?;
+            }
         }
     }
     Ok("gy")

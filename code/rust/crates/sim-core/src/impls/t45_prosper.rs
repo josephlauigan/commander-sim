@@ -260,7 +260,7 @@ fn fireball_foretell(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// spell's mana value to target opponent."
 fn archaeologist_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     let o = owner(g, src);
-    let n = g.db.get(c).cmc as i32;
+    let n = crate::engine::cast::spell_mv(g, c) as i32;
     if caster != o || n <= 0 || !cast_from_exile(g, o, c) {
         return Ok(());
     }
@@ -715,7 +715,7 @@ fn rain_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
         return Ok(());
     }
     set_flag(g, o, RAIN_USED);
-    let mv = g.db.get(c).cmc;
+    let mv = crate::engine::cast::spell_mv(g, c);
     if mv > 0 && trigger_window(g, o, Some(src), &format!("cascade (mana value below {mv})"), Some(4.0))? {
         exile_cascade(g, o, mv, "Rain of Riches")?;
     }
@@ -820,7 +820,7 @@ fn sorcerer_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
         return Ok(());
     }
     set_flag(g, o, SORCERER_USED);
-    let mv = g.db.get(c).cmc;
+    let mv = crate::engine::cast::spell_mv(g, c);
     if mv > 0 && trigger_window(g, o, Some(src), &format!("cascade (mana value below {mv})"), Some(4.0))? {
         exile_cascade(g, o, mv, "Wild-Magic Sorcerer")?;
     }

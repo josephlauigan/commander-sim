@@ -260,6 +260,8 @@ pub struct CardDef {
     /// coloured pips of the cost ("UUB")
     pub pips: Box<str>,
     pub cmc: u32,
+    /// the mana value of what is cast as a spell: `cmc`, or a split card's first half (CR 709.3a)
+    pub face_mv: u32,
     pub land: bool,
     pub creature: bool,
     pub instant: bool,
@@ -349,6 +351,7 @@ impl CardDef {
         // casting code pays the optional {2}{B} separately when the target needs it.
         let (generic, pips, cmc) =
             if r.name == "Bloodchief's Thirst" { (0, "B", 1) } else { (r.generic, r.pips.as_str(), d.cmc) };
+        let (face_mv, cmc) = (cmc, r.split_mv.unwrap_or(cmc));
         let start_loyalty = match &r.start_loyalty {
             None => None,
             Some(s) => Some(s.parse::<i32>().map_err(|_| at(format!("starting loyalty {s:?}")))?),
@@ -368,6 +371,7 @@ impl CardDef {
             types,
             generic,
             pips: pips.into(),
+            face_mv,
             cmc,
             land: d.land,
             creature: d.creature,
@@ -447,6 +451,7 @@ pub fn engine_made() -> Vec<RawCard> {
         phyrexian: String::new(),
         hybrid: vec![],
         xcount: 0,
+        split_mv: None,
         enters_rule: None,
         land_types: vec![],
         basic: false,
@@ -457,6 +462,7 @@ pub fn engine_made() -> Vec<RawCard> {
     let mut out = vec![r.clone()];
     // common.POWERSTONE: `CD('Powerstone', 'A', '0', 'rock=1:C pstone')`, the token common.make_powerstone makes
     let mut ps = r.clone();
+    ps.split_mv = None;
     ps.name = "Powerstone".into();
     ps.types = "A".into();
     ps.tags = indexmap::IndexMap::new();
@@ -466,6 +472,7 @@ pub fn engine_made() -> Vec<RawCard> {
     out.push(ps);
     // Birgi's back face (impls/mine.rs `HARNFEL`): the card data holds only front faces
     let mut hf = r.clone();
+    hf.split_mv = None;
     hf.name = "Harnfel, Horn of Bounty".into();
     hf.types = "A".into();
     hf.generic = 4;
@@ -476,6 +483,7 @@ pub fn engine_made() -> Vec<RawCard> {
     out.push(hf);
     // Tergrid's back face (impls/opp_discard.rs `LANTERN`): a legendary artifact, {3}{B}
     let mut tl = r.clone();
+    tl.split_mv = None;
     tl.name = "Tergrid's Lantern".into();
     tl.types = "A".into();
     tl.generic = 3;
@@ -488,6 +496,7 @@ pub fn engine_made() -> Vec<RawCard> {
     // (engine.back_face: `CD(name, 'I' if instant else 'S', '0', '')`)
     for (name, types) in [("Ancestral Recall", "I"), ("Wild Idea", "S")] {
         let mut b = r.clone();
+        b.split_mv = None;
         b.name = name.into();
         b.types = types.into();
         b.tags = indexmap::IndexMap::new();

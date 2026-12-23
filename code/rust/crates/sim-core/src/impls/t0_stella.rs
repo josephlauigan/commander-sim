@@ -1517,14 +1517,15 @@ fn shark(g: &mut Game, p: PlayerId, x: i32) -> Res {
 }
 
 /// Whenever you cast a noncreature spell, create an X/X blue Shark creature token with flying, X that spell's mana
-/// value (X is 0 on the stack)
+/// value (X as chosen: CR 202.3e)
 fn typhoon_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     let o = owner(g, src);
     let d = g.db.get(c);
-    if caster != o || d.creature || d.land || d.cmc == 0 {
+    let mv = crate::engine::cast::spell_mv(g, c);
+    if caster != o || d.creature || d.land || mv == 0 {
         return Ok(());
     }
-    let x = d.cmc as i32;
+    let x = mv as i32;
     if trigger_window(g, o, Some(src), &format!("a {x}/{x} flying Shark"), None)? {
         shark(g, o, x)?;
     }
