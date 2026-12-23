@@ -137,8 +137,8 @@ cargo test --release -p practice
 cargo test --release -p sim-cli realism
 ```
 
-- Use targeted tests while iterating, then run `make test` for changes that affect shared engine behavior, generated
-  data, cross-crate APIs, or release readiness.
+- Use targeted tests while iterating. Before a merge, run the tests the change needs, by the table in CLAUDE.md, "Run
+  only the tests a change needs"; `make test` (everything) is for changes to `sim-core`, Cargo files, scripts or CI.
 - CI builds all release targets and runs the full release test suite.
 - Format only Rust files changed by the task: `rustfmt --edition 2024 path/to/file.rs`. Do not format the entire
   workspace. The configured maximum width is 120.
@@ -184,7 +184,7 @@ cargo test --release -p sim-cli realism
 - **Ids.** A PR's limit and ticket ids use a prefix that is not in `engine-limits.md` on main or in another open PR's text; check both before writing it.
 - **The docs sync.** When the last PR of the batch merges (earlier if JD asks), the coordinator opens one docs-sync PR from main. It enters the merged PRs' statuses, limits, tickets and accepted dates, and recounts every below-Full count with `code/scripts/cardgen audit --mine` on main. It writes "accepted" only where JD's word and date are recorded; everything else is "proposed, not accepted". It is reviewed and tested like any PR.
 - **Shared code files.** In `card_overrides.toml` a PR adds its new entries as one section headed `# --- <branch>`; a card that already has an entry is edited in place, never given a second table. In the `practice_*_probe.rs` lists a PR adds or removes only its own rows.
-- **Branches and merges.** Open each PR against `main`; base it on another PR's branch only when it needs that branch's code, and then it merges after it. PRs merge one at a time. Merge `origin/main` into a branch once, just before it merges, not after every merge. Resolve: keep both sides' new override sections and ledger lines; regenerate `cards.json` and `decks.json` with `cardgen export` instead of hand-merging them; for a probe list, run that probe test and follow its NEW GAP and NO LONGER FOUND lines. Then run the full test suite before it merges. A deck-key rename merges after the batch.
+- **Branches and merges.** Open each PR against `main`; base it on another PR's branch only when it needs that branch's code, and then it merges after it. PRs merge one at a time. Merge `origin/main` into a branch once, just before it merges, not after every merge. Resolve: keep both sides' new override sections and ledger lines; regenerate `cards.json` and `decks.json` with `cardgen export` instead of hand-merging them; for a probe list, run that probe test and follow its NEW GAP and NO LONGER FOUND lines. Then run the tests the change needs before it merges (CLAUDE.md, "Run only the tests a change needs"). A deck-key rename merges after the batch.
 - **Deck-list PRs** (JD's swaps) still add their `decklists/CHANGELOG.md` and `FINDINGS.md` entries, and a sim run is still logged in the deck's `FINDINGS.md` in the same PR. While a batch is open, a list PR leaves the engine-status paragraph and below-Full counts to the docs sync and puts them in its PR text; if it is open when the sync opens, it merges first.
 
 ## Simulation and deck-analysis rules

@@ -106,7 +106,7 @@ never on engine work" (below).
 A subagent's report is a claim, not a result. Before treating delegated work as done, or reporting it to the user:
 
 1. **Read the diff** the agent made (`git diff` / `git show` in its worktree or branch), not only its summary.
-2. **Re-run the checks yourself**: `cargo test --release` in `code/rust/` (under the memory cap below), plus any test,
+2. **Re-run the checks yourself**: the tests the change needs ("Run only the tests a change needs", under the memory cap below), plus any test,
    difftest or sim command the task names. Don't rely on the agent's "all tests pass".
 3. **Spot-check the claims**: for card code, compare the behaviour with the card's Oracle text; for numbers, open
    the output files the agent cites.
@@ -125,6 +125,28 @@ systemd-run --user --scope -q -p MemoryMax=24G -p MemorySwapMax=0 <command>
 ```
 
 Exit code 137 means the cap was hit: treat it as a memory bug, not a flake.
+
+## Run only the tests a change needs
+
+(JD, 2026-12-22: "only run what tests are needed".) Before a merge, run the tests the change can reach, not the whole
+suite by default. The table decides, never a guess or a grep; a change in several rows runs all of their tests.
+
+| The change touches | Run (from `code/rust/`, `cargo test --release --no-fail-fast ...`) |
+|---|---|
+| `crates/cardgen/` or `code/data/knowledge/` | `-p cardgen -p sim-cli` |
+| `crates/practice/` | `-p practice` |
+| `crates/sim-cli/` | `-p sim-cli` |
+| `crates/sim-core/` | everything: every crate depends on it |
+| Deck lists and their data, or documents | what `code/scripts/test-select` prints (it may say `full`) |
+| `CLAUDE.md`, `AGENTS.md` only | nothing |
+| Anything else (`Cargo.*`, toolchain, scripts, CI, other data) or unsure | everything |
+
+- A crate's row is the crate plus every crate that depends on it (`Cargo.toml`). If those dependencies change, or another
+  crate starts reading `code/data/knowledge/`, update the table in the same PR.
+- Documents changed along with code add no tests of their own, unless a test reads them.
+- Stacked branches are tested once, on the last one with the others merged in, then merged in order.
+- Timing is unchanged: once, right before the merge, not while working. Report which row applied and what was not run.
+- CI still decides for itself (`documents/test-selection.md`) and runs everything on each push to `main`.
 
 ## Keep the drive from filling
 
@@ -174,7 +196,7 @@ rule file still cites it (the PR text and `decklists/CHANGELOG.md` are the recor
 - **Ids.** A PR's limit and ticket ids use a prefix that is not in `engine-limits.md` on main or in another open PR's text; check both before writing it.
 - **The docs sync.** When the last PR of the batch merges (earlier if JD asks), the coordinator opens one docs-sync PR from main. It enters the merged PRs' statuses, limits, tickets and accepted dates, and recounts every below-Full count with `code/scripts/cardgen audit --mine` on main. It writes "accepted" only where JD's word and date are recorded; everything else is "proposed, not accepted". It is reviewed and tested like any PR.
 - **Shared code files.** In `card_overrides.toml` a PR adds its new entries as one section headed `# --- <branch>`; a card that already has an entry is edited in place, never given a second table. In the `practice_*_probe.rs` lists a PR adds or removes only its own rows.
-- **Branches and merges.** Open each PR against `main`; base it on another PR's branch only when it needs that branch's code, and then it merges after it. PRs merge one at a time. Merge `origin/main` into a branch once, just before it merges, not after every merge. Resolve: keep both sides' new override sections and ledger lines; regenerate `cards.json` and `decks.json` with `cardgen export` instead of hand-merging them; for a probe list, run that probe test and follow its NEW GAP and NO LONGER FOUND lines. Then run the full test suite before it merges. A deck-key rename merges after the batch.
+- **Branches and merges.** Open each PR against `main`; base it on another PR's branch only when it needs that branch's code, and then it merges after it. PRs merge one at a time. Merge `origin/main` into a branch once, just before it merges, not after every merge. Resolve: keep both sides' new override sections and ledger lines; regenerate `cards.json` and `decks.json` with `cardgen export` instead of hand-merging them; for a probe list, run that probe test and follow its NEW GAP and NO LONGER FOUND lines. Then run the tests the change needs before it merges (CLAUDE.md, "Run only the tests a change needs"). A deck-key rename merges after the batch.
 - **Deck-list PRs** (JD's swaps) still add their `decklists/CHANGELOG.md` and `FINDINGS.md` entries, and a sim run is still logged in the deck's `FINDINGS.md` in the same PR. While a batch is open, a list PR leaves the engine-status paragraph and below-Full counts to the docs sync and puts them in its PR text; if it is open when the sync opens, it merges first.
 
 ## Opponent tiers
