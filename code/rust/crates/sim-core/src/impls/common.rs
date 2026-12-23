@@ -2420,7 +2420,9 @@ fn otawara_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pay(g, p, n, "U", false)?;
     crate::engine::zones::channel_discard(g, p, c)?; // a discard: one event, before the ability
     crate::glog!(g, "  {} channels Otawara", player_name(g, p));
-    if g.perm(t).on_bf {
+    // an ability on the stack: it can be countered
+    let what = "return target permanent to its owner's hand";
+    if crate::engine::stack::ability_window_card(g, p, c, what, None, Some(t))? && g.perm(t).on_bf {
         apply_removal(g, Some(p), t, "bounce", None)?;
     }
     Ok(true)

@@ -820,7 +820,10 @@ fn tanuki_go(g: &mut Game, p: PlayerId, _arg: i64) -> Res<bool> {
     }
     crate::engine::zones::channel_discard(g, p, c)?; // a discard: one event, before the ability
     crate::glog!(g, "  {} channels Greater Tanuki", g.player(p).name);
-    crate::engine::zones::land_ramp(g, p, 1, true)?;
+    let what = "search for a basic land card, put it onto the battlefield tapped";
+    if crate::engine::stack::ability_window_card(g, p, c, what, None, None)? {
+        crate::engine::zones::land_ramp(g, p, 1, true)?;
+    }
     Ok(true)
 }
 

@@ -495,3 +495,146 @@ fn a_failed_or_refused_payment_moves_nothing() {
         assert_eq!((pool_total(&g, P0), g.aim_x, g.stack.len()), (1, None, 1), "{from}");
     }
 }
+
+// ================================================================== the review's open questions
+/// a person who takes the actions in order at their priorities (then passes), and picks the first choice with `word`
+fn actor(g: &mut Game, p: PlayerId, acts: Vec<Value>, word: &'static str) -> Arc<ScriptHuman> {
+    let mut acts = acts.into_iter();
+    let mut n = 0;
+    let h = Arc::new(ScriptHuman::from_fn(move |r| {
+        n += 1;
+        if n > 200 {
+            return Answer::Cancel;
+        }
+        if r.kind == "priority" {
+            return Answer::Action(acts.next().unwrap_or(json!({"do": "pass"})));
+        }
+        if r.choices.is_empty() {
+            return Answer::Yes;
+        }
+        Answer::Pick(r.choices.iter().position(|x| x.contains(word)).unwrap_or(0))
+    }));
+    h.set_autopass("respond");
+    g.humans.add(p, h.clone());
+    h
+}
+
+#[test]
+fn a_stop_covers_the_command_zone_and_the_top_of_the_library() {
+    let mut g = game();
+    hand(&mut g, P0, &[]);
+    sim_core::testkit::set_commander(&mut g, P0, "Aven Mindcensor");
+    push(&mut g, P1, "Demonic Tutor", Ctx::default());
+    person(&mut g, P0, None, "");
+    assert!(!human::can_respond(&g, P0), "no mana for it");
+    lands(&mut g, P0, "Plains", 4, false);
+    assert!(human::can_respond(&g, P0), "a flash commander");
+
+    let mut g = game();
+    hand(&mut g, P0, &[]);
+    perm(&mut g, P0, "Mystic Forge");
+    let wail = take(&mut g, P0, "Warping Wail");
+    g.player_mut(P0).library.push(wail);
+    lands(&mut g, P0, "Wastes", 2, false);
+    push(&mut g, P1, "Demonic Tutor", Ctx::default());
+    person(&mut g, P0, None, "");
+    assert!(human::can_respond(&g, P0), "a counterspell on top");
+}
+
+#[test]
+fn each_copy_and_cast_triggers_magecraft_once() {
+    // (what P0 has, holds and does, the Treasures Storm-Kiln Artist makes)
+    let brainstorm = || json!({"do": "cast", "card": 0});
+    for (what, treasures) in [("Jin-Gitaxias", 2), ("Dualcaster Mage", 2), ("Isochron Scepter", 1), ("Twinflame", 1)] {
+        let mut g = game();
+        g.active = Some(P0);
+        perm(&mut g, P0, "Storm-Kiln Artist");
+        pool(&mut g, P0, &[('U', 9), ('R', 9), ('C', 9)]);
+        let acts = match what {
+            "Jin-Gitaxias" => {
+                perm(&mut g, P0, "Jin-Gitaxias, Progress Tyrant");
+                hand(&mut g, P0, &["Brainstorm"]);
+                vec![brainstorm()]
+            }
+            "Dualcaster Mage" => {
+                hand(&mut g, P0, &["Brainstorm", "Dualcaster Mage"]);
+                vec![brainstorm(), json!({"do": "cast", "card": 0})]
+            }
+            "Isochron Scepter" => {
+                hand(&mut g, P0, &[]);
+                let scepter = perm(&mut g, P0, "Isochron Scepter");
+                let c = take(&mut g, P0, "Brainstorm");
+                g.player_mut(P0).exile.push(c);
+                g.perm_mut(scepter).data.set(sim_core::state::DataKey::Imprint, sim_core::state::Val::Card(c));
+                let i = g.player(P0).perms.iter().position(|&m| m == scepter).unwrap();
+                vec![json!({"do": "use", "perm": i})]
+            }
+            _ => {
+                perm(&mut g, P0, "Grave Titan");
+                hand(&mut g, P0, &["Twinflame"]);
+                vec![brainstorm()]
+            }
+        };
+        let h = actor(&mut g, P0, acts.clone(), "");
+        let r = human::apply(&mut g, P0, &acts[0]).unwrap();
+        assert_eq!(r, None, "{what}: {:?}", h.told());
+        stack::settle_stack(&mut g).unwrap();
+        assert_eq!(g.player(P0).treasures, treasures, "{what}: {:?}", h.told());
+    }
+}
+
+#[test]
+fn a_persons_ability_counter_answers_each_channel_ability_of_an_ai() {
+    // the AI's own channel hook, at P0's permanent; P0 flashes in Tidebinder at the ability
+    for (land, victim) in [("Boseiju, Who Endures", "Rhystic Study"), ("Otawara, Soaring City", "Grave Titan")] {
+        let mut g = game();
+        let mine = perm(&mut g, P0, victim);
+        let binder = hand(&mut g, P0, &["Tishana's Tidebinder"])[0];
+        pool(&mut g, P0, &[('U', 3)]);
+        let c = hand(&mut g, P1, &[land])[0];
+        lands(&mut g, P1, "Forest", 2, false);
+        lands(&mut g, P1, "Island", 4, false);
+        person(&mut g, P0, cast_first(), "");
+        let hook = g.registry.get(c).unwrap().hand_options.unwrap();
+        let opts = hook(&mut g, c, P1, Some(false)).unwrap();
+        let Some(sim_core::hooks::Action::Use { f, arg, .. }) = opts.into_iter().find_map(|o| o.act) else {
+            panic!("{land}: no channel offered");
+        };
+        assert!(f(&mut g, P1, arg).unwrap());
+        assert!(!g.player(P0).hand.contains(&binder), "{land}: no window");
+        assert!(g.perm(mine).on_bf, "{land}: countered");
+    }
+}
+
+#[test]
+fn a_persons_ability_counter_answers_an_ais_greater_tanuki() {
+    let mut g = game();
+    let binder = hand(&mut g, P0, &["Tishana's Tidebinder"])[0];
+    pool(&mut g, P0, &[('U', 3)]);
+    let c = hand(&mut g, P1, &["Greater Tanuki"])[0];
+    lands(&mut g, P1, "Forest", 3, false);
+    person(&mut g, P0, cast_first(), "");
+    let before = g.player(P1).perms.len();
+    let hook = g.registry.get(c).unwrap().hand_options.unwrap();
+    let opts = hook(&mut g, c, P1, Some(true)).unwrap();
+    let Some(sim_core::hooks::Action::Use { f, arg, .. }) = opts.into_iter().find_map(|o| o.act) else {
+        panic!("no channel offered");
+    };
+    assert!(f(&mut g, P1, arg).unwrap());
+    assert!(!g.player(P0).hand.contains(&binder), "no window");
+    assert_eq!(g.player(P1).perms.len(), before, "countered: no land");
+}
+
+#[test]
+fn a_stop_in_the_middle_of_nested_casts_loses_no_trigger() {
+    let mut g = game();
+    perm(&mut g, P0, "Rhystic Study");
+    let tutor = hand(&mut g, P1, &["Demonic Tutor"])[0];
+    hand(&mut g, P0, &["Counterspell"]);
+    pool(&mut g, P0, &[('U', 2)]);
+    person(&mut g, P0, cast_first(), "");
+    cast::cast_card(&mut g, P1, tutor, "hand", Ctx::default()).unwrap();
+    // the Tutor was countered in a cast nested inside it; the Study triggered once, for the one opposing spell
+    assert!(g.player(P1).gy.contains(&tutor));
+    assert_eq!(g.player(P0).hand.len(), 1);
+}
