@@ -2703,7 +2703,7 @@ fn spell_of(g: &Game, c: CardId) -> Option<&StackItem> {
 
 /// run `f` with the counterspell's chosen target, and X, known to the price and the legality checks
 pub fn aimed_at<T>(g: &mut Game, id: u32, x: Option<i32>, f: impl FnOnce(&mut Game) -> T) -> T {
-    let prev = (std::mem::replace(&mut g.aimed, Some(id)), std::mem::replace(&mut g.aim_x, x));
+    let prev = (g.aimed.replace(id), std::mem::replace(&mut g.aim_x, x));
     let r = f(g);
     (g.aimed, g.aim_x) = prev;
     r

@@ -652,6 +652,9 @@ const PREPARED: [(&str, u32, &str, bool, &str, &str); 4] = [
     ("Emeritus of Conflict // Lightning Bolt", 0, "R", true, "Lightning Bolt", "3 damage to any target"),
 ];
 
+/// what a cast copy does for the player it resolves for
+type CopyEffect = Box<dyn FnMut(&mut Game, PlayerId) -> Res>;
+
 /// cards._prepared
 fn prepared(g: &Game, m: PermId) -> Vec<PermAbility> {
     let nm = pm_name(g, m);
@@ -676,7 +679,7 @@ fn prepared(g: &Game, m: PermId) -> Vec<PermAbility> {
         }
         // the copy's effect; the number is prepared_effect's, for Thousand-Year Storm's copies of the cast
         let mut num: Option<u8> = None;
-        let mut eff: Box<dyn FnMut(&mut Game, PlayerId) -> Res> = match spell {
+        let mut eff: CopyEffect = match spell {
             "Ancestral Recall" => {
                 let Some(q) = any_player(g, p, "Ancestral Recall: which player draws three?")? else {
                     return Ok(None);
