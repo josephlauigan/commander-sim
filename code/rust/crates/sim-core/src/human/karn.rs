@@ -57,7 +57,7 @@ const LANDS: [&str; 10] = [
 
 /// A permanent whose abilities are all listed here (the AI's hook options for it are left out, so nothing shows twice).
 pub fn owns_perm(g: &Game, m: PermId) -> bool {
-    let n = &*g.perm(m).name;
+    let n = &*g.perm(m).ability_name(&g.db);
     PERMS.contains(&n) || n == "Mishra's Foundry"
 }
 

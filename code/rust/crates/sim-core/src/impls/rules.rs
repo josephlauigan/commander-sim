@@ -494,13 +494,13 @@ pub fn ability_locked(g: &Game, src: PermId, p: PlayerId) -> bool {
     if crate::impls::t6_stax::needle_stops(g, name) {
         // Pithing Needle: not a mana ability (those go through the mana code). A hand-written mana ability (Bog Witch's)
         // does not, so the Needle spares it; Phyrexian Revoker has no such exception
-        if !HAND_WRITTEN_MANA_ABILITIES.contains(&name) || revoker_names(g, name) {
+        if !HAND_WRITTEN_MANA_ABILITIES.contains(&g.perm(src).ability_name(&g.db)) || revoker_names(g, name) {
             return true;
         }
     }
     if g.locks_used
         && (crate::engine::cast::abilities_locked(g, p) || crate::engine::cast::split_second_up(g))
-        && !HAND_WRITTEN_MANA_ABILITIES.contains(&name)
+        && !HAND_WRITTEN_MANA_ABILITIES.contains(&g.perm(src).ability_name(&g.db))
     {
         return true; // Abeyance / split second: not mana abilities (those go through the mana code; Bog Witch's is hand-written)
     }

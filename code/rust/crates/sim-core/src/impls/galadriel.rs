@@ -90,6 +90,11 @@ fn name_of(g: &Game, m: PermId) -> Sym {
     g.perm(m).name
 }
 
+/// the name m's abilities go by (`Perm::ability_name`): what to look its ability up by
+fn does(g: &Game, m: PermId) -> Sym {
+    g.perm(m).ability_name(&g.db)
+}
+
 fn pname(g: &Game, p: PlayerId) -> Sym {
     g.player(p).name
 }
@@ -645,7 +650,7 @@ fn when_ok(g: &Game, p: PlayerId, post: Option<bool>) -> bool {
 /// at an opponent's end step or in its main phases): Ramosian Sergeant, Lieutenant, Captain, Commander, Defiant
 /// Vanguard
 fn searcher_opts(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    let name = name_of(g, src);
+    let name = does(g, src);
     let Some((cost, cap)) = searcher(name) else { return Ok(vec![]) };
     if !searcher_ok(g, p, src) || !when_ok(g, p, post) || !can_pay(g, p, cost, "", false) {
         return Ok(vec![]);
@@ -656,7 +661,7 @@ fn searcher_opts(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
 }
 
 fn searcher_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    let name = name_of(g, src);
+    let name = does(g, src);
     let Some((cost, cap)) = searcher(name) else { return Ok(false) };
     if !searcher_ok(g, p, src) || !can_pay(g, p, cost, "", false) {
         return Ok(false);
@@ -784,7 +789,7 @@ fn bringer_opts(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
     if !searcher_ok(g, p, src) || post == Some(false) {
         return Ok(vec![]);
     }
-    let colour = if name_of(g, src) == "Lawbringer" { 'R' } else { 'B' };
+    let colour = if does(g, src) == "Lawbringer" { 'R' } else { 'B' };
     let w = Colors::from_letters("W");
     let tg = opp_creatures(g, p, |m| colors_of(g, m).has(colour) && !protected_from(g, m, w));
     let Some(t) = max_by(&tg, |m| pval(g, m)) else { return Ok(vec![]) };
@@ -820,7 +825,7 @@ pub fn bringer_use(g: &mut Game, p: PlayerId, src: PermId, t: PermId) -> Res<boo
 
 /// galadriel.tapper_target: an opposing creature this tapper can tap that would block your best attacker
 fn tapper_target(g: &Game, p: PlayerId, src: PermId) -> Option<PermId> {
-    let tough = if name_of(g, src) == "Errant Doomsayers" { 2 } else { 99 };
+    let tough = if does(g, src) == "Errant Doomsayers" { 2 } else { 99 };
     guildmage_target(g, p).filter(|&t| etgh(g, t) <= tough)
 }
 
@@ -836,7 +841,7 @@ fn tapper_cost(name: &str) -> Option<(u32, &'static str)> {
 /// Errant Doomsayers ({T}: tap target creature with toughness 2 or less) and Whipcorder ({W}, {T}: tap target
 /// creature), before your combat: the creature that would block your attacker. Whipcorder's morph is practice mode.
 fn tapper_opts(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    let Some((gen_, pips)) = tapper_cost(name_of(g, src)) else { return Ok(vec![]) };
+    let Some((gen_, pips)) = tapper_cost(does(g, src)) else { return Ok(vec![]) };
     if !searcher_ok(g, p, src) || post != Some(false) || g.active != Some(p) || !can_pay(g, p, gen_, pips, false) {
         return Ok(vec![]);
     }
@@ -846,7 +851,7 @@ fn tapper_opts(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<V
 }
 
 fn tapper_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
-    let Some((gen_, pips)) = tapper_cost(name_of(g, src)) else { return Ok(false) };
+    let Some((gen_, pips)) = tapper_cost(does(g, src)) else { return Ok(false) };
     tapper_use(g, p, src, PermId(arg as u32), gen_, pips)
 }
 
@@ -880,16 +885,11 @@ pub fn precombat(g: &mut Game, q: PlayerId) -> Res {
     if a == q {
         return Ok(());
     }
-    let tappers: Vec<PermId> = g
-        .player(q)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&m| card_name(g, m).is_some_and(|n| tapper_cost(n).is_some()))
-        .collect();
+    let tappers: Vec<PermId> =
+        g.player(q).perms.iter().copied().filter(|&m| tapper_cost(does(g, m)).is_some()).collect();
     for src in tappers {
-        let name = name_of(g, src);
-        let (gen_, pips) = tapper_cost(name).unwrap();
+        let name = does(g, src);
+        let Some((gen_, pips)) = tapper_cost(name) else { continue };
         if !searcher_ok(g, q, src) || !can_pay(g, q, gen_, pips, false) {
             continue;
         }
@@ -934,7 +934,7 @@ pub fn attack_answers(g: &Game, d: PlayerId, p: PlayerId, atk: &[PermId]) -> Vec
         if g.perm(src).cd.is_none() || !searcher_ok(g, d, src) {
             continue;
         }
-        let n = name_of(g, src);
+        let n = does(g, src);
         if n == "Ballista Squad" {
             let have = total_mana(g, d, false) as i32 - 1;
             for &a in atk {

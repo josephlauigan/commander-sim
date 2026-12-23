@@ -54,12 +54,12 @@ pub(crate) fn live(g: &Game, m: PermId) -> bool {
 }
 
 pub(crate) fn bf(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| live(g, m) && nm(g, m) == name)
+    g.player(p).perms.iter().copied().find(|&m| live(g, m) && g.perm(m).ability_name(&g.db) == name)
 }
 
 /// the last permanent of this name (the newest: a copy that just entered)
 pub(crate) fn bf_last(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
-    g.player(p).perms.iter().rev().copied().find(|&m| live(g, m) && nm(g, m) == name)
+    g.player(p).perms.iter().rev().copied().find(|&m| live(g, m) && g.perm(m).ability_name(&g.db) == name)
 }
 
 pub(crate) fn in_hand(g: &Game, p: PlayerId, name: &str) -> Option<CardId> {
@@ -254,7 +254,8 @@ pub(crate) fn hammer_fetched(g: &mut Game, p: PlayerId) -> Res<bool> {
 
 /// the Helm is worn by a Godo
 pub(crate) fn helm_on_godo(g: &Game, p: PlayerId) -> bool {
-    bf(g, p, HELM).is_some_and(|h| g.perm(h).attached.is_some_and(|t| live(g, t) && nm(g, t) == GODO))
+    bf(g, p, HELM)
+        .is_some_and(|h| g.perm(h).attached.is_some_and(|t| live(g, t) && g.perm(t).ability_name(&g.db) == GODO))
 }
 
 pub(crate) fn worn(g: &mut Game, p: PlayerId) -> Res<bool> {
@@ -377,7 +378,7 @@ pub(crate) fn cast_mirror(g: &mut Game, p: PlayerId) -> Res<bool> {
     // something else, or declined: then this is not the line's Mirror
     let other = g.player(p).perms.iter().any(|&m| {
         let x = g.perm(m);
-        (x.phys == Some(c) || x.cd == Some(c)) && x.name != GODO
+        (x.phys == Some(c) || x.cd == Some(c)) && x.ability_name(&g.db) != GODO
     });
     Ok(!other && bf(g, p, HELM).is_some())
 }

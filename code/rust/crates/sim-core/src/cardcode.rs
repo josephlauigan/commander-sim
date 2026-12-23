@@ -562,9 +562,9 @@ pub fn keyword_attack(g: &mut Game, p: PlayerId, atk: &[PermId], d: PlayerId) ->
         if !(x.token && x.data.get(DataKey::Land).is_some()) {
             continue;
         }
-        if x.name == "Raging Ravine" {
+        if x.ability_name(&g.db) == "Raging Ravine" {
             repl::put_plus(g, m, 1);
-        } else if x.name == "Hive of the Eye Tyrant" && !g.player(d).gy.is_empty() {
+        } else if x.ability_name(&g.db) == "Hive of the Eye Tyrant" && !g.player(d).gy.is_empty() {
             let mut best: Option<(CardId, (bool, u32))> = None;
             for &c in &g.player(d).gy {
                 let k = (g.db.get(c).creature, g.db.get(c).cmc);

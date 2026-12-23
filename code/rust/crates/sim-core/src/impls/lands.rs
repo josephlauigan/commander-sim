@@ -83,7 +83,7 @@ pub fn land_options(g: &mut Game, p: PlayerId, post: Option<bool>) -> Res<Vec<Op
         if crate::engine::mana::moon_land(g, l) {
             continue; // Blood Moon: no abilities
         }
-        if crate::impls::t6_stax::needle_stops(g, name_of(g, g.perm(l).card())) {
+        if crate::impls::t6_stax::needle_stops(g, g.perm(l).name) {
             continue; // Pithing Needle names this land
         }
         if let Some(f) = g.registry.get(g.perm(l).card()).and_then(|i| i.land_options) {

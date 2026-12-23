@@ -548,7 +548,7 @@ fn unmarked_wanted(g: &Game, p: PlayerId, c: CardId) -> bool {
     }
     let pl = g.player(p);
     let lili_out = lilis(g, p).iter().any(|&m| !exhausted(g, m));
-    let sauron_out = pl.perms.iter().any(|&m| live(g, m) && g.perm(m).name.starts_with("Sauron"));
+    let sauron_out = pl.perms.iter().any(|&m| live(g, m) && g.perm(m).ability_name(&g.db).starts_with("Sauron"));
     let lili_hand = pl
         .hand
         .iter()

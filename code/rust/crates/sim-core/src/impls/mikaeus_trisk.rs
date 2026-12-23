@@ -49,7 +49,7 @@ fn on_bf(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
             && !x.phased
             && !x.neutered
             && x.cd.is_some_and(|c| &*g.db.get(c).name == name)
-            && !crate::engine::values::stopped(g, &g.db.get(x.card()).name)
+            && !crate::engine::values::stopped(g, x.name)
     })
 }
 

@@ -68,8 +68,9 @@ fn live(g: &Game, m: PermId) -> bool {
     g.perm(m).on_bf && !g.perm(m).phased
 }
 
+/// the name m's abilities go by (`Perm::ability_name`): the pieces are found by what they do
 fn nm(g: &Game, m: PermId) -> &str {
-    &g.perm(m).name
+    g.perm(m).ability_name(&g.db)
 }
 
 fn cname(g: &Game, c: CardId) -> &str {

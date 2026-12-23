@@ -91,7 +91,8 @@ fn ai_pick(g: &Game, o: PlayerId, src: PermId, cs: &[PermId]) -> Option<PermId> 
     let value = |m: PermId| g.perm(m).cd.map_or(pval(g, m), |c| card_worth(g, o, c, false));
     let named = plan_names(g, o);
     let nonland: Vec<PermId> = pool.iter().copied().filter(|&m| !is_land(m)).collect();
-    let planned: Vec<PermId> = nonland.iter().copied().filter(|&m| named.contains(&&*g.perm(m).name)).collect();
+    let planned: Vec<PermId> =
+        nonland.iter().copied().filter(|&m| named.contains(&&*g.perm(m).ability_name(&g.db))).collect();
     let best = |xs: &[PermId]| crate::engine::zones::max_by(xs, value);
     best(&planned).or_else(|| best(&nonland)).or_else(|| best(pool))
 }

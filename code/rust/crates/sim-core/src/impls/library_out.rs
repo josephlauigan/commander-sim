@@ -263,7 +263,7 @@ pub fn fblthp_damage(g: &mut Game, p: PlayerId, connected: &[PermId]) -> Res {
 
 /// Resolve the triggers noted in this step, independently of whether their sources survived it.
 pub(crate) fn fblthp_damage_step(g: &mut Game, p: PlayerId, sources: &[PermId], connected: &[PermId]) -> Res {
-    if !connected.iter().any(|&a| &*g.perm(a).name != "Szadek, Lord of Secrets") {
+    if !connected.iter().any(|&a| &*g.perm(a).ability_name(&g.db) != "Szadek, Lord of Secrets") {
         return Ok(());
     }
     for &fb in sources {

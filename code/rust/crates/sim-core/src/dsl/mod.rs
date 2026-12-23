@@ -869,7 +869,7 @@ fn run(
                 // an Eldrazi Monument in the wipe goes last (they are destroyed together, and its controller's
                 // creatures are indestructible while it stands): only when some library held one (`monument_deck`)
                 if g.monument_deck && e.kind == "destroy" {
-                    ms.sort_by_key(|&m| &*g.perm(m).name == crate::impls::marchesa::MONUMENT); // stable: false first
+                    ms.sort_by_key(|&m| &*g.perm(m).ability_name(&g.db) == crate::impls::marchesa::MONUMENT); // stable: false first
                 }
                 let wipe_kind: Sym = match e.kind.as_str() {
                     "exile" => "exile",
@@ -2683,7 +2683,7 @@ pub fn ability_options(g: &mut Game, p: PlayerId, sorcery_ok: bool) -> Res<Vec<c
     for src in srcs {
         let x = g.perm(src);
         let Some(cd) = x.cd else { continue };
-        if x.phased || !g.db.get(cd).has_dsl() || crate::engine::values::stopped(g, &g.db.get(cd).name) {
+        if x.phased || !g.db.get(cd).has_dsl() || crate::engine::values::stopped(g, x.name) {
             continue; // (Disruptor Flute)
         }
         if crate::cardcode::ability_locked(g, src, p) {

@@ -627,6 +627,9 @@ impl Perm {
     /// what asks what it is called (the legend rule, "with the same name") reads `name`
     pub fn ability_name(&self, db: &crate::cards::CardDb) -> Sym {
         match (self.exc.name, self.cd) {
+            (Some(_), Some(_)) if crate::impls::card_models3::is_zilortha(self, db) => {
+                crate::sym::intern(crate::impls::card_models3::ZILORTHA)
+            }
             (Some(_), Some(c)) => crate::sym::intern(&db.get(c).name),
             _ => self.name,
         }

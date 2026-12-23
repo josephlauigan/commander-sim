@@ -229,7 +229,7 @@ fn best_return(g: &Game, p: PlayerId) -> Option<(CardId, f64)> {
 }
 
 fn konrad_out(g: &Game, p: PlayerId) -> bool {
-    g.player(p).perms.iter().any(|&m| live(g, m) && g.perm(m).name.starts_with("Syr Konrad"))
+    g.player(p).perms.iter().any(|&m| live(g, m) && g.perm(m).ability_name(&g.db).starts_with("Syr Konrad"))
 }
 
 fn minus2_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {

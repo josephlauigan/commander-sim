@@ -3709,9 +3709,10 @@ fn foreign_triggers(g: &Game, p: PlayerId, quiet: bool) -> bool {
     let hooks = crate::engine::hooks::hooked;
     compiled
         || hooks(g, Event::LoseLife).iter().any(|(s, _)| g.perm(*s).owner != p)
-        || (!quiet && hooks(g, Event::Etb).iter().any(|(s, _)| g.perm(*s).name == "Intruder Alarm"))
+        || (!quiet && hooks(g, Event::Etb).iter().any(|(s, _)| g.perm(*s).ability_name(&g.db) == "Intruder Alarm"))
         || hooks(g, Event::EachCombat).iter().any(|(s, _)| {
-            g.perm(*s).owner != p && matches!(g.perm(*s).name, "Koma, Cosmos Serpent" | "Sting, the Glinting Dagger")
+            g.perm(*s).owner != p
+                && matches!(g.perm(*s).ability_name(&g.db), "Koma, Cosmos Serpent" | "Sting, the Glinting Dagger")
         })
 }
 
@@ -4133,7 +4134,7 @@ fn names_bf(g: &Game, p: PlayerId) -> Vec<&str> {
     for &m in &g.player(p).perms {
         let x = g.perm(m);
         let Some(n) = card_name(g, m) else { continue };
-        if !x.phased && !x.neutered && !stopped(g, n) && !out.contains(&n) {
+        if !x.phased && !x.neutered && !stopped(g, x.name) && !out.contains(&n) {
             out.push(n);
         }
     }

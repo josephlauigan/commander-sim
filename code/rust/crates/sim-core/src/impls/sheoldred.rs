@@ -2025,8 +2025,11 @@ const MIKOKORO: &str = "Mikokoro, Center of the Sea";
 
 /// the untapped, phased-in permanents named `name` that p controls
 fn count_named(g: &Game, p: PlayerId, name: &str) -> i32 {
-    g.player(p).perms.iter().filter(|&&m| g.perm(m).on_bf && !g.perm(m).phased && &*g.perm(m).name == name).count()
-        as i32
+    g.player(p)
+        .perms
+        .iter()
+        .filter(|&&m| g.perm(m).on_bf && !g.perm(m).phased && &*g.perm(m).ability_name(&g.db) == name)
+        .count() as i32
 }
 
 /// what each card an opponent draws costs them while p's draw punishers are out: Sheoldred 2, Underworld Dreams 1,
@@ -2116,7 +2119,7 @@ fn bell_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
     let u = if human(g, p) {
         0.0
     } else {
-        let Some(u) = punish_window_utility(g, p, post, g.perm(src).name) else { return Ok(vec![]) };
+        let Some(u) = punish_window_utility(g, p, post, g.perm(src).ability_name(&g.db)) else { return Ok(vec![]) };
         u
     };
     Ok(vec![Opt {
@@ -2169,7 +2172,7 @@ fn atlas_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
     if owner(g, src) != p || !x.on_bf || x.tapped || x.phased || x.neutered {
         return Ok(vec![]);
     }
-    if !plays(g, p, g.perm(src).name) || human(g, p) {
+    if !plays(g, p, g.perm(src).ability_name(&g.db)) || human(g, p) {
         return Ok(vec![]);
     }
     let k = x.data.int(DataKey::Charge);
@@ -2177,11 +2180,9 @@ fn atlas_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
     let kills = toll > 0 && k > 0 && g.opps(p).any(|q| g.player(q).life as i64 <= toll * k);
     let safe = g.player(p).library.len() as i64 >= k + 4;
     if k > 0 && safe && (k >= 2 || kills) {
-        if let Some(u) = punish_window_utility(g, p, post, g.perm(src).name).or(if kills && g.active == Some(p) {
-            Some(7.0)
-        } else {
-            None
-        }) {
+        if let Some(u) = punish_window_utility(g, p, post, g.perm(src).ability_name(&g.db))
+            .or(if kills && g.active == Some(p) { Some(7.0) } else { None })
+        {
             return Ok(vec![Opt {
                 utility: u,
                 label: format!("Otherworld Atlas: each player draws {k}"),
@@ -2224,7 +2225,7 @@ fn draw_land_options(
     if g.perm(l).tapped || !g.player(p).lands.contains(&l) {
         return Ok(vec![]);
     }
-    let Some(u) = punish_window_utility(g, p, post, g.perm(l).name) else { return Ok(vec![]) };
+    let Some(u) = punish_window_utility(g, p, post, g.perm(l).ability_name(&g.db)) else { return Ok(vec![]) };
     if !can_pay_without(g, p, l, 2, "") {
         return Ok(vec![]);
     }
@@ -2386,7 +2387,7 @@ fn seph_fodder(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
         .into_iter()
         .filter(|&m| {
             m != src
-                && !super::common::is_sac_outlet(&g.perm(m).name)
+                && !super::common::is_sac_outlet(&g.perm(m).ability_name(&g.db))
                 && !g.perm(m).is_cmd
                 && !sheoldred_perm(g, m)
                 && !crate::engine::values::no_sac(g, m)

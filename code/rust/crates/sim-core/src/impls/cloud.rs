@@ -1567,7 +1567,7 @@ fn forge_move(g: &Game, p: PlayerId, unbl: &[PermId], atk: &[PermId]) -> Option<
     let mut best: Option<(f64, PermId, PermId, u32)> = None;
     for e in my_equipment(g, p) {
         let Some(base) = crate::human::legal::equip_cost(g, e) else { continue };
-        if crate::engine::values::stopped(g, name_of(g, e)) {
+        if crate::engine::values::stopped(g, g.perm(e).name) {
             continue;
         }
         if g.perm(e).attached.is_some_and(|h| live(g, h) && atk.contains(&h)) {

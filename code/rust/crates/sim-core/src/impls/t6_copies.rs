@@ -206,7 +206,7 @@ pub(crate) fn copy_of_perm(g: &Game, t: PermId, own: CopyExc) -> Option<CopyOf> 
     o.back = !facedown
         && (x.data.truthy(DataKey::Flipped)
             || x.data.truthy(DataKey::Reflection)
-            || x.name == crate::impls::card_models3::ZILORTHA);
+            || crate::impls::card_models3::is_zilortha(x, &g.db));
     let mut exc = o.layer(own);
     // "except it has vanishing 3 if that creature doesn't have vanishing"
     if o.vanishing == 0 && g.db.get(cd).kws.iter().any(|k| &**k == "vanishing") {
@@ -221,15 +221,18 @@ pub(crate) fn copy_of_perm(g: &Game, t: PermId, own: CopyExc) -> Option<CopyOf> 
 /// front's (the card data holds the front face only)
 pub(crate) fn show_back_face(g: &mut Game, p: PlayerId, m: PermId, src: &crate::state::Perm) {
     let turns = g.player(p).turns as i64;
+    let zilortha = crate::impls::card_models3::is_zilortha(src, &g.db);
     let face = g.perm(m).cd.map(|c| name_of(g, c).split(" // ").next().unwrap_or("").to_string()).unwrap_or_default();
     let x = g.perm_mut(m);
     if src.data.truthy(DataKey::Reflection) {
         x.data.set(DataKey::Reflection, Val::Bool(true));
         x.data.set(DataKey::Flipped, Val::Int(turns));
-    } else if src.name == crate::impls::card_models3::ZILORTHA {
+    } else if zilortha {
         // Invasion of Ikoria's back face: a legendary 8/8 creature under its own name
         x.data.set(DataKey::Anim, Val::Bool(true));
-        x.name = src.name;
+        if x.exc.name.is_none() {
+            x.name = src.name; // "except its name is Sakashima the Impostor" wins over the face's name
+        }
         (x.pow, x.tgh) = (8, 8);
     } else {
         x.data.set(DataKey::Flipped, Val::Bool(true));

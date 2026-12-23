@@ -152,7 +152,7 @@ pub const WARD_KEEP_LANDS: usize = 4;
 
 /// N, if m has a sacrifice-N-permanents ward
 pub fn sac_ward_n(g: &Game, m: PermId) -> Option<usize> {
-    let name = &*g.perm(m).name;
+    let name = &*g.perm(m).ability_name(&g.db);
     SAC_WARDS.iter().find(|w| w.0 == name).map(|w| w.1)
 }
 

@@ -131,7 +131,7 @@ pub fn source_extra_ceiling(g: &Game, p: PlayerId) -> usize {
             x.on_bf
                 && !x.phased
                 && matches!(
-                    x.name,
+                    x.ability_name(&g.db),
                     "Cloud, Midgar Mercenary" | "Delney, Streetwise Lookout" | "Roaming Throne" | "Harmonic Prodigy"
                 )
         })
@@ -150,7 +150,7 @@ pub fn note_leaving(g: &mut Game, m: PermId) {
             && !x.phased
             && !x.neutered
             && matches!(
-                x.name,
+                x.ability_name(&g.db),
                 "Cloud, Midgar Mercenary" | "Delney, Streetwise Lookout" | "Roaming Throne" | "Harmonic Prodigy"
             )
     }) {
@@ -170,7 +170,7 @@ pub fn note_leaving(g: &mut Game, m: PermId) {
         g.perm_mut(src).data.set(DataKey::LkiExtra, Val::List(vec![Val::Int(n as i64), Val::Int(batch as i64)]));
     }
     // a doubler that leaves alone: the sources that stay hear its leaving with its doubling, whatever it was
-    if g.cur_batch.is_none() && is_source_doubler(g.perm(m)) {
+    if g.cur_batch.is_none() && is_source_doubler(g.perm(m), &g.db) {
         let staying: Vec<PermId> = g.perms.iter().filter(|x| x.on_bf && x.id != m).map(|x| x.id).collect();
         for src in staying {
             let n = extra_live(g, src);
@@ -182,11 +182,11 @@ pub fn note_leaving(g: &mut Game, m: PermId) {
     }
 }
 
-fn is_source_doubler(x: &crate::state::Perm) -> bool {
+fn is_source_doubler(x: &crate::state::Perm, db: &crate::cards::CardDb) -> bool {
     !x.phased
         && !x.neutered
         && matches!(
-            x.name,
+            x.ability_name(db),
             "Cloud, Midgar Mercenary" | "Delney, Streetwise Lookout" | "Roaming Throne" | "Harmonic Prodigy"
         )
 }

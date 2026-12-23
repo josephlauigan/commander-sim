@@ -433,7 +433,6 @@ fn sakashima_as(name: &str) -> (Game, CardId, PermId) {
 }
 
 #[test]
-#[ignore = "adv: the sacrifice ward is looked up by the permanent's name, open"]
 fn sakashima_as_emrakul_has_wards_sacrifice_three() {
     let (g, _, m) = sakashima_as("Emrakul, the Exigent Doom");
     assert_eq!(sim_core::engine::ward::sac_ward_n(&g, m), Some(3));
@@ -456,7 +455,6 @@ fn both_options(name: &str, set: impl Fn(&mut Game), post: Option<bool>) -> (usi
 
 /// the copied abilities work whatever the copy is called (201.5: a card's own name in its text means "this object")
 #[test]
-#[ignore = "adv: galadriel.rs looks the ability up by the permanent's name, open"]
 fn sakashima_as_errant_doomsayers_can_tap() {
     let set = |g: &mut Game| {
         let a = perm(g, P0, "Llanowar Elves");
@@ -470,7 +468,6 @@ fn sakashima_as_errant_doomsayers_can_tap() {
 /// the AI's taps before another player's combat: `precombat` finds the tapper by its card and then looks its cost up by
 /// the permanent's name
 #[test]
-#[ignore = "adv: galadriel::precombat panics on a Sakashima that is a tapper, open"]
 fn a_sakashima_tapper_does_not_crash_the_next_combat() {
     let (mut g, _, m) = sakashima_as("Errant Doomsayers");
     g.perm_mut(m).sick = false;
@@ -479,7 +476,6 @@ fn a_sakashima_tapper_does_not_crash_the_next_combat() {
 }
 
 #[test]
-#[ignore = "adv: galadriel.rs looks the ability up by the permanent's name, open"]
 fn sakashima_as_lawbringer_exiles_a_red_creature() {
     let set = |g: &mut Game| {
         perm(g, P1, "Shivan Dragon");
@@ -488,7 +484,6 @@ fn sakashima_as_lawbringer_exiles_a_red_creature() {
 }
 
 #[test]
-#[ignore = "adv: galadriel.rs looks the ability up by the permanent's name, open"]
 fn sakashima_as_ramosian_sergeant_searches() {
     let set = |g: &mut Game| {
         lands(g, P0, "Plains", 4, false);
@@ -499,7 +494,6 @@ fn sakashima_as_ramosian_sergeant_searches() {
 }
 
 #[test]
-#[ignore = "adv: the copied back face overwrites Sakashima's name, open"]
 fn sakashima_as_zilortha_is_named_sakashima() {
     let ikoria = "Invasion of Ikoria // Zilortha, Apex of Ikoria";
     let mut g = game();
