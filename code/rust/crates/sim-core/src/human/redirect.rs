@@ -10,7 +10,7 @@
 use super::{Target, choices, legal, mana};
 use crate::engine::{self, stack};
 use crate::flow::Res;
-use crate::ids::{CardId, PlayerId};
+use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{Ctx, Game, StackItem, StackKind};
 use crate::tag::Tag;
 
@@ -58,10 +58,28 @@ pub fn single_target(it: &StackItem) -> bool {
     target_count(&it.ctx) == 1
 }
 
-/// the permanent or player the spell targets
-fn old_target(c: &Ctx) -> Option<Target> {
-    (c.target.or(c.perms.first().copied()).map(Target::Perm))
-        .or(c.face.or(c.faces.first().copied()).map(Target::Player))
+/// one of the things a spell targets now
+#[derive(Clone, Copy, PartialEq)]
+pub(super) enum Old {
+    Item(u32),
+    Perm(PermId),
+    Player(PlayerId),
+    Grave(CardId),
+}
+
+/// everything the spell targets, each once: spells first, then permanents, players, graveyard cards
+pub(super) fn old_targets(c: &Ctx) -> Vec<Old> {
+    let mut out: Vec<Old> = vec![];
+    let all = (c.counter.iter().chain(&c.also).map(|&x| Old::Item(x)))
+        .chain(c.target.iter().chain(&c.perms).map(|&x| Old::Perm(x)))
+        .chain(c.face.iter().chain(&c.faces).map(|&x| Old::Player(x)))
+        .chain(c.rean_target.iter().chain(&c.cards).map(|&x| Old::Grave(x)));
+    for o in all {
+        if !out.contains(&o) {
+            out.push(o);
+        }
+    }
+    out
 }
 
 fn whose(g: &Game, q: PlayerId, it: &StackItem) -> String {
@@ -69,15 +87,25 @@ fn whose(g: &Game, q: PlayerId, it: &StackItem) -> String {
     format!("{who} {}", it.name)
 }
 
+/// " (targeting X)" for the stack item, or nothing
+pub(super) fn aimed_text(g: &Game, q: PlayerId, id: u32) -> String {
+    match item(g, id).map_or_else(String::new, |it| aim(g, q, it)) {
+        a if a.is_empty() => a,
+        a => format!(" (targeting {a})"),
+    }
+}
+
 /// what the spell targets now
 fn aim(g: &Game, q: PlayerId, it: &StackItem) -> String {
-    let c = &it.ctx;
-    if let Some(t) = old_target(c) {
-        legal::describe_target(g, q, t)
-    } else if let Some(t) = c.counter {
-        item(g, t).map_or_else(|| "a spell that is gone".into(), |x| x.name.clone())
-    } else {
-        c.rean_target.or(c.cards.first().copied()).map_or_else(String::new, |x| cname(g, x))
+    old_targets(&it.ctx).first().map_or_else(String::new, |&o| describe(g, q, o))
+}
+
+fn describe(g: &Game, q: PlayerId, old: Old) -> String {
+    match old {
+        Old::Perm(m) => legal::describe_target(g, q, Target::Perm(m)),
+        Old::Player(p) => legal::describe_target(g, q, Target::Player(p)),
+        Old::Item(n) => item(g, n).map_or_else(|| "a spell that is gone".into(), |x| x.name.clone()),
+        Old::Grave(x) => cname(g, x),
     }
 }
 
@@ -92,11 +120,11 @@ fn new_grave_targets(g: &Game, q: PlayerId, it: &StackItem, card: CardId) -> Vec
     } else {
         vec![]
     };
-    let old = it.ctx.rean_target.or(it.ctx.cards.first().copied());
+    let now = old_targets(&it.ctx);
     let whose = |p: PlayerId| if p == q { "your".into() } else { format!("{}'s", g.player(p).name) };
     cands
         .into_iter()
-        .filter(|x| Some(x.0) != old)
+        .filter(|x| !now.contains(&Old::Grave(x.0)))
         .map(|(x, p)| (format!("{} in {} graveyard", cname(g, x), whose(p)), New::Grave(x, p)))
         .collect()
 }
@@ -104,14 +132,23 @@ fn new_grave_targets(g: &Game, q: PlayerId, it: &StackItem, card: CardId) -> Vec
 /// the other targets the spell's controller could have given it, described for q. `misdirection`: the Misdirection being
 /// cast, which a counterspell may be turned on
 pub(super) fn new_targets(g: &Game, q: PlayerId, id: u32, misdirection: Option<CardId>) -> Vec<(String, New)> {
+    let first = item(g, id).and_then(|it| old_targets(&it.ctx).first().copied());
+    first.map_or_else(Vec::new, |old| new_targets_for(g, q, id, misdirection, old))
+}
+
+/// `new_targets` for the target `old` of the spell (never one it already has)
+fn new_targets_for(g: &Game, q: PlayerId, id: u32, misdirection: Option<CardId>, old: Old) -> Vec<(String, New)> {
     let Some(it) = item(g, id) else { return vec![] };
     let (caster, Some(card)) = (it.controller, it.card) else { return vec![] };
-    if let Some(old) = it.ctx.counter {
+    let now = old_targets(&it.ctx);
+    if matches!(old, Old::Item(_)) {
         let mut out: Vec<(String, New)> = g
             .stack
             .iter()
             .rev()
-            .filter(|x| x.id != id && x.id != old && !x.countered && stack::counter_ok_item(g, caster, card, x))
+            .filter(|x| {
+                x.id != id && !x.countered && !now.contains(&Old::Item(x.id)) && stack::counter_ok_item(g, caster, card, x)
+            })
             .map(|x| (whose(g, q, x), New::Item(x.id)))
             .collect();
         if misdirection.is_some_and(|m| stack::counter_ok_by(g, caster, card, m)) {
@@ -119,7 +156,11 @@ pub(super) fn new_targets(g: &Game, q: PlayerId, id: u32, misdirection: Option<C
         }
         return out;
     }
-    let Some(old) = old_target(&it.ctx) else { return new_grave_targets(g, q, it, card) };
+    let old = match old {
+        Old::Perm(m) => Target::Perm(m),
+        Old::Player(p) => Target::Player(p),
+        _ => return new_grave_targets(g, q, it, card),
+    };
     let mut all = legal::spell_targets(g, caster, card).unwrap_or_default();
     if let Some(spec) = crate::impls::common::cast_target_spec(g, card) {
         all = g
@@ -145,8 +186,12 @@ pub(super) fn new_targets(g: &Game, q: PlayerId, id: u32, misdirection: Option<C
     {
         all = coded;
     }
+    let taken = |t: Target| match t {
+        Target::Perm(m) => now.contains(&Old::Perm(m)),
+        Target::Player(p) => now.contains(&Old::Player(p)),
+    };
     all.into_iter()
-        .filter(|&t| t != old)
+        .filter(|&t| t != old && !taken(t))
         .filter(|&t| match t {
             Target::Player(p) => p == caster || legal::player_targetable(g, p),
             Target::Perm(m) => g.perm(m).on_bf,
@@ -156,35 +201,81 @@ pub(super) fn new_targets(g: &Game, q: PlayerId, id: u32, misdirection: Option<C
 }
 
 pub(super) fn retarget(g: &mut Game, id: u32, new: New) {
+    let first = item(g, id).and_then(|it| old_targets(&it.ctx).first().copied());
+    if let Some(old) = first {
+        retarget_from(g, id, old, new);
+    }
+}
+
+/// the target `old` of the spell becomes `new`, wherever it is recorded
+fn retarget_from(g: &mut Game, id: u32, old: Old, new: New) {
     let Some(it) = g.stack.iter_mut().find(|x| x.id == id) else { return };
     let c = &mut it.ctx;
-    match new {
-        New::Target(t) => {
-            // the old target wherever it is recorded
-            match (old_target(c), t) {
-                (Some(Target::Perm(o)), Target::Perm(m)) => {
-                    c.perms.iter_mut().filter(|x| **x == o).for_each(|x| *x = m);
-                }
-                (Some(Target::Player(o)), Target::Player(p)) => {
-                    c.faces.iter_mut().filter(|x| **x == o).for_each(|x| *x = p);
-                }
-                _ => {}
-            }
-            match t {
-                Target::Perm(m) => (c.target, c.face) = (Some(m), None),
-                Target::Player(p) => (c.target, c.face) = (None, Some(p)),
+    // (a spell that records its only target in a list alone gets it in the single field too)
+    let only = old_targets(c).len() == 1;
+    match (old, new) {
+        (Old::Perm(o), New::Target(Target::Perm(m))) => {
+            c.perms.iter_mut().filter(|x| **x == o).for_each(|x| *x = m);
+            if c.target == Some(o) || (c.target.is_none() && only) {
+                c.target = Some(m);
             }
         }
-        New::Grave(x, p) => {
-            if c.rean_target.is_some() {
-                (c.rean_target, c.rean_src) = (Some(x), Some(p));
+        (Old::Perm(o), New::Target(Target::Player(p))) => {
+            c.perms.retain(|&x| x != o);
+            if c.target == Some(o) || only {
+                (c.target, c.face) = (None, Some(p));
             } else {
-                c.cards = vec![x];
+                c.faces.push(p);
             }
         }
-        New::Item(n) => c.counter = Some(n),
-        New::Gone => c.counter = Some(0), // no item has id 0: it resolves with no target
+        (Old::Player(o), New::Target(Target::Player(p))) => {
+            c.faces.iter_mut().filter(|x| **x == o).for_each(|x| *x = p);
+            if c.face == Some(o) || (c.face.is_none() && only) {
+                c.face = Some(p);
+            }
+        }
+        (Old::Player(o), New::Target(Target::Perm(m))) => {
+            c.faces.retain(|&x| x != o);
+            if c.face == Some(o) || only {
+                (c.target, c.face) = (Some(m), None);
+            } else {
+                c.perms.push(m);
+            }
+        }
+        (Old::Grave(o), New::Grave(x, p)) => {
+            if c.rean_target == Some(o) {
+                (c.rean_target, c.rean_src) = (Some(x), Some(p));
+            }
+            c.cards.iter_mut().filter(|y| **y == o).for_each(|y| *y = x);
+        }
+        (Old::Item(o), New::Item(_) | New::Gone) => {
+            // no item has id 0: a counterspell aimed at it resolves with no target
+            let n = if let New::Item(n) = new { n } else { 0 };
+            if c.counter == Some(o) {
+                c.counter = Some(n);
+            }
+            c.also.iter_mut().filter(|x| **x == o).for_each(|x| *x = n);
+        }
+        _ => {}
     }
+}
+
+/// "you may choose new targets": q goes through the targets of the spell `id`, keeping or changing each (`skip`: one
+/// they have just chosen)
+pub(super) fn choose_new_targets(g: &mut Game, q: PlayerId, id: u32, what: &str, skip: Option<Old>) -> Res {
+    let olds = item(g, id).map_or_else(Vec::new, |it| old_targets(&it.ctx));
+    for old in olds.into_iter().filter(|&o| Some(o) != skip) {
+        let news = new_targets_for(g, q, id, None, old);
+        let Some(spell) = item(g, id).map(|it| it.name.clone()).filter(|_| !news.is_empty()) else { continue };
+        let mut labels = vec![format!("keep the target: {}", describe(g, q, old))];
+        labels.extend(news.iter().map(|n| n.0.clone()));
+        let prompt = format!("{what}: you may choose a new target for {spell}");
+        let k = choices::choose_one(g, q, "target", &prompt, &labels)?;
+        if k > 0 {
+            retarget_from(g, id, old, news[k - 1].1);
+        }
+    }
+    Ok(())
 }
 
 /// the spell of `items` the person picks (the only one without asking)
@@ -341,15 +432,6 @@ pub fn commandeer(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<String>> {
     }
     let spell = it.name.clone();
     crate::glog!(g, "    {} gains control of {spell}", g.player(q).name);
-    // "you may choose new targets"
-    let news = new_targets(g, q, id, None);
-    let Some(it) = item(g, id).filter(|_| !news.is_empty()) else { return Ok(None) };
-    let mut labels = vec![format!("keep the target: {}", aim(g, q, it))];
-    labels.extend(news.iter().map(|n| n.0.clone()));
-    let prompt = format!("{COMMANDEER}: you may choose a new target for {spell}");
-    let k = choices::choose_one(g, q, "target", &prompt, &labels)?;
-    if k > 0 {
-        retarget(g, id, news[k - 1].1);
-    }
+    choose_new_targets(g, q, id, COMMANDEER, None)?; // "you may choose new targets"
     Ok(None)
 }

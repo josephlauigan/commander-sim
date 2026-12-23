@@ -30,7 +30,7 @@ use crate::human::{choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::pysum::PySum;
 use crate::satsum::SatSum;
-use crate::state::{CopyExc, Ctx, DataKey, Game, PermData, TurnStamp, Val};
+use crate::state::{CopyExc, Ctx, DataKey, Game, PermData, Step, TurnStamp, Val};
 use crate::sym::{Sym, intern};
 
 // ------------------------------------------------------------------ helpers (shared with rules.rs and rules2.rs)
@@ -1210,8 +1210,10 @@ static TTR: [WalkerAb; 2] = [
     WalkerAb { delta: -3, label: "bounce and draw", val: ttr_minus_val, eff: ttr_minus },
 ];
 
+/// "Each opponent can cast spells only any time they could cast a sorcery"
 fn ttr_lock(g: &Game, src: Src, caster: PlayerId, _c: CardId, _zone: Sym) -> bool {
-    caster == g.perm(src).owner || g.active == Some(caster)
+    caster == g.perm(src).owner
+        || (g.active == Some(caster) && matches!(g.step, Step::Main1 | Step::Main2) && g.stack.is_empty())
 }
 
 fn garruk_untap(g: &mut Game, p: PlayerId, _src: PermId) -> Res {

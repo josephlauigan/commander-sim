@@ -251,7 +251,6 @@ fn dramatic_reversal_normally_untaps_nonlands_only() {
 }
 
 #[test]
-#[ignore = "engine audit: lavinia counters a zero mana spell after it is cast, open"]
 fn lavinia_counters_a_zero_mana_spell_after_it_is_cast() {
     // Oracle no mana spent -> counter (not a prohibition on casting); impls/common.rs:3659.
     let mut g = game();
@@ -858,7 +857,6 @@ fn sylvan_library_does_not_trigger_from_an_upkeep_draw() {
 }
 
 #[test]
-#[ignore = "engine audit: teferi time raveler stops instants during opponents own upkeep, open"]
 fn teferi_time_raveler_stops_instants_during_opponents_own_upkeep() {
     let mut g = game();
     perm(&mut g, Q, "Teferi, Time Raveler");
@@ -1460,7 +1458,6 @@ fn person_chord_can_convoke_with_summoning_sick_creatures() {
 }
 
 #[test]
-#[ignore = "engine audit: person louisoix can target an activated ability, open"]
 fn person_louisoix_can_target_an_activated_ability() {
     let mut g = game();
     let source = perm(&mut g, Q, "Thrasios, Triton Hero");
@@ -1486,7 +1483,6 @@ fn person_flare_of_duplication_copies_a_spell() {
 }
 
 #[test]
-#[ignore = "engine audit: person deflecting swat can target a counterspell, open"]
 fn person_deflecting_swat_can_target_a_counterspell() {
     let mut g = game();
     let spell = on_stack(&mut g, P, "Demonic Tutor", Ctx::default());

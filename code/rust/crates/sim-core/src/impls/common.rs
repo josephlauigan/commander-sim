@@ -3673,15 +3673,15 @@ fn abolisher(g: &Game, src: Src, caster: PlayerId, _c: CardId, _zone: Sym) -> bo
     caster == owner(g, src) || g.active != Some(owner(g, src))
 }
 
-/// Lavinia, Azorius Renegade (Approximate): opponents can't cast noncreature spells above their land count; free
-/// spells (Force of Will) are off
+/// Lavinia, Azorius Renegade: opponents can't cast noncreature spells with mana value greater than their land count
 fn lavinia(g: &Game, src: Src, caster: PlayerId, c: CardId, _zone: Sym) -> bool {
     let d = g.db.get(c);
-    if caster == owner(g, src) || d.creature {
-        return true;
-    }
-    d.cmc as usize <= g.player(caster).lands.len()
-        && !(d.tag(Tag::Free) && !can_pay(g, caster, d.generic, &d.pips, false))
+    caster == owner(g, src) || d.creature || d.cmc as usize <= g.player(caster).lands.len()
+}
+
+/// "Whenever an opponent casts a spell, if no mana was spent to cast it, counter that spell"
+fn lavinia_counter(g: &Game, src: Src, caster: PlayerId, _c: CardId, ctx: &Ctx) -> bool {
+    caster != owner(g, src) && ctx.mana_spent == 0
 }
 
 /// Thalia, Heretic Cathar: creatures your opponents control enter tapped (the `enters_tapped` replacement; their nonbasic
@@ -4142,7 +4142,9 @@ fn register_phase6(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     }
     r.card(db, "Drannith Magistrate")?.can_cast = Some(drannith);
     r.card(db, "Grand Abolisher")?.can_cast = Some(abolisher);
-    r.card(db, "Lavinia, Azorius Renegade")?.can_cast = Some(lavinia);
+    let c = r.card(db, "Lavinia, Azorius Renegade")?;
+    c.can_cast = Some(lavinia);
+    c.cast_counter = Some(lavinia_counter);
     let c = r.card(db, "Thalia, Heretic Cathar")?;
     c.enters_tapped = Some(thalia_hc);
     // staples

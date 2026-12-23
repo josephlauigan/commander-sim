@@ -2165,6 +2165,14 @@ pub struct Pending {
 }
 
 impl Pending {
+    /// its targets are those its tags and modes say, as a spell `cast_card` casts
+    pub fn generic(self, g: &mut Game) -> Self {
+        if let Some(it) = g.stack.iter_mut().find(|x| x.id == self.id) {
+            it.generic = true;
+        }
+        self
+    }
+
     /// the spell is a face of the card `phys`: that card goes where a counter sends it
     pub fn of(mut self, phys: CardId) -> Self {
         self.phys = phys;

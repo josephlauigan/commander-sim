@@ -606,6 +606,7 @@ pub fn cast_counterspell(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Str
 /// the spells on the stack counterspell c could be cast at (newest first)
 pub fn counter_cands(g: &Game, q: PlayerId, c: CardId) -> Vec<&StackItem> {
     let trap = card_name(g, c) == "Mindbreak Trap";
+    let abilities = card_name(g, c) == "Louisoix's Sacrifice"; // counters activated and triggered abilities too
     g.stack
         .iter()
         .rev()
@@ -614,8 +615,10 @@ pub fn counter_cands(g: &Game, q: PlayerId, c: CardId) -> Vec<&StackItem> {
             // other effects still happen. Not an ability or a trigger, nor a spell already countered, which is gone)
             !it.countered
                 && (!trap || stack::trap_exilable(g, it))
-                && it.kind == StackKind::Spell
-                && (stack::counter_ok_item(g, q, c, it) || card_name(g, c) == "Pyroblast")
+                && match it.kind {
+                    StackKind::Spell => stack::counter_ok_item(g, q, c, it) || card_name(g, c) == "Pyroblast",
+                    _ => abilities,
+                }
         })
         .collect()
 }

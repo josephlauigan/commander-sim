@@ -144,7 +144,7 @@ fn pick_taps(g: &Game, p: PlayerId, c: CardId) -> Res<Option<Vec<PermId>>> {
 /// what p may do with c right now: (the way, its label)
 fn ways(g: &Game, p: PlayerId, c: CardId) -> Vec<(Way, String)> {
     let name = cname(g, c);
-    let counter = !super::human::counter_cands(g, p, c).is_empty();
+    let counter = super::human::counter_cands(g, p, c).iter().any(|it| it.kind == StackKind::Spell);
     let mut out: Vec<(Way, &str)> = vec![];
     let mut add = |ok: bool, way: Way, label: &'static str| {
         if ok {
@@ -245,9 +245,11 @@ pub(super) fn usable_in_response(g: &Game, p: PlayerId, c: CardId) -> bool {
     ways(g, p, c).iter().any(|w| match w.0 {
         // a counter way is worth a stop against someone else's spell or ability
         Way::Counter | Way::CounterTap | Way::CounterSpirit => {
-            let theirs = super::human::counter_cands(g, p, c)
-                .iter()
-                .any(|it| it.controller != p && it.card.is_some_and(|s| legal::counter_barred(g, p, c, s).is_none()));
+            let theirs = super::human::counter_cands(g, p, c).iter().any(|it| {
+                it.kind == StackKind::Spell
+                    && it.controller != p
+                    && it.card.is_some_and(|s| legal::counter_barred(g, p, c, s).is_none())
+            });
             theirs && way_paid(g, p, c, w.0)
         }
         Way::CounterAbility => {
@@ -477,8 +479,6 @@ fn spell(
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {name}", g.player(p).name);
-    engine::cast::on_cast(g, p, c)?;
-    crate::impls::card_models3::spell_targeted(g, &ctx)?;
     let (imp, aff) = match ctx.target {
         Some(t) if g.perm(t).owner != p => {
             let v = crate::ai::values::pval_for(g, g.perm(t).owner, t);
@@ -486,13 +486,10 @@ fn spell(
         }
         _ => (2.0, vec![]),
     };
-    let mut item = stack::spell_item(g, p, c, ctx, imp);
-    item.aff = aff;
-    let done = stack::stack_window_item(g, p, item)?;
-    if done.countered {
-        engine::cast::countered_to_zone(g, p, c, "hand", &done.ctx, done.countered_by)?;
-    } else {
-        effect(g, done.controller, &done.ctx)?;
+    // on the stack first, its cast triggers above it (CR 601.2a, 601.2i)
+    let cast = stack::cast_begin(g, p, c, "hand", ctx, imp, aff)?.generic(g);
+    if let Some((who, ctx)) = stack::cast_finish(g, p, cast)? {
+        effect(g, who, &ctx)?;
         g.player_mut(p).gy.push(c);
     }
     engine::life::check_state(g)?;
@@ -699,6 +696,7 @@ fn louisoix(g: &mut Game, p: PlayerId, c: CardId, ability: bool) -> Res<Why> {
         k = i;
     }
     let id = items[k].0;
+    let ability = ability || g.stack.iter().any(|x| x.id == id && x.kind != StackKind::Spell);
     // {U} with the taxes, without the {2}; the {2} or a legendary creature on top
     let (gn, pips) = engine::mana::cost_of(g, p, c);
     let legends: Vec<PermId> = g

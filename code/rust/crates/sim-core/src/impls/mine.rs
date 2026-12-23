@@ -4979,10 +4979,11 @@ fn veyran_protect_swat(g: &mut Game, owner: PlayerId, kind: Sym, actor: PlayerId
             let t = if who == owner {
                 first_max(&alt, |x| pval(g, x))
             } else if crate::human::is_human(g, who) {
-                let labels: Vec<String> = alt.iter().map(|&x| g.perm(x).name.to_string()).collect();
-                let prompt = format!("Deflecting Swat: a new target for {}?", g.db.get(spell).name);
-                crate::human::choices::choose(g, who, "target", &prompt, &labels, Some("keep the target"), None)?
-                    .map(|k| alt[k])
+                // (keeping it comes first, as for Commandeer's new targets)
+                let mut labels = vec!["keep the target".to_string()];
+                labels.extend(alt.iter().map(|&x| g.perm(x).name.to_string()));
+                let prompt = format!("Deflecting Swat: you may choose a new target for {}", g.db.get(spell).name);
+                crate::human::choices::choose_one(g, who, "target", &prompt, &labels)?.checked_sub(1).map(|k| alt[k])
             } else {
                 None
             };

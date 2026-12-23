@@ -249,7 +249,6 @@ fn a_taken_protection_spell_may_be_given_a_new_target() {
 }
 
 #[test]
-#[ignore = "adv3: a Deflecting Swat taken with Commandeer still redirects for the AI that lost it, open"]
 fn a_taken_deflecting_swat_works_for_its_new_controller() {
     let (g, _, own, _, h) = saved_with("Deflecting Swat", TAKE);
     assert_eq!(pool_total(&g, P0), 0, "Commandeer was cast");
@@ -292,7 +291,6 @@ fn a_taken_spell_keeps_its_owner_and_its_card_in_one_zone() {
 }
 
 #[test]
-#[ignore = "adv3: Commandeer and Misdirection change only the first of a spell's several targets, open"]
 fn every_target_of_a_taken_spell_may_be_changed() {
     let mut g = game();
     let mine_ = [perm(&mut g, P0, "Grave Titan"), perm(&mut g, P0, "Sun Titan")];
@@ -455,7 +453,6 @@ fn a_spell_countered_while_its_cast_trigger_waits_does_not_resolve() {
 }
 
 #[test]
-#[ignore = "adv3: a person's modal spell is not on the stack while its cast triggers resolve, open"]
 fn a_persons_modal_spell_is_below_its_cast_trigger() {
     // (P1, asked at every priority: `a_cast_trigger_of_a_persons_modal_spell_waits_above_it` leaves the trigger's out)
     let mut g = game();
@@ -568,7 +565,6 @@ fn a_cast_copy_moves_no_card_however_it_is_answered() {
 }
 
 #[test]
-#[ignore = "adv3: a person gets no priority on a cast copy the AI rates at nothing (Ancestral Recall), open"]
 fn a_person_may_answer_a_cast_copy_of_any_spell() {
     let mut g = game();
     let c = take(&mut g, P1, "Ancestral Recall");
@@ -738,7 +734,6 @@ fn hexproof_stops_opponents_and_shroud_stops_everyone() {
 }
 
 #[test]
-#[ignore = "adv3: apply_removal asks about protection only of a hexproof permanent, open"]
 fn protection_stops_its_controllers_own_spell() {
     assert!(!bounced("Sword of Fire and Ice", P1, false), "protection from blue (CR 702.16b)");
 }

@@ -181,12 +181,15 @@ pub fn apply_removal(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind: &st
     {
         kind = intern(&format!("dmg{}", crate::impls::t3_aurelia::gisela_scale(g, owner, n))); // Gisela
     }
-    // hexproof doesn't stop its controller's own spell (CR 702.11b); shroud and protection still do
-    let own = actor == Some(owner) && {
+    // hexproof doesn't stop its controller's own spell (CR 702.11b); shroud and protection still do (an edict or a wipe
+    // targets nothing)
+    let blocked = if actor == Some(owner) && !matches!(&*kind, "edict" | "wipe") {
         let colors = spell.map(|c| g.db.get(c).colors).unwrap_or_default();
-        !g.perm(m).phased && !crate::engine::values::untargetable_by_its_controller(g, m, colors)
+        g.perm(m).phased || crate::engine::values::untargetable_by_its_controller(g, m, colors)
+    } else {
+        untargetable(g, m)
     };
-    if !g.perm(m).on_bf || (untargetable(g, m) && !own) {
+    if !g.perm(m).on_bf || blocked {
         return Ok(());
     }
     if let Some(a) = actor.filter(|&a| a != owner) {

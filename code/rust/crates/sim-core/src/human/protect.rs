@@ -8,7 +8,7 @@
 //!   ability): the person picks the spell and its new target; the spell then resolves at it.
 //! - **Teferi's Protection**: resolves with the engine's own effect (`zones::teferis_protection`).
 
-use super::{Target, choices, legal, mana};
+use super::{choices, mana};
 use crate::engine::{self, stack};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
@@ -34,6 +34,16 @@ fn targeted(g: &Game) -> Vec<(u32, CardId, PermId)> {
         .filter(|it| !it.countered)
         .filter_map(|it| Some((it.id, it.card?, it.ctx.target?)))
         .filter(|&(_, _, t)| g.perm(t).on_bf)
+        .collect()
+}
+
+/// the stack items with a target (a permanent, a player, a card, a spell): (item id, its card)
+pub(super) fn swat_items(g: &Game) -> Vec<(u32, CardId)> {
+    g.stack
+        .iter()
+        .rev()
+        .filter(|it| !it.countered && !super::redirect::old_targets(&it.ctx).is_empty())
+        .filter_map(|it| Some((it.id, it.card?)))
         .collect()
 }
 
@@ -72,21 +82,24 @@ pub fn not_of_this_world(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Str
 
 /// Deflecting Swat, cast by q in response: None, or why not
 pub fn deflecting_swat(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<String>> {
-    let items = targeted(g);
+    let items = swat_items(g);
     if items.is_empty() {
         return Ok(Some(format!("{SWAT} changes the target of a spell or ability on the stack: there is none.")));
     }
-    let Some(k) = pick_item(g, q, SWAT, &items)? else { return Ok(Some("Cancelled.".into())) };
-    let (id, spell, old) = items[k];
+    let mut k = 0;
+    if items.len() > 1 {
+        let labels: Vec<String> =
+            items.iter().map(|&(id, s)| format!("{}{}", cname(g, s), super::redirect::aimed_text(g, q, id))).collect();
+        let prompt = format!("{SWAT}: which spell or ability?");
+        let Some(i) = choices::choose(g, q, "target", &prompt, &labels, Some("cancel"), None)? else {
+            return Ok(Some("Cancelled.".into()));
+        };
+        k = i;
+    }
+    let (id, spell) = items[k];
     // the new target: one the spell could have targeted (as its caster cast it, a mode of a modal card included), other
-    // than the old one
-    let news: Vec<PermId> = super::redirect::new_targets(g, q, id, None)
-        .into_iter()
-        .filter_map(|(_, n)| match n {
-            super::redirect::New::Target(Target::Perm(m)) if m != old => Some(m),
-            _ => None,
-        })
-        .collect();
+    // than those it has
+    let news = super::redirect::new_targets(g, q, id, None);
     if news.is_empty() {
         return Ok(Some(format!("{} has no other legal target.", cname(g, spell))));
     }
@@ -95,12 +108,12 @@ pub fn deflecting_swat(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Strin
     if let Some(why) = mana::card_cost_problem(g, q, c, gn, pips) {
         return Ok(Some(format!("Can't cast {SWAT}. {why}")));
     }
-    let labels: Vec<String> = news.iter().map(|&m| legal::describe_target(g, q, Target::Perm(m))).collect();
+    let labels: Vec<String> = news.iter().map(|n| n.0.clone()).collect();
     let prompt = format!("{SWAT}: choose a new target for {}", cname(g, spell));
     let Some(j) = choices::choose(g, q, "target", &prompt, &labels, Some("cancel"), None)? else {
         return Ok(Some("Cancelled.".into()));
     };
-    let new = news[j];
+    let new = news[j].1;
     mana::pay_card_from_pool(g, q, c, gn, pips);
     let pl = g.player_mut(q);
     let i = pl.hand.iter().position(|&x| x == c).unwrap();
@@ -116,8 +129,11 @@ pub fn deflecting_swat(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Strin
     if g.stack.iter().any(|x| x.id == id && !x.countered) {
         if who == q {
             // (the old target wherever the spell records it)
-            super::redirect::retarget(g, id, super::redirect::New::Target(Target::Perm(new)));
-            crate::glog!(g, "    {} now targets {}", cname(g, spell), g.perm(new).name);
+            super::redirect::retarget(g, id, new);
+            crate::glog!(g, "    {} now targets {}", cname(g, spell), labels[j]);
+            // "new targets": its others may be changed too
+            let chosen = g.stack.iter().find(|x| x.id == id).and_then(|x| super::redirect::old_targets(&x.ctx).first().copied());
+            super::redirect::choose_new_targets(g, q, id, SWAT, chosen)?;
         } else {
             super::redirect::retarget_by(g, who, id)?; // (taken: the new target is its new controller's choice)
         }
