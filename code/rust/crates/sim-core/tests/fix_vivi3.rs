@@ -215,7 +215,7 @@ fn a_look_ahead_copy_is_not_inside_anything_the_game_is_inside() {
     (g.resolving, g.dsl_depth, g.chatter_depth, g.blink_depth, g.sphinx_depth, g.bond_depth) = (2, 3, 4, 5, 6, 7);
     (g.cur_cast, g.cast_target, g.attach_to) = (Some((c, Ctx::default(), "hand")), Some(m), Some(m));
     (g.pay_for, g.sac_reserved, g.cleared) = (Some(c), Some(m), Some(c));
-    (g.skip_etb, g.last_cast_etb, g.aura_put, g.uro_escaping) = (true, true, true, true);
+    (g.skip_etb, g.last_cast_etb, g.aura_put) = (true, true, true);
     (g.no_fang, g.spent_keep, g.in_rtf, g.noregen) = (true, true, true, true);
     g.entering_spent = 4;
     g.keep_untapped = vec![m];
@@ -251,7 +251,6 @@ fn a_look_ahead_copy_is_not_inside_anything_the_game_is_inside() {
         assert!(!h.skip_etb, "skip_etb");
         assert!(!h.last_cast_etb, "last_cast_etb");
         assert!(!h.aura_put, "aura_put");
-        assert!(!h.uro_escaping, "uro_escaping");
         assert!(!h.no_fang, "no_fang");
         assert!(!h.spent_keep, "spent_keep");
         assert!(!h.in_rtf, "in_rtf");
