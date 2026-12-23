@@ -326,7 +326,13 @@ pub fn wrathful_deal(g: &mut Game, p: PlayerId, n: i32) -> Res {
     let opps: Vec<PlayerId> = g.opps(p).collect();
     let mut faces = crate::engine::choice::target_opps(g, p);
     faces.retain(|&q| !crate::engine::life::prevents_damage(g, q, Some(p)));
-    let lethal: Vec<PlayerId> = faces.iter().copied().filter(|&q| g.player(q).life <= n.saturating_mul(mult)).collect();
+    // (lethal: a player this damage can take out, not one who can't lose)
+    let lethal: Vec<PlayerId> = faces
+        .iter()
+        .copied()
+        .filter(|&q| g.player(q).life <= n.saturating_mul(mult))
+        .filter(|&q| crate::impls::combos::can_kill(g, p, q, crate::impls::combos::Kill::Damage))
+        .collect();
     if let Some(q) = max_by(&lethal, |q| g.player(q).life as f64) {
         crate::glog!(g, "    Wrathful Red Dragon: {} damage to {}", n, g.player(q).name);
         crate::engine::life::lose_life(g, q, n, Some(p), "triggers", None)?;

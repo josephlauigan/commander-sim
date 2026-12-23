@@ -1628,6 +1628,15 @@ pub fn enter(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId> {
     held_triggers_go(g, e.m)
 }
 
+/// `cd` put on p's battlefield with no entry events: what the board would hold, for a question asked of a copy of the
+/// game (`combos::line_threat`)
+pub(crate) fn place_quietly(g: &mut Game, p: PlayerId, cd: CardId) -> Res {
+    if let Made::On(e) = make_entry(g, p, cd, Enter { sick: false, ..Default::default() })? {
+        place_entry(g, &e)?;
+    }
+    Ok(())
+}
+
 /// The seats in APNAP order (CR 101.4): the active player, then each other seat in turn order; every seat in seat order
 /// when no one is active.
 pub fn apnap_players(g: &Game) -> Vec<PlayerId> {

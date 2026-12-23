@@ -355,3 +355,259 @@ fn a_creature_cast_by_card_code_enters_as_a_cast_creature() {
     assert!(sim_core::impls::mine::resto_cast(&mut g, P, m, "test").unwrap(), "the Elves got away");
     assert_eq!(g.player(P).hand.len(), before - 1 + 1, "the Angel left the hand; one draw, for the Elves");
 }
+
+// ------------------------------------------------------------------ D1, D7: every registered line against every hoser
+#[allow(dead_code)]
+#[path = "fix_shared5_table.rs"]
+mod table;
+
+/// every hoser the rating knows (the brief's list); Angel's Grace as already cast this turn
+const HOSERS: [&str; 14] = [
+    "Platinum Angel",
+    "Herald of Eternal Dawn",
+    "Angel's Grace",
+    "Hushbringer",
+    "Elesh Norn, Mother of Machines",
+    "Cursed Totem",
+    "Collector Ouphe",
+    "Karn, the Great Creator",
+    "Solemnity",
+    "Pithing Needle",
+    "Phyrexian Revoker",
+    "Rest in Peace",
+    "Narset, Parter of Veils",
+    "Opposition Agent",
+];
+
+/// the names of the pieces of line i
+fn pieces(i: usize) -> Vec<&'static str> {
+    combos::all()[i].groups.iter().flat_map(|g| g.iter().copied()).collect()
+}
+
+/// row r's board with hoser h on Q's side (`named`: what a Needle or a Revoker names)
+fn hosed(r: &table::Row, h: Option<&str>, named: Option<&str>) -> Game {
+    let mut g = table::build(r);
+    for q in 1..4 {
+        g.player_mut(PlayerId(q)).hand.clear();
+    }
+    let Some(h) = h else { return g };
+    if h == "Angel's Grace" {
+        let st = g.turn_stamp();
+        g.player_mut(Q).flag_turn.insert(sim_core::sym::intern("stax_grace"), st);
+        return g;
+    }
+    let m = perm(&mut g, Q, h);
+    if let Some(n) = named {
+        let c = card(&g, n);
+        g.perm_mut(m).data.set(sim_core::state::DataKey::Imprint, sim_core::state::Val::Card(c));
+    }
+    g
+}
+
+/// the engine would win: the line is offered and, run, takes out an opponent or wins
+fn engine_wins(mut g: Game, i: usize) -> bool {
+    if !combos::ready_to_go(&g, P, i) {
+        return false;
+    }
+    combos::attempt(&mut g, P, i as i64).unwrap();
+    let _ = sim_core::engine::life::check_state(&mut g);
+    g.winner == Some(P) || g.lattice_lock == Some(P) || (1..4).any(|q| !g.player(PlayerId(q)).alive)
+}
+
+/// what the rating says of the line on the same board the engine plays, for each of its pieces p holds (out, in hand or
+/// the commander): (the piece, rated a win of this line)
+fn rated(r: &table::Row, h: Option<&str>, named: Option<&str>, i: usize) -> Vec<(&'static str, bool)> {
+    let g = hosed(r, h, named);
+    let mut v = vec![];
+    for name in pieces(i) {
+        let pl = g.player(P);
+        let out = pl.perms.iter().chain(&pl.lands).filter_map(|&m| g.perm(m).cd);
+        let Some(c) = out.chain(pl.hand.iter().copied()).chain(pl.commanders()).find(|&c| &*g.db.get(c).name == name)
+        else {
+            continue;
+        };
+        let x = if g.db.get(c).xcount > 0 { Some(20) } else { Some(0) };
+        v.push((name, combos::line_threat(&g, P, c, x, i).is_some()));
+    }
+    v
+}
+
+/// The table: for each line's board and each hoser, would the engine win, and does the rating say it can. They must not
+/// disagree: "can't win" only if the engine would not win, and the other way round
+#[test]
+fn every_line_against_every_hoser_is_rated_as_the_engine_plays_it() {
+    let mut bad = vec![];
+    for (n, r) in table::rows().iter().enumerate() {
+        let i = combos::combo_index(r.line).unwrap();
+        if combos::quiet(combos::all()[i]) {
+            println!("row {n:2} | {} ({}) | quiet line: its cards are not rated as pieces", r.line, r.deck);
+            continue;
+        }
+        let mut cases: Vec<(Option<&str>, Option<&str>)> = vec![(None, None)];
+        for h in HOSERS {
+            if h == "Pithing Needle" || h == "Phyrexian Revoker" {
+                let base = table::build(r);
+                let on: Vec<&str> = pieces(i)
+                    .into_iter()
+                    .filter(|&p| base.player(P).perms.iter().any(|&m| &*base.perm(m).name == p))
+                    .collect();
+                cases.extend(on.into_iter().map(|p| (Some(h), Some(p))));
+            } else {
+                cases.push((Some(h), None));
+            }
+        }
+        // the pieces the rating reads with nothing out are the ones compared under each hoser. A piece it does not read
+        // even then (hidden information, or a card that is on this board only for the engine's sake) is printed
+        // a line that takes nobody out at once (Marit Lage still to attack, permanents stolen, an army for the next
+        // combat): the engine's verdict is whether it offers the line
+        let kills = engine_wins(hosed(r, None, None), i);
+        let verdict = |g: Game| if kills { engine_wins(g, i) } else { combos::ready_to_go(&g, P, i) };
+        let (base, base_engine) = (rated(r, None, None, i), verdict(hosed(r, None, None)));
+        let read: Vec<&str> = base.iter().filter(|x| x.1).map(|x| x.0).collect();
+        let unread: Vec<&str> = base.iter().filter(|x| !x.1).map(|x| x.0).collect();
+        println!(
+            "row {n:2} | {} ({}) | nothing out: engine {}{} | rated a win: {} | not read: {}",
+            r.line,
+            r.deck,
+            if base_engine { "wins" } else { "no" },
+            if kills { "" } else { " (offered: no kill at once)" },
+            read.join(", "),
+            unread.join(", ")
+        );
+        assert!(base_engine, "row {n}: the board is not ready with nothing out");
+        for (h, named) in cases.into_iter().skip(1) {
+            let engine = verdict(hosed(r, h, named));
+            let says = rated(r, h, named, i);
+            let off: Vec<&str> = says.iter().filter(|x| read.contains(&x.0) && x.1 != engine).map(|x| x.0).collect();
+            let what = format!(
+                "row {n:2} | {} | {}{} | engine {} | rating {}",
+                r.line,
+                h.unwrap_or("(nothing)"),
+                named.map_or(String::new(), |x| format!(" naming {x}")),
+                if engine { "wins" } else { "no" },
+                match (read.len(), off.len()) {
+                    (0, _) => "reads no piece".to_string(),
+                    (_, 0) => "agrees".to_string(),
+                    _ => format!("disagrees for {}", off.join(", ")),
+                }
+            );
+            println!("{what}");
+            if !off.is_empty() {
+                bad.push(what);
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{} disagreements:\n{}", bad.len(), bad.join("\n"));
+}
+
+// ------------------------------------------------------------------ D4: a counterspell that hits only one part of a line
+/// the decks the check reads: the Tier 6 (cEDH) pool decks and the owned decks
+const CEDH_AND_OWNED: [&str; 15] = [
+    "dack-fayden-white-stax",
+    "kinnan-bonder-mana-combo",
+    "kraum-tymna-blue-breach-midrange",
+    "rograkh-silas-turbo-breach",
+    "rograkh-thrasios-creature-combo",
+    "sisay-legends-toolbox",
+    "arzakon",
+    "captain_sisay",
+    "jin_gitaxias",
+    "lurrus",
+    "mikaeus",
+    "molecule_man",
+    "noctis",
+    "tymna_esior",
+    "zirda",
+];
+
+/// For every two-card line of those decks and every counterspell of theirs that hits only one of its two parts: the part
+/// it can hit is rated a threat its holder answers, both when it completes the line and (a permanent) when it goes first
+#[test]
+fn a_counter_that_hits_one_part_of_a_line_is_used_on_it() {
+    let db = table::build(&table::rows()[0]).db.clone();
+    let mut lists: Vec<(&str, Vec<CardId>)> = vec![];
+    for key in CEDH_AND_OWNED {
+        let g = game_of(&[key, KRAUM], 1);
+        let pl = g.player(P);
+        lists.push((key, pl.deck_names.iter().copied().chain(pl.commanders()).collect()));
+    }
+    let name = |c: CardId| db.get(c).name.to_string();
+    let mut counters: Vec<(CardId, &str)> = vec![];
+    for (key, cards) in &lists {
+        for &c in cards {
+            if db.get(c).tags.str(sim_core::tag::Tag::Ctr).is_some_and(|k| k != "any" && k != "mvx")
+                && !counters.iter().any(|x| x.0 == c)
+            {
+                counters.push((c, key));
+            }
+        }
+    }
+    let mut bad = vec![];
+    let mut rows = 0;
+    for cmb in combos::all() {
+        if cmb.groups.len() != 2 {
+            continue;
+        }
+        for (pkey, cards) in &lists {
+            let part = |k: usize| cards.iter().copied().find(|&c| cmb.groups[k].iter().any(|n| *n == name(c)));
+            let (Some(a), Some(b)) = (part(0), part(1)) else { continue };
+            for &(ctr, qkey) in &counters {
+                let probe = game_of(&[pkey, qkey], 1);
+                let hit = |c: CardId| !db.get(c).land && stack::counter_ok(&probe, ctr, c);
+                let (x, y) = match (hit(a), hit(b)) {
+                    (true, false) => (a, b),
+                    (false, true) => (b, a),
+                    _ => continue,
+                };
+                let board = |y_out: bool| {
+                    let mut g = game_of(&[pkey, qkey], 1);
+                    lands(&mut g, Q, "Command Tower", 6, false);
+                    let held = g.db.id(&name(ctr)).unwrap();
+                    g.player_mut(Q).hand.push(held);
+                    if y_out {
+                        let m = perm(&mut g, P, &name(y));
+                        g.perm_mut(m).sick = false;
+                    }
+                    g
+                };
+                let rate = |mut g: Game| {
+                    let c = g.db.id(&name(x)).unwrap();
+                    let (imp, aff) = cast::spell_imp(&g, P, c, &Ctx::default());
+                    let mut it = stack::spell_item(&mut g, P, c, Ctx::default(), imp);
+                    it.aff = aff;
+                    g.stack.push(it.clone());
+                    stack::imp_seen_by(&g, Q, &it) >= cast::LIKELY_IMP
+                };
+                rows += 1;
+                let completes = db.get(y).perm.then(|| rate(board(true)));
+                let first = db.get(x).perm.then(|| rate(board(false)));
+                let show = |v: Option<bool>| v.map_or("-", |b| if b { "answered" } else { "let through" });
+                let line = format!(
+                    "{} | {pkey} | {} ({qkey}) hits {} only | completing: {} | going first: {}",
+                    cmb.name,
+                    name(ctr),
+                    name(x),
+                    show(completes),
+                    show(first)
+                );
+                println!("{line}");
+                if completes == Some(false) || first == Some(false) {
+                    bad.push(line);
+                }
+            }
+        }
+    }
+    assert!(rows > 0);
+    assert!(bad.is_empty(), "{} let through:\n{}", bad.len(), bad.join("\n"));
+}
+
+/// Ad Nauseam is "very likely to win", like Doomsday, for every tier and no higher (JD, 2026-12-23): a board on which
+/// the drawn cards would finish does not raise it
+#[test]
+fn ad_nauseam_is_rated_very_likely_and_no_higher() {
+    let mut g = game_of(&[KRAUM, SISAY], 1);
+    lands(&mut g, P, "Underground Sea", 8, false);
+    hand(&mut g, P, &["Ad Nauseam", "Thassa's Oracle", "Demonic Consultation"]);
+    let c = g.db.id("Ad Nauseam").unwrap();
+    assert_eq!(cast::spell_imp(&g, P, c, &Ctx::default()).0, cast::LIKELY_IMP);
+}

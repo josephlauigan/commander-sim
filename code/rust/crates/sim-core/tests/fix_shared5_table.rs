@@ -120,10 +120,10 @@ enum Cut {
     Named,
 }
 
-struct Row {
+pub(crate) struct Row {
     /// part of the line's name
-    line: &'static str,
-    deck: &'static str,
+    pub(crate) line: &'static str,
+    pub(crate) deck: &'static str,
     build: fn(&mut Game),
     keep: &'static [Keep],
 }
@@ -139,7 +139,7 @@ impl Row {
     }
 }
 
-fn rows() -> Vec<Row> {
+pub(crate) fn rows() -> Vec<Row> {
     vec![
         row("Kiki-Jiki", KRENKO, |g| ps(g, &["Kiki-Jiki, Mirror Breaker", "Zealous Conscripts"])),
         row("Isochron Scepter", JIN, |g| {
@@ -564,7 +564,7 @@ fn offered(g: &Game, i: usize) -> bool {
     combos::ready_to_go(g, P, i)
 }
 
-fn build(r: &Row) -> Game {
+pub(crate) fn build(r: &Row) -> Game {
     let mut g = four(r.deck);
     (r.build)(&mut g);
     g
