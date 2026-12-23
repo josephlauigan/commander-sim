@@ -9,10 +9,10 @@
 
 use crate::ai;
 use crate::engine::altcost;
-use crate::engine::gycast;
 use crate::engine::cast::discard_worst;
-use crate::engine::cast::{castable, on_cast};
+use crate::engine::cast::{self, castable, on_cast};
 use crate::engine::choice::{AiPick, Spec, TrigChoice};
+use crate::engine::gycast;
 use crate::engine::hooks::run_hook;
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, pay};
@@ -20,8 +20,8 @@ use crate::engine::values::{colors_of, commander_out, has_type, pval};
 use crate::engine::zones::{Enter, Tokens, add_treasure, draw, enter, make_tokens};
 use crate::flow::{Probe, Res, Stop};
 use crate::hooks::{TrigAct, Trigger};
-use crate::impls::gy_casters;
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::impls::gy_casters;
 use crate::satsum::SatSum;
 use crate::state::{Ctx, DataKey, Game, StackItem, StackKind, Val};
 use crate::sym::Sym;
@@ -2214,7 +2214,8 @@ pub fn ai_respond(g: &mut Game, q: PlayerId) -> Res {
     if counter_on_top(g, q).is_none()
         && !hand.iter().any(|&x| g.db.get(x).tag(Tag::Ctr) || &*g.db.get(x).name == "Venser, Shaper Savant")
         && gycast::gy_counters(g, q).is_empty() // --- gycast P2c: a counterspell the graveyard lets q cast
-        && gy_casters::strip_counter(g, q).is_none() // ... or one a Bösium Strip would
+        && gy_casters::strip_counter(g, q).is_none()
+    // ... or one a Bösium Strip would
     {
         return Ok(()); // nothing to respond with
     }
@@ -2331,7 +2332,8 @@ fn answer_with_counter(g: &mut Game, q: PlayerId, c: CardId, only: Option<&str>,
     let pays = gycast::with_now(g, q, ctr, None, |g| {
         let (cg, cp) = counter_cost(g, ctr, Some(c), Some(q));
         can_pay(g, q, cg + 3, &cp, false)
-            || (counter_alt_label(g, q, ctr, Some(c)).is_some() && can_pay(g, q, 3 + altcost::tax(g, q, ctr), "", false))
+            || (counter_alt_label(g, q, ctr, Some(c)).is_some()
+                && can_pay(g, q, 3 + altcost::tax(g, q, ctr), "", false))
     });
     if pays && gycast::with_now(g, q, ctr, None, |g| pick_counter_only(g, q, c, Some(&name))) == Some(ctr) {
         // the Strip's {3} must leave the sources the counterspell's own mana needs (the planner pays a generic cost from the most
@@ -2383,9 +2385,62 @@ fn counter_lands(g: &mut Game, q: PlayerId, ctr: CardId, c: CardId) -> Vec<PermI
 }
 
 /// The importance of `it` as responder q reads it: its own `imp`, which is read from public information and is the same
-/// for every tier (JD, 2026-12-23: opponents of every tier answer Ad Nauseam as any other winning spell).
-pub fn imp_seen_by(_g: &Game, _q: PlayerId, it: &StackItem) -> f64 {
-    it.imp
+/// for every tier (JD, 2026-12-23: opponents of every tier answer Ad Nauseam as any other winning spell), except for a
+/// spell that could take out other players and not q (q can't lose, or is out of its reach): that is still high when it
+/// would leave its controller the likely winner, else what the spell is worth apart from any win.
+pub fn imp_seen_by(g: &Game, q: PlayerId, it: &StackItem) -> f64 {
+    if it.kind == StackKind::Spell
+        && it.controller != q
+        && it.card.is_some_and(|c| crate::impls::combos::last_chance_part(g, q, it.controller, c))
+    {
+        return it.imp.max(cast::WIN_IMP);
+    }
+    let t = threats(g, it);
+    if t.iter().all(|x| x.1.contains(&q)) {
+        return it.imp;
+    }
+    let Some(c) = it.card else { return it.imp };
+    let ordinary = cast::ordinary_imp(g, it.controller, c, &it.ctx);
+    let own = threat_to(g, q, it.controller, &t);
+    if own > 0.0 { own.max(ordinary) } else { ordinary.min(it.imp) }
+}
+
+/// how close the spell `it` comes to taking q out, or to winning the game past q, as the board stands now
+/// (`cast::LIKELY_IMP` or more: stop it); 0 when it does neither
+pub fn danger_to(g: &Game, q: PlayerId, it: &StackItem) -> f64 {
+    threat_to(g, q, it.controller, &threats(g, it))
+}
+
+/// the ways the spell `it` could win or kill: (importance, the opponents it would take out)
+fn threats(g: &Game, it: &StackItem) -> Vec<(f64, Vec<PlayerId>)> {
+    let Some(c) = it.card.filter(|_| it.kind == StackKind::Spell) else { return vec![] };
+    let p = it.controller;
+    let mut v = vec![];
+    let single = crate::ai::pool::win_threat(g, p, c, &it.ctx);
+    if single.0 > 0.0 {
+        v.push(single);
+    }
+    if cast::rated_by_lines(g, p, c, &it.ctx) {
+        v.extend(crate::impls::combos::combo_threats(g, p, c, Some(it.ctx.x)));
+    }
+    v
+}
+
+/// what q reads in `threats` of p's: its own death; or, when others go and nobody but q would be left against p, a very
+/// likely win of p's
+fn threat_to(g: &Game, q: PlayerId, p: PlayerId, threats: &[(f64, Vec<PlayerId>)]) -> f64 {
+    threats
+        .iter()
+        .map(|(v, reach)| {
+            if reach.contains(&q) {
+                *v
+            } else if g.opps(p).all(|o| o == q || !g.player(o).alive || reach.contains(&o)) {
+                v.min(cast::LIKELY_IMP)
+            } else {
+                0.0
+            }
+        })
+        .fold(0.0, f64::max)
 }
 
 /// `StackItem::value_to(q)` with q's reading of the importance (`imp_seen_by`)

@@ -224,13 +224,21 @@ pub(crate) fn outright(g: &Game, p: PlayerId) -> Takes {
 /// an attack that grows without bound, with a combat still to come: `one_swing`, one attack step with any number of
 /// creatures (an attack limit stops it); else any number of combats
 pub(crate) fn attacked(g: &Game, p: PlayerId, one_swing: bool) -> Takes {
-    if g.active != Some(p) || !matches!(g.step, Step::Start | Step::Main1) || chasm(g, p) {
+    if g.active != Some(p) || !matches!(g.step, Step::Start | Step::Main1) {
         return Takes::none();
     }
-    Takes::life(opps_where(g, p, |q| {
-        let (tax, cap) = crate::engine::combat::attack_restrictions(g, p, q);
-        tax == 0 && cap.is_none_or(|n| !one_swing && n > 0) && !chasm(g, q) && can_kill(g, p, q, Kill::Damage)
-    }))
+    Takes::life(opps_where(g, p, |q| attackable(g, p, q, one_swing)))
+}
+
+/// could such an attack take q out, at whatever time it comes (no attack tax or limit against it, no Glacial Chasm
+/// on either side, damage still counts)
+pub(crate) fn attackable(g: &Game, p: PlayerId, q: PlayerId, one_swing: bool) -> bool {
+    let (tax, cap) = crate::engine::combat::attack_restrictions(g, p, q);
+    tax == 0
+        && cap.is_none_or(|n| !one_swing && n > 0)
+        && !chasm(g, p)
+        && !chasm(g, q)
+        && can_kill(g, p, q, Kill::Damage)
 }
 
 /// an attack with creatures that are pumped and hasted as large as the mana allows, any attack tax paid with it: an

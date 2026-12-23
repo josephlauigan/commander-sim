@@ -13,7 +13,7 @@ use crate::ai::brain::{open_mana, prob_holding};
 use crate::cards::Types;
 use crate::engine::cast::{LIKELY_IMP, WIN_IMP, castable};
 use crate::engine::mana::{can_pay, can_pay_spell, pay_spell};
-use crate::engine::stack::free_counter;
+use crate::engine::stack::{self, free_counter};
 use crate::engine::values::commander_out;
 use crate::flow::Res;
 use crate::ids::{CardId, PlayerId};
@@ -134,11 +134,11 @@ pub fn counter_verdict(g: &Game, q: PlayerId, top: &StackItem, val: f64, thr: f6
     }
     let ctrl = top.controller;
     // a spell that wins, or very likely wins, from what the table can see
-    if top.imp >= WIN_IMP || top.card.is_some_and(|c| crate::ai::pool::win_danger(g, ctrl, c, &top.ctx) >= LIKELY_IMP) {
+    if stack::imp_seen_by(g, q, top) >= WIN_IMP || stack::danger_to(g, q, top) >= LIKELY_IMP {
         return Verdict::Counter;
     }
     // a spell that protects one: the caster has a winning spell, or Thassa's Oracle's trigger, waiting on the stack
-    if winning_item_waits(g, ctrl, top) {
+    if winning_item_waits(g, q, top) {
         return Verdict::Counter;
     }
     // a piece of one of the caster's lines (quiet Tier 6 lines too: Godo, Kinnan, Dack): the closer it takes the line,
@@ -174,16 +174,41 @@ pub fn counter_verdict(g: &Game, q: PlayerId, top: &StackItem, val: f64, thr: f6
     }
 }
 
-/// does `ctrl` have something that wins on the stack under `top`: an uncountered spell of importance `LIKELY_IMP` or
-/// more, or Thassa's Oracle's enters trigger
-fn winning_item_waits(g: &Game, ctrl: PlayerId, top: &StackItem) -> bool {
-    g.stack.iter().any(|it| {
+/// does the caster of `top` have something that wins on the stack under it, as q reads it: an uncountered spell that
+/// wins (`LIKELY_IMP` or more), or Thassa's Oracle (the spell or its enters trigger) that wins as things stand or whose
+/// library a spell above it empties
+fn winning_item_waits(g: &Game, q: PlayerId, top: &StackItem) -> bool {
+    let ctrl = top.controller;
+    g.stack.iter().enumerate().any(|(i, it)| {
         it.controller == ctrl
             && !it.countered
             && it.card != top.card
-            && (it.kind == StackKind::Spell && it.imp >= LIKELY_IMP
-                || it.card.is_some_and(|c| &*g.db.get(c).name == "Thassa's Oracle"))
+            && (it.kind == StackKind::Spell
+                && stack::imp_seen_by(g, q, it).max(stack::danger_to(g, q, it)) >= LIKELY_IMP
+                || it.card.is_some_and(|c| &*g.db.get(c).name == "Thassa's Oracle") && oracle_wins(g, i))
     })
+}
+
+/// would the Thassa's Oracle at `g.stack[i]` (the spell or its trigger) win: devotion as it stands covers the library,
+/// or a spell above it takes the library down that far
+fn oracle_wins(g: &Game, i: usize) -> bool {
+    let it = &g.stack[i];
+    let p = it.controller;
+    // the spell still has its own {U}{U} to bring; the trigger's Oracle is on the battlefield already
+    let bring = if it.kind == StackKind::Spell { 2 } else { 0 };
+    let devotion = crate::impls::rules2::devotion(g, p, 'U') + bring;
+    let lib = g.player(p).library.len();
+    crate::ai::prereq::etb_fires(g, p)
+        && (lib <= devotion
+            || g.stack[i + 1..].iter().any(|x| {
+                x.controller == p
+                    && !x.countered
+                    && x.card.is_some_and(|c| {
+                        matches!(&*g.db.get(c).name, "Demonic Consultation" | "Tainted Pact")
+                            || x.kind == StackKind::Spell
+                                && lib.saturating_sub(crate::ai::prereq::draws_of(g, c) as usize) <= devotion
+                    })
+            }))
 }
 
 /// is `c` a protection spell we use before going for a win, and for whom

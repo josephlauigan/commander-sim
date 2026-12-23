@@ -133,7 +133,6 @@ fn zone_of(g: &Game, c: CardId) -> Vec<String> {
 // ------------------------------------------------------------------ 1. winning spells and the table's answers
 /// a win that kills the players one by one still kills the ones without a Platinum Angel: they must answer it
 #[test]
-#[ignore = "adv4: one Platinum Angel hides a lethal spell from the other players, open"]
 fn a_lethal_spell_is_a_win_for_the_player_it_kills_beside_a_platinum_angel() {
     let mut wrong = vec![];
     for (name, x, mine) in [
@@ -193,7 +192,6 @@ fn line_wins(line: &str, bf: &[&str], inhand: &[&str], hoser: &str, answer: Opti
 
 /// a line the engine still executes through the hoser must be answered like any winning line (or not be executed)
 #[test]
-#[ignore = "adv4: the table lets a line resolve that the engine wins through the hoser, open"]
 fn a_line_that_wins_through_a_hoser_is_answered_with_the_counterspell_in_hand() {
     let mut wrong = vec![];
     for (line, bf, inhand, hoser) in [
@@ -223,7 +221,6 @@ fn a_line_that_wins_through_a_hoser_is_answered_with_the_counterspell_in_hand() 
 
 /// Platinum Angel: "You can't lose the game and your opponents can't win the game"
 #[test]
-#[ignore = "adv4: combo wins ignore Platinum Angel, open"]
 fn no_combo_wins_past_a_platinum_angel() {
     let mut wrong = vec![];
     for (line, bf, inhand) in [
@@ -242,7 +239,6 @@ fn no_combo_wins_past_a_platinum_angel() {
 
 /// the same for single winning cards, no combo code: an Oracle with an empty library, a Maniac's draw
 #[test]
-#[ignore = "adv4: alternate wins ignore Platinum Angel, open"]
 fn no_winning_card_wins_past_a_platinum_angel() {
     let mut wrong = vec![];
     for name in ["Thassa's Oracle", "Jace, Wielder of Mysteries", "Laboratory Maniac"] {
@@ -266,7 +262,6 @@ fn no_winning_card_wins_past_a_platinum_angel() {
 /// an answer that can hit only the Oracle (Red Elemental Blast) is spent on it: the black exile spell that follows wins
 /// and the Blast cannot touch it. The deck across the table is known to play the line
 #[test]
-#[ignore = "adv4: an answer that can hit only the Oracle waits for the exile spell, open"]
 fn a_blast_that_can_only_hit_the_oracle_is_cast_at_it() {
     let mut wrong = vec![];
     for (resp, blast, land) in [
@@ -421,7 +416,6 @@ fn every_tier_answers_every_winning_spell() {
 
 /// a full-library Oracle is no win: a cantrip above it is worth no more counters than the same cantrip alone
 #[test]
-#[ignore = "adv4: any Oracle on the stack makes every spell above it a win, open"]
 fn a_harmless_oracle_on_the_stack_makes_nothing_above_it_a_winning_spell() {
     let spent = |oracle: bool| {
         let mut n = 0;

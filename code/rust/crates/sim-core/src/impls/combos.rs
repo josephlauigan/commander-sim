@@ -1549,19 +1549,116 @@ pub fn combo_imp_seen(g: &Game, p: PlayerId, c: CardId) -> f64 {
 
 /// `combo_imp_seen` of a spell being cast with this X (None: not known, taken as enough)
 pub(crate) fn combo_imp_cast(g: &Game, p: PlayerId, c: CardId, x: Option<i32>) -> f64 {
-    let name = name_of(g, c);
-    if !is_piece_name(name) {
-        return 0.0;
+    combo_threats(g, p, c, x).iter().map(|x| x.0).fold(0.0, f64::max)
+}
+
+/// how a line takes the opponents out, for the counter rating. The engine's own `Combo::takes` reads the board as it
+/// stands, which a piece being cast is not on yet
+#[derive(Clone, Copy)]
+enum KillBy {
+    /// "you win the game": every opponent at once, or nobody
+    Win,
+    /// attacks: one attack step (`one_swing`), or any number of combats
+    Attack { one_swing: bool },
+    /// damage aimed at one player at a time
+    Ping,
+    /// life loss
+    Drain,
+    /// emptied libraries
+    Mill,
+}
+
+/// the lines whose kill is one way only; every other line (a mana or draw loop with a finisher) can take anyone who can
+/// lose
+const KILL_BY: &[(&str, KillBy)] = {
+    use KillBy::{Attack, Drain, Mill, Ping, Win};
+    const ONE: KillBy = Attack { one_swing: true };
+    const MANY: KillBy = Attack { one_swing: false };
+    &[
+        ("Thassa's Oracle + Demonic Consultation / Tainted Pact", Win),
+        ("Underworld Breach + Lion's Eye Diamond + Brain Freeze (Thassa's Oracle finish)", Win),
+        ("Ad Nauseam into a win", Win),
+        ("Doomsday + Thassa's Oracle", Win),
+        ("Doctor Doom + Demonic Consultation / Tainted Pact", Win),
+        ("Doctor Doom + Necropotence", Win),
+        ("Kiki-Jiki + Zealous Conscripts / Felidar / Resto", ONE),
+        ("Dualcaster Mage + a copy spell", ONE),
+        ("Umbral Mantle + a big mana Elf + Ezuri", ONE),
+        ("Krenko + Umbral Mantle / Staff of Domination + Ashnod's Altar / Mana Echoes", ONE),
+        ("Kinnan + Basalt Monolith + Thrasios (draw the deck)", ONE),
+        ("Kinnan + Basalt Monolith + Mirage Mirror ({U}{G} outlet)", ONE),
+        ("Dark Depths + Thespian's Stage", MANY),
+        ("Helm of the Host + Combat Celebrant", MANY),
+        ("Rionya, Fire Dancer + Combat Celebrant", MANY),
+        ("Godo + Helm of the Host (Hammer of Nazahn out)", MANY),
+        ("Godo + Helm of the Host (Brass Squire attaches)", MANY),
+        ("Godo + Helm of the Host (Magnetic Theft attaches)", MANY),
+        ("Godo + Helm of the Host (equip {5})", MANY),
+        ("Godo + Peter Parker's Camera copies the enter trigger", MANY),
+        ("Godo + Hammer first, then a copy spell on Godo", MANY),
+        ("Godo + Hammer first, then Cursed Mirror / Sculpting Steel as Godo", MANY),
+        ("Godo + Hammer first, then Jaxis copies Godo", MANY),
+        ("Goblin Welder + Goblin Engineer, then Godo", MANY),
+        ("Godo already out, Hammer out: Cursed Mirror / Sculpting Steel as a second Godo", MANY),
+        ("Godo already out, Hammer out: Jaxis blitzes a copy of Godo", MANY),
+        ("Godo already out, Hammer out: a token copy spell on Godo", MANY),
+        ("Godo + Basalt Monolith + a copied Kinnan", MANY),
+        ("Heliod, Sun-Crowned + Walking Ballista", Ping),
+        ("Heliod, Sun-Crowned + Triskelion", Ping),
+        ("Mikaeus + Triskelion", Ping),
+        ("Wrathful Red Dragon + Blasphemous Act", Ping),
+        ("Bolas's Citadel + Sensei's Divining Top + Aetherflux Reservoir", Ping),
+        ("Sanguine Bond + Exquisite Blood", Drain),
+        (
+            "Vito / Enduring Tenacity / Sanguine Bond / Marauding Blight-Priest + Exquisite Blood / Bloodthirsty Conqueror",
+            Drain,
+        ),
+        ("Preston + Felidar Guardian + Radiant Solar (flicker spell)", Drain),
+        ("Preston + Felidar Guardian + Radiant Solar (loop running)", Drain),
+        ("Dack Fayden: the first flip wins the turn (35 piles)", Drain),
+        ("Nim Deathmantle + Ashnod's Altar + Marionette Apprentice", Drain),
+        ("Underworld Breach + Lion's Eye Diamond + Brain Freeze (at the table)", Mill),
+        ("Scion as Prismari + Underworld Breach + Manamorphose + Brain Freeze (at the table)", Mill),
+    ]
+};
+
+/// the line names `KILL_BY` sorts (a test checks each is a line)
+#[doc(hidden)]
+pub fn kill_by_names() -> impl Iterator<Item = &'static str> {
+    KILL_BY.iter().map(|x| x.0)
+}
+
+/// the opponents line `cmb` could take out, whatever of it is in place
+fn line_reach(g: &Game, p: PlayerId, cmb: &Combo) -> Vec<PlayerId> {
+    // the Karn + Lattice line locks the whole table; it takes nobody out, and no hoser of a kill stops it
+    if cmb.takes.is_none() {
+        return g.opps(p).filter(|&q| g.player(q).alive).collect();
     }
-    let mut best: f64 = 0.0;
+    let who = |f: &dyn Fn(PlayerId) -> bool| check::opps_where(g, p, f);
+    match KILL_BY.iter().find(|x| x.0 == cmb.name).map(|x| x.1) {
+        Some(KillBy::Win) => check::outright(g, p).who,
+        Some(KillBy::Attack { one_swing }) => who(&|q| check::attackable(g, p, q, one_swing)),
+        Some(KillBy::Ping) => check::pinged(g, p).who,
+        Some(KillBy::Drain) => who(&|q| can_kill(g, p, q, Kill::LifeLoss)),
+        Some(KillBy::Mill) => check::milled(g, p).who,
+        None => who(&|q| check::can_lose(g, q)),
+    }
+}
+
+/// the lines spell c is a piece of, as the table rates them: (importance, the opponents it would take out). Only lines
+/// that could take someone out
+pub(crate) fn combo_threats(g: &Game, p: PlayerId, c: CardId, x: Option<i32>) -> Vec<(f64, Vec<PlayerId>)> {
+    let name = name_of(g, c);
+    let mut v = vec![];
+    if !is_piece_name(name) {
+        return v;
+    }
     for (i, cmb) in all().iter().enumerate() {
         if quiet(cmb) || !cmb.groups.iter().any(|grp| grp.contains(&name)) {
             continue;
         }
         let heliod = cmb.groups.iter().any(|grp| grp.contains(&"Heliod, Sun-Crowned"));
-        // the Karn + Lattice line locks the table; it does not win by itself
-        let locks = cmb.groups.iter().any(|grp| grp.contains(&"Mycosynth Lattice"));
-        if !locks && !prereq::may_win(g, p) || !cast_piece_works(g, p, c, x, heliod) {
+        if !cast_piece_works(g, p, c, x, heliod) {
             continue;
         }
         let others = || cmb.groups.iter().copied().filter(|grp| !grp.contains(&name));
@@ -1569,20 +1666,63 @@ pub(crate) fn combo_imp_cast(g: &Game, p: PlayerId, c: CardId, x: Option<i32>) -
         if others().any(|grp| grp.iter().all(|n| !piece_works(g, p, n, heliod))) {
             continue;
         }
-        if others().all(|grp| grp.iter().any(|n| piece_in_place(g, p, n, heliod))) {
+        let imp = if others().all(|grp| grp.iter().any(|n| piece_in_place(g, p, n, heliod))) {
             // Heliod's lifelink costs {1}{W}: without it now (and no lifelink already), the win waits a turn
             if heliod && !heliod_lifelink(g, p) {
-                best = best.max(crate::engine::cast::LIKELY_IMP);
+                crate::engine::cast::LIKELY_IMP
+            } else {
+                crate::engine::cast::WIN_IMP
+            }
+        } else {
+            let hidden = others().filter(|grp| !visible_piece(g, p, grp)).count();
+            if !(hidden == 0 || (hidden == 1 && deck_combos(g, p).contains(&i))) {
                 continue;
             }
-            return crate::engine::cast::WIN_IMP;
-        }
-        let hidden = others().filter(|grp| !visible_piece(g, p, grp)).count();
-        if hidden == 0 || (hidden == 1 && deck_combos(g, p).contains(&i)) {
-            best = best.max(7.0);
+            7.0
+        };
+        let reach = line_reach(g, p, cmb);
+        if !reach.is_empty() {
+            v.push((imp, reach));
         }
     }
-    best
+    v
+}
+
+/// is spell c of p's the part of a two-card line of p's deck that q can stop now but not later: c waits on the
+/// battlefield for the other part, which is not there yet, and a counterspell q could cast at c now can counter none of
+/// the cards that would be the other part (a Red Elemental Blast at the Oracle, whose exile spell is black)
+pub(crate) fn last_chance_part(g: &Game, q: PlayerId, p: PlayerId, c: CardId) -> bool {
+    let name = name_of(g, c);
+    if !g.db.get(c).perm || !is_piece_name(name) {
+        return false;
+    }
+    let held = g.player(q).hand.iter().copied();
+    let mine: Vec<CardId> = held
+        .chain(crate::engine::gycast::gy_counters(g, q).into_iter().map(|x| x.0))
+        .filter(|&x| g.db.get(x).tag(Tag::Ctr) && crate::engine::stack::counter_ok(g, x, c))
+        .filter(|&x| crate::engine::stack::pick_counter_only(g, q, c, Some(name_of(g, x))).is_some())
+        .collect();
+    if mine.is_empty() {
+        return false;
+    }
+    deck_combos(g, p).iter().any(|&i| {
+        let cmb = all()[i];
+        if quiet(cmb) || cmb.groups.len() != 2 || !cmb.groups.iter().any(|grp| grp.contains(&name)) {
+            return false;
+        }
+        let Some(other) = cmb.groups.iter().find(|grp| !grp.contains(&name)) else { return false };
+        if other.iter().any(|n| piece_in_place(g, p, n, false)) {
+            return false; // c completes the line: it is rated as the win it is
+        }
+        let pl = g.player(p);
+        let partners: Vec<CardId> =
+            pl.deck_names.iter().copied().chain(pl.commanders()).filter(|&x| other.contains(&name_of(g, x))).collect();
+        !partners.is_empty()
+            && !partners.iter().any(|&x| g.db.get(x).land)
+            && cast_piece_works(g, p, c, None, false)
+            && !line_reach(g, p, cmb).is_empty()
+            && mine.iter().any(|&ctr| !partners.iter().any(|&x| crate::engine::stack::counter_ok(g, ctr, x)))
+    })
 }
 
 /// Pieces whose part is an enters trigger (their own, or a copy's): nothing under Elesh Norn or Hushbringer

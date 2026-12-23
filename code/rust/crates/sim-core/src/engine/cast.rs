@@ -1035,22 +1035,41 @@ pub const LIKELY_IMP: f64 = 8.0;
 /// very likely wins (`ai::pool::win_danger`). Only public information is read: the opponents answer by this number.
 pub fn spell_imp(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> (f64, Vec<(PlayerId, f64)>) {
     let (v, mut aff) = base_imp(g, p, c, ctx);
-    let danger = crate::ai::pool::win_danger(g, p, c, ctx);
-    if danger >= WIN_IMP {
+    let (danger, reach) = crate::ai::pool::win_threat(g, p, c, ctx);
+    if danger >= WIN_IMP && g.opps(p).all(|q| !g.player(q).alive || reach.contains(&q)) {
         aff.clear();
     } else {
-        aff.iter_mut().for_each(|x| x.1 = x.1.max(danger));
+        aff.iter_mut().filter(|x| reach.contains(&x.0)).for_each(|x| x.1 = x.1.max(danger));
     }
     (v.max(danger), aff)
 }
 
 fn base_imp(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> (f64, Vec<(PlayerId, f64)>) {
+    tagged_imp(g, p, c, ctx).unwrap_or_else(|| {
+        let line = crate::impls::combos::combo_imp_cast(g, p, c, Some(ctx.x));
+        (line.max(ai::spell_importance(g, p, c)), vec![])
+    })
+}
+
+/// is spell c rated by the combo lines it is a piece of (nothing about its target, tags or its being a commander
+/// decides its importance first)
+pub(crate) fn rated_by_lines(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> bool {
+    tagged_imp(g, p, c, ctx).is_none()
+}
+
+/// the importance of spell c apart from any way it could win: what a player it would not take out reads
+pub(crate) fn ordinary_imp(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> f64 {
+    tagged_imp(g, p, c, ctx).map_or_else(|| ai::spell_importance(g, p, c), |x| x.0)
+}
+
+/// the importance of a spell decided by its target, its kind, its tags or its being a commander; None: none of those
+fn tagged_imp(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Option<(f64, Vec<(PlayerId, f64)>)> {
     let d = g.db.get(c);
     let t = &d.tags;
     if let Some(tg) = ctx.target
         && crate::impls::common::cast_target_spec(g, c).is_none()
     {
-        return (0.0, vec![(g.perm(tg).owner, pval(g, tg))]);
+        return Some((0.0, vec![(g.perm(tg).owner, pval(g, tg))]));
     }
     // (an Aura that is cast with its host as a target, Power Artifact, keeps the importance it has with no target: the
     // importance of a spell that aims at a permanent is that permanent's, which it is not)
@@ -1068,10 +1087,10 @@ fn base_imp(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> (f64, Vec<(PlayerId,
                 (q, 0.8 * v)
             })
             .collect();
-        return (0.0, aff);
+        return Some((0.0, aff));
     }
     if ctx.rean_target.is_some() {
-        return (ctx.rean_value, vec![]);
+        return Some((ctx.rean_value, vec![]));
     }
     let key = g.player(p).key;
     if g.player(p).is_commander(c) {
@@ -1080,24 +1099,24 @@ fn base_imp(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> (f64, Vec<(PlayerId,
             "yshtola" | "omnath" | "sheoldred" | "cloud" => 7.0,
             _ => CMD_IMP,
         };
-        return (v, vec![]);
+        return Some((v, vec![]));
     }
     let pair = |other: Tag| if has(g, p, other) { 9.0 } else { 4.0 };
     if t.has(Tag::Vkitten) {
-        return (pair(Tag::Vfire), vec![]);
+        return Some((pair(Tag::Vfire), vec![]));
     }
     if t.has(Tag::Vfire) {
-        return (pair(Tag::Vkitten), vec![]);
+        return Some((pair(Tag::Vkitten), vec![]));
     }
     if t.has(Tag::Sword) {
-        return (pair(Tag::Assault), vec![]);
+        return Some((pair(Tag::Assault), vec![]));
     }
     if t.has(Tag::Assault) {
-        return (pair(Tag::Sword), vec![]);
+        return Some((pair(Tag::Sword), vec![]));
     }
     if t.has(Tag::Skate) {
         let big = army_of(g, p).is_some_and(|a| g.perm(a).plus >= 6);
-        return (if big { 7.0 } else { 3.0 }, vec![]);
+        return Some((if big { 7.0 } else { 3.0 }, vec![]));
     }
     for (k, v) in [
         (Tag::Aether, 6.0),
@@ -1115,13 +1134,13 @@ fn base_imp(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> (f64, Vec<(PlayerId,
         (Tag::Panoptic, 5.0),
     ] {
         if t.has(k) {
-            return (v, vec![]);
+            return Some((v, vec![]));
         }
     }
     if t.has(Tag::Tokx) && ctx.x >= 4 {
-        return (5.0, vec![]);
+        return Some((5.0, vec![]));
     }
-    (crate::impls::combos::combo_imp_cast(g, p, c, Some(ctx.x)).max(ai::spell_importance(g, p, c)), vec![])
+    None
 }
 
 /// importance of an outside deck's commander spell (counter decisions)
@@ -1412,13 +1431,11 @@ pub fn flashback_grant(g: &mut Game, p: PlayerId) -> Res {
         .copied()
         .filter(|&x| {
             let d = g.db.get(x);
-            (d.instant || d.sorcery)
-                && ![Tag::Ctr, Tag::Fbgrant, Tag::Rem, Tag::Wipe].iter().any(|&k| d.tag(k))
-                && {
-                    // the card's mana cost as the base of the pipeline (601.2f: taxes, Emet-Selch's reduction)
-                    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, x, d.generic, &d.pips);
-                    can_pay_spell(g, p, x, gn, &pips, false)
-                }
+            (d.instant || d.sorcery) && ![Tag::Ctr, Tag::Fbgrant, Tag::Rem, Tag::Wipe].iter().any(|&k| d.tag(k)) && {
+                // the card's mana cost as the base of the pipeline (601.2f: taxes, Emet-Selch's reduction)
+                let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, x, d.generic, &d.pips);
+                can_pay_spell(g, p, x, gn, &pips, false)
+            }
         })
         .collect();
     let Some(x) = max_by(&cs, |c| {

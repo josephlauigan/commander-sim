@@ -588,13 +588,20 @@ pub fn spell_importance(g: &Game, p: PlayerId, c: CardId) -> f64 {
 /// what is in a hand or a library). `WIN_IMP`: it wins as it resolves. `LIKELY_IMP`: it very likely wins from what is
 /// visible. 0: neither, or the win cannot happen as the board stands (`ai::prereq`); the spell keeps its ordinary value.
 pub fn win_danger(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> f64 {
-    let danger = if_nothing_stops_the_win(g, p, c, ctx);
-    // no one wins past Platinum Angel or an Angel's Grace of an opponent's. Asked only of a card that could win: it
-    // reads the whole table, and most spells are none
-    if danger > 0.0 && !prereq::may_win(g, p) { 0.0 } else { danger }
+    win_threat(g, p, c, ctx).0
 }
 
-fn if_nothing_stops_the_win(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> f64 {
+/// `win_danger` with the opponents it would take out: a "win the game" takes all of them or, past a Platinum Angel or an
+/// Angel's Grace of an opponent's, none; damage, life loss and mill take those they can reach who can lose. (0, none)
+/// when it takes out nobody
+pub(crate) fn win_threat(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> (f64, Vec<PlayerId>) {
+    let (danger, reach) = if_nothing_stops_the_win(g, p, c, ctx);
+    if danger > 0.0 && !reach.is_empty() { (danger, reach) } else { (0.0, vec![]) }
+}
+
+fn if_nothing_stops_the_win(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> (f64, Vec<PlayerId>) {
+    use crate::impls::combos::{Kill, can_kill, targets};
+    use crate::impls::line_check as check;
     let d = g.db.get(c);
     let pl = g.player(p);
     let lib = pl.library.len();
@@ -605,24 +612,29 @@ fn if_nothing_stops_the_win(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> f64 
     let led = "Lion's Eye Diamond";
     let locked = || g.db.id(led).is_some_and(|c| crate::impls::rules::card_ability_locked(g, p, c));
     let diamond = || visible(led) && !stopped(g, led) && !locked();
-    let escapes = || crate::impls::line_check::graveyard_works(g, p);
+    let escapes = || check::graveyard_works(g, p);
     // copies the storm count gives a spell being cast (this cast is already counted)
     let storm = || (g.players.iter().map(|q| casts_this_turn(g, q.id)).sum::<i32>() - 1).max(0);
-    let win_if = |yes: bool| if yes { WIN_IMP } else { 0.0 };
+    let who = |f: &dyn Fn(PlayerId) -> bool| check::opps_where(g, p, f);
+    let can_lose = || who(&|q| check::can_lose(g, q));
+    let outright = || check::outright(g, p).who;
+    let win_if = |yes: bool| if yes { (WIN_IMP, outright()) } else { (0.0, vec![]) };
+    let kills = |reach: Vec<PlayerId>| (WIN_IMP, reach);
     let wins = match &*d.name {
         // its trigger looks at as many cards as p's devotion to blue, its own {U}{U} included
         "Thassa's Oracle" => win_if(prereq::etb_fires(g, p) && crate::impls::rules2::devotion(g, p, 'U') + 2 >= lib),
-        "Laboratory Maniac" if lib == 0 => prereq::draw_win(g, p),
+        "Laboratory Maniac" if lib == 0 => (prereq::draw_win(g, p), outright()),
         // +1: target player (p) mills two, then p draws a card
         "Jace, Wielder of Mysteries" if lib <= 2 => {
             let now = !stopped(g, &d.name) && g.active == Some(p) && prereq::draw_cap(g, p, 1) > 0;
-            if now {
+            let v = if now {
                 WIN_IMP
             } else if prereq::draw_step_ahead(g, p) {
                 LIKELY_IMP
             } else {
                 0.0
-            }
+            };
+            (v, outright())
         }
         // they empty the library: a win with the draw already replaced or a Doom ready, with the Oracle's trigger still
         // to come, or with a Laboratory Maniac and a draw
@@ -631,43 +643,60 @@ fn if_nothing_stops_the_win(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> f64 
                 || crate::impls::library_out::doom_ready(g, p).is_some()
                 || prereq::oracle_pending(g, p)
             {
-                WIN_IMP
+                win_if(true)
             } else if labman {
-                prereq::draw_win(g, p)
+                (prereq::draw_win(g, p), outright())
             } else {
-                0.0
+                (0.0, vec![])
             }
         }
-        "Grapeshot" => win_if(storm() + 1 >= g.opps(p).map(|q| g.player(q).life.max(0)).sum::<i32>()),
+        // the copies are divided among the players as their controller likes
+        "Grapeshot" => {
+            kills(who(&|q| targets(g, p, q) && can_kill(g, p, q, Kill::Damage) && g.player(q).life <= storm() + 1))
+        }
         // each opponent can spare as many nonland permanents and cards as they have
-        "Torment of Hailfire" => win_if(g.opps(p).all(|q| {
+        "Torment of Hailfire" => kills(who(&|q| {
             let o = g.player(q);
             let spare = (o.perms.len() + o.hand.len()) as i32;
-            o.life <= 3 * (ctx.x - spare).max(0)
+            can_kill(g, p, q, Kill::LifeLoss) && o.life <= 3 * (ctx.x - spare).max(0)
         })),
         _ => win_if(labman && prereq::draw_cap(g, p, prereq::draws_of(g, c)) > lib as u32),
     };
-    if wins > 0.0 {
+    if wins.0 > 0.0 && !wins.1.is_empty() {
         return wins;
     }
     let likely = match &*d.name {
         // it halves their life (rounded up) and searches: not at 1 life, not into an Opposition Agent
-        "Doomsday" => (pl.life >= 2 || crate::impls::t0_giada::cant_lose(g, p)) && !prereq::search_stolen(g, p),
-        "Final Fortune" | "Last Chance" | "Chance for Glory" | "Temporal Mastery" | "Temporal Trespass" => true,
-        "Ad Nauseam" => lib > 0,
-        "Intuition" => crate::impls::t6_plans::is_t6(g, p) && lib > 0 && !prereq::search_stolen(g, p),
-        "Finale of Devastation" => ctx.x >= 10 && prereq::finale_has_creatures(g, p),
-        "Brain Freeze" => {
-            storm() + 1 >= g.opps(p).map(|q| (g.player(q).library.len() as i32 + 2) / 3).sum::<i32>()
-                || escapes() && visible("Underworld Breach") && diamond()
+        "Doomsday" if (pl.life >= 2 || crate::impls::t0_giada::cant_lose(g, p)) && !prereq::search_stolen(g, p) => {
+            outright()
         }
-        "Lion's Eye Diamond" => escapes() && visible("Underworld Breach") && visible("Brain Freeze"),
+        "Final Fortune" | "Last Chance" | "Chance for Glory" | "Temporal Mastery" | "Temporal Trespass" => can_lose(),
+        "Ad Nauseam" if lib > 0 => outright(),
+        "Intuition" if crate::impls::t6_plans::is_t6(g, p) && lib > 0 && !prereq::search_stolen(g, p) => outright(),
+        "Finale of Devastation" if ctx.x >= 10 && prereq::finale_has_creatures(g, p) => check::swung(g, p).who,
+        "Brain Freeze" => {
+            // three cards a copy, the copies divided among the players
+            let copies = storm() + 1;
+            if escapes() && visible("Underworld Breach") && diamond() {
+                check::milled(g, p).who
+            } else {
+                who(&|q| check::can_lose(g, q) && targets(g, p, q) && g.player(q).library.len() as i32 <= 3 * copies)
+            }
+        }
+        "Lion's Eye Diamond" if escapes() && visible("Underworld Breach") && visible("Brain Freeze") => {
+            check::milled(g, p).who
+        }
         // the escapes: a Diamond or a Freeze everyone sees, or a graveyard full enough to pay for them
-        _ if d.tag(Tag::Breach) => escapes() && (diamond() || visible("Brain Freeze") || pl.gy.len() >= FULL_GRAVEYARD),
-        _ => false,
+        _ if d.tag(Tag::Breach)
+            && escapes()
+            && (diamond() || visible("Brain Freeze") || pl.gy.len() >= FULL_GRAVEYARD) =>
+        {
+            can_lose()
+        }
+        _ => vec![],
     };
-    if likely {
-        return LIKELY_IMP;
+    if !likely.is_empty() {
+        return (LIKELY_IMP, likely);
     }
     // a Breach whose pieces nobody sees: a player assumes what that commander's deck plays
     if d.tag(Tag::Breach)
@@ -675,10 +704,10 @@ fn if_nothing_stops_the_win(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> f64 
         && pl.gy.len() >= 3
         && crate::impls::combos::deck_has_line(g, p, "Underworld Breach")
     {
-        return 7.0;
+        return (7.0, can_lose());
     }
     // Intuition is a tutor to anyone else
-    if &*d.name == "Intuition" { 5.0 } else { 0.0 }
+    if &*d.name == "Intuition" { (5.0, outright()) } else { (0.0, vec![]) }
 }
 
 /// graveyard cards that pay for several escapes (three each)
