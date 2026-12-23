@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pick the tests a change can affect: a list-only change runs a few test binaries, everything else runs them all.
+"""Pick the tests a change can affect: a few test binaries (lists), the crates it can reach (code), or all of them.
 
   code/scripts/test-select [--base REF] [--head REF] [--print | --run | --dry-run] [--json] [--strict] [--manifest FILE]
                       [--no-cap] [--no-stale-check]
@@ -9,9 +9,10 @@ work) to --head, or to the working tree plus untracked files when --head is not 
 tests the working tree, so the tree it tests must be the tree it classified. It is `list` mode only when EVERY changed path is a deck-list or data input (deck data,
 ownership, printings, plans, decklists, audit documents, fixtures, census allow-lists, a test file that is not a shared
 helper, and cards.json / scryfall_cache.json when the same diff changes a deck list and only adds entries). Anything
-else (engine source, Cargo files, CI, scripts, unknown paths, any .rs file that is not a standalone test, deletions
-outside the allow-list, and every change while an include! / #[path] with a computed argument exists) is `full` mode, and
-`full` always runs the whole suite. In `list` mode the binaries chosen are those that read a changed path according to
+else is `crates` mode when it can reach only some crates (see classify_crates: code of cardgen, practice or sim-cli, the
+knowledge data, documents, rule files): every test of those crates runs. The rest (sim-core, Cargo files, CI, scripts,
+unknown paths, and every change while an include! / #[path] with a computed argument exists) is `full` mode, and `full`
+always runs the whole suite. In `list` mode the binaries chosen are those that read a changed path according to
 code/scripts/test-impact.json (made by code/scripts/test-impact-gen), those named by a changed test file, new tests missing from
 the manifest, the manifest's "incomplete" binaries, binaries that read nothing, and the measured "canaries" when a
 catalog file changes. A manifest older than the engine, the test sources, the file modes or the library-included data it
@@ -730,6 +731,125 @@ def select(manifest, changes, repo, strict=False):
     return chosen, universe, ownership
 
 
+# ---------------------------------------------------------------- crates mode: code changes that cannot reach every crate
+# the data only one crate reads (another crate that names it is found by the mention rule and added)
+CRATE_DATA = {"code/data/knowledge/": "cardgen"}
+# rule files: no test depends on what they say
+RULE_FILES = ("CLAUDE.md", "AGENTS.md")
+# a binary that copies the whole tree into a sandbox: it "reads" every document, and depends on none of them
+TREE_COPIERS = ("cardgen/weekly_script",)
+# where the path of documents/ is only computed for others: whoever calls these names `documents` itself
+DOCUMENT_PATH_HELPERS = ("code/rust/crates/sim-core/src/layout.rs", "code/rust/crates/cardgen/src/data.rs")
+# `documents/some/file.md`, or `documents` as a word, with the `.join("file.md")` that may follow a call
+RE_DOCUMENTS = re.compile(r'(?<![A-Za-z0-9_])documents(?:/(?P<path>[^"\s{}*<>()]*)|(?![A-Za-z0-9_])'
+                          r'(?:"?\s*\([^()]*\)\s*\.\s*join\(\s*"(?P<join>[^"{}]*)"\s*\))?)')
+RE_CRATE_PATH = re.compile(r"^code/rust/crates/([^/]+)/(.+)$")
+
+
+def may_read_document(text, doc):
+    """can this Rust text open the document? It names the file or a folder it is in; `documents` with no file after it
+    (a folder walk, a path built from pieces) can open any of them"""
+    rel = doc[len("documents/"):]
+    if os.path.basename(doc) in text:
+        return True
+    return any(rel.startswith(m.group("path") or m.group("join") or "") for m in RE_DOCUMENTS.finditer(text))
+
+
+def crate_deps(repo):
+    """{crate: the workspace crates its Cargo.toml depends on (normal, dev, build and per-target)}, read at the head.
+    Raises when it cannot be known; the caller then answers `full`."""
+    if tomllib is None:
+        raise ValueError("this python has no tomllib to read Cargo.toml with")
+    names = {m.group(1) for m in map(RE_CRATE_PATH.match, repo.head_files()) if m and m.group(2) == "Cargo.toml"}
+    if not names:
+        raise ValueError("no crates found")
+    root = tomllib.loads(repo.read_head("code/rust/Cargo.toml") or "").get("workspace", {}).get("dependencies", {})
+    out = {}
+    for c in names:
+        doc = tomllib.loads(repo.read_head("code/rust/crates/%s/Cargo.toml" % c))
+        if doc["package"]["name"] != c:
+            raise ValueError("crate directory %s holds package %s" % (c, doc["package"]["name"]))
+        found = set()
+        for table in [doc] + list(doc.get("target", {}).values()):
+            for kind in ("dependencies", "dev-dependencies", "build-dependencies"):
+                for dep, spec in table.get(kind, {}).items():
+                    if isinstance(spec, dict) and spec.get("workspace"):
+                        spec = root[dep]  # inherited: the name and path are in the workspace's Cargo.toml
+                    spec = spec if isinstance(spec, dict) else {}
+                    found |= {dep, spec.get("package", dep), os.path.basename(os.path.normpath(spec.get("path", dep)))}
+        out[c] = sorted((found & names) - {c})
+    return out
+
+
+def classify_crates(changes, repo, manifest):
+    """-> (crates to test, reason), or (None, why the change needs the whole suite).
+
+    Used for a change list mode does not take. Every path must be a file of one crate (not its Cargo.toml), data in
+    CRATE_DATA, a markdown document outside documents/audit/, or a rule file. The crates to test are the ones that own
+    a changed path, the crates whose Rust sources name a changed crate's directory, a changed CRATE_DATA directory or a
+    changed document, the crates that include a changed file, and everything that depends on any of those. When that is
+    every crate the answer is `full`. A document counts for the crates whose sources can open it (may_read_document) and
+    for those the manifest saw reading it; a manifest that is only stale adds to the first, never replaces it."""
+    if not changes:
+        return None, "empty diff"
+    deps = crate_deps(repo)
+    sources = repo.rust_sources_head()
+    scan = include_scan(sources)
+    if scan.unresolved:
+        return None, "an include or #[path] with a computed argument (%s)" % scan.unresolved[0]
+    texts = {}
+    for path, text in sources.items():
+        m = RE_CRATE_PATH.match(path)
+        if m:
+            texts.setdefault(m.group(1), []).append((path, strip_comment_lines(text)))
+
+    def naming(pattern):
+        rx = re.compile(pattern)
+        return {c for c, ts in texts.items() if any(rx.search(t) for _, t in ts)}
+
+    touched, owners, docs = set(), set(), []
+    for st, p, old in changes:
+        if st == "T":
+            return None, "%s: file type changed" % p
+        for x in [p] + ([old] if old else []):
+            m = RE_CRATE_PATH.match(x)
+            data = next((d for d in CRATE_DATA if x.startswith(d)), None)
+            if m and m.group(1) in deps and os.path.basename(x) not in ("Cargo.toml", "Cargo.lock"):
+                owners.add(m.group(1))
+                touched |= naming(r"(?:crates|\.\.)/%s(?![A-Za-z0-9_-])" % re.escape(m.group(1)))
+            elif data and not x.endswith(".rs"):
+                owners.add(CRATE_DATA[data])
+                touched |= naming(r"%s(?![A-Za-z0-9_-])" % re.escape(data[len("code/"):].rstrip("/")))
+            elif x.startswith("documents/") and x.endswith(".md") and not x.startswith("documents/audit/"):
+                docs.append(x)
+                touched |= {c for c, ts in texts.items()
+                            if any(p not in DOCUMENT_PATH_HELPERS and may_read_document(t, x) for p, t in ts)}
+            elif x not in RULE_FILES:
+                return None, "%s: can affect any crate" % x
+            included = scan.data.get(x, set())
+            if None in included:
+                return None, "%s: included by Rust source outside the crates" % x
+            touched |= included
+    if docs:
+        if "_error" in manifest:
+            return None, manifest["_error"]
+        why = stale_reason(manifest, repo)
+        if why not in (None, STALE):
+            return None, why
+        for k, b in manifest["binaries"].items():
+            if k not in TREE_COPIERS and any(hits(r, d) for r in b["reads"] for d in docs):
+                touched.add(k.split("/", 1)[0])
+    if not (owners | touched) <= set(deps):
+        return None, "a crate that is not in the workspace is involved"
+    revdeps = reverse_deps(deps)
+    crates = set().union(*(revdeps[c] for c in owners | touched))
+    if crates == set(deps):
+        return None, "the change can reach every crate (through %s)" % ", ".join(sorted(owners | touched))
+    if not crates:
+        return [], "only rule files or documents no test reads"
+    return sorted(crates), "the change can reach only %s" % ", ".join(sorted(crates))
+
+
 def group_by_crate(keys):
     out = {}
     for k in sorted(keys):
@@ -756,13 +876,19 @@ def cargo_args(crate, g):
     return a
 
 
-def build_plan(mode, reason, changes, repo, manifest, cap=True, strict=False):
+def build_plan(mode, reason, changes, repo, manifest, cap=True, strict=False, crates=()):
     """the whole decision as a dict (the --json output)"""
     plan = {"mode": mode, "reason": reason, "changed": [c[1] for c in changes]}
     capcmd = CAP if (cap and shutil.which("systemd-run")) else []
     if mode == "full":
         plan.update(selected={}, counts={"selected": None, "total": None}, args=[], ownership_check=False,
-                    commands=[capcmd + ["cargo", "test", "--release"]])
+                    commands=[capcmd + ["cargo", "test", "--release", "--no-fail-fast"]])
+        return plan
+    if mode == "crates":
+        args = [a for c in crates for a in ("-p", c)]
+        plan.update(selected={}, crates=list(crates), counts={"selected": None, "total": None}, ownership_check=False,
+                    args=[" ".join(args)] if args else [],
+                    commands=[capcmd + ["cargo", "test", "--release", "--no-fail-fast"] + args] if args else [])
         return plan
     chosen, universe, ownership = select(manifest, changes, repo, strict)
     groups = group_by_crate(chosen)
@@ -804,7 +930,16 @@ def decide(repo, manifest_path, cap=True, strict=False, check_stale=True):
                 why = stale_reason(manifest, repo)
                 if why:
                     mode, reason = "full", why
-        return build_plan(mode, reason, changes, repo, manifest, cap, strict)
+        crates = ()
+        if mode == "full":
+            # not list mode, or list mode without a manifest to trust: can the change reach only some crates?
+            try:
+                found, why = classify_crates(changes, repo, manifest or load_manifest(manifest_path))
+            except Exception:  # noqa: BLE001 - it cannot be told, so `full` stays, with the reason it already has
+                found = None
+            if found is not None:
+                mode, reason, crates = "crates", why, found
+        return build_plan(mode, reason, changes, repo, manifest, cap, strict, crates)
     except Exception as e:  # noqa: BLE001 - the safe answer to any failure is the whole suite
         return build_plan("full", "selector error: %s" % e, [], repo, None, cap)
 
@@ -819,6 +954,8 @@ def render(plan):
             out.append("  %s (%d): %s" % (crate, len(names), ", ".join(names)))
         if plan["ownership_check"]:
             out.append("also: code/scripts/cardgen ownership --check")
+    elif plan["mode"] == "crates":
+        out.append("selected: " + ("every test of " + ", ".join(plan["crates"]) if plan["crates"] else "no tests"))
     else:
         out.append("selected: all test binaries")
     out.append("commands:")

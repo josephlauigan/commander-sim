@@ -129,24 +129,18 @@ Exit code 137 means the cap was hit: treat it as a memory bug, not a flake.
 ## Run only the tests a change needs
 
 (JD, 2026-12-22: "only run what tests are needed".) Before a merge, run the tests the change can reach, not the whole
-suite by default. The table decides, never a guess or a grep; a change in several rows runs all of their tests.
+suite by default. `code/scripts/test-select` decides, never a guess or a grep; CI uses the same script.
 
-| The change touches | Run (from `code/rust/`, `cargo test --release --no-fail-fast ...`) |
-|---|---|
-| `crates/cardgen/` or `code/data/knowledge/` | `-p cardgen -p sim-cli` |
-| `crates/practice/` | `-p practice` |
-| `crates/sim-cli/` | `-p sim-cli` |
-| `crates/sim-core/` | everything: every crate depends on it |
-| Deck lists and their data, or documents | what `code/scripts/test-select` prints (it may say `full`) |
-| `CLAUDE.md`, `AGENTS.md` only | nothing |
-| Anything else (`Cargo.*`, toolchain, scripts, CI, other data) or unsure | everything |
+    code/scripts/test-select          # what this branch needs, and why
+    code/scripts/test-select --run    # run it (memory cap included)
 
-- A crate's row is the crate plus every crate that depends on it (`Cargo.toml`). If those dependencies change, or another
-  crate starts reading `code/data/knowledge/`, update the table in the same PR.
-- Documents changed along with code add no tests of their own, unless a test reads them.
+- `cardgen`, `practice`, `sim-cli` or `code/data/knowledge/`: every test of the crates the change can reach. `sim-core`: everything,
+  because every crate depends on it. Deck lists: the test binaries that read them. Only rule files, or documents no test
+  reads: nothing. Cargo files, scripts, CI, other data, or anything unclear: everything.
 - Stacked branches are tested once, on the last one with the others merged in, then merged in order.
-- Timing is unchanged: once, right before the merge, not while working. Report which row applied and what was not run.
-- CI still decides for itself (`documents/test-selection.md`) and runs everything on each push to `main`.
+- Timing is unchanged: once, right before the merge, not while working. Report the mode it chose and what was not run.
+- CI is off unless `gh workflow list --all` shows it active (off on 2026-12-22): then this run is the only check.
+- How it decides, and what it cannot catch: `documents/test-selection.md`.
 
 ## Keep the drive from filling
 

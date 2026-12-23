@@ -619,7 +619,7 @@ class PlanOutput(unittest.TestCase):
     def test_full_mode_runs_the_whole_suite(self):
         p = self.plan(M("code/rust/crates/sim-core/src/a.rs"))
         self.assertEqual(p["mode"], "full")
-        self.assertEqual(p["commands"], [["cargo", "test", "--release"]])
+        self.assertEqual(p["commands"], [["cargo", "test", "--release", "--no-fail-fast"]])
         self.assertEqual(p["args"], [])
 
     def test_output_is_deterministic(self):
@@ -635,6 +635,137 @@ class PlanOutput(unittest.TestCase):
         text = ts.render(self.plan(M("code/data/decks.json")))
         for needle in ("mode: list", "reason:", "selected: ", " of ", "commands:", "cargo test --release"):
             self.assertIn(needle, text)
+
+
+class CratesMode(unittest.TestCase):
+    """a change that is not list-only but can reach only some crates"""
+
+    CARGO = {"sim-core": "", "practice": 'sim-core = { path = "../sim-core" }', "cardgen": 'sim-core = { path = "../sim-core" }',
+             "sim-cli": 'cardgen = { path = "../cardgen" }\nsim-core = { path = "../sim-core" }'}
+    C = "code/rust/crates/"
+
+    def decide(self, changes, extra=None, cargo=None, manifest=MANIFEST, tree_hash="H"):
+        head = {self.C + c + "/Cargo.toml": '[package]\nname = "%s"\n[dependencies]\n%s\n' % (c, d)
+                for c, d in {**self.CARGO, **(cargo or {})}.items()}
+        head.update(extra or {})
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "m.json")
+            with open(path, "w") as fh:
+                json.dump(manifest, fh)
+            return ts.decide(FakeRepo(changes, files=TEST_FILES, head=head, tree_hash=tree_hash), path, cap=False)
+
+    def crates(self, *paths, **kw):
+        p = self.decide(M(*paths), **kw)
+        return p["crates"] if p["mode"] == "crates" else p["mode"]
+
+    def test_a_crate_and_everything_that_depends_on_it(self):
+        self.assertEqual(self.crates(self.C + "cardgen/src/roles.rs"), ["cardgen", "sim-cli"])
+        self.assertEqual(self.crates(self.C + "practice/src/lib.rs"), ["practice"])
+        self.assertEqual(self.crates(self.C + "sim-cli/src/main.rs"), ["sim-cli"])
+        self.assertEqual(self.crates(self.C + "practice/src/a.rs", self.C + "sim-cli/src/b.rs"), ["practice", "sim-cli"])
+
+    def test_the_engine_reaches_everything(self):
+        self.assertEqual(self.crates(self.C + "sim-core/src/a.rs"), "full")
+        self.assertEqual(self.crates(self.C + "sim-core/src/a.rs", self.C + "cardgen/src/roles.rs"), "full")
+
+    def test_the_output_is_one_cargo_call(self):
+        p = self.decide(M(self.C + "cardgen/src/roles.rs"))
+        self.assertEqual(p["args"], ["-p cardgen -p sim-cli"])
+        self.assertEqual(p["commands"], [["cargo", "test", "--release", "--no-fail-fast", "-p", "cardgen", "-p", "sim-cli"]])
+        self.assertFalse(p["ownership_check"])
+        self.assertIn("selected: every test of cardgen, sim-cli", ts.render(p))
+
+    def test_dependencies_are_read_from_the_cargo_files(self):
+        for dep in ('[dev-dependencies]\npractice = { path = "../practice" }', '[build-dependencies]\npractice = { path = "../practice" }',
+                    '[target."cfg(unix)".dependencies]\npractice = { path = "../practice" }',
+                    '[dependencies.other]\npackage = "practice"\npath = "../practice"'):
+            with self.subTest(dep=dep):
+                self.assertEqual(self.crates(self.C + "practice/src/a.rs", cargo={"cardgen": dep}), ["cardgen", "practice", "sim-cli"])
+
+    def test_an_inherited_dependency_the_workspace_does_not_define_is_full(self):
+        self.assertEqual(self.crates(self.C + "practice/src/a.rs", cargo={"cardgen": "ui.workspace = true"}), "full")
+
+    def test_how_a_document_can_be_opened(self):
+        doc = "documents/sub/notes.md"
+        for text in ('"documents/sub/notes.md"', '"documents/"', '"documents/sub/"', 'format!("documents/{name}")', '.join("documents")',
+                     'layout::documents(&code)', 'layout::documents(&code).join("sub")', 'p.documents().join(name)', '"notes.md"'):
+            with self.subTest(text=text):
+                self.assertTrue(ts.may_read_document(text, doc))
+        for text in ('"documents/audit/"', '"documents/other.md"', 'layout::documents(&code).join("other.md")', "my_documents", "documentsX"):
+            with self.subTest(text=text):
+                self.assertFalse(ts.may_read_document(text, doc))
+
+    def test_a_stale_manifest_still_allows_a_document_nobody_opens(self):
+        self.assertEqual(self.crates("documents/notes.md", tree_hash="other"), [])
+        self.assertEqual(self.crates("documents/notes.md", tree_hash=RuntimeError("no tree")), "full")
+
+    def test_a_crate_whose_source_names_the_changed_crate_is_added(self):
+        for text in ('let p = root().join("code/rust/crates/sim-cli/src/decks.rs");', '#[path = "../../sim-cli/tests/x.rs"]\nmod x;'):
+            with self.subTest(text=text):
+                got = self.crates(self.C + "sim-cli/src/decks.rs", extra={self.C + "cardgen/tests/deck_names.rs": text})
+                self.assertEqual(got, ["cardgen", "sim-cli"])
+
+    def test_a_comment_or_a_longer_name_is_not_a_mention(self):
+        for text in ("// see code/rust/crates/sim-cli/src/decks.rs\n", 'let p = "crates/sim-cli-old/x";'):
+            with self.subTest(text=text):
+                self.assertEqual(self.crates(self.C + "sim-cli/src/a.rs", extra={self.C + "practice/tests/a.rs": text}), ["sim-cli"])
+
+    def test_knowledge_data_belongs_to_cardgen_and_to_whoever_names_it(self):
+        path = "code/data/knowledge/roles.toml"
+        self.assertEqual(self.crates(path), ["cardgen", "sim-cli"])
+        self.assertEqual(self.crates(path, extra={self.C + "practice/src/a.rs": 'open("data/knowledge/roles.toml")'}),
+                         ["cardgen", "practice", "sim-cli"])
+        self.assertEqual(self.crates(path, extra={self.C + "sim-core/src/a.rs": 'include_str!("../../../../data/knowledge/roles.toml")'}), "full")
+
+    def test_rule_files_alone_run_nothing(self):
+        p = self.decide(M("AGENTS.md", "CLAUDE.md"))
+        self.assertEqual((p["mode"], p["crates"], p["args"], p["commands"]), ("crates", [], [], []))
+        self.assertIn("selected: no tests", ts.render(p))
+        self.assertEqual(self.crates("CLAUDE.md", self.C + "practice/src/a.rs"), ["practice"])
+
+    def test_a_document_counts_for_the_crates_that_read_or_name_it(self):
+        code = self.C + "practice/src/a.rs"
+        self.assertEqual(self.crates(code, "documents/notes.md"), ["practice"])
+        self.assertEqual(self.crates(code, "documents/notes.md", extra={self.C + "cardgen/tests/a.rs": 'read("notes.md")'}),
+                         ["cardgen", "practice", "sim-cli"])
+        m = dict(MANIFEST, binaries=dict(MANIFEST["binaries"], **{"cardgen/doc": B(["documents/notes.md"])}))
+        self.assertEqual(self.crates(code, "documents/notes.md", manifest=m), ["cardgen", "practice", "sim-cli"])
+        m = dict(MANIFEST, binaries=dict(MANIFEST["binaries"], **{"cardgen/weekly_script": B(["documents/notes.md"])}))
+        self.assertEqual(self.crates(code, "documents/notes.md", manifest=m), ["practice"])
+        self.assertEqual(self.crates(code, "documents/notes.md", manifest={}), "full")
+
+    def test_everything_else_is_full(self):
+        code = self.C + "cardgen/src/roles.rs"
+        for p in ("code/rust/Cargo.toml", "code/rust/Cargo.lock", self.C + "cardgen/Cargo.toml", self.C + "new/src/a.rs", "code/scripts/cardgen",
+                  ".github/workflows/ci.yml", "Makefile", "code/data/card_overrides.toml", "code/data/decks.json", "code/data/knowledge/x.rs",
+                  "documents/audit/gix/FINDINGS.md", "documents/run.sh", "decklists/a.md", "README.md"):
+            with self.subTest(path=p):
+                self.assertEqual(self.crates(code, p), "full")
+
+    def test_renames_count_on_both_sides_and_type_changes_are_full(self):
+        a, b = self.C + "practice/src/a.rs", self.C + "sim-cli/src/a.rs"
+        self.assertEqual(self.decide([("R", a, b)])["crates"], ["practice", "sim-cli"])
+        self.assertEqual(self.decide([("R", a, "code/scripts/a.rs")])["mode"], "full")
+        self.assertEqual(self.decide([("D", a, None)])["crates"], ["practice"])
+        self.assertEqual(self.decide([("T", a, None)])["mode"], "full")
+
+    def test_a_computed_include_is_full(self):
+        self.assertEqual(self.crates(self.C + "practice/src/a.rs", extra={self.C + "practice/src/b.rs": "include!(concat!(\"a\", \"b\"));"}), "full")
+
+    def test_unreadable_cargo_files_are_full_with_the_first_reason(self):
+        for text in ("not toml [", '[package]\nname = "other"\n'):
+            with self.subTest(text=text):
+                p = self.decide(M(self.C + "practice/src/a.rs"), extra={self.C + "cardgen/Cargo.toml": text})
+                self.assertEqual(p["mode"], "full")
+                self.assertIn("engine source", p["reason"])
+
+    def test_list_changes_keep_list_mode_and_a_stale_manifest_keeps_its_reason(self):
+        self.assertEqual(self.crates("code/data/decks.json"), "list")
+        p = self.decide(M("code/data/decks.json"), tree_hash="other")
+        self.assertEqual((p["mode"], p["reason"]), ("full", ts.STALE))
+
+    def test_code_changes_do_not_need_a_fresh_manifest(self):
+        self.assertEqual(self.crates(self.C + "practice/src/a.rs", tree_hash="other"), ["practice"])
 
 
 class ManifestFallback(unittest.TestCase):
@@ -1195,7 +1326,7 @@ if len(sys.argv) > 1 and sys.argv[1] == "code/scripts/test-select":
         else:
             print(json.dumps({"mode": os.environ.get("FAKE_MODE", "list"), "ownership_check": True,
                               "reason": os.environ.get("FAKE_REASON", "every changed path is a list-only path (1 paths)"),
-                              "args": ["-p cardgen --test ownership", "-p sim-core --lib --test a"]}))
+                              "args": json.loads(os.environ.get("FAKE_ARGS", '["-p cardgen --test ownership", "-p sim-core --lib --test a"]'))}))
     else:
         if fake == "display-fails":
             sys.exit(2)
@@ -1296,6 +1427,29 @@ class CiSelectStep(unittest.TestCase):
         self.assertEqual(calls[0], "--base %s --head HEAD --json" % self.m1)
         self.assertEqual(output, "mode=list\nownership=true\nargs<<ARGS_EOF\n-p cardgen --test ownership\n"
                                  "-p sim-core --lib --test a\nARGS_EOF\n")
+
+    def test_crates_mode_reaches_the_test_job(self):
+        for args, body in (('["-p cardgen -p sim-cli"]', "-p cardgen -p sim-cli\n"), ("[]", "\n")):
+            with self.subTest(args=args):
+                r, output, _ = self.run_step(self.merge, "pull_request", "refs/pull/7/merge", FAKE_MODE="crates", FAKE_ARGS=args)
+                self.assertEqual(r.returncode, 0, r.stdout)
+                self.assertEqual(output, "mode=crates\nownership=true\nargs<<ARGS_EOF\n%sARGS_EOF\n" % body)
+
+    def test_an_unknown_mode_is_full(self):
+        r, output, _ = self.run_step(self.merge, "pull_request", "refs/pull/7/merge", FAKE_MODE="other")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assert_full(output)
+
+    def test_no_selected_tests_runs_no_cargo_and_passes(self):
+        for name in ("Build the selected tests", "Run the selected tests"):
+            r = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", ci_step(name)], env=dict(os.environ, ARGS="", PATH="/nonexistent"),
+                               executable=shutil.which("bash"), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            self.assertEqual((r.returncode, r.stdout), (0, ""))
+
+    def test_a_pull_request_is_tested_once(self):
+        with open(CI_FILE) as fh:
+            text = fh.read()
+        self.assertIn("  push:\n    branches: [main]\n  pull_request:\n", text)
 
     def test_a_pull_request_without_a_merge_commit_is_full(self):
         r, output, calls = self.run_step(self.f1, "pull_request", "refs/pull/7/merge")
