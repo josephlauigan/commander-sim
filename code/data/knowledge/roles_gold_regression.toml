@@ -312,11 +312,11 @@ note = "'Whenever you cast a noncreature spell, exile up to one target nonland p
 [[card]]
 name = "Divining Duelist"
 oracle_id = "d0ce03fa-2284-4217-85b2-4db6b8a88c94"
-roles = ["selection"]
+roles = ["selection", "untap"]
 primary = "selection"
 source = "random"
 not_roles = ["draw", "removal"]
-note = "'Draw a card, then discard a card.' is a loot mode (convention 15); 'Tap target creature.' is a bare tap (convention 11) and 'Untap target creature.' gives nothing."
+note = "'Draw a card, then discard a card.' is a loot mode (convention 15); 'Tap target creature.' is a bare tap (convention 11) and 'Untap target creature.' gives nothing. New roles 2026-12-23: also untap (it untaps a permanent other than itself)."
 
 [[card]]
 name = "Dovin's Veto"
@@ -1635,11 +1635,11 @@ note = "'Enchanted creature gets +1/-1 and attacks each combat if able.' is a pu
 [[card]]
 name = "Pemmin's Aura"
 oracle_id = "ada2f380-bca7-4d64-9587-bab11c776ba8"
-roles = ["protection", "evasion"]
+roles = ["protection", "evasion", "untap"]
 primary = "protection"
 source = "new-3a"
 not_roles = ["removal"]
-note = "'{U}: Enchanted creature gains shroud' and '{U}: ... gains flying' are repeatable grants to the enchanted creature (protection and evasion, convention 1); '{U}: Untap' is a bare untap; '{1}: +1/-1 or -1/+1' is an optional shrink that the controller chooses, not removal (JD's bait list)."
+note = "'{U}: Enchanted creature gains shroud' and '{U}: ... gains flying' are repeatable grants to the enchanted creature (protection and evasion, convention 1); '{U}: Untap' is a bare untap; '{1}: +1/-1 or -1/+1' is an optional shrink that the controller chooses, not removal (JD's bait list). New roles 2026-12-23: also untap (it untaps a permanent other than itself)."
 
 [[card]]
 name = "Endless Detour"
@@ -1949,11 +1949,11 @@ note = "Stun counters are a lock (JD's ruling 2026-12-19: a stun counter is a lo
 [[card]]
 name = "The Watcher in the Water"
 oracle_id = "a9ddb3dc-f289-46a1-af17-3a8523a26b0d"
-roles = ["tokens", "stax"]
+roles = ["tokens", "stax", "untap"]
 primary = "tokens"
 source = "new-3a"
 not_roles = ["counters"]
-note = "Stun counters are a lock (JD's ruling 2026-12-19: a stun counter is a lock, so stax and not counters). It 'enters tapped with nine stun counters on it': those are on itself, a drawback and bookkeeping, not counters. 'create a 1/1 blue Tentacle creature token' on a draw during an opponent's turn is a repeatable token maker; 'put a stun counter on up to one target nonland permanent' when a Tentacle dies is a repeatable lock (stax)."
+note = "Stun counters are a lock (JD's ruling 2026-12-19: a stun counter is a lock, so stax and not counters). It 'enters tapped with nine stun counters on it': those are on itself, a drawback and bookkeeping, not counters. 'create a 1/1 blue Tentacle creature token' on a draw during an opponent's turn is a repeatable token maker; 'put a stun counter on up to one target nonland permanent' when a Tentacle dies is a repeatable lock (stax). New roles 2026-12-23: also untap (it untaps a permanent other than itself)."
 
 [[card]]
 name = "Cryogen Relic"
@@ -2642,11 +2642,11 @@ note = "'Creatures you control of the chosen color get +1/+1.' (anthem); 'add an
 [[card]]
 name = "Nissa, Who Shakes the World"
 oracle_id = "5aa3abf1-d56b-4f42-8c84-7e5a2c15ee0f"
-roles = ["ramp", "counters"]
+roles = ["ramp", "counters", "untap"]
 primary = "ramp"
 source = "new-3b"
 not_roles = []
-note = "'Whenever you tap a Forest for mana, add an additional {G}.' (ramp); '+1: Put three +1/+1 counters on up to one target noncreature land you control' is a repeatable counter placement (counters). The -8 is an ultimate and gives no role (convention 13)."
+note = "'Whenever you tap a Forest for mana, add an additional {G}.' (ramp); '+1: Put three +1/+1 counters on up to one target noncreature land you control' is a repeatable counter placement (counters). The -8 is an ultimate and gives no role (convention 13). New roles 2026-12-23: also untap (it untaps a permanent other than itself)."
 
 [[card]]
 name = "Buried in the Garden"
@@ -8529,20 +8529,20 @@ note = "\"search your library for a creature card\"; \"can't cast noncreature sp
 [[card]]
 name = "Render Silent"
 oracle_id = "3966bd03-a98e-43b6-a0c0-10d4d81c173c"
-roles = ["counter", "protection"]
+roles = ["counter"]
 primary = "counter"
 source = "new-nr"
-not_roles = ["stax"]
-note = "\"Counter target spell. Its controller can't cast spells this turn\""
+not_roles = ["stax", "protection"]
+note = "\"Counter target spell. Its controller can't cast spells this turn\" Relabelled 2026-12-23: a one-turn lock that rides on a counterspell gives no role of its own (standard, clarification 13)."
 
 [[card]]
 name = "Permission Denied"
 oracle_id = "95aae5ba-7634-4cad-a0be-496c3398fa3c"
-roles = ["counter", "protection"]
+roles = ["counter"]
 primary = "counter"
 source = "new-nr"
-not_roles = ["stax"]
-note = "\"Counter target noncreature spell. Your opponents can't cast noncreature spells this turn\""
+not_roles = ["stax", "protection"]
+note = "\"Counter target noncreature spell. Your opponents can't cast noncreature spells this turn\" Relabelled 2026-12-23: a one-turn lock that rides on a counterspell gives no role of its own (standard, clarification 13)."
 
 [[card]]
 name = "Grand Abolisher"

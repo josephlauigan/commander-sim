@@ -161,7 +161,6 @@ definition = "removes or neutralises ONE opposing permanent for good: destroy, e
 clauses = [
   "Targeted multi-permanent destruction ('destroy target artifact, target creature, ...') is removal, not wipe.",
   "Damage that can hit creatures is removal, not also drain.",
-  "A temporary +N/-M on a target creature is removal.",
 ]
 no = "bare tapping; lowering power only; taking control of it, a temporary steal included (`theft`); combat-only damage; a 1-damage enter trigger; exile and return of your own permanents (`blink`); sacrificing your own permanent as a cost."
 sub_tags = ["shrink"]
