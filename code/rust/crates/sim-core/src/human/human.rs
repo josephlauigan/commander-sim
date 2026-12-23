@@ -1150,15 +1150,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
                 }
                 let k = if ws.len() > 1 {
                     let labels: Vec<String> = ws.iter().map(|w| engine::gycast::label(g, w)).collect();
-                    pick!(choices::choose(
-                        g,
-                        p,
-                        "choose",
-                        &format!("Cast {cname} from your graveyard how?"),
-                        &labels,
-                        Some("cancel"),
-                        None
-                    )?)
+                    pick!(choices::choose(g, p, "choose", &format!("Cast {cname} from your graveyard how?"), &labels, Some("cancel"), None)?)
                 } else {
                     0
                 };

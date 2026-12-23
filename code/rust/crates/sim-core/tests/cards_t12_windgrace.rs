@@ -178,7 +178,10 @@ fn crop_rotation_finds_the_missing_half_and_keeps_dark_depths() {
     lands(&mut g, P0, "Dark Depths", 1, false);
     lands(&mut g, P0, "Forest", 1, true);
     on_top(&mut g, P0, "Thespian's Stage");
-    resolve(&mut g, P0, "Crop Rotation", Ctx::default());
+    // cast: the land is sacrificed as a cost, not as the spell resolves
+    let c = take(&mut g, P0, "Crop Rotation");
+    g.player_mut(P0).hand.push(c);
+    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(land_named(&g, P0, "Thespian's Stage").is_some() && land_named(&g, P0, "Dark Depths").is_some());
     assert!(in_gy(&g, P0, "Forest"));
 }
@@ -288,6 +291,9 @@ fn six_gives_retrace_to_permanent_cards_in_the_graveyard() {
     let w = take(&mut g, P0, "Eternal Witness");
     g.player_mut(P0).gy.push(w);
     assert!(opts(&mut g, six, P0, Some(false)).is_empty(), "no land card to discard");
+    // a card Witness's return prefers over the discarded Swamp (it takes any card)
+    let t = take(&mut g, P0, "Demonic Tutor");
+    g.player_mut(P0).gy.push(t);
     hand(&mut g, P0, &["Swamp"]);
     let o = opts(&mut g, six, P0, Some(false));
     assert!(run(&mut g, P0, &pick(&o, "Eternal Witness")));

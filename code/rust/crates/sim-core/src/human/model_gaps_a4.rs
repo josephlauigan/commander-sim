@@ -232,6 +232,7 @@ pub const BORROWED: &[&str] = &[
     "Kefka, Court Mage // Kefka, Ruler of Ruin",
     "Kuldotha Forgemaster",
     "Nicol Bolas, the Ravager",
+    "Ranger-Captain of Eos",
     "Resplendent Angel",
     "Scion of the Ur-Dragon",
     "Steel Hellkite",

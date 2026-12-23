@@ -2847,24 +2847,6 @@ fn symbiote(g: &Game, src: Src, p: PlayerId, _u: &[Unit]) -> Vec<Unit> {
 }
 
 // ======================================================== Ranger-Captain of Eos: silence for a combo turn
-/// partials.ranger_silence: before a combo or a big spell: sacrifice Ranger-Captain so opponents can't cast
-/// noncreature spells
-pub fn ranger_silence(g: &mut Game, p: PlayerId) -> Res<bool> {
-    let Some(m) =
-        g.player(p).perms.iter().copied().find(|&m| name_of(g, m) == "Ranger-Captain of Eos" && !g.perm(m).phased)
-    else {
-        return Ok(false);
-    };
-    die(g, m, "sac")?;
-    g.silence = Some((g.turn_stamp(), p));
-    crate::glog!(
-        g,
-        "  {} sacrifices Ranger-Captain of Eos: opponents can't cast noncreature spells this turn",
-        pname(g, p)
-    );
-    Ok(true)
-}
-
 /// the AI sacrifices Ranger-Captain before a win it is about to attempt, while an opponent holds cards to answer it
 /// with (a person has the practice ability, `human::gaps_a`)
 fn ranger_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
@@ -2885,8 +2867,21 @@ fn ranger_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
     }])
 }
 
-fn ranger_go(g: &mut Game, _src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    ranger_silence(g, p)
+/// partials.ranger_silence: sacrifice it so opponents can't cast noncreature spells this turn (`src` is the creature
+/// with the ability: Ranger-Captain, or one that borrowed it)
+fn ranger_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
+    if !g.perm(src).on_bf || g.perm(src).phased || g.perm(src).owner != p {
+        return Ok(false);
+    }
+    die(g, src, "sac")?;
+    g.silence = Some((g.turn_stamp(), p));
+    crate::glog!(
+        g,
+        "  {} sacrifices {}: opponents can't cast noncreature spells this turn",
+        pname(g, p),
+        g.perm(src).name
+    );
+    Ok(true)
 }
 
 /// partials.silence_active (engine.castable reads `g.silence` itself)

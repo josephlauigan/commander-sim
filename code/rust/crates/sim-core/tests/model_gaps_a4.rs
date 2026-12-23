@@ -774,6 +774,7 @@ const QUIET: &[(&str, &str)] = &[
     ("Scourge of Valkas", "{R}: +1/+0 has nothing to choose"),
     ("Kefka, Court Mage // Kefka, Ruler of Ruin", "the opponents (AIs here) choose what they sacrifice"),
     ("Siege-Gang Commander", "asks the target, the Goblin only when several: see its own test"),
+    ("Ranger-Captain of Eos", "sacrifice it: no noncreature spells, nothing to choose"),
 ];
 
 #[test]

@@ -709,8 +709,14 @@ pub fn sacrifice_land_cost(g: &mut Game, p: PlayerId, l: PermId, by: &str) -> Re
 /// person chose theirs before paying (`human::specs`); a cast that did not come through there asks here.
 fn crop_cost(g: &mut Game, p: PlayerId, _c: CardId) -> Res {
     let paid = g.player_mut(p).flag_turn.shift_remove(intern("crop_paid")) == Some(g.turn_stamp());
+    g.player_mut(p).flag_turn.shift_remove(intern("crop_unpaid"));
     let lands = g.player(p).lands.clone();
-    if paid || lands.is_empty() {
+    if paid {
+        return Ok(());
+    }
+    if lands.is_empty() {
+        let st = g.turn_stamp();
+        g.player_mut(p).flag_turn.insert(intern("crop_unpaid"), st);
         return Ok(());
     }
     let sac = if crate::human::is_human(g, p) {
@@ -748,6 +754,9 @@ fn crop_any(g: &Game, p: PlayerId) -> Option<CardId> {
 /// Full: sacrifice a land as you cast it; search for any land card and put it onto the battlefield. The AI casts it
 /// for Gaea's Cradle with three or more creatures, or a fetch land when landfall payoffs are out; held otherwise
 fn crop_rotation(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
+    if g.player_mut(p).flag_turn.shift_remove(intern("crop_unpaid")) == Some(g.turn_stamp()) {
+        return Ok("gy"); // cast with no land to sacrifice (only a cast that skipped the cost check gets here)
+    }
     let found = if crate::human::is_human(g, p) {
         let land = |g: &Game, c: CardId| g.db.get(c).land;
         let prompt = "Search your library for a land card to put onto the battlefield";
