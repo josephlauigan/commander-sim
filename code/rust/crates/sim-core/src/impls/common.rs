@@ -393,12 +393,10 @@ fn aura_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         if host.is_none() && !human {
             host = own_host(g, owner(g, src), spec, Some(src));
         }
-        // a cast Aura whose host is picked only here: the pick stands for the spell's target (a Phantasmal Image is
-        // sacrificed, and the Aura has nothing to enchant)
+        // a cast Aura whose host is picked only here: the pick stands for the spell's target (a ward on it counters the
+        // spell, a Phantasmal Image is sacrificed, and the Aura has nothing to enchant)
         if let Some(h) = host.filter(|_| g.last_cast_etb && !g.aura_put && g.perm(src).phys.is_none())
-            && g.cast_target != Some(h)
-            && crate::impls::t6_copies::image_targeted(g, h)?
-            && !g.perm(h).on_bf
+            && (!crate::engine::ward::pay_ward(g, owner(g, src), h)? || !g.perm(h).on_bf)
         {
             host = None;
         }

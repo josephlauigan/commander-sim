@@ -447,24 +447,50 @@ fn a_targeted_copy_pays_ward() {
     assert_eq!(copies, 0, "no mana for ward {{2}}");
 }
 
-/// an Aura spell targets as it is cast (CR 303.4a): ward is paid then, by a copy of the spell too
+/// Power Artifact (chosen as it is cast, CR 303.4a) on the Cosmic Cube (ward {2}), cast or copied, with `mana` of ward
+fn artifact_aura(mana: u32, copy: bool) -> (Game, CardId) {
+    let mut g = game();
+    let t = perm(&mut g, P1, "Cosmic Cube");
+    g.player_mut(P0).mana.add(Kind::C, mana);
+    let ctx = Ctx { target: Some(t), ..Ctx::default() };
+    let c;
+    if copy {
+        c = take(&mut g, P0, "Power Artifact");
+        cast::copy_spell(&mut g, P0, c, Some(&ctx), false).unwrap();
+    } else {
+        c = hand(&mut g, P0, &["Power Artifact"])[0];
+        cast::cast_card(&mut g, P0, c, "hand", ctx).unwrap();
+    }
+    stack::settle_stack(&mut g).unwrap();
+    (g, c)
+}
+
 #[test]
 fn an_aura_spell_pays_ward() {
-    let mut g = game();
-    let t = perm(&mut g, P1, WARDED);
-    let c = cast_at(&mut g, P0, "Ethereal Armor", t);
+    let (g, c) = artifact_aura(0, false);
     assert!(g.auras.is_empty(), "no mana for ward {{2}}");
     assert!(g.player(P0).gy.contains(&c));
+    assert_eq!(artifact_aura(2, false).0.auras.len(), 1, "with the ward paid it is attached");
 }
 
 #[test]
 fn a_copy_of_an_aura_spell_pays_ward() {
-    let mut g = game();
-    let t = perm(&mut g, P1, WARDED);
-    let c = take(&mut g, P0, "Ethereal Armor");
-    cast::copy_spell(&mut g, P0, c, Some(&Ctx { target: Some(t), ..Ctx::default() }), false).unwrap();
-    stack::settle_stack(&mut g).unwrap();
-    assert!(g.auras.is_empty(), "no mana for ward {{2}}");
+    assert!(artifact_aura(0, true).0.auras.is_empty(), "no mana for ward {{2}}");
+    assert_eq!(artifact_aura(2, true).0.auras.len(), 1, "with the ward paid it is attached");
+}
+
+/// Reality Acid (its host is picked only as it enters): the pick stands for the spell's target, ward included
+#[test]
+fn an_aura_whose_host_is_picked_as_it_enters_pays_ward() {
+    for (mana, attached) in [(0, 0), (2, 1)] {
+        let mut g = game();
+        perm(&mut g, P1, "Cosmic Cube");
+        g.player_mut(P0).mana.add(Kind::C, mana);
+        let c = hand(&mut g, P0, &["Reality Acid"])[0];
+        cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+        stack::settle_stack(&mut g).unwrap();
+        assert_eq!(g.auras.len(), attached, "{mana} mana for ward {{2}}");
+    }
 }
 
 /// the AI casts `name` face down (five lands: nothing is left for ward {2}) and turns it face up
