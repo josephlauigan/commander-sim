@@ -294,7 +294,7 @@ fn dryad_arbor_is_found_as_a_creature_and_taps_once() {
     g.perm_mut(a).sick = false;
     assert!(g.creature_field(P0).any(|&m| m == a));
     let aim = sim_core::human::choices::damage_targets(&g, P0, sim_core::cards::Colors::NONE);
-    assert!(aim.iter().any(|t| *t == sim_core::human::Target::Perm(a)), "a creature damage can hit");
+    assert!(aim.contains(&sim_core::human::Target::Perm(a)), "a creature damage can hit");
     assert!(sim_core::engine::mana::can_pay(&g, P0, 0, "G", false));
     assert!(!sim_core::engine::mana::can_pay(&g, P0, 2, "", false), "one land, one mana");
 }
