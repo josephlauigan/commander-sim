@@ -295,7 +295,7 @@ fn ur_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) 
         crate::glog!(g, "    {} puts {} onto the battlefield (The Ur-Dragon)", pname(g, p), cname(g, c));
         if g.db.get(c).land {
             // a land put onto the battlefield is not a land drop: its enters effect, landfall, a fetch land
-            let tapped = crate::engine::turn::land_enters_tapped(g, p, c);
+            let tapped = crate::engine::turn::entry_tapped(g, p, c)?;
             crate::impls::t12_windgrace::land_onto_bf(g, p, c, tapped)?;
         } else {
             enter(g, p, c, Enter::default())?;

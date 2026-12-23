@@ -2979,7 +2979,7 @@ pub fn sun_titan(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     gy.remove(i);
     if g.db.get(x).land {
         if human {
-            let tapped = crate::engine::turn::land_enters_tapped(g, p, x);
+            let tapped = crate::engine::turn::entry_tapped(g, p, x)?;
             g.add_land_entering(p, x, tapped);
             landfall(g, p)?;
         } else {

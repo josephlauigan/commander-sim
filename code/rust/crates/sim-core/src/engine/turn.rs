@@ -88,6 +88,26 @@ pub fn land_enters_tapped(g: &Game, p: PlayerId, cd: CardId) -> bool {
     false
 }
 
+/// `land_enters_tapped` for a land as it is put onto p's battlefield, a shock land's life settled ("As this land enters,
+/// you may pay 2 life. If you don't, it enters tapped"): a person is asked, the AI decides (`pays_for_land`), and the
+/// life is paid here.
+pub(crate) fn entry_tapped(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
+    let free = crate::impls::t12_windgrace::lands_enter_untapped(g, p);
+    let Some(n) = shock_cost(g, p, c).filter(|_| !free) else { return Ok(land_enters_tapped(g, p, c)) };
+    let paid = !g.player(p).life_locked
+        && if crate::human::is_human(g, p) {
+            let prompt = format!("{}: pay {n} life so it enters untapped?", g.db.get(c).name);
+            g.player(p).life >= n && crate::human::choices::yes_no(g, p, &prompt)?
+        } else {
+            pays_for_land(g, p, c, n)
+        };
+    if paid {
+        lose_life(g, p, n, Some(p), "other", None)?;
+        crate::glog!(g, "  {} pays {} life for an untapped {}", g.player(p).name, n, g.db.get(c).name);
+    }
+    Ok(!paid)
+}
+
 /// the basic land types of a land on the battlefield (Blood Moon, Yavimaya, Urborg): layer 4 of the characteristics pass
 fn land_types(g: &Game, l: PermId) -> crate::cards::Colors {
     crate::engine::chars::land_types(g, l)
@@ -132,6 +152,7 @@ fn untapped_by_rule(g: &Game, p: PlayerId, cd: CardId, rule: EnterRule) -> bool 
             pl.perms.iter().any(|&m| !g.perm(m).phased && g.is_creature(m) && crate::impls::legends::legendary(g, m))
         }
         EnterRule::Pay(n) => pays_for_land(g, p, cd, n),
+        EnterRule::Turn(n) => g.active == Some(p) && pl.turns <= n,
         EnterRule::Planeswalker => pl
             .perms
             .iter()
@@ -147,11 +168,17 @@ pub fn pays_for_land(g: &Game, p: PlayerId, cd: CardId, n: i32) -> bool {
         return false;
     }
     let mana_after = total_mana(g, p, false) + 1;
-    let fits = pl.hand.iter().filter(|&&c| !g.db.get(c).land && c != cd).any(|&c| {
+    // the sums of the costs of some of the spells it could cast (hand and command zone): does one use every mana?
+    let mut sums = vec![false; mana_after as usize + 1];
+    sums[0] = true;
+    for c in pl.hand.iter().copied().filter(|&c| !g.db.get(c).land && c != cd).chain(pl.cmds_in_zone()) {
         let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-        gn + pips.chars().count() as u32 == mana_after
-    });
-    fits || (pl.turns <= 3 && pl.life >= 30)
+        let cost = (gn + pips.chars().count() as u32) as usize;
+        for s in (cost..sums.len()).rev() {
+            sums[s] |= sums[s - cost];
+        }
+    }
+    sums[mana_after as usize] || (pl.turns <= 3 && pl.life >= 30)
 }
 
 /// the colours p's lands make (for land choice: which new colours a land adds)
@@ -384,29 +411,11 @@ pub fn play_land_card(g: &mut Game, p: PlayerId, c: CardId, how: &str) -> Res {
 /// tapped.
 pub fn play_land_card_tapped(g: &mut Game, p: PlayerId, c: CardId, how: &str, tapped: Option<bool>) -> Res {
     trim_play_marks(g, p, c); // (a land taken out of the hand by card code: no stale mark left behind)
-    let rule = g.db.get(c).enters_rule;
-    let l = match (tapped, rule) {
-        (Some(t), _) => g.add_land(p, c, t),
-        (None, Some(EnterRule::Pay(n)))
-            if !crate::engine::mana::moon_card(g, c) && !(!g.hooks.is_empty() && opp_taps_nonbasic(g, p)) =>
-        {
-            let paid = if crate::human::is_human(g, p) {
-                let prompt = format!("{}: pay {n} life so it enters untapped?", g.db.get(c).name);
-                crate::human::choices::yes_no(g, p, &prompt)?
-            } else {
-                pays_for_land(g, p, c, n)
-            };
-            if paid {
-                lose_life(g, p, n, Some(p), "other", None)?;
-                crate::glog!(g, "  {} pays {} life for an untapped {}", g.player(p).name, n, g.db.get(c).name);
-            }
-            g.add_land(p, c, !paid)
-        }
-        (None, _) => {
-            let tapped = land_enters_tapped(g, p, c);
-            g.add_land(p, c, tapped)
-        }
+    let tapped = match tapped {
+        Some(t) => t,
+        None => entry_tapped(g, p, c)?,
     };
+    let l = g.add_land(p, c, tapped);
     let pl = g.player_mut(p);
     pl.land_turn = pl.turns as i32;
     cardcode::land_etb(g, p, l)?; // CI.LAND_ETB (Bojuka Bog ...)
@@ -655,8 +664,8 @@ pub fn crack_fetch(g: &mut Game, p: PlayerId, l: PermId) -> Res {
     if kinds.is_some() {
         lose_life(g, p, 1, Some(p), "other", None)?;
     }
-    let t = g.db.get(c).tag(Tag::T);
-    g.add_land(p, c, tapped || t);
+    let tapped = tapped || entry_tapped(g, p, c)?; // its own text: a check, shock or tri land
+    g.add_land(p, c, tapped);
     crate::glog!(g, "    cracks {} for {}", name, g.db.get(c).name);
     if went && !g.hooks.is_empty() {
         crate::engine::hooks::fire_trigger_for_land(g, l, Event::LandGy, Call::Cards { p, cards: vec![fetch] })?;

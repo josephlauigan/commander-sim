@@ -116,7 +116,7 @@ pub fn put_onto_battlefield(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<
     crate::glog!(g, "    {} puts {} onto the battlefield (Planar Bridge)", g.player(p).name, cname(g, c));
     if g.db.get(c).land {
         // the land's own "enters tapped" rule applies (it is put in, not played, and not tapped by the Bridge)
-        let tapped = crate::engine::turn::land_enters_tapped(g, p, c);
+        let tapped = crate::engine::turn::entry_tapped(g, p, c)?;
         crate::impls::t12_windgrace::land_onto_bf(g, p, c, tapped)?;
         check_state(g)?;
         return Ok(g.player(p).lands.last().copied());

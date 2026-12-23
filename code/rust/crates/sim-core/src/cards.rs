@@ -193,6 +193,8 @@ pub enum EnterRule {
     Planeswalker,
     /// pay n life or it enters tapped (shock lands)
     Pay(i32),
+    /// it is one of your first n turns of the game (Starting Town)
+    Turn(u32),
 }
 
 /// basic land type name -> its colour letter
@@ -234,6 +236,7 @@ impl EnterRule {
             "legendary" => EnterRule::Legendary,
             "planeswalker" => EnterRule::Planeswalker,
             "pay" => EnterRule::Pay(n(1)? as i32),
+            "turn" => EnterRule::Turn(n(1)? as u32),
             k => return Err(format!("unknown enters rule {k:?}")),
         })
     }

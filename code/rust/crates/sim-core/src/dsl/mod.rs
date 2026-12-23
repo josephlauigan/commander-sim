@@ -1589,7 +1589,7 @@ fn run(
                         pl.gy.remove(i)
                     }
                 };
-                let tapped = crate::engine::turn::land_enters_tapped(g, p, c);
+                let tapped = crate::engine::turn::entry_tapped(g, p, c)?;
                 let l = g.add_land(p, c, tapped);
                 zones::landfall(g, p)?;
                 if g.db.get(c).tag(Tag::F) && g.player(p).lands.last() == Some(&l) {
@@ -1667,6 +1667,7 @@ fn search(g: &mut Game, p: PlayerId, e: &Effect, by: &str) -> Res {
         match to {
             "battlefield" => {
                 if g.db.get(c).land {
+                    let tapped = tapped || crate::engine::turn::entry_tapped(g, p, c)?;
                     g.add_land(p, c, tapped);
                 } else {
                     zones::enter(g, p, c, Enter::default())?;

@@ -17,7 +17,7 @@ use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::on_cast;
 use crate::engine::mana::{Source, Unit, can_pay, can_pay_spell, cost_of, land_colors_now, pay, total_mana_spell};
 use crate::engine::stack::{ability_window, trigger_window};
-use crate::engine::turn::land_enters_tapped;
+use crate::engine::turn::entry_tapped;
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::zones::{Enter, die, discard_cards, draw, enter, make_artifact_tokens, max_by, min_by};
 use crate::engine::zones::{landfall, searchable};
@@ -170,7 +170,7 @@ fn mycospawn_cast(g: &mut Game, p: PlayerId, _c: CardId) -> Res {
         if let Some(i) = lib.iter().position(|&x| x == c) {
             lib.remove(i);
         }
-        let tapped = land_enters_tapped(g, p, c);
+        let tapped = entry_tapped(g, p, c)?;
         g.add_land(p, c, tapped);
         crate::glog!(g, "    {} fetches {} (Sowing Mycospawn)", pname(g, p), cname(g, c));
         shuffle_library(g, p);

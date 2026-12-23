@@ -95,7 +95,7 @@ fn grafter_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
     let land = g.player(o).hand.iter().copied().find(|&c| g.db.get(c).land);
     if let Some(c) = land {
         crate::impls::partials::remove_card(&mut g.player_mut(o).hand, c);
-        let tapped = crate::engine::turn::land_enters_tapped(g, o, c);
+        let tapped = crate::engine::turn::entry_tapped(g, o, c)?;
         g.add_land(o, c, tapped);
         landfall(g, o)?;
         crate::glog!(g, "    Contaminant Grafter: draws, then puts {} onto the battlefield", g.db.get(c).name);

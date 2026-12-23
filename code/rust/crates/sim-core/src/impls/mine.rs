@@ -1534,7 +1534,7 @@ fn citadel_land(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.player_mut(p).library.pop();
-    let tapped = crate::engine::turn::land_enters_tapped(g, p, top);
+    let tapped = crate::engine::turn::entry_tapped(g, p, top)?;
     g.add_land(p, top, tapped);
     let turns = g.player(p).turns as i32;
     g.player_mut(p).land_turn = turns;
