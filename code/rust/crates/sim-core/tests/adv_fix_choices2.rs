@@ -226,7 +226,7 @@ fn a_dashed_or_blitzed_commander_that_is_countered_may_go_to_the_command_zone() 
 }
 
 #[test]
-fn x_kicked_and_escape_casts_that_were_paid_pass_vexing_bauble() {
+fn x_and_escape_casts_that_were_paid_pass_vexing_bauble() {
     let mut g = game();
     perm(&mut g, Q, "Vexing Bauble");
     person(&mut g, P, &[("choose X", "X = 1")]);
