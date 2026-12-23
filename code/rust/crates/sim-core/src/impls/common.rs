@@ -17,7 +17,7 @@ use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, total_mana, to
 use crate::engine::pool::Kind;
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl::{self, Ctr, On, Path};
-use crate::engine::stack::{ability_window, ability_window_card, counter_window, trigger_window};
+use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{
     colors_of, epow, etgh, has_type, once_per_turn, protected_from, pval, stopped, untargetable,
@@ -2149,10 +2149,11 @@ fn adventure_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     crate::glog!(g, "  {} casts the adventure of {} -> {}", player_name(g, p), g.db.get(c).name, name_of(g, t));
-    if !crate::engine::cast::cast_unstacked_as(g, p, c, generic + pips.len() as u32)? {
+    let through = crate::engine::cast::cast_unstacked_as(g, p, c, generic + pips.len() as u32)?;
+    if !through.resolves {
         let pl = g.player_mut(p);
         pl.hand.retain(|&x| x != c);
-        crate::engine::cast::countered(g, p, c, "hand")?;
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(true);
     }
     apply_removal(g, Some(p), t, kind, None)?;
@@ -2692,13 +2693,13 @@ fn ephemerate_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::engine::cast::clear_mana_record(g); // cast without paying
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
     crate::glog!(g, "  {} casts Ephemerate from exile (rebound) on {}", player_name(g, p), name_of(g, t));
-    let ok = through && !g.over && counter_window(g, p, c, 3.0, vec![])?;
+    let ok = through.window(g, p, c, 3.0, vec![])?;
     if ok && on(g, t, p) && blink_worth(g, p, t) > 0.0 {
         blink(g, p, t)?;
     }
-    crate::engine::cast::spent_spell(g, p, c, ok)?;
+    crate::engine::cast::spent_spell(g, p, c, &through)?;
     Ok(())
 }
 

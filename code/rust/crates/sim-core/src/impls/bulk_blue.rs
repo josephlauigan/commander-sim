@@ -18,7 +18,7 @@ use crate::engine::cast::{cast_card, cast_spell_copy, castable, discard_worst};
 use crate::engine::mana::{can_pay_spell, cost_of, pay_spell};
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
-use crate::engine::stack::{counter_window, trigger_window};
+use crate::engine::stack::trigger_window;
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{card_name, epow, pval, untargetable};
 use crate::engine::zones::{Tokens, Zone, draw, enter_token_copy, leave, make_tokens, max_by, to_zone_card};
@@ -568,9 +568,9 @@ fn acrobatics_attack(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], d: Pl
     pay_spell(g, p, c, gn, &pips, false)?;
     remove_card(&mut g.player_mut(p).hand, c);
     crate::glog!(g, "  {} casts Amazing Acrobatics: taps blockers", pname(g, p));
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    if !through || !counter_window(g, p, c, 4.0, vec![])? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if !through.window(g, p, c, 4.0, vec![])? {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(());
     }
     let mut bs = blockers;
@@ -617,9 +617,9 @@ fn icy_defend(
     pay_spell(g, d, c, gn, &pips, false)?;
     remove_card(&mut g.player_mut(d).hand, c);
     crate::glog!(g, "  {} casts Icy Reception: {} gets -5/-0", pname(g, d), g.perm(big).name);
-    let through = crate::engine::cast::cast_unstacked(g, d, c)?;
-    if !through || !counter_window(g, d, c, 4.0, vec![])? {
-        crate::engine::cast::countered(g, d, c, "hand")?;
+    let mut through = crate::engine::cast::cast_unstacked(g, d, c)?;
+    if !through.window(g, d, c, 4.0, vec![])? {
+        crate::engine::cast::countered(g, d, c, "hand", &through)?;
         return Ok(());
     }
     if g.perm(big).on_bf {

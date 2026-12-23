@@ -16,7 +16,7 @@ use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable, casts_this_turn, spell_targets};
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::removal::apply_removal;
-use crate::engine::stack::{ability_run, counter_window};
+use crate::engine::stack::ability_run;
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, pval, untargetable};
 use crate::engine::zones::{Tokens, die, draw, make_tokens, max_by, min_by, sac_worth};
@@ -416,9 +416,9 @@ fn dizzy_defend(
     pay_spell(g, d, c, gn, &pips, false)?;
     remove_card(&mut g.player_mut(d).hand, c);
     crate::glog!(g, "  {} casts Dizzy Spell: {} gets -3/-0", pname(g, d), g.perm(big).name);
-    let through = crate::engine::cast::cast_unstacked(g, d, c)?;
-    if !through || !counter_window(g, d, c, 4.0, vec![])? {
-        crate::engine::cast::countered(g, d, c, "hand")?;
+    let mut through = crate::engine::cast::cast_unstacked(g, d, c)?;
+    if !through.window(g, d, c, 4.0, vec![])? {
+        crate::engine::cast::countered(g, d, c, "hand", &through)?;
         return Ok(());
     }
     if g.perm(big).on_bf {
@@ -529,9 +529,9 @@ pub(crate) fn pay_response(g: &mut Game, q: PlayerId, card: CardId, spell: CardI
     pl.cast_names.insert(card);
     pl.stat("spells_cast", 1);
     let through = crate::engine::cast::cast_unstacked(g, q, card)?;
-    crate::engine::cast::spent_spell(g, q, card, through)?;
+    crate::engine::cast::spent_spell(g, q, card, &through)?;
     g.stack_pushes += 1; // the exchange of responses goes another round (`stack::priority`)
-    Ok(through)
+    Ok(through.resolves)
 }
 
 /// q (with priority) answers the opponent's spell on the stack (item `id`, cast by `cast_card`) with Misdirection
@@ -691,9 +691,9 @@ pub fn louisoix_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
     }
     remove_card(&mut g.player_mut(q).hand, c);
     crate::glog!(g, "    {} casts Louisoix's Sacrifice: {} is countered", pname(g, q), it.name);
-    let through = crate::engine::cast::cast_unstacked(g, q, c)?;
-    if !through || !counter_window(g, q, c, 4.0, vec![])? {
-        crate::engine::cast::countered(g, q, c, "hand")?;
+    let mut through = crate::engine::cast::cast_unstacked(g, q, c)?;
+    if !through.window(g, q, c, 4.0, vec![])? {
+        crate::engine::cast::countered(g, q, c, "hand", &through)?;
         return Ok(true);
     }
     g.last_counter = Some(c);

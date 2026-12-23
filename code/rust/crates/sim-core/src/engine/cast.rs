@@ -10,7 +10,7 @@ use crate::engine::mana::{can_pay, can_pay_spell, pay_spell, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::removal::{apply_removal, apply_wipe, legal_targets};
 use crate::engine::repl;
-use crate::engine::stack::{counter_window, counterable, stack_window_item, trigger_window};
+use crate::engine::stack::{counter_window, counter_window_by, counterable, stack_window_item, trigger_window};
 use crate::engine::tutors::{ad_nauseam, card_worth, jeskas_will, pile_tutor, tutor, tutor_to_top};
 use crate::engine::values::*;
 use crate::engine::zones::*;
@@ -562,40 +562,63 @@ pub fn countered_as_cast(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> boo
     true
 }
 
+/// What became of one cast by card code. What countered a spell (and how, and whose it was by then) belongs to the cast
+/// it countered: a cast made in between (a cascade off its own cast trigger) cannot supply it.
+#[must_use]
+pub struct Cast {
+    /// false once it is countered
+    pub resolves: bool,
+    /// the card that countered it (None: countered as it was cast)
+    pub by: Option<CardId>,
+    /// its context as it left the stack (Desertion's controller: `Ctx::desert_to`)
+    pub ctx: Ctx,
+}
+
+impl Cast {
+    /// the round of priority on the cast spell (`stack::counter_window_by`): false if it is (or already was) countered
+    pub fn window(&mut self, g: &mut Game, p: PlayerId, c: CardId, imp: f64, aff: Vec<(PlayerId, f64)>) -> Res<bool> {
+        if self.resolves {
+            (self.resolves, self.by) = counter_window_by(g, p, c, imp, aff)?;
+        }
+        Ok(self.resolves)
+    }
+}
+
 /// The cast of a spell by card code that does not go through `cast_card`: takes the record of the mana spent on it,
-/// fires the cast triggers (`on_cast`), then asks `countered_as_cast`. False: it is countered, and the caller puts it
-/// where a countered spell goes.
-pub fn cast_unstacked(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
+/// fires the cast triggers (`on_cast`), then asks `countered_as_cast`. If it does not resolve, the caller puts it where
+/// a countered spell goes (`countered`); else it opens the window (`Cast::window`).
+pub fn cast_unstacked(g: &mut Game, p: PlayerId, c: CardId) -> Res<Cast> {
     cast_unstacked_with(g, p, c, Ctx::default())
 }
 
 /// `cast_unstacked` for a spell whose mana value on the stack is not the printed card's: an {X} spell (`mv_for_x_mana`),
 /// a face-down spell (0), an adventure or another face of the card.
-pub fn cast_unstacked_as(g: &mut Game, p: PlayerId, c: CardId, mv: u32) -> Res<bool> {
+pub fn cast_unstacked_as(g: &mut Game, p: PlayerId, c: CardId, mv: u32) -> Res<Cast> {
     cast_unstacked_with(g, p, c, Ctx { mv: Some(mv), ..Ctx::default() })
 }
 
-/// Card code's spell c (cast by `cast_unstacked` / `counter_window`) was countered: it goes where `countered_to_zone`
-/// says (the graveyard, the command zone, or where the counter the window named sends it). p cast it from `zone`
-/// ("hand"; "gy" for a flashback, which is exiled; "mgy" for an escape).
-pub fn countered(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res {
-    countered_to_zone(g, p, c, zone, &Ctx::default(), g.last_counter)
+/// Card code's spell c was countered (`cast`): it goes where `countered_to_zone` says (the graveyard, the command zone,
+/// or where the counter sends it). p cast it from `zone` ("hand"; "gy" for a flashback, which is exiled; "mgy" for an
+/// escape).
+pub fn countered(g: &mut Game, p: PlayerId, c: CardId, zone: &str, cast: &Cast) -> Res {
+    countered_to_zone(g, p, c, zone, &cast.ctx, cast.by)
 }
 
 /// An instant or sorcery c that card code cast from hand leaves the stack: the graveyard if it resolved, else `countered`
-pub fn spent_spell(g: &mut Game, p: PlayerId, c: CardId, resolved: bool) -> Res {
-    if resolved {
+pub fn spent_spell(g: &mut Game, p: PlayerId, c: CardId, cast: &Cast) -> Res {
+    if cast.resolves {
         g.player_mut(p).gy.push(c);
         return Ok(());
     }
-    countered(g, p, c, "hand")
+    countered(g, p, c, "hand", cast)
 }
 
-fn cast_unstacked_with(g: &mut Game, p: PlayerId, c: CardId, spell: Ctx) -> Res<bool> {
-    g.last_counter = None; // so `countered` reads this spell's counter, not an earlier one's
+fn cast_unstacked_with(g: &mut Game, p: PlayerId, c: CardId, spell: Ctx) -> Res<Cast> {
+    g.last_counter = None; // for the combo report alone: no destination reads it
     let (mana_spent, mana_colored) = take_mana_record(g, p);
     on_cast(g, p, c)?;
-    Ok(!countered_as_cast(g, p, c, &Ctx { mana_spent, mana_colored, ..spell }))
+    let resolves = !countered_as_cast(g, p, c, &Ctx { mana_spent, mana_colored, ..spell });
+    Ok(Cast { resolves, by: None, ctx: Ctx::default() })
 }
 
 // ------------------------------------------------------------------ casting triggers
@@ -1915,7 +1938,7 @@ pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast:
         pl.spells_this_turn += 1;
         pl.stat("spells_cast", 1);
         clear_mana_record(g); // a copy is cast without paying
-        through = cast_unstacked_as(g, p, c, stack_mv(g, c, &ctx))?;
+        through = cast_unstacked_as(g, p, c, stack_mv(g, c, &ctx))?.resolves;
     } else {
         magecraft(g, p, Some(c), true)?;
     }
@@ -1943,7 +1966,7 @@ pub fn cast_spell_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) 
     pl.stat("spells_cast", 1);
     crate::glog!(g, "  {} casts a copy of {}", g.player(p).name, g.db.get(c).name);
     clear_mana_record(g); // a copy is cast without paying
-    let through = cast_unstacked_as(g, p, c, stack_mv(g, c, &ctx))?;
+    let through = cast_unstacked_as(g, p, c, stack_mv(g, c, &ctx))?.resolves;
     crate::impls::card_models3::spell_targeted(g, &ctx)?; // the copy is a spell: its target "becomes the target of a spell"
     if !through || g.over || !g.player(p).alive {
         return Ok(false);

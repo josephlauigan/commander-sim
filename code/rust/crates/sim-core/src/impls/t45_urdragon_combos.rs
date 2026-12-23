@@ -47,7 +47,6 @@ use crate::engine::cast::{cast_card, castable};
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay_spell, pay_spell};
 use crate::engine::repl;
-use crate::engine::stack::counter_window;
 use crate::engine::zones::{TOKEN_CAP, Tokens, enter_token_copy_with, make_tokens};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
@@ -326,9 +325,9 @@ fn cast_twinflame(g: &mut Game, p: PlayerId) -> Res<bool> {
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts Twinflame -> {}", g.player(p).name, nm(g, target));
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    if g.over || !through || !counter_window(g, p, c, 6.0, vec![])? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if g.over || !through.window(g, p, c, 6.0, vec![])? {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(false);
     }
     let mut made = 0;

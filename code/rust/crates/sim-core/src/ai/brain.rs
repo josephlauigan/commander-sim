@@ -2315,10 +2315,10 @@ fn confluence_draw(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c); // the card report counts a card as cast from this set
     let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    if through {
+    if through.resolves {
         draw(g, p, n as u32, false)?;
     }
-    crate::engine::cast::spent_spell(g, p, c, through)?;
+    crate::engine::cast::spent_spell(g, p, c, &through)?;
     Ok(true)
 }
 

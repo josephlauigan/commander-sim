@@ -357,15 +357,15 @@ pub fn grace_save(g: &mut Game, p: PlayerId) -> Res<bool> {
     pl.life = life.max(1); // damage can't take you below 1
     crate::glog!(g, "    {} casts Angel's Grace: it can't lose this turn", g.player(p).name);
     let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    crate::engine::cast::spent_spell(g, p, c, through)?;
-    if through {
+    crate::engine::cast::spent_spell(g, p, c, &through)?;
+    if through.resolves {
         g.player_mut(p).stat("t6_grace", 1);
     } else {
         let pl = g.player_mut(p);
         pl.flag_turn.shift_remove(&flag);
         pl.life = pl.life.min(life.max(0));
     }
-    Ok(through)
+    Ok(through.resolves)
 }
 
 /// does the card count as a land or a mana source for the "hold up" reserve (never held back for)

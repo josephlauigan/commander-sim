@@ -1072,10 +1072,10 @@ fn reanimate(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         decks::remove_from_hand(g, p, c);
         g.player_mut(p).spells_this_turn += 1;
         let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-        if through {
+        if through.resolves {
             crate::ai::seph_rean_resolve(g, p, c, &ctx)?;
         }
-        crate::engine::cast::spent_spell(g, p, c, through)?;
+        crate::engine::cast::spent_spell(g, p, c, &through)?;
         let pl = g.player_mut(p);
         pl.stat("spells_cast", 1);
         pl.cast_names.insert(c);
@@ -1100,10 +1100,10 @@ fn krasis(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     g.last_x = x; // its cast trigger reads it (`green_cards::krasis_cast`), which runs though the spell is countered
     let through = crate::engine::cast::cast_unstacked_as(g, p, c, mv)?;
     // it enters with its X counters (a 0/0 would die as it entered)
-    if through {
+    if through.resolves {
         enter(g, p, c, Enter { was_cast: true, x, ..Enter::default() })?;
     } else {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
     }
     Ok(true)
 }
@@ -1120,8 +1120,8 @@ fn primal_might(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     decks::remove_from_hand(g, p, c);
     let mv = crate::engine::cast::mv_for_x_mana(g, c, x as u32);
     let through = crate::engine::cast::cast_unstacked_as(g, p, c, mv)?;
-    crate::engine::cast::spent_spell(g, p, c, through)?;
-    if !through {
+    crate::engine::cast::spent_spell(g, p, c, &through)?;
+    if !through.resolves {
         return Ok(true);
     }
     let pt = &mut g.perm_mut(me).eot_pt;
@@ -1143,8 +1143,8 @@ fn wildspeaker_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<bool>> {
     decks::remove_from_hand(g, p, c);
     pay_spell(g, p, c, gn, &pips, false)?;
     let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    crate::engine::cast::spent_spell(g, p, c, through)?;
-    Ok(Some(through))
+    crate::engine::cast::spent_spell(g, p, c, &through)?;
+    Ok(Some(through.resolves))
 }
 
 /// Return of the Wildspeaker: non-Humans get +3/+3
@@ -1427,9 +1427,10 @@ fn use_protector(g: &mut Game, p: PlayerId, i: usize, src: Option<PermId>, m: Op
             pl.spells_this_turn += 1;
             pl.stat("spells_cast", 1);
             pl.cast_names.insert(c);
-            if !crate::engine::cast::cast_unstacked(g, p, c)? {
+            let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+            if !through.resolves {
                 // countered as it is cast: not exiled (those that exile themselves do it as they resolve), no rebound
-                crate::engine::cast::countered(g, p, c, "hand")?;
+                crate::engine::cast::countered(g, p, c, "hand", &through)?;
                 return Ok(false);
             }
             let pl = g.player_mut(p);

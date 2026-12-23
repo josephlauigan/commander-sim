@@ -6,7 +6,7 @@ use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, counter_window, trigger_window};
+use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{commander_out, epow, etgh, has_type, once_per_turn, pval, subtypes, threat, untargetable};
 use crate::engine::zones::{
@@ -1778,9 +1778,9 @@ fn uro_escape_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let pl = g.player_mut(p);
     pl.cast_names.insert(c);
     pl.spells_this_turn += 1;
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    if !through || !counter_window(g, p, c, 6.0, vec![])? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if !through.window(g, p, c, 6.0, vec![])? {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(true);
     }
     g.uro_escaping = true;

@@ -1002,7 +1002,7 @@ fn sac_defend(
 ) -> Res {
     use crate::engine::cast::castable;
     use crate::engine::mana::cost_of;
-    use crate::engine::stack::counter_window;
+    
     if !g.player(d).hand.contains(&c) || !castable(g, d, c, "hand") || g.t0c.sac.is_some_and(|x| x.2 == g.turn_stamp())
     {
         return Ok(());
@@ -1032,12 +1032,12 @@ fn sac_defend(
         g.player_mut(d).hand.remove(i);
     }
     crate::glog!(g, "  {} casts Heroic Sacrifice", pname(g, d));
-    let through = crate::engine::cast::cast_unstacked(g, d, c)?;
-    let ok = through && counter_window(g, d, c, 4.0, vec![])?;
+    let mut through = crate::engine::cast::cast_unstacked(g, d, c)?;
+    let ok = through.window(g, d, c, 4.0, vec![])?;
     if ok {
         sac_resolve(g, d, c, &Ctx::default())?;
     }
-    crate::engine::cast::spent_spell(g, d, c, ok)?;
+    crate::engine::cast::spent_spell(g, d, c, &through)?;
     Ok(())
 }
 

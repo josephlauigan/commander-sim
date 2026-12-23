@@ -45,8 +45,8 @@ fn cast_from_hand(g: &mut Game, p: PlayerId, card: CardId) -> Res<bool> {
     pl.cast_names.insert(card);
     pl.stat("spells_cast", 1);
     let through = crate::engine::cast::cast_unstacked(g, p, card)?;
-    crate::engine::cast::spent_spell(g, p, card, through)?;
-    Ok(through)
+    crate::engine::cast::spent_spell(g, p, card, &through)?;
+    Ok(through.resolves)
 }
 
 // ================================================================== redirecting removal
@@ -172,11 +172,11 @@ fn cast_redirect(g: &mut Game, q: PlayerId, c: CardId, id: u32) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
     pl.stat("spells_cast", 1);
-    let through = crate::engine::cast::cast_unstacked(g, q, c)?;
+    let mut through = crate::engine::cast::cast_unstacked(g, q, c)?;
     let name = g.stack.iter().find(|x| x.id == id).map_or(String::new(), |x| x.name.clone());
     crate::glog!(g, "    {} casts {REDIRECT} at {name}", pname(g, q));
-    let ok = through && !g.over && crate::engine::stack::counter_window(g, q, c, 6.0, vec![])?;
-    crate::engine::cast::spent_spell(g, q, c, ok)?;
+    let ok = through.window(g, q, c, 6.0, vec![])?;
+    crate::engine::cast::spent_spell(g, q, c, &through)?;
     g.stack_pushes += 1; // q acted: the exchange of responses goes another round (`stack::priority`)
     Ok(ok && !g.over && g.stack.iter().any(|x| x.id == id && !x.countered))
 }

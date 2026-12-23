@@ -56,7 +56,7 @@ use crate::engine::mana::{
     Source, Unit, can_pay, can_pay_spell, cost_of, land_colors_now, mana_units, pay, pay_spell, plan_pay,
 };
 use crate::engine::removal::apply_removal;
-use crate::engine::stack::{ability_window, counter_window, trigger_window};
+use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::values::{epow, etgh, has_type, ptypes, pval, untargetable};
 use crate::engine::zones::{bounce, exile_perm, max_by, min_by};
 use crate::flow::Res;
@@ -551,9 +551,9 @@ fn vastlands_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts Explore the Vastlands", pname(g, p));
-    let through = crate::engine::cast::cast_unstacked_as(g, p, c, 3)?; // the back face costs {3}
-    let ok = through && counter_window(g, p, c, 2.0, vec![])?;
-    crate::engine::cast::spent_spell(g, p, c, ok)?;
+    let mut through = crate::engine::cast::cast_unstacked_as(g, p, c, 3)?; // the back face costs {3}
+    let ok = through.window(g, p, c, 2.0, vec![])?;
+    crate::engine::cast::spent_spell(g, p, c, &through)?;
     if ok && !g.over {
         explore_vastlands(g, p)?;
     }

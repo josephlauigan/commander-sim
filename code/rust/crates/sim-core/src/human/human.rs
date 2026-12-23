@@ -1627,7 +1627,7 @@ fn cast_rean(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: Ctx, flash_s
     pl.stat(intern("spells_cast"), 1);
     pl.cast_names.insert(c);
     engine::gycast::spend(g, &ctx); // --- gycast: a Lurrus cast of a reanimation spell uses the permission, countered or not
-    let through = cast::cast_unstacked(g, p, c)?;
+    let mut through = cast::cast_unstacked(g, p, c)?;
     let (cd, src) = (ctx.rean_target.unwrap(), ctx.rean_src.unwrap());
     let extra = if src != p { format!(" in {}'s graveyard", name_of(g, src)) } else { String::new() };
     crate::glog!(g, "  {} casts {} targeting {}{extra}", name_of(g, p), card_name(g, c), card_name(g, cd));
@@ -1647,9 +1647,9 @@ fn cast_rean(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: Ctx, flash_s
         return Ok(None);
     }
     let value = ctx.rean_value;
-    let resolved = through && stack::counter_window(g, p, c, value, vec![])?;
+    let resolved = through.window(g, p, c, value, vec![])?;
     if !resolved {
-        cast::countered_to_zone(g, p, c, if from_hand { "hand" } else { zone }, &ctx, g.last_counter)?;
+        cast::countered_to_zone(g, p, c, if from_hand { "hand" } else { zone }, &ctx, through.by)?;
         return Ok(None);
     }
     if !g.hooks.is_empty() && crate::cardcode::gy_response(g, p, value, src)? {

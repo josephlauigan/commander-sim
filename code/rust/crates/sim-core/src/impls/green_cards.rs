@@ -23,7 +23,7 @@ use crate::cards::CardDb;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl::{self, Ctr, On, Path};
-use crate::engine::stack::{counter_window, may_window, trigger_window};
+use crate::engine::stack::{may_window, trigger_window};
 use crate::engine::values::{card_name, epow, etgh, pval};
 use crate::engine::zones::{discard_cards, land_to_hand};
 use crate::engine::zones::{draw, max_by};
@@ -770,9 +770,9 @@ fn radical_down(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts a face-down creature (disguise)", pname(g, p));
-    let through = crate::engine::cast::cast_unstacked_as(g, p, c, 0)?; // face down: mana value 0 (CR 708.4)
-    if !through || !counter_window(g, p, c, 3.0, vec![])? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    let mut through = crate::engine::cast::cast_unstacked_as(g, p, c, 0)?; // face down: mana value 0 (CR 708.4)
+    if !through.window(g, p, c, 3.0, vec![])? {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(true);
     }
     super::galadriel::enter_face_down(g, p, c)?;

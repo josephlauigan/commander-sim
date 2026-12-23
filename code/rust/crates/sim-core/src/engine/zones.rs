@@ -967,10 +967,10 @@ pub fn cast_teferis_protection_then(
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
-    let through = crate::engine::cast::cast_unstacked(g, q, c)?;
+    let mut through = crate::engine::cast::cast_unstacked(g, q, c)?;
     pre(g)?;
-    if !through || !crate::engine::stack::counter_window(g, q, c, imp, vec![])? {
-        crate::engine::cast::countered(g, q, c, "hand")?;
+    if !through.window(g, q, c, imp, vec![])? {
+        crate::engine::cast::countered(g, q, c, "hand", &through)?;
         return Ok(false);
     }
     g.player_mut(q).exile.push(c); // it exiles itself only as it resolves

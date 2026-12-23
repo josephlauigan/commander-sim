@@ -7,7 +7,6 @@ use crate::cards::Types;
 use crate::engine::combat::blocked;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::removal::legal_targets;
-use crate::engine::stack::counter_window;
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{army_of, epow, etgh, find, has, pval, silenced, threat};
 use crate::engine::zones::{max_by, searchable};
@@ -803,9 +802,9 @@ pub fn pay_card(g: &mut Game, p: PlayerId, c: CardId, kicked: u32) -> Res<bool> 
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {}", g.player(p).name, g.db.get(c).name);
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    let ok = through && counter_window(g, p, c, 6.0, vec![])?;
-    crate::engine::cast::spent_spell(g, p, c, ok)?;
+    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    let ok = through.window(g, p, c, 6.0, vec![])?;
+    crate::engine::cast::spent_spell(g, p, c, &through)?;
     Ok(ok)
 }
 

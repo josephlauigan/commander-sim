@@ -14,7 +14,7 @@ use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{
-    ability_window, ability_window_card, counter_window, counterable, target_window, trigger_window,
+    ability_window, ability_window_card, counterable, target_window, trigger_window,
 };
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{card_name, once_per_turn, pval, threat, untargetable};
@@ -459,9 +459,9 @@ pub fn ertai_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
     }
     remove_card(&mut g.player_mut(q).hand, c);
     crate::glog!(g, "    {} flashes in Ertai Resurrected: {} is countered", g.player(q).name, it.name);
-    let through = crate::engine::cast::cast_unstacked(g, q, c)?;
-    if !through || !counter_window(g, q, c, 4.0, vec![])? {
-        crate::engine::cast::countered(g, q, c, "hand")?;
+    let mut through = crate::engine::cast::cast_unstacked(g, q, c)?;
+    if !through.window(g, q, c, 4.0, vec![])? {
+        crate::engine::cast::countered(g, q, c, "hand", &through)?;
         return Ok(true);
     }
     g.last_counter = Some(c);
@@ -524,12 +524,12 @@ pub fn legolas_cast(g: &mut Game, who: PlayerId, c: CardId, t: PermId) -> Res<bo
     }
     remove_card(&mut g.player_mut(who).hand, c);
     crate::glog!(g, "  {} casts {} on {}", g.player(who).name, LEGOLAS, g.perm(t).name);
-    let through = crate::engine::cast::cast_unstacked(g, who, c)?;
-    let ok = through && counter_window(g, who, c, 5.0, vec![])?;
+    let mut through = crate::engine::cast::cast_unstacked(g, who, c)?;
+    let ok = through.window(g, who, c, 5.0, vec![])?;
     if ok && live(g, t) {
         legolas_effect(g, t);
     }
-    crate::engine::cast::spent_spell(g, who, c, ok)?;
+    crate::engine::cast::spent_spell(g, who, c, &through)?;
     Ok(true)
 }
 
@@ -651,9 +651,9 @@ pub fn wan_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     g.last_x = x;
     crate::glog!(g, "  {} casts Wan Shi Tong for X={}", g.player(p).name, x);
     let mv = crate::engine::cast::mv_for_x_mana(g, c, x as u32);
-    let through = crate::engine::cast::cast_unstacked_as(g, p, c, mv)?;
-    if !through || !counter_window(g, p, c, 5.0, vec![])? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    let mut through = crate::engine::cast::cast_unstacked_as(g, p, c, mv)?;
+    if !through.window(g, p, c, 5.0, vec![])? {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(true);
     }
     enter(g, p, c, Enter { was_cast: true, sick: false, x, ..Enter::default() })?; // `wan_etb` does the rest

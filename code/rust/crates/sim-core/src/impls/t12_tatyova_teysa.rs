@@ -33,7 +33,7 @@ use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, counter_window, trigger_window};
+use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::values::{colors_of, epow, pval, untargetable};
 use crate::engine::zones::{Enter, Tokens, die, enter, land_ramp, landfall, make_tokens, max_by, sac_worth};
 use crate::flow::Res;
@@ -159,9 +159,9 @@ fn footsteps_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     crate::glog!(g, "  {} casts Fertile Footsteps (the adventure of Beanstalk Giant)", pname(g, p));
-    let through = crate::engine::cast::cast_unstacked_as(g, p, c, 3)?; // Fertile Footsteps: {2}{G}
-    if !through || !counter_window(g, p, c, 1.5, vec![])? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    let mut through = crate::engine::cast::cast_unstacked_as(g, p, c, 3)?; // Fertile Footsteps: {2}{G}
+    if !through.window(g, p, c, 1.5, vec![])? {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(true);
     }
     land_ramp(g, p, 1, false)?;
@@ -505,9 +505,9 @@ fn indebted_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     crate::glog!(g, "  {} bestows Indebted Spirit on {}", pname(g, p), g.perm(host).name);
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    if !through || !counter_window(g, p, c, 2.0, vec![])? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if !through.window(g, p, c, 2.0, vec![])? {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(true);
     }
     if !live(g, host) {

@@ -11,7 +11,7 @@ use crate::engine::mana::{
 };
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, counter_window, trigger_window};
+use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::{card_worth, tutor};
 use crate::engine::values::{epow, has_type, pval, threat};
 use crate::engine::zones::{Enter, Tokens, bounce, die, enter, leave, make_tokens, min_by, searchable};
@@ -87,9 +87,9 @@ fn aetherize(
     pay_spell(g, d, c, gn, &pips, false)?;
     remove_card(&mut g.player_mut(d).hand, c);
     crate::glog!(g, "  {} casts Aetherize", pname(g, d));
-    let through = crate::engine::cast::cast_unstacked(g, d, c)?;
-    if !through || !counter_window(g, d, c, 5.0, vec![])? {
-        crate::engine::cast::countered(g, d, c, "hand")?;
+    let mut through = crate::engine::cast::cast_unstacked(g, d, c)?;
+    if !through.window(g, d, c, 5.0, vec![])? {
+        crate::engine::cast::countered(g, d, c, "hand", &through)?;
         return Ok(());
     }
     for &a in atk.iter() {

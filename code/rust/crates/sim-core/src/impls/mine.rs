@@ -709,8 +709,9 @@ fn insight_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     remove_card(&mut g.player_mut(p).hand, c);
     pay_spell(g, p, c, gn + 1, "B", false)?;
     g.player_mut(p).spells_this_turn += 1;
-    if !crate::engine::cast::cast_unstacked(g, p, c)? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if !through.resolves {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(true);
     }
     let opps: Vec<PlayerId> = g.opps(p).collect();
@@ -775,9 +776,9 @@ fn harnfel_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pay_spell(g, p, c, gn, &pips, false)?;
     g.player_mut(p).spells_this_turn += 1;
     crate::glog!(g, "  {} casts {HARNFEL} (the back face of Birgi)", g.player(p).name);
-    let through = crate::engine::cast::cast_unstacked(g, p, h)?;
-    if !through || !counter_window(g, p, h, 3.0, vec![])? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    let mut through = crate::engine::cast::cast_unstacked(g, p, h)?;
+    if !through.window(g, p, h, 3.0, vec![])? {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(true);
     }
     let m = enter(g, p, h, Enter { was_cast: true, ..Enter::default() })?;
@@ -2020,13 +2021,12 @@ fn necro_flash_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
     crate::glog!(g, "  {} flashes in Necromancy for {}", g.player(p).name, g.db.get(cd).name);
-    if !through
-        || !counter_window(g, p, c, 6.0, vec![])?
+    if !through.window(g, p, c, 6.0, vec![])?
         || (!g.hooks.is_empty() && crate::cardcode::gy_response(g, p, 6.0, src)?)
     {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(true);
     }
     let n0 = g.player(p).perms.len();
@@ -2896,14 +2896,14 @@ fn rtf_copy_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
     crate::glog!(g, "  {} casts Return the Favor: copy {}", g.player(p).name, g.db.get(spell).name);
-    let ok = through && counter_window(g, p, c, 5.0, vec![])?;
+    let ok = through.window(g, p, c, 5.0, vec![])?;
     if ok {
         let ctx = cast_ctx(g, spell);
         crate::engine::cast::copy_spell(g, p, spell, ctx.as_ref(), false)?;
     }
-    crate::engine::cast::spent_spell(g, p, c, ok)?;
+    crate::engine::cast::spent_spell(g, p, c, &through)?;
     Ok(())
 }
 
@@ -2930,8 +2930,8 @@ fn cast_response(g: &mut Game, owner: PlayerId, c: CardId, gn: u32, pips: &str) 
         crate::engine::cast::clear_mana_record(g); // cast free
     }
     let through = crate::engine::cast::cast_unstacked(g, owner, c)?;
-    crate::engine::cast::spent_spell(g, owner, c, through)?;
-    Ok(through)
+    crate::engine::cast::spent_spell(g, owner, c, &through)?;
+    Ok(through.resolves)
 }
 
 /// Deflecting Swat answering removal aimed at the owner's key permanent (any deck holding it: `ai::decks::protect_response`)
@@ -3913,12 +3913,12 @@ fn twinflame_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         let names: Vec<&str> = targets.iter().map(|&m| g.perm(m).name).collect();
         crate::glog!(g, "  {} casts Twinflame copying {}", g.player(p).name, names.join(", "));
     }
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if g.over || !g.player(p).alive {
         return Ok(true);
     }
-    if !through || !counter_window(g, p, c, 3.0, vec![])? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    if !through.window(g, p, c, 3.0, vec![])? {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(true);
     }
     let mut made = 0u32;
@@ -4464,10 +4464,10 @@ pub fn ephemerate_cast(g: &mut Game, p: PlayerId, m: PermId, why: &str) -> Res<b
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
     crate::glog!(g, "  {} casts Ephemerate on {} ({why})", g.player(p).name, g.perm(m).name);
-    if g.over || !through || !counter_window(g, p, c, if why == "protection" { 6.0 } else { 3.0 }, vec![])? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    if g.over || !through.window(g, p, c, if why == "protection" { 6.0 } else { 3.0 }, vec![])? {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(false);
     }
     let pl = g.player_mut(p);
@@ -4555,7 +4555,7 @@ pub fn momentary_blink_cast(g: &mut Game, p: PlayerId, m: PermId, why: &str) -> 
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
     crate::glog!(
         g,
         "  {} casts Momentary Blink{} on {} ({why})",
@@ -4564,9 +4564,9 @@ pub fn momentary_blink_cast(g: &mut Game, p: PlayerId, m: PermId, why: &str) -> 
         g.perm(m).name
     );
     let countered =
-        g.over || !through || !counter_window(g, p, c, if why == "protection" { 6.0 } else { 3.0 }, vec![])?;
+        g.over || !through.window(g, p, c, if why == "protection" { 6.0 } else { 3.0 }, vec![])?;
     if countered {
-        crate::engine::cast::countered(g, p, c, if from_hand { "hand" } else { "gy" })?;
+        crate::engine::cast::countered(g, p, c, if from_hand { "hand" } else { "gy" }, &through)?;
         return Ok(false);
     }
     let pl = g.player_mut(p);

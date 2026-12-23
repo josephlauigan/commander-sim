@@ -21,7 +21,7 @@ use super::t6_godo::{godo_fetch, godo_wants};
 use crate::engine::cast::castable;
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay_spell};
-use crate::engine::stack::{camera_ready, counter_window};
+use crate::engine::stack::camera_ready;
 use crate::engine::zones::{Enter, enter, enter_token_copy};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
@@ -315,9 +315,9 @@ pub(crate) fn cast_copy_spell(g: &mut Game, p: PlayerId, c: CardId, target: Perm
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {} -> {}", g.player(p).name, cname(g, c), nm(g, target));
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    if g.over || !through || !counter_window(g, p, c, 6.0, vec![])? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if g.over || !through.window(g, p, c, 6.0, vec![])? {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(false);
     }
     if resolve && live(g, target) {
@@ -363,9 +363,9 @@ pub(crate) fn cast_mirror(g: &mut Game, p: PlayerId) -> Res<bool> {
     g.player_mut(p).spells_this_turn += 1;
     g.player_mut(p).cast_names.insert(c);
     crate::glog!(g, "  {} casts {} as a copy of Godo", g.player(p).name, cname(g, c));
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    if g.over || !through || !counter_window(g, p, c, 6.0, vec![])? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if g.over || !through.window(g, p, c, 6.0, vec![])? {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(false);
     }
     enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;

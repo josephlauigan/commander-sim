@@ -19,7 +19,7 @@ use crate::engine::mana::{
 };
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, counter_window, target_window, trigger_window};
+use crate::engine::stack::{ability_window, target_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library, tutor};
 use crate::engine::values::{colors_of, epow, etgh, has_type, protected_from, pval, untargetable};
 use crate::engine::zones::{
@@ -469,14 +469,13 @@ fn woe_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     exile_fodder(g, p, c, 4);
     remove_card(&mut g.player_mut(p).gy, c);
     crate::glog!(g, "  {} escapes Woe Strider", pname(g, p));
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    let (ok, by) = if through { crate::engine::stack::counter_window_by(g, p, c, 3.0, vec![])? } else { (false, None) };
-    if ok {
+    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if through.window(g, p, c, 3.0, vec![])? {
         enter(g, p, c, Enter { plus: 2, ..Enter::default() })?;
     } else {
         // countered: an escaped spell goes where the counter sends it, the graveyard for an ordinary one (the library for
         // Memory Lapse, the hand for Remand); escape exiles nothing afterwards
-        crate::engine::cast::countered_to_zone(g, p, c, "mgy", &Ctx::default(), by)?;
+        crate::engine::cast::countered(g, p, c, "mgy", &through)?;
     }
     Ok(true)
 }
@@ -679,9 +678,9 @@ fn cleave_flash(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], _d: Player
     let (gn, pips) = cost_of(g, p, c);
     pay_spell(g, p, c, gn, &pips, false)?;
     crate::glog!(g, "  {} flashes in Embercleave", pname(g, p));
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    if !through || !counter_window(g, p, c, 5.0, vec![])? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if !through.window(g, p, c, 5.0, vec![])? {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(());
     }
     let m = enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
@@ -720,9 +719,9 @@ fn emperor_flash(
     remove_card(&mut g.player_mut(d).hand, c);
     crate::glog!(g, "  {} flashes in The Wandering Emperor", pname(g, d));
     record_cast(g, d, c);
-    let through = crate::engine::cast::cast_unstacked(g, d, c)?;
-    if !through || !counter_window(g, d, c, 5.0, vec![])? {
-        crate::engine::cast::countered(g, d, c, "hand")?;
+    let mut through = crate::engine::cast::cast_unstacked(g, d, c)?;
+    if !through.window(g, d, c, 5.0, vec![])? {
+        crate::engine::cast::countered(g, d, c, "hand", &through)?;
         return Ok(());
     }
     let m = enter(g, d, c, Enter { was_cast: true, ..Enter::default() })?;
@@ -832,9 +831,9 @@ fn evoke_solitude(g: &mut Game, p: PlayerId, c: CardId, x: CardId) -> Res<bool> 
     remove_card(&mut g.player_mut(p).hand, c);
     crate::glog!(g, "  {} evokes Solitude (exiling {})", pname(g, p), g.db.get(x).name);
     record_cast(g, p, c);
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    if !through || !counter_window(g, p, c, 6.0, vec![])? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if !through.window(g, p, c, 6.0, vec![])? {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(true);
     }
     let m = enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
@@ -865,9 +864,9 @@ pub(crate) fn ragavan_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     remove_card(&mut g.player_mut(p).hand, c);
     pay_spell(g, p, c, 1, "R", false)?;
     crate::glog!(g, "  {} dashes Ragavan", pname(g, p));
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    if !through || !counter_window(g, p, c, 3.0, vec![])? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if !through.window(g, p, c, 3.0, vec![])? {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(true);
     }
     let m = enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
@@ -1125,8 +1124,8 @@ fn harmonize_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     g.player_mut(p).exile.push(c);
     crate::glog!(g, "  {} harmonizes Nature's Rhythm (X={})", pname(g, p), xx);
     let mv = crate::engine::cast::mv_for_x_mana(g, c, xx as u32);
-    let through = crate::engine::cast::cast_unstacked_as(g, p, c, mv)?;
-    if !through || !counter_window(g, p, c, 5.0, vec![])? {
+    let mut through = crate::engine::cast::cast_unstacked_as(g, p, c, mv)?;
+    if !through.window(g, p, c, 5.0, vec![])? {
         // harmonize exiles the card however the spell leaves the stack: it is there already
         return Ok(true);
     }

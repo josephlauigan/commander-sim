@@ -17,7 +17,6 @@ use crate::cards::{CardDb, Types};
 use crate::engine::cast::{cast_card, copy_spell};
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of_x, pay, pay_spell};
-use crate::engine::stack::counter_window;
 use crate::engine::values::{epow, pval, untargetable};
 use crate::engine::zones::{die, enter_token_copy_with, max_by};
 use crate::flow::Res;
@@ -411,15 +410,15 @@ fn copier_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId, flare: bool, s
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {}: copy {}", g.player(p).name, name_of(g, c), name_of(g, spell));
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if g.over || !g.player(p).alive {
         return Ok(());
     }
-    let ok = through && counter_window(g, p, c, 3.0, vec![])?;
+    let ok = through.window(g, p, c, 3.0, vec![])?;
     if ok {
         copy_spell(g, p, spell, ctx.as_ref(), false)?;
     }
-    crate::engine::cast::spent_spell(g, p, c, ok)?;
+    crate::engine::cast::spent_spell(g, p, c, &through)?;
     check_state(g)
 }
 

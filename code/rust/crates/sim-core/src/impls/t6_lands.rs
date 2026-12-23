@@ -11,7 +11,7 @@ use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window_card, counter_window};
+use crate::engine::stack::ability_window_card;
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{etgh, pval, threat, untargetable};
 use crate::engine::zones::max_by;
@@ -740,9 +740,9 @@ fn razorgrass_cast(g: &mut Game, c: CardId, who: PlayerId, t: PermId) -> Res<boo
     let i = g.player(who).hand.iter().position(|&x| x == c).unwrap();
     g.player_mut(who).hand.remove(i);
     crate::glog!(g, "  {} casts Razorgrass Ambush: 3 damage to {}", g.player(who).name, g.perm(t).name);
-    let through = crate::engine::cast::cast_unstacked(g, who, c)?;
-    if !through || !counter_window(g, who, c, 4.0, vec![])? {
-        crate::engine::cast::countered(g, who, c, "hand")?;
+    let mut through = crate::engine::cast::cast_unstacked(g, who, c)?;
+    if !through.window(g, who, c, 4.0, vec![])? {
+        crate::engine::cast::countered(g, who, c, "hand", &through)?;
         return Ok(true);
     }
     if g.perm(t).on_bf {

@@ -12,7 +12,7 @@ use crate::engine::mana::{
 };
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
-use crate::engine::stack::{abilities_answered, ability_window, counter_window, stack_window, trigger_window};
+use crate::engine::stack::{abilities_answered, ability_window, stack_window, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, etgh, has_type, indestructible, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{
@@ -413,9 +413,9 @@ fn bestow_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     remove_card(&mut g.player_mut(p).hand, c);
     pay_spell(g, p, c, 2, "WW", false)?;
     crate::glog!(g, "  {} bestows Eidolon of Countless Battles on {}", pname(g, p), g.perm(host).name);
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    if !through || !counter_window(g, p, c, 4.0, vec![])? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if !through.window(g, p, c, 4.0, vec![])? {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(true);
     }
     let data = &mut g.perm_mut(host).data;
@@ -624,9 +624,9 @@ pub fn jaxis_blitz_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     remove_card(&mut g.player_mut(p).hand, c);
     pay_spell(g, p, c, 1, "R", false)?;
     crate::glog!(g, "  {} casts Jaxis for its blitz cost", pname(g, p));
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    if !through || !counter_window(g, p, c, 3.0, vec![])? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if !through.window(g, p, c, 3.0, vec![])? {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(true);
     }
     let m = enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
@@ -1217,11 +1217,11 @@ fn eyes_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     exile_fodder(g, p, c, 2);
     remove_card(&mut g.player_mut(p).gy, c);
     crate::glog!(g, "  {} escapes Sentinel's Eyes", pname(g, p));
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    if through && counter_window(g, p, c, 3.0, vec![])? {
+    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if through.window(g, p, c, 3.0, vec![])? {
         enter(g, p, c, Enter::default())?;
     } else {
-        crate::engine::cast::countered(g, p, c, "mgy")?; // an escaped spell countered is no exile (CR 702.138)
+        crate::engine::cast::countered(g, p, c, "mgy", &through)?; // an escaped spell countered is no exile (CR 702.138)
     }
     Ok(true)
 }
@@ -1361,9 +1361,9 @@ pub fn tidebinder_response(g: &mut Game, p: PlayerId, m: PermId) -> Res<bool> {
             pname(g, q),
             g.perm(m).name
         );
-        let through = crate::engine::cast::cast_unstacked(g, q, c)?;
-        if !through || !counter_window(g, q, c, 4.0, vec![])? {
-            crate::engine::cast::countered(g, q, c, "hand")?;
+        let mut through = crate::engine::cast::cast_unstacked(g, q, c)?;
+        if !through.window(g, q, c, 4.0, vec![])? {
+            crate::engine::cast::countered(g, q, c, "hand", &through)?;
             return Ok(false);
         }
         let tb = enter(g, q, c, Enter { was_cast: true, ..Enter::default() })?;
@@ -1419,9 +1419,9 @@ pub fn answer_ability(g: &mut Game, q: PlayerId, item: u32) -> Res {
     pay_cost(g, q, c)?;
     remove_card(&mut g.player_mut(q).hand, c);
     crate::glog!(g, "    {} flashes in Tishana's Tidebinder: {} is countered", pname(g, q), it.name);
-    let through = crate::engine::cast::cast_unstacked(g, q, c)?;
-    if !through || !counter_window(g, q, c, 4.0, vec![])? {
-        crate::engine::cast::countered(g, q, c, "hand")?;
+    let mut through = crate::engine::cast::cast_unstacked(g, q, c)?;
+    if !through.window(g, q, c, 4.0, vec![])? {
+        crate::engine::cast::countered(g, q, c, "hand", &through)?;
         return Ok(());
     }
     let tb = enter(g, q, c, Enter { was_cast: true, ..Enter::default() })?;

@@ -26,7 +26,7 @@ use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, seq_cost};
 use crate::engine::pool::Kind;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, ability_window_card, counter_window};
+use crate::engine::stack::{ability_window, ability_window_card};
 use crate::engine::values::colors_of;
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
@@ -153,10 +153,10 @@ pub(crate) fn cast_abstract(g: &mut Game, p: PlayerId, c: CardId, free: bool) ->
     // Finale of Devastation is cast for X = 10
     let d = g.db.get(c);
     let (mv, x) = (d.cmc + 10 * d.xcount, if d.xcount > 0 { 10 } else { 0 });
-    let through = crate::engine::cast::cast_unstacked_as(g, p, c, mv)?;
+    let mut through = crate::engine::cast::cast_unstacked_as(g, p, c, mv)?;
     let imp = crate::engine::cast::spell_imp(g, p, c, &crate::state::Ctx { x, ..Default::default() }).0.max(6.0);
-    if g.over || !through || !counter_window(g, p, c, imp, vec![])? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    if g.over || !through.window(g, p, c, imp, vec![])? {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(false);
     }
     g.player_mut(p).gy.push(c);

@@ -700,8 +700,9 @@ pub fn specimen_response(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
     pl.stat("spells_cast", 1);
-    if !crate::engine::cast::cast_unstacked(g, q, c)? {
-        crate::engine::cast::countered(g, q, c, "hand")?;
+    let through = crate::engine::cast::cast_unstacked(g, q, c)?;
+    if !through.resolves {
+        crate::engine::cast::countered(g, q, c, "hand", &through)?;
         g.stack_pushes += 1;
         return Ok(true);
     }

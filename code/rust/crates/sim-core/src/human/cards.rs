@@ -4,6 +4,7 @@
 
 use super::abilities::{LandAbility, PermAbility, Why, ability};
 use super::{Target, choices, legal};
+use crate::engine::cast::Cast;
 use crate::engine::repl;
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
@@ -123,13 +124,13 @@ pub fn ephemerate_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::engine::cast::clear_mana_record(g); // rebound: cast without paying
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
     crate::glog!(g, "  {} casts Ephemerate from exile (rebound) on {}", g.player(p).name, g.perm(m).name);
-    let ok = through && !g.over && crate::engine::stack::counter_window(g, p, c, 3.0, vec![])?;
+    let ok = through.window(g, p, c, 3.0, vec![])?;
     if ok && g.player(p).perms.contains(&m) {
         blink(g, p, m)?;
     }
-    crate::engine::cast::spent_spell(g, p, c, ok)?;
+    crate::engine::cast::spent_spell(g, p, c, &through)?;
     Ok(())
 }
 
@@ -1444,13 +1445,13 @@ pub fn land_abilities(g: &Game, _p: PlayerId, l: PermId) -> Vec<LandAbility> {
 
 // ================================================================== casting from hand: modes the card code keeps for the AI
 /// cards._spell_cast: the steps of casting c from hand once it is paid for: on the stack, cast triggers, a window for
-/// opponents. True if it resolves (the caller carries out its effect and puts the card away)
-fn spell_cast(g: &mut Game, p: PlayerId, c: CardId, imp: f64, what: Option<&str>) -> Res<bool> {
+/// opponents. If it resolves, the caller carries out its effect and puts the card away
+fn spell_cast(g: &mut Game, p: PlayerId, c: CardId, imp: f64, what: Option<&str>) -> Res<Cast> {
     spell_cast_as(g, p, c, imp, what, None)
 }
 
 /// `spell_cast` for a spell whose mana value on the stack is not the printed card's (`mv`: a face-down spell)
-fn spell_cast_as(g: &mut Game, p: PlayerId, c: CardId, imp: f64, what: Option<&str>, mv: Option<u32>) -> Res<bool> {
+fn spell_cast_as(g: &mut Game, p: PlayerId, c: CardId, imp: f64, what: Option<&str>, mv: Option<u32>) -> Res<Cast> {
     if let Some(i) = g.player(p).hand.iter().position(|&x| x == c) {
         g.player_mut(p).hand.remove(i);
     }
@@ -1460,14 +1461,15 @@ fn spell_cast_as(g: &mut Game, p: PlayerId, c: CardId, imp: f64, what: Option<&s
     pl.cast_names.insert(c);
     let shown = what.map_or_else(|| cname(g, c), str::to_string);
     crate::glog!(g, "  {} casts {}", pname(g, p), shown);
-    let through = match mv {
+    let mut through = match mv {
         Some(mv) => crate::engine::cast::cast_unstacked_as(g, p, c, mv)?,
         None => crate::engine::cast::cast_unstacked(g, p, c)?,
     };
-    if !through || g.over || !g.player(p).alive {
-        return Ok(false);
+    if !through.resolves || g.over || !g.player(p).alive {
+        return Ok(Cast { resolves: false, ..through });
     }
-    crate::engine::stack::counter_window(g, p, c, imp, vec![])
+    through.window(g, p, c, imp, vec![])?;
+    Ok(through)
 }
 
 /// cards._cast_normally
@@ -1543,10 +1545,11 @@ fn twinflame(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     // the spell's targets, for a copy of it (Dualcaster Mage): its Ctx carries them while it is on the stack
     let ctx = crate::state::Ctx { perms: picked.clone(), ..Default::default() };
     let prev = g.cur_cast.replace((c, ctx, crate::sym::intern("hand")));
-    let cast = spell_cast(g, p, c, 3.0, Some(&what));
+    let through = spell_cast(g, p, c, 3.0, Some(&what));
     g.cur_cast = prev;
-    if !cast? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    let through = through?;
+    if !through.resolves {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(None);
     }
     super::urdragon::twinflame_tokens(g, p, &picked, None)?;
@@ -1573,8 +1576,9 @@ fn ephemerate(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     };
     super::mana::pay_card_from_pool(g, p, c, 0, "W");
     let what = format!("Ephemerate on {}", g.perm(m).name);
-    if !spell_cast(g, p, c, 3.0, Some(&what))? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    let through = spell_cast(g, p, c, 3.0, Some(&what))?;
+    if !through.resolves {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(None);
     }
     let pl = g.player_mut(p);
@@ -1701,8 +1705,9 @@ fn insight(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     let q = opps[k];
     super::mana::pay_card_from_pool(g, p, c, gn, ok);
     let what = format!("Bloodsoaked Insight on {}", pname(g, q));
-    if !spell_cast(g, p, c, 2.0, Some(&what))? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    let through = spell_cast(g, p, c, 2.0, Some(&what))?;
+    if !through.resolves {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(None);
     }
     let n = 3.min(g.player(q).library.len());
@@ -1912,8 +1917,9 @@ fn concealment(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
         return Ok(Some(why));
     }
     let what = format!("Clever Concealment on {}", names_of(g, &picked));
-    if !spell_cast(g, p, c, 4.0, Some(&what))? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    let through = spell_cast(g, p, c, 4.0, Some(&what))?;
+    if !through.resolves {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(None);
     }
     for &m in &picked {
@@ -1949,8 +1955,9 @@ fn rootborn(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
         return Ok(Some(if keep { why } else { format!("Can't cast {}. {why}", cname(g, c)) }));
     }
     super::mana::pay_card_from_pool(g, p, c, 2, "W");
-    if !spell_cast(g, p, c, 3.0, None)? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    let through = spell_cast(g, p, c, 3.0, None)?;
+    if !through.resolves {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(None);
     }
     crate::impls::zur::rootborn(g, p)?;
@@ -1966,8 +1973,9 @@ fn triplicate(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     if let Some(why) = convoke_pay(g, p, c, 4, "WW")? {
         return Ok(Some(why));
     }
-    if !spell_cast(g, p, c, 3.0, None)? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    let through = spell_cast(g, p, c, 3.0, None)?;
+    if !through.resolves {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(None);
     }
     let mut spec = crate::engine::zones::Tokens::new(3, 1);
@@ -1986,8 +1994,9 @@ fn morph_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     }
     super::mana::pay_card_from_pool(g, p, c, 3, "");
     // face down: mana value 0 (CR 708.4)
-    if !spell_cast_as(g, p, c, 2.0, Some("a face-down creature (morph)"), Some(0))? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    let through = spell_cast_as(g, p, c, 2.0, Some("a face-down creature (morph)"), Some(0))?;
+    if !through.resolves {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(None);
     }
     crate::impls::galadriel::enter_face_down(g, p, c)?;
@@ -2249,8 +2258,9 @@ pub fn copy_in_response(g: &mut Game, p: PlayerId, c: CardId, spell: Option<Card
     }
     super::mana::pay_card_from_pool(g, p, c, chosen.len() as u32, "RR");
     let what = format!("Return the Favor ({}) at {}", chosen.join(" and "), sname);
-    if !spell_cast(g, p, c, 5.0, Some(&what))? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    let through = spell_cast(g, p, c, 5.0, Some(&what))?;
+    if !through.resolves {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(None);
     }
     let mut ctx = ctx;

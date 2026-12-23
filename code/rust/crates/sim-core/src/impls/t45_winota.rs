@@ -53,7 +53,7 @@ use crate::engine::control::{Duration, GoadFor, gain_control, goad};
 use crate::engine::life::prevents_damage;
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, counter_window, trigger_window, trigger_window_card};
+use crate::engine::stack::{ability_window, trigger_window, trigger_window_card};
 use crate::engine::values::{card_name, epow, etgh, has_type, no_sac, pval, untargetable};
 use crate::engine::zones::{Enter, Tokens, die, enter, land_ramp, make_tokens};
 use crate::flow::Res;
@@ -262,9 +262,9 @@ pub fn flare_last_chance(g: &mut Game, q: PlayerId) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
-    let through = crate::engine::cast::cast_unstacked(g, q, c)?;
-    let ok = through && counter_window(g, q, c, 9.0, vec![])?;
-    crate::engine::cast::spent_spell(g, q, c, ok)?;
+    let mut through = crate::engine::cast::cast_unstacked(g, q, c)?;
+    let ok = through.window(g, q, c, 9.0, vec![])?;
+    crate::engine::cast::spent_spell(g, q, c, &through)?;
     if !ok {
         return Ok(false);
     }

@@ -28,7 +28,7 @@ use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, land_colors_now, pay, pay_spell};
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
-use crate::engine::stack::{ability_run, ability_run_w, ability_window, counter_window, may_window, trigger_window};
+use crate::engine::stack::{ability_run, ability_run_w, ability_window, may_window, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{card_name, colors_of, epow, etgh, no_sac, pval, untargetable};
 use crate::engine::zones::{
@@ -392,9 +392,9 @@ fn fatehold_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pay_spell(g, p, c, 0, "WU", false)?;
     remove_first(&mut g.player_mut(p).hand, c);
     g.player_mut(p).spells_this_turn += 1;
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    let ok = through && counter_window(g, p, c, 2.0, vec![])?;
-    crate::engine::cast::spent_spell(g, p, c, ok)?;
+    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    let ok = through.window(g, p, c, 2.0, vec![])?;
+    crate::engine::cast::spent_spell(g, p, c, &through)?;
     if ok {
         draw(g, p, 1, false)?;
         empower(g, p, 2);
@@ -430,9 +430,9 @@ fn malice_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pay_spell(g, p, c, 3, "B", false)?;
     remove_first(&mut g.player_mut(p).hand, c);
     g.player_mut(p).spells_this_turn += 1;
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    let ok = through && counter_window(g, p, c, 4.0, vec![])?;
-    crate::engine::cast::spent_spell(g, p, c, ok)?;
+    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    let ok = through.window(g, p, c, 4.0, vec![])?;
+    crate::engine::cast::spent_spell(g, p, c, &through)?;
     crate::glog!(g, "  {} casts Malice on {}", pname(g, p), name_of(g, t));
     if ok && on_bf(g, t) && !untargetable(g, t) {
         apply_removal(g, Some(p), t, "destroy", Some(c))?; // noregen tag
@@ -516,9 +516,9 @@ fn ray_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pay_spell(g, p, c, 3, "U", false)?;
     remove_first(&mut g.player_mut(p).hand, c);
     g.player_mut(p).spells_this_turn += 1;
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    let ok = through && counter_window(g, p, c, 4.0, vec![])?;
-    crate::engine::cast::spent_spell(g, p, c, ok)?;
+    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    let ok = through.window(g, p, c, 4.0, vec![])?;
+    crate::engine::cast::spent_spell(g, p, c, &through)?;
     if !ok || !on_bf(g, t) || g.perm(t).owner == p || untargetable(g, t) {
         return Ok(true);
     }

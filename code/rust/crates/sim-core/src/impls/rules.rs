@@ -20,7 +20,7 @@ use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, restr_ok};
 use crate::engine::pool::Restr;
 use crate::engine::removal::apply_removal;
-use crate::engine::stack::{counter_window, trigger_window};
+use crate::engine::stack::trigger_window;
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{colors_of, epow, equipped, etgh, has_type, pval, shielded, threat};
 use crate::engine::zones::{
@@ -460,12 +460,12 @@ fn boros_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     remove_card(&mut g.player_mut(p).hand, c);
     pay_spell(g, p, c, 0, "RW", false)?;
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    let ok = through && counter_window(g, p, c, 6.0, vec![])?;
+    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    let ok = through.window(g, p, c, 6.0, vec![])?;
     if ok {
         lose_life(g, q, 4, Some(p), "burn", Some(true))?;
     }
-    crate::engine::cast::spent_spell(g, p, c, ok)?;
+    crate::engine::cast::spent_spell(g, p, c, &through)?;
     Ok(true)
 }
 
@@ -1733,9 +1733,9 @@ pub(crate) fn chalice_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.cast_names.insert(c); // the card report counts it as cast (it read "never cast: untagged")
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    if !through || !counter_window(g, p, c, 2.0, vec![])? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if !through.window(g, p, c, 2.0, vec![])? {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(true);
     }
     let m = enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;

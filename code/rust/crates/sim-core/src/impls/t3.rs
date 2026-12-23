@@ -17,7 +17,7 @@ use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, total_mana_spe
 use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, ability_window_card, counter_window, trigger_window};
+use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, etgh, has_type, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{
@@ -466,11 +466,11 @@ fn gravecrawler_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     remove_card(&mut g.player_mut(p).gy, c);
     pay_spell(g, p, c, 0, "B", false)?;
     g.player_mut(p).spells_this_turn += 1;
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    if through && counter_window(g, p, c, 3.0, vec![])? {
+    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if through.window(g, p, c, 3.0, vec![])? {
         enter(g, p, c, Enter::default())?;
     } else {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
     }
     Ok(true)
 }

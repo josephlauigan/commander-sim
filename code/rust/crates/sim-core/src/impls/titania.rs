@@ -22,7 +22,7 @@
 use crate::cards::CardDb;
 use crate::engine::mana::{can_pay_spell, cost_of, pay_spell, total_mana};
 use crate::engine::removal::apply_removal;
-use crate::engine::stack::{counter_window, trigger_window};
+use crate::engine::stack::trigger_window;
 use crate::engine::values::{card_name, epow, etgh, pval};
 use crate::engine::zones::{Tokens, make_tokens, max_by};
 use crate::flow::Res;
@@ -634,9 +634,9 @@ pub fn cast_protect(g: &mut Game, p: PlayerId, name: &str, m: PermId, gives: fn(
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {} -> {}", g.player(p).name, name, g.perm(m).name);
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    let ok = through && counter_window(g, p, c, 6.0, vec![])?;
-    crate::engine::cast::spent_spell(g, p, c, ok)?;
+    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    let ok = through.window(g, p, c, 6.0, vec![])?;
+    crate::engine::cast::spent_spell(g, p, c, &through)?;
     if !ok {
         return Ok(false);
     }

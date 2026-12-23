@@ -22,7 +22,7 @@ use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana_spell};
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, counter_window, may_window, trigger_ability_window, trigger_window};
+use crate::engine::stack::{ability_window, may_window, trigger_ability_window, trigger_window};
 use crate::engine::values::{card_name, epow, pval, untargetable};
 use crate::engine::zones::{Enter, Tokens, bounce, draw, enter, exile_perm, landfall, leave, make_tokens, max_by};
 use crate::flow::Res;
@@ -201,9 +201,9 @@ pub(crate) fn cast_down(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         pname(g, p),
         if up_cost(name_of(g, c)) == Some((2, "WW")) { "morph" } else { "disguise" }
     );
-    let through = crate::engine::cast::cast_unstacked_as(g, p, c, 0)?; // face down: mana value 0 (CR 708.4)
-    if !through || !counter_window(g, p, c, 3.0, vec![])? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    let mut through = crate::engine::cast::cast_unstacked_as(g, p, c, 0)?; // face down: mana value 0 (CR 708.4)
+    if !through.window(g, p, c, 3.0, vec![])? {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(true);
     }
     let m = super::galadriel::enter_face_down(g, p, c)?;

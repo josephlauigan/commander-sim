@@ -1413,8 +1413,9 @@ fn evoke_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pay_spell(g, p, c, gen_, pips, false)?;
     g.player_mut(p).spells_this_turn += 1;
     crate::glog!(g, "  {} evokes {}", pname(g, p), g.db.get(c).name);
-    if !crate::engine::cast::cast_unstacked(g, p, c)? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if !through.resolves {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(true);
     }
     let m = enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
@@ -1813,8 +1814,9 @@ fn value_blink_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
-    if !crate::engine::cast::cast_unstacked(g, p, c)? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if !through.resolves {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(true);
     }
     if name == "Ephemerate" {

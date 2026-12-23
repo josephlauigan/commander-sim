@@ -47,7 +47,7 @@ use crate::engine::hooks::hooked;
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, land_colors_now, pay, pay_spell, total_mana, total_mana_spell};
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, ability_window_card, counter_window, trigger_window};
+use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::epow;
 use crate::engine::zones::{
@@ -851,9 +851,9 @@ fn mists_defend(
         sac_land(g, d, l)?;
     }
     crate::engine::cast::put_mana_record(g, spent);
-    let through = crate::engine::cast::cast_unstacked(g, d, c)?;
-    if !through || !counter_window(g, d, c, 4.0, vec![])? {
-        crate::engine::cast::countered(g, d, c, "hand")?;
+    let mut through = crate::engine::cast::cast_unstacked(g, d, c)?;
+    if !through.window(g, d, c, 4.0, vec![])? {
+        crate::engine::cast::countered(g, d, c, "hand", &through)?;
         return Ok(());
     }
     g.fog = Some(st);

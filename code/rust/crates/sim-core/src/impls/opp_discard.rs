@@ -260,7 +260,7 @@ fn lantern_options(g: &mut Game, c: crate::ids::CardId, p: PlayerId, post: Optio
 fn lantern_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     use crate::engine::cast::castable;
     use crate::engine::mana::{can_pay_spell, cost_of, pay_spell};
-    use crate::engine::stack::counter_window;
+    
     use crate::engine::zones::{Enter, enter};
     let c = crate::ids::CardId(arg as u16);
     let Some(l) = g.db.id(LANTERN) else { return Ok(false) };
@@ -272,9 +272,9 @@ fn lantern_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pay_spell(g, p, c, gn, &pips, false)?;
     g.player_mut(p).spells_this_turn += 1;
     crate::glog!(g, "  {} casts {LANTERN} (the back face of Tergrid)", g.player(p).name);
-    let through = crate::engine::cast::cast_unstacked(g, p, l)?;
-    if !through || !counter_window(g, p, l, 3.0, vec![])? {
-        crate::engine::cast::countered(g, p, c, "hand")?;
+    let mut through = crate::engine::cast::cast_unstacked(g, p, l)?;
+    if !through.window(g, p, l, 3.0, vec![])? {
+        crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(true);
     }
     let m = enter(g, p, l, Enter { was_cast: true, sick: false, ..Enter::default() })?;

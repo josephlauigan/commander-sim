@@ -21,7 +21,7 @@ use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, restr
 use crate::engine::pool::Restr;
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, ability_window_card, counter_window, equip_to, trigger_window};
+use crate::engine::stack::{ability_window, ability_window_card, equip_to, trigger_window};
 use crate::engine::tutors::{card_worth, tutor};
 use crate::engine::values::{
     board_power, colors_of, epow, etgh, once_per_turn, protected_from, pval, threat, untargetable,
@@ -1728,9 +1728,9 @@ fn purge_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.cast_names.insert(c); // the card report counts a card as cast from this set
     crate::glog!(g, "  {} casts Kaervek's Purge -> {} (X={x})", pname(g, p), g.perm(t).name);
     let mv = crate::engine::cast::mv_for_x_mana(g, c, x);
-    let through = crate::engine::cast::cast_unstacked_as(g, p, c, mv)?;
-    let ok = through && counter_window(g, p, c, 4.0, vec![])?;
-    crate::engine::cast::spent_spell(g, p, c, ok)?;
+    let mut through = crate::engine::cast::cast_unstacked_as(g, p, c, mv)?;
+    let ok = through.window(g, p, c, 4.0, vec![])?;
+    crate::engine::cast::spent_spell(g, p, c, &through)?;
     if ok && g.perm(t).on_bf && !untargetable(g, t) {
         let (q, power) = (owner(g, t), epow(g, t));
         apply_removal(g, Some(p), t, "destroy", Some(c))?;
