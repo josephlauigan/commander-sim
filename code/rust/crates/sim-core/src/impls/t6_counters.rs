@@ -372,13 +372,10 @@ fn aim_coded(g: &mut Game, q: PlayerId, i: usize, c: CardId) {
 /// q's), used on stack item `id` when it saves a creature worth at least the Stormtamer, or q from a heavy hit
 pub fn stormtamer_respond(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
     use crate::human::abilities::{STORMTAMER, stormtamer_ability, stormtamer_targets};
-    let Some(m) = g
-        .player(q)
-        .perms
-        .iter()
-        .copied()
-        .find(|&m| !g.perm(m).phased && g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == STORMTAMER))
-    else {
+    let Some(m) = g.player(q).perms.iter().copied().find(|&m| {
+        let x = g.perm(m);
+        !x.phased && !x.neutered && x.cd.is_some_and(|c| &*g.db.get(c).name == STORMTAMER)
+    }) else {
         return Ok(false);
     };
     if g.humans.get(q).is_some() || !stormtamer_targets(g, q).contains(&id) {
@@ -850,8 +847,9 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     Ok(())
 }
 
-/// the legendary creature q would sacrifice for Louisoix's Sacrifice: the least valuable, if worth less than `imp`
-pub fn louisoix_fodder(g: &Game, q: PlayerId, imp: f64) -> Option<PermId> {
+/// the legendary creature q would sacrifice for Louisoix's Sacrifice (card `ctr`): the least valuable, if worth less than
+/// `imp`, of those whose loss leaves the rest of the cost payable (not one that makes the {U} it needs)
+pub fn louisoix_fodder(g: &Game, q: PlayerId, ctr: CardId, imp: f64) -> Option<PermId> {
     let legends: Vec<PermId> = g
         .player(q)
         .perms
@@ -862,7 +860,14 @@ pub fn louisoix_fodder(g: &Game, q: PlayerId, imp: f64) -> Option<PermId> {
             x.on_bf && !x.phased && x.cd.is_some() && g.is_creature(m) && super::mine::is_legendary(g, m)
         })
         .collect();
-    min_by(&legends, |m| sac_worth(g, m)).filter(|&m| sac_worth(g, m) < imp)
+    let (gn, pips) = crate::engine::stack::sacrifice_cost(g, q, ctr);
+    let payable = |m: PermId| {
+        let mut without = g.clone();
+        without.perm_mut(m).tapped = true;
+        can_pay_spell(&without, q, ctr, gn, &pips, false)
+    };
+    let cheap: Vec<PermId> = legends.into_iter().filter(|&m| sac_worth(g, m) < imp && payable(m)).collect();
+    min_by(&cheap, |m| sac_worth(g, m))
 }
 
 // ------------------------------------------------------------------ Louisoix's Sacrifice
@@ -882,17 +887,16 @@ pub fn louisoix_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
     if g.humans.get(q).is_some() || !castable(g, q, c, "hand") {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, q, c);
-    let with_mana = can_pay_spell(g, q, c, gn + 2, &pips, false);
-    let sac = if with_mana {
+    let d = g.db.get(c);
+    let (all, all_pips) = crate::engine::mana::cost_of_alt(g, q, c, d.generic + 2, &d.pips);
+    let (gn, pips) = crate::engine::stack::sacrifice_cost(g, q, c);
+    let sac = if can_pay_spell(g, q, c, all, &all_pips, false) {
         None
-    } else if can_pay_spell(g, q, c, gn, &pips, false) {
-        match louisoix_fodder(g, q, it.imp) {
+    } else {
+        match louisoix_fodder(g, q, c, it.imp) {
             Some(m) => Some(m),
             None => return Ok(false),
         }
-    } else {
-        return Ok(false);
     };
     if let Some(m) = sac {
         crate::glog!(g, "    {} sacrifices {} to Louisoix's Sacrifice", pname(g, q), g.perm(m).name);
@@ -900,7 +904,7 @@ pub fn louisoix_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
         if !pay_spell(g, q, c, gn, &pips, false)? {
             return Ok(false);
         }
-    } else if !pay_spell(g, q, c, gn + 2, &pips, false)? {
+    } else if !pay_spell(g, q, c, all, &all_pips, false)? {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(q).hand, c);

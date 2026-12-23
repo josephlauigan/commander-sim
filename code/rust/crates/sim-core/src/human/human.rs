@@ -301,13 +301,16 @@ pub fn can_respond(g: &Game, q: PlayerId) -> bool {
             return super::modes::usable_in_response(g, q, c);
         }
         if d.tag(Tag::Ctr) && !d.creature {
-            return can_counter_now(g, q, c); // a legal target they can pay for
+            // a legal target they can pay for, or (Mystic Confluence) a mode that needs none
+            return can_counter_now(g, q, c) || confluence_ready(g, q, c);
         }
         if matches!(&*d.name, super::redirect::COMMANDEER | super::redirect::MISDIRECTION) {
             return can_redirect_now(g, q, c);
         }
         // a spell cast for its alternative cost against a spell on the stack
-        d.instant && g.stack.iter().filter_map(|it| it.card).any(|s| engine::altcost::available(g, q, c, Some(s)))
+        d.instant
+            && g.stack.iter().filter_map(|it| it.card).any(|s| engine::altcost::open(g, q, c, Some(s)))
+            && tax_reachable(g, q, c)
     }) {
         return true;
     }
@@ -316,13 +319,7 @@ pub fn can_respond(g: &Game, q: PlayerId) -> bool {
         let spell_card = !super::modes::handles(g, c)
             && !(d.tag(Tag::Ctr) && !d.creature)
             && !matches!(&*d.name, super::redirect::COMMANDEER | super::redirect::MISDIRECTION);
-        (spell_card
-            && legal::instant_speed(g, q, c)
-            && (d.cmc <= have
-                || (d.tag(Tag::Snuff)
-                    && legal::spell_alt_label(g, q, c).is_some()
-                    && legal::spell_targets(g, q, c).is_some_and(|t| !t.is_empty())))
-            && !d.land)
+        (spell_card && !d.land && legal::instant_speed(g, q, c) && spell_payable(g, q, c, have))
             || crate::impls::yoshimaru_p7::eiganjo_ready(g, q, c, have) // a channel from the hand
             || crate::impls::discard_engine::cycle_ready(g, q, c) // cycling
     }) {
@@ -339,7 +336,14 @@ pub fn can_respond(g: &Game, q: PlayerId) -> bool {
         return true; // Kozilek, the Great Distortion: a card in hand with the mana value of a spell on the stack
     }
     if !abilities::stormtamer_targets(g, q).is_empty()
-        && g.player(q).perms.iter().any(|&m| g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == abilities::STORMTAMER))
+        && g.player(q).perms.iter().any(|&m| {
+            let x = g.perm(m);
+            x.cd.is_some_and(|c| &*g.db.get(c).name == abilities::STORMTAMER)
+                && !x.phased
+                && !x.neutered
+                && !crate::cardcode::ability_locked(g, m, q)
+                && mana::could_pay(g, q, 0, "U")
+        })
     {
         return true; // Siren Stormtamer: something on the stack targets them or their creature
     }
@@ -358,7 +362,8 @@ pub(super) fn can_counter_now(g: &Game, q: PlayerId, c: CardId) -> bool {
                     return false;
                 }
                 let (gn, pips) = stack::counter_cost(g, c, Some(s), Some(q));
-                mana::could_pay(g, q, gn, &pips) || (!mana_only && stack::counter_alt_label(g, q, c, Some(s)).is_some())
+                mana::could_pay_card(g, q, c, gn, &pips)
+                    || (!mana_only && stack::counter_alt_open(g, q, c, Some(s)).is_some() && tax_reachable(g, q, c))
             })
     })
 }
@@ -381,7 +386,58 @@ fn can_redirect_now(g: &Game, q: PlayerId, c: CardId) -> bool {
         return false;
     }
     let (gn, pips) = legal::base_cost(g, q, c);
-    mana::could_pay(g, q, gn, &pips) || legal::spell_alt_label(g, q, c).is_some()
+    mana::could_pay_card(g, q, c, gn, &pips) || (engine::altcost::open(g, q, c, None) && tax_reachable(g, q, c))
+}
+
+/// could q come up with the taxes on casting c for no mana of its own
+fn tax_reachable(g: &Game, q: PlayerId, c: CardId) -> bool {
+    let t = engine::altcost::tax(g, q, c);
+    t == 0 || mana::could_pay_card(g, q, c, t, "")
+}
+
+/// could q pay for the instant or flash spell c (not a counterspell or a modal card) some way: its mana with the taxes,
+/// life for its Phyrexian symbols, or its alternative cost
+fn spell_payable(g: &Game, q: PlayerId, c: CardId, have: u32) -> bool {
+    let d = g.db.get(c);
+    // a way of paying that isn't priced here (convoke ...): stop whenever the mana value could be there
+    if d.cmc <= have && ["convoke", "improvise", "delve"].iter().any(|k| d.has_kw(k)) {
+        return true;
+    }
+    let (mut gn, pips) = legal::base_cost(g, q, c);
+    if &*d.name == "Return the Favor" {
+        gn += 1; // spree: a mode costs {1}
+    }
+    if mana::could_pay_card(g, q, c, gn, &pips) {
+        return true;
+    }
+    // {U/P} and the like: each symbol may be 2 life instead
+    let mut left = pips.clone();
+    for (k, col) in legal::phyrexian(g, q, c).chars().enumerate() {
+        if !engine::mana::can_pay_life(g, q, 2 * (k as i32 + 1)) {
+            break;
+        }
+        if let Some(i) = left.find(col) {
+            left.remove(i);
+        }
+        if mana::could_pay_card(g, q, c, gn, &left) {
+            return true;
+        }
+    }
+    let targets = || legal::spell_targets(g, q, c).is_none_or(|t| !t.is_empty());
+    if d.tag(Tag::Snuff) {
+        return legal::snuff_alt_open(g, q, c) && tax_reachable(g, q, c) && targets();
+    }
+    let free = d.tag(Tag::Freecmd) && engine::values::commander_out(g, q);
+    ((free && targets()) || engine::altcost::open(g, q, c, None)) && tax_reachable(g, q, c)
+}
+
+/// Mystic Confluence without a spell to counter: it may still return creatures or draw cards
+fn confluence_ready(g: &Game, q: PlayerId, c: CardId) -> bool {
+    if g.db.get(c).name.as_ref() != super::confluence::NAME || super::modes::may_cast(g, q, c).is_some() {
+        return false;
+    }
+    let (gn, pips) = legal::base_cost(g, q, c);
+    mana::could_pay_card(g, q, c, gn, &pips)
 }
 
 /// q (the person) has priority in response to something (a spell on the stack, attackers, the end of a turn). They

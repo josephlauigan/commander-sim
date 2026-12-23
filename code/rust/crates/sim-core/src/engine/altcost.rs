@@ -39,6 +39,27 @@ pub fn tax_payable(g: &Game, p: PlayerId, c: CardId) -> bool {
     t == 0 || can_pay_spell(g, p, c, t, "", false)
 }
 
+/// the tax on top of an alternative cost that itself spends `paid` mana: the Trinisphere minimum applies to the total,
+/// once (601.2f)
+fn tax_beyond(g: &Game, p: PlayerId, c: CardId, paid: u32) -> u32 {
+    let mut t = crate::dsl::cost_delta(g, p, c) + crate::impls::t0_stella::kaza_delta(g, p, c);
+    let mut floor = 0;
+    if !g.hooks.is_empty() {
+        t += crate::engine::hooks::total_cost(g, p, c);
+        floor = crate::engine::hooks::max_min_cost(g, p, c);
+    }
+    t.max(floor - paid as i32).max(0) as u32
+}
+
+/// the mana c's alternative cost itself spends
+fn alt_mana(g: &Game, c: CardId) -> u32 {
+    match &*g.db.get(c).name {
+        "Baleful Mastery" => 2,                         // {1}{B}
+        x if x == crate::impls::t3_korvold::EDICT => 1, // {B}
+        _ => 0,
+    }
+}
+
 /// pay the tax of a free cast; false (nothing paid) if p can't
 pub fn pay_tax(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     let t = tax(g, p, c);
@@ -51,6 +72,14 @@ pub fn pay_tax(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
 /// can p cast `c` from hand for its alternative cost now (the cost itself, the card's locks, and the tax)? `spell` is
 /// the spell it answers, if any (Disrupting Shoal needs its mana value).
 pub fn available(g: &Game, p: PlayerId, c: CardId, spell: Option<CardId>) -> bool {
+    open(g, p, c, spell) && {
+        let t = tax_beyond(g, p, c, alt_mana(g, c));
+        t == 0 || can_pay_spell(g, p, c, t, "", false)
+    }
+}
+
+/// `available` without the tax: the alternative cost itself and the card's locks
+pub fn open(g: &Game, p: PlayerId, c: CardId, spell: Option<CardId>) -> bool {
     let Some(a) = slot(g, c) else { return false };
     // --- gycast P2c: a counterspell the graveyard lets p cast keeps its alternative cost, except under a flashback mark (which
     // is itself the alternative cost)
@@ -62,7 +91,7 @@ pub fn available(g: &Game, p: PlayerId, c: CardId, spell: Option<CardId>) -> boo
             _ => return false,
         }
     };
-    (a.ok)(g, p, c, spell) && (!g.cast_checks() || castable(g, p, c, zone)) && tax_payable(g, p, c)
+    (a.ok)(g, p, c, spell) && (!g.cast_checks() || castable(g, p, c, zone))
 }
 
 /// cards' worth of value the alternative cost gives up (0 without a slot)
@@ -87,7 +116,8 @@ pub fn pay_alt(g: &mut Game, p: PlayerId, c: CardId, spell: Option<CardId>) -> R
     g.mana_colored = false;
     g.spent_keep = true;
     let r = (|| -> Res<bool> {
-        if !pay_tax(g, p, c)? {
+        let t = tax_beyond(g, p, c, alt_mana(g, c));
+        if t > 0 && !pay_spell(g, p, c, t, "", false)? {
             return Ok(false);
         }
         (a.pay)(g, p, c, spell)

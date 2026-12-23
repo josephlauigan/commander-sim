@@ -953,6 +953,22 @@ pub fn could_pay(g: &Game, p: PlayerId, generic: u32, pips: &str) -> bool {
     can_tap_inner(g, p, generic, pips, true)
 }
 
+/// `could_pay` for casting c, for a priority stop: with a source restricted to some spells (which `could_pay` leaves
+/// out) the price is not understood, so enough mana in all counts
+pub fn could_pay_card(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> bool {
+    could_pay(g, p, generic, pips)
+        || card_cost_problem(g, p, c, generic, pips).is_none()
+        || (sources(g, p).iter().any(|s| s.restricted.is_some())
+            && crate::engine::mana::total_mana(g, p, false) >= generic + pips.chars().count() as u32)
+}
+
+/// `could_pay` with permanent m gone (it is sacrificed for the same cost)
+pub fn could_pay_without(g: &Game, p: PlayerId, m: PermId, generic: u32, pips: &str) -> bool {
+    let mut without = g.clone();
+    without.perm_mut(m).tapped = true;
+    could_pay(&without, p, generic, pips)
+}
+
 /// `can_tap_to_pay`, with `sacrifice`: also counting what the person could sacrifice for mana (as a look ahead)
 fn can_tap_inner(g: &Game, p: PlayerId, generic: u32, pips: &str, sacrifice: bool) -> bool {
     let mut pool = gathered(g, p);

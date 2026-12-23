@@ -3003,8 +3003,14 @@ pub fn free_counter(g: &Game, q: PlayerId, c: CardId) -> bool {
             && altcost::available(g, q, c, None)) // Mindbreak Trap's free mode
 }
 
-/// the alternative cost a person may pay for counterspell ctr instead of its mana now, as a label (None: none)
+/// the alternative cost a person may pay for counterspell ctr instead of its mana now, as a label (None: none, or its
+/// taxes can't be paid)
 pub fn counter_alt_label(g: &Game, q: PlayerId, ctr: CardId, spell: Option<CardId>) -> Option<String> {
+    counter_alt_open(g, q, ctr, spell).filter(|_| altcost::tax_payable(g, q, ctr))
+}
+
+/// `counter_alt_label` without the taxes, for a caller that asks about them itself
+pub fn counter_alt_open(g: &Game, q: PlayerId, ctr: CardId, spell: Option<CardId>) -> Option<String> {
     let t = &g.db.get(ctr).tags;
     let blues = !blue_in_hand(g, q, ctr).is_empty();
     if t.has(Tag::Fierce) && commander_out(g, q) {
@@ -3022,7 +3028,7 @@ pub fn counter_alt_label(g: &Game, q: PlayerId, ctr: CardId, spell: Option<CardI
     if t.has(Tag::Free) && blues {
         return Some("exile a blue card from your hand and pay 1 life instead".into());
     }
-    if altcost::slot(g, ctr).is_some() && altcost::available(g, q, ctr, spell) {
+    if altcost::slot(g, ctr).is_some() && altcost::open(g, q, ctr, spell) {
         return Some("its alternative cost".into()); // Daze, Mindbreak Trap ...
     }
     None
@@ -3200,7 +3206,8 @@ fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardI
         // the other additional cost: sacrifice a legendary creature instead of paying {2}
         crate::glog!(g, "    {} sacrifices {} to Louisoix's Sacrifice", g.player(q).name, g.perm(m).name);
         die(g, m, "sac")?;
-        return crate::engine::mana::pay_spell(g, q, ctr, cg.saturating_sub(2), &cp, false);
+        let (gn, pips) = sacrifice_cost(g, q, ctr);
+        return crate::engine::mana::pay_spell(g, q, ctr, gn, &pips, false);
     }
     if !crate::engine::mana::pay_spell(g, q, ctr, cg, &cp, false)? {
         return Ok(false);
@@ -3216,11 +3223,13 @@ fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardI
 /// cost can be paid: one worth less than the spell it counters
 fn louisoix_instead(g: &Game, q: PlayerId, ctr: CardId, spell: Option<CardId>) -> Option<PermId> {
     let c = spell?;
-    let (gn, pips) = counter_cost(g, ctr, spell, Some(q));
-    if !crate::engine::mana::can_pay_spell(g, q, ctr, gn.saturating_sub(2), &pips, false) {
-        return None;
-    }
-    crate::impls::t6_counters::louisoix_fodder(g, q, spell_of(g, c).map_or(0.0, |x| x.imp))
+    crate::impls::t6_counters::louisoix_fodder(g, q, ctr, spell_of(g, c).map_or(0.0, |x| x.imp))
+}
+
+/// Louisoix's Sacrifice's mana when a creature is the additional cost: {U} with the taxes, the minimum once
+pub fn sacrifice_cost(g: &Game, q: PlayerId, ctr: CardId) -> (u32, String) {
+    let d = g.db.get(ctr);
+    crate::engine::mana::cost_of_alt(g, q, ctr, d.generic, &d.pips)
 }
 
 /// --- gycast P2c: run a counterspell's payment (a Force of Will's life, a Phyrexian symbol's life) so that a trigger it causes

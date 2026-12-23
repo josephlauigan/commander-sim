@@ -380,7 +380,6 @@ fn a_fizzled_phantom_interference_makes_no_spirit() {
 
 // ================================================================== costs
 #[test]
-#[ignore = "adv: Louisoix sacrifices its mana source, then can't pay, open"]
 fn an_ai_louisoix_does_not_sacrifice_the_mana_it_needs() {
     let mut g = game();
     let selvala = perm(&mut g, P0, "Selvala, Heart of the Wilds");
@@ -686,7 +685,6 @@ fn stop(cards: &[&str], land: &str, n: usize) -> (Game, bool) {
 }
 
 #[test]
-#[ignore = "adv: no stop for Malice, priced in blue, open"]
 fn malice_gets_a_stop_with_black_mana_only() {
     let (mut g, _) = stop(&["Spite // Malice"], "Swamp", 4);
     perm(&mut g, P1, "Sun Titan");
@@ -700,7 +698,6 @@ fn malice_gets_a_stop_with_black_mana_only() {
 }
 
 #[test]
-#[ignore = "adv: no stop for Mystic Confluence without a spell, open"]
 fn mystic_confluence_gets_a_stop_without_a_spell_to_counter() {
     let mut g = game();
     g.active = Some(P1);
@@ -712,7 +709,6 @@ fn mystic_confluence_gets_a_stop_without_a_spell_to_counter() {
 }
 
 #[test]
-#[ignore = "adv: no stop for a spell free with a commander, open"]
 fn an_instant_free_with_a_commander_gets_a_stop() {
     let mut g = game();
     g.active = Some(P1);
@@ -728,7 +724,6 @@ fn an_instant_free_with_a_commander_gets_a_stop() {
 }
 
 #[test]
-#[ignore = "adv: no stop for a Phyrexian instant paid with life, open"]
 fn a_phyrexian_instant_gets_a_stop_at_its_life_price() {
     let mut g = game();
     g.active = Some(P1);
@@ -740,7 +735,6 @@ fn a_phyrexian_instant_gets_a_stop_at_its_life_price() {
 }
 
 #[test]
-#[ignore = "adv: false stop for an unpayable Louisoix, open"]
 fn no_stop_for_louisoix_without_a_legend_or_two_more_mana() {
     assert!(!stop(&["Louisoix's Sacrifice"], "Island", 1).1);
 }
@@ -754,13 +748,11 @@ fn louisoix_gets_a_stop_when_it_can_be_paid() {
 }
 
 #[test]
-#[ignore = "adv: false stop for an unpayable spree, open"]
 fn no_stop_for_phantom_interference_with_one_mana() {
     assert!(!stop(&["Phantom Interference"], "Island", 1).1, "a mode must be paid for: {{1}} or {{3}}");
 }
 
 #[test]
-#[ignore = "adv: false stop for a pitch with an unpayable tax, open"]
 fn no_stop_for_a_pitch_whose_tax_cannot_be_paid() {
     let (mut g, before) = stop(&["Force of Will", "Ponder"], "Island", 0);
     assert!(before);
@@ -769,7 +761,6 @@ fn no_stop_for_a_pitch_whose_tax_cannot_be_paid() {
 }
 
 #[test]
-#[ignore = "adv: Commandeer stops for a spell it can't take, open"]
 fn no_stop_for_commandeer_on_a_spell_it_is_not_offered() {
     let mut g = game();
     g.active = Some(P1);
@@ -784,7 +775,6 @@ fn no_stop_for_commandeer_on_a_spell_it_is_not_offered() {
 }
 
 #[test]
-#[ignore = "adv: false stop for a Stormtamer with no mana, open"]
 fn no_stop_for_a_stormtamer_that_cannot_act() {
     let mut g = game();
     g.active = Some(P1);
@@ -867,7 +857,6 @@ fn stack_mana(g: &Game) -> u32 {
 
 // ================================================================== Siren Stormtamer and Louisoix's Sacrifice
 #[test]
-#[ignore = "adv: the AI uses a Stormtamer that lost its abilities, open"]
 fn a_blanked_stormtamer_does_nothing_for_the_ai() {
     let mut g = game();
     let tamer = perm(&mut g, P0, "Siren Stormtamer");

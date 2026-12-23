@@ -321,13 +321,7 @@ pub fn commandeer(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<String>> {
         .iter()
         .rev()
         .filter(|it| it.kind == StackKind::Spell && !it.countered)
-        .filter(|it| {
-            it.card.is_some_and(|x| {
-                let d = g.db.get(x);
-                // (a permanent spell cast by its own card code: that code alone puts it on the battlefield)
-                !d.creature && (it.generic || it.ctx.counter.is_some() || d.instant || d.sorcery)
-            })
-        })
+        .filter(|it| it.card.is_some_and(|x| !g.db.get(x).creature))
         .map(|it| it.id)
         .collect();
     if spells.is_empty() {

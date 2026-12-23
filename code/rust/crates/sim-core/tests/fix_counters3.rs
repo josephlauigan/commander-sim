@@ -2,11 +2,11 @@
 mod play_common;
 use play_common::*;
 use serde_json::{Value, json};
-use sim_core::engine::stack;
+use sim_core::engine::{altcost, stack, zones};
 use sim_core::human::{human, modes};
 use sim_core::ids::CardId;
-use sim_core::impls::{mine, tymna_cards};
-use sim_core::state::Ctx;
+use sim_core::impls::{mine, t6_counters, tymna_cards};
+use sim_core::state::{Ctx, StackKind};
 
 fn game() -> Game {
     table(&["tymna_esior", "seph"])
@@ -173,4 +173,73 @@ fn a_taken_removal_spell_may_be_aimed_at_the_casters_creature() {
     let saved = commandeered(&mut g, "keep", |g| tymna_cards::cast_endurance(g, P1, c, theirs).unwrap());
     assert!(!saved, "not the caster's spell any more");
     assert_eq!((g.perm(theirs).eot_pt.0, g.perm(mine_).eot_pt.0), (2, 0));
+}
+
+// ================================================================== a stop: each way at its own price
+/// would P0, with `cards` and `n` untapped copies of `land`, be given priority over P1's ability
+fn stop(cards: &[&str], land: &str, n: usize, with: impl FnOnce(&mut Game)) -> bool {
+    let mut g = game();
+    g.active = Some(P1);
+    hand(&mut g, P0, cards);
+    lands(&mut g, P0, land, n, false);
+    let src = perm(&mut g, P1, "Sun Titan");
+    push_ability(&mut g, src);
+    with(&mut g);
+    human::can_respond(&g, P0)
+}
+
+fn push_ability(g: &mut Game, src: PermId) {
+    let c = g.perm(src).cd.unwrap();
+    let mut it = stack::spell_item(g, P1, c, Ctx { source: Some(src), ..Ctx::default() }, 10.0);
+    (it.kind, it.zone, it.generic) = (StackKind::Ability, "ability", false);
+    g.stack.push(it);
+}
+
+#[test]
+fn an_instant_is_stopped_for_at_the_price_it_would_be_paid() {
+    let none = |_: &mut Game| {};
+    assert!(stop(&["Gut Shot"], "Island", 0, none), "2 life");
+    assert!(!stop(&["Return the Favor"], "Mountain", 2, none), "{{R}}{{R}} and {{1}} for a mode");
+    assert!(stop(&["Return the Favor"], "Mountain", 3, none));
+    assert!(!stop(&["Lightning Bolt"], "Island", 3, none), "no red");
+    assert!(stop(&["Lightning Bolt"], "Mountain", 1, none));
+    // a pitch in place of the mana
+    let bolt = |g: &mut Game| {
+        hand(g, P0, &["Lightning Bolt"]);
+    };
+    assert!(stop(&["Pyrokinesis"], "Island", 0, bolt));
+    assert!(!stop(&["Pyrokinesis"], "Island", 0, none), "no red card to exile");
+}
+
+#[test]
+fn a_phantom_interference_is_stopped_for_at_each_modes_price() {
+    let none = |_: &mut Game| {};
+    assert!(!stop(&["Phantom Interference"], "Island", 3, none), "the Spirit is {{3}}{{U}}");
+    assert!(stop(&["Phantom Interference"], "Island", 4, none));
+}
+
+// ================================================================== a cost that sacrifices a mana source
+#[test]
+fn an_ai_louisoix_answering_an_ability_keeps_the_creature_that_pays() {
+    let mut g = game();
+    g.active = Some(P1);
+    let selvala = perm(&mut g, P0, "Selvala, Heart of the Wilds");
+    hand(&mut g, P0, &["Louisoix's Sacrifice"]);
+    let src = perm(&mut g, P1, "Sun Titan");
+    push_ability(&mut g, src);
+    g.stack[0].imp = 30.0;
+    let id = g.stack[0].id;
+    assert!(!t6_counters::louisoix_answer(&mut g, P0, id).unwrap());
+    assert!(g.perm(selvala).on_bf, "its {{U}} is the only mana there is");
+}
+
+// ================================================================== the Trinisphere minimum, once
+#[test]
+fn an_alternative_cost_that_spends_mana_is_floored_once() {
+    let mut g = game();
+    perm(&mut g, P1, "Trinisphere");
+    let c = hand(&mut g, P0, &["Baleful Mastery"])[0];
+    let ls = lands(&mut g, P0, "Swamp", 3, false);
+    assert!(altcost::pay_alt(&mut g, P0, c, None).unwrap(), "{{1}}{{B}} and one more, not and three more");
+    assert!(ls.iter().all(|&l| g.perm(l).tapped));
 }

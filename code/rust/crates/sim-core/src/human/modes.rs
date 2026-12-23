@@ -237,21 +237,61 @@ pub(super) fn has_other_way(g: &Game, p: PlayerId, c: CardId) -> bool {
             .any(|w| !matches!(w.0, Way::Counter | Way::CounterTap | Way::CounterSpirit | Way::Transmute))
 }
 
-/// could p do something with c in response right now: a way that works at this speed, and its mana (or an
-/// alternative cost) there
+/// could p do something with c in response right now: a way that works at this speed, at its own price
 pub(super) fn usable_in_response(g: &Game, p: PlayerId, c: CardId) -> bool {
     if may_cast(g, p, c).is_some() {
         return false;
     }
-    let (gn, pips) = engine::mana::cost_of(g, p, c);
-    let payable = mana::could_pay(g, p, gn, &pips);
     ways(g, p, c).iter().any(|w| match w.0 {
-        Way::Counter if cname(g, c) != "Louisoix's Sacrifice" => super::human::can_counter_now(g, p, c),
-        // (a counter way with a further mode: its counter target must be someone else's)
-        Way::CounterTap | Way::CounterSpirit => super::human::can_counter_now(g, p, c),
+        // a counter way is worth a stop against someone else's spell or ability
+        Way::Counter | Way::CounterTap | Way::CounterSpirit => {
+            let theirs = super::human::counter_cands(g, p, c)
+                .iter()
+                .any(|it| it.controller != p && it.card.is_some_and(|s| legal::counter_barred(g, p, c, s).is_none()));
+            theirs && way_paid(g, p, c, w.0)
+        }
+        Way::CounterAbility => {
+            let theirs = g.stack.iter().any(|it| it.kind != StackKind::Spell && !it.countered && it.controller != p);
+            theirs && way_paid(g, p, c, w.0)
+        }
         Way::Transmute => false,
-        _ => payable,
+        _ => way_paid(g, p, c, w.0),
     })
+}
+
+/// the mana p would pay to use c this way, with the taxes (the Trinisphere minimum applies to each way's total, once)
+fn way_cost(g: &Game, p: PlayerId, c: CardId, way: Way) -> (u32, String) {
+    let alt = |gn: u32, pips: &str| engine::mana::cost_of_alt(g, p, c, gn, pips);
+    let d = g.db.get(c);
+    match (way, &*d.name) {
+        // spree: {3} for the Spirit, {1} for the counter
+        (Way::Spirit, _) => alt(d.generic + 3, &d.pips),
+        (Way::CounterSpirit, "Phantom Interference") => alt(d.generic + 4, &d.pips),
+        (Way::Counter, "Phantom Interference") => alt(d.generic + 1, &d.pips),
+        // the other half of the card: {3}{B}
+        (Way::Malice, _) => alt(3, "B"),
+        // the additional cost paid as {2}
+        (Way::Counter | Way::CounterAbility, "Louisoix's Sacrifice") => alt(d.generic + 2, &d.pips),
+        _ => engine::mana::cost_of(g, p, c),
+    }
+}
+
+/// could p come up with the price of using c this way
+fn way_paid(g: &Game, p: PlayerId, c: CardId, way: Way) -> bool {
+    let (gn, pips) = way_cost(g, p, c, way);
+    if mana::could_pay_card(g, p, c, gn, &pips) {
+        return true;
+    }
+    // or a legendary creature instead of the {2}: the {U} must not come from the creature that goes
+    matches!(way, Way::Counter | Way::CounterAbility) && &*g.db.get(c).name == "Louisoix's Sacrifice" && {
+        let (gn, pips) = stack::sacrifice_cost(g, p, c);
+        g.player(p).perms.iter().any(|&m| {
+            g.is_creature(m)
+                && !g.perm(m).phased
+                && crate::impls::mine::is_legendary(g, m)
+                && mana::could_pay_without(g, p, m, gn, &pips)
+        })
+    }
 }
 
 /// timing and locks: why p can't cast c now, or None
@@ -352,8 +392,7 @@ fn run(g: &mut Game, p: PlayerId, c: CardId, way: Way) -> Res<Why> {
         Way::Malice => {
             let ms: Vec<PermId> = creatures(g, p, c).into_iter().filter(|&m| !colors_of(g, m).has('B')).collect();
             let Some(t) = pick(g, p, "Malice: destroy which creature?", &ms)? else { return cancelled() };
-            // the other half of the card: {3}{B}
-            let cost = (cost.0, cost.1.replace('U', "B"));
+            let cost = way_cost(g, p, c, Way::Malice);
             on_target(g, p, c, cost, t, |g, p, c, t| {
                 if colors_of(g, t).has('B') {
                     return Ok(()); // (a changed target must still be nonblack)
@@ -392,7 +431,7 @@ fn run(g: &mut Game, p: PlayerId, c: CardId, way: Way) -> Res<Why> {
             Ok(())
         }),
         Way::Spirit => {
-            let cost = (cost.0 + 3, cost.1);
+            let cost = way_cost(g, p, c, Way::Spirit);
             spell(g, p, c, cost, Ctx::default(), |g, p, _| crate::impls::bulk_blue::spirit_token(g, p))
         }
         Way::Scion => spell(g, p, c, cost, Ctx::default(), |g, p, _| {

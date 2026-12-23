@@ -515,7 +515,7 @@ fn smaug_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
 }
 
 // ================================================================== Blasphemous Edict
-const EDICT: &str = "Blasphemous Edict";
+pub(crate) const EDICT: &str = "Blasphemous Edict";
 
 fn creatures_on_bf(g: &Game) -> usize {
     g.players.iter().filter(|pl| pl.alive).map(|pl| creatures_of(g, pl.id).len()).sum()
