@@ -18,7 +18,7 @@ use crate::engine::repl;
 use crate::engine::stack::{ability_run, ability_run_w, ability_window, trigger_window};
 use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{card_name, colors_of, epow, indestructible, ptypes, pval, untargetable};
-use crate::engine::zones::{Enter, Tokens, die, enter, enter_token_copy, exile_perm, make_tokens, max_by};
+use crate::engine::zones::{Enter, Tokens, die, enter, exile_perm, make_tokens, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -688,8 +688,7 @@ fn replicator_cast(g: &mut Game, src: Src, p: PlayerId, c: CardId) -> Res {
     } else if !pay(g, p, 1, "", false)? {
         return Ok(());
     }
-    let cd = g.db.id(REPLICATOR).expect("Mishra's Self-Replicator");
-    if enter_token_copy(g, p, cd)?.is_some() {
+    if !crate::engine::zones::token_copy_of(g, p, src, &[])?.is_empty() {
         crate::glog!(g, "    {} pays {{1}}: a copy of Mishra's Self-Replicator", g.player(p).name);
     }
     Ok(())

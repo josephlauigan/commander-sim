@@ -60,8 +60,7 @@ use crate::engine::stack::{ability_window, ability_window_card, flush_triggers, 
 use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{colors_of, epow, protected_from, pval, untargetable};
 use crate::engine::zones::{
-    Enter, agent_for, agent_take, bounce, die, draw, enter, enter_token_copy, exile_perm, exile_perm_keep_cmd,
-    landfall, max_by, min_by,
+    Enter, agent_for, agent_take, bounce, die, draw, enter, exile_perm, exile_perm_keep_cmd, landfall, max_by, min_by,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Src, TrigAct, Trigger};
@@ -997,7 +996,7 @@ fn diviner_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     let Some(best) = max_by(&back, |x| pval(g, x)) else { return Ok(()) };
     let Some(cd) = g.perm(best).cd else { return Ok(()) };
     crate::glog!(g, "    {DIVINER}: a token copy of {}", cname(g, cd));
-    enter_token_copy(g, p, cd)?;
+    crate::engine::zones::token_copy_of(g, p, best, &[])?;
     Ok(())
 }
 

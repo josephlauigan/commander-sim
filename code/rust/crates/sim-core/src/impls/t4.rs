@@ -17,9 +17,7 @@ use crate::engine::repl;
 use crate::engine::stack::{ability_window, target_window, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, etgh, has_type, once_per_turn, pval, threat, untargetable};
-use crate::engine::zones::{
-    Enter, Tokens, bounce, die, draw, enter, enter_token_copy, leave, make_artifact_tokens, make_tokens, max_by,
-};
+use crate::engine::zones::{Enter, Tokens, bounce, die, draw, enter, leave, make_artifact_tokens, make_tokens, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::human::{choices, human_of};
@@ -371,8 +369,7 @@ fn thief(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i32)
 /// ninjutsu {2}{U}: a token copy of itself on combat damage
 fn naga(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32) -> Res {
     if a == src && trigger_window(g, p, Some(src), "create a token copy", None)? {
-        let cd = g.perm(src).cd.unwrap();
-        enter_token_copy(g, p, cd)?;
+        crate::engine::zones::token_copy_of(g, p, src, &[])?;
     }
     Ok(())
 }
@@ -468,8 +465,7 @@ fn thousand_faced(g: &mut Game, src: Src, _p: PlayerId, m: PermId, atk: &mut Vec
     let others: Vec<PermId> =
         atk.iter().copied().filter(|&x| x != src && g.perm(x).cd.is_some() && controls(g, owner(g, x), x)).collect();
     if let Some(b) = max_by(&others, |x| pval(g, x)) {
-        let cd = g.perm(b).cd.unwrap();
-        if let Some(t) = enter_token_copy(g, owner(g, src), cd)? {
+        for t in crate::engine::zones::token_copy_of(g, owner(g, src), b, &[])? {
             let x = g.perm_mut(t);
             x.tapped = true;
             x.sick = false;

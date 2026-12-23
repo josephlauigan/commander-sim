@@ -36,7 +36,7 @@ use crate::engine::repl;
 use crate::engine::stack::ability_window;
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, etgh, has_type, once_per_turn, pval, untargetable};
-use crate::engine::zones::{Enter, Tokens, enter, enter_token_copy, landfall, make_tokens, max_by};
+use crate::engine::zones::{Enter, Tokens, enter, landfall, make_tokens, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -558,7 +558,7 @@ fn kick_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     } else {
         // squad: when it enters, a token copy for each time the cost was paid
         for _ in 0..k {
-            enter_token_copy(g, p, c)?;
+            crate::engine::zones::token_copy_of(g, p, m, &[])?;
         }
         crate::glog!(g, "    {} makes {k} token copies (squad)", g.db.get(c).name);
     }

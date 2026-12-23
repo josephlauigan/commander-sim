@@ -1457,12 +1457,15 @@ fn a_second_study_has_its_own_draw_trigger() {
 }
 
 #[test]
-#[ignore = "adv: token copy spells lose copy exceptions, open"]
 fn a_token_copy_spell_preserves_a_clones_exceptions() {
-    let (mut g, _, m) = copied("Phantasmal Image", "Serra Angel");
+    // (a Mockingbird: a Phantasmal Image can't survive being targeted)
+    let mut g = game();
+    let angel = perm(&mut g, P1, "Serra Angel");
+    let c = cast_with(&mut g, P0, "Mockingbird", Ctx { x: 5, target: Some(angel), ..Ctx::default() });
+    let m = the(&g, P0, c);
     cast_with(&mut g, P0, "Heat Shimmer", Ctx { target: Some(m), ..Ctx::default() });
     let token = named(&g, P0, "Serra Angel").into_iter().find(|&x| g.perm(x).token).expect("token copy");
-    assert!(has_type(&g, token, "illusion") && g.perm(token).exc.shy);
+    assert!(has_type(&g, token, "bird") && g.perm(token).fly);
 }
 
 #[test]

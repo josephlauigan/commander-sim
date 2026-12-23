@@ -47,7 +47,7 @@ use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, etgh, pval, threat};
-use crate::engine::zones::{Enter, die, draw, enter, enter_token_copy, max_by, sac_worth};
+use crate::engine::zones::{Enter, die, draw, enter, max_by, sac_worth};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -661,7 +661,7 @@ fn calix_damage(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _d
     crate::engine::values::once_per_turn(g, o, key);
     if trigger_window(g, o, Some(src), "a token copy of a nonlegendary enchantment", Some(3.0))? {
         crate::glog!(g, "    Calix copies {}", cname(g, cd));
-        enter_token_copy(g, o, cd)?;
+        crate::engine::zones::token_copy_of(g, o, e, &[])?;
     }
     Ok(())
 }

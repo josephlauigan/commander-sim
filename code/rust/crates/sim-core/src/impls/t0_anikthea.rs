@@ -15,8 +15,7 @@ use crate::engine::stack::trigger_window;
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{epow, pval};
 use crate::engine::zones::{
-    Enter, Tokens, die, draw, enter, enter_token_copy, landfall, make_artifact_tokens, make_tokens, max_by, mill,
-    min_by, sac_worth,
+    Enter, Tokens, die, draw, enter, landfall, make_artifact_tokens, make_tokens, max_by, mill, min_by, sac_worth,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
@@ -446,17 +445,7 @@ fn bretagard_copy(g: &mut Game, p: PlayerId) -> Res {
         if !on_bf(g, m) {
             continue;
         }
-        let x = g.perm(m).clone();
-        let spec = Tokens {
-            tgh: Some(x.tgh),
-            fly: x.fly,
-            dt: x.dt,
-            lifelink: x.lifelink,
-            types: x.ttypes.clone(),
-            color: Some(x.colors),
-            ..Tokens::new(1, x.pow)
-        };
-        make_tokens(g, p, spec)?;
+        crate::engine::zones::token_copy_of(g, p, m, &[])?;
     }
     let (t, f, c) = (g.player(p).treasures, g.player(p).foods, g.player(p).clues);
     for (n, kind) in [(t, "Treasure"), (f, "Food"), (c, "Clue")] {
@@ -464,7 +453,6 @@ fn bretagard_copy(g: &mut Game, p: PlayerId) -> Res {
             make_artifact_tokens(g, p, kind, 1)?;
         }
     }
-    let _ = enter_token_copy;
     let _ = (gain, epow);
     Ok(())
 }
@@ -605,7 +593,7 @@ fn ondu(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     if crate::engine::values::once_per_turn(g, o, key) {
-        enter_token_copy(g, o, c)?;
+        crate::engine::zones::token_copy_of(g, o, m, &[])?;
     }
     Ok(())
 }
@@ -928,9 +916,10 @@ fn anikthea_copy(g: &mut Game, src: PermId) -> Res {
     }
     remove_card(&mut g.player_mut(o).gy, c);
     g.player_mut(o).exile.push(c);
-    if let Some(t) = enter_token_copy(g, o, c)?
-        && g.perm(t).on_bf
-    {
+    for t in crate::engine::zones::card_token_copies(g, o, c, None)? {
+        if !g.perm(t).on_bf {
+            continue;
+        }
         let x = g.perm_mut(t);
         x.data.set(DataKey::Anim, Val::Bool(true));
         (x.pow, x.tgh) = (3, 3);

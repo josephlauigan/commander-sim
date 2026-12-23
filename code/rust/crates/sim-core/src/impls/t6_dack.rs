@@ -25,7 +25,7 @@ use crate::engine::removal::apply_removal;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{epow, once_per_turn, pval, threat, untargetable};
-use crate::engine::zones::{Enter, die, discard_cards, enter, enter_token_copy_with, exile_perm, max_by};
+use crate::engine::zones::{Enter, die, discard_cards, enter, exile_perm, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -345,9 +345,9 @@ fn preston_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         only_subtype: Some("illusion"),
         ..CopyExc::default()
     };
-    let made = enter_token_copy_with(g, p, cd, Some(exc));
+    let made = crate::engine::zones::token_copy_with(g, p, m, &[], exc);
     g.player_mut(p).grudge.insert(born_key, 0.0);
-    if made?.is_some() {
+    if !made?.is_empty() {
         crate::glog!(g, "    Preston makes a 0/1 Illusion copy of {}", g.db.get(cd).name);
     }
     Ok(())

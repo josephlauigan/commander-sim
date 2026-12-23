@@ -32,8 +32,8 @@ use crate::engine::values::{
     player_hexproof, protected_from, pval, stopped, threat, untargetable,
 };
 use crate::engine::zones::{
-    Enter, TOKEN_CAP, Tokens, Zone, amass, die, discard_cards, discard_index, draw, enter, enter_token_copy,
-    exiled_from_bf, landfall, leave, make_tokens, max_by, mill, min_by, to_zone_card,
+    Enter, TOKEN_CAP, Tokens, Zone, amass, die, discard_cards, discard_index, draw, enter, exiled_from_bf, landfall,
+    leave, make_tokens, max_by, mill, min_by, to_zone_card,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Src};
@@ -239,17 +239,19 @@ pub fn necromancer_attack(g: &mut Game, p: PlayerId, src: PermId) -> Res<Vec<Per
     let pl = g.player_mut(p);
     remove_card(&mut pl.gy, c);
     pl.exile.push(c);
-    let Some(t) = enter_token_copy(g, p, c)? else { return Ok(vec![]) };
+    let made = crate::engine::zones::card_token_copies(g, p, c, None)?;
     let name = intern(&format!("Wraith ({})", g.db.get(c).name));
     let temp = ring_bearer(g, p) != Some(src);
-    let x = g.perm_mut(t);
-    (x.pow, x.tgh, x.plus, x.tapped, x.sick) = (3, 3, 0, true, false);
-    x.name = name;
-    if !x.eot_kw.contains(&"menace") {
-        x.eot_kw.push("menace");
+    for &t in &made {
+        let x = g.perm_mut(t);
+        (x.pow, x.tgh, x.plus, x.tapped, x.sick) = (3, 3, 0, true, false);
+        x.name = name;
+        if !x.eot_kw.contains(&"menace") {
+            x.eot_kw.push("menace");
+        }
+        x.temp = temp;
     }
-    x.temp = temp;
-    Ok(vec![t])
+    Ok(made)
 }
 
 // ======================================================== Kindred Discovery
@@ -3921,10 +3923,13 @@ fn twinflame_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         if !on_bf_of(g, p, m) {
             continue;
         }
-        let cd = g.perm(m).cd.unwrap();
-        // Doubling Season and company: `repl::tokens` copies of each target, while the token cap leaves room
-        for _ in 0..repl::tokens(g, p, 1).min(TOKEN_CAP as u32) {
-            let Some(cp) = enter_token_copy(g, p, cd)? else { break };
+        for cp in crate::engine::zones::token_copy_with(
+            g,
+            p,
+            m,
+            &[],
+            crate::state::CopyExc { haste: true, ..Default::default() },
+        )? {
             g.perm_mut(cp).sick = false; // haste; exiled at the end step
             g.perm_mut(cp).temp = true;
             made += 1;

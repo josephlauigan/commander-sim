@@ -59,7 +59,7 @@ use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{card_name, colors_of, epow, has_type};
-use crate::engine::zones::{Enter, Tokens, Zone, add_treasure, draw, enter, enter_token_copy_with, leave, make_tokens};
+use crate::engine::zones::{Enter, Tokens, Zone, add_treasure, draw, enter, leave, make_tokens};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -848,7 +848,8 @@ fn miirym_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if !trigger_window(g, p, Some(src), &format!("a token copy of {}", cname(g, c)), Some(5.0))? {
         return Ok(());
     }
-    enter_token_copy_with(g, p, c, Some(CopyExc { not_legendary: true, ..CopyExc::default() })).map(|_| ())
+    crate::engine::zones::token_copy_with(g, p, m, &[], CopyExc { not_legendary: true, ..CopyExc::default() })
+        .map(|_| ())
 }
 
 // ================================================================== Rith, Liberated Primeval

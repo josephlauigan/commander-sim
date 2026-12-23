@@ -46,12 +46,11 @@ use crate::cards::Colors;
 use crate::engine::cast::{cast_card, castable, on_cast};
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay_spell, pay_spell};
-use crate::engine::repl;
 use crate::engine::stack::counter_window;
-use crate::engine::zones::{TOKEN_CAP, Tokens, enter_token_copy_with, make_tokens};
+use crate::engine::zones::{TOKEN_CAP, Tokens, make_tokens};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::state::{CopyExc, Ctx, Game, Step as TurnStep};
+use crate::state::{Ctx, Game, Step as TurnStep};
 
 const ASTRAL: &str = "Astral Dragon";
 const MIRROR: &str = "Cursed Mirror";
@@ -333,17 +332,18 @@ fn cast_twinflame(g: &mut Game, p: PlayerId) -> Res<bool> {
     }
     let mut made = 0;
     if live(g, target) {
-        let cd = g.perm(target).cd.unwrap();
-        let exc = CopyExc { haste: true, not_legendary: true, ..CopyExc::default() };
-        for _ in 0..repl::tokens(g, p, 1).min(2) {
-            if let Some(t) = enter_token_copy_with(g, p, cd, Some(exc))?
-                && g.perm(t).on_bf
-            {
-                let x = g.perm_mut(t);
-                x.sick = false; // haste
-                x.temp = true; // exiled at the next end step
-                made += 1;
-            }
+        // the target's own exceptions come along (a Spark Double's copy stays nonlegendary)
+        for t in crate::engine::zones::token_copy_with(
+            g,
+            p,
+            target,
+            &[],
+            crate::state::CopyExc { haste: true, ..Default::default() },
+        )? {
+            let x = g.perm_mut(t);
+            x.sick = false; // haste
+            x.temp = true; // exiled at the next end step
+            made += 1;
         }
     }
     g.player_mut(p).gy.push(c);

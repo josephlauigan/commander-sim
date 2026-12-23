@@ -45,7 +45,6 @@ use crate::engine::cast::castable;
 use crate::engine::mana::{Shape, Source, Unit, cost_of, mana_units, plan_pay, ritual_net, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::values::{epow, etgh, hand_count, has, indestructible, is_artifact_perm, pval};
-use crate::engine::zones::enter_token_copy;
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::ids::{PermId, PlayerId};
@@ -227,7 +226,7 @@ fn lotus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
 /// -3's effect (also the person's): the Black Lotus token
 pub fn lotus_token(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     let Some(lotus) = g.db.id(LOTUS) else { return Ok(()) }; // (the card record stays in cards.json: export.rs)
-    enter_token_copy(g, p, lotus)?;
+    crate::engine::zones::card_token_copies(g, p, lotus, None)?;
     Ok(())
 }
 

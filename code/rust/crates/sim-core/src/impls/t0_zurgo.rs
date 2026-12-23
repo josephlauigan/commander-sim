@@ -23,12 +23,12 @@ use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
 use crate::engine::values::{card_name, commander_out, epow, etgh, has_type, pval};
-use crate::engine::zones::{Tokens, die, draw, enter_token_copy, exile_perm, make_tokens, max_by, min_by};
+use crate::engine::zones::{Tokens, die, draw, exile_perm, make_tokens, max_by, min_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::common::{WalkerAb, walker};
-use crate::state::{Ctx, DataKey, Game, PermData, Val};
+use crate::state::{Ctx, DataKey, Game, Val};
 use crate::sym::Sym;
 use crate::tag::Tag;
 
@@ -261,44 +261,7 @@ pub fn attack_keywords(g: &mut Game, p: PlayerId, atk: &[PermId], d: PlayerId) -
 /// size, types and keywords; counters aren't copied); a card by `enter_token_copy`, so its enter effects happen.
 /// Divine Visitation turns the copy into an Angel and Kaya's -2 doubles it, as for any token.
 fn myriad_copies(g: &mut Game, p: PlayerId, m: PermId, q: PlayerId) -> Res<Vec<PermId>> {
-    let mut made = vec![];
-    if g.perm(m).token {
-        let x = g.perm(m).clone();
-        let mut data = PermData::default();
-        if let Some(v) = x.data.get(DataKey::Kws).cloned() {
-            data.set(DataKey::Kws, v);
-        }
-        let spec = Tokens {
-            tgh: Some(x.tgh),
-            fly: x.fly,
-            warrior: x.warrior,
-            attacking: true,
-            lifelink: x.lifelink,
-            sick: false,
-            dt: x.dt,
-            color: Some(x.colors),
-            types: x.ttypes.clone(),
-            data,
-            ..Tokens::new(1, x.pow)
-        };
-        for t in make_tokens(g, p, spec)? {
-            g.perm_mut(t).vig |= x.vig;
-            made.push(t);
-        }
-    } else if let Some(cd) = g.perm(m).cd {
-        if divine_visitation(g, p) {
-            made = make_tokens(g, p, Tokens { attacking: true, sick: false, ..Tokens::new(1, 4) })?;
-        } else {
-            for _ in 0..repl::token_mult(g, p) {
-                if let Some(t) = enter_token_copy(g, p, cd)? {
-                    let x = g.perm_mut(t);
-                    x.tapped = true;
-                    x.sick = false;
-                    made.push(t);
-                }
-            }
-        }
-    }
+    let mut made = crate::engine::zones::token_copy_of(g, p, m, &[])?;
     made.retain(|&t| g.perm(t).on_bf);
     for &t in &made {
         let x = g.perm_mut(t);
@@ -737,28 +700,10 @@ fn stormsinger_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: Pl
         if !g.perm(m).on_bf {
             continue;
         }
-        let x = g.perm(m).clone();
-        let mut data = PermData::default();
-        if let Some(v) = x.data.get(DataKey::Kws).cloned() {
-            data.set(DataKey::Kws, v);
-        }
-        let spec = Tokens {
-            tgh: Some(x.tgh),
-            fly: x.fly,
-            warrior: x.warrior,
-            attacking: true,
-            lifelink: x.lifelink,
-            sick: false,
-            dt: x.dt,
-            color: Some(x.colors),
-            types: x.ttypes.clone(),
-            data,
-            ..Tokens::new(1, x.pow)
-        };
-        for t in make_tokens(g, p, spec)? {
+        let marks = [(DataKey::EotSac, Val::Bool(true))];
+        for t in crate::engine::zones::token_copy_of(g, p, m, &marks)? {
             let y = g.perm_mut(t);
-            y.vig |= x.vig;
-            y.data.set(DataKey::EotSac, Val::Bool(true));
+            (y.tapped, y.sick) = (true, false);
             g.atk_targets.push((t, dd));
             out.push(t);
         }

@@ -17,7 +17,7 @@ use crate::engine::stack::{ability_run, ability_run_w, ability_window, trigger_w
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, pval};
 use crate::engine::zones::Zone;
-use crate::engine::zones::{Tokens, die, draw, enter_token_copy, leave, make_tokens, max_by, min_by, to_zone_card};
+use crate::engine::zones::{Tokens, die, draw, leave, make_tokens, max_by, min_by, to_zone_card};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -319,7 +319,7 @@ fn mirror_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     }
     crate::glog!(g, "    Mirrorworks copies {}", g.db.get(c).name);
     g.perm_mut(src).data.set(DataKey::Act, Val::Bool(true)); // the copy entering is not copied
-    let r = enter_token_copy(g, o, c);
+    let r = crate::engine::zones::token_copy_of(g, o, m, &[]);
     g.perm_mut(src).data.set(DataKey::Act, Val::Bool(false));
     r?;
     Ok(())

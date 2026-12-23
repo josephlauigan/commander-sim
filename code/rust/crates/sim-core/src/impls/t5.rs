@@ -15,8 +15,7 @@ use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library, tutor, tutor_to_top};
 use crate::engine::values::{epow, etgh, has_type, pval, threat, untargetable};
 use crate::engine::zones::{
-    Enter, Tokens, die, discard_cards, draw, enter, enter_token_copy, make_tokens, max_by, mill, minus_counter,
-    searchable,
+    Enter, Tokens, die, discard_cards, draw, enter, make_tokens, max_by, mill, minus_counter, searchable,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Assign, Event, Opt, Registry, Src};
@@ -517,8 +516,13 @@ pub(crate) fn kiki_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<b
     if !ability_window(g, p, Some(src), &label, None, Some(t))? || !on(g, p, t) {
         return Ok(true);
     }
-    let cd = g.perm(t).cd.unwrap();
-    if let Some(c) = enter_token_copy(g, p, cd)? {
+    for c in crate::engine::zones::token_copy_with(
+        g,
+        p,
+        t,
+        &[],
+        crate::state::CopyExc { haste: true, ..Default::default() },
+    )? {
         let x = g.perm_mut(c);
         x.sick = false;
         x.temp = true;

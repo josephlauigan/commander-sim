@@ -18,14 +18,15 @@
 
 use super::combos::{Combo, Ready, Step, StepKind, done, no_keys, no_src};
 use super::t6_godo::godo_wants;
+use crate::cards::Types;
 use crate::engine::cast::{castable, on_cast};
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay_spell};
 use crate::engine::stack::{camera_ready, counter_window};
-use crate::engine::zones::{Enter, enter, enter_token_copy};
+use crate::engine::zones::{Enter, enter, token_copy_with};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::state::{DataKey, Game, Val};
+use crate::state::{CopyExc, DataKey, Game, Val};
 
 pub(crate) const GODO: &str = "Godo, Bandit Warlord";
 pub(crate) const HELM: &str = "Helm of the Host";
@@ -322,16 +323,19 @@ pub(crate) fn cast_copy_spell(g: &mut Game, p: PlayerId, c: CardId, target: Perm
         return Ok(false);
     }
     if resolve && live(g, target) {
-        let cd = g.perm(target).cd.unwrap();
-        if let Some(t) = enter_token_copy(g, p, cd)?
-            && g.perm(t).on_bf
-        {
+        let exiled = cname(g, c) == "Heat Shimmer" || cname(g, c) == "Twinflame"; // at the end step
+        let own = CopyExc {
+            haste: true,
+            add_types: if cname(g, c) == "Molten Duplication" { Types::ARTIFACT } else { Types::default() },
+            ..CopyExc::default()
+        };
+        for t in token_copy_with(g, p, target, &[], own)? {
             let x = g.perm_mut(t);
             x.sick = false; // haste
-            if cname(g, c) == "Heat Shimmer" || cname(g, c) == "Twinflame" {
-                g.perm_mut(t).temp = true; // exiled at the end step
+            if exiled {
+                x.temp = true;
             } else {
-                g.perm_mut(t).data.set(DataKey::EotSac, Val::Bool(true));
+                x.data.set(DataKey::EotSac, Val::Bool(true));
             }
         }
     }
@@ -401,10 +405,7 @@ pub(crate) fn jaxis_src(g: &Game, p: PlayerId) -> Option<PermId> {
 pub(crate) fn jaxis_copy(g: &mut Game, p: PlayerId) -> Res<bool> {
     let (Some(j), Some(godo)) = (bf(g, p, JAXIS), bf(g, p, GODO)) else { return Ok(false) };
     g.perm_mut(j).tapped = true;
-    let cd = g.perm(godo).cd.unwrap();
-    if let Some(t) = enter_token_copy(g, p, cd)?
-        && g.perm(t).on_bf
-    {
+    for t in token_copy_with(g, p, godo, &[], CopyExc { haste: true, ..CopyExc::default() })? {
         g.perm_mut(t).sick = false;
         g.perm_mut(t).temp = true;
     }

@@ -3,7 +3,7 @@
 
 use crate::ai;
 use crate::cardcode;
-use crate::cards::Colors;
+use crate::cards::{Colors, Types};
 use crate::engine::hooks::{self, fire_trigger};
 use crate::engine::life::{gain, lose_life};
 use crate::engine::repl;
@@ -1978,20 +1978,40 @@ pub fn mox_discard_key(g: &Game, p: PlayerId, c: CardId) -> f64 {
     key
 }
 
-/// a token that's a copy of card cd (Scute Swarm, Kiki-Jiki, Helm of the Host ...)
+/// one token that's a copy of card cd, with no token replacement applied: the primitive. An effect that creates a copy
+/// of a card uses `card_token_copies`, one that copies a permanent `token_copy_of`, a copy of a spell
+/// `enter_token_copy_x`.
 pub fn enter_token_copy(g: &mut Game, p: PlayerId, cd: CardId) -> Res<Option<PermId>> {
-    enter_token_copy_inner(g, p, cd, Enter::default())
+    enter_token_copy_inner(g, p, cd, Enter::default(), true)
 }
 
-/// the token a copy of a permanent spell becomes: it keeps the spell's X (CR 707.10)
-pub fn enter_token_copy_x(g: &mut Game, p: PlayerId, cd: CardId, x: i32) -> Res<Option<PermId>> {
-    enter_token_copy_inner(g, p, cd, Enter { x, ..Enter::default() })
-}
-
-/// a token copy with exceptions ("except it's a 0/1 white Illusion", "it's an artifact in addition"): they apply as it
-/// enters, so its own enters triggers see them
+/// `enter_token_copy` with exceptions ("except it's a 0/1 white Illusion", "it's an artifact in addition"): they apply
+/// as it enters, so its own enters triggers see them
 pub fn enter_token_copy_with(g: &mut Game, p: PlayerId, cd: CardId, exc: Option<CopyExc>) -> Res<Option<PermId>> {
-    enter_token_copy_inner(g, p, cd, Enter { exc, ..Enter::default() })
+    enter_token_copy_inner(g, p, cd, Enter { exc, ..Enter::default() }, true)
+}
+
+/// p creates a token that's a copy of the CARD cd (one in a graveyard or exile, or one the effect names: Sauron, the
+/// Necromancer, encore, Black Lotus), once for each token a doubler makes (`repl::tokens`). The other replacements of
+/// creating a token apply as in `token_copy_of` (Divine Visitation, Jinnie Fay).
+pub fn card_token_copies(g: &mut Game, p: PlayerId, cd: CardId, exc: Option<CopyExc>) -> Res<Vec<PermId>> {
+    let d = g.db.get(cd);
+    let (pow, tgh) = exc.and_then(|e| e.pt).unwrap_or((d.pow, d.tgh));
+    if (d.creature && crate::impls::t0_zurgo::divine_visitation(g, p)) || (has(g, p, Tag::Jinnie) && pow < 2) {
+        return make_tokens(g, p, Tokens { tgh: Some(tgh), ..Tokens::new(1, pow) }); // replaced: not a copy
+    }
+    let mut made = vec![];
+    for _ in 0..repl::tokens(g, p, 1) {
+        let Some(t) = enter_token_copy_with(g, p, cd, exc)? else { break };
+        made.push(t);
+    }
+    Ok(made)
+}
+
+/// the token a copy of a permanent spell becomes: it keeps the spell's X (CR 707.10). It isn't "created" (CR 608.3f):
+/// no token doublers, and nothing that watches tokens being created sees it.
+pub fn enter_token_copy_x(g: &mut Game, p: PlayerId, cd: CardId, x: i32) -> Res<Option<PermId>> {
+    enter_token_copy_inner(g, p, cd, Enter { x, ..Enter::default() }, false)
 }
 
 /// Data keys that define a token made by `make_tokens` (abilities or characteristics its creator gave it in `spec.data`,
@@ -2062,7 +2082,7 @@ pub fn token_copy_with(
         let x = g.perm(src).clone(); // last known information: src may have left in response
         let face_down = x.cd.is_some() && x.data.truthy(DataKey::Facedown);
         let carded = x.cd; // (a clone of a token with no card record is on a blank card: `copy_of_perm` reads it)
-        let creature = x.cd.is_none() || face_down || g.is_creature(src);
+        let creature = x.cd.is_none() || face_down || g.is_creature(src) || own.add_types.has(Types::CREATURE);
         let (base_pow, base_tgh) = match x.cd {
             _ if face_down => (2, 2),
             Some(cd) if !crate::impls::t6_copies::is_blank(g, cd) => (g.db.get(cd).pow, g.db.get(cd).tgh),
@@ -2127,7 +2147,7 @@ pub fn token_copy_with(
                 let t = if land {
                     crate::engine::turn::enter_token_land_copy(g, p, c.cd, c.exc)?
                 } else {
-                    enter_token_copy_inner(g, p, c.cd, Enter { exc, of: c.of, ..Enter::default() })?
+                    enter_token_copy_inner(g, p, c.cd, Enter { exc, of: c.of, ..Enter::default() }, true)?
                 };
                 let Some(t) = t else { break }; // TOKEN_CAP
                 if g.perm(t).on_bf {
@@ -2154,7 +2174,7 @@ pub fn token_copy_with(
     Ok(made)
 }
 
-fn enter_token_copy_inner(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Option<PermId>> {
+fn enter_token_copy_inner(g: &mut Game, p: PlayerId, cd: CardId, how: Enter, created: bool) -> Res<Option<PermId>> {
     let have = g.player(p).perms.iter().filter(|&&m| g.perm(m).token).count();
     if have >= TOKEN_CAP {
         return Ok(None);
@@ -2167,8 +2187,10 @@ fn enter_token_copy_inner(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> 
     }
     g.resolving -= 1;
     let m = r?;
-    note_tokens(g, p, 1);
-    permanent_tokens_created(g, p, 1)?; // Mirkwood Bats
+    if created {
+        note_tokens(g, p, 1);
+        permanent_tokens_created(g, p, 1)?; // Mirkwood Bats
+    }
     if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
         crate::engine::stack::flush_triggers(g)?;
     }

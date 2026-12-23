@@ -51,7 +51,7 @@ use crate::engine::repl;
 use crate::engine::stack::trigger_window;
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, pval, untargetable};
-use crate::engine::zones::{Enter, Tokens, draw, enter, enter_token_copy, exile_perm, make_tokens, max_by};
+use crate::engine::zones::{Enter, Tokens, draw, enter, exile_perm, make_tokens, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -296,7 +296,7 @@ fn ajani_minus_v(_g: &Game, _p: PlayerId, _src: PermId) -> Option<f64> {
 fn ajani_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     match g.db.id("Ajani's Pridemate") {
         Some(c) => {
-            enter_token_copy(g, p, c)?;
+            crate::engine::zones::card_token_copies(g, p, c, None)?;
         }
         None => {
             make_tokens(g, p, Tokens { types: vec!["cat", "soldier"], ..Tokens::new(1, 2) })?;

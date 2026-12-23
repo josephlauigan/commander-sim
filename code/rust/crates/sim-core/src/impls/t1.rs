@@ -10,8 +10,8 @@ use crate::engine::stack::{ability_window, counter_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{commander_out, epow, etgh, has_type, once_per_turn, pval, subtypes, threat, untargetable};
 use crate::engine::zones::{
-    Enter, Tokens, add_treasure, agent_for, agent_take, die, discard_index, draw, enter, enter_token_copy,
-    land_to_hand, landfall, leave, make_tokens, max_by, mill, searchable,
+    Enter, Tokens, add_treasure, agent_for, agent_take, die, discard_index, draw, enter, land_to_hand, landfall, leave,
+    make_tokens, max_by, mill, searchable,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Sacrificed, Src};
@@ -1508,8 +1508,7 @@ fn scute(g: &mut Game, src: Src, p: PlayerId) -> Res {
         return Ok(());
     }
     if g.player(p).lands.len() >= 6 {
-        let cd = g.perm(src).cd.unwrap();
-        enter_token_copy(g, p, cd)?;
+        crate::engine::zones::token_copy_of(g, p, src, &[])?;
     } else {
         let spec = Tokens { color: Some(Colors::from_letters("G")), types: vec!["insect"], ..Tokens::new(1, 1) };
         make_tokens(g, p, spec)?;

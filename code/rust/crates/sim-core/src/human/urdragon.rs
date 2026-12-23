@@ -423,11 +423,9 @@ fn jaxis_go(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         if !live(g, t) {
             return Ok(());
         }
-        let cd = g.perm(t).cd.unwrap();
-        if let Some(tok) = zones::enter_token_copy(g, p, cd)? {
-            let y = g.perm_mut(tok);
-            y.sick = false; // haste
-            y.data.set(DataKey::JaxisCopy, Val::Bool(true)); // drawn for and sacrificed at the end step (Jaxis's own hook)
+        let marks = [(DataKey::JaxisCopy, Val::Bool(true))]; // drawn for and sacrificed at the end step (Jaxis's own hook)
+        for tok in zones::token_copy_with(g, p, t, &marks, CopyExc { haste: true, ..CopyExc::default() })? {
+            g.perm_mut(tok).sick = false; // haste
         }
         crate::engine::life::check_state(g)
     })?;
@@ -545,24 +543,13 @@ fn twinflame_tokens_in(g: &mut Game, p: PlayerId, targets: &[PermId], spell: Opt
         if !g.player(p).perms.contains(&m) {
             continue;
         }
-        let cp = match g.perm(m).cd {
-            Some(cd) => zones::enter_token_copy(g, p, cd)?,
-            None => {
-                // a token with no card: the same creature token
-                let x = g.perm(m);
-                let mut spec = zones::Tokens::new(1, x.pow);
-                spec.tgh = Some(x.tgh);
-                spec.fly = x.fly;
-                spec.sick = false;
-                zones::make_tokens(g, p, spec)?.first().copied()
+        for cp in zones::token_copy_with(g, p, m, &[], CopyExc { haste: true, ..CopyExc::default() })? {
+            let x = g.perm_mut(cp);
+            x.sick = false; // haste; exiled at the end step
+            x.temp = true;
+            if g.perm(cp).on_bf && g.perm(cp).cd.is_some_and(|c| cards_name(g, c) == DUALCASTER) {
+                dualcaster_etb(g, p, cp, spell)?;
             }
-        };
-        let Some(cp) = cp else { continue };
-        let x = g.perm_mut(cp);
-        x.sick = false; // haste; exiled at the end step
-        x.temp = true;
-        if g.perm(cp).on_bf && g.perm(cp).cd.is_some_and(|c| cards_name(g, c) == DUALCASTER) {
-            dualcaster_etb(g, p, cp, spell)?;
         }
     }
     Ok(())
@@ -662,16 +649,20 @@ fn dualcaster_loop(g: &mut Game, p: PlayerId, dm: PermId) -> Res {
         return Ok(());
     }
     let n = loop_tokens(g, p);
-    let cd = g.perm(dm).cd.unwrap();
     let mut made = 0;
     let batch = choices::batch_begin(g, p); // Terror of the Peaks and the like: one question for all the tokens
-    for _ in 0..n {
-        let r = zones::enter_token_copy(g, p, cd);
-        let Some(t) = r.inspect_err(|_| choices::batch_end(g, batch))? else { break };
-        let x = g.perm_mut(t);
-        x.sick = false;
-        x.temp = true;
-        made += 1;
+    while made < n {
+        let r = zones::token_copy_with(g, p, dm, &[], CopyExc { haste: true, ..CopyExc::default() });
+        let tokens = r.inspect_err(|_| choices::batch_end(g, batch))?;
+        if tokens.is_empty() {
+            break; // the token cap
+        }
+        for t in tokens {
+            let x = g.perm_mut(t);
+            x.sick = false;
+            x.temp = true;
+            made += 1;
+        }
     }
     choices::batch_end(g, batch);
     crate::glog!(
@@ -858,14 +849,19 @@ fn mirror_finish<const R: usize>(g: &mut Game, p: PlayerId) -> Res {
     g.combo_spell = true; // the Dragons' own Project Image is the loop itself: no per-token prompt
     let r = (|| -> Res {
         while !g.over && triggers > 0 && (R == 0 || rounds < R) && ready_attackers(g, p, ASTRAL) < need(g) {
-            let per = crate::engine::repl::tokens(g, p, 2) as usize;
             let mut made = 0;
             'round: for _ in 0..triggers {
-                for _ in 0..per {
-                    let Some(t) = zones::enter_token_copy_with(g, p, astral, Some(exc))? else { break 'round };
-                    if g.perm(t).on_bf {
-                        g.perm_mut(t).sick = false; // haste
-                        made += 1;
+                // Project Image: two copies (each doubled by the token doublers)
+                for _ in 0..2 {
+                    let tokens = zones::card_token_copies(g, p, astral, Some(exc))?;
+                    if tokens.is_empty() {
+                        break 'round;
+                    }
+                    for t in tokens {
+                        if g.perm(t).on_bf {
+                            g.perm_mut(t).sick = false; // haste
+                            made += 1;
+                        }
                     }
                 }
             }
@@ -899,19 +895,20 @@ fn garth_finish<const R: usize>(g: &mut Game, p: PlayerId) -> Res {
     };
     let Some(&first) = garths(g).first() else { return Ok(()) };
     let pow = crate::engine::values::epow(g, first);
-    let exc = CopyExc { haste: true, not_legendary: true, ..CopyExc::default() };
     let mut rounds = 0;
     let mut last: Vec<PermId> = vec![]; // the newest batch of token Garths
     let need = if R == 0 { attackers_needed(g, p, pow) } else { usize::MAX };
     while !g.over && (R == 0 || rounds < R) && ready_attackers(g, p, GARTH) < need {
         let targets = garths(g);
-        let per = crate::engine::repl::tokens(g, p, 1) as usize;
         let mut made = 0;
         last.clear();
         'round: for &t in &targets {
-            let Some(cd) = g.perm(t).cd else { continue };
-            for _ in 0..per {
-                let Some(tok) = zones::enter_token_copy_with(g, p, cd, Some(exc))? else { break 'round };
+            // the target's own exceptions come along (a Spark Double's copy stays nonlegendary)
+            let tokens = zones::token_copy_with(g, p, t, &[], CopyExc { haste: true, ..CopyExc::default() })?;
+            if tokens.is_empty() {
+                break 'round;
+            }
+            for tok in tokens {
                 if g.perm(tok).on_bf {
                     let x = g.perm_mut(tok);
                     x.sick = false; // haste

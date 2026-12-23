@@ -21,8 +21,8 @@ use crate::engine::stack::{ability_window, counter_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library, tutor};
 use crate::engine::values::{colors_of, epow, etgh, has_type, protected_from, pval, untargetable};
 use crate::engine::zones::{
-    Enter, Tokens, die, draw, enter, enter_token_copy, exile_perm, land_ramp, leave, make_artifact_tokens, make_tokens,
-    max_by, min_by, searchable,
+    Enter, Tokens, die, draw, enter, exile_perm, land_ramp, leave, make_artifact_tokens, make_tokens, max_by, min_by,
+    searchable,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
@@ -547,15 +547,7 @@ fn chariot_copy(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
     if atk.contains(&src) && !toks(g).is_empty() && trigger_window(g, p, Some(src), "copy a token", None)? {
         let ts = toks(g);
         if let Some(t) = max_by(&ts, |m| epow(g, m) as f64) {
-            let x = g.perm(t);
-            let spec = Tokens {
-                tgh: Some(x.tgh),
-                fly: x.fly,
-                types: x.ttypes.clone(),
-                color: Some(x.colors),
-                ..Tokens::new(1, x.pow)
-            };
-            make_tokens(g, p, spec)?;
+            crate::engine::zones::token_copy_of(g, p, t, &[])?;
         }
     }
     Ok(vec![])
@@ -841,7 +833,7 @@ fn obnix_copy(g: &mut Game, o: PlayerId, src: PermId, n: i32) -> Res {
         return Ok(());
     }
     let cd = g.perm(src).cd.unwrap();
-    if let Some(cp) = enter_token_copy(g, o, cd)? {
+    if let Some(cp) = crate::engine::zones::enter_token_copy_x(g, o, cd, 0)? {
         g.perm_mut(cp).loyalty = Some(n);
         g.perm_mut(cp).data.set(DataKey::Copy, Val::Bool(true));
         crate::glog!(g, "    casualty {n}: a token copy of Ob Nixilis with loyalty {n}");
@@ -1868,10 +1860,15 @@ fn rionya_x(g: &mut Game, src: Src, p: PlayerId) -> Res<Vec<PermId>> {
     let cs = rionya_cands(g, p, src);
     let Some(t) = max_by(&cs, |m| epow(g, m) as f64 + etb_val(g, m)) else { return Ok(vec![]) };
     let x = 1 + casts_isc(g, p);
-    let cd = g.perm(t).cd.unwrap();
     let mut out = vec![];
     for _ in 0..x {
-        if let Some(tok) = enter_token_copy(g, p, cd)? {
+        for tok in crate::engine::zones::token_copy_with(
+            g,
+            p,
+            t,
+            &[],
+            crate::state::CopyExc { haste: true, ..Default::default() },
+        )? {
             g.perm_mut(tok).sick = false;
             g.perm_mut(tok).data.set(DataKey::Rionya, Val::Bool(true));
             out.push(tok);

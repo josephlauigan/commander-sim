@@ -28,7 +28,7 @@ use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::trigger_window;
 use crate::engine::values::{card_name, epow, etgh, has_type, pval, untargetable};
-use crate::engine::zones::{draw, enter_token_copy_with, max_by};
+use crate::engine::zones::{draw, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -157,13 +157,13 @@ fn astral_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         ..CopyExc::default()
     };
     crate::glog!(g, "    Astral Dragon: two 3/3 Dragon copies of {}", cname(g, c));
-    let (land, aura) =
-        (g.db.get(c).land || g.perm(t).data.truthy(crate::state::DataKey::LandFace), g.db.get(c).has_subtype("aura"));
+    let aura = g.db.get(c).has_subtype("aura");
     for _ in 0..2 {
-        if land {
-            crate::engine::turn::enter_token_land_copy(g, p, c, exc)?;
-        } else {
-            let Some(n) = enter_token_copy_with(g, p, c, Some(exc))? else { break };
+        let made = crate::engine::zones::token_copy_with(g, p, t, &[], exc)?;
+        if made.is_empty() {
+            break;
+        }
+        for n in made {
             if aura && g.perm(n).on_bf {
                 // 303.4d: an Aura that is also a creature can't enchant anything: it is put into the graveyard (a token ceases to exist)
                 crate::glog!(

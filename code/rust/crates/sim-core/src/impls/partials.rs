@@ -16,8 +16,7 @@ use crate::engine::stack::{abilities_answered, ability_window, counter_window, s
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{epow, etgh, has_type, indestructible, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{
-    Enter, Tokens, bounce, die, discard_cards, draw, enter, enter_token_copy, exile_perm, leave, make_tokens, max_by,
-    min_by,
+    Enter, Tokens, bounce, die, discard_cards, draw, enter, exile_perm, leave, make_tokens, max_by, min_by,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Call, CardImpl, Event, Opt, Registry, Sacrificed, Src};
@@ -729,11 +728,15 @@ fn jaxis_copy_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
     if !ability_window(g, p, Some(src), &label, None, Some(t))? || !on(g, p, t) {
         return Ok(true);
     }
-    let cd = g.perm(t).cd.unwrap();
-    if let Some(tok) = enter_token_copy(g, p, cd)? {
-        let y = g.perm_mut(tok);
-        y.sick = false;
-        y.data.set(DataKey::JaxisCopy, Val::Bool(true));
+    let marks = [(DataKey::JaxisCopy, Val::Bool(true))];
+    for tok in crate::engine::zones::token_copy_with(
+        g,
+        p,
+        t,
+        &marks,
+        crate::state::CopyExc { haste: true, ..Default::default() },
+    )? {
+        g.perm_mut(tok).sick = false;
     }
     Ok(true)
 }

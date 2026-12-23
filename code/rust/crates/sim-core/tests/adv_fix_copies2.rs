@@ -563,7 +563,6 @@ fn necromantic_selection_returns_the_clone_card() {
 
 // ================================================================== token copies made by abilities (707.9b)
 #[test]
-#[ignore = "adv: Kiki-Jiki's token loses the copy exceptions, open"]
 fn kiki_jikis_copy_of_a_spark_doubled_legend_is_not_legendary() {
     let mut g = game();
     perm(&mut g, P0, "Sheoldred, the Apocalypse");
@@ -593,7 +592,6 @@ fn kiki(k: PermId, t: PermId) -> sim_core::hooks::Action {
 }
 
 #[test]
-#[ignore = "adv: Kiki-Jiki's token loses the copy exceptions, open"]
 fn kiki_jikis_copy_of_a_mockingbird_is_a_bird() {
     let mut g = game();
     let a = perm(&mut g, P0, ANGEL);

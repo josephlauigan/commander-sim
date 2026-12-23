@@ -198,3 +198,30 @@ fn duplicant_takes_the_size_of_the_exiled_card_not_of_what_it_copied() {
     let card = g.db.get(s);
     assert_eq!((g.perm(d).pow, g.perm(d).tgh), (card.pow, card.tgh));
 }
+
+// ================================================================== a token copy of a permanent keeps its exceptions
+#[test]
+fn a_metamorph_scute_swarm_makes_artifact_copies() {
+    let mut g = game();
+    lands(&mut g, P0, "Island", 6, false);
+    let swarm = perm(&mut g, P1, "Scute Swarm");
+    person(&mut g, "Scute");
+    let c = cast_hand(&mut g, P0, "Phyrexian Metamorph");
+    let m = the(&g, P0, c);
+    g.humans = sim_core::control::Humans::none();
+    zones::leave(&mut g, swarm).unwrap();
+    let land = hand(&mut g, P0, &["Forest"])[0];
+    sim_core::engine::turn::play_land_card(&mut g, P0, land, "plays").unwrap();
+    let token = all_perms(&g, P0).into_iter().find(|&t| g.perm(t).token).expect("a copy of the Swarm");
+    assert_eq!(face(&g, token).as_str(), "Scute Swarm");
+    let art = |g: &Game, t| sim_core::engine::values::ptypes(g, t).has(sim_core::cards::Types::ARTIFACT);
+    assert!(art(&g, m) && art(&g, token), "\"it's an artifact in addition\" is copied with it");
+}
+
+#[test]
+fn a_token_copy_of_a_card_is_doubled_once() {
+    let mut g = game();
+    perm(&mut g, P0, "Doubling Season");
+    sim_core::impls::arzakon::lotus_token(&mut g, P0, PermId(0)).unwrap();
+    assert_eq!(all_perms(&g, P0).into_iter().filter(|&t| g.perm(t).token).count(), 2);
+}

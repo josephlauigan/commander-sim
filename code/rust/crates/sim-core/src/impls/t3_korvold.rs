@@ -46,8 +46,8 @@ use crate::engine::repl;
 use crate::engine::stack::{ability_window, ability_window_card, may_window_ask, target_window, trigger_window};
 use crate::engine::values::{epow, etgh, has, indestructible, no_sac, pval, untargetable};
 use crate::engine::zones::{
-    Enter, Tokens, add_treasure, die, discard_cards, discard_index, draw, edict, enter, enter_token_copy,
-    make_artifact_tokens_tapped, make_tokens, sac_worth,
+    Enter, Tokens, add_treasure, die, discard_cards, discard_index, draw, edict, enter, make_artifact_tokens_tapped,
+    make_tokens, sac_worth,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, AltCost, Call, Event, Opt, Registry, Sacrificed, Src};
@@ -272,7 +272,7 @@ fn pilferer_encore(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     let now = Val::Stamp(g.turn_stamp());
     for _ in 0..g.opps(p).count() {
-        if let Some(t) = enter_token_copy(g, p, c)? {
+        for t in crate::engine::zones::card_token_copies(g, p, c, None)? {
             let x = g.perm_mut(t);
             x.sick = false;
             x.data.set(DataKey::MustAttack, now.clone());
