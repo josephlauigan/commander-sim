@@ -51011,25 +51011,7 @@
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "activated",
-     "cost": {
-      "mana": "1",
-      "tap": true,
-      "sac": "self"
-     },
-     "effects": [
-      {
-       "do": "draw",
-       "n": 1,
-       "who": "you"
-      }
-     ],
-     "sorcery": false,
-     "once": false
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [],
    "subtypes": [],
@@ -51037,7 +51019,7 @@
    "ward": 0,
    "identity": "RU",
    "game_changer": false,
-   "source": "scryfall+dsl",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 0,
@@ -68358,10 +68340,7 @@
    "identity": "U",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "When ~ enters, you may change the target of target instant or sorcery spell with a single target to ~.",
-    "[back face] As this land enters, you may pay 3 life. If you don't, it enters tapped. / {T}: Add {U}."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 3,
     "land": false,
@@ -121459,10 +121438,7 @@
    "identity": "U",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "Draw cards equal to the number of cards in your hand plus one. You have no maximum hand size for the rest of the game.",
-    "[back face] As this land enters, you may pay 3 life. If you don't, it enters tapped. / {T}: Add {U}."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 7,
     "land": false,

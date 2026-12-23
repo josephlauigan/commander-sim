@@ -3279,7 +3279,7 @@ cost = "0"
 tags = ""
 dsl = []
 status = "Full"
-note = "{T}, sacrifice: draw at the beginning of the next upkeep (kept as an artifact for Urza)"
+note = "{T}, sacrifice: look at the top card of a player's library (the AI: its own); draw at the beginning of the next upkeep (kept as an artifact for Urza)"
 
 ["Mist-Syndicate Naga"]
 dsl = []
@@ -5546,7 +5546,7 @@ cost = "0"
 tags = ""
 dsl = []
 status = "Full"
-note = "{T}, sacrifice: draw at the beginning of the next upkeep (kept as an artifact for Urza)"
+note = "{T}, sacrifice: look at a random card in a player's hand (the AI: the opponent with most cards); draw at the beginning of the next upkeep (kept as an artifact for Urza)"
 
 ["Urza's Saga"]
 status = "Full"
@@ -8862,7 +8862,7 @@ note = "{T}: {B}, {R} or {G} (dork tag); exalted is the engine's keyword"
 ["Jeweled Amulet"]
 tags = ""
 status = "Full"
-note = "{1},{T}: a charge counter noting the colour of the mana spent (when it has none); {T}, remove it: one mana of that type later; the AI charges it in the second main phase or the end-of-turn window; no longer a free colourless rock"
+note = "{1},{T}: a charge counter noting the type of the mana spent (when it has none): a person chooses which mana of their pool, the AI spends the colour its hand asks for most; {T}, remove it: one mana of that type later; the AI charges it in the second main phase or the end-of-turn window"
 
 ["Grinding Station"]
 paths_ok = "compiled: the {T}, sacrifice an artifact mill; card code: the untap when an artifact enters (t6_mana.rs)"
@@ -9010,11 +9010,11 @@ note = "Ambush: {1}{W} instant, 3 damage to an attacking or blocking creature, c
 
 ["Shatterskull Smashing"]
 status = "Full"
-note = "{X}{R}{R} sorcery: X damage (twice X from 6) divided between up to two opposing creatures / planeswalkers, exactly lethal to each, smallest X that kills the best targets; Shatterskull, the Hammer Pass is played as a land (pay 3 life or enters tapped, {T}: {R}) through hand_options (t6_lands.rs)"
+note = "{X}{R}{R} sorcery: X damage (twice X from 6) divided among up to two creatures / planeswalkers: a person chooses X, the targets and the division; the AI kills opposing ones (smallest X). Shatterskull, the Hammer Pass is played as a land (pay 3 life or enters tapped, {T}: {R}): a person whenever a land drop is legal (t6_lands.rs, vivi_lands.rs)"
 
 ["Shatterskull Smashing // Shatterskull, the Hammer Pass"]
 status = "Full"
-note = "same card as Shatterskull Smashing (t6_lands.rs)"
+note = "same card as Shatterskull Smashing (t6_lands.rs, vivi_lands.rs)"
 
 ["Talon Gates of Madara"]
 status = "Full"
@@ -11069,7 +11069,9 @@ paths_ok = "compiled: the enter life gain, the one path (zones::lands_entered fi
 
 # --- vivi-cards-2026-12-23
 ["Fiery Islet"]
-paths_ok = "compiled: the draw ability text; card code: the land_etb slot is City of Traitors' check, set on every land"
+dsl = [] # as Horizon Canopy: impls/lands.rs's land_options does the draw
+status = "Full"
+note = "mana costs 1 life; {1}, T, sacrifice: draw (a person any time; the AI when flooded)"
 
 ["Thundering Falls"]
 paths_ok = "compiled: enters tapped and surveil 1; card code: the land_etb slot is City of Traitors' check, set on every land"
@@ -11161,3 +11163,24 @@ note = "search for a blue instant card"
 ["Warrior's Oath"]
 status = "Full"
 note = "an extra turn, then lose at that turn's end step; the AI casts it when its attackers then finish the table"
+
+["Sandstone Needle"]
+status = "Full"
+note = "enters tapped with two depletion counters; each use makes {R}{R}; sacrificed after the second"
+
+["Saprazzan Skerry"]
+status = "Full"
+note = "enters tapped with two depletion counters; each use makes {U}{U}; sacrificed after the second"
+
+["Pinnacle Monk // Mystic Peak"]
+paths_ok = "compiled: the enters trigger of the creature face; card code: the land face"
+status = "Full"
+note = "prowess; enters: return an instant or sorcery card from your graveyard; Mystic Peak is played as a land (pay 3 life or enters tapped, {T}: {R})"
+
+["Hydroelectric Specimen // Hydroelectric Laboratory"]
+status = "Full"
+note = "flash; enters: may change the target of a single-target instant or sorcery to itself (the AI takes removal or burn aimed at it or at a better permanent, and flashes in to do so); Hydroelectric Laboratory is played as a land"
+
+["Sea Gate Restoration // Sea Gate, Reborn"]
+status = "Full"
+note = "draw cards equal to your hand plus one, no maximum hand size for the rest of the game; Sea Gate, Reborn is played as a land"

@@ -695,7 +695,12 @@ pub(crate) fn mdfc_land_opt(g: &Game, c: CardId, p: PlayerId, post: Option<bool>
     if post.is_none() || g.active != Some(p) || pl.lands_played >= allowed || !pl.hand.contains(&c) {
         return None;
     }
-    if pl.lands.len() >= 4 || pl.hand.iter().any(|&x| g.db.get(x).land) {
+    // the AI's rule; a person may play the face whenever a land drop is legal (never in answer to something)
+    let human = crate::human::is_human(g, p);
+    if human && crate::human::legal::sorcery_timing(g, p).is_some() {
+        return None;
+    }
+    if !human && (pl.lands.len() >= 4 || pl.hand.iter().any(|&x| g.db.get(x).land)) {
         return None;
     }
     Some(Opt {
@@ -709,7 +714,8 @@ pub(crate) fn mdfc_land_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let allowed = 1 + crate::cardcode::extra_lands(g, p) + g.player(p).extra_land_now;
     let Some(i) = g.player(p).hand.iter().position(|&x| x == c) else { return Ok(false) };
-    if g.player(p).lands_played >= allowed {
+    let late = crate::human::is_human(g, p) && crate::human::legal::sorcery_timing(g, p).is_some();
+    if g.player(p).lands_played >= allowed || late {
         return Ok(false);
     }
     g.player_mut(p).hand.remove(i);
@@ -858,6 +864,7 @@ fn smash_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     let mut o: Vec<Opt> = mdfc_land_opt(g, c, p, post).into_iter().collect();
     if post.is_some()
         && g.active == Some(p)
+        && !crate::human::is_human(g, p)
         && let Some((x, score)) = smash_plan(g, p, c)
     {
         o.push(Opt {
@@ -883,6 +890,9 @@ fn smash_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 }
 
 fn smash_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    if crate::impls::vivi_lands::smash_person_resolve(g, p, ctx)? {
+        return Ok("gy");
+    }
     let dmg = smash_damage(ctx.x.max(0));
     let tg = smash_targets(g, p, dmg);
     crate::glog!(g, "    Shatterskull Smashing (X = {}, {dmg} damage)", ctx.x);

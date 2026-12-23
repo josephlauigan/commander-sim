@@ -3,11 +3,11 @@
 
 use sim_core::ai::{act, brain};
 use sim_core::control::{Answer, Request};
-use sim_core::engine::{cast, combat, life, stack, turn, zones};
+use sim_core::engine::{cast, combat, life, mana, stack, turn, zones};
 use sim_core::hooks::Opt;
-use sim_core::human::{human, legal, script::ScriptHuman};
+use sim_core::human::{alt, human, legal, script::ScriptHuman};
 use sim_core::ids::{CardId, PermId, PlayerId};
-use sim_core::state::{Ctx, Game, Step};
+use sim_core::state::{Ctx, DataKey, Game, Step, Val};
 use sim_core::testkit::*;
 use std::sync::Arc;
 
@@ -952,4 +952,312 @@ fn twisted_image_after_a_blazing_shoal_swaps_the_pumped_power() {
     choosing(&mut g, P, &["5/3"]);
     person_casts(&mut g, "Twisted Image", &[('U', 1)]);
     assert_eq!(pt(&g, m), (3, 5));
+}
+
+// ================================================================== item 6: lands and double-faced cards
+fn land_menu(g: &mut Game, c: CardId) -> Vec<String> {
+    alt::hand_alts(g, P, c).unwrap().into_iter().map(|x| x.0).collect()
+}
+
+fn on_bf_land(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
+    g.player(p).lands.iter().copied().find(|&l| &*g.db.get(g.perm(l).card()).name == name)
+}
+
+#[test]
+fn fiery_islet_costs_life_and_a_person_may_always_draw_from_it() {
+    let mut g = game();
+    person(&mut g, P);
+    let l = lands(&mut g, P, "Fiery Islet", 1, false)[0];
+    lands(&mut g, P, "Island", 1, false);
+    g.player_mut(P).pool.add('U', 1); // practice mode pays from the pool
+    let menu: Vec<String> = alt::land_alts(&mut g, P, l).unwrap().into_iter().map(|x| x.0).collect();
+    assert!(menu.iter().any(|m| m.contains("draw")), "{menu:?}");
+    g.player_mut(P).pool = Default::default();
+    let mut g = game();
+    lands(&mut g, P, "Fiery Islet", 1, false);
+    let life = g.player(P).life;
+    assert!(mana::pay(&mut g, P, 0, "R", false).unwrap(), "blue or red");
+    assert_eq!(g.player(P).life, life - 1);
+    // the AI cycles it when flooded
+    let mut g = game();
+    lands(&mut g, P, "Fiery Islet", 1, false);
+    lands(&mut g, P, "Island", 6, false);
+    let n = hand_len(&g, P);
+    let opts = sim_core::cardcode::land_options(&mut g, P, Some(true)).unwrap();
+    let Some(sim_core::hooks::Action::Plan { f, arg }) = opts.into_iter().next().and_then(|o| o.act) else {
+        panic!("a draw option")
+    };
+    assert!(f(&mut g, P, arg).unwrap());
+    assert_eq!(hand_len(&g, P), n + 1);
+}
+
+#[test]
+fn thundering_falls_surveils_for_an_ai_fetch_and_a_persons_land_drop() {
+    let mut g = game();
+    library(&mut g, P, &["Sol Ring", "Thundering Falls"]);
+    let tarn = lands(&mut g, P, "Scalding Tarn", 1, false)[0];
+    turn::crack_fetch(&mut g, P, tarn).unwrap();
+    life::check_state(&mut g).unwrap();
+    let l = on_bf_land(&g, P, "Thundering Falls").expect("fetched");
+    assert!(g.perm(l).tapped, "enters tapped");
+    assert!(g.player(P).scry_turn.is_some(), "surveil 1");
+    // a person
+    let mut g = game();
+    library(&mut g, P, &["Sol Ring"]);
+    let h = choosing(&mut g, P, &["graveyard"]);
+    let c = hand(&mut g, P, &["Thundering Falls"])[0];
+    turn::play_land_card(&mut g, P, c, "plays").unwrap();
+    life::check_state(&mut g).unwrap();
+    assert!(h.asked().iter().any(|r| r.prompt.to_lowercase().contains("surveil")), "{:?}", h.asked());
+}
+
+#[test]
+fn depletion_lands_give_two_mana_twice_and_are_sacrificed() {
+    for (name, pips) in [("Sandstone Needle", "RR"), ("Saprazzan Skerry", "UU")] {
+        // a person taps it, the AI pays with it
+        let mut g = game();
+        person(&mut g, P);
+        let c = hand(&mut g, P, &[name])[0];
+        turn::play_land_card(&mut g, P, c, "plays").unwrap();
+        let l = on_bf_land(&g, P, name).unwrap();
+        assert!(g.perm(l).tapped, "{name} enters tapped");
+        for i in 0..2 {
+            assert!(g.perm(l).on_bf, "{name} is still there before use {i}");
+            g.perm_mut(l).tapped = false;
+            let source = sim_core::human::mana::sources(&g, P)[0].id as i64;
+            assert_eq!(sim_core::human::mana::tap(&mut g, P, source, pips.chars().next()).unwrap(), None);
+            assert_eq!(g.player(P).pool.total(), 2, "{name}: two mana");
+            g.player_mut(P).pool = Default::default();
+        }
+        assert!(on_bf_land(&g, P, name).is_none(), "{name} is sacrificed after its second use");
+        assert!(in_gy(&g, P, c));
+        let mut g = game();
+        let l = lands(&mut g, P, name, 1, false)[0];
+        for _ in 0..2 {
+            g.perm_mut(l).tapped = false;
+            assert!(mana::pay(&mut g, P, 0, pips, false).unwrap(), "{name}: the AI");
+        }
+        assert!(!g.perm(l).on_bf);
+    }
+}
+
+#[test]
+fn a_person_may_play_any_modal_land_face_whenever_a_land_drop_is_legal() {
+    for name in [
+        "Sea Gate Restoration // Sea Gate, Reborn",
+        "Shatterskull Smashing // Shatterskull, the Hammer Pass",
+        "Pinnacle Monk // Mystic Peak",
+        "Hydroelectric Specimen // Hydroelectric Laboratory",
+    ] {
+        let mut g = game();
+        g.active = Some(P);
+        choosing(&mut g, P, &["yes"]);
+        let c = hand(&mut g, P, &[name, "Island"])[0];
+        lands(&mut g, P, "Island", 5, false);
+        let menu = land_menu(&mut g, c);
+        assert!(menu.iter().any(|m| m.contains("land")), "{name}: {menu:?}");
+        let life = g.player(P).life;
+        let o = alt::hand_alts(&mut g, P, c).unwrap().into_iter().find(|x| x.0.contains("land")).unwrap();
+        alt::run(&mut g, P, c, &o.1).unwrap();
+        let l = on_bf_land(&g, P, name).unwrap_or_else(|| panic!("{name} played"));
+        assert!(!g.perm(l).tapped, "{name}: 3 life paid");
+        assert_eq!(g.player(P).life, life - 3);
+        assert!(!g.is_creature(l), "{name}: the land face only");
+        // not a second land that turn
+        let other = hand(&mut g, P, &[name]);
+        assert!(!land_menu(&mut g, other[0]).iter().any(|m| m.contains("land")), "{name}");
+    }
+}
+
+#[test]
+fn pinnacle_monk_returns_the_instant_or_sorcery_a_person_chooses_and_has_prowess() {
+    let mut g = game();
+    let gy = hand(&mut g, P, &["Warrior's Oath", "Lightning Bolt"]);
+    for &c in &gy {
+        g.player_mut(P).hand.retain(|&x| x != c);
+        g.player_mut(P).gy.push(c);
+    }
+    choosing(&mut g, P, &["Bolt"]);
+    person_casts(&mut g, "Pinnacle Monk // Mystic Peak", &[('R', 5)]);
+    assert!(g.player(P).hand.contains(&gy[1]) && g.player(P).gy.contains(&gy[0]));
+    let monk = *g.player(P).perms.last().unwrap();
+    person(&mut g, P);
+    person_casts(&mut g, "Strike It Rich", &[('R', 1)]);
+    assert_eq!(pt(&g, monk), (3, 3), "prowess");
+    // the AI returns its best one
+    let mut g = game();
+    let c = hand(&mut g, P, &["Lightning Bolt"])[0];
+    g.player_mut(P).hand.retain(|&x| x != c);
+    g.player_mut(P).gy.push(c);
+    lands(&mut g, P, "Mountain", 5, false);
+    let (_, ok) = ai_cast(&mut g, "Pinnacle Monk // Mystic Peak");
+    assert!(ok);
+    assert!(g.player(P).hand.contains(&c));
+}
+
+#[test]
+fn a_person_flashes_in_hydroelectric_specimen_to_take_a_spell() {
+    let mut g = game();
+    let vivi = perm(&mut g, P, "Vivi Ornitier");
+    let spec = "Hydroelectric Specimen // Hydroelectric Laboratory";
+    let c = hand(&mut g, P, &[spec])[0];
+    lands(&mut g, P, "Island", 3, false);
+    let cast = std::sync::atomic::AtomicBool::new(false);
+    g.player_mut(P).pool.add('U', 3); // practice mode pays from the pool
+    let h = Arc::new(ScriptHuman::from_fn(move |r| {
+        if r.kind == "priority" {
+            if !cast.swap(true, std::sync::atomic::Ordering::SeqCst) {
+                return Answer::Action(serde_json::json!({"do":"cast","zone":"hand","card":0}));
+            }
+            return Answer::Action(serde_json::json!({"do":"pass"}));
+        }
+        let k = r.choices.iter().position(|c| c.contains("Swords"));
+        Answer::Pick(k.unwrap_or(0))
+    }));
+    g.humans.add(P, h.clone());
+    person_with(&mut g, R, |_| Answer::Cancel);
+    let s = hand(&mut g, Q, &["Swords to Plowshares"])[0];
+    lands(&mut g, Q, "Plains", 1, false);
+    g.log = Some(vec![]);
+    cast::cast_card(&mut g, Q, s, "hand", Ctx { target: Some(vivi), ..Ctx::default() }).unwrap();
+    assert!(!g.player(P).hand.contains(&c), "{:?} {:?} {}", h.asked(), g.log, g.stack_pushes);
+    assert!(g.perm(vivi).on_bf, "Swords went to the Specimen: {:?}", g.log);
+    assert!(on_bf_land(&g, P, spec).is_none());
+    assert!(g.player(P).exile.contains(&c), "the Specimen was exiled");
+}
+
+#[test]
+fn the_ai_answers_removal_with_the_specimen_on_the_stack() {
+    let mut g = game();
+    let vivi = perm(&mut g, P, "Vivi Ornitier");
+    g.perm_mut(vivi).is_cmd = true;
+    g.log = Some(vec![]);
+    let c = hand(&mut g, P, &["Hydroelectric Specimen // Hydroelectric Laboratory"])[0];
+    lands(&mut g, P, "Island", 3, false);
+    let s = hand(&mut g, Q, &["Swords to Plowshares"])[0];
+    lands(&mut g, Q, "Plains", 1, false);
+    cast::cast_card(&mut g, Q, s, "hand", Ctx { target: Some(vivi), ..Ctx::default() }).unwrap();
+    assert!(g.perm(vivi).on_bf, "{:?}", g.log);
+    assert!(g.player(P).exile.contains(&c));
+}
+
+#[test]
+fn a_person_casts_shatterskull_smashing_with_x_targets_and_split() {
+    let mut g = game();
+    let mine = creature(&mut g, P, 1, 1);
+    let theirs = creature(&mut g, Q, 4, 4);
+    let h = choosing(&mut g, P, &["X = 4", "1/1", "4/4", "1 to"]);
+    let c = person_casts(&mut g, "Shatterskull Smashing // Shatterskull, the Hammer Pass", &[('R', 6)]);
+    assert!(asked(&h, "choose X"));
+    assert!(in_gy(&g, P, c));
+    assert!(!g.perm(mine).on_bf, "one damage on my own 1/1");
+    assert!(g.perm(theirs).on_bf, "three damage does not kill a 4/4: {:?}", g.log);
+    // the AI
+    let mut g = game();
+    let big = perm(&mut g, Q, "Kinnan, Bonder Prodigy");
+    lands(&mut g, P, "Mountain", 6, false);
+    hand(&mut g, P, &["Shatterskull Smashing // Shatterskull, the Hammer Pass"]);
+    assert!(ai_act(&mut g, "Shatterskull Smashing (X"));
+    assert!(!g.perm(big).on_bf);
+}
+
+#[test]
+fn a_person_draws_with_sea_gate_restoration() {
+    let mut g = game();
+    person(&mut g, P);
+    hand(&mut g, P, &["Island", "Forest"]);
+    library(&mut g, P, &["Sol Ring", "Sol Ring", "Sol Ring", "Sol Ring"]);
+    let c = person_casts(&mut g, "Sea Gate Restoration // Sea Gate, Reborn", &[('U', 7)]);
+    assert!(in_gy(&g, P, c));
+    assert_eq!(hand_len(&g, P), 5, "two cards in hand: draw three");
+}
+
+// ================================================================== item 7: Recruiter, Amulet, Baubles
+/// the person's menu for permanent m, as labels, and run one of them
+fn use_ability(g: &mut Game, m: PermId, label: &str) -> bool {
+    let list = human::abilities_of(g, P, m).unwrap();
+    if !list.iter().any(|a| a.0.to_lowercase().contains(label)) {
+        return false;
+    }
+    let i = g.player(P).perms.iter().position(|&x| x == m).unwrap();
+    assert_eq!(human::apply(g, P, &serde_json::json!({"do":"use","perm": i})).unwrap(), None);
+    true
+}
+
+/// the AI's ability option of permanent m
+fn hook_option(g: &mut Game, m: PermId, post: Option<bool>) -> (sim_core::hooks::AbilityFn, PermId, i64) {
+    let f = g.registry.get(g.perm(m).card()).and_then(|i| i.options).expect("an options hook");
+    match f(g, m, P, post).unwrap().into_iter().next().and_then(|o| o.act) {
+        Some(sim_core::hooks::Action::Ability { f, src, arg }) => (f, src, arg),
+        _ => panic!("an ability option"),
+    }
+}
+
+#[test]
+fn imperial_recruiter_finds_a_small_creature_of_the_persons_choice() {
+    let deck = ["Tandem Lookout", "Thor, Guardian of Midgard", "Orcish Bowmasters", "Sol Ring"];
+    let mut g = game();
+    library(&mut g, P, &deck);
+    let h = choosing(&mut g, P, &["Tandem Lookout"]);
+    person_casts(&mut g, "Imperial Recruiter", &[('R', 3)]);
+    let search = h.asked().into_iter().find(|r| r.kind == "search").expect("a search");
+    assert!(!search.choices.iter().any(|c| c.contains("Thor") || c.contains("Sol Ring")), "{:?}", search.choices);
+    assert!(names(&g, &g.player(P).hand).contains(&"Tandem Lookout".to_string()));
+    let mut g = game();
+    library(&mut g, P, &deck);
+    lands(&mut g, P, "Mountain", 3, false);
+    let (_, ok) = ai_cast(&mut g, "Imperial Recruiter");
+    assert!(ok);
+    assert_eq!(hand_len(&g, P), 1);
+}
+
+#[test]
+fn a_person_chooses_the_mana_jeweled_amulet_notes_in_their_first_main_phase() {
+    let mut g = game();
+    g.active = Some(P);
+    let h = choosing(&mut g, P, &["red"]);
+    let a = perm(&mut g, P, "Jeweled Amulet");
+    g.player_mut(P).pool.add('U', 1);
+    g.player_mut(P).pool.add('R', 1);
+    assert!(use_ability(&mut g, a, "charge"));
+    assert!(asked(&h, "which mana"), "{:?}", h.asked());
+    assert_eq!(g.player(P).pool.m[1], 1, "the blue mana is still there");
+    assert_eq!(g.player(P).pool.m[3], 0, "the red one was spent");
+    assert_eq!(g.perm(a).data.get(DataKey::Charge), Some(&Val::Str("R")));
+}
+
+#[test]
+fn the_ai_notes_the_colour_its_hand_needs_on_jeweled_amulet() {
+    let mut g = game();
+    let a = perm(&mut g, P, "Jeweled Amulet");
+    lands(&mut g, P, "Steam Vents", 1, false);
+    hand(&mut g, P, &["Lightning Bolt"]);
+    let (f, src, arg) = hook_option(&mut g, a, Some(true));
+    assert!(f(&mut g, src, P, arg).unwrap());
+    assert_eq!(g.perm(a).data.get(DataKey::Charge), Some(&Val::Str("R")), "Steam Vents spent as red");
+}
+
+#[test]
+fn the_baubles_target_a_player_for_a_person_and_the_ai() {
+    for card_name in ["Mishra's Bauble", "Urza's Bauble"] {
+        let mut g = game();
+        hand(&mut g, Q, &["Sol Ring"]);
+        let b = perm(&mut g, P, card_name);
+        let h = person(&mut g, P);
+        assert!(use_ability(&mut g, b, "sacrifice"), "{card_name}");
+        assert!(h.asked().iter().any(|r| r.prompt.to_lowercase().contains("player")), "{:?}", h.asked());
+        assert!(!g.perm(b).on_bf);
+        assert_eq!(g.player(P).delayed_draws, 1);
+        // the AI names a player too
+        let mut g = game();
+        g.log = Some(vec![]);
+        hand(&mut g, Q, &["Sol Ring"]);
+        library(&mut g, P, &["Sol Ring"]);
+        let b = perm(&mut g, P, card_name);
+        let (f, src, arg) = hook_option(&mut g, b, None);
+        assert!(f(&mut g, src, P, arg).unwrap());
+        let looked = if card_name == "Mishra's Bauble" { "library" } else { "hand" };
+        assert!(g.log.iter().flatten().any(|s| s.contains("looks at") && s.contains(looked)), "{:?}", g.log);
+        assert_eq!(g.player(P).delayed_draws, 1);
+    }
 }

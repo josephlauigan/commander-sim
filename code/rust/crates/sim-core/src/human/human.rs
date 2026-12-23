@@ -1446,7 +1446,9 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     if miracle0 && d.tags.has(Tag::Xtutor) {
         g.last_x = 0;
     }
-    if !miracle0 && (tagged_x || (d.xcount > 0 && !d.tags.has(Tag::Crackle) && !spec_x && !free)) {
+    // (a split card's record counts no {X}: Shatterskull Smashing)
+    let smashing = crate::impls::vivi_lands::is_smashing(&d.name);
+    if !miracle0 && (tagged_x || (d.xcount > 0 || smashing) && !d.tags.has(Tag::Crackle) && !spec_x && !free) {
         // X: up to what's left in the pool. Every {X} in the cost costs X ({X}{X}: 2X each). Before 2026-11-07 only
         // the three tags asked, so Torment of Hailfire, Hangarback Walker and Mockingbird were cast with X = 0 in
         // practice mode. (A spell cast without paying its mana cost has X = 0, rule 107.3b: `free` is not asked.)
@@ -1474,6 +1476,9 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             // the mana spent on it, which an enters effect reads (Chalice of the Void; Hangarback Walker reads `Enter::x`
             // instead); the pool payment keeps no such record
             g.mana_spent = gn + pips.chars().count() as u32 + x_paid;
+        }
+        if smashing {
+            crate::impls::vivi_lands::smash_pick(g, p, ctx.x, &mut ctx)?;
         }
         if &*d.name == "Mockingbird" {
             mockingbird_pick(g, p, gn + pips.chars().count() as u32 + x_paid, &mut ctx)?;

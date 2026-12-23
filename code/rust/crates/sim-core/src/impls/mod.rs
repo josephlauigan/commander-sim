@@ -163,6 +163,7 @@ pub mod tymna_cards;
 pub mod tymna_lines; // --- tymna_thrasios: the options-filter dispatcher of the four cards
 pub mod tymna_partners;
 pub mod vivi_cards;
+pub mod vivi_lands;
 pub mod vivi_spells; // --- vivi: the Vivi Ornitier benchmark list's cards
 pub mod vondam_elspeth; // --- yoshimaru: Syr Vondam, Sunstar Exemplar (and, with the emblem and the walker, Elspeth, Knight-Errant)
 pub mod yoshimaru_cards; // --- yoshimaru (2026-11-15): cards of the Yoshimaru/Tymna deck, modelled before it is registered

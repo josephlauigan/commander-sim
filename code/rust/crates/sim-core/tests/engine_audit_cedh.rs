@@ -921,7 +921,6 @@ fn merchant_scroll_cannot_find_a_red_sorcery() {
 }
 
 #[test]
-#[ignore = "engine audit: sandstone needle is sacrificed after second use, open"]
 fn sandstone_needle_is_sacrificed_after_second_use() {
     let mut g = game();
     let l = lands(&mut g, P, "Sandstone Needle", 1, false)[0];
@@ -1548,7 +1547,6 @@ fn person_pyrokinesis_chooses_which_red_card_to_exile() {
 }
 
 #[test]
-#[ignore = "engine audit: person shatterskull smashing chooses x on a normal cast, open"]
 fn person_shatterskull_smashing_chooses_x_on_a_normal_cast() {
     let mut g = game();
     token(&mut g, Q, 2);

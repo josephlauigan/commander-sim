@@ -45,7 +45,7 @@
 //!   hand's pips break a tie).
 
 use crate::cards::{CardDb, Colors};
-use crate::engine::cast::{cast_card, castable, on_cast};
+use crate::engine::cast::{cast_card, castable};
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay_spell, cost_of, pay_spell};
 use crate::engine::stack::{ability_window_card, trigger_window};
@@ -690,20 +690,8 @@ pub fn specimen_response(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
     if !can_pay_spell(g, q, c, gn, &pips, false) || !pay_spell(g, q, c, gn, &pips, false)? {
         return Ok(false);
     }
-    remove_first(&mut g.player_mut(q).hand, c);
-    let pl = g.player_mut(q);
-    pl.spells_this_turn += 1;
-    pl.cast_names.insert(c);
-    pl.stat("spells_cast", 1);
-    on_cast(g, q, c)?;
-    let m = enter(g, q, c, Enter { was_cast: true, ..Enter::default() })?;
-    g.stack_pushes += 1;
-    if let Some(j) = g.stack.iter().position(|x| x.id == id)
-        && g.perm(m).on_bf
-    {
-        g.stack[j].ctx.target = Some(m);
-        crate::glog!(g, "    Hydroelectric Specimen: {} now targets the Specimen", cname(g, spell));
-    }
+    // cast like any spell (it can be countered); its enters trigger takes the removal (`vivi_lands`)
+    cast_card(g, q, c, "hand", Ctx::default())?;
     Ok(true)
 }
 

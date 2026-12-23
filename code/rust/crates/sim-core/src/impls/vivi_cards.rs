@@ -613,5 +613,6 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     let s = r.card(db, INVERT)?;
     s.resolve = Some(split_resolve);
     s.hand_options = Some(split_options);
-    vivi_spells::register(r, db)
+    vivi_spells::register(r, db)?;
+    super::vivi_lands::register(r, db)
 }

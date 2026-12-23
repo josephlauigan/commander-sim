@@ -2596,7 +2596,14 @@ fn bauble_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     }
     die(g, src, "sac")?;
     let cd = g.perm(src).cd.unwrap();
+    // "target player's library / hand": the AI looks at its own top card, or at an opponent's hand it may target
+    let urza = &*g.db.get(cd).name == "Urza's Bauble";
+    let open = |q: &PlayerId| !crate::engine::values::player_hexproof(g, *q) && !g.player(*q).ring_prot;
+    let held = |q: PlayerId| g.player(q).hand.len() as f64;
+    let q = if urza { max_by(&g.opps(p).filter(open).collect::<Vec<_>>(), |q| held(q)).unwrap_or(p) } else { p };
+    let zone = if urza { "a random card in the hand" } else { "the top card of the library" };
     crate::glog!(g, "  {} sacrifices {} (draws at the next upkeep)", pname(g, p), g.db.get(cd).name);
+    crate::glog!(g, "    {} looks at {zone} of {}", pname(g, p), pname(g, q));
     if crate::engine::stack::ability_window_card(g, p, cd, "draw at the next upkeep", None, None)? {
         g.player_mut(p).delayed_draws += 1;
     }

@@ -350,7 +350,8 @@ fn cycler_options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> R
     }
     let pl = g.player(p);
     let lands = pl.lands.len() + pl.hand.iter().filter(|&&c| g.db.get(c).land).count();
-    if lands < 7 && !(post.is_none() && lands >= 5) {
+    // (a person may use it whenever the cost can be paid)
+    if !crate::human::is_human(g, p) && lands < 7 && !(post.is_none() && lands >= 5) {
         return Ok(vec![]);
     }
     let u = if post.is_none() { 1.2 } else { 0.6 };
@@ -1136,7 +1137,7 @@ pub fn dakmor_dredge(g: &mut Game, p: PlayerId) -> Res<bool> {
 }
 
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
-    let land_opts: [(&str, LandOptionsFn); 19] = [
+    let land_opts: [(&str, LandOptionsFn); 20] = [
         ("Mutavault", manland_options),
         ("Blinkmoth Nexus", manland_options), // --- Tiers 4/5 (winota)
         ("Hissing Quagmire", manland_options),
@@ -1147,6 +1148,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
         ("Silent Clearing", cycler_options),
         ("Sunbaked Canyon", cycler_options),
         ("Waterlogged Grove", cycler_options),
+        ("Fiery Islet", cycler_options),
         ("Ghost Quarter", ld_land_options),
         ("Tectonic Edge", ld_land_options),
         ("Castle Locthwain", locthwain),
@@ -1162,7 +1164,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     }
     r.card(db, "Oran-Rief, the Vastwood")?.land_options = Some(oran_rief);
     r.card(db, "Mosswort Bridge")?.land_options = Some(mosswort_play);
-    for name in ["Horizon Canopy", "Silent Clearing", "Sunbaked Canyon", "Waterlogged Grove"] {
+    for name in ["Horizon Canopy", "Silent Clearing", "Sunbaked Canyon", "Waterlogged Grove", "Fiery Islet"] {
         r.card(db, name)?.on_tap_land = Some(pain);
     }
     r.card(db, BOSEIJU)?.hand_options = Some(boseiju);
