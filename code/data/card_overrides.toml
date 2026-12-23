@@ -2497,7 +2497,7 @@ note = "taps for {U} for instant and sorcery spells only (its {1}: any colour fi
 tags = "pow=0 tgh=0 krasis fly trample"
 dsl = []
 status = "Full"
-note = "cast with all spare mana as X: draw and gain X/2, X counters, flying, trample"
+note = "cast trigger: draw and gain X/2 (also when the spell is countered); X counters, flying, trample; the AI casts it with all spare mana as X, a person chooses X"
 
 ["Hyena Umbra"]
 types = "E"
@@ -9016,7 +9016,7 @@ note = "same card as Shatterskull Smashing (t6_lands.rs)"
 
 ["Talon Gates of Madara"]
 status = "Full"
-note = "enter trigger phases out up to one creature, back at its controller's next untap (a person chooses any creature or none; the AI the best opposing one worth 3 or more); {T}: {C}; {1},{T}: any colour (when another land pays the {1}); {4}: put it onto the battlefield from hand (own turn with the land drop spent, or against a big attacker, phasing it out of the attack); t6_lands.rs"
+note = "enter trigger phases out up to one creature, back at its controller's next untap (a person chooses any creature or none; the AI the best opposing one worth 3 or more); {T}: {C}; {1},{T}: any colour (when another land pays the {1}); {4}: put it onto the battlefield from hand (the AI: own turn with the land drop spent, or against a big attacker, phasing it out of the attack; a person at any time they have priority, and is asked when attacked); t6_lands.rs"
 ["Godo, Bandit Warlord"]
 dsl = []
 status = "Full"
@@ -9259,7 +9259,7 @@ note = "cast only during combat (cast::castable via card_models3::cast_restricte
 
 ["Angel's Grace"]
 status = "Approximate"
-note = "split second is real (while it is on the stack nobody can cast spells, activate non-mana abilities or respond: cast::split_second_up). A Tier 6 seat holding it with {W} open casts it when it would lose (a lethal state, or an opponent's drain or damage win: zones::last_chance; ai::t6_table::grace_save), which stands in for casting it in response; then it can't lose this turn (check_state, last_chance) and damage can't take its life total below 1 until end of turn (life::lose_life, card-models-3). Approximation: an opponent's alternate win (Thassa's Oracle, Revel in Riches) still ends the game (the win code, ai/mod.rs, is not touched)"
+note = "split second is real (while it is on the stack nobody can cast spells, activate non-mana abilities or respond: cast::split_second_up). A Tier 6 seat holding it with {W} open casts it when it would lose (a lethal state, or an opponent's drain or damage win: zones::last_chance; ai::t6_table::grace_save), which stands in for casting it in response and is a real cast (a Silence lock stops it, a hoser that counters it as it is cast counters it); then it can't lose this turn (check_state, last_chance) and damage can't take its life total below 1 until end of turn (life::lose_life, card-models-3). Approximation: an opponent's alternate win (Thassa's Oracle, Revel in Riches) still ends the game (the win code, ai/mod.rs, is not touched)"
 
 ["Blind Obedience"]
 status = "Partial"
@@ -9315,7 +9315,7 @@ note = "{3}: blink another creature you control (compiled). Whenever another cre
 ["Agatha's Soul Cauldron"]
 dsl = []
 status = "Partial"
-note = "{T}: exile target card from a graveyard (a person picks any card; the AI a creature card); a creature card puts a +1/+1 counter on your creature; creatures with +1/+1 counters have the exiled creature cards' activated and mana abilities; any colour pays abilities of your creatures. Missing: the AI's hand-written (card code) abilities still pay their printed colours (engine/mana.rs) (t6_legends1.rs)"
+note = "{T}: exile target card from a graveyard (a person picks any card; the AI a creature card); a creature card puts a +1/+1 counter on your creature; creatures with +1/+1 counters have the exiled creature cards' activated and mana abilities (a person is offered each borrowed mana ability that makes another colour; the creature taps for one); any colour pays abilities of your creatures. Missing: the AI's hand-written (card code) abilities still pay their printed colours (engine/mana.rs) (t6_legends1.rs)"
 
 ["Deadpool, Trading Card"]
 status = "Partial"

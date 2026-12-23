@@ -1188,3 +1188,20 @@ fn the_cauldron_offers_a_person_each_borrowed_colour() {
 fn colours(s: &[sim_core::human::mana::SourceInfo]) -> Vec<(String, u32)> {
     s.iter().map(|x| (x.colours.clone(), x.amount)).collect()
 }
+
+/// A person attacked is asked before Talon Gates comes from their hand in defence, and picks the creature
+#[test]
+fn a_person_is_asked_before_talon_gates_defends() {
+    for yes in [false, true] {
+        let mut g = game();
+        g.active = Some(Q);
+        let a = perm(&mut g, Q, "Llanowar Elves");
+        person(&mut g, P, &[("Talon Gates", if yes { "yes" } else { "no" }), ("phases out", "Llanowar Elves")]);
+        pool(&mut g, P, "CCCC");
+        hand(&mut g, P, &["Talon Gates of Madara"]);
+        let mut atk = vec![a];
+        sim_core::cardcode::defend_hooks(&mut g, Q, &mut atk, P, &mut vec![]).unwrap();
+        assert_eq!(has(&g, P, "Talon Gates of Madara"), yes);
+        assert_eq!(atk.is_empty(), yes);
+    }
+}
