@@ -1261,3 +1261,21 @@ fn the_baubles_target_a_player_for_a_person_and_the_ai() {
         assert_eq!(g.player(P).delayed_draws, 1);
     }
 }
+
+#[test]
+fn infect_damage_still_counts_and_prevented_damage_does_not() {
+    let mut g = game();
+    let bm = perm(&mut g, P, "Orcish Bowmasters");
+    attach(&mut g, "Curiosity", bm);
+    g.perm_mut(bm).eot_kw.push("infect");
+    let (life, poison, n) = (g.player(Q).life, g.player(Q).poison, hand_len(&g, P));
+    bowmasters_ping(&mut g, Q);
+    assert_eq!((g.player(Q).life, g.player(Q).poison), (life, poison + 1), "poison, not life");
+    assert_eq!(hand_len(&g, P), n + 1, "infect damage is damage");
+    // protection from everything prevents it: nothing was dealt
+    g.player_mut(Q).ring_prot = true;
+    let n = hand_len(&g, P);
+    bowmasters_ping(&mut g, Q);
+    assert_eq!(g.player(Q).poison, poison + 1);
+    assert_eq!(hand_len(&g, P), n, "prevented damage draws nothing");
+}
