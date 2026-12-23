@@ -974,13 +974,20 @@ fn gates_put(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<PermId>> {
 }
 
 fn gates_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    let pl = g.player(p);
-    let allowed = 1 + crate::cardcode::extra_lands(g, p) + pl.extra_land_now;
-    if post != Some(false) || g.active != Some(p) || pl.lands_played < allowed || !pl.hand.contains(&c) {
-        return Ok(vec![]);
-    }
-    if !can_pay(g, p, 4, "", false) || super::common::best_opp_creature(g, p, |m| pval(g, m) >= 3.0).is_none() {
-        return Ok(vec![]);
+    if crate::human::is_human(g, p) {
+        // a person: an ability of the card in hand, offered whenever they have priority and can pay for it
+        if !g.player(p).hand.contains(&c) || crate::human::mana::cost_problem(g, p, 4, "").is_some() {
+            return Ok(vec![]);
+        }
+    } else {
+        let pl = g.player(p);
+        let allowed = 1 + crate::cardcode::extra_lands(g, p) + pl.extra_land_now;
+        if post != Some(false) || g.active != Some(p) || pl.lands_played < allowed || !pl.hand.contains(&c) {
+            return Ok(vec![]);
+        }
+        if !can_pay(g, p, 4, "", false) || super::common::best_opp_creature(g, p, |m| pval(g, m) >= 3.0).is_none() {
+            return Ok(vec![]);
+        }
     }
     Ok(vec![Opt {
         utility: 1.0,
@@ -1002,6 +1009,15 @@ fn gates_defend(
     _assign: &mut Vec<(PermId, PermId)>,
 ) -> Res {
     if !g.player(d).hand.contains(&c) || !can_pay(g, d, 4, "", false) {
+        return Ok(());
+    }
+    if crate::human::is_human(g, d) {
+        // the person decides, and picks the creature the enter trigger phases out
+        let ask = "Talon Gates of Madara: pay {4} to put it from your hand onto the battlefield now?";
+        if crate::human::choices::yes_no(g, d, ask)? {
+            gates_put(g, d, c)?;
+            atk.retain(|&a| !g.perm(a).phased);
+        }
         return Ok(());
     }
     let mine: Vec<PermId> =

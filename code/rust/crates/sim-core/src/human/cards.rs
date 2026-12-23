@@ -3120,13 +3120,18 @@ fn cast_or_alt(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     if alts.is_empty() {
         return cast_normally(g, p, c);
     }
-    let mut labels = vec![format!("cast {} normally", cname(g, c).split(" // ").next().unwrap_or(""))];
+    // (a land is not cast: its hand abilities only)
+    let normal = !g.db.get(c).land;
+    let mut labels = vec![];
+    if normal {
+        labels.push(format!("cast {} normally", cname(g, c).split(" // ").next().unwrap_or("")));
+    }
     labels.extend(alts.iter().map(|a| a.0.clone()));
     let Some(k) = pick(g, p, "choose", &format!("{}: which?", cname(g, c)), &labels)? else { return Ok(None) };
-    if k == 0 {
+    if normal && k == 0 {
         return cast_normally(g, p, c);
     }
-    let ways = vec![alts.into_iter().nth(k - 1).unwrap()];
+    let ways = vec![alts.into_iter().nth(k - usize::from(normal)).unwrap()];
     super::alt::pick_and_run(g, p, c, ways)
 }
 

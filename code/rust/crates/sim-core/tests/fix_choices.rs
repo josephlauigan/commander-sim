@@ -1133,3 +1133,19 @@ fn an_ai_tidebinder_counters_a_cedh_decks_transmute() {
 fn names_in(g: &Game, cards: &[CardId]) -> Vec<String> {
     cards.iter().map(|&c| g.db.get(c).name.to_string()).collect()
 }
+
+/// Talon Gates of Madara's {4} from hand is a person's whenever they can pay it: on an opponent's turn, with the land
+/// drop spent or unused, and against a creature of any size
+#[test]
+fn a_person_puts_talon_gates_in_at_instant_speed() {
+    let mut g = game();
+    g.active = Some(Q);
+    let e = perm(&mut g, Q, "Llanowar Elves");
+    person(&mut g, P, &[("which?", "put Talon Gates"), ("phases out", "Llanowar Elves")]);
+    pool(&mut g, P, "CCCC");
+    let c = hand(&mut g, P, &["Talon Gates of Madara"])[0];
+    let i = g.player(P).hand.iter().position(|&x| x == c).unwrap();
+    assert_eq!(human::apply(&mut g, P, &serde_json::json!({"do":"cast", "card":i})).unwrap(), None);
+    assert!(has(&g, P, "Talon Gates of Madara"));
+    assert!(g.perm(e).phased, "the person's target");
+}
