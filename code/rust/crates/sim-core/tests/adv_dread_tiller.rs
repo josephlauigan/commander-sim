@@ -572,7 +572,10 @@ fn a_fetchland_from_the_hand_cracks_at_once() {
     let names = land_names(&g, P0);
     assert_eq!(names.len(), 1, "{names:?}");
     assert_ne!(names[0], "Wooded Foothills", "the fetch was cracked: {names:?}");
-    assert_eq!(g.player(P0).life, life - 1);
+    // the land it finds enters by its own text: the AI pays a shock land's 2 life on these early turns
+    let found = g.db.get(g.perm(g.player(P0).lands[0]).card());
+    let shock = matches!(found.enters_rule, Some(sim_core::cards::EnterRule::Pay(2)));
+    assert_eq!(g.player(P0).life, life - 1 - if shock { 2 } else { 0 }, "{names:?}");
     assert!(g.player(P0).gy.contains(&card(&g, "Wooded Foothills")));
 }
 

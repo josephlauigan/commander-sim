@@ -2,6 +2,7 @@
 # T whole hook is an enters-caused trigger; S not a trigger; M mixed; N not enter-caused. See tests/enters_inventory.rs.
 
 Abduction | Etb | M | opponent_elesh_blanks_abduction_untap_but_not_control | control and attaching are setup; the untap is the trigger
+Abundant Growth | Etb | S
 Accursed Marauder | Etb | T
 Acidic Slime | Etb | T
 Additive Evolution | Etb | T
@@ -137,6 +138,7 @@ Elderfang Disciple | Etb | T
 Elrond, Lord of Rivendell | Etb | T
 Elrond, Lord of Rivendell | TokensEnter | T |  | a trigger that runs at once (marked enter_trigger)
 Elvish Archdruid | Etb | S
+Elvish Guidance | Etb | S
 Elvish Harbinger | Etb | T
 Elvish Reclaimer | Etb | S
 Elvish Rejuvenator | Etb | T
@@ -161,6 +163,7 @@ Faeburrow Elder | Etb | S |  | a state registration (size rule)
 Feather of Flight | Etb | M | opponent_elesh_blanks_feather_of_flight_draw | attaching is setup; its "When this Aura enters" payload runs `enters_trigger_times` times
 Felidar Guardian | Etb | T
 Felidar Umbra | Etb | S
+Fertile Ground | Etb | S
 Fiend Hunter | Etb | T
 Fiery Emancipation | Etb | S
 Fighter Class | Etb | T
@@ -313,6 +316,7 @@ Omnath, Locus of Rage | Landfall | T
 On Serra's Wings | Etb | S
 Ondu Spiritdancer | Etb | T
 Oreskos Explorer | Etb | T
+Overgrowth | Etb | S
 Palace Jailer | Etb | T
 Paradox Surveyor | Etb | T
 Pariah | Etb | S
@@ -478,6 +482,7 @@ Ureni of the Unwritten | Etb | T
 Uro, Titan of Nature's Wrath | Etb | T
 Urza's Saga | LandEtb | S |  | its lore counter is put as it enters (CR 714.3a)
 Urza, Lord High Artificer | Etb | T
+Utopia Sprawl | Etb | S
 Valakut Exploration | Landfall | T
 Vampire Socialite | Etb | M | opponent_elesh_blanks_socialites_own_enters_trigger_but_keeps_the_replacement | mixed: setup (counters) plus a trigger part through `enters_trigger_times`
 Vampire Socialite | TokensEnter | S
@@ -496,6 +501,7 @@ Welcoming Vampire | TokensEnter | T | | enter_queues: queues its real Etb trigge
 Whirler Rogue | Etb | T
 White Mage's Staff | Etb | T
 Whitemane Lion | Etb | T
+Wild Growth | Etb | S
 Windbrisk Heights | LandEtb | T |  | "When this land enters": a trigger
 Wingcrafter | Etb | T
 Worn Powerstone | Etb | S

@@ -92,6 +92,8 @@ fn inventory_every_compiled_zone_filter_against_every_card() {
                         "Misery Charm" => d.has_subtype("cleric") || d.has_kw("changeling"),
                         // "search your library for a legendary card": the old predicate had no legendary field
                         "Captain Sisay" => d.tag(Tag::Leg),
+                        // "search your library for a colorless creature card": the old predicate had no colour field
+                        "Eye of Ugin" => d.creature && d.colors.is_empty(),
                         "Morcant's Loyalist" => (d.has_subtype("elf") || d.has_kw("changeling")) && &*d.name != name,
                         // "another target artifact card": the `other` filter leaves out the card itself, an artifact creature
                         "Myr Retriever" => d.types.has(Types::ARTIFACT) && &*d.name != name,
@@ -131,6 +133,7 @@ fn inventory_every_compiled_zone_filter_against_every_card() {
         changed,
         [
             "Captain Sisay",
+            "Eye of Ugin",
             "Maelstrom of the Spirit Dragon",
             "Misery Charm",
             "Morcant's Loyalist",

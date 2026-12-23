@@ -385,8 +385,9 @@ status = "Full"
 note = "enters tapped unless you control a legendary creature (the current characteristics: the Ring-bearer and a legendary token count; a phased-out creature and a nonlegendary copy of a legend do not); {T}: {B}; {X}{X}{B}, {T}: amass Orcs X after a creature died"
 
 ["Basalt Monolith"]
+add_tags = ["nountap"]
 status = "Full"
-note = "combo piece: assembly, casting and responses are simulated; the loop itself resolves as its result"
+note = "does not untap in the untap step; {3}: untap it (the AI pays it with mana that would go unused). Combo piece: assembly, casting and responses are simulated; the loop itself resolves as its result"
 
 ["Bastion Protector"]
 tags = "human pow=3 tgh=3"
@@ -1721,7 +1722,14 @@ status = "Full"
 note = "each opponent loses X life and you gain the total; the AI casts it for a kill or a big X (sephfs: option in impls/sephfs.rs, X = all spare mana, when lethal or X >= 4 and the board is safe; plan from impls/yshtola.rs x_drain_go). From the graveyard under a permission (Emet-Selch's trigger, Vohar, Bösium Strip, Yawgmoth's Will, a flashback mark) the AI has the same play as a gy_options twin (yshtola::x_gy_option, scored less the 0.5 of an exiled recast), through engine::gycast::ai_cast_gyp"
 
 ["Eye of Ugin"]
-paths_ok = "compiled: the {7}, {T} tutor, which never runs (a land is no permanent in the sim: dsl::ability_options reads permanents only); card code: the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
+tags = "leg c=C amt=0"
+dsl = [
+  { type = "static", static = "cost", who = "you", spell = "colorless_eldrazi", amount = -2 },
+  { type = "activated", cost = { mana = "7", tap = true }, effects = [{ do = "search", filter = { type = "creature", colorless = true }, to = "hand", n = 1 }] },
+]
+status = "Full"
+note = "no mana ability; colorless Eldrazi spells you cast cost {2} less; {7}, {T}: search for a colorless creature card"
+paths_ok = "compiled: the cost reduction and the {7}, {T} search; card code: the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
 
 ["Eyeblight Cullers"]
 tags = "pow=3 warrior"
@@ -1837,7 +1845,7 @@ types = "E"
 tags = "rock=1:A"
 dsl = []
 status = "Full"
-note = "the enchanted land taps for an extra mana of any colour"
+note = "an Aura on a land: tapping that land for mana adds one more mana of any colour"
 
 ["Fiery Emancipation"]
 types = "E"
@@ -3368,7 +3376,7 @@ note = "protection from a colour in response to targeted removal"
 
 ["Mox Amber"]
 status = "Full"
-note = "mana only while you control a legendary creature or planeswalker"
+note = "mana of a colour among the legendary creatures and planeswalkers you control; none without one, or when they are all colorless"
 
 ["Mox Jasper"]
 status = "Full"
@@ -3663,7 +3671,7 @@ types = "E"
 tags = "rock=2:G"
 dsl = []
 status = "Full"
-note = "the enchanted land taps for an extra GG"
+note = "an Aura on a land: tapping that land for mana adds {G}{G}"
 
 ["Padeem, Consul of Innovation"]
 # --- Tiers 4/5 (urza-yawgmoth): its upkeep draw is hand-written (impls/t45_urza_yawgmoth.rs), not the tag engine
@@ -5569,7 +5577,7 @@ types = "E"
 tags = "rock=1:A"
 dsl = []
 status = "Full"
-note = "the enchanted Forest taps for an extra mana of the chosen colour"
+note = "an Aura on a Forest: a colour is chosen as it enters, and tapping that Forest for mana adds one more of it"
 
 ["Valakut Exploration"]
 types = "E"
@@ -5798,7 +5806,7 @@ types = "E"
 tags = "rock=1:G"
 dsl = []
 status = "Full"
-note = "the enchanted land taps for an extra G"
+note = "an Aura on a land: tapping that land for mana adds {G}; it leaves with the land"
 
 ["Windborn Muse"]
 types = "C"
@@ -11064,3 +11072,35 @@ note = "taps for {B} only: the {T}, sacrifice a Swamp: add {B}{B}{B}{B} ability 
 
 ["Foot Headquarters"]
 paths_ok = "compiled: the enter life gain, the one path (zones::lands_entered fires a land's enter trigger through dsl::fire; Phase 3, land_etb_fx is gone); card code: the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
+
+# --- fix-mana-sources-2026-12-22
+
+["Starting Town"]
+add_tags = ["pain"]
+pool_remove_tags = ["ck"]
+status = "Full"
+note = "enters tapped unless it is your first, second or third turn; {C} free, a mana of any colour costs 1 life (paid, not damage)"
+
+["Tarnished Citadel"]
+add_tags = ["pain"]
+status = "Full"
+note = "{C} free; a mana of any colour deals 3 damage to you (the AI takes only {C} at 3 life or less)"
+
+["Paradise Mantle"]
+dsl = [
+  { type = "static", static = "equip_cost", mana = 1 },
+  { type = "static", static = "equip_mana" },
+]
+status = "Full"
+note = "the equipped creature has {T}: add one mana of any colour (summoning sickness applies); the Mantle itself never taps for mana"
+
+["City of Shadows"]
+tags = "c=C amt=0"
+status = "Full"
+note = "{T}, exile a creature you control: a storage counter; {T}: {C} for each storage counter (impls/t6_lands.rs). The AI gives only a creature worth little, after combat"
+
+
+["Abundant Growth"]
+status = "Full"
+note = "an Aura on a land: that land can tap for one mana of any colour (no extra mana); draws a card as it enters"
+paths_ok = "compiled: the draw as it enters; card code: the Aura's host and its colours (impls/common.rs AURAS, engine/mana.rs)"
