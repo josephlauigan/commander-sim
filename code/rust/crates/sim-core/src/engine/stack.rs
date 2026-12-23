@@ -3904,6 +3904,11 @@ pub fn counter_side_effects(g: &mut Game, q: PlayerId, p: PlayerId, ctr: CardId)
     if name == "Absorb" {
         gain(g, q, 3)?;
     }
+    if name == "Ertai Resurrected" {
+        // "its controller draws a card" (here, not in Ertai's enters ability, so that the look-ahead counts it)
+        crate::glog!(g, "    Ertai Resurrected: {} draws a card", g.player(p).name);
+        draw(g, p, 1, false)?;
+    }
     if name == "Amazing Acrobatics" && !crate::human::is_human(g, q) {
         crate::impls::bulk_blue::acrobatics_tap(g, q)?; // its other mode: tap one or two creatures
     }

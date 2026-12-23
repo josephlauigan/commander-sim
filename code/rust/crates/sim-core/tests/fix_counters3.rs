@@ -295,3 +295,20 @@ fn a_person_is_asked_before_shoal_exiles_a_card_that_counters_nothing() {
         assert!(g.aim_x.is_none() && g.aimed.is_none() && !g.free_counter);
     }
 }
+
+// ================================================================== Ertai's draw, once
+#[test]
+fn an_ai_ertai_counter_draws_the_spells_controller_one_card() {
+    for veil in [false, true] {
+        // (under Veil of Summer it can't be countered: the card is still drawn)
+        let mut g = game();
+        g.active = Some(P1);
+        lands(&mut g, P0, "Underground Sea", 4, false);
+        let c = hand(&mut g, P0, &["Ertai Resurrected"])[0];
+        g.player_mut(P1).veil_turn = veil.then(|| g.turn_stamp());
+        let (id, _) = push(&mut g, P1, "Demonic Tutor", Ctx::default());
+        assert!(stack::cast_counter_spell(&mut g, P0, c, id).unwrap(), "veil: {veil}");
+        assert_eq!(g.player(P1).hand.len(), 1, "veil: {veil}");
+        assert_eq!(countered(&g, id), !veil, "veil: {veil}");
+    }
+}

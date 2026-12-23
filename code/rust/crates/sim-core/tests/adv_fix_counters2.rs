@@ -431,18 +431,19 @@ fn hand_counter_prices_follow_taxes_and_floors() {
 }
 
 #[test]
-#[ignore = "adv: Trinisphere charges a life-paid Misstep 3, not 2, open"]
-fn a_persons_misstep_under_trinisphere_costs_two_and_two_life() {
-    let mut g = game();
-    g.active = Some(P1);
-    perm(&mut g, P1, "Trinisphere");
-    let c = hand(&mut g, P0, &["Mental Misstep"])[0];
-    pool(&mut g, P0, &[('C', 2)]);
-    let (id, _) = push(&mut g, P1, "Brainstorm", Ctx::default());
-    seat(&mut g, P0, vec![]);
-    let why = human::cast_counterspell(&mut g, P0, c).unwrap();
-    assert!(countered(&g, id), "{{2}}{{U/P}}: two mana and 2 life: {why:?}");
-    assert_eq!((g.player(P0).life, pool_total(&g, P0)), (38, 0));
+fn a_persons_misstep_under_trinisphere_costs_three_and_two_life() {
+    // life isn't mana: the Trinisphere minimum is {3}, and the {U/P} paid with life is still 2 life (CR 601.2b, 601.2f)
+    for (mana, want) in [(2, (40, 2, false)), (3, (38, 0, true))] {
+        let mut g = game();
+        g.active = Some(P1);
+        perm(&mut g, P1, "Trinisphere");
+        let c = hand(&mut g, P0, &["Mental Misstep"])[0];
+        pool(&mut g, P0, &[('C', mana)]);
+        let (id, _) = push(&mut g, P1, "Brainstorm", Ctx::default());
+        seat(&mut g, P0, vec![]);
+        let why = human::cast_counterspell(&mut g, P0, c).unwrap();
+        assert_eq!((g.player(P0).life, pool_total(&g, P0), countered(&g, id)), want, "{why:?}");
+    }
 }
 
 #[test]
@@ -1086,7 +1087,6 @@ fn a_person_may_pitch_any_blue_card_to_shoal() {
 }
 
 #[test]
-#[ignore = "adv: the look-ahead leaves out Ertai's draw, open"]
 fn the_look_ahead_counts_the_card_ertai_gives() {
     let mut g = game();
     g.active = Some(P1);

@@ -397,7 +397,8 @@ fn ertai_counter(g: &mut Game, o: PlayerId, m: PermId, id: u32) -> Res {
     let (q, spell, what) = (it.controller, it.kind == StackKind::Spell, it.name.clone());
     let c = g.perm(m).cd;
     match c {
-        Some(c) if spell => resolve_counter(g, o, c, id)?,
+        // (the draw is one of `counter_side_effects`)
+        Some(c) if spell => return resolve_counter(g, o, c, id),
         _ => {
             if let Some(c) = c {
                 g.last_counter = Some(c);
