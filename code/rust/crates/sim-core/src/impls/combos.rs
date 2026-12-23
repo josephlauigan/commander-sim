@@ -678,8 +678,15 @@ fn urza_reservoir(g: &Game, p: PlayerId, pinged: &Takes, line: &[(CardId, &'stat
         .collect();
     // a limit on the number of spells stops the chain: two more after the line's own stand for the rest
     let two = rest.iter().filter(|&&(c, zone)| check::free_cast_ok(g, p, c, zone)).take(2);
+    // and a draw from the emptied library loses the game once it resolves: instants that draw wait on the stack for
+    // the shots, with one other card that draws under them
+    let draws = |c: CardId| {
+        crate::ai::brain::draws_cards(g, c)
+            || matches!(name_of(g, c), "Brainstorm" | "Ponder" | "Preordain" | "Opt" | "Consider" | "Serum Visions")
+    };
+    let slow = rest.iter().filter(|x| draws(x.0) && !g.db.get(x.0).instant).count();
     let before = crate::engine::cast::casts_this_turn(g, p) as i64 + first.len() as i64;
-    let n = rest.len() as i64;
+    let n = (rest.len() - slow.saturating_sub(1)) as i64;
     let gained = n * before + n * (n + 1) / 2;
     let shots: i64 = pinged.who.iter().map(|&q| (i64::from(g.player(q).life) + 49) / 50).sum();
     first.extend(two);
@@ -1973,103 +1980,261 @@ pub(crate) fn draw_finish(g: &Game, p: PlayerId, repeat: Option<(u32, &str)>) ->
     // what attacks: the creatures that can now, and (with haste) the creature cards the loop can put into play
     let here = pl.perms.iter().copied().filter(|&m| check::live(g, m) && g.is_creature(m));
     let attacks = |m: PermId| {
-        // (under Intruder Alarm every creature entering untaps them all)
-        !g.perm(m).noatk && !crate::dsl::has_kw(g, m, "defender") && (repeat.is_some() || !g.perm(m).tapped)
+        // (under Intruder Alarm every creature entering untaps them all; a creature the AI keeps home attacks once it is
+        // pumped, as in combat)
+        !crate::dsl::has_kw(g, m, "defender") && (repeat.is_some() || !g.perm(m).tapped)
     };
-    let new: Vec<CardId> = pl
+    let mut new: Vec<CardId> = pl
         .hand
         .iter()
         .chain(&pl.library)
         .copied()
         .filter(|&c| g.db.get(c).creature && (free(c) || repeat.is_some()))
         .collect();
+    let mut here: Vec<PermId> = here.collect();
+    // Aluren's loop casts a bouncer each round, and the last one's trigger must return a creature p controls: with no
+    // other free creature to cast after it, one of those bouncers ends in the hand
+    if repeat.is_none() {
+        let forced = |c: CardId| match name_of(g, c) {
+            "Shrieking Drake" | "Whitemane Lion" => true,
+            "Man-o'-War" => !g.opps(p).any(|q| g.player(q).perms.iter().any(|&m| g.is_creature(m))),
+            _ => false,
+        };
+        let out: Vec<(PermId, CardId)> =
+            here.iter().filter_map(|&m| g.perm(m).cd.filter(|_| !g.perm(m).token).map(|c| (m, c))).collect();
+        let other = new.iter().any(|&c| !forced(c)) || out.iter().any(|&(_, c)| free(c) && !forced(c));
+        if !other {
+            let held = new.iter().copied().filter(|&c| forced(c)).min_by_key(|&c| g.db.get(c).pow);
+            match held {
+                Some(c) => new.retain(|&x| x != c),
+                None => {
+                    if let Some(&(m, _)) = out.iter().filter(|x| forced(x.1)).min_by_key(|x| g.db.get(x.1).pow) {
+                        here.retain(|&x| x != m);
+                    }
+                }
+            }
+        }
+    }
     let mut takes = check::attacked(g, p, true);
     if finale.is_some() {
-        // +10/+10 and haste, no trample
-        let mut power: Vec<i64> = here
-            .clone()
+        // +10/+10 and haste, no trample of its own
+        let pool: Vec<Attacker> = here
+            .iter()
+            .copied()
             .filter(|&m| attacks(m))
-            .map(|m| i64::from(crate::engine::values::epow(g, m)) + 10)
-            .chain(new.iter().map(|&c| i64::from(g.db.get(c).pow.max(0)) + 10))
+            .map(|m| Attacker::on_board(g, p, m, 10, false))
+            .chain(new.iter().map(|&c| Attacker::card(g, p, c, 10, false)))
             .collect();
-        power.sort_unstable();
-        split_attack(g, p, &mut takes, power, repeat.is_some(), None);
+        split_attack(g, p, &mut takes, pool, repeat.is_some());
     } else {
         // Craterhoof: +X/+X and trample for X creatures; it has haste, the others that came with the loop do not
-        let x = (here.clone().count() + new.len() + usize::from(!hoof.is_some_and(|c| new.contains(&c)))) as i64;
-        let ready: Vec<PermId> = here.clone().filter(|&m| attacks(m) && !g.perm(m).sick).collect();
-        let hoof_pow = hoof.map_or(0, |c| i64::from(g.db.get(c).pow.max(0)));
-        let mut power: Vec<i64> = ready.iter().map(|&m| i64::from(crate::engine::values::epow(g, m)) + x).collect();
-        power.push(hoof_pow + x);
-        power.sort_unstable();
-        let smallest_toughness = ready
-            .iter()
-            .map(|&m| i64::from(crate::engine::values::etgh(g, m)) + x)
-            .chain(std::iter::once(hoof_pow + x))
-            .min()
-            .unwrap_or(x);
-        split_attack(g, p, &mut takes, power, repeat.is_some(), Some(smallest_toughness));
+        let x = (here.len() + new.len() + usize::from(!hoof.is_some_and(|c| new.contains(&c)))) as i64;
+        let ready: Vec<PermId> = here.iter().copied().filter(|&m| attacks(m) && !g.perm(m).sick).collect();
+        let mut pool: Vec<Attacker> = ready.iter().map(|&m| Attacker::on_board(g, p, m, x, true)).collect();
+        pool.extend(hoof.map(|c| Attacker::card(g, p, c, x, true)));
+        split_attack(g, p, &mut takes, pool, repeat.is_some());
     }
     takes
 }
 
-/// keep the opponents one attack by creatures of these powers (ascending) takes out, each creature attacking one of them
-/// and each opposing creature blocking one attacker. Without trample a blocked attacker deals nothing; with it (`trample`:
-/// the smallest toughness among the attackers) a blocker soaks up its own toughness, all of the attacker's damage when
-/// it is protected or kills it first. The defender blocks the biggest attackers.
-fn split_attack(g: &Game, p: PlayerId, takes: &mut Takes, mut pool: Vec<i64>, untaps: bool, trample: Option<i64>) {
-    let soak = |q: PlayerId| {
-        let mut v: Vec<i64> = g
-            .player(q)
+/// a creature as it would attack after the finisher's pump
+pub(crate) struct Attacker {
+    pow: i64,
+    tgh: i64,
+    trample: bool,
+    first: bool,
+    dt: bool,
+    /// on the battlefield now, or a card still to be put there (then whether it flies)
+    on: Option<PermId>,
+    flies: bool,
+}
+
+impl Attacker {
+    pub(crate) fn on_board(g: &Game, p: PlayerId, m: PermId, pump: i64, trample: bool) -> Self {
+        let kw = |k: &str| crate::dsl::has_kw(g, m, k);
+        Attacker {
+            pow: (i64::from(crate::engine::values::epow(g, m)) + pump).max(0),
+            tgh: i64::from(crate::engine::values::etgh(g, m)) + pump,
+            trample: trample
+                || g.player(p).trample
+                || has(g, p, Tag::Uprising)
+                || g.perm(m).cd.is_some_and(|c| g.db.get(c).tag(Tag::Trample))
+                || kw("trample"),
+            first: kw("first strike") || kw("double strike"),
+            dt: g.perm(m).dt,
+            on: Some(m),
+            flies: g.perm(m).fly,
+        }
+    }
+
+    pub(crate) fn card(g: &Game, p: PlayerId, c: CardId, pump: i64, trample: bool) -> Self {
+        let d = g.db.get(c);
+        Attacker {
+            pow: i64::from(d.pow.max(0)) + pump,
+            tgh: i64::from(d.tgh) + pump,
+            trample: trample
+                || g.player(p).trample
+                || has(g, p, Tag::Uprising)
+                || d.tag(Tag::Trample)
+                || d.has_kw("trample"),
+            first: d.has_kw("first strike") || d.has_kw("double strike"),
+            dt: d.has_kw("deathtouch"),
+            on: None,
+            flies: d.has_kw("flying"),
+        }
+    }
+}
+
+/// the most damage (and lifelink life) q's blockers can take off these attackers, one blocker to an attacker as the
+/// engine's combat has it: `worth[b][a]` is what blocker b takes off attacker a. Exact while the smaller side is at most
+/// 14; beyond that an upper bound, so that no win is claimed that a block stops.
+fn best_blocks(worth: &[Vec<i64>], attackers: usize) -> i64 {
+    let blockers = worth.len();
+    if blockers == 0 || attackers == 0 {
+        return 0;
+    }
+    if attackers.min(blockers) > 14 {
+        let by_blocker: i64 = worth.iter().map(|w| w.iter().copied().max().unwrap_or(0)).sum();
+        let by_attacker: i64 = (0..attackers).map(|a| worth.iter().map(|w| w[a]).max().unwrap_or(0)).sum();
+        return by_blocker.min(by_attacker);
+    }
+    // the smaller side as the set already matched
+    let swap = blockers < attackers;
+    let (bits, rows) = if swap { (blockers, attackers) } else { (attackers, blockers) };
+    let at = |row: usize, bit: usize| if swap { worth[bit][row] } else { worth[row][bit] };
+    let mut best = vec![0i64; 1 << bits];
+    for row in 0..rows {
+        for set in (0..1usize << bits).rev() {
+            for bit in 0..bits {
+                if set & 1 << bit != 0 {
+                    best[set] = best[set].max(best[set ^ 1 << bit] + at(row, bit));
+                }
+            }
+        }
+    }
+    best.into_iter().max().unwrap_or(0)
+}
+
+/// keep the opponents one attack by `pool` takes out, each creature attacking one of them. An attacker without trample
+/// that is blocked deals nothing; with it the blocker takes its own toughness (1 from deathtouch, whatever protects it:
+/// CR 702.19b), all of the damage when its first strike kills the attacker first. A blocker with lifelink gains its
+/// controller what it deals (CR 702.15). The defender blocks as well as it can.
+pub(crate) fn split_attack(g: &Game, p: PlayerId, takes: &mut Takes, mut pool: Vec<Attacker>, untaps: bool) {
+    pool.sort_by_key(|a| std::cmp::Reverse(a.pow));
+    let walls = |q: PlayerId| -> Vec<PermId> {
+        g.player(q)
             .perms
             .iter()
             .copied()
             .filter(|&m| g.is_creature(m) && !g.perm(m).phased && (untaps || !g.perm(m).tapped))
-            .map(|m| match trample {
-                None => i64::MAX,
-                Some(low) => {
-                    let kills_first = crate::dsl::has_kw(g, m, "first strike")
-                        && (g.perm(m).dt || i64::from(crate::engine::values::epow(g, m)) >= low);
-                    if kills_first || !crate::engine::values::prot_colors(g, m).is_empty() {
-                        i64::MAX
-                    } else {
-                        i64::from(crate::engine::values::etgh(g, m).max(0))
-                    }
-                }
-            })
-            .collect();
-        v.sort_unstable_by(|a, b| b.cmp(a));
-        v
+            .collect()
     };
-    let mut order: Vec<(i64, PlayerId, Vec<i64>)> = takes
+    let stops = |q: PlayerId, b: PermId, a: &Attacker| -> i64 {
+        let can = match a.on {
+            Some(m) => crate::engine::combat::can_block(g, b, m),
+            None => {
+                !a.flies
+                    || g.perm(b).fly
+                    || crate::dsl::has_kw(g, b, "flying")
+                    || crate::dsl::has_kw(g, b, "reach")
+                    || g.perm(b).cd.is_some_and(|c| g.db.get(c).tag(Tag::Reach))
+            }
+        };
+        if !can {
+            return 0;
+        }
+        let power = i64::from(crate::engine::values::epow(g, b).max(0));
+        let toughness = i64::from(crate::engine::values::etgh(g, b).max(0));
+        let first = !a.first
+            && (crate::dsl::has_kw(g, b, "first strike") || crate::dsl::has_kw(g, b, "double strike"))
+            && (g.perm(b).dt && power > 0 || power >= a.tgh);
+        let soak =
+            if !a.trample || first { a.pow } else { a.pow.min(if a.dt { toughness.min(1) } else { toughness }) };
+        let gain = crate::engine::life::has_lifelink(g, b) && check::can_gain(g, q);
+        soak + if gain { power } else { 0 }
+    };
+    let mut order: Vec<(i64, PlayerId, Vec<PermId>)> = takes
         .who
         .iter()
         .map(|&q| {
-            let s = soak(q);
-            let wall = s.iter().fold(0i64, |a, &b| a.saturating_add(b.min(1000)));
-            (wall.saturating_add(i64::from(g.player(q).life)), q, s)
+            let w = walls(q);
+            let size: i64 = w.iter().map(|&b| i64::from(crate::engine::values::etgh(g, b).clamp(0, 1000))).sum();
+            (size.saturating_add(i64::from(g.player(q).life)), q, w)
         })
         .collect();
     order.sort_by_key(|x| (x.0, x.1.0));
-    let mut out = vec![];
-    for (_, q, soak) in order {
-        // attackers from the biggest down until what gets past the blockers is enough
-        let need = i64::from(g.player(q).life);
-        let (mut through, mut used) = (0i64, 0);
-        for (i, &power) in pool.iter().rev().enumerate() {
-            through += power - soak.get(i).map_or(0, |&s| s.min(power));
-            used = i + 1;
-            if through >= need {
-                break;
+    let worth: Vec<Vec<Vec<i64>>> = order
+        .iter()
+        .map(|(_, q, walls)| walls.iter().map(|&b| pool.iter().map(|a| stops(*q, b, a)).collect()).collect())
+        .collect();
+    // these attackers (indices into the pool) kill the k-th opponent through its best blocks
+    let kills = |k: usize, sent: &[usize]| {
+        let w: Vec<Vec<i64>> = worth[k].iter().map(|w| sent.iter().map(|&a| w[a]).collect()).collect();
+        sent.iter().map(|&a| pool[a].pow).sum::<i64>() - best_blocks(&w, sent.len())
+            >= i64::from(g.player(order[k].1).life)
+    };
+    let dead = if pool.len() <= 12 {
+        most_killed(order.len(), pool.len(), &kills)
+    } else {
+        // too many to try every split: the weakest opponent first, the biggest attackers or first those it has
+        // nothing to block with
+        let mut left: Vec<usize> = (0..pool.len()).collect();
+        let mut dead = vec![];
+        for (k, w) in worth.iter().enumerate() {
+            let mut evading = left.clone();
+            evading.sort_by_key(|&a| w.iter().any(|w| w[a] > 0));
+            let used = [&left, &evading]
+                .into_iter()
+                .filter_map(|o| (1..=o.len()).find(|&n| kills(k, &o[..n])).map(|n| o[..n].to_vec()))
+                .min_by_key(Vec::len);
+            if let Some(used) = used {
+                left.retain(|a| !used.contains(a));
+                dead.push(k);
             }
         }
-        if through >= need && used > 0 {
-            pool.truncate(pool.len() - used);
-            out.push(q);
-        }
-    }
+        dead
+    };
+    let out: Vec<PlayerId> = dead.into_iter().map(|k| order[k].1).collect();
     takes.who.retain(|q| out.contains(q));
     let _ = p;
+}
+
+/// the most of `opps` opponents that disjoint groups of `n` attackers kill, the earlier ones first among equals
+fn most_killed(opps: usize, n: usize, kills: &dyn Fn(usize, &[usize]) -> bool) -> Vec<usize> {
+    let table: Vec<Vec<bool>> = (0..opps)
+        .map(|k| {
+            (0..1usize << n)
+                .map(|m| m != 0 && kills(k, &(0..n).filter(|&a| m & 1 << a != 0).collect::<Vec<_>>()))
+                .collect()
+        })
+        .collect();
+    let mut groups: Vec<Vec<usize>> =
+        (0..1usize << opps).map(|s| (0..opps).filter(|&k| s & 1 << k != 0).collect()).collect();
+    groups.sort_by_key(|g| (std::cmp::Reverse(g.len()), g.clone()));
+    let all = (1usize << n) - 1;
+    groups
+        .into_iter()
+        .find(|group| {
+            // the sets of attackers that can have been sent once each of these opponents is dead
+            let mut sent = vec![false; all + 1];
+            sent[0] = true;
+            for &k in group {
+                let mut next = vec![false; all + 1];
+                for used in (0..=all).filter(|&u| sent[u]) {
+                    let free = all & !used;
+                    let mut m = free;
+                    while m != 0 {
+                        if table[k][m] {
+                            next[used | m] = true;
+                        }
+                        m = (m - 1) & free;
+                    }
+                }
+                sent = next;
+            }
+            sent.contains(&true)
+        })
+        .unwrap_or_default()
 }
 
 /// the Aluren loop: free casts only

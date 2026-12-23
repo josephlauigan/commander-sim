@@ -211,27 +211,31 @@ fn finale_combat(g: &Game, p: PlayerId) -> bool {
     !finale_takes(g, p).is_empty()
 }
 
-/// Finale of Devastation with a large X: one hasty attack with every creature, on each opponent with no untapped
-/// creature, as long as there is an attacker for each
+/// Finale of Devastation with a large X: one hasty attack with every creature, the one it finds among them, against
+/// each opponent's best blocks
 fn finale_takes(g: &Game, p: PlayerId) -> Takes {
-    let attackers = g
+    // (X is all the colourless mana the loop makes)
+    const PUMP: i64 = 1000;
+    let mut pool: Vec<combos::Attacker> = g
         .player(p)
         .perms
         .iter()
         .copied()
         .filter(|&m| {
-            let x = g.perm(m);
-            live(g, m) && g.is_creature(m) && !x.tapped && !x.noatk && !crate::dsl::has_kw(g, m, "defender")
+            live(g, m) && g.is_creature(m) && !g.perm(m).tapped && !crate::dsl::has_kw(g, m, "defender")
         })
-        .count();
+        .map(|m| combos::Attacker::on_board(g, p, m, PUMP, false))
+        .collect();
+    if check::search_ok(g, p) {
+        let found = g.player(p).library.iter().chain(&g.player(p).gy).copied().filter(|&c| {
+            let d = g.db.get(c);
+            d.creature && !d.has_kw("defender")
+        });
+        let best = found.max_by_key(|&c| (g.db.get(c).has_kw("flying"), g.db.get(c).pow));
+        pool.extend(best.map(|c| combos::Attacker::card(g, p, c, PUMP, false)));
+    }
     let mut takes = check::attacked(g, p, true);
-    takes
-        .who
-        .retain(|&q| !g.player(q).perms.iter().copied().any(|m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped));
-    let fetched = usize::from(
-        check::search_ok(g, p) && g.player(p).library.iter().chain(&g.player(p).gy).any(|&c| g.db.get(c).creature),
-    );
-    takes.who.truncate(attackers + fetched);
+    combos::split_attack(g, p, &mut takes, pool, false);
     takes
 }
 
