@@ -193,7 +193,6 @@ fn image_of(g: &mut Game, p: PlayerId, target: &str) -> PermId {
 // ================================================================== the AI's choices
 /// 704.5j: a token copy of its own commander goes to the legend rule at once
 #[test]
-#[ignore = "adv: the AI flashes in a copy of its own legend, which the legend rule takes, open"]
 fn the_ai_does_not_flash_photography_its_own_commander_at_instant_speed() {
     let mut g = game();
     commander(&mut g, P0, "Sheoldred, the Apocalypse");
@@ -232,7 +231,6 @@ fn an_ais_heat_shimmer_on_a_phantasmal_image_sacrifices_it() {
 // ================================================================== lands
 /// Flash Photography on one's own Gaea's Cradle: two legendary lands of one name (704.5j)
 #[test]
-#[ignore = "adv: the legend rule skips token lands, open"]
 fn a_token_copy_of_a_legendary_land_meets_the_legend_rule() {
     let mut g = game();
     let l = lands(&mut g, P0, "Gaea's Cradle", 1, false)[0];
@@ -606,7 +604,6 @@ fn kiki_jikis_copy_of_a_mockingbird_is_a_bird() {
 
 // ================================================================== what entered this turn
 #[test]
-#[ignore = "adv: an amassed Army is not recorded as entered, open"]
 fn protege_can_choose_an_army_made_this_turn() {
     let mut g = game();
     zones::amass(&mut g, P1, 6).unwrap();

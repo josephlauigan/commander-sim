@@ -733,8 +733,10 @@ fn photo_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     }
     let mine: Vec<PermId> = g.player(p).perms.clone();
     let cands: Vec<PermId> = mine.into_iter().filter(|&x| copyable(g, p, x, Kind::Permanent)).collect();
-    let Some(b) = max_by(&cands, |x| copy_value(g, p, x)) else { return Ok(vec![]) };
-    let v = copy_value(g, p, b);
+    // the copy stays: what it gains (a second legend of a name the AI has goes at once, so only its entering counts)
+    let worth = |x: PermId| token_value(g, p, x, true);
+    let Some(b) = max_by(&cands, |x| worth(x)) else { return Ok(vec![]) };
+    let v = worth(b);
     if v < 4.0 {
         return Ok(vec![]);
     }

@@ -2982,7 +2982,14 @@ fn protege_copy(g: &mut Game, p: PlayerId, _c: CardId) -> Option<crate::state::C
     let st = g.turn_stamp();
     let entered: Vec<PermId> = copy_targets(g, Kind::Permanent)
         .into_iter()
-        .filter(|&x| g.entered.iter().chain(&g.lands_in).any(|e| e.0 == st && e.1 == x))
+        .filter(|&x| {
+            // (the creature standing in for an animated land is the land: it entered when the land did)
+            let land = match g.perm(x).data.get(DataKey::Land) {
+                Some(&Val::Land(l)) => l,
+                _ => x,
+            };
+            g.entered.iter().chain(&g.lands_in).any(|e| e.0 == st && (e.1 == x || e.1 == land))
+        })
         .collect();
     let own = crate::state::CopyExc::default();
     let value = |x: PermId| enter_copy_value(g, p, x, &own);

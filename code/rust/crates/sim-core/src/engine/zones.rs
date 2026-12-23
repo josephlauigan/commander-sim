@@ -366,6 +366,7 @@ pub fn amass(g: &mut Game, p: PlayerId, n: i32) -> Res {
                 x.plus += 1;
             }
             g.player_mut(p).perms.push(a);
+            g.note_entered(a);
             repl::put_plus(g, a, n); // before anything checks state: the 0/0 gets its counters in the same action
             cardcode::kindred_enter(g, p, a)?; // Kindred Discovery: an Orc Army entered
             permanent_tokens_created(g, p, 1)?; // Mirkwood Bats: the Army is a token created

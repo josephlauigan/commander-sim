@@ -220,6 +220,7 @@ pub fn empower(g: &mut Game, p: PlayerId, n: i32) {
             x.born = born;
             x.on_bf = true;
             g.player_mut(p).perms.push(j);
+            g.note_entered(j);
             g.hooks.push(j);
             g.bf_ver += 1;
             crate::glog!(g, "    {} creates a Jace planeswalker token", pname(g, p));

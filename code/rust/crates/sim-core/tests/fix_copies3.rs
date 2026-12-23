@@ -225,3 +225,19 @@ fn a_token_copy_of_a_card_is_doubled_once() {
     sim_core::impls::arzakon::lotus_token(&mut g, P0, PermId(0)).unwrap();
     assert_eq!(all_perms(&g, P0).into_iter().filter(|&t| g.perm(t).token).count(), 2);
 }
+
+// ================================================================== what entered this turn
+#[test]
+fn an_empowered_jace_and_an_animated_land_entered_this_turn() {
+    let mut g = game();
+    sim_core::impls::alela::empower(&mut g, P1, 1);
+    let jace = sim_core::impls::alela::jace_token(&g, P1).unwrap();
+    assert!(g.entered.iter().any(|e| e.1 == jace));
+    let land = hand(&mut g, P1, &["Darksteel Citadel"])[0];
+    sim_core::engine::turn::play_land_card(&mut g, P1, land, "plays").unwrap();
+    let l = *g.player(P1).lands.last().unwrap();
+    let stand_in = sim_core::impls::lands::animate(&mut g, P1, l, 3, 3, &[], false);
+    person(&mut g, "Citadel");
+    let c = cast_hand(&mut g, P0, "Sakashima's Protege");
+    assert_eq!(face(&g, the(&g, P0, c)), "Darksteel Citadel", "{:?}", g.perm(stand_in).name);
+}
