@@ -690,7 +690,7 @@ fn wrath_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
 
 // ------------------------------------------------------------------ Sorin, Imperious Bloodlord
 /// +1's target: the creature of p's that will use deathtouch and lifelink best (a Vampire, the biggest attacker)
-fn sorin_plus_pick(g: &Game, p: PlayerId) -> Option<PermId> {
+pub(crate) fn sorin_plus_pick(g: &Game, p: PlayerId) -> Option<PermId> {
     let cs: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
     max_by(&cs, |m| epow(g, m) as f64 + if vampire(g, m) { 2.0 } else { 0.0 })
 }
@@ -702,7 +702,8 @@ fn sorin_plus_v(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 
 /// +1: target creature you control gains deathtouch and lifelink until end of turn; a Vampire gets a +1/+1 counter
 fn sorin_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    let Some(t) = sorin_plus_pick(g, p) else { return Ok(()) };
+    let pick = |g: &Game| sorin_plus_pick(g, p).into_iter().collect();
+    let Some(&t) = super::common::aimed_perms(g, p, pick).first() else { return Ok(()) };
     eot_kw(g, t, "deathtouch");
     eot_kw(g, t, "lifelink");
     if vampire(g, t) {

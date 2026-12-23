@@ -13,7 +13,7 @@ use crate::engine::life::{gain, lose_life, prevents_damage};
 use crate::engine::mana::{can_pay, can_pay_phyrexian, can_pay_spell, cost_of, pay, pay_phyrexian, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, trigger_window};
+use crate::engine::stack::{ability_window, may_target_window, trigger_window};
 use crate::engine::turn::{crack_fetch, remove_land};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{epow, etgh, has_type, pval, threat, untargetable};
@@ -23,7 +23,7 @@ use crate::engine::zones::{
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Assign, Call, Event, Opt, Registry, Src};
-use crate::human::{cards, choices, human_of};
+use crate::human::{choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{Ctx, DataKey, Game, PermData, Val};
 use crate::sym::{Sym, intern};
@@ -320,27 +320,6 @@ pub fn flicker_worth(g: &Game, p: PlayerId, m: PermId) -> f64 {
     blink_value(g, p, m) as f64
 }
 
-/// A person's "you may exile target creature (or artifact) you control, then return it" (Conjurer's Closet,
-/// Teleportation Circle, Soulherder): any of their creatures (and, for the Circle, artifacts), or none.
-fn human_flicker(g: &mut Game, src: PermId, p: PlayerId, other: bool, rocks: bool) -> Res {
-    let cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&m| {
-            (m != src || !other)
-                && !g.perm(m).phased
-                && (g.is_creature(m) || (rocks && crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)))
-                && !crate::engine::values::protected_from(g, m, crate::engine::values::colors_of(g, src)) // targeted
-        })
-        .collect();
-    if cands.is_empty() || !trigger_window(g, p, Some(src), "blink a creature", None)? {
-        return Ok(());
-    }
-    flicker_choice(g, src, p, cands)
-}
-
 /// the person picks what to flicker from `cands` (or nothing) and it is blinked (a token is exiled for good)
 pub(crate) fn flicker_choice(g: &mut Game, src: PermId, p: PlayerId, mut cands: Vec<PermId>) -> Res {
     cands.retain(|&m| on(g, p, m));
@@ -365,52 +344,66 @@ pub fn end_step_flicker(g: &mut Game, src: PermId, p: PlayerId, other: bool, roc
         return Ok(());
     }
     let sname = cname(g, src).to_string();
-    if crate::human::is_human(g, p) {
-        return human_flicker(g, src, p, other, rocks);
-    }
-    stat(g, p, &format!("flicker_chance {sname}"));
-    let mut cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&m| {
-            (m != src || !other)
-                && g.is_creature(m)
-                && flicker_worth(g, p, m) > 0.0
-                && !crate::engine::values::protected_from(g, m, crate::engine::values::colors_of(g, src)) // targeted
-        })
-        .collect();
-    if cands.is_empty() && rocks {
-        cands = g
-            .player(p)
+    let human = crate::human::is_human(g, p);
+    // every legal target (the Circle's also an artifact)
+    let all = |g: &Game| -> Vec<PermId> {
+        g.player(p)
             .perms
             .iter()
             .copied()
             .filter(|&m| {
-                let x = g.perm(m);
                 (m != src || !other)
-                    && x.tapped
-                    && !x.token
-                    && x.cd.is_some_and(|c| g.db.get(c).tag(Tag::Rock))
-                    && !g.is_creature(m)
-                    && x.orig == p
+                    && !g.perm(m).phased
+                    && (g.is_creature(m) || (rocks && crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)))
                     && !crate::engine::values::protected_from(g, m, crate::engine::values::colors_of(g, src))
             })
-            .collect();
+            .collect()
+    };
+    // the AI's: a creature worth blinking, else (the Circle) a tapped mana rock
+    let worth = |g: &Game| -> Vec<PermId> {
+        let creatures: Vec<PermId> =
+            all(g).into_iter().filter(|&m| g.is_creature(m) && flicker_worth(g, p, m) > 0.0).collect();
+        if !creatures.is_empty() || !rocks {
+            return creatures;
+        }
+        all(g)
+            .into_iter()
+            .filter(|&m| {
+                let x = g.perm(m);
+                !x.token
+                    && x.tapped
+                    && x.cd.is_some_and(|c| {
+                        let d = g.db.get(c);
+                        d.tags.str(Tag::Rock).is_some() && !d.land
+                    })
+            })
+            .collect()
+    };
+    let cands = |g: &Game| all(g).into_iter().map(Tgt::Perm).collect::<Vec<_>>();
+    let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+    let label = format!("{sname}: exile one of your permanents, then return it?");
+    let slot = Slot::one(&label, &cands, &legal);
+    let ai = |g: &Game| {
+        let cs = worth(g);
+        let best = max_by(&cs, |m| if g.is_creature(m) { flicker_worth(g, p, m) } else { pval(g, m) });
+        Some(best.map_or_else(TrigChoice::none, |m| TrigChoice::of(Tgt::Perm(m))))
+    };
+    let mut what = "blink a creature";
+    if !human {
+        stat(g, p, &format!("flicker_chance {sname}"));
+        let cs = worth(g);
+        let Some(&first) = cs.first() else { return Ok(()) };
+        if !g.is_creature(first) {
+            what = "blink a mana rock";
+        }
     }
-    if cands.is_empty() {
-        return Ok(());
+    let may = format!("{sname}: exile it, then return it?");
+    let spec = Spec::single(&slot);
+    let Some(ch) = may_target_window(g, p, Some(src), what, None, &spec, &ai, &may)? else { return Ok(()) };
+    let Some(m) = ch.perm(0).filter(|&m| on(g, p, m)) else { return Ok(()) };
+    if human {
+        return crate::human::cards::blink(g, p, m);
     }
-    let what = if g.is_creature(cands[0]) { "blink a creature" } else { "blink a mana rock" };
-    if !trigger_window(g, p, Some(src), what, None)? {
-        return Ok(());
-    }
-    cands.retain(|&m| on(g, p, m));
-    if cands.is_empty() {
-        return Ok(());
-    }
-    let m = max_by(&cands, |m| if g.is_creature(m) { flicker_worth(g, p, m) } else { pval(g, m) }).unwrap();
     stat(g, p, &format!("flicker {sname}"));
     stat(g, p, &format!("flicker {sname} -> {}", g.perm(m).name));
     blink(g, p, m)?;
@@ -714,40 +707,33 @@ fn terror_tokens(g: &mut Game, src: Src, p: PlayerId, toks: &[PermId]) -> Res {
 
 // Dragon tokens enter through TokensEnter, rather than Etb (Lathliss and Utvara included).
 fn valkas_tokens(g: &mut Game, src: Src, p: PlayerId, toks: &[PermId]) -> Res {
-    for &t in toks {
-        if p == owner(g, src) && g.perm(src).on_bf && g.perm(t).on_bf {
-            valkas(g, src, p, t)?;
-            crate::engine::life::check_state(g)?;
-            if g.over {
-                break;
-            } // separate token triggers resolve with state-based actions between them
-        }
+    if p != owner(g, src) || !g.perm(src).on_bf {
+        return Ok(());
     }
-    Ok(())
+    crate::engine::hooks::queue_etb_per_token(g, src, p, toks)
 }
 
 fn tempest_tokens(g: &mut Game, src: Src, p: PlayerId, toks: &[PermId]) -> Res {
-    for &t in toks {
-        if p == owner(g, src) && g.perm(src).on_bf && g.perm(t).on_bf {
-            tempest(g, src, p, t)?;
-            crate::engine::life::check_state(g)?;
-            if g.over {
-                break;
-            } // separate token triggers resolve with state-based actions between them
-        }
+    if p != owner(g, src) || !g.perm(src).on_bf {
+        return Ok(());
     }
-    Ok(())
+    crate::engine::hooks::queue_etb_per_token(g, src, p, toks)
 }
 
 /// Dragon ETB damage; firebreathing not used
 fn valkas(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let o = owner(g, src);
-    if owner(g, m) == o
-        && (m == src || has_type(g, m, "dragon"))
-        && trigger_window(g, o, Some(src), "damage to any target per Dragon", Some(5.0))?
-    {
-        let n = count_type(g, o, "dragon", false);
-        best_target_any_by(g, o, n, Some(m))?; // "it deals X damage": the Dragon that entered is the source
+    if owner(g, m) != o || !(m == src || has_type(g, m, "dragon")) {
+        return Ok(());
+    }
+    // "it deals X damage": the Dragon that entered is the source; X is counted as it resolves
+    let n = |g: &Game| count_type(g, o, "dragon", false);
+    let label = "Scourge of Valkas: damage to which target?";
+    let what = "damage to any target per Dragon";
+    let ch = any_target_window(g, o, Some(src), Some(m), what, Some(5.0), label, &n, true)?;
+    if let Some(ch) = ch {
+        let x = n(g);
+        any_target_apply(g, o, &ch, x, Some(m))?;
     }
     Ok(())
 }
@@ -763,15 +749,23 @@ fn tempest(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if !(fly || drag) {
         return Ok(());
     }
-    if !trigger_window(g, o, Some(src), "haste / damage per Dragon", Some(4.0))? {
+    if !drag {
+        if trigger_window(g, o, Some(src), "haste", Some(4.0))? {
+            g.perm_mut(m).sick = false;
+        }
         return Ok(());
     }
+    // "it deals X damage": the Dragon that entered is the source; X is counted as it resolves
+    let n = |g: &Game| count_type(g, o, "dragon", false);
+    let label = "Dragon Tempest: damage to which target?";
+    let what = "haste / damage per Dragon";
+    let ch = any_target_window(g, o, Some(src), Some(m), what, Some(4.0), label, &n, true)?;
     if fly {
         g.perm_mut(m).sick = false;
     }
-    if drag {
-        let n = count_type(g, o, "dragon", false);
-        best_target_any_by(g, o, n, Some(m))?; // "it deals X damage": the Dragon that entered is the source
+    if let Some(ch) = ch {
+        let x = n(g);
+        any_target_apply(g, o, &ch, x, Some(m))?;
     }
     Ok(())
 }
@@ -1612,36 +1606,64 @@ fn leap_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 
 /// sacrifice a creature: the two best creature cards return tapped
 fn victimize(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
-    // taken (Commandeer): the caster's choices are not p's; a person makes their own (`victimize_taken`)
+    // the targets were chosen as it was cast, or by the player who took or copied it (`redirect::own_gy_targets`);
+    // the creature to sacrifice is chosen here, as it resolves
+    let person = crate::human::is_human(g, p);
     let taken = ctx.owner.is_some_and(|o| o != p);
-    if crate::human::is_human(g, p) && taken {
+    if ctx.rean_src == Some(p) || (person && !taken) {
+        victimize_chosen(g, p, &ctx.cards)?;
+        return Ok("gy");
+    }
+    // (taken with no choice made: the caster's targets are not p's)
+    if person {
         victimize_taken(g, p)?;
         return Ok("gy");
     }
-    if crate::human::is_human(g, p) {
-        // the sacrifice was paid as it was cast and the two cards chosen then
-        for &x in &ctx.cards {
-            if remove_card(&mut g.player_mut(p).gy, x) {
-                let m = enter(g, p, x, Enter::default())?;
-                g.perm_mut(m).tapped = true;
-            }
-        }
-        return Ok("gy");
+    let mut cs: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&x| g.db.get(x).creature).collect();
+    if cs.is_empty() {
+        return Ok("gy"); // no legal target: nothing happens
     }
     let fod: Vec<PermId> =
         g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).is_cmd).collect();
     let Some(f) = min_by(&fod, |m| pval(g, m)) else { return Ok("gy") };
     die(g, f, "sac")?;
-    let mut cs: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&x| g.db.get(x).creature).collect();
     let key = |x: CardId| -(bomb_or_pow(g, x) as f64 + g.db.get(x).cmc as f64 * 0.1);
     cs.sort_by(|a, b| key(*a).partial_cmp(&key(*b)).unwrap_or(std::cmp::Ordering::Equal));
     cs.truncate(2);
+    cs.retain(|x| g.player(p).gy.contains(x)); // (the sacrifice may have moved one)
     for x in cs {
         remove_card(&mut g.player_mut(p).gy, x);
         let m = enter(g, p, x, Enter::default())?;
         g.perm_mut(m).tapped = true;
     }
     Ok("gy")
+}
+
+/// Victimize with its targets chosen: sacrifice a creature; if you do, the chosen cards still in your graveyard return
+/// tapped. With none still there the spell does nothing (CR 608.2b)
+fn victimize_chosen(g: &mut Game, p: PlayerId, targets: &[CardId]) -> Res {
+    let legal: Vec<CardId> =
+        targets.iter().copied().filter(|x| g.player(p).gy.contains(x) && g.db.get(*x).creature).collect();
+    let fodder: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m)).collect();
+    if legal.is_empty() || fodder.is_empty() {
+        return Ok(());
+    }
+    let pick = if crate::human::is_human(g, p) {
+        let labels: Vec<String> = fodder.iter().map(|&m| g.perm(m).name.to_string()).collect();
+        let prompt = "Victimize: sacrifice which creature?";
+        crate::human::choices::choose(g, p, "target", prompt, &labels, None, None)?.map(|i| fodder[i])
+    } else {
+        min_by(&fodder, |m| pval(g, m) + if g.perm(m).is_cmd { 1000.0 } else { 0.0 })
+    };
+    let Some(f) = pick else { return Ok(()) };
+    die(g, f, "sac")?;
+    for x in legal {
+        if remove_card(&mut g.player_mut(p).gy, x) {
+            let m = enter(g, p, x, Enter::default())?;
+            g.perm_mut(m).tapped = true;
+        }
+    }
+    Ok(())
 }
 
 /// a person who took Victimize: new targets in their own graveyard, then the creature to sacrifice (part of the
@@ -1725,13 +1747,16 @@ fn starfield(g: &mut Game, src: Src, p: PlayerId) -> Res {
         return Ok(());
     }
     let ok = |g: &Game, c: CardId| g.db.get(c).types.has(Types::ENCHANTMENT) && !card_sub(g, c, "aura");
-    if !g.player(p).gy.iter().any(|&c| ok(g, c))
-        || !trigger_window(g, p, Some(src), "return an enchantment from your graveyard", Some(4.0))?
-    {
-        return Ok(());
-    }
-    let es: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&c| ok(g, c)).collect();
-    if let Some(c) = max_by(&es, |c| card_worth(g, p, c, false)) {
+    let found = |g: &Game| -> Vec<CardId> { g.player(p).gy.iter().copied().filter(|&c| ok(g, c)).collect() };
+    let cands = |g: &Game| found(g).into_iter().map(|c| Tgt::Card(c, p)).collect::<Vec<_>>();
+    let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+    let slot = Slot::one("Starfield of Nyx: return which enchantment card from your graveyard?", &cands, &legal);
+    let ai = |g: &Game| max_by(&found(g), |c| card_worth(g, p, c, false)).map(|c| TrigChoice::of(Tgt::Card(c, p)));
+    let what = "return an enchantment from your graveyard";
+    let may = "Starfield of Nyx: return it to the battlefield?";
+    let spec = Spec::single(&slot);
+    let Some(ch) = may_target_window(g, p, Some(src), what, Some(4.0), &spec, &ai, may)? else { return Ok(()) };
+    if let Some(c) = ch.card(0) {
         remove_card(&mut g.player_mut(p).gy, c);
         enter(g, p, c, Enter::default())?;
     }
@@ -1915,28 +1940,25 @@ fn resto_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
             return Ok(());
         }
     }
-    if !trigger_window(g, o, Some(src), "blink a non-Angel creature", Some(4.0))? {
-        return Ok(());
-    }
-    let cands: Vec<PermId> = g.player(o).perms.iter().copied().filter(|&x| ok(g, x)).collect();
-    if cands.is_empty() {
-        return Ok(());
-    }
-    let mut t = g.resto_target;
-    if human_of(g, o).is_some() {
-        t = cards::pick_perm(
-            g,
-            o,
-            "target",
-            "Restoration Angel enters: exile and return which non-Angel creature of yours?",
-            &cands,
-            Some("none"),
-        )?;
-    } else if t.is_none_or(|t| !cands.contains(&t)) {
-        let best = max_by(&cands, |x| flicker_worth(g, o, x));
-        t = best.filter(|&b| flicker_worth(g, o, b) >= 3.0);
-    }
-    if let Some(t) = t
+    let cands =
+        |g: &Game| -> Vec<Tgt> { g.player(o).perms.iter().copied().filter(|&x| ok(g, x)).map(Tgt::Perm).collect() };
+    let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+    let slot =
+        Slot::one("Restoration Angel enters: exile and return which non-Angel creature of yours?", &cands, &legal);
+    // the creature it was flashed in for, else the best blink worth having
+    let meant = g.resto_target;
+    let ai = |g: &Game| {
+        let mine: Vec<PermId> = g.player(o).perms.iter().copied().filter(|&x| ok(g, x)).collect();
+        let best = max_by(&mine, |x| flicker_worth(g, o, x)).filter(|&b| flicker_worth(g, o, b) >= 3.0);
+        Some(
+            meant.filter(|t| mine.contains(t)).or(best).map_or_else(TrigChoice::none, |t| TrigChoice::of(Tgt::Perm(t))),
+        )
+    };
+    let spec = Spec::single(&slot);
+    let may = "Restoration Angel: exile it, then return it?";
+    let what = "blink a non-Angel creature";
+    let Some(ch) = may_target_window(g, o, Some(src), what, Some(4.0), &spec, &ai, may)? else { return Ok(()) };
+    if let Some(t) = ch.perm(0)
         && on(g, o, t)
     {
         stat(g, o, "flicker Restoration Angel");

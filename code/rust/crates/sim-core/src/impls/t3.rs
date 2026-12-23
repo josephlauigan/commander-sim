@@ -11,6 +11,7 @@ use super::common::{WalkerAb, best_opp_creature, best_opp_nonland, death_value, 
 use super::partials::{at_once, eot_kw, first_max, name_of, remove_card};
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{castable, discard_worst};
+use crate::engine::choice::Tgt;
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, total_mana_spell};
@@ -130,8 +131,18 @@ pub(crate) fn best_target_any(g: &mut Game, p: PlayerId, n: i32) -> Res {
     if human_of(g, p).is_some() {
         return choices::deal_damage_batched(g, p, n, "Damage", "triggers");
     }
+    match best_any_pick(g, p, n) {
+        Some(t) => hit_any(g, p, t, n),
+        None => Ok(()),
+    }
+}
+
+/// the AI's "n damage to any target": an opponent it kills, else the best creature of theirs it kills, else the most
+/// threatening opponent
+pub(crate) fn best_any_pick(g: &Game, p: PlayerId, n: i32) -> Option<Tgt> {
+    let opps: Vec<PlayerId> = g.opps(p).collect();
     if let Some(&q) = opps.iter().find(|&&q| g.player(q).life <= n) {
-        return lose_life(g, q, n, Some(p), "triggers", None);
+        return Some(Tgt::Player(q));
     }
     let tg: Vec<PermId> = opps
         .iter()
@@ -139,12 +150,38 @@ pub(crate) fn best_target_any(g: &mut Game, p: PlayerId, n: i32) -> Res {
         .filter(|&m| g.is_creature(m) && !untargetable(g, m) && etgh(g, m) <= n)
         .collect();
     match max_by(&tg, |m| pval(g, m)) {
-        Some(best) if pval(g, best) >= 3.0 => apply_removal(g, Some(p), best, &format!("dmg{n}"), None),
-        _ => {
-            let q = max_by(&opps, |q| threat(g, p, q)).unwrap();
-            lose_life(g, q, n, Some(p), "triggers", None)
-        }
+        Some(best) if pval(g, best) >= 3.0 => Some(Tgt::Perm(best)),
+        _ => max_by(&opps, |q| threat(g, p, q)).map(Tgt::Player),
     }
+}
+
+fn hit_any(g: &mut Game, p: PlayerId, t: Tgt, n: i32) -> Res {
+    match t {
+        Tgt::Player(q) if g.player(q).alive => lose_life(g, q, n, Some(p), "triggers", None),
+        Tgt::Perm(m) if g.perm(m).on_bf && !g.perm(m).phased && !untargetable(g, m) => {
+            apply_removal(g, Some(p), m, &format!("dmg{n}"), None)
+        }
+        _ => Ok(()),
+    }
+}
+
+/// Ugin, the Spirit Dragon's +2: at the target it took as it was activated
+fn ugin_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
+    let Some(aim) = g.walker_aim.take() else { return best_target_any(g, p, 3) };
+    let Some(&t) = aim.first() else { return Ok(()) };
+    if human_of(g, p).is_none() {
+        return hit_any(g, p, t, 3);
+    }
+    // a person's target, checked again as the ability resolves (CR 608.2b)
+    let t = match t {
+        Tgt::Perm(m) => crate::human::Target::Perm(m),
+        Tgt::Player(q) => crate::human::Target::Player(q),
+        _ => return Ok(()),
+    };
+    if !choices::damage_targets(g, p, crate::engine::values::colors_of(g, src)).contains(&t) {
+        return Ok(());
+    }
+    choices::apply_damage(g, p, t, 3, "Ugin, the Spirit Dragon", "triggers")
 }
 
 // ======================================================== Korvold, Fae-Cursed King (sacrifice value)
@@ -1154,9 +1191,13 @@ static JTMS: [WalkerAb; 4] = [
 
 /// +4: the opponent with the most cards loses its least useful one (Python removes it from the hand without putting
 /// it in exile)
-fn karn_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
+pub(crate) fn karn_plus_pick(g: &Game, p: PlayerId) -> Option<PlayerId> {
     let opps: Vec<PlayerId> = g.opps(p).collect();
-    let Some(q) = first_max(&opps, |q| g.player(q).hand.len()) else { return Ok(()) };
+    first_max(&opps, |q| g.player(q).hand.len())
+}
+
+fn karn_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
+    let Some(q) = super::common::aimed_player(g, |g| karn_plus_pick(g, p)) else { return Ok(()) };
     let hand = g.player(q).hand.clone();
     if let Some(c) = min_by(&hand, |c| card_worth(g, q, c, false)) {
         remove_card(&mut g.player_mut(q).hand, c);
@@ -1170,7 +1211,7 @@ fn karn_minus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 }
 
 fn karn_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    if let Some(t) = best_opp_nonland(g, p, |_| true) {
+    for t in super::common::aimed_perms(g, p, |g| best_opp_nonland(g, p, |_| true).into_iter().collect()) {
         apply_removal(g, Some(p), t, "exile", None)?;
     }
     Ok(())
@@ -1195,7 +1236,7 @@ static OKO: [WalkerAb; 3] = [
     super::rules::OKO_ULT,
 ];
 
-fn ttr_target(g: &Game, p: PlayerId) -> Option<PermId> {
+pub(crate) fn ttr_target(g: &Game, p: PlayerId) -> Option<PermId> {
     best_opp_nonland(g, p, |m| g.is_creature(m) || ench_or_art(g, m))
 }
 
@@ -1205,7 +1246,13 @@ fn ttr_minus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 }
 
 fn ttr_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    if let Some(t) = ttr_target(g, p) {
+    // "up to one": with its target gone the ability does nothing, the draw included (CR 608.2b)
+    let aimed = g.walker_aim.as_ref().is_some_and(|a| !a.is_empty());
+    let ts = super::common::aimed_perms(g, p, |g| ttr_target(g, p).into_iter().collect());
+    if aimed && ts.is_empty() {
+        return Ok(());
+    }
+    for t in ts {
         apply_removal(g, Some(p), t, "bounce", None)?;
     }
     draw(g, p, 1, false)
@@ -1338,7 +1385,7 @@ fn ugin_minus(g: &mut Game, _p: PlayerId, _src: PermId) -> Res {
 
 /// +2 3 damage, -X exiles coloured permanents (fixed at 4), -10 gain 7, draw 7, seven permanents (rules)
 static UGIN: [WalkerAb; 3] = [
-    WalkerAb { delta: 2, label: "3 damage", val: |_, _, _| Some(3.0), eff: |g, p, _| best_target_any(g, p, 3) },
+    WalkerAb { delta: 2, label: "3 damage", val: |_, _, _| Some(3.0), eff: ugin_plus },
     WalkerAb { delta: -4, label: "exile coloured permanents MV 4 or less", val: ugin_minus_val, eff: ugin_minus },
     super::rules::UGIN_ULT,
 ];
@@ -1575,7 +1622,7 @@ static LOTV: [WalkerAb; 3] = [
         delta: -2,
         label: "edict",
         val: |g, p, _| (!opp_creatures(g, p).is_empty()).then_some(3.0),
-        eff: |g, p, _| match top_threat(g, p) {
+        eff: |g, p, _| match super::common::aimed_player(g, |g| top_threat(g, p)) {
             Some(q) => edict(g, q, false),
             None => Ok(()),
         },

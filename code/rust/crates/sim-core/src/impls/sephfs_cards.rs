@@ -15,10 +15,11 @@
 
 use super::common::{AURA, AuraSpec};
 use crate::cards::CardDb;
+use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::repl;
-use crate::engine::stack::trigger_window;
+use crate::engine::stack::{target_window, trigger_window};
 use crate::engine::values::{etgh, indestructible, pval};
 use crate::engine::zones::{Enter, die, draw, enter, exile_perm};
 use crate::flow::Res;
@@ -637,7 +638,7 @@ pub fn regrets_target(g: &Game, p: PlayerId) -> Option<CardId> {
 /// graveyard to the battlefield, then Empower Jace 2 (the Jace token of the Alela deck: +2 loyalty, created first
 /// when you have none; its -1 and -3 are not used by this deck's plan, so it is only a body that soaks attacks).
 fn regrets_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let pick = if crate::human::is_human(g, p) {
+    let pick = if crate::human::is_human(g, p) || ctx.rean_src == Some(p) {
         ctx.cards.first().copied().filter(|c| g.player(p).gy.contains(c))
     } else {
         regrets_target(g, p)
@@ -757,11 +758,10 @@ fn braids_start(g: &Game, p: PlayerId) -> i64 {
     }
 }
 
-/// one chapter of Braids's Frightful Return (the trigger window is the chapter's commit point)
-fn braids_chapter(g: &mut Game, src: PermId, p: PlayerId, n: i64) -> Res {
-    let human = crate::human::is_human(g, p);
-    match n {
-        1 if human => {
+/// Braids's chapter I: you may sacrifice a creature; if you do, each opponent discards a card
+fn braids_sacrifice(g: &mut Game, src: PermId, p: PlayerId, human: bool) -> Res {
+    match human {
+        true => {
             // a person may sacrifice any creature they control (a token, the commander), or none
             let cands: Vec<PermId> =
                 g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
@@ -790,38 +790,9 @@ fn braids_chapter(g: &mut Game, src: PermId, p: PlayerId, n: i64) -> Res {
                 }
             }
         }
-        2 if human => {
-            // return target creature card from your graveyard: not optional, so a person only picks which
-            let cands: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&c| g.db.get(c).creature).collect();
-            if cands.is_empty() {
-                return Ok(());
-            }
-            let labels: Vec<String> = cands.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
-            // The probe only needs to know that a target exists; ask once when the hook runs for real.
-            let k = if g.trig_probe {
-                0
-            } else {
-                crate::human::choices::choose_one(
-                    g,
-                    p,
-                    "target",
-                    "Braids's Frightful Return: return which creature card from your graveyard to your hand?",
-                    &labels,
-                )?
-            };
-            let c = cands[k];
-            if crate::engine::stack::trigger_window(g, p, Some(src), "chapter II: creature card to hand", Some(3.0))?
-                && let Some(i) = g.player(p).gy.iter().position(|&x| x == c)
-            {
-                g.player_mut(p).gy.remove(i);
-                g.player_mut(p).hand.push(c);
-                crate::glog!(g, "    Braids's Frightful Return returns {} to hand", g.db.get(c).name);
-                stat(g, p, "sf_braids_returns", 1);
-            }
-        }
-        1 => {
+        false => {
             // you may sacrifice a creature; if you do, each opponent discards a card
-            if let Some(f) = braids_fodder(g, p)
+            if braids_fodder(g, p).is_some()
                 && crate::engine::stack::trigger_window(
                     g,
                     p,
@@ -829,7 +800,7 @@ fn braids_chapter(g: &mut Game, src: PermId, p: PlayerId, n: i64) -> Res {
                     "chapter I: sacrifice, each opponent discards",
                     Some(3.0),
                 )?
-                && live(g, f)
+                && let Some(f) = braids_fodder(g, p)
             {
                 die(g, f, "sac")?;
                 for q in g.opps(p).collect::<Vec<_>>() {
@@ -837,22 +808,34 @@ fn braids_chapter(g: &mut Game, src: PermId, p: PlayerId, n: i64) -> Res {
                 }
             }
         }
+    }
+    Ok(())
+}
+
+/// one chapter of Braids's Frightful Return (the trigger window is the chapter's commit point)
+fn braids_chapter(g: &mut Game, src: PermId, p: PlayerId, n: i64) -> Res {
+    let human = crate::human::is_human(g, p);
+    match n {
+        1 => braids_sacrifice(g, src, p, human)?,
         2 => {
-            let best = g
-                .player(p)
-                .gy
-                .iter()
-                .copied()
-                .filter(|&c| g.db.get(c).creature)
-                .max_by(|&a, &b| steal_value(g, a).total_cmp(&steal_value(g, b)));
-            if let Some(c) = best
-                && crate::engine::stack::trigger_window(
-                    g,
-                    p,
-                    Some(src),
-                    "chapter II: creature card to hand",
-                    Some(3.0),
-                )?
+            // return target creature card from your graveyard to your hand: chosen as the chapter goes on the stack
+            let cands = |g: &Game| {
+                let mine = g.player(p).gy.iter().copied().filter(|&c| g.db.get(c).creature);
+                mine.map(|c| Tgt::Card(c, p)).collect::<Vec<_>>()
+            };
+            let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+            let prompt = "Braids's Frightful Return: return which creature card from your graveyard to your hand?";
+            let slot = Slot::one(prompt, &cands, &legal).always_asked();
+            let ai = |g: &Game| {
+                let mine = g.player(p).gy.iter().copied().filter(|&c| g.db.get(c).creature);
+                let best = mine.max_by(|&a, &b| steal_value(g, a).total_cmp(&steal_value(g, b)));
+                best.map(|c| TrigChoice::of(Tgt::Card(c, p)))
+            };
+            let what = "chapter II: creature card to hand";
+            let Some(ch) = target_window(g, p, Some(src), what, Some(3.0), &Spec::single(&slot), &ai)? else {
+                return Ok(());
+            };
+            if let Some(c) = ch.card(0)
                 && let Some(i) = g.player(p).gy.iter().position(|&x| x == c)
             {
                 g.player_mut(p).gy.remove(i);
@@ -873,27 +856,17 @@ fn braids_chapter(g: &mut Game, src: PermId, p: PlayerId, n: i64) -> Res {
             };
             let count =
                 |g: &Game, q: PlayerId| g.player(q).perms.iter().filter(|&&m| live(g, m) && !g.perm(m).token).count();
-            let q = if human && !g.trig_probe {
-                // a person controlling the card chooses which opponent is the target
-                if g.opps(p).next().is_none() {
-                    return Ok(());
-                }
-                crate::human::choices::target_opponent(g, p, BRAIDS)?
-            } else {
-                let Some(q) = g.opps(p).filter(|&q| g.player(q).alive).max_by_key(|&q| count(g, q)) else {
-                    return Ok(());
-                };
-                q
+            let cands = |g: &Game| g.opps(p).filter(|&q| g.player(q).alive).map(Tgt::Player).collect::<Vec<_>>();
+            let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+            let slot = Slot::one("Braids's Frightful Return: target opponent?", &cands, &legal).always_asked();
+            let ai = |g: &Game| {
+                g.opps(p).filter(|&q| g.player(q).alive).max_by_key(|&q| count(g, q)).map(TrigChoice::of_player)
             };
-            if !crate::engine::stack::trigger_window(
-                g,
-                p,
-                Some(src),
-                "chapter III: sacrifice or lose 2 and they draw",
-                Some(3.0),
-            )? {
+            let what = "chapter III: sacrifice or lose 2 and they draw";
+            let Some(ch) = target_window(g, p, Some(src), what, Some(3.0), &Spec::single(&slot), &ai)? else {
                 return Ok(());
-            }
+            };
+            let Some(q) = ch.player(0) else { return Ok(()) };
             if crate::human::is_human(g, q) {
                 // their choice of any nonland, nontoken permanent; lose 2 and you draw only if they have none
                 let all: Vec<PermId> = g
@@ -1081,17 +1054,20 @@ fn gix_chapter(g: &mut Game, src: PermId, p: PlayerId, n: i64) -> Res {
     let human = crate::human::is_human(g, p);
     match n {
         1 => {
-            if !crate::engine::stack::trigger_window(
-                g,
-                p,
-                Some(src),
-                "chapter I: look at a hand, discard a creature or planeswalker",
-                Some(3.0),
-            )? {
+            // target opponent, chosen as the chapter goes on the stack; the card is chosen as it resolves
+            let cands = |g: &Game| g.opps(p).filter(|&q| g.player(q).alive).map(Tgt::Player).collect::<Vec<_>>();
+            let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+            let slot = Slot::one("The Cruelty of Gix: target opponent?", &cands, &legal).always_asked();
+            let ai = |g: &Game| {
+                let meant = gix_hand_pick(g, p).map(|x| x.0);
+                meant.or_else(|| g.opps(p).find(|&q| g.player(q).alive)).map(TrigChoice::of_player)
+            };
+            let what = "chapter I: look at a hand, discard a creature or planeswalker";
+            let Some(ch) = target_window(g, p, Some(src), what, Some(3.0), &Spec::single(&slot), &ai)? else {
                 return Ok(());
-            }
+            };
+            let Some(q) = ch.player(0) else { return Ok(()) };
             let pick = if human {
-                let q = crate::human::choices::target_opponent(g, p, GIX)?;
                 let cands: Vec<CardId> =
                     g.player(q).hand.iter().copied().filter(|&c| g.db.get(c).creature || is_pw(g, c)).collect();
                 let labels: Vec<String> = cands.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
@@ -1105,12 +1081,13 @@ fn gix_chapter(g: &mut Game, src: PermId, p: PlayerId, n: i64) -> Res {
                         "The Cruelty of Gix: that player discards which creature or planeswalker card?",
                         &labels,
                     )?;
-                    Some((q, cands[k]))
+                    Some(cands[k])
                 }
             } else {
-                gix_hand_pick(g, p)
+                let hand = g.player(q).hand.iter().copied().filter(|&c| gix_hand_value(g, c) > 0.0);
+                hand.max_by(|&a, &b| gix_hand_value(g, a).total_cmp(&gix_hand_value(g, b)))
             };
-            if let Some((q, c)) = pick {
+            if let Some(c) = pick {
                 crate::glog!(g, "    The Cruelty of Gix: {} discards {}", g.player(q).name, g.db.get(c).name);
                 crate::engine::zones::discard_cards(g, q, &[c])?;
                 stat(g, p, "sf_gix_discards", 1);
@@ -1125,43 +1102,24 @@ fn gix_chapter(g: &mut Game, src: PermId, p: PlayerId, n: i64) -> Res {
             stat(g, p, "sf_gix_tutors", 1);
         }
         _ => {
-            let cands = crate::human::choices::rean_candidates(g, p, "animate"); // any graveyard
-            if cands.is_empty() {
-                return Ok(());
-            }
-            if !crate::engine::stack::trigger_window(
-                g,
-                p,
-                Some(src),
-                "chapter III: a creature card from a graveyard to the battlefield",
-                Some(3.0),
-            )? {
-                return Ok(());
-            }
-            let pick = if human {
-                let labels: Vec<String> = cands
-                    .iter()
-                    .map(|&(c, q)| {
-                        let whose = if q == p {
-                            "your graveyard".to_string()
-                        } else {
-                            format!("{}'s graveyard", g.player(q).name)
-                        };
-                        format!("{} ({whose})", crate::human::choices::card_label(g, c))
-                    })
-                    .collect();
-                let k = crate::human::choices::choose_one(
-                    g,
-                    p,
-                    "target",
-                    "The Cruelty of Gix: put which creature card onto the battlefield under your control?",
-                    &labels,
-                )?;
-                Some(cands[k])
-            } else {
-                cands.iter().copied().max_by(|a, b| steal_value(g, a.0).total_cmp(&steal_value(g, b.0)))
+            // target creature card in any graveyard, chosen as the chapter goes on the stack
+            let cands = |g: &Game| {
+                let found = crate::human::choices::rean_candidates(g, p, "animate");
+                found.into_iter().map(|(c, q)| Tgt::Card(c, q)).collect::<Vec<_>>()
             };
-            if let Some((c, o)) = pick
+            let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+            let prompt = "The Cruelty of Gix: put which creature card onto the battlefield under your control?";
+            let slot = Slot::one(prompt, &cands, &legal).always_asked();
+            let ai = |g: &Game| {
+                let found = crate::human::choices::rean_candidates(g, p, "animate").into_iter();
+                let best = found.max_by(|a, b| steal_value(g, a.0).total_cmp(&steal_value(g, b.0)));
+                best.map(|(c, q)| TrigChoice::of(Tgt::Card(c, q)))
+            };
+            let what = "chapter III: a creature card from a graveyard to the battlefield";
+            let Some(ch) = target_window(g, p, Some(src), what, Some(3.0), &Spec::single(&slot), &ai)? else {
+                return Ok(());
+            };
+            if let Some(&(_, Tgt::Card(c, o))) = ch.targets.first()
                 && let Some(m) = take_from_gy(g, p, c, o)?
             {
                 crate::glog!(

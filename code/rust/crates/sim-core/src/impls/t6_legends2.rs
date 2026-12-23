@@ -8,11 +8,14 @@ use super::t5::is_artifact;
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::discard_worst;
 use crate::engine::cast::{cast_card, castable};
+use crate::engine::choice::Tgt;
+use crate::engine::choice::{self, Slot, Spec, TrigChoice};
 use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::cast_window;
+use crate::engine::stack::target_window;
 use crate::engine::stack::{
     ability_window, ability_window_card, ai_counter_threshold, counter_aim, resolve_counter, trigger_window,
     value_seen_by,
@@ -224,9 +227,20 @@ fn tataru_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = owner(g, src);
-    let opps: Vec<PlayerId> = g.opps(o).filter(|&q| !g.player(q).library.is_empty()).collect();
-    let Some(t) = min_by(&opps, |q| threat(g, o, q)) else { return Ok(()) };
-    if trigger_window(g, o, Some(src), "target opponent may draw a card", None)? {
+    let cands = |g: &Game| -> Vec<Tgt> {
+        g.opps(o).filter(|&q| choice::player_legal(g, o, q, &|_, _| true)).map(Tgt::Player).collect()
+    };
+    let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+    let slot = Slot::one("Tataru Taru: which opponent may draw a card?", &cands, &legal);
+    let ai = |g: &Game| {
+        let opps: Vec<PlayerId> = g.opps(o).filter(|&q| !g.player(q).library.is_empty()).collect();
+        min_by(&opps, |q| threat(g, o, q)).map(TrigChoice::of_player)
+    };
+    let what = "target opponent may draw a card";
+    let ch = target_window(g, o, Some(src), what, None, &Spec::single(&slot), &ai)?;
+    let Some(t) = ch.and_then(|c| c.player(0)) else { return Ok(()) };
+    // (the opponent's "may": a person is asked)
+    if !crate::human::is_human(g, t) || crate::human::choices::yes_no(g, t, "Tataru Taru: draw a card?")? {
         draw(g, t, 1, false)?;
     }
     Ok(())
@@ -296,16 +310,25 @@ fn teferi_plus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 
 /// +1: choose up to one target artifact, creature and land; untap the chosen ones you control, tap the chosen ones you
 /// don't; you gain 2 life
-fn teferi_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
+pub(crate) fn teferi_targets(g: &Game, p: PlayerId) -> Vec<Tgt> {
     let (a, c, l) = teferi_aims(g, p);
-    for aim in [a, c].into_iter().flatten() {
-        match aim.0 {
-            Aim::Untap(m) => g.perm_mut(m).tapped = false,
-            Aim::Tap(m) => g.perm_mut(m).tapped = true,
-        }
+    let perms = [a, c].into_iter().flatten().map(|x| match x.0 {
+        Aim::Untap(m) | Aim::Tap(m) => m,
+    });
+    perms.chain(l.map(|x| x.0)).map(Tgt::Perm).collect()
+}
+
+fn teferi_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
+    let aimed = g.walker_aim.as_ref().is_some_and(|a| !a.is_empty());
+    let ts = super::common::aimed_perms(g, p, |g| {
+        teferi_targets(g, p).into_iter().filter_map(|t| if let Tgt::Perm(m) = t { Some(m) } else { None }).collect()
+    });
+    if aimed && ts.is_empty() {
+        return Ok(()); // every target is gone: nothing, the life included
     }
-    if let Some((l, own)) = l {
-        g.perm_mut(l).tapped = !own;
+    // untap the chosen ones you control, tap the ones you don't
+    for m in ts {
+        g.perm_mut(m).tapped = g.perm(m).owner != p;
     }
     gain(g, p, 2)
 }

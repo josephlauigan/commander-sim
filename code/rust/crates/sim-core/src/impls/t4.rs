@@ -7,6 +7,7 @@
 
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, discard_worst};
+use crate::engine::choice::Modes;
 use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::hooks::hooked;
 use crate::engine::life::{gain, lose_life};
@@ -16,6 +17,7 @@ use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, target_window, trigger_window};
 use crate::engine::tutors::card_worth;
+use crate::engine::values::colors_of;
 use crate::engine::values::{epow, etgh, has_type, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{
     Enter, Tokens, bounce, die, draw, enter, enter_token_copy, leave, make_artifact_tokens, make_tokens, max_by,
@@ -26,6 +28,8 @@ use crate::human::{choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::common::{AURA, AuraSpec, WalkerAb, best_opp_creature, best_opp_nonland, walker};
 use crate::satsum::SatSum;
+use crate::state::StackItem;
+use crate::state::StackKind;
 use crate::state::{Ctx, DataKey, Game, Val};
 use crate::sym::{Sym, intern};
 use crate::tag::Tag;
@@ -1009,9 +1013,40 @@ fn hullbreaker(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res {
     if caster != owner(g, src) {
         return Ok(());
     }
-    let Some(t) = best_opp_nonland(g, caster, |_| true) else { return Ok(()) };
-    if pval(g, t) >= 3.0
-        && trigger_window(g, caster, Some(src), &format!("return {} to hand", g.perm(t).name), Some(5.0))?
+    let ai = |g: &Game| {
+        best_opp_nonland(g, caster, |_| true).filter(|&t| pval(g, t) >= 3.0).map(|t| TrigChoice {
+            modes: 2,
+            targets: vec![(1, Tgt::Perm(t))],
+            had_targets: true,
+            ..Default::default()
+        })
+    };
+    let spells = |g: &Game| -> Vec<Tgt> {
+        let theirs = |it: &&StackItem| !it.countered && it.kind == StackKind::Spell && it.controller != caster;
+        g.stack.iter().rev().filter(theirs).map(|it| Tgt::Item(it.id)).collect()
+    };
+    let spell_legal = |g: &Game, t: Tgt| spells(g).contains(&t);
+    let perms = |g: &Game| -> Vec<Tgt> {
+        let colors = colors_of(g, src);
+        let all = g.players.iter().filter(|x| x.alive).flat_map(|x| x.perms.iter().copied());
+        all.filter(|&m| crate::engine::values::may_target(g, caster, colors, m)).map(Tgt::Perm).collect()
+    };
+    let perm_legal = |g: &Game, t: Tgt| perms(g).contains(&t);
+    let slots = [
+        Slot::one("Hullbreaker Horror: return which spell?", &spells, &spell_legal).in_mode(0),
+        Slot::one("Hullbreaker Horror: return which nonland permanent?", &perms, &perm_legal).in_mode(1),
+    ];
+    let labels = ["return target spell you don't control", "return target nonland permanent"];
+    let modes = Modes { labels: &labels, min: 0, max: 1, each: "" };
+    let what = "return a spell or nonland permanent";
+    let spec = Spec::modal(modes, &slots);
+    let Some(ch) = target_window(g, caster, Some(src), what, Some(5.0), &spec, &ai)? else { return Ok(()) };
+    if let Some(Tgt::Item(id)) = ch.slot(0).next() {
+        let cd = g.perm(src).cd;
+        if let Some(cd) = cd {
+            crate::engine::stack::resolve_counter(g, caster, cd, id)?; // returned, not countered
+        }
+    } else if let Some(t) = ch.perm(1)
         && g.perm(t).on_bf
     {
         bounce(g, t)?;

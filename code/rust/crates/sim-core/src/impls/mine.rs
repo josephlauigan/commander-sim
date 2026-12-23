@@ -216,14 +216,11 @@ pub fn ring_damage(g: &mut Game, p: PlayerId, a: PermId, _d: PlayerId) -> Res {
     Ok(())
 }
 
-// ======================================================== Sauron, the Necromancer
-/// mine.necromancer_attack: menace; attacking exiles your best graveyard creature (a person picks it) for a tapped
-/// attacking token copy (a 3/3 black Wraith with menace, its abilities kept), exiled at end step unless Sauron is your
-/// Ring-bearer
-pub fn necromancer_attack(g: &mut Game, p: PlayerId, src: PermId) -> Res<Vec<PermId>> {
+/// Sauron's target as the attack trigger goes on the stack: a creature card of p's graveyard
+pub fn necromancer_target(g: &mut Game, p: PlayerId) -> Res<Option<CardId>> {
     let cs: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&c| is_creature_card(g, c)).collect();
     if cs.is_empty() {
-        return Ok(vec![]);
+        return Ok(None);
     }
     let mut c = first_max(&cs, |c| card_worth(g, p, c, true) + g.db.get(c).pow as f64).unwrap();
     if crate::human::is_human(g, p) && cs.len() > 1 {
@@ -231,6 +228,17 @@ pub fn necromancer_attack(g: &mut Game, p: PlayerId, src: PermId) -> Res<Vec<Per
         let labels: Vec<String> = cs.iter().map(|&x| crate::human::choices::card_label(g, x)).collect();
         let pr = "Sauron, the Necromancer: exile which creature card from your graveyard (an attacking 3/3 copy)?";
         c = cs[crate::human::choices::choose_one(g, p, "target", pr, &labels)?];
+    }
+    Ok(Some(c))
+}
+
+// ======================================================== Sauron, the Necromancer
+/// mine.necromancer_attack: menace; attacking exiles your best graveyard creature (a person picks it) for a tapped
+/// attacking token copy (a 3/3 black Wraith with menace, its abilities kept), exiled at end step unless Sauron is your
+/// Ring-bearer
+pub fn necromancer_attack(g: &mut Game, p: PlayerId, src: PermId, c: CardId) -> Res<Vec<PermId>> {
+    if !g.player(p).gy.contains(&c) {
+        return Ok(vec![]); // its target left the graveyard
     }
     let pl = g.player_mut(p);
     remove_card(&mut pl.gy, c);

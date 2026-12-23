@@ -9,7 +9,7 @@ use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::Ctx;
 use crate::state::Game;
-use crate::state::StackKind;
+use crate::state::{StackItem, StackKind};
 
 /// `hc.choose(g, p, kind, prompt, [legal.describe_target(g, p, m) for m in cands], cancel=...)`: the permanent the
 /// person picks from `cands`, None if they cancel (`cancel: None` is a forced choice: the first when no answer fits).
@@ -2357,6 +2357,14 @@ pub(super) fn copyable_spells(g: &Game) -> Vec<u32> {
     spells.filter(|it| it.card.is_some_and(is)).map(|it| it.id).collect()
 }
 
+/// what Return the Favor may copy: those spells, and the triggered and activated abilities the engine can run again,
+/// the top first
+pub(super) fn favor_copies(g: &Game) -> Vec<u32> {
+    let spells = copyable_spells(g);
+    let ability = |it: &StackItem| it.kind != StackKind::Spell && !it.countered && crate::engine::stack::copyable(it);
+    g.stack.iter().rev().filter(|it| spells.contains(&it.id) || ability(it)).map(|it| it.id).collect()
+}
+
 /// the spells on the stack with a single target, the top first (Return the Favor's other mode)
 pub(super) fn retargetable_spells(g: &Game) -> Vec<u32> {
     let spells = g.stack.iter().rev().filter(|it| !it.countered && it.kind == StackKind::Spell && it.card.is_some());
@@ -2384,13 +2392,16 @@ pub(super) fn spell_there(g: &Game, id: u32) -> Option<(CardId, PlayerId, Ctx)> 
 }
 
 /// the person picks one of the spells `ids` (with one there is nothing to ask)
-fn pick_spell(g: &Game, p: PlayerId, prompt: &str, ids: &[u32]) -> Res<Option<u32>> {
+pub(super) fn pick_spell(g: &Game, p: PlayerId, prompt: &str, ids: &[u32]) -> Res<Option<u32>> {
     if ids.len() == 1 {
         return Ok(Some(ids[0]));
     }
     let labels: Vec<String> = ids
         .iter()
         .filter_map(|&id| {
+            if let Some(it) = g.stack.iter().find(|it| it.id == id && it.kind != StackKind::Spell) {
+                return Some(format!("{} ({}'s)", it.name, pname(g, it.controller)));
+            }
             let (card, by, ctx) = spell_there(g, id)?;
             let at = match (ctx.target, ctx.face) {
                 (Some(m), _) => format!(", at {}", legal::describe_target(g, p, Target::Perm(m))),
@@ -2472,10 +2483,11 @@ pub fn copy_in_response(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     if plain_copy(g, c) {
         return twincast_in_response(g, p, c);
     }
-    let (copies, moves) = (copyable_spells(g), retargetable_spells(g));
+    let (copies, moves) = (favor_copies(g), retargetable_spells(g));
     let mut modes: Vec<(&str, String)> = vec![];
     if !copies.is_empty() {
-        modes.push(("copy", "copy an instant or sorcery spell (you may choose new targets)".to_string()));
+        let what = if copies == copyable_spells(g) { "an instant or sorcery spell" } else { "a spell or ability" };
+        modes.push(("copy", format!("copy {what} (you may choose new targets)")));
     }
     if !moves.is_empty() {
         modes.push(("redirect", "change the target of a spell".to_string()));
@@ -2549,7 +2561,9 @@ pub fn copy_in_response(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
             crate::glog!(g, "    {} now targets {}", cname(g, card), legal::describe_target(g, p, n));
         }
     }
-    if let Some((spell, _, ctx)) = copy.and_then(|id| spell_there(g, id)) {
+    if let Some(id) = copy.filter(|&id| g.stack.iter().any(|it| it.id == id && it.kind != StackKind::Spell)) {
+        crate::engine::stack::copy_trigger(g, who, id)?;
+    } else if let Some((spell, _, ctx)) = copy.and_then(|id| spell_there(g, id)) {
         crate::engine::cast::copy_spell(g, who, spell, Some(&ctx), false)?;
     }
     gy_push(g, p, c);

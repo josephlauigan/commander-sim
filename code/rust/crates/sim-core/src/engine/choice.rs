@@ -24,6 +24,8 @@ pub enum Tgt {
     Player(PlayerId),
     Card(CardId, PlayerId),
     Item(u32),
+    /// one of its controller's counted tokens (Treasure, Food, Clue, Blood), which has no permanent of its own
+    Token(&'static str),
 }
 
 impl From<Target> for Tgt {
@@ -150,7 +152,9 @@ pub fn describe(g: &Game, viewer: PlayerId, t: Tgt) -> String {
     match t {
         Tgt::Perm(m) => legal::describe_target(g, viewer, Target::Perm(m)),
         Tgt::Player(q) => legal::describe_target(g, viewer, Target::Player(q)),
-        Tgt::Card(c, _) => choices::card_label(g, c),
+        Tgt::Card(c, q) if q == viewer => choices::card_label(g, c),
+        Tgt::Card(c, q) => format!("{} ({}'s graveyard)", choices::card_label(g, c), g.player(q).name),
+        Tgt::Token(kind) => format!("a {kind} token"),
         Tgt::Item(id) => g.stack.iter().find(|it| it.id == id).map_or_else(|| "a spell".into(), |it| it.name.clone()),
     }
 }
@@ -214,6 +218,8 @@ pub struct Slot<'a> {
     /// a trigger that a batch of tokens makes many of (Terror of the Peaks): a person is asked once whether every one of
     /// them goes to the same target (`human::choices::DamageBatch`)
     pub batched: bool,
+    /// a person is asked even when only one target is legal (the card's question has always been put to them)
+    pub asked: bool,
 }
 
 impl<'a> Slot<'a> {
@@ -223,7 +229,7 @@ impl<'a> Slot<'a> {
         cands: &'a dyn Fn(&Game) -> Vec<Tgt>,
         legal: &'a dyn Fn(&Game, Tgt) -> bool,
     ) -> Slot<'a> {
-        Slot { label, min: 1, max: 1, mode: None, cands, legal, batched: false }
+        Slot { label, min: 1, max: 1, mode: None, cands, legal, batched: false, asked: false }
     }
     /// up to `n` targets (zero is a legal choice)
     pub fn up_to(
@@ -232,11 +238,16 @@ impl<'a> Slot<'a> {
         cands: &'a dyn Fn(&Game) -> Vec<Tgt>,
         legal: &'a dyn Fn(&Game, Tgt) -> bool,
     ) -> Slot<'a> {
-        Slot { label, min: 0, max: n, mode: None, cands, legal, batched: false }
+        Slot { label, min: 0, max: n, mode: None, cands, legal, batched: false, asked: false }
     }
     /// ask a person once per batch whether every trigger of it takes the same target
     pub fn batched(mut self) -> Slot<'a> {
         self.batched = true;
+        self
+    }
+    /// ask a person even when only one target is legal
+    pub fn always_asked(mut self) -> Slot<'a> {
+        self.asked = true;
         self
     }
     /// this slot belongs to mode `i`
@@ -418,6 +429,7 @@ impl<'a> Spec<'a> {
                 Tgt::Player(q) => q != p,
                 Tgt::Card(_, o) => o != p,
                 Tgt::Item(_) => true,
+                Tgt::Token(_) => false,
             };
             cs.sort_by_key(|t| !foreign(t)); // stable: opponents' first
             if cs.len() < s.min as usize {
@@ -531,7 +543,7 @@ impl<'a> Spec<'a> {
                 if left.is_empty() {
                     break;
                 }
-                if s.min == 1 && s.max == 1 && left.len() == 1 {
+                if s.min == 1 && s.max == 1 && left.len() == 1 && !s.asked {
                     ch.targets.push((k as u8, left[0])); // the only target there is: no question (as for a single mode)
                     break;
                 }
@@ -544,7 +556,8 @@ impl<'a> Spec<'a> {
                 let prompt =
                     if s.max > 1 { format!("{} ({} of up to {})", s.label, n + 1, s.max) } else { s.label.into() };
                 let pick = if n >= s.min as usize {
-                    choices::choose(g, p, "target", &prompt, &labels, Some("no (more) targets"), None)?
+                    let out = if s.max == 1 { "none (no target)" } else { "no (more) targets" };
+                    choices::choose(g, p, "target", &prompt, &labels, Some(out), None)?
                 } else {
                     Some(choices::choose_one(g, p, "target", &prompt, &labels)?)
                 };

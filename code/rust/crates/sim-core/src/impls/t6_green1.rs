@@ -415,7 +415,7 @@ fn vibrance_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(()); // "if {R}{R} was spent to cast it": not when it entered without being cast
     }
     let p = owner(g, src);
-    let mut mode = VIBRANCE_MODE.with(|c| c.replace(0));
+    let mut mode = VIBRANCE_MODE.with(|c| c.get()); // (not taken: the choose pass reads it too)
     if mode == 0 {
         mode = match crate::engine::hybrid::priced(g, g.perm(src).card()).as_deref() {
             None | Some("RR") => 1,
@@ -423,8 +423,13 @@ fn vibrance_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
             Some(_) => 3,
         };
     }
-    if mode == 1 && trigger_window(g, p, Some(src), "3 damage to any target", None)? {
-        super::t2::best_target_any(g, p, 3)?;
+    if mode == 1 {
+        let label = "Vibrance: 3 damage to which target?";
+        let what = "3 damage to any target";
+        let by = Some(src);
+        if let Some(ch) = super::t2::any_target_window(g, p, by, by, what, None, label, &|_| 3, false)? {
+            super::t2::any_target_apply(g, p, &ch, 3, by)?;
+        }
     }
     if mode == 2 && trigger_window(g, p, Some(src), "search for a land, gain 2 life", None)? {
         let want = vibrance_land_wanted(g, p);

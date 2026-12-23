@@ -588,6 +588,7 @@ fn attack_triggers_once(
         let mut skip_animist = false;
         // Isshin's later passes are additional instances too: source extras apply only to the original.
         for k in 0..1 + if repeat { 0 } else { crate::engine::stack::extra_for(g, m) } {
+            let (face, card) = crate::engine::zones::attack_targets(g, p, d, &t)?; // chosen as it goes on the stack
             if ATTACK_TRIGGER_TAGS.iter().any(|&k| t.has(k))
                 && !trigger_window(g, p, Some(m), "attacks", Some(attack_imp(&t)))?
             {
@@ -597,8 +598,8 @@ fn attack_triggers_once(
             if t.has(Tag::Witchking) {
                 edict(g, d, true)?;
             }
-            if t.has(Tag::Archon) && g.player(d).alive {
-                archon_attack(g, p, d)?;
+            if let Some(q) = face.filter(|&q| g.player(q).alive && !crate::engine::values::player_hexproof(g, q)) {
+                archon_attack(g, p, q)?;
             }
             if t.has(Tag::Titan) {
                 make_tokens(g, p, Tokens::new(2, 2))?;
@@ -622,11 +623,15 @@ fn attack_triggers_once(
                 }
                 new.extend(made);
             }
-            if t.has(Tag::Suntitan) {
-                sun_titan(g, p, m)?;
+            if t.has(Tag::Suntitan)
+                && let Some(c) = card
+            {
+                sun_titan_return(g, p, c)?;
             }
-            if t.has(Tag::Necromancer) {
-                new.extend(cardcode::necromancer_attack(g, p, m)?); // an attacking token copy of a graveyard creature
+            if t.has(Tag::Necromancer)
+                && let Some(c) = card
+            {
+                new.extend(cardcode::necromancer_attack(g, p, m, c)?); // an attacking token copy of a graveyard creature
             }
             if t.has(Tag::Kylox) {
                 // sacrifice tokens, cast the instants and sorceries among the top X for free
@@ -716,11 +721,6 @@ fn attack_triggers_once(
 
 /// Archon of Cruelty's attack trigger
 pub fn archon_attack(g: &mut Game, p: PlayerId, d: PlayerId) -> Res {
-    let d = if crate::human::is_human(g, p) {
-        crate::human::choices::target_opponent(g, p, "Archon of Cruelty attacks")? // the person picks the opponent
-    } else {
-        d
-    };
     edict(g, d, false)?;
     let n = crate::engine::values::hand_count(g, d) as u64;
     if crate::human::is_human(g, d) {

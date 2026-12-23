@@ -494,6 +494,12 @@ pub fn spell_alt_label(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
     if snuff_alt_open(g, p, c) && engine::altcost::tax_payable(g, p, c) {
         return Some("pay 4 life instead (you control a Swamp)".into());
     }
+    if &*d.name == "Flare of Fortitude"
+        && !crate::impls::t45_winota::flare_sacrifices(g, p).is_empty()
+        && engine::altcost::tax_payable(g, p, c)
+    {
+        return Some("sacrifice a nontoken white creature instead".into());
+    }
     if engine::altcost::available(g, p, c, None) {
         let label = match &*d.name {
             "Baleful Mastery" => "pay {1}{B} instead (an opponent draws a card)",

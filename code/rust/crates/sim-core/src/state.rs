@@ -1635,6 +1635,8 @@ pub struct Game {
     /// apart (`stack::spell_of`); and the X its caster chose when it isn't that spell's mana value (Disrupting Shoal)
     pub aimed: Option<u32>,
     pub aim_x: Option<i32>,
+    /// the targets an AI's loyalty ability took as it was activated (`common::walker_aim`), until it reads them
+    pub walker_aim: Option<Vec<crate::engine::choice::Tgt>>,
     /// while a creature cast to counter a spell is cast or enters: that spell's stack item, for its cast or enters
     /// trigger to take
     pub aim_intent: Option<u32>,
@@ -1905,6 +1907,7 @@ impl Game {
             waived: None,
             aimed: None,
             aim_x: None,
+            walker_aim: None,
             aim_intent: None,
             trig_queue: vec![],
             held_triggers: vec![],

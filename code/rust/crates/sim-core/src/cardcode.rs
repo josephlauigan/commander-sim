@@ -542,8 +542,8 @@ pub fn kaldra_exile(g: &mut Game, src: PermId, m: PermId) -> Res<bool> {
 }
 
 /// mine.necromancer_attack (an attacking token copy of a graveyard creature)
-pub fn necromancer_attack(g: &mut Game, p: PlayerId, m: PermId) -> Res<Vec<PermId>> {
-    crate::impls::mine::necromancer_attack(g, p, m)
+pub fn necromancer_attack(g: &mut Game, p: PlayerId, m: PermId, c: CardId) -> Res<Vec<PermId>> {
+    crate::impls::mine::necromancer_attack(g, p, m, c)
 }
 
 /// CI.keyword_attack: battle cry, mentor, dethrone (and Marchesa's: other creatures you control have dethrone),

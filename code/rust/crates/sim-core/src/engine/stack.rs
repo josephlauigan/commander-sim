@@ -953,14 +953,18 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
             _ => src_name(g, t.src),
         };
         let mut name = format!("{from}: {}", t.name.unwrap_or("trigger"));
-        // --- card-models-2: a compiled trigger with a single target is aimed as it goes on the stack
-        let (target, dsl_ab) = match &t.act {
-            TrigAct::Dsl { p, src, card, idx, ctx } if ctx.target.is_none() => {
-                (crate::dsl::aim(g, *p, *card, *idx, Some(*src)), Some((*card, *idx)))
+        // --- card-models-2: a compiled trigger's target, player, card or modes are chosen as it goes on the stack
+        let mut t = t;
+        let (mut target, mut chosen_face, mut dsl_ab) = (None, None, None);
+        if let TrigAct::Dsl { p, src, card, idx, ctx } = &mut t.act {
+            dsl_ab = Some((*card, *idx));
+            if !ctx.locked
+                && let Some(c) = crate::dsl::choose_on_push(g, *p, *card, *idx, Some(*src), ctx)?
+            {
+                (target, chosen_face) = (c.target, c.face);
+                **ctx = c;
             }
-            TrigAct::Dsl { card, idx, .. } => (None, Some((*card, *idx))),
-            _ => (None, None),
-        };
+        }
         // a hook's choice shows on the item: the first permanent and player it targets, and the names, for a responder
         let (target, face) = match t.choice.as_deref() {
             Some(c) => {
@@ -969,7 +973,7 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
                 }
                 (target.or(c.first_perm()), c.first_player())
             }
-            None => (target, None),
+            None => (target, chosen_face),
         };
         // the spell a cast trigger counters is its target, which a redirect may change as it waits
         let counter = match t.act {
@@ -3575,7 +3579,12 @@ fn counter_cast(g: &mut Game, q: PlayerId, ctr: CardId, gp: Option<gycast::Gyp>,
         } else if g.db.get(ctr).creature {
             // Mystic Snake / Venser: the counter is a creature
             g.aim_intent = out.ctx.aim; // taken by `enter`, for this creature alone
+            let queued = g.trig_queue.len();
             enter(g, q, ctr, Enter { was_cast: true, orig: out.ctx.owner, ..Enter::default() })?;
+            if g.resolving > 0 {
+                // (a response made during a resolution: its enter triggers go above what it answers, not after that)
+                flush_since(g, queued)?;
+            }
         } else {
             g.player_mut(out.ctx.owner.unwrap_or(q)).gy.push(ctr);
         }

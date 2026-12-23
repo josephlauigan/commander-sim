@@ -438,6 +438,10 @@ pub fn protect(
     if nezahal_dodge(g, p, m, kind)? {
         return Ok(true);
     }
+    // (a person activates Spellskite themselves, `human::abilities`)
+    if crate::human::is_human(g, p) {
+        return Ok(false);
+    }
     skite_redirect(g, p, m, kind, actor, spell)
 }
 

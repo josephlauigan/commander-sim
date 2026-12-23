@@ -308,12 +308,34 @@ fn stella_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
             pl.impulse_long.push((top, until));
         }
     }
-    if n >= 3 && is_isc(g, c) && can_tap(g, src) && free_worth(g, o, c).is_some() {
+    // (a person activates it themselves, `human::abilities`)
+    if n >= 3 && !crate::human::is_human(g, o) && is_isc(g, c) && can_tap(g, src) && free_worth(g, o, c).is_some() {
         let label = format!("copy {}", cname(g, c));
         if ability_window(g, o, Some(src), &label, None, None)? && can_tap(g, src) {
             g.perm_mut(src).tapped = true;
             copy_spell(g, o, c, None, false)?;
         }
+    }
+    Ok(())
+}
+
+// ================================================================== Kitsa, Otterball Elite
+const KITSA: &str = "Kitsa, Otterball Elite";
+
+/// {2}, {T}: copy target instant or sorcery spell you control, at power 3 or more (prowess gets it there): the AI uses
+/// it on its own spell as it is cast; a person activates it themselves (`human::abilities`). The loot is the card's
+/// compiled ability
+fn kitsa_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
+    let o = owner(g, src);
+    let ready =
+        |g: &Game| caster == o && can_tap(g, src) && epow(g, src) >= 3 && can_pay(g, o, 2, "", false) && is_isc(g, c);
+    if crate::human::is_human(g, o) || !ready(g) || free_worth(g, o, c).is_none() {
+        return Ok(());
+    }
+    let label = format!("copy {}", cname(g, c));
+    if ability_window(g, o, Some(src), &label, None, None)? && ready(g) && pay(g, o, 2, "", false)? {
+        g.perm_mut(src).tapped = true;
+        copy_spell(g, o, c, None, false)?;
     }
     Ok(())
 }
@@ -1043,6 +1065,7 @@ const MIRROR: &str = "Cursed Mirror";
 /// next turn starts. The AI copies the creature worth most to copy (`t6_copies::best_creature_copy_perm`: its worth
 /// plus what entering again does) when that is a 3-power body or worth 5 or more; a person picks it or declines.
 fn mirror_copy(g: &mut Game, p: PlayerId, c: CardId) -> Option<crate::state::CopyOf> {
+    const MIRROR_STOP: usize = 12;
     let all = crate::impls::t6_copies::creature_copies(g, p);
     let t = if crate::human::is_human(g, p) {
         // "you may have it become a copy of any creature": the person picks the creature, or declines
@@ -1061,6 +1084,13 @@ fn mirror_copy(g: &mut Game, p: PlayerId, c: CardId) -> Option<crate::state::Cop
         }
         let (t, v) = crate::impls::t6_copies::best_creature_copy_perm(g, p)?;
         if epow(g, t) < 3 && v < 5.0 {
+            return None;
+        }
+        // "may": with Astral Dragon each copy's enters trigger makes two more Mirrors, with no end. The AI stops its
+        // own loop here (unchecked, it ran the thread out of stack)
+        let cd = g.perm(t).cd;
+        let have = g.player(p).perms.iter().filter(|&&x| g.perm(x).on_bf && g.perm(x).cd == cd).count();
+        if have >= MIRROR_STOP {
             return None;
         }
         t
@@ -1639,6 +1669,7 @@ fn stagecoach_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Pl
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     // Stella Lee, Wild Card
     r.card(db, STELLA)?.cast = Some(stella_cast);
+    r.card(db, KITSA)?.cast = Some(kitsa_cast);
     // Thunderclap Drake (its cost reduction is the compiled static)
     r.card(db, DRAKE)?.options = Some(drake_options);
     // Kaza

@@ -270,7 +270,14 @@ fn crawler_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
 
 /// swampcycling {2}: when the hand needs lands, discard it and fetch a Swamp
 fn crawler_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if human(g, p) || !can_pay(g, p, 2, "", false) || post == Some(true) {
+    if !can_pay(g, p, 2, "", false) {
+        return Ok(vec![]);
+    }
+    let act = Some(Action::Use { how: crate::hooks::CardUse::Ability, f: crawler_cycle, arg: c.0 as i64 });
+    if human(g, p) {
+        return Ok(vec![Opt { utility: 0.0, label: "Swampcycling {2}: search for a Swamp".into(), act }]);
+    }
+    if post == Some(true) {
         return Ok(vec![]);
     }
     let pl = g.player(p);
@@ -286,11 +293,7 @@ fn crawler_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
     } else {
         return Ok(vec![]);
     };
-    Ok(vec![Opt {
-        utility: u,
-        label: "Canyon Crawler (swampcycling)".into(),
-        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: crawler_cycle, arg: c.0 as i64 }),
-    }])
+    Ok(vec![Opt { utility: u, label: "Canyon Crawler (swampcycling)".into(), act }])
 }
 
 fn crawler_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
@@ -301,9 +304,17 @@ fn crawler_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::engine::mana::pay(g, p, 2, "", false)?;
     crate::glog!(g, "  {} swampcycles Canyon Crawler", g.player(p).name);
     discard_cards(g, p, &[c])?;
-    if let Some(s) = g.player(p).library.iter().rev().copied().find(|&x| name_of(g, x) == "Swamp") {
+    let found = if human(g, p) {
+        let cs: Vec<CardId> =
+            crate::engine::zones::searchable(g, p).into_iter().filter(|&x| g.db.get(x).has_subtype("swamp")).collect();
+        crate::human::gaps_t2::pick_card(g, p, &cs, "Swampcycling: search for which Swamp?", Some("none"))?
+    } else {
+        g.player(p).library.iter().rev().copied().find(|&x| name_of(g, x) == "Swamp")
+    };
+    if let Some(s) = found {
         remove_card(&mut g.player_mut(p).library, s);
         g.player_mut(p).hand.push(s);
+        crate::glog!(g, "    {} reveals {}", g.player(p).name, name_of(g, s));
     }
     shuffle_library(g, p);
     Ok(true)
@@ -995,39 +1006,25 @@ fn delver_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = g.perm(src).owner;
-    // practice mode: the person picks the creature card (any in their graveyard; they lose its mana value in life),
-    // after the trigger's window (the engine's probe run stops at the first window: asking before it asked twice)
-    let c = if human(g, o) {
-        if !g.player(o).gy.iter().any(|&c| g.db.get(c).creature) {
-            return Ok(());
-        }
-        if !trigger_window(g, o, Some(src), "return a creature card from your graveyard", Some(5.0))? {
-            return Ok(());
-        }
-        let cs: Vec<CardId> = g.player(o).gy.iter().copied().filter(|&c| g.db.get(c).creature).collect();
-        if cs.is_empty() {
-            return Ok(());
-        }
-        let labels: Vec<String> = cs
-            .iter()
-            .map(|&c| format!("{} (lose {} life)", crate::human::choices::card_label(g, c), g.db.get(c).cmc))
-            .collect();
-        let k = crate::human::choices::choose_one(
-            g,
-            o,
-            "target",
-            "Phyrexian Delver: return which creature card from your graveyard?",
-            &labels,
-        )?;
-        cs[k]
-    } else {
-        let Some(c) = rean_pick(g, o, 99, true) else { return Ok(()) };
-        if !trigger_window(g, o, Some(src), "return a creature card from your graveyard", Some(5.0))? {
-            return Ok(());
-        }
-        c
+    if !human(g, o) && rean_pick(g, o, 99, true).is_none() {
+        return Ok(());
+    }
+    let cands = |g: &Game| {
+        let mine = g.player(o).gy.iter().copied().filter(|&c| g.db.get(c).creature);
+        mine.map(|c| Tgt::Card(c, o)).collect::<Vec<_>>()
     };
-    if reanimate(g, o, c)?.is_some() {
+    let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+    let prompt =
+        "Phyrexian Delver: return which creature card from your graveyard? (you lose life equal to its mana value)";
+    let slot = Slot::one(prompt, &cands, &legal);
+    let ai = |g: &Game| rean_pick(g, o, 99, true).map(|c| TrigChoice::of(Tgt::Card(c, o)));
+    let what = "return a creature card from your graveyard";
+    let Some(ch) = target_window(g, o, Some(src), what, Some(5.0), &Spec::single(&slot), &ai)? else {
+        return Ok(());
+    };
+    if let Some(c) = ch.card(0)
+        && reanimate(g, o, c)?.is_some()
+    {
         let mv = g.db.get(c).cmc as i32;
         lose_life(g, o, mv, Some(o), "other", None)?;
     }

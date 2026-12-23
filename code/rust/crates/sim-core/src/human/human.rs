@@ -144,6 +144,11 @@ pub fn autopass(g: &Game, q: PlayerId) -> &'static str {
 pub fn stack_priority(g: &mut Game, q: PlayerId) -> Res {
     let mode = autopass(g, q);
     let Some(top) = g.stack.last().cloned() else { return Ok(()) };
+    // under split second a stop only for someone with a special action to take (foretell, turning a face-down
+    // permanent up): nothing else is open
+    if engine::cast::split_second_up(g) && responses(g, q, false).is_empty() {
+        return Ok(());
+    }
     if top.kind != StackKind::Spell {
         // Thassa's Oracle's own trigger, with Demonic Consultation / Tainted Pact in hand: the window to cast it;
         // your own important ability, with Peter Parker's Camera ready to copy it: you get priority
@@ -295,7 +300,8 @@ pub fn copy_window(g: &Game, p: PlayerId, c: Option<CardId>) -> bool {
     let d = g.db.get(c);
     (d.instant || d.sorcery)
         && super::is_human(g, p)
-        && g.player(p).hand.iter().any(|&x| cards::copy_card(g, x) && cast_usable(g, p, x))
+        && (g.player(p).hand.iter().any(|&x| cards::copy_card(g, x) && cast_usable(g, p, x))
+            || abilities::copier_ready(g, p))
 }
 
 /// q (the person) has priority in a step of the turn, when their auto-pass setting stops there: with 'all', every
@@ -349,6 +355,16 @@ pub fn can_act(g: &mut Game, q: PlayerId) -> Res<bool> {
 /// q's abilities of permanents and lands usable now, as (land, permanent, label); all of them, or the first
 fn ability_offers(g: &mut Game, q: PlayerId, all: bool) -> Vec<(u8, u32, String)> {
     let mut out = vec![];
+    if engine::cast::split_second_up(g) {
+        // split second: no ability that isn't a mana ability; turning a face-down permanent up is a special action
+        for m in g.player(q).perms.clone() {
+            if crate::impls::bulk_white::is_face_down(g, m) && !g.perm(m).phased {
+                let up = cards::abilities(g, q, m).unwrap_or_default().into_iter();
+                out.extend(up.map(|a| (ABILITY, m.0, a.label)));
+            }
+        }
+        return out;
+    }
     for m in g.player(q).perms.clone() {
         let x = g.perm(m);
         if x.phased || x.cd.is_none() {
@@ -428,6 +444,9 @@ fn card_offers(g: &Game, q: PlayerId, all: bool) -> Vec<(u8, u32, String)> {
         if uses != 0 && add(&mut out, CARD + zone as u8, c.0 as u32 | u32::from(uses) << 24) {
             return out;
         }
+    }
+    if engine::cast::split_second_up(g) {
+        return out; // what follows are activated abilities
     }
     if !crate::impls::eldrazi_core::distortion_targets(g, q).is_empty() {
         // Kozilek, the Great Distortion: a card in hand with the mana value of a spell on the stack
@@ -554,8 +573,8 @@ fn hand_uses(g: &Game, q: PlayerId, c: CardId) -> u8 {
 /// could q cast the card c in their hand as a response now
 fn cast_usable(g: &Game, q: PlayerId, c: CardId) -> bool {
     let d = g.db.get(c);
-    if engine::values::silenced(g, q) {
-        return false; // Conqueror's Flail
+    if engine::values::silenced(g, q) || engine::cast::split_second_up(g) {
+        return false; // Conqueror's Flail, split second
     }
     if super::modes::handles(g, c) {
         return super::modes::usable_in_response(g, q, c);
@@ -574,14 +593,15 @@ fn cast_usable(g: &Game, q: PlayerId, c: CardId) -> bool {
     let against = d.instant
         && g.stack.iter().filter_map(|it| it.card).any(|s| engine::altcost::open(g, q, c, Some(s)))
         && alt_reachable(g, q, c);
-    let flare = !cards::flare_fodder(g, q, c).is_empty();
+    let flare = !cards::flare_fodder(g, q, c).is_empty()
+        || (&*d.name == "Flare of Fortitude" && legal::spell_alt_label(g, q, c).is_some());
     (against || (legal::instant_speed(g, q, c) && (flare || spell_payable(g, q, c)))) && has_target(g, q, c, "hand")
 }
 
 /// the spell c has what it needs to be cast besides its price: a legal target, another cost, no permanent against it
 fn has_target(g: &Game, q: PlayerId, c: CardId, from: &str) -> bool {
     match &*g.db.get(c).name {
-        "Return the Favor" => !cards::copyable_spells(g).is_empty() || !cards::retargetable_spells(g).is_empty(),
+        "Return the Favor" => !cards::favor_copies(g).is_empty() || !cards::retargetable_spells(g).is_empty(),
         "Twincast" | "Flare of Duplication" => !cards::copyable_spells(g).is_empty(),
         super::protect::SWAT => !super::protect::swat_items(g).is_empty(),
         super::protect::NOTW => !super::protect::notw_items(g, q).is_empty(),
@@ -616,7 +636,7 @@ fn hook_ready<T>(
 /// could q cast counterspell c at a spell of someone else's now: a legal target, and the cost payable by tapping (or
 /// an alternative cost)
 pub(super) fn can_counter_now(g: &Game, q: PlayerId, c: CardId) -> bool {
-    if engine::values::silenced(g, q) {
+    if engine::values::silenced(g, q) || engine::cast::split_second_up(g) {
         return false;
     }
     let mana_only = !g.player(q).hand.contains(&c)
@@ -1213,6 +1233,20 @@ pub(super) fn pay_spell_alt(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
         return Ok(true);
     }
     let name = card_name(g, c);
+    if name == "Flare of Fortitude" {
+        let fodder = crate::impls::t45_winota::flare_sacrifices(g, p);
+        let labels: Vec<String> = fodder.iter().map(|&m| g.perm(m).name.to_string()).collect();
+        let prompt = "Flare of Fortitude: sacrifice which creature?";
+        let Some(k) = choices::choose(g, p, "target", prompt, &labels, Some("cancel"), None)? else {
+            return Ok(false);
+        };
+        if !engine::altcost::pay_tax(g, p, c)? {
+            return Ok(false);
+        }
+        crate::glog!(g, "  {} sacrifices {} to cast {name}", name_of(g, p), labels[k]);
+        engine::zones::die(g, fodder[k], "sac")?;
+        return Ok(true);
+    }
     if matches!(name.as_str(), "Snapback" | "Misdirection" | "Commandeer") {
         let n = if name == "Commandeer" { 2 } else { 1 };
         let mut blues: Vec<CardId> =

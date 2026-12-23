@@ -246,8 +246,13 @@ fn ruins_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
 /// **Plainscycling {2}** ({2}, discard this card: search for a Plains, put it into your hand), at the end of the
 /// turn before yours when the hand is short of lands and the Angel is far from castable
 fn ruins_cycle(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post.is_some() || !g.player(p).hand.contains(&c) || !can_pay(g, p, 2, "", false) {
+    let person = crate::human::is_human(g, p);
+    if (post.is_some() && !person) || !g.player(p).hand.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(vec![]);
+    }
+    let act = Some(Action::Use { how: crate::hooks::CardUse::Ability, f: ruins_cycle_go, arg: c.0 as i64 });
+    if person {
+        return Ok(vec![Opt { utility: 0.0, label: "Plainscycling {2}: search for a Plains".into(), act }]);
     }
     let lands_in_hand = g.player(p).hand.iter().filter(|&&x| g.db.get(x).land).count();
     let has_plains = g.player(p).library.iter().any(|&x| &*g.db.get(x).name == "Plains");
@@ -255,11 +260,7 @@ fn ruins_cycle(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
         return Ok(vec![]);
     }
     let u = if lands_in_hand == 0 { 1.4 } else { 0.9 };
-    Ok(vec![Opt {
-        utility: u,
-        label: "plainscycle Angel of the Ruins".into(),
-        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: ruins_cycle_go, arg: c.0 as i64 }),
-    }])
+    Ok(vec![Opt { utility: u, label: "plainscycle Angel of the Ruins".into(), act }])
 }
 
 fn ruins_cycle_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
@@ -271,12 +272,22 @@ fn ruins_cycle_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::impls::partials::remove_card(&mut g.player_mut(p).hand, c);
     g.player_mut(p).gy.push(c);
     crate::glog!(g, "    {} plainscycles Angel of the Ruins", g.player(p).name);
-    let lib = &g.player(p).library;
-    if let Some(i) = lib.iter().rposition(|&x| &*g.db.get(x).name == "Plains") {
+    let found = if crate::human::is_human(g, p) {
+        // any card with the land type, or none (a search may fail to find)
+        let cs: Vec<CardId> =
+            crate::engine::zones::searchable(g, p).into_iter().filter(|&x| g.db.get(x).has_subtype("plains")).collect();
+        crate::human::gaps_t2::pick_card(g, p, &cs, "Plainscycling: search for which Plains?", Some("none"))?
+    } else {
+        g.player(p).library.iter().rev().copied().find(|&x| &*g.db.get(x).name == "Plains")
+    };
+    if let Some(land) = found
+        && let Some(i) = g.player(p).library.iter().rposition(|&x| x == land)
+    {
         let pl = g.player_mut(p);
-        let land = pl.library.remove(i);
+        pl.library.remove(i);
         pl.hand.push(land);
         pl.seen.insert(land);
+        crate::glog!(g, "    {} reveals {}", g.player(p).name, g.db.get(land).name);
     }
     shuffle_library(g, p);
     Ok(true)

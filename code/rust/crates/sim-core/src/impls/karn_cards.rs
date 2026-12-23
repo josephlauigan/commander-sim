@@ -12,9 +12,11 @@
 
 use super::common::{WalkerAb, best_opp_nonland, make_powerstone, walker};
 use crate::cards::{CardDb, Colors, Types};
+use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::repl;
+use crate::engine::stack::target_window;
 use crate::engine::stack::{ability_run, ability_run_w, ability_window, trigger_window};
 use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{card_name, colors_of, epow, indestructible, ptypes, pval, untargetable};
@@ -731,15 +733,22 @@ fn portal_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if p != owner(g, src) || !live(g, src) || portal_pick(g, p).is_none() {
         return Ok(());
     }
-    if !trigger_window(g, p, Some(src), "reanimate a creature from a graveyard", Some(6.0))? {
-        return Ok(());
-    }
-    let picked = if crate::human::is_human(g, p) {
-        crate::human::triggers_t1::portal_pick(g, p)? // the person chooses the creature card
-    } else {
-        portal_pick(g, p)
+    let found = |g: &Game| -> Vec<Tgt> {
+        let pls = g.players.iter().filter(|q| q.alive || q.id == p);
+        pls.flat_map(|q| q.gy.iter().filter(|&&c| g.db.get(c).creature).map(move |&c| Tgt::Card(c, q.id))).collect()
     };
-    let Some((c, o)) = picked else { return Ok(()) };
+    let legal = |g: &Game, t: Tgt| found(g).contains(&t);
+    let prompt = "Portal to Phyrexia: put which creature card onto the battlefield?";
+    let slot = Slot::one(prompt, &found, &legal);
+    let ai = |g: &Game| portal_pick(g, p).map(|(c, o)| TrigChoice::of(Tgt::Card(c, o)));
+    let what = "reanimate a creature from a graveyard";
+    let Some(ch) = target_window(g, p, Some(src), what, Some(6.0), &Spec::single(&slot), &ai)? else {
+        return Ok(());
+    };
+    let Some((c, o)) = ch.targets.first().and_then(|&(_, t)| if let Tgt::Card(c, o) = t { Some((c, o)) } else { None })
+    else {
+        return Ok(());
+    };
     let pl = g.player_mut(o);
     let Some(i) = pl.gy.iter().position(|&x| x == c) else { return Ok(()) };
     pl.gy.remove(i);
@@ -1164,7 +1173,7 @@ pub fn ugin_token_left(g: &mut Game, m: PermId) {
     }
 }
 
-fn ugin_target(g: &Game, p: PlayerId) -> Option<PermId> {
+pub(crate) fn ugin_target(g: &Game, p: PlayerId) -> Option<PermId> {
     best_opp_nonland(g, p, |x| !colors_of(g, x).is_empty() && !indestructible(g, x)).filter(|&t| pval(g, t) >= 3.0)
 }
 
@@ -1178,7 +1187,7 @@ fn ugin_minus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
 
 /// −3: destroy target permanent that's one or more colours
 fn ugin_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    if let Some(t) = ugin_target(g, p) {
+    for t in super::common::aimed_perms(g, p, |g| ugin_target(g, p).into_iter().collect()) {
         crate::glog!(g, "    Ugin destroys {}", name_of(g, t));
         crate::engine::removal::apply_removal(g, Some(p), t, "destroy", None)?;
     }

@@ -2209,6 +2209,61 @@ pub enum EtbTarget {
     Bowmasters,
     /// a removal creature or artifact: "when this enters, destroy/exile/... target ..."
     Removal,
+    /// Archon of Cruelty: "target opponent ..."
+    Opponent,
+    /// Eternal Witness, Archaeomancer, Sun Titan: "return target card from your graveyard ..."
+    Grave,
+}
+
+/// the tags whose enters trigger returns a card from the graveyard
+const GRAVE_TAGS: [Tag; 3] = [Tag::Witness, Tag::Wall, Tag::Suntitan];
+
+/// may graveyard card `c` be the target of the return ability with tags `t`
+fn grave_card_fits(g: &Game, t: &crate::cards::Tags, c: CardId) -> bool {
+    let d = g.db.get(c);
+    if t.has(Tag::Suntitan) {
+        (d.perm || d.land) && d.cmc <= 3 // a permanent card with mana value 3 or less
+    } else if t.has(Tag::Wall) {
+        d.instant || d.sorcery
+    } else {
+        true
+    }
+}
+
+/// the AI's card for the return ability with tags `t`, of those in p's graveyard
+pub fn grave_pick(g: &Game, p: PlayerId, t: &crate::cards::Tags) -> Option<CardId> {
+    if t.has(Tag::Suntitan) {
+        let cs: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&c| grave_card_fits(g, t, c)).collect();
+        return max_by(&cs, |c| {
+            let d = g.db.get(c);
+            (d.creature as i32 as f64) * 1000.0 + d.pow as f64 * 10.0 + d.cmc as f64
+        });
+    }
+    ai::regrow_pick(g, p, t.has(Tag::Wall))
+}
+
+/// the targets an attack trigger of tags names, chosen as it goes on the stack (CR 601.2c): the opponent (Archon of
+/// Cruelty; the one attacked for the AI), the graveyard card (Sun Titan, Sauron the Necromancer)
+pub fn attack_targets(
+    g: &mut Game,
+    p: PlayerId,
+    d: PlayerId,
+    t: &crate::cards::Tags,
+) -> Res<(Option<PlayerId>, Option<CardId>)> {
+    let person = crate::human::is_human(g, p);
+    let face = match t.has(Tag::Archon) {
+        true if person => Some(crate::human::choices::target_opponent(g, p, "Archon of Cruelty attacks")?),
+        true => Some(d),
+        false => None,
+    };
+    let card = if t.has(Tag::Suntitan) {
+        sun_titan_target(g, p, t)?
+    } else if t.has(Tag::Necromancer) {
+        crate::impls::mine::necromancer_target(g, p)?
+    } else {
+        None
+    };
+    Ok((face, card))
 }
 
 /// the targeted tag of the card of `m`, if it has one this player can use
@@ -2217,6 +2272,12 @@ fn etb_target(g: &Game, p: PlayerId, m: PermId) -> Option<EtbTarget> {
     let t = &g.db.get(cd).tags;
     if t.has(Tag::Bowmasters) && g.opps(p).next().is_some() {
         return Some(EtbTarget::Bowmasters);
+    }
+    if t.has(Tag::Archon) && g.opps(p).next().is_some() {
+        return Some(EtbTarget::Opponent);
+    }
+    if GRAVE_TAGS.iter().any(|&k| t.has(k)) {
+        return Some(EtbTarget::Grave);
     }
     match t.str(Tag::Rem) {
         Some(r) if t.has(Tag::Etb) && !rem_is_static(r) => Some(EtbTarget::Removal),
@@ -2308,6 +2369,31 @@ fn with_etb_spec_mut<R>(
     let cd = g.perm(m).cd.unwrap();
     let label = format!("{} enters: choose a target", g.perm(m).name);
     match kind {
+        EtbTarget::Opponent => {
+            let ok = move |g: &Game, q: PlayerId| g.player(q).alive && choice::player_legal(g, p, q, &|_, _| true);
+            let cands = move |g: &Game| -> Vec<Tgt> { g.opps(p).filter(|&q| ok(g, q)).map(Tgt::Player).collect() };
+            let legal = move |g: &Game, t: Tgt| matches!(t, Tgt::Player(q) if q != p && ok(g, q));
+            let slot = Slot::one("Archon of Cruelty: target opponent?", &cands, &legal);
+            f(g, &Spec::single(&slot), &|g: &Game| {
+                let opps: Vec<PlayerId> = g.opps(p).filter(|&q| ok(g, q)).collect();
+                max_by(&opps, |o| threat(g, p, o)).map(TrigChoice::of_player)
+            })
+        }
+        EtbTarget::Grave => {
+            let t = g.db.get(cd).tags.clone();
+            let what = format!("{} enters: choose a target card in your graveyard", g.perm(m).name);
+            let cands = |g: &Game| -> Vec<Tgt> {
+                let gy = g.player(p).gy.iter().copied().filter(|&c| grave_card_fits(g, &t, c));
+                gy.map(|c| Tgt::Card(c, p)).collect()
+            };
+            let legal = |g: &Game, x: Tgt| matches!(x, Tgt::Card(c, o) if o == p && g.player(p).gy.contains(&c));
+            let slot = Slot::up_to(1, &what, &cands, &legal); // ("you may")
+            f(g, &Spec::single(&slot), &|g: &Game| {
+                let pick =
+                    |c| TrigChoice { targets: vec![(0, Tgt::Card(c, p))], had_targets: true, ..Default::default() };
+                grave_pick(g, p, &t).map(pick)
+            })
+        }
         EtbTarget::Bowmasters => {
             let cands = |g: &Game| choice::any_target(g, p, Some(m));
             let legal = |g: &Game, t: Tgt| choice::any_target_legal(g, p, Some(m), t);
@@ -2449,8 +2535,12 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     if t.has(Tag::Titan) {
         make_tokens(g, p, Tokens { color: Some(Colors::from_letters("B")), ..Tokens::new(2, 2) })?;
     }
-    if t.has(Tag::Archon) && !opps.is_empty() {
-        archon_trig(g, p, None)?;
+    if t.has(Tag::Archon)
+        && !opps.is_empty()
+        && let Some(ch) = etb_take_choice(g, p, m, EtbTarget::Opponent, stored.take())?
+        && let Some(q) = ch.player(0)
+    {
+        archon_trig(g, p, Some(q))?;
     }
     if t.has(Tag::Gray) {
         let dev: i32 = 2 + g
@@ -2484,11 +2574,11 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     if t.has(Tag::Rsd) {
         crate::engine::tutors::tutor(g, p, "any", "Rune-Scarred Demon")?;
     }
-    if t.has(Tag::Witness) {
-        ai::regrow(g, p, false)?;
-    }
-    if t.has(Tag::Wall) {
-        ai::regrow(g, p, true)?;
+    if (t.has(Tag::Witness) || t.has(Tag::Wall))
+        && let Some(ch) = etb_take_choice(g, p, m, EtbTarget::Grave, stored.take())?
+        && let Some(c) = ch.card(0)
+    {
+        ai::regrow_take(g, p, c);
     }
     if t.has(Tag::Atraxa) {
         crate::engine::tutors::atraxa_reveal(g, p)?;
@@ -2544,8 +2634,11 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
             }
         }
     }
-    if t.has(Tag::Suntitan) {
-        sun_titan(g, p, m)?;
+    if t.has(Tag::Suntitan)
+        && let Some(ch) = etb_take_choice(g, p, m, EtbTarget::Grave, stored.take())?
+        && let Some(c) = ch.card(0)
+    {
+        sun_titan_return(g, p, c)?;
     }
     if t.has(Tag::Dualcaster) {
         // copy a spell: approximated as copying your last instant/sorcery (no card carries the tag now: Dualcaster Mage
@@ -2968,37 +3061,25 @@ pub fn make_artifact_tokens_tapped(g: &mut Game, p: PlayerId, kind: Sym, n: i32,
     Ok(())
 }
 
+/// Sun Titan's target as it attacks: the person's permanent card with mana value 3 or less, or none; the AI's best
+fn sun_titan_target(g: &mut Game, p: PlayerId, t: &crate::cards::Tags) -> Res<Option<CardId>> {
+    let cs: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&c| grave_card_fits(g, t, c)).collect();
+    if !crate::human::is_human(g, p) || cs.is_empty() {
+        return Ok(grave_pick(g, p, t));
+    }
+    let labels: Vec<String> = cs.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
+    let prompt =
+        "Sun Titan: return which permanent card with mana value 3 or less from your graveyard to the battlefield?";
+    Ok(crate::human::choices::choose(g, p, "target", prompt, &labels, Some("none"), None)?.map(|k| cs[k]))
+}
+
 /// return the best permanent card with mana value 3 or less from graveyard to the battlefield (a person picks one, or
 /// none: "you may return target permanent card")
-pub fn sun_titan(g: &mut Game, p: PlayerId, src: PermId) -> Res {
-    let cs: Vec<CardId> = g
-        .player(p)
-        .gy
-        .iter()
-        .copied()
-        .filter(|&c| (g.db.get(c).perm || g.db.get(c).land) && g.db.get(c).cmc <= 3)
-        .collect();
-    let key = |c: CardId| {
-        let d = g.db.get(c);
-        (d.creature as i32 as f64) * 1000.0 + d.pow as f64 * 10.0 + d.cmc as f64
-    };
+pub fn sun_titan_return(g: &mut Game, p: PlayerId, x: CardId) -> Res {
     let human = crate::human::is_human(g, p);
-    let x = if human && !cs.is_empty() {
-        if !trigger_window(g, p, Some(src), "return a permanent card with mana value 3 or less", None)? {
-            return Ok(());
-        }
-        let cs: Vec<CardId> = cs.iter().copied().filter(|c| g.player(p).gy.contains(c)).collect(); // (the window)
-        let labels: Vec<String> = cs.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
-        let prompt =
-            "Sun Titan: return which permanent card with mana value 3 or less from your graveyard to the battlefield?";
-        match crate::human::choices::choose(g, p, "target", prompt, &labels, Some("none"), None)? {
-            Some(k) => cs[k],
-            None => return Ok(()),
-        }
-    } else {
-        let Some(x) = max_by(&cs, key) else { return Ok(()) };
-        x
-    };
+    if !g.player(p).gy.contains(&x) {
+        return Ok(()); // its target left the graveyard
+    }
     let gy = &mut g.player_mut(p).gy;
     let i = gy.iter().position(|&c| c == x).unwrap();
     gy.remove(i);

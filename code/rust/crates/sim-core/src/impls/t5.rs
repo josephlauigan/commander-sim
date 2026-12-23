@@ -6,11 +6,13 @@ use super::partials::{at_once, eot_kw, first_max, first_min, on, remove_card};
 use super::t2::{blink, blink_value};
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable, discard_worst};
+use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
 use crate::engine::life::lose_life;
 use crate::engine::mana::{Source, Unit, can_pay, pay, total_mana_spell};
 use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
+use crate::engine::stack::may_target_window;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library, tutor, tutor_to_top};
 use crate::engine::values::{epow, etgh, has_type, pval, threat, untargetable};
@@ -234,10 +236,12 @@ fn tezz_minus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
 }
 
 /// +1: untap two artifacts
+pub(crate) fn tezz_untap(g: &Game, p: PlayerId) -> Vec<PermId> {
+    g.player(p).perms.iter().copied().filter(|&m| is_artifact(g, m) && g.perm(m).tapped).take(2).collect()
+}
+
 fn tezz_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    let ms: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| is_artifact(g, m) && g.perm(m).tapped).take(2).collect();
-    for m in ms {
+    for m in super::common::aimed_perms(g, p, |g| tezz_untap(g, p)) {
         g.perm_mut(m).tapped = false;
     }
     Ok(())
@@ -532,59 +536,59 @@ fn felidar(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = owner(g, src);
-    if crate::human::is_human(g, o) {
-        let mine = |g: &Game| super::yoshimaru_p7::targets_from(g, o, src, |g, x| x != src && g.perm(x).owner == o);
-        if mine(g).is_empty() || !trigger_window(g, o, Some(src), "blink a permanent", None)? {
-            return Ok(());
-        }
-        let cands = mine(g);
-        return super::t2::flicker_choice(g, src, o, cands);
-    }
-    let mut cands: Vec<PermId> = g
-        .player(o)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&x| {
-            // the loop is a combo, not a value blink
-            x != src
-                && !g.perm(x).token
-                && g.perm(x).cd.is_some()
-                && blink_value(g, o, x) > 0
-                && !["Felidar Guardian", "Restoration Angel"].contains(&cname(g, x))
-                && !crate::engine::values::protected_from(g, x, crate::engine::values::colors_of(g, src)) // white: pro-white is no target
-        })
-        .collect();
-    if cands.is_empty() || !trigger_window(g, o, Some(src), "blink a permanent", None)? {
+    let human = crate::human::is_human(g, o);
+    // the AI's blinks (the loop is a combo, not a value blink)
+    let worth = |g: &Game| -> Vec<PermId> {
+        g.player(o)
+            .perms
+            .iter()
+            .copied()
+            .filter(|&x| {
+                x != src
+                    && !g.perm(x).token
+                    && g.perm(x).cd.is_some()
+                    && blink_value(g, o, x) > 0
+                    && !["Felidar Guardian", "Restoration Angel"].contains(&cname(g, x))
+                    && !crate::engine::values::protected_from(g, x, crate::engine::values::colors_of(g, src))
+            })
+            .collect()
+    };
+    if !human && worth(g).is_empty() {
         return Ok(());
     }
-    cands.retain(|&x| on(g, o, x));
-    if let Some(t) = max_by(&cands, |x| blink_value(g, o, x) as f64) {
+    let cands = |g: &Game| -> Vec<Tgt> {
+        let mine = super::yoshimaru_p7::targets_from(g, o, src, |g, x| x != src && g.perm(x).owner == o);
+        mine.into_iter().map(Tgt::Perm).collect()
+    };
+    let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+    let slot = Slot::one("Felidar Guardian: exile which of your permanents, then return it?", &cands, &legal);
+    let ai = |g: &Game| {
+        let best = max_by(&worth(g), |x| blink_value(g, o, x) as f64);
+        Some(best.map_or_else(TrigChoice::none, |x| TrigChoice::of(Tgt::Perm(x))))
+    };
+    let may = "Felidar Guardian: exile it, then return it?";
+    let spec = Spec::single(&slot);
+    let Some(ch) = may_target_window(g, o, Some(src), "blink a permanent", None, &spec, &ai, may)? else {
+        return Ok(());
+    };
+    let Some(t) = ch.perm(0) else { return Ok(()) };
+    if human {
+        crate::human::cards::blink(g, o, t)?;
+    } else {
         blink(g, o, t)?;
     }
     Ok(())
 }
 
-/// steals the best opposing creature until end of turn (untapped, hasty)
+/// "gain control of target permanent until end of turn. Untap that permanent. It gains haste": the target chosen as it
+/// goes on the stack. The AI's is the best opposing creature worth at least 3, not a commander; else it takes none
 fn conscripts(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if m != src {
         return Ok(());
     }
     let o = owner(g, src);
-    let Some(t) = best_opp_nonland(g, o, |x| g.is_creature(x)) else { return Ok(()) };
-    if pval(g, t) >= 3.0 && !g.perm(t).is_cmd {
-        let label = format!("gain control of {}", g.perm(t).name);
-        if !trigger_window(g, o, Some(src), &label, Some(6.0))? || !g.perm(t).on_bf {
-            return Ok(());
-        }
-        let (q, cd) = (owner(g, t), g.perm(src).cd);
-        // targeted: can be answered
-        if crate::ai::protect_response(g, q, t, "steal", Some(o), cd)? || !g.perm(t).on_bf {
-            return Ok(());
-        }
-        crate::engine::control::steal(g, o, t, crate::engine::control::Duration::EndOfTurn)?;
-    }
-    Ok(())
+    let any = |_: &Game, _: PermId| true;
+    crate::impls::common::theft_target_window(g, src, o, "gain control of target permanent", &any)
 }
 
 /// the defending player reveals the top card: a land goes to their hand
@@ -910,11 +914,16 @@ fn yawg_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     lose_life(g, p, 1, Some(p), "other", None)?;
     die(g, m, "sac")?;
-    if !ability_window(g, p, Some(src), "a -1/-1 counter, draw a card", None, None)? {
+    // "up to one target creature", chosen as it is activated and checked again as it resolves
+    let t: Vec<PermId> = opp_creatures(g, p).into_iter().filter(|&x| etgh(g, x) <= 1 && !untargetable(g, x)).collect();
+    let aim = first_max(&t, |x| (pval(g, x), epow(g, x)));
+    if !ability_window(g, p, Some(src), "a -1/-1 counter, draw a card", None, aim)? {
         return Ok(true);
     }
-    let t: Vec<PermId> = opp_creatures(g, p).into_iter().filter(|&x| etgh(g, x) <= 1 && !untargetable(g, x)).collect();
-    if let Some(x) = first_max(&t, |x| (pval(g, x), epow(g, x))) {
+    if let Some(x) = aim {
+        if !g.perm(x).on_bf || g.perm(x).phased || !g.is_creature(x) || untargetable(g, x) {
+            return Ok(true); // its only target is gone: no draw either
+        }
         minus_counter(g, x, 1);
         crate::impls::bites::crime(g, p)?; // --- Tiers 4/5 (urza-yawgmoth): an opposing target (Forsaken Miner)
         if etgh(g, x) <= 0 {

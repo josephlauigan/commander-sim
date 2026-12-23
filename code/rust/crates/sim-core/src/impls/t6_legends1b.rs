@@ -2,11 +2,10 @@
 //! Murderous Mimic, Shang-Chi, Master of Kung Fu, Tyvar, Jubilant Brawler, Loki's Scepter). Cards only: no engine
 //! file is touched; what the engine still has to do is in rust/agents/engine-needs-legends1b.md.
 
-use super::common::best_opp_nonland;
 use super::common::{WalkerAb, walker};
 use crate::cards::CardDb;
 use crate::engine::hooks as eh;
-use crate::engine::stack::{ability_window, trigger_window};
+use crate::engine::stack::ability_window;
 use crate::engine::values::pval;
 use crate::engine::zones::{Enter, enter, max_by, mill};
 use crate::flow::Res;
@@ -243,20 +242,8 @@ fn loki_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = owner(g, src);
-    let Some(t) = best_opp_nonland(g, o, |x| g.is_creature(x)) else { return Ok(()) };
-    if pval(g, t) < 3.0 || g.perm(t).is_cmd {
-        return Ok(());
-    }
-    let label = format!("gain control of {}", g.perm(t).name);
-    if !trigger_window(g, o, Some(src), &label, Some(6.0))? || !g.perm(t).on_bf {
-        return Ok(());
-    }
-    let (q, cd) = (owner(g, t), g.perm(src).cd);
-    if crate::ai::protect_response(g, q, t, "steal", Some(o), cd)? || !g.perm(t).on_bf {
-        return Ok(());
-    }
-    crate::engine::control::steal(g, o, t, crate::engine::control::Duration::EndOfTurn)?;
-    Ok(())
+    let creature = |g: &Game, x: PermId| g.is_creature(x);
+    crate::impls::common::theft_target_window(g, src, o, "gain control of target creature", &creature)
 }
 
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {

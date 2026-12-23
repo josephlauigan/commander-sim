@@ -18,11 +18,13 @@ use super::partials::remove_card;
 use super::yshtola::take_card;
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, copy_spell};
+use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of_x, pay, pay_spell, phyrexian_life, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
+use crate::engine::stack::target_window;
 use crate::engine::stack::{may_window, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{etgh, pval, untargetable};
@@ -1173,16 +1175,18 @@ fn scamp_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 /// later turn (`voidborn_exile`).
 fn voidborn_drain(g: &mut Game, src: PermId) -> Res {
     let o = g.perm(src).owner;
-    if !g.player(o).alive || !trigger_window(g, o, Some(src), "target opponent loses 1 life", Some(3.0))? {
+    if !g.player(o).alive {
         return Ok(());
     }
-    let opps = alive_opps(g, o);
-    let q = if crate::human::is_human(g, o) && !opps.is_empty() {
-        crate::human::triggers_t1::voidborn_target(g, o, &opps)? // the person picks the opponent
-    } else {
-        let Some(q) = min_by(&opps, |q| g.player(q).life as f64) else { return Ok(()) };
-        q
+    let cands = |g: &Game| alive_opps(g, o).into_iter().map(Tgt::Player).collect::<Vec<_>>();
+    let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+    let slot = Slot::one("Susurian Voidborn: target which opponent loses 1 life?", &cands, &legal);
+    let ai = |g: &Game| min_by(&alive_opps(g, o), |q| g.player(q).life as f64).map(TrigChoice::of_player);
+    let what = "target opponent loses 1 life";
+    let Some(ch) = target_window(g, o, Some(src), what, Some(3.0), &Spec::single(&slot), &ai)? else {
+        return Ok(());
     };
+    let Some(q) = ch.player(0) else { return Ok(()) };
     lose_life(g, q, 1, Some(o), "drain", None)?;
     gain(g, o, 1)
 }

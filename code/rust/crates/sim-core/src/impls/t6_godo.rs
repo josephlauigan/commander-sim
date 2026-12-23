@@ -448,7 +448,7 @@ fn rock_amt(g: &Game, p: PlayerId, m: PermId) -> u32 {
 
 /// the tapped artifact (a spent mana rock) or creature worth untapping, with its worth: a rock that makes two or
 /// more mana, or one, or a tapped creature that is not Godo (the engine untaps him between combats)
-fn tez_untap_target(g: &Game, p: PlayerId, src: PermId) -> Option<(PermId, f64)> {
+pub(crate) fn tez_untap_target(g: &Game, p: PlayerId, src: PermId) -> Option<(PermId, f64)> {
     let xs: Vec<PermId> = g
         .player(p)
         .perms
@@ -475,7 +475,8 @@ fn tez_zero_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
 }
 
 fn tez_zero(g: &mut Game, p: PlayerId, src: PermId) -> Res {
-    let Some((t, _)) = tez_untap_target(g, p, src) else { return Ok(()) };
+    let pick = |g: &Game| tez_untap_target(g, p, src).map(|x| x.0).into_iter().collect();
+    let Some(&t) = super::common::aimed_perms(g, p, pick).first() else { return Ok(()) };
     g.perm_mut(t).tapped = false;
     if is_artifact(g, t) && g.is_creature(t) {
         repl::put_plus(g, t, 1);

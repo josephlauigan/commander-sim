@@ -362,7 +362,16 @@ pub fn commandeer(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
         it.ctx.face = fresh.face;
     }
     aim_coded(g, q, i, c);
+    own_gy_targets(g, q, i, c)?;
     Ok(true)
+}
+
+/// the new controller q of the spell at stack index i chooses its targets in "their" graveyard
+fn own_gy_targets(g: &mut Game, q: PlayerId, i: usize, c: CardId) -> Res {
+    let mut ctx = g.stack[i].ctx.clone();
+    crate::human::redirect::own_gy_targets(g, q, q, c, &mut ctx)?;
+    g.stack[i].ctx = ctx;
+    Ok(())
 }
 
 /// the AI q's new target for the card-coded spell it took (stack index i): the best of its own for one that helps, of an
@@ -514,6 +523,7 @@ pub fn substitute(g: &mut Game, id: u32, m: PermId) -> Res<bool> {
         it.ctx.target = fresh.target;
         it.ctx.face = fresh.face;
     }
+    own_gy_targets(g, cp, i, c)?;
     Ok(true)
 }
 

@@ -919,6 +919,120 @@ fn distortion(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     Ok(None)
 }
 
+/// "{T}: Copy target instant or sorcery spell you control" (Stella Lee, after three spells this turn) and the same for
+/// {2} (Kitsa, at power 3 or more): the generic mana, when m is one of them and its condition holds now
+fn copier_cost(g: &Game, p: PlayerId, m: PermId) -> Option<u32> {
+    let x = g.perm(m);
+    if x.neutered || x.phased || x.tapped || crate::engine::combat::tap_sick(g, m) {
+        return None;
+    }
+    match &*g.db.get(x.cd?).name {
+        STELLA if crate::engine::cast::casts_this_turn(g, p) >= 3 => Some(0),
+        KITSA if crate::engine::values::epow(g, m) >= 3 => Some(2),
+        _ => None,
+    }
+}
+
+const STELLA: &str = "Stella Lee, Wild Card";
+const KITSA: &str = "Kitsa, Otterball Elite";
+
+/// p's own instant and sorcery spells on the stack, the top first
+fn own_spells(g: &Game, p: PlayerId) -> Vec<u32> {
+    let mine = |id: &u32| g.stack.iter().any(|it| it.id == *id && it.controller == p);
+    super::cards::copyable_spells(g).into_iter().filter(mine).collect()
+}
+
+/// p controls a creature that can copy one of their spells on the stack now
+pub fn copier_ready(g: &Game, p: PlayerId) -> bool {
+    !own_spells(g, p).is_empty() && g.player(p).perms.iter().any(|&m| copier_cost(g, p, m).is_some())
+}
+
+fn copy_own_spell(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+    let what = g.perm(m).name.to_string();
+    let (Some(cost), ids) = (copier_cost(g, p, m), own_spells(g, p)) else {
+        return Ok(Some(format!("{what} can't copy a spell now.")));
+    };
+    if ids.is_empty() {
+        return Ok(Some(format!("{what}: you have no instant or sorcery spell to copy.")));
+    }
+    let Some(id) = super::cards::pick_spell(g, p, &format!("{what}: copy which of your spells?"), &ids)? else {
+        return Ok(None);
+    };
+    if cost > 0
+        && let Some(why) = pay(g, p, cost, "", &what)
+    {
+        return Ok(Some(why));
+    }
+    g.perm_mut(m).tapped = true;
+    crate::glog!(g, "  {} activates {what}: copy a spell", g.player(p).name);
+    stack::ability_run_w(g, p, Some(m), None, "copy a spell", None, None, 0.0, |g, _| {
+        if let Some((spell, _, ctx)) = super::cards::spell_there(g, id) {
+            crate::engine::cast::copy_spell(g, p, spell, Some(&ctx), false)?;
+        }
+        Ok(())
+    })?;
+    Ok(None)
+}
+
+const SPELLSKITE: &str = "Spellskite";
+
+/// the spells and triggered abilities on the stack with a target that could become Spellskite m: (the item, the target)
+fn skite_targets(g: &Game, m: PermId) -> Vec<(u32, super::redirect::Old)> {
+    use super::redirect::Old;
+    let mut out = vec![];
+    for it in g.stack.iter().rev().filter(|it| !it.countered && it.kind != crate::state::StackKind::Ability) {
+        let colors = it.card.map_or_else(Default::default, |c| g.db.get(c).colors);
+        let olds = super::redirect::old_targets(&it.ctx);
+        if olds.contains(&Old::Perm(m)) || !crate::engine::values::may_target(g, it.controller, colors, m) {
+            continue;
+        }
+        out.extend(olds.into_iter().filter(|o| matches!(o, Old::Perm(_) | Old::Player(_))).map(|o| (it.id, o)));
+    }
+    out
+}
+
+/// "{U/P}: Change a target of target spell or ability to Spellskite": the person picks which
+fn spellskite(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+    use super::redirect::{New, Old};
+    let found = skite_targets(g, m);
+    if found.is_empty() {
+        return Ok(Some("Spellskite: nothing on the stack has a target it could take.".into()));
+    }
+    let labels: Vec<String> = found
+        .iter()
+        .filter_map(|&(id, old)| {
+            let it = g.stack.iter().find(|x| x.id == id)?;
+            let at = match old {
+                Old::Perm(t) => legal::describe_target(g, p, Target::Perm(t)),
+                Old::Player(q) => legal::describe_target(g, p, Target::Player(q)),
+                _ => String::new(),
+            };
+            Some(format!("{} (targeting {at})", it.name))
+        })
+        .collect();
+    let prompt = "Spellskite: change which target to it?";
+    let Some(k) = choices::choose(g, p, "target", prompt, &labels, Some("cancel"), None)? else {
+        return Ok(None);
+    };
+    let (id, old) = found[k];
+    let pay_life = vec!["pay {U}".to_string(), "pay 2 life".to_string()];
+    let can_life = g.player(p).life >= 2 && !g.player(p).life_locked;
+    let how = if can_life { choices::choose_one(g, p, "choose", "Spellskite: how do you pay?", &pay_life)? } else { 0 };
+    if how == 1 {
+        crate::engine::life::lose_life(g, p, 2, Some(p), "life", None)?;
+    } else if let Some(why) = pay(g, p, 0, "U", SPELLSKITE) {
+        return Ok(Some(why));
+    }
+    crate::glog!(g, "  {} activates Spellskite", g.player(p).name);
+    stack::ability_run_w(g, p, Some(m), None, "change a target to Spellskite", None, None, 0.0, |g, _| {
+        if g.perm(m).on_bf && g.stack.iter().any(|x| x.id == id && !x.countered) {
+            super::redirect::retarget_from(g, id, old, New::Target(Target::Perm(m)));
+        }
+        Ok(())
+    })?;
+    Ok(None)
+}
+
 /// abilities.permanent_abilities: the abilities of permanent m
 pub fn permanent_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility> {
     let Some(cd) = g.perm(m).cd else { return vec![] };
@@ -950,6 +1064,13 @@ pub fn permanent_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility>
     }
     if &*d.name == crate::impls::eldrazi_core::DISTORTION && !g.perm(m).neutered {
         out.push(ability("Discard a card with mana value X: counter target spell with mana value X", distortion));
+    }
+    if let Some(cost) = copier_cost(g, p, m).filter(|_| !own_spells(g, p).is_empty()) {
+        let cost = if cost == 0 { "{T}".to_string() } else { format!("{{{cost}}}, {{T}}") };
+        out.push(ability(format!("{cost}: copy target instant or sorcery spell you control"), copy_own_spell));
+    }
+    if &*d.name == SPELLSKITE && !g.perm(m).neutered && !skite_targets(g, m).is_empty() {
+        out.push(ability("{U/P}: change a target of a spell or ability to Spellskite", spellskite));
     }
     if &*d.name == STORMTAMER && !g.perm(m).neutered {
         out.push(ability("{U}, sacrifice: counter a spell or ability that targets you or your creature", stormtamer));

@@ -39,6 +39,11 @@ pub struct DslCtx {
     pub x: i32,
     /// a target chosen as the spell was cast
     pub target: Option<PermId>,
+    /// the ability's targets and modes were chosen as it went on the stack (CR 601.2c, 603.3c): none is chosen anew as
+    /// it resolves, and one no longer legal is not replaced (CR 608.2b)
+    pub locked: bool,
+    /// the modes chosen as it went on the stack
+    pub modes: Option<Vec<usize>>,
     /// practice mode: the target a person picked for an earlier effect of this ability, with its selection. A later
     /// effect with the same selection ("Target creature you control gets +2/+2 and gains hexproof", which compiles to
     /// two effects) reuses it instead of asking again; the AI already picks the same creature both times
@@ -485,13 +490,16 @@ pub fn choose_target(
     spell: Option<CardId>,
 ) -> Option<PermId> {
     let f = sel.filter.as_ref();
+    let cols = src_colors(g, src, spell);
+    if ctx.locked && sel.sel.as_deref() == Some("target") {
+        return ctx.target.filter(|&m| still_legal(g, p, m, f, src, cols));
+    }
     if let Some(pre) = ctx.target
         && g.perm(pre).on_bf
         && matches(g, p, pre, f, src)
     {
         return Some(pre);
     }
-    let cols = src_colors(g, src, spell);
     let cands: Vec<PermId> = g
         .players
         .iter()
@@ -1155,6 +1163,8 @@ fn run(
                 // chosen as the spell was cast: that card if it is still there and still a match, otherwise nothing
                 // happens (CR 608.2b); no prompt and no new pick
                 cs.contains(&t).then_some(t)
+            } else if ctx.locked {
+                ctx.card_target.filter(|t| cs.contains(t))
             } else if crate::human::is_human(g, p) && !cs.is_empty() {
                 let what = match spell.or(src.and_then(|m| g.perm(m).cd)) {
                     Some(c) => g.db.get(c).name.to_string(),
@@ -1170,7 +1180,7 @@ fn run(
                 )?;
                 Some(cs[k])
             } else {
-                cs.iter().max_by_key(|&&c| (g.db.get(c).bomb, g.db.get(c).cmc)).copied()
+                regrow_pick(g, &cs)
             };
             if let Some(c) = pick {
                 let pl = g.player_mut(p);
@@ -1193,7 +1203,7 @@ fn run(
         }
         "mill" => {
             let qs = if e.who.as_deref() == Some("target_player")
-                && crate::human::is_human(g, p)
+                && (ctx.locked || crate::human::is_human(g, p))
                 && ctx.face.is_some_and(|q| g.player(q).alive)
             {
                 ctx.face.into_iter().collect() // a person chose the player as they cast it
@@ -1465,22 +1475,19 @@ fn run(
         }
         "modal" => {
             let k = (e.choose.unwrap_or(1) as usize).min(e.modes.len());
-            if crate::human::is_human(g, p) {
+            let picked = if let Some(m) = ctx.modes.clone() {
+                m
+            } else if crate::human::is_human(g, p) {
                 let what = match spell.or(src.and_then(|m| g.perm(m).cd)) {
                     Some(c) => g.db.get(c).name.to_string(),
                     None => "Choose".to_string(),
                 };
-                let picked = crate::human::choices::pick_modes(g, p, &e.modes, k, &what)?;
-                for i in picked {
-                    execute(g, p, &e.modes[i], src, ctx, spell, depth + 1)?;
-                }
+                crate::human::choices::pick_modes(g, p, &e.modes, k, &what)?
             } else {
-                let mut order: Vec<(usize, f64)> =
-                    e.modes.iter().enumerate().map(|(i, ms)| (i, mode_value(g, p, ms, spell, ctx, cols))).collect();
-                order.sort_by(|a, b| b.1.total_cmp(&a.1)); // stable, best first
-                for &(i, _) in order.iter().take(k) {
-                    execute(g, p, &e.modes[i], src, ctx, spell, depth + 1)?;
-                }
+                best_modes(g, p, e, k, spell, ctx, cols)
+            };
+            for i in picked {
+                execute(g, p, &e.modes[i], src, ctx, spell, depth + 1)?;
             }
         }
         "blight" => {
@@ -1857,7 +1864,26 @@ pub fn run_trigger(g: &mut Game, p: PlayerId, src: PermId, card: CardId, idx: u1
         _ => return Ok(()),
     };
     let mut ctx = ctx.clone();
+    if ctx.locked && all_targets_gone(g, p, src, effects, &ctx) {
+        return Ok(()); // CR 608.2b: with every target gone it does nothing
+    }
     execute(g, p, effects, Some(src), &mut ctx, None, 0)
+}
+
+/// the target chosen as a locked ability went on the stack is no longer legal
+fn all_targets_gone(g: &Game, p: PlayerId, src: PermId, effects: &[Effect], ctx: &DslCtx) -> bool {
+    let cols = src_colors(g, Some(src), None);
+    if let Some(m) = ctx.target
+        && let Some(sel) = single_target(effects)
+    {
+        return !still_legal(g, p, m, sel.filter.as_ref(), Some(src), cols);
+    }
+    if let Some(c) = ctx.card_target
+        && effects.iter().any(|e| e.kind == "regrow")
+    {
+        return !g.player(p).gy.contains(&c);
+    }
+    ctx.face.is_some() && players_from(g, p, Some("target_player"), ctx, cols).is_empty()
 }
 
 /// Event copies: Veyran for casts, Teysa for deaths and the enters copiers. Source extras come from the queue.
@@ -2860,10 +2886,11 @@ fn activate_ability(g: &mut Game, p: PlayerId, src: PermId, cd: CardId, idx: u16
         // --- card-models-2: on the stack as an object: its single target is chosen now (and may be changed), and a
         // copy of it (Peter Parker's Camera) resolves first, choosing its targets anew. Mana abilities skip the stack.
         let aimed = aim(g, p, cd, idx, Some(src));
+        dctx.locked = aimed.is_some() || locks_at_push(g, p, cd, idx);
         let ctx = Ctx { target: aimed, dsl_ab: Some((cd, idx)), ..Ctx::default() };
         let r = crate::engine::stack::ability_window_ex(g, p, Some(src), "ability", None, ctx)?;
         for _ in 0..r.copies {
-            let mut copy = DslCtx { target: None, ..dctx.clone() };
+            let mut copy = DslCtx { target: None, locked: false, ..dctx.clone() };
             execute(g, p, effects, Some(src), &mut copy, None, 0)?;
         }
         if r.copies > 0 && r.resolves {
@@ -2926,7 +2953,8 @@ pub fn use_loyalty(g: &mut Game, p: PlayerId, src: PermId, idx: u16) -> Res<bool
     if !r.resolves {
         return Ok(true);
     }
-    let mut dctx = DslCtx { target: r.target.filter(|_| aimed.is_some()), ..DslCtx::base() };
+    let locked = aimed.is_some() || locks_at_push(g, p, cd, idx);
+    let mut dctx = DslCtx { target: r.target.filter(|_| aimed.is_some()), locked, ..DslCtx::base() };
     if aimed.is_none() || r.target.is_some_and(|t| g.perm(t).on_bf) {
         execute(g, p, effects, Some(src), &mut dctx, None, 0)?;
     }
@@ -3175,6 +3203,99 @@ pub fn opp_enters_tapped(g: &Game, p: PlayerId, m: Option<PermId>) -> bool {
 }
 
 // ------------------------------------------------------------------ --- card-models-2: abilities on the stack
+/// is `m`, a target chosen earlier, still a legal target of the ability (CR 608.2b)
+fn still_legal(g: &Game, p: PlayerId, m: PermId, f: Option<&Filter>, src: Option<PermId>, cols: Colors) -> bool {
+    let x = g.perm(m);
+    x.on_bf
+        && !x.phased
+        && matches(g, p, m, f, src)
+        && (x.owner == p
+            || !(untargetable(g, m)
+                || protected_from(g, m, cols)
+                || crate::impls::tymna_cards::hexproof_from(g, m, cols)))
+}
+
+/// The choices of compiled ability `idx` of card `cd` that are made as its trigger goes on the stack (CR 603.3c,
+/// 603.3d): the single permanent it removes, the player who loses life or mills, the card it returns from the graveyard,
+/// its modes. The person chooses; the AI picks as it would have as the ability resolved. None: it has no such choice.
+pub fn choose_on_push(
+    g: &mut Game,
+    p: PlayerId,
+    cd: CardId,
+    idx: u16,
+    src: Option<PermId>,
+    ctx: &DslCtx,
+) -> Res<Option<DslCtx>> {
+    let Some(effects) = ability_effects(g, cd, idx) else { return Ok(None) };
+    let mut c = ctx.clone();
+    let cols = src_colors(g, src, None);
+    let person = crate::human::is_human(g, p);
+    let name = g.db.get(cd).name.to_string();
+    let targets_player =
+        |e: &&Effect| matches!(e.kind.as_str(), "lose_life" | "mill") && e.who.as_deref() == Some("target_player");
+    if let Some(sel) = single_target(&effects) {
+        if c.target.is_some() {
+            return Ok(None);
+        }
+        c.target = choose_target(g, p, sel, true, &c, src, None);
+    } else if let Some(e) = effects.iter().find(targets_player)
+        && c.face.is_none()
+    {
+        c.face = if person {
+            crate::human::gaps_t2::pick_player(g, p, &name)?
+        } else if e.kind == "mill" {
+            mill_target(g, p, num(g, p, e.n.as_ref(), &c, src), cols)
+        } else {
+            players_from(g, p, Some("target_player"), &c, cols).first().copied()
+        };
+    } else if let Some(e) = effects.iter().find(|e| e.kind == "regrow")
+        && c.card_target.is_none()
+    {
+        let own = src.and_then(|m| g.perm(m).cd);
+        let cs: Vec<CardId> =
+            g.player(p).gy.iter().copied().filter(|&x| card_matches_except(g, x, e.filter.as_ref(), own)).collect();
+        c.card_target = if person && !cs.is_empty() {
+            let labels: Vec<String> = cs.iter().map(|&x| crate::human::choices::card_label(g, x)).collect();
+            let pr = format!("{name}: return which card from your graveyard to your hand?");
+            Some(cs[crate::human::choices::choose_one(g, p, "target", &pr, &labels)?])
+        } else {
+            regrow_pick(g, &cs)
+        };
+    } else if let Some(e) = effects.iter().find(|e| e.kind == "modal") {
+        let k = (e.choose.unwrap_or(1) as usize).min(e.modes.len());
+        c.modes = Some(if person {
+            crate::human::choices::pick_modes(g, p, &e.modes, k, &name)?
+        } else {
+            best_modes(g, p, e, k, None, &c, cols)
+        });
+    } else {
+        return Ok(None);
+    }
+    c.locked = true;
+    Ok(Some(c))
+}
+
+/// the AI's card for "return a card from your graveyard to your hand"
+fn regrow_pick(g: &Game, cs: &[CardId]) -> Option<CardId> {
+    cs.iter().max_by_key(|&&c| (g.db.get(c).bomb, g.db.get(c).cmc)).copied()
+}
+
+/// the AI's `k` modes of a modal effect, best first
+fn best_modes(
+    g: &Game,
+    p: PlayerId,
+    e: &Effect,
+    k: usize,
+    spell: Option<CardId>,
+    ctx: &DslCtx,
+    cols: Colors,
+) -> Vec<usize> {
+    let mut order: Vec<(usize, f64)> =
+        e.modes.iter().enumerate().map(|(i, ms)| (i, mode_value(g, p, ms, spell, ctx, cols))).collect();
+    order.sort_by(|a, b| b.1.total_cmp(&a.1)); // stable, best first
+    order.into_iter().take(k).map(|x| x.0).collect()
+}
+
 /// the selection of the one effect of `effects` that targets a permanent, when it is removal (destroy, exile, bounce,
 /// tuck, damage to "target ...") and no other effect at the top level targets anything: an ability "with a single
 /// target", whose target is chosen as it goes on the stack (and can be changed there: Redirect Lightning)
@@ -3218,15 +3339,17 @@ fn ability_effects(g: &Game, cd: CardId, idx: u16) -> Option<Vec<Effect>> {
     }
 }
 
-/// the permanent the AI's ability `idx` of card `cd` targets as it goes on the stack (from `src`), if it is removal
-/// with a single target (None for a person, who chooses as it resolves, and for anything else)
+/// the permanent ability `idx` of card `cd` targets as it goes on the stack (from `src`), if it is removal with a
+/// single target: the person's choice or the AI's (CR 601.2c)
 pub fn aim(g: &Game, p: PlayerId, cd: CardId, idx: u16, src: Option<PermId>) -> Option<PermId> {
-    if crate::human::is_human(g, p) {
-        return None;
-    }
     let effects = ability_effects(g, cd, idx)?;
     let sel = single_target(&effects)?;
     choose_target(g, p, sel, true, &DslCtx::base(), src, None)
+}
+
+/// a person was asked for the single target of this ability as it went on the stack: "no target" stands
+fn locks_at_push(g: &Game, p: PlayerId, cd: CardId, idx: u16) -> bool {
+    crate::human::is_human(g, p) && ability_effects(g, cd, idx).is_some_and(|e| single_target(&e).is_some())
 }
 
 /// could the single target of the ability on the stack `it` (`ctx.dsl_ab`) be changed to permanent `new`: a legal

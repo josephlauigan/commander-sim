@@ -14,9 +14,10 @@
 //! The person's choices (practice mode) are in `human/abilities.rs`. Daydream, Venser and Ray of Command use the stand-ins
 //! for t2.blink / blink_value and marchesa.best_steal / steal in `galadriel.rs`.
 
+use super::common::oring_target_window;
 use super::common::{
-    AURA, AuraSpec, WalkerAb, allowed, aura, best_opp_creature, best_opp_nonland, oring_exile, oring_return,
-    round_stamp, uses, walker,
+    AURA, AuraSpec, WalkerAb, allowed, aura, best_opp_creature, best_opp_nonland, oring_return, round_stamp, uses,
+    walker,
 };
 use super::galadriel::{best_steal, blink, blink_value, steal};
 use super::partials::at_once;
@@ -782,10 +783,10 @@ fn prison(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = g.perm(src).owner;
-    if trigger_window(g, o, Some(src), "exile a permanent; you get {E}{E}", Some(5.0))? && controls(g, o, src) {
-        oring_exile(g, src, o, |_, _| true, false, false)?;
+    let theirs = |g: &Game, x: PermId| g.perm(x).owner != o && !g.player(g.perm(x).owner).lands.contains(&x);
+    if oring_target_window(g, src, o, "exile a permanent; you get {E}{E}", &theirs, None, false)? {
+        g.player_mut(o).energy += 2; // (no target, no ability: CR 608.2b)
     }
-    g.player_mut(o).energy += 2;
     Ok(())
 }
 
@@ -1311,8 +1312,8 @@ fn helping_hand_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 
 /// Helping Hand: returns the best creature card with MV 3 or less from your graveyard, tapped
 pub fn helping_hand(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let pick = if crate::human::is_human(g, p) {
-        // the card the person chose as they cast it
+    let pick = if crate::human::is_human(g, p) || ctx.rean_src == Some(p) {
+        // the card chosen as it was cast, taken or copied
         ctx.cards.first().copied().filter(|c| g.player(p).gy.contains(c))
     } else {
         pick_reanimate(g, p, |x| g.db.get(x).cmc <= 3)

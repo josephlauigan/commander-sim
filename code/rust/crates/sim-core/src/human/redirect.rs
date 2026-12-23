@@ -117,8 +117,8 @@ fn new_grave_targets(g: &Game, q: PlayerId, it: &StackItem, card: CardId) -> Vec
     let cands = if it.ctx.rean_target.is_some() {
         let kind = g.db.get(card).tags.str(Tag::Rean).unwrap_or("animate");
         choices::rean_candidates(g, caster, kind)
-    } else if matches!(super::specs::spec(&cname(g, card)), Some([super::specs::Ask::GyTarget])) {
-        g.player(caster).gy.iter().filter(|&&x| g.db.get(x).creature).map(|&x| (x, caster)).collect()
+    } else if let Some((_, max_cmc, pw)) = super::specs::gy_spec(&cname(g, card)) {
+        super::specs::gy_cands(g, caster, max_cmc, pw).into_iter().map(|x| (x, caster)).collect()
     } else {
         vec![]
     };
@@ -213,7 +213,7 @@ pub(super) fn retarget(g: &mut Game, id: u32, new: New) {
 }
 
 /// the target `old` of the spell becomes `new`, wherever it is recorded
-fn retarget_from(g: &mut Game, id: u32, old: Old, new: New) {
+pub(super) fn retarget_from(g: &mut Game, id: u32, old: Old, new: New) {
     let Some(it) = g.stack.iter_mut().find(|x| x.id == id) else { return };
     let c = &mut it.ctx;
     // (a spell that records its only target in a list alone gets it in the single field too)
@@ -265,11 +265,48 @@ fn retarget_from(g: &mut Game, id: u32, old: Old, new: New) {
     }
 }
 
+/// The targets of a spell that targets cards in "your graveyard" (`specs::gy_spec`: Victimize, Helping Hand, Rewrite
+/// Regrets, Raise Dead), chosen by `q` for `holder`, who now controls the spell or the copy: as it is taken, copied or
+/// redirected (CR 115.7, 707.10c). A target q keeps that holder may not have stays, and is illegal as it resolves.
+/// `ctx.rean_src` records whose graveyard the targets were chosen in
+pub fn own_gy_targets(g: &Game, q: PlayerId, holder: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
+    let name = cname(g, c);
+    let Some((n, max_cmc, pw)) = super::specs::gy_spec(&name) else { return Ok(()) };
+    let legal = super::specs::gy_cands(g, holder, max_cmc, pw);
+    let old = ctx.cards.clone();
+    let mut chosen: Vec<CardId> = vec![];
+    for k in 0..n {
+        let had = old.get(k).copied();
+        let kept = had.filter(|x| legal.contains(x) && !chosen.contains(x));
+        let mut left: Vec<CardId> = legal.iter().copied().filter(|x| !chosen.contains(x) && !old.contains(x)).collect();
+        let pick = if crate::human::is_human(g, q) && !left.is_empty() {
+            let labels: Vec<String> = left.iter().map(|&x| cname(g, x)).collect();
+            let prompt = format!("{name}: return which creature card from your graveyard?");
+            let none = had.map_or("no more".into(), |x| format!("keep the target: {}", cname(g, x)));
+            choices::choose(g, q, "target", &prompt, &labels, Some(&none), None)?.map(|i| left[i])
+        } else if kept.is_none() {
+            left.sort_by_key(|&x| std::cmp::Reverse((g.db.get(x).cmc, x.0)));
+            left.first().copied()
+        } else {
+            None
+        };
+        if let Some(x) = pick.or(kept).or(had) {
+            chosen.push(x);
+        }
+    }
+    ctx.cards = chosen;
+    ctx.rean_src = Some(holder);
+    Ok(())
+}
+
 /// "you may choose new targets": q goes through the targets of the spell `id`, keeping or changing each (`skip`: one
 /// they have just chosen)
 pub(super) fn choose_new_targets(g: &mut Game, q: PlayerId, id: u32, what: &str, skip: Option<Old>) -> Res {
     let olds = item(g, id).map_or_else(Vec::new, |it| old_targets(&it.ctx));
-    for old in olds.into_iter().filter(|&o| Some(o) != skip) {
+    // (cards in "your graveyard" are asked for together, below)
+    let card = item(g, id).and_then(|it| Some((it.controller, it.card?, it.ctx.clone())));
+    let own_gy = card.as_ref().is_some_and(|x| super::specs::gy_spec(&cname(g, x.1)).is_some());
+    for old in olds.into_iter().filter(|&o| Some(o) != skip && !(own_gy && matches!(o, Old::Grave(_)))) {
         let news = new_targets_for(g, q, id, None, old);
         let Some(spell) = item(g, id).map(|it| it.name.clone()).filter(|_| !news.is_empty()) else { continue };
         let mut labels = vec![format!("keep the target: {}", describe(g, q, old))];
@@ -278,6 +315,12 @@ pub(super) fn choose_new_targets(g: &mut Game, q: PlayerId, id: u32, what: &str,
         let k = choices::choose_one(g, q, "target", &prompt, &labels)?;
         if k > 0 {
             retarget_from(g, id, old, news[k - 1].1);
+        }
+    }
+    if let Some((holder, c, mut ctx)) = card.filter(|_| own_gy) {
+        own_gy_targets(g, q, holder, c, &mut ctx)?;
+        if let Some(it) = g.stack.iter_mut().find(|x| x.id == id) {
+            (it.ctx.cards, it.ctx.rean_src) = (ctx.cards, ctx.rean_src);
         }
     }
     Ok(())

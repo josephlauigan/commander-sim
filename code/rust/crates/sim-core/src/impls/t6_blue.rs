@@ -19,7 +19,9 @@
 
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable};
+use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
+use crate::engine::stack::target_window;
 use crate::engine::stack::trigger_window;
 use crate::engine::tutors::{card_worth, shuffle_library, tutor};
 use crate::engine::values::{colors_of, has_type, pval, untargetable};
@@ -300,13 +302,21 @@ fn tidecaller_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
         return Ok(());
     }
     let n = if mana_spent_on(g, c) >= 5 { 10 } else { 3 };
-    if !trigger_window(g, o, Some(src), &format!("mill {n}"), Some(2.0))? {
-        return Ok(());
-    }
-    let ctx = crate::dsl::DslCtx::default();
-    let Some(&t) = crate::dsl::players_from(g, o, Some("target_player"), &ctx, colors_of(g, src)).first() else {
-        return Ok(());
+    let ok = move |g: &Game, q: PlayerId| {
+        g.player(q).alive && (q == o || crate::engine::choice::player_legal(g, o, q, &|_, _| true))
     };
+    let cands =
+        move |g: &Game| -> Vec<Tgt> { g.players.iter().map(|q| q.id).filter(|&q| ok(g, q)).map(Tgt::Player).collect() };
+    let legal = move |g: &Game, t: Tgt| matches!(t, Tgt::Player(q) if ok(g, q));
+    let slot = Slot::one("Exhibition Tidecaller: target player?", &cands, &legal);
+    let ai = move |g: &Game| {
+        let ctx = crate::dsl::DslCtx::default();
+        let who = crate::dsl::players_from(g, o, Some("target_player"), &ctx, colors_of(g, src));
+        who.first().copied().map(TrigChoice::of_player)
+    };
+    let name = format!("mill {n}");
+    let ch = target_window(g, o, Some(src), &name, Some(2.0), &Spec::single(&slot), &ai)?;
+    let Some(t) = ch.and_then(|ch| ch.player(0)) else { return Ok(()) };
     crate::glog!(g, "    Exhibition Tidecaller: {} mills {}", g.player(t).name, n);
     mill(g, t, n)
 }
@@ -474,17 +484,17 @@ fn silas_damage(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _d
     if a != src || g.perm(src).owner != p {
         return Ok(());
     }
-    let cands: Vec<CardId> = g
-        .player(p)
-        .gy
-        .iter()
-        .copied()
-        .filter(|&c| g.db.get(c).types.has(Types::ARTIFACT) && !g.db.get(c).land)
-        .collect();
-    let Some(c) = max_by(&cands, |c| silas_value(g, p, c)) else { return Ok(()) };
-    if !trigger_window(g, p, Some(src), "choose an artifact card in your graveyard to cast", Some(3.0))? {
-        return Ok(());
-    }
+    let arts = |g: &Game| -> Vec<CardId> {
+        let art = |&c: &CardId| g.db.get(c).types.has(Types::ARTIFACT) && !g.db.get(c).land;
+        g.player(p).gy.iter().copied().filter(art).collect()
+    };
+    let cands = |g: &Game| arts(g).into_iter().map(|c| Tgt::Card(c, p)).collect::<Vec<_>>();
+    let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+    let slot = Slot::one("Silas Renn: cast which artifact card from your graveyard this turn?", &cands, &legal);
+    let ai = |g: &Game| max_by(&arts(g), |c| silas_value(g, p, c)).map(|c| TrigChoice::of(Tgt::Card(c, p)));
+    let what = "choose an artifact card in your graveyard to cast";
+    let ch = target_window(g, p, Some(src), what, Some(3.0), &Spec::single(&slot), &ai)?;
+    let Some(c) = ch.and_then(|c| c.card(0)) else { return Ok(()) };
     let st = g.turn_stamp();
     g.player_mut(p).flag_turn.insert(silas_key(c), st);
     crate::glog!(g, "    Silas Renn: {} may cast {} from the graveyard this turn", g.player(p).name, g.db.get(c).name);

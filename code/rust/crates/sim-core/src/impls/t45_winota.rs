@@ -208,6 +208,17 @@ pub fn flare_fodder(g: &Game, p: PlayerId, name: &str, keep: Option<PermId>) -> 
         .min_by(|&a, &b| pval(g, a).total_cmp(&pval(g, b)))
 }
 
+/// every nontoken white creature p may sacrifice rather than pay Flare of Fortitude's mana cost (a person chooses)
+pub fn flare_sacrifices(g: &Game, p: PlayerId) -> Vec<PermId> {
+    creatures_of(g, p)
+        .into_iter()
+        .filter(|&m| {
+            let x = g.perm(m);
+            !x.token && !no_sac(g, m) && crate::engine::values::colors_of(g, m).has('W')
+        })
+        .collect()
+}
+
 /// permanents p controls gain hexproof and indestructible until end of turn (Flare of Fortitude, Heroic Intervention)
 pub fn shield_all(g: &mut Game, p: PlayerId) {
     let pl = g.player(p);

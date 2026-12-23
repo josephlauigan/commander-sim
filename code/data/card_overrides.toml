@@ -7991,7 +7991,7 @@ note = "flash; enters if cast: the next instant or sorcery spell this turn has s
 
 ["Cursed Mirror"]
 status = "Full"
-note = "{T}: add {R}; as it enters it may become a copy of a creature on the battlefield until end of turn, with haste, as a replacement effect (impls/t0_stella.rs mirror_copy, engine/zones.rs enter): the permanent is the copied card, so it has that creature's abilities and its enters triggers fire (and no mana ability while it is a copy); the Mirror card stays under it, goes to the graveyard as the Mirror, and the permanent is the Mirror again as the next turn starts (mirror_revert). The AI copies the creature worth most to copy when it has 3 power or is worth 5 or more; a person picks or declines. Sculpting Steel copying the Mirror, or a token copy of it, does the same"
+note = "{T}: add {R}; as it enters it may become a copy of a creature on the battlefield until end of turn, with haste, as a replacement effect (impls/t0_stella.rs mirror_copy, engine/zones.rs enter): the permanent is the copied card, so it has that creature's abilities and its enters triggers fire (and no mana ability while it is a copy); the Mirror card stays under it, goes to the graveyard as the Mirror, and the permanent is the Mirror again as the next turn starts (mirror_revert). The AI copies the creature worth most to copy when it has 3 power or is worth 5 or more, and stops once it has 12 of that card (the Astral Dragon loop has no end of its own); a person picks or declines. Sculpting Steel copying the Mirror, or a token copy of it, does the same"
 
 ["Curse of the Swine"]
 status = "Full"

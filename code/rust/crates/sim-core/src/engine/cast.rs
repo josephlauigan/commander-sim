@@ -382,17 +382,22 @@ pub fn use_allowed(g: &Game, p: PlayerId, c: CardId, zone: &str, how: Option<Car
     }
 }
 
-/// no lock stops p casting `c` from `zone`
+/// no lock stops p casting `c` from `zone`, and the card's own timing allows it
 fn cast_unlocked(g: &Game, p: PlayerId, c: CardId, zone: &str) -> bool {
-    let d = g.db.get(c);
-    if crate::engine::values::silenced(g, p) {
-        return false; // Conqueror's Flail
-    }
     if crate::impls::t0_giada::cast_locked(g, p, c) {
         return false; // Serra Avenger: not on your first three turns
     }
     if crate::impls::card_models3::cast_restricted(g, c) {
         return false; // --- card-models-3: Mandate of Peace: only during combat
+    }
+    nothing_locks_cast(g, p, c, zone)
+}
+
+/// no lock of another card's (or of a spell with split second) stops p casting `c` from `zone`
+fn nothing_locks_cast(g: &Game, p: PlayerId, c: CardId, zone: &str) -> bool {
+    let d = g.db.get(c);
+    if crate::engine::values::silenced(g, p) {
+        return false; // Conqueror's Flail
     }
     if spell_locked(g, p, c) || split_second_up(g) {
         return false;
@@ -942,7 +947,7 @@ pub fn cast_card(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> R
 fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> Res<bool> {
     g.tick()?;
     crate::impls::t12_brago_meren::note_cast(g, c, zone); // --- Tiers 1/2 (brago-meren): Twilight Diviner's record
-    if !cast_unlocked(g, p, c, zone) {
+    if !nothing_locks_cast(g, p, c, zone) {
         return Ok(false); // a lock: no path round it (callers check `use_allowed` before they pay)
     }
     if g.db.get(c).has_kw("split second") {
@@ -1835,6 +1840,10 @@ pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast:
     } else {
         spell_targets(g, p, c, ctx)
     };
+    // cards in "your graveyard" are its own controller's
+    if crate::human::is_human(g, p) || !ctx.cards.is_empty() {
+        crate::human::redirect::own_gy_targets(g, p, p, c, &mut ctx)?;
+    }
     // a counterspell's copy is aimed at what the spell was, or at a new target its controller chooses (CR 707.10c)
     let counter = ctx.counter.is_some() && g.db.get(c).tags.has(Tag::Ctr);
     if counter {
