@@ -472,7 +472,6 @@ fn karoo_leyline_can_make_blue() {
 }
 /// A zero-creature Cradle still has basic-type abilities under Leyline.
 #[test]
-#[ignore = "FAILS: zero-creature Cradle loses its gained basic-type ability"]
 fn empty_cradle_still_has_leyline_ability() {
     let mut g = game();
     leyline(&mut g, P0);
@@ -481,7 +480,6 @@ fn empty_cradle_still_has_leyline_ability() {
 }
 /// Coffers can use its Island ability without the printed ability's two-mana activation.
 #[test]
-#[ignore = "FAILS: zero-yield Coffers loses its gained basic-type ability"]
 fn coffers_leyline_free_blue_with_no_other_sources() {
     let mut g = game();
     leyline(&mut g, P0);
@@ -490,7 +488,6 @@ fn coffers_leyline_free_blue_with_no_other_sources() {
 }
 /// Damping Sphere replaces CC but not the separate single-blue ability.
 #[test]
-#[ignore = "FAILS: Damping Sphere removes gained single-colour ability"]
 fn sphere_preserves_tombs_single_blue_ability() {
     let mut g = game();
     leyline(&mut g, P0);
@@ -511,7 +508,6 @@ fn nyxbloom_triples_tombs_blue_ability_without_pain() {
 }
 /// Crypt Ghast sees the gained Swamp type: one Tomb makes UB without Tomb damage.
 #[test]
-#[ignore = "FAILS: Alt ability omits Crypt Ghast additional black mana"]
 fn crypt_ghast_adds_black_to_leyline_blue() {
     let mut g = game();
     leyline(&mut g, P0);
@@ -782,7 +778,6 @@ fn tomb_manual_low_life_blue_then_no_second_tap() {
 
 /// Ghast's extra mana is specifically black, so one Leyline-fixed Island cannot pay UU.
 #[test]
-#[ignore = "FAILS: Crypt Ghast black bonus is treated as arbitrary coloured mana"]
 fn crypt_ghast_bonus_is_black_not_free_colour() {
     let mut g = game();
     leyline(&mut g, P0);

@@ -441,7 +441,6 @@ fn a_cost_the_ai_accepts_can_be_paid_and_never_kills_it() {
 }
 
 #[test]
-#[ignore = "adv: the greedy planner refuses costs the board can pay, open"]
 fn the_ai_can_pay_every_payable_cost_on_random_boards() {
     let costs = costs();
     let mut bad = vec![];
@@ -456,7 +455,6 @@ fn the_ai_can_pay_every_payable_cost_on_random_boards() {
 
 /// The sort by "painless" and "lent" comes before how many mana the tap gives
 #[test]
-#[ignore = "adv: a painless source or a lent colour is taken though the payment then fails, open"]
 fn a_painless_or_lent_choice_does_not_make_a_cost_unpayable() {
     all_payable(&[
         (board(40, &["Mana Confluence"], &["Gilded Lotus"]), 0, "BGG"),
@@ -472,7 +470,6 @@ fn a_painless_or_lent_choice_does_not_make_a_cost_unpayable() {
 }
 
 #[test]
-#[ignore = "adv: a source of one colour more is not kept for the colour only it makes, open"]
 fn a_source_is_kept_for_the_colour_only_it_makes() {
     all_payable(&[
         (board(40, &["Bayou"], &["Gilded Lotus"]), 0, "BBG"),
@@ -484,7 +481,6 @@ fn a_source_is_kept_for_the_colour_only_it_makes() {
 }
 
 #[test]
-#[ignore = "adv: the answer depends on the order the lands came in, open"]
 fn can_pay_does_not_depend_on_the_order_of_the_lands() {
     let costs = costs();
     let mut r = sim_core::rng::Rng::named("adv3 order");
@@ -503,7 +499,6 @@ fn can_pay_does_not_depend_on_the_order_of_the_lands() {
 
 /// Life lost by the payment, against the least the board allows
 #[test]
-#[ignore = "adv: the AI pays life or takes damage a painless payment would spare, open"]
 fn the_ai_takes_the_painless_payment() {
     let mut bad = vec![];
     for (b, n, p) in [
@@ -523,7 +518,6 @@ fn the_ai_takes_the_painless_payment() {
 }
 
 #[test]
-#[ignore = "adv: total_mana adds sources whose life costs can't be paid together, open"]
 fn total_mana_counts_only_what_the_life_total_allows() {
     for (b, most) in [
         (board(2, &["Mana Confluence", "Mana Confluence", "Mana Confluence", "Swamp"], &[]), 2),
@@ -538,7 +532,6 @@ fn total_mana_counts_only_what_the_life_total_allows() {
 
 /// Grand Coliseum: "{T}: Add {C}. {T}: Add one mana of any color. This land deals 1 damage to you."
 #[test]
-#[ignore = "adv: Grand Coliseum has no {C} ability for the AI or a person, open"]
 fn grand_coliseum_makes_colourless() {
     let mut g = tbl();
     land(&mut g, "Grand Coliseum");
@@ -549,7 +542,6 @@ fn grand_coliseum_makes_colourless() {
 }
 
 #[test]
-#[ignore = "adv: a Talisman's {C} does not pay a {C} pip, open"]
 fn a_talisman_pays_a_colourless_pip() {
     let mut g = tbl();
     perm(&mut g, P0, "Talisman of Progress");
@@ -610,7 +602,6 @@ fn pips_of(what: &str, g: &Game, yes: &[&str], no: &[&str], bad: &mut Vec<String
 }
 
 #[test]
-#[ignore = "adv: bonus mana takes any colour of the land it is added to, open"]
 fn bonus_mana_has_the_colour_its_card_says() {
     let mut bad = vec![];
     for (l, extra, yes, no) in [
@@ -659,7 +650,6 @@ fn land_auras_add_mana_of_their_own_colour() {
 /// Damping Sphere replaces what the land makes ({C} for two or more mana); the triggered extra mana is separate, and
 /// Nyxbloom Ancient triples only what the permanent makes
 #[test]
-#[ignore = "adv: bonus mana is added before Damping Sphere and Nyxbloom Ancient look, open"]
 fn bonus_mana_is_not_part_of_what_the_land_produced() {
     let mut bad = vec![];
     for (extra, most) in [("Damping Sphere", 2), ("Nyxbloom Ancient", 4)] {
@@ -678,7 +668,6 @@ fn bonus_mana_is_not_part_of_what_the_land_produced() {
 }
 
 #[test]
-#[ignore = "adv: a Dryad of the Ilysian Grove land is not a Swamp or Forest for Crypt Ghast and Nissa, open"]
 fn the_dryads_lands_are_swamps_and_forests_for_the_bonus() {
     for bonus in ["Crypt Ghast", "Nissa, Who Shakes the World"] {
         let mut g = tbl();
@@ -694,7 +683,6 @@ fn the_dryads_lands_are_swamps_and_forests_for_the_bonus() {
 /// Bloodletter of Aclazotz: "If an opponent would lose life during your turn, they lose twice that much life instead";
 /// Gisela doubles damage to its controller's opponents
 #[test]
-#[ignore = "adv: the life check does not know doubled damage or life loss, so the AI kills itself, open"]
 fn the_ai_does_not_die_to_a_doubled_life_cost() {
     let mut g = tbl();
     land(&mut g, "Ancient Tomb");
@@ -713,7 +701,6 @@ fn the_ai_does_not_die_to_a_doubled_life_cost() {
 
 /// Glacial Chasm: "Prevent all damage that would be dealt to you": a source that deals damage is free
 #[test]
-#[ignore = "adv: prevented damage still counts as a life cost, open"]
 fn prevented_damage_is_no_cost() {
     let mut bad = vec![];
     for (l, n, p) in [("Ancient Tomb", 2, ""), ("City of Brass", 0, "U"), ("Tarnished Citadel", 0, "U")] {
@@ -744,7 +731,6 @@ fn glacial_chasm_does_not_prevent_a_life_payment() {
 
 /// Arcane Omens' converge plan picks its sources itself (kefka.rs `converge_plan`), with no life check
 #[test]
-#[ignore = "adv: Arcane Omens' own payment plan has no life check and kills the AI, open"]
 fn arcane_omens_does_not_pay_the_ai_to_death() {
     let mut g = tbl();
     lands(&mut g, P0, "Swamp", 5, false);
@@ -891,7 +877,6 @@ fn an_animated_land_taps_once_and_goes_back() {
 }
 
 #[test]
-#[ignore = "adv: Cabal Coffers does not count an animated land that is a Swamp, open"]
 fn an_animated_swamp_still_counts_for_cabal_coffers() {
     let mut g = tbl();
     land(&mut g, "Cabal Coffers");
@@ -906,7 +891,6 @@ fn an_animated_swamp_still_counts_for_cabal_coffers() {
 // ================================================================== 5. the attack penalty
 /// Four 2/2 creatures against 4 life and one blocker: three get through for 6
 #[test]
-#[ignore = "adv: a lethal attack past a chump blocker is not seen, and its attackers are tapped, open"]
 fn a_lethal_attack_past_one_blocker_is_not_tapped_away() {
     let left = |spell: bool| {
         let mut g = tbl();
@@ -930,7 +914,6 @@ fn a_lethal_attack_past_one_blocker_is_not_tapped_away() {
 
 /// 22 commander damage kills at any life total
 #[test]
-#[ignore = "adv: a commander-damage kill is not seen, and the commander is tapped for mana, open"]
 fn a_lethal_commander_attack_is_not_tapped_away() {
     let left = |spell: bool| {
         let mut g = tbl();
@@ -951,7 +934,6 @@ fn a_lethal_commander_attack_is_not_tapped_away() {
 }
 
 #[test]
-#[ignore = "adv: a lethal infect attack is not seen, and the attacker is tapped for mana, open"]
 fn a_lethal_infect_attack_is_not_tapped_away() {
     let left = |spell: bool| {
         let mut g = tbl();
@@ -969,7 +951,6 @@ fn a_lethal_infect_attack_is_not_tapped_away() {
 
 /// Propaganda: two attackers cost {4}; the lands must not be spent on Birds of Paradise first
 #[test]
-#[ignore = "adv: the mana for the attack tax of a lethal attack is spent on another play, open"]
 fn the_attack_tax_of_a_lethal_attack_is_kept() {
     let left = |spell: bool| {
         let mut g = tbl();
@@ -1007,7 +988,6 @@ fn an_attack_that_can_kill_both_opponents_is_split() {
 
 /// Arcane Omens is a plan action (`omens_hand`), and those are never marked down, combo or not
 #[test]
-#[ignore = "adv: an ordinary play offered as a plan action is never marked down for a lethal attack, open"]
 fn a_plan_action_that_is_no_combo_does_not_tap_a_lethal_attack_away() {
     let left = |spell: bool| {
         let mut g = tbl();
@@ -1086,7 +1066,6 @@ fn a_persons_sources_offer_what_the_cards_make() {
 }
 
 #[test]
-#[ignore = "adv: a pain land under Blood Moon still offers a person {C}, open"]
 fn a_pain_land_under_blood_moon_is_a_mountain() {
     let mut g = tbl();
     land(&mut g, "Battlefield Forge");
@@ -1098,7 +1077,6 @@ fn a_pain_land_under_blood_moon_is_a_mountain() {
 
 /// The ability another card lends has no restriction: Leyline and Cryptolith Rite give "{T}: Add one mana of any color"
 #[test]
-#[ignore = "adv: a colour lent to a restricted source keeps the source's restriction for a person, open"]
 fn a_lent_colour_is_not_restricted() {
     let mut bad = vec![];
     for name in ["Secluded Courtyard", "Rivaz of the Claw"] {
@@ -1128,7 +1106,6 @@ fn a_lent_colour_is_not_restricted() {
 }
 
 #[test]
-#[ignore = "adv: a person's bonus mana has the land's colour, open"]
 fn a_persons_bonus_mana_has_its_own_colour() {
     let mut bad = vec![];
     for (l, bonus, c, want) in
@@ -1148,7 +1125,6 @@ fn a_persons_bonus_mana_has_its_own_colour() {
 
 /// An automatic payment (ward, a tax) at 1 life with a painless source untapped beside Mana Confluence
 #[test]
-#[ignore = "adv: a person's automatic payment takes the first source, though it is the painful one and kills them, open"]
 fn an_automatic_payment_does_not_kill_when_a_painless_source_is_there() {
     let mut g = tbl();
     land(&mut g, "Mana Confluence");
@@ -1161,7 +1137,6 @@ fn an_automatic_payment_does_not_kill_when_a_painless_source_is_there() {
 }
 
 #[test]
-#[ignore = "adv: the automatic payment says yes and then fails with the sources tapped, open"]
 fn an_automatic_payment_that_is_offered_succeeds() {
     let mut g = tbl();
     for l in ["Tarnished Citadel", "Plains", "Mana Confluence"] {
@@ -1175,7 +1150,6 @@ fn an_automatic_payment_that_is_offered_succeeds() {
 }
 
 #[test]
-#[ignore = "adv: a person's automatic payment is refused though the sources can pay it, open"]
 fn an_automatic_payment_finds_the_colours() {
     let mut bad = vec![];
     for (l, m, n, p) in

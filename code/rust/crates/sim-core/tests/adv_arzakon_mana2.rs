@@ -162,7 +162,6 @@ fn dynamic_amounts_keep_their_native_mana_and_one_alternative() {
 }
 
 #[test]
-#[ignore = "named limit (JD to approve, 2026-11-26): a Cradle or Coffers with zero native output also loses a Lantern's independent one-mana ability (inherited)"]
 fn zero_output_cradle_and_coffers_still_have_lanterns_ability() {
     let mut missing = vec![];
     for name in ["Gaea's Cradle", "Cabal Coffers"] {
@@ -187,7 +186,6 @@ fn workshop_granted_mana_is_unrestricted() {
 }
 
 #[test]
-#[ignore = "named limit (JD to approve, 2026-11-26): Damping Sphere collapses a multi-mana land to {C} before the Lantern's one-mana alternative is added (inherited)"]
 fn sphere_does_not_replace_lanterns_one_mana_alternative() {
     let mut g = game();
     lands(&mut g, P0, "Ancient Tomb", 1, false);
@@ -220,7 +218,6 @@ fn nyxbloom_triples_the_granted_ability_too() {
 }
 
 #[test]
-#[ignore = "named limit (JD to approve, 2026-11-26): Crypt Ghast's extra mana is recoloured with a Lantern's land (inherited recolouring path)"]
 fn ghast_adds_black_not_an_arbitrary_second_colour() {
     let mut g = game();
     let l = lands(&mut g, P0, "Swamp", 1, false)[0];
@@ -289,7 +286,6 @@ fn confluence_locks_grants_and_estimates_agree() {
 }
 
 #[test]
-#[ignore = "named limit (JD to approve, 2026-11-26): Mana Confluence at 1 life or with a locked life total counts as no mana even when Urborg/Yavimaya gives a free {B}/{G} ability (the guard cannot see which colour is asked for)"]
 fn urborg_or_yavimaya_free_ability_survives_one_life_and_lock() {
     let mut missing = vec![];
     for (grant_name, pip) in [("Urborg, Tomb of Yawgmoth", "B"), ("Yavimaya, Cradle of Growth", "G")] {
@@ -370,7 +366,6 @@ fn alternative_sources_do_not_make_payment_depend_on_pip_order() {
 }
 
 #[test]
-#[ignore = "named limit (JD to approve, 2026-11-26): a Shape::Alt unit makes exactly one mana, so Nissa's trigger bonus on a Lantern tap of Ancient Tomb is dropped (the old Free unit kept it)"]
 fn lantern_tomb_with_nissa_retains_the_extra_green_on_its_free_tap() {
     let mut g = game();
     lands(&mut g, P0, "Ancient Tomb", 1, false);
