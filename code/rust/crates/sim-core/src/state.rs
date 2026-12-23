@@ -1383,7 +1383,7 @@ pub struct Game {
     pub silence: Option<(TurnStamp, PlayerId)>,
     /// a player cast-lock was ever set this game (the gate that turns the lock checks on when no card is hooked)
     pub locks_used: bool,
-    /// undying / persist returns this turn, by card (RETURN_CAP)
+    /// undying / persist returns this turn, by card (RETURN_CAP: the endless-loop guard)
     pub returns_turn: Option<TurnStamp>,
     pub returns: IndexMap<CardId, u32>,
     /// the permanent dying now (Auras that care how their creature left)

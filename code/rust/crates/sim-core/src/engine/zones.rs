@@ -19,8 +19,9 @@ use crate::tag::Tag;
 
 /// creature tokens per player; beyond this the board is lethal many times over and games crawl
 pub const TOKEN_CAP: usize = 250;
-/// undying / persist returns of one card in one turn; past that it stays dead
-pub const RETURN_CAP: u32 = 10;
+/// undying / persist returns of one card in one turn; past that it stays dead. Only a guard against a loop with no
+/// result that nobody can end (a mandatory one is a draw, CR 104.4b): a loop that does something is over long before
+pub const RETURN_CAP: u32 = 1000;
 pub const KEYSPELL: [Tag; 3] = [Tag::Rean, Tag::Tut, Tag::Yawg];
 pub const TEFERIS_PROTECTION: &str = "Teferi's Protection";
 
