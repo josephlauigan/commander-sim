@@ -56409,9 +56409,8 @@
        "what": {
         "sel": "target",
         "filter": {
-         "type": "creature"
-        },
-        "upto": false
+         "type": "cep"
+        }
        }
       }
      ]

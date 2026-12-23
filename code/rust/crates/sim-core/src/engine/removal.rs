@@ -4,7 +4,7 @@
 use crate::ai;
 use crate::cardcode;
 use crate::cards::{Colors, Types};
-use crate::dsl::model::{Ability, Num};
+use crate::dsl::model::{Ability, Effect, Filter, Num, To};
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::can_pay;
 use crate::engine::repl;
@@ -37,6 +37,83 @@ pub fn rem_now(g: &Game, p: PlayerId, c: CardId) -> Option<Sym> {
             Some(intern(&format!("dmg{}", crate::dsl::num(g, p, e.n.as_ref(), &Default::default(), None))))
         }
         _ => Some(intern(tag)),
+    }
+}
+
+/// the filters of the targets card d's compiled spell names (`family`: in its effects of that kind only), its modes'
+/// together; None: it names none, or one without a filter
+fn target_filters<'a>(d: &'a crate::cards::CardDef, family: Option<&str>) -> Option<Vec<&'a Filter>> {
+    fn walk<'a>(es: &'a [Effect], family: Option<&str>, out: &mut Vec<Option<&'a Filter>>) {
+        for e in es {
+            let to = match &e.to {
+                Some(To::Sel(s)) => Some(&**s),
+                _ => None,
+            };
+            if let Some(s) = e.what.as_ref().or(to)
+                && s.sel.as_deref() == Some("target")
+                && family.is_none_or(|k| k == e.kind)
+            {
+                out.push(s.filter.as_ref());
+            }
+            e.modes.iter().for_each(|m| walk(m, family, out));
+            walk(&e.if_you_do, family, out);
+        }
+    }
+    let mut out = vec![];
+    for a in d.abilities.iter() {
+        if let Ability::Spell { effects } = a {
+            walk(effects, family, &mut out);
+        }
+    }
+    let filters: Option<Vec<&Filter>> = out.into_iter().collect();
+    filters.filter(|f| !f.is_empty())
+}
+
+/// is m something card c's own text lets p target (mana value, type, power and the like, beyond the `tgt` tag's
+/// permanent types)? `kind`: the removal asked, None any of the card's targeted effects
+pub fn in_target_filter(g: &Game, p: PlayerId, c: CardId, m: PermId, kind: Option<&str>) -> bool {
+    if !text_ok(g, p, c, m) {
+        return false;
+    }
+    let family = match kind {
+        None => None,
+        Some(k @ ("destroy" | "exile" | "bounce")) => Some(k),
+        Some(k) if k.starts_with("dmg") => Some("damage"),
+        Some(_) => return true,
+    };
+    let flies = |g: &Game| g.perm(m).fly || crate::dsl::has_kw(g, m, "flying");
+    target_filters(g.db.get(c), family).is_none_or(|filters| {
+        filters.into_iter().any(|f| {
+            crate::dsl::matches(g, p, m, Some(f), None) && (f.kw.as_deref() != Some("flying") || flies(g))
+        })
+    })
+}
+
+/// the limits of a target that neither the `tgt` tag nor the compiled filter says, read from the card's text
+/// (`tests/fix_vivi4.rs` lists the removal in the pool whose text limits its target and how each is held to it)
+fn text_ok(g: &Game, p: PlayerId, c: CardId, m: PermId) -> bool {
+    let d = g.db.get(c);
+    let is_c = g.is_creature(m);
+    let ty = || crate::engine::values::ptypes(g, m);
+    let cre = |ok: &dyn Fn() -> bool| is_c && ok();
+    match &*d.name {
+        "Cut Down" => cre(&|| epow(g, m) + etgh(g, m) <= 5),
+        "Destroy Evil" => ty().has(Types::ENCHANTMENT) || cre(&|| etgh(g, m) >= 4),
+        "Valorous Stance" | "Surgical Precision" => cre(&|| etgh(g, m) >= 4),
+        "Repel Calamity" => cre(&|| epow(g, m) >= 4 || etgh(g, m) >= 4),
+        "Warping Wail" => cre(&|| epow(g, m) <= 1 || etgh(g, m) <= 1),
+        "Heartless Act" => cre(&|| !crate::impls::card_models3::has_counters(g, m)),
+        "Clear a Path" => cre(&|| crate::dsl::has_kw(g, m, "defender")),
+        // (the engine keeps the attackers, not who blocks or is blocked)
+        "Divine Verdict" | "Puncturing Light" | "Smite" => g.in_combat.contains(&m),
+        "Premature Burial" => entered_since_last_turn(g, p, m) && !colors_of(g, m).has('B'),
+        "Skyclave Apparition" => !g.perm(m).token,
+        "Power Word Kill" => !["angel", "demon", "devil"].iter().any(|t| crate::engine::values::has_type(g, m, t)),
+        "Rending Vines" => {
+            let hand = g.player(p).hand.iter().filter(|&&x| x != c).count();
+            g.perm(m).cd.is_none_or(|x| g.db.get(x).cmc as usize <= hand)
+        }
+        _ => true,
     }
 }
 
@@ -127,7 +204,7 @@ pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, sp
                 res.push(m); // Abrade: destroy target artifact mode
                 continue;
             }
-            if !ok {
+            if !ok || spell.is_some_and(|s| !in_target_filter(g, p, s, m, Some(kind))) {
                 continue;
             }
             if mv4 && cd.is_some_and(|d| d.cmc > 4) {

@@ -246,6 +246,7 @@ fn type_ok(g: &Game, m: PermId, t: &str) -> Option<bool> {
         "acp" => cre || has_t(Types::ARTIFACT) || has_t(Types::PLANESWALKER),
         "ce" => cre || has_t(Types::ENCHANTMENT),
         "ae" => has_t(Types::ARTIFACT) || has_t(Types::ENCHANTMENT),
+        "cep" => cre || has_t(Types::ENCHANTMENT) || has_t(Types::PLANESWALKER),
         "nonartifact_creature" => cre && !has_t(Types::ARTIFACT),
         "noncreature" => !cre,
         _ => return None,

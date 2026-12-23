@@ -8917,7 +8917,10 @@ note = "three choices: +3/-3 on the opposing creatures worth the most per choice
 
 ["Get Lost"]
 tags = "rem=destroy tgt=cep"
-paths_ok = "the hand-written resolve does the card; the compiled spell, destroy target creature only (no enchantment or planeswalker, no Maps), never resolves and stays as the AI's value of the card (dsl::card_value) until the AI phase"
+dsl = [
+  { type = "spell", effects = [{ do = "destroy", what = { sel = "target", filter = { type = "cep" } } }] },
+]
+paths_ok = "the hand-written resolve does the card; the compiled spell gives its targets and the AI's value of the card (dsl::card_value): destroy target creature, enchantment or planeswalker, no Maps"
 status = "Approximate"
 note = "destroy target creature, enchantment, or planeswalker: the engine's removal aims it at any of the three (target kind cep, card-models-3), and with no target chosen it takes the best opposing enchantment or planeswalker; left out: the two Map tokens its controller creates (the engine has no Map tokens or explore from them), a small gift to the opponent"
 

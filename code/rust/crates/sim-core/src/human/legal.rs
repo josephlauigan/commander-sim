@@ -318,7 +318,7 @@ pub fn perm_allowed(g: &Game, p: PlayerId, c: CardId, m: PermId) -> bool {
     let tgt = t.str(Tag::Tgt).unwrap_or("c");
     let pips = d.colors;
     let x = g.perm(m);
-    if x.phased || !tgt_ok(g, tgt, m) {
+    if x.phased || !tgt_ok(g, tgt, m) || !crate::engine::removal::in_target_filter(g, p, c, m, None) {
         return false;
     }
     if t.has(Tag::Alsoart) && !g.is_creature(m) && !ty_has(g, m, Types::ARTIFACT) {
