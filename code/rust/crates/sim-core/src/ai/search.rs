@@ -114,16 +114,46 @@ pub fn clone(g: &mut Game) -> Game {
     g.log = log;
     g.audit = audit; // --- ai-audit
     g.probe_audit = probe_audit;
-    // A playout owns a new call stack: no Visitor driver is running in the copy.
-    for p in &mut g2.players {
-        p.visitor_busy = false;
-        p.visitor_pending = 0;
-    }
-    g2.cur_cast = None;
-    g2.resolving = 0;
-    g2.trig_probe = false;
-    g2.trig_current = None; // pending triggers come along (play_on settles them)
+    new_call_stack(&mut g2);
     g2
+}
+
+/// `clone` of a game that may only be read
+pub fn copy_of(g: &Game) -> Game {
+    let mut g2 = g.clone();
+    (g2.log, g2.audit, g2.probe_audit) = (None, None, None);
+    new_call_stack(&mut g2);
+    g2
+}
+
+/// A copy owns a new call stack: nothing that is running in the game copied from will ever finish in it, so what that
+/// code set for its own duration goes back to rest. What waits on the board, the stack and the trigger queue stays, and
+/// so do the permissions and intents of the spell or line in progress (`gy_now`, `exile_intent`, `combo_spell`,
+/// `gifts_intent`, `plan_for`, a planner's `plan_tutor` and `plan_x`)
+fn new_call_stack(g: &mut Game) {
+    for p in &mut g.players {
+        // no Visitor driver is running in the copy, and no tutor is choosing
+        (p.visitor_busy, p.visitor_pending, p.to_top) = (false, 0, false);
+    }
+    // nothing is resolving, and no chain is nested (pending triggers come along: `play_on` settles them)
+    (g.resolving, g.dsl_depth, g.chatter_depth, g.blink_depth, g.sphinx_depth, g.bond_depth) = (0, 0, 0, 0, 0, 0);
+    // no cast, payment or entering permanent is under way
+    (g.cur_cast, g.cast_target, g.attach_to, g.pay_for, g.sac_reserved) = (None, None, None, None, None);
+    (g.skip_etb, g.last_cast_etb, g.aura_put, g.uro_escaping, g.no_fang, g.spent_keep, g.in_rtf) =
+        (false, false, false, false, false, false, false);
+    g.entering_spent = 0;
+    g.tap_cols = Default::default();
+    g.keep_untapped.clear();
+    g.thief_chain.clear();
+    // no removal, wipe or departure is under way
+    (g.cur_batch, g.dying, g.exiling, g.leaving, g.rem_src, g.destroyer) = (None, None, None, None, None, None);
+    g.noregen = false;
+    // no trigger is being probed, chosen for or resolved
+    (g.trig_probe, g.trig_choosing, g.probe_chooses) = (false, false, false);
+    (g.trig_current, g.trig_ctl, g.trig_choice, g.damage_batch, g.t6_going) = (None, None, None, None, None);
+    (g.trig_abs, g.discard_ev, g.draw_ord, g.responding) = (0, 0, 0, 0);
+    g.probe_wins.clear();
+    g.trig_pending.clear();
 }
 
 /// search.determinize: hide what `me` can't know: re-deal opponents' hands from hand and library, shuffle my library
