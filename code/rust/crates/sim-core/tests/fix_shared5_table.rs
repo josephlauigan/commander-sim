@@ -2,7 +2,7 @@
 //! without abilities, and (a mana source that is no land) named by Phyrexian Revoker: the line must not be offered. A
 //! line with no row here fails `every_line_has_a_row`.
 
-use sim_core::engine::zones;
+use sim_core::engine::{life, stack, zones};
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::impls::combos;
 use sim_core::impls::t6_dack::SEVEN;
@@ -642,4 +642,39 @@ fn a_line_needs_each_piece_there_with_its_abilities_and_its_mana() {
     bad.sort();
     bad.dedup();
     assert!(bad.is_empty(), "still offered ({}): {bad:#?}", bad.len());
+}
+
+/// Containment Priest on an opponent's side: whatever a line still says it takes, playing it takes
+#[test]
+fn under_containment_priest_a_line_takes_what_it_says() {
+    let (mut bad, mut played) = (vec![], 0);
+    for (row, r) in rows().into_iter().enumerate() {
+        let i = index(r.line);
+        let mut g = build(&r);
+        perm(&mut g, Q, "Containment Priest");
+        let Some(takes) = combos::all()[i].takes.filter(|_| offered(&g, i)).map(|f| f(&g, P)) else { continue };
+        // (a random loop wins only at its odds: `fix_shared6`)
+        if takes.who.is_empty() || takes.chance.is_some() {
+            continue;
+        }
+        played += 1;
+        std::thread::scope(|s| {
+            std::thread::Builder::new()
+                .stack_size(256 << 20)
+                .spawn_scoped(s, || {
+                    combos::attempt(&mut g, P, i as i64).unwrap();
+                    stack::settle_stack(&mut g).unwrap();
+                    life::check_state(&mut g).unwrap();
+                })
+                .unwrap()
+                .join()
+                .unwrap();
+        });
+        let left: Vec<u8> = takes.who.iter().filter(|&&q| g.player(q).alive).map(|q| q.0).collect();
+        if !left.is_empty() || !g.player(P).alive {
+            bad.push(format!("row {row} {} ({}): still alive {left:?}, P {}", r.line, r.deck, g.player(P).alive));
+        }
+    }
+    assert!(played > 10, "{played}");
+    assert!(bad.is_empty(), "{} of {played}: {bad:#?}", bad.len());
 }

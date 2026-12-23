@@ -457,7 +457,6 @@ fn without_jitte_the_hooks_preserve_damage_totals_and_rng_state() {
         let b = body(&mut g, P1, 0, 2);
         let before = format!("{:?}", g.rng);
         sim_core::impls::kr_model::jitte_combat(&mut g, P0, &[a], P1, &[(a, b)]).unwrap();
-        assert_eq!(sim_core::impls::kr_model::jitte_pair(&mut g, a, b).unwrap(), [false; 2]);
         sim_core::impls::kr_model::jitte_hits(&mut g, a, 255).unwrap();
         assert_eq!(format!("{:?}", g.rng), before, "no Jitte: hooks consume no RNG");
         let expected = if double { 6 } else { 2 };

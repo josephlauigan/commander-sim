@@ -1313,3 +1313,43 @@ fn random_combats_with_three_defenders_follow_the_rules() {
     }
     assert!(bad.is_empty(), "{} of 3000: {:#?}", bad.len(), &bad[..bad.len().min(5)]);
 }
+
+/// Containment Priest exiles a nontoken creature that would enter without having been cast, by whatever way it comes; a
+/// cast creature, from the hand or from exile, a creature token and a noncreature permanent enter as always
+#[test]
+fn containment_priest_exiles_what_was_not_cast() {
+    let mut g = seats(&[KR, KRENKO]);
+    perm(&mut g, Q, "Containment Priest");
+    lands(&mut g, P, "Forest", 8, false);
+    let on = |g: &Game, n: &str| g.player(P).perms.iter().any(|&m| &*g.perm(m).name == n);
+    // put onto the battlefield
+    let c = card(&g, "Coiling Oracle");
+    zones::enter(&mut g, P, c, zones::Enter::default()).unwrap();
+    settle(&mut g);
+    assert!(!on(&g, "Coiling Oracle"));
+    assert!(g.player(P).exile.contains(&c), "exiled, not lost: {:?}", g.log);
+    // fetched to the battlefield by a dying Protean Hulk
+    g.player_mut(P).library = vec![card(&g, "Llanowar Elves")];
+    let hulk = card(&g, "Protean Hulk");
+    g.player_mut(P).hand.push(hulk);
+    g.player_mut(P).mana.add(sim_core::engine::pool::Kind::G, 7);
+    assert!(cast::cast_card(&mut g, P, hulk, "hand", Ctx::default()).unwrap());
+    settle(&mut g);
+    assert!(on(&g, "Protean Hulk"), "a cast creature enters: {:?}", g.log);
+    let m = g.player(P).perms.iter().copied().find(|&m| &*g.perm(m).name == "Protean Hulk").unwrap();
+    zones::die(&mut g, m, "destroy").unwrap();
+    settle(&mut g);
+    assert!(!on(&g, "Llanowar Elves"), "{:?}", g.log);
+    // cast from exile
+    let c = card(&g, "Llanowar Elves");
+    g.player_mut(P).exile.push(c);
+    assert!(cast::cast_card(&mut g, P, c, "exile", Ctx::default()).unwrap());
+    settle(&mut g);
+    assert!(on(&g, "Llanowar Elves"), "{:?}", g.log);
+    // a creature token and a noncreature permanent
+    let t = body(&mut g, P, 2, 2);
+    assert!(g.perm(t).on_bf);
+    let c = card(&g, "Sol Ring");
+    zones::enter(&mut g, P, c, zones::Enter::default()).unwrap();
+    assert!(on(&g, "Sol Ring"));
+}
