@@ -1018,7 +1018,31 @@ fn resolve_blocks_inner(
         pending.push(damage);
         return Ok(vec![]);
     }
-    resolve_damage(g, p, &damage, tot, None)
+    // Reuse the split damage-step path for ordinary combat as well. State-based actions and death
+    // batches finish after first strike, before regular damage can see its survivors.
+    let mut step = DamageStep { first: true, first_strikers: vec![], marked: vec![] };
+    for &m in damage.atk.iter().chain(damage.assign.iter().map(|(_, b)| b)) {
+        if first_strike(g, m) {
+            step.first_strikers.push(m);
+        }
+    }
+    for &(a, b) in &damage.assign {
+        for (x, y) in [(a, b), (b, a)] {
+            if crate::impls::t45_krenko::sting_first_strike(g, x, y) {
+                step.first_strikers.push(x);
+            }
+        }
+    }
+    if step.first_strikers.is_empty() {
+        return resolve_damage(g, p, &damage, tot, None);
+    }
+    let mut conn = resolve_damage(g, p, &damage, tot, Some(&mut step))?;
+    if !g.over && !g.end_combat {
+        step.first = false;
+        g.blocking = damage.assign.iter().map(|x| x.1).collect(); // still blocking in the second step
+        conn.extend(resolve_damage(g, p, &damage, tot, Some(&mut step))?);
+    }
+    Ok(conn)
 }
 
 fn resolve_damage(
