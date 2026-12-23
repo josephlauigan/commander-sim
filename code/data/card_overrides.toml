@@ -11075,6 +11075,8 @@ note = "mana costs 1 life; {1}, T, sacrifice: draw (a person any time; the AI wh
 
 ["Thundering Falls"]
 paths_ok = "compiled: enters tapped and surveil 1; card code: the land_etb slot is City of Traitors' check, set on every land"
+status = "Full"
+note = "Island Mountain; enters tapped; surveil 1 when it enters, fetched or played"
 
 ["Ophidian Eye"]
 status = "Full"

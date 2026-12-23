@@ -138,6 +138,9 @@ impl Host {
     }
 }
 
+/// picks the AI's host among the legal ones it controls
+pub type HostPick = fn(&Game, PlayerId, &[PermId]) -> Option<PermId>;
+
 /// An Aura's static effects (Python's `AURA[name]` dict).
 #[derive(Debug, Clone, Copy)]
 pub struct AuraSpec {
@@ -169,7 +172,7 @@ pub struct AuraSpec {
     pub host: Host,
     /// the AI's host for a `cast_target` Aura, from the legal ones it controls (None: `power_artifact::best_host` as it
     /// is cast, `own_host` when it is put onto the battlefield)
-    pub cast_pick: Option<fn(&Game, PlayerId, &[PermId]) -> Option<PermId>>,
+    pub cast_pick: Option<HostPick>,
     /// its host is a target chosen as the spell is cast (CR 303.4a, 601.2c): checked again as the spell resolves, and the
     /// spell fizzles (never enters) when the target is gone. False: the host is picked as the Aura enters (every Aura but
     /// Power Artifact)

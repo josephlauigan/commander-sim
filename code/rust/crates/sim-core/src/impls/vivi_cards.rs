@@ -196,7 +196,7 @@ fn exile_hit(g: &mut Game, src: Src, hit: Damage) -> Res {
         return Ok(());
     }
     let name = g.perm(src).name;
-    exile_to_play(g, o, hit.n as usize, &name);
+    exile_to_play(g, o, hit.n as usize, name);
     Ok(())
 }
 

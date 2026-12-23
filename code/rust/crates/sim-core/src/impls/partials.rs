@@ -2600,7 +2600,7 @@ fn bauble_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     let urza = &*g.db.get(cd).name == "Urza's Bauble";
     let open = |q: &PlayerId| !crate::engine::values::player_hexproof(g, *q) && !g.player(*q).ring_prot;
     let held = |q: PlayerId| g.player(q).hand.len() as f64;
-    let q = if urza { max_by(&g.opps(p).filter(open).collect::<Vec<_>>(), |q| held(q)).unwrap_or(p) } else { p };
+    let q = if urza { max_by(&g.opps(p).filter(open).collect::<Vec<_>>(), held).unwrap_or(p) } else { p };
     let zone = if urza { "a random card in the hand" } else { "the top card of the library" };
     crate::glog!(g, "  {} sacrifices {} (draws at the next upkeep)", pname(g, p), g.db.get(cd).name);
     crate::glog!(g, "    {} looks at {zone} of {}", pname(g, p), pname(g, q));
