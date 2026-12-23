@@ -672,6 +672,12 @@ fn forge_pick(g: &Game, p: PlayerId) -> Option<(CardId, f64)> {
         if !forgeable(g, c) || !g.db.get(c).tag(Tag::Rem) || crate::engine::cast::ai_wastes_free_cast(g, p, c) {
             continue;
         }
+        // castable from the library, and any cost increase payable once {R}{W} has gone on the ability
+        if !crate::engine::cast::cast_allowed(g, p, c, "lib")
+            || !can_pay(g, p, crate::engine::altcost::tax(g, p, c), "RW", false)
+        {
+            continue;
+        }
         let ctx = spell_targets(g, p, c, None);
         let Some(t) = ctx.target else { continue };
         let v = pval(g, t);
@@ -718,11 +724,15 @@ fn sunforger_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     g.last_x = 0;
     let ctx = spell_targets(g, p, c, None);
     crate::glog!(g, "    {} casts {} without paying its mana cost (Sunforger)", pname(g, p), cname(g, c));
-    if !crate::engine::cast::pay_free(g, p, c)? {
-        g.player_mut(p).hand.push(c); // a cost increase is unpaid: the card found is not cast
-        return Ok(true);
+    let casts = g.player(p).spells_this_turn;
+    if crate::engine::cast::cast_allowed(g, p, c, "lib") && crate::engine::cast::pay_free(g, p, c)? {
+        cast_card(g, p, c, "lib", ctx)?;
     }
-    cast_card(g, p, c, "lib", ctx)?;
+    // not cast (forbidden, a cost increase unpaid, no target): the card stays in the library (the search shuffled it)
+    if g.player(p).spells_this_turn == casts {
+        g.player_mut(p).library.push(c);
+        crate::engine::tutors::shuffle_only(g, p);
+    }
     Ok(true)
 }
 

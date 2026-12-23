@@ -932,7 +932,6 @@ fn vibrance_evoked_with_green_mana_deals_no_damage() {
 
 /// Sunforger: "search ... for a red or white instant card ... and cast that card": not cast, it stays in the library
 #[test]
-#[ignore = "adv4: an unpaid Sunforger cast becomes a tutor to hand, open"]
 fn a_sunforger_card_that_cannot_be_paid_for_is_not_put_into_the_hand() {
     let mut g = game_of(&["aurelia-boros-extra-combats", KRAUM], 1);
     lands(&mut g, P, "Plateau", 2, false);
