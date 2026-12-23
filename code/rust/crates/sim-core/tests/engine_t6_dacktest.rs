@@ -215,7 +215,10 @@ fn swords_stops(pile: &[usize], key_name: &str) -> (usize, usize) {
                 !g.players.iter().flat_map(|pl| pl.perms.iter()).any(|&m| {
                     g.perm(m).on_bf && !g.perm(m).token && g.perm(m).orig == P0 && &*g.perm(m).name == key_name
                 });
-            assert!(gone, "seed {seed}: stopped, so {key_name} was removed");
+            // (or the Felidar the loop blinks with: since Werefox Bodyguard's exile ends when it leaves, the key card can be
+            // back on the battlefield while the removal takes the Felidar)
+            let took_felidar = g.player(P0).exile.iter().any(|&c| &*g.db.get(c).name == "Felidar Guardian");
+            assert!(gone || took_felidar, "seed {seed}: stopped, so {key_name} or the Felidar was removed");
         }
     }
     (stopped, won)

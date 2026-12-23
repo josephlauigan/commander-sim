@@ -7,6 +7,7 @@ use sim_core::engine::control::{Duration, gain_control, lists_of, return_borrowe
 use sim_core::engine::life::check_state;
 use sim_core::engine::pool::Kind;
 use sim_core::engine::{cast, stack, turn, ward, zones};
+use sim_core::hooks::Action;
 use sim_core::human::script::ScriptHuman;
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::state::{Ctx, DataKey, Game, Val};
@@ -179,7 +180,7 @@ fn a_copy_of_a_creature_that_is_a_forest_is_the_creature() {
     let made = zones::token_copy_of(&mut g, P0, t, &[]).unwrap();
     assert_eq!(made.len(), 1);
     let m = made[0];
-    assert!(g.is_creature(m) && &*g.perm(m).name == ANGEL && g.player(P0).perms.contains(&m));
+    assert!(g.is_creature(m) && g.perm(m).name == ANGEL && g.player(P0).perms.contains(&m));
     assert!(!g.player(P0).lands.contains(&m));
 }
 
@@ -282,6 +283,29 @@ fn a_chaos_warp_countered_by_ward_reveals_nothing() {
     assert!(h.asked().iter().any(|r| r.prompt.contains("ward {")));
     assert!(g.perm(t).on_bf);
     assert_eq!((g.player(P1).library.len(), g.player(P1).library.last().copied()), (n, top));
+}
+
+/// 702.103f: a bestowed Aura whose host leaves becomes a creature of the player who bestowed it, not of the host's
+/// controller
+#[test]
+fn a_bestowed_spirit_on_a_stolen_host_stays_its_casters() {
+    for aura in ["Indebted Spirit", "Eidolon of Countless Battles"] {
+        let mut g = game();
+        lands(&mut g, P0, "Plains", 4, false);
+        let host = perm(&mut g, P0, "Cruel Celebrant");
+        let c = hand(&mut g, P0, &[aura])[0];
+        let f = g.registry.get(c).and_then(|i| i.hand_options).expect("hand options");
+        let o = f(&mut g, c, P0, Some(false)).unwrap().pop().expect("bestow");
+        match o.act.unwrap() {
+            Action::Plan { f, arg } => assert!(f(&mut g, P0, arg).unwrap()),
+            other => panic!("unexpected action {other:?}"),
+        }
+        assert!(gain_control(&mut g, P2, host, Duration::Permanent));
+        zones::die(&mut g, host, "destroy").unwrap();
+        let s = g.players[0].perms.iter().copied().find(|&m| g.perm(m).name == aura);
+        let s = s.unwrap_or_else(|| panic!("{aura} is its caster's creature"));
+        assert_eq!((g.perm(s).owner, g.perm(s).orig), (P0, P0), "{aura}");
+    }
 }
 
 // ------------------------------------------------------------------ ward, nested

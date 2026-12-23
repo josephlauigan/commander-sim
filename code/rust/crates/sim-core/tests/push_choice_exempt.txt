@@ -128,6 +128,7 @@ Soul Enervation | pending 2a-5: ["when this enchantment enters"]
 Soul-Guide Lantern | pending 2a-5: ["when this artifact enters"]
 Soulherder | pending 2a-5: ["at the beginning of your end step"]
 Specimen Freighter | pending 2a-5: ["when this spacecraft enters"]
+Speed, Young Avenger | not a choice on push: the cast trigger only asks to pay {1}; the target belongs to the reflexive "When you do" ability, chosen after the payment
 Spine of Ish Sah | pending 2a-5: ["when this artifact enters"]
 Squire's Lightblade | pending 2a-5: ["when this equipment enters"]
 Static Net | pending 2a-5: ["when this enchantment enters"]
