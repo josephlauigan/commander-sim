@@ -484,7 +484,7 @@ pub fn spell_alt_label(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
             "Baleful Mastery" => "pay {1}{B} instead (an opponent draws a card)",
             "Snapback" | "Misdirection" => "exile a blue card from your hand instead",
             "Commandeer" => "exile two blue cards from your hand instead",
-            _ => "its alternative cost",
+            n => crate::impls::vivi_spells::alt_label(n).unwrap_or("its alternative cost"),
         };
         return Some(label.into());
     }

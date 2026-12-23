@@ -60,7 +60,7 @@ fn activated_label(label: &str) -> bool {
 pub fn hand_alts(g: &mut Game, p: PlayerId, c: CardId) -> Res<Vec<(String, Opt)>> {
     let Some(f) = g.registry.get(c).and_then(|i| i.hand_options) else { return Ok(vec![]) };
     let needled = needled(g, c);
-    if super::specs::spec(&g.db.get(c).name).is_some() {
+    if super::specs::spec(&g.db.get(c).name).is_some() || crate::impls::vivi_cards::ai_own_options(g, c) {
         return Ok(vec![]); // its own cast asks the person (specs.rs); the hook is only the AI's plan for that cast
     }
     // a "can't cast spells" effect (Conqueror's Flail) leaves the activated abilities: cycling and channel
@@ -124,7 +124,9 @@ pub fn land_alts(g: &mut Game, p: PlayerId, l: PermId) -> Res<Vec<(String, Opt)>
 
 /// Does the card have a hook the person's menus should look at? (a cheap test for the page)
 pub fn hand_hook(g: &Game, c: CardId) -> bool {
-    super::specs::spec(&g.db.get(c).name).is_none() && g.registry.get(c).is_some_and(|i| i.hand_options.is_some())
+    super::specs::spec(&g.db.get(c).name).is_none()
+        && !crate::impls::vivi_cards::ai_own_options(g, c)
+        && g.registry.get(c).is_some_and(|i| i.hand_options.is_some())
 }
 pub fn gy_hook(g: &Game, c: CardId) -> bool {
     g.registry.get(c).is_some_and(|i| i.gy_options.is_some())

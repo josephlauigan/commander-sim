@@ -380,7 +380,7 @@ use sim_core::engine::values::{epow, etgh};
 
 /// a creature of p's with printed power `pow` and toughness `tgh`
 fn creature(g: &mut Game, p: PlayerId, pow: i32, tgh: i32) -> PermId {
-    let m = perm(g, p, "Llanowar Elves");
+    let m = perm(g, p, "Armored Warhorse"); // a vanilla creature
     g.perm_mut(m).pow = pow;
     g.perm_mut(m).tgh = tgh;
     m
@@ -442,7 +442,7 @@ fn a_person_targets_twisted_image_and_draws() {
     let h = choosing(&mut g, P, &["2/5"]);
     let n = hand_len(&g, P);
     person_casts(&mut g, "Twisted Image", &[('U', 1)]);
-    assert!(asked(&h, "Llanowar Elves"));
+    assert!(asked(&h, "Armored Warhorse"));
     let switched = [a, b].into_iter().filter(|&m| g.perm(m).eot_switch).count();
     assert_eq!(switched, 1);
     assert_eq!(hand_len(&g, P), n + 1);
@@ -467,7 +467,7 @@ fn a_person_picks_inverts_targets() {
     let b = creature(&mut g, Q, 2, 5);
     let h = person_with(&mut g, P, |r| {
         let find = |w: &str| r.choices.iter().position(|c| c.contains(w));
-        Answer::Pick(find("Invert (").or_else(|| find("Llanowar")).unwrap_or(0))
+        Answer::Pick(find("Invert (").or_else(|| find("Warhorse")).unwrap_or(0))
     });
     person_casts(&mut g, "Invert // Invent", &[('U', 1)]);
     assert!(asked(&h, "up to two"));
@@ -575,4 +575,381 @@ fn each_vivi_trigger_is_a_damage_event_per_opponent_for_every_engine() {
     person_casts_free(&mut g, "Gitaxian Probe", Ctx::default());
     // Probe draws 1; three opponents each dealt 1: Curiosity 3, Niv 3
     assert_eq!(hand_len(&g, P), n + 1 + 3 + 3);
+}
+
+// ================================================================== item 5: pumps and cheap spells
+fn act_cast(g: &mut Game, c: CardId, zone: &str) -> Option<String> {
+    let list = if zone == "gy" { &g.player(P).gy } else { &g.player(P).hand };
+    let idx = list.iter().position(|&x| x == c).expect("the card is there");
+    human::apply(g, P, &serde_json::json!({"do":"cast","zone":zone,"card":idx})).unwrap()
+}
+
+fn names(g: &Game, cards: &[CardId]) -> Vec<String> {
+    cards.iter().map(|&c| g.db.get(c).name.to_string()).collect()
+}
+
+/// the AI's main-phase options' labels
+fn labels(g: &mut Game) -> Vec<String> {
+    options(g, P).iter().map(|o| o.label.clone()).collect()
+}
+
+fn in_gy(g: &Game, p: PlayerId, c: CardId) -> bool {
+    g.player(p).gy.contains(&c)
+}
+
+#[test]
+fn a_person_pitches_a_card_to_blazing_shoal_or_pays_x() {
+    let mut g = game();
+    let m = creature(&mut g, P, 1, 1);
+    let virtue = hand(&mut g, P, &["Virtue of Courage // Embereth Blaze"])[0];
+    let h = choosing(&mut g, P, &["exile", "Virtue"]);
+    let c = hand(&mut g, P, &["Blazing Shoal"])[0];
+    assert_eq!(act_cast(&mut g, c, "hand"), None);
+    assert!(asked(&h, "X = 5"), "the card's mana value is X");
+    assert!(g.player(P).exile.contains(&virtue));
+    assert_eq!(pt(&g, m), (6, 1), "+5/+0");
+    // and for mana: X = 2
+    let h = choosing(&mut g, P, &["pay {X}", "X = 2"]);
+    g.player_mut(P).pool.add('R', 4);
+    let c = hand(&mut g, P, &["Blazing Shoal"])[0];
+    assert_eq!(act_cast(&mut g, c, "hand"), None);
+    assert!(asked(&h, "choose X"));
+    assert_eq!(pt(&g, m), (8, 1));
+}
+
+#[test]
+fn the_ai_finishes_a_player_with_blazing_shoal() {
+    let mut g = game();
+    let m = creature(&mut g, P, 1, 1);
+    g.player_mut(Q).life = 6;
+    let hand_cards = hand(&mut g, P, &["Virtue of Courage // Embereth Blaze", "Blazing Shoal"]);
+    attack(&mut g, m, Q);
+    assert!(!g.player(Q).alive, "1 + 5 = 6");
+    assert!(g.player(P).exile.contains(&hand_cards[0]), "pitched");
+}
+
+#[test]
+fn wild_ride_pumps_and_hastes_and_is_harmonized_by_a_person() {
+    let mut g = game();
+    let m = creature(&mut g, P, 2, 2);
+    g.perm_mut(m).sick = true;
+    let other = creature(&mut g, P, 3, 3);
+    choosing(&mut g, P, &["2/2", "power 3"]);
+    let c = person_casts(&mut g, "Wild Ride", &[('R', 1)]);
+    assert_eq!(pt(&g, m), (5, 2));
+    assert!(combat::has_haste(&g, m));
+    assert!(in_gy(&g, P, c));
+    // harmonize {4}{R}: tapping the 3-power creature leaves {1}{R}
+    let h = choosing(&mut g, P, &["2/2", "power 3"]);
+    g.player_mut(P).pool.add('R', 2);
+    assert_eq!(act_cast(&mut g, c, "gy"), None);
+    assert!(asked(&h, "reduce the cost"));
+    assert!(g.perm(other).tapped);
+    assert_eq!(pt(&g, m), (8, 2));
+    assert!(g.player(P).exile.contains(&c), "exiled after a harmonize cast");
+}
+
+#[test]
+fn the_ai_gives_a_new_creature_haste_with_wild_ride_and_harmonizes_it() {
+    let mut g = game();
+    let m = creature(&mut g, P, 2, 2);
+    g.perm_mut(m).sick = true;
+    lands(&mut g, P, "Mountain", 1, false);
+    let c = hand(&mut g, P, &["Wild Ride"])[0];
+    assert!(ai_act(&mut g, "Wild Ride"));
+    assert_eq!(pt(&g, m), (5, 2));
+    assert!(in_gy(&g, P, c));
+    lands(&mut g, P, "Mountain", 5, false);
+    let n = creature(&mut g, P, 1, 1);
+    g.perm_mut(n).sick = true;
+    assert!(ai_act(&mut g, "harmonize"));
+    assert!(g.player(P).exile.contains(&c));
+}
+
+#[test]
+fn a_person_convokes_crowds_favor_with_a_red_creature_only_for_red() {
+    let mut g = game();
+    let vivi = perm(&mut g, P, "Vivi Ornitier");
+    let green = creature(&mut g, P, 2, 2);
+    let h = choosing(&mut g, P, &["2/2", "tap Vivi"]);
+    let c = hand(&mut g, P, &["Crowd's Favor"])[0];
+    assert_eq!(act_cast(&mut g, c, "hand"), None);
+    assert!(g.perm(vivi).tapped && !g.perm(green).tapped, "a green creature can't pay {{R}}");
+    assert!(!h.asked().iter().any(|r| r.prompt.contains("convoke") && r.choices.iter().any(|c| c.contains("2/2"))));
+    assert_eq!(pt(&g, green).0, 3);
+    assert!(g.perm(green).eot_kw.contains(&"first strike"));
+}
+
+#[test]
+fn the_ai_wins_a_fight_with_crowds_favor() {
+    let mut g = game();
+    let mine = creature(&mut g, P, 2, 2);
+    let theirs = creature(&mut g, Q, 3, 3);
+    lands(&mut g, P, "Mountain", 1, false);
+    let c = hand(&mut g, P, &["Crowd's Favor"])[0];
+    person_with(&mut g, R, |_| Answer::Cancel);
+    let mut assign = vec![(mine, theirs)];
+    let mut atk = vec![mine];
+    sim_core::cardcode::defend_hooks(&mut g, P, &mut atk, Q, &mut assign).unwrap();
+    assert!(in_gy(&g, P, c), "cast");
+    assert_eq!(pt(&g, mine), (3, 2));
+}
+
+#[test]
+fn a_person_chooses_either_half_of_secret_identity() {
+    let mut g = game();
+    let vivi = perm(&mut g, P, "Vivi Ornitier");
+    let theirs = creature(&mut g, Q, 2, 2);
+    let h = choosing(&mut g, P, &["Reveal:"]);
+    g.player_mut(P).pool.add('U', 2);
+    let c = hand(&mut g, P, &["Secret Identity"])[0];
+    assert_eq!(act_cast(&mut g, c, "hand"), None);
+    assert_eq!(pt(&g, vivi), (4, 5), "3/4 base and Vivi's own counter");
+    assert!(g.perm(vivi).eot_kw.contains(&"flying") && g.perm(vivi).eot_kw.contains(&"vigilance"));
+    assert!(!h.asked().iter().any(|r| r.prompt.contains("of yours") && r.choices.len() > 2), "your own only");
+    assert_eq!(pt(&g, theirs), (2, 2));
+    choosing(&mut g, P, &["Conceal:"]);
+    let c = hand(&mut g, P, &["Secret Identity"])[0];
+    assert_eq!(act_cast(&mut g, c, "hand"), None);
+    assert_eq!(pt(&g, vivi), (3, 3), "1/1 base and two counters");
+    assert!(g.perm(vivi).eot_kw.contains(&"hexproof"));
+    turn::step_start(&mut g, Q).unwrap();
+    assert_eq!(pt(&g, vivi), (2, 5));
+}
+
+#[test]
+fn the_ai_reveals_an_unblocked_attacker_for_the_last_points() {
+    let mut g = game();
+    let m = creature(&mut g, P, 1, 1);
+    g.player_mut(Q).life = 3;
+    lands(&mut g, P, "Island", 1, false);
+    hand(&mut g, P, &["Secret Identity"]);
+    attack(&mut g, m, Q);
+    assert!(!g.player(Q).alive);
+}
+
+#[test]
+fn a_person_boomerangs_any_nonland_permanent_and_draws_only_for_their_own() {
+    let mut g = game();
+    let mine = perm(&mut g, P, "Sol Ring");
+    let theirs = perm(&mut g, Q, "Sol Ring");
+    choosing(&mut g, P, &["yours", "Sol Ring"]);
+    let h = person_with(&mut g, P, |r| {
+        let k = r.choices.iter().position(|c| c.contains("Sol Ring") && !c.contains("Kraum"));
+        Answer::Pick(k.unwrap_or(0))
+    });
+    let n = hand_len(&g, P);
+    person_casts(&mut g, "Boomerang Basics", &[('U', 1)]);
+    assert!(asked(&h, "Sol Ring"));
+    let back = [mine, theirs].into_iter().filter(|&m| !g.perm(m).on_bf).count();
+    assert_eq!(back, 1);
+    let own = !g.perm(mine).on_bf;
+    // the card itself left the hand; its own permanent came back, plus one drawn when it was theirs to control
+    assert_eq!(hand_len(&g, P), if own { n + 2 } else { n });
+}
+
+#[test]
+fn boomerang_on_an_opponents_permanent_draws_nothing_and_the_ai_uses_it() {
+    let mut g = game();
+    let big = perm(&mut g, Q, "Blightsteel Colossus");
+    lands(&mut g, P, "Island", 1, false);
+    let c = hand(&mut g, P, &["Boomerang Basics"])[0];
+    let n = hand_len(&g, P);
+    assert!(ai_act(&mut g, "Boomerang Basics"));
+    assert!(!g.perm(big).on_bf);
+    assert!(in_gy(&g, P, c));
+    assert_eq!(hand_len(&g, P), n - 1, "no draw");
+}
+
+#[test]
+fn gut_shot_hits_any_target_for_a_person_and_the_ai() {
+    let mut g = game();
+    let walker = perm(&mut g, Q, "Jace, the Mind Sculptor");
+    let loyalty = g.perm(walker).loyalty.unwrap();
+    let h = choosing(&mut g, P, &["Jace"]);
+    person_casts(&mut g, "Gut Shot", &[('R', 1)]);
+    assert!(asked(&h, "Jace"), "a planeswalker is a target");
+    assert!(g.perm(walker).on_bf);
+    assert_eq!(g.perm(walker).loyalty, Some(loyalty - 1), "damage takes loyalty");
+    let mut g = game();
+    let bird = perm(&mut g, Q, "Birds of Paradise");
+    lands(&mut g, P, "Mountain", 1, false);
+    hand(&mut g, P, &["Gut Shot"]);
+    assert!(ai_act(&mut g, "Gut Shot"));
+    assert!(!g.perm(bird).on_bf);
+}
+
+#[test]
+fn strike_it_rich_makes_a_treasure_and_flashes_back() {
+    let mut g = game();
+    let treasures = g.player(P).treasures;
+    person(&mut g, P);
+    let c = person_casts(&mut g, "Strike It Rich", &[('R', 1)]);
+    assert_eq!(g.player(P).treasures, treasures + 1);
+    g.player_mut(P).pool.add('R', 3);
+    assert_eq!(act_cast(&mut g, c, "gy"), None);
+    assert_eq!(g.player(P).treasures, treasures + 2);
+    assert!(g.player(P).exile.contains(&c));
+    let mut g = game();
+    lands(&mut g, P, "Mountain", 1, false);
+    let (_, ok) = ai_cast(&mut g, "Strike It Rich");
+    assert!(ok);
+    assert_eq!(g.player(P).treasures, 1);
+}
+
+#[test]
+fn a_person_casts_cave_in_free_exiling_a_red_card_of_their_choice() {
+    let mut g = game();
+    let small = creature(&mut g, Q, 2, 2);
+    let big = creature(&mut g, P, 3, 3);
+    let life: Vec<i32> = [P, Q, R].iter().map(|&p| g.player(p).life).collect();
+    let cards = hand(&mut g, P, &["Lightning Bolt", "Gut Shot"]);
+    let h = choosing(&mut g, P, &["Gut Shot"]);
+    let c = person_casts(&mut g, "Cave-In", &[]);
+    assert!(asked(&h, "which red card"));
+    assert!(g.player(P).exile.contains(&cards[1]) && g.player(P).hand.contains(&cards[0]));
+    assert!(in_gy(&g, P, c));
+    assert!(!g.perm(small).on_bf && g.perm(big).on_bf);
+    let after: Vec<i32> = [P, Q, R].iter().map(|&p| g.player(p).life).collect();
+    assert_eq!(after, life.iter().map(|l| l - 2).collect::<Vec<_>>());
+}
+
+#[test]
+fn the_ai_finishes_the_table_with_cave_in() {
+    let mut g = game();
+    g.player_mut(Q).life = 2;
+    g.player_mut(R).life = 1;
+    let red = hand(&mut g, P, &["Lightning Bolt"])[0];
+    hand(&mut g, P, &["Cave-In"]);
+    assert!(ai_act(&mut g, "Cave-In"));
+    assert!(!g.player(Q).alive && !g.player(R).alive);
+    assert!(g.player(P).exile.contains(&red), "cast for the alternative cost");
+}
+
+#[test]
+fn mogg_salvage_and_submerge_are_free_with_the_right_lands() {
+    for (card_name, theirs, mine, target) in [
+        ("Mogg Salvage", "Island", "Mountain", "Bolas's Citadel"),
+        ("Submerge", "Forest", "Island", "Blightsteel Colossus"),
+    ] {
+        // a person
+        let mut g = game();
+        lands(&mut g, Q, theirs, 1, false);
+        let t = perm(&mut g, Q, target);
+        person(&mut g, P);
+        let c = hand(&mut g, P, &[card_name])[0];
+        assert!(legal::check_cast(&mut g, P, c, "hand").is_some(), "{card_name}: no {mine} yet");
+        let own = lands(&mut g, P, mine, 1, false)[0];
+        g.perm_mut(own).tapped = true;
+        assert_eq!(act_cast(&mut g, c, "hand"), None, "{card_name}");
+        assert!(!g.perm(t).on_bf && in_gy(&g, P, c), "{card_name}");
+        // the AI
+        let mut g = game();
+        lands(&mut g, Q, theirs, 1, false);
+        let t = perm(&mut g, Q, target);
+        let own = lands(&mut g, P, mine, 1, false)[0];
+        g.perm_mut(own).tapped = true;
+        let c = hand(&mut g, P, &[card_name])[0];
+        assert!(ai_act(&mut g, card_name), "{card_name}");
+        assert!(!g.perm(t).on_bf && in_gy(&g, P, c), "{card_name}");
+        if card_name == "Submerge" {
+            let top = *g.player(Q).library.last().unwrap();
+            assert_eq!(&*g.db.get(top).name, target, "on top of the library");
+        }
+    }
+}
+
+#[test]
+fn thunderclap_may_sacrifice_a_mountain() {
+    let mut g = game();
+    let mountains = lands(&mut g, P, "Mountain", 2, true);
+    let victim = creature(&mut g, Q, 3, 3);
+    let h = choosing(&mut g, P, &["3/3"]);
+    let c = person_casts(&mut g, "Thunderclap", &[]);
+    assert!(asked(&h, "which Mountain"));
+    assert_eq!(g.player(P).lands.len(), mountains.len() - 1);
+    assert!(!g.perm(victim).on_bf && in_gy(&g, P, c));
+    let mut g = game();
+    lands(&mut g, P, "Mountain", 1, true);
+    let victim = perm(&mut g, Q, "Kinnan, Bonder Prodigy");
+    hand(&mut g, P, &["Thunderclap"]);
+    assert!(ai_act(&mut g, "Thunderclap"), "{:?}", labels(&mut g));
+    assert!(g.player(P).lands.is_empty());
+    assert!(!g.perm(victim).on_bf);
+}
+
+#[test]
+fn a_person_chooses_pyrokinesis_pitch_targets_and_split() {
+    let mut g = game();
+    let mine = creature(&mut g, P, 1, 1);
+    let theirs = creature(&mut g, Q, 4, 4);
+    let cards = hand(&mut g, P, &["Lightning Bolt", "Gut Shot"]);
+    let n = std::sync::atomic::AtomicUsize::new(0);
+    person_with(&mut g, P, move |r| {
+        let find = |w: &str| r.choices.iter().position(|c| c.contains(w));
+        if r.prompt.contains("of 4") {
+            // one point on my 1/1, three on their 4/4
+            let k = n.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            return Answer::Pick(find(if k == 0 { "1/1" } else { "4/4" }).unwrap_or(0));
+        }
+        Answer::Pick(find("Gut Shot").or_else(|| find("exile a red card")).unwrap_or(0))
+    });
+    let c = hand(&mut g, P, &["Pyrokinesis"])[0];
+    assert_eq!(act_cast(&mut g, c, "hand"), None);
+    assert!(g.player(P).exile.contains(&cards[1]) && g.player(P).hand.contains(&cards[0]));
+    assert!(!g.perm(mine).on_bf, "one damage kills my 1/1");
+    assert!(g.perm(theirs).on_bf, "three damage does not kill a 4/4");
+}
+
+#[test]
+fn merchant_scroll_finds_only_a_blue_instant() {
+    let deck = ["Lightning Bolt", "Ponder", "Force of Will", "Forest"];
+    let mut g = game();
+    library(&mut g, P, &deck);
+    let h = person(&mut g, P);
+    person_casts(&mut g, "Merchant Scroll", &[('U', 2)]);
+    let search = h.asked().into_iter().find(|r| r.kind == "search").expect("a search");
+    assert!(search.choices.iter().any(|c| c.contains("Force of Will")));
+    assert!(!search.choices.iter().any(|c| c.contains("Bolt") || c.contains("Ponder")), "{:?}", search.choices);
+    let mut g = game();
+    library(&mut g, P, &deck);
+    lands(&mut g, P, "Island", 2, false);
+    let (_, ok) = ai_cast(&mut g, "Merchant Scroll");
+    assert!(ok);
+    let have = names(&g, &g.player(P).hand);
+    assert!(have.contains(&"Force of Will".to_string()) && !have.contains(&"Lightning Bolt".to_string()), "{have:?}");
+}
+
+#[test]
+fn warriors_oath_takes_a_turn_and_loses_the_game_at_its_end() {
+    let mut g = game();
+    person(&mut g, P);
+    let c = person_casts(&mut g, "Warrior's Oath", &[('R', 2)]);
+    assert!(in_gy(&g, P, c));
+    assert_eq!(g.extra_turns.len(), 1);
+    let mut g = game();
+    creature(&mut g, P, 2, 2);
+    lands(&mut g, P, "Mountain", 2, false);
+    let c = hand(&mut g, P, &["Warrior's Oath"])[0];
+    assert!(!labels(&mut g).iter().any(|l| l.contains("Warrior's Oath")), "nothing to finish with yet");
+    for q in [Q, R] {
+        g.player_mut(q).life = 2;
+    }
+    assert!(ai_act(&mut g, "Warrior's Oath"));
+    assert!(in_gy(&g, P, c));
+    assert_eq!(g.extra_turns.len(), 1);
+}
+
+#[test]
+fn twisted_image_after_a_blazing_shoal_swaps_the_pumped_power() {
+    let mut g = game();
+    let m = creature(&mut g, P, 0, 3);
+    hand(&mut g, P, &["Virtue of Courage // Embereth Blaze"]);
+    choosing(&mut g, P, &["exile", "Virtue", "0/3"]);
+    let c = hand(&mut g, P, &["Blazing Shoal"])[0];
+    assert_eq!(act_cast(&mut g, c, "hand"), None);
+    assert_eq!(pt(&g, m), (5, 3));
+    choosing(&mut g, P, &["5/3"]);
+    person_casts(&mut g, "Twisted Image", &[('U', 1)]);
+    assert_eq!(pt(&g, m), (3, 5));
 }

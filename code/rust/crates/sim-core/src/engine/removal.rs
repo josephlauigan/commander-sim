@@ -233,6 +233,13 @@ pub fn apply_removal_rest(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind
         crate::glog!(g, "    damage to {} is prevented (Tajic)", g.perm(m).name);
         return Ok(());
     }
+    if let (Some(n), Some(a)) = (dmg_amount(kind, "dmg"), actor)
+        && !g.is_creature(m)
+        && g.perm(m).loyalty.is_some()
+    {
+        // damage to a planeswalker takes loyalty (CR 120.3c), it does not destroy it
+        return crate::human::choices::apply_damage(g, a, crate::human::Target::Perm(m), n, "damage", "burn");
+    }
     crate::glog!(g, "    {} ({}) is removed: {}", g.perm(m).name, g.player(owner).name, kind);
     if let Some(n) = dmg_amount(kind, "dmg") {
         crate::impls::t0_giada::damaged(g, m, n)?; // Metropolis Reformer

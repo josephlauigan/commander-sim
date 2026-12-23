@@ -292,11 +292,14 @@ fn malfunction_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<
 // ================================================================== Pyrokinesis
 /// the red cards in p's hand other than `card` (Pyrokinesis exiles one instead of paying {4}{R}{R})
 pub fn red_pitch(g: &Game, p: PlayerId, card: CardId) -> Vec<CardId> {
-    g.player(p).hand.iter().copied().filter(|&x| x != card && g.db.get(x).colors.has('R')).collect()
+    crate::impls::vivi_spells::red_cards(g, p, card)
 }
 
 /// Pyrokinesis' alternative cost: exile a red card from p's hand (the least useful one). False if there is none.
 pub fn pay_pyro_pitch(g: &mut Game, p: PlayerId, card: CardId) -> Res<bool> {
+    if crate::human::is_human(g, p) {
+        return crate::impls::vivi_spells::pitch_red(g, p, card);
+    }
     let pitch = red_pitch(g, p, card);
     let Some(x) = crate::engine::zones::min_by(&pitch, |c| crate::engine::tutors::card_worth(g, p, c, false)) else {
         return Ok(false);
@@ -337,6 +340,10 @@ pub fn pyro_split(g: &Game, p: PlayerId, first: Option<PermId>) -> Vec<(PermId, 
 
 /// Pyrokinesis: 4 damage divided among any number of target creatures
 fn pyro_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    if ctx.mode == Some("split") {
+        crate::impls::vivi_spells::pyro_person_split(g, p, ctx)?; // a person's targets and division
+        return Ok("gy");
+    }
     for (m, n) in pyro_split(g, p, ctx.target) {
         if g.perm(m).on_bf {
             apply_removal(g, Some(p), m, &format!("dmg{n}"), Some(c))?;

@@ -703,7 +703,7 @@ fn grid_tax(g: &Game, src: Src, caster: PlayerId, _c: CardId) -> i32 {
 /// **Final Fortune** ({R}{R} instant) and **Last Chance** ({R}{R} sorcery): take an extra turn after this one; at the
 /// beginning of that turn's end step, you lose the game. The resolve queues the extra turn flagged as losing
 /// (`turn::add_extra_turn`; `turn::end_step` ends the game for its taker). Nothing about Oracle is left out.
-fn extra_turn_spell(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
+pub(crate) fn extra_turn_spell(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     crate::glog!(
         g,
         "  {}: {} resolves (an extra turn follows; the caster loses at its end step)",

@@ -11,6 +11,7 @@
 
 use super::common::aura;
 use super::noncombat_damage;
+use super::vivi_spells;
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable, on_cast};
 use crate::engine::chars::has_keyword;
@@ -366,7 +367,7 @@ pub fn switch_pt(g: &mut Game, m: PermId) {
 }
 
 /// the creatures p's spell of these colours may target
-fn creature_targets(g: &Game, p: PlayerId, colours: Colors) -> Vec<PermId> {
+pub(crate) fn creature_targets(g: &Game, p: PlayerId, colours: Colors) -> Vec<PermId> {
     choices::damage_targets(g, p, colours)
         .into_iter()
         .filter_map(|t| match t {
@@ -571,13 +572,13 @@ fn person_split(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
 
 /// cards whose every AI cast is one of this module's own options (never the generic cast)
 pub fn ai_own_options(g: &Game, c: CardId) -> bool {
-    matches!(cname(g, c), "Twisted Image" | INVERT)
+    matches!(cname(g, c), "Twisted Image" | INVERT) || vivi_spells::ai_own_options(g, c)
 }
 
 // ================================================================== a person's casting
 /// does a person cast c through this module's own questions (`person_hand`)
 pub fn has_person_hand(g: &Game, c: CardId) -> bool {
-    matches!(cname(g, c), VIRTUE | INVERT)
+    matches!(cname(g, c), VIRTUE | INVERT) || vivi_spells::has_person_hand(g, c)
 }
 
 /// a person casts c from hand, when this module asks its questions (None: not one of its cards)
@@ -585,7 +586,7 @@ pub fn person_hand(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<Why>> {
     Ok(match cname(g, c) {
         VIRTUE => Some(person_virtue(g, p, c)?),
         INVERT => Some(person_split(g, p, c)?),
-        _ => None,
+        _ => vivi_spells::person_hand(g, p, c)?,
     })
 }
 
@@ -612,5 +613,5 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     let s = r.card(db, INVERT)?;
     s.resolve = Some(split_resolve);
     s.hand_options = Some(split_options);
-    Ok(())
+    vivi_spells::register(r, db)
 }

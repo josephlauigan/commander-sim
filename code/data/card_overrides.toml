@@ -5994,8 +5994,9 @@ status = "Full"
 note = "+3/+0, reach and first strike on the chosen target; Zada's copies each take their own target"
 
 ["Crowd's Favor"]
+paths_ok = "card code resolves the whole spell; the compiled pump and grant are not run"
 status = "Full"
-note = "convoke; +1/+0 and first strike on the chosen target; Zada's copies each take their own target"
+note = "convoke by red creatures for {R} (any creature for a tax); +1/+0 and first strike, target chosen as it is cast; the AI casts it only to win a blocked fight"
 
 ["Speed, Young Avenger"]
 status = "Full"
@@ -8651,9 +8652,10 @@ status = "Full"
 note = "1/1 toxic 1, can't block (compiled; toxic via tymna_cards::toxic_hit in combat). {W/P},{T}: another creature of yours gains toxic 1 and hexproof from a chosen colour, and can't be blocked by creatures of that colour, until end of turn. The AI uses it in response to removal on a commander or a creature worth 4+ (the spell's colour), or before combat on the best attacker against the colour of the opposing blockers that matter"
 
 ["Gut Shot"]
+tags = "rem=dmg1 tgt=cp face"
 dsl = []
 status = "Full"
-note = "1 damage to any target (tags rem=dmg1 face, like Lightning Bolt); {R/P} paid with {R} or 2 life above 10 life (engine Phyrexian payment). The AI shoots a toughness-1 creature worth a card (pval 0.9+) and otherwise holds it (tymna_cards.rs gut_shot_options)"
+note = "1 damage to any target: creature, planeswalker (a person) or player; {R/P} paid with {R} or 2 life above 10 life (engine Phyrexian payment). The AI shoots a toughness-1 creature worth a card (pval 0.9+) and otherwise holds it (tymna_cards.rs gut_shot_options)"
 
 ["White Sun's Twilight"]
 dsl = []
@@ -8891,7 +8893,7 @@ note = "destroys the targeted opposing artifact, else up to two of the opponents
 ["Pyrokinesis"]
 tags = "rem=dmg4 tgt=c"
 status = "Full"
-note = "4 damage divided as lethal damage among the opposing creatures worth the most (the chosen target first, none of your own); cast for {4}{R}{R} or by exiling a red card from hand (alternative-cost slot); the AI pitches when it can't pay the mana (main phase and as an answer to an attack), valuing the kill 1.5 lower per card given up"
+note = "4 damage divided among creatures: a person chooses the payment, the exiled card, the targets (their own too) and the split; the AI deals lethal damage to the opposing creatures worth the most and pitches when it can't pay the mana (main phase and as an answer to an attack), valuing the kill 1.5 lower per card given up"
 
 ["Scout's Warning"]
 paths_ok = "the hand-written resolve does the card; the compiled spell, the draw only (no flash for the next creature), never resolves and stays as the AI's value of the card (dsl::card_value) until the AI phase"
@@ -11106,3 +11108,56 @@ note = "both halves work for the AI and a person; mana value 7 outside the stack
 tags = "leg wizard pow=0 tgh=3"
 status = "Partial"
 note = "her cast trigger works (+1/+1 counter and 1 damage to each opponent, above the spell); open: the {0} mana ability"
+
+["Blazing Shoal"]
+paths_ok = "card code resolves the pump (X from the card's own payment); the compiled pump is not run"
+status = "Full"
+note = "+X/+0; a person pays {X}{R}{R} or exiles a red card with mana value X; the AI casts it to finish a player with an unblocked attacker"
+
+["Wild Ride"]
+paths_ok = "card code resolves the whole spell; the compiled pump and haste are not run"
+status = "Full"
+note = "+3/+0 and haste; harmonize {4}{R} from the graveyard, tapping a creature to reduce it, then exiled"
+
+["Secret Identity"]
+status = "Approximate"
+note = "both modes for a person; open: the AI only uses Reveal, to finish a player with an unblocked attacker"
+
+["Boomerang Basics"]
+paths_ok = "card code resolves the whole spell; the compiled bounce is not run"
+status = "Full"
+note = "returns a nonland permanent; draws if you controlled it (the AI aims it at opposing permanents)"
+
+["Strike It Rich"]
+status = "Full"
+note = "a Treasure; flashback {2}{R}"
+
+["Cave-In"]
+paths_ok = "compiled: 2 damage to each creature and player; card code: the alternative cost and the AI's cast"
+status = "Full"
+note = "2 damage to each creature and each player; or exile a red card instead of the mana cost (a person picks it)"
+
+["Mogg Salvage"]
+paths_ok = "compiled: destroy the artifact; card code: the alternative cost"
+status = "Full"
+note = "destroy an artifact; free if an opponent controls an Island and you control a Mountain"
+
+["Submerge"]
+paths_ok = "the tag puts the creature on top of the library; card code: the alternative cost"
+tags = "rem=top tgt=c"
+status = "Full"
+note = "a creature goes on top of its owner's library; free if an opponent controls a Forest and you control an Island"
+
+["Thunderclap"]
+paths_ok = "compiled: 3 damage; card code: the alternative cost"
+status = "Full"
+note = "3 damage to a creature; or sacrifice a Mountain (a person picks which)"
+
+["Merchant Scroll"]
+paths_ok = "card code resolves the search (blue instants only); the compiled search is not run"
+status = "Full"
+note = "search for a blue instant card"
+
+["Warrior's Oath"]
+status = "Full"
+note = "an extra turn, then lose at that turn's end step; the AI casts it when its attackers then finish the table"

@@ -13802,9 +13802,7 @@
    "identity": "R",
    "game_changer": false,
    "source": "scryfall+dsl",
-   "unparsed": [
-    "You may exile a red card with mana value X from your hand rather than pay ~'s mana cost."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 2,
     "land": false,
@@ -16203,9 +16201,7 @@
    "identity": "U",
    "game_changer": false,
    "source": "scryfall+dsl",
-   "unparsed": [
-    "Return target nonland permanent to its owner's hand. If you controlled that permanent, draw a card.   [partly: if you controlled that permanent, draw a card]"
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 1,
     "land": false,
@@ -22421,9 +22417,7 @@
    "identity": "R",
    "game_changer": false,
    "source": "scryfall+dsl",
-   "unparsed": [
-    "You may exile a red card from your hand rather than pay ~'s mana cost."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 5,
     "land": false,
@@ -62895,7 +62889,7 @@
    "pips": "R",
    "tags": {
     "rem": "dmg1",
-    "tgt": "c",
+    "tgt": "cp",
     "face": true
    },
    "pow": 0,
@@ -91891,9 +91885,7 @@
    "identity": "R",
    "game_changer": false,
    "source": "scryfall+dsl",
-   "unparsed": [
-    "If an opponent controls an Island and you control a Mountain, you may cast ~ without paying its mana cost."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 3,
     "land": false,
@@ -136228,7 +136220,10 @@
    "types": "I",
    "generic": 4,
    "pips": "U",
-   "tags": {},
+   "tags": {
+    "rem": "top",
+    "tgt": "c"
+   },
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
@@ -136240,11 +136235,8 @@
    "ward": 0,
    "identity": "U",
    "game_changer": false,
-   "source": "scryfall",
-   "unparsed": [
-    "If an opponent controls a Forest and you control an Island, you may cast ~ without paying its mana cost.",
-    "Put target creature on top of its owner's library."
-   ],
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 5,
     "land": false,
@@ -147386,9 +147378,7 @@
    "identity": "R",
    "game_changer": false,
    "source": "scryfall+dsl",
-   "unparsed": [
-    "You may sacrifice a Mountain rather than pay ~'s mana cost."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 3,
     "land": false,
@@ -160387,9 +160377,7 @@
    "identity": "R",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "Take an extra turn after this one. At the beginning of that turn's end step, you lose the game."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 2,
     "land": false,
@@ -162240,9 +162228,7 @@
    "identity": "R",
    "game_changer": false,
    "source": "scryfall+dsl",
-   "unparsed": [
-    "Harmonize {4}{R}"
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 1,
     "land": false,

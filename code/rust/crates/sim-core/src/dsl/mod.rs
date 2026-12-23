@@ -818,7 +818,8 @@ fn run(
                     }
                     Some("player") => {
                         for q in players_from(g, p, Some(to.who.as_deref().unwrap_or("each_opponent")), ctx, cols) {
-                            if q != p {
+                            // "each player" includes its controller (Cave-In, Crypt Rats)
+                            if q != p || to.who.as_deref() == Some("each_player") {
                                 dealt = dealt.saturating_add(crate::engine::life::lose_life_dealt(
                                     g,
                                     q,

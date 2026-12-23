@@ -912,7 +912,6 @@ fn crop_rotation_can_find_an_ordinary_basic_land() {
 }
 
 #[test]
-#[ignore = "engine audit: merchant scroll cannot find a red sorcery, open"]
 fn merchant_scroll_cannot_find_a_red_sorcery() {
     let mut g = game();
     library(&mut g, P, &["Gamble"]);
@@ -1527,7 +1526,6 @@ fn person_redirect_lightning_can_pay_its_printed_additional_cost() {
 }
 
 #[test]
-#[ignore = "engine audit: person pyrokinesis chooses which red card to exile, open"]
 fn person_pyrokinesis_chooses_which_red_card_to_exile() {
     let mut g = game();
     token(&mut g, Q, 2);
