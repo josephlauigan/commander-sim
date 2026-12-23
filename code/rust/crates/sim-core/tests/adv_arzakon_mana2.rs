@@ -177,7 +177,6 @@ fn zero_output_cradle_and_coffers_still_have_lanterns_ability() {
 }
 
 #[test]
-#[ignore = "named limit (JD to approve, 2026-11-26): Mishra's Workshop's artifact-only restriction wrongly applies to a Lantern's independent one-mana ability (inherited)"]
 fn workshop_granted_mana_is_unrestricted() {
     let mut g = game();
     lands(&mut g, P0, "Mishra's Workshop", 1, false);
@@ -199,7 +198,6 @@ fn sphere_does_not_replace_lanterns_one_mana_alternative() {
 }
 
 #[test]
-#[ignore = "named limit (JD to approve, 2026-11-26): a Shape::Alt unit makes exactly one mana, so Nyxbloom Ancient's multiplier on the granted ability is dropped (existing Alt/Leyline defect, now also with a Lantern)"]
 fn nyxbloom_triples_the_granted_ability_too() {
     let mut refused = vec![];
     for both in [false, true] {
@@ -234,7 +232,6 @@ fn ghast_adds_black_not_an_arbitrary_second_colour() {
 }
 
 #[test]
-#[ignore = "named limit (JD to approve, 2026-11-26): Dryad of the Ilysian Grove still recolours all of Ancient Tomb's mana (inherited; the dryad branch bypasses the Alt handling)"]
 fn dryad_does_not_recolour_both_mana_of_tomb() {
     let mut g = game();
     lands(&mut g, P0, "Ancient Tomb", 1, false);
@@ -334,7 +331,6 @@ fn practice_tomb_and_tron_granted_taps_make_one_or_native_amount() {
 }
 
 #[test]
-#[ignore = "named limit (JD to approve, 2026-11-26): practice mode: a Karoo (bounceland) with a Lantern gives its pair, not the single colour picked (the Karoo keeps the old Free reading under a Lantern)"]
 fn practice_bounceland_can_choose_lanterns_blue_instead_of_pair() {
     let mut g = game();
     lands(&mut g, P0, "Golgari Rot Farm", 1, false);
@@ -358,7 +354,6 @@ fn world_tree_six_land_threshold_grants_the_same_alternative() {
 }
 
 #[test]
-#[ignore = "named limit (JD to approve, 2026-11-26): payment planner ranks Shape::Alt sources by their full native amount, so a Cradle + Ancient Tomb + Lantern payment depends on pip order (inherited from Leyline's Alt units; newly reachable with a Lantern; tymna_esior has no Cradle)"]
 fn alternative_sources_do_not_make_payment_depend_on_pip_order() {
     let mut g = game();
     lands(&mut g, P0, "Gaea's Cradle", 1, false);

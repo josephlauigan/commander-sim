@@ -1267,7 +1267,7 @@ pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u
         (0..u.len()).filter(|&i| own_fits(&u[i], c) || u[i].lent.has(c)).map(|i| rem[i]).sum::<u32>()
     }); // stable
     // not a restricted float, last resorts late, painless first, attackers late, colours, a lent one mana late
-    type PipKey = (bool, bool, bool, u32, u32, bool);
+    type PipKey = (bool, bool, bool, u32, u32, bool, u32);
     for c in order {
         let mut best: Option<(usize, PipKey, bool, i32)> = None;
         for (i, w) in u.iter().enumerate() {
@@ -1300,7 +1300,10 @@ pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u
             }
             // a Lotus already paying a colour is that colour only
             let colours = if w.shape == Shape::One && !col[i].is_empty() { 1 } else { w.colours().count() };
-            let k = (!restricted_float(w.src), last_resort(w.src), price.0 > paid[i], attack[i], colours, use_lent);
+            // the lent ability's one mana gives up the rest of the own one: among equals, the source that loses least
+            let lost = if use_lent && fresh { w.amt.saturating_sub(w.lent_n) } else { 0 };
+            let k =
+                (!restricted_float(w.src), last_resort(w.src), price.0 > paid[i], attack[i], colours, use_lent, lost);
             if best.is_none_or(|b| k < b.1) {
                 best = Some((i, k, use_lent, price.0));
             }

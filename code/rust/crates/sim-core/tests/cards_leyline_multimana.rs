@@ -220,13 +220,14 @@ fn gaeas_cradle_gets_the_any_colour_alternative() {
 }
 
 #[test]
-fn karoo_and_lotus_are_left_as_they_were_a_known_limit() {
-    // Pins a known limit, not Oracle behaviour (the Karoo should gain Leyline's alternative): an "each colour" land has
-    // no alternative modelled (see the report), so it is unchanged
+fn a_karoo_keeps_its_two_and_gains_the_alternative() {
     let mut g = with_leyline();
     let karoo = lands(&mut g, P0, "Golgari Rot Farm", 1, false)[0];
     let u = unit_of(&g, karoo);
-    assert_eq!((u.cols, u.amt, u.shape), (Colors::from_letters("BG"), 2, Shape::Each));
+    assert_eq!((u.cols, u.amt, u.shape, u.lent, u.lent_n), (Colors::from_letters("BG"), 2, Shape::Each, wubrg(), 1));
+    assert!(mana::can_pay(&g, P0, 0, "BG", false), "its own ability: {{B}}{{G}}");
+    assert!(mana::can_pay(&g, P0, 0, "W", false), "or one mana of any colour");
+    assert!(!mana::can_pay(&g, P0, 0, "WG", false), "not both in one tap");
 }
 
 #[test]
