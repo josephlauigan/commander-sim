@@ -159,11 +159,8 @@ fn astral_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     crate::glog!(g, "    Astral Dragon: two 3/3 Dragon copies of {}", cname(g, c));
     let aura = g.db.get(c).has_subtype("aura");
     for _ in 0..2 {
-        let made = crate::engine::zones::token_copy_with(g, p, t, &[], exc)?;
-        if made.is_empty() {
-            break;
-        }
-        for n in made {
+        // (an Aura copy with no host may be gone at once: the second token is made all the same)
+        for n in crate::engine::zones::token_copy_with(g, p, t, &[], exc)? {
             if aura && g.perm(n).on_bf {
                 // 303.4d: an Aura that is also a creature can't enchant anything: it is put into the graveyard (a token ceases to exist)
                 crate::glog!(

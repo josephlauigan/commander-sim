@@ -814,6 +814,7 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
     }
     cardcode::gy_upkeep(g)?;
     crate::impls::t6_copies::vanishing_upkeep(g, p)?; // --- card-models-2: vanishing (Flesh Duplicate)
+    crate::impls::common::dance_upkeep(g, p)?;
     for m in g.player(p).perms.clone() {
         let x = g.perm(m);
         let Some(c) = x.cd else { continue };
@@ -1367,6 +1368,13 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
             // Frost Titan, Tamiyo
             let f = x.data.int(crate::state::DataKey::Frozen);
             g.perm_mut(m).data.set(crate::state::DataKey::Frozen, crate::state::Val::Int(f - 1));
+            continue;
+        }
+        if x.tapped && crate::impls::common::dance_holds(g, m) {
+            let y = g.perm_mut(m); // Dance of the Dead
+            y.sick = false;
+            y.phased = false;
+            y.age += 1;
             continue;
         }
         if x.tapped && x.data.int(crate::state::DataKey::Stun) > 0 {

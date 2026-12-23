@@ -25,7 +25,7 @@ pub fn pay_ward(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
     if crate::impls::t6_copies::image_targeted(g, m)? && !g.perm(m).on_bf {
         return Ok(false);
     }
-    let object = i64::from(g.object);
+    let object = i64::from(g.object.0);
     let seen = actor != g.perm(m).owner && object != 0;
     if seen {
         match g.perm(m).data.get(DataKey::WardSeen) {

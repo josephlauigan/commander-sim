@@ -104,6 +104,7 @@ pub(crate) fn station_met(g: &Game, m: &crate::state::Perm) -> bool {
 pub fn is_creature(g: &Game, m: PermId) -> bool {
     let m = g.perm(m);
     let printed = !m.data.truthy(DataKey::LandFace) // the land face replaces the printed creature type
+        && !m.exc.vehicle // a Vehicle copy (Imposter Mech) is a creature only while crewed
         && ((m.token && m.cd.is_none_or(|c| g.db.get(c).creature)) // a Powerstone token is an artifact, not a creature
             || m.cd.is_some_and(|c| g.db.get(c).creature));
     (printed
@@ -118,6 +119,8 @@ pub fn card_types(g: &Game, m: PermId) -> Types {
     let x = g.perm(m);
     let base = if x.data.truthy(DataKey::LandFace) {
         Types::LAND // the back face is a land, whatever the front face's card data says
+    } else if x.exc.vehicle {
+        Types::ARTIFACT // and it has lost the copied card's other types
     } else {
         x.cd.map_or(Types::CREATURE, |c| g.db.get(c).types)
     };
@@ -155,6 +158,9 @@ pub fn subtypes(g: &Game, m: PermId) -> Vec<Sym> {
     if let Some(s) = x.exc.only_subtype {
         // a copy that has only this creature type (Preston's Illusions), and what a later copy adds to it
         return std::iter::once(s).chain(x.exc.added_subtypes().filter(|&t| t != s)).collect();
+    }
+    if x.exc.vehicle {
+        return std::iter::once("vehicle").chain(x.exc.added_subtypes()).collect();
     }
     let Some(c) = x.cd else { return x.ttypes.clone() };
     if x.data.truthy(DataKey::LandFace) {

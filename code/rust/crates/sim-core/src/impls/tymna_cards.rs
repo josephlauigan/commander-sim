@@ -1150,7 +1150,7 @@ fn godo_gear_score(g: &Game, c: CardId, godo: PermId) -> f64 {
 /// attach it to him (a job select piece brings its Hero, but still goes on Godo), then shuffle. The AI takes the
 /// Equipment that is best on him (`godo_gear_score`).
 fn godo_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
-    if m != src || !live(g, src) {
+    if m != src {
         return Ok(());
     }
     let o = owner(g, src);

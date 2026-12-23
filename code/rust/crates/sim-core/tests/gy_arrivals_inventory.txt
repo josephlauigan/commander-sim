@@ -10,13 +10,11 @@ ai/pool.rs | use_protector | 1 | ticket |
 ai/pool.rs | wildspeaker_cast | 1 | ticket | 
 ai/t6_table.rs | grace_save | 1 | ticket | 
 dsl/mod.rs | search | 1 | ticket | 
-dsl/mod.rs | use_loyalty | 1 | ticket | 
 engine/cast.rs | resolve_inner | 1 | resolved-spell | an instant or sorcery that fizzled
 engine/cast.rs | to_gy_or_exile | 1 | resolved-spell | an instant or sorcery that finished resolving
 engine/stack.rs | cast_counter | 1 | resolved-spell | the counterspell that resolved goes to its owner graveyard
 engine/stack.rs | cast_counter_spell_core | 2 | resolved-spell | the counterspell that resolved, or was countered itself, goes to its owner graveyard (gycast P2c moved the cast here from `cast_counter_spell_from_hand`; a graveyard cast exiles instead and never reaches either push)
 engine/stack.rs | settle_stack | 1 | resolved-spell | the counterspell that resolved goes to its owner graveyard
-engine/turn.rs | upkeep | 2 | own-card | Mystic Remora and the age-counter enchantments (Tag::Eng) sacrifice themselves
 engine/tutors.rs | finish_pile | 1 | ticket | 
 engine/zones.rs | make_entry | 1 | own-card | Mox Diamond put onto the battlefield with no land to discard: it goes to the graveyard itself
 engine/zones.rs | etb_once | 1 | ticket | 
@@ -102,7 +100,7 @@ impls/t45_urza_yawgmoth.rs | entomb_resolve | 1 | ticket |
 impls/t45_winota.rs | flare_last_chance | 1 | ticket | 
 impls/t6_blue.rs | betrayal_return | 1 | ticket | 
 impls/t6_combos_extra.rs | crack_led | 1 | ticket | 
-impls/t6_combos_godo.rs | cast_copy_spell | 2 | ticket | 
+impls/t6_combos_godo.rs | copy_spell_cast | 2 | ticket | 
 impls/t6_combos_godo.rs | cast_mirror | 1 | ticket | 
 impls/t6_combos_t6.rs | cast_abstract | 2 | ticket | 
 impls/t6_combos_t6.rs | cast_witness | 1 | ticket | 

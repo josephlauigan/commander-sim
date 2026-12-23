@@ -366,6 +366,7 @@ fn clone_exc(g: &Game, c: CardId) -> CopyExc {
         "Sakashima's Student" => CopyExc { add_subtype: Some("ninja"), ..CopyExc::default() },
         // --- card-models-2: "except it has vanishing 3 if that creature doesn't have vanishing"
         "Flesh Duplicate" => CopyExc { vanishing: 3, ..CopyExc::default() },
+        MECH => CopyExc { vehicle: true, ..CopyExc::default() },
         // its name, legendary in addition, and the return ability
         SAKASHIMA => CopyExc { name: Some(c), legendary: true, returns: true, ..CopyExc::default() },
         _ => CopyExc::default(),
@@ -413,7 +414,14 @@ pub(crate) fn clone_copy(g: &mut Game, p: PlayerId, c: CardId) -> Option<CopyOf>
             Kind::Creature | Kind::Any | Kind::ArtOrCreature => f64::NEG_INFINITY, // (a Metamorph is a 0/0 too)
             _ => 0.0,
         };
-        may_copy(g, p, &name, &copy_targets(g, kind), &|x| enter_copy_value(g, p, x, &own), floor)?
+        let mut cands = copy_targets(g, kind);
+        if own.vehicle {
+            cands.retain(|&x| g.perm(x).owner != p); // "a creature an opponent controls"
+        }
+        match g.line_copy.filter(|t| g.entry_was_cast && cands.contains(t) && !crate::human::is_human(g, p)) {
+            Some(t) => t, // a combo line casts it and names what it copies
+            None => may_copy(g, p, &name, &cands, &|x| enter_copy_value(g, p, x, &own), floor)?,
+        }
     };
     let copy = copy_of_perm(g, t, own)?;
     crate::glog!(g, "    {} enters as a copy of {}", name, g.perm(t).name);
@@ -427,6 +435,36 @@ pub(crate) fn clone_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
         Some((_, v)) if v >= 3.0 => 50 + (3.0 * v).min(25.0) as i32,
         _ => 0,
     }
+}
+
+// ------------------------------------------------------------------ Imposter Mech
+const MECH: &str = "Imposter Mech";
+
+/// The AI casts the Mech when an opponent's creature is worth copying. It attacks or blocks only once crewed: without
+/// 3 power to crew it, only what the copy does on entering counts.
+fn mech_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
+    let mut cands = copy_targets(g, Kind::Creature);
+    cands.retain(|&x| g.perm(x).owner != p);
+    let power: i32 = g.player(p).perms.iter().filter(|&&m| g.is_creature(m)).map(|&m| epow(g, m).max(0)).sum();
+    let Some((t, v)) = best_of(g, p, &cands, &clone_exc(g, c)) else { return 0 };
+    let v = if power >= 3 { 0.8 * v } else { 0.5 * copy_etb(g, p, t) };
+    if v >= 2.0 { 50 + (3.0 * v).min(25.0) as i32 } else { 0 }
+}
+
+/// crew 3 as the card itself: the printed 3/1
+fn mech_crew(g: &mut Game, src: PermId, p: PlayerId) -> Res {
+    crate::impls::discard_engine::crew_vehicle(g, src, p, 3, (3, 1)).map(|_| ())
+}
+
+/// crew 3 of a Mech that entered as a copy (it has the copied card's abilities, so no hook of its own): it becomes an
+/// artifact creature of the copied size. Run with the other vehicles, before p's first combat.
+pub fn crew_mechs(g: &mut Game, p: PlayerId) -> Res {
+    let ms: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| g.perm(m).exc.vehicle).collect();
+    for m in ms {
+        let pt = (g.perm(m).pow, g.perm(m).tgh);
+        crate::impls::discard_engine::crew_vehicle(g, m, p, 3, pt)?;
+    }
+    Ok(())
 }
 
 /// --- Tiers 4/5 (yuriko): what the best creature copy is worth to p (Sakashima's Student's ninjutsu choice; `leaving`:
@@ -954,6 +992,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
         "Mirrormade",
         "Sculpting Steel",
         "Copy Enchantment",
+        MECH,
     ] {
         let c = r.card(db, n)?;
         c.enter_copy = Some(clone_copy);
@@ -978,7 +1017,10 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     let c = r.card(db, "Peter Parker's Camera")?;
     c.etb = Some(camera_etb);
     at_once(c, Event::Etb, true);
-    r.card(db, "Imposter Mech")?.prio = Some(zero_prio);
+    let c = r.card(db, MECH)?;
+    c.prio = Some(mech_prio);
+    c.crew = Some(mech_crew);
+    at_once(c, Event::Crew, true);
     let c = r.card(db, "Volatile Stormdrake")?;
     c.etb = Some(stormdrake_etb);
     Ok(())
@@ -1026,7 +1068,7 @@ pub fn image_targeted(g: &mut Game, m: PermId) -> Res<bool> {
         return Ok(false);
     }
     let o = x.owner;
-    let object = g.object;
+    let object = g.object.0;
     if object != 0 {
         if g.perm(m).data.get(DataKey::ImageSeen) == Some(&Val::Int(object.into())) {
             return Ok(false); // already this spell or ability's target

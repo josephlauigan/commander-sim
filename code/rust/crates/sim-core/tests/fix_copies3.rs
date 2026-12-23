@@ -289,3 +289,180 @@ fn a_warded_creature_is_paid_for_once() {
     assert!(!g.perm(t).on_bf);
     assert_eq!(g.player(P0).lands.iter().filter(|&&l| g.perm(l).tapped).count(), 2);
 }
+
+// ================================================================== Auras that make their host a land
+#[test]
+fn a_creature_made_a_land_keeps_its_card_and_its_aura_goes_with_it() {
+    for aura in ["Song of the Dryads", "Imprisoned in the Moon"] {
+        let mut g = game();
+        let angel = perm(&mut g, P1, "Serra Angel");
+        let card = g.perm(angel).real_card();
+        let c = cast_hand_at_perm(&mut g, P0, aura, angel);
+        let l = *g.player(P1).lands.last().unwrap();
+        let a = the(&g, P0, c);
+        assert_eq!(g.perm(a).attached, Some(l), "{aura}");
+        sim_core::impls::fixes::destroy_land(&mut g, P1, l).unwrap();
+        sim_core::engine::life::check_state(&mut g).unwrap();
+        assert!(!g.perm(a).on_bf && g.player(P0).gy.contains(&c), "{aura}: the Aura fell off");
+        assert!(g.player(P1).gy.contains(&card), "{aura}: the Angel card, not a basic land, is in the graveyard");
+    }
+}
+
+fn cast_hand_at_perm(g: &mut Game, p: PlayerId, name: &str, t: PermId) -> CardId {
+    let c = hand(g, p, &[name])[0];
+    cast::cast_card(g, p, c, "hand", Ctx { target: Some(t), ..Ctx::default() }).unwrap();
+    stack::settle_stack(g).unwrap();
+    c
+}
+
+// ================================================================== Imposter Mech
+fn creature(g: &Game, m: PermId) -> bool {
+    g.is_creature(m)
+}
+
+fn mech_copy_of_an_angel() -> (Game, PermId, CardId) {
+    let mut g = game();
+    perm(&mut g, P1, "Serra Angel");
+    token(&mut g, P0, 3);
+    person(&mut g, "Serra Angel");
+    let c = cast_hand(&mut g, P0, "Imposter Mech");
+    let m = the(&g, P0, c);
+    (g, m, c)
+}
+
+#[test]
+fn imposter_mech_copies_a_creature_as_a_vehicle_that_is_not_one() {
+    let (mut g, m, c) = mech_copy_of_an_angel();
+    assert_eq!((face(&g, m).as_str(), creature(&g, m)), ("Serra Angel", false));
+    assert_eq!(sim_core::engine::values::subtypes(&g, m), vec!["vehicle"]);
+    assert!(sim_core::engine::values::is_artifact_perm(&g, m));
+    assert!(sim_core::engine::values::ptypes(&g, m).has(sim_core::cards::Types::ARTIFACT));
+    g.perm_mut(m).sick = false;
+    sim_core::impls::t6_copies::crew_mechs(&mut g, P0).unwrap();
+    assert!(creature(&g, m), "crew 3: an artifact creature");
+    assert_eq!(sim_core::engine::values::epow(&g, m), 4);
+    g.round += 1;
+    sim_core::impls::rules2::uncrew(&mut g, P0);
+    assert!(!creature(&g, m), "until end of turn");
+    zones::leave(&mut g, m).unwrap();
+    assert_eq!(g.perm(m).real_card(), c, "what goes to another zone is the Mech card");
+}
+
+#[test]
+fn imposter_mech_copies_only_an_opponents_creature_and_crews_as_itself_otherwise() {
+    let mut g = game();
+    perm(&mut g, P0, "Serra Angel");
+    let h = person(&mut g, "Serra Angel");
+    let c = cast_hand(&mut g, P0, "Imposter Mech");
+    let m = the(&g, P0, c);
+    assert_eq!((face(&g, m).as_str(), creature(&g, m)), ("Imposter Mech", false));
+    drop(h);
+    g.perm_mut(m).sick = false;
+    sim_core::engine::hooks::fire_trigger(
+        &mut g,
+        sim_core::hooks::Event::Crew,
+        sim_core::hooks::Call::Player { p: P0 },
+    )
+    .unwrap();
+    assert!(creature(&g, m));
+    assert_eq!(sim_core::engine::values::epow(&g, m), 3);
+}
+
+#[test]
+fn a_copy_of_an_imposter_mech_copy_is_a_vehicle_too() {
+    let (mut g, m, _) = mech_copy_of_an_angel();
+    g.humans = sim_core::control::Humans::none();
+    person_at(&mut g, P1, "Serra Angel");
+    let c = hand(&mut g, P1, &["Sculpting Steel"])[0];
+    g.active = Some(P1);
+    cast::cast_card(&mut g, P1, c, "hand", Ctx::default()).unwrap();
+    let k = the(&g, P1, c);
+    assert_ne!(k, m);
+    assert_eq!((face(&g, k).as_str(), creature(&g, k)), ("Serra Angel", false));
+}
+
+#[test]
+fn the_ai_casts_imposter_mech_for_an_opponents_creature() {
+    let mut g = game();
+    perm(&mut g, P1, "Serra Angel");
+    token(&mut g, P0, 3);
+    let c = hand(&mut g, P0, &["Imposter Mech"])[0];
+    let prio = g.registry.get(c).and_then(|i| i.prio).expect("the AI has a priority for it");
+    assert!(prio(&g, P0, c) > 0);
+    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    assert_eq!(face(&g, the(&g, P0, c)), "Serra Angel");
+}
+
+// ================================================================== copies of Auras with no attach code
+/// seat 1's `aura` on the battlefield (as a permanent to copy), then seat 0's Copy Enchantment
+fn copy_the_aura(g: &mut Game, aura: &str, word: &'static str) -> CardId {
+    perm(g, P1, aura);
+    person(g, word);
+    cast_hand(g, P0, "Copy Enchantment")
+}
+
+#[test]
+fn a_copied_wild_growth_enchants_a_land_and_falls_with_it() {
+    let mut g = game();
+    let forest = lands(&mut g, P0, "Forest", 1, false)[0];
+    let c = copy_the_aura(&mut g, "Wild Growth", "Wild Growth");
+    let m = the(&g, P0, c);
+    assert_eq!(g.perm(m).attached, Some(forest));
+    sim_core::impls::fixes::destroy_land(&mut g, P0, forest).unwrap();
+    sim_core::engine::life::check_state(&mut g).unwrap();
+    assert!(!g.perm(m).on_bf && g.player(P0).gy.contains(&c));
+}
+
+#[test]
+fn a_copied_aura_with_no_code_is_on_something_it_can_enchant() {
+    for (aura, host) in [("Control Magic", "Serra Angel"), ("Utopia Sprawl", "Forest")] {
+        let mut g = game();
+        let h = if host == "Forest" { lands(&mut g, P0, host, 1, false)[0] } else { perm(&mut g, P1, host) };
+        let c = copy_the_aura(&mut g, aura, aura);
+        assert_eq!(g.perm(the(&g, P0, c)).attached, Some(h), "{aura}");
+    }
+    // nothing to enchant: the card goes to the graveyard
+    let mut g = game();
+    let c = copy_the_aura(&mut g, "Utopia Sprawl", "Utopia Sprawl");
+    assert!(g.player(P0).gy.contains(&c), "no Forest");
+}
+
+#[test]
+fn a_copy_of_animate_dead_returns_the_chosen_creature_and_takes_it_along_when_it_leaves() {
+    for (aura, pt, tapped) in [("Animate Dead", (3, 4), false), ("Dance of the Dead", (5, 5), true)] {
+        let mut g = game();
+        let angel = take(&mut g, P1, "Serra Angel");
+        g.player_mut(P1).gy.push(angel);
+        let c = copy_the_aura(&mut g, aura, aura);
+        let m = the(&g, P0, c);
+        let t = the(&g, P0, angel);
+        assert_eq!(g.perm(m).attached, Some(t), "{aura}");
+        assert_eq!((sim_core::engine::values::epow(&g, t), sim_core::engine::values::etgh(&g, t)), pt, "{aura}");
+        assert_eq!(g.perm(t).tapped, tapped, "{aura}");
+        zones::leave(&mut g, m).unwrap();
+        assert!(!g.perm(t).on_bf && g.player(P1).gy.contains(&angel), "{aura}: sacrificed");
+    }
+}
+
+#[test]
+fn a_copy_of_dance_of_the_dead_untaps_its_creature_only_for_one_and_a_black() {
+    let mut g = game();
+    let angel = take(&mut g, P1, "Serra Angel");
+    g.player_mut(P1).gy.push(angel);
+    let c = copy_the_aura(&mut g, "Dance of the Dead", "Dance of the Dead");
+    let t = the(&g, P0, angel);
+    let _ = c;
+    sim_core::impls::common::dance_upkeep(&mut g, P0).unwrap();
+    assert!(g.perm(t).tapped, "no mana");
+    g.humans = sim_core::control::Humans::none();
+    lands(&mut g, P0, "Swamp", 2, false);
+    sim_core::impls::common::dance_upkeep(&mut g, P0).unwrap();
+    assert!(!g.perm(t).tapped);
+}
+
+#[test]
+fn a_copy_of_animate_dead_with_no_creature_card_is_put_into_the_graveyard() {
+    let mut g = game();
+    let c = copy_the_aura(&mut g, "Animate Dead", "Animate Dead");
+    assert!(g.player(P0).gy.contains(&c));
+}

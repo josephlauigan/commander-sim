@@ -447,6 +447,17 @@ pub enum Step {
     End,
 }
 
+/// The id of a spell or ability that targets: bookkeeping that tells one from the next (so becoming its target is
+/// recorded once), not game state, so it prints as nothing (state snapshots compare `Debug`).
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+pub struct ObjectId(pub u32);
+
+impl std::fmt::Debug for ObjectId {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("_")
+    }
+}
+
 // ------------------------------------------------------------------ permanents and lands
 /// What a copy is "except": the exceptions of a clone, a token copy or Preston's Illusions. Stored on the copy
 /// (`Perm::exc`) so that the type queries (`values::subtypes`, `values::ptypes`, `colors_of`, `is_legendary`) see them.
@@ -461,6 +472,8 @@ pub struct CopyExc {
     /// further creature types it has in addition, from the earlier copies in a chain (a copy of a Phantasmal Image's
     /// copy that is a Mockingbird: Illusion and Bird): the exceptions of each are copiable values (CR 707.9b)
     pub more_subtypes: [Option<Sym>; 3],
+    /// "except it's a Vehicle artifact with crew 3 and it loses all other card types" (Imposter Mech)
+    pub vehicle: bool,
     /// it copies the back face of a double-faced permanent (CR 707.2)
     pub back: bool,
     /// it is a token copy of a single-faced object: it cannot transform (CR 701.28c; a token copy of a double-faced
@@ -514,10 +527,11 @@ impl CopyExc {
     /// `self` (what was copied, or an earlier copy effect) with the later effect `new` on top
     pub fn layer(self, new: CopyExc) -> CopyExc {
         let mut out = CopyExc {
-            add_types: self.add_types.union(new.add_types),
+            // "loses all other card types": what an earlier copy effect added goes with them
+            add_types: if new.vehicle { new.add_types } else { self.add_types.union(new.add_types) },
             add_subtype: None,
             more_subtypes: [None; 3],
-            only_subtype: new.only_subtype.or(self.only_subtype),
+            only_subtype: if new.vehicle { None } else { new.only_subtype.or(self.only_subtype) },
             pt: new.pt.or(self.pt),
             colors: new.colors.or(self.colors),
             fly: self.fly || new.fly,
@@ -530,12 +544,13 @@ impl CopyExc {
             returns: self.returns || new.returns,
             shy: self.shy || new.shy,
             blinks: self.blinks || new.blinks,
+            vehicle: self.vehicle || new.vehicle,
             back: self.back || new.back,
             one_face: self.one_face || new.one_face,
             nameless: self.nameless || new.nameless,
         };
         // "it has only this creature type" replaces the types added before it
-        let kept = if new.only_subtype.is_some() { None } else { Some(self) };
+        let kept = if new.only_subtype.is_some() || new.vehicle { None } else { Some(self) };
         for s in kept.iter().flat_map(|e| e.added_subtypes()).chain(new.added_subtypes()) {
             out.add_subtype_too(s);
         }
@@ -1489,6 +1504,8 @@ pub struct Game {
     pub cur_cast: Option<(CardId, Ctx, Sym)>,
     /// an Aura's target chosen as it was cast
     pub cast_target: Option<PermId>,
+    /// what a combo line's clone card copies (the Godo line's Sculpting Steel: the Cursed Mirror)
+    pub line_copy: Option<PermId>,
     /// the creature an Aura entering now goes on (Light-Paws fetching an Aura onto itself): Python's `g.attach_to`
     pub attach_to: Option<PermId>,
     /// what a sacrificed permanent was, for spells that count it: (mana value, toughness)
@@ -1648,9 +1665,9 @@ pub struct Game {
     pub trig_current: Option<u32>,
     /// the spell or ability now being announced or resolved, 0 for none: a permanent it targets "becomes the target"
     /// of it once (`new_object`)
-    pub object: u32,
+    pub object: ObjectId,
     /// the last number `new_object` gave out
-    pub objects: u32,
+    pub objects: ObjectId,
     /// `removal::apply_removal_each` is running: nothing is targeted, so nothing redirects it
     pub untargeted: bool,
     /// the source and controller of the hook trigger being probed or resolved (`hooks::trigger_controller`)
@@ -1867,6 +1884,7 @@ impl Game {
             thief_chain: vec![],
             cur_cast: None,
             cast_target: None,
+            line_copy: None,
             attach_to: None,
             sac_snapshot: None,
             silence: None,
@@ -1940,8 +1958,8 @@ impl Game {
             stack_pushes: 0,
             trig_probe: false,
             trig_current: None,
-            object: 0,
-            objects: 0,
+            object: ObjectId::default(),
+            objects: ObjectId::default(),
             untargeted: false,
             trig_ctl: None,
             trig_abs: 0,
@@ -2179,7 +2197,7 @@ impl Game {
 
     /// a new spell or ability: what it targets becomes its target once (ward, Phantasmal Image)
     pub fn new_object(&mut self) {
-        self.objects += 1;
+        self.objects.0 += 1;
         self.object = self.objects;
     }
 

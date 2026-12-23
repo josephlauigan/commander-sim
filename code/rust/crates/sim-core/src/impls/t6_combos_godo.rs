@@ -383,8 +383,11 @@ pub(crate) fn cast_mirror(g: &mut Game, p: PlayerId) -> Res<bool> {
     }
     let godo = bf(g, p, GODO);
     let prev = std::mem::replace(&mut g.cast_target, godo); // what `t0_stella::mirror_copy` copies
+    let mirror = (cname(g, c) == STEEL).then(|| bf(g, p, MIRROR)).flatten(); // and what Sculpting Steel copies
+    let prev_line = std::mem::replace(&mut g.line_copy, mirror);
     let r = enter(g, p, c, Enter { was_cast: true, ..Enter::default() });
     g.cast_target = prev;
+    g.line_copy = prev_line;
     r?;
     // the copy's enter trigger has run for real (it fetches Helm; Hammer attaches it). A person may have copied
     // something else, or declined: then this is not the line's Mirror

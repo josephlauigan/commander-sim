@@ -137,7 +137,7 @@ const WITCH: &str = "Witch Enchanter // Witch-Blessed Meadow";
 /// searcher chooses the card, unless an Opposition Agent is out: then the Agent's controller chooses it (a person is
 /// asked, the AI takes the card it values most) and takes it (`agent_take`). A person may find nothing.
 fn seriema_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
-    if m != src || !live(g, src) || g.perm(src).owner != p {
+    if m != src || g.perm(src).owner != p {
         return Ok(());
     }
     if !trigger_window(g, p, Some(src), "search for a legendary creature", None)? {

@@ -1790,7 +1790,7 @@ fn make_entry(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Made> {
         from_gy,
         has_dsl,
         was_cast: how.was_cast,
-        not_creature: how.not_creature,
+        not_creature: how.not_creature || exc.is_some_and(|e| e.vehicle),
         tapped: None,
         land,
     }))
@@ -2083,7 +2083,8 @@ pub fn token_copy_with(
         let x = g.perm(src).clone(); // last known information: src may have left in response
         let face_down = x.cd.is_some() && x.data.truthy(DataKey::Facedown);
         let carded = x.cd; // (a clone of a token with no card record is on a blank card: `copy_of_perm` reads it)
-        let creature = x.cd.is_none() || face_down || g.is_creature(src) || own.add_types.has(Types::CREATURE);
+        let creature =
+            (x.cd.is_none() || face_down || g.is_creature(src) || own.add_types.has(Types::CREATURE)) && !x.exc.vehicle;
         let (base_pow, base_tgh) = match x.cd {
             _ if face_down => (2, 2),
             Some(cd) if !crate::impls::t6_copies::is_blank(g, cd) => (g.db.get(cd).pow, g.db.get(cd).tgh),
@@ -2201,7 +2202,8 @@ fn enter_token_copy_inner(g: &mut Game, p: PlayerId, cd: CardId, how: Enter, cre
 /// the tag-driven enter effects: as it enters (etb_static), then its triggered ones on the stack (etb_once)
 pub fn do_etb(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     let cd = g.perm(m).cd.unwrap();
-    if g.db.get(cd).has_dsl() {
+    crate::impls::common::copy_enters_attached(g, p, m)?; // a copy was not cast as its Aura spell
+    if g.db.get(cd).has_dsl() || !g.perm(m).on_bf {
         return Ok(()); // the ability language handles its abilities
     }
     etb_static(g, p, m)?; // as it enters, not triggered: an opponent's Elesh Norn leaves it alone
@@ -2337,7 +2339,7 @@ pub fn etb_static(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     let copied_aura = (g.perm(m).phys.is_some() || g.perm(m).token)
         && g.db.get(cd).has_subtype("aura")
         && crate::impls::common::aura_spec(g, cd).is_none()
-        && (t.has(Tag::Rean) || t.str(Tag::Rem).is_some_and(rem_is_static));
+        && t.str(Tag::Rem).is_some_and(rem_is_static);
     if copied_aura {
         return crate::impls::common::attach_copied_aura(g, p, m);
     }

@@ -207,12 +207,40 @@ pub fn transform_away(g: &mut Game, m: PermId, kind: Sym) -> Res {
     if kind == "forest" || kind == "moon" {
         // --- Tiers 4/5 (heliod-zur): "moon": a colourless land with "{T}: Add {C}" (Imprisoned in the Moon), a Wastes
         let land = if kind == "moon" { "Wastes" } else { "Forest" };
-        let (o, tapped) = (g.perm(m).owner, g.perm(m).tapped);
-        leave(g, m)?;
+        let was = g.perm(m).clone();
+        let (o, tapped) = (was.owner, was.tapped);
+        // the same permanent, changed: the engine makes a new land for it. A land left nothing behind (no leave
+        // triggers, its Auras stay); anything else leaves, so what was on it as a creature falls off
+        let on_land = g.player(o).lands.contains(&m);
+        let auras: Vec<PermId> = g.auras.iter().copied().filter(|&a| g.perm(a).attached == Some(m)).collect();
+        if on_land {
+            crate::engine::turn::remove_land(g, o, m, None);
+        } else {
+            leave(g, m)?;
+        }
         let forest = g.db.id(land).expect("Forest and Wastes are in the card database");
         let l = g.add_land(o, forest, tapped);
-        g.lands_in.retain(|e| e.1 != l); // the same permanent, changed: nothing entered
-        crate::glog!(g, "    {} becomes a {}", g.perm(m).name, land);
+        g.lands_in.retain(|e| e.1 != l); // nothing entered
+        let x = g.perm_mut(l);
+        (x.orig, x.token, x.is_cmd) = (was.orig, was.token, was.is_cmd);
+        if !was.token {
+            x.phys = was.phys.or(was.cd); // its card, which is what goes to another zone
+        }
+        if on_land {
+            for a in auras {
+                g.perm_mut(a).attached = Some(l);
+            }
+        }
+        // the Aura doing it, when it is a permanent (cast or copied), is on the land
+        if let Some(a) =
+            g.rem_src.filter(|&a| g.perm(a).on_bf && g.perm(a).cd.is_some_and(|c| g.db.get(c).has_subtype("aura")))
+        {
+            g.perm_mut(a).attached = Some(l);
+            if !g.auras.contains(&a) {
+                g.auras.push(a);
+            }
+        }
+        crate::glog!(g, "    {} becomes a {}", was.name, land);
         return Ok(());
     }
     let x = g.perm_mut(m);

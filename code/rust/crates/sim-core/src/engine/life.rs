@@ -277,6 +277,7 @@ pub fn check_state(g: &mut Game) -> Res {
         }
     }
     crate::impls::kr_weaponry::end_expired(g); // Thran Weaponry: a pump whose source untapped, left or phased out ends
+    sba_land_auras(g)?;
     sba_toughness(g)?;
     sba_legend(g)?;
     sba_moon_saga(g)?;
@@ -363,6 +364,30 @@ fn sba_toughness(g: &mut Game) -> Res {
 /// (The Fire Crystal's, `DataKey::CopySac`) never beats the card: the AI keeps the one that stays; nor does a Cursed Mirror
 /// that is a copy (`exc.revert_to`: it is the Mirror again next turn, and the card it copies would be lost with it).
 /// Cheap: a player with fewer than two permanents is skipped, and names are compared only among legendary ones.
+/// 704.5m: an Aura whose land is gone goes to the graveyard (a land leaves play without `zones::leave`)
+fn sba_land_auras(g: &mut Game) -> Res {
+    if g.auras.is_empty() {
+        return Ok(());
+    }
+    let gone: Vec<crate::ids::PermId> = g
+        .auras
+        .iter()
+        .filter(|&&a| g.perm(a).on_bf)
+        .filter_map(|&a| g.perm(a).attached)
+        .filter(|&h| !g.perm(h).on_bf && g.perm(h).cd.is_some_and(|c| g.db.get(c).land))
+        .collect();
+    for h in gone {
+        // (a land a creature stands in for until the turn ends has not left)
+        let stands = |&m: &crate::ids::PermId| {
+            g.perm(m).data.get(crate::state::DataKey::Land) == Some(&crate::state::Val::Land(h))
+        };
+        if !g.players.iter().any(|q| q.perms.iter().any(stands)) {
+            crate::cardcode::aura_fall(g, h)?;
+        }
+    }
+    Ok(())
+}
+
 fn sba_legend(g: &mut Game) -> Res {
     for i in 0..g.players.len() {
         if g.players[i].flag_turn.get("hall_no_legend") == Some(&g.turn_stamp()) {

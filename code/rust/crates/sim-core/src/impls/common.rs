@@ -419,56 +419,194 @@ fn aura_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     Ok(())
 }
 
-/// An Aura copy whose card has no `AuraSpec` (Kenrith's Transformation, Darksteel Mutation, Song of the Dryads ...)
-/// entered: its controller chooses what it enchants (CR 303.4f: nothing is targeted), and it goes to its owner's
-/// graveyard if nothing legal is there (303.4g). An Animate Dead copy has nothing: the engine models Animate Dead as
-/// its return alone, never as a permanent.
+/// A copy (or token copy) of an Aura with no attach code of its own: Animate Dead and its kind return their creature
+/// card (the card itself is modelled as that return alone), any other is put on something it can enchant.
+pub fn copy_enters_attached(g: &mut Game, p: PlayerId, m: PermId) -> Res {
+    let x = g.perm(m);
+    if x.phys.is_none() && !x.token {
+        return Ok(());
+    }
+    let cd = x.card();
+    let d = g.db.get(cd);
+    if d.tags.has(Tag::Rean) && !(d.instant || d.sorcery) {
+        return copied_reanimator(g, p, m);
+    }
+    let own_code = g.registry.get(cd).is_some_and(|i| i.aura.is_some() || i.etb.is_some());
+    if d.has_subtype("aura") && !own_code && d.tags.str(Tag::Rem).is_none() {
+        return attach_copied_aura(g, p, m);
+    }
+    Ok(())
+}
+
+const ANIMATE: &str = "Animate Dead";
+const DANCE: &str = "Dance of the Dead";
+
+/// A copy of Animate Dead, Dance of the Dead or Necromancy entered: its controller chooses a creature card in a
+/// graveyard, returns it (Dance: tapped) and puts the copy on it. With no creature card an Aura goes to its owner's
+/// graveyard (303.4g).
+fn copied_reanimator(g: &mut Game, p: PlayerId, m: PermId) -> Res {
+    let cd = g.perm(m).card();
+    let name = g.db.get(cd).name.clone();
+    let aura = g.db.get(cd).has_subtype("aura");
+    if crate::human::choices::rean_candidates(g, p, "animate").is_empty() {
+        if aura {
+            leave(g, m)?;
+            to_zone_card(g, m, Zone::Gy);
+        }
+        return Ok(());
+    }
+    if crate::engine::hooks::enter_silenced(g, p, Some(m)) {
+        return Ok(());
+    }
+    for _ in 0..crate::engine::hooks::enters_trigger_times(g, p, Some(m), Some(m)) {
+        if !crate::engine::stack::trigger_window(g, p, Some(m), "return a creature card", Some(6.0))?
+            || !g.perm(m).on_bf
+            || g.perm(m).attached.is_some()
+        {
+            continue;
+        }
+        let pick = if crate::human::is_human(g, p) {
+            let cands = crate::human::choices::rean_candidates(g, p, "animate");
+            let labels: Vec<String> = cands
+                .iter()
+                .map(|&(c, q)| {
+                    let whose = &g.player(q).name;
+                    format!("{} ({whose}'s graveyard)", crate::human::choices::card_label(g, c))
+                })
+                .collect();
+            let prompt = format!("{name}: return which creature card?");
+            crate::human::choices::choose(g, p, "target", &prompt, &labels, None, None)?.map(|k| cands[k])
+        } else {
+            crate::ai::decks::rean_targets(g, p, "animate").first().map(|&(_, c, q)| (c, q))
+        };
+        let Some((c, q)) = pick else { continue };
+        let Some(i) = g.player(q).gy.iter().position(|&x| x == c) else { continue };
+        g.player_mut(q).gy.remove(i);
+        let t =
+            crate::engine::zones::enter(g, p, c, crate::engine::zones::Enter { orig: Some(q), ..Default::default() })?;
+        if !g.perm(t).on_bf {
+            continue;
+        }
+        if &*name == DANCE {
+            g.perm_mut(t).tapped = true;
+        }
+        g.perm_mut(m).attached = Some(t);
+        g.auras.push(m);
+        crate::glog!(g, "    {name} returns {} and enchants it", g.db.get(c).name);
+    }
+    Ok(())
+}
+
+/// a copy of Animate Dead or Dance of the Dead left: "that creature's controller sacrifices it"
+fn reanimator_detach(g: &mut Game, a: PermId) -> Res {
+    let x = g.perm(a);
+    let reanimator = x.cd.is_some_and(|c| {
+        let d = g.db.get(c);
+        d.tags.has(Tag::Rean) && !(d.instant || d.sorcery)
+    });
+    if let Some(t) = x.attached.filter(|&t| reanimator && g.perm(t).on_bf) {
+        die(g, t, "sac")?;
+    }
+    Ok(())
+}
+
+/// Dance of the Dead: the enchanted creature doesn't untap during its controller's untap step
+pub fn dance_holds(g: &Game, m: PermId) -> bool {
+    !g.auras.is_empty() && auras_on_iter(g, m).any(|a| card_name(g, a) == DANCE)
+}
+
+/// Dance of the Dead: at its controller's upkeep that player may pay {1}{B} to untap the enchanted creature
+pub fn dance_upkeep(g: &mut Game, p: PlayerId) -> Res {
+    for m in g.player(p).perms.clone() {
+        if !g.perm(m).tapped || !dance_holds(g, m) || !crate::engine::mana::can_pay(g, p, 1, "B", false) {
+            continue;
+        }
+        if crate::human::is_human(g, p) {
+            let q = format!("Dance of the Dead: pay {{1}}{{B}} to untap {}?", g.perm(m).name);
+            if !crate::human::choices::yes_no(g, p, &q)? {
+                continue;
+            }
+        }
+        if crate::engine::mana::pay(g, p, 1, "B", false)? {
+            g.perm_mut(m).tapped = false;
+        }
+    }
+    Ok(())
+}
+
+/// what an Aura with no `AuraSpec` and no `rem` kind enchants, from its Oracle "Enchant ..." line: whether m is that,
+/// for an Aura controlled by p
+fn enchantable(g: &Game, p: PlayerId, aura: &str, m: PermId) -> bool {
+    let x = g.perm(m);
+    let land = || crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND);
+    match aura {
+        "Wild Growth"
+        | "Fertile Ground"
+        | "Abundant Growth"
+        | "Overgrowth"
+        | "Elvish Guidance"
+        | "Contaminated Ground" => land(),
+        "Utopia Sprawl" => crate::engine::values::has_type(g, m, "forest"),
+        "Ossification" => x.owner == p && x.cd.is_some_and(|c| g.db.get(c).basic),
+        "Power Artifact" => crate::engine::values::is_artifact_perm(g, m),
+        "Reality Acid" => true,
+        "Breath of Fury" | "Inferno Fist" | "Journey to Eternity // Atzal, Cave of Eternity" => {
+            x.owner == p && g.is_creature(m)
+        }
+        _ => g.is_creature(m),
+    }
+}
+
+/// An Aura copy whose card has no `AuraSpec` (Kenrith's Transformation, Darksteel Mutation, Song of the Dryads, Wild
+/// Growth, Control Magic ...) entered: its controller chooses what it enchants (CR 303.4f: nothing is targeted), and it
+/// goes to its owner's graveyard if nothing legal is there (303.4g). Only the effect the card itself has is applied.
 pub fn attach_copied_aura(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     let cd = g.perm(m).card();
+    let name = g.db.get(cd).name.clone();
+    if &*name == "Curse of Opulence" {
+        return Ok(()); // it enchants a player, which the engine does not model
+    }
     let kind: Option<Sym> = g.db.get(cd).tags.str(Tag::Rem).map(intern);
     let colors = g.db.get(cd).colors;
-    let cands: Vec<PermId> = match kind {
-        Some(k) => crate::impls::t6_copies::copy_targets(g, crate::impls::t6_copies::Kind::Permanent)
-            .into_iter()
-            .filter(|&x| x != m && !protected_from(g, x, colors))
-            .filter(|&x| match k {
-                "forest" => !g.db.get(cd).land,
-                "moon" => {
-                    g.is_creature(x) || g.perm(x).loyalty.is_some() || g.perm(x).cd.is_some_and(|c| g.db.get(c).land)
-                }
-                _ => g.is_creature(x),
-            })
-            .collect(),
-        None => vec![],
-    };
+    let cands: Vec<PermId> = crate::impls::t6_copies::copy_targets(g, crate::impls::t6_copies::Kind::Permanent)
+        .into_iter()
+        .filter(|&x| x != m && !protected_from(g, x, colors))
+        .filter(|&x| match kind {
+            Some("forest") => true, // "enchant permanent"
+            Some("moon") => {
+                g.is_creature(x) || g.perm(x).loyalty.is_some() || g.perm(x).cd.is_some_and(|c| g.db.get(c).land)
+            }
+            Some(_) => g.is_creature(x),
+            None => enchantable(g, p, &name, x),
+        })
+        .collect();
     let host = if crate::human::is_human(g, p) && !cands.is_empty() {
-        let prompt = format!("{}: enchant what?", g.db.get(cd).name);
+        let prompt = format!("{name}: enchant what?");
         cards::pick_perm(g, p, "target", &prompt, &cands, None)?
     } else {
-        // the best opposing permanent; with none, the own one it costs least on
+        // the best opposing permanent; with none, the own one it costs least on. A mana Aura goes on p's own
+        let mana = g.db.get(cd).tags.has(Tag::Rock);
         let theirs: Vec<PermId> = cands.iter().copied().filter(|&x| g.perm(x).owner != p).collect();
-        max_by(&theirs, |x| pval(g, x)).or_else(|| max_by(&cands, |x| -pval(g, x)))
+        let own: Vec<PermId> = cands.iter().copied().filter(|&x| g.perm(x).owner == p).collect();
+        let first = if mana { &own } else { &theirs };
+        max_by(first, |x| pval(g, x)).or_else(|| max_by(&cands, |x| -pval(g, x)))
     };
-    let (Some(host), Some(kind)) = (host, kind) else {
+    let Some(host) = host else {
         leave(g, m)?;
         to_zone_card(g, m, Zone::Gy);
         return Ok(());
     };
-    let land =
-        matches!(kind, "forest" | "moon").then(|| (g.perm(host).owner, g.player(g.perm(host).owner).lands.len()));
-    let prev = g.rem_src.replace(m);
-    let r = if crate::engine::zones::LOCK_KINDS.contains(&kind) {
-        crate::cardcode::apply_lock(g, Some(p), host, kind)
-    } else {
-        crate::cardcode::transform_away(g, host, kind)
-    };
-    g.rem_src = prev;
-    r?;
-    // (Song of the Dryads, Imprisoned in the Moon: the host is now the land it became)
-    let host = match land {
-        Some((o, n)) => g.player(o).lands.get(n).copied().unwrap_or(host),
-        None => host,
-    };
+    if let Some(kind) = kind {
+        let prev = g.rem_src.replace(m);
+        let r = if crate::engine::zones::LOCK_KINDS.contains(&kind) {
+            crate::cardcode::apply_lock(g, Some(p), host, kind)
+        } else {
+            crate::cardcode::transform_away(g, host, kind)
+        };
+        g.rem_src = prev;
+        r?;
+    }
+    // (Song of the Dryads, Imprisoned in the Moon attach themselves to the land they made)
     if g.perm(m).on_bf && g.perm(m).attached.is_none() {
         g.perm_mut(m).attached = Some(host);
         g.auras.push(m);
@@ -500,6 +638,11 @@ pub fn attached_bonus(g: &Game, m: PermId) -> (i32, i32) {
     let (mut dp, mut dt) = (0, 0);
     if !g.auras.is_empty() {
         for a in auras_on_iter(g, m) {
+            match card_name(g, a) {
+                ANIMATE => dp -= 1,
+                DANCE => (dp, dt) = (dp + 1, dt + 1),
+                _ => {}
+            }
             let Some(spec) = spec_of(g, a) else { continue };
             dp += spec.pow;
             dt += spec.tgh;
@@ -580,6 +723,7 @@ pub fn umbra_save(g: &mut Game, m: PermId) -> Res<bool> {
 pub fn aura_fall(g: &mut Game, m: PermId) -> Res {
     for a in g.auras.clone() {
         if a == m {
+            reanimator_detach(g, a)?;
             crate::impls::bulk_blue::kasmina_detach(g, a); // Kasmina's Transmutation leaves: the creature is itself again
             crate::impls::garland_cards::coerce_detach(g, a); // Coerced to Kill leaves: control goes back
             if let Some(i) = g.auras.iter().position(|&x| x == a) {

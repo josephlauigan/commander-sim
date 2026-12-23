@@ -216,7 +216,7 @@ fn queen_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
 /// Scions' Secretary: whenever an opponent draws a card, if it isn't that player's turn, create a tapped Treasure
 /// token (once each turn; `make_artifact_tokens_tapped`, it untaps in its controller's untap step).
 fn tataru_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
-    if m != src || !live(g, src) {
+    if m != src {
         return Ok(());
     }
     let o = owner(g, src);
@@ -380,7 +380,7 @@ fn ertai_target(g: &Game, p: PlayerId) -> Option<PermId> {
 /// from that response this hook gives the spell's controller their card. Otherwise it takes the destroy mode on the
 /// opponents' best creature or planeswalker when that is worth 3 or more. Countering an ability is `ertai_answer`.
 fn ertai_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
-    if m != src || !live(g, src) {
+    if m != src {
         return Ok(());
     }
     let o = owner(g, src);

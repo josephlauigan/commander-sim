@@ -264,7 +264,6 @@ fn aura_copy_on_a_land(aura: &'static str) -> (Game, PermId) {
 }
 
 #[test]
-#[ignore = "adv: a copied land Aura on a land leaves the old land listed beside the new one, open"]
 fn a_copied_land_aura_does_not_give_its_victim_a_land() {
     for aura in ["Imprisoned in the Moon", "Song of the Dryads"] {
         let (g, _) = aura_copy_on_a_land(aura);
@@ -275,7 +274,6 @@ fn a_copied_land_aura_does_not_give_its_victim_a_land() {
 }
 
 #[test]
-#[ignore = "adv: a copied land Aura stays when its land leaves, open"]
 fn a_copied_land_aura_is_attached_to_the_land_it_made() {
     for aura in ["Imprisoned in the Moon", "Song of the Dryads"] {
         let (mut g, m) = aura_copy_on_a_land(aura);
@@ -966,7 +964,6 @@ fn the_rebuild_wins_with_a_mirror_whatever_else_there_is_to_copy() {
 /// Sculpting Steel copies the Cursed Mirror, which becomes a copy of Godo: a better artifact on the other side is no
 /// reason to copy that in the middle of the line
 #[test]
-#[ignore = "adv: the Godo line's Sculpting Steel copies the best artifact, not the Cursed Mirror, open"]
 fn the_rebuild_wins_with_sculpting_steel_whatever_else_there_is_to_copy() {
     for other in [None, Some("Wurmcoil Engine"), Some("Blightsteel Colossus")] {
         let mut g = rebuild(true, other);
@@ -1232,7 +1229,6 @@ fn a_copied_aura_may_not_enchant_a_protected_creature_but_may_a_hexproof_one() {
 
 /// the spell itself, for comparison: the land an Imprisoned in the Moon made leaves, and the Aura goes (704.5m)
 #[test]
-#[ignore = "adv: a land Aura stays when its land leaves, open"]
 fn a_cast_land_aura_falls_with_its_land() {
     let mut g = game();
     let own = perm(&mut g, P0, ANGEL);

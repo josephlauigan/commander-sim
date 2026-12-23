@@ -238,7 +238,7 @@ fn agent_pick(g: &Game, p: PlayerId) -> Option<PermId> {
 
 /// When this creature enters, gain control of target permanent.
 fn agent_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
-    if m != src || !live(g, src) {
+    if m != src {
         return Ok(());
     }
     let o = owner(g, src);
@@ -455,7 +455,7 @@ fn wisp_targets(g: &Game, o: PlayerId, src: PermId) -> Vec<PermId> {
 /// control at the beginning of the next end step. The target is mandatory: a person picks it (after the trigger's
 /// window, so a response can still change the board), the AI takes the best for it.
 fn wisp_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
-    if m != src || !live(g, src) {
+    if m != src {
         return Ok(());
     }
     let o = owner(g, src);
@@ -662,7 +662,7 @@ fn gearhulk_picks(g: &Game, p: PlayerId) -> Vec<PermId> {
 /// When this creature enters, for each opponent, put up to one target nonland permanent that player controls into its
 /// owner's library third from the top.
 fn gearhulk_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
-    if m != src || !live(g, src) {
+    if m != src {
         return Ok(());
     }
     let o = owner(g, src);
@@ -795,7 +795,7 @@ fn yorion_picks(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
 /// When Yorion enters, exile any number of other nonland permanents you own and control. Return those cards to the
 /// battlefield at the beginning of the next end step.
 fn yorion_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
-    if m != src || !live(g, src) {
+    if m != src {
         return Ok(());
     }
     let o = owner(g, src);

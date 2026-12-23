@@ -1727,6 +1727,9 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
         if !g.hooks.is_empty() && ncomb == 1 {
             fire_trigger(g, Event::Crew, Call::Player { p })?;
         }
+        if ncomb == 1 {
+            crate::impls::t6_copies::crew_mechs(g, p)?;
+        }
         if crate::impls::t6_stax::attack_lock(g) {
             crate::glog!(g, "  creatures can't attack this turn (kicked Orim's Chant)");
             break;

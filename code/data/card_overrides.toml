@@ -8796,8 +8796,8 @@ status = "Full"
 note = "as it enters it may become a copy (a replacement effect): a person picks any artifact on the battlefield, tokens, commanders and their own legends included, or declines; the AI takes the one worth most to it (t6_copies::enter_copy_value), an artifact land too (it is then a land); a copy of Cursed Mirror may then become a copy of a creature, with haste; the card goes to the graveyard as Sculpting Steel. tests/fix_copies.rs"
 
 ["Imposter Mech"]
-status = "Partial"
-note = "not played by the AI: it needs vehicles with crew and a copy that loses its other card types (engine needs)"
+status = "Full"
+note = "as it enters it may copy a creature an opponent controls (a person picks or declines): a Vehicle artifact that isn't a creature, with crew 3 and no other card types (t6_copies); uncopied it is the 3/1 with crew 3; crew is asked before its controller's first combat, as for the other Vehicles (not to block); the AI casts it when an opponent's creature is worth copying. tests/fix_copies3.rs"
 
 ["Flash Photography"]
 status = "Full"

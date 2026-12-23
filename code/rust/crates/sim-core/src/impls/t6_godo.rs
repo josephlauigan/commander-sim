@@ -87,7 +87,7 @@ pub(crate) fn godo_wants(g: &Game, p: PlayerId) -> Option<&'static str> {
 /// every Samurai, and there is an additional combat phase (`extra_combats`; the engine caps a turn only at 200 combat
 /// phases, so Godo + Helm of the Host runs until the table is dead).
 fn godo_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
-    if m != src || !live(g, src) {
+    if m != src {
         return Ok(());
     }
     let o = owner(g, src);
@@ -368,7 +368,7 @@ fn engineer_wants(g: &Game, p: PlayerId) -> Option<&'static str> {
 /// value 3 or less from your graveyard to the battlefield (the AI when the card is worth three or more than the
 /// artifact, `swap_plan`).
 fn engineer_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
-    if m != src || !live(g, src) {
+    if m != src {
         return Ok(());
     }
     let o = owner(g, src);
