@@ -172,7 +172,7 @@ pub fn perm_abilities_for(g: &Game, p: PlayerId, m: PermId, src: PermId) -> Vec<
     }
     if x.cd.is_none() {
         if matches!(x.data.get(DataKey::Land), Some(Val::Land(_))) {
-            return match &*x.ability_name(&g.db) {
+            return match x.ability_name(&g.db) {
                 "Mishra's Factory" => {
                     vec![ability("{T}: target Assembly-Worker gets +1/+1 until end of turn", factory_pump)]
                 }
@@ -185,7 +185,7 @@ pub fn perm_abilities_for(g: &Game, p: PlayerId, m: PermId, src: PermId) -> Vec<
         }
         return vec![];
     }
-    match &*x.ability_name(&g.db) {
+    match x.ability_name(&g.db) {
         "Grim Monolith" => {
             let (n, note) = shown(g, p, src, 4);
             vec![ability(format!("{{{n}}}: untap Grim Monolith{note}"), monolith)]

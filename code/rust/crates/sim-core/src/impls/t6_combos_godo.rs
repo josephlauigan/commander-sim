@@ -377,7 +377,7 @@ pub(crate) fn cast_mirror(g: &mut Game, p: PlayerId) -> Res<bool> {
     // something else, or declined: then this is not the line's Mirror
     let other = g.player(p).perms.iter().any(|&m| {
         let x = g.perm(m);
-        (x.phys == Some(c) || x.cd == Some(c)) && &*x.name != GODO
+        (x.phys == Some(c) || x.cd == Some(c)) && x.name != GODO
     });
     Ok(!other && bf(g, p, HELM).is_some())
 }

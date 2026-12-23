@@ -331,7 +331,7 @@ fn static_cast_lock(g: &Game, p: PlayerId, q: PlayerId, probe: CardId) -> bool {
     crate::engine::hooks::hooked(g, crate::hooks::Event::CanCast).iter().any(|(src, imp)| {
         let x = g.perm(*src);
         x.owner == p
-            && matches!(&*x.ability_name(&g.db), "Grand Abolisher" | "Teferi, Time Raveler")
+            && matches!(x.ability_name(&g.db), "Grand Abolisher" | "Teferi, Time Raveler")
             && !(imp.can_cast.unwrap())(g, *src, q, probe, zone)
     })
 }
@@ -2019,7 +2019,7 @@ fn novel_feasible(g: &Game, p: PlayerId, c: CardId, kind: NovelKind, plain_cost:
         NovelKind::VaultFblthp => {
             // Fblthp in the hand (cast with the rest of the line) or already on the battlefield
             let in_hand = named_in_hand(g, p, FBLTHP);
-            let on_bf = g.player(p).perms.iter().any(|&m| g.perm(m).on_bf && &*g.perm(m).ability_name(&g.db) == FBLTHP);
+            let on_bf = g.player(p).perms.iter().any(|&m| g.perm(m).on_bf && g.perm(m).ability_name(&g.db) == FBLTHP);
             if in_hand.is_none() && !on_bf {
                 return false;
             }

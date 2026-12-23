@@ -241,7 +241,7 @@ fn marit_lage(g: &mut Game, p: PlayerId) -> Res<Option<PermId>> {
 }
 
 fn lages(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| live(g, m) && &*g.perm(m).ability_name(&g.db) == LAGE).collect()
+    g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.perm(m).ability_name(&g.db) == LAGE).collect()
 }
 
 // ================================================================== Dark Depths

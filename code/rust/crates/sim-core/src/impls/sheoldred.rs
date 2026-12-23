@@ -2056,7 +2056,7 @@ pub fn howling_mines(g: &mut Game, p: PlayerId) -> Res {
         .flat_map(|q| q.perms.iter().copied())
         .filter(|&m| {
             let x = g.perm(m);
-            x.on_bf && !x.tapped && !x.phased && &*x.ability_name(&g.db) == MINE
+            x.on_bf && !x.tapped && !x.phased && x.ability_name(&g.db) == MINE
         })
         .collect();
     for m in mines {

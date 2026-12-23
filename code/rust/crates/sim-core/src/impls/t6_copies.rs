@@ -853,7 +853,7 @@ pub fn camera_copy(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
             && !x.phased
             && !x.tapped
             && !x.neutered
-            && &*x.ability_name(&g.db) == "Peter Parker's Camera"
+            && x.ability_name(&g.db) == "Peter Parker's Camera"
             && x.data.int(DataKey::Counters) > 0
     }) else {
         return Ok(false);

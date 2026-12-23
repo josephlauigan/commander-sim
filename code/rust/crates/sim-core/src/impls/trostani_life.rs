@@ -82,7 +82,7 @@ fn life_card(r: &mut Registry, db: &crate::cards::CardDb, name: &str, etb: crate
 /// the AI's reasons to populate in its own main phase: the copy pays at once
 fn populate_pays_now(g: &Game, p: PlayerId) -> bool {
     let named = |n: &str| {
-        g.player(p).perms.iter().any(|&m| live(g, m) && !g.perm(m).neutered && &*g.perm(m).ability_name(&g.db) == n)
+        g.player(p).perms.iter().any(|&m| live(g, m) && !g.perm(m).neutered && g.perm(m).ability_name(&g.db) == n)
     };
     let life = g.player(p).life;
     named("Cathars' Crusade")

@@ -412,7 +412,7 @@ pub fn angel_holds(g: &Game, p: PlayerId) -> bool {
     g.player(p)
         .perms
         .iter()
-        .any(|&m| live(g, m) && !g.perm(m).neutered && &*g.perm(m).ability_name(&g.db) == "Platinum Angel")
+        .any(|&m| live(g, m) && !g.perm(m).neutered && g.perm(m).ability_name(&g.db) == "Platinum Angel")
 }
 
 /// **Ugin, the Ineffable**: colourless spells you cast cost {2} less
@@ -430,7 +430,7 @@ pub fn liberator_flash(g: &Game, p: PlayerId, c: CardId) -> bool {
         && g.player(p)
             .perms
             .iter()
-            .any(|&m| live(g, m) && !g.perm(m).neutered && &*g.perm(m).ability_name(&g.db) == LIBERATOR)
+            .any(|&m| live(g, m) && !g.perm(m).neutered && g.perm(m).ability_name(&g.db) == LIBERATOR)
 }
 
 const LIBERATOR: &str = "Liberator, Urza's Battlethopter";
@@ -941,7 +941,7 @@ pub fn hellkite_pump_lethal(
     };
     let Some(h) = atk.iter().copied().find(|&m| {
         unblocked(g, m)
-            && &*g.perm(m).ability_name(&g.db) == HELLKITE
+            && g.perm(m).ability_name(&g.db) == HELLKITE
             && !g.perm(m).neutered
             && !crate::cardcode::ability_locked(g, m, p)
     }) else {

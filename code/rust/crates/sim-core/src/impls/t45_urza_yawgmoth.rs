@@ -172,7 +172,7 @@ pub fn untap_lock(g: &Game, p: PlayerId) -> Option<UntapLock> {
             if !x.on_bf || x.phased {
                 continue;
             }
-            match &*x.ability_name(&g.db) {
+            match x.ability_name(&g.db) {
                 WINTER if !x.tapped => winter = true,
                 STATIC if !x.tapped => stat = true,
                 B2B => b2b = true,

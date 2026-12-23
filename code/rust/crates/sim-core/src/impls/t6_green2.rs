@@ -203,7 +203,7 @@ const ENDURANCE: &str = "Endurance";
 /// shuts off their recursion and delve); None otherwise
 pub fn endurance_target(g: &Game, p: PlayerId) -> Option<PlayerId> {
     let mastermind =
-        g.player(p).perms.iter().any(|&m| g.perm(m).on_bf && &*g.perm(m).ability_name(&g.db) == "Faerie Mastermind");
+        g.player(p).perms.iter().any(|&m| g.perm(m).on_bf && g.perm(m).ability_name(&g.db) == "Faerie Mastermind");
     if mastermind && !g.player(p).gy.is_empty() {
         return Some(p);
     }

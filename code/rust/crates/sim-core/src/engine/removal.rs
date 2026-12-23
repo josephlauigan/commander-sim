@@ -535,7 +535,7 @@ pub fn wipe_victim(
     // the engine one at a time: with q's Monument among them, it goes last, or its statics would be off for the creatures after it
     let mut order = g.player(q).perms.clone();
     if mon_q {
-        order.sort_by_key(|&m| &*g.perm(m).ability_name(&g.db) == crate::impls::marchesa::MONUMENT); // stable: false first
+        order.sort_by_key(|&m| g.perm(m).ability_name(&g.db) == crate::impls::marchesa::MONUMENT); // stable: false first
     }
     for m in order {
         if !g.perm(m).on_bf {

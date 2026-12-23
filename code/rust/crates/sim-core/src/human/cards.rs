@@ -426,7 +426,7 @@ pub(super) fn loyalty(g: &Game, p: PlayerId, m: PermId, cost: i32) -> Why {
     // The Wandering Emperor: "As long as she entered this turn, you may activate her loyalty abilities any time you
     // could cast an instant" (a blinked one is a new object, so it counts again)
     let any_time =
-        &*g.perm(m).ability_name(&g.db) == "The Wandering Emperor" && crate::impls::t6_thanos::entered_this_turn(g, m);
+        g.perm(m).ability_name(&g.db) == "The Wandering Emperor" && crate::impls::t6_thanos::entered_this_turn(g, m);
     if !any_time && let Some(why) = legal::sorcery_timing(g, p) {
         return Some(why.replace("do that", "activate a loyalty ability"));
     }

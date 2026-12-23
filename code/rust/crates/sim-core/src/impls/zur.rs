@@ -548,7 +548,7 @@ pub fn populate_source(g: &Game, p: PlayerId) -> Option<PermId> {
         x.on_bf
             && !x.phased
             && !x.neutered
-            && matches!(&*x.ability_name(&g.db), "Trostani, Selesnya's Voice" | "Verdant Sun's Avatar")
+            && matches!(x.ability_name(&g.db), "Trostani, Selesnya's Voice" | "Verdant Sun's Avatar")
     });
     let toks = populate_tokens(g, p);
     let mut best: Option<(PermId, f64)> = None;

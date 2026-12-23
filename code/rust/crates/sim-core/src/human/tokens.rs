@@ -41,7 +41,7 @@ fn foods_untapped(g: &Game, p: PlayerId) -> u32 {
         .player(p)
         .perms
         .iter()
-        .filter(|&&m| g.perm(m).on_bf && &*g.perm(m).ability_name(&g.db) == "The Cabbage Merchant")
+        .filter(|&&m| g.perm(m).on_bf && g.perm(m).ability_name(&g.db) == "The Cabbage Merchant")
         .map(|&m| g.player(p).foods.saturating_sub(crate::impls::t6_green2::foods_untapped(g, m)))
         .max()
         .unwrap_or(0);

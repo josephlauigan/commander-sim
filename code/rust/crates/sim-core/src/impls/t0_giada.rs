@@ -40,7 +40,7 @@ fn angels(g: &Game, p: PlayerId) -> Vec<PermId> {
 }
 
 fn named(g: &Game, p: PlayerId, name: &str) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| live(g, m) && &*g.perm(m).ability_name(&g.db) == name).collect()
+    g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.perm(m).ability_name(&g.db) == name).collect()
 }
 
 /// "investigate" n times: Clue tokens (Academy Manufactor and token doubling apply)
@@ -91,7 +91,7 @@ pub fn gain_bonus(g: &Game, p: PlayerId, n: i32) -> i32 {
     g.player(p)
         .perms
         .iter()
-        .filter(|&&m| live(g, m) && !g.perm(m).neutered && &*g.perm(m).ability_name(&g.db) == "Angel of Vitality")
+        .filter(|&&m| live(g, m) && !g.perm(m).neutered && g.perm(m).ability_name(&g.db) == "Angel of Vitality")
         .count() as i32
 }
 
@@ -109,7 +109,7 @@ pub fn cast_locked(g: &Game, p: PlayerId, c: CardId) -> bool {
 
 /// Seraph of the Sword: "Prevent all combat damage that would be dealt to this creature" (engine/combat.rs)
 pub fn combat_proof(g: &Game, m: PermId) -> bool {
-    !g.unpreventable() && !g.perm(m).neutered && &*g.perm(m).ability_name(&g.db) == "Seraph of the Sword"
+    !g.unpreventable() && !g.perm(m).neutered && g.perm(m).ability_name(&g.db) == "Seraph of the Sword"
 }
 
 /// Metropolis Reformer: "Whenever this creature is dealt damage, you gain that much life" (engine/combat.rs for
@@ -118,7 +118,7 @@ pub fn damaged(g: &mut Game, m: PermId, dmg: i32) -> Res {
     if dmg > 0 && live(g, m) {
         g.mark_damaged(m); // Rooftop Assassin: "dealt damage this turn"
     }
-    if dmg > 0 && live(g, m) && !g.perm(m).neutered && &*g.perm(m).ability_name(&g.db) == "Metropolis Reformer" {
+    if dmg > 0 && live(g, m) && !g.perm(m).neutered && g.perm(m).ability_name(&g.db) == "Metropolis Reformer" {
         let p = owner(g, m);
         crate::glog!(g, "    Metropolis Reformer: {} gains {}", g.player(p).name, dmg);
         gain(g, p, dmg)?;
@@ -324,7 +324,7 @@ pub fn sleuths_for(g: &Game, m: PermId) -> Vec<PermId> {
         .perms
         .iter()
         .copied()
-        .filter(|&s| s != m && live(g, s) && &*g.perm(s).ability_name(&g.db) == "Angelic Sleuth" && !g.perm(s).neutered)
+        .filter(|&s| s != m && live(g, s) && g.perm(s).ability_name(&g.db) == "Angelic Sleuth" && !g.perm(s).neutered)
         .collect()
 }
 
@@ -423,7 +423,7 @@ fn shepherd_landfall(g: &mut Game, src: Src, p: PlayerId) -> Res {
 // ================================================================== Exemplar of Light
 /// counters went onto Exemplar of Light m: its controller draws a card, only once each turn
 fn exemplar_counters(g: &mut Game, m: PermId) -> Res {
-    if !live(g, m) || &*g.perm(m).ability_name(&g.db) != "Exemplar of Light" {
+    if !live(g, m) || g.perm(m).ability_name(&g.db) != "Exemplar of Light" {
         return Ok(());
     }
     let p = owner(g, m);

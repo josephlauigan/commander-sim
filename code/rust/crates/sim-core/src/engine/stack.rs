@@ -1545,7 +1545,7 @@ pub fn camera_ready(g: &Game, p: PlayerId) -> bool {
             && !x.phased
             && !x.tapped
             && !x.neutered
-            && &*x.ability_name(&g.db) == "Peter Parker's Camera"
+            && x.ability_name(&g.db) == "Peter Parker's Camera"
             && x.data.int(crate::state::DataKey::Counters) > 0
     })
 }
@@ -1762,7 +1762,7 @@ pub fn rings_of(g: &Game, p: PlayerId) -> Vec<PermId> {
         .copied()
         .filter(|&m| {
             let x = g.perm(m);
-            x.on_bf && !x.phased && !x.neutered && &*x.ability_name(&g.db) == "Rings of Brighthearth"
+            x.on_bf && !x.phased && !x.neutered && x.ability_name(&g.db) == "Rings of Brighthearth"
         })
         .collect()
 }

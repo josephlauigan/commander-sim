@@ -180,7 +180,7 @@ pub fn grant_resolves(g: &mut Game, p: PlayerId, id: crate::engine::exile::Exile
 fn quicksilver_up(g: &Game, p: PlayerId) -> bool {
     g.player(p).perms.iter().any(|&m| {
         let x = g.perm(m);
-        x.on_bf && !x.phased && !x.tapped && !x.neutered && &*x.ability_name(&g.db) == "Quicksilver Amulet"
+        x.on_bf && !x.phased && !x.tapped && !x.neutered && x.ability_name(&g.db) == "Quicksilver Amulet"
     })
 }
 
