@@ -1424,18 +1424,22 @@ fn oracle_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if crate::human::is_human(g, p) {
         return crate::human::thanos::oracle_etb(g, p, src); // the trigger waits on the stack for a Consultation or Pact
     }
+    // the trigger goes on the stack whether or not it would win now (worth countering when it would); X and the
+    // library are read as it resolves (CR 608.2h: a permanent destroyed in response no longer counts)
+    let imp = if oracle_devotion(g, p) >= g.player(p).library.len() { 9.0 } else { 0.0 };
+    if !crate::engine::stack::trigger_window(
+        g,
+        p,
+        Some(src),
+        "look at the top cards: win with an empty library",
+        Some(imp),
+    )? || g.over
+        || !g.player(p).alive
+    {
+        return Ok(());
+    }
     let x = oracle_devotion(g, p);
     if x >= g.player(p).library.len() {
-        // the win is a triggered ability on the stack (importance 9): the table can counter it
-        if !crate::engine::stack::trigger_window(
-            g,
-            p,
-            Some(src),
-            "look at the top cards: win with an empty library",
-            Some(9.0),
-        )? {
-            return Ok(());
-        }
         return crate::ai::win(g, p, "combo", Some(false));
     }
     let lib = &mut g.player_mut(p).library;

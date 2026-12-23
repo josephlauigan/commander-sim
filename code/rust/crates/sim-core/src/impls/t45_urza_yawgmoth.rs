@@ -301,7 +301,7 @@ fn unwinding_clock(g: &mut Game, p: PlayerId) {
             }
         }
         for l in g.player(q).lands.clone() {
-            if g.perm(l).tapped && !g.perm(l).phased && g.db.get(g.perm(l).card()).types.has(Types::ARTIFACT) {
+            if g.perm(l).tapped && !g.perm(l).phased && crate::engine::values::ptypes(g, l).has(Types::ARTIFACT) {
                 g.perm_mut(l).tapped = false;
             }
         }
@@ -493,16 +493,9 @@ fn charge(g: &Game, l: PermId) -> i64 {
     g.perm(l).data.int(DataKey::Charge)
 }
 
-fn artifacts_of(g: &Game, p: PlayerId) -> u32 {
-    let pl = g.player(p);
-    let perms = pl.perms.iter().filter(|&&m| live(g, m) && is_artifact(g, m)).count() as u32;
-    let lands = pl.lands.iter().filter(|&&l| g.db.get(g.perm(l).card()).types.has(Types::ARTIFACT)).count() as u32;
-    perms + lands + pl.treasures
-}
-
 /// 12+: {U},{T}: {U} for each artifact you control (net: one less, for the {U} it costs); else {T}: {U}
 fn uthros_mana(g: &Game, p: PlayerId, l: PermId) -> u32 {
-    if charge(g, l) >= 12 { artifacts_of(g, p).saturating_sub(1).max(1) } else { 1 }
+    if charge(g, l) >= 12 { crate::engine::values::artifact_count(g, p).saturating_sub(1).max(1) } else { 1 }
 }
 
 /// station as a sorcery: the strongest untapped creature that won't attack this turn (after combat, or summoning sick)

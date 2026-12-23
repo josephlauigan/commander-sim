@@ -79,8 +79,7 @@ fn creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
 }
 
 fn is_artifact(g: &Game, m: PermId) -> bool {
-    let x = g.perm(m);
-    x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)) || x.ttypes.contains(&"artifact")
+    crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)
 }
 
 fn is_equipment(g: &Game, m: PermId) -> bool {
@@ -1149,7 +1148,7 @@ fn repel_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 // ================================================================== Bronze Guardian
 /// Bronze Guardian's power is equal to the number of artifacts you control
 fn guardian_pt(g: &Game, p: PlayerId, _m: PermId) -> (i32, i32) {
-    (super::sheoldred::artifact_count(g, p), 0)
+    (crate::engine::values::artifact_count(g, p) as i32, 0)
 }
 
 fn selfpt_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {

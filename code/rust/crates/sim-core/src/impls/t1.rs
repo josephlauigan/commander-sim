@@ -1206,7 +1206,7 @@ fn eidolon_pt(g: &Game, p: PlayerId, _m: PermId) -> (i32, i32) {
 fn archon_sg(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let o = g.perm(src).owner;
     if g.perm(m).owner == o
-        && g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ENCHANTMENT))
+        && crate::engine::values::ptypes(g, m).has(Types::ENCHANTMENT)
         && trigger_window(g, o, Some(src), "create a 2/2 flying Pegasus", None)?
     {
         let spec = Tokens {

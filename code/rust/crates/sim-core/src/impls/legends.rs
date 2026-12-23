@@ -466,7 +466,7 @@ fn shalai_hexproof(g: &Game, src: Src, m: PermId, kw: Sym) -> bool {
     kw == "hexproof"
         && m != src
         && owner(g, m) == owner(g, src)
-        && (g.is_creature(m) || g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER)))
+        && (g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER))
 }
 
 fn shalai_you(g: &Game, src: Src, q: PlayerId) -> bool {
@@ -1223,7 +1223,7 @@ fn carth_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 fn carth_pw_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
     let o = owner(g, src);
     if owner(g, m) == o
-        && g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER))
+        && crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER)
         && trigger_window(g, o, Some(src), "look at seven", None)?
     {
         carth_look(g, o)?;
@@ -1275,7 +1275,7 @@ fn caparocti(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) 
                 && !x.phased
                 && !atk.contains(&m)
                 && m != src
-                && (g.is_creature(m) || x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)))
+                && (g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::ARTIFACT))
         })
         .collect();
     cand.sort_by(|&a, &b| pval(g, a).partial_cmp(&pval(g, b)).unwrap_or(std::cmp::Ordering::Equal));
@@ -1650,7 +1650,7 @@ fn despair_one(g: &mut Game, p: PlayerId, q: PlayerId, kind: Types) -> Res {
                 && if kind == Types::CREATURE {
                     g.is_creature(m)
                 } else {
-                    g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(kind))
+                    crate::engine::values::ptypes(g, m).has(kind)
                 }
         })
         .collect();

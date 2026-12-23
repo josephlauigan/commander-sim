@@ -60,7 +60,7 @@ pub fn historic(g: &Game, c: CardId) -> bool {
 }
 
 fn artifacts(g: &Game, p: PlayerId) -> i32 {
-    g.player(p).perms.iter().filter(|&&x| live(g, x) && crate::impls::t5::is_artifact(g, x)).count() as i32
+    crate::engine::values::artifact_count(g, p) as i32
 }
 
 /// an ability that isn't a mana ability is stopped (Pithing Needle, Collector Ouphe ...)
@@ -720,14 +720,9 @@ fn map_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 }
 
 // ================================================================== Inventors' Fair
-pub(crate) fn artifact_total(g: &Game, p: PlayerId) -> i32 {
-    artifacts(g, p)
-        + g.player(p).lands.iter().filter(|&&l| g.db.get(g.perm(l).card()).types.has(Types::ARTIFACT)).count() as i32
-}
-
 /// At the beginning of your upkeep, if you control three or more artifacts, you gain 1 life.
 fn fair_upkeep(g: &mut Game, l: crate::ids::PermId, p: PlayerId) -> Res {
-    if g.perm(l).owner != p || artifact_total(g, p) < 3 {
+    if g.perm(l).owner != p || artifacts(g, p) < 3 {
         return Ok(());
     }
     if crate::engine::stack::trigger_window_card(g, p, g.perm(l).card(), "gain 1 life")? {
@@ -741,7 +736,7 @@ fn fair_upkeep(g: &mut Game, l: crate::ids::PermId, p: PlayerId) -> Res {
 fn fair_options(g: &mut Game, l: crate::ids::PermId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     if post.is_none()
         || !land_ok(g, l, p)
-        || artifact_total(g, p) < 3
+        || artifacts(g, p) < 3
         || !crate::impls::lands::can_pay_without(g, p, l, 4, "")
     {
         return Ok(vec![]);
@@ -759,7 +754,7 @@ fn fair_options(g: &mut Game, l: crate::ids::PermId, p: PlayerId, post: Option<b
 
 pub(crate) fn fair_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let l = crate::ids::PermId(arg as u32);
-    if !land_ok(g, l, p) || artifact_total(g, p) < 3 || !crate::impls::lands::pay_without(g, p, l, 4, "")? {
+    if !land_ok(g, l, p) || artifacts(g, p) < 3 || !crate::impls::lands::pay_without(g, p, l, 4, "")? {
         return Ok(false);
     }
     let cd = g.perm(l).card();

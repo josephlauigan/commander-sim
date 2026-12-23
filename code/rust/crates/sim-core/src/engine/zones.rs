@@ -13,7 +13,7 @@ use crate::flow::Res;
 use crate::hooks::{Call, Event, Sacrificed, TrigAct, Trigger};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::satsum::SatSum;
-use crate::state::{CopyExc, DataKey, Game, PermData, Val};
+use crate::state::{CopyExc, DataKey, Game, PermData, StackKind, Val};
 use crate::sym::Sym;
 use crate::tag::Tag;
 
@@ -572,10 +572,9 @@ pub fn shards_trigger(g: &mut Game, p: PlayerId, k: i32, entering: Option<PermId
                 .flat_map(|q| q.perms.iter().copied())
                 .filter(|&m| {
                     let x = g.perm(m);
-                    x.cd.is_some_and(|c| {
-                        let d = g.db.get(c);
-                        d.types.has(crate::cards::Types::ARTIFACT) || d.types.has(crate::cards::Types::ENCHANTMENT)
-                    }) && !x.phased
+                    let t = crate::engine::values::ptypes(g, m);
+                    (t.has(crate::cards::Types::ARTIFACT) || t.has(crate::cards::Types::ENCHANTMENT))
+                        && !x.phased
                         && !(x.owner != p && untargetable(g, m))
                 })
                 .collect();
@@ -602,10 +601,9 @@ pub fn shards_trigger(g: &mut Game, p: PlayerId, k: i32, entering: Option<PermId
             .flat_map(|q| g.player(q).perms.iter().copied())
             .filter(|&m| {
                 let x = g.perm(m);
-                x.cd.is_some_and(|c| {
-                    let d = g.db.get(c);
-                    d.types.has(crate::cards::Types::ARTIFACT) || d.types.has(crate::cards::Types::ENCHANTMENT)
-                }) && !x.phased
+                let t = crate::engine::values::ptypes(g, m);
+                (t.has(crate::cards::Types::ARTIFACT) || t.has(crate::cards::Types::ENCHANTMENT))
+                    && !x.phased
                     && !untargetable(g, m)
                     && !indestructible(g, m)
             })
@@ -1789,7 +1787,7 @@ fn entry_events(g: &mut Game, e: &Entry, together: bool) -> Res {
         let d = g.db.get(cd);
         if let Some(imp) = g.registry.get(cd).copied()
             && g.perm(m).on_bf
-            && d.types.has(crate::cards::Types::ENCHANTMENT)
+            && ptypes(g, m).has(crate::cards::Types::ENCHANTMENT)
             && !d.creature
             && let Some(f) = imp.etb
         {
@@ -2263,7 +2261,7 @@ pub fn opposing_perm_pick(
         .opps(p)
         .flat_map(|q| g.player(q).perms.iter().copied())
         .filter(|&m| {
-            let walker = g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(crate::cards::Types::PLANESWALKER));
+            let walker = crate::engine::values::ptypes(g, m).has(crate::cards::Types::PLANESWALKER);
             (g.is_creature(m) || walker) && legal.contains(&Tgt::Perm(m))
         })
         .collect();
@@ -2317,13 +2315,30 @@ fn with_etb_spec_mut<R>(
             f(g, &Spec::single(&slot), &|g: &Game| bowmasters_pick(g, p, m))
         }
         EtbTarget::Removal => {
+            // Venser: the spells on the stack too
+            let returns = &*g.db.get(cd).name == crate::engine::stack::RETURNS_ON_ENTER;
+            let spells = move |g: &Game| {
+                let it = g.stack.iter().rev().filter(move |x| returns && !x.countered && x.kind == StackKind::Spell);
+                it.filter(|x| x.card.is_some()).map(|x| (x.id, x.controller, x.imp)).collect::<Vec<_>>()
+            };
             let cands = move |g: &Game| -> Vec<Tgt> {
-                crate::engine::removal::etb_removal_cands(g, p, m, cd).into_iter().map(Tgt::Perm).collect()
+                let perms = crate::engine::removal::etb_removal_cands(g, p, m, cd).into_iter().map(Tgt::Perm);
+                spells(g).into_iter().map(|x| Tgt::Item(x.0)).chain(perms).collect()
             };
             let legal = move |g: &Game, t: Tgt| cands(g).contains(&t);
             let slot = Slot::up_to(1, &label, &cands, &legal);
             let ai = move |g: &Game| -> Option<TrigChoice> {
-                crate::engine::removal::etb_removal_ai(g, p, cd).map(TrigChoice::of_perm)
+                // the spell it was cast to answer; else a permanent worth it; else an opponent's spell
+                let item = |id| TrigChoice { targets: vec![(0, Tgt::Item(id))], ..TrigChoice::default() };
+                let theirs = spells(g).into_iter().filter(|x| x.1 != p);
+                if let Some(id) = crate::engine::stack::counter_aim(g, m)
+                    && theirs.clone().any(|x| x.0 == id)
+                {
+                    return Some(item(id));
+                }
+                crate::engine::removal::etb_removal_ai(g, p, cd)
+                    .map(TrigChoice::of_perm)
+                    .or_else(|| theirs.max_by(|a, b| a.2.total_cmp(&b.2)).map(|x| item(x.0)))
             };
             f(g, &Spec::single(&slot), &ai)
         }
@@ -2503,9 +2518,16 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         && t.has(Tag::Etb)
         && !rem_is_static(r)
         && let Some(ch) = etb_take_choice(g, p, m, EtbTarget::Removal, stored.take())?
-        && let Some(x) = ch.perm(0)
     {
-        crate::engine::removal::etb_removal_apply(g, p, m, x)?;
+        match ch.targets.first().map(|x| x.1) {
+            // "return target spell": it leaves the stack for its owner's hand (not a counter)
+            Some(crate::engine::choice::Tgt::Item(id)) => crate::engine::stack::resolve_counter(g, p, cd, id)?,
+            _ => {
+                if let Some(x) = ch.perm(0) {
+                    crate::engine::removal::etb_removal_apply(g, p, m, x)?;
+                }
+            }
+        }
     }
     if t.has(Tag::Heir) {
         // Sephiroth, Planet's Heir: opponents' creatures get -2/-2

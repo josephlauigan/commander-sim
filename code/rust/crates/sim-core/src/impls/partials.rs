@@ -94,7 +94,7 @@ pub(crate) fn name_of(g: &Game, m: PermId) -> &str {
 
 /// m is a card of type t (Python's `m.cd is not None and t in m.cd.types`)
 pub(crate) fn of_type(g: &Game, m: PermId, t: Types) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(t))
+    crate::engine::values::ptypes(g, m).has(t)
 }
 
 /// m is on p's battlefield (Python's `m in p.perms`)
@@ -1449,10 +1449,8 @@ pub fn answer_ability(g: &mut Game, q: PlayerId, item: u32) -> Res {
         countered_by(g, q, item, it.controller, Some(c));
         if let Some(src) = it.ctx.source
             && g.perm(src).on_bf
-            && g.perm(src).cd.is_some_and(|cd| {
-                let t = g.db.get(cd).types;
-                g.is_creature(src) || t.has(Types::ARTIFACT) || t.has(Types::PLANESWALKER)
-            })
+            && (g.is_creature(src)
+                || crate::engine::values::ptypes(g, src).has(Types::union(Types::ARTIFACT, Types::PLANESWALKER)))
         {
             g.perm_mut(tb).data.set(DataKey::Bound, Val::Perm(src));
             g.perm_mut(src).neutered = true;
@@ -3423,7 +3421,7 @@ fn voltaic_key(g: &Game, src: Src, p: PlayerId, _u: &[Unit]) -> Vec<Unit> {
         .filter(|&&m| m != src)
         .filter_map(|&m| {
             let d = g.db.get(g.perm(m).cd?);
-            if !d.types.has(Types::ARTIFACT) {
+            if !crate::engine::values::ptypes(g, m).has(Types::ARTIFACT) {
                 return None;
             }
             d.tags.str(Tag::Rock).and_then(|r| r.split(':').next()).and_then(|x| x.parse::<u32>().ok())

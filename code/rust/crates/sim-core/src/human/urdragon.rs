@@ -27,7 +27,7 @@
 //! None of this is reached by a bot: every entry point is for a seat with a person.
 
 use super::abilities::{PermAbility, Why, ability};
-use super::{choices, legal, mana};
+use super::{cards, choices, legal, mana};
 use crate::cards::Types;
 use crate::engine::stack;
 use crate::engine::zones;
@@ -562,7 +562,10 @@ fn twinflame_tokens_in(g: &mut Game, p: PlayerId, targets: &[PermId], spell: Opt
         x.sick = false; // haste; exiled at the end step
         x.temp = true;
         if g.perm(cp).on_bf && g.perm(cp).cd.is_some_and(|c| cards_name(g, c) == DUALCASTER) {
-            dualcaster_etb(g, p, cp, spell)?;
+            let original = spell.and_then(|(c, _)| {
+                cards::copyable_spells(g).into_iter().find(|&id| cards::spell_there(g, id).is_some_and(|x| x.0 == c))
+            });
+            dualcaster_etb(g, p, cp, original)?;
         }
     }
     Ok(())
@@ -608,13 +611,10 @@ fn bf_last_named(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
 /// spell. You may choose new targets for the copy." `spell` is the spell it responds to, on the stack with its
 /// targets; with no spell there is nothing to copy. The person may copy it (once, by hand) or, with Twinflame under
 /// their own control before combat, run the loop.
-pub fn dualcaster_etb(g: &mut Game, p: PlayerId, dm: PermId, spell: Option<(CardId, &Ctx)>) -> Res {
-    let Some((sc, sctx)) = spell else { return Ok(()) };
+pub fn dualcaster_etb(g: &mut Game, p: PlayerId, dm: PermId, spell: Option<u32>) -> Res {
+    let Some((id, (sc, ..))) = spell.and_then(|id| Some((id, cards::spell_there(g, id)?))) else { return Ok(()) };
     let d = g.db.get(sc);
-    if !(d.instant || d.sorcery)
-        || !live(g, dm)
-        || !g.stack.iter().any(|it| it.kind == StackKind::Spell && it.card == Some(sc))
-    {
+    if !(d.instant || d.sorcery) || !live(g, dm) {
         return Ok(());
     }
     let sname = d.name.to_string();
@@ -624,7 +624,7 @@ pub fn dualcaster_etb(g: &mut Game, p: PlayerId, dm: PermId, spell: Option<(Card
     let can_loop = sname == TWINFLAME
         && g.active == Some(p)
         && g.step == Step::Main1
-        && g.stack.iter().any(|it| it.kind == StackKind::Spell && it.card == Some(sc) && it.controller == p);
+        && cards::spell_there(g, id).is_some_and(|it| it.1 == p);
     let mut labels = vec![format!("copy {sname} (you may choose new targets)")];
     if can_loop {
         labels.push(
@@ -635,8 +635,9 @@ pub fn dualcaster_etb(g: &mut Game, p: PlayerId, dm: PermId, spell: Option<(Card
     let prompt = format!("Dualcaster Mage: copy {sname}?");
     let Some(k) = choices::choose(g, p, "choose", &prompt, &labels, Some("don't copy"), None)? else { return Ok(()) };
     if k == 0 {
+        let Some((sc, _, ctx)) = cards::spell_there(g, id) else { return Ok(()) };
         crate::glog!(g, "    Dualcaster Mage copies {sname}");
-        return crate::engine::cast::copy_spell(g, p, sc, Some(sctx), false);
+        return crate::engine::cast::copy_spell(g, p, sc, Some(&ctx), false);
     }
     dualcaster_loop(g, p, dm)
 }
@@ -681,24 +682,26 @@ fn dualcaster_loop(g: &mut Game, p: PlayerId, dm: PermId) -> Res {
     crate::engine::life::check_state(g)
 }
 
-/// The person casts Dualcaster Mage in response to `spell` (on the stack, controlled by `caster`): the creature spell
-/// resolves, then its enter trigger. None, or why not
-pub fn dualcaster_flash(g: &mut Game, p: PlayerId, c: CardId, spell: CardId, ctx: Option<Ctx>) -> Res<Why> {
-    let sd = g.db.get(spell);
-    if !(sd.instant || sd.sorcery) {
-        return Ok(Some(format!("Dualcaster Mage copies an instant or sorcery spell; {} is not one.", sd.name)));
+/// The person casts Dualcaster Mage in response to a spell: the creature spell resolves, then its enter trigger copies
+/// the instant or sorcery spell they pick. None, or why not
+pub fn dualcaster_flash(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
+    // (rules let it be cast with no spell to copy; a person who asks for that gets the refusal instead of a lost card)
+    if cards::copyable_spells(g).is_empty() {
+        return Ok(Some("Dualcaster Mage: there is no instant or sorcery spell to copy.".into()));
     }
     if let Some(why) = mana::card_cost_problem(g, p, c, 1, "RR") {
         return Ok(Some(format!("Can't cast Dualcaster Mage. {why}")));
     }
+    if !crate::engine::cast::castable(g, p, c, "hand") {
+        return Ok(Some("Something on the battlefield stops you casting Dualcaster Mage right now.".into()));
+    }
     mana::pay_card_from_pool(g, p, c, 1, "RR");
-    crate::glog!(g, "  {} flashes in Dualcaster Mage to copy {}", pname(g, p), cards_name(g, spell));
+    crate::glog!(g, "  {} flashes in Dualcaster Mage", pname(g, p));
     if crate::engine::cast::cast_card(g, p, c, "hand", Default::default())?
         && !g.over
         && let Some(dm) = bf_last_named(g, p, DUALCASTER)
     {
-        let ctx = ctx.unwrap_or_default();
-        dualcaster_etb(g, p, dm, Some((spell, &ctx)))?;
+        cards::dualcaster_copy(g, p, dm)?;
     }
     Ok(None)
 }

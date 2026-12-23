@@ -151,7 +151,7 @@ fn tagless_perm_colourless(g: &Game, m: PermId, name: &str) -> bool {
                 .filter(|&&x| x != m)
                 .filter_map(|&x| {
                     let d = g.db.get(g.perm(x).cd?);
-                    if !d.types.has(Types::ARTIFACT) {
+                    if !crate::engine::values::ptypes(g, x).has(Types::ARTIFACT) {
                         return None;
                     }
                     let rock = d.tags.str(Tag::Rock)?;

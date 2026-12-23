@@ -200,6 +200,7 @@ pub fn eiganjo_cost(g: &Game, p: PlayerId) -> u32 {
 fn eiganjo_channel(g: &mut Game, c: CardId, who: PlayerId, t: PermId) -> Res<bool> {
     let gn = eiganjo_cost(g, who);
     if !crate::engine::values::hand_proper(g, who).contains(&c)
+        || !crate::engine::cast::use_allowed(g, who, c, "hand", Some(crate::hooks::CardUse::Ability))
         || !can_pay(g, who, gn, "W", false)
         || !pay(g, who, gn, "W", false)?
     {
@@ -492,21 +493,6 @@ pub fn hamlet_names(g: &Game) -> Vec<CardId> {
 }
 
 // ================================================================== Fomori Vault
-/// the artifacts p controls (cards with the artifact type, and Treasure / Clue / Food / Blood tokens)
-fn artifacts(g: &Game, p: PlayerId) -> u32 {
-    g.player(p)
-        .perms
-        .iter()
-        .filter(|&&m| {
-            let x = g.perm(m);
-            let card_art = x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT));
-            let token_art =
-                x.token && x.ttypes.iter().any(|t| ["treasure", "clue", "food", "blood", "artifact"].contains(&&**t));
-            x.on_bf && (card_art || token_art)
-        })
-        .count() as u32
-}
-
 /// **Fomori Vault**: {T}: Add {C}. {3},{T}, discard a card: look at the top X cards, X the number of artifacts you
 /// control; put one into your hand and the rest on the bottom in a random order. The AI does it with 3 spare mana at
 /// the end of the turn or after combat, when X is at least 3 (or 2 with a land in hand to throw away)
@@ -514,7 +500,7 @@ fn vault_options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> Re
     if post == Some(false) || g.perm(l).tapped || !can_pay_without(g, p, l, 3, "") || g.player(p).hand.is_empty() {
         return Ok(vec![]);
     }
-    let x = artifacts(g, p);
+    let x = crate::engine::values::artifact_count(g, p);
     let spare_land = g.player(p).hand.iter().any(|&c| g.db.get(c).land);
     if x < 3 && !(x == 2 && spare_land) || g.player(p).library.len() < x as usize {
         return Ok(vec![]);
@@ -541,7 +527,7 @@ fn vault_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !ability_window_card(g, p, g.perm(l).card(), "look at the top cards, one to hand", None, None)? {
         return Ok(true);
     }
-    let n = (artifacts(g, p) as usize).min(g.player(p).library.len());
+    let n = (crate::engine::values::artifact_count(g, p) as usize).min(g.player(p).library.len());
     let top: Vec<CardId> = (0..n).map(|_| g.player_mut(p).library.pop().unwrap()).collect();
     let Some(pick) = max_by(&top, |c| crate::ai::tutor_value(g, p, c)) else { return Ok(true) };
     let mut rest = top.clone();
@@ -577,7 +563,9 @@ fn mount_artifact(g: &Game, p: PlayerId) -> Option<PermId> {
         .copied()
         .filter(|&m| {
             let x = g.perm(m);
-            x.on_bf && x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT) && g.db.get(c).tag(Tag::Leg))
+            x.on_bf
+                && crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)
+                && x.cd.is_some_and(|c| g.db.get(c).tag(Tag::Leg))
         })
         .collect();
     min_by(&cs, |m| pval(g, m))
@@ -771,7 +759,7 @@ fn razorgrass_defend(
     _assign: &mut Vec<(PermId, PermId)>,
 ) -> Res {
     let (gn, pips) = cost_of(g, d, c);
-    if !can_pay_spell(g, d, c, gn, &pips, false) {
+    if !crate::engine::cast::castable(g, d, c, "hand") || !can_pay_spell(g, d, c, gn, &pips, false) {
         return Ok(());
     }
     let mine: Vec<PermId> = atk.iter().copied().filter(|&a| g.perm(a).owner == p).collect();
@@ -989,7 +977,10 @@ fn gates_defend(
     atk: &mut Vec<PermId>,
     _assign: &mut Vec<(PermId, PermId)>,
 ) -> Res {
-    if !g.player(d).hand.contains(&c) || !can_pay(g, d, 4, "", false) {
+    if !g.player(d).hand.contains(&c)
+        || !crate::engine::cast::use_allowed(g, d, c, "hand", Some(crate::hooks::CardUse::Ability))
+        || !can_pay(g, d, 4, "", false)
+    {
         return Ok(());
     }
     let mine: Vec<PermId> =

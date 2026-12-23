@@ -605,7 +605,7 @@ pub fn proliferate_all(g: &mut Game, p: PlayerId) -> Res {
         if g.perm(m).plus > 0 {
             repl::put_plus(g, m, 1);
         }
-        let walker = g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER));
+        let walker = crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER);
         if walker && let Some(l) = g.perm(m).loyalty {
             let k = repl::counters(g, p, repl::On::Perm(m), repl::Ctr::Loyalty, 1, repl::Path::ALL);
             g.perm_mut(m).loyalty = Some(l + k);
@@ -2881,6 +2881,7 @@ pub(crate) fn rtf_copy(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> R
 }
 
 fn rtf_copy_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
+    let item = crate::engine::stack::spell_item_of(g, spell);
     remove_card(&mut g.player_mut(p).hand, c);
     pay_spell(g, p, c, 1, "RR", false)?;
     let pl = g.player_mut(p);
@@ -2888,8 +2889,10 @@ fn rtf_copy_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts Return the Favor: copy {}", g.player(p).name, g.db.get(spell).name);
     if let Some((who, _)) = cast_window(g, p, c, "hand", Ctx::default(), 5.0, vec![])? {
-        let ctx = cast_ctx(g, spell);
-        crate::engine::cast::copy_spell(g, who, spell, ctx.as_ref(), false)?;
+        if crate::engine::stack::still_copyable(g, item) {
+            let ctx = cast_ctx(g, spell);
+            crate::engine::cast::copy_spell(g, who, spell, ctx.as_ref(), false)?;
+        }
         g.player_mut(p).gy.push(c);
     }
     Ok(())
@@ -4225,10 +4228,7 @@ pub fn run_loop(g: &mut Game, p: PlayerId, i: usize, keys: &[PermId], kills: boo
         for q in g.opps(p).collect::<Vec<_>>() {
             // Aura Shards: every creature entering destroys one
             for m in g.player(q).perms.clone() {
-                let ae = g.perm(m).cd.is_some_and(|c| {
-                    let t = g.db.get(c).types;
-                    t.has(Types::ARTIFACT) || t.has(Types::ENCHANTMENT)
-                });
+                let ae = crate::engine::values::ptypes(g, m).has(Types::union(Types::ARTIFACT, Types::ENCHANTMENT));
                 if ae && !indestructible(g, m) && !untargetable(g, m) {
                     die(g, m, "destroy")?;
                 }

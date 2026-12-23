@@ -391,7 +391,7 @@ pub fn etb_removal_ai(g: &Game, p: PlayerId, cd: CardId) -> Option<PermId> {
 /// targets (`human::legal::spell_targets`, but not the permanent itself), the AI's is `legal_targets`. Pure.
 pub fn etb_removal_cands(g: &Game, p: PlayerId, m: PermId, cd: CardId) -> Vec<PermId> {
     if crate::human::human_of(g, p).is_some() {
-        return crate::human::legal::spell_targets(g, p, cd)
+        let mut ms: Vec<PermId> = crate::human::legal::spell_targets(g, p, cd)
             .unwrap_or_default()
             .into_iter()
             .filter_map(|x| match x {
@@ -399,6 +399,14 @@ pub fn etb_removal_cands(g: &Game, p: PlayerId, m: PermId, cd: CardId) -> Vec<Pe
                 _ => None,
             })
             .collect();
+        // "return target spell or permanent": a land too
+        if &*g.db.get(cd).name == crate::engine::stack::RETURNS_ON_ENTER {
+            let lands = g.players.iter().flat_map(|q| q.lands.iter().copied());
+            let fits = |x: &PermId| g.perm(*x).on_bf && !g.perm(*x).phased && !untargetable(g, *x) && !ms.contains(x);
+            let more: Vec<PermId> = lands.filter(fits).collect();
+            ms.extend(more);
+        }
+        return ms;
     }
     let t = &g.db.get(cd).tags;
     legal_targets(g, p, t.str(Tag::Rem).unwrap_or("destroy"), t.str(Tag::Tgt).unwrap_or("c"), t.has(Tag::Mv4), Some(cd))

@@ -84,8 +84,7 @@ fn opps(g: &Game, p: PlayerId) -> Vec<PlayerId> {
 
 /// a permanent that is an artifact (its card's type, or an artifact token: Servo, Thopter)
 fn is_artifact(g: &Game, m: PermId) -> bool {
-    let x = g.perm(m);
-    x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)) || (x.cd.is_none() && x.ttypes.contains(&"artifact"))
+    crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)
 }
 
 fn on_bf(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {

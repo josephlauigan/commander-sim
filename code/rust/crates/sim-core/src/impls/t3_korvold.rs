@@ -84,8 +84,7 @@ fn creatures_of(g: &Game, p: PlayerId) -> Vec<PermId> {
 
 /// a permanent that is an artifact (a card's type, or an artifact token: Servo, Thopter)
 fn is_artifact(g: &Game, m: PermId) -> bool {
-    let x = g.perm(m);
-    x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)) || (x.cd.is_none() && x.ttypes.contains(&"artifact"))
+    crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)
 }
 
 /// the living players in turn order from p (APNAP for p's spell)
@@ -178,13 +177,6 @@ fn spare_artifacts(g: &Game, q: PlayerId, keep: Option<PermId>) -> u32 {
         .filter(|&&m| Some(m) != keep && live(g, m) && is_artifact(g, m) && !g.perm(m).is_cmd && pval(g, m) < 2.5)
         .count() as u32;
     pl.treasures + pl.clues + pl.foods + perms
-}
-
-/// the artifacts q controls (Smaug's X): artifact permanents and its Treasure, Food and Clue tokens
-fn artifacts_of(g: &Game, q: PlayerId) -> i32 {
-    let pl = g.player(q);
-    let perms = pl.perms.iter().filter(|&&m| live(g, m) && is_artifact(g, m)).count() as u32;
-    (perms + pl.treasures + pl.foods + pl.clues) as i32
 }
 
 /// a symmetric "each player loses / discards / sacrifices" spell or trigger: what player q gives up, in cards' worth
@@ -494,9 +486,10 @@ fn smaug_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = owner(g, src);
-    let x: i32 = g.opps(o).map(|q| artifacts_of(g, q)).sum();
-    if x > 0 && trigger_window(g, o, Some(src), &format!("{x} tapped Treasures"), None)? {
-        let x: i32 = g.opps(o).map(|q| artifacts_of(g, q)).sum();
+    let x: i32 = g.opps(o).map(|q| crate::engine::values::artifact_count(g, q) as i32).sum();
+    // (counted as it resolves: with nothing to count now and nobody at the table it would make none)
+    if (x > 0 || g.humans.any()) && trigger_window(g, o, Some(src), &format!("{x} tapped Treasures"), None)? {
+        let x: i32 = g.opps(o).map(|q| crate::engine::values::artifact_count(g, q) as i32).sum();
         make_artifact_tokens_tapped(g, o, "Treasure", x, true)?;
     }
     Ok(())
@@ -745,7 +738,7 @@ fn flare_cands(g: &Game, q: PlayerId) -> Vec<PermId> {
         .filter(|&m| {
             live(g, m)
                 && !no_sac(g, m)
-                && (g.is_creature(m) || g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER)))
+                && (g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER))
         })
         .collect();
     let mv = |m: PermId| g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc);

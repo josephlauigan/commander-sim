@@ -470,7 +470,7 @@ pub fn damage_targets(g: &Game, p: PlayerId, colours: crate::cards::Colors) -> V
     for q in g.players.iter().filter(|q| q.alive) {
         for &m in &q.perms {
             let x = g.perm(m);
-            let pw = x.cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER));
+            let pw = crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER);
             if x.phased || !(g.is_creature(m) || pw) {
                 continue;
             }
@@ -651,7 +651,7 @@ pub fn apply_damage_by(g: &mut Game, p: PlayerId, t: Target, n: i32, source: &st
         crate::impls::smaug::impenetrable_damaged(g, m, dealt)?;
     }
     let x = g.perm(m);
-    let pw = x.cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER));
+    let pw = crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER);
     if x.on_bf && pw && x.loyalty.is_some() {
         let l = x.loyalty.unwrap() - n;
         g.perm_mut(m).loyalty = Some(l);

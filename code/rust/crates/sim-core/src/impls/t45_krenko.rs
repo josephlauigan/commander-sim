@@ -454,7 +454,7 @@ pub fn sting_first_strike(g: &Game, m: PermId, other: PermId) -> bool {
 
 // ------------------------------------------------------------------ Treasure Nabber
 fn is_artifact(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))
+    crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)
 }
 
 /// an opponent tapped an artifact for mana: take it until the end of your next turn (it stays tapped; the borrowed

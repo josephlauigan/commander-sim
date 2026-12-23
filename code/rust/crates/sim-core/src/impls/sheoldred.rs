@@ -427,25 +427,9 @@ fn seymour_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
 }
 
 // ------------------------------------------------------------------ Al Bhed Salvagers
-/// the artifacts p controls: the permanents (cards and artifact tokens) plus the Treasure, Food, Clue and Blood tokens
-pub fn artifact_count(g: &Game, p: PlayerId) -> i32 {
-    let pl = g.player(p);
-    let perms = pl
-        .perms
-        .iter()
-        .filter(|&&m| {
-            let x = g.perm(m);
-            !x.phased
-                && (x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)) || x.ttypes.contains(&"artifact"))
-        })
-        .count();
-    (perms as u32 + pl.treasures + pl.foods + pl.clues + pl.bloods) as i32
-}
-
 /// a creature or artifact (a permanent that has just left the battlefield keeps its card)
 fn creature_or_artifact(g: &Game, m: PermId) -> bool {
-    let x = g.perm(m);
-    g.is_creature(m) || x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)) || x.ttypes.contains(&"artifact")
+    g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)
 }
 
 // ------------------------------------------------------------------ Al Bhed Salvagers
@@ -618,12 +602,12 @@ fn apex_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 }
 // ------------------------------------------------------------------ size rules: Gravblade Heavy, Ulna Alley Shopkeep, Bloodseeker
 fn gravblade_pt(g: &Game, p: PlayerId, _m: PermId) -> (i32, i32) {
-    (i32::from(artifact_count(g, p) > 0), 0)
+    (i32::from(crate::engine::values::artifact_count(g, p) > 0), 0)
 }
 
 /// deathtouch is read from the permanent's flag in combat: keep it in step with the artifact count
 fn gravblade_sba(g: &mut Game, src: Src) -> Res {
-    let want = artifact_count(g, owner(g, src)) > 0;
+    let want = crate::engine::values::artifact_count(g, owner(g, src)) > 0;
     if g.perm(src).dt != want {
         g.perm_mut(src).dt = want;
     }
@@ -631,7 +615,7 @@ fn gravblade_sba(g: &mut Game, src: Src) -> Res {
 }
 
 fn gravblade_kw(g: &Game, src: Src, m: PermId, k: Sym) -> bool {
-    m == src && k == "deathtouch" && artifact_count(g, owner(g, src)) > 0
+    m == src && k == "deathtouch" && crate::engine::values::artifact_count(g, owner(g, src)) > 0
 }
 
 fn ulna_pt(g: &Game, p: PlayerId, _m: PermId) -> (i32, i32) {
@@ -789,8 +773,7 @@ fn hunt_pick(g: &Game, p: PlayerId) -> Option<(PlayerId, PermId)> {
             .iter()
             .copied()
             .filter(|&m| {
-                on_bf(g, m)
-                    && (g.is_creature(m) || g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER)))
+                on_bf(g, m) && (g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER))
             })
             .collect();
         let mv = |m: PermId| g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc);
@@ -819,8 +802,7 @@ fn hunt_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &crate::state::Ctx)
                 .copied()
                 .filter(|&x| {
                     on_bf(g, x)
-                        && (g.is_creature(x)
-                            || g.perm(x).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER)))
+                        && (g.is_creature(x) || crate::engine::values::ptypes(g, x).has(Types::PLANESWALKER))
                         && mv(g, x) == top
                 })
                 .collect();

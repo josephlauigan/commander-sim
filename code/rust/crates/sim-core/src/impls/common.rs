@@ -99,7 +99,7 @@ pub fn n_ench(g: &Game, p: PlayerId) -> i32 {
     g.player(p)
         .perms
         .iter()
-        .filter(|&&m| !g.perm(m).phased && def(g, m).is_some_and(|d| d.types.has(Types::ENCHANTMENT)))
+        .filter(|&&m| !g.perm(m).phased && crate::engine::values::ptypes(g, m).has(Types::ENCHANTMENT))
         .count() as i32
 }
 
@@ -584,7 +584,7 @@ fn glitters(g: &Game, p: PlayerId, _a: PermId, _m: PermId) -> (i32, i32) {
         .player(p)
         .perms
         .iter()
-        .filter(|&&x| def(g, x).is_some_and(|d| d.types.has(Types::ARTIFACT) || d.types.has(Types::ENCHANTMENT)))
+        .filter(|&&x| crate::engine::values::ptypes(g, x).has(Types::union(Types::ARTIFACT, Types::ENCHANTMENT)))
         .count() as i32;
     (k, k)
 }
@@ -1842,13 +1842,8 @@ fn the_mind_stone_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
 /// what Pernicious Deed with X destroys (src: the Deed itself, spared while choosing X)
 fn deed_hit(g: &Game, m: PermId, x: u32) -> bool {
     let p = g.perm(m);
-    let kind = match p.cd {
-        None => true,
-        Some(c) => {
-            let t = g.db.get(c).types;
-            g.is_creature(m) || t.has(Types::ARTIFACT) || t.has(Types::ENCHANTMENT)
-        }
-    };
+    let t = crate::engine::values::ptypes(g, m);
+    let kind = p.cd.is_none() || g.is_creature(m) || t.has(Types::ARTIFACT) || t.has(Types::ENCHANTMENT);
     kind && p.cd.map_or(0, |c| g.db.get(c).cmc) <= x
 }
 
@@ -2299,7 +2294,7 @@ pub fn eot(g: &mut Game, m: PermId, dp: i32, dt: i32) {
 
 /// m is a card with type t (`m.cd is not None and t in m.cd.types`)
 fn card_is(g: &Game, m: PermId, t: Types) -> bool {
-    def(g, m).is_some_and(|d| d.types.has(t))
+    crate::engine::values::ptypes(g, m).has(t)
 }
 
 /// `(c.bomb or c.pow)`
@@ -3929,11 +3924,7 @@ fn saga_construct(g: &mut Game, p: PlayerId, l: PermId) -> Res {
 
 /// the artifacts p controls now (a Construct made now counts itself too: +1)
 pub fn construct_arts(g: &Game, p: PlayerId) -> i64 {
-    g.player(p)
-        .perms
-        .iter()
-        .filter(|&&m| !g.perm(m).phased && (card_is(g, m, Types::ARTIFACT) || g.perm(m).data.truthy(DataKey::Artifact)))
-        .count() as i64
+    i64::from(crate::engine::values::artifact_count(g, p))
 }
 
 /// the Construct token of Urza's Saga's chapter II ability, the cost already paid (by `saga_construct`, or by the

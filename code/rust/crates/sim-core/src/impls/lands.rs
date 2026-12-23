@@ -381,7 +381,7 @@ fn boseiju_pred(g: &Game, m: PermId) -> bool {
 /// channel {1}{G}: destroy an opponent's artifact, enchantment or nonbasic land (they may search for a basic); used
 /// on a valuable artifact or enchantment
 fn boseiju(g: &mut Game, _c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
-    if !can_pay(g, p, 1, "G", false) {
+    if !can_pay(g, p, boseiju_cost(g, p), "G", false) {
         return Ok(vec![]);
     }
     let Some(t) = best_opp_nonland(g, p, |m| boseiju_pred(g, m)) else { return Ok(vec![]) };
@@ -395,10 +395,11 @@ fn boseiju(g: &mut Game, _c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Ve
 fn boseiju_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let t = PermId(arg as u32);
     let Some(c) = g.db.id(BOSEIJU) else { return Ok(false) };
-    if !hand_proper(g, p).contains(&c) || !g.perm(t).on_bf || !can_pay(g, p, 1, "G", false) {
+    let n = boseiju_cost(g, p);
+    if !hand_proper(g, p).contains(&c) || !g.perm(t).on_bf || !can_pay(g, p, n, "G", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "G", false)?;
+    pay(g, p, n, "G", false)?;
     channel_discard(g, p, c)?; // a discard: one event, before the ability
     crate::glog!(g, "  {} channels Boseiju", g.player(p).name);
     // an ability on the stack: it can be countered
@@ -407,6 +408,16 @@ fn boseiju_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         apply_removal(g, Some(p), t, "destroy", None)?;
     }
     Ok(true)
+}
+
+/// {1}{G}, less {1} for each legendary creature p controls
+fn boseiju_cost(g: &Game, p: PlayerId) -> u32 {
+    let legends = g
+        .player(p)
+        .perms
+        .iter()
+        .filter(|&&m| !g.perm(m).phased && g.is_creature(m) && crate::impls::mine::is_legendary(g, m));
+    1u32.saturating_sub(legends.count() as u32)
 }
 
 const SOKENZAN: &str = "Sokenzan, Crucible of Defiance";
@@ -1205,7 +1216,7 @@ fn pay_one_for_two(g: &Game, p: PlayerId, l: PermId) -> u32 {
 /// **Spire of Industry**: {T}: Add {C}. {T}, Pay 1 life: any colour, only if you control an artifact (the life is the
 /// `pain` tag's). Without an artifact it makes colourless only
 fn spire_cols(g: &Game, p: PlayerId, _l: PermId) -> Colors {
-    let art = g.player(p).perms.iter().any(|&m| g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)));
+    let art = crate::engine::values::artifact_count(g, p) > 0;
     if art { g.player(p).ident } else { Colors::NONE }
 }
 

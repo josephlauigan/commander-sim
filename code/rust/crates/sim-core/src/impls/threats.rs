@@ -540,13 +540,16 @@ fn dualcaster_copy(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
 
 fn dualcaster_copy_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
     let ctx = g.cur_cast.as_ref().filter(|x| x.0 == spell).map(|x| x.1.clone());
+    let item = crate::engine::stack::spell_item_of(g, spell);
     pay_spell(g, p, c, 1, "RR", false)?;
     crate::glog!(g, "  {} flashes in Dualcaster Mage: copy {}", g.player(p).name, g.db.get(spell).name);
     if !cast_card(g, p, c, "hand", Ctx::default())? {
         return Ok(()); // countered
     }
     let Some(m) = dualcaster_perm(g, p, c) else { return Ok(()) };
-    if trigger_window(g, p, Some(m), &format!("copy {}", g.db.get(spell).name), Some(5.0))? {
+    if trigger_window(g, p, Some(m), &format!("copy {}", g.db.get(spell).name), Some(5.0))?
+        && crate::engine::stack::still_copyable(g, item)
+    {
         copy_spell(g, p, spell, ctx.as_ref(), false)?;
     }
     Ok(())

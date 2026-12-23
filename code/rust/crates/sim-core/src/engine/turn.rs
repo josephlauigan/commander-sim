@@ -132,10 +132,9 @@ fn untapped_by_rule(g: &Game, p: PlayerId, cd: CardId, rule: EnterRule) -> bool 
             pl.perms.iter().any(|&m| !g.perm(m).phased && g.is_creature(m) && crate::impls::legends::legendary(g, m))
         }
         EnterRule::Pay(n) => pays_for_land(g, p, cd, n),
-        EnterRule::Planeswalker => pl
-            .perms
-            .iter()
-            .any(|&m| !g.perm(m).phased && g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER))),
+        EnterRule::Planeswalker => {
+            pl.perms.iter().any(|&m| !g.perm(m).phased && crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER))
+        }
     }
 }
 

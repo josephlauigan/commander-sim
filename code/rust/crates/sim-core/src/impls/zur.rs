@@ -47,7 +47,7 @@ fn pname(g: &Game, p: PlayerId) -> &'static str {
 }
 
 fn is_artifact(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))
+    crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)
 }
 
 /// `g.eot_kw.setdefault(id(m), set()).add(kw)`: a keyword until end of turn

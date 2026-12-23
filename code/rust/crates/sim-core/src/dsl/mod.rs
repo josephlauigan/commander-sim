@@ -2407,8 +2407,7 @@ pub fn ability_mana(g: &Game, p: PlayerId, src: PermId, cost: &model::Cost) -> (
 /// `ability_mana`, with or without Power Artifact's part (what Forensic Gadgeteer alone charges, for a label's note)
 fn ability_mana_with(g: &Game, p: PlayerId, src: PermId, cost: &model::Cost, aura: bool) -> (u32, String) {
     let (mut gn, pips) = cost.mana.as_deref().map(crate::engine::cast::parse_cost).unwrap_or((0, String::new()));
-    // an artifact by its printed types (a permanent that is one only through an effect is the named limit)
-    if gn > 0 && cost.x.is_none() && g.perm(src).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)) {
+    if gn > 0 && cost.x.is_none() && crate::engine::values::ptypes(g, src).has(Types::ARTIFACT) {
         let colored = (!pips.is_empty()) as u32;
         gn = if aura && pips.chars().all(|c| "WUBRGC".contains(c)) {
             crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, gn, colored)

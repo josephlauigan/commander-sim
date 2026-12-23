@@ -125,7 +125,12 @@ fn split_second_still_gives_priority_for_foretell() {
     person(&mut g, P0, Some(json!({"do":"cast","card":0})), "foretell");
     let grip = hand(&mut g, P1, &["Krosan Grip"])[0];
     cast::cast_card(&mut g, P1, grip, "hand", Ctx { target: Some(target), ..Ctx::default() }).unwrap();
-    assert!(g.player(P0).exile.contains(&c), "foretell is a legal special action during split second");
+    // (a foretold card is in exile as far as the rules go; the engine holds it in `hand` with a mark, which
+    // `hand_proper` reads as not in the hand)
+    assert!(
+        g.player(P0).impulse_long.iter().any(|x| x.0 == c) && !values::hand_proper(&g, P0).contains(&c),
+        "foretell is a legal special action during split second"
+    );
 }
 
 #[test]

@@ -92,10 +92,11 @@ pub fn chars(g: &Game, m: PermId) -> Chars {
 /// are the permanent's own `pow`/`tgh` (set as it enters, by the card's `as_enters` hook), so a later base-setting
 /// effect (Darksteel Mutation, Kenrith's Transformation, Tezzeret's emblem) wins as it does for any creature.
 pub(crate) fn station_met(g: &Game, m: &crate::state::Perm) -> bool {
-    m.cd.is_some_and(|c| {
-        let d = g.db.get(c);
-        d.tag(Tag::Station) && m.data.int(DataKey::Charge) >= d.tags.int_or_0(Tag::Station) as i64
-    })
+    !m.data.truthy(DataKey::Facedown)
+        && m.cd.is_some_and(|c| {
+            let d = g.db.get(c);
+            d.tag(Tag::Station) && m.data.int(DataKey::Charge) >= d.tags.int_or_0(Tag::Station) as i64
+        })
 }
 
 /// Is m a creature now (Python's `Perm.creature`): a token, a creature card, or animated. A modal card played as its
@@ -107,6 +108,7 @@ pub fn is_creature(g: &Game, m: PermId) -> bool {
         && ((m.token && m.cd.is_none_or(|c| g.db.get(c).creature)) // a Powerstone token is an artifact, not a creature
             || m.cd.is_some_and(|c| g.db.get(c).creature));
     (printed
+        || m.data.truthy(DataKey::Facedown)
         || m.data.truthy(DataKey::Anim)
         || station_met(g, m) // a Spacecraft with enough charge counters (The Seriema)
         || m.exc.add_types.has(Types::CREATURE)) // --- urdragon: Astral Dragon's tokens are creatures as they enter
@@ -126,6 +128,8 @@ pub fn card_types(g: &Game, m: PermId) -> Types {
     }
     let base = if x.data.truthy(DataKey::LandFace) {
         Types::LAND // the back face is a land, whatever the front face's card data says
+    } else if x.data.truthy(DataKey::Facedown) {
+        Types::CREATURE // face down: a 2/2 creature and nothing else (CR 708.2)
     } else {
         x.cd.map_or(Types::CREATURE, |c| g.db.get(c).types)
     };

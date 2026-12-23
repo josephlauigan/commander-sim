@@ -53,7 +53,7 @@ fn ability(utility: f64, label: String, src: PermId, f: crate::hooks::AbilityFn,
 /// t5.is_artifact: an artifact card, or a token made as an artifact (a Construct, a Thopter)
 pub fn is_artifact(g: &Game, m: PermId) -> bool {
     let x = g.perm(m);
-    x.cd.is_some_and(|c| is_art_card(g, c))
+    x.cd.is_some_and(|c| is_art_card(g, c) && !x.data.truthy(DataKey::Facedown))
         || match x.data.get(DataKey::Artifact) {
             // Liquimetal Torque: an artifact until the end of the turn it was marked on
             Some(Val::Stamp(st)) => *st == g.turn_stamp(),
@@ -165,8 +165,7 @@ pub fn urza_top(g: &mut Game, src: PermId, p: PlayerId) -> Res {
 /// common.TOKEN_PT entry: Urza's Construct gets +1/+1 per artifact its controller has
 fn construct_bonus(g: &Game, m: PermId) -> (i32, i32) {
     if g.perm(m).data.truthy(DataKey::Construct) {
-        let o = owner(g, m);
-        let n = g.player(o).perms.iter().filter(|&&x| is_artifact(g, x) && !g.perm(x).phased).count() as i32;
+        let n = crate::engine::values::artifact_count(g, owner(g, m)) as i32;
         return (n, n);
     }
     (0, 0)
@@ -643,9 +642,7 @@ fn loran(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let t = best_opp_nonland(g, o, |x| {
-        g.perm(x)
-            .cd
-            .is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT) || g.db.get(c).types.has(Types::ENCHANTMENT))
+        crate::engine::values::ptypes(g, x).has(Types::union(Types::ARTIFACT, Types::ENCHANTMENT))
     });
     let Some(t) = t else { return Ok(()) };
     if pval(g, t) < 2.0 {

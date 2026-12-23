@@ -31,11 +31,6 @@ fn timing_ok(g: &Game, p: PlayerId, c: CardId) -> bool {
     legal::instant_speed(g, p, c) || legal::sorcery_timing(g, p).is_none()
 }
 
-/// Pithing Needle (or Phyrexian Revoker) names card c: the activated abilities of c, in any zone, can't be activated
-fn needled(g: &Game, c: CardId) -> bool {
-    crate::impls::t6_stax::needle_stops(g, &g.db.get(c).name)
-}
-
 /// what an option does with its card without casting it (None: it casts the card)
 pub(crate) fn use_of(o: &Opt) -> Option<CardUse> {
     match o.act {
@@ -46,22 +41,16 @@ pub(crate) fn use_of(o: &Opt) -> Option<CardUse> {
 
 /// may p take option `o` of card c in their hand now: the timing and the locks of what it does
 fn open_from_hand(g: &Game, p: PlayerId, c: CardId, o: &Opt) -> bool {
-    // a cast, or a suspend: at the card's own casting speed, and nothing forbids casting it (Conqueror's Flail, Rule of
-    // Law ...). (The engine's cast functions don't ask.)
-    let may_cast = || {
-        timing_ok(g, p, c)
-            && !crate::engine::values::silenced(g, p)
-            && (!g.cast_checks() || crate::engine::cast::castable(g, p, c, "hand"))
-    };
+    let how = use_of(o);
     let sorcery = || legal::sorcery_timing(g, p).is_none();
-    match use_of(o) {
-        None => may_cast(),
-        Some(CardUse::Suspend) => may_cast(),
-        Some(CardUse::Ability) => !needled(g, c),
-        Some(CardUse::SorceryAbility) => !needled(g, c) && sorcery(),
+    let timing = match how {
+        None | Some(CardUse::Suspend) => timing_ok(g, p, c), // at the card's own casting speed
+        Some(CardUse::Ability) => true,
         Some(CardUse::Foretell) => g.active == Some(p),
-        Some(CardUse::Plot | CardUse::Land) => sorcery(),
-    }
+        Some(CardUse::SorceryAbility | CardUse::Plot | CardUse::Land) => sorcery(),
+    };
+    // (the engine's cast functions ask too, but only after the payment)
+    timing && crate::engine::cast::use_allowed(g, p, c, "hand", how)
 }
 
 /// What a card's hook offers. A hook also judges when the AI would take a play (after combat, at the end of a turn): a
@@ -103,19 +92,15 @@ pub fn gy_alts(g: &mut Game, p: PlayerId, c: CardId) -> Res<Vec<(String, Opt)>> 
     if !timing_ok(g, p, c) {
         return Ok(vec![]);
     }
-    // a "can't cast spells" effect leaves the abilities; Pithing Needle leaves the casts
-    let (silenced, needled) = (crate::engine::values::silenced(g, p), needled(g, c));
-    let open = |o: &Opt| match use_of(o) {
-        None => !silenced,
-        Some(how) => !(needled && how.activated()),
-    };
-    let mut out: Vec<(String, Opt)> = in_any_phase(g, f, c, p)?
+    let open = |g: &Game, o: &Opt| crate::engine::cast::use_allowed(g, p, c, "gy", use_of(o));
+    let offered = in_any_phase(g, f, c, p)?;
+    let mut out: Vec<(String, Opt)> = offered
         .into_iter()
-        .filter(|o| o.act.is_some() && !plain_cast(o, c) && open(o))
+        .filter(|o| o.act.is_some() && !plain_cast(o, c) && open(g, o))
         .map(|o| (named(g, c, &o.label), o))
         .collect();
     if out.is_empty() {
-        out.extend(forced_gy(g, c).filter(|(_, o)| open(o)));
+        out.extend(forced_gy(g, c).filter(|(_, o)| open(g, o)));
     }
     Ok(out)
 }

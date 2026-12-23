@@ -9,6 +9,7 @@ use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::Ctx;
 use crate::state::Game;
+use crate::state::StackKind;
 
 /// `hc.choose(g, p, kind, prompt, [legal.describe_target(g, p, m) for m in cands], cancel=...)`: the permanent the
 /// person picks from `cands`, None if they cancel (`cancel: None` is a forced choice: the first when no answer fits).
@@ -274,7 +275,7 @@ pub fn damage_by(g: &mut Game, p: PlayerId, x: Target, n: i32, source: &str, kin
         dealt = life::creature_damage(g, p, src, m, n);
     }
     let x = g.perm(m);
-    let pw = x.cd.is_some_and(|c| g.db.get(c).types.has(crate::cards::Types::PLANESWALKER));
+    let pw = crate::engine::values::ptypes(g, m).has(crate::cards::Types::PLANESWALKER);
     if x.on_bf && pw && x.loyalty.is_some() {
         let l = x.loyalty.unwrap() - n;
         g.perm_mut(m).loyalty = Some(l);
@@ -1689,8 +1690,7 @@ fn channel_has_use(g: &Game, p: PlayerId, c: CardId, which: u8) -> bool {
 /// could p activate an ability of the card c in their hand (channel, cycling) at all
 fn hand_ability_open(g: &Game, p: PlayerId, c: CardId) -> bool {
     crate::engine::values::hand_proper(g, p).contains(&c)
-        && !crate::impls::t6_stax::needle_stops(g, &cname(g, c))
-        && !crate::engine::cast::abilities_locked(g, p)
+        && crate::engine::cast::use_allowed(g, p, c, "hand", Some(crate::hooks::CardUse::Ability))
 }
 
 /// a channel or cycling ability of the card c that p's menu runs itself: has it something to do, and could they pay
@@ -2347,12 +2347,68 @@ pub(super) fn flare_fodder(g: &Game, p: PlayerId, c: CardId) -> Vec<PermId> {
         .collect()
 }
 
-/// p casts Twincast or Flare of Duplication at the instant or sorcery `spell`
-fn twincast_in_response(g: &mut Game, p: PlayerId, c: CardId, spell: CardId, ctx: Option<Ctx>) -> Res<Why> {
+// What a copier of p's may aim at is a spell on the stack, named by its item id: the top one, one below a trigger or
+// below another spell. It is checked again as the copier resolves.
+
+/// the instant and sorcery spells on the stack, the top first
+pub(super) fn copyable_spells(g: &Game) -> Vec<u32> {
+    let is = |c: CardId| g.db.get(c).instant || g.db.get(c).sorcery;
+    let spells = g.stack.iter().rev().filter(|it| !it.countered && it.kind == StackKind::Spell);
+    spells.filter(|it| it.card.is_some_and(is)).map(|it| it.id).collect()
+}
+
+/// the spells on the stack with a single target, the top first (Return the Favor's other mode)
+pub(super) fn retargetable_spells(g: &Game) -> Vec<u32> {
+    let spells = g.stack.iter().rev().filter(|it| !it.countered && it.kind == StackKind::Spell && it.card.is_some());
+    spells
+        .filter(|it| super::redirect::single_target(it) && (it.ctx.target.is_some() || it.ctx.face.is_some()))
+        .map(|it| it.id)
+        .collect()
+}
+
+/// the spell `id` if it is still on the stack to be acted on: (its card, its controller, its targets)
+pub(super) fn spell_there(g: &Game, id: u32) -> Option<(CardId, PlayerId, Ctx)> {
+    let it = g.stack.iter().find(|it| it.id == id && !it.countered)?;
+    let card = it.card?;
+    let mut ctx = it.ctx.clone();
+    // (a spell cast by its own card code keeps its targets in `cur_cast`)
+    if ctx.target.is_none()
+        && ctx.face.is_none()
+        && ctx.perms.is_empty()
+        && let Some((c, live, _)) = &g.cur_cast
+        && *c == card
+    {
+        ctx = live.clone();
+    }
+    Some((card, it.controller, ctx))
+}
+
+/// the person picks one of the spells `ids` (with one there is nothing to ask)
+fn pick_spell(g: &Game, p: PlayerId, prompt: &str, ids: &[u32]) -> Res<Option<u32>> {
+    if ids.len() == 1 {
+        return Ok(Some(ids[0]));
+    }
+    let labels: Vec<String> = ids
+        .iter()
+        .filter_map(|&id| {
+            let (card, by, ctx) = spell_there(g, id)?;
+            let at = match (ctx.target, ctx.face) {
+                (Some(m), _) => format!(", at {}", legal::describe_target(g, p, Target::Perm(m))),
+                (None, Some(q)) => format!(", at {}", legal::describe_target(g, p, Target::Player(q))),
+                _ => String::new(),
+            };
+            Some(format!("{} ({}'s{at})", cname(g, card), pname(g, by)))
+        })
+        .collect();
+    Ok(pick(g, p, "target", prompt, &labels)?.map(|k| ids[k]))
+}
+
+/// p casts Twincast or Flare of Duplication at an instant or sorcery spell on the stack
+fn twincast_in_response(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     let name = cname(g, c);
-    let sd = g.db.get(spell);
-    if !(sd.instant || sd.sorcery) {
-        return Ok(Some(format!("{name} copies an instant or sorcery spell; {} is not one.", sd.name)));
+    let ids = copyable_spells(g);
+    if ids.is_empty() {
+        return Ok(Some(format!("{name}: there is no instant or sorcery spell to copy.")));
     }
     let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
     let fodder = flare_fodder(g, p, c);
@@ -2361,6 +2417,11 @@ fn twincast_in_response(g: &mut Game, p: PlayerId, c: CardId, spell: CardId, ctx
     if sacrifice && fodder.is_empty() {
         return Ok(Some(format!("Can't cast {name}. {}", short.unwrap_or_default())));
     }
+    if !crate::engine::cast::castable(g, p, c, "hand") {
+        return Ok(Some(format!("Something on the battlefield stops you casting {name} right now.")));
+    }
+    let Some(id) = pick_spell(g, p, &format!("{name}: copy which spell?"), &ids)? else { return Ok(None) };
+    let Some((spell, ..)) = spell_there(g, id) else { return Ok(None) };
     if !sacrifice && !fodder.is_empty() {
         let labels = vec![
             format!("pay {}", super::mana::cost_text(gn, &pips)),
@@ -2383,38 +2444,44 @@ fn twincast_in_response(g: &mut Game, p: PlayerId, c: CardId, spell: CardId, ctx
     }
     let what = format!("{name} at {}", g.db.get(spell).name);
     let Some(who) = spell_cast(g, p, c, 5.0, Some(&what))? else { return Ok(None) };
-    crate::engine::cast::copy_spell(g, who, spell, ctx.as_ref(), false)?;
+    if let Some((spell, _, ctx)) = spell_there(g, id) {
+        crate::engine::cast::copy_spell(g, who, spell, Some(&ctx), false)?;
+    } else {
+        crate::glog!(g, "    {name} fizzles: the spell has left the stack");
+    }
     gy_push(g, p, c);
     Ok(None)
 }
 
-/// cards.copy_in_response: p casts Return the Favor or Dualcaster Mage at `spell` (cast by `caster`, on the stack
-/// now). None, or why not
-pub fn copy_in_response(g: &mut Game, p: PlayerId, c: CardId, spell: Option<CardId>, caster: PlayerId) -> Res<Why> {
-    let Some(spell) = spell else { return Ok(None) };
-    let sd = g.db.get(spell);
-    let (sname, s_is) = (sd.name.to_string(), sd.instant || sd.sorcery);
-    let ctx: Option<crate::state::Ctx> = match &g.cur_cast {
-        Some((cc, ctx, _)) if *cc == spell => Some(ctx.clone()),
-        _ => None,
-    };
+/// Dualcaster Mage's enter trigger for a person: the spell they pick, if it is still there as the trigger resolves
+pub(super) fn dualcaster_copy(g: &mut Game, p: PlayerId, dm: PermId) -> Res {
+    let ids = copyable_spells(g);
+    if ids.is_empty() {
+        return Ok(());
+    }
+    let Some(id) = pick_spell(g, p, "Dualcaster Mage: copy which spell?", &ids)? else { return Ok(()) };
+    super::urdragon::dualcaster_etb(g, p, dm, Some(id))
+}
+
+/// cards.copy_in_response: p casts Return the Favor, Dualcaster Mage, Twincast or Flare of Duplication at a spell on
+/// the stack. None, or why not
+pub fn copy_in_response(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     if &*g.db.get(c).name == "Dualcaster Mage" {
-        return super::urdragon::dualcaster_flash(g, p, c, spell, ctx);
+        return super::urdragon::dualcaster_flash(g, p, c);
     }
     if plain_copy(g, c) {
-        return twincast_in_response(g, p, c, spell, ctx);
+        return twincast_in_response(g, p, c);
     }
+    let (copies, moves) = (copyable_spells(g), retargetable_spells(g));
     let mut modes: Vec<(&str, String)> = vec![];
-    if s_is {
-        modes.push(("copy", format!("copy {sname} (you may choose new targets)")));
+    if !copies.is_empty() {
+        modes.push(("copy", "copy an instant or sorcery spell (you may choose new targets)".to_string()));
     }
-    if ctx.as_ref().is_some_and(|x| x.target.is_some() || x.face.is_some()) {
-        modes.push(("redirect", format!("change the target of {sname}")));
+    if !moves.is_empty() {
+        modes.push(("redirect", "change the target of a spell".to_string()));
     }
     if modes.is_empty() {
-        return Ok(Some(format!(
-            "Return the Favor has nothing to do to {sname} (not an instant or sorcery, and no single target)."
-        )));
+        return Ok(Some("Return the Favor has nothing on the stack to copy or to redirect.".into()));
     }
     let mut labels: Vec<String> = modes.iter().map(|(_, t)| format!("{t} (+{{1}})")).collect();
     if modes.len() == 2 {
@@ -2425,10 +2492,21 @@ pub fn copy_in_response(g: &mut Game, p: PlayerId, c: CardId, spell: Option<Card
     if let Some(why) = super::mana::card_cost_problem(g, p, c, chosen.len() as u32, "RR") {
         return Ok(Some(format!("Can't cast Return the Favor. {why}")));
     }
-    let mut new: Option<Target> = None;
+    if !crate::engine::cast::castable(g, p, c, "hand") {
+        return Ok(Some("Something on the battlefield stops you casting Return the Favor right now.".into()));
+    }
+    let mut copy: Option<u32> = None;
+    if chosen.contains(&"copy") {
+        let Some(id) = pick_spell(g, p, "Return the Favor: copy which spell?", &copies)? else { return Ok(None) };
+        copy = Some(id);
+    }
+    let mut redirect: Option<(u32, Target)> = None;
     if chosen.contains(&"redirect") {
-        let cx = ctx.clone().unwrap_or_default();
-        let tg: Vec<Target> = legal::spell_targets(g, caster, spell)
+        let Some(id) = pick_spell(g, p, "Return the Favor: change the target of which spell?", &moves)? else {
+            return Ok(None);
+        };
+        let Some((card, by, cx)) = spell_there(g, id) else { return Ok(None) };
+        let tg: Vec<Target> = legal::spell_targets(g, by, card)
             .unwrap_or_default()
             .into_iter()
             .filter(|x| match x {
@@ -2436,6 +2514,7 @@ pub fn copy_in_response(g: &mut Game, p: PlayerId, c: CardId, spell: Option<Card
                 Target::Player(q) => cx.face != Some(*q),
             })
             .collect();
+        let sname = cname(g, card);
         if tg.is_empty() {
             return Ok(Some(format!("{sname} has no other legal target.")));
         }
@@ -2443,35 +2522,35 @@ pub fn copy_in_response(g: &mut Game, p: PlayerId, c: CardId, spell: Option<Card
         let Some(j) = pick(g, p, "target", &format!("Return the Favor: the new target for {sname}"), &labels)? else {
             return Ok(None);
         };
-        new = Some(tg[j]);
+        redirect = Some((id, tg[j]));
     }
     super::mana::pay_card_from_pool(g, p, c, chosen.len() as u32, "RR");
-    let what = format!("Return the Favor ({}) at {}", chosen.join(" and "), sname);
+    let shown = copy.or(redirect.map(|x| x.0)).and_then(|id| spell_there(g, id)).map(|x| cname(g, x.0));
+    let what = format!("Return the Favor ({}) at {}", chosen.join(" and "), shown.unwrap_or_default());
     let Some(who) = spell_cast(g, p, c, 5.0, Some(&what))? else { return Ok(None) };
-    let mut ctx = ctx;
-    if who != p && new.is_some() {
-        // taken: the new target is its new controller's choice
-        if let Some(id) = g.stack.iter().rev().find(|x| x.card == Some(spell) && !x.countered).map(|x| x.id) {
-            super::redirect::retarget_by(g, who, id)?;
-        }
-    } else if let (Some(n), Some(_)) = (new, ctx.as_ref()) {
-        // the spell on the stack changes (every field that records the old target), and the live context with it
-        if let Some(id) = g.stack.iter().rev().find(|x| x.card == Some(spell) && !x.countered).map(|x| x.id) {
+    if let Some((id, n)) = redirect
+        && let Some((card, ..)) = spell_there(g, id)
+    {
+        if who != p {
+            super::redirect::retarget_by(g, who, id)?; // taken: the new target is its new controller's choice
+        } else {
+            // the spell on the stack changes (every field that records the old target), and the live context with it
             super::redirect::retarget(g, id, super::redirect::New::Target(n));
-        }
-        if let Some((_, live, _)) = g.cur_cast.as_mut() {
-            live.target = None;
-            live.face = None;
-            match n {
-                Target::Player(q) => live.face = Some(q),
-                Target::Perm(m) => live.target = Some(m),
+            if let Some((cc, live, _)) = g.cur_cast.as_mut()
+                && *cc == card
+            {
+                live.target = None;
+                live.face = None;
+                match n {
+                    Target::Player(q) => live.face = Some(q),
+                    Target::Perm(m) => live.target = Some(m),
+                }
             }
-            ctx = Some(live.clone());
+            crate::glog!(g, "    {} now targets {}", cname(g, card), legal::describe_target(g, p, n));
         }
-        crate::glog!(g, "    {} now targets {}", sname, legal::describe_target(g, p, n));
     }
-    if chosen.contains(&"copy") {
-        crate::engine::cast::copy_spell(g, who, spell, ctx.as_ref(), false)?;
+    if let Some((spell, _, ctx)) = copy.and_then(|id| spell_there(g, id)) {
+        crate::engine::cast::copy_spell(g, who, spell, Some(&ctx), false)?;
     }
     gy_push(g, p, c);
     Ok(None)

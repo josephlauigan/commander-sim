@@ -28,7 +28,7 @@ use crate::flow::Stop;
 use crate::hooks::{Action, Event};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::satsum::SatSum;
-use crate::state::{CopyPass, Ctx, Game, StackItem, StackKind, Step};
+use crate::state::{CopyPass, Ctx, DataKey, Game, StackItem, StackKind, Step, Val};
 use crate::sym::intern;
 use crate::tag::Tag;
 use serde_json::{Value, json};
@@ -178,15 +178,19 @@ pub fn stack_priority(g: &mut Game, q: PlayerId) -> Res {
     }
     // a copy: a stop only when they could do something, and passing on one passes on the rest of its batch while nothing
     // changes (thirty copies of a storm are one question)
-    let pass = (top.zone == "copy").then(|| copy_pass(g, q, &top));
-    if let Some(now) = &pass {
-        if g.copy_pass.as_ref().is_some_and(|last| last.covers(now)) {
-            g.copy_pass = Some(Box::new(now.clone()));
+    let mut pass = None;
+    if top.zone == "copy" {
+        let now = copy_pass(g, q, &top);
+        if let Some(last) = g.copy_pass.iter_mut().find(|x| x.who == q)
+            && last.covers(&now)
+        {
+            *last = now;
             return Ok(());
         }
-        if mode == "respond" && !can_act(g, q)? {
+        if mode == "respond" && now.menu.is_empty() {
             return Ok(());
         }
+        pass = Some(now);
     }
     // (a copy nobody cast, `cast::copy_spell`, is nobody's cast)
     let copied = top.zone == "copy" && top.name.starts_with("copy of ");
@@ -205,24 +209,73 @@ pub fn stack_priority(g: &mut Game, q: PlayerId) -> Res {
     let n = g.stack_pushes;
     respond(g, q, &format!("{who} {what}"), top.card, Some(top.controller))?;
     if let Some(now) = pass.filter(|_| g.stack_pushes == n) {
-        g.copy_pass = Some(Box::new(now)); // they passed
+        g.copy_pass.retain(|x| x.who != q);
+        g.copy_pass.push(now); // they passed
     }
     Ok(())
 }
 
 /// the copy `top` as q sees it now, for `CopyPass::covers`
-fn copy_pass(g: &Game, q: PlayerId, top: &StackItem) -> CopyPass {
+fn copy_pass(g: &mut Game, q: PlayerId, top: &StackItem) -> CopyPass {
+    g.responding += 1; // instant speed: sorcery-speed abilities aren't offered
+    let menu = responses(g, q, true);
+    g.responding -= 1;
+    let fatal = copy_hurts(g, q, top);
     let pl = g.player(q);
+    let c = &top.ctx;
     CopyPass {
         who: q,
         card: top.card,
         by: top.controller,
-        aim: (top.ctx.target, top.ctx.face, top.ctx.counter, top.ctx.perms.clone()),
+        does: Ctx {
+            target: c.target,
+            face: c.face,
+            counter: c.counter,
+            perms: c.perms.clone(),
+            faces: c.faces.clone(),
+            cards: c.cards.clone(),
+            x: c.x,
+            kicks: c.kicks,
+            mode: c.mode,
+            deluge_x: c.deluge_x,
+            overload: c.overload,
+            ..Ctx::default()
+        },
         id: top.id,
         pushes: g.stack_pushes,
+        menu,
         held: pl.hand.clone(),
         board: pl.perms.iter().chain(&pl.lands).map(|&m| (m, g.perm(m).tapped)).collect(),
+        tokens: [pl.treasures, pl.foods, pl.clues, pl.bloods, pl.incubator.max(0) as u32],
+        pool: pl.pool.clone(),
+        fatal,
     }
+}
+
+/// would resolving the copy `top`, as things are, put q out of the game or take a permanent of theirs it aims at
+/// (tried on a copy of the game where every person cancels whatever they are asked)
+fn copy_hurts(g: &Game, q: PlayerId, top: &StackItem) -> bool {
+    let Some(card) = top.card else { return false };
+    let aimed: Vec<PermId> = top
+        .ctx
+        .target
+        .iter()
+        .chain(&top.ctx.perms)
+        .copied()
+        .filter(|&m| g.perm(m).on_bf && g.perm(m).owner == q)
+        .collect();
+    let mut sim = g.clone();
+    for p in 0..sim.players.len() {
+        let p = PlayerId(p as u8);
+        if super::is_human(&sim, p) {
+            sim = super::as_if(&sim, p);
+        }
+    }
+    sim.stack.retain(|x| x.id != top.id);
+    // (a question it asks on the way ends the trial: what has happened by then is what counts)
+    let _ = engine::cast::resolve(&mut sim, top.controller, card, &top.ctx, "copy")
+        .and_then(|()| engine::life::check_state(&mut sim));
+    !sim.player(q).alive || aimed.iter().any(|&m| !sim.perm(m).on_bf)
 }
 
 /// A Rings of Brighthearth copy of the person's ability has resolved (its caller applied it) and the original is still to
@@ -235,14 +288,14 @@ pub fn copies_priority(g: &mut Game, p: PlayerId, what: &str) -> Res {
     respond(g, p, &format!("The copy of {what} has resolved; the original is still to resolve"), None, Some(p))
 }
 
-/// practice mode: the caster gets priority on their own instant or sorcery when they hold a card that copies it
-/// (Python's `engine._copy_window`)
+/// practice mode: the caster gets priority on their own instant or sorcery when they hold a card that copies it and
+/// they could cast it (Python's `engine._copy_window`)
 pub fn copy_window(g: &Game, p: PlayerId, c: Option<CardId>) -> bool {
     let Some(c) = c else { return false };
     let d = g.db.get(c);
     (d.instant || d.sorcery)
         && super::is_human(g, p)
-        && g.player(p).hand.iter().any(|&x| matches!(&*g.db.get(x).name, "Return the Favor" | "Dualcaster Mage"))
+        && g.player(p).hand.iter().any(|&x| cards::copy_card(g, x) && cast_usable(g, p, x))
 }
 
 /// q (the person) has priority in a step of the turn, when their auto-pass setting stops there: with 'all', every
@@ -288,14 +341,14 @@ pub fn can_act(g: &mut Game, q: PlayerId) -> Res<bool> {
         return Ok(true);
     }
     g.responding += 1; // instant speed: sorcery-speed abilities aren't offered
-    let r = can_act_abilities(g, q);
+    let r = !ability_offers(g, q, false).is_empty();
     g.responding -= 1;
-    r
+    Ok(r)
 }
 
-fn can_act_abilities(g: &mut Game, q: PlayerId) -> Res<bool> {
-    // a tapped permanent's {T} abilities don't count
-    let usable = |tapped: bool, labels: Vec<String>| labels.iter().any(|l| !(tapped && l.contains("{T}")));
+/// q's abilities of permanents and lands usable now, as (land, permanent, label); all of them, or the first
+fn ability_offers(g: &mut Game, q: PlayerId, all: bool) -> Vec<(u8, u32, String)> {
+    let mut out = vec![];
     for m in g.player(q).perms.clone() {
         let x = g.perm(m);
         if x.phased || x.cd.is_none() {
@@ -307,42 +360,80 @@ fn can_act_abilities(g: &mut Game, q: PlayerId) -> Res<bool> {
         let tapped = x.tapped;
         let mut labels: Vec<String> = abilities::permanent_abilities(g, q, m).into_iter().map(|a| a.label).collect();
         labels.extend(cards::abilities(g, q, m).unwrap_or_default().into_iter().map(|a| a.label));
-        if usable(tapped, labels) {
-            return Ok(true);
+        // a tapped permanent's {T} abilities don't count
+        out.extend(labels.into_iter().filter(|l| !(tapped && l.contains("{T}"))).map(|l| (ABILITY, m.0, l)));
+        if !all && !out.is_empty() {
+            return out;
         }
     }
     for l in g.player(q).lands.clone() {
         let labels: Vec<String> = abilities::land_abilities(g, q, l).into_iter().map(|a| a.label).collect();
-        if usable(g.perm(l).tapped, labels) {
-            return Ok(true);
+        let tapped = g.perm(l).tapped;
+        out.extend(labels.into_iter().filter(|x| !(tapped && x.contains("{T}"))).map(|x| (ABILITY, l.0, x)));
+        if !all && !out.is_empty() {
+            return out;
         }
     }
-    Ok(false)
+    out
 }
 
 /// does q hold anything to do at instant speed right now (an instant or flash card they can afford, an ability
 /// counter)?
 pub fn can_respond(g: &Game, q: PlayerId) -> bool {
+    !card_offers(g, q, false).is_empty()
+}
+
+/// everything q could do at instant speed now (the menu of a priority stop)
+fn responses(g: &mut Game, q: PlayerId, all: bool) -> Vec<(u8, u32, String)> {
+    let mut out = card_offers(g, q, all);
+    out.extend(ability_offers(g, q, all));
+    out
+}
+
+const COUNTER: u8 = 0;
+const ABILITY: u8 = 1;
+const OTHER: u8 = 2;
+/// (a card's entry is `CARD + Zone`, a card in hand's also carries which of its uses are open)
+const CARD: u8 = 8;
+
+/// `can_respond`'s answers, as (kind, card or permanent, nothing): all of them, or the first
+fn card_offers(g: &Game, q: PlayerId, all: bool) -> Vec<(u8, u32, String)> {
+    let mut out: Vec<(u8, u32, String)> = vec![];
+    let add = |out: &mut Vec<(u8, u32, String)>, kind: u8, id: u32| {
+        out.push((kind, id, String::new()));
+        !all
+    };
     let pl = g.player(q);
     // a counterspell on top of the library (Mystic Forge) or one the graveyard lets q cast (--- gycast P2c: a mark,
     // Vohar, the Strip, Yawgmoth's Will)
-    if engine::stack::counter_on_top(g, q)
+    for c in engine::stack::counter_on_top(g, q)
         .into_iter()
         .chain(engine::gycast::gy_counters(g, q).into_iter().map(|x| x.0))
-        .any(|c| can_counter_now(g, q, c))
     {
-        return true;
+        if can_counter_now(g, q, c) && add(&mut out, COUNTER, c.0 as u32) {
+            return out;
+        }
     }
     let hand = pl.hand.iter().map(|&c| (c, Zone::Hand));
     let gy = pl.gy.iter().map(|&c| (c, Zone::Gy));
     let free = super::gaps_c::exile_playable(g, q).into_iter().map(|(c, _)| (c, Zone::Exile));
     let warped = crate::impls::generic_paths::warped_in_exile(g, q).into_iter().map(|c| (c, Zone::Warp));
     let commanders = pl.cmds_in_zone().map(|c| (c, Zone::Cmd));
-    if hand.chain(gy).chain(free).chain(warped).chain(commanders).any(|(c, zone)| card_usable(g, q, c, zone)) {
-        return true;
+    for (c, zone) in hand.chain(gy).chain(free).chain(warped).chain(commanders) {
+        let uses = match zone {
+            // (each use of a card in hand by itself: a new one is a change)
+            Zone::Hand if all => hand_uses(g, q, c),
+            _ => u8::from(card_usable(g, q, c, zone)),
+        };
+        if uses != 0 && add(&mut out, CARD + zone as u8, c.0 as u32 | u32::from(uses) << 24) {
+            return out;
+        }
     }
     if !crate::impls::eldrazi_core::distortion_targets(g, q).is_empty() {
-        return true; // Kozilek, the Great Distortion: a card in hand with the mana value of a spell on the stack
+        // Kozilek, the Great Distortion: a card in hand with the mana value of a spell on the stack
+        if add(&mut out, OTHER, 0) {
+            return out;
+        }
     }
     if !abilities::stormtamer_targets(g, q).is_empty()
         && g.player(q).perms.iter().any(|&m| {
@@ -354,19 +445,27 @@ pub fn can_respond(g: &Game, q: PlayerId) -> bool {
                 && mana::could_pay(g, q, 0, "U")
         })
     {
-        return true; // Siren Stormtamer: something on the stack targets them or their creature
+        // Siren Stormtamer: something on the stack targets them or their creature
+        if add(&mut out, OTHER, 1) {
+            return out;
+        }
     }
     // Azorius Guildmage: {2}{W} taps a creature (itself if need be), {2}{U} counters an activated ability on the stack.
     // (Tidebinder on the battlefield has nothing left to do: its ability is its enters trigger)
     let ability = g.stack.iter().any(|x| x.kind == crate::state::StackKind::Ability);
-    g.player(q).perms.iter().any(|&m| {
+    for &m in &g.player(q).perms {
         let x = g.perm(m);
-        x.cd.is_some_and(|c| &*g.db.get(c).name == "Azorius Guildmage")
+        if x.cd.is_some_and(|c| &*g.db.get(c).name == "Azorius Guildmage")
             && !x.phased
             && !x.neutered
             && !crate::cardcode::ability_locked(g, m, q)
             && (mana::could_pay(g, q, 2, "W") || (ability && mana::could_pay(g, q, 2, "U")))
-    })
+            && add(&mut out, OTHER, 2 + m.0)
+        {
+            return out;
+        }
+    }
+    out
 }
 
 /// where the card of a priority stop is
@@ -434,18 +533,30 @@ fn card_usable(g: &Game, q: PlayerId, c: CardId, zone: Zone) -> bool {
 
 fn hand_usable(g: &Game, q: PlayerId, c: CardId) -> bool {
     // a channel or cycling ability, or a play the card's own code offers
-    if super::cards::hand_ability_ready(g, q, c)
+    super::cards::hand_ability_ready(g, q, c)
         || crate::impls::discard_engine::cycle_ready(g, q, c)
-        || (!super::cards::hand_listed(g, c) && hook_ready(g, q, c, super::alt::hand_hook, super::alt::hand_alts))
-    {
-        return true;
-    }
-    cast_usable(g, q, c)
+        || own_play_ready(g, q, c)
+        || cast_usable(g, q, c)
+}
+
+fn own_play_ready(g: &Game, q: PlayerId, c: CardId) -> bool {
+    !super::cards::hand_listed(g, c) && hook_ready(g, q, c, super::alt::hand_hook, super::alt::hand_alts)
+}
+
+/// which uses of the card c in their hand q could make now, a bit each
+fn hand_uses(g: &Game, q: PlayerId, c: CardId) -> u8 {
+    u8::from(super::cards::hand_ability_ready(g, q, c))
+        | u8::from(crate::impls::discard_engine::cycle_ready(g, q, c)) << 1
+        | u8::from(own_play_ready(g, q, c)) << 2
+        | u8::from(cast_usable(g, q, c)) << 3
 }
 
 /// could q cast the card c in their hand as a response now
 fn cast_usable(g: &Game, q: PlayerId, c: CardId) -> bool {
     let d = g.db.get(c);
+    if engine::values::silenced(g, q) {
+        return false; // Conqueror's Flail
+    }
     if super::modes::handles(g, c) {
         return super::modes::usable_in_response(g, q, c);
     }
@@ -456,7 +567,7 @@ fn cast_usable(g: &Game, q: PlayerId, c: CardId) -> bool {
     if matches!(&*d.name, super::redirect::COMMANDEER | super::redirect::MISDIRECTION | super::redirect::IMPS) {
         return can_redirect_now(g, q, c);
     }
-    if d.land || engine::values::silenced(g, q) {
+    if d.land {
         return false;
     }
     // a spell cast for its alternative cost against a spell on the stack
@@ -470,12 +581,8 @@ fn cast_usable(g: &Game, q: PlayerId, c: CardId) -> bool {
 /// the spell c has what it needs to be cast besides its price: a legal target, another cost, no permanent against it
 fn has_target(g: &Game, q: PlayerId, c: CardId, from: &str) -> bool {
     match &*g.db.get(c).name {
-        "Return the Favor" => g.stack.iter().any(|it| !it.countered),
-        "Twincast" | "Flare of Duplication" => g.stack.iter().any(|it| {
-            !it.countered
-                && it.kind == StackKind::Spell
-                && it.card.is_some_and(|x| g.db.get(x).instant || g.db.get(x).sorcery)
-        }),
+        "Return the Favor" => !cards::copyable_spells(g).is_empty() || !cards::retargetable_spells(g).is_empty(),
+        "Twincast" | "Flare of Duplication" => !cards::copyable_spells(g).is_empty(),
         super::protect::SWAT => !super::protect::swat_items(g).is_empty(),
         super::protect::NOTW => !super::protect::notw_items(g, q).is_empty(),
         _ => legal::cast_blocked(&mut super::as_if(g, q), q, c, from).is_none(),
@@ -509,6 +616,9 @@ fn hook_ready<T>(
 /// could q cast counterspell c at a spell of someone else's now: a legal target, and the cost payable by tapping (or
 /// an alternative cost)
 pub(super) fn can_counter_now(g: &Game, q: PlayerId, c: CardId) -> bool {
+    if engine::values::silenced(g, q) {
+        return false;
+    }
     let mana_only = !g.player(q).hand.contains(&c)
         && engine::gycast::counter_permission(g, q, c).as_ref().is_some_and(engine::gycast::counter_mana_only);
     counter_cands(g, q, c).iter().any(|it| {
@@ -737,14 +847,14 @@ fn respond_card(g: &mut Game, q: PlayerId, c: CardId) -> Res<Response> {
             None => Response::Again,
         },
         _ if g.db.get(c).tag(Tag::Ctr) => done(cast_counterspell(g, q, c)?),
-        // Return the Favor, Dualcaster Mage: copy the spell
+        // Return the Favor, Dualcaster Mage: copy a spell
         name => {
-            let Some((top_card, top_ctl)) = g.stack.last().map(|top| (top.card, top.controller)) else {
+            if g.stack.is_empty() {
                 return Ok(Response::Again);
-            };
+            }
             let mut why = if name != "Return the Favor" { legal::check_cast(g, q, c, "hand") } else { None };
             if why.is_none() {
-                why = cards::copy_in_response(g, q, c, top_card, top_ctl)?;
+                why = cards::copy_in_response(g, q, c)?;
             }
             why.map_or(Response::Again, Response::Refused)
         }
@@ -771,9 +881,16 @@ fn cast_waived(g: &mut Game, q: PlayerId, c: CardId, route: impl FnOnce(&mut Gam
     };
     g.player_mut(owner).exile.take(c);
     g.player_mut(q).hand.push(c);
+    let lent = lend(g, q, c, owner);
     let before = g.waived.replace((q, c));
     let answered = route(g);
     g.waived = before;
+    if lent {
+        g.player_mut(q).stolen.shift_remove(&c); // (a cast has taken it: the spell carries its owner)
+    }
+    if copies(&g.player(q).hand) <= held {
+        permission_used(g, q, c);
+    }
     if copies(&g.player(q).hand) > held {
         // not cast after all
         if let Some(i) = g.player(q).hand.iter().rposition(|&x| x == c) {
@@ -797,6 +914,34 @@ fn cast_waived(g: &mut Game, q: PlayerId, c: CardId, route: impl FnOnce(&mut Gam
         }
     }
     answered
+}
+
+/// q holds `owner`'s card c out of exile to cast it: it stays theirs. The cast reads `stolen` and gives the spell that
+/// owner (`Ctx::owner`), so a permanent enters as theirs and the card goes to their zones. True: noted here
+fn lend(g: &mut Game, q: PlayerId, c: CardId, owner: PlayerId) -> bool {
+    let new = owner != q && !g.player(q).stolen.contains_key(&c);
+    if new {
+        g.player_mut(q).stolen.insert(c, owner);
+    }
+    new
+}
+
+/// q has cast the exiled card c under a permission (Urza's, Triple Triad's, a Dauthi Voidwalker's): the permission was
+/// for that object. Exiled again it is a new one, and needs a permission of its own
+fn permission_used(g: &mut Game, q: PlayerId, c: CardId) {
+    if let Some(i) = g.player(q).free_play.iter().position(|&x| x == c) {
+        g.player_mut(q).free_play.remove(i);
+        return;
+    }
+    for x in g.perms.iter_mut().filter(|x| x.owner == q) {
+        if let Some(Val::List(v)) = x.data.get(DataKey::Dauthi)
+            && let Some(i) = v.iter().position(|y| *y == Val::Card(c))
+        {
+            let mut left = v.clone();
+            left.remove(i);
+            x.data.set(DataKey::Dauthi, Val::List(left));
+        }
+    }
 }
 
 /// q casts counterspell c at a spell on the stack (the top one, or one they pick when there are several it can
@@ -898,22 +1043,22 @@ pub fn cast_counterspell_free(g: &mut Game, q: PlayerId, c: CardId) -> Res<Optio
     engine::altcost::pay_tax(g, q, c)?;
     g.player_mut(owner).exile.take(c);
     g.player_mut(q).hand.push(c);
+    let lent = lend(g, q, c, owner);
     // nothing more to pay, and X is 0 without the mana cost (CR 107.3b)
     let x = (card_name(g, c) == "Disrupting Shoal").then_some(0);
     let mark = g.trig_queue.len();
-    if !stack::cast_counter_spell_paid(g, q, c, id, &also, x, None, mark)? {
+    let cast = stack::cast_counter_spell_paid(g, q, c, id, &also, x, None, mark);
+    if lent {
+        g.player_mut(q).stolen.shift_remove(&c);
+    }
+    if !cast? {
         if let Some(i) = g.player(q).hand.iter().position(|&x| x == c) {
             g.player_mut(q).hand.remove(i);
             g.player_mut(owner).exile.push(c); // not cast after all
         }
         return Ok(Some(format!("{} couldn't be cast.", card_name(g, c))));
     }
-    if owner != q
-        && let Some(i) = g.player(q).gy.iter().position(|&x| x == c)
-    {
-        g.player_mut(q).gy.remove(i);
-        g.player_mut(owner).gy.push(c); // still theirs
-    }
+    permission_used(g, q, c);
     Ok(None)
 }
 
@@ -1460,12 +1605,10 @@ fn mockingbird_pick(g: &mut Game, p: PlayerId, spent: u32, ctx: &mut Ctx) -> Res
 /// cast card c from zone (its costs from your pool); restricted mana (Secluded Courtyard) may pay for it if it's a
 /// creature spell of the named type
 pub fn cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<String>> {
-    // Twincast and Flare of Duplication copy a spell on the stack: cast as a response is, at the one on top
-    if zone == "hand"
-        && cards::plain_copy(g, c)
-        && let Some((top, by)) = g.stack.last().map(|top| (top.card, top.controller))
-    {
-        return cards::copy_in_response(g, p, c, top, by);
+    // Twincast and Flare of Duplication copy a spell on the stack: cast as a response is, at the one they pick. With
+    // nothing there to copy the cast is refused and costs nothing
+    if zone == "hand" && cards::plain_copy(g, c) {
+        return cards::copy_in_response(g, p, c);
     }
     let prev = std::mem::replace(&mut g.player_mut(p).pool.spending, Some(Spending::Card(c)));
     let r = cast_inner(g, p, c, zone);

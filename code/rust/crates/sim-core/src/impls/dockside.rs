@@ -76,6 +76,7 @@ pub fn opposing_artifacts_and_enchantments(g: &Game, o: PlayerId) -> u32 {
             }
         }
         n = n.saturating_add(q.treasures).saturating_add(q.foods).saturating_add(q.clues).saturating_add(q.bloods);
+        n = n.saturating_add(u32::from(q.incubator > 0));
     }
     n
 }

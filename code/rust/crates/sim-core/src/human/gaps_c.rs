@@ -477,7 +477,9 @@ fn mirage_mirror(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
             }
             if d.land {
                 // any land (its abilities work as the copy; see the doc above)
-            } else if !(g.is_creature(t) || d.types.has(Types::ARTIFACT) || d.types.has(Types::ENCHANTMENT)) {
+            } else if !(g.is_creature(t)
+                || crate::engine::values::ptypes(g, t).has(Types::union(Types::ARTIFACT, Types::ENCHANTMENT)))
+            {
                 continue;
             }
             tg.push(t);

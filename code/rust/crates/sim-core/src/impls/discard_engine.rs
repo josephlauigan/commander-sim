@@ -431,8 +431,7 @@ pub fn cycling_cost(g: &Game, c: CardId) -> Option<(u32, &'static str)> {
 pub fn can_cycle(g: &Game, p: PlayerId, c: CardId) -> bool {
     cycling_cost(g, c).is_some()
         && hand_proper(g, p).contains(&c)
-        && !crate::impls::t6_stax::needle_stops(g, &g.db.get(c).name)
-        && !crate::engine::cast::abilities_locked(g, p)
+        && crate::engine::cast::use_allowed(g, p, c, "hand", Some(crate::hooks::CardUse::Ability))
 }
 
 /// can p cycle c now and pay its cost, colours included: a person's priority stops list it only then. `can_pay` is the

@@ -972,7 +972,7 @@ fn fair(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     if let Some(why) = land_tap_ok(g, l) {
         return Ok(Some(why));
     }
-    if crate::impls::karn_engines::artifact_total(g, p) < 3 {
+    if crate::engine::values::artifact_count(g, p) < 3 {
         return Ok(Some("Inventors' Fair: you control fewer than three artifacts.".into()));
     }
     if let Some(why) = need(g, p, 4, "", "Inventors' Fair") {

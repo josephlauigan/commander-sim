@@ -547,7 +547,7 @@ fn best_opposing(g: &Game, p: PlayerId, ok: impl Fn(&Game, PermId) -> bool) -> O
 }
 
 fn has_type(g: &Game, m: PermId, t: crate::cards::Types) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(t))
+    crate::engine::values::ptypes(g, m).has(t)
 }
 
 // ================================================================== Get Lost

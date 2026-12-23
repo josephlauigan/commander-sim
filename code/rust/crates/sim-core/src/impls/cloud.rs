@@ -75,7 +75,7 @@ fn is_equipment_card(g: &Game, c: CardId) -> bool {
 }
 
 fn is_artifact(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))
+    crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)
 }
 
 /// the Equipment attached to m (all of its controller's)
@@ -190,10 +190,7 @@ pub fn best_holder_from(g: &Game, p: PlayerId, source: crate::cards::Colors) -> 
 }
 
 fn metalcraft(g: &Game, p: PlayerId) -> bool {
-    // three or more artifacts: the Treasure, Food, Clue and Blood tokens (counters on the player) are artifacts too
-    let pl = g.player(p);
-    let tokens = (pl.treasures + pl.foods + pl.clues + pl.bloods) as usize;
-    pl.perms.iter().filter(|&&m| live(g, m) && is_artifact(g, m)).count() + tokens >= 3
+    crate::engine::values::artifact_count(g, p) >= 3
 }
 
 /// the equip cost of Equipment e (printed `base`) onto creature m, with the cards that change it; {0} for the first
@@ -885,7 +882,7 @@ fn snuffler_sacrifice(g: &mut Game, src: Src, p: PlayerId, what: Sacrificed) -> 
         return Ok(());
     }
     let artifact = match what {
-        Sacrificed::Perm(m) => g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)),
+        Sacrificed::Perm(m) => crate::engine::values::ptypes(g, m).has(Types::ARTIFACT),
         Sacrificed::Token(k) => matches!(&*k, "Treasure" | "Food" | "Clue"),
         Sacrificed::Card(_) => false,
     };

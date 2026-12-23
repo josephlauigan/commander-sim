@@ -604,7 +604,8 @@ impl WipeRule {
 /// Farewell's and Austere Command's modes: does the wipe hit m?
 fn mode_hit(g: &Game, modes: &[Sym], m: PermId) -> bool {
     let cd = g.perm(m).cd.map(|c| g.db.get(c));
-    let ty = |t: Types| cd.map_or(t == Types::CREATURE, |d| d.types.has(t));
+    let types = crate::engine::values::ptypes(g, m);
+    let ty = |t: Types| types.has(t);
     let cre = g.is_creature(m);
     (modes.contains(&"art") && ty(Types::ARTIFACT))
         || (modes.contains(&"ench") && ty(Types::ENCHANTMENT))
@@ -1003,7 +1004,7 @@ pub fn braids_sacrifice(g: &mut Game, p: PlayerId) -> Res {
         if g.is_creature(m) {
             opts.push((pval(g, m), X::Perm(m)));
         } else if let Some(c) = g.perm(m).cd
-            && g.db.get(c).types.has(Types::ARTIFACT)
+            && crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)
         {
             let v = if g.db.get(c).tag(Tag::Rock) { 2.5 } else { pval(g, m).max(1.0) };
             opts.push((v, X::Perm(m)));

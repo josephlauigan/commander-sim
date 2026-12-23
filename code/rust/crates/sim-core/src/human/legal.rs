@@ -305,10 +305,7 @@ pub(super) fn cast_blocked(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> 
 
 // ------------------------------------------------------------------ targets
 fn ty_has(g: &Game, m: PermId, t: Types) -> bool {
-    match g.perm(m).cd {
-        Some(c) => g.db.get(c).types.has(t),
-        None => t == Types::CREATURE, // a token's 'C'
-    }
+    crate::engine::values::ptypes(g, m).has(t)
 }
 
 fn tgt_ok(g: &Game, kind: &str, m: PermId) -> bool {

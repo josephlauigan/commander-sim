@@ -511,7 +511,7 @@ pub fn ability_locked(g: &Game, src: PermId, p: PlayerId) -> bool {
     if g.hooks.is_empty() || x.cd.is_none() && !g.is_creature(src) {
         return false;
     }
-    let art = of_type(g, src, Types::ARTIFACT) || (x.token && x.ttypes.contains(&"artifact"));
+    let art = of_type(g, src, Types::ARTIFACT);
     for q in g.players.iter().filter(|q| q.alive) {
         for &m in &q.perms {
             let y = g.perm(m);
@@ -783,11 +783,11 @@ fn moxamber(g: &Game, p: PlayerId, _m: PermId) -> u32 {
     }) as u32
 }
 
-/// Mox Opal: metalcraft: mana only with three or more artifacts. `karn::artifacts` counts them all: artifact cards and
+/// Mox Opal: metalcraft: mana only with three or more artifacts. `values::artifact_count` counts them all: artifact cards and
 /// tokens, artifact lands, and the Treasure, Food, Clue and Blood tokens (counters on the player: Dockside Extortionist's
 /// Treasures make metalcraft)
 fn moxopal(g: &Game, p: PlayerId, _m: PermId) -> u32 {
-    (crate::impls::karn::artifacts(g, p) >= 3) as u32
+    (crate::engine::values::artifact_count(g, p) >= 3) as u32
 }
 
 /// Sanctum Weaver: {T}: X mana of one colour, X = enchantments you control
@@ -1025,23 +1025,10 @@ fn stuff_is(g: &Game, s: Stuff, t: Types) -> bool {
         Stuff::Perm(m) => {
             let x = g.perm(m);
             (t == Types::CREATURE && g.is_creature(m))
-                || match x.cd {
-                    Some(c) => g.db.get(c).types.has(t),
-                    None => {
-                        let word = if t == Types::ARTIFACT {
-                            "artifact"
-                        } else if t == Types::ENCHANTMENT {
-                            "enchantment"
-                        } else if t == Types::PLANESWALKER {
-                            "planeswalker"
-                        } else if t == Types::LAND {
-                            "land"
-                        } else {
-                            "creature"
-                        };
-                        x.ttypes.contains(&word)
-                    }
-                }
+                || crate::engine::values::ptypes(g, m).has(t)
+                || (x.cd.is_none()
+                    && ((t == Types::PLANESWALKER && x.ttypes.contains(&"planeswalker"))
+                        || (t == Types::LAND && x.ttypes.contains(&"land"))))
         }
     }
 }
@@ -1364,7 +1351,7 @@ pub const NISSA_ULT: WalkerAb =
 /// they stay creatures)
 fn tezz_ult(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     for m in g.player(p).perms.clone() {
-        if card_is(g, m, Types::ARTIFACT) || (g.perm(m).token && g.perm(m).ttypes.contains(&"artifact")) {
+        if card_is(g, m, Types::ARTIFACT) {
             let x = g.perm_mut(m);
             x.data.set(DataKey::Anim, Val::Bool(true));
             (x.pow, x.tgh) = (5, 5);

@@ -2076,10 +2076,11 @@ fn priority(g: &mut Game, id: u32, first: PlayerId) -> Res {
 
 /// q has priority with the item on top of the stack; true if q put something on the stack (it has resolved by now)
 fn take_priority(g: &mut Game, q: PlayerId, _id: u32) -> Res<bool> {
+    // (under split second a person still has priority, for special actions and mana abilities; the AI uses neither
+    // then. Conqueror's Flail stops casting only: `ai_respond`, `use_allowed`)
     if !g.player(q).alive
         || g.over
-        || crate::engine::values::silenced(g, q)
-        || (g.locks_used && crate::engine::cast::split_second_up(g))
+        || (g.locks_used && !crate::human::is_human(g, q) && crate::engine::cast::split_second_up(g))
         || g.plan_for.is_some_and(|x| x != q)
     // --- ai-planner: a planner's copy: only its player acts
     {
@@ -2314,7 +2315,7 @@ pub fn coded_targets(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Option<(Vec
             (perms(&|m| mine(m) && creature(m)), true)
         }
         "Molten Duplication" => {
-            let artifact = |m: PermId| g.perm(m).cd.is_some_and(|x| g.db.get(x).types.has(Types::ARTIFACT));
+            let artifact = |m: PermId| crate::engine::values::ptypes(g, m).has(Types::ARTIFACT);
             (perms(&|m| mine(m) && (creature(m) || artifact(m))), true)
         }
         "Dark Endurance" | "Benevolent Blessing" | "Legolas's Quick Reflexes" | "Heat Shimmer" => {
@@ -2328,7 +2329,7 @@ pub fn coded_targets(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Option<(Vec
         "Shardmage's Rescue" | "Twinflame" | "Heroic Sacrifice" => (perms(&|m| mine(m) && creature(m)), true),
         "Clever Concealment" => (perms(&mine), true),
         "Apostle's Blessing" => {
-            let artifact = |m: PermId| g.perm(m).cd.is_some_and(|x| g.db.get(x).types.has(Types::ARTIFACT));
+            let artifact = |m: PermId| crate::engine::values::ptypes(g, m).has(Types::ARTIFACT);
             (perms(&|m| mine(m) && (creature(m) || artifact(m))), true)
         }
         "Blacksmith's Skill" => {
@@ -2442,6 +2443,16 @@ pub fn counterable(g: &Game, it: &StackItem) -> bool {
     counterable_but_veil(g, it) && !veiled
 }
 
+/// the stack item of the spell `c` a copier aims at (the topmost of that card not countered)
+pub fn spell_item_of(g: &Game, c: CardId) -> Option<u32> {
+    g.stack.iter().rev().find(|x| x.kind == StackKind::Spell && x.card == Some(c) && !x.countered).map(|x| x.id)
+}
+
+/// is the spell a copier aimed at still there to be copied (None: it never was an item of its own)
+pub fn still_copyable(g: &Game, item: Option<u32>) -> bool {
+    item.is_none_or(|id| g.stack.iter().any(|x| x.id == id && !x.countered))
+}
+
 /// `counterable` without Veil of Summer: Mindbreak Trap exiles a spell, it does not counter it (Veil does not stop it)
 pub fn counterable_but_veil(g: &Game, it: &StackItem) -> bool {
     let Some(c) = it.card else { return true };
@@ -2527,6 +2538,9 @@ pub fn ai_respond(g: &mut Game, q: PlayerId) -> Res {
     if crate::impls::eldrazi_core::distortion_respond(g, q, top_id)? {
         return Ok(());
     }
+    if crate::engine::values::silenced(g, q) {
+        return Ok(()); // Conqueror's Flail: what is left is casting
+    }
     // --- cloud-gaps: Judgment of Alexander in response to a big burn spell aimed at q
     if top.ctx.face == Some(q) && crate::impls::cloud::judgment_respond(g, q, &top)? {
         return Ok(());
@@ -2552,7 +2566,7 @@ pub fn ai_respond(g: &mut Game, q: PlayerId) -> Res {
     }
     // nothing to respond with: no counter on top, none in hand, in the graveyard (gycast) or through a Bösium Strip
     if counter_on_top(g, q).is_none()
-        && !hand.iter().any(|&x| g.db.get(x).tag(Tag::Ctr) || &*g.db.get(x).name == "Venser, Shaper Savant")
+        && !hand.iter().any(|&x| g.db.get(x).tag(Tag::Ctr) || &*g.db.get(x).name == RETURNS_ON_ENTER)
         && gycast::gy_counters(g, q).is_empty() // --- gycast P2c: a counterspell the graveyard lets q cast
         && gy_casters::strip_counter(g, q).is_none()
     {
@@ -2586,7 +2600,8 @@ pub fn ai_respond(g: &mut Game, q: PlayerId) -> Res {
     if val <= 0.0 && top.aff.is_empty() {
         return Ok(());
     }
-    let nc = hand.iter().filter(|&&x| g.db.get(x).tag(Tag::Ctr)).count()
+    let answers = |x: CardId| g.db.get(x).tag(Tag::Ctr) || &*g.db.get(x).name == RETURNS_ON_ENTER;
+    let nc = hand.iter().filter(|&&x| answers(x)).count()
         + usize::from(counter_on_top(g, q).is_some())
         + gycast::gy_counters(g, q).len()
         + usize::from(gy_casters::strip_counter(g, q).is_some());
@@ -2807,7 +2822,7 @@ pub fn counter_ok_item(g: &Game, q: PlayerId, ctr: CardId, it: &StackItem) -> bo
 fn counter_restriction(g: &Game, q: PlayerId, ctr: CardId, c: CardId, it: Option<&StackItem>) -> bool {
     let d = g.db.get(c);
     let mv = spell_mv(g, c, it.map_or(0, |x| x.ctx.x));
-    if &*g.db.get(ctr).name == "Venser, Shaper Savant" {
+    if &*g.db.get(ctr).name == RETURNS_ON_ENTER {
         return true; // "return target spell or permanent": any spell (a creature card, so no `ctr` tag)
     }
     match g.db.get(ctr).tags.str(Tag::Ctr) {
@@ -2980,10 +2995,7 @@ fn pick_counter_where(
         if !crate::ai::rules::followup_ok(g, q, ctr) {
             continue; // --- phase4-rules: a Pact whose upkeep (with every debt owed) can't be paid
         }
-        if &*d.name == "Venser, Shaper Savant"
-            && g.settings.counter_threshold(g.player(q).key).is_none()
-            && !t.has(Tag::Ctr)
-        {
+        if &*d.name == RETURNS_ON_ENTER && g.settings.counter_threshold(g.player(q).key).is_none() && !t.has(Tag::Ctr) {
             let (cg, cp) = counter_cost(g, ctr, Some(c), Some(q));
             if crate::engine::mana::can_pay_spell(g, q, ctr, cg, &cp, false)
                 && castable(g, q, ctr, zone)
@@ -3456,8 +3468,8 @@ fn counter_cast(g: &mut Game, q: PlayerId, ctr: CardId, gp: Option<gycast::Gyp>,
     }
     let spree = crate::impls::bulk_blue::spree_extra(g, q, ctr)?; // Phantom Interference: the Spirit mode too
     let name = g.db.get(ctr).name.to_string();
-    // a creature that counters with an ability of its own is a creature spell that targets nothing
-    let on_enter = ETB_COUNTERS.contains(&&*name);
+    // a creature that counters (or returns a spell) with an ability of its own is a creature spell that targets nothing
+    let on_enter = ETB_COUNTERS.contains(&&*name) || name == RETURNS_ON_ENTER;
     let on_cast_trigger = name == CAST_COUNTER;
     let mut ctx = Ctx { counter: Some(target), also: also.to_vec(), ..Ctx::default() };
     if on_enter || on_cast_trigger {
@@ -3496,6 +3508,8 @@ fn counter_cast(g: &mut Game, q: PlayerId, ctr: CardId, gp: Option<gycast::Gyp>,
         let pl = g.player_mut(q);
         let i = pl.hand.iter().position(|&c| c == ctr).unwrap();
         pl.hand.remove(i);
+        // another player's card held to be cast (Gonti's kind, a free cast out of their exile): it stays theirs
+        ctx.owner = pl.stolen.shift_remove(&ctr).filter(|&o| o != q).or(ctx.owner);
     }
     if g.player(q).life <= 0 {
         crate::engine::life::check_state(g)?; // the payment was the last of their life
@@ -3560,13 +3574,10 @@ fn counter_cast(g: &mut Game, q: PlayerId, ctr: CardId, gp: Option<gycast::Gyp>,
             g.player_mut(q).exile.push(ctr); // exiled instead of the graveyard (an instant or sorcery, never a creature)
         } else if g.db.get(ctr).creature {
             // Mystic Snake / Venser: the counter is a creature
-            g.skip_etb = &*g.db.get(ctr).name == "Venser, Shaper Savant";
             g.aim_intent = out.ctx.aim; // taken by `enter`, for this creature alone
-            let r = enter(g, q, ctr, Enter { was_cast: true, ..Enter::default() });
-            g.skip_etb = false;
-            r?;
+            enter(g, q, ctr, Enter { was_cast: true, orig: out.ctx.owner, ..Enter::default() })?;
         } else {
-            g.player_mut(q).gy.push(ctr);
+            g.player_mut(out.ctx.owner.unwrap_or(q)).gy.push(ctr);
         }
     } else {
         // countered itself: exile from a graveyard, else where the counter sends it (the graveyard for most)
@@ -3575,6 +3586,8 @@ fn counter_cast(g: &mut Game, q: PlayerId, ctr: CardId, gp: Option<gycast::Gyp>,
     Ok(true)
 }
 
+/// Venser, Shaper Savant: "when this enters, return target spell or permanent to its owner's hand"
+pub const RETURNS_ON_ENTER: &str = "Venser, Shaper Savant";
 /// creature counterspells whose counter is an enters ability: cast as creature spells, the target chosen as they enter
 pub const ETB_COUNTERS: [&str; 3] = ["Mystic Snake", "Spellstutter Sprite", "Ertai Resurrected"];
 /// the creature counterspell whose counter is a "when you cast this spell" trigger
@@ -3602,6 +3615,31 @@ pub fn trigger_counter_target(g: &Game, o: PlayerId, ctr: CardId, aim: Option<u3
         theirs + value_seen_by(g, o, x) + if counterable(g, x) { 100.0 } else { 0.0 }
     };
     Ok(cands.iter().max_by(|a, b| key(a).total_cmp(&key(b))).map(|x| x.id))
+}
+
+/// The target of a copy of counterspell c that p controls: the original's while it is legal, or a new one p chooses
+/// (CR 707.10c). The AI keeps a target that is an opponent's and else takes their most important spell; with nothing
+/// else the copy keeps its target (and may fizzle). None: there is no spell it was or could be aimed at
+pub fn copy_counter_target(g: &Game, p: PlayerId, c: CardId, was: Option<u32>) -> Res<Option<u32>> {
+    let cands: Vec<&StackItem> = g.stack.iter().rev().filter(|x| !x.countered && counter_ok_item(g, p, c, x)).collect();
+    let kept = cands.iter().find(|x| Some(x.id) == was);
+    if crate::human::is_human(g, p) {
+        let others: Vec<&&StackItem> = cands.iter().filter(|x| Some(x.id) != was).collect();
+        if others.is_empty() {
+            return Ok(was);
+        }
+        let keep = was.and_then(|t| item(g, t)).map_or("a spell that is gone".into(), |x| x.name.clone());
+        let mut labels = vec![format!("keep the target: {keep}")];
+        labels.extend(others.iter().map(|x| format!("{}'s {}", g.player(x.controller).name, x.name)));
+        let prompt = format!("The copy of {}: choose its target", g.db.get(c).name);
+        let pick = crate::human::choices::choose_one(g, p, "target", &prompt, &labels)?;
+        return Ok(if pick > 0 { Some(others[pick - 1].id) } else { was });
+    }
+    if let Some(x) = kept.filter(|x| x.controller != p) {
+        return Ok(Some(x.id));
+    }
+    let theirs = cands.iter().filter(|x| x.controller != p && counterable(g, x));
+    Ok(theirs.max_by(|a, b| a.imp.total_cmp(&b.imp)).map(|x| x.id).or(was))
 }
 
 /// the spell or ability a countering creature was cast to counter, noted on the permanent as it entered
@@ -3953,6 +3991,10 @@ pub fn settle_stack(g: &mut Game) -> Res {
             } else {
                 g.player_mut(it.ctx.owner.unwrap_or(p)).gy.push(c);
             }
+            continue;
+        }
+        if g.db.get(c).perm && !it.generic && it.zone == "copy" {
+            crate::engine::cast::enter_permanent_copy(g, p, c, &it.ctx)?;
             continue;
         }
         if g.db.get(c).perm && !it.generic {

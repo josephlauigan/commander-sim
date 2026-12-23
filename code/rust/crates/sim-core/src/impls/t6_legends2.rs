@@ -366,7 +366,7 @@ const ERTAI: &str = "Ertai Resurrected";
 /// the creature or planeswalker the destroy mode picks: the opponents' best, when it is worth a card to them
 fn ertai_target(g: &Game, p: PlayerId) -> Option<PermId> {
     let t = best_opp_nonland(g, p, |g, m| {
-        g.is_creature(m) || g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER))
+        g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER)
     })?;
     (pval(g, t) >= 3.0).then_some(t)
 }
@@ -463,7 +463,7 @@ fn ertai_person(g: &mut Game, o: PlayerId, m: PermId) -> Res {
                 && x.on_bf
                 && !x.phased
                 && !(x.owner != o && crate::engine::values::untargetable(g, t))
-                && (g.is_creature(t) || x.cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER)))
+                && (g.is_creature(t) || crate::engine::values::ptypes(g, t).has(Types::PLANESWALKER))
         })
         .collect();
     let mut labels: Vec<String> = items.iter().map(|x| x.1.clone()).collect();

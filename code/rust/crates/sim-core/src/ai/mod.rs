@@ -653,7 +653,7 @@ pub fn combo_interrupted(g: &mut Game, p: PlayerId, which: &str, key: &[PermId])
         for c in g.player(q).hand.clone() {
             let d = g.db.get(c);
             let Some(rem) = d.tags.str(Tag::Rem) else { continue };
-            if !d.instant {
+            if !d.instant || !crate::engine::cast::castable(g, q, c, "hand") {
                 continue;
             }
             let tgt = d.tags.str(Tag::Tgt).unwrap_or("c");

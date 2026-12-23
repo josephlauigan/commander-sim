@@ -392,6 +392,7 @@ fn copier_hook(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
 
 fn copier_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId, flare: bool, sac: Option<PermId>) -> Res {
     let ctx = g.cur_cast.as_ref().filter(|x| x.0 == spell).map(|x| x.1.clone());
+    let item = crate::engine::stack::spell_item_of(g, spell);
     if let Some(m) = sac {
         crate::glog!(g, "  {} sacrifices {} to cast {}", g.player(p).name, g.perm(m).name, name_of(g, c));
         die(g, m, "sac")?;
@@ -413,7 +414,9 @@ fn copier_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId, flare: bool, s
     }
     // taken (Commandeer): the copy is the taker's (countered: `cast_window` has moved the card)
     if let Some((who, _)) = cast_window(g, p, c, "hand", Ctx::default(), 3.0, vec![])? {
-        copy_spell(g, who, spell, ctx.as_ref(), false)?;
+        if crate::engine::stack::still_copyable(g, item) {
+            copy_spell(g, who, spell, ctx.as_ref(), false)?;
+        }
         g.player_mut(p).gy.push(c);
     }
     check_state(g)

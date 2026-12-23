@@ -331,7 +331,7 @@ fn human_flicker(g: &mut Game, src: PermId, p: PlayerId, other: bool, rocks: boo
         .filter(|&m| {
             (m != src || !other)
                 && !g.perm(m).phased
-                && (g.is_creature(m) || (rocks && g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))))
+                && (g.is_creature(m) || (rocks && crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)))
                 && !crate::engine::values::protected_from(g, m, crate::engine::values::colors_of(g, src)) // targeted
         })
         .collect();
@@ -1689,7 +1689,7 @@ fn victimize_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 fn constellation(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let o = owner(g, src);
     if owner(g, m) == o
-        && g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ENCHANTMENT))
+        && crate::engine::values::ptypes(g, m).has(Types::ENCHANTMENT)
         && trigger_window(g, o, Some(src), "constellation: draw a card", None)?
     {
         if cname(g, src) == "Setessan Champion" {

@@ -1281,20 +1281,28 @@ pub struct Ctx {
     pub gy_once: Option<PermId>,
 }
 
-/// What a person passed on: a copy of a spell, and the game as they saw it then
+/// What a person passed on: a copy of a spell, and what they could do about it then
 #[derive(Debug, Clone, PartialEq)]
 pub struct CopyPass {
     pub who: PlayerId,
-    /// the copy: its card, controller and what it aimed at
+    /// the copy: its card and controller
     pub card: Option<CardId>,
     pub by: PlayerId,
-    pub aim: (Option<PermId>, Option<PlayerId>, Option<u32>, Vec<PermId>),
+    /// what it does: its targets, the spell it answers, the mode and the amounts (a `Ctx` with only those)
+    pub does: Ctx,
     /// its stack item, and `Game::stack_pushes` then: the next copy of the batch is the only thing that went on since
     pub id: u32,
     pub pushes: u32,
-    /// what they held and had on the battlefield (with what was tapped)
+    /// what they could do then (`human::responses`: from hand, graveyard, exile, the command zone and permanents, as
+    /// locks, mana and life allow) ...
+    pub menu: Vec<(u8, u32, String)>,
+    /// ... and what they held, had on the battlefield (with what was tapped), in counted tokens and floating
     pub held: Vec<CardId>,
     pub board: Vec<(PermId, bool)>,
+    pub tokens: [u32; 5],
+    pub pool: crate::human::mana::ManaPool,
+    /// resolving it would have put them, or a permanent of theirs it aims at, out of the game
+    pub fatal: bool,
 }
 
 impl CopyPass {
@@ -1303,9 +1311,13 @@ impl CopyPass {
         // pushed one at a time (the next push), or all at once (they resolve from the top down)
         let next =
             (now.pushes == self.pushes + 1 && now.id == now.pushes) || (now.pushes == self.pushes && now.id < self.id);
-        next && (self.who, self.card, self.by, &self.aim) == (now.who, now.card, now.by, &now.aim)
+        next && (self.who, self.card, self.by, &self.does) == (now.who, now.card, now.by, &now.does)
+            && self.menu == now.menu
             && self.held == now.held
             && self.board == now.board
+            && self.tokens == now.tokens
+            && self.pool == now.pool
+            && (self.fatal || !now.fatal) // the copy that would end it when the last one would not: always ask
     }
 }
 
@@ -1610,9 +1622,9 @@ pub struct Game {
     /// practice mode: the further modes of the counterspell a person is casting (`mode`, `perms`, `kicks`, `victim`),
     /// moved onto its `Ctx` as it goes on the stack (`human::modes`)
     pub person_modes: Option<Box<Ctx>>,
-    /// a person's last pass on a copy of a spell (`human::stack_priority`): they aren't asked again about the rest of its
-    /// batch while nothing changes
-    pub copy_pass: Option<Box<CopyPass>>,
+    /// each person's last pass on a copy of a spell (`human::stack_priority`): they aren't asked again about the rest of
+    /// its batch while nothing changes
+    pub copy_pass: Vec<CopyPass>,
     /// set only on a copy of the game that asks what this person could do (`human::hook_ready`): their mana is what they
     /// could make, not only what is in their pool
     pub reach: Option<PlayerId>,
@@ -1888,7 +1900,7 @@ impl Game {
             unc_cast: None,
             confluence: None,
             person_modes: None,
-            copy_pass: None,
+            copy_pass: Vec::new(),
             reach: None,
             waived: None,
             aimed: None,

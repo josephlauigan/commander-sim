@@ -624,9 +624,7 @@ fn fighters(g: &Game, q: PlayerId) -> Vec<PermId> {
         .perms
         .iter()
         .copied()
-        .filter(|&m| {
-            live(g, m) && (g.is_creature(m) || g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER)))
-        })
+        .filter(|&m| live(g, m) && (g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER)))
         .collect()
 }
 

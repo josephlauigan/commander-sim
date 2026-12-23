@@ -1554,8 +1554,7 @@ fn dust(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     for q in g.players.iter().filter(|q| q.alive) {
         for &m in &q.perms {
             let x = g.perm(m);
-            let Some(cd) = x.cd else { continue };
-            let ty = g.db.get(cd).types;
+            let ty = crate::engine::values::ptypes(g, m);
             if Some(m) != t
                 && !x.phased
                 && (ty.has(Types::ARTIFACT) || ty.has(Types::ENCHANTMENT))

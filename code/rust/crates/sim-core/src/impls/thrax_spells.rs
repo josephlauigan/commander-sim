@@ -194,7 +194,7 @@ fn metamorph_ai_options(g: &Game) -> Vec<PermId> {
             let c = y.cd.unwrap();
             let d = g.db.get(c);
             !g.player(y.owner).is_commander(c)
-                && (g.is_creature(x) || d.types.has(Types::ARTIFACT))
+                && (g.is_creature(x) || crate::engine::values::ptypes(g, x).has(Types::ARTIFACT))
                 && !d.tag(Tag::Clone)
         })
         .collect()

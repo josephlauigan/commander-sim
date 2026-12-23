@@ -877,11 +877,7 @@ pub fn removal_options(g: &Game, p: PlayerId, s: &Situation) -> Vec<Opt> {
             continue;
         }
         if t.has(Tag::Needart3)
-            && g.player(p)
-                .perms
-                .iter()
-                .filter(|&&m| g.perm(m).cd.is_some_and(|x| g.db.get(x).types.has(Types::ARTIFACT)))
-                .count()
+            && g.player(p).perms.iter().filter(|&&m| crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)).count()
                 < 3
         {
             continue;
@@ -1533,15 +1529,10 @@ pub fn hook_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bool>
 /// Silence), and so is a suspend; Pithing Needle stops its activated abilities; a foretell, a plot and a land drop are
 /// neither
 fn unlocked(g: &Game, p: PlayerId, c: CardId, zone: &str, plays: &mut Vec<Opt>) {
-    if plays.is_empty() || !g.cast_checks() {
+    if plays.is_empty() || !(g.cast_checks() || crate::engine::values::silenced(g, p)) {
         return;
     }
-    let may_cast = castable(g, p, c, zone);
-    let needled = crate::impls::t6_stax::needle_stops(g, &g.db.get(c).name);
-    plays.retain(|x| match crate::human::alt::use_of(x) {
-        None => may_cast,
-        Some(how) => (may_cast || !how.needs_cast()) && !(needled && how.activated()),
-    });
+    plays.retain(|x| crate::engine::cast::use_allowed(g, p, c, zone, crate::human::alt::use_of(x)));
 }
 
 /// Gandalf, Friend of the Shire: flexible sorceries (card draw, tutors, token makers, targeted removal) with no
@@ -2052,7 +2043,7 @@ pub fn choose_defender(g: &mut Game, p: PlayerId) -> PlayerId {
             .iter()
             .filter_map(|&m| {
                 let x = g.perm(m);
-                let pw = x.cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER));
+                let pw = crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER);
                 if !pw || x.loyalty.unwrap_or(0) == 0 {
                     return None;
                 }

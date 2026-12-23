@@ -118,9 +118,27 @@ pub fn card_tag(g: &Game, m: PermId, t: Tag) -> bool {
 /// m is an artifact: an artifact card (also as a copy gives it the type, or a Spacecraft with enough charge), or a token
 /// made as an artifact (a Construct, a Thopter, Wurmcoil Engine's Wurms, Liquimetal Torque's land)
 pub fn is_artifact_perm(g: &Game, m: PermId) -> bool {
-    // a face-down permanent is a 2/2 creature and nothing else (CR 708.2), whatever its card is
-    !g.perm(m).data.truthy(DataKey::Facedown)
-        && (chars::card_types(g, m).has(crate::cards::Types::ARTIFACT) || crate::impls::t5::is_artifact(g, m))
+    chars::card_types(g, m).has(crate::cards::Types::ARTIFACT)
+}
+
+/// p's artifact permanents on the battlefield, each once (an animated land sits in both lists)
+pub fn artifact_perms(g: &Game, p: PlayerId) -> impl Iterator<Item = PermId> + '_ {
+    let pl = g.player(p);
+    let lands = pl.lands.iter().filter(|m| !pl.perms.contains(m));
+    pl.perms
+        .iter()
+        .chain(lands)
+        .copied()
+        .filter(move |&m| g.perm(m).on_bf && !g.perm(m).phased && is_artifact_perm(g, m))
+}
+
+/// how many artifacts p controls, the one count every reader uses (Karn, Mox Opal, affinity, metalcraft): the artifact
+/// permanents (cards, tokens, artifact lands, Liquimetal Torque's marks) and the tokens the engine keeps as numbers on
+/// the player (Treasure, Food, Clue, Blood, and the one Incubator)
+pub fn artifact_count(g: &Game, p: PlayerId) -> u32 {
+    let pl = g.player(p);
+    let tokens = [pl.treasures, pl.foods, pl.clues, pl.bloods, u32::from(pl.incubator > 0)];
+    tokens.iter().fold(artifact_perms(g, p).count() as u32, |n, &t| n.saturating_add(t))
 }
 
 pub fn card_name(g: &Game, m: PermId) -> Option<&str> {
@@ -485,7 +503,7 @@ pub fn pval(g: &Game, m: PermId) -> f64 {
     if !g.auras.is_empty() && cd.creature {
         v += 1.5 * cardcode::own_auras_on(g, m) as f64; // removing it takes the Auras too
     }
-    if cd.types.has(crate::cards::Types::PLANESWALKER) {
+    if ptypes(g, m).has(crate::cards::Types::PLANESWALKER) {
         let loy = x.loyalty.unwrap_or(0) as f64;
         v = v.max(3.0 + 0.4 * loy + if x.is_cmd { 2.0 } else { 0.0 } + 5.0 * cardcode::ult_pressure(g, m).min(1.2));
     }

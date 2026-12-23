@@ -71,7 +71,7 @@ pub(crate) fn opp_creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
 
 /// the card's types include t (Python's `m.cd is not None and 'A' in m.cd.types`)
 pub(crate) fn card_is(g: &Game, m: PermId, t: Types) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(t))
+    crate::engine::values::ptypes(g, m).has(t)
 }
 
 /// a spare body: a token or a creature worth little (pval below `under`)

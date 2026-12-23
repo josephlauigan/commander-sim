@@ -88,7 +88,7 @@ fn mana_spent(g: &Game, p: PlayerId, c: CardId) -> u32 {
 }
 
 fn is_artifact(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))
+    crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)
 }
 
 // ================================================================== the Ring
