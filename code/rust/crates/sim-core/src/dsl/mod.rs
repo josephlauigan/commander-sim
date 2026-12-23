@@ -869,7 +869,7 @@ fn run(
                 // an Eldrazi Monument in the wipe goes last (they are destroyed together, and its controller's
                 // creatures are indestructible while it stands): only when some library held one (`monument_deck`)
                 if g.monument_deck && e.kind == "destroy" {
-                    ms.sort_by_key(|&m| &*g.perm(m).ability_name(&g.db) == crate::impls::marchesa::MONUMENT); // stable: false first
+                    ms.sort_by_key(|&m| g.perm(m).ability_name(&g.db) == crate::impls::marchesa::MONUMENT); // stable: false first
                 }
                 let wipe_kind: Sym = match e.kind.as_str() {
                     "exile" => "exile",

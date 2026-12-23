@@ -205,7 +205,7 @@ fn remove_one(
         crate::impls::bites::becomes_target(g, m, a)?; // Tenured Concocter: "becomes the target of ... an opponent controls"
         crate::impls::green_cards::becomes_target(g, m, a)?; // Cactarantula
     }
-    let aimed = targets && !matches!(&*kind, "edict" | "wipe");
+    let aimed = targets && !matches!(kind, "edict" | "wipe");
     if aimed && crate::impls::t6_copies::image_targeted(g, m)? && !g.perm(m).on_bf {
         return Ok(()); // --- card-models-2: a Phantasmal Image that became the target is sacrificed
     }
@@ -244,7 +244,7 @@ pub fn apply_removal_rest(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind
         return Ok(());
     }
     // (the costs of targeting a permanent; "whenever damage is dealt to it" applies to what does not target too)
-    let taxed = targets || &*g.perm(m).ability_name(&g.db) == "Phyrexian Obliterator";
+    let taxed = targets || g.perm(m).ability_name(&g.db) == "Phyrexian Obliterator";
     if g.perm(m).cd.is_some()
         && spell.is_some()
         && actor != Some(owner)

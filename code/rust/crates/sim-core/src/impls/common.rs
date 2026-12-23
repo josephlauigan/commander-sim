@@ -3332,7 +3332,7 @@ pub fn theorist_draws(g: &mut Game, p: PlayerId) -> Res {
 /// a Theorist on the battlefield, phased in, with its abilities
 fn theorist_active(g: &Game, m: PermId) -> bool {
     let x = g.perm(m);
-    x.on_bf && !x.phased && !x.neutered && &*x.ability_name(&g.db) == THEORIST
+    x.on_bf && !x.phased && !x.neutered && x.ability_name(&g.db) == THEORIST
 }
 
 fn theorist_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {

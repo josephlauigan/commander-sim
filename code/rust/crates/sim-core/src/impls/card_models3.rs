@@ -196,11 +196,8 @@ fn zilortha_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
 /// weren't blocked." Called by `combat::resolve_blocks` for attacker a blocked by b: true when p controls Zilortha, a
 /// is not a Human, and p takes the damage to the player (always, unless the blocker would die and is worth 4+).
 pub fn zilortha_unblocked(g: &Game, p: PlayerId, a: PermId, b: PermId, b_dies: bool) -> bool {
-    let has = g
-        .player(p)
-        .perms
-        .iter()
-        .any(|&m| live(g, m) && &*g.perm(m).ability_name(&g.db) == ZILORTHA && g.is_creature(m));
+    let has =
+        g.player(p).perms.iter().any(|&m| live(g, m) && g.perm(m).ability_name(&g.db) == ZILORTHA && g.is_creature(m));
     if !has || g.perm(a).cd.is_some_and(|c| g.db.get(c).has_subtype("human")) {
         return false;
     }
@@ -368,7 +365,7 @@ fn innkeepers(g: &Game, p: PlayerId) -> impl Iterator<Item = i64> + '_ {
     g.player(p)
         .perms
         .iter()
-        .filter(move |&&m| live(g, m) && &*g.perm(m).ability_name(&g.db) == INNKEEPER)
+        .filter(move |&&m| live(g, m) && g.perm(m).ability_name(&g.db) == INNKEEPER)
         .map(move |&m| class_level(g, m))
 }
 

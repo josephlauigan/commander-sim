@@ -2031,7 +2031,7 @@ fn count_named(g: &Game, p: PlayerId, name: &str) -> i32 {
     g.player(p)
         .perms
         .iter()
-        .filter(|&&m| g.perm(m).on_bf && !g.perm(m).phased && &*g.perm(m).ability_name(&g.db) == name)
+        .filter(|&&m| g.perm(m).on_bf && !g.perm(m).phased && g.perm(m).ability_name(&g.db) == name)
         .count() as i32
 }
 
@@ -2390,7 +2390,7 @@ fn seph_fodder(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
         .into_iter()
         .filter(|&m| {
             m != src
-                && !super::common::is_sac_outlet(&g.perm(m).ability_name(&g.db))
+                && !super::common::is_sac_outlet(g.perm(m).ability_name(&g.db))
                 && !g.perm(m).is_cmd
                 && !sheoldred_perm(g, m)
                 && !crate::engine::values::no_sac(g, m)
