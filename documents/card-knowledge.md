@@ -410,14 +410,15 @@ finds rows in the cache but none under the current prompt is an error (`--model 
 ### Colour-neutral rule fixes (2026-12-19 to 2026-12-22)
 
 An audit on 2026-12-19 found the rule roles of coloured cards wrong on about 8% of a random sample and 21% of popular
-cards, because the rules ignored whole phrasing classes. Two PRs added colour-neutral rules, each class with its own rule
-id, non-certain evidence and blind gold labels written before the rule (`source = "new-3a"` and `"new-3b"` in
+cards, because the rules ignored whole phrasing classes. Three PRs added colour-neutral rules, each class with its own rule
+id, non-certain evidence and blind gold labels written before the rule (`source = "new-3a"`, `"new-3b"` and `"new-3c"` in
 `roles_gold_regression.toml`):
 
 | PR | Rule ids | Roles |
 |---|---|---|
 | 3a | `stun-lock`; C12 owner-creates; `mass-removal` (swept object only, return-all); `name-tutor`; `fight` (also "those creatures fight each other"); `aura-shrink`; `tuck`, `tuck-spell`, `tuck-all` | stax, tokens, ramp, wipe, tutor, removal, counter |
 | 3b | `extra-land`, `mana-double`, `mana-double-fixing`, `x-land`, `dual-land`, `chosen-colour-land`, `bounce-land`, `token-double`, `counter-double` | ramp, fixing, tokens, counters |
+| 3c | `bite`; `targeted-damage`; `multi-target`; `minus-counters`; `hand-exile`, `reveal-discard`; `graveyard-exile` (also same-name searches); `landwalk-grant`, `double-strike-grant`; `impulse`; `mass-sacrifice` | removal, discard, gy-hate, evasion, draw, wipe |
 
 JD's rulings behind them (2026-12-19; the rest of the standard is unchanged): a stun counter on another permanent is a
 lock (`stax`, never `counters`); a tuck is removal and a tuck that can hit a spell is also `counter`; Boon of Emrakul,
@@ -426,6 +427,14 @@ colour is fixing (C16 reversed for lands only); a two-colour bounce land is fixi
 Vigor are tokens, and Doubling Season and Primal Vigor are also counters; untappers are not ramp (a tap/untap role is for
 the taxonomy step).
 
+Rulings behind 3c (made by the coordinator under JD's delegation; JD approved 3c and its five deck-card changes 2026-12-22): an opponent's hand
+exile, including "reveal their hand, you choose a card, exile it", is `discard`; a mass -1/-1 for a turn is `wipe` (C14's
+analogy); a one-card impulse from your own library is `draw` only when repeatable (or when storm copies it), as a
+cantrip is not draw (convention 3), while cascade and exiling cards from an opponent's library to play them stay `draw`
+(net card advantage, as before 3c; discover is not read as draw yet, a known gap); a grant of landwalk or double strike to other
+creatures, tribal lords included, is `evasion`; -1/-1 counters on your own creature as a cost are neither removal nor
+counters.
+
 Hand patches (2026-12-22): 33 `[[patch]]` entries in `roles_overrides.toml` cover audit cards no rule class reaches. JD
 approved three by name: Urborg, Tomb of Yawgmoth is `fixing`, a written exception to "a source of ONE colour is not
 fixing" (every other land keeps its own colours and gains black; it does not extend to other one-colour sources);
@@ -433,16 +442,20 @@ Arzakon is `removal` and `ramp`; Steel Hellkite is `wipe` and `removal`. The exc
 note, not in `roles.toml`, whose definitions are part of the LLM prompt (a change would discard the LLM cache).
 
 Measured on the 2026-12-11 catalog: `roles_gold.toml` stays 249/0/0; the regression set's old entries are unchanged and
-its new entries went from 188 differences to 35 (the rest are cards no class reaches, hand-patch candidates);
+its 3a/3b entries went from 188 differences to 35 and its 3c entries from 135 to 25 (the rest are cards no class
+reaches, or older rules' calls);
 `roles --rules` is byte-deterministic. A blind labeller who never saw the rules labelled a seeded sample of changed
-cards (up to 15 per rule, 263 cards): every new rule scored at least 0.93 precision. Colourless per-role precision
+cards (up to 15 per rule; 263 cards for 3a and 3b, 151 for 3c): every 3a and 3b rule scored at least 0.93 precision,
+and every 3c rule at least 0.93 except `targeted-damage` (12/15; its one clear error, a one-shot 1 damage rider, is a
+hand patch). Colourless per-role precision
 against the 2026-12-12 agent labels fell only where a ruling changed the answer (stax: stun; ramp: land from hand;
-fixing: chosen-colour lands). Each PR had a Sol adversarial pass (`tests/adv_roles_3a.rs`, `tests/adv_roles_3b.rs`).
+fixing: chosen-colour lands). Each PR had a Sol adversarial pass (`tests/adv_roles_3a.rs`, `tests/adv_roles_3b.rs`,
+`tests/adv_roles_3c.rs`).
 
 Known gaps left for later: explore is not read as `counters`; the ramp accept's `contains("less")` also matches
-"unless" (Rhystic Cave keeps its patch); the read-only mining of the LLM answers (2026-12-21) found further gaps (bite
-spells, some targeted-damage forms, hand disruption, graveyard exile, landwalk and double-strike grants, impulse draw,
-stax restrictions) for a later PR, and families that need a ruling first.
+"unless" (Rhystic Cave keeps its patch); one -1/-1 counter on a target still gives `counters` and `removal`; discover is not read as `draw`; the
+families that need a ruling first (steal and exchange, temporary +N/-M, fabricate, goad, "target player mills", wheels,
+polymorph with compensation, stax restrictions on opponents).
 
 ## Packages and slots
 
@@ -560,7 +573,7 @@ works with `find --role`, `--text`, `--status`, the digest sections and the reco
 | Approach doc | `knowledge-base` | written |
 | 1 `bulk-sync` | `knowledge-bulk-sync` | done, merged into `knowledge-base` |
 | 2 `find` | `knowledge-find` | done, merged into `knowledge-base` |
-| 3 Roles, rule stage | `knowledge-roles`; `kb-roles-rules-a`, `kb-roles-rules-b` | done, merged into `knowledge-base`; colour-neutral rule fixes 3a and 3b built and reviewed 2026-12-22 ([Colour-neutral rule fixes](#colour-neutral-rule-fixes-2026-12-19-to-2026-12-22)) |
+| 3 Roles, rule stage | `knowledge-roles`; `kb-roles-rules-a`, `kb-roles-rules-b`, `kb-roles-rules-c` | done, merged into `knowledge-base`; colour-neutral rule fixes 3a, 3b and 3c built and reviewed 2026-12-22 ([Colour-neutral rule fixes](#colour-neutral-rule-fixes-2026-12-19-to-2026-12-22)) |
 | 3L Roles, local LLM stage | `knowledge-llm`, `knowledge-final` | built and measured against the real model (dense Qwen3.6-27B); the targeted production run is done (12,288 of 12,520 cards classified, cache committed) and `llm_add` is off for all 26 roles until the additions are audited ([LLM results](#llm-results-2026-11-22)) |
 | 3b `map` and `digest` | `knowledge-digest` | done, merged into `knowledge-base` |
 | 4 Status, decks and findings join | `knowledge-status` | done, merged into `knowledge-base` (adversarial tests, Opus review; no-record cards print `m:N`, Full-auto counts as below Full) |

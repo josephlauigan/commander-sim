@@ -566,3 +566,15 @@ note = "Hand patch 2026-12-22 ('damage to that creature' class): '{T}: Choose ta
 name = "Practiced Tactics"
 add = ["removal"]
 note = "Hand patch 2026-12-22 ('damage to that creature' class): 'Choose target attacking or blocking creature. ... deals damage to that creature equal to twice the number of creatures in your party' is targeted damage removal."
+
+# --- PR 3c blind precision check (2026-12-22): two cards the 3c rules get wrong that no narrow rule fixes.
+
+[[patch]]
+name = "Invasion of Regatha // Disciples of the Inferno"
+remove = ["removal"]
+note = "Hand patch 2026-12-22 (3c precision check): 'When this Siege enters, it deals 4 damage to another target battle or opponent and 1 damage to up to one target creature' is a one-shot 1 damage rider (convention 8), not removal; the targeted-damage rule reads it."
+
+[[patch]]
+name = "Mind's Desire"
+add = ["draw"]
+note = "Hand patch 2026-12-22 (3c precision check): 'exile the top card of your library. Until end of turn, you may play that card' with Storm copies the impulse once per earlier spell, so it plays several cards (convention 3); the one-card impulse filter cannot see storm."

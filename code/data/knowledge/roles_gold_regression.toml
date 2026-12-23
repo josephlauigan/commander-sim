@@ -3542,3 +3542,2730 @@ primary = ""
 source = "new-3b"
 not_roles = ["ramp"]
 note = "'{1}, {T}: Untap target creature.' is an untapper (not ramp); the haste-for-abilities clause grants no role."
+
+[[card]]
+name = "Ram Through"
+oracle_id = "4b1befff-48fa-47a3-832e-bdaf43495c02"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Target creature you control deals damage equal to its power to target creature you don't control.' is a bite onto an opposing creature: removal. The trample excess to the controller is a rider."
+
+[[card]]
+name = "Rabid Bite"
+oracle_id = "6d5dc34b-3eea-4b77-8db7-94bc30b14c4c"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Target creature you control deals damage equal to its power to target creature you don't control.' (bite): removal."
+
+[[card]]
+name = "Bite Down"
+oracle_id = "623903de-3c04-4745-9af3-d7ec9fb2574d"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'deals damage equal to its power to target creature or planeswalker you don't control' (bite onto an opposing permanent): removal."
+
+[[card]]
+name = "Tail Slash"
+oracle_id = "69c51904-f758-4853-a86c-317c04462ea2"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Target creature you control deals damage equal to its power to target creature you don't control.' (bite): removal."
+
+[[card]]
+name = "Ambuscade"
+oracle_id = "5e419975-e054-4c35-8845-a08589ebb08f"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = ["anthem"]
+note = "'It deals damage equal to its power to target creature an opponent controls.' is the bite (removal); the '+1/+0 until end of turn' on one target creature is a minor one-creature pump (clause C9), not anthem."
+
+[[card]]
+name = "Rocky Rebuke"
+oracle_id = "fd85db70-8616-42df-9dac-bad7923f88d7"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Target creature you control deals damage equal to its power to target creature an opponent controls.' (bite): removal."
+
+[[card]]
+name = "Cosmic Hunger"
+oracle_id = "fe84ce0b-cd25-41ee-82c1-8ab03df5791b"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Target creature you control deals damage equal to its power to another target creature, planeswalker, or battle.' (bite): removal."
+
+[[card]]
+name = "Polliwallop"
+oracle_id = "efd2a4ca-1bd0-4762-a997-f099326b1746"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'deals damage equal to twice its power to target creature you don't control' (bite): removal; Affinity for Frogs is a cost reduction for the card itself only (convention 7), no ramp."
+
+[[card]]
+name = "Moonlight Hunt"
+oracle_id = "f38a6cb4-79dd-4c12-9896-8c6655e275f8"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Each creature you control that's a Wolf or a Werewolf deals damage equal to its power to that creature' onto a creature you don't control: a multi-source bite, removal."
+
+[[card]]
+name = "Hunter's Bow"
+oracle_id = "810592fe-65f5-4c95-9d75-d6806e004903"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'That creature deals damage equal to its power to up to one target creature you don't control.' is a bite on enter (removal); the equipped reach and ward {2} are for the equipped creature only and give no role."
+
+[[card]]
+name = "Ravenous Tyrannosaurus"
+oracle_id = "9cfac390-4638-4654-8b50-65c0f0886b18"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Whenever this creature attacks, it deals damage equal to its power to up to one other target creature.' is a repeatable bite trigger (removal); devour is a one-time sacrifice option on entering."
+
+[[card]]
+name = "Halana, Kessig Ranger"
+oracle_id = "f5aa7385-12ea-4ecb-86eb-e8622ebb6908"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'When you do, that creature deals damage equal to its power to target creature.' is a repeatable bite (pay {2}): removal; reach and partner are keywords."
+
+[[card]]
+name = "Abyssal Hunter"
+oracle_id = "b96ccc2f-88e5-4522-924e-76fc76dc3b39"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'{B}, {T}: Tap target creature. This creature deals damage equal to its power to that creature.' is a repeatable one-sided bite (removal); the tap is part of it (convention 11 does not apply)."
+
+[[card]]
+name = "Tahngarth, Talruum Hero"
+oracle_id = "c5b4131e-13aa-4a22-b8f5-e5f9d366cb4f"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'{1}{R}, {T}: Tahngarth deals damage equal to its power to target creature.' is a repeatable bite (removal); the creature's damage back to Tahngarth is the cost of the ability; vigilance is printed."
+
+[[card]]
+name = "Cyclops Gladiator"
+oracle_id = "ca5711d1-8cc9-4540-a567-778b56d51f50"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Whenever this creature attacks, you may have it deal damage equal to its power to target creature defending player controls.' is a repeatable attack-trigger bite on an opposing creature: removal."
+
+[[card]]
+name = "Murderous Redcap"
+oracle_id = "a498bc70-36e7-4454-bc44-906893df38b8"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'When this creature enters, it deals damage equal to its power to any target.' can hit a creature: removal (convention 8, Lightning Bolt precedent); persist is a keyword."
+
+[[card]]
+name = "Master of the Wild Hunt"
+oracle_id = "dd25cab9-15cc-40f5-9b68-8f345dd7e952"
+roles = ["tokens", "removal"]
+primary = "tokens"
+source = "new-3c"
+not_roles = []
+note = "'At the beginning of your upkeep, create a 2/2 green Wolf' (tokens) and '{T}: ... Each Wolf tapped this way deals damage equal to its power to target creature' (a repeatable bite, removal)."
+
+[[card]]
+name = "Wing Puncture"
+oracle_id = "5de32ec7-3085-4b6b-a52e-5a1b3fdf07d3"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Target creature you control deals damage equal to its power to target creature with flying.' is a bite; narrow targets still count when it is the card's main ability (convention 6)."
+
+[[card]]
+name = "Electropotence"
+oracle_id = "c2459c41-82b4-4ca2-b634-11b55ddb63d9"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'that creature deals damage equal to its power to any target' is a repeatable bite that can hit a creature (pay {2}{R}): removal."
+
+[[card]]
+name = "Vivien, Arkbow Ranger"
+oracle_id = "3e83dec6-e1a0-4137-aaab-308dfd3122e1"
+roles = ["counters", "removal"]
+primary = "counters"
+source = "new-3c"
+not_roles = []
+note = "'+1: Distribute two +1/+1 counters among up to two target creatures' (counters) and '-3: Target creature you control deals damage equal to its power to target creature or planeswalker' (a bite, not an ultimate); the -5 ultimate gives no role (convention 13); the trample grant is incidental."
+
+[[card]]
+name = "Gravitic Punch"
+oracle_id = "90ea4c57-e0ff-4697-912c-c6e2dc873529"
+roles = []
+primary = ""
+source = "new-3c"
+not_roles = ["removal"]
+note = "'Target creature you control deals damage equal to its power to target player.' is a bite onto a player only, a one-shot burn: neither removal nor drain (convention 8); jump-start is only a replay."
+
+[[card]]
+name = "Hellhole Flailer"
+oracle_id = "e13c1703-1184-4a8c-9310-f11e4e673597"
+roles = []
+primary = ""
+source = "new-3c"
+not_roles = ["removal", "drain"]
+note = "'Sacrifice this creature: It deals damage equal to its power to target player or planeswalker.' is a one-shot self-sacrifice that cannot target a creature (conventions 2, 8): no removal, no sac-outlet; unleash is a one-time counter option."
+
+[[card]]
+name = "Fiendlash"
+oracle_id = "2d21dc80-2900-4dc3-9657-f17b50716481"
+roles = ["drain"]
+primary = "drain"
+source = "new-3c"
+not_roles = ["removal"]
+note = "'Whenever equipped creature is dealt damage, it deals damage equal to its power to target player or planeswalker.' is a repeatable bite onto a player or planeswalker only (never a creature): drain by convention 8, not removal; the +2/+0 and reach are for the equipped creature only."
+
+[[card]]
+name = "Champion of the Path"
+oracle_id = "b326ccd5-8ad2-441c-9d73-82ee6390dd36"
+roles = ["drain"]
+primary = "drain"
+source = "new-3c"
+not_roles = ["removal"]
+note = "'Whenever another Elemental you control enters, it deals damage equal to its power to each opponent.' is a repeatable damage trigger to opponents only (drain, convention 8), not a bite onto a creature; behold is an additional cost."
+
+[[card]]
+name = "Giggling Skitterspike"
+oracle_id = "ca02cb31-9850-48bf-bc8d-ed86a4d4d4f7"
+roles = ["drain"]
+primary = "drain"
+source = "new-3c"
+not_roles = ["removal"]
+note = "'Whenever this creature attacks, blocks, or becomes the target of a spell, it deals damage equal to its power to each opponent.' is a repeatable damage trigger to players only (drain, convention 8): not removal; indestructible is printed and monstrosity is a one-time counter keyword."
+
+[[card]]
+name = "Dual Shot"
+oracle_id = "e56056dc-637e-4229-ae2c-dfd06d24086b"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'deals 1 damage to each of up to two target creatures.' is targeted damage on opposing creatures (convention 8, targeted damage that can hit a creature is removal; it is not one of the excluded one-shot 1-damage enter triggers)."
+
+[[card]]
+name = "Cast into the Fire"
+oracle_id = "b24ed296-e17d-4e36-8a86-a370868b0136"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'1 damage to each of up to two target creatures' and 'Exile target artifact' are both targeted removal modes."
+
+[[card]]
+name = "Jaya's Immolating Inferno"
+oracle_id = "f5f0deb0-070a-45b6-9b81-0bc8143f3040"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'deals X damage to each of up to three targets' is targeted damage that can hit creatures: removal; the legendary-sorcery cast condition is only a restriction."
+
+[[card]]
+name = "Fall of the Titans"
+oracle_id = "55e564b4-7c08-4109-bd67-da5f31fe002e"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'deals X damage to each of up to two targets' can kill creatures: removal; surge is a cost alternative for the card itself (convention 7)."
+
+[[card]]
+name = "Aurelia's Fury"
+oracle_id = "ceaa0e02-2dec-412d-86aa-c1129fd0fb08"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'deals X damage divided as you choose among any number of targets' (removal); tapping the damaged creatures and the noncreature-spell lock on players are riders."
+
+[[card]]
+name = "Avacyn's Judgment"
+oracle_id = "f3ae58ed-8ef7-4e0a-945f-1f622157236b"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'deals 2 damage divided as you choose among any number of targets' (removal); madness is a cast alternative."
+
+[[card]]
+name = "Bogardan Hellkite"
+oracle_id = "699bc130-2f1f-4bc8-a25f-9329e40efbb1"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'When this creature enters, it deals 5 damage divided as you choose among any number of targets.' is a divided-damage enter trigger that can kill several creatures: removal (a targeted effect, not an each-creature sweep, C14); flash and flying are printed keywords."
+
+[[card]]
+name = "Conflagrate"
+oracle_id = "0de0bc10-9699-47f9-bb98-b5bac2063756"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'deals X damage divided as you choose among any number of targets' is removal; flashback is an alternate mode of the same effect (convention 13)."
+
+[[card]]
+name = "Fire Covenant"
+oracle_id = "025939a0-424a-41bf-8fc9-2ef9ea5485f7"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'deals X damage divided as you choose among any number of target creatures' is removal; the life payment is the cost of the caster (convention 16): not drain."
+
+[[card]]
+name = "Fury"
+oracle_id = "fbf9f8c5-849f-45d5-8129-5fc683c21a04"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'it deals 4 damage divided as you choose among any number of target creatures and/or planeswalkers' (removal); double strike is printed on itself (convention 1); evoke is a cost alternative."
+
+[[card]]
+name = "Hail of Arrows"
+oracle_id = "37429f88-e29b-4b1b-90fd-23a04d703c0a"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'deals X damage divided as you choose among any number of target attacking creatures' is targeted removal."
+
+[[card]]
+name = "Pyrokinesis"
+oracle_id = "d001febc-d511-4e65-a631-91dc9415056b"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'deals 4 damage divided as you choose among any number of target creatures' is targeted removal; the pitch alternative cost is not ramp (convention 7)."
+
+[[card]]
+name = "Pyrotechnics"
+oracle_id = "794b9ddf-1660-441f-9cc2-a0f5d4d0cf22"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'deals 4 damage divided as you choose among any number of targets' is targeted removal."
+
+[[card]]
+name = "Rolling Thunder"
+oracle_id = "9c47888b-28a5-4c43-9ee4-a9059e3c367d"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'deals X damage divided as you choose among any number of targets' is targeted removal."
+
+[[card]]
+name = "Fight with Fire"
+oracle_id = "202b275e-e0c4-482d-abe9-c5e6360208f3"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'deals 5 damage to target creature', or kicked '10 damage divided as you choose among any number of targets': removal in both modes."
+
+[[card]]
+name = "Dragonlord Atarka"
+oracle_id = "daff70a4-a990-47c9-b6ef-2c379272c8a3"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'it deals 5 damage divided as you choose among any number of target creatures and/or planeswalkers your opponents control': removal; flying and trample are printed on itself (convention 1)."
+
+[[card]]
+name = "Meteor Shower"
+oracle_id = "d2110083-b30f-43f1-9352-7536f5e19d3c"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'deals X plus 1 damage divided as you choose among any number of targets' is targeted removal."
+
+[[card]]
+name = "Violent Eruption"
+oracle_id = "842578ca-0a86-4e96-bfd5-45931488f7c1"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'deals 4 damage divided as you choose among any number of targets' is targeted removal; madness is a cast alternative."
+
+[[card]]
+name = "Mythos of Vadrok"
+oracle_id = "0b72fdeb-80b2-4691-93b9-8df5307b4641"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'deals 5 damage divided as you choose among any number of target creatures and/or planeswalkers' is removal; the can't-attack-or-block clause is a one-turn rider (convention 11 spirit)."
+
+[[card]]
+name = "Volcanic Salvo"
+oracle_id = "9c2fd3a3-96f2-4e84-85a9-77698c2f83aa"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'deals 6 damage to each of up to two target creatures and/or planeswalkers' is targeted removal; the self cost reduction is for the card itself only (convention 7)."
+
+[[card]]
+name = "Arrow Volley Trap"
+oracle_id = "131dc114-cd48-43d9-93b3-88df85640e09"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'deals 5 damage divided as you choose among any number of target attacking creatures' is targeted removal; the trap cost is an alternative cost for itself."
+
+[[card]]
+name = "Roil's Retribution"
+oracle_id = "38e43d06-33f1-4672-b0be-b0ea8bf36291"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'deals 5 damage divided as you choose among any number of target attacking or blocking creatures' is targeted removal."
+
+[[card]]
+name = "Impractical Joke"
+oracle_id = "c8da73ed-2834-4094-8723-a4ad75660290"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'deals 3 damage to up to one target creature or planeswalker' is single-target damage: removal; 'Damage can't be prevented this turn' is a rider."
+
+[[card]]
+name = "Chainsaw"
+oracle_id = "3db40361-5f55-417e-a7cd-7e360cc91b4d"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'When this Equipment enters, it deals 3 damage to up to one target creature.' is removal; rev counters are bookkeeping counters (convention 4) and the equipped bonus gives no role."
+
+[[card]]
+name = "Tri-Sentinel, Act of Vengeance"
+oracle_id = "d9cc9fc9-522e-4598-9a09-c95824d77acd"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'for each opponent, Tri-Sentinel deals 3 damage to up to one target creature that player controls' (a targeted enter trigger, repeatable through unearth): removal; flying, menace and trample are printed on itself (convention 1)."
+
+[[card]]
+name = "Polukranos, World Eater"
+oracle_id = "ecbf5560-853a-43a9-bf70-ac8d403b0ce8"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'it deals X damage divided as you choose among any number of target creatures your opponents control' when it becomes monstrous: targeted removal; monstrosity is a one-time counter keyword (convention 4)."
+
+[[card]]
+name = "Magmatic Core"
+oracle_id = "b9526bd5-ed83-466f-8819-e9a8487bbe77"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'this enchantment deals X damage divided as you choose among any number of target creatures' every end step is a repeatable targeted-damage removal; cumulative upkeep is its own cost."
+
+[[card]]
+name = "Boltwave"
+oracle_id = "bb8cccc8-e56f-42fa-a0d7-fc889b5e1c7b"
+roles = []
+primary = ""
+source = "new-3c"
+not_roles = ["removal", "drain"]
+note = "'deals 3 damage to each opponent.' is a one-shot burn spell to players only: neither removal nor drain (convention 8)."
+
+[[card]]
+name = "Sizzle"
+oracle_id = "938cc97f-3908-401e-94cd-32004aff1ef1"
+roles = []
+primary = ""
+source = "new-3c"
+not_roles = ["removal", "drain"]
+note = "'deals 3 damage to each opponent.' is a one-shot burn spell to players only: neither removal nor drain (convention 8)."
+
+[[card]]
+name = "Breath of Malfegor"
+oracle_id = "81e6ade9-a38f-4655-b09c-9ca41a11face"
+roles = []
+primary = ""
+source = "new-3c"
+not_roles = ["removal", "drain"]
+note = "'deals 5 damage to each opponent.' is a one-shot burn spell to players only: neither removal nor drain (convention 8)."
+
+[[card]]
+name = "Rile"
+oracle_id = "0c4e0e46-77f1-4ff6-afbc-1a67feceedfb"
+roles = []
+primary = ""
+source = "new-3c"
+not_roles = ["removal"]
+note = "'deals 1 damage to target creature you control. That creature gains trample until end of turn. Draw a card.' damages your own creature and replaces itself (a cantrip, convention 3): no role."
+
+[[card]]
+name = "Whiptail Moloch"
+oracle_id = "d57079ae-7760-4a81-895f-dc8990896ed7"
+roles = []
+primary = ""
+source = "new-3c"
+not_roles = ["removal"]
+note = "'it deals 3 damage to target creature you control' is damage to your own creature (it must hit a creature you control): not removal."
+
+[[card]]
+name = "Spiteful Bully"
+oracle_id = "410acdbc-3a00-49db-a712-ad970d24b363"
+roles = []
+primary = ""
+source = "new-3c"
+not_roles = ["removal"]
+note = "'this creature deals 3 damage to target creature you control' hits only your own creature (a drawback): not removal."
+
+[[card]]
+name = "Angel of Serenity"
+oracle_id = "f4ce6078-8c7b-4f68-b324-13130c63a983"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'you may exile up to three other target creatures from the battlefield and/or creature cards from graveyards' is a multi-target exile (targeted multi-permanent removal, convention 8: removal, not wipe); the leave-the-battlefield return of the exiled cards does not make it blink; flying is printed."
+
+[[card]]
+name = "Aurelia's Vindicator"
+oracle_id = "4f452ce7-1166-4810-afed-ea5e156a6f52"
+roles = ["removal", "lifegain"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'exile up to X other target creatures from the battlefield and/or creature cards from graveyards' when turned face up is multi-target removal; printed lifelink on a permanent is lifegain, listed last (convention 1); ward and flying are printed on itself."
+
+[[card]]
+name = "Armaggon, Future Shark"
+oracle_id = "e2a35850-92c5-40ab-8697-2e995819d7ac"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'When Armaggon enters, destroy up to three target creatures.' is multi-target destroy: removal (a targeted multi-permanent destroy is not wipe, convention 8); flash is a keyword."
+
+[[card]]
+name = "Curtains' Call"
+oracle_id = "cfb1b64b-bf78-4015-ac29-cdcdf2adaa02"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Destroy two target creatures.' is multi-target destroy: removal; undaunted is a cost reduction for the card itself only."
+
+[[card]]
+name = "Descent of the Dragons"
+oracle_id = "d32c6f64-c4b0-4451-8986-a0abc1fc2bb3"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Destroy any number of target creatures.' is multi-target removal; the 4/4 Dragon tokens go to the destroyed creatures' controllers as compensation, not to you (clause C12): not tokens."
+
+[[card]]
+name = "Into the Core"
+oracle_id = "ad08ad3a-bc58-43da-b7f3-4a478132da8a"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Exile two target artifacts.' is multi-target exile: removal."
+
+[[card]]
+name = "Rack and Ruin"
+oracle_id = "e04552f4-41c1-40f3-996e-de796c9967e4"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Destroy two target artifacts.' is multi-target destroy: removal."
+
+[[card]]
+name = "Force of Vigor"
+oracle_id = "5f627e45-deee-4a4f-8128-57b0d8ebc553"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Destroy up to two target artifacts and/or enchantments.' is multi-target destroy: removal; the pitch alternative cost is not ramp (convention 7)."
+
+[[card]]
+name = "Consign to Dust"
+oracle_id = "8ac493f2-9519-44d7-b6ac-8c020ad2cede"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Destroy any number of target artifacts and/or enchantments.' is multi-target destroy: removal; strive is an additional cost per target."
+
+[[card]]
+name = "Silence the Believers"
+oracle_id = "3c2de008-5747-49c0-89c1-83331cb55896"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Exile any number of target creatures and all Auras attached to them.' is multi-target exile: removal; strive is an additional cost per target."
+
+[[card]]
+name = "Phyrexian Purge"
+oracle_id = "df032801-fccf-4bff-aa88-d01650b6c81e"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Destroy any number of target creatures.' is multi-target destroy: removal; the life payment is the caster's cost (convention 16): not drain."
+
+[[card]]
+name = "Violent Ultimatum"
+oracle_id = "a04cfcc5-7bb4-4352-ad8d-9d625585e656"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Destroy three target permanents.' is a multi-target destroy: removal (targeted, so not wipe, convention 8)."
+
+[[card]]
+name = "Hex"
+oracle_id = "89457fa8-b0e2-4277-b6a9-c6601c59b46d"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Destroy six target creatures.' is a multi-target destroy: removal, not wipe (convention 8, Decimate precedent)."
+
+[[card]]
+name = "Wicked Pact"
+oracle_id = "39e21a5a-b278-478a-854c-17695c0f6246"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Destroy two target nonblack creatures. You lose 5 life.' is multi-target destroy: removal; the life loss is the caster's own (convention 16)."
+
+[[card]]
+name = "Reckless Spite"
+oracle_id = "a684df3a-5441-4daa-86d1-c47a91b35e6a"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Destroy two target nonblack creatures. You lose 5 life.' is multi-target destroy: removal; the life loss is the caster's own (convention 16)."
+
+[[card]]
+name = "Ashes to Ashes"
+oracle_id = "944a52d9-bb14-43c5-8d05-2afaf023dc9f"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Exile two target nonartifact creatures. Ashes to Ashes deals 5 damage to you.' is multi-target exile: removal; the damage is to yourself (convention 16)."
+
+[[card]]
+name = "Peace and Quiet"
+oracle_id = "0517f736-e6eb-4fdb-8288-e0c8a9a44379"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Destroy two target enchantments.' is multi-target destroy: removal."
+
+[[card]]
+name = "Dust to Dust"
+oracle_id = "b17eb586-0272-4d02-be75-de06ea044b6f"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Exile two target artifacts.' is multi-target exile: removal."
+
+[[card]]
+name = "Barrier Breach"
+oracle_id = "581425e6-3128-4f83-9efc-17028fc65078"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Exile up to three target enchantments.' is multi-target exile: removal; cycling {2} draws a card as the card is discarded (a cantrip cost, convention 3)."
+
+[[card]]
+name = "Angel of the Ruins"
+oracle_id = "14878a5f-7983-4133-a1a7-9d539531e092"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'When this creature enters, exile up to two target artifacts and/or enchantments.' is multi-target exile: removal; Plainscycling finds one basic type only (not fixing, convention 5); flying is printed."
+
+[[card]]
+name = "Protector of the Wastes"
+oracle_id = "4534e260-06fd-4054-8077-505c2f6c5767"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'exile up to two target artifacts and/or enchantments controlled by different players' on enter or when monstrous: multi-target exile, removal; monstrosity is a one-time counter keyword (convention 4)."
+
+[[card]]
+name = "Chancellor Gorkon"
+oracle_id = "24d194d3-f83a-496b-921a-77c09c68b0e1"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'When Chancellor Gorkon dies, exile up to two target creatures.' is a multi-target exile trigger and its main ability: removal; vigilance is printed."
+
+[[card]]
+name = "Hour of Need"
+oracle_id = "2002dd67-2347-4869-98de-299074206684"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Exile any number of target creatures.' is multi-target exile; the 4/4 Sphinx tokens go to the exiled creatures' controllers as compensation (clause C12): not tokens."
+
+[[card]]
+name = "Sylvan Reclamation"
+oracle_id = "aeec8e85-6571-4da6-8a48-f5d3985ca10b"
+roles = ["removal", "fixing"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Exile up to two target artifacts and/or enchantments.' (multi-target exile, removal) and 'Basic landcycling {2}' finds any basic land: fixing (convention 5 and 13, Ash Barrens precedent)."
+
+[[card]]
+name = "Midnight Arsonist"
+oracle_id = "d9ee7916-2c9d-4489-8dd8-86929b09c6ea"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'When this creature enters, destroy up to X target artifacts without mana abilities' is multi-target destroy: removal (a narrow, conditional version still counts, convention 6)."
+
+[[card]]
+name = "Pest Infestation"
+oracle_id = "1b704798-0c69-4c18-ac7e-42933ce90028"
+roles = ["removal", "tokens"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Destroy up to X target artifacts and/or enchantments' (multi-target destroy, removal) and 'Create twice X 1/1 ... Pest creature tokens' (tokens, a main effect for you)."
+
+[[card]]
+name = "Ulamog, the Ceaseless Hunger"
+oracle_id = "0bfa4512-e35a-4c93-b324-80ec659f5a97"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'When you cast this spell, exile two target permanents.' is a multi-target exile: removal; indestructible is printed on itself (convention 1) and the library exile of an opponent is none of the 26 roles."
+
+[[card]]
+name = "Eerie Interlude"
+oracle_id = "0634091a-a74c-4cea-b6d1-7324a725554a"
+roles = ["blink"]
+primary = "blink"
+source = "new-3c"
+not_roles = ["removal"]
+note = "'Exile any number of target creatures you control. Return those cards to the battlefield ... at the beginning of the next end step.' is a blink of your own creatures, not removal."
+
+[[card]]
+name = "Displace"
+oracle_id = "334e2147-5944-4558-b2bc-2f2bfb96dfa5"
+roles = ["blink"]
+primary = "blink"
+source = "new-3c"
+not_roles = ["removal"]
+note = "'Exile up to two target creatures you control, then return those cards to the battlefield' is a blink of your own creatures, not removal."
+
+[[card]]
+name = "Illusionist's Stratagem"
+oracle_id = "1225bee2-c829-4a93-9f75-3495277c23bc"
+roles = ["blink"]
+primary = "blink"
+source = "new-3c"
+not_roles = ["removal", "draw"]
+note = "'Exile up to two target creatures you control, then return those cards' is a blink; 'Draw a card.' is the spell's cantrip (convention 3): not draw."
+
+[[card]]
+name = "Semester's End"
+oracle_id = "3aeba3c2-5517-4870-8802-29b0fa70ffae"
+roles = ["blink"]
+primary = "blink"
+source = "new-3c"
+not_roles = ["removal", "counters"]
+note = "'Exile any number of target creatures and/or planeswalkers you control ... return each of them' is a blink of your own permanents; the extra counter on return is a one-time enter bonus (convention 4), not counters."
+
+[[card]]
+name = "Temporal Tribulation"
+oracle_id = "912d6e44-b479-4e07-88a8-9ab5132163f4"
+roles = ["blink"]
+primary = "blink"
+source = "new-3c"
+not_roles = ["removal"]
+note = "'Exile two target permanents you control. Return those cards to the battlefield ... at the beginning of the next end step.' is a blink of your own permanents; flashback replays the same effect."
+
+[[card]]
+name = "Silver Surfer, Cosmic Voyager"
+oracle_id = "3ce1f550-d044-4cb1-991b-e98449f74507"
+roles = ["blink"]
+primary = "blink"
+source = "new-3c"
+not_roles = ["removal"]
+note = "'exile any number of other target permanents you control. Return those cards to the battlefield' is a blink of your own permanents; flash and flying are printed on itself (convention 1)."
+
+[[card]]
+name = "Dismember"
+oracle_id = "fd74f8eb-0253-42dd-8277-186d4934da38"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Target creature gets -5/-5 until end of turn.' is a -N/-N shrink on a target (a non-Aura, N at least 2): removal (definition: -X/-X); the Phyrexian mana is a cost option, not ramp."
+
+[[card]]
+name = "Disfigure"
+oracle_id = "77eafe49-b9c5-461d-89c5-cec217dd2974"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Target creature gets -2/-2 until end of turn.' is -N/-N with N = 2 on a target: removal."
+
+[[card]]
+name = "Grasp of Darkness"
+oracle_id = "494c819d-7d73-432b-8c96-4cb9dcd31094"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Target creature gets -4/-4 until end of turn.' is a -N/-N shrink on a target: removal."
+
+[[card]]
+name = "Last Gasp"
+oracle_id = "a82c3860-4dd6-4ffd-aa8f-ab8df687db6c"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Target creature gets -3/-3 until end of turn.' is a -N/-N shrink on a target: removal."
+
+[[card]]
+name = "Cruel Finality"
+oracle_id = "1285a519-b3a8-4014-8f33-89f3beb0c00b"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Target creature gets -2/-2 until end of turn. Scry 1.' is removal; scry 1 is not selection (convention 15)."
+
+[[card]]
+name = "Gollum's Bite"
+oracle_id = "cf0492de-cec5-4455-839f-212246b7e9ea"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Target creature gets -2/-2 until end of turn.' is removal; the graveyard ability that tempts the Ring gives no role."
+
+[[card]]
+name = "Death Wind"
+oracle_id = "a636b62a-340b-444d-9161-f6d3367b745c"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Target creature gets -X/-X until end of turn.' is a -X/-X on a target: removal."
+
+[[card]]
+name = "Ob Nixilis's Cruelty"
+oracle_id = "c638957f-88bf-40c2-834c-2be39d73bf41"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Target creature gets -5/-5 until end of turn. If that creature would die this turn, exile it instead.' is removal."
+
+[[card]]
+name = "Moment of Craving"
+oracle_id = "1489551f-5714-471b-a0e6-f40bc3085afc"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = ["lifegain"]
+note = "'Target creature gets -2/-2 until end of turn.' is the main effect (removal); 'You gain 2 life.' is a small rider on a spell whose main effect is something else (convention 16)."
+
+[[card]]
+name = "Nightmarish End"
+oracle_id = "70f5e932-0dc5-4c34-b7be-16cd80ec10b7"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Target creature gets -X/-X until end of turn, where X is the number of cards in your hand.' is a -X/-X on a target: removal."
+
+[[card]]
+name = "Flunk"
+oracle_id = "5cd99378-e8e2-43fe-80fc-13d680746a4a"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Target creature gets -X/-X until end of turn, where X is 7 minus the number of cards in that creature's controller's hand.' is a -X/-X on a target: removal."
+
+[[card]]
+name = "Chupacabra Echo"
+oracle_id = "68c56db4-c97a-4c1b-a6f6-096392488e21"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'target creature an opponent controls gets -X/-X until end of turn' on enter is a -X/-X on a target: removal."
+
+[[card]]
+name = "Caustic Exhale"
+oracle_id = "c4023e1f-26e3-4225-98d0-3d33f6654616"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Target creature gets -3/-3 until end of turn.' is removal; behold a Dragon or pay {1} is an additional cost."
+
+[[card]]
+name = "Faerie Fencing"
+oracle_id = "450a9b73-9024-4103-b9f9-216a2f395cff"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Target creature gets -X/-X until end of turn' (plus an extra -3/-3 with a Faerie) is a -X/-X on a target: removal."
+
+[[card]]
+name = "Hornet Harasser"
+oracle_id = "5c0c3f08-4f65-4b04-8bfc-1532160f3e28"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'When this creature dies, target creature gets -2/-2 until end of turn.' is a -N/-N death trigger on a target and the card's main ability: removal."
+
+[[card]]
+name = "Induce Despair"
+oracle_id = "1e8ff8b3-5b7f-47f2-9321-7a3b6f6e88aa"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Target creature gets -X/-X until end of turn, where X is the revealed card's mana value.' is removal; the reveal is an additional cost."
+
+[[card]]
+name = "Necrotic Wound"
+oracle_id = "a30159ae-f6a6-4e29-bca2-769d3657d310"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Target creature gets -X/-X until end of turn, where X is the number of creature cards in your graveyard.' is removal; the exile-instead rider is not gy-hate."
+
+[[card]]
+name = "Infused Arrows"
+oracle_id = "942216f7-6803-4ab3-9239-463002590f6f"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'{T}, Remove X charge counters from this artifact: Target creature gets -X/-X until end of turn.' is a -X/-X on a target: removal; sunburst charge counters are bookkeeping (convention 4)."
+
+[[card]]
+name = "Gurmag Rakshasa"
+oracle_id = "2be43acc-a815-44bc-8803-d702e553fbc1"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'target creature an opponent controls gets -2/-2 until end of turn' on enter is removal; the +2/+2 on one creature you control is a one-creature temporary pump (clause C9), not anthem; menace is printed."
+
+[[card]]
+name = "Executioner's Swing"
+oracle_id = "bd9ab645-d8ed-4cdd-8d8e-53383b5501ba"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Target creature that dealt damage this turn gets -5/-5 until end of turn.' is a conditional -N/-N on a target: removal (convention 6)."
+
+[[card]]
+name = "Candy Grapple"
+oracle_id = "9588a7fd-bbe5-4a81-9a7e-d8e8f6c0537d"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Target creature gets -3/-3 until end of turn' (-5/-5 if bargained) is a -N/-N on a target: removal; bargain is an optional additional cost."
+
+[[card]]
+name = "Blight Rot"
+oracle_id = "cf5b1cf9-dcd3-44d1-b8b2-338651ebb2a1"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Put four -1/-1 counters on target creature.' is N = 4 -1/-1 counters on a target: removal."
+
+[[card]]
+name = "Skinrender"
+oracle_id = "c5c225a6-6a5e-4905-9412-dad15ba645b4"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'When this creature enters, put three -1/-1 counters on target creature.' is N = 3 -1/-1 counters on a target: removal."
+
+[[card]]
+name = "Hapatra, the Desert Fang"
+oracle_id = "6894345f-52a6-46e4-b278-0783087daee1"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'for each opponent, put X -1/-1 counters on up to one target creature that player controls' is X -1/-1 counters on a target: removal."
+
+[[card]]
+name = "Stinging Shot"
+oracle_id = "7fd7d20d-d44c-443c-a2cf-320f39a3bec4"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Put three -1/-1 counters on target creature with flying.' is N = 3 -1/-1 counters on a target (narrow, convention 6): removal; cycling replaces the card (convention 3)."
+
+[[card]]
+name = "Torment of Venom"
+oracle_id = "9e9a7f0b-ffba-43d6-892a-95fd0b8b39f8"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "'Put three -1/-1 counters on target creature.' is N = 3 -1/-1 counters on a target: removal; its controller's life loss or sacrifice is a rider (convention 16)."
+
+[[card]]
+name = "Plague Belcher"
+oracle_id = "f086a82d-8dbe-4d02-a076-03789704e9d4"
+roles = ["drain"]
+primary = "drain"
+source = "new-3c"
+not_roles = ["removal"]
+note = "'put two -1/-1 counters on target creature you control' targets your own creature as a drawback (not removal); 'each opponent loses 1 life' whenever another Zombie dies is a repeatable payoff (drain, convention 8); menace is printed."
+
+[[card]]
+name = "Baleful Ammit"
+oracle_id = "1cfa9f7d-ef1f-4907-aeb1-15c0df33fccc"
+roles = ["lifegain"]
+primary = "lifegain"
+source = "new-3c"
+not_roles = ["removal"]
+note = "'put a -1/-1 counter on target creature you control' is one counter on your own creature (not removal); printed lifelink on a permanent is lifegain (convention 1)."
+
+[[card]]
+name = "Defiant Greatmaw"
+oracle_id = "ee152ffa-9c39-48ed-9aca-e53c8ebb0231"
+roles = []
+primary = ""
+source = "new-3c"
+not_roles = ["removal", "counters"]
+note = "'put two -1/-1 counters on target creature you control' is a drawback on your own creature, and removing a -1/-1 counter is not counters; no role."
+
+[[card]]
+name = "Aboroth"
+oracle_id = "28f70f86-19a9-4811-bc10-423a05842d39"
+roles = []
+primary = ""
+source = "new-3c"
+not_roles = ["removal", "counters"]
+note = "'Cumulative upkeep—Put a -1/-1 counter on this creature.' is a bookkeeping upkeep cost on itself (convention 4): no counters, no removal."
+
+[[card]]
+name = "Ruthless Negotiation"
+oracle_id = "a82ea8f2-e576-46cd-aa08-9c98d6029db4"
+roles = ["discard"]
+primary = "discard"
+source = "new-3c"
+not_roles = []
+note = "'Target opponent exiles a card from their hand.' is hand disruption by the opponent's own loss of a card: discard; flashback replays the effect (convention 13); the draw on the graveyard cast is a rider."
+
+[[card]]
+name = "Skullcap Snail"
+oracle_id = "6420e8a0-3ef4-4f95-bb6a-12409eef4d48"
+roles = ["discard"]
+primary = "discard"
+source = "new-3c"
+not_roles = []
+note = "'When this creature enters, target opponent exiles a card from their hand.' is hand disruption: discard."
+
+[[card]]
+name = "Unscrupulous Agent"
+oracle_id = "3e7879d5-62ea-4c9a-9fc0-659d70f3a8e1"
+roles = ["discard"]
+primary = "discard"
+source = "new-3c"
+not_roles = []
+note = "'When this creature enters, target opponent exiles a card from their hand.' is hand disruption: discard."
+
+[[card]]
+name = "Yarok's Fenlurker"
+oracle_id = "6bb60f1f-9295-41ce-bdcd-3fe67f8e175c"
+roles = ["discard"]
+primary = "discard"
+source = "new-3c"
+not_roles = []
+note = "'each opponent exiles a card from their hand' on enter is hand disruption: discard; '{2}{B}: +1/+1 until end of turn' is a self pump (no anthem)."
+
+[[card]]
+name = "Kyoki, Sanity's Eclipse"
+oracle_id = "f5240f9a-597b-43e7-9876-74559df1354e"
+roles = ["discard"]
+primary = "discard"
+source = "new-3c"
+not_roles = []
+note = "'Whenever you cast a Spirit or Arcane spell, target opponent exiles a card from their hand.' is a repeatable hand disruption trigger: discard; flying is printed."
+
+[[card]]
+name = "Mindleech Ghoul"
+oracle_id = "e0f47fe2-9e97-400e-98c1-a80ca8be66f3"
+roles = ["discard"]
+primary = "discard"
+source = "new-3c"
+not_roles = []
+note = "'When this creature exploits a creature, each opponent exiles a card from their hand.' is hand disruption (conditional on the optional exploit sacrifice, convention 6); the exploit sacrifice is not a sac-outlet (convention 2)."
+
+[[card]]
+name = "Mindmelter"
+oracle_id = "dbcceed6-51a9-4ab4-b9a8-d65140661195"
+roles = ["discard"]
+primary = "discard"
+source = "new-3c"
+not_roles = []
+note = "'{3}{C}: Target opponent exiles a card from their hand.' is a repeatable hand disruption: discard; 'can't be blocked' is printed on itself (convention 1)."
+
+[[card]]
+name = "Parallax Nexus"
+oracle_id = "40fbcf4b-d79e-4e6b-bcec-1d1544b3c4a2"
+roles = ["discard"]
+primary = "discard"
+source = "new-3c"
+not_roles = []
+note = "'Remove a fade counter: Target opponent exiles a card from their hand.' is repeatable hand disruption: discard; fade counters are bookkeeping (convention 4)."
+
+[[card]]
+name = "Amnesia"
+oracle_id = "8345187a-a210-49d7-bdce-10fb2909e050"
+roles = ["discard"]
+primary = "discard"
+source = "new-3c"
+not_roles = []
+note = "'Target player reveals their hand and discards all nonland cards.' is hand disruption: discard."
+
+[[card]]
+name = "Persecute"
+oracle_id = "676c4cfa-f929-43aa-95cc-df81a596c2a2"
+roles = ["discard"]
+primary = "discard"
+source = "new-3c"
+not_roles = []
+note = "'Choose a color. Target player reveals their hand and discards all cards of that color.' is hand disruption: discard."
+
+[[card]]
+name = "Shatter Assumptions"
+oracle_id = "c1372f18-9b33-40e8-bfe2-dc4ca3b3ef55"
+roles = ["discard"]
+primary = "discard"
+source = "new-3c"
+not_roles = []
+note = "'Target opponent reveals their hand and discards all colorless nonland cards' (or all multicolored cards) is hand disruption: discard."
+
+[[card]]
+name = "Rag Man"
+oracle_id = "8132c521-44e2-4fc0-b3de-e5b92d04463a"
+roles = ["discard"]
+primary = "discard"
+source = "new-3c"
+not_roles = []
+note = "'{B}{B}{B}, {T}: Target opponent reveals their hand and discards a creature card at random.' is repeatable hand disruption: discard."
+
+[[card]]
+name = "Gruesome Discovery"
+oracle_id = "ecdae60b-c594-4e70-909b-83483104a42c"
+roles = ["discard"]
+primary = "discard"
+source = "new-3c"
+not_roles = []
+note = "'Target player discards two cards.' or, with morbid, 'reveals their hand, you choose two cards ... then that player discards those cards': hand disruption: discard."
+
+[[card]]
+name = "Thought-Stalker Warlock"
+oracle_id = "25a63171-a1a0-4c61-ac61-49bb59fe83c1"
+roles = ["discard"]
+primary = "discard"
+source = "new-3c"
+not_roles = []
+note = "'they reveal their hand, you choose a nonland card from it, and they discard that card. Otherwise, they discard a card.' is hand disruption: discard; menace is printed."
+
+[[card]]
+name = "Cabal Therapist"
+oracle_id = "9b7870df-6bca-499f-bc6e-e57f2ddfe640"
+roles = ["discard"]
+primary = "discard"
+source = "new-3c"
+not_roles = []
+note = "'target player reveals their hand and discards all cards with that name' is hand disruption (named-card discard); the optional sacrifice is part of the trigger's own cost (convention 2): no sac-outlet; menace is printed."
+
+[[card]]
+name = "Nebuchadnezzar"
+oracle_id = "7c48448e-4e13-4cda-999e-e06ae0f7dcea"
+roles = ["discard"]
+primary = "discard"
+source = "new-3c"
+not_roles = []
+note = "'Target opponent reveals X cards at random from their hand. Then that player discards all cards with that name revealed this way.' is repeatable hand disruption: discard."
+
+[[card]]
+name = "Mind Extraction"
+oracle_id = "0077740a-528b-4ee3-b331-fac321b95302"
+roles = ["discard"]
+primary = "discard"
+source = "new-3c"
+not_roles = []
+note = "'Target player reveals their hand and discards all cards of each of the sacrificed creature's colors.' is hand disruption: discard; the sacrifice is a one-time additional cost (convention 2)."
+
+[[card]]
+name = "Devour Intellect"
+oracle_id = "abf8264e-d020-4939-8092-83469b1a2244"
+roles = ["discard"]
+primary = "discard"
+source = "new-3c"
+not_roles = []
+note = "'Target opponent discards a card ... reveals their hand, you choose a nonland card from it, then that player discards that card.' is hand disruption: discard."
+
+[[card]]
+name = "Infernal Kirin"
+oracle_id = "4f07a2e6-692b-4d8c-9ecf-4d94b03706a0"
+roles = ["discard"]
+primary = "discard"
+source = "new-3c"
+not_roles = []
+note = "'target player reveals their hand and discards all cards with that spell's mana value' is a repeatable hand disruption trigger: discard; flying is printed."
+
+[[card]]
+name = "Crosis, the Purger"
+oracle_id = "f1ae1dcd-76cd-4714-9df2-1ab0ebd2ca41"
+roles = ["discard"]
+primary = "discard"
+source = "new-3c"
+not_roles = []
+note = "'that player reveals their hand and discards all cards of that color' on combat damage (pay {2}{B}) is hand disruption: discard; flying is printed."
+
+[[card]]
+name = "Trapfinder's Trick"
+oracle_id = "9792ae99-7b3a-46cb-bd22-0b33c499ce1a"
+roles = ["discard"]
+primary = "discard"
+source = "new-3c"
+not_roles = []
+note = "'Target player reveals their hand and discards all Trap cards.' is hand disruption, narrow but the card's whole effect (convention 6): discard."
+
+[[card]]
+name = "Last Rites"
+oracle_id = "3196e1f4-7f94-4eb6-ae2b-ed11ba392552"
+roles = ["discard"]
+primary = "discard"
+source = "new-3c"
+not_roles = []
+note = "'Target player reveals their hand, then you choose a nonland card from it for each card discarded this way. That player discards those cards.' is hand disruption: discard; the cards you discard first are a cost of the effect (convention 2)."
+
+[[card]]
+name = "Rakdos Augermage"
+oracle_id = "1e267dbd-b009-4e98-bfef-19f8558cde29"
+roles = ["discard"]
+primary = "discard"
+source = "new-3c"
+not_roles = []
+note = "'Then that player reveals their hand and discards a card of your choice.' makes the opponent discard (repeatable, sorcery speed): discard; first strike is printed and your own discard is part of the cost (convention 2)."
+
+[[card]]
+name = "Gitaxian Probe"
+oracle_id = "1d67f5ff-1fce-45e5-b6a1-416c569351e2"
+roles = []
+primary = ""
+source = "new-3c"
+not_roles = ["discard"]
+note = "'Look at target player's hand. Draw a card.' looks at a hand without making anyone discard, and the draw replaces itself (convention 3): no role."
+
+[[card]]
+name = "Peek"
+oracle_id = "873abbf4-c9b5-4b8f-8cd0-613cf3b9b1d5"
+roles = []
+primary = ""
+source = "new-3c"
+not_roles = ["discard"]
+note = "'Look at target player's hand. Draw a card.' looks at a hand without discard, and is a cantrip (convention 3): no role."
+
+[[card]]
+name = "Glasses of Urza"
+oracle_id = "af7fabf4-8d55-4b06-9c21-472f4a5775b4"
+roles = []
+primary = ""
+source = "new-3c"
+not_roles = ["discard"]
+note = "'{T}: Look at target player's hand.' only looks; no discard or other role."
+
+[[card]]
+name = "Telepathic Spies"
+oracle_id = "8162730e-2573-4bc0-827f-5b7b3dbf3bff"
+roles = []
+primary = ""
+source = "new-3c"
+not_roles = ["discard"]
+note = "'When this creature enters, look at target opponent's hand.' only looks at a hand: no discard."
+
+[[card]]
+name = "Ingenious Thief"
+oracle_id = "73ea2949-5812-478d-8f09-00743ce4d40f"
+roles = []
+primary = ""
+source = "new-3c"
+not_roles = ["discard"]
+note = "'When this creature enters, look at target player's hand.' only looks at a hand; flying is printed (convention 1): no role."
+
+[[card]]
+name = "Hour of Glory"
+oracle_id = "d97fd43b-146f-4d13-9c45-51bceaff742e"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = ["discard"]
+note = "'Exile target creature.' is removal; 'reveals their hand and exiles all cards from it with the same name' only triggers on a God, a rider that is not hand disruption as a main effect."
+
+[[card]]
+name = "Minamo's Meddling"
+oracle_id = "6c7239b0-e67f-4848-b244-8be9915bd2dc"
+roles = ["counter"]
+primary = "counter"
+source = "new-3c"
+not_roles = ["discard"]
+note = "'Counter target spell.' is counter; 'reveals their hand, then discards each card with the same name as a card spliced onto that spell' is a splice rider, incidental."
+
+[[card]]
+name = "Carrion Beetles"
+oracle_id = "d64a51be-2dd1-485f-98fa-c93d4c296e68"
+roles = ["gy-hate"]
+primary = "gy-hate"
+source = "new-3c"
+not_roles = []
+note = "'{2}{B}, {T}: Exile up to three target cards from a single graveyard.' is a repeatable graveyard exile: gy-hate."
+
+[[card]]
+name = "Decompose"
+oracle_id = "12c2b6bb-05f8-4291-b9a5-c4ddb7a69b9e"
+roles = ["gy-hate"]
+primary = "gy-hate"
+source = "new-3c"
+not_roles = []
+note = "'Exile up to three target cards from a single graveyard.' is graveyard exile: gy-hate."
+
+[[card]]
+name = "Disposal Mummy"
+oracle_id = "002a9cea-8cf7-48ba-83eb-e1c87a7024e5"
+roles = ["gy-hate"]
+primary = "gy-hate"
+source = "new-3c"
+not_roles = []
+note = "'When this creature enters, exile target card from an opponent's graveyard.' is graveyard exile: gy-hate."
+
+[[card]]
+name = "Disruptor Wanderglyph"
+oracle_id = "81dda1a8-72ac-4e69-8367-4f72c445197c"
+roles = ["gy-hate"]
+primary = "gy-hate"
+source = "new-3c"
+not_roles = []
+note = "'Whenever this creature attacks, exile target card from an opponent's graveyard.' is a repeatable graveyard exile: gy-hate."
+
+[[card]]
+name = "Gravegouger"
+oracle_id = "2677c0d9-1251-478e-b157-072859c593a9"
+roles = ["gy-hate"]
+primary = "gy-hate"
+source = "new-3c"
+not_roles = []
+note = "'exile up to two target cards from a single graveyard' on enter is graveyard exile: gy-hate; the cards return when it leaves, which is not blink."
+
+[[card]]
+name = "Leonin of the Lost Pride"
+oracle_id = "3c692dd9-3986-46de-ac10-cc917b7c41b7"
+roles = ["gy-hate"]
+primary = "gy-hate"
+source = "new-3c"
+not_roles = []
+note = "'When this creature dies, exile target card from an opponent's graveyard.' is graveyard exile and the card's main ability: gy-hate."
+
+[[card]]
+name = "Lord Skitter, Sewer King"
+oracle_id = "f5bed085-bb7a-4250-9599-b2a8a95e6b6f"
+roles = ["tokens", "gy-hate"]
+primary = "tokens"
+source = "new-3c"
+not_roles = []
+note = "'At the beginning of combat on your turn, create a 1/1 black Rat creature token' (tokens) and 'exile up to one target card from an opponent's graveyard' (repeatable graveyard exile, gy-hate)."
+
+[[card]]
+name = "Martyr of Bones"
+oracle_id = "a099d8fa-d51e-4dbc-a03f-6f912097d41e"
+roles = ["gy-hate"]
+primary = "gy-hate"
+source = "new-3c"
+not_roles = []
+note = "'Sacrifice this creature: Exile up to X target cards from a single graveyard.' is graveyard exile; the self-sacrifice is a cost of its own effect (convention 2, no sac-outlet)."
+
+[[card]]
+name = "Negative Zone Portal"
+oracle_id = "8430ae03-2d4c-4031-aa29-4d53815ded78"
+roles = ["gy-hate"]
+primary = "gy-hate"
+source = "new-3c"
+not_roles = []
+note = "'{2}, {T}: Exile target card from an opponent's graveyard.' is a repeatable graveyard exile: gy-hate; the single card drawn only for a creature is a small rider (convention 3)."
+
+[[card]]
+name = "Rag Dealer"
+oracle_id = "493acba2-92b0-43a4-9f4b-d49a91ca77f5"
+roles = ["gy-hate"]
+primary = "gy-hate"
+source = "new-3c"
+not_roles = []
+note = "'{2}{B}, {T}: Exile up to three target cards from a single graveyard.' is a repeatable graveyard exile: gy-hate."
+
+[[card]]
+name = "Ruin Rat"
+oracle_id = "f77012cd-170f-40df-816b-330bf85e809d"
+roles = ["gy-hate"]
+primary = "gy-hate"
+source = "new-3c"
+not_roles = []
+note = "'When this creature dies, exile target card from an opponent's graveyard.' is graveyard exile; deathtouch is a printed keyword (convention 1)."
+
+[[card]]
+name = "Scarab Feast"
+oracle_id = "8b9043d3-a1c6-4f49-9c49-ef78bbfbd4ac"
+roles = ["gy-hate"]
+primary = "gy-hate"
+source = "new-3c"
+not_roles = []
+note = "'Exile up to three target cards from a single graveyard.' is graveyard exile: gy-hate; cycling replaces the card (convention 3)."
+
+[[card]]
+name = "Scavenging Harpy"
+oracle_id = "94ea649c-9d4f-4882-a947-e2df4993b996"
+roles = ["gy-hate"]
+primary = "gy-hate"
+source = "new-3c"
+not_roles = []
+note = "'When this creature enters, exile target card from an opponent's graveyard.' is graveyard exile; flying is printed (convention 1)."
+
+[[card]]
+name = "Waste Management"
+oracle_id = "8d4e0866-d8f5-4eb6-a0fd-3fa9d4b9cf4a"
+roles = ["gy-hate", "tokens"]
+primary = "gy-hate"
+source = "new-3c"
+not_roles = []
+note = "'Exile up to two target cards from a single graveyard' (or kicked 'target player's graveyard'): gy-hate; 'Create a 2/2 ... Rogue creature token for each creature card exiled this way' is a main effect for you: tokens."
+
+[[card]]
+name = "Unlicensed Hearse"
+oracle_id = "c640654c-487e-4a2c-aced-126ed835b78f"
+roles = ["gy-hate"]
+primary = "gy-hate"
+source = "new-3c"
+not_roles = []
+note = "'{T}: Exile up to two target cards from a single graveyard.' is a repeatable graveyard exile: gy-hate; crew and the growing size give no role."
+
+[[card]]
+name = "Skullsnatcher"
+oracle_id = "5326381e-e5e7-4c3e-9565-4837b3ffaec0"
+roles = ["gy-hate"]
+primary = "gy-hate"
+source = "new-3c"
+not_roles = []
+note = "'exile up to two target cards from that player's graveyard' on combat damage is a repeatable graveyard exile: gy-hate; ninjutsu is a cast alternative."
+
+[[card]]
+name = "Zombie Cannibal"
+oracle_id = "baab3245-6616-4a4a-a168-3215a7878073"
+roles = ["gy-hate"]
+primary = "gy-hate"
+source = "new-3c"
+not_roles = []
+note = "'you may exile target card from that player's graveyard' on combat damage is a repeatable graveyard exile: gy-hate."
+
+[[card]]
+name = "Nihil Spellbomb"
+oracle_id = "b713e49f-1b13-42d1-91f2-cc7a579e7614"
+roles = ["gy-hate"]
+primary = "gy-hate"
+source = "new-3c"
+not_roles = []
+note = "'{T}, Sacrifice this artifact: Exile target player's graveyard.' is graveyard exile; the {B} cantrip when it hits the graveyard replaces itself (convention 3)."
+
+[[card]]
+name = "Soul-Guide Lantern"
+oracle_id = "1b5e6560-ff2e-4475-96cb-63f64c8a86db"
+roles = ["gy-hate"]
+primary = "gy-hate"
+source = "new-3c"
+not_roles = []
+note = "'exile target card from a graveyard' on enter and 'Exile each opponent's graveyard' on sacrifice: gy-hate; '{1}, {T}, Sacrifice: Draw a card.' is a self-sacrifice cantrip (conventions 3, 2): not draw."
+
+[[card]]
+name = "Surgical Extraction"
+oracle_id = "3bfa088c-9a47-4123-aee5-4de44e355bef"
+roles = ["gy-hate"]
+primary = "gy-hate"
+source = "new-3c"
+not_roles = []
+note = "'Choose target card in a graveyard ... exile them' removes cards from a graveyard (and the owner's hand and library): gy-hate."
+
+[[card]]
+name = "Leyline of the Void"
+oracle_id = "f4e32fc1-1b8d-441e-8e76-71f19f98e925"
+roles = ["gy-hate"]
+primary = "gy-hate"
+source = "new-3c"
+not_roles = []
+note = "'If a card would be put into an opponent's graveyard from anywhere, exile it instead.' stops graveyard use for opponents: gy-hate (definition: exiles graveyards or stops graveyard use)."
+
+[[card]]
+name = "Digsite Conservator"
+oracle_id = "ced2ae56-988a-4c60-93d0-85a2261be72c"
+roles = ["gy-hate"]
+primary = "gy-hate"
+source = "new-3c"
+not_roles = []
+note = "'Sacrifice this creature: Exile up to four target cards from a single graveyard.' is graveyard exile (the self-sacrifice is the cost of its own effect, convention 2); the optional {4} discover on death is a minor rider."
+
+[[card]]
+name = "Feral Deathgorger // Dusk Sight"
+oracle_id = "1722f814-2d4e-4d59-9b74-10ef8e89def9"
+roles = ["gy-hate"]
+primary = "gy-hate"
+source = "new-3c"
+not_roles = []
+note = "'When this creature enters, exile up to two target cards from a single graveyard.' is gy-hate; flying and deathtouch are printed; the Omen spell's single counter and cantrip draw give no role (conventions 3, 4)."
+
+[[card]]
+name = "Qutrub Forayer"
+oracle_id = "500ccb61-83b0-4b1f-ada6-65850ed5a825"
+roles = ["removal", "gy-hate"]
+primary = "removal"
+source = "new-3c"
+not_roles = []
+note = "Modal enter trigger: 'Destroy target creature that was dealt damage this turn' (narrow removal, convention 6) or 'Exile up to two target cards from a single graveyard' (gy-hate); both modes count."
+
+[[card]]
+name = "Faerie Macabre"
+oracle_id = "c7d8beb6-472c-4758-9876-e8cbf98f4f72"
+roles = ["gy-hate"]
+primary = "gy-hate"
+source = "new-3c"
+not_roles = []
+note = "'Discard this card: Exile up to two target cards from graveyards.' is graveyard exile from hand (an alternate mode, convention 13): gy-hate; flying is printed."
+
+[[card]]
+name = "Rapid Decay"
+oracle_id = "2c769dfc-79be-4fcb-840c-b72cafdd0a23"
+roles = ["gy-hate"]
+primary = "gy-hate"
+source = "new-3c"
+not_roles = []
+note = "'Exile up to three target cards from a single graveyard.' is graveyard exile: gy-hate; cycling replaces the card (convention 3)."
+
+[[card]]
+name = "Kaya, Orzhov Usurper"
+oracle_id = "7dd4a1a1-d5f4-4ac7-a9f6-34af411f070b"
+roles = ["gy-hate", "removal"]
+primary = "gy-hate"
+source = "new-3c"
+not_roles = []
+note = "'+1: Exile up to two target cards from a single graveyard' (a repeatable gy-hate) and '-1: Exile target nonland permanent with mana value 1 or less' (narrow removal, convention 6); the conditional 2 life is a rider and the -5 ultimate gives no role (convention 13)."
+
+[[card]]
+name = "Treasure Cruise"
+oracle_id = "5b6bdf5a-2742-4851-92cd-a857a3852836"
+roles = ["draw"]
+primary = "draw"
+source = "new-3c"
+not_roles = ["gy-hate"]
+note = "'Delve' exiles cards from your own graveyard as a cost of casting this spell: not gy-hate; 'Draw three cards.' is draw."
+
+[[card]]
+name = "Murderous Cut"
+oracle_id = "c0ce7d5a-68fd-41f3-b5ba-a1a178cee9ec"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = ["gy-hate"]
+note = "'Delve' exiles your own graveyard cards as a cost: not gy-hate; 'Destroy target creature.' is removal."
+
+[[card]]
+name = "Split the Spoils"
+oracle_id = "48ad5bd6-9568-4813-be29-99aef8b9327a"
+roles = ["recursion"]
+primary = "recursion"
+source = "new-3c"
+not_roles = ["gy-hate"]
+note = "'Exile up to five target permanent cards from your graveyard ... Put that pile into your hand' exiles your own graveyard only to return cards to hand: recursion, not gy-hate."
+
+[[card]]
+name = "Scholar of Combustion"
+oracle_id = "ebae61bf-6e8c-4cc9-8071-b63e781f6530"
+roles = ["recursion"]
+primary = "recursion"
+source = "new-3c"
+not_roles = ["gy-hate"]
+note = "'exile up to one target instant or sorcery card from your graveyard. You may cast that card' is a cast-from-graveyard-by-exile effect of your own card: recursion (clause C4), not gy-hate."
+
+[[card]]
+name = "Victor Mancha, Runaway"
+oracle_id = "606a83ae-c774-4abc-ba30-c113cbd1c05b"
+roles = ["recursion"]
+primary = "recursion"
+source = "new-3c"
+not_roles = ["gy-hate"]
+note = "'exile target card from your graveyard. You may play it' lets you play a card from your own graveyard: recursion, not gy-hate."
+
+[[card]]
+name = "Ritual of the Returned"
+oracle_id = "c74e7441-7563-4954-a1d3-3c0463294455"
+roles = ["tokens"]
+primary = "tokens"
+source = "new-3c"
+not_roles = ["gy-hate"]
+note = "'Exile target creature card from your graveyard. Create a black Zombie creature token' exiles your own card as part of making a token: tokens, not gy-hate."
+
+[[card]]
+name = "Scour the Desert"
+oracle_id = "86c9e08a-397a-4c24-8f4c-48a648889399"
+roles = ["tokens"]
+primary = "tokens"
+source = "new-3c"
+not_roles = ["gy-hate"]
+note = "'Exile target creature card from your graveyard. Create X 1/1 white Bird creature tokens with flying' exiles your own card for tokens: tokens, not gy-hate."
+
+[[card]]
+name = "Ivy Dancer"
+oracle_id = "f2e081be-87ef-457a-a5cb-2c2ff10cbcf5"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'{T}: Target creature gains forestwalk until end of turn.' is a repeatable landwalk grant to a target creature: evasion (convention 1, giving evasion to other creatures)."
+
+[[card]]
+name = "Weatherseed Elf"
+oracle_id = "73d0b29a-5b7a-4835-9bd4-5d00e685b851"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'{T}: Target creature gains forestwalk until end of turn.' is a repeatable landwalk grant: evasion."
+
+[[card]]
+name = "Scarwood Hag"
+oracle_id = "2b483041-4dea-468a-9857-50dae2e8a57d"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'{G}{G}{G}{G}, {T}: Target creature gains forestwalk until end of turn.' is a repeatable landwalk grant: evasion; the forestwalk-removal ability is incidental."
+
+[[card]]
+name = "Unseen Walker"
+oracle_id = "f1768dd5-c5c8-4059-9695-55b8a11eeffd"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'{1}{G}{G}: Target creature gains forestwalk until end of turn.' is a repeatable landwalk grant to any creature: evasion; its own printed forestwalk alone would give nothing (convention 1)."
+
+[[card]]
+name = "Nighthaze"
+oracle_id = "c0044283-7034-4d1d-876a-a40ea15b7cc6"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'Target creature gains swampwalk until end of turn.' is a landwalk grant (evasion); 'Draw a card.' is the spell's cantrip (convention 3): not draw."
+
+[[card]]
+name = "Part Water"
+oracle_id = "8d51d448-14a6-4125-aa80-159ed6afbd03"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'X target creatures gain islandwalk until end of turn.' is a landwalk grant to several targets: evasion (not the whole team, so not anthem, clause C9)."
+
+[[card]]
+name = "Burrowing"
+oracle_id = "d6b9b88b-e31b-4b88-9d53-3df5687804ba"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'Enchanted creature has mountainwalk.' is a landwalk grant to another creature: evasion."
+
+[[card]]
+name = "Dryad's Favor"
+oracle_id = "af740170-af87-487c-abab-a6ccdea82d97"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'Enchanted creature has forestwalk.' is a landwalk grant to another creature: evasion."
+
+[[card]]
+name = "Fishliver Oil"
+oracle_id = "75457fe5-4ab6-42c4-98e5-8ed6e8bf122c"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'Enchanted creature has islandwalk.' is a landwalk grant to another creature: evasion."
+
+[[card]]
+name = "Leshrac's Rite"
+oracle_id = "ced4538a-4919-4ef8-8bf2-2de9e0388587"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'Enchanted creature has swampwalk.' is a landwalk grant to another creature: evasion."
+
+[[card]]
+name = "Volcanic Strength"
+oracle_id = "7c60b7bd-06cc-487f-ba42-b382ac429b12"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'Enchanted creature gets +2/+2 and has mountainwalk.' grants landwalk to another creature: evasion; the +2/+2 on one creature is not anthem (clause C9)."
+
+[[card]]
+name = "Trailblazer's Boots"
+oracle_id = "634d5009-cbf3-44cb-8c15-7057f501a210"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'Equipped creature has nonbasic landwalk.' is a landwalk grant to another creature: evasion."
+
+[[card]]
+name = "Sandals of Abdallah"
+oracle_id = "ff77074f-48ef-4c01-8ede-4e9be3e483f4"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'{2}, {T}: Target creature gains islandwalk until end of turn.' is a repeatable landwalk grant: evasion; the artifact's destruction clause is a drawback."
+
+[[card]]
+name = "War Barge"
+oracle_id = "fd57331f-1cfa-4f88-a925-fc171738c3c0"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'{3}: Target creature gains islandwalk until end of turn.' is a repeatable landwalk grant: evasion; the destroy rider is a drawback."
+
+[[card]]
+name = "Berserkers' Onslaught"
+oracle_id = "85d2948c-1a79-418d-80c4-bc1012a4d313"
+roles = ["evasion", "anthem"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'Attacking creatures you control have double strike.' is a team-wide double strike grant: evasion and anthem (convention 1, applied evenly as for Archetype of Imagination)."
+
+[[card]]
+name = "Rage Reflection"
+oracle_id = "03fb26b1-6d9c-455b-9b2f-a052a9222db7"
+roles = ["evasion", "anthem"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'Creatures you control have double strike.' is a team-wide double strike grant: evasion and anthem (convention 1)."
+
+[[card]]
+name = "Blade Historian"
+oracle_id = "314f0a96-5e91-42a3-9d75-3f641f22a9ee"
+roles = ["evasion", "anthem"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'Attacking creatures you control have double strike.' is a team-wide double strike grant: evasion and anthem (convention 1)."
+
+[[card]]
+name = "True Conviction"
+oracle_id = "fc299c1c-50f3-492a-b6b8-a3664bb72ab7"
+roles = ["evasion", "anthem", "lifegain"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'Creatures you control have double strike and lifelink.' is a team-wide double strike grant (evasion, anthem) and a static team lifelink grant (lifegain, listed last, conventions 1 and C1)."
+
+[[card]]
+name = "Cleaver Riot"
+oracle_id = "49f42896-90cd-4a05-bcca-12b19f780446"
+roles = ["evasion", "anthem"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'Creatures you control gain double strike until end of turn.' is a one-shot team-wide double strike grant: evasion and anthem (as Akroma's Will)."
+
+[[card]]
+name = "Terror of Mount Velus"
+oracle_id = "8161248c-16a3-47db-a3ae-cdfd878d49e0"
+roles = ["evasion", "anthem"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'When this creature enters, creatures you control gain double strike until end of turn.' is a team-wide double strike grant; its own flying and double strike are printed keywords (convention 1)."
+
+[[card]]
+name = "Resolute Blademaster"
+oracle_id = "fec7b50a-7ed3-461d-9e91-e5c6ca9f774f"
+roles = ["evasion", "anthem"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'Rally — ... creatures you control gain double strike until end of turn.' is a repeatable team-wide double strike grant: evasion and anthem."
+
+[[card]]
+name = "Assault Strobe"
+oracle_id = "9bf4ee0f-6e28-4793-b251-f81ee444a119"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'Target creature gains double strike until end of turn.' is a one-creature double strike grant: evasion (convention 1 lists double strike); not anthem (clause C9)."
+
+[[card]]
+name = "Double Cleave"
+oracle_id = "d86f3d5e-838c-4787-9417-85a6997c3bde"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'Target creature gains double strike until end of turn.' is a one-creature double strike grant: evasion."
+
+[[card]]
+name = "Ticked Off"
+oracle_id = "91b89c21-5f35-4aa5-925b-c756ec6969b4"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'Target creature gains double strike until end of turn.' is a one-creature double strike grant: evasion."
+
+[[card]]
+name = "Raking Claws"
+oracle_id = "c2248d3d-3157-4610-868d-2b3fae2b1ec8"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'Target creature gains double strike until end of turn.' is evasion; cycling replaces the card (convention 3)."
+
+[[card]]
+name = "Sangrite Surge"
+oracle_id = "d8053319-b2a0-4df3-9787-3591d12cf1b9"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'Target creature gets +3/+3 and gains double strike until end of turn.' is a one-creature grant: evasion; not anthem (clause C9)."
+
+[[card]]
+name = "Phalanx Formation"
+oracle_id = "799e7bb4-b03c-4568-b321-7810868bdcd7"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'Any number of target creatures each gain double strike until end of turn.' is a grant to chosen targets, not the whole team: evasion, not anthem (clause C9); strive is an additional cost per target."
+
+[[card]]
+name = "Blood Mist"
+oracle_id = "22188333-69b6-4685-b96b-b8a102ad5531"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'At the beginning of combat on your turn, target creature you control gains double strike until end of turn.' is a repeatable one-creature grant: evasion."
+
+[[card]]
+name = "Duelist's Heritage"
+oracle_id = "5cdc4654-b8c5-4599-a1d2-9e9d5f6509cb"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'you may have target attacking creature gain double strike until end of turn' is a repeatable one-creature grant: evasion."
+
+[[card]]
+name = "Samut, the Tested"
+oracle_id = "fffdc2ac-bde4-4e4c-a5bd-0e6c6e49ad91"
+roles = ["evasion", "removal"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'+1: Up to one target creature gains double strike until end of turn.' (evasion) and '-2: Samut deals 2 damage divided as you choose among one or two targets' (removal); the -7 ultimate gives no role (convention 13)."
+
+[[card]]
+name = "Trostani, Three Whispers"
+oracle_id = "5c90b951-826e-4595-aacc-958904f3f794"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'{2}{W}: Target creature gains double strike until end of turn.' is a repeatable grant: evasion; the deathtouch and vigilance grants are incidental."
+
+[[card]]
+name = "Sunhome, Fortress of the Legion"
+oracle_id = "a9f8344c-1705-4254-81d6-aa05e0c69c29"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'{2}{R}{W}, {T}: Target creature gains double strike until end of turn.' is a repeatable grant: evasion; the land taps for {C} only (no fixing)."
+
+[[card]]
+name = "Fireshrieker"
+oracle_id = "a02e1ca7-23c5-41e3-a744-72fc9e9dd8ba"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'Equipped creature has double strike.' on an Equipment is a grant to another creature: evasion."
+
+[[card]]
+name = "Hard-Won Jitte"
+oracle_id = "ab433d41-e801-405c-81f7-06fa6640797d"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'Equipped creature has double strike.' on an Equipment is a grant to another creature: evasion."
+
+[[card]]
+name = "Leyline Axe"
+oracle_id = "4f597675-0f6d-438c-990c-337171927a5e"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'Equipped creature gets +1/+1 and has double strike and trample.' on an Equipment is a grant to another creature: evasion; the opening-hand clause gives no role."
+
+[[card]]
+name = "Embercleave"
+oracle_id = "4d6120d6-fcce-40bc-9fc6-e1f5beb6c728"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'Equipped creature gets +1/+1 and has double strike and trample.' on an Equipment is a grant to another creature: evasion; the cost reduction is for itself only (convention 7)."
+
+[[card]]
+name = "Théoden, King of Rohan"
+oracle_id = "e739e3ce-4c5e-4172-a9de-adf66ca6588c"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'Whenever Théoden or another Human you control enters, target creature gains double strike until end of turn.' is a repeatable one-creature grant: evasion."
+
+[[card]]
+name = "Chaos Terminator Lord"
+oracle_id = "e9dfab69-7618-4d90-8bb4-cf23581d1bad"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3c"
+not_roles = []
+note = "'At the beginning of combat on your turn, another target creature you control gains double strike until end of turn.' is a repeatable one-creature grant: evasion."
+
+[[card]]
+name = "Boros Swiftblade"
+oracle_id = "377e4dad-866b-4e02-8c10-072bf7f000be"
+roles = []
+primary = ""
+source = "new-3c"
+not_roles = ["evasion"]
+note = "'Double strike' is a printed keyword on itself (convention 1): no evasion."
+
+[[card]]
+name = "Canyon Wildcat"
+oracle_id = "dbf7b3ef-1ca4-4b0d-bec2-f5e60b150013"
+roles = []
+primary = ""
+source = "new-3c"
+not_roles = ["evasion"]
+note = "'Mountainwalk' is a printed keyword on itself (convention 1): no evasion."
+
+[[card]]
+name = "Bog Raiders"
+oracle_id = "60824fae-20ed-4122-82c9-e99a1b679c54"
+roles = []
+primary = ""
+source = "new-3c"
+not_roles = ["evasion"]
+note = "'Swampwalk' is a printed keyword on itself (convention 1): no evasion."
+
+[[card]]
+name = "Anaconda"
+oracle_id = "3eff03f1-2c5f-4c59-b465-a8c4cd05e1ba"
+roles = []
+primary = ""
+source = "new-3c"
+not_roles = ["evasion"]
+note = "'Swampwalk' is a printed keyword on itself (convention 1): no evasion."
+
+[[card]]
+name = "Fyndhorn Bow"
+oracle_id = "d37fb8bf-d293-4ac3-b744-74e4caade975"
+roles = []
+primary = ""
+source = "new-3c"
+not_roles = ["evasion"]
+note = "'Target creature gains first strike until end of turn.' is first strike alone (not evasion, not a double strike or landwalk grant, convention 1) and affects one creature: no role."
+
+[[card]]
+name = "Icatian Scout"
+oracle_id = "b1a9f49a-b0e2-481f-806d-0bc321517a4f"
+roles = []
+primary = ""
+source = "new-3c"
+not_roles = ["evasion"]
+note = "'{1}, {T}: Target creature gains first strike until end of turn.' is first strike alone: no evasion, and one creature only (not anthem)."
+
+[[card]]
+name = "Boros Guildmage"
+oracle_id = "266c2f49-82eb-48e9-a7ea-e0da787fa40e"
+roles = []
+primary = ""
+source = "new-3c"
+not_roles = ["evasion"]
+note = "'{1}{R}: Target creature gains haste ...' and '{1}{W}: ... gains first strike' are haste and first strike on one creature: no evasion (clause C8)."
+
+[[card]]
+name = "Erhnam Djinn"
+oracle_id = "d48a38c9-3dcd-4c18-8840-1b057ede3ff0"
+roles = []
+primary = ""
+source = "new-3c"
+not_roles = ["evasion"]
+note = "'target non-Wall creature an opponent controls gains forestwalk until your next upkeep' gives an opponent's creature landwalk, a drawback for you: not evasion (and not removal or stax)."
+
+[[card]]
+name = "Light Up the Stage"
+oracle_id = "8d286376-f386-43ab-a9bd-8478fb9e2497"
+roles = ["draw"]
+primary = "draw"
+source = "new-3c"
+not_roles = []
+note = "'Exile the top two cards of your library. Until the end of your next turn, you may play those cards.' is two-card impulse draw (convention 3, N at least 2): draw; spectacle is a cast alternative."
+
+[[card]]
+name = "Reckless Impulse"
+oracle_id = "584cf0fd-112a-4ca6-9c0e-1f3228a7d325"
+roles = ["draw"]
+primary = "draw"
+source = "new-3c"
+not_roles = []
+note = "'Exile the top two cards of your library. Until the end of your next turn, you may play those cards.' is two-card impulse draw: draw."
+
+[[card]]
+name = "Wrenn's Resolve"
+oracle_id = "a7d8c99c-cd44-4bad-82e6-7c7cff9bd89f"
+roles = ["draw"]
+primary = "draw"
+source = "new-3c"
+not_roles = []
+note = "'Exile the top two cards of your library. Until the end of your next turn, you may play those cards.' is two-card impulse draw: draw."
+
+[[card]]
+name = "Act on Impulse"
+oracle_id = "19ad338a-c89f-406d-ad1a-222c22044e1b"
+roles = ["draw"]
+primary = "draw"
+source = "new-3c"
+not_roles = []
+note = "'Exile the top three cards of your library. Until end of turn, you may play those cards.' is three-card impulse draw: draw."
+
+[[card]]
+name = "Embrace the Unknown"
+oracle_id = "9f36dd20-350c-4046-b57f-e6b5cc9aa999"
+roles = ["draw"]
+primary = "draw"
+source = "new-3c"
+not_roles = []
+note = "'Exile the top two cards of your library. Until the end of your next turn, you may play those cards.' is two-card impulse draw: draw; retrace only lets you recast it."
+
+[[card]]
+name = "Ecstatic Beauty"
+oracle_id = "724d933c-6e5f-458c-9b39-83b4662693ea"
+roles = ["draw"]
+primary = "draw"
+source = "new-3c"
+not_roles = []
+note = "'Exile the top three cards of your library. You may play those cards until end of turn.' is three-card impulse draw: draw; the suspend clause is a cast alternative."
+
+[[card]]
+name = "Commune with Lava"
+oracle_id = "f4aa0f64-d202-42a1-af62-0e53bbe87782"
+roles = ["draw"]
+primary = "draw"
+source = "new-3c"
+not_roles = []
+note = "'Exile the top X cards of your library. Until the end of your next turn, you may play those cards.' is variable impulse draw: draw."
+
+[[card]]
+name = "Zenith Festival"
+oracle_id = "4dabba8c-0490-41ec-a03e-f7d0c9f0edb6"
+roles = ["draw"]
+primary = "draw"
+source = "new-3c"
+not_roles = []
+note = "'Exile the top X cards of your library. You may play them until the end of your next turn.' is variable impulse draw: draw; harmonize lets you cast it again (convention 13)."
+
+[[card]]
+name = "Rob the Archives"
+oracle_id = "df45a344-5937-4a3f-a80f-581ea456ea05"
+roles = ["draw"]
+primary = "draw"
+source = "new-3c"
+not_roles = []
+note = "'Exile the top two cards of your library. You may play those cards this turn.' is two-card impulse draw: draw; the optional casualty copy is not copy as a main effect."
+
+[[card]]
+name = "Count on Luck"
+oracle_id = "73ad7bcd-4ffc-442c-b6b5-d935b9ccaaaf"
+roles = ["draw"]
+primary = "draw"
+source = "new-3c"
+not_roles = []
+note = "'At the beginning of your upkeep, exile the top card of your library. You may play that card this turn.' is a repeatable impulse draw: draw."
+
+[[card]]
+name = "Elkin Bottle"
+oracle_id = "1e381361-7404-4654-bfb4-5ea65f6e4dce"
+roles = ["draw"]
+primary = "draw"
+source = "new-3c"
+not_roles = []
+note = "'{3}, {T}: Exile the top card of your library. Until the beginning of your next upkeep, you may play that card.' is a repeatable impulse draw: draw."
+
+[[card]]
+name = "Aerial Caravan"
+oracle_id = "d13aff7c-f0ee-44e2-ae1c-62cd86ad46a6"
+roles = ["draw"]
+primary = "draw"
+source = "new-3c"
+not_roles = []
+note = "'{1}{U}{U}: Exile the top card of your library. Until end of turn, you may play that card.' is a repeatable impulse draw: draw; flying is printed."
+
+[[card]]
+name = "Cori Mountain Monastery"
+oracle_id = "35c60b66-8c85-432e-90fe-99c19d21ed15"
+roles = ["draw"]
+primary = "draw"
+source = "new-3c"
+not_roles = []
+note = "'{3}{R}, {T}: Exile the top card of your library. Until the end of your next turn, you may play that card.' is a repeatable impulse draw: draw; the land taps for {R} only (no fixing)."
+
+[[card]]
+name = "Chaos Channeler"
+oracle_id = "ea9031de-6169-4b1c-9390-7fdaf876c7cd"
+roles = ["draw"]
+primary = "draw"
+source = "new-3c"
+not_roles = []
+note = "'Whenever this creature attacks, roll a d20' and exile the top one to three cards and play them: a repeatable impulse draw (draw)."
+
+[[card]]
+name = "Tempered in Solitude"
+oracle_id = "f4aedfd3-4414-493c-bbba-75db301c0737"
+roles = ["draw"]
+primary = "draw"
+source = "new-3c"
+not_roles = []
+note = "'Whenever a creature you control attacks alone, exile the top card of your library. You may play that card this turn.' is a repeatable impulse draw: draw."
+
+[[card]]
+name = "Laelia, the Blade Reforged"
+oracle_id = "a0be9bb2-3234-4c6c-b8ce-0879b1f43003"
+roles = ["draw", "counters"]
+primary = "draw"
+source = "new-3c"
+not_roles = []
+note = "'Whenever Laelia attacks, exile the top card of your library. You may play that card this turn.' (a repeatable impulse draw) and 'put a +1/+1 counter on Laelia' whenever cards are exiled (a repeatable counter trigger on itself, convention 4); haste is printed."
+
+[[card]]
+name = "Memorial Vault"
+oracle_id = "10dda10f-2549-47e5-9a8b-fb414cf38d3f"
+roles = ["draw", "sac-outlet"]
+primary = "draw"
+source = "new-3c"
+not_roles = []
+note = "'{T}, Sacrifice another artifact: Exile the top X cards of your library ... You may play those cards this turn.' is a repeatable impulse draw (draw) whose cost is a repeatable sacrifice (sac-outlet)."
+
+[[card]]
+name = "Prophetic Flamespeaker"
+oracle_id = "b290a59a-5752-46bb-90be-9792b57bd467"
+roles = ["draw"]
+primary = "draw"
+source = "new-3c"
+not_roles = []
+note = "'Whenever this creature deals combat damage to a player, exile the top card of your library. You may play it this turn.' is a repeatable impulse draw: draw; double strike and trample are printed on itself (convention 1)."
+
+[[card]]
+name = "Abbot of Keral Keep"
+oracle_id = "09be0f69-9c7f-491f-964d-bfbbc2d4251f"
+roles = []
+primary = ""
+source = "new-3c"
+not_roles = ["draw"]
+note = "'When this creature enters, exile the top card of your library. Until end of turn, you may play that card.' is a one-card enter trigger that replaces itself (clause C19, convention 3): not draw; prowess is a printed keyword."
+
+[[card]]
+name = "Alania's Pathmaker"
+oracle_id = "ce36a450-68a6-4519-a9f0-0e3b772054eb"
+roles = []
+primary = ""
+source = "new-3c"
+not_roles = ["draw"]
+note = "'When this creature enters, exile the top card of your library. Until the end of your next turn, you may play that card.' is a fixed one-card enter impulse (clause C19): not draw."
+
+[[card]]
+name = "Crimson Operative"
+oracle_id = "d8863742-6c1c-415a-ad27-7def6d119c6a"
+roles = []
+primary = ""
+source = "new-3c"
+not_roles = ["draw"]
+note = "'When this creature enters, exile the top card of your library. Until the end of your next turn, you may play that card.' is a fixed one-card enter impulse (clause C19): not draw; prowess is printed."
+
+[[card]]
+name = "Mjölnir's Might"
+oracle_id = "8c944733-3fb5-4d1f-af1a-3fd31377eb9a"
+roles = []
+primary = ""
+source = "new-3c"
+not_roles = ["draw"]
+note = "'deals 4 damage to target player' is one-shot burn (convention 8) and the one-card impulse on a spell replaces itself (a cantrip, convention 3): no role."
+
+[[card]]
+name = "Waltz of Rage"
+oracle_id = "78df47c3-b771-4377-8963-ae3065fdcf8a"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3c"
+not_roles = ["draw"]
+note = "'Target creature you control deals damage equal to its power to each other creature.' damages each other creature: wipe (clause C14); the one-card impulse per creature death this turn is a rider."
+
+[[card]]
+name = "Stolen Strategy"
+oracle_id = "6807167a-e290-4259-940e-3cbbfa75d0a1"
+roles = ["draw"]
+primary = "draw"
+source = "new-3c"
+not_roles = []
+note = "'exile the top card of each opponent's library. Until end of turn, you may cast spells from among those exiled cards' uses opponents' libraries, not yours: not draw by definition (net cards from your own resources), and none of the other 25 roles. [relabelled 2026-12-22: convention 3 counts cascade/discover/opponent-library impulse as net card advantage, so this card is now draw.]"
+
+[[card]]
+name = "Cunning Rhetoric"
+oracle_id = "e7eb7ac8-08ab-419b-8508-987afd0bb93b"
+roles = ["draw"]
+primary = "draw"
+source = "new-3c"
+not_roles = []
+note = "'exile the top card of that player's library. You may play that card' takes a card from an attacker's library when they attack you: not draw (it is not your library) and not stax. [relabelled 2026-12-22: convention 3 counts cascade/discover/opponent-library impulse as net card advantage, so this card is now draw.]"
+
+[[card]]
+name = "Inside Information"
+oracle_id = "66961bcb-f588-47a7-b3f3-12f4ac674477"
+roles = ["draw"]
+primary = "draw"
+source = "new-3c"
+not_roles = []
+note = "'Exile the top X cards of target opponent's library. You may play those cards this turn' (paying life) takes cards from an opponent's library: not draw by definition, no other role. [relabelled 2026-12-22: convention 3 counts cascade/discover/opponent-library impulse as net card advantage, so this card is now draw.]"
+
+[[card]]
+name = "Robber of the Rich"
+oracle_id = "4df0d381-fc05-4d30-9307-48963aa2ecfd"
+roles = ["draw"]
+primary = "draw"
+source = "new-3c"
+not_roles = []
+note = "'exile the top card of their library ... you may cast that card' is a conditional steal from the defending player's library: not draw; reach and haste are printed keywords. [relabelled 2026-12-22: convention 3 counts cascade/discover/opponent-library impulse as net card advantage, so this card is now draw.]"
+
+[[card]]
+name = "Bloodbraid Elf"
+oracle_id = "3f0c9466-5ab9-4205-a84f-b4b27b5a678e"
+roles = ["draw"]
+primary = "draw"
+source = "new-3c"
+not_roles = []
+note = "'Cascade' casts one free spell from your library when cast: cascade is not impulse draw (not draw, per the brief's bait rule); haste is printed. [relabelled 2026-12-22: convention 3 counts cascade/discover/opponent-library impulse as net card advantage, so this card is now draw.]"
+
+[[card]]
+name = "Shardless Agent"
+oracle_id = "2afbaa9a-c171-4a8b-90f3-5250d8498356"
+roles = ["draw"]
+primary = "draw"
+source = "new-3c"
+not_roles = []
+note = "'Cascade' casts one free spell from your library when cast: cascade is not impulse draw. [relabelled 2026-12-22: convention 3 counts cascade/discover/opponent-library impulse as net card advantage, so this card is now draw.]"
+
+[[card]]
+name = "Maelstrom Wanderer"
+oracle_id = "ad9b7fbc-61c8-43ee-a65c-99206fd1e4df"
+roles = ["draw"]
+primary = "draw"
+source = "new-3c"
+not_roles = ["anthem"]
+note = "'Cascade, cascade' casts free spells from your library when cast: not draw; 'Creatures you control have haste' is a team-wide haste grant, which is not anthem (clause C8). [relabelled 2026-12-22: convention 3 counts cascade/discover/opponent-library impulse as net card advantage, so this card is now draw.]"
+
+[[card]]
+name = "Chimil, the Inner Sun"
+oracle_id = "119d9671-61ba-4629-89b1-f94bdec5cb74"
+roles = ["draw"]
+primary = "draw"
+source = "new-3c"
+not_roles = ["counter", "protection"]
+note = "'At the beginning of your end step, discover 5' casts a free spell from your library: discover is not impulse draw; 'Spells you control can't be countered' is neither counter nor protection (convention 17). [relabelled 2026-12-22: convention 3 counts cascade/discover/opponent-library impulse as net card advantage, so this card is now draw.]"
+
+[[card]]
+name = "Languish"
+oracle_id = "ef1a83f2-6707-41a2-b5ed-861c8e45ae07"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'All creatures get -4/-4 until end of turn.' is a mass -N/-N (N at least 2): wipe (definition: a mass -X/-X)."
+
+[[card]]
+name = "Infest"
+oracle_id = "d6850616-7db5-4141-9ab0-ae8d1f08114f"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'All creatures get -2/-2 until end of turn.' is a mass -N/-N: wipe."
+
+[[card]]
+name = "Massacre"
+oracle_id = "ce1866e9-28de-4bcc-9999-11958e6c13a6"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'All creatures get -2/-2 until end of turn.' is a mass -N/-N: wipe; the free-cast clause only reduces its own cost (convention 7)."
+
+[[card]]
+name = "Biting Rain"
+oracle_id = "485cfaca-9348-418b-a751-2ecb19f3f210"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'All creatures get -2/-2 until end of turn.' is a mass -N/-N: wipe; madness is a cast alternative."
+
+[[card]]
+name = "Choking Miasma"
+oracle_id = "158aaeab-1646-4160-9615-bc8747620a03"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3c"
+not_roles = ["counters"]
+note = "'All creatures get -2/-2 until end of turn.' is a mass -N/-N: wipe; the kicked +1/+1 counter on one creature is a one-time rider (convention 4)."
+
+[[card]]
+name = "Cloudkill"
+oracle_id = "1941239b-e131-4bde-b493-1c8c805b6a3c"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'All creatures get -X/-X until end of turn' (X = a commander's mana value) is a mass -X/-X: wipe."
+
+[[card]]
+name = "Deluge of Doom"
+oracle_id = "a81fcdf8-59e7-471d-96ce-f87e656572b1"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'All creatures get -X/-X until end of turn, where X is the number of card types among cards in your graveyard.' is a mass -X/-X: wipe."
+
+[[card]]
+name = "Terror Tide"
+oracle_id = "12be58f4-1c12-4bca-8069-1f049cd8a90c"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'All creatures get -X/-X until end of turn' (fathomless descent) is a mass -X/-X: wipe."
+
+[[card]]
+name = "Drag to the Bottom"
+oracle_id = "c4d7a200-7401-4c9a-a7cf-6c98fa8eb61a"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'Each creature gets -X/-X until end of turn' (domain) is a mass -X/-X: wipe."
+
+[[card]]
+name = "Drown in Sorrow"
+oracle_id = "5c93ec85-f87f-4121-9fbf-61fd598d1e65"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3c"
+not_roles = ["selection"]
+note = "'All creatures get -2/-2 until end of turn.' is a mass -N/-N: wipe; 'Scry 1' is not selection (convention 15)."
+
+[[card]]
+name = "Hideous Laughter"
+oracle_id = "e9022d1c-2f5c-4a1f-a44e-0e4f9651e729"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'All creatures get -2/-2 until end of turn.' is a mass -N/-N: wipe; splice only adds the text to an Arcane spell."
+
+[[card]]
+name = "Flaying Tendrils"
+oracle_id = "cc2d016a-af44-427b-a25a-593274369449"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'All creatures get -2/-2 until end of turn.' is a mass -N/-N: wipe; the exile-instead rider is not gy-hate."
+
+[[card]]
+name = "Eyeblight Massacre"
+oracle_id = "3b90dd70-798e-4dc4-99e7-b36d6823af2b"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'Non-Elf creatures get -2/-2 until end of turn.' sweeps all non-Elf creatures: wipe."
+
+[[card]]
+name = "Golden Demise"
+oracle_id = "e4648fa3-0343-414b-b04d-07fe0d132145"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'All creatures get -2/-2 until end of turn' (or only your opponents' creatures with the city's blessing) is a mass -N/-N: wipe."
+
+[[card]]
+name = "Archfiend of Sorrows"
+oracle_id = "fe84966e-0f0c-4df8-b61c-e9693492dfd8"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'When this creature enters, creatures your opponents control get -2/-2 until end of turn.' sweeps the opposing creatures: wipe (a one-sided mass -N/-N); flying is printed and unearth only replays it."
+
+[[card]]
+name = "Massacre Wurm"
+oracle_id = "93cf50cf-0ecc-4d3e-abea-778c1ebacec4"
+roles = ["wipe", "drain"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'creatures your opponents control get -2/-2 until end of turn' (wipe) and 'Whenever a creature an opponent controls dies, that player loses 2 life' (a repeatable life-loss trigger: drain, convention 8)."
+
+[[card]]
+name = "Feast of Succession"
+oracle_id = "c3601f22-7b22-4116-8633-ba67841524bd"
+roles = ["wipe", "draw"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'All creatures get -4/-4 until end of turn' (wipe) and 'You become the monarch' (the monarch draws every end step, clause C13: draw)."
+
+[[card]]
+name = "Harvester of Misery"
+oracle_id = "a0d3bb63-2977-41b2-bcc3-2488e6696cb8"
+roles = ["wipe", "removal"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'When this creature enters, other creatures get -2/-2 until end of turn' (wipe) and '{1}{B}, Discard this card: Target creature gets -2/-2 until end of turn' (a targeted -N/-N from hand, removal, convention 13); menace is printed."
+
+[[card]]
+name = "Shefet Archfiend"
+oracle_id = "06355d3f-a82d-4f12-a399-016a12824795"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'When this creature enters, all other creatures get -2/-2 until end of turn.' is a mass -N/-N: wipe; flying is printed and cycling replaces the card (convention 3)."
+
+[[card]]
+name = "Havoc Demon"
+oracle_id = "246d7f6b-7ffa-46dc-b5cb-6959f47a7dc3"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'When this creature dies, all creatures get -5/-5 until end of turn.' is a mass -N/-N death trigger and its main ability: wipe; flying is printed."
+
+[[card]]
+name = "Night Incarnate"
+oracle_id = "abd1c415-8fd3-4852-92c6-4557453dfc41"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'When this creature leaves the battlefield, all creatures get -3/-3 until end of turn.' is a mass -N/-N: wipe; deathtouch is printed and evoke is a cast alternative."
+
+[[card]]
+name = "Kagemaro, First to Suffer"
+oracle_id = "da3e399f-6801-4e4d-9b1d-ba15fcfb7ee4"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'{B}, Sacrifice Kagemaro: All creatures get -X/-X until end of turn, where X is the number of cards in your hand.' is a mass -X/-X: wipe; the self-sacrifice is its own cost (convention 2)."
+
+[[card]]
+name = "Ichor Explosion"
+oracle_id = "d33aa11b-011b-4d12-85a9-4f956153fb1d"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'All creatures get -X/-X until end of turn, where X is the sacrificed creature's power.' is a mass -X/-X: wipe; the sacrifice is a one-time additional cost (convention 2)."
+
+[[card]]
+name = "Tip the Scales"
+oracle_id = "f7cac691-960f-4e36-8eae-f24bcdc1269b"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'all creatures get -X/-X until end of turn, where X is the sacrificed creature's toughness.' is a mass -X/-X: wipe; the sacrifice is the spell's own cost (convention 2)."
+
+[[card]]
+name = "All Is Dust"
+oracle_id = "14693689-d087-43b6-9c3f-63ab0648fc20"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'Each player sacrifices all permanents they control that are one or more colors.' is a mass sacrifice: wipe."
+
+[[card]]
+name = "Destined Confrontation"
+oracle_id = "9703140f-36ee-4427-a390-c1dbdb9e4ee9"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'Each player chooses any number of creatures they control with total power 4 or less, then sacrifices all other creatures they control.' is a mass sacrifice of creatures: wipe."
+
+[[card]]
+name = "Slaughter the Strong"
+oracle_id = "7a3569a0-a55f-40c9-9588-92db35e26567"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'Each player chooses any number of creatures they control with total power 4 or less, then sacrifices all other creatures they control.' is a mass sacrifice of creatures: wipe."
+
+[[card]]
+name = "Tragic Arrogance"
+oracle_id = "8a29bd35-33ef-4317-9fe5-8aaff5d7d64d"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'each player sacrifices all other nonland permanents they control' (after you choose which to keep) is a mass sacrifice: wipe."
+
+[[card]]
+name = "Zodiark, Umbral God"
+oracle_id = "f1190fb9-72a2-48f8-bc2d-61240f1e9119"
+roles = ["wipe", "counters"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'each player sacrifices half the non-God creatures they control' is a mass sacrifice (wipe); 'Whenever a player sacrifices another creature, put a +1/+1 counter on Zodiark' is a repeatable counter trigger on itself (convention 4); indestructible is printed."
+
+[[card]]
+name = "Bringer of the Last Gift"
+oracle_id = "0fb9a8a2-4331-4259-9460-a37397554962"
+roles = ["wipe", "reanimate"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'each player sacrifices all other creatures they control' (wipe) 'Then each player returns all creature cards from their graveyard ... to the battlefield' (reanimate); flying is printed."
+
+[[card]]
+name = "Cower in Fear"
+oracle_id = "f1519fe3-af13-4491-9020-4a8d8f474713"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'Creatures your opponents control get -1/-1 until end of turn.' sweeps a group, so wipe by analogy with damage to each creature of one group (clause C14), even for -1/-1."
+
+[[card]]
+name = "Make Obsolete"
+oracle_id = "3ce755f5-855f-4b88-aa10-22f4ee76b28a"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'Creatures your opponents control get -1/-1 until end of turn.' sweeps a group, so wipe by analogy with clause C14."
+
+[[card]]
+name = "Death's-Head Buzzard"
+oracle_id = "0dd73855-6a7a-4eb4-80e0-1509f9397e5a"
+roles = ["wipe"]
+primary = "wipe"
+source = "new-3c"
+not_roles = []
+note = "'When this creature dies, all creatures get -1/-1 until end of turn.' sweeps every creature, so wipe by analogy with clause C14 (even 1 damage to each creature); flying is printed."
+
+[[card]]
+name = "Cruel Edict"
+oracle_id = "10c585c4-bf5b-4d8f-94a9-e9a5036a688f"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = ["wipe"]
+note = "'Target opponent sacrifices a creature of their choice.' is an edict: removal (definition), one creature only, not wipe."
+
+[[card]]
+name = "Diabolic Edict"
+oracle_id = "058917c1-21ab-488a-9f9c-591c55f3c596"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = ["wipe"]
+note = "'Target player sacrifices a creature of their choice.' is an edict: removal, not wipe."
+
+[[card]]
+name = "Innocent Blood"
+oracle_id = "6791ec3c-c397-4087-8c8c-84d3797df415"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = ["wipe"]
+note = "'Each player sacrifices a creature of their choice.' is a one-creature edict (the caster sacrifices too): removal, not wipe."
+
+[[card]]
+name = "Fleshbag Marauder"
+oracle_id = "4b1bf05e-753e-4350-a913-894cf3cecc0c"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = ["wipe"]
+note = "'When this creature enters, each player sacrifices a creature of their choice.' is a one-creature edict on enter: removal, not wipe."
+
+[[card]]
+name = "Merciless Executioner"
+oracle_id = "c3c45d50-9038-41df-bb2f-9bc40071845b"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = ["wipe"]
+note = "'When this creature enters, each player sacrifices a creature of their choice.' is a one-creature edict on enter: removal, not wipe."
+
+[[card]]
+name = "Hellion Eruption"
+oracle_id = "e1894a57-0faa-4e0d-8ab9-e4785f0457a4"
+roles = ["tokens"]
+primary = "tokens"
+source = "new-3c"
+not_roles = ["wipe"]
+note = "'Sacrifice all creatures you control, then create that many 4/4 red Hellion creature tokens.' sacrifices only your own creatures and replaces them: tokens, not wipe."
+
+[[card]]
+name = "Death Pit Offering"
+oracle_id = "d445032b-b243-4203-9c88-a0ac357fb9b5"
+roles = ["anthem"]
+primary = "anthem"
+source = "new-3c"
+not_roles = ["wipe"]
+note = "'sacrifice all creatures you control' on enter hits only your own creatures; 'Creatures you control get +2/+2' is a team-wide pump: anthem, not wipe."
+
+[[card]]
+name = "Soulblast"
+oracle_id = "18d4c57b-e2bf-47a0-8823-c4a79498a7ff"
+roles = ["removal"]
+primary = "removal"
+source = "new-3c"
+not_roles = ["wipe"]
+note = "'sacrifice all creatures you control' is an additional cost; 'deals damage to any target equal to the total power' is a single targeted damage: removal, not wipe."

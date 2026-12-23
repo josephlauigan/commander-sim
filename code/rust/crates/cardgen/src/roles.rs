@@ -505,6 +505,110 @@ const COUNTER_DOUBLE: &str = concat!(
     r"\bcounters? would be put on [^.]*?(?:twice|three times) that many|",
     r"\bwould put one or more (?:\+1/\+1 )?counters? on [^.]*?(?:twice|three times) that many"
 );
+// A bite: your creature (or "it") deals damage equal to its power to another creature, a planeswalker or any target. A bite
+// onto a player (Gravitic Punch, Fiendlash) is not removal; the existing removal rule already reads "to target creature".
+const BITE: &str = concat!(
+    r"(?<!those creatures )\bdeals? damage equal to (?:twice |double )?(?:its|his|her|their|~.s|this creature.s) power",
+    r"(?: plus [0-9x]+)? to ",
+    r"(?:another target (?!player|opponent)|any other target|another creature|up to one (?:other )?target (?!player|opponent)|",
+    r"that (?:creature|permanent)|the (?:creature|permanent) an opponent controls|each of up to [a-z]+ (?:other )?target(?! (?:players?|opponents?))|",
+    r"target (?!player|opponent)(?:creature|planeswalker|permanent)|any target)"
+);
+// Damage to "up to one" target creature or planeswalker, or to each of up to N targets (Mjolnir, Crackle with Power). The
+// existing removal rule reads "to target creature", "to any target" and "divided". Not a player or a creature you control.
+const TARGETED_DAMAGE: &str = concat!(
+    r"\bdeals? [^.]*?\bdamage to up to (?:one|two|three|four|five|x|[a-z]+) (?:other )?target ",
+    r"(?:creature|planeswalker|permanent|battle)\b(?![^.]*\byou control\b)|",
+    r"\bdeals? [^.]*?\bdamage to each of up to (?:one|two|three|four|five|x|[a-z]+) (?:other )?targets?\b"
+);
+// Destroy or exile "any number of" target permanents that are not yours (Descent of the Dragons, Consign to Dust), and the
+// exile of creatures from the battlefield or a graveyard (Angel of Serenity). The existing removal rule reads "up to N",
+// "two" and "X" targets. Your own permanents (a blink) and cards in a graveyard are not removal.
+const MULTI_TARGET: &str = concat!(
+    r"\b(?:destroy|exile) any number of (?:other )?target (?:[a-z-]+ )?(?:creatures?|artifacts?|enchantments?|planeswalkers?|",
+    r"permanents?|lands?|battles?)\b(?![^.]*\b(?:you control|you own)\b)|",
+    r"\bexile up to [a-z]+ other target creatures from the battlefield and/or creature cards from graveyards"
+);
+// Two or more -1/-1 counters (or X) on a target creature that is not yours kill it (Skinrender, Blight Rot): removal, not
+// `counters`. Any number of -1/-1 counters on your own creature is a cost (Plague Belcher, Baleful Ammit), neither role.
+// The existing removal rule reads one -1/-1 counter.
+const MINUS_COUNTERS: &str = concat!(
+    r"\bput (?:two|three|four|five|six|seven|eight|nine|ten|x|[2-9]|[1-9][0-9]+) -1/-1 counters? on (?:up to one |another )?",
+    r"target (?:creature|permanent)\b(?![^.]*\byou control\b)"
+);
+const OWN_MINUS_COUNTERS: &str = r"\bput (?:an?|one|two|three|four|five|six|seven|eight|nine|ten|x|[0-9]+) -1/-1 counters? on (?:up to one |another )?target creature you control\b";
+// An opponent reveals their hand and discards (all cards of a colour, with a name, one of your choice): Cabal Therapy, Amnesia.
+const REVEAL_DISCARD: &str =
+    r"\b(?:target (?:opponent|player)|that player|each opponent) reveals? their hand(?: and|,) (?:then )?discards?\b";
+// An opponent exiles a card from their hand (Skullcap Snail), or reveals their hand and you choose a card from it and exile
+// it (Thoughtseize style, Castigate, Kitesail Freebooter): JD 2026-12-19 delegation, the same role as a discard.
+const HAND_EXILE: &str = concat!(
+    r"\b(?:target (?:opponent|player)|each opponent|that player|an opponent) exiles? (?:a|an|one|two|three|four|five|x) ",
+    r"cards? (?:at random )?from their hand(?! and may (?:play|cast))(?!\. the player may)|",
+    r"\breveals? their hand\b[^.]*?(?:\.|,| and) (?:then )?you (?:may )?choose [^.]*?",
+    r"\bfrom (?:it|that player.s (?:graveyard or )?hand)\b[^.]*?",
+    r"(?:\.\s*(?:if you do, )?|\s+and\s+)(?:that player )?exiles? (?:that card|it|them|the chosen cards?|those cards)\b"
+);
+// Exiling cards from a graveyard that is not only yours: "exile target card from an opponent's graveyard", "up to N target
+// cards from a single graveyard", "exile all opponents' graveyards", Surgical Extraction, and Leyline of the Void's replacement.
+const GY_EXILE: &str = concat!(
+    r"\bexiles? (?:up to (?:[a-z]+|x) |any number of |x |two |three |four |five )?(?:other )?target (?:[a-z-]+ (?:or [a-z-]+ )?)?cards?\b[^.]*?",
+    r"\bfrom (?:a single graveyard|an opponent.s graveyard|that player.s graveyard|defending player.s graveyard|a graveyard|",
+    r"target (?:player|opponent).s graveyard)|",
+    r"\bexile (?:all )?(?:opponents.|target (?:player|opponent).s|each opponent.s|that player.s) graveyards?|",
+    r"\bexile all (?:[a-z-]+ )*cards? [^.]*?from (?:target (?:player|opponent).s|an opponent.s|that player.s|each opponent.s|",
+    r"all opponents.) graveyards?|",
+    r"\bchoose target card in a graveyard other than a basic land card|",
+    r"\bsearch (?:target (?:player|opponent)|that player|an opponent|each opponent).s graveyard, hand, and library for ",
+    r"[^.]*?\bcards? with (?:that name|the same name)[^.]*? and exile them|",
+    r"\bif (?:a|an|one or more|any) [a-z ]*?cards?(?: or tokens?)? would be put into (?:an opponent.s|a) graveyard from anywhere, ",
+    r"exile it instead"
+);
+// Landwalk given to another creature (Nighthaze, Zombie Master, Dryad's Favor), and double strike given to a target or to
+// another creature that attacks (Duelist's Heritage, Atarka, World Render). A printed landwalk or a self grant is not
+// evasion (convention 1); the existing evasion rule reads the other double strike grants.
+const LANDWALK_GRANT: &str = concat!(
+    r"(?<!didn.t )(?<!that )\b(?:gains?|has|have)\b[^.]*?\b(?:(?:island|swamp|mountain|forest|plains)walk|",
+    r"(?:nonbasic|snow|legendary|artifact|desert|snow-covered) landwalk|landwalk of)\b"
+);
+const DOUBLE_STRIKE_GRANT: &str = concat!(
+    r"\btarget [^.]*?\b(?:gains?|have|has)\b[^.]*?\bdouble strike\b|",
+    r"\bwhenever (?:a|an|another|one or more|each) [^.,]*?\battacks?\b[^.,]*?, (?:it|that creature|they|each of them) ",
+    r"(?:gains?|have|has)\b[^.]*?\bdouble strike\b|",
+    r"\beach (?:[a-z]+ )*attacking creature (?:gains?|has)\b[^.]*?\bdouble strike\b|",
+    r"\byou(?:r team)? controls? (?:gains?|have|has)\b[^.]*?\bdouble strike\b|",
+    r"\b(?:it|that creature) (?:gains?|has)\b[^.]*?\bdouble strike\b"
+);
+// The trigger of "whenever a creature you control attacks alone, it gains double strike", read from the whole line
+// because the effect is judged without its trigger.
+const DOUBLE_STRIKE_TRIGGER: &str = concat!(
+    r"\bwhenever (?:a|an|another|one or more|each) [^.,]*?\battacks?\b[^.,]*?, (?:it|that creature|they|each of them) ",
+    r"(?:gains?|have|has)\b[^.]*?\bdouble strike\b"
+);
+// Impulse draw (convention 3): exile the top N (N >= 2, or X) cards of your own library, then play or cast them. A single
+// card on a spell or a one-shot trigger is not draw (a cantrip); cascade and cards taken from an opponent's library
+// are net card advantage and stay draw (the card-advantage rule reads them).
+const IMPULSE_DRAW: &str = concat!(
+    r"exile the top (?:two|three|four|five|six|seven|eight|nine|ten|x|[2-9]|that many) cards? of your library[^.]*\.",
+    r"[^.]*?\b(?:you|they) may (?:play|cast) (?:them|those cards|those exiled cards|cards exiled this way|any number of|up to|",
+    r"spells from among|lands and cast|one of)"
+);
+fn impulse_one(s: &str) -> bool {
+    grammar!(r"exile the top card of your library", s)
+        && !grammar!(r"exile the top (?!card of your library)", s)
+        // One card per target or per vote (Soulfire Eruption, Fateful Tempest) is several cards.
+        && !grammar!(
+            r"for each [^.]*?, exile the top card of your library|exile the top card of your library for each",
+            s
+        )
+}
+// Mass sacrifice (C14 analogy): every player, or an opponent, sacrifices all or half of their creatures or permanents.
+// An edict ("sacrifices a creature") is removal; lands only (Keldon Firebombers) are not a wipe.
+const MASS_SACRIFICE: &str = concat!(
+    r"\b(?:each player|each opponent|each other player|target opponent|target player|that player|defending player|",
+    r"then) sacrifices (?:all|half) (?:of )?(?:the |their )?(?:other |non[a-z-]+ |nonland |nontoken )*",
+    r"(?:[a-z]+ )?(?:creatures|permanents)\b"
+);
 const NAME_TUTOR: &str = r"reveal cards from the top of your library until you reveal a card with (?:that|the chosen) name";
 // The owner of a permanent puts it into its library: a tuck.
 const TUCK: &str = concat!(
@@ -592,6 +696,7 @@ pub const RULES: &[Rule] = &[
         negative: r"",
         id: "mass-removal",
     },
+    Rule { role: "wipe", pattern: MASS_SACRIFICE, negative: r"", id: "mass-sacrifice" },
     Rule {
         role: "removal",
         pattern: concat!(
@@ -623,6 +728,11 @@ pub const RULES: &[Rule] = &[
         negative: r"",
         id: "fight",
     },
+    // A bite is removal when the damage lands on a creature or planeswalker the card targets (see `BITE`).
+    Rule { role: "removal", pattern: BITE, negative: r"", id: "bite" },
+    Rule { role: "removal", pattern: TARGETED_DAMAGE, negative: r"", id: "targeted-damage" },
+    Rule { role: "removal", pattern: MULTI_TARGET, negative: r"", id: "multi-target" },
+    Rule { role: "removal", pattern: MINUS_COUNTERS, negative: r"", id: "minus-counters" },
     // A tuck removes a target permanent from the battlefield (JD, 2026-12-19: tucks are removal). Self tucks, cards in
     // a zone and spells are not: a tucked spell is `counter` (tuck-spell), a tucked attacking group is a `wipe`.
     Rule { role: "removal", pattern: TUCK, negative: r"", id: "tuck" },
@@ -675,6 +785,7 @@ pub const RULES: &[Rule] = &[
         negative: r"",
         id: "card-advantage",
     },
+    Rule { role: "draw", pattern: IMPULSE_DRAW, negative: r"", id: "impulse" },
     Rule {
         role: "selection",
         pattern: concat!(
@@ -688,13 +799,12 @@ pub const RULES: &[Rule] = &[
     },
     Rule {
         role: "discard",
-        pattern: concat!(
-            r"SUBJECT(?: or [^.]*?controller)? discards?\b|",
-            r"controller reveals their hand, then discards",
-        ),
+        pattern: r"SUBJECT(?: or [^.]*?controller)? discards?\b",
         negative: r"",
         id: "opponent-discard",
     },
+    Rule { role: "discard", pattern: REVEAL_DISCARD, negative: r"", id: "reveal-discard" },
+    Rule { role: "discard", pattern: HAND_EXILE, negative: r"", id: "hand-exile" },
     Rule {
         role: "gy-hate",
         pattern: concat!(
@@ -705,6 +815,7 @@ pub const RULES: &[Rule] = &[
         negative: r"",
         id: "graveyard-hate",
     },
+    Rule { role: "gy-hate", pattern: GY_EXILE, negative: r"", id: "graveyard-exile" },
     Rule {
         role: "recursion",
         pattern: concat!(
@@ -819,6 +930,8 @@ pub const RULES: &[Rule] = &[
         negative: r"",
         id: "grant-evasion",
     },
+    Rule { role: "evasion", pattern: LANDWALK_GRANT, negative: r"", id: "landwalk-grant" },
+    Rule { role: "evasion", pattern: DOUBLE_STRIKE_GRANT, negative: r"", id: "double-strike-grant" },
     Rule {
         role: "stax",
         pattern: concat!(
@@ -1106,6 +1219,46 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
         "draw" if grammar!(r"^search your library for (?:a|up to [a-z]+) basic land cards?", effect) => {
             Some("land search to hand")
         }
+        "removal"
+            if grammar!(r"target creatures from the battlefield and/or creature cards from graveyards", effect) =>
+        {
+            Some("exile from the battlefield or a graveyard (read by multi-target)")
+        }
+        "removal"
+            if grammar!(r"\b(?:destroy|exile) any number of (?:other )?target", effect)
+                && grammar!(
+                    r"\breturn (?:those|that|it|them|each)\b[^.]*\b(?:to|onto) the battlefield|\breveals? cards from the top of their library",
+                    full
+                ) =>
+        {
+            Some("exile and return, or compensation from the library (not a class 3 removal)")
+        }
+        "evasion" if grammar!(LANDWALK_GRANT, effect) => {
+            Some("landwalk on the card itself or on an opponent's creature")
+        }
+        "evasion" if grammar!(DOUBLE_STRIKE_GRANT, effect) => {
+            Some("double strike on a creature (read by double-strike-grant)")
+        }
+        "removal" if grammar!(MASS_SACRIFICE, effect) => Some("mass sacrifice (read by the mass-sacrifice rule)"),
+        "removal" if grammar!(GY_EXILE, effect) => Some("exile from a graveyard (read by the graveyard-exile rule)"),
+        "removal" if grammar!(HAND_EXILE, effect) => Some("exile from hand (read by the hand-exile discard rule)"),
+        "removal" | "counters"
+            if (grammar!(MINUS_COUNTERS, effect) || grammar!(OWN_MINUS_COUNTERS, effect))
+                && !has(effect, &["+1/+1", "proliferate"]) =>
+        {
+            Some("-1/-1 counters on a target creature are removal or a cost (read by minus-counters)")
+        }
+        "gy-hate"
+            if grammar!(r"target creatures from the battlefield and/or creature cards from graveyards", effect) =>
+        {
+            Some("exile from the battlefield or a graveyard (removal)")
+        }
+        "removal" if grammar!(r"power(?: plus [0-9x]+)? to that (?:creature|permanent)", effect) => {
+            Some("damage to a creature the card did not target (attacker or blocker trigger)")
+        }
+        "removal" if effect.contains("combat damage") && grammar!(BITE, effect) => {
+            Some("bite behind a combat damage condition")
+        }
         "removal" if grammar!(r"^(?:when|whenever) this aura enters, tap enchanted creature\.?$", full) => {
             Some("bare tapping")
         }
@@ -1243,6 +1396,7 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
         {
             Some("loot/cantrip")
         }
+        "draw" if impulse_one(effect) && has(effect, &["may play", "may cast"]) => Some("a single exiled card"),
         "draw" if full.contains("would draw") => Some("replacement condition"),
         "draw" if !effect.contains("draw") && full.contains("draw") => Some("trigger condition"),
         "draw" if creates(full, "clue") || full.contains("investigate") => Some("single Clue"),
@@ -1557,6 +1711,10 @@ fn mana_filter(s: &str) -> bool {
     mana_amount(mana_cost).zip(mana_amount(added)).is_some_and(|(cost, added)| cost > 0 && cost == added)
 }
 fn draws_for_you(s: &str) -> bool {
+    // Gix: the controller of the creature pays life, then draws; the only card with that sentence pair.
+    if grammar!(r"\bits controller may pay [0-9x]+ life\. if they do, they draw (?:a|one|[0-9x]+) cards?\b", s) {
+        return true;
+    }
     // A third-person subject persists through coordinated verbs ("that player exiles ..., then draws").
     s.split(". ").any(|sentence| {
         if !grammar!(r"\bdraws? (?:NUMBER|an additional|cards|that)\b", sentence) {
@@ -1618,7 +1776,8 @@ impl Classifier {
             let text = normalize(card, original);
             let s = text.to_lowercase();
             if !s.starts_with('•') {
-                modal_repeat = has(&s, &["at the beginning", "whenever", ":"]) && s.contains("choose one");
+                modal_repeat =
+                    has(&s, &["at the beginning", "whenever", ":"]) && has(&s, &["choose one", "choose up to"]);
                 modal_face = face;
             }
             let contextual = if s.starts_with('•') && modal_repeat && face == modal_face {
@@ -1961,7 +2120,13 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
         "counter" => !has(full, &["whenever this creature becomes the target", "whenever ~ becomes the target"]),
         "wipe" if r.id == "tuck-all" => true,
         "wipe" => {
-            if full.contains("leaves the battlefield") && has(full, &["when ~", "when this"])
+            if r.id == "mass-sacrifice" {
+                return true;
+            }
+            // A creature that sweeps as it leaves (Night Incarnate) is a wipe; one that only sacrifices or returns is not.
+            if full.contains("leaves the battlefield")
+                && has(full, &["when ~", "when this"])
+                && !grammar!(r"all creatures get -[0-9x]+/-[0-9x]+", s)
                 || has(s, &["library", "graveyard", "hand"])
                     && !has(
                         s,
@@ -2009,6 +2174,10 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
         }
         "removal" => {
             let s = s.split(", where x is ").next().unwrap_or(s);
+            // "Each player sacrifices all permanents": a mass sacrifice (read by mass-sacrifice), not an edict.
+            if grammar!(MASS_SACRIFICE, s) {
+                return false;
+            }
             // A fight takes on a creature that is not yours; "fights another target creature you control" is not removal.
             if r.id == "fight" {
                 // "Those creatures fight each other": the targets were chosen earlier on the card; one must not be yours.
@@ -2019,6 +2188,29 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                     );
                 }
                 return !s.split("fights ").nth(1).unwrap_or("").contains("you control");
+            }
+            if r.id == "targeted-damage" || r.id == "minus-counters" {
+                return true;
+            }
+            // -1/-1 counters on your own creature are a cost, not removal (Baleful Ammit, Ornery Kudu).
+            if grammar!(OWN_MINUS_COUNTERS, s) {
+                return false;
+            }
+            // The multi-target exile that gives the creatures back (Morningtide's Light) is a blink; Chaos Mutation style
+            // compensation from the library needs a ruling (JD 2026-12-22 delegation: not 3c).
+            if r.id == "multi-target" {
+                return !grammar!(r"\breturn (?:those|that|it|them|each)\b[^.]*\b(?:to|onto) the battlefield", full)
+                    && !grammar!(r"\breveals? cards from the top of their library", full);
+            }
+            // A bite is not a combat damage trigger, and "that creature" must be a target the card chose earlier that is not
+            // yours (Abyssal Hunter, Moonlight Hunt).
+            if r.id == "bite" {
+                return !s.contains("combat damage")
+                    && (!grammar!(r"power(?: plus [0-9x]+)? to that (?:creature|permanent)", s)
+                        || grammar!(
+                            r"\btarget (?:creature|permanent)[^.]*?(?:you don.t control|an opponent controls|that player controls)|(?:tap|choose) target creature\b(?! you control)",
+                            full
+                        ));
             }
             // A tuck needs a targeted permanent (a spell, a card in a zone or the card itself is not one).
             if r.id == "tuck" {
@@ -2173,6 +2365,13 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
             {
                 return false;
             }
+            if has(s, &["exile the top"])
+                && has(s, &["may play", "may cast"])
+                && impulse_one(s)
+                && (spell || !repeat && !grammar!(r"^(?:i|ii|iii|iv|v), (?:ii|iii|iv|v|vi)\b", full))
+            {
+                return false;
+            }
             has(
                 s,
                 &[
@@ -2235,8 +2434,17 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                 || has(s, &["into your hand", "from among them into your hand"])
                 || s.contains("look at the top") && has(s, &["put", "shuffle"])
         }
+        "discard" if r.id == "reveal-discard" || r.id == "hand-exile" => true,
         "discard" => !(s.contains("draw") && has(s, &["each player", "players discard"])),
         "gy-hate" => {
+            // Exile of creatures from the battlefield or a graveyard (Angel of Serenity) is removal; the graveyard is a rider.
+            if grammar!(r"target creatures from the battlefield and/or creature cards from graveyards", s) {
+                return false;
+            }
+            // Exiling cards from another player's graveyard; the graveyard exile that is your own cost or value is not read here.
+            if r.id == "graveyard-exile" {
+                return !s.contains("your graveyard");
+            }
             // Paying with your own graveyard is a cost, not disruption. Exile must act on a graveyard card,
             // not put a card from exile into a graveyard or borrow cards before returning them to play.
             if has(s, &["instead exile", "graveyard can't", "graveyards can't", "can't cast", "can't enter"]) {
@@ -2427,6 +2635,10 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
             if r.id == "counter-double" {
                 return true;
             }
+            // -1/-1 counters that kill a target creature, or that you put on your own creature as a cost, are not `counters`.
+            if (grammar!(MINUS_COUNTERS, s) || grammar!(OWN_MINUS_COUNTERS, s)) && !has(s, &["+1/+1", "proliferate"]) {
+                return false;
+            }
             // A stun counter is a lock (`stax`), so only the other counters on the sentence can make `counters`.
             if s.contains("stun counter") {
                 let rest = s.replace("stun counters", "").replace("stun counter", "");
@@ -2509,6 +2721,31 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                 ) || repeat)
         }
         "extra-phase" => true,
+        // "It" or "that creature" gains double strike: the attacker of a trigger on another creature, or a target named
+        // earlier on the card (Rafiq of the Many, Reyav, Violent Urge).
+        "evasion"
+            if r.id == "double-strike-grant"
+                && !grammar!(r"\btarget [^.]*?\bdouble strike\b", s)
+                && grammar!(r"\b(?:it|that creature) (?:gains?|has)\b[^.]*?\bdouble strike\b", s) =>
+        {
+            (grammar!(DOUBLE_STRIKE_TRIGGER, full)
+                || s.contains("that creature")
+                    && grammar!(
+                        r"\btarget (?:[a-z-]+ )*creature\b[^.]*\.[^.]*\bthat creature\b",
+                        &c.text.to_lowercase()
+                    ))
+                && !has(full, &["an opponent controls", "opponents control", "defending player controls"])
+        }
+        // The grant must go to another creature: not "this creature" (a self grant) and not an opponent's creature.
+        "evasion" if r.id == "landwalk-grant" || r.id == "double-strike-grant" => {
+            // A grant the card makes to itself (Camato Scout, Veldrane of Sengir) is not a grant to another creature.
+            let own = grammar!(
+                r"(?:~|this creature|it) (?:gets [^.]*? and )?(?:gains?|has)\b|^[a-z-]+ gets [^.]*? and gains\b",
+                s
+            );
+            !(own && !has(s, &["target", "other ", "equipped", "enchanted", "creatures"]))
+                && !has(s, &["an opponent controls", "opponents control", "defending player controls"])
+        }
         "evasion" => (grant || s.starts_with("all ")) && keyword_grant(s) && !s.contains("can't attack"),
         "stax" if r.id == "stun-lock" => stun_lock(s),
         "stax" => {
