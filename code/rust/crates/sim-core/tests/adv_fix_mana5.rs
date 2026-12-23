@@ -973,5 +973,15 @@ fn other_mana_abilities_that_cost_mana() {
     check(&mut bad, "Selvala alone, greatest power 5", &g, 1, "", false);
     lands(&mut g, P0, "Island", 1, false);
     check(&mut bad, "Selvala, an Island, no {G}", &g, 3, "", false);
+    let mut g = with("Three Tree City", &["Llanowar Elves", "Elvish Mystic", "Fyndhorn Elves", "Priest of Titania"]);
+    let m = g.player(P0).perms.clone();
+    m.iter().for_each(|&m| g.perm_mut(m).tapped = true);
+    check(&mut bad, "Three Tree City alone, four Elves (nothing for the {2})", &g, 0, "BB", false);
+    let mut g = with("Uthros, Titanic Godcore", &["Sol Ring", "Mind Stone", "Arcane Signet", "Skullclamp"]);
+    let m = g.player(P0).perms.clone();
+    m.iter().for_each(|&m| g.perm_mut(m).tapped = true);
+    let l = g.player(P0).lands[0];
+    g.perm_mut(l).data.set(sim_core::state::DataKey::Charge, sim_core::state::Val::Int(12));
+    check(&mut bad, "Uthros alone, stationed, four artifacts (nothing for the {U})", &g, 0, "UU", false);
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
