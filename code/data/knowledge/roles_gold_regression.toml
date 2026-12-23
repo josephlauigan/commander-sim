@@ -84,11 +84,12 @@
 [[card]]
 name = "Act of Treason"
 oracle_id = "9d08af23-9f4a-4097-9abc-3b17475ab744"
-roles = []
-primary = ""
+roles = ["theft"]
+primary = "theft"
+sub_tags = { "theft" = ["temporary"] }
 source = "decoy"
-not_roles = ["removal", "stax"]
-note = "'Gain control of target creature until end of turn.' is a temporary steal and gives no role (convention 9)."
+not_roles = ["removal", "stax", "untap"]
+note = "'Gain control of target creature until end of turn.' is a temporary steal and gives no role (convention 9). New roles 2026-12-22: \"Gain control of target creature until end of turn\""
 
 [[card]]
 name = "Ad Nauseam"
@@ -113,9 +114,10 @@ name = "Agony Warp"
 oracle_id = "377c217b-ddad-4e1a-9122-f347113d3dfa"
 roles = ["removal"]
 primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
 source = "random"
 not_roles = []
-note = "'Target creature gets -0/-3 until end of turn.' can kill a creature (a -X/-X style toughness reduction); the -3/-0 half is a combat trick."
+note = "'Target creature gets -0/-3 until end of turn.' can kill a creature (a -X/-X style toughness reduction); the -3/-0 half is a combat trick. New roles 2026-12-22: \"gets -0/-3\""
 
 [[card]]
 name = "Anguished Unmaking"
@@ -138,11 +140,12 @@ note = "'{T}: Add one mana of any color in your commander's color identity.' is 
 [[card]]
 name = "Armored Skaab"
 oracle_id = "74d85903-6404-41d9-bc00-81c6b2f61bb0"
-roles = ["self-mill"]
-primary = "self-mill"
+roles = ["mill"]
+primary = "mill"
+sub_tags = { "mill" = ["self"] }
 source = "topup"
 not_roles = []
-note = "'When this creature enters, mill four cards.' puts your own cards into your graveyard."
+note = "'When this creature enters, mill four cards.' puts your own cards into your graveyard. New roles 2026-12-22: \"mill four cards\""
 
 [[card]]
 name = "Arterial Alchemy"
@@ -381,11 +384,12 @@ note = "'At the beginning of your upkeep, if you have 40 or more life, you win t
 [[card]]
 name = "First Contact"
 oracle_id = "81229e0a-8413-40cf-8087-9d580cbb21c3"
-roles = ["self-mill", "selection"]
-primary = "self-mill"
+roles = ["mill", "selection"]
+primary = "mill"
+sub_tags = { "mill" = ["self"] }
 source = "random"
 not_roles = ["recursion", "draw", "lifegain"]
-note = "'Mill four cards.' puts your own cards into your graveyard; 'You may put a permanent card from among them into your hand.' finds a card without netting cards (convention 15; borderline vs recursion); 'you gain 2 life' is a conditional rider (convention 16)."
+note = "'Mill four cards.' puts your own cards into your graveyard; 'You may put a permanent card from among them into your hand.' finds a card without netting cards (convention 15; borderline vs recursion); 'you gain 2 life' is a conditional rider (convention 16). New roles 2026-12-22: \"Mill four cards\""
 
 [[card]]
 name = "Force of Negation"
@@ -408,11 +412,11 @@ note = "'create a Treasure token for each nontoken creature that died this turn'
 [[card]]
 name = "Gifts Ungiven"
 oracle_id = "58aec411-167d-4709-8560-793eaaed62c5"
-roles = ["tutor", "self-mill"]
+roles = ["tutor", "graveyard-fill"]
 primary = "tutor"
 source = "deck"
 not_roles = ["draw"]
-note = "'Search your library for up to four cards with different names' is a tutor; 'Put the chosen cards into your graveyard and the rest into your hand' puts two cards you searched for into your graveyard by effect, labelled self-mill exactly as Intuition (convention 2; borderline)."
+note = "'Search your library for up to four cards with different names' is a tutor; 'Put the chosen cards into your graveyard and the rest into your hand' puts two cards you searched for into your graveyard by effect, labelled self-mill exactly as Intuition (convention 2; borderline). New roles 2026-12-22: \"Put the chosen cards into your graveyard\""
 
 [[card]]
 name = "Goblin Battle Jester"
@@ -654,8 +658,8 @@ oracle_id = "94a844d2-0574-45a7-b347-e0e329767c42"
 roles = ["draw"]
 primary = "draw"
 source = "deck"
-not_roles = ["self-mill", "gy-hate"]
-note = "'Pay 1 life: Exile the top card of your library face down. Put that card into your hand at the beginning of your next end step.' is repeatable card draw (life paid is the caster's own, convention 16); 'exile that card from your graveyard' only touches your own discards."
+not_roles = ["graveyard-fill", "mill", "gy-hate"]
+note = "'Pay 1 life: Exile the top card of your library face down. Put that card into your hand at the beginning of your next end step.' is repeatable card draw (life paid is the caster's own, convention 16); 'exile that card from your graveyard' only touches your own discards. New roles 2026-12-22: not_roles only: self-mill replaced; cards are exiled"
 
 [[card]]
 name = "Nexus of Fate"
@@ -804,11 +808,12 @@ note = "'Take an extra turn after this one.' (extra turn), 'Target player draws 
 [[card]]
 name = "Ruin Crab"
 oracle_id = "8afc00d4-a1c6-4329-af2c-a7f58a0c33e7"
-roles = []
-primary = ""
+roles = ["mill"]
+primary = "mill"
+sub_tags = { "mill" = ["opponent"] }
 source = "random"
-not_roles = ["self-mill", "drain"]
-note = "'each opponent mills three cards' mills opponents, which no role covers (self-mill is your own library, and milling is not life loss)."
+not_roles = ["graveyard-fill", "drain"]
+note = "'each opponent mills three cards' mills opponents, which no role covers (self-mill is your own library, and milling is not life loss). New roles 2026-12-22: \"each opponent mills three cards\""
 
 [[card]]
 name = "Scalding Tarn"
@@ -930,20 +935,21 @@ note = "'Fear' is a printed keyword on itself (convention 1)."
 [[card]]
 name = "Staff of Domination"
 oracle_id = "d7888719-647d-4022-a211-822fa09f0791"
-roles = ["draw", "lifegain"]
+roles = ["draw", "lifegain", "untap"]
 primary = "draw"
 source = "deck"
 not_roles = []
-note = "'{5}, {T}: Draw a card.' and '{2}, {T}: You gain 1 life.' are repeatable activations (the {1} untap restarts them); '{4}, {T}: Tap target creature.' and '{3}, {T}: Untap target creature.' are bare tap effects (convention 11)."
+note = "'{5}, {T}: Draw a card.' and '{2}, {T}: You gain 1 life.' are repeatable activations (the {1} untap restarts them); '{4}, {T}: Tap target creature.' and '{3}, {T}: Untap target creature.' are bare tap effects (convention 11). New roles 2026-12-22: \"Untap target creature\""
 
 [[card]]
 name = "Stitcher's Supplier"
 oracle_id = "7fd61a18-6e4f-40c5-aa00-3d101ec1ec82"
-roles = ["self-mill"]
-primary = "self-mill"
+roles = ["mill"]
+primary = "mill"
+sub_tags = { "mill" = ["self"] }
 source = "topup"
 not_roles = []
-note = "'When this creature enters or dies, mill three cards.' puts your own cards into your graveyard."
+note = "'When this creature enters or dies, mill three cards.' puts your own cards into your graveyard. New roles 2026-12-22: \"mill three cards\""
 
 [[card]]
 name = "Structural Collapse"
@@ -1110,11 +1116,12 @@ note = "'destroy all creatures' is a wipe; 'Return a creature you control to its
 [[card]]
 name = "Singularity Rupture"
 oracle_id = "e1976b6c-7e43-4f4a-b082-f95495a1b260"
-roles = ["wipe"]
+roles = ["wipe", "mill"]
 primary = "wipe"
+sub_tags = { "mill" = ["opponent", "self"] }
 source = "new-3a"
-not_roles = ["self-mill"]
-note = "'Destroy all creatures' is a wipe; 'any number of target players each mill half their library' is opponent-aimed mill, none of the 26 roles (as Ruin Crab). The library sentence does not cancel the wipe."
+not_roles = ["graveyard-fill"]
+note = "'Destroy all creatures' is a wipe; 'any number of target players each mill half their library' is opponent-aimed mill, none of the 26 roles (as Ruin Crab). The library sentence does not cancel the wipe. New roles 2026-12-22: \"any number of target players each mill half their library\""
 
 [[card]]
 name = "Necromantic Selection"
@@ -1131,8 +1138,8 @@ oracle_id = "0c1d5e6b-f6b6-4dc6-9bc1-3cc00b78da36"
 roles = ["wipe"]
 primary = "wipe"
 source = "new-3a"
-not_roles = ["tutor", "self-mill"]
-note = "'Destroy all creatures' is a wipe; 'search target opponent's library for up to three creature cards and put them into their graveyard' searches the opponent's library into their graveyard, not a tutor for you and not self-mill. The library clause does not cancel the wipe."
+not_roles = ["tutor", "graveyard-fill", "mill"]
+note = "'Destroy all creatures' is a wipe; 'search target opponent's library for up to three creature cards and put them into their graveyard' searches the opponent's library into their graveyard, not a tutor for you and not self-mill. The library clause does not cancel the wipe. New roles 2026-12-22: not_roles only: self-mill replaced; searches an opponent's library"
 
 [[card]]
 name = "Immolating Gyre"
@@ -1218,11 +1225,11 @@ note = "+1 'Create a 1/1 white Soldier creature token with lifelink' is a repeat
 [[card]]
 name = "Estrid, the Masked"
 oracle_id = "7cf1fa2e-1572-4d9d-8e93-e49016b34458"
-roles = ["protection"]
+roles = ["protection", "untap"]
 primary = "protection"
 source = "new-3a"
-not_roles = ["wipe", "reanimate", "recursion", "self-mill", "tokens"]
-note = "-1 repeatably attaches an Aura token with umbra armor (a destroy-replacement shield) to another permanent: protection. The Aura token is not a creature, Treasure or Clue token (convention 14, C2). +2 untaps enchanted permanents (a bare untap gives nothing). The -7 (mill and return enchantments) is an ultimate (convention 13), so no self-mill, recursion or reanimate. Borderline: umbra armor read as protection."
+not_roles = ["wipe", "reanimate", "recursion", "graveyard-fill", "mill", "tokens"]
+note = "-1 repeatably attaches an Aura token with umbra armor (a destroy-replacement shield) to another permanent: protection. The Aura token is not a creature, Treasure or Clue token (convention 14, C2). +2 untaps enchanted permanents (a bare untap gives nothing). The -7 (mill and return enchantments) is an ultimate (convention 13), so no self-mill, recursion or reanimate. Borderline: umbra armor read as protection. New roles 2026-12-22: \"Untap each enchanted permanent you control\""
 
 [[card]]
 name = "The Promise of Kahless"
@@ -1302,8 +1309,8 @@ oracle_id = "ef86f861-1fdf-4be0-9497-8adc064af3de"
 roles = ["tutor"]
 primary = "tutor"
 source = "new-3a"
-not_roles = ["wipe", "self-mill"]
-note = "'Choose a card name. Reveal cards from the top of your library until you reveal a card with that name, then put that card into your hand' finds a named card in the library: tutor. 'Exile all other cards revealed this way' exiles (not self-mill, not wipe); the life lost is the caster's own (convention 16)."
+not_roles = ["wipe", "graveyard-fill", "mill"]
+note = "'Choose a card name. Reveal cards from the top of your library until you reveal a card with that name, then put that card into your hand' finds a named card in the library: tutor. 'Exile all other cards revealed this way' exiles (not self-mill, not wipe); the life lost is the caster's own (convention 16). New roles 2026-12-22: not_roles only: self-mill replaced; cards are exiled"
 
 [[card]]
 name = "Demonic Consultation"
@@ -1311,8 +1318,8 @@ oracle_id = "9a1412db-45ad-46ea-8f12-a85d203113d8"
 roles = ["tutor"]
 primary = "tutor"
 source = "new-3a"
-not_roles = ["wipe", "gy-hate", "self-mill"]
-note = "'Choose a card name ... reveal cards ... until you reveal a card with the chosen name. Put that card into your hand' is a named-card tutor. 'Exile the top six cards' and 'exile all other cards revealed' exile your own library cards, not a graveyard (no self-mill, no gy-hate), and are not a wipe."
+not_roles = ["wipe", "gy-hate", "graveyard-fill", "mill"]
+note = "'Choose a card name ... reveal cards ... until you reveal a card with the chosen name. Put that card into your hand' is a named-card tutor. 'Exile the top six cards' and 'exile all other cards revealed' exile your own library cards, not a graveyard (no self-mill, no gy-hate), and are not a wipe. New roles 2026-12-22: not_roles only: self-mill replaced; cards are exiled"
 
 [[card]]
 name = "Divining Witch"
@@ -1320,8 +1327,8 @@ oracle_id = "ebd77c52-97ea-421f-99eb-c6e2263cdecf"
 roles = ["tutor"]
 primary = "tutor"
 source = "new-3a"
-not_roles = ["wipe", "self-mill", "discard"]
-note = "'{1}{B},{T}, Discard a card: Choose a card name ... put that card into your hand' is a repeatable named-card tutor; the discard is part of the activation's cost together with mana (convention 2: no discard outlet, no self-mill); the exiled cards leave from the library, not to a graveyard."
+not_roles = ["wipe", "graveyard-fill", "mill", "discard"]
+note = "'{1}{B},{T}, Discard a card: Choose a card name ... put that card into your hand' is a repeatable named-card tutor; the discard is part of the activation's cost together with mana (convention 2: no discard outlet, no self-mill); the exiled cards leave from the library, not to a graveyard. New roles 2026-12-22: not_roles only: self-mill replaced; paid discard cost, cards exiled"
 
 [[card]]
 name = "Isperia the Inscrutable"
@@ -1380,11 +1387,12 @@ note = "'Choose a nonland card name. Target player reveals their hand and discar
 [[card]]
 name = "Tunnel Vision"
 oracle_id = "0e134040-1fe3-410c-aac5-94ae1bd17637"
-roles = []
-primary = ""
+roles = ["mill"]
+primary = "mill"
+sub_tags = { "mill" = ["opponent", "self"] }
 source = "new-3a"
-not_roles = ["tutor", "self-mill"]
-note = "'Target player reveals cards from the top of their library until a card with that name is revealed ... puts the rest ... into their graveyard and puts the card with the chosen name on top of their library' is aimed at 'target player' and puts the card on top of the library, not into hand (no library search for you); milling a player is none of the roles (as Ruin Crab). Borderline: it can target yourself (see handoff)."
+not_roles = ["tutor", "graveyard-fill"]
+note = "'Target player reveals cards from the top of their library until a card with that name is revealed ... puts the rest ... into their graveyard and puts the card with the chosen name on top of their library' is aimed at 'target player' and puts the card on top of the library, not into hand (no library search for you); milling a player is none of the roles (as Ruin Crab). Borderline: it can target yourself (see handoff). New roles 2026-12-22: \"reveals cards from the top of their library until ... puts the rest of the revealed cards into their graveyard\""
 
 [[card]]
 name = "Predict"
@@ -1392,7 +1400,7 @@ oracle_id = "72a7faa0-cb0c-4841-84f3-e340b19fe045"
 roles = []
 primary = ""
 source = "new-3a"
-not_roles = ["tutor", "draw", "self-mill"]
+not_roles = ["tutor", "draw", "graveyard-fill"]
 note = "'Choose a card name, then target player mills a card. If a card with the chosen name was milled this way, you draw two cards. Otherwise, you draw a card.' draws one card in the normal case, so it replaces itself like a cantrip (convention 3); a one-card mill of a target player is not self-mill; nothing is searched."
 
 [[card]]
@@ -1407,11 +1415,11 @@ note = "'Reveal the top seven cards of your library and put all of them with tha
 [[card]]
 name = "Tamiyo, Collector of Tales"
 oracle_id = "75d56a0a-2f64-4e80-b83e-85942d3e6dd7"
-roles = ["self-mill", "selection", "recursion", "protection"]
-primary = "self-mill"
+roles = ["graveyard-fill", "selection", "recursion", "protection"]
+primary = "graveyard-fill"
 source = "new-3a"
 not_roles = ["tutor"]
-note = "+1 'reveal the top four cards of your library. Put all cards with the chosen name ... into your hand and the rest into your graveyard' repeatably mills your own cards (self-mill) and is a no-net dig (convention 15: selection), not a library search; -3 'Return target card from your graveyard to your hand' is recursion; 'can't cause you to discard cards or sacrifice permanents' protects you (protection)."
+note = "+1 'reveal the top four cards of your library. Put all cards with the chosen name ... into your hand and the rest into your graveyard' repeatably mills your own cards (self-mill) and is a no-net dig (convention 15: selection), not a library search; -3 'Return target card from your graveyard to your hand' is recursion; 'can't cause you to discard cards or sacrifice permanents' protects you (protection). New roles 2026-12-22: \"reveal the top four cards ... the rest into your graveyard\""
 
 [[card]]
 name = "Primal Might"
@@ -1526,27 +1534,30 @@ name = "Boon of Emrakul"
 oracle_id = "20d30d4d-cf38-41fe-a2ce-8327f7c87c01"
 roles = ["removal"]
 primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
 source = "new-3a"
 not_roles = []
-note = "'Enchanted creature gets +3/-3.' JD's ruling (class 3a): a toughness-drop aura that can kill counts as removal. [JD ruled; the +3 power is a drawback, the -3 toughness is real removal text.]"
+note = "'Enchanted creature gets +3/-3.' JD's ruling (class 3a): a toughness-drop aura that can kill counts as removal. [JD ruled; the +3 power is a drawback, the -3 toughness is real removal text.] New roles 2026-12-22: \"gets +3/-3\""
 
 [[card]]
 name = "Clinging Darkness"
 oracle_id = "5ad3abf3-1ae5-4c4c-9950-ba7bff0d75ad"
 roles = ["removal"]
 primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
 source = "new-3a"
 not_roles = []
-note = "'Enchanted creature gets -4/-1.' JD's ruling (class 3a): shrink auras that can kill count as removal. [JD ruled; strictly a -1 toughness kills only toughness-1 creatures, so this is the weakest case of the ruling.]"
+note = "'Enchanted creature gets -4/-1.' JD's ruling (class 3a): shrink auras that can kill count as removal. [JD ruled; strictly a -1 toughness kills only toughness-1 creatures, so this is the weakest case of the ruling.] New roles 2026-12-22: \"gets -4/-1\""
 
 [[card]]
 name = "Dead Weight"
 oracle_id = "b1804304-fac1-4b19-a48d-6ade9407972a"
 roles = ["removal"]
 primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
 source = "new-3a"
 not_roles = []
-note = "'Enchanted creature gets -2/-2.' is a -X/-X on a creature that kills small ones: removal (definition: mass or single -X/-X), consistent with JD's ruling for shrink auras."
+note = "'Enchanted creature gets -2/-2.' is a -X/-X on a creature that kills small ones: removal (definition: mass or single -X/-X), consistent with JD's ruling for shrink auras. New roles 2026-12-22: \"gets -2/-2\""
 
 [[card]]
 name = "Skullclamp"
@@ -1580,8 +1591,10 @@ name = "Immolation"
 oracle_id = "9f40ad89-3767-4837-a078-f2dcfaf368df"
 roles = ["removal"]
 primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
 source = "new-3a"
-note = "JD 2026-12-21: removal, the same shape as Boon of Emrakul (+3/-3) under JD's shrink-aura ruling. Earlier text: 'Enchanted creature gets +2/-2.' JD listed this as not removal (class 3a bait), unlike Boon of Emrakul (+3/-3). Labelled as JD listed it; it is the same shape as Boon of Emrakul with a smaller drop."
+note = "JD 2026-12-21: removal, the same shape as Boon of Emrakul (+3/-3) under JD's shrink-aura ruling. Earlier text: 'Enchanted creature gets +2/-2.' JD listed this as not removal (class 3a bait), unlike Boon of Emrakul (+3/-3). Labelled as JD listed it; it is the same shape as Boon of Emrakul with a smaller drop. New roles 2026-12-22: \"gets +2/-2\""
+not_roles = []
 
 [[card]]
 name = "Mogis's Favor"
@@ -1613,11 +1626,11 @@ note = "'Enchanted creature gets +3/-1.' is a pump with a toughness drawback, no
 [[card]]
 name = "Guise of Fire"
 oracle_id = "69d4d459-d680-45d9-a3dc-468e4ecce12e"
-roles = []
-primary = ""
+roles = ["goad"]
+primary = "goad"
 source = "new-3a"
 not_roles = ["removal"]
-note = "'Enchanted creature gets +1/-1 and attacks each combat if able.' is a pump with a toughness drawback and a forced attack, not removal (JD's bait list); a one-creature restriction is not stax (convention 11 by analogy)."
+note = "'Enchanted creature gets +1/-1 and attacks each combat if able.' is a pump with a toughness drawback and a forced attack, not removal (JD's bait list); a one-creature restriction is not stax (convention 11 by analogy). New roles 2026-12-22: \"Enchanted creature ... attacks each combat if able\""
 
 [[card]]
 name = "Pemmin's Aura"
@@ -1701,11 +1714,11 @@ note = "'{1}: Look at the top three cards of your library, then put them back in
 [[card]]
 name = "Gandalf the Grey"
 oracle_id = "dfd12e3c-2b2a-4461-a08d-09d4e6c4626e"
-roles = ["copy", "drain"]
+roles = ["copy", "drain", "untap"]
 primary = "copy"
 source = "new-3a"
 not_roles = ["removal"]
-note = "Modes of the cast trigger: 'Copy target instant or sorcery spell you control' (copy) and 'deals 3 damage to each opponent' (repeatable opponent damage, drain); 'You may tap or untap target permanent' is a bare tap (convention 11); 'Put Gandalf on top of its owner's library' is his own bounce, not removal. Borderline: each mode is chosen once."
+note = "Modes of the cast trigger: 'Copy target instant or sorcery spell you control' (copy) and 'deals 3 damage to each opponent' (repeatable opponent damage, drain); 'You may tap or untap target permanent' is a bare tap (convention 11); 'Put Gandalf on top of its owner's library' is his own bounce, not removal. Borderline: each mode is chosen once. New roles 2026-12-22: \"tap or untap target permanent\""
 
 [[card]]
 name = "Timestream Navigator"
@@ -1809,11 +1822,12 @@ note = "'{2}{B}, {T}, Pay 2 life: Return target creature card from your graveyar
 [[card]]
 name = "Zask, Skittering Swarmlord"
 oracle_id = "3c4966b9-26f9-46ff-8d41-7fd01c70986d"
-roles = ["recursion", "self-mill"]
+roles = ["recursion", "mill"]
 primary = "recursion"
+sub_tags = { "mill" = ["self"] }
 source = "new-3a"
 not_roles = ["removal"]
-note = "'You may play lands and cast Insect spells from your graveyard' lets you cast or play cards from the graveyard (C4 recursion); 'Whenever another Insect you control dies, put it on the bottom ... then mill two cards' is a repeatable mill of your own cards (self-mill). '{1}{B/G}: Target Insect gets +1/+0 and gains deathtouch' is a one-creature pump (C9, not anthem)."
+note = "'You may play lands and cast Insect spells from your graveyard' lets you cast or play cards from the graveyard (C4 recursion); 'Whenever another Insect you control dies, put it on the bottom ... then mill two cards' is a repeatable mill of your own cards (self-mill). '{1}{B/G}: Target Insect gets +1/+0 and gains deathtouch' is a one-creature pump (C9, not anthem). New roles 2026-12-22: \"then mill two cards\""
 
 [[card]]
 name = "Weeping Angel"
@@ -2007,11 +2021,11 @@ note = "Stun counters are a lock (JD's ruling 2026-12-19: a stun counter is a lo
 [[card]]
 name = "Hapatra, the Desert Frost"
 oracle_id = "ac0f161a-e5ec-4a95-9f37-305bdf1ac900"
-roles = ["stax"]
+roles = ["stax", "untap"]
 primary = "stax"
 source = "new-3a"
 not_roles = ["counters"]
-note = "Stun counters are a lock (JD's ruling 2026-12-19: a stun counter is a lock, so stax and not counters). 'tap up to one target creature that player controls. Put a stun counter on each' (per opponent); '{2}{U}: Untap target creature' is a bare untap (convention 11 by analogy)."
+note = "Stun counters are a lock (JD's ruling 2026-12-19: a stun counter is a lock, so stax and not counters). 'tap up to one target creature that player controls. Put a stun counter on each' (per opponent); '{2}{U}: Untap target creature' is a bare untap (convention 11 by analogy). New roles 2026-12-22: \"{2}{U}: Untap target creature\""
 
 [[card]]
 name = "Stunning Shot"
@@ -2313,11 +2327,11 @@ note = "'whenever a land an opponent controls enters, if that player controls mo
 [[card]]
 name = "Court of Bounty"
 oracle_id = "e55d9377-f89a-41e5-a094-730d6f24caf0"
-roles = ["draw", "ramp"]
+roles = ["draw", "ramp", "cheat"]
 primary = "draw"
 source = "new-3b"
 not_roles = []
-note = "'you become the monarch' (C13: the monarch draws every end step, so draw); 'you may put a land card from your hand onto the battlefield' each upkeep is repeatable land ramp."
+note = "'you become the monarch' (C13: the monarch draws every end step, so draw); 'you may put a land card from your hand onto the battlefield' each upkeep is repeatable land ramp. New roles 2026-12-22: \"put a creature or land card from your hand onto the battlefield\""
 
 [[card]]
 name = "Broken Bond"
@@ -2439,11 +2453,11 @@ note = "'Target creature you control deals damage equal to its power to target c
 [[card]]
 name = "Vapor Snare"
 oracle_id = "29ae5540-5fdf-48be-86ba-b4db0fe19f6c"
-roles = ["removal"]
-primary = "removal"
+roles = ["theft"]
+primary = "theft"
 source = "new-3b"
 not_roles = ["ramp"]
-note = "'You control enchanted creature.' steals a creature (removal); 'return a land you control to its owner's hand' is an upkeep drawback, not ramp."
+note = "'You control enchanted creature.' steals a creature (removal); 'return a land you control to its owner's hand' is an upkeep drawback, not ramp. New roles 2026-12-22: \"You control enchanted creature\""
 
 [[card]]
 name = "Meloku the Clouded Mirror"
@@ -3249,11 +3263,12 @@ note = "'twice that many of those tokens are created instead' (tokens); printed 
 [[card]]
 name = "Chatterfang, Squirrel General"
 oracle_id = "f15b3b76-d38a-48db-bb44-3296183c8641"
-roles = ["tokens", "sac-outlet"]
+roles = ["tokens", "sac-outlet", "removal"]
 primary = "tokens"
+sub_tags = { "removal" = ["shrink"] }
 source = "new-3b"
 not_roles = []
-note = "'those tokens plus that many 1/1 green Squirrel creature tokens are created instead' (tokens, the 'plus that many' form); '{B}, Sacrifice X Squirrels: ...' is a repeatable sacrifice cost (sac-outlet); forestwalk is printed (convention 1). The '+X/-X' is listed under Open questions."
+note = "'those tokens plus that many 1/1 green Squirrel creature tokens are created instead' (tokens, the 'plus that many' form); '{B}, Sacrifice X Squirrels: ...' is a repeatable sacrifice cost (sac-outlet); forestwalk is printed (convention 1). The '+X/-X' is listed under Open questions. New roles 2026-12-22: \"Sacrifice X Squirrels: Target creature gets +X/-X\""
 
 [[card]]
 name = "Queen Allenal of Ruadach"
@@ -3375,47 +3390,47 @@ note = "'you may create that many Clue tokens instead' turns the tokens you woul
 [[card]]
 name = "Seedborn Muse"
 oracle_id = "463865bc-087e-477b-9e86-84e77f1ad931"
-roles = []
-primary = ""
+roles = ["untap"]
+primary = "untap"
 source = "new-3b"
 not_roles = ["ramp"]
-note = "'Untap all permanents you control during each other player's untap step.' is an untapper (not ramp; a later tap/untap role); it makes no mana and no other role."
+note = "'Untap all permanents you control during each other player's untap step.' is an untapper (not ramp; a later tap/untap role); it makes no mana and no other role. New roles 2026-12-22: \"Untap all permanents you control during each other player's untap step\""
 
 [[card]]
 name = "Voltaic Key"
 oracle_id = "09aeea91-b1dc-443f-a509-4758f052c0a7"
-roles = []
-primary = ""
+roles = ["untap"]
+primary = "untap"
 source = "new-3b"
 not_roles = ["ramp"]
-note = "'{1}, {T}: Untap target artifact.' is an untapper, not ramp (JD's ruling)."
+note = "'{1}, {T}: Untap target artifact.' is an untapper, not ramp (JD's ruling). New roles 2026-12-22: \"Untap target artifact\""
 
 [[card]]
 name = "Unwinding Clock"
 oracle_id = "153fac93-5d2b-4348-a468-a5eef6a12da3"
-roles = []
-primary = ""
+roles = ["untap"]
+primary = "untap"
 source = "new-3b"
 not_roles = ["ramp"]
-note = "'Untap all artifacts you control during each other player's untap step.' is an untapper, not ramp (JD's ruling)."
+note = "'Untap all artifacts you control during each other player's untap step.' is an untapper, not ramp (JD's ruling). New roles 2026-12-22: \"Untap all artifacts you control\""
 
 [[card]]
 name = "Twiddle"
 oracle_id = "773ad2ef-5acc-49ea-8d85-056330e87039"
-roles = []
-primary = ""
+roles = ["untap"]
+primary = "untap"
 source = "new-3b"
 not_roles = ["ramp"]
-note = "'You may tap or untap target artifact, creature, or land.' is a bare tap/untap (convention 11) and not ramp (JD's ruling)."
+note = "'You may tap or untap target artifact, creature, or land.' is a bare tap/untap (convention 11) and not ramp (JD's ruling). New roles 2026-12-22: \"tap or untap target artifact, creature, or land\""
 
 [[card]]
 name = "Derevi, Empyrial Tactician"
 oracle_id = "afa49a09-146f-4439-850e-dd1938c93cef"
-roles = []
-primary = ""
+roles = ["untap"]
+primary = "untap"
 source = "new-3b"
 not_roles = ["ramp"]
-note = "'you may tap or untap target permanent' is a bare tap/untap (convention 11), not ramp; flying is printed; the command-zone cast is not a role."
+note = "'you may tap or untap target permanent' is a bare tap/untap (convention 11), not ramp; flying is printed; the command-zone cast is not a role. New roles 2026-12-22: \"tap or untap target permanent\""
 
 [[card]]
 name = "Winter Orb"
@@ -3447,56 +3462,56 @@ note = "'Players can't untap more than one nonbasic land during their untap step
 [[card]]
 name = "Intruder Alarm"
 oracle_id = "1e943e04-e213-4781-b1a7-935aad8790e1"
-roles = ["stax"]
+roles = ["stax", "untap"]
 primary = "stax"
 source = "new-3b"
 not_roles = ["ramp"]
-note = "'Creatures don't untap during their controllers' untap steps.' is a symmetric restriction (stax); 'untap all creatures' on entry is an untapper and gives no ramp."
+note = "'Creatures don't untap during their controllers' untap steps.' is a symmetric restriction (stax); 'untap all creatures' on entry is an untapper and gives no ramp. New roles 2026-12-22: \"Whenever a creature enters, untap all creatures\""
 
 [[card]]
 name = "Dramatic Reversal"
 oracle_id = "da46904c-8fb8-44c2-b2ab-775a1cc12ec3"
-roles = []
-primary = ""
+roles = ["untap"]
+primary = "untap"
 source = "new-3b"
 not_roles = ["ramp"]
-note = "'Untap all nonland permanents you control.' is an untapper (JD's ruling: not ramp) and has no other role."
+note = "'Untap all nonland permanents you control.' is an untapper (JD's ruling: not ramp) and has no other role. New roles 2026-12-22: \"Untap all nonland permanents you control\""
 
 [[card]]
 name = "Kiora's Follower"
 oracle_id = "22c044ad-77d7-4c93-953d-e2daa9686ff7"
-roles = []
-primary = ""
+roles = ["untap"]
+primary = "untap"
 source = "new-3b"
 not_roles = ["ramp"]
-note = "'{T}: Untap another target permanent.' is an untapper (not ramp, JD's ruling); it adds no mana."
+note = "'{T}: Untap another target permanent.' is an untapper (not ramp, JD's ruling); it adds no mana. New roles 2026-12-22: \"Untap another target permanent\""
 
 [[card]]
 name = "Deserted Temple"
 oracle_id = "9f12bf9a-6e1a-4377-b4af-e8cabd3ee58a"
-roles = []
-primary = ""
+roles = ["untap"]
+primary = "untap"
 source = "new-3b"
 not_roles = ["ramp"]
-note = "'{T}: Add {C}.' is a single mana (nothing beyond a land drop); '{1}, {T}: Untap target land.' is an untapper (not ramp, JD's ruling)."
+note = "'{T}: Add {C}.' is a single mana (nothing beyond a land drop); '{1}, {T}: Untap target land.' is an untapper (not ramp, JD's ruling). New roles 2026-12-22: \"Untap target land\""
 
 [[card]]
 name = "Merrow Reejerey"
 oracle_id = "6b7e6ae4-2ee1-44bf-ac93-79fc87494515"
-roles = ["anthem"]
+roles = ["anthem", "untap"]
 primary = "anthem"
 source = "new-3b"
 not_roles = ["ramp"]
-note = "'Other Merfolk creatures you control get +1/+1.' is a narrow team pump (anthem, as Diamond Faerie); 'you may tap or untap target permanent' is a bare tap/untap (convention 11), not ramp."
+note = "'Other Merfolk creatures you control get +1/+1.' is a narrow team pump (anthem, as Diamond Faerie); 'you may tap or untap target permanent' is a bare tap/untap (convention 11), not ramp. New roles 2026-12-22: \"tap or untap target permanent\""
 
 [[card]]
 name = "Manifold Key"
 oracle_id = "370c37f7-2484-40e8-8fd9-c10cf6f5d5f2"
-roles = ["evasion"]
-primary = "evasion"
+roles = ["untap", "evasion"]
+primary = "untap"
 source = "new-3b"
 not_roles = ["ramp"]
-note = "'{3}, {T}: Target creature can't be blocked this turn.' repeatably grants evasion to another creature (evasion); '{1}, {T}: Untap another target artifact.' is an untapper, not ramp (JD's ruling)."
+note = "'{3}, {T}: Target creature can't be blocked this turn.' repeatably grants evasion to another creature (evasion); '{1}, {T}: Untap another target artifact.' is an untapper, not ramp (JD's ruling). New roles 2026-12-22: \"Untap another target artifact\""
 
 [[card]]
 name = "Retrofitter Foundry"
@@ -3510,38 +3525,40 @@ note = "'{2}, {T}: Create a 1/1 colorless Servo artifact creature token.' (token
 [[card]]
 name = "Grinding Station"
 oracle_id = "0fcd476f-4db8-4293-9388-1678a0043c9e"
-roles = ["sac-outlet"]
+roles = ["sac-outlet", "mill"]
 primary = "sac-outlet"
+sub_tags = { "mill" = ["opponent", "self"] }
 source = "new-3b"
 not_roles = ["ramp"]
-note = "'{T}, Sacrifice an artifact: Target player mills three cards.' is a repeatable sacrifice cost (sac-outlet), the mill aims at a player (none of the 26 roles); 'you may untap this artifact' is self-untap, not ramp."
+note = "'{T}, Sacrifice an artifact: Target player mills three cards.' is a repeatable sacrifice cost (sac-outlet), the mill aims at a player (none of the 26 roles); 'you may untap this artifact' is self-untap, not ramp. New roles 2026-12-22: \"Target player mills three cards\""
 
 [[card]]
 name = "Zealous Conscripts"
 oracle_id = "1dae6f39-2cbd-485c-b190-017a26401fd4"
-roles = []
-primary = ""
+roles = ["theft"]
+primary = "theft"
+sub_tags = { "theft" = ["temporary"] }
 source = "new-3b"
-not_roles = ["ramp", "removal"]
-note = "'gain control of target permanent until end of turn. Untap that permanent.' is a temporary steal (convention 9, no removal) and its untap is not ramp."
+not_roles = ["ramp", "removal", "untap"]
+note = "'gain control of target permanent until end of turn. Untap that permanent.' is a temporary steal (convention 9, no removal) and its untap is not ramp. New roles 2026-12-22: \"gain control of target permanent until end of turn\""
 
 [[card]]
 name = "Vitalize"
 oracle_id = "cd3226c6-bd47-4246-8ab3-01316c5d1809"
-roles = []
-primary = ""
+roles = ["untap"]
+primary = "untap"
 source = "new-3b"
 not_roles = ["ramp"]
-note = "'Untap all creatures you control.' is an untapper of creatures (not ramp); no other role."
+note = "'Untap all creatures you control.' is an untapper of creatures (not ramp); no other role. New roles 2026-12-22: \"Untap all creatures you control\""
 
 [[card]]
 name = "Thousand-Year Elixir"
 oracle_id = "4dc5726e-2f7e-4c2b-9616-c3301d212f78"
-roles = []
-primary = ""
+roles = ["untap"]
+primary = "untap"
 source = "new-3b"
 not_roles = ["ramp"]
-note = "'{1}, {T}: Untap target creature.' is an untapper (not ramp); the haste-for-abilities clause grants no role."
+note = "'{1}, {T}: Untap target creature.' is an untapper (not ramp); the haste-for-abilities clause grants no role. New roles 2026-12-22: \"Untap target creature\""
 
 [[card]]
 name = "Ram Through"
@@ -4367,234 +4384,260 @@ name = "Dismember"
 oracle_id = "fd74f8eb-0253-42dd-8277-186d4934da38"
 roles = ["removal"]
 primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
 source = "new-3c"
 not_roles = []
-note = "'Target creature gets -5/-5 until end of turn.' is a -N/-N shrink on a target (a non-Aura, N at least 2): removal (definition: -X/-X); the Phyrexian mana is a cost option, not ramp."
+note = "'Target creature gets -5/-5 until end of turn.' is a -N/-N shrink on a target (a non-Aura, N at least 2): removal (definition: -X/-X); the Phyrexian mana is a cost option, not ramp. New roles 2026-12-22: \"gets -5/-5\""
 
 [[card]]
 name = "Disfigure"
 oracle_id = "77eafe49-b9c5-461d-89c5-cec217dd2974"
 roles = ["removal"]
 primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
 source = "new-3c"
 not_roles = []
-note = "'Target creature gets -2/-2 until end of turn.' is -N/-N with N = 2 on a target: removal."
+note = "'Target creature gets -2/-2 until end of turn.' is -N/-N with N = 2 on a target: removal. New roles 2026-12-22: \"gets -2/-2\""
 
 [[card]]
 name = "Grasp of Darkness"
 oracle_id = "494c819d-7d73-432b-8c96-4cb9dcd31094"
 roles = ["removal"]
 primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
 source = "new-3c"
 not_roles = []
-note = "'Target creature gets -4/-4 until end of turn.' is a -N/-N shrink on a target: removal."
+note = "'Target creature gets -4/-4 until end of turn.' is a -N/-N shrink on a target: removal. New roles 2026-12-22: \"gets -4/-4\""
 
 [[card]]
 name = "Last Gasp"
 oracle_id = "a82c3860-4dd6-4ffd-aa8f-ab8df687db6c"
 roles = ["removal"]
 primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
 source = "new-3c"
 not_roles = []
-note = "'Target creature gets -3/-3 until end of turn.' is a -N/-N shrink on a target: removal."
+note = "'Target creature gets -3/-3 until end of turn.' is a -N/-N shrink on a target: removal. New roles 2026-12-22: \"gets -3/-3\""
 
 [[card]]
 name = "Cruel Finality"
 oracle_id = "1285a519-b3a8-4014-8f33-89f3beb0c00b"
 roles = ["removal"]
 primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
 source = "new-3c"
 not_roles = []
-note = "'Target creature gets -2/-2 until end of turn. Scry 1.' is removal; scry 1 is not selection (convention 15)."
+note = "'Target creature gets -2/-2 until end of turn. Scry 1.' is removal; scry 1 is not selection (convention 15). New roles 2026-12-22: \"gets -2/-2\""
 
 [[card]]
 name = "Gollum's Bite"
 oracle_id = "cf0492de-cec5-4455-839f-212246b7e9ea"
 roles = ["removal"]
 primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
 source = "new-3c"
 not_roles = []
-note = "'Target creature gets -2/-2 until end of turn.' is removal; the graveyard ability that tempts the Ring gives no role."
+note = "'Target creature gets -2/-2 until end of turn.' is removal; the graveyard ability that tempts the Ring gives no role. New roles 2026-12-22: \"gets -2/-2\""
 
 [[card]]
 name = "Death Wind"
 oracle_id = "a636b62a-340b-444d-9161-f6d3367b745c"
 roles = ["removal"]
 primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
 source = "new-3c"
 not_roles = []
-note = "'Target creature gets -X/-X until end of turn.' is a -X/-X on a target: removal."
+note = "'Target creature gets -X/-X until end of turn.' is a -X/-X on a target: removal. New roles 2026-12-22: \"gets -X/-X\""
 
 [[card]]
 name = "Ob Nixilis's Cruelty"
 oracle_id = "c638957f-88bf-40c2-834c-2be39d73bf41"
 roles = ["removal"]
 primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
 source = "new-3c"
 not_roles = []
-note = "'Target creature gets -5/-5 until end of turn. If that creature would die this turn, exile it instead.' is removal."
+note = "'Target creature gets -5/-5 until end of turn. If that creature would die this turn, exile it instead.' is removal. New roles 2026-12-22: \"gets -5/-5\""
 
 [[card]]
 name = "Moment of Craving"
 oracle_id = "1489551f-5714-471b-a0e6-f40bc3085afc"
 roles = ["removal"]
 primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
 source = "new-3c"
 not_roles = ["lifegain"]
-note = "'Target creature gets -2/-2 until end of turn.' is the main effect (removal); 'You gain 2 life.' is a small rider on a spell whose main effect is something else (convention 16)."
+note = "'Target creature gets -2/-2 until end of turn.' is the main effect (removal); 'You gain 2 life.' is a small rider on a spell whose main effect is something else (convention 16). New roles 2026-12-22: \"gets -2/-2\""
 
 [[card]]
 name = "Nightmarish End"
 oracle_id = "70f5e932-0dc5-4c34-b7be-16cd80ec10b7"
 roles = ["removal"]
 primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
 source = "new-3c"
 not_roles = []
-note = "'Target creature gets -X/-X until end of turn, where X is the number of cards in your hand.' is a -X/-X on a target: removal."
+note = "'Target creature gets -X/-X until end of turn, where X is the number of cards in your hand.' is a -X/-X on a target: removal. New roles 2026-12-22: \"gets -X/-X\""
 
 [[card]]
 name = "Flunk"
 oracle_id = "5cd99378-e8e2-43fe-80fc-13d680746a4a"
 roles = ["removal"]
 primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
 source = "new-3c"
 not_roles = []
-note = "'Target creature gets -X/-X until end of turn, where X is 7 minus the number of cards in that creature's controller's hand.' is a -X/-X on a target: removal."
+note = "'Target creature gets -X/-X until end of turn, where X is 7 minus the number of cards in that creature's controller's hand.' is a -X/-X on a target: removal. New roles 2026-12-22: \"gets -X/-X\""
 
 [[card]]
 name = "Chupacabra Echo"
 oracle_id = "68c56db4-c97a-4c1b-a6f6-096392488e21"
 roles = ["removal"]
 primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
 source = "new-3c"
 not_roles = []
-note = "'target creature an opponent controls gets -X/-X until end of turn' on enter is a -X/-X on a target: removal."
+note = "'target creature an opponent controls gets -X/-X until end of turn' on enter is a -X/-X on a target: removal. New roles 2026-12-22: \"gets -X/-X\""
 
 [[card]]
 name = "Caustic Exhale"
 oracle_id = "c4023e1f-26e3-4225-98d0-3d33f6654616"
 roles = ["removal"]
 primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
 source = "new-3c"
 not_roles = []
-note = "'Target creature gets -3/-3 until end of turn.' is removal; behold a Dragon or pay {1} is an additional cost."
+note = "'Target creature gets -3/-3 until end of turn.' is removal; behold a Dragon or pay {1} is an additional cost. New roles 2026-12-22: \"gets -3/-3\""
 
 [[card]]
 name = "Faerie Fencing"
 oracle_id = "450a9b73-9024-4103-b9f9-216a2f395cff"
 roles = ["removal"]
 primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
 source = "new-3c"
 not_roles = []
-note = "'Target creature gets -X/-X until end of turn' (plus an extra -3/-3 with a Faerie) is a -X/-X on a target: removal."
+note = "'Target creature gets -X/-X until end of turn' (plus an extra -3/-3 with a Faerie) is a -X/-X on a target: removal. New roles 2026-12-22: \"gets -X/-X\""
 
 [[card]]
 name = "Hornet Harasser"
 oracle_id = "5c0c3f08-4f65-4b04-8bfc-1532160f3e28"
 roles = ["removal"]
 primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
 source = "new-3c"
 not_roles = []
-note = "'When this creature dies, target creature gets -2/-2 until end of turn.' is a -N/-N death trigger on a target and the card's main ability: removal."
+note = "'When this creature dies, target creature gets -2/-2 until end of turn.' is a -N/-N death trigger on a target and the card's main ability: removal. New roles 2026-12-22: \"gets -2/-2\""
 
 [[card]]
 name = "Induce Despair"
 oracle_id = "1e8ff8b3-5b7f-47f2-9321-7a3b6f6e88aa"
 roles = ["removal"]
 primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
 source = "new-3c"
 not_roles = []
-note = "'Target creature gets -X/-X until end of turn, where X is the revealed card's mana value.' is removal; the reveal is an additional cost."
+note = "'Target creature gets -X/-X until end of turn, where X is the revealed card's mana value.' is removal; the reveal is an additional cost. New roles 2026-12-22: \"gets -X/-X\""
 
 [[card]]
 name = "Necrotic Wound"
 oracle_id = "a30159ae-f6a6-4e29-bca2-769d3657d310"
 roles = ["removal"]
 primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
 source = "new-3c"
 not_roles = []
-note = "'Target creature gets -X/-X until end of turn, where X is the number of creature cards in your graveyard.' is removal; the exile-instead rider is not gy-hate."
+note = "'Target creature gets -X/-X until end of turn, where X is the number of creature cards in your graveyard.' is removal; the exile-instead rider is not gy-hate. New roles 2026-12-22: \"gets -X/-X\""
 
 [[card]]
 name = "Infused Arrows"
 oracle_id = "942216f7-6803-4ab3-9239-463002590f6f"
 roles = ["removal"]
 primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
 source = "new-3c"
 not_roles = []
-note = "'{T}, Remove X charge counters from this artifact: Target creature gets -X/-X until end of turn.' is a -X/-X on a target: removal; sunburst charge counters are bookkeeping (convention 4)."
+note = "'{T}, Remove X charge counters from this artifact: Target creature gets -X/-X until end of turn.' is a -X/-X on a target: removal; sunburst charge counters are bookkeeping (convention 4). New roles 2026-12-22: \"gets -X/-X\""
 
 [[card]]
 name = "Gurmag Rakshasa"
 oracle_id = "2be43acc-a815-44bc-8803-d702e553fbc1"
 roles = ["removal"]
 primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
 source = "new-3c"
 not_roles = []
-note = "'target creature an opponent controls gets -2/-2 until end of turn' on enter is removal; the +2/+2 on one creature you control is a one-creature temporary pump (clause C9), not anthem; menace is printed."
+note = "'target creature an opponent controls gets -2/-2 until end of turn' on enter is removal; the +2/+2 on one creature you control is a one-creature temporary pump (clause C9), not anthem; menace is printed. New roles 2026-12-22: \"gets -2/-2\""
 
 [[card]]
 name = "Executioner's Swing"
 oracle_id = "bd9ab645-d8ed-4cdd-8d8e-53383b5501ba"
 roles = ["removal"]
 primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
 source = "new-3c"
 not_roles = []
-note = "'Target creature that dealt damage this turn gets -5/-5 until end of turn.' is a conditional -N/-N on a target: removal (convention 6)."
+note = "'Target creature that dealt damage this turn gets -5/-5 until end of turn.' is a conditional -N/-N on a target: removal (convention 6). New roles 2026-12-22: \"gets -5/-5\""
 
 [[card]]
 name = "Candy Grapple"
 oracle_id = "9588a7fd-bbe5-4a81-9a7e-d8e8f6c0537d"
 roles = ["removal"]
 primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
 source = "new-3c"
 not_roles = []
-note = "'Target creature gets -3/-3 until end of turn' (-5/-5 if bargained) is a -N/-N on a target: removal; bargain is an optional additional cost."
+note = "'Target creature gets -3/-3 until end of turn' (-5/-5 if bargained) is a -N/-N on a target: removal; bargain is an optional additional cost. New roles 2026-12-22: \"gets -3/-3\""
 
 [[card]]
 name = "Blight Rot"
 oracle_id = "cf5b1cf9-dcd3-44d1-b8b2-338651ebb2a1"
-roles = ["removal"]
+roles = ["removal", "counters"]
 primary = "removal"
+sub_tags = { "counters" = ["minus"], "removal" = ["shrink"] }
 source = "new-3c"
 not_roles = []
-note = "'Put four -1/-1 counters on target creature.' is N = 4 -1/-1 counters on a target: removal."
+note = "'Put four -1/-1 counters on target creature.' is N = 4 -1/-1 counters on a target: removal. New roles 2026-12-22: \"Put four -1/-1 counters on target creature\""
 
 [[card]]
 name = "Skinrender"
 oracle_id = "c5c225a6-6a5e-4905-9412-dad15ba645b4"
-roles = ["removal"]
+roles = ["removal", "counters"]
 primary = "removal"
+sub_tags = { "counters" = ["minus"], "removal" = ["shrink"] }
 source = "new-3c"
 not_roles = []
-note = "'When this creature enters, put three -1/-1 counters on target creature.' is N = 3 -1/-1 counters on a target: removal."
+note = "'When this creature enters, put three -1/-1 counters on target creature.' is N = 3 -1/-1 counters on a target: removal. New roles 2026-12-22: \"put three -1/-1 counters on target creature\""
 
 [[card]]
 name = "Hapatra, the Desert Fang"
 oracle_id = "6894345f-52a6-46e4-b278-0783087daee1"
-roles = ["removal"]
+roles = ["removal", "counters"]
 primary = "removal"
+sub_tags = { "counters" = ["minus"], "removal" = ["shrink"] }
 source = "new-3c"
 not_roles = []
-note = "'for each opponent, put X -1/-1 counters on up to one target creature that player controls' is X -1/-1 counters on a target: removal."
+note = "'for each opponent, put X -1/-1 counters on up to one target creature that player controls' is X -1/-1 counters on a target: removal. New roles 2026-12-22: \"put X -1/-1 counters on up to one target creature that player controls\""
 
 [[card]]
 name = "Stinging Shot"
 oracle_id = "7fd7d20d-d44c-443c-a2cf-320f39a3bec4"
-roles = ["removal"]
+roles = ["removal", "counters"]
 primary = "removal"
+sub_tags = { "counters" = ["minus"], "removal" = ["shrink"] }
 source = "new-3c"
 not_roles = []
-note = "'Put three -1/-1 counters on target creature with flying.' is N = 3 -1/-1 counters on a target (narrow, convention 6): removal; cycling replaces the card (convention 3)."
+note = "'Put three -1/-1 counters on target creature with flying.' is N = 3 -1/-1 counters on a target (narrow, convention 6): removal; cycling replaces the card (convention 3). New roles 2026-12-22: \"Put three -1/-1 counters on target creature with flying\""
 
 [[card]]
 name = "Torment of Venom"
 oracle_id = "9e9a7f0b-ffba-43d6-892a-95fd0b8b39f8"
-roles = ["removal"]
+roles = ["removal", "counters"]
 primary = "removal"
+sub_tags = { "counters" = ["minus"], "removal" = ["shrink"] }
 source = "new-3c"
 not_roles = []
-note = "'Put three -1/-1 counters on target creature.' is N = 3 -1/-1 counters on a target: removal; its controller's life loss or sacrifice is a rider (convention 16)."
+note = "'Put three -1/-1 counters on target creature.' is N = 3 -1/-1 counters on a target: removal; its controller's life loss or sacrifice is a rider (convention 16). New roles 2026-12-22: \"Put three -1/-1 counters on target creature\""
 
 [[card]]
 name = "Plague Belcher"
@@ -5094,11 +5137,11 @@ note = "'If a card would be put into an opponent's graveyard from anywhere, exil
 [[card]]
 name = "Digsite Conservator"
 oracle_id = "ced2ae56-988a-4c60-93d0-85a2261be72c"
-roles = ["gy-hate"]
+roles = ["gy-hate", "draw"]
 primary = "gy-hate"
 source = "new-3c"
 not_roles = []
-note = "'Sacrifice this creature: Exile up to four target cards from a single graveyard.' is graveyard exile (the self-sacrifice is the cost of its own effect, convention 2); the optional {4} discover on death is a minor rider."
+note = "'Sacrifice this creature: Exile up to four target cards from a single graveyard.' is graveyard exile (the self-sacrifice is the cost of its own effect, convention 2); the optional {4} discover on death is a minor rider. New roles 2026-12-22: \"you may pay {4}. If you do, discover 4\""
 
 [[card]]
 name = "Feral Deathgorger // Dusk Sight"
@@ -6059,9 +6102,10 @@ name = "Harvester of Misery"
 oracle_id = "a0d3bb63-2977-41b2-bcc3-2488e6696cb8"
 roles = ["wipe", "removal"]
 primary = "wipe"
+sub_tags = { "removal" = ["shrink"] }
 source = "new-3c"
 not_roles = []
-note = "'When this creature enters, other creatures get -2/-2 until end of turn' (wipe) and '{1}{B}, Discard this card: Target creature gets -2/-2 until end of turn' (a targeted -N/-N from hand, removal, convention 13); menace is printed."
+note = "'When this creature enters, other creatures get -2/-2 until end of turn' (wipe) and '{1}{B}, Discard this card: Target creature gets -2/-2 until end of turn' (a targeted -N/-N from hand, removal, convention 13); menace is printed. New roles 2026-12-22: \"Target creature gets -2/-2\""
 
 [[card]]
 name = "Shefet Archfiend"
@@ -6269,3 +6313,2269 @@ primary = "removal"
 source = "new-3c"
 not_roles = ["wipe"]
 note = "'sacrifice all creatures you control' is an additional cost; 'deals damage to any target equal to the total power' is a single targeted damage: removal, not wipe."
+
+# New roles and sub-tags (JD approved the table 2026-12-22): blind labels from Oracle text, before the rules existed.
+
+[[card]]
+name = "Hellkite Tyrant"
+oracle_id = "d9b066ff-9519-415c-ae17-bfea703c9889"
+roles = ["theft", "finisher"]
+primary = "theft"
+source = "new-nr"
+not_roles = ["removal", "wipe"]
+note = "\"gain control of all artifacts that player controls\"; \"you win the game\""
+
+[[card]]
+name = "Archmage's Charm"
+oracle_id = "85cbb035-25df-43bb-ae06-ab098f448b02"
+roles = ["counter", "draw", "theft"]
+primary = "counter"
+source = "new-nr"
+not_roles = ["removal"]
+note = "\"Gain control of target nonland permanent with mana value 1 or less\"; \"Counter target spell\"; \"draws two cards\""
+
+[[card]]
+name = "Seize the Spotlight"
+oracle_id = "3d1b09a3-f151-4218-974b-02bb6159247a"
+roles = ["theft", "draw", "tokens"]
+primary = "theft"
+sub_tags = { "theft" = ["temporary"] }
+source = "new-nr"
+not_roles = ["removal", "untap"]
+note = "\"gain control of a creature that player controls until end of turn\""
+
+[[card]]
+name = "Commandeer"
+oracle_id = "ad7d854b-d303-40eb-acd6-03a8023e05e7"
+roles = ["theft"]
+primary = "theft"
+source = "new-nr"
+not_roles = ["removal", "counter"]
+note = "\"Gain control of target noncreature spell\""
+
+[[card]]
+name = "Agent of Treachery"
+oracle_id = "4cd82c7a-86df-4d29-b578-c009208c0d4b"
+roles = ["theft", "draw"]
+primary = "theft"
+source = "new-nr"
+not_roles = ["removal"]
+note = "\"gain control of target permanent\"; \"draw three cards\""
+
+[[card]]
+name = "Invert Polarity"
+oracle_id = "69e12b1f-0fd9-43a9-b3db-fe08290442c6"
+roles = ["theft", "counter"]
+primary = "theft"
+source = "new-nr"
+not_roles = ["removal"]
+note = "\"gain control of that spell ... If you lose the flip, counter that spell\""
+
+[[card]]
+name = "Thieving Skydiver"
+oracle_id = "f509ac02-f22e-4d1a-9fe1-afa96dd7806d"
+roles = ["theft"]
+primary = "theft"
+source = "new-nr"
+not_roles = ["removal"]
+note = "\"gain control of target artifact with mana value X or less\""
+
+[[card]]
+name = "Captivating Vampire"
+oracle_id = "acd382ee-94fb-4a29-b14e-c2a3c6dde7e0"
+roles = ["theft", "anthem"]
+primary = "theft"
+source = "new-nr"
+not_roles = ["removal"]
+note = "\"Gain control of target creature\"; \"Other Vampire creatures you control get +1/+1\""
+
+[[card]]
+name = "Aladdin"
+oracle_id = "9a410f83-ed92-4b55-834a-c7cec8f5d1e2"
+roles = ["theft"]
+primary = "theft"
+source = "new-nr"
+not_roles = ["removal"]
+note = "\"Gain control of target artifact for as long as you control this creature\""
+
+[[card]]
+name = "Shifting Grift"
+oracle_id = "763d60ea-a0ad-4f13-b8a7-aa1515283266"
+roles = ["theft"]
+primary = "theft"
+source = "new-nr"
+not_roles = ["removal"]
+note = "\"Exchange control of two target creatures/artifacts/enchantments\""
+
+[[card]]
+name = "Coerced to Kill"
+oracle_id = "3a007dbd-18fd-44d1-a305-7cc8dd6231eb"
+roles = ["theft"]
+primary = "theft"
+source = "new-nr"
+not_roles = ["removal"]
+note = "\"You control enchanted creature\""
+
+[[card]]
+name = "Scroll of Isildur"
+oracle_id = "aa9a45a5-0250-465b-962e-f2d45dea26f9"
+roles = ["theft", "draw"]
+primary = "theft"
+source = "new-nr"
+not_roles = ["removal"]
+note = "\"Gain control of up to one target artifact\"; \"Draw a card for each tapped creature\""
+
+[[card]]
+name = "Caught Red-Handed"
+oracle_id = "484b3586-c0ed-4793-a3c0-e99f265e092d"
+roles = ["theft"]
+primary = "theft"
+sub_tags = { "theft" = ["temporary"] }
+source = "new-nr"
+not_roles = ["removal", "untap"]
+note = "\"Gain control of target creature until end of turn. Untap that creature\""
+
+[[card]]
+name = "Lose Calm"
+oracle_id = "73d71731-f694-471c-b2ad-a36854bb06a1"
+roles = ["theft"]
+primary = "theft"
+sub_tags = { "theft" = ["temporary"] }
+source = "new-nr"
+not_roles = ["removal", "untap"]
+note = "\"Gain control of target creature until end of turn\""
+
+[[card]]
+name = "Call for Aid"
+oracle_id = "6d650eef-1156-4e3b-8fa8-90a6ee04d9a8"
+roles = ["theft"]
+primary = "theft"
+sub_tags = { "theft" = ["temporary"] }
+source = "new-nr"
+not_roles = ["removal", "wipe", "untap"]
+note = "\"Gain control of all creatures target opponent controls until end of turn\""
+
+[[card]]
+name = "Jabari's Influence"
+oracle_id = "8930b1ce-80ac-48b6-a368-ccff9fd01d38"
+roles = ["theft"]
+primary = "theft"
+source = "new-nr"
+not_roles = ["removal", "counters"]
+note = "\"Gain control of target ... creature that attacked you\"; the -1/-0 counter is not a -1/-1 counter"
+
+[[card]]
+name = "Temporary Insanity"
+oracle_id = "4f9c66f9-f5d4-499d-9325-e779e6612bca"
+roles = ["theft"]
+primary = "theft"
+sub_tags = { "theft" = ["temporary"] }
+source = "new-nr"
+not_roles = ["removal", "untap"]
+note = "\"gain control of it until end of turn\""
+
+[[card]]
+name = "Yuffie, Materia Hunter"
+oracle_id = "acdcbb49-9d71-4c36-8ccb-650fb11c3a58"
+roles = ["theft"]
+primary = "theft"
+source = "new-nr"
+not_roles = ["removal"]
+note = "\"gain control of target noncreature artifact\""
+
+[[card]]
+name = "Kitsune, Dragon's Daughter"
+oracle_id = "9be19bdf-db1e-433e-8be4-8b985a568211"
+roles = ["theft"]
+primary = "theft"
+source = "new-nr"
+not_roles = ["removal"]
+note = "\"exchange control of two other target creatures controlled by different players\""
+
+[[card]]
+name = "Magus of the Unseen"
+oracle_id = "d8857977-c8a5-4703-9aaa-331b17c7a713"
+roles = ["theft"]
+primary = "theft"
+sub_tags = { "theft" = ["temporary"] }
+source = "new-nr"
+not_roles = ["removal", "untap"]
+note = "\"Untap target artifact an opponent controls and gain control of it until end of turn\""
+
+[[card]]
+name = "Tragic Slip"
+oracle_id = "fa6e2a47-a8cb-4224-ae3e-f61c90477285"
+roles = ["removal"]
+primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = []
+note = "\"gets -1/-1 ... -13/-13\""
+
+[[card]]
+name = "Grim Hireling"
+oracle_id = "89738595-dafb-400a-bfba-91a53a37e717"
+roles = ["tokens", "ramp", "removal"]
+primary = "tokens"
+sub_tags = { "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = []
+note = "\"create two Treasure tokens\"; \"gets -X/-X\""
+
+[[card]]
+name = "Defile"
+oracle_id = "49dddec0-d958-4810-8c6e-225fc8118c8f"
+roles = ["removal"]
+primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = []
+note = "\"-1/-1 until end of turn for each Swamp\""
+
+[[card]]
+name = "Vilis, Broker of Blood"
+oracle_id = "7c209753-121b-4859-944b-4e33f885e777"
+roles = ["draw", "removal"]
+primary = "draw"
+sub_tags = { "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = []
+note = "\"Whenever you lose life, draw that many cards\"; \"gets -1/-1\""
+
+[[card]]
+name = "Virtue of Persistence // Locthwain Scorn"
+oracle_id = "fae36da0-bf9c-484f-b2fe-dd8ab2effc5c"
+roles = ["reanimate", "removal"]
+primary = "reanimate"
+sub_tags = { "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = ["lifegain"]
+note = "\"put target creature card from a graveyard onto the battlefield\"; \"gets -3/-3\""
+
+[[card]]
+name = "Overkill"
+oracle_id = "571cb4b6-b4e5-40a2-a970-42c1ab65c8a9"
+roles = ["removal"]
+primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = []
+note = "\"gets -0/-9999\""
+
+[[card]]
+name = "Eldrazi Confluence"
+oracle_id = "01160cb5-6d83-4317-9522-74083b3a83bb"
+roles = ["removal", "blink", "tokens"]
+primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = []
+note = "\"+3/-3\"; \"Exile target nonland permanent, then return it\"; \"Eldrazi Scion creature token\""
+
+[[card]]
+name = "Shambling Ghast"
+oracle_id = "e5e6229a-3422-4afd-9a87-86daa2d31d3a"
+roles = ["removal", "tokens"]
+primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = ["ramp"]
+note = "\"gets -1/-1\"; \"Create a Treasure token\""
+
+[[card]]
+name = "Armix, Filigree Thrasher"
+oracle_id = "a1464164-fbda-43b5-988e-6e1da9bd9eef"
+roles = ["removal"]
+primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = []
+note = "\"target creature defending player controls gets -X/-X\""
+
+[[card]]
+name = "Subtle Strike"
+oracle_id = "08122109-6287-4d78-9242-2da8a25022b0"
+roles = ["removal", "counters"]
+primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = []
+note = "\"gets -1/-1\"; \"Put a +1/+1 counter on target creature\""
+
+[[card]]
+name = "Soul Enervation"
+oracle_id = "5b4508a3-1d21-46ec-8a50-cd3171a7348a"
+roles = ["removal", "drain", "lifegain"]
+primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = []
+note = "\"gets -4/-4\"; \"each opponent loses 1 life and you gain 1 life\""
+
+[[card]]
+name = "Manacles of Decay"
+oracle_id = "69095c25-6ae6-42f5-9c3d-1d8f86f03fae"
+roles = ["removal"]
+primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = []
+note = "\"can't attack\"; \"gets -1/-1\""
+
+[[card]]
+name = "Precipitous Drop"
+oracle_id = "d60c8cfe-435c-419e-a44b-b47d49d1afef"
+roles = ["removal"]
+primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = []
+note = "\"Enchanted creature gets -2/-2\""
+
+[[card]]
+name = "Feebleness"
+oracle_id = "a1a7757f-7e9b-4b5b-b9df-e98d8918caac"
+roles = ["removal"]
+primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = []
+note = "\"Enchanted creature gets -2/-1\""
+
+[[card]]
+name = "Fodder Launch"
+oracle_id = "bec0127a-ab3c-4923-93c2-c43ba8998091"
+roles = ["removal"]
+primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = ["drain", "sac-outlet"]
+note = "\"gets -5/-5\"; sacrifice is a one-time additional cost"
+
+[[card]]
+name = "Barbed-Back Wurm"
+oracle_id = "d60cbdf0-f20f-4306-be6b-eed90d2a2f77"
+roles = ["removal"]
+primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = []
+note = "\"blocking this creature gets -1/-1\""
+
+[[card]]
+name = "Shaper Parasite"
+oracle_id = "0f5da28f-b97c-45d5-87d4-b8ba8638ca8f"
+roles = ["removal"]
+primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = []
+note = "\"gets +2/-2 or -2/+2\""
+
+[[card]]
+name = "Fell Shepherd"
+oracle_id = "5fd78088-53db-453b-90a3-b8426b0a8269"
+roles = ["recursion", "sac-outlet", "removal"]
+primary = "recursion"
+sub_tags = { "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = ["reanimate"]
+note = "\"return to your hand all creature cards\"; \"Sacrifice another creature: ... gets -2/-2\""
+
+[[card]]
+name = "Shambling Goblin"
+oracle_id = "9d8c39f2-ddb5-4b79-861a-e1e25f447c29"
+roles = ["removal"]
+primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = []
+note = "\"gets -1/-1\""
+
+[[card]]
+name = "Wasteland Strangler"
+oracle_id = "197f3b17-ce21-430e-8e41-f5d02d5e3637"
+roles = ["removal"]
+primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = []
+note = "\"gets -3/-3\""
+
+[[card]]
+name = "Archfiend of Ifnir"
+oracle_id = "535e2af0-7b08-4026-b1bf-87626407dd42"
+roles = ["wipe", "counters"]
+primary = "wipe"
+sub_tags = { "counters" = ["minus"] }
+source = "new-nr"
+not_roles = []
+note = "\"put a -1/-1 counter on each creature your opponents control\""
+
+[[card]]
+name = "Contagion Clasp"
+oracle_id = "43f2d81e-aa01-4fa9-9046-6a27a05dbd2d"
+roles = ["removal", "counters"]
+primary = "removal"
+sub_tags = { "counters" = ["minus"], "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = []
+note = "\"put a -1/-1 counter on target creature\"; \"Proliferate\""
+
+[[card]]
+name = "Contagion Engine"
+oracle_id = "482bd55a-ba73-4722-8643-94fa12818515"
+roles = ["wipe", "counters"]
+primary = "wipe"
+sub_tags = { "counters" = ["minus"] }
+source = "new-nr"
+not_roles = []
+note = "\"-1/-1 counter on each creature target player controls\"; \"Proliferate twice\""
+
+[[card]]
+name = "Black Sun's Zenith"
+oracle_id = "038c0165-32b6-4e81-8180-604b49905207"
+roles = ["wipe", "counters"]
+primary = "wipe"
+sub_tags = { "counters" = ["minus"] }
+source = "new-nr"
+not_roles = []
+note = "\"Put X -1/-1 counters on each creature\""
+
+[[card]]
+name = "Persistent Constrictor"
+oracle_id = "bf0ee9da-6071-440c-9149-d441f730fcfb"
+roles = ["removal", "drain", "counters"]
+primary = "removal"
+sub_tags = { "counters" = ["minus"], "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = []
+note = "\"they lose 1 life and you put a -1/-1 counter on up to one target creature they control\""
+
+[[card]]
+name = "Blowfly Infestation"
+oracle_id = "3859873f-2a0f-463b-8ed9-7f2ab5ed393a"
+roles = ["removal", "counters"]
+primary = "removal"
+sub_tags = { "counters" = ["minus"], "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = []
+note = "\"put a -1/-1 counter on target creature\""
+
+[[card]]
+name = "Hapatra, Vizier of Poisons"
+oracle_id = "a8ddea1c-8d80-49c1-a5b4-630d5e51d66e"
+roles = ["removal", "tokens", "counters"]
+primary = "removal"
+sub_tags = { "counters" = ["minus"], "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = []
+note = "\"put a -1/-1 counter on target creature\"; \"create a 1/1 green Snake creature token\""
+
+[[card]]
+name = "Ifnir Deadlands"
+oracle_id = "af698bd5-5f56-4d2a-9f02-8c3e781210cd"
+roles = ["removal", "counters"]
+primary = "removal"
+sub_tags = { "counters" = ["minus"], "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = []
+note = "\"Put two -1/-1 counters on target creature an opponent controls\""
+
+[[card]]
+name = "Trigon of Corruption"
+oracle_id = "0da19cd4-7b3f-47bb-bb35-cbcc88ab53cd"
+roles = ["removal", "counters"]
+primary = "removal"
+sub_tags = { "counters" = ["minus"], "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = []
+note = "\"Put a -1/-1 counter on target creature\" (charge counters are bookkeeping)"
+
+[[card]]
+name = "Splendid Agony"
+oracle_id = "e9958344-13d5-4f7b-acc8-904e5d99b90e"
+roles = ["removal", "counters"]
+primary = "removal"
+sub_tags = { "counters" = ["minus"], "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = ["wipe"]
+note = "\"Distribute two -1/-1 counters among one or two target creatures\""
+
+[[card]]
+name = "Nightmare Sower"
+oracle_id = "4121b7d9-5fbe-40e2-a2a6-d7633f423b5f"
+roles = ["removal", "counters", "lifegain"]
+primary = "removal"
+sub_tags = { "counters" = ["minus"], "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = []
+note = "\"put a -1/-1 counter on up to one target creature\"; printed lifelink"
+
+[[card]]
+name = "Gwyllion Hedge-Mage"
+oracle_id = "b89b285d-62d3-4013-b881-23f0f236337d"
+roles = ["removal", "tokens", "counters"]
+primary = "removal"
+sub_tags = { "counters" = ["minus"], "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = []
+note = "\"put a -1/-1 counter on target creature\"; \"Kithkin Soldier creature token\""
+
+[[card]]
+name = "Fume Spitter"
+oracle_id = "6556a15b-be4b-45ea-867d-3a8e26202b42"
+roles = ["removal", "counters"]
+primary = "removal"
+sub_tags = { "counters" = ["minus"], "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = ["sac-outlet"]
+note = "\"Sacrifice this creature: Put a -1/-1 counter on target creature\""
+
+[[card]]
+name = "Liliana, Death Wielder"
+oracle_id = "e1b6cc44-41b6-43d0-9fe9-722cebb1c47b"
+roles = ["removal", "counters"]
+primary = "removal"
+sub_tags = { "counters" = ["minus"], "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = ["reanimate"]
+note = "\"-1/-1 counter\"; \"Destroy target creature with a -1/-1 counter\"; -10 is an ultimate"
+
+[[card]]
+name = "Grind // Dust"
+oracle_id = "ab5b697b-ab62-4ee7-a10e-cc937fef3095"
+roles = ["removal", "counters"]
+primary = "removal"
+sub_tags = { "counters" = ["minus"], "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = ["wipe"]
+note = "\"-1/-1 counter on each of up to two target creatures\"; \"Exile any number of target creatures\""
+
+[[card]]
+name = "Gnarled Effigy"
+oracle_id = "5fa3cc1a-09ee-4152-8c50-ea719510fc20"
+roles = ["removal", "counters"]
+primary = "removal"
+sub_tags = { "counters" = ["minus"], "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = []
+note = "\"Put a -1/-1 counter on target creature\""
+
+[[card]]
+name = "Giant Oyster"
+oracle_id = "062b4d84-5ba3-417b-b8e1-65afce7b05e3"
+roles = ["removal", "counters"]
+primary = "removal"
+sub_tags = { "counters" = ["minus"], "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = []
+note = "\"doesn't untap\"; \"put a -1/-1 counter on that creature\""
+
+[[card]]
+name = "Decimator Beetle"
+oracle_id = "c56e6715-80bc-4f9d-86ef-7c31b1ef0a17"
+roles = ["removal", "counters"]
+primary = "removal"
+sub_tags = { "counters" = ["minus"], "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = []
+note = "\"put a -1/-1 counter on up to one target creature defending player controls\""
+
+[[card]]
+name = "Cultbrand Cinder"
+oracle_id = "cbb030aa-ba4f-4d9e-920d-001a40982f5e"
+roles = ["removal", "counters"]
+primary = "removal"
+sub_tags = { "counters" = ["minus"], "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = []
+note = "\"put a -1/-1 counter on target creature\""
+
+[[card]]
+name = "Cartouche of Ambition"
+oracle_id = "33fe5484-7cc7-45c7-a349-b15c0454ab08"
+roles = ["removal", "counters", "lifegain"]
+primary = "removal"
+sub_tags = { "counters" = ["minus"], "removal" = ["shrink"] }
+source = "new-nr"
+not_roles = []
+note = "\"-1/-1 counter on target creature\"; \"has lifelink\""
+
+[[card]]
+name = "Takenuma, Abandoned Mire"
+oracle_id = "ac2dd694-d2f1-4025-8400-12332bdc882a"
+roles = ["recursion", "mill"]
+primary = "recursion"
+sub_tags = { "mill" = ["self"] }
+source = "new-nr"
+not_roles = ["reanimate"]
+note = "\"Mill three cards, then return a creature or planeswalker card from your graveyard to your hand\""
+
+[[card]]
+name = "Syr Konrad, the Grim"
+oracle_id = "14c3ff84-1e82-4606-a433-869fc52cc382"
+roles = ["drain", "mill"]
+primary = "drain"
+sub_tags = { "mill" = ["opponent", "self"] }
+source = "new-nr"
+not_roles = []
+note = "\"deals 1 damage to each opponent\"; \"Each player mills a card\""
+
+[[card]]
+name = "Ripples of Undeath"
+oracle_id = "2acf8e34-9215-4a72-a24f-09d3bdd0083a"
+roles = ["draw", "mill"]
+primary = "draw"
+sub_tags = { "mill" = ["self"] }
+source = "new-nr"
+not_roles = []
+note = "\"mill three cards\"; \"put a card from among those cards into your hand\""
+
+[[card]]
+name = "Icetill Explorer"
+oracle_id = "109cdefd-e8cc-4ac7-b6ba-2cfdef8d780f"
+roles = ["ramp", "recursion", "mill"]
+primary = "ramp"
+sub_tags = { "mill" = ["self"] }
+source = "new-nr"
+not_roles = []
+note = "\"play an additional land\"; \"play lands from your graveyard\"; \"mill a card\""
+
+[[card]]
+name = "Emry, Lurker of the Loch"
+oracle_id = "da3e7d3d-2ca0-40c3-9602-fca37c92f507"
+roles = ["recursion", "mill"]
+primary = "recursion"
+sub_tags = { "mill" = ["self"] }
+source = "new-nr"
+not_roles = ["ramp"]
+note = "\"mill four cards\"; \"You may cast that card this turn\""
+
+[[card]]
+name = "Aftermath Analyst"
+oracle_id = "374e54d8-8e73-4268-9dde-c28c77bbbf32"
+roles = ["ramp", "recursion", "mill"]
+primary = "ramp"
+sub_tags = { "mill" = ["self"] }
+source = "new-nr"
+not_roles = ["reanimate", "sac-outlet"]
+note = "\"mill three cards\"; \"Return all land cards from your graveyard to the battlefield\""
+
+[[card]]
+name = "Altar of Dementia"
+oracle_id = "d64e9152-ef24-4394-aeb0-9c3befc56549"
+roles = ["sac-outlet", "mill"]
+primary = "sac-outlet"
+sub_tags = { "mill" = ["opponent", "self"] }
+source = "new-nr"
+not_roles = []
+note = "\"Sacrifice a creature: Target player mills cards\""
+
+[[card]]
+name = "Brain Freeze"
+oracle_id = "464c0150-3dbc-403b-9ada-fef25ab1f29d"
+roles = ["mill"]
+primary = "mill"
+sub_tags = { "mill" = ["opponent", "self"] }
+source = "new-nr"
+not_roles = ["copy"]
+note = "\"Target player mills three cards\"; storm only copies itself"
+
+[[card]]
+name = "One Ring to Rule Them All"
+oracle_id = "c75add5e-4e9d-4c68-a8ad-b878b1dbc0a4"
+roles = ["wipe", "drain", "mill"]
+primary = "wipe"
+sub_tags = { "mill" = ["opponent", "self"] }
+source = "new-nr"
+not_roles = []
+note = "\"each player mills cards\"; \"Destroy all nonlegendary creatures\"; \"Each opponent loses 1 life for each\""
+
+[[card]]
+name = "Tribune of Rot"
+oracle_id = "cd1b3ef3-73ac-4f06-8cfb-5f2388481379"
+roles = ["tokens", "mill"]
+primary = "tokens"
+sub_tags = { "mill" = ["self"] }
+source = "new-nr"
+not_roles = []
+note = "\"mill two cards\"; \"create a 1/1 green Saproling creature token\""
+
+[[card]]
+name = "Glamdring, Foe-hammer // Gleam of Death"
+oracle_id = "2802069f-201e-43a7-b5d3-43a95951a2ec"
+roles = ["ramp", "draw", "mill"]
+primary = "ramp"
+sub_tags = { "mill" = ["self"] }
+source = "new-nr"
+not_roles = []
+note = "\"cost {X} less\"; \"Mill six cards, then put all instant and sorcery cards from among them into your hand\""
+
+[[card]]
+name = "Cathartic Adept"
+oracle_id = "44d30168-8203-4a8e-a11f-b4a068231e55"
+roles = ["mill"]
+primary = "mill"
+sub_tags = { "mill" = ["opponent", "self"] }
+source = "new-nr"
+not_roles = []
+note = "\"Target player mills a card\""
+
+[[card]]
+name = "Dreamborn Muse"
+oracle_id = "68d7f338-c6e7-4372-b41c-901e39e08bde"
+roles = ["mill"]
+primary = "mill"
+sub_tags = { "mill" = ["opponent", "self"] }
+source = "new-nr"
+not_roles = []
+note = "\"each player's upkeep, that player mills X cards\""
+
+[[card]]
+name = "Geralf's Mindcrusher"
+oracle_id = "e8fa9455-92ac-46e0-bb34-4175c3c66fee"
+roles = ["mill"]
+primary = "mill"
+sub_tags = { "mill" = ["opponent", "self"] }
+source = "new-nr"
+not_roles = []
+note = "\"target player mills five cards\""
+
+[[card]]
+name = "Lorehold Excavation"
+oracle_id = "0ed2a07c-a7a5-4910-a63c-e72803947afb"
+roles = ["mill", "drain", "tokens"]
+primary = "mill"
+sub_tags = { "mill" = ["self"] }
+source = "new-nr"
+not_roles = ["gy-hate"]
+note = "\"mill a card\"; \"1 damage to each opponent\"; \"Spirit creature token\""
+
+[[card]]
+name = "Devoted Grafkeeper // Departed Soulkeeper"
+oracle_id = "0a154fb2-9f23-4c22-baee-728492385d6d"
+roles = ["mill"]
+primary = "mill"
+sub_tags = { "mill" = ["self"] }
+source = "new-nr"
+not_roles = []
+note = "\"mill two cards\""
+
+[[card]]
+name = "Sanity Grinding"
+oracle_id = "bfa0ec94-8851-4518-92e7-ab9f1f90a051"
+roles = ["mill"]
+primary = "mill"
+sub_tags = { "mill" = ["opponent"] }
+source = "new-nr"
+not_roles = []
+note = "\"target opponent mills a card\" for each blue symbol"
+
+[[card]]
+name = "Moldgraf Millipede"
+oracle_id = "48edac92-0dd8-4274-bf1b-122243770540"
+roles = ["mill"]
+primary = "mill"
+sub_tags = { "mill" = ["self"] }
+source = "new-nr"
+not_roles = ["counters"]
+note = "\"mill three cards\"; counters are placed once on itself"
+
+[[card]]
+name = "Gyruda, Doom of Depths"
+oracle_id = "25eaa977-ca85-4f8d-8be5-9297a3edb14f"
+roles = ["reanimate", "mill"]
+primary = "reanimate"
+sub_tags = { "mill" = ["opponent", "self"] }
+source = "new-nr"
+not_roles = ["copy"]
+note = "\"each player mills four cards. Put a creature card ... onto the battlefield\""
+
+[[card]]
+name = "Surrounded by Orcs"
+oracle_id = "65c5e120-7a3d-475f-9bb2-8ddb5062e4ba"
+roles = ["tokens", "mill"]
+primary = "tokens"
+sub_tags = { "mill" = ["opponent", "self"] }
+source = "new-nr"
+not_roles = []
+note = "\"Amass Orcs 3, then target player mills X cards\""
+
+[[card]]
+name = "Buried Alive"
+oracle_id = "8203c621-a1a0-4865-8c9a-0d4064c86107"
+roles = ["graveyard-fill", "tutor"]
+primary = "graveyard-fill"
+source = "new-nr"
+not_roles = ["mill"]
+note = "\"Search your library for up to three creature cards, put them into your graveyard\""
+
+[[card]]
+name = "Birgi, God of Storytelling // Harnfel, Horn of Bounty"
+oracle_id = "fb81e4d3-1d8c-4779-be62-87cf49277e51"
+roles = ["ramp", "draw", "graveyard-fill"]
+primary = "ramp"
+source = "new-nr"
+not_roles = ["mill"]
+note = "\"add {R}\"; \"Discard a card: Exile the top two cards ... You may play those cards\""
+
+[[card]]
+name = "Grisly Salvage"
+oracle_id = "a89ebf63-63c9-42cd-98b4-ec852cd9b0a8"
+roles = ["graveyard-fill", "selection"]
+primary = "graveyard-fill"
+source = "new-nr"
+not_roles = ["mill", "draw"]
+note = "\"Put the rest into your graveyard\""
+
+[[card]]
+name = "Ghostly Pilferer"
+oracle_id = "fe168bf1-f626-460c-890b-1ce758af01fc"
+roles = ["draw", "graveyard-fill"]
+primary = "draw"
+source = "new-nr"
+not_roles = ["mill", "evasion"]
+note = "\"draw a card\"; \"Discard a card: This creature can't be blocked\""
+
+[[card]]
+name = "Unmarked Grave"
+oracle_id = "134dfb35-0c32-4143-aa63-7701f406b59e"
+roles = ["graveyard-fill", "tutor"]
+primary = "graveyard-fill"
+source = "new-nr"
+not_roles = ["mill"]
+note = "\"put that card into your graveyard\""
+
+[[card]]
+name = "Chainer, Nightmare Adept"
+oracle_id = "14f6fcb0-bed4-4a38-b7df-1e438d81bedb"
+roles = ["recursion", "graveyard-fill"]
+primary = "recursion"
+source = "new-nr"
+not_roles = ["mill"]
+note = "\"Discard a card: You may cast a creature spell from your graveyard\""
+
+[[card]]
+name = "Lively Dirge"
+oracle_id = "0b23d9aa-d4ed-4ccf-8810-4a4d11d6fb9c"
+roles = ["graveyard-fill", "tutor", "reanimate"]
+primary = "graveyard-fill"
+source = "new-nr"
+not_roles = ["mill"]
+note = "\"put it into your graveyard\"; \"Return up to two creature cards ... to the battlefield\""
+
+[[card]]
+name = "Satyr Wayfinder"
+oracle_id = "ead4c01a-e2ae-49c9-95d9-651d81005907"
+roles = ["graveyard-fill", "selection"]
+primary = "graveyard-fill"
+source = "new-nr"
+not_roles = ["mill", "ramp"]
+note = "\"Put the rest into your graveyard\""
+
+[[card]]
+name = "Aquamoeba"
+oracle_id = "55de434c-0fb9-4127-81b6-47c1c0b088fe"
+roles = ["graveyard-fill"]
+primary = "graveyard-fill"
+source = "new-nr"
+not_roles = ["mill"]
+note = "free outlet \"Discard a card: Switch ... power and toughness\""
+
+[[card]]
+name = "Hardened Academic"
+oracle_id = "921252df-6679-4f70-ae26-d4956c90b7df"
+roles = ["counters", "graveyard-fill"]
+primary = "counters"
+source = "new-nr"
+not_roles = ["mill", "lifegain"]
+note = "\"Discard a card:\"; \"put a +1/+1 counter on target creature\""
+
+[[card]]
+name = "Borborygmos Enraged"
+oracle_id = "b7505737-1fc8-4ee8-8b1d-5dde73b6a76d"
+roles = ["removal", "draw", "graveyard-fill"]
+primary = "removal"
+source = "new-nr"
+not_roles = ["mill"]
+note = "\"all land cards ... into your hand and the rest into your graveyard\"; \"Discard a land card: ... 3 damage\""
+
+[[card]]
+name = "Hit It!"
+oracle_id = "62361438-3da4-4ce9-95b8-fc361b824f58"
+roles = ["ramp", "graveyard-fill"]
+primary = "ramp"
+source = "new-nr"
+not_roles = ["mill", "anthem"]
+note = "\"a land card from among them onto the battlefield tapped and the rest into your graveyard\""
+
+[[card]]
+name = "Scattered Thoughts"
+oracle_id = "7594d892-1589-4643-a72a-2cfb2730a83d"
+roles = ["draw", "graveyard-fill"]
+primary = "draw"
+source = "new-nr"
+not_roles = ["mill"]
+note = "\"Put two of those cards into your hand and the rest into your graveyard\""
+
+[[card]]
+name = "Gurmag Nightwatch"
+oracle_id = "fde50a0d-9bc6-45f4-873e-3de81a513fac"
+roles = ["graveyard-fill", "selection"]
+primary = "graveyard-fill"
+source = "new-nr"
+not_roles = ["mill"]
+note = "\"Put the rest into your graveyard\""
+
+[[card]]
+name = "Witch-king of Angmar"
+oracle_id = "2eb1b429-8d11-42f3-8815-5a60b6a4e2d5"
+roles = ["removal", "graveyard-fill"]
+primary = "removal"
+source = "new-nr"
+not_roles = ["mill", "protection"]
+note = "\"each opponent sacrifices a creature\"; \"Discard a card:\""
+
+[[card]]
+name = "Stromkirk Condemned"
+oracle_id = "67b87332-44e1-4948-9269-5fc8f6107d0e"
+roles = ["anthem", "graveyard-fill"]
+primary = "anthem"
+source = "new-nr"
+not_roles = ["mill"]
+note = "\"Discard a card: Vampires you control get +1/+1\""
+
+[[card]]
+name = "Seasoned Hallowblade"
+oracle_id = "d03dbb60-e32b-4b74-ae8a-73d428d344cd"
+roles = ["graveyard-fill"]
+primary = "graveyard-fill"
+source = "new-nr"
+not_roles = ["mill", "protection"]
+note = "\"Discard a card: Tap this creature. It gains indestructible\""
+
+[[card]]
+name = "Strategic Planning"
+oracle_id = "02b5acf3-47cb-4d39-9307-e02656f1879b"
+roles = ["graveyard-fill", "selection"]
+primary = "graveyard-fill"
+source = "new-nr"
+not_roles = ["mill", "draw"]
+note = "\"Put one of them into your hand and the rest into your graveyard\""
+
+[[card]]
+name = "Pulsating Illusion"
+oracle_id = "17f78719-d86a-4a00-b83f-7a06bec844f7"
+roles = ["graveyard-fill"]
+primary = "graveyard-fill"
+source = "new-nr"
+not_roles = ["mill"]
+note = "\"Discard a card: This creature gets +4/+4\""
+
+[[card]]
+name = "Disciples of Gix"
+oracle_id = "cb7e451b-a9d2-4f50-9651-b5df34e34d99"
+roles = ["graveyard-fill", "tutor"]
+primary = "graveyard-fill"
+source = "new-nr"
+not_roles = ["mill"]
+note = "\"search your library for up to three artifact cards, put them into your graveyard\""
+
+[[card]]
+name = "Windfall"
+oracle_id = "08becc07-28bc-4a2f-a6b0-28a2998d2f50"
+roles = ["wheel", "draw"]
+primary = "wheel"
+source = "new-nr"
+not_roles = ["discard"]
+note = "\"Each player discards their hand, then draws\""
+
+[[card]]
+name = "Wheel of Fortune"
+oracle_id = "a8abd966-de7b-46a3-8ac7-8747ab35653a"
+roles = ["wheel", "draw"]
+primary = "wheel"
+source = "new-nr"
+not_roles = ["discard"]
+note = "\"Each player discards their hand, then draws seven cards\""
+
+[[card]]
+name = "Midnight Clock"
+oracle_id = "c68faebc-b2cd-461b-b93e-e1fcd4816810"
+roles = ["ramp", "wheel", "draw"]
+primary = "ramp"
+source = "new-nr"
+not_roles = ["discard", "counters"]
+note = "\"{T}: Add {U}\"; \"shuffle your hand and graveyard into your library, then draw seven cards\""
+
+[[card]]
+name = "Magus of the Wheel"
+oracle_id = "df13dafb-f82e-42ac-b6dc-efe82af5db58"
+roles = ["wheel", "draw"]
+primary = "wheel"
+source = "new-nr"
+not_roles = ["discard"]
+note = "\"Each player discards their hand, then draws seven cards\""
+
+[[card]]
+name = "Wheel of Misfortune"
+oracle_id = "10aff3f6-8347-4e1b-b8e7-c204c9e46657"
+roles = ["wheel", "draw"]
+primary = "wheel"
+source = "new-nr"
+not_roles = ["discard"]
+note = "\"discards their hand, then draws seven cards\""
+
+[[card]]
+name = "Dark Deal"
+oracle_id = "c527eb80-ccac-40b8-8377-c31121613128"
+roles = ["wheel", "draw"]
+primary = "wheel"
+source = "new-nr"
+not_roles = ["discard"]
+note = "\"discards all the cards in their hand, then draws that many cards minus one\""
+
+[[card]]
+name = "Reforge the Soul"
+oracle_id = "ece854f8-8c60-4f30-894f-2286d3dd61b9"
+roles = ["wheel", "draw"]
+primary = "wheel"
+source = "new-nr"
+not_roles = ["discard"]
+note = "\"Each player discards their hand, then draws seven cards\""
+
+[[card]]
+name = "Jace's Archivist"
+oracle_id = "b6c8ac69-daa7-4e2e-a1d9-439731a81870"
+roles = ["wheel", "draw"]
+primary = "wheel"
+source = "new-nr"
+not_roles = ["discard"]
+note = "\"Each player discards their hand, then draws\""
+
+[[card]]
+name = "Change of Fortune"
+oracle_id = "925feb7e-7876-430b-b95a-92b236a2e409"
+roles = ["wheel", "draw"]
+primary = "wheel"
+source = "new-nr"
+not_roles = ["discard"]
+note = "\"Discard your hand, then draw a card for each card you've discarded this turn\""
+
+[[card]]
+name = "Narset, Jeskai Waymaster"
+oracle_id = "1a2a74b8-0689-4959-9348-02cc832194cf"
+roles = ["wheel", "draw"]
+primary = "wheel"
+source = "new-nr"
+not_roles = ["discard"]
+note = "\"discard your hand. If you do, draw cards equal to\""
+
+[[card]]
+name = "Bedlam Reveler"
+oracle_id = "01a7e0ce-c98f-4cf2-aba3-360aa0a9b9a7"
+roles = ["wheel", "draw"]
+primary = "wheel"
+source = "new-nr"
+not_roles = ["discard", "ramp"]
+note = "\"discard your hand, then draw three cards\""
+
+[[card]]
+name = "Sauron, the Dark Lord"
+oracle_id = "9f8f29ba-7e64-455d-be05-ec7973f2bd0a"
+roles = ["tokens", "wheel", "draw", "counters"]
+primary = "tokens"
+source = "new-nr"
+not_roles = ["discard"]
+note = "\"amass Orcs 1\"; \"discard your hand. If you do, draw four cards\""
+
+[[card]]
+name = "Peer Past the Veil"
+oracle_id = "8fb7ad08-9bb2-49f1-8ed0-8cc8abca4fe0"
+roles = ["wheel", "draw"]
+primary = "wheel"
+source = "new-nr"
+not_roles = ["discard"]
+note = "\"Discard your hand. Then draw X cards\""
+
+[[card]]
+name = "Sensation Gorger"
+oracle_id = "42a7daf1-59a9-4e85-a664-47061758e748"
+roles = ["wheel", "draw"]
+primary = "wheel"
+source = "new-nr"
+not_roles = ["discard"]
+note = "\"each player discards their hand, then draws four cards\""
+
+[[card]]
+name = "Snort"
+oracle_id = "ab94985c-5a3e-42c7-be10-29c5b638346b"
+roles = ["wheel", "draw"]
+primary = "wheel"
+source = "new-nr"
+not_roles = ["discard", "drain"]
+note = "\"Each player may discard their hand and draw five cards\""
+
+[[card]]
+name = "U.S.S. Enterprise-C, Time-Tossed"
+oracle_id = "f2768bab-a6a4-490a-a676-fbfbfefdd8b8"
+roles = ["wheel", "draw"]
+primary = "wheel"
+source = "new-nr"
+not_roles = ["discard"]
+note = "\"discard your hand. If you do, draw a card for each card discarded\""
+
+[[card]]
+name = "Oath of Scholars"
+oracle_id = "da4a5129-b005-4fc6-b175-0416627881db"
+roles = ["wheel", "draw"]
+primary = "wheel"
+source = "new-nr"
+not_roles = ["discard"]
+note = "\"may discard their hand and draw three cards\""
+
+[[card]]
+name = "Queen Kayla bin-Kroog"
+oracle_id = "10c2428f-6e4a-4b92-9087-720242a5c25c"
+roles = ["wheel", "draw", "reanimate", "recursion"]
+primary = "wheel"
+source = "new-nr"
+not_roles = ["discard"]
+note = "\"Discard all the cards in your hand, then draw that many\"; \"Return those cards to the battlefield\""
+
+[[card]]
+name = "Clive, Ifrit's Dominant // Ifrit, Warden of Inferno"
+oracle_id = "ceba3d03-be5a-4dd7-b829-7db216a0f44e"
+roles = ["wheel", "draw", "removal", "ramp"]
+primary = "wheel"
+source = "new-nr"
+not_roles = ["discard"]
+note = "\"discard your hand, then draw cards\"; \"Ifrit fights\"; \"Add {R}{R}{R}{R}\""
+
+[[card]]
+name = "Echo of Eons"
+oracle_id = "23d3e5fe-3f82-44cf-91a1-6646a12a0255"
+roles = ["wheel", "draw"]
+primary = "wheel"
+source = "new-nr"
+not_roles = ["discard"]
+note = "\"shuffles their hand and graveyard into their library, then draws seven cards\""
+
+[[card]]
+name = "Urza's Saga"
+oracle_id = "4c6a0c30-b547-4eff-8ff4-0ca25803c076"
+roles = ["tokens", "tutor", "cheat"]
+primary = "tokens"
+source = "new-nr"
+not_roles = ["ramp"]
+note = "\"Construct artifact creature token\"; \"Search your library for an artifact card ... put it onto the battlefield\""
+
+[[card]]
+name = "Chord of Calling"
+oracle_id = "6789a170-f2c5-4fc0-8a45-2b2361e67410"
+roles = ["tutor", "cheat"]
+primary = "tutor"
+source = "new-nr"
+not_roles = ["reanimate"]
+note = "\"Search your library for a creature card ... put it onto the battlefield\""
+
+[[card]]
+name = "Green Sun's Zenith"
+oracle_id = "0d96b60b-a060-48ee-bb83-93f1c4a10669"
+roles = ["tutor", "cheat"]
+primary = "tutor"
+source = "new-nr"
+not_roles = ["reanimate"]
+note = "\"Search your library for a green creature card ... put it onto the battlefield\""
+
+[[card]]
+name = "Nature's Rhythm"
+oracle_id = "0259f063-3e3f-4e07-9066-f748d4819829"
+roles = ["tutor", "cheat"]
+primary = "tutor"
+source = "new-nr"
+not_roles = ["reanimate", "recursion"]
+note = "\"Search your library for a creature card ... put it onto the battlefield\""
+
+[[card]]
+name = "Loot, Exuberant Explorer"
+oracle_id = "f6476884-f73f-465f-8e7f-ea312a5b306d"
+roles = ["ramp", "cheat"]
+primary = "ramp"
+source = "new-nr"
+not_roles = ["tutor"]
+note = "\"additional land\"; \"put it onto the battlefield\" from the top six"
+
+[[card]]
+name = "Last March of the Ents"
+oracle_id = "3999cd64-ff5c-4e2c-8aa6-d14f9f8a2b4c"
+roles = ["draw", "cheat"]
+primary = "draw"
+source = "new-nr"
+not_roles = ["counter"]
+note = "\"put any number of creature cards from your hand onto the battlefield\""
+
+[[card]]
+name = "Ghalta, Stampede Tyrant"
+oracle_id = "b8f16311-be5a-4648-b024-849a61dff0bc"
+roles = ["cheat"]
+primary = "cheat"
+source = "new-nr"
+not_roles = ["reanimate"]
+note = "\"put any number of creature cards from your hand onto the battlefield\""
+
+[[card]]
+name = "Defense of the Heart"
+oracle_id = "e7e1b166-9267-426d-897d-24903327b48d"
+roles = ["tutor", "cheat"]
+primary = "tutor"
+source = "new-nr"
+not_roles = ["reanimate"]
+note = "\"search your library for up to two creature cards, put those cards onto the battlefield\""
+
+[[card]]
+name = "Swift Warkite"
+oracle_id = "0df3444c-ae29-4fcc-bf46-4edf52b90e30"
+roles = ["cheat", "reanimate"]
+primary = "cheat"
+source = "new-nr"
+not_roles = ["blink"]
+note = "\"put a creature card ... from your hand or graveyard onto the battlefield\""
+
+[[card]]
+name = "Akul the Unrepentant"
+oracle_id = "d6b56d6d-e2f6-47f5-a9d1-cd0e17f94a0d"
+roles = ["cheat", "sac-outlet"]
+primary = "cheat"
+source = "new-nr"
+not_roles = ["reanimate"]
+note = "\"Sacrifice three other creatures: ... creature card from your hand onto the battlefield\""
+
+[[card]]
+name = "Lure of Prey"
+oracle_id = "3c83ea11-7141-41a2-ba77-1ed2722dfe74"
+roles = ["cheat"]
+primary = "cheat"
+source = "new-nr"
+not_roles = ["reanimate"]
+note = "\"put a green creature card from your hand onto the battlefield\""
+
+[[card]]
+name = "Kaalia of the Vast"
+oracle_id = "cb8d80c9-ed58-4f2d-aa8c-c383370c7f1a"
+roles = ["cheat"]
+primary = "cheat"
+source = "new-nr"
+not_roles = ["reanimate", "tokens"]
+note = "\"put an Angel, Demon, or Dragon creature card from your hand onto the battlefield\""
+
+[[card]]
+name = "Reweave"
+oracle_id = "744d6daa-2f93-43e1-88c0-0d9d5f9d111b"
+roles = ["removal", "cheat"]
+primary = "removal"
+source = "new-nr"
+not_roles = ["tutor"]
+note = "\"controller sacrifices it ... reveal ... put that card onto the battlefield\""
+
+[[card]]
+name = "Cateran Kidnappers"
+oracle_id = "938c4f2e-6dda-4ac4-b50c-40dc165b4eaa"
+roles = ["tutor", "cheat"]
+primary = "tutor"
+source = "new-nr"
+not_roles = ["reanimate"]
+note = "\"Search your library for a Mercenary permanent card ... put it onto the battlefield\""
+
+[[card]]
+name = "Hunting Grounds"
+oracle_id = "2f3fec87-3dd2-4e5d-835c-eae535da4ecb"
+roles = ["cheat"]
+primary = "cheat"
+source = "new-nr"
+not_roles = ["reanimate"]
+note = "\"put a creature card from your hand onto the battlefield\""
+
+[[card]]
+name = "Chaos Mutation"
+oracle_id = "1a240953-26e0-429f-9663-dcfe5bc2c1c7"
+roles = ["removal", "cheat"]
+primary = "removal"
+source = "new-nr"
+not_roles = ["wipe"]
+note = "\"Exile any number of target creatures ... puts that card onto the battlefield\""
+
+[[card]]
+name = "Kindred Summons"
+oracle_id = "b488e75f-af9c-43e2-8aca-f269fa2c720e"
+roles = ["cheat"]
+primary = "cheat"
+source = "new-nr"
+not_roles = ["tutor"]
+note = "\"Reveal ... until you reveal X creature cards ... Put those cards onto the battlefield\""
+
+[[card]]
+name = "Michelangelo's Technique"
+oracle_id = "42f12942-9ac1-497e-a8b7-9f66a5afd0ae"
+roles = ["cheat"]
+primary = "cheat"
+source = "new-nr"
+not_roles = ["tutor"]
+note = "\"Put up to two creature cards ... from among them onto the battlefield\""
+
+[[card]]
+name = "Flood of Tears"
+oracle_id = "3d92f2e6-27df-4329-b552-cf905f7616ba"
+roles = ["wipe", "cheat"]
+primary = "wipe"
+source = "new-nr"
+not_roles = ["blink"]
+note = "\"Return all nonland permanents\"; \"put a permanent card from your hand onto the battlefield\""
+
+[[card]]
+name = "Lost Auramancers"
+oracle_id = "9adf1568-248a-4a41-807e-2d7bc6f4f84d"
+roles = ["tutor", "cheat"]
+primary = "tutor"
+source = "new-nr"
+not_roles = ["reanimate"]
+note = "\"search your library for an enchantment card, put it onto the battlefield\""
+
+[[card]]
+name = "Frantic Search"
+oracle_id = "16e015b2-f8a3-4b1a-80be-58a8f5fb5e8c"
+roles = ["untap", "selection"]
+primary = "untap"
+source = "new-nr"
+not_roles = ["ramp", "draw"]
+note = "\"Draw two cards, then discard two cards. Untap up to three lands\""
+
+[[card]]
+name = "Snap"
+oracle_id = "ac914d98-221e-426c-8a50-342896b15f9e"
+roles = ["removal", "untap"]
+primary = "removal"
+source = "new-nr"
+not_roles = ["ramp"]
+note = "\"Return target creature to its owner's hand. Untap up to two lands\""
+
+[[card]]
+name = "Sword of Feast and Famine"
+oracle_id = "d0901053-6de0-46d0-9ee3-8d40510236c1"
+roles = ["discard", "untap", "protection"]
+primary = "discard"
+source = "new-nr"
+not_roles = ["ramp"]
+note = "\"that player discards a card and you untap all lands you control\"; \"protection from black and from green\""
+
+[[card]]
+name = "Minamo, School at Water's Edge"
+oracle_id = "17784f90-89a1-47a5-83ef-ae60dfc30bd1"
+roles = ["untap"]
+primary = "untap"
+source = "new-nr"
+not_roles = ["ramp", "fixing"]
+note = "\"Untap target legendary permanent\""
+
+[[card]]
+name = "Valley Floodcaller"
+oracle_id = "4879c8f0-8832-4290-bc71-9838940f75cd"
+roles = ["anthem", "untap"]
+primary = "anthem"
+source = "new-nr"
+not_roles = []
+note = "\"get +1/+1 until end of turn. Untap them\""
+
+[[card]]
+name = "Bear Umbra"
+oracle_id = "44661108-d72f-4d02-9303-7e4b0ecf7e9c"
+roles = ["untap", "protection"]
+primary = "untap"
+source = "new-nr"
+not_roles = ["ramp"]
+note = "\"untap all lands you control\"; \"Umbra armor\""
+
+[[card]]
+name = "Peregrine Drake"
+oracle_id = "0bd67481-6bd9-48d6-92bd-8933b5ea1eae"
+roles = ["untap"]
+primary = "untap"
+source = "new-nr"
+not_roles = ["ramp"]
+note = "\"untap up to five lands\""
+
+[[card]]
+name = "Wilderness Reclamation"
+oracle_id = "6f856f99-4cb4-479d-958d-964220965ed6"
+roles = ["untap"]
+primary = "untap"
+source = "new-nr"
+not_roles = ["ramp"]
+note = "\"untap all lands you control\""
+
+[[card]]
+name = "Virtue of Loyalty // Ardenvale Fealty"
+oracle_id = "f61f4307-4eec-476a-97e5-d4d3da2b54c3"
+roles = ["counters", "anthem", "untap", "tokens"]
+primary = "counters"
+source = "new-nr"
+not_roles = []
+note = "\"+1/+1 counter on each creature you control. Untap those creatures\"; \"Knight creature token\""
+
+[[card]]
+name = "Sword of the Paruns"
+oracle_id = "cc33444e-da8c-4af5-b3ed-552e91b0e656"
+roles = ["anthem", "untap"]
+primary = "anthem"
+source = "new-nr"
+not_roles = []
+note = "\"tapped creatures you control get +2/+0\"; \"tap or untap equipped creature\""
+
+[[card]]
+name = "Telekinetic Bonds"
+oracle_id = "708a76cc-d4ab-4dfd-98dd-815f5bc99364"
+roles = ["untap"]
+primary = "untap"
+source = "new-nr"
+not_roles = ["ramp"]
+note = "\"tap or untap target permanent\""
+
+[[card]]
+name = "Great Whale"
+oracle_id = "c43ce30a-0346-479d-8dbc-56c3872ff82a"
+roles = ["untap"]
+primary = "untap"
+source = "new-nr"
+not_roles = ["ramp"]
+note = "\"untap up to seven lands\""
+
+[[card]]
+name = "Blessed Alliance"
+oracle_id = "48b67778-6616-4563-8456-62f302649768"
+roles = ["lifegain", "untap", "removal"]
+primary = "lifegain"
+source = "new-nr"
+not_roles = []
+note = "\"gains 4 life\"; \"Untap up to two target creatures\"; \"sacrifices an attacking creature\""
+
+[[card]]
+name = "Gleam of Resistance"
+oracle_id = "c4c0a391-4549-4041-bc6d-09f8b756868e"
+roles = ["anthem", "untap", "fixing"]
+primary = "anthem"
+source = "new-nr"
+not_roles = []
+note = "\"get +1/+2 ... Untap those creatures\"; \"Basic landcycling\""
+
+[[card]]
+name = "Ral Zarek"
+oracle_id = "75ed6946-e7b1-4bf8-a05c-62a2ba5a6c79"
+roles = ["untap", "removal"]
+primary = "untap"
+source = "new-nr"
+not_roles = ["extra-phase"]
+note = "\"untap another target permanent\"; \"deals 3 damage to any target\"; -7 is an ultimate"
+
+[[card]]
+name = "Nissa of Shadowed Boughs"
+oracle_id = "15e3e226-0dd1-4c9b-a7ec-af67509cbfc5"
+roles = ["untap"]
+primary = "untap"
+source = "new-nr"
+not_roles = ["ramp", "cheat"]
+note = "\"Untap target land you control\"; -5 is at least the starting loyalty"
+
+[[card]]
+name = "Tidal Force"
+oracle_id = "1b25e262-e2df-4768-b55e-1b7b8d3ee993"
+roles = ["untap"]
+primary = "untap"
+source = "new-nr"
+not_roles = ["ramp"]
+note = "\"tap or untap target permanent\""
+
+[[card]]
+name = "Ivorytusk Fortress"
+oracle_id = "10ae7744-5f98-4d6f-993a-ffb2a34b23e7"
+roles = ["untap"]
+primary = "untap"
+source = "new-nr"
+not_roles = ["ramp"]
+note = "\"Untap each creature you control with a +1/+1 counter on it\""
+
+[[card]]
+name = "Pip-Boy 3000"
+oracle_id = "1e2ee630-9d37-4396-ae18-697c1a3a4e62"
+roles = ["untap", "selection", "counters"]
+primary = "untap"
+source = "new-nr"
+not_roles = ["ramp"]
+note = "\"Draw a card, then discard a card\"; \"Put a +1/+1 counter\"; \"Untap up to two target lands\""
+
+[[card]]
+name = "Voltaic Servant"
+oracle_id = "d0c2703b-bd74-41ac-b516-c46c654de1bb"
+roles = ["untap"]
+primary = "untap"
+source = "new-nr"
+not_roles = ["ramp"]
+note = "\"untap target artifact\""
+
+[[card]]
+name = "Bident of Thassa"
+oracle_id = "e1afaef7-9fa3-4662-a95f-adfb0da9fd11"
+roles = ["draw", "goad"]
+primary = "draw"
+source = "new-nr"
+not_roles = []
+note = "\"you may draw a card\"; \"Creatures your opponents control attack this turn if able\""
+
+[[card]]
+name = "Disrupt Decorum"
+oracle_id = "9b084cd4-cc21-4f3a-9ac5-1e1160a31aa6"
+roles = ["goad"]
+primary = "goad"
+source = "new-nr"
+not_roles = []
+note = "\"Goad all creatures you don't control\""
+
+[[card]]
+name = "Kardur, Doomscourge"
+oracle_id = "bc14356c-3a1a-47af-9a6e-2b449de0331f"
+roles = ["goad", "drain", "lifegain"]
+primary = "goad"
+source = "new-nr"
+not_roles = []
+note = "\"creatures your opponents control attack each combat if able\"; \"each opponent loses 1 life\""
+
+[[card]]
+name = "Shiny Impetus"
+oracle_id = "aae76e5c-f5e0-4d18-b465-e6a829be908a"
+roles = ["goad", "tokens", "ramp"]
+primary = "goad"
+source = "new-nr"
+not_roles = ["anthem"]
+note = "\"is goaded\"; \"you create a Treasure token\" on each attack"
+
+[[card]]
+name = "Grenzo, Havoc Raiser"
+oracle_id = "80788290-1569-4c7f-b263-b4da7b31a9d1"
+roles = ["goad", "draw"]
+primary = "goad"
+source = "new-nr"
+not_roles = []
+note = "\"Goad target creature\"; \"Exile the top card ... you may cast that card\""
+
+[[card]]
+name = "Taunt from the Rampart"
+oracle_id = "9138a768-d01d-4603-9bae-d3bff6cd2f61"
+roles = ["goad"]
+primary = "goad"
+source = "new-nr"
+not_roles = []
+note = "\"Goad all creatures your opponents control\""
+
+[[card]]
+name = "Vengeful Ancestor"
+oracle_id = "f3b3173b-f7ae-420e-84ec-ea61414674a0"
+roles = ["goad", "drain"]
+primary = "goad"
+source = "new-nr"
+not_roles = []
+note = "\"goad target creature\"; \"deals 1 damage to its controller\""
+
+[[card]]
+name = "Bloodthirsty Blade"
+oracle_id = "b2747459-05ec-42a6-81be-e97e182bc778"
+roles = ["goad"]
+primary = "goad"
+source = "new-nr"
+not_roles = ["anthem"]
+note = "\"Equipped creature ... is goaded\""
+
+[[card]]
+name = "Instigator"
+oracle_id = "0fe1a1f7-41c9-415e-a5e3-b5ba0c0271e5"
+roles = ["goad"]
+primary = "goad"
+source = "new-nr"
+not_roles = ["graveyard-fill"]
+note = "\"Creatures target player controls attack this turn if able\""
+
+[[card]]
+name = "Puppet Master, String Puller"
+oracle_id = "376c6257-4a1a-42d4-8931-72068f38727f"
+roles = ["goad", "tokens", "ramp"]
+primary = "goad"
+source = "new-nr"
+not_roles = []
+note = "\"goad target creature\"; repeatable \"create a Treasure token\""
+
+[[card]]
+name = "Goblin Diplomats"
+oracle_id = "84b55e6b-5ce3-49af-95fe-46c029e0260c"
+roles = ["goad"]
+primary = "goad"
+source = "new-nr"
+not_roles = []
+note = "\"Each creature attacks this turn if able\""
+
+[[card]]
+name = "Basandra, Battle Seraph"
+oracle_id = "4a480736-4cdc-4e3a-a8cb-d1c726982f9f"
+roles = ["goad", "stax"]
+primary = "goad"
+source = "new-nr"
+not_roles = []
+note = "\"Target creature attacks this turn if able\"; \"Players can't cast spells during combat\""
+
+[[card]]
+name = "The Rani"
+oracle_id = "ac9b0bdf-caf8-4dba-a900-e59de35e77d7"
+roles = ["goad", "tokens", "draw"]
+primary = "goad"
+source = "new-nr"
+not_roles = []
+note = "\"is goaded\"; \"investigate\""
+
+[[card]]
+name = "Geode Rager"
+oracle_id = "3969d1d6-0aed-4fa8-aa09-d9be50576fb4"
+roles = ["goad"]
+primary = "goad"
+source = "new-nr"
+not_roles = []
+note = "\"goad each creature target player controls\""
+
+[[card]]
+name = "Nelly Borca, Impulsive Accuser"
+oracle_id = "7ef5b2b6-86da-4e4a-9456-dcbb878936c4"
+roles = ["goad", "draw"]
+primary = "goad"
+source = "new-nr"
+not_roles = []
+note = "\"goad all suspected creatures\"; \"each draw a card\""
+
+[[card]]
+name = "Galvanizing Tenor"
+oracle_id = "d974fee0-7d20-465c-a7e3-bc361e241cd4"
+roles = ["goad"]
+primary = "goad"
+source = "new-nr"
+not_roles = []
+note = "\"goad up to X target creatures\""
+
+[[card]]
+name = "Firkraag, Cunning Instigator"
+oracle_id = "81dad7c5-5950-4c45-adb0-cf1a15a74250"
+roles = ["goad", "draw", "counters"]
+primary = "goad"
+source = "new-nr"
+not_roles = []
+note = "\"goad target creature\"; \"+1/+1 counter on Firkraag and you draw a card\""
+
+[[card]]
+name = "Seeker of Slaanesh"
+oracle_id = "47af21d3-b43f-4101-81cf-ca44db1a2706"
+roles = ["goad"]
+primary = "goad"
+source = "new-nr"
+not_roles = []
+note = "\"Each opponent must attack with at least one creature\""
+
+[[card]]
+name = "Psychic Impetus"
+oracle_id = "47214acc-08c4-4dcb-9a8b-09196ce41045"
+roles = ["goad", "selection"]
+primary = "goad"
+source = "new-nr"
+not_roles = []
+note = "\"is goaded\"; \"you scry 2\""
+
+[[card]]
+name = "Bothersome Quasit"
+oracle_id = "06cf7b77-ffd7-4192-903e-19bd06887ba1"
+roles = ["goad"]
+primary = "goad"
+source = "new-nr"
+not_roles = []
+note = "\"goad target creature an opponent controls\""
+
+[[card]]
+name = "Emberwilde Djinn"
+oracle_id = "3e1a7146-75d5-499f-8718-303bc6ea139b"
+roles = []
+primary = ""
+source = "new-nr"
+not_roles = ["theft"]
+note = "\"that player may pay ... they gain control of this creature\": control is handed around, no role"
+
+[[card]]
+name = "Harmless Offering"
+oracle_id = "f5d32e5f-066b-42cf-8dd1-072a96275313"
+roles = []
+primary = ""
+source = "new-nr"
+not_roles = ["theft"]
+note = "\"Target opponent gains control of target permanent you control\": giving away"
+
+[[card]]
+name = "Humble Defector"
+oracle_id = "1582e16d-4825-4cc5-b12c-449c45e4e449"
+roles = ["draw"]
+primary = "draw"
+source = "new-nr"
+not_roles = ["theft"]
+note = "\"Draw two cards. Target opponent gains control of this creature\""
+
+[[card]]
+name = "Zedruu the Greathearted"
+oracle_id = "514179c0-a50b-4565-8e71-9dad256edd85"
+roles = ["draw", "lifegain"]
+primary = "draw"
+source = "new-nr"
+not_roles = ["theft"]
+note = "\"gain X life and draw X cards\"; \"Target opponent gains control of target permanent you control\""
+
+[[card]]
+name = "Brainstealer Dragon"
+oracle_id = "13cb958f-1e66-4219-901a-ff58275c8475"
+roles = ["draw", "drain"]
+primary = "draw"
+source = "new-nr"
+not_roles = ["theft"]
+note = "\"You may play those cards\": casting opponents' cards is draw; \"they lose life\""
+
+[[card]]
+name = "Etali, Primal Storm"
+oracle_id = "078def07-ae5d-4591-8db6-d156834aab97"
+roles = ["draw"]
+primary = "draw"
+source = "new-nr"
+not_roles = ["theft", "cheat"]
+note = "\"cast any number of spells from among those cards without paying\": not theft, not cheat"
+
+[[card]]
+name = "Worst Fears"
+oracle_id = "face0a43-6604-4508-b511-81ab0bef7b18"
+roles = []
+primary = ""
+source = "new-nr"
+not_roles = ["theft", "extra-phase"]
+note = "\"You control target player during that player's next turn\": no permanent or spell taken"
+
+[[card]]
+name = "Sepulchral Primordial"
+oracle_id = "480454a0-fb10-432b-a963-8b0c0ffc6680"
+roles = ["reanimate"]
+primary = "reanimate"
+source = "new-nr"
+not_roles = ["theft", "cheat", "evasion"]
+note = "\"creature card from that player's graveyard onto the battlefield\": reanimate"
+
+[[card]]
+name = "Elesh Norn, Grand Cenobite"
+oracle_id = "958d71ff-c9f7-46f0-96ca-79e7f4d65a16"
+roles = ["wipe", "anthem"]
+primary = "wipe"
+source = "new-nr"
+not_roles = ["removal"]
+note = "\"Creatures your opponents control get -2/-2\" (static mass); \"Other creatures you control get +2/+2\""
+
+[[card]]
+name = "Heartless Summoning"
+oracle_id = "fa1be67e-a07e-42ce-88be-446acd643dc6"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-nr"
+not_roles = ["removal", "wipe"]
+note = "\"cost {2} less\"; \"Creatures you control get -1/-1\" is a drawback"
+
+[[card]]
+name = "Faerie Duelist"
+oracle_id = "ccbf7141-69c9-407d-b68e-c1c63ddef213"
+roles = []
+primary = ""
+source = "new-nr"
+not_roles = ["removal"]
+note = "\"gets -2/-0\": lowers power only"
+
+[[card]]
+name = "Code of Constraint"
+oracle_id = "b2f83483-24a4-45db-a04e-42ff732ca98a"
+roles = []
+primary = ""
+source = "new-nr"
+not_roles = ["removal", "draw"]
+note = "\"gets -4/-0\": power only; one cantrip draw"
+
+[[card]]
+name = "Jace's Scrutiny"
+oracle_id = "8578c462-7b2d-4b69-ad10-a2eab44ac98d"
+roles = ["tokens"]
+primary = "tokens"
+source = "new-nr"
+not_roles = ["removal", "draw"]
+note = "\"gets -4/-0\"; \"Investigate\""
+
+[[card]]
+name = "Hampering Snare"
+oracle_id = "4fd3dafe-e6a4-49d5-950a-e2fcc77eda98"
+roles = []
+primary = ""
+source = "new-nr"
+not_roles = ["removal", "wipe"]
+note = "\"Creatures your opponents control get -2/-0\": power only"
+
+[[card]]
+name = "Devoted Druid"
+oracle_id = "cb814e16-acf7-41d5-a357-1323dcc369f3"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-nr"
+not_roles = ["counters", "removal", "untap"]
+note = "\"Put a -1/-1 counter on this creature: Untap this creature\": own cost, self untap"
+
+[[card]]
+name = "Persist"
+oracle_id = "367d4cf2-270f-4236-af10-7d5e8ea8c9fe"
+roles = ["reanimate"]
+primary = "reanimate"
+source = "new-nr"
+not_roles = ["counters", "removal"]
+note = "\"Return ... creature card from your graveyard to the battlefield with a -1/-1 counter\": drawback"
+
+[[card]]
+name = "Nest of Scarabs"
+oracle_id = "1f21cf59-6390-44b4-ab2e-ef290dfd8c85"
+roles = ["tokens"]
+primary = "tokens"
+source = "new-nr"
+not_roles = ["counters", "removal"]
+note = "\"Whenever you put one or more -1/-1 counters\": payoff only"
+
+[[card]]
+name = "Flourishing Defenses"
+oracle_id = "f1b26eb1-6337-42d6-a475-53ad6427f00f"
+roles = ["tokens"]
+primary = "tokens"
+source = "new-nr"
+not_roles = ["counters", "removal"]
+note = "\"Whenever a -1/-1 counter is put on a creature\": payoff only"
+
+[[card]]
+name = "Encumbered Reejerey"
+oracle_id = "7668f7bc-9a43-4024-87c3-995aa0a65aaa"
+roles = []
+primary = ""
+source = "new-nr"
+not_roles = ["counters", "removal"]
+note = "\"enters with three -1/-1 counters on it\": own drawback"
+
+[[card]]
+name = "Scarscale Ritual"
+oracle_id = "367ec7c5-8c76-4af6-b941-a3a8c2ff67ff"
+roles = ["draw"]
+primary = "draw"
+source = "new-nr"
+not_roles = ["counters", "removal"]
+note = "\"put a -1/-1 counter on a creature you control. Draw two cards\""
+
+[[card]]
+name = "Jace Beleren"
+oracle_id = "cc2b6e58-2d6f-495e-95f3-9496105c4cba"
+roles = ["draw"]
+primary = "draw"
+source = "new-nr"
+not_roles = ["mill"]
+note = "\"-10: Target player mills twenty cards\" is an ultimate; draw on +2/-1"
+
+[[card]]
+name = "Circu, Dimir Lobotomist"
+oracle_id = "c87d547b-00a4-4fdd-ade4-f3f032e5ea3b"
+roles = ["stax"]
+primary = "stax"
+source = "new-nr"
+not_roles = ["mill"]
+note = "\"exile the top card of target player's library\": exile, not graveyard"
+
+[[card]]
+name = "Fomori Vault"
+oracle_id = "622a53bd-d894-422c-a606-7126041afa02"
+roles = ["selection"]
+primary = "selection"
+source = "new-nr"
+not_roles = ["graveyard-fill", "draw"]
+note = "\"{3}, {T}, Discard a card:\" is not a free outlet"
+
+[[card]]
+name = "Undead Gladiator"
+oracle_id = "4da2425d-2118-4116-855d-2ef80693a7b7"
+roles = []
+primary = ""
+source = "new-nr"
+not_roles = ["graveyard-fill", "recursion"]
+note = "\"{1}{B}, Discard a card: Return this card\": paid outlet, returns only itself"
+
+[[card]]
+name = "Epiphany at the Drownyard"
+oracle_id = "33befbd6-56ac-45a7-a4d0-448167162707"
+roles = ["draw"]
+primary = "draw"
+source = "new-nr"
+not_roles = ["graveyard-fill", "mill"]
+note = "\"An opponent chooses one of those piles\": split pile"
+
+[[card]]
+name = "Jaxis, the Troublemaker"
+oracle_id = "764121bf-535d-40d0-ab9d-65486da31734"
+roles = ["copy", "tokens", "draw"]
+primary = "copy"
+source = "new-nr"
+not_roles = ["graveyard-fill"]
+note = "\"{R}, {T}, Discard a card: Create a token that's a copy\""
+
+[[card]]
+name = "Scuttletide"
+oracle_id = "2be9c1e6-0226-497a-b548-21bf1cfbc286"
+roles = ["tokens", "anthem"]
+primary = "tokens"
+source = "new-nr"
+not_roles = ["graveyard-fill"]
+note = "\"{1}, Discard a card: Create a ... Crab creature token\"; \"Crabs you control get +1/+1\""
+
+[[card]]
+name = "Valakut Awakening // Valakut Stoneforge"
+oracle_id = "ff0ab867-b710-4b1a-baed-95fc3cf68f79"
+roles = ["selection"]
+primary = "selection"
+source = "new-nr"
+not_roles = ["wheel", "draw"]
+note = "\"Put any number of cards from your hand on the bottom ... draw that many cards plus one\""
+
+[[card]]
+name = "Mindslicer"
+oracle_id = "76c229d2-4bdd-4520-97dd-afb40f8c65ec"
+roles = ["discard"]
+primary = "discard"
+source = "new-nr"
+not_roles = ["wheel", "draw"]
+note = "\"each player discards their hand\": no new hand"
+
+[[card]]
+name = "Perplex"
+oracle_id = "904f9e0c-cb7f-4611-8bf7-2e408e8ab237"
+roles = ["counter", "tutor"]
+primary = "counter"
+source = "new-nr"
+not_roles = ["wheel", "discard"]
+note = "\"Counter target spell unless its controller discards their hand\"; transmute"
+
+[[card]]
+name = "One with Nothing"
+oracle_id = "ba995901-bb32-45ed-8af8-f98784b5a9b0"
+roles = []
+primary = ""
+source = "new-nr"
+not_roles = ["wheel", "draw", "graveyard-fill"]
+note = "\"Discard your hand\": one-shot hand dump"
+
+[[card]]
+name = "Faithless Looting"
+oracle_id = "3d6fa57a-aa53-4b5c-b8af-a7612c823117"
+roles = ["selection"]
+primary = "selection"
+source = "new-nr"
+not_roles = ["wheel", "draw"]
+note = "\"Draw two cards, then discard two cards\""
+
+[[card]]
+name = "Eureka Moment"
+oracle_id = "0e2c11b2-d95f-4402-9a4a-afd3f7ffb8be"
+roles = ["draw", "ramp"]
+primary = "draw"
+source = "new-nr"
+not_roles = ["cheat"]
+note = "\"put a land card from your hand onto the battlefield\": lands are ramp"
+
+[[card]]
+name = "Rishkar's Expertise"
+oracle_id = "97407cd0-2bd2-4074-94d3-4ec3d243fa78"
+roles = ["draw"]
+primary = "draw"
+source = "new-nr"
+not_roles = ["cheat"]
+note = "\"cast a spell ... without paying its mana cost\": free casting"
+
+[[card]]
+name = "Yuriko, the Tiger's Shadow"
+oracle_id = "a7043fbd-1dfd-42cf-be4b-cc343d0949e5"
+roles = ["draw", "drain"]
+primary = "draw"
+source = "new-nr"
+not_roles = ["cheat"]
+note = "ninjutsu puts only itself; \"put that card into your hand\"; \"Each opponent loses life\""
+
+[[card]]
+name = "Thassa, Deep-Dwelling"
+oracle_id = "2396299a-c031-4020-b13e-1f9bf9d64511"
+roles = ["blink"]
+primary = "blink"
+source = "new-nr"
+not_roles = ["cheat", "removal"]
+note = "\"exile up to one other target creature you control, then return\": blink"
+
+[[card]]
+name = "Aggravated Assault"
+oracle_id = "20129459-a386-41eb-899d-1aede3427300"
+roles = ["extra-phase"]
+primary = "extra-phase"
+source = "new-nr"
+not_roles = ["untap"]
+note = "\"Untap all creatures you control. After this main phase, there is an additional combat phase\""
+
+[[card]]
+name = "Full Throttle"
+oracle_id = "3c2f87eb-b0f4-4578-b143-6fba313a82ec"
+roles = ["extra-phase"]
+primary = "extra-phase"
+source = "new-nr"
+not_roles = ["untap"]
+note = "\"two additional combat phases\"; \"untap all creatures that attacked\""
+
+[[card]]
+name = "Bringer of the Red Dawn"
+oracle_id = "2ac11645-1290-4026-af19-e47e59c277b2"
+roles = ["theft"]
+primary = "theft"
+sub_tags = { "theft" = ["temporary"] }
+source = "new-nr"
+not_roles = ["untap", "removal"]
+note = "\"untap target creature and gain control of it until end of turn\""
+
+[[card]]
+name = "Loki, God of Lies"
+oracle_id = "6f72ce67-3c17-4338-904b-26e2bf4aecdc"
+roles = ["theft"]
+primary = "theft"
+sub_tags = { "theft" = ["temporary"] }
+source = "new-nr"
+not_roles = ["untap", "removal"]
+note = "\"gain control of that creature until end of turn ... untap that creature\""
+
+[[card]]
+name = "Thermo-Alchemist"
+oracle_id = "228fbae1-423e-461d-b8c3-55786938a3cb"
+roles = ["drain"]
+primary = "drain"
+source = "new-nr"
+not_roles = ["untap"]
+note = "\"untap this creature\": only itself; \"1 damage to each opponent\""
+
+[[card]]
+name = "Toski, Bearer of Secrets"
+oracle_id = "a8e707ec-ce77-4bc5-8c76-5ea3e81e8c7f"
+roles = ["draw"]
+primary = "draw"
+source = "new-nr"
+not_roles = ["goad", "protection", "counter"]
+note = "\"Toski attacks each combat if able\": own creature"
+
+[[card]]
+name = "Legion Warboss"
+oracle_id = "0ccb9af3-6902-4130-a59c-4c882dc3a2fd"
+roles = ["tokens", "counters"]
+primary = "tokens"
+source = "new-nr"
+not_roles = ["goad"]
+note = "\"That token ... attacks this combat if able\": own token; mentor"
+
+[[card]]
+name = "Fighter Class"
+oracle_id = "8a280ba8-6b7b-46dd-9c2b-6d0027cfff30"
+roles = ["tutor", "ramp"]
+primary = "tutor"
+source = "new-nr"
+not_roles = ["goad"]
+note = "\"search your library for an Equipment card\"; \"cost {2} less\"; \"blocks it this combat if able\" is must-block"
+
+[[card]]
+name = "Relentless Raptor"
+oracle_id = "4727db28-98e9-453d-90c3-2d51365d32fc"
+roles = []
+primary = ""
+source = "new-nr"
+not_roles = ["goad"]
+note = "\"This creature attacks or blocks each combat if able\""
+
+[[card]]
+name = "Serene Sleuth"
+oracle_id = "b0d639cb-71d4-454f-9dd6-89cd7a59b702"
+roles = ["tokens", "draw"]
+primary = "tokens"
+source = "new-nr"
+not_roles = ["goad"]
+note = "\"investigate for each goaded creature you control ... no longer goaded\""
+
+[[card]]
+name = "Grappling Hook"
+oracle_id = "24c193cc-3f83-4414-8cac-8b9f48d5bb6d"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-nr"
+not_roles = ["goad"]
+note = "\"has double strike\"; \"block it this turn if able\" is must-block"
+
+[[card]]
+name = "Marionette Apprentice"
+oracle_id = "726d9d2c-736a-4852-9938-a0f50d8fd89f"
+roles = ["tokens", "drain"]
+primary = "tokens"
+source = "new-nr"
+not_roles = ["counters"]
+note = "\"Fabricate 1\"; \"each opponent loses 1 life\""
+
+[[card]]
+name = "Marionette Master"
+oracle_id = "dabbf796-3b88-499e-8839-06fa36fe01ac"
+roles = ["tokens", "drain"]
+primary = "tokens"
+source = "new-nr"
+not_roles = ["counters"]
+note = "\"Fabricate 3\"; \"target opponent loses life\""
+
+[[card]]
+name = "Angel of Invention"
+oracle_id = "28c7f2b6-ba67-4ccf-9e1b-99c89a9d1f72"
+roles = ["tokens", "anthem", "lifegain"]
+primary = "tokens"
+source = "new-nr"
+not_roles = ["counters"]
+note = "\"Fabricate 2\"; \"Other creatures you control get +1/+1\"; lifelink"
+
+[[card]]
+name = "Weaponcraft Enthusiast"
+oracle_id = "7c27136a-bf9d-4f42-9c37-abe347fad1bb"
+roles = ["tokens"]
+primary = "tokens"
+source = "new-nr"
+not_roles = ["counters"]
+note = "\"Fabricate 2\""
+
+[[card]]
+name = "Trumpeting Carnosaur"
+oracle_id = "f2ef8bda-373d-4387-900d-0f1b6ccf72e9"
+roles = ["draw", "removal"]
+primary = "draw"
+source = "new-nr"
+not_roles = ["cheat"]
+note = "\"discover 5\"; \"deals 3 damage to target creature or planeswalker\""
+
+[[card]]
+name = "Hit the Mother Lode"
+oracle_id = "a49900b3-cc34-428f-806d-71861dc8059d"
+roles = ["draw", "tokens", "ramp"]
+primary = "draw"
+source = "new-nr"
+not_roles = ["cheat"]
+note = "\"Discover 10\"; \"create a number of tapped Treasure tokens\""
+
+[[card]]
+name = "Pantlaza, Sun-Favored"
+oracle_id = "b828ba28-e98d-498b-9ab4-d4aa7143e407"
+roles = ["draw"]
+primary = "draw"
+source = "new-nr"
+not_roles = ["cheat"]
+note = "\"you may discover X ... only once each turn\""
+
+[[card]]
+name = "Monstrous Vortex"
+oracle_id = "6e27956e-ba2f-41a9-8e39-ec54424591b6"
+roles = ["draw"]
+primary = "draw"
+source = "new-nr"
+not_roles = ["cheat"]
+note = "\"discover X, where X is that spell's mana value\""
+
+[[card]]
+name = "Hidden Nursery"
+oracle_id = "1a26e2d6-6bfc-4cdc-9bd6-8b37a9be2961"
+roles = ["draw"]
+primary = "draw"
+source = "new-nr"
+not_roles = ["cheat", "ramp"]
+note = "\"Sacrifice this land: Discover 4\""
+
+[[card]]
+name = "Silence"
+oracle_id = "8aed54cb-d1bb-45ad-adbe-38e55d84ff31"
+roles = ["protection"]
+primary = "protection"
+source = "new-nr"
+not_roles = ["stax"]
+note = "\"Your opponents can't cast spells this turn\""
+
+[[card]]
+name = "Ranger-Captain of Eos"
+oracle_id = "cada3481-cc2b-4412-b9b5-0436af53aad2"
+roles = ["tutor", "protection"]
+primary = "tutor"
+source = "new-nr"
+not_roles = ["stax", "sac-outlet"]
+note = "\"search your library for a creature card\"; \"can't cast noncreature spells this turn\""
+
+[[card]]
+name = "Render Silent"
+oracle_id = "3966bd03-a98e-43b6-a0c0-10d4d81c173c"
+roles = ["counter", "protection"]
+primary = "counter"
+source = "new-nr"
+not_roles = ["stax"]
+note = "\"Counter target spell. Its controller can't cast spells this turn\""
+
+[[card]]
+name = "Permission Denied"
+oracle_id = "95aae5ba-7634-4cad-a0be-496c3398fa3c"
+roles = ["counter", "protection"]
+primary = "counter"
+source = "new-nr"
+not_roles = ["stax"]
+note = "\"Counter target noncreature spell. Your opponents can't cast noncreature spells this turn\""
+
+[[card]]
+name = "Grand Abolisher"
+oracle_id = "c749f23c-40c0-4159-b84c-a70cbb062c14"
+roles = ["stax"]
+primary = "stax"
+source = "new-nr"
+not_roles = ["protection"]
+note = "\"During your turn, your opponents can't cast spells or activate abilities\""
+
+[[card]]
+name = "Voice of Victory"
+oracle_id = "b12cbda1-ac09-49eb-96b3-a4df27bc37ea"
+roles = ["stax", "tokens"]
+primary = "stax"
+source = "new-nr"
+not_roles = ["protection"]
+note = "\"can't cast spells during your turn\"; \"Mobilize 2\""
+
+[[card]]
+name = "Dragonlord Dromoka"
+oracle_id = "82cdd612-3322-4372-810f-1ff106ea8e6a"
+roles = ["stax", "lifegain"]
+primary = "stax"
+source = "new-nr"
+not_roles = ["protection", "counter"]
+note = "\"can't cast spells during your turn\"; lifelink"
+
+[[card]]
+name = "Conqueror's Flail"
+oracle_id = "9aace0d3-89e6-4254-b96f-ee3a878f2f91"
+roles = ["stax"]
+primary = "stax"
+source = "new-nr"
+not_roles = ["protection", "anthem"]
+note = "\"your opponents can't cast spells during your turn\""

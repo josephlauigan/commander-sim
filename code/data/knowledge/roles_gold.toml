@@ -507,11 +507,12 @@ note = "'If a card would be put into an opponent's graveyard from anywhere, inst
 [[card]]
 name = "Deadbridge Chant"
 oracle_id = "506667b1-7922-4959-a5b3-0f8abe8c3615"
-roles = ["self-mill", "recursion", "reanimate"]
-primary = "self-mill"
+roles = ["mill", "recursion", "reanimate"]
+primary = "mill"
+sub_tags = { "mill" = ["self"] }
 source = "topup"
 not_roles = []
-note = "'When this enchantment enters, mill ten cards' and each upkeep a random graveyard card goes to the battlefield (creature) or to hand (otherwise)."
+note = "'When this enchantment enters, mill ten cards' and each upkeep a random graveyard card goes to the battlefield (creature) or to hand (otherwise). New roles 2026-12-22: \"mill ten cards\""
 
 [[card]]
 name = "Deadly Dispute"
@@ -537,8 +538,8 @@ oracle_id = "1f295f2f-969a-4b82-98d1-7fe307ec83a7"
 roles = []
 primary = ""
 source = "random"
-not_roles = ["discard", "self-mill"]
-note = "'Echo—Discard a card.' is an upkeep cost to yourself, not an opponent discard or a self-mill effect."
+not_roles = ["discard", "graveyard-fill", "mill"]
+note = "'Echo—Discard a card.' is an upkeep cost to yourself, not an opponent discard or a self-mill effect. New roles 2026-12-22: not_roles only: self-mill replaced; echo is a cost"
 
 [[card]]
 name = "Delighted Halfling"
@@ -564,8 +565,8 @@ oracle_id = "ae18580a-1753-4dc8-b437-8a779b1a6e4d"
 roles = ["tutor"]
 primary = "tutor"
 source = "random"
-not_roles = ["self-mill"]
-note = "'then search your library for a card. Put that card into your hand'; the exiled top thirteen are not put into the graveyard."
+not_roles = ["graveyard-fill", "mill"]
+note = "'then search your library for a card. Put that card into your hand'; the exiled top thirteen are not put into the graveyard. New roles 2026-12-22: not_roles only: self-mill replaced; the top cards are exiled"
 
 [[card]]
 name = "Doomsday"
@@ -573,8 +574,8 @@ oracle_id = "721eb5a2-d7cf-4db0-8013-ef3f596c52a5"
 roles = ["tutor"]
 primary = "tutor"
 source = "deck"
-not_roles = ["finisher", "self-mill"]
-note = "'Search your library and graveyard for five cards and exile the rest' finds any cards; Oracle text alone does not win the game."
+not_roles = ["finisher", "graveyard-fill", "mill"]
+note = "'Search your library and graveyard for five cards and exile the rest' finds any cards; Oracle text alone does not win the game. New roles 2026-12-22: not_roles only: self-mill replaced; the rest is exiled"
 
 [[card]]
 name = "Dragon Tempest"
@@ -615,11 +616,11 @@ note = "'Search your library for an artifact or enchantment card ... put that ca
 [[card]]
 name = "Entomb"
 oracle_id = "299fc083-0834-4064-8344-f895aff68867"
-roles = ["self-mill", "tutor"]
-primary = "self-mill"
+roles = ["graveyard-fill", "tutor"]
+primary = "graveyard-fill"
 source = "topup"
 not_roles = []
-note = "'Search your library for a card, put that card into your graveyard': finds any card (tutor) and fills the graveyard."
+note = "'Search your library for a card, put that card into your graveyard': finds any card (tutor) and fills the graveyard. New roles 2026-12-22: \"put that card into your graveyard\""
 
 [[card]]
 name = "Ephemerate"
@@ -894,11 +895,11 @@ note = "'Spend only mana produced by basic lands to cast this spell.' is a vanil
 [[card]]
 name = "Intuition"
 oracle_id = "3c9faba7-f2d3-4978-be94-020dc8003dc0"
-roles = ["tutor", "self-mill"]
+roles = ["tutor", "graveyard-fill"]
 primary = "tutor"
 source = "deck"
 not_roles = ["discard"]
-note = "'Search your library for three cards' is a tutor; 'the rest into your graveyard' puts two chosen cards into your graveyard by effect (convention 2), which is why it is played."
+note = "'Search your library for three cards' is a tutor; 'the rest into your graveyard' puts two chosen cards into your graveyard by effect (convention 2), which is why it is played. New roles 2026-12-22: \"Put that card into your hand and the rest into your graveyard\""
 
 [[card]]
 name = "Investigator's Journal"
@@ -993,11 +994,12 @@ note = "'+1: Each player discards a card.' and '-2: Target player sacrifices a c
 [[card]]
 name = "Liliana, Death's Majesty"
 oracle_id = "7fca595e-1902-40fd-a359-622caa612b6a"
-roles = ["tokens", "reanimate", "self-mill"]
+roles = ["tokens", "reanimate", "mill"]
 primary = "tokens"
+sub_tags = { "mill" = ["self"] }
 source = "topup"
 not_roles = ["wipe"]
-note = "'+1: Create a 2/2 black Zombie creature token. Mill two cards.' and '-3: Return target creature card from your graveyard to the battlefield'; '-7: Destroy all non-Zombie creatures.' is an ultimate and gives no role (convention 13)."
+note = "'+1: Create a 2/2 black Zombie creature token. Mill two cards.' and '-3: Return target creature card from your graveyard to the battlefield'; '-7: Destroy all non-Zombie creatures.' is an ultimate and gives no role (convention 13). New roles 2026-12-22: \"Mill two cards\""
 
 [[card]]
 name = "Lion's Eye Diamond"
@@ -1005,8 +1007,8 @@ oracle_id = "ee6099b0-fb1f-42f1-b862-7708c6e36d05"
 roles = ["ramp", "fixing"]
 primary = "ramp"
 source = "deck"
-not_roles = ["self-mill", "sac-outlet"]
-note = "'Discard your hand, Sacrifice this artifact: Add three mana of any one color': a one-shot ritual (ramp) of any one colour (fixing, as Lotus Petal); discarding your hand is a cost (convention 2). [JD-approved 2026-11-21 per the Opus review: fixing added.]"
+not_roles = ["graveyard-fill", "mill", "sac-outlet", "wheel"]
+note = "'Discard your hand, Sacrifice this artifact: Add three mana of any one color': a one-shot ritual (ramp) of any one colour (fixing, as Lotus Petal); discarding your hand is a cost (convention 2). [JD-approved 2026-11-21 per the Opus review: fixing added.] New roles 2026-12-22: not_roles only: self-mill replaced; \"Discard your hand\" is a one-shot hand dump"
 
 [[card]]
 name = "Living Death"
@@ -1038,11 +1040,12 @@ note = "'search your library for a basic Plains card, put it onto the battlefiel
 [[card]]
 name = "Madame Hydra, Reanimated"
 oracle_id = "7274f6ed-310d-4b65-8083-eedb8e885a33"
-roles = ["self-mill"]
-primary = "self-mill"
+roles = ["mill"]
+primary = "mill"
+sub_tags = { "mill" = ["self"] }
 source = "random"
 not_roles = ["counters", "evasion"]
-note = "'Whenever Madame Hydra enters or attacks, mill two cards.' repeatable self-mill; the +1/+1 is a static bonus, menace is printed."
+note = "'Whenever Madame Hydra enters or attacks, mill two cards.' repeatable self-mill; the +1/+1 is a static bonus, menace is printed. New roles 2026-12-22: \"mill two cards\""
 
 [[card]]
 name = "Mana Drain"
@@ -1137,11 +1140,12 @@ note = "'Search your library for a blue instant card, reveal that card, put it i
 [[card]]
 name = "Metallic Mastery"
 oracle_id = "7de034a4-a42a-4e60-9ec9-5e9bb9987cfa"
-roles = []
-primary = ""
+roles = ["theft"]
+primary = "theft"
+sub_tags = { "theft" = ["temporary"] }
 source = "random"
-not_roles = ["removal"]
-note = "'Gain control of target artifact until end of turn' is a temporary steal: no role (convention 9)."
+not_roles = ["removal", "untap"]
+note = "'Gain control of target artifact until end of turn' is a temporary steal: no role (convention 9). New roles 2026-12-22: \"Gain control of target artifact until end of turn\""
 
 [[card]]
 name = "Mind Twist"
@@ -1182,11 +1186,12 @@ note = "'there's an additional combat phase after this phase' on landfall; 'Each
 [[card]]
 name = "Most Decrepit Old Bird // Speak Secrets"
 oracle_id = "34d34f2c-06ff-4acf-8f2f-ff867774b777"
-roles = ["self-mill", "selection"]
-primary = "self-mill"
+roles = ["mill", "selection"]
+primary = "mill"
+sub_tags = { "mill" = ["self"] }
 source = "random"
 not_roles = []
-note = "Speak Secrets: 'Mill four cards, then put an instant or sorcery card from among them into your hand.'"
+note = "Speak Secrets: 'Mill four cards, then put an instant or sorcery card from among them into your hand.' New roles 2026-12-22: \"Mill four cards\""
 
 [[card]]
 name = "Mox Jasper"
@@ -1236,11 +1241,11 @@ note = "'{1}, {T}: Destroy all artifacts, creatures, and enchantments.'"
 [[card]]
 name = "Nibelheim Aflame"
 oracle_id = "eab5eef8-d180-4b08-a770-6b3a1df03745"
-roles = ["wipe", "draw"]
+roles = ["wipe", "wheel", "draw"]
 primary = "wipe"
 source = "deck"
 not_roles = []
-note = "'deals damage equal to its power to each other creature' (wipe); the flashback mode 'discard your hand and draw four cards' draws (borderline)."
+note = "'deals damage equal to its power to each other creature' (wipe); the flashback mode 'discard your hand and draw four cards' draws (borderline). New roles 2026-12-22: \"discard your hand and draw four cards\" (flashback cast)"
 
 [[card]]
 name = "Ob Nixilis, the Fallen"
@@ -1436,9 +1441,10 @@ name = "Rakdos Guildmage"
 oracle_id = "650949ca-609b-46c5-bc6b-6f782cdcb6d2"
 roles = ["removal", "tokens"]
 primary = "removal"
+sub_tags = { "removal" = ["shrink"] }
 source = "random"
-not_roles = ["self-mill", "discard"]
-note = "'{3}{B}, Discard a card: Target creature gets -2/-2' and '{3}{R}: Create a 2/1 red Goblin creature token with haste'; the discard is a cost (convention 2)."
+not_roles = ["graveyard-fill", "mill", "discard"]
+note = "'{3}{B}, Discard a card: Target creature gets -2/-2' and '{3}{R}: Create a 2/1 red Goblin creature token with haste'; the discard is a cost (convention 2). New roles 2026-12-22: \"gets -2/-2\" (the discard is a paid cost)"
 
 [[card]]
 name = "Rattleback Apothecary"
@@ -1542,11 +1548,11 @@ note = "Mode 2: 'there is an additional combat phase'; mode 1: 'Creatures you co
 [[card]]
 name = "Scion of the Ur-Dragon"
 oracle_id = "b4031540-584b-4c8a-9e4e-d68ae5cdec5b"
-roles = ["tutor", "copy", "self-mill"]
+roles = ["tutor", "copy", "graveyard-fill"]
 primary = "tutor"
 source = "deck"
 not_roles = ["evasion"]
-note = "'{2}: Search your library for a Dragon permanent card and put it into your graveyard ... becomes a copy of that card until end of turn'."
+note = "'{2}: Search your library for a Dragon permanent card and put it into your graveyard ... becomes a copy of that card until end of turn'. New roles 2026-12-22: \"Search your library for a Dragon permanent card and put it into your graveyard\""
 
 [[card]]
 name = "Scoria Cat"
@@ -1794,11 +1800,11 @@ note = "'Planeswalker spells you cast cost {1} less' (cost reducer) and '{W}{U}{
 [[card]]
 name = "Tezzeret the Seeker"
 oracle_id = "4aeafdf3-7828-4114-8c74-3bd46357caec"
-roles = ["tutor"]
+roles = ["tutor", "untap", "cheat"]
 primary = "tutor"
 source = "random"
 not_roles = []
-note = "'−X: Search your library for an artifact card with mana value X or less, put it onto the battlefield'."
+note = "'−X: Search your library for an artifact card with mana value X or less, put it onto the battlefield'. New roles 2026-12-22: \"Untap up to two target artifacts\"; \"search your library for an artifact card ... put it onto the battlefield\""
 
 [[card]]
 name = "Thalia, the Survivor"
@@ -2021,9 +2027,10 @@ name = "Yawgmoth, Thran Physician"
 oracle_id = "a1e232c0-dc38-47be-a5a0-f68bc1d86a29"
 roles = ["sac-outlet", "draw", "removal", "counters"]
 primary = "sac-outlet"
+sub_tags = { "counters" = ["minus"], "removal" = ["shrink"] }
 source = "topup"
 not_roles = []
-note = "'Pay 1 life, Sacrifice another creature: Put a -1/-1 counter on up to one target creature and draw a card.' and '{B}{B}, Discard a card: Proliferate.'"
+note = "'Pay 1 life, Sacrifice another creature: Put a -1/-1 counter on up to one target creature and draw a card.' and '{B}{B}, Discard a card: Proliferate.' New roles 2026-12-22: \"Put a -1/-1 counter on up to one target creature\""
 
 [[card]]
 name = "Zack Fair"
