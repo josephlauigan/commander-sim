@@ -11064,3 +11064,10 @@ note = "taps for {B} only: the {T}, sacrifice a Swamp: add {B}{B}{B}{B} ability 
 
 ["Foot Headquarters"]
 paths_ok = "compiled: the enter life gain, the one path (zones::lands_entered fires a land's enter trigger through dsl::fire; Phase 3, land_etb_fx is gone); card code: the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
+
+# --- vivi-cards-2026-12-23
+["Fiery Islet"]
+paths_ok = "compiled: the draw ability text; card code: the land_etb slot is City of Traitors' check, set on every land"
+
+["Thundering Falls"]
+paths_ok = "compiled: enters tapped and surveil 1; card code: the land_etb slot is City of Traitors' check, set on every land"
