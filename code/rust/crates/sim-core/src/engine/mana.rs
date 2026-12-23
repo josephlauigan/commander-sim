@@ -329,14 +329,27 @@ pub fn human_sources(g: &Game, p: PlayerId) -> Vec<Unit> {
     units(g, p, false, true, paying(g))
         .into_iter()
         .flat_map(|w| {
-            if w.amt == 1 && w.cols.is_empty() && !w.lent.is_empty() {
+            // (a restricted source's lent ability has no restriction: an entry of its own)
+            if !w.lent.is_empty() && ((w.base() == 1 && w.cols.is_empty()) || own_restricted(g, w.src)) {
                 let own = Unit { lent: Colors::NONE, lent_n: 0, ..w };
-                vec![own, Unit::shaped(w.src, w.lent, w.lent_n, Shape::Lent)]
+                vec![own, Unit { cols: w.lent, amt: w.lent_n, shape: Shape::Lent, lent: Colors::NONE, lent_n: 0, ..w }]
             } else {
                 vec![w]
             }
         })
         .collect()
+}
+
+/// is the mana of src's own ability restricted to some spells (Secluded Courtyard's colours, Rivaz of the Claw)?
+fn own_restricted(g: &Game, src: Source) -> bool {
+    match src {
+        Source::Land(l) if !moon_land(g, l) => {
+            let d = g.db.get(g.perm(l).card());
+            d.mana_restr != Restr::None || crate::human::mana::RESTRICTED_LANDS.contains(&&*d.name)
+        }
+        Source::Perm(m) => mana_card(g, m).is_some_and(|c| g.db.get(c).mana_restr != Restr::None),
+        _ => false,
+    }
 }
 
 /// p's lands have a free "{T}: add one mana of any colour" of their own: Chromatic Lantern, The World Tree
@@ -447,7 +460,7 @@ fn mana_granted(g: &Game, m: PermId, rite: bool) -> bool {
 /// "{T}: Add one mana of any color" on every creature that has it from another card. A creature with a mana ability of
 /// its own keeps one unit (it taps once), with the lent ability beside its own (`lend`). An animated land's is its
 /// land's unit.
-fn granted_mana(g: &Game, p: PlayerId, rite: bool, u: &mut Vec<Unit>) {
+fn granted_mana(g: &Game, p: PlayerId, rite: bool, manual: bool, u: &mut Vec<Unit>) {
     let pl = g.player(p);
     if !rite && !g.players.iter().flat_map(|q| &q.perms).any(|&e| g.perm(e).cd.is_some_and(|c| equip_mana(g.db.get(c))))
     {
@@ -473,7 +486,9 @@ fn granted_mana(g: &Game, p: PlayerId, rite: bool, u: &mut Vec<Unit>) {
         };
         match u.iter_mut().find(|w| w.src == src) {
             None => u.push(Unit::shaped(src, any, 1, Shape::Lent)),
-            Some(w) if w.lent.is_empty() && w.shape != Shape::Lent => *w = lend(*w, any, 1, own_hurts(g, src)),
+            Some(w) if w.lent.is_empty() && w.shape != Shape::Lent => {
+                *w = lend(*w, any, 1, own_hurts(g, src) || (manual && own_restricted(g, src)));
+            }
             // already lent a colour (an animated land under Urborg): any colour now
             Some(w) if w.shape == Shape::Lent => w.cols = any,
             Some(w) => w.lent = any,
@@ -998,7 +1013,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
             Shape::Free
         };
         let own = Unit::shaped(Source::Land(l), cols, amt, shape);
-        let (lent_n, hurts) = (lent_n as u32, flat.is_some());
+        let (lent_n, hurts) = (lent_n as u32, flat.is_some() || (manual && own_restricted(g, Source::Land(l))));
         // Eldrazi Temple, Shrine of the Forsaken Gods: a second ability, {T}: Add {C}{C}, spent only on what it names. Not
         // under Blood Moon (`plain`), with Emrakul's grant (an unrestricted {C}{C} already), under Damping Sphere (one {C},
         // no better than the first ability: E3-L7), or while the Shrine's seven lands are not there. The AI taps the land
@@ -1160,7 +1175,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
             }
         }
     }
-    granted_mana(g, p, rite, &mut u);
+    granted_mana(g, p, rite, manual, &mut u);
     if crate::impls::t6_blue::rain_of_filth_active(g, p) {
         // --- card-models-2: Rain of Filth: every land p controls, tapped or not, can be sacrificed for {B}
         for &l in &pl.lands {
@@ -1232,11 +1247,11 @@ thread_local! {
     /// the spell a read-only affordability check (`can_pay_spell`, `total_mana_spell`) asks about: the colour hooks of
     /// lands and creatures (Plaza of Heroes, Cavern of Souls, Haven of the Spirit Dragon ...) read it through
     /// `paying`, so the check sees the same colours `pay_spell` will (which sets `Game::pay_for` itself)
-    static PAY_PEEK: std::cell::Cell<Option<CardId>> = const { std::cell::Cell::new(None) };
+    static PAY_PEEK: std::cell::Cell<Option<Option<CardId>>> = const { std::cell::Cell::new(None) };
 }
 
 /// puts the peeked spell back when the check ends, even by a panic
-struct PeekGuard(Option<CardId>);
+struct PeekGuard(Option<Option<CardId>>);
 
 impl Drop for PeekGuard {
     fn drop(&mut self) {
@@ -1245,14 +1260,24 @@ impl Drop for PeekGuard {
 }
 
 fn peek(c: CardId) -> PeekGuard {
-    PeekGuard(PAY_PEEK.with(|x| x.replace(Some(c))))
+    PeekGuard(PAY_PEEK.with(|x| x.replace(Some(Some(c)))))
 }
 
 /// The spell being paid for, as the mana colour hooks see it: the one a read-only check is asking about, else
 /// `Game::pay_for`.
 #[inline]
 pub fn paying(g: &Game) -> Option<CardId> {
-    PAY_PEEK.with(|c| c.get()).or(g.pay_for)
+    PAY_PEEK.with(|c| c.get()).unwrap_or(g.pay_for)
+}
+
+/// The sources a person's automatic payment may tap: the abilities with no restriction (a lent one among them), none
+/// that sacrifices a land (Rain of Filth) or an artifact (Priest of Yawgmoth), and no floating mana (the person's pool is
+/// asked for that)
+pub(crate) fn auto_units(g: &Game, p: PlayerId) -> Vec<Unit> {
+    let _no_spell = PeekGuard(PAY_PEEK.with(|x| x.replace(Some(None))));
+    let mut u = units(g, p, false, false, None);
+    u.retain(|w| !matches!(w.src, Source::Pool(_) | Source::SacLand(_) | Source::Priest(..)));
+    u
 }
 
 fn restr_ok_for(g: &Game, p: PlayerId, pay_for: Option<CardId>, r: Restr) -> bool {
@@ -1457,7 +1482,7 @@ fn is_pain(g: &Game, src: Source) -> bool {
 
 /// a source whose coloured mana hurts but which also has a painless {C} of its own: a pain land, Grand Coliseum,
 /// Voldaren Estate (`coloured_cost`), a Talisman (not Elves of Deep Shadow, whose one ability is coloured)
-fn pain_source(g: &Game, src: Source) -> bool {
+pub(crate) fn pain_source(g: &Game, src: Source) -> bool {
     match src {
         Source::Land(l) => coloured_cost(g, l).is_some() && !moon_land(g, l) && !exigent_grant(g, l),
         Source::Perm(m) => mana_card(g, m).is_some_and(|c| {
@@ -1784,7 +1809,12 @@ pub fn pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -
             if used[i] < w.amt
                 && matches!(
                     w.src,
-                    Source::Land(_) | Source::RestrLand(_) | Source::Perm(_) | Source::Priest(..) | Source::LandAura(_)
+                    Source::Land(_)
+                        | Source::RestrLand(_)
+                        | Source::Perm(_)
+                        | Source::Priest(..)
+                        | Source::LandAura(_)
+                        | Source::Treasure // Goldspan Dragon's two mana
                 )
                 && !on_demand
             {
@@ -1800,7 +1830,7 @@ pub fn pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -
 
 /// A payment that used a land or an Aura on it taps the land for all of it: the land is tapped if only the Aura's mana
 /// was used, and what was not used (the land's, or another Aura's) floats.
-fn land_aura_taps(g: &mut Game, p: PlayerId, u: &[Unit], used: &[u32]) -> Res {
+pub(crate) fn land_aura_taps(g: &mut Game, p: PlayerId, u: &[Unit], used: &[u32]) -> Res {
     let land_of = |g: &Game, s: Source| match s {
         Source::Land(l) | Source::RestrLand(l) => Some(l),
         Source::LandAura(a) => g.perm(a).attached,
@@ -1842,10 +1872,26 @@ fn land_aura_taps(g: &mut Game, p: PlayerId, u: &[Unit], used: &[u32]) -> Res {
 /// {C}{C} after a one-mana artifact still pays only for artifact spells). A source of several mana floats what it could
 /// really make: a Lotus tapped for {U}{U}{U} floats blue, a Karoo that paid its {B} floats the {G} (`leftover_groups`).
 fn float_leftover(g: &mut Game, p: PlayerId, u: &[Unit], used: &[u32], i: usize, pips: &str) {
+    let lent = uses_lent(g, &u[i], used[i], pips);
+    float_made(g, p, u, used, i, lent, used[i], pips);
+}
+
+/// The mana of the tap of unit i (with the lent ability: `lent`) past `n`, of which `pips` paid those colours, floats
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn float_made(
+    g: &mut Game,
+    p: PlayerId,
+    u: &[Unit],
+    used: &[u32],
+    i: usize,
+    lent: bool,
+    n: u32,
+    pips: &str,
+) {
     let w = &u[i];
     // (the lent ability's mana has none of the source's restrictions, and neither has the extra mana of a trigger)
-    let own_restr = if own_used(g, w, used[i], pips) { source_restr(g, w.src) } else { Restr::None };
-    let lent = uses_lent(g, w, used[i], pips);
+    let own = own_used_as(g, w, lent, &base_pips(w, pips));
+    let own_restr = if own { source_restr(g, w.src) } else { Restr::None };
     // how much of each colour the player still has from the other units: a Lotus's free choice keeps the scarcer colour
     let elsewhere = |c: char| -> u32 {
         (0..u.len()).filter(|&j| j != i && u[j].colours().has(c)).map(|j| u[j].amt - used[j].min(u[j].amt)).sum()
@@ -1855,7 +1901,7 @@ fn float_leftover(g: &mut Game, p: PlayerId, u: &[Unit], used: &[u32], i: usize,
     let any_colour =
         g.player(p).ident.is_empty() && w.cols.is_empty() && !crate::impls::colourless::makes_colourless(g, w);
     let ident = g.player(p).ident;
-    for (cols, n, extra) in leftover_groups(g, w, used[i], pips, elsewhere) {
+    for (cols, n, extra) in leftover_groups(g, w, lent, n, pips, elsewhere) {
         let restr = if extra { Restr::None } else { own_restr };
         let scarcest = |taken: &[u32; 5]| {
             (0..5).filter(|&k| cols.has(WUBRG[k])).min_by_key(|&k| (taken[k], elsewhere(WUBRG[k]))).unwrap()
@@ -1892,11 +1938,11 @@ fn float_leftover(g: &mut Game, p: PlayerId, u: &[Unit], used: &[u32], i: usize,
 fn leftover_groups(
     g: &Game,
     w: &Unit,
+    lent: bool,
     n: u32,
     pips: &str,
     elsewhere: impl Fn(char) -> u32,
 ) -> Vec<(Colors, u32, bool)> {
-    let lent = uses_lent(g, w, n, pips);
     let (amt, cols, shape) = if !lent {
         (w.amt, w.cols, w.shape)
     } else if w.shape == Shape::Lent {
@@ -2069,7 +2115,8 @@ fn units_left(g: &Game, u: &[Unit], used: &[u32], col: &[String]) -> Vec<Unit> {
         let elsewhere = |c: char| -> u32 {
             (0..u.len()).filter(|&j| j != i && u[j].colours().has(c)).map(|j| u[j].amt - used[j].min(u[j].amt)).sum()
         };
-        for (cols, amt, _) in leftover_groups(g, w, used[i], &col[i], elsewhere) {
+        let lent = uses_lent(g, w, used[i], &col[i]);
+        for (cols, amt, _) in leftover_groups(g, w, lent, used[i], &col[i], elsewhere) {
             v.push(Unit::free(w.src, cols, amt));
         }
     }

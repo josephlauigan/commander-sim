@@ -1,16 +1,19 @@
-//! The huplan_plain(self.m, generic, pips).map(|m| Left { m, k: None, art })an seat's mana pool: tap sources yourself, pay costs from the pool, and the pool empties between steps
+//! The human seat's mana pool: tap sources yourself, pay costs from the pool, and the pool empties between steps
 //! (Python's `play/mana.py`).
 //!
 //! The AI seats keep the engine's automatic payment (`engine::mana::pay`). A tapped source goes through
 //! `engine::mana::spend_unit`, so pain lands, Treasures and on-tap triggers behave exactly as they do for the AI.
 
-use crate::engine::mana::{Shape, Source, Unit, human_sources, spend_unit};
+use crate::engine::mana::{
+    Extra, Shape, Source, Unit, auto_units, exigent_grant, float_made, human_sources, land_aura_taps, moon_land,
+    pain_source, plan_with, spend_unit, uses_lent,
+};
 use crate::engine::pool::Kind;
 use crate::engine::values::has_type;
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{DataKey, Game, Val};
-use crate::sym::Sym;
+use crate::sym::{Sym, intern};
 use crate::tag::Tag;
 
 pub const COLOURS: &str = "WUBRGC";
@@ -518,17 +521,12 @@ fn unit_colours(g: &Game, u: &Unit) -> String {
             cols.push_str("WUBRG");
         }
     }
-    let cd = match u.src {
-        Source::Land(l) => Some(g.perm(l).card()),
-        Source::Perm(m) => g.perm(m).cd,
-        _ => None,
+    // (a land Emrakul's grant has too keeps its own {C}; under Blood Moon there is none)
+    let painless_c = match u.src {
+        Source::Land(l) if exigent_grant(g, l) => !moon_land(g, l) && g.db.get(g.perm(l).card()).tag(Tag::Pain),
+        src => pain_source(g, src),
     };
-    if let Some(cd) = cd
-        && u.shape != Shape::Lent
-        && g.db.get(cd).tag(Tag::Pain)
-        && !g.db.get(cd).tag(Tag::Dork) // Elves of Deep Shadow has no {C}
-        && !cols.contains('C')
-    {
+    if painless_c && u.shape != Shape::Lent && !cols.contains('C') {
         cols.push('C');
     }
     cols
@@ -623,7 +621,10 @@ pub fn sources(g: &Game, p: PlayerId) -> Vec<SourceInfo> {
             land: None,
             perm: None,
         };
-        if let Some(kt) = restricted_type(g, u.src) {
+        if u.extra != Extra::NONE {
+            d.name.push_str(&format!(" (+ {})", extra_text(u.extra)));
+        }
+        if let Some(kt) = restricted_type(g, u.src).filter(|_| u.shape != Shape::Lent) {
             let plain = if matches!(u.src, Source::Land(_)) { "C" } else { "" };
             d.colours = format!("{plain}{}", "WUBRG".chars().filter(|&c| pl.ident.has(c)).collect::<String>());
             d.restricted = Some(kt);
@@ -710,6 +711,10 @@ fn tap_source(g: &mut Game, p: PlayerId, source_id: i64, colour: Option<char>) -
     };
     let u = *u;
     let name = g.player(p).name;
+    // what triggers add comes with either ability, in its own colour (`Extra`); the rest is what the source makes
+    let x = u.extra;
+    let (base, base_lent) = (u.amt.saturating_sub(x.total()), u.lent_n.saturating_sub(x.total()));
+    let restricted = (u.shape != Shape::Lent).then(|| restricted_type(g, u.src)).flatten();
     // the ability another card lends the source, for a colour its own does not make (or makes at a price in life): one
     // mana of that colour, with none of the source's own shape, costs or restrictions
     if !u.lent.is_empty() {
@@ -717,14 +722,15 @@ fn tap_source(g: &mut Game, p: PlayerId, source_id: i64, colour: Option<char>) -
         let paid = c.to_string();
         if c != 'C' && crate::engine::mana::uses_lent(g, &u, u.lent_n, &paid) {
             spend_unit(g, p, u, u.lent_n, &paid)?;
-            g.player_mut(p).pool.add(c, u.lent_n);
+            g.player_mut(p).pool.add(c, base_lent);
             let sn = unit_label(g, u.src);
-            let mana: String = (0..u.lent_n).map(|_| format!("{{{c}}}")).collect();
+            let mana: String = (0..base_lent).map(|_| format!("{{{c}}}")).collect();
             crate::glog!(g, "  {} taps {} for {}", name, sn, mana);
+            add_extras(g, p, x, c);
             return Ok(None);
         }
     }
-    if let Some(kt) = restricted_type(g, u.src)
+    if let Some(kt) = restricted
         && let Some(col) = colour
             .or_else(|| {
                 // the first colour of the identity it makes (a colourless identity has none: the refusal below)
@@ -741,7 +747,7 @@ fn tap_source(g: &mut Game, p: PlayerId, source_id: i64, colour: Option<char>) -
         if matches!(u.src, Source::Perm(_)) {
             let labels: Vec<String> =
                 "WUBRG".chars().filter(|&c| g.player(p).ident.has(c)).map(|c| c.to_string()).collect();
-            for _ in 1..u.amt {
+            for _ in 1..base {
                 let Some(k) = super::choices::choose(
                     g,
                     p,
@@ -776,14 +782,15 @@ fn tap_source(g: &mut Game, p: PlayerId, source_id: i64, colour: Option<char>) -
             col,
             if kt == "creature" { "creature".to_string() } else { format!("{} creature", super::legal::title(kt)) }
         );
+        add_extras(g, p, x, col);
         return Ok(None);
     }
     if u.shape == Shape::Each {
         // a Karoo, a Signet: one mana of each colour it makes (whole sets of them), whichever button was pressed; the
         // few mana beyond whole sets are of the colour asked for, or the first
         let cols: Vec<char> = "WUBRG".chars().filter(|&c| u.cols.has(c)).collect();
-        let sets = u.amt / cols.len() as u32;
-        let spare = u.amt - sets * cols.len() as u32;
+        let sets = base / cols.len() as u32;
+        let spare = base - sets * cols.len() as u32;
         let extra = colour.filter(|c| cols.contains(c)).unwrap_or(cols[0]);
         let paid: String = cols.iter().collect();
         spend_unit(g, p, u, u.amt, &paid)?;
@@ -795,14 +802,15 @@ fn tap_source(g: &mut Game, p: PlayerId, source_id: i64, colour: Option<char>) -
         }
         let sn = unit_label(g, u.src);
         crate::glog!(g, "  {} taps {} for {}", name, sn, shown);
+        add_extras(g, p, x, extra);
         return Ok(None);
     }
     if let Source::RestrLand(l) = u.src {
         // Eldrazi Temple / Shrine of the Forsaken Gods: the restricted {C}{C} (tripled by Nyxbloom) goes into its bucket;
         // Forsaken Monument's extra {C} is a separate trigger and is plain {C}
         let Some((what, _)) = restricted_cc_text(g, l) else { return Ok(Some("That source is gone.".into())) };
-        let plain = crate::impls::colourless::monument_count(g, p).min(u.amt);
-        let restr = u.amt - plain;
+        let plain = crate::impls::colourless::monument_count(g, p).min(base);
+        let restr = base - plain;
         spend_unit(g, p, u, u.amt, "")?;
         let pool = &mut g.player_mut(p).pool;
         if what.starts_with("colorless Eldrazi") {
@@ -822,11 +830,12 @@ fn tap_source(g: &mut Game, p: PlayerId, source_id: i64, colour: Option<char>) -
             restr,
             what
         );
+        add_extras(g, p, x, 'C');
         return Ok(None);
     }
     let cols = unit_colours(g, &u);
-    if matches!(u.src, Source::Perm(_)) && restricted_type(g, u.src).is_some() {
-        let only = if restricted_type(g, u.src) == Some("creature") {
+    if matches!(u.src, Source::Perm(_)) && restricted.is_some() {
+        let only = if restricted == Some("creature") {
             "Herd Heirloom can only make coloured mana for creature spells."
         } else {
             "Rivaz can only make coloured mana for Dragon creature spells."
@@ -843,14 +852,14 @@ fn tap_source(g: &mut Game, p: PlayerId, source_id: i64, colour: Option<char>) -
     // (not a unit with no colours of its own: Gilded Lotus's three mana of one colour in a colourless identity, which no
     // colour choice changes; asking for each would also let a person cancel it forever)
     if u.shape == Shape::Free
-        && u.amt >= 2
+        && base >= 2
         && !u.cols.is_empty()
         && choices.len() > 1
         && colour != 'C'
         && matches!(u.src, Source::Perm(_))
     {
         let mut picked = vec![colour];
-        for _ in 1..u.amt {
+        for _ in 1..base {
             let prompt = format!("{}: choose the colour of the next mana", unit_label(g, u.src));
             let Some(k) = super::choices::choose(g, p, "choose", &prompt, &choices, Some("cancel"), None)? else {
                 return Ok(Some("Cancelled. Nothing was tapped and no mana was added.".into()));
@@ -865,9 +874,10 @@ fn tap_source(g: &mut Game, p: PlayerId, source_id: i64, colour: Option<char>) -
         let sn = unit_label(g, u.src);
         let mana: String = picked.iter().map(|c| format!("{{{c}}}")).collect();
         crate::glog!(g, "  {} taps {} for {}", name, sn, mana);
+        add_extras(g, p, x, picked[0]);
         return Ok(None);
     }
-    let paid = if colour != 'C' { colour.to_string() } else { String::new() };
+    let paid = colour.to_string();
     spend_unit(g, p, u, u.amt, &paid)?;
     // Forsaken Monument: a tap of a permanent for {C} adds one more {C} per Monument. A unit with no colours already carries
     // it (`adjust_mana`); a source that makes colours too (a painland, a Leyline'd Ancient Tomb) does not, and the person
@@ -877,11 +887,38 @@ fn tap_source(g: &mut Game, p: PlayerId, source_id: i64, colour: Option<char>) -
     } else {
         0
     };
-    g.player_mut(p).pool.add(colour, u.amt + extra);
+    g.player_mut(p).pool.add(colour, base + extra);
     let sn = unit_label(g, u.src);
-    let mana: String = (0..u.amt + extra).map(|_| format!("{{{colour}}}")).collect();
+    let mana: String = (0..base + extra).map(|_| format!("{{{colour}}}")).collect();
     crate::glog!(g, "  {} taps {} for {}", name, sn, mana);
+    add_extras(g, p, x, colour);
     Ok(None)
+}
+
+/// the extra mana triggers add to a tap, for a source's name: "{B}" (Crypt Ghast), "1 of the same type" (Mirari's Wake)
+fn extra_text(x: Extra) -> String {
+    let mut out: String =
+        "WUBRG".chars().enumerate().flat_map(|(k, c)| (0..x.col[k]).map(move |_| format!("{{{c}}}"))).collect();
+    if x.same > 0 {
+        let plus = if out.is_empty() { "" } else { " and " };
+        out.push_str(&format!("{plus}{} of the same type", x.same));
+    }
+    out
+}
+
+/// add the extra mana of a tap that made `made` to p's pool: each of its own colour, "of the same type" of `made`
+fn add_extras(g: &mut Game, p: PlayerId, x: Extra, made: char) {
+    if x == Extra::NONE {
+        return;
+    }
+    let mut shown = String::new();
+    for (k, c) in "WUBRG".chars().enumerate() {
+        g.player_mut(p).pool.add(c, u32::from(x.col[k]));
+        shown.extend((0..x.col[k]).map(|_| format!("{{{c}}}")));
+    }
+    g.player_mut(p).pool.add(made, u32::from(x.same));
+    shown.extend((0..x.same).map(|_| format!("{{{made}}}")));
+    crate::glog!(g, "  {} adds {shown} (triggered)", g.player(p).name);
 }
 
 /// Python's `sources_name`
@@ -1035,88 +1072,130 @@ pub fn can_tap_to_pay(g: &Game, p: PlayerId, generic: u32, pips: &str) -> bool {
 
 /// `can_tap_to_pay`, with `sacrifice`: also counting what the person could sacrifice for mana (as a look ahead)
 fn can_tap_inner(g: &Game, p: PlayerId, generic: u32, pips: &str, sacrifice: bool) -> bool {
-    let mut pool = gathered(g, p);
-    let mut srcs = sources(g, p);
-    srcs.retain(|s| s.restricted.is_none() && (sacrifice || !s.sacrifice) && (!s.sacrifice || s.amount > 0));
-    for _ in 0..64 {
-        if pool.can_pay(g, p, generic, pips) {
-            return true;
-        }
-        let lacking: Vec<char> = pool.missing(g, generic, pips).chars().filter(|c| c.is_alphabetic()).collect();
-        let need = (generic + pips.len() as u32).saturating_sub(pool.total());
-        let Some((i, colour)) = pick_source(&srcs, &lacking, need) else { return false };
-        let mut s = srcs.remove(i);
-        // its Auras' mana comes with it, in their own colours
-        let own = if s.colours.contains(colour) { colour } else { s.colours.chars().next().unwrap() };
-        for (colours, n) in &s.auras {
-            let col = lacking.iter().copied().find(|&c| c != own && colours.contains(c)).or(colours.chars().next());
-            pool.add(col.unwrap_or(own), *n);
-            s.amount = s.amount.saturating_sub(*n);
-        }
-        if s.land.is_some() || (s.perm.is_some() && !s.sacrifice) {
-            srcs.retain(|t| (t.land, t.perm) != (s.land, s.perm)); // the other ability of a source tapped once
-        }
-        if s.sacrifice {
-            srcs.retain(|t| !(t.sacrifice && t.perm == s.perm)); // a Priest taps once
-        }
-        if s.lent.contains(own) {
-            pool.add(own, s.lent_amount);
-        } else if s.pair {
-            let pair: Vec<char> = s.colours.chars().filter(|&c| !s.lent.contains(c)).collect();
-            let sets = s.amount / pair.len() as u32;
-            let spare = s.amount % pair.len() as u32;
-            for c in pair {
-                pool.add(c, sets + if c == own { spare } else { 0 });
-            }
-        } else {
-            pool.add(own, s.amount);
-        }
-    }
-    pool.can_pay(g, p, generic, pips)
+    pool_can_pay(g, p, generic, pips) || auto_plan(g, p, generic, pips, sacrifice).is_some()
 }
 
-/// The source the automatic payment taps next, and the colour asked of it: one that makes a colour the pool lacks (by
-/// itself first, then with its Aura), else the first, for the ability that makes what is still needed (Ancient Tomb
-/// under Leyline of the Guildpact: the painless one mana when one is enough).
-fn pick_source(srcs: &[SourceInfo], lacking: &[char], need: u32) -> Option<(usize, char)> {
-    let makes = |c: char| {
-        srcs.iter()
-            .position(|s| s.colours.contains(c))
-            .or_else(|| srcs.iter().position(|s| s.auras.iter().any(|a| a.0.contains(c))))
-            .map(|i| (i, c))
-    };
-    lacking.iter().find_map(|&c| makes(c)).or_else(|| {
-        let s = srcs.first()?;
-        let auras: u32 = s.auras.iter().map(|a| a.1).sum();
-        let own = s.amount.saturating_sub(auras);
-        let own_only = s.colours.chars().filter(|&c| !s.lent.contains(c));
-        let colour = match own_only.clone().next() {
-            Some(c) if need > s.lent_amount + auras && own > s.lent_amount => c,
-            _ => s.colours.chars().next()?,
+/// What the automatic payment would tap: the planner's payment (`mana::plan_pay`: every way to pay, the least life
+/// first) from the mana floating in p's pool, then p's sources. `can_tap_to_pay` promises exactly this plan and
+/// `tap_to_pay` carries it out
+struct Auto {
+    units: Vec<Unit>,
+    /// the first `pooled` units are mana already in the pool
+    pooled: usize,
+    used: Vec<u32>,
+    col: Vec<String>,
+}
+
+fn auto_plan(g: &Game, p: PlayerId, generic: u32, pips: &str, sacrifice: bool) -> Option<Auto> {
+    let mut units = pool_units(g, p);
+    let pooled = units.len();
+    units.extend(auto_units(g, p));
+    if sacrifice {
+        // each Priest of Yawgmoth taps once, for one artifact, and an artifact is sacrificed once
+        let mut priests: Vec<Unit> =
+            human_sources(g, p).into_iter().filter(|w| matches!(w.src, Source::Priest(..))).collect();
+        priests.sort_by_key(|w| std::cmp::Reverse(w.amt));
+        let mut taken = vec![];
+        for w in priests {
+            let Source::Priest(m, a) = w.src else { continue };
+            if !taken.iter().any(|&(x, y)| x == m || y == a) {
+                taken.push((m, a));
+                units.push(w);
+            }
+        }
+    }
+    let (used, col) = plan_with(g, &units, generic, pips, true)?;
+    Some(Auto { units, pooled, used, col })
+}
+
+/// the pool's mana (and the engine's floating mana) that may pay for what is being paid for now, a unit each
+fn pool_units(g: &Game, p: PlayerId) -> Vec<Unit> {
+    let pool = gathered(g, p);
+    let mut out = vec![];
+    let mut add = |c: char, n: u32| {
+        let cols = match c {
+            'C' => crate::cards::Colors::NONE,
+            'A' => crate::cards::Colors::from_letters("WUBRG"),
+            c => crate::cards::Colors::from_letters(&c.to_string()),
         };
-        Some((0, colour))
-    })
+        out.extend((0..n.min(1000)).map(|_| Unit::free(Source::float(Kind::of_letter(c)), cols, 1)));
+    };
+    let buckets = ['W', 'U', 'B', 'R', 'G', 'C', 'A'];
+    for (i, &c) in buckets.iter().enumerate() {
+        add(c, pool.m[i]);
+    }
+    if pool.art_ok(g) {
+        add('C', pool.art);
+    }
+    if matches!(pool.spending, Some(Spending::Card(_))) {
+        add('A', pool.spell);
+    }
+    if pool.k_ok(g, p) {
+        for (i, &c) in buckets.iter().take(6).enumerate() {
+            add(c, pool.k[i]);
+        }
+    }
+    let creature = |t: Option<&str>| match pool.spending {
+        Some(Spending::Card(c)) => {
+            g.db.get(c).creature && t.is_none_or(|t| crate::impls::galadriel::card_is(g, p, c, intern(t)))
+        }
+        _ => false,
+    };
+    for (i, &c) in buckets.iter().take(5).enumerate() {
+        if creature(Some("dragon")) {
+            add(c, pool.dragon[i]);
+        }
+        if creature(None) {
+            add(c, pool.creature[i]);
+        }
+    }
+    let (eldrazi, cless) = pool.restricted_ok(g);
+    if eldrazi {
+        add('C', pool.eldrazi);
+    }
+    if cless {
+        add('C', pool.cless);
+    }
+    out
+}
+
+/// tap what the plan uses, all the mana each tap makes going to the pool
+fn auto_pay(g: &mut Game, p: PlayerId, plan: Auto) -> Res {
+    let Auto { units: u, pooled, used, col } = plan;
+    let name = g.player(p).name;
+    for i in pooled..u.len() {
+        if used[i] == 0 {
+            continue;
+        }
+        let w = u[i];
+        let lent = uses_lent(g, &w, used[i], &col[i]);
+        if !matches!(w.src, Source::LandAura(_)) {
+            let sn = unit_label(g, w.src);
+            spend_unit(g, p, w, used[i], &col[i])?;
+            crate::glog!(g, "  {} taps {}", name, sn);
+        }
+        for c in col[i].chars() {
+            g.player_mut(p).pool.add(c, 1);
+        }
+        if !matches!(w.src, Source::Perm(m) if crate::impls::t6_mana::mana_on_demand(g, m)) {
+            float_made(g, p, &u, &used, i, lent, col[i].chars().count() as u32, &col[i]);
+        }
+    }
+    land_aura_taps(g, p, &u, &used)?;
+    gather_floating(g, p);
+    Ok(())
 }
 
 /// Tap p's sources into the pool until the pool can pay `generic` + `pips` (as a person does at the table before a
-/// cast the ability itself pays for): a source that makes a colour the pool lacks first, else the first. True if the
-/// pool can pay in the end; whatever was tapped stays in the pool.
+/// cast the ability itself pays for), by the plan `can_tap_to_pay` found. True if the pool can pay in the end; false,
+/// and nothing tapped, if no plan pays.
 pub fn tap_to_pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str) -> Res<bool> {
     gather_floating(g, p);
-    for _ in 0..64 {
-        if pool_can_pay(g, p, generic, pips) {
-            return Ok(true);
-        }
-        let lacking: Vec<char> =
-            g.player(p).pool.missing(g, generic, pips).chars().filter(|c| c.is_alphabetic()).collect();
-        let mut srcs = sources(g, p);
-        srcs.retain(|s| s.restricted.is_none() && !s.sacrifice);
-        let need = (generic + pips.len() as u32).saturating_sub(g.player(p).pool.total());
-        let Some((i, colour)) = pick_source(&srcs, &lacking, need) else { return Ok(false) };
-        if tap(g, p, srcs[i].id as i64, Some(colour))?.is_some() {
-            return Ok(false);
-        }
+    if pool_can_pay(g, p, generic, pips) {
+        return Ok(true);
     }
+    let Some(plan) = auto_plan(g, p, generic, pips, false) else { return Ok(false) };
+    auto_pay(g, p, plan)?;
     Ok(pool_can_pay(g, p, generic, pips))
 }
 
