@@ -454,6 +454,16 @@ pub struct CopyExc {
     pub add_subtype: Option<Sym>,
     /// it has ONLY this creature type (Preston's Illusions)
     pub only_subtype: Option<Sym>,
+    /// further creature types it has in addition, from the earlier copies in a chain (a copy of a Phantasmal Image's
+    /// copy that is a Mockingbird: Illusion and Bird): the exceptions of each are copiable values (CR 707.9b)
+    pub more_subtypes: [Option<Sym>; 3],
+    /// it copies the back face of a double-faced permanent (CR 707.2)
+    pub back: bool,
+    /// it is a token copy of a single-faced object: it cannot transform (CR 701.28c; a token copy of a double-faced
+    /// permanent has both faces)
+    pub one_face: bool,
+    /// it copies a face-down permanent: it has no name
+    pub nameless: bool,
     /// its power and toughness are these (Preston: 0/1)
     pub pt: Option<(i32, i32)>,
     /// its colours are these (Preston: white)
@@ -478,6 +488,55 @@ pub struct CopyExc {
     /// it has "At the beginning of your upkeep, you may exile this enchantment. If you do, return it to the battlefield
     /// under its owner's control" (Estrid's Invocation)
     pub blinks: bool,
+}
+
+impl CopyExc {
+    /// the creature types the copy has in addition, or the only one it has (`only_subtype`)
+    pub fn added_subtypes(&self) -> impl Iterator<Item = Sym> + '_ {
+        self.add_subtype.into_iter().chain(self.more_subtypes.into_iter().flatten())
+    }
+
+    fn add_subtype_too(&mut self, s: Sym) {
+        if self.added_subtypes().any(|t| t == s) {
+            return;
+        }
+        if self.add_subtype.is_none() {
+            self.add_subtype = Some(s);
+        } else if let Some(slot) = self.more_subtypes.iter_mut().find(|x| x.is_none()) {
+            *slot = Some(s);
+        }
+    }
+
+    /// `self` (what was copied, or an earlier copy effect) with the later effect `new` on top
+    pub fn layer(self, new: CopyExc) -> CopyExc {
+        let mut out = CopyExc {
+            add_types: self.add_types.union(new.add_types),
+            add_subtype: None,
+            more_subtypes: [None; 3],
+            only_subtype: new.only_subtype.or(self.only_subtype),
+            pt: new.pt.or(self.pt),
+            colors: new.colors.or(self.colors),
+            fly: self.fly || new.fly,
+            haste: self.haste || new.haste,
+            not_legendary: (self.not_legendary || new.not_legendary) && !new.legendary,
+            vanishing: if self.vanishing > 0 { self.vanishing } else { new.vanishing },
+            revert_to: new.revert_to.or(self.revert_to),
+            name: new.name.or(self.name),
+            legendary: (self.legendary || new.legendary) && !new.not_legendary,
+            returns: self.returns || new.returns,
+            shy: self.shy || new.shy,
+            blinks: self.blinks || new.blinks,
+            back: self.back || new.back,
+            one_face: self.one_face || new.one_face,
+            nameless: self.nameless || new.nameless,
+        };
+        // "it has only this creature type" replaces the types added before it
+        let kept = if new.only_subtype.is_some() { None } else { Some(self) };
+        for s in kept.iter().flat_map(|e| e.added_subtypes()).chain(new.added_subtypes()) {
+            out.add_subtype_too(s);
+        }
+        out
+    }
 }
 
 /// An "enters as a copy of" replacement: the card that is copied, and the exceptions.
@@ -529,6 +588,9 @@ pub struct Perm {
     pub is_cmd: bool,
     /// Python's `phys`: the physical card a copy came from
     pub phys: Option<CardId>,
+    /// the copy exceptions that stay when the copy effect in `exc` ends (`revert_to`): an earlier, lasting copy
+    /// effect's (Copy Artifact as a copy of Cursed Mirror stays an enchantment)
+    pub under: Option<CopyExc>,
     /// a temporary token (exiled at end of turn)
     pub temp: bool,
     pub loyalty: Option<i32>,
@@ -558,6 +620,22 @@ impl Perm {
     /// that is a copy of a land), else the face it shows (`card`). Zone changes of a land read this, not `card()`.
     pub fn real_card(&self) -> CardId {
         self.phys.or(self.cd).expect("a permanent with a card")
+    }
+
+    /// the name its abilities go by: the card it shows, also under a copy's "except its name is ..." (Sakashima the
+    /// Impostor as Platinum Angel has Platinum Angel's abilities). Code that asks what a permanent does reads this;
+    /// what asks what it is called (the legend rule, "with the same name") reads `name`
+    pub fn ability_name(&self, db: &crate::cards::CardDb) -> Sym {
+        match (self.exc.name, self.cd) {
+            (Some(_), Some(c)) => crate::sym::intern(&db.get(c).name),
+            _ => self.name,
+        }
+    }
+
+    /// can it transform (CR 701.28c)? Not a copy whose own card (`phys`) is another, and not a token copy of a
+    /// single-faced object: only a double-faced card or token has another face to turn to
+    pub fn can_transform(&self) -> bool {
+        self.phys.is_none() && !self.exc.one_face
     }
 }
 
@@ -2005,6 +2083,7 @@ impl Game {
             neutered: false,
             is_cmd: false,
             phys: None,
+            under: None,
             temp: false,
             loyalty: None,
             loyalty_used: None,
@@ -2056,7 +2135,15 @@ impl Game {
             self.dsl_on = true; // its compiled abilities run (Phase 3), as zones::enter does for other permanents
         }
         self.player_mut(p).lands.push(id);
+        self.note_entered(id);
         id
+    }
+
+    /// m entered the battlefield this turn (`Game::entered`)
+    pub fn note_entered(&mut self, m: PermId) {
+        let st = self.turn_stamp();
+        self.entered.retain(|e| e.0 == st);
+        self.entered.push((st, m));
     }
 
     /// Is m a creature now (Python's `Perm.creature`): layer 4 of the characteristics pass, `chars::is_creature`.

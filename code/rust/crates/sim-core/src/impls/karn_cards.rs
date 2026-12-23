@@ -409,7 +409,10 @@ fn forge_kw(g: &Game, src: Src, m: PermId, kw: Sym) -> bool {
 
 /// is p's Platinum Angel (or another source) keeping p in the game: `t0_giada::cant_lose` asks this
 pub fn angel_holds(g: &Game, p: PlayerId) -> bool {
-    g.player(p).perms.iter().any(|&m| live(g, m) && !g.perm(m).neutered && &*g.perm(m).name == "Platinum Angel")
+    g.player(p)
+        .perms
+        .iter()
+        .any(|&m| live(g, m) && !g.perm(m).neutered && &*g.perm(m).ability_name(&g.db) == "Platinum Angel")
 }
 
 /// **Ugin, the Ineffable**: colourless spells you cast cost {2} less
@@ -424,7 +427,10 @@ pub fn liberator_flash(g: &Game, p: PlayerId, c: CardId) -> bool {
     let d = g.db.get(c);
     !d.land
         && (d.types.has(Types::ARTIFACT) || d.colors.is_empty())
-        && g.player(p).perms.iter().any(|&m| live(g, m) && !g.perm(m).neutered && &*g.perm(m).name == LIBERATOR)
+        && g.player(p)
+            .perms
+            .iter()
+            .any(|&m| live(g, m) && !g.perm(m).neutered && &*g.perm(m).ability_name(&g.db) == LIBERATOR)
 }
 
 const LIBERATOR: &str = "Liberator, Urza's Battlethopter";
@@ -781,7 +787,7 @@ fn spine_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 /// When it is put into a graveyard from the battlefield, return it to its owner's hand.
 fn spine_dies(g: &mut Game, src: Src, _m: PermId, _cause: Sym) -> Res {
     let o = g.perm(src).orig;
-    let Some(cd) = g.perm(src).cd else { return Ok(()) };
+    let Some(cd) = g.perm(src).phys.or(g.perm(src).cd) else { return Ok(()) };
     if g.perm(src).token || !g.player(o).gy.contains(&cd) {
         return Ok(());
     }
@@ -935,7 +941,7 @@ pub fn hellkite_pump_lethal(
     };
     let Some(h) = atk.iter().copied().find(|&m| {
         unblocked(g, m)
-            && &*g.perm(m).name == HELLKITE
+            && &*g.perm(m).ability_name(&g.db) == HELLKITE
             && !g.perm(m).neutered
             && !crate::cardcode::ability_locked(g, m, p)
     }) else {

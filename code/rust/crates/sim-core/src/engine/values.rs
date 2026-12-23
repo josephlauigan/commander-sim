@@ -371,21 +371,37 @@ pub fn shielded(g: &Game, p: PlayerId) -> bool {
 // ------------------------------------------------------------------ what things are worth
 /// how much m matters (Python's `pval`): its bomb rating or size, raised for engines and combo pieces
 pub fn pval(g: &Game, m: PermId) -> f64 {
+    pval_sized(g, m, false)
+}
+
+/// the power a copy of creature m would not get: its counters and until-end-of-turn pumps (CR 707.2)
+pub fn uncopied_power(g: &Game, m: PermId) -> i32 {
+    let x = g.perm(m);
+    (x.plus + x.eot_pt.0).max(0)
+}
+
+/// `pval` of what a copy of m would be: its size without counters and pumps (CR 707.2)
+pub fn pval_copied(g: &Game, m: PermId) -> f64 {
+    pval_sized(g, m, true)
+}
+
+fn pval_sized(g: &Game, m: PermId, copied: bool) -> f64 {
     let x = g.perm(m);
     let p = x.owner;
     if x.army {
-        let mut v = 2.0 + x.plus as f64 * 0.5;
+        let mut v = 2.0 + if copied { 0.0 } else { x.plus as f64 * 0.5 };
         if equipped(g, m, Tag::Sword) && has(g, p, Tag::Assault) {
             v += 5.0;
         }
         return v;
     }
-    let Some(c) = x.cd else { return 0.3 + epow(g, m) as f64 * 0.25 };
+    let power = (epow(g, m) - if copied { uncopied_power(g, m) } else { 0 }) as f64;
+    let Some(c) = x.cd else { return 0.3 + power * 0.25 };
     let cd = g.db.get(c);
     let t = &cd.tags;
     let mut v = crate::ai::values::pval_bomb(g, c); // --- phase4-values: the tag, or a derived-arm reader's threat
     if cd.creature && v == 0.0 {
-        v = 1.0 + epow(g, m) as f64 * 0.5;
+        v = 1.0 + power * 0.5;
     }
     // --- c3: an infect or toxic creature is a poison clock (ten counters kill as forty life do): worth more as
     // its victims' counters mount, so removal and blocks find it

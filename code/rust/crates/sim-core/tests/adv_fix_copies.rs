@@ -205,7 +205,6 @@ fn a_copy_of_a_cursed_mirror_copy_stays_and_has_haste() {
 
 /// Mockingbird's Bird, Phantasmal Image's Illusion: "in addition" exceptions pile up through a chain of copies
 #[test]
-#[ignore = "adv: copy chains lose earlier added subtypes, open"]
 fn a_third_copy_keeps_every_added_creature_type() {
     let mut g = game();
     let a = perm(&mut g, P0, "Serra Angel");
@@ -251,7 +250,6 @@ fn a_token_copy_of_a_card_and_an_artifact_token_are_copied() {
 
 /// an Army is a 0/0 with +1/+1 counters: counters aren't copied, so the copy is a 0/0 and dies (704.5f)
 #[test]
-#[ignore = "adv: zero toughness Army copies survive, open"]
 fn a_copy_of_an_army_is_a_0_0_and_dies() {
     let mut g = game();
     zones::amass(&mut g, P1, 4).unwrap();
@@ -317,7 +315,6 @@ fn a_copy_of_a_face_down_creature_is_an_abilityless_2_2() {
 
 /// CR 707.2: a transformed permanent's copiable values are its back face's.
 #[test]
-#[ignore = "adv: copies use the front of transformed permanents, open"]
 fn a_copy_of_a_transformed_creature_is_its_back_face() {
     let mut g = game();
     let k = perm(&mut g, P1, KUJA);
@@ -336,7 +333,6 @@ fn a_copy_of_a_transformed_creature_is_its_back_face() {
 
 /// A Clone is not a double-faced card, so an instruction to transform it does nothing.
 #[test]
-#[ignore = "adv: a single faced copy can transform, open"]
 fn a_clone_of_a_double_faced_card_cannot_transform() {
     let mut g = game();
     perm(&mut g, P1, KUJA);
@@ -352,7 +348,6 @@ fn a_clone_of_a_double_faced_card_cannot_transform() {
 
 /// "until end of turn it becomes a 2/2 creature" is not copiable: the Clone is the land Mutavault
 #[test]
-#[ignore = "adv: animated lands are copied as proxy creatures, open"]
 fn a_copy_of_an_animated_land_is_the_land() {
     let mut g = game();
     let l = lands(&mut g, P1, "Mutavault", 1, false)[0];
@@ -481,7 +476,6 @@ fn sakashima_never_clashes_with_the_legend_it_copies_but_does_with_its_own_name(
 
 /// Sakashima has the abilities of what it copies, whatever its name is ("You can't lose the game")
 #[test]
-#[ignore = "adv: Sakashima loses abilities dispatched by its copied name, open"]
 fn sakashima_as_platinum_angel_keeps_its_player_in_the_game() {
     for card in ["Clone", SAKASHIMA] {
         let mut g = game();
@@ -549,7 +543,6 @@ fn mockingbirds_x_is_the_x_of_the_card_it_copies() {
 }
 
 #[test]
-#[ignore = "adv: copied Walking Ballista ignores the entering spells X, open"]
 fn mockingbirds_x_is_the_x_of_a_copied_walking_ballista() {
     let mut g = game();
     let b = perm_with_counters(&mut g, P1, "Walking Ballista", 1);
@@ -561,7 +554,6 @@ fn mockingbirds_x_is_the_x_of_a_copied_walking_ballista() {
 // ================================================================== the AI's choices
 /// the size of a creature that is all counters is not copied: the AI must not trade its Clone for a dead 0/0
 #[test]
-#[ignore = "adv: AI values counters that are not copied, open"]
 fn the_ai_does_not_copy_a_creature_that_is_only_counters() {
     let mut g = game();
     perm_with_counters(&mut g, P1, "Walking Ballista", 12);
@@ -572,7 +564,6 @@ fn the_ai_does_not_copy_a_creature_that_is_only_counters() {
 }
 
 #[test]
-#[ignore = "adv: AI values counters that are not copied, open"]
 fn the_ai_does_not_cast_a_clone_with_only_a_counter_creature_to_copy() {
     let mut g = game();
     perm_with_counters(&mut g, P1, "Walking Ballista", 12);
@@ -581,7 +572,6 @@ fn the_ai_does_not_cast_a_clone_with_only_a_counter_creature_to_copy() {
 }
 
 #[test]
-#[ignore = "adv: AI values counters that are not copied, open"]
 fn the_ai_prefers_the_better_card_over_the_one_with_counters() {
     let mut g = game();
     let e = perm(&mut g, P1, ELVES);
@@ -592,7 +582,6 @@ fn the_ai_prefers_the_better_card_over_the_one_with_counters() {
 }
 
 #[test]
-#[ignore = "adv: AI copies an unpayable Mox Diamond, open"]
 fn the_ai_does_not_lose_sculpting_steel_to_a_mox_diamond_it_cannot_pay_for() {
     let mut g = game();
     perm_direct(&mut g, P1, "Mox Diamond");
@@ -690,7 +679,6 @@ fn a_copy_leaves_as_its_own_card() {
 
 /// Chaos Warp: "the owner of target permanent shuffles it into their library"
 #[test]
-#[ignore = "adv: physical copies ignore library destinations, open"]
 fn a_copy_shuffled_into_the_library_is_in_the_library() {
     let (mut g, c, m) = copied("Clone", "Serra Angel");
     let n = g.player(P0).library.len();
@@ -700,7 +688,6 @@ fn a_copy_shuffled_into_the_library_is_in_the_library() {
 }
 
 #[test]
-#[ignore = "adv: physical copies ignore library destinations, open"]
 fn a_copy_put_on_top_of_the_library_is_there() {
     let (mut g, c, m) = copied("Clone", "Serra Angel");
     zones::leave(&mut g, m).unwrap();
@@ -737,7 +724,6 @@ fn mikaeus_returns_the_clone_card() {
 
 /// Perigee Beckoner, "when that creature dies, return it to the battlefield tapped": it is the Clone card that returns
 #[test]
-#[ignore = "adv: death return grants return the copied card, open"]
 fn a_clone_returned_by_an_until_end_of_turn_grant_is_the_clone_card() {
     let (mut g, c, m) = copied("Clone", "Serra Angel");
     sim_core::impls::sheoldred::grant_eot(&mut g, m, "ret_dies_tapped");
@@ -760,7 +746,6 @@ fn a_blinked_clone_returns_as_the_clone_t2() {
 }
 
 #[test]
-#[ignore = "adv: blink paths return the copied card instead of its physical card, open"]
 fn a_blinked_clone_returns_as_the_clone_mine() {
     let (mut g, c, m) = copied("Clone", "Serra Angel");
     let gone = named(&g, P1, "Serra Angel")[0];
@@ -772,7 +757,6 @@ fn a_blinked_clone_returns_as_the_clone_mine() {
 
 /// the AI answers removal with Ephemerate: the Clone comes back as the Clone card
 #[test]
-#[ignore = "adv: blink paths return the copied card instead of its physical card, open"]
 fn a_clone_saved_by_ephemerate_returns_as_the_clone() {
     let mut g = game();
     perm(&mut g, P1, TITAN);
@@ -917,7 +901,6 @@ fn a_reverted_mirror_is_only_a_cursed_mirror() {
 }
 
 #[test]
-#[ignore = "adv: Mirror reversion leaves inherited creature types, open"]
 fn a_reverted_mirror_has_none_of_the_copied_creature_types() {
     let (mut g, _, _) = copied("Phantasmal Image", "Serra Angel");
     let gone = named(&g, P1, "Serra Angel")[0];
@@ -941,7 +924,6 @@ fn a_mirror_that_died_as_a_creature_is_the_mirror_card() {
 
 /// Copy Artifact's "an enchantment in addition" is not Cursed Mirror's until-end-of-turn effect: it stays
 #[test]
-#[ignore = "adv: Mirror reversion removes an independent copy exception, open"]
 fn copy_artifact_as_a_reverted_mirror_is_still_an_enchantment() {
     let mut g = game();
     perm(&mut g, P1, "Cursed Mirror");
@@ -1013,7 +995,6 @@ fn an_equipment_copy_is_unattached() {
 
 /// 303.4g: an Aura with nothing legal to enchant goes to its owner's graveyard: the card is Copy Enchantment
 #[test]
-#[ignore = "adv: hostless copied Aura puts the wrong card into the graveyard, open"]
 fn a_copied_aura_with_no_host_is_the_copy_card_in_the_graveyard() {
     let mut g = game();
     let host = perm(&mut g, P1, "Serra Angel");
@@ -1047,13 +1028,11 @@ fn check_cast_only_aura_copy(aura: &'static str) {
 }
 
 #[test]
-#[ignore = "adv: cast only Aura copies remain unattached, open"]
 fn a_copy_of_darksteel_mutation_is_attached_or_gone() {
     check_cast_only_aura_copy("Darksteel Mutation");
 }
 
 #[test]
-#[ignore = "adv: cast only Aura copies remain unattached, open"]
 fn a_copy_of_animate_dead_is_attached_or_gone() {
     check_cast_only_aura_copy("Animate Dead");
 }
@@ -1061,7 +1040,6 @@ fn a_copy_of_animate_dead_is_attached_or_gone() {
 // ================================================================== Mockingbird
 /// the copy is chosen as it enters, so after every player had the chance to respond to the spell
 #[test]
-#[ignore = "adv: Mockingbird chooses before spell responses, open"]
 fn mockingbirds_creature_is_chosen_as_it_enters_not_as_it_is_cast() {
     let mut g = game();
     perm(&mut g, P1, ELVES);
@@ -1249,7 +1227,6 @@ fn the_person_is_offered_exactly_the_legal_choices() {
 
 // ================================================================== Sakashima's Protege, Estrid's Invocation
 #[test]
-#[ignore = "adv: Protege cannot see fresh tokens or ordinary lands, open"]
 fn protege_may_copy_a_land_or_a_token_that_entered_this_turn() {
     let mut g = game();
     perm(&mut g, P1, TITAN);
@@ -1309,7 +1286,6 @@ fn estrids_copy_blinks_to_its_owner_and_only_a_copy_has_the_ability() {
 // ================================================================== Phantasmal Image
 /// "When this creature becomes the target of a spell or ability, sacrifice it": your own pump spell too
 #[test]
-#[ignore = "adv: Image does not sacrifice to pump or Aura targets, open"]
 fn phantasmal_image_is_sacrificed_when_a_pump_spell_targets_it() {
     let (mut g, c, m) = copied("Phantasmal Image", "Serra Angel");
     let p = hand(&mut g, P0, &["Sure Strike"])[0];
@@ -1367,7 +1343,6 @@ fn the_kinnan_line_copies_a_commander_kinnan_and_dies_with_its_mirror() {
 
 /// the rebuild line says the Mirror is a copy of Godo: it can't be a copy of something else that same time
 #[test]
-#[ignore = "adv: Godo rebuild fetches Helm without a Godo copy, open"]
 fn the_godo_rebuild_does_not_use_a_mirror_that_copied_something_else() {
     let mut g = table(&["godo", "seph"]);
     for p in &mut g.players {
@@ -1461,7 +1436,6 @@ fn a_person_can_decline_mox_diamonds_discard_after_choosing_to_copy_it() {
 }
 
 #[test]
-#[ignore = "adv: AI offers Metamorph with nothing to copy, open"]
 fn metamorph_ai_does_not_cast_with_nothing_to_copy() {
     let mut g = game();
     hand(&mut g, P0, &["Phyrexian Metamorph"]);
@@ -1472,7 +1446,6 @@ fn metamorph_ai_does_not_cast_with_nothing_to_copy() {
 }
 
 #[test]
-#[ignore = "adv: a copied Study adds no trigger, open"]
 fn a_second_study_has_its_own_draw_trigger() {
     let mut g = game();
     perm(&mut g, P0, "Rhystic Study");
@@ -1493,7 +1466,6 @@ fn a_token_copy_spell_preserves_a_clones_exceptions() {
 }
 
 #[test]
-#[ignore = "adv: Flash Photography cannot copy tokens, open"]
 fn flash_photography_can_copy_a_token() {
     let mut g = game();
     let t = token(&mut g, P0, 6);
@@ -1528,7 +1500,6 @@ fn a_reverting_mirror_stops_being_a_creature_even_when_marked_attacking() {
 }
 
 #[test]
-#[ignore = "adv: Protege cannot see fresh tokens or ordinary lands, open"]
 fn protege_can_choose_a_fresh_token() {
     let mut g = game();
     zones::make_tokens(&mut g, P1, Tokens::new(1, 4)).unwrap();
@@ -1541,7 +1512,6 @@ fn protege_can_choose_a_fresh_token() {
 }
 
 #[test]
-#[ignore = "adv: Protege cannot see fresh tokens or ordinary lands, open"]
 fn protege_can_choose_a_land_played_this_turn() {
     let mut g = game();
     let l = take(&mut g, P1, "Island");
@@ -1567,7 +1537,6 @@ fn sakashimas_return_does_not_follow_a_blinked_card() {
 }
 
 #[test]
-#[ignore = "adv: Image does not sacrifice to pump or Aura targets, open"]
 fn phantasmal_image_is_sacrificed_when_an_aura_targets_it() {
     let (mut g, c, m) = copied("Phantasmal Image", "Serra Angel");
     let aura = cast_with(&mut g, P0, "Rancor", Ctx { target: Some(m), ..Ctx::default() });
@@ -1579,7 +1548,6 @@ fn phantasmal_image_is_sacrificed_when_an_aura_targets_it() {
 }
 
 #[test]
-#[ignore = "adv: a face down copy incorrectly has a name, open"]
 fn a_copy_of_a_face_down_creature_has_no_name() {
     let mut g = game();
     let f = take(&mut g, P1, "Kitchen Finks");
@@ -1600,7 +1568,6 @@ fn students_ninjutsu_value_excludes_the_returned_attacker() {
 }
 
 #[test]
-#[ignore = "adv: Sakashima activations collapse to one delayed trigger, open"]
 fn twice_activated_sakashima_has_two_independent_delayed_triggers() {
     let mut g = game();
     let (_, m) = sakashima_out(&mut g);
@@ -1612,7 +1579,6 @@ fn twice_activated_sakashima_has_two_independent_delayed_triggers() {
 }
 
 #[test]
-#[ignore = "adv: Helm loses a copied cardless tokens body, open"]
 fn helm_copies_the_body_of_a_clone_of_a_cardless_token() {
     let mut g = game();
     token(&mut g, P1, 6);
@@ -1627,7 +1593,6 @@ fn helm_copies_the_body_of_a_clone_of_a_cardless_token() {
 }
 
 #[test]
-#[ignore = "adv: Protege cascade casts without asking the person, open"]
 fn protege_person_may_decline_casting_the_cascade_card() {
     let mut g = game();
     let sol = card(&g, "Sol Ring");

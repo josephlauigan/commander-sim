@@ -236,7 +236,7 @@ fn follow_up_cost(g: &Game, p: PlayerId) -> Option<u32> {
             best = Some(best.map_or(cost, |b| b.min(cost)));
         }
     }
-    if g.player(p).perms.iter().any(|&m| g.perm(m).on_bf && g.perm(m).name == "Pestilence") {
+    if g.player(p).perms.iter().any(|&m| g.perm(m).on_bf && g.perm(m).ability_name(&g.db) == "Pestilence") {
         best = Some(best.map_or(3, |b| b.min(3)));
     }
     best

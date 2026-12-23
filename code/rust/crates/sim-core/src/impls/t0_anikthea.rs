@@ -1109,7 +1109,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
 /// Goad: `t0_zurgo::goaded_by` treats the enchanted creature as goaded by the Aura's controller while it is attached.
 /// The AI puts it on the best opposing creature (the card's purpose).
 fn impetus_dies(g: &mut Game, p: PlayerId, a: PermId, _host: PermId) -> Res {
-    if let Some(cd) = g.perm(a).cd {
+    if let Some(cd) = g.perm(a).phys.or(g.perm(a).cd) {
         let o = g.perm(a).owner;
         if g.player(o).gy.contains(&cd) {
             g.eot_returns.push((o, cd));

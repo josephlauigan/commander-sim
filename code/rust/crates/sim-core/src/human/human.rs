@@ -42,7 +42,7 @@ fn card_name(g: &Game, c: CardId) -> String {
     g.db.get(c).name.to_string()
 }
 
-fn perm_name(g: &Game, m: PermId) -> String {
+pub(crate) fn perm_name(g: &Game, m: PermId) -> String {
     g.perm(m).name.to_string()
 }
 
@@ -988,25 +988,6 @@ pub fn use_land(g: &mut Game, p: PlayerId, l: PermId) -> Res<Option<String>> {
 }
 
 // ------------------------------------------------------------------ casting
-/// Mockingbird: "You may have Mockingbird enter as a copy of any creature on the battlefield with mana value less than
-/// or equal to the amount of mana spent to cast Mockingbird". The person picks it as they cast (the AI does the same:
-/// `t6_copies::mockingbird_go`); `t6_copies::clone_copy` reads it back from `Ctx::target`.
-fn mockingbird_pick(g: &mut Game, p: PlayerId, spent: u32, ctx: &mut Ctx) -> Res {
-    let cands: Vec<PermId> = crate::impls::t6_copies::creature_copies(g)
-        .into_iter()
-        .filter(|&m| crate::impls::t6_copies::mana_value(g, m) <= spent)
-        .collect();
-    if cands.is_empty() {
-        return Ok(());
-    }
-    let mut labels: Vec<String> = cands.iter().map(|&m| format!("a copy of {}", perm_name(g, m))).collect();
-    labels.push("itself (a 1/1 flying Bird)".into());
-    let prompt = format!("Mockingbird enters as (mana value {spent} or less):");
-    let k = choices::choose(g, p, "choose", &prompt, &labels, None, None)?.unwrap_or(cands.len());
-    ctx.target = cands.get(k).copied();
-    Ok(())
-}
-
 /// cast card c from zone (its costs from your pool); restricted mana (Secluded Courtyard) may pay for it if it's a
 /// creature spell of the named type
 pub fn cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<String>> {
@@ -1474,9 +1455,6 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             // the mana spent on it, which an enters effect reads (Chalice of the Void; Hangarback Walker reads `Enter::x`
             // instead); the pool payment keeps no such record
             g.mana_spent = gn + pips.chars().count() as u32 + x_paid;
-        }
-        if &*d.name == "Mockingbird" {
-            mockingbird_pick(g, p, gn + pips.chars().count() as u32 + x_paid, &mut ctx)?;
         }
     }
     specs::pay_costs(g, p, c, &spec_costs)?;

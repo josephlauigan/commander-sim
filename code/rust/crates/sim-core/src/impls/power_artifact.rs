@@ -114,7 +114,7 @@ fn reducible(g: &Game, m: PermId) -> u32 {
 /// Petal, a Treasure) last
 pub fn best_host(g: &Game, cands: &[PermId]) -> Option<PermId> {
     max_by(cands, |m| {
-        let tier = match g.perm(m).name {
+        let tier = match g.perm(m).ability_name(&g.db) {
             "Basalt Monolith" => 1000.0,
             "Grim Monolith" => 900.0,
             "Lotus Petal" | "Treasure" => -1000.0, // it sacrifices itself for mana: the Aura would go with it

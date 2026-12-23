@@ -465,3 +465,53 @@ fn sakashimas_protege_person_picks_what_entered_this_turn() {
     assert_eq!(copy_question(&h, "Sakashima's Protege").choices.len(), 2, "only the Ring entered this turn");
     assert_eq!(face(&g, the_copy(&g, P0, c)), "Sol Ring");
 }
+
+// ================================================================== token-copy spells
+#[test]
+fn token_copy_spell_may_copy_your_commander() {
+    let mut g = game();
+    let t = commander(&mut g, P0, "Grave Titan");
+    let c = hand(&mut g, P0, &["Electroduplicate"])[0];
+    cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(t), ..Ctx::default() }).unwrap();
+    assert_eq!(named(&g, P0, "Grave Titan").len(), 2, "the commander and its token copy");
+}
+
+#[test]
+fn token_copy_spell_offers_your_own_legend() {
+    let mut g = game();
+    perm(&mut g, P0, "Godo, Bandit Warlord");
+    let h = person(&mut g, "Godo");
+    g.player_mut(P0).pool.add('R', 3);
+    let c = hand(&mut g, P0, &["Electroduplicate"])[0];
+    assert_eq!(sim_core::human::human::cast(&mut g, P0, c, "hand").unwrap(), None);
+    let asked = h.asked();
+    assert!(asked.iter().any(|r| r.choices.iter().any(|s| s.contains("Godo"))), "your own legend is a legal target");
+    assert!(in_gy(&g, P0, c), "the spell resolved");
+    assert_eq!(named(&g, P0, "Godo, Bandit Warlord").len(), 1, "the legend rule keeps one");
+}
+
+#[test]
+fn token_copy_of_a_copy_keeps_its_exceptions() {
+    // Helm of the Host targets nothing, so the Image lives to be copied
+    let mut g = game();
+    perm(&mut g, P1, "Serra Angel");
+    let c = cast_hand(&mut g, P0, "Phantasmal Image");
+    let m = the_copy(&g, P0, c);
+    let helm = perm(&mut g, P0, "Helm of the Host");
+    g.perm_mut(helm).attached = Some(m);
+    let start = g.registry.get(card(&g, "Helm of the Host")).unwrap().combat_start.unwrap();
+    let made = start(&mut g, helm, P0).unwrap();
+    assert!(sim_core::engine::values::has_type(&g, made[0], "illusion") && g.perm(made[0]).exc.shy);
+}
+
+#[test]
+fn a_token_copy_spell_that_targets_a_phantasmal_image_fizzles() {
+    let mut g = game();
+    perm(&mut g, P1, "Serra Angel");
+    let c = cast_hand(&mut g, P0, "Phantasmal Image");
+    let m = the_copy(&g, P0, c);
+    let s = hand(&mut g, P0, &["Heat Shimmer"])[0];
+    cast::cast_card(&mut g, P0, s, "hand", Ctx { target: Some(m), ..Ctx::default() }).unwrap();
+    assert!(!g.perm(m).on_bf && in_gy(&g, P0, c), "the Image is sacrificed as it becomes the target");
+    assert!(named(&g, P0, "Serra Angel").is_empty(), "no token");
+}

@@ -789,7 +789,7 @@ fn ardent_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
         return Ok(());
     }
     let o = owner(g, src);
-    let Some(c) = g.perm(src).cd else { return Ok(()) };
+    let Some(c) = g.perm(src).phys.or(g.perm(src).cd) else { return Ok(()) };
     g.perm_mut(src).data.remove(DataKey::Warp);
     crate::glog!(g, "    {ARDENT} (warp) is exiled");
     crate::engine::zones::leave(g, src)?;

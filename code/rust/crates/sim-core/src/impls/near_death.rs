@@ -60,7 +60,7 @@ const STOP_AT: f64 = 0.15;
 fn live_named(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
     g.player(p).perms.iter().copied().find(|&m| {
         let x = g.perm(m);
-        x.on_bf && !x.phased && !x.neutered && &*x.name == name
+        x.on_bf && !x.phased && !x.neutered && &*x.ability_name(&g.db) == name
     })
 }
 

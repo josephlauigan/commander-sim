@@ -398,7 +398,7 @@ pub fn behold_pay(g: &mut Game, p: PlayerId, c: CardId, b: Behold) -> Res {
             crate::glog!(g, "    {} beholds and exiles {} from their hand", pname(g, p), g.db.get(h).name);
         }
         Behold::Perm(m) => {
-            let (cd, token) = (g.perm(m).cd, g.perm(m).token);
+            let (cd, token) = (g.perm(m).phys.or(g.perm(m).cd), g.perm(m).token);
             crate::glog!(g, "    {} beholds and exiles {}", pname(g, p), g.perm(m).name);
             exile_perm(g, m)?;
             if let (Some(cd), false) = (cd, token) {
@@ -600,7 +600,7 @@ fn rhys_regen(g: &mut Game, m: PermId) -> Res<bool> {
     pay(g, p, 0, "B", false)?;
     crate::glog!(g, "    {} pays {{B}} and sacrifices {} to regenerate Rhys", pname(g, p), g.perm(f).name);
     die(g, f, "sac")?;
-    if !ability_window(g, p, Some(m), "regenerate Rhys the Exiled", Some(3.0), Some(m))? || !g.perm(m).on_bf {
+    if !ability_window(g, p, Some(m), "regenerate Rhys the Exiled", Some(3.0), None)? || !g.perm(m).on_bf {
         return Ok(false);
     }
     g.perm_mut(m).tapped = true;

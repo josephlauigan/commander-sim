@@ -1488,7 +1488,7 @@ fn protect_with(g: &mut Game, owner: PlayerId, m: PermId, i: usize, src: Option<
             crate::engine::control::end_links(g);
         }
     } else if how == How::Blink && g.perm(m).on_bf && g.perm(m).owner == owner {
-        let (cd, orig, is_cmd) = (g.perm(m).cd, g.perm(m).orig, g.perm(m).is_cmd);
+        let (cd, orig, is_cmd) = (g.perm(m).phys.or(g.perm(m).cd), g.perm(m).orig, g.perm(m).is_cmd);
         leave(g, m)?;
         if let Some(cd) = cd {
             let n = enter(g, owner, cd, Enter { orig: Some(orig), ..Enter::default() })?;

@@ -231,7 +231,7 @@ pub fn top_or_bottom(g: &mut Game, m: PermId) -> Res {
         return Ok(());
     }
     let owner = g.perm(m).orig;
-    let top = g.perm(m).cd.is_some_and(|c| !g.perm(m).token && wants_back(g, owner, c));
+    let top = g.perm(m).phys.or(g.perm(m).cd).is_some_and(|c| !g.perm(m).token && wants_back(g, owner, c));
     leave(g, m)?;
     let before = g.player(owner).library.len();
     to_zone_card(g, m, Zone::Top);

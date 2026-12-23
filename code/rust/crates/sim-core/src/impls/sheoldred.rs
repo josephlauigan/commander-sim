@@ -698,7 +698,7 @@ fn seeker_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
         return Ok(out);
     }
     if !flipped(g, src) {
-        if post == Some(false) && g.active == Some(p) && g.player(p).bloods >= 2 {
+        if post == Some(false) && g.active == Some(p) && g.player(p).bloods >= 2 && g.perm(src).can_transform() {
             out.push(Opt {
                 utility: 2.2,
                 label: "Restless Bloodseeker: transform".into(),
@@ -740,7 +740,7 @@ fn seeker_flip(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     sac_blood(g, p, 2)?;
     ability_run(g, p, Some(m), None, "transform", Some(2.0), None, |g| {
-        if on_bf(g, m) {
+        if on_bf(g, m) && g.perm(m).can_transform() {
             g.perm_mut(m).data.set(DataKey::Flipped, Val::Bool(true));
             g.selfpt = true;
             crate::glog!(g, "  Restless Bloodseeker transforms into Bloodsoaked Reveler");
@@ -915,7 +915,7 @@ pub fn returns_when_dies(g: &mut Game, x: &Perm, cause: Sym) -> Res<bool> {
     }
     let tapped = x.eot_kw.contains(&"ret_dies_tapped");
     let susp = x.eot_kw.contains(&"ret_dies_suspect");
-    let Some(cd) = x.cd else { return Ok(false) };
+    let Some(cd) = x.phys.or(x.cd) else { return Ok(false) };
     if (!tapped && !susp) || x.token || x.is_cmd || !returns_left(g, cd) {
         return Ok(false);
     }
@@ -2056,7 +2056,7 @@ pub fn howling_mines(g: &mut Game, p: PlayerId) -> Res {
         .flat_map(|q| q.perms.iter().copied())
         .filter(|&m| {
             let x = g.perm(m);
-            x.on_bf && !x.tapped && !x.phased && &*x.name == MINE
+            x.on_bf && !x.tapped && !x.phased && &*x.ability_name(&g.db) == MINE
         })
         .collect();
     for m in mines {
@@ -2475,7 +2475,8 @@ fn seph_sacrifice_human(g: &mut Game, p: PlayerId, src: PermId) -> Res {
 fn seph_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if m == src {
         g.selfpt = true;
-        if on_bf(g, src) {
+        // (a copy of One-Winged Angel has no enters trigger: that is the front face's)
+        if on_bf(g, src) && !flipped(g, src) {
             seph_sacrifice(g, src)?;
         }
     }
@@ -2516,7 +2517,7 @@ fn seph_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
         _ => 0,
     } + 1;
     g.perm_mut(src).data.set(DataKey::SephTimes, Val::List(vec![Val::Stamp(st), Val::Int(n)]));
-    if n == 4 && on_bf(g, src) {
+    if n == 4 && on_bf(g, src) && g.perm(src).can_transform() {
         g.perm_mut(src).data.set(DataKey::Flipped, Val::Bool(true));
         g.player_mut(p).stat("seph_flips", 1);
         if g.player(p).stats.get("sf_flips").copied().unwrap_or(0) == 0 {

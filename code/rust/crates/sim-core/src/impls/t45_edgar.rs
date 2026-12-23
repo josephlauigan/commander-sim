@@ -227,7 +227,8 @@ fn groom_as_enters(g: &mut Game, _p: PlayerId, m: PermId) -> Res {
 
 /// "When Edgar dies, return it to the battlefield transformed under its owner's control."
 fn groom_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
-    if m != src || coffin(g, m) || g.perm(m).token {
+    // (a copy is not double-faced: told to return transformed, it stays in the graveyard)
+    if m != src || coffin(g, m) || g.perm(m).token || !g.perm(m).can_transform() {
         return Ok(());
     }
     let (Some(cd), o) = (g.perm(m).cd, g.perm(m).orig) else { return Ok(()) };
@@ -252,7 +253,7 @@ fn coffin_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
     }
     vampire_token(g, p, "WB", true)?;
     let n = g.perm(src).data.int(DataKey::Bloodline) + 1;
-    if n >= 3 {
+    if n >= 3 && g.perm(src).can_transform() {
         let x = g.perm_mut(src);
         x.data.set(DataKey::Bloodline, Val::Int(0));
         x.data.set(DataKey::Flipped, Val::Bool(false));

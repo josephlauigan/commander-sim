@@ -1410,13 +1410,13 @@ fn run(
             };
             for m in ms {
                 let x = g.perm(m);
-                if let Some(cd) = x.cd
+                if let Some(cd) = x.phys.or(x.cd) // (a copy comes back as its own card)
                     && x.owner == p
                     && !x.token
                 {
-                    let is_cmd = x.is_cmd; // a commander stays the commander through the blink
+                    let (is_cmd, orig) = (x.is_cmd, x.orig); // a commander stays the commander through the blink
                     zones::leave(g, m)?;
-                    let n = zones::enter(g, p, cd, Enter::default())?;
+                    let n = zones::enter(g, p, cd, Enter { orig: Some(orig), ..Enter::default() })?;
                     g.perm_mut(n).is_cmd = is_cmd;
                     zones::exiled_from_bf(g, m, Some(n))?;
                     crate::glog!(g, "    {} is blinked", g.db.get(cd).name);
@@ -3075,9 +3075,6 @@ pub fn equip(g: &mut Game, p: PlayerId, src: PermId, target: PermId, n: u32) -> 
     pay(g, p, n, "", false)?;
     crate::impls::cloud::note_equip(g, p); // Forge Anew: the first equip of the turn is spent
     crate::glog!(g, "  {} equips {} to {}", g.player(p).name, g.perm(src).name, g.perm(target).name);
-    if crate::impls::t6_copies::image_targeted(g, target)? && !g.perm(target).on_bf {
-        return Ok(true); // --- card-models-2: a Phantasmal Image targeted by the equip
-    }
     crate::engine::stack::equip_ability(g, p, src, target)?;
     crate::impls::tymna_cards::note_equip_holder(g, p, src, target); // the yoshimaru seat's holder stat
     Ok(true)

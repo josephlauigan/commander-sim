@@ -90,7 +90,7 @@ fn live(g: &Game, m: PermId) -> bool {
 }
 
 fn named(g: &Game, m: PermId, name: &str) -> bool {
-    g.perm(m).name == name
+    g.perm(m).ability_name(&g.db) == name
 }
 
 /// can p's permanent `m` pay its {T} cost and be activated now: it is on the battlefield, p's, untapped, has its
@@ -380,7 +380,7 @@ fn hand_key_locked(g: &Game, p: PlayerId) -> bool {
             if y.cd.is_none() || y.phased || y.neutered {
                 return false;
             }
-            match y.name {
+            match y.ability_name(&g.db) {
                 "Collector Ouphe" => true,
                 "Karn, the Great Creator" => p != q.id,
                 "Grand Abolisher" | "Myrel, Shield of Argive" => p != q.id && g.active == Some(q.id),

@@ -803,7 +803,7 @@ fn ragavan_back(g: &mut Game, src: Src, p: PlayerId) -> Res {
         && on(g, p, src)
     {
         leave(g, src)?;
-        let cd = g.perm(src).cd.unwrap();
+        let cd = g.perm(src).real_card();
         g.player_mut(p).hand.push(cd);
     }
     Ok(())
@@ -1562,7 +1562,7 @@ fn dsphere(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
             leave(g, x)?;
             crate::engine::zones::exiled_from_bf(g, x, None)?;
         } else {
-            let (cd, q) = (g.perm(x).cd.unwrap(), g.perm(x).owner);
+            let (cd, q) = (g.perm(x).real_card(), g.perm(x).owner);
             let n0 = g.player(q).exile.len();
             exile_perm(g, x)?;
             // linked when it reached exile (a commander may go to the command zone instead)

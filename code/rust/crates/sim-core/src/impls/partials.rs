@@ -1025,7 +1025,7 @@ pub fn miracle_cost(g: &Game, p: PlayerId, c: CardId) -> Option<u32> {
         .iter()
         .any(|&m| {
             let x = g.perm(m);
-            x.on_bf && !x.phased && !x.neutered && x.name == MOLECULE_MAN
+            x.on_bf && !x.phased && !x.neutered && x.ability_name(&g.db) == MOLECULE_MAN
         })
         .then_some(0)
 }
@@ -1041,7 +1041,7 @@ pub fn miracle_free(g: &Game, p: PlayerId, c: CardId) -> bool {
 pub fn molecule_man_out(g: &Game, p: PlayerId) -> bool {
     g.player(p).perms.iter().any(|&m| {
         let x = g.perm(m);
-        x.on_bf && !x.phased && !x.neutered && x.name == MOLECULE_MAN
+        x.on_bf && !x.phased && !x.neutered && x.ability_name(&g.db) == MOLECULE_MAN
     })
 }
 
@@ -1143,7 +1143,8 @@ fn coralhelm(g: &mut Game, src: Src, p: PlayerId) -> Res {
     }
     // --- casual combos (tatyova): "untap target creature" untaps a tapped Scaled Herbalist first while a land
     // waits in hand: its {T} puts that land onto the battlefield, so each land untaps it again (the landfall chain)
-    let herbalist = |m: PermId| g.perm(m).on_bf && g.perm(m).tapped && g.perm(m).name == "Scaled Herbalist";
+    let herbalist =
+        |m: PermId| g.perm(m).on_bf && g.perm(m).tapped && g.perm(m).ability_name(&g.db) == "Scaled Herbalist";
     if g.player(p).hand.iter().any(|&c| g.db.get(c).land)
         && let Some(h) = g.player(p).perms.iter().copied().find(|&m| herbalist(m) && g.is_creature(m))
     {
@@ -1515,7 +1516,7 @@ fn avacyn_flag(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
 /// 3 damage to each other creature and each opponent; 6/5
 fn avacyn_flip(g: &mut Game, src: Src, _p: PlayerId) -> Res {
     let d = &g.perm(src).data;
-    if !d.truthy(DataKey::Flip) || d.truthy(DataKey::Flipped) {
+    if !d.truthy(DataKey::Flip) || d.truthy(DataKey::Flipped) || !g.perm(src).can_transform() {
         return Ok(());
     }
     let o = g.perm(src).owner;
@@ -1583,7 +1584,7 @@ fn archfiend_exile(g: &mut Game, src: Src, _p: PlayerId) -> Res {
             return Ok(());
         }
         leave(g, src)?;
-        let cd = g.perm(src).cd.unwrap();
+        let cd = g.perm(src).real_card();
         let pl = g.player_mut(o);
         remove_card(&mut pl.gy, cd);
         pl.exile.push(cd);
@@ -2728,7 +2729,7 @@ fn oath(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     }) {
         leave(g, t)?;
         crate::engine::zones::exiled_from_bf(g, t, None)?;
-        let cd = g.perm(t).cd.unwrap();
+        let cd = g.perm(t).real_card();
         g.player_mut(o).oath_return.push(cd);
         crate::glog!(g, "    Oath of Teferi exiles {} until the end step", g.perm(t).name);
     }
@@ -3002,7 +3003,15 @@ fn protege_cascade(g: &mut Game, o: PlayerId) -> Res {
         if !d.land && d.cmc < 6 {
             crate::glog!(g, "    cascade: {}", d.name);
             cs.push(c);
-            cast_card(g, o, c, "lib", Ctx::default())?;
+            // "you may cast it": a person is asked (declined, it goes to the bottom with the rest); the AI always casts
+            let cast = !crate::human::is_human(g, o) || {
+                let labels = [format!("cast {}", g.db.get(c).name)];
+                let prompt = format!("cascade: cast {} without paying its mana cost?", g.db.get(c).name);
+                crate::human::choices::choose(g, o, "choose", &prompt, &labels, Some("don't cast it"), None)?.is_some()
+            };
+            if cast {
+                cast_card(g, o, c, "lib", Ctx::default())?;
+            }
             break;
         }
         cs.push(c);

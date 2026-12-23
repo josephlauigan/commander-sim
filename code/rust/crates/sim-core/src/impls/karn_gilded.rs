@@ -39,7 +39,7 @@
 //! included; run only when the library is within the bound his own trigger gets from the board plus an allowance for each
 //! other entry listener of the player's, and failing closed), and the AI does not cast him.
 //!
-//! Limits: a Cursed Mirror or Metamorph never copies a commander, so there is no copy to blink; the AI does not cast him
+//! A Cursed Mirror or Metamorph may copy him (a blinked copy returns as its own card). Limits: the AI does not cast him
 //! at instant speed under Gandalf; the Oracle exception is only for p's own main phase (at an end step the next draw comes
 //! before any Oracle can be cast); an opponent's Flickerwisp on him still sends him to the command zone.
 

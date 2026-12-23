@@ -71,7 +71,7 @@ fn kuja_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
         x.tapped = true;
         x.data.set(DataKey::KujaWiz, Val::Bool(true));
     }
-    if live(g, src) && wizards(g, p) >= 4 {
+    if live(g, src) && wizards(g, p) >= 4 && g.perm(src).can_transform() {
         let x = g.perm_mut(src);
         x.data.set(DataKey::Flipped, Val::Bool(true));
         x.pow = 4;

@@ -545,7 +545,10 @@ fn populate_tokens(g: &Game, p: PlayerId) -> Vec<PermId> {
 pub fn populate_source(g: &Game, p: PlayerId) -> Option<PermId> {
     let payoff = g.player(p).perms.iter().any(|&m| {
         let x = g.perm(m);
-        x.on_bf && !x.phased && !x.neutered && matches!(&*x.name, "Trostani, Selesnya's Voice" | "Verdant Sun's Avatar")
+        x.on_bf
+            && !x.phased
+            && !x.neutered
+            && matches!(&*x.ability_name(&g.db), "Trostani, Selesnya's Voice" | "Verdant Sun's Avatar")
     });
     let toks = populate_tokens(g, p);
     let mut best: Option<(PermId, f64)> = None;

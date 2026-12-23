@@ -92,7 +92,7 @@ pub fn protected(g: &Game, p: PlayerId) -> bool {
     cast_now
         || pl.perms.iter().any(|&m| {
             let x = g.perm(m);
-            x.on_bf && !x.phased && &*x.name == "Grand Abolisher"
+            x.on_bf && !x.phased && &*x.ability_name(&g.db) == "Grand Abolisher"
         })
 }
 

@@ -540,7 +540,7 @@ fn venser_plus2(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
         if !on_table(g, t) {
             return Ok(());
         }
-        let (cd, token, name) = (g.perm(t).cd, g.perm(t).token, g.perm(t).name);
+        let (cd, token, name) = (g.perm(t).phys.or(g.perm(t).cd), g.perm(t).token, g.perm(t).name);
         crate::engine::zones::exile_perm(g, t)?;
         match cd {
             Some(cd) if !token => {

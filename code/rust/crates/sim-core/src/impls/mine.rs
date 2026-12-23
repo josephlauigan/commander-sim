@@ -1317,7 +1317,7 @@ pub fn crack_led(g: &mut Game, p: PlayerId, keep: &[CardId], kind: Kind) -> Res<
     let rest: Vec<CardId> = g.player(p).hand.iter().copied().filter(|c| !keep.contains(c)).collect();
     discard_cards(g, p, &rest)?;
     leave(g, m)?;
-    let cd = g.perm(m).cd.unwrap();
+    let cd = g.perm(m).real_card();
     let pl = g.player_mut(p);
     pl.gy.push(cd);
     pl.mana.add(kind, 3);
@@ -1428,7 +1428,7 @@ fn led_wheel_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let rest: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&c| c != w).collect();
     discard_cards(g, p, &rest)?;
     leave(g, m)?;
-    let cd = g.perm(m).cd.unwrap();
+    let cd = g.perm(m).real_card();
     let pl = g.player_mut(p);
     pl.gy.push(cd);
     let blue = (arg >> 32) != 0;
@@ -1461,7 +1461,7 @@ fn led_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let hand = g.player(p).hand.clone();
     discard_cards(g, p, &hand)?;
     leave(g, m)?;
-    let cd = g.perm(m).cd.unwrap();
+    let cd = g.perm(m).real_card();
     let pl = g.player_mut(p);
     pl.gy.push(cd);
     if blue {
@@ -1720,7 +1720,7 @@ fn kitten(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
         else {
             return Ok(());
         };
-        let (cd, was_cmd) = (g.perm(m).cd.unwrap(), g.perm(m).is_cmd);
+        let (cd, was_cmd) = (g.perm(m).real_card(), g.perm(m).is_cmd);
         crate::glog!(g, "    Displacer Kitten flickers {}", g.perm(m).name);
         leave(g, m)?;
         let n = enter(g, p, cd, Enter { orig: Some(p), ..Enter::default() })?;
@@ -1731,7 +1731,7 @@ fn kitten(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     if etb_value(g, p, m) < 2.0 {
         return Ok(());
     }
-    let (cd, was_cmd) = (g.perm(m).cd.unwrap(), g.perm(m).is_cmd);
+    let (cd, was_cmd) = (g.perm(m).real_card(), g.perm(m).is_cmd);
     crate::glog!(g, "    Displacer Kitten flickers {}", g.perm(m).name);
     leave(g, m)?;
     let n = enter(g, p, cd, Enter { orig: Some(p), ..Enter::default() })?;
@@ -1752,7 +1752,7 @@ fn marchesa_returns(g: &Game, cd: CardId) -> bool {
 fn nim_return(g: &mut Game, src: Src, m: PermId) -> Res {
     let p = g.perm(src).owner;
     let x = g.perm(m);
-    let Some(cd) = x.cd else { return Ok(()) };
+    let Some(cd) = x.phys.or(x.cd) else { return Ok(()) };
     if !on_bf_of(g, p, src) || g.perm(src).phased || x.token || x.orig != p || !g.player(p).gy.contains(&cd) {
         return Ok(());
     }
@@ -3616,7 +3616,7 @@ fn clean(g: &Game, p: PlayerId, q: PlayerId) -> bool {
         && !crate::impls::t6_stax::grace_active(g, q)
         && !crate::impls::tymna_cards::unlife(g, q)
         && !crate::impls::t0_giada::cant_lose(g, q)
-        && !pl.perms.iter().any(|&m| g.perm(m).on_bf && g.perm(m).name == "Pariah")
+        && !pl.perms.iter().any(|&m| g.perm(m).on_bf && g.perm(m).ability_name(&g.db) == "Pariah")
 }
 
 /// Terror of the Peaks' triggers (one per entry in `triggers`, the power of each) as `t2::best_target_any` resolves them,
@@ -3764,7 +3764,7 @@ fn twinflame_reach(g: &Game, p: PlayerId, tg: &[PermId], post: bool) -> Vec<(Pla
                 && epow(g, m) > 0
                 && flies_over(g, m)
                 && !kw(g, m, "infect") // infect damage is poison, not life loss
-                && x.name != "Szadek, Lord of Secrets" // its combat damage becomes counters and a mill
+                && x.ability_name(&g.db) != "Szadek, Lord of Secrets" // its combat damage becomes counters and a mill
                 && !repl::source_prevented(g, m)
                 && !repl::dovin(g, m)
                 && !(pacify && crate::cardcode::locked(g, m, "pacify"))
@@ -3814,7 +3814,7 @@ fn twinflame_reach(g: &Game, p: PlayerId, tg: &[PermId], post: bool) -> Vec<(Pla
                 g.perm(m).on_bf
                     && !g.perm(m).phased
                     && !g.perm(m).neutered
-                    && g.perm(m).name == "Terror of the Peaks"
+                    && g.perm(m).ability_name(&g.db) == "Terror of the Peaks"
                     && !repl::source_prevented(g, m)
             })
             .count() as u32
@@ -4372,7 +4372,7 @@ pub fn t2_blink(g: &mut Game, _p: PlayerId, m: PermId) -> Res<Option<PermId>> {
     g.blink_depth += 1;
     let r = (|| {
         let x = g.perm(m);
-        let (cd, owner, cmd) = (x.cd.unwrap(), x.orig, x.is_cmd);
+        let (cd, owner, cmd) = (x.real_card(), x.orig, x.is_cmd);
         leave(g, m)?;
         let n = enter(g, owner, cd, Enter { orig: Some(owner), ..Enter::default() })?;
         g.perm_mut(n).is_cmd = cmd;

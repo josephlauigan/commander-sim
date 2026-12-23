@@ -56,7 +56,7 @@ pub fn trisk_live(g: &Game, p: PlayerId) -> Option<PermId> {
     }
     g.player(p).perms.iter().copied().find(|&m| {
         let x = g.perm(m);
-        x.on_bf && !x.phased && !x.neutered && &*x.name == TRISK
+        x.on_bf && !x.phased && !x.neutered && &*x.ability_name(&g.db) == TRISK
     })
 }
 
@@ -142,7 +142,7 @@ fn trisk_draw(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 fn greaves_move(g: &Game, p: PlayerId, trisk: PermId) -> Option<PermId> {
     let gv = g.player(p).perms.iter().copied().find(|&m| {
         let x = g.perm(m);
-        x.on_bf && !x.phased && !x.neutered && &*x.name == GREAVES && !ability_locked(g, m, p)
+        x.on_bf && !x.phased && !x.neutered && &*x.ability_name(&g.db) == GREAVES && !ability_locked(g, m, p)
     })?;
     if stopped(g, GREAVES) {
         return None; // a Disruptor Flute names it
@@ -153,7 +153,7 @@ fn greaves_move(g: &Game, p: PlayerId, trisk: PermId) -> Option<PermId> {
     }
     // Greaves on a Doctor Doom that is still summoning-sick is there for its haste (`tap_sick` already counts the Greaves'
     // haste, so the raw flag is read)
-    let needed = on.is_some_and(|d| g.perm(d).on_bf && &*g.perm(d).name == DOOM && g.perm(d).sick);
+    let needed = on.is_some_and(|d| g.perm(d).on_bf && &*g.perm(d).ability_name(&g.db) == DOOM && g.perm(d).sick);
     (!needed).then_some(gv)
 }
 

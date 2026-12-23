@@ -122,7 +122,7 @@ fn gy_creature_cards(g: &Game, p: PlayerId) -> usize {
 }
 
 fn lilis(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| live(g, m) && &*g.perm(m).name == LILI).collect()
+    g.player(p).perms.iter().copied().filter(|&m| live(g, m) && &*g.perm(m).ability_name(&g.db) == LILI).collect()
 }
 
 // ================================================================== Liliana's mill trigger
@@ -186,7 +186,7 @@ pub fn army_entered(g: &mut Game, p: PlayerId, a: PermId) -> Res {
         g,
         Event::TokensEnter,
         Call::Tokens { p, toks: vec![a] },
-        &|g, s| &*g.perm(s).name == LILI,
+        &|g, s| &*g.perm(s).ability_name(&g.db) == LILI,
         false,
     );
     g.resolving -= 1;
@@ -349,7 +349,7 @@ const WHY_NO_GY: i64 = 3;
 
 /// p controls a phased-in Tombstone Stairwell, or holds one it would cast now (a cast priority above 0 and the mana)
 fn stairwell_pending(g: &Game, p: PlayerId) -> bool {
-    g.player(p).perms.iter().any(|&m| live(g, m) && &*g.perm(m).name == STAIRWELL)
+    g.player(p).perms.iter().any(|&m| live(g, m) && &*g.perm(m).ability_name(&g.db) == STAIRWELL)
         || g.player(p).hand.iter().any(|&c| {
             name_is(g, c, STAIRWELL) && g.registry.get(c).and_then(|i| i.prio).is_some_and(|f| f(g, p, c) > 0) && {
                 let (gn, pips) = cost_of(g, p, c);
@@ -505,8 +505,9 @@ fn plan(utility: f64, label: String, f: crate::hooks::PlanFn, arg: i64) -> Opt {
 /// what binning card c (a nonlegendary creature card in the library) is worth to this deck (PROVISIONAL)
 fn unmarked_score(g: &Game, p: PlayerId, c: CardId) -> f64 {
     let d = g.db.get(c);
-    let mikaeus = g.player(p).perms.iter().any(|&m| live(g, m) && &*g.perm(m).name == "Mikaeus, the Unhallowed")
-        || g.player(p).hand.iter().any(|&x| name_is(g, x, "Mikaeus, the Unhallowed"));
+    let mikaeus =
+        g.player(p).perms.iter().any(|&m| live(g, m) && &*g.perm(m).ability_name(&g.db) == "Mikaeus, the Unhallowed")
+            || g.player(p).hand.iter().any(|&x| name_is(g, x, "Mikaeus, the Unhallowed"));
     match &*d.name {
         "Triskelion" if mikaeus => 10.0,
         "Grave Titan" => SC_TITAN,

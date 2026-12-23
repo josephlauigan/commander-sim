@@ -276,6 +276,9 @@ pub fn bolas_flip(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool
             if !g.perm(src).on_bf {
                 return Ok(());
             }
+            if !g.perm(src).can_transform() {
+                return crate::engine::zones::exile_perm(g, src); // a copy stays in exile
+            }
             let front = g.perm(src).cd;
             crate::engine::zones::leave(g, src)?;
             let m = crate::engine::zones::enter(g, p, back, Enter::default())?;

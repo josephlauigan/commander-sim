@@ -145,7 +145,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
 /// indestructible keeps it alive. This is not entering or token creation until the trigger resolves.
 pub fn impenetrable_damaged(g: &mut Game, m: PermId, n: i32) -> Res {
     let x = g.perm(m);
-    if n <= 0 || !x.on_bf || x.phased || x.neutered || x.name != "Smaug the Impenetrable" {
+    if n <= 0 || !x.on_bf || x.phased || x.neutered || x.ability_name(&g.db) != "Smaug the Impenetrable" {
         return Ok(());
     }
     let p = x.owner;

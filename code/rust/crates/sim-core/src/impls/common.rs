@@ -328,6 +328,7 @@ pub fn own_host(g: &Game, p: PlayerId, spec: &AuraSpec, aura_perm: Option<PermId
             let cr = g.is_creature(m);
             (cr && !x.phased && Some(m) != aura_perm && x.cd.is_some()) || (cr && x.token && !x.phased)
         })
+        .filter(|&m| !crate::impls::t6_copies::is_image(g, m)) // (enchanting its own Image would sacrifice it)
         .collect();
     if let Some(ok) = spec.host_ok {
         cands.retain(|&m| ok(g, p, m));
@@ -384,11 +385,23 @@ fn aura_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         if host.is_none() && !human {
             host = own_host(g, owner(g, src), spec, Some(src));
         }
+        // a cast Aura whose host is picked only here: the pick stands for the spell's target (a Phantasmal Image is
+        // sacrificed, and the Aura has nothing to enchant)
+        if let Some(h) = host.filter(|_| g.last_cast_etb && !g.aura_put && g.perm(src).phys.is_none())
+            && g.cast_target != Some(h)
+            && crate::impls::t6_copies::image_targeted(g, h)?
+            && !g.perm(h).on_bf
+        {
+            host = None;
+        }
     }
     let Some(host) = host else {
         leave(g, src)?;
-        let (o, cd) = (owner(g, src), g.perm(src).cd.unwrap());
-        g.player_mut(o).gy.push(cd);
+        // (its own card, for a copy of an Aura; a token just ceases to exist)
+        let (o, cd) = (g.perm(src).orig, g.perm(src).real_card());
+        if !g.perm(src).token {
+            g.player_mut(o).gy.push(cd);
+        }
         return Ok(());
     };
     g.perm_mut(src).attached = Some(host);
@@ -402,6 +415,63 @@ fn aura_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         for _ in 0..crate::engine::hooks::enters_trigger_times(g, owner(g, src), Some(src), Some(src)) {
             f(g, owner(g, src), src, host)?;
         }
+    }
+    Ok(())
+}
+
+/// An Aura copy whose card has no `AuraSpec` (Kenrith's Transformation, Darksteel Mutation, Song of the Dryads ...)
+/// entered: its controller chooses what it enchants (CR 303.4f: nothing is targeted), and it goes to its owner's
+/// graveyard if nothing legal is there (303.4g). An Animate Dead copy has nothing: the engine models Animate Dead as
+/// its return alone, never as a permanent.
+pub fn attach_copied_aura(g: &mut Game, p: PlayerId, m: PermId) -> Res {
+    let cd = g.perm(m).card();
+    let kind: Option<Sym> = g.db.get(cd).tags.str(Tag::Rem).map(intern);
+    let colors = g.db.get(cd).colors;
+    let cands: Vec<PermId> = match kind {
+        Some(k) => crate::impls::t6_copies::copy_targets(g, crate::impls::t6_copies::Kind::Permanent)
+            .into_iter()
+            .filter(|&x| x != m && !protected_from(g, x, colors))
+            .filter(|&x| match k {
+                "forest" => !g.db.get(cd).land,
+                "moon" => {
+                    g.is_creature(x) || g.perm(x).loyalty.is_some() || g.perm(x).cd.is_some_and(|c| g.db.get(c).land)
+                }
+                _ => g.is_creature(x),
+            })
+            .collect(),
+        None => vec![],
+    };
+    let host = if crate::human::is_human(g, p) && !cands.is_empty() {
+        let prompt = format!("{}: enchant what?", g.db.get(cd).name);
+        cards::pick_perm(g, p, "target", &prompt, &cands, None)?
+    } else {
+        // the best opposing permanent; with none, the own one it costs least on
+        let theirs: Vec<PermId> = cands.iter().copied().filter(|&x| g.perm(x).owner != p).collect();
+        max_by(&theirs, |x| pval(g, x)).or_else(|| max_by(&cands, |x| -pval(g, x)))
+    };
+    let (Some(host), Some(kind)) = (host, kind) else {
+        leave(g, m)?;
+        to_zone_card(g, m, Zone::Gy);
+        return Ok(());
+    };
+    let land =
+        matches!(kind, "forest" | "moon").then(|| (g.perm(host).owner, g.player(g.perm(host).owner).lands.len()));
+    let prev = g.rem_src.replace(m);
+    let r = if crate::engine::zones::LOCK_KINDS.contains(&kind) {
+        crate::cardcode::apply_lock(g, Some(p), host, kind)
+    } else {
+        crate::cardcode::transform_away(g, host, kind)
+    };
+    g.rem_src = prev;
+    r?;
+    // (Song of the Dryads, Imprisoned in the Moon: the host is now the land it became)
+    let host = match land {
+        Some((o, n)) => g.player(o).lands.get(n).copied().unwrap_or(host),
+        None => host,
+    };
+    if g.perm(m).on_bf && g.perm(m).attached.is_none() {
+        g.perm_mut(m).attached = Some(host);
+        g.auras.push(m);
     }
     Ok(())
 }
@@ -528,8 +598,10 @@ pub fn aura_fall(g: &mut Game, m: PermId) -> Res {
             g.auras.remove(i);
             leave(g, a)?;
             if back == Some("always") || (back == Some("host_dies") && died) {
-                let (o, cd) = (owner(g, a), g.perm(a).cd.unwrap());
-                g.player_mut(o).hand.push(cd);
+                let (o, cd) = (g.perm(a).orig, g.perm(a).real_card());
+                if !g.perm(a).token {
+                    g.player_mut(o).hand.push(cd);
+                }
             } else {
                 to_zone_card(g, a, Zone::Gy);
             }
@@ -2645,7 +2717,7 @@ fn blink(g: &mut Game, _p: PlayerId, m: PermId) -> Res<Option<PermId>> {
     if x.token || x.cd.is_none() || !on(g, m, x.owner) {
         return Ok(None);
     }
-    let (cd, orig, cmd) = (x.cd.unwrap(), x.orig, x.is_cmd);
+    let (cd, orig, cmd) = (x.real_card(), x.orig, x.is_cmd);
     leave(g, m)?;
     let n = enter(g, orig, cd, Enter { orig: Some(orig), ..Enter::default() })?;
     g.perm_mut(n).is_cmd = cmd;

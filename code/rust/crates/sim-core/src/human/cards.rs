@@ -425,7 +425,8 @@ fn land_tapped(g: &Game, l: PermId, what: &str) -> Why {
 pub(super) fn loyalty(g: &Game, p: PlayerId, m: PermId, cost: i32) -> Why {
     // The Wandering Emperor: "As long as she entered this turn, you may activate her loyalty abilities any time you
     // could cast an instant" (a blinked one is a new object, so it counts again)
-    let any_time = &*g.perm(m).name == "The Wandering Emperor" && crate::impls::t6_thanos::entered_this_turn(g, m);
+    let any_time =
+        &*g.perm(m).ability_name(&g.db) == "The Wandering Emperor" && crate::impls::t6_thanos::entered_this_turn(g, m);
     if !any_time && let Some(why) = legal::sorcery_timing(g, p) {
         return Some(why.replace("do that", "activate a loyalty ability"));
     }
@@ -2332,6 +2333,14 @@ pub enum CastTarget {
 
 /// A tagless spell's creature target, chosen before paying its costs.
 pub fn cast_target(g: &Game, p: PlayerId, c: CardId) -> Res<CastTarget> {
+    // a token-copy spell: the person picks what it copies
+    if let Some(cands) = crate::impls::t6_copies::token_spell_targets(g, p, c) {
+        let prompt = format!("{}: a token copy of which permanent?", g.db.get(c).name);
+        return Ok(match pick_perm(g, p, "target", &prompt, &cands, Some("cancel"))? {
+            Some(t) => CastTarget::Picked(t),
+            None => CastTarget::Cancelled,
+        });
+    }
     let prompt = match &*g.db.get(c).name {
         "Take Up the Shield" => "Take Up the Shield: which creature gets a +1/+1 counter, lifelink and indestructible?",
         "Malakir Rebirth // Malakir Mire" => "Malakir Rebirth: which creature returns tapped when it dies this turn?",

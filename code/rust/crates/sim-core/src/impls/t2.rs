@@ -871,8 +871,8 @@ fn serenity(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         let xo = owner(g, x);
         apply_removal(g, Some(o), x, "exile", src_cd)?;
         let y = g.perm(x);
-        if !on(g, xo, x) && !y.token && y.cd.is_some_and(|cd| g.player(y.orig).exile.contains(&cd)) {
-            let (cd, q) = (y.cd.unwrap(), y.orig);
+        if !on(g, xo, x) && !y.token && y.phys.or(y.cd).is_some_and(|cd| g.player(y.orig).exile.contains(&cd)) {
+            let (cd, q) = (y.real_card(), y.orig);
             let entry = super::common::link_exiled(g, q, cd, src);
             let data = &mut g.perm_mut(src).data;
             match data.get_mut(DataKey::Serenity) {

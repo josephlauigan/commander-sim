@@ -326,7 +326,7 @@ pub fn check_state(g: &mut Game) -> Res {
 /// 704.5f: a creature with toughness 0 or less is put into its owner's graveyard, at every check (not only as it
 /// enters). `die(.., "sba")` ignores indestructible and regeneration. Cheap: the full `etgh` runs only for a creature
 /// whose stored toughness (base + counters + until-end-of-turn bonus) is below 6, since static effects shift it by
-/// a few points at most. Armies (amass) are skipped as on entering.
+/// a few points at most.
 fn sba_toughness(g: &mut Game) -> Res {
     for i in 0..g.players.len() {
         if !g.players[i].alive {
@@ -340,7 +340,6 @@ fn sba_toughness(g: &mut Game) -> Res {
                 let x = g.perm(m);
                 x.on_bf
                     && !x.phased
-                    && !x.army
                     && x.tgh + x.plus + x.eot_pt.1 < 6
                     && g.is_creature(m)
                     && crate::engine::values::etgh(g, m) <= 0

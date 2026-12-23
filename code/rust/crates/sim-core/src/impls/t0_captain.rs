@@ -637,7 +637,8 @@ fn shang_ten(g: &mut Game, src: Src, p: PlayerId) -> Res {
 /// the enchanted creature died: it returns under its owner's control (the same mark Kaya's Ghostform uses), and the
 /// Aura returns attached to it at the beginning of the next end step
 fn gift_dies(g: &mut Game, _p: PlayerId, a: PermId, host: PermId) -> Res {
-    let (Some(gift), Some(hc)) = (g.perm(a).cd, g.perm(host).cd) else { return Ok(()) };
+    let real = |m: PermId| g.perm(m).phys.or(g.perm(m).cd); // the cards that went to the graveyard
+    let (Some(gift), Some(hc)) = (real(a), real(host)) else { return Ok(()) };
     if g.perm(host).token {
         return Ok(());
     }
@@ -661,7 +662,7 @@ pub fn end_returns(g: &mut Game) -> Res {
             .iter()
             .filter(|q| q.alive)
             .flat_map(|q| q.perms.iter().copied())
-            .find(|&m| live(g, m) && g.perm(m).cd == Some(hc) && g.is_creature(m));
+            .find(|&m| live(g, m) && g.perm(m).phys.or(g.perm(m).cd) == Some(hc) && g.is_creature(m));
         let Some(host) = host else { continue };
         g.player_mut(o).gy.remove(i);
         g.attach_to = Some(host);

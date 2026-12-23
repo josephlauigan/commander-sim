@@ -372,7 +372,7 @@ fn gy_creatures(g: &Game, q: PlayerId) -> usize {
 fn controls_named(g: &Game, p: PlayerId, name: &str) -> bool {
     g.player(p).perms.iter().any(|&m| {
         let x = g.perm(m);
-        x.cd.is_some() && !x.phased && &*x.name == name
+        x.cd.is_some() && !x.phased && &*x.ability_name(&g.db) == name
     })
 }
 
@@ -486,7 +486,7 @@ fn stairwell_ai_pays(g: &mut Game, src: PermId, p: PlayerId, age: i64) -> Res<bo
     if !can_pay(g, p, n, &pips, false) {
         // altar mana from p's fresh Tombspawn (they die at this end step anyway)
         let toks: Vec<PermId> = tombspawn_of(g, src).into_iter().filter(|&m| g.perm(m).owner == p).collect();
-        let altar = |name: &str| common::outlets(g, p).into_iter().find(|&o| &*g.perm(o).name == name);
+        let altar = |name: &str| common::outlets(g, p).into_iter().find(|&o| &*g.perm(o).ability_name(&g.db) == name);
         let (phyrexian, ashnod) = (altar("Phyrexian Altar"), altar("Ashnod's Altar"));
         let Some((a, b)) = altar_plan(g, p, age, toks.len(), phyrexian.is_some(), ashnod.is_some()) else {
             return Ok(false);
@@ -657,7 +657,7 @@ fn stairwell_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     // would mill the library out under her (the AI sacrifices her first, and only an outlet can)
     if g.player(p).perms.iter().any(|&m| {
         let x = g.perm(m);
-        x.on_bf && !x.phased && &*x.name == "Liliana the Repentant"
+        x.on_bf && !x.phased && &*x.ability_name(&g.db) == "Liliana the Repentant"
     }) && common::outlets(g, p).is_empty()
     {
         return 0;
@@ -677,7 +677,7 @@ fn stairwell_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     let other_zombie = g.player(p).perms.iter().any(|&m| {
         g.is_creature(m)
             && !g.perm(m).phased
-            && &*g.perm(m).name != "Gravecrawler"
+            && &*g.perm(m).ability_name(&g.db) != "Gravecrawler"
             && crate::engine::values::has_type(g, m, "zombie")
     });
     if crawler && controls_named(g, p, "Phyrexian Altar") && dv >= 1.0 && !other_zombie {
@@ -817,8 +817,8 @@ fn monument_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     let cr: Vec<PermId> =
         g.player(p).perms.iter().copied().filter(|&m| !g.perm(m).phased && g.is_creature(m)).collect();
     let exp = cr.iter().filter(|&&m| mon_tier(g, p, m) <= 1).count();
-    let stair =
-        g.player(p).perms.iter().any(|&m| &*g.perm(m).name == STAIRWELL && stair_live(g, m)) && gy_creatures(g, p) >= 1;
+    let stair = g.player(p).perms.iter().any(|&m| &*g.perm(m).ability_name(&g.db) == STAIRWELL && stair_live(g, m))
+        && gy_creatures(g, p) >= 1;
     let engine = controls_named(g, p, "Ophiomancer") || stair;
     if !(engine || (cr.len() >= 2 && exp >= 1)) {
         return 0;
@@ -832,7 +832,7 @@ fn monument_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// opposing removal aims at a Monument whose controller holds Tombspawn of a live Stairwell (removing it kills the army)
 pub fn monument_threat(g: &Game, m: PermId) -> f64 {
     let x = g.perm(m);
-    if &*x.name != MONUMENT || !x.on_bf {
+    if &*x.ability_name(&g.db) != MONUMENT || !x.on_bf {
         return 0.0; // every other permanent: one name compare, no change
     }
     let p = x.owner;

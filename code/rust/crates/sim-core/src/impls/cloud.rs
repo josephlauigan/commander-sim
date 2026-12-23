@@ -538,9 +538,9 @@ pub(crate) fn yoshimaru_attach(
             // loose Swiftfoot Boots stay loose for Tymna's {1} equip (`pool::special_options` equips only unattached
             // Boots, and nothing pulls them back off a better-scoring creature) while she is a target other than `to`
             .filter(|&e| {
-                !(g.perm(e).name == "Swiftfoot Boots"
+                !(g.perm(e).ability_name(&g.db) == "Swiftfoot Boots"
                     && g.perm(e).attached.is_none_or(|t| !live(g, t))
-                    && cands.iter().any(|&c| c != to && g.perm(c).name == "Tymna the Weaver"))
+                    && cands.iter().any(|&c| c != to && g.perm(c).ability_name(&g.db) == "Tymna the Weaver"))
             })
             .filter_map(|e| {
                 let v = value(g, p, e, to);

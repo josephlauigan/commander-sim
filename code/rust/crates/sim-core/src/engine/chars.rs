@@ -153,7 +153,8 @@ pub const NONCREATURE_TYPES: [&str; 9] =
 pub fn subtypes(g: &Game, m: PermId) -> Vec<Sym> {
     let x = g.perm(m);
     if let Some(s) = x.exc.only_subtype {
-        return vec![s]; // a copy that has only this creature type (Preston's Illusions)
+        // a copy that has only this creature type (Preston's Illusions), and what a later copy adds to it
+        return std::iter::once(s).chain(x.exc.added_subtypes().filter(|&t| t != s)).collect();
     }
     let Some(c) = x.cd else { return x.ttypes.clone() };
     if x.data.truthy(DataKey::LandFace) {

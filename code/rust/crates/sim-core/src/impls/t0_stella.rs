@@ -1059,7 +1059,9 @@ fn mirror_copy(g: &mut Game, p: PlayerId, c: CardId) -> Option<crate::state::Cop
         }
         let (t, v) = crate::impls::t6_copies::best_creature_copy_perm(g, p)?;
         // (the AI never takes a second copy of its own legend: the legend rule would cost it the Mirror or the legend)
-        if crate::impls::t6_copies::legend_dup(g, p, t, &Default::default()) || (epow(g, t) < 3 && v < 5.0) {
+        if crate::impls::t6_copies::legend_dup(g, p, t, &Default::default())
+            || (crate::impls::t6_copies::copied_power(g, t) < 3 && v < 5.0)
+        {
             return None;
         }
         t
@@ -1075,21 +1077,41 @@ pub fn mirror_revert(g: &mut Game) {
     for i in 0..g.perms.len() {
         let m = PermId(i as u32);
         let Some(back) = g.perm(m).exc.revert_to else { continue };
-        g.perm_mut(m).exc = Default::default();
+        let ended = std::mem::take(&mut g.perm_mut(m).exc);
+        let under = g.perm_mut(m).under.take();
         if !g.perm(m).on_bf {
             continue;
         }
-        // what a copy of a token put on the permanent goes with the copy
-        if g.perm(m).cd.is_some_and(|c| crate::impls::t6_copies::is_blank(g, c)) {
-            let x = g.perm_mut(m);
+        // what the copy put on the permanent goes with the copy: the added creature types, a face's marks
+        let blank = g.perm(m).cd.is_some_and(|c| crate::impls::t6_copies::is_blank(g, c));
+        let x = g.perm_mut(m);
+        if blank {
             x.ttypes.clear();
             x.army = false;
             for k in crate::engine::zones::COPIABLE_TOKEN_DATA {
                 x.data.remove(k);
             }
         }
+        x.ttypes.retain(|&t| ended.only_subtype != Some(t) && ended.added_subtypes().all(|a| a != t));
+        for k in [DataKey::Flipped, DataKey::Reflection, DataKey::NotCreature, DataKey::LandFace] {
+            x.data.remove(k);
+        }
+        if ended.vanishing > 0 {
+            x.data.remove(DataKey::Vanish);
+        }
+        if ended.back {
+            x.data.remove(DataKey::Anim); // (Zilortha, Invasion of Ikoria's back face)
+        }
         crate::impls::alela::set_face(g, m, back);
         g.perm_mut(m).sick = false;
+        // an earlier, lasting copy effect's exceptions stay (Copy Artifact as a copy of Cursed Mirror)
+        if let Some(e) = under {
+            let x = g.perm_mut(m);
+            crate::engine::zones::stamp_exc(x, e);
+            if let Some(n) = e.name {
+                g.perm_mut(m).name = crate::sym::intern(&g.db.get(n).name);
+            }
+        }
     }
 }
 

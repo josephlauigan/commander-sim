@@ -290,7 +290,7 @@ pub fn zombies(g: &Game, p: PlayerId) -> usize {
 }
 
 fn repentant_out(g: &Game, p: PlayerId) -> bool {
-    g.player(p).perms.iter().any(|&m| live(g, m) && *g.perm(m).name == *LILI)
+    g.player(p).perms.iter().any(|&m| live(g, m) && *g.perm(m).ability_name(&g.db) == *LILI)
 }
 
 fn ult_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {

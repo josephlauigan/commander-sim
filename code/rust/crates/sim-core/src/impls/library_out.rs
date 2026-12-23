@@ -21,7 +21,7 @@ const PLAN_WORK: u64 = 4_000;
 
 fn named_live(g: &Game, m: PermId, name: &str) -> bool {
     let x = g.perm(m);
-    x.on_bf && !x.phased && !x.neutered && &*x.name == name
+    x.on_bf && !x.phased && !x.neutered && &*x.ability_name(&g.db) == name
 }
 fn doom_usable(g: &Game, p: PlayerId, m: PermId) -> bool {
     named_live(g, m, DOOM) && !g.perm(m).tapped && !crate::cardcode::ability_locked(g, m, p) && !stopped(g, DOOM)

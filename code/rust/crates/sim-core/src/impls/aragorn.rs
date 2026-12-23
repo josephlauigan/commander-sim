@@ -165,7 +165,7 @@ fn targetable(g: &Game, m: PermId, p: PlayerId) -> bool {
 // ------------------------------------------------------------------ the AI's value of Aragorn's triggers
 /// p's Aragorn on the battlefield (not phased out)
 pub fn aragorn_out(g: &Game, p: PlayerId) -> bool {
-    g.player(p).perms.iter().any(|&m| live(g, m) && &*g.perm(m).name == ARAGORN)
+    g.player(p).perms.iter().any(|&m| live(g, m) && &*g.perm(m).ability_name(&g.db) == ARAGORN)
 }
 
 /// the damage Aragorn's red trigger deals for spell c (0 for a spell with no red, or with no Aragorn out): 3 per

@@ -21,8 +21,8 @@ use crate::engine::stack::{ability_window, ability_window_card, counter_window, 
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{epow, etgh, has_type, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{
-    Enter, Tokens, die, discard_cards, draw, edict, enter, enter_token_copy_with, exile_perm, make_artifact_tokens,
-    make_tokens, max_by, min_by, searchable,
+    Enter, Tokens, die, discard_cards, draw, edict, enter, exile_perm, make_artifact_tokens, make_tokens, max_by,
+    min_by, searchable,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Assign, Call, Event, Opt, Registry, Sacrificed, Src};
@@ -522,7 +522,8 @@ static GRIST: [WalkerAb; 3] = [
 /// chapter I Goblin (Treasure on attack), II rummage two, III flips into Reflection (copy a nonlegendary creature each
 /// turn; Kiki combos in combos)
 fn fable(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
-    if m != src {
+    if m != src || g.perm(src).data.truthy(DataKey::Reflection) {
+        // (a copy of Reflection of Kiki-Jiki enters as that face: no Saga, no lore counter)
         return Ok(());
     }
     let mut d = PermData::default();
@@ -564,6 +565,9 @@ fn fable_lore(g: &mut Game, src: Src, p: PlayerId) -> Res {
             discard_cards(g, p, &worst)?;
             draw(g, p, worst.len() as u32, false)?;
         }
+    } else if lore >= 3 && !g.perm(src).can_transform() {
+        // chapter III exiles it, to return transformed: a copy stays in exile
+        crate::engine::zones::exile_perm(g, src)?;
     } else if lore >= 3 {
         let turns = g.player(p).turns as i64;
         let mut d = PermData::default();
@@ -1011,7 +1015,7 @@ fn embercleave(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 
 /// a hasty token copy of the equipped creature at the start of each combat
 fn helm(g: &mut Game, src: Src, p: PlayerId) -> Res<Vec<PermId>> {
-    let host = |g: &Game| g.perm(src).attached.filter(|&a| controls(g, p, a) && g.perm(a).cd.is_some());
+    let host = |g: &Game| g.perm(src).attached.filter(|&a| controls(g, p, a));
     if g.perm(src).owner != p {
         return Ok(vec![]);
     }
@@ -1027,11 +1031,13 @@ fn helm(g: &mut Game, src: Src, p: PlayerId) -> Res<Vec<PermId>> {
     let name = g.perm(a).name; // the copy can make the legend rule remove the equipped original
     // the token is a copy except it isn't legendary
     let exc = CopyExc { not_legendary: true, ..CopyExc::default() };
-    let Some(t) = enter_token_copy_with(g, p, g.perm(a).cd.unwrap(), Some(exc))? else { return Ok(vec![]) };
-    g.perm_mut(t).sick = false;
+    let made = crate::engine::zones::token_copy_with(g, p, a, &[], exc)?;
     crate::glog!(g, "    Helm of the Host copies {name}");
+    for &t in &made {
+        g.perm_mut(t).sick = false;
+    }
     // a token that entered tapped (Blind Obedience, Spider-Woman) has haste but can't attack
-    Ok(if g.perm(t).tapped { vec![] } else { vec![t] })
+    Ok(made.into_iter().filter(|&t| g.perm(t).on_bf && !g.perm(t).tapped).collect())
 }
 
 /// fetches an Equipment

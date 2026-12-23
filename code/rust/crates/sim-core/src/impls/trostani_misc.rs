@@ -38,7 +38,7 @@ fn live(g: &Game, m: PermId) -> bool {
 
 /// does p control a permanent called `name` (phased in)?
 fn controls(g: &Game, p: PlayerId, name: &str) -> bool {
-    g.player(p).perms.iter().any(|&m| live(g, m) && g.perm(m).name == name)
+    g.player(p).perms.iter().any(|&m| live(g, m) && g.perm(m).ability_name(&g.db) == name)
 }
 
 fn ability(utility: f64, label: String, src: PermId, f: crate::hooks::AbilityFn, arg: i64) -> Opt {
@@ -233,7 +233,10 @@ fn holds_for_upkeep_win(g: &Game, p: PlayerId) -> bool {
     UPKEEP_WINS.iter().any(|&(name, line)| {
         life >= line
             && life - 50 < line
-            && g.player(p).perms.iter().any(|&m| live(g, m) && !g.perm(m).neutered && g.perm(m).name == name)
+            && g.player(p)
+                .perms
+                .iter()
+                .any(|&m| live(g, m) && !g.perm(m).neutered && g.perm(m).ability_name(&g.db) == name)
     })
 }
 
@@ -388,9 +391,15 @@ pub fn retreat_counters(g: &Game, p: PlayerId) -> bool {
         .iter()
         .filter(|&&m| live(g, m) && g.is_creature(m) && !crate::engine::values::has_type(g, m, "hydra"))
         .count() as f64;
-    let scourges =
-        g.player(p).perms.iter().filter(|&&m| live(g, m) && g.perm(m).name == "Wildwood Scourge").count() as f64;
-    let hydras = g.player(p).perms.iter().filter(|&&m| live(g, m) && g.perm(m).name == "Kalonian Hydra").count() as f64;
+    let scourges = g
+        .player(p)
+        .perms
+        .iter()
+        .filter(|&&m| live(g, m) && g.perm(m).ability_name(&g.db) == "Wildwood Scourge")
+        .count() as f64;
+    let hydras =
+        g.player(p).perms.iter().filter(|&&m| live(g, m) && g.perm(m).ability_name(&g.db) == "Kalonian Hydra").count()
+            as f64;
     let grown = scourges * (non_hydra - 1.0).max(0.0) + hydras;
     let counters = mult * (creatures + grown);
     let tokens = repl::tokens(g, p, 1) as f64;

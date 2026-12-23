@@ -18,22 +18,20 @@
 //! - **Phyrexian Metamorph** ({3}{U/P} artifact creature): "You may have this creature enter as a copy of any artifact or
 //!   creature on the battlefield, except it's an artifact in addition to its other types." A replacement effect
 //!   (`enter_copy`). A person may copy any artifact or creature on the battlefield (tokens, commanders and their own
-//!   legends included) or decline, and then it enters as a 0/0 and dies. The AI copies the one worth most (`pval`). The
+//!   legends included) or decline, and then it enters as a 0/0 and dies. The AI copies and casts as for any clone
+//!   (`t6_copies::clone_copy`, `clone_prio`). The
 //!   {U/P} is paid with {U} or 2 life by the cast (`engine::mana`, `human::legal::phyrexian_ways`).
 
 use crate::ai::reanimate::bval;
-use crate::cards::{CardDb, Colors, Types};
+use crate::cards::{CardDb, Colors};
 use crate::engine::tutors::card_worth;
-use crate::engine::values::pval;
 use crate::engine::zones::{Enter, Tokens, enter_together, make_tokens, max_by};
 use crate::flow::Res;
 use crate::hooks::Registry;
-use crate::ids::{CardId, PermId, PlayerId};
+use crate::ids::{CardId, PlayerId};
 use crate::impls::partials::remove_card;
-use crate::impls::t6_copies::{Kind, copy_of_perm, copy_targets, legend_dup, may_copy};
 use crate::state::{CopyExc, CopyOf, Ctx, DataKey, Game, Val};
 use crate::sym::Sym;
-use crate::tag::Tag;
 
 pub const EXHUME: &str = "Exhume";
 pub const CORNERED: &str = "Cornered by Black Mages";
@@ -172,32 +170,15 @@ fn impulse_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym
 }
 
 // ================================================================== Phyrexian Metamorph
-/// the permanents a Metamorph may copy: any artifact or creature on the battlefield (`t6_copies::copy_targets`)
-fn metamorph_options(g: &Game) -> Vec<PermId> {
-    copy_targets(g, Kind::ArtOrCreature)
-}
-
 /// "You may have this creature enter as a copy of any artifact or creature on the battlefield, except it's an artifact in
 /// addition to its other types." Declining (or nothing to copy) is a 0/0 Metamorph as itself: it dies as it enters.
 fn metamorph_copy(g: &mut Game, p: PlayerId, c: CardId) -> Option<CopyOf> {
-    let own = CopyExc { add_types: Types::ARTIFACT, ..CopyExc::default() };
-    let cands = metamorph_options(g);
-    // the AI: the one worth most (`pval`; nothing for a second copy of its own legend beyond the enters effect), never an
-    // unentered Clone card
-    let value = |x: PermId| {
-        if legend_dup(g, p, x, &own) { 0.0 } else { pval(g, x) }
-    };
-    let cands: Vec<PermId> = if crate::human::is_human(g, p) {
-        cands
-    } else {
-        cands.into_iter().filter(|&x| !g.perm(x).cd.is_some_and(|c| g.db.get(c).tag(Tag::Clone))).collect()
-    };
-    let Some(t) = may_copy(g, p, METAMORPH, &cands, &value, f64::NEG_INFINITY) else {
+    let copy = crate::impls::t6_copies::clone_copy(g, p, c);
+    if copy.is_none() {
         crate::glog!(g, "    Phyrexian Metamorph enters as itself, a 0/0");
         return Some(CopyOf { cd: c, exc: CopyExc { pt: Some((0, 0)), ..CopyExc::default() }, of: None });
-    };
-    crate::glog!(g, "    Phyrexian Metamorph enters as a copy of {}", g.perm(t).name);
-    copy_of_perm(g, t, own)
+    }
+    copy
 }
 
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
@@ -206,6 +187,8 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.prio = Some(exhume_prio);
     r.card(db, CORNERED)?.resolve = Some(cornered_resolve);
     r.card(db, IMPULSE)?.resolve = Some(impulse_resolve);
-    r.card(db, METAMORPH)?.enter_copy = Some(metamorph_copy);
+    let c = r.card(db, METAMORPH)?;
+    c.enter_copy = Some(metamorph_copy);
+    c.prio = Some(crate::impls::t6_copies::clone_prio); // only with something worth copying out
     Ok(())
 }

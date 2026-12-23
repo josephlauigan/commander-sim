@@ -189,7 +189,7 @@ pub fn apply_removal(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind: &st
         return Ok(()); // --- card-models-2: a Phantasmal Image that became the target is sacrificed
     }
     if (kind == "destroy" || kind.starts_with("dmg")) && indestructible(g, m) {
-        if g.perm(m).name == "Smaug the Impenetrable"
+        if g.perm(m).ability_name(&g.db) == "Smaug the Impenetrable"
             && let Some(n) = dmg_amount(kind, "dmg")
             && !repl::no_damage(g, m)
             && !repl::tajic_prevents(g, m)
@@ -535,7 +535,7 @@ pub fn wipe_victim(
     // the engine one at a time: with q's Monument among them, it goes last, or its statics would be off for the creatures after it
     let mut order = g.player(q).perms.clone();
     if mon_q {
-        order.sort_by_key(|&m| &*g.perm(m).name == crate::impls::marchesa::MONUMENT); // stable: false first
+        order.sort_by_key(|&m| &*g.perm(m).ability_name(&g.db) == crate::impls::marchesa::MONUMENT); // stable: false first
     }
     for m in order {
         if !g.perm(m).on_bf {

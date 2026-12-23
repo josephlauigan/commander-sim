@@ -104,7 +104,7 @@ fn aclazotz_bat(g: &mut Game, src: Src, q: PlayerId, c: crate::ids::CardId) -> R
 /// when Aclazotz dies, it returns to the battlefield tapped and transformed under its owner's control: the Temple of
 /// the Dead, a land
 fn aclazotz_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
-    if m != src || land_face(g, m) || g.perm(m).token {
+    if m != src || land_face(g, m) || g.perm(m).token || !g.perm(m).can_transform() {
         return Ok(());
     }
     let (Some(cd), o) = (g.perm(m).cd, g.perm(m).orig) else { return Ok(()) };
@@ -118,9 +118,6 @@ fn aclazotz_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
     }
     let l = g.add_land_entering(o, cd, true);
     crate::cardcode::land_etb(g, o, l)?; // the land face (`cardcode::land_etb`: a modal card entering as a land)
-    let st = g.turn_stamp();
-    g.entered.retain(|e| e.0 == st);
-    g.entered.push((st, l)); // under its owner's control since now: summoning sick if it transforms this turn
     crate::glog!(g, "    {} returns transformed: Temple of the Dead", g.db.get(cd).name);
     crate::engine::turn::land_arrives(g, o, l, cd)
 }
@@ -135,6 +132,9 @@ fn temple_problem(g: &Game, p: PlayerId, l: PermId) -> Option<String> {
     let x = g.perm(l);
     if !x.on_bf || x.owner != p || !land_face(g, l) {
         return Some("It is not the Temple of the Dead.".into());
+    }
+    if !x.can_transform() {
+        return Some("A copy has no other face to transform to.".into());
     }
     if let Some(why) = crate::human::legal::sorcery_timing(g, p) {
         return Some(why);

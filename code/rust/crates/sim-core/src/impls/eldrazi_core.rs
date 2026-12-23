@@ -98,7 +98,7 @@ pub fn dauthi_exiles(g: &Game, owner: PlayerId) -> bool {
     g.opps(owner).any(|q| {
         g.player(q).perms.iter().any(|&m| {
             let x = g.perm(m);
-            x.on_bf && !x.phased && !x.neutered && x.name == "Dauthi Voidwalker"
+            x.on_bf && !x.phased && !x.neutered && x.ability_name(&g.db) == "Dauthi Voidwalker"
         })
     })
 }

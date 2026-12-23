@@ -197,27 +197,30 @@ fn is_source_doubler(x: &crate::state::Perm) -> bool {
 /// whether it was legendary or an artifact (it is read after it is gone, with the Ring-bearer's legend). Nothing is
 /// written without one of them.
 fn note_copier_leaving(g: &mut Game, m: PermId) {
-    let copier = |x: &crate::state::Perm| {
-        !x.phased && !x.neutered && matches!(x.name, "Gandalf the White" | "Teysa Karlov" | "Drivnod, Carnage Dominus")
+    let copier = |g: &Game, m: PermId| {
+        let x = g.perm(m);
+        !x.phased
+            && !x.neutered
+            && matches!(x.ability_name(&g.db), "Gandalf the White" | "Teysa Karlov" | "Drivnod, Carnage Dominus")
     };
     let batch = g.cur_batch.unwrap_or(0);
     // (a copier is card code, so it is in `g.hooks` while it is on the battlefield)
     let gandalf_live = g.hooks.iter().any(|&h| {
         let x = g.perm(h);
-        x.on_bf && !x.phased && !x.neutered && x.name == "Gandalf the White"
+        x.on_bf && !x.phased && !x.neutered && x.ability_name(&g.db) == "Gandalf the White"
     });
     let left_with = g.cur_batch.is_some()
         && g.left_copiers
             .iter()
             .any(|&v| matches!(g.perm(v).data.get(DataKey::LkiCopier), Some(Val::Int(b)) if *b as u32 == batch));
-    if !gandalf_live && !left_with && !copier(g.perm(m)) {
+    if !gandalf_live && !left_with && !copier(g, m) {
         return;
     }
     if gandalf_live || left_with {
         let leg_art = crate::impls::legends::legendary(g, m) || crate::engine::values::is_artifact_perm(g, m);
         g.perm_mut(m).data.set(DataKey::LkiLegArt, Val::Bool(leg_art));
     }
-    if copier(g.perm(m)) && g.player(g.perm(m).owner).alive {
+    if copier(g, m) && g.player(g.perm(m).owner).alive {
         g.perm_mut(m).data.set(DataKey::LkiCopier, Val::Int(batch as i64));
         g.left_copiers.push(m);
     }
@@ -1542,7 +1545,7 @@ pub fn camera_ready(g: &Game, p: PlayerId) -> bool {
             && !x.phased
             && !x.tapped
             && !x.neutered
-            && &*x.name == "Peter Parker's Camera"
+            && &*x.ability_name(&g.db) == "Peter Parker's Camera"
             && x.data.int(crate::state::DataKey::Counters) > 0
     })
 }
@@ -1639,6 +1642,7 @@ pub fn ability_window(
     {
         return Ok(false);
     }
+    targeted(g, target)?;
     if g.over || !abilities_answered(g, Some(p)) {
         return Ok(true);
     }
@@ -1648,6 +1652,15 @@ pub fn ability_window(
     let it =
         new_item(g, p, card, Ctx { source: src, target, ..Ctx::default() }, "ability", imp, StackKind::Ability, full);
     stack_window(g, p, it)
+}
+
+/// an ability's target is committed as it goes on the stack: "whenever this becomes the target of a spell or ability"
+/// (Phantasmal Image's sacrifice) triggers here
+fn targeted(g: &mut Game, target: Option<PermId>) -> Res {
+    if let Some(m) = target {
+        crate::impls::t6_copies::image_targeted(g, m)?;
+    }
+    Ok(())
 }
 
 /// --- card-models-2: how an ability put on the stack by `ability_window_ex` left it
@@ -1681,6 +1694,7 @@ pub fn ability_window_ex(
     {
         return Ok(AbilityRes { resolves: false, target, copies: 0 });
     }
+    targeted(g, target)?;
     if g.over || !abilities_answered(g, Some(p)) {
         return Ok(AbilityRes { resolves: true, target, copies: 0 });
     }
@@ -1706,6 +1720,7 @@ pub fn ability_window_card(
     target: Option<PermId>,
 ) -> Res<bool> {
     crate::t6stats::flow_source(g, p, Some(cd)); // --- ai-flow
+    targeted(g, target)?;
     if g.over || !abilities_answered(g, Some(p)) {
         return Ok(true);
     }
@@ -1747,7 +1762,7 @@ pub fn rings_of(g: &Game, p: PlayerId) -> Vec<PermId> {
         .copied()
         .filter(|&m| {
             let x = g.perm(m);
-            x.on_bf && !x.phased && !x.neutered && &*x.name == "Rings of Brighthearth"
+            x.on_bf && !x.phased && !x.neutered && &*x.ability_name(&g.db) == "Rings of Brighthearth"
         })
         .collect()
 }
@@ -1866,6 +1881,7 @@ pub fn ability_window_card_ex(
 ) -> Res<AbilityRes> {
     let target = ctx.target;
     crate::t6stats::flow_source(g, p, Some(cd));
+    targeted(g, target)?;
     if g.over || !abilities_answered(g, Some(p)) {
         return Ok(AbilityRes { resolves: true, target, copies: 0 });
     }
@@ -1918,9 +1934,6 @@ pub fn equip_to(g: &mut Game, p: PlayerId, e: PermId, m: PermId, n: u32) -> Res<
         return Ok(false);
     }
     crate::impls::cloud::note_equip(g, p); // Forge Anew: the first equip of the turn is spent
-    if crate::impls::t6_copies::image_targeted(g, m)? && !g.perm(m).on_bf {
-        return Ok(true); // --- card-models-2: a Phantasmal Image targeted by the equip
-    }
     equip_ability(g, p, e, m)?;
     Ok(true)
 }

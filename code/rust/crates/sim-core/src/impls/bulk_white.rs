@@ -1553,7 +1553,7 @@ fn balan_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         return Ok(false);
     }
     pay(g, p, 1, "W", false)?;
-    if ability_window(g, p, Some(src), "attach all Equipment", Some(5.0), Some(src))? && live(g, src) {
+    if ability_window(g, p, Some(src), "attach all Equipment", Some(5.0), None)? && live(g, src) {
         for e in balan_pull(g, p, src) {
             super::cloud::attach(g, e, src);
         }

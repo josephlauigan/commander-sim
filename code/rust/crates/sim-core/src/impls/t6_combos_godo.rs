@@ -368,8 +368,17 @@ pub(crate) fn cast_mirror(g: &mut Game, p: PlayerId) -> Res<bool> {
         g.player_mut(p).gy.push(c);
         return Ok(false);
     }
-    enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
-    Ok(bf(g, p, GODO).is_some())
+    let godo = bf(g, p, GODO);
+    let prev = std::mem::replace(&mut g.cast_target, godo); // what `t0_stella::mirror_copy` copies
+    let r = enter(g, p, c, Enter { was_cast: true, ..Enter::default() });
+    g.cast_target = prev;
+    r?;
+    // a person may have copied something else, or declined: then this is not the line's Mirror
+    let other = g.player(p).perms.iter().any(|&m| {
+        let x = g.perm(m);
+        (x.phys == Some(c) || x.cd == Some(c)) && &*x.name != GODO
+    });
+    Ok(!other && bf(g, p, GODO).is_some())
 }
 
 /// the Mirror (or the Steel that is a Mirror): the source of the copy's enter trigger

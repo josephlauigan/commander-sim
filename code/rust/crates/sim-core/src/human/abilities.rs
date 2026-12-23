@@ -369,7 +369,7 @@ fn basalt_rings(g: &Game, p: PlayerId) -> Option<(PermId, PermId)> {
     let find = |n: &str| {
         g.player(p).perms.iter().copied().find(|&m| {
             let x = g.perm(m);
-            x.on_bf && !x.phased && !x.neutered && &*x.name == n
+            x.on_bf && !x.phased && !x.neutered && &*x.ability_name(&g.db) == n
         })
     };
     Some((find("Basalt Monolith")?, find("Rings of Brighthearth")?))

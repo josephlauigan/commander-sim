@@ -202,7 +202,8 @@ const ENDURANCE: &str = "Endurance";
 /// wants a longer library to refill), else the opponent with the biggest graveyard of at least four cards (it
 /// shuts off their recursion and delve); None otherwise
 pub fn endurance_target(g: &Game, p: PlayerId) -> Option<PlayerId> {
-    let mastermind = g.player(p).perms.iter().any(|&m| g.perm(m).on_bf && &*g.perm(m).name == "Faerie Mastermind");
+    let mastermind =
+        g.player(p).perms.iter().any(|&m| g.perm(m).on_bf && &*g.perm(m).ability_name(&g.db) == "Faerie Mastermind");
     if mastermind && !g.player(p).gy.is_empty() {
         return Some(p);
     }
@@ -315,7 +316,7 @@ fn vitality_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
     if m != src || returned_enchantment(g, m) {
         return Ok(());
     }
-    let (Some(cd), owner) = (g.perm(m).cd, g.perm(m).orig) else { return Ok(()) };
+    let (Some(cd), owner) = (g.perm(m).phys.or(g.perm(m).cd), g.perm(m).orig) else { return Ok(()) };
     if !g.player(owner).gy.contains(&cd) {
         return Ok(()); // exiled or otherwise gone
     }
@@ -713,7 +714,13 @@ fn rites_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 /// window, so it transforms at its own place among the end-step triggers
 fn rites_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let o = crate::engine::hooks::trigger_controller(g, src); // whoever controlled it as it triggered (CR 603.3a)
-    let due = |g: &Game| g.perm(src).on_bf && !g.perm(src).phased && p == o && creatures_of_count(g, o) >= 4;
+    let due = |g: &Game| {
+        g.perm(src).on_bf
+            && !g.perm(src).phased
+            && g.perm(src).can_transform()
+            && p == o
+            && creatures_of_count(g, o) >= 4
+    };
     if !due(g) || !trigger_window(g, o, Some(src), "transform into Itlimoc, Cradle of the Sun", None)? || !due(g) {
         return Ok(());
     }
@@ -721,6 +728,7 @@ fn rites_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let (cd, tapped, now) = (g.perm(src).cd.expect("Growing Rites is a card"), g.perm(src).tapped, g.perm(src).owner);
     crate::engine::zones::leave(g, src)?;
     let l = g.add_land(now, cd, tapped);
+    g.entered.retain(|e| e.1 != l); // it transforms: nothing entered
     crate::cardcode::land_etb(g, now, l)?; // the land face: Itlimoc is a land, not the enchantment
     crate::glog!(g, "    Growing Rites of Itlimoc transforms into Itlimoc, Cradle of the Sun");
     Ok(())

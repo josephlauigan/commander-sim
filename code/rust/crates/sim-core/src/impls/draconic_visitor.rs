@@ -11,7 +11,7 @@ pub const GANAX: &str = "Ganax, Astral Hunter";
 fn named(g: &Game, p: PlayerId, name: &str) -> bool {
     g.player(p).perms.iter().any(|&m| {
         let x = g.perm(m);
-        x.on_bf && !x.phased && !x.neutered && x.name == name
+        x.on_bf && !x.phased && !x.neutered && x.ability_name(&g.db) == name
     })
 }
 pub fn active(g: &Game, p: PlayerId) -> bool {

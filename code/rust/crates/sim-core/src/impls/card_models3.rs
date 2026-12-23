@@ -155,10 +155,11 @@ pub fn battle_damage(g: &mut Game, p: PlayerId, a: PermId, w: PermId, dmg: i32) 
 fn battle_defeated(g: &mut Game, p: PlayerId, w: PermId) -> Res {
     let Some(c) = g.perm(w).cd else { return Ok(()) };
     let o = g.perm(w).orig;
+    let double_faced = g.perm(w).can_transform(); // a copy is exiled and has no back face to cast
     crate::engine::zones::leave(g, w)?;
     crate::engine::zones::to_zone_card(g, w, crate::engine::zones::Zone::Exile);
     crate::glog!(g, "    {} is defeated", g.db.get(c).name);
-    if &*g.db.get(c).name == super::t6_green2::IKORIA && o == p {
+    if &*g.db.get(c).name == super::t6_green2::IKORIA && o == p && double_faced {
         zilortha_cast(g, p, c)?;
     }
     Ok(())
@@ -477,6 +478,8 @@ fn spell_target_perms(ctx: &Ctx) -> Vec<PermId> {
 pub fn spell_targeted(g: &mut Game, ctx: &Ctx) -> Res {
     let rp = g.db.id(ROTPRIEST);
     for m in spell_target_perms(ctx) {
+        // a Phantasmal Image (or a copy of one) that becomes the target of a spell is sacrificed
+        crate::impls::t6_copies::image_targeted(g, m)?;
         // Goldspan Dragon: "Whenever ... becomes the target of a spell, create a Treasure token." (any player's spell)
         crate::impls::rules::goldspan_targeted(g, m)?;
         let Some(rp) = rp else { continue };

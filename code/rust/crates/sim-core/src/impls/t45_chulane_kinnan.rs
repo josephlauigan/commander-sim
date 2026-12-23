@@ -364,7 +364,7 @@ fn nezahal_dodge(g: &mut Game, p: PlayerId, m: PermId, kind: Sym) -> Res<bool> {
     if !ability_window(g, p, Some(m), "Nezahal exiles itself", Some(5.0), None)? || !live(g, m) {
         return Ok(false);
     }
-    let (cd, orig) = (g.perm(m).cd, g.perm(m).orig);
+    let (cd, orig) = (g.perm(m).phys.or(g.perm(m).cd), g.perm(m).orig);
     exile_perm(g, m)?;
     if let Some(cd) = cd
         && g.player(orig).exile.contains(&cd)

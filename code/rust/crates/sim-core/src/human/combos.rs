@@ -272,12 +272,12 @@ fn yawg_loop(g: &mut Game, p: PlayerId) -> Res<Why> {
             why = "your library is down to 1 card".into();
             break;
         }
-        let (cd, y_counter) = (g.perm(x).cd, g.perm(y).plus > 0);
+        let (cd, y_counter) = (g.perm(x).phys.or(g.perm(x).cd), g.perm(y).plus > 0);
         life::lose_life(g, p, 1, Some(p), "other", None)?;
         zones::die(g, x, "sac")?; // undying brings it back with a +1/+1 counter, before the counter below lands
         let back = g.player(p).perms.iter().rev().copied().find(|&m| {
             let z = g.perm(m);
-            z.on_bf && z.cd == cd && z.plus > 0 && m != y
+            z.on_bf && z.phys.or(z.cd) == cd && z.plus > 0 && m != y
         });
         let Some(nx) = back else {
             why = format!("{} did not come back", g.perm(x).name);

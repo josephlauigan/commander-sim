@@ -44,6 +44,9 @@ pub fn cecil_deals(g: &mut Game, m: PermId, dmg: i32) -> Res {
     if g.perm(m).on_bf && g.player(p).life <= g.player(p).start_life / 2 {
         let x = g.perm_mut(m);
         x.tapped = false;
+        if !x.can_transform() {
+            return Ok(()); // a copy untaps, and has no other face
+        }
         x.data.set(DataKey::Flipped, Val::Bool(true));
         x.pow = 4;
         x.tgh = 4;

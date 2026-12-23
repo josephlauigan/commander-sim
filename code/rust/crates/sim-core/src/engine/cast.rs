@@ -473,9 +473,9 @@ pub fn on_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
                 amass(g, q, 1)?;
             }
         }
-        if has(g, q, Tag::Rhystic) {
-            let src = find(g, q, Tag::Rhystic)[0];
-            if crate::engine::stack::may_window(g, q, Some(src), "draw unless they pay {1}", None)? {
+        // each Rhystic Study (a copy of one too) has its own trigger and its own pay decision
+        for src in find(g, q, Tag::Rhystic) {
+            if !g.over && crate::engine::stack::may_window(g, q, Some(src), "draw unless they pay {1}", None)? {
                 // --- ai-flow: the tax decision, counted (stats only)
                 let unpaid = cardcode::rhystic_unpaid(g, p)?;
                 crate::t6stats::flow_tax(g, q, "Rhystic Study", !unpaid);

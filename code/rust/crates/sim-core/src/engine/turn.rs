@@ -489,9 +489,7 @@ pub fn enter_token_land_copy(g: &mut Game, p: PlayerId, cd: CardId, exc: crate::
         (x.pow, x.tgh) = (pw, th);
     }
     x.fly |= exc.fly;
-    if let Some(s) = exc.add_subtype.or(exc.only_subtype) {
-        x.ttypes.push(s);
-    }
+    x.ttypes.extend(exc.only_subtype.into_iter().chain(exc.added_subtypes()));
     let creature = exc.add_types.has(Types::CREATURE);
     if creature {
         x.sick = !exc.haste; // a creature land is summoning sick: no attack, no {T} ability (its mana) until next turn
@@ -508,9 +506,6 @@ pub fn enter_token_land_copy(g: &mut Game, p: PlayerId, cd: CardId, exc: crate::
     g.resolving += 1;
     let r = (|| -> Res {
         cardcode::land_etb(g, p, l)?; // (Bojuka Bog ...)
-        let st = g.turn_stamp();
-        g.entered.retain(|e| e.0 == st);
-        g.entered.push((st, l));
         if creature {
             crate::engine::zones::creature_entered(g, p, l)?;
         }

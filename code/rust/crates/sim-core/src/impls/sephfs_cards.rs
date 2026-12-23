@@ -287,7 +287,7 @@ fn betrayal_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
     if x.owner == p || x.token || !g.is_creature(m) || !g.perm(src).on_bf {
         return Ok(());
     }
-    let (Some(c), o) = (x.cd, x.orig) else { return Ok(()) };
+    let (Some(c), o) = (x.phys.or(x.cd), x.orig) else { return Ok(()) };
     if !g.player(o).gy.contains(&c) {
         return Ok(()); // a commander in the command zone, or exiled
     }
@@ -336,7 +336,7 @@ fn slaver_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
         return Ok(());
     }
     g.perm_mut(m).data.set(DataKey::Slaver, Val::None);
-    let (Some(c), o) = (g.perm(m).cd, g.perm(m).orig) else { return Ok(()) };
+    let (Some(c), o) = (g.perm(m).phys.or(g.perm(m).cd), g.perm(m).orig) else { return Ok(()) };
     if let Some(n) = take_from_gy(g, p, c, o)? {
         crate::glog!(g, "    Dread Slaver returns {} under {}'s control", g.perm(n).name, g.player(p).name);
         stat(g, p, "sf_steals", 1);

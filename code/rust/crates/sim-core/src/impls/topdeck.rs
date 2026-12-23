@@ -239,7 +239,7 @@ fn top_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     draw(g, p, 1, false)?;
     if on(g) {
         leave(g, src)?;
-        if let Some(cd) = g.perm(src).cd {
+        if let Some(cd) = g.perm(src).phys.or(g.perm(src).cd) {
             g.player_mut(p).library.push(cd);
         }
     }

@@ -56,7 +56,7 @@ pub const EMBLEM: &str = "elspeth_ke";
 /// the wipe took first no longer counts as gone.
 pub fn leaving(g: &mut Game, m: PermId) {
     let Some(b) = g.cur_batch else {
-        if g.perm(m).name == VONDAM {
+        if g.perm(m).ability_name(&g.db) == VONDAM {
             let pow = epow(g, m);
             record(g, m, pow, 0);
         }
@@ -66,9 +66,9 @@ pub fn leaving(g: &mut Game, m: PermId) {
         .players
         .iter()
         .flat_map(|q| q.perms.iter().copied())
-        .filter(|&v| g.perm(v).name == VONDAM && g.perm(v).on_bf && !g.perm(v).phased)
+        .filter(|&v| g.perm(v).ability_name(&g.db) == VONDAM && g.perm(v).on_bf && !g.perm(v).phased)
         .collect();
-    if g.perm(m).name == VONDAM && !vs.contains(&m) {
+    if g.perm(m).ability_name(&g.db) == VONDAM && !vs.contains(&m) {
         vs.push(m); // he leaves phased out
     }
     for v in vs {
@@ -129,7 +129,7 @@ pub fn left_with(g: &mut Game, m: PermId, dying: Option<Sym>) -> Res {
         let x = g.perm(v);
         if x.on_bf
             || x.neutered // he had lost his abilities as he left
-            || x.name != VONDAM
+            || x.ability_name(&g.db) != VONDAM
             || v == m
             || last_known(g, v).is_none_or(|(_, vb)| vb != b)
             || !sees(g, v, m)
@@ -156,7 +156,7 @@ fn shrouded(g: &Game, t: PermId) -> bool {
         || equipped(g, t, Tag::Cloak)
         || g.player(g.perm(t).owner).perms.iter().any(|&e| {
             let y = g.perm(e);
-            y.attached == Some(t) && !y.neutered && y.name == "Lightning Greaves"
+            y.attached == Some(t) && !y.neutered && y.ability_name(&g.db) == "Lightning Greaves"
         })
 }
 

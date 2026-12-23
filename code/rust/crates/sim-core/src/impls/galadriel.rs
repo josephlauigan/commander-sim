@@ -1363,7 +1363,7 @@ fn interlude_exile(g: &mut Game, p: PlayerId, ms: &[PermId]) -> Res<Vec<CardId>>
         if !controls(g, p, m) {
             continue;
         }
-        let (cd, tok) = (g.perm(m).cd, g.perm(m).token);
+        let (cd, tok) = (g.perm(m).phys.or(g.perm(m).cd), g.perm(m).token);
         leave(g, m)?;
         if !tok && let Some(cd) = cd {
             g.player_mut(p).exile.push(cd);

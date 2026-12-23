@@ -366,10 +366,11 @@ pub fn amass(g: &mut Game, p: PlayerId, n: i32) -> Res {
                 x.plus += 1;
             }
             g.player_mut(p).perms.push(a);
+            repl::put_plus(g, a, n); // before anything checks state: the 0/0 gets its counters in the same action
             cardcode::kindred_enter(g, p, a)?; // Kindred Discovery: an Orc Army entered
             permanent_tokens_created(g, p, 1)?; // Mirkwood Bats: the Army is a token created
             crate::impls::self_mill::army_entered(g, p, a)?; // Liliana the Repentant: the Army is a creature entering
-            a
+            return Ok(());
         }
     };
     repl::put_plus(g, a, n); // the counters step: Mauhúr's one more, Hardened Scales, doublers
@@ -478,6 +479,7 @@ pub fn make_tokens(g: &mut Game, p: PlayerId, mut spec: Tokens) -> Res<Vec<PermI
             x.tapped = true;
         }
         g.player_mut(p).perms.push(m);
+        g.note_entered(m);
         if repl::enters_tapped(g, p, Some(m)) {
             g.perm_mut(m).tapped = true; // before the tokens' enter triggers
         }
@@ -649,7 +651,7 @@ pub fn min_by<T: Copy>(xs: &[T], key: impl Fn(T) -> f64) -> Option<T> {
 
 /// a creature entered under p's control (as it enters: 0 toughness, Crusade, Warleader's Call, Wispdrinker ...)
 pub fn creature_entered(g: &mut Game, p: PlayerId, m: PermId) -> Res {
-    if etgh(g, m) <= 0 && !g.perm(m).army {
+    if etgh(g, m) <= 0 {
         return die(g, m, "sba");
     }
     creature_entered_rest(g, p, m)
@@ -859,11 +861,16 @@ fn to_zone_card_inner(g: &mut Game, m: PermId, zone: Zone, keep_cmd: bool) {
             shuffle_into_library(g, owner, cd); // a copy of a Colossus: its own card is shuffled into the library
             return;
         }
-        let pl = g.player_mut(owner);
         match zone {
-            Zone::Exile => pl.exile.push(cd),
-            Zone::Hand => pl.hand.push(cd),
-            _ => pl.gy.push(cd),
+            Zone::Exile => g.player_mut(owner).exile.push(cd),
+            Zone::Hand => g.player_mut(owner).hand.push(cd),
+            Zone::Gy => g.player_mut(owner).gy.push(cd),
+            Zone::Lib => {
+                let n = g.player(owner).library.len() as u64;
+                let i = g.rng.below(n + 1) as usize;
+                g.player_mut(owner).library.insert(i, cd);
+            }
+            Zone::Top => g.player_mut(owner).library.push(cd),
         }
         return;
     }
@@ -1472,6 +1479,9 @@ pub struct Enter {
     pub plus: i32,
     /// the copy exceptions of a token copy ("except it's a 0/1 white Illusion"); a clone's come from its `enter_copy`
     pub exc: Option<CopyExc>,
+    /// the permanent a token copy copies: what its card alone does not say (a token with no card record, a land face, a
+    /// back face) is read from it
+    pub of: Option<PermId>,
     /// it is a token from the start (a token copy): whatever takes it away on entering (an Aura with nothing to enchant)
     /// leaves no card behind
     pub token: bool,
@@ -1496,6 +1506,7 @@ impl Default for Enter {
             undying: false,
             plus: 0,
             exc: None,
+            of: None,
             token: false,
             x: 0,
             not_creature: false,
@@ -1601,7 +1612,6 @@ pub fn enter_together(g: &mut Game, items: &[(PlayerId, CardId, Enter)]) -> Res<
                 && g.db.get(e.cd).creature
                 && !e.not_creature
                 && etgh(g, e.m) <= 0
-                && !g.perm(e.m).army
             {
                 die(g, e.m, "sba")?;
             }
@@ -1644,13 +1654,24 @@ fn make_entry(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Made> {
     // enters triggers of the clone itself: the copied card's are the ones that fire)
     let mut phys = None;
     let mut exc = how.exc;
-    let mut of = None; // the permanent copied
+    let mut of = how.of; // the permanent copied
+    let mut under = None; // the exceptions that stay when an until-end-of-turn copy effect ends
+    // one copy effect on top of what is there so far (`CopyExc::layer`)
+    let layer = |base: Option<CopyExc>, new: CopyExc, under: &mut Option<CopyExc>| match base {
+        Some(a) => {
+            if new.revert_to.is_some() && a.revert_to.is_none() {
+                *under = Some(a);
+            }
+            a.layer(new)
+        }
+        None => new,
+    };
     let outer = std::mem::replace(&mut g.entry_was_cast, how.was_cast); // (read by the `enter_copy` hooks)
     let copy = g.registry.get(cd).and_then(|i| i.enter_copy).and_then(|f| f(g, p, cd));
     if let Some(c) = copy {
         phys = Some(cd);
         cd = c.cd;
-        exc = exc.or(Some(c.exc));
+        exc = Some(layer(exc, c.exc, &mut under));
         of = c.of;
         // --- urdragon: the copied card may itself say "as this enters, you may have it become a copy" (Sculpting Steel
         // copying Cursed Mirror; a token copy of Cursed Mirror): that replacement applies too, in addition
@@ -1659,20 +1680,7 @@ fn make_entry(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Made> {
         {
             cd = c2.cd;
             of = c2.of;
-            let (a, b) = (exc.unwrap_or_default(), c2.exc);
-            exc = Some(CopyExc {
-                add_types: a.add_types.union(b.add_types),
-                add_subtype: b.add_subtype.or(a.add_subtype),
-                fly: a.fly || b.fly,
-                haste: a.haste || b.haste,
-                legendary: a.legendary || b.legendary,
-                returns: a.returns || b.returns,
-                shy: a.shy || b.shy,
-                blinks: a.blinks || b.blinks,
-                name: b.name.or(a.name),
-                revert_to: b.revert_to.or(a.revert_to),
-                ..b
-            });
+            exc = Some(layer(exc, c2.exc, &mut under));
         }
     }
     g.entry_was_cast = outer;
@@ -1698,8 +1706,9 @@ fn make_entry(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Made> {
         Some(l) => (0, Some(l + spark)),
         None => (if d.creature { spark } else { 0 }, None),
     };
-    let plus = how.plus + spark_plus + crate::impls::green_cards::enters_with(g, p, cd, how.was_cast) // Wildgrowth Archaic
-        + crate::impls::karn_engines::hangar_counters(g, cd, how.was_cast, how.x); // Hangarback Walker: X counters
+    let copy = phys.is_some();
+    let plus = how.plus + spark_plus + crate::impls::green_cards::enters_with(g, p, cd, how.was_cast, copy) // Archaic
+        + crate::impls::karn_engines::hangar_counters(g, cd, how.was_cast && !copy, how.x); // X counters
     // the enter step's counters (614.1c): Doubling Season doubles a planeswalker's loyalty (once: the old `etb` hook
     // in impls/t3.rs doubled it again), undying's counter and the counters it enters with; Scales, Vorinclex, Solemnity
     let (v_loy, v_undying, v_plus) = repl::enter_counters(g, p, m, loyalty, plus);
@@ -1731,28 +1740,20 @@ fn make_entry(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Made> {
         x.plus = v_plus; // enters with counters (persist: -1)
     }
     if let Some(e) = exc {
-        x.exc = e;
-        if let Some((pw, th)) = e.pt {
-            (x.pow, x.tgh) = (pw, th);
-        }
-        x.fly |= e.fly;
-        x.sick = x.sick && !e.haste;
-        if let Some(s) = e.add_subtype.or(e.only_subtype) {
-            x.ttypes.push(s);
-        }
-        if e.vanishing > 0 {
-            x.data.set(DataKey::Vanish, crate::state::Val::Int(e.vanishing as i64)); // --- card-models-2
-        }
+        stamp_exc(x, e);
     }
+    g.perm_mut(m).under = under;
     if let Some(name) = exc.and_then(|e| e.name) {
         g.perm_mut(m).name = crate::sym::intern(&g.db.get(name).name); // "except its name is ..."
+    } else if exc.is_some_and(|e| e.nameless) {
+        g.perm_mut(m).name = crate::sym::intern(""); // a face-down creature has no name (CR 708.2)
     }
     if let Some(src) = copied {
         let blank = crate::impls::t6_copies::is_blank(g, cd);
-        let x = g.perm_mut(m);
-        if let Some(s) = src.exc.add_subtype.filter(|s| !x.ttypes.contains(s)) {
-            x.ttypes.push(s);
+        if exc.is_some_and(|e| e.back) {
+            crate::impls::t6_copies::show_back_face(g, p, m, &src);
         }
+        let x = g.perm_mut(m);
         if land_face {
             x.data.set(DataKey::LandFace, Val::Bool(true));
         }
@@ -1786,6 +1787,25 @@ fn make_entry(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Made> {
         tapped: None,
         land,
     }))
+}
+
+/// put the copy exceptions `e` on a new copy: what they change on the permanent itself (`Perm::exc` answers the type,
+/// colour and legendary queries)
+pub(crate) fn stamp_exc(x: &mut crate::state::Perm, e: CopyExc) {
+    x.exc = e;
+    if let Some((pw, th)) = e.pt {
+        (x.pow, x.tgh) = (pw, th);
+    }
+    x.fly |= e.fly;
+    x.sick = x.sick && !e.haste;
+    for s in e.only_subtype.into_iter().chain(e.added_subtypes()) {
+        if !x.ttypes.contains(&s) {
+            x.ttypes.push(s);
+        }
+    }
+    if e.vanishing > 0 {
+        x.data.set(DataKey::Vanish, crate::state::Val::Int(e.vanishing as i64)); // --- card-models-2
+    }
 }
 
 /// whether the entrant enters tapped, asked as if only it (and its own abilities) joined the battlefield (see `enter_together`)
@@ -1835,9 +1855,7 @@ fn place_entry(g: &mut Game, e: &Entry) -> Res {
     if entered > 0 && g.perm(m).on_bf {
         repl::scourge_grows(g, m); // counters it enters with are counters put on it (CR 122.6): Wildwood Scourge
     }
-    let st = g.turn_stamp();
-    g.entered.retain(|e| e.0 == st);
-    g.entered.push((st, m));
+    g.note_entered(m);
     crate::impls::t45_krenko::note_entered(g, p, &[m]); // --- Tiers 4/5 (krenko): Hobgoblin Bandit Lord
     Ok(())
 }
@@ -1956,18 +1974,18 @@ pub fn mox_discard_key(g: &Game, p: PlayerId, c: CardId) -> f64 {
 
 /// a token that's a copy of card cd (Scute Swarm, Kiki-Jiki, Helm of the Host ...)
 pub fn enter_token_copy(g: &mut Game, p: PlayerId, cd: CardId) -> Res<Option<PermId>> {
-    enter_token_copy_inner(g, p, cd, None, 0)
+    enter_token_copy_inner(g, p, cd, Enter::default())
 }
 
 /// the token a copy of a permanent spell becomes: it keeps the spell's X (CR 707.10)
 pub fn enter_token_copy_x(g: &mut Game, p: PlayerId, cd: CardId, x: i32) -> Res<Option<PermId>> {
-    enter_token_copy_inner(g, p, cd, None, x)
+    enter_token_copy_inner(g, p, cd, Enter { x, ..Enter::default() })
 }
 
 /// a token copy with exceptions ("except it's a 0/1 white Illusion", "it's an artifact in addition"): they apply as it
 /// enters, so its own enters triggers see them
 pub fn enter_token_copy_with(g: &mut Game, p: PlayerId, cd: CardId, exc: Option<CopyExc>) -> Res<Option<PermId>> {
-    enter_token_copy_inner(g, p, cd, exc, 0)
+    enter_token_copy_inner(g, p, cd, Enter { exc, ..Enter::default() })
 }
 
 /// Data keys that define a token made by `make_tokens` (abilities or characteristics its creator gave it in `spec.data`,
@@ -1994,9 +2012,9 @@ pub const COPIABLE_TOKEN_DATA: [DataKey; 11] = [
 
 /// p creates a token that's a copy of permanent `src` (CR 707.2-707.3), once for each token a doubler makes
 /// (`repl::tokens`), and returns the tokens that stayed on the battlefield:
-/// - a card-backed permanent: its card, with the copy exceptions it was itself made with (`exc`, a copiable value under
-///   707.9b: a Helm of the Host token stays nonlegendary, a Cursed Mirror copy keeps "has haste") except `revert_to`, the
-///   duration of the Mirror's own effect;
+/// - a card-backed permanent: its copiable values (`t6_copies::copy_of_perm`: the face it shows, and the copy exceptions
+///   it was itself made with, a copiable value under 707.9b: a Helm of the Host token stays nonlegendary, a Cursed Mirror
+///   copy keeps "has haste" but not the duration of the Mirror's own effect); a land (or an animated one) makes a land;
 /// - a face-down permanent: a 2/2 colourless creature with no name, types or abilities (708.2);
 /// - a token with no card record: the characteristics `make_tokens` gave it (name, base power and toughness, colours,
 ///   types, fly, deathtouch, lifelink, vigilance, warrior, army, noatk, and the `COPIABLE_TOKEN_DATA` keys).
@@ -2015,17 +2033,33 @@ pub const COPIABLE_TOKEN_DATA: [DataKey; 11] = [
 /// flushed (704.3 before 603.3: the legend rule removes a legendary copy before its enters trigger resolves; the trigger
 /// still resolves). Nested inside another resolution, it does neither: the outer resolution does both.
 pub fn token_copy_of(g: &mut Game, p: PlayerId, src: PermId, marks: &[(DataKey, Val)]) -> Res<Vec<PermId>> {
+    token_copy_with(g, p, src, marks, CopyExc::default())
+}
+
+/// `token_copy_of` with the copying effect's own exceptions `own` ("except it's an artifact in addition", "except it
+/// isn't legendary")
+pub fn token_copy_with(
+    g: &mut Game,
+    p: PlayerId,
+    src: PermId,
+    marks: &[(DataKey, Val)],
+    own: CopyExc,
+) -> Res<Vec<PermId>> {
+    // the creature standing in for an animated land is the land
+    let src = match g.perm(src).data.get(DataKey::Land) {
+        Some(&Val::Land(l)) => l,
+        _ => src,
+    };
     let top = g.resolving == 0;
     g.resolving += 1;
     let r = (|| -> Res<Vec<PermId>> {
         let x = g.perm(src).clone(); // last known information: src may have left in response
         let face_down = x.cd.is_some() && x.data.truthy(DataKey::Facedown);
-        // a clone of a token with no card record has the token's values on the permanent, like the token
-        let carded = x.cd.filter(|&c| !crate::impls::t6_copies::is_blank(g, c));
+        let carded = x.cd; // (a clone of a token with no card record is on a blank card: `copy_of_perm` reads it)
         let creature = x.cd.is_none() || face_down || g.is_creature(src);
         let (base_pow, base_tgh) = match x.cd {
             _ if face_down => (2, 2),
-            Some(cd) if carded.is_some() => (g.db.get(cd).pow, g.db.get(cd).tgh),
+            Some(cd) if !crate::impls::t6_copies::is_blank(g, cd) => (g.db.get(cd).pow, g.db.get(cd).tgh),
             _ => (x.pow, x.tgh),
         };
         let replaced =
@@ -2064,16 +2098,32 @@ pub fn token_copy_of(g: &mut Game, p: PlayerId, src: PermId, marks: &[(DataKey, 
                     y.noatk = x.noatk;
                 }
             }
+            let kept = if face_down { CopyExc::default() } else { CopyExc { revert_to: None, ..x.exc } };
+            let exc = CopyExc { nameless: face_down, ..kept.layer(own) };
+            if exc != CopyExc::default() {
+                for &t in &made {
+                    let y = g.perm_mut(t);
+                    stamp_exc(y, exc);
+                    if exc.nameless {
+                        y.name = crate::sym::intern("");
+                    }
+                }
+            }
             made
         } else {
-            let exc = CopyExc { revert_to: None, ..x.exc };
+            let Some(c) = crate::impls::t6_copies::copy_of_perm(g, src, own) else { return Ok(vec![]) };
+            let d = g.db.get(c.cd);
+            let land = x.data.truthy(DataKey::LandFace) || (d.land && !d.creature);
+            let exc = (c.exc != CopyExc::default()).then_some(c.exc);
             let n = repl::tokens(g, p, 1);
             let mut made = vec![];
             for _ in 0..n {
-                let Some(t) = enter_token_copy_with(g, p, x.cd.unwrap(), (exc != CopyExc::default()).then_some(exc))?
-                else {
-                    break; // TOKEN_CAP
+                let t = if land {
+                    crate::engine::turn::enter_token_land_copy(g, p, c.cd, c.exc)?
+                } else {
+                    enter_token_copy_inner(g, p, c.cd, Enter { exc, of: c.of, ..Enter::default() })?
                 };
+                let Some(t) = t else { break }; // TOKEN_CAP
                 if g.perm(t).on_bf {
                     made.push(t);
                 }
@@ -2098,14 +2148,14 @@ pub fn token_copy_of(g: &mut Game, p: PlayerId, src: PermId, marks: &[(DataKey, 
     Ok(made)
 }
 
-fn enter_token_copy_inner(g: &mut Game, p: PlayerId, cd: CardId, exc: Option<CopyExc>, x: i32) -> Res<Option<PermId>> {
+fn enter_token_copy_inner(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Option<PermId>> {
     let have = g.player(p).perms.iter().filter(|&&m| g.perm(m).token).count();
     if have >= TOKEN_CAP {
         return Ok(None);
     }
     // --- Tiers 4/5 (urdragon): its enter triggers wait until it is a token ("another nontoken Dragon": Miirym)
     g.resolving += 1;
-    let r = enter(g, p, cd, Enter { exc, token: true, x, ..Enter::default() });
+    let r = enter(g, p, cd, Enter { token: true, ..how });
     if let Ok(m) = r {
         g.perm_mut(m).token = true;
     }
@@ -2253,6 +2303,14 @@ pub fn etb_static(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     }
     if t.has(Tag::Prepare) {
         g.perm_mut(m).data.set(DataKey::Prepared, Val::Bool(true)); // its back-face spell can be cast as a copy
+    }
+    // a copy (or token copy) of an Aura whose effect has no attach code of its own: it was not cast as that Aura spell
+    let copied_aura = (g.perm(m).phys.is_some() || g.perm(m).token)
+        && g.db.get(cd).has_subtype("aura")
+        && crate::impls::common::aura_spec(g, cd).is_none()
+        && (t.has(Tag::Rean) || t.str(Tag::Rem).is_some_and(rem_is_static));
+    if copied_aura {
+        return crate::impls::common::attach_copied_aura(g, p, m);
     }
     if let Some(r) = t.str(Tag::Rem)
         && t.has(Tag::Etb)

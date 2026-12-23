@@ -24,7 +24,7 @@ const PERMS: [&str; 6] = [
 
 /// A permanent whose abilities are all listed here (the AI's hook options for it are left out, so nothing shows twice).
 pub fn owns_perm(g: &Game, m: PermId) -> bool {
-    PERMS.contains(&&*g.perm(m).name)
+    PERMS.contains(&&*g.perm(m).ability_name(&g.db))
 }
 
 fn live(g: &Game, m: PermId) -> bool {
@@ -60,7 +60,7 @@ pub fn perm_abilities(g: &Game, _p: PlayerId, m: PermId) -> Vec<PermAbility> {
     if !x.on_bf || x.phased || x.cd.is_none() {
         return vec![];
     }
-    match &*x.name {
+    match &*x.ability_name(&g.db) {
         "Balan, Wandering Knight" => vec![ability("{1}{W}: attach all Equipment you control to Balan", balan)],
         "Cid, Freeflier Pilot" => {
             vec![ability("{2}, {T}: return target Equipment or Vehicle card from your graveyard to your hand", cid)]

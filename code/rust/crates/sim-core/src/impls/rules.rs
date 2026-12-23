@@ -210,7 +210,8 @@ pub fn transform_away(g: &mut Game, m: PermId, kind: Sym) -> Res {
         let (o, tapped) = (g.perm(m).owner, g.perm(m).tapped);
         leave(g, m)?;
         let forest = g.db.id(land).expect("Forest and Wastes are in the card database");
-        g.add_land(o, forest, tapped);
+        let l = g.add_land(o, forest, tapped);
+        g.entered.retain(|e| e.1 != l); // the same permanent, changed: nothing entered
         crate::glog!(g, "    {} becomes a {}", g.perm(m).name, land);
         return Ok(());
     }
@@ -808,7 +809,7 @@ fn goldspan_atk(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
 /// `cast_spell_copy`). Spells whose target is chosen only as they
 /// resolve (and abilities, which the card doesn't mention) don't count.
 pub fn goldspan_targeted(g: &mut Game, m: PermId) -> Res {
-    if !g.perm(m).on_bf || g.perm(m).phased || g.perm(m).name != "Goldspan Dragon" {
+    if !g.perm(m).on_bf || g.perm(m).phased || g.perm(m).ability_name(&g.db) != "Goldspan Dragon" {
         return Ok(());
     }
     let o = g.perm(m).owner;

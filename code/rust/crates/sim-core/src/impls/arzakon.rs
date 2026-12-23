@@ -204,7 +204,7 @@ fn lotus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
         a if a >= 2 => {
             let pl = g.player(p);
             let artifacts = pl.perms.iter().filter(|&&m| live(g, m) && is_artifact_perm(g, m)).count();
-            let named = |n: &str| pl.perms.iter().any(|&m| live(g, m) && &*g.perm(m).name == n);
+            let named = |n: &str| pl.perms.iter().any(|&m| live(g, m) && &*g.perm(m).ability_name(&g.db) == n);
             // Mox Opal's metalcraft needs three artifacts: with Opal and one other, the Lotus is the third
             let opal = named("Mox Opal") && artifacts == 2;
             let tinker = pl.hand.iter().any(|&c| &*g.db.get(c).name == "Tinker") && artifacts == 0;
