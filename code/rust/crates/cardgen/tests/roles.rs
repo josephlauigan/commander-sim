@@ -74,7 +74,8 @@ const EXTRA_ORACLE: &str = r###"{"meta":{"schema":1,"bulk_updated_at":"2026-12-1
 {"name":"Zombie Master","mana_cost":"{1}{B}{B}","cmc":3.0,"type_line":"Creature — Zombie","oracle_text":"Other Zombie creatures have swampwalk. (They can't be blocked as long as defending player controls a Swamp.)\nOther Zombies have \"{B}: Regenerate this permanent.\"","color_identity":["B"],"keywords":["Regenerate"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"5446c92f-ff22-4e9b-a2f6-e64c8560c1e0","power":"2","toughness":"3"},
 {"name":"Bog Wraith","mana_cost":"{3}{B}","cmc":4.0,"type_line":"Creature — Wraith","oracle_text":"Swampwalk (This creature can't be blocked as long as defending player controls a Swamp.)","color_identity":["B"],"keywords":["Landwalk","Swampwalk"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"508248d1-09a4-4e41-a4c9-286618e5061e","power":"3","toughness":"3"},
 {"name":"Duelist's Heritage","mana_cost":"{2}{W}","cmc":3.0,"type_line":"Enchantment","oracle_text":"Whenever one or more creatures attack, you may have target attacking creature gain double strike until end of turn.","color_identity":["W"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"5cdc4654-b8c5-4599-a1d2-9e9d5f6509cb"},
-{"name":"Boros Swiftblade","mana_cost":"{R}{W}","cmc":2.0,"type_line":"Creature — Human Soldier","oracle_text":"Double strike","color_identity":["R","W"],"keywords":["Double strike"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"377e4dad-866b-4e02-8c10-072bf7f000be","power":"1","toughness":"2"}
+{"name":"Boros Swiftblade","mana_cost":"{R}{W}","cmc":2.0,"type_line":"Creature — Human Soldier","oracle_text":"Double strike","color_identity":["R","W"],"keywords":["Double strike"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"377e4dad-866b-4e02-8c10-072bf7f000be","power":"1","toughness":"2"},
+{"name":"Buried Alive","mana_cost":"{2}{B}","cmc":3.0,"type_line":"Sorcery","oracle_text":"Search your library for up to three creature cards, put them into your graveyard, then shuffle.","color_identity":["B"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"8203c621-a1a0-4865-8c9a-0d4064c86107"}
 ]}"###;
 fn extra_index() -> Index {
     let dir = std::env::temp_dir().join(format!("roles-extra-oracle-{}", std::process::id()));
@@ -106,7 +107,8 @@ fn every_rule_has_real_positive_and_decoy_oracle_text() {
         ("graveyard-hate", "Relic of Progenitus", "Eternal Witness"),
         ("graveyard-reuse", "Eternal Witness", "Reanimate"),
         ("graveyard-battlefield", "Agadeem's Awakening // Agadeem, the Undercrypt", "Ephemerate"),
-        ("fill-graveyard", "Deadbridge Chant", "Deadly Dispute"),
+        ("mill", "Deadbridge Chant", "Deadly Dispute"),
+        ("fill-graveyard", "Buried Alive", "Deadbridge Chant"),
         ("copy", "Twinflame", "Emeritus of Conflict // Lightning Bolt"),
         ("create-token", "Undercity Dire Rat", "Ugin's Mastery"),
         ("team-pump", "Obelisk of Urd", "Heroic Intervention"),
@@ -731,7 +733,7 @@ fn convention_clauses_c1_through_c4_use_real_oracle_text() {
 fn round_three_precision_audit_regressions() {
     let i = index();
     let cases: &[(&str, &[&str])] = &[
-        ("Moldgraf Millipede", &["self-mill"]),
+        ("Moldgraf Millipede", &["mill"]),
         ("Armed Response", &["removal"]),
         ("Mount Doom", &["drain", "fixing", "wipe"]),
         ("Guan Yu, Sainted Warrior", &["recursion"]),
@@ -759,9 +761,9 @@ fn round_three_precision_audit_regressions() {
         ("Moment of Reckoning", &["reanimate", "recursion", "removal"]),
         ("Soulquake", &["recursion", "wipe"]),
         ("Willow Satyr", &["removal"]),
-        ("Syr Konrad, the Grim", &["drain", "self-mill"]),
-        ("Tenured Oilcaster", &["self-mill"]),
-        ("Tawnos, Solemn Survivor", &["copy", "sac-outlet", "self-mill", "tokens"]),
+        ("Syr Konrad, the Grim", &["drain", "mill"]),
+        ("Tenured Oilcaster", &["mill"]),
+        ("Tawnos, Solemn Survivor", &["copy", "mill", "sac-outlet", "tokens"]),
         ("Highland Berserker", &["anthem"]),
         ("Broodlord", &["counters"]),
         ("Blossom Dryad", &["ramp"]),
@@ -904,7 +906,9 @@ fn approved_rulings_and_shared_effect_vocabulary_use_real_text() {
     assert!(roles::tag_roles("fill", &json!("dispute")).0.is_empty());
     assert!(roles::tag_roles("fill", &json!("dispute")).1.contains("additional-cost"));
     assert!(roles::tag_roles("xtutor", &json!(true)).0.is_empty());
-    assert_eq!(roles::tag_roles("fill", &json!("entomb")).0, ["self-mill"]);
+    assert_eq!(roles::tag_roles("fill", &json!("entomb")).0, ["graveyard-fill"]);
+    assert_eq!(roles::tag_roles("fill", &json!("stitcher")).0, ["mill"]);
+    assert_eq!(roles::tag_roles("dredge", &json!(true)).0, ["mill"]);
 }
 
 #[test]

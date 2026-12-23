@@ -8,22 +8,27 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-pub const IDS: [&str; 26] = [
+pub const IDS: [&str; 32] = [
     "ramp",
     "fixing",
     "draw",
+    "wheel",
     "selection",
     "tutor",
     "removal",
+    "theft",
     "wipe",
     "counter",
     "protection",
     "stax",
+    "goad",
     "discard",
     "gy-hate",
     "recursion",
     "reanimate",
-    "self-mill",
+    "cheat",
+    "mill",
+    "graveyard-fill",
     "tokens",
     "anthem",
     "sac-outlet",
@@ -32,6 +37,7 @@ pub const IDS: [&str; 26] = [
     "counters",
     "blink",
     "copy",
+    "untap",
     "extra-phase",
     "finisher",
     "evasion",
@@ -39,6 +45,10 @@ pub const IDS: [&str; 26] = [
 
 pub fn check_role(id: &str) -> Result<(), String> {
     if IDS.contains(&id) { Ok(()) } else { Err(format!("unknown role '{id}'; valid roles: {}", IDS.join(", "))) }
+}
+/// A `ROLE` or `ROLE:SUB` filter as its role and sub-tag.
+pub fn split_filter(filter: &str) -> (&str, Option<&str>) {
+    filter.split_once(':').map_or((filter, None), |(role, sub)| (role, Some(sub)))
 }
 
 #[derive(Debug)]
@@ -72,6 +82,9 @@ pub struct Role {
     pub no: String,
     pub src: String,
     pub guard: String,
+    /// the role's searchable sub-tags (`--role ROLE:SUB`); not part of the prompt
+    #[serde(default)]
+    pub sub_tags: Vec<String>,
     /// keep this role's rule-found, non-certain hits on a routed card the LLM omitted them from (default false)
     #[serde(default)]
     pub keep_rule: bool,
@@ -96,7 +109,7 @@ impl Taxonomy {
     pub fn parse(s: &str) -> Result<Self, String> {
         let t: TaxonomyFile = toml::from_str(s).map_err(|e| format!("roles.toml: {e}"))?;
         if t.version != 1 || t.role.len() != IDS.len() {
-            return Err("roles.toml: expected version 1 and exactly 26 roles".into());
+            return Err(format!("roles.toml: expected version 1 and exactly {} roles", IDS.len()));
         }
         if t.shared.trim().is_empty() {
             return Err("roles.toml: the shared rules block is empty".into());
@@ -116,6 +129,10 @@ impl Taxonomy {
                 ));
             }
             guards.push(Regex::new(&r.guard).map_err(|e| format!("guard {}: {e}", r.id))?);
+            let word = |s: &String| !s.is_empty() && s.chars().all(|c| c.is_ascii_lowercase() || c == '-');
+            if !r.sub_tags.iter().all(word) || r.sub_tags.iter().collect::<BTreeSet<_>>().len() != r.sub_tags.len() {
+                return Err(format!("roles.toml: invalid or repeated sub-tag of {}", r.id));
+            }
         }
         let mut clause_ids = BTreeSet::new();
         for c in &t.clause {
@@ -132,6 +149,25 @@ impl Taxonomy {
     /// taxonomy does not have has no guard (`None`), which callers treat as a failed guard.
     pub fn guard(&self, role: &str) -> Option<&Regex> {
         self.role.iter().position(|r| r.id == role).map(|i| &self.guards[i])
+    }
+    /// The sub-tags a role may carry.
+    pub fn sub_tags(&self, role: &str) -> &[String] {
+        self.role.iter().find(|r| r.id == role).map_or(&[], |r| &r.sub_tags)
+    }
+    /// Checks that `sub` is a sub-tag of `role`; the error lists the valid ones.
+    pub fn check_sub(&self, role: &str, sub: &str) -> Result<(), String> {
+        check_role(role)?;
+        let own = self.sub_tags(role);
+        if own.iter().any(|s| s == sub) {
+            return Ok(());
+        }
+        let label = |r: &str, subs: &[String]| subs.iter().map(|s| format!("{r}:{s}")).collect::<Vec<_>>();
+        Err(if own.is_empty() {
+            let all: Vec<String> = self.role.iter().flat_map(|r| label(&r.id, &r.sub_tags)).collect();
+            format!("unknown sub-tag '{role}:{sub}': {role} has no sub-tags; valid sub-tags: {}", all.join(", "))
+        } else {
+            format!("unknown sub-tag '{role}:{sub}'; valid sub-tags of {role}: {}", label(role, own).join(", "))
+        })
     }
     pub fn keep_rule(&self, role: &str) -> bool {
         self.role.iter().any(|r| r.id == role && r.keep_rule)
@@ -218,6 +254,36 @@ pub struct Assignment {
     /// stand (`needs_llm` stays true)
     #[serde(default, skip_serializing_if = "is_false")]
     pub llm_failed: bool,
+    /// role -> its sorted sub-tags; only roles of `roles`, omitted when there are none
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub sub_tags: BTreeMap<String, Vec<String>>,
+}
+impl Assignment {
+    /// Whether the card has the role of a `ROLE` or `ROLE:SUB` filter.
+    pub fn has_role(&self, filter: &str) -> bool {
+        let (role, sub) = split_filter(filter);
+        self.roles.iter().any(|r| r == role)
+            && sub.is_none_or(|sub| self.sub_tags.get(role).is_some_and(|subs| subs.iter().any(|s| s == sub)))
+    }
+    /// A role as shown: `role`, or `role:sub` (`role:a+b` for two).
+    pub fn label(&self, role: &str) -> String {
+        match self.sub_tags.get(role) {
+            Some(subs) => format!("{role}:{}", subs.join("+")),
+            None => role.to_string(),
+        }
+    }
+    /// The roles as shown, most prominent first.
+    pub fn labels(&self) -> Vec<String> {
+        self.roles.iter().map(|r| self.label(r)).collect()
+    }
+    /// Every `role:sub` of the card, in role order.
+    pub fn sub_labels(&self) -> Vec<String> {
+        let mut out = vec![];
+        for r in &self.roles {
+            out.extend(self.sub_tags.get(r).into_iter().flatten().map(|s| format!("{r}:{s}")));
+        }
+        out
+    }
 }
 fn is_false(b: &bool) -> bool {
     !*b
@@ -848,9 +914,11 @@ pub const RULES: &[Rule] = &[
         negative: r"",
         id: "graveyard-battlefield",
     },
+    // Milling is `mill`; the other ways of filling your own graveyard are `graveyard-fill`.
+    Rule { role: "mill", pattern: r"\bmills?\b", negative: r"", id: "mill" },
     Rule {
-        role: "self-mill",
-        pattern: r"\bmills?\b|(?:put|putting).*?(?:into|in) your graveyard|^discard a card:",
+        role: "graveyard-fill",
+        pattern: r"(?:put|putting).*?(?:into|in) your graveyard|^discard a card:",
         negative: r"",
         id: "fill-graveyard",
     },
@@ -950,6 +1018,13 @@ pub const RULES: &[Rule] = &[
     // A stun counter is a lock (JD, 2026-12-19): it keeps a permanent tapped, so it is `stax`, never `counters`.
     Rule { role: "stax", pattern: r"\bstun counters?\b", negative: r"", id: "stun-lock" },
 ];
+
+// The text of a removal that works by lowering toughness (the alternatives of `single-removal` that shrink).
+const SHRINK: &str = r"\bgets? -[0-9x]+/-[1-9x]|\bput (?:a|one) -1/-1 counter on (?:up to one )?target";
+/// The sub-tags of rule hits: (rule id, text the accepted part must match, sub-tag of the rule's role). `None`: every
+/// hit of the rule earns it. The sub-tags of several hits for one role are united.
+pub const RULE_SUBS: &[(&str, Option<&str>, &str)] =
+    &[("minus-counters", None, "shrink"), ("aura-shrink", None, "shrink"), ("single-removal", Some(SHRINK), "shrink")];
 
 /// Explicit boilerplate: these explain no deck-building role. Unknown effects must stay visible to routing.
 const IGNORE: &[&str] = &[
@@ -1387,7 +1462,9 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
         "ramp" if mana_filter(full) && accepted.contains("fixing") => Some("net-zero mana filter"),
         "draw"
             if (full.contains("search your library") || full.contains("graveyard"))
-                && accepted.iter().any(|r| ["tutor", "recursion", "reanimate", "self-mill"].contains(r)) =>
+                && accepted
+                    .iter()
+                    .any(|r| ["tutor", "recursion", "reanimate", "mill", "graveyard-fill"].contains(r)) =>
         {
             Some("zone/search role")
         }
@@ -1402,7 +1479,8 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
         "draw" if creates(full, "clue") || full.contains("investigate") => Some("single Clue"),
         "selection" if accepted.contains("draw") || full.contains("draw") && !loot(full) => Some("net draw"),
         "selection" if has(full, &["scry 1", "surveil 1"]) => Some("scry-one"),
-        "self-mill"
+        "graveyard-fill" if accepted.contains("mill") => Some("a mill (read by the mill rule)"),
+        "mill" | "graveyard-fill"
             if has(full, &["sacrifice", "dies", "from anywhere", "discard your hand"])
                 || full.contains("discard") && !full.starts_with("discard a card:") =>
         {
@@ -1744,6 +1822,8 @@ pub struct Classifier {
     rules: Vec<(Regex, Regex)>,
     ignore: Vec<Regex>,
     certain: Vec<(&'static str, Regex)>,
+    /// the compiled text of each `RULE_SUBS` entry
+    rule_subs: Vec<Option<Regex>>,
 }
 impl Classifier {
     pub fn new() -> Result<Self, String> {
@@ -1751,12 +1831,14 @@ impl Classifier {
             rules: RULES.iter().map(|r| Ok((regex(r.pattern)?, regex(r.negative)?))).collect::<Result<_, String>>()?,
             ignore: IGNORE.iter().map(|p| regex(p)).collect::<Result<_, _>>()?,
             certain: CERTAIN.iter().map(|(role, p)| Ok((*role, regex(p)?))).collect::<Result<_, String>>()?,
+            rule_subs: RULE_SUBS.iter().map(|(_, p, _)| p.map(regex).transpose()).collect::<Result<_, _>>()?,
         })
     }
 
     pub fn classify(&self, card: &Card) -> Result<Assignment, String> {
         let lines = card.lines();
         let mut found: BTreeMap<&str, (usize, Evidence)> = BTreeMap::new();
+        let mut sub_tags: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
         let mut route = BTreeSet::new();
         let mut substantive = false;
         let mut modal_repeat = false;
@@ -1814,12 +1896,10 @@ impl Classifier {
                 // Effects are judged independently of costs, trigger subjects and unrelated sentences.
                 // Linked-zone abilities still need the rest of the line to resolve "it/that card".
                 let per_sentence = ["removal", "wipe", "counters", "anthem", "protection"].contains(&r.role);
-                let effect =
-                    if ["sac-outlet", "self-mill", "recursion", "reanimate", "lifegain", "stax"].contains(&r.role) {
-                        contextual.as_str()
-                    } else {
-                        effect_text(&contextual)
-                    };
+                // These roles are judged on the whole line: their cost or trigger is part of the effect.
+                let whole_line = ["sac-outlet", "mill", "graveyard-fill", "recursion", "reanimate", "lifegain", "stax"]
+                    .contains(&r.role);
+                let effect = if whole_line { contextual.as_str() } else { effect_text(&contextual) };
                 let candidates: Vec<&str> = if per_sentence
                     && !(r.role == "removal" && effect.contains("tap ") && effect.contains("doesn't untap"))
                 {
@@ -1827,23 +1907,23 @@ impl Classifier {
                 } else {
                     vec![effect]
                 };
-                let yes = candidates.iter().any(|part| {
-                    let part = if ["sac-outlet", "self-mill", "recursion", "reanimate", "lifegain", "stax"]
-                        .contains(&r.role)
-                    {
-                        *part
-                    } else {
-                        effect_text(part)
-                    };
+                let mut judge = |part: &str| {
+                    let part = if whole_line { part } else { effect_text(part) };
                     ((r.id == "fixing" && intrinsic_fixing)
                         || r.role == "selection" && loot(&contextual)
                         || safe_hit(positive, part))
                         && (r.negative.is_empty() || !safe_hit(negative, part))
                         && accept(r, card, part, typ, intrinsic_fixing, &contextual)
-                });
-                if !yes {
+                };
+                if !candidates.iter().any(|part| judge(part)) {
                     rejected_roles.insert(r.role);
                     continue;
+                }
+                for ((id, _, sub), text) in RULE_SUBS.iter().zip(&self.rule_subs) {
+                    let earns = |part: &&str| text.as_ref().is_none_or(|t| t.is_match(part).unwrap_or(false));
+                    if *id == r.id && candidates.iter().filter(|p| earns(p)).any(|part| judge(part)) {
+                        sub_tags.entry(r.role).or_default().insert(sub);
+                    }
                 }
                 accepted.insert(r.role);
                 let priority = prominence(r.role, &s, line, typ);
@@ -1915,6 +1995,11 @@ impl Classifier {
             route.insert(RouteReason::RiskyRole);
         }
         let needs_llm = !route.is_empty();
+        let sub_tags = sub_tags
+            .into_iter()
+            .filter(|(role, _)| roles.iter().any(|r| r == role))
+            .map(|(role, subs)| (role.to_string(), subs.into_iter().map(String::from).collect()))
+            .collect();
         Ok(Assignment {
             primary: roles.first().cloned().unwrap_or_default(),
             roles,
@@ -1922,6 +2007,7 @@ impl Classifier {
             needs_llm,
             route: route.into_iter().collect(),
             llm_failed: false,
+            sub_tags,
         })
     }
 }
@@ -1941,7 +2027,10 @@ const CERTAIN: &[(&str, &str)] = &[
     ("lifegain", r"^lifelink$"),
 ];
 
+/// The ranks of one Oracle line are `100 + line * LINE_RANK + rank in the line`: more than any rank a line holds.
+const LINE_RANK: usize = IDS.len() + 8;
 fn prominence(role: &str, s: &str, line: usize, typ: &str) -> usize {
+    let position = |role: &str| IDS.iter().position(|r| *r == role).unwrap_or(IDS.len());
     // Functional costs precede their payoff; printed lifelink is always last. Remaining ties follow Oracle order.
     match role {
         "finisher" => 0,
@@ -1953,13 +2042,18 @@ fn prominence(role: &str, s: &str, line: usize, typ: &str) -> usize {
         "copy" => 60,
         "lifegain" => usize::MAX,
         // In a paired unblockable/shroud grant, evasion is the leading effect in the Oracle sentence.
-        "evasion" if s.contains("can't be blocked and has") => 107 + line * 30,
+        // The slot of `counter` (which ranks by its own constant), just before `protection`.
+        "evasion" if s.contains("can't be blocked and has") => 100 + line * LINE_RANK + position("counter"),
         // On an instant or sorcery a land from hand or an extra land drop rides on the spell's main effect (Broken Bond,
         // Urban Evolution): it ranks after every other role on its line.
-        "ramp" if has(typ, &["Instant", "Sorcery"]) && grammar!(EXTRA_LAND, s) => 100 + line * 30 + 27,
-        _ => 100 + line * 30 + IDS.iter().position(|r| *r == role).unwrap_or(26),
+        "ramp" if has(typ, &["Instant", "Sorcery"]) && grammar!(EXTRA_LAND, s) => {
+            100 + line * LINE_RANK + IDS.len() + 1
+        }
+        _ => 100 + line * LINE_RANK + position(role),
     }
 }
+
+const OPPONENT_MILLS: &[&str] = &["target player mills", "opponent mills", "opponents mill"];
 
 fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -> bool {
     let land = typ.contains("Land");
@@ -2486,12 +2580,17 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
             s.contains("creature") && s.contains("dies, return it to the battlefield")
                 || s.contains("opponent sacrifices a nontoken permanent") && s.contains("put that card onto")
         }
-        "self-mill" => {
+        "mill" => !has(s, OPPONENT_MILLS),
+        "graveyard-fill" => {
             if full.starts_with("discard a card:") {
                 return true;
             }
+            // A line that mills is the `mill` rule's.
+            if grammar!(r"\bmills?\b", s) {
+                return false;
+            }
             if s.contains("mill") {
-                return !has(s, &["target player mills", "opponent mills", "opponents mill"]);
+                return !has(s, OPPONENT_MILLS);
             }
             !has(s, &["opponent separates", "an opponent separates", "from anywhere", "dies", "sacrifice"])
                 && (s.contains("search your library")
@@ -2765,10 +2864,14 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
 pub struct Override {
     pub name: String,
     pub roles: Vec<String>,
+    /// role -> sub-tags, for roles of `roles`
+    #[serde(default)]
+    pub sub_tags: BTreeMap<String, Vec<String>>,
     pub note: String,
 }
-/// A per-role correction of the rules' answer for one card: `remove` roles must be present, `add` roles absent. Every
-/// other role keeps its rule evidence, and `needs_llm` and `route` are untouched.
+/// A per-role correction of the rules' answer for one card: `remove` roles must be present, `add` roles absent, and
+/// `sub_tags` replaces the sub-tags of a role the card has afterwards (an empty list clears them). Every other role
+/// keeps its rule evidence, and `needs_llm` and `route` are untouched.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Patch {
@@ -2777,6 +2880,8 @@ pub struct Patch {
     pub add: Vec<String>,
     #[serde(default)]
     pub remove: Vec<String>,
+    #[serde(default)]
+    pub sub_tags: BTreeMap<String, Vec<String>>,
     pub note: String,
 }
 #[derive(Default, Deserialize)]
@@ -2802,10 +2907,37 @@ pub fn read_overrides(oracle: &Path) -> Result<String, String> {
     }
 }
 
+/// Hand-given sub-tags, each known to the catalog's taxonomy (parsed once, when first needed) and not repeated; sorted.
+fn hand_subs(
+    index: &Index,
+    taxonomy: &mut Option<Taxonomy>,
+    what: &str,
+    given: &BTreeMap<String, Vec<String>>,
+) -> Result<BTreeMap<String, Vec<String>>, String> {
+    let mut out = BTreeMap::new();
+    for (role, subs) in given {
+        if taxonomy.is_none() {
+            *taxonomy = Some(Taxonomy::parse(index.taxonomy_text())?);
+        }
+        let taxonomy = taxonomy.as_ref().expect("parsed above");
+        let mut sorted = subs.clone();
+        sorted.sort();
+        for s in &sorted {
+            taxonomy.check_sub(role, s).map_err(|e| format!("{what}: {e}"))?;
+        }
+        if sorted.windows(2).any(|w| w[0] == w[1]) {
+            return Err(format!("{what}: a sub-tag of {role} is given twice"));
+        }
+        out.insert(role.clone(), sorted);
+    }
+    Ok(out)
+}
+
 /// The hand overrides as assignments by Oracle id (source `Override`, no line evidence). Each must name one deck card.
 pub fn overrides(index: &Index, text: &str) -> Result<BTreeMap<String, Assignment>, String> {
     let parsed: Overrides = toml::from_str(text).map_err(|e| format!("roles_overrides.toml: {e}"))?;
     let mut out = BTreeMap::new();
+    let mut taxonomy = None;
     for o in parsed.card {
         if o.note.trim().is_empty()
             || o.roles.len() > 4
@@ -2816,6 +2948,12 @@ pub fn overrides(index: &Index, text: &str) -> Result<BTreeMap<String, Assignmen
         for r in &o.roles {
             check_role(r)?;
         }
+        let what = format!("override for {}", o.name);
+        let mut sub_tags = hand_subs(index, &mut taxonomy, &what, &o.sub_tags)?;
+        if let Some(r) = sub_tags.keys().find(|r| !o.roles.contains(r)) {
+            return Err(format!("{what}: sub-tags for '{r}', which is not one of its roles"));
+        }
+        sub_tags.retain(|_, subs| !subs.is_empty());
         let ids = index.lookup(&o.name);
         if ids.len() != 1 {
             return Err(format!("override '{}' resolves to {} cards; use an unambiguous full name", o.name, ids.len()));
@@ -2847,6 +2985,7 @@ pub fn overrides(index: &Index, text: &str) -> Result<BTreeMap<String, Assignmen
                 needs_llm: false,
                 route: vec![],
                 llm_failed: false,
+                sub_tags,
             },
         );
     }
@@ -2862,22 +3001,25 @@ pub fn patches(
     let parsed: Overrides = toml::from_str(text).map_err(|e| format!("roles_overrides.toml: {e}"))?;
     let mut seen = BTreeSet::new();
     let mut out = vec![];
-    for p in parsed.patch {
+    let mut taxonomy = None;
+    for mut p in parsed.patch {
         let uniq = |v: &Vec<String>| v.iter().collect::<BTreeSet<_>>().len() == v.len();
         if p.note.trim().is_empty()
-            || (p.add.is_empty() && p.remove.is_empty())
+            || (p.add.is_empty() && p.remove.is_empty() && p.sub_tags.is_empty())
             || !uniq(&p.add)
             || !uniq(&p.remove)
             || p.add.iter().any(|r| p.remove.contains(r))
+            || p.sub_tags.keys().any(|r| p.remove.contains(r))
         {
             return Err(format!(
-                "invalid patch for {}: need a note, at least one role to add or remove, and no role twice",
+                "invalid patch for {}: need a note, at least one role or sub-tag change, and no role twice",
                 p.name
             ));
         }
         for r in p.add.iter().chain(&p.remove) {
             check_role(r)?;
         }
+        p.sub_tags = hand_subs(index, &mut taxonomy, &format!("patch for {}", p.name), &p.sub_tags)?;
         let ids = index.lookup(&p.name);
         if ids.len() != 1 {
             return Err(format!("patch '{}' resolves to {} cards; use an unambiguous full name", p.name, ids.len()));
@@ -2917,9 +3059,21 @@ pub fn apply_patches(map: &mut RoleMap, patches: &[(String, Patch)]) -> Result<(
                 return Err(format!("patch '{}': the rules already give '{r}'; drop or update the patch", p.name));
             }
         }
+        for (r, subs) in &p.sub_tags {
+            if !a.roles.contains(r) && !p.add.contains(r) {
+                return Err(format!("patch '{}': sub-tags for '{r}', which the card does not have", p.name));
+            }
+            if !p.add.contains(r) && a.sub_tags.get(r).map_or(&[][..], Vec::as_slice) == subs.as_slice() {
+                return Err(format!(
+                    "patch '{}': the rules already give those sub-tags of '{r}'; drop or update the patch",
+                    p.name
+                ));
+            }
+        }
         a.roles.retain(|r| !p.remove.contains(r));
         for r in &p.remove {
             a.evidence.remove(r);
+            a.sub_tags.remove(r);
         }
         for r in &p.add {
             a.roles.push(r.clone());
@@ -2930,6 +3084,13 @@ pub fn apply_patches(map: &mut RoleMap, patches: &[(String, Patch)]) -> Result<(
         }
         if a.roles.len() > 4 {
             return Err(format!("patch '{}': the result has {} roles, at most four are allowed", p.name, a.roles.len()));
+        }
+        for (r, subs) in &p.sub_tags {
+            if subs.is_empty() {
+                a.sub_tags.remove(r);
+            } else {
+                a.sub_tags.insert(r.clone(), subs.clone());
+            }
         }
         a.primary = a.roles.first().cloned().unwrap_or_default();
     }
@@ -3440,7 +3601,7 @@ pub fn command(project: &Project, args: &[String]) -> Result<(String, bool), Str
             out,
             "{}\nroles: {}\nprimary: {}\nneeds_llm: {}{}",
             c.raw.name,
-            a.roles.join(", "),
+            a.labels().join(", "),
             a.primary,
             a.needs_llm,
             if a.llm_failed { " llm_failed=true" } else { "" }
@@ -3572,7 +3733,10 @@ pub fn tag_roles(tag: &str, value: &serde_json::Value) -> (&'static [&'static st
         | "sphinx" | "clamp" | "adnaus" | "necro" | "onering" | "callring" | "citadel" => &["draw"],
         "rean" | "unearth" | "necromancer" | "suntitan" | "reenact" => &["reanimate"],
         "fill" if value.as_str() == Some("dispute") => &[],
-        "fill" | "dredge" => &["self-mill"],
+        // Stitcher's Supplier mills; the other fills search or choose what goes to the graveyard.
+        "dredge" => &["mill"],
+        "fill" if value.as_str() == Some("stitcher") => &["mill"],
+        "fill" => &["graveyard-fill"],
         "sac" => &["sac-outlet"],
         "bartist" | "drain" | "drainetb" | "wurmdrain" | "xdrain" | "gray" | "sheoA" => &["drain"],
         "prot" if value.as_str() == Some("blink") => &["blink"],
@@ -3600,7 +3764,10 @@ pub fn tag_roles(tag: &str, value: &serde_json::Value) -> (&'static [&'static st
         return (roles, reason);
     }
     let reason = match tag {
-        "fill" => "fill=dispute is an additional-cost sacrifice (convention 2); other fill values map to self-mill",
+        "fill" => {
+            "fill=dispute is an additional-cost sacrifice (convention 2); fill=stitcher maps to mill, others to \
+             graveyard-fill"
+        }
         "xtutor" => "X-spell engine flag, not a library search; unmapped",
         "vaultping" => "damage to its own controller; not opposing drain",
         "c" | "oneclr" | "f" | "bounceland" | "rland" => {

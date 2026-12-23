@@ -2408,8 +2408,11 @@ fn taxonomy_ids_match_the_classifier_and_every_rule_names_a_taxonomy_role() {
     let rule_ids: BTreeSet<_> = RULES.iter().map(|r| r.id).collect();
     assert_eq!(rule_ids.len(), RULES.len(), "rule ids must be unique");
     // every rule's role has at least one rule and roles.json evidence can only cite these ids
+    // these ids have no detection rule yet; drop each from the list when its rule lands
+    let pending = ["theft", "wheel", "cheat", "untap", "goad"];
     for id in IDS {
-        assert!(RULES.iter().any(|r| r.role == id), "role {id} has no rule (stax/finisher etc. are rule-backed too)");
+        let backed = RULES.iter().any(|r| r.role == id);
+        assert_eq!(backed, !pending.contains(&id), "role {id}: rule-backed (stax/finisher too) unless pending");
     }
     assert!(roles::check_role("ramp").is_ok());
     for bad in ["", "RAMP", "ramp ", "Ramp"] {

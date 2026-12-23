@@ -380,7 +380,7 @@ fn a_valid_batch_is_requested_validated_cached_and_merged() {
     let items = &schema["properties"]["cards"]["items"]["properties"];
     // one array of {role, line} pairs: the roles and their citations cannot drift apart or be written out of order
     let pair = &items["roles"]["items"]["properties"];
-    assert_eq!(pair["role"]["enum"].as_array().unwrap().len(), 26);
+    assert_eq!(pair["role"]["enum"].as_array().unwrap().len(), roles::IDS.len());
     assert_eq!((&pair["line"]["type"], &pair["line"]["minimum"]), (&json!("integer"), &json!(0)));
     assert_eq!(items["roles"]["maxItems"], 4);
     assert_eq!(items["id"]["enum"], json!(["a0", "a1", "a2", "a3", "a4"]));
@@ -759,6 +759,7 @@ fn rule(roles: &[(&str, bool)], needs_llm: bool, route: &[RouteReason]) -> Assig
         needs_llm,
         route: route.to_vec(),
         llm_failed: false,
+        sub_tags: Default::default(),
     }
 }
 fn said(roles: &[&str]) -> LlmCard {
@@ -1125,7 +1126,8 @@ fn the_system_prompt_fits_its_token_budget_and_its_examples_are_valid_and_not_fr
     for r in &t.role {
         println!("  {:<12} {}", r.id, r.definition.len() + r.clauses.iter().map(|c| c.len() + 1).sum::<usize>());
     }
-    assert!(llm::estimate_tokens(&preface) < 5000, "system prompt and example turn stay under 5k tokens");
+    // 5,500 since the taxonomy grew from 26 to 32 roles
+    assert!(llm::estimate_tokens(&preface) < 5500, "system prompt and example turn stay under 5.5k tokens");
     assert!(taxonomy_chars < 17_000, "the YES/NO taxonomy is {taxonomy_chars} chars");
     for v in [llm::Variant::Plain, llm::Variant::Think] {
         let (eu, ea) = llm::example_turn_v(v);
@@ -1141,7 +1143,7 @@ fn the_system_prompt_fits_its_token_budget_and_its_examples_are_valid_and_not_fr
             llm::estimate_tokens(&llm::preface_text_v(&t, v)),
         );
         assert!(example_tokens < 2500, "{v:?}: the example turn is {example_tokens} tokens");
-        assert!(llm::estimate_tokens(&llm::preface_text_v(&t, v)) < 5000, "{v:?}");
+        assert!(llm::estimate_tokens(&llm::preface_text_v(&t, v)) < 5500, "{v:?}");
     }
     // every worked example is a valid answer under the very validation the real answers face
     let lines: Vec<Vec<(usize, String)>> =
@@ -1684,7 +1686,11 @@ fn the_merge_says_per_role_how_many_proposals_llm_add_false_dropped() {
 fn the_frozen_configuration_is_in_the_real_roles_toml_and_think_is_the_default() {
     plain_variant();
     let t = Taxonomy::parse(TAXONOMY).unwrap();
-    assert_eq!(t.role.iter().filter(|r| r.keep_rule).count(), 26, "add-only: the LLM never removes a rule role");
+    assert_eq!(
+        t.role.iter().filter(|r| r.keep_rule).count(),
+        roles::IDS.len(),
+        "add-only: the LLM never removes a rule role"
+    );
     assert!(t.role.iter().all(|r| !r.llm_add), "the LLM is off for every role until its additions are audited");
     assert_eq!(t.role.iter().filter(|r| r.llm_add).count(), 0);
     assert!(TAXONOMY.contains("FROZEN CONFIGURATION") && TAXONOMY.contains("unaudited"));
@@ -1696,10 +1702,10 @@ fn the_frozen_configuration_is_in_the_real_roles_toml_and_think_is_the_default()
 #[test]
 fn the_scratch_taxonomy_turns_every_llm_add_on_and_the_real_one_has_none() {
     plain_variant();
-    // the scratch environments rely on this: stripping the 26 `llm_add = false` lines leaves 26 roles with it on
-    assert_eq!(TAXONOMY.matches("llm_add = false\n").count(), 26);
+    // the scratch environments rely on this: stripping the `llm_add = false` lines leaves every role with it on
+    assert_eq!(TAXONOMY.matches("llm_add = false\n").count(), roles::IDS.len());
     let scratch = Taxonomy::parse(&test_taxonomy()).unwrap();
-    assert_eq!(scratch.role.len(), 26);
+    assert_eq!(scratch.role.len(), roles::IDS.len());
     assert!(scratch.role.iter().all(|r| r.llm_add && r.keep_rule));
     // the flag is merge-time only: the prompt, hence every cache key, is the same
     assert_eq!(scratch.hash(), Taxonomy::parse(TAXONOMY).unwrap().hash());

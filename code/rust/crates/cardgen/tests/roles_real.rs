@@ -116,7 +116,7 @@ fn the_real_roles_toml_merged_with_the_real_cache_adds_no_llm_only_role() {
     let mut index = Index::load(&p.data("knowledge/oracle.json")).unwrap();
     let rules = roles::generate(&index, "").unwrap();
     let taxonomy = Taxonomy::parse(&std::fs::read_to_string(p.data("knowledge/roles.toml")).unwrap()).unwrap();
-    assert_eq!(taxonomy.role.len(), 26);
+    assert_eq!(taxonomy.role.len(), roles::IDS.len());
     assert!(taxonomy.role.iter().all(|r| r.keep_rule && !r.llm_add), "add-only, and no LLM addition for any role");
     // the tracked cache, read as the production merge reads it (think prompt variant, no-think rows)
     let cache = llm::read_rows(&p.data("knowledge/llm_roles.jsonl")).unwrap();
