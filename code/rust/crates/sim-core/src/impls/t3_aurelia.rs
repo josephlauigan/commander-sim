@@ -495,7 +495,7 @@ fn fighter_blocks(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: Player
         if !once_per_turn(g, p, key) || !trigger_window(g, p, Some(src), "target creature blocks it", Some(2.0))? {
             continue;
         }
-        if !live(g, b) || !live(g, a) {
+        if !live(g, b) || !live(g, a) || !crate::engine::ward::pay_ward(g, p, b)? {
             continue;
         }
         assign.retain(|x| x.1 != b);

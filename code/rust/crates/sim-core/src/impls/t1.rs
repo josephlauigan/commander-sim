@@ -1537,7 +1537,10 @@ fn roil(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let q = g.perm(m).owner;
     let cd = g.perm(src).cd;
     // targeted: can be answered
-    if crate::ai::protect_response(g, q, m, "steal", Some(p), cd)? || !g.perm(m).on_bf {
+    if crate::ai::protect_response(g, q, m, "steal", Some(p), cd)?
+        || !g.perm(m).on_bf
+        || !crate::engine::ward::pay_ward(g, p, m)?
+    {
         return Ok(());
     }
     let q = g.perm(m).owner;

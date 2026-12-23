@@ -232,7 +232,10 @@ fn virtuoso_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let Some(t) = stun_target(g, p) else { return Ok(()) };
-    if trigger_window(g, p, Some(src), "tap a creature and put a stun counter on it", Some(4.0))? && live(g, t) {
+    if trigger_window(g, p, Some(src), "tap a creature and put a stun counter on it", Some(4.0))?
+        && live(g, t)
+        && crate::engine::ward::pay_ward(g, p, t)?
+    {
         g.perm_mut(t).tapped = true;
         stun(g, t);
         crate::glog!(g, "    {} is tapped and stunned", g.perm(t).name);
@@ -361,7 +364,10 @@ fn mage_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         (None, Some(b)) => b,
         _ => return Ok(()),
     };
-    if trigger_window(g, p, Some(src), "return another creature to its owner's hand", Some(4.0))? && live(g, pick) {
+    if trigger_window(g, p, Some(src), "return another creature to its owner's hand", Some(4.0))?
+        && live(g, pick)
+        && crate::engine::ward::pay_ward(g, p, pick)?
+    {
         bounce(g, pick)?;
     }
     Ok(())
@@ -580,7 +586,10 @@ fn wasp_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     } else {
         max_by(&heroes, |x| pval(g, x) + if g.player(p).ring_bearer == Some(x) { 5.0 } else { 0.0 }).unwrap_or(src)
     };
-    if (human || trigger_window(g, p, Some(src), "a Hero gains hexproof until end of turn", Some(2.0))?) && live(g, t) {
+    if (human || trigger_window(g, p, Some(src), "a Hero gains hexproof until end of turn", Some(2.0))?)
+        && live(g, t)
+        && crate::engine::ward::pay_ward(g, p, t)?
+    {
         super::partials::eot_kw(g, t, "hexproof");
     }
     Ok(())

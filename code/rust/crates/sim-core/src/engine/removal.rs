@@ -157,6 +157,26 @@ pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, sp
 /// actor removes m (kind: 'destroy', 'exile', 'bounce', 'tuck', 'top', 'dmgN', 'shrinkN', 'zero', a lock ...) with
 /// spell, if any. Python's `apply_removal`.
 pub fn apply_removal(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind: &str, spell: Option<CardId>) -> Res {
+    g.keep_object(|g| remove_one(g, actor, m, kind, spell, true))
+}
+
+/// `apply_removal` for an effect that targets nothing ("each creature", damage dealt back): no hexproof, shroud or
+/// ward, nothing "becomes the target", and nothing to redirect
+pub fn apply_removal_each(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind: &str, spell: Option<CardId>) -> Res {
+    let prev = std::mem::replace(&mut g.untargeted, true);
+    let r = g.keep_object(|g| remove_one(g, actor, m, kind, spell, false));
+    g.untargeted = prev;
+    r
+}
+
+fn remove_one(
+    g: &mut Game,
+    actor: Option<PlayerId>,
+    m: PermId,
+    kind: &str,
+    spell: Option<CardId>,
+    targets: bool,
+) -> Res {
     let owner = g.perm(m).owner;
     let mut kind: Sym = intern(kind);
     if let (Some(n), Some(a)) = (dmg_amount(kind, "dmg"), actor)
@@ -178,14 +198,15 @@ pub fn apply_removal(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind: &st
     {
         kind = intern(&format!("dmg{}", crate::impls::t3_aurelia::gisela_scale(g, owner, n))); // Gisela
     }
-    if !g.perm(m).on_bf || untargetable(g, m) {
+    if !g.perm(m).on_bf || g.perm(m).phased || (targets && untargetable(g, m)) {
         return Ok(());
     }
-    if let Some(a) = actor.filter(|&a| a != owner) {
+    if let Some(a) = actor.filter(|&a| a != owner && targets) {
         crate::impls::bites::becomes_target(g, m, a)?; // Tenured Concocter: "becomes the target of ... an opponent controls"
         crate::impls::green_cards::becomes_target(g, m, a)?; // Cactarantula
     }
-    if !matches!(&*kind, "edict" | "wipe") && crate::impls::t6_copies::image_targeted(g, m)? && !g.perm(m).on_bf {
+    let aimed = targets && !matches!(&*kind, "edict" | "wipe");
+    if aimed && crate::impls::t6_copies::image_targeted(g, m)? && !g.perm(m).on_bf {
         return Ok(()); // --- card-models-2: a Phantasmal Image that became the target is sacrificed
     }
     if (kind == "destroy" || kind.starts_with("dmg")) && indestructible(g, m) {
@@ -193,7 +214,7 @@ pub fn apply_removal(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind: &st
             && let Some(n) = dmg_amount(kind, "dmg")
             && !repl::no_damage(g, m)
             && !repl::tajic_prevents(g, m)
-            && (actor == Some(owner) || actor.is_none() || crate::engine::ward::pay_ward(g, actor.unwrap(), m)?)
+            && (!targets || actor.is_none_or(|a| a == owner) || crate::engine::ward::pay_ward(g, actor.unwrap(), m)?)
         {
             crate::impls::smaug::impenetrable_damaged(g, m, n)?;
         }
@@ -216,12 +237,19 @@ pub fn apply_removal_rest(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind
         return Ok(());
     }
     // ward: any spell or ability an opponent controls that targets m (`ward::pay_ward`)
-    if let Some(a) = actor.filter(|&a| a != owner)
+    let targets = !g.untargeted;
+    if let Some(a) = actor.filter(|&a| a != owner && targets)
         && !crate::engine::ward::pay_ward(g, a, m)?
     {
         return Ok(());
     }
-    if g.perm(m).cd.is_some() && spell.is_some() && actor != Some(owner) && !cardcode::removal_taxes(g, actor, m, kind)?
+    // (the costs of targeting a permanent; "whenever damage is dealt to it" applies to what does not target too)
+    let taxed = targets || &*g.perm(m).ability_name(&g.db) == "Phyrexian Obliterator";
+    if g.perm(m).cd.is_some()
+        && spell.is_some()
+        && actor != Some(owner)
+        && taxed
+        && !cardcode::removal_taxes(g, actor, m, kind)?
     {
         return Ok(());
     }

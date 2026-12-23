@@ -344,6 +344,9 @@ fn mabel_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if owner(g, t) != p {
         crime(g, p)?;
     }
+    if !crate::engine::ward::pay_ward(g, p, t)? {
+        return Ok(());
+    }
     if is_walker(g, t) {
         let l = g.perm(t).loyalty.unwrap_or(0) - 3;
         g.perm_mut(t).loyalty = Some(l);
@@ -896,7 +899,7 @@ fn suspect(g: &mut Game, m: PermId) {
 
 /// -n/-n until end of turn on m (a lethal one goes through the removal code)
 fn shrink(g: &mut Game, p: PlayerId, m: PermId, n: i32) -> Res {
-    if !g.perm(m).on_bf {
+    if !g.perm(m).on_bf || !crate::engine::ward::pay_ward(g, p, m)? {
         return Ok(());
     }
     if etgh(g, m) <= n {

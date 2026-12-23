@@ -338,7 +338,10 @@ fn mistblade(g: &mut Game, src: Src, _p: PlayerId, a: PermId, d: PlayerId, _dmg:
         g.player(d).perms.iter().copied().filter(|&m| g.is_creature(m) && !untargetable(g, m)).collect();
     let Some(t) = max_by(&cs, |m| pval(g, m)) else { return Ok(()) };
     let o = owner(g, src);
-    if trigger_window(g, o, Some(src), &format!("return {} to hand", g.perm(t).name), Some(5.0))? && controls(g, d, t) {
+    if trigger_window(g, o, Some(src), &format!("return {} to hand", g.perm(t).name), Some(5.0))?
+        && controls(g, d, t)
+        && crate::engine::ward::pay_ward(g, o, t)?
+    {
         bounce(g, t)?;
     }
     Ok(())
@@ -1009,6 +1012,7 @@ fn hullbreaker(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res {
     if pval(g, t) >= 3.0
         && trigger_window(g, caster, Some(src), &format!("return {} to hand", g.perm(t).name), Some(5.0))?
         && g.perm(t).on_bf
+        && crate::engine::ward::pay_ward(g, caster, t)?
     {
         bounce(g, t)?;
     }

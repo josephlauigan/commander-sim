@@ -303,6 +303,13 @@ pub(crate) fn godo_keys(g: &Game, p: PlayerId) -> Vec<PermId> {
 /// the token copy is hasty and goes at the end step. Not resolved: the spell stays "on the stack" (Dualcaster copies it)
 /// and ends in the graveyard.
 pub(crate) fn cast_copy_spell(g: &mut Game, p: PlayerId, c: CardId, target: PermId, resolve: bool) -> Res<bool> {
+    g.keep_object(|g| {
+        g.new_object();
+        copy_spell_cast(g, p, c, target, resolve)
+    })
+}
+
+fn copy_spell_cast(g: &mut Game, p: PlayerId, c: CardId, target: PermId, resolve: bool) -> Res<bool> {
     let (gn, pips) = cost(g, p, c);
     if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, gn, &pips, false) {
         return Ok(false);
@@ -317,7 +324,8 @@ pub(crate) fn cast_copy_spell(g: &mut Game, p: PlayerId, c: CardId, target: Perm
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {} -> {}", g.player(p).name, cname(g, c), nm(g, target));
-    on_cast(g, p, c)?;
+    g.keep_object(|g| on_cast(g, p, c))?;
+    crate::impls::card_models3::spell_targeted(g, &crate::state::Ctx { target: Some(target), ..Default::default() })?;
     if g.over || !counter_window(g, p, c, 6.0, vec![])? {
         g.player_mut(p).gy.push(c);
         return Ok(false);

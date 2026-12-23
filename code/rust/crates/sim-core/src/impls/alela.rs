@@ -2071,7 +2071,7 @@ fn patriarch_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 
 /// -n/-n until end of turn on m (a lethal one goes through the removal code)
 fn shrink(g: &mut Game, p: PlayerId, m: PermId, n: i32) -> Res {
-    if !g.perm(m).on_bf {
+    if !g.perm(m).on_bf || !crate::engine::ward::pay_ward(g, p, m)? {
         return Ok(());
     }
     if etgh(g, m) <= n {

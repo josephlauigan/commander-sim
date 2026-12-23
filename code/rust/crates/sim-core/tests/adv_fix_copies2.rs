@@ -219,7 +219,6 @@ fn flash_photography_at_instant_speed_still_copies_a_good_nonlegend() {
 /// The AI that casts a token copy spell targets something too: a Phantasmal Image is sacrificed (and then the spell has
 /// no target)
 #[test]
-#[ignore = "adv: the AI's token copy spells carry no target, so an Image is not sacrificed, open"]
 fn an_ais_heat_shimmer_on_a_phantasmal_image_sacrifices_it() {
     let mut g = game();
     let m = image_of(&mut g, P1, TITAN);
@@ -618,7 +617,6 @@ fn protege_can_choose_an_army_made_this_turn() {
 // ================================================================== the Phantasmal Image trigger
 /// "Volcanic Torrent deals X damage to each creature and planeswalker your opponents control": it targets nothing
 #[test]
-#[ignore = "adv: damage to each creature sacrifices an Image as if it were targeted, open"]
 fn volcanic_torrent_does_not_target_an_image() {
     let mut g = game();
     let m = image_of(&mut g, P1, "Llanowar Elves");
@@ -1153,7 +1151,6 @@ fn the_apparitions_illusion_has_the_copy_cards_mana_value() {
 
 /// a triggered ability that targets the Image without removing it: Frost Titan taps it
 #[test]
-#[ignore = "adv: a triggered ability that only taps an Image does not sacrifice it, open"]
 fn frost_titans_tap_sacrifices_the_image() {
     let mut g = game();
     let m = image_of(&mut g, P1, TITAN);

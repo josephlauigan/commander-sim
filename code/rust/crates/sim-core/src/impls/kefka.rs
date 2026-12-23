@@ -21,7 +21,7 @@ use crate::engine::cast::{cast_card, copy_spell};
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of_x, pay, pay_spell, phyrexian_life, total_mana};
 use crate::engine::pool::Kind;
-use crate::engine::removal::{apply_removal, legal_targets};
+use crate::engine::removal::{apply_removal, apply_removal_each, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::{may_window, trigger_window};
 use crate::engine::tutors::card_worth;
@@ -770,7 +770,7 @@ fn splatter(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
         }
         if g.is_creature(m) {
             if etgh(g, m) <= 4 {
-                apply_removal(g, Some(p), m, "dmg4", Some(c))?;
+                apply_removal_each(g, Some(p), m, "dmg4", Some(c))?;
             }
         } else if g.perm(m).cd.is_some_and(|cd| g.db.get(cd).types.has(Types::PLANESWALKER)) {
             let l = g.perm(m).loyalty.unwrap_or(0) - 4;

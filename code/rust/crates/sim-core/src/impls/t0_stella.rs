@@ -18,7 +18,7 @@ use crate::engine::cast::{cast_card, casts_this_turn, copy_spell, is_casts, spel
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana};
 use crate::engine::pool::Kind;
-use crate::engine::removal::{apply_removal, legal_targets};
+use crate::engine::removal::{apply_removal, apply_removal_each, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
@@ -487,7 +487,7 @@ fn torrent_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym>
             }
             if g.is_creature(m) {
                 if crate::engine::values::etgh(g, m) <= x {
-                    apply_removal(g, Some(p), m, &kind, Some(c))?; // damage that kills; smaller damage wears off
+                    apply_removal_each(g, Some(p), m, &kind, Some(c))?; // damage that kills; smaller damage wears off
                 }
             } else if let Some(l) = g.perm(m).loyalty {
                 g.perm_mut(m).loyalty = Some(l - x);

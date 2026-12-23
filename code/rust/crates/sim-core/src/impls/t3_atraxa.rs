@@ -231,7 +231,9 @@ fn ichor_target(g: &Game, p: PlayerId) -> Option<PermId> {
 }
 
 fn ichor_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    if let Some(t) = ichor_target(g, p) {
+    if let Some(t) = ichor_target(g, p)
+        && crate::engine::ward::pay_ward(g, p, t)?
+    {
         crate::glog!(g, "    Drown in Ichor: {} gets -4/-4", name(g, t));
         die(g, t, intern("sba"))?;
     }

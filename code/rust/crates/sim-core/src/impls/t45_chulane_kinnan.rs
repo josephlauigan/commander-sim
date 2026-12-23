@@ -340,7 +340,10 @@ fn koma_combat(g: &mut Game, src: Src, active: PlayerId) -> Res {
         }
         sac_serpent(g, o, src)?;
         let label = format!("Koma taps {}", g.perm(t).name);
-        if ability_window(g, o, Some(src), &label, None, Some(t))? && live(g, t) {
+        if ability_window(g, o, Some(src), &label, None, Some(t))?
+            && live(g, t)
+            && crate::engine::ward::pay_ward(g, o, t)?
+        {
             g.perm_mut(t).tapped = true;
             crate::glog!(g, "    {label}");
         }

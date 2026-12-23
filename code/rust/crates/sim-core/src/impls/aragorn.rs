@@ -141,7 +141,9 @@ fn pump(g: &mut Game, p: PlayerId) -> Res {
                 .unwrap(),
         }
     };
-    super::common::eot(g, m, 4, 4);
+    if crate::engine::ward::pay_ward(g, p, m)? {
+        super::common::eot(g, m, 4, 4);
+    }
     Ok(())
 }
 

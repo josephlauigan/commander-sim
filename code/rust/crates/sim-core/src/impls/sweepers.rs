@@ -10,7 +10,7 @@
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::discard_worst;
 use crate::engine::life::{check_state, lose_life};
-use crate::engine::removal::apply_removal;
+use crate::engine::removal::{apply_removal, apply_removal_each};
 use crate::engine::repl;
 use crate::engine::stack::trigger_window;
 use crate::engine::values::{army_of, epow, etgh, has_type, indestructible, pval, subtypes, untargetable};
@@ -421,12 +421,12 @@ fn ral_run(g: &mut Game, p: PlayerId, n: i64) -> Res {
                     // loses 2 loyalty
                     if g.is_creature(m) {
                         if etgh(g, m) <= 2 {
-                            apply_removal(g, Some(p), m, "dmg2", None)?;
+                            apply_removal_each(g, Some(p), m, "dmg2", None)?;
                         }
                     } else if walker {
                         let l = g.perm(m).loyalty.unwrap_or(0);
                         if l <= 2 {
-                            apply_removal(g, Some(p), m, "dmg6", None)?;
+                            apply_removal_each(g, Some(p), m, "dmg6", None)?;
                         } else {
                             g.perm_mut(m).loyalty = Some(l - 2);
                         }

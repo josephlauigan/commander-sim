@@ -1194,7 +1194,8 @@ fn heritage_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Play
         s
     };
     let Some(t) = max_by(&pool, |m| score(g, m)) else { return Ok(vec![]) };
-    if trigger_window(g, p, Some(src), "double strike", None)? && live(g, t) {
+    if trigger_window(g, p, Some(src), "double strike", None)? && live(g, t) && crate::engine::ward::pay_ward(g, p, t)?
+    {
         crate::impls::partials::eot_kw(g, t, intern("double strike"));
         crate::glog!(g, "    {} gains double strike (Duelist's Heritage)", g.perm(t).name);
     }
@@ -1478,7 +1479,7 @@ pub fn judgment_strike(g: &mut Game, q: PlayerId, hit: &[PermId]) -> Res {
         }
         // (damage is not kept marked in this engine: it kills at the toughness, as `partials::deal_noncombat`)
         if n > 0 && live(g, a) && etgh(g, a) <= n {
-            crate::engine::removal::apply_removal(g, Some(q), a, &format!("dmg{n}"), None)?;
+            crate::engine::removal::apply_removal_each(g, Some(q), a, &format!("dmg{n}"), None)?;
         }
     }
     Ok(())

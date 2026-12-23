@@ -470,7 +470,7 @@ fn witch_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 
 /// -N/-N until end of turn: it dies if its toughness is N or less
 fn shrink(g: &mut Game, p: PlayerId, m: PermId, n: i32) -> Res {
-    if !g.perm(m).on_bf {
+    if !g.perm(m).on_bf || !crate::engine::ward::pay_ward(g, p, m)? {
         return Ok(());
     }
     if etgh(g, m) <= n {

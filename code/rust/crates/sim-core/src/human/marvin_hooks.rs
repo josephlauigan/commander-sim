@@ -142,7 +142,10 @@ fn aimed(
                 t = x;
             }
         }
-        if live(g, t) {
+        if is_copy {
+            g.new_object(); // a copy is an ability of its own: what it targets becomes its target anew
+        }
+        if live(g, t) && crate::engine::ward::pay_ward(g, p, t)? {
             eff(g, t)?;
         }
         Ok(())
@@ -168,7 +171,7 @@ fn plain(
 }
 
 fn shrink(g: &mut Game, p: PlayerId, t: PermId, n: i32) -> Res {
-    if !g.perm(t).on_bf {
+    if !g.perm(t).on_bf || !crate::engine::ward::pay_ward(g, p, t)? {
         return Ok(());
     }
     if etgh(g, t) <= n {

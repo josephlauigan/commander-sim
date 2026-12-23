@@ -164,7 +164,7 @@ fn angelic_page(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
 // ------------------------------------------------------------------ Cabal Patriarch
 /// -n/-n until end of turn on t (a lethal one goes through the removal code)
 fn shrink(g: &mut Game, p: PlayerId, t: PermId, n: i32) -> Res {
-    if !g.perm(t).on_bf {
+    if !g.perm(t).on_bf || !crate::engine::ward::pay_ward(g, p, t)? {
         return Ok(());
     }
     if values::etgh(g, t) <= n {

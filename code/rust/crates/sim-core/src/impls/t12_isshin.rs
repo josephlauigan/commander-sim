@@ -317,7 +317,9 @@ fn hammers_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Playe
         return Ok(vec![]);
     }
     for q in opps {
-        if let Some(m) = pick(g, q) {
+        if let Some(m) = pick(g, q)
+            && crate::engine::ward::pay_ward(g, o, m)?
+        {
             g.perm_mut(m).tapped = true;
         }
     }

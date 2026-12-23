@@ -241,3 +241,51 @@ fn an_empowered_jace_and_an_animated_land_entered_this_turn() {
     let c = cast_hand(&mut g, P0, "Sakashima's Protege");
     assert_eq!(face(&g, the(&g, P0, c)), "Darksteel Citadel", "{:?}", g.perm(stand_in).name);
 }
+
+// ================================================================== targeting: once per spell or ability
+/// a Phantasmal Image of p's that shows `name`
+fn image_of(g: &mut Game, p: PlayerId, name: &str) -> PermId {
+    let a = perm(g, p, name);
+    let c = cast_hand(g, p, "Phantasmal Image");
+    let m = the(g, p, c);
+    assert_eq!(face(g, m), name);
+    zones::leave(g, a).unwrap();
+    m
+}
+
+#[test]
+fn damage_to_each_creature_targets_none_of_them() {
+    for spell in ["Splatter Technique", "Ral and the Implicit Maze"] {
+        let mut g = game();
+        let m = image_of(&mut g, P1, "Llanowar Elves");
+        g.perm_mut(m).data.set(DataKey::Indestr, Val::Bool(true)); // (so the damage itself does nothing)
+        g.log = Some(vec![]);
+        cast_hand(&mut g, P0, spell);
+        assert!(g.perm(m).on_bf, "{spell}: an indestructible Image was sacrificed to a spell with no target");
+    }
+}
+
+#[test]
+fn a_triggered_ability_that_only_bounces_or_taps_sacrifices_the_image() {
+    for card in ["Deluge Virtuoso", "Man-o'-War"] {
+        let mut g = game();
+        let m = image_of(&mut g, P1, "Grave Titan");
+        let c = take(&mut g, P0, card);
+        zones::enter(&mut g, P0, c, zones::Enter { was_cast: true, ..Default::default() }).unwrap();
+        stack::settle_stack(&mut g).unwrap();
+        assert!(!g.perm(m).on_bf, "{card}");
+    }
+}
+
+#[test]
+fn a_warded_creature_is_paid_for_once() {
+    // Soul Enervation's -4/-4: the ward was asked as it was targeted and again as the lethal shrink removed it
+    let mut g = game();
+    lands(&mut g, P0, "Swamp", 8, false);
+    let t = perm(&mut g, P1, "Greenbelt Radical"); // 4/4, ward {2}
+    let c = take(&mut g, P0, "Soul Enervation");
+    zones::enter(&mut g, P0, c, zones::Enter { was_cast: true, ..Default::default() }).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(!g.perm(t).on_bf);
+    assert_eq!(g.player(P0).lands.iter().filter(|&&l| g.perm(l).tapped).count(), 2);
+}

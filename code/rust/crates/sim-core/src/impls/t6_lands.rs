@@ -9,7 +9,7 @@ use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable, discard_worst, on_cast};
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana};
-use crate::engine::removal::apply_removal;
+use crate::engine::removal::{apply_removal, apply_removal_each};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window_card, counter_window};
 use crate::engine::tutors::card_worth;
@@ -668,7 +668,7 @@ fn mount_wipe_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
             .collect();
         for m in all {
             if g.perm(m).on_bf {
-                apply_removal(g, Some(p), m, "destroy", None)?;
+                apply_removal_each(g, Some(p), m, "destroy", None)?;
             }
         }
     }

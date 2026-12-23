@@ -1109,7 +1109,7 @@ fn redirect_response(
     actor: Option<PlayerId>,
     spell: Option<CardId>,
 ) -> Res<bool> {
-    if spell.is_none() || g.humans.get(owner).is_some() || silenced(g, owner) || !g.perm(m).on_bf {
+    if spell.is_none() || g.untargeted || g.humans.get(owner).is_some() || silenced(g, owner) || !g.perm(m).on_bf {
         return Ok(false);
     }
     let hand = &g.player(owner).hand;

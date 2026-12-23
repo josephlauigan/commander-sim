@@ -132,6 +132,10 @@ pub enum DataKey {
     /// a Wizard token made by Kuja, Genome Sorcerer: it pings when its controller casts a noncreature spell
     KujaWiz,
     Frozen,
+    /// the last spell or ability (`Game::object`) whose targeting set off the Phantasmal Image ability
+    ImageSeen,
+    /// the last spell or ability whose ward was asked for: the number if it was paid, its negative if it countered
+    WardSeen,
     GarlandHit,
     Held,
     Hidden,
@@ -1642,6 +1646,13 @@ pub struct Game {
     pub trig_probe: bool,
     /// the stack item of the trigger being resolved (by id)
     pub trig_current: Option<u32>,
+    /// the spell or ability now being announced or resolved, 0 for none: a permanent it targets "becomes the target"
+    /// of it once (`new_object`)
+    pub object: u32,
+    /// the last number `new_object` gave out
+    pub objects: u32,
+    /// `removal::apply_removal_each` is running: nothing is targeted, so nothing redirects it
+    pub untargeted: bool,
     /// the source and controller of the hook trigger being probed or resolved (`hooks::trigger_controller`)
     pub trig_ctl: Option<(PermId, PlayerId)>,
     /// the abilities of the multi-ability hook being resolved that it may run (0 = all): `Trigger::abs`, set by
@@ -1929,6 +1940,9 @@ impl Game {
             stack_pushes: 0,
             trig_probe: false,
             trig_current: None,
+            object: 0,
+            objects: 0,
+            untargeted: false,
             trig_ctl: None,
             trig_abs: 0,
             probe_wins: vec![],
@@ -2161,6 +2175,20 @@ impl Game {
         self.lands_in.retain(|e| e.0 == st);
         self.lands_in.push((st, id));
         id
+    }
+
+    /// a new spell or ability: what it targets becomes its target once (ward, Phantasmal Image)
+    pub fn new_object(&mut self) {
+        self.objects += 1;
+        self.object = self.objects;
+    }
+
+    /// run f (a response, a nested trigger) and come back to the spell or ability that was being carried out
+    pub fn keep_object<T>(&mut self, f: impl FnOnce(&mut Game) -> T) -> T {
+        let prev = self.object;
+        let r = f(self);
+        self.object = prev;
+        r
     }
 
     /// m entered the battlefield this turn (`Game::entered`)

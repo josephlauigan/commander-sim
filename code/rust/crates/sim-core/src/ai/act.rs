@@ -14,6 +14,13 @@ use crate::tag::Tag;
 
 /// make play `a` for p: true if it did anything
 pub fn perform(g: &mut Game, p: PlayerId, a: &Action) -> Res<bool> {
+    g.keep_object(|g| {
+        g.new_object();
+        perform_one(g, p, a)
+    })
+}
+
+fn perform_one(g: &mut Game, p: PlayerId, a: &Action) -> Res<bool> {
     match a {
         Action::Cast { card, zone } => brain::do_cast(g, p, *card, *zone),
         Action::Removal { card, targets, kick, kind } => brain::cast_removal(g, p, *card, targets, *kick, *kind),

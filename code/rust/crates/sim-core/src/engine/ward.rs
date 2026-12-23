@@ -15,15 +15,31 @@ use crate::engine::values::*;
 use crate::engine::zones::*;
 use crate::flow::Res;
 use crate::ids::{PermId, PlayerId};
-use crate::state::Game;
+use crate::state::{DataKey, Game, Val};
 use crate::tag::Tag;
 
 /// `actor`'s spell or ability targets permanent `m`: false if a ward on it counters the spell or ability (the
 /// effect does not happen), true if there is no ward or it was paid. Targeting your own permanent never wards.
 pub fn pay_ward(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
+    // a Phantasmal Image is sacrificed whoever targets it, its own controller included
+    if crate::impls::t6_copies::image_targeted(g, m)? && !g.perm(m).on_bf {
+        return Ok(false);
+    }
+    let object = i64::from(g.object);
+    let seen = actor != g.perm(m).owner && object != 0;
+    if seen {
+        match g.perm(m).data.get(DataKey::WardSeen) {
+            Some(&Val::Int(n)) if n == object => return Ok(true), // paid as this spell or ability targeted it
+            Some(&Val::Int(n)) if n == -object => return Ok(false),
+            _ => {}
+        }
+    }
     let prev = g.pay_for.take();
-    let result = pay_ward_inner(g, actor, m);
+    let result = g.keep_object(|g| pay_ward_inner(g, actor, m));
     g.pay_for = prev;
+    if seen && let Ok(paid) = result {
+        g.perm_mut(m).data.set(DataKey::WardSeen, Val::Int(if paid { object } else { -object }));
+    }
     result
 }
 

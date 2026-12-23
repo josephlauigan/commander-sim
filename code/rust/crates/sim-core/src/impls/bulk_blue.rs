@@ -270,11 +270,11 @@ pub fn spree_extra(g: &mut Game, q: PlayerId, ctr: CardId) -> Res<bool> {
 /// Amazing Acrobatics countered a spell: its other mode taps one or two target creatures (opposing ones: the biggest
 /// that are untapped)
 pub fn acrobatics_tap(g: &mut Game, q: PlayerId) -> Res {
-    tap_best(g, q, 2);
+    tap_best(g, q, 2)?;
     Ok(())
 }
 
-fn tap_best(g: &mut Game, q: PlayerId, n: usize) -> usize {
+fn tap_best(g: &mut Game, q: PlayerId, n: usize) -> Res<usize> {
     let mut cs: Vec<PermId> = g
         .opps(q)
         .flat_map(|o| g.player(o).perms.iter().copied().collect::<Vec<_>>())
@@ -283,10 +283,12 @@ fn tap_best(g: &mut Game, q: PlayerId, n: usize) -> usize {
     cs.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
     cs.truncate(n);
     for &m in &cs {
-        g.perm_mut(m).tapped = true;
-        crate::glog!(g, "    {} is tapped", g.perm(m).name);
+        if crate::engine::ward::pay_ward(g, q, m)? {
+            g.perm_mut(m).tapped = true;
+            crate::glog!(g, "    {} is tapped", g.perm(m).name);
+        }
     }
-    cs.len()
+    Ok(cs.len())
 }
 
 // ================================================================== Kasmina's Transmutation

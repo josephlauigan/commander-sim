@@ -109,7 +109,7 @@ pub const MIGHTSTONE: &str = "The Mightstone and Weakstone";
 
 /// -5/-5 until end of turn on m (a lethal one goes through the removal code)
 fn shrink5(g: &mut Game, p: PlayerId, m: PermId) -> Res {
-    if !g.perm(m).on_bf {
+    if !g.perm(m).on_bf || !crate::engine::ward::pay_ward(g, p, m)? {
         return Ok(());
     }
     if etgh(g, m) <= 5 {

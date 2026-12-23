@@ -661,7 +661,8 @@ fn best_token(g: &Game, p: PlayerId, kind: Kind, lasting: bool, only: Option<Per
     let mut cands = token_targets(g, p, kind);
     match only {
         Some(o) => cands.retain(|&x| x == o),
-        None => cands.retain(|&x| !g.perm(x).cd.is_some_and(|c| g.db.get(c).land)), // (the AI copies no land)
+        // (the AI copies no land, and a Phantasmal Image is gone before the spell can copy it)
+        None => cands.retain(|&x| !g.perm(x).cd.is_some_and(|c| g.db.get(c).land) && !is_image(g, x)),
     }
     let b = max_by(&cands, |x| token_value(g, p, x, lasting))?;
     Some((b, token_value(g, p, b, lasting)))
@@ -677,6 +678,13 @@ pub(crate) fn token_spell_targets(g: &Game, p: PlayerId, c: CardId) -> Option<Ve
     ["Heat Shimmer", "Molten Duplication", "Electroduplicate", PHOTO]
         .contains(&n)
         .then(|| token_targets(g, p, kind_of(n)))
+}
+
+/// the permanent the AI's token copy spell c targets as it is cast (None: not one, or nothing to copy)
+pub(crate) fn ai_token_target(g: &Game, p: PlayerId, c: CardId) -> Option<PermId> {
+    let n = name_of(g, c);
+    ["Heat Shimmer", "Molten Duplication", "Electroduplicate", PHOTO].contains(&n).then_some(())?;
+    best_token(g, p, kind_of(n), spell_lasting(n), None).map(|(t, _)| t)
 }
 
 fn token_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
@@ -1018,9 +1026,17 @@ pub fn image_targeted(g: &mut Game, m: PermId) -> Res<bool> {
         return Ok(false);
     }
     let o = x.owner;
-    if crate::engine::stack::trigger_window(g, o, Some(m), "sacrifice it (it became a target)", Some(2.0))?
-        && g.perm(m).on_bf
-    {
+    let object = g.object;
+    if object != 0 {
+        if g.perm(m).data.get(DataKey::ImageSeen) == Some(&Val::Int(object.into())) {
+            return Ok(false); // already this spell or ability's target
+        }
+        g.perm_mut(m).data.set(DataKey::ImageSeen, Val::Int(object.into()));
+    }
+    let window = g.keep_object(|g| {
+        crate::engine::stack::trigger_window(g, o, Some(m), "sacrifice it (it became a target)", Some(2.0))
+    })?;
+    if window && g.perm(m).on_bf {
         crate::glog!(g, "    {} sacrifices {} (Phantasmal Image became a target)", g.player(o).name, g.perm(m).name);
         die(g, m, "sac")?;
     }

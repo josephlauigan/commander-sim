@@ -903,7 +903,10 @@ pub fn cast_card(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> R
     // Payment has finished. Responses, triggers and resolution pay their own costs.
     let spending = g.player_mut(p).pool.spending.take();
     let paying = g.pay_for.take();
-    let result = cast_card_inner(g, p, c, zone, ctx);
+    let result = g.keep_object(|g| {
+        g.new_object();
+        cast_card_inner(g, p, c, zone, ctx)
+    });
     g.player_mut(p).pool.spending = spending;
     g.pay_for = paying;
     result
@@ -1008,6 +1011,10 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         g.db.get(c).name,
         ctx.target.map_or(String::new(), |t| format!(" -> {} ({})", g.perm(t).name, g.player(g.perm(t).owner).name))
     );
+    // the AI's token copy spell targets as it is cast (ward, a Phantasmal Image), not as it resolves
+    if ctx.target.is_none() && !crate::human::is_human(g, p) {
+        ctx.target = crate::impls::t6_copies::ai_token_target(g, p, c);
+    }
     g.cast_treasure = Some((c, std::mem::take(&mut g.treasure_paid))); // Kalain: Treasure mana paid for this spell
     let prev = g.cur_cast.replace((c, ctx.clone(), zone)); // cast triggers see its targets and X
     let mut fin: Option<StackItem> = None; // the item as it left the stack (stolen, re-aimed)
@@ -1017,7 +1024,7 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
             current.rivaz_exile += grants;
         }
         ctx.rivaz_exile += grants;
-        on_cast(g, p, c)?;
+        g.keep_object(|g| on_cast(g, p, c))?; // (its cast triggers are objects of their own)
         crate::impls::card_models3::spell_targeted(g, &ctx)?; // --- card-models-3: becomes the target of a spell
         if g.over || !g.player(p).alive {
             return Ok(None);
@@ -1711,6 +1718,13 @@ fn enter_permanent_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>)
 /// only "cast or copy" triggers see it. cast=true: "you may cast the copy" (Mizzix's Mastery): a real cast. No card
 /// moves either way.
 pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast: bool) -> Res {
+    g.keep_object(|g| {
+        g.new_object(); // a copy is a spell of its own: what it targets becomes its target anew
+        copy_spell_as(g, p, c, ctx, cast)
+    })
+}
+
+fn copy_spell_as(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast: bool) -> Res {
     if g.db.get(c).perm && !cast {
         return enter_permanent_copy(g, p, c, ctx);
     }
@@ -1723,7 +1737,7 @@ pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast:
         let pl = g.player_mut(p);
         pl.spells_this_turn += 1;
         pl.stat("spells_cast", 1);
-        on_cast(g, p, c)?;
+        g.keep_object(|g| on_cast(g, p, c))?;
     } else {
         magecraft(g, p, Some(c), true)?;
     }
@@ -1742,12 +1756,19 @@ pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast:
 
 /// cast a copy of instant/sorcery card c (Panoptic Mirror): a real cast that can be countered; no card moves
 pub fn cast_spell_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Res<bool> {
+    g.keep_object(|g| {
+        g.new_object();
+        spell_copy_cast(g, p, c, ctx)
+    })
+}
+
+fn spell_copy_cast(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Res<bool> {
     let ctx = ctx.cloned().unwrap_or_default();
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     crate::glog!(g, "  {} casts a copy of {}", g.player(p).name, g.db.get(c).name);
-    on_cast(g, p, c)?;
+    g.keep_object(|g| on_cast(g, p, c))?;
     crate::impls::card_models3::spell_targeted(g, &ctx)?; // the copy is a spell: its target "becomes the target of a spell"
     if g.over || !g.player(p).alive {
         return Ok(false);

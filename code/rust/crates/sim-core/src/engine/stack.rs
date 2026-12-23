@@ -340,6 +340,13 @@ fn late_order(g: &Game, ts: Vec<Trigger>, late_last: bool) -> Vec<Trigger> {
 
 /// carry out a trigger's effect
 fn call(g: &mut Game, t: &Trigger) -> Res {
+    g.keep_object(|g| {
+        g.new_object();
+        call_one(g, t)
+    })
+}
+
+fn call_one(g: &mut Game, t: &Trigger) -> Res {
     let prev = std::mem::replace(&mut g.last_cast_etb, t.cast_etb);
     let r = match &t.act {
         TrigAct::RivazExile { m } => crate::impls::t45_urdragon::rivaz_exile(g, *m),
@@ -1089,6 +1096,7 @@ fn trigger_window_out(
         }
         return Ok((true, None));
     }
+    g.new_object(); // (not from the queue: a trigger of its own)
     if g.over || !abilities_answered(g, Some(p)) {
         return Ok((true, None));
     }
@@ -1243,6 +1251,7 @@ fn window_choosing(
     if let Some((perm, face)) = mirror {
         ch.sync_mirror(perm, face);
     }
+    announce(g, &ch)?;
     let before = ch.targets.len();
     if !spec.recheck(g, &mut ch) {
         crate::glog!(g, "    {}: its targets are gone; it does nothing", src_name(g, src));
@@ -1353,6 +1362,7 @@ pub fn trigger_window_card(g: &mut Game, p: PlayerId, cd: CardId, name: &str) ->
         return r;
     }
     crate::t6stats::flow_source(g, p, Some(cd)); // --- ai-flow
+    g.new_object();
     let full = format!("{}: {name}", g.db.get(cd).name);
     let it = new_item(g, p, Some(cd), Ctx::default(), "trigger", 3.0, StackKind::Trigger, full);
     stack_window(g, p, it)
@@ -1404,6 +1414,8 @@ fn target_window_card_inner(
         crate::glog!(g, "    {card_name}: {name}: no legal target, it is not put on the stack");
         return Ok(None);
     };
+    g.new_object();
+    announce(g, &ch)?;
     let (ok, mirror) = if g.over || !abilities_answered(g, Some(p)) {
         (true, None)
     } else if g.trig_current.is_some() {
@@ -1634,6 +1646,7 @@ pub fn ability_window(
     imp: Option<f64>,
     target: Option<PermId>,
 ) -> Res<bool> {
+    g.new_object();
     let flow = src.and_then(|m| g.perm(m).cd); // --- ai-flow: the ability's draws are its source's
     crate::t6stats::flow_source(g, p, flow);
     // Tier 6: an activation that works on a piece of a modeled line is a win step the table may answer
@@ -1663,6 +1676,17 @@ fn targeted(g: &mut Game, target: Option<PermId>) -> Res {
     Ok(())
 }
 
+/// every permanent a triggered ability targets "becomes the target of a spell or ability" (Phantasmal Image), whatever
+/// the ability then does to it
+fn announce(g: &mut Game, ch: &TrigChoice) -> Res {
+    for &(_, t) in &ch.targets {
+        if let crate::engine::choice::Tgt::Perm(m) = t {
+            crate::impls::t6_copies::image_targeted(g, m)?;
+        }
+    }
+    Ok(())
+}
+
 /// --- card-models-2: how an ability put on the stack by `ability_window_ex` left it
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct AbilityRes {
@@ -1686,6 +1710,7 @@ pub fn ability_window_ex(
     imp: Option<f64>,
     ctx: Ctx,
 ) -> Res<AbilityRes> {
+    g.new_object();
     let target = ctx.target;
     let flow = src.and_then(|m| g.perm(m).cd);
     crate::t6stats::flow_source(g, p, flow);
@@ -1719,6 +1744,7 @@ pub fn ability_window_card(
     imp: Option<f64>,
     target: Option<PermId>,
 ) -> Res<bool> {
+    g.new_object();
     crate::t6stats::flow_source(g, p, Some(cd)); // --- ai-flow
     targeted(g, target)?;
     if g.over || !abilities_answered(g, Some(p)) {
@@ -1806,6 +1832,7 @@ pub fn ability_window_rc(
     imp: Option<f64>,
     target: Option<PermId>,
 ) -> Res<(bool, usize)> {
+    g.new_object();
     if !crate::human::is_human(g, p) {
         return Ok((ability_window(g, p, src, name, imp, target)?, 0));
     }
@@ -1816,6 +1843,7 @@ pub fn ability_window_rc(
     {
         return Ok((false, 0));
     }
+    targeted(g, target)?;
     if g.over {
         return Ok((true, 0));
     }
@@ -1837,10 +1865,12 @@ pub fn ability_window_card_rc(
     imp: Option<f64>,
     target: Option<PermId>,
 ) -> Res<(bool, usize)> {
+    g.new_object();
     if !crate::human::is_human(g, p) {
         return Ok((ability_window_card(g, p, cd, name, imp, target)?, 0));
     }
     crate::t6stats::flow_source(g, p, Some(cd));
+    targeted(g, target)?;
     if g.over {
         return Ok((true, 0));
     }
@@ -1879,6 +1909,7 @@ pub fn ability_window_card_ex(
     imp: Option<f64>,
     ctx: Ctx,
 ) -> Res<AbilityRes> {
+    g.new_object();
     let target = ctx.target;
     crate::t6stats::flow_source(g, p, Some(cd));
     targeted(g, target)?;
@@ -2022,6 +2053,10 @@ fn item_countered(g: &Game, id: u32) -> bool {
 }
 
 fn priority(g: &mut Game, id: u32, first: PlayerId) -> Res {
+    g.keep_object(|g| priority_rounds(g, id, first))
+}
+
+fn priority_rounds(g: &mut Game, id: u32, first: PlayerId) -> Res {
     let (mut start, mut rounds) = (first, 0);
     while !g.over && on_stack(g, id) && !item_countered(g, id) {
         let order: Vec<PlayerId> =

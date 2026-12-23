@@ -485,6 +485,10 @@ fn spell_target_perms(ctx: &Ctx) -> Vec<PermId> {
 /// `cast::cast_card` as a spell is cast (any player's spell). The AI gives the poison counter to the opponent with
 /// the most poison (the closest to ten), then the one with the least life.
 pub fn spell_targeted(g: &mut Game, ctx: &Ctx) -> Res {
+    g.keep_object(|g| targeted_by_spell(g, ctx))
+}
+
+fn targeted_by_spell(g: &mut Game, ctx: &Ctx) -> Res {
     let rp = g.db.id(ROTPRIEST);
     for m in spell_target_perms(ctx) {
         // a Phantasmal Image (or a copy of one) that becomes the target of a spell is sacrificed

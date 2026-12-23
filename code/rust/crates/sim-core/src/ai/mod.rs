@@ -443,7 +443,7 @@ pub fn protect_response(
     actor: Option<PlayerId>,
     spell: Option<CardId>,
 ) -> Res<bool> {
-    decks::protect_response(g, owner, m, kind, actor, spell)
+    g.keep_object(|g| decks::protect_response(g, owner, m, kind, actor, spell))
 }
 
 /// ais.wipe_modes (Farewell, Austere Command's modes)

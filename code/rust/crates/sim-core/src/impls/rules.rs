@@ -1438,7 +1438,10 @@ fn oko_exchange(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     let Some(t) = oko_steal_target(g, p) else { return Ok(()) };
     let q = g.perm(t).owner;
     let cd = g.perm(src).cd;
-    if crate::ai::protect_response(g, q, t, "steal", Some(p), cd)? || !controls(g, q, t) {
+    if crate::ai::protect_response(g, q, t, "steal", Some(p), cd)?
+        || !controls(g, q, t)
+        || !crate::engine::ward::pay_ward(g, p, t)?
+    {
         return Ok(());
     }
     crate::impls::kr_weaponry::control_changed(g, t);
@@ -1508,6 +1511,9 @@ fn freeze(g: &mut Game, src: PermId) -> Res {
     let Some(t) = best_opp_nonland(g, o, |g, m| g.is_creature(m) || card_is(g, m, Types::ARTIFACT)) else {
         return Ok(());
     };
+    if !crate::engine::ward::pay_ward(g, o, t)? {
+        return Ok(());
+    }
     g.perm_mut(t).tapped = true;
     g.perm_mut(t).data.set(DataKey::Frozen, Val::Int(1));
     crate::glog!(g, "    Frost Titan taps {} (it doesn't untap next turn)", g.perm(t).name);

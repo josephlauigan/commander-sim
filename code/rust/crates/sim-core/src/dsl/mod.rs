@@ -923,9 +923,15 @@ fn run(
                     crate::engine::stack::flush_triggers(g)?;
                 }
             } else {
+                // "it", "that creature", itself: not a target
+                let aimed = !matches!(sel.sel.as_deref(), Some("self" | "event"));
                 for m in ms {
                     snapshot(g, m, ctx);
-                    apply_removal(g, Some(p), m, &e.kind, spell)?;
+                    if aimed {
+                        apply_removal(g, Some(p), m, &e.kind, spell)?;
+                    } else {
+                        crate::engine::removal::apply_removal_each(g, Some(p), m, &e.kind, spell)?;
+                    }
                     ctx.destroyed += i32::from(e.kind == "destroy" && !g.perm(m).on_bf);
                 }
             }

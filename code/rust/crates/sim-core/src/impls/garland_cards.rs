@@ -172,7 +172,7 @@ fn freighter_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     for t in picks {
-        if live(g, t) && (owner(g, t) == p || !untargetable(g, t)) {
+        if live(g, t) && (owner(g, t) == p || !untargetable(g, t)) && crate::engine::ward::pay_ward(g, p, t)? {
             bounce(g, t)?;
         }
     }

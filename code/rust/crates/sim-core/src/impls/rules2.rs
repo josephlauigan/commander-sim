@@ -1542,6 +1542,9 @@ fn dsphere(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let Some(t) = dsphere_target(g, o) else { return Ok(()) };
+    if !crate::engine::ward::pay_ward(g, o, t)? {
+        return Ok(());
+    }
     let name = g.perm(t).name;
     let same: Vec<PermId> = g
         .opps(o)
@@ -1613,7 +1616,10 @@ fn displacer_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     pay(g, p, 3, "", false)?;
     let name = format!("blink {}", g.perm(t).name);
-    if ability_window(g, p, Some(src), &name, None, Some(t))? && g.perm(t).on_bf {
+    if ability_window(g, p, Some(src), &name, None, Some(t))?
+        && g.perm(t).on_bf
+        && crate::engine::ward::pay_ward(g, p, t)?
+    {
         leave(g, t)?;
         crate::engine::zones::exiled_from_bf(g, t, None)?;
         crate::glog!(g, "  {} blinks {} with Eldrazi Displacer (a token: gone)", pname(g, p), g.perm(t).name);
