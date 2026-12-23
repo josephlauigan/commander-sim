@@ -2928,7 +2928,8 @@ fn pick_counter_where(
             continue;
         }
         // the free modes pay the cost increases (Defense Grid) in mana: `altcost::tax`, 0 when nothing taxes spells
-        let taxed_ok = altcost::tax_payable(g, q, ctr);
+        // (asked only of a card that has such a mode: it walks the board)
+        let taxed_ok = || altcost::tax_payable(g, q, ctr);
         if gp.is_some_and(gycast::counter_mana_only) {
             // a flashback mark: the mana cost only, no alternative cost
             let (cg, cp) = counter_cost(g, ctr, Some(c), Some(q));
@@ -2938,24 +2939,28 @@ fn pick_counter_where(
             }
             continue;
         }
-        if t.has(Tag::Fierce) && commander_out(g, q) && taxed_ok {
+        if t.has(Tag::Fierce) && commander_out(g, q) && taxed_ok() {
             return Some(ctr); // Fierce Guardianship: free with your commander out
         }
-        if t.has(Tag::Pact) && pact_affordable(g, q) && taxed_ok {
+        if t.has(Tag::Pact) && pact_affordable(g, q) && taxed_ok() {
             return Some(ctr); // Pact of Negation: free now, {3}{U}{U} next upkeep
         }
         if t.has(Tag::Pact) && crate::impls::t6_plans::is_t6(g, q) {
             continue; // Tier 6: a Pact whose upkeep can't be paid is not cast (the {0} cost fell through to `can_pay` below)
         }
-        if t.has(Tag::Misstep) && g.player(q).life > 10 && taxed_ok {
+        if t.has(Tag::Misstep) && g.player(q).life > 10 && taxed_ok() {
             return Some(ctr); // Mental Misstep: 2 life
         }
-        if t.has(Tag::Fon) && g.active != Some(q) && !blue_in_hand(g, q, ctr).is_empty() && taxed_ok {
+        if t.has(Tag::Fon) && g.active != Some(q) && !blue_in_hand(g, q, ctr).is_empty() && taxed_ok() {
             return Some(ctr); // Force of Negation: free on others' turns
+        }
+        // one with no other way of paying can't displace a cheaper pick: not priced
+        if !t.has(Tag::Free) && altcost::slot(g, ctr).is_none() && !cheaper(best, ctr) && !loose {
+            continue;
         }
         let (cg, cp) = counter_cost(g, ctr, Some(c), Some(q));
         if t.has(Tag::Free) {
-            if ((!blue_in_hand(g, q, ctr).is_empty() && taxed_ok)
+            if ((!blue_in_hand(g, q, ctr).is_empty() && taxed_ok())
                 || crate::engine::mana::can_pay_spell(g, q, ctr, cg, &cp, false))
                 && best.is_none()
             {
