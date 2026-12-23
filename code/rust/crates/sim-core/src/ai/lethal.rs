@@ -4,8 +4,8 @@
 //! prevented and redirected damage, double strike. It errs towards "no".
 
 use crate::engine::combat::{can_block, double_strike, kw};
-use crate::engine::values::{cmd_dmg_by, epow};
-use crate::ids::{PermId, PlayerId};
+use crate::engine::values::{cmd_dmg_by, epow, etgh};
+use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::Game;
 
 /// one instance of damage to a player: who controls its source, the permanent that is the source (None: a spell), and
@@ -23,6 +23,110 @@ impl Blow {
     pub fn spell(actor: PlayerId, n: i32) -> Blow {
         Blow { actor, source: None, n, combat: false }
     }
+}
+
+/// whose death gives its controller's permanent life: its own creatures' (itself included), the other side's, any
+/// creature's, or only its own death (the life: a number, its power, or for `OwnTough` the dying creature's toughness)
+#[derive(Debug, Clone, Copy)]
+pub enum Dies {
+    Own(i32),
+    Theirs(i32),
+    Any(i32),
+    Itself(i32),
+    ItsPower,
+    OwnTough,
+}
+
+/// the permanents that give their controller life when a creature dies (`tests/fix_vivi4.rs` reads the pool for more)
+pub const DEATH_GAINS: &[(&str, Dies)] = &[
+    ("Al Bhed Salvagers", Dies::Own(1)),
+    ("Apex Witchstalker", Dies::Itself(2)),
+    ("Bastion of Remembrance", Dies::Own(1)),
+    ("Blood Artist", Dies::Any(1)),
+    ("Cauldron of Essence", Dies::Own(1)),
+    ("Conclave Mentor", Dies::ItsPower),
+    ("Cruel Celebrant", Dies::Own(1)),
+    ("Daxos, Blessed by the Sun", Dies::Own(1)),
+    ("Deathgreeter", Dies::Any(1)),
+    ("Elderfang Venom", Dies::Own(1)),
+    ("Falkenrath Noble", Dies::Any(1)),
+    ("Haywire Mite", Dies::Itself(2)),
+    ("Moldervine Reclamation", Dies::Own(1)),
+    ("Sangromancer", Dies::Theirs(3)),
+    ("Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel", Dies::Any(1)),
+    ("South Wind Avatar", Dies::OwnTough),
+    ("Susurian Voidborn", Dies::Own(1)),
+    ("Syr Vondam, Sunstar Exemplar", Dies::Own(1)),
+    ("The Meathook Massacre", Dies::Theirs(1)),
+    ("Vengeful Bloodwitch", Dies::Own(1)),
+    ("Vindictive Vampire", Dies::Own(1)),
+    ("Zulaport Cutthroat", Dies::Own(1)),
+];
+
+/// the permanents that give their controller life when a spell is cast: whose spell, which, and the life
+pub const CAST_GAINS: &[(&str, Casts, i32)] = &[
+    ("Kambal, Consul of Allocation", Casts::OppNoncreature, 2),
+    ("Kor Firewalker", Casts::Colour('R'), 1),
+    ("Sol'kanar the Swamp King", Casts::Colour('B'), 1),
+    ("Sunscorch Regent", Casts::Opp, 1),
+];
+
+#[derive(Debug, Clone, Copy)]
+pub enum Casts {
+    Opp,
+    OppNoncreature,
+    Colour(char),
+}
+
+/// q's permanents, by name
+fn named<'a, T: Copy + 'a>(
+    g: &'a Game,
+    q: PlayerId,
+    table: &'a [(&'a str, T)],
+) -> impl Iterator<Item = (PermId, T)> + 'a {
+    let on = g.player(q).perms.iter().copied().filter(|&m| !g.perm(m).phased);
+    on.filter_map(move |m| {
+        let name = &g.db.get(g.perm(m).cd?).name;
+        table.iter().find(|(n, _)| *n == &**name).map(|&(_, t)| (m, t))
+    })
+}
+
+/// the life q gains as caster casts spell c, before it resolves (Kambal's 2 as a burn spell is cast)
+pub fn cast_gain(g: &Game, q: PlayerId, caster: PlayerId, c: CardId) -> i32 {
+    if g.player(q).life_locked {
+        return 0;
+    }
+    let d = g.db.get(c);
+    let cards = CAST_GAINS.iter().map(|&(n, w, k)| (n, (w, k))).collect::<Vec<_>>();
+    named(g, q, &cards)
+        .filter(|&(_, (w, _))| match w {
+            Casts::Opp => caster != q,
+            Casts::OppNoncreature => caster != q && !d.creature,
+            Casts::Colour(x) => d.colors.has(x),
+        })
+        .map(|(_, (_, k))| k)
+        .sum()
+}
+
+/// the most life q could gain from the creatures that die in a combat in which `attackers` attack q and `blockers` can
+/// block (every creature that can die there is taken to)
+fn death_gain(g: &Game, q: PlayerId, attackers: &[PermId], blockers: &[PermId]) -> i32 {
+    if g.player(q).life_locked {
+        return 0;
+    }
+    let theirs = attackers.len().min(blockers.len()) as i32;
+    let own = blockers.len() as i32;
+    let toughness: i32 = blockers.iter().map(|&b| etgh(g, b).max(0)).sum();
+    named(g, q, DEATH_GAINS)
+        .map(|(m, d)| match d {
+            Dies::Own(k) => k * own,
+            Dies::Theirs(k) => k * theirs,
+            Dies::Any(k) => k * (own + theirs),
+            Dies::Itself(k) => k * i32::from(blockers.contains(&m)),
+            Dies::ItsPower => epow(g, m).max(0) * i32::from(blockers.contains(&m)),
+            Dies::OwnTough => toughness,
+        })
+        .fold(0, i32::saturating_add)
 }
 
 /// what player q has left, as damage is counted against them
@@ -143,7 +247,7 @@ impl Way {
 /// do p's `attackers`, all sent at q, finish q however q blocks? (`boost` as in `landed`.) Each untapped creature of q's
 /// blocks one attacker it can, and a blocked attacker deals q nothing (trample is not counted, and one blocker is taken
 /// to stop a menace creature). One way of losing has to hold after the blocks that take the most off that way, with the
-/// life q's lifelink blockers could gain back
+/// life q's lifelink blockers and death triggers could gain back
 pub fn finishes_through(
     g: &Game,
     p: PlayerId,
@@ -163,6 +267,7 @@ pub fn finishes_through(
     if !g.player(q).life_locked {
         start.life = start.life.saturating_add(back);
     }
+    start.life = start.life.saturating_add(death_gain(g, q, attackers, &blockers));
     let hit = |t: &mut Toll, m: PermId| strikes(g, p, m, extra(m)).for_each(|b| t.hit(g, b));
     let commanders = attackers.iter().copied().filter(|&m| g.perm(m).is_cmd).map(Way::Commander);
     [Way::Life, Way::Poison].into_iter().chain(commanders).any(|way| {

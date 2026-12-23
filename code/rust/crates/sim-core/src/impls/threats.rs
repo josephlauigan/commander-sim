@@ -348,14 +348,15 @@ enum Tgt {
     Perm(PermId),
 }
 
-/// what X damage to `t` is worth to p (<= 0: not worth a target), and whether it kills an opponent
-fn comet_score(g: &Game, p: PlayerId, t: Tgt, x: i32) -> (f64, bool) {
+/// what X damage to `t` is worth to p (<= 0: not worth a target), and whether it kills an opponent (`cast`: the Comet
+/// Storm still to be cast, which an opponent may gain life from)
+fn comet_score(g: &Game, p: PlayerId, t: Tgt, x: i32, cast: Option<CardId>) -> (f64, bool) {
     match t {
         Tgt::Face(q) => {
             let pl = g.player(q);
             if !pl.alive || pl.life_locked || crate::engine::life::prevents_damage(g, q, Some(p)) {
                 (0.0, false)
-            } else if pl.life <= x {
+            } else if pl.life <= x - cast.map_or(0, |c| crate::ai::lethal::cast_gain(g, q, p, c)) {
                 (100.0, true)
             } else {
                 (0.25 * x as f64 * (25.0 / pl.life.max(1) as f64).min(2.0), false)
@@ -376,15 +377,15 @@ fn comet_score(g: &Game, p: PlayerId, t: Tgt, x: i32) -> (f64, bool) {
 }
 
 /// the best `n` distinct targets for X damage: (target, score) in descending score, only worthwhile ones
-fn comet_targets(g: &Game, p: PlayerId, x: i32, n: usize) -> Vec<(Tgt, f64, bool)> {
+fn comet_targets(g: &Game, p: PlayerId, x: i32, n: usize, cast: Option<CardId>) -> Vec<(Tgt, f64, bool)> {
     let mut all: Vec<(Tgt, f64, bool)> = vec![];
     for q in g.opps(p).collect::<Vec<_>>() {
-        let (s, k) = comet_score(g, p, Tgt::Face(q), x);
+        let (s, k) = comet_score(g, p, Tgt::Face(q), x, cast);
         if s > 0.0 {
             all.push((Tgt::Face(q), s, k));
         }
         for &m in &g.player(q).perms {
-            let (s, k) = comet_score(g, p, Tgt::Perm(m), x);
+            let (s, k) = comet_score(g, p, Tgt::Perm(m), x, cast);
             if s > 0.0 {
                 all.push((Tgt::Perm(m), s, k));
             }
@@ -424,7 +425,7 @@ fn comet_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
         return Ok("gy");
     }
     // the AI picks its targets; with none worth hitting the first opponent still takes it
-    let mut tg = comet_targets(g, p, x, n);
+    let mut tg = comet_targets(g, p, x, n, None);
     if tg.is_empty() {
         if let Some(q) = g.opps(p).find(|&q| g.player(q).alive) {
             tg.push((Tgt::Face(q), 0.0, false));
@@ -465,7 +466,7 @@ fn comet_plan(g: &Game, p: PlayerId, c: CardId) -> Option<(i32, u32, f64, i32)> 
     let mut best: Option<(i32, u32, f64, i32)> = None;
     for k in 0..spare.max(0) {
         let x = spare - k;
-        let tg = comet_targets(g, p, x, 1 + k as usize);
+        let tg = comet_targets(g, p, x, 1 + k as usize, Some(c));
         let score: f64 = tg.iter().map(|t| t.1).sum();
         let kills = tg.iter().filter(|t| t.2).count() as i32;
         if best.is_none_or(|b| score > b.2) {
@@ -485,7 +486,7 @@ fn comet_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     }
     let Some((x, k, score, kills)) = comet_plan(g, p, c) else { return Ok(vec![]) };
     let opps = g.opps(p).filter(|&q| g.player(q).alive).count();
-    let all = comet_targets(g, p, x, 1 + k as usize).iter().filter(|t| matches!(t.0, Tgt::Face(_))).count() >= opps;
+    let all = comet_targets(g, p, x, 1 + k as usize, Some(c)).iter().filter(|t| matches!(t.0, Tgt::Face(_))).count() >= opps;
     if kills == 0 && (eot || x < 4 || !all || !late(g, p, c)) {
         return Ok(vec![]);
     }

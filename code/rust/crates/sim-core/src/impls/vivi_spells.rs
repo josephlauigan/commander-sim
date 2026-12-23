@@ -181,8 +181,8 @@ pub fn alt_label(name: &str) -> Option<&'static str> {
 
 // ================================================================== Cave-In (the AI's cast)
 /// the AI sweeps when it finishes every opponent, or when the 2 damage takes clearly more from them than from it
-fn cave_value(g: &Game, p: PlayerId) -> Option<f64> {
-    let two = |q: PlayerId| lethal::finishes(g, q, &[Blow::spell(p, 2)]);
+fn cave_value(g: &Game, p: PlayerId, c: CardId) -> Option<f64> {
+    let two = |q: PlayerId| lethal::finishes(g, q, &[Blow::spell(p, 2 - lethal::cast_gain(g, q, p, c))]);
     if lethal::finishes(g, p, &[Blow::spell(p, 2)]) {
         return None;
     }
@@ -198,7 +198,7 @@ fn cave_value(g: &Game, p: PlayerId) -> Option<f64> {
 }
 
 fn cave_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    let Some(utility) = cave_value(g, p) else { return Ok(vec![]) };
+    let Some(utility) = cave_value(g, p, c) else { return Ok(vec![]) };
     let (gn, pips) = cost_of(g, p, c);
     let payable = altcost::available(g, p, c, None) || can_pay_spell(g, p, c, gn, &pips, false);
     if post.is_none() || g.active != Some(p) || !payable || !castable(g, p, c, "hand") {

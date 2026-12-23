@@ -1495,7 +1495,8 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
             if player_hexproof_from(g, q, d.colors) {
                 continue;
             }
-            let life = g.player(q).life;
+            // (with what q gains as it is cast: Kambal)
+            let life = g.player(q).life.saturating_add(super::lethal::cast_gain(g, q, p, c));
             let total = if aragorn {
                 let extra = if Some(q) == low_q { crate::impls::aragorn::red_damage(g, p, c) } else { 0 };
                 dmg.saturating_mul(crate::engine::combat::fiery(g, p)).saturating_add(extra)

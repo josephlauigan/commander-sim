@@ -226,7 +226,7 @@ pub fn lethal_face(g: &Game, p: PlayerId, c: CardId) -> Option<PlayerId> {
     if !t.has(Tag::Face) {
         return None;
     }
-    g.opps(p).find(|&q| lethal::finishes(g, q, &[Blow::spell(p, n)]))
+    g.opps(p).find(|&q| lethal::finishes(g, q, &[Blow::spell(p, n - lethal::cast_gain(g, q, p, c))]))
 }
 
 /// is c a removal spell (not a wipe or a counter) with nothing worth aiming at? Then only `other_uses` is left
@@ -267,8 +267,8 @@ pub fn mode_kill(g: &Game, p: PlayerId, c: CardId, mode: &[Effect]) -> Option<Pl
     g.opps(p).find(|&q| {
         !g.player(q).ring_prot
             && !crate::engine::values::player_hexproof_from(g, q, cols)
-            && (damage > 0 && lethal::finishes(g, q, &[Blow::spell(p, damage)])
-                || loss > 0 && !can_pay_away(g, q, loss))
+            && (damage > 0 && lethal::finishes(g, q, &[Blow::spell(p, damage - gain)])
+                || loss > 0 && !can_pay_away(g, q, loss.saturating_add(gain)))
     })
 }
 
@@ -351,6 +351,7 @@ pub fn other_uses(g: &Game, p: PlayerId, c: CardId) -> Option<f64> {
                 continue;
             }
             let worth: f64 = mode.iter().map(value).psum();
+        let gain = lethal::cast_gain(g, q, p, c);
             if worth > 0.0 {
                 if mode.iter().all(face_only) { face.push(worth) } else { own.push(worth) }
             }
