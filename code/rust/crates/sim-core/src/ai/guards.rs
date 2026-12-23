@@ -179,7 +179,7 @@ fn punished(g: &Game, p: PlayerId, c: Option<CardId>) -> bool {
         for &m in &q.perms {
             let x = g.perm(m);
             // (Liesa takes life from every player, her controller too)
-            if x.phased || x.neutered || !x.on_bf || q.id == p && &*x.name != "Liesa, Shroud of Dusk" {
+            if x.phased || x.neutered || !x.on_bf || q.id == p && x.name != "Liesa, Shroud of Dusk" {
                 continue;
             }
             let Some(&(_, takes)) = PUNISHERS.iter().find(|(n, _)| *n == &*x.name) else { continue };
@@ -551,9 +551,9 @@ pub fn library_reserve(g: &Game, p: PlayerId) -> usize {
         }
     }
     let boards = || g.players.iter().filter(|q| q.alive).flat_map(|q| q.perms.iter().copied()).filter(|&m| on(m));
-    n += 2 * boards().filter(|&m| &*g.perm(m).name == "Seizan, Perverter of Truth").count();
+    n += 2 * boards().filter(|&m| g.perm(m).name == "Seizan, Perverter of Truth").count();
     if !(crate::engine::values::has(g, p, Tag::Necro) || crate::cardcode::skip_draw(g, p)) {
-        n += 1 + boards().filter(|&m| !g.perm(m).tapped && &*g.perm(m).name == "Howling Mine").count();
+        n += 1 + boards().filter(|&m| !g.perm(m).tapped && g.perm(m).name == "Howling Mine").count();
     }
     n
 }
