@@ -5,6 +5,7 @@
 use sim_core::ai::act::perform;
 use sim_core::ai::brain;
 use sim_core::control::Answer;
+use sim_core::dsl::model::Ability;
 use sim_core::engine::{cast, life, stack, turn, values, zones};
 use sim_core::human::{human, script::ScriptHuman};
 use sim_core::ids::{PermId, PlayerId};
@@ -296,6 +297,52 @@ fn the_loop_ends_when_the_opponent_cannot_lose() {
         life::check_state(&mut g).unwrap();
         assert!(g.player(Q).alive && !g.over, "{card}");
     }
+}
+
+/// every card that turns a life gain into an opponent's life loss is one of the loop's drains: a new one missing from
+/// the list would loop with Exquisite Blood without the loop's bounds
+#[test]
+fn every_drain_on_life_gain_is_known_to_the_loop() {
+    // life-gain triggers that drain nobody
+    const OTHERS: &[&str] = &[
+        "Exemplar of Light",
+        "Heliod, Sun-Crowned",
+        "Leech Collector // Bloodletting",
+        "Light of Promise",
+        "Treebeard, Gracious Host",
+        "Vanguard Seraph",
+        "Well of Lost Dreams",
+    ];
+    let g = game();
+    let mut unknown = vec![];
+    for d in g.db.iter() {
+        let compiled = d.abilities.iter().any(|a| {
+            matches!(a, Ability::Triggered { event, effects, .. }
+                if event == "gain_life" && format!("{effects:?}").to_lowercase().contains("lose"))
+        });
+        let coded = g.registry.get(d.id).is_some_and(|i| i.gain_life.is_some());
+        let n: &str = &d.name;
+        let other = OTHERS.contains(&n) || n == "Cleric Class";
+        if (compiled || coded && !other) && !sim_core::impls::t4::DRAINERS.contains(&n) {
+            unknown.push(n.to_string());
+        }
+    }
+    assert!(unknown.is_empty(), "drains on life gain the loop does not know: {unknown:?}");
+}
+
+#[test]
+fn south_wind_avatar_and_exquisite_blood_stop_when_the_opponent_cannot_lose() {
+    let mut g = game();
+    perm(&mut g, P, "South Wind Avatar");
+    perm(&mut g, P, "Exquisite Blood");
+    g.player_mut(Q).life_locked = true;
+    life::gain(&mut g, P, 1).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    g.player_mut(Q).life_locked = false;
+    life::lose_life(&mut g, Q, 1, Some(P), "drain", None).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    life::check_state(&mut g).unwrap();
+    assert!(!g.player(Q).alive, "and it runs until the opponent is dead once they can lose");
 }
 
 #[test]

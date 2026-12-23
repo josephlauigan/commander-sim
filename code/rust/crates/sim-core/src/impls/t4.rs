@@ -1387,12 +1387,13 @@ fn scepter_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// shortcut (CR 732.2a): each drain kills the opponent it names, and the loop stops when no opponent can die
 const LOOP_STEPS: u32 = 40;
 /// "Whenever you gain life, ... opponent(s) lose ... life"
-const DRAINERS: [&str; 5] = [
+pub const DRAINERS: [&str; 6] = [
     "Sanguine Bond",
     "Vito, Thorn of the Dusk Rose",
     "Enduring Tenacity",
     "Marauding Blight-Priest",
     "Starscape Cleric",
+    "South Wind Avatar",
 ];
 /// "Whenever an opponent loses life, you gain that much life"
 const FEEDERS: [&str; 2] = ["Exquisite Blood", "Bloodthirsty Conqueror"];
