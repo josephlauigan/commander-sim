@@ -69,7 +69,7 @@ fn is_dragon(g: &Game, m: PermId) -> bool {
 }
 
 fn dragons_of(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| is_dragon(g, m)).collect()
+    g.creature_field(p).copied().filter(|&m| is_dragon(g, m)).collect()
 }
 
 // ================================================================== Astral Dragon

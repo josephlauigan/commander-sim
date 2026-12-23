@@ -25,7 +25,7 @@ pub const SMAUG: &str = "Smaug the Magnificent";
 pub fn smaug_target(g: &Game, p: PlayerId, x: i32, ok: &dyn Fn(PermId) -> bool) -> Option<(PermId, i32)> {
     let mut best: Option<(PermId, i32, f64)> = None;
     for q in g.opps(p) {
-        for &m in &g.player(q).perms {
+        for &m in g.creature_field(q) {
             let pm = g.perm(m);
             if !pm.on_bf || pm.phased || untargetable(g, m) || !ok(m) || repl::no_damage(g, m) || indestructible(g, m) {
                 continue;

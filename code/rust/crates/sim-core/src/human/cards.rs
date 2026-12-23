@@ -751,7 +751,7 @@ fn heliod(_g: &Game) -> Vec<PermAbility> {
                 .players
                 .iter()
                 .filter(|q| q.alive)
-                .flat_map(|q| q.perms.iter().copied())
+                .flat_map(|q| g.creature_field(q.id).copied())
                 .filter(|&x| crate::impls::t4::heliod_grant_legal(g, p, m, x))
                 .collect();
             if cands.is_empty() {

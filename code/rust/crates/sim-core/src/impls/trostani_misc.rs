@@ -174,16 +174,14 @@ fn sunblast_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
         .collect();
     let dies = |m: PermId| live(g, m) && g.is_creature(m) && !indestructible(g, m);
     let loss: f64 = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| dies(m) && (g.perm(m).tapped || paid.contains(&m)))
         .map(|m| pval(g, m))
         .psum();
     let gain: f64 = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| dies(m) && g.perm(m).tapped)
         .map(|m| pval(g, m))
         .psum();

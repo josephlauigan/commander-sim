@@ -31,13 +31,13 @@ pub fn outlet_live(g: &Game, p: PlayerId) -> bool {
     repl::labman(g, p) || g.player(p).lib_win_pending > 0 || doom_ready(g, p).is_some()
 }
 pub fn doom_ready(g: &Game, p: PlayerId) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| doom_usable(g, p, m) && !combat::tap_sick(g, m))
+    g.creature_field(p).copied().find(|&m| doom_usable(g, p, m) && !combat::tap_sick(g, m))
 }
 pub fn doom_greavable(g: &Game, p: PlayerId) -> Option<(PermId, PermId)> {
     if g.active != Some(p) || !matches!(g.step, Step::Main1 | Step::Main2) || !g.stack.is_empty() {
         return None;
     }
-    let doom = g.player(p).perms.iter().copied().find(|&m| {
+    let doom = g.creature_field(p).copied().find(|&m| {
         doom_usable(g, p, m)
             && combat::tap_sick(g, m)
             && !crate::engine::values::untargetable_by_its_controller(g, m, crate::cards::Colors::default())

@@ -131,7 +131,7 @@ fn vampire_card(g: &Game, c: CardId) -> bool {
 
 /// p's live Vampires
 fn vampires(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| live(g, m) && vampire(g, m)).collect()
+    g.creature_field(p).copied().filter(|&m| live(g, m) && vampire(g, m)).collect()
 }
 
 /// did an opponent of p lose life this turn?
@@ -582,7 +582,7 @@ fn forerunner_other(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     let legal = |g: &Game, t: Tgt| matches!(t, Tgt::Perm(x) if choice::perm_legal(g, o, Some(src), x, &|g, x| g.is_creature(x)));
     let slot = Slot::one("Forerunner of the Legion: which creature gets +1/+1?", &cands, &legal);
     let ai = |g: &Game| -> Option<TrigChoice> {
-        let cs: Vec<PermId> = g.player(o).perms.iter().copied().filter(|&x| legal(g, Tgt::Perm(x))).collect();
+        let cs: Vec<PermId> = g.creature_field(o).copied().filter(|&x| legal(g, Tgt::Perm(x))).collect();
         max_by(&cs, |x| epow(g, x) as f64 + if g.perm(x).sick { 0.0 } else { 2.0 }).map(TrigChoice::of_perm)
     };
     let Some(ch) = target_window(g, o, Some(src), "target creature gets +1/+1", None, &Spec::single(&slot), &ai)?

@@ -860,7 +860,7 @@ pub fn yawg(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<
         return Ok(vec![]);
     }
     let mut out = vec![];
-    let fod: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| yawg_fodder(g, src, m)).collect();
+    let fod: Vec<PermId> = g.creature_field(p).copied().filter(|&m| yawg_fodder(g, src, m)).collect();
     let oc = opp_creatures(g, p);
     let tgt: Vec<PermId> =
         oc.iter().copied().filter(|&m| etgh(g, m) <= 1 && pval(g, m) >= 2.0 && !untargetable(g, m)).collect();
@@ -946,9 +946,7 @@ pub fn yawg_defend(g: &mut Game, src: Src, d: PlayerId, p: PlayerId, atk: &[Perm
             })
             .collect();
         let fod: Vec<PermId> = g
-            .player(d)
-            .perms
-            .iter()
+            .creature_field(d)
             .copied()
             .filter(|&m| yawg_fodder(g, src, m) && !assign.iter().any(|&(_, b)| b == m))
             .collect();

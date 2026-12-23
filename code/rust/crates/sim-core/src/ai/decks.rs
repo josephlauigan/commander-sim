@@ -644,7 +644,7 @@ pub fn wipe_eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerI
         let modes = wipe_modes(g, p, kind);
         let (mut ol, mut ml) = (0.0, 0.0);
         for &q in &alive {
-            for &m in &g.player(q).perms {
+            for &m in g.creature_field(q) {
                 if !g.perm(m).phased
                     && mode_hit(g, &modes, m)
                     && !(kind == "austere2" && crate::impls::marchesa::monument_shields(g, m))
@@ -693,7 +693,7 @@ pub fn wipe_eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerI
     }
     let (mut ol, mut ml) = (0.0, 0.0);
     for &q in &alive {
-        for &m in &g.player(q).perms {
+        for &m in g.creature_field(q) {
             let pm = g.perm(m);
             if !g.is_creature(m) || pm.phased || Some(m) == biggest {
                 continue;
@@ -1001,12 +1001,20 @@ pub fn braids_sacrifice(g: &mut Game, p: PlayerId) -> Res {
         Land(crate::ids::PermId),
     }
     let mut opts: Vec<(f64, X)> = vec![];
-    for &m in &g.player(p).perms {
+    for &m in g.creature_field(p) {
         if g.perm(m).phased {
             continue;
         }
         if g.is_creature(m) {
-            opts.push((pval(g, m), X::Perm(m)));
+            // (a creature land is a land lost as well)
+            let land = if !g.is_land_creature(m) {
+                0.0
+            } else if g.player(p).lands.len() >= 6 {
+                3.0
+            } else {
+                6.0
+            };
+            opts.push((pval(g, m).max(land), X::Perm(m)));
         } else if let Some(c) = g.perm(m).cd
             && g.db.get(c).types.has(Types::ARTIFACT)
         {
@@ -1015,7 +1023,8 @@ pub fn braids_sacrifice(g: &mut Game, p: PlayerId) -> Res {
         }
     }
     let nl = g.player(p).lands.len();
-    for &l in &g.player(p).lands {
+    // (a creature land is among the creatures already: sacrificed as one, it dies)
+    for &l in g.player(p).lands.iter().filter(|&&l| !g.is_land_creature(l)) {
         opts.push((if nl >= 6 { 3.0 } else { 6.0 }, X::Land(l)));
     }
     let chosen = if crate::human::is_human(g, p) {
@@ -1038,7 +1047,7 @@ pub fn braids_sacrifice(g: &mut Game, p: PlayerId) -> Res {
             None,
         )?
         .unwrap_or(cands[0]);
-        if g.player(p).lands.contains(&m) { X::Land(m) } else { X::Perm(m) }
+        if opts.iter().any(|o| matches!(o.1, X::Land(l) if l == m)) { X::Land(m) } else { X::Perm(m) }
     } else {
         let mut best: Option<usize> = None;
         for (i, o) in opts.iter().enumerate() {

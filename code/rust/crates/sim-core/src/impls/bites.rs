@@ -154,9 +154,7 @@ fn kills(g: &Game, src: PermId, amount: i32, t: PermId, walker_src: bool) -> boo
 fn pick(g: &Game, p: PlayerId, c: CardId, bonus: i32, fight: bool, walkers: bool, walker_src: bool) -> Option<Pick> {
     let tgts = legal_targets(g, p, "destroy", if walkers { "cp" } else { "c" }, false, Some(c));
     let srcs: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| {
             if walker_src { live(g, m) && is_walker(g, m) } else { live_creature(g, m) && !untargetable_by_me(g, m) }
@@ -239,10 +237,9 @@ fn bite_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
         if let Some(b) = pick(g, p, c, bonus, fight, walkers, walker_src) {
             (src, tgt) = (Some(b.src), Some(b.tgt));
         } else if src.is_none() {
-            src =
-                max_by(&g.player(p).perms.iter().copied().filter(|&m| live_creature(g, m)).collect::<Vec<_>>(), |m| {
-                    epow(g, m) as f64
-                });
+            src = max_by(&g.creature_field(p).copied().filter(|&m| live_creature(g, m)).collect::<Vec<_>>(), |m| {
+                epow(g, m) as f64
+            });
         }
     }
     let Some(s) = src.filter(|&s| live(g, s) && owner(g, s) == p) else { return Ok("gy") };
@@ -360,7 +357,7 @@ fn track_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 // ------------------------------------------------------------------ cost reductions
 /// Lashwhip Predator costs {2} less if your opponents control three or more creatures
 fn lashwhip_cost(g: &Game, p: PlayerId, _c: CardId) -> i32 {
-    let n: usize = g.opps(p).map(|q| g.player(q).perms.iter().filter(|&&m| live_creature(g, m)).count()).sum();
+    let n: usize = g.opps(p).map(|q| g.creature_field(q).filter(|&&m| live_creature(g, m)).count()).sum();
     if n >= 3 { -2 } else { 0 }
 }
 
@@ -371,7 +368,7 @@ fn bugenhagen_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if p != owner(g, src) {
         return Ok(());
     }
-    let big = g.player(p).perms.iter().any(|&m| live_creature(g, m) && epow(g, m) >= 7);
+    let big = g.creature_field(p).any(|&m| live_creature(g, m) && epow(g, m) >= 7);
     if big && trigger_window(g, p, Some(src), "draw a card (a creature with power 7 or greater)", Some(4.0))? {
         draw(g, p, 1, false)?;
     }

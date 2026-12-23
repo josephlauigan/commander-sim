@@ -147,7 +147,7 @@ pub fn plus_resolve(g: &mut Game, p: PlayerId, src: PermId, t: PermId) -> Res {
 fn plus_target(g: &Game, p: PlayerId, src: PermId) -> (Option<PermId>, f64) {
     let cands: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.clone())
+        .flat_map(|q| g.creature_field(q).copied().collect::<Vec<_>>())
         .filter(|&t| plus_legal(g, p, src, t) && crate::engine::ward::ward_affordable(g, p, t, 0, ""))
         .collect();
     let kill = cands

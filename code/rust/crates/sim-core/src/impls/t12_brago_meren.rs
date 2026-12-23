@@ -719,9 +719,7 @@ pub fn resonator_ready(g: &Game, p: PlayerId) -> bool {
 }
 
 fn resonator(g: &Game, p: PlayerId) -> Option<PermId> {
-    g.player(p)
-        .perms
-        .iter()
+    g.creature_field(p)
         .copied()
         .find(|&m| live(g, m) && !g.perm(m).tapped && !g.perm(m).neutered && is_named(g, m, RESONATOR))
 }

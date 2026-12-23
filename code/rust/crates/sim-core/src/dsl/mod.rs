@@ -179,9 +179,8 @@ pub fn num(g: &Game, p: PlayerId, n: Option<&Num>, ctx: &DslCtx, src: Option<Per
         "gy_instants_sorceries" => pl.gy.iter().filter(|&&c| g.db.get(c).instant || g.db.get(c).sorcery).count() as i32,
         // --- Tiers 1/2 (brago-meren): "each creature card in your graveyard" (Wight of the Reliquary)
         "gy_creatures" => pl.gy.iter().filter(|&&c| g.db.get(c).creature).count() as i32,
-        "colors_among_permanents" => pl
-            .perms
-            .iter()
+        "colors_among_permanents" => g
+            .creature_field(pl.id)
             .filter(|&&m| g.perm(m).on_bf && !g.perm(m).phased)
             .fold(Colors::NONE, |acc, &m| acc.union(colors_of(g, m)))
             .count() as i32,
@@ -2376,9 +2375,7 @@ pub fn mode_value(g: &Game, p: PlayerId, ms: &[Effect], spell: Option<CardId>, c
                 continue;
             }
             let worst = g
-                .player(q)
-                .perms
-                .iter()
+                .creature_field(q)
                 .copied()
                 .filter(|&m| matches(g, q, m, Some(&f), None) && !crate::engine::values::no_sac(g, m))
                 .map(|m| pval(g, m))
@@ -2495,9 +2492,7 @@ fn pay_ability_cost_in(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cos
         if crate::human::is_human(g, p) {
             // --- model-gaps-a4: a person chooses what is sacrificed (any permanent that fits; the AI gives up the least valuable)
             let all: Vec<PermId> = g
-                .player(p)
-                .perms
-                .iter()
+                .creature_field(p)
                 .copied()
                 .filter(|&m| m != src && matches(g, p, m, Some(&f), None) && !crate::engine::values::no_sac(g, m))
                 .collect();
@@ -3125,7 +3120,7 @@ pub fn borrowed_abilities(g: &Game, p: PlayerId, src: PermId) -> Vec<(CardId, u1
         return out;
     }
     let me = g.perm(src).name;
-    for &m in &g.player(p).perms {
+    for &m in g.creature_field(p) {
         let x = g.perm(m);
         let Some(cd) = x.cd else { continue };
         if m == src

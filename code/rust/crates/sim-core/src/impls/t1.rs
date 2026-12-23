@@ -633,14 +633,14 @@ fn heritage_elf(g: &Game, x: PermId) -> bool {
 
 /// t1._heritage_amt: GGG per three untapped non-mana Elves (summoning-sick ones included, as on the card)
 fn heritage_amt(g: &Game, p: PlayerId, _m: PermId) -> u32 {
-    let n = g.player(p).perms.iter().filter(|&&x| heritage_elf(g, x) && !g.perm(x).phased).count();
+    let n = g.creature_field(p).filter(|&&x| heritage_elf(g, x) && !g.perm(x).phased).count();
     if n >= 3 { 3 * (n / 3) as u32 } else { 0 }
 }
 
 /// t1._heritage_tap: Heritage Druid itself isn't tapped; three other Elves are per GGG used
 fn heritage_tap(g: &mut Game, p: PlayerId, m: PermId, used: u32) -> Res {
     g.perm_mut(m).tapped = false;
-    let mut elves: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&x| x != m && heritage_elf(g, x)).collect();
+    let mut elves: Vec<PermId> = g.creature_field(p).copied().filter(|&x| x != m && heritage_elf(g, x)).collect();
     sort_by_key(&mut elves, |x| (!g.perm(x).sick, pval(g, x)));
     for &x in elves.iter().take(3 * (used as usize).div_ceil(3)) {
         g.perm_mut(x).tapped = true;
@@ -683,7 +683,7 @@ fn warmaster_pump(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
     if post != Some(false) || !can_pay(g, p, 5, "GG", false) {
         return Ok(vec![]);
     }
-    let elves = g.player(p).perms.iter().filter(|&&m| ready_elf(g, m)).count();
+    let elves = g.creature_field(p).filter(|&&m| ready_elf(g, m)).count();
     if elves < 5 {
         return Ok(vec![]);
     }
@@ -919,7 +919,7 @@ fn allosaurus(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Ve
     if post != Some(false) || !can_pay(g, p, 4, "GG", false) {
         return Ok(vec![]);
     }
-    let elves = g.player(p).perms.iter().filter(|&&m| ready_elf(g, m) && epow(g, m) < 5).count();
+    let elves = g.creature_field(p).filter(|&&m| ready_elf(g, m) && epow(g, m) < 5).count();
     if elves < 4 {
         return Ok(vec![]);
     }

@@ -142,7 +142,7 @@ fn generic_prio_base(g: &Game, p: PlayerId, c: CardId) -> i32 {
         let big = |m: &PermId| g.is_creature(*m) && !g.perm(*m).phased && epow(g, *m) >= 4;
         let coming =
             pl.hand.iter().filter(|&&x| !g.db.get(x).land && g.db.get(x).creature && g.db.get(x).pow >= 4).count();
-        return if pl.perms.iter().any(big) {
+        return if g.creature_field(pl.id).any(big) {
             60
         } else if coming >= 2 {
             50
@@ -1253,14 +1253,14 @@ fn protector_options(g: &Game, p: PlayerId, m: Option<PermId>) -> Vec<(usize, Op
             out.push((i, None));
         }
     }
-    for &x in &g.player(p).perms {
+    for &x in g.creature_field(p) {
         let px = g.perm(x);
         let Some(cd) = px.cd else { continue };
         // --- model-gaps-a3: Marvin, Murderous Mimic has the protective abilities (Mother of Runes ...) of the other
         // creatures p controls: each of their names is a protector with Marvin as its source
         let mut names: Vec<&str> = vec![&g.db.get(cd).name];
         if &*g.db.get(cd).name == crate::impls::newcards_b::MARVIN {
-            for &d in &g.player(p).perms {
+            for &d in g.creature_field(p) {
                 let y = g.perm(d);
                 if d != x && y.on_bf && !y.phased && !y.neutered && g.is_creature(d) && y.name != px.name {
                     if let Some(dc) = y.cd {

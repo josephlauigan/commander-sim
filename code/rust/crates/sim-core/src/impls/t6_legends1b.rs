@@ -36,7 +36,7 @@ const MARVIN: &str = "Marvin, Murderous Mimic";
 /// "You may activate abilities of creatures you control as though those creatures had haste": p controls Shang-Chi or
 /// Tyvar. (Called by the mana-source collection in engine/mana.rs and by the card `can_tap` checks.)
 pub fn ability_haste(g: &Game, p: PlayerId) -> bool {
-    g.player(p).perms.iter().any(|&m| live(g, m) && matches!(name_of(g, m), SHANG | TYVAR))
+    g.creature_field(p).any(|&m| live(g, m) && matches!(name_of(g, m), SHANG | TYVAR))
 }
 
 /// can permanent m's {T} ability be used now? (untapped; a creature must not be summoning sick unless it has haste or

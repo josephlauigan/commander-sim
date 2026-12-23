@@ -327,9 +327,7 @@ pub fn etb_score(g: &Game, p: PlayerId, m: PermId) -> f64 {
 /// the creature (or, for `artifacts`, artifact) of p's worth returning to hand for its enter trigger, with its score
 pub fn best_own_etb(g: &Game, p: PlayerId, exclude: Option<PermId>, artifacts: bool) -> Option<(PermId, f64)> {
     let cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| {
             live(g, m)

@@ -190,7 +190,7 @@ fn protect(g: &mut Game, p: PlayerId, m: PermId, name: &str, giver: bool) -> Res
     }
     let other = if giver { "other " } else { "" };
     let cands = move |g: &Game| -> Vec<PermId> {
-        g.player(p).perms.iter().copied().filter(|&x| (x != m || !giver) && legal_target(g, p, m, x)).collect()
+        g.creature_field(p).copied().filter(|&x| (x != m || !giver) && legal_target(g, p, m, x)).collect()
     };
     let tg = cands(g);
     if tg.is_empty() {

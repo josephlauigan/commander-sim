@@ -514,7 +514,7 @@ pub fn ability_locked(g: &Game, src: PermId, p: PlayerId) -> bool {
     }
     let art = of_type(g, src, Types::ARTIFACT) || (x.token && x.ttypes.contains(&"artifact"));
     for q in g.players.iter().filter(|q| q.alive) {
-        for &m in &q.perms {
+        for &m in g.creature_field(q.id) {
             let y = g.perm(m);
             if y.cd.is_none() || y.phased || y.neutered {
                 continue;

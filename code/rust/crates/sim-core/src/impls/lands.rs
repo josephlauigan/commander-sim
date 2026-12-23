@@ -404,9 +404,8 @@ const SOKENZAN: &str = "Sokenzan, Crucible of Defiance";
 /// channel {3}{R} (less per legendary creature): two hasty 1/1 Spirits, when lands are plentiful
 fn sokenzan(g: &mut Game, _c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let pl = g.player(p);
-    let leg = pl
-        .perms
-        .iter()
+    let leg = g
+        .creature_field(pl.id)
         .filter(|&&m| g.is_creature(m) && g.perm(m).cd.is_some_and(|c| g.db.get(c).tag(Tag::Leg)))
         .count() as u32;
     let cost = 3u32.saturating_sub(leg);

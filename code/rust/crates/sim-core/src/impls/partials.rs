@@ -367,7 +367,7 @@ pub fn eidolon_x(g: &Game, p: PlayerId) -> i32 {
         .iter()
         .filter(|&&x| !g.perm(x).phased && g.perm(x).cd.is_some_and(|c| g.db.get(c).has_subtype("aura")))
         .count();
-    let bestowed: usize = ps.iter().map(|&x| bestowed(g, x).len()).sum();
+    let bestowed: usize = g.creature_field(p).map(|&x| bestowed(g, x).len()).sum();
     (cr + auras + bestowed) as i32
 }
 
@@ -1457,7 +1457,7 @@ fn opt_plan(utility: f64, label: String, f: crate::hooks::PlanFn, arg: i64) -> O
 
 /// cardimpl.count_type: p's permanents (not phased out) of subtype t
 fn count_type(g: &Game, p: PlayerId, t: &str) -> usize {
-    g.player(p).perms.iter().filter(|&&m| !g.perm(m).phased && has_type(g, m, t)).count()
+    g.creature_field(p).filter(|&&m| !g.perm(m).phased && has_type(g, m, t)).count()
 }
 
 fn creatures_of(g: &Game, p: PlayerId) -> Vec<PermId> {
@@ -2767,10 +2767,10 @@ fn pdruid(g: &Game, src: Src, m: PermId, kw: Sym) -> bool {
 
 // ======================================================== Pashalik Mons: Goblin tokens
 fn mons_fodder(g: &Game, p: PlayerId, src: PermId) -> Option<PermId> {
-    let ps = &g.player(p).perms;
-    ps.iter().copied().find(|&m| g.is_creature(m) && g.perm(m).token && has_type(g, m, "goblin")).or_else(|| {
-        ps.iter().copied().find(|&m| g.is_creature(m) && has_type(g, m, "goblin") && m != src && pval(g, m) < 2.0)
-    })
+    let ps = g.creature_field(p).copied();
+    ps.clone()
+        .find(|&m| g.is_creature(m) && g.perm(m).token && has_type(g, m, "goblin"))
+        .or_else(|| ps.clone().find(|&m| g.is_creature(m) && has_type(g, m, "goblin") && m != src && pval(g, m) < 2.0))
 }
 
 /// Full: {3}{R}, sacrifice a Goblin: two Goblin tokens
@@ -3203,7 +3203,7 @@ fn sabertooth(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Ve
     }
     let chulane = g.player(p).perms.iter().any(|&m| name_of(g, m) == "Chulane, Teller of Tales");
     let mut cs: Vec<(f64, PermId)> = vec![];
-    for m in g.player(p).perms.clone() {
+    for m in g.creature_field(p).copied().collect::<Vec<_>>() {
         let x = g.perm(m);
         if !g.is_creature(m) || m == src || x.token || x.cd.is_none() || x.is_cmd {
             continue;

@@ -1358,7 +1358,7 @@ fn emperor_exile(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
 /// (the ability still adds loyalty). The effect is shared with a person's (`yoshimaru_p7::emp_plus`).
 fn emperor_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     let cands: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| super::yoshimaru_p7::emp_legal(g, p, src, m)).collect();
+        g.creature_field(p).copied().filter(|&m| super::yoshimaru_p7::emp_legal(g, p, src, m)).collect();
     let Some(t) = crate::engine::zones::max_by(&cands, |m| pval(g, m) + if g.perm(m).sick { 0.0 } else { 1.0 }) else {
         return Ok(());
     };

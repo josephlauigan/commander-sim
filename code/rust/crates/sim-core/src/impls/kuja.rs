@@ -38,7 +38,7 @@ fn wizards(g: &Game, p: PlayerId) -> usize {
 
 /// p controls a Trance Kuja
 pub fn trance_out(g: &Game, p: PlayerId) -> bool {
-    g.player(p).perms.iter().any(|&m| live(g, m) && trance(g, m))
+    g.creature_field(p).any(|&m| live(g, m) && trance(g, m))
 }
 
 /// Flare Star: the damage multiplier for damage that source `src` (a permanent, if there is one) deals: 2 when a Wizard

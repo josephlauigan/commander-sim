@@ -736,7 +736,7 @@ pub fn taker_cands(g: &Game, o: PlayerId, src: Option<PermId>) -> Vec<PermId> {
     let (u, b) = (Colors::from_letters("U"), Colors::from_letters("B"));
     let mut out = vec![];
     for q in g.players.iter().filter(|q| q.alive) {
-        for &x in &q.perms {
+        for &x in g.creature_field(q.id) {
             let px = g.perm(x);
             if Some(x) == src || px.phased {
                 continue;

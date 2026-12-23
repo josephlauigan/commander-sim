@@ -998,13 +998,13 @@ fn aurelia_ex(g: &mut Game, src: Src, p: PlayerId) -> Res {
         return Ok(());
     }
     let ready = |g: &Game, m: PermId| g.is_creature(m) && !g.perm(m).noatk;
-    if !g.player(p).perms.iter().any(|&m| ready(g, m)) {
+    if !g.creature_field(p).any(|&m| ready(g, m)) {
         return Ok(());
     }
     if !trigger_window(g, p, Some(src), "a creature gets +2/+0, trample and vigilance", None)? {
         return Ok(());
     }
-    let cr: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| ready(g, m)).collect();
+    let cr: Vec<PermId> = g.creature_field(p).copied().filter(|&m| ready(g, m)).collect();
     if let Some(t) = first_max(&cr, |m| (g.perm(m).is_cmd, epow(g, m))) {
         eot(g, t, 2, 0);
         eot_kw(g, t, "trample");
@@ -1831,16 +1831,14 @@ fn resto_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
             && !has_type(g, x, "angel")
             && !crate::engine::values::protected_from(g, x, crate::engine::values::colors_of(g, src))
     };
-    if !g.player(o).perms.iter().any(|&x| ok(g, x)) {
+    if !g.creature_field(o).any(|&x| ok(g, x)) {
         return Ok(());
     }
     // the AI only puts it on the stack with a worthwhile blink
     let t = g.resto_target;
     if human_of(g, o).is_none() && t.is_none_or(|t| !ok(g, t) || !on(g, o, t)) {
         let best = g
-            .player(o)
-            .perms
-            .iter()
+            .creature_field(o)
             .filter(|&&x| ok(g, x))
             .map(|&x| flicker_worth(g, o, x))
             .fold(None, |a: Option<f64>, v| Some(a.map_or(v, |a| if v > a { v } else { a })))

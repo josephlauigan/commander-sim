@@ -1535,9 +1535,8 @@ fn yawg(g: &Game, p: PlayerId) -> Ready {
         return NOT_READY(); // looped already; a payoff drawn since wins
     }
     let mik = on_bf(g, p, "Mikaeus, the Unhallowed");
-    let und = pl
-        .perms
-        .iter()
+    let und = g
+        .creature_field(pl.id)
         .filter(|&&m| {
             g.is_creature(m)
                 && m != y

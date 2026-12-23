@@ -237,7 +237,7 @@ pub fn resolve(g: &mut Game, p: PlayerId, kind: Sym, ctx: &crate::state::Ctx) ->
         if prot == Some("all") {
             continue;
         }
-        for m in g.player(q).perms.clone() {
+        for m in g.creature_field(q).copied().collect::<Vec<_>>() {
             if !g.perm(m).on_bf || g.perm(m).phased || !rule.hits(g, m) {
                 continue;
             }
@@ -368,7 +368,7 @@ fn titan_damage(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     // (cost to kill, value) per target
     let mut cands: Vec<(PermId, i32, f64)> = vec![];
     for &q in &opps {
-        for &m in &g.player(q).perms {
+        for &m in g.creature_field(q) {
             let x = g.perm(m);
             if !x.on_bf || x.phased || untargetable(g, m) || repl::no_damage(g, m) || indestructible(g, m) {
                 continue;
@@ -477,7 +477,7 @@ fn ral_run(g: &mut Game, p: PlayerId, n: i64) -> Res {
     match n {
         1 => {
             for q in g.opps(p).collect::<Vec<_>>() {
-                for m in g.player(q).perms.clone() {
+                for m in g.creature_field(q).copied().collect::<Vec<_>>() {
                     if !g.perm(m).on_bf || g.perm(m).phased {
                         continue;
                     }

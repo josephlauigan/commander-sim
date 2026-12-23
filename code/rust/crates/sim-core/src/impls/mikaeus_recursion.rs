@@ -397,9 +397,7 @@ pub fn feign_wipe(g: &mut Game, q: PlayerId, kind: Sym, _caster: PlayerId) -> Re
         return Ok(());
     }
     let cands: Vec<PermId> = g
-        .player(q)
-        .perms
-        .iter()
+        .creature_field(q)
         .copied()
         .filter(|&m| feign_target_ok(g, q, m) && !(indestructible(g, m) && kind == "destroy"))
         .collect();

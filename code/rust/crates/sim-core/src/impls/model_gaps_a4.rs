@@ -173,7 +173,7 @@ fn siege_plan(g: &Game, p: PlayerId, src: PermId) -> Option<(Tgt, f64)> {
     }
     // a planeswalker 2 damage finishes, a creature it kills that is worth a Goblin
     for q in g.opps(p) {
-        for &m in &g.player(q).perms {
+        for &m in g.creature_field(q) {
             if !ping_legal(g, p, src, Tgt::Perm(m)) {
                 continue;
             }
@@ -463,7 +463,7 @@ pub fn elves(g: &Game, p: PlayerId) -> Vec<PermId> {
 /// toughness. `pumped`: the Elves have +3/+3 and trample.
 fn damage_through(g: &Game, p: PlayerId, q: PlayerId, pumped: bool) -> i32 {
     let mut atk: Vec<(PermId, i32, bool)> = vec![];
-    for &m in &g.player(p).perms {
+    for &m in g.creature_field(p) {
         let x = g.perm(m);
         if !live(g, m) || !g.is_creature(m) || x.tapped || x.noatk || (x.sick && !kw(g, m, "haste")) {
             continue;

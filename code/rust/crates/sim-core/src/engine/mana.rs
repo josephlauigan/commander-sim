@@ -520,7 +520,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
     }
     if convoke {
         // each untapped creature pays for {1} or one coloured pip
-        for &m in &pl.perms {
+        for &m in g.creature_field(p) {
             let x = g.perm(m);
             if g.is_creature(m)
                 && !x.tapped
@@ -528,6 +528,8 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
                 && !u.iter().any(|w| {
                     // (a Priest that taps for mana is not tapped for convoke too, and the artifact it sacrifices is gone)
                     w.src == Source::Perm(m)
+                        || w.src == Source::Land(m)
+                        || w.src == Source::RestrLand(m)
                         || matches!(w.src, Source::Priest(pm, s) if pm == m || s == crate::impls::mikaeus_cards::Sac::Perm(m))
                 })
             {
@@ -2051,7 +2053,7 @@ fn marvin_donor(g: &Game, p: PlayerId, marvin: PermId) -> Option<(Unit, crate::i
     let ident = g.player(p).ident;
     let me = g.perm(marvin).name;
     let mut best: Option<(Unit, crate::ids::CardId)> = None;
-    for &c in &g.player(p).perms {
+    for &c in g.creature_field(p) {
         let y = g.perm(c);
         let Some(cd) = y.cd else { continue };
         if c == marvin || y.name == me || !y.on_bf || y.phased || y.neutered || !g.is_creature(c) {

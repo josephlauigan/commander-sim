@@ -58,7 +58,7 @@ fn is_dwarf(g: &Game, m: PermId) -> bool {
 
 /// the Magdas p controls (not phased out), other than `except`
 fn magdas(g: &Game, p: PlayerId, except: Option<PermId>) -> usize {
-    g.player(p).perms.iter().filter(|&&y| Some(y) != except && live(g, y) && card_name(g, y) == Some(MAGDA)).count()
+    g.creature_field(p).filter(|&&y| Some(y) != except && live(g, y) && card_name(g, y) == Some(MAGDA)).count()
 }
 
 /// other Dwarves you control get +1/+0 (one per Magda), read from `creature_pt` while `g.selfpt` is on
@@ -107,7 +107,7 @@ fn magda_sba(g: &mut Game, src: Src) -> Res {
         return Ok(());
     }
     let p = owner(g, src);
-    let dwarves: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| live(g, m) && is_dwarf(g, m)).collect();
+    let dwarves: Vec<PermId> = g.creature_field(p).copied().filter(|&m| live(g, m) && is_dwarf(g, m)).collect();
     let k = super::card_models3::newly_tapped(g, src, &dwarves).len();
     if k > 0 && trigger_window(g, p, Some(src), &format!("create {k} Treasure"), None)? {
         add_treasure(g, p, k as i32)?;

@@ -109,7 +109,7 @@ fn brokers_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
     if g.active != Some(o) || !live(g, src) {
         return Ok(());
     }
-    for m in g.player(o).perms.clone() {
+    for m in g.creature_field(o).copied().collect::<Vec<_>>() {
         if !live(g, m) {
             continue;
         }

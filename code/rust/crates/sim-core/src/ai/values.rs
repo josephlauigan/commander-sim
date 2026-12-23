@@ -577,7 +577,7 @@ fn best_target(g: &Game, p: PlayerId, c: CardId) -> f64 {
             .filter(|&m| g.perm(m).owner != p)
             .collect()
     } else {
-        g.opps(p).flat_map(|q| g.player(q).perms.iter().copied()).filter(|&m| !g.perm(m).phased).collect()
+        g.opps(p).flat_map(|q| g.creature_field(q).copied()).filter(|&m| !g.perm(m).phased).collect()
     };
     ms.iter().map(|&m| pval_for(g, p, m)).fold(0.0, f64::max)
 }
@@ -607,8 +607,8 @@ pub fn worth_parts(g: &Game, p: PlayerId, c: CardId, held: bool) -> [f64; 8] {
         };
     }
     if pr.sweep && (held || !held_spell) {
-        let theirs: f64 = g.opps(p).flat_map(|q| g.player(q).perms.iter().copied()).map(|m| pval_for(g, p, m)).sum();
-        let mine: f64 = pl.perms.iter().map(|&m| pval_for(g, p, m)).sum();
+        let theirs: f64 = g.opps(p).flat_map(|q| g.creature_field(q).copied()).map(|m| pval_for(g, p, m)).sum();
+        let mine: f64 = g.creature_field(pl.id).map(|&m| pval_for(g, p, m)).sum();
         removal += (1.5 + 0.25 * (theirs / opps - 1.2 * mine)).max(0.5);
     }
     if pr.counter && held {

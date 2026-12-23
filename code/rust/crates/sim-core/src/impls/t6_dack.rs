@@ -137,7 +137,7 @@ fn touch_leaves(g: &mut Game, src: Src, _m: PermId) -> Res {
 fn touch_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     let best = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| !g.perm(m).phased && !untargetable(g, m) && is_art_or_creature(g, m))
         .map(|m| pval(g, m))
         .fold(0.0, f64::max);

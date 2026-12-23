@@ -323,7 +323,7 @@ pub fn own_host(g: &Game, p: PlayerId, spec: &AuraSpec, aura_perm: Option<PermId
         // an Aura for an artifact (Power Artifact): the best of p's own artifacts that can carry it
         let colors = aura_perm.and_then(|a| g.perm(a).cd).map_or(Colors::NONE, |c| g.db.get(c).colors);
         let cands: Vec<PermId> =
-            g.player(p).perms.iter().copied().filter(|&m| can_attach_host(g, spec, colors, aura_perm, m)).collect();
+            g.creature_field(p).copied().filter(|&m| can_attach_host(g, spec, colors, aura_perm, m)).collect();
         return crate::impls::power_artifact::best_host(g, &cands);
     }
     let mut cands: Vec<PermId> = g
@@ -2222,7 +2222,7 @@ fn deed_go(g: &mut Game, src: PermId, p: PlayerId, x: i64) -> Res<bool> {
     }
     let alive: Vec<PlayerId> = g.players.iter().filter(|q| q.alive).map(|q| q.id).collect();
     for q in alive {
-        for m in g.player(q).perms.clone() {
+        for m in g.creature_field(q).copied().collect::<Vec<_>>() {
             if g.perm(m).phased {
                 continue;
             }
@@ -3367,8 +3367,8 @@ fn elspeth_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
 
 fn elspeth_sweep_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
     let big = |m: PermId| g.is_creature(m) && epow(g, m) >= 4;
-    let o = g.opps(p).flat_map(|q| g.player(q).perms.iter().copied()).filter(|&m| big(m)).map(|m| pval(g, m)).psum();
-    let m = g.player(p).perms.iter().copied().filter(|&m| big(m)).map(|m| pval(g, m)).psum();
+    let o = g.opps(p).flat_map(|q| g.creature_field(q).copied()).filter(|&m| big(m)).map(|m| pval(g, m)).psum();
+    let m = g.creature_field(p).copied().filter(|&m| big(m)).map(|m| pval(g, m)).psum();
     if o - m >= 6.0 { Some(o - m - 3.0) } else { None }
 }
 

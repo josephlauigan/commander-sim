@@ -818,7 +818,7 @@ fn smash_need(g: &Game, m: PermId) -> Option<i32> {
 fn smash_targets(g: &Game, p: PlayerId, dmg: i32) -> Vec<(PermId, i32, f64)> {
     let cs: Vec<(PermId, i32, f64)> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter_map(|m| smash_need(g, m).map(|n| (m, n, pval(g, m))))
         .filter(|&(_, n, v)| n <= dmg && v >= 3.0)
         .collect();

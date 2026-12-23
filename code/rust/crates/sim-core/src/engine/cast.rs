@@ -173,7 +173,7 @@ pub fn additional_cost(g: &mut Game, p: PlayerId, c: CardId, dry: bool) -> Res<b
                 let x = g.perm(m);
                 x.on_bf && !x.phased && !x.tapped && g.is_creature(m) && (ty == "creature" || has_type(g, m, ty))
             };
-            let cands: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| ok(m)).collect();
+            let cands: Vec<PermId> = g.creature_field(p).copied().filter(|&m| ok(m)).collect();
             if let Some(m) = min_by(&cands, |m| pval(g, m) - if g.perm(m).sick { 2.0 } else { 0.0 }) {
                 choice = Some(Choice::Tap(m));
             }
@@ -594,7 +594,7 @@ pub fn on_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
 
 /// prowess: +1/+1 until end of turn for each creature with it whenever you cast a noncreature spell
 pub fn prowess(g: &mut Game, p: PlayerId) {
-    for m in g.player(p).perms.clone() {
+    for m in g.creature_field(p).copied().collect::<Vec<_>>() {
         let x = g.perm(m);
         if x.phased || !g.is_creature(m) {
             continue;

@@ -254,14 +254,14 @@ pub fn magecraft_extra(g: &mut Game, p: PlayerId, _copy: bool) -> Res {
     if g.player(p).perms.is_empty() {
         return Ok(());
     }
-    for o in g.player(p).perms.clone() {
+    for o in g.creature_field(p).copied().collect::<Vec<_>>() {
         let x = g.perm(o);
         if !x.on_bf || x.phased || x.neutered || x.cd.is_none_or(|c| &*g.db.get(c).name != OCTAVIA) {
             continue;
         }
         let now = Val::Stamp(g.turn_stamp());
         let mut best: Option<(i32, PermId)> = None;
-        for &m in &g.player(p).perms {
+        for &m in g.creature_field(p) {
             let y = g.perm(m);
             if !y.on_bf || y.phased || !g.is_creature(m) || y.data.get(DataKey::T0Stella) == Some(&now) {
                 continue;
@@ -390,8 +390,7 @@ fn kaza_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
 }
 
 fn wizards(g: &Game, p: PlayerId) -> i32 {
-    g.player(p).perms.iter().filter(|&&m| g.perm(m).on_bf && !g.perm(m).phased && has_type(g, m, "wizard")).count()
-        as i32
+    g.creature_field(p).filter(|&&m| g.perm(m).on_bf && !g.perm(m).phased && has_type(g, m, "wizard")).count() as i32
 }
 
 fn kaza_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {

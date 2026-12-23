@@ -284,3 +284,17 @@ fn an_animation_that_ends_leaves_no_reference_to_the_stand_in() {
     end_turn_control(&mut g);
     assert!(g.player(P1).lands.contains(&l) && !g.player(P2).lands.contains(&l), "the land goes back at the end");
 }
+
+/// Dryad Arbor is a creature wherever creatures are looked for, and still one land: damage may be aimed at it, a cost or
+/// an effect that asks for a creature finds it, and it makes its mana once
+#[test]
+fn dryad_arbor_is_found_as_a_creature_and_taps_once() {
+    let mut g = game();
+    let a = lands(&mut g, P0, "Dryad Arbor", 1, false)[0];
+    g.perm_mut(a).sick = false;
+    assert!(g.creature_field(P0).any(|&m| m == a));
+    let aim = sim_core::human::choices::damage_targets(&g, P0, sim_core::cards::Colors::NONE);
+    assert!(aim.iter().any(|t| *t == sim_core::human::Target::Perm(a)), "a creature damage can hit");
+    assert!(sim_core::engine::mana::can_pay(&g, P0, 0, "G", false));
+    assert!(!sim_core::engine::mana::can_pay(&g, P0, 2, "", false), "one land, one mana");
+}

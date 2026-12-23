@@ -316,8 +316,7 @@ pub fn urdragon_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>)
             if controls_named(g, p, name) {
                 continue;
             }
-            let others: Vec<PermId> =
-                g.player(p).perms.iter().copied().filter(|&m| m != src && ready(g, p, m)).collect();
+            let others: Vec<PermId> = g.creature_field(p).copied().filter(|&m| m != src && ready(g, p, m)).collect();
             let u = match name {
                 // Brass returns creature cards from every graveyard: worth a copy only when one holds a creature card
                 super::t45_urdragon::BRASS => {

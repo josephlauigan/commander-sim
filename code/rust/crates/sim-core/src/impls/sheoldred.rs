@@ -156,7 +156,7 @@ fn cost_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 }
 
 fn best_creature(g: &Game, p: PlayerId) -> Option<PermId> {
-    let cs: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| live_creature(g, m)).collect();
+    let cs: Vec<PermId> = g.creature_field(p).copied().filter(|&m| live_creature(g, m)).collect();
     max_by(&cs, |m| pval(g, m))
 }
 
@@ -321,7 +321,7 @@ fn mabel_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         }
     };
     for q in g.players.iter().filter(|x| x.alive).map(|x| x.id).collect::<Vec<_>>() {
-        for &t in &g.player(q).perms {
+        for &t in g.creature_field(q) {
             if t == src || !on_bf(g, t) || (q != p && untargetable(g, t)) {
                 continue;
             }

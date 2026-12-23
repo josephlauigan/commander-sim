@@ -117,7 +117,7 @@ pub fn entered_this_turn(g: &Game, p: PlayerId, t: &str) -> i32 {
         return if x.0 == Some(g.turn_stamp()) { x.1 as i32 } else { 0 };
     }
     let new = |m: PermId| g.perm(m).born > g.turn_enter && live(g, m) && g.is_creature(m) && has_type(g, m, t);
-    g.player(p).perms.iter().filter(|&&m| new(m)).count() as i32
+    g.creature_field(p).filter(|&&m| new(m)).count() as i32
 }
 
 // ------------------------------------------------------------------ Boggart Shenanigans
@@ -140,7 +140,7 @@ fn sharing(g: &Game, p: PlayerId, m: PermId) -> u32 {
         return 0;
     }
     let shares = |x: PermId| live(g, x) && g.is_creature(x) && subtypes(g, x).iter().any(|t| ts.contains(t));
-    g.player(p).perms.iter().filter(|&&x| shares(x)).count() as u32
+    g.creature_field(p).filter(|&&x| shares(x)).count() as u32
 }
 
 fn echoes_add(g: &mut Game, src: Src, ms: &[PermId]) -> Res {

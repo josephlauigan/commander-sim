@@ -468,7 +468,7 @@ pub fn yes_no(g: &Game, p: PlayerId, prompt: &str) -> Res<bool> {
 pub fn damage_targets(g: &Game, p: PlayerId, colours: crate::cards::Colors) -> Vec<Target> {
     let mut out = vec![];
     for q in g.players.iter().filter(|q| q.alive) {
-        for &m in &q.perms {
+        for &m in g.creature_field(q.id) {
             let x = g.perm(m);
             let pw = x.cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER));
             if x.phased || !(g.is_creature(m) || pw) {

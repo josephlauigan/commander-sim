@@ -53,9 +53,7 @@ fn cast_from_hand(g: &mut Game, p: PlayerId, card: CardId) -> Res {
 // ================================================================== redirecting removal
 /// the permanents of `actor` a redirected spell of this kind may be aimed at (a damage spell needs a creature)
 fn redirect_targets(g: &Game, actor: PlayerId, kind: &str, not: PermId) -> Vec<PermId> {
-    g.player(actor)
-        .perms
-        .iter()
+    g.creature_field(actor)
         .copied()
         .filter(|&x| {
             x != not

@@ -162,7 +162,7 @@ fn treebeard_gain(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
     };
     const NAME: &str = "put +1/+1 counters equal to the life gained";
     let legal: Vec<PermId> = if crate::human::is_human(g, p) {
-        g.player(p).perms.iter().copied().filter(|&m| ok(g, m)).collect()
+        g.creature_field(p).copied().filter(|&m| ok(g, m)).collect()
     } else {
         vec![]
     };
@@ -176,7 +176,7 @@ fn treebeard_gain(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
     } else if ok(g, src) {
         Some(src)
     } else {
-        g.player(p).perms.iter().copied().filter(|&m| ok(g, m)).max_by_key(|&m| etgh(g, m))
+        g.creature_field(p).copied().filter(|&m| ok(g, m)).max_by_key(|&m| etgh(g, m))
     };
     let Some(t) = target else { return Ok(()) };
     if !trigger_window(g, p, Some(src), NAME, Some(2.0))? || !live(g, t) {

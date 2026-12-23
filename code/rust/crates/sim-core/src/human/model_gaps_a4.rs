@@ -287,7 +287,7 @@ pub fn marvin_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility> {
         return out;
     }
     let mut seen: Vec<crate::sym::Sym> = vec![];
-    for &d in &g.player(p).perms {
+    for &d in g.creature_field(p) {
         let x = g.perm(d);
         if d == m || x.name == me || x.cd.is_none() || !x.on_bf || x.phased || x.neutered || !g.is_creature(d) {
             continue;

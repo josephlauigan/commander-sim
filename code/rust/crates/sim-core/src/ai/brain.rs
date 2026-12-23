@@ -157,7 +157,7 @@ impl Situation {
         for &q in &opps {
             let share = 1.0 / g.opps(q).count().max(1) as f64;
             let mon_q = crate::impls::marchesa::monument_live(g, q);
-            for &m in &g.player(q).perms {
+            for &m in g.creature_field(q) {
                 let x = g.perm(m);
                 if g.is_creature(m) && !x.noatk && !x.phased {
                     let reach = if x.fly || (mon_q && crate::dsl::has_kw(g, m, "flying")) { 1.0 } else { 0.6 } * share;

@@ -441,7 +441,7 @@ fn jitte_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Re
     // -1/-1: kill an opposing creature the counters can take (each point of toughness is one counter); a 1-toughness
     // creature is worth one, a bigger one only if it is worth a lot
     let mut best: Option<(f64, PermId, i64)> = None;
-    for m in g.opps(p).flat_map(|q| g.player(q).perms.iter().copied()).collect::<Vec<_>>() {
+    for m in g.opps(p).flat_map(|q| g.creature_field(q).copied()).collect::<Vec<_>>() {
         if !targetable_by(g, src, m) || etgh(g, m) < 1 || etgh(g, m) as i64 > k {
             continue;
         }

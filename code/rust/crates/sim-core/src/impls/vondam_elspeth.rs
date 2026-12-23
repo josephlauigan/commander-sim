@@ -252,7 +252,7 @@ pub fn pump_legal(g: &Game, p: PlayerId, src: PermId, t: PermId) -> bool {
 
 /// +1: the creature the AI pumps: one of its own that can attack now (the one that hits hardest), else its best creature
 fn pump_target(g: &Game, p: PlayerId, src: PermId) -> Option<PermId> {
-    let mine: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| pump_legal(g, p, src, m)).collect();
+    let mine: Vec<PermId> = g.creature_field(p).copied().filter(|&m| pump_legal(g, p, src, m)).collect();
     let ready: Vec<PermId> = mine
         .iter()
         .copied()

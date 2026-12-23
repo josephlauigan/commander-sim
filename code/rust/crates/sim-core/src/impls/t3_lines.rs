@@ -221,7 +221,7 @@ fn staff_ready(g: &Game, p: PlayerId) -> Ready {
     }
     let Some(staff) = on_bf(g, p, STAFF) else { return NOT_READY() };
     let Some(dork) = staff_dork(g, p, staff) else { return NOT_READY() };
-    let perms = &g.player(p).perms;
+    let perms: Vec<PermId> = g.creature_field(p).copied().collect();
     let elf_attacker =
         perms.iter().any(|&m| (m == dork || can_attack(g, m)) && has_type(g, m, "elf") && !g.perm(m).noatk);
     let attacker = perms.iter().any(|&m| (m == dork || can_attack(g, m)) && !g.perm(m).noatk);
