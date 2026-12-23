@@ -3,7 +3,7 @@
 //! what counters, Chalice of the Void and cast triggers see (CR 709.3a, 715.4). In every other zone the card is the
 //! printed one (`real`).
 //!
-//! `Ctx::mode` says which face is cast: "adventure", "invent", "tear", "malice"; anything else is the front.
+//! `Ctx::mode` says which face is cast: "adventure", "invent", "tear", "malice", "explosion"; anything else is the front.
 
 use crate::cards::{CardDb, Types};
 use crate::engine::values::ptypes;
@@ -14,7 +14,7 @@ use crate::state::{Ctx, Game};
 use crate::sym::Sym;
 
 /// (face, card)
-pub const FACES: [(&str, &str); 9] = [
+pub const FACES: [(&str, &str); 11] = [
     ("Embereth Blaze", "Virtue of Courage // Embereth Blaze"),
     ("Petty Theft", "Brazen Borrower // Petty Theft"),
     ("Fertile Footsteps", "Beanstalk Giant // Fertile Footsteps"),
@@ -24,6 +24,8 @@ pub const FACES: [(&str, &str); 9] = [
     ("Tear", "Wear // Tear"),
     ("Spite", "Spite // Malice"),
     ("Malice", "Spite // Malice"),
+    ("Expansion", "Expansion // Explosion"),
+    ("Explosion", "Expansion // Explosion"),
 ];
 
 /// the `impulse_long` mark of a card exiled on an adventure: a permission that does not end
@@ -62,6 +64,13 @@ pub fn cast_as(g: &Game, c: CardId, ctx: &Ctx) -> CardId {
                 "Malice"
             } else {
                 "Spite"
+            }
+        }
+        "Expansion // Explosion" => {
+            if mode == Some("explosion") {
+                "Explosion"
+            } else {
+                "Expansion"
             }
         }
         "Wear // Tear" => {

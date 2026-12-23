@@ -512,7 +512,7 @@ pub fn engine_made() -> Vec<RawCard> {
     // the halves of split cards and the spells of adventure cards (`impls/faces.rs`), with their printed costs
     // name, types, generic, pips, hybrid pips, tags
     type Face<'a> = (&'a str, &'a str, u32, &'a str, &'a str, &'a [(&'a str, &'a str)]);
-    let faces: [Face; 9] = [
+    let faces: [Face; 11] = [
         ("Embereth Blaze", "I", 1, "R", "", &[]),
         ("Petty Theft", "I", 1, "U", "", &[]),
         ("Fertile Footsteps", "S", 2, "G", "", &[]),
@@ -522,6 +522,8 @@ pub fn engine_made() -> Vec<RawCard> {
         ("Tear", "I", 0, "W", "", &[("rem", "destroy"), ("tgt", "e")]),
         ("Spite", "I", 3, "U", "", &[("ctr", "nc")]),
         ("Malice", "I", 3, "B", "", &[("rem", "destroy"), ("noregen", ""), ("nonblack", "")]),
+        ("Expansion", "I", 0, "UU", "URUR", &[]),
+        ("Explosion", "I", 0, "UURR", "", &[]),
     ];
     for (name, types, generic, pips, hybrid, tags) in faces {
         let mut f = r.clone();
@@ -530,6 +532,7 @@ pub fn engine_made() -> Vec<RawCard> {
         f.generic = generic;
         f.pips = pips.into();
         f.hybrid = if hybrid.is_empty() { vec![] } else { vec![hybrid.into()] };
+        f.xcount = u32::from(name == "Explosion"); // {X}{U}{U}{R}{R}
         f.tags = tags
             .iter()
             .map(|&(k, v)| {
