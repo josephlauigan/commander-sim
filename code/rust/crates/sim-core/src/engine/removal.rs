@@ -183,7 +183,7 @@ pub fn apply_removal(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind: &st
     }
     // hexproof doesn't stop its controller's own spell (CR 702.11b); shroud and protection still do (an edict or a wipe
     // targets nothing)
-    let blocked = if actor == Some(owner) && !matches!(&*kind, "edict" | "wipe") {
+    let blocked = if actor == Some(owner) && !matches!(kind, "edict" | "wipe") {
         let colors = spell.map(|c| g.db.get(c).colors).unwrap_or_default();
         g.perm(m).phased || crate::engine::values::untargetable_by_its_controller(g, m, colors)
     } else {

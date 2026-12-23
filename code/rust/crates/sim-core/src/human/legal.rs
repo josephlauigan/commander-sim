@@ -716,10 +716,8 @@ fn check_cast_gy_by(g: &Game, p: PlayerId, c: CardId, price: Price) -> Option<St
         }
         let mut first = None;
         for sc in cands {
-            match check_counter_by(g, p, c, sc, price == Price::Tapping) {
-                None => return None,
-                Some(why) => first = first.or(Some(why)),
-            }
+            let why = check_counter_by(g, p, c, sc, price == Price::Tapping)?;
+            first = first.or(Some(why));
         }
         return first;
     }
