@@ -894,6 +894,10 @@ fn titan_land_score(g: &Game, p: PlayerId, c: CardId) -> f64 {
 /// Primeval Titan's trigger: up to two land cards from the library onto the battlefield tapped (each is a landfall),
 /// then shuffle. A person may choose zero, one or two lands; Opposition Agent takes what it can
 fn titan_search(g: &mut Game, p: PlayerId) -> Res {
+    let all: Vec<CardId> = crate::engine::zones::searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();
+    if crate::engine::zones::agent_search(g, p, &all, 2, "search for up to two land cards", false)? {
+        return Ok(());
+    }
     for _ in 0..2 {
         let lands: Vec<CardId> =
             crate::engine::zones::searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();
@@ -919,10 +923,6 @@ fn titan_search(g: &mut Game, p: PlayerId) -> Res {
         let lib = &mut g.player_mut(p).library;
         if let Some(i) = lib.iter().position(|&x| x == c) {
             lib.remove(i);
-        }
-        if let Some(a) = crate::engine::zones::agent_for(g, p) {
-            crate::engine::zones::agent_take(g, a, p, c);
-            continue;
         }
         let l = g.add_land_entering(p, c, true);
         if is_fetch(g, c) {

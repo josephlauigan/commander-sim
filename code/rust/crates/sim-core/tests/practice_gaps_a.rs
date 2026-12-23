@@ -782,7 +782,8 @@ fn a_shock_land_is_not_paid_for_with_life_the_person_does_not_have() {
 #[test]
 fn opposition_agent_takes_the_forest_a_person_finds() {
     // Opposition Agent: "You control your opponents while they're searching their libraries. While searching their
-    // libraries, they exile each card they find. You may play those cards ..." (held in the Agent player's hand here)
+    // libraries, they exile each card they find. You may play those cards ..." (held in the Agent player's hand here).
+    // The Agent's controller makes the search's choices: the searching person is not asked what to find.
     for spell in ["Three Visits", "Nature's Lore"] {
         let mut g = main_table("scion_dragons_retired");
         basic_forest_in_library(&mut g);
@@ -790,21 +791,23 @@ fn opposition_agent_takes_the_forest_a_person_finds() {
         hand(&mut g, P0, &[spell]);
         pool(&mut g, P0, &all_mana());
         let first = Some(cast_last(&g));
-        let log = person(&mut g, first, |r| {
-            if r.prompt.contains("search your library for a Forest card") {
-                return r.choices.iter().position(|c| c == "Forest").map(Answer::Pick);
-            }
-            None
-        });
+        let log = person(&mut g, first, |_| None);
+        let agent = Arc::new(ScriptHuman::from_fn(move |r: &Request| match &*r.kind {
+            "priority" => Answer::Action(json!({"do": "pass"})),
+            "search" => Answer::Pick(r.choices.iter().position(|c| c == "Forest").unwrap()),
+            _ => Answer::Pick(0),
+        }));
+        g.humans.add(P1, agent.clone());
         let lib = g.player(P0).library.len();
         let theirs = g.player(P1).hand.len();
         run(&mut g);
-        assert!(asked(&log, "search your library for a Forest card"), "{spell}: {}", dump(&log));
+        assert!(!asked(&log, "for a Forest card"), "{spell}: the searcher chooses nothing: {}", dump(&log));
+        assert_eq!(agent.asked_kind("search").len(), 1, "{spell}: the Agent's controller searches");
         assert_eq!(g.player(P0).lands.len(), 0, "{spell}: the searcher gets no land");
         assert_eq!(g.player(P0).library.len(), lib - 1, "{spell}: the card left the library");
         let hand_names: Vec<String> = g.player(P1).hand.iter().map(|&c| g.db.get(c).name.to_string()).collect();
         assert_eq!(g.player(P1).hand.len(), theirs + 1, "{spell}: the Agent's controller took it: {hand_names:?}");
-        assert_eq!(hand_names.last().map(String::as_str), Some("Forest"), "{spell}: the Forest the person found");
+        assert_eq!(hand_names.last().map(String::as_str), Some("Forest"), "{spell}: the Forest the Agent chose");
         assert!(in_gy(&g, P0, spell));
     }
 }

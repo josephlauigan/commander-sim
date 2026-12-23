@@ -316,6 +316,10 @@ pub fn bridge_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
     g.perm_mut(src).tapped = true; // the {T} cost
     ability_run(g, p, Some(src), None, "search for a permanent card", Some(7.0), None, |g| {
         let chosen = CardId(arg as u16);
+        let perms: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).perm).collect();
+        if crate::engine::zones::agent_search(g, p, &perms, 1, "search for a permanent card", false)? {
+            return Ok(());
+        }
         let pick = if searchable(g, p).contains(&chosen) && fetch_value(g, p, chosen, &context(g, p, eot, 0)) > 0.0 {
             Some(chosen)
         } else {

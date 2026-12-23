@@ -775,6 +775,10 @@ fn crop_rotation(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
         let prompt = "Search your library for a land card to put onto the battlefield";
         crate::human::choices::search(g, p, &land, 1, prompt, true)?.first().copied()
     } else {
+        let lands: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();
+        if crate::engine::zones::agent_search(g, p, &lands, 1, "search for a land card", false)? {
+            return Ok("gy");
+        }
         let t = crop_target(g, p).0.filter(|t| g.player(p).library.contains(t)).or_else(|| crop_any(g, p));
         if let Some(t) = t {
             remove_card(&mut g.player_mut(p).library, t);

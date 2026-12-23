@@ -621,6 +621,18 @@ pub fn crack_fetch(g: &mut Game, p: PlayerId, l: PermId) -> Res {
         }
         return Ok(());
     }
+    if agent_for(g, p).is_some() {
+        let fetch = g.perm(l).card();
+        let went = remove_land(g, p, l, Some(Zone::Gy));
+        if kinds.is_some() {
+            lose_life(g, p, 1, Some(p), "other", None)?;
+        }
+        crate::engine::zones::agent_search(g, p, &cands, 1, "search for a land card", false)?;
+        if went && !g.hooks.is_empty() {
+            crate::engine::hooks::fire_trigger_for_land(g, l, Event::LandGy, Call::Cards { p, cards: vec![fetch] })?;
+        }
+        return Ok(());
+    }
     let have = colors_have(g, p, Some(l));
     let mut scored = vec![];
     // --- ai-planner: the line planner chose the land to fetch (`Player::plan_tutor`, legal: one of `cands`)
@@ -643,13 +655,6 @@ pub fn crack_fetch(g: &mut Game, p: PlayerId, l: PermId) -> Res {
     let i = lib.iter().position(|&x| x == c).unwrap();
     lib.remove(i);
     crate::engine::tutors::shuffle_library(g, p);
-    if let Some(a) = agent_for(g, p) {
-        agent_take(g, a, p, c);
-        if went && !g.hooks.is_empty() {
-            crate::engine::hooks::fire_trigger_for_land(g, l, Event::LandGy, Call::Cards { p, cards: vec![fetch] })?;
-        }
-        return Ok(());
-    }
     // Fabled Passage: untap the new land if you control four or more lands then (the Passage is gone: three others)
     let tapped = kinds.is_none() && !(name == "Fabled Passage" && g.player(p).lands.len() >= 3);
     if kinds.is_some() {

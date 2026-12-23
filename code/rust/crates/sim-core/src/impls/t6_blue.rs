@@ -24,9 +24,7 @@ use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::stack::{ability_run, target_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library, tutor};
 use crate::engine::values::{colors_of, has_type, pval, untargetable};
-use crate::engine::zones::{
-    Enter, Tokens, agent_for, agent_take, discard_cards, draw, enter, make_tokens, max_by, mill, searchable,
-};
+use crate::engine::zones::{Enter, Tokens, discard_cards, draw, enter, make_tokens, max_by, mill, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -146,20 +144,19 @@ fn counsel_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym
         return Ok("gy");
     }
     let cands: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| is_demon(g, c)).collect();
+    if crate::engine::zones::agent_search(g, p, &cands, 1, "search for a Demon card", false)? {
+        return Ok("gy");
+    }
     if let Some(c) = max_by(&cands, |c| card_worth(g, p, c, false)) {
         let lib = &mut g.player_mut(p).library;
         let i = lib.iter().position(|&x| x == c).unwrap();
         lib.remove(i);
-        if let Some(a) = agent_for(g, p) {
-            agent_take(g, a, p, c);
-        } else {
-            let pl = g.player_mut(p);
-            pl.hand.push(c);
-            pl.stat("tutored", 1);
-            pl.seen.insert(c);
-            crate::glog!(g, "    {} tutors {} (Demonic Counsel)", g.player(p).name, g.db.get(c).name);
-            crate::ai::rules::mark_tutored(g, p, c); // --- phase4-rules
-        }
+        let pl = g.player_mut(p);
+        pl.hand.push(c);
+        pl.stat("tutored", 1);
+        pl.seen.insert(c);
+        crate::glog!(g, "    {} tutors {} (Demonic Counsel)", g.player(p).name, g.db.get(c).name);
+        crate::ai::rules::mark_tutored(g, p, c); // --- phase4-rules
     }
     shuffle_library(g, p);
     Ok("gy")

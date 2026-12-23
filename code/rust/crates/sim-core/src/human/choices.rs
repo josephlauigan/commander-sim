@@ -266,6 +266,10 @@ pub fn search(
     prompt: &str,
     allow_none: bool,
 ) -> Res<Vec<CardId>> {
+    let legal: Vec<CardId> = zones::searchable(g, p).into_iter().filter(|&c| pred(g, c)).collect();
+    if zones::agent_search(g, p, &legal, k, prompt, !allow_none)? {
+        return Ok(vec![]); // Opposition Agent: its controller searched
+    }
     let mut pool: Vec<CardId> = vec![];
     for c in zones::searchable(g, p) {
         if pred(g, c) && !pool.iter().any(|&x| g.db.get(x).name == g.db.get(c).name) {

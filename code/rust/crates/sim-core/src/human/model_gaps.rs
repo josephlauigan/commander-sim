@@ -55,13 +55,12 @@ fn maelstrom(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
             true,
         )?;
         let Some(&c) = found.first() else {
-            crate::glog!(g, "    {} finds nothing", g.player(p).name);
+            // under an Opposition Agent its controller searched and took the card (`choices::search`)
+            if zones::agent_for(g, p).is_none() {
+                crate::glog!(g, "    {} finds nothing", g.player(p).name);
+            }
             return Ok(());
         };
-        if let Some(a) = zones::agent_for(g, p) {
-            zones::agent_take(g, a, p, c); // Opposition Agent
-            return Ok(());
-        }
         let pl = g.player_mut(p);
         pl.hand.push(c);
         pl.seen.insert(c);

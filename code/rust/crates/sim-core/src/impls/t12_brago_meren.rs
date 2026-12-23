@@ -60,8 +60,7 @@ use crate::engine::stack::{ability_window, ability_window_card, flush_triggers, 
 use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{colors_of, epow, protected_from, pval, untargetable};
 use crate::engine::zones::{
-    Enter, agent_for, agent_take, bounce, die, draw, enter, enter_token_copy, exile_perm, exile_perm_keep_cmd,
-    landfall, max_by, min_by,
+    Enter, bounce, die, draw, enter, enter_token_copy, exile_perm, exile_perm_keep_cmd, landfall, max_by, min_by,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Src, TrigAct, Trigger};
@@ -867,14 +866,15 @@ fn buried_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> 
         crate::ai::seph_fill_resolve(g, p, "buried", ctx)?; // JD's decks: their own plan
         return Ok("gy");
     }
+    let creatures: Vec<CardId> =
+        crate::engine::zones::searchable(g, p).into_iter().filter(|&c| g.db.get(c).creature).collect();
+    if crate::engine::zones::agent_search(g, p, &creatures, 3, "search for up to three creature cards", false)? {
+        return Ok("gy");
+    }
     for c in buried_picks(g, p) {
         let lib = &mut g.player_mut(p).library;
         let Some(i) = lib.iter().position(|&x| x == c) else { continue };
         lib.remove(i);
-        if let Some(a) = agent_for(g, p) {
-            agent_take(g, a, p, c); // Opposition Agent takes what they search for
-            continue;
-        }
         g.player_mut(p).gy.push(c);
         note_gy(g, c);
         crate::glog!(g, "    {} puts {} into the graveyard ({BURIED})", g.player(p).name, cname(g, c));

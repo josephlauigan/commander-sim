@@ -1445,6 +1445,10 @@ fn wishclaw(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<
 fn wishclaw_search(g: &mut Game, p: PlayerId) -> Res {
     if super::t6_plans::is_t6(g, p) && !crate::human::is_human(g, p) {
         let left = (total_mana(g, p, false) as i32).max(0);
+        let all = searchable(g, p);
+        if crate::engine::zones::agent_search(g, p, &all, 1, "search for a card", true)? {
+            return Ok(());
+        }
         let pick = super::t6_pieces::completers_in_library(g, p)
             .into_iter()
             .filter(|&x| g.db.get(x).cmc as i32 <= left)
@@ -2271,6 +2275,10 @@ fn forest_ramp(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
         crate::human::choices::search(g, p, &is_forest, 1, &prompt, true)?.first().copied()
     } else {
         let cs: Vec<CardId> = searchable(g, p).into_iter().filter(|&x| is_forest(g, x)).collect();
+        let what = "search for a Forest card";
+        if crate::engine::zones::agent_search(g, p, &cs, 1, what, false)? {
+            return Ok("gy");
+        }
         let best = max_by(&cs, |x| g.db.get(x).tags.str(Tag::C).map_or(0, |s| s.len()) as f64);
         if let Some(x) = best {
             remove_card(&mut g.player_mut(p).library, x);
@@ -2281,10 +2289,6 @@ fn forest_ramp(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
         shuffle_library(g, p); // "then shuffle", found or not (a person's search shuffles itself)
     }
     let Some(x) = found else { return Ok("gy") };
-    if let Some(a) = crate::engine::zones::agent_for(g, p) {
-        crate::engine::zones::agent_take(g, a, p, x); // Opposition Agent: the searcher's card is theirs to exile
-        return Ok("gy");
-    }
     // the land's own enters rule, as `turn::play_land_card` applies it
     let tapped = match crate::engine::turn::shock_cost(g, p, x) {
         Some(n) => {

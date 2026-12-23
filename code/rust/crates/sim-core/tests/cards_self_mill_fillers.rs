@@ -222,6 +222,8 @@ fn the_card_found_pings_syr_konrad_once_and_the_library_is_shuffled() {
 fn opposition_agent_takes_the_card() {
     let mut g = board();
     perm(&mut g, P1, "Opposition Agent");
+    // the Agent's controller makes the choice: the Titan is the only card there is to find
+    g.player_mut(P0).library.clear();
     top(&mut g, P0, &["Grave Titan"]);
     resolve(&mut g, P0);
     assert!(!in_gy(&g, P0, "Grave Titan"));

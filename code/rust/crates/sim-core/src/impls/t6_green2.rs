@@ -183,7 +183,12 @@ fn mycospawn_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
             let prompt = "Search your library for a land card to put onto the battlefield";
             crate::human::choices::search(g, p, &land, 1, prompt, true)?.first().copied()
         } else {
-            let found = mycospawn_pick(g, p);
+            let lands: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();
+            let found = if crate::engine::zones::agent_search(g, p, &lands, 1, "search for a land card", false)? {
+                None
+            } else {
+                mycospawn_pick(g, p)
+            };
             if let Some(x) = found {
                 remove_card(&mut g.player_mut(p).library, x);
             }
@@ -721,6 +726,16 @@ fn ikoria_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
             if lib {
                 // (a person's search ended as they picked)
                 if !crate::human::is_human(g, p) {
+                    let legal: Vec<CardId> = searchable(g, p)
+                        .into_iter()
+                        .filter(|&c| {
+                            let d = g.db.get(c);
+                            d.creature && !d.has_subtype("human") && d.cmc as i32 <= x
+                        })
+                        .collect();
+                    if crate::engine::zones::agent_search(g, p, &legal, 1, "search for a creature card", false)? {
+                        continue;
+                    }
                     remove_card(&mut g.player_mut(p).library, c);
                     if crate::engine::zones::searched(g, p, vec![c]).is_empty() {
                         continue;

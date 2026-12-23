@@ -1290,6 +1290,10 @@ pub fn tutor_named(
         }
         return Ok(got);
     }
+    let legal: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| pred(g, c)).collect();
+    if crate::engine::zones::agent_search(g, p, &legal, k, "search for cards", false)? {
+        return Ok(vec![]);
+    }
     let pl = g.player(p);
     let mut have: Vec<CardId> = pl.hand.clone();
     have.extend(pl.perms.iter().filter_map(|&m| g.perm(m).cd));

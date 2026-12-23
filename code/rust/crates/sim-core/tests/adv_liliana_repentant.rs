@@ -957,6 +957,8 @@ fn opposition_agent_takes_the_card_unmarked_grave_finds_and_konrad_does_not_ping
     let mut g = board();
     perm(&mut g, P0, "Syr Konrad, the Grim");
     perm(&mut g, P1, "Opposition Agent");
+    // the Agent's controller makes the choice: the Titan is the only card there is to find
+    g.player_mut(P0).library.clear();
     top(&mut g, P0, &["Grave Titan"]);
     let life = g.player(P1).life;
     let gy = gy_len(&g, P0);

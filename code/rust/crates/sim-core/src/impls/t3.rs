@@ -660,6 +660,9 @@ pub fn put_creature(
         enter(g, p, c, Enter::default())?;
         return Ok(Some(c));
     }
+    if crate::engine::zones::agent_search(g, p, &cs, 1, "search for a creature card", false)? {
+        return Ok(None);
+    }
     let wish = crate::ai::plans::wish_list(g, p);
     // Tier 6: the best-ranked wished card (lower tiers keep the first in library order: their results are locked)
     // --- t6-xtutor: the line planner's card, when it meets the spell's restriction

@@ -125,6 +125,9 @@ pub fn tutor(g: &mut Game, p: PlayerId, kind: &str, by: &str) -> Res {
         }
         return Ok(());
     }
+    if agent_search_kind(g, p, kind)? {
+        return Ok(());
+    }
     let name = ai::tutor_pick(g, p, kind);
     let Some(c) = name.and_then(|n| searchable(g, p).into_iter().find(|&c| c == n)) else {
         shuffle_library(g, p); // it searched and found nothing
@@ -133,11 +136,6 @@ pub fn tutor(g: &mut Game, p: PlayerId, kind: &str, by: &str) -> Res {
     let lib = &mut g.player_mut(p).library;
     let i = lib.iter().position(|&x| x == c).unwrap();
     lib.remove(i);
-    if let Some(a) = agent_for(g, p) {
-        agent_take(g, a, p, c);
-        shuffle_library(g, p);
-        return Ok(());
-    }
     let pl = g.player_mut(p);
     pl.hand.push(c);
     pl.stat("tutored", 1);
@@ -146,6 +144,12 @@ pub fn tutor(g: &mut Game, p: PlayerId, kind: &str, by: &str) -> Res {
     crate::ai::rules::mark_tutored(g, p, c); // --- phase4-rules
     shuffle_library(g, p);
     Ok(())
+}
+
+/// `zones::agent_search` for a tutor of this kind: one card, which must be found when the kind names no quality
+fn agent_search_kind(g: &mut Game, p: PlayerId, kind: &str) -> Res<bool> {
+    let legal: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| crate::ai::decks::tutor_ok(g, kind, c)).collect();
+    crate::engine::zones::agent_search(g, p, &legal, 1, "search for a card", crate::ai::decks::unrestricted(kind))
 }
 
 /// p shuffles their library. A shuffle is not a search: what a search sets off (Archivist of Oghma, Wan Shi Tong)
@@ -317,6 +321,10 @@ pub fn pile_tutor(g: &mut Game, p: PlayerId, n: usize, keep: usize) -> Res {
         shuffle_library(g, p); // it searched and found nothing
         return Ok(());
     }
+    let found = searchable(g, p);
+    if crate::engine::zones::agent_search(g, p, &found, n, "search for a pile of cards", false)? {
+        return Ok(());
+    }
     if crate::human::is_human(g, p) {
         // practice mode: you pick the cards; the opponent (the AI) still splits them. Only the chosen cards are scored,
         // with no person seated: the AI's scoring of a card can run its targeting, which asked the person (six stray
@@ -393,22 +401,13 @@ pub fn pile_tutor(g: &mut Game, p: PlayerId, n: usize, keep: usize) -> Res {
         }
     }
     let (_, pile, mut hand) = best.unwrap();
-    if agent_for(g, p).is_none()
-        && let Some(h) = opp_choice(g, p, opp, &pile, gifts, keep)?
-    {
+    if let Some(h) = opp_choice(g, p, opp, &pile, gifts, keep)? {
         hand = h; // a person who is the opponent chooses the split themselves
     }
     for &c in &pile {
         let lib = &mut g.player_mut(p).library;
         let i = lib.iter().position(|&x| x == c).unwrap();
         lib.remove(i);
-    }
-    if let Some(a) = agent_for(g, p) {
-        for &c in &pile {
-            agent_take(g, a, p, c);
-        }
-        shuffle_library(g, p);
-        return Ok(());
     }
     finish_pile(g, p, opp, &pile, &hand, true)
 }
@@ -629,6 +628,9 @@ pub fn tutor_to_top(g: &mut Game, p: PlayerId, kind: &str, life: i32, by: &str) 
     if life > 0 {
         lose_life(g, p, life, Some(p), "other", None)?;
     }
+    if agent_search_kind(g, p, kind)? {
+        return Ok(());
+    }
     let Some(c) = name.and_then(|n| searchable(g, p).into_iter().find(|&c| c == n)) else {
         shuffle_library(g, p); // it searched and found nothing
         return Ok(());
@@ -636,11 +638,6 @@ pub fn tutor_to_top(g: &mut Game, p: PlayerId, kind: &str, life: i32, by: &str) 
     let lib = &mut g.player_mut(p).library;
     let i = lib.iter().position(|&x| x == c).unwrap();
     lib.remove(i);
-    if let Some(a) = agent_for(g, p) {
-        agent_take(g, a, p, c);
-        shuffle_library(g, p);
-        return Ok(());
-    }
     shuffle_library(g, p);
     put_known_top(g, p, c); // --- ai-fix: B: p knows the card it put there
     crate::ai::rules::mark_tutored(g, p, c); // --- phase4-rules

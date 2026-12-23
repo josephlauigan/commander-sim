@@ -176,6 +176,11 @@ pub fn kura_dies(g: &mut Game, p: PlayerId) -> Res {
     ];
     let k = choices::choose_one(g, p, "choose", "Kura, the Boundless Sky: choose one", &labels)?;
     if k == 0 {
+        let lands: Vec<CardId> =
+            crate::engine::zones::searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();
+        if crate::engine::zones::agent_search(g, p, &lands, 3, "search for up to three land cards", false)? {
+            return Ok(());
+        }
         let mut found = vec![];
         for i in 0..3 {
             // the library may hold several copies of a land: the pool is rebuilt after each pick, one entry per name

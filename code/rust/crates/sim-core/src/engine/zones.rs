@@ -2893,6 +2893,45 @@ pub fn searched(g: &mut Game, p: PlayerId, mut found: Vec<CardId>) -> Vec<CardId
     found
 }
 
+/// Opposition Agent: "You control your opponents while they're searching their libraries." Its controller makes every
+/// decision of p's search: which of the cards `legal` (what the searching effect lets p find among what p can search)
+/// are found, at most k. `must`: the effect asks for a card of no named quality, so one is found (CR 701.19b). The cards
+/// found are exiled for that player (`searched`), and the library is shuffled. False when nobody controls p's search:
+/// then nothing happens here and p's own code searches.
+pub fn agent_search(g: &mut Game, p: PlayerId, legal: &[CardId], k: usize, what: &str, must: bool) -> Res<bool> {
+    let Some(a) = agent_for(g, p) else { return Ok(false) };
+    let mut left = legal.to_vec();
+    let mut found = vec![];
+    while found.len() < k && !left.is_empty() {
+        let pick = if crate::human::is_human(g, a) {
+            let mut pool: Vec<CardId> = vec![];
+            for &c in &left {
+                if !pool.iter().any(|&x| g.db.get(x).name == g.db.get(c).name) {
+                    pool.push(c);
+                }
+            }
+            pool.sort_by(|&x, &y| g.db.get(x).name.cmp(&g.db.get(y).name));
+            let labels: Vec<String> = pool.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
+            let prompt = format!("Opposition Agent: you search {}'s library ({what})", g.player(p).name);
+            let way_out = (!(must && found.is_empty())).then_some("find nothing");
+            crate::human::choices::choose(g, a, "search", &prompt, &labels, way_out, None)?.map(|i| pool[i])
+        } else {
+            max_by(&left, |c| crate::engine::tutors::card_worth(g, p, c, false) * 100.0 + g.db.get(c).cmc as f64)
+        };
+        let Some(c) = pick else { break };
+        if let Some(i) = left.iter().position(|&x| x == c) {
+            left.remove(i);
+        }
+        let lib = &mut g.player_mut(p).library;
+        if let Some(i) = lib.iter().position(|&x| x == c) {
+            lib.remove(i);
+            found.push(c);
+        }
+    }
+    searched(g, p, found);
+    Ok(true)
+}
+
 /// p searches its library for up to k cards matching `pred`, for a person and the AI alike: a person picks them
 /// (`choices::search`, and may fail to find), the AI takes what `ai` picks of the matching cards it can find. Returns
 /// the cards p has to put somewhere, taken out of the library, which is shuffled (`searched`).
@@ -2908,6 +2947,9 @@ pub fn search_cards(
         return crate::human::choices::search(g, p, pred, k, prompt, true);
     }
     let cands: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| pred(g, c)).collect();
+    if agent_search(g, p, &cands, k, prompt, false)? {
+        return Ok(vec![]);
+    }
     let mut found = vec![];
     for c in ai(g, &cands).into_iter().take(k) {
         let lib = &mut g.player_mut(p).library;
@@ -2924,6 +2966,10 @@ pub fn search_cards(
 pub fn basic_search(g: &mut Game, p: PlayerId, bf: u32, tapped: bool, hand: u32) -> Res {
     let human = crate::human::is_human(g, p);
     let mut pool = searchable(g, p);
+    let basics: Vec<CardId> = pool.iter().copied().filter(|&c| BASIC_LANDS.contains(&&*g.db.get(c).name)).collect();
+    if agent_search(g, p, &basics, (bf + hand) as usize, "search for basic land cards", false)? {
+        return Ok(());
+    }
     let mut found = vec![];
     for i in 0..bf + hand {
         let c = if human {

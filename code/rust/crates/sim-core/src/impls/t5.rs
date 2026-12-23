@@ -151,7 +151,11 @@ pub fn urza_top(g: &mut Game, src: PermId, p: PlayerId) -> Res {
             } else {
                 g.player_mut(p).exile.push(c);
             }
-        } else if castable(g, p, c, "hand") && !d.tag(Tag::Ctr) && !crate::engine::cast::ai_wastes_free_cast(g, p, c) && crate::engine::cast::pay_free(g, p, c)? {
+        } else if castable(g, p, c, "hand")
+            && !d.tag(Tag::Ctr)
+            && !crate::engine::cast::ai_wastes_free_cast(g, p, c)
+            && crate::engine::cast::pay_free(g, p, c)?
+        {
             g.player_mut(p).hand.push(c);
             g.last_x = 0; // X is 0
             cast_card(g, p, c, "hand", Ctx::default())?;
@@ -764,6 +768,10 @@ fn zur(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> Res
         return Ok(vec![]);
     }
     let h = have(g);
+    let legal: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| fits(g, c, &h)).collect();
+    if crate::engine::zones::agent_search(g, p, &legal, 1, "Zur: search for an enchantment card", false)? {
+        return Ok(vec![]);
+    }
     let cs: Vec<CardId> = searchable(g, p)
         .into_iter()
         .filter(|&c| {
