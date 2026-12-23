@@ -352,7 +352,6 @@ fn a_reanimation_spell_takes_its_mana_record() {
 }
 
 #[test]
-#[ignore = "adv: the AI's Mycospawn kicker mana is recorded for the next spell, open"]
 fn ai_kicker_mana_is_not_the_next_spells() {
     let mut g = game();
     perm(&mut g, P, "Boromir, Warden of the Tower");
@@ -553,7 +552,6 @@ fn endurance_evoke_cancelled_at_the_pitch_moves_nothing() {
 }
 
 #[test]
-#[ignore = "adv: a countered evoke sacrifices another Endurance, open"]
 fn endurance_evoke_countered_does_not_sacrifice_another_endurance() {
     let mut g = game();
     let c = card(&g, "Endurance");
@@ -567,7 +565,6 @@ fn endurance_evoke_countered_does_not_sacrifice_another_endurance() {
 }
 
 #[test]
-#[ignore = "adv: evoke sacrifices an older Endurance, open"]
 fn endurance_evoke_sacrifices_the_evoked_one_not_an_older_copy() {
     let mut g = game();
     let c = card(&g, "Endurance");
@@ -579,7 +576,6 @@ fn endurance_evoke_sacrifices_the_evoked_one_not_an_older_copy() {
 }
 
 #[test]
-#[ignore = "adv: evoke skips cost increases, open"]
 fn endurance_evoke_pays_cost_increases() {
     let mut g = game();
     perm(&mut g, Q, "Sphere of Resistance");
@@ -593,7 +589,6 @@ fn endurance_evoke_pays_cost_increases() {
 }
 
 #[test]
-#[ignore = "adv: the AI evokes Endurance into Vexing Bauble, open"]
 fn endurance_ai_does_not_evoke_into_vexing_bauble() {
     let mut g = game();
     perm(&mut g, Q, "Vexing Bauble");
@@ -1898,7 +1893,6 @@ fn a_persons_ranger_captain_stops_the_ais_counterspell() {
 }
 
 #[test]
-#[ignore = "adv: the AI's Endurance picks a player with hexproof, open"]
 fn endurance_ai_does_not_target_a_hexproof_player() {
     let mut g = game();
     perm(&mut g, Q, "Metropolis Reformer");

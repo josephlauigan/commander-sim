@@ -14,6 +14,7 @@
 //!   one mana (the tapped count lives on the Merchant, DataKey::Burden, reset at its controller's upkeep).
 
 use crate::cards::{CardDb, Colors, Types};
+use crate::engine::altcost;
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::mana::{Source, Unit, can_pay, can_pay_spell, cost_of, land_colors_now, pay, total_mana_spell};
@@ -167,8 +168,14 @@ fn mycospawn_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     let human = crate::human::is_human(g, p);
     let kicked = if human {
         g.cur_cast.as_ref().is_some_and(|x| x.0 == c && x.1.kicks > 0)
+    } else if crate::impls::fixes::best_opp_land(g, p).is_some() && can_pay(g, p, 1, "C", false) {
+        // the kicker is part of this spell's cost, paid late: it must not be read as the next spell's mana
+        let record = crate::engine::cast::take_mana_record(g, p);
+        let paid = pay(g, p, 1, "C", false)?;
+        crate::engine::cast::put_mana_record(g, record);
+        paid
     } else {
-        crate::impls::fixes::best_opp_land(g, p).is_some() && can_pay(g, p, 1, "C", false) && pay(g, p, 1, "C", false)?
+        false
     };
     if trigger_window(g, p, None, "Sowing Mycospawn: search for a land", Some(3.0))? {
         let found = if human {
@@ -222,10 +229,12 @@ const ENDURANCE: &str = "Endurance";
 /// shuts off their recursion and delve); None otherwise
 pub fn endurance_target(g: &Game, p: PlayerId) -> Option<PlayerId> {
     let mastermind = g.player(p).perms.iter().any(|&m| g.perm(m).on_bf && &*g.perm(m).name == "Faerie Mastermind");
-    if mastermind && !g.player(p).gy.is_empty() {
+    let legal = |q: PlayerId| choice::player_legal(g, p, q, &|_, _| true);
+    if mastermind && !g.player(p).gy.is_empty() && legal(p) {
         return Some(p);
     }
-    let opps: Vec<PlayerId> = g.opps(p).filter(|&q| g.player(q).alive && g.player(q).gy.len() >= 4).collect();
+    let opps: Vec<PlayerId> =
+        g.opps(p).filter(|&q| g.player(q).alive && g.player(q).gy.len() >= 4 && legal(q)).collect();
     max_by(&opps, |q| g.player(q).gy.len() as f64)
 }
 
@@ -266,7 +275,11 @@ fn endurance_evoke(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
     }
     if !crate::human::is_human(g, p) {
         let (gn, pips) = cost_of(g, p, c);
-        if (post.is_some() && can_pay_spell(g, p, c, gn, &pips, false)) || endurance_target(g, p).is_none() {
+        if (post.is_some() && can_pay_spell(g, p, c, gn, &pips, false))
+            || endurance_target(g, p).is_none()
+            || evoke_countered(g, p, c)
+            || !altcost::tax_payable(g, p, c)
+        {
             return Ok(vec![]);
         }
     }
@@ -287,10 +300,19 @@ fn evoke_pitch(g: &Game, p: PlayerId, c: CardId) -> Option<CardId> {
     min_by(&evoke_pitches(g, p, c), |x| card_worth(g, p, x, false))
 }
 
+/// would the evoked spell be countered as it is cast: only a cost increase's mana is spent on it (Vexing Bauble)
+fn evoke_countered(g: &Game, p: PlayerId, c: CardId) -> bool {
+    let tax = altcost::tax(g, p, c);
+    crate::engine::hooks::would_be_cast_countered(g, p, c, tax, tax > 0)
+}
+
 /// cast it for the evoke cost: a spell like any other (it can be countered); it is sacrificed once it has entered
 fn endurance_evoke_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") {
+    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !altcost::tax_payable(g, p, c) {
+        return Ok(false);
+    }
+    if !crate::human::is_human(g, p) && evoke_countered(g, p, c) {
         return Ok(false);
     }
     let pitch = if crate::human::is_human(g, p) {
@@ -302,12 +324,19 @@ fn endurance_evoke_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         evoke_pitch(g, p, c)
     };
     let Some(x) = pitch else { return Ok(false) };
+    // cost increases are paid on top of an alternative cost, and are the mana spent on the spell
+    crate::engine::cast::clear_mana_record(g);
+    if !altcost::pay_tax(g, p, c)? {
+        return Ok(false);
+    }
     remove_card(&mut g.player_mut(p).hand, x);
     g.player_mut(p).exile.push(x);
     crate::glog!(g, "  {} evokes Endurance (exiling {})", pname(g, p), cname(g, x));
-    crate::engine::cast::clear_mana_record(g);
+    let before = g.player(p).perms.clone();
     cast_card(g, p, c, "hand", Ctx::default())?;
-    if let Some(m) = g.player(p).perms.iter().copied().find(|&m| g.perm(m).cd == Some(c) && g.perm(m).on_bf) {
+    // the creature this cast put onto the battlefield (none if it was countered), not an older Endurance
+    let entered = |&m: &PermId| !before.contains(&m) && g.perm(m).cd == Some(c) && g.perm(m).on_bf;
+    if let Some(m) = g.player(p).perms.iter().copied().find(entered) {
         die(g, m, "sac")?;
     }
     Ok(true)
