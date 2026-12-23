@@ -331,7 +331,7 @@ pub(crate) fn face_up_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
                     if let Some(n) = super::t2::blink(g, p, t)? {
                         g.perm_mut(n).tapped = true;
                     }
-                } else {
+                } else if crate::engine::ward::pay_ward(g, p, t)? && live(g, t) {
                     exile_perm(g, t)?;
                     let spec = Tokens {
                         color: Some(Colors::from_letters("WU")),
@@ -345,6 +345,8 @@ pub(crate) fn face_up_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         EXIT => {
             if let Some((_, t)) = exit_target(g, p, Some(m))
                 && ability_window(g, p, Some(m), "return another creature to its owner's hand", Some(3.0), Some(t))?
+                && live(g, t)
+                && crate::engine::ward::pay_ward(g, p, t)?
                 && live(g, t)
             {
                 bounce(g, t)?;

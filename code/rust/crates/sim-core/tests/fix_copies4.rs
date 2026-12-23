@@ -447,6 +447,71 @@ fn a_targeted_copy_pays_ward() {
     assert_eq!(copies, 0, "no mana for ward {{2}}");
 }
 
+/// an Aura spell targets as it is cast (CR 303.4a): ward is paid then, by a copy of the spell too
+#[test]
+fn an_aura_spell_pays_ward() {
+    let mut g = game();
+    let t = perm(&mut g, P1, WARDED);
+    let c = cast_at(&mut g, P0, "Ethereal Armor", t);
+    assert!(g.auras.is_empty(), "no mana for ward {{2}}");
+    assert!(g.player(P0).gy.contains(&c));
+}
+
+#[test]
+fn a_copy_of_an_aura_spell_pays_ward() {
+    let mut g = game();
+    let t = perm(&mut g, P1, WARDED);
+    let c = take(&mut g, P0, "Ethereal Armor");
+    cast::copy_spell(&mut g, P0, c, Some(&Ctx { target: Some(t), ..Ctx::default() }), false).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(g.auras.is_empty(), "no mana for ward {{2}}");
+}
+
+/// the AI casts `name` face down (five lands: nothing is left for ward {2}) and turns it face up
+fn turned_up(g: &mut Game, name: &str, land: &str) {
+    lands(g, P0, land, 5, false);
+    hand(g, P0, &[name]);
+    for what in ["(face down)", "(turn face up)"] {
+        let o = sim_core::ai::brain::main_options(g, P0, false).unwrap();
+        let x = o.iter().find(|x| x.label.contains(what)).unwrap_or_else(|| panic!("no {what}"));
+        sim_core::ai::act::perform(g, P0, x.act.as_ref().unwrap()).unwrap();
+        stack::settle_stack(g).unwrap();
+    }
+}
+
+#[test]
+fn an_exile_on_turning_face_up_pays_ward() {
+    let mut g = table(&["cloud", "seph"]);
+    g.active = Some(P0);
+    let t = perm(&mut g, P1, WARDED);
+    g.perm_mut(t).plus = 6; // worth an AI's removal
+    turned_up(&mut g, "Unyielding Gatekeeper", "Plains");
+    assert!(g.perm(t).on_bf, "no mana for ward {{2}}");
+}
+
+#[test]
+fn a_bounce_on_turning_face_up_pays_ward() {
+    let mut g = table(&["cloud", "seph"]);
+    g.active = Some(P0);
+    let t = perm(&mut g, P1, WARDED);
+    g.perm_mut(t).plus = 6; // worth an AI's removal
+    turned_up(&mut g, "Exit Specialist", "Island");
+    assert!(g.perm(t).on_bf, "no mana for ward {{2}}");
+}
+
+/// an untap targets as well (ward {2} on the legendary Miirym)
+#[test]
+fn a_persons_untap_pays_ward() {
+    let mut g = game();
+    let t = perm(&mut g, P1, "Miirym, Sentinel Wyrm");
+    g.perm_mut(t).tapped = true;
+    let own = perm(&mut g, P0, "Cloud, Midgar Mercenary");
+    g.perm_mut(own).tapped = true;
+    let h = use_ability(&mut g, "Ioreth of the Healing House", &[("untap which", "Miirym"), ("Ioreth", "two")]);
+    assert!(h.asked().iter().any(|r| r.prompt.contains("untap which")), "{:?}", asked(&h));
+    assert!(g.perm(t).tapped, "no mana for ward {{2}}");
+}
+
 // ================================================================== small items
 /// 303.4f: the copy enchants something, wanted or not; it does not stay on the battlefield enchanting nothing
 #[test]

@@ -1210,7 +1210,7 @@ fn ioreth_two(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     tap(g, m);
     plain(g, p, m, false, "untap two legendary creatures", move |g| {
         for &t in &two {
-            if live(g, t) {
+            if live(g, t) && crate::engine::ward::pay_ward(g, p, t)? && live(g, t) {
                 crate::impls::t6_green1::untap_perm(g, t);
             }
         }

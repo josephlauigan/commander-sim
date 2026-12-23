@@ -1309,6 +1309,15 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
         to_gy_or_exile(g, p, c, ctx, zone, false);
         return Ok(());
     }
+    if perm
+        && crate::impls::common::cast_target_spec(g, c).is_some()
+        && let Some(h) = ctx.target
+        && (!crate::engine::ward::pay_ward(g, p, h)? || !g.perm(h).on_bf)
+    {
+        // CR 303.4a: an Aura spell targets, so a ward on its host counters it
+        to_gy_or_exile(g, p, c, ctx, zone, false);
+        return Ok(());
+    }
     if perm {
         if t.has(Tag::Moxd) {
             // Mox Diamond: discard a land card instead, or it goes to the graveyard
@@ -1707,6 +1716,9 @@ fn enter_permanent_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>)
         crate::glog!(g, "    the copy of {} has no legal target and ceases to exist", g.db.get(c).name);
         return Ok(());
     };
+    if !crate::engine::ward::pay_ward(g, p, t)? || !g.perm(t).on_bf {
+        return Ok(()); // a copy of an Aura spell targets too
+    }
     g.attach_to = Some(t);
     let r = crate::engine::zones::enter_token_copy_x(g, p, c, x);
     g.attach_to = None;
