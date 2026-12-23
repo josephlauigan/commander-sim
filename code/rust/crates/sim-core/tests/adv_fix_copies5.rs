@@ -1309,3 +1309,90 @@ fn control_effects_end_in_either_order() {
     }
     assert!(bad.is_empty(), "{bad:?}");
 }
+
+/// Full cards "compiled from Oracle text" (or by tag) that lost a restriction: what they destroy and must not
+#[test]
+#[ignore = "adv5: Full, but nine compiled cards lost a clause (Cut Down, Winds of Rath, ...), open"]
+fn compiled_cards_keep_their_restrictions() {
+    let mut bad = vec![];
+    for (name, victim) in [
+        ("Cut Down", ANGEL),
+        ("Destroy Evil", "Llanowar Elves"),
+        ("Extinguish All Hope", "Courser of Kruphix"),
+        ("Exorcise", "Sol Ring"),
+        ("Make Your Move", "Sol Ring"),
+    ] {
+        let mut g = game();
+        lands(&mut g, P0, "Command Tower", 8, false);
+        let v = perm(&mut g, P1, victim);
+        cast_at(&mut g, P0, name, None);
+        let falls = victim == "Sol Ring";
+        if g.perm(v).on_bf == falls {
+            bad.push(format!("{name}: {victim}"));
+        }
+    }
+    let mut g = game();
+    let host = perm(&mut g, P1, ANGEL);
+    let aura = perm(&mut g, P1, "Rancor");
+    g.perm_mut(aura).attached = Some(host);
+    lands(&mut g, P0, "Command Tower", 8, false);
+    cast_at(&mut g, P0, "Winds of Rath", None);
+    if !g.perm(host).on_bf {
+        bad.push("Winds of Rath: an enchanted creature".into());
+    }
+    let mut g = game();
+    lands(&mut g, P0, "Command Tower", 8, false);
+    cast_at(&mut g, P0, "Vraska's Fall", None);
+    if g.player(P1).poison != 1 {
+        bad.push("Vraska's Fall: no poison".into());
+    }
+    let mut g = game();
+    lands(&mut g, P0, "Command Tower", 8, false);
+    for c in ["Propaganda", "Sol Ring"] {
+        let id = g.db.id(c).unwrap();
+        g.player_mut(P0).gy.push(id);
+    }
+    cast_at(&mut g, P0, "Brilliant Restoration", None);
+    if g.player(P0).perms.len() != 2 {
+        bad.push(format!("Brilliant Restoration: {} of 2 came back", g.player(P0).perms.len()));
+    }
+    let mut g = game();
+    let l = lands(&mut g, P0, "Ruins of Trokair", 1, false)[0];
+    if sim_core::engine::mana::pay(&mut g, P0, 0, "WW", false).unwrap() && g.perm(l).on_bf {
+        bad.push("Ruins of Trokair: {W}{W} and still there".into());
+    }
+    assert!(bad.is_empty(), "{bad:?}");
+}
+
+/// "−5: Destroy all other permanents except for lands and tokens."
+#[test]
+#[ignore = "adv5: Full, but Elspeth Tirel's -5 destroys nothing, open"]
+fn elspeth_tirels_minus_five_destroys_the_board() {
+    let mut g = game();
+    let e = perm(&mut g, P0, "Elspeth Tirel");
+    g.perm_mut(e).loyalty = Some(9);
+    let angel = perm(&mut g, P1, ANGEL);
+    let ring = perm(&mut g, P2, "Sol Ring");
+    let plains = lands(&mut g, P1, "Plains", 1, false)[0];
+    assert!(sim_core::dsl::use_loyalty(&mut g, P0, e, 2).unwrap());
+    stack::settle_stack(&mut g).unwrap();
+    assert_eq!(g.perm(e).loyalty, Some(4), "the loyalty was paid");
+    assert!(g.perm(plains).on_bf && g.perm(e).on_bf, "lands and Elspeth stay");
+    assert!(!g.perm(angel).on_bf && !g.perm(ring).on_bf, "everything else is destroyed");
+}
+
+/// "{1}, {T}: Add one mana of any color."
+#[test]
+#[ignore = "adv5: Full, but four lands never make a colour, open"]
+fn a_land_that_filters_for_one_makes_a_colour() {
+    let mut bad = vec![];
+    for name in ["Conduit Pylons", "Crystal Grotto", "Hidden Grotto", "Surveillance Room"] {
+        let mut g = game();
+        lands(&mut g, P0, name, 1, false);
+        lands(&mut g, P0, "Wastes", 1, false);
+        if !sim_core::engine::mana::can_pay(&g, P0, 0, "U", false) {
+            bad.push(name);
+        }
+    }
+    assert!(bad.is_empty(), "{bad:?}");
+}
