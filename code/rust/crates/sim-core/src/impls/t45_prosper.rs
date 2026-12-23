@@ -468,7 +468,12 @@ fn etali_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
     }
     got.sort_by(|a, b| card_worth(g, o, b.0, false).total_cmp(&card_worth(g, o, a.0, false)));
     for (c, q) in got {
-        if g.over || !g.player(o).alive || !etali_wants(g, c) || !castable(g, o, c, "lib") {
+        if g.over
+            || !g.player(o).alive
+            || !etali_wants(g, c)
+            || !castable(g, o, c, "lib")
+            || crate::engine::cast::ai_wastes_free_cast(g, o, c)
+        {
             continue;
         }
         let Some(i) = g.player(q).exile.iter().position(|&x| x == c) else { continue };
@@ -554,7 +559,7 @@ fn ignite_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym>
             if g.over || !g.player(p).alive || !g.player(p).hand.contains(&c) || !etali_wants(g, c) {
                 continue;
             }
-            if !castable(g, p, c, "hand") {
+            if !castable(g, p, c, "hand") || crate::engine::cast::ai_wastes_free_cast(g, p, c) {
                 continue;
             }
             g.last_x = 0;

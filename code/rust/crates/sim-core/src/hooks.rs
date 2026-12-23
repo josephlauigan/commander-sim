@@ -411,6 +411,8 @@ pub type CopycastFn = fn(&mut Game, Src, PlayerId, u8) -> Res;
 /// which the AI weighs against the mana saved.
 #[derive(Debug, Clone, Copy)]
 pub struct AltCost {
+    /// the mana the alternative cost itself spends ({1}{B}: 2); 0 for a pitched card, a sacrifice or life
+    pub mana: u32,
     pub ok: fn(&Game, PlayerId, CardId, Option<CardId>) -> bool,
     pub pay: fn(&mut Game, PlayerId, CardId, Option<CardId>) -> Res<bool>,
     pub lost: fn(&Game, PlayerId, CardId, Option<CardId>) -> f64,

@@ -381,22 +381,101 @@ pub fn cast_allowed(g: &Game, p: PlayerId, c: CardId, zone: &str) -> bool {
     g.hooks.is_empty() || hooks::allowed(g, p, c, zone)
 }
 
-/// The AI does not cast a spell that Vexing Bauble, Chalice of the Void or Void Mirror would counter as it is cast. The
-/// mana it would spend is estimated from the cost; a card with an alternative cost it can only use because the mana
-/// cost is out of reach spends none (a free Force of Will into a Bauble is a wasted card). A person may cast it anyway.
+/// The AI does not cast a spell that Vexing Bauble, Chalice of the Void, Void Mirror, Lavinia or Boromir would counter
+/// as it is cast. The mana it would spend is estimated from the cost, with what it would put into {X} or a kicker; a card
+/// with an alternative cost it can only use because the mana cost is out of reach spends what that cost spends. A person
+/// may cast it anyway.
 fn ai_cast_countered(g: &Game, p: PlayerId, c: CardId) -> bool {
-    if g.db.get(c).land {
+    let d = g.db.get(c);
+    if d.land || !hooks::any_cast_counter(g) {
         return false;
     }
     let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-    let mut spent = gn + pips.chars().count() as u32;
-    // a {C} pip is paid with colourless mana only (E3a): it is no coloured mana, a coloured pip is
-    let mut colored = pips.chars().any(|ch| ch != 'C')
-        || (gn > 0 && "WUBRG".chars().any(|ch| crate::engine::mana::can_pay_spell(g, p, c, 0, &ch.to_string(), false)));
-    if crate::engine::altcost::slot(g, c).is_some() && !crate::engine::mana::can_pay_spell(g, p, c, gn, &pips, false) {
-        (spent, colored) = (0, false);
+    let payable = |g: &Game, n: u32, s: &str| crate::engine::mana::can_pay_spell(g, p, c, n, s, false);
+    if let Some(a) = crate::engine::altcost::slot(g, c)
+        && !payable(g, gn, &pips)
+    {
+        return free_cast_countered(g, p, c, a.mana);
     }
-    hooks::would_be_cast_countered(g, p, c, spent, colored)
+    let mut spent = gn + pips.chars().count() as u32;
+    let mut mv = d.cmc;
+    if d.xcount > 0 {
+        match crate::cardcode::auto_x(g, p, c) {
+            // the X the card's code picks is already in the price
+            Some(x) => mv += d.xcount * x.unwrap_or(0).max(0) as u32,
+            // else all the mana the cost leaves goes into X
+            None => {
+                let spare = crate::engine::mana::total_mana_spell(g, p, c, false).saturating_sub(spent);
+                let paid = spare - spare % d.xcount;
+                spent += paid;
+                mv += paid;
+            }
+        }
+    } else if spent == 0 && d.has_kw("multikicker") && payable(g, 2, "") {
+        spent = 2; // Everflowing Chalice: it is cast for its kicks
+    }
+    let colored = paid_colored(g, p, c, spent, &pips);
+    would_be_countered(g, p, c, &Ctx { mana_spent: spent, mana_colored: colored, mv: Some(mv), ..Ctx::default() })
+}
+
+/// would some coloured mana be among `spent` mana paid for c with these pips? (a {C} pip is paid with colourless mana
+/// only, E3a: it is no coloured mana, a coloured pip is)
+fn paid_colored(g: &Game, p: PlayerId, c: CardId, spent: u32, pips: &str) -> bool {
+    pips.chars().any(|ch| ch != 'C')
+        || (spent > pips.chars().count() as u32
+            && "WUBRG".chars().any(|ch| crate::engine::mana::can_pay_spell(g, p, c, 0, &ch.to_string(), false)))
+}
+
+/// Would a permanent counter c as p casts it, cast as `spell` says (`mana_spent`, `mana_colored`, the mana value)? The
+/// question the cast itself asks (`countered_as_cast`), asked beforehand.
+pub fn would_be_countered(g: &Game, p: PlayerId, c: CardId, spell: &Ctx) -> bool {
+    if !hooks::cast_countered(g, p, c, spell) {
+        return false;
+    }
+    let item = StackItem {
+        id: 0,
+        controller: p,
+        card: Some(c),
+        ctx: spell.clone(),
+        zone: "hand",
+        imp: 0.0,
+        aff: vec![],
+        generic: true,
+        kind: StackKind::Spell,
+        name: String::new(),
+        passed: vec![],
+        countered: false,
+        countered_by: None,
+    };
+    counterable(g, &item)
+}
+
+/// `would_be_countered` for a spell cast without paying its mana cost: what is spent on it is `paid` (the mana of an
+/// alternative cost, mostly 0) and the cost increases (`altcost::tax`); X is 0.
+pub fn free_cast_countered(g: &Game, p: PlayerId, c: CardId, paid: u32) -> bool {
+    if !hooks::any_cast_counter(g) || g.db.get(c).land {
+        return false;
+    }
+    let spent = paid + crate::engine::altcost::tax(g, p, c);
+    would_be_countered(g, p, c, &Ctx { mana_spent: spent, mana_colored: spent > 0, ..Ctx::default() })
+}
+
+/// Would the AI throw c away by casting it for free? Every AI option that casts without paying asks this first: the card
+/// stays where it is (or goes where it goes when it is not cast). A person may cast it anyway.
+pub fn ai_wastes_free_cast(g: &Game, p: PlayerId, c: CardId) -> bool {
+    !crate::human::is_human(g, p) && free_cast_countered(g, p, c, 0)
+}
+
+/// Would the AI throw c away by paying `paid` mana for its {X} or kicks, on top of nothing else it must pay
+/// (`brain::pay_x` and the {X} casts)?
+pub fn ai_wastes_cast_for(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str, x_mana: u32) -> bool {
+    if crate::human::is_human(g, p) || !hooks::any_cast_counter(g) {
+        return false;
+    }
+    let spent = generic + pips.chars().count() as u32;
+    let mana_colored = paid_colored(g, p, c, spent, pips);
+    let mv = Some(mv_for_x_mana(g, c, x_mana));
+    would_be_countered(g, p, c, &Ctx { mana_spent: spent, mana_colored, mv, ..Ctx::default() })
 }
 
 /// spells p has cast during the current turn (anyone's turn)
@@ -463,25 +542,7 @@ pub fn mv_for_x_mana(g: &Game, c: CardId, paid: u32) -> u32 {
 /// A permanent counters c as p casts it (Vexing Bauble, Chalice of the Void, Void Mirror, Lavinia, Boromir), by what was
 /// spent on it (`ctx.mana_spent`, `mana_colored`). Every cast asks this one question, `cast_card` or not.
 pub fn countered_as_cast(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> bool {
-    if !hooks::cast_countered(g, p, c, ctx) {
-        return false;
-    }
-    let item = StackItem {
-        id: 0,
-        controller: p,
-        card: Some(c),
-        ctx: ctx.clone(),
-        zone: "hand",
-        imp: 0.0,
-        aff: vec![],
-        generic: true,
-        kind: StackKind::Spell,
-        name: String::new(),
-        passed: vec![],
-        countered: false,
-        countered_by: None,
-    };
-    if !counterable(g, &item) {
+    if !would_be_countered(g, p, c, ctx) {
         return false;
     }
     crate::glog!(g, "    {} is countered as it is cast", g.db.get(c).name);

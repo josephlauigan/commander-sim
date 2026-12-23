@@ -252,7 +252,10 @@ fn nashi(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
         .into_iter()
         .filter(|&(c, _)| {
             let d = g.db.get(c);
-            !d.land && (d.cmc as i32) < life - 8 && castable(g, p, c, "hand")
+            !d.land
+                && (d.cmc as i32) < life - 8
+                && castable(g, p, c, "hand")
+                && !crate::engine::cast::ai_wastes_free_cast(g, p, c)
         })
         .collect();
     let Some(best) = ok.iter().copied().max_by(|x, y| {

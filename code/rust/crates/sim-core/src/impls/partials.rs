@@ -925,6 +925,11 @@ fn rabble_play(g: &mut Game, src: Src, p: PlayerId, _atk: &[PermId], _d: PlayerI
         if !trigger_window(g, p, Some(src), "play the hidden card", Some(5.0))? || !hidden(g) {
             return Ok(vec![]);
         }
+        if matches!(g.perm(src).data.get(DataKey::Hidden), Some(Val::Card(c))
+            if !g.db.get(*c).land && crate::engine::cast::ai_wastes_free_cast(g, p, *c))
+        {
+            return Ok(vec![]); // it stays hidden
+        }
         let Some(Val::Card(c)) = g.perm_mut(src).data.remove(DataKey::Hidden) else { return Ok(vec![]) };
         crate::glog!(g, "    Rabble Rousing plays the hidden {}", g.db.get(c).name);
         if g.db.get(c).land {
@@ -2189,7 +2194,7 @@ fn gix_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
             && g.player(p).lands_played < 1 + cardcode::extra_lands(g, p) + g.player(p).extra_land_now;
         if is_land && land_ok {
             crate::engine::turn::play_land_card(g, p, c, "plays (Gix)")?;
-        } else if !is_land && castable(g, p, c, "hand") {
+        } else if !is_land && castable(g, p, c, "hand") && !crate::engine::cast::ai_wastes_free_cast(g, p, c) {
             crate::engine::cast::clear_mana_record(g);
             cast_card(g, p, c, "lib", Ctx { owner: Some(q), ..Ctx::default() })?;
         } else {
@@ -3039,8 +3044,11 @@ fn protege_cascade(g: &mut Game, o: PlayerId, src: PermId) -> Res {
         if !d.land && d.cmc < 6 {
             crate::glog!(g, "    cascade: {}", d.name);
             cs.push(c);
-            crate::engine::cast::clear_mana_record(g);
-            cast_card(g, o, c, "lib", Ctx::default())?;
+            // (not into a permanent that counters free spells: it goes to the bottom with the rest)
+            if !crate::engine::cast::ai_wastes_free_cast(g, o, c) {
+                crate::engine::cast::clear_mana_record(g);
+                cast_card(g, o, c, "lib", Ctx::default())?;
+            }
             break;
         }
         cs.push(c);

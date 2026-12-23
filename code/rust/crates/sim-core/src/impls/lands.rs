@@ -1032,7 +1032,11 @@ fn mosswort_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !hidden(g, l).contains(&c) {
         return Ok(false);
     }
-    if !has_land(g, p, l) || g.perm(l).tapped || !pay_without(g, p, l, 0, "G")? {
+    if !has_land(g, p, l)
+        || g.perm(l).tapped
+        || (!g.db.get(c).land && crate::engine::cast::ai_wastes_free_cast(g, p, c))
+        || !pay_without(g, p, l, 0, "G")?
+    {
         return Ok(false);
     }
     g.perm_mut(l).tapped = true;

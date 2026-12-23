@@ -242,7 +242,9 @@ pub fn flare_last_chance(g: &mut Game, q: PlayerId) -> Res<bool> {
         return Ok(false);
     }
     let fodder = if can_pay_spell(g, q, c, 2, "WW", false) { None } else { flare_fodder(g, q, FLARE, None) };
-    if fodder.is_none() && !can_pay_spell(g, q, c, 2, "WW", false) {
+    if (fodder.is_none() && !can_pay_spell(g, q, c, 2, "WW", false))
+        || (fodder.is_some() && crate::engine::cast::ai_wastes_free_cast(g, q, c))
+    {
         return Ok(false);
     }
     g.player_mut(q).hand.retain(|&x| x != c);

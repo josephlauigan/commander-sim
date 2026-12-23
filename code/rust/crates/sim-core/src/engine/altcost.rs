@@ -62,7 +62,8 @@ pub fn available(g: &Game, p: PlayerId, c: CardId, spell: Option<CardId>) -> boo
             _ => return false,
         }
     };
-    (a.ok)(g, p, c, spell) && (!g.cast_checks() || castable(g, p, c, zone)) && tax_payable(g, p, c)
+    let wasted = || !crate::human::is_human(g, p) && crate::engine::cast::free_cast_countered(g, p, c, a.mana);
+    (a.ok)(g, p, c, spell) && (!g.cast_checks() || castable(g, p, c, zone)) && tax_payable(g, p, c) && !wasted()
 }
 
 /// cards' worth of value the alternative cost gives up (0 without a slot)

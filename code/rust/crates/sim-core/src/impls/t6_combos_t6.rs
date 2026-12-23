@@ -135,7 +135,9 @@ pub(crate) fn cast_abstract(g: &mut Game, p: PlayerId, c: CardId, free: bool) ->
         return Ok(false);
     }
     if free {
-        crate::engine::cast::clear_mana_record(g); // cast without paying
+        // the infinite mana (or the earthbent lands) pays the cost: it is mana spent, to what counters free spells
+        let spent = gn + pips.chars().count() as u32;
+        crate::engine::cast::put_mana_record(g, (spent, !pips.is_empty()));
     } else {
         pay_spell(g, p, c, gn, &pips, false)?;
     }
@@ -148,7 +150,10 @@ pub(crate) fn cast_abstract(g: &mut Game, p: PlayerId, c: CardId, free: bool) ->
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {}", g.player(p).name, cname(g, c));
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    // Finale of Devastation is cast for X = 10
+    let d = g.db.get(c);
+    let mv = d.cmc + 10 * d.xcount;
+    let through = crate::engine::cast::cast_unstacked_as(g, p, c, mv)?;
     if g.over || !through || !counter_window(g, p, c, 6.0, vec![])? {
         g.player_mut(p).gy.push(c);
         return Ok(false);

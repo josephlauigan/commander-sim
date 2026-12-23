@@ -701,7 +701,11 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
             return Ok(false); // a spell whose own code chose X = 0 (an instant or sorcery) does nothing: not cast
         }
         let (gx, px) = cost_of_x(g, p, c, per as i32 * x);
-        if !can_pay_for(g, p, c, gx, &px, cv) || !pay_spell(g, p, c, gx, &px, cv)? {
+        let x_mana = (per as i32 * x).max(0) as u32;
+        if !can_pay_for(g, p, c, gx, &px, cv)
+            || crate::engine::cast::ai_wastes_cast_for(g, p, c, gx, &px, x_mana)
+            || !pay_spell(g, p, c, gx, &px, cv)?
+        {
             return Ok(false);
         }
         cp = px;
@@ -824,6 +828,7 @@ fn free_removal(g: &Game, p: PlayerId, c: CardId) -> bool {
     let t = &g.db.get(c).tags;
     ((t.has(Tag::Freecmd) && commander_out(g, p)) || (t.has(Tag::Snuff) && g.player(p).life > 12 && swamp_land(g, p)))
         && altcost::tax_payable(g, p, c) // a free cast still pays the cost increases (Defense Grid)
+        && !crate::engine::cast::ai_wastes_free_cast(g, p, c)
 }
 
 fn rem_spec(g: &Game, c: CardId) -> (&str, &str, bool) {
@@ -1116,7 +1121,10 @@ pub fn can_pay_x(g: &Game, p: PlayerId, c: CardId, x: i32, per: u32, cv: bool) -
 pub fn pay_x(g: &mut Game, p: PlayerId, c: CardId, x: i32, per: u32, cv: bool) -> Res<bool> {
     let Some(xt) = x_total(x, per) else { return Ok(false) };
     let (gn, pips) = cost_of_x(g, p, c, xt);
-    if !can_pay_spell(g, p, c, gn, &pips, cv) || !pay_spell(g, p, c, gn, &pips, cv)? {
+    if !can_pay_spell(g, p, c, gn, &pips, cv)
+        || crate::engine::cast::ai_wastes_cast_for(g, p, c, gn, &pips, xt.max(0) as u32)
+        || !pay_spell(g, p, c, gn, &pips, cv)?
+    {
         return Ok(false);
     }
     let life = phyrexian_life(g, p, c, &pips);

@@ -1325,11 +1325,13 @@ fn use_protector(g: &mut Game, p: PlayerId, i: usize, src: Option<PermId>, m: Op
             }
             // --- generic-paths: Not of This World costs {7} less against removal aimed at a creature of power 7+
             let notw = name == "Not of This World" && m.is_some_and(|m| g.is_creature(m) && epow(g, m) >= 7);
-            let free = (free_cmd && commander_out(g, p)) || notw;
+            // (a hoser counters what nothing is paid for: Vexing Bauble, Lavinia, Boromir, Void Mirror, Chalice)
+            let wasted = crate::engine::cast::ai_wastes_free_cast(g, p, c);
+            let free = ((free_cmd && commander_out(g, p)) || notw) && !wasted;
             let (cg, cp) = cost.unwrap();
             // --- Tiers 4/5 (winota): Flare of Fortitude's alternative cost, a nontoken white creature
             let fodder = if !free && !can_pay_spell(g, p, c, cg, cp, false) {
-                match crate::impls::t45_winota::flare_fodder(g, p, name, None) {
+                match crate::impls::t45_winota::flare_fodder(g, p, name, None).filter(|_| !wasted) {
                     Some(f) => Some(f),
                     None => return Ok(false),
                 }

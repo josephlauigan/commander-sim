@@ -506,8 +506,8 @@ fn dread_flashback_option(g: &Game, p: PlayerId) -> Option<crate::hooks::Opt> {
         return None;
     }
     let fod = dread_fodder(g, p, val);
-    if fod.len() < 3 {
-        return None;
+    if fod.len() < 3 || crate::engine::cast::ai_wastes_free_cast(g, p, c) {
+        return None; // (the flashback costs creatures, not mana: a hoser would counter it)
     }
     let payoffs =
         LOOP_DRAINS.iter().filter(|n| bf_named(g, p, n).is_some()).count() + usize::from(seph_state(g, p).is_some());

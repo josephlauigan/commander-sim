@@ -1255,7 +1255,9 @@ fn scepter(g: &Game, p: PlayerId) -> Ready {
     if nonland_mana(g, p) < 3 || !can_pay(g, p, 2 + generic, "U", false) {
         return NOT_READY();
     }
-    if !mana_sink(g, p) {
+    // (the Scepter casts its copy of the Reversal for nothing: Vexing Bauble and the like counter it)
+    if !mana_sink(g, p) || g.db.id("Dramatic Reversal").is_some_and(|c| crate::engine::cast::ai_wastes_free_cast(g, p, c))
+    {
         return NOT_READY();
     }
     (true, sc.into_iter().collect(), casts)

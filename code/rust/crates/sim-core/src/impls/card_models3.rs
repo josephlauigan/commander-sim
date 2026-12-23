@@ -170,6 +170,9 @@ pub const ZILORTHA: &str = "Zilortha, Apex of Ikoria";
 /// Invasion of Ikoria's back face, cast from exile without paying its mana cost: a legendary 8/8 Dinosaur with reach
 /// (the card's own keywords). The card's permanent is made a creature (`DataKey::Anim`) under Zilortha's name.
 fn zilortha_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
+    if crate::engine::cast::ai_wastes_free_cast(g, p, c) {
+        return Ok(()); // it stays in exile
+    }
     let ex = &mut g.player_mut(p).exile;
     let Some(i) = ex.iter().rposition(|&x| x == c) else { return Ok(()) };
     ex.remove(i);

@@ -412,7 +412,7 @@ fn shinobi(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i3
         }
         if def.perm {
             enter(g, p, c, Enter { orig: Some(d), ..Enter::default() })?;
-        } else if def.instant || def.sorcery {
+        } else if (def.instant || def.sorcery) && !crate::engine::cast::ai_wastes_free_cast(g, p, c) {
             g.player_mut(d).exile.take(c);
             g.player_mut(p).hand.push(c);
             crate::engine::cast::clear_mana_record(g);
@@ -428,7 +428,13 @@ fn oni(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i32) -
         return Ok(());
     }
     let cards = |g: &Game| -> Vec<CardId> {
-        g.player(d).hand.iter().copied().filter(|&c| !g.db.get(c).land && !g.db.get(c).tag(Tag::Ctr)).collect()
+        g.player(d)
+            .hand
+            .iter()
+            .copied()
+            .filter(|&c| !g.db.get(c).land && !g.db.get(c).tag(Tag::Ctr))
+            .filter(|&c| g.db.get(c).perm || !crate::engine::cast::ai_wastes_free_cast(g, p, c))
+            .collect()
     };
     if cards(g).is_empty() || !trigger_window(g, p, Some(src), "cast a card from that player's hand", Some(5.0))? {
         return Ok(());
@@ -1247,7 +1253,8 @@ fn scepter_use(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<
         return Ok(vec![]);
     }
     let Some(c) = imprinted(g, src) else { return Ok(vec![]) };
-    if name(g, c) == "Dramatic Reversal" {
+    // (the copy is cast without mana: a hoser counters it)
+    if name(g, c) == "Dramatic Reversal" || crate::engine::cast::ai_wastes_free_cast(g, p, c) {
         return Ok(vec![]);
     }
     let (u, target) = match scepter_target(g, p, c) {

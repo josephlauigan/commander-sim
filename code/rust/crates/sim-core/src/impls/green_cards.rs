@@ -430,7 +430,7 @@ fn plot_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
     let Some((gn, pips)) = plot_cost(&name) else { return Ok(vec![]) };
     let turns = g.player(p).turns;
     Ok(match exiled_turn(g, p, c) {
-        Some(t) if turns > t => {
+        Some(t) if turns > t && !crate::engine::cast::ai_wastes_free_cast(g, p, c) => {
             let u = plot_value(g, p, &name);
             if u <= 0.0 {
                 vec![]
@@ -471,7 +471,10 @@ fn plot_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 fn plot_free(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || exiled_turn(g, p, c).is_none_or(|t| g.player(p).turns <= t) {
+    if !g.player(p).hand.contains(&c)
+        || exiled_turn(g, p, c).is_none_or(|t| g.player(p).turns <= t)
+        || crate::engine::cast::ai_wastes_free_cast(g, p, c)
+    {
         return Ok(false);
     }
     clear_mark(g, p, c);

@@ -156,7 +156,9 @@ fn line_state(g: &Game, p: PlayerId) -> LineState {
     let mut wh = [None; N_LINE];
     for (i, n) in LINE_CARDS.iter().enumerate() {
         let w = where_card(g, p, g.db.id(n));
-        wh[i] = if gy_ok || w != Some(Wh::Gy) { w } else { None };
+        // (Lotus Petal and Lion's Eye Diamond cost nothing: a permanent that counters free spells takes them)
+        let wasted = (*n == PETAL || *n == LED) && crate::engine::cast::ai_wastes_free_cast(g, p, g.db.id(n).unwrap());
+        wh[i] = if !wasted && (gy_ok || w != Some(Wh::Gy)) { w } else { None };
     }
     let setup_hand = if g.line_no_setup {
         None

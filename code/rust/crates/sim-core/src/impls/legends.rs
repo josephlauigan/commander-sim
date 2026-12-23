@@ -209,7 +209,7 @@ pub fn cascade(g: &mut Game, o: PlayerId, mv: u32, who: &str) -> Res<bool> {
         } else {
             !g.db.get(h).tag(Tag::Ctr)
         };
-        if want && castable(g, o, h, "lib") {
+        if want && castable(g, o, h, "lib") && !crate::engine::cast::ai_wastes_free_cast(g, o, h) {
             g.last_x = 0; // cast free: X is 0
             if jodah {
                 stat(g, o, "jodah_cascades", 1);
@@ -1247,7 +1247,10 @@ pub fn discover(g: &mut Game, o: PlayerId, n: u32, src_name: &str) -> Res {
         seen.push(x);
     }
     if let Some(h) = hit {
-        if castable(g, o, h, "lib") && !(g.db.get(h).tag(Tag::Ctr) && g.stack.is_empty()) {
+        if castable(g, o, h, "lib")
+            && !(g.db.get(h).tag(Tag::Ctr) && g.stack.is_empty())
+            && !crate::engine::cast::ai_wastes_free_cast(g, o, h)
+        {
             g.last_x = 0;
             crate::glog!(g, "    {src_name}: discover {n} casts {}", cname(g, h));
             crate::engine::cast::clear_mana_record(g);
@@ -1771,6 +1774,10 @@ pub fn suspend_upkeep(g: &mut Game, p: PlayerId) -> Res {
         let left = e.1.saturating_sub(1);
         g.player_mut(p).suspended[i].1 = left;
         if left > 0 {
+            continue;
+        }
+        if crate::engine::cast::ai_wastes_free_cast(g, p, c) {
+            g.player_mut(p).suspended.remove(i); // "you may cast it": not into a hoser; it stays exiled
             continue;
         }
         let pl = g.player_mut(p);

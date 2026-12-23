@@ -111,6 +111,12 @@ fn commander_casts(g: &Game, p: PlayerId) -> i32 {
     (pl.tax_of(pl.cmd) / 2) as i32 + pl.cmd2.map_or(0, |c| (pl.tax_of(c) / 2) as i32)
 }
 
+/// `free_worth` for a spell that would be cast without paying its mana cost (a card or a copy of one): None too when a
+/// permanent would counter it as it is cast
+pub(crate) fn cast_worth(g: &Game, p: PlayerId, c: CardId) -> Option<f64> {
+    free_worth(g, p, c).filter(|_| !crate::engine::cast::ai_wastes_free_cast(g, p, c))
+}
+
 /// A spell the AI is happy to cast or copy for free: its worth, or None for counterspells, spells that need a
 /// target nobody offers, board wipes, and spells with choices this code doesn't make.
 pub(crate) fn free_worth(g: &Game, p: PlayerId, c: CardId) -> Option<f64> {
@@ -539,7 +545,7 @@ fn bombard_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     }
     let pile: Vec<CardId> =
         g.player(o).t0s.bombard.iter().find(|e| e.0 == src).map(|e| e.1.clone()).unwrap_or_default();
-    let mut pile: Vec<(f64, CardId)> = pile.into_iter().filter_map(|x| free_worth(g, o, x).map(|w| (w, x))).collect();
+    let mut pile: Vec<(f64, CardId)> = pile.into_iter().filter_map(|x| cast_worth(g, o, x).map(|w| (w, x))).collect();
     pile.sort_by(|a, b| b.0.total_cmp(&a.0));
     for (_, x) in pile {
         if g.over || !g.player(o).alive {
@@ -577,6 +583,7 @@ fn baral_pick(g: &Game, p: PlayerId, except: CardId) -> Option<CardId> {
         .copied()
         .filter(|&x| x != except && !g.db.get(x).land && g.db.get(x).cmc <= 4)
         .filter(|&x| g.db.get(x).perm || free_worth(g, p, x).is_some())
+        .filter(|&x| !crate::engine::cast::ai_wastes_free_cast(g, p, x))
         .max_by(|&a, &b| {
             (g.db.get(a).cmc as f64 * 3.0 + card_worth(g, p, a, false) * 0.01)
                 .total_cmp(&(g.db.get(b).cmc as f64 * 3.0 + card_worth(g, p, b, false) * 0.01))
@@ -714,7 +721,7 @@ fn experiment_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<S
         .iter()
         .copied()
         .filter(|&x| g.db.get(x).cmc as i32 <= ctx.x)
-        .filter_map(|x| free_worth(g, p, x).map(|w| (w, x)))
+        .filter_map(|x| cast_worth(g, p, x).map(|w| (w, x)))
         .collect();
     cast.sort_by(|a, b| b.0.total_cmp(&a.0));
     for (_, x) in cast {
@@ -744,7 +751,7 @@ fn promise_picks(g: &Game, p: PlayerId, x: u32) -> Vec<CardId> {
                 let d = g.db.get(c);
                 d.cmc <= x && if instant { d.instant } else { d.sorcery }
             })
-            .filter_map(|c| free_worth(g, p, c).map(|w| (w, c)))
+            .filter_map(|c| cast_worth(g, p, c).map(|w| (w, c)))
             .max_by(|a, b| a.0.total_cmp(&b.0));
         if let Some((_, c)) = best {
             out.push(c);
@@ -758,7 +765,7 @@ fn promise_picks(g: &Game, p: PlayerId, x: u32) -> Vec<CardId> {
 pub fn free_from_gy(g: &mut Game, p: PlayerId, x: u32) -> Res<bool> {
     let best = promise_picks(g, p, x)
         .into_iter()
-        .filter_map(|c| free_worth(g, p, c).map(|w| (w, c)))
+        .filter_map(|c| cast_worth(g, p, c).map(|w| (w, c)))
         .max_by(|a, b| a.0.total_cmp(&b.0));
     let Some((_, c)) = best else { return Ok(false) };
     if !remove_card(&mut g.player_mut(p).gy, c) {
@@ -930,7 +937,7 @@ fn spell_payoffs(g: &Game, p: PlayerId) -> f64 {
 
 /// instant and sorcery cards in p's graveyard the Mastery copies are worth casting
 fn mastery_pool(g: &Game, p: PlayerId) -> Vec<CardId> {
-    g.player(p).gy.iter().copied().filter(|&x| free_worth(g, p, x).is_some()).collect()
+    g.player(p).gy.iter().copied().filter(|&x| cast_worth(g, p, x).is_some()).collect()
 }
 
 /// The pool AI never cast Mizzix's Mastery (its tag holds it out of the normal priorities, and only Veyran's brain
@@ -949,7 +956,7 @@ fn mastery_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
     let pay = spell_payoffs(g, p);
     let mut o = vec![];
     let k = pool.len() as f64;
-    let best = pool.iter().filter_map(|&x| free_worth(g, p, x)).fold(0.0, f64::max);
+    let best = pool.iter().filter_map(|&x| cast_worth(g, p, x)).fold(0.0, f64::max);
     let one = 1.0 + 0.4 * best + 0.5 * pay;
     if pool.len() >= 4 && can_pay_spell(g, p, c, 5, "RRR", false) {
         // every copy is worth at least the one copy of the best of them
@@ -1005,7 +1012,7 @@ fn adversary_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         .iter()
         .copied()
         .filter(|&x| g.db.get(x).cmc <= 3)
-        .filter_map(|x| free_worth(g, p, x).map(|w| (w, x)))
+        .filter_map(|x| cast_worth(g, p, x).map(|w| (w, x)))
         .collect();
     cands.sort_by(|a, b| b.0.total_cmp(&a.0));
     let mut k = 0;
@@ -1108,7 +1115,7 @@ fn foundry_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> R
         return Ok(vec![]);
     }
     let pile = foundry_pile(g, p, src);
-    let worth: f64 = pile.iter().filter_map(|&x| free_worth(g, p, x)).sum();
+    let worth: f64 = pile.iter().filter_map(|&x| cast_worth(g, p, x)).sum();
     if worth < 4.0 {
         return Ok(vec![]);
     }
@@ -1141,7 +1148,7 @@ fn foundry_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         return Ok(true);
     }
     let mut pile: Vec<(f64, CardId)> =
-        foundry_pile(g, p, src).into_iter().filter_map(|x| free_worth(g, p, x).map(|w| (w, x))).collect();
+        foundry_pile(g, p, src).into_iter().filter_map(|x| cast_worth(g, p, x).map(|w| (w, x))).collect();
     pile.sort_by(|a, b| b.0.total_cmp(&a.0));
     for (_, x) in pile {
         if g.over || !g.player(p).alive || !g.player_mut(p).exile.take(x) {
@@ -1364,7 +1371,7 @@ fn plot_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
     let name = cname(g, c).to_string();
     let (gn, pips) = plot_cost(&name);
     Ok(match plotted_turn(g, p, c) {
-        Some(t) if turns > t => {
+        Some(t) if turns > t && !crate::engine::cast::ai_wastes_free_cast(g, p, c) => {
             let u = plot_value(g, p, c);
             if u <= 0.0 { vec![] } else { vec![plan(u, format!("{name} (plotted, free)"), plot_free, c.0 as i64)] }
         }
@@ -1394,7 +1401,10 @@ fn plot_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 fn plot_free(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || plotted_turn(g, p, c).is_none_or(|t| g.player(p).turns <= t) {
+    if !g.player(p).hand.contains(&c)
+        || plotted_turn(g, p, c).is_none_or(|t| g.player(p).turns <= t)
+        || crate::engine::cast::ai_wastes_free_cast(g, p, c)
+    {
         return Ok(false);
     }
     g.player_mut(p).impulse_long.retain(|x| x.0 != c);

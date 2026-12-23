@@ -1163,7 +1163,7 @@ fn demon_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         if !is_ench(g, c) || d.land || d.cmc == 0 || life - (d.cmc as i32) < 12 || d.tag(crate::tag::Tag::Needsac) {
             continue;
         }
-        if !crate::engine::cast::castable(g, p, c, "hand") {
+        if !crate::engine::cast::castable(g, p, c, "hand") || crate::engine::cast::ai_wastes_free_cast(g, p, c) {
             continue;
         }
         out.push(Opt {

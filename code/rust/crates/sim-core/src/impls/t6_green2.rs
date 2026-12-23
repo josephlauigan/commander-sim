@@ -277,7 +277,7 @@ fn endurance_evoke(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
         let (gn, pips) = cost_of(g, p, c);
         if (post.is_some() && can_pay_spell(g, p, c, gn, &pips, false))
             || endurance_target(g, p).is_none()
-            || evoke_countered(g, p, c)
+            || crate::engine::cast::free_cast_countered(g, p, c, 0)
             || !altcost::tax_payable(g, p, c)
         {
             return Ok(vec![]);
@@ -300,19 +300,13 @@ fn evoke_pitch(g: &Game, p: PlayerId, c: CardId) -> Option<CardId> {
     min_by(&evoke_pitches(g, p, c), |x| card_worth(g, p, x, false))
 }
 
-/// would the evoked spell be countered as it is cast: only a cost increase's mana is spent on it (Vexing Bauble)
-fn evoke_countered(g: &Game, p: PlayerId, c: CardId) -> bool {
-    let tax = altcost::tax(g, p, c);
-    crate::engine::hooks::would_be_cast_countered(g, p, c, tax, tax > 0)
-}
-
 /// cast it for the evoke cost: a spell like any other (it can be countered); it is sacrificed once it has entered
 fn endurance_evoke_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !altcost::tax_payable(g, p, c) {
         return Ok(false);
     }
-    if !crate::human::is_human(g, p) && evoke_countered(g, p, c) {
+    if !crate::human::is_human(g, p) && crate::engine::cast::free_cast_countered(g, p, c, 0) {
         return Ok(false);
     }
     let pitch = if crate::human::is_human(g, p) {

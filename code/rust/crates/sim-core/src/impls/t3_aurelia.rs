@@ -674,7 +674,7 @@ fn forgeable(g: &Game, c: CardId) -> bool {
 fn forge_pick(g: &Game, p: PlayerId) -> Option<(CardId, f64)> {
     let mut best: Option<(CardId, f64)> = None;
     for c in searchable(g, p) {
-        if !forgeable(g, c) || !g.db.get(c).tag(Tag::Rem) {
+        if !forgeable(g, c) || !g.db.get(c).tag(Tag::Rem) || crate::engine::cast::ai_wastes_free_cast(g, p, c) {
             continue;
         }
         let ctx = spell_targets(g, p, c, None);

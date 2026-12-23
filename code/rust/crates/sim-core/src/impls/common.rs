@@ -2683,6 +2683,9 @@ fn ephemerate_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         .filter(|&m| g.is_creature(m) && !g.perm(m).token && !g.perm(m).phased)
         .collect();
     let Some(t) = max_by(&cands, |m| blink_worth(g, p, m)) else { return Ok(()) };
+    if crate::engine::cast::ai_wastes_free_cast(g, p, c) {
+        return Ok(()); // it stays in exile
+    }
     let pl = g.player_mut(p);
     pl.exile.take(c);
     pl.spells_this_turn += 1;
@@ -2826,6 +2829,9 @@ fn dauthi_play(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<V
 pub(crate) fn dauthi_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, q) = (CardId((arg & 0xffff) as u16), PlayerId((arg >> 16) as u8));
     if !on(g, src, p) || !g.player(q).exile.contains(&c) {
+        return Ok(false);
+    }
+    if !g.db.get(c).perm && crate::engine::cast::ai_wastes_free_cast(g, p, c) {
         return Ok(false);
     }
     die(g, src, "sac")?;

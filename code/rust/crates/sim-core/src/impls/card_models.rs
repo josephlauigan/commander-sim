@@ -34,7 +34,7 @@ fn baleful_pay(g: &mut Game, p: PlayerId, _c: CardId, _spell: Option<CardId>) ->
 
 /// an opponent's card: about half a card of ours. The AI takes the cheap cost only when {3}{B} can't be paid
 /// (altcost::use_alt)
-const BALEFUL_ALT: AltCost = AltCost { ok: baleful_ok, pay: baleful_pay, lost: |_, _, _, _| 0.5 };
+const BALEFUL_ALT: AltCost = AltCost { mana: 2, ok: baleful_ok, pay: baleful_pay, lost: |_, _, _, _| 0.5 };
 
 /// "If the {1}{B} cost was paid, an opponent draws a card. Exile target creature or planeswalker." The opponent who
 /// draws is the one the caster fears least; then the compiled exile resolves
@@ -188,6 +188,7 @@ fn buster_pick(g: &Game, p: PlayerId, dmg: i32) -> Option<CardId> {
             !d.land && (d.cmc as i32) <= dmg && (d.perm || crate::impls::t0_stella::free_worth(g, p, x).is_some())
         })
         .filter(|&x| !g.cast_checks() || crate::engine::cast::castable(g, p, x, "hand"))
+        .filter(|&x| !crate::engine::cast::ai_wastes_free_cast(g, p, x))
         .max_by(|&a, &b| {
             let k = |x: CardId| g.db.get(x).cmc as f64 * 3.0 + card_worth(g, p, x, false) * 0.01;
             k(a).total_cmp(&k(b))

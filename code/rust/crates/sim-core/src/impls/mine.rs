@@ -438,7 +438,10 @@ fn witch(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
         .copied()
         .filter(|&c| {
             let d = g.db.get(c);
-            g.player(p).exile.contains(&c) && !d.land && (!d.creature || d.has_subtype("hero"))
+            g.player(p).exile.contains(&c)
+                && !d.land
+                && (!d.creature || d.has_subtype("hero"))
+                && !crate::engine::cast::ai_wastes_free_cast(g, p, c)
         })
         .collect();
     let save = |g: &mut Game, held: &[CardId]| {
@@ -1494,8 +1497,8 @@ fn citadel_options(g: &mut Game, p: PlayerId) -> Vec<Opt> {
                 act: Some(Action::Plan { f: citadel_land, arg: top.0 as i64 }),
             });
         }
-    } else if g.cast_checks() && !castable(g, p, top, "lib") {
-        // Drannith Magistrate, Rule of Law ...
+    } else if (g.cast_checks() && !castable(g, p, top, "lib")) || crate::engine::cast::ai_wastes_free_cast(g, p, top) {
+        // Drannith Magistrate, Rule of Law ...; life is no mana, so Vexing Bauble and the like would counter it
     } else if g.player(p).life - d.cmc as i32 >= floor
         && !t.has(Tag::Ctr)
         && !t.has(Tag::X)
@@ -2904,7 +2907,9 @@ fn rtf_copy_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
 /// mine._cast_response: cast c from hand as a response (paid unless free): its cast triggers (magecraft, Veyran)
 /// happen
 fn cast_response(g: &mut Game, owner: PlayerId, c: CardId, gn: u32, pips: &str) -> Res<bool> {
-    if !g.player(owner).hand.contains(&c) {
+    if !g.player(owner).hand.contains(&c)
+        || (gn == 0 && pips.is_empty() && crate::engine::cast::ai_wastes_free_cast(g, owner, c))
+    {
         return Ok(false);
     }
     if gn > 0 || !pips.is_empty() {
@@ -4913,7 +4918,7 @@ pub fn triad_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
         } else if perm {
             g.player_mut(d).exile.remove(i);
             enter(g, p, c, Enter { orig: Some(d), ..Enter::default() })?;
-        } else if castable(g, p, c, "hand") {
+        } else if castable(g, p, c, "hand") && !crate::engine::cast::ai_wastes_free_cast(g, p, c) {
             g.player_mut(d).exile.remove(i);
             g.player_mut(p).hand.push(c);
             let ctx = Ctx { owner: Some(d), ..Ctx::default() };

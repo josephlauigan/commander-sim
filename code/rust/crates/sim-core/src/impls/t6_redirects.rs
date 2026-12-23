@@ -758,8 +758,8 @@ fn pitch_lost(g: &Game, _p: PlayerId, card: CardId, _spell: Option<CardId>) -> f
 /// the alternative-cost slots of Pyrokinesis and Sunscour (set in `register`)
 pub fn register_alt_costs(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, "Pyrokinesis")?.alt_cost =
-        Some(crate::hooks::AltCost { ok: pyro_alt_ok, pay: pyro_alt_pay, lost: pitch_lost });
+        Some(crate::hooks::AltCost { mana: 0, ok: pyro_alt_ok, pay: pyro_alt_pay, lost: pitch_lost });
     r.card(db, "Sunscour")?.alt_cost =
-        Some(crate::hooks::AltCost { ok: sunscour_alt_ok, pay: sunscour_alt_pay, lost: pitch_lost });
+        Some(crate::hooks::AltCost { mana: 0, ok: sunscour_alt_ok, pay: sunscour_alt_pay, lost: pitch_lost });
     Ok(())
 }

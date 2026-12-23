@@ -1138,7 +1138,9 @@ fn windbrisk_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !pl.lands.contains(&l) || g.perm(l).tapped || pl.atk_count.0 != Some(g.turn_stamp()) || pl.atk_count.1 < 3 {
         return Ok(false);
     }
-    if !crate::impls::lands::pay_without(g, p, l, 0, "W")? {
+    if (!g.db.get(c).land && crate::engine::cast::ai_wastes_free_cast(g, p, c))
+        || !crate::impls::lands::pay_without(g, p, l, 0, "W")?
+    {
         return Ok(false);
     }
     g.perm_mut(l).tapped = true;

@@ -1244,6 +1244,9 @@ fn cube_wants(g: &Game, p: PlayerId, c: CardId, cap: i32) -> bool {
     if d.land || d.cmc as i32 > cap || d.xcount > 0 || d.has_subtype("aura") || !castable(g, p, c, "lib") {
         return false;
     }
+    if crate::engine::cast::ai_wastes_free_cast(g, p, c) {
+        return false;
+    }
     if (d.instant || d.sorcery) && crate::impls::t0_stella::free_worth(g, p, c).is_none() {
         return false;
     }

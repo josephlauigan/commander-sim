@@ -510,7 +510,7 @@ fn valg_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
 
 fn valg_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, q) = (CardId((arg & 0xffff) as u16), PlayerId((arg >> 16) as u8));
-    if !live(g, src) || !valg_cards(g).contains(&(c, q)) {
+    if !live(g, src) || !valg_cards(g).contains(&(c, q)) || crate::engine::cast::ai_wastes_free_cast(g, p, c) {
         return Ok(false);
     }
     let mv = g.db.get(c).cmc as i32;

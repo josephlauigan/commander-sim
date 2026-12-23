@@ -573,7 +573,7 @@ fn edict_alt_pay(g: &mut Game, p: PlayerId, c: CardId, s: Option<CardId>) -> Res
     pay_spell(g, p, c, 0, "B", false)
 }
 
-const EDICT_ALT: AltCost = AltCost { ok: edict_alt_ok, pay: edict_alt_pay, lost: |_, _, _, _| 0.0 };
+const EDICT_ALT: AltCost = AltCost { mana: 1, ok: edict_alt_ok, pay: edict_alt_pay, lost: |_, _, _, _| 0.0 };
 
 fn edict_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     if post.is_none() || g.active != Some(p) || !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") {
@@ -822,6 +822,9 @@ fn flare_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     } else {
         // the alternative cost: a nontoken black creature worth well under what Flare takes
         let Some(m) = flare_fodder(g, p, flare_value(g, p) - 1.5) else { return Ok(false) };
+        if crate::engine::cast::ai_wastes_free_cast(g, p, c) {
+            return Ok(false);
+        }
         crate::glog!(g, "  {} sacrifices {} to cast {FLARE}", pname(g, p), g.perm(m).name);
         die(g, m, "sac")?;
         crate::engine::cast::clear_mana_record(g); // no mana: the creature is the cost

@@ -909,3 +909,41 @@ fn muddle_person_transmutes_for_any_two_drop_and_picks_it() {
     assert!(saw(&h, "Arcane Signet") && saw(&h, "Counterspell"), "asked: {:?}", h.asked());
     assert!(g.player(P).hand.contains(&cs[1]));
 }
+
+// ---------------------------------------------------------------- the AI and a permanent that counters free spells
+
+#[test]
+fn the_ai_does_not_cascade_a_spell_into_vexing_bauble() {
+    for bauble in [false, true] {
+        let mut g = game();
+        if bauble {
+            perm(&mut g, Q, "Vexing Bauble");
+        }
+        let cs = library(&mut g, P, &["Forest", "Brainstorm"]);
+        sim_core::impls::legends::cascade(&mut g, P, 5, "cascade").unwrap();
+        let p = g.player(P);
+        assert_eq!(p.library.contains(&cs[1]), bauble, "Bauble {bauble}: the card goes to the bottom, not the yard");
+        assert_eq!(p.gy.contains(&cs[1]), !bauble, "Bauble {bauble}");
+    }
+}
+
+#[test]
+fn the_ai_does_not_discover_a_spell_into_lavinia() {
+    let mut g = game();
+    perm(&mut g, Q, "Lavinia, Azorius Renegade");
+    let cs = library(&mut g, P, &["Forest", "Brainstorm"]);
+    sim_core::impls::legends::discover(&mut g, P, 3, "discover").unwrap();
+    assert!(g.player(P).hand.contains(&cs[1]), "discover: to hand instead");
+}
+
+#[test]
+fn a_sacrificed_for_flare_is_not_thrown_into_vexing_bauble() {
+    let mut g = game();
+    perm(&mut g, Q, "Vexing Bauble");
+    let m = perm(&mut g, P, "Imperial Recruiter");
+    lands(&mut g, P, "Island", 2, false);
+    let c = hand(&mut g, P, &["Flare of Duplication"])[0];
+    let spell = take(&mut g, P, "Jeska's Will");
+    cast::on_cast(&mut g, P, spell).unwrap();
+    assert!(g.player(P).hand.contains(&c) && g.perm(m).on_bf);
+}

@@ -392,6 +392,9 @@ fn copier_hook(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
 
 fn copier_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId, flare: bool, sac: Option<PermId>) -> Res {
     let ctx = g.cur_cast.as_ref().filter(|x| x.0 == spell).map(|x| x.1.clone());
+    if sac.is_some() && crate::engine::cast::ai_wastes_free_cast(g, p, c) {
+        return Ok(());
+    }
     if let Some(m) = sac {
         crate::glog!(g, "  {} sacrifices {} to cast {}", g.player(p).name, g.perm(m).name, name_of(g, c));
         die(g, m, "sac")?;

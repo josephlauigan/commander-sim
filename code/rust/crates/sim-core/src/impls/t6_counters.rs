@@ -170,7 +170,7 @@ pub fn alt_lost(g: &Game, _p: PlayerId, card: CardId, _spell: Option<CardId>) ->
 
 /// the alternative-cost slot of the cards above (read through `engine::altcost`)
 pub const ALT_COST: crate::hooks::AltCost =
-    crate::hooks::AltCost { ok: alt_cost_ok, pay: pay_alt_cost, lost: alt_lost };
+    crate::hooks::AltCost { mana: 0, ok: alt_cost_ok, pay: pay_alt_cost, lost: alt_lost };
 
 // ================================================================== effects on a spell on the stack
 fn stack_index(g: &Game, id: u32) -> Option<usize> {
@@ -357,7 +357,7 @@ pub fn tibalt_after(g: &mut Game, q: PlayerId, p: PlayerId, spell: CardId) -> Re
     let mut cast = None;
     if let Some(h) = hit {
         let want = !g.db.get(h).tag(crate::tag::Tag::Ctr);
-        if want && castable(g, p, h, "lib") {
+        if want && castable(g, p, h, "lib") && !crate::engine::cast::ai_wastes_free_cast(g, p, h) {
             crate::glog!(g, "    Tibalt's Trickery ({}): {} casts {} free", pname(g, q), pname(g, p), cname(g, h));
             g.last_x = 0;
             let ctx = spell_targets(g, p, h, None);

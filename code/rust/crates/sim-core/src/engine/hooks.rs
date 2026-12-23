@@ -254,11 +254,9 @@ pub fn cast_countered(g: &Game, p: PlayerId, c: crate::ids::CardId, ctx: &crate:
         && hooked(g, Event::CastCounter).iter().any(|(src, imp)| (imp.cast_counter.unwrap())(g, *src, p, c, ctx))
 }
 
-/// Would a battlefield cast-counter counter c as p casts it having spent `spent` mana, `colored` of it coloured? The AI
-/// asks before it casts (`cast::castable`): it never means to cast a Mox into a Vexing Bauble.
-pub fn would_be_cast_countered(g: &Game, p: PlayerId, c: crate::ids::CardId, spent: u32, colored: bool) -> bool {
-    let ctx = crate::state::Ctx { mana_spent: spent, mana_colored: colored, ..Default::default() };
-    cast_countered(g, p, c, &ctx)
+/// is any permanent that counters spells as they are cast on the battlefield (the cheap test before asking about one)
+pub fn any_cast_counter(g: &Game) -> bool {
+    !g.hooks.is_empty() && !hooked(g, Event::CastCounter).is_empty()
 }
 
 /// state checks of hooked cards (Python's `CI.fire(g, 'sba')`, not a triggered event: run at once)
