@@ -123,6 +123,8 @@ pub fn clone(g: &mut Game) -> Game {
     g2.resolving = 0;
     g2.trig_probe = false;
     g2.trig_current = None; // pending triggers come along (play_on settles them)
+    let held = std::mem::take(&mut g2.held_triggers); // also those a cast's triggers were put above
+    g2.trig_queue.splice(0..0, held);
     g2
 }
 

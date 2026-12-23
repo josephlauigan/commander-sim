@@ -246,3 +246,17 @@ fn no_stop_for_an_ability_answer_that_can_do_nothing() {
     g.perm_mut(mage).neutered = true;
     assert!(!can_respond(&g, P0), "it has lost its abilities");
 }
+
+/// a copy of the game taken while a cast's own triggers resolve (`stack::flush_since`) keeps the older triggers that
+/// wait for the effect around the cast
+#[test]
+fn a_look_ahead_keeps_the_triggers_that_wait_for_the_effect() {
+    let mut g = game();
+    let m = perm(&mut g, P0, "Sun Titan");
+    let act = sim_core::hooks::TrigAct::WarpExile { caster: P0, m };
+    let waiting = sim_core::hooks::Trigger::new(P0, Some(m), act);
+    g.held_triggers.push(waiting);
+    let copy = search::clone(&mut g);
+    assert_eq!((copy.trig_queue.len(), copy.held_triggers.len()), (1, 0));
+    assert_eq!((g.trig_queue.len(), g.held_triggers.len()), (0, 1), "the game itself is untouched");
+}

@@ -1590,6 +1590,9 @@ pub struct Game {
     /// trigger to take
     pub aim_intent: Option<u32>,
     pub trig_queue: Vec<crate::hooks::Trigger>,
+    /// triggers set aside while a cast's own triggers go on the stack above it (`stack::flush_since`); they wait for the
+    /// effect around that cast. Kept here so a copy of the game keeps them (`search::clone`)
+    pub held_triggers: Vec<crate::hooks::Trigger>,
     /// > 0 while a spell or effect is resolving: its triggers wait until it's done
     pub resolving: u32,
     /// engine steps taken, and allowed (Python's `work`, `work_cap`; see `tick`)
@@ -1852,6 +1855,7 @@ impl Game {
             aim_x: None,
             aim_intent: None,
             trig_queue: vec![],
+            held_triggers: vec![],
             resolving: 0,
             work: 0,
             work_cap,

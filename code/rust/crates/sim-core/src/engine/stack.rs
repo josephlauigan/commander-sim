@@ -256,10 +256,13 @@ pub fn flush_since(g: &mut Game, mark: usize) -> Res {
         return Ok(());
     }
     let mine = g.trig_queue.split_off(mark);
-    let older = std::mem::replace(&mut g.trig_queue, mine);
+    let depth = g.held_triggers.len();
+    g.held_triggers.append(&mut g.trig_queue);
+    g.trig_queue = mine;
     let prev = std::mem::take(&mut g.resolving);
     let r = flush_triggers(g);
     g.resolving = prev;
+    let older = g.held_triggers.split_off(depth.min(g.held_triggers.len()));
     g.trig_queue.splice(0..0, older);
     r
 }
