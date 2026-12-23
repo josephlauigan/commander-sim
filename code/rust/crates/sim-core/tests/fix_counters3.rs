@@ -322,3 +322,28 @@ fn a_solitude_that_can_be_evoked_is_stopped_for_without_mana() {
     assert!(stop(&["Solitude"], "Island", 0, white));
     assert!(!stop(&["Solitude"], "Island", 0, none), "no white card to exile");
 }
+
+#[test]
+fn a_cast_trigger_of_a_persons_modal_spell_waits_above_it() {
+    for (name, mana) in [("Cryptic Command", 4), ("Spite // Malice", 4)] {
+        let mut g = game();
+        perm(&mut g, P0, "Archmage Emeritus");
+        let c = hand(&mut g, P0, &[name])[0];
+        pool(&mut g, P0, &[('U', mana), ('B', mana)]);
+        let m = perm(&mut g, P1, "Sun Titan");
+        let answers: Vec<F> = if name == "Cryptic Command" {
+            vec![by_text("draw a card"), by_text("tap all")]
+        } else {
+            vec![by_text("Sun Titan")] // (with nothing to counter, Malice is its only way)
+        };
+        let h = seat(&mut g, P1, passes(vec![]));
+        seat(&mut g, P0, passes(answers));
+        let before = g.player(P0).hand.len();
+        assert_eq!(modes::play(&mut g, P0, c).unwrap(), None, "{name}");
+        let first = h.asked().into_iter().find(|r| r.kind == "priority").expect("P1 gets priority");
+        let top = first.data["stack"].to_string();
+        assert!(top.contains(name), "{name}: the spell is on the stack when P1 first gets priority: {top}");
+        assert!(g.player(P0).hand.len() >= before, "{name}: Archmage Emeritus drew");
+        assert_eq!(g.perm(m).on_bf, name == "Cryptic Command", "{name}");
+    }
+}
