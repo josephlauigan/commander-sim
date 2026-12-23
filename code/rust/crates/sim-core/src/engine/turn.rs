@@ -832,7 +832,7 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
             }
             if t.has(Tag::Remora) && g.perm(m).age > 4 {
                 leave(g, m)?;
-                g.player_mut(p).gy.push(c);
+                crate::engine::zones::to_zone_card(g, m, crate::engine::zones::Zone::Gy);
                 continue;
             }
             if name == "Sylvan Library" && g.player(p).life <= 20 {
@@ -872,7 +872,7 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
             }
             if age >= 3 {
                 leave(g, m)?;
-                g.player_mut(p).gy.push(c);
+                crate::engine::zones::to_zone_card(g, m, crate::engine::zones::Zone::Gy);
                 continue;
             }
         }

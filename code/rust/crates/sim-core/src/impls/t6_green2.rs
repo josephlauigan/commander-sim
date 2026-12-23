@@ -538,13 +538,10 @@ pub fn land_becomes_copy(g: &mut Game, p: PlayerId, l: PermId, t: CardId, key: D
     if !g.player(p).lands.contains(&l) || !g.perm(l).on_bf {
         return false;
     }
-    let own = g.perm(l).cd;
     let new_this_turn = g.player(p).land_turn == g.player(p).turns as i32 && g.player(p).lands.last() == Some(&l);
     crate::glog!(g, "  {} {} becomes a copy of {}", pname(g, p), g.perm(l).name, cname(g, t));
-    crate::impls::alela::set_face(g, l, t);
-    let x = g.perm_mut(l);
-    x.phys = own;
-    x.data.set(key, Val::Bool(true));
+    crate::impls::alela::temp_copy(g, l, t);
+    g.perm_mut(l).data.set(key, Val::Bool(true));
     if !g.db.get(t).land {
         g.player_mut(p).lands.retain(|&x| x != l);
         g.player_mut(p).perms.push(l);
@@ -567,7 +564,9 @@ pub fn woodland_revert(g: &mut Game) {
         if !g.perm(m).on_bf {
             continue;
         }
-        let Some(own) = g.perm(m).phys else { continue };
+        if g.perm(m).before_copy.is_none() {
+            continue;
+        }
         // An Equipment can remain attached to the creature copy, but not to the land it becomes (704.5n).
         for i in 0..g.perms.len() {
             let e = PermId(i as u32);
@@ -575,10 +574,9 @@ pub fn woodland_revert(g: &mut Game) {
                 g.perm_mut(e).attached = None;
             }
         }
-        crate::impls::alela::set_face(g, m, own);
+        crate::impls::alela::end_temp_copy(g, m);
         let o = g.perm(m).owner;
         let x = g.perm_mut(m);
-        x.phys = None;
         x.sick = false;
         if !g.player(o).lands.contains(&m) {
             g.player_mut(o).perms.retain(|&x| x != m);

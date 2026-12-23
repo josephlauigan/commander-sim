@@ -1762,7 +1762,7 @@ fn soul_stone_fodder(g: &Game, p: PlayerId) -> Option<PermId> {
         .copied()
         .filter(|&m| {
             let x = g.perm(m);
-            g.is_creature(m) && !x.phased && !x.cd.is_some_and(|c| pl.is_commander(c))
+            g.is_creature(m) && !x.phased && !x.phys.or(x.cd).is_some_and(|c| pl.is_commander(c))
         })
         .collect();
     min_by(&cs, |m| if g.perm(m).token { pval(g, m) - 10.0 } else { pval(g, m) })

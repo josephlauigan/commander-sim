@@ -508,7 +508,6 @@ fn sakashima_as_zilortha_is_named_sakashima() {
 // ================================================================== physical cards
 /// Mirage Mirror's effect on a Sculpting Steel that is a copy of Mirage Mirror: the card is the Sculpting Steel
 #[test]
-#[ignore = "adv: a Mirage Mirror copy forgets its physical card, open"]
 fn a_steel_that_is_a_mirage_mirror_stays_the_steel_card() {
     let mut g = game();
     perm(&mut g, P1, "Mirage Mirror");
@@ -530,7 +529,6 @@ fn a_steel_that_is_a_mirage_mirror_stays_the_steel_card() {
 
 /// ... and with the copied Archon in the ability's window: it dies while it is the Archon
 #[test]
-#[ignore = "adv: a Mirage Mirror copy forgets its physical card, open"]
 fn a_steel_mirage_mirror_that_dies_as_the_archon_is_the_steel_card() {
     let mut g = game();
     perm(&mut g, P1, "Mirage Mirror");
@@ -549,7 +547,6 @@ fn a_steel_mirage_mirror_that_dies_as_the_archon_is_the_steel_card() {
 
 /// "return a creature card put into a graveyard this way": the only card is the Clone, not the card it was a copy of
 #[test]
-#[ignore = "adv: Necromantic Selection looks for the copied card, not the Clone, open"]
 fn necromantic_selection_returns_the_clone_card() {
     let mut g = game();
     let a = perm(&mut g, P1, TITAN);
@@ -1144,7 +1141,6 @@ fn a_copied_game_plays_copies_without_asking_or_touching_the_real_one() {
 // ================================================================== more physical cards and Aura copies
 /// Skyclave Apparition: "X is the mana value of the exiled card": a Flesh Duplicate's is 2, whatever it was a copy of
 #[test]
-#[ignore = "adv: Skyclave Apparition notes the copied card, not the exiled one, open"]
 fn the_apparitions_illusion_has_the_copy_cards_mana_value() {
     let mut g = game();
     let e = perm(&mut g, P1, "Beast Whisperer");

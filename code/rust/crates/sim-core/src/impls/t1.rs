@@ -1028,7 +1028,7 @@ fn nath_disc(g: &mut Game, src: Src, q: PlayerId, _c: CardId) -> Res {
 /// dies: return an Elf card from the graveyard to hand
 fn ritualist(g: &mut Game, _src: Src, m: PermId, _cause: Sym) -> Res {
     let p = g.perm(m).owner;
-    let own = g.perm(m).cd;
+    let own = g.perm(m).phys.or(g.perm(m).cd);
     let cs = |g: &Game| -> Vec<CardId> {
         g.player(p).gy.iter().copied().filter(|&c| card_sub(g, c, "elf") && Some(c) != own).collect()
     };

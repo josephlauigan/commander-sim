@@ -414,7 +414,8 @@ fn champions_leaves(g: &mut Game, src: Src, m: PermId) -> Res {
     if m != src {
         return Ok(());
     }
-    let Some(cd) = g.perm(src).cd else { return Ok(()) };
+    // (a copy of Champions of the Perfect beheld nothing: the card it copies may have)
+    let Some(cd) = g.perm(src).phys.or(g.perm(src).cd) else { return Ok(()) };
     let Some(i) = g.beheld.iter().position(|x| x.0 == cd) else { return Ok(()) };
     let (_, card) = g.beheld.remove(i);
     for q in g.players.iter().map(|x| x.id).collect::<Vec<_>>() {

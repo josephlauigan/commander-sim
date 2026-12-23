@@ -274,7 +274,7 @@ pub fn warp_exile(g: &mut Game, caster: PlayerId, m: PermId) -> Res {
     if !g.perm(m).on_bf || g.perm(m).phased {
         return Ok(());
     }
-    let Some(c) = g.perm(m).cd else { return Ok(()) };
+    let Some(c) = g.perm(m).phys.or(g.perm(m).cd) else { return Ok(()) };
     let name = format!("exile the warped {}", g.db.get(c).name);
     if !trigger_window(g, caster, Some(m), &name, None)? || !g.perm(m).on_bf || g.perm(m).phased {
         return Ok(());

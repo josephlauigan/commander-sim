@@ -1097,7 +1097,7 @@ fn beckoner_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
         return Ok(());
     }
     let o = g.perm(src).owner;
-    let c = g.perm(src).cd.unwrap();
+    let c = g.perm(src).real_card();
     g.perm_mut(src).data.remove(DataKey::Warp);
     crate::glog!(g, "    {} (warp) is exiled", name_of(g, c));
     crate::engine::zones::exile_perm(g, src)?;

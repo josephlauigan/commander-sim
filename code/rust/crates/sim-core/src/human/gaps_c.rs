@@ -507,12 +507,8 @@ fn mirage_mirror(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
             }
         }
         let Some(tcd) = g.perm(t).cd.filter(|_| g.perm(t).on_bf && g.perm(m).on_bf) else { return Ok(()) };
-        // already a copy this turn (a second activation): the Mirror's own card is the one it was before
-        let own = if g.perm(m).data.truthy(DataKey::MirageMirror) { g.perm(m).phys } else { g.perm(m).cd };
-        crate::impls::alela::set_face(g, m, tcd);
-        let x = g.perm_mut(m);
-        x.phys = own;
-        x.data.set(DataKey::MirageMirror, Val::Bool(true));
+        crate::impls::alela::temp_copy(g, m, tcd);
+        g.perm_mut(m).data.set(DataKey::MirageMirror, Val::Bool(true));
         crate::impls::alela::mirror_lists(g, m, g.db.get(tcd).land);
         crate::engine::life::check_state(g) // a copy of your own legend: the legend rule (you keep one)
     })?;

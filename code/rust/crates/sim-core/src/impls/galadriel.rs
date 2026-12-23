@@ -1194,7 +1194,7 @@ fn abduction_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
         return Ok(());
     }
     let owner = g.perm(m).orig;
-    let Some(cd) = g.perm(m).cd else { return Ok(()) };
+    let Some(cd) = g.perm(m).phys.or(g.perm(m).cd) else { return Ok(()) };
     if g.perm(m).token || !g.player(owner).alive {
         return Ok(());
     }

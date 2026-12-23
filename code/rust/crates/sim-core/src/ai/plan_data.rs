@@ -1682,7 +1682,7 @@ pub fn equip_plan(g: &Game, p: PlayerId) -> Option<&'static Equip> {
 /// m is the holder the plan's Equipment goes on: p's commander (cast as one, or its card put onto the battlefield)
 fn is_holder(g: &Game, p: PlayerId, m: PermId) -> bool {
     let x = g.perm(m);
-    x.owner == p && (x.is_cmd || x.cd.is_some_and(|c| g.player(p).is_commander(c)))
+    x.owner == p && (x.is_cmd || x.phys.or(x.cd).is_some_and(|c| g.player(p).is_commander(c)))
 }
 
 /// what the plan adds to creature m's score as the target of an equip (0 without an equip section)

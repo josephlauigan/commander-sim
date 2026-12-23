@@ -1296,10 +1296,11 @@ fn die_rest(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, creature: bool) ->
     let cd = x.cd.unwrap();
     let db = g.db.clone();
     let d = db.get(cd);
-    if d.bomb != 0 && x.orig == p && !g.player(p).removed_bombs.contains(&cd) {
-        g.player_mut(p).removed_bombs.push(cd);
+    let real = x.phys.unwrap_or(cd); // the physical card: what is lost, and what is a commander
+    if db.get(real).bomb != 0 && x.orig == p && !g.player(p).removed_bombs.contains(&real) {
+        g.player_mut(p).removed_bombs.push(real);
     }
-    let is_cmd_card = g.player(p).is_commander(cd);
+    let is_cmd_card = g.player(p).is_commander(real);
     // undying from Mikaeus
     let person = crate::human::is_human(g, p);
     if has(g, p, Tag::Mikaeus)

@@ -601,7 +601,7 @@ fn tiller_returns(g: &Game, t: PermId) -> bool {
     let x = g.perm(t);
     let Some(cd) = x.cd else { return false };
     let p = x.owner;
-    if x.token || x.orig != p || x.plus > 0 || g.player(p).is_commander(cd) || repl::no_graveyard(g, p) {
+    if x.token || x.orig != p || x.plus > 0 || g.player(p).is_commander(x.real_card()) || repl::no_graveyard(g, p) {
         return false;
     }
     let d = g.db.get(cd);
@@ -935,7 +935,7 @@ fn rk_worth(g: &Game, o: PlayerId, t: PermId) -> f64 {
         if RK_STAX_TAGS.iter().any(|&t| d.tag(t)) {
             v += RK_STAX;
         }
-        if x.is_cmd || g.player(q).is_commander(cd) {
+        if x.is_cmd || g.player(q).is_commander(x.real_card()) {
             v += RK_COMMANDER;
             let top = g.opps(o).filter(|&r| g.player(r).alive).max_by(|&a, &b| {
                 crate::engine::values::threat(g, o, a).total_cmp(&crate::engine::values::threat(g, o, b))

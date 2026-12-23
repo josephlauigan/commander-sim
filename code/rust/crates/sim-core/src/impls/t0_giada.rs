@@ -547,7 +547,8 @@ fn reformer_hexproof(g: &Game, src: Src, p: PlayerId) -> bool {
 // ================================================================== Norn's Choirmaster
 fn is_my_commander(g: &Game, p: PlayerId, m: PermId) -> bool {
     owner(g, m) == p
-        && (g.perm(m).is_cmd || g.perm(m).cd.is_some_and(|c| !g.perm(m).token && g.player(p).is_commander(c)))
+        && (g.perm(m).is_cmd
+            || g.perm(m).phys.or(g.perm(m).cd).is_some_and(|c| !g.perm(m).token && g.player(p).is_commander(c)))
 }
 
 fn choir_proliferate(g: &mut Game, src: Src, p: PlayerId) -> Res {

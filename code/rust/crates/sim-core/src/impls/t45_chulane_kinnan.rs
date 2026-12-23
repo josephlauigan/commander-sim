@@ -144,7 +144,7 @@ fn perm_types(g: &Game, m: PermId) -> Vec<Types> {
 /// with Chulane and repeating its enters effect; 0 when it can't be recast now or gains nothing
 fn rebuy_value(g: &Game, p: PlayerId, x: PermId) -> f64 {
     let px = g.perm(x);
-    let Some(cd) = px.cd else { return 0.0 };
+    let Some(cd) = px.phys.or(px.cd) else { return 0.0 }; // the card that would be recast
     if px.token || px.is_cmd || !g.is_creature(x) || g.player(p).is_commander(cd) {
         return 0.0;
     }

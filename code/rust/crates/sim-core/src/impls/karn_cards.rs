@@ -548,7 +548,7 @@ fn duplicant_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let Some(t) = pick(g) else { return Ok(()) };
-    let cd = g.perm(t).cd.unwrap();
+    let cd = g.perm(t).real_card(); // the exiled card, whatever it was a copy of
     let (pw, th) = {
         let d = g.db.get(cd);
         (d.pow, d.tgh)

@@ -40,6 +40,7 @@ use crate::hooks::{Action, Assign, Event, Opt, Registry, Src};
 use crate::human::human_of;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::satsum::SatSum;
+use crate::state::{BeforeCopy, CopyExc};
 use crate::state::{Ctx, DataKey, Game, PermData, Val};
 use crate::sym::Sym;
 use crate::tag::Tag;
@@ -882,12 +883,15 @@ fn jackdaw_self(g: &mut Game, _src: Src, m: PermId, _cause: Sym) -> Res {
 /// alela._jackdaw_return
 fn jackdaw_return(g: &mut Game, o: PlayerId, src: PermId, dead: PermId) -> Res {
     let Some(dcd) = g.perm(dead).cd else { return Ok(()) };
-    if g.perm(dead).token {
-        return Ok(());
-    }
-    let mv = g.db.get(dcd).cmc;
-    let cs: Vec<CardId> =
-        g.player(o).gy.iter().copied().filter(|&c| g.db.get(c).creature && g.db.get(c).cmc < mv && c != dcd).collect();
+    let mv = g.db.get(dcd).cmc; // the mana value it had
+    let own = (!g.perm(dead).token).then(|| g.perm(dead).real_card()); // "another" card: not the one that just died
+    let cs: Vec<CardId> = g
+        .player(o)
+        .gy
+        .iter()
+        .copied()
+        .filter(|&c| g.db.get(c).creature && g.db.get(c).cmc < mv && Some(c) != own)
+        .collect();
     let human = crate::human::is_human(g, o);
     let best = if human {
         None
@@ -1667,6 +1671,35 @@ pub(crate) fn set_face(g: &mut Game, m: PermId, cd: CardId) {
     g.bf_ver += 1;
 }
 
+/// m becomes a copy of card cd until end of turn (Mirage Mirror, Scion, Thespian's Woodland, Echoing Deeps): its
+/// physical card stays in `phys`, the new copy effect replaces the earlier one's exceptions, and `end_temp_copy` brings
+/// back what it was (the first one's, when it becomes a copy twice in a turn)
+pub(crate) fn temp_copy(g: &mut Game, m: PermId, cd: CardId) {
+    let x = g.perm(m);
+    let real = x.real_card();
+    if x.before_copy.is_none() {
+        let was =
+            BeforeCopy { cd: x.card(), phys: x.phys, name: x.name, exc: x.exc, under: x.under, pt: (x.pow, x.tgh) };
+        g.perm_mut(m).before_copy = Some(was);
+    }
+    let x = g.perm_mut(m);
+    (x.exc, x.under) = (CopyExc::default(), None);
+    set_face(g, m, cd);
+    g.perm_mut(m).phys = Some(real);
+}
+
+/// a temporary copy ends: m is what it was. False when it was no temporary copy.
+pub(crate) fn end_temp_copy(g: &mut Game, m: PermId) -> bool {
+    let Some(was) = g.perm_mut(m).before_copy.take() else { return false };
+    set_face(g, m, was.cd);
+    let x = g.perm_mut(m);
+    (x.phys, x.name, x.exc, x.under) = (was.phys, was.name, was.exc, was.under);
+    if was.exc.pt.is_some() {
+        (x.pow, x.tgh) = was.pt;
+    }
+    true
+}
+
 /// the permanents Mirage Mirror could copy for p: nonland permanents with a card (a token has no card to copy, a land
 /// is never worth {2} here), not itself, and not a legendary permanent p already controls (the legend rule)
 fn mirror_targets(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
@@ -1709,12 +1742,9 @@ fn mirror_become(g: &mut Game, src: PermId, p: PlayerId, t: PermId) -> Res<bool>
     if !controls(g, p, src) || !on_bf(g, t) {
         return Ok(true); // the target left: the ability fizzles
     }
-    let own = g.perm(src).cd;
     crate::glog!(g, "  {} Mirage Mirror becomes a copy of {}", pname(g, p), name_of(g, t));
-    set_face(g, src, tcd);
-    let x = g.perm_mut(src);
-    x.phys = own;
-    x.data.set(DataKey::MirageMirror, Val::Bool(true));
+    temp_copy(g, src, tcd);
+    g.perm_mut(src).data.set(DataKey::MirageMirror, Val::Bool(true));
     Ok(true)
 }
 
@@ -1729,9 +1759,7 @@ pub fn mirror_revert(g: &mut Game) -> Res {
         if !g.perm(m).on_bf {
             continue;
         }
-        if let Some(own) = g.perm(m).phys {
-            set_face(g, m, own);
-            g.perm_mut(m).phys = None;
+        if end_temp_copy(g, m) {
             mirror_lists(g, m, false); // a copy of a land (a person's Mirror) goes back to the permanent list
         }
     }

@@ -608,6 +608,20 @@ pub struct Perm {
     pub eot_kw: Vec<Sym>,
     /// the exceptions this permanent was copied with (added types, only one creature type, new colour, not legendary)
     pub exc: CopyExc,
+    /// while it is a copy "until end of turn" (`alela::temp_copy`): what it was before
+    pub before_copy: Option<BeforeCopy>,
+}
+
+/// what a permanent was before it became a copy until end of turn: its face, its physical card (when it was already a
+/// copy: Sculpting Steel as Mirage Mirror), its name and the earlier copy's exceptions
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BeforeCopy {
+    pub cd: CardId,
+    pub phys: Option<CardId>,
+    pub name: Sym,
+    pub exc: CopyExc,
+    pub under: Option<CopyExc>,
+    pub pt: (i32, i32),
 }
 
 impl Perm {
@@ -2102,6 +2116,7 @@ impl Game {
             eot_pt: (0, 0),
             eot_kw: vec![],
             exc: CopyExc::default(),
+            before_copy: None,
         };
         if let Some(c) = cd {
             use crate::tag::Tag;

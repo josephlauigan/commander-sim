@@ -166,7 +166,7 @@ fn event_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
 fn destroy_all(g: &mut Game) -> Res<Vec<(CardId, PlayerId)>> {
     let ms: Vec<PermId> = all_creatures(g).into_iter().map(|x| x.1).collect();
     let cards: Vec<(CardId, PlayerId)> =
-        ms.iter().filter(|&&m| !g.perm(m).token).filter_map(|&m| g.perm(m).cd.map(|c| (c, g.perm(m).orig))).collect();
+        ms.iter().filter(|&&m| !g.perm(m).token).map(|&m| (g.perm(m).real_card(), g.perm(m).orig)).collect();
     kill_all(g, ms, "destroy")?;
     Ok(cards.into_iter().filter(|&(c, o)| g.player(o).gy.contains(&c)).collect())
 }

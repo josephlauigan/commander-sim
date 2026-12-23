@@ -248,7 +248,7 @@ pub fn apply_removal_rest(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind
         && card_name(g, src) == Some("Skyclave Apparition")
     {
         // its owner gets an Illusion when the Apparition leaves
-        let cd = g.perm(m).cd;
+        let cd = g.perm(m).phys.or(g.perm(m).cd); // the card in exile (a Clone there, whatever it copied)
         cardcode::apparition_note(g, src, cd, owner);
     }
     let name = g.perm(m).name;

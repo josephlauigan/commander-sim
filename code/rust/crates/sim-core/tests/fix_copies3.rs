@@ -2,10 +2,12 @@
 //! Seat 0 holds the copy card, seat 1 the other side.
 #![allow(dead_code)]
 
+use sim_core::ai::act::perform;
 use sim_core::control::{Answer, Request};
 use sim_core::engine::cast;
 use sim_core::engine::stack;
 use sim_core::engine::zones;
+use sim_core::hooks::Opt;
 use sim_core::human::script::ScriptHuman;
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::state::{Ctx, DataKey, Game, Val};
@@ -27,13 +29,17 @@ fn game() -> Game {
 
 /// a person at seat p who answers a question with the choice naming `word`, passes priority, and takes the first otherwise
 fn person(g: &mut Game, word: &'static str) -> Arc<ScriptHuman> {
+    person_at(g, P0, word)
+}
+
+fn person_at(g: &mut Game, p: PlayerId, word: &'static str) -> Arc<ScriptHuman> {
     let h = Arc::new(ScriptHuman::from_fn(move |r: &Request| {
         if r.kind == "priority" {
             return Answer::Action(serde_json::json!({"do": "pass"}));
         }
         r.choices.iter().position(|c| c.contains(word)).map_or(Answer::Pick(0), Answer::Pick)
     }));
-    g.humans.add(P0, h.clone());
+    g.humans.add(p, h.clone());
     h.set_autopass("all");
     h
 }
@@ -60,6 +66,15 @@ fn the(g: &Game, p: PlayerId, c: CardId) -> PermId {
         .into_iter()
         .find(|&m| !g.perm(m).token && g.perm(m).phys.or(g.perm(m).cd) == Some(c))
         .expect("the card is on the battlefield")
+}
+
+fn opts(g: &mut Game, m: PermId, p: PlayerId, post: Option<bool>) -> Vec<Opt> {
+    let f = g.registry.get(g.perm(m).cd.unwrap()).and_then(|i| i.options).expect("the card has options");
+    f(g, m, p, post).unwrap()
+}
+
+fn act(g: &mut Game, p: PlayerId, o: &Opt) -> bool {
+    perform(g, p, o.act.as_ref().unwrap()).unwrap()
 }
 
 fn face(g: &Game, m: PermId) -> String {
@@ -142,4 +157,44 @@ fn a_copy_of_journey_to_eternity_does_not_take_the_card_from_the_graveyard() {
     assert!(g.player(P0).gy.contains(&other), "the Journey card stays in the graveyard: it was not the copy");
     assert!(g.player(P0).gy.contains(&c), "Copy Enchantment goes to the graveyard");
     assert!(!all_perms(&g, P0).iter().any(|&l| face(&g, l) == journey), "no Atzal");
+}
+
+// ================================================================== the physical card moves and is remembered
+#[test]
+fn a_copy_artifact_mirage_mirror_gets_its_enchantment_type_back_and_leaves_as_copy_artifact() {
+    let mut g = game();
+    perm(&mut g, P1, "Mirage Mirror");
+    person(&mut g, "Mirage Mirror");
+    let c = cast_hand(&mut g, P0, "Copy Artifact");
+    let m = the(&g, P0, c);
+    g.humans = sim_core::control::Humans::none();
+    perm(&mut g, P1, "Archon of Cruelty");
+    g.perm_mut(m).sick = false;
+    lands(&mut g, P0, "Island", 2, false);
+    let o = opts(&mut g, m, P0, Some(false));
+    assert!(act(&mut g, P0, &o[0]));
+    assert_eq!(face(&g, m), "Archon of Cruelty");
+    sim_core::impls::alela::mirror_revert(&mut g).unwrap();
+    assert_eq!(face(&g, m), "Mirage Mirror");
+    assert!(sim_core::engine::values::ptypes(&g, m).has(sim_core::cards::Types::ENCHANTMENT));
+    zones::die(&mut g, m, "destroy").unwrap();
+    assert!(g.player(P0).gy.contains(&c), "the Copy Artifact card is in the graveyard");
+}
+
+#[test]
+fn duplicant_takes_the_size_of_the_exiled_card_not_of_what_it_copied() {
+    let mut g = game();
+    let titan = perm(&mut g, P0, "Grave Titan");
+    g.active = Some(P1);
+    person_at(&mut g, P1, "Grave Titan");
+    let s = cast_hand(&mut g, P1, SAKASHIMA);
+    let m = the(&g, P1, s);
+    g.humans = sim_core::control::Humans::none();
+    zones::leave(&mut g, titan).unwrap();
+    g.active = Some(P0);
+    let c = cast_hand(&mut g, P0, "Duplicant");
+    let d = the(&g, P0, c);
+    assert!(!g.perm(m).on_bf, "Duplicant exiled the Sakashima");
+    let card = g.db.get(s);
+    assert_eq!((g.perm(d).pow, g.perm(d).tgh), (card.pow, card.tgh));
 }

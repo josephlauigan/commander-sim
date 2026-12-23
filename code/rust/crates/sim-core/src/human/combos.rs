@@ -191,7 +191,7 @@ fn fodder_pool(g: &Game, p: PlayerId, yawg: PermId) -> Vec<PermId> {
                 && !x.token
                 && x.orig == p
                 && d.creature
-                && !g.player(p).is_commander(cd)
+                && !g.player(p).is_commander(x.real_card())
                 && !d.tag(Tag::Mikaeus)
                 && ((mik && !d.tag(Tag::Human)) || d.has_kw("undying"))
         })

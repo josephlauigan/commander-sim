@@ -1062,7 +1062,7 @@ fn run(
                 return Ok(()); // --- Tiers 4/5 (winota): Soulless Jailer: permanent cards in graveyards can't enter
             }
             let f = e.filter.clone().unwrap_or(Filter { kind: Some("creature".into()), ..Filter::default() });
-            let own = spell.or_else(|| src.and_then(|m| g.perm(m).cd)); // "another" card: not the source itself
+            let own = spell.or_else(|| src.and_then(|m| g.perm(m).phys.or(g.perm(m).cd))); // "another" card: not the source itself
             if e.all == Some(true) {
                 // --- Tiers 1/2 (kaalia-sythis): "return all ... cards from your graveyard to the battlefield"
                 let cs: Vec<CardId> =
@@ -1147,7 +1147,7 @@ fn run(
             }
         }
         "regrow" => {
-            let own = spell.or_else(|| src.and_then(|m| g.perm(m).cd)); // "another" card: not the source itself
+            let own = spell.or_else(|| src.and_then(|m| g.perm(m).phys.or(g.perm(m).cd))); // "another" card: not the source itself
             let cs: Vec<CardId> =
                 g.player(p).gy.iter().copied().filter(|&c| card_matches_except(g, c, e.filter.as_ref(), own)).collect();
             // practice mode: the person picks the card (a target of the spell: no way out)
@@ -2933,10 +2933,10 @@ pub fn use_loyalty(g: &mut Game, p: PlayerId, src: PermId, idx: u16) -> Res<bool
     }
     flush_held_triggers(g)?;
     if g.perm(src).loyalty.unwrap_or(0) <= 0 && g.perm(src).on_bf {
-        // --- urdragon: a transformed walker (Nicol Bolas, the Arisen) goes to the graveyard as its front face
-        let back = g.perm(src).phys.unwrap_or(cd);
+        // the physical card goes to its owner's graveyard (a transformed Nicol Bolas as its front face, a copy as
+        // itself, a token nowhere, a commander on to the command zone)
         zones::leave(g, src)?;
-        g.player_mut(p).gy.push(back);
+        zones::to_zone_card(g, src, zones::Zone::Gy);
     }
     Ok(true)
 }

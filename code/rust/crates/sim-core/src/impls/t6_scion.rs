@@ -89,11 +89,8 @@ fn dragon_in_lib(g: &Game, p: PlayerId, name: &str) -> Option<CardId> {
 /// Scion (permanent m) becomes a copy of card cd until end of turn; a second copy replaces the first (the newest
 /// copy effect wins), and Scion's card stays in `phys`
 pub fn become_copy(g: &mut Game, m: PermId, cd: CardId) {
-    let own = if is_copy(g, m) { g.perm(m).phys } else { g.perm(m).cd };
-    crate::impls::alela::set_face(g, m, cd);
-    let x = g.perm_mut(m);
-    x.phys = own;
-    x.data.set(DataKey::ScionCopy, Val::Bool(true));
+    crate::impls::alela::temp_copy(g, m, cd);
+    g.perm_mut(m).data.set(DataKey::ScionCopy, Val::Bool(true));
     crate::glog!(g, "    Scion of the Ur-Dragon becomes a copy of {}", cname(g, cd));
 }
 
@@ -108,10 +105,7 @@ pub fn copy_revert(g: &mut Game) {
         if !g.perm(m).on_bf {
             continue;
         }
-        if let Some(own) = g.perm(m).phys {
-            crate::impls::alela::set_face(g, m, own);
-            g.perm_mut(m).phys = None;
-        }
+        crate::impls::alela::end_temp_copy(g, m);
     }
 }
 

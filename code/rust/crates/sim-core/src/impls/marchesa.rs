@@ -754,7 +754,7 @@ fn mon_tier(g: &Game, p: PlayerId, m: PermId) -> u8 {
         let d = g.db.get(cd);
         let back = x.plus <= 0
             && x.orig == p
-            && !g.player(p).is_commander(cd)
+            && !g.player(p).is_commander(x.real_card())
             && !repl::no_graveyard(g, p)
             && ((has(g, p, Tag::Mikaeus) && d.creature && !d.tag(Tag::Human) && !d.tag(Tag::Mikaeus) && !x.undying)
                 || d.has_kw("undying"));

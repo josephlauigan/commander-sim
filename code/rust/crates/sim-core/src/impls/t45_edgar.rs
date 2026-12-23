@@ -211,6 +211,9 @@ fn groom_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 
 /// as it enters: the Groom returning from its own death trigger enters transformed (the Coffin, not a creature)
 fn groom_as_enters(g: &mut Game, _p: PlayerId, m: PermId) -> Res {
+    if !g.perm(m).can_transform() {
+        return Ok(()); // a copy entering while the Groom's return is due
+    }
     let cd = g.perm(m).cd;
     let back = (0..g.perms.len())
         .map(|i| PermId(i as u32))
