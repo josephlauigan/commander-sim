@@ -263,8 +263,9 @@ pub fn flare_last_chance(g: &mut Game, q: PlayerId) -> Res<bool> {
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     let through = crate::engine::cast::cast_unstacked(g, q, c)?;
-    g.player_mut(q).gy.push(c);
-    if !through || !counter_window(g, q, c, 9.0, vec![])? {
+    let ok = through && counter_window(g, q, c, 9.0, vec![])?;
+    crate::engine::cast::spent_spell(g, q, c, ok)?;
+    if !ok {
         return Ok(false);
     }
     flare_effect(g, q);

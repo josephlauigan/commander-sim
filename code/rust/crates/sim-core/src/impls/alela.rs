@@ -394,7 +394,7 @@ fn fatehold_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     g.player_mut(p).spells_this_turn += 1;
     let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     let ok = through && counter_window(g, p, c, 2.0, vec![])?;
-    g.player_mut(p).gy.push(c);
+    crate::engine::cast::spent_spell(g, p, c, ok)?;
     if ok {
         draw(g, p, 1, false)?;
         empower(g, p, 2);
@@ -432,7 +432,7 @@ fn malice_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     g.player_mut(p).spells_this_turn += 1;
     let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     let ok = through && counter_window(g, p, c, 4.0, vec![])?;
-    g.player_mut(p).gy.push(c);
+    crate::engine::cast::spent_spell(g, p, c, ok)?;
     crate::glog!(g, "  {} casts Malice on {}", pname(g, p), name_of(g, t));
     if ok && on_bf(g, t) && !untargetable(g, t) {
         apply_removal(g, Some(p), t, "destroy", Some(c))?; // noregen tag
@@ -520,7 +520,7 @@ fn ray_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     g.player_mut(p).spells_this_turn += 1;
     let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     let ok = through && counter_window(g, p, c, 4.0, vec![])?;
-    g.player_mut(p).gy.push(c);
+    crate::engine::cast::spent_spell(g, p, c, ok)?;
     if !ok || !on_bf(g, t) || g.perm(t).owner == p || untargetable(g, t) {
         return Ok(true);
     }

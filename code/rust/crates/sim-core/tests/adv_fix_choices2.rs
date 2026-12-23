@@ -203,7 +203,6 @@ fn a_free_commander_goes_back_to_the_command_zone_when_countered() {
 /// Ragavan or Jaxis as a commander, bounced to hand, dashed/blitzed and countered by Chalice of the Void: its owner may
 /// put it into the command zone (CR 903.9a)
 #[test]
-#[ignore = "adv: a countered commander cast by card code stays in the graveyard, open"]
 fn a_dashed_or_blitzed_commander_that_is_countered_may_go_to_the_command_zone() {
     for (name, way, pips, x) in
         [("Ragavan, Nimble Pilferer", "dash", "RR", 1), ("Jaxis, the Troublemaker", "blitz", "RRRR", 4)]
@@ -436,7 +435,6 @@ fn chalice_on_one_counters_the_ais_angels_grace() {
 
 // ================================================================== 2. countered as it is cast: the right zone, once
 #[test]
-#[ignore = "adv: a countered escaped Sentinel's Eyes is exiled, open"]
 fn an_escaped_sentinels_eyes_that_is_countered_goes_to_the_graveyard() {
     let mut g = game();
     let ch = perm(&mut g, Q, "Chalice of the Void");
@@ -455,7 +453,6 @@ fn an_escaped_sentinels_eyes_that_is_countered_goes_to_the_graveyard() {
 
 /// by a counterspell: the AI doesn't cast it into a Chalice
 #[test]
-#[ignore = "adv: the AI's countered Teferi's Protection is exiled, open"]
 fn a_countered_teferis_protection_goes_to_the_graveyard() {
     let (mut countered, mut wrong) = (0, 0);
     for seed in 0..20 {

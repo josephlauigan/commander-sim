@@ -1647,10 +1647,12 @@ fn cast_rean(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: Ctx, flash_s
         return Ok(None);
     }
     let value = ctx.rean_value;
-    if !through
-        || !stack::counter_window(g, p, c, value, vec![])?
-        || (!g.hooks.is_empty() && crate::cardcode::gy_response(g, p, value, src)?)
-    {
+    let resolved = through && stack::counter_window(g, p, c, value, vec![])?;
+    if !resolved {
+        cast::countered_to_zone(g, p, c, if from_hand { "hand" } else { zone }, &ctx, g.last_counter)?;
+        return Ok(None);
+    }
+    if !g.hooks.is_empty() && crate::cardcode::gy_response(g, p, value, src)? {
         dest_push!(c);
         return Ok(None);
     }

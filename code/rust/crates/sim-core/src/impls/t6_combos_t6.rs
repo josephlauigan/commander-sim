@@ -156,7 +156,7 @@ pub(crate) fn cast_abstract(g: &mut Game, p: PlayerId, c: CardId, free: bool) ->
     let through = crate::engine::cast::cast_unstacked_as(g, p, c, mv)?;
     let imp = crate::engine::cast::spell_imp(g, p, c, &crate::state::Ctx { x, ..Default::default() }).0.max(6.0);
     if g.over || !through || !counter_window(g, p, c, imp, vec![])? {
-        g.player_mut(p).gy.push(c);
+        crate::engine::cast::countered(g, p, c, "hand")?;
         return Ok(false);
     }
     g.player_mut(p).gy.push(c);

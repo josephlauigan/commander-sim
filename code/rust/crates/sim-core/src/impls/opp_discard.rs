@@ -274,7 +274,7 @@ fn lantern_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::glog!(g, "  {} casts {LANTERN} (the back face of Tergrid)", g.player(p).name);
     let through = crate::engine::cast::cast_unstacked(g, p, l)?;
     if !through || !counter_window(g, p, l, 3.0, vec![])? {
-        g.player_mut(p).gy.push(c); // countered: the card (Tergrid) goes to the graveyard
+        crate::engine::cast::countered(g, p, c, "hand")?;
         return Ok(true);
     }
     let m = enter(g, p, l, Enter { was_cast: true, sick: false, ..Enter::default() })?;

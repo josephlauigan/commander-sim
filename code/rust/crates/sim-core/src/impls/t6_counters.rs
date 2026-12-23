@@ -418,7 +418,7 @@ fn dizzy_defend(
     crate::glog!(g, "  {} casts Dizzy Spell: {} gets -3/-0", pname(g, d), g.perm(big).name);
     let through = crate::engine::cast::cast_unstacked(g, d, c)?;
     if !through || !counter_window(g, d, c, 4.0, vec![])? {
-        g.player_mut(d).gy.push(c);
+        crate::engine::cast::countered(g, d, c, "hand")?;
         return Ok(());
     }
     if g.perm(big).on_bf {
@@ -530,7 +530,7 @@ pub(crate) fn pay_response(g: &mut Game, q: PlayerId, card: CardId, spell: CardI
     pl.cast_names.insert(card);
     pl.stat("spells_cast", 1);
     let through = crate::engine::cast::cast_unstacked(g, q, card)?;
-    g.player_mut(q).gy.push(card);
+    crate::engine::cast::spent_spell(g, q, card, through)?;
     g.stack_pushes += 1; // the exchange of responses goes another round (`stack::priority`)
     Ok(through)
 }
@@ -694,7 +694,7 @@ pub fn louisoix_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
     crate::glog!(g, "    {} casts Louisoix's Sacrifice: {} is countered", pname(g, q), it.name);
     let through = crate::engine::cast::cast_unstacked(g, q, c)?;
     if !through || !counter_window(g, q, c, 4.0, vec![])? {
-        g.player_mut(q).gy.push(c);
+        crate::engine::cast::countered(g, q, c, "hand")?;
         return Ok(true);
     }
     g.last_counter = Some(c);

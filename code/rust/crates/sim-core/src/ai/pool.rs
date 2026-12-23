@@ -1070,11 +1070,12 @@ fn reanimate(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if g.player(p).key == "sephfs" && g.db.get(c).perm {
         // Animate Dead and the like as the effect only (as the seph deck models them): the card goes to the graveyard
         decks::remove_from_hand(g, p, c);
-        g.player_mut(p).gy.push(c);
         g.player_mut(p).spells_this_turn += 1;
-        if crate::engine::cast::cast_unstacked(g, p, c)? {
+        let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+        if through {
             crate::ai::seph_rean_resolve(g, p, c, &ctx)?;
         }
+        crate::engine::cast::spent_spell(g, p, c, through)?;
         let pl = g.player_mut(p);
         pl.stat("spells_cast", 1);
         pl.cast_names.insert(c);
@@ -1104,7 +1105,7 @@ fn krasis(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if through {
         enter(g, p, c, Enter { was_cast: true, plus: x, ..Enter::default() })?;
     } else {
-        crate::engine::zones::put_in_gy(g, p, c);
+        crate::engine::cast::countered(g, p, c, "hand")?;
     }
     Ok(true)
 }
@@ -1119,9 +1120,10 @@ fn primal_might(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     decks::remove_from_hand(g, p, c);
-    g.player_mut(p).gy.push(c);
     let mv = crate::engine::cast::mv_for_x_mana(g, c, x as u32);
-    if !crate::engine::cast::cast_unstacked_as(g, p, c, mv)? {
+    let through = crate::engine::cast::cast_unstacked_as(g, p, c, mv)?;
+    crate::engine::cast::spent_spell(g, p, c, through)?;
+    if !through {
         return Ok(true);
     }
     let pt = &mut g.perm_mut(me).eot_pt;
@@ -1142,8 +1144,9 @@ fn wildspeaker_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<bool>> {
     }
     decks::remove_from_hand(g, p, c);
     pay_spell(g, p, c, gn, &pips, false)?;
-    g.player_mut(p).gy.push(c);
-    Ok(Some(crate::engine::cast::cast_unstacked(g, p, c)?))
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    crate::engine::cast::spent_spell(g, p, c, through)?;
+    Ok(Some(through))
 }
 
 /// Return of the Wildspeaker: non-Humans get +3/+3
@@ -1425,6 +1428,13 @@ fn use_protector(g: &mut Game, p: PlayerId, i: usize, src: Option<PermId>, m: Op
             let pl = g.player_mut(p);
             pl.spells_this_turn += 1;
             pl.stat("spells_cast", 1);
+            pl.cast_names.insert(c);
+            if !crate::engine::cast::cast_unstacked(g, p, c)? {
+                // countered as it is cast: not exiled (those that exile themselves do it as they resolve), no rebound
+                crate::engine::cast::countered(g, p, c, "hand")?;
+                return Ok(false);
+            }
+            let pl = g.player_mut(p);
             match name {
                 "Ephemerate" => {
                     pl.exile.push(c);
@@ -1433,19 +1443,6 @@ fn use_protector(g: &mut Game, p: PlayerId, i: usize, src: Option<PermId>, m: Op
                 "Teferi's Protection" => pl.exile.push(c),
                 "Restoration Angel" => {}
                 _ => pl.gy.push(c),
-            }
-            g.player_mut(p).cast_names.insert(c);
-            if !crate::engine::cast::cast_unstacked(g, p, c)? {
-                if matches!(name, "Ephemerate" | "Teferi's Protection") {
-                    // countered as it is cast: the graveyard, not exile, and no rebound
-                    let pl = g.player_mut(p);
-                    pl.exile.take(c);
-                    pl.rebound.retain(|&x| x != c);
-                    crate::engine::zones::put_in_gy(g, p, c);
-                } else if name == "Restoration Angel" {
-                    crate::engine::zones::put_in_gy(g, p, c);
-                }
-                return Ok(false);
             }
             if name == "Restoration Angel" {
                 enter(g, p, c, Enter::default())?;

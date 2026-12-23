@@ -742,7 +742,7 @@ fn razorgrass_cast(g: &mut Game, c: CardId, who: PlayerId, t: PermId) -> Res<boo
     crate::glog!(g, "  {} casts Razorgrass Ambush: 3 damage to {}", g.player(who).name, g.perm(t).name);
     let through = crate::engine::cast::cast_unstacked(g, who, c)?;
     if !through || !counter_window(g, who, c, 4.0, vec![])? {
-        g.player_mut(who).gy.push(c);
+        crate::engine::cast::countered(g, who, c, "hand")?;
         return Ok(true);
     }
     if g.perm(t).on_bf {

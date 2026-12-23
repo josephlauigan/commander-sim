@@ -553,7 +553,7 @@ fn vastlands_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::glog!(g, "  {} casts Explore the Vastlands", pname(g, p));
     let through = crate::engine::cast::cast_unstacked_as(g, p, c, 3)?; // the back face costs {3}
     let ok = through && counter_window(g, p, c, 2.0, vec![])?;
-    g.player_mut(p).gy.push(c);
+    crate::engine::cast::spent_spell(g, p, c, ok)?;
     if ok && !g.over {
         explore_vastlands(g, p)?;
     }

@@ -415,7 +415,7 @@ fn bestow_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::glog!(g, "  {} bestows Eidolon of Countless Battles on {}", pname(g, p), g.perm(host).name);
     let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if !through || !counter_window(g, p, c, 4.0, vec![])? {
-        g.player_mut(p).gy.push(c);
+        crate::engine::cast::countered(g, p, c, "hand")?;
         return Ok(true);
     }
     let data = &mut g.perm_mut(host).data;
@@ -626,7 +626,7 @@ pub fn jaxis_blitz_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::glog!(g, "  {} casts Jaxis for its blitz cost", pname(g, p));
     let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if !through || !counter_window(g, p, c, 3.0, vec![])? {
-        g.player_mut(p).gy.push(c);
+        crate::engine::cast::countered(g, p, c, "hand")?;
         return Ok(true);
     }
     let m = enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
@@ -1221,7 +1221,7 @@ fn eyes_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if through && counter_window(g, p, c, 3.0, vec![])? {
         enter(g, p, c, Enter::default())?;
     } else {
-        g.player_mut(p).exile.push(c);
+        crate::engine::cast::countered(g, p, c, "mgy")?; // an escaped spell countered is no exile (CR 702.138)
     }
     Ok(true)
 }
@@ -1363,7 +1363,7 @@ pub fn tidebinder_response(g: &mut Game, p: PlayerId, m: PermId) -> Res<bool> {
         );
         let through = crate::engine::cast::cast_unstacked(g, q, c)?;
         if !through || !counter_window(g, q, c, 4.0, vec![])? {
-            g.player_mut(q).gy.push(c);
+            crate::engine::cast::countered(g, q, c, "hand")?;
             return Ok(false);
         }
         let tb = enter(g, q, c, Enter { was_cast: true, ..Enter::default() })?;
@@ -1421,7 +1421,7 @@ pub fn answer_ability(g: &mut Game, q: PlayerId, item: u32) -> Res {
     crate::glog!(g, "    {} flashes in Tishana's Tidebinder: {} is countered", pname(g, q), it.name);
     let through = crate::engine::cast::cast_unstacked(g, q, c)?;
     if !through || !counter_window(g, q, c, 4.0, vec![])? {
-        g.player_mut(q).gy.push(c);
+        crate::engine::cast::countered(g, q, c, "hand")?;
         return Ok(());
     }
     let tb = enter(g, q, c, Enter { was_cast: true, ..Enter::default() })?;

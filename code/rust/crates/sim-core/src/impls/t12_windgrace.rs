@@ -853,7 +853,7 @@ fn mists_defend(
     crate::engine::cast::put_mana_record(g, spent);
     let through = crate::engine::cast::cast_unstacked(g, d, c)?;
     if !through || !counter_window(g, d, c, 4.0, vec![])? {
-        g.player_mut(d).gy.push(c);
+        crate::engine::cast::countered(g, d, c, "hand")?;
         return Ok(());
     }
     g.fog = Some(st);

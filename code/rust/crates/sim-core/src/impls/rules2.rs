@@ -683,7 +683,7 @@ fn cleave_flash(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], _d: Player
     crate::glog!(g, "  {} flashes in Embercleave", pname(g, p));
     let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if !through || !counter_window(g, p, c, 5.0, vec![])? {
-        g.player_mut(p).gy.push(c);
+        crate::engine::cast::countered(g, p, c, "hand")?;
         return Ok(());
     }
     let m = enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
@@ -724,7 +724,7 @@ fn emperor_flash(
     record_cast(g, d, c);
     let through = crate::engine::cast::cast_unstacked(g, d, c)?;
     if !through || !counter_window(g, d, c, 5.0, vec![])? {
-        g.player_mut(d).gy.push(c);
+        crate::engine::cast::countered(g, d, c, "hand")?;
         return Ok(());
     }
     let m = enter(g, d, c, Enter { was_cast: true, ..Enter::default() })?;
@@ -832,7 +832,7 @@ fn evoke_solitude(g: &mut Game, p: PlayerId, c: CardId, x: CardId) -> Res<bool> 
     record_cast(g, p, c);
     let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if !through || !counter_window(g, p, c, 6.0, vec![])? {
-        g.player_mut(p).gy.push(c);
+        crate::engine::cast::countered(g, p, c, "hand")?;
         return Ok(true);
     }
     let m = enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
@@ -865,7 +865,7 @@ pub(crate) fn ragavan_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::glog!(g, "  {} dashes Ragavan", pname(g, p));
     let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if !through || !counter_window(g, p, c, 3.0, vec![])? {
-        g.player_mut(p).gy.push(c);
+        crate::engine::cast::countered(g, p, c, "hand")?;
         return Ok(true);
     }
     let m = enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
@@ -1125,6 +1125,7 @@ fn harmonize_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let mv = crate::engine::cast::mv_for_x_mana(g, c, xx as u32);
     let through = crate::engine::cast::cast_unstacked_as(g, p, c, mv)?;
     if !through || !counter_window(g, p, c, 5.0, vec![])? {
+        // harmonize exiles the card however the spell leaves the stack: it is there already
         return Ok(true);
     }
     super::t3::put_creature(g, p, |g, y| g.db.get(y).cmc as i32 <= xx, true)?;

@@ -2311,13 +2311,14 @@ fn confluence_draw(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.hand.remove(i);
     pay_spell(g, p, c, gn, &pips, false)?;
     let pl = g.player_mut(p);
-    pl.gy.push(c);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c); // the card report counts a card as cast from this set
-    if crate::engine::cast::cast_unstacked(g, p, c)? {
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if through {
         draw(g, p, n as u32, false)?;
     }
+    crate::engine::cast::spent_spell(g, p, c, through)?;
     Ok(true)
 }
 

@@ -636,7 +636,7 @@ pub fn cast_protect(g: &mut Game, p: PlayerId, name: &str, m: PermId, gives: fn(
     crate::glog!(g, "  {} casts {} -> {}", g.player(p).name, name, g.perm(m).name);
     let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     let ok = through && counter_window(g, p, c, 6.0, vec![])?;
-    g.player_mut(p).gy.push(c);
+    crate::engine::cast::spent_spell(g, p, c, ok)?;
     if !ok {
         return Ok(false);
     }

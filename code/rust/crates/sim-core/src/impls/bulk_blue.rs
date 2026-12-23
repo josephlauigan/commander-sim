@@ -570,7 +570,7 @@ fn acrobatics_attack(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], d: Pl
     crate::glog!(g, "  {} casts Amazing Acrobatics: taps blockers", pname(g, p));
     let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if !through || !counter_window(g, p, c, 4.0, vec![])? {
-        g.player_mut(p).gy.push(c);
+        crate::engine::cast::countered(g, p, c, "hand")?;
         return Ok(());
     }
     let mut bs = blockers;
@@ -619,7 +619,7 @@ fn icy_defend(
     crate::glog!(g, "  {} casts Icy Reception: {} gets -5/-0", pname(g, d), g.perm(big).name);
     let through = crate::engine::cast::cast_unstacked(g, d, c)?;
     if !through || !counter_window(g, d, c, 4.0, vec![])? {
-        g.player_mut(d).gy.push(c);
+        crate::engine::cast::countered(g, d, c, "hand")?;
         return Ok(());
     }
     if g.perm(big).on_bf {

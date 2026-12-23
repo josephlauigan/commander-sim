@@ -575,7 +575,24 @@ pub fn cast_unstacked_as(g: &mut Game, p: PlayerId, c: CardId, mv: u32) -> Res<b
     cast_unstacked_with(g, p, c, Ctx { mv: Some(mv), ..Ctx::default() })
 }
 
+/// Card code's spell c (cast by `cast_unstacked` / `counter_window`) was countered: it goes where `countered_to_zone`
+/// says (the graveyard, the command zone, or where the counter the window named sends it). p cast it from `zone`
+/// ("hand"; "gy" for a flashback, which is exiled; "mgy" for an escape).
+pub fn countered(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res {
+    countered_to_zone(g, p, c, zone, &Ctx::default(), g.last_counter)
+}
+
+/// An instant or sorcery c that card code cast from hand leaves the stack: the graveyard if it resolved, else `countered`
+pub fn spent_spell(g: &mut Game, p: PlayerId, c: CardId, resolved: bool) -> Res {
+    if resolved {
+        g.player_mut(p).gy.push(c);
+        return Ok(());
+    }
+    countered(g, p, c, "hand")
+}
+
 fn cast_unstacked_with(g: &mut Game, p: PlayerId, c: CardId, spell: Ctx) -> Res<bool> {
+    g.last_counter = None; // so `countered` reads this spell's counter, not an earlier one's
     let (mana_spent, mana_colored) = take_mana_record(g, p);
     on_cast(g, p, c)?;
     Ok(!countered_as_cast(g, p, c, &Ctx { mana_spent, mana_colored, ..spell }))

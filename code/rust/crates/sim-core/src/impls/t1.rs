@@ -1778,7 +1778,7 @@ fn uro_escape_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.spells_this_turn += 1;
     let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if !through || !counter_window(g, p, c, 6.0, vec![])? {
-        g.player_mut(p).gy.push(c);
+        crate::engine::cast::countered(g, p, c, "hand")?;
         return Ok(true);
     }
     g.uro_escaping = true;

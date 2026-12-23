@@ -112,7 +112,7 @@ pub fn deflecting_swat(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Strin
     let through = engine::cast::cast_unstacked(g, q, c)?;
     crate::glog!(g, "  {} casts {SWAT} at {}", g.player(q).name, cname(g, spell));
     let resolved = through && stack::counter_window(g, q, c, 4.0, vec![])?;
-    g.player_mut(q).gy.push(c);
+    crate::engine::cast::spent_spell(g, q, c, resolved)?;
     if resolved && let Some(it) = g.stack.iter_mut().find(|x| x.id == id && !x.countered) {
         it.ctx.target = Some(new);
         crate::glog!(g, "    {} now targets {}", cname(g, spell), g.perm(new).name);

@@ -1032,10 +1032,11 @@ fn sac_defend(
     }
     crate::glog!(g, "  {} casts Heroic Sacrifice", pname(g, d));
     let through = crate::engine::cast::cast_unstacked(g, d, c)?;
-    if through && counter_window(g, d, c, 4.0, vec![])? {
+    let ok = through && counter_window(g, d, c, 4.0, vec![])?;
+    if ok {
         sac_resolve(g, d, c, &Ctx::default())?;
     }
-    g.player_mut(d).gy.push(c);
+    crate::engine::cast::spent_spell(g, d, c, ok)?;
     Ok(())
 }
 

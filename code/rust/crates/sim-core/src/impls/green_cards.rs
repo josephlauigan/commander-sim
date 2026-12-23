@@ -771,7 +771,7 @@ fn radical_down(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::glog!(g, "  {} casts a face-down creature (disguise)", pname(g, p));
     let through = crate::engine::cast::cast_unstacked_as(g, p, c, 0)?; // face down: mana value 0 (CR 708.4)
     if !through || !counter_window(g, p, c, 3.0, vec![])? {
-        g.player_mut(p).gy.push(c);
+        crate::engine::cast::countered(g, p, c, "hand")?;
         return Ok(true);
     }
     super::galadriel::enter_face_down(g, p, c)?;

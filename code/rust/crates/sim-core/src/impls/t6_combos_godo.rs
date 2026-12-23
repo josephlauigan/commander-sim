@@ -317,7 +317,7 @@ pub(crate) fn cast_copy_spell(g: &mut Game, p: PlayerId, c: CardId, target: Perm
     crate::glog!(g, "  {} casts {} -> {}", g.player(p).name, cname(g, c), nm(g, target));
     let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if g.over || !through || !counter_window(g, p, c, 6.0, vec![])? {
-        g.player_mut(p).gy.push(c);
+        crate::engine::cast::countered(g, p, c, "hand")?;
         return Ok(false);
     }
     if resolve && live(g, target) {
@@ -365,7 +365,7 @@ pub(crate) fn cast_mirror(g: &mut Game, p: PlayerId) -> Res<bool> {
     crate::glog!(g, "  {} casts {} as a copy of Godo", g.player(p).name, cname(g, c));
     let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if g.over || !through || !counter_window(g, p, c, 6.0, vec![])? {
-        g.player_mut(p).gy.push(c);
+        crate::engine::cast::countered(g, p, c, "hand")?;
         return Ok(false);
     }
     enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;

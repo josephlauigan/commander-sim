@@ -467,7 +467,7 @@ pub fn ertai_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
     crate::glog!(g, "    {} flashes in Ertai Resurrected: {} is countered", g.player(q).name, it.name);
     let through = crate::engine::cast::cast_unstacked(g, q, c)?;
     if !through || !counter_window(g, q, c, 4.0, vec![])? {
-        g.player_mut(q).gy.push(c);
+        crate::engine::cast::countered(g, q, c, "hand")?;
         return Ok(true);
     }
     g.last_counter = Some(c);
@@ -531,10 +531,11 @@ pub fn legolas_cast(g: &mut Game, who: PlayerId, c: CardId, t: PermId) -> Res<bo
     remove_card(&mut g.player_mut(who).hand, c);
     crate::glog!(g, "  {} casts {} on {}", g.player(who).name, LEGOLAS, g.perm(t).name);
     let through = crate::engine::cast::cast_unstacked(g, who, c)?;
-    if through && counter_window(g, who, c, 5.0, vec![])? && live(g, t) {
+    let ok = through && counter_window(g, who, c, 5.0, vec![])?;
+    if ok && live(g, t) {
         legolas_effect(g, t);
     }
-    g.player_mut(who).gy.push(c);
+    crate::engine::cast::spent_spell(g, who, c, ok)?;
     Ok(true)
 }
 
@@ -658,7 +659,7 @@ pub fn wan_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let mv = crate::engine::cast::mv_for_x_mana(g, c, x as u32);
     let through = crate::engine::cast::cast_unstacked_as(g, p, c, mv)?;
     if !through || !counter_window(g, p, c, 5.0, vec![])? {
-        g.player_mut(p).gy.push(c);
+        crate::engine::cast::countered(g, p, c, "hand")?;
         return Ok(true);
     }
     enter(g, p, c, Enter { was_cast: true, sick: false, x, ..Enter::default() })?; // `wan_etb` does the rest

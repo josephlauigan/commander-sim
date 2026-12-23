@@ -1729,7 +1729,7 @@ fn purge_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let mv = crate::engine::cast::mv_for_x_mana(g, c, x);
     let through = crate::engine::cast::cast_unstacked_as(g, p, c, mv)?;
     let ok = through && counter_window(g, p, c, 4.0, vec![])?;
-    g.player_mut(p).gy.push(c);
+    crate::engine::cast::spent_spell(g, p, c, ok)?;
     if ok && g.perm(t).on_bf && !untargetable(g, t) {
         let (q, power) = (owner(g, t), epow(g, t));
         apply_removal(g, Some(p), t, "destroy", Some(c))?;

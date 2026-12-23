@@ -2152,7 +2152,7 @@ fn adventure_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !crate::engine::cast::cast_unstacked_as(g, p, c, generic + pips.len() as u32)? {
         let pl = g.player_mut(p);
         pl.hand.retain(|&x| x != c);
-        crate::engine::zones::put_in_gy(g, p, c);
+        crate::engine::cast::countered(g, p, c, "hand")?;
         return Ok(true);
     }
     apply_removal(g, Some(p), t, kind, None)?;
@@ -2694,10 +2694,11 @@ fn ephemerate_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     crate::engine::cast::clear_mana_record(g); // cast without paying
     let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     crate::glog!(g, "  {} casts Ephemerate from exile (rebound) on {}", player_name(g, p), name_of(g, t));
-    if through && !g.over && counter_window(g, p, c, 3.0, vec![])? && on(g, t, p) && blink_worth(g, p, t) > 0.0 {
+    let ok = through && !g.over && counter_window(g, p, c, 3.0, vec![])?;
+    if ok && on(g, t, p) && blink_worth(g, p, t) > 0.0 {
         blink(g, p, t)?;
     }
-    g.player_mut(p).gy.push(c);
+    crate::engine::cast::spent_spell(g, p, c, ok)?;
     Ok(())
 }
 

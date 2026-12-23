@@ -968,11 +968,12 @@ pub fn cast_teferis_protection_then(
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     let through = crate::engine::cast::cast_unstacked(g, q, c)?;
-    g.player_mut(q).exile.push(c);
     pre(g)?;
     if !through || !crate::engine::stack::counter_window(g, q, c, imp, vec![])? {
+        crate::engine::cast::countered(g, q, c, "hand")?;
         return Ok(false);
     }
+    g.player_mut(q).exile.push(c); // it exiles itself only as it resolves
     teferis_protection(g, q);
     g.player_mut(q).stat("protection_used", 1);
     Ok(true)

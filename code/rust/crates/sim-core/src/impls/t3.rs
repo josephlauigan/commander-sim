@@ -469,7 +469,7 @@ fn gravecrawler_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if through && counter_window(g, p, c, 3.0, vec![])? {
         enter(g, p, c, Enter::default())?;
     } else {
-        g.player_mut(p).gy.push(c);
+        crate::engine::cast::countered(g, p, c, "hand")?;
     }
     Ok(true)
 }

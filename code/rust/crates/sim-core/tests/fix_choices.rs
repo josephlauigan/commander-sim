@@ -985,3 +985,21 @@ fn a_spells_importance_reads_no_hidden_card_of_a_combo() {
     hand(&mut g, P, &["Dramatic Reversal"]);
     assert_eq!(cast::spell_imp(&g, P, c, &Ctx::default()).0, before);
 }
+
+// ---------------------------------------------------------------- where a countered spell goes
+
+fn chalice(g: &mut Game, n: i64) {
+    let ch = perm(g, Q, "Chalice of the Void");
+    g.perm_mut(ch).data.set(sim_core::state::DataKey::Charge, sim_core::state::Val::Int(n));
+}
+
+#[test]
+fn a_commander_spell_countered_as_card_code_casts_it_may_go_back_to_the_command_zone() {
+    let mut g = game();
+    chalice(&mut g, 5);
+    set_commander(&mut g, P, "Kinnan, Bonder Prodigy");
+    let c = card(&g, "Kinnan, Bonder Prodigy");
+    g.player_mut(P).set_cmd_zone(c, false);
+    cast::countered(&mut g, P, c, "hand").unwrap();
+    assert!(g.player(P).cmd_zone_of(c) && !g.player(P).gy.contains(&c));
+}

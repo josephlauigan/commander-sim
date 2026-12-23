@@ -794,12 +794,13 @@ pub fn pay_card(g: &mut Game, p: PlayerId, c: CardId, kicked: u32) -> Res<bool> 
     remove_from_hand(g, p, c);
     pay_spell(g, p, c, gn, &pips, false)?;
     let pl = g.player_mut(p);
-    pl.gy.push(c);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {}", g.player(p).name, g.db.get(c).name);
     let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    Ok(through && counter_window(g, p, c, 6.0, vec![])?)
+    let ok = through && counter_window(g, p, c, 6.0, vec![])?;
+    crate::engine::cast::spent_spell(g, p, c, ok)?;
+    Ok(ok)
 }
 
 pub fn remove_from_hand(g: &mut Game, p: PlayerId, c: CardId) {

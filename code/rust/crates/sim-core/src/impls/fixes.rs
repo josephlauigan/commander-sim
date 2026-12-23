@@ -89,7 +89,7 @@ fn aetherize(
     crate::glog!(g, "  {} casts Aetherize", pname(g, d));
     let through = crate::engine::cast::cast_unstacked(g, d, c)?;
     if !through || !counter_window(g, d, c, 5.0, vec![])? {
-        g.player_mut(d).gy.push(c);
+        crate::engine::cast::countered(g, d, c, "hand")?;
         return Ok(());
     }
     for &a in atk.iter() {

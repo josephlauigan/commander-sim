@@ -415,12 +415,11 @@ fn copier_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId, flare: bool, s
     if g.over || !g.player(p).alive {
         return Ok(());
     }
-    if through && counter_window(g, p, c, 3.0, vec![])? {
+    let ok = through && counter_window(g, p, c, 3.0, vec![])?;
+    if ok {
         copy_spell(g, p, spell, ctx.as_ref(), false)?;
-        g.player_mut(p).gy.push(c);
-    } else {
-        g.player_mut(p).gy.push(c);
     }
+    crate::engine::cast::spent_spell(g, p, c, ok)?;
     check_state(g)
 }
 

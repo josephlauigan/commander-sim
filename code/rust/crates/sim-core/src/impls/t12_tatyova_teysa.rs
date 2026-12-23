@@ -162,7 +162,7 @@ fn footsteps_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::glog!(g, "  {} casts Fertile Footsteps (the adventure of Beanstalk Giant)", pname(g, p));
     let through = crate::engine::cast::cast_unstacked_as(g, p, c, 3)?; // Fertile Footsteps: {2}{G}
     if !through || !counter_window(g, p, c, 1.5, vec![])? {
-        g.player_mut(p).gy.push(c);
+        crate::engine::cast::countered(g, p, c, "hand")?;
         return Ok(true);
     }
     land_ramp(g, p, 1, false)?;
@@ -510,7 +510,7 @@ fn indebted_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::glog!(g, "  {} bestows Indebted Spirit on {}", pname(g, p), g.perm(host).name);
     let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if !through || !counter_window(g, p, c, 2.0, vec![])? {
-        g.player_mut(p).gy.push(c);
+        crate::engine::cast::countered(g, p, c, "hand")?;
         return Ok(true);
     }
     if !live(g, host) {
