@@ -22,7 +22,9 @@ pub fn perform(g: &mut Game, p: PlayerId, a: &Action) -> Res<bool> {
         Action::Crackle { card, x } => crackle(g, p, *card, *x),
         Action::Clue => clue(g, p),
         Action::Plan { f, arg } => f(g, p, *arg),
-        Action::Ability { src, f, arg } => f(g, *src, p, *arg),
+        Action::Ability { src, f, arg } => {
+            crate::impls::noncombat_damage::dealing(g, Some(*src), |g| f(g, *src, p, *arg))
+        }
         Action::Dsl { src, idx } => crate::dsl::activate(g, p, *src, *idx),
         Action::Loyalty { src, idx } => crate::dsl::use_loyalty(g, p, *src, *idx),
         Action::Equip { src, target, n } => crate::dsl::equip(g, p, *src, *target, *n),

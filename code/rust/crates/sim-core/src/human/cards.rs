@@ -1678,12 +1678,17 @@ fn hand_ways(name: &str) -> Option<Vec<(&'static str, HandFn)>> {
 
 /// `c.name in cards.HAND`: a hand card whose casting card code handles
 pub fn hand_override(g: &Game, c: CardId) -> bool {
-    hand_ways(&g.db.get(c).name).is_some() || super::alt::hand_hook(g, c)
+    crate::impls::vivi_cards::has_person_hand(g, c)
+        || hand_ways(&g.db.get(c).name).is_some()
+        || super::alt::hand_hook(g, c)
 }
 
 /// cards.cast_from_hand: a card of yours whose casting the card code keeps for the AI: pick how (when there's a
 /// choice), then cast it
 pub fn cast_from_hand(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
+    if let Some(why) = crate::impls::vivi_cards::person_hand(g, p, c)? {
+        return Ok(why);
+    }
     if hand_ways(&cname(g, c)).is_none() {
         return cast_or_alt(g, p, c);
     }

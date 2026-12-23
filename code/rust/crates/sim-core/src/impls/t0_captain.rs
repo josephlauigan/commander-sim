@@ -548,7 +548,7 @@ fn hawkeye_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         hawk_mark(g, t);
         apply_removal(g, Some(p), t, "dmg1", None)?;
     } else if let Some(&q) = g.opps(p).collect::<Vec<_>>().iter().min_by_key(|&&q| g.player(q).life) {
-        lose_life(g, q, 1, Some(p), "ping", None)?;
+        lose_life(g, q, 1, Some(p), "ping", Some(true))?; // "deals 1 damage"
     }
     Ok(true)
 }

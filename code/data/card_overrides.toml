@@ -1081,7 +1081,7 @@ types = "E"
 tags = "aura"
 dsl = []
 status = "Full"
-note = "whenever the enchanted creature deals damage to an opponent you draw (combat damage, and Y'shtola's trigger: one card for each opponent it hits); the AI puts it on Y'shtola"
+note = "whenever the enchanted creature deals damage to an opponent, combat or noncombat, you may draw; any creature can be enchanted (the AI picks Y'shtola, else Vivi, else a good attacker)"
 
 ["Cursed Totem"]
 types = "A"
@@ -11071,3 +11071,24 @@ paths_ok = "compiled: the draw ability text; card code: the land_etb slot is Cit
 
 ["Thundering Falls"]
 paths_ok = "compiled: enters tapped and surveil 1; card code: the land_etb slot is City of Traitors' check, set on every land"
+
+["Ophidian Eye"]
+status = "Full"
+note = "flash; Curiosity's trigger (combat or noncombat damage to an opponent, may draw)"
+
+["Tandem Lookout"]
+status = "Full"
+note = "soulbond (a person chooses the partner or none); each paired creature draws when it deals damage to an opponent (mandatory)"
+
+["Niv-Mizzet, Visionary"]
+paths_ok = "compiled: no maximum hand size; card code: the noncombat damage draw"
+status = "Full"
+note = "flying, no maximum hand size; draws that many when a source you control deals noncombat damage to an opponent (mandatory)"
+
+["Thor, Guardian of Midgard"]
+status = "Full"
+note = "flying; may exile that many cards on your noncombat damage to an opponent, playable this turn"
+
+["Virtue of Courage // Embereth Blaze"]
+status = "Approximate"
+note = "Virtue's exile trigger and Embereth Blaze work for the AI and a person; open: Blaze counts as a noncreature spell but not as an instant (instant/sorcery cast triggers and counters miss it)"

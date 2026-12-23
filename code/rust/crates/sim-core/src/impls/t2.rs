@@ -190,7 +190,9 @@ fn any_target_pick_in(g: &Game, p: PlayerId, n: i32, strict: bool, ok: &dyn Fn(T
 pub fn any_target_apply_ai(g: &mut Game, p: PlayerId, ch: &TrigChoice, n: i32, src: Option<PermId>) -> Res<i32> {
     Ok(match ch.slot(0).next() {
         Some(Tgt::Perm(b)) => crate::engine::life::removal_damage(g, p, src, b, n, None)?,
-        Some(Tgt::Player(q)) => crate::engine::life::lose_life_dealt(g, q, n, Some(p), "triggers", None)?,
+        Some(Tgt::Player(q)) => crate::impls::noncombat_damage::dealing_from(g, src, |g| {
+            crate::engine::life::lose_life_dealt(g, q, n, Some(p), "triggers", None)
+        })?,
         _ => 0,
     })
 }
@@ -829,7 +831,7 @@ fn moc(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: PlayerId, assign:
             return Ok(());
         }
         let n = g.player(d).life - 1;
-        lose_life(g, d, n, Some(p), "triggers", None)?;
+        lose_life(g, d, n, Some(p), "triggers", Some(false))?; // "life total becomes 1": not damage
         let pw = epow(g, src);
         eot(g, src, -pw, 0);
     }

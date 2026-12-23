@@ -1012,7 +1012,7 @@ fn deathrite(g: &mut Game, p: PlayerId, m: PermId, pip: &str, spells: bool) -> R
         }
         if spells {
             for o in opponents(g, p) {
-                crate::engine::life::lose_life(g, o, 2, Some(p), "triggers", None)?;
+                crate::engine::life::lose_life(g, o, 2, Some(p), "triggers", Some(false))?; // life loss
             }
             Ok(())
         } else {

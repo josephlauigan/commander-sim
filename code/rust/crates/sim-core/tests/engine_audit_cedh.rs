@@ -1044,7 +1044,6 @@ fn sink_into_stupor_can_be_played_as_its_land_face() {
 }
 
 #[test]
-#[ignore = "engine audit: curiosity triggers on noncombat damage from enchanted creature, open"]
 fn curiosity_triggers_on_noncombat_damage_from_enchanted_creature() {
     let mut g = game();
     let source = perm(&mut g, P, "Orcish Bowmasters");

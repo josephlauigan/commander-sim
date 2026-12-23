@@ -76,6 +76,7 @@ pub mod model_gaps_a4; // --- model-gaps-a4: five pool creatures' activated abil
 pub mod mycosynth_golem;
 pub mod near_death; // --- tymna_thrasios: Near-Death Experience, Necropotence on the stack (scaffold)
 pub mod newcards_b;
+pub mod noncombat_damage; // --- vivi: the damage-to-a-player event and its sources
 pub mod opp_discard; // --- gix (2026-12-03): Hypnotic Specter, Aclazotz // Temple of the Dead
 pub mod partials;
 pub mod power_artifact; // --- power-artifact (2026-11-29): Power Artifact as an Aura with a cast-time target
@@ -161,6 +162,7 @@ pub mod trostani_panther; // --- trostani (2026-11-28): Black Panther, Wakandan 
 pub mod tymna_cards;
 pub mod tymna_lines; // --- tymna_thrasios: the options-filter dispatcher of the four cards
 pub mod tymna_partners;
+pub mod vivi_cards; // --- vivi: the Vivi Ornitier benchmark list's cards
 pub mod vondam_elspeth; // --- yoshimaru: Syr Vondam, Sunstar Exemplar (and, with the emblem and the walker, Elspeth, Knight-Errant)
 pub mod yoshimaru_cards; // --- yoshimaru (2026-11-15): cards of the Yoshimaru/Tymna deck, modelled before it is registered
 pub mod yoshimaru_p6; // --- yoshimaru P6: Sunpearl Kirin
@@ -315,6 +317,7 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     mikaeus_recursion::register(&mut r, db)?; // --- mikaeus: Recurring Nightmare, Feign Death
     thrax_spells::register(&mut r, db)?; // --- thraximundar: Exhume, Cornered by Black Mages, Impulse, Phyrexian Metamorph
     colourless::register(&mut r, db)?; // --- E3a: Forsaken Monument
+    vivi_cards::register(&mut r, db)?; // --- vivi: the Vivi Ornitier benchmark list's cards
     intervening_if::register(&mut r, db)?; // --- PR4: last, so every hook it marks exists
     push_choice::register(&mut r, db)?; // --- T-tgt: after every hook it marks exists
     Ok(r)

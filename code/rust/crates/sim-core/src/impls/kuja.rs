@@ -95,9 +95,12 @@ pub fn wizard_pings(g: &mut Game, p: PlayerId) -> Res {
             continue;
         }
         let dmg = flare_star(g, Some(m));
-        for q in g.opps(p).collect::<Vec<_>>() {
-            lose_life(g, q, dmg, Some(p), "burn", None)?;
-        }
+        crate::impls::noncombat_damage::dealing(g, Some(m), |g| {
+            for q in g.opps(p).collect::<Vec<_>>() {
+                lose_life(g, q, dmg, Some(p), "burn", None)?;
+            }
+            Ok(())
+        })?;
     }
     Ok(())
 }

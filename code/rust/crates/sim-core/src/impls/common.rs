@@ -129,6 +129,15 @@ pub enum Host {
     Artifact,
 }
 
+impl Host {
+    pub fn noun(self) -> &'static str {
+        match self {
+            Host::Creature => "creature",
+            Host::Artifact => "artifact",
+        }
+    }
+}
+
 /// An Aura's static effects (Python's `AURA[name]` dict).
 #[derive(Debug, Clone, Copy)]
 pub struct AuraSpec {
@@ -158,6 +167,9 @@ pub struct AuraSpec {
     pub host_exiled: bool,
     /// what it enchants: `Creature` for every Aura but Power Artifact
     pub host: Host,
+    /// the AI's host for a `cast_target` Aura, from the legal ones it controls (None: `power_artifact::best_host` as it
+    /// is cast, `own_host` when it is put onto the battlefield)
+    pub cast_pick: Option<fn(&Game, PlayerId, &[PermId]) -> Option<PermId>>,
     /// its host is a target chosen as the spell is cast (CR 303.4a, 601.2c): checked again as the spell resolves, and the
     /// spell fizzles (never enters) when the target is gone. False: the host is picked as the Aura enters (every Aura but
     /// Power Artifact)
@@ -182,6 +194,7 @@ pub const AURA: AuraSpec = AuraSpec {
     host_exiled: false,
     host: Host::Creature,
     cast_target: false,
+    cast_pick: None,
 };
 
 /// common.aura: register an Aura (its static effects, and the enter hook that attaches it)
@@ -249,7 +262,10 @@ pub fn cast_target_legal(g: &Game, caster: PlayerId, c: CardId, spec: &AuraSpec,
 /// game state: the Aura permanent does not exist yet)
 pub fn ai_cast_host(g: &Game, p: PlayerId, c: CardId, spec: &AuraSpec) -> Option<PermId> {
     let cands: Vec<PermId> = cast_hosts(g, p, c, spec).into_iter().filter(|&m| g.perm(m).owner == p).collect();
-    crate::impls::power_artifact::best_host(g, &cands)
+    match spec.cast_pick {
+        Some(f) => f(g, p, &cands),
+        None => crate::impls::power_artifact::best_host(g, &cands),
+    }
 }
 
 /// the flagged-Aura spec of card c, if its host is a target chosen as it is cast
@@ -294,7 +310,7 @@ pub fn human_aura_host(g: &Game, p: PlayerId, spec: &AuraSpec, a: PermId) -> Res
     if cands.is_empty() {
         return Ok(None);
     }
-    let noun = if spec.host == Host::Artifact { "artifact" } else { "creature" };
+    let noun = spec.host.noun();
     cards::pick_perm(
         g,
         p,
@@ -369,6 +385,11 @@ fn aura_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         } else if human {
             // put onto the battlefield with no host named: the person picks one (nothing is targeted)
             human_aura_host(g, owner(g, src), spec, src)?
+        } else if let Some(f) = spec.cast_pick {
+            let p = owner(g, src);
+            let mine: Vec<PermId> =
+                g.player(p).perms.iter().copied().filter(|&h| g.is_creature(h) && legal(g, h)).collect();
+            f(g, p, &mine)
         } else {
             own_host(g, owner(g, src), spec, Some(src))
         };

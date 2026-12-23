@@ -38,6 +38,7 @@ pub enum Event {
     Cost,
     CreatureToGy,
     Crew,
+    DamageOpp,
     Defend,
     Dies,
     Discard,
@@ -111,7 +112,7 @@ pub enum Event {
     Upkeep,
 }
 
-pub const EVENTS: [(Event, &str); 86] = [
+pub const EVENTS: [(Event, &str); 87] = [
     (Event::Attack, "attack"),
     (Event::AttackCap, "attack_cap"),
     (Event::AttackTax, "attack_tax"),
@@ -127,6 +128,7 @@ pub const EVENTS: [(Event, &str); 86] = [
     (Event::Cost, "cost"),
     (Event::CreatureToGy, "creature_to_gy"),
     (Event::Crew, "crew"),
+    (Event::DamageOpp, "damage_opp"),
     (Event::Defend, "defend"),
     (Event::Dies, "dies"),
     (Event::Discard, "discard"),
@@ -201,7 +203,7 @@ pub const EVENTS: [(Event, &str); 86] = [
 ];
 
 /// Python's `engine.TRIGGER_EVENTS`
-pub const TRIGGER_EVENTS: [Event; 28] = [
+pub const TRIGGER_EVENTS: [Event; 29] = [
     Event::Attack,
     Event::Blocks,
     Event::CardsToGy,
@@ -210,6 +212,7 @@ pub const TRIGGER_EVENTS: [Event; 28] = [
     Event::CombatStart,
     Event::Copycast,
     Event::CreatureToGy,
+    Event::DamageOpp,
     Event::Dies,
     Event::Discard,
     Event::DiscardBatch,
@@ -269,6 +272,23 @@ pub type AttackFn = fn(&mut Game, Src, PlayerId, &[PermId], PlayerId) -> Res<Vec
 pub type AttackCountsFn = fn(&Game, Src, PlayerId, PermId) -> bool;
 /// tokens_enter(g, src, p, toks): these tokens entered under p's control (Plumecreed Mentor; run at once)
 pub type TokensFn = fn(&mut Game, Src, PlayerId, &[PermId]) -> Res;
+/// noncombat damage dealt to one player (`impls::noncombat_damage`)
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Damage {
+    /// who controls the source of the damage
+    pub actor: Option<PlayerId>,
+    /// the permanent that dealt it (None: a spell)
+    pub source: Option<PermId>,
+    pub d: PlayerId,
+    pub n: i32,
+}
+/// A "deals noncombat damage to an opponent" ability: `sees` is its trigger condition, read as the damage is dealt;
+/// `run` is the triggered ability.
+#[derive(Debug, Clone, Copy)]
+pub struct DamageWatch {
+    pub sees: fn(&Game, Src, &Damage) -> bool,
+    pub run: fn(&mut Game, Src, Damage) -> Res,
+}
 /// combat_damage(g, src, p, a, d, dmg): attacker a dealt dmg combat damage to player d
 pub type CombatDamageFn = fn(&mut Game, Src, PlayerId, PermId, PlayerId, i32) -> Res;
 /// options(g, src, p, post): activated abilities the AI may use (post: None at the end-of-turn window)
@@ -428,7 +448,7 @@ pub enum SlotClass {
 /// Every `CardImpl` slot's class, in field order: the one place a slot is classed. `at_once` is not a slot (it marks
 /// how other slots run). `options` / `gy_options` / `hand_options` / `land_options` build the plays the AI may pick;
 /// `prio`, `spell_imp` and `pval` are numbers it ranks by.
-pub const SLOT_CLASS: [(&str, SlotClass); 107] = [
+pub const SLOT_CLASS: [(&str, SlotClass); 108] = [
     ("etb", SlotClass::Rule),
     ("enter_copy", SlotClass::Rule),
     ("leaves", SlotClass::Rule),
@@ -445,6 +465,7 @@ pub const SLOT_CLASS: [(&str, SlotClass); 107] = [
     ("attack", SlotClass::Rule),
     ("attack_counts", SlotClass::Rule),
     ("combat_damage", SlotClass::Rule),
+    ("damage_opp", SlotClass::Rule),
     ("options", SlotClass::Ai),
     ("alt_cost", SlotClass::Rule),
     ("cost", SlotClass::Rule),
@@ -569,6 +590,7 @@ pub struct CardImpl {
     /// card that leaves it empty gets every declared attacker, read at resolution as before
     pub attack_counts: Option<AttackCountsFn>,
     pub combat_damage: Option<CombatDamageFn>,
+    pub damage_opp: Option<DamageWatch>,
     pub options: Option<OptionsFn>,
     /// the card's alternative cost for a spell cast from hand (engine/altcost.rs): Daze, pitch spells
     pub alt_cost: Option<AltCost>,
@@ -745,7 +767,7 @@ pub struct CardImpl {
 impl CardImpl {
     /// Every slot by name, and whether it is filled. Destructuring the struct makes a new field a compile error here
     /// until it is listed, and the test `every_slot_has_a_class` then needs its class in `SLOT_CLASS`.
-    pub fn slot_fill(&self) -> [(&'static str, bool); 107] {
+    pub fn slot_fill(&self) -> [(&'static str, bool); 108] {
         let CardImpl {
             etb,
             enter_copy,
@@ -763,6 +785,7 @@ impl CardImpl {
             attack,
             attack_counts,
             combat_damage,
+            damage_opp,
             options,
             alt_cost,
             cost,
@@ -880,6 +903,7 @@ impl CardImpl {
             ("attack", attack.is_some()),
             ("attack_counts", attack_counts.is_some()),
             ("combat_damage", combat_damage.is_some()),
+            ("damage_opp", damage_opp.is_some()),
             ("options", options.is_some()),
             ("alt_cost", alt_cost.is_some()),
             ("cost", cost.is_some()),
@@ -1087,6 +1111,7 @@ impl CardImpl {
             Event::Cast => self.cast.is_some(),
             Event::Attack => self.attack.is_some(),
             Event::CombatDamage => self.combat_damage.is_some(),
+            Event::DamageOpp => self.damage_opp.is_some(),
             Event::Options => self.options.is_some(),
             Event::Cost => self.cost.is_some(),
             Event::CanCast => self.can_cast.is_some(),
@@ -1279,6 +1304,7 @@ pub enum Call {
         d: PlayerId,
         dmg: i32,
     },
+    DamageOpp(Damage),
     /// copycast: p cast a copy whose effect is the card code's number `effect`
     Copycast {
         p: PlayerId,

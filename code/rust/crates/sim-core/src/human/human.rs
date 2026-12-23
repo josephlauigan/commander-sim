@@ -951,7 +951,7 @@ fn use_perm(g: &mut Game, p: PlayerId, m: PermId) -> Res<Option<String>> {
             stack::equip_ability(g, p, m, t)?;
             Ok(None)
         }
-        AbilityKind::Extra(f) => f(g, p, m),
+        AbilityKind::Extra(f) => crate::impls::noncombat_damage::dealing(g, Some(m), |g| f(g, p, m)),
         AbilityKind::Hook(a) => {
             if !crate::ai::act::perform(g, p, &a)? {
                 return Ok(Some(format!("{label}: that can't be done right now.")));
@@ -1096,7 +1096,15 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
                 }
                 let k = if ws.len() > 1 {
                     let labels: Vec<String> = ws.iter().map(|w| engine::gycast::label(g, w)).collect();
-                    pick!(choices::choose(g, p, "choose", &format!("Cast {cname} from your graveyard how?"), &labels, Some("cancel"), None)?)
+                    pick!(choices::choose(
+                        g,
+                        p,
+                        "choose",
+                        &format!("Cast {cname} from your graveyard how?"),
+                        &labels,
+                        Some("cancel"),
+                        None
+                    )?)
                 } else {
                     0
                 };
@@ -1191,7 +1199,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         // an Aura whose host is a target (Power Artifact): chosen before the spell is paid for; backing out leaves the
         // card and the mana as they were
         if crate::impls::common::cast_hosts(g, p, c, spec).is_empty() {
-            return Ok(Some(format!("{cname} has no artifact to enchant right now.")));
+            return Ok(Some(format!("{cname} has no {} to enchant right now.", spec.host.noun())));
         }
         ctx.target = Some(pick!(choices::aura_cast_target(g, p, c, spec, true)?));
     }

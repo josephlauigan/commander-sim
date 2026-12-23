@@ -386,7 +386,9 @@ fn trisk_kill_player(g: &mut Game, p: PlayerId, q: PlayerId) -> Res {
             break;
         }
         let before = g.player(q).life;
-        life::lose_life(g, q, free, Some(p), "triggers", None)?;
+        crate::impls::noncombat_damage::dealing(g, Some(t), |g| {
+            life::lose_life(g, q, free, Some(p), "triggers", None)
+        })?;
         zones::die(g, t, "destroy")?; // the rest of the pings hit Triskelion; undying brings it back
         life::check_state(g)?;
         trips += 1;
@@ -411,8 +413,9 @@ fn trisk_kill_player(g: &mut Game, p: PlayerId, q: PlayerId) -> Res {
 }
 
 // ------------------------------------------------------------------ Niv-Mizzet's standing ping target
-fn is_niv(g: &Game, m: PermId) -> bool {
-    card_name(g, m).starts_with("Niv-Mizzet")
+pub(crate) fn is_niv(g: &Game, m: PermId) -> bool {
+    let n = card_name(g, m);
+    n.starts_with("Niv-Mizzet") && n != "Niv-Mizzet, Visionary" // Visionary pings nothing
 }
 
 /// where Niv-Mizzet m's pings go this turn by the person's standing choice

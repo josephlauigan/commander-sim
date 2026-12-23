@@ -321,7 +321,7 @@ fn saga_final(g: &mut Game, p: PlayerId, saga: PermId) -> Res {
         }
         if x > 0 && trigger_window(g, p, Some(n), "each opponent loses X life, you gain X", Some(5.0))? {
             for q in g.opps(p).collect::<Vec<_>>() {
-                lose_life(g, q, x, Some(p), "triggers", None)?;
+                lose_life(g, q, x, Some(p), "triggers", Some(false))?; // "loses X life": not damage
             }
             gain(g, p, x)?;
         }

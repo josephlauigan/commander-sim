@@ -6,6 +6,7 @@ use crate::engine::values::chasm;
 use crate::flow::Res;
 use crate::hooks::{Call, Event};
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::impls::noncombat_damage;
 use crate::state::{DataKey, Game};
 use crate::sym::{Sym, intern};
 
@@ -63,9 +64,20 @@ pub fn lose_life_dealt(
         n = crate::impls::t3_aurelia::gisela_scale(g, p, n); // Gisela, Blade of Goldnight (combat.rs scales combat damage)
     }
     let dealt_n = n; // the damage dealt: Bloodletter's doubling below is of the life lost
+    let noncombat = damage && kind != "combat"; // raises `Event::DamageOpp` when it reaches p
+    let infect = noncombat && noncombat_damage::infects(g);
     if locked {
         // the life total can't change: nothing is lost, but damage that is not prevented was dealt
-        return Ok(if damage && !prevents_damage(g, p, src) { dealt_n } else { 0 });
+        if !damage || prevents_damage(g, p, src) {
+            return Ok(0);
+        }
+        if infect {
+            noncombat_damage::infect(g, src, p, dealt_n);
+        }
+        if noncombat {
+            noncombat_damage::dealt(g, src, p, dealt_n)?;
+        }
+        return Ok(dealt_n);
     }
     n = crate::impls::t45_edgar::bloodletter(g, p, n); // --- Tiers 4/5 (edgar): Bloodletter of Aclazotz
     if damage && prevents_damage(g, p, src) {
@@ -78,13 +90,25 @@ pub fn lose_life_dealt(
         crate::impls::t12_lightpaws::pariah_finish(g)?; // --- Tiers 1/2 (lightpaws): Pariah
         return Ok(dealt);
     }
+    if infect {
+        noncombat_damage::infect(g, src, p, dealt_n); // poison counters instead of life loss
+        noncombat_damage::dealt(g, src, p, dealt_n)?;
+        check_state(g)?;
+        return Ok(dealt);
+    }
     if damage && crate::impls::alela::serra_floor(g, p, &mut n) {
+        if noncombat {
+            noncombat_damage::dealt(g, src, p, dealt_n)?;
+        }
         return Ok(dealt); // Serra the Benevolent's emblem left nothing to lose
     }
     if damage && kind != "combat" {
         g.player_mut(p).nc_dmg_this = true;
     }
     if damage && crate::impls::tymna_cards::unlife_infect(g, p, n) {
+        if noncombat {
+            noncombat_damage::dealt(g, src, p, dealt_n)?;
+        }
         return Ok(dealt); // Phyrexian Unlife at 0 or less life: the damage is dealt as poison counters
     }
     // --- card-models-3: Angel's Grace: damage that would reduce p's life total to less than 1 reduces it to 1
@@ -122,6 +146,9 @@ pub fn lose_life_dealt(
         && let Some(s) = src.filter(|&s| s != p)
     {
         crate::impls::t45_miirym::champion_hit(g, s, n)?;
+    }
+    if noncombat {
+        noncombat_damage::dealt(g, src, p, dealt_n)?;
     }
     Ok(dealt)
 }

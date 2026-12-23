@@ -316,7 +316,9 @@ fn yuriko(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i3
     pl.seen.insert(c);
     let cmc = g.db.get(c).cmc as i32;
     if cmc != 0 {
-        each_opp_loses(g, p, cmc)?;
+        for q in opps(g, p) {
+            lose_life(g, q, cmc, Some(p), "triggers", Some(false))?; // "loses life": not damage
+        }
     }
     crate::glog!(g, "    Yuriko reveals {}: each opponent loses {}", name(g, c), cmc);
     Ok(())

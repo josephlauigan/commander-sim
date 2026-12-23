@@ -976,6 +976,7 @@ pub fn no_max_hand(g: &Game, p: PlayerId) -> bool {
         || g.player(p).lands.iter().any(|&l| g.db.get(g.perm(l).card()).tag(Tag::Nomax))
         || g.player(p).nomax_turn == Some(g.player(p).turns)
         || g.player(p).t0s.nomax
+        || crate::dsl::statics(g, "no_max_hand").any(|(q, m, ..)| q == p && !g.perm(m).neutered)
 }
 
 /// The Fire Crystal's token copies ("sacrifice it at the beginning of the next end step", `DataKey::CopySac`) that this end

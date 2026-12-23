@@ -586,7 +586,7 @@ pub fn deal_damage_by(g: &mut Game, p: PlayerId, n: i32, source: &str, kind: &st
 /// `src` is the source of the damage: if it has lifelink, its controller gains what it dealt.
 pub fn deal_damage_from(g: &mut Game, p: PlayerId, n: i32, source: &str, kind: &str, src: Option<PermId>) -> Res {
     let by = by(g, src);
-    let Some(s) = src.filter(|&s| g.perm(s).cd.is_some_and(|c| g.db.get(c).name.starts_with("Niv-Mizzet"))) else {
+    let Some(s) = src.filter(|&s| g.perm(s).cd.is_some() && super::combos::is_niv(g, s)) else {
         return deal_damage_by(g, p, n, source, kind, by);
     };
     if n <= 0 {
@@ -629,7 +629,9 @@ pub fn apply_damage_by(g: &mut Game, p: PlayerId, t: Target, n: i32, source: &st
     let src = by.map(|b| b.0);
     let m = match t {
         Target::Player(q) => {
-            let dealt = engine::life::lose_life_dealt(g, q, n, Some(p), intern(kind), None)?;
+            let dealt = crate::impls::noncombat_damage::dealing_from(g, src, |g| {
+                engine::life::lose_life_dealt(g, q, n, Some(p), intern(kind), None)
+            })?;
             if let Some((s, ll)) = by {
                 engine::life::lifelink(g, s, ll, dealt)?;
             }
@@ -904,7 +906,7 @@ pub fn aura_cast_target(
         return Ok(None);
     }
     let labels: Vec<String> = hosts.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
-    let pr = format!("{}: enchant which artifact?", g.db.get(c).name);
+    let pr = format!("{}: enchant which {}?", g.db.get(c).name, spec.host.noun());
     Ok(choose(g, p, "target", &pr, &labels, cancel.then_some("cancel"), None)?.map(|k| hosts[k]))
 }
 
@@ -923,7 +925,7 @@ pub fn aura_copy_target(
     }
     let labels: Vec<String> = hosts.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
     let cancel = kept.map(|k| format!("keep the same target ({})", legal::describe_target(g, p, Target::Perm(k))));
-    let pr = format!("The copy of {}: enchant which artifact?", g.db.get(c).name);
+    let pr = format!("The copy of {}: enchant which {}?", g.db.get(c).name, spec.host.noun());
     Ok(match choose(g, p, "target", &pr, &labels, cancel.as_deref(), None)? {
         Some(k) => Some(hosts[k]),
         None => kept,

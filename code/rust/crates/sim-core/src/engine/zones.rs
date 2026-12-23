@@ -186,17 +186,21 @@ fn draw_cards(g: &mut Game, p: PlayerId, n: u32, step: bool, reveal: &mut Option
                         amass(g, q, 1)?;
                         if human {
                             // practice mode: each Bowmasters, your target
-                            crate::human::choices::deal_damage_from(
-                                g,
-                                q,
-                                1,
-                                "Orcish Bowmasters",
-                                "triggers",
-                                Some(bm),
-                            )?;
+                            crate::impls::noncombat_damage::dealing(g, Some(bm), |g| {
+                                crate::human::choices::deal_damage_from(
+                                    g,
+                                    q,
+                                    1,
+                                    "Orcish Bowmasters",
+                                    "triggers",
+                                    Some(bm),
+                                )
+                            })?;
                         } else {
                             let ll = crate::engine::life::has_lifelink(g, bm);
-                            let dealt = crate::engine::life::lose_life_dealt(g, p, 1, Some(q), "triggers", None)?;
+                            let dealt = crate::impls::noncombat_damage::dealing(g, Some(bm), |g| {
+                                crate::engine::life::lose_life_dealt(g, p, 1, Some(q), "triggers", None)
+                            })?;
                             crate::engine::life::lifelink(g, bm, ll, dealt)?;
                         }
                     }
@@ -2392,7 +2396,9 @@ fn bowmasters_apply(g: &mut Game, p: PlayerId, m: PermId, ch: &crate::engine::ch
             }
         }
         Tgt::Player(q) => {
-            dealt = crate::engine::life::lose_life_dealt(g, q, 1, Some(p), "triggers", None)?;
+            dealt = crate::impls::noncombat_damage::dealing(g, Some(m), |g| {
+                crate::engine::life::lose_life_dealt(g, q, 1, Some(p), "triggers", None)
+            })?;
         }
         _ => {}
     }

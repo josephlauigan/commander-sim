@@ -353,7 +353,7 @@ fn apprentice_drain(g: &mut Game, src: Src) -> Res {
     let o = owner(g, src);
     if trigger_window(g, o, Some(src), "each opponent loses 1 life", None)? {
         for q in g.opps(o).collect::<Vec<_>>() {
-            lose_life(g, q, 1, Some(o), "triggers", None)?;
+            lose_life(g, q, 1, Some(o), "triggers", Some(false))?; // "loses 1 life": not damage
         }
     }
     Ok(())

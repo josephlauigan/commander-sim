@@ -1529,6 +1529,8 @@ pub struct Game {
     pub trig_current: Option<u32>,
     /// the source and controller of the hook trigger being probed or resolved (`hooks::trigger_controller`)
     pub trig_ctl: Option<(PermId, PlayerId)>,
+    /// the source of the damage being dealt (`impls::noncombat_damage`)
+    pub dmg: crate::impls::noncombat_damage::DamageState,
     /// the abilities of the multi-ability hook being resolved that it may run (0 = all): `Trigger::abs`, set by
     /// `stack::call` (`stack::trigger_ability_window`)
     pub trig_abs: u8,
@@ -1813,6 +1815,7 @@ impl Game {
             trig_probe: false,
             trig_current: None,
             trig_ctl: None,
+            dmg: Default::default(),
             trig_abs: 0,
             probe_wins: vec![],
             force_stack_path: false,

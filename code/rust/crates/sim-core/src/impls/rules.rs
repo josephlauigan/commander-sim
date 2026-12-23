@@ -1635,7 +1635,7 @@ fn quandary(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res {
         {
             return crate::human::choices::discard(g, caster, 1, "Painful Quandary: discard a card");
         }
-        return lose_life(g, caster, 5, Some(o), "triggers", None);
+        return lose_life(g, caster, 5, Some(o), "triggers", Some(false)); // life loss
     }
     let junk: Vec<CardId> =
         g.player(caster).hand.iter().copied().filter(|&x| card_worth(g, caster, x, false) < 30.0).collect();
@@ -1646,7 +1646,7 @@ fn quandary(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res {
     } else if !g.player(caster).hand.is_empty() && life <= 10 {
         discard_worst(g, caster, 1)
     } else {
-        lose_life(g, caster, 5, Some(o), "triggers", None)
+        lose_life(g, caster, 5, Some(o), "triggers", Some(false))
     }
 }
 

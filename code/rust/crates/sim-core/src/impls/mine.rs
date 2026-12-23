@@ -3335,7 +3335,7 @@ fn palantir(g: &mut Game, src: Src, p: PlayerId) -> Res {
         mill(g, o, x as usize)?;
         crate::glog!(g, "    Palantír: {} mills {k}; {} loses {loss}", g.player(o).name, g.player(q).name);
         if loss != 0 {
-            lose_life(g, q, loss, Some(o), "triggers", None)?;
+            lose_life(g, q, loss, Some(o), "triggers", Some(false))?; // "loses life": not damage
         }
         check_state(g)?;
     }

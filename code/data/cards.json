@@ -97369,9 +97369,7 @@
    "identity": "RU",
    "game_changer": false,
    "source": "scryfall+dsl",
-   "unparsed": [
-    "Whenever a source you control deals noncombat damage to an opponent, you draw that many cards."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 6,
     "land": false,
@@ -99726,10 +99724,7 @@
    "identity": "U",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "Enchant creature",
-    "Whenever enchanted creature deals damage to an opponent, you may draw a card."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 3,
     "land": false,
@@ -140689,10 +140684,7 @@
    "identity": "U",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "Soulbond",
-    "As long as ~ is paired with another creature, each of those creatures has \"Whenever ~ deals damage to an opponent, draw a card.\""
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 3,
     "land": false,
@@ -146049,9 +146041,7 @@
    "identity": "R",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "Whenever a source you control deals noncombat damage to an opponent, you may exile that many cards from the top of your library. You may play those cards this turn."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 5,
     "land": false,
