@@ -1273,7 +1273,7 @@ fn heath_cols(g: &Game, p: PlayerId, l: crate::ids::PermId) -> Colors {
     let mine = mine_of(l);
     let mut avail = Colors::NONE; // colours the untapped non-filter lands make
     let mut filters = vec![];
-    for &x in &g.player(p).lands {
+    for x in crate::impls::lands::present(g, p) {
         if x == l || g.perm(x).tapped {
             continue;
         }

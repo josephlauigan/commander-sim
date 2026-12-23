@@ -421,7 +421,7 @@ fn fear_cost(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         return bounce(g, m);
     }
     // a tapped land first (its mana is already spent), then the cheapest permanent
-    let lands = g.player(p).lands.clone();
+    let lands = crate::impls::lands::present(g, p);
     let pick = max_by(&lands, |l| {
         let x = g.perm(l);
         (x.tapped as i32 * 4) as f64 - g.db.get(x.card()).tags.str(Tag::C).map_or(0, |s| s.chars().count()) as f64

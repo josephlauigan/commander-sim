@@ -1143,7 +1143,8 @@ fn an_automatic_payment_that_is_offered_succeeds() {
         land(&mut g, l);
     }
     g.player_mut(P0).life = 1;
-    person(&mut g);
+    // (a payment that takes the person to 0 asks first: yes)
+    seat(&mut g, P0, vec![Box::new(|_| Answer::Pick(0))]);
     let said = can_tap_to_pay(&g, P0, 3, "");
     let did = tap_to_pay(&mut g, P0, 3, "").unwrap();
     assert_eq!(said, did);

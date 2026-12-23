@@ -75,7 +75,9 @@ fn caverns_cols(g: &Game, p: PlayerId, l: PermId) -> Colors {
 const ANY_FILTER: [&str; 3] = ["The Mycosynth Gardens", "Talon Gates of Madara", "Abstergo Entertainment"];
 
 fn any_filter_cols(g: &Game, p: PlayerId, l: PermId) -> Colors {
-    let payer = g.player(p).lands.iter().any(|&x| x != l && !g.perm(x).tapped && !ANY_FILTER.contains(&name_of(g, x)));
+    let payer = crate::impls::lands::present(g, p)
+        .into_iter()
+        .any(|x| x != l && !g.perm(x).tapped && !ANY_FILTER.contains(&name_of(g, x)));
     if payer { g.player(p).ident } else { Colors::NONE }
 }
 

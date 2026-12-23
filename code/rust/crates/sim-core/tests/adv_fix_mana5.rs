@@ -151,6 +151,18 @@ fn abilities(n: &str, aura: bool, r: R) -> Vec<A> {
 type S = (u16, V, V, i32);
 /// spell: None (an ability), Some(true) an artifact spell, Some(false) another spell
 fn reach(cards: &[(&str, bool)], r: R, life: i32, spell: Option<bool>, die: bool) -> HashMap<V, (bool, u32, u32)> {
+    explore(cards, r, life, spell, die, 0).0
+}
+/// every state (which cards are activated, the mana floating, the life left) with each pool's best rank, the cards of
+/// `gone` not to be activated
+fn explore(
+    cards: &[(&str, bool)],
+    r: R,
+    life: i32,
+    spell: Option<bool>,
+    die: bool,
+    gone: u16,
+) -> (HashMap<V, (bool, u32, u32)>, HashSet<S>) {
     let abs: Vec<Vec<A>> = cards.iter().map(|c| abilities(c.0, c.1, r)).collect();
     let mut seen: HashSet<S> = HashSet::new();
     let mut todo: Vec<S> = vec![(0, [0; 6], [0; 6], life)];
@@ -168,7 +180,7 @@ fn reach(cards: &[(&str, bool)], r: R, life: i32, spell: Option<bool>, die: bool
         let sum: V = std::array::from_fn(|k| free[k] + tied[k]);
         best.entry(sum).and_modify(|x| *x = (*x).min(rank)).or_insert(rank);
         for i in 0..cards.len() {
-            if mask >> i & 1 == 1 {
+            if (mask | gone) >> i & 1 == 1 {
                 continue;
             }
             for b in &abs[i] {
@@ -226,7 +238,222 @@ fn reach(cards: &[(&str, bool)], r: R, life: i32, spell: Option<bool>, die: bool
             }
         }
     }
-    best
+    (best, seen)
+}
+fn rank_of(cards: &[(&str, bool)], life: i32, mask: u16, now: i32) -> (bool, u32, u32) {
+    let lasts = (0..cards.len())
+        .filter(|&i| mask >> i & 1 == 1 && matches!(cards[i].0, "Treasure" | "Lotus Petal"))
+        .count() as u32;
+    let lost = (life - now) as u32;
+    if now <= 5 { (true, lost, lasts) } else { (false, lasts, lost) }
+}
+// ------------------------------------------------------------------ what a payment leaves
+/// every part of `m` with `n` mana
+fn parts(m: V, n: u32) -> Vec<V> {
+    let mut out = vec![[0u8; 6]];
+    for k in 0..6 {
+        out = out
+            .iter()
+            .flat_map(|&x| {
+                (0..=m[k]).map(move |c| {
+                    let mut y = x;
+                    y[k] = c;
+                    y
+                })
+            })
+            .collect();
+    }
+    out.retain(|x| x.iter().map(|&c| u32::from(c)).sum::<u32>() == n);
+    out
+}
+fn covers(a: &V, b: &V) -> bool {
+    (0..6).all(|k| a[k] >= b[k])
+}
+/// the largest pools only
+fn maximal(all: impl IntoIterator<Item = V>) -> Vec<V> {
+    let mut v: Vec<V> = all.into_iter().collect();
+    v.sort_by_key(|x| std::cmp::Reverse(x.iter().map(|&c| u32::from(c)).sum::<u32>()));
+    let mut out: Vec<V> = vec![];
+    for x in v {
+        if !out.iter().any(|y| covers(y, &x)) {
+            out.push(x);
+        }
+    }
+    out
+}
+/// everything the pools of `x` pay, those of `y` pay
+fn within(x: &[V], y: &[V]) -> bool {
+    x.iter().all(|m| y.iter().any(|n| covers(n, m)))
+}
+/// what a payment leaves: what the untapped cards can still make, and the same with the floating mana
+#[derive(Debug)]
+struct Left {
+    gone: u16,
+    untapped: Vec<V>,
+    now: Vec<V>,
+}
+/// Is `a` better than `b`: the untapped cards of `a` pay everything those of `b` do and more; or they pay the same, `a`
+/// tapped nothing `b` kept, and with the floating mana `a` pays everything `b` does and more
+fn beats(a: &Left, b: &Left) -> bool {
+    if !within(&b.untapped, &a.untapped) {
+        return false;
+    }
+    !within(&a.untapped, &b.untapped) || a.gone & !b.gone == 0 && within(&b.now, &a.now) && !within(&a.now, &b.now)
+}
+type Untapped = HashMap<(u16, i32), Vec<V>>;
+/// what the cards not in `gone` can still make, at `now` life, on top of `float`
+fn still(
+    cards: &[(&str, bool)],
+    r: R,
+    spell: Option<bool>,
+    memo: &mut Untapped,
+    gone: u16,
+    now: i32,
+    float: V,
+) -> Vec<V> {
+    let base =
+        memo.entry((gone, now)).or_insert_with(|| maximal(explore(cards, r, now, spell, false, gone).0.into_keys()));
+    base.iter().map(|m| std::array::from_fn(|k| m[k] + float[k])).collect()
+}
+/// is there a payment of the cost, at the same rank, that leaves strictly more than `left`?
+#[allow(clippy::too_many_arguments)]
+fn wasteful(
+    cards: &[(&str, bool)],
+    r: R,
+    life: i32,
+    spell: Option<bool>,
+    states: &HashSet<S>,
+    memo: &mut Untapped,
+    gen_: u32,
+    pips: &str,
+    rank: (bool, u32, u32),
+    left: &Left,
+) -> Option<String> {
+    let c = v(pips);
+    let n = gen_ + pips.len() as u32;
+    let mut seen: HashSet<(u16, i32, V)> = HashSet::new();
+    for &(mask, free, tied, now) in states {
+        let sum: V = std::array::from_fn(|k| free[k] + tied[k]);
+        let total: u32 = sum.iter().map(|&x| u32::from(x)).sum();
+        if total < n || !covers(&sum, &c) || rank_of(cards, life, mask, now) != rank {
+            continue;
+        }
+        let rest: V = std::array::from_fn(|k| sum[k] - c[k]);
+        for float in parts(rest, total - n) {
+            if seen.insert((mask, now, float)) {
+                let other = Left {
+                    gone: mask,
+                    untapped: still(cards, r, spell, memo, mask, now, [0; 6]),
+                    now: maximal(still(cards, r, spell, memo, mask, now, float)),
+                };
+                if beats(&other, left) {
+                    return Some(format!("a payment tapping {mask:b} and floating {float:?}"));
+                }
+            }
+        }
+    }
+    None
+}
+/// the cards of the board `build` made that are tapped or gone in `h`, and the mana floating there
+fn spent(g: &Game, h: &Game, cards: &[(&str, bool)]) -> u16 {
+    let mut treasures = g.player(P0).treasures - h.player(P0).treasures;
+    let mut used: HashSet<PermId> = HashSet::new();
+    let mut mask = 0;
+    for (i, &(n, _)) in cards.iter().enumerate() {
+        if n == "Treasure" {
+            if treasures > 0 {
+                treasures -= 1;
+                mask |= 1 << i;
+            }
+            continue;
+        }
+        let all: Vec<PermId> = g.player(P0).lands.iter().chain(&g.player(P0).perms).copied().collect();
+        let id = all.into_iter().find(|&m| g.perm(m).name == n && !used.contains(&m)).unwrap();
+        used.insert(id);
+        if h.perm(id).tapped || !h.perm(id).on_bf {
+            mask |= 1 << i;
+        }
+    }
+    mask
+}
+/// the AI's floating mana that may pay what `spell` may: an "any" mana may be each colour. Restricted mana ("not for
+/// nonartifact spells") counts for an ability and an artifact spell
+fn floating(h: &Game, spell: Option<bool>) -> Vec<V> {
+    use sim_core::engine::pool::{Kind, Restr};
+    let mana = &h.player(P0).mana;
+    let may = |k: Kind| {
+        mana.iter()
+            .filter(|m| m.key.kind == k)
+            .filter(|m| m.key.restr == Restr::None || (m.key.restr == Restr::NotNonartifact && spell != Some(false)))
+            .map(|m| m.amt)
+            .sum::<u32>()
+    };
+    let mut out = vec![[0u8; 6]];
+    out[0][0] = may(Kind::W) as u8;
+    out[0][1] = may(Kind::U) as u8;
+    out[0][2] = may(Kind::B) as u8;
+    out[0][3] = may(Kind::R) as u8;
+    out[0][4] = may(Kind::G) as u8;
+    out[0][5] = may(Kind::C) as u8;
+    for _ in 0..may(Kind::Any) {
+        out = out
+            .iter()
+            .flat_map(|&x| {
+                (0..5).map(move |k| {
+                    let mut y = x;
+                    y[k] += 1;
+                    y
+                })
+            })
+            .collect();
+    }
+    out
+}
+fn floating_person(h: &Game, spell: Option<bool>) -> Vec<V> {
+    use sim_core::engine::pool::{Kind, Restr};
+    let pool = &h.player(P0).pool;
+    let mut m = pool.m;
+    if spell != Some(false) {
+        m[5] += pool.art;
+        for (key, n) in &pool.held {
+            if key.restr == Restr::NotNonartifact {
+                let k = [Kind::W, Kind::U, Kind::B, Kind::R, Kind::G, Kind::C].iter().position(|&x| x == key.kind);
+                m[k.unwrap_or(6)] += n;
+            }
+        }
+    }
+    let mut out = vec![[0u8; 6]];
+    for k in 0..6 {
+        out[0][k] = m[k] as u8;
+    }
+    for _ in 0..m[6] {
+        out = out
+            .iter()
+            .flat_map(|&x| {
+                (0..5).map(move |k| {
+                    let mut y = x;
+                    y[k] += 1;
+                    y
+                })
+            })
+            .collect();
+    }
+    out
+}
+#[allow(clippy::too_many_arguments)]
+fn leftover(
+    g: &Game,
+    h: &Game,
+    cards: &[(&str, bool)],
+    r: R,
+    spell: Option<bool>,
+    memo: &mut Untapped,
+    float: Vec<V>,
+) -> Left {
+    let (gone, now) = (spent(g, h, cards), h.player(P0).life);
+    let untapped = still(cards, r, spell, memo, gone, now, [0; 6]);
+    let now = maximal(float.into_iter().flat_map(|f| still(cards, r, spell, memo, gone, now, f)));
+    Left { gone, untapped, now }
 }
 fn want(b: &HashMap<V, (bool, u32, u32)>, gen_: u32, pips: &str) -> Option<(bool, u32, u32)> {
     let c = v(pips);
@@ -276,9 +503,9 @@ fn lasts(g: &Game) -> u32 {
     g.player(P0).treasures + g.player(P0).perms.iter().filter(|&&m| g.perm(m).name == "Lotus Petal").count() as u32
 }
 
-fn sweep(names: &[&str], seed: u64, n: usize, rules: bool, auras: bool, quiet: bool) -> [usize; 11] {
+fn sweep(names: &[&str], seed: u64, n: usize, rules: bool, auras: bool, quiet: bool) -> [usize; 13] {
     let mut rng = sim_core::rng::Rng::from_u64(seed);
-    let mut c = [0usize; 11];
+    let mut c = [0usize; 13];
     let what = [
         "pairs",
         "refused",
@@ -291,8 +518,10 @@ fn sweep(names: &[&str], seed: u64, n: usize, rules: bool, auras: bool, quiet: b
         "p_worse",
         "total",
         "p_lethal",
+        "left",
+        "p_left",
     ];
-    let mut shown = [0; 11];
+    let mut shown = [0; 13];
     let start = (
         std::time::Instant::now(),
         sim_core::engine::mana_search::LIMIT_HITS.load(std::sync::atomic::Ordering::Relaxed),
@@ -328,6 +557,9 @@ fn sweep(names: &[&str], seed: u64, n: usize, rules: bool, auras: bool, quiet: b
         for spell in [None, Some("Sol Ring"), Some("Grizzly Bears")] {
             let b = reach(&cards, r, life, spell.map(|s| s == "Sol Ring"), false);
             let bd = reach(&cards, r, life, spell.map(|s| s == "Sol Ring"), true);
+            let kind = spell.map(|s| s == "Sol Ring");
+            let states = explore(&cards, r, life, kind, false, 0).1;
+            let mut memo = Untapped::new();
             let cd = spell.map(|s| g.db.id(s).unwrap_or_else(|| card(&g, "Birds of Paradise")));
             for pips in ["", "W", "U", "B", "R", "G", "C", "WU", "UB", "WUB", "WWUU", "UUBB", "GW", "RR", "CC"] {
                 for gen_ in [0u32, 1, 2, 4] {
@@ -362,6 +594,13 @@ fn sweep(names: &[&str], seed: u64, n: usize, rules: bool, auras: bool, quiet: b
                         if w.is_some_and(|w| rk > w) {
                             hit(4, format!("{at} got {rk:?}"));
                         }
+                        if ok && w == Some(rk) {
+                            let left = leftover(&g, &h, &cards, r, kind, &mut memo, floating(&h, kind));
+                            if let Some(o) = wasteful(&cards, r, life, kind, &states, &mut memo, gen_, pips, rk, &left)
+                            {
+                                hit(11, format!("{at} leaves {left:?}, {o}"));
+                            }
+                        }
                     }
                     let mut h = g.clone();
                     seat(&mut h, P0, vec![pick(0)]);
@@ -394,6 +633,13 @@ fn sweep(names: &[&str], seed: u64, n: usize, rules: bool, auras: bool, quiet: b
                         if w.is_some_and(|w| rk > w) {
                             hit(8, format!("{at} got {rk:?}"));
                         }
+                        if paid && w == Some(rk) {
+                            let left = leftover(&g, &h, &cards, r, kind, &mut memo, floating_person(&h, kind));
+                            if let Some(o) = wasteful(&cards, r, life, kind, &states, &mut memo, gen_, pips, rk, &left)
+                            {
+                                hit(12, format!("{at} leaves {left:?}, {o}"));
+                            }
+                        }
                     }
                 }
             }
@@ -408,8 +654,8 @@ fn sweep(names: &[&str], seed: u64, n: usize, rules: bool, auras: bool, quiet: b
     c
 }
 // ------------------------------------------------------------------ helpers for one position
-fn wrong(c: [usize; 11]) -> [usize; 9] {
-    [c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], c[9]]
+fn wrong(c: [usize; 13]) -> [usize; 11] {
+    [c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], c[9], c[11], c[12]]
 }
 fn on(cards: &[(&str, bool)]) -> Game {
     build(cards, R::default(), 40)
@@ -462,10 +708,21 @@ const BASE: &[&str] = &[
 #[test]
 fn signets_and_filter_lands_pay_as_the_printed_abilities_do() {
     let c = sweep(BASE, 0x50, 700, true, false, false);
-    assert_eq!(wrong(c), [0; 9]);
+    assert_eq!(wrong(c), [0; 11]);
     // Auras on lands that are not filter lands
     let no: Vec<&str> = BASE.iter().copied().filter(|n| !n.starts_with("Sk") && !n.starts_with("Sun")).collect();
-    assert_eq!(wrong(sweep(&no, 0x5b, 300, true, true, true)), [0; 9]);
+    assert_eq!(wrong(sweep(&no, 0x5b, 300, true, true, false)), [0; 11]);
+}
+
+/// Boards with no "{1}, {T}" source: nothing is wrong either, and no payment of the same life and last resorts leaves more
+#[test]
+fn plain_sources_leave_the_most_they_can() {
+    let plain: Vec<&str> = BASE
+        .iter()
+        .copied()
+        .filter(|n| !n.ends_with("Signet") && !n.starts_with("Sk") && !n.starts_with("Sun"))
+        .collect();
+    assert_eq!(wrong(sweep(&plain, 0x5d, 500, true, false, false)), [0; 11]);
 }
 
 /// Mana that can't be spent on nonartifact spells pays a Signet's {1} (an ability), and only what it may
@@ -479,7 +736,7 @@ fn restricted_rock_mana_with_one_signet() {
         false,
         true,
     );
-    assert_eq!(wrong(c), [0; 9]);
+    assert_eq!(wrong(c), [0; 11]);
 }
 
 /// A person is asked once before anything is sacrificed, and a no changes nothing
@@ -584,7 +841,6 @@ fn lands_phase_out_with_what_is_on_them_and_return() {
 }
 
 #[test]
-#[ignore = "adv5: Mana Breach returns a phased-out land to hand, open"]
 fn mana_breach_takes_no_phased_out_land() {
     let mut g = board();
     perm(&mut g, P1, "Mana Breach");
@@ -604,7 +860,6 @@ fn pool_unused(g: &mut Game) {
 
 // ------------------------------------------------------------------ open: Signets and filter lands
 #[test]
-#[ignore = "adv5: a person tapping a filter land under Damping Sphere panics (divides by no colours), open"]
 fn a_person_taps_a_filter_land_under_damping_sphere() {
     let mut g = board();
     lands(&mut g, P0, "Skycloud Expanse", 1, false);
@@ -679,7 +934,6 @@ fn eldrazi_temples_plain_mana_activates_a_signet() {
 
 /// Two Swamps and a Signet make {3} and a third Swamp stays: tapping all three leaves a Signet nothing can activate
 #[test]
-#[ignore = "adv5: a payment taps every land and strands the Signet: one mana lost, open"]
 fn a_payment_does_not_strand_a_signet() {
     let mut lost = vec![];
     for (sources, generic, pips) in [
@@ -720,14 +974,12 @@ fn a_payment_does_not_strand_a_signet() {
 }
 
 #[test]
-#[ignore = "adv5: total mana counts two filter lands' granted mana and own mana at once (Nyxbloom, Urborg), open"]
 fn total_mana_of_two_filter_lands_under_nyxbloom_and_urborg() {
     let g = build(&plain(&["Skycloud Expanse", "Skycloud Expanse"]), R { nyx: true, urborg: true, ..R::default() }, 40);
     assert_eq!(total_mana(&g, P0, false), 8, "{{B}}{{B}}{{B}} from one, {{1}} of it for the other's six");
 }
 
 #[test]
-#[ignore = "adv5: a filter land in hand counts as two free mana next turn, open"]
 fn a_filter_land_card_in_hand_is_not_two_free_mana() {
     let g = on(&[]);
     let u = sim_core::engine::mana::land_card_unit(&g, P0, card(&g, "Skycloud Expanse"));
@@ -740,7 +992,6 @@ fn a_filter_land_card_in_hand_is_not_two_free_mana() {
 
 // ------------------------------------------------------------------ open: last resorts
 #[test]
-#[ignore = "adv5: the AI sacrifices Lotus Petal or Black Lotus to save a point of life or with no need at all, open"]
 fn the_ai_keeps_a_petal_it_does_not_need() {
     let mut lost = vec![];
     for one in ["Lotus Petal", "Black Lotus"] {
@@ -764,7 +1015,6 @@ fn the_ai_keeps_a_petal_it_does_not_need() {
 }
 
 #[test]
-#[ignore = "adv5: a person's automatic payment sacrifices two Petals where one is enough, open"]
 fn a_person_sacrifices_no_more_petals_than_needed() {
     let mut g = on(&plain(&["Lotus Petal", "Lotus Petal", "Underground River"]));
     seat(&mut g, P0, vec![pick(0), pick(0)]);
@@ -785,7 +1035,6 @@ fn the_last_resort_given_up_is_the_least() {
 
 // ------------------------------------------------------------------ open: a person's payments
 #[test]
-#[ignore = "adv5: a madness cast is priced without its card: everything is tapped and the cast fails, open"]
 fn a_madness_cast_does_not_tap_for_mana_it_cannot_spend() {
     let mut g = on(&plain(&["Swamp", "Swamp", "The Mightstone and Weakstone"]));
     let c = hand(&mut g, P0, &["Ichor Slick"])[0];
@@ -796,7 +1045,6 @@ fn a_madness_cast_does_not_tap_for_mana_it_cannot_spend() {
 }
 
 #[test]
-#[ignore = "adv5: Emet-Selch's cast from the graveyard is offered on mana that can't pay for it, open"]
 fn a_graveyard_cast_is_not_offered_on_artifact_mana() {
     let mut g = on(&plain(&["The Mightstone and Weakstone", "Island", "Island"]));
     let c = card(&g, "Evacuation");
@@ -811,7 +1059,6 @@ fn a_graveyard_cast_is_not_offered_on_artifact_mana() {
 }
 
 #[test]
-#[ignore = "adv5: a person with untapped lands is never asked to pay for a soft counter, open"]
 fn a_person_may_pay_for_a_soft_counter() {
     use sim_core::state::{Ctx, StackItem, StackKind};
     let paid = |floating: bool| {
@@ -845,7 +1092,6 @@ fn a_person_may_pay_for_a_soft_counter() {
 }
 
 #[test]
-#[ignore = "adv5: a person tapping a Signet can't choose which floating mana pays its {1}, open"]
 fn a_person_chooses_what_pays_a_signets_cost() {
     let mut g = on(&plain(&["Dimir Signet"]));
     let s = seat(&mut g, P0, vec![pick(0)]);
@@ -861,7 +1107,6 @@ fn a_person_chooses_what_pays_a_signets_cost() {
 }
 
 #[test]
-#[ignore = "adv5: automatic payment never uses Eldrazi Temple's {C}{C} for a colourless Eldrazi's ability, open"]
 fn eldrazi_mana_pays_an_eldrazis_ability_automatically() {
     let mut g = board();
     lands(&mut g, P0, "Eldrazi Temple", 1, false);
@@ -879,7 +1124,6 @@ fn eldrazi_mana_pays_an_eldrazis_ability_automatically() {
 }
 
 #[test]
-#[ignore = "adv5: held any-colour restricted mana is spent on the first pip it fits, open"]
 fn held_mana_of_any_colour_waits_for_the_pip_that_needs_it() {
     use sim_core::engine::pool::{Keep, Key, Kind, Restr};
     let mut g = board();
@@ -902,11 +1146,11 @@ const ANY_FOR_ONE: &[&str] = &[
 ];
 const HYBRID: &[&str] = &["Rugged Prairie", "Twilight Mire", "Graven Cairns", "Flooded Grove"];
 
-fn costed(names: &[&'static str]) -> Vec<(&'static str, [usize; 9])> {
+fn costed(names: &[&'static str]) -> Vec<(&'static str, [usize; 11])> {
     names
         .iter()
         .map(|&n| (n, wrong(sweep(&["Island", "Swamp", "Mountain", "Sol Ring", n], 0x54, 60, false, false, true))))
-        .filter(|x| x.1 != [0; 9])
+        .filter(|x| x.1 != [0; 11])
         .collect()
 }
 

@@ -792,26 +792,24 @@ static SORIN_ABS: [WalkerAb; 3] = [
 ];
 
 // ------------------------------------------------------------------ Twilight Prophet
-/// p's permanents: the battlefield's, the lands and the Treasure / Clue / Food / Blood tokens
-fn permanents(g: &Game, p: PlayerId) -> u32 {
-    let pl = g.player(p);
-    let perms = pl.perms.iter().filter(|&&m| live(g, m)).count() as u32;
-    perms + pl.lands.len() as u32 + pl.treasures + pl.clues + pl.foods + pl.bloods
-}
-
-/// ascend: the city's blessing once you control ten permanents (kept on the Prophet)
+/// ascend: the city's blessing once you control ten permanents (`lands::city_blessing`)
 fn prophet_sba(g: &mut Game, src: Src) -> Res {
-    if live(g, src) && !g.perm(src).data.truthy(DataKey::Blessing) && permanents(g, owner(g, src)) >= 10 {
+    if live(g, src)
+        && !g.perm(src).data.truthy(DataKey::Blessing)
+        && crate::impls::lands::city_blessing(g, owner(g, src))
+    {
         g.perm_mut(src).data.set(DataKey::Blessing, Val::Bool(true));
-        crate::glog!(g, "    {} gets the city's blessing (Twilight Prophet)", g.player(owner(g, src)).name);
     }
     Ok(())
 }
 
 /// your upkeep with the blessing: the top card to hand; each opponent loses its mana value, you gain that much
 fn prophet_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
-    let blessed = g.perm(src).data.truthy(DataKey::Blessing) || permanents(g, p) >= 10;
-    if p != owner(g, src) || !live(g, src) || !blessed || g.player(p).library.is_empty() {
+    if p != owner(g, src)
+        || !live(g, src)
+        || !crate::impls::lands::city_blessing(g, p)
+        || g.player(p).library.is_empty()
+    {
         return Ok(());
     }
     if !trigger_window(g, p, Some(src), "reveal the top card: to hand, drain its mana value", None)? {

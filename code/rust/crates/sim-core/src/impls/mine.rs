@@ -941,7 +941,7 @@ pub(crate) fn kefka_ruin_do(g: &mut Game, src: PermId, p: PlayerId) -> Res<bool>
             if crate::human::is_human(g, q) {
                 // their choice: any permanent, a land included
                 let perms: Vec<PermId> = g.player(q).perms.iter().copied().filter(|&m| !g.perm(m).phased).collect();
-                let lands: Vec<_> = g.player(q).lands.clone();
+                let lands = crate::impls::lands::present(g, q);
                 let mut labels: Vec<String> = perms
                     .iter()
                     .map(|&m| crate::human::legal::describe_target(g, q, crate::human::Target::Perm(m)))
@@ -970,13 +970,13 @@ pub(crate) fn kefka_ruin_do(g: &mut Game, src: PermId, p: PlayerId) -> Res<bool>
             if !toks.is_empty() {
                 let m = min_by(&toks, |m| pval(g, m)).unwrap(); // their choice: the cheapest thing
                 die(g, m, "sac")?;
-            } else if g.player(q).lands.len() > 4 {
+            } else if crate::impls::lands::present(g, q).len() > 4 {
                 sac_last_land(g, q);
             } else if !g.player(q).perms.is_empty() {
                 let perms = g.player(q).perms.clone();
                 let m = min_by(&perms, |m| pval(g, m)).unwrap();
                 die(g, m, "sac")?;
-            } else if !g.player(q).lands.is_empty() {
+            } else if !crate::impls::lands::present(g, q).is_empty() {
                 sac_last_land(g, q);
             }
         }
@@ -1002,7 +1002,7 @@ pub(crate) fn kefka_ruin_do(g: &mut Game, src: PermId, p: PlayerId) -> Res<bool>
 
 /// q's last land to the graveyard (Python: `L = q.lands.pop(); q.gy.append(L.cd)`)
 fn sac_last_land(g: &mut Game, q: PlayerId) {
-    let l = *g.player(q).lands.last().unwrap();
+    let l = *crate::impls::lands::present(g, q).last().unwrap();
     crate::engine::turn::remove_land(g, q, l, Some(crate::engine::zones::Zone::Gy));
 }
 

@@ -1538,11 +1538,18 @@ fn bloodghast(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     Ok(())
 }
 
-/// Mogg War Marshal: echo is never paid (the sacrifice makes a second Goblin)
+/// Mogg War Marshal: echo {1}{R}; the AI never pays it
 fn mwm_echo(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if p == g.perm(src).owner && g.perm(src).data.get(DataKey::Echo) != Some(&Val::Str("done")) {
         let ok = trigger_window(g, p, Some(src), "echo: sacrifice it unless you pay", Some(1.0))?;
         g.perm_mut(src).data.set(DataKey::Echo, Val::Str("done"));
+        // (the AI never pays: the sacrifice makes a second Goblin; a person is asked)
+        if ok && controls(g, p, src) && crate::human::is_human(g, p) {
+            let prompt = "Mogg War Marshal: pay echo {1}{R}? (or it is sacrificed)".to_string();
+            if crate::human::mana::pay_cost_ask(g, p, 1, "R", "Mogg War Marshal's echo", Some(prompt))? {
+                return Ok(());
+            }
+        }
         if ok && controls(g, p, src) {
             crate::glog!(g, "    {} doesn't pay echo for Mogg War Marshal", pname(g, p));
             die(g, src, "sac")?;

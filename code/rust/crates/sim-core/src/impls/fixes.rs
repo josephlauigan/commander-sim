@@ -51,6 +51,7 @@ pub fn best_opp_land(g: &Game, p: PlayerId) -> Option<(PlayerId, PermId)> {
     let lands: Vec<(PlayerId, PermId)> = g
         .opps(p)
         .flat_map(|q| g.player(q).lands.iter().map(move |&l| (q, l)))
+        .filter(|&(_, l)| !g.perm(l).phased)
         .filter(|&(_, l)| {
             !matches!(&*g.db.get(g.perm(l).card()).name, "Plains" | "Island" | "Swamp" | "Mountain" | "Forest")
         })

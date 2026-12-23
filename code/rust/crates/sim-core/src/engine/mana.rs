@@ -5,6 +5,8 @@
 //! scarcest colour first), then generic mana (Treasures last, painful sources late, without wasting a big source on
 //! a small cost, keeping the scarcest colours for later), as Python's does.
 
+use std::collections::HashSet;
+
 use crate::cardcode;
 use crate::cards::Colors;
 use crate::engine::hooks;
@@ -98,6 +100,8 @@ pub struct Unit {
     pub lent_n: u32,
     /// the part of `amt` (and of `lent_n`) that triggered abilities add to a tap, whichever ability was tapped
     pub extra: Extra,
+    /// using it gives something up for good (`sacrificed_by`): a last resort, paid with only when nothing else can
+    pub last: bool,
 }
 
 /// Mana that triggered abilities add to a tap (Crypt Ghast, Mirari's Wake, Kinnan): it is not mana the source produced,
@@ -141,12 +145,17 @@ impl Extra {
 impl Unit {
     /// `amt` mana, each any one of `cols`
     pub const fn free(src: Source, cols: Colors, amt: u32) -> Unit {
-        Unit { src, cols, amt, shape: Shape::Free, lent: Colors::NONE, lent_n: 0, extra: Extra::NONE }
+        Unit::shaped(src, cols, amt, Shape::Free)
     }
 
     /// `amt` mana dividing as `shape` says, with no lent ability
     pub const fn shaped(src: Source, cols: Colors, amt: u32, shape: Shape) -> Unit {
-        Unit { src, cols, amt, shape, lent: Colors::NONE, lent_n: 0, extra: Extra::NONE }
+        // (what gives itself up by its kind; a permanent that does is marked as the units are listed)
+        let last = matches!(
+            src,
+            Source::Treasure | Source::Scion(_) | Source::HandCard(_) | Source::SacLand(_) | Source::Priest(..)
+        );
+        Unit { src, cols, amt, shape, lent: Colors::NONE, lent_n: 0, extra: Extra::NONE, last }
     }
 
     /// every colour a tap of it can make, by either ability, extra mana included
@@ -1108,7 +1117,10 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
                 u.push(cc);
                 continue;
             }
-            if restr_ok_for(g, p, pay_for, r) {
+            // (also for the ability of a colourless Eldrazi a person is paying for)
+            let ability = r == Restr::ColorlessEldrazi
+                && ability_of(g, p).is_some_and(|m| crate::impls::colourless::eldrazi_permanent(g, m));
+            if ability || restr_ok_for(g, p, pay_for, r) {
                 let mut w = lend(cc, lent, lent_n, false);
                 w.add_extra(bonus);
                 u.push(w);
@@ -1303,6 +1315,17 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
             }
         }
     }
+    // a permanent that sacrifices to make its mana; an ability lent to it makes it with no sacrifice (Gilded Goose
+    // under Cryptolith Rite), so that one is what the automatic payments tap
+    for w in &mut u {
+        if matches!(w.src, Source::Perm(_)) && sacrificed_by(g, w.src).is_some() {
+            if manual || w.lent.is_empty() {
+                w.last = true;
+            } else {
+                *w = Unit { cols: w.lent, amt: w.lent_n, shape: Shape::Lent, lent: Colors::NONE, lent_n: 0, ..*w };
+            }
+        }
+    }
     if !g.keep_untapped.is_empty() {
         // a combo piece that must stay untapped is no mana source, by its own ability or another's (Relic of Legends,
         // Enduring Vitality add theirs through `extra_mana`)
@@ -1313,6 +1336,14 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
         });
     }
     u
+}
+
+/// the permanent whose ability a person is paying for, if any (`Spending::Perm`)
+pub(crate) fn ability_of(g: &Game, p: PlayerId) -> Option<PermId> {
+    match g.player(p).pool.spending {
+        Some(crate::human::mana::Spending::Perm(m)) => Some(m),
+        _ => None,
+    }
 }
 
 /// May mana with restriction `r` pay for what p is paying for now (rule 106.6)? `Game::pay_for` is the spell being
@@ -1583,10 +1614,38 @@ pub(crate) fn pain_source(g: &Game, src: Source) -> bool {
 
 const WUBRG: [char; 5] = ['W', 'U', 'B', 'R', 'G'];
 
-/// a unit paid with only when nothing else can: a Treasure, an Eldrazi Scion or Spawn, a land sacrificed (Rain of
-/// Filth), an artifact sacrificed (Priest of Yawgmoth)
-pub(crate) fn last_resort(s: Source) -> bool {
-    matches!(s, Source::Treasure | Source::Scion(_) | Source::SacLand(_) | Source::Priest(..))
+/// what a tap of a source for mana gives up for good
+#[derive(Clone, Copy)]
+pub(crate) enum Gives {
+    Treasure,
+    /// the permanent itself (an Eldrazi Scion, Lotus Petal, Black Lotus)
+    Itself(PermId),
+    /// an artifact, to Priest of Yawgmoth
+    Artifact,
+    /// a land, to Rain of Filth
+    Land,
+    /// a Food (Gilded Goose)
+    Food,
+    /// a card in hand (a Spirit Guide, exiled)
+    Card(CardId),
+}
+
+/// The one list of the sources that give something up as they make mana: each is a last resort for the planner
+/// (`Unit::last`), and a person is asked before the automatic payment takes one
+pub(crate) fn sacrificed_by(g: &Game, src: Source) -> Option<Gives> {
+    match src {
+        Source::Treasure => Some(Gives::Treasure),
+        Source::Scion(m) => Some(Gives::Itself(m)),
+        Source::Priest(..) => Some(Gives::Artifact),
+        Source::SacLand(_) => Some(Gives::Land),
+        Source::HandCard(c) => Some(Gives::Card(c)),
+        Source::Perm(m) => match &*g.db.get(g.perm(m).cd?).name {
+            "Lotus Petal" | "Black Lotus" => Some(Gives::Itself(m)),
+            "Gilded Goose" => Some(Gives::Food),
+            _ => None,
+        },
+        _ => None,
+    }
 }
 
 /// at this life or less after paying, life comes before what is sacrificed
@@ -1672,7 +1731,7 @@ pub(crate) fn plan_with(
 /// Can `u` pay `generic` + `pips` at all? (`plan_pay` without the search for the best way)
 fn payable(g: &Game, u: &[Unit], generic: u32, pips: &str) -> bool {
     if u.iter().any(|w| w.shape == Shape::Filter) {
-        return plan_priced(g, u, generic, pips, false).is_some();
+        return enough(u, generic, pips) && plan_filtered(g, u, generic, pips, false, true).is_some();
     }
     enough(u, generic, pips)
         && (greedy_plan(g, u, generic, pips, false).is_some()
@@ -1688,12 +1747,12 @@ fn enough(u: &[Unit], generic: u32, pips: &str) -> bool {
 /// the fewest last resorts that can make `total` mana together with everything else
 fn last_resorts_needed(u: &[Unit], total: u32) -> u32 {
     let most = |w: &Unit| w.amt.max(w.lent_n);
-    let others: u32 = u.iter().filter(|w| !last_resort(w.src)).map(most).fold(0, u32::saturating_add);
+    let others: u32 = u.iter().filter(|w| !w.last).map(most).fold(0, u32::saturating_add);
     let mut short = total.saturating_sub(others);
     if short == 0 {
         return 0;
     }
-    let mut lasts: Vec<u32> = u.iter().filter(|w| last_resort(w.src)).map(most).collect();
+    let mut lasts: Vec<u32> = u.iter().filter(|w| w.last).map(most).collect();
     lasts.sort_unstable_by(|a, b| b.cmp(a));
     let mut n = 0;
     for x in lasts {
@@ -1708,17 +1767,260 @@ fn last_resorts_needed(u: &[Unit], total: u32) -> u32 {
 
 /// `plan_with`, with what the payment costs in life
 pub(crate) fn plan_priced(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool) -> Option<Plan> {
+    let plan = plan_any(g, u, generic, pips, pool_first)?;
+    Some(leaving_more(g, u, plan, generic, pips, pool_first))
+}
+
+/// `plan_priced` before the other choices of what to leave are looked at
+fn plan_any(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool) -> Option<Plan> {
     if !enough(u, generic, pips) {
         return None;
     }
     if u.iter().any(|w| w.shape == Shape::Filter) {
-        return plan_filtered(g, u, generic, pips, pool_first);
+        return plan_filtered(g, u, generic, pips, pool_first, false);
     }
     plan_plain(g, u, generic, pips, pool_first)
 }
 
+/// does unit a do all that unit b does, at no more cost? Then tapping a to keep b never leaves less
+fn covers(g: &Game, a: &Unit, b: &Unit) -> bool {
+    let within = |x: Colors, y: Colors| x.union(y) == y;
+    within(b.cols, a.cols)
+        && within(b.lent, a.lent)
+        && a.amt >= b.amt
+        && a.lent_n >= b.lent_n
+        && a.extra == b.extra
+        && (a.shape == Shape::Filter) == (b.shape == Shape::Filter)
+        && !can_hurt(g, a.src)
+        && a.last <= b.last
+        && seeds(g, a) >= seeds(g, b)
+}
+
+/// the most sets of tapped sources weighed, and planned, for one payment: past it the best found stands (a choice
+/// among payments equal in cost, on a board of many kinds of source). A board of more than twice `LEAVE_SEARCHED`
+/// sources weighs a quarter as many sets: each costs more there
+const LEAVE_LOOKS: u32 = 200;
+const LEAVE_PLANS: u32 = 32;
+/// the most sources a set may tap for the full search of its payments (a larger one gets the quick plan only)
+const LEAVE_SEARCHED: usize = 8;
+
+/// the search of `leaving_more`: which sources to tap, sources alike counted as one
+struct Leave<'a> {
+    g: &'a Game,
+    u: &'a [Unit],
+    /// the unit of the land each Aura's unit is on (`hosts`; empty with no Aura)
+    auras: Vec<Option<usize>>,
+    /// what is asked: generic mana, pips, floating mana first
+    ask: (u32, &'a str, bool),
+    who: Option<PlayerId>,
+    /// what each unit adds to the leftover, at the payer's life after the first payment found (`reaches`)
+    present: u8,
+    reach: Vec<Option<Reach>>,
+    pools: Option<Pools>,
+    groups: Vec<Vec<usize>>,
+    set: Vec<bool>,
+    best: ((CostKey, LeftKey), Plan),
+    looks: u32,
+    plans: u32,
+}
+
+impl Leave<'_> {
+    fn host(&self, i: usize) -> Option<usize> {
+        self.auras.get(i).copied().flatten()
+    }
+
+    fn movable(&self, i: usize) -> bool {
+        !matches!(self.u[i].src, Source::Pool(_) | Source::LandAura(_)) && self.u[i].amt.max(self.u[i].lent_n) > 0
+    }
+
+    /// the sources a plan taps: those whose mana pays, and the lands tapped for their Auras' alone
+    fn tapped(&self, plan: &Plan) -> Vec<bool> {
+        let mut tapped: Vec<bool> = (0..self.u.len()).map(|i| plan.used[i] > 0 && self.movable(i)).collect();
+        for a in 0..self.u.len() {
+            if let Some(h) = self.host(a)
+                && plan.used[a] > 0
+            {
+                tapped[h] = true;
+            }
+        }
+        tapped
+    }
+
+    /// what the sources `free` picks keep (`worth`)
+    fn kept(&self, free: impl Fn(usize) -> bool) -> u64 {
+        match &self.pools {
+            Some(p) => p.count(free),
+            None => worth_of(self.present, &self.reach, free),
+        }
+    }
+
+    /// a set of many taps gets the quick plan alone: searching it costs much and rarely finds another
+    fn quick(&self, v: &[Unit]) -> bool {
+        self.set.iter().filter(|&&x| x).count() > LEAVE_SEARCHED && v.iter().all(|w| w.shape != Shape::Filter)
+    }
+
+    /// plan from the units `v`, and keep it if it is better. True if it keeps as much untapped as the best
+    fn plan(&mut self, v: &[Unit]) -> bool {
+        let (generic, pips, pool_first) = self.ask;
+        let found = if self.quick(v) {
+            greedy_plan(self.g, v, generic, pips, pool_first)
+        } else {
+            self.plans += 1;
+            plan_any(self.g, v, generic, pips, pool_first)
+        };
+        let Some(p) = found else { return false };
+        self.plans += u32::from(self.quick(v));
+        // (told without the full key: it keeps less than the best does)
+        let cost = cost_key(self.g, self.who, p.lr, p.price);
+        let tapped = self.tapped(&p);
+        let free = |j: usize| p.used[j] == 0 && !tapped[j] && self.host(j).is_none_or(|h| !tapped[h]);
+        let kept = self.kept(free);
+        if (cost, std::cmp::Reverse(kept)) > (self.best.0.0, self.best.0.1.0) {
+            return false;
+        }
+        let key = (cost, left_key(self.g, self.u, &p, Some(kept)));
+        if key < self.best.0 {
+            self.best = (key, p);
+        }
+        true
+    }
+
+    /// plan with the sources of `set` only (floating mana is there whatever is tapped): as they are, and, where that
+    /// keeps as much as the best, with each ability lent to one of them left unused (a Karoo tapped for the {B} Urborg
+    /// lends it floats nothing)
+    fn try_set(&mut self) {
+        let mut v = self.u.to_vec();
+        for (j, w) in v.iter_mut().enumerate() {
+            let on = match self.host(j) {
+                Some(h) => self.set[h],
+                None => self.set[j] || matches!(w.src, Source::Pool(_) | Source::LandAura(_)),
+            };
+            if !on {
+                (w.amt, w.lent_n) = (0, 0);
+            }
+        }
+        let (generic, pips, _) = self.ask;
+        if !enough(&v, generic, pips)
+            || (!self.quick(&v) && !crate::engine::mana_search::possible(self.g, &v, generic, pips))
+        {
+            return;
+        }
+        if self.set != self.tapped(&self.best.1) && !self.plan(&v) {
+            return;
+        }
+        let lent: Vec<usize> =
+            (0..v.len()).filter(|&i| self.set[i] && v[i].shape != Shape::Lent && v[i].lent_n > 0).collect();
+        // (each alone, then all together: two Karoos give their {B} up only together)
+        let without = lent.iter().map(std::slice::from_ref).chain((lent.len() > 1).then_some(&lent[..]));
+        for off in without {
+            if self.plans >= LEAVE_PLANS {
+                break;
+            }
+            let mut own = v.clone();
+            off.iter().for_each(|&i| (own[i].lent, own[i].lent_n) = (Colors::NONE, 0));
+            self.plan(&own);
+        }
+    }
+
+    /// depth first over how many of each group are tapped, fewest first; `taps` are in the set
+    fn go(&mut self, k: usize, taps: usize) {
+        if k == self.groups.len() {
+            return self.try_set();
+        }
+        for c in 0..=self.groups[k].len() {
+            if c > 0 {
+                let i = self.groups[k][c - 1];
+                self.set[i] = true;
+            }
+            let many = if self.u.len() > 2 * LEAVE_SEARCHED { 4 } else { 1 };
+            if self.looks >= LEAVE_LOOKS / many || self.plans >= LEAVE_PLANS {
+                break;
+            }
+            // (a set that keeps less than the best keeps less still with more tapped)
+            self.looks += 1;
+            let free = |j: usize| !self.set[j] && self.host(j).is_none_or(|h| !self.set[h]);
+            let kept = std::cmp::Reverse(self.kept(free));
+            if (kept, taps + c) > (self.best.0.1.0, self.best.0.1.1) {
+                break;
+            }
+            self.go(k + 1, taps + c);
+        }
+        for &i in &self.groups[k] {
+            self.set[i] = false;
+        }
+    }
+}
+
+/// `plan`, or a payment as good by `cost_key` that leaves more (`left_key`). A plan takes the source that suits one pip,
+/// not the set of sources whose leftovers go together (two Swamps tapped where a Swamp and an Island leave {B} or {U}).
+/// So the other sets of sources it could tap are looked at, those that would keep at least as much
+fn leaving_more(g: &Game, u: &[Unit], plan: Plan, generic: u32, pips: &str, pool_first: bool) -> Plan {
+    let n = u.len();
+    let auras = if u.iter().any(|w| matches!(w.src, Source::LandAura(_))) { hosts(g, u) } else { vec![] };
+    let who = u.iter().find_map(|w| payer(g, w.src));
+    let mut s = Leave {
+        g,
+        u,
+        auras,
+        ask: (generic, pips, pool_first),
+        who,
+        present: 0,
+        reach: vec![],
+        pools: None,
+        groups: vec![],
+        set: vec![false; n],
+        best: ((cost_key(g, who, plan.lr, plan.price), (std::cmp::Reverse(0), 0, std::cmp::Reverse(0))), plan),
+        looks: 0,
+        plans: 0,
+    };
+    let tapped = s.tapped(&s.best.1);
+    // (no source left untapped is unlike one tapped: there is nothing to choose. The common case)
+    let differs =
+        (0..n).filter(|&j| !tapped[j] && s.movable(j)).any(|j| (0..n).any(|i| tapped[i] && !covers(g, &u[j], &u[i])));
+    let two = |i: usize| tapped[i] && u[i].shape != Shape::Lent && u[i].lent_n > 0;
+    // (mana left floating: a tap may be one the others can do without)
+    let made: u32 = (0..n)
+        .filter(|&i| tapped[i] || s.host(i).is_some_and(|h| tapped[h]))
+        .map(|i| u[i].amt.max(u[i].lent_n).saturating_sub(u32::from(u[i].shape == Shape::Filter)))
+        .sum();
+    let differs = differs || made > generic + pips.chars().count() as u32;
+    if !differs && !(0..n).any(two) {
+        return s.best.1;
+    }
+    s.best.0.1 = left_key(g, u, &s.best.1, None);
+    let life = who.map(|p| g.player(p).life - s.best.1.price.loss);
+    (s.present, s.reach) = reaches(g, u, |_| true, life);
+    s.pools = Pools::of(g, u, life);
+    // the plan's own sources first, each in its other ways
+    s.set = tapped.clone();
+    s.try_set();
+    s.set = vec![false; n];
+    if differs {
+        // the sources alike (a land with an Aura is like no other)
+        let pain =
+            |w: &Unit| if can_hurt(g, w.src) { Some((cheapest(g, w, 1, "").map(|x| x.0.loss), w.cols)) } else { None };
+        let key = |w: &Unit| (w.cols, w.amt, w.lent, w.lent_n, w.extra, w.shape, w.last, pain(w), seeds(g, w));
+        let hosted = s.auras.clone();
+        let plain = |a: usize| !hosted.contains(&Some(a));
+        for i in (0..n).filter(|&i| s.movable(i)).collect::<Vec<_>>() {
+            match s.groups.iter_mut().find(|k| key(&u[k[0]]) == key(&u[i]) && plain(k[0]) && plain(i)) {
+                Some(k) => k.push(i),
+                None => s.groups.push(vec![i]),
+            }
+        }
+        s.go(0, 0);
+    }
+    s.best.1
+}
+
 /// `plan_priced` for units none of which needs mana to be activated
 fn plan_plain(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool) -> Option<Plan> {
+    let plan = quick_or_best(g, u, generic, pips, pool_first)?;
+    Some(no_more_than_needed(g, u, plan, generic, pips, pool_first))
+}
+
+/// the quick plan where it can't be bettered in last resorts and life, else the search's
+fn quick_or_best(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool) -> Option<Plan> {
     let greedy = greedy_plan(g, u, generic, pips, pool_first);
     if let Some(plan) = &greedy
         && plan.price.loss == 0
@@ -1730,11 +2032,294 @@ fn plan_plain(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool) 
     crate::engine::mana_search::exact(g, u, generic, pips, pool_first, bound, false).or(greedy)
 }
 
+/// A plan takes one source at a time and never looks back, so a source of several mana tapped late can make an earlier
+/// tap needless (a Swamp for {1}, then Sol Ring for the second). Leave untapped every source the others can do without,
+/// at no more life or last resorts, the most flexible first
+fn no_more_than_needed(g: &Game, u: &[Unit], mut plan: Plan, generic: u32, pips: &str, pool_first: bool) -> Plan {
+    let total = u64::from(generic) + pips.chars().count() as u64;
+    let who = u.iter().find_map(|w| payer(g, w.src));
+    loop {
+        let used = &plan.used;
+        // (no tap makes more than the payment takes: none can be left out. The common case)
+        let made: u64 = (0..u.len()).filter(|&i| used[i] > 0).map(|i| u64::from(u[i].amt.max(u[i].lent_n))).sum();
+        if made <= total {
+            return plan;
+        }
+        let drops = |i: &usize| used[*i] > 0 && !matches!(u[*i].src, Source::Pool(_) | Source::LandAura(_));
+        let mut order: Vec<usize> = (0..u.len()).filter(drops).collect();
+        order.sort_by_key(|&i| std::cmp::Reverse((u[i].colours().count(), u[i].amt))); // stable
+        let key = cost_key(g, who, plan.lr, plan.price);
+        let hosted = if u.iter().any(|w| matches!(w.src, Source::LandAura(_))) { hosts(g, u) } else { vec![] };
+        let better = order.into_iter().find_map(|out| {
+            let mut v = u.to_vec();
+            for (j, w) in v.iter_mut().enumerate() {
+                let host = hosted.get(j).copied().flatten();
+                // (a land stays for its Aura's mana to be used; an Aura goes with its land)
+                let kept = used[j] > 0 || (0..u.len()).any(|a| used[a] > 0 && hosted.get(a) == Some(&Some(j)));
+                if j == out || host == Some(out) || !kept {
+                    (w.amt, w.lent_n) = (0, 0);
+                }
+            }
+            if !enough(&v, generic, pips) {
+                return None;
+            }
+            quick_or_best(g, &v, generic, pips, pool_first).filter(|p| cost_key(g, who, p.lr, p.price) <= key)
+        });
+        match better {
+            Some(p) => plan = p,
+            None => return plan,
+        }
+    }
+}
+
+/// what one unit adds to each set of colours ({C} among them), read once
+struct Reach {
+    filter: bool,
+    amt: u32,
+    lent_n: u32,
+    /// can its mana activate a "{1}, {T}" source? (and the payer live through the tap)
+    seed: bool,
+    /// by set of pips (`PIPS` bits): its mana of the set, and of the ability lent to it
+    made: [u32; 64],
+    lent: [u32; 64],
+}
+
+/// The colour sets `u` can tell leftovers apart by, and each unit's `Reach` (None: not one of `free`, or it makes
+/// nothing). `life`: what the payer has left, so a tap that would take the last of it counts for nothing
+fn reaches(g: &Game, u: &[Unit], free: impl Fn(usize) -> bool, life: Option<i32>) -> (u8, Vec<Option<Reach>>) {
+    let made_at_all = |k: usize| u.iter().any(|w| w.cols.has(PIPS[k]) || w.lent.has(PIPS[k]) || w.extra.has(PIPS[k]));
+    let present: u8 = (0..5).filter(|&k| made_at_all(k)).fold(1 << 5, |a, k| a | (1 << k));
+    let reach = |i: usize| {
+        let w = &u[i];
+        if !free(i) || w.amt.max(w.lent_n) == 0 {
+            return None;
+        }
+        // the pips it may be tapped for and live, and whether it may be tapped for generic mana
+        let (pips, any) = match life {
+            Some(life) if can_hurt(g, w.src) => {
+                let lives = |col: &str| cheapest(g, w, 1, col).is_some_and(|x| x.0.loss < life);
+                let pips = (0..6).filter(|&k| lives(PIPS[k].encode_utf8(&mut [0; 4]))).fold(0, |a, k| a | (1 << k));
+                (pips, lives(""))
+            }
+            _ => (present, true),
+        };
+        let mut r = Reach {
+            filter: w.shape == Shape::Filter,
+            amt: w.amt,
+            lent_n: w.lent_n,
+            seed: any && seeds(g, w),
+            made: [0; 64],
+            lent: [0; 64],
+        };
+        let mut set = present;
+        while set > 0 {
+            if set & pips != 0 {
+                r.made[set as usize] = crate::engine::mana_search::toward(g, w, set & pips);
+                if (0..5).any(|k| set & pips & (1 << k) != 0 && w.lent.has(PIPS[k])) {
+                    r.lent[set as usize] = w.lent_n;
+                }
+            }
+            set = (set - 1) & present;
+        }
+        Some(r)
+    };
+    (present, (0..u.len()).map(reach).collect())
+}
+
+/// the most mana of the colours `at` the free units make together, the one of `spent` (if any) activating nothing
+fn most_of_set(reach: &[Option<Reach>], free: &impl Fn(usize) -> bool, at: usize, spent: Option<usize>) -> u32 {
+    let (mut plain, mut seed, mut seed_in) = (0u32, 0u32, 0u32);
+    // the "{1}, {T}" sources worth activating: how many, their mana of the set and their other mana
+    let (mut filters, mut filter, mut over) = (0u32, 0u32, 0u32);
+    for (i, r) in reach.iter().enumerate().filter_map(|(i, r)| Some((i, r.as_ref()?))).filter(|x| free(x.0)) {
+        let made = r.made[at];
+        let may_seed = spent != Some(i);
+        if r.filter {
+            // (an ability lent to it needs no {1}: taken when activating it would gain nothing)
+            if r.lent_n > 0 && r.lent[at] + 1 >= made {
+                plain = plain.saturating_add(r.lent[at]);
+                if may_seed {
+                    seed = seed.saturating_add(r.lent_n);
+                    seed_in = seed_in.saturating_add(r.lent[at]);
+                }
+            } else if made > 0 || r.amt >= 2 {
+                filters += 1;
+                filter = filter.saturating_add(made);
+                over = over.saturating_add(r.amt.saturating_sub(made));
+            }
+        } else {
+            plain = plain.saturating_add(made);
+            if r.seed && may_seed {
+                seed = seed.saturating_add(r.amt.max(r.lent_n));
+                seed_in = seed_in.saturating_add(made);
+            }
+        }
+    }
+    // (each needs its {1}: from mana outside the set first, another's included, the first one's from a source
+    // that needs none; with no such source at all they make nothing)
+    let outside = seed.saturating_sub(seed_in);
+    let short = filters.saturating_sub(outside.saturating_add(over)).max(u32::from(filters > 0 && outside == 0));
+    let filter = if seed == 0 { 0 } else { filter.saturating_sub(short) };
+    plain.saturating_add(filter)
+}
+
+/// What the units `free` picks can still make, colours included: summed over every set of colours, the most mana of
+/// that set they make. A board that pays everything another pays scores no less
+fn worth_of(present: u8, reach: &[Option<Reach>], free: impl Fn(usize) -> bool) -> u64 {
+    let mut sum = 0;
+    let mut set = present;
+    while set > 0 {
+        sum += u64::from(most_of_set(reach, &free, set as usize, None));
+        set = (set - 1) & present;
+    }
+    sum
+}
+
+/// boards of this many units or fewer, with a source that needs mana to be activated, are measured exactly (`Pools`)
+const EXACT_UNITS: usize = 8;
+
+/// every way each unit can be tapped, for counting what a set of them can make: a source that needs mana to be
+/// activated is not told apart from the others by sets of colours (its {1} and a colour want the same source)
+struct Pools {
+    /// per unit: (does this way need {1}, the mana it makes: a byte of count for each of the six kinds)
+    ways: Vec<Vec<(bool, u64)>>,
+}
+
+impl Pools {
+    /// None where the count would be large (`EXACT_UNITS`, a source of more than four mana)
+    fn of(g: &Game, u: &[Unit], life: Option<i32>) -> Option<Pools> {
+        if u.len() > EXACT_UNITS || !u.iter().any(|w| w.shape == Shape::Filter) {
+            return None;
+        }
+        if u.iter().any(|w| w.amt.max(w.lent_n) > 4) {
+            return None;
+        }
+        let ways = u.iter().map(|w| {
+            let mut ways = vec![];
+            let lives = |second: bool, n: u32, col: &str| {
+                life.is_none_or(|life| !can_hurt(g, w.src) || ability_price(g, w, second, n, col).loss < life)
+            };
+            for second in [false, true] {
+                let Some((_, cap, _)) = ability(w, second) else { continue };
+                if cap == 0 || (second && w.lent.is_empty()) {
+                    continue;
+                }
+                let needs = !second && w.shape == Shape::Filter;
+                // every mix of `cap` mana over the six kinds that the ability can make at once
+                let mut mixes = vec![[0u8; 6]];
+                for _ in 0..cap {
+                    mixes = mixes
+                        .iter()
+                        .flat_map(|m| {
+                            (0..6).map(move |k| {
+                                let mut x = *m;
+                                x[k] += 1;
+                                x
+                            })
+                        })
+                        .collect();
+                    mixes.sort_unstable();
+                    mixes.dedup();
+                }
+                for m in mixes {
+                    let mut r = [0u8; 7];
+                    r[..6].copy_from_slice(&m);
+                    let col: String = (0..6).flat_map(|k| std::iter::repeat_n(PIPS[k], m[k] as usize)).collect();
+                    if fits(g, w, second, cap, r) && lives(second, cap, &col) {
+                        ways.push((needs, (0..6).fold(0, |a, k| a | u64::from(m[k]) << (8 * k))));
+                    }
+                }
+            }
+            ways
+        });
+        Some(Pools { ways: ways.collect() })
+    }
+
+    /// how many different mana pools the units `free` picks can pay out of: more for a board that pays all another
+    /// pays and more
+    fn count(&self, free: impl Fn(usize) -> bool) -> u64 {
+        let units = || (0..self.ways.len()).filter(|&i| free(i) && !self.ways[i].is_empty());
+        let filter = |i: &usize| self.ways[*i].iter().any(|w| w.0);
+        // the sources that need no {1}: each adds its mana to every pool before it (tapping one never pays less)
+        let mut pools: Vec<u64> = vec![0];
+        for i in units().filter(|i| !filter(i)) {
+            pools = pools.iter().flat_map(|&p| self.ways[i].iter().map(move |w| p + w.1)).collect();
+            pools.sort_unstable();
+            pools.dedup();
+        }
+        // then those that do, each once, in any order
+        let filters: Vec<usize> = units().filter(filter).collect();
+        let mut seen: HashSet<(u32, u64)> = pools.iter().map(|&p| (0, p)).collect();
+        let mut todo: Vec<(u32, u64)> = seen.iter().copied().collect();
+        let kinds = |p: u64| (0..6).map(|k| 1u64 << (8 * k)).filter(move |one| p & (one * 0xff) != 0);
+        while let Some((mask, pool)) = todo.pop() {
+            for (j, &i) in filters.iter().enumerate().filter(|x| mask & (1 << x.0) == 0) {
+                for &(needs, m) in &self.ways[i] {
+                    let mut push = |p: u64| {
+                        let next = (mask | (1 << j), p);
+                        if seen.insert(next) {
+                            todo.push(next);
+                        }
+                    };
+                    if needs {
+                        kinds(pool).for_each(|one| push(pool - one + m));
+                    } else {
+                        push(pool + m);
+                    }
+                }
+            }
+        }
+        // every part of every pool, once
+        let mut parts: HashSet<u64> = HashSet::new();
+        let mut todo: Vec<u64> = seen.into_iter().map(|x| x.1).collect();
+        while let Some(p) = todo.pop() {
+            if parts.insert(p) {
+                todo.extend(kinds(p).map(|one| p - one));
+            }
+        }
+        parts.len() as u64
+    }
+}
+
+/// what the units `free` picks of `u` can still make, by the measure that suits `u` (the same for all the leftovers of
+/// one board)
+fn worth(g: &Game, u: &[Unit], free: impl Fn(usize) -> bool, life: Option<i32>) -> u64 {
+    if let Some(pools) = Pools::of(g, u, life) {
+        return pools.count(free);
+    }
+    let (present, reach) = reaches(g, u, free, life);
+    worth_of(present, &reach, |_| true)
+}
+
+/// the permanent a tap of unit w takes: its own, or the land its Aura is on
+fn tapped_by(g: &Game, w: &Unit) -> Option<PermId> {
+    match w.src {
+        Source::Land(x) | Source::RestrLand(x) | Source::Perm(x) | Source::Priest(x, _) | Source::SacLand(x) => Some(x),
+        Source::LandAura(a) => g.perm(a).attached,
+        _ => None,
+    }
+}
+
+/// how good what a payment leaves is, the smallest first: what stays untapped, then as few taps as may be, then what
+/// stays untapped or floats
+type LeftKey = (std::cmp::Reverse<u64>, usize, std::cmp::Reverse<u64>);
+
+fn left_key(g: &Game, u: &[Unit], plan: &Plan, kept: Option<u64>) -> LeftKey {
+    let (used, col) = (&plan.used, &plan.col);
+    let life = u.iter().find_map(|w| payer(g, w.src)).map(|p| g.player(p).life - plan.price.loss);
+    let tapped: Vec<PermId> = (0..u.len()).filter(|&i| used[i] > 0).filter_map(|i| tapped_by(g, &u[i])).collect();
+    let free = |i: usize| used[i] == 0 && tapped_by(g, &u[i]).is_none_or(|x| !tapped.contains(&x));
+    let now = units_left(g, u, used, col);
+    let taps = (0..u.len()).filter(|&i| used[i] > 0).count();
+    let untapped = kept.unwrap_or_else(|| worth(g, u, free, life));
+    (std::cmp::Reverse(untapped), taps, std::cmp::Reverse(worth(g, &now, |_| true, life)))
+}
+
 /// `plan_priced` where some sources cost {1} to activate: every choice of how many of each kind of them to use is planned
 /// with their activation costs added (one pip 'S' only other mana can pay, the rest 'T' any mana: with one from
-/// elsewhere they can be activated one after another), and the best kept: by `cost_key`, then the one that leaves the
-/// most mana untapped
-fn plan_filtered(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool) -> Option<Plan> {
+/// elsewhere they can be activated one after another), and the best kept: by `cost_key`, then what it leaves
+/// (`left_key`). `first_only`: the first payment found will do
+fn plan_filtered(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool, first_only: bool) -> Option<Plan> {
     // the units alike in all that matters, by kind
     let mut kinds: Vec<Vec<usize>> = vec![];
     for (i, w) in u.iter().enumerate().filter(|x| x.1.shape == Shape::Filter && x.1.amt > 0) {
@@ -1749,7 +2334,7 @@ fn plan_filtered(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: boo
     }
     let auras = if u.iter().any(|w| matches!(w.src, Source::LandAura(_))) { hosts(g, u) } else { vec![] };
     let who = u.iter().find_map(|w| payer(g, w.src));
-    let mut best: Option<((CostKey, std::cmp::Reverse<u32>), Plan)> = None;
+    let mut best: Option<((CostKey, LeftKey), Plan)> = None;
     let mut take = vec![0usize; kinds.len()];
     loop {
         let mut v = u.to_vec();
@@ -1779,20 +2364,19 @@ fn plan_filtered(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: boo
             && let Some(plan) = plan_plain(g, &v, generic, &all, pool_first)
             && chosen.iter().all(|&i| plan.used[i] > 0)
         {
-            let free = |i: &usize| plan.used[*i] == 0 && u[*i].amt.max(u[*i].lent_n) > 0;
-            let others = (0..u.len()).filter(free).filter(|&i| u[i].shape != Shape::Filter);
-            let mut left: u32 = others.map(|i| u[i].amt.max(u[i].lent_n)).sum();
-            if left > 0 {
-                let filters = (0..u.len()).filter(free).filter(|&i| u[i].shape == Shape::Filter);
-                left += filters.map(|i| u[i].amt.saturating_sub(1)).sum::<u32>();
-            }
-            let key = (cost_key(g, who, plan.lr, plan.price), std::cmp::Reverse(left));
             let mut plan = plan;
             for &i in &chosen {
                 plan.col[i].push(OWN_FILTER);
             }
-            if best.as_ref().is_none_or(|b| key < b.0) {
-                best = Some((key, plan));
+            if first_only {
+                return Some(plan);
+            }
+            let cost = cost_key(g, who, plan.lr, plan.price);
+            if best.as_ref().is_none_or(|b| cost <= b.0.0) {
+                let key = (cost, left_key(g, u, &plan, None));
+                if best.as_ref().is_none_or(|b| key < b.0) {
+                    best = Some((key, plan));
+                }
             }
         }
         // the next choice of counts
@@ -1929,9 +2513,10 @@ fn greedy_plan(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool)
             let k = (
                 tapped(i),
                 !restricted_float(w.src),
-                last_resort(w.src),
+                w.last,
                 price.loss > paid[i].loss,
-                fresh,
+                // (a chosen "{1}, {T}" source is paid for already: its mana goes first)
+                fresh && w.shape != Shape::Filter,
                 attack[i],
                 colours,
                 use_lent,
@@ -1996,10 +2581,11 @@ fn greedy_plan(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool)
             let k = (
                 tapped(i),
                 !restricted_float(w.src),
-                last_resort(w.src),
+                w.last,
                 price.loss > paid[i].loss,
-                fresh,
-                fresh && is_pain(g, w.src) && !use_lent,
+                fresh && w.shape != Shape::Filter,
+                // (an ability lent to it costs none of the land's life)
+                fresh && is_pain(g, w.src) && !use_lent && w.shape != Shape::Lent,
                 attack[i],
                 lands_first && !matches!(w.src, Source::Land(_) | Source::RestrLand(_) | Source::LandAura(_)),
                 waste,
@@ -2021,7 +2607,7 @@ fn greedy_plan(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool)
         need -= take;
         (total, paid[i]) = (next, price);
     }
-    let lr = (0..u.len()).filter(|&i| used[i] > 0 && last_resort(u[i].src)).count() as u32;
+    let lr = (0..u.len()).filter(|&i| used[i] > 0 && u[i].last).count() as u32;
     Some(Plan { used, col, price: total, lr })
 }
 
@@ -2440,7 +3026,8 @@ fn units_left(g: &Game, u: &[Unit], used: &[u32], col: &[String]) -> Vec<Unit> {
         let lent = uses_lent(g, w, used[i], &col[i]);
         let colourless = colourless_tap(g, w, lent, &col[i]);
         for (cols, amt, _) in leftover_groups(w, lent, used[i], &col[i], elsewhere, colourless) {
-            v.push(Unit::free(w.src, cols, amt));
+            // (mana made already gives nothing more up)
+            v.push(Unit { last: false, ..Unit::free(w.src, cols, amt) });
         }
     }
     v
@@ -3356,7 +3943,11 @@ pub fn land_card_unit(g: &Game, p: PlayerId, c: CardId) -> Unit {
     if amt == 1 {
         cols = cols.union(leyline);
     }
-    let own = Unit::shaped(Source::float(Kind::Any), cols, amt, shape_of(t, letters, cols, amt, amt, true));
+    let mut own = Unit::shaped(Source::float(Kind::Any), cols, amt, shape_of(t, letters, cols, amt, amt, true));
+    // (a "{1}, {T}" land makes nothing without other mana to activate it)
+    if let Some(pair) = g.db.get(c).mana_filter {
+        own = Unit::shaped(Source::float(Kind::Any), Colors::from_letters(pair), 2, Shape::Filter);
+    }
     if amt == 1 { own } else { lend(own, leyline, 1, false) }
 }
 
@@ -3365,11 +3956,21 @@ pub fn land_card_unit(g: &Game, p: PlayerId, c: CardId) -> Unit {
 /// too), a dork no longer summoning sick, and one more land if it holds one. Colours are not counted.
 pub fn next_turn_mana(g: &Game, p: PlayerId) -> u32 {
     let pl = g.player(p);
+    // (a "{1}, {T}" source adds one mana net, and nothing when there is no other mana to activate it)
+    let mut filters = 0u32;
     let lands: u32 = pl
         .lands
         .iter()
         .filter(|&&l| g.perm(l).on_bf)
-        .map(|&l| g.db.get(g.perm(l).card()).tags.int(Tag::Amt).unwrap_or(1).max(0) as u32)
+        .map(|&l| {
+            let d = g.db.get(g.perm(l).card());
+            if d.mana_filter.is_some() {
+                filters += 1;
+                0
+            } else {
+                d.tags.int(Tag::Amt).unwrap_or(1).max(0) as u32
+            }
+        })
         .sum();
     let perms: u32 = pl
         .perms
@@ -3389,7 +3990,8 @@ pub fn next_turn_mana(g: &Game, p: PlayerId) -> u32 {
         .map(|c| {
             let t = &g.db.get(c).tags;
             if g.db.get(c).mana_filter.is_some() {
-                1 // a Signet: two mana for one put in
+                filters += 1; // a Signet: two mana for one put in
+                0
             } else if let Some(r) = t.str(Tag::Rock) {
                 r.split_once(':').map_or(r, |x| x.0).parse().unwrap_or(1)
             } else if t.has(Tag::Dork) || t.has(Tag::Chromemox) {
@@ -3400,7 +4002,8 @@ pub fn next_turn_mana(g: &Game, p: PlayerId) -> u32 {
         })
         .sum();
     let drop = u32::from(pl.hand.iter().any(|&c| g.db.get(c).land));
-    lands + perms + drop
+    let others = lands + perms + drop;
+    others + if others > 0 { filters } else { 0 }
 }
 
 /// The mana units of p's mana permanents that `mana_units` leaves out now but p has on its next turn: a tapped Rock,

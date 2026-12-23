@@ -197,6 +197,35 @@ pub fn controlled(g: &Game, p: PlayerId) -> impl Iterator<Item = PermId> + '_ {
     g.player(p).lands.iter().copied().filter(|&l| !g.perm(l).phased).chain(animated.map(|a| a.2))
 }
 
+/// p's lands that can be chosen: a phased-out one is treated as though it didn't exist (CR 702.26b)
+pub fn present(g: &Game, p: PlayerId) -> Vec<PermId> {
+    g.player(p).lands.iter().copied().filter(|&l| !g.perm(l).phased).collect()
+}
+
+/// p's permanents: the battlefield's and the lands (an animated land once, a phased-out one not at all), and the
+/// Treasure, Clue, Food and Blood tokens, which are counts
+pub fn permanents(g: &Game, p: PlayerId) -> u32 {
+    let pl = g.player(p);
+    let body = |m: PermId| g.animated.iter().any(|a| a.1 == m);
+    let perms = pl.perms.iter().filter(|&&m| g.perm(m).on_bf && !g.perm(m).phased && !body(m)).count();
+    (perms + count(g, p)) as u32 + pl.treasures + pl.clues + pl.foods + pl.bloods
+}
+
+/// The city's blessing (ascend: ten or more permanents; once had, kept for the game, CR 702.131c): does p have it, or
+/// get it now? Asked by the ascend cards
+pub fn city_blessing(g: &mut Game, p: PlayerId) -> bool {
+    let key = intern("city_blessing");
+    if g.player(p).stats.get(&key).is_some_and(|&n| n > 0) {
+        return true;
+    }
+    if permanents(g, p) >= 10 {
+        g.player_mut(p).stat(key, 1);
+        crate::glog!(g, "    {} has the city's blessing", g.player(p).name);
+        return true;
+    }
+    false
+}
+
 /// how many lands p controls (`controlled`)
 pub fn count(g: &Game, p: PlayerId) -> usize {
     controlled(g, p).count()
@@ -1211,7 +1240,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
 /// **Sungrass Prairie, Ferrous Lake**: {1},{T}: Add two mana. With no other untapped land to pay the {1} they make
 /// nothing; with one they net one mana (the other land's mana pays, the land makes two)
 fn pay_one_for_two(g: &Game, p: PlayerId, l: PermId) -> u32 {
-    g.player(p).lands.iter().any(|&x| x != l && !g.perm(x).tapped) as u32
+    present(g, p).into_iter().any(|x| x != l && !g.perm(x).tapped) as u32
 }
 
 /// **Spire of Industry**: {T}: Add {C}. {T}, Pay 1 life: any colour, only if you control an artifact (the life is the

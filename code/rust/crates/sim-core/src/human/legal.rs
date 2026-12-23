@@ -524,7 +524,7 @@ fn check_counter_by(g: &Game, p: PlayerId, ctr: CardId, spell: CardId, tapping: 
     }
     let (gn, pips) = engine::stack::counter_cost(g, ctr, Some(spell), Some(p));
     let problem = if tapping {
-        (!mana::can_tap_to_pay(g, p, gn, &pips))
+        (!mana::can_tap_to_pay_for(g, p, ctr, gn, &pips))
             .then(|| format!("You can't pay {} by tapping your sources.", mana::cost_text(gn, &pips)))
     } else {
         mana::card_cost_problem(g, p, ctr, gn, &pips)
@@ -711,7 +711,7 @@ fn check_cast_gy_by(g: &Game, p: PlayerId, c: CardId, tapping: bool) -> Option<S
         return Some(format!("{name} has no creature card to return."));
     }
     if tapping {
-        return (!mana::can_tap_to_pay(g, p, gn, &pips))
+        return (!mana::can_tap_to_pay_for(g, p, c, gn, &pips))
             .then(|| format!("Can't cast {name} from your graveyard: your sources can't pay for it."));
     }
     mana::card_cost_problem(g, p, c, gn, &pips).map(|why| format!("Can't cast {name} from your graveyard. {why}"))

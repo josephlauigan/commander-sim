@@ -478,11 +478,16 @@ fn blueprints_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
         g.perm_mut(src).data.set(DataKey::Echo, Val::Str("done"));
         return Ok(());
     }
-    let total = total_mana(g, p, false);
-    let hand = g.player(p).hand.len();
-    let pays = can_pay(g, p, 6, "", false) && g.player(p).library.len() > 12 && (total >= 9 || hand <= 2);
     g.perm_mut(src).data.set(DataKey::Echo, Val::Str("done"));
-    if pays && pay(g, p, 6, "", false)? {
+    let paid = if crate::human::is_human(g, p) {
+        crate::human::choices::pay_tax(g, p, 6, "Urza's Blueprints' echo (or sacrifice it)")?
+    } else {
+        let total = total_mana(g, p, false);
+        let hand = g.player(p).hand.len();
+        let pays = can_pay(g, p, 6, "", false) && g.player(p).library.len() > 12 && (total >= 9 || hand <= 2);
+        pays && pay(g, p, 6, "", false)?
+    };
+    if paid {
         crate::glog!(g, "    {} pays {{6}} for Urza's Blueprints' echo", pname(g, p));
     } else if live(g, src) {
         crate::glog!(g, "    {} doesn't pay Urza's Blueprints' echo", pname(g, p));

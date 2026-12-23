@@ -642,13 +642,8 @@ fn eruption_target(g: &Game, p: PlayerId) -> Option<(PlayerId, PermId)> {
         return Some(x);
     }
     let q = crate::impls::t3::top_threat(g, p)?;
-    g.player(q)
-        .lands
-        .iter()
-        .copied()
-        .find(|&l| !g.perm(l).tapped)
-        .or(g.player(q).lands.first().copied())
-        .map(|l| (q, l))
+    let lands = crate::impls::lands::present(g, q);
+    lands.iter().copied().find(|&l| !g.perm(l).tapped).or(lands.first().copied()).map(|l| (q, l))
 }
 
 /// Destroy target land. Its controller may search their library for a basic land card, put it onto the battlefield

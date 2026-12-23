@@ -143,7 +143,7 @@ pub fn annex_life(g: &mut Game, p: PlayerId, d: PlayerId, xs: Vec<PermId>) -> Re
     for m in xs {
         if crate::human::is_human(g, p) {
             let mut labels = vec![];
-            if can_pay(g, p, 0, "W", false) {
+            if crate::human::mana::can_tap_to_pay(g, p, 0, "W") {
                 labels.push("pay {W}".to_string());
             }
             if g.player(p).life > 2 {
@@ -152,8 +152,9 @@ pub fn annex_life(g: &mut Game, p: PlayerId, d: PlayerId, xs: Vec<PermId>) -> Re
             let prompt = format!("Norn's Annex: attacking with {} costs {{W/P}}", g.perm(m).name);
             match crate::human::choices::choose(g, p, "choose", &prompt, &labels, Some("don't attack with it"), None)? {
                 Some(k) if labels[k] == "pay {W}" => {
-                    pay(g, p, 0, "W", false)?;
-                    out.push(m);
+                    if crate::human::mana::pay_cost_ask(g, p, 0, "W", "Norn's Annex", None)? {
+                        out.push(m);
+                    }
                 }
                 Some(_) => {
                     lose_life(g, p, 2, Some(p), "other", None)?;
@@ -1430,8 +1431,13 @@ fn tithes_block(
     }
     let mut kept = vec![];
     for (a, b) in assign.drain(..).collect::<Vec<_>>() {
-        if can_pay(g, d, 1, "", false) {
-            pay(g, d, 1, "", false)?;
+        let paid = if crate::human::is_human(g, d) {
+            let prompt = format!("Archangel of Tithes: pay {{1}} to block {} with {}?", g.perm(a).name, g.perm(b).name);
+            crate::human::mana::pay_tax_ask(g, d, 1, "Archangel of Tithes", Some(prompt))?
+        } else {
+            can_pay(g, d, 1, "", false) && pay(g, d, 1, "", false)?
+        };
+        if paid {
             kept.push((a, b));
         }
     }

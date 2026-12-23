@@ -227,11 +227,12 @@ fn a_changeling_is_an_eldrazi_for_the_temple() {
 /// float_leftover and source_restr: the Temple's second {C} floats keeping the restriction
 #[test]
 fn the_temples_leftover_floats_restricted() {
-    let (mut g, t) = temple_board(4); // four Wastes, then the Temple: the Temple is the last unit, used for one of its two
-    let rs = hand(&mut g, P0, &["Reality Smasher"])[0]; // {4}{C}
-    let (gn, pips) = cost_of(&g, P0, rs);
-    assert!(pay_spell(&mut g, P0, rs, gn, &pips, false).unwrap());
-    assert!(g.perm(t).tapped, "the Temple paid for one of the five");
+    // the Temple alone, {1} left of Reality Smasher's cost (with other lands the planner taps those instead of floating
+    // restricted mana)
+    let (mut g, t) = temple_board(0);
+    let rs = hand(&mut g, P0, &["Reality Smasher"])[0];
+    assert!(pay_spell(&mut g, P0, rs, 1, "", false).unwrap());
+    assert!(g.perm(t).tapped, "the Temple paid the one");
     assert_eq!(floating(&g, Restr::ColorlessEldrazi), 1, "its other {{C}} floats, restricted");
     assert_eq!(floating(&g, Restr::None), 0);
     // the leftover pays for another Eldrazi spell (three more Wastes + 1), not for Sol Ring

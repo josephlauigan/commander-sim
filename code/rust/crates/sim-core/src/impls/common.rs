@@ -3052,9 +3052,13 @@ fn grass(g: &mut Game, src: Src, p: PlayerId) -> Res {
     }
     let age = g.perm(src).data.get(DataKey::Age).map_or(0, Val::int) + 1;
     g.perm_mut(src).data.set(DataKey::Age, Val::Int(age));
-    if age <= 3 && can_pay(g, p, age as u32, "", false) {
-        pay(g, p, age as u32, "", false)?;
+    // (a person decides for themself, at any age)
+    let paid = if crate::human::is_human(g, p) {
+        crate::human::choices::pay_tax(g, p, age as u32, &format!("Elephant Grass (cumulative upkeep, age {age})"))?
     } else {
+        age <= 3 && can_pay(g, p, age as u32, "", false) && pay(g, p, age as u32, "", false)?
+    };
+    if !paid && g.perm(src).on_bf {
         die(g, src, "sac")?;
     }
     Ok(())

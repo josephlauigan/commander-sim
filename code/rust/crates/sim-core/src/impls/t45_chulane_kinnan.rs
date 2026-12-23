@@ -216,7 +216,8 @@ fn alarm_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 // ================================================================== Mana Breach
 /// the land q returns to hand: a tapped one first, then the one making the fewest colours
 fn breach_land(g: &Game, q: PlayerId) -> Option<PermId> {
-    min_by(&g.player(q).lands, |l| (!g.perm(l).tapped) as i32 as f64 * 10.0 + land_colors_now(g, q, l).count() as f64)
+    let lands = crate::impls::lands::present(g, q);
+    min_by(&lands, |l| (!g.perm(l).tapped) as i32 as f64 * 10.0 + land_colors_now(g, q, l).count() as f64)
 }
 
 /// Whenever a player casts a spell, that player returns a land they control to its owner's hand.

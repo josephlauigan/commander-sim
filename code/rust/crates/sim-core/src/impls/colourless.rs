@@ -45,6 +45,11 @@ pub fn colourless_eldrazi(d: &CardDef) -> bool {
     colourless_spell(d) && (d.has_subtype("eldrazi") || d.has_kw("changeling"))
 }
 
+/// a colourless Eldrazi permanent: its abilities may be paid with Eldrazi Temple's {C}{C}
+pub(crate) fn eldrazi_permanent(g: &Game, m: PermId) -> bool {
+    crate::engine::chars::colors(g, m).is_empty() && crate::engine::values::has_type(g, m, "eldrazi")
+}
+
 /// The restricted second ability of a land: its restriction, and how many lands its controller needs for it (0: none).
 /// Eldrazi Temple and Shrine of the Forsaken Gods only.
 pub fn restricted_cc(name: &str) -> Option<(Restr, usize)> {

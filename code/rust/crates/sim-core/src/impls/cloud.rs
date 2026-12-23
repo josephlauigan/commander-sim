@@ -1304,21 +1304,6 @@ fn open_the_armory(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &crate::state::C
 // ------------------------------------------------------------------ Andúril, Narsil Reforged
 const NARSIL: &str = "Andúril, Narsil Reforged";
 
-/// Ascend: ten or more permanents (lands count; the engine's one rule for the city's blessing) give the city's
-/// blessing for the rest of the game, remembered in the player's stats once seen
-fn city_blessing(g: &mut Game, p: PlayerId) -> bool {
-    let key = intern("city_blessing");
-    if g.player(p).stats.get(&key).is_some_and(|&n| n > 0) {
-        return true;
-    }
-    if g.player(p).perms.len() + g.player(p).lands.len() >= 10 {
-        g.player_mut(p).stat(key, 1);
-        crate::glog!(g, "    {} has the city's blessing", g.player(p).name);
-        return true;
-    }
-    false
-}
-
 /// **Andúril, Narsil Reforged**: "Ascend. Whenever equipped creature attacks, put a +1/+1 counter on each creature you
 /// control. If you have the city's blessing, put two +1/+1 counters on each creature you control instead. Equip {3}."
 /// (Cloud's doubling queues this trigger twice while the Equipment is on him.)
@@ -1330,7 +1315,7 @@ fn narsil_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Player
     if !trigger_window(g, p, Some(src), "+1/+1 counters on each creature", Some(3.0))? {
         return Ok(vec![]);
     }
-    let n = if city_blessing(g, p) { 2 } else { 1 };
+    let n = if crate::impls::lands::city_blessing(g, p) { 2 } else { 1 };
     let mine: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
     for m in mine {
         repl::put_plus(g, m, n);

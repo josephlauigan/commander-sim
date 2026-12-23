@@ -323,8 +323,7 @@ fn tilonalli(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) 
     }
     pay(g, p, x as u32, "R", false)?;
     let made = attacking_tokens(g, p, x as u32, 1, "R")?;
-    let city = g.player(p).perms.len() + g.player(p).lands.len() >= 10;
-    if !city {
+    if !crate::impls::lands::city_blessing(g, p) {
         for &m in &made {
             g.perm_mut(m).temp = true; // exiled at the end step
         }
@@ -960,7 +959,7 @@ fn tendershoot(g: &mut Game, src: Src, _p: PlayerId) -> Res {
     if !trigger_window(g, o, Some(src), "create a Saproling", None)? {
         return Ok(());
     }
-    let city = g.player(o).perms.len() + g.player(o).lands.len() >= 10;
+    let city = crate::impls::lands::city_blessing(g, o);
     let spec = Tokens {
         types: vec!["saproling"],
         color: Some(Colors::from_letters("G")),

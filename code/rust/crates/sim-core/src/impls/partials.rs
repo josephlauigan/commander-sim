@@ -1757,13 +1757,13 @@ fn chain_ai(g: &mut Game, c: PlayerId, recast: Option<u32>) -> Res<Option<Player
 /// may copy this spell and may choose a new target for that copy." The copy bounces another nonland permanent; its
 /// controller is returned (they are offered a copy next).
 fn chain_person(g: &mut Game, q: PlayerId) -> Res<Option<PlayerId>> {
-    if g.player(q).lands.is_empty() {
+    if crate::impls::lands::present(g, q).is_empty() {
         return Ok(None);
     }
     if !crate::human::choices::yes_no(g, q, "Chain of Vapor: sacrifice a land to copy it?")? {
         return Ok(None);
     }
-    let lands = g.player(q).lands.clone();
+    let lands = crate::impls::lands::present(g, q);
     let Some(l) =
         crate::human::cards::pick_perm(g, q, "choose", "Chain of Vapor: sacrifice which land?", &lands, None)?
     else {
@@ -2064,9 +2064,12 @@ fn draco_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
         return Ok(());
     }
     let n = (10 - 2 * domain(g, p)).max(0) as u32;
-    if can_pay(g, p, n, "", false) {
-        pay(g, p, n, "", false)?;
+    let paid = if crate::human::is_human(g, p) {
+        crate::human::choices::pay_tax(g, p, n, "Draco (or sacrifice it)")?
     } else {
+        can_pay(g, p, n, "", false) && pay(g, p, n, "", false)?
+    };
+    if !paid && on(g, p, src) {
         crate::glog!(g, "    {} sacrifices Draco", pname(g, p));
         die(g, src, "sac")?;
     }

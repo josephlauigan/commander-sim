@@ -662,7 +662,6 @@ fn node_limit_stress_on_one_colour_lotuses() {
 }
 
 #[test]
-#[ignore = "adv4: NODE_LIMIT refuses constructively payable colour-fragmented boards, open"]
 fn node_limit_must_not_refuse_a_payable_fragmented_colour_cost() {
     let mut refused = vec![];
     for n in [15usize, 50, 200] {
