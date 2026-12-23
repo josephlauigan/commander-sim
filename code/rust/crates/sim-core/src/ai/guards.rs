@@ -176,10 +176,12 @@ pub fn kills_player(g: &Game, p: PlayerId, a: &Action) -> bool {
     !g.tolling && !is_human(g, p) && tries && toll(g, p, |h| crate::ai::act::perform(h, p, a)).dies
 }
 
-/// would casting c kill p? `cast` is the whole cast as it would be made. Asked wherever the AI casts
+/// would casting c kill p? `cast` is the whole cast as it would be made. Asked wherever the AI casts. (A player who
+/// is already out of life, and about to lose for it, has nothing left to save by holding a card)
 pub fn kills_caster(g: &Game, p: PlayerId, c: CardId, cast: impl FnOnce(&mut Game) -> Res<bool>) -> bool {
     !g.tolling
         && !is_human(g, p)
+        && can_pay_away(g, p, 0)
         && (g.player(p).life <= LOW_LIFE || own_harm_reaches(g, p, c))
         && toll(g, p, cast).dies
 }

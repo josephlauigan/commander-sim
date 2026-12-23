@@ -512,6 +512,32 @@ fn a_counterspell_that_costs_a_last_life_is_not_cast() {
     assert_eq!(stack::pick_counter(&g, P, spell), None);
 }
 
+#[test]
+fn a_counterspell_under_a_tax_on_casting_is_not_cast_into_a_last_life() {
+    // Painful Quandary: casting it would cost the last 5 life. A card with no harm of its own, so only the board says so
+    for (life, cast) in [(5, false), (12, true)] {
+        let mut g = game();
+        perm(&mut g, Q, "Painful Quandary");
+        mana(&mut g);
+        g.player_mut(P).life = life;
+        let spell = card(&g, "Serra Angel");
+        let item = stack::spell_item(&mut g, Q, spell, Ctx::default(), 1.0);
+        let ctx = Ctx { counter: Some(item.id), ..Ctx::default() };
+        g.stack.push(item);
+        let c = hand(&mut g, P, &["Counterspell"])[0];
+        assert_eq!(cast::cast_card(&mut g, P, c, "hand", ctx).unwrap(), cast, "at {life}");
+        assert!(g.player(P).alive);
+    }
+}
+
+#[test]
+fn a_player_already_out_of_life_has_nothing_to_hold_a_card_for() {
+    let mut g = short(2, &["Sign in Blood"]);
+    g.player_mut(P).life = -2;
+    let c = g.player(P).hand[0];
+    assert!(!guards::kills_caster(&g, P, c, |h| cast::cast_card(h, P, c, "hand", Ctx::default())));
+}
+
 // ================================================================== 4. both halves of Expansion // Explosion
 #[test]
 fn explosion_on_the_stack_has_its_own_mana_value() {
