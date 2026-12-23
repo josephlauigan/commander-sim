@@ -2051,10 +2051,11 @@ fn leftover_groups(
     }
     let one = |c: char| Colors::from_letters(&c.to_string());
     let plain = Unit::shaped(w.src, cols, base, shape);
-    let mut out: Vec<(Colors, u32, bool)> = plain_leftover(g, &plain, mine.chars().count() as u32 + from_base, &mine, &elsewhere)
-        .into_iter()
-        .map(|(c, k)| (c, k, false))
-        .collect();
+    let mut out: Vec<(Colors, u32, bool)> =
+        plain_leftover(g, &plain, mine.chars().count() as u32 + from_base, &mine, &elsewhere)
+            .into_iter()
+            .map(|(c, k)| (c, k, false))
+            .collect();
     let same_left = same.saturating_sub(by_same + from_same);
     if same_left > 0 {
         // "of a type the permanent produced": {C} from a colourless tap, else one colour the tap made
@@ -2080,13 +2081,7 @@ fn leftover_groups(
 }
 
 /// `leftover_groups` of what a source made itself: `w.amt` mana of `w.cols` in `w.shape`
-fn plain_leftover(
-    g: &Game,
-    w: &Unit,
-    n: u32,
-    pips: &str,
-    elsewhere: &dyn Fn(char) -> u32,
-) -> Vec<(Colors, u32)> {
+fn plain_leftover(g: &Game, w: &Unit, n: u32, pips: &str, elsewhere: &dyn Fn(char) -> u32) -> Vec<(Colors, u32)> {
     let left = w.amt.saturating_sub(n);
     if left == 0 {
         return vec![];

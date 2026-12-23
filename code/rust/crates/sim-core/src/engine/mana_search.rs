@@ -255,8 +255,7 @@ impl<'a> Search<'a> {
             let mut pips = self.col[i].clone();
             pips.push(c);
             let Some((price, _)) = cheapest(self.g, &self.u[i], self.used[i] + 1, &pips) else { continue };
-            let total =
-                self.total - self.price[i] + price + host_price(self.g, self.u, &self.host, &self.used, i);
+            let total = self.total - self.price[i] + price + host_price(self.g, self.u, &self.host, &self.used, i);
             if !self.ok(total) || self.best.as_ref().is_some_and(|b| total.loss >= b.price.loss) {
                 continue;
             }

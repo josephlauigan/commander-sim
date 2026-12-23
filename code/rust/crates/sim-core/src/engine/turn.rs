@@ -129,7 +129,9 @@ fn untapped_by_rule(g: &Game, p: PlayerId, cd: CardId, rule: EnterRule) -> bool 
         EnterRule::More(n) => crate::impls::lands::count(g, p) as u32 >= n,
         EnterRule::Basics(n) => crate::impls::lands::controlled(g, p).filter(|&l| lt(l).basic).count() as u32 >= n,
         EnterRule::Opponents(n) => g.opps(p).count() as u32 >= n,
-        EnterRule::TypesMore(t, n) => crate::impls::lands::controlled(g, p).filter(|&l| land_types(g, l).intersects(t)).count() as u32 >= n,
+        EnterRule::TypesMore(t, n) => {
+            crate::impls::lands::controlled(g, p).filter(|&l| land_types(g, l).intersects(t)).count() as u32 >= n
+        }
         EnterRule::Reveal(ts) => {
             let cands: Vec<CardId> = pl
                 .hand

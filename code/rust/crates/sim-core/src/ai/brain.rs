@@ -1891,9 +1891,7 @@ fn spare_of(g: &Game, units: &[crate::engine::mana::Unit], used: &[u32]) -> Spar
     units
         .iter()
         .enumerate()
-        .filter(|(i, w)| {
-            used.get(*i).is_none_or(|&n| n == 0) && !matches!(w.src, crate::engine::mana::Source::Pool(_))
-        })
+        .filter(|(i, w)| used.get(*i).is_none_or(|&n| n == 0) && !matches!(w.src, crate::engine::mana::Source::Pool(_)))
         .map(|(_, w)| (mana_creature(g, w), w.amt))
         .collect()
 }
@@ -1980,9 +1978,16 @@ fn lethal_attacks(g: &Game, p: PlayerId, attackers: &[(PermId, i32)]) -> Vec<Let
 
 /// a play that is part of a win: a combo line's own action
 fn is_combo(label: &str) -> bool {
-    ["combo: ", "Doomsday (", "self-deck win: ", "Fblthp line", "Underworld Breach line", "Altar + Skeleton + Pawn loop"]
-        .iter()
-        .any(|c| label.starts_with(c))
+    [
+        "combo: ",
+        "Doomsday (",
+        "self-deck win: ",
+        "Fblthp line",
+        "Underworld Breach line",
+        "Altar + Skeleton + Pawn loop",
+    ]
+    .iter()
+    .any(|c| label.starts_with(c))
 }
 
 /// A main-phase play that taps creatures for mana leaves them out of this turn's attack: an ordinary play is worth a

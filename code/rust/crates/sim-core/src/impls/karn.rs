@@ -200,7 +200,8 @@ fn tower_mana(g: &Game, p: PlayerId, _l: PermId) -> u32 {
 /// Urza's Workshop: {C}, or with three or more artifacts {C} for each Urza's land you control
 fn workshop_mana(g: &Game, p: PlayerId, _l: PermId) -> u32 {
     if artifacts(g, p) >= 3 {
-        let n = crate::impls::lands::controlled(g, p).filter(|&l| g.db.get(g.perm(l).card()).has_subtype("urza's")).count();
+        let n =
+            crate::impls::lands::controlled(g, p).filter(|&l| g.db.get(g.perm(l).card()).has_subtype("urza's")).count();
         (n as u32).max(1)
     } else {
         1
