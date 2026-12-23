@@ -459,8 +459,12 @@ pub fn card_utility(g: &Game, p: PlayerId, s: &Situation, c: CardId) -> Option<f
     if (super::values::bomb_of(g, p, c) >= 5.0 || pl.is_commander(c) || base >= 70.0) && !d.land {
         u *= 1.0 - 0.35 * s.ctr_risk; // walking into open counter mana
     }
-    // nor removal with nothing worth removing (looked up last: it reads every permanent)
-    (!super::guards::removal_idle(g, p, c)).then(|| u - super::guards::harm_cost(g, p, c))
+    let harm = super::guards::harm_cost(g, p, c);
+    // removal with nothing worth removing is cast only for what else it does (looked up last: it reads every permanent)
+    if super::guards::removal_idle(g, p, c) {
+        return super::guards::other_uses(g, p, c).map(|v| u.min(v) - harm);
+    }
+    Some(u - harm)
 }
 
 /// --- c3: how much more an outside deck wants to cast its commander for the first time (utility points)
@@ -1453,7 +1457,7 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
     let thor = has(g, p, Tag::Thor) as i32;
     for &c in &g.player(p).hand {
         let d = g.db.get(c);
-        let r = d.tags.str(Tag::Rem).unwrap_or("");
+        let r = crate::engine::removal::rem_now(g, p, c).unwrap_or("");
         if !d.tag(Tag::Face)
             || !r.starts_with("dmg")
             || !can_pay_now(g, p, c)

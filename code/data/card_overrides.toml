@@ -8907,7 +8907,10 @@ status = "Full"
 note = "X = all spare mana; takes the best two of four modes: exile the best opposing creature with mana value X or less, scry X then draw, X 0/1 Eldrazi Spawn, exile up to X creature cards from opposing graveyards (its {X}{C}{C} cost has two real colourless pips: only {C} pays them, never a coloured or any-colour mana; tests/cards_colourless_mana.rs)"
 
 ["Eldrazi Confluence"]
-paths_ok = "the hand-written resolve does the card; the compiled spell, one exile mode only (no return, no +3/-3, no Scion), never resolves and stays as the AI's value of the card (dsl::card_value) until the AI phase"
+paths_ok = "the hand-written resolve does the card; the compiled spell, an exile mode and a Scion mode (no return, no +3/-3), never resolves and stays as the AI's value of the card (dsl::card_value, ai::guards::other_uses) until the AI phase"
+dsl = [
+  { type = "spell", effects = [{ do = "modal", choose = 3, modes = [[{ do = "exile", what = { sel = "target", filter = { type = "nonland" }, upto = false } }], [{ do = "token", n = 1, pow = 1, tgh = 1, keywords = [], attacking = false, warrior = false, types = ["eldrazi", "scion"] }]] }] },
+]
 tags = "rem=shrink3 tgt=c"
 status = "Full"
 note = "three choices: +3/-3 on the opposing creatures worth the most per choice (two or three choices for a bigger creature, toughness 0 dies), then each left over exiles and returns tapped a different own permanent with an enters effect worth 3 or more, else makes a 1/1 Eldrazi Scion; cast when an opposing creature of toughness 3 or less can be killed (its {2}{C}{C} cost has two real colourless pips: only {C} pays them, never a coloured or any-colour mana; tests/cards_colourless_mana.rs)"

@@ -4,6 +4,7 @@
 use crate::ai;
 use crate::cardcode;
 use crate::cards::{Colors, Types};
+use crate::dsl::model::{Ability, Num};
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::can_pay;
 use crate::engine::repl;
@@ -19,11 +20,36 @@ fn dmg_amount(kind: &str, prefix: &str) -> Option<i32> {
     kind.strip_prefix(prefix).and_then(|x| x.parse().ok())
 }
 
+/// the removal p's spell c does if it is cast now: its `rem` tag, with the damage its compiled spell counts ("damage
+/// equal to the number of creatures you control", Massive Raid) in place of the tag's stand-in number
+pub fn rem_now(g: &Game, p: PlayerId, c: CardId) -> Option<Sym> {
+    let d = g.db.get(c);
+    let tag = d.tags.str(Tag::Rem)?;
+    let counted = d.abilities.iter().find_map(|a| match a {
+        Ability::Spell { effects } => effects.iter().find(|e| {
+            e.kind == "damage"
+                && matches!(&e.n, Some(Num::Name(s)) if s == "creatures_you_control" || s.starts_with("type_"))
+        }),
+        _ => None,
+    });
+    match counted {
+        Some(e) if tag.starts_with("dmg") => {
+            Some(intern(&format!("dmg{}", crate::dsl::num(g, p, e.n.as_ref(), &Default::default(), None))))
+        }
+        _ => Some(intern(tag)),
+    }
+}
+
 /// the opposing permanents p may target with removal of this kind (`tgt`: which permanent types). Python's
 /// `legal_targets`.
 pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, spell: Option<CardId>) -> Vec<PermId> {
     let mut res = vec![];
     let st = spell.map(|s| g.db.get(s));
+    // the card's own removal, asked by its tag: the damage is what it would deal now
+    let kind = match spell {
+        Some(c) if g.db.get(c).tags.str(Tag::Rem) == Some(kind) => rem_now(g, p, c).unwrap_or(kind),
+        _ => kind,
+    };
     let stag = |t: Tag| st.is_some_and(|s| s.tag(t));
     for q in g.opps(p) {
         for &m in &g.player(q).perms {

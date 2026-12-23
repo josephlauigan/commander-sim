@@ -176,13 +176,11 @@ fn cast_somewhere(key: &str, name: &str, set: impl Fn(&mut Game)) -> bool {
 }
 
 #[test]
-#[ignore = "advv2: Kozilek's Command is never cast for its cards or Spawn without a creature worth exiling, open"]
 fn the_ai_still_casts_kozileks_command_for_its_other_modes() {
     assert!(cast_somewhere("molecule_man", "Kozilek's Command", |_| ()), "X Eldrazi Spawn, or scry X and draw");
 }
 
 #[test]
-#[ignore = "advv2: modal cards with a removal mode are never cast for the other modes, open"]
 fn the_ai_still_casts_modal_removal_for_its_other_modes() {
     let crowd = |g: &mut Game| {
         g.player_mut(Q).life = 6;
@@ -431,7 +429,6 @@ fn a_countered_adventure_goes_to_the_graveyard_as_the_printed_card() {
 
 // ================================================================== the trigger loop and look-ahead copies
 #[test]
-#[ignore = "advv2: a look-ahead copy keeps the depth of the triggers running in the real game, open"]
 fn a_look_ahead_copy_starts_with_no_trigger_running() {
     let mut g = game();
     g.dsl_depth = 3; // a decision taken while the third nested trigger resolves

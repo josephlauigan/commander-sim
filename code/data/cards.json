@@ -41728,8 +41728,8 @@
    "generic": 2,
    "pips": "CC",
    "tags": {
-    "rem": "shrink3",
-    "tgt": "c"
+    "rem": "exile",
+    "tgt": "nl"
    },
    "pow": 0,
    "tgh": 0,
@@ -41752,6 +41752,21 @@
            },
            "upto": false
           }
+         }
+        ],
+        [
+         {
+          "do": "token",
+          "n": 1,
+          "pow": 1,
+          "tgh": 1,
+          "keywords": [],
+          "attacking": false,
+          "warrior": false,
+          "types": [
+           "eldrazi",
+           "scion"
+          ]
          }
         ]
        ]

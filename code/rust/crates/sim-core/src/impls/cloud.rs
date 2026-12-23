@@ -1448,7 +1448,7 @@ pub fn judgment_respond(g: &mut Game, q: PlayerId, top: &crate::state::StackItem
     }
     let Some(c) = judgment_in_hand(g, q) else { return Ok(false) };
     let Some(spell) = top.card else { return Ok(false) };
-    let rem = top.ctx.rem_kind.or_else(|| g.db.get(spell).tags.str(crate::tag::Tag::Rem).map(intern));
+    let rem = top.ctx.rem_kind.or_else(|| crate::engine::removal::rem_now(g, top.controller, spell));
     let n: i32 = rem.and_then(|k| k.strip_prefix("dmg")).and_then(|x| x.parse().ok()).unwrap_or(0);
     let life = g.player(q).life;
     if n >= life || n >= 6 || (n >= 4 && n * 2 >= life) {

@@ -2,12 +2,14 @@
 //! that draws its controller out of their library.
 
 use crate::ai::lethal::{self, Blow};
-use crate::dsl::model::{Ability, Cost, Effect, Num, To};
-use crate::engine::removal::legal_targets;
+use crate::dsl::model::{Ability, Cost, Effect, Num, Sel, To};
+use crate::dsl::{DslCtx, card_matches_except, mode_value, value_of};
+use crate::engine::removal::{legal_targets, rem_now};
 use crate::engine::zones::max_by;
 use crate::hooks::Action;
 use crate::human::is_human;
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::pysum::PySum;
 use crate::state::Game;
 use crate::tag::Tag;
 
@@ -94,15 +96,14 @@ pub fn removal_target(g: &Game, p: PlayerId, c: CardId) -> Option<PermId> {
 /// an opponent that c, a burn spell that may go to a player, finishes
 pub fn lethal_face(g: &Game, p: PlayerId, c: CardId) -> Option<PlayerId> {
     let t = &g.db.get(c).tags;
-    let n: i32 = t.str(Tag::Rem)?.strip_prefix("dmg")?.parse().ok()?;
+    let n: i32 = rem_now(g, p, c)?.strip_prefix("dmg")?.parse().ok()?;
     if !t.has(Tag::Face) {
         return None;
     }
     g.opps(p).find(|&q| lethal::finishes(g, q, &[Blow::spell(p, n)]))
 }
 
-/// is c a removal spell (not a wipe or a counter) with nothing worth aiming at? Such a card has no value to cast,
-/// whatever else its data says
+/// is c a removal spell (not a wipe or a counter) with nothing worth aiming at? Then only `other_uses` is left
 pub fn removal_idle(g: &Game, p: PlayerId, c: CardId) -> bool {
     let d = g.db.get(c);
     !d.perm
@@ -111,6 +112,96 @@ pub fn removal_idle(g: &Game, p: PlayerId, c: CardId) -> bool {
         && !d.tag(Tag::Ctr)
         && removal_target(g, p, c).is_none()
         && lethal_face(g, p, c).is_none()
+}
+
+// ------------------------------------------------------------------ what else a removal spell does
+/// the permanent or spell an effect is aimed at (not every permanent, a player, or "up to" that many)
+fn aimed(e: &Effect) -> Option<&Sel> {
+    if !matches!(e.kind.as_str(), "destroy" | "exile" | "bounce" | "tuck" | "damage") {
+        return None;
+    }
+    let sel = e.what.as_ref().or(match &e.to {
+        Some(To::Sel(s)) => Some(&**s),
+        _ => None,
+    })?;
+    (!matches!(sel.sel.as_deref(), Some("all" | "player" | "any_target")) && sel.upto != Some(true)).then_some(sel)
+}
+
+/// damage or life loss at one player: on its own no reason to cast a removal spell
+fn face_only(e: &Effect) -> bool {
+    match e.kind.as_str() {
+        "damage" => matches!(&e.to, Some(To::Sel(s)) if matches!(s.sel.as_deref(), Some("player" | "any_target"))
+            && !matches!(s.who.as_deref(), Some("each_opponent" | "each_player"))),
+        "lose_life" => matches!(e.who.as_deref(), Some("target_player" | "target_opponent")),
+        _ => false,
+    }
+}
+
+/// would the effect do something for p, resolving now? (A grant or a pump waits for something to answer; a scry, a
+/// surveil or a token for an opponent only rides along)
+fn does_something(g: &Game, p: PlayerId, c: CardId, e: &Effect) -> bool {
+    let pl = g.player(p);
+    match e.kind.as_str() {
+        "draw" | "token" | "treasure" | "clue" | "amass" | "gain_life" | "lose_life" | "damage" => true,
+        "creature_backlash" | "sacrifice" => true, // (their value says whether it is for the better)
+        "counters" => pl.perms.iter().any(|&m| g.is_creature(m) && !g.perm(m).phased),
+        "discard" => g.opps(p).any(|q| !g.player(q).hand.is_empty()),
+        "exile_graveyard" => g.opps(p).any(|q| !g.player(q).gy.is_empty()),
+        "regrow" => pl.gy.iter().any(|&x| card_matches_except(g, x, e.filter.as_ref(), Some(c))),
+        "untap" => pl.perms.iter().any(|&m| g.perm(m).tapped),
+        _ => false,
+    }
+}
+
+/// what c, a removal spell, does when cast now with nothing worth removing, on `dsl::value_of`'s scale (None: nothing,
+/// removing something is all it can do). Read from its data: the modes of its compiled spell that can be chosen now,
+/// the effects of a spell that needs nothing to aim at, the draw and token tags of a card with no compiled spell, and
+/// the X of an X spell that makes tokens
+pub fn other_uses(g: &Game, p: PlayerId, c: CardId) -> Option<f64> {
+    let d = g.db.get(c);
+    let effects: Vec<&Effect> = d
+        .abilities
+        .iter()
+        .filter_map(|a| match a {
+            Ability::Spell { effects } => Some(effects),
+            _ => None,
+        })
+        .flatten()
+        .collect();
+    let value = |e: &Effect| value_of(g, p, std::slice::from_ref(e), Some(c));
+    let mut v = 0.0;
+    if effects.is_empty() {
+        let n = |t: Tag| f64::from(d.tags.int(t).unwrap_or(0));
+        v = 1.3 * n(Tag::Draw) + 0.8 * n(Tag::Treas);
+    } else if let Some(m) = effects.iter().find(|e| e.kind == "modal") {
+        let k = m.choose.unwrap_or(1) as usize;
+        let (mut own, mut face) = (vec![], vec![]);
+        for mode in &m.modes {
+            if mode.iter().any(|e| aimed(e).is_some()) || !mode.iter().any(|e| does_something(g, p, c, e)) {
+                continue;
+            }
+            let worth: f64 = mode.iter().map(value).psum();
+            if worth > 0.0 {
+                if mode.iter().all(face_only) { face.push(worth) } else { own.push(worth) }
+            }
+        }
+        if !own.is_empty() {
+            own.append(&mut face); // damage to a player goes along with a mode that is a reason to cast
+            own.sort_by(|a, b| b.total_cmp(a));
+            v = own.into_iter().take(k).psum();
+        }
+        // the AI takes its k best modes as the spell resolves: one of the others may then hit its own permanent
+        let ctx = DslCtx::default();
+        let mut all: Vec<f64> = m.modes.iter().map(|x| mode_value(g, p, x, Some(c), &ctx, d.colors)).collect();
+        all.sort_by(|a, b| b.total_cmp(a));
+        v += all.into_iter().take(k).filter(|&x| x < -1.0).psum();
+    } else if !effects.iter().any(|e| aimed(e).is_some()) {
+        v = effects.iter().filter(|e| !face_only(e) && does_something(g, p, c, e)).map(|&e| value(e)).psum();
+    }
+    if d.tag(Tag::Tokx) {
+        v += 0.4 * f64::from(super::brain::max_x(g, p, c, 1, d.tag(Tag::Convoke)).clamp(0, 5));
+    }
+    (v > 0.0).then_some(v)
 }
 
 // ------------------------------------------------------------------ drawing from an empty library
