@@ -736,8 +736,7 @@ fn louisoix(g: &mut Game, p: PlayerId, c: CardId, ability: bool) -> Res<Why> {
         stack::paying(g, |g| zones::die(g, m, "sac"))?; // (a dies trigger waits for the spell, above it)
     }
     if !ability {
-        g.free_counter = true; // paid: the cast takes it at once
-        let r = stack::cast_counter_spell_paid(g, p, c, id, &[], None, mark)?;
+        let r = stack::cast_counter_spell_paid(g, p, c, id, &[], None, None, mark)?;
         return Ok((!r).then(|| format!("{name} couldn't be cast.")));
     }
     let pl = g.player_mut(p);

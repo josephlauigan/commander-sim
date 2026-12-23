@@ -3091,17 +3091,24 @@ pub fn pay_counter_alt(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<Car
 
 /// pay counterspell ctr's cost (or its alternative cost) against spell; true if paid
 pub fn pay_counter(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardId>) -> Res<bool> {
-    pay_counter_mode(g, q, ctr, spell, false)
+    pay_counter_mode(g, q, ctr, spell, false, false)
 }
 
 /// `pay_counter`; `mana_only`: the card's mana cost and no alternative cost (a counterspell cast from the graveyard with the
-/// flashback a mark gave it)
-pub fn pay_counter_mode(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardId>, mana_only: bool) -> Res<bool> {
+/// flashback a mark gave it). `prepaid`: a person already paid its price from their pool, so only the additional cost is left
+pub fn pay_counter_mode(
+    g: &mut Game,
+    q: PlayerId,
+    ctr: CardId,
+    spell: Option<CardId>,
+    mana_only: bool,
+    prepaid: bool,
+) -> Res<bool> {
     if !additional_counter_cost_ok(g, q, ctr) {
         return Ok(false);
     }
     let prev = g.pay_for.replace(ctr);
-    let result = pay_counter_inner(g, q, ctr, spell, mana_only); // (takes `free_counter` before anything is paid)
+    let result = pay_counter_inner(g, q, ctr, spell, mana_only, prepaid);
     g.pay_for = prev;
     if matches!(result, Ok(true)) && &*g.db.get(ctr).name == "Deprive" {
         deprive_land(g, q)?;
@@ -3134,8 +3141,15 @@ fn deprive_land(g: &mut Game, q: PlayerId) -> Res {
     Ok(())
 }
 
-fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardId>, mana_only: bool) -> Res<bool> {
-    if std::mem::take(&mut g.free_counter) {
+fn pay_counter_inner(
+    g: &mut Game,
+    q: PlayerId,
+    ctr: CardId,
+    spell: Option<CardId>,
+    mana_only: bool,
+    prepaid: bool,
+) -> Res<bool> {
+    if prepaid {
         return Ok(true); // practice mode: paid from the person's pool
     }
     if mana_only {
@@ -3257,21 +3271,30 @@ pub fn cast_counter_spell(g: &mut Game, q: PlayerId, ctr: CardId, target: u32) -
 /// number of target spells"), beside `target`. The AI has none: its Trap exiles every spell that is not its own.
 pub fn cast_counter_spell_with(g: &mut Game, q: PlayerId, ctr: CardId, target: u32, also: &[u32]) -> Res<bool> {
     let mark = g.trig_queue.len();
-    cast_counter_spell_paid(g, q, ctr, target, also, None, mark)
+    let cast = CounterCast { target, also, prepaid: false, chosen_x: None, modes: None, mark };
+    cast_counter_from(g, q, ctr, None, cast)
 }
 
-/// `cast_counter_spell_with` for a person's cast, which pays before the spell is cast. `gp`: the graveyard permission the
-/// costs were paid under. `mark`: how long the trigger queue was before the payment, so that what the payment triggered
-/// goes on the stack above the spell too
+/// `cast_counter_spell_with` for a person's cast, which pays before the spell is cast. `x`: the X they paid for
+/// (Disrupting Shoal). `gp`: the graveyard permission the costs were paid under. `mark`: how long the trigger queue was
+/// before the payment, so that what the payment triggered goes on the stack above the spell too
+#[allow(clippy::too_many_arguments)]
 pub fn cast_counter_spell_paid(
     g: &mut Game,
     q: PlayerId,
     ctr: CardId,
     target: u32,
     also: &[u32],
+    x: Option<i32>,
     gp: Option<gycast::Gyp>,
     mark: usize,
 ) -> Res<bool> {
+    let cast = CounterCast { target, also, prepaid: true, chosen_x: x, modes: None, mark };
+    cast_counter_from(g, q, ctr, gp, cast)
+}
+
+/// the cast of counterspell ctr, from wherever it is: the hand, the top of the library or the graveyard
+fn cast_counter_from(g: &mut Game, q: PlayerId, ctr: CardId, gp: Option<gycast::Gyp>, cast: CounterCast) -> Res<bool> {
     if gp.is_none() && !g.player(q).hand.contains(&ctr) && counter_on_top(g, q) == Some(ctr) {
         // cast from the top of the library (Mystic Forge): it is a hand card while it is cast, and goes back on top if it
         // is not cast after all
@@ -3283,7 +3306,7 @@ pub fn cast_counter_spell_paid(
             g.player(q).name,
             g.db.get(ctr).name
         );
-        let r = cast_counter_spell_core(g, q, ctr, target, also, None, mark);
+        let r = cast_counter_spell_core(g, q, ctr, None, cast);
         if !matches!(r, Ok(true))
             && let Some(i) = g.player(q).hand.iter().position(|&x| x == ctr)
         {
@@ -3294,7 +3317,7 @@ pub fn cast_counter_spell_paid(
     }
     // --- gycast P2c: a counterspell the graveyard lets q cast (`gycast::counter_permission`)
     let gp = gp.or_else(|| if g.player(q).hand.contains(&ctr) { None } else { gycast::counter_permission(g, q, ctr) });
-    cast_counter_spell_core(g, q, ctr, target, also, gp, mark)
+    cast_counter_spell_core(g, q, ctr, gp, cast)
 }
 
 /// the cast of counterspell ctr at stack item `target`: from the hand (`gp` None, the card is in it) or from the graveyard
@@ -3306,18 +3329,14 @@ fn cast_counter_spell_core(
     g: &mut Game,
     q: PlayerId,
     ctr: CardId,
-    target: u32,
-    also: &[u32],
     gp: Option<gycast::Gyp>,
-    mark: usize,
+    mut cast: CounterCast,
 ) -> Res<bool> {
-    // what was set for this one cast is taken here, before anyone else can act, so no other cast ever sees it: a price
-    // already paid, Disrupting Shoal's chosen X, and Mystic Confluence's modes (a person's own; another seat's wait)
-    let prepaid = std::mem::take(&mut g.free_counter);
-    let chosen_x = g.aim_x.take();
+    // Mystic Confluence's modes are taken here, before anyone else can act, so no other cast ever sees them (a person's
+    // own; another seat's wait)
     let held = g.confluence.take();
     let (modes, theirs) = if crate::human::is_human(g, q) { (held, None) } else { (None, held) };
-    let cast = CounterCast { target, also, prepaid, chosen_x, modes, mark };
+    cast.modes = modes;
     let r = counter_cast(g, q, ctr, gp, cast);
     g.confluence = theirs;
     r
@@ -3348,10 +3367,9 @@ fn counter_cast(g: &mut Game, q: PlayerId, ctr: CardId, gp: Option<gycast::Gyp>,
     }
     let mana_only = gp.as_ref().is_some_and(gycast::counter_mana_only);
     // (a price already paid still leaves the additional costs: Deprive's land)
-    g.free_counter = prepaid;
     // (a pitch to Disrupting Shoal made while paying sets its X)
     let (paid, chosen_x) = aimed_at(g, target, chosen_x, |g| {
-        let paid = paying(g, |g| pay_counter_mode(g, q, ctr, t.card, mana_only));
+        let paid = paying(g, |g| pay_counter_mode(g, q, ctr, t.card, mana_only, prepaid));
         (paid, g.aim_x)
     });
     if !paid? {
@@ -3942,7 +3960,7 @@ pub fn cast_counter(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardId
         if counter_on_top(g, q) != Some(ctr) {
             // --- gycast P2c: a counterspell cast from the graveyard (exiled instead of reaching it)
             let Some(gp) = gycast::counter_permission(g, q, ctr) else { return Ok(false) };
-            if !pay_counter_mode(g, q, ctr, spell, gycast::counter_mana_only(&gp))? {
+            if !pay_counter_mode(g, q, ctr, spell, gycast::counter_mana_only(&gp), false)? {
                 return Ok(false);
             }
             let pl = g.player_mut(q);

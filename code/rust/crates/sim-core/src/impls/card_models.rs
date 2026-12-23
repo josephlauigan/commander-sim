@@ -2,7 +2,7 @@
 //! Each function says which Oracle sentence it plays; `tests/cards_jd_models.rs` checks them.
 
 use crate::cards::CardDb;
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
+use crate::engine::mana::{can_pay, pay};
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{etgh, indestructible, pval, threat, untargetable};
@@ -17,16 +17,13 @@ use crate::sym::{Sym, intern};
 // ------------------------------------------------------------------ Baleful Mastery (Sauron)
 const BALEFUL: &str = "Baleful Mastery";
 
-/// "You may pay {1}{B} rather than pay this spell's mana cost."
-fn baleful_ok(g: &Game, p: PlayerId, _c: CardId, _spell: Option<CardId>) -> bool {
-    can_pay_spell(g, p, _c, 1, "B", false)
+/// "You may pay {1}{B} rather than pay this spell's mana cost." (the {1}{B} is `BALEFUL_ALT.mana`)
+fn baleful_ok(_g: &Game, _p: PlayerId, _c: CardId, _spell: Option<CardId>) -> bool {
+    true
 }
 
-/// pays {1}{B} and remembers it for the resolution ("if the {1}{B} cost was paid, an opponent draws a card")
+/// remembers the {1}{B} was paid for the resolution ("if the {1}{B} cost was paid, an opponent draws a card")
 fn baleful_pay(g: &mut Game, p: PlayerId, _c: CardId, _spell: Option<CardId>) -> Res<bool> {
-    if !pay_spell(g, p, _c, 1, "B", false)? {
-        return Ok(false);
-    }
     let st = g.turn_stamp();
     g.player_mut(p).flag_turn.insert(intern("baleful_alt"), st);
     Ok(true)
@@ -34,7 +31,7 @@ fn baleful_pay(g: &mut Game, p: PlayerId, _c: CardId, _spell: Option<CardId>) ->
 
 /// an opponent's card: about half a card of ours. The AI takes the cheap cost only when {3}{B} can't be paid
 /// (altcost::use_alt)
-const BALEFUL_ALT: AltCost = AltCost { ok: baleful_ok, pay: baleful_pay, lost: |_, _, _, _| 0.5 };
+const BALEFUL_ALT: AltCost = AltCost { mana: Some((1, "B")), ok: baleful_ok, pay: baleful_pay, lost: |_, _, _, _| 0.5 };
 
 /// "If the {1}{B} cost was paid, an opponent draws a card. Exile target creature or planeswalker." The opponent who
 /// draws is the one the caster fears least; then the compiled exile resolves

@@ -63,8 +63,8 @@ pub fn not_of_this_world(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Str
         return Ok(Some(format!("Can't cast {NOTW}. {why}")));
     }
     mana::pay_card_from_pool(g, q, c, cost, "");
-    g.free_counter = true; // paid: the cast takes it at once
-    if !stack::cast_counter_spell(g, q, c, id)? {
+    let mark = g.trig_queue.len();
+    if !stack::cast_counter_spell_paid(g, q, c, id, &[], None, None, mark)? {
         return Ok(Some(format!("{NOTW} couldn't be cast.")));
     }
     Ok(None)

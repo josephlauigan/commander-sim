@@ -310,7 +310,7 @@ pub fn can_respond(g: &Game, q: PlayerId) -> bool {
         // a spell cast for its alternative cost against a spell on the stack
         d.instant
             && g.stack.iter().filter_map(|it| it.card).any(|s| engine::altcost::open(g, q, c, Some(s)))
-            && tax_reachable(g, q, c)
+            && alt_reachable(g, q, c)
     }) {
         return true;
     }
@@ -386,7 +386,13 @@ fn can_redirect_now(g: &Game, q: PlayerId, c: CardId) -> bool {
         return false;
     }
     let (gn, pips) = legal::base_cost(g, q, c);
-    mana::could_pay_card(g, q, c, gn, &pips) || (engine::altcost::open(g, q, c, None) && tax_reachable(g, q, c))
+    mana::could_pay_card(g, q, c, gn, &pips) || (engine::altcost::open(g, q, c, None) && alt_reachable(g, q, c))
+}
+
+/// could q come up with the mana c's alternative cost asks, taxes and all (`altcost::price`)
+fn alt_reachable(g: &Game, q: PlayerId, c: CardId) -> bool {
+    let (gn, pips) = engine::altcost::price(g, q, c);
+    (gn == 0 && pips.is_empty()) || mana::could_pay_card(g, q, c, gn, &pips)
 }
 
 /// could q come up with the taxes on casting c for no mana of its own
@@ -436,7 +442,7 @@ fn spell_payable(g: &Game, q: PlayerId, c: CardId) -> bool {
         return legal::snuff_alt_open(g, q, c) && tax_reachable(g, q, c) && targets();
     }
     let free = d.tag(Tag::Freecmd) && engine::values::commander_out(g, q);
-    ((free && targets()) || engine::altcost::open(g, q, c, None)) && tax_reachable(g, q, c)
+    (free && targets() && tax_reachable(g, q, c)) || (engine::altcost::open(g, q, c, None) && alt_reachable(g, q, c))
 }
 
 /// Mystic Confluence without a spell to counter: it may still return creatures or draw cards
@@ -666,10 +672,10 @@ pub fn cast_counterspell_free(g: &mut Game, q: PlayerId, c: CardId) -> Res<Optio
     engine::altcost::pay_tax(g, q, c)?;
     g.player_mut(owner).exile.take(c);
     g.player_mut(q).hand.push(c);
-    // nothing more to pay, and X is 0 without the mana cost (CR 107.3b); the cast takes both at once
-    g.free_counter = true;
-    g.aim_x = (card_name(g, c) == "Disrupting Shoal").then_some(0);
-    if !stack::cast_counter_spell_with(g, q, c, id, &also)? {
+    // nothing more to pay, and X is 0 without the mana cost (CR 107.3b)
+    let x = (card_name(g, c) == "Disrupting Shoal").then_some(0);
+    let mark = g.trig_queue.len();
+    if !stack::cast_counter_spell_paid(g, q, c, id, &also, x, None, mark)? {
         if let Some(i) = g.player(q).hand.iter().position(|&x| x == c) {
             g.player_mut(q).hand.remove(i);
             g.player_mut(owner).exile.push(c); // not cast after all
@@ -811,8 +817,7 @@ fn cast_counterspell_at(
         engine::stack::flush_if_idle(g)?;
         return Ok(Some(why));
     }
-    (g.free_counter, g.aim_x) = (true, x); // already paid; both are taken by the cast at once
-    if !stack::cast_counter_spell_paid(g, q, c, id, &also, gp, mark)? {
+    if !stack::cast_counter_spell_paid(g, q, c, id, &also, x, gp, mark)? {
         engine::stack::flush_if_idle(g)?; // a trigger the payment queued is not left waiting
         return Ok(Some(format!("{} couldn't be cast.", card_name(g, c))));
     }

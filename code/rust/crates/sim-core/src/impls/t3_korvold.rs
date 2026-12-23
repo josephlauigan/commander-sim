@@ -36,6 +36,7 @@
 //!   activation is compiled).
 
 use crate::cards::{CardDb, Colors, Types};
+use crate::engine::altcost;
 use crate::engine::cast::{cast_card, castable, discard_worst};
 use crate::engine::choice::{Modes, Spec, Tgt, TrigChoice};
 use crate::engine::combat::has_haste;
@@ -562,24 +563,20 @@ fn edict_value(g: &Game, p: PlayerId) -> f64 {
     theirs / g.opps(p).count().max(1) as f64 * 1.5 - lost(p)
 }
 
-fn edict_alt_ok(g: &Game, p: PlayerId, _c: CardId, _spell: Option<CardId>) -> bool {
-    creatures_on_bf(g) >= 13 && can_pay_spell(g, p, _c, 0, "B", false)
+/// "If there are thirteen or more creatures on the battlefield, you may pay {B} rather than pay this spell's mana cost."
+fn edict_alt_ok(g: &Game, _p: PlayerId, _c: CardId, _spell: Option<CardId>) -> bool {
+    creatures_on_bf(g) >= 13
 }
 
-fn edict_alt_pay(g: &mut Game, p: PlayerId, c: CardId, s: Option<CardId>) -> Res<bool> {
-    if !edict_alt_ok(g, p, c, s) {
-        return Ok(false);
-    }
-    pay_spell(g, p, c, 0, "B", false)
-}
-
-const EDICT_ALT: AltCost = AltCost { ok: edict_alt_ok, pay: edict_alt_pay, lost: |_, _, _, _| 0.0 };
+const EDICT_ALT: AltCost =
+    AltCost { mana: Some((0, "B")), ok: edict_alt_ok, pay: |_, _, _, _| Ok(true), lost: |_, _, _, _| 0.0 };
 
 fn edict_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     if post.is_none() || g.active != Some(p) || !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
-    if !(edict_alt_ok(g, p, c, None) || can_pay_spell(g, p, c, 3, "BB", false)) {
+    let (generic, pips) = crate::engine::mana::cost_of(g, p, c);
+    if !(altcost::available(g, p, c, None) || can_pay_spell(g, p, c, generic, &pips, false)) {
         return Ok(vec![]);
     }
     let v = edict_value(g, p);
@@ -598,8 +595,12 @@ fn edict_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) {
         return Ok(false);
     }
-    let paid =
-        if edict_alt_ok(g, p, c, None) { edict_alt_pay(g, p, c, None)? } else { pay_spell(g, p, c, 3, "BB", false)? };
+    let paid = if altcost::available(g, p, c, None) {
+        altcost::pay_alt(g, p, c, None)?
+    } else {
+        let (generic, pips) = crate::engine::mana::cost_of(g, p, c);
+        pay_spell(g, p, c, generic, &pips, false)?
+    };
     if !paid {
         return Ok(false);
     }

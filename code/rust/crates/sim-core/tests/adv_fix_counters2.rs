@@ -493,7 +493,7 @@ fn pact_of_negation_is_blue_for_a_pitch() {
 fn nothing_stays_aimed_after_a_refusal_a_cancel_or_a_nested_cast() {
     let clean = |g: &Game, what: &str| {
         assert!(g.aimed.is_none() && g.aim_x.is_none() && g.aim_intent.is_none() && g.person_modes.is_none(), "{what}");
-        assert!(!g.free_counter && g.resolving == 0, "{what}");
+        assert!(g.resolving == 0, "{what}");
     };
     // refused: no mana
     let mut g = game();

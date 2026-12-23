@@ -110,7 +110,6 @@ fn perform(g: &mut Game, p: PlayerId, o: &Opt) -> bool {
 
 // ================================================================== one-shot values
 #[test]
-#[ignore = "adv3: a refused free Deprive leaves `free_counter` set, so the next counterspell is free, open"]
 fn a_refused_free_deprive_leaves_nothing_prepaid() {
     let mut g = game();
     let c = take(&mut g, P0, "Deprive");
@@ -142,7 +141,7 @@ fn a_countered_creature_counterspell_leaves_no_aim_behind() {
         g.stack.last_mut().unwrap().aff = vec![(P0, 12.0)];
         assert!(stack::cast_counter_spell(&mut g, P0, c, id).unwrap());
         assert_eq!(countered(&g, id), !answered);
-        assert!(g.aim_intent.is_none() && g.aim_x.is_none() && !g.free_counter);
+        assert!(g.aim_intent.is_none() && g.aim_x.is_none());
         assert_eq!(zones_of(&g, c), [if answered { "P0.gy" } else { "P0.bf" }]);
     }
 }
@@ -170,21 +169,18 @@ fn an_alternative_cost_under_trinisphere_is_three_mana() {
 }
 
 #[test]
-#[ignore = "adv3: the alternative cost and its Trinisphere tax are checked apart: offered at 2 mana, taps, not cast, open"]
 fn an_alternative_cost_short_of_the_trinisphere_minimum_is_not_offered() {
     assert_eq!(alt_paid("Blasphemous Edict", "Trinisphere", 2), (false, false, 0));
     assert_eq!(alt_paid("Baleful Mastery", "Trinisphere", 2), (false, false, 0));
 }
 
 #[test]
-#[ignore = "adv3: the alternative cost and Thalia's tax are checked apart: offered, taps, not cast, open"]
 fn an_alternative_cost_short_of_thalias_tax_is_not_offered() {
     assert_eq!(alt_paid("Blasphemous Edict", "Thalia, Guardian of Thraben", 1), (false, false, 0));
     assert_eq!(alt_paid("Baleful Mastery", "Thalia, Guardian of Thraben", 2), (false, false, 0));
 }
 
 #[test]
-#[ignore = "adv3: the tax is paid first and takes the only Swamp, so the {B} can't be paid: mana gone, not cast, open"]
 fn an_alternative_cost_and_its_tax_leave_the_coloured_mana_for_its_colour() {
     for (name, tax, others) in [
         ("Blasphemous Edict", "Trinisphere", 2),
@@ -668,7 +664,6 @@ fn no_stop_for_a_removal_spell_with_no_target() {
 }
 
 #[test]
-#[ignore = "adv3: Baleful Mastery's {1}{B} and Thalia's {1} are checked apart: it stops at 2 mana, open"]
 fn no_stop_for_an_alternative_cost_short_of_its_tax() {
     let thalia = |g: &mut Game| {
         perm(g, P1, "Thalia, Guardian of Thraben");
@@ -774,7 +769,7 @@ fn a_counter_look_ahead_leaves_the_game_and_the_person_alone() {
             .iter()
             .map(|p| (p.life, p.hand.clone(), p.gy.clone(), p.library.clone(), p.perms.clone()))
             .collect();
-        let flags = (g.free_counter, g.aim_x, g.aim_intent, g.stack.len(), g.trig_queue.len(), g.resolving);
+        let flags = (g.aim_x, g.aim_intent, g.stack.len(), g.trig_queue.len(), g.resolving);
         (zones, flags, g.rng.clone().random().to_bits())
     };
     let before = state(&g);

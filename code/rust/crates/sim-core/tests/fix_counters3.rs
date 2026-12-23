@@ -292,7 +292,7 @@ fn a_person_is_asked_before_shoal_exiles_a_card_that_counters_nothing() {
         assert_eq!(why.is_some(), cancelled, "{why:?}");
         assert_eq!(g.player(P0).hand.len(), if cancelled { 2 } else { 0 });
         assert!(!countered(&g, id), "X = 1 counters nothing of mana value 6");
-        assert!(g.aim_x.is_none() && g.aimed.is_none() && !g.free_counter);
+        assert!(g.aim_x.is_none() && g.aimed.is_none());
     }
 }
 

@@ -218,7 +218,7 @@ pub fn alt_lost(g: &Game, _p: PlayerId, card: CardId, _spell: Option<CardId>) ->
 
 /// the alternative-cost slot of the cards above (read through `engine::altcost`)
 pub const ALT_COST: crate::hooks::AltCost =
-    crate::hooks::AltCost { ok: alt_cost_ok, pay: pay_alt_cost, lost: alt_lost };
+    crate::hooks::AltCost { mana: None, ok: alt_cost_ok, pay: pay_alt_cost, lost: alt_lost };
 
 // ================================================================== effects on a spell on the stack
 fn stack_index(g: &Game, id: u32) -> Option<usize> {
