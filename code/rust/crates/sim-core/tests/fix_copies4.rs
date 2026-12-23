@@ -356,3 +356,20 @@ fn an_ais_copy_of_animate_dead_takes_the_only_creature_card_there_is() {
     assert!(g.perm(m).on_bf && g.perm(t).on_bf);
     assert_eq!(g.perm(t).phys.or(g.perm(t).cd), Some(elf));
 }
+
+/// B7: a copy of Cursed Mirror may enter as a hasty copy of the best creature, which is worth more than the artifacts
+/// the Mirror's own two points of rock lose to
+#[test]
+fn an_ais_sculpting_steel_takes_a_cursed_mirror_for_the_creature_it_would_be() {
+    for other in ["Skullclamp", "Basalt Monolith"] {
+        let mut g = game();
+        perm(&mut g, P0, "Cursed Mirror");
+        perm(&mut g, P0, other);
+        perm(&mut g, P1, "Grave Titan");
+        let c = hand(&mut g, P0, &["Sculpting Steel"])[0];
+        cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+        stack::settle_stack(&mut g).unwrap();
+        let m = g.player(P0).perms.iter().copied().find(|&m| g.perm(m).phys == Some(c)).expect("the Steel is in play");
+        assert_eq!(&*g.perm(m).name, "Grave Titan", "with {other}");
+    }
+}

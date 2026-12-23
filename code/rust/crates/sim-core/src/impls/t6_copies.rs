@@ -116,6 +116,14 @@ pub(crate) fn copy_value(g: &Game, p: PlayerId, x: PermId) -> f64 {
     if let Some(r) = mana {
         v += 0.5 * r.split(':').next().and_then(|s| s.parse::<f64>().ok()).unwrap_or(1.0); // a rock or a dork: mana
     }
+    if g.perm(x).cd.is_some_and(|c| name_of(g, c) == "Cursed Mirror") {
+        // a copy of the Mirror may enter as a hasty copy of the best creature
+        v += creature_copies(g)
+            .into_iter()
+            .filter(|&y| y != x && !legend_dup(g, p, y, &Default::default()))
+            .map(|y| pval_copied(g, y) + 0.5 * copy_etb(g, p, y).max(0.0))
+            .fold(0.0, f64::max);
+    }
     v
 }
 
