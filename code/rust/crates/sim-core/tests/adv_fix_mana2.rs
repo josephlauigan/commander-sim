@@ -79,14 +79,12 @@ fn control_the_ai_wins_with_thassas_oracle_when_nobody_is_low() {
 }
 
 #[test]
-#[ignore = "adv: one opponent at 1 life: the AI attacks them instead of winning against the table, open"]
 fn one_low_opponent_does_not_cost_the_ai_the_table_win() {
     let (won, l1, l2) = oracle_turn(1);
     assert!(won, "the opponents are at {l1} and {l2}");
 }
 
 #[test]
-#[ignore = "adv: the Rings and Basalt loop is not seen when an attack could kill one opponent, open"]
 fn rings_and_basalt_are_still_infinite_with_one_low_opponent() {
     for p1 in [40, 2] {
         let mut g = tbl();
@@ -101,7 +99,6 @@ fn rings_and_basalt_are_still_infinite_with_one_low_opponent() {
 }
 
 #[test]
-#[ignore = "adv: the Intruder Alarm + Chulane loop is dropped when an attack could kill one opponent, open"]
 fn the_alarm_loop_stays_ready_with_one_low_opponent() {
     // Chulane is tapped, so the 5/5 token (lent mana by the Rite) is the only creature that pays Shrieking Drake
     for p1 in [40, 1] {
@@ -123,9 +120,10 @@ fn the_alarm_loop_stays_ready_with_one_low_opponent() {
 }
 
 #[test]
-fn sisays_and_thrasios_activations_paid_by_creatures_are_held_back_too() {
-    // Sisay ({W}{U}{B}{R}{G}) and Thrasios ({4}) with only lent creature mana: offered at 40, not once every creature
-    // that could pay is part of a lethal attack. Documented behaviour, part of the reservation
+fn sisays_and_thrasios_activations_stay_offered_but_rank_below_a_lethal_attack() {
+    // Sisay ({W}{U}{B}{R}{G}) and Thrasios ({4}) with only lent creature mana: no creature is taken out of the mana
+    // sources, so both are offered whatever an opponent's life; once tapping creatures would leave the attack short of
+    // lethal they are worth much less
     let offered = |p1: i32| {
         let mut g = tbl();
         perm(&mut g, P0, "Cryptolith Rite");
@@ -138,16 +136,18 @@ fn sisays_and_thrasios_activations_paid_by_creatures_are_held_back_too() {
         sim_core::ai::brain::main_options(&mut g, P0, false)
             .unwrap()
             .into_iter()
-            .map(|o| o.label)
-            .filter(|l| l.contains("Sisay") || l.contains("Thrasios"))
+            .filter(|o| o.label.contains("Sisay") || o.label.contains("Thrasios"))
+            .map(|o| (o.label, o.utility))
             .collect::<Vec<_>>()
     };
     let (high, low) = (offered(40), offered(8));
     println!("offered at 40: {high:?}; at 8: {low:?}");
-    assert!(high.len() > low.len(), "at 40: {high:?}; at 8: {low:?}");
+    assert!(!high.is_empty());
+    assert_eq!(high.len(), low.len(), "at 40: {high:?}; at 8: {low:?}");
+    assert!(high.iter().zip(&low).all(|(h, l)| h.0 == l.0 && l.1 < h.1 - 10.0), "at 40: {high:?}; at 8: {low:?}");
 }
 
-/// the board the reservation is read on: Cryptolith Rite and one 1/1 token, the first opponent at 1 life
+/// the board an attack used to be reserved on: Cryptolith Rite and one 1/1 token, the first opponent at 1 life
 fn one_token_one_low_opponent() -> (Game, PermId) {
     let mut g = tbl();
     perm(&mut g, P0, "Cryptolith Rite");
@@ -157,13 +157,12 @@ fn one_token_one_low_opponent() -> (Game, PermId) {
 }
 
 #[test]
-fn the_reservation_takes_the_lethal_token_out_of_the_sources() {
+fn a_token_with_lethal_damage_is_still_a_mana_source() {
     let (g, _) = one_token_one_low_opponent();
-    assert_eq!(total(&g), 0);
+    assert_eq!(total(&g), 1);
 }
 
 #[test]
-#[ignore = "adv: creatures are reserved for an attack although attacks are locked (kicked Orim's Chant), open"]
 fn no_creature_is_reserved_when_creatures_cannot_attack_this_turn() {
     let (mut g, _) = one_token_one_low_opponent();
     let st = g.turn_stamp();
@@ -173,7 +172,6 @@ fn no_creature_is_reserved_when_creatures_cannot_attack_this_turn() {
 }
 
 #[test]
-#[ignore = "adv: a flier is reserved for an opponent whose Sandwurm Convergence bars it, open"]
 fn no_flier_is_reserved_against_sandwurm_convergence() {
     let (mut g, t) = one_token_one_low_opponent();
     g.perm_mut(t).fly = true;
@@ -183,7 +181,6 @@ fn no_flier_is_reserved_against_sandwurm_convergence() {
 }
 
 #[test]
-#[ignore = "adv: creatures are reserved to attack an opponent who cannot lose (Platinum Angel), open"]
 fn no_creature_is_reserved_against_an_opponent_who_cannot_lose() {
     let (mut g, _) = one_token_one_low_opponent();
     let angel = perm(&mut g, P1, "Platinum Angel");
@@ -192,13 +189,13 @@ fn no_creature_is_reserved_against_an_opponent_who_cannot_lose() {
 }
 
 #[test]
-fn the_reservation_also_takes_a_creatures_own_mana_ability() {
-    // point 1(b): not only lent mana. Faeburrow Elder's own {T} is gone while its 2 power is lethal
+fn a_creatures_own_mana_ability_stays_when_its_attack_is_lethal() {
+    // Faeburrow Elder's own {T} counts whatever its 2 power could do in combat
     let mut g = tbl();
     perm(&mut g, P0, "Faeburrow Elder");
     assert_eq!(total(&g), 2);
     g.player_mut(P1).life = 2;
-    assert_eq!(total(&g), 0);
+    assert_eq!(total(&g), 2);
 }
 
 #[test]
@@ -210,10 +207,10 @@ fn a_mana_creature_that_would_not_attack_is_not_reserved() {
 }
 
 #[test]
-fn total_mana_and_the_payment_agree_in_one_state_and_move_with_the_opponents_life() {
-    // point 1(c): one state, one answer. Across two calls it can change only with the board or a life total
+fn total_mana_and_the_payment_agree_whatever_the_opponents_life() {
+    // one state, one answer, and an opponent's life total changes neither
     let (mut g, _) = one_token_one_low_opponent();
-    assert_eq!((total(&g), can(&g, 1, "")), (0, false));
+    assert_eq!((total(&g), can(&g, 1, "")), (1, true));
     g.player_mut(P1).life = 40;
     assert_eq!((total(&g), can(&g, 1, "")), (1, true));
     assert!(pays(&mut g, 1, ""));
@@ -245,7 +242,6 @@ fn utilities(g: &mut Game, label: &str) -> Vec<f64> {
 }
 
 #[test]
-#[ignore = "adv: two ability options with one label share one attacker penalty, open"]
 fn two_abilities_with_one_label_are_penalised_each_for_its_own_cost() {
     // two tapped Retrofitter Foundries: the one with Power Artifact untaps for {1} and wants 3 mana to hand (three
     // Islands), the other costs {3} and wants 5, so two of the tokens
@@ -279,7 +275,6 @@ fn two_abilities_with_one_label_are_penalised_each_for_its_own_cost() {
 // ================================================================== 3. the life budget of a payment
 
 #[test]
-#[ignore = "adv: the greedy choice spends the life budget on a pip a painless land could pay, open"]
 fn a_payable_cost_is_not_refused_because_the_pain_land_was_picked_first() {
     let mut g = tbl();
     for n in ["Battlefield Forge", "Plateau", "Adarkar Wastes", "Underground River"] {
@@ -291,7 +286,6 @@ fn a_payable_cost_is_not_refused_because_the_pain_land_was_picked_first() {
 }
 
 #[test]
-#[ignore = "adv: Ancient Tomb's damage is outside the life budget: the AI kills itself, open"]
 fn ancient_tomb_and_a_pain_land_do_not_kill_the_ai_together() {
     let mut g = tbl();
     land(&mut g, "Ancient Tomb");
@@ -303,7 +297,6 @@ fn ancient_tomb_and_a_pain_land_do_not_kill_the_ai_together() {
 }
 
 #[test]
-#[ignore = "adv: City of Brass and Mana Confluence are outside the life budget: the AI kills itself, open"]
 fn city_of_brass_and_mana_confluence_do_not_kill_the_ai() {
     for n in ["City of Brass", "Mana Confluence"] {
         let mut g = tbl();
@@ -316,7 +309,6 @@ fn city_of_brass_and_mana_confluence_do_not_kill_the_ai() {
 }
 
 #[test]
-#[ignore = "adv: a Talisman's damage is outside the life budget: the AI kills itself, open"]
 fn a_talisman_does_not_kill_the_ai() {
     let mut g = tbl();
     perm(&mut g, P0, "Talisman of Progress");
@@ -379,7 +371,6 @@ fn cradle_under_urborg() -> Game {
 }
 
 #[test]
-#[ignore = "adv: under Urborg, Gaea's Cradle with 2+ creatures cannot make {G} any more, open"]
 fn the_ai_taps_gaeas_cradle_for_green_under_urborg() {
     let g = cradle_under_urborg();
     assert!(can(&g, 0, "GGG"), "its own ability: {:?}", mana_units(&g, P0, false));
@@ -387,7 +378,6 @@ fn the_ai_taps_gaeas_cradle_for_green_under_urborg() {
 }
 
 #[test]
-#[ignore = "adv: under Urborg a person cannot tap Gaea's Cradle for {G}, open"]
 fn a_person_taps_gaeas_cradle_for_green_under_urborg() {
     let mut g = cradle_under_urborg();
     seat(&mut g, P0, vec![]);
@@ -398,7 +388,6 @@ fn a_person_taps_gaeas_cradle_for_green_under_urborg() {
 }
 
 #[test]
-#[ignore = "adv: under Yavimaya, Cabal Coffers with 2+ Swamps cannot make {B} any more, open"]
 fn cabal_coffers_keeps_its_black_under_yavimaya() {
     // Cabal Coffers ({2}, {T}: {B} for each Swamp) beside Yavimaya, four tapped Swamps and two Forests to pay with
     let mut g = tbl();
@@ -411,7 +400,6 @@ fn cabal_coffers_keeps_its_black_under_yavimaya() {
 }
 
 #[test]
-#[ignore = "adv: under Damping Sphere and Urborg the Cradle's one mana cannot be {C}, open"]
 fn a_damped_cradle_under_urborg_still_makes_colourless() {
     let mut g = cradle_under_urborg();
     assert!(!g.player(P0).lands.is_empty());
@@ -421,7 +409,6 @@ fn a_damped_cradle_under_urborg_still_makes_colourless() {
 }
 
 #[test]
-#[ignore = "adv: under Dryad of the Ilysian Grove a Karoo cannot make a colour outside its pair, open"]
 fn a_karoo_under_the_dryad_makes_any_colour() {
     let mut g = tbl();
     land(&mut g, "Azorius Chancery");
@@ -478,21 +465,18 @@ fn druid_under_rite() -> Game {
 }
 
 #[test]
-#[ignore = "adv: a colourless mana creature under Rite counts as two mana for a person, open"]
 fn a_persons_boreal_druid_under_rite_is_one_mana() {
     let g = druid_under_rite();
     assert_eq!(mana::available(&g, P0), 1, "{:?}", mana::sources(&g, P0));
 }
 
 #[test]
-#[ignore = "adv: the automatic tapping counts that creature twice and says a {2} cost is payable, open"]
 fn a_persons_boreal_druid_under_rite_cannot_pay_two() {
     let g = druid_under_rite();
     assert!(!mana::can_tap_to_pay(&g, P0, 2, ""));
 }
 
 #[test]
-#[ignore = "adv: Eye of Ugin under Urborg with Crypt Ghast makes one mana, not two, open"]
 fn crypt_ghast_adds_to_the_eyes_lent_black() {
     let mut g = tbl();
     land(&mut g, "Eye of Ugin");
@@ -516,7 +500,6 @@ fn blood_moon_leaves_one_red_under_urborg_and_a_lantern() {
 // ================================================================== 5. granted units, Faeburrow Elder, leftovers
 
 #[test]
-#[ignore = "adv: a Faeburrow Elder that has lost its abilities still taps for mana, open"]
 fn a_blanked_faeburrow_elder_makes_nothing() {
     let mut g = tbl();
     let e = perm(&mut g, P0, "Faeburrow Elder");
@@ -526,7 +509,6 @@ fn a_blanked_faeburrow_elder_makes_nothing() {
 }
 
 #[test]
-#[ignore = "adv: Faeburrow Elder under Rite can no longer tap for a colour its permanents lack, open"]
 fn faeburrow_elder_under_rite_can_still_tap_for_blue() {
     let mut g = tbl();
     perm(&mut g, P0, "Faeburrow Elder");
@@ -547,7 +529,6 @@ fn faeburrow_elder_takes_kinnans_bonus_once_and_obeys_cursed_totem() {
 }
 
 #[test]
-#[ignore = "adv: leftover 'any combination' mana floats as one colour, open"]
 fn selvalas_leftover_mana_stays_any_combination() {
     let mut g = tbl();
     perm(&mut g, P0, "Selvala, Heart of the Wilds");

@@ -560,8 +560,8 @@ fn absent_leyline_random_plans_match_unhooked_control() {
         let b = mana::mana_units(&dormant, P0, false);
         assert_eq!(a.len(), b.len());
         for (x, y) in a.iter().zip(&b) {
-            assert_eq!((x.cols, x.amt, x.shape), (y.cols, y.amt, y.shape));
-            assert!(!matches!(y.shape, Shape::Alt(_)));
+            assert_eq!((x.cols, x.amt, x.shape, x.lent), (y.cols, y.amt, y.shape, y.lent));
+            assert!(y.lent.is_empty() && y.shape != Shape::Lent);
         }
         for _ in 0..80 {
             seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1);

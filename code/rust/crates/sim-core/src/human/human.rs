@@ -971,9 +971,14 @@ pub fn use_land(g: &mut Game, p: PlayerId, l: PermId) -> Res<Option<String>> {
     }
     let abil = abilities::land_abilities(g, p, l);
     let mut alts = super::alt::land_alts(g, p, l)?; // the land code's own abilities (the AI's hook)
-    if abil.is_empty() && alts.is_empty() {
+    if abil.is_empty() && alts.is_empty() && !crate::engine::mana::moon_land(g, l) {
         // else the card's compiled abilities (Eye of Ugin's search), paid from your pool
         for (label, idx) in crate::dsl::human_abilities(g, p, l) {
+            if matches!(&g.db.get(g.perm(l).card()).abilities[idx as usize],
+                crate::dsl::model::Ability::Activated { cost, .. } if cost.discard.is_some() && cost.tap != Some(true))
+            {
+                continue; // channel: "discard this card" is an ability of the card in hand
+            }
             let act = Some(Action::Dsl { src: l, idx });
             alts.push((label.clone(), crate::hooks::Opt { utility: 0.0, label, act }));
         }

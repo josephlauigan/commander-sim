@@ -97,7 +97,7 @@ fn basic_and_strip_mine_tap_any_colour() {
         assert_eq!(chars::land_types(&g, l), all(), "{} is every basic type", g.perm(l).name);
         assert_eq!(mana::land_colors_now(&g, P0, l), all(), "{} taps for any colour", g.perm(l).name);
         let u = unit_of(&g, P0, Source::Land(l));
-        assert_eq!((u.cols, u.amt), (all(), 1));
+        assert_eq!((u.colours(), u.amt), (all(), 1));
     }
     // the Island paying {W}{U}{B}{R}{G} with four other such lands: five lands, five colours
     lands(&mut g, P0, "Island", 4, false);

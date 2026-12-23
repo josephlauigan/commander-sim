@@ -152,7 +152,7 @@ fn line_state(g: &Game, p: PlayerId) -> LineState {
     let bf = g.db.id(BRAIN_FREEZE).unwrap();
     let gy_ok = !g.cast_checks() || castable(g, p, bf, "gy"); // a lock on casting from graveyards stops escapes
     let pl = g.player(p);
-    let colour = |c: char| real.iter().filter(|u| u.cols.has(c)).map(|u| u.amt).sum::<u32>();
+    let colour = |c: char| real.iter().map(|u| u.of_colour(c)).sum::<u32>();
     let mut wh = [None; N_LINE];
     for (i, n) in LINE_CARDS.iter().enumerate() {
         let w = where_card(g, p, g.db.id(n));

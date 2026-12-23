@@ -265,10 +265,10 @@ fn ogre_mana(g: &Game, src: Src, p: PlayerId, _u: &[Unit]) -> Vec<Unit> {
     vec![Unit::free(Source::Perm(src), Colors::from_letters("R"), k)]
 }
 
-/// the Ogre's mana was used: 3 life per mana (the Ogre does not tap)
+/// the Ogre's mana was used (the Ogre does not tap): the 3 life per mana is paid with the other mana costs
+/// (`mana::spend_unit`)
 fn ogre_tap(g: &mut Game, p: PlayerId, m: PermId, used: u32) -> Res {
     g.perm_mut(m).tapped = false;
-    lose_life(g, p, 3 * used as i32, Some(p), "other", Some(true))?;
     crate::glog!(g, "    {} pays {} life for Treasonous Ogre's mana", g.player(p).name, 3 * used);
     Ok(())
 }
@@ -326,7 +326,7 @@ fn spent_type(g: &Game, p: PlayerId) -> Option<&'static str> {
     let u = mana_units(g, p, false);
     let (used, _) = plan_pay(g, &u, 1, "")?;
     let w = u.iter().zip(used).find(|x| x.1 > 0)?.0;
-    Some(["W", "U", "B", "R", "G"].into_iter().find(|c| w.cols.has(c.chars().next().unwrap())).unwrap_or("C"))
+    Some(["W", "U", "B", "R", "G"].into_iter().find(|c| w.colours().has(c.chars().next().unwrap())).unwrap_or("C"))
 }
 
 fn amulet_charge(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {

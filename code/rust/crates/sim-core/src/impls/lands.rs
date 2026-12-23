@@ -208,9 +208,8 @@ fn l_counters_set(g: &mut Game, l: PermId, n: i32) {
     g.perm_mut(l).data.set(DataKey::Counters, Val::Int(n as i64));
 }
 
-/// lands.animate: land l becomes a pw/tg creature until the start of the next turn (a token standing in for it).
-/// Python marks it summoning sick only when it is `p.last_land_cd`, an attribute nothing sets, so an animated land is
-/// never sick (the land just played doesn't offer the ability anyway).
+/// lands.animate: land l becomes a pw/tg creature until the start of the next turn (a token standing in for it). One
+/// that entered this turn is summoning sick: no attack and no {T} ability, its mana included (CR 302.6).
 pub fn animate(g: &mut Game, p: PlayerId, l: PermId, pw: i32, tg: i32, kws: &[&'static str], fly: bool) -> PermId {
     if g.is_creature(l) {
         // already a creature (a token copy made by Astral Dragon): the ability only sets its size and gives it keywords
@@ -230,12 +229,13 @@ pub fn animate(g: &mut Game, p: PlayerId, l: PermId, pw: i32, tg: i32, kws: &[&'
     crate::engine::turn::remove_land(g, p, l, None); // (parked: the creature stands in for it until the turn ends)
     let name = intern(land_name(g, l));
     let tapped = g.perm(l).tapped;
+    let sick = g.perm(l).sick || g.land_entered_this_turn(l);
     let plus = l_counters(g, l);
     let m = g.new_perm(p, None, name, pw, tg);
     let x = g.perm_mut(m);
     x.fly = fly;
     x.tapped = tapped;
-    x.sick = false;
+    x.sick = sick;
     x.dt = kws.contains(&"deathtouch");
     x.lifelink = kws.contains(&"lifelink");
     x.ttypes = vec!["land"];
@@ -310,8 +310,9 @@ fn manland_options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> 
         return Ok(vec![]);
     }
     let pl = g.player(p);
-    if pl.land_turn == pl.turns as i32 && pl.lands.last() == Some(&l) {
-        return Ok(vec![]); // just played: it would be summoning sick
+    let played = pl.land_turn == pl.turns as i32 && pl.lands.last() == Some(&l);
+    if played || (g.land_entered_this_turn(l) && !ml.kws.contains(&"haste")) {
+        return Ok(vec![]); // it would be summoning sick
     }
     let spare = total_mana(g, p, false) as i64 - (ml.generic as i64 + ml.pips.len() as i64) - 1;
     let evasive = ml.fly || ml.kws.contains(&"menace");
@@ -337,11 +338,6 @@ fn manland_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 }
 
 // ------------------------------------------------------------------ sacrifice-to-draw lands and pain lands
-/// lands._pain: mana costs 1 life
-fn pain(g: &mut Game, p: PlayerId, _l: PermId, _n: u32) -> Res {
-    lose_life(g, p, 1, Some(p), "other", None)
-}
-
 /// lands.cycler_land: {1}, {T}, sacrifice: draw a card (used when flooded); mana costs 1 life
 fn cycler_options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let cost = 1;
@@ -1162,9 +1158,6 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     }
     r.card(db, "Oran-Rief, the Vastwood")?.land_options = Some(oran_rief);
     r.card(db, "Mosswort Bridge")?.land_options = Some(mosswort_play);
-    for name in ["Horizon Canopy", "Silent Clearing", "Sunbaked Canyon", "Waterlogged Grove"] {
-        r.card(db, name)?.on_tap_land = Some(pain);
-    }
     r.card(db, BOSEIJU)?.hand_options = Some(boseiju);
     r.card(db, SOKENZAN)?.hand_options = Some(sokenzan);
     r.card(db, "Tolaria West")?.hand_options = Some(tolaria);
@@ -1226,23 +1219,11 @@ fn orchard_cols(g: &Game, p: PlayerId, _l: PermId) -> Colors {
     Colors::from_letters(&keep)
 }
 
-/// **Hall of the Bandit Lord**: {T}, Pay 3 life: Add {C}. Not taken when the life would kill you
-fn hall_mana(g: &Game, p: PlayerId, _l: PermId) -> u32 {
-    (g.player(p).life > 3) as u32
-}
-
-fn hall_tap(g: &mut Game, p: PlayerId, _l: PermId, _n: u32) -> Res {
-    lose_life(g, p, 3, Some(p), "other", None)
-}
-
 pub fn register_audit2(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     for name in ["Sungrass Prairie", "Ferrous Lake"] {
         r.card(db, name)?.dyn_mana_land = Some(pay_one_for_two);
     }
     r.card(db, "Spire of Industry")?.land_cols = Some(spire_cols);
     r.card(db, "Exotic Orchard")?.land_cols = Some(orchard_cols);
-    let h = r.card(db, "Hall of the Bandit Lord")?;
-    h.dyn_mana_land = Some(hall_mana);
-    h.on_tap_land = Some(hall_tap);
     Ok(())
 }

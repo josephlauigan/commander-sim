@@ -2030,15 +2030,22 @@ impl Game {
         let tapped = tapped && !crate::impls::t12_windgrace::lands_enter_untapped(self, p);
         // a land is a permanent in the one arena, on the battlefield at once; it is listed in `Player::lands`
         let id = self.new_perm(p, Some(cd), crate::sym::intern(""), 0, 0);
+        let entered = Val::Stamp(self.turn_stamp());
         let x = self.perm_mut(id);
         x.tapped = tapped;
         x.sick = false;
         x.on_bf = true;
+        x.data.set(DataKey::Entered, entered); // (a land that is animated this turn is summoning sick)
         if !self.dsl_on && crate::dsl::land_live(self.db.get(cd)) {
             self.dsl_on = true; // its compiled abilities run (Phase 3), as zones::enter does for other permanents
         }
         self.player_mut(p).lands.push(id);
         id
+    }
+
+    /// did land l enter the battlefield this turn?
+    pub fn land_entered_this_turn(&self, l: PermId) -> bool {
+        self.perm(l).data.get(DataKey::Entered) == Some(&Val::Stamp(self.turn_stamp()))
     }
 
     /// Is m a creature now (Python's `Perm.creature`): layer 4 of the characteristics pass, `chars::is_creature`.

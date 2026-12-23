@@ -26,7 +26,7 @@ fn fits(g: &Game, l: PermId, generic: u32, pips: &str) -> bool {
 // Lantern, normal life, no Moon/Dryad/Sphere/other mana modifiers, and existing units.
 // It is a reconstruction of those three old expressions, not a second engine build.
 fn baseline_lantern(g: &Game, current: Unit) -> Unit {
-    Unit { cols: g.player(P0).ident, shape: Shape::Free, ..current }
+    Unit { cols: g.player(P0).ident, shape: Shape::Free, lent: Colors::NONE, lent_n: 0, ..current }
 }
 
 #[test]
@@ -98,7 +98,7 @@ fn urza_trio_keeps_seven_colourless_or_three_single_colours() {
         assert!(!mana::can_pay(&g, P0, 0, "WUBG", false));
         for &l in &ls {
             let own = unit(&g, l);
-            assert_eq!(own.shape, Shape::Alt(Colors::NONE));
+            assert_eq!((own.cols, own.lent, own.lent_n), (Colors::NONE, Colors::from_letters("WUBRG"), 1));
             assert!(fits(&g, l, own.amt, ""));
             assert!(fits(&g, l, 0, "U"));
             assert!(!fits(&g, l, 0, "UU"));
@@ -260,9 +260,10 @@ fn moon_controls_only_the_two_named_ignored_limits() {
     let mut g = game();
     lands(&mut g, P0, "Mana Confluence", 2, false);
     g.player_mut(P0).life = 2;
-    assert!(mana::can_pay(&g, P0, 0, "WU", false)); // accepted combined-life limit
-    assert!(mana::pay(&mut g, P0, 0, "WU", false).unwrap());
-    assert_eq!(g.player(P0).life, 0);
+    // the life of both is counted in one payment: the AI never pays itself to 0
+    assert!(!mana::can_pay(&g, P0, 0, "WU", false));
+    assert!(mana::pay(&mut g, P0, 0, "W", false).unwrap());
+    assert_eq!(g.player(P0).life, 1);
 }
 
 #[test]
@@ -455,7 +456,10 @@ fn actual_lantern_deck_land_boards_keep_total_mana_and_identity_colours() {
         .chain(decks.pool.iter())
         .filter(|d| d.cards.iter().any(|n| n == "Chromatic Lantern" || n == "The World Tree"))
         .collect();
-    assert_eq!(affected.iter().map(|d| d.key.as_str()).collect::<Vec<_>>(), ["arzakon", "tymna_esior", "atraxa-infect"]);
+    assert_eq!(
+        affected.iter().map(|d| d.key.as_str()).collect::<Vec<_>>(),
+        ["arzakon", "tymna_esior", "atraxa-infect"]
+    );
     for d in affected {
         // the real list on purpose (not the frozen fixture): this test is about the actual decks
         let mut g = sim_core::testkit::table(&[&d.key, "karn_gilded"]);

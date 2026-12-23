@@ -105,7 +105,6 @@ fn entered_by_its_text(g: &Game, name: &str) -> Result<(), String> {
 }
 
 #[test]
-#[ignore = "adv: Knight of the White Orchid's land enters untapped for free, open"]
 fn knight_of_the_white_orchids_shock_land_enters_by_its_text() {
     let mut g = tbl();
     lands(&mut g, P1, "Island", 3, false);
@@ -116,7 +115,6 @@ fn knight_of_the_white_orchids_shock_land_enters_by_its_text() {
 }
 
 #[test]
-#[ignore = "adv: Coiling Oracle's land enters untapped for free, open"]
 fn coiling_oracles_shock_land_enters_by_its_text() {
     let mut g = tbl();
     let c = take(&mut g, P0, "Watery Grave");
@@ -126,7 +124,6 @@ fn coiling_oracles_shock_land_enters_by_its_text() {
 }
 
 #[test]
-#[ignore = "adv: Titania's land enters untapped for free, open"]
 fn titanias_shock_land_enters_by_its_text() {
     let mut g = tbl();
     g.player_mut(P0).key = "titania"; // the deck's own code (impls/titania.rs)
@@ -137,7 +134,6 @@ fn titanias_shock_land_enters_by_its_text() {
 }
 
 #[test]
-#[ignore = "adv: Titania's land enters untapped whatever it says, open"]
 fn titanias_check_land_enters_by_its_text() {
     let mut g = tbl();
     g.player_mut(P0).key = "titania";
@@ -150,7 +146,6 @@ fn titanias_check_land_enters_by_its_text() {
 
 /// Astral Dragon's token copy of a shock land: "as this land enters, you may pay 2 life"
 #[test]
-#[ignore = "adv: a token copy of a shock land enters untapped for free, open"]
 fn a_token_copy_of_a_shock_land_enters_by_its_text() {
     let mut g = tbl();
     g.player_mut(P0).turns = 1; // the AI pays on early turns
@@ -357,10 +352,15 @@ fn a_pain_lands_floating_colour_still_hurts() {
         let l = land(&mut g, name);
         aura(&mut g, "Wild Growth", l);
         assert!(pays(&mut g, 0, "G"));
-        if can(&g, 0, "U") {
-            assert!(pays(&mut g, 0, "U"));
-            assert_eq!(life(&g), 40 - hurt, "{name}: the {{U}} was free");
-        }
+        // only the Aura's {G} was needed: the land's mana floats as its painless {C}, never as a colour
+        assert!(!can(&g, 0, "U"), "{name}: a coloured mana floats unpaid");
+        assert_eq!((life(&g), total(&g)), (40, 1), "{name}");
+        // and a payment that does ask the land for {U} hurts
+        let mut g = tbl();
+        let l = land(&mut g, name);
+        aura(&mut g, "Wild Growth", l);
+        assert!(pays(&mut g, 0, "UG"));
+        assert_eq!(life(&g), 40 - hurt, "{name}: the {{U}} was free");
     }
 }
 
@@ -388,7 +388,6 @@ fn an_aura_goes_with_a_bounced_land() {
 }
 
 #[test]
-#[ignore = "adv: a land Aura goes to the graveyard when its land is animated, open"]
 fn an_aura_stays_on_a_land_that_is_animated() {
     let mut g = tbl();
     let l = land(&mut g, "Mutavault");
@@ -440,7 +439,6 @@ fn a_blanked_abundant_growth_gives_no_colour() {
 
 /// Enchant Forest: under Blood Moon a Breeding Pool is a Mountain, so Utopia Sprawl goes to the graveyard (704.5m)
 #[test]
-#[ignore = "adv: Utopia Sprawl stays on a land that is no Forest, open"]
 fn utopia_sprawl_falls_off_a_land_that_is_no_forest_any_more() {
     let mut g = tbl();
     let l = land(&mut g, "Breeding Pool");
@@ -480,7 +478,6 @@ fn planned_and_left(lands_there: &[&str]) -> (u32, u32) {
 }
 
 #[test]
-#[ignore = "adv: planning counts Wild Growth's mana on a tapped land, open"]
 fn the_plan_for_wild_growth_on_the_land_that_paid_for_it() {
     let (planned, left) = planned_and_left(&["Forest"]);
     assert_eq!((planned, left), (0, 0), "(planned, left): the only land is tapped");
@@ -488,7 +485,6 @@ fn the_plan_for_wild_growth_on_the_land_that_paid_for_it() {
 
 /// the host is aimed before the payment: the land that pays {G} must not be the one the Aura goes on
 #[test]
-#[ignore = "adv: the AI taps the land it puts Wild Growth on, open"]
 fn the_ai_puts_wild_growth_on_the_land_that_stays_untapped() {
     for board in [["Island", "Forest"], ["Forest", "Island"]] {
         assert_eq!(planned_and_left(&board), (2, 2), "{board:?}: (planned, left)");
@@ -558,7 +554,6 @@ fn a_person_taps_two_auras_and_chooses_fertile_grounds_colour() {
 }
 
 #[test]
-#[ignore = "adv: the automatic payment does not see an Aura's colour and taps another land, open"]
 fn a_persons_automatic_payment_takes_the_land_that_makes_the_colour() {
     let mut g = tbl();
     let m = land(&mut g, "Mountain");
@@ -737,10 +732,14 @@ fn mox_amber_makes_red_with_rograkh() {
 #[test]
 fn faeburrow_elder_under_rite_taps_once() {
     let mut g = tbl();
-    perm(&mut g, P0, "Faeburrow Elder");
+    let e = perm(&mut g, P0, "Faeburrow Elder");
     let own = total(&g);
-    perm(&mut g, P0, "Cryptolith Rite"); // green already counted: nothing more for the Elder
-    assert_eq!(total(&g), own, "{:?}", mana_units(&g, P0, false));
+    perm(&mut g, P0, "Cryptolith Rite"); // one tap: the Elder's own {G}{W}, or one mana of any colour
+    assert_eq!((own, total(&g)), (2, 2), "{:?}", mana_units(&g, P0, false));
+    assert!(can(&g, 0, "GW") && can(&g, 0, "U") && !can(&g, 0, "GU"));
+    assert!(pays(&mut g, 0, "U"));
+    assert!(g.perm(e).tapped);
+    assert_eq!(total(&g), 0);
 }
 
 #[test]
@@ -917,7 +916,6 @@ fn land_menu(g: &mut Game) -> String {
 
 /// Channel is "discard this card": never an ability of the land on the battlefield
 #[test]
-#[ignore = "adv: the land menu offers a channel ability from the battlefield, open"]
 fn a_channel_land_on_the_battlefield_offers_no_channel() {
     for name in ["Boseiju, Who Endures", "Otawara, Soaring City", "Takenuma, Abandoned Mire"] {
         let mut g = person();
@@ -929,7 +927,6 @@ fn a_channel_land_on_the_battlefield_offers_no_channel() {
 }
 
 #[test]
-#[ignore = "adv: the land menu offers abilities Blood Moon took away, open"]
 fn blood_moon_takes_a_lands_abilities_from_the_persons_menu() {
     for name in ["Eye of Ugin", "Polluted Delta", "City of Shadows"] {
         let mut g = person();

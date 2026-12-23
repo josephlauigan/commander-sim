@@ -283,7 +283,6 @@ fn yawgmoths_will_exiles_a_recast_lotus_petal_on_sacrifice() {
 }
 
 #[test]
-#[ignore = "engine audit: persons uncracked fetch cannot be tapped for mana, open"]
 fn persons_uncracked_fetch_cannot_be_tapped_for_mana() {
     // Oracle fetch has no mana ability; engine/mana.rs:275.
     let mut g = game();

@@ -1,6 +1,6 @@
 //! Leyline of the Guildpact makes every land every basic land type, so a land that makes several mana (Ancient Tomb's
 //! {C}{C}, Gaea's Cradle) ALSO has the basic types' ability "{T}: Add one mana of any color". Two abilities of one land:
-//! a tap uses one of them, never both (`mana::Shape::Alt`). Each test checks the Oracle text, not the old behaviour.
+//! a tap uses one of them, never both (`mana::Unit::lent`). Each test checks the Oracle text, not the old behaviour.
 
 mod deck_fixture;
 use deck_fixture::table;
@@ -40,7 +40,7 @@ fn tomb_under_leyline_is_one_unit_with_two_alternative_abilities() {
     let mut g = with_leyline();
     let t = tomb(&mut g);
     let u = unit_of(&g, t);
-    assert_eq!((u.cols, u.amt, u.shape), (wubrg(), 2, Shape::Alt(Colors::NONE)));
+    assert_eq!((u.cols, u.amt, u.shape, u.lent, u.lent_n), (Colors::NONE, 2, Shape::Free, wubrg(), 1));
     assert_eq!(mana::mana_units(&g, P0, false).len(), 1, "one land, one unit: it cannot be tapped twice");
     assert_eq!(mana::land_colors_now(&g, P0, t), wubrg(), "it can make any colour (Fellwar Stone, colours_have)");
 }
@@ -207,7 +207,7 @@ fn gaeas_cradle_gets_the_any_colour_alternative() {
         token(&mut g, P0, 1);
     }
     let u = unit_of(&g, cradle);
-    assert_eq!((u.cols, u.amt, u.shape), (wubrg(), 3, Shape::Alt(Colors::from_letters("G"))));
+    assert_eq!((u.cols, u.amt, u.shape, u.lent, u.lent_n), (Colors::from_letters("G"), 3, Shape::Free, wubrg(), 1));
     assert!(mana::can_pay(&g, P0, 0, "GGG", false), "its own ability: {{G}} for each creature");
     assert!(mana::can_pay(&g, P0, 0, "W", false), "or one mana of any colour");
     assert!(!mana::can_pay(&g, P0, 0, "WG", false), "not both in one tap");
@@ -235,7 +235,7 @@ fn restricted_workshop_gets_the_alternative_for_artifacts() {
     let shop = lands(&mut g, P0, "Mishra's Workshop", 1, false)[0];
     g.pay_for = Some(card(&g, "Sol Ring"));
     let u = unit_of(&g, shop);
-    assert_eq!((u.cols, u.amt, u.shape), (wubrg(), 3, Shape::Alt(Colors::NONE)));
+    assert_eq!((u.cols, u.amt, u.shape, u.lent, u.lent_n), (Colors::NONE, 3, Shape::Free, wubrg(), 1));
     g.pay_for = None;
 }
 

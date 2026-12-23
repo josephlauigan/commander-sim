@@ -427,7 +427,7 @@ fn elder_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 /// mana are floated when only some pay).
 pub(crate) fn elder_mana(g: &Game, src: Src, p: PlayerId) -> Vec<Unit> {
     let x = g.perm(src);
-    if x.owner != p || x.tapped || x.sick || x.phased || !x.on_bf {
+    if x.owner != p || x.tapped || x.sick || x.phased || x.neutered || !x.on_bf {
         return vec![];
     }
     let cols = colors_among(g, p);
@@ -436,7 +436,7 @@ pub(crate) fn elder_mana(g: &Game, src: Src, p: PlayerId) -> Vec<Unit> {
         return vec![];
     }
     let shape = if n >= 2 { crate::engine::mana::Shape::Each } else { crate::engine::mana::Shape::Free };
-    vec![Unit { src: Source::Perm(src), cols, amt: n, shape }]
+    vec![Unit::shaped(Source::Perm(src), cols, n, shape)]
 }
 
 // ================================================================== Paradox Surveyor

@@ -479,6 +479,12 @@ pub struct SourceInfo {
     pub name: String,
     pub colours: String,
     pub amount: u32,
+    /// the colours only the ability another card lends this source makes, and what it makes then (a tap is one or the
+    /// other: Gaea's Cradle under Urborg is {G} for each creature, or {B})
+    pub lent: String,
+    pub lent_amount: u32,
+    /// the land's Auras: the colours each adds with the tap, and how much (counted in `amount`)
+    pub auras: Vec<(String, u32)>,
     /// Secluded Courtyard: the creature type its mana is restricted to
     pub restricted: Option<Sym>,
     pub treasure: bool,
@@ -498,20 +504,19 @@ fn is_float(s: Source) -> bool {
     matches!(s, Source::Pool(_))
 }
 
-/// the colours unit u can make; painlands and Talismans can also make colourless, without the pain
+/// the colours unit u can make, its own first (the default), then those only a lent ability makes; painlands and
+/// Talismans can also make colourless, without the pain
 fn unit_colours(g: &Game, u: &Unit) -> String {
     let mut cols: String = "WUBRG".chars().filter(|&c| u.cols.has(c)).collect();
-    if cols.is_empty() {
+    cols.extend("WUBRG".chars().filter(|&c| u.lent.has(c) && !u.cols.has(c)));
+    if u.cols.is_empty() {
         // no colours: {C}, unless the unit stands for "any colour" in a colourless-identity deck (Mox Diamond, Lotus Petal, a
         // Treasure): that is one mana of any colour, never {C} (E3a)
         if crate::impls::colourless::makes_colourless(g, u) {
             cols.push('C');
-        } else {
+        } else if cols.is_empty() {
             cols.push_str("WUBRG");
         }
-    }
-    if matches!(u.shape, Shape::Alt(a) if a.is_empty() && u.amt >= 2) {
-        cols.push('C'); // Leyline of the Guildpact on Ancient Tomb: its own {C}{C} or one mana of any colour
     }
     let cd = match u.src {
         Source::Land(l) => Some(g.perm(l).card()),
@@ -519,12 +524,19 @@ fn unit_colours(g: &Game, u: &Unit) -> String {
         _ => None,
     };
     if let Some(cd) = cd
+        && u.shape != Shape::Lent
         && g.db.get(cd).tag(Tag::Pain)
+        && !g.db.get(cd).tag(Tag::Dork) // Elves of Deep Shadow has no {C}
         && !cols.contains('C')
     {
         cols.push('C');
     }
     cols
+}
+
+/// the colour a tap of u makes when none is asked for: its own first, else the first it can make
+fn default_colour(g: &Game, u: &Unit) -> char {
+    "WUBRG".chars().find(|&c| u.cols.has(c)).or_else(|| unit_colours(g, u).chars().next()).unwrap_or('C')
 }
 
 fn restricted_type(g: &Game, src: Source) -> Option<Sym> {
@@ -601,6 +613,9 @@ pub fn sources(g: &Game, p: PlayerId) -> Vec<SourceInfo> {
             name,
             colours: unit_colours(g, u),
             amount: u.amt,
+            lent: "WUBRG".chars().filter(|&c| u.lent.has(c) && !u.cols.has(c)).collect(),
+            lent_amount: u.lent_n,
+            auras: vec![],
             restricted: None,
             treasure: false,
             sacrifice: matches!(u.src, Source::Priest(..)),
@@ -620,13 +635,19 @@ pub fn sources(g: &Game, p: PlayerId) -> Vec<SourceInfo> {
             let extra = aura_mana(g, p, l);
             d.amount += extra.iter().map(|e| e.1.amt).sum::<u32>();
             for (aura, w) in &extra {
-                let symbols: String = "WUBRG".chars().filter(|&c| w.cols.has(c)).map(|c| format!("{{{c}}}")).collect();
+                let colours: String = "WUBRG".chars().filter(|&c| w.cols.has(c)).collect();
+                let symbols: String = colours.chars().map(|c| format!("{{{c}}}")).collect();
                 d.name.push_str(&format!(" (+ {aura} {symbols})"));
+                d.auras.push((colours, w.amt));
             }
         }
         match u.src {
             Source::Treasure => d.treasure = true,
-            Source::Land(l) | Source::RestrLand(l) => d.land = pl.lands.iter().position(|&x| x == l),
+            Source::Land(l) | Source::RestrLand(l) => {
+                d.land = pl.lands.iter().position(|&x| x == l);
+                // an animated land taps as the creature it became
+                d.perm = crate::engine::mana::animated_body(g, l).and_then(|m| pl.perms.iter().position(|&x| x == m));
+            }
             Source::Perm(m) | Source::Scion(m) | Source::Priest(m, _) => d.perm = pl.perms.iter().position(|&x| x == m),
             _ => {}
         }
@@ -689,6 +710,20 @@ fn tap_source(g: &mut Game, p: PlayerId, source_id: i64, colour: Option<char>) -
     };
     let u = *u;
     let name = g.player(p).name;
+    // the ability another card lends the source, for a colour its own does not make (or makes at a price in life): one
+    // mana of that colour, with none of the source's own shape, costs or restrictions
+    if !u.lent.is_empty() {
+        let c = colour.unwrap_or_else(|| default_colour(g, &u));
+        let paid = c.to_string();
+        if c != 'C' && crate::engine::mana::uses_lent(g, &u, u.lent_n, &paid) {
+            spend_unit(g, p, u, u.lent_n, &paid)?;
+            g.player_mut(p).pool.add(c, u.lent_n);
+            let sn = unit_label(g, u.src);
+            let mana: String = (0..u.lent_n).map(|_| format!("{{{c}}}")).collect();
+            crate::glog!(g, "  {} taps {} for {}", name, sn, mana);
+            return Ok(None);
+        }
+    }
     if let Some(kt) = restricted_type(g, u.src)
         && let Some(col) = colour
             .or_else(|| {
@@ -798,24 +833,13 @@ fn tap_source(g: &mut Game, p: PlayerId, source_id: i64, colour: Option<char>) -
         };
         return Ok(Some(only.into()));
     }
-    let colour = colour.unwrap_or_else(|| cols.chars().next().unwrap());
+    let colour = colour.unwrap_or_else(|| default_colour(g, &u));
     if !cols.contains(colour) {
         return Ok(Some(format!("That source can't make {} mana.", colour_name(colour))));
     }
-    if let Shape::Alt(a) = u.shape
-        && colour != 'C'
-        && !a.has(colour)
-    {
-        // a land with Leyline of the Guildpact's ability beside its own: one mana of the colour asked for, not its own
-        spend_unit(g, p, u, 1, &colour.to_string())?;
-        g.player_mut(p).pool.add(colour, 1);
-        let sn = unit_label(g, u.src);
-        crate::glog!(g, "  {} taps {} for {{{}}}", name, sn, colour);
-        return Ok(None);
-    }
     // a source of several mana, each one of several colours chosen separately (Relic of Sauron): the colour asked for
     // is the first mana, the person picks each other one
-    let choices: Vec<String> = cols.chars().filter(|&c| c != 'C').map(|c| c.to_string()).collect();
+    let choices: Vec<String> = cols.chars().filter(|&c| u.cols.has(c)).map(|c| c.to_string()).collect();
     // (not a unit with no colours of its own: Gilded Lotus's three mana of one colour in a colourless identity, which no
     // colour choice changes; asking for each would also let a person cancel it forever)
     if u.shape == Shape::Free
@@ -869,21 +893,26 @@ fn unit_label(g: &Game, src: Source) -> String {
     }
 }
 
+/// the land and the permanent a source taps
+type Tap = (Option<usize>, Option<usize>);
+
 /// The most p could pay right now: floating mana plus every untapped source
 pub fn available(g: &Game, p: PlayerId) -> u32 {
-    // a land with Emrakul's grant is listed twice (the granted {C}{C} and its own ability) but taps once: its largest amount
-    let mut by_land: Vec<(usize, u32)> = vec![];
+    // a source listed twice (a lent ability beside its own, Emrakul's granted {C}{C}) taps once: its largest amount
+    let mut by_source: Vec<(Tap, u32)> = vec![];
     let mut total = gathered(g, p).total();
     for s in sources(g, p) {
         if s.sacrifice {
             continue; // (Priests of Yawgmoth: below)
         }
-        match s.land {
-            Some(l) => match by_land.iter_mut().find(|e| e.0 == l) {
-                Some(e) => e.1 = e.1.max(s.amount),
-                None => by_land.push((l, s.amount)),
-            },
-            None => total += s.amount,
+        let amount = if s.lent.is_empty() { s.amount } else { s.amount.max(s.lent_amount) };
+        if s.land.is_none() && s.perm.is_none() {
+            total += amount;
+            continue;
+        }
+        match by_source.iter_mut().find(|e| e.0 == (s.land, s.perm)) {
+            Some(e) => e.1 = e.1.max(amount),
+            None => by_source.push(((s.land, s.perm), amount)),
         }
     }
     // each Priest of Yawgmoth taps once, for one artifact, and an artifact is sacrificed once: the largest distinct
@@ -902,7 +931,7 @@ pub fn available(g: &Game, p: PlayerId) -> u32 {
     }
     fodder.sort_by_key(|e| std::cmp::Reverse(e.1));
     let priest_mana: u32 = fodder.iter().take(priests.len()).map(|e| e.1).sum();
-    total + by_land.iter().map(|e| e.1).sum::<u32>() + priest_mana
+    total + by_source.iter().map(|e| e.1).sum::<u32>() + priest_mana
 }
 
 /// `choices::pay_tax`'s body: an opponent's tax (Rhystic Study, Smothering Tithe, Mystic Remora): ask p whether to
@@ -1014,38 +1043,59 @@ fn can_tap_inner(g: &Game, p: PlayerId, generic: u32, pips: &str, sacrifice: boo
             return true;
         }
         let lacking: Vec<char> = pool.missing(g, generic, pips).chars().filter(|c| c.is_alphabetic()).collect();
-        let pick = lacking
-            .iter()
-            .find_map(|&c| srcs.iter().position(|s| s.colours.contains(c)).map(|i| (i, c)))
-            .or_else(|| srcs.first().map(|s| (0, s.colours.chars().next().unwrap())));
-        let Some((i, colour)) = pick else { return false };
+        let need = (generic + pips.len() as u32).saturating_sub(pool.total());
+        let Some((i, colour)) = pick_source(&srcs, &lacking, need) else { return false };
         let mut s = srcs.remove(i);
-        if let Some(l) = s.land.and_then(|i| g.player(p).lands.get(i).copied()) {
-            // its Auras' mana comes with it, in their own colours
-            for (_, w) in aura_mana(g, p, l) {
-                let lacks = |c: &char| lacking.contains(c) && *c != colour && w.cols.has(*c);
-                let col = "WUBRG".chars().find(lacks).or_else(|| "WUBRG".chars().find(|&c| w.cols.has(c)));
-                pool.add(col.unwrap_or(colour), w.amt);
-                s.amount = s.amount.saturating_sub(w.amt);
-            }
+        // its Auras' mana comes with it, in their own colours
+        let own = if s.colours.contains(colour) { colour } else { s.colours.chars().next().unwrap() };
+        for (colours, n) in &s.auras {
+            let col = lacking.iter().copied().find(|&c| c != own && colours.contains(c)).or(colours.chars().next());
+            pool.add(col.unwrap_or(own), *n);
+            s.amount = s.amount.saturating_sub(*n);
         }
-        if s.land.is_some() {
-            srcs.retain(|t| t.land != s.land); // the other ability of a land tapped once (Emrakul's grant)
+        if s.land.is_some() || (s.perm.is_some() && !s.sacrifice) {
+            srcs.retain(|t| (t.land, t.perm) != (s.land, s.perm)); // the other ability of a source tapped once
         }
         if s.sacrifice {
             srcs.retain(|t| !(t.sacrifice && t.perm == s.perm)); // a Priest taps once
         }
-        if s.pair {
-            let sets = s.amount / s.colours.len() as u32;
-            let spare = s.amount % s.colours.len() as u32;
-            for c in s.colours.chars() {
-                pool.add(c, sets + if c == colour { spare } else { 0 });
+        if s.lent.contains(own) {
+            pool.add(own, s.lent_amount);
+        } else if s.pair {
+            let pair: Vec<char> = s.colours.chars().filter(|&c| !s.lent.contains(c)).collect();
+            let sets = s.amount / pair.len() as u32;
+            let spare = s.amount % pair.len() as u32;
+            for c in pair {
+                pool.add(c, sets + if c == own { spare } else { 0 });
             }
         } else {
-            pool.add(colour, s.amount);
+            pool.add(own, s.amount);
         }
     }
     pool.can_pay(g, p, generic, pips)
+}
+
+/// The source the automatic payment taps next, and the colour asked of it: one that makes a colour the pool lacks (by
+/// itself first, then with its Aura), else the first, for the ability that makes what is still needed (Ancient Tomb
+/// under Leyline of the Guildpact: the painless one mana when one is enough).
+fn pick_source(srcs: &[SourceInfo], lacking: &[char], need: u32) -> Option<(usize, char)> {
+    let makes = |c: char| {
+        srcs.iter()
+            .position(|s| s.colours.contains(c))
+            .or_else(|| srcs.iter().position(|s| s.auras.iter().any(|a| a.0.contains(c))))
+            .map(|i| (i, c))
+    };
+    lacking.iter().find_map(|&c| makes(c)).or_else(|| {
+        let s = srcs.first()?;
+        let auras: u32 = s.auras.iter().map(|a| a.1).sum();
+        let own = s.amount.saturating_sub(auras);
+        let own_only = s.colours.chars().filter(|&c| !s.lent.contains(c));
+        let colour = match own_only.clone().next() {
+            Some(c) if need > s.lent_amount + auras && own > s.lent_amount => c,
+            _ => s.colours.chars().next()?,
+        };
+        Some((0, colour))
+    })
 }
 
 /// Tap p's sources into the pool until the pool can pay `generic` + `pips` (as a person does at the table before a
@@ -1059,17 +1109,11 @@ pub fn tap_to_pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str) -> Res<bo
         }
         let lacking: Vec<char> =
             g.player(p).pool.missing(g, generic, pips).chars().filter(|c| c.is_alphabetic()).collect();
-        let srcs = sources(g, p);
-        let pick = lacking
-            .iter()
-            .find_map(|&c| {
-                srcs.iter()
-                    .find(|s| s.colours.contains(c) && s.restricted.is_none() && !s.sacrifice)
-                    .map(|s| (s.id, Some(c)))
-            })
-            .or_else(|| srcs.iter().find(|s| s.restricted.is_none() && !s.sacrifice).map(|s| (s.id, None)));
-        let Some((id, colour)) = pick else { return Ok(false) };
-        if tap(g, p, id as i64, colour)?.is_some() {
+        let mut srcs = sources(g, p);
+        srcs.retain(|s| s.restricted.is_none() && !s.sacrifice);
+        let need = (generic + pips.len() as u32).saturating_sub(g.player(p).pool.total());
+        let Some((i, colour)) = pick_source(&srcs, &lacking, need) else { return Ok(false) };
+        if tap(g, p, srcs[i].id as i64, Some(colour))?.is_some() {
             return Ok(false);
         }
     }

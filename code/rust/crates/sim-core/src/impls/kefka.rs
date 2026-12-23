@@ -370,15 +370,16 @@ fn converge_plan(
     // the coloured pip first, from a source that makes it (the one with the fewest other colours)
     let mut taken = vec![false; units.len()];
     let i = (0..units.len())
-        .filter(|&i| units[i].cols.has(pip))
-        .min_by_key(|&i| (units[i].src == Source::Treasure, units[i].cols.count()))?;
+        .filter(|&i| units[i].colours().has(pip))
+        .min_by_key(|&i| (units[i].src == Source::Treasure, units[i].colours().count()))?;
     taken[i] = true;
     got = got.union(Colors::from_letters(&pip.to_string()));
     used.push((units[i], 1, pip));
     let mut need = generic;
-    if units[i].amt > 1 {
-        need = need.saturating_sub(units[i].amt - 1);
-        used[0].1 = units[i].amt;
+    let first = units[i].of_colour(pip);
+    if first > 1 {
+        need = need.saturating_sub(first - 1);
+        used[0].1 = first;
     }
     while need > 0 {
         // a source adding a new colour; else any source (the one wasting least)
@@ -387,7 +388,7 @@ fn converge_plan(
             if taken[j] {
                 continue;
             }
-            let new = "WUBRG".chars().filter(|&c| w.cols.has(c) && !got.has(c)).count() as i32;
+            let new = "WUBRG".chars().filter(|&c| w.colours().has(c) && !got.has(c)).count() as i32;
             let key = (-(new.min(1)), w.amt.saturating_sub(need), -(w.amt as i64));
             if best.is_none_or(|b| key < b.1) {
                 best = Some((j, key));
@@ -396,8 +397,8 @@ fn converge_plan(
         let (j, _) = best?;
         taken[j] = true;
         let w = units[j];
-        let col = "WUBRG".chars().find(|&c| w.cols.has(c) && !got.has(c));
-        let take = w.amt.min(need);
+        let col = "WUBRG".chars().find(|&c| w.colours().has(c) && !got.has(c));
+        let take = col.map_or(w.amt, |c| w.of_colour(c)).min(need);
         if let Some(c) = col {
             got = got.union(Colors::from_letters(&c.to_string()));
         }

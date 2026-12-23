@@ -1452,12 +1452,17 @@ fn oracle_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     Ok(())
 }
 
+/// would casting card c win the game by its own enters ability (Thassa's Oracle and a small enough library)?
+pub fn wins_on_its_own(g: &Game, p: PlayerId, c: CardId) -> bool {
+    &*g.db.get(c).name == "Thassa's Oracle" && oracle_devotion(g, p) + 2 >= g.player(p).library.len()
+}
+
 /// Thassa's Oracle: cast when it wins on its own
-fn oracle_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
+fn oracle_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
     if super::doomsday::hold_oracle(g, p) {
         return 0; // the pile waits for Silence first
     }
-    if oracle_devotion(g, p) + 2 >= g.player(p).library.len() { 85 } else { 0 }
+    if wins_on_its_own(g, p, c) { 85 } else { 0 }
 }
 
 /// a fresh Celebrant each combat: infinite combats

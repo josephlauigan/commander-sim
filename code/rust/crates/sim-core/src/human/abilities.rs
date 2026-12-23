@@ -971,6 +971,9 @@ fn grounds(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
 
 /// abilities.land_abilities: the abilities of land l (cards.py's first, then the Passage / Scavenger Grounds ones)
 pub fn land_abilities(g: &Game, p: PlayerId, l: PermId) -> Vec<LandAbility> {
+    if engine::mana::moon_land(g, l) {
+        return vec![]; // Blood Moon: a plain Mountain has none of its own abilities
+    }
     let mut out = super::cards::land_abilities(g, p, l);
     out.extend(super::karn::land_abilities(g, p, l));
     out.extend(super::fetch::land_abilities(g, l));

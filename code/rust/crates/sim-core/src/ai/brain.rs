@@ -68,7 +68,7 @@ pub fn open_mana(g: &Game, q: PlayerId, colour: Option<char>) -> u32 {
     let tot: u32 = us.iter().map(|u| u.amt).sum();
     match colour {
         None => tot,
-        Some(ch) if us.iter().any(|u| u.cols.has(ch)) => tot,
+        Some(ch) if us.iter().any(|u| u.colours().has(ch)) => tot,
         Some(_) => 0,
     }
 }
@@ -670,7 +670,7 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
     {
         // an Aura whose host is a target (Power Artifact) is aimed before anything is paid: one of its own artifacts, or it
         // is not cast
-        ctx.target = crate::impls::common::ai_cast_host(g, p, c, spec);
+        ctx.target = crate::impls::common::ai_cast_host_before_paying(g, p, c, spec);
         if ctx.target.is_none() {
             return Ok(false);
         }
@@ -1635,12 +1635,6 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
     let mut zoned: Vec<CardId> = g.player(p).cmds_in_zone().collect();
     zoned.sort_by_key(|&c| g.db.get(c).cmc); // two commanders: the cheaper first
     cands.extend(zoned);
-    // creatures lent a mana ability (Cryptolith Rite, Paradise Mantle) may have to tap instead of attacking
-    let lends = crate::engine::values::has(g, p, Tag::Rite)
-        || g.player(p)
-            .perms
-            .iter()
-            .any(|&m| g.perm(m).cd.is_some_and(|c| crate::engine::mana::equip_mana(g.db.get(c))));
     for c in cands {
         // what do_cast would refuse is not offered: an additional cost that can't be paid (Culling the Weak with no
         // creature), a lock, or a free spell Vexing Bauble or Chalice of the Void would counter
@@ -1707,11 +1701,6 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
         {
             u = u.max(floor); // --- c1b-engines: the engine is cast before "stop"; a flash creature only on curve
         }
-        if !post && lends {
-            g.pay_for = Some(c);
-            u -= 0.25 * f64::from(crate::engine::mana::attackers_tapped(g, p, cg, &cp));
-            g.pay_for = None;
-        }
         opts.push(Opt { utility: u, label: d.name.to_string(), act: Some(Action::Cast { card: c, zone: None }) });
     }
     if g.player(p).yawg {
@@ -1747,64 +1736,8 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
         opts.extend(crate::dsl::ability_options(g, p, true)?);
     }
     opts.extend(hook_options(g, p, &s, Some(post))?);
-    if !post && lends {
-        // Compiled/equip costs are explicit; card-code abilities expose affordability through their option hooks.
-        // Re-read those hooks with attackers reserved, releasing the cheapest attackers until an option is payable.
-        let mut attackers: Vec<_> = mana_units(g, p, false)
-            .iter()
-            .filter_map(|w| {
-                let crate::engine::mana::Source::Perm(m) = w.src else { return None };
-                (crate::human::combat::can_attack(g, p, m) && !g.perm(m).noatk)
-                    .then_some((m, 1 + epow(g, m).max(0) as u32))
-            })
-            .collect();
-        attackers.sort_by_key(|&(_, weight)| weight);
-        attackers.dedup_by_key(|x| x.0);
-        for o in &mut opts {
-            let cost = match o.act.as_ref() {
-                Some(Action::Dsl { src, idx }) => match &g.db.get(g.perm(*src).card()).abilities[*idx as usize] {
-                    crate::dsl::model::Ability::Activated { cost, .. } => {
-                        Some(crate::dsl::ability_mana(g, p, *src, cost))
-                    }
-                    _ => None,
-                },
-                Some(Action::Equip { n, .. }) => Some((*n, String::new())),
-                Some(Action::Clue) => Some((crate::impls::t45_urza_yawgmoth::clue_cost(g, p), String::new())),
-                _ => None,
-            };
-            if let Some((cg, cp)) = cost {
-                o.utility -= 0.25 * f64::from(crate::engine::mana::attackers_tapped(g, p, cg, &cp));
-            }
-        }
-        let mut pending: Vec<usize> = opts
-            .iter()
-            .enumerate()
-            .filter_map(|(i, o)| matches!(o.act, Some(Action::Ability { .. })).then_some(i))
-            .collect();
-        if !attackers.is_empty() && !pending.is_empty() {
-            let mut reserved = g.clone();
-            let original = reserved.keep_untapped.len();
-            let mut weight = 0u32;
-            for release in 0..=attackers.len() {
-                reserved.keep_untapped.truncate(original);
-                reserved.keep_untapped.extend(attackers[release..].iter().map(|x| x.0));
-                let available = hook_options(&mut reserved, p, &s, Some(false))?;
-                pending.retain(|&i| {
-                    if available.iter().any(|o| o.label == opts[i].label) {
-                        opts[i].utility -= 0.25 * f64::from(weight);
-                        false
-                    } else {
-                        true
-                    }
-                });
-                if pending.is_empty() {
-                    break;
-                }
-                if let Some((_, n)) = attackers.get(release) {
-                    weight = weight.saturating_add(*n);
-                }
-            }
-        }
+    if !post {
+        hold_back_attackers(g, p, &mut opts)?;
     }
     super::rules::filter_options(g, p, &mut opts)?; // --- phase4-rules
     gandalf_hold(g, p, &s, &mut opts);
@@ -1838,6 +1771,226 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
     let label = if hold_card.is_some() { "stop (hold mana)" } else { "stop" };
     opts.push(Opt { utility: stop_u, label: label.into(), act: None });
     Ok(opts)
+}
+
+// ------------------------------------------------------------------ creatures that tap for mana, or attack
+/// what a play that leaves lethal damage unmade is worth less: more than any ordinary play, so combat comes first
+pub const LETHAL_HELD_BACK: f64 = 20.0;
+
+/// An opponent the creatures can attack this turn for all their life, and how
+struct Lethal {
+    life: i64,
+    /// the most creatures that may attack them (Crawlspace, a tax only the other sources can pay)
+    cap: usize,
+    /// each creature's damage, the largest first
+    hits: Vec<(PermId, i64)>,
+}
+
+impl Lethal {
+    fn without(&self, tapped: &[PermId]) -> bool {
+        self.hits.iter().filter(|h| !tapped.contains(&h.0)).take(self.cap).map(|h| h.1).sum::<i64>() < self.life
+    }
+}
+
+/// the permanent that taps for unit w, when it is a creature (an animated land included)
+fn mana_creature(g: &Game, w: &crate::engine::mana::Unit) -> Option<PermId> {
+    use crate::engine::mana::Source;
+    match w.src {
+        Source::Perm(m) | Source::Scion(m) | Source::Priest(m, _) if g.is_creature(m) => Some(m),
+        Source::Land(l) => crate::engine::mana::animated_body(g, l),
+        _ => None,
+    }
+}
+
+/// the opponents p's attack can kill this turn, by the restrictions combat itself uses: attack locks, fliers barred,
+/// blockers, attack taxes and caps, players who can't lose. `spare`: the mana other sources than creatures make (a tax)
+fn lethal_attacks(g: &Game, p: PlayerId, attackers: &[(PermId, i32)], spare: u32) -> Vec<Lethal> {
+    use crate::engine::combat;
+    if crate::impls::t6_stax::attack_lock(g) {
+        return vec![];
+    }
+    let fiery = i64::from(combat::fiery(g, p));
+    // each creature's damage, the largest first (worked out once for every opponent)
+    let mut damage: Vec<(PermId, i64)> = attackers
+        .iter()
+        .map(|&(m, power)| {
+            let strikes = if combat::double_strike(g, m) { 2 } else { 1 };
+            (m, i64::from(power.max(0)).saturating_mul(strikes).saturating_mul(fiery))
+        })
+        .collect();
+    damage.sort_by_key(|h| std::cmp::Reverse(h.1));
+    let cant_lose = |q: PlayerId| {
+        g.player(q).life_locked
+            || crate::impls::t0_giada::cant_lose(g, q)
+            || crate::impls::t6_stax::grace_active(g, q)
+            || crate::impls::tymna_cards::unlife(g, q)
+    };
+    g.opps(p)
+        .filter(|&q| g.player(q).alive && !cant_lose(q))
+        .filter_map(|q| {
+            let hits: Vec<(PermId, i64)> = damage
+                .iter()
+                .copied()
+                .filter(|h| !crate::impls::t0_anikthea::flyer_barred(g, h.0, q) && !combat::blockable(g, q, h.0))
+                .collect();
+            let (tax, cap) = combat::attack_restrictions(g, p, q);
+            let mut cap = cap.map_or(usize::MAX, |c| c.max(0) as usize);
+            if tax > 0 {
+                cap = cap.min((spare / tax as u32) as usize);
+            }
+            let l = Lethal { life: i64::from(g.player(q).life.max(1)), cap, hits };
+            (!l.without(&[])).then_some(l)
+        })
+        .collect()
+}
+
+/// A main-phase play that taps creatures for mana leaves them out of this turn's attack: an ordinary play is worth a
+/// little less for each attacker it takes, and much less when the attack without them no longer kills. A combo (a plan
+/// action), the casts of a ready line and their protection are never marked down, and no source is ever hidden from a
+/// payment or a win check.
+fn hold_back_attackers(g: &mut Game, p: PlayerId, opts: &mut [Opt]) -> Res<()> {
+    use crate::engine::mana::{attack_weight, attack_weight_of, mana_units, plan_pay};
+    if g.active != Some(p) {
+        return Ok(());
+    }
+    let units = mana_units(g, p, false);
+    if !units.iter().any(|w| mana_creature(g, w).is_some()) {
+        return Ok(()); // no creature is a mana source
+    }
+    let attackers = crate::engine::combat::ai_attackers(g, p);
+    let sources: Vec<(PermId, i32)> = {
+        let mana: std::collections::HashSet<PermId> = units.iter().filter_map(|w| mana_creature(g, w)).collect();
+        attackers.iter().copied().filter(|a| mana.contains(&a.0)).collect()
+    };
+    let tappable: std::collections::HashSet<PermId> = sources.iter().map(|a| a.0).collect();
+    if sources.is_empty() {
+        return Ok(());
+    }
+    let spare = units.iter().filter(|w| mana_creature(g, w).is_none()).map(|w| w.amt).sum();
+    let lethal = lethal_attacks(g, p, &attackers, spare);
+    let breaks = |tapped: &[PermId]| lethal.iter().any(|l| l.without(tapped));
+    // what tapping the creatures of a payment from `units` costs (by action)
+    let price = |g: &Game, units: &[crate::engine::mana::Unit], generic: u32, pips: &str| -> f64 {
+        let Some((used, _)) = plan_pay(g, units, generic, pips) else { return 0.0 };
+        let mut tapped = vec![];
+        let mut weight = 0;
+        for (w, _) in units.iter().zip(used).filter(|x| x.1 > 0) {
+            if let Some(m) = mana_creature(g, w).filter(|m| tappable.contains(m)) {
+                tapped.push(m);
+                weight += attack_weight(g, w.src);
+            }
+        }
+        if !tapped.is_empty() && breaks(&tapped) { LETHAL_HELD_BACK } else { 0.25 * f64::from(weight) }
+    };
+    let mut prices: Vec<(usize, f64)> = vec![];
+    let mut abilities: Vec<usize> = vec![];
+    for (i, o) in opts.iter().enumerate() {
+        let cost = match o.act.as_ref() {
+            Some(
+                Action::Cast { card, .. }
+                | Action::Removal { card, .. }
+                | Action::Wipe { card, .. }
+                | Action::Face { card, .. },
+            ) => {
+                let (cg, cp) = cost_of(g, p, *card);
+                g.pay_for = Some(*card);
+                let us = mana_units(g, p, false);
+                let c = price(g, &us, cg, &cp);
+                g.pay_for = None;
+                prices.push((i, c));
+                continue;
+            }
+            Some(Action::Dsl { src, idx }) => match &g.db.get(g.perm(*src).card()).abilities[*idx as usize] {
+                crate::dsl::model::Ability::Activated { cost, .. } => Some(crate::dsl::ability_mana(g, p, *src, cost)),
+                _ => None,
+            },
+            Some(Action::Equip { n, .. }) => Some((*n, String::new())),
+            Some(Action::Clue) => Some((crate::impls::t45_urza_yawgmoth::clue_cost(g, p), String::new())),
+            Some(Action::Ability { .. }) => {
+                abilities.push(i);
+                None
+            }
+            _ => None,
+        };
+        if let Some((cg, cp)) = cost {
+            prices.push((i, price(g, &units, cg, &cp)));
+        }
+    }
+    // A card-code ability has no cost written on its option: ask the hooks of those permanents once more with the
+    // attackers kept untapped. One that is no longer offered needs their mana.
+    let kept_home: Vec<PermId> = sources.iter().map(|a| a.0).collect();
+    let ability_price = if abilities.is_empty() {
+        0.0
+    } else if breaks(&kept_home) {
+        LETHAL_HELD_BACK
+    } else {
+        0.25 * f64::from(sources.iter().map(|&(m, power)| attack_weight_of(g, m, power)).min().unwrap_or(0))
+    };
+    if !abilities.is_empty() && ability_price > 0.0 {
+        let srcs: Vec<PermId> = abilities
+            .iter()
+            .filter_map(|&i| match opts[i].act {
+                Some(Action::Ability { src, .. }) => Some(src),
+                _ => None,
+            })
+            .collect();
+        let kept = g.keep_untapped.len();
+        g.keep_untapped.extend(kept_home.iter().copied());
+        let again = ability_options_of(g, p, &srcs);
+        g.keep_untapped.truncate(kept);
+        let (again, asked) = again?;
+        for i in abilities {
+            if let Some(Action::Ability { src, f, arg }) = opts[i].act
+                && asked.contains(&src)
+                && !again.iter().any(|o| {
+                    matches!(o.act, Some(Action::Ability { src: s2, f: f2, arg: a2 })
+                        if s2 == src && a2 == arg && f2 as usize == f as usize)
+                })
+            {
+                prices.push((i, ability_price));
+            }
+        }
+    }
+    // the casts of a line that is ready now (or of a card that wins by itself), and the protection for them, are part
+    // of the win
+    if prices.iter().any(|&(i, c)| c > 0.0 && matches!(opts[i].act, Some(Action::Cast { .. }))) {
+        let ready = crate::impls::combos::ready_lines(g, p);
+        let alone = |c: CardId| crate::impls::combos::wins_on_its_own(g, p, c);
+        let winning = !ready.is_empty() || g.player(p).hand.iter().any(|&c| alone(c));
+        prices.retain(|&(i, _)| match opts[i].act {
+            Some(Action::Cast { card, .. }) => {
+                !(alone(card)
+                    || winning && g.db.get(card).tag(Tag::Prot)
+                    || ready.iter().any(|line| line.1.contains(&card)))
+            }
+            _ => true,
+        });
+    }
+    for (i, c) in prices {
+        opts[i].utility -= c;
+    }
+    Ok(())
+}
+
+/// the options of the permanents `srcs` alone, and which of them were asked (a permanent with no option hook of its
+/// own and not a land is not)
+fn ability_options_of(g: &mut Game, p: PlayerId, srcs: &[PermId]) -> Res<(Vec<Opt>, Vec<PermId>)> {
+    let mut o = vec![];
+    let mut asked = vec![];
+    if !g.hooks.is_empty() {
+        for (src, imp) in crate::engine::hooks::hooked(g, Event::Options) {
+            if srcs.contains(&src) && g.perm(src).owner == p {
+                asked.push(src);
+                o.extend((imp.options.unwrap())(g, src, p, Some(false))?);
+            }
+        }
+    }
+    let lands: Vec<PermId> = srcs.iter().copied().filter(|l| g.player(p).lands.contains(l)).collect();
+    if !lands.is_empty() {
+        o.extend(crate::cardcode::land_options(g, p, Some(false))?);
+        asked.extend(lands);
+    }
+    Ok((o, asked))
 }
 
 fn labels(opts: &[Opt]) -> Vec<(f64, String)> {

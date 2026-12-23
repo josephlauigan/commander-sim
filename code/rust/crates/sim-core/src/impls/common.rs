@@ -292,11 +292,28 @@ pub fn cast_target_legal(g: &Game, caster: PlayerId, c: CardId, spec: &AuraSpec,
 /// game state: the Aura permanent does not exist yet)
 pub fn ai_cast_host(g: &Game, p: PlayerId, c: CardId, spec: &AuraSpec) -> Option<PermId> {
     let cands: Vec<PermId> = cast_hosts(g, p, c, spec).into_iter().filter(|&m| g.perm(m).owner == p).collect();
-    best_for(g, spec, &cands)
+    best_for(g, spec, &cands, &[])
+}
+
+/// `ai_cast_host` before the spell is paid for: a land the payment is going to tap counts as tapped, so a land Aura goes
+/// on one whose mana is still there to use.
+pub fn ai_cast_host_before_paying(g: &mut Game, p: PlayerId, c: CardId, spec: &AuraSpec) -> Option<PermId> {
+    let spent = if spec.land_mana.is_some() { crate::engine::mana::lands_a_cast_taps(g, p, c) } else { vec![] };
+    let cands: Vec<PermId> = cast_hosts(g, p, c, spec).into_iter().filter(|&m| g.perm(m).owner == p).collect();
+    best_for(g, spec, &cands, &spent)
+}
+
+/// is there a land of p's that land Aura c could go on and still make mana this turn, the lands `spent` being tapped?
+pub fn untapped_host(g: &Game, p: PlayerId, c: CardId, spec: &AuraSpec, spent: &[PermId]) -> bool {
+    let colors = g.db.get(c).colors;
+    g.player(p)
+        .lands
+        .iter()
+        .any(|&l| !g.perm(l).tapped && !spent.contains(&l) && can_target_host(g, spec, p, colors, l))
 }
 
 /// the AI's pick among its own legal hosts for an artifact or a land Aura
-fn best_for(g: &Game, spec: &AuraSpec, cands: &[PermId]) -> Option<PermId> {
+fn best_for(g: &Game, spec: &AuraSpec, cands: &[PermId], spent: &[PermId]) -> Option<PermId> {
     if spec.host == Host::Artifact {
         return crate::impls::power_artifact::best_host(g, cands);
     }
@@ -304,7 +321,8 @@ fn best_for(g: &Game, spec: &AuraSpec, cands: &[PermId]) -> Option<PermId> {
     let score = |m: PermId| {
         let d = g.db.get(g.perm(m).card());
         let dead = d.tag(Tag::F) || d.tags.int(Tag::Amt) == Some(0);
-        (if dead { -10 } else { 0 }) + if g.perm(m).tapped { 0 } else { 2 } + i32::from(d.basic)
+        let used = g.perm(m).tapped || spent.contains(&m);
+        (if dead { -10 } else { 0 }) + if used { 0 } else { 2 } + i32::from(d.basic)
     };
     cands.iter().copied().fold(None, |b, m| if b.is_none_or(|b| score(m) > score(b)) { Some(m) } else { b })
 }
@@ -371,7 +389,7 @@ pub fn own_host(g: &Game, p: PlayerId, spec: &AuraSpec, aura_perm: Option<PermId
         let colors = aura_perm.and_then(|a| g.perm(a).cd).map_or(Colors::NONE, |c| g.db.get(c).colors);
         let cands: Vec<PermId> =
             host_pool(g, spec, p).iter().copied().filter(|&m| can_attach_host(g, spec, colors, aura_perm, m)).collect();
-        return best_for(g, spec, &cands);
+        return best_for(g, spec, &cands, &[]);
     }
     let mut cands: Vec<PermId> = g
         .player(p)
@@ -562,15 +580,19 @@ pub fn umbra_save(g: &mut Game, m: PermId) -> Res<bool> {
 /// 704.5m: an Aura on a land goes to the graveyard when that land has left the battlefield (by any path: most land
 /// removals never go through `zones::leave`)
 pub fn sba_land_auras(g: &mut Game) -> Res {
-    let gone: Vec<PermId> = g
+    let illegal: Vec<(PermId, PermId)> = g
         .auras
         .iter()
-        .filter(|&&a| spec_of(g, a).is_some_and(|s| s.land_mana.is_some()))
-        .filter_map(|&a| g.perm(a).attached)
-        .filter(|&h| !g.perm(h).on_bf || !is_land_perm(g, h))
+        .filter_map(|&a| {
+            let spec = spec_of(g, a).filter(|s| s.land_mana.is_some())?;
+            let h = g.perm(a).attached?;
+            // an animated land is parked while a creature stands in for it: it is the same land still
+            let animated = g.animated.iter().any(|&(_, m, l)| l == h && g.perm(m).on_bf);
+            (!animated && (!g.perm(h).on_bf || !host_kind_ok(g, spec, h))).then_some((a, h))
+        })
         .collect();
-    for h in gone {
-        aura_fall(g, h)?;
+    for (a, h) in illegal {
+        fall_off(g, a, h)?;
     }
     Ok(())
 }
@@ -588,28 +610,34 @@ pub fn aura_fall(g: &mut Game, m: PermId) -> Res {
             continue;
         }
         if g.perm(a).attached == Some(m) {
-            let back = spec_of(g, a).and_then(|s| s.back);
-            // Bug fix (phase 6): Python's `died = m not in m.owner.perms` is always true here, since aura_fall runs
-            // once m has left, so a 'host_dies' Aura (Angelic Destiny) went back to hand however its creature left
-            // (bounced, exiled ...). It returns only when the creature died: engine.die records it in `g.dying`.
-            let died = g.dying == Some(m);
-            let host_dies = spec_of(g, a).and_then(|s| s.host_dies);
-            let Some(i) = g.auras.iter().position(|&x| x == a) else { continue };
-            g.auras.remove(i);
-            leave(g, a)?;
-            if back == Some("always") || (back == Some("host_dies") && died) {
-                let (o, cd) = (owner(g, a), g.perm(a).cd.unwrap());
-                g.player_mut(o).hand.push(cd);
-            } else {
-                to_zone_card(g, a, Zone::Gy);
-            }
-            let exiled = g.exiling == Some(m) && spec_of(g, a).is_some_and(|s| s.host_exiled);
-            if (died || exiled)
-                && let Some(f) = host_dies
-            {
-                f(g, owner(g, a), a, m)?;
-            }
+            fall_off(g, a, m)?;
         }
+    }
+    Ok(())
+}
+
+/// Aura a, on m, is put into the graveyard (or goes back to hand)
+fn fall_off(g: &mut Game, a: PermId, m: PermId) -> Res {
+    let back = spec_of(g, a).and_then(|s| s.back);
+    // Bug fix (phase 6): Python's `died = m not in m.owner.perms` is always true here, since aura_fall runs once m has
+    // left, so a 'host_dies' Aura (Angelic Destiny) went back to hand however its creature left (bounced, exiled ...).
+    // It returns only when the creature died: engine.die records it in `g.dying`.
+    let died = g.dying == Some(m);
+    let host_dies = spec_of(g, a).and_then(|s| s.host_dies);
+    let Some(i) = g.auras.iter().position(|&x| x == a) else { return Ok(()) };
+    g.auras.remove(i);
+    leave(g, a)?;
+    if back == Some("always") || (back == Some("host_dies") && died) {
+        let (o, cd) = (owner(g, a), g.perm(a).cd.unwrap());
+        g.player_mut(o).hand.push(cd);
+    } else {
+        to_zone_card(g, a, Zone::Gy);
+    }
+    let exiled = g.exiling == Some(m) && spec_of(g, a).is_some_and(|s| s.host_exiled);
+    if (died || exiled)
+        && let Some(f) = host_dies
+    {
+        f(g, owner(g, a), a, m)?;
     }
     Ok(())
 }

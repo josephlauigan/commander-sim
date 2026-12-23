@@ -868,20 +868,9 @@ fn socialite_tokens(g: &mut Game, src: Src, p: PlayerId, toks: &[PermId]) -> Res
 }
 
 // ------------------------------------------------------------------ Voldaren Estate
-fn paying_vampire(g: &Game) -> bool {
-    crate::engine::mana::paying(g).is_some_and(|c| vampire_card(g, c))
-}
-
 /// {C}, or (paying 1 life) any colour, spent only on a Vampire spell
 fn estate_cols(g: &Game, p: PlayerId, _l: PermId) -> Colors {
     if restr_ok(g, p, Restr::Subtype("vampire")) { g.player(p).ident } else { Colors::NONE }
-}
-
-fn estate_tap(g: &mut Game, p: PlayerId, _l: PermId, _n: u32) -> Res {
-    if paying_vampire(g) {
-        lose_life(g, p, 1, Some(p), "life", Some(false))?;
-    }
-    Ok(())
 }
 
 fn estate_cost(g: &Game, p: PlayerId) -> u32 {
@@ -1048,7 +1037,6 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     if has(ESTATE) {
         let c = r.card(db, ESTATE)?;
         c.land_cols = Some(estate_cols);
-        c.on_tap_land = Some(estate_tap);
         c.land_options = Some(estate_options);
     }
     if has(BLOODLETTER) {

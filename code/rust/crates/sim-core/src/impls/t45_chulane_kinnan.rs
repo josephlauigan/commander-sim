@@ -670,7 +670,7 @@ fn aura_piece(g: &Game, p: PlayerId) -> Option<(Vec<PermId>, Vec<CardId>)> {
 /// a creature of p's that taps for {U} now (not summoning sick)
 fn blue_creature(g: &Game, p: PlayerId, not: Option<PermId>) -> Option<PermId> {
     creature_units(g, p).into_iter().find_map(|w| match w.src {
-        Source::Perm(m) if w.cols.has('U') && Some(m) != not => Some(m),
+        Source::Perm(m) if w.colours().has('U') && Some(m) != not => Some(m),
         _ => None,
     })
 }
