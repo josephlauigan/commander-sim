@@ -27,6 +27,7 @@ human/human.rs | cast_counterspell_free | 1 | ticket |
 human/human.rs | cast_rean | 2 | ticket | 
 impls/bulk_blue.rs | acrobatics_attack | 1 | ticket | 
 impls/bulk_blue.rs | icy_defend | 1 | ticket | 
+impls/combos.rs | past_stoppers | 1 | ticket | on a throwaway copy of the game (the counter rating's probe): what Rest in Peace exiled is put back as if it were not out; no card arrives in the real game
 impls/common.rs | aura_etb | 1 | ticket | 
 impls/common.rs | fof | 1 | ticket | 
 impls/fixes.rs | aetherize | 1 | ticket | 

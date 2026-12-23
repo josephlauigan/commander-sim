@@ -191,7 +191,8 @@ fn tidecaller_mills_ten_when_five_mana_was_spent() {
     let mut g = game();
     perm(&mut g, P0, "Exhibition Tidecaller");
     let before = lib_len(&g, P1);
-    cast_free(&mut g, P0, "Dark Petition"); // mana value 5
+    (g.mana_spent, g.mana_colored) = (5, true); // cast for its cost: what was paid
+    cast_free(&mut g, P0, "Dark Petition");
     assert_eq!(before - lib_len(&g, P1), 10);
 }
 

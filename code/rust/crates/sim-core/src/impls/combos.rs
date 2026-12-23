@@ -1722,7 +1722,7 @@ fn past_stoppers(g: &Game, p: PlayerId, c: CardId, i: usize) -> Option<bool> {
         .flat_map(|q| q.perms.iter().copied().map(move |m| (q.id, m)))
         .filter(|&(q, m)| {
             let x = g.perm(m);
-            !x.phased && LINE_STOPPERS.contains(&&*x.name) && !(q == p && line_card(&x.name))
+            !x.phased && LINE_STOPPERS.contains(&x.name) && !(q == p && line_card(x.name))
         })
         .map(|x| x.1)
         .collect();

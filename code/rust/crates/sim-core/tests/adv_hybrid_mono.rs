@@ -479,7 +479,8 @@ fn every_two_hybrid_has_its_colour_in_pips_and_the_mana_value_adds_up() {
         }
         let printed_pairs = d.hybrid.len() / 2;
         assert_eq!(d.hybrid.len() % 2, 0, "{}: hybrid is whole pairs", d.name);
-        assert_eq!(d.cmc as usize, d.generic as usize + d.pips.chars().count() + twos.len(), "{}", d.name);
+        // (the printed cost is the face's: a split card's mana value is both halves together, CR 709.4b)
+        assert_eq!(d.face_mv as usize, d.generic as usize + d.pips.chars().count() + twos.len(), "{}", d.name);
         let _ = printed_pairs;
     }
 }

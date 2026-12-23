@@ -231,7 +231,7 @@ fn virtuoso_opus_grows_by_one_or_two_for_five_mana() {
     let mut g = game();
     let v = perm(&mut g, P0, "Deluge Virtuoso");
     assert_eq!((epow(&g, v), etgh(&g, v)), (2, 2));
-    lands(&mut g, P0, "Island", 5, false);
+    lands(&mut g, P0, "Island", 8, false); // both spells are paid for: the opus reads the mana spent
     cast_paid(&mut g, P0, "Quick Study"); // {2}{U}
     assert_eq!((epow(&g, v), etgh(&g, v)), (3, 3));
     cast_paid(&mut g, P0, "Unfathomable Truths"); // {4}{U}: five mana

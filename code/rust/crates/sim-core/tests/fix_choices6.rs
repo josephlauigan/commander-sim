@@ -451,7 +451,7 @@ fn every_line_against_every_hoser_is_rated_as_the_engine_plays_it() {
                 let base = table::build(r);
                 let on: Vec<&str> = pieces(i)
                     .into_iter()
-                    .filter(|&p| base.player(P).perms.iter().any(|&m| &*base.perm(m).name == p))
+                    .filter(|&p| base.player(P).perms.iter().any(|&m| base.perm(m).name == p))
                     .collect();
                 cases.extend(on.into_iter().map(|p| (Some(h), Some(p))));
             } else {
@@ -721,7 +721,7 @@ fn x_with_a_counter_doubler_enters_with_twice_the_counters() {
     let c = hand(&mut g, P, &["Walking Ballista"])[0];
     g.last_x = 6; // the {X}{X} mana a cast with X = 3 leaves here
     cast::cast_card(&mut g, P, c, "hand", Ctx { x: 3, ..Ctx::default() }).unwrap();
-    let m = g.player(P).perms.iter().copied().find(|&m| &*g.perm(m).name == "Walking Ballista").unwrap();
+    let m = g.player(P).perms.iter().copied().find(|&m| g.perm(m).name == "Walking Ballista").unwrap();
     assert_eq!(g.perm(m).plus, 6);
 }
 
@@ -753,7 +753,7 @@ fn cascade_reads_both_halves_of_a_split_card() {
     let (split, ring) = (card(&g, "Expansion // Explosion"), card(&g, "Sol Ring"));
     g.player_mut(P).library = vec![ring, split];
     assert!(sim_core::impls::legends::cascade(&mut g, P, 4, "Maelstrom Nexus").unwrap());
-    assert!(g.player(P).perms.iter().any(|&m| &*g.perm(m).name == "Sol Ring"));
+    assert!(g.player(P).perms.iter().any(|&m| g.perm(m).name == "Sol Ring"));
 }
 
 /// a cost reduction applies to the half that is cast: Goblin Electromancer takes {1} off Wear
