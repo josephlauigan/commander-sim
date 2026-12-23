@@ -1740,13 +1740,9 @@ pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast:
         spell_targets(g, p, c, ctx)
     };
     if cast {
-        let pl = g.player_mut(p);
-        pl.spells_this_turn += 1;
-        pl.stat("spells_cast", 1);
-        on_cast(g, p, c)?;
-    } else {
-        magecraft(g, p, Some(c), true)?;
+        return cast_spell_copy(g, p, c, Some(&ctx)).map(|_| ());
     }
+    magecraft(g, p, Some(c), true)?;
     // a copy is a spell too: what it targets "becomes the target of a spell" (Goldspan Dragon)
     crate::impls::card_models3::spell_targeted(g, &ctx)?;
     if crate::human::is_human(g, p) && &*g.db.get(c).name == "Twinflame" {
@@ -1773,9 +1769,9 @@ pub fn cast_spell_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) 
         Some(crate::engine::stack::cast_begin(g, p, c, "copy", ctx.clone(), imp, aff)?)
     } else {
         on_cast(g, p, c)?;
+        crate::impls::card_models3::spell_targeted(g, &ctx)?; // the copy is a spell: its target "becomes the target"
         None
     };
-    crate::impls::card_models3::spell_targeted(g, &ctx)?; // the copy is a spell: its target "becomes the target of a spell"
     let (who, ctx) = match spell {
         Some(spell) => match crate::engine::stack::cast_finish(g, p, spell)? {
             Some(x) => x,
@@ -1784,10 +1780,18 @@ pub fn cast_spell_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) 
         None if g.over || !g.player(p).alive => return Ok(false),
         None => (p, ctx),
     };
+    if crate::human::is_human(g, who) && &*g.db.get(c).name == "Twinflame" {
+        crate::human::urdragon::twinflame_copy(g, who, c, &ctx)?; // (no card code to resolve: see `copy_spell`)
+        return Ok(true);
+    }
+    let t = &g.db.get(c).tags;
+    if g.over || t.has(Tag::Ctr) || (t.has(Tag::Crackle) && ctx.x == 0) {
+        return Ok(true); // nothing to counter; X copies as 0
+    }
     // taken, its card (a copy) still goes where its owner's would
     let owner = ctx.owner.unwrap_or(who);
     let (n_gy, n_ex) = (g.player(owner).gy.len(), g.player(owner).exile.len());
-    resolve(g, who, c, &ctx, "hand")?;
+    resolve(g, who, c, &ctx, "copy")?;
     // the copy ceases to exist instead of going to a zone
     let pl = g.player_mut(owner);
     if let Some(i) = (n_gy..pl.gy.len()).rev().find(|&i| pl.gy[i] == c) {

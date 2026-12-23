@@ -14,7 +14,6 @@
 //!   one mana (the tapped count lives on the Merchant, DataKey::Burden, reset at its controller's upkeep).
 
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::on_cast;
 use crate::engine::mana::{Source, Unit, can_pay, can_pay_spell, cost_of, land_colors_now, pay, total_mana_spell};
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::turn::land_enters_tapped;
@@ -267,8 +266,11 @@ fn endurance_evoke_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     g.player_mut(p).exile.push(x);
     remove_card(&mut g.player_mut(p).hand, c);
     crate::glog!(g, "  {} evokes Endurance (exiling {})", pname(g, p), cname(g, x));
-    on_cast(g, p, c)?;
-    let m = enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
+    g.player_mut(p).spells_this_turn += 1;
+    let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "hand", Ctx::default(), 3.0, vec![])? else {
+        return Ok(true);
+    };
+    let m = enter(g, who, c, Enter { was_cast: true, orig: (who != p).then_some(p), ..Enter::default() })?;
     if g.perm(m).on_bf {
         die(g, m, "sac")?;
     }

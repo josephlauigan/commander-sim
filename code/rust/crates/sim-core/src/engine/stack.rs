@@ -2188,7 +2188,9 @@ pub fn cast_begin(
     // cast triggers see its targets and X; a caller that already says what they are is left alone
     let mine = g.cur_cast.as_ref().is_none_or(|x| x.0 != c);
     let outer = mine.then(|| g.cur_cast.replace((c, ctx.clone(), zone)));
-    let r = on_cast(g, p, c).and_then(|()| flush_since(g, spell.mark));
+    let r = on_cast(g, p, c)
+        .and_then(|()| crate::impls::card_models3::spell_targeted(g, &ctx))
+        .and_then(|()| flush_since(g, spell.mark));
     if let Some(outer) = outer {
         g.cur_cast = outer;
     }
@@ -2295,6 +2297,9 @@ pub fn coded_targets(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Option<(Vec
     };
     Some(match name {
         "Bloodsoaked Insight" => (g.opps(p).map(Target::Player).collect(), false),
+        "Brazen Borrower" => (perms(&|m| !mine(m)), false),
+        "Primal Might" => (perms(&creature), true),
+        "Gods Willing" | "Valorous Stance" | "Slip Out the Back" => (perms(&creature), true),
         "Boros Charm" => (alive().map(Target::Player).collect(), false),
         "Ephemerate" | "Momentary Blink" | "Royal Treatment" | "Blossoming Defense" | "Electroduplicate" => {
             (perms(&|m| mine(m) && creature(m)), true)

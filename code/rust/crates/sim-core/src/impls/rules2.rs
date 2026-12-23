@@ -10,7 +10,7 @@ use super::partials::{
 };
 use super::t3::{ability, card_is, plan};
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{cast_card, castable, on_cast, record_cast};
+use crate::engine::cast::{cast_card, castable, record_cast};
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{
     Source, Unit, can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana, total_mana_spell,
@@ -261,8 +261,7 @@ pub fn hullbreaker_counter(g: &mut Game, q: PlayerId, c: CardId) -> Res<bool> {
     let (gn, pips) = cost_of(g, q, x);
     pay_spell(g, q, x, gn, &pips, false)?;
     remove_card(&mut g.player_mut(q).hand, x);
-    g.player_mut(q).gy.push(x);
-    on_cast(g, q, x)?;
+    g.player_mut(q).spells_this_turn += 1;
     crate::glog!(
         g,
         "    {} casts {}: Hullbreaker Horror returns {} to its owner's hand",
@@ -270,6 +269,10 @@ pub fn hullbreaker_counter(g: &mut Game, q: PlayerId, c: CardId) -> Res<bool> {
         g.db.get(x).name,
         g.db.get(c).name
     );
+    // (the instant gets its own window; Horror's trigger does its work whatever becomes of it)
+    if crate::engine::stack::cast_window(g, q, x, "hand", Ctx::default(), 2.0, vec![])?.is_some() {
+        g.player_mut(q).gy.push(x);
+    }
     Ok(true)
 }
 

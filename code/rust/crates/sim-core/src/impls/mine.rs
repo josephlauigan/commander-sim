@@ -9,9 +9,7 @@ use super::partials::at_once;
 use crate::ai::brain::{Situation, card_utility};
 use crate::ai::decks::{breach_candidates, wipe_eval};
 use crate::cards::{CardDb, Types};
-use crate::engine::cast::{
-    cast_card, cast_spell_copy, castable, casts_this_turn, discard_worst, is_casts, magecraft, on_cast,
-};
+use crate::engine::cast::{cast_card, cast_spell_copy, castable, casts_this_turn, discard_worst, is_casts, magecraft};
 use crate::engine::combat::{attack_restrictions, blocked, has_haste, kw};
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{check_state, lose_life, prevents_damage};
@@ -703,33 +701,37 @@ fn insight_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gn + 1, "B", false) {
         return Ok(false);
     }
+    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let Some(q) = max_by(&opps, |o| g.player(o).library.len() as f64) else { return Ok(false) };
     remove_card(&mut g.player_mut(p).hand, c);
     pay_spell(g, p, c, gn + 1, "B", false)?;
     g.player_mut(p).spells_this_turn += 1;
-    on_cast(g, p, c)?;
-    let opps: Vec<PlayerId> = g.opps(p).collect();
-    if let Some(q) = max_by(&opps, |o| g.player(o).library.len() as f64) {
-        let n = g.player(q).library.len().min(3);
-        let mut top = vec![];
-        for _ in 0..n {
-            top.push(g.player_mut(q).library.pop().unwrap());
-        }
-        let pl = g.player_mut(p);
-        pl.hand.extend(&top);
-        let until = pl.turns + 1;
-        pl.impulse_long.extend(top.iter().map(|&x| (x, until)));
-        if g.log.is_some() {
-            let names: Vec<&str> = top.iter().map(|&x| &*g.db.get(x).name).collect();
-            crate::glog!(
-                g,
-                "  {} casts Bloodsoaked Insight: {} from {}",
-                g.player(p).name,
-                names.join(", "),
-                g.player(q).name
-            );
-        }
-    }
+    let aimed = Ctx { face: Some(q), ..Ctx::default() };
+    let Some((who, now)) = crate::engine::stack::cast_window(g, p, c, "hand", aimed, 4.0, vec![])? else {
+        return Ok(true);
+    };
     g.player_mut(p).gy.push(c);
+    // "target opponent", of whoever controls it now
+    let Some(q) = now.face.filter(|&q| g.player(q).alive && g.opps(who).any(|o| o == q)) else { return Ok(true) };
+    let n = g.player(q).library.len().min(3);
+    let mut top = vec![];
+    for _ in 0..n {
+        top.push(g.player_mut(q).library.pop().unwrap());
+    }
+    let pl = g.player_mut(who);
+    pl.hand.extend(&top);
+    let until = pl.turns + 1;
+    pl.impulse_long.extend(top.iter().map(|&x| (x, until)));
+    if g.log.is_some() {
+        let names: Vec<&str> = top.iter().map(|&x| &*g.db.get(x).name).collect();
+        crate::glog!(
+            g,
+            "  {} casts Bloodsoaked Insight: {} from {}",
+            g.player(who).name,
+            names.join(", "),
+            g.player(q).name
+        );
+    }
     Ok(true)
 }
 

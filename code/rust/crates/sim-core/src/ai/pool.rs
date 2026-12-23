@@ -5,7 +5,7 @@
 use super::brain::Situation;
 use super::{Style, decks, plans};
 use crate::cards::Types;
-use crate::engine::cast::{castable, discard_worst, on_cast, sac_fodder};
+use crate::engine::cast::{castable, discard_worst, sac_fodder};
 use crate::engine::combat::can_block;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana_spell};
 use crate::engine::removal::{apply_removal, legal_targets};
@@ -993,13 +993,15 @@ fn reanimate(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if g.player(p).key == "sephfs" && g.db.get(c).perm {
         // Animate Dead and the like as the effect only (as the seph deck models them): the card goes to the graveyard
         decks::remove_from_hand(g, p, c);
-        g.player_mut(p).gy.push(c);
-        g.player_mut(p).spells_this_turn += 1;
-        crate::engine::cast::on_cast(g, p, c)?;
-        crate::ai::seph_rean_resolve(g, p, c, &ctx)?;
         let pl = g.player_mut(p);
+        pl.spells_this_turn += 1;
         pl.stat("spells_cast", 1);
         pl.cast_names.insert(c);
+        let Some((who, now)) = crate::engine::stack::cast_window(g, p, c, "hand", ctx, v, vec![])? else {
+            return Ok(true);
+        };
+        g.player_mut(p).gy.push(c);
+        crate::ai::seph_rean_resolve(g, who, c, &now)?;
         return Ok(true);
     }
     crate::engine::cast::cast_card(g, p, c, "hand", ctx)?;
@@ -1017,11 +1019,13 @@ fn krasis(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let pl = g.player_mut(p);
     pl.cast_names.insert(c);
     pl.spells_this_turn += 1;
-    on_cast(g, p, c)?;
+    let spell = crate::engine::stack::cast_begin(g, p, c, "hand", Ctx { x, ..Ctx::default() }, 6.0, vec![])?;
+    // "when you cast this spell": that trigger is above it, and happens even if the spell is countered
     crate::engine::life::gain(g, p, x / 2)?;
     draw(g, p, (x / 2) as u32, false)?;
+    let Some((who, _)) = crate::engine::stack::cast_finish(g, p, spell)? else { return Ok(true) };
     // it enters with its X counters (a 0/0 would die as it entered)
-    enter(g, p, c, Enter { was_cast: true, plus: x, ..Enter::default() })?;
+    enter(g, who, c, Enter { was_cast: true, plus: x, orig: (who != p).then_some(p), ..Enter::default() })?;
     Ok(true)
 }
 
@@ -1035,35 +1039,51 @@ fn primal_might(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     decks::remove_from_hand(g, p, c);
+    let pl = g.player_mut(p);
+    pl.spells_this_turn += 1;
+    pl.stat("spells_cast", 1);
+    pl.cast_names.insert(c);
+    let aimed = Ctx { perms: vec![me, foe], x, ..Ctx::default() };
+    let Some((who, now)) = crate::engine::stack::cast_window(g, p, c, "hand", aimed, 4.0, vec![])? else {
+        return Ok(true);
+    };
     g.player_mut(p).gy.push(c);
-    on_cast(g, p, c)?;
+    // "creature you control" and "creature you don't control", of whoever controls it now
+    let mine = |g: &Game, m: PermId| g.perm(m).on_bf && !g.perm(m).phased && g.player(who).perms.contains(&m);
+    let Some(&me) = now.perms.first().filter(|&&m| mine(g, m)) else { return Ok(true) };
     let pt = &mut g.perm_mut(me).eot_pt;
-    pt.0 += x;
-    pt.1 += x;
-    if g.perm(foe).on_bf && g.perm(me).on_bf && g.perm(me).owner == p {
+    pt.0 += now.x;
+    pt.1 += now.x;
+    if let Some(&foe) = now.perms.get(1).filter(|&&m| g.perm(m).on_bf && !g.perm(m).phased && !mine(g, m)) {
         let kind = format!("dmg{}", epow(g, me));
-        apply_removal(g, Some(p), foe, &kind, Some(c))?;
+        apply_removal(g, Some(who), foe, &kind, Some(c))?;
     }
     Ok(true)
 }
 
-fn wildspeaker_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
+/// None: not cast. Some(None): cast and countered. Some(who): it resolves for who
+fn wildspeaker_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<Option<PlayerId>>> {
     let (gn, pips) = cost_of(g, p, c);
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) {
-        return Ok(false);
+        return Ok(None);
     }
     decks::remove_from_hand(g, p, c);
     pay_spell(g, p, c, gn, &pips, false)?;
+    let pl = g.player_mut(p);
+    pl.spells_this_turn += 1;
+    pl.stat("spells_cast", 1);
+    pl.cast_names.insert(c);
+    let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "hand", Ctx::default(), 4.0, vec![])? else {
+        return Ok(Some(None));
+    };
     g.player_mut(p).gy.push(c);
-    on_cast(g, p, c)?;
-    Ok(true)
+    Ok(Some(Some(who)))
 }
 
 /// Return of the Wildspeaker: non-Humans get +3/+3
 fn wildspeaker_pump(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
-    if !wildspeaker_cast(g, p, card_arg(arg))? {
-        return Ok(false);
-    }
+    let Some(cast) = wildspeaker_cast(g, p, card_arg(arg))? else { return Ok(false) };
+    let Some(p) = cast else { return Ok(true) };
     for m in g.player(p).perms.clone() {
         if g.is_creature(m) && !has_type(g, m, "human") {
             let pt = &mut g.perm_mut(m).eot_pt;
@@ -1076,6 +1096,8 @@ fn wildspeaker_pump(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 /// Return of the Wildspeaker: draw cards equal to your biggest non-Human's power
 fn wildspeaker_draw(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+    let Some(cast) = wildspeaker_cast(g, p, card_arg(arg))? else { return Ok(false) };
+    let Some(p) = cast else { return Ok(true) };
     let n = g
         .player(p)
         .perms
@@ -1084,9 +1106,6 @@ fn wildspeaker_draw(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         .map(|&m| epow(g, m))
         .max()
         .unwrap_or(0);
-    if !wildspeaker_cast(g, p, card_arg(arg))? {
-        return Ok(false);
-    }
     draw(g, p, n as u32, false)?;
     Ok(true)
 }
@@ -1331,19 +1350,37 @@ fn use_protector(g: &mut Game, p: PlayerId, i: usize, src: Option<PermId>, m: Op
             let pl = g.player_mut(p);
             pl.spells_this_turn += 1;
             pl.stat("spells_cast", 1);
+            pl.cast_names.insert(c);
+            // a spell that targets the creature it saves says so (a response may change it)
+            const AT_THE_SPELL: [&str; 3] = ["Deflecting Swat", "Siren Stormtamer", "Not of This World"];
+            let one = PROTECTORS[i].4 == Scope::One && name != "Restoration Angel" && !AT_THE_SPELL.contains(&name);
+            let aimed = Ctx { target: m.filter(|_| one), ..Ctx::default() };
+            let sent = aimed.target;
+            let Some((who, now)) = crate::engine::stack::cast_window(g, p, c, "hand", aimed, 4.0, vec![])? else {
+                return Ok(false); // countered: nothing is saved
+            };
             match name {
-                "Ephemerate" => {
+                "Ephemerate" if who == p => {
+                    let pl = g.player_mut(p);
                     pl.exile.push(c);
                     pl.rebound.push(c);
                 }
-                "Teferi's Protection" => pl.exile.push(c),
-                "Restoration Angel" => {}
-                _ => pl.gy.push(c),
+                "Teferi's Protection" => g.player_mut(p).exile.push(c),
+                "Restoration Angel" => {
+                    let how = Enter { was_cast: true, orig: (who != p).then_some(p), ..Enter::default() };
+                    enter(g, who, c, how)?;
+                }
+                _ => g.player_mut(p).gy.push(c),
             }
-            g.player_mut(p).cast_names.insert(c);
-            on_cast(g, p, c)?;
-            if name == "Restoration Angel" {
-                enter(g, p, c, Enter::default())?;
+            if who != p {
+                if name != "Restoration Angel" {
+                    crate::engine::cast::resolve(g, who, c, &now, crate::sym::intern("copy"))?;
+                }
+                return Ok(false); // taken: it saves nothing of p's
+            }
+            if now.target != sent {
+                protector_effect(g, p, name, now.target)?;
+                return Ok(false); // aimed elsewhere
             }
         }
         _ => {

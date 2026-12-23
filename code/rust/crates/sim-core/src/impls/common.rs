@@ -10,7 +10,7 @@
 
 use crate::ai::hand_key; // --- phase4-hand-off
 use crate::cards::{CardDb, CardDef, Colors, Types};
-use crate::engine::cast::{cast_card, castable, on_cast};
+use crate::engine::cast::{cast_card, castable};
 use crate::engine::hooks::{fire_trigger, hooked};
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, total_mana, total_mana_spell};
@@ -2141,14 +2141,28 @@ fn adventure_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     pay_spell(g, p, c, generic, pips, false)?;
+    remove_first(&mut g.player_mut(p).hand, c);
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
-    on_cast(g, p, c)?;
     crate::glog!(g, "  {} casts the adventure of {} -> {}", player_name(g, p), g.db.get(c).name, name_of(g, t));
-    apply_removal(g, Some(p), t, kind, None)?;
-    if !g.player(p).adv_done.contains(&c) {
-        g.player_mut(p).adv_done.push(c);
+    let aimed = Ctx { target: Some(t), ..Ctx::default() };
+    let Some((who, now)) = crate::engine::stack::cast_window(g, p, c, "hand", aimed, 3.0, vec![])? else {
+        return Ok(true);
+    };
+    let Some(t) = crate::engine::stack::still_aimed(g, who, p, c, &now).filter(|&t| g.perm(t).on_bf) else {
+        g.player_mut(p).gy.push(c); // its target is gone or no longer legal: it does not resolve
+        return Ok(true);
+    };
+    apply_removal(g, Some(who), t, kind, None)?;
+    if who == p {
+        // (held in the hand, marked: the creature half is its normal cast, as from exile)
+        g.player_mut(p).hand.push(c);
+        if !g.player(p).adv_done.contains(&c) {
+            g.player_mut(p).adv_done.push(c);
+        }
+    } else {
+        g.player_mut(p).exile.push(c);
     }
     Ok(true)
 }

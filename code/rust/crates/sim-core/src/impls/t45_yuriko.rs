@@ -45,7 +45,7 @@
 //!   hand's pips break a tie).
 
 use crate::cards::{CardDb, Colors};
-use crate::engine::cast::{cast_card, castable, on_cast};
+use crate::engine::cast::{cast_card, castable};
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay_spell, cost_of, pay_spell};
 use crate::engine::stack::{ability_window_card, trigger_window};
@@ -695,9 +695,14 @@ pub fn specimen_response(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
     pl.stat("spells_cast", 1);
-    on_cast(g, q, c)?;
-    let m = enter(g, q, c, Enter { was_cast: true, ..Enter::default() })?;
+    let Some((who, _)) = crate::engine::stack::cast_window(g, q, c, "hand", Ctx::default(), 4.0, vec![])? else {
+        return Ok(true);
+    };
+    let m = enter(g, who, c, Enter { was_cast: true, orig: (who != q).then_some(q), ..Enter::default() })?;
     g.stack_pushes += 1;
+    if who != q {
+        return Ok(true); // taken: its new controller's creature, and the spell's target is left alone
+    }
     if let Some(j) = g.stack.iter().position(|x| x.id == id)
         && g.perm(m).on_bf
     {

@@ -13,7 +13,7 @@
 //!   `mindbreak_exile`, and Tibalt's Trickery's side effect (`tibalt_after`).
 
 use crate::cards::{CardDb, Colors};
-use crate::engine::cast::{cast_card, castable, casts_this_turn, on_cast, spell_targets};
+use crate::engine::cast::{cast_card, castable, casts_this_turn, spell_targets};
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::cast_window;
@@ -772,7 +772,8 @@ pub const STACK_RESPONSES: [&str; 5] = [
 
 /// q pays for `card`, a response to the spell on the stack: its mana cost, or its alternative cost when the mana is
 /// short and `alt_ok` (the AI gives up cards only for something that matters). The cast counts (cast triggers) and the
-/// card goes to the graveyard. False, nothing paid, if q can't.
+/// spell gets its window and the card goes to the graveyard. False if q can't (nothing paid), or if the response does
+/// not resolve for q (countered, or taken).
 pub(crate) fn pay_response(g: &mut Game, q: PlayerId, card: CardId, spell: CardId, alt_ok: bool) -> Res<bool> {
     if !g.player(q).hand.contains(&card) || !castable(g, q, card, "hand") {
         return Ok(false);
@@ -788,10 +789,15 @@ pub(crate) fn pay_response(g: &mut Game, q: PlayerId, card: CardId, spell: CardI
     pl.spells_this_turn += 1;
     pl.cast_names.insert(card);
     pl.stat("spells_cast", 1);
-    on_cast(g, q, card)?;
-    g.player_mut(q).gy.push(card);
     g.stack_pushes += 1; // the exchange of responses goes another round (`stack::priority`)
-    Ok(true)
+    let Some((who, now)) = crate::engine::stack::cast_window(g, q, card, "hand", Ctx::default(), 6.0, vec![])? else {
+        return Ok(false);
+    };
+    if who != q {
+        crate::engine::cast::resolve(g, who, card, &now, crate::sym::intern("copy"))?;
+    }
+    g.player_mut(q).gy.push(card);
+    Ok(who == q)
 }
 
 /// q (with priority) answers the opponent's spell on the stack (item `id`, cast by `cast_card`) with Misdirection

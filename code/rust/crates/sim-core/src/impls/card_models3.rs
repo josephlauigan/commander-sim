@@ -174,9 +174,14 @@ fn zilortha_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     let Some(i) = ex.iter().rposition(|&x| x == c) else { return Ok(()) };
     ex.remove(i);
     crate::glog!(g, "  {} casts {ZILORTHA} (transformed, free)", g.player(p).name);
-    crate::engine::cast::on_cast(g, p, c)?;
-    let how = crate::engine::zones::Enter { was_cast: true, ..Default::default() };
-    let m = crate::engine::zones::enter(g, p, c, how)?;
+    let pl = g.player_mut(p);
+    pl.spells_this_turn += 1;
+    pl.stat("spells_cast", 1);
+    let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "ex", Ctx::default(), 6.0, vec![])? else {
+        return Ok(());
+    };
+    let how = crate::engine::zones::Enter { was_cast: true, orig: (who != p).then_some(p), ..Default::default() };
+    let m = crate::engine::zones::enter(g, who, c, how)?;
     let x = g.perm_mut(m);
     x.data.set(DataKey::Anim, Val::Bool(true));
     x.name = crate::sym::intern(ZILORTHA);

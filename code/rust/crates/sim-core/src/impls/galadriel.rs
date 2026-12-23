@@ -1534,7 +1534,6 @@ fn genesis_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     pay_spell(g, p, c, 0, "GU", false)?;
     remove_first(&mut g.player_mut(p).hand, c);
-    g.player_mut(p).spells_this_turn += 1;
     cast_card(g, p, c, "hand", Ctx::default())?;
     Ok(true)
 }

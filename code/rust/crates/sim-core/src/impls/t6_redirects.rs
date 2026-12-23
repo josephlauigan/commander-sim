@@ -8,7 +8,6 @@
 //!   as Deflecting Swat / Return the Favor in `mine.rs`, plus `redirect_spell` for a spell on the stack.
 
 use crate::cards::CardDb;
-use crate::engine::cast::on_cast;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::removal::apply_removal;
@@ -37,17 +36,22 @@ fn remove_card(v: &mut Vec<CardId>, c: CardId) {
     }
 }
 
-/// p casts `card` from the hand as a response: the cast is counted (storm, magecraft, cast triggers) and the card
-/// goes to the graveyard; the cost was paid by the caller
-fn cast_from_hand(g: &mut Game, p: PlayerId, card: CardId) -> Res {
+/// p casts `card` from the hand as a response: the cast is counted (storm, magecraft, cast triggers), the spell gets
+/// its window and the card goes to the graveyard; the cost was paid by the caller. True if it resolves for p
+fn cast_from_hand(g: &mut Game, p: PlayerId, card: CardId) -> Res<bool> {
     remove_card(&mut g.player_mut(p).hand, card);
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(card);
     pl.stat("spells_cast", 1);
-    on_cast(g, p, card)?;
+    let Some((who, now)) = crate::engine::stack::cast_window(g, p, card, "hand", Ctx::default(), 6.0, vec![])? else {
+        return Ok(false);
+    };
+    if who != p {
+        crate::engine::cast::resolve(g, who, card, &now, crate::sym::intern("copy"))?;
+    }
     g.player_mut(p).gy.push(card);
-    Ok(())
+    Ok(who == p)
 }
 
 // ================================================================== redirecting removal
@@ -130,7 +134,9 @@ pub fn redirect_removal(
                 pay_spell(g, owner, c, gn, pips, false)?;
             }
         }
-        cast_from_hand(g, owner, c)?;
+        if !cast_from_hand(g, owner, c)? || !g.perm(t).on_bf {
+            return Ok(false);
+        }
         crate::glog!(g, "    {} casts {}: {} now targets {}", pname(g, owner), name, cname(g, spell), g.perm(t).name);
         apply_removal(g, Some(actor), t, &kind, Some(spell))?;
         return Ok(true);

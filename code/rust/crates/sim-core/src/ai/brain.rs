@@ -16,7 +16,7 @@ use super::{act, decks, explain, gumbel_order, is_main, pool, sample, search, si
 use super::{hand_key, jd_deck}; // --- phase4-hand-off
 use crate::cards::Types;
 use crate::engine::altcost;
-use crate::engine::cast::{additional_cost, cast_card, castable, on_cast, pact_affordable};
+use crate::engine::cast::{additional_cost, cast_card, castable, pact_affordable};
 use crate::engine::combat::double_strike;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{
@@ -1280,7 +1280,8 @@ pub fn wipe_options(g: &Game, p: PlayerId, s: &Situation, eot: bool) -> Vec<Opt>
 /// form of Cyclonic Rift and Vandalblast ({6}{U}, {4}{R}: `decks::wipe_cost`) is not open to it. A way that pays the mana cost
 /// (Emet-Selch, Vohar, Bösium Strip) and Yawgmoth's Will may overload
 fn overload_barred(g: &Game, p: PlayerId, c: CardId, kind: &str) -> bool {
-    matches!(kind, "rift" | "vandal") && matches!(crate::engine::gycast::gyp(g, p, c), Some(crate::engine::gycast::Gyp::Mark))
+    matches!(kind, "rift" | "vandal")
+        && matches!(crate::engine::gycast::gyp(g, p, c), Some(crate::engine::gycast::Gyp::Mark))
 }
 
 /// the executor of a wipe option
@@ -2285,12 +2286,14 @@ fn confluence_draw(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.hand.remove(i);
     pay_spell(g, p, c, gn, &pips, false)?;
     let pl = g.player_mut(p);
-    pl.gy.push(c);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c); // the card report counts a card as cast from this set
-    on_cast(g, p, c)?;
-    draw(g, p, n as u32, false)?;
+    let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "hand", Ctx::default(), 4.0, vec![])? else {
+        return Ok(true);
+    };
+    g.player_mut(p).gy.push(c);
+    draw(g, who, n as u32, false)?;
     Ok(true)
 }
 

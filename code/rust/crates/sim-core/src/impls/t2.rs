@@ -6,7 +6,7 @@ use super::common::{WalkerAb, best_opp_creature, best_opp_nonland, death_value, 
 use super::partials::{at_once, eot_kw, first_max, first_min, on, pack, remove_card, unpack};
 use super::t1::count_type;
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{castable, on_cast};
+use crate::engine::cast::castable;
 use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{gain, lose_life, prevents_damage};
@@ -1412,10 +1412,12 @@ fn evoke_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     remove_card(&mut g.player_mut(p).hand, c);
     pay_spell(g, p, c, gen_, pips, false)?;
     g.player_mut(p).spells_this_turn += 1;
-    on_cast(g, p, c)?;
     crate::glog!(g, "  {} evokes {}", pname(g, p), g.db.get(c).name);
-    let m = enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
-    if on(g, p, m) {
+    let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "hand", Ctx::default(), 3.0, vec![])? else {
+        return Ok(true);
+    };
+    let m = enter(g, who, c, Enter { was_cast: true, orig: (who != p).then_some(p), ..Enter::default() })?;
+    if on(g, who, m) {
         die(g, m, "sac")?;
     }
     Ok(true)
@@ -1809,19 +1811,29 @@ fn value_blink_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
-    on_cast(g, p, c)?;
+    // (only Ephemerate is a spell with a target: a creature's is its enters trigger's)
+    let aimed = Ctx { target: t.filter(|_| name == "Ephemerate"), ..Ctx::default() };
+    let Some((who, now)) = crate::engine::stack::cast_window(g, p, c, "hand", aimed, 3.0, vec![])? else {
+        return Ok(true);
+    };
     if name == "Ephemerate" {
+        // rebound is the caster's: taken, the card just goes to its owner's graveyard
         let pl = g.player_mut(p);
-        pl.exile.push(c);
-        pl.rebound.push(c);
-        if let Some(t) = t
-            && on(g, p, t)
+        if who == p {
+            pl.exile.push(c);
+            pl.rebound.push(c);
+        } else {
+            pl.gy.push(c);
+        }
+        if let Some(t) = crate::engine::stack::still_aimed(g, who, p, c, &now)
+            && on(g, who, t)
         {
-            blink(g, p, t)?;
+            blink(g, who, t)?;
         }
     } else {
-        g.resto_target = t; // its enters trigger blinks this one
-        let r = enter(g, p, c, Enter::default());
+        g.resto_target = t.filter(|&t| on(g, who, t)); // its enters trigger blinks this one
+        let how = Enter { was_cast: true, orig: (who != p).then_some(p), ..Enter::default() };
+        let r = enter(g, who, c, how);
         g.resto_target = None;
         r?;
     }
