@@ -419,7 +419,6 @@ fn the_ais_free_x_spell_from_beseech_has_x_zero() {
 
 /// Angel's Grace is a mana value 1 spell: split second stops no triggered ability, so Chalice counters it
 #[test]
-#[ignore = "adv: the AI's Angel's Grace is never cast: no hoser, no cast trigger, open"]
 fn chalice_on_one_counters_the_ais_angels_grace() {
     for (n, alive) in [(2, true), (1, false)] {
         let mut g = table(&["dack-fayden-white-stax", SISAY]);

@@ -993,7 +993,7 @@ pub fn last_chance(g: &mut Game, q: PlayerId) -> Res<bool> {
 /// Angel's Grace in force for q this turn, or cast now (a Tier 6 seat holding it with {W} open): q can't lose
 fn grace_last_chance(g: &mut Game, q: PlayerId) -> Res<bool> {
     use crate::impls::t6_stax::grace_active;
-    Ok(grace_active(g, q) || (crate::impls::t6_plans::is_t6(g, q) && crate::ai::t6_table::grace_save(g, q)))
+    Ok(grace_active(g, q) || (crate::impls::t6_plans::is_t6(g, q) && crate::ai::t6_table::grace_save(g, q)?))
 }
 
 // ------------------------------------------------------------------ dying

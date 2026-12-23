@@ -11,7 +11,7 @@
 
 use crate::ai::brain::{open_mana, prob_holding};
 use crate::cards::Types;
-use crate::engine::cast::{LIKELY_IMP, WIN_IMP};
+use crate::engine::cast::{LIKELY_IMP, WIN_IMP, castable};
 use crate::engine::mana::{can_pay, can_pay_spell, pay_spell};
 use crate::engine::stack::free_counter;
 use crate::engine::values::commander_out;
@@ -335,28 +335,40 @@ fn protect_step(
     Ok(false)
 }
 
-/// p is about to lose (life, commander damage or poison): cast Angel's Grace from hand if {W} is open. Split second, so
-/// nothing answers it; it is paid and resolved here without a stack window. True if p is saved this turn.
-pub fn grace_save(g: &mut Game, p: PlayerId) -> bool {
+/// p is about to lose (life, commander damage or poison): cast Angel's Grace from hand if {W} is open and it may be
+/// cast (a lock, or a permanent that would counter it as it is cast). Split second, so nothing answers it: it has no
+/// stack window, but its cast triggers happen. True if p is saved this turn.
+pub fn grace_save(g: &mut Game, p: PlayerId) -> Res<bool> {
     let Some(c) = g.player(p).hand.iter().copied().find(|&c| &*g.db.get(c).name == "Angel's Grace") else {
-        return false;
+        return Ok(false);
     };
-    if !can_pay_spell(g, p, c, 0, "W", false) || pay_spell(g, p, c, 0, "W", false).is_err() {
-        return false;
+    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, 0, "W", false) || !pay_spell(g, p, c, 0, "W", false)? {
+        return Ok(false);
     }
     let st = g.turn_stamp();
     let pl = g.player_mut(p);
     if let Some(i) = pl.hand.iter().position(|&x| x == c) {
         pl.hand.remove(i);
     }
-    pl.gy.push(c);
-    pl.flag_turn.insert(crate::sym::intern("stax_grace"), st);
-    if pl.life < 1 {
-        pl.life = 1; // damage can't take you below 1
-    }
-    pl.stat("t6_grace", 1);
+    pl.spells_this_turn += 1;
+    pl.stat("spells_cast", 1);
+    pl.cast_names.insert(c);
+    // the effect is in place while the cast triggers resolve, so that nothing in between ends p's game
+    let life = pl.life;
+    let flag = crate::sym::intern("stax_grace");
+    pl.flag_turn.insert(flag, st);
+    pl.life = life.max(1); // damage can't take you below 1
     crate::glog!(g, "    {} casts Angel's Grace: it can't lose this turn", g.player(p).name);
-    true
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    crate::engine::cast::spent_spell(g, p, c, through)?;
+    if through {
+        g.player_mut(p).stat("t6_grace", 1);
+    } else {
+        let pl = g.player_mut(p);
+        pl.flag_turn.shift_remove(&flag);
+        pl.life = pl.life.min(life.max(0));
+    }
+    Ok(through)
 }
 
 /// does the card count as a land or a mana source for the "hold up" reserve (never held back for)

@@ -294,7 +294,7 @@ pub fn check_state(g: &mut Game) -> Res {
             && crate::impls::t6_plans::is_t6(g, PlayerId(i as u8))
             && !crate::impls::t6_stax::grace_active(g, PlayerId(i as u8))
         {
-            crate::ai::t6_table::grace_save(g, PlayerId(i as u8)); // Angel's Grace, if it holds one and {W} is open
+            crate::ai::t6_table::grace_save(g, PlayerId(i as u8))?; // Angel's Grace, if it holds one and {W} is open
         }
         if dying
             && !crate::impls::t0_giada::cant_lose(g, PlayerId(i as u8))
