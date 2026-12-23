@@ -1558,6 +1558,9 @@ fn citadel_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if let Some(kind) = t.str(Tag::Wipe) {
         ctx.victim = wipe_eval(g, p, kind).2;
     }
+    if !crate::impls::vivi_cards::free_choices(g, p, top, "lib", &mut ctx)? {
+        return Ok(false); // not cast: nothing is paid and it stays on top
+    }
     g.player_mut(p).library.pop();
     lose_life(g, p, cmc, Some(p), "other", None)?;
     g.player_mut(p).stat("citadel_casts", 1);

@@ -1272,3 +1272,18 @@ fn a_person_cannot_cast_fertile_footsteps_at_instant_speed() {
     let r = human::cast(&mut g, P, c, "hand").unwrap();
     assert!(r.is_some() && g.player(P).hand.contains(&c) && h.asked().is_empty(), "{r:?}");
 }
+
+/// Bolas's Citadel pays life for the top card: one the AI then will not cast (nothing to aim at) stays on top, unpaid
+#[test]
+fn citadel_pays_nothing_for_a_card_that_is_not_cast() {
+    for name in ["Secret Identity", "Boomerang Basics", "Wild Ride"] {
+        let mut g = game();
+        perm(&mut g, P, "Bolas's Citadel");
+        library(&mut g, P, &[name]);
+        let offered: Vec<_> = options(&mut g, P).into_iter().filter(|o| o.label.contains(name)).collect();
+        for o in offered {
+            sim_core::ai::act::perform(&mut g, P, o.act.as_ref().unwrap()).unwrap();
+        }
+        assert_eq!((g.player(P).life, g.player(P).library.len()), (40, 1), "{name}");
+    }
+}
