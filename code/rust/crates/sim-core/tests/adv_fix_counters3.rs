@@ -183,6 +183,28 @@ fn an_alternative_cost_short_of_thalias_tax_is_not_offered() {
     assert_eq!(alt_paid("Baleful Mastery", "Thalia, Guardian of Thraben", 2), (false, false, 0));
 }
 
+#[test]
+#[ignore = "adv3: the tax is paid first and takes the only Swamp, so the {B} can't be paid: mana gone, not cast, open"]
+fn an_alternative_cost_and_its_tax_leave_the_coloured_mana_for_its_colour() {
+    for (name, tax, others) in [
+        ("Blasphemous Edict", "Trinisphere", 2),
+        ("Blasphemous Edict", "Thalia, Guardian of Thraben", 1),
+        ("Baleful Mastery", "Thalia, Guardian of Thraben", 2),
+        ("Baleful Mastery", "Trinisphere", 2),
+    ] {
+        let mut g = game();
+        for _ in 0..13 {
+            token(&mut g, P2, 1);
+        }
+        perm(&mut g, P2, tax);
+        let c = hand(&mut g, P1, &[name])[0];
+        lands(&mut g, P1, "Swamp", 1, false);
+        lands(&mut g, P1, "Plains", others, false);
+        let paid = altcost::pay_alt(&mut g, P1, c, None).unwrap();
+        assert!(paid, "{name}, {tax}: one Swamp and {others} Plains pay for it ({} tapped)", tapped_lands(&g, P1));
+    }
+}
+
 // ================================================================== spells taken from an AI
 /// P0 aims Swords to Plowshares at P1's Sun Titan; P1's AI saves it with `name`, which P0 answers
 fn saved_with(name: &str, answer: Option<&'static str>) -> (Game, PermId, PermId, CardId, Arc<ScriptHuman>) {
@@ -600,7 +622,9 @@ fn titan(g: &mut Game) {
 #[test]
 fn a_stop_is_given_where_the_card_can_be_cast() {
     assert!(stop(&["Swords to Plowshares"], "Plains", 1, titan));
-    assert!(stop(&["Mental Misstep"], "Island", 0, |g| drop(push(g, P1, "Sol Ring", Ctx::default()))));
+    assert!(stop(&["Mental Misstep"], "Island", 0, |g| {
+        push(g, P1, "Sol Ring", Ctx::default());
+    }));
     assert!(stop(&["Slaughter Pact"], "Island", 0, titan));
     assert!(stop(&["Dismember"], "Swamp", 1, titan)); // {1} and 4 life
     assert!(stop(&["Baleful Mastery"], "Swamp", 2, titan));
@@ -646,7 +670,9 @@ fn no_stop_for_a_removal_spell_with_no_target() {
 #[test]
 #[ignore = "adv3: Baleful Mastery's {1}{B} and Thalia's {1} are checked apart: it stops at 2 mana, open"]
 fn no_stop_for_an_alternative_cost_short_of_its_tax() {
-    let thalia = |g: &mut Game| drop(perm(g, P1, "Thalia, Guardian of Thraben"));
+    let thalia = |g: &mut Game| {
+        perm(g, P1, "Thalia, Guardian of Thraben");
+    };
     assert!(stop(&["Baleful Mastery"], "Swamp", 3, thalia));
     assert!(!stop(&["Baleful Mastery"], "Swamp", 2, thalia), "it costs {{2}}{{B}}");
 }
