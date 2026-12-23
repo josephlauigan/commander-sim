@@ -4,7 +4,7 @@
 
 use crate::cards::Colors;
 use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
-use crate::engine::mana::{Source, Unit, can_pay, pay};
+use crate::engine::mana::{Shape, Source, Unit, can_pay, pay};
 use crate::engine::pool::Restr;
 use crate::engine::repl;
 use crate::engine::stack::{may_window_ask, target_window, trigger_window};
@@ -386,7 +386,8 @@ fn cauldron_exile(g: &mut Game, src: PermId, p: PlayerId, q: PlayerId, c: CardId
         return Ok(());
     }
     // "when a creature card is exiled this way, put a +1/+1 counter on target creature you control"
-    let cs: Vec<PermId> = my_creatures(g, p);
+    let legal = |&m: &PermId| choice::perm_legal(g, p, Some(src), m, &|_, _| true);
+    let cs: Vec<PermId> = my_creatures(g, p).into_iter().filter(legal).collect();
     let t = if crate::human::is_human(g, p) {
         let labels: Vec<String> =
             cs.iter().map(|&m| crate::human::legal::describe_target(g, p, crate::human::Target::Perm(m))).collect();
@@ -420,26 +421,53 @@ fn cauldron_mana(g: &Game, src: Src, p: PlayerId, units: &[Unit]) -> Vec<Unit> {
         {
             continue;
         }
-        let mut cols = Colors::NONE;
-        let mut any = false;
+        // one tap uses one of the borrowed abilities: the one that makes the most mana (equals give the choice of
+        // colour). A Disruptor Flute leaves mana abilities alone, whatever it names.
+        let mut best: Option<Unit> = None;
         for cd in donors(g, p, m) {
-            let d = g.db.get(cd);
-            let Some(dork) = d.tags.str(Tag::Dork) else { continue };
-            if d.mana_restr != Restr::None || crate::engine::values::stopped(g, &d.name) {
-                continue;
-            }
-            any = true;
-            cols = cols.union(match dork {
-                "A" => g.player(p).ident,
-                "C" => Colors::NONE,
-                s => Colors::from_letters(s),
+            let Some(u) = borrowed_mana(g, p, m, cd) else { continue };
+            best = Some(match best {
+                Some(mut b) if b.amt == u.amt => {
+                    b.cols = b.cols.union(u.cols);
+                    if b.shape != u.shape {
+                        b.shape = Shape::Free;
+                    }
+                    b
+                }
+                Some(b) if b.amt > u.amt => b,
+                _ => u,
             });
         }
-        if any {
-            out.push(Unit::free(Source::Perm(m), cols, 1));
-        }
+        out.extend(best);
     }
     out
+}
+
+/// what creature m taps for with the mana ability of the exiled creature card cd: the amount that card's own code
+/// works out for m (Priest of Titania's Elves, Bloom Tender's colours, Marwyn's power)
+fn borrowed_mana(g: &Game, p: PlayerId, m: PermId, cd: CardId) -> Option<Unit> {
+    let d = g.db.get(cd);
+    let dork = d.tags.str(Tag::Dork)?;
+    if d.mana_restr != Restr::None {
+        return None;
+    }
+    let amt = match g.registry.get(cd).and_then(|i| i.dyn_mana_perm) {
+        Some(f) => f(g, p, m),
+        None => d.tags.int(Tag::Amt).unwrap_or(1).max(0) as u32,
+    };
+    let tagged = match dork {
+        "A" => g.player(p).ident,
+        "C" => Colors::NONE,
+        s => Colors::from_letters(s),
+    };
+    let (cols, shape) = if &*d.name == "Bloom Tender" {
+        let each = crate::impls::t5::bloom_tender_colours(g, p);
+        let cols = if each.is_empty() { tagged } else { each };
+        (cols, if cols.count() == amt && amt >= 2 { Shape::Each } else { Shape::Free })
+    } else {
+        (tagged, if d.tags.has(Tag::Oneclr) && amt >= 2 { Shape::One } else { Shape::Free })
+    };
+    (amt > 0).then_some(Unit { src: Source::Perm(m), cols, amt, shape })
 }
 
 // ================================================================== Deadpool, Trading Card

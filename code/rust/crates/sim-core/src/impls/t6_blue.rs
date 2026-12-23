@@ -546,8 +546,15 @@ fn silas_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     if crate::human::is_human(g, p) {
         // the person's own cast: targets, X and the pool, as from the hand
-        if !silas_chosen(g, p, c) || crate::human::human::cast(g, p, c, "mgy")?.is_some() {
+        if !silas_chosen(g, p, c) {
             return Ok(false);
+        }
+        let casts = g.player(p).spells_this_turn;
+        if crate::human::human::cast(g, p, c, "mgy")?.is_some() {
+            return Ok(false);
+        }
+        if g.player(p).spells_this_turn == casts {
+            return Ok(true); // cancelled: the card may still be cast this turn
         }
         g.player_mut(p).flag_turn.shift_remove(silas_key(c));
         return Ok(true);

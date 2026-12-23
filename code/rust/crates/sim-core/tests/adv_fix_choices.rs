@@ -798,7 +798,6 @@ fn mycospawn_countered_still_fetches_and_exiles() {
 
 // ================================================================== Silas Renn
 #[test]
-#[ignore = "adv: cancelling a Silas cast uses up the permission, open"]
 fn silas_cancelled_cast_keeps_the_permission() {
     let mut g = game();
     let s = perm(&mut g, P, "Silas Renn, Seeker Adept");
@@ -1409,7 +1408,6 @@ fn cauldron_tap_abilities_need_no_summoning_sickness() {
 }
 
 #[test]
-#[ignore = "adv: a borrowed Priest of Titania makes one mana, open"]
 fn cauldron_priest_of_titania_counts_every_elf() {
     let mut g = game();
     let c = perm(&mut g, P, CAULDRON);
@@ -1425,7 +1423,6 @@ fn cauldron_priest_of_titania_counts_every_elf() {
 }
 
 #[test]
-#[ignore = "adv: Disruptor Flute on the exiled card stops the borrowed mana ability, open"]
 fn cauldron_revoker_names_the_source_not_the_exiled_card() {
     let mut g = game();
     let c = perm(&mut g, P, CAULDRON);
@@ -1466,7 +1463,6 @@ fn cauldron_wild_mana_is_only_for_creatures() {
 }
 
 #[test]
-#[ignore = "adv: Cauldron's counter may target a creature with shroud, open"]
 fn cauldron_counter_is_not_offered_on_a_creature_with_shroud() {
     let mut g = game();
     let c = perm(&mut g, P, CAULDRON);
