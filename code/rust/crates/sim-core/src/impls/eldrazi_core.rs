@@ -9,6 +9,10 @@
 //! - **Ulamog's Crusher** ({8}, 8/8): "Annihilator 2. This creature attacks each combat if able."
 //! - **Artisan of Kozilek** ({9}, 10/9): "When you cast this spell, you may return target creature card from your graveyard
 //!   to the battlefield. Annihilator 2."
+//! - **Kozilek, the Great Distortion** ({8}{C}{C}, 12/12, menace, legendary): "When you cast this spell, if you have fewer
+//!   than seven cards in hand, draw cards equal to the difference. Menace. Discard a card with mana value X: Counter target
+//!   spell with mana value X." It is a creature cast normally, not a counterspell; the counter is its activated ability
+//!   (`distort`; a person activates it from the battlefield, the AI in `distortion_respond`). X counts on the stack.
 //! - **Darksteel Colossus** ({11}, 11/11 trample, indestructible): "If Darksteel Colossus would be put into a graveyard
 //!   from anywhere, reveal Darksteel Colossus and shuffle it into its owner's library instead."
 //!
@@ -47,14 +51,14 @@
 
 use crate::cards::CardDb;
 use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice, card_legal, perm_legal, perms_where};
-use crate::engine::stack::{target_window_card, trigger_window, trigger_window_card};
-use crate::engine::values::{epow, etgh, indestructible, pval};
+use crate::engine::stack::{self, target_window_card, trigger_window, trigger_window_card};
+use crate::engine::values::{epow, etgh, hand_count, hand_proper, indestructible, pval};
 use crate::engine::ward::{self, Fodder};
 use crate::engine::zones::{Enter, draw, enter, max_by, sac_worth};
 use crate::flow::Res;
 use crate::hooks::{Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::state::Game;
+use crate::state::{Game, StackItem, StackKind};
 use crate::tag::Tag;
 
 pub const ULAMOG_GYRE: &str = "Ulamog, the Infinite Gyre";
@@ -364,6 +368,97 @@ fn kozilek_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     Ok(())
 }
 
+// ================================================================== Kozilek, the Great Distortion
+pub const DISTORTION: &str = "Kozilek, the Great Distortion";
+
+/// "When you cast this spell, if you have fewer than seven cards in hand, draw cards equal to the difference." The "if"
+/// is checked as it would trigger and again as it resolves (CR 603.4)
+fn distortion_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
+    if hand_count(g, p) < 7 && trigger_window_card(g, p, c, "draw up to seven cards")? {
+        let n = 7usize.saturating_sub(hand_count(g, p));
+        draw(g, p, n as u32, false)?;
+    }
+    Ok(())
+}
+
+/// p's Kozilek, the Great Distortion on the battlefield, with its abilities
+pub fn distortion_of(g: &Game, p: PlayerId) -> Option<PermId> {
+    g.player(p).perms.iter().copied().find(|&m| {
+        let x = g.perm(m);
+        !x.phased && !x.neutered && x.cd.is_some_and(|c| &*g.db.get(c).name == DISTORTION)
+    })
+}
+
+/// the cards p could discard at the stack item `it`: it is a spell, and their mana value is the spell's (X counted)
+pub fn distortion_fodder(g: &Game, p: PlayerId, it: &StackItem) -> Vec<CardId> {
+    let Some(c) = it.card.filter(|_| it.kind == StackKind::Spell && !it.countered) else { return vec![] };
+    let mv = stack::spell_mv(g, c, it.ctx.x);
+    hand_proper(g, p).into_iter().filter(|&x| g.db.get(x).cmc == mv).collect()
+}
+
+/// the spells on the stack p's Kozilek could target now, newest first (their item ids)
+pub fn distortion_targets(g: &Game, p: PlayerId) -> Vec<u32> {
+    if distortion_of(g, p).is_none() {
+        return vec![];
+    }
+    g.stack.iter().rev().filter(|it| !distortion_fodder(g, p, it).is_empty()).map(|it| it.id).collect()
+}
+
+/// "Discard a card with mana value X: Counter target spell with mana value X." p discards `fodder` as the cost and the
+/// ability of `src` goes on the stack aimed at item `id`. True if the ability resolved.
+pub fn distort(g: &mut Game, p: PlayerId, src: PermId, id: u32, fodder: CardId) -> Res<bool> {
+    let Some((card, imp)) = g.stack.iter().find(|x| x.id == id).and_then(|x| x.card.map(|c| (c, x.imp))) else {
+        return Ok(false);
+    };
+    let Some(kozilek) = g.perm(src).cd else { return Ok(false) };
+    let mv = g.db.get(fodder).cmc;
+    let what = g.db.get(card).name.to_string();
+    crate::glog!(g, "  {} discards {}: {DISTORTION} targets {what}", g.player(p).name, g.db.get(fodder).name);
+    crate::engine::zones::discard_cards(g, p, &[fodder])?;
+    stack::ability_run(g, p, Some(src), None, &format!("counter {what}"), Some(imp), None, |g| {
+        let Some(it) = g.stack.iter().find(|x| x.id == id && !x.countered) else { return Ok(()) };
+        // the target's mana value is checked again as the ability resolves (CR 608.2b)
+        if it.card != Some(card) || stack::spell_mv(g, card, it.ctx.x) != mv || !stack::counterable(g, it) {
+            crate::glog!(g, "    {what} isn't countered");
+            return Ok(());
+        }
+        let owner = it.controller;
+        crate::t6stats::counter_hit(g, p, kozilek, owner);
+        if let Some(x) = g.stack.iter_mut().find(|x| x.id == id) {
+            x.countered = true;
+            x.countered_by = Some(kozilek);
+        }
+        g.last_counter = Some(kozilek);
+        crate::glog!(g, "    {what} is countered ({DISTORTION})");
+        Ok(())
+    })
+}
+
+/// The AI q with Kozilek answers the opponent's spell `id` when it is worth countering (or counters q's important spell):
+/// it discards the card it values least among those with the spell's mana value. True if it activated.
+pub fn distortion_respond(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
+    let Some(src) = distortion_of(g, q) else { return Ok(false) };
+    let Some(it) = g.stack.iter().find(|x| x.id == id).cloned() else { return Ok(false) };
+    if it.controller == q || !stack::counterable(g, &it) {
+        return Ok(false);
+    }
+    let worth = match it.ctx.counter {
+        // a counterspell: answer it only to save q's own important spell
+        Some(t) => g.stack.iter().any(|x| x.id == t && x.controller == q && x.imp >= 6.0),
+        None => {
+            let val = stack::value_seen_by(g, q, &it);
+            val > 0.0 && val >= stack::ai_counter_threshold(g, q)
+        }
+    };
+    let fodder = distortion_fodder(g, q, &it);
+    let cost = |x: CardId| crate::engine::tutors::card_worth(g, q, x, true);
+    let Some(card) = fodder.into_iter().min_by(|&a, &b| cost(a).total_cmp(&cost(b))).filter(|_| worth) else {
+        return Ok(false);
+    };
+    distort(g, q, src, id, card)?;
+    Ok(true)
+}
+
 /// the creature cards in p's graveyard (one entry per card)
 fn gy_creatures(g: &Game, p: PlayerId) -> Vec<CardId> {
     g.player(p).gy.iter().copied().filter(|&x| g.db.get(x).creature).collect()
@@ -444,6 +539,7 @@ pub fn gy_shuffle(g: &mut Game, owner: PlayerId, c: CardId) -> Res {
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, ULAMOG_GYRE)?.self_cast = Some(ulamog_cast);
     r.card(db, KOZILEK_BOT)?.self_cast = Some(kozilek_cast);
+    r.card(db, DISTORTION)?.self_cast = Some(distortion_cast);
     r.card(db, ARTISAN)?.self_cast = Some(artisan_cast);
     // the generic base: every card that has the tag annihilator=N
     for def in db.iter().filter(|d| d.tags.str(Tag::Annihilator).is_some()) {

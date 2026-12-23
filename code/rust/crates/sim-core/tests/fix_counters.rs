@@ -8,12 +8,12 @@ use sim_core::human::human::counter_cands;
 use sim_core::ids::CardId;
 use sim_core::state::{Ctx, StackItem, StackKind};
 
-/// a spell of p's on the stack (out of the hand), with this context; its item id and card
-fn on_stack(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> (u32, CardId) {
+/// p's spell `name` (out of the hand or deck) as a stack item with this context
+fn item_of(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> StackItem {
     let c = take(g, p, name);
     let id = g.stack_pushes + 1;
     g.stack_pushes = id;
-    g.stack.push(StackItem {
+    StackItem {
         id,
         controller: p,
         card: Some(c),
@@ -27,8 +27,15 @@ fn on_stack(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> (u32, CardId) {
         passed: vec![],
         countered: false,
         countered_by: None,
-    });
-    (id, c)
+    }
+}
+
+/// a spell of p's on the stack; its item id and card
+fn on_stack(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> (u32, CardId) {
+    let it = item_of(g, p, name, ctx);
+    let out = (it.id, it.card.unwrap());
+    g.stack.push(it);
+    out
 }
 
 fn with_x(x: i32) -> Ctx {
@@ -221,4 +228,74 @@ fn disrupting_shoal_costs_and_pitches_the_mana_value_with_x() {
     let pitch = hand(&mut g, P0, &["Counterspell"])[0]; // mana value 2
     assert_eq!(sim_core::impls::t6_counters::shoal_pitch(&g, P0, c, stack::stack_mv(&g, s)), Some(pitch));
     assert!(sim_core::engine::altcost::available(&g, P0, c, Some(s)));
+}
+
+// ======================================================== item 4: Kozilek, the Great Distortion
+
+const KOZILEK: &str = "Kozilek, the Great Distortion";
+
+/// P0 has Kozilek on the battlefield and `cards` in hand, a person with these answers (None: the AI); P1 casts `spell`
+/// with `x`. True if P1's spell resolved
+fn distortion_vs(cards: &[&str], spell: &str, x: i32, answers: Option<Vec<F>>) -> (Game, bool) {
+    let mut g = table(&["tymna_esior", "seph"]);
+    g.active = Some(P1);
+    perm(&mut g, P0, KOZILEK);
+    hand(&mut g, P0, cards);
+    if let Some(a) = answers {
+        seat(&mut g, P0, a);
+    }
+    let it = item_of(&mut g, P1, spell, with_x(x));
+    let ok = stack::stack_window(&mut g, P1, it).unwrap();
+    (g, ok)
+}
+
+fn activate(card: &'static str) -> Vec<F> {
+    vec![act(json!({"do": "use", "perm": 0})), by_text("Discard"), by_text(card), pass()]
+}
+
+#[test]
+fn kozilek_discards_a_card_of_the_spells_mana_value_to_counter_it_for_a_person() {
+    let (g, ok) = distortion_vs(&["Sol Ring", "Counterspell"], "Demonic Tutor", 0, Some(activate("Counterspell")));
+    assert!(!ok, "Demonic Tutor (2) is countered by discarding a two-drop");
+    assert_eq!(g.player(P0).hand.len(), 1);
+    assert_eq!(g.player(P0).gy.len(), 1);
+}
+
+#[test]
+fn kozilek_counts_x_on_the_stack() {
+    // Green Sun's Zenith for 3 has mana value 4
+    let (g, ok) = distortion_vs(&["Thought-Knot Seer"], "Green Sun's Zenith", 3, Some(activate("Thought-Knot")));
+    assert!(!ok);
+    assert!(g.player(P0).hand.is_empty());
+    let (g, ok) = distortion_vs(&["Sol Ring"], "Green Sun's Zenith", 3, Some(vec![pass()]));
+    assert!(ok, "a one-drop doesn't match mana value 4");
+    assert_eq!(g.player(P0).hand.len(), 1);
+}
+
+#[test]
+fn the_ai_uses_kozileks_ability_only_with_a_matching_card() {
+    let (g, ok) = distortion_vs(&["Counterspell", "Grave Titan"], "Demonic Tutor", 0, None);
+    assert!(!ok);
+    assert_eq!(g.player(P0).hand.len(), 1);
+    let (g, ok) = distortion_vs(&["Grave Titan"], "Demonic Tutor", 0, None);
+    assert!(ok);
+    assert_eq!(g.player(P0).hand.len(), 1);
+}
+
+#[test]
+fn kozilek_is_a_creature_that_draws_up_to_seven_as_it_is_cast() {
+    for (others, drawn) in [(&["Sol Ring", "Ponder"][..], 5), (&["Sol Ring"; 7][..], 0)] {
+        let mut g = table(&["molecule_man", "seph"]);
+        let mut cards = vec![KOZILEK];
+        cards.extend(others);
+        let ids = hand(&mut g, P0, &cards);
+        assert!(counter_cands(&g, P0, ids[0]).is_empty());
+        assert!(!g.db.get(ids[0]).tag(sim_core::tag::Tag::Ctr), "not a counterspell card");
+        pool(&mut g, P0, &[('C', 10)]);
+        main(&mut g, P0, vec![act(json!({"do": "cast", "card": 0}))]);
+        let m = perms_named(&g, P0, KOZILEK);
+        assert_eq!(m.len(), 1);
+        assert!(sim_core::engine::combat::kw(&g, m[0], "menace"));
+        assert_eq!(g.player(P0).hand.len(), others.len() + drawn);
+    }
 }

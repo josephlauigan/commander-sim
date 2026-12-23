@@ -262,6 +262,9 @@ fn can_act_abilities(g: &mut Game, q: PlayerId) -> Res<bool> {
         if x.phased || x.cd.is_none() {
             continue;
         }
+        if x.cd.is_some_and(|c| &*g.db.get(c).name == crate::impls::eldrazi_core::DISTORTION) {
+            continue; // usable only with a spell to target (`can_respond`)
+        }
         let tapped = x.tapped;
         let mut labels: Vec<String> = abilities::permanent_abilities(g, q, m).into_iter().map(|a| a.label).collect();
         labels.extend(cards::abilities(g, q, m).unwrap_or_default().into_iter().map(|a| a.label));
@@ -307,6 +310,9 @@ pub fn can_respond(g: &Game, q: PlayerId) -> bool {
         legal::instant_speed(g, q, c) && d.cmc + g.player(q).tax_of(c) <= have && !d.land
     }) {
         return true;
+    }
+    if !crate::impls::eldrazi_core::distortion_targets(g, q).is_empty() {
+        return true; // Kozilek, the Great Distortion: a card in hand with the mana value of a spell on the stack
     }
     g.player(q).perms.iter().any(|&m| g.perm(m).cd.is_some_and(|c| ABILITY_ANSWERS.contains(&&*g.db.get(c).name)))
 }

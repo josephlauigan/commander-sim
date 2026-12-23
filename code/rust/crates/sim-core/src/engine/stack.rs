@@ -2202,6 +2202,10 @@ pub fn ai_respond(g: &mut Game, q: PlayerId) -> Res {
         }
         return Ok(());
     }
+    // Kozilek, the Great Distortion on the battlefield: discard a card with the spell's mana value to counter it
+    if crate::impls::eldrazi_core::distortion_respond(g, q, top_id)? {
+        return Ok(());
+    }
     // --- cloud-gaps: Judgment of Alexander in response to a big burn spell aimed at q
     if top.ctx.face == Some(q) && crate::impls::cloud::judgment_respond(g, q, &top)? {
         return Ok(());

@@ -814,6 +814,42 @@ fn splendor(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     Ok(None)
 }
 
+/// Kozilek, the Great Distortion: the person picks the spell and the card to discard
+fn distortion(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+    use crate::impls::eldrazi_core::{distort, distortion_fodder, distortion_targets};
+    let spells: Vec<(u32, String)> = distortion_targets(g, p)
+        .into_iter()
+        .filter_map(|id| g.stack.iter().find(|x| x.id == id))
+        .map(|it| {
+            let who = if it.controller == p { "your".to_string() } else { format!("{}'s", g.player(it.controller).name) };
+            let tail = if crate::engine::stack::counterable(g, it) { "" } else { " (can't be countered)" };
+            (it.id, format!("{who} {}{tail}", it.name))
+        })
+        .collect();
+    if spells.is_empty() {
+        return Ok(Some("No spell on the stack has the mana value of a card in your hand.".into()));
+    }
+    let mut k = 0;
+    if spells.len() > 1 {
+        let labels: Vec<String> = spells.iter().map(|s| s.1.clone()).collect();
+        let prompt = "Kozilek: counter which spell?";
+        let Some(i) = super::choices::choose(g, p, "target", prompt, &labels, Some("cancel"), None)? else {
+            return Ok(None);
+        };
+        k = i;
+    }
+    let (id, what) = spells[k].clone();
+    let Some(it) = g.stack.iter().find(|x| x.id == id) else { return Ok(None) };
+    let cards = distortion_fodder(g, p, it);
+    let labels: Vec<String> = cards.iter().map(|&c| name(g, c)).collect();
+    let prompt = format!("Discard which card to counter {what}?");
+    let Some(i) = super::choices::choose(g, p, "card", &prompt, &labels, Some("cancel"), None)? else {
+        return Ok(None);
+    };
+    distort(g, p, m, id, cards[i])?;
+    Ok(None)
+}
+
 /// abilities.permanent_abilities: the abilities of permanent m
 pub fn permanent_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility> {
     let Some(cd) = g.perm(m).cd else { return vec![] };
@@ -842,6 +878,9 @@ pub fn permanent_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility>
             "{1}{G/P}, {T}, Sacrifice a creature: search for a creature card with mana value 1 more (sorcery speed)",
             birthing_pod,
         ));
+    }
+    if &*d.name == crate::impls::eldrazi_core::DISTORTION && !g.perm(m).neutered {
+        out.push(ability("Discard a card with mana value X: counter target spell with mana value X", distortion));
     }
     out.extend(loop_abilities(g, p, m));
     // Basalt Monolith + Rings of Brighthearth: the infinite-mana shortcut on each piece
