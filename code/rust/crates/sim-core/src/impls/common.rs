@@ -122,11 +122,37 @@ pub type HostOkFn = fn(&Game, PlayerId, PermId) -> bool;
 /// host_pick(g, p, the Aura): the deck's own choice of host (Y'shtola's Curiosity)
 pub type HostPickFn = fn(&mut Game, PlayerId, PermId) -> Res<Option<PermId>>;
 
-/// what an Aura enchants (its "Enchant ..." line): a creature, or (Power Artifact) an artifact
+/// what an Aura enchants (its "Enchant ..." line): a creature, (Power Artifact) an artifact, a land (Wild Growth) or a
+/// Forest (Utopia Sprawl)
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Host {
     Creature,
     Artifact,
+    Land,
+    Forest,
+}
+
+impl Host {
+    pub fn noun(self) -> &'static str {
+        match self {
+            Host::Creature => "creature",
+            Host::Artifact => "artifact",
+            Host::Land => "land",
+            Host::Forest => "Forest",
+        }
+    }
+}
+
+/// what an Aura on a land does for its mana (`mana::units`)
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LandMana {
+    /// "Whenever enchanted land is tapped for mana, its controller adds an additional ...": these colours ('A': any), this
+    /// many (a `dyn_mana_perm` on the Aura replaces the number: Elvish Guidance's Elves)
+    Extra(&'static str, u32),
+    /// one more mana of the colour chosen as the Aura entered (`DataKey::ChosenColor`)
+    Chosen,
+    /// "Enchanted land has '{T}: Add one mana of any color.'" (Abundant Growth): no extra mana
+    AnyColour,
 }
 
 /// An Aura's static effects (Python's `AURA[name]` dict).
@@ -162,6 +188,8 @@ pub struct AuraSpec {
     /// spell fizzles (never enters) when the target is gone. False: the host is picked as the Aura enters (every Aura but
     /// Power Artifact)
     pub cast_target: bool,
+    /// what it does for the mana of the land it enchants (Auras on lands only)
+    pub land_mana: Option<LandMana>,
 }
 
 /// common.aura's defaults
@@ -182,6 +210,7 @@ pub const AURA: AuraSpec = AuraSpec {
     host_exiled: false,
     host: Host::Creature,
     cast_target: false,
+    land_mana: None,
 };
 
 /// common.aura: register an Aura (its static effects, and the enter hook that attaches it)
@@ -205,6 +234,20 @@ pub fn host_kind_ok(g: &Game, spec: &AuraSpec, m: PermId) -> bool {
     match spec.host {
         Host::Creature => g.is_creature(m),
         Host::Artifact => crate::engine::values::is_artifact_perm(g, m),
+        Host::Land => is_land_perm(g, m),
+        Host::Forest => is_land_perm(g, m) && crate::engine::chars::land_types(g, m).has('G'),
+    }
+}
+
+fn is_land_perm(g: &Game, m: PermId) -> bool {
+    g.players.iter().any(|q| q.lands.contains(&m))
+}
+
+/// the permanents of p an Aura of spec could sit on: its lands for a land Aura, else its other permanents
+fn host_pool<'a>(g: &'a Game, spec: &AuraSpec, p: PlayerId) -> &'a [PermId] {
+    match spec.host {
+        Host::Land | Host::Forest => &g.player(p).lands,
+        Host::Creature | Host::Artifact => &g.player(p).perms,
     }
 }
 
@@ -235,7 +278,7 @@ pub fn cast_hosts(g: &Game, p: PlayerId, c: CardId, spec: &AuraSpec) -> Vec<Perm
     let order = std::iter::once(p).chain(g.players.iter().map(|q| q.id).filter(|&q| q != p));
     order
         .filter(|&q| g.player(q).alive)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| host_pool(g, spec, q).iter().copied())
         .filter(|&m| can_target_host(g, spec, p, colors, m))
         .collect()
 }
@@ -249,7 +292,21 @@ pub fn cast_target_legal(g: &Game, caster: PlayerId, c: CardId, spec: &AuraSpec,
 /// game state: the Aura permanent does not exist yet)
 pub fn ai_cast_host(g: &Game, p: PlayerId, c: CardId, spec: &AuraSpec) -> Option<PermId> {
     let cands: Vec<PermId> = cast_hosts(g, p, c, spec).into_iter().filter(|&m| g.perm(m).owner == p).collect();
-    crate::impls::power_artifact::best_host(g, &cands)
+    best_for(g, spec, &cands)
+}
+
+/// the AI's pick among its own legal hosts for an artifact or a land Aura
+fn best_for(g: &Game, spec: &AuraSpec, cands: &[PermId]) -> Option<PermId> {
+    if spec.host == Host::Artifact {
+        return crate::impls::power_artifact::best_host(g, cands);
+    }
+    // a land that makes mana and stays (no fetch land): an untapped one pays at once, a basic is hardest to destroy
+    let score = |m: PermId| {
+        let d = g.db.get(g.perm(m).card());
+        let dead = d.tag(Tag::F) || d.tags.int(Tag::Amt) == Some(0);
+        (if dead { -10 } else { 0 }) + if g.perm(m).tapped { 0 } else { 2 } + i32::from(d.basic)
+    };
+    cands.iter().copied().fold(None, |b, m| if b.is_none_or(|b| score(m) > score(b)) { Some(m) } else { b })
 }
 
 /// the flagged-Aura spec of card c, if its host is a target chosen as it is cast
@@ -273,9 +330,7 @@ pub fn cast_host_available(g: &Game, p: PlayerId, c: CardId) -> bool {
 pub fn human_aura_host(g: &Game, p: PlayerId, spec: &AuraSpec, a: PermId) -> Res<Option<PermId>> {
     let cast = g.last_cast_etb && !g.aura_put;
     let colors = g.perm(a).cd.map_or(Colors::NONE, |c| g.db.get(c).colors);
-    let mut cands: Vec<PermId> = g
-        .player(p)
-        .perms
+    let mut cands: Vec<PermId> = host_pool(g, spec, p)
         .iter()
         .copied()
         .filter(|&m| host_kind_ok(g, spec, m) && !g.perm(m).phased && m != a)
@@ -283,7 +338,7 @@ pub fn human_aura_host(g: &Game, p: PlayerId, spec: &AuraSpec, a: PermId) -> Res
     if spec.target != "own" {
         cands.extend(
             g.opps(p)
-                .flat_map(|q| g.player(q).perms.iter().copied())
+                .flat_map(|q| host_pool(g, spec, q).iter().copied())
                 .filter(|&m| host_kind_ok(g, spec, m) && !g.perm(m).phased),
         );
     }
@@ -294,7 +349,7 @@ pub fn human_aura_host(g: &Game, p: PlayerId, spec: &AuraSpec, a: PermId) -> Res
     if cands.is_empty() {
         return Ok(None);
     }
-    let noun = if spec.host == Host::Artifact { "artifact" } else { "creature" };
+    let noun = spec.host.noun();
     cards::pick_perm(
         g,
         p,
@@ -311,12 +366,12 @@ fn spec_of(g: &Game, a: PermId) -> Option<&'static AuraSpec> {
 
 /// common.own_host: the creature an Aura should go on: the commander in a voltron deck, else the best creature
 pub fn own_host(g: &Game, p: PlayerId, spec: &AuraSpec, aura_perm: Option<PermId>) -> Option<PermId> {
-    if spec.host == Host::Artifact {
-        // an Aura for an artifact (Power Artifact): the best of p's own artifacts that can carry it
+    if spec.host != Host::Creature {
+        // an Aura for an artifact or a land: the best of p's own that can carry it
         let colors = aura_perm.and_then(|a| g.perm(a).cd).map_or(Colors::NONE, |c| g.db.get(c).colors);
         let cands: Vec<PermId> =
-            g.player(p).perms.iter().copied().filter(|&m| can_attach_host(g, spec, colors, aura_perm, m)).collect();
-        return crate::impls::power_artifact::best_host(g, &cands);
+            host_pool(g, spec, p).iter().copied().filter(|&m| can_attach_host(g, spec, colors, aura_perm, m)).collect();
+        return best_for(g, spec, &cands);
     }
     let mut cands: Vec<PermId> = g
         .player(p)
@@ -504,6 +559,22 @@ pub fn umbra_save(g: &mut Game, m: PermId) -> Res<bool> {
     Ok(false)
 }
 
+/// 704.5m: an Aura on a land goes to the graveyard when that land has left the battlefield (by any path: most land
+/// removals never go through `zones::leave`)
+pub fn sba_land_auras(g: &mut Game) -> Res {
+    let gone: Vec<PermId> = g
+        .auras
+        .iter()
+        .filter(|&&a| spec_of(g, a).is_some_and(|s| s.land_mana.is_some()))
+        .filter_map(|&a| g.perm(a).attached)
+        .filter(|&h| !g.perm(h).on_bf || !is_land_perm(g, h))
+        .collect();
+    for h in gone {
+        aura_fall(g, h)?;
+    }
+    Ok(())
+}
+
 /// common.aura_fall: m left the battlefield: Auras attached to it go to the graveyard (or back to hand). Python's
 /// ON_DETACH and ON_HOST_DIES tables are empty (no list runs Kasmina's Transmutation or Gift of Immortality).
 pub fn aura_fall(g: &mut Game, m: PermId) -> Res {
@@ -561,6 +632,15 @@ fn cartouche_etb(g: &mut Game, p: PlayerId, a: PermId, _host: PermId) -> Res {
     Ok(())
 }
 
+/// Utopia Sprawl: "As this Aura enters, choose a color." The person is asked; the AI takes the colour its cards want
+fn sprawl_colour(g: &mut Game, p: PlayerId, a: PermId, _host: PermId) -> Res {
+    let k = crate::engine::mana::pick_one_colour_for(g, p, 1, "Utopia Sprawl: choose a color")?;
+    let ident = g.player(p).ident;
+    let cols: String = "WUBRG".chars().filter(|&c| k.cols(ident).has(c)).collect();
+    g.perm_mut(a).data.set(DataKey::ChosenColor, Val::Str(crate::sym::intern(&cols)));
+    Ok(())
+}
+
 /// Sage's Reverie: draw a card per Aura you control attached to something
 fn reverie_etb(g: &mut Game, p: PlayerId, a: PermId, _host: PermId) -> Res {
     if trigger_window(g, p, Some(a), "draw a card per Aura", None)? {
@@ -611,8 +691,20 @@ fn empyrial(g: &Game, p: PlayerId, _a: PermId, _m: PermId) -> (i32, i32) {
     (k, k)
 }
 
+/// an Aura that enchants a land for mana: its host is a target chosen as it is cast
+const LAND_AURA: AuraSpec = AuraSpec { host: Host::Land, cast_target: true, target: "either", ..AURA };
+
 /// common.aura(...) calls
 static AURAS: &[(&str, AuraSpec)] = &[
+    ("Wild Growth", AuraSpec { land_mana: Some(LandMana::Extra("G", 1)), ..LAND_AURA }),
+    ("Fertile Ground", AuraSpec { land_mana: Some(LandMana::Extra("A", 1)), ..LAND_AURA }),
+    ("Overgrowth", AuraSpec { land_mana: Some(LandMana::Extra("G", 2)), ..LAND_AURA }),
+    ("Elvish Guidance", AuraSpec { land_mana: Some(LandMana::Extra("G", 1)), ..LAND_AURA }),
+    (
+        "Utopia Sprawl",
+        AuraSpec { host: Host::Forest, on_etb: Some(sprawl_colour), land_mana: Some(LandMana::Chosen), ..LAND_AURA },
+    ),
+    ("Abundant Growth", AuraSpec { land_mana: Some(LandMana::AnyColour), ..LAND_AURA }),
     ("All That Glitters", AuraSpec { bonus: Some(glitters), ..AURA }),
     ("Angelic Destiny", AuraSpec { pow: 4, tgh: 4, kws: &["flying", "first strike"], back: Some("host_dies"), ..AURA }),
     ("Battle Mastery", AuraSpec { kws: &["double strike"], ..AURA }),

@@ -371,6 +371,9 @@ pub fn card_matches_except(g: &Game, c: CardId, f: Option<&Filter>, except: Opti
     if f.other == Some(true) && except == Some(c) {
         return false;
     }
+    if f.colorless == Some(true) && !d.colors.is_empty() {
+        return false;
+    }
     if f.tapped == Some(true) || f.attacking == Some(true) || f.token == Some(true) {
         return false; // (a card is no token)
     }
@@ -2136,6 +2139,7 @@ pub fn cost_delta(g: &Game, p: PlayerId, c: CardId) -> i32 {
             // --- Tiers 1/2 (lightpaws): Transcendent Envoy, Starnheim Courser
             "aura" => d.has_subtype("aura"),
             "artifact_or_enchantment" => d.types.has(Types::ARTIFACT) || d.types.has(Types::ENCHANTMENT),
+            "colorless_eldrazi" => crate::impls::colourless::colourless_eldrazi(d), // Eye of Ugin
             // --- Tier 3 (marwyn): the Medallions ("green spells you cast cost {1} less")
             "white" => d.colors.has('W'),
             "blue" => d.colors.has('U'),
@@ -2988,6 +2992,11 @@ pub fn equip_options(g: &Game, p: PlayerId) -> Vec<crate::hooks::Opt> {
         if crate::engine::values::stopped(g, &d.name) {
             continue; // Disruptor Flute stops equip
         }
+        // an Equipment that lends mana (Paradise Mantle) is for a creature that has none; a non-attacker is welcome
+        let lends_mana = crate::engine::mana::equip_mana(d);
+        if lends_mana && crate::engine::values::has(g, p, Tag::Rite) {
+            continue; // every creature has the ability already
+        }
         let cands: Vec<PermId> = g
             .player(p)
             .perms
@@ -2996,7 +3005,9 @@ pub fn equip_options(g: &Game, p: PlayerId) -> Vec<crate::hooks::Opt> {
             .filter(|&m| {
                 g.is_creature(m)
                     && !g.perm(m).phased
-                    && !g.perm(m).noatk
+                    && (!g.perm(m).noatk || lends_mana)
+                    && !(lends_mana
+                        && g.perm(m).cd.is_some_and(|c| g.db.get(c).tag(Tag::Dork) || g.db.get(c).tag(Tag::Rock)))
                     && !untargetable(g, m)
                     && x.attached != Some(m)
                     && !crate::impls::t6_copies::is_image(g, m) // --- card-models-2
@@ -3012,6 +3023,11 @@ pub fn equip_options(g: &Game, p: PlayerId) -> Vec<crate::hooks::Opt> {
         }
         let score = |m: PermId| {
             let y = g.perm(m);
+            if lends_mana {
+                // the creature that loses least by tapping: it does not attack, or hits least; not summoning sick
+                return if y.noatk { 2.0 } else { -0.3 * epow(g, m) as f64 }
+                    - if crate::engine::combat::tap_sick(g, m) { 3.0 } else { 0.0 };
+            }
             let flies = y.fly || has_kw(g, m, "flying");
             (if y.army { 3.0 } else { 0.0 }) + if flies { 2.0 } else { 0.0 } + 0.3 * epow(g, m) as f64
                 - if y.sick { 1.0 } else { 0.0 }

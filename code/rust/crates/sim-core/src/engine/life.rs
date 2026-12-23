@@ -280,6 +280,9 @@ pub fn check_state(g: &mut Game) -> Res {
     sba_toughness(g)?;
     sba_legend(g)?;
     sba_moon_saga(g)?;
+    if !g.auras.is_empty() {
+        crate::impls::common::sba_land_auras(g)?;
+    }
     if g.over {
         return Ok(());
     }

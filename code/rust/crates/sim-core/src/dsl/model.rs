@@ -39,6 +39,8 @@ pub struct Filter {
     pub tapped: Option<bool>,
     /// (the printed colours, any of them: read for cards in a library, hand or graveyard, not for permanents)
     pub color: Option<String>,
+    /// no colour at all (read for cards in a library, hand or graveyard): Eye of Ugin's search
+    pub colorless: Option<bool>,
     /// Tier 3 (aurelia): "attacking creatures you control" (Blade Historian): only creatures in combat as attackers
     pub attacking: Option<bool>,
 }

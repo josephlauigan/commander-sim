@@ -581,8 +581,11 @@ pub fn sources(g: &Game, p: PlayerId) -> Vec<SourceInfo> {
     let pl = g.player(p);
     let mut out = vec![];
     for (i, u) in human_sources(g, p).iter().enumerate() {
-        if is_float(u.src) {
-            continue;
+        if is_float(u.src) || matches!(u.src, Source::LandAura(_)) {
+            continue; // (an Aura's mana comes with its land's tap: added to the land's source below)
+        }
+        if u.amt == 0 && matches!(u.src, Source::Land(_)) {
+            continue; // no mana to tap for now (Eye of Ugin has no mana ability)
         }
         // the restriction is in the name: the browser lists a source as `name {colours}` and never reads `restricted`
         let name = match u.src {
@@ -613,6 +616,14 @@ pub fn sources(g: &Game, p: PlayerId) -> Vec<SourceInfo> {
         if let Source::RestrLand(l) = u.src {
             d.restricted = restricted_cc_text(g, l).map(|(_, kind)| kind); // (auto-tapping never uses it)
         }
+        if let Source::Land(l) | Source::RestrLand(l) = u.src {
+            let extra = aura_mana(g, p, l);
+            d.amount += extra.iter().map(|e| e.1.amt).sum::<u32>();
+            for (aura, w) in &extra {
+                let symbols: String = "WUBRG".chars().filter(|&c| w.cols.has(c)).map(|c| format!("{{{c}}}")).collect();
+                d.name.push_str(&format!(" (+ {aura} {symbols})"));
+            }
+        }
         match u.src {
             Source::Treasure => d.treasure = true,
             Source::Land(l) | Source::RestrLand(l) => d.land = pl.lands.iter().position(|&x| x == l),
@@ -624,9 +635,54 @@ pub fn sources(g: &Game, p: PlayerId) -> Vec<SourceInfo> {
     out
 }
 
+/// the Auras' extra mana of land l (Wild Growth), each with its Aura's name
+fn aura_mana(g: &Game, p: PlayerId, l: PermId) -> Vec<(String, Unit)> {
+    human_sources(g, p)
+        .into_iter()
+        .filter_map(|w| match w.src {
+            Source::LandAura(a) if g.perm(a).attached == Some(l) => Some((g.perm(a).name.to_string(), w)),
+            _ => None,
+        })
+        .collect()
+}
+
 /// Tap (or sacrifice) source `source_id` from `sources()` for its mana, into p's pool; `colour`: which colour a
 /// multi-colour source makes (default: its first). Returns an error string, or None when it worked.
 pub fn tap(g: &mut Game, p: PlayerId, source_id: i64, colour: Option<char>) -> Res<Option<String>> {
+    let units = human_sources(g, p);
+    let land = (source_id >= 0).then(|| units.get(source_id as usize)).flatten().and_then(|u| match u.src {
+        Source::Land(l) | Source::RestrLand(l) => Some((l, *u)),
+        _ => None,
+    });
+    let Some((l, own)) = land else { return tap_source(g, p, source_id, colour) };
+    let extra = aura_mana(g, p, l);
+    // a colour only the Aura makes: the land makes its own (its first), the Aura the one asked for
+    let mine = unit_colours(g, &own);
+    let asked_of_aura = colour.filter(|&c| !mine.contains(c) && extra.iter().any(|e| e.1.cols.has(c)));
+    let why = tap_source(g, p, source_id, if asked_of_aura.is_some() { None } else { colour })?;
+    if why.is_some() || !g.perm(l).tapped {
+        return Ok(why);
+    }
+    for (aura, w) in extra {
+        let cols: Vec<char> = "WUBRG".chars().filter(|&c| w.cols.has(c)).collect();
+        let col = if cols.len() < 2 {
+            cols.first().copied()
+        } else if let Some(c) = asked_of_aura.filter(|c| cols.contains(c)) {
+            Some(c)
+        } else {
+            let labels: Vec<String> = cols.iter().map(|c| format!("{{{c}}}")).collect();
+            let prompt = format!("{aura}: which colour?");
+            let k = super::choices::choose_one(g, p, "choose", &prompt, &labels)?;
+            cols.get(k).copied()
+        };
+        let col = col.unwrap_or('C');
+        g.player_mut(p).pool.add(col, w.amt);
+        crate::glog!(g, "  {} adds {} ({aura})", g.player(p).name, format!("{{{col}}}").repeat(w.amt as usize));
+    }
+    Ok(None)
+}
+
+fn tap_source(g: &mut Game, p: PlayerId, source_id: i64, colour: Option<char>) -> Res<Option<String>> {
     let units = human_sources(g, p);
     let Some(u) = (source_id >= 0).then(|| units.get(source_id as usize)).flatten().filter(|u| !is_float(u.src)) else {
         return Ok(Some("That source is gone or already tapped.".into()));
@@ -963,7 +1019,16 @@ fn can_tap_inner(g: &Game, p: PlayerId, generic: u32, pips: &str, sacrifice: boo
             .find_map(|&c| srcs.iter().position(|s| s.colours.contains(c)).map(|i| (i, c)))
             .or_else(|| srcs.first().map(|s| (0, s.colours.chars().next().unwrap())));
         let Some((i, colour)) = pick else { return false };
-        let s = srcs.remove(i);
+        let mut s = srcs.remove(i);
+        if let Some(l) = s.land.and_then(|i| g.player(p).lands.get(i).copied()) {
+            // its Auras' mana comes with it, in their own colours
+            for (_, w) in aura_mana(g, p, l) {
+                let lacks = |c: &char| lacking.contains(c) && *c != colour && w.cols.has(*c);
+                let col = "WUBRG".chars().find(lacks).or_else(|| "WUBRG".chars().find(|&c| w.cols.has(c)));
+                pool.add(col.unwrap_or(colour), w.amt);
+                s.amount = s.amount.saturating_sub(w.amt);
+            }
+        }
         if s.land.is_some() {
             srcs.retain(|t| t.land != s.land); // the other ability of a land tapped once (Emrakul's grant)
         }

@@ -1013,7 +1013,67 @@ fn gates_defend(
 
 // CODE-HERE
 
+// ================================================================== City of Shadows
+/// "{T}: Add {C} for each storage counter on City of Shadows."
+fn shadows_mana(g: &Game, _p: PlayerId, l: PermId) -> u32 {
+    g.perm(l).data.int(DataKey::Counters).max(0) as u32
+}
+
+/// "{T}, Exile a creature you control: Put a storage counter on City of Shadows." The AI offers it when its turn's
+/// attacks are over (the City taps for no mana that turn either way) and it has a creature worth little to give; a
+/// person, whenever they control a creature
+fn shadows_options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
+    let human = crate::human::is_human(g, p);
+    let worth = if human { !creatures_of(g, p).is_empty() } else { crate::ai::brain::spare_creature(g, p).is_some() };
+    if g.perm(l).tapped || !worth || (!human && post == Some(false)) {
+        return Ok(vec![]);
+    }
+    let label = "{T}, exile a creature you control: put a storage counter on City of Shadows".to_string();
+    Ok(vec![Opt { utility: 1.0, label, act: Some(Action::Plan { f: shadows_store, arg: l.0 as i64 }) }])
+}
+
+fn creatures_of(g: &Game, p: PlayerId) -> Vec<PermId> {
+    g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect()
+}
+
+fn shadows_store(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+    let l = PermId(arg as u32);
+    if g.perm(l).tapped || !g.player(p).lands.contains(&l) {
+        return Ok(false);
+    }
+    let m = if crate::human::is_human(g, p) {
+        let cands = creatures_of(g, p);
+        crate::human::cards::pick_perm(
+            g,
+            p,
+            "target",
+            "City of Shadows: exile which creature?",
+            &cands,
+            Some("cancel"),
+        )?
+    } else {
+        crate::ai::brain::spare_creature(g, p)
+    };
+    let Some(m) = m else { return Ok(false) };
+    let cd = g.perm(l).card();
+    g.perm_mut(l).tapped = true;
+    crate::glog!(g, "  {} exiles {} for a storage counter on City of Shadows", g.player(p).name, g.perm(m).name);
+    crate::engine::zones::exile_perm(g, m)?;
+    // it uses the stack (it is no mana ability): answerable, and Rings of Brighthearth may copy it
+    crate::engine::stack::ability_run(g, p, None, Some(cd), "a storage counter", None, None, |g| {
+        if g.player(p).lands.contains(&l) {
+            let n = g.perm(l).data.int(DataKey::Counters) + 1;
+            g.perm_mut(l).data.set(DataKey::Counters, Val::Int(n));
+        }
+        Ok(())
+    })?;
+    Ok(true)
+}
+
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
+    let shadows = r.card(db, "City of Shadows")?;
+    shadows.dyn_mana_land = Some(shadows_mana);
+    shadows.land_options = Some(shadows_options);
     r.card(db, "City of Brass")?.on_tap_land = Some(brass_tap);
     let mc = r.card(db, "Mana Confluence")?;
     mc.on_tap_land = Some(confluence_tap);

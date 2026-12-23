@@ -1280,7 +1280,8 @@ pub fn wipe_options(g: &Game, p: PlayerId, s: &Situation, eot: bool) -> Vec<Opt>
 /// form of Cyclonic Rift and Vandalblast ({6}{U}, {4}{R}: `decks::wipe_cost`) is not open to it. A way that pays the mana cost
 /// (Emet-Selch, Vohar, Bösium Strip) and Yawgmoth's Will may overload
 fn overload_barred(g: &Game, p: PlayerId, c: CardId, kind: &str) -> bool {
-    matches!(kind, "rift" | "vandal") && matches!(crate::engine::gycast::gyp(g, p, c), Some(crate::engine::gycast::Gyp::Mark))
+    matches!(kind, "rift" | "vandal")
+        && matches!(crate::engine::gycast::gyp(g, p, c), Some(crate::engine::gycast::Gyp::Mark))
 }
 
 /// the executor of a wipe option
@@ -1634,6 +1635,12 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
     let mut zoned: Vec<CardId> = g.player(p).cmds_in_zone().collect();
     zoned.sort_by_key(|&c| g.db.get(c).cmc); // two commanders: the cheaper first
     cands.extend(zoned);
+    // creatures lent a mana ability (Cryptolith Rite, Paradise Mantle) may have to tap instead of attacking
+    let lends = crate::engine::values::has(g, p, Tag::Rite)
+        || g.player(p)
+            .perms
+            .iter()
+            .any(|&m| g.perm(m).cd.is_some_and(|c| crate::engine::mana::equip_mana(g.db.get(c))));
     for c in cands {
         // what do_cast would refuse is not offered: an additional cost that can't be paid (Culling the Weak with no
         // creature), a lock, or a free spell Vexing Bauble or Chalice of the Void would counter
@@ -1699,6 +1706,11 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
             && (early || !d.creature || !d.tag(Tag::Flash))
         {
             u = u.max(floor); // --- c1b-engines: the engine is cast before "stop"; a flash creature only on curve
+        }
+        if !post && lends {
+            g.pay_for = Some(c);
+            u -= 0.25 * f64::from(crate::engine::mana::attackers_tapped(g, p, cg, &cp));
+            g.pay_for = None;
         }
         opts.push(Opt { utility: u, label: d.name.to_string(), act: Some(Action::Cast { card: c, zone: None }) });
     }

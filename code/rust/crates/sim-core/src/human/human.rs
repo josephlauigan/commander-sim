@@ -970,7 +970,14 @@ pub fn use_land(g: &mut Game, p: PlayerId, l: PermId) -> Res<Option<String>> {
         return Ok(Some(format!("{lname}'s activated abilities can't be activated.")));
     }
     let abil = abilities::land_abilities(g, p, l);
-    let alts = super::alt::land_alts(g, p, l)?; // the land code's own abilities (the AI's hook)
+    let mut alts = super::alt::land_alts(g, p, l)?; // the land code's own abilities (the AI's hook)
+    if abil.is_empty() && alts.is_empty() {
+        // else the card's compiled abilities (Eye of Ugin's search), paid from your pool
+        for (label, idx) in crate::dsl::human_abilities(g, p, l) {
+            let act = Some(Action::Dsl { src: l, idx });
+            alts.push((label.clone(), crate::hooks::Opt { utility: 0.0, label, act }));
+        }
+    }
     if abil.is_empty() && alts.is_empty() {
         return Ok(Some(format!("{lname} has no ability to activate beyond mana (tap it for mana with tap).")));
     }
@@ -1096,7 +1103,15 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
                 }
                 let k = if ws.len() > 1 {
                     let labels: Vec<String> = ws.iter().map(|w| engine::gycast::label(g, w)).collect();
-                    pick!(choices::choose(g, p, "choose", &format!("Cast {cname} from your graveyard how?"), &labels, Some("cancel"), None)?)
+                    pick!(choices::choose(
+                        g,
+                        p,
+                        "choose",
+                        &format!("Cast {cname} from your graveyard how?"),
+                        &labels,
+                        Some("cancel"),
+                        None
+                    )?)
                 } else {
                     0
                 };
