@@ -288,7 +288,6 @@ fn a_blast_that_can_only_hit_the_oracle_is_cast_at_it() {
 
 /// a draw engine that draws nothing now makes no Maniac win
 #[test]
-#[ignore = "adv4: seven DRAWS entries draw nothing now, open"]
 fn a_draw_ability_that_cannot_draw_now_is_no_draw_for_a_maniac() {
     let mut wrong = vec![];
     for name in [
@@ -301,7 +300,10 @@ fn a_draw_ability_that_cannot_draw_now_is_no_draw_for_a_maniac() {
         "Vraska, Golgari Queen",
     ] {
         let mut g = game();
-        lands(&mut g, P, "Command Tower", 6, false);
+        // (Vraska +2 sacrifices "another permanent", a land included: she draws nothing only with nothing else out)
+        if !name.starts_with("Vraska") {
+            lands(&mut g, P, "Command Tower", 6, false);
+        }
         g.player_mut(P).library.clear();
         let m = ready_perm(&mut g, P, name);
         g.perm_mut(m).loyalty = Some(5);

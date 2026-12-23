@@ -56,6 +56,16 @@ pub(crate) fn oracle_pending(g: &Game, p: PlayerId) -> bool {
 
 /// how many cards p can draw now with a draw of `n` (Narset, Parter of Veils; Spirit of the Labyrinth: one a turn)
 pub(crate) fn draw_cap(g: &Game, p: PlayerId, n: u32) -> u32 {
+    // Notion Thief takes every draw but the draw step's: the library never empties. From an empty library the player
+    // drawing picks Laboratory Maniac's replacement over the Thief's (CR 616.1), once
+    let n = if crate::engine::zones::draw_stolen(g, p) {
+        if !g.player(p).library.is_empty() {
+            return 0;
+        }
+        n.min(1)
+    } else {
+        n
+    };
     let narrowed =
         g.opps(p).any(|q| has(g, q, Tag::Narset)) || g.players.iter().any(|q| q.alive && has(g, q.id, Tag::Labyrinth));
     if !narrowed {
@@ -142,7 +152,9 @@ pub(crate) fn search_stolen(g: &Game, p: PlayerId) -> bool {
 /// (permanent, mana cost, does it tap, what else): the activated abilities that draw their controller a card, for the
 /// permanents in data/cards.json. Left out, and so never counted as a draw now: abilities that need counters on the
 /// source (Dragon's Hoard, Tome of Legends, Staff of Compleation's life aside), energy, Foods, a named card to discard,
-/// and delayed draws (Mishra's and Urza's Bauble: they are the next draw)
+/// delayed draws (Mishra's and Urza's Bauble: they are the next draw), a draw given to a creature for its combat damage
+/// (Herd Heirloom, Blitzball Stadium, Tamiyo's +1) or for a token's death (Jaxis), and a shuffle before the draw, which
+/// never draws from an empty library (Credit Voucher). What a text also asks for is in `text_allows`
 const DRAWS: &[(&str, &str, bool, Needs)] = {
     use Needs::{Artifacts, Card, Creatures, Life, Loyalty, Nothing};
     &[
@@ -153,17 +165,15 @@ const DRAWS: &[(&str, &str, bool, Needs)] = {
         ("Ayara, First of Locthwain", "", true, Creatures(1)),
         ("Bag of Holding", "2", true, Nothing),
         ("Biomechan Engineer", "8", false, Nothing),
-        ("Blitzball Stadium", "3", true, Nothing),
         ("Bonders' Enclave", "3", true, Nothing),
         ("Carnage Altar", "3", false, Creatures(1)),
         ("Castle Locthwain", "1BB", true, Nothing),
         ("Collector's Vault", "2", true, Nothing),
         ("Commander's Sphere", "", false, Nothing),
-        ("Credit Voucher", "2", true, Nothing),
         ("Currency Converter", "2", true, Nothing),
         ("Desolate Lighthouse", "1UR", true, Nothing),
         ("Diary of Dreams", "5", true, Nothing),
-        ("Dockside Chef", "1B", false, Creatures(1)),
+        ("Dockside Chef", "1B", false, Nothing),
         ("Doctor Doom, Unrivaled", "", true, Nothing),
         ("Endbringer", "CC", true, Nothing),
         ("Endless Atlas", "2", true, Nothing),
@@ -171,11 +181,9 @@ const DRAWS: &[(&str, &str, bool, Needs)] = {
         ("Geier Reach Sanitarium", "2", true, Nothing),
         ("Gleaming Splendor", "2W", false, Nothing),
         ("Hedron Archive", "2", true, Nothing),
-        ("Herd Heirloom", "", true, Nothing),
         ("Horizon Canopy", "1", true, Nothing),
         ("Idol of Oblivion", "", true, Nothing),
         ("Infernal Tribute", "2", false, Nothing),
-        ("Jaxis, the Troublemaker", "R", true, Card),
         ("Kitsa, Otterball Elite", "", true, Nothing),
         ("Loran of the Third Path", "", true, Nothing),
         ("Mazemind Tome", "2", true, Nothing),
@@ -221,7 +229,7 @@ const DRAWS: &[(&str, &str, bool, Needs)] = {
         ("Mordenkainen", "", false, Loyalty(2)),
         ("Nicol Bolas, Dragon-God", "", false, Loyalty(1)),
         ("Sarkhan Unbroken", "", false, Loyalty(1)),
-        ("Tamiyo, Field Researcher", "", false, Loyalty(1)),
+        ("Tamiyo, Field Researcher", "", false, Loyalty(-7)),
         ("Teferi, Hero of Dominaria", "", false, Loyalty(1)),
         ("Teferi, Master of Time", "", false, Loyalty(1)),
         ("Teferi, Time Raveler", "", false, Loyalty(-3)),
@@ -273,5 +281,31 @@ fn usable(g: &Game, p: PlayerId, name: &str, cost: &str, tap: bool, needs: Needs
         }
     };
     let (generic, pips) = parse_cost(cost);
-    met && ((generic == 0 && pips.is_empty()) || can_pay(g, p, generic, &pips, false))
+    met && text_allows(g, p, name, m) && ((generic == 0 && pips.is_empty()) || can_pay(g, p, generic, &pips, false))
+}
+
+/// the other conditions printed on the `DRAWS` abilities: without them the ability draws nothing
+fn text_allows(g: &Game, p: PlayerId, name: &str, src: PermId) -> bool {
+    let pl = g.player(p);
+    // another permanent of p's, a land and a Food, Clue or Treasure among them
+    let another = || {
+        pl.perms.iter().chain(&pl.lands).any(|&o| o != src && !g.perm(o).phased)
+            || pl.foods + pl.clues + pl.treasures > 0
+    };
+    match name {
+        "Ayara, First of Locthwain" => pl.perms.iter().any(|&o| {
+            o != src && !g.perm(o).phased && g.is_creature(o) && crate::engine::values::colors_of(g, o).has('B')
+        }),
+        "Bonders' Enclave" => {
+            pl.perms.iter().any(|&o| !g.perm(o).phased && g.is_creature(o) && crate::engine::values::epow(g, o) >= 4)
+        }
+        "Endless Atlas" => crate::impls::karn_engines::atlas_ready(g, p),
+        "Idol of Oblivion" => pl.tok_made.0 == Some(g.turn_stamp()) && pl.tok_made.1 > 0,
+        "Kaito, Bane of Nightmares" => g.opps(p).any(|q| crate::impls::yshtola::lost_this_turn(g, q) > 0),
+        "Minas Tirith" => crate::impls::yoshimaru_cards::attacked_with_two(g, p),
+        "Otherworld Atlas" => g.perm(src).data.int(crate::state::DataKey::Charge) > 0,
+        "Stiltzkin, Moogle Merchant" => another() && g.opps(p).next().is_some(),
+        "Vraska, Golgari Queen" => another(),
+        _ => true,
+    }
 }

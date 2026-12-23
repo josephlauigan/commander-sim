@@ -152,24 +152,30 @@ pub(crate) fn best_target_any(g: &mut Game, p: PlayerId, n: i32) -> Res {
 /// a player with this many lands sacrifices a land before a nonland card (`sac_worst_permanent`)
 const SPARE_LANDS: usize = 5;
 
+/// sacrifice one of p's Food, Clue or Treasure tokens
+fn sac_token(g: &mut Game, p: PlayerId, kind: &'static str) -> Res {
+    if kind == "Food" {
+        return sac_food(g, p, 1).map(|_| ());
+    }
+    let pl = g.player_mut(p);
+    if kind == "Clue" {
+        pl.clues -= 1;
+    } else {
+        pl.treasures -= 1;
+    }
+    if !g.hooks.is_empty() {
+        fire_trigger(g, Event::Sacrifice, Call::Sacrifice { p, what: Sacrificed::Token(kind) })?;
+    }
+    Ok(())
+}
+
 /// t3.sac_worst_permanent: sacrifice the least valuable permanent (Food / Clue / Treasure first); returns what was
 /// sacrificed
 pub fn sac_worst_permanent(g: &mut Game, p: PlayerId, exclude: Option<PermId>) -> Res<Option<Sacrificed>> {
-    if g.player(p).foods > 0 {
-        sac_food(g, p, 1)?;
-        return Ok(Some(Sacrificed::Token("Food")));
-    }
-    for (kind, have) in [("Clue", g.player(p).clues), ("Treasure", g.player(p).treasures)] {
+    for (kind, have) in [("Food", g.player(p).foods), ("Clue", g.player(p).clues), ("Treasure", g.player(p).treasures)]
+    {
         if have > 0 {
-            let pl = g.player_mut(p);
-            if kind == "Clue" {
-                pl.clues -= 1;
-            } else {
-                pl.treasures -= 1;
-            }
-            if !g.hooks.is_empty() {
-                fire_trigger(g, Event::Sacrifice, Call::Sacrifice { p, what: Sacrificed::Token(kind) })?;
-            }
+            sac_token(g, p, kind)?;
             return Ok(Some(Sacrificed::Token(kind)));
         }
     }
@@ -1260,20 +1266,73 @@ fn vraska_fodder(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
 
 fn vraska_plus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
     let pl = g.player(p);
-    (!vraska_fodder(g, p, src).is_empty() || pl.foods > 0 || pl.treasures > 0 || pl.clues > 0).then_some(2.5)
+    (!vraska_fodder(g, p, src).is_empty()
+        || pl.foods > 0
+        || pl.treasures > 0
+        || pl.clues > 0
+        || draw_wins(g, p) && !pl.lands.is_empty())
+    .then_some(2.5)
 }
 
+/// would p win by drawing now (an empty library and Laboratory Maniac)?
+fn draw_wins(g: &Game, p: PlayerId) -> bool {
+    g.player(p).library.is_empty() && crate::engine::repl::labman(g, p)
+}
+
+/// "You may sacrifice another permanent. If you do, you gain 1 life and draw a card": a land is a permanent too. The AI
+/// gives up one only for a draw that wins
 fn vraska_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
+    if crate::human::is_human(g, p) {
+        return vraska_plus_person(g, p, src);
+    }
     let fod = vraska_fodder(g, p, src);
     if let Some(m) = min_by(&fod, |m| pval(g, m)) {
         die(g, m, "sac")?;
-        gain(g, p, 1)?;
-        draw(g, p, 1, false)?;
     } else if g.player(p).foods > 0 || g.player(p).treasures > 0 || g.player(p).clues > 0 {
         sac_worst_permanent(g, p, Some(src))?;
-        gain(g, p, 1)?;
-        draw(g, p, 1, false)?;
+    } else if draw_wins(g, p)
+        && let Some(&l) = g.player(p).lands.first()
+    {
+        crate::impls::lands::sac_land(g, p, l)?;
+    } else {
+        return Ok(());
     }
+    gain(g, p, 1)?;
+    draw(g, p, 1, false)?;
+    Ok(())
+}
+
+fn vraska_plus_person(g: &mut Game, p: PlayerId, src: PermId) -> Res {
+    let pl = g.player(p);
+    let perms: Vec<PermId> =
+        pl.perms.iter().chain(&pl.lands).copied().filter(|&m| m != src && !g.perm(m).phased).collect();
+    let tokens: Vec<&'static str> = [("Food", pl.foods), ("Clue", pl.clues), ("Treasure", pl.treasures)]
+        .into_iter()
+        .filter(|&(_, n)| n > 0)
+        .map(|(k, _)| k)
+        .collect();
+    let mut labels: Vec<String> = perms.iter().map(|&m| g.perm(m).name.to_string()).collect();
+    labels.extend(tokens.iter().map(|k| format!("a {k}")));
+    if labels.is_empty() {
+        return Ok(());
+    }
+    let prompt = "Vraska +2: sacrifice another permanent to gain 1 life and draw a card?";
+    let Some(i) = crate::human::choices::choose(g, p, "sacrifice", prompt, &labels, Some("sacrifice nothing"), None)?
+    else {
+        return Ok(());
+    };
+    if let Some(&m) = perms.get(i) {
+        if g.player(p).lands.contains(&m) {
+            crate::impls::lands::sac_land(g, p, m)?;
+        } else {
+            die(g, m, "sac")?;
+        }
+    } else {
+        let kind = tokens[i - perms.len()];
+        sac_token(g, p, kind)?;
+    }
+    gain(g, p, 1)?;
+    draw(g, p, 1, false)?;
     Ok(())
 }
 

@@ -5119,7 +5119,7 @@ note = "hexproof and indestructible until end of turn; you gain 2 life"
 tags = "leg"
 dsl = []
 status = "Full"
-note = "+1 draws on combat damage, -2 freezes two permanents, -7 draw three and cast spells from hand for free"
+note = "+1 approximated: a card at once if a creature could attack (the text draws on combat damage); -2 freezes two permanents, -7 draw three and cast spells from hand for free"
 
 ["Tavern Scoundrel"]
 tags = "human rogue pow=1 tgh=3"

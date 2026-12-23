@@ -46,6 +46,12 @@ pub fn draw(g: &mut Game, p: PlayerId, n: u32, step: bool) -> Res {
     Ok(())
 }
 
+/// would an opponent take a draw of p's made outside the draw step (Notion Thief)?
+pub(crate) fn draw_stolen(g: &Game, p: PlayerId) -> bool {
+    !g.hooks.is_empty()
+        && hooks::hooked(g, Event::StealDraw).into_iter().any(|(src, imp)| (imp.steal_draw.unwrap())(g, src, p))
+}
+
 fn draw_cards(g: &mut Game, p: PlayerId, n: u32, step: bool, reveal: &mut Option<CardId>) -> Res {
     for k in 0..n {
         if !g.player(p).alive {
@@ -66,7 +72,8 @@ fn draw_cards(g: &mut Game, p: PlayerId, n: u32, step: bool, reveal: &mut Option
             return Ok(());
         }
         let extra = !(step && k == 0);
-        if !g.hooks.is_empty() && extra {
+        // from an empty library the player picks Laboratory Maniac's replacement over Notion Thief's (CR 616.1)
+        if !g.hooks.is_empty() && extra && !(g.player(p).library.is_empty() && repl::labman(g, p)) {
             // Notion Thief: an opponent's extra draws are stolen (614.5: each replacement applies once per draw)
             let chain = g.thief_chain.clone();
             let thief = hooks::hooked(g, Event::StealDraw)

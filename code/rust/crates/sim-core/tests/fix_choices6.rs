@@ -199,3 +199,68 @@ fn a_persons_agent_chooses_the_doomsday_five() {
     assert_eq!(g.player(P).life, life - (life + 1) / 2);
     let _ = zones::searchable(&g, P);
 }
+
+// ------------------------------------------------------------------ D11: a draw is what the text says
+/// whether Laboratory Maniac, cast now into an empty library, reads as a win: `name` out, with what its draw asks for
+fn maniac_wins_with(name: &str, set: impl Fn(&mut Game, PermId)) -> bool {
+    let mut g = game_of(&[KRAUM, SISAY], 1);
+    g.player_mut(P).library.clear();
+    let m = ready_perm(&mut g, P, name);
+    g.perm_mut(m).loyalty = Some(7);
+    set(&mut g, m);
+    let c = card(&g, "Laboratory Maniac");
+    cast::spell_imp(&g, P, c, &Ctx::default()).0 >= cast::WIN_IMP
+}
+
+#[test]
+fn a_draw_ability_draws_when_its_condition_is_met() {
+    assert!(maniac_wins_with("Vraska, Golgari Queen", |g, _| {
+        lands(g, P, "Command Tower", 1, false);
+    }));
+    assert!(maniac_wins_with("Idol of Oblivion", |g, _| {
+        let st = g.turn_stamp();
+        g.player_mut(P).tok_made = (Some(st), 1);
+    }));
+    assert!(maniac_wins_with("Otherworld Atlas", |g, m| {
+        g.perm_mut(m).data.set(sim_core::state::DataKey::Charge, sim_core::state::Val::Int(1));
+    }));
+    assert!(maniac_wins_with("Kaito, Bane of Nightmares", |g, _| {
+        let st = g.turn_stamp();
+        g.player_mut(Q).lost_turn = Some((st, 1));
+    }));
+    assert!(maniac_wins_with("Tamiyo, Field Researcher", |_, _| {}), "-7 draws three");
+    assert!(!maniac_wins_with("Bonders' Enclave", |g, _| {
+        lands(g, P, "Command Tower", 4, false);
+    }));
+    assert!(!maniac_wins_with("Credit Voucher", |g, _| {
+        lands(g, P, "Command Tower", 4, false);
+        hand(g, P, &["Forest"]);
+    }));
+}
+
+/// Vraska +2 gives up a land when the draw wins (empty library, Laboratory Maniac)
+#[test]
+fn vraska_sacrifices_a_land_for_the_winning_draw() {
+    let mut g = game_of(&[KRAUM, SISAY], 1);
+    g.player_mut(P).library.clear();
+    ready_perm(&mut g, P, "Laboratory Maniac");
+    let v = ready_perm(&mut g, P, "Vraska, Golgari Queen");
+    g.perm_mut(v).loyalty = Some(4);
+    lands(&mut g, P, "Command Tower", 1, false);
+    let opts = brain::main_options(&mut g, P, false).unwrap();
+    let labels: Vec<&str> = opts.iter().map(|o| o.label.as_str()).collect();
+    let o = opts.iter().find(|o| o.label == "Vraska, Golgari Queen +2").unwrap_or_else(|| panic!("{labels:?}"));
+    assert!(sim_core::ai::act::perform(&mut g, P, o.act.as_ref().unwrap()).unwrap());
+    assert_eq!(g.winner, Some(P));
+}
+
+/// Notion Thief takes the extra draw, but from an empty library the player picks Laboratory Maniac first (CR 616.1)
+#[test]
+fn the_maniac_is_picked_over_notion_thief() {
+    let mut g = game_of(&[KRAUM, SISAY], 1);
+    g.player_mut(P).library.clear();
+    ready_perm(&mut g, P, "Laboratory Maniac");
+    perm(&mut g, Q, "Notion Thief");
+    zones::draw(&mut g, P, 1, false).unwrap();
+    assert_eq!(g.winner, Some(P));
+}
