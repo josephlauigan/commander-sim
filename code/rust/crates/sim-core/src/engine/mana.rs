@@ -819,7 +819,7 @@ pub(crate) fn ability(w: &Unit, second: bool) -> Option<(Colors, u32, Shape)> {
 /// Diamond, a Treasure, floating `Kind::Any`) is coloured mana (E3a)
 fn makes_c(g: &Game, w: &Unit) -> bool {
     match w.shape {
-        Shape::OrC { .. } => true, // the granted {C}{C}
+        Shape::OrC { .. } => true,        // the granted {C}{C}
         Shape::Lent => w.cols.is_empty(), // (only Damping Sphere leaves a lent ability no colour)
         _ => (w.cols.is_empty() && crate::impls::colourless::makes_colourless(g, w)) || pain_source(g, w.src),
     }
@@ -1181,7 +1181,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
             if &*d.name == "Fellwar Stone" {
                 cols = Colors::NONE;
                 for q in g.opps(p) {
-                    for &l in &g.player(q).lands {
+                    for l in crate::impls::lands::controlled(g, q) {
                         cols = cols.union(land_colors_now(g, q, l));
                     }
                 }
@@ -1450,33 +1450,32 @@ fn adjust_mana(g: &Game, p: PlayerId, mut u: Vec<Unit>, whole: &[PermId]) -> Vec
         }
     };
     u.iter_mut().for_each(triple);
+    // the mana abilities that trigger off a tap: Kinnan's (a nonland permanent) and Badgermole Cub's (a creature)
     let bonus = hooks::total_count(g, Event::NonlandManaBonus, p);
-    if bonus != 0 {
-        for w in &mut u {
-            // (Kinnan adds one mana of a type the permanent produced: a sacrifice that made none triggers nothing, CR 106.12a)
-            if matches!(w.src, Source::Priest(..)) && w.amt == 0 {
-                continue;
-            }
-            if matches!(w.src, Source::Perm(_) | Source::Priest(..) | Source::Treasure) {
-                w.add_extra(Extra { col: [0; 5], same: bonus.clamp(0, 255) as u8 });
-            }
-        }
-    }
-    // Badgermole Cub: "Whenever you tap a creature for mana, add an additional {G}", once per Cub
     let cubs = cub_count(g, p);
-    if cubs > 0 {
-        for w in &mut u {
-            let creature = match w.src {
+    let tap_triggers = |w: &mut Unit| {
+        // (Kinnan adds one mana of a type the permanent produced: a sacrifice that made none triggers nothing, CR 106.12a)
+        if bonus != 0
+            && !(matches!(w.src, Source::Priest(..)) && w.amt == 0)
+            && matches!(w.src, Source::Perm(_) | Source::Priest(..) | Source::Treasure)
+        {
+            w.add_extra(Extra { col: [0; 5], same: bonus.clamp(0, 255) as u8 });
+        }
+        // Badgermole Cub: "Whenever you tap a creature for mana, add an additional {G}", once per Cub
+        let creature = cubs > 0
+            && match w.src {
                 Source::Perm(m) | Source::Priest(m, _) => g.is_creature(m),
                 Source::Land(l) | Source::RestrLand(l) => animated_body(g, l).is_some() || g.is_creature(l),
                 _ => false,
             };
-            if creature {
-                let mut x = Extra::NONE;
-                x.add_colour('G', cubs);
-                w.add_extra(x);
-            }
+        if creature {
+            let mut x = Extra::NONE;
+            x.add_colour('G', cubs);
+            w.add_extra(x);
         }
+    };
+    if bonus != 0 || cubs > 0 {
+        u.iter_mut().for_each(tap_triggers);
     }
     // Forsaken Monument: "Whenever you tap a permanent for {C}, add an additional {C}." A triggered mana ability, so once per
     // tap whatever the amount made, after Nyxbloom (which replaces only the tapped permanent's own mana: the extra is never
@@ -1500,6 +1499,10 @@ fn adjust_mana(g: &Game, p: PlayerId, mut u: Vec<Unit>, whole: &[PermId]) -> Vec
         if g.perm(src).owner == p {
             let mut extra = (imp.extra_mana.unwrap())(g, src, p, &u);
             extra.iter_mut().for_each(triple); // --- Tiers 4/5 (chulane-kinnan): Nyxbloom Ancient
+            // a creature tapped for an ability one of these gave it is tapped for mana like any other
+            if (bonus != 0 || cubs > 0) && g.perm(src).cd.is_some_and(|c| GRANTS_TAP.contains(&&*g.db.get(c).name)) {
+                extra.iter_mut().for_each(tap_triggers);
+            }
             u.extend(extra);
         }
     }
@@ -1530,6 +1533,10 @@ fn adjust_mana(g: &Game, p: PlayerId, mut u: Vec<Unit>, whole: &[PermId]) -> Vec
     u.extend(cardcode::hand_mana(g, p)); // Spirit Guides (also added in `units` when nothing is hooked)
     u
 }
+
+/// the `extra_mana` cards that give creatures a "{T}: Add" ability (the others' units are their own abilities, which no
+/// creature is "tapped for mana" by: Relic of Legends, Urza, Treasonous Ogre)
+const GRANTS_TAP: [&str; 4] = ["Rishkar, Peema Renegade", "Enduring Vitality", "Joraga Treespeaker", "Tyvar Kell"];
 
 /// p's live Badgermole Cubs
 fn cub_count(g: &Game, p: PlayerId) -> i32 {
@@ -2471,6 +2478,7 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
     let own = own_used(g, &w, n, col);
     let (cost, damage) = life_cost(g, &w, n, col);
     let lent = uses_lent(g, &w, n, col);
+    let produced = if lent { w.lent_n } else { w.amt }.saturating_sub(w.extra.total());
     let col = &*real_pips(col);
     let trigger_cost = brass_cost(g, w.src); // (City of Brass's own hook deals it)
     // Emrakul's granted {C}{C} is colourless mana even from a land whose own ability makes coloured mana (Void Mirror)
@@ -2545,7 +2553,7 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
             }
             if !g.hooks.is_empty() {
                 for (src, imp) in hooks::hooked(g, Event::ManaTapped) {
-                    (imp.mana_tapped.unwrap())(g, src, p, m, n)?;
+                    (imp.mana_tapped.unwrap())(g, src, p, m, produced)?;
                 }
             }
             if let Source::Priest(_, s) = w.src {

@@ -540,7 +540,6 @@ fn a_signet_needs_seed_mana_and_preserves_both_colours() {
 }
 
 #[test]
-#[ignore = "adv4: Cub extra is attributed to the creature by ManaTapped, open"]
 fn cub_bonus_is_not_mana_produced_by_the_creature_for_tyvar() {
     let mut g = board();
     let elf = perm(&mut g, P0, "Llanowar Elves");
@@ -551,7 +550,6 @@ fn cub_bonus_is_not_mana_produced_by_the_creature_for_tyvar() {
 }
 
 #[test]
-#[ignore = "adv4: ManaTapped receives spent rather than produced mana, open"]
 fn tyvar_reads_produced_mana_even_when_most_floats() {
     let mut g = board();
     let elf = perm(&mut g, P0, "Llanowar Elves");
@@ -816,7 +814,6 @@ fn automatic_payment_does_not_promise_restricted_artifact_mana_for_a_nonartifact
 }
 
 #[test]
-#[ignore = "adv4: late extra_mana sources miss Cub bonus, open"]
 fn cub_bonus_applies_to_a_mana_ability_granted_by_rishkar() {
     let mut g = board();
     let cub = perm(&mut g, P0, "Badgermole Cub");
