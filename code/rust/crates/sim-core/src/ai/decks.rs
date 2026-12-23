@@ -478,8 +478,12 @@ pub fn has_rean_access(g: &Game, p: PlayerId) -> bool {
 
 /// ais.rean_targets: (value, card, whose graveyard), best first
 pub fn rean_targets(g: &Game, p: PlayerId, kind: &str) -> Vec<(f64, CardId, PlayerId)> {
+    // (Reanimate: the life lost is the card's mana value)
+    let payable = |c: CardId| kind != "reanimate" || super::guards::can_pay_away(g, p, g.db.get(c).cmc as i32);
     if g.player(p).key == "sephfs" {
-        return crate::impls::sephfs::rean_targets(g, p, kind);
+        let mut res = crate::impls::sephfs::rean_targets(g, p, kind);
+        res.retain(|&(_, c, _)| payable(c));
+        return res;
     }
     let mut res = vec![];
     let need = crate::cardcode::loop_need(g, p);
@@ -510,6 +514,7 @@ pub fn rean_targets(g: &Game, p: PlayerId, kind: &str) -> Vec<(f64, CardId, Play
             }
         }
     }
+    res.retain(|&(_, c, _)| payable(c));
     res.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal));
     res
 }

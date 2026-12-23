@@ -2611,10 +2611,9 @@ pub fn pick_counter_only(g: &Game, q: PlayerId, c: CardId, only: Option<&str>) -
         }
         let (cg, cp) = counter_cost(g, ctr, Some(c), Some(q));
         if t.has(Tag::Free) {
-            if ((!blue_in_hand(g, q, ctr).is_empty() && taxed_ok)
-                || crate::engine::mana::can_pay_spell(g, q, ctr, cg, &cp, false))
-                && best.is_none()
-            {
+            // the alternative cost takes 1 life
+            let pitch = !blue_in_hand(g, q, ctr).is_empty() && crate::ai::guards::can_pay_away(g, q, 1);
+            if (pitch && taxed_ok || crate::engine::mana::can_pay_spell(g, q, ctr, cg, &cp, false)) && best.is_none() {
                 best = Some(ctr);
                 loose = true;
             }
@@ -2800,7 +2799,7 @@ fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardI
     let (cg, cp) = counter_cost(g, ctr, spell, Some(q));
     if t.has(Tag::Free) && !crate::engine::mana::can_pay_spell(g, q, ctr, cg, &cp, false) {
         let blues = blue_in_hand(g, q, ctr);
-        if blues.is_empty() || !altcost::pay_tax(g, q, ctr)? {
+        if blues.is_empty() || !crate::ai::guards::can_pay_away(g, q, 1) || !altcost::pay_tax(g, q, ctr)? {
             return Ok(false);
         }
         pitch(g, blues)?;
@@ -3137,10 +3136,11 @@ pub fn settle_stack(g: &mut Game) -> Res {
                 x.countered = true;
                 x.countered_by = Some(c);
             }
+            let card = crate::impls::faces::real(g, c); // a face (Spite) goes back to being the card
             if it.ctx.gy_exile || it.zone == "gy" {
-                g.player_mut(it.ctx.owner.unwrap_or(p)).exile.push(c); // --- gycast P2c: a counterspell cast from the graveyard
+                g.player_mut(it.ctx.owner.unwrap_or(p)).exile.push(card); // --- gycast P2c: a counterspell cast from the graveyard
             } else {
-                g.player_mut(it.ctx.owner.unwrap_or(p)).gy.push(c);
+                g.player_mut(it.ctx.owner.unwrap_or(p)).gy.push(card);
             }
             continue;
         }

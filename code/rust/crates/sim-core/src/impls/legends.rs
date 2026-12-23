@@ -15,7 +15,7 @@ use super::common::{WalkerAb, best_opp_creature, best_opp_nonland, oring_exile, 
 use super::lands::{can_pay_without, sac_land};
 use super::partials::{at_once, eot_kw, first_max, first_min, on, pack, remove_card, unpack};
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{cast_card, castable, copy_spell, on_cast};
+use crate::engine::cast::{cast_card, castable, copy_spell, on_cast, will_cast};
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, restr_ok, total_mana, total_mana_spell};
 use crate::engine::pool::Restr;
@@ -210,7 +210,7 @@ pub fn cascade(g: &mut Game, o: PlayerId, mv: u32, who: &str) -> Res<bool> {
             !g.db.get(h).tag(Tag::Ctr)
         };
         let mut ctx = Ctx::default();
-        if want && castable(g, o, h, "lib") && crate::impls::vivi_cards::free_choices(g, o, h, "lib", &mut ctx)? {
+        if want && castable(g, o, h, "lib") && will_cast(g, o, h, "lib", &mut ctx)? {
             g.last_x = 0; // cast free: X is 0
             if jodah {
                 stat(g, o, "jodah_cascades", 1);
@@ -1247,10 +1247,14 @@ pub fn discover(g: &mut Game, o: PlayerId, n: u32, src_name: &str) -> Res {
         seen.push(x);
     }
     if let Some(h) = hit {
-        if castable(g, o, h, "lib") && !(g.db.get(h).tag(Tag::Ctr) && g.stack.is_empty()) {
+        let mut ctx = Ctx::default();
+        if castable(g, o, h, "lib")
+            && !(g.db.get(h).tag(Tag::Ctr) && g.stack.is_empty())
+            && will_cast(g, o, h, "lib", &mut ctx)?
+        {
             g.last_x = 0;
             crate::glog!(g, "    {src_name}: discover {n} casts {}", cname(g, h));
-            cast_card(g, o, h, "lib", Ctx::default())?;
+            cast_card(g, o, h, "lib", ctx)?;
         } else {
             g.player_mut(o).hand.push(h);
         }

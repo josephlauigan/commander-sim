@@ -2338,6 +2338,10 @@ const SAC_MODE_HIT: f64 = 2.0;
 const SAC_MODE_LOSS_W: f64 = 0.1;
 
 pub fn mode_value(g: &Game, p: PlayerId, ms: &[Effect], spell: Option<CardId>, ctx: &DslCtx, cols: Colors) -> f64 {
+    let harm: i32 = ms.iter().map(|e| crate::ai::guards::harm_of(g, p, e, 0)).sum();
+    if harm > 0 && !crate::ai::guards::can_pay_away(g, p, harm) {
+        return LETHAL_MODE; // (Rankle's Prank: a mode that kills its caster is the last one picked)
+    }
     let sac_only = !ms.is_empty()
         && ms.iter().all(|e| {
             e.kind == "sacrifice"
@@ -2370,6 +2374,8 @@ pub fn mode_value(g: &Game, p: PlayerId, ms: &[Effect], spell: Option<CardId>, c
     }
     v
 }
+
+const LETHAL_MODE: f64 = -100.0;
 
 /// 0-9 estimate of how good casting c is now (used when no hand-written priority exists)
 pub fn card_value(g: &Game, p: PlayerId, c: CardId) -> f64 {

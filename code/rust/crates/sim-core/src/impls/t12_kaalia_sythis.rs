@@ -515,7 +515,12 @@ fn valg_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     let mv = g.db.get(c).cmc as i32;
     let mut ctx = Ctx { owner: Some(q), ..Ctx::default() };
-    if !crate::impls::vivi_cards::free_choices(g, p, c, "lib", &mut ctx)? {
+    if !crate::impls::vivi_cards::free_choices(g, p, c, "lib", &mut ctx)?
+        || crate::ai::guards::kills_caster(g, p, c, |h| {
+            lose_life(h, p, mv, Some(p), "life", Some(false))?; // the life is the cost
+            cast_card(h, p, c, "lib", ctx.clone())
+        })
+    {
         return Ok(false); // not cast: nothing is paid and it stays exiled with its mark
     }
     g.player_mut(q).exile.take(c);

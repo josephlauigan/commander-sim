@@ -6594,8 +6594,8 @@ paths_ok = "compiled: the enter trigger that mills three cards; card code (impls
 note = "enters: mill three cards (compiled); +2/+0 for every seven cards in its controller's graveyard (impls/self_mill.rs `dark_matter_pt`, a self_pt rule read as the graveyard changes; restored 2026-12-02: it had been removed with the Gix candidate in 9c289b5d while this record kept saying Full); the engine's `Perm.owner` is the controller, so a stolen one counts its current controller's graveyard, as the card says; a Human Warlock (no undying from Mikaeus). AI (the marchesa deck): cast priority 56 on turns 1-4 and 40 later, 0 with 30 or fewer cards in the library or under Rest in Peace (PROVISIONAL, impls/self_mill.rs); its enter mill is not library-aware once it is cast"
 
 ["Gollum, Silent Slinker"]
-status = "Full"
-note = "menace 4/3; Meager Meal ({B} sorcery adventure): a +1/+1 counter on the creature that connects best and you gain 2 life (cast with a creature out, more eagerly with a lifegain payoff); the creature stays in the hand to cast later"
+status = "Partial"
+note = "menace 4/3; Meager Meal (its {B} sorcery adventure) is not modelled: its code went with the retired Gix candidate"
 
 ["Grim Wanderer"]
 status = "Full"
@@ -11167,7 +11167,7 @@ note = "search for a blue instant card"
 
 ["Warrior's Oath"]
 status = "Full"
-note = "an extra turn, then lose at that turn's end step; the AI casts it only when this turn's and the extra turn's attacks finish every opponent (never into an attack tax or with an empty library)"
+note = "an extra turn, then lose at that turn's end step; the AI casts it only when it wins this turn or the extra turn every time it plays them out on copies of the game"
 
 ["Sandstone Needle"]
 status = "Full"
@@ -11189,3 +11189,13 @@ note = "flash; enters: may change the target of a single-target instant or sorce
 ["Sea Gate Restoration // Sea Gate, Reborn"]
 status = "Full"
 note = "draw cards equal to your hand plus one, no maximum hand size for the rest of the game; Sea Gate, Reborn is played as a land"
+
+["Night's Whisper"]
+status = "Full"
+note = "you draw two cards and lose 2 life"
+
+["Painful Truths"]
+tags = "draw=3 lose=3"
+status = "Approximate"
+note = "converge is taken as three colours: draws 3 and loses 3, whatever mana was spent"
+

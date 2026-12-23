@@ -811,6 +811,9 @@ fn mardu_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     remove_card(&mut g.player_mut(p).hand, c);
     pay_spell(g, p, c, 0, "RWB", false)?;
+    if crate::ai::guards::kills_caster(g, p, c, |h| mardu_go(h, p, arg)) {
+        return Ok(false);
+    }
     let mode = if arg >> 16 == 1 { Some("discard") } else { None };
     cast_card(g, p, c, "lib", Ctx { mode, ..Ctx::default() })?;
     Ok(true)
@@ -925,12 +928,17 @@ fn rabble_play(g: &mut Game, src: Src, p: PlayerId, _atk: &[PermId], _d: PlayerI
         if !trigger_window(g, p, Some(src), "play the hidden card", Some(5.0))? || !hidden(g) {
             return Ok(vec![]);
         }
-        let Some(Val::Card(c)) = g.perm_mut(src).data.remove(DataKey::Hidden) else { return Ok(vec![]) };
+        let Some(&Val::Card(c)) = g.perm(src).data.get(DataKey::Hidden) else { return Ok(vec![]) };
+        let mut ctx = Ctx::default();
+        if !g.db.get(c).land && !crate::engine::cast::will_cast(g, p, c, "lib", &mut ctx)? {
+            return Ok(vec![]); // not cast: it stays hidden
+        }
+        g.perm_mut(src).data.remove(DataKey::Hidden);
         crate::glog!(g, "    Rabble Rousing plays the hidden {}", g.db.get(c).name);
         if g.db.get(c).land {
             g.add_land(p, c, false);
         } else {
-            cast_card(g, p, c, "lib", Ctx::default())?;
+            cast_card(g, p, c, "lib", ctx)?;
         }
     }
     Ok(vec![])
@@ -1923,9 +1931,12 @@ fn snoop(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt
     Ok(o)
 }
 
-fn snoop_go(g: &mut Game, _src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
+fn snoop_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let top = CardId(arg as u16);
     if g.player(p).library.last() != Some(&top) || !can_pay_cost(g, p, top) {
+        return Ok(false);
+    }
+    if crate::ai::guards::kills_caster(g, p, top, |h| snoop_go(h, src, p, arg)) {
         return Ok(false);
     }
     g.player_mut(p).library.pop();
@@ -2287,6 +2298,9 @@ fn cast_mode(g: &mut Game, p: PlayerId, c: CardId, mode: Sym) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 0, "BG", false) {
         return Ok(false);
     }
+    if crate::ai::guards::kills_caster(g, p, c, |h| cast_mode(h, p, c, mode)) {
+        return Ok(false);
+    }
     remove_card(&mut g.player_mut(p).hand, c);
     pay_spell(g, p, c, 0, "BG", false)?;
     cast_card(g, p, c, "lib", Ctx { mode: Some(mode), ..Ctx::default() })?;
@@ -2431,6 +2445,9 @@ fn insight_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, t) = unpack(arg);
     let (c, t) = (CardId(c as u16), PermId(t));
     if !g.player(p).hand.contains(&c) || !on(g, p, t) || !can_pay_spell(g, p, c, 2, "G", false) {
+        return Ok(false);
+    }
+    if crate::ai::guards::kills_caster(g, p, c, |h| insight_go(h, p, arg)) {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
@@ -3015,7 +3032,10 @@ fn protege_cascade(g: &mut Game, o: PlayerId, src: PermId) -> Res {
         if !d.land && d.cmc < 6 {
             crate::glog!(g, "    cascade: {}", d.name);
             cs.push(c);
-            cast_card(g, o, c, "lib", Ctx::default())?;
+            let mut ctx = Ctx::default();
+            if crate::engine::cast::will_cast(g, o, c, "lib", &mut ctx)? {
+                cast_card(g, o, c, "lib", ctx)?;
+            }
             break;
         }
         cs.push(c);

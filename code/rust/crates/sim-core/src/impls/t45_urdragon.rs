@@ -1319,8 +1319,13 @@ fn cube_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId
             chosen = Some((c, ctx, None));
         }
     }
-    if chosen.as_ref().is_some_and(|x| !castable(g, o, x.0, "lib")) {
-        chosen = None; // a lock came up while it was paid for: cast_card would drop the card, so it goes to the bottom
+    // a lock that came up while it was paid for, or a cast that would kill: it goes to the bottom with the others
+    let refused = |g: &Game, x: &(CardId, Ctx, Option<crate::human::specs::Costs>)| {
+        !castable(g, o, x.0, "lib")
+            || crate::ai::guards::kills_caster(g, o, x.0, |h| cast_card(h, o, x.0, "lib", x.1.clone()))
+    };
+    if chosen.as_ref().is_some_and(|x| refused(g, x)) {
+        chosen = None;
     }
     // the six leave the library; the rest go to the bottom in a random order, then the spell is cast
     let mut rest = crate::impls::t0_captain::pop_top(g, o, n);

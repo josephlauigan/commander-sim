@@ -317,6 +317,9 @@ fn warped_from_exile(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
+    if crate::ai::guards::kills_caster(g, p, c, |h| warped_from_exile(h, p, arg)) {
+        return Ok(false);
+    }
     pay_spell(g, p, c, cg, &cp, false)?;
     warp_leaves_exile(g, p, c);
     cast_card(g, p, c, "lib", Ctx::default())?;

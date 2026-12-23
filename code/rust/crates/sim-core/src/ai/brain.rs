@@ -355,9 +355,6 @@ pub fn draws_cards(g: &Game, c: CardId) -> bool {
 pub fn card_utility(g: &Game, p: PlayerId, s: &Situation, c: CardId) -> Option<f64> {
     let pl = g.player(p);
     let d = g.db.get(c);
-    if super::guards::kills_caster(g, p, c, 0) {
-        return None; // never a spell that kills its caster
-    }
     // The Ur-Dragon seat holds Spark Double while its Garth line is near and Garth is still to come (the seat check
     // first: no other seat reaches the rest)
     if crate::impls::t45_urdragon_combos::scion_seat(g, p)
@@ -617,7 +614,7 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         return Ok(false); // cast only by its own options, which make its choices
     }
     if !crate::human::is_human(g, p) {
-        if super::guards::kills_caster(g, p, c, ctx0.x) {
+        if super::guards::kills_caster(g, p, c, |h| do_cast_with(h, p, c, zone, ctx0.clone())) {
             return Ok(false);
         }
         // the extra turn that loses the game: decided before anything is paid
@@ -899,7 +896,7 @@ pub fn removal_options(g: &Game, p: PlayerId, s: &Situation) -> Vec<Opt> {
     for (c, zone) in spell_sources(g, p) {
         let d = g.db.get(c);
         let t = &d.tags;
-        if !t.has(Tag::Rem) || d.creature || super::guards::kills_caster(g, p, c, 0) {
+        if !t.has(Tag::Rem) || d.creature {
             continue;
         }
         if g.cast_checks() && !castable(g, p, c, cast_zone_of(g, p, c, zone)) {
@@ -932,6 +929,10 @@ pub fn removal_options(g: &Game, p: PlayerId, s: &Situation) -> Vec<Opt> {
             if !on_arch.is_empty() {
                 tg = on_arch;
             }
+        }
+        if t.has(Tag::Losemv) {
+            // (Feed the Swarm: the life lost is the target's mana value)
+            tg.retain(|&m| !super::guards::kills_caster(g, p, c, |h| cast_removal(h, p, c, &[m], 0, None)));
         }
         let Some(best) = max_by(&tg, |m| super::values::pval_for(g, p, m)) else { continue };
         let mut v = super::values::pval_for(g, p, best);
@@ -1168,7 +1169,7 @@ fn pay_for(g: &mut Game, p: PlayerId, c: CardId, gn: u32, pips: &str, cv: bool) 
 pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u32, kind: Option<Sym>) -> Res<bool> {
     let db = g.db.clone();
     let d = db.get(c);
-    if super::guards::kills_caster(g, p, c, 0) {
+    if super::guards::kills_caster(g, p, c, |h| cast_removal(h, p, c, tg, kick, kind)) {
         return Ok(false);
     }
     let cv = d.tag(Tag::Convoke);
@@ -1250,6 +1251,9 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
         g.player_mut(p).library.pop(); // Mystic Forge: cast from the top
     }
     let mut ctx = Ctx { target: Some(target), rem_kind: kind, ..Ctx::default() };
+    if &*d.name == crate::impls::gix_outlets::BITTER_TRIUMPH {
+        crate::impls::gix_outlets::triumph_discard(g, p, c, &mut ctx)?; // "discard a card or pay 3 life"
+    }
     if let Some(w) = &gy_way {
         crate::engine::gycast::pay_extra(g, p, w, &discards)?; // --- gycast: after the mana
         crate::engine::gycast::commit(w, &mut ctx);
@@ -1327,6 +1331,9 @@ fn overload_barred(g: &Game, p: PlayerId, c: CardId, kind: &str) -> bool {
 
 /// the executor of a wipe option
 pub fn cast_wipe(g: &mut Game, p: PlayerId, c: CardId, victim: Option<PlayerId>) -> Res<bool> {
+    if super::guards::kills_caster(g, p, c, |h| cast_wipe(h, p, c, victim)) {
+        return Ok(false);
+    }
     let (cg, cp) = decks::wipe_cost(g, p, c);
     let Some(zone) = source_zone(g, p, c) else { return Ok(false) };
     if zone == "gyp" && g.db.get(c).tags.str(Tag::Wipe).is_some_and(|k| overload_barred(g, p, c, k)) {
@@ -1700,9 +1707,6 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
         if d.tag(Tag::Needsac) && spare_creature(g, p).is_none() {
             continue; // Diabolic Intent with nothing to sacrifice: do_cast would refuse it
         }
-        if crate::impls::grim_servant::kills_its_caster(g, p, c) {
-            continue; // Grim Servant at 3 life or less: its own "you lose 3 life" would end the game for its caster
-        }
         let Some(mut u) = card_utility(g, p, &s, c) else { continue };
         let (cg, cp) = cost_of(g, p, c);
         g.pay_for = Some(c);
@@ -1817,6 +1821,8 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
             crate::impls::karn_gilded_cards::note_hold(g, p);
         }
     }
+    // no play takes p's last life (what it takes is read from the play itself, tried on a copy)
+    opts.retain(|o| o.act.as_ref().is_none_or(|a| !super::guards::kills_player(g, p, a)));
     // no play draws p out of their library (mandatory triggers and loops counted)
     if super::guards::draw_risk(g, p) {
         let mut kept = vec![];

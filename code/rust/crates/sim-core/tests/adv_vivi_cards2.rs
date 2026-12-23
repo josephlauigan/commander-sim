@@ -1,6 +1,6 @@
 //! Second adversarial review of the Vivi Ornitier list's branch: the rules its first repair round added for every deck
-//! (`ai/guards.rs`, `ai/lethal.rs`, `impls/faces.rs`, the trigger loop). A test that shows an open defect is ignored with
-//! its reason; the others are attacks that held.
+//! (`ai/guards.rs`, `ai/lethal.rs`, `impls/faces.rs`, the trigger loop): the defects it found, now closed, and the
+//! attacks that held.
 
 use sim_core::ai::{act, brain, search};
 use sim_core::engine::{cast, life, turn, zones};
@@ -221,7 +221,6 @@ fn removal_is_not_cast_at_nothing() {
 
 // ================================================================== spells that kill their caster
 #[test]
-#[ignore = "advv2: Feed the Swarm's life loss is not counted, open"]
 fn the_ai_does_not_die_to_feed_the_swarm() {
     let mut g = game();
     mana(&mut g);
@@ -232,7 +231,6 @@ fn the_ai_does_not_die_to_feed_the_swarm() {
 }
 
 #[test]
-#[ignore = "advv2: life loss in a mode and an X paid in life are not counted, open"]
 fn the_ai_does_not_die_to_a_mode_or_an_x() {
     let mut found = vec![];
     for (name, life) in [("Rankle's Prank", 4), ("Toxic Deluge", 3)] {
@@ -247,7 +245,6 @@ fn the_ai_does_not_die_to_a_mode_or_an_x() {
 }
 
 #[test]
-#[ignore = "advv2: aimed Bitter Triumph never discards instead of paying 3 life, and is held at 3 life or less, open"]
 fn bitter_triumph_discards_when_life_is_short() {
     for life in [3, 6] {
         let mut g = game();
@@ -263,7 +260,6 @@ fn bitter_triumph_discards_when_life_is_short() {
 }
 
 #[test]
-#[ignore = "advv2: an opponent's damage doubler is not counted in a spell's harm to its caster, open"]
 fn the_ai_does_not_die_to_a_doubled_price_of_progress() {
     let mut g = game();
     lands(&mut g, P, "Bayou", 2, false);
@@ -276,7 +272,6 @@ fn the_ai_does_not_die_to_a_doubled_price_of_progress() {
 }
 
 #[test]
-#[ignore = "advv2: Phyrexian Unlife is not read: a spell that leaves its caster at 0 is held though it is safe, open"]
 fn a_player_with_phyrexian_unlife_may_go_to_zero() {
     let mut g = game();
     mana(&mut g);
@@ -371,7 +366,6 @@ fn wanderer_offered(library: [&str; 6]) -> bool {
 }
 
 #[test]
-#[ignore = "advv2: the draw guard plays the option out on the real library: the AI sees what a cascade will hit, open"]
 fn the_draw_guard_does_not_read_the_order_of_the_library() {
     const WHEEL: &str = "Wheel of Fortune";
     const ELF: &str = "Elvish Mystic";
@@ -395,7 +389,6 @@ fn chalice_counters(name: &str, ctx: Ctx, n: i64) -> bool {
 }
 
 #[test]
-#[ignore = "advv2: Expansion on the stack has the whole card's mana value 6, not 2, open"]
 fn expansion_on_the_stack_has_mana_value_two() {
     assert!(chalice_counters("Expansion // Explosion", Ctx::default(), 2));
 }

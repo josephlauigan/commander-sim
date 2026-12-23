@@ -11,7 +11,7 @@
 use super::partials::{eot_kw, remove_card};
 use super::vivi_cards::{Asked, Pay, Way, creature_targets, set_tapped};
 use crate::ai::lethal::{self, Blow};
-use crate::ai::{brain, search};
+use crate::ai::{brain, guards, search};
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::altcost;
 use crate::engine::cast::{cast_card, castable};
@@ -837,7 +837,7 @@ fn oath_wins(g: &Game, p: PlayerId, c: CardId, free: bool) -> bool {
         let mut after = search::copy_of(g);
         after.in_search = true;
         (after.work_cap, after.board_cap) = (after.work + g.settings.search.playout_work, None);
-        search::determinize(&mut after, p, &mut rng);
+        guards::hide(&mut after, p, &mut rng);
         after.rng = Rng::from_u64(rng.next_u64());
         // a defender that chumps keeps fewer blockers for the extra turn, one that holds back keeps more: both are tried
         after.chump_policy = [Some(true), Some(false), None][(k % 3) as usize];

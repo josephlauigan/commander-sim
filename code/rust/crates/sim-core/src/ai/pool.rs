@@ -928,6 +928,9 @@ fn plain_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
+    if crate::ai::guards::kills_caster(g, p, c, |h| plain_cast(h, p, arg)) {
+        return Ok(false);
+    }
     pay_spell(g, p, c, gn, &pips, false)?;
     crate::engine::cast::cast_card(g, p, c, "hand", Ctx::default())?;
     Ok(true)
@@ -940,6 +943,9 @@ fn dispute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (gn, pips) = cost_of(g, p, c);
     let fod = sac_fodder(g, p, "artifact or creature", None);
     if !g.player(p).hand.contains(&c) || fod.is_none() {
+        return Ok(false);
+    }
+    if crate::ai::guards::kills_caster(g, p, c, |h| dispute(h, p, arg)) {
         return Ok(false);
     }
     // the sacrificed Treasure can't also pay for the spell (Python pays first and can sacrifice a Treasure it spent,
@@ -981,6 +987,9 @@ fn reanimate(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let v = (arg >> 40) as f64 / 100.0;
     let (gn, pips) = cost_of(g, p, c);
     if !g.player(p).hand.contains(&c) || !g.player(src).gy.contains(&cd) || !can_pay_spell(g, p, c, gn, &pips, false) {
+        return Ok(false);
+    }
+    if crate::ai::guards::kills_caster(g, p, c, |h| reanimate(h, p, arg)) {
         return Ok(false);
     }
     pay_spell(g, p, c, gn, &pips, false)?;

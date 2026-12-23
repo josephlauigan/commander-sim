@@ -96699,7 +96699,8 @@
    "generic": 1,
    "pips": "B",
    "tags": {
-    "draw": "2"
+    "draw": "2",
+    "lose": "2"
    },
    "pow": 0,
    "tgh": 0,
@@ -101576,7 +101577,8 @@
    "generic": 2,
    "pips": "B",
    "tags": {
-    "draw": "3"
+    "draw": "3",
+    "lose": "3"
    },
    "pow": 0,
    "tgh": 0,
@@ -101591,7 +101593,7 @@
    "ward": 0,
    "identity": "B",
    "game_changer": false,
-   "source": "scryfall",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 3,

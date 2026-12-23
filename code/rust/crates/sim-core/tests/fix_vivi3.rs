@@ -1,13 +1,17 @@
 //! The second review of the Vivi Ornitier list's cards (`adv_vivi_cards2.rs`), repaired by their general causes: the
 //! cases here are other cards and other boards than the review's.
 
-use sim_core::ai::{act, brain, lethal, search};
-use sim_core::engine::{combat, life, turn};
+use sim_core::ai::{act, brain, decks, guards, lethal, search};
+use sim_core::control::Answer;
+use sim_core::engine::{cast, combat, life, stack, turn};
 use sim_core::hooks::Opt;
+use sim_core::human::script::ScriptHuman;
 use sim_core::ids::{PermId, PlayerId};
+use sim_core::impls::{legends, t6_counters};
 use sim_core::rng::Rng;
-use sim_core::state::{Ctx, Game, Step};
+use sim_core::state::{Ctx, DataKey, Game, Step, Val};
 use sim_core::testkit::*;
+use std::sync::Arc;
 
 const P: PlayerId = PlayerId(0);
 const Q: PlayerId = PlayerId(1);
@@ -171,6 +175,7 @@ fn a_look_ahead_copy_is_not_inside_anything_the_game_is_inside() {
     g.gy_now = Some((P, c, None));
     g.extra_turns = vec![(P, true)];
     g.doomed_turn = Some(P);
+    (g.chump_policy, g.tolling) = (Some(true), true);
     g.log = Some(vec!["line".into()]);
     for h in [search::clone(&mut g), search::copy_of(&g)] {
         for p in &h.players {
@@ -195,6 +200,7 @@ fn a_look_ahead_copy_is_not_inside_anything_the_game_is_inside() {
         assert!(!h.spent_keep, "spent_keep");
         assert!(!h.in_rtf, "in_rtf");
         assert!(!h.noregen, "noregen");
+        assert_eq!((h.chump_policy, h.tolling), (Some(true), true), "a copy made inside a play-out goes on as one");
         assert_eq!(h.entering_spent, 0, "entering_spent");
         assert!(h.keep_untapped.is_empty(), "keep_untapped");
         assert!(h.thief_chain.is_empty(), "thief_chain");
@@ -399,4 +405,172 @@ fn asking_about_the_oath_changes_nothing() {
     assert!(before == (g.rng.clone(), libraries(&g), g.player(Q).life, g.search_n, g.work));
     assert_eq!(g.log.as_ref().map(Vec::len), Some(0));
     assert!(g.extra_turns.is_empty());
+}
+
+// ================================================================== 3-5. what a cast takes from its caster
+/// a main phase of P's with all the mana and, on Q's side, a Serra Angel
+fn short(life: i32, names: &[&str]) -> Game {
+    let mut g = game();
+    mana(&mut g);
+    perm(&mut g, Q, "Serra Angel");
+    g.player_mut(P).life = life;
+    hand(&mut g, P, names);
+    g
+}
+
+fn take(g: &Game, name: &str) -> guards::Toll {
+    let c = g.player(P).hand[0];
+    assert_eq!(&*g.db.get(c).name, name);
+    guards::toll(g, P, |h| brain::do_cast(h, P, c, None))
+}
+
+#[test]
+fn a_toll_is_read_from_the_cast_itself() {
+    for (name, life, lost, dies) in [
+        ("Sign in Blood", 10, 2, false),
+        ("Sign in Blood", 2, 2, true),
+        ("Night's Whisper", 10, 2, false), // it took no life at all before
+        ("Night's Whisper", 2, 2, true),
+        ("Read the Bones", 2, 2, true),
+        ("Toxic Deluge", 10, 4, false), // X: the Angel's toughness
+        ("Toxic Deluge", 4, 4, true),
+    ] {
+        let g = short(life, &[name]);
+        let t = take(&g, name);
+        assert_eq!((t.life, t.dies), (lost, dies), "{name} at {life}");
+        assert_eq!(g.player(P).life, life, "{name}: the game itself is left alone");
+    }
+}
+
+#[test]
+fn a_damage_doubler_and_a_land_that_hurts_are_in_the_toll() {
+    let mut g = short(20, &["Price of Progress"]);
+    lands(&mut g, P, "Bayou", 2, false);
+    let c = g.player(P).hand[0];
+    let taken = |g: &Game| guards::toll(g, P, |h| cast::cast_card(h, P, c, "hand", Ctx::default())).life;
+    let plain = taken(&g);
+    assert_eq!(plain, 4, "two nonbasic lands");
+    perm(&mut g, Q, "Gisela, Blade of Goldnight");
+    assert_eq!(taken(&g), 2 * plain);
+}
+
+#[test]
+fn a_modal_spell_is_cast_for_the_modes_that_leave_its_caster_alive() {
+    // Rankle's Prank at 4: the mode that takes 4 life from each player is not taken, the others are
+    let mut g = short(4, &["Rankle's Prank"]);
+    creature(&mut g, Q, 2, 2);
+    let o = offers(&mut g, "Rankle's Prank");
+    assert_eq!(o.len(), 1);
+    assert!(act::perform(&mut g, P, o[0].act.as_ref().unwrap()).unwrap());
+    life::check_state(&mut g).unwrap();
+    assert!(g.player(P).alive && g.player(P).life == 4);
+}
+
+#[test]
+fn a_removal_or_a_return_takes_the_target_its_caster_survives() {
+    // Feed the Swarm at 4: the Angel (5) would kill, the Mystic (1) does not
+    let mut g = short(4, &["Feed the Swarm"]);
+    creature(&mut g, Q, 9, 9); // mana value 3, worth more than the Angel
+    let labels: Vec<String> = offers(&mut g, "Feed the Swarm").into_iter().map(|o| o.label).collect();
+    assert_eq!(labels, ["Feed the Swarm -> Armored Warhorse"]);
+    // Reanimate takes no card its caster cannot pay for
+    let mut g = short(5, &["Reanimate"]);
+    gy(&mut g, P, &["Serra Angel", "Ancient Silver Dragon"]);
+    let names = |g: &Game, kind: &str| -> Vec<String> {
+        decks::rean_targets(g, P, kind).iter().map(|x| g.db.get(x.1).name.to_string()).collect()
+    };
+    assert!(names(&g, "reanimate").is_empty());
+    assert!(!names(&g, "animate").is_empty(), "Animate Dead takes no life");
+    g.player_mut(P).life = 6;
+    assert_eq!(names(&g, "reanimate"), ["Serra Angel"]);
+}
+
+#[test]
+fn a_free_cast_that_would_kill_is_not_made_and_a_person_makes_their_own() {
+    let free = |g: &mut Game| {
+        let c = g.player(P).hand[0];
+        cast::cast_card(g, P, c, "hand", Ctx::default()).unwrap()
+    };
+    let mut g = short(2, &["Sign in Blood"]);
+    assert!(!free(&mut g));
+    assert_eq!(g.player(P).hand.len(), 1, "the card stays");
+    let mut g = short(2, &["Sign in Blood"]);
+    g.humans.add(P, Arc::new(ScriptHuman::from_fn(|_| Answer::Decline)));
+    let c = g.player(P).hand[0];
+    assert!(!guards::kills_caster(&g, P, c, |h| cast::cast_card(h, P, c, "hand", Ctx::default())));
+}
+
+#[test]
+fn a_counterspell_that_costs_a_last_life_is_not_cast() {
+    let mut g = game();
+    hand(&mut g, P, &["Force of Will", "Ponder"]);
+    let spell = card(&g, "Serra Angel");
+    g.player_mut(P).life = 2;
+    assert!(stack::pick_counter(&g, P, spell).is_some());
+    g.player_mut(P).life = 1;
+    assert_eq!(stack::pick_counter(&g, P, spell), None);
+}
+
+// ================================================================== 4. both halves of Expansion // Explosion
+#[test]
+fn explosion_on_the_stack_has_its_own_mana_value() {
+    // {X}{U}{U}{R}{R}: 4 with X = 0, not the whole card's 6 nor Expansion's 2
+    for (counters, countered) in [(4, true), (6, false), (2, false)] {
+        let mut g = game();
+        let chalice = perm(&mut g, Q, "Chalice of the Void");
+        g.perm_mut(chalice).data.set(DataKey::Charge, Val::Int(counters));
+        g.log = Some(vec![]);
+        let c = hand(&mut g, P, &["Expansion // Explosion"])[0];
+        let ctx = Ctx { mode: Some("explosion"), ..Ctx::default() };
+        cast::cast_card(&mut g, P, c, "hand", ctx).unwrap();
+        let seen = g.log.as_ref().unwrap().iter().any(|l| l.contains("is countered as it is cast"));
+        assert_eq!(seen, countered, "Chalice on {counters}");
+    }
+}
+
+// ================================================================== 6. a card that is then not cast
+#[test]
+fn a_card_not_cast_free_goes_where_its_effect_puts_it() {
+    // discover: it goes to the hand
+    let mut g = short(2, &[]);
+    let c = card(&g, "Sign in Blood");
+    g.player_mut(P).library.push(c);
+    legends::discover(&mut g, P, 3, "a test").unwrap();
+    assert_eq!(g.player(P).hand, [c]);
+    assert!(!g.player(P).exile.contains(&c));
+    // Tibalt's Trickery: to the bottom with the others
+    let mut g = short(2, &[]);
+    g.player_mut(P).library = vec![c; 6];
+    let spell = card(&g, "Serra Angel");
+    assert_eq!(t6_counters::tibalt_after(&mut g, Q, P, spell).unwrap(), None);
+    let milled = g.player(P).gy.len();
+    assert_eq!(g.player(P).library.len(), 6 - milled);
+    assert!(!g.player(P).exile.contains(&c));
+}
+
+#[test]
+fn nothing_is_paid_for_a_card_that_is_then_not_cast() {
+    let mut g = short(2, &["Flashback"]);
+    let c = card(&g, "Sign in Blood");
+    g.player_mut(P).gy.push(c);
+    let grant = g.player(P).hand[0];
+    let untapped = |g: &Game| g.player(P).lands.iter().filter(|&&l| !g.perm(l).tapped).count();
+    let before = untapped(&g);
+    cast::cast_card(&mut g, P, grant, "hand", Ctx::default()).unwrap();
+    assert!(g.player(P).gy.contains(&c), "not cast: it stays in the graveyard");
+    assert_eq!(untapped(&g), before, "and nothing is paid for it");
+    assert!(g.player(P).alive);
+}
+
+#[test]
+fn a_countered_face_left_on_a_copied_stack_is_the_printed_card_in_the_graveyard() {
+    let mut g = game();
+    let face = card(&g, "Spite");
+    let mut item = stack::spell_item(&mut g, P, face, Ctx::default(), 1.0);
+    item.countered = true;
+    g.stack.push(item);
+    let mut h = search::clone(&mut g);
+    stack::settle_stack(&mut h).unwrap();
+    let printed = card(&h, "Spite // Malice");
+    assert_eq!(h.player(P).gy, [printed]);
 }

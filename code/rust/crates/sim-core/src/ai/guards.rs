@@ -6,16 +6,34 @@ use crate::dsl::model::{Ability, Cost, Effect, Num, Sel, To};
 use crate::dsl::{DslCtx, card_matches_except, mode_value, value_of};
 use crate::engine::removal::{legal_targets, rem_now};
 use crate::engine::zones::max_by;
+use crate::flow::Res;
 use crate::hooks::Action;
 use crate::human::is_human;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::pysum::PySum;
+use crate::rng::Rng;
 use crate::state::Game;
 use crate::tag::Tag;
 
+// ------------------------------------------------------------------ what p cannot see
+/// A copy to try a play on: every hidden order is replaced by one that depends on the cards alone (sorted, then shuffled
+/// with a stream of its own), and the opponents' hands are re-dealt (`search::determinize`). Whatever is learnt from the
+/// copy is then the same however the real libraries lie. The cards p put on top itself stay there
+pub fn hide(after: &mut Game, p: PlayerId, rng: &mut Rng) {
+    let known = crate::engine::tutors::known_top(after, p).len();
+    for q in &mut after.players {
+        let n = q.library.len() - if q.id == p { known } else { 0 };
+        q.library[..n].sort_unstable_by_key(|c| c.0);
+        if q.id != p {
+            q.hand.sort_unstable_by_key(|c| c.0);
+        }
+    }
+    crate::ai::search::determinize(after, p, rng);
+}
+
 // ------------------------------------------------------------------ a spell that hurts its caster
 /// what `e` deals to or takes from p, who controls it, with X = `x`
-fn harm_of(g: &Game, p: PlayerId, e: &Effect, x: i32) -> i32 {
+pub(crate) fn harm_of(g: &Game, p: PlayerId, e: &Effect, x: i32) -> i32 {
     let reaches_p = match e.kind.as_str() {
         "damage" => match &e.to {
             Some(To::Sel(s)) => {
@@ -57,10 +75,81 @@ pub fn self_harm(g: &Game, p: PlayerId, c: CardId, x: i32) -> i32 {
     d.tags.int(Tag::Lose).unwrap_or(0) + d.tags.int(Tag::Selfdmg).unwrap_or(0)
 }
 
-/// would casting c (X = `x`) kill p? An opponent it kills at the same time doesn't help: that is a draw (CR 704.3)
-pub fn kills_caster(g: &Game, p: PlayerId, c: CardId, x: i32) -> bool {
-    let harm = self_harm(g, p, c, x);
-    harm > 0 && harm >= g.player(p).life && !crate::impls::t0_giada::cant_lose(g, p)
+/// may p lose `n` life and stay in the game? (the life left over, a total that cannot change, or a permanent that keeps
+/// a player at 0 life in)
+pub fn can_pay_away(g: &Game, p: PlayerId, n: i32) -> bool {
+    let pl = g.player(p);
+    n < pl.life
+        || pl.life_locked
+        || crate::impls::t0_giada::cant_lose(g, p)
+        || n == pl.life && crate::impls::tymna_cards::unlife(g, p)
+}
+
+/// what a cast took from its caster on a copy of the game
+pub struct Toll {
+    /// life paid, lost or taken as damage
+    pub life: i32,
+    /// the caster is out of the game and did not win it (an opponent it takes along makes a draw, CR 704.4)
+    pub dies: bool,
+}
+
+/// What casting takes from p: `cast` runs on a copy in which the opponents hold nothing and the cards p cannot see are
+/// shuffled, through the engine's own code, so the target, the X, the modes, an extra cost, a doubler or a halver and
+/// whatever keeps a player at 0 life in the game are what happens there. The copy draws the game's random numbers (the
+/// game's own generator does not move). A copy that runs out of its budget shows nothing
+pub fn toll(g: &Game, p: PlayerId, cast: impl FnOnce(&mut Game) -> Res<bool>) -> Toll {
+    let mut after = crate::ai::search::copy_of(g);
+    (after.tolling, after.in_search) = (true, true);
+    hide(&mut after, p, &mut Rng::named(&format!("toll:{}:{}", g.round, p.index())));
+    let opps: Vec<PlayerId> = after.opps(p).collect();
+    for q in opps {
+        after.player_mut(q).hand.clear();
+    }
+    let before = after.player(p).life;
+    if cast(&mut after).and_then(|_| crate::engine::life::check_state(&mut after)).is_err() {
+        return Toll { life: 0, dies: false };
+    }
+    let me = after.player(p);
+    Toll { life: before - me.life, dies: !me.alive && after.winner != Some(p) }
+}
+
+/// at this life or less every cast is tried out: a permanent's trigger or a land's damage could be the death of p
+const LOW_LIFE: i32 = 6;
+
+/// cards whose card code takes life from their caster
+const HARM_IN_CODE: [&str; 3] = ["Grim Servant", "Phyrexian Delver", "Pact of the Serpent"];
+
+/// does the card's data take life from p, who casts it?
+fn data_harms(g: &Game, p: PlayerId, c: CardId) -> bool {
+    fn takes(g: &Game, p: PlayerId, e: &Effect) -> bool {
+        harm_of(g, p, e, 1) > 0 || e.modes.iter().flatten().any(|x| takes(g, p, x))
+    }
+    let d = g.db.get(c);
+    [Tag::Lose, Tag::Selfdmg, Tag::Losemv, Tag::Deluge, Tag::Seal, Tag::Fblife, Tag::Snuff, Tag::Rean]
+        .iter()
+        .any(|&t| d.tag(t))
+        || HARM_IN_CODE.contains(&&*d.name)
+        || d.abilities.iter().any(|a| match a {
+            Ability::Spell { effects } | Ability::Triggered { effects, .. } => effects.iter().any(|e| takes(g, p, e)),
+            _ => false,
+        })
+}
+
+/// would doing `a` kill p? A cast is asked as `kills_caster` asks it; any other play (a card's own way of casting, an
+/// ability paid in life) only when p is low
+pub fn kills_player(g: &Game, p: PlayerId, a: &Action) -> bool {
+    let play = |h: &mut Game| crate::ai::act::perform(h, p, a);
+    match a {
+        Action::Cast { card, .. } | Action::Removal { card, .. } | Action::Wipe { card, .. } => {
+            kills_caster(g, p, *card, play)
+        }
+        _ => !g.tolling && !is_human(g, p) && g.player(p).life <= LOW_LIFE && toll(g, p, play).dies,
+    }
+}
+
+/// would casting c kill p? `cast` is the whole cast as it would be made. Asked wherever the AI casts
+pub fn kills_caster(g: &Game, p: PlayerId, c: CardId, cast: impl FnOnce(&mut Game) -> Res<bool>) -> bool {
+    !g.tolling && !is_human(g, p) && (g.player(p).life <= LOW_LIFE || data_harms(g, p, c)) && toll(g, p, cast).dies
 }
 
 /// what the life a spell costs its caster takes off its value: more, the less there is left
@@ -79,7 +168,8 @@ pub fn x_cap(g: &Game, p: PlayerId, src: PermId, cost: &Cost) -> u32 {
     if !hurts || g.player(p).life_locked || crate::impls::t0_giada::cant_lose(g, p) {
         return ANY;
     }
-    u32::try_from(g.player(p).life - 1).unwrap_or(0).min(ANY)
+    let spare = if can_pay_away(g, p, g.player(p).life) { 0 } else { 1 };
+    u32::try_from(g.player(p).life - spare).unwrap_or(0).min(ANY)
 }
 
 // ------------------------------------------------------------------ removal with nothing to remove
@@ -255,9 +345,10 @@ pub fn draw_risk(g: &Game, p: PlayerId) -> bool {
 }
 
 /// does doing `a` draw p out of their library, or start a loop that will? Tried on a copy of the game in which the
-/// opponents have no cards to answer with.
+/// opponents have no cards to answer with and no library lies as it really does.
 pub fn draws_out(g: &mut Game, p: PlayerId, a: &Action) -> bool {
     let mut after = crate::ai::search::clone(g);
+    hide(&mut after, p, &mut Rng::named(&format!("draws:{}:{}", g.round, p.index())));
     let opps: Vec<PlayerId> = after.opps(p).collect();
     for q in opps {
         after.player_mut(q).hand.clear();

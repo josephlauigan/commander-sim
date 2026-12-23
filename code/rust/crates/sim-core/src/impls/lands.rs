@@ -1037,6 +1037,10 @@ fn mosswort_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.perm_mut(l).tapped = true;
+    let mut ctx = crate::state::Ctx::default();
+    if !g.db.get(c).land && !crate::engine::cast::will_cast(g, p, c, "lib", &mut ctx)? {
+        return Ok(true); // not cast: it stays hidden
+    }
     take_hidden(g, l, c);
     let what = format!("play {}", name_of(g, c));
     if !ability_window_card(g, p, g.perm(l).card(), &what, None, None)? {
@@ -1045,7 +1049,7 @@ fn mosswort_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if g.db.get(c).land {
         play_land_card_free(g, p, c);
     } else {
-        crate::engine::cast::cast_card(g, p, c, "lib", crate::state::Ctx::default())?;
+        crate::engine::cast::cast_card(g, p, c, "lib", ctx)?;
     }
     Ok(true)
 }

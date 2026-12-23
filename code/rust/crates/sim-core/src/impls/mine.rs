@@ -1558,7 +1558,12 @@ fn citadel_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if let Some(kind) = t.str(Tag::Wipe) {
         ctx.victim = wipe_eval(g, p, kind).2;
     }
-    if !crate::impls::vivi_cards::free_choices(g, p, top, "lib", &mut ctx)? {
+    if !crate::impls::vivi_cards::free_choices(g, p, top, "lib", &mut ctx)?
+        || crate::ai::guards::kills_caster(g, p, top, |h| {
+            lose_life(h, p, cmc, Some(p), "other", None)?; // the life is the cost
+            cast_card(h, p, top, "lib", ctx.clone())
+        })
+    {
         return Ok(false); // not cast: nothing is paid and it stays on top
     }
     g.player_mut(p).library.pop();

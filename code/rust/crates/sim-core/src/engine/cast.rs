@@ -901,12 +901,20 @@ pub fn gy_of(ctx: &Ctx, p: PlayerId) -> PlayerId {
     ctx.owner.unwrap_or(p)
 }
 
+/// will `cast_card` cast c for p: its questions answered (into `ctx`) and, for the AI, without killing its caster? An
+/// effect that does something else with a card that is not cast, and a caller that pays first, ask this before they move
+/// or pay anything
+pub fn will_cast(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: &mut Ctx) -> Res<bool> {
+    Ok(crate::impls::vivi_cards::free_choices(g, p, c, zone, ctx)?
+        && !crate::ai::guards::kills_caster(g, p, c, |h| cast_card(h, p, c, zone, ctx.clone())))
+}
+
 /// p casts card c (already paid for) from zone ('hand', 'gy', 'cmd', 'escape', 'mgy', 'lib'). It goes on the stack;
 /// true if it resolved. Python's `cast_card`.
 pub fn cast_card(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> Res<bool> {
     // a spell cast by a card's effect with its questions unanswered (modes, targets ...): they are answered now
     let mut ctx = ctx;
-    if zone != "copy" && !crate::impls::vivi_cards::free_choices(g, p, c, zone, &mut ctx)? {
+    if zone != "copy" && !will_cast(g, p, c, zone, &mut ctx)? {
         // not cast. A card its caller already took out of its zone stays exiled.
         let pl = g.player_mut(ctx.owner.unwrap_or(p));
         if !matches!(zone, "hand" | "gy" | "mgy" | "escape" | "cmd") {
@@ -1191,8 +1199,19 @@ pub fn flashback_grant(g: &mut Game, p: PlayerId) -> Res {
     };
     let d = g.db.get(x);
     let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, x, d.generic, &d.pips);
+    let mut ctx = Ctx::default();
+    let paid = |h: &mut Game| {
+        pay_spell(h, p, x, gn, &pips, false)?;
+        cast_card(h, p, x, "gy", Ctx::default())
+    };
+    // nothing is paid for a card that is then not cast
+    if !crate::impls::vivi_cards::free_choices(g, p, x, "gy", &mut ctx)?
+        || crate::ai::guards::kills_caster(g, p, x, paid)
+    {
+        return Ok(());
+    }
     pay_spell(g, p, x, gn, &pips, false)?;
-    cast_card(g, p, x, "gy", Ctx::default())?;
+    cast_card(g, p, x, "gy", ctx)?;
     Ok(())
 }
 

@@ -44,6 +44,9 @@ fn face(g: &mut Game, p: PlayerId, c: CardId, q: crate::ids::PlayerId, kick: u32
         let r = d.tags.str(Tag::Rem).unwrap_or("dmg0");
         ctx.rem_kind = Some(intern(&format!("dmg{}", r[3..].parse::<i32>().unwrap_or(0) + 2)));
     }
+    if crate::ai::guards::kills_caster(g, p, c, |h| face(h, p, c, q, kick)) {
+        return Ok(false);
+    }
     pay_spell(g, p, c, gn, &pips, false)?;
     cast_card(g, p, c, "hand", ctx)?;
     Ok(true)
