@@ -322,8 +322,8 @@ toughness-lowering removal:
 code/scripts/cardgen find --role removal:shrink --ident B
 ```
 
-TO FILL (coordinator): which of the new roles and sub-tags the rules assign (as of commit `704bda4b5`: of the sub-tags
-only `removal:shrink`; `theft`, `wheel`, `cheat`, `untap` and `goad` have no rule yet).
+The rules assign every new role and all five sub-tags. A sub-tag needs its own evidence, so a card can lack one it
+should have (Manacles of Decay has `removal` without `removal:shrink`).
 
 **The new roles and sub-tags** (JD approved the table 2026-12-22):
 
@@ -355,9 +355,18 @@ too) are the coordinator's readings, open to JD's veto.
 - Untapping lands is `untap`; whether such a card also has `ramp` is left to the existing rules.
 
 **Measured** on the 32-role taxonomy:
-- TO FILL (coordinator): tuning and regression gold scores.
-- TO FILL (coordinator): blind-label precision and recall of the new roles and sub-tags.
-- TO FILL (coordinator): cards per new role and sub-tag, and the catalog date.
+- Tuning gold (`roles_gold.toml`, 207 cards): 253 role assignments right, 0 wrong, 0 missed. Regression gold (932 cards):
+  1,185 right, 59 wrong, 49 missed (precision 0.953, recall 0.960); nearly all of these are in roles this round did not add.
+- The 244 new regression cards were labelled from Oracle text before any rule existed. The first rule drafts, whose writers
+  never saw the labels, missed 3 of the labelled new-role assignments and gave no wrong one. The final rules were fixed
+  against the labels (0 wrong, 0 missed for the seven new roles), so that score is not blind. Clear cards are
+  over-represented in the labels.
+- An independent review then read 20 to 95 random cards per new role or sub-tag: one doubtful `mill`, two wrong
+  `removal:shrink` of 40, no other wrong tag. It also found 46 cards with missed or wrong tags by searching for unusual
+  wordings; those are fixed and tested (`tests/adv_roles_nr2.rs`). Other rare wordings may still be missed.
+- Cards per role on the 2026-12-11 catalog (35,014 cards): `theft` 347, `mill` 634, `graveyard-fill` 266, `wheel` 132,
+  `cheat` 447, `untap` 358, `goad` 155. Sub-tags: `removal:shrink` 434, `theft:temporary` 131, `counters:minus` 86,
+  `mill:self` 534, `mill:opponent` 314. 2,478 cards changed roles, `self-mill` renames included.
 
 ## Roles: the rule stage (phase 3)
 
