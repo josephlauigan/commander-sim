@@ -1071,7 +1071,11 @@ fn guard_regex_hazards_a_backtracking_guard_fails_closed_and_never_hangs_or_pani
     // `fancy_regex` reports a backtrack limit as an error; the stage treats an erroring guard as a failed guard.
     let e = Env::new();
     let hazard = "'(?i)^(?=.)(?:a|aa)+b'";
-    let toml = TAXONOMY.replacen("guard = '(?i)counter|exile.*spells?'", &format!("guard = {hazard}"), 1);
+    let toml = TAXONOMY.replacen(
+        r"guard = '(?i)counter|exile.*spells?|spells?\b.*puts it on'",
+        &format!("guard = {hazard}"),
+        1,
+    );
     assert_ne!(toml, TAXONOMY);
     std::fs::write(e.dir().join("roles.toml"), &toml).unwrap();
     let tax = Taxonomy::parse(&toml).unwrap();
@@ -3382,7 +3386,7 @@ fn real_catalog_pipeline_with_2000_cards_of_pseudo_random_valid_answers_keeps_ev
     let tax = Taxonomy::parse(&test_taxonomy()).unwrap();
     let index = Index::load(&e.dir().join("oracle.json")).unwrap();
     let ovr_text = roles::read_overrides(&e.dir().join("oracle.json")).unwrap();
-    let rules = roles::generate(&index, "").unwrap();
+    let rules = roles::generate(&index, &ovr_text).unwrap();
     let ovr = roles::overrides(&index, &ovr_text).unwrap();
     // a sample: 1,500 routed cards, 500 rules-final cards (the shadow audit) and every tuning gold card
     let ok = |c: &&knowledge::Card| {
@@ -3526,7 +3530,7 @@ fn real_catalog_empty_cache_merge_is_the_rule_table_and_no_routed_card_with_role
     let e = RealEnv::new();
     let index = Index::load(&e.dir().join("oracle.json")).unwrap();
     let ovr_text = roles::read_overrides(&e.dir().join("oracle.json")).unwrap();
-    let rules = roles::generate(&index, "").unwrap();
+    let rules = roles::generate(&index, &ovr_text).unwrap();
     let ovr = roles::overrides(&index, &ovr_text).unwrap();
     e.cmd(&["--merge"]).unwrap();
     let merged = roles::load(&e.dir().join("roles.json")).unwrap();

@@ -571,7 +571,7 @@ fn taxonomy_and_model_changes_invalidate_the_cache_but_guards_overrides_and_rule
     assert_eq!(fake.chats(), 1);
     // a guard, keep_rule or overrides edit changes no prompt text, no model and no key: still warm
     let toml = std::fs::read_to_string(e.dir().join("roles.toml")).unwrap();
-    let tweaked = toml.replacen("guard = '(?i)counter|exile.*spells?'", "guard = '(?i)counter|exile.*spells?|x'", 1);
+    let tweaked = toml.replacen("guard = '(?i)counter|exile.*spells?|", "guard = '(?i)counter|exile.*spells?|x|", 1);
     assert_ne!(toml, tweaked);
     let tweaked =
         tweaked.replacen("guard = '(?i)discard'\nkeep_rule = true", "guard = '(?i)discard'\nkeep_rule = false", 1);

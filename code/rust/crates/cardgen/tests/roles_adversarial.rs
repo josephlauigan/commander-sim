@@ -936,7 +936,11 @@ fn real_index_fresh() -> Index {
 }
 fn real_map() -> &'static roles::RoleMap {
     static M: OnceLock<roles::RoleMap> = OnceLock::new();
-    M.get_or_init(|| roles::generate(real_index(), "").unwrap())
+    // with the hand overrides: the index is stamped with them, so a table without them does not attach
+    M.get_or_init(|| roles::generate(real_index(), &real_overrides()).unwrap())
+}
+fn real_overrides() -> String {
+    std::fs::read_to_string(repo_root().join("data/knowledge/roles_overrides.toml")).unwrap()
 }
 
 #[test]
@@ -984,10 +988,10 @@ fn real_catalog_generation_is_independent_of_catalog_order() {
     std::fs::write(&p, serde_json::to_vec(&doc).unwrap()).unwrap();
     let shuffled = Index::load(&p).unwrap();
     let a = roles::bytes(real_map()).unwrap();
-    let b = roles::bytes(&roles::generate(&shuffled, "").unwrap()).unwrap();
+    let b = roles::bytes(&roles::generate(&shuffled, &real_overrides()).unwrap()).unwrap();
     assert!(a == b, "role table depends on catalog order");
     // and a second pass over the same index is identical
-    assert!(a == roles::bytes(&roles::generate(real_index(), "").unwrap()).unwrap());
+    assert!(a == roles::bytes(&roles::generate(real_index(), &real_overrides()).unwrap()).unwrap());
 }
 
 #[test]
@@ -1015,7 +1019,8 @@ fn real_catalog_evidence_never_comes_from_land_backs_prepare_bodies_or_ultimates
                 bad.push(format!("{}: {role} cites an MDFC land back", c.raw.name));
             }
         }
-        for (role, e) in &a.evidence {
+        // a hand patch cites no line
+        for (role, e) in a.evidence.iter().filter(|(_, e)| e.source == roles::Source::Rule) {
             let (face, line) = lines[e.line.unwrap()];
             let loyalty = face
                 .and_then(|i| c.raw.card_faces.as_ref()?.get(i)?.loyalty.as_deref())

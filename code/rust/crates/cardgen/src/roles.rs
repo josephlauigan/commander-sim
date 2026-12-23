@@ -1364,6 +1364,7 @@ pub const RULES: &[Rule] = &[
         id: "counters",
     },
     Rule { role: "counters", pattern: COUNTER_DOUBLE, negative: r"", id: "counter-double" },
+    Rule { role: "counters", pattern: r"\bexplores\b", negative: r"", id: "explore" },
     Rule {
         role: "extra-phase",
         pattern: r"(?:extra|additional) (?:turn|combat|beginning phase)",
@@ -2325,6 +2326,7 @@ pub const RULE_WORDS: &[(&[&str], &[&str])] = &[
         &["onto the battlefield"],
     ),
     (&["discover"], &["discover"]),
+    (&["explore"], &["explores"]),
     (&["turn-cast-lock", "turn-attack-lock"], &["this turn", "until end of turn"]),
     (&["mill", "mill-double"], &["mill"]),
     (&["mill-dredge"], &["dredge"]),
@@ -3346,6 +3348,12 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
         "counters" => {
             if r.id == "counter-double" {
                 return true;
+            }
+            // Explore puts a +1/+1 counter or a land in hand: counters when it repeats, not once as a creature enters.
+            if r.id == "explore" {
+                return !spell
+                    && !self_sac
+                    && (repeat || full.contains("would explore") && s.contains("explores again"));
             }
             if r.id == "minus-put" {
                 return true;
