@@ -1349,3 +1349,50 @@ fn enters_scry_surveil_and_life_lands() {
     stack::settle_stack(&mut g).unwrap();
     assert_eq!(g.player(P).life, life + 1);
 }
+
+// ================================================================== found while judging the witnesses and the check
+/// not among the 177: planeswalkers in three decks whose loyalty abilities are all compiled and never listed for a person
+#[test]
+#[ignore = "card-text: three planeswalkers offer a person no loyalty ability, open"]
+fn a_person_may_use_every_planeswalker() {
+    let mut bad = vec![];
+    for name in ["Elspeth Tirel", "Elspeth, Storm Slayer", "Sarkhan, Dragonsoul"] {
+        let mut g = game();
+        let m = perm(&mut g, P, name);
+        g.perm_mut(m).loyalty = Some(9);
+        person(&mut g, P, "");
+        if labels(&mut g, P, m).is_empty() {
+            bad.push(name);
+        }
+    }
+    assert_eq!(bad, Vec::<&str>::new(), "their controller can activate nothing");
+}
+
+/// not among the 177, and silent in the unread-text check: the compiled keyword keeps no "nontoken"
+#[test]
+#[ignore = "card-text: Always Watching gives tokens vigilance, open"]
+fn always_watching_gives_tokens_no_vigilance() {
+    says("Always Watching", "Nontoken creatures you control get +1/+1 and have vigilance");
+    let mut g = game();
+    perm(&mut g, P, "Always Watching");
+    let (t, c) = (token(&mut g, P, 2), perm(&mut g, P, "Llanowar Elves"));
+    assert!(sim_core::engine::combat::kw(&g, c, "vigilance"), "a card has it");
+    assert_eq!(sim_core::engine::values::epow(&g, t), 2, "no +1/+1 for a token");
+    assert!(!sim_core::engine::combat::kw(&g, t, "vigilance"), "a token has no vigilance from it");
+}
+
+/// not among the 177, and silent in the unread-text check: the token's colour and type are gone
+#[test]
+#[ignore = "card-text: Beast Within's token is not a green Beast, open"]
+fn beast_within_makes_a_green_beast() {
+    says("Beast Within", "creates a 3/3 green Beast creature token");
+    let mut g = game();
+    let m = perm(&mut g, Q, "Sol Ring");
+    lands(&mut g, P, "Forest", 3, false);
+    let c = hand(&mut g, P, &["Beast Within"])[0];
+    assert!(brain::cast_removal(&mut g, P, c, &[m], 0, None).unwrap());
+    stack::settle_stack(&mut g).unwrap();
+    let t = g.player(Q).perms.iter().copied().find(|&x| g.perm(x).token).expect("a token");
+    assert!(g.perm(t).ttypes.contains(&"beast"), "a Beast: {:?}", g.perm(t).ttypes);
+    assert_eq!(sim_core::engine::values::colors_of(&g, t), Colors::from_letters("G"));
+}
