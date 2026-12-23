@@ -712,3 +712,48 @@ fn a_person_uses_siren_stormtamers_ability() {
     assert!(cast_by_p1(&mut g, it).countered);
     assert!(!has_perm(&g, P0, "Siren Stormtamer"));
 }
+
+#[test]
+fn a_person_chooses_which_island_daze_returns() {
+    let mut g = table(&["tymna_esior", "seph"]);
+    g.active = Some(P1);
+    lands(&mut g, P0, "Island", 1, false);
+    lands(&mut g, P0, "Watery Grave", 1, false);
+    hand(&mut g, P0, &["Daze"]);
+    seat(&mut g, P0, respond_with(vec![by_text("Watery Grave")]));
+    let it = item_of(&mut g, P1, "Demonic Tutor", Ctx::default());
+    cast_by_p1(&mut g, it);
+    let names: Vec<&str> = g.player(P0).hand.iter().map(|&c| &*g.db.get(c).name).collect();
+    assert_eq!(names, vec!["Watery Grave"]);
+}
+
+#[test]
+fn a_person_chooses_what_disrupting_shoal_pitches() {
+    let mut g = table(&["tymna_esior", "seph"]);
+    g.active = Some(P1);
+    hand(&mut g, P0, &["Disrupting Shoal", "Counterspell", "Mana Drain"]);
+    seat(&mut g, P0, respond_with(vec![by_text("Mana Drain")]));
+    let it = item_of(&mut g, P1, "Demonic Tutor", Ctx::default()); // mana value 2
+    assert!(cast_by_p1(&mut g, it).countered);
+    let names: Vec<&str> = g.player(P0).hand.iter().map(|&c| &*g.db.get(c).name).collect();
+    assert_eq!(names, vec!["Counterspell"]);
+}
+
+#[test]
+fn a_person_may_decline_the_spell_tibalts_trickery_finds() {
+    for cast in [true, false] {
+        let mut g = table(&["tymna_esior", "seph"]);
+        let spell = take(&mut g, P0, "Demonic Tutor");
+        // (one to three cards are milled first)
+        let found: Vec<_> = (0..4).map(|_| take(&mut g, P0, "Island")).collect();
+        let hit = take(&mut g, P0, "Grave Titan");
+        let lib = &mut g.player_mut(P0).library;
+        lib.clear();
+        lib.push(hit);
+        lib.extend(found);
+        seat(&mut g, P0, vec![by_text(if cast { "yes" } else { "no" })]);
+        let got = sim_core::impls::t6_counters::tibalt_after(&mut g, P1, P0, spell).unwrap();
+        assert_eq!(got, cast.then_some(hit), "cast: {cast}");
+        assert_eq!(has_perm(&g, P0, "Grave Titan"), cast);
+    }
+}
