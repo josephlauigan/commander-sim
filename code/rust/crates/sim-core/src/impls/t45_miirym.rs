@@ -426,6 +426,22 @@ pub fn chunks_kill(lives: &mut [i32], chunks: usize, n: i32) -> usize {
 /// the opponents the Dragons' 13-damage hits (one target each) kill, each aimed as `wrathful_deal` aims it
 fn act_takes(g: &Game, p: PlayerId) -> Takes {
     let hits = wrathful_wipe(g, 13).into_iter().filter(|x| x.0 == p).count();
+    // the triggers resolve after the wipe's creatures have died: a Platinum Angel or a Shalai of an opponent is gone by
+    // then, and protects nobody (the dead are taken out of a copy of the board)
+    let mut c = g.clone();
+    c.log = None;
+    let dies: Vec<PermId> = c
+        .players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| q.perms.iter().copied())
+        .filter(|&m| g.is_creature(m) && !indestructible(g, m) && !repl::no_damage(g, m) && etgh(g, m) <= 13)
+        .collect();
+    for m in dies {
+        c.perm_mut(m).phased = true;
+    }
+    c.bf_ver += 1;
+    let g = &c;
     let mut left: Vec<(PlayerId, i32)> = check::pinged(g, p).who.iter().map(|&q| (q, g.player(q).life)).collect();
     let mut dead = vec![];
     for _ in 0..hits {
