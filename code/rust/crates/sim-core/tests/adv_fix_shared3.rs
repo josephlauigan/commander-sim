@@ -1072,6 +1072,22 @@ fn a_drain_loop_that_stops_takes_the_other_two() {
     }
 }
 
+/// the Bond line's partial kill, where the loop stops by itself: it takes the two it says, is worth less than a win,
+/// and leaves nothing behind
+#[test]
+fn a_partial_drain_is_worth_less_than_a_win() {
+    for stop in ["Shalai, Voice of Plenty", "Solitary Confinement"] {
+        let (mut g, part) = board("bond");
+        perm(&mut g, Q, stop);
+        assert_eq!(show(&g, part), "23", "{stop}");
+        assert!(option(&mut g, "combo:").is_some_and(|u| u <= 12.0), "{stop}");
+        go(&mut g, part);
+        assert_eq!(alive(&g), [true, false, false], "{stop}");
+        assert!(g.player(P).alive && !g.over && g.player(P).life > 0, "{stop}");
+        assert!(g.trig_queue.is_empty() && g.resolving == 0 && g.cur_batch.is_none() && g.batch_left.is_empty());
+    }
+}
+
 /// every partial kill takes who it says, leaves P alive with a clean game, and is worth less than a win
 #[test]
 fn partial_kills_take_who_they_say() {
@@ -1184,10 +1200,18 @@ fn the_look_ahead_leaves_the_game_alone() {
 /// the AI's options and their look-ahead ask no person at the table anything; a person is taken out like anybody else
 #[test]
 fn people_are_not_asked_by_the_look_ahead_and_lose_like_the_ai() {
-    // ("blight" for the drain loop: it can be broken with a sacrifice, so it kills the two and ends)
-    for name in ["blight", "gravecrawler", "witness", "dualcaster", "rings"] {
+    // (the Bond loop is mandatory: with a Platinum Angel it never ends, so there Q is behind Shalai's hexproof, and it
+    // stops by itself once the other two are dead)
+    for (name, stop) in [
+        ("blight", "Platinum Angel"),
+        ("bond", "Shalai, Voice of Plenty"),
+        ("gravecrawler", "Platinum Angel"),
+        ("witness", "Platinum Angel"),
+        ("dualcaster", "Platinum Angel"),
+        ("rings", "Platinum Angel"),
+    ] {
         let (mut g, part) = board(name);
-        perm(&mut g, Q, "Platinum Angel");
+        perm(&mut g, Q, stop);
         for q in [Q, R] {
             let h = ScriptHuman::from_fn(|r| panic!("asked: {}", r.prompt));
             g.humans.add(q, Arc::new(h));

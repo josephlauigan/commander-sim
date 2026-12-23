@@ -99,7 +99,11 @@ fn a_ballista_or_a_launcher_urza_finds_free_is_no_finisher() {
     // X = 0, and no haste for {T}
     assert_eq!(show(&urza(&["Walking Ballista"]), MONOLITH), "-");
     assert_eq!(show(&urza(&["Rocket Launcher"]), MONOLITH), "-");
-    assert_eq!(show(&urza(&["Staff of Domination", "Walking Ballista"]), MONOLITH), "-", "in any order or not at all");
+    // the {5} shuffles each time: the Staff found first draws the Ballista, which is cast for real; the Ballista found
+    // first is cast for X = 0. Offered at that half
+    let g = urza(&["Staff of Domination", "Walking Ballista"]);
+    let takes = combos::all()[idx(MONOLITH)].takes.unwrap()(&g, P);
+    assert_eq!(takes.chance, Some(0.5));
     assert_eq!(show(&urza(&["Thassa's Oracle"]), MONOLITH), "W");
 }
 
@@ -191,8 +195,9 @@ fn a_draw_loop_needs_a_finisher_and_the_draws() {
     for _ in 0..3 {
         token(&mut g, P, 1);
     }
-    // (six creatures, +6/+6; the Drake is sick: Chulane 8, three tokens 7 each and Craterhoof 11 are 40, one player)
-    assert_eq!(show(&g, LINE), "1");
+    // (the last Drake's trigger returns a creature, so five stay, +5/+5: Chulane 7, three tokens 6 each and Craterhoof
+    // 10 are 35, which takes nobody from 40)
+    assert_eq!(show(&g, LINE), "-");
     for q in [Q, R, S] {
         g.player_mut(q).life = 6;
     }

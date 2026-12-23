@@ -3,11 +3,12 @@
 //! drain's targets (D13), a drawn game (D14) and Containment Priest (D20).
 
 use sim_core::control::Answer;
-use sim_core::engine::{combat, life, stack, zones};
+use sim_core::engine::{cast, combat, life, stack, zones};
+use sim_core::impls::{combos, urza_loop};
 use sim_core::human::script::ScriptHuman;
-use sim_core::ids::{PermId, PlayerId};
+use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::settings::Profile;
-use sim_core::state::{Game, Step};
+use sim_core::state::{Ctx, Game, Step};
 use sim_core::testkit::*;
 use std::sync::{Arc, Mutex};
 
@@ -318,4 +319,562 @@ fn five_attackers_kill_two_of_three_opponents_past_one_wall_each() {
     }
     settle(&mut g);
     assert_eq!([Q, r, s].map(|q| g.player(q).alive), [false, false, true], "{:?}", g.log);
+}
+
+// ------------------------------------------------------------------ Urza's random loop (the two boards lost in the
+// fourth review: Rings of Brighthearth + Basalt Monolith + Urza with no certain finisher)
+
+const MONOLITH: &str = "Power Artifact / Rings of Brighthearth + Monolith";
+
+/// P with Urza, the Monolith, the Rings and three Islands; `library` in place of the deck's, or the deck's own without
+/// the pieces
+fn urza_board(key: &str, seed: u64, library: Option<&[&str]>) -> Game {
+    let mut g = table_with(&[key, KR, KRENKO, "edgar-markov-mardu-vampires"], seed, 40);
+    let mut s = (*g.settings).clone();
+    s.profile = Profile::Loose;
+    g.settings = Arc::new(s);
+    g.active = Some(P);
+    g.step = Step::Main1;
+    let pieces = ["Urza, Lord High Artificer", "Basalt Monolith", "Rings of Brighthearth"];
+    for q in 0..4 {
+        g.player_mut(PlayerId(q)).hand.clear();
+    }
+    // (first: the testkit takes a land it puts out from the library)
+    lands(&mut g, P, "Island", 3, false);
+    match library {
+        Some(names) => {
+            let v: Vec<_> = names.iter().map(|n| card(&g, n)).collect();
+            g.player_mut(P).library = v;
+        }
+        None => {
+            let gone: Vec<_> = pieces.iter().map(|n| card(&g, n)).collect();
+            g.player_mut(P).library.retain(|c| !gone.contains(c));
+        }
+    }
+    for n in pieces {
+        let m = perm(&mut g, P, n);
+        g.perm_mut(m).sick = false;
+    }
+    g
+}
+
+fn odds(g: &Game) -> f64 {
+    urza_loop::chance(g, P, &[]).unwrap_or(0.0)
+}
+
+/// the offered odds and the share of `n` seeds in which the line, carried out, wins; `blue`: all but that many Islands
+/// are tapped
+fn played_out_with(key: &str, library: Option<&[&str]>, blue: usize, n: u64) -> (f64, f64) {
+    let i = combos::combo_index(MONOLITH).unwrap();
+    let board = |seed| {
+        let mut g = urza_board(key, seed, library);
+        for l in g.player(P).lands.clone().into_iter().skip(blue) {
+            g.perm_mut(l).tapped = true;
+        }
+        g
+    };
+    let offered = odds(&board(1));
+    let mut wins = 0;
+    for seed in 0..n {
+        let mut g = board(seed);
+        combos::attempt(&mut g, P, i as i64).unwrap();
+        settle(&mut g);
+        wins += u64::from((1..4).all(|q| !g.player(PlayerId(q)).alive));
+        assert!(g.player(P).alive, "seed {seed}: the loop never costs p the game");
+    }
+    (offered, wins as f64 / n as f64)
+}
+
+fn played_out(key: &str, library: Option<&[&str]>, n: u64) -> (f64, f64) {
+    played_out_with(key, library, 3, n)
+}
+
+/// four standard deviations of the share of `n` seeds, and a little for a small n
+fn close(offered: f64, won: f64, n: u64) -> bool {
+    (offered - won).abs() <= 4.0 * (offered * (1.0 - offered) / n as f64).sqrt() + 0.005
+}
+
+#[test]
+fn urzas_odds_are_those_of_the_cards_left() {
+    let lib = |names: &[&str]| odds(&urza_board("jin_gitaxias", 1, Some(names)));
+    let near = |a: f64, b: f64| assert!((a - b).abs() < 1e-9, "{a} != {b}");
+    let (b, i) = ("Walking Ballista", "Island");
+    // one fetcher and the Ballista: whichever comes first
+    near(lib(&[b, "Staff of Domination", i, i, i]), 0.5);
+    near(lib(&[b, "Staff of Domination", "Fabricate", i, i, i]), 2.0 / 3.0);
+    // The One Ring draws one of what is left
+    near(lib(&[b, "The One Ring", i]), 1.0 / 3.0);
+    // Mystic Forge: the new top card is seen after each activation
+    near(lib(&[b, "Mystic Forge", i, i]), 3.0 / 8.0);
+    // nothing that gets at the Ballista
+    near(lib(&[b, i, i, i]), 0.0);
+    // Reshape and Whir cast free have X = 0; a Ballista exiled has none either
+    near(lib(&[b, "Reshape", "Whir of Invention", i]), 0.0);
+    near(lib(&["Staff of Domination", i, i]), 0.0);
+}
+
+#[test]
+fn urzas_loop_wins_as_often_as_its_odds() {
+    let (b, i, ring) = ("Walking Ballista", "Island", "The One Ring");
+    let (br, tc, tm, po) = ("Brainstorm", "Thoughtcast", "Thought Monitor", "Ponder");
+    let (top, forge, sol) = ("Sensei's Divining Top", "Mystic Forge", "Sol Ring");
+    // (the cards, and the untapped Islands)
+    let boards: [(&[&str], usize); 14] = [
+        (&[b, "Staff of Domination", i, i, i], 3),
+        (&[b, ring, i], 3),
+        (&[b, forge, i, i], 3),
+        (&[b, "Fabricate", "Trinket Mage", sol, "Mind Stone", i, i], 3),
+        (&[b, forge, top, sol, "Mind Stone", "Counterspell", i, i, i], 3),
+        (&[b, tm, tc, br, po, sol, i, i, i, i, i, i], 3),
+        (&[b, "Tezzeret, Cruel Captain", "Tezzeret the Seeker", "Inventors' Fair", i, i, i, i], 3),
+        (&[b, "Endless Atlas", "War Room", top, sol, i, i, i, i, i], 3),
+        // a Brainstorm with a Ponder to give back, or nothing spare
+        (&[b, br, po, i, i, i, i, i, i], 3),
+        (&[b, br, tc, tm, top, ring], 3),
+        // blue mana short
+        (&[b, tm, tc, br, po, ring, i, i, i, i, i, i], 1),
+        (&[b, br, tc, tm, po, ring, top, forge, sol, "Counterspell", i, i, i, i], 2),
+        (&[b, br, tc, tm, po, i, i, i, i, i], 0),
+        (&[b, br, tc, tm, ring, "Endless Atlas", "War Room", "Fabricate", sol, "Counterspell", i, i, i, i, i, i, i], 1),
+    ];
+    for (n, (lib, blue)) in boards.iter().enumerate() {
+        let (offered, won) = played_out_with("jin_gitaxias", Some(lib), *blue, 2000);
+        eprintln!("board {n}: offered {offered:.4}, won {won:.4}");
+        assert!(close(offered, won, 2000), "board {n} {lib:?}: offered {offered:.4}, won {won:.4}");
+    }
+}
+
+/// the two boards of the review, with the decks' own libraries
+#[test]
+fn urzas_two_lost_wins_are_offered_and_played_out() {
+    for key in ["jin_gitaxias", "urza-mono-blue-artifacts"] {
+        let i = combos::combo_index(MONOLITH).unwrap();
+        let g = urza_board(key, 1, None);
+        assert!(combos::ready_to_go(&g, P, i), "{key}: offered");
+        let t = combos::all()[i].takes.unwrap()(&g, P);
+        assert!(t.full(&g, P), "{key}: takes everyone");
+        assert!(t.chance.is_some_and(|c| c > 0.5 && c < 1.0), "{key}: {:?}", t.chance);
+        let (offered, won) = played_out(key, None, 1500);
+        eprintln!("{key}: offered {offered:.4}, won {won:.4}");
+        assert!(close(offered, won, 1500), "{key}: offered {offered:.4}, won {won:.4}");
+    }
+}
+
+// ------------------------------------------------------------------ "takes" against real play-outs (D5, D6)
+
+/// a small generator for the random boards
+struct Dice(u64);
+
+impl Dice {
+    fn roll(&mut self, n: u64) -> u64 {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        self.0 % n
+    }
+}
+
+/// P's creatures that can attack in `g`
+fn can_attack(g: &Game) -> Vec<PermId> {
+    g.player(P)
+        .perms
+        .iter()
+        .copied()
+        .filter(|&m| {
+            let x = g.perm(m);
+            g.is_creature(m)
+                && !x.tapped
+                && (!x.noatk || sim_core::engine::values::epow(g, m) >= 3)
+                && !sim_core::dsl::has_kw(g, m, "defender")
+                && (!x.sick || combat::has_haste(g, m))
+        })
+        .collect()
+}
+
+/// q dies to these attackers whatever it blocks with, each block assignment played by the engine's combat
+fn dies(g: &Game, q: PlayerId, atk: &[PermId]) -> bool {
+    let blockers: Vec<PermId> = g
+        .player(q)
+        .perms
+        .iter()
+        .copied()
+        .filter(|&m| g.is_creature(m) && !g.perm(m).tapped)
+        .collect();
+    let choices = atk.len() + 1;
+    (0..choices.pow(blockers.len() as u32)).all(|code| {
+        let mut left = code;
+        let mut blocks = vec![];
+        for &b in &blockers {
+            let k = left % choices;
+            left /= choices;
+            if k > 0 {
+                if !combat::can_block(g, b, atk[k - 1]) {
+                    return true; // (no legal block: the same as one of the others)
+                }
+                blocks.push((atk[k - 1], b));
+            }
+        }
+        let mut h = g.clone();
+        h.log = None;
+        h.step = Step::Combat;
+        h.in_combat = atk.to_vec();
+        h.atk_targets = atk.iter().map(|&a| (a, q)).collect();
+        combat::resolve_blocks(&mut h, P, atk.to_vec(), q, blocks, &mut 0).unwrap();
+        settle(&mut h);
+        !h.player(q).alive
+    })
+}
+
+/// whether one split of the attackers kills all of `claim`, and the most opponents one split kills
+fn best_attack(g: &Game, claim: &[PlayerId]) -> (bool, usize) {
+    let opps = [Q, PlayerId(2), PlayerId(3)];
+    let atk = can_attack(g);
+    let n = atk.len();
+    let kills: Vec<Vec<bool>> = opps
+        .iter()
+        .map(|&q| {
+            (0..1usize << n)
+                .map(|mask| {
+                    let v: Vec<PermId> = (0..n).filter(|i| mask & 1 << i != 0).map(|i| atk[i]).collect();
+                    !v.is_empty() && dies(g, q, &v)
+                })
+                .collect()
+        })
+        .collect();
+    let (mut claimed, mut most) = (claim.is_empty(), 0);
+    for code in 0..4usize.pow(n as u32) {
+        let mut left = code;
+        let mut mask = [0usize; 3];
+        for i in 0..n {
+            if left % 4 > 0 {
+                mask[left % 4 - 1] |= 1 << i;
+            }
+            left /= 4;
+        }
+        let dead: Vec<PlayerId> = (0..3).filter(|&k| kills[k][mask[k]]).map(|k| opps[k]).collect();
+        most = most.max(dead.len());
+        claimed |= claim.iter().all(|q| dead.contains(q));
+    }
+    (claimed, most)
+}
+
+/// a random Aluren board: Chulane and a few creatures, a finisher and a few creature cards in the library, opponents
+/// with random life and blockers
+fn aluren_board(seed: u64) -> (Game, &'static str) {
+    let mut d = Dice(seed.wrapping_mul(0x9E37_79B9) | 1);
+    let mut g = seats(&["chulane-bant-value-combo", KR, KRENKO, "edgar-markov-mardu-vampires"]);
+    for n in ["Aluren", "Chulane, Teller of Tales"] {
+        let m = perm(&mut g, P, n);
+        g.perm_mut(m).sick = false;
+    }
+    for _ in 0..d.roll(3) {
+        let (pow, tgh) = (d.roll(7) as i32, 1 + d.roll(5) as i32);
+        let m = body(&mut g, P, pow, tgh);
+        g.perm_mut(m).sick = d.roll(4) == 0;
+        g.perm_mut(m).tapped = d.roll(5) == 0;
+        g.perm_mut(m).fly = d.roll(8) == 0;
+    }
+    lands(&mut g, P, "Forest", 12, false);
+    hand(&mut g, P, &["Shrieking Drake"]);
+    let finisher = if d.roll(2) == 0 { "Craterhoof Behemoth" } else { "Finale of Devastation" };
+    let mut lib = vec![card(&g, "Wastes"); 10];
+    lib.push(card(&g, finisher));
+    for n in ["Llanowar Elves", "Coiling Oracle"] {
+        if d.roll(2) == 0 {
+            lib.push(card(&g, n));
+        }
+    }
+    g.player_mut(P).library = lib;
+    for q in [Q, PlayerId(2), PlayerId(3)] {
+        let top = if d.roll(3) == 0 { 60 } else { 25 };
+        g.player_mut(q).life = 1 + d.roll(top) as i32;
+        for _ in 0..d.roll(4) {
+            let tgh = match d.roll(8) {
+                0 => 300,
+                k => k as i32 * 2,
+            };
+            let m = body(&mut g, q, d.roll(9) as i32, tgh);
+            match d.roll(6) {
+                0 => g.perm_mut(m).eot_kw.push("lifelink"),
+                1 => g.perm_mut(m).eot_kw.push("first strike"),
+                2 => g.perm_mut(m).dt = true,
+                _ => {}
+            }
+            g.perm_mut(m).tapped = d.roll(6) == 0;
+        }
+    }
+    (g, finisher)
+}
+
+/// the loop's finish carried out: every creature card Aluren casts enters, then the finisher
+fn play_finish(g: &Game, finisher: &str) -> Game {
+    let mut h = g.clone();
+    let cheap: Vec<CardId> = h
+        .player(P)
+        .library
+        .iter()
+        .chain(&h.player(P).hand)
+        .copied()
+        .filter(|&c| h.db.get(c).creature && h.db.get(c).cmc <= 3)
+        .collect();
+    // (the bouncers first: what they return is cast again after them)
+    let mut cheap = cheap;
+    cheap.sort_by_key(|&c| &*h.db.get(c).name != "Shrieking Drake");
+    let others = cheap.iter().any(|&c| &*h.db.get(c).name != "Shrieking Drake");
+    cheap.retain(|&c| others && &*h.db.get(c).name != "Shrieking Drake" || !others);
+    if others {
+        // a bouncer stays out when another free creature is cast after it: its trigger returns that one, cast again
+        let drake = card(&h, "Shrieking Drake");
+        h.player_mut(P).hand.retain(|&x| x != drake);
+        let m = body(&mut h, P, 1, 1);
+        h.perm_mut(m).fly = true;
+        h.perm_mut(m).sick = true;
+    }
+    for c in cheap {
+        let pl = h.player_mut(P);
+        pl.library.retain(|&x| x != c);
+        pl.hand.retain(|&x| x != c);
+        zones::enter(&mut h, P, c, zones::Enter::default()).unwrap();
+        settle(&mut h);
+    }
+    let c = card(&h, finisher);
+    h.player_mut(P).library.retain(|&x| x != c);
+    if finisher == "Finale of Devastation" {
+        h.player_mut(P).hand.push(c);
+        h.last_x = 10;
+        cast::cast_card(&mut h, P, c, "hand", Ctx { x: 10, ..Ctx::default() }).unwrap();
+    } else {
+        zones::enter(&mut h, P, c, zones::Enter::default()).unwrap();
+    }
+    settle(&mut h);
+    h
+}
+
+/// D5, D6: what a draw loop's finish says it takes, against every split of the attack and every block, on 400 random
+/// boards. Never more than a real attack can do.
+#[test]
+fn a_draw_finishs_takes_hold_up_in_play() {
+    let line = combos::combo_index("Aluren + Chulane").unwrap();
+    let (mut wrong_yes, mut wrong_no, mut boards, mut claims) = (vec![], vec![], 0, 0);
+    for seed in 0..400 {
+        let (g, finisher) = aluren_board(seed);
+        let claim = if combos::ready_to_go(&g, P, line) { combos::all()[line].takes.unwrap()(&g, P).who } else { vec![] };
+        let h = play_finish(&g, finisher);
+        let (claimed, most) = best_attack(&h, &claim);
+        boards += 1;
+        claims += usize::from(!claim.is_empty());
+        if !claimed {
+            wrong_yes.push((seed, finisher, claim.clone(), most));
+        }
+        if most > claim.len() {
+            wrong_no.push((seed, finisher, claim.len(), most));
+        }
+    }
+    eprintln!("draw finish: {boards} boards, {claims} claims, wrong yes {}, wrong no {}", wrong_yes.len(), wrong_no.len());
+    eprintln!("wrong yes: {:?}", &wrong_yes[..wrong_yes.len().min(12)]);
+    eprintln!("wrong no: {:?}", &wrong_no[..wrong_no.len().min(12)]);
+    assert!(wrong_yes.is_empty(), "{wrong_yes:?}");
+}
+
+/// an Urza board with no Ballista and no Oracle: what is left is an Aetherflux Reservoir among a random library
+fn reservoir_board(seed: u64) -> Game {
+    const POOL: [&str; 22] = [
+        "Sol Ring", "Mind Stone", "Everflowing Chalice", "Counterspell", "Swan Song", "Force of Will",
+        "Pact of Negation", "Thoughtcast", "Brainstorm", "Ponder", "Thought Monitor", "Howling Mine", "Chrome Mox",
+        "Mox Opal", "Snap", "Cyclonic Rift", "Mystical Tutor", "Sapphire Medallion", "Grim Monolith",
+        "Isochron Scepter", "Island", "Island",
+    ];
+    let mut d = Dice(seed.wrapping_mul(0x9E37_79B9) | 1);
+    let mut g = urza_board("jin_gitaxias", seed, Some(&[]));
+    let mut lib = vec![];
+    for _ in 0..12 + d.roll(20) {
+        lib.push(card(&g, POOL[d.roll(POOL.len() as u64) as usize]));
+    }
+    let res = card(&g, "Aetherflux Reservoir");
+    match d.roll(3) {
+        0 => {
+            let m = perm(&mut g, P, "Aetherflux Reservoir");
+            g.perm_mut(m).sick = false;
+        }
+        1 => g.player_mut(P).hand.push(res),
+        _ => lib.push(res),
+    }
+    g.player_mut(P).library = lib;
+    // (lives around what a library that size pays for)
+    let n = g.player(P).library.len() as u64;
+    for q in 1..4 {
+        g.player_mut(PlayerId(q)).life = 1 + d.roll(1 + n * n / 2) as i32;
+    }
+    g
+}
+
+/// every card of the library exiled by Urza and cast, the Reservoir first. A card that draws from the empty library is
+/// only cast, never resolved: one sorcery-speed one at the end with the instants on top of it, the shots fired under
+/// them. True when the life pays 50 for each shot owed.
+fn reservoir_played(g: &Game) -> bool {
+    const DRAWS: [&str; 4] = ["Thoughtcast", "Brainstorm", "Ponder", "Thought Monitor"];
+    let mut h = g.clone();
+    let shots: i32 = [1, 2, 3].iter().map(|&q| (h.player(PlayerId(q)).life + 49) / 50).sum();
+    let res = card(&h, "Aetherflux Reservoir");
+    let mut exiled = std::mem::take(&mut h.player_mut(P).library);
+    exiled.reverse();
+    h.player_mut(P).exile.extend(exiled.iter().copied());
+    h.player_mut(P).mana.add(sim_core::engine::pool::Kind::C, 100_000);
+    if let Some(&c) = h.player(P).hand.iter().find(|&&c| c == res) {
+        cast::cast_card(&mut h, P, c, "hand", Ctx::default()).unwrap();
+        settle(&mut h);
+    } else if exiled.contains(&res) {
+        h.player_mut(P).exile.retain(|&x| x != res);
+        cast::cast_card(&mut h, P, res, "exile", Ctx::default()).unwrap();
+        settle(&mut h);
+    }
+    let (mut fast, mut slow) = (0, 0);
+    let rest: Vec<CardId> = h.player(P).exile.to_vec();
+    for c in rest {
+        let d = h.db.get(c);
+        if d.land || !cast::cast_allowed(&h, P, c, "exile") {
+            continue;
+        }
+        if DRAWS.contains(&&*d.name) {
+            *(if d.instant { &mut fast } else { &mut slow }) += 1;
+            continue;
+        }
+        h.player_mut(P).exile.retain(|&x| x != c);
+        cast::cast_card(&mut h, P, c, "exile", Ctx::default()).unwrap();
+        settle(&mut h);
+    }
+    let mut life = h.player(P).life;
+    for i in 1..=fast + slow.min(1) {
+        life += cast::casts_this_turn(&h, P) as i32 + i;
+    }
+    h.player(P).alive && life > 50 * shots
+}
+
+/// D5: the Reservoir finish an Urza line counts on, against casting every card for real, on 400 random libraries
+#[test]
+fn urzas_reservoir_finish_holds_up_in_play() {
+    let line = combos::combo_index(MONOLITH).unwrap();
+    let (mut wrong_yes, mut wrong_no, mut claims, mut wins) = (vec![], vec![], 0, 0);
+    for seed in 0..400 {
+        let g = reservoir_board(seed);
+        let claim = combos::ready_to_go(&g, P, line) && combos::all()[line].takes.unwrap()(&g, P).full(&g, P);
+        let won = reservoir_played(&g);
+        claims += usize::from(claim);
+        wins += usize::from(won);
+        if claim && !won {
+            wrong_yes.push(seed);
+        }
+        if !claim && won {
+            wrong_no.push(seed);
+        }
+    }
+    eprintln!("reservoir: 400 boards, {claims} claims, {wins} play-outs win, wrong yes {}, wrong no {}", wrong_yes.len(), wrong_no.len());
+    eprintln!("wrong yes: {:?}", &wrong_yes[..wrong_yes.len().min(12)]);
+    eprintln!("wrong no: {:?}", &wrong_no[..wrong_no.len().min(12)]);
+    assert!(wrong_yes.is_empty(), "{wrong_yes:?}");
+}
+
+// ------------------------------------------------------------------ parsed searches keep their mana value limit
+
+/// "Search your library for ... with mana value N or less / or greater": the limit was lost in parsing, so Trinket
+/// Mage fetched any artifact
+#[test]
+fn a_parsed_search_keeps_its_mana_value_limit() {
+    // (the tutor, a card within its limit, and one the search would rather have)
+    let cases = [
+        ("Trinket Mage", "Sol Ring", "Basalt Monolith"),
+        ("Ranger of Eos", "Llanowar Elves", "Craterhoof Behemoth"),
+        ("Fierce Empath", "Craterhoof Behemoth", "Llanowar Elves"),
+    ];
+    for (tutor, fits, beyond) in cases {
+        let mut g = seats(&[KR, KRENKO]);
+        g.player_mut(P).library = vec![card(&g, beyond); 3];
+        let c = card(&g, fits);
+        g.player_mut(P).library.push(c);
+        perm(&mut g, P, tutor);
+        settle(&mut g);
+        assert!(holds(&g, P, fits), "{tutor} finds {fits}: {:?}", g.log);
+        assert!(!holds(&g, P, beyond), "{tutor} does not find {beyond}");
+    }
+    // Protean Hulk, dying: a creature of mana value 6 or less
+    let mut g = seats(&[KR, KRENKO]);
+    g.player_mut(P).library = vec![card(&g, "Craterhoof Behemoth"), card(&g, "Llanowar Elves")];
+    let hulk = perm(&mut g, P, "Protean Hulk");
+    zones::die(&mut g, hulk, "destroy").unwrap();
+    settle(&mut g);
+    let on = |g: &Game, n: &str| g.player(P).perms.iter().any(|&m| &*g.perm(m).name == n);
+    assert!(on(&g, "Llanowar Elves") && !on(&g, "Craterhoof Behemoth"), "{:?}", g.log);
+}
+
+/// Fiend Artisan's search is for mana value X or less, the X paid
+#[test]
+fn a_search_for_x_or_less_finds_no_more_than_the_x_paid() {
+    let mut g = seats(&[KR, KRENKO]);
+    g.player_mut(P).library = vec![card(&g, "Craterhoof Behemoth"), card(&g, "Coiling Oracle")];
+    let artisan = perm(&mut g, P, "Fiend Artisan");
+    g.perm_mut(artisan).sick = false;
+    perm(&mut g, P, "Llanowar Elves");
+    // {X}{B/G} with three Swamps: X = 2
+    lands(&mut g, P, "Swamp", 3, false);
+    assert!(sim_core::dsl::activate(&mut g, P, artisan, 1).unwrap());
+    settle(&mut g);
+    let on = |g: &Game, n: &str| g.player(P).perms.iter().any(|&m| &*g.perm(m).name == n);
+    assert!(on(&g, "Coiling Oracle") && !on(&g, "Craterhoof Behemoth"), "{:?}", g.log);
+}
+
+/// Kinnan + Basalt + Thrasios: the draw of the deck, a Finale of Devastation with all the colourless mana and the
+/// attack, played out. What the line says it takes dies to a real attack whatever is blocked.
+#[test]
+fn a_kinnan_finales_takes_hold_up_in_play() {
+    let line = combos::combo_index("Kinnan + Basalt Monolith + Thrasios (draw the deck)").unwrap();
+    let (mut claims, mut wrong_yes, mut wrong_no) = (0, vec![], 0);
+    for seed in 0..200u64 {
+        let mut d = Dice(seed.wrapping_mul(0x9E37_79B9) | 1);
+        let mut g = seats(&["chulane-bant-value-combo", KR, KRENKO, "edgar-markov-mardu-vampires"]);
+        for n in ["Kinnan, Bonder Prodigy", "Basalt Monolith", "Thrasios, Triton Hero"] {
+            let m = perm(&mut g, P, n);
+            g.perm_mut(m).sick = d.roll(3) == 0;
+            g.perm_mut(m).tapped = n != "Basalt Monolith" && d.roll(6) == 0;
+        }
+        if d.roll(3) == 0 {
+            let m = body(&mut g, P, 1 + d.roll(4) as i32, 1 + d.roll(4) as i32);
+            g.perm_mut(m).tapped = d.roll(4) == 0;
+        }
+        lands(&mut g, P, "Forest", 3, false);
+        lands(&mut g, P, "Island", 3, false);
+        let mut lib = vec![card(&g, "Wastes"); 4];
+        lib.push(card(&g, "Finale of Devastation"));
+        if d.roll(2) == 0 {
+            lib.push(card(&g, "Llanowar Elves"));
+        }
+        g.player_mut(P).library = lib;
+        for q in [Q, PlayerId(2), PlayerId(3)] {
+            g.player_mut(q).life = 1 + d.roll(90) as i32;
+            for _ in 0..d.roll(5).saturating_sub(2) {
+                let m = body(&mut g, q, d.roll(9) as i32, 1 + d.roll(12) as i32);
+                if d.roll(5) == 0 {
+                    g.perm_mut(m).eot_kw.push("lifelink");
+                }
+                g.perm_mut(m).tapped = d.roll(3) == 0;
+            }
+        }
+        let claim = combos::all()[line].takes.unwrap()(&g, P).who;
+        let mut h = g.clone();
+        let c = card(&h, "Finale of Devastation");
+        h.player_mut(P).library.retain(|&x| x != c);
+        h.player_mut(P).hand.push(c);
+        h.player_mut(P).mana.add(sim_core::engine::pool::Kind::C, 200);
+        h.last_x = 100;
+        cast::cast_card(&mut h, P, c, "hand", Ctx { x: 100, ..Ctx::default() }).unwrap();
+        settle(&mut h);
+        let (claimed, most) = best_attack(&h, &claim);
+        claims += usize::from(!claim.is_empty());
+        if !claimed {
+            wrong_yes.push((seed, claim.clone()));
+        } else if most > claim.len() {
+            wrong_no += 1;
+        }
+    }
+    println!("kinnan finale: 200 boards, {claims} claims, wrong yes {}, wrong no {wrong_no}", wrong_yes.len());
+    assert!(wrong_yes.is_empty(), "{wrong_yes:?}");
 }
