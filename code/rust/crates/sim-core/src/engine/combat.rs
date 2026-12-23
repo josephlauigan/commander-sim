@@ -1201,6 +1201,7 @@ fn deal_strike(
         hurt_creature(g, step, dealt, b, to, n)?;
         crate::impls::newcards_b::cecil_deals(g, b, n)?; // Cecil, Dark Knight: Darkness
         crate::engine::life::lifelink(g, b, lb, n)?;
+        crate::impls::common::host_dealt(g, b, n)?; // Spirit Link, The Aetherspark
     }
     let mut dmg = s.past;
     if g.fog == Some(g.turn_stamp()) && !g.unpreventable() {
@@ -1239,6 +1240,7 @@ fn deal_strike(
     }
     // lifelink, then Cecil's Darkness (a flip here gives the other face's lifelink later)
     crate::engine::life::lifelink(g, a, la, total)?;
+    crate::impls::common::host_dealt(g, a, total)?; // Spirit Link, The Aetherspark
     crate::impls::newcards_b::cecil_deals(g, a, total)?;
     if let Some(amount) = connected {
         after_connect(g, p, a, d, amount)?; // commander damage, the Army, the Ring, the Swords
@@ -1537,6 +1539,7 @@ fn damage_steps(g: &mut Game, p: PlayerId, combats: &[DamageCombat], totals: &mu
     let mut conn = vec![];
     for first in if split { &[true, false][..] } else { &[false][..] } {
         step.first = *first;
+        g.step_fired.clear();
         g.blocking = blockers.clone();
         let sources = crate::impls::library_out::fblthp_sources(g, p);
         let connected = resolve_damage(g, p, combats, &mut step, !*first, totals)?;

@@ -878,3 +878,199 @@ fn a_kinnan_finales_takes_hold_up_in_play() {
     println!("kinnan finale: 200 boards, {claims} claims, wrong yes {}, wrong no {wrong_no}", wrong_yes.len());
     assert!(wrong_yes.is_empty(), "{wrong_yes:?}");
 }
+
+// ------------------------------------------------------------------ what the fourth review did not test
+
+fn give(g: &mut Game, m: PermId, kw: &'static str) {
+    g.perm_mut(m).eot_kw.push(kw);
+}
+
+/// P, a person who passes, attacks Q's planeswalker with all of these
+fn at_walker(g: &mut Game, loyalty: i32, atk: &[PermId], blocks: &[(PermId, PermId)]) -> PermId {
+    let w = perm(g, Q, "Karn, the Great Creator");
+    g.perm_mut(w).loyalty = Some(loyalty);
+    person(g, P, pass(), &[], false);
+    g.human_walker_atk = atk.iter().map(|&a| (a, w)).collect();
+    fight(g, atk, blocks);
+    w
+}
+
+/// several attackers on one planeswalker hit it together: it takes all of a step's damage, the player none of it, and
+/// what was declared at it goes nowhere once it is gone
+#[test]
+fn several_attackers_on_a_planeswalker_hit_it_together() {
+    let mut g = seats(&["arzakon", KR]);
+    let atk: Vec<PermId> = (0..3).map(|_| body(&mut g, P, 2, 2)).collect();
+    let w = at_walker(&mut g, 9, &atk, &[]);
+    assert_eq!(g.perm(w).loyalty, Some(3));
+    assert_eq!(g.player(Q).life, 40);
+
+    let mut g = seats(&["arzakon", KR]);
+    let atk: Vec<PermId> = (0..3).map(|_| body(&mut g, P, 3, 3)).collect();
+    let w = at_walker(&mut g, 4, &atk, &[]);
+    assert!(!g.perm(w).on_bf);
+    assert_eq!(g.player(Q).life, 40, "nothing carries over to the player");
+
+    // two first strikers kill it: the third attacker was attacking it too
+    let mut g = seats(&["arzakon", KR]);
+    let atk: Vec<PermId> = (0..3).map(|_| body(&mut g, P, 3, 3)).collect();
+    give(&mut g, atk[0], "first strike");
+    give(&mut g, atk[1], "first strike");
+    let w = at_walker(&mut g, 6, &atk, &[]);
+    assert!(!g.perm(w).on_bf);
+    assert_eq!(g.player(Q).life, 40);
+
+    // a blocked trampler's excess goes to what it attacks, a blocked attacker without trample deals the walker nothing
+    let mut g = seats(&["arzakon", KR]);
+    let atk: Vec<PermId> = (0..2).map(|_| body(&mut g, P, 5, 5)).collect();
+    give(&mut g, atk[0], "trample");
+    let blocks = [(atk[0], body(&mut g, Q, 0, 2)), (atk[1], body(&mut g, Q, 0, 2))];
+    let w = at_walker(&mut g, 9, &atk, &blocks);
+    assert_eq!(g.perm(w).loyalty, Some(6));
+    assert_eq!(g.player(Q).life, 40);
+}
+
+/// several attackers on a battle take its defense counters together, and it is defeated once
+#[test]
+fn several_attackers_on_a_battle_defeat_it_once() {
+    let mut g = seats(&["arzakon", KR]);
+    let c = card(&g, "Invasion of Ikoria // Zilortha, Apex of Ikoria");
+    let w = sim_core::impls::card_models3::battle_enter(&mut g, P, c, 6).unwrap();
+    settle(&mut g);
+    assert_eq!(sim_core::impls::card_models3::protector(&g, w), Some(Q));
+    let atk: Vec<PermId> = (0..2).map(|_| body(&mut g, P, 4, 4)).collect();
+    person(&mut g, P, pass(), &["yes"], false);
+    g.human_walker_atk = atk.iter().map(|&a| (a, w)).collect();
+    fight(&mut g, &atk, &[]);
+    assert!(!g.perm(w).on_bf);
+    assert_eq!(g.player(Q).life, 40);
+    let z = g.player(P).perms.iter().filter(|&&m| &*g.perm(m).name == "Zilortha, Apex of Ikoria").count();
+    assert_eq!(z, 1, "{:?}", g.log);
+}
+
+/// the monarch changes with the first damage step that reaches them, and the second step of the same combat finds that
+/// they are no longer the monarch
+#[test]
+fn the_monarch_changes_once_over_both_damage_steps() {
+    let mut g = seats(&["arzakon", KR]);
+    g.monarch = Some(Q);
+    let a = body(&mut g, P, 2, 2);
+    give(&mut g, a, "double strike");
+    let b = body(&mut g, P, 3, 3);
+    fight(&mut g, &[a, b], &[]);
+    assert_eq!(g.monarch, Some(P));
+    assert_eq!(g.player(Q).life, 40 - 2 - 2 - 3);
+    let taken = g.log.as_ref().unwrap().iter().filter(|l| l.contains("becomes the monarch")).count();
+    assert_eq!(taken, 1, "{:?}", g.log);
+}
+
+/// a second combat has its own two damage steps: who struck first in the first one strikes first again
+#[test]
+fn an_extra_combat_has_its_own_damage_steps() {
+    let mut g = seats(&["arzakon", KR]);
+    let a = body(&mut g, P, 2, 2);
+    give(&mut g, a, "double strike");
+    let b = body(&mut g, P, 3, 3);
+    give(&mut g, b, "first strike");
+    let c = body(&mut g, P, 5, 5);
+    fight(&mut g, &[a, b, c], &[]);
+    assert_eq!(g.player(Q).life, 40 - 12);
+    for m in [a, b, c] {
+        g.perm_mut(m).tapped = false;
+    }
+    g.in_combat.clear();
+    fight(&mut g, &[a, b, c], &[]);
+    assert_eq!(g.player(Q).life, 40 - 24);
+}
+
+/// Heroic Sacrifice's creature takes the first step's damage and dies before the second, whose damage reaches the
+/// player: "if it's still on the battlefield"
+#[test]
+fn heroic_sacrifices_creature_dies_between_the_steps() {
+    let mut g = seats(&["arzakon", KR]);
+    lands(&mut g, Q, "Plains", 3, false);
+    let host = body(&mut g, Q, 1, 1);
+    hand(&mut g, Q, &["Heroic Sacrifice"]);
+    g.player_mut(Q).library = vec![card(&g, "Wastes"); 3];
+    let a = body(&mut g, P, 3, 3);
+    give(&mut g, a, "first strike");
+    let b = body(&mut g, P, 2, 2);
+    let c = card(&g, "Heroic Sacrifice");
+    assert!(cast::cast_card(&mut g, Q, c, "hand", Ctx::default()).unwrap());
+    settle(&mut g);
+    fight(&mut g, &[a, b], &[]);
+    assert!(!g.perm(host).on_bf);
+    assert_eq!(g.player(Q).life, 40 - 2, "{:?}", g.log);
+    assert_eq!(g.player(Q).hand.len(), 1, "one card for the creature's death");
+}
+
+/// an animated land taken and then taken back is its owner's land again when the animation ends
+#[test]
+fn an_animated_land_taken_and_taken_back_is_a_land_again() {
+    use sim_core::engine::control::{Duration, gain_control};
+    let mut g = seats(&["arzakon", KR, KRENKO]);
+    lands(&mut g, P, "Island", 1, false);
+    let l = g.player(P).lands[0];
+    let m = sim_core::impls::lands::animate(&mut g, P, l, 2, 2, &[], false);
+    assert!(gain_control(&mut g, Q, m, Duration::Permanent));
+    assert!(gain_control(&mut g, P, m, Duration::Permanent));
+    settle(&mut g);
+    sim_core::impls::lands::revert_animated(&mut g).unwrap();
+    assert_eq!(g.player(P).lands, vec![l]);
+    assert!(g.player(P).perms.is_empty() && g.player(Q).perms.is_empty() && g.player(Q).lands.is_empty());
+}
+
+/// "whenever one or more creatures deal combat damage" triggers once for each damage step, for all of its damage: a
+/// first striker and another attacker give two, two creatures striking together one
+#[test]
+fn one_or_more_triggers_fire_once_for_each_damage_step() {
+    let got = |g: &Game, n: &str| match n {
+        "Grim Hireling" | "Prosperous Thief" => i64::from(g.player(P).treasures + g.player(P).tapped_treasures),
+        "Norn's Decree" => i64::from(g.player(P).poison),
+        _ => g.player(P).hand.len() as i64,
+    };
+    for (name, one) in [("Grim Hireling", 2), ("Prosperous Thief", 1), ("Mindblade Render", 1), ("Norn's Decree", 1)] {
+        for first_strikers in [0, 1] {
+            let mut g = seats(&["arzakon", KR]);
+            let owner = if name == "Norn's Decree" { Q } else { P };
+            perm(&mut g, owner, name);
+            g.player_mut(P).library = vec![card(&g, "Wastes"); 5];
+            let atk: Vec<PermId> = (0..2).map(|_| body(&mut g, P, 2, 2)).collect();
+            for &a in &atk {
+                g.perm_mut(a).ttypes = vec!["warrior", "rogue"];
+            }
+            if first_strikers == 1 {
+                give(&mut g, atk[0], "first strike");
+            }
+            fight(&mut g, &atk, &[]);
+            assert_eq!(got(&g, name), one * (1 + first_strikers), "{name}, {first_strikers} first strikers: {:?}", g.log);
+            // and a second combat triggers it again
+            for &a in &atk {
+                g.perm_mut(a).tapped = false;
+            }
+            fight(&mut g, &atk, &[]);
+            assert_eq!(got(&g, name), 2 * one * (1 + first_strikers), "{name}, a second combat");
+        }
+    }
+}
+
+/// Spirit Link and The Aetherspark read all the damage their creature deals, to a blocker as much as to a player, in
+/// each damage step
+#[test]
+fn spirit_link_and_the_aetherspark_read_damage_to_creatures() {
+    for name in ["Spirit Link", "The Aetherspark"] {
+        let mut g = seats(&["arzakon", KR]);
+        let a = body(&mut g, P, 5, 9);
+        give(&mut g, a, "double strike");
+        give(&mut g, a, "trample");
+        let b = body(&mut g, Q, 1, 7);
+        let m = perm(&mut g, P, name);
+        g.perm_mut(m).attached = Some(a);
+        let before = |g: &Game| if name == "Spirit Link" { g.player(P).life } else { g.perm(m).loyalty.unwrap() };
+        let start = before(&g);
+        fight(&mut g, &[a], &[(a, b)]);
+        // first step: 5 to the blocker (lethal is 7). Second: 2 to it, 3 over
+        assert_eq!(before(&g) - start, 10, "{name}: {:?}", g.log);
+        assert_eq!(g.player(Q).life, 40 - 3, "{name}");
+    }
+}

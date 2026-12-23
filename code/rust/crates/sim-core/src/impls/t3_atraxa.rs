@@ -93,8 +93,8 @@ fn grafter_damage(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, 
         return Ok(());
     }
     let key = intern(&format!("grafter{}", src.0));
-    if !crate::engine::values::once_per_turn(g, o, key) {
-        return Ok(()); // "one or more creatures ... one or more players": once a combat
+    if !crate::engine::values::once_per_step(g, o, key) {
+        return Ok(()); // "one or more creatures ... one or more players": once a damage step
     }
     proliferate(g, o, 1)
 }

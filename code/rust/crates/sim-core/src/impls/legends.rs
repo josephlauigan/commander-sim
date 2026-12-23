@@ -1193,13 +1193,9 @@ static AETHERSPARK: [WalkerAb; 3] = [
     WalkerAb { delta: -10, label: "add ten mana", val: spark_mana_val, eff: spark_mana },
 ];
 
-/// combat damage by the equipped creature on your turn adds that much loyalty
-fn spark_loyalty(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, dmg: i32) -> Res {
-    let x = g.perm(src);
-    if p == x.owner && x.attached == Some(a) && x.loyalty.is_some() {
-        let l = x.loyalty.unwrap();
-        g.perm_mut(src).loyalty = Some(l + dmg);
-    }
+/// combat damage by the equipped creature on your turn adds that much loyalty, damage to creatures too
+/// (`common::host_dealt`); the hook marks the card for the AI
+fn spark_loyalty(_g: &mut Game, _src: Src, _p: PlayerId, _a: PermId, _d: PlayerId, _dmg: i32) -> Res {
     Ok(())
 }
 

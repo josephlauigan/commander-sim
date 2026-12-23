@@ -672,12 +672,42 @@ fn mantle(g: &mut Game, src: Src, _p: PlayerId, a: PermId, _d: PlayerId, _dmg: i
     Ok(())
 }
 
-/// Spirit Link: gain that much life
-fn spirit_link(g: &mut Game, src: Src, _p: PlayerId, a: PermId, _d: PlayerId, dmg: i32) -> Res {
-    if g.perm(src).attached == Some(a)
-        && trigger_window(g, owner(g, src), Some(src), &format!("gain {dmg} life"), None)?
-    {
-        gain(g, owner(g, src), dmg)?;
+/// Spirit Link reads all of the damage, not only what reaches a player (`host_dealt`); the hook marks it for the AI
+fn spirit_link(_g: &mut Game, _src: Src, _p: PlayerId, _a: PermId, _d: PlayerId, _dmg: i32) -> Res {
+    Ok(())
+}
+
+/// What reads all of the damage a creature deals in a combat damage step, to creatures, players, planeswalkers and
+/// battles alike: Spirit Link ("Whenever enchanted creature deals damage, you gain that much life") and The Aetherspark
+/// ("Whenever equipped creature deals combat damage during your turn, put that many loyalty counters on The
+/// Aetherspark")
+pub(crate) fn host_dealt(g: &mut Game, a: PermId, total: i32) -> Res {
+    if total <= 0 {
+        return Ok(());
+    }
+    let on_a: Vec<PermId> = g
+        .players
+        .iter()
+        .flat_map(|p| p.perms.iter().copied())
+        .filter(|&m| {
+            let x = g.perm(m);
+            x.attached == Some(a) && !x.phased && !x.neutered
+        })
+        .collect();
+    for m in on_a {
+        let o = owner(g, m);
+        let (link, spark) = {
+            let n = crate::engine::values::card_name(g, m);
+            (n == Some("Spirit Link"), n == Some("The Aetherspark"))
+        };
+        if link && trigger_window(g, o, Some(m), &format!("gain {total} life"), None)? {
+            gain(g, o, total)?;
+        } else if spark
+            && g.active == Some(o)
+            && let Some(l) = g.perm(m).loyalty
+        {
+            g.perm_mut(m).loyalty = Some(l.saturating_add(total));
+        }
     }
     Ok(())
 }

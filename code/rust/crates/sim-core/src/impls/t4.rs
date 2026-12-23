@@ -16,7 +16,7 @@ use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, target_window, trigger_window};
 use crate::engine::tutors::card_worth;
-use crate::engine::values::{epow, etgh, has_type, once_per_turn, pval, threat, untargetable};
+use crate::engine::values::{epow, etgh, has_type, once_per_step, once_per_turn, pval, threat, unfired_this_step, untargetable};
 use crate::engine::zones::{
     Enter, Tokens, bounce, die, draw, enter, enter_token_copy, leave, make_artifact_tokens, make_tokens, max_by,
 };
@@ -393,14 +393,14 @@ fn hacker(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i3
     Ok(())
 }
 
-/// ninjutsu {1}{U}: a Treasure once per damaged player each turn, when a Ninja or Rogue of yours connects
+/// ninjutsu {1}{U}: a Treasure once per damaged player each damage step, when a Ninja or Rogue of yours connects
 fn thief(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i32) -> Res {
     let k = intern(&format!("thief{}_{}", src.0, d.0));
     if owner(g, a) == owner(g, src)
         && (ninja(g, a) || has_type(g, a, "rogue"))
-        && fresh(g, p, k)
+        && unfired_this_step(g, p, k)
         && trigger_window(g, p, Some(src), "create a Treasure", None)?
-        && once_per_turn(g, p, k)
+        && once_per_step(g, p, k)
     {
         make_artifact_tokens(g, p, "Treasure", 1)?;
     }

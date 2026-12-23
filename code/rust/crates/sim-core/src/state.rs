@@ -1536,6 +1536,8 @@ pub struct Game {
     pub stack_pushes: u32,
     /// 'probe' while finding out which pending triggers really trigger (Python's `trig_mode`)
     pub trig_probe: bool,
+    /// the "one or more ... deal combat damage" triggers that have fired in the combat damage step being dealt
+    pub step_fired: Vec<(PlayerId, Sym)>,
     /// the stack item of the trigger being resolved (by id)
     pub trig_current: Option<u32>,
     /// the source and controller of the hook trigger being probed or resolved (`hooks::trigger_controller`)
@@ -1837,6 +1839,7 @@ impl Game {
             responding: 0,
             stack_pushes: 0,
             trig_probe: false,
+            step_fired: vec![],
             trig_current: None,
             trig_ctl: None,
             trig_abs: 0,

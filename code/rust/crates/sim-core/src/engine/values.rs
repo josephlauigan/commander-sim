@@ -323,6 +323,23 @@ pub fn silenced(g: &Game, q: PlayerId) -> bool {
 /// true the first time p asks for `key` this turn (Python's `once_per_turn`). A trigger probe (`resolve_batch` asking
 /// which hooks really trigger, `g.trig_probe`) only reads the flag: setting it there used up the turn's one trigger
 /// before the real call (Tataru Taru made no Treasure whenever anyone, its owner too, held Ertai Resurrected)
+/// has `key` not fired in this combat damage step?
+pub fn unfired_this_step(g: &Game, p: PlayerId, key: Sym) -> bool {
+    !g.step_fired.contains(&(p, key))
+}
+
+/// once for each combat damage step: "whenever one or more creatures deal combat damage" triggers once for all the
+/// damage a step deals at once (CR 510.2), and again for the next step's
+pub fn once_per_step(g: &mut Game, p: PlayerId, key: Sym) -> bool {
+    if !unfired_this_step(g, p, key) {
+        return false;
+    }
+    if !g.trig_probe {
+        g.step_fired.push((p, key));
+    }
+    true
+}
+
 pub fn once_per_turn(g: &mut Game, p: PlayerId, key: Sym) -> bool {
     let stamp = g.turn_stamp();
     let probe = g.trig_probe;

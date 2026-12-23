@@ -22,7 +22,7 @@ use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, total_mana};
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
-use crate::engine::values::{card_name, commander_out, epow, etgh, has_type, pval};
+use crate::engine::values::{card_name, commander_out, epow, etgh, has_type, once_per_step, pval, unfired_this_step};
 use crate::engine::zones::{Tokens, die, draw, enter_token_copy, exile_perm, make_tokens, max_by, min_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
@@ -664,13 +664,12 @@ fn mindblade_damage(g: &mut Game, src: Src, _p: PlayerId, a: PermId, d: PlayerId
     if d == o || !on_bf(g, src) || !is_warrior(g, a) {
         return Ok(());
     }
-    let key = crate::sym::intern(&format!("mindblade_{}_{}", src.0, g.player(g.active.unwrap_or(o)).combat_no));
-    let st = g.turn_stamp();
+    let key = crate::sym::intern(&format!("mindblade_{}", src.0));
     // (the engine probes a hook up to its trigger window: nothing may be set before it)
-    if g.player(o).flag_turn.get(key) != Some(&st)
+    if unfired_this_step(g, o, key)
         && trigger_window(g, o, Some(src), "draw a card, lose 1 life", Some(4.0))?
+        && once_per_step(g, o, key)
     {
-        g.player_mut(o).flag_turn.insert(key, st);
         crate::glog!(
             g,
             "    Mindblade Render: a Warrior hurt {}, {} draws and loses 1",

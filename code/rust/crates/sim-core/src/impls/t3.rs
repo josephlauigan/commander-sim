@@ -19,7 +19,7 @@ use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, ability_window_card, counter_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
-use crate::engine::values::{epow, etgh, has_type, once_per_turn, pval, threat, untargetable};
+use crate::engine::values::{epow, etgh, has_type, once_per_step, once_per_turn, pval, threat, unfired_this_step, untargetable};
 use crate::engine::zones::{
     Enter, Tokens, die, discard_cards, draw, edict, enter, enter_token_copy_with, exile_perm, make_artifact_tokens,
     make_tokens, max_by, min_by, searchable,
@@ -402,8 +402,8 @@ fn savvy_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 fn hireling(g: &mut Game, src: Src, _p: PlayerId, a: PermId, d: PlayerId, _dmg: i32) -> Res {
     let o = g.perm(src).owner;
     let key = intern(&format!("hire{}_{}", src.0, d.0));
-    if g.perm(a).owner == o && fresh(g, o, key) {
-        if !trigger_window(g, o, Some(src), "create two Treasures", None)? || !once_per_turn(g, o, key) {
+    if g.perm(a).owner == o && unfired_this_step(g, o, key) {
+        if !trigger_window(g, o, Some(src), "create two Treasures", None)? || !once_per_step(g, o, key) {
             return Ok(());
         }
         make_artifact_tokens(g, o, "Treasure", 2)?;
