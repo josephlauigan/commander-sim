@@ -1169,7 +1169,7 @@ pub const RULES: &[Rule] = &[
     // A fight is removal when the fighter takes on a creature that is not yours (the accept check reads the object).
     Rule {
         role: "removal",
-        pattern: r"\bfights? (?:up to one )?(?:another |other )?target\b|\bfights the creature you don't control|\bthose creatures fight each other\b",
+        pattern: r"\bfights? (?:up to one )?(?:another |other )?target\b|\bthose creatures fight each other\b",
         negative: r"",
         id: "fight",
     },
@@ -4049,6 +4049,30 @@ const EXCEPTIONS: &[(&str, &str)] = &[
         "Frozen shuffle-to-hand replacement restriction; stax always routed.",
     ),
     (r"each noncreature artifact loses all abilities", "Frozen static mass ability loss; stax always routed."),
+    (
+        r"\badds? an additional[^.]*\bany combination of colou?rs",
+        "Land Auras that add two mana in any mix of colors (Dawn's Reflection, Market Festival); fixing as well as mana.",
+    ),
+    (
+        r"\bexile up to [a-z]+ other target creatures from the battlefield and/or creature cards from graveyards",
+        "One target list over the battlefield and graveyards (Angel of Serenity); removal, unlike a graveyard-only exile.",
+    ),
+    (
+        r"\bshuffle (?:~|this [a-z]+) and target creature[^.]*into their owners.? libraries",
+        "The source is shuffled away with its target (Floodpits Drowner); the other tuck wording reads its owner.",
+    ),
+    (
+        r"\bfor each (?:[a-z]+ )?creature, its owner puts it on (?:their choice of )?the (?:top|bottom)(?: or bottom)? of their library",
+        "Mass tuck where each owner chooses top or bottom (Aetherspouts); a wipe with no destroy, exile or return verb.",
+    ),
+    (
+        r"\bchoose target card in a graveyard other than a basic land card",
+        "The target is chosen one sentence before the exile (Extirpate, Surgical Extraction); graveyard hate.",
+    ),
+    (
+        r"\beach (?:[a-z]+ )*attacking creature (?:gains?|has)\b[^.]*?\bdouble strike\b",
+        "Double strike for each attacker of a kind (D\u{e1}in Ironfoot); neither a target nor a pronoun.",
+    ),
     (r"deals? (?:[0-9]+|x) damage to another target (?:creature|planeswalker)", SPARSE_NEW),
     (r"\byou and [^.]*? each gain control of\b", SPARSE_NEW),
     (r"\bputs? (?:[^ .]+ ){0,9}?cards?\b[^.]*?\bonto the battlefield[^.]*?\bfrom (?:your|their) hand\b", SPARSE_NEW),
