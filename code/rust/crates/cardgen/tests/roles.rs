@@ -155,7 +155,10 @@ const EXTRA_ORACLE: &str = r###"{"meta":{"schema":1,"bulk_updated_at":"2026-12-1
 {"name":"Die Young","mana_cost":"{1}{B}","cmc":2.0,"type_line":"Sorcery","oracle_text":"Choose target creature. You get {E}{E} (two energy counters), then you may pay any amount of {E}. The creature gets -1/-1 until end of turn for each {E} paid this way.","color_identity":["B"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"4bcc54d1-8ab6-4ad3-91b6-97fb02b88cc0"}
 ]}"###;
 fn extra_index() -> Index {
-    let dir = std::env::temp_dir().join(format!("roles-extra-oracle-{}", std::process::id()));
+    // Tests share a process, so each call needs its own directory.
+    static N: AtomicUsize = AtomicUsize::new(0);
+    let n = N.fetch_add(1, Ordering::Relaxed);
+    let dir = std::env::temp_dir().join(format!("roles-extra-oracle-{}-{n}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("oracle.json");
     std::fs::write(&path, EXTRA_ORACLE).unwrap();
