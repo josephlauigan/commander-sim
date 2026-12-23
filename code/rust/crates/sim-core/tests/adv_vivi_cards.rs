@@ -1063,6 +1063,7 @@ fn infect_damage_is_remembered_as_noncombat_damage() {
     let mut g = game();
     let bm = perm(&mut g, P, "Orcish Bowmasters");
     g.perm_mut(bm).eot_kw.push("infect");
+    g.player_mut(Q).nc_dmg_this = false; // its enters trigger pinged before it had infect
     bowmasters_ping(&mut g, Q);
     assert_eq!(g.player(Q).poison, 1);
     assert!(g.player(Q).nc_dmg_this, "it was dealt noncombat damage this turn");
