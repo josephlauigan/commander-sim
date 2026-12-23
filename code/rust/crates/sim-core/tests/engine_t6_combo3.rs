@@ -135,6 +135,9 @@ fn kinnan_table() -> Game {
     let mut g = tbl(&["kinnan-bonder-mana-combo", "seph"]);
     perm(&mut g, P0, "Kinnan, Bonder Prodigy");
     perm(&mut g, P0, "Basalt Monolith");
+    // a finisher for Urza's {5} to find (without Urza it changes nothing)
+    let ballista = card(&g, "Walking Ballista");
+    g.player_mut(P0).library.insert(0, ballista);
     g
 }
 

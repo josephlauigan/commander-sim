@@ -1170,6 +1170,8 @@ fn gy_card(g: &Game, p: PlayerId, name: &str) -> Option<CardId> {
 /// hand are returned.
 fn plan_b(g: &Game, p: PlayerId) -> Option<Vec<CardId>> {
     land_on_bf(g, p, CRADLE)?;
+    // Witness takes Snap back from the graveyard
+    check::graveyard_works(g, p).then_some(())?;
     let (w, s) = (hand_card(g, p, &[WITNESS]), hand_card(g, p, &[SNAP]));
     let w_out = bf(g, p, WITNESS).and_then(|m| g.perm(m).cd);
     let tutor = if w.is_none() && w_out.is_none() { Some(x_tutor(g, p, WITNESS)?) } else { None };
@@ -1398,7 +1400,8 @@ fn c_keys(g: &Game, p: PlayerId) -> Vec<PermId> {
 }
 
 fn plan_d(g: &Game, p: PlayerId) -> Option<()> {
-    if finisher(g, p).is_none() || !blue_land(g, p) {
+    // (Witness takes Snap back from the graveyard)
+    if finisher(g, p).is_none() || !blue_land(g, p) || !check::graveyard_works(g, p) {
         return None;
     }
     let cub = cub_card(g, p)?;

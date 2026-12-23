@@ -89,6 +89,7 @@ fn transmute_artifact_fetches_the_monolith_for_kinnan() {
     perm(&mut g, P0, "Urza, Lord High Artificer");
     hand(&mut g, P0, &["Transmute Artifact"]);
     in_library(&mut g, "Basalt Monolith");
+    in_library(&mut g, "Walking Ballista"); // Urza needs a finisher to find
     let (ta, mono) = (card(&g, "Transmute Artifact"), card(&g, "Basalt Monolith"));
     let plan = planner::plan_this_turn(&mut g, P0).unwrap().expect("a plan");
     assert_eq!(plan[0], Step::Tutor(ta, mono), "{plan:?}");
@@ -129,6 +130,7 @@ fn kinnan_and_monolith_are_stopped_by_collector_ouphe() {
     perm(&mut g, P0, "Kinnan, Bonder Prodigy");
     perm(&mut g, P0, "Basalt Monolith");
     perm(&mut g, P0, "Urza, Lord High Artificer");
+    in_library(&mut g, "Walking Ballista"); // Urza needs a finisher to find
     let i = line("Kinnan + Basalt Monolith");
     assert!((combos::all()[i].ready)(&g, P0).0, "ready with nothing against it");
     perm(&mut g, PlayerId(1), "Collector Ouphe");

@@ -563,9 +563,9 @@ pub(crate) fn mana_sink(g: &Game, p: PlayerId, supply: &Supply, line: &[(CardId,
     };
 
     let mut damage = shots && on_bf(g, p, "Walking Ballista").is_some_and(|m| check::works(g, p, m));
-    damage |= new_ballista && in_hand(g, p, "Walking Ballista").is_some_and(|c| casts(&[c]));
-    damage |=
-        !pinged.is_empty() && g.player(p).perms.iter().any(|&m| crate::impls::fix_shared::launcher_ready(g, p, m));
+    damage = damage || new_ballista && in_hand(g, p, "Walking Ballista").is_some_and(|c| casts(&[c]));
+    damage = damage
+        || !pinged.is_empty() && g.player(p).perms.iter().any(|&m| crate::impls::fix_shared::launcher_ready(g, p, m));
     let mut outright = false;
     // Urza's {5} casts the whole library from exile
     if let Some(urza) = on_bf(g, p, "Urza, Lord High Artificer")
@@ -578,38 +578,44 @@ pub(crate) fn mana_sink(g: &Game, p: PlayerId, supply: &Supply, line: &[(CardId,
             && two.iter().all(|&(c, zone)| check::free_cast_ok(g, p, c, zone));
         // a way to win among them (or in hand, cast when the library is out)
         let found = |n: &str| library(n).is_some_and(|c| check::free_cast_ok(g, p, c, "exile"));
-        damage |= goes && !pinged.is_empty() && (ballista.is_some() && found("Walking Ballista"));
-        damage |=
-            goes && !pinged.is_empty() && found("Rocket Launcher") && !stopped_once_out(g, p, "Rocket Launcher", false);
+        damage = damage || goes && !pinged.is_empty() && (ballista.is_some() && found("Walking Ballista"));
+        damage = damage
+            || goes
+                && !pinged.is_empty()
+                && found("Rocket Launcher")
+                && !stopped_once_out(g, p, "Rocket Launcher", false);
         outright |= goes
             && !wins.is_empty()
             && (found("Thassa's Oracle")
                 || in_hand(g, p, "Thassa's Oracle").is_some_and(|o| casts(&[o]) && supply.pays(g, p, "UU")));
     }
-    if ballista.is_some_and(|b| casts(&[b])) {
-        damage |= supply.thrasios
+    // (the cast check last: it copies the game)
+    damage = damage
+        || (supply.thrasios || g.player(p).key == "thrasios")
             && on_bf(g, p, "Thrasios, Triton Hero").is_some_and(|m| check::works(g, p, m))
-            && draws_freely(g, p);
-    }
+            && draws_freely(g, p)
+            && ballista.is_some_and(|b| casts(&[b]));
     if let Some(b) = ballista
         && check::search_ok(g, p)
     {
-        damage |= SINK_TUTORS.iter().any(|&(n, pips)| {
-            in_hand(g, p, n).is_some_and(|t| casts(&[t, b]) && supply.pays(g, p, pips))
-                && (n != "Diabolic Intent" || g.player(p).perms.iter().any(|&m| g.is_creature(m) && !g.perm(m).phased))
-        });
+        damage = damage
+            || SINK_TUTORS.iter().any(|&(n, pips)| {
+                in_hand(g, p, n).is_some_and(|t| casts(&[t, b]) && supply.pays(g, p, pips))
+                    && (n != "Diabolic Intent"
+                        || g.player(p).perms.iter().any(|&m| g.is_creature(m) && !g.perm(m).phased))
+            });
     }
     if draws_freely(g, p) {
         let out = on_bf(g, p, "Staff of Domination").is_some_and(|m| check::works(g, p, m));
         let cast =
             in_hand(g, p, "Staff of Domination").filter(|_| !stopped_once_out(g, p, "Staff of Domination", false));
-        damage |= out && finds_ballista(&[], "") || cast.is_some_and(|c| finds_ballista(&[c], ""));
+        damage = damage || out && finds_ballista(&[], "") || cast.is_some_and(|c| finds_ballista(&[c], ""));
         outright |= out && finds_oracle(&[], "") || cast.is_some_and(|c| finds_oracle(&[c], ""));
     }
     let mut lone = None;
     if let Some(stroke) = in_hand(g, p, "Stroke of Genius") {
         if draws_freely(g, p) {
-            damage |= finds_ballista(&[stroke], "U");
+            damage = damage || finds_ballista(&[stroke], "U");
             outright |= finds_oracle(&[stroke], "U");
         }
         let mut opps = g.opps(p);
@@ -1106,7 +1112,7 @@ pub fn combo_options(g: &mut Game, p: PlayerId, ctr_risk: f64, post: Option<bool
         if g.player(p).combo_turn == Some((g.player(p).turns, cmb.name)) {
             continue; // already gone for this turn: `attempt_run` refuses a second try
         }
-        let (ok, _, casts) = (cmb.ready)(g, p);
+        let ((ok, _, casts), takes) = ready_and_takes(g, p, cmb);
         if !ok || !playable(g, p, cmb, &casts) {
             continue;
         }
@@ -1114,7 +1120,7 @@ pub fn combo_options(g: &mut Game, p: PlayerId, ctr_risk: f64, post: Option<bool
             held_back = true; // --- cali-c4: counted below (stats only), once the borrow of `g` ends
             continue; // Tier 6 (every seat under `go_rules = all`): the table can still stop it (or the plan slot says wait)
         }
-        let Some(value) = line_value(g, p, cmb, &casts) else { continue };
+        let Some(value) = line_value(g, p, cmb, &casts, takes) else { continue };
         let risk = if casts.is_empty() { 0.0 } else { ctr_risk };
         out.push(Opt {
             utility: value - 6.0 * risk,
@@ -1134,10 +1140,26 @@ const WIN_VALUE: f64 = 14.0;
 /// and one that takes out only some of them: above an ordinary play, below a win
 const PARTIAL_VALUE: f64 = 12.0;
 
+/// `cmb.ready`, with whom the line takes out where one reading gives both (the costly plans, read once)
+fn ready_and_takes(g: &Game, p: PlayerId, cmb: &Combo) -> (Ready, Option<Takes>) {
+    let both = |x: Option<(Vec<PermId>, Vec<CardId>, Takes)>| {
+        x.map_or_else(|| (NOT_READY(), None), |(keys, casts, takes)| ((true, keys, casts), Some(takes)))
+    };
+    match cmb.name {
+        "Isochron Scepter + Dramatic Reversal" => both(scepter_plan(g, p)),
+        "Power Artifact / Rings of Brighthearth + Monolith" => {
+            both(monolith_plan(g, p).map(|(keys, takes)| (keys, vec![], takes)))
+        }
+        "Yawgmoth + undying loop + a death payoff" => both(yawg_plan(g, p).map(|(keys, takes)| (keys, vec![], takes))),
+        "Sanguine Bond + Exquisite Blood" => both(bond_halves(g, p).and_then(|pair| started(g, p, pair))),
+        _ => ((cmb.ready)(g, p), None),
+    }
+}
+
 /// what going for the ready line `cmb` is worth; None: not offered, a partial kill that would spend a piece of a win
 /// that is ready or a turn away
-fn line_value(g: &Game, p: PlayerId, cmb: &Combo, casts: &[CardId]) -> Option<f64> {
-    let Some(takes) = cmb.takes.map(|f| f(g, p)) else { return Some(WIN_VALUE) };
+fn line_value(g: &Game, p: PlayerId, cmb: &Combo, casts: &[CardId], takes: Option<Takes>) -> Option<f64> {
+    let Some(takes) = takes.or_else(|| cmb.takes.map(|f| f(g, p))) else { return Some(WIN_VALUE) };
     if takes.is_empty() || takes.full(g, p) {
         return Some(WIN_VALUE);
     }
@@ -1204,7 +1226,7 @@ pub fn line_enabled_by(g: &Game, p: PlayerId, r: CardId, after: &[crate::engine:
         if crate::impls::t6_plans::go_rules(g, p) && !crate::ai::t6_table::go_ok(g, p, cmb.name) {
             continue;
         }
-        let Some(value) = line_value(g, p, cmb, &casts) else { continue };
+        let Some(value) = line_value(g, p, cmb, &casts, None) else { continue };
         return Some(value);
     }
     None
@@ -1812,20 +1834,21 @@ pub(crate) fn loop_takes(g: &Game, p: PlayerId, casts: &[CardId]) -> Takes {
 /// a drain loop whose halves are `pair` (out or in hand): ready only when it takes an opponent out, something starts
 /// it and the cards it casts get through the locks
 pub(crate) fn with_starter(g: &Game, p: PlayerId, pair: Ready) -> Ready {
+    started(g, p, pair).map_or_else(NOT_READY, |(keys, casts, _)| (true, keys, casts))
+}
+
+/// `with_starter`, with whom the loop takes out (the halves' own casts, not the starter's)
+fn started(g: &Game, p: PlayerId, pair: Ready) -> Option<(Vec<PermId>, Vec<CardId>, Takes)> {
     let (_, out, mut casts) = pair;
-    if drain_takes(g, p, &casts, None).is_empty() {
-        return NOT_READY();
+    let takes = drain_takes(g, p, &casts, None);
+    if takes.is_empty() {
+        return None;
     }
-    match bond_starter(g, p, &casts) {
-        None => return NOT_READY(),
-        Some(Starter::Cast(c)) => casts.push(c),
-        Some(_) => {}
+    if let Starter::Cast(c) = bond_starter(g, p, &casts)? {
+        casts.push(c);
     }
     let line: Vec<(CardId, &'static str)> = casts.iter().map(|&c| (c, "hand")).collect();
-    if !casts_in_a_row(g, p, &line) {
-        return NOT_READY();
-    }
-    (true, out, casts)
+    casts_in_a_row(g, p, &line).then_some((out, casts, takes))
 }
 
 /// make the first life change (a Gray Merchant cast has already made it)
@@ -1979,11 +2002,15 @@ fn gravecrawler(g: &Game, p: PlayerId) -> Ready {
 /// takes. Each turn of the loop sacrifices one of the two (paying 1 life), which returns, and draws a card.
 fn yawg_victims(g: &Game, p: PlayerId, loopers: &[PermId]) -> Vec<PlayerId> {
     let mut best: Vec<PlayerId> = vec![];
+    let all_of_them = g.opps(p).filter(|&q| g.player(q).alive).count();
     for (i, &a) in loopers.iter().enumerate() {
         for &b in &loopers[i + 1..] {
             let who = yawg_pair_takes(g, p, a, b);
             if who.len() > best.len() {
                 best = who;
+                if best.len() == all_of_them {
+                    return best; // no pair takes more
+                }
             }
         }
     }
@@ -2208,7 +2235,7 @@ fn karn(g: &Game, p: PlayerId) -> Ready {
     if let Some(lat) = on_bf(g, p, "Mycosynth Lattice") {
         return (true, vec![k, lat], vec![]);
     }
-    if let Some(c) = in_hand(g, p, "Mycosynth Lattice") {
+    if let Some(c) = in_hand(g, p, "Mycosynth Lattice").filter(|&c| casts_in_a_row(g, p, &[(c, "hand")])) {
         return (true, vec![k], vec![c]);
     }
     NOT_READY()
@@ -2653,7 +2680,7 @@ pub fn plan_lines(g: &Game, p: PlayerId, table: bool) -> Vec<(usize, Vec<CardId>
             continue;
         }
         let (ok, _, casts) = (cmb.ready)(g, p);
-        if !ok || !playable(g, p, cmb, &casts) || line_value(g, p, cmb, &casts).is_none() {
+        if !ok || !playable(g, p, cmb, &casts) || line_value(g, p, cmb, &casts, None).is_none() {
             continue;
         }
         if table && t6 && !crate::ai::t6_table::go_ok(g, p, cmb.name) {

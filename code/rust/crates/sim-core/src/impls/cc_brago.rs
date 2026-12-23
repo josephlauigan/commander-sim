@@ -150,7 +150,8 @@ pub fn flicker_ready(g: &Game, p: PlayerId) -> Ready {
     let (Some(d), Some(a)) = (mine(g, p, DRAKE), mine(g, p, ARCH)) else { return (false, vec![], vec![]) };
     let Some(f) = castable_held(g, p, FLICKER) else { return (false, vec![], vec![]) };
     // Archaeomancer's trigger returns the Flicker, cast again and again
-    if lands(g, p) < 4 || !check::recasts(g, p, f, "hand") || steal_takes(g, p).is_empty() {
+    let again = check::graveyard_works(g, p) && check::recasts(g, p, f, "hand");
+    if lands(g, p) < 4 || !again || steal_takes(g, p).is_empty() {
         return (false, vec![], vec![]);
     }
     let Some(fin) = finish(g, p) else { return (false, vec![], vec![]) };
@@ -214,7 +215,8 @@ fn kitten_pick(g: &Game, p: PlayerId) -> Option<(PermId, CardId)> {
 fn kitten_ready(g: &Game, p: PlayerId) -> Ready {
     let (Some(k), Some(a)) = (mine(g, p, KITTEN), mine(g, p, ARCH)) else { return (false, vec![], vec![]) };
     let Some((m, c)) = kitten_pick(g, p) else { return (false, vec![], vec![]) };
-    if !check::recasts(g, p, c, "hand") || steal_takes(g, p).is_empty() {
+    // (Archaeomancer takes the flicker spell back from the graveyard)
+    if !check::graveyard_works(g, p) || !check::recasts(g, p, c, "hand") || steal_takes(g, p).is_empty() {
         return (false, vec![], vec![]);
     }
     let Some(fin) = finish(g, p) else { return (false, vec![], vec![]) };

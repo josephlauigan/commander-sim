@@ -251,7 +251,6 @@ fn dramatic_reversal_normally_untaps_nonlands_only() {
 }
 
 #[test]
-#[ignore = "engine audit: lavinia counters a zero mana spell after it is cast, open"]
 fn lavinia_counters_a_zero_mana_spell_after_it_is_cast() {
     // Oracle no mana spent -> counter (not a prohibition on casting); impls/common.rs:3659.
     let mut g = game();

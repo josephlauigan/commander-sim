@@ -224,6 +224,14 @@ fn finale_takes(g: &Game, p: PlayerId) -> Takes {
     takes
 }
 
+/// the Finale the outlet draws into, or has in hand, can still be cast this turn
+fn finale_castable(g: &Game, p: PlayerId) -> bool {
+    let mine = g.player(p).hand.iter().chain(&g.player(p).library);
+    mine.copied()
+        .find(|&c| cname(g, c) == "Finale of Devastation")
+        .is_some_and(|c| casts_in_a_row(g, p, &[(c, "hand")]))
+}
+
 fn outlet_ready(g: &Game, p: PlayerId, outlet: &str) -> Ready {
     let (Some(k), Some(b), Some(o)) = (bf(g, p, KINNAN), bf(g, p, BASALT), bf(g, p, outlet)) else { return no() };
     // Only Thrasios into a reachable Finale is currently modeled with a verified payoff.
@@ -235,6 +243,7 @@ fn outlet_ready(g: &Game, p: PlayerId, outlet: &str) -> Ready {
         || !finale_combat(g, p)
         || !in_hand_or_lib(g, p, "Finale of Devastation")
         || !can_pay(g, p, if g.perm(b).tapped { 3 } else { 0 }, "GG", false)
+        || !finale_castable(g, p)
     {
         return no();
     }
@@ -332,7 +341,11 @@ fn breach_ready(g: &Game, p: PlayerId, with_oracle: bool) -> Ready {
     let breach = bf(g, p, BREACH).is_some()
         || in_hand(g, p, BREACH).is_some_and(|c| castable(g, p, c, "hand") && can_pay_spell(g, p, c, 1, "R", false));
     let led = bf(g, p, LED).is_some() || in_hand(g, p, LED).is_some_and(|c| castable(g, p, c, "hand"));
-    if !breach || !led || !bf_available(g, p) || fuel(g, p) < 3 || oracle_available(g, p) != with_oracle {
+    // (escape takes everything from the graveyard: Rest in Peace leaves it empty)
+    if !breach || !led || !check::graveyard_works(g, p) {
+        return no();
+    }
+    if !bf_available(g, p) || fuel(g, p) < 3 || oracle_available(g, p) != with_oracle {
         return no();
     }
     // the diamond's mana, and Brain Freeze and the diamond cast again and again
@@ -776,7 +789,9 @@ fn welder_ready_piece(g: &Game, p: PlayerId) -> Option<PermId> {
 fn ready_welder(g: &Game, p: PlayerId) -> Ready {
     let Some(godo) = gd::godo_base(g, p) else { return no() };
     let Some(eng) = in_hand(g, p, ENGINEER) else { return no() };
+    // (the Engineer puts Helm into the graveyard for the Welder to take back)
     if welder_ready_piece(g, p).is_none()
+        || !check::graveyard_works(g, p)
         || !spare_artifact(g, p)
         || !in_lib(g, p, gd::HAMMER)
         || bf(g, p, gd::HAMMER).is_some()
@@ -828,17 +843,19 @@ fn rebuild_base(g: &Game, p: PlayerId) -> bool {
 
 fn ready_rebuild_mirror(g: &Game, p: PlayerId) -> Ready {
     let (true, Some(c)) = (rebuild_base(g, p), gd::mirror_card(g, p)) else { return no() };
-    if affordable(g, p, &[cost(g, p, c)]) { ok_ready() } else { no() }
+    if affordable(g, p, &[cost(g, p, c)]) && castable(g, p, c, "hand") { ok_ready() } else { no() }
 }
 
 fn ready_rebuild_jaxis(g: &Game, p: PlayerId) -> Ready {
     let (true, Some(j)) = (rebuild_base(g, p), gd::jaxis_plan(g, p)) else { return no() };
-    if affordable(g, p, &[j]) { ok_ready() } else { no() }
+    // (a Jaxis still in hand is a spell)
+    let blitz = in_hand(g, p, gd::JAXIS).filter(|_| bf(g, p, gd::JAXIS).is_none());
+    if affordable(g, p, &[j]) && blitz.is_none_or(|c| castable(g, p, c, "hand")) { ok_ready() } else { no() }
 }
 
 fn ready_rebuild_spell(g: &Game, p: PlayerId) -> Ready {
     let (true, Some(c)) = (rebuild_base(g, p), gd::token_copier(g, p)) else { return no() };
-    if affordable(g, p, &[cost(g, p, c)]) { ok_ready() } else { no() }
+    if affordable(g, p, &[cost(g, p, c)]) && castable(g, p, c, "hand") { ok_ready() } else { no() }
 }
 
 // ================================================================== Godo: Basalt Monolith + a copied Kinnan

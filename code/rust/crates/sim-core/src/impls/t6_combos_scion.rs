@@ -230,6 +230,9 @@ fn ready_prismari(g: &Game, p: PlayerId) -> Ready {
     if act && (scion_of(g, p).is_none() || !in_lib(g, p, PRISMARI)) {
         return no();
     }
+    if !check::graveyard_works(g, p) {
+        return no();
+    }
     let breach_out = bf(g, p, BREACH).is_some();
     let breach_hand = in_hand(g, p, BREACH).filter(|&c| castable(g, p, c, "hand"));
     if !breach_out && breach_hand.is_none() {

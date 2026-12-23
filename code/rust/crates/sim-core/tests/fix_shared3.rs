@@ -4,7 +4,7 @@ use sim_core::ai::act::perform;
 use sim_core::ai::brain;
 use sim_core::engine::{cast, chars, combat, life, stack, zones};
 use sim_core::ids::{PermId, PlayerId};
-use sim_core::impls::rules2;
+use sim_core::impls::{combos, rules2};
 use sim_core::settings::Profile;
 use sim_core::state::{Ctx, Game};
 use sim_core::testkit::*;
@@ -212,4 +212,173 @@ fn ai_clamps_nothing_to_death_when_it_would_not_draw_two() {
         perm(&mut g, Q, stop);
         assert!(offered(&mut g, P, "Skullclamp").is_none(), "{stop}");
     }
+}
+
+// ------------------------------------------------------------------ the line checklist on more lines
+
+const BREACH_LINE: &str = "Underworld Breach + Lion's Eye Diamond + Brain Freeze (at the table)";
+const FLICKER_LINE: &str = "Peregrine Drake + Archaeomancer + Ghostly Flicker (+ Agent of Treachery)";
+const WITNESS_LINE: &str = "Eternal Witness + Snap + Gaea's Cradle";
+const REBUILD_LINE: &str = "Godo already out, Hammer out: a token copy spell on Godo";
+
+fn breach(g: &mut Game) {
+    lands(g, P, "Mountain", 2, false);
+    lands(g, P, "Island", 2, false);
+    hand(g, P, &["Underworld Breach", "Lion's Eye Diamond", "Brain Freeze"]);
+    for _ in 0..4 {
+        let c = card(g, "Island");
+        g.player_mut(P).gy.push(c);
+    }
+}
+
+fn flicker(g: &mut Game) {
+    perm(g, P, "Peregrine Drake");
+    perm(g, P, "Archaeomancer");
+    lands(g, P, "Island", 4, false);
+    hand(g, P, &["Ghostly Flicker", "Agent of Treachery"]);
+}
+
+fn witness(g: &mut Game) {
+    lands(g, P, "Gaea's Cradle", 1, false);
+    lands(g, P, "Tropical Island", 1, false);
+    for _ in 0..5 {
+        token(g, P, 1);
+    }
+    hand(g, P, &["Eternal Witness", "Snap", "Finale of Devastation"]);
+}
+
+/// escape, Archaeomancer and Eternal Witness all take a card back from the graveyard: Rest in Peace leaves none there
+#[test]
+fn graveyard_loops_need_a_graveyard() {
+    let cases: [(&str, fn(&mut Game)); 3] = [(BREACH_LINE, breach), (FLICKER_LINE, flicker), (WITNESS_LINE, witness)];
+    for (line, set_up) in cases {
+        let mut g = four();
+        set_up(&mut g);
+        g.active = Some(P);
+        assert!(line_ready(&g, P, line), "control: {line}");
+        perm(&mut g, Q, "Rest in Peace");
+        assert!(!line_ready(&g, P, line), "{line}");
+    }
+}
+
+#[test]
+fn a_godo_rebuild_line_counts_the_copy_spell_under_rule_of_law() {
+    let mut g = four();
+    perm(&mut g, P, "Godo, Bandit Warlord");
+    perm(&mut g, P, "Hammer of Nazahn");
+    let helm = card(&g, "Helm of the Host");
+    g.player_mut(P).library.push(helm);
+    lands(&mut g, P, "Mountain", 9, false);
+    let spell = hand(&mut g, P, &["Twinflame"])[0];
+    g.active = Some(P);
+    assert!(line_ready(&g, P, REBUILD_LINE), "control");
+    perm(&mut g, Q, "Rule of Law");
+    let st = g.turn_stamp();
+    g.player_mut(P).turn_casts = Some((st, vec![spell]));
+    assert!(!line_ready(&g, P, REBUILD_LINE), "a spell was cast this turn already");
+}
+
+// ------------------------------------------------------------------ the line checklist and partial kills on more lines
+
+fn line_ready(g: &Game, p: PlayerId, line: &str) -> bool {
+    (combos::all().iter().find(|c| c.name == line).unwrap_or_else(|| panic!("{line}")).ready)(g, p).0
+}
+
+fn go(g: &mut Game, p: PlayerId, line: &str) {
+    let i = combos::all().iter().position(|c| c.name == line).unwrap();
+    combos::attempt(g, p, i as i64).unwrap();
+    settle(g);
+}
+
+const KIKI_LINE: &str = "Kiki-Jiki + Zealous Conscripts / Felidar / Resto";
+const TRISK_LINE: &str = "Mikaeus + Triskelion";
+const STAFF_LINE: &str = "Staff of Domination + an Elf that taps for five + Ezuri / Finale / Craterhoof";
+
+#[test]
+fn kiki_line_takes_only_the_opponents_it_can_attack() {
+    let mut g = four();
+    perm(&mut g, P, "Kiki-Jiki, Mirror Breaker");
+    perm(&mut g, P, "Zealous Conscripts");
+    g.active = Some(P);
+    assert!(line_ready(&g, P, KIKI_LINE), "control");
+    perm(&mut g, Q, "Ghostly Prison");
+    assert!(line_ready(&g, P, KIKI_LINE), "the others can be attacked");
+    go(&mut g, P, KIKI_LINE);
+    assert!(g.player(Q).alive && !g.player(R).alive && !g.player(S).alive && !g.over);
+}
+
+#[test]
+fn kiki_line_needs_the_enters_trigger() {
+    let mut g = four();
+    perm(&mut g, P, "Kiki-Jiki, Mirror Breaker");
+    perm(&mut g, P, "Zealous Conscripts");
+    g.active = Some(P);
+    perm(&mut g, Q, "Hushbringer");
+    assert!(!line_ready(&g, P, KIKI_LINE));
+}
+
+#[test]
+fn trisk_line_spares_who_cannot_lose() {
+    let mut g = four();
+    perm(&mut g, P, "Mikaeus, the Unhallowed");
+    perm(&mut g, P, "Triskelion");
+    g.active = Some(P);
+    perm(&mut g, Q, "Platinum Angel");
+    assert!(line_ready(&g, P, TRISK_LINE));
+    go(&mut g, P, TRISK_LINE);
+    assert!(g.player(Q).alive && !g.player(R).alive && !g.player(S).alive && !g.over);
+}
+
+#[test]
+fn staff_line_under_artifact_ability_locks() {
+    for stop in ["Collector Ouphe", "Karn, the Great Creator"] {
+        let mut g = four();
+        perm(&mut g, P, "Staff of Domination");
+        perm(&mut g, P, "Priest of Titania");
+        for _ in 0..5 {
+            let spec = zones::Tokens { types: vec!["elf"], sick: false, ..zones::Tokens::new(1, 1) };
+            zones::make_tokens(&mut g, P, spec).unwrap();
+        }
+        hand(&mut g, P, &["Ezuri, Renegade Leader"]);
+        lands(&mut g, P, "Forest", 3, false);
+        g.active = Some(P);
+        assert!(line_ready(&g, P, STAFF_LINE), "control");
+        perm(&mut g, Q, stop);
+        assert!(!line_ready(&g, P, STAFF_LINE), "{stop}");
+    }
+}
+
+// ------------------------------------------------------------------ a free cast after an ability is paid
+
+#[test]
+fn sunforger_instant_is_countered_by_lavinia() {
+    let mut g = game();
+    let sf = perm(&mut g, P, "Sunforger");
+    let t = token(&mut g, P, 2);
+    g.perm_mut(sf).attached = Some(t);
+    lands(&mut g, P, "Mountain", 1, false);
+    lands(&mut g, P, "Plains", 1, false);
+    let threat = perm(&mut g, Q, "Avacyn, Angel of Hope");
+    perm(&mut g, Q, "Lavinia, Azorius Renegade");
+    let c = g.perm(sf).cd.unwrap();
+    let f = g.registry.get(c).and_then(|i| i.options).expect("options hook");
+    for o in f(&mut g, sf, P, None).unwrap() {
+        perform(&mut g, P, o.act.as_ref().unwrap()).unwrap();
+        settle(&mut g);
+    }
+    assert!(g.perm(threat).on_bf, "no mana was spent on the instant: Lavinia counters it");
+}
+
+#[test]
+fn the_karn_lattice_line_counts_the_lattice_under_rule_of_law() {
+    let mut g = four();
+    perm(&mut g, P, "Karn, the Great Creator");
+    let lattice = hand(&mut g, P, &["Mycosynth Lattice"])[0];
+    g.active = Some(P);
+    let line = "Karn, the Great Creator + Mycosynth Lattice";
+    assert!(line_ready(&g, P, line), "control");
+    perm(&mut g, Q, "Rule of Law");
+    let st = g.turn_stamp();
+    g.player_mut(P).turn_casts = Some((st, vec![lattice]));
+    assert!(!line_ready(&g, P, line), "a spell was cast this turn already");
 }

@@ -1,6 +1,6 @@
 //! The one checklist every combo line in the crate is read against. A line's `ready` asks the questions that apply to it:
 //!
-//! a. deaths work (`deaths_work`);
+//! a. deaths work (`deaths_work`), and the graveyard holds what a loop takes back from it (`graveyard_works`);
 //! b. enters triggers work (`enters_work`);
 //! c. life can be gained (`can_gain`);
 //! d. each activated or mana ability it uses works (`works`, `mana_works`; `combos::stopped_once_out` for a card still
@@ -36,6 +36,12 @@ pub(crate) fn enters_work(g: &Game, p: PlayerId, creature: bool) -> bool {
 /// c: p can gain life (Erebos, Archfiend of Despair and their kin; a locked life total)
 pub(crate) fn can_gain(g: &Game, p: PlayerId) -> bool {
     !g.player(p).life_locked && repl::life_gain(g, p, 1).is_some_and(|n| n > 0)
+}
+
+/// a: a card of p's that leaves the stack or the battlefield is in their graveyard to be used again (no Rest in Peace):
+/// for a loop that returns, escapes or recurs it
+pub(crate) fn graveyard_works(g: &Game, p: PlayerId) -> bool {
+    !repl::no_graveyard(g, p)
 }
 
 // ------------------------------------------------------------------ d

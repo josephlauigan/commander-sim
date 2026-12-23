@@ -760,7 +760,6 @@ fn gravecrawler_needs_only_a_zombie() {
 }
 
 #[test]
-#[ignore = "engine audit: win ignores Platinum Angel, open"]
 fn platinum_angel_stops_an_alternate_win() {
     let mut g = game();
     perm(&mut g, Q, "Platinum Angel");
