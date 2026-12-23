@@ -139,7 +139,6 @@ fn consistent(g: &Game) -> Result<(), String> {
 // ================================================================== attack 1: ward
 /// "up to one target artifact, creature, land": taps an opponent's warded creature with nothing paid
 #[test]
-#[ignore = "adv4: Teferi's +1 pays no ward, open"]
 fn teferi_who_slows_the_sunset_pays_ward() {
     let mut g = game();
     let t = perm(&mut g, P1, WARDED);
@@ -148,7 +147,6 @@ fn teferi_who_slows_the_sunset_pays_ward() {
 }
 
 #[test]
-#[ignore = "adv4: a person's Yawgmoth pays no ward, open"]
 fn a_persons_yawgmoth_pays_ward() {
     let mut g = game();
     let t = perm(&mut g, P1, WARDED);
@@ -160,7 +158,6 @@ fn a_persons_yawgmoth_pays_ward() {
 }
 
 #[test]
-#[ignore = "adv4: a person's Karn +1 pays no ward, open"]
 fn a_persons_karn_the_great_creator_pays_ward() {
     let mut g = game();
     let t = perm(&mut g, P1, CUBE);
@@ -171,7 +168,6 @@ fn a_persons_karn_the_great_creator_pays_ward() {
 }
 
 #[test]
-#[ignore = "adv4: a person's Rogue's Passage pays no ward, open"]
 fn a_persons_rogues_passage_pays_ward() {
     let mut g = game();
     let t = perm(&mut g, P1, WARDED);
@@ -186,7 +182,6 @@ fn a_persons_rogues_passage_pays_ward() {
 }
 
 #[test]
-#[ignore = "adv4: a person's Ozolith pays no ward, open"]
 fn a_persons_ozolith_pays_ward() {
     let mut g = game();
     let t = perm(&mut g, P1, WARDED);
@@ -199,7 +194,6 @@ fn a_persons_ozolith_pays_ward() {
 
 /// an Aura put onto the battlefield without being cast targets nothing (303.4f): its ward is not asked
 #[test]
-#[ignore = "adv4: an Aura that was not cast asks for ward, open"]
 fn an_uncast_aura_targets_nothing() {
     let mut bad = vec![];
     for (name, host) in
@@ -221,7 +215,7 @@ fn an_uncast_aura_targets_nothing() {
 
 /// the AI, in its own decks, keeps a removal spell whose only target has a ward it cannot pay, or that has no target
 #[test]
-#[ignore = "adv4: the AI spends removal on an unpayable ward or on nothing, open"]
+#[ignore = "adv4: fixed on the Vivi branch, un-ignore at the merge"]
 fn the_ai_keeps_removal_it_cannot_land() {
     let mut bad = vec![];
     for (deck, name, host) in [
@@ -300,7 +294,6 @@ fn songed(name: &str, before: impl Fn(&mut Game, PermId)) -> (Game, PermId, Perm
 
 /// "+2/+2 until end of turn" is over when the creature is itself again on a later turn
 #[test]
-#[ignore = "adv4: an ended pump comes back, open"]
 fn a_pump_ends_while_the_creature_is_a_land() {
     let (mut g, t, a) = songed(ANGEL, |g, t| g.perm_mut(t).eot_pt = (3, 3));
     turn::step_start(&mut g, P1).unwrap();
@@ -310,7 +303,6 @@ fn a_pump_ends_while_the_creature_is_a_land() {
 
 /// a keyword granted until end of turn, the same way
 #[test]
-#[ignore = "adv4: an ended keyword comes back, open"]
 fn a_granted_keyword_ends_while_the_creature_is_a_land() {
     let (mut g, t, a) = songed(ANGEL, |g, t| g.perm_mut(t).eot_kw.push("indestructible".into()));
     turn::step_start(&mut g, P1).unwrap();
@@ -320,7 +312,6 @@ fn a_granted_keyword_ends_while_the_creature_is_a_land() {
 
 /// Karn, the Great Creator's "until your next turn" is over too
 #[test]
-#[ignore = "adv4: Karn's animation never ends, open"]
 fn karns_animation_ends_while_the_artifact_is_a_land() {
     let mut g = game();
     let t = perm(&mut g, P1, CUBE);
@@ -331,6 +322,7 @@ fn karns_animation_ends_while_the_artifact_is_a_land() {
         &[("which noncreature artifact", CUBE), ("Karn, the Great Creator", "+1")],
     );
     assert!(g.is_creature(t));
+    g.player_mut(P0).mana.add(Kind::C, 2); // the Cube's ward {2} again: the first two paid it for Karn's +1
     let a = aura_by(&mut g, P0, SONG, t);
     turn::step_start(&mut g, P1).unwrap();
     turn::step_start(&mut g, P0).unwrap();
@@ -340,7 +332,6 @@ fn karns_animation_ends_while_the_artifact_is_a_land() {
 
 /// Mirage Mirror's copy ends with the turn, on a Mirror that is a land then
 #[test]
-#[ignore = "adv4: Mirage Mirror stays a copy, open"]
 fn a_mirage_mirrors_copy_ends_while_it_is_a_land() {
     let mut g = game();
     perm(&mut g, P0, ANGEL);
@@ -358,7 +349,6 @@ fn a_mirage_mirrors_copy_ends_while_it_is_a_land() {
 
 /// a creature its controller has had for turns is not summoning sick when it is itself again (302.6)
 #[test]
-#[ignore = "adv4: a restored creature is sick, open"]
 fn a_creature_songed_on_its_first_turn_is_not_sick_later() {
     let (mut g, t, a) = songed(ANGEL, |g, t| g.perm_mut(t).sick = true);
     turn::step_start(&mut g, P1).unwrap();
@@ -368,7 +358,6 @@ fn a_creature_songed_on_its_first_turn_is_not_sick_later() {
 
 /// a stunned permanent that is a land stays tapped and loses the counter (122.1d)
 #[test]
-#[ignore = "adv4: a stunned land untaps, open"]
 fn a_stunned_host_stays_tapped() {
     let (mut g, t, _) = songed(ANGEL, |g, t| {
         g.perm_mut(t).tapped = true;
@@ -380,7 +369,6 @@ fn a_stunned_host_stays_tapped() {
 
 /// "until this leaves the battlefield": the exiled card returns when the permanent leaves, a Forest or not
 #[test]
-#[ignore = "adv4: the exiled card never returns, open"]
 fn what_an_exiler_holds_returns_when_it_leaves_as_a_land() {
     let mut bad = vec![];
     for name in ["Banishing Light", "Portable Hole", "Static Prison", "Touch the Spirit Realm"] {
@@ -406,7 +394,6 @@ fn what_an_exiler_holds_returns_when_it_leaves_as_a_land() {
 
 /// a borrowed creature that is a land as it goes back is in one list
 #[test]
-#[ignore = "adv4: a returned host is in both lists, open"]
 fn a_borrowed_host_returns_to_one_list() {
     let mut g = game();
     let t = perm(&mut g, P1, ANGEL);
@@ -423,7 +410,6 @@ fn a_borrowed_host_returns_to_one_list() {
 
 /// the same, destroyed as a land: it is in no list afterwards
 #[test]
-#[ignore = "adv4: a dead host stays in perms, open"]
 fn a_returned_host_that_dies_as_a_land_is_gone() {
     let mut g = game();
     let t = perm(&mut g, P1, ANGEL);
@@ -620,7 +606,6 @@ fn attachments_stay_where_they_may() {
 // ================================================================== attack 5: copies
 /// Mirage Mirror as a copy of a creature that an Aura makes a Forest is the creature, among the permanents
 #[test]
-#[ignore = "adv4: the Mirror is listed as a land, open"]
 fn a_mirage_mirror_copying_a_songed_creature_is_no_land() {
     let (mut g, _, _) = songed(ANGEL, |_, _| {});
     g.player_mut(P0).mana.add(Kind::C, 2);
@@ -649,7 +634,6 @@ fn a_copy_of_a_cursed_mirrors_copy_has_haste() {
 // ================================================================== attack 7: whose card it is
 /// Oath of Teferi: "return it to the battlefield under its owner's control"
 #[test]
-#[ignore = "adv4: Oath of Teferi keeps a stolen permanent, open"]
 fn oath_of_teferi_returns_a_stolen_permanent_to_its_owner() {
     let mut g = game();
     let t = perm(&mut g, P1, "Liliana of the Veil");
@@ -667,7 +651,6 @@ fn oath_of_teferi_returns_a_stolen_permanent_to_its_owner() {
 
 /// Detention Sphere on a permanent its controller had stolen: the card returns when the Sphere leaves
 #[test]
-#[ignore = "adv4: a stolen permanent never returns, open"]
 fn detention_sphere_returns_a_stolen_permanent() {
     let mut g = game();
     let t = perm(&mut g, P0, ANGEL);
@@ -682,7 +665,6 @@ fn detention_sphere_returns_a_stolen_permanent() {
 
 /// a warped Ardent whose control changed is exiled to its owner
 #[test]
-#[ignore = "adv4: Ardent's warp exiles to its controller, open"]
 fn a_stolen_warped_creature_is_exiled_to_its_owner() {
     let mut g = game();
     let name = "Weftstalker Ardent";
@@ -700,7 +682,6 @@ fn a_stolen_warped_creature_is_exiled_to_its_owner() {
 // ================================================================== attack 8: "Full" with no code
 /// "Destroy each nonland permanent with mana value 2 or less. Add {B} or {G} for each permanent destroyed this way."
 #[test]
-#[ignore = "adv4: Culling Ritual has no code, open"]
 fn culling_ritual_destroys_the_small_permanents() {
     let mut g = game();
     let t = perm(&mut g, P1, "Llanowar Elves");
@@ -712,7 +693,6 @@ fn culling_ritual_destroys_the_small_permanents() {
 /// "At the beginning of combat on your turn, put a number of +1/+1 counters equal to Jenova's power on up to one other
 /// target creature", and others whose code left with a retired deck though `card_overrides.toml` says "Full"
 #[test]
-#[ignore = "adv4: cards marked Full have no code, open"]
 fn a_card_that_claims_full_has_code() {
     let g = game();
     let named = [
@@ -726,12 +706,26 @@ fn a_card_that_claims_full_has_code() {
         "Torbran, Thane of Red Fell",
         "Zada, Hedron Grinder",
     ];
+    // JD's engine-audit decision (fix-copies5): a card in no deck whose code left is marked Unmodeled; one in a deck
+    // (Culling Ritual, Speed) has code. Either way no card claims "Full" with none
+    let overrides: toml::Table = toml::from_str(include_str!("../../../../data/card_overrides.toml")).unwrap();
+    let status = |n: &str| overrides.get(n).and_then(|e| e.get("status")).and_then(|s| s.as_str());
     let none: Vec<&str> = named
         .into_iter()
         .filter(|n| {
             let c = card(&g, n);
-            g.registry.get(c).is_none() && !g.db.get(c).has_dsl()
+            let wipe = g.db.get(c).tags.str(sim_core::tag::Tag::Wipe); // (a wipe's code goes by its tag)
+            g.registry.get(c).is_none() && !g.db.get(c).has_dsl() && wipe.is_none() && status(n) != Some("Unmodeled")
         })
         .collect();
     assert!(none.is_empty(), "no code: {none:?}");
+    for n in ["Culling Ritual", "Speed, Young Avenger"] {
+        assert_eq!(status(n), Some("Full"), "{n} is in a deck");
+    }
+    assert!(g.registry.get(card(&g, "Speed, Young Avenger")).is_some(), "Speed has code");
+    assert_eq!(
+        g.db.get(card(&g, "Culling Ritual")).tags.str(sim_core::tag::Tag::Wipe),
+        Some("cull"),
+        "and Culling Ritual"
+    );
 }

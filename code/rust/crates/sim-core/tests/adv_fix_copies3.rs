@@ -769,9 +769,11 @@ fn a_land_aura_can_be_cast_on_a_land() {
 #[test]
 fn a_copied_song_on_a_land_is_a_forest_with_the_lands_card() {
     let mut g = game();
+    // (the Song to copy: an Aura put onto the battlefield takes a host, 303.4f, so it gets one that is not the Cradle)
+    perm(&mut g, P0, ANGEL);
+    perm(&mut g, P1, SONG);
     let l = lands(&mut g, P1, "Gaea's Cradle", 1, false)[0];
     let c = g.perm(l).real_card();
-    perm(&mut g, P1, SONG);
     person_with(&mut g, P0, &[("copy", SONG), ("enchant what", "Cradle")]);
     let e = cast_hand(&mut g, P0, "Copy Enchantment");
     no_people(&mut g);
