@@ -1242,3 +1242,33 @@ fn an_ai_cascade_does_not_cast_warriors_oath_without_winning() {
     assert!(!sim_core::impls::legends::cascade(&mut g, P, 10, "Volcanic Torrent").unwrap());
     assert!(g.doomed_turn.is_none() && g.extra_turns.is_empty());
 }
+
+/// Embereth Blaze is an instant (CR 715.3): a person casts it on another player's turn; the Virtue half is refused there
+#[test]
+fn a_person_casts_embereth_blaze_at_instant_speed() {
+    let mut g = game();
+    g.active = Some(Q);
+    let victim = perm(&mut g, Q, "Esper Sentinel");
+    let c = hand(&mut g, P, &["Virtue of Courage // Embereth Blaze"])[0];
+    let h = choosing(&mut g, P, &["Embereth Blaze", "Esper Sentinel"]);
+    g.player_mut(P).pool.add('R', 2);
+    let r = human::cast(&mut g, P, c, "hand").unwrap();
+    life::check_state(&mut g).unwrap();
+    assert!(
+        r.is_none() && !g.perm(victim).on_bf,
+        "{r:?} {:?}",
+        h.asked().iter().map(|x| &x.prompt).collect::<Vec<_>>()
+    );
+}
+
+/// Fertile Footsteps is a sorcery: a person cannot cast it on another player's turn
+#[test]
+fn a_person_cannot_cast_fertile_footsteps_at_instant_speed() {
+    let mut g = game();
+    g.active = Some(Q);
+    let c = hand(&mut g, P, &["Beanstalk Giant // Fertile Footsteps"])[0];
+    let h = person_with(&mut g, P, |_| Answer::Pick(1));
+    g.player_mut(P).pool.add('G', 7);
+    let r = human::cast(&mut g, P, c, "hand").unwrap();
+    assert!(r.is_some() && g.player(P).hand.contains(&c) && h.asked().is_empty(), "{r:?}");
+}
