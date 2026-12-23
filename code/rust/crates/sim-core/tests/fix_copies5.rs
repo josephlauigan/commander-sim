@@ -502,6 +502,117 @@ fn a_person_pays_ward_from_the_battlefield() {
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 
+/// the first ability p's permanent m offers its AI whose label holds `key`, taken
+fn ai_ability(g: &mut Game, m: PermId, key: &str, post: Option<bool>) {
+    let c = g.perm(m).card();
+    let f = g.registry.get(c).and_then(|i| i.options).unwrap();
+    let opts = f(g, m, P0, post).unwrap();
+    let o = opts.into_iter().find(|o| o.label.contains(key));
+    match o.and_then(|o| o.act) {
+        Some(Action::Ability { src, f, arg }) => assert!(f(g, src, P0, arg).unwrap()),
+        _ => eprintln!("{}: its AI offers no '{key}'", g.perm(m).name),
+    }
+}
+
+/// the AI's side of the review's rows that were read and not run: the warded creature is affected exactly when the AI
+/// could pay the ward
+#[test]
+fn the_ai_pays_ward_or_the_effect_fails() {
+    let mut bad = vec![];
+    // (row, the land, how many the ability itself costs, the action, the effect)
+    type Act = Box<dyn Fn(&mut Game, PermId)>;
+    type Done = fn(&Game, PermId) -> bool;
+    let attack = |name: &'static str| -> Act {
+        Box::new(move |g, t| {
+            let a = perm(g, P0, name);
+            let c = g.perm(a).card();
+            if name.starts_with("Smaug") {
+                // one Treasure: 1 damage, and not enough to pay the ward with
+                g.player_mut(P0).treasures = 1;
+                g.perm_mut(t).tgh = 1;
+            }
+            let f = g.registry.get(c).and_then(|i| i.attack).unwrap();
+            f(g, a, P0, &[a], P1).unwrap();
+        })
+    };
+    let answer = |name: &'static str| -> Act {
+        Box::new(move |g, t| {
+            (g.perm_mut(t).tgh, g.perm_mut(t).pow) = (3, 8); // (worth a card to the AI)
+            let c = hand(g, P0, &[name])[0];
+            let f = g.registry.get(c).and_then(|i| i.hand_defend).unwrap();
+            f(g, c, P0, P1, &mut vec![t], &mut vec![]).unwrap();
+        })
+    };
+    let enters = |name: &'static str| -> Act {
+        Box::new(move |g, t| {
+            g.perm_mut(t).tgh = 1;
+            perm(g, P0, name);
+            let c = hand(g, P0, &["Ancient Copper Dragon"])[0];
+            cast::cast_card(g, P0, c, "hand", Ctx::default()).unwrap();
+        })
+    };
+    let grenzo: Act = Box::new(|g, _| {
+        let a = perm(g, P0, "Grenzo, Havoc Raiser");
+        let c = g.perm(a).card();
+        let f = g.registry.get(c).and_then(|i| i.combat_damage).unwrap();
+        f(g, a, P0, a, P1, 3).unwrap();
+    });
+    let horror: Act = Box::new(|g, _| {
+        perm(g, P0, "Hullbreaker Horror");
+        let c = hand(g, P0, &["Sol Ring"])[0];
+        cast::cast_card(g, P0, c, "hand", Ctx::default()).unwrap();
+    });
+    let relic: Act = Box::new(|g, t| {
+        let r = perm(g, P0, "Cryogen Relic");
+        g.active = Some(P1);
+        g.perm_mut(t).tapped = true;
+        ai_ability(g, r, "stun", None);
+    });
+    let preston: Act = Box::new(|g, _| {
+        let v = perm(g, P0, "Preston, the Vanisher");
+        for _ in 0..5 {
+            let x = token(g, P0, 1);
+            g.perm_mut(x).ttypes = vec![sim_core::sym::intern("illusion")];
+        }
+        ai_ability(g, v, "", None);
+    });
+    let ballista: Act = Box::new(|g, t| {
+        (g.perm_mut(t).tgh, g.perm_mut(t).pow) = (1, 8);
+        let c = hand(g, P0, &["Walking Ballista"])[0];
+        g.player_mut(P0).hand.retain(|&x| x != c);
+        let b = zones::enter(g, P0, c, zones::Enter { plus: 2, ..Default::default() }).unwrap();
+        ai_ability(g, b, "", Some(false));
+    });
+    let goaded: Done = |g, t| sim_core::impls::t0_zurgo::goaded_by(g, t).is_some();
+    let stunned: Done = |g, t| g.perm(t).data.int(DataKey::Stun) > 0;
+    let rows: Vec<(&str, &str, usize, Act, Done)> = vec![
+        ("Glorybringer", "Mountain", 0, attack("Glorybringer"), gone),
+        ("Smaug", "Mountain", 0, attack("Smaug the Magnificent"), gone),
+        ("Grenzo", "Mountain", 0, grenzo, goaded),
+        ("Terror of the Peaks", "Mountain", 0, enters("Terror of the Peaks"), gone),
+        ("Dragon Tempest", "Mountain", 0, enters("Dragon Tempest"), gone),
+        ("Hullbreaker Horror", "Island", 0, horror, gone),
+        ("Cryogen Relic", "Island", 2, relic, stunned),
+        ("Preston", "Plains", 2, preston, gone),
+        ("Walking Ballista", "Plains", 0, ballista, gone),
+        ("Eiganjo", "Plains", 3, answer("Eiganjo, Seat of the Empire"), gone),
+        ("Razorgrass Ambush", "Plains", 2, answer("Razorgrass Ambush // Razorgrass Field"), gone),
+    ];
+    for (row, land, cost, act, done) in rows {
+        for pay in [true, false] {
+            let mut g = game();
+            let t = perm(&mut g, P1, WARDED);
+            lands(&mut g, P0, land, cost + if pay { 2 } else { 0 }, false);
+            act(&mut g, t);
+            stack::settle_stack(&mut g).unwrap();
+            if done(&g, t) != pay {
+                bad.push(format!("{row}: could pay {pay}, done {}", done(&g, t)));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
 // ------------------------------------------------------------------ Culling Ritual
 
 /// tokens, Treasures and permanents of mana value 2 or less of every player are destroyed; lands and the rest are not;
