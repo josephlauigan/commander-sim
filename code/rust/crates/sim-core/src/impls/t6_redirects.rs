@@ -246,7 +246,7 @@ pub fn redirect_counter(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
                 && crate::engine::stack::counterable(g, x)
         })
         .map(|x| {
-            // q's reading of the spell (a Tier 6 caster's Ad Nauseam is a win spell to the Tier 6 table only)
+            // q's reading of the spell
             (x.id, crate::engine::stack::value_seen_by(g, q, x).max(crate::engine::stack::imp_seen_by(g, q, x)))
         })
         .collect();
