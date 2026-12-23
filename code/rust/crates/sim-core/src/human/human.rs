@@ -217,6 +217,7 @@ pub fn step_priority(g: &mut Game, q: PlayerId, step: &str, defender: Option<Pla
             "end" => a != q || crate::impls::near_death::person_end_stop(g, q),
             "attackers" => Some(q) == defender,
             "blockers" => (q == a || Some(q) == defender) && can_act(g, q)?,
+            "first_strike" => can_act(g, q)?, // between the combat damage steps (CR 510.3)
             _ => false,
         };
         if !stop {
@@ -235,6 +236,7 @@ pub fn step_priority(g: &mut Game, q: PlayerId, step: &str, defender: Option<Pla
             "combat" => "beginning of combat",
             "attackers" => "declare attackers step",
             "blockers" => "declare blockers step",
+            "first_strike" => "first-strike damage step",
             "end" => "end step",
             other => other,
         };

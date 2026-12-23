@@ -61,8 +61,6 @@ pub struct T0c {
     pub hawk_hit: Vec<(PermId, TurnStamp)>,
     /// Heroic Sacrifice: (the player, the chosen creature, the turn) damage to the player and their creatures goes there
     pub sac: Option<(PlayerId, PermId, TurnStamp)>,
-    /// damage redirected to the Heroic Sacrifice creature so far this combat
-    pub sac_dmg: i32,
 }
 
 // ------------------------------------------------------------------ helpers
@@ -451,8 +449,9 @@ fn hercules_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Play
     Ok(vec![])
 }
 
-/// Hercules was dealt damage in combat and survived: the first time each turn, that many +1/+1 counters
-fn hercules_damaged(g: &mut Game, m: PermId, dmg: i32) {
+/// Hercules was dealt damage in a combat damage step and survived it: the first time each turn, that many +1/+1
+/// counters (called for every creature that was dealt damage, after the step's state-based actions)
+pub fn hercules_damaged(g: &mut Game, m: PermId, dmg: i32) {
     if dmg > 0
         && live(g, m)
         && card_name(g, m) == Some(HERCULES)
@@ -470,24 +469,11 @@ fn hawk_mark(g: &mut Game, victim: PermId) {
     g.t0c.hawk_hit.push((victim, st));
 }
 
-/// Called from combat for a pair that fights (a deals damage to b, b to a): marks what Hawkeye hurts
-pub fn pair_mark(g: &mut Game, a: PermId, b: PermId) {
-    if owner(g, a) == owner(g, b) {
-        return;
+/// Called from combat for each time `src` deals damage to the creature `victim`: marks what Hawkeye hurts
+pub fn hawk_hurt(g: &mut Game, src: PermId, victim: PermId) {
+    if card_name(g, src) == Some(HAWKEYE) && owner(g, src) != owner(g, victim) {
+        hawk_mark(g, victim);
     }
-    if card_name(g, a) == Some(HAWKEYE) && epow(g, a) > 0 {
-        hawk_mark(g, b);
-    }
-    if card_name(g, b) == Some(HAWKEYE) && epow(g, b) > 0 {
-        hawk_mark(g, a);
-    }
-}
-
-/// Called from combat after a pair fought: a Hercules that survived counts the damage it took
-pub fn pair_after(g: &mut Game, a: PermId, b: PermId) {
-    let (pa, pb) = (epow(g, a), epow(g, b));
-    hercules_damaged(g, b, pa);
-    hercules_damaged(g, a, pb);
 }
 
 /// a creature an opponent controls died after Hawkeye dealt damage to it this turn: draw a card
@@ -914,11 +900,10 @@ fn sac_pick(g: &Game, p: PlayerId) -> Option<PermId> {
 
 /// Heroic Sacrifice (instant): until end of turn all damage that would be dealt to you and your creatures goes to the
 /// chosen creature instead. The AI casts it as the defender, after blocks, when the attack is dangerous
-/// (`sac_defend`); damage is redirected in combat (`sac_creature`, `sac_player`, `sac_finish`).
+/// (`sac_defend`); damage is redirected in combat (`sac_active`, `sac_payoff`).
 fn sac_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     if let Some(t) = sac_pick(g, p) {
         g.t0c.sac = Some((p, t, g.turn_stamp()));
-        g.t0c.sac_dmg = 0;
         crate::glog!(
             g,
             "    Heroic Sacrifice: damage to {} and their creatures goes to {}",
@@ -936,41 +921,9 @@ pub fn sac_active(g: &Game, d: PlayerId) -> Option<PermId> {
     }
 }
 
-/// Called from combat: b (a creature of d's) would be dealt `dmg` combat damage; true when Heroic Sacrifice sends it
-/// to the chosen creature instead
-pub fn sac_creature(g: &mut Game, d: PlayerId, b: PermId, dmg: i32) -> bool {
-    match sac_active(g, d) {
-        Some(t) if t != b && dmg > 0 => {
-            g.t0c.sac_dmg += dmg;
-            true
-        }
-        _ => false,
-    }
-}
-
-/// Called from combat: d would take `dmg` combat damage; true when it goes to the chosen creature instead
-pub fn sac_player(g: &mut Game, d: PlayerId, dmg: i32) -> bool {
-    if sac_active(g, d).is_some() && dmg > 0 {
-        g.t0c.sac_dmg += dmg;
-        true
-    } else {
-        false
-    }
-}
-
-/// Called at the end of combat damage: the chosen creature takes what was redirected; if it dies, its counters move to
-/// another creature of the player's and they draw a card
-pub fn sac_finish(g: &mut Game) -> Res {
-    let n = std::mem::take(&mut g.t0c.sac_dmg);
-    let Some((p, t, _)) = g.t0c.sac else { return Ok(()) };
-    if n == 0 || !live(g, t) || n < etgh(g, t) || crate::engine::values::indestructible(g, t) {
-        return Ok(());
-    }
-    let plus = g.perm(t).plus;
-    die(g, t, "destroy")?;
-    if live(g, t) {
-        return Ok(());
-    }
+/// The chosen creature died (combat damage, redirected to it or its own): its counters move to another creature of the
+/// player's and they draw a card
+pub fn sac_payoff(g: &mut Game, p: PlayerId, t: PermId, plus: i32) -> Res {
     let others: Vec<PermId> =
         g.player(p).perms.iter().copied().filter(|&m| m != t && live(g, m) && g.is_creature(m)).collect();
     if let Some(m) = max_by(&others, |m| pval(g, m)) {

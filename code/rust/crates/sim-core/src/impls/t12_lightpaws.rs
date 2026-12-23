@@ -56,6 +56,7 @@ use crate::flow::Res;
 use crate::hooks::{Event, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::common::{AURA, AuraSpec, aura, aura_spec, auras_on, oring_exile, oring_return, own_host};
+use crate::satsum::SatSum;
 use crate::state::{Ctx, DataKey, Game, LockEnd, LockKind, Val};
 use crate::sym::Sym;
 
@@ -303,8 +304,39 @@ pub fn pariah_take(g: &mut Game, p: PlayerId, dmg: i32) -> bool {
     true
 }
 
-/// the creatures under a Pariah that have taken damage equal to their toughness this turn die (after combat damage,
-/// or at once for other damage); one that survives being destroyed (umbra armor, regeneration) loses that damage
+/// the damage Pariahs on `m` have redirected to it this turn
+pub fn pariah_damage(g: &Game, m: PermId) -> i32 {
+    if g.auras.is_empty() {
+        return 0;
+    }
+    let st = g.turn_stamp();
+    g.auras
+        .iter()
+        .filter(|&&a| live(g, a) && name_is(g, a, PARIAH) && g.perm(a).attached == Some(m))
+        .map(|&a| match g.perm(a).data.get(DataKey::T12Pariah) {
+            Some(Val::List(v)) if v.first() == Some(&Val::Stamp(st)) => match v.get(1) {
+                Some(Val::Int(n)) => *n as i32,
+                _ => 0,
+            },
+            _ => 0,
+        })
+        .ssum()
+}
+
+/// `m` survived being destroyed (umbra armor, regeneration): the redirected damage is removed with the rest
+pub fn pariah_forgive(g: &mut Game, m: PermId) {
+    if g.auras.is_empty() {
+        return;
+    }
+    for a in g.auras.clone() {
+        if g.perm(a).on_bf && g.perm(a).attached == Some(m) {
+            g.perm_mut(a).data.remove(DataKey::T12Pariah);
+        }
+    }
+}
+
+/// the creatures under a Pariah that have taken damage equal to their toughness this turn die (other damage than
+/// combat: combat damage is judged with its step, `engine::combat`); one that survives being destroyed (umbra armor, regeneration) loses that damage
 pub fn pariah_finish(g: &mut Game) -> Res {
     if g.auras.is_empty() {
         return Ok(());

@@ -141,18 +141,23 @@ pub fn battles_for(g: &Game, p: PlayerId, d: PlayerId) -> Vec<PermId> {
 /// Combat damage dealt to a battle removes that many defense counters; with none left it is defeated. Called by
 /// `combat::resolve_blocks` for an attacker that `combat::walker_attacks` sent at battle w.
 pub fn battle_damage(g: &mut Game, p: PlayerId, a: PermId, w: PermId, dmg: i32) -> Res {
-    let left = (defense(g, w) - dmg).max(0);
-    g.perm_mut(w).data.set(DataKey::Defense, Val::Int(left as i64));
-    crate::glog!(g, "    {} deals {} to {} (defense {})", g.perm(a).name, dmg, g.perm(w).name, left);
-    if left == 0 {
+    battle_mark(g, a, w, dmg);
+    if defense(g, w) <= 0 {
         battle_defeated(g, p, w)?;
     }
     Ok(())
 }
 
+/// the defense counters `a`'s damage takes off battle w (combat defeats it with the step's state-based actions)
+pub fn battle_mark(g: &mut Game, a: PermId, w: PermId, dmg: i32) {
+    let left = (defense(g, w) - dmg).max(0);
+    g.perm_mut(w).data.set(DataKey::Defense, Val::Int(left as i64));
+    crate::glog!(g, "    {} deals {} to {} (defense {})", g.perm(a).name, dmg, g.perm(w).name, left);
+}
+
 /// "When the last defense counter is removed from this battle, it's defeated": a Siege's controller exiles it, then
 /// may cast it transformed without paying its mana cost (Invasion of Ikoria: Zilortha, Apex of Ikoria).
-fn battle_defeated(g: &mut Game, p: PlayerId, w: PermId) -> Res {
+pub(crate) fn battle_defeated(g: &mut Game, p: PlayerId, w: PermId) -> Res {
     let Some(c) = g.perm(w).cd else { return Ok(()) };
     let o = g.perm(w).orig;
     crate::engine::zones::leave(g, w)?;
