@@ -113,6 +113,9 @@ struct Spare {
 /// a price, and of which spare units which tap it buys
 type Bought = (Price, Vec<(usize, Level)>);
 
+/// the best buy so far: what it costs, the last resorts it uses up, its price, and the taps
+type Best = (CostKey, usize, Price, Vec<(usize, Level)>);
+
 /// the generic mana paid: the price, the taps bought, and the last resorts used up
 struct Generic {
     price: Price,
@@ -418,7 +421,7 @@ impl<'a> Search<'a> {
     fn buy(&self, spare: &[Spare], need: u32, lr: u32, paid: Price) -> Option<Generic> {
         let mut lasts: Vec<usize> = (0..spare.len()).filter(|&s| spare[s].last).collect();
         lasts.sort_by_key(|&s| std::cmp::Reverse(spare[s].free.all)); // stable
-        let mut best: Option<(CostKey, usize, Price, Vec<(usize, Level)>)> = None;
+        let mut best: Option<Best> = None;
         let mut got = 0u32;
         for k in 0..=lasts.len() {
             if k > 0 {
