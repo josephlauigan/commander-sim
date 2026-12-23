@@ -205,7 +205,7 @@ fn titania_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
             if let Some(i) = g.player(o).gy.iter().position(|&x| x == c) {
                 g.player_mut(o).gy.remove(i);
             }
-            g.add_land(o, c, false);
+            crate::engine::turn::put_land(g, o, c, false)?;
             crate::engine::zones::landfall(g, o)?;
         }
     }

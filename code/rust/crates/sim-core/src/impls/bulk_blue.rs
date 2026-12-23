@@ -397,7 +397,7 @@ fn relm_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
             if let Some(&l) = ls.last() {
                 let cd = g.perm(l).card();
                 crate::glog!(g, "    {} creates a token copy of {}", pname(g, p), g.db.get(cd).name);
-                g.add_land(p, cd, false);
+                crate::engine::turn::put_land(g, p, cd, false)?;
             }
         }
     }

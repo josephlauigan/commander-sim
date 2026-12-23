@@ -211,7 +211,7 @@ fn chapter(g: &mut Game, p: PlayerId, src: PermId, n: i64) -> Res {
             let ls: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&c| g.db.get(c).land).collect();
             for c in ls {
                 remove_card(&mut g.player_mut(p).gy, c);
-                g.add_land(p, c, false);
+                crate::engine::turn::put_land(g, p, c, false)?;
                 landfall(g, p)?;
             }
             let gy = std::mem::take(&mut g.player_mut(p).gy);
@@ -880,8 +880,9 @@ fn behemoth_cost(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// attacker `a` and defending player `d`
 pub fn flyer_barred(g: &Game, a: PermId, d: PlayerId) -> bool {
     let x = g.perm(a);
-    (x.fly || x.eot_kw.contains(&"flying") || crate::engine::combat::kw(g, a, "flying"))
-        && g.player(d).perms.iter().any(|&m| on_bf(g, m) && cname(g, m) == SANDWURM)
+    // (the opponent's board first: it is the cheaper look, and almost always the one that says no)
+    g.player(d).perms.iter().any(|&m| on_bf(g, m) && cname(g, m) == SANDWURM)
+        && (x.fly || x.eot_kw.contains(&"flying") || crate::engine::combat::kw(g, a, "flying"))
 }
 
 // ------------------------------------------------------------------ Anikthea, Hand of Erebos

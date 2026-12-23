@@ -1681,7 +1681,7 @@ fn coiling(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     {
         let c = g.player_mut(o).library.pop().unwrap();
         if g.db.get(c).land {
-            g.add_land(o, c, false);
+            crate::engine::turn::put_land(g, o, c, false)?;
             landfall(g, o)?;
         } else {
             g.player_mut(o).hand.push(c);

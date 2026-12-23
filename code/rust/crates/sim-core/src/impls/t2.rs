@@ -1119,7 +1119,7 @@ fn wg_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     ls.truncate(2);
     for c in ls {
         remove_card(&mut g.player_mut(p).gy, c);
-        let l = g.add_land(p, c, false);
+        let l = crate::engine::turn::put_land(g, p, c, false)?;
         landfall(g, p)?;
         if g.db.get(c).tag(Tag::F) && g.player(p).lands.last() == Some(&l) {
             crack_fetch(g, p, l)?;

@@ -353,7 +353,7 @@ fn kotwo(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         if let Some(&x) = cs.first() {
             remove_card(&mut g.player_mut(o).library, x);
             shuffle_library(g, o);
-            g.add_land(o, x, false);
+            crate::engine::turn::put_land(g, o, x, false)?;
         }
     }
     Ok(())

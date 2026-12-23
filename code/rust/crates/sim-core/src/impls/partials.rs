@@ -289,7 +289,7 @@ fn chaos_warp(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
             enter(g, q, top, Enter::default())?;
         } else if d.land {
             g.player_mut(q).library.pop();
-            g.add_land(q, top, false);
+            crate::engine::turn::put_land(g, q, top, false)?;
         }
     }
     Ok("gy")
@@ -928,7 +928,7 @@ fn rabble_play(g: &mut Game, src: Src, p: PlayerId, _atk: &[PermId], _d: PlayerI
         let Some(Val::Card(c)) = g.perm_mut(src).data.remove(DataKey::Hidden) else { return Ok(vec![]) };
         crate::glog!(g, "    Rabble Rousing plays the hidden {}", g.db.get(c).name);
         if g.db.get(c).land {
-            g.add_land(p, c, false);
+            crate::engine::turn::put_land(g, p, c, false)?;
         } else {
             cast_card(g, p, c, "lib", Ctx::default())?;
         }

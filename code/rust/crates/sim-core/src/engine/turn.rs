@@ -108,6 +108,13 @@ pub(crate) fn entry_tapped(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     Ok(!paid)
 }
 
+/// Land card c put onto p's battlefield by an effect (no land drop): tapped if the effect says so, else as the card's own
+/// enters-tapped text says (`entry_tapped`).
+pub(crate) fn put_land(g: &mut Game, p: PlayerId, c: CardId, tapped: bool) -> Res<PermId> {
+    let tapped = tapped || entry_tapped(g, p, c)?;
+    Ok(g.add_land(p, c, tapped))
+}
+
 /// the basic land types of a land on the battlefield (Blood Moon, Yavimaya, Urborg): layer 4 of the characteristics pass
 fn land_types(g: &Game, l: PermId) -> crate::cards::Colors {
     crate::engine::chars::land_types(g, l)
@@ -486,8 +493,7 @@ pub fn enter_token_land_copy(g: &mut Game, p: PlayerId, cd: CardId, exc: crate::
     if have >= crate::engine::zones::TOKEN_CAP {
         return Ok(None);
     }
-    let tapped = land_enters_tapped(g, p, cd);
-    let l = g.add_land(p, cd, tapped);
+    let l = put_land(g, p, cd, false)?;
     g.enter_no += 1;
     let born = g.enter_no;
     let x = g.perm_mut(l);
