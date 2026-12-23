@@ -148,6 +148,8 @@ pub(crate) struct State {
     pub autopass_log: Vec<(usize, String, String)>,
     pub run: Gen,
     pub thread: Option<JoinHandle<()>>,
+    /// `close` has ended this game: nothing starts it again (a rewind or a start that was on its way)
+    pub closed: bool,
     pub outcome: Option<Outcome>,
 }
 
@@ -309,6 +311,7 @@ impl Session {
                 autopass_log: vec![],
                 run: Gen { abort: Arc::new(AtomicBool::new(false)), tx: HashMap::new() },
                 thread: None,
+                closed: false,
                 outcome: None,
             }),
             humans,
@@ -410,8 +413,13 @@ impl Session {
             rxs.push((k.clone(), r));
         }
         // install this generation before the thread can run: the replay reaches its first live decision fast, and a
-        // thread that still saw the closed generation of the game before the rewind would answer Cancel and end the game
-        self.st.lock().unwrap().run = Gen { abort: abort.clone(), tx };
+        // thread that still saw the closed generation of the game before the rewind would answer Cancel and end the game.
+        // The lock is held until the thread is stored: a `close` comes before (and nothing starts) or after (and ends it)
+        let mut st = self.st.lock().unwrap();
+        if st.closed {
+            return;
+        }
+        st.run = Gen { abort: abort.clone(), tx };
         let me = self.clone();
         let flag = abort.clone();
         let h = std::thread::Builder::new()
@@ -424,7 +432,7 @@ impl Session {
                 }
             })
             .expect("spawn game thread");
-        self.st.lock().unwrap().thread = Some(h);
+        st.thread = Some(h);
     }
 
     fn closed(&self) {
@@ -841,6 +849,7 @@ impl Session {
     pub fn close(&self, join: Duration) {
         let h = {
             let mut st = self.st.lock().unwrap();
+            st.closed = true;
             st.run.close();
             st.thread.take()
         };
