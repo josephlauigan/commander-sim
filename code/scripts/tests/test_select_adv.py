@@ -1,4 +1,4 @@
-"""Adversarial selector tests. Regression assertions intentionally fail on acd90d0e.
+"""Adversarial selector tests. They failed on acd90d0e, the first version of crates mode.
 
 Standard library only; no cargo, network, or edits to the checkout under review.
 """

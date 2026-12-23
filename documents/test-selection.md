@@ -27,12 +27,14 @@ that can reach only some crates runs those crates (crates mode, below). Anything
 ## Crates mode
 
 A change that list mode does not take can still be unable to reach every crate. Then `test-select` answers `crates` and
-every test of the crates it can reach runs (`cargo test --release --no-fail-fast -p A -p B`). It needs no fresh manifest.
+every test of the crates it can reach runs (`cargo test --release --no-fail-fast -p A -p B`). It needs no fresh manifest,
+but a document needs one that is readable: missing, broken or of another version means `full`.
 
 - It applies when every path is a file of one crate, `code/data/knowledge/**` (read by `cardgen`), a markdown document
   outside `documents/audit/`, or `CLAUDE.md` / `AGENTS.md`. Any other path means `full`, `Cargo.*` files included.
-- The crates that run: the owner of each changed file; any crate whose Rust sources name the changed crate's directory,
-  the knowledge directory or the changed document (a full-line comment does not count); any crate that includes a
+- The crates that run: the owner of each changed file; any crate whose Rust sources name the changed crate's directory
+  or the knowledge directory (a full-line comment does not count); any crate whose sources can open a changed document
+  (they name it, a folder it is in, or `documents` with no file after it); any crate that includes a
   changed file; any crate the manifest saw reading a changed document; and everything that depends on one of those, by
   the `Cargo.toml` files. When that is every crate, as for `sim-core`, the answer is `full`.
 - Example: a `sim-cli` change also runs `cardgen`, because `cardgen/tests/deck_names.rs` reads a `sim-cli` source.

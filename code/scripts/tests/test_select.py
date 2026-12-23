@@ -678,9 +678,26 @@ class CratesMode(unittest.TestCase):
     def test_dependencies_are_read_from_the_cargo_files(self):
         for dep in ('[dev-dependencies]\npractice = { path = "../practice" }', '[build-dependencies]\npractice = { path = "../practice" }',
                     '[target."cfg(unix)".dependencies]\npractice = { path = "../practice" }',
-                    '[dependencies.other]\npackage = "practice"\npath = "../practice"', '[dev-dependencies]\npractice.workspace = true'):
+                    '[dependencies.other]\npackage = "practice"\npath = "../practice"'):
             with self.subTest(dep=dep):
                 self.assertEqual(self.crates(self.C + "practice/src/a.rs", cargo={"cardgen": dep}), ["cardgen", "practice", "sim-cli"])
+
+    def test_an_inherited_dependency_the_workspace_does_not_define_is_full(self):
+        self.assertEqual(self.crates(self.C + "practice/src/a.rs", cargo={"cardgen": "ui.workspace = true"}), "full")
+
+    def test_how_a_document_can_be_opened(self):
+        doc = "documents/sub/notes.md"
+        for text in ('"documents/sub/notes.md"', '"documents/"', '"documents/sub/"', 'format!("documents/{name}")', '.join("documents")',
+                     'layout::documents(&code)', 'layout::documents(&code).join("sub")', 'p.documents().join(name)', '"notes.md"'):
+            with self.subTest(text=text):
+                self.assertTrue(ts.may_read_document(text, doc))
+        for text in ('"documents/audit/"', '"documents/other.md"', 'layout::documents(&code).join("other.md")', "my_documents", "documentsX"):
+            with self.subTest(text=text):
+                self.assertFalse(ts.may_read_document(text, doc))
+
+    def test_a_stale_manifest_still_allows_a_document_nobody_opens(self):
+        self.assertEqual(self.crates("documents/notes.md", tree_hash="other"), [])
+        self.assertEqual(self.crates("documents/notes.md", tree_hash=RuntimeError("no tree")), "full")
 
     def test_a_crate_whose_source_names_the_changed_crate_is_added(self):
         for text in ('let p = root().join("code/rust/crates/sim-cli/src/decks.rs");', '#[path = "../../sim-cli/tests/x.rs"]\nmod x;'):
