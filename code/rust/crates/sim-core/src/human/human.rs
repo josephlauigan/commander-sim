@@ -453,7 +453,7 @@ fn cast_usable(g: &Game, q: PlayerId, c: CardId) -> bool {
         // a legal target they can pay for, or (Mystic Confluence) a mode that needs none
         return can_counter_now(g, q, c) || confluence_ready(g, q, c);
     }
-    if matches!(&*d.name, super::redirect::COMMANDEER | super::redirect::MISDIRECTION) {
+    if matches!(&*d.name, super::redirect::COMMANDEER | super::redirect::MISDIRECTION | super::redirect::IMPS) {
         return can_redirect_now(g, q, c);
     }
     if d.land || engine::values::silenced(g, q) {
@@ -463,13 +463,19 @@ fn cast_usable(g: &Game, q: PlayerId, c: CardId) -> bool {
     let against = d.instant
         && g.stack.iter().filter_map(|it| it.card).any(|s| engine::altcost::open(g, q, c, Some(s)))
         && alt_reachable(g, q, c);
-    (against || (legal::instant_speed(g, q, c) && spell_payable(g, q, c))) && has_target(g, q, c, "hand")
+    let flare = !cards::flare_fodder(g, q, c).is_empty();
+    (against || (legal::instant_speed(g, q, c) && (flare || spell_payable(g, q, c)))) && has_target(g, q, c, "hand")
 }
 
 /// the spell c has what it needs to be cast besides its price: a legal target, another cost, no permanent against it
 fn has_target(g: &Game, q: PlayerId, c: CardId, from: &str) -> bool {
     match &*g.db.get(c).name {
         "Return the Favor" => g.stack.iter().any(|it| !it.countered),
+        "Twincast" | "Flare of Duplication" => g.stack.iter().any(|it| {
+            !it.countered
+                && it.kind == StackKind::Spell
+                && it.card.is_some_and(|x| g.db.get(x).instant || g.db.get(x).sorcery)
+        }),
         super::protect::SWAT => !super::protect::swat_items(g).is_empty(),
         super::protect::NOTW => !super::protect::notw_items(g, q).is_empty(),
         _ => legal::cast_blocked(&mut super::as_if(g, q), q, c, from).is_none(),
@@ -707,7 +713,11 @@ enum Response {
 fn own_route(g: &Game, c: CardId) -> bool {
     matches!(
         card_name(g, c).as_str(),
-        super::protect::NOTW | super::protect::SWAT | super::redirect::MISDIRECTION | super::redirect::COMMANDEER
+        super::protect::NOTW
+            | super::protect::SWAT
+            | super::redirect::MISDIRECTION
+            | super::redirect::IMPS
+            | super::redirect::COMMANDEER
     ) || super::modes::handles(g, c)
         || cards::copy_card(g, c)
 }
@@ -719,7 +729,7 @@ fn respond_card(g: &mut Game, q: PlayerId, c: CardId) -> Res<Response> {
     Ok(match card_name(g, c).as_str() {
         super::protect::NOTW => done(super::protect::not_of_this_world(g, q, c)?),
         super::protect::SWAT => done(super::protect::deflecting_swat(g, q, c)?),
-        super::redirect::MISDIRECTION => done(super::redirect::misdirection(g, q, c)?),
+        super::redirect::MISDIRECTION | super::redirect::IMPS => done(super::redirect::misdirection(g, q, c)?),
         super::redirect::COMMANDEER => done(super::redirect::commandeer(g, q, c)?),
         _ if super::modes::handles(g, c) => match super::modes::play(g, q, c)? {
             Some(why) => Response::Refused(why),
@@ -1447,6 +1457,13 @@ fn mockingbird_pick(g: &mut Game, p: PlayerId, spent: u32, ctx: &mut Ctx) -> Res
 /// cast card c from zone (its costs from your pool); restricted mana (Secluded Courtyard) may pay for it if it's a
 /// creature spell of the named type
 pub fn cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<String>> {
+    // Twincast and Flare of Duplication copy a spell on the stack: cast as a response is, at the one on top
+    if zone == "hand"
+        && cards::plain_copy(g, c)
+        && let Some((top, by)) = g.stack.last().map(|top| (top.card, top.controller))
+    {
+        return cards::copy_in_response(g, p, c, top, by);
+    }
     let prev = std::mem::replace(&mut g.player_mut(p).pool.spending, Some(Spending::Card(c)));
     let r = cast_inner(g, p, c, zone);
     g.player_mut(p).pool.spending = prev;

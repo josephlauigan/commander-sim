@@ -2323,7 +2323,69 @@ fn niv_draw(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
 // ------------------------------------------------------------------ copying a spell: Return the Favor, Dualcaster Mage
 /// cards.copy_card
 pub fn copy_card(g: &Game, c: CardId) -> bool {
-    matches!(&*g.db.get(c).name, "Return the Favor" | "Dualcaster Mage")
+    matches!(&*g.db.get(c).name, "Return the Favor" | "Dualcaster Mage") || plain_copy(g, c)
+}
+
+/// "Copy target instant or sorcery spell. You may choose new targets for the copy."
+pub fn plain_copy(g: &Game, c: CardId) -> bool {
+    matches!(&*g.db.get(c).name, "Twincast" | "Flare of Duplication")
+}
+
+/// the nontoken red creatures p may sacrifice instead of paying Flare of Duplication's mana cost
+pub(super) fn flare_fodder(g: &Game, p: PlayerId, c: CardId) -> Vec<PermId> {
+    if &*g.db.get(c).name != "Flare of Duplication" || !crate::engine::altcost::tax_payable(g, p, c) {
+        return vec![];
+    }
+    g.player(p)
+        .perms
+        .iter()
+        .copied()
+        .filter(|&m| {
+            let x = g.perm(m);
+            !x.phased && !x.token && g.is_creature(m) && crate::engine::values::colors_of(g, m).has('R')
+        })
+        .collect()
+}
+
+/// p casts Twincast or Flare of Duplication at the instant or sorcery `spell`
+fn twincast_in_response(g: &mut Game, p: PlayerId, c: CardId, spell: CardId, ctx: Option<Ctx>) -> Res<Why> {
+    let name = cname(g, c);
+    let sd = g.db.get(spell);
+    if !(sd.instant || sd.sorcery) {
+        return Ok(Some(format!("{name} copies an instant or sorcery spell; {} is not one.", sd.name)));
+    }
+    let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
+    let fodder = flare_fodder(g, p, c);
+    let short = super::mana::card_cost_problem(g, p, c, gn, &pips);
+    let mut sacrifice = short.is_some();
+    if sacrifice && fodder.is_empty() {
+        return Ok(Some(format!("Can't cast {name}. {}", short.unwrap_or_default())));
+    }
+    if !sacrifice && !fodder.is_empty() {
+        let labels = vec![
+            format!("pay {}", super::mana::cost_text(gn, &pips)),
+            "sacrifice a nontoken red creature instead".to_string(),
+        ];
+        let Some(k) = pick(g, p, "choose", &format!("{name}: how do you pay?"), &labels)? else { return Ok(None) };
+        sacrifice = k == 1;
+    }
+    if sacrifice {
+        let labels: Vec<String> = fodder.iter().map(|&m| g.perm(m).name.to_string()).collect();
+        let prompt = format!("{name}: sacrifice which creature?");
+        let Some(k) = pick(g, p, "target", &prompt, &labels)? else { return Ok(None) };
+        if !crate::engine::altcost::pay_tax(g, p, c)? {
+            return Ok(Some(format!("Can't pay the extra cost of casting {name}.")));
+        }
+        crate::glog!(g, "  {} sacrifices {} to cast {name}", pname(g, p), labels[k]);
+        crate::engine::zones::die(g, fodder[k], "sac")?;
+    } else if let Some(why) = super::mana::pay_card_from_pool(g, p, c, gn, &pips) {
+        return Ok(Some(why));
+    }
+    let what = format!("{name} at {}", g.db.get(spell).name);
+    let Some(who) = spell_cast(g, p, c, 5.0, Some(&what))? else { return Ok(None) };
+    crate::engine::cast::copy_spell(g, who, spell, ctx.as_ref(), false)?;
+    gy_push(g, p, c);
+    Ok(None)
 }
 
 /// cards.copy_in_response: p casts Return the Favor or Dualcaster Mage at `spell` (cast by `caster`, on the stack
@@ -2338,6 +2400,9 @@ pub fn copy_in_response(g: &mut Game, p: PlayerId, c: CardId, spell: Option<Card
     };
     if &*g.db.get(c).name == "Dualcaster Mage" {
         return super::urdragon::dualcaster_flash(g, p, c, spell, ctx);
+    }
+    if plain_copy(g, c) {
+        return twincast_in_response(g, p, c, spell, ctx);
     }
     let mut modes: Vec<(&str, String)> = vec![];
     if s_is {

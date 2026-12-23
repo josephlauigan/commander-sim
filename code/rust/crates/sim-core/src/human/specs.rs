@@ -31,6 +31,8 @@ pub enum Tk {
     Player,
     /// a creature you don't control
     OppCreature,
+    /// an attacking or blocking creature
+    Fighting,
 }
 
 /// One thing the person is asked as the spell is cast.
@@ -106,6 +108,7 @@ pub fn spec(name: &str) -> Option<&'static [Ask]> {
         "Glimpse the Unthinkable" | "Hymn to Tourach" => &[Ask::Target(Tk::Player)],
         "Chandra's Ignition" | "Nibelheim Aflame" => &[Ask::Host],
         "Slip Out the Back" => &[Ask::Target(Tk::Creature)],
+        "Razorgrass Ambush // Razorgrass Field" => &[Ask::Target(Tk::Fighting)],
         "Decimate" => &[Ask::Decimate],
         "Akroma's Will" => &[Ask::Will],
         "Winds of Abandon" => &[Ask::Overload],
@@ -143,6 +146,7 @@ fn perm_cands(g: &Game, p: PlayerId, c: CardId, kind: Tk) -> Vec<PermId> {
                 Tk::CreatureOrPw => cr || pw,
                 Tk::OwnCreature => cr && x.owner == p,
                 Tk::OppCreature => cr && x.owner != p,
+                Tk::Fighting => cr && (g.in_combat.contains(&m) || g.blocking.contains(&m)),
                 Tk::Player => false,
             };
             if !ok || x.phased || (x.owner != p && (untargetable(g, m) || protected_from(g, m, pips))) {
@@ -335,6 +339,7 @@ pub fn choose_pre(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Pre> {
                 let what = match kind {
                     Tk::CreatureOrPw => "creature or planeswalker",
                     Tk::OwnCreature => "creature you control",
+                    Tk::Fighting => "attacking or blocking creature",
                     _ => "creature",
                 };
                 let pr = format!("{name}: choose a target ({what})");

@@ -2450,7 +2450,14 @@ pub fn counterable_but_veil(g: &Game, it: &StackItem) -> bool {
 
 /// cards tagged as counterspells that only move their target (to the hand, or the library), so a spell that can't be
 /// countered is still a legal target for them
-pub const MOVES_NOT_COUNTERS: [&str; 3] = ["Bilbo's Gambit", "Fatehold Charm", "Sudden Setback"];
+pub const MOVES_NOT_COUNTERS: [&str; 6] = [
+    "Bilbo's Gambit",
+    "Fatehold Charm",
+    "Sudden Setback",
+    "Reprieve",
+    "Sink into Stupor // Soporific Springs",
+    "Venser, Shaper Savant",
+];
 
 /// does card c take a spell off the stack without countering it (Mindbreak Trap's exile, `MOVES_NOT_COUNTERS`)
 pub fn moves_spell(g: &Game, c: CardId) -> bool {
@@ -2800,6 +2807,9 @@ pub fn counter_ok_item(g: &Game, q: PlayerId, ctr: CardId, it: &StackItem) -> bo
 fn counter_restriction(g: &Game, q: PlayerId, ctr: CardId, c: CardId, it: Option<&StackItem>) -> bool {
     let d = g.db.get(c);
     let mv = spell_mv(g, c, it.map_or(0, |x| x.ctx.x));
+    if &*g.db.get(ctr).name == "Venser, Shaper Savant" {
+        return true; // "return target spell or permanent": any spell (a creature card, so no `ctr` tag)
+    }
     match g.db.get(ctr).tags.str(Tag::Ctr) {
         Some("any") => true,
         Some("nc") => !d.creature,
@@ -4003,8 +4013,8 @@ pub fn counter_side_effects(g: &mut Game, q: PlayerId, p: PlayerId, ctr: CardId)
     if name == "Amazing Acrobatics" && !crate::human::is_human(g, q) {
         crate::impls::bulk_blue::acrobatics_tap(g, q)?; // its other mode: tap one or two creatures
     }
-    if name == "Dismiss" {
-        draw(g, q, 1, false)?; // Dismiss: counter target spell. Draw a card.
+    if name == "Dismiss" || name == "Reprieve" {
+        draw(g, q, 1, false)?; // Dismiss, Reprieve: the spell is countered or returned, and "draw a card"
     }
     if name == "Statute of Denial"
         && g.player(q).perms.iter().any(|&m| g.is_creature(m) && !g.perm(m).phased && colors_of(g, m).has('U'))

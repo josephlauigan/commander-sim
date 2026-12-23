@@ -7,6 +7,7 @@ mod play_common;
 
 use play_common::*;
 use sim_core::hooks::{Action, Opt};
+use sim_core::human::alt;
 use sim_core::ids::CardId;
 use sim_core::state::Step;
 use sim_core::testkit::data_dir;
@@ -445,6 +446,42 @@ fn the_classes_are_those_of_the_printed_text() {
         let uses: BTreeSet<&str> = want.iter().copied().filter(|&x| x != "cast").collect();
         if uses != text {
             bad.push(format!("{k}: its text gives {text:?}, classed {uses:?}"));
+        }
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
+}
+
+/// What a person is offered in their own main phase covers every use the card has: a hook's own judgement of when the
+/// AI would (after combat, at the end of a turn) does not take the play away from a person.
+#[test]
+fn a_person_is_offered_every_use_of_a_card_in_their_main_phase() {
+    let mut bad = vec![];
+    let table = table_of();
+    for (c, zone) in coded() {
+        let k = key(c, zone);
+        let Some(want) = table.get(k.as_str()) else { continue };
+        let want: BTreeSet<&str> = want.iter().copied().filter(|&x| x != "cast").collect();
+        // Radiant Solar is another worker's; Canyon Crawler and Locust Spray offer a person no cycling at all (two of
+        // the review's missing cycling cards, open)
+        let other = ["Radiant Solar", "Canyon Crawler", "Locust Spray"].contains(&&*db().get(c).name);
+        if want.is_empty() || other || sim_core::human::specs::spec(&db().get(c).name).is_some() {
+            continue;
+        }
+        let deck = deck_of(&db().get(c).name);
+        let mut got: BTreeSet<String> = BTreeSet::new();
+        for v in 0..1024 {
+            if v & 3 != 0 {
+                continue; // their own turn, first main phase
+            }
+            let mut g = board(c, zone, deck, v);
+            seat(&mut g, P1, vec![]);
+            pool(&mut g, P1, &[('W', 9), ('U', 9), ('B', 9), ('R', 9), ('G', 9), ('C', 9)]);
+            let alts = if zone == "gy" { alt::gy_alts(&mut g, P1, c) } else { alt::hand_alts(&mut g, P1, c) };
+            got.extend(alts.unwrap().iter().filter_map(|(_, o)| kind(o)));
+        }
+        let missed: Vec<&&str> = want.iter().filter(|&&x| !got.contains(x)).collect();
+        if !missed.is_empty() {
+            bad.push(format!("{k}: a person is never offered {missed:?}"));
         }
     }
     assert!(bad.is_empty(), "{bad:#?}");

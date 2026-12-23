@@ -208,15 +208,27 @@ pub fn flare_fodder(g: &Game, p: PlayerId, name: &str, keep: Option<PermId>) -> 
         .min_by(|&a, &b| pval(g, a).total_cmp(&pval(g, b)))
 }
 
+/// permanents p controls gain hexproof and indestructible until end of turn (Flare of Fortitude, Heroic Intervention)
+pub fn shield_all(g: &mut Game, p: PlayerId) {
+    let pl = g.player(p);
+    for m in pl.perms.iter().chain(&pl.lands).copied().collect::<Vec<_>>() {
+        eot_kw(g, m, "hexproof");
+        eot_kw(g, m, "indestructible");
+    }
+}
+
+/// the spell resolving for p (a person's cast, a taker, a copy; the AI's own casts call `flare_effect`)
+fn flare_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
+    flare_effect(g, p);
+    Ok("gy")
+}
+
 /// Until end of turn, your life total can't change, and permanents you control gain hexproof and indestructible.
 fn flare_effect(g: &mut Game, p: PlayerId) {
     let pl = g.player_mut(p);
     pl.life_locked = true;
     pl.life_lock_eot = true;
-    for m in g.player(p).perms.clone() {
-        eot_kw(g, m, "hexproof");
-        eot_kw(g, m, "indestructible");
-    }
+    shield_all(g, p);
     crate::glog!(g, "    {}: life can't change, permanents hexproof and indestructible this turn", FLARE);
 }
 
@@ -224,6 +236,7 @@ fn flare_effect(g: &mut Game, p: PlayerId) {
 pub fn after_protector(g: &mut Game, p: PlayerId, name: &str) -> Res {
     match name {
         FLARE => flare_effect(g, p),
+        "Heroic Intervention" => shield_all(g, p),
         BOROMIR => {
             for m in creatures_of(g, p) {
                 eot_kw(g, m, "indestructible"); // creatures you control gain indestructible until end of turn
@@ -729,7 +742,9 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
         r.card(db, BREATH)?.combat_damage = Some(breath_damage);
     }
     if has(FLARE) {
-        r.card(db, FLARE)?.prio = Some(|_, _, _| 0); // a response only (PROTECTORS, `flare_last_chance`)
+        let c = r.card(db, FLARE)?;
+        c.prio = Some(|_, _, _| 0); // a response only (PROTECTORS, `flare_last_chance`)
+        c.resolve = Some(flare_resolve);
     }
     if has(NOON) {
         let c = r.card(db, NOON)?;

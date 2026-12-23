@@ -11110,3 +11110,18 @@ tags = "leg pow=12 bomb=9"
 dsl = []
 status = "Full"
 note = "menace; cast trigger: draw up to seven cards; discard a card with mana value X: counter target spell with mana value X"
+
+# --- fix-counters-2026-12-22
+["Reprieve"]
+types = "I"
+tags = "ctr=any remand"
+dsl = []
+status = "Full"
+note = "returns target spell (one that can't be countered too) to its owner's hand and draws a card"
+
+["Sink into Stupor // Soporific Springs"]
+types = "I"
+tags = "ctr=opp remand rem=bounce tgt=nl"
+dsl = []
+status = "Full"
+note = "returns an opponent's spell (one that can't be countered too) or nonland permanent to its owner's hand; the back face is a land"

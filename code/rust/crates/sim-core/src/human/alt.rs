@@ -9,7 +9,7 @@
 
 use super::{choices, legal};
 use crate::flow::Res;
-use crate::hooks::{Action, CardUse, Opt, PlanFn};
+use crate::hooks::{Action, CardOptionsFn, CardUse, Opt, PlanFn};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::Game;
 
@@ -64,13 +64,27 @@ fn open_from_hand(g: &Game, p: PlayerId, c: CardId, o: &Opt) -> bool {
     }
 }
 
+/// What a card's hook offers. A hook also judges when the AI would take a play (after combat, at the end of a turn): a
+/// person is offered the uses of the card whenever the rules let them (`open_from_hand`), so a use the hook only offers
+/// at another time is taken too. (A cast is offered as the hook offers it now.)
+fn in_any_phase(g: &mut Game, f: CardOptionsFn, c: CardId, p: PlayerId) -> Res<Vec<Opt>> {
+    let mut out = f(g, c, p, Some(false))?;
+    for post in [Some(true), None] {
+        let seen: Vec<CardUse> = out.iter().filter_map(use_of).collect();
+        out.extend(f(g, c, p, post)?.into_iter().filter(|o| use_of(o).is_some_and(|how| !seen.contains(&how))));
+    }
+    Ok(out)
+}
+
 /// The hook options for a card in p's hand, as (label, option).
 pub fn hand_alts(g: &mut Game, p: PlayerId, c: CardId) -> Res<Vec<(String, Opt)>> {
     let Some(f) = g.registry.get(c).and_then(|i| i.hand_options) else { return Ok(vec![]) };
+    let mut offered = in_any_phase(g, f, c, p)?;
     if super::specs::spec(&g.db.get(c).name).is_some() {
-        return Ok(vec![]); // its own cast asks the person (specs.rs); the hook is only the AI's plan for that cast
+        // its own cast asks the person (specs.rs): the hook's casts are only the AI's plan for that cast; a use of the
+        // card that isn't a cast (Razorgrass Field as a land) is offered
+        offered.retain(|o| use_of(o).is_some());
     }
-    let offered = f(g, c, p, Some(false))?;
     let mut out: Vec<(String, Opt)> = offered
         .into_iter()
         .filter(|o| o.act.is_some() && !plain_cast(o, c) && open_from_hand(g, p, c, o))
@@ -95,7 +109,7 @@ pub fn gy_alts(g: &mut Game, p: PlayerId, c: CardId) -> Res<Vec<(String, Opt)>> 
         None => !silenced,
         Some(how) => !(needled && how.activated()),
     };
-    let mut out: Vec<(String, Opt)> = f(g, c, p, Some(false))?
+    let mut out: Vec<(String, Opt)> = in_any_phase(g, f, c, p)?
         .into_iter()
         .filter(|o| o.act.is_some() && !plain_cast(o, c) && open(o))
         .map(|o| (named(g, c, &o.label), o))
@@ -125,7 +139,7 @@ pub fn land_alts(g: &mut Game, p: PlayerId, l: PermId) -> Res<Vec<(String, Opt)>
 
 /// Does the card have a hook the person's menus should look at? (a cheap test for the page)
 pub fn hand_hook(g: &Game, c: CardId) -> bool {
-    super::specs::spec(&g.db.get(c).name).is_none() && g.registry.get(c).is_some_and(|i| i.hand_options.is_some())
+    g.registry.get(c).is_some_and(|i| i.hand_options.is_some()) // (`hand_alts` sorts out a card that specs.rs casts)
 }
 pub fn gy_hook(g: &Game, c: CardId) -> bool {
     g.registry.get(c).is_some_and(|i| i.gy_options.is_some())

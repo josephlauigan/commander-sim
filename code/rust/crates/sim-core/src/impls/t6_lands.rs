@@ -752,6 +752,16 @@ fn razorgrass_cast(g: &mut Game, c: CardId, who: PlayerId, t: PermId) -> Res<boo
     Ok(true)
 }
 
+/// Razorgrass Ambush resolving through the engine (a taker, a copy, a person's cast): 3 damage to target attacking or
+/// blocking creature. The AI's own cast deals it in `razorgrass_cast`
+fn razorgrass_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let cands = super::yoshimaru_p7::combatants(g, p, g.db.get(c).colors);
+    if let Some(t) = ctx.target.filter(|t| cands.contains(t)) {
+        apply_removal(g, Some(p), t, "dmg3", Some(c))?;
+    }
+    Ok("gy")
+}
+
 fn razorgrass_defend(
     g: &mut Game,
     c: CardId,
@@ -1050,6 +1060,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     rz.hand_options = Some(razorgrass_options);
     rz.hand_defend = Some(razorgrass_defend);
     rz.hand_blocks = Some(razorgrass_blocks);
+    rz.resolve = Some(razorgrass_resolve);
     for n in SHATTERSKULL {
         let s = r.card(db, n)?;
         s.land_cols = Some(mdfc_cols);

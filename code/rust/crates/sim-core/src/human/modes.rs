@@ -45,7 +45,7 @@ enum Way {
     Transmute,
 }
 
-const CARDS: [&str; 17] = [
+const CARDS: [&str; 19] = [
     "Pyroblast",
     "Red Elemental Blast",
     "Sudden Setback",
@@ -63,7 +63,11 @@ const CARDS: [&str; 17] = [
     "Muddle the Mixture",
     "Perplex",
     "Louisoix's Sacrifice",
+    "Sink into Stupor // Soporific Springs",
+    "Venser, Shaper Savant",
 ];
+
+const SINK: &str = "Sink into Stupor // Soporific Springs";
 
 fn cname(g: &Game, c: CardId) -> String {
     g.db.get(c).name.to_string()
@@ -93,6 +97,10 @@ fn creatures(g: &Game, p: PlayerId, c: CardId) -> Vec<PermId> {
 
 fn nonlands(g: &Game, p: PlayerId, c: CardId) -> Vec<PermId> {
     targets(g, p, c, |m| !g.players.iter().any(|q| q.lands.contains(&m)))
+}
+
+fn opposing_nonlands(g: &Game, p: PlayerId, c: CardId) -> Vec<PermId> {
+    nonlands(g, p, c).into_iter().filter(|&m| g.perm(m).owner != p).collect()
 }
 
 fn small(g: &Game, m: PermId) -> bool {
@@ -208,6 +216,14 @@ fn ways(g: &Game, p: PlayerId, c: CardId) -> Vec<(Way, String)> {
             let in_hand = g.waived != Some((p, c));
             add(in_hand && legal::sorcery_timing(g, p).is_none(), Way::Transmute, "transmute");
         }
+        SINK => {
+            add(counter, Way::Counter, "return a spell an opponent controls to its owner's hand");
+            add(!opposing_nonlands(g, p, c).is_empty(), Way::Bounce, "return a nonland permanent an opponent controls");
+        }
+        "Venser, Shaper Savant" => {
+            add(counter, Way::Counter, "flash it in, returning a spell to its owner's hand");
+            add(true, Way::Creature, "cast it as a creature (its enter ability returns a permanent)");
+        }
         "Louisoix's Sacrifice" => {
             add(counter, Way::Counter, "counter a noncreature spell");
             add(!abilities(g).is_empty(), Way::CounterAbility, "counter an activated or triggered ability");
@@ -227,6 +243,7 @@ pub(super) fn targets_of(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<PermId>
         "Red Elemental Blast" => targets(g, p, c, |m| blue(g, m)),
         "Pyroblast" | "Cryptic Command" => targets(g, p, c, |_| true),
         "Sudden Setback" => nonlands(g, p, c),
+        SINK => opposing_nonlands(g, p, c),
         _ => return None,
     })
 }
@@ -382,6 +399,11 @@ fn run(g: &mut Game, p: PlayerId, c: CardId, way: Way) -> Res<Why> {
                 return cancelled();
             };
             on_target(g, p, c, cost, t, |g, p, c, t| engine::removal::apply_removal(g, Some(p), t, "topbot", Some(c)))
+        }
+        Way::Bounce if name == SINK => {
+            let ms = opposing_nonlands(g, p, c);
+            let Some(t) = pick(g, p, "Return which permanent?", &ms)? else { return cancelled() };
+            on_target(g, p, c, cost, t, |g, _, _, t| zones::bounce(g, t))
         }
         Way::Bounce => {
             let Some(t) = pick(g, p, "Return which creature?", &creatures(g, p, c))? else { return cancelled() };

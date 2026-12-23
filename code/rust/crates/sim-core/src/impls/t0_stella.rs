@@ -1510,8 +1510,17 @@ fn typhoon_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
 }
 
 /// Cycling {X}{1}{U}: discard it, draw a card, and when you cycle it, create an X/X Shark with flying. At the end of an
-/// opponent's turn, or after combat, with the mana to spare.
+/// opponent's turn, or after combat, with the mana to spare. A person is offered it whenever they can pay {1}{U}, and
+/// chooses X.
 fn typhoon_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
+    if crate::human::is_human(g, p) {
+        if !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "U", false) {
+            return Ok(vec![]);
+        }
+        let label = "cycle Shark Typhoon ({X}{1}{U}: you choose X)".to_string();
+        let how = crate::hooks::CardUse::Ability;
+        return Ok(vec![Opt::uses(0.8, label, how, typhoon_cycle, c.0 as i64)]);
+    }
     if !g.player(p).hand.contains(&c) || !(post.is_none() && g.active != Some(p) || post == Some(true)) {
         return Ok(vec![]);
     }
@@ -1530,8 +1539,19 @@ fn typhoon_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
 
 fn typhoon_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let x = total_mana(g, p, false) as i32 - 2;
-    if !g.player(p).hand.contains(&c) || x < 1 || !can_pay(g, p, 1 + x as u32, "U", false) {
+    let x = if crate::human::is_human(g, p) {
+        let max = (0..200).take_while(|&n| can_pay(g, p, 1 + n, "U", false)).count();
+        let labels: Vec<String> = (0..max).map(|n| format!("X = {n}")).collect();
+        let prompt = "Shark Typhoon: X = ?";
+        let Some(n) = crate::human::choices::choose(g, p, "choose", prompt, &labels, Some("cancel"), None)? else {
+            return Ok(false);
+        };
+        n as i32
+    } else {
+        total_mana(g, p, false) as i32 - 2
+    };
+    let least = i32::from(!crate::human::is_human(g, p));
+    if !g.player(p).hand.contains(&c) || x < least || !can_pay(g, p, 1 + x as u32, "U", false) {
         return Ok(false);
     }
     pay(g, p, 1 + x as u32, "U", false)?;

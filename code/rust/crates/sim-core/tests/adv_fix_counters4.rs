@@ -701,6 +701,7 @@ fn reprieve_returns_a_spell() {
     let mut g = game();
     let titan = perm(&mut g, P1, "Sun Titan");
     let c = hand(&mut g, P1, &["Demonic Tutor"])[0];
+    take(&mut g, P0, "Demonic Tutor"); // P0's deck runs its own: Reprieve's draw leaves it where `zones_of` counts it
     hand(&mut g, P0, &["Reprieve"]);
     pool(&mut g, P0, &[('W', 3)]);
     person(&mut g, P0, "respond", cast_first(), "", "Demonic Tutor");

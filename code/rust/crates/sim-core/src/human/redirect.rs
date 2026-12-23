@@ -8,6 +8,7 @@
 //!   counterspells included: aimed back at Misdirection itself, which has left the stack, the counterspell does nothing.
 
 use super::{Target, choices, legal, mana};
+use crate::engine::life::lose_life;
 use crate::engine::{self, stack};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
@@ -16,9 +17,10 @@ use crate::tag::Tag;
 
 pub const COMMANDEER: &str = "Commandeer";
 pub const MISDIRECTION: &str = "Misdirection";
+pub const IMPS: &str = "Imp's Mischief";
 
 /// a new target for a spell on the stack
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 pub(super) enum New {
     Target(Target),
     Item(u32),
@@ -348,8 +350,41 @@ fn cast_at(g: &mut Game, q: PlayerId, c: CardId, id: u32) -> Res<Result<Option<P
     Ok(Ok(item(g, id).is_some_and(|x| !x.countered).then_some(who)))
 }
 
-/// Misdirection, cast by q in response: None, or why not
+/// Hydroelectric Specimen entered under a person: "you may change the target of target instant or sorcery spell with a
+/// single target to this creature"
+pub fn specimen(g: &mut Game, p: PlayerId, m: PermId) -> Res {
+    let spells: Vec<u32> = g
+        .stack
+        .iter()
+        .rev()
+        .filter(|it| it.kind == StackKind::Spell && !it.countered && single_target(it))
+        .filter(|it| it.card.is_some_and(|x| g.db.get(x).instant || g.db.get(x).sorcery))
+        .map(|it| it.id)
+        .filter(|&id| new_targets(g, p, id, None).iter().any(|n| n.1 == New::Target(Target::Perm(m))))
+        .collect();
+    if spells.is_empty() {
+        return Ok(());
+    }
+    let labels: Vec<String> = spells.iter().filter_map(|&id| item(g, id)).map(|it| whose(g, p, it)).collect();
+    let prompt = "Hydroelectric Specimen: change which spell's target to it?";
+    let Some(k) = choices::choose(g, p, "target", prompt, &labels, Some("leave them"), None)? else { return Ok(()) };
+    let id = spells[k];
+    let src = Some(m);
+    if !stack::trigger_window(g, p, src, "change a spell's target to the Specimen", Some(4.0))? {
+        return Ok(());
+    }
+    if g.perm(m).on_bf && g.stack.iter().any(|x| x.id == id && !x.countered) {
+        retarget(g, id, New::Target(Target::Perm(m)));
+        crate::glog!(g, "    Hydroelectric Specimen: {} now targets the Specimen", labels[k]);
+    }
+    Ok(())
+}
+
+/// Misdirection or Imp's Mischief ("you lose life equal to that spell's mana value" besides), cast by q in response:
+/// None, or why not
 pub fn misdirection(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<String>> {
+    let name = cname(g, c);
+    let imps = name == IMPS;
     let spells: Vec<u32> = g
         .stack
         .iter()
@@ -358,16 +393,25 @@ pub fn misdirection(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<String>>
         .map(|it| it.id)
         .collect();
     if spells.is_empty() {
-        return Ok(Some(format!("{MISDIRECTION} changes the target of a spell with a single target: there is none.")));
+        return Ok(Some(format!("{name} changes the target of a spell with a single target: there is none.")));
     }
-    let Some(id) = pick_spell(g, q, MISDIRECTION, &spells)? else { return Ok(Some("Cancelled.".into())) };
+    let Some(id) = pick_spell(g, q, &name, &spells)? else { return Ok(Some("Cancelled.".into())) };
     let spell = item(g, id).map_or_else(String::new, |x| x.name.clone());
+    // what Imp's Mischief costs whoever controls it as it resolves
+    let mv = item(g, id).and_then(|x| Some(stack::spell_mv(g, x.card?, x.ctx.x))).unwrap_or(0) as i32;
+    let lose = |g: &mut Game, who: PlayerId| -> Res {
+        if imps {
+            lose_life(g, who, mv, Some(who), "other", None)?;
+        }
+        Ok(())
+    };
     // (legal with no other target to move it to: it then does nothing)
     match cast_at(g, q, c, id)? {
         Err(why) => return Ok(Some(why)),
         Ok(None) => return Ok(None),
         Ok(Some(who)) if who != q => {
             retarget_by(g, who, id)?; // taken: its new controller redirects
+            lose(g, who)?;
             return Ok(None);
         }
         Ok(Some(_)) => {}
@@ -377,13 +421,15 @@ pub fn misdirection(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<String>>
     if news.is_empty() {
         // (a legal cast that resolved all the same: not a refusal)
         crate::glog!(g, "    {spell} has no other legal target, so it keeps its own");
+        lose(g, q)?;
         return Ok(None);
     }
     let labels: Vec<String> = news.iter().map(|n| n.0.clone()).collect();
-    let prompt = format!("{MISDIRECTION}: choose a new target for {spell}");
+    let prompt = format!("{name}: choose a new target for {spell}");
     let k = choices::choose_one(g, q, "target", &prompt, &labels)?;
     crate::glog!(g, "    {spell} now targets {}", news[k].0);
     retarget(g, id, news[k].1);
+    lose(g, q)?;
     Ok(None)
 }
 

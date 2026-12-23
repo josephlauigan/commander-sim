@@ -712,6 +712,14 @@ pub fn specimen_response(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
     Ok(true)
 }
 
+/// a person's Specimen chooses as it enters (the AI's redirects through `specimen_respond`)
+fn specimen_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
+    if m == src && crate::human::is_human(g, p) {
+        crate::human::redirect::specimen(g, p, m)?;
+    }
+    Ok(())
+}
+
 // ======================================================== Clearwater Pathway // Murkwater Pathway
 const PATHWAY: &str = "Clearwater Pathway // Murkwater Pathway";
 
@@ -801,6 +809,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.resolve = Some(sea_gate_resolve);
     c.prio = Some(sea_gate_prio);
     let c = r.card(db, SPECIMEN)?;
+    c.etb = Some(specimen_etb);
     c.land_cols = Some(mdfc_cols);
     c.hand_options = Some(land_face_options);
     let c = r.card(db, PATHWAY)?;

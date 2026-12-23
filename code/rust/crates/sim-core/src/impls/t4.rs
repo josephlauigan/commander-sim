@@ -1260,8 +1260,8 @@ fn scepter_use(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<
         return Ok(vec![]);
     }
     let Some(c) = imprinted(g, src) else { return Ok(vec![]) };
-    if name(g, c) == "Dramatic Reversal" {
-        return Ok(vec![]);
+    if name(g, c) == "Dramatic Reversal" && !crate::human::is_human(g, p) {
+        return Ok(vec![]); // (the AI's copies of it are the combo code's)
     }
     let (u, target) = match scepter_target(g, p, c) {
         Some(Some(t)) => (2.0 + pval(g, t), Some(t)),
@@ -1299,6 +1299,20 @@ fn scepter_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let ctx = Ctx { target: (arg >= 0).then_some(PermId(arg as u32)), ..Ctx::default() };
     crate::engine::cast::copy_spell(g, p, c, Some(&ctx), true)?;
     Ok(true)
+}
+
+/// Dramatic Reversal: untap all nonland permanents you control (a stun counter comes off instead)
+fn reversal(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
+    for m in g.player(p).perms.clone() {
+        let stun = g.perm(m).data.int(DataKey::Stun);
+        if g.perm(m).phased || !g.perm(m).tapped {
+        } else if stun > 0 {
+            g.perm_mut(m).data.set(DataKey::Stun, Val::Int(stun - 1));
+        } else {
+            g.perm_mut(m).tapped = false;
+        }
+    }
+    Ok("gy")
 }
 
 /// t4._scepter_prio: with Dramatic Reversal in hand; held while the Reversal is still in the library
@@ -1619,7 +1633,9 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.etb = Some(scepter_etb);
     c.options = Some(scepter_use);
     c.prio = Some(scepter_prio);
-    r.card(db, "Dramatic Reversal")?.prio = Some(prio_0);
+    let c = r.card(db, "Dramatic Reversal")?;
+    c.prio = Some(prio_0);
+    c.resolve = Some(reversal);
     r.card(db, "Sanguine Bond")?.gain_life = Some(bond);
     r.card(db, "Exquisite Blood")?.lose_life = Some(blood);
     // Heliod, Sun-Crowned

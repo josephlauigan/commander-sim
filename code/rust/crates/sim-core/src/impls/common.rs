@@ -2674,6 +2674,24 @@ fn blink(g: &mut Game, _p: PlayerId, m: PermId) -> Res<Option<PermId>> {
     Ok(Some(n))
 }
 
+/// Ephemerate resolving through the engine (a taker, a copy, a free cast): exile target creature you control and return
+/// it; cast from p's own hand, it is exiled to rebound. The AI's and a person's casts from hand have their own code
+fn ephemerate_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    if let Some(t) = ctx.target
+        && g.player(p).perms.contains(&t)
+        && g.is_creature(t)
+    {
+        blink(g, p, t)?;
+    }
+    Ok("gy")
+}
+
+/// Heroic Intervention: permanents you control gain hexproof and indestructible until end of turn
+fn intervention(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
+    crate::impls::t45_winota::shield_all(g, p);
+    Ok("gy")
+}
+
 /// common._ephemerate_rebound: cast it again from exile for free (a real cast) on the best enter-effect creature,
 /// then to the graveyard; with no creature to target it isn't cast and stays in exile
 fn ephemerate_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
@@ -4078,7 +4096,10 @@ fn register_phase6(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     let c = r.card(db, "Dream Trawler")?;
     c.attack = Some(trawler);
     c.draw = Some(trawler_draw);
-    r.card(db, "Ephemerate")?.rebound = Some(ephemerate_rebound);
+    let c = r.card(db, "Ephemerate")?;
+    c.rebound = Some(ephemerate_rebound);
+    c.resolve = Some(ephemerate_resolve);
+    r.card(db, "Heroic Intervention")?.resolve = Some(intervention);
     // graveyard hate
     let c = r.card(db, "Bojuka Bog")?;
     c.land_etb = Some(bog);

@@ -204,7 +204,8 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
     if d.land {
         return Some(format!("{name} is a land: play it as your land drop instead."));
     }
-    if matches!(&*d.name, crate::human::redirect::COMMANDEER | crate::human::redirect::MISDIRECTION) {
+    use crate::human::redirect::{COMMANDEER, IMPS, MISDIRECTION};
+    if matches!(&*d.name, COMMANDEER | MISDIRECTION | IMPS) {
         return Some(format!("{} targets a spell: cast it in response to one.", d.name));
     }
     if d.tag(Tag::Ctr) && !d.creature {
@@ -239,7 +240,7 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
         return None; // mana, life, or a mix
     }
     if let Some(why) = mana::card_cost_problem(g, p, c, gn, &pips) {
-        if zone == "hand" && spell_alt_label(g, p, c).is_some() {
+        if zone == "hand" && (spell_alt_label(g, p, c).is_some() || !super::cards::flare_fodder(g, p, c).is_empty()) {
             return None; // its alternative cost (asked as it is cast)
         }
         let extra = if phy.is_empty() {
@@ -544,7 +545,8 @@ pub(super) fn counter_barred(g: &Game, p: PlayerId, ctr: CardId, spell: CardId) 
     if !g.player(p).hand.contains(&ctr) && !top && gp.is_none() {
         return Some(format!("{} isn't in your hand.", nm(g, ctr)));
     }
-    if !g.db.get(ctr).tag(Tag::Ctr) {
+    // (Venser, a creature, returns a spell as it enters: it carries no counterspell tag)
+    if !g.db.get(ctr).tag(Tag::Ctr) && &*g.db.get(ctr).name != "Venser, Shaper Savant" {
         return Some(format!("{} isn't a counterspell.", nm(g, ctr)));
     }
     if !engine::stack::additional_counter_cost_ok(g, p, ctr) {

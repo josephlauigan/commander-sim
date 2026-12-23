@@ -985,7 +985,6 @@ fn person_has_every_activated_ability() {
 }
 
 #[test]
-#[ignore = "engine audit: Heroic Intervention for a person, open"]
 fn person_heroic_intervention_protects() {
     let mut g = game();
     let m = token(&mut g, P, 2);
@@ -1894,7 +1893,6 @@ fn clean_dragon_cost_reducers_leave_coloured_mana() {
 }
 
 #[test]
-#[ignore = "engine audit: compiled artifact tokens are not artifacts (Urza's Factory), open"]
 fn clean_urzas_factory_makes_an_artifact_creature_for_a_person() {
     let mut g = game();
     let l = lands(&mut g, P, "Urza's Factory", 1, false)[0];

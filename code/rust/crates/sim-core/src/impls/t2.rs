@@ -1612,6 +1612,12 @@ fn leap_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 
 /// sacrifice a creature: the two best creature cards return tapped
 fn victimize(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    // taken (Commandeer): the caster's choices are not p's; a person makes their own (`victimize_taken`)
+    let taken = ctx.owner.is_some_and(|o| o != p);
+    if crate::human::is_human(g, p) && taken {
+        victimize_taken(g, p)?;
+        return Ok("gy");
+    }
     if crate::human::is_human(g, p) {
         // the sacrifice was paid as it was cast and the two cards chosen then
         for &x in &ctx.cards {
@@ -1636,6 +1642,39 @@ fn victimize(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
         g.perm_mut(m).tapped = true;
     }
     Ok("gy")
+}
+
+/// a person who took Victimize: new targets in their own graveyard, then the creature to sacrifice (part of the
+/// resolution: without one nothing returns)
+fn victimize_taken(g: &mut Game, p: PlayerId) -> Res {
+    let mut cards: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&x| g.db.get(x).creature).collect();
+    let mut chosen = vec![];
+    while chosen.len() < 2 && !cards.is_empty() {
+        let labels: Vec<String> = cards.iter().map(|&x| g.db.get(x).name.to_string()).collect();
+        let prompt = "Victimize: return which creature card from your graveyard?";
+        let Some(i) = crate::human::choices::choose(g, p, "target", prompt, &labels, Some("no more"), None)? else {
+            break;
+        };
+        chosen.push(cards.remove(i));
+    }
+    let fodder: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m)).collect();
+    if chosen.len() < 2 || fodder.is_empty() {
+        return Ok(()); // "choose two target creature cards": without two there is nothing to choose
+    }
+    let labels: Vec<String> = fodder.iter().map(|&m| g.perm(m).name.to_string()).collect();
+    let Some(i) =
+        crate::human::choices::choose(g, p, "target", "Victimize: sacrifice which creature?", &labels, None, None)?
+    else {
+        return Ok(());
+    };
+    die(g, fodder[i], "sac")?;
+    for x in chosen {
+        if remove_card(&mut g.player_mut(p).gy, x) {
+            let m = enter(g, p, x, Enter::default())?;
+            g.perm_mut(m).tapped = true;
+        }
+    }
+    Ok(())
 }
 
 fn victimize_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {

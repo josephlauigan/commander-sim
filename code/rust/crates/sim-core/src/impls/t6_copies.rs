@@ -17,7 +17,7 @@ use crate::cards::{CardDb, Types};
 use crate::engine::cast::{cast_card, copy_spell, on_cast};
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of_x, pay, pay_spell};
-use crate::engine::stack::counter_window;
+use crate::engine::stack::cast_window;
 use crate::engine::values::{epow, pval, untargetable};
 use crate::engine::zones::{die, enter_token_copy_with, max_by};
 use crate::flow::Res;
@@ -411,10 +411,9 @@ fn copier_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId, flare: bool, s
     if g.over || !g.player(p).alive {
         return Ok(());
     }
-    if counter_window(g, p, c, 3.0, vec![])? {
-        copy_spell(g, p, spell, ctx.as_ref(), false)?;
-        g.player_mut(p).gy.push(c);
-    } else {
+    // taken (Commandeer): the copy is the taker's (countered: `cast_window` has moved the card)
+    if let Some((who, _)) = cast_window(g, p, c, "hand", Ctx::default(), 3.0, vec![])? {
+        copy_spell(g, who, spell, ctx.as_ref(), false)?;
         g.player_mut(p).gy.push(c);
     }
     check_state(g)
