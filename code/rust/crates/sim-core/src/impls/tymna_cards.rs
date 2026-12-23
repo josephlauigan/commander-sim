@@ -181,6 +181,7 @@ fn pay_leaving(g: &mut Game, p: PlayerId, generic: u32, rest: &(u32, String)) ->
             crate::engine::mana::spend_unit(g, p, *w, used[i], &col[i])?;
         }
     }
+    g.mana_spent = g.mana_spent.saturating_sub(crate::engine::mana::activation_mana(&free, &used, &col));
     Ok(true)
 }
 

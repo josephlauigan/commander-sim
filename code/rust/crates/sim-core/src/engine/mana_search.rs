@@ -4,12 +4,14 @@
 //! A payment is a number of mana and a set of pips for each unit: a unit is tapped once, for one of its abilities
 //! (`mana::cheapest` says which, and what it costs). `exact` places the coloured pips one at a time on every unit that
 //! can take them (units alike in all that matters are tried once, and equal pips in one order), then pays the generic
-//! mana with what costs no life, buying the rest at the least life (`Spare`). It keeps the plan that loses the least
-//! life; among equals the first one met, with units taken in the order the quick plan prefers them, so the answer does
-//! not depend on the order the lands came in.
+//! mana with what costs no life, buying the rest at the least life (`Spare`). It keeps the plan that uses up the
+//! fewest last resorts (Treasures and other sacrifices) and then loses the least life, or the other way round where
+//! that leaves the payer at low life (`cost_key`); among equals the first one met, with units taken in the order the
+//! quick plan prefers them, so the answer does not depend on the order the lands came in.
 
 use std::sync::atomic::{AtomicU64, Ordering};
 
+use crate::cards::Colors;
 use crate::engine::mana::*;
 use crate::ids::PlayerId;
 use crate::state::Game;
@@ -29,6 +31,10 @@ fn most_of(w: &Unit) -> u32 {
 /// the most mana of the pip colours in `set` (bits in `PIPS` order) one tap of w makes
 fn toward(g: &Game, w: &Unit, set: u8) -> u32 {
     let in_set = |k: usize| set & (1 << k) != 0;
+    // the mana that pays another source's activation cost (bit 6): any mana of a source that needs none itself
+    if in_set(6) && seeds(g, w) {
+        return most_of(w);
+    }
     let fixed: u32 = (0..5).filter(|&k| in_set(k)).map(|k| u32::from(w.extra.col[k])).sum();
     let mut best = 0;
     for second in [false, true] {
@@ -68,10 +74,10 @@ fn possible(g: &Game, u: &[Unit], generic: u32, pips: &str) -> bool {
     if u.iter().map(|w| u64::from(most_of(w))).sum::<u64>() < total {
         return false;
     }
-    let asked: u8 = (0..6).filter(|&k| need[k] > 0).fold(0, |a, k| a | (1 << k));
+    let asked: u8 = (0..7).filter(|&k| need[k] > 0).fold(0, |a, k| a | (1 << k));
     let mut set = asked;
     while set > 0 {
-        let pips_in: u64 = (0..6).filter(|&k| set & (1 << k) != 0).map(|k| u64::from(need[k])).sum();
+        let pips_in: u64 = (0..7).filter(|&k| set & (1 << k) != 0).map(|k| u64::from(need[k])).sum();
         let mut have = 0;
         for w in u {
             have += u64::from(toward(g, w, set));
@@ -87,16 +93,32 @@ fn possible(g: &Game, u: &[Unit], generic: u32, pips: &str) -> bool {
     true
 }
 
-/// what is left of one unit for generic mana: `free` costs nothing more, and each of `buy` is a larger tap at a price
-/// (the price, the mana it adds to `free`), of which one at most is taken
-struct Spare {
-    unit: usize,
-    free: u32,
-    buy: Vec<(Price, u32)>,
+/// some mana of one tap: what the unit itself makes and, with its land's Auras, all of it
+#[derive(Clone, Copy, Default)]
+struct Level {
+    own: u32,
+    all: u32,
 }
 
-/// a price, and of which spare units how much mana it buys
-type Bought = (Price, Vec<(usize, u32)>);
+/// what is left of one unit for generic mana: `free` costs nothing more in life, and each of `buy` is a larger tap at a
+/// price, of which one at most is taken
+struct Spare {
+    unit: usize,
+    free: Level,
+    buy: Vec<(Price, Level)>,
+    /// a last resort not tapped yet: taking even its free mana uses it up
+    last: bool,
+}
+
+/// a price, and of which spare units which tap it buys
+type Bought = (Price, Vec<(usize, Level)>);
+
+/// the generic mana paid: the price, the taps bought, and the last resorts used up
+struct Generic {
+    price: Price,
+    bought: Vec<(usize, Level)>,
+    lasts: Vec<usize>,
+}
 
 struct Search<'a> {
     g: &'a Game,
@@ -112,11 +134,15 @@ struct Search<'a> {
     col: Vec<String>,
     price: Vec<Price>,
     total: Price,
+    /// last resorts the pips have used up
+    lr: u32,
     /// mana the units can still give
     room_left: u64,
     best: Option<Plan>,
-    /// no payment can lose less than this
-    floor: i32,
+    /// no payment can be better than this (`cost_key`)
+    floor: CostKey,
+    /// any payment will do
+    first_only: bool,
     nodes: u32,
 }
 
@@ -144,12 +170,14 @@ fn rank(g: &Game, w: &Unit, pool_first: bool) -> Vec<i64> {
         Shape::OrC { each: false } => 3,
         Shape::OrC { each: true } => 4,
         Shape::Lent => 5,
+        Shape::Filter => 6,
+        Shape::Convoke => 7,
     };
     let granted = matches!(w.src, Source::Land(l) if exigent_grant(g, l));
     let mut k = vec![
         i64::from(!pool_first || kind != 4),
         -restr,
-        i64::from(matches!(w.src, Source::Treasure | Source::SacLand(_) | Source::Priest(..))),
+        i64::from(last_resort(w.src)),
     ];
     // what a tap for one mana of each pip costs, and for all its mana as generic
     let cost = |n: u32, col: &str| cheapest(g, w, n, col).map_or(-1, |x| i64::from(x.0.loss));
@@ -180,7 +208,8 @@ impl<'a> Search<'a> {
         }
         // the colour fewest units can make first; equal pips side by side
         let can = |c: char| {
-            let set = 1 << PIPS.iter().position(|&x| x == c).unwrap_or(5);
+            let Some(k) = PIPS.iter().position(|&x| x == c) else { return u32::MAX };
+            let set = 1 << k;
             u.iter().filter(|w| toward(g, w, set) > 0).map(most_of).sum::<u32>()
         };
         let mut pips: Vec<char> = pips.chars().collect();
@@ -199,9 +228,11 @@ impl<'a> Search<'a> {
             col: vec![String::new(); n],
             price: vec![Price::default(); n],
             total: Price::default(),
+            lr: 0,
             room_left: u.iter().map(|w| u64::from(most_of(w))).sum(),
             best: None,
-            floor: 0,
+            floor: CostKey::default(),
+            first_only: false,
             nodes: 0,
         }
     }
@@ -228,8 +259,18 @@ impl<'a> Search<'a> {
         u64::from(self.cap(i).saturating_sub(self.used[i]))
     }
 
+    fn key(&self, lr: u32, c: Price) -> CostKey {
+        cost_key(self.g, self.who, lr, c)
+    }
+
+    /// is a payment with `lr` last resorts and this price better than the best so far?
+    fn better(&self, lr: u32, c: Price) -> bool {
+        self.best.as_ref().is_none_or(|b| self.key(lr, c) < self.key(b.lr, b.price))
+    }
+
     fn done(&self) -> bool {
-        self.nodes >= NODE_LIMIT || self.best.as_ref().is_some_and(|b| b.price.loss <= self.floor)
+        self.nodes >= NODE_LIMIT
+            || self.best.as_ref().is_some_and(|b| self.first_only || self.key(b.lr, b.price) <= self.floor)
     }
 
     fn place(&mut self, j: usize, start: usize) {
@@ -259,7 +300,8 @@ impl<'a> Search<'a> {
             pips.push(c);
             let Some((price, _)) = cheapest(self.g, &self.u[i], self.used[i] + 1, &pips) else { continue };
             let total = self.total - self.price[i] + price + host_price(self.g, self.u, &self.host, &self.used, i);
-            if !self.ok(total) || self.best.as_ref().is_some_and(|b| total.loss >= b.price.loss) {
+            let lr = self.lr + u32::from(self.used[i] == 0 && last_resort(self.u[i].src));
+            if !self.ok(total) || !self.better(lr, total) {
                 continue;
             }
             // (the room it had is read with the pips it had)
@@ -267,9 +309,11 @@ impl<'a> Search<'a> {
             let (old_col, old_price, old_total, old_room) =
                 (std::mem::replace(&mut self.col[i], pips), self.price[i], self.total, self.room_left);
             self.used[i] += 1;
+            let old_lr = std::mem::replace(&mut self.lr, lr);
             (self.price[i], self.total) = (price, total);
             self.room_left = self.room_left - was + self.room(i);
             self.place(j + 1, if next_same { pos } else { 0 });
+            self.lr = old_lr;
             self.used[i] -= 1;
             self.col[i] = old_col;
             (self.price[i], self.total, self.room_left) = (old_price, old_total, old_room);
@@ -305,14 +349,16 @@ impl<'a> Search<'a> {
                 0
             };
             let tap = if auras > 0 { tap_price(self.g, w) } else { Price::default() };
-            let mut free = if auras > 0 && tap.loss == 0 { auras } else { 0 };
-            let mut levels: Vec<(Price, u32)> = vec![];
+            let mut free = Level { own: 0, all: if auras > 0 && tap.loss == 0 { auras } else { 0 } };
+            let mut levels: Vec<(Price, Level)> = vec![];
             for n in used + 1..=self.cap(i) {
                 let Some((price, _)) = cheapest(self.g, w, n, &self.col[i]) else { continue };
                 let more = price - paid;
-                let mana = n - used + auras;
+                let mana = Level { own: n - used, all: n - used + auras };
                 if more.loss <= 0 && more.paid <= 0 {
-                    free = free.max(mana);
+                    if mana.all >= free.all {
+                        free = mana;
+                    }
                 } else if let Some(last) = levels.last_mut()
                     && last.0 == more
                 {
@@ -322,43 +368,47 @@ impl<'a> Search<'a> {
                 }
             }
             if auras > 0 && tap.loss > 0 {
-                levels.push((tap, auras)); // the land tapped for its Aura's mana alone
+                levels.push((tap, Level { own: 0, all: auras })); // the land tapped for its Aura's mana alone
             }
-            let buy = levels.into_iter().filter(|l| l.1 > free).map(|l| (l.0, l.1 - free)).collect::<Vec<_>>();
-            if free > 0 || !buy.is_empty() {
-                out.push(Spare { unit: i, free, buy });
+            let buy = levels.into_iter().filter(|l| l.1.all > free.all).collect::<Vec<_>>();
+            if free.all > 0 || !buy.is_empty() {
+                out.push(Spare { unit: i, free, buy, last: used == 0 && last_resort(w.src) });
             }
         }
         out
     }
 
-    /// the cheapest way to make `need` more mana of `spare`: the price, and the tap bought of each unit that sells one
-    fn buy(&self, spare: &[Spare], need: u32) -> Option<Bought> {
-        let free: u64 = spare.iter().map(|s| u64::from(s.free)).sum();
+    /// the cheapest way to make `need` more mana of the spares that are no last resort: the price, and the tap bought of
+    /// each unit that sells one
+    fn buy_life(&self, spare: &[Spare], need: u32) -> Option<Bought> {
+        let normal = || spare.iter().enumerate().filter(|(_, s)| !s.last);
+        let free: u64 = normal().map(|(_, s)| u64::from(s.free.all)).sum();
         let short = u64::from(need).saturating_sub(free);
         if short == 0 {
             return Some((Price::default(), vec![]));
         }
-        let all: u64 = spare.iter().map(|s| u64::from(s.buy.iter().map(|b| b.1).max().unwrap_or(0))).sum();
+        let more = |s: &Spare, l: Level| l.all - s.free.all;
+        let all: u64 =
+            normal().map(|(_, s)| u64::from(s.buy.iter().map(|b| more(s, b.1)).max().unwrap_or(0))).sum();
         if all < short {
             return None;
         }
         let short = short as usize;
         let mut dp: Vec<Option<Bought>> = vec![None; short + 1];
         dp[0] = Some((Price::default(), vec![]));
-        for (s, x) in spare.iter().enumerate() {
+        for (s, x) in normal() {
             if x.buy.is_empty() {
                 continue;
             }
             let mut next = dp.clone();
             for (m, have) in dp.iter().enumerate() {
                 let Some((price, taken)) = have else { continue };
-                for &(cost, mana) in &x.buy {
-                    let to = short.min(m + mana as usize);
+                for &(cost, level) in &x.buy {
+                    let to = short.min(m + more(x, level) as usize);
                     let sum = *price + cost;
                     if next[to].as_ref().is_none_or(|b| sum.loss < b.0.loss) {
                         let mut t = taken.clone();
-                        t.push((s, mana));
+                        t.push((s, level));
                         next[to] = Some((sum, t));
                     }
                 }
@@ -368,23 +418,50 @@ impl<'a> Search<'a> {
         dp.pop().flatten()
     }
 
+    /// the best way to make `need` more mana of `spare` (`cost_key`, on top of `lr` last resorts and `paid`): none, one,
+    /// two ... last resorts, the largest first, and the rest bought at the least life
+    fn buy(&self, spare: &[Spare], need: u32, lr: u32, paid: Price) -> Option<Generic> {
+        let mut lasts: Vec<usize> = (0..spare.len()).filter(|&s| spare[s].last).collect();
+        lasts.sort_by_key(|&s| std::cmp::Reverse(spare[s].free.all)); // stable
+        let mut best: Option<(CostKey, usize, Price, Vec<(usize, Level)>)> = None;
+        let mut got = 0u32;
+        for k in 0..=lasts.len() {
+            if k > 0 {
+                got = got.saturating_add(spare[lasts[k - 1]].free.all);
+            }
+            if let Some((price, bought)) = self.buy_life(spare, need.saturating_sub(got)) {
+                let key = self.key(lr + k as u32, paid + price);
+                let painless = price == Price::default();
+                if best.as_ref().is_none_or(|b| key < b.0) {
+                    best = Some((key, k, price, bought));
+                }
+                if painless {
+                    break; // more last resorts can't lower the price
+                }
+            }
+            if got >= need {
+                break;
+            }
+        }
+        best.map(|(_, k, price, bought)| Generic { price, bought, lasts: lasts[..k].to_vec() })
+    }
+
     /// the pips are placed: pay the generic mana
     fn finish(&mut self) {
         let spare = self.spare();
-        let Some((price, bought)) = self.buy(&spare, self.generic) else { return };
+        let Some(Generic { price, bought, lasts }) = self.buy(&spare, self.generic, self.lr, self.total) else { return };
         let total = self.total + price;
-        if !self.ok(total) || self.best.as_ref().is_some_and(|b| total.loss >= b.price.loss) {
+        if !self.ok(total) || !self.better(self.lr + lasts.len() as u32, total) {
             return;
         }
         let mut used = self.used.clone();
         let mut need = self.generic;
-        // n mana more of unit i's tap, its land's Auras taking what the land can't
-        let take = |used: &mut Vec<u32>, need: &mut u32, i: usize, n: u32| {
-            let mut left = n.min(*need);
-            let own = left.min(self.cap(i).saturating_sub(used[i]));
+        // the mana of `level` of unit i's tap: what it makes itself, then what its land's Auras add
+        let take = |used: &mut Vec<u32>, need: &mut u32, i: usize, level: Level| {
+            let own = level.own.min(*need).min(self.cap(i).saturating_sub(used[i]));
             used[i] += own;
-            left -= own;
             *need -= own;
+            let mut left = (level.all - level.own).min(*need);
             for (j, taken) in used.iter_mut().enumerate() {
                 if left == 0 {
                     break;
@@ -397,20 +474,22 @@ impl<'a> Search<'a> {
                 }
             }
         };
-        for &(s, mana) in &bought {
-            take(&mut used, &mut need, spare[s].unit, spare[s].free + mana);
+        for &(s, level) in &bought {
+            take(&mut used, &mut need, spare[s].unit, level);
+        }
+        for &s in &lasts {
+            take(&mut used, &mut need, spare[s].unit, spare[s].free);
         }
         let bought_units: Vec<usize> = bought.iter().map(|b| b.0).collect();
         // tapped sources first, then the others in the order they are preferred, wasting least
-        let mut left: Vec<usize> =
-            (0..spare.len()).filter(|s| spare[*s].free > 0 && !bought_units.contains(s)).collect();
+        let mut left: Vec<usize> = (0..spare.len())
+            .filter(|&s| spare[s].free.all > 0 && !spare[s].last && !bought_units.contains(&s))
+            .collect();
         while need > 0 && !left.is_empty() {
             let key = |&(at, s): &(usize, usize)| {
                 let x = &spare[s];
-                let w = &self.u[x.unit];
                 let fresh = self.used[x.unit] == 0;
-                let last = matches!(w.src, Source::Treasure | Source::SacLand(_) | Source::Priest(..));
-                (fresh, last, if fresh { x.free.saturating_sub(need) } else { 0 }, at)
+                (fresh, if fresh { x.free.all.saturating_sub(need) } else { 0 }, at)
             };
             let Some((at, s)) = left.iter().copied().enumerate().min_by_key(key) else { break };
             left.remove(at);
@@ -419,33 +498,41 @@ impl<'a> Search<'a> {
         if need > 0 {
             return;
         }
-        self.best = Some(Plan { used, col: self.col.clone(), price: total });
+        let lr = (0..used.len()).filter(|&i| used[i] > 0 && last_resort(self.u[i].src)).count() as u32;
+        self.best = Some(Plan { used, col: self.col.clone(), price: total, lr });
     }
 }
 
-/// The payment of `generic` + `pips` that loses the least life, and less than `bound` (the quick plan's price), if the
-/// units allow one
+/// The best payment of `generic` + `pips` (`cost_key`) if it is better than `bound` (the quick plan's last resorts and
+/// price) and the units allow one. `first_only`: the first payment found will do
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn exact(
     g: &Game,
     u: &[Unit],
     generic: u32,
     pips: &str,
     pool_first: bool,
-    bound: Option<Price>,
+    bound: Option<(u32, Price)>,
+    first_only: bool,
 ) -> Option<Plan> {
     if !possible(g, u, generic, pips) {
         return None;
     }
     let mut s = Search::new(g, u, generic, pips, pool_first);
-    // no payment loses less than the cheapest way to make that much mana, colours aside
+    s.first_only = first_only;
+    // no payment is better than the best way to make that much mana, colours aside
     let all = generic + s.pips.len() as u32;
-    let floor = s.buy(&s.spare(), all)?.0;
-    if !s.ok(floor) || bound.is_some_and(|b| floor.loss >= b.loss) {
+    let floor = s.buy(&s.spare(), all, 0, Price::default())?;
+    let (lr, price) = (floor.lasts.len() as u32, floor.price);
+    if !s.ok(price) {
         return None;
     }
-    s.floor = floor.loss;
-    if let Some(b) = bound {
-        s.best = Some(Plan { used: vec![], col: vec![], price: b });
+    s.floor = s.key(lr, price);
+    if let Some((lr, price)) = bound {
+        if s.floor >= s.key(lr, price) {
+            return None;
+        }
+        s.best = Some(Plan { used: vec![], col: vec![], price, lr });
     }
     SEARCHES.fetch_add(1, Ordering::Relaxed);
     s.place(0, 0);
@@ -455,8 +542,31 @@ pub(crate) fn exact(
     s.best.filter(|b| b.used.len() == u.len())
 }
 
-/// The most mana p can make of `u` now: all that costs nothing, and as much of the rest as the life total pays for
+/// The most mana p can make of `u` now: all that costs nothing, and as much of the rest as the life total pays for. A
+/// source that needs {1} to be activated adds what it makes beyond that, once there is any mana to start with
 pub(crate) fn most(g: &Game, p: PlayerId, u: &[Unit]) -> u32 {
+    if !u.iter().any(|w| w.shape == Shape::Filter) {
+        return most_plain(g, p, u);
+    }
+    // (an ability lent to it needs no activation: that alone is what it starts with)
+    let start: Vec<Unit> = u
+        .iter()
+        .map(|&w| match w.shape {
+            Shape::Filter if w.lent.is_empty() => Unit { amt: 0, ..w },
+            Shape::Filter => Unit { cols: w.lent, amt: w.lent_n, shape: Shape::Lent, lent: Colors::NONE, lent_n: 0, ..w },
+            _ => w,
+        })
+        .collect();
+    let base = most_plain(g, p, &start);
+    if !start.iter().any(|w| w.amt > 0 && seeds(g, w)) {
+        return base;
+    }
+    let more = |w: &Unit| w.amt.saturating_sub(1).saturating_sub(w.lent_n);
+    u.iter().filter(|w| w.shape == Shape::Filter).map(more).fold(base, u32::saturating_add)
+}
+
+/// `most` of units none of which needs mana to be activated
+fn most_plain(g: &Game, p: PlayerId, u: &[Unit]) -> u32 {
     let mut free_of_price = 0u32;
     let mut priced = false;
     for w in u {
@@ -474,12 +584,12 @@ pub(crate) fn most(g: &Game, p: PlayerId, u: &[Unit]) -> u32 {
     // the totals reachable, none worse than another in price and mana both
     let mut reach: Vec<(Price, u32)> = vec![(Price::default(), 0)];
     for x in s.spare() {
-        let mut next: Vec<(Price, u32)> = reach.iter().map(|&(c, m)| (c, m.saturating_add(x.free))).collect();
+        let mut next: Vec<(Price, u32)> = reach.iter().map(|&(c, m)| (c, m.saturating_add(x.free.all))).collect();
         for &(c, m) in &reach {
-            for &(cost, mana) in &x.buy {
+            for &(cost, level) in &x.buy {
                 let c = c + cost;
                 if within(g, p, c) {
-                    next.push((c, m.saturating_add(x.free).saturating_add(mana)));
+                    next.push((c, m.saturating_add(level.all)));
                 }
             }
         }

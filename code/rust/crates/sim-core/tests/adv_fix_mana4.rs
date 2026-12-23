@@ -268,9 +268,24 @@ fn instantiate(specs: &[Spec], r: &Rules, life: i32) -> Game {
     g
 }
 
+/// how good a payment is, the smallest first: it uses up no last resort (a Treasure) that another payment avoids and
+/// then loses the least life, unless that leaves the payer at 5 life or less: then the life comes first
+type Rank = (bool, u32, u32);
+
+fn rank(lasts: u32, life: i32, remaining: i32) -> Rank {
+    let lost = (life - remaining).max(0) as u32;
+    if remaining <= 5 { (true, lost, lasts) } else { (false, lasts, lost) }
+}
+
+/// (life lost, last resorts used) of a rank
+fn spent((low, a, b): Rank) -> (i32, u32) {
+    if low { (a as i32, b) } else { (b as i32, a) }
+}
+
 /// Exhaust all source orders, ability choices and payments for activation costs. Keep actual life for each state,
 /// not a sum of nominal prices: damage under a life floor is not additive.
-fn reachable(specs: &[Spec], rules: &Rules, life: i32) -> HashMap<Mana, i32> {
+fn reachable(specs: &[Spec], rules: &Rules, life: i32) -> HashMap<Mana, Rank> {
+    let start = life;
     let options: Vec<Vec<Activation>> = specs.iter().map(|s| s.activations(rules)).collect();
     let mut todo = vec![(0u32, [0u16; 6], life)];
     let mut visited = HashSet::new();
@@ -279,7 +294,9 @@ fn reachable(specs: &[Spec], rules: &Rules, life: i32) -> HashMap<Mana, i32> {
         if !visited.insert((mask, pool, life)) {
             continue;
         }
-        reach.entry(pool).and_modify(|v: &mut i32| *v = (*v).max(life)).or_insert(life);
+        let lasts = (0..specs.len()).filter(|&i| mask & (1 << i) != 0 && specs[i].name == "Treasure").count() as u32;
+        let here = rank(lasts, start, life);
+        reach.entry(pool).and_modify(|v: &mut Rank| *v = (*v).min(here)).or_insert(here);
         for (i, abilities) in options.iter().enumerate() {
             if mask & (1 << i) != 0 {
                 continue;
@@ -320,7 +337,7 @@ fn reachable(specs: &[Spec], rules: &Rules, life: i32) -> HashMap<Mana, i32> {
     reach
 }
 
-fn oracle_loss(reach: &HashMap<Mana, i32>, life: i32, generic: u32, pips: &str) -> Option<i32> {
+fn oracle_best(reach: &HashMap<Mana, Rank>, generic: u32, pips: &str) -> Option<Rank> {
     let cost = vector(pips);
     reach
         .iter()
@@ -328,8 +345,18 @@ fn oracle_loss(reach: &HashMap<Mana, i32>, life: i32, generic: u32, pips: &str) 
             (0..6).all(|k| m[k] >= cost[k])
                 && m.iter().map(|&n| u32::from(n)).sum::<u32>() >= generic + pips.len() as u32
         })
-        .map(|(_, &remaining)| life - remaining)
+        .map(|(_, &r)| r)
         .min()
+}
+
+fn oracle_loss(reach: &HashMap<Mana, Rank>, generic: u32, pips: &str) -> Option<i32> {
+    oracle_best(reach, generic, pips).map(|r| spent(r).0)
+}
+
+/// is what a payment cost `paid` (Treasures and life) worse than the best the oracle knows?
+fn worse(before: &Game, paid: &Game, best: Rank) -> bool {
+    let lasts = before.player(P0).treasures - paid.player(P0).treasures;
+    rank(lasts, before.player(P0).life, paid.player(P0).life) > best
 }
 
 #[derive(Debug, Default)]
@@ -410,14 +437,12 @@ fn sweep(seed: u64, rounds: usize, replacement_collision: bool, signets: bool, r
         let life = [1, 2, 3, 4, 7, 40][rng.below(6) as usize];
         let g = instantiate(&specs, &r, life);
         let reach = reachable(&specs, &r, life);
-        let human_specs: Vec<Spec> = specs.iter().filter(|s| s.name != "Treasure").cloned().collect();
-        let hr = reachable(&human_specs, &r, life);
         let most = reach.keys().map(|m| m.iter().map(|&n| u32::from(n)).sum::<u32>()).max().unwrap();
         count.wrong_total += usize::from(total_mana(&g, P0, false) != most);
         for pips in ["", "W", "U", "B", "R", "G", "C", "WU", "UB", "BG", "CC", "GG", "WUBRG"] {
             for generic in [0, 1, 3, 6] {
                 count.pairs += 1;
-                let want = oracle_loss(&reach, life, generic, pips);
+                let want = oracle_best(&reach, generic, pips);
                 let got = can_pay(&g, P0, generic, pips, false);
                 count.refused += usize::from(want.is_some() && !got);
                 count.accepted += usize::from(want.is_none() && got);
@@ -429,38 +454,45 @@ fn sweep(seed: u64, rounds: usize, replacement_collision: bool, signets: bool, r
                     let ok = pay(&mut paid, P0, generic, pips, false).unwrap();
                     count.failed += usize::from(!ok);
                     count.lethal += usize::from(!paid.player(P0).alive || paid.player(P0).life <= 0);
-                    if let Some(loss) = want {
-                        if life - paid.player(P0).life > loss && count.excess_life < 3 {
+                    if let Some(best) = want {
+                        let over = worse(&g, &paid, best);
+                        if over && count.excess_life < 3 {
                             eprintln!(
-                                "excess: {specs:?} {r:?} life={life} cost={generic}+{pips} want={loss} got={}",
-                                life - paid.player(P0).life
+                                "excess: {specs:?} {r:?} life={life} cost={generic}+{pips} want={:?} got life={} treasures={}",
+                                spent(best),
+                                paid.player(P0).life,
+                                paid.player(P0).treasures
                             );
                         }
-                        count.excess_life += usize::from(life - paid.player(P0).life > loss);
+                        count.excess_life += usize::from(over);
                     }
                 }
-                // Auto tap excludes Treasures (a person chooses sacrifices). The oracle omits those sources too.
-                let human_want = oracle_loss(&hr, life, generic, pips).is_some();
+                // A person may say yes to a sacrifice: the oracle's answers are the same
                 let mut person = g.clone();
-                seat(&mut person, P0, vec![]);
+                seat(&mut person, P0, vec![pick(0)]); // "yes"
                 let offered = hm::can_tap_to_pay(&person, P0, generic, pips);
-                count.human_refused += usize::from(human_want && !offered);
+                count.human_refused += usize::from(want.is_some() && !offered);
                 if offered {
                     let worked = hm::tap_to_pay(&mut person, P0, generic, pips).unwrap();
                     if !worked && count.human_failed < 3 {
                         eprintln!(
-                            "human failed: {specs:?} {r:?} life={life} cost={generic}+{pips}, oracle_survives={human_want}, pool={:?}",
+                            "human failed: {specs:?} {r:?} life={life} cost={generic}+{pips}, oracle={want:?}, pool={:?}",
                             person.player(P0).pool
                         );
                     }
                     count.human_failed += usize::from(!worked);
-                    if human_want && person.player(P0).life <= 0 && count.human_lethal < 3 {
+                    if want.is_some() && person.player(P0).life <= 0 && count.human_lethal < 3 {
                         eprintln!(
                             "human lethal: {specs:?} {r:?} life={life} cost={generic}+{pips}; pool={:?}",
                             person.player(P0).pool
                         );
                     }
-                    count.human_lethal += usize::from(human_want && person.player(P0).life <= 0);
+                    count.human_lethal += usize::from(want.is_some() && person.player(P0).life <= 0);
+                    // and a no sacrifices nothing
+                    let mut refusing = g.clone();
+                    seat(&mut refusing, P0, vec![pick(1)]); // "no"
+                    hm::tap_to_pay(&mut refusing, P0, generic, pips).unwrap();
+                    count.human_failed += usize::from(refusing.player(P0).treasures != g.player(P0).treasures);
                 }
             }
         }
@@ -480,14 +512,12 @@ fn independent_random_activation_oracle() {
 }
 
 #[test]
-#[ignore = "adv4: Sphere misses Nyxbloom-created multi-mana events, open"]
 fn independent_random_replacement_order_oracle() {
     let c = sweep(0x4ad5, 80, true, false, false);
     assert_eq!((c.refused, c.accepted, c.failed, c.lethal, c.excess_life, c.wrong_total), (0, 0, 0, 0, 0, 0));
 }
 
 #[test]
-#[ignore = "adv4: Sphere misses Nyxbloom-created multi-mana events, open"]
 fn sphere_sees_the_mana_nyxbloom_would_make() {
     let g = instantiate(&[Spec::plain("Forest")], &Rules { sphere: true, nyx: true, ..Rules::default() }, 40);
     assert_eq!(total_mana(&g, P0, false), 1, "Nyxbloom replaces G with GGG; Sphere must replace that with C");
@@ -496,7 +526,6 @@ fn sphere_sees_the_mana_nyxbloom_would_make() {
 }
 
 #[test]
-#[ignore = "adv4: Signet net-yield model loses activation cost and pair, open"]
 fn a_signet_needs_seed_mana_and_preserves_both_colours() {
     let mut g = board();
     perm(&mut g, P0, "Azorius Signet");
@@ -685,7 +714,6 @@ fn x_costs_reserve_coloured_pips_instead_of_treating_total_as_x() {
 }
 
 #[test]
-#[ignore = "adv4: damage floor payment executes a lethal activation order, open"]
 fn a_payment_under_a_damage_floor_must_sequence_life_costs_before_damage() {
     let mut g = instantiate(
         &[Spec::plain("City of Brass"), Spec::plain("Mana Confluence")],
@@ -709,7 +737,7 @@ fn damage_floor_prices_must_not_discard_a_surviving_generic_payment() {
     let mut g = instantiate(&specs, &r, 2);
     let reach = reachable(&specs, &r, 2);
     for generic in 1..=4 {
-        assert!(oracle_loss(&reach, 2, generic, "").is_some());
+        assert!(oracle_loss(&reach, generic, "").is_some());
         assert!(can_pay(&g, P0, generic, "", false), "Tombs can make four mana without killing at 2 life");
     }
     assert!(pay(&mut g, P0, 4, "", false).unwrap());
@@ -717,7 +745,6 @@ fn damage_floor_prices_must_not_discard_a_surviving_generic_payment() {
 }
 
 #[test]
-#[ignore = "adv4: Blackblade still reads lands.len instead of controlled lands, open"]
 fn blackblade_counts_an_animated_land() {
     let mut g = board();
     let land = lands(&mut g, P0, "Swamp", 1, false)[0];
@@ -755,22 +782,21 @@ fn pain_land_leftovers_match_manual_tapping_with_kinnan_and_nyxbloom() {
 }
 
 #[test]
-#[ignore = "adv4: automatic sources include unasked Treasure sacrifices, open"]
 fn automatic_payment_does_not_sacrifice_treasures_unasked() {
     let mut g = board();
     g.player_mut(P0).treasures = 1;
     seat(&mut g, P0, vec![]);
     let offered = hm::can_tap_to_pay(&g, P0, 1, "");
+    // (the prompt is left unanswered: a no)
     let worked = hm::tap_to_pay(&mut g, P0, 1, "").unwrap();
     assert_eq!(
         (offered, worked, g.player(P0).treasures),
-        (false, false, 1),
+        (true, false, 1),
         "automatic payment promises not to sacrifice a source unasked"
     );
 }
 
 #[test]
-#[ignore = "adv4: automatic plan ignores nonartifact spending restriction, open"]
 fn automatic_payment_does_not_promise_restricted_artifact_mana_for_a_nonartifact() {
     let mut g = board();
     perm(&mut g, P0, "The Mightstone and Weakstone");
@@ -829,7 +855,6 @@ fn option_utility(g: &mut Game, post: bool, name: &str) -> f64 {
 }
 
 #[test]
-#[ignore = "adv4: lethal estimate allows only one blocker per trampler, open"]
 fn two_blockers_can_both_stop_the_same_trampler() {
     let mut g = board();
     perm(&mut g, P0, "Cryptolith Rite");
@@ -849,7 +874,6 @@ fn two_blockers_can_both_stop_the_same_trampler() {
 }
 
 #[test]
-#[ignore = "adv4: lethal estimate uses first blocker toughness for all blocks, open"]
 fn trample_block_estimate_does_not_depend_on_the_first_blockers_toughness() {
     let penalty = |small_first: bool| {
         let mut g = board();
@@ -918,7 +942,7 @@ fn exact_search_prices_and_rooms_match_small_exhaustive_boards() {
                         pairs += 1;
                         assert_eq!(
                             can_pay(&g, P0, generic, pips, false),
-                            oracle_loss(&reach, life, generic, pips).is_some(),
+                            oracle_loss(&reach, generic, pips).is_some(),
                             "{specs:?} life={life}: {generic}+{pips}"
                         );
                     }
@@ -933,7 +957,6 @@ fn exact_search_prices_and_rooms_match_small_exhaustive_boards() {
 }
 
 #[test]
-#[ignore = "adv4: generic reconstruction spends unpriced painful ability, open"]
 fn aura_generic_reconstruction_keeps_the_ability_whose_price_was_searched() {
     let mut results = vec![];
     for (human, life) in [(true, 1), (false, 3), (false, 40)] {
@@ -944,7 +967,7 @@ fn aura_generic_reconstruction_keeps_the_ability_whose_price_was_searched() {
         ];
         let r = Rules { urborg: true, ..Rules::default() };
         let mut g = instantiate(&specs, &r, life);
-        assert_eq!(oracle_loss(&reachable(&specs, &r, life), life, 6, ""), Some(0));
+        assert_eq!(oracle_loss(&reachable(&specs, &r, life), 6, ""), Some(0));
         if human {
             seat(&mut g, P0, vec![]);
             assert!(hm::can_tap_to_pay(&g, P0, 6, ""));
@@ -963,7 +986,6 @@ fn aura_generic_reconstruction_keeps_the_ability_whose_price_was_searched() {
 }
 
 #[test]
-#[ignore = "adv4: nonadditive floor prices allow lethal payments, open"]
 fn price_floor_knapsack_and_identical_classes_preserve_surviving_payments() {
     let mut refused = 0;
     let mut excessive = 0;
@@ -980,7 +1002,7 @@ fn price_floor_knapsack_and_identical_classes_preserve_surviving_payments() {
                     for pips in ["", "U", "BGG", "WUB", "CC"] {
                         for generic in 0..=4 {
                             pairs += 1;
-                            let want = oracle_loss(&reach, life, generic, pips);
+                            let want = oracle_loss(&reach, generic, pips);
                             let got = can_pay(&g, P0, generic, pips, false);
                             if want.is_some() && !got {
                                 if refused < 3 {
@@ -1130,14 +1152,12 @@ fn several_land_auras_are_separate_triggers_and_match_manual_taps() {
 }
 
 #[test]
-#[ignore = "adv4: Signet activation/net-yield model disagrees with Oracle sequences, open"]
 fn independent_random_signets() {
     let c = sweep(0x4ad6, 240, false, true, false);
     assert_eq!((c.refused, c.accepted, c.failed, c.lethal, c.excess_life, c.wrong_total), (0, 0, 0, 0, 0, 0));
 }
 
 #[test]
-#[ignore = "adv4: gathering floating mana deletes step-limited restricted buckets, open"]
 fn gathering_step_restricted_mana_preserves_it_for_legal_payments() {
     use sim_core::engine::pool::{Keep, Key, Restr};
     let mut g = board();
@@ -1162,7 +1182,6 @@ fn independent_random_restricted_sources() {
 // ---------------------------------------------------------------- what the least-life rule spends
 /// The planner takes the payment that loses the least life whatever else it uses up
 #[test]
-#[ignore = "adv4: the least-life search sacrifices a Treasure to save 1 life, open"]
 fn the_ai_does_not_sacrifice_a_treasure_to_save_one_life() {
     let mut g = board();
     lands(&mut g, P0, "City of Brass", 1, false);
@@ -1176,7 +1195,6 @@ fn the_ai_does_not_sacrifice_a_treasure_to_save_one_life() {
 }
 
 #[test]
-#[ignore = "adv4: the least-life search sacrifices a land (Rain of Filth) to save 2 life, open"]
 fn the_ai_does_not_sacrifice_lands_to_rain_of_filth_to_save_life() {
     let mut g = board();
     lands(&mut g, P0, "Ancient Tomb", 1, false);
@@ -1193,7 +1211,6 @@ fn the_ai_does_not_sacrifice_lands_to_rain_of_filth_to_save_life() {
 }
 
 #[test]
-#[ignore = "adv4: the least-life search sacrifices an artifact (Priest of Yawgmoth) to save 2 life, open"]
 fn the_ai_does_not_sacrifice_an_artifact_to_save_two_life() {
     let mut g = board();
     lands(&mut g, P0, "Ancient Tomb", 1, false);
@@ -1205,7 +1222,6 @@ fn the_ai_does_not_sacrifice_an_artifact_to_save_two_life() {
 }
 
 #[test]
-#[ignore = "adv4: a person's automatic payment sacrifices a Treasure although a land could pay, open"]
 fn an_automatic_payment_takes_the_land_before_the_treasure() {
     let mut g = board();
     lands(&mut g, P0, "City of Brass", 1, false);
@@ -1263,7 +1279,7 @@ fn every_x_up_to_max_x_is_payable_and_none_above() {
         {
             let c = card(&g, name);
             let payable: Vec<i32> =
-                (0..=total as i32 + 1).filter(|&x| oracle_loss(&reach, life, x as u32, pips).is_some()).collect();
+                (0..=total as i32 + 1).filter(|&x| oracle_loss(&reach, x as u32, pips).is_some()).collect();
             let want = payable.iter().copied().max();
             for x in 0..=total as i32 + 1 {
                 assert_eq!(
@@ -1279,7 +1295,7 @@ fn every_x_up_to_max_x_is_payable_and_none_above() {
             if let Some(x) = want {
                 let mut paid = g.clone();
                 assert!(sim_core::ai::brain::pay_x(&mut paid, P0, c, x, 1, false).unwrap());
-                assert_eq!(Some(life - paid.player(P0).life), oracle_loss(&reach, life, x as u32, pips));
+                assert_eq!(Some(life - paid.player(P0).life), oracle_loss(&reach, x as u32, pips));
             }
         }
     }
@@ -1291,7 +1307,6 @@ fn every_x_up_to_max_x_is_payable_and_none_above() {
 /// What the automatic payment leaves in the pool (before the cost is paid) is one of the results of tapping exactly those
 /// sources by hand, and costs the life that takes
 #[test]
-#[ignore = "adv4: same-type bonus mana of a pain source tapped for {C} floats coloured, open"]
 fn automatic_payment_leaves_what_manual_taps_of_those_sources_make() {
     let mut rng = sim_core::rng::Rng::from_u64(0x4ad9);
     let names = [
@@ -1357,7 +1372,8 @@ fn automatic_payment_leaves_what_manual_taps_of_those_sources_make() {
             }
             let got = p.player(P0).pool.m;
             any_left += usize::from(got[6] > 0);
-            let ok = reachable(&used, &r, 40).iter().any(|(m, &life)| {
+            let ok = reachable(&used, &r, 40).iter().any(|(m, &best)| {
+                let life = 40 - spent(best).0;
                 let short: u32 = (0..6).map(|k| u32::from(m[k]).saturating_sub(got[k])).sum();
                 (0..6).all(|k| got[k] <= u32::from(m[k])) && short == got[6] && life >= p.player(P0).life
             });
@@ -1377,7 +1393,6 @@ fn automatic_payment_leaves_what_manual_taps_of_those_sources_make() {
 /// Kinnan: "add one mana of any type that permanent produced". A Talisman tapped without pain made {C}, so Kinnan adds
 /// {C}: no blue or white mana is left for a later spell
 #[test]
-#[ignore = "adv4: Kinnan's mana from a painless Talisman floats coloured, open"]
 fn kinnan_adds_colourless_to_a_talisman_tapped_for_colourless() {
     let mut g = board();
     perm(&mut g, P0, "Kinnan, Bonder Prodigy");
@@ -1466,7 +1481,6 @@ fn boards_of_the_real_decks_stay_far_below_the_node_limit() {
 /// The copy keeps the opponents' real hands and the real random stream, so what the AI thinks of a play depends on cards
 /// it can't see: two games that differ only in P1's hidden card must score P0's plays alike
 #[test]
-#[ignore = "adv4: the plan played on a copy reads the opponents' real hand and the next random numbers, open"]
 fn scoring_a_plan_does_not_read_an_opponents_hidden_hand() {
     let score = |hidden: &str, seed: u64| {
         let mut g = board();
@@ -1547,7 +1561,6 @@ fn unrecognised_kills_are_not_marked_down_when_they_resolve() {
 // ---------------------------------------------------------------- item 7: land counts
 /// Teferi's Protection: "all permanents you control phase out" (CR 702.26b: they are treated as though they don't exist)
 #[test]
-#[ignore = "adv4: lands phased out by Teferi's Protection are only tapped and still counted, open"]
 fn lands_phased_out_by_teferis_protection_are_not_counted() {
     let mut g = board();
     lands(&mut g, P0, "Swamp", 3, false);
@@ -1558,7 +1571,6 @@ fn lands_phased_out_by_teferis_protection_are_not_counted() {
 
 /// Fabled Passage: "Then if you control four or more lands, untap that land."
 #[test]
-#[ignore = "adv4: a person's Fabled Passage does not count an animated land (human/fetch.rs), open"]
 fn a_persons_fabled_passage_counts_an_animated_land() {
     let untapped = |animated: bool| {
         let mut g = board();
@@ -1579,7 +1591,6 @@ fn a_persons_fabled_passage_counts_an_animated_land() {
 
 /// Korlash: "power and toughness are each equal to the number of Swamps you control"; Multani counts "lands you control"
 #[test]
-#[ignore = "adv4: Korlash and Multani do not count an animated land, open"]
 fn creatures_sized_by_lands_count_an_animated_land() {
     for name in ["Korlash, Heir to Blackblade", "Multani, Yavimaya's Avatar"] {
         let mut g = board();

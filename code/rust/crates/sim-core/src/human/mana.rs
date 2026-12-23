@@ -5,12 +5,12 @@
 //! `engine::mana::spend_unit`, so pain lands, Treasures and on-tap triggers behave exactly as they do for the AI.
 
 use crate::engine::mana::{
-    Extra, Shape, Source, Unit, auto_units, exigent_grant, float_made, human_sources, land_aura_taps, moon_land,
-    pain_source, plan_with, spend_unit, uses_lent,
+    Extra, Plan, Shape, Source, Unit, auto_units, cost_key, exigent_grant, float_made, human_sources, land_aura_taps,
+    moon_land, pain_source, plan_priced, real_pips, spend_order, spend_unit, uses_lent,
 };
-use crate::engine::pool::Kind;
+use crate::engine::pool::{Keep, Key, Kind, Restr};
 use crate::engine::values::has_type;
-use crate::flow::Res;
+use crate::flow::{Res, Stop};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{DataKey, Game, Val};
 use crate::sym::{Sym, intern};
@@ -65,6 +65,8 @@ pub struct ManaPool {
     pub eldrazi: u32,
     /// Shrine of the Forsaken Gods: {C} only for colourless spells (empties as the step ends).
     pub cless: u32,
+    /// any other restricted mana the engine floated (a land's restriction on what it made beyond a payment): by key
+    pub held: Vec<(Key, u32)>,
     pub spending: Option<Spending>,
 }
 
@@ -78,6 +80,15 @@ struct Left {
     creature: [u32; 5],
     eldrazi: u32,
     cless: u32,
+    held: Vec<(Key, u32)>,
+}
+
+/// may a held mana of `key` pay a coloured pip or {C} `c`?
+fn held_pays(key: Key, ident: crate::cards::Colors, c: char) -> bool {
+    match key.kind {
+        Kind::C => c == 'C',
+        kind => c != 'C' && kind.cols(ident).has(c),
+    }
 }
 
 fn plan_plain(mut m: [u32; 7], generic: u32, pips: &str) -> Option<[u32; 7]> {
@@ -118,6 +129,20 @@ impl ManaPool {
         self.ktype = Some(ctype);
     }
 
+    /// one mana of `kind` pays what activates a "{1}, {T}" source
+    fn spend_on_activation(&mut self, kind: Kind) {
+        let i = kind.letter().chars().next().and_then(idx).unwrap_or(6);
+        if self.m[i] > 0 {
+            self.m[i] -= 1;
+        } else if kind == Kind::C && self.art > 0 {
+            self.art -= 1;
+        } else if let Some(h) =
+            self.held.iter_mut().find(|h| h.1 > 0 && h.0.restr == Restr::NotNonartifact && h.0.kind == kind)
+        {
+            h.1 -= 1;
+        }
+    }
+
     pub fn total(&self) -> u32 {
         self.m.iter().sum::<u32>()
             + self.k.iter().sum::<u32>()
@@ -127,6 +152,7 @@ impl ManaPool {
             + self.creature.iter().sum::<u32>()
             + self.eldrazi
             + self.cless
+            + self.held.iter().map(|h| h.1).sum::<u32>()
     }
 
     pub fn empty(&mut self) {
@@ -136,6 +162,7 @@ impl ManaPool {
         self.creature = [0; 5];
         self.eldrazi = 0;
         self.cless = 0;
+        self.held.retain(|h| h.0.keep == Keep::Turn);
     }
 
     /// {B}{B}{C} style: coloured mana, then colourless, then any-colour ({3} would read as generic mana)
@@ -179,6 +206,10 @@ impl ManaPool {
         if self.spell > 0 {
             out.push_str(&format!(" +{} any colour for spells (until end of turn)", self.spell));
         }
+        for (key, n) in &self.held {
+            let symbol = if key.kind == Kind::Any { "any".to_string() } else { format!("{{{}}}", key.kind.letter()) };
+            out.push_str(&format!(" +{n} {symbol} with a spending restriction"));
+        }
         if self.art > 0 {
             out.push_str(&format!(" +{} for artifact spells and abilities", self.art));
         }
@@ -204,6 +235,15 @@ impl ManaPool {
             Spending::Perm(m) => g.is_creature(m) && has_type(g, m, t),
             Spending::Card(c) => g.db.get(c).creature && crate::impls::galadriel::card_is(g, owner, c, t),
         }
+    }
+
+    /// may held restricted mana pay for what is being paid for now
+    fn held_ok(&self, g: &Game, owner: PlayerId, key: Key) -> bool {
+        let card = match self.spending {
+            Some(Spending::Card(c)) => Some(c),
+            _ => None,
+        };
+        crate::engine::mana::restr_ok_for(g, owner, card, key.restr)
     }
 
     /// may the Temple's {C}{C} (colourless Eldrazi spells and abilities) and the Shrine's (colourless spells) be spent on
@@ -245,6 +285,9 @@ impl ManaPool {
         let (mut eldrazi, mut cless) = (self.eldrazi, self.cless);
         let art_ok = self.art_ok(g);
         let mut art = self.art;
+        let mut held = self.held.clone();
+        let held_ok: Vec<bool> = held.iter().map(|h| self.held_ok(g, owner, h.0)).collect();
+        let ident = g.player(owner).ident;
         let mut plain = self.m;
         let mut covered = String::new();
         let mut uncovered = String::new();
@@ -264,6 +307,10 @@ impl ManaPool {
                 && creature[i] > 0
             {
                 creature[i] -= 1;
+            } else if let Some(i) =
+                (0..held.len()).find(|&i| held_ok[i] && held[i].1 > 0 && held_pays(held[i].0, ident, c))
+            {
+                held[i].1 -= 1;
             } else if c == 'C' && eldrazi_ok && eldrazi > 0 {
                 eldrazi -= 1;
             } else if c == 'C' && cless_ok && cless > 0 {
@@ -310,6 +357,11 @@ impl ManaPool {
                 need -= used;
             }
         }
+        for (i, h) in held.iter_mut().enumerate() {
+            let used = if held_ok[i] { h.1.min(need) } else { 0 };
+            h.1 -= used;
+            need -= used;
+        }
         for (ok, n) in [(eldrazi_ok, &mut eldrazi), (cless_ok, &mut cless)] {
             let used = if ok { (*n).min(need) } else { 0 };
             *n -= used;
@@ -321,7 +373,8 @@ impl ManaPool {
         let used_art = if art_ok { art.min(need) } else { 0 };
         art -= used_art;
         let m = plan_plain(self.m, need - used_art, &rest)?;
-        Some(Left { m, k, art, spell, dragon, creature, eldrazi, cless })
+        held.retain(|h| h.1 > 0);
+        Some(Left { m, k, art, spell, dragon, creature, eldrazi, cless, held })
     }
 
     pub fn can_pay(&self, g: &Game, owner: PlayerId, generic: u32, pips: &str) -> bool {
@@ -339,6 +392,7 @@ impl ManaPool {
                 self.creature = l.creature;
                 self.eldrazi = l.eldrazi;
                 self.cless = l.cless;
+                self.held = l.held;
                 if let Some(k) = l.k {
                     self.k = k;
                 }
@@ -349,6 +403,12 @@ impl ManaPool {
 
     /// in words, what the pool lacks for this cost (for the error message)
     pub fn missing(&self, g: &Game, generic: u32, pips: &str) -> String {
+        self.missing_for(g, g.active.unwrap_or(PlayerId(0)), generic, pips)
+    }
+
+    fn missing_for(&self, g: &Game, owner: PlayerId, generic: u32, pips: &str) -> String {
+        let ident = g.player(owner).ident;
+        let mut held: Vec<(Key, u32)> = self.held.iter().copied().filter(|h| self.held_ok(g, owner, h.0)).collect();
         let mut m = self.m;
         let mut spell = if matches!(self.spending, Some(Spending::Card(_))) { self.spell } else { 0 };
         // the Temple's and Shrine's restricted {C}{C} count when what is being paid for may spend them (as `plan` does)
@@ -358,6 +418,7 @@ impl ManaPool {
         let mut short = vec![];
         for c in pips.chars() {
             match idx(c) {
+                _ if let Some(h) = held.iter_mut().find(|h| h.1 > 0 && held_pays(h.0, ident, c)) => h.1 -= 1,
                 _ if c == 'C' && eldrazi > 0 => eldrazi -= 1,
                 _ if c == 'C' && cless > 0 => cless -= 1,
                 Some(i) if m[i] > 0 => m[i] -= 1,
@@ -366,7 +427,8 @@ impl ManaPool {
                 _ => short.push(format!("{{{c}}}")),
             }
         }
-        let left: u32 = m.iter().sum::<u32>() + spell + eldrazi + cless;
+        let held: u32 = held.iter().map(|h| h.1).sum();
+        let left: u32 = m.iter().sum::<u32>() + spell + eldrazi + cless + held;
         if generic > left {
             short.insert(0, format!("{{{}}}", generic - left));
         }
@@ -393,6 +455,14 @@ fn gathered(g: &Game, p: PlayerId) -> ManaPool {
     for c in ['R', 'U', 'C', 'A', 'G', 'B', 'W'] {
         pool.add(c, f.get(Kind::of_letter(c)));
     }
+    // (Klauth's and Karn's have their own buckets, above)
+    let own_bucket = |k: Key| k == Key::ART || k == Key { restr: Restr::SpellOnly, kind: Kind::Any, keep: Keep::Turn };
+    for m in f.iter().filter(|m| m.key.restr != Restr::None && !own_bucket(m.key)) {
+        match pool.held.iter_mut().find(|h| h.0 == m.key) {
+            Some(h) => h.1 += m.amt,
+            None => pool.held.push((m.key, m.amt)),
+        }
+    }
     pool
 }
 
@@ -401,7 +471,7 @@ pub fn gather_floating(g: &mut Game, p: PlayerId) {
     pool.spending = g.player(p).pool.spending;
     let pl = g.player_mut(p);
     pl.pool = pool;
-    pl.mana.clear(); // all of it is in the person's pool now (a person never floats a restricted leftover)
+    pl.mana.clear(); // all of it is in the person's pool now
 }
 
 pub fn pool_can_pay(g: &Game, p: PlayerId, generic: u32, pips: &str) -> bool {
@@ -419,12 +489,12 @@ pub fn cost_text(generic: u32, pips: &str) -> String {
     if s.is_empty() { "{0}".into() } else { s }
 }
 
-fn problem(g: &Game, pool: &ManaPool, generic: u32, pips: &str) -> String {
+fn problem(g: &Game, p: PlayerId, pool: &ManaPool, generic: u32, pips: &str) -> String {
     format!(
         "It costs {}; your mana pool {}. Missing {}.",
         cost_text(generic, pips),
         pool.has_text(),
-        pool.missing(g, generic, pips)
+        pool.missing_for(g, p, generic, pips)
     )
 }
 
@@ -432,7 +502,7 @@ fn problem(g: &Game, pool: &ManaPool, generic: u32, pips: &str) -> String {
 pub fn card_cost_problem(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Option<String> {
     let mut pool = gathered(g, p);
     pool.spending = Some(Spending::Card(c));
-    (!pool.can_pay(g, p, generic, pips)).then(|| problem(g, &pool, generic, pips))
+    (!pool.can_pay(g, p, generic, pips)).then(|| problem(g, p, &pool, generic, pips))
 }
 
 /// Pay only the mana cost of casting c, without carrying that context into its resolution.
@@ -448,7 +518,7 @@ pub fn cost_problem(g: &Game, p: PlayerId, generic: u32, pips: &str) -> Option<S
     if pool.can_pay(g, p, generic, pips) {
         return None;
     }
-    Some(problem(g, &pool, generic, pips))
+    Some(problem(g, p, &pool, generic, pips))
 }
 
 /// Pay a cost from p's pool and the engine's floating mana (rituals). Returns None, or the reason it can't.
@@ -460,7 +530,7 @@ pub fn pay_from_pool(g: &mut Game, p: PlayerId, generic: u32, pips: &str) -> Opt
         pool.spending = g.pay_for.map(Spending::Card);
     }
     let ok = pool.pay(g, p, generic, pips);
-    let why = if ok { None } else { Some(problem(g, &pool, generic, pips)) };
+    let why = if ok { None } else { Some(problem(g, p, &pool, generic, pips)) };
     pool.spending = prev;
     g.player_mut(p).pool = pool;
     why
@@ -617,7 +687,7 @@ pub fn sources(g: &Game, p: PlayerId) -> Vec<SourceInfo> {
             restricted: None,
             treasure: false,
             sacrifice: matches!(u.src, Source::Priest(..)),
-            pair: u.shape == Shape::Each,
+            pair: matches!(u.shape, Shape::Each | Shape::Filter),
             land: None,
             perm: None,
         };
@@ -704,6 +774,16 @@ pub fn tap(g: &mut Game, p: PlayerId, source_id: i64, colour: Option<char>) -> R
     Ok(None)
 }
 
+/// pay the {1} of a "{1}, {T}" source from p's pool: it activates an ability, so no mana kept for spells pays it
+fn pay_activation(g: &mut Game, p: PlayerId) -> bool {
+    let spending = g.player_mut(p).pool.spending.take();
+    let pay_for = g.pay_for.take();
+    let paid = pay_from_pool(g, p, 1, "").is_none();
+    g.player_mut(p).pool.spending = spending;
+    g.pay_for = pay_for;
+    paid
+}
+
 fn tap_source(g: &mut Game, p: PlayerId, source_id: i64, colour: Option<char>) -> Res<Option<String>> {
     let units = human_sources(g, p);
     let Some(u) = (source_id >= 0).then(|| units.get(source_id as usize)).flatten().filter(|u| !is_float(u.src)) else {
@@ -785,7 +865,13 @@ fn tap_source(g: &mut Game, p: PlayerId, source_id: i64, colour: Option<char>) -
         add_extras(g, p, x, col);
         return Ok(None);
     }
-    if u.shape == Shape::Each {
+    if u.shape == Shape::Filter && !pay_activation(g, p) {
+        return Ok(Some(format!(
+            "{} costs {{1}} to activate: tap something else for mana first.",
+            source_name(g, u.src)
+        )));
+    }
+    if matches!(u.shape, Shape::Each | Shape::Filter) {
         // a Karoo, a Signet: one mana of each colour it makes (whole sets of them), whichever button was pressed; the
         // few mana beyond whole sets are of the colour asked for, or the first
         let cols: Vec<char> = "WUBRG".chars().filter(|&c| u.cols.has(c)).collect();
@@ -938,9 +1024,16 @@ pub fn available(g: &Game, p: PlayerId) -> u32 {
     // a source listed twice (a lent ability beside its own, Emrakul's granted {C}{C}) taps once: its largest amount
     let mut by_source: Vec<(Tap, u32)> = vec![];
     let mut total = gathered(g, p).total();
+    // a "{1}, {T}" source adds what it makes beyond the {1}, once there is any mana to start with
+    let units = human_sources(g, p);
+    let mut filtered = 0;
     for s in sources(g, p) {
         if s.sacrifice {
             continue; // (Priests of Yawgmoth: below)
+        }
+        if units[s.id].shape == Shape::Filter {
+            filtered += s.amount.saturating_sub(1);
+            continue;
         }
         let amount = if s.lent.is_empty() { s.amount } else { s.amount.max(s.lent_amount) };
         if s.land.is_none() && s.perm.is_none() {
@@ -968,7 +1061,8 @@ pub fn available(g: &Game, p: PlayerId) -> u32 {
     }
     fodder.sort_by_key(|e| std::cmp::Reverse(e.1));
     let priest_mana: u32 = fodder.iter().take(priests.len()).map(|e| e.1).sum();
-    total + by_source.iter().map(|e| e.1).sum::<u32>() + priest_mana
+    let total = total + by_source.iter().map(|e| e.1).sum::<u32>() + priest_mana;
+    if total == 0 { 0 } else { total + filtered }
 }
 
 /// `choices::pay_tax`'s body: an opponent's tax (Rhystic Study, Smothering Tithe, Mystic Remora): ask p whether to
@@ -1064,20 +1158,20 @@ fn sacrifice_until_tappable(g: &mut Game, p: PlayerId, generic: u32, pips: &str,
     Ok(can_tap_inner(g, p, generic, pips, false))
 }
 
-/// Whether the automatic tapping policy can pay, without tapping sources or spending mana (a sacrifice is never part
-/// of it).
+/// Whether the automatic tapping can pay, without tapping sources or spending mana. A yes may rest on a sacrifice:
+/// `tap_to_pay` asks before it makes one.
 pub fn can_tap_to_pay(g: &Game, p: PlayerId, generic: u32, pips: &str) -> bool {
-    can_tap_inner(g, p, generic, pips, false)
+    can_tap_inner(g, p, generic, pips, true)
 }
 
-/// `can_tap_to_pay`, with `sacrifice`: also counting what the person could sacrifice for mana (as a look ahead)
+/// `can_tap_to_pay`; `sacrifice`: with what Priest of Yawgmoth could sacrifice
 fn can_tap_inner(g: &Game, p: PlayerId, generic: u32, pips: &str, sacrifice: bool) -> bool {
     pool_can_pay(g, p, generic, pips) || auto_plan(g, p, generic, pips, sacrifice).is_some()
 }
 
-/// What the automatic payment would tap: the planner's payment (`mana::plan_pay`: every way to pay, the least life
-/// first) from the mana floating in p's pool, then p's sources. `can_tap_to_pay` promises exactly this plan and
-/// `tap_to_pay` carries it out
+/// What the automatic payment would tap: the planner's payment (`mana::plan_pay`: every way to pay, sacrificing as
+/// little as it can, then the least life) from the mana floating in p's pool, then p's sources. `can_tap_to_pay`
+/// promises exactly this plan and `tap_to_pay` carries it out, asking first about anything it would sacrifice
 struct Auto {
     units: Vec<Unit>,
     /// the first `pooled` units are mana already in the pool
@@ -1086,10 +1180,30 @@ struct Auto {
     col: Vec<String>,
 }
 
+/// what a tap of `src` for mana would sacrifice, if anything
+fn sacrificed_by(g: &Game, src: Source) -> Option<String> {
+    match src {
+        Source::Treasure => Some("a Treasure".into()),
+        Source::Scion(m) => Some(g.perm(m).name.to_string()),
+        Source::Priest(..) => Some(source_name(g, src)),
+        Source::Perm(m) => match &*g.db.get(g.perm(m).cd?).name {
+            name @ ("Lotus Petal" | "Black Lotus") => Some(name.to_string()),
+            "Gilded Goose" => Some("a Food (Gilded Goose)".into()),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+/// `sacrifice`: with what Priest of Yawgmoth could sacrifice for mana
 fn auto_plan(g: &Game, p: PlayerId, generic: u32, pips: &str, sacrifice: bool) -> Option<Auto> {
     let mut units = pool_units(g, p);
     let pooled = units.len();
-    units.extend(auto_units(g, p));
+    let pay_for = match gathered(g, p).spending {
+        Some(Spending::Card(c)) => Some(c),
+        _ => None,
+    };
+    units.extend(auto_units(g, p, pay_for));
     if sacrifice {
         // each Priest of Yawgmoth taps once, for one artifact, and an artifact is sacrificed once
         let mut priests: Vec<Unit> =
@@ -1104,7 +1218,28 @@ fn auto_plan(g: &Game, p: PlayerId, generic: u32, pips: &str, sacrifice: bool) -
             }
         }
     }
-    let (used, col) = plan_with(g, &units, generic, pips, true)?;
+    let mut plan = plan_priced(g, &units, generic, pips, true)?;
+    // Lotus Petal and its kind sacrifice themselves, but the planner does not hold them back as last resorts: without
+    // them, if that sacrifices less
+    let sacrifices = |used: &[u32]| {
+        (pooled..units.len()).filter(|&i| used[i] > 0 && sacrificed_by(g, units[i].src).is_some()).count() as u32
+    };
+    if sacrifices(&plan.used) > 0 {
+        let kept: Vec<Unit> = units
+            .iter()
+            .map(|&w| match w.src {
+                Source::Perm(_) if sacrificed_by(g, w.src).is_some() => Unit { amt: 0, lent_n: 0, ..w },
+                _ => w,
+            })
+            .collect();
+        let key = |x: &Plan| cost_key(g, Some(p), sacrifices(&x.used), x.price);
+        if let Some(other) = plan_priced(g, &kept, generic, pips, true)
+            && key(&other) < key(&plan)
+        {
+            plan = other;
+        }
+    }
+    let Plan { used, col, .. } = plan;
     Some(Auto { units, pooled, used, col })
 }
 
@@ -1112,14 +1247,16 @@ fn auto_plan(g: &Game, p: PlayerId, generic: u32, pips: &str, sacrifice: bool) -
 fn pool_units(g: &Game, p: PlayerId) -> Vec<Unit> {
     let pool = gathered(g, p);
     let mut out = vec![];
-    let mut add = |c: char, n: u32| {
+    // (mana restricted to spells can't pay what activates a "{1}, {T}" source: `Shape::Convoke`)
+    let mut add_as = |c: char, n: u32, shape: Shape| {
         let cols = match c {
             'C' => crate::cards::Colors::NONE,
             'A' => crate::cards::Colors::from_letters("WUBRG"),
             c => crate::cards::Colors::from_letters(&c.to_string()),
         };
-        out.extend((0..n.min(1000)).map(|_| Unit::free(Source::float(Kind::of_letter(c)), cols, 1)));
+        out.extend((0..n.min(1000)).map(|_| Unit::shaped(Source::float(Kind::of_letter(c)), cols, 1, shape)));
     };
+    let mut add = |c: char, n: u32| add_as(c, n, Shape::Free);
     let buckets = ['W', 'U', 'B', 'R', 'G', 'C', 'A'];
     for (i, &c) in buckets.iter().enumerate() {
         add(c, pool.m[i]);
@@ -1127,6 +1264,7 @@ fn pool_units(g: &Game, p: PlayerId) -> Vec<Unit> {
     if pool.art_ok(g) {
         add('C', pool.art);
     }
+    let mut add = |c: char, n: u32| add_as(c, n, Shape::Convoke);
     if matches!(pool.spending, Some(Spending::Card(_))) {
         add('A', pool.spell);
     }
@@ -1156,6 +1294,10 @@ fn pool_units(g: &Game, p: PlayerId) -> Vec<Unit> {
     if cless {
         add('C', pool.cless);
     }
+    for &(key, n) in pool.held.iter().filter(|h| pool.held_ok(g, p, h.0)) {
+        let shape = if key.restr == Restr::NotNonartifact { Shape::Free } else { Shape::Convoke };
+        add_as(key.kind.letter().chars().next().unwrap_or('A'), n, shape);
+    }
     out
 }
 
@@ -1163,8 +1305,16 @@ fn pool_units(g: &Game, p: PlayerId) -> Vec<Unit> {
 fn auto_pay(g: &mut Game, p: PlayerId, plan: Auto) -> Res {
     let Auto { units: u, pooled, used, col } = plan;
     let name = g.player(p).name;
-    for i in pooled..u.len() {
-        if used[i] == 0 {
+    // pool mana that pays what activates a "{1}, {T}" source is gone
+    for i in 0..pooled {
+        if let Source::Pool(key) = u[i].src {
+            for _ in col[i].chars().filter(|&c| matches!(c, 'S' | 'T')) {
+                g.player_mut(p).pool.spend_on_activation(key.kind);
+            }
+        }
+    }
+    for i in spend_order(g, &u, &used, &col) {
+        if i < pooled || used[i] == 0 {
             continue;
         }
         let w = u[i];
@@ -1174,11 +1324,13 @@ fn auto_pay(g: &mut Game, p: PlayerId, plan: Auto) -> Res {
             spend_unit(g, p, w, used[i], &col[i])?;
             crate::glog!(g, "  {} taps {}", name, sn);
         }
-        for c in col[i].chars() {
+        for c in real_pips(&col[i]).chars() {
             g.player_mut(p).pool.add(c, 1);
         }
         if !matches!(w.src, Source::Perm(m) if crate::impls::t6_mana::mana_on_demand(g, m)) {
-            float_made(g, p, &u, &used, i, lent, col[i].chars().count() as u32, &col[i]);
+            // (the mana that activated another source is spent: it does not float)
+            let spent = col[i].chars().filter(|&c| c != 'F').count() as u32;
+            float_made(g, p, &u, &used, i, lent, spent, &col[i]);
         }
     }
     land_aura_taps(g, p, &u, &used)?;
@@ -1187,14 +1339,27 @@ fn auto_pay(g: &mut Game, p: PlayerId, plan: Auto) -> Res {
 }
 
 /// Tap p's sources into the pool until the pool can pay `generic` + `pips` (as a person does at the table before a
-/// cast the ability itself pays for), by the plan `can_tap_to_pay` found. True if the pool can pay in the end; false,
-/// and nothing tapped, if no plan pays.
+/// cast the ability itself pays for), by the plan `can_tap_to_pay` found. A plan that sacrifices anything asks first.
+/// True if the pool can pay in the end; false, and nothing tapped or sacrificed, if no plan pays or the person says no.
 pub fn tap_to_pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str) -> Res<bool> {
-    gather_floating(g, p);
     if pool_can_pay(g, p, generic, pips) {
+        gather_floating(g, p);
         return Ok(true);
     }
-    let Some(plan) = auto_plan(g, p, generic, pips, false) else { return Ok(false) };
+    let Some(plan) = auto_plan(g, p, generic, pips, true) else { return Ok(false) };
+    let lost: Vec<String> = (plan.pooled..plan.units.len())
+        .filter(|&i| plan.used[i] > 0)
+        .filter_map(|i| sacrificed_by(g, plan.units[i].src))
+        .collect();
+    if !lost.is_empty() {
+        let prompt = format!("Sacrifice {} for mana to pay {}?", lost.join(", "), cost_text(generic, pips));
+        match super::choices::yes_no(g, p, &prompt) {
+            Ok(true) => {}
+            Ok(false) | Err(Stop::Cancelled) => return Ok(false),
+            Err(e) => return Err(e),
+        }
+    }
+    gather_floating(g, p);
     auto_pay(g, p, plan)?;
     Ok(pool_can_pay(g, p, generic, pips))
 }

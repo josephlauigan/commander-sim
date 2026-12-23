@@ -75,6 +75,10 @@ pub enum Shape {
     /// the source has no ability of its own it can use now, only one another card lends it (Cryptolith Rite, Urborg,
     /// a Lantern): `amt` mana of one colour of `cols`, with none of the source's own costs or restrictions
     Lent,
+    /// "{1}, {T}: add two" (a Signet, Skycloud Expanse): `Each`, but one mana from elsewhere must pay to activate it
+    Filter,
+    /// a creature that helps cast a spell (convoke): like `Free`, but its help pays no activation cost
+    Convoke,
 }
 
 /// One source of mana and what a tap of it can make. It taps once: for its own ability (`cols`, `amt`, `shape`) or,
@@ -192,7 +196,7 @@ impl Unit {
     /// whole sets of one mana of each colour an `Each` unit makes
     fn sets(&self) -> u32 {
         match self.shape {
-            Shape::Each | Shape::OrC { each: true } => self.base() / self.cols.count().max(1),
+            Shape::Each | Shape::Filter | Shape::OrC { each: true } => self.base() / self.cols.count().max(1),
             _ => 0,
         }
     }
@@ -280,6 +284,24 @@ fn land_cols(g: &Game, p: PlayerId, l: PermId, anyc: bool, moon: bool, dryad: bo
     tag_colors(d.tags.str(Tag::C).unwrap_or("C"), ident)
 }
 
+/// The "{1}, {T}: Add" two mana sources (the Signets and the lands printed like them) and their pair. One mana from
+/// elsewhere has to pay the {1} (`Shape::Filter`), so none of them makes mana by itself
+fn filter_pair(name: &str) -> Option<&'static str> {
+    Some(match name {
+        "Azorius Signet" | "Skycloud Expanse" => "WU",
+        "Dimir Signet" => "UB",
+        "Rakdos Signet" | "Shadowblood Ridge" => "BR",
+        "Gruul Signet" => "RG",
+        "Selesnya Signet" | "Sungrass Prairie" => "WG",
+        "Orzhov Signet" => "WB",
+        "Izzet Signet" | "Ferrous Lake" => "UR",
+        "Golgari Signet" => "BG",
+        "Boros Signet" => "WR",
+        "Simic Signet" => "UG",
+        _ => return None,
+    })
+}
+
 /// Urborg, Tomb of Yawgmoth / Yavimaya, Cradle of Growth: every land is also a Swamp / Forest, so it has that basic
 /// type's mana ability too ({T}: add {B} / {G}). None under Blood Moon (`lands_are` checks it). Read once per call
 /// by the callers, not per land. A source of several mana keeps that ability and gains the one-mana alternative.
@@ -318,6 +340,18 @@ pub fn land_colors_now(g: &Game, p: PlayerId, l: PermId) -> Colors {
     cols.union(lent)
 }
 
+/// how much mana land l's own ability makes, before anything replaces it
+fn land_amt(g: &Game, p: PlayerId, l: PermId, plain: bool) -> i32 {
+    if plain {
+        return 1;
+    }
+    let d = g.db.get(g.perm(l).card());
+    if filter_pair(&d.name).is_some() {
+        return 2;
+    }
+    cardcode::dyn_mana_land(g, p, l).map_or_else(|| d.tags.int(Tag::Amt).unwrap_or(1), |n| n as i32)
+}
+
 /// every mana unit p can use now (Python's `mana_units`)
 pub fn mana_units(g: &Game, p: PlayerId, convoke: bool) -> Vec<Unit> {
     units(g, p, convoke, false, paying(g))
@@ -330,7 +364,8 @@ pub fn human_sources(g: &Game, p: PlayerId) -> Vec<Unit> {
         .into_iter()
         .flat_map(|w| {
             // (a restricted source's lent ability has no restriction: an entry of its own)
-            if !w.lent.is_empty() && ((w.base() == 1 && w.cols.is_empty()) || own_restricted(g, w.src)) {
+            let apart = w.shape == Shape::Filter || own_restricted(g, w.src);
+            if !w.lent.is_empty() && ((w.base() == 1 && w.cols.is_empty()) || apart) {
                 let own = Unit { lent: Colors::NONE, lent_n: 0, ..w };
                 vec![own, Unit { cols: w.lent, amt: w.lent_n, shape: Shape::Lent, lent: Colors::NONE, lent_n: 0, ..w }]
             } else {
@@ -374,6 +409,8 @@ fn lend(mut w: Unit, lent: Colors, n: u32, hurts: bool) -> Unit {
     if w.amt == 0 {
         return Unit::shaped(w.src, lent, n, Shape::Lent);
     }
+    // (beside a source that needs mana to be activated, an ability that needs none is always worth keeping)
+    let hurts = hurts || w.shape == Shape::Filter;
     let adds = lent.union(w.cols) != w.cols;
     if !hurts && !adds && n <= w.amt {
         return w;
@@ -409,7 +446,7 @@ fn land_units(
         return vec![lend(own, lent, n, hurts)];
     }
     // an own ability that makes no mana now offers nothing, its colours included
-    if own.amt > 2 || (own.amt == 2 && !own.cols.is_empty()) {
+    if own.amt > 2 || (own.amt == 2 && !own.cols.is_empty() && own.shape != Shape::Filter) {
         if own.amt == 2 && matches!(own.shape, Shape::Each | Shape::Free) {
             if manual {
                 let cc = Unit::free(Source::Land(l), Colors::NONE, 2);
@@ -420,7 +457,7 @@ fn land_units(
         return vec![lend(own, lent, n, hurts)];
     }
     let mut cc = Unit::free(Source::Land(l), Colors::NONE, 2);
-    let coloured = own.amt > 0 && !own.cols.is_empty();
+    let coloured = own.amt > 0 && !own.cols.is_empty() && own.shape != Shape::Filter;
     if hooked && hooks::land_colorless(g, p, l, 2) {
         // Damping Sphere changes only a tap for two or more mana: the land's own {T}: Add {G} is untouched
         if coloured {
@@ -751,11 +788,12 @@ fn source_cost(g: &Game, src: Source, own: bool, n: u32, col: &str) -> (i32, boo
     }
 }
 
-pub(crate) const PIPS: [char; 6] = ['W', 'U', 'B', 'R', 'G', 'C'];
+/// the pips a unit is asked for: the colours, {C}, and 'S' (mana that pays another source's activation cost)
+pub(crate) const PIPS: [char; 7] = ['W', 'U', 'B', 'R', 'G', 'C', 'S'];
 
-/// how many of each pip (WUBRGC) `col` holds
-pub(crate) fn counts(col: &str) -> [u8; 6] {
-    let mut r = [0u8; 6];
+/// how many of each pip (`PIPS`) `col` holds
+pub(crate) fn counts(col: &str) -> [u8; 7] {
+    let mut r = [0u8; 7];
     for c in col.chars() {
         if let Some(k) = PIPS.iter().position(|&x| x == c) {
             r[k] = r[k].saturating_add(1);
@@ -782,15 +820,15 @@ pub(crate) fn ability(w: &Unit, second: bool) -> Option<(Colors, u32, Shape)> {
 fn makes_c(g: &Game, w: &Unit) -> bool {
     match w.shape {
         Shape::OrC { .. } => true, // the granted {C}{C}
-        Shape::Lent => false,
+        Shape::Lent => w.cols.is_empty(), // (only Damping Sphere leaves a lent ability no colour)
         _ => (w.cols.is_empty() && crate::impls::colourless::makes_colourless(g, w)) || pain_source(g, w.src),
     }
 }
 
 /// Can one tap of that ability of w make `n` mana that pays the pips `r` (`counts`), the rest of the `n` generic?
-pub(crate) fn fits(g: &Game, w: &Unit, second: bool, n: u32, mut r: [u8; 6]) -> bool {
+pub(crate) fn fits(g: &Game, w: &Unit, second: bool, n: u32, mut r: [u8; 7]) -> bool {
     let Some((cols, cap, shape)) = ability(w, second) else { return false };
-    if n > cap {
+    if n > cap || r[6] > 0 && !second && !seeds(g, w) {
         return false;
     }
     let x = w.extra;
@@ -822,10 +860,10 @@ pub(crate) fn fits(g: &Game, w: &Unit, second: bool, n: u32, mut r: [u8; 6]) -> 
     }
     match shape {
         // each mana of its own chosen separately; the extra of a type it produced copies one of them
-        Shape::Free | Shape::OrC { each: false } => coloured <= base + same && kinds <= base,
+        Shape::Free | Shape::Convoke | Shape::OrC { each: false } => coloured <= base + same && kinds <= base,
         Shape::One | Shape::Lent => kinds <= 1 && coloured <= base + same,
         // whole sets of one mana of each colour, the few mana beyond them standing in for any of its colours
-        Shape::Each | Shape::OrC { each: true } => {
+        Shape::Each | Shape::Filter | Shape::OrC { each: true } => {
             let sets = base / cols.count().max(1);
             let spare = base - sets * cols.count();
             let over: u32 = r[..5].iter().map(|&k| u32::from(k).saturating_sub(sets)).sum();
@@ -879,7 +917,8 @@ pub(crate) fn payer(g: &Game, src: Source) -> Option<PlayerId> {
 
 /// the price of tapping w for `n` mana, pips `col`, with that ability
 pub(crate) fn ability_price(g: &Game, w: &Unit, second: bool, n: u32, col: &str) -> Price {
-    let base = base_pips(w, col);
+    let col = real_pips(col);
+    let base = base_pips(w, &col);
     let cost = source_cost(g, w.src, own_used_as(g, w, second, &base), n, &base);
     if cost.0 <= 0 {
         return Price::default();
@@ -911,6 +950,10 @@ pub fn uses_lent(g: &Game, w: &Unit, n: u32, col: &str) -> bool {
     if w.lent.is_empty() {
         return false;
     }
+    if w.shape == Shape::Filter {
+        return !col.contains(OWN_FILTER);
+    }
+    let col = &*real_pips(col);
     match cheapest(g, w, n, col) {
         Some((_, second)) => second,
         None => !col.chars().all(|c| if c == 'C' { makes_c(g, w) } else { w.cols.has(c) || w.extra.has(c) }),
@@ -920,12 +963,12 @@ pub fn uses_lent(g: &Game, w: &Unit, n: u32, col: &str) -> bool {
 /// did that tap use the mana ability printed on the source, with its costs, rider and restriction? Under Emrakul's grant
 /// the unit's first ability is the granted {C}{C} and the land's own is beside the lent ones
 fn own_used(g: &Game, w: &Unit, n: u32, col: &str) -> bool {
-    own_used_as(g, w, uses_lent(g, w, n, col), &base_pips(w, col))
+    own_used_as(g, w, uses_lent(g, w, n, col), &base_pips(w, &real_pips(col)))
 }
 
 /// the life unit w's tap for `n` mana, coloured pips `col`, costs: (life, is it damage)
 fn life_cost(g: &Game, w: &Unit, n: u32, col: &str) -> (i32, bool) {
-    source_cost(g, w.src, own_used(g, w, n, col), n, &base_pips(w, col))
+    source_cost(g, w.src, own_used(g, w, n, col), n, &base_pips(w, &real_pips(col)))
 }
 
 /// how much tapping this unit's creature costs p's attack: a creature that only has mana lent to it (Cryptolith Rite,
@@ -967,6 +1010,8 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
     let moon = hooked && cardcode::blood_moon(g);
     let dryad = hooked && cardcode::dryad_colors(g, p);
     let granted = granted_cols(g); // Urborg / Yavimaya
+    let nyx = if hooked { crate::impls::t45_chulane_kinnan::nyxbloom_factor(g, p) } else { 1 };
+    let mut whole: Vec<PermId> = vec![]; // lands whose mana Nyxbloom Ancient has been counted for already
     for (l, body) in mana_lands(g, p) {
         let land = g.perm(l);
         if g.perm(body).tapped {
@@ -992,10 +1037,8 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
         let flat = flat_cost(g, Source::Land(l));
         let usable = (plain || restr_ok_for(g, p, pay_for, g.db.get(land.card()).mana_restr))
             && flat.is_none_or(|c| affordable(g, p, c));
-        let mut amt = if plain { 1 } else { t.int(Tag::Amt).unwrap_or(1) };
-        if !plain && let Some(n) = cardcode::dyn_mana_land(g, p, l) {
-            amt = n as i32;
-        }
+        let filter = if plain { None } else { filter_pair(&g.db.get(land.card()).name) };
+        let mut amt = land_amt(g, p, l, plain);
         if !plain && (no_mana_ability(t, &g.db.get(land.card()).name) || !usable) {
             amt = 0;
         }
@@ -1003,7 +1046,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
         // once Damping Sphere has looked (`Unit::add_extra`)
         let bonus = if hooked { hooks::land_extra(g, p, l) } else { Extra::NONE };
         let (mut lent, mut lent_n) = (lent, 1);
-        let mut cols = land_cols(g, p, l, false, moon, false);
+        let mut cols = filter.map_or_else(|| land_cols(g, p, l, false, moon, false), Colors::from_letters);
         if !plain && !coloured_cost(g, l).is_none_or(|c| affordable(g, p, c)) {
             cols = Colors::NONE; // only its free {C}
         }
@@ -1018,10 +1061,27 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
                 (cols, amt) = (Colors::NONE, 1);
             }
         }
+        // Under Damping Sphere and Nyxbloom Ancient: a tap for one mana is a tap for three, which the Sphere makes one
+        // {C} (CR 616.1f: it applies once it can), not tripled again. A tap for two or more the Sphere makes {C} first
+        // (above), and the Ancient triples that (`adjust_mana`); a one-mana ability beside it can only make one {C}
+        let mut free_c = false;
+        if hooked && nyx > 1 && hooks::land_colorless(g, p, l, nyx) {
+            let lends = !lent.is_empty() && lent_n > 0;
+            (lent, lent_n) = (Colors::NONE, 0);
+            if land_amt(g, p, l, plain) < 2 {
+                (cols, amt) = (Colors::NONE, 1);
+                whole.push(l);
+                free_c = lends; // (the lent ability makes that {C} without the land's own costs)
+            }
+        }
         let amt = amt.max(0) as u32;
         // several mana from one land: all one colour (Lotus Field), or one of each colour of its pair (a Karoo). Only
         // its own tagged colours: a land turned any-colour by a card's rule stays free
-        let shape = if amt >= 2 && !plain && cardcode::land_colors(g, p, l).is_none() {
+        let shape = if free_c && can_hurt(g, Source::Land(l)) {
+            Shape::Lent
+        } else if filter.is_some() && (!cols.is_empty() || amt == 1) {
+            Shape::Filter
+        } else if amt >= 2 && !plain && cardcode::land_colors(g, p, l).is_none() {
             let printed = t.int(Tag::Amt).unwrap_or(1).max(0) as u32;
             shape_of(t, t.str(Tag::C).unwrap_or("C"), cols, printed, amt, true)
         } else {
@@ -1106,8 +1166,12 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
                 continue; // Powerstone, The Mightstone and Weakstone: not for nonartifact spells; Herd Heirloom: creature spells
             }
             let (a, col) = rock.split_once(':').unwrap_or((rock, "C"));
-            let amt = cardcode::dyn_mana_perm(g, p, m).unwrap_or_else(|| a.parse().unwrap_or(1));
+            let mut amt = cardcode::dyn_mana_perm(g, p, m).unwrap_or_else(|| a.parse().unwrap_or(1));
             let mut cols = tag_colors(col, ident);
+            let filter = filter_pair(&d.name);
+            if let Some(pair) = filter {
+                (amt, cols) = (2, Colors::from_letters(pair));
+            }
             if &*d.name == "Star Compass" {
                 cols = crate::impls::tymna_cards::star_compass_cols(g, p);
                 if cols.is_empty() {
@@ -1135,6 +1199,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
             if amt > 0 && flat_cost(g, Source::Perm(m)).is_none_or(|c| affordable(g, p, c)) {
                 // Gilded Lotus: all of it one colour; a Signet: one of each colour of its pair
                 let shape = shape_of(t, col, cols, a.parse().unwrap_or(1), amt, true);
+                let shape = if filter.is_some() { Shape::Filter } else { shape };
                 u.push(Unit::shaped(Source::Perm(m), cols, amt, shape));
             }
         } else if let Some(dork) = t.str(Tag::Dork).filter(|_| !crate::engine::combat::tap_sick(g, m)) {
@@ -1208,7 +1273,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
         u.push(Unit::shaped(Source::Treasure, ident, tre_amt, tre_shape));
     }
     if hooked {
-        u = adjust_mana(g, p, u);
+        u = adjust_mana(g, p, u, &whole);
     } else {
         u.extend(cardcode::hand_mana(g, p)); // Spirit Guides need no hooked permanent
     }
@@ -1234,7 +1299,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
                         || matches!(w.src, Source::Priest(pm, s) if pm == m || s == crate::impls::mikaeus_cards::Sac::Perm(m))
                 })
             {
-                u.push(Unit::free(Source::Perm(m), ident, 1));
+                u.push(Unit::shaped(Source::Perm(m), ident, 1, Shape::Convoke));
             }
         }
     }
@@ -1288,14 +1353,14 @@ pub fn paying(g: &Game) -> Option<CardId> {
 /// The sources a person's automatic payment may tap: the abilities with no restriction (a lent one among them), none
 /// that sacrifices a land (Rain of Filth) or an artifact (Priest of Yawgmoth), and no floating mana (the person's pool is
 /// asked for that)
-pub(crate) fn auto_units(g: &Game, p: PlayerId) -> Vec<Unit> {
-    let _no_spell = PeekGuard(PAY_PEEK.with(|x| x.replace(Some(None))));
-    let mut u = units(g, p, false, false, None);
+pub(crate) fn auto_units(g: &Game, p: PlayerId, pay_for: Option<CardId>) -> Vec<Unit> {
+    let _spell = PeekGuard(PAY_PEEK.with(|x| x.replace(Some(pay_for))));
+    let mut u = units(g, p, false, false, pay_for);
     u.retain(|w| !matches!(w.src, Source::Pool(_) | Source::SacLand(_) | Source::Priest(..)));
     u
 }
 
-fn restr_ok_for(g: &Game, p: PlayerId, pay_for: Option<CardId>, r: Restr) -> bool {
+pub(crate) fn restr_ok_for(g: &Game, p: PlayerId, pay_for: Option<CardId>, r: Restr) -> bool {
     let spell = || pay_for.map(|c| g.db.get(c));
     match r {
         Restr::None => true,
@@ -1346,7 +1411,7 @@ pub fn restr_of(name: &str, tags: &crate::cards::Tags) -> Restr {
 
 /// mana locks and bonuses from card code (Karn + Lattice, Collector Ouphe, Cursed Totem, Kinnan, Urza), and
 /// Elvish Spirit Guide in hand. Python's `CI.adjust_mana`.
-fn adjust_mana(g: &Game, p: PlayerId, mut u: Vec<Unit>) -> Vec<Unit> {
+fn adjust_mana(g: &Game, p: PlayerId, mut u: Vec<Unit>, whole: &[PermId]) -> Vec<Unit> {
     if hooks::total_count(g, Event::ManaLock, p) != 0 {
         return vec![];
     }
@@ -1367,6 +1432,7 @@ fn adjust_mana(g: &Game, p: PlayerId, mut u: Vec<Unit>) -> Vec<Unit> {
     };
     let triple = |w: &mut Unit| {
         if nyx > 1
+            && !matches!(w.src, Source::Land(l) if whole.contains(&l))
             && (crate::impls::t45_chulane_kinnan::tapped_source(w.src)
                 || matches!(w.src, Source::Priest(..) | Source::RestrLand(_)))
         {
@@ -1510,23 +1576,72 @@ pub(crate) fn pain_source(g: &Game, src: Source) -> bool {
 
 const WUBRG: [char; 5] = ['W', 'U', 'B', 'R', 'G'];
 
-/// How many of each unit pay `generic` + `pips` (None if they can't), and which coloured pips each paid for.
-/// Python's `plan_pay`, with the same tie-breaking (the first best unit wins).
-/// a unit paid with only when nothing else can: a Treasure, a land sacrificed (Rain of Filth), an artifact sacrificed
-/// (Priest of Yawgmoth)
-fn last_resort(s: Source) -> bool {
-    matches!(s, Source::Treasure | Source::SacLand(_) | Source::Priest(..))
+/// a unit paid with only when nothing else can: a Treasure, an Eldrazi Scion or Spawn, a land sacrificed (Rain of
+/// Filth), an artifact sacrificed (Priest of Yawgmoth)
+pub(crate) fn last_resort(s: Source) -> bool {
+    matches!(s, Source::Treasure | Source::Scion(_) | Source::SacLand(_) | Source::Priest(..))
+}
+
+/// at this life or less after paying, life comes before what is sacrificed
+const LOW_LIFE: i32 = 5;
+
+/// how good a payment is, the smallest first: (does it leave the payer at `LOW_LIFE` or less, then the last resorts used
+/// up and the life lost — the other way round at low life)
+pub(crate) type CostKey = (bool, i64, i64);
+
+pub(crate) fn cost_key(g: &Game, who: Option<PlayerId>, lr: u32, c: Price) -> CostKey {
+    let life = who.map(|p| g.player(p).life);
+    // (damage under a floor stops at 1 life: `Price::fatal` is the rest of the loss)
+    let lost = match life {
+        Some(life) if c.loss > c.fatal => c.loss.min(life.saturating_sub(1)).max(c.fatal),
+        _ => c.loss,
+    };
+    let low = life.is_some_and(|life| life.saturating_sub(lost) <= LOW_LIFE);
+    let (lr, loss) = (i64::from(lr), i64::from(lost));
+    if low { (true, loss, lr) } else { (false, lr, loss) }
+}
+
+/// may the mana of w pay another source's activation cost (the pip 'S')? Not its own kind, a creature's help to cast
+/// (convoke), or mana restricted to spells
+pub(crate) fn seeds(g: &Game, w: &Unit) -> bool {
+    if matches!(w.shape, Shape::Filter | Shape::Convoke) {
+        return false;
+    }
+    match w.src {
+        Source::RestrLand(_) => false,
+        Source::Pool(k) => matches!(k.restr, Restr::None | Restr::NotNonartifact),
+        src => !matches!(
+            source_restr(g, src),
+            Restr::ArtifactSpell | Restr::SpellOnly | Restr::DragonCreature | Restr::CreatureSpell
+        ),
+    }
+}
+
+/// what a planned unit's colours hold besides the pips of the cost: 'S' and 'T' (its mana activates a "{1}, {T}"
+/// source) and `OWN_FILTER` (this source is itself activated that way, not tapped for an ability lent to it)
+const OWN_FILTER: char = 'F';
+
+/// `col` without those marks: the pips of the cost itself
+pub(crate) fn real_pips(col: &str) -> std::borrow::Cow<'_, str> {
+    if col.contains(['S', 'T', OWN_FILTER]) { col.replace(['S', 'T', OWN_FILTER], "").into() } else { col.into() }
+}
+
+/// the mana a planned payment spends that is no part of the cost: what activates its "{1}, {T}" sources
+pub(crate) fn activation_mana(u: &[Unit], used: &[u32], col: &[String]) -> u32 {
+    let paid = |i: &usize| used[*i] > 0 && u[*i].shape == Shape::Filter && col[*i].contains(OWN_FILTER);
+    (0..u.len()).filter(paid).count() as u32
 }
 
 /// How many of each unit pay `generic` + `pips` (None if they can't), and which coloured pips each paid for: a payment
-/// whenever the units allow one, at the least life. Python's `plan_pay` is the fast path (`greedy_plan`): its answer
-/// stands when it pays without losing life; else `mana_search` looks for every way to pay.
+/// whenever the units allow one, the best by `cost_key` (no last resort that another payment avoids, at the least life).
+/// Python's `plan_pay` is the fast path (`greedy_plan`): its answer stands when it pays without losing life and uses up
+/// no more than it has to; else `mana_search` looks for every way to pay.
 pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u32>, Vec<String>)> {
     plan_with(g, u, generic, pips, false)
 }
 
 /// `plan_pay`; `pool_first`: floating mana (`Source::Pool`) is used before anything is tapped (a person's automatic
-/// payment)
+/// payment). The colours of a board with "{1}, {T}" sources carry marks too (`real_pips`)
 pub(crate) fn plan_with(
     g: &Game,
     u: &[Unit],
@@ -1537,21 +1652,138 @@ pub(crate) fn plan_with(
     plan_priced(g, u, generic, pips, pool_first).map(|p| (p.used, p.col))
 }
 
-/// `plan_with`, with what the payment costs in life
-fn plan_priced(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool) -> Option<Plan> {
-    // (too little mana in all: the common refusal, told before any source is looked at)
+/// Can `u` pay `generic` + `pips` at all? (`plan_pay` without the search for the best way)
+fn payable(g: &Game, u: &[Unit], generic: u32, pips: &str) -> bool {
+    if u.iter().any(|w| w.shape == Shape::Filter) {
+        return plan_priced(g, u, generic, pips, false).is_some();
+    }
+    enough(u, generic, pips)
+        && (greedy_plan(g, u, generic, pips, false).is_some()
+            || crate::engine::mana_search::exact(g, u, generic, pips, false, None, true).is_some())
+}
+
+/// is there mana enough in all? (the common refusal, told before any source is looked at)
+fn enough(u: &[Unit], generic: u32, pips: &str) -> bool {
     let room: u64 = u.iter().map(|w| u64::from(w.amt.max(w.lent_n))).sum();
-    if room < u64::from(generic) + pips.chars().count() as u64 {
+    room >= u64::from(generic) + pips.chars().count() as u64
+}
+
+/// the fewest last resorts that can make `total` mana together with everything else
+fn last_resorts_needed(u: &[Unit], total: u32) -> u32 {
+    let most = |w: &Unit| w.amt.max(w.lent_n);
+    let others: u32 = u.iter().filter(|w| !last_resort(w.src)).map(most).fold(0, u32::saturating_add);
+    let mut short = total.saturating_sub(others);
+    if short == 0 {
+        return 0;
+    }
+    let mut lasts: Vec<u32> = u.iter().filter(|w| last_resort(w.src)).map(most).collect();
+    lasts.sort_unstable_by(|a, b| b.cmp(a));
+    let mut n = 0;
+    for x in lasts {
+        n += 1;
+        short = short.saturating_sub(x);
+        if short == 0 {
+            break;
+        }
+    }
+    n
+}
+
+/// `plan_with`, with what the payment costs in life
+pub(crate) fn plan_priced(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool) -> Option<Plan> {
+    if !enough(u, generic, pips) {
         return None;
     }
+    if u.iter().any(|w| w.shape == Shape::Filter) {
+        return plan_filtered(g, u, generic, pips, pool_first);
+    }
+    plan_plain(g, u, generic, pips, pool_first)
+}
+
+/// `plan_priced` for units none of which needs mana to be activated
+fn plan_plain(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool) -> Option<Plan> {
     let greedy = greedy_plan(g, u, generic, pips, pool_first);
     if let Some(plan) = &greedy
         && plan.price.loss == 0
+        && (plan.lr == 0 || plan.lr <= last_resorts_needed(u, generic + pips.chars().count() as u32))
     {
         return greedy;
     }
-    let bound = greedy.as_ref().map(|p| p.price);
-    crate::engine::mana_search::exact(g, u, generic, pips, pool_first, bound).or(greedy)
+    let bound = greedy.as_ref().map(|p| (p.lr, p.price));
+    crate::engine::mana_search::exact(g, u, generic, pips, pool_first, bound, false).or(greedy)
+}
+
+/// `plan_priced` where some sources cost {1} to activate: every choice of how many of each kind of them to use is planned
+/// with their activation costs added (one pip 'S' only other mana can pay, the rest 'T' any mana: with one from
+/// elsewhere they can be activated one after another), and the best kept: by `cost_key`, then the one that leaves the
+/// most mana untapped
+fn plan_filtered(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool) -> Option<Plan> {
+    // the units alike in all that matters, by kind
+    let mut kinds: Vec<Vec<usize>> = vec![];
+    for (i, w) in u.iter().enumerate().filter(|x| x.1.shape == Shape::Filter && x.1.amt > 0) {
+        let alike = |k: &&mut Vec<usize>| {
+            let x = u[k[0]];
+            (x.cols, x.amt, x.lent, x.lent_n, x.extra) == (w.cols, w.amt, w.lent, w.lent_n, w.extra)
+        };
+        match kinds.iter_mut().find(alike) {
+            Some(k) => k.push(i),
+            None => kinds.push(vec![i]),
+        }
+    }
+    let auras = if u.iter().any(|w| matches!(w.src, Source::LandAura(_))) { hosts(g, u) } else { vec![] };
+    let who = u.iter().find_map(|w| payer(g, w.src));
+    let mut best: Option<((CostKey, std::cmp::Reverse<u32>), Plan)> = None;
+    let mut take = vec![0usize; kinds.len()];
+    loop {
+        let mut v = u.to_vec();
+        let mut chosen = vec![];
+        for (k, members) in kinds.iter().enumerate() {
+            for (j, &i) in members.iter().enumerate() {
+                if j < take[k] {
+                    (v[i].lent, v[i].lent_n) = (Colors::NONE, 0);
+                    chosen.push(i);
+                } else {
+                    v[i].amt = 0;
+                    // (an Aura's mana comes only with a tap of the land)
+                    for (a, &host) in auras.iter().enumerate() {
+                        if host == Some(i) && v[i].lent_n == 0 {
+                            v[a].amt = 0;
+                        }
+                    }
+                }
+            }
+        }
+        let mut all = String::from(pips);
+        if !chosen.is_empty() {
+            all.push('S');
+            all.extend(std::iter::repeat_n('T', chosen.len() - 1));
+        }
+        if enough(&v, generic, &all)
+            && let Some(plan) = plan_plain(g, &v, generic, &all, pool_first)
+            && chosen.iter().all(|&i| plan.used[i] > 0)
+        {
+            let free = |i: &usize| plan.used[*i] == 0 && u[*i].amt.max(u[*i].lent_n) > 0;
+            let others = (0..u.len()).filter(free).filter(|&i| u[i].shape != Shape::Filter);
+            let mut left: u32 = others.map(|i| u[i].amt.max(u[i].lent_n)).sum();
+            if left > 0 {
+                let filters = (0..u.len()).filter(free).filter(|&i| u[i].shape == Shape::Filter);
+                left += filters.map(|i| u[i].amt.saturating_sub(1)).sum::<u32>();
+            }
+            let key = (cost_key(g, who, plan.lr, plan.price), std::cmp::Reverse(left));
+            let mut plan = plan;
+            for &i in &chosen {
+                plan.col[i].push(OWN_FILTER);
+            }
+            if best.as_ref().is_none_or(|b| key < b.0) {
+                best = Some((key, plan));
+            }
+        }
+        // the next choice of counts
+        let Some(k) = (0..kinds.len()).find(|&k| take[k] < kinds[k].len()) else { break };
+        take[k] += 1;
+        take[..k].fill(0);
+    }
+    best.map(|b| b.1)
 }
 
 /// a payment: how many of each unit's mana it uses, the pips each pays, and what it costs in life
@@ -1559,6 +1791,8 @@ pub(crate) struct Plan {
     pub used: Vec<u32>,
     pub col: Vec<String>,
     pub price: Price,
+    /// the last resorts it uses up
+    pub lr: u32,
 }
 
 /// The unit of the land an Aura's unit is on (a tap of that land is what makes the Aura's mana)
@@ -1617,7 +1851,12 @@ fn greedy_plan(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool)
     let tapped = |i: usize| !pool_first || !matches!(u[i].src, Source::Pool(_));
     order.sort_by_key(|&c| {
         (0..u.len())
-            .filter(|&i| (c != 'C' && u[i].colours().has(c)) || (c == 'C' && makes_c(g, &u[i])))
+            .filter(|&i| match c {
+                'C' => makes_c(g, &u[i]),
+                'S' => seeds(g, &u[i]) || !u[i].lent.is_empty(),
+                'T' => true,
+                _ => u[i].colours().has(c),
+            })
             .map(|i| rem[i])
             .sum::<u32>()
     }); // stable
@@ -1632,7 +1871,7 @@ fn greedy_plan(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool)
                 continue;
             }
             // (a unit that can't make this colour by any means: the common case, told at once)
-            if c != 'C' && !w.cols.has(c) && !w.lent.has(c) && !w.extra.has(c) {
+            if !matches!(c, 'C' | 'S' | 'T') && !w.cols.has(c) && !w.lent.has(c) && !w.extra.has(c) {
                 continue;
             }
             let mut r = counts(&col[i]);
@@ -1765,7 +2004,8 @@ fn greedy_plan(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool)
         need -= take;
         (total, paid[i]) = (next, price);
     }
-    Some(Plan { used, col, price: total })
+    let lr = (0..u.len()).filter(|&i| used[i] > 0 && last_resort(u[i].src)).count() as u32;
+    Some(Plan { used, col, price: total, lr })
 }
 
 /// `own_used` for a unit whose ability the planner has already chosen (`lent`): is it the one printed on the source?
@@ -1786,8 +2026,7 @@ pub fn can_pay(g: &Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -
     if crate::human::is_human(g, p) {
         return crate::human::mana::pool_can_pay(g, p, generic, pips); // practice mode: from the person's pool
     }
-    let u = mana_units(g, p, convoke);
-    plan_pay(g, &u, generic, pips).is_some()
+    payable(g, &mana_units(g, p, convoke), generic, pips)
 }
 
 /// Affordability for a spell, including sources restricted to casting it and the colours its mana hooks give for it.
@@ -1796,7 +2035,7 @@ pub fn can_pay_spell(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str,
         return crate::human::mana::card_cost_problem(g, p, c, generic, pips).is_none();
     }
     let _peek = peek(c);
-    plan_pay(g, &units(g, p, convoke, false, Some(c)), generic, pips).is_some()
+    payable(g, &units(g, p, convoke, false, Some(c)), generic, pips)
 }
 
 /// Pay a spell's cost, restoring both payment contexts even if payment is interrupted.
@@ -1843,7 +2082,8 @@ pub fn pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -
     }
     let u = mana_units(g, p, convoke);
     let Some((used, col)) = plan_pay(g, &u, generic, pips) else { return Ok(false) };
-    for (i, w) in u.iter().enumerate() {
+    for i in spend_order(g, &u, &used, &col) {
+        let w = &u[i];
         if used[i] > 0 {
             spend_unit(g, p, *w, used[i], &col[i])?;
             let on_demand = matches!(w.src, Source::Perm(m) if crate::impls::t6_mana::mana_on_demand(g, m));
@@ -1866,7 +2106,27 @@ pub fn pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -
     if u.iter().any(|w| matches!(w.src, Source::LandAura(_))) {
         land_aura_taps(g, p, &u, &used)?;
     }
+    g.mana_spent = g.mana_spent.saturating_sub(activation_mana(&u, &used, &col));
     Ok(true)
+}
+
+/// The order a payment's units are spent in: as planned, but with life paid as a cost as well as damage, the taps that
+/// deal damage go last (CR 119.4 needs the life to pay it, which damage under a floor would have taken)
+pub(crate) fn spend_order(g: &Game, u: &[Unit], used: &[u32], col: &[String]) -> Vec<usize> {
+    let mut order: Vec<usize> = (0..u.len()).collect();
+    if u.iter().any(|w| can_hurt(g, w.src)) {
+        let damage = |i: usize| {
+            if used[i] == 0 {
+                return None;
+            }
+            let (life, damage) = life_cost(g, &u[i], used[i], &col[i]);
+            (life > 0).then_some(damage)
+        };
+        if order.iter().any(|&i| damage(i) == Some(false)) {
+            order.sort_by_key(|&i| damage(i) == Some(true)); // stable
+        }
+    }
+    order
 }
 
 /// A payment that used a land or an Aura on it taps the land for all of it: the land is tapped if only the Aura's mana
@@ -1930,6 +2190,7 @@ pub(crate) fn float_made(
     pips: &str,
 ) {
     let w = &u[i];
+    let pips = &*real_pips(pips);
     // (the lent ability's mana has none of the source's restrictions, and neither has the extra mana of a trigger)
     let own = own_used_as(g, w, lent, &base_pips(w, pips));
     let own_restr = if own { source_restr(g, w.src) } else { Restr::None };
@@ -1942,13 +2203,14 @@ pub(crate) fn float_made(
     let any_colour =
         g.player(p).ident.is_empty() && w.cols.is_empty() && !crate::impls::colourless::makes_colourless(g, w);
     let ident = g.player(p).ident;
-    for (cols, n, extra) in leftover_groups(w, lent, n, pips, elsewhere) {
+    // a pain source that paid no coloured pip was tapped for {C}: a colour would have cost life
+    let colourless = colourless_tap(g, w, lent, pips);
+    for (cols, n, extra) in leftover_groups(w, lent, n, pips, elsewhere, colourless) {
         let restr = if extra { Restr::None } else { own_restr };
         let scarcest = |taken: &[u32; 5]| {
             (0..5).filter(|&k| cols.has(WUBRG[k])).min_by_key(|&k| (taken[k], elsewhere(WUBRG[k]))).unwrap()
         };
-        // a pain source that paid no coloured pip was tapped for {C}: a colour would have cost life
-        let pain = !extra && !lent && !pips.chars().any(|c| c != 'C') && pain_source(g, w.src);
+        let pain = !extra && colourless;
         let mut add = |kind: Kind, n: u32| g.player_mut(p).mana.add_key(Key { restr, kind, keep: Keep::Step }, n);
         if pain {
             add(Kind::C, n);
@@ -1971,6 +2233,12 @@ pub(crate) fn float_made(
     }
 }
 
+/// was w's tap one for {C}? A pain source's own ability, with no coloured pip of its own to pay (one a trigger's mana
+/// paid did not cost the source any life)
+fn colourless_tap(g: &Game, w: &Unit, lent: bool, pips: &str) -> bool {
+    !lent && !base_pips(w, &real_pips(pips)).chars().any(|c| c != 'C') && pain_source(g, w.src)
+}
+
 /// What unit `w` has left once `n` of its mana paid the coloured `pips` and generic mana, as groups of mana each
 /// of which can make `Colors` (a group of one colour is that colour; several colours, any of them): for a unit
 /// of several mana only what it could make. The extra mana of triggers is apart (`true`), each in its own colour: a pip
@@ -1982,7 +2250,9 @@ fn leftover_groups(
     n: u32,
     pips: &str,
     elsewhere: impl Fn(char) -> u32,
+    colourless: bool,
 ) -> Vec<(Colors, u32, bool)> {
+    let pips = &*real_pips(pips);
     let (amt, cols, shape) = if !lent {
         (w.amt, w.cols, w.shape)
     } else if w.shape == Shape::Lent {
@@ -2018,7 +2288,7 @@ fn leftover_groups(
         }
     }
     let sets = match shape {
-        Shape::Each | Shape::OrC { each: true } => Some(base / cols.count().max(1)),
+        Shape::Each | Shape::Filter | Shape::OrC { each: true } => Some(base / cols.count().max(1)),
         _ => None,
     };
     let mut mine = String::new();
@@ -2059,7 +2329,7 @@ fn leftover_groups(
     if same_left > 0 {
         // "of a type the permanent produced": {C} from a colourless tap, else one colour the tap made
         let made = own_pips.first().copied();
-        if made == Some('C') || (made.is_none() && cols.is_empty()) {
+        if made == Some('C') || (made.is_none() && (cols.is_empty() || colourless)) {
             out.push((Colors::NONE, same_left, true));
         } else if base == 1 && made.is_none() && out.len() == 1 && out[0].1 == 1 {
             // one mana made, unspent: it and the added mana are of one colour
@@ -2087,7 +2357,7 @@ fn plain_leftover(w: &Unit, n: u32, pips: &str, elsewhere: &dyn Fn(char) -> u32)
     }
     let one = |c: char| Colors::from_letters(&c.to_string());
     match w.shape {
-        Shape::Free => vec![(w.cols, left)],
+        Shape::Free | Shape::Convoke => vec![(w.cols, left)],
         // the granted {C}{C} (only {C} pips paid), else what its own ability has left
         Shape::OrC { each } => {
             if !pips.is_empty() && pips.chars().all(|c| c == 'C') {
@@ -2107,7 +2377,7 @@ fn plain_leftover(w: &Unit, n: u32, pips: &str, elsewhere: &dyn Fn(char) -> u32)
                 .or_else(|| WUBRG.iter().copied().filter(|&c| w.cols.has(c)).min_by_key(|&c| elsewhere(c)));
             vec![(c.map_or(Colors::NONE, one), left)]
         }
-        Shape::Each => {
+        Shape::Each | Shape::Filter => {
             let sets = w.sets();
             let mut spare = w.amt - sets * w.cols.count(); // mana beyond whole sets: any of the colours
             let mut rem: Vec<(char, u32)> =
@@ -2151,7 +2421,8 @@ fn units_left(g: &Game, u: &[Unit], used: &[u32], col: &[String]) -> Vec<Unit> {
             (0..u.len()).filter(|&j| j != i && u[j].colours().has(c)).map(|j| u[j].amt - used[j].min(u[j].amt)).sum()
         };
         let lent = uses_lent(g, w, used[i], &col[i]);
-        for (cols, amt, _) in leftover_groups(w, lent, used[i], &col[i], elsewhere) {
+        let colourless = colourless_tap(g, w, lent, &col[i]);
+        for (cols, amt, _) in leftover_groups(w, lent, used[i], &col[i], elsewhere, colourless) {
             v.push(Unit::free(w.src, cols, amt));
         }
     }
@@ -2199,16 +2470,18 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
     // which ability it was tapped for, and what that costs (read before anything changes)
     let own = own_used(g, &w, n, col);
     let (cost, damage) = life_cost(g, &w, n, col);
+    let lent = uses_lent(g, &w, n, col);
+    let col = &*real_pips(col);
     let trigger_cost = brass_cost(g, w.src); // (City of Brass's own hook deals it)
     // Emrakul's granted {C}{C} is colourless mana even from a land whose own ability makes coloured mana (Void Mirror)
-    let lent = uses_lent(g, &w, n, col);
     let grant_paid = !own && !lent && matches!(w.src, Source::Land(l) if exigent_grant(g, l));
     // (a unit with no colours that stands for "any colour" in a colourless-identity deck is coloured mana: E3a; a lent
     // ability makes colours even where the source's own makes none)
     // (a pain source that paid no coloured pip made {C}, which costs nothing)
-    let colourless = !lent
-        && ((w.cols.is_empty() && crate::impls::colourless::makes_colourless(g, &w))
-            || (!col.is_empty() && col.chars().all(|c| c == 'C') && pain_source(g, w.src)));
+    let colourless = (lent && w.cols.is_empty())
+        || !lent
+            && ((w.cols.is_empty() && crate::impls::colourless::makes_colourless(g, &w))
+                || (!col.is_empty() && col.chars().all(|c| c == 'C') && pain_source(g, w.src)));
     let by_extra = col.chars().count() != base_pips(&w, col).chars().count(); // a pip paid by a trigger's mana
     g.mana_colored |= by_extra || (!colourless && !grant_paid && (col.is_empty() || col.chars().any(|c| c != 'C')));
     crate::t6stats::flow_spent(g, p, n); // --- ai-flow
@@ -2957,7 +3230,10 @@ pub fn units_after_cast(g: &Game, p: PlayerId, c: CardId, u: &[Unit]) -> Option<
         let (a, col) = rock.split_once(':').unwrap_or((rock, "C"));
         let amt: u32 = a.parse().unwrap_or(1);
         let cols = tag_colors(col, g.player(p).ident);
-        v.push(Unit::shaped(Source::float(Kind::Any), cols, amt, shape_of(&d.tags, col, cols, amt, amt, true)));
+        v.push(match filter_pair(&d.name) {
+            Some(pair) => Unit::shaped(Source::float(Kind::Any), Colors::from_letters(pair), 2, Shape::Filter),
+            None => Unit::shaped(Source::float(Kind::Any), cols, amt, shape_of(&d.tags, col, cols, amt, amt, true)),
+        });
     }
     Some(v)
 }
@@ -3144,10 +3420,15 @@ pub fn next_turn_perm_units(g: &Game, p: PlayerId) -> Vec<Unit> {
                 continue;
             }
             let (a, col) = rock.split_once(':').unwrap_or((rock, "C"));
-            let amt = cardcode::dyn_mana_perm(g, p, m).unwrap_or_else(|| a.parse().unwrap_or(1));
-            let cols = tag_colors(col, ident);
+            let mut amt = cardcode::dyn_mana_perm(g, p, m).unwrap_or_else(|| a.parse().unwrap_or(1));
+            let mut cols = tag_colors(col, ident);
+            let filter = filter_pair(&d.name);
+            if let Some(pair) = filter {
+                (amt, cols) = (2, Colors::from_letters(pair));
+            }
             if amt > 0 {
                 let shape = shape_of(t, col, cols, a.parse().unwrap_or(1), amt, true);
+                let shape = if filter.is_some() { Shape::Filter } else { shape };
                 u.push(Unit::shaped(Source::Perm(m), cols, amt, shape));
             }
         } else if let Some(dork) = t.str(Tag::Dork) {
