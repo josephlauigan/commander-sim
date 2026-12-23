@@ -1867,10 +1867,15 @@ pub fn convoke_pay(g: &mut Game, p: PlayerId, c: CardId, gn: u32, pips: &str) ->
     if let Some(why) = super::mana::card_cost_problem(g, p, c, gn, &pips) {
         return Ok(Some(format!("Can't cast {}. {why}", cname(g, c))));
     }
+    super::mana::pay_card_from_pool(g, p, c, gn, &pips);
+    // the creatures tapped are no mana spent (CR 702.51a); they become tapped, after the mana is paid
+    let record = crate::engine::cast::take_mana_record(g, p);
     for &m in &tapped_ms {
         g.perm_mut(m).tapped = true;
+        crate::impls::t0_captain::became_tapped(g, m);
+        crate::impls::t3_marwyn::on_tapped(g, m)?;
     }
-    super::mana::pay_card_from_pool(g, p, c, gn, &pips);
+    crate::engine::cast::put_mana_record(g, record);
     if !tapped_ms.is_empty() {
         crate::glog!(g, "  {} taps {} to convoke {}", pname(g, p), names_of(g, &tapped_ms), cname(g, c));
     }

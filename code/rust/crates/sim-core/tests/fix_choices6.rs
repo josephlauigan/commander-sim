@@ -264,3 +264,19 @@ fn the_maniac_is_picked_over_notion_thief() {
     zones::draw(&mut g, P, 1, false).unwrap();
     assert_eq!(g.winner, Some(P));
 }
+
+// ------------------------------------------------------------------ D9: the record of mana spent
+/// Gilded Goose's mana sacrifices a Food, and Trail of Crumbs pays {1} for it in the middle of the payment: that payment
+/// is its own, and the {2}{U} being paid stays three mana
+#[test]
+fn a_payment_inside_a_payment_leaves_the_outer_record() {
+    let mut g = game_of(&[SISAY, KRAUM], 1);
+    lands(&mut g, P, "Forest", 3, false);
+    ready_perm(&mut g, P, "Gilded Goose");
+    perm(&mut g, P, "Trail of Crumbs");
+    g.player_mut(P).foods = 1;
+    assert!(sim_core::engine::mana::pay(&mut g, P, 2, "U", false).unwrap());
+    assert_eq!(g.player(P).foods, 0, "the Goose made the blue");
+    assert!(g.player(P).lands.iter().all(|&l| g.perm(l).tapped), "Trail paid {{1}} with the third Forest");
+    assert_eq!(g.mana_spent, 3);
+}

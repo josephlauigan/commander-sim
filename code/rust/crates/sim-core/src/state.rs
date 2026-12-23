@@ -1419,6 +1419,10 @@ pub struct Game {
     pub spent_keep: bool,
     /// the mana spent to cast the permanent spell that is entering (Chalice of the Void: X is half of it)
     pub entering_spent: u32,
+    /// and whether any of it was coloured (converge)
+    pub entering_colored: bool,
+    /// the record of a cast made by card code, while its cast triggers happen (`cast::spent_record`)
+    pub cur_paid: Option<(CardId, u32, bool)>,
     /// permanents entered, numbered in order (born)
     pub enter_no: u32,
     /// permanents that entered this turn
@@ -1772,6 +1776,8 @@ impl Game {
             pool_colored: false,
             spent_keep: false,
             entering_spent: 0,
+            entering_colored: false,
+            cur_paid: None,
             enter_no: 0,
             entered: vec![],
             in_combat: vec![],

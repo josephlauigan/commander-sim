@@ -575,6 +575,22 @@ pub fn put_mana_record(g: &mut Game, (spent, colored): (u32, bool)) {
 /// forget what was paid before: the spell about to be cast is cast without paying mana, or its payments start now
 pub fn clear_mana_record(g: &mut Game) {
     put_mana_record(g, (0, false));
+    g.treasure_paid = 0;
+}
+
+/// The mana spent to cast spell c, which is being cast now, and whether any of it was coloured (CR 601.2h): the record
+/// of its payment. None when c is not being cast. Every card that asks what was spent reads this
+pub fn spent_record(g: &Game, c: CardId) -> Option<(u32, bool)> {
+    match (g.cur_paid, &g.cur_cast) {
+        (Some((x, spent, colored)), _) if x == c => Some((spent, colored)),
+        (_, Some((x, ctx, _))) if *x == c => Some((ctx.mana_spent, ctx.mana_colored)),
+        _ => None,
+    }
+}
+
+/// `spent_record`'s amount, 0 when c is not being cast
+pub fn mana_spent_on(g: &Game, c: CardId) -> u32 {
+    spent_record(g, c).map_or(0, |x| x.0)
 }
 
 /// The mana value of spell c on the stack, cast with `ctx` (CR 202.3): the printed card's, plus X for each {X} symbol
@@ -656,7 +672,10 @@ pub fn spent_spell(g: &mut Game, p: PlayerId, c: CardId, cast: &Cast) -> Res {
 fn cast_unstacked_with(g: &mut Game, p: PlayerId, c: CardId, spell: Ctx) -> Res<Cast> {
     g.last_counter = None; // for the combo report alone: no destination reads it
     let (mana_spent, mana_colored) = take_mana_record(g, p);
-    on_cast(g, p, c)?;
+    let outer = g.cur_paid.replace((c, mana_spent, mana_colored));
+    let triggers = on_cast(g, p, c);
+    g.cur_paid = outer;
+    triggers?;
     // a cast trigger can end p's game (state-based actions are checked before the spell resolves): then it never does
     let resolves = g.player(p).alive && !countered_as_cast(g, p, c, &Ctx { mana_spent, mana_colored, ..spell });
     Ok(Cast { resolves, by: None, ctx: Ctx::default() })
@@ -1210,7 +1229,6 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         if ctx.target.is_none() {
             // what the payment spent is not the next spell's
             clear_mana_record(g);
-            let _ = std::mem::take(&mut g.treasure_paid);
             return Ok(false);
         }
     }
@@ -1589,6 +1607,7 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
             }
         }
         g.entering_spent = ctx.mana_spent; // Chalice of the Void: X is half the mana paid
+        g.entering_colored = ctx.mana_colored;
         let prev = std::mem::replace(&mut g.cast_target, ctx.target); // an Aura's target, chosen as cast
         let r = enter(
             g,

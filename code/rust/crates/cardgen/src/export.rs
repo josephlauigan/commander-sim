@@ -189,7 +189,7 @@ pub fn card_record(cd: &Cd, cache: &Cache, hooks: Option<&Hooks>) -> J {
     let hybrid = cardinfo::hybrid(cache, cd);
     let mut events: Vec<&String> = hooks.map(|h| h.events.iter().collect()).unwrap_or_default();
     events.sort();
-    J::Obj(obj! {
+    let mut record = obj! {
         "name" => cd.name.as_str(),
         "types" => cd.types.as_str(),
         "generic" => cd.generic,
@@ -218,7 +218,11 @@ pub fn card_record(cd: &Cd, cache: &Cache, hooks: Option<&Hooks>) -> J {
         "basic" => basic,
         "python_hooks" => J::Arr(events.into_iter().map(|s| J::from(s.as_str())).collect()),
         "spell_prio" => hooks.is_some_and(|h| h.prio),
-    })
+    };
+    if let Some(v) = cardinfo::split_mana_value(cache, cd) {
+        record.0.push(("split_mv".to_string(), J::from(v)));
+    }
+    J::Obj(record)
 }
 
 /// the colour identity in WUBRG order

@@ -277,21 +277,6 @@ fn reclamation_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<
 }
 
 // ================================================================== Exhibition Tidecaller
-/// the mana spent on the spell being cast (c): its mana value plus X, or nothing when an alternative cost was paid.
-/// The engine records no real payment total, so cost reductions are not seen (see engine-needs-blue.md).
-fn mana_spent_on(g: &Game, c: CardId) -> i32 {
-    match &g.cur_cast {
-        Some((cc, ctx, _)) if *cc == c => {
-            if ctx.paid_otherwise {
-                0
-            } else {
-                g.db.get(c).cmc as i32 + ctx.x.max(0)
-            }
-        }
-        _ => g.db.get(c).cmc as i32,
-    }
-}
-
 /// Exhibition Tidecaller (Opus): whenever you cast an instant or sorcery spell, target player mills three cards; if
 /// five or more mana was spent to cast it, that player mills ten instead. The AI aims it at the opposing player it
 /// most wants to hurt (the DSL's "target player" rule: highest threat, not hexproof).
@@ -301,7 +286,7 @@ fn tidecaller_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     if caster != o || !(d.instant || d.sorcery) {
         return Ok(());
     }
-    let n = if mana_spent_on(g, c) >= 5 { 10 } else { 3 };
+    let n = if crate::engine::cast::mana_spent_on(g, c) >= 5 { 10 } else { 3 };
     if !trigger_window(g, o, Some(src), &format!("mill {n}"), Some(2.0))? {
         return Ok(());
     }

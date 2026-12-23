@@ -84,12 +84,14 @@ pub struct Unit {
     pub amt: u32,
     /// how the mana split among `cols` (`Free` unless it is several mana from one source)
     pub shape: Shape,
+    /// a creature tapped for convoke: it pays part of the cost, and is no mana (CR 702.51a)
+    pub convoke: bool,
 }
 
 impl Unit {
     /// `amt` mana, each any one of `cols`
     pub const fn free(src: Source, cols: Colors, amt: u32) -> Unit {
-        Unit { src, cols, amt, shape: Shape::Free }
+        Unit { src, cols, amt, shape: Shape::Free, convoke: false }
     }
 
     /// whole sets of one mana of each colour an `Each` unit makes
@@ -247,14 +249,14 @@ fn with_exigent_grant(g: &Game, p: PlayerId, l: PermId, own: Option<Unit>, hooke
     {
         if w.amt == 2 && matches!(w.shape, Shape::Each | Shape::Free) {
             if manual {
-                let cc = Unit { src: Source::Land(l), cols: Colors::NONE, amt: 2, shape: Shape::Free };
+                let cc = Unit { src: Source::Land(l), cols: Colors::NONE, amt: 2, shape: Shape::Free, convoke: false };
                 return vec![cc, w];
             }
             return vec![Unit { shape: Shape::OrC { each: w.shape == Shape::Each }, ..w }];
         }
         return vec![w];
     }
-    let mut cc = Unit { src: Source::Land(l), cols: Colors::NONE, amt: 2, shape: Shape::Free };
+    let mut cc = Unit { src: Source::Land(l), cols: Colors::NONE, amt: 2, shape: Shape::Free, convoke: false };
     if let Some(w) = own
         && !w.cols.is_empty()
     {
@@ -303,6 +305,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
             if granted_any {
                 // Ancient Tomb's 2 damage would kill you, but its Leyline ability ({T}: one mana of any colour) deals none
                 u.push(Unit {
+                    convoke: false,
                     src: Source::Land(l),
                     cols: Colors::from_letters("WUBRG"),
                     amt: 1,
@@ -351,7 +354,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
                 cols = Colors::from_letters("WUBRG");
             }
         }
-        let own = Unit { src: Source::Land(l), cols, amt, shape };
+        let own = Unit { src: Source::Land(l), cols, amt, shape, convoke: false };
         // Eldrazi Temple, Shrine of the Forsaken Gods: a second ability, {T}: Add {C}{C}, spent only on what it names. Not
         // under Blood Moon (`plain`), with Emrakul's grant (an unrestricted {C}{C} already), under Damping Sphere (one {C},
         // no better than the first ability: E3-L7), or while the Shrine's seven lands are not there. The AI taps the land
@@ -434,7 +437,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
             if amt > 0 {
                 // Gilded Lotus: all of it one colour; a Signet: one of each colour of its pair
                 let shape = shape_of(t, col, cols, a.parse().unwrap_or(1), amt, true);
-                u.push(Unit { src: Source::Perm(m), cols, amt, shape });
+                u.push(Unit { src: Source::Perm(m), cols, amt, shape, convoke: false });
             }
         } else if let Some(dork) = t.str(Tag::Dork).filter(|_| !crate::engine::combat::tap_sick(g, m)) {
             if d.mana_restr == Restr::DragonCreature && x.neutered {
@@ -462,7 +465,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
                 } else {
                     shape_of(t, dork, cols, 1, amt, false)
                 };
-                u.push(Unit { src: Source::Perm(m), cols, amt, shape });
+                u.push(Unit { src: Source::Perm(m), cols, amt, shape, convoke: false });
             }
         } else if &*d.name == crate::impls::mikaeus_cards::PRIEST
             && !x.neutered
@@ -503,7 +506,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
     // Goldspan Dragon: "two mana of any one color", not two single mana
     let tre_shape = if tre_amt >= 2 && ident.count() >= 2 { Shape::One } else { Shape::Free };
     for _ in 0..tre.min(1000) {
-        u.push(Unit { src: Source::Treasure, cols: ident, amt: tre_amt, shape: tre_shape });
+        u.push(Unit { src: Source::Treasure, cols: ident, amt: tre_amt, shape: tre_shape, convoke: false });
     }
     if hooked {
         u = adjust_mana(g, p, u);
@@ -531,7 +534,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
                         || matches!(w.src, Source::Priest(pm, s) if pm == m || s == crate::impls::mikaeus_cards::Sac::Perm(m))
                 })
             {
-                u.push(Unit::free(Source::Perm(m), ident, 1));
+                u.push(Unit { convoke: true, ..Unit::free(Source::Perm(m), ident, 1) });
             }
         }
     }
@@ -940,10 +943,8 @@ pub fn pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -
         }
         return Ok(ok);
     }
-    g.treasure_paid = 0;
     if !g.spent_keep {
-        g.mana_spent = 0;
-        g.mana_colored = false;
+        crate::engine::cast::clear_mana_record(g);
     }
     let u = mana_units(g, p, convoke);
     let Some((used, col)) = plan_pay(g, &u, generic, pips) else { return Ok(false) };
@@ -1068,7 +1069,7 @@ fn units_left(u: &[Unit], used: &[u32], col: &[String]) -> Vec<Unit> {
             (0..u.len()).filter(|&j| j != i && u[j].cols.has(c)).map(|j| u[j].amt - used[j].min(u[j].amt)).sum()
         };
         for (cols, amt) in leftover_groups(w, used[i], &col[i], elsewhere) {
-            v.push(Unit { src: w.src, cols, amt, shape: Shape::Free });
+            v.push(Unit { src: w.src, cols, amt, shape: Shape::Free, convoke: false });
         }
     }
     v
@@ -1126,6 +1127,15 @@ fn granted_use(g: &Game, l: PermId, w: Unit, n: u32, col: &str) -> bool {
 /// Use unit w for n mana; col: the coloured pips it paid for (painlands hurt only then). Taps or sacrifices the
 /// source and runs its side effects: Treasures, floating mana, on-tap triggers, pain. Python's `spend_unit`.
 pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res {
+    if w.convoke {
+        // no mana is spent and no mana ability used; the creature becomes tapped
+        if let Source::Perm(m) = w.src {
+            g.perm_mut(m).tapped = true;
+            crate::impls::t0_captain::became_tapped(g, m);
+            crate::impls::t3_marwyn::on_tapped(g, m)?;
+        }
+        return Ok(());
+    }
     g.mana_spent += n; // the record of mana spent on the spell being paid for
     // Emrakul's granted {C}{C} is colourless mana even from a land whose own ability makes coloured mana (Void Mirror)
     let grant_paid = matches!(w.src, Source::Land(l) if granted_use(g, l, w, n, col));
@@ -1133,10 +1143,22 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
     g.mana_colored |= (!w.cols.is_empty() || !crate::impls::colourless::makes_colourless(g, &w)) && !grant_paid;
     crate::t6stats::flow_spent(g, p, n); // --- ai-flow
     crate::holdstats::spent(g, p, n);
+    if w.src == Source::Treasure {
+        g.treasure_paid += 1;
+    }
+    // what tapping or sacrificing the source sets off can pay costs and cast spells of its own (Trail of Crumbs off a
+    // sacrificed Food): this spell's record of what was spent stays as it is
+    let record = (g.mana_spent, g.mana_colored, g.pool_colored, g.treasure_paid, g.spent_keep, g.pay_for);
+    let used = use_source(g, p, w, n, col, grant_paid);
+    (g.mana_spent, g.mana_colored, g.pool_colored, g.treasure_paid, g.spent_keep, g.pay_for) = record;
+    used
+}
+
+/// what using unit w does to its source (`spend_unit`)
+fn use_source(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str, grant_paid: bool) -> Res {
     match w.src {
         Source::Treasure => {
             let st = g.turn_stamp();
-            g.treasure_paid += 1;
             let pl = g.player_mut(p);
             // a trigger during the payment (Gilded Goose's Food sacrificed: Trail of Crumbs pays {1}) may have spent
             // the Treasure this plan counted on: Python's count goes negative, an unsigned one stays at 0
@@ -1861,7 +1883,13 @@ pub fn units_after_cast(g: &Game, p: PlayerId, c: CardId, u: &[Unit]) -> Option<
         let (a, col) = rock.split_once(':').unwrap_or((rock, "C"));
         let amt: u32 = a.parse().unwrap_or(1);
         let cols = tag_colors(col, g.player(p).ident);
-        v.push(Unit { src: Source::float(Kind::Any), cols, amt, shape: shape_of(&d.tags, col, cols, amt, amt, true) });
+        v.push(Unit {
+            src: Source::float(Kind::Any),
+            cols,
+            amt,
+            shape: shape_of(&d.tags, col, cols, amt, amt, true),
+            convoke: false,
+        });
     }
     Some(v)
 }
@@ -1967,9 +1995,9 @@ pub fn land_card_unit(g: &Game, p: PlayerId, c: CardId) -> Unit {
     if amt == 1 {
         cols = cols.union(leyline); // Leyline of the Guildpact: any colour
     } else if amt >= 2 && cols.count() <= 1 && !leyline.is_empty() {
-        return Unit { src: Source::float(Kind::Any), cols: leyline, amt, shape: Shape::Alt(cols) }; // `Shape::Alt`
+        return Unit { src: Source::float(Kind::Any), cols: leyline, amt, shape: Shape::Alt(cols), convoke: false }; // `Shape::Alt`
     }
-    Unit { src: Source::float(Kind::Any), cols, amt, shape: shape_of(t, letters, cols, amt, amt, true) }
+    Unit { src: Source::float(Kind::Any), cols, amt, shape: shape_of(t, letters, cols, amt, amt, true), convoke: false }
 }
 
 // --- ai-fix: B
@@ -2045,7 +2073,7 @@ pub fn next_turn_perm_units(g: &Game, p: PlayerId) -> Vec<Unit> {
             let cols = tag_colors(col, ident);
             if amt > 0 {
                 let shape = shape_of(t, col, cols, a.parse().unwrap_or(1), amt, true);
-                u.push(Unit { src: Source::Perm(m), cols, amt, shape });
+                u.push(Unit { src: Source::Perm(m), cols, amt, shape, convoke: false });
             }
         } else if let Some(dork) = t.str(Tag::Dork) {
             let counted_now = !x.tapped && !crate::engine::combat::tap_sick(g, m);
@@ -2056,7 +2084,13 @@ pub fn next_turn_perm_units(g: &Game, p: PlayerId) -> Vec<Unit> {
             let amt = cardcode::dyn_mana_perm(g, p, m).unwrap_or(1);
             let cols = tag_colors(dork, ident);
             if amt > 0 {
-                u.push(Unit { src: Source::Perm(m), cols, amt, shape: shape_of(t, dork, cols, 1, amt, false) });
+                u.push(Unit {
+                    src: Source::Perm(m),
+                    cols,
+                    amt,
+                    shape: shape_of(t, dork, cols, 1, amt, false),
+                    convoke: false,
+                });
             }
         }
     }

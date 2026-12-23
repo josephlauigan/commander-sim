@@ -430,7 +430,7 @@ const LIBERATOR: &str = "Liberator, Urza's Battlethopter";
 
 /// Liberator: whenever you cast a spell, if the mana spent is greater than its power, +1/+1 counter on it
 fn liberator_cast(g: &mut Game, src: Src, p: PlayerId, c: CardId) -> Res {
-    let spent = g.cur_cast.as_ref().filter(|x| x.0 == c).map_or(0, |x| x.1.mana_spent) as i32; // the mana the payment spent
+    let spent = crate::engine::cast::mana_spent_on(g, c) as i32; // the mana the payment spent
     if p != owner(g, src) || !live(g, src) || spent <= epow(g, src) {
         return Ok(());
     }

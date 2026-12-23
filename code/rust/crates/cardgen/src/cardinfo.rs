@@ -66,6 +66,16 @@ pub fn mana_value(cd: &Cd, hybrid: &[String]) -> i64 {
     cd.cmc + hybrid.iter().filter(|h| h.ends_with('2')).count() as i64
 }
 
+/// a split card's mana value in every zone but the stack: both halves together (CR 709.4b), Scryfall's `cmc`; None for
+/// any other card (`mana_value`, which is then also a split card's first half: what it is as that half on the stack)
+pub fn split_mana_value(cache: &Cache, cd: &Cd) -> Option<i64> {
+    let r = rec(cache, &cd.name).filter(|r| r.s("layout") == Some("split"))?;
+    match r.field("cmc")? {
+        J::Float(f) => Some(*f as i64),
+        v => v.as_i64(),
+    }
+}
+
 /// how many {X} symbols the printed cost has (Torment of Hailfire 1, Hangarback Walker 2): practice mode asks for X
 pub fn xcount(cache: &Cache, cd: &Cd) -> usize {
     let cost = rec(cache, &cd.name).and_then(|r| r.s("mana_cost")).unwrap_or("");

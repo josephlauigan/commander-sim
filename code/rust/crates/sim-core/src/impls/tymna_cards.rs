@@ -171,10 +171,8 @@ fn pay_leaving(g: &mut Game, p: PlayerId, generic: u32, rest: &(u32, String)) ->
     let Some((used, col)) = crate::engine::mana::plan_pay(g, &free, generic, "") else {
         return pay(g, p, generic, "", false);
     };
-    g.treasure_paid = 0;
     if !g.spent_keep {
-        g.mana_spent = 0;
-        g.mana_colored = false;
+        crate::engine::cast::clear_mana_record(g);
     }
     for (i, w) in free.iter().enumerate() {
         if used[i] > 0 {
@@ -436,7 +434,7 @@ fn elder_mana(g: &Game, src: Src, p: PlayerId, _u: &[Unit]) -> Vec<Unit> {
         return vec![];
     }
     let shape = if n >= 2 { crate::engine::mana::Shape::Each } else { crate::engine::mana::Shape::Free };
-    vec![Unit { src: Source::Perm(src), cols, amt: n, shape }]
+    vec![Unit { src: Source::Perm(src), cols, amt: n, shape, convoke: false }]
 }
 
 // ================================================================== Paradox Surveyor

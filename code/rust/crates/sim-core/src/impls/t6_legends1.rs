@@ -551,7 +551,7 @@ fn borrowed_mana(g: &Game, p: PlayerId, m: PermId, cd: CardId) -> Option<Unit> {
     } else {
         (tagged, if d.tags.has(Tag::Oneclr) && amt >= 2 { Shape::One } else { Shape::Free })
     };
-    (amt > 0).then_some(Unit { src: Source::Perm(m), cols, amt, shape })
+    (amt > 0).then_some(Unit { src: Source::Perm(m), cols, amt, shape, convoke: false })
 }
 
 // ================================================================== Deadpool, Trading Card

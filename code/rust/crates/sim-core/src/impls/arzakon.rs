@@ -159,7 +159,7 @@ fn arz_plus_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 
 // ------------------------------------------------------------------ -3: a Black Lotus token
 fn lotus_unit(g: &Game, p: PlayerId) -> Unit {
-    Unit { src: Source::float(Kind::Any), cols: g.player(p).ident, amt: 3, shape: Shape::One }
+    Unit { src: Source::float(Kind::Any), cols: g.player(p).ident, amt: 3, shape: Shape::One, convoke: false }
 }
 
 /// Is what the Lotus mana (`with`: p's units and the token's) enables worth a loyalty down to 1 or less? A catalogued line,

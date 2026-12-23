@@ -443,7 +443,6 @@ fn a_harmless_oracle_on_the_stack_makes_nothing_above_it_a_winning_spell() {
 // ------------------------------------------------------------------ 3. the record of mana spent
 /// a colourless tax on a pitched spell is no coloured mana, whatever was paid for something else before
 #[test]
-#[ignore = "adv4: pool_colored is not cleared by pay_alt, open"]
 fn a_persons_earlier_coloured_payment_does_not_colour_a_pitched_spells_tax() {
     let mut g = game();
     perm(&mut g, Q, "Void Mirror");
@@ -461,7 +460,6 @@ fn a_persons_earlier_coloured_payment_does_not_colour_a_pitched_spells_tax() {
 
 /// "if no mana was spent to cast it": tapping creatures for convoke spends no mana (CR 702.51a)
 #[test]
-#[ignore = "adv4: convoke counts as mana spent, open"]
 fn creatures_tapped_for_convoke_are_no_mana_spent() {
     let mut g = game();
     for _ in 0..5 {
@@ -474,7 +472,6 @@ fn creatures_tapped_for_convoke_are_no_mana_spent() {
 
 /// Exhibition Tidecaller: "if five or more mana was spent to cast that spell"
 #[test]
-#[ignore = "adv4: Tidecaller counts a pitched spell as paid, open"]
 fn a_free_five_drop_is_not_five_mana_spent() {
     let mut g = game();
     perm(&mut g, P, "Exhibition Tidecaller");

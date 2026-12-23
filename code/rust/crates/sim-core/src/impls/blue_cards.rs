@@ -77,16 +77,6 @@ pub fn resolved_now(g: &Game, e: PermId) -> i64 {
     if d.get(DataKey::ResolvedAt) == Some(&Val::Stamp(g.turn_stamp())) { d.int(DataKey::Resolved) } else { 0 }
 }
 
-/// mana spent on the spell being cast now (what the card costs now; a free cast spent none)
-fn mana_spent(g: &Game, p: PlayerId, c: CardId) -> u32 {
-    let Some((cc, ctx, _)) = &g.cur_cast else { return 0 };
-    if *cc != c || ctx.paid_otherwise {
-        return 0;
-    }
-    let (gn, pips) = cost_of(g, p, c);
-    gn + pips.chars().count() as u32
-}
-
 fn is_artifact(g: &Game, m: PermId) -> bool {
     g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))
 }
@@ -248,7 +238,7 @@ fn virtuoso_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     if caster != o || !(d.instant || d.sorcery) || !live(g, src) {
         return Ok(());
     }
-    let n = if mana_spent(g, o, c) >= 5 { 2 } else { 1 };
+    let n = if crate::engine::cast::mana_spent_on(g, c) >= 5 { 2 } else { 1 };
     if trigger_window(g, o, Some(src), "opus: +1/+1 until end of turn", Some(1.0))? && live(g, src) {
         let x = g.perm_mut(src);
         x.eot_pt = (x.eot_pt.0 + n, x.eot_pt.1 + n);
@@ -526,7 +516,7 @@ fn tabulator_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
         return Ok(());
     }
     let low = epow(g, src).min(etgh(g, src));
-    if (mana_spent(g, o, c) as i32) <= low {
+    if (crate::engine::cast::mana_spent_on(g, c) as i32) <= low {
         return Ok(());
     }
     if trigger_window(g, o, Some(src), "increment: a +1/+1 counter", Some(2.0))? && live(g, src) {

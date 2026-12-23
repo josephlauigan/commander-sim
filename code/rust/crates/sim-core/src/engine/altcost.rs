@@ -80,8 +80,7 @@ pub fn pay_alt(g: &mut Game, p: PlayerId, c: CardId, spell: Option<CardId>) -> R
     }
     let a = slot(g, c).unwrap();
     // the mana the tax and the alternative cost spend adds up as the mana spent on the spell
-    g.mana_spent = 0;
-    g.mana_colored = false;
+    crate::engine::cast::clear_mana_record(g);
     g.spent_keep = true;
     let r = (|| -> Res<bool> {
         if !pay_tax(g, p, c)? {

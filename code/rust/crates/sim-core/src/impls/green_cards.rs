@@ -20,7 +20,7 @@
 //!   prepared (**Studious First-Year**): see their sections.
 
 use crate::cards::CardDb;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay};
+use crate::engine::mana::{can_pay, can_pay_spell, pay};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl::{self, Ctr, On, Path};
 use crate::engine::stack::{may_window, trigger_window};
@@ -300,10 +300,10 @@ fn crushing_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym>
 }
 
 // ================================================================== Wildgrowth Archaic (converge)
-/// the colors of mana spent on a spell, in a mono-green deck: one when it cost anything, none when it was free
-fn colors_spent(g: &Game, p: PlayerId, c: CardId) -> i32 {
-    let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-    i32::from(gn + pips.chars().count() as u32 > 0)
+/// the colors of mana spent on a spell, in a mono-green deck: one when any coloured mana was spent, else none
+/// (`cast::spent_record`; a creature that has left the stack to enter: the record it entered with)
+fn colors_spent(g: &Game, c: CardId) -> i32 {
+    i32::from(crate::engine::cast::spent_record(g, c).map_or(g.entering_colored, |x| x.1))
 }
 
 fn archaic_key(c: CardId) -> Sym {
@@ -316,7 +316,7 @@ fn archaic_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     if caster != g.perm(src).owner || !live(g, src) || !g.db.get(c).creature {
         return Ok(());
     }
-    let n = colors_spent(g, caster, c);
+    let n = colors_spent(g, c);
     if n > 0 {
         let st = g.turn_stamp();
         g.player_mut(caster).flag_turn.insert(archaic_key(c), st);
@@ -331,7 +331,7 @@ pub fn enters_with(g: &Game, p: PlayerId, cd: CardId, was_cast: bool) -> i32 {
     if !was_cast || !g.db.get(cd).creature {
         return 0;
     }
-    let own = if &*g.db.get(cd).name == "Wildgrowth Archaic" { colors_spent(g, p, cd) } else { 0 };
+    let own = if &*g.db.get(cd).name == "Wildgrowth Archaic" { colors_spent(g, cd) } else { 0 };
     let more = i32::from(g.player(p).flag_turn.get(&archaic_key(cd)) == Some(&g.turn_stamp()));
     own + more + crate::impls::karn_engines::enters_with(g, cd, was_cast) // Hangarback Walker's X
 }
@@ -975,21 +975,6 @@ fn put_counters(g: &mut Game, p: PlayerId, m: PermId, n: i32) {
     repl::put_counters(g, p, m, n);
 }
 
-/// mana spent on the spell being cast now (a flashback cost, or what the card costs now; a free cast spent none)
-fn mana_spent(g: &Game, p: PlayerId, c: CardId) -> u32 {
-    let Some((cc, ctx, zone)) = &g.cur_cast else { return 0 };
-    if *cc != c || ctx.paid_otherwise {
-        return 0;
-    }
-    if *zone == "gy" {
-        // a flashback cast: what the payment spent, every tax and reduction in it (the card has left the graveyard by now, so
-        // it can't be priced again: Emet-Selch's reduction asks where it is)
-        return ctx.mana_spent;
-    }
-    let (gn, pips) = cost_of(g, p, c);
-    gn + pips.chars().count() as u32
-}
-
 /// Increment: whenever you cast a spell, if the mana spent is greater than this creature's power or toughness (the
 /// smaller of the two), a +1/+1 counter on it
 fn increment(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
@@ -998,7 +983,7 @@ fn increment(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
         return Ok(());
     }
     let low = epow(g, src).min(etgh(g, src));
-    if (mana_spent(g, p, c) as i32) <= low {
+    if (crate::engine::cast::mana_spent_on(g, c) as i32) <= low {
         return Ok(());
     }
     if trigger_window(g, p, Some(src), "increment: a +1/+1 counter", None)? && g.perm(src).on_bf {
