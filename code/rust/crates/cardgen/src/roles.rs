@@ -1606,14 +1606,15 @@ fn skip_unread(card: &Card, face: Option<usize>, original: &str) -> Option<Skip>
     }
     (original.len() > MAX_LINE_BYTES).then_some(Skip::TooLong)
 }
-/// A planeswalker minus ability costing at least the starting loyalty (`s` is the lower-case normalised line).
+/// A planeswalker minus ability costing at least the starting loyalty (`s` is the lower-case normalised line). A printed
+/// loyalty of 0 is set as the card enters (Dakkon, Shadow Slayer), so it is unknown here, like X and *.
 fn is_ultimate(card: &Card, face: Option<usize>, s: &str) -> bool {
     let f = face.and_then(|i| card.raw.card_faces.as_ref()?.get(i));
     let loyalty = f.and_then(|f| f.loyalty.as_deref()).or(card.raw.loyalty.as_deref());
     s.strip_prefix(['−', '-'])
         .and_then(|s| s.split_once(':'))
         .and_then(|(c, _)| c.parse::<u32>().ok())
-        .is_some_and(|cost| loyalty.and_then(|l| l.parse::<u32>().ok()).is_some_and(|l| cost >= l))
+        .is_some_and(|cost| loyalty.and_then(|l| l.parse::<u32>().ok()).is_some_and(|l| l > 0 && cost >= l))
 }
 /// Whether line `i` of `Card::lines()` is one the classifier skips (MDFC land backs, planeswalker ultimates, over-long
 /// lines); the LLM stage may not cite such a line either. An index out of range counts as skipped.
@@ -2878,10 +2879,13 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                         full
                     );
             }
-            // A shrink aura is removal only on an Aura that enchants a creature that is not yours, and not for one turn only.
+            // A shrink aura is removal only on an Aura that enchants a creature that is not yours, and not for one turn only
+            // unless an activated ability repeats a -N/-N (Manacles of Decay; Flowstone Embrace's +2/-2 is a pump).
             if r.id == "aura-shrink" {
                 return typ.contains("Aura")
-                    && !s.contains("until end of turn")
+                    && (!s.contains("until end of turn")
+                        || activation_cost(full).is_some()
+                            && grammar!(r"\benchanted creature gets? -[1-9x][0-9]*/-[1-9x]", s))
                     && !grammar!(r"enchant (?:creature|permanent) you control", &c.text.to_lowercase());
             }
             if s.contains("exile")
