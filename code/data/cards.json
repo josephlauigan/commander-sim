@@ -51856,7 +51856,9 @@
    "identity": "W",
    "game_changer": false,
    "source": "scryfall+dsl",
-   "unparsed": [],
+   "unparsed": [
+    "If you control a commander, you may cast ~ without paying its mana cost."
+   ],
    "derived": {
     "cmc": 3,
     "land": false,
