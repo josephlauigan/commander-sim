@@ -315,9 +315,10 @@ fn chalice_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 /// its triggers happen, it goes to its owner's graveyard; any player's, free alternative costs too). The AI chooses X
 /// in `chalice_x` and the card costs twice it; the counters are that X, recorded with the cast (`Ctx::x`, then
 /// `DataKey::CastX`).
-fn chalice_counter(g: &Game, src: Src, _p: PlayerId, c: CardId, _ctx: &Ctx) -> bool {
-    let d = g.db.get(c);
-    g.perm(src).on_bf && !d.land && d.cmc as i32 == chalice_counters(g, src)
+fn chalice_counter(g: &Game, src: Src, _p: PlayerId, c: CardId, ctx: &Ctx) -> bool {
+    g.perm(src).on_bf
+        && !g.db.get(c).land
+        && crate::engine::cast::stack_mv(g, c, ctx) as i32 == chalice_counters(g, src)
 }
 
 // ================================================================== Void Mirror

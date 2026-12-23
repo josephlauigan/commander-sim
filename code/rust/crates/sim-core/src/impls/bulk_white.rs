@@ -204,7 +204,7 @@ pub(crate) fn cast_down(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         pname(g, p),
         if up_cost(name_of(g, c)) == Some((2, "WW")) { "morph" } else { "disguise" }
     );
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    let through = crate::engine::cast::cast_unstacked_as(g, p, c, 0)?; // face down: mana value 0 (CR 708.4)
     if !through || !counter_window(g, p, c, 3.0, vec![])? {
         g.player_mut(p).gy.push(c);
         return Ok(true);

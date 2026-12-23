@@ -667,7 +667,8 @@ fn attempt_run(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
             g.last_x = x as i32;
         }
         g.combo_spell = true;
-        let r = cast_card(g, p, c, "hand", Ctx::default());
+        let mv = (x > 0).then(|| crate::engine::cast::mv_for_x_mana(g, c, x));
+        let r = cast_card(g, p, c, "hand", Ctx { mv, ..Ctx::default() });
         g.combo_spell = false;
         if !r? {
             crate::glog!(g, "    ...{} is countered: {} stopped", name_of(g, c), cmb.name);

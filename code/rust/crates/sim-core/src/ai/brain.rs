@@ -16,7 +16,7 @@ use super::{act, decks, explain, gumbel_order, is_main, pool, sample, search, si
 use super::{hand_key, jd_deck}; // --- phase4-hand-off
 use crate::cards::Types;
 use crate::engine::altcost;
-use crate::engine::cast::{additional_cost, cast_card, castable, pact_affordable};
+use crate::engine::cast::{additional_cost, cast_card, castable, mv_for_x_mana, pact_affordable};
 use crate::engine::combat::double_strike;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{
@@ -706,6 +706,9 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         }
         cp = px;
         ctx.x = x;
+        if hook_x.is_none() {
+            ctx.mv = Some(mv_for_x_mana(g, c, x.max(0) as u32)); // here x is the X mana paid, not X
+        }
         if d.tag(Tag::Xtutor) {
             g.last_x = x;
         }
@@ -732,6 +735,7 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
                 }
             };
             ctx.x = x as i32;
+            ctx.mv = Some(mv_for_x_mana(g, c, x)); // the X mana paid
             if d.tag(Tag::Xtutor) {
                 g.last_x = x as i32;
             }

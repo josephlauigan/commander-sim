@@ -655,7 +655,8 @@ pub fn wan_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.stat("spells_cast", 1);
     g.last_x = x;
     crate::glog!(g, "  {} casts Wan Shi Tong for X={}", g.player(p).name, x);
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    let mv = crate::engine::cast::mv_for_x_mana(g, c, x as u32);
+    let through = crate::engine::cast::cast_unstacked_as(g, p, c, mv)?;
     if !through || !counter_window(g, p, c, 5.0, vec![])? {
         g.player_mut(p).gy.push(c);
         return Ok(true);

@@ -160,7 +160,7 @@ fn footsteps_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     crate::glog!(g, "  {} casts Fertile Footsteps (the adventure of Beanstalk Giant)", pname(g, p));
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    let through = crate::engine::cast::cast_unstacked_as(g, p, c, 3)?; // Fertile Footsteps: {2}{G}
     if !through || !counter_window(g, p, c, 1.5, vec![])? {
         g.player_mut(p).gy.push(c);
         return Ok(true);

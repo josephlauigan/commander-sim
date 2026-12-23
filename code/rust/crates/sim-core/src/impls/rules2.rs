@@ -1121,7 +1121,8 @@ fn harmonize_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     remove_card(&mut g.player_mut(p).gy, c);
     g.player_mut(p).exile.push(c);
     crate::glog!(g, "  {} harmonizes Nature's Rhythm (X={})", pname(g, p), xx);
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    let mv = crate::engine::cast::mv_for_x_mana(g, c, xx as u32);
+    let through = crate::engine::cast::cast_unstacked_as(g, p, c, mv)?;
     if !through || !counter_window(g, p, c, 5.0, vec![])? {
         return Ok(true);
     }

@@ -1020,7 +1020,8 @@ fn krasis(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let pl = g.player_mut(p);
     pl.cast_names.insert(c);
     pl.spells_this_turn += 1;
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    let mv = crate::engine::cast::mv_for_x_mana(g, c, x as u32);
+    let through = crate::engine::cast::cast_unstacked_as(g, p, c, mv)?;
     // "when you cast this spell": the life and the cards come though the spell is countered
     crate::engine::life::gain(g, p, x / 2)?;
     draw(g, p, (x / 2) as u32, false)?;
@@ -1044,7 +1045,8 @@ fn primal_might(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     decks::remove_from_hand(g, p, c);
     g.player_mut(p).gy.push(c);
-    if !crate::engine::cast::cast_unstacked(g, p, c)? {
+    let mv = crate::engine::cast::mv_for_x_mana(g, c, x as u32);
+    if !crate::engine::cast::cast_unstacked_as(g, p, c, mv)? {
         return Ok(true);
     }
     let pt = &mut g.perm_mut(me).eot_pt;

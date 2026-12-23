@@ -2149,7 +2149,7 @@ fn adventure_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     crate::glog!(g, "  {} casts the adventure of {} -> {}", player_name(g, p), g.db.get(c).name, name_of(g, t));
-    if !crate::engine::cast::cast_unstacked(g, p, c)? {
+    if !crate::engine::cast::cast_unstacked_as(g, p, c, generic + pips.len() as u32)? {
         let pl = g.player_mut(p);
         pl.hand.retain(|&x| x != c);
         crate::engine::zones::put_in_gy(g, p, c);

@@ -1251,6 +1251,9 @@ pub struct Ctx {
     pub mana_spent: u32,
     /// some of that mana was coloured (Void Mirror, Vibrance)
     pub mana_colored: bool,
+    /// the spell's mana value on the stack where it is not the printed card's plus `x` for each {X}: a face-down spell
+    /// (0), an adventure or another face, X mana that is not a whole X for each symbol. Read it with `cast::stack_mv`.
+    pub mv: Option<u32>,
     /// a person's extra choices at cast time (human/specs.rs): more permanent targets (Comet Storm's kicks), more
     /// player targets, and graveyard cards (Victimize, Helping Hand, Rewrite Regrets). Empty for the AI.
     pub perms: Vec<PermId>,

@@ -395,6 +395,7 @@ fn copier_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId, flare: bool, s
     if let Some(m) = sac {
         crate::glog!(g, "  {} sacrifices {} to cast {}", g.player(p).name, g.perm(m).name, name_of(g, c));
         die(g, m, "sac")?;
+        crate::engine::cast::clear_mana_record(g); // no mana: the creature is the cost
     } else if flare {
         pay_spell(g, p, c, 1, "RR", false)?;
     } else {

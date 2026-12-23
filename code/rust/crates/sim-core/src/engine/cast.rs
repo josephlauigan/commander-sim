@@ -445,6 +445,21 @@ pub fn clear_mana_record(g: &mut Game) {
     put_mana_record(g, (0, false));
 }
 
+/// The mana value of spell c on the stack, cast with `ctx` (CR 202.3): the printed card's, plus X for each {X} symbol
+/// (CR 202.3e), unless the caster says otherwise (`Ctx::mv`: a face-down spell, another face of the card).
+pub fn stack_mv(g: &Game, c: CardId, ctx: &Ctx) -> u32 {
+    ctx.mv.unwrap_or_else(|| {
+        let d = g.db.get(c);
+        d.cmc + d.xcount * ctx.x.max(0) as u32
+    })
+}
+
+/// the mana value of spell c when `paid` mana went on its {X} symbols together
+pub fn mv_for_x_mana(g: &Game, c: CardId, paid: u32) -> u32 {
+    let d = g.db.get(c);
+    d.cmc + paid.checked_div(d.xcount).map_or(0, |x| x * d.xcount)
+}
+
 /// A permanent counters c as p casts it (Vexing Bauble, Chalice of the Void, Void Mirror, Lavinia, Boromir), by what was
 /// spent on it (`ctx.mana_spent`, `mana_colored`). Every cast asks this one question, `cast_card` or not.
 pub fn countered_as_cast(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> bool {
@@ -477,9 +492,19 @@ pub fn countered_as_cast(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> boo
 /// fires the cast triggers (`on_cast`), then asks `countered_as_cast`. False: it is countered, and the caller puts it
 /// where a countered spell goes.
 pub fn cast_unstacked(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
+    cast_unstacked_with(g, p, c, Ctx::default())
+}
+
+/// `cast_unstacked` for a spell whose mana value on the stack is not the printed card's: an {X} spell (`mv_for_x_mana`),
+/// a face-down spell (0), an adventure or another face of the card.
+pub fn cast_unstacked_as(g: &mut Game, p: PlayerId, c: CardId, mv: u32) -> Res<bool> {
+    cast_unstacked_with(g, p, c, Ctx { mv: Some(mv), ..Ctx::default() })
+}
+
+fn cast_unstacked_with(g: &mut Game, p: PlayerId, c: CardId, spell: Ctx) -> Res<bool> {
     let (mana_spent, mana_colored) = take_mana_record(g, p);
     on_cast(g, p, c)?;
-    Ok(!countered_as_cast(g, p, c, &Ctx { mana_spent, mana_colored, ..Ctx::default() }))
+    Ok(!countered_as_cast(g, p, c, &Ctx { mana_spent, mana_colored, ..spell }))
 }
 
 // ------------------------------------------------------------------ casting triggers
@@ -1001,6 +1026,9 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
     }
     // what the payment spent (altcost.rs and mana::pay keep the record); a free cast spent nothing
     (ctx.mana_spent, ctx.mana_colored) = take_mana_record(g, p);
+    if ctx.mana_spent == 0 && ctx.x == 0 && g.db.get(c).xcount > 0 {
+        g.last_x = 0;
+    }
     match zone {
         "hand" => {
             let pl = g.player_mut(p);
@@ -1781,7 +1809,7 @@ pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast:
         pl.spells_this_turn += 1;
         pl.stat("spells_cast", 1);
         clear_mana_record(g); // a copy is cast without paying
-        through = cast_unstacked(g, p, c)?;
+        through = cast_unstacked_as(g, p, c, stack_mv(g, c, &ctx))?;
     } else {
         magecraft(g, p, Some(c), true)?;
     }
@@ -1809,7 +1837,7 @@ pub fn cast_spell_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) 
     pl.stat("spells_cast", 1);
     crate::glog!(g, "  {} casts a copy of {}", g.player(p).name, g.db.get(c).name);
     clear_mana_record(g); // a copy is cast without paying
-    let through = cast_unstacked(g, p, c)?;
+    let through = cast_unstacked_as(g, p, c, stack_mv(g, c, &ctx))?;
     crate::impls::card_models3::spell_targeted(g, &ctx)?; // the copy is a spell: its target "becomes the target of a spell"
     if !through || g.over || !g.player(p).alive {
         return Ok(false);

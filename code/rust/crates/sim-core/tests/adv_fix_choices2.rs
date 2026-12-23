@@ -250,7 +250,6 @@ fn x_and_escape_casts_that_were_paid_pass_vexing_bauble() {
 
 /// X counts in the mana value of a spell on the stack (CR 202.3e)
 #[test]
-#[ignore = "adv: Chalice ignores X in a spell's mana value, open"]
 fn chalice_on_zero_does_not_counter_an_x_spell_cast_for_one() {
     let mut g = game();
     let ch = perm(&mut g, Q, "Chalice of the Void");
@@ -263,7 +262,6 @@ fn chalice_on_zero_does_not_counter_an_x_spell_cast_for_one() {
 }
 
 #[test]
-#[ignore = "adv: Chalice ignores X in a spell's mana value, open"]
 fn chalice_on_two_counters_an_x_spell_cast_for_one() {
     let mut g = game();
     let ch = perm(&mut g, Q, "Chalice of the Void");
@@ -277,7 +275,6 @@ fn chalice_on_two_counters_an_x_spell_cast_for_one() {
 
 /// a face-down spell has no mana cost: mana value 0 (CR 708.4)
 #[test]
-#[ignore = "adv: Chalice reads a face-down spell by its card's mana value, open"]
 fn chalice_reads_a_face_down_spell_as_mana_value_zero() {
     for (n, enters) in [(2, true), (0, false)] {
         let mut g = game();
@@ -294,7 +291,6 @@ fn chalice_reads_a_face_down_spell_as_mana_value_zero() {
 
 /// Fertile Footsteps ({2}{G}) is a mana value 3 spell on the stack; Beanstalk Giant ({6}{G}) is 7
 #[test]
-#[ignore = "adv: Chalice reads an adventure by the creature's mana value, open"]
 fn chalice_reads_an_adventure_by_its_own_mana_value() {
     for (n, resolves) in [(7, true), (3, false)] {
         let mut g = game();
@@ -316,7 +312,6 @@ fn chalice_reads_an_adventure_by_its_own_mana_value() {
 
 /// an instant or sorcery is cast while the record still holds mana paid for something else (an ability, Rhystic Study)
 #[test]
-#[ignore = "adv: a sacrificed-for Flare of Duplication keeps earlier mana as its own, open"]
 fn flare_of_duplication_for_a_creature_is_free_after_ability_mana() {
     let mut g = game();
     perm(&mut g, Q, "Vexing Bauble");
@@ -412,7 +407,6 @@ fn the_ai_does_not_cast_beseechs_find_free_into_vexing_bauble() {
 }
 
 #[test]
-#[ignore = "adv: the AI's free X spell from Beseech keeps an old X, open"]
 fn the_ais_free_x_spell_from_beseech_has_x_zero() {
     let mut g = table(&["seph", KRAUM]);
     perm(&mut g, P, "Sol Ring");
@@ -953,8 +947,6 @@ fn cast_triggers_happen_and_costs_stay_paid_when_the_spell_is_countered_as_it_is
     for (name, way, n, mana) in [("Whipcorder", "face down", 0, "WWW"), ("Llanowar Elves", "", 1, "G")] {
         let mut g = game();
         let ch = perm(&mut g, Q, "Chalice of the Void");
-        // (the face-down spell is read as mana value 2 for now: both values, so the test is about the trigger)
-        let n = if n == 0 { 2 } else { n };
         g.perm_mut(ch).data.set(sim_core::state::DataKey::Charge, sim_core::state::Val::Int(n));
         perm(&mut g, Q, "Rhystic Study");
         let h = person(&mut g, P, &[("which?", way)]);

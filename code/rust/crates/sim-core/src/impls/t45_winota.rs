@@ -250,6 +250,7 @@ pub fn flare_last_chance(g: &mut Game, q: PlayerId) -> Res<bool> {
         Some(f) => {
             crate::glog!(g, "  {} sacrifices {} to cast {FLARE}", pname(g, q), g.perm(f).name);
             die(g, f, "sac")?;
+            crate::engine::cast::clear_mana_record(g); // no mana: the creature is the cost
         }
         None => {
             pay_spell(g, q, c, 2, "WW", false)?;

@@ -1723,7 +1723,8 @@ fn purge_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c); // the card report counts a card as cast from this set
     crate::glog!(g, "  {} casts Kaervek's Purge -> {} (X={x})", pname(g, p), g.perm(t).name);
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    let mv = crate::engine::cast::mv_for_x_mana(g, c, x);
+    let through = crate::engine::cast::cast_unstacked_as(g, p, c, mv)?;
     let ok = through && counter_window(g, p, c, 4.0, vec![])?;
     g.player_mut(p).gy.push(c);
     if ok && g.perm(t).on_bf && !untargetable(g, t) {

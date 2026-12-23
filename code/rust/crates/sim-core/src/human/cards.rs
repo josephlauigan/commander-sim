@@ -1449,6 +1449,11 @@ pub fn land_abilities(g: &Game, _p: PlayerId, l: PermId) -> Vec<LandAbility> {
 /// cards._spell_cast: the steps of casting c from hand once it is paid for: on the stack, cast triggers, a window for
 /// opponents. True if it resolves (the caller carries out its effect and puts the card away)
 fn spell_cast(g: &mut Game, p: PlayerId, c: CardId, imp: f64, what: Option<&str>) -> Res<bool> {
+    spell_cast_as(g, p, c, imp, what, None)
+}
+
+/// `spell_cast` for a spell whose mana value on the stack is not the printed card's (`mv`: a face-down spell)
+fn spell_cast_as(g: &mut Game, p: PlayerId, c: CardId, imp: f64, what: Option<&str>, mv: Option<u32>) -> Res<bool> {
     if let Some(i) = g.player(p).hand.iter().position(|&x| x == c) {
         g.player_mut(p).hand.remove(i);
     }
@@ -1458,7 +1463,11 @@ fn spell_cast(g: &mut Game, p: PlayerId, c: CardId, imp: f64, what: Option<&str>
     pl.cast_names.insert(c);
     let shown = what.map_or_else(|| cname(g, c), str::to_string);
     crate::glog!(g, "  {} casts {}", pname(g, p), shown);
-    if !crate::engine::cast::cast_unstacked(g, p, c)? || g.over || !g.player(p).alive {
+    let through = match mv {
+        Some(mv) => crate::engine::cast::cast_unstacked_as(g, p, c, mv)?,
+        None => crate::engine::cast::cast_unstacked(g, p, c)?,
+    };
+    if !through || g.over || !g.player(p).alive {
         return Ok(false);
     }
     crate::engine::stack::counter_window(g, p, c, imp, vec![])
@@ -1979,7 +1988,8 @@ fn morph_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
         return Ok(Some(why.replace("Can't activate", "Can't cast")));
     }
     super::mana::pay_card_from_pool(g, p, c, 3, "");
-    if !spell_cast(g, p, c, 2.0, Some("a face-down creature (morph)"))? {
+    // face down: mana value 0 (CR 708.4)
+    if !spell_cast_as(g, p, c, 2.0, Some("a face-down creature (morph)"), Some(0))? {
         gy_push(g, p, c);
         return Ok(None);
     }

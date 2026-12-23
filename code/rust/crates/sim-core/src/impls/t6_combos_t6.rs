@@ -134,7 +134,9 @@ pub(crate) fn cast_abstract(g: &mut Game, p: PlayerId, c: CardId, free: bool) ->
     {
         return Ok(false);
     }
-    if !free {
+    if free {
+        crate::engine::cast::clear_mana_record(g); // cast without paying
+    } else {
         pay_spell(g, p, c, gn, &pips, false)?;
     }
     let hand = &mut g.player_mut(p).hand;
