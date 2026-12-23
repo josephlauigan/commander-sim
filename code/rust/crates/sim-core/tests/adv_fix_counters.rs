@@ -400,26 +400,14 @@ fn louisoix_ai_uses_legend_if_two_extra_mana_unavailable() {
 }
 
 #[test]
-#[ignore = "adv: person cannot target own hexproof permanent, open"]
 fn own_hexproof_can_be_bounced_by_cryptic() {
     let mut g = game();
     let m = perm(&mut g, P0, "Invisible Stalker");
     let c = hand(&mut g, P0, &["Cryptic Command"])[0];
     pool(&mut g, P0, &[('U', 4)]);
-    seat(
-        &mut g,
-        P0,
-        vec![Box::new(|r| {
-            assert!(
-                r.choices.iter().any(|x| x.contains("return target permanent")),
-                "own hexproof must be an offered target: {:?}",
-                r.choices
-            );
-            Answer::Decline
-        })],
-    );
-    modes::play(&mut g, P0, c).unwrap();
-    assert!(!g.perm(m).on_bf);
+    seat(&mut g, P0, vec![by_text("return target permanent"), by_text("draw a card"), by_text("Invisible Stalker")]);
+    assert_eq!(modes::play(&mut g, P0, c).unwrap(), None);
+    assert!(!g.perm(m).on_bf, "own hexproof permanent bounced (CR 702.11b)");
 }
 
 #[test]
@@ -732,16 +720,19 @@ fn malice_is_black_on_the_stack() {
 }
 
 #[test]
-#[ignore = "adv: Coatl cast trigger incorrectly dies with spell, open"]
 fn hope_ender_cast_trigger_survives_creature_being_countered() {
     let mut g = game();
     g.active = Some(P1);
     let c = hand(&mut g, P0, &["Hope-Ender Coatl"])[0];
     hand(&mut g, P1, &["Counterspell"]);
     lands(&mut g, P0, "Island", 3, false);
-    lands(&mut g, P1, "Island", 2, false);
+    pool(&mut g, P1, &[('U', 2)]); // all spent on Counterspell: none left for the trigger's {1}
     let (id, _) = push(&mut g, P1, "Demonic Tutor", Ctx::default());
+    let mut answers = vec![act(json!({"do": "cast", "card": 0})), by_text("Hope-Ender Coatl")];
+    answers.extend((0..20).map(|_| pass()));
+    seat(&mut g, P1, answers);
     assert!(stack::cast_counter_spell(&mut g, P0, c, id).unwrap());
+    assert!(g.player(P0).gy.contains(&c), "the Coatl spell is countered");
     assert!(countered(&g, id), "countering a creature spell does not counter its independent cast trigger");
 }
 
