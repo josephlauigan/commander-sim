@@ -320,6 +320,7 @@ fn ask_adventure(g: &mut Game, p: PlayerId, c: CardId, way: &Way, ctx: &mut Ctx)
     let aimed = name != "Fertile Footsteps";
     let open = !g.player(p).adv_done.contains(&c)
         && castable(g, p, spell, way.zone)
+        && (aimed || way.free || legal::sorcery_timing(g, p).is_none()) // Fertile Footsteps is a sorcery
         && (way.free || mana::card_cost_problem(g, p, spell, gn, &pips).is_none())
         && !(aimed && targets.is_empty());
     if open {
