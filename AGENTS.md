@@ -230,6 +230,22 @@ deck's commander changes, the same PR renames the deck everywhere; keeping the o
   card, and the refusal.
 - The cardgen test `deck_names_follow_the_commander` fails when a key or its files do not match the deck's commander.
 
+## A deck guide describes only the current list
+
+(JD, 2026-12-22: "decklists should not track changes to the decks"; "enforce this rule moving forward".)
+
+- A guide in `decklists/JD/` says what the deck is now. Swaps, former cards, old names and keys, dates and before/after
+  numbers go to `decklists/CHANGELOG.md` (or the deck's `documents/audit/<deck>/FINDINGS.md`). The one date a guide may
+  hold is Wizards' own rules update, written directly before "Brackets update" ("Wizards' 2026-12-14 Brackets update").
+- A swap PR rewrites the guide as if the new list had always been the list. Evidence measured on an earlier list stays
+  only if it still says something true about this one, and then says the current list was not re-run.
+- `cardgen validate` enforces it on every `decklists/JD/*.md` (`code/rust/crates/cardgen/src/guides.rs`). It fails on
+  any other ISO date; an arrow (`=>`, `->`, `→`); "left the list", "joined the list", "left on December 20" (or 12/20),
+  "earlier list left"; "was the commander until", "used to be the commander", "now in the 99"; "was replaced by", "it replaced", "took
+  the slot of", "took ...'s place"; "used to run", "swapped in/out", "land swaps"; "rebuilt from/around", "renamed
+  to/from". Markdown emphasis and code marks do not hide a match. It is strict: reword a sentence it flags. It catches
+  only these forms, so read the guide for the rest.
+
 ## Recommend packages, not loose cards
 
 (JD, 2026-11-22.) Decks run their strategy through packages: cards that do one job together (an engine with its

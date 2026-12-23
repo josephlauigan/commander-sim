@@ -6,13 +6,13 @@ A Selesnya (green-white) Bracket 3 deck that wins by making more creatures and m
 
 ## At a glance
 
-> - **Commander:** Captain Sisay ({2}{G}{W}, 2/2 Human Soldier): {T}: search your library for a legendary card, put it into your hand. Emiel the Blessed ({2}{W}{W}, 4/4 Unicorn) was the commander until 2026-12-20 and is now in the 99.
+> - **Commander:** Captain Sisay ({2}{G}{W}, 2/2 Human Soldier): {T}: search your library for a legendary card, put it into your hand. Emiel the Blessed ({2}{W}{W}, 4/4 Unicorn) is in the 99.
 > - **Bracket:** 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to three Game Changers, none from Permanent
 >   Fast Mana, no two-card combos). Three Game Changers (Natural Order, Seedborn Muse, Worldly Tutor), six tutors and Birthing Pod
 >   besides Sisay, no two-card combo, no extra turns, no mass land destruction.
 > - **The tutor:** Sisay cannot tap the turn she lands, so her first search is on your next turn; Seedborn Muse untaps her in each opponent's untap step, a search on every turn of the table. Fifteen legendary cards in the 99 are her targets (see "What Captain Sisay finds").
 > - **The engine:** Emiel's {3} exiles and returns another creature you control, so every enters trigger replays. His counter trigger rewards each creature or token that enters.
-> - **The loop (three cards):** Emiel, Eyeless Watcher or Kozilek's Predator, and a token doubler: Doubling Season, Parallel Lives, or one of the legendary doublers Mondrak, Elspeth, Storm Slayer, Ojer Taq and Elesh Norn, Mother of Machines. Sisay finds two of the three pieces (Emiel and a legendary doubler); a creature tutor finds the Watcher or the Predator. Nothing else loops: the two-card lines (Emiel with Village Bell-Ringer or Dionus) left the list.
+> - **The loop (three cards):** Emiel, Eyeless Watcher or Kozilek's Predator, and a token doubler: Doubling Season, Parallel Lives, or one of the legendary doublers Mondrak, Elspeth, Storm Slayer, Ojer Taq and Elesh Norn, Mother of Machines. Sisay finds two of the three pieces (Emiel and a legendary doubler); a creature tutor finds the Watcher or the Predator. Nothing else loops.
 > - **Blink value:** Reclamation Sage (destroy an artifact or enchantment), Eternal Witness (a card back), Wood Elves (a Forest) and the
 >   other enters triggers, one per {3}.
 > - **Payoffs:** Cathars' Crusade turns each creature that enters into counters; Craterhoof Behemoth, Overwhelming Stampede,
@@ -21,7 +21,7 @@ A Selesnya (green-white) Bracket 3 deck that wins by making more creatures and m
 >   board with Craterhoof, Finale of Devastation or Stampede.
 > - ⚠️ **Weak to:**
 >   - removal on Captain Sisay before her first search (2 toughness), and a table that stops creatures entering or her being cast;
->   - a sweeper cast before the board is out, and an exile or bounce sweeper at any time (nothing in the list answers it since 2026-12-20);
+>   - a sweeper cast before the board is out, and an exile or bounce sweeper at any time (nothing in the list answers it);
 >   - a counterspell on a spell that is not legendary (Doubling Season, Parallel Lives, Natural Order, Overwhelming Stampede).
 
 ---
@@ -43,7 +43,7 @@ A Selesnya (green-white) Bracket 3 deck that wins by making more creatures and m
 
 - **The blink has no {T}.** The loops start the turn he lands, and any spare {3} replays an enters trigger.
 - **The counter is optional and needs {G} or {W}.** Colourless mana (Eldrazi Spawn and Scion, Sol Ring) cannot pay it, so in a token loop choose each time whether to spend a coloured source. Keep {G}{G}{G} for Craterhoof Behemoth.
-- ⚠️ **Emiel cannot blink himself, and he is no longer in the command zone: if he dies or is exiled he is gone for free recasting.** Every loop needs him.
+- ⚠️ **Emiel cannot blink himself, and he is not in the command zone: if he dies or is exiled he is gone for free recasting.** Every loop needs him.
   - Sisay finds him again from the library; Eternal Witness returns him from the graveyard. Protect him with Restoration Angel (he is not an Angel), Sunpearl Kirin (to hand; recast from hand with no tax), Heroic Intervention, Akroma's Will or Privileged Position (hexproof against targeted removal).
   - Emiel cast with Delighted Halfling's mana cannot be countered (he is legendary).
 - **Mirri, Weatherlight Duelist** ({1}{G}{W}, 3/2 first strike), in the 99: whenever she attacks, each opponent can't block with more than one creature, so the Craterhoof Behemoth or Overwhelming Stampede alpha strike meets one blocker per opponent. While she is tapped, no more than one creature can attack you each combat: a pillowfort against a race, not a kill.
@@ -76,7 +76,7 @@ The 64 spells besides Captain Sisay; 34 lands and the Witch Enchanter land slot 
   - **Reclamation Sage** ({2}{G}, 2/1 Elf): destroys an artifact or enchantment on entering (a "may"). Each blink destroys another: a Propaganda, a Ghostly Prison, a Rest in Peace or a Null Rod, one at a time, or all of them in a token loop with spare mana.
   - **Eternal Witness** ({1}{G}{G}, 2/1): returns a card from the graveyard to hand on entering. Each blink is a card back: a countered Natural Order, a sweeper's victim, Emiel himself, a tutor or Craterhoof Behemoth.
   - **Wood Elves** ({2}{G}, 1/1 Elf): fetches a Forest card onto the battlefield, untapped (the 11 Forests and Canopy Vista). Each blink is a land that taps at once, a landfall for Avenger of Zendikar and a thinner library.
-- **Token engines (8):** Doubling Season, Parallel Lives, Mondrak, Glory Dominus, Elspeth, Storm Slayer, Ojer Taq, Elesh Norn, Mother of Machines, Awakening Zone, Elspeth, Sun's Champion. The doublers make the Watcher and Predator loop net positive; the four legendary ones are Sisay's targets, and Mondrak, Elspeth, Storm Slayer and Ojer Taq are three more doublers than a tutor could find before (Doubling Season and Parallel Lives are drawn, not found).
+- **Token engines (8):** Doubling Season, Parallel Lives, Mondrak, Glory Dominus, Elspeth, Storm Slayer, Ojer Taq, Elesh Norn, Mother of Machines, Awakening Zone, Elspeth, Sun's Champion. The doublers make the Watcher and Predator loop net positive; the four legendary ones are Sisay's targets (Doubling Season and Parallel Lives are drawn, not found).
   - **Elesh Norn, Mother of Machines** ({4}{W}, 4/7 vigilance): a permanent entering makes your triggered abilities trigger an additional time, and the table's enters triggers do not trigger at all. The Watcher's and the Predator's enters trigger happens twice (four tokens, like a doubler), and so do Emiel's counter trigger, Cathars' Crusade, Avenger of Zendikar's Plants and landfall, Craterhoof Behemoth and each blink creature's trigger. With Parallel Lives or Doubling Season too, a blink makes eight tokens. Sisay finds her, and six of the seven tutors find her as a creature: Worldly Tutor, Eladamri's Call, Chord of Calling (X = 5), Finale of Devastation (X = 5), Eldritch Evolution and Birthing Pod; Natural Order finds only a green creature.
   - **Mondrak, Glory Dominus** ({2}{W}{W}, 4/4): twice as many tokens for the Watcher, the Predator, Elspeth, Sun's Champion and Awakening Zone. Four mana, the cheapest doubler; Emiel's counter trigger sees each token.
   - **Elspeth, Storm Slayer** ({3}{W}{W}, loyalty 5): twice as many tokens; +1 makes a 1/1 Soldier (two with her own doubling); 0 puts a +1/+1 counter on each creature you control, and those creatures gain flying until your next turn (the counters stay; a ground token board attacks in the air); -3 destroys an opponent's creature of mana value 3 or more. A doubler that also removes.
@@ -91,13 +91,13 @@ The 64 spells besides Captain Sisay; 34 lands and the Witch Enchanter land slot 
   - Elven Chorus ({3}{G}): every creature you control has "{T}: add one mana of any colour", and you may cast creature spells from the top of your library. It fixes Emiel's {W}{W} and Craterhoof's {G}{G}{G} from turn 4, and any creature that has been under your control since the turn began counts toward the loops.
 - **Removal (5):** Path to Exile, Generous Gift, Song of the Dryads, Darksteel Mutation, Ultima. Song of the Dryads ({2}{G} Aura, sorcery speed) turns any permanent into a colourless Forest land, so it answers a creature, an artifact, an enchantment or a planeswalker; Ultima is a sweeper (see "Removal on your own turn" and "Protecting the engine"). Reclamation Sage (in "Blink creatures"), Elspeth, Storm Slayer's -3, Witch Enchanter, counted with the lands, and Boseiju are the other answers.
 - **Protection (6):** Heroic Intervention, Akroma's Will, Restoration Angel, Sunpearl Kirin, Sphere of Safety, Privileged Position.
-  - Dragonlord Dromoka (in "Value and bodies") does the job of the old counterspell answer: she cannot be countered herself and your opponents can't cast spells during your turn once she is out.
+  - Dragonlord Dromoka (in "Value and bodies") is the counterspell answer: she cannot be countered herself and your opponents can't cast spells during your turn once she is out.
   - Privileged Position is the one hexproof card (see "Protection" below).
 - **Land engine (1):** Icetill Explorer ({2}{G}{G}, 2/4): you may play an additional land each turn and play lands from your graveyard, and every land you control that enters mills a card. It replays Evolving Wilds and Fabled Passage from the graveyard, so each fetch is a second landfall for Avenger of Zendikar. The mill is random and can bin a loop piece or a finisher.
 
 ### How the deck wins
 
-One three-card loop with Emiel, a no-loop line with the finishers, and the fair game as the fall-back. Bracket 3 has no two-card combination, so Emiel with Village Bell-Ringer and Emiel with Dionus are out of the list and nothing below needs fewer than three cards. Commander Spellbook (refetched for this list) lists ten included combinations, all of three cards: Emiel, the Watcher or the Predator, and Parallel Lives, Doubling Season, Mondrak, Ojer Taq or Elspeth, Storm Slayer.
+One three-card loop with Emiel, a no-loop line with the finishers, and the fair game as the fall-back. Bracket 3 has no two-card combination, so nothing below needs fewer than three cards. Commander Spellbook lists ten included combinations, all of three cards: Emiel, the Watcher or the Predator, and Parallel Lives, Doubling Season, Mondrak, Ojer Taq or Elspeth, Storm Slayer.
 
 #### The loop: Emiel, Eyeless Watcher or Kozilek's Predator, and a doubler (or Elesh Norn)
 
@@ -108,7 +108,7 @@ One three-card loop with Emiel, a no-loop line with the finishers, and the fair 
    - Finale of Devastation for X of 10 or more: +X/+X and haste for every creature. It needs {G}{G}, which the line's colourless mana cannot pay.
    - Cathars' Crusade with Overwhelming Stampede.
 
-- ⚠️ **The mana is colourless.** It cannot pay Emiel's {G/W} or Craterhoof's {G}{G}{G}. It pays Finale of Devastation's {X}, Emiel's {3}, Karn's Bastion's {4} and Overwhelming Stampede's generic cost. (Genesis Hydra and Wildwood Scourge, which took {X} from the loop, left the list on 2026-12-20.)
+- ⚠️ **The mana is colourless.** It cannot pay Emiel's {G/W} or Craterhoof's {G}{G}{G}. It pays Finale of Devastation's {X}, Emiel's {3}, Karn's Bastion's {4} and Overwhelming Stampede's generic cost.
 - ⚠️ **Without a doubler the loop loses {1} each time and ends:** do not start it.
 - Inspiring Leader ({2}{W}) adds +2/+2 to every token while Sisay is out: with infinite tokens it makes each of them huge, but a token that just entered is summoning sick, so it feeds Craterhoof and Finale rather than replacing them.
 - Elven Chorus is not a loop piece in this list. Commander Spellbook's four-card line (Emiel, Elven Chorus, a creature that makes two or more tokens when it enters, and a haste source) needs haste that keeps reaching the new tokens each time, a static effect, and the deck has none: Craterhoof Behemoth has haste itself but gives the other creatures only trample and +X/+X, and Finale of Devastation's haste reaches only the creatures on the battlefield as it resolves (see "Bracket and Rule 0").
@@ -140,7 +140,7 @@ One three-card loop with Emiel, a no-loop line with the finishers, and the fair 
 
 ### What to tutor for
 
-- ⚠️ **Every tutor except Sisay finds a creature.** No enchantment tutor is left (Enlightened Tutor left), so Doubling Season, Parallel Lives and Cathars' Crusade are drawn, not found. Sisay finds legendary cards of any type, so the planeswalker doublers and the Backgrounds are hers. Elesh Norn is a creature and legendary: every tutor but Natural Order (green creatures only; she is white) finds her too.
+- ⚠️ **Every tutor except Sisay finds a creature.** The list has no enchantment tutor, so Doubling Season, Parallel Lives and Cathars' Crusade are drawn, not found. Sisay finds legendary cards of any type, so the planeswalker doublers and the Backgrounds are hers. Elesh Norn is a creature and legendary: every tutor but Natural Order (green creatures only; she is white) finds her too.
 - **What the creature tutors are for.** Sisay finds Emiel and a legendary doubler; the creature tutors find the third piece, Eyeless Watcher or Kozilek's Predator: Worldly Tutor, Eladamri's Call or Chord of Calling with Emiel and a doubler out is the loop.
 - **Worldly Tutor** (any creature, to the top of the library): Kozilek's Predator or Eyeless Watcher once Emiel and a doubler are out; Craterhoof Behemoth to finish; Eternal Witness to get a doubler, Emiel or Natural Order back, or Reclamation Sage against a hate artifact or enchantment.
 - **Natural Order** (sacrifice a green creature; a green creature onto the battlefield): Kozilek's Predator, Elvish Archdruid, Seedborn Muse, Selvala, Dragonlord Dromoka (green and white, so a green creature card) or Craterhoof Behemoth on a wide board.
@@ -156,7 +156,7 @@ One three-card loop with Emiel, a no-loop line with the finishers, and the fair 
 
 - **Enchantments** (Doubling Season, Parallel Lives, Cathars' Crusade, Awakening Zone, Elven Chorus, Privileged Position, Master Chef, Inspiring Leader) die to Boseiju-style effects, Austere Command and Nevinyrral's Disk. Heroic Intervention covers them; Privileged Position gives the others hexproof, so a targeted Disenchant cannot pick them (it can pick Privileged Position itself); Akroma's Will covers creatures only.
 - **Destroy or damage sweeper:** Heroic Intervention or Akroma's Will (both modes while Sisay is out).
-- ⚠️ **Exile, -X/-X or bounce sweeper** (Toxic Deluge, Farewell, an overloaded Cyclonic Rift): nothing in the list answers it since Clever Concealment left on 2026-12-20. Sacrifice the Eldrazi Scions and Spawn for {C} in response (that mana does not last), and against a table that plays such a sweeper hold part of the board back (Eternal Witness returns the engine that died).
+- ⚠️ **Exile, -X/-X or bounce sweeper** (Toxic Deluge, Farewell, an overloaded Cyclonic Rift): nothing in the list answers it. Sacrifice the Eldrazi Scions and Spawn for {C} in response (that mana does not last), and against a table that plays such a sweeper hold part of the board back (Eternal Witness returns the engine that died).
 - **Targeted removal on Sisay, Emiel or a loop piece:** Privileged Position already out (hexproof for the others, no response needed), Heroic Intervention, Restoration Angel and Sunpearl Kirin, or Emiel's own {3} blink for any creature but himself (Sisay included, at the cost of that turn's search).
 
 ### Interaction on opponents' turns
@@ -228,7 +228,7 @@ Keep {W} up from turn 3 (Path to Exile) and {1}{G} once Sisay is out (Heroic Int
 - **Tapped lands:** Path of Ancestry always; Sunpetal Grove and Castle Ardenvale unless you control the right land; Fabled Passage and Evolving Wilds (the fetched land is tapped); Canopy Vista unless you control two or more basic lands (the deck runs 23).
 - **Exotic Orchard** makes only colours an opponent's land could make, possibly none.
 - **Three Tree City** (legendary land, so Sisay finds it): as it enters, choose a creature type; it taps for {C}, and {2}, {T}: choose a colour and add that much mana for each creature you control of the chosen type. Name Elf: the deck has ten Elves, and the mana is one colour of your choice, so with three or more Elves out it makes {W}{W} for Emiel or Mondrak (it nets the number of Elves less 2).
-- **Late-game lands:** Castle Ardenvale ({2}{W}{W}, {T}: a 1/1 Human) and Karn's Bastion ({4}, {T}: proliferate, one more of each kind of counter already there: the +1/+1 counters from Master Chef, Cathars' Crusade and Avenger of Zendikar, and both Elspeths' loyalty; Doubling Season and Conclave Mentor add to it). Unlike Gavony Township, which it replaced on 2026-12-21, it does nothing for a creature with no counter yet.
+- **Late-game lands:** Castle Ardenvale ({2}{W}{W}, {T}: a 1/1 Human) and Karn's Bastion ({4}, {T}: proliferate, one more of each kind of counter already there: the +1/+1 counters from Master Chef, Cathars' Crusade and Avenger of Zendikar, and both Elspeths' loyalty; Doubling Season and Conclave Mentor add to it). It does nothing for a creature with no counter yet.
 - **Witch Enchanter // Witch-Blessed Meadow** is the 35th land slot: a land that taps for {W} and enters tapped unless you pay 3 life, or a creature ({3}{W}, 2/2) that destroys an opponent's artifact or enchantment as it enters and counts for Emiel's counter and Cathars' Crusade.
 
 ---
@@ -237,9 +237,9 @@ Keep {W} up from turn 3 (Path to Exile) and {1}{G} once Sisay is out (Heroic Int
 
 Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to three Game Changers, none from Permanent Fast Mana, no two-card combos). Tell the table before the game:
 
-- **Game Changers:** three, Natural Order, Seedborn Muse and Worldly Tutor; none is Permanent Fast Mana. (Aura Shards, Enlightened Tutor and Teferi's Protection left the list for the cap.)
+- **Game Changers:** three, Natural Order, Seedborn Muse and Worldly Tutor; none is Permanent Fast Mana.
 - **Tutors:** Captain Sisay is a repeatable legendary-only tutor on a creature; six more tutors and Birthing Pod find creatures.
-- **No two-card combo.** Commander Spellbook (refetched for this list, the file `code/data/spellbook/captain_sisay.json` is stamped 2026-12-21, UTC) lists ten included combos, each of three cards: Emiel plus Eyeless Watcher or Kozilek's Predator plus Parallel Lives, Doubling Season, Mondrak, Ojer Taq or Elspeth, Storm Slayer, making infinite colourless mana and creature tokens. Elesh Norn is a sixth doubler the same way (the cards' text; Spellbook does not list her). The two-card combos of the earlier list (Emiel with Village Bell-Ringer, Emiel with Dionus) left with those cards.
+- **No two-card combo.** Commander Spellbook (`code/data/spellbook/captain_sisay.json`) lists ten included combos, each of three cards: Emiel plus Eyeless Watcher or Kozilek's Predator plus Parallel Lives, Doubling Season, Mondrak, Ojer Taq or Elspeth, Storm Slayer, making infinite colourless mana and creature tokens. Elesh Norn is a sixth doubler the same way (the cards' text; Spellbook does not list her).
 - **Elven Chorus: a four-card combination this list cannot assemble.** Commander Spellbook lists Emiel, Elven Chorus, a creature that makes two or more tokens when it enters (Eyeless Watcher, Kozilek's Predator, Avenger of Zendikar) and a haste source as infinite mana of any colour. The haste must reach each new token, which needs a static haste effect; the deck has none (Craterhoof Behemoth gives the others trample and +X/+X, not haste; Finale of Devastation's haste reaches only the creatures there as it resolves). It is not a two-card combination in any case.
 - **How it wins:** with Craterhoof Behemoth, Finale of Devastation or Overwhelming Stampede, after the loop or on a wide board.
 - **Sweepers:** Ultima is the only one, cast only when behind or with protection.

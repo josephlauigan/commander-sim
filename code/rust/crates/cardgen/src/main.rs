@@ -9,7 +9,8 @@ const USAGE: &str = "usage:
                                                 how faithfully the cards are modeled; what is left to port;
                                                 --paths: each card's paths into the sim and its doubles
   cardgen validate                              check every pool deck and each of your decks, under its own format
-                                                (size, singleton, colours, bans, Game Changers)
+                                                (size, singleton, colours, bans, Game Changers), and that no guide in
+                                                decklists/JD/ holds change history (dates, swaps, former cards)
   cardgen deck KEY LIST|- [--dry-run] [--log TEXT] [--offline]
                                                 replace a deck's list (KEY: your deck key, a pool deck key, or a path)
   cardgen bulk-sync [--from-file PATH [--updated-at STAMP]] [--data-dir DIR] [--min-count N]
@@ -248,9 +249,21 @@ fn validate(project: &Project, _args: &[String]) -> Result<(), String> {
             println!("      - {p}");
         }
     }
+    let guides = cardgen::guides::check(project)?;
+    for (path, probs) in &guides {
+        println!("ERR guide {path}");
+        for p in probs {
+            println!("      - {p}");
+        }
+    }
     let n = report.len();
     if bad > 0 {
         println!("\n{} of {n} decks passed", n - bad);
+    }
+    if !guides.is_empty() {
+        println!("\n{} deck guide(s) hold change history", guides.len());
+    }
+    if bad > 0 || !guides.is_empty() {
         std::process::exit(1);
     }
     println!("\nall decks passed");
