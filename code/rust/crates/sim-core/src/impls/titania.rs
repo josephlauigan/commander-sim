@@ -469,8 +469,7 @@ fn altisaur_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
 // ================================================================== Arachnogenesis
 /// Combat damage by a non-Spider creature is prevented this turn (read by `cardcode::damage_prevented`)
 pub fn spider_fog(g: &Game, m: PermId) -> bool {
-    g.fog_spiders == Some(g.turn_stamp())
-        && !(g.perm(m).ttypes.contains(&"spider") || g.perm(m).cd.is_some_and(|c| g.db.get(c).has_subtype("spider")))
+    g.fog_spiders == Some(g.turn_stamp()) && !crate::engine::chars::has_subtype(g, m, "spider")
 }
 
 /// Arachnogenesis, {2}{G}: X 1/2 green Spider creature tokens with reach, X the creatures attacking you; prevent all

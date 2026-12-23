@@ -433,8 +433,13 @@ pub fn players_from(g: &Game, p: PlayerId, w: Option<&str>, ctx: &DslCtx, cols: 
                     && !g.player(q).ring_prot; // protection from everything (Teferi's Protection, The One Ring)
                 return if legal { vec![q] } else { vec![] };
             }
-            let ok: Vec<PlayerId> =
-                opps.into_iter().filter(|&q| !crate::engine::values::player_hexproof_from(g, q, cols)).collect();
+            let ok: Vec<PlayerId> = opps
+                .into_iter()
+                .filter(|&q| {
+                    !crate::engine::values::player_hexproof_from(g, q, cols)
+                        && crate::engine::choice::player_legal(g, p, q, &|_, _| true)
+                })
+                .collect();
             max_by(&ok, |q| threat(g, p, q)).into_iter().collect() // Shalai, Voice of Plenty
         }
         "target_controller" => ctx.target_owner.filter(|&t| g.player(t).alive).into_iter().collect(),
@@ -666,7 +671,8 @@ fn mill_target(g: &Game, p: PlayerId, k: i32, cols: Colors) -> Option<PlayerId> 
     if gy_payoff(g, p) && g.player(p).library.len() as i32 > k + 5 {
         return Some(p);
     }
-    let opps: Vec<PlayerId> = g.opps(p).filter(|&q| !crate::engine::values::player_hexproof_from(g, q, cols)).collect();
+    let mut opps = crate::engine::choice::target_opps(g, p);
+    opps.retain(|&q| !crate::engine::values::player_hexproof_from(g, q, cols));
     if let Some(q) =
         min_by(&opps, |q| g.player(q).library.len() as f64).filter(|&q| g.player(q).library.len() as i32 <= k)
     {
@@ -788,13 +794,15 @@ fn run(
                         })
                         .collect();
                     let best = max_by(&tg, |m| pval(g, m));
-                    let lethal: Vec<PlayerId> = opps.iter().copied().filter(|&q| g.player(q).life <= eff).collect();
+                    let mut faces = crate::engine::choice::target_opps(g, p);
+                    faces.retain(|&q| !crate::engine::values::player_hexproof_from(g, q, cols));
+                    let lethal: Vec<PlayerId> = faces.iter().copied().filter(|&q| g.player(q).life <= eff).collect();
                     if let Some(&q) = lethal.first() {
                         dealt = crate::engine::life::lose_life_dealt(g, q, dmg, Some(p), kind, None)?;
                     } else if let Some(b) = best.filter(|&b| pval(g, b) >= 3.0) {
                         snapshot(g, b, ctx);
                         dealt = crate::engine::life::removal_damage(g, p, by.map(|x| x.0), b, dmg, spell)?;
-                    } else if let Some(q) = min_by(&opps, |q| g.player(q).life as f64) {
+                    } else if let Some(q) = min_by(&faces, |q| g.player(q).life as f64) {
                         dealt = crate::engine::life::lose_life_dealt(g, q, dmg, Some(p), kind, None)?;
                     }
                 }
@@ -975,6 +983,13 @@ fn run(
         }
         "lose_life" => {
             let k = n(g, ctx);
+            // Starscape Cleric, South Wind Avatar: drains of the life-gain loop, run by its one mechanism
+            if spell.is_none()
+                && e.who.as_deref() == Some("each_opponent")
+                && src.is_some_and(|m| crate::impls::t4::is_drainer(g, m))
+            {
+                return crate::impls::t4::drain_each(g, p, k);
+            }
             // practice mode: "target player loses N life" (Falkenrath Noble's trigger) is the person's pick, themselves
             // included; a player named as a spell or ability was cast or activated (`ctx.face`) is already chosen
             let who = if e.who.as_deref() == Some("target_player") && crate::human::is_human(g, p) {
@@ -2959,7 +2974,8 @@ pub fn equip_options(g: &Game, p: PlayerId) -> Vec<crate::hooks::Opt> {
         } else {
             crate::ai::plan_data::equip_extra(g, p, &d.name).or_else(|| manual_equip(g, p, &d.tags))
         };
-        if (!d.has_dsl() && extra.is_none()) || d.tags.str(Tag::Prot) == Some("boots") {
+        // (Boots and Skullclamp are equipped by their own code: ai/pool.rs)
+        if (!d.has_dsl() && extra.is_none()) || d.tags.str(Tag::Prot) == Some("boots") || d.tags.has(Tag::Clamp) {
             continue;
         }
         let Some(n) = d

@@ -115984,25 +115984,7 @@
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "activated",
-     "cost": {
-      "mana": "2"
-     },
-     "effects": [
-      {
-       "do": "damage",
-       "n": 1,
-       "to": {
-        "sel": "any_target"
-       }
-      }
-     ],
-     "sorcery": false,
-     "once": false
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [],
    "subtypes": [],
@@ -116010,10 +115992,8 @@
    "ward": 0,
    "identity": "",
    "game_changer": false,
-   "source": "scryfall+dsl",
-   "unparsed": [
-    "{2}: ~ deals 1 damage to any target. Destroy ~ at the beginning of the next end step. Activate only if you've controlled ~ continuously since the beginning of your most recent turn.   [partly: destroy ~ at the beginning of the next end step]"
-   ],
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 4,
     "land": false,
@@ -127325,9 +127305,23 @@
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
-   "dsl": null,
+   "dsl": [
+    {
+     "type": "static",
+     "static": "equip_cost",
+     "mana": 1
+    },
+    {
+     "type": "static",
+     "static": "equip_bonus",
+     "pow": 1,
+     "tgh": -1
+    }
+   ],
    "start_loyalty": null,
-   "kws": [],
+   "kws": [
+    "equip"
+   ],
    "subtypes": [
     "equipment"
    ],
@@ -127335,7 +127329,7 @@
    "ward": 0,
    "identity": "",
    "game_changer": false,
-   "source": "manual",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 1,

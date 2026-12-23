@@ -52,7 +52,7 @@ fn is_saga(g: &Game, c: CardId) -> bool {
 
 /// the opponent the AI feels least threatened by (lowest life): who it shares symmetric draws with
 fn weakest_opp(g: &Game, p: PlayerId) -> Option<PlayerId> {
-    let qs: Vec<PlayerId> = g.opps(p).collect();
+    let qs: Vec<PlayerId> = crate::engine::choice::target_opps(g, p).into_iter().collect();
     qs.into_iter().min_by_key(|&q| g.player(q).life)
 }
 

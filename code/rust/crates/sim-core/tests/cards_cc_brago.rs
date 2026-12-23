@@ -50,7 +50,7 @@ fn the_flicker_loop_pays_for_agent_of_treachery_from_hand() {
     assert!(ready(&g, FLICKER));
     assert!(offered(&mut g, FLICKER), "five lands are enough to go for it");
     go(&mut g, FLICKER);
-    assert_eq!(g.winner, Some(P0));
+    assert_eq!(g.winner, None, "stealing permanents does not eliminate their controllers");
     assert!(on_bf(&g, P0, "Agent of Treachery").is_some(), "the Agent was cast");
 }
 
@@ -80,7 +80,7 @@ fn the_flicker_loop_digs_for_agent_with_a_drawer() {
     perm(&mut g, P0, "Mulldrifter");
     assert!(ready(&g, FLICKER), "Mulldrifter blinked with the loop draws to the Agent");
     go(&mut g, FLICKER);
-    assert_eq!(g.winner, Some(P0));
+    assert_eq!(g.winner, None, "stealing permanents does not eliminate their controllers");
 }
 
 #[test]
@@ -111,7 +111,7 @@ fn kitten_archaeomancer_drake_and_cloudshift_win_with_agent() {
     assert!(ready(&g, KITTEN));
     assert!(offered(&mut g, KITTEN));
     go(&mut g, KITTEN);
-    assert_eq!(g.winner, Some(P0));
+    assert_eq!(g.winner, None, "stealing permanents does not eliminate their controllers");
 }
 
 #[test]
@@ -162,5 +162,5 @@ fn kitten_line_casts_agent_from_hand_with_the_loops_mana() {
     hand(&mut g, P0, &["Momentary Blink", "Agent of Treachery"]);
     assert!(ready(&g, KITTEN));
     go(&mut g, KITTEN);
-    assert_eq!(g.winner, Some(P0));
+    assert_eq!(g.winner, None, "stealing permanents does not eliminate their controllers");
 }

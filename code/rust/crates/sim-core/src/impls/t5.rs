@@ -851,7 +851,7 @@ fn copy_ench(g: &mut Game, _p: PlayerId, _c: CardId) -> Option<CopyOf> {
 
 /// +1: mill two (the opponent with the most cards), draw
 fn jace_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let opps = crate::engine::choice::target_opps(g, p);
     let q = if opps.is_empty() { p } else { max_by(&opps, |q| g.player(q).library.len() as f64).unwrap() };
     mill(g, q, 2)?;
     draw(g, p, 1, false)

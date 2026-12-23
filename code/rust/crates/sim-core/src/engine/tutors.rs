@@ -296,7 +296,8 @@ pub fn pile_tutor(g: &mut Game, p: PlayerId, n: usize, keep: usize) -> Res {
         return Ok(());
     }
     let opps: Vec<PlayerId> = g.opps(p).collect();
-    let mut opp = max_by(&opps, |q| threat(g, p, q));
+    let mut opp = max_by(&crate::engine::choice::target_opps(g, p), |q| threat(g, p, q))
+        .or_else(|| max_by(&opps, |q| threat(g, p, q)));
     if opps.len() > 1 && crate::human::is_human(g, p) {
         // "target opponent": with several, the person picks who splits the pile. One opponent who can be targeted is
         // forced, however many are alive

@@ -511,6 +511,7 @@ pub fn aura_fall(g: &mut Game, m: PermId) -> Res {
         if a == m {
             crate::impls::bulk_blue::kasmina_detach(g, a); // Kasmina's Transmutation leaves: the creature is itself again
             crate::impls::garland_cards::coerce_detach(g, a); // Coerced to Kill leaves: control goes back
+            crate::impls::rules::transform_detach(g, a); // Kenrith's Transformation ... leaves: itself again
             if let Some(i) = g.auras.iter().position(|&x| x == a) {
                 g.auras.remove(i);
             }
@@ -900,7 +901,7 @@ fn hero_of_iroas(g: &Game, src: Src, caster: PlayerId, c: CardId) -> i32 {
 type SacFx = fn(&mut Game, PlayerId, PermId, PermId) -> Res;
 
 fn bombard(g: &mut Game, p: PlayerId, _src: PermId, _m: PermId) -> Res {
-    let os = opps(g, p);
+    let os = crate::engine::choice::target_opps(g, p);
     if os.is_empty() {
         return Ok(());
     }
@@ -1252,7 +1253,7 @@ pub fn sac_before_wipe(g: &mut Game, q: PlayerId, victims: &[PermId]) -> Res<usi
 /// What a sacrifice of one of q's doomed Tombspawn costs q while an opponent still holds doomed tokens: q's edicts (Grave
 /// Pact) would resolve now and take those, where the simultaneous end-step destroy leaves the opponents their real
 /// creatures. For each edict of q and each opponent holding a doomed token, 0.5 + 0.8 times the value of that opponent's
-/// cheapest nontoken creature (0 when it has none). Shared by `sac_doomed` and the Skullclamp option.
+/// cheapest nontoken creature (0 when it has none). Read by `sac_doomed`.
 pub fn edict_penalty(g: &Game, q: PlayerId) -> f64 {
     let edicts =
         g.player(q).perms.iter().filter(|&&x| g.perm(x).cd.is_some() && EDICTS.contains(&card_name(g, x))).count();
@@ -3672,8 +3673,8 @@ fn abolisher(g: &Game, src: Src, caster: PlayerId, _c: CardId, _zone: Sym) -> bo
     caster == owner(g, src) || g.active != Some(owner(g, src))
 }
 
-/// Lavinia, Azorius Renegade (Approximate): opponents can't cast noncreature spells above their land count; free
-/// spells (Force of Will) are off
+/// Lavinia, Azorius Renegade: opponents can't cast noncreature spells above their land count. (A spell cast for no
+/// mana is countered, `lavinia_counter`; the AI also never casts a free spell it can't pay for.)
 fn lavinia(g: &Game, src: Src, caster: PlayerId, c: CardId, _zone: Sym) -> bool {
     let d = g.db.get(c);
     if caster == owner(g, src) || d.creature {

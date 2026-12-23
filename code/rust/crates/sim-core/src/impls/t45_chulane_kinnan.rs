@@ -62,7 +62,8 @@ use crate::engine::zones::{bounce, exile_perm, max_by, min_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::impls::combos::{Combo, Ready};
+use crate::impls::combos::{Combo, Ready, Supply, mana_sink};
+use crate::impls::line_check::{self as check, Takes};
 use crate::impls::partials::{at_once, eot_kw};
 use crate::state::{DataKey, Game, Val};
 use crate::sym::Sym;
@@ -87,16 +88,13 @@ const PEMMIN: &str = "Pemmin's Aura";
 const TENDER: &str = "Bloom Tender";
 const CUB: &str = "Badgermole Cub";
 const BALLISTA: &str = "Walking Ballista";
-const THRASIOS: &str = "Thrasios, Triton Hero";
 
 // ------------------------------------------------------------------ helpers
 fn owner(g: &Game, src: PermId) -> PlayerId {
     g.perm(src).owner
 }
 
-fn live(g: &Game, m: PermId) -> bool {
-    g.perm(m).on_bf && !g.perm(m).phased
-}
+use super::line_check::live;
 
 fn pname(g: &Game, p: PlayerId) -> Sym {
     g.player(p).name
@@ -111,9 +109,7 @@ fn named(g: &Game, m: PermId, name: &str) -> bool {
 }
 
 /// p's live permanent of this name
-fn mine(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| live(g, m) && named(g, m, name))
-}
+use super::line_check::bf as mine;
 
 fn held(g: &Game, p: PlayerId, name: &str) -> Option<CardId> {
     g.player(p).hand.iter().copied().find(|&c| cname(g, c) == name)
@@ -592,7 +588,10 @@ pub fn explore_vastlands(g: &mut Game, p: PlayerId) -> Res {
 // ================================================================== combos
 /// p's untapped creature mana (summoning sickness and Enduring Vitality's grant as the engine counts them)
 fn creature_units(g: &Game, p: PlayerId) -> Vec<Unit> {
-    mana_units(g, p, false).into_iter().filter(|w| matches!(w.src, Source::Perm(m) if g.is_creature(m))).collect()
+    mana_units(g, p, false)
+        .into_iter()
+        .filter(|w| matches!(w.src, Source::Perm(m) if g.is_creature(m) && check::mana_works(g, p, m)))
+        .collect()
 }
 
 /// p's creatures can pay this cost again and again (they untap each time, Intruder Alarm)
@@ -606,7 +605,12 @@ fn alarm_ready(g: &Game, p: PlayerId) -> Ready {
     let Some(ch) = mine(g, p, CHULANE) else { return (false, vec![], vec![]) };
     let Some(b) = [DRAKE, LION].iter().find_map(|n| held(g, p, n)) else { return (false, vec![], vec![]) };
     let (gn, pips) = cost_of(g, p, b);
-    if !creatures_pay(g, p, gn, &pips) || !castable(g, p, b, "hand") {
+    // the bounce and the untap are enters triggers, and each round casts the bouncer again
+    if !creatures_pay(g, p, gn, &pips)
+        || !check::recasts(g, p, b, "hand")
+        || !check::enters_work(g, p, true)
+        || alarm_takes(g, p).is_empty()
+    {
         return (false, vec![], vec![]);
     }
     if let Some(a) = mine(g, p, ALARM) {
@@ -616,6 +620,18 @@ fn alarm_ready(g: &Game, p: PlayerId) -> Ready {
         Some(a) if castable(g, p, a, "hand") => (true, vec![ch], vec![a, b]),
         _ => (false, vec![], vec![]),
     }
+}
+
+/// the Alarm loop's finish: each round casts the bouncer again and untaps the creatures
+fn alarm_takes(g: &Game, p: PlayerId) -> Takes {
+    let Some(b) = [DRAKE, LION].iter().find_map(|n| held(g, p, n)) else { return Takes::none() };
+    let (gn, pips) = cost_of(g, p, b);
+    super::combos::draw_finish(g, p, Some((gn, &pips)))
+}
+
+/// the Curio loop's finish: free casts only
+fn curio_takes(g: &Game, p: PlayerId) -> Takes {
+    super::combos::draw_finish(g, p, None)
 }
 
 /// a creature card of mana value 3 or less (Aluren casts it free), not a commander
@@ -634,28 +650,26 @@ fn curio_ready(g: &Game, p: PlayerId) -> Ready {
         let x = g.perm(m);
         !x.token && !x.is_cmd && x.cd.is_some_and(|c| cheap_creature(g, p, c))
     });
-    let Some(c) = g.player(p).hand.iter().copied().find(|&c| cheap_creature(g, p, c) && castable(g, p, c, "hand"))
+    // each round casts both creatures again, free, and Curio's return is a trigger of a creature entering
+    let Some(c) =
+        g.player(p).hand.iter().copied().find(|&c| {
+            cheap_creature(g, p, c) && check::recasts(g, p, c, "hand") && check::free_cast_ok(g, p, c, "hand")
+        })
     else {
         return (false, vec![], vec![]);
     };
-    if !on {
+    if !on || !check::enters_work(g, p, true) || curio_takes(g, p).is_empty() {
         return (false, vec![], vec![]);
     }
     (true, vec![a, cu, ch], vec![c])
 }
 
-/// unbounded mana wins: Walking Ballista (on the battlefield, or in hand and allowed to be cast: Rule of Law with a spell
-/// already cast, or another lock, stops the cast; `cast_allowed`, not `castable`, because the loop's mana casts it for
-/// X >= 1 with coloured mana, which a Chalice of the Void on 0, a Vexing Bauble or a Void Mirror does not counter), or
-/// Thrasios drawing the deck to it
-fn mana_outlet(g: &Game, p: PlayerId) -> bool {
-    if mine(g, p, BALLISTA).is_some()
-        || held(g, p, BALLISTA).is_some_and(|b| crate::engine::cast::cast_allowed(g, p, b, "hand"))
-    {
-        return true;
-    }
-    let lib = g.player(p).library.iter().any(|&c| cname(g, c) == BALLISTA);
-    lib && mine(g, p, THRASIOS).is_some()
+/// whom unbounded mana takes out (`combos::mana_sink`, Thrasios drawing the deck to the Ballista included), after the
+/// line's own casts; `unlimited`: the colours the loop makes without limit
+fn mana_outlet(g: &Game, p: PlayerId, unlimited: &str, casts: &[CardId]) -> Takes {
+    let line: Vec<(CardId, &'static str)> = casts.iter().map(|&c| (c, "hand")).collect();
+    let supply = Supply { unlimited: Colors::from_letters(unlimited), thrasios: true, ..Supply::default() };
+    mana_sink(g, p, &supply, &line)
 }
 
 /// the untapping Aura: on the battlefield (keys), or castable from hand (casts)
@@ -675,42 +689,77 @@ fn blue_creature(g: &Game, p: PlayerId, not: Option<PermId>) -> Option<PermId> {
     })
 }
 
+/// (key permanents, cards to cast, whom it takes out) of a line with the untapping Aura
+type AuraPlan = Option<(Vec<PermId>, Vec<CardId>, Takes)>;
+
+/// the Aura on a creature that taps for mana: the untap is the Aura's activated ability, the tap the creature's mana
+/// ability; then the mana's sink
+fn aura_plan(g: &Game, p: PlayerId, creatures: &[PermId], unlimited: &str) -> AuraPlan {
+    let (mut keys, casts) = aura_piece(g, p)?;
+    if !keys.iter().all(|&a| check::works(g, p, a)) || !creatures.iter().all(|&m| check::mana_works(g, p, m)) {
+        return None;
+    }
+    let takes = mana_outlet(g, p, unlimited, &casts);
+    keys.extend(creatures);
+    (!takes.is_empty()).then_some((keys, casts, takes))
+}
+
 /// Freed from the Real / Pemmin's Aura on Bloom Tender: with the blue Aura out it taps for {G}{U}, the Aura untaps it
 /// for {U}
-fn tender_ready(g: &Game, p: PlayerId) -> Ready {
-    let Some(t) = mine(g, p, TENDER).filter(|&t| !g.perm(t).sick || crate::dsl::has_kw(g, t, "haste")) else {
-        return (false, vec![], vec![]);
-    };
-    let Some((mut keys, casts)) = aura_piece(g, p) else { return (false, vec![], vec![]) };
-    if !mana_outlet(g, p) {
-        return (false, vec![], vec![]);
-    }
-    keys.push(t);
-    (true, keys, casts)
+fn tender_plan(g: &Game, p: PlayerId) -> AuraPlan {
+    let t = mine(g, p, TENDER).filter(|&t| !g.perm(t).sick || crate::dsl::has_kw(g, t, "haste"))?;
+    aura_plan(g, p, &[t], "GU")
 }
 
 /// Nyxbloom Ancient + the Aura on a creature that taps for {U}: three {U} a tap, {U} to untap
-fn nyx_ready(g: &Game, p: PlayerId) -> Ready {
-    let Some(n) = mine(g, p, NYX) else { return (false, vec![], vec![]) };
-    let Some(d) = blue_creature(g, p, None) else { return (false, vec![], vec![]) };
-    let Some((mut keys, casts)) = aura_piece(g, p) else { return (false, vec![], vec![]) };
-    if !mana_outlet(g, p) {
-        return (false, vec![], vec![]);
-    }
-    keys.extend([n, d]);
-    (true, keys, casts)
+fn nyx_plan(g: &Game, p: PlayerId) -> AuraPlan {
+    let n = mine(g, p, NYX)?;
+    let d = blue_creature(g, p, None)?;
+    // (Nyxbloom's own tripling is no ability to stop)
+    let mut plan = aura_plan(g, p, &[d], "U")?;
+    plan.0.push(n);
+    Some(plan)
 }
 
 /// Badgermole Cub + the Aura on a creature that taps for {U}: {U} and the Cub's {G} a tap, {U} to untap
+fn cub_plan(g: &Game, p: PlayerId) -> AuraPlan {
+    let c = mine(g, p, CUB)?;
+    let d = blue_creature(g, p, None)?;
+    let mut plan = aura_plan(g, p, &[d], "GU")?;
+    plan.0.push(c);
+    Some(plan)
+}
+
+fn ready_of(plan: AuraPlan) -> Ready {
+    plan.map_or((false, vec![], vec![]), |(keys, casts, _)| (true, keys, casts))
+}
+
+fn takes_of(plan: AuraPlan) -> Takes {
+    plan.map_or_else(Takes::none, |x| x.2)
+}
+
+fn tender_ready(g: &Game, p: PlayerId) -> Ready {
+    ready_of(tender_plan(g, p))
+}
+
+fn tender_takes(g: &Game, p: PlayerId) -> Takes {
+    takes_of(tender_plan(g, p))
+}
+
+fn nyx_ready(g: &Game, p: PlayerId) -> Ready {
+    ready_of(nyx_plan(g, p))
+}
+
+fn nyx_takes(g: &Game, p: PlayerId) -> Takes {
+    takes_of(nyx_plan(g, p))
+}
+
 fn cub_ready(g: &Game, p: PlayerId) -> Ready {
-    let Some(c) = mine(g, p, CUB) else { return (false, vec![], vec![]) };
-    let Some(d) = blue_creature(g, p, None) else { return (false, vec![], vec![]) };
-    let Some((mut keys, casts)) = aura_piece(g, p) else { return (false, vec![], vec![]) };
-    if !mana_outlet(g, p) {
-        return (false, vec![], vec![]);
-    }
-    keys.extend([c, d]);
-    (true, keys, casts)
+    ready_of(cub_plan(g, p))
+}
+
+fn cub_takes(g: &Game, p: PlayerId) -> Takes {
+    takes_of(cub_plan(g, p))
 }
 
 pub static COMBOS: [Combo; 5] = [
@@ -722,6 +771,7 @@ pub static COMBOS: [Combo; 5] = [
         finish: None,
         xcost: &[],
         steps: &[],
+        takes: Some(alarm_takes),
     },
     Combo {
         name: "Aluren + Cloudstone Curio + Chulane + two cheap creatures",
@@ -731,6 +781,7 @@ pub static COMBOS: [Combo; 5] = [
         finish: None,
         xcost: &[],
         steps: &[],
+        takes: Some(curio_takes),
     },
     Combo {
         name: "Freed from the Real / Pemmin's Aura + Bloom Tender",
@@ -742,6 +793,7 @@ pub static COMBOS: [Combo; 5] = [
         // mana pays for it, as `combos::mana_sink` models every other unbounded-mana line
         xcost: &[(BALLISTA, 2)],
         steps: &[],
+        takes: Some(tender_takes),
     },
     Combo {
         name: "Freed from the Real / Pemmin's Aura + Nyxbloom Ancient + a blue mana creature",
@@ -753,6 +805,7 @@ pub static COMBOS: [Combo; 5] = [
         // mana pays for it, as `combos::mana_sink` models every other unbounded-mana line
         xcost: &[(BALLISTA, 2)],
         steps: &[],
+        takes: Some(nyx_takes),
     },
     Combo {
         name: "Freed from the Real / Pemmin's Aura + Badgermole Cub + a blue mana creature",
@@ -764,6 +817,7 @@ pub static COMBOS: [Combo; 5] = [
         // mana pays for it, as `combos::mana_sink` models every other unbounded-mana line
         xcost: &[(BALLISTA, 2)],
         steps: &[],
+        takes: Some(cub_takes),
     },
 ];
 

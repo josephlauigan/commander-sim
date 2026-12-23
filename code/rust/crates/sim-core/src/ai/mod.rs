@@ -198,12 +198,40 @@ pub fn note_damage(g: &mut Game, p: PlayerId, src: Option<PlayerId>, n: i32) {
 
 /// ais.win: p wins, every opponent loses. A win through life or damage (a drain, burn or combat loop: through_life,
 /// the default for 'combo') is survived by an opponent whose life can't change (Teferi's Protection, cast now if
-/// they hold it); alternate wins (Thassa's Oracle, Revel in Riches, mill) are not.
+/// they hold it) or who can't lose. An alternate win ("you win the game") ignores life totals, and does not happen
+/// while an opponent says p can't win (Platinum Angel, Herald of Eternal Dawn, Angel's Grace).
 pub fn win(g: &mut Game, p: PlayerId, how: &'static str, through_life: Option<bool>) -> Res {
     let through_life = through_life.unwrap_or(how == "combo");
+    if !through_life && g.opps(p).any(|q| g.player(q).alive && cant_lose_now(g, q)) {
+        crate::glog!(g, "    {} can't win the game", g.player(p).name);
+        return Ok(());
+    }
+    let all = g.opps(p).collect();
+    win_over(
+        g,
+        p,
+        &if through_life {
+            crate::impls::line_check::Takes::life(all)
+        } else {
+            crate::impls::line_check::Takes::alt(all)
+        },
+        how,
+    )
+}
+
+fn cant_lose_now(g: &Game, q: PlayerId) -> bool {
+    crate::impls::t0_giada::cant_lose(g, q) || crate::impls::t6_stax::grace_active(g, q)
+}
+
+/// the opponents a line takes out (`takes`) lose; p wins when none is left
+pub fn win_over(g: &mut Game, p: PlayerId, takes: &crate::impls::line_check::Takes, how: &'static str) -> Res {
     let mut left = vec![];
     for q in g.opps(p).collect::<Vec<_>>() {
-        if through_life && crate::engine::zones::last_chance(g, q)? {
+        if !takes.who.contains(&q) || cant_lose_now(g, q) {
+            left.push(q);
+            continue;
+        }
+        if !takes.alt && !takes.alt_who.contains(&q) && crate::engine::zones::loop_window(g, q)? {
             crate::glog!(g, "    {} survives: its life total can't change", g.player(q).name);
             left.push(q);
             continue;

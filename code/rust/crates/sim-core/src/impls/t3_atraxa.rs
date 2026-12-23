@@ -140,7 +140,8 @@ fn engine_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
             .map(|&x| if etgh(g, x) <= 1 { pval(g, x) } else { 0.3 })
             .sum()
     };
-    let Some(q) = g.opps(o).max_by(|&a, &b| score(g, a).total_cmp(&score(g, b))) else { return Ok(()) };
+    let legal = crate::engine::choice::target_opps(g, o).into_iter();
+    let Some(q) = legal.max_by(|&a, &b| score(g, a).total_cmp(&score(g, b))) else { return Ok(()) };
     for x in g.player(q).perms.clone() {
         if live(g, x) && g.is_creature(x) {
             repl::put_plus(g, x, -1);

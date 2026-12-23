@@ -1654,8 +1654,18 @@ fn glimpse(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 }
 
 // ================================================================== Chatterfang
+/// p's Squirrels but Chatterfang itself, tokens first (the AI sacrifices from the front)
 pub fn squirrels(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| g.perm(m).token && g.perm(m).ttypes.contains(&"squirrel")).collect()
+    let mut all: Vec<PermId> = g.player(p).perms.clone();
+    all.retain(|&m| {
+        let x = g.perm(m);
+        !x.phased
+            && !x.name.starts_with("Chatterfang")
+            && g.is_creature(m)
+            && crate::engine::chars::has_subtype(g, m, "squirrel")
+    });
+    all.sort_by_key(|&m| !g.perm(m).token);
+    all
 }
 
 /// {B}, sacrifice X Squirrels: target creature gets +X/-X

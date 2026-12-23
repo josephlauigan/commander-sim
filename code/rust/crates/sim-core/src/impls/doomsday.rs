@@ -1770,7 +1770,13 @@ fn pile_ready(g: &Game, p: PlayerId) -> Ready {
     {
         return no;
     }
-    (plan_now(g, p).is_some(), vec![], vec![])
+    // Thassa's Oracle wins through its enters trigger
+    let wins = !pile_takes(g, p).is_empty() && crate::impls::line_check::enters_work(g, p, true);
+    (wins && plan_now(g, p).is_some(), vec![], vec![])
+}
+
+fn pile_takes(g: &Game, p: PlayerId) -> crate::impls::line_check::Takes {
+    crate::impls::line_check::outright(g, p)
 }
 
 fn play_pile(g: &mut Game, p: PlayerId) -> Res<bool> {
@@ -1796,6 +1802,7 @@ pub static COMBOS: [Combo; 1] = [Combo {
     ready: pile_ready,
     mana: (0, ""),
     finish: Some(finish),
+    takes: Some(pile_takes),
     xcost: &[],
     steps: &STEPS,
 }];

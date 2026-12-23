@@ -48,6 +48,7 @@ use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::combos::{Combo, Ready};
+use crate::impls::line_check::{self as check, Takes};
 use crate::state::{DataKey, Game, Step, Val};
 use crate::sym::Sym;
 
@@ -71,22 +72,18 @@ fn owner(g: &Game, m: PermId) -> PlayerId {
     g.perm(m).owner
 }
 
-fn live(g: &Game, m: PermId) -> bool {
-    g.perm(m).on_bf && !g.perm(m).phased
-}
+use super::line_check::live;
 
 fn named(g: &Game, m: PermId, name: &str) -> bool {
     card_name(g, m) == Some(name)
 }
 
 /// p's live permanent with this name
-fn mine(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| live(g, m) && named(g, m, name))
-}
+use super::line_check::bf as mine;
 
 /// n damage to an opponent of p: one it kills first, else the biggest threat ("target player")
 fn ping_player(g: &mut Game, p: PlayerId, n: i32) -> Res {
-    let os: Vec<PlayerId> = g.opps(p).collect();
+    let os = crate::engine::choice::target_opps(g, p);
     let q = match os.iter().copied().find(|&q| g.player(q).life <= n) {
         Some(q) => Some(q),
         None => max_by(&os, |q| threat(g, p, q)),
@@ -509,18 +506,29 @@ fn hasty_goblins(g: &Game, p: PlayerId) -> bool {
         .any(|n| on_bf(g, p, n).is_some())
 }
 
-/// unbounded Goblins (and mana) win: Goblin Bombardment, an enters payoff, a death payoff with an outlet out, or
-/// hasty Goblins before combat
-fn goblins_win(g: &Game, p: PlayerId) -> bool {
+/// whom unbounded Goblins (and mana) take out: Goblin Bombardment's pings, an enters payoff's damage, a death payoff's
+/// pings with an outlet out, or hasty Goblins attacking before combat
+fn goblin_takes(g: &Game, p: PlayerId) -> Takes {
     let any = |ns: &[&str]| ns.iter().any(|n| on_bf(g, p, n).is_some());
-    if any(&["Goblin Bombardment", "Impact Tremors", "Purphoros, God of the Forge", "General Kreat, the Boltbringer"]) {
-        return true;
+    let mut takes = Takes::none();
+    if on_bf(g, p, "Goblin Bombardment").is_some_and(|m| check::works(g, p, m)) {
+        takes = takes.and(check::pinged(g, p));
     }
-    let outlet = any(&[ALTAR, "Skirk Prospector", "Phyrexian Altar"]);
-    if outlet && any(&["Boggart Shenanigans", "Goblin Sharpshooter", "Pashalik Mons"]) {
-        return true;
+    if any(&["Impact Tremors", "Purphoros, God of the Forge", "General Kreat, the Boltbringer"])
+        && check::enters_work(g, p, true)
+    {
+        takes = takes.and(check::burned(g, p));
     }
-    hasty_goblins(g, p)
+    let outlet = [ALTAR, "Skirk Prospector", "Phyrexian Altar"]
+        .iter()
+        .any(|n| on_bf(g, p, n).is_some_and(|m| check::mana_works(g, p, m)));
+    if outlet && any(&["Boggart Shenanigans", "Goblin Sharpshooter", "Pashalik Mons"]) && check::deaths_work(g, p) {
+        takes = takes.and(check::pinged(g, p));
+    }
+    if hasty_goblins(g, p) {
+        takes = takes.and(check::attacked(g, p, true));
+    }
+    takes
 }
 
 /// Krenko (untapped, able to use {T}) with Umbral Mantle ({3}: untap) or Staff of Domination ({1} + {3}: untap him),
@@ -537,7 +545,18 @@ fn krenko_untap_ready(g: &Game, p: PlayerId) -> Ready {
     let Some(e) = on_bf(g, p, ALTAR).or_else(|| on_bf(g, p, ECHOES)) else { return no() };
     let gobs = crate::impls::t1::count_type(g, p, "goblin", false);
     let cost = if named(g, u, MANTLE) { 3 } else { 4 };
-    if (gobs < 3 && !can_pay(g, p, cost, "", false)) || !goblins_win(g, p) {
+    // Krenko's {T}, the untap (the Staff's ability, or the one the Mantle gives him, which needs the equip) and the mana:
+    // Ashnod's ability, or Mana Echoes' enters trigger
+    let untaps = if named(g, u, MANTLE) {
+        g.perm(u).attached == Some(k) || check::works(g, p, u)
+    } else {
+        check::works(g, p, u)
+    };
+    let mana = if named(g, e, ALTAR) { check::mana_works(g, p, e) } else { check::enters_work(g, p, true) };
+    if !check::works(g, p, k) || !untaps || !mana {
+        return no();
+    }
+    if (gobs < 3 && !can_pay(g, p, cost, "", false)) || goblin_takes(g, p).is_empty() {
         return no();
     }
     (true, vec![k, u, e], vec![])
@@ -550,6 +569,7 @@ pub static COMBOS: [Combo; 1] = [Combo {
     mana: (0, ""),
     finish: None,
     xcost: &[],
+    takes: Some(goblin_takes),
     steps: &[],
 }];
 

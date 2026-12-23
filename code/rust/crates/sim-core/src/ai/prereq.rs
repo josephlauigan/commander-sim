@@ -1,26 +1,25 @@
 //! What must be true, from public information, for a win to happen: asked by the counter importance of a spell
-//! (`pool::win_danger`, `combos::combo_imp_seen`). A spell that fails one keeps its ordinary value.
+//! (`pool::win_danger`, `combos::combo_imp_seen`). A spell that fails one keeps its ordinary value. The questions the
+//! combo lines ask too (who can lose, enters triggers, a permanent that works, a searcher's own search) are answered by
+//! `line_check`, so the rating agrees with whether the engine would run the line.
 
 use crate::engine::cast::{LIKELY_IMP, WIN_IMP, parse_cost};
-use crate::engine::hooks;
 use crate::engine::mana::can_pay;
-use crate::engine::repl;
-use crate::engine::values::{has, stopped};
+use crate::engine::values::has;
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::impls::line_check as check;
 use crate::state::{Game, StackKind, Step};
 use crate::tag::Tag;
 
 /// can p still win now? Not past a living opponent who can't lose (Platinum Angel, Herald of Eternal Dawn: "your
 /// opponents can't win") or whose Angel's Grace holds this turn
 pub(crate) fn may_win(g: &Game, p: PlayerId) -> bool {
-    g.opps(p).all(|q| {
-        !g.player(q).alive || !(crate::impls::t0_giada::cant_lose(g, q) || crate::impls::t6_stax::grace_active(g, q))
-    })
+    g.opps(p).all(|q| !g.player(q).alive || check::can_lose(g, q))
 }
 
 /// would an enters trigger of a creature of p's trigger (Elesh Norn, Mother of Machines; Hushbringer)?
 pub(crate) fn etb_fires(g: &Game, p: PlayerId) -> bool {
-    !(hooks::enter_blanked(g, p, None) || repl::hushed(g))
+    check::enters_work(g, p, true)
 }
 
 /// a permanent of p's named `name` that is there for a combo: not phased out and with its abilities
@@ -30,7 +29,7 @@ pub(crate) fn live_perm(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
         .iter()
         .chain(g.player(p).lands.iter())
         .copied()
-        .find(|&m| !g.perm(m).phased && !g.perm(m).neutered && g.perm(m).name == name)
+        .find(|&m| check::live(g, m) && g.perm(m).name == name)
 }
 
 /// is p's card `name` a spell on the stack that nothing has countered? (an ability is not the card it came from)
@@ -137,7 +136,7 @@ pub(crate) fn finale_has_creatures(g: &Game, p: PlayerId) -> bool {
 
 /// does an opponent of p control p's searches (Opposition Agent)?
 pub(crate) fn search_stolen(g: &Game, p: PlayerId) -> bool {
-    g.opps(p).any(|q| live_perm(g, q, "Opposition Agent").is_some())
+    crate::engine::zones::agent_for(g, p).is_some()
 }
 
 /// (permanent, mana cost, does it tap, what else): the activated abilities that draw their controller a card, for the
@@ -251,7 +250,7 @@ pub(crate) fn draw_now(g: &Game, p: PlayerId) -> bool {
 fn usable(g: &Game, p: PlayerId, name: &str, cost: &str, tap: bool, needs: Needs) -> bool {
     let Some(m) = live_perm(g, p, name) else { return false };
     let x = g.perm(m);
-    if stopped(g, name) || crate::cardcode::ability_locked(g, m, p) {
+    if !check::works(g, p, m) {
         return false;
     }
     if tap && (x.tapped || crate::engine::combat::tap_sick(g, m)) {

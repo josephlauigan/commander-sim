@@ -826,7 +826,8 @@ fn a_double_striking_lifelink_blocker_gains_twice() {
     g.perm_mut(b).lifelink = true;
     give(&mut g, b, "double strike");
     duel(&mut g, a, Some(b));
-    assert_eq!(g.player(P1).life, 44, "2 damage in each of two steps");
+    // (Heliod's counter from the first gain is on the blocker before the second step: 2 damage, then 3)
+    assert_eq!(g.player(P1).life, 45, "a gain in each of two steps");
     assert_eq!(counters(&g, P1), 2, "two gain events");
 }
 
@@ -889,7 +890,8 @@ fn unblocked_double_strike_causes_two_gains() {
     g.perm_mut(a).lifelink = true;
     give(&mut g, a, "double strike");
     duel(&mut g, a, None);
-    assert_eq!(g.player(P0).life, 44);
+    // (Heliod's counter from the first gain is on the attacker before the second step: 2 damage, then 3)
+    assert_eq!(g.player(P0).life, 45);
     assert_eq!(counters(&g, P0), 2, "two damage steps, two gain events");
 }
 

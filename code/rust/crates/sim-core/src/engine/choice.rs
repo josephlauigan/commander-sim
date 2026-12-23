@@ -197,6 +197,12 @@ pub fn card_legal(g: &Game, owner: PlayerId, c: CardId) -> bool {
     g.player(owner).gy.contains(&c)
 }
 
+/// the opponents `p`'s spell or ability may target: where the AI picks the player of a drain, a ping or any other
+/// "target opponent" or "target player"
+pub fn target_opps(g: &Game, p: PlayerId) -> Vec<PlayerId> {
+    g.opps(p).filter(|&q| player_legal(g, p, q, &|_, _| true)).collect()
+}
+
 // ------------------------------------------------------------------ the spec
 /// One instance of the word "target" in the ability's text (or one `up to N` group)
 pub struct Slot<'a> {

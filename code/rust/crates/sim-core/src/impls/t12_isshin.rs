@@ -88,7 +88,7 @@ fn curse_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = owner(g, src);
-    let opps: Vec<PlayerId> = g.opps(o).collect();
+    let opps = crate::engine::choice::target_opps(g, o);
     if let Some(q) = max_by(&opps, |q| g.player(q).life as f64) {
         g.perm_mut(src).data.set(DataKey::T12Isshin, Val::Player(q));
     }

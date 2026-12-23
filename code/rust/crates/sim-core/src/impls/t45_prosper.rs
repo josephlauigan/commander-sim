@@ -56,6 +56,7 @@ use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Sacrificed, Src, TrigAct, Trigger};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::combos::{Combo, Ready};
+use crate::impls::line_check::{self as check, Takes};
 use crate::impls::partials::at_once;
 use crate::state::{Ctx, DataKey, Game, Step, Val};
 use crate::sym::{Sym, intern};
@@ -66,9 +67,7 @@ fn owner(g: &Game, src: PermId) -> PlayerId {
     g.perm(src).owner
 }
 
-fn live(g: &Game, m: PermId) -> bool {
-    g.perm(m).on_bf && !g.perm(m).phased
-}
+use super::line_check::live;
 
 fn cname(g: &Game, c: CardId) -> &str {
     &g.db.get(c).name
@@ -88,13 +87,11 @@ fn is_artifact(g: &Game, m: PermId) -> bool {
     x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)) || (x.cd.is_none() && x.ttypes.contains(&"artifact"))
 }
 
-fn on_bf(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| cname(g, c) == name))
-}
+use super::line_check::bf as on_bf;
 
 /// the opponent a "target opponent" damage or life loss of n goes to: one it puts out, else the most threatening
 fn pick_opp(g: &Game, p: PlayerId, n: i32) -> Option<PlayerId> {
-    let qs = opps(g, p);
+    let qs = crate::engine::choice::target_opps(g, p);
     if let Some(&q) = qs.iter().filter(|&&q| g.player(q).life <= n).min_by_key(|&&q| g.player(q).life) {
         return Some(q);
     }
@@ -841,16 +838,30 @@ fn citadel_ready(g: &Game, p: PlayerId) -> Ready {
         return no();
     }
     let (Some(c), Some(r)) = (on_bf(g, p, CITADEL), on_bf(g, p, RESERVOIR)) else { return no() };
-    let top_up = on_bf(g, p, TOP).filter(|&t| !g.perm(t).tapped);
+    // the Reservoir's life each cast pays for the next, and its "pay 50 life" is the kill
+    if !check::works(g, p, r) || !check::can_gain(g, p) || citadel_takes(g, p).is_empty() {
+        return no();
+    }
+    // the Top is cast off the library again and again, for life and so for no mana
+    let top = g.db.id(TOP);
+    if !top.is_some_and(|t| check::recasts(g, p, t, "lib") && check::free_cast_ok(g, p, t, "lib")) {
+        return no();
+    }
+    let top_up = on_bf(g, p, TOP).filter(|&t| !g.perm(t).tapped && check::works(g, p, t));
     let top_on_top = g.player(p).library.last().is_some_and(|&x| cname(g, x) == TOP);
     if g.player(p).library.len() < 15 {
         return no();
     }
     match top_up {
         Some(t) => (true, vec![c, t, r], vec![]),
-        None if top_on_top => (true, vec![c, r], vec![]),
+        None if top_on_top && !super::combos::stopped_once_out(g, p, TOP, false) => (true, vec![c, r], vec![]),
         None => no(),
     }
+}
+
+/// Aetherflux Reservoir's 50 damage, at one player at a time
+fn citadel_takes(g: &Game, p: PlayerId) -> Takes {
+    check::pinged(g, p)
 }
 
 pub static COMBOS: [Combo; 1] = [Combo {
@@ -860,6 +871,7 @@ pub static COMBOS: [Combo; 1] = [Combo {
     mana: (0, ""),
     finish: None,
     xcost: &[],
+    takes: Some(citadel_takes),
     steps: &[],
 }];
 

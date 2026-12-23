@@ -725,8 +725,15 @@ fn attack_triggers_once(
 pub fn archon_attack(g: &mut Game, p: PlayerId, d: PlayerId) -> Res {
     let d = if crate::human::is_human(g, p) {
         crate::human::choices::target_opponent(g, p, "Archon of Cruelty attacks")? // the person picks the opponent
-    } else {
+    } else if crate::engine::choice::player_legal(g, p, d, &|_, _| true) {
         d
+    } else {
+        // "target opponent": another one, when the player attacked can't be targeted
+        let opps = crate::engine::choice::target_opps(g, p);
+        let Some(q) = crate::engine::zones::max_by(&opps, |q| crate::engine::values::threat(g, p, q)) else {
+            return Ok(());
+        };
+        q
     };
     edict(g, d, false)?;
     let n = crate::engine::values::hand_count(g, d) as u64;
@@ -1012,7 +1019,31 @@ fn resolve_blocks_inner(
         pending.push(damage);
         return Ok(vec![]);
     }
-    resolve_damage(g, p, &damage, tot, None)
+    // Reuse the split damage-step path for ordinary combat as well. State-based actions and death
+    // batches finish after first strike, before regular damage can see its survivors.
+    let mut step = DamageStep { first: true, first_strikers: vec![], marked: vec![] };
+    for &m in damage.atk.iter().chain(damage.assign.iter().map(|(_, b)| b)) {
+        if first_strike(g, m) {
+            step.first_strikers.push(m);
+        }
+    }
+    for &(a, b) in &damage.assign {
+        for (x, y) in [(a, b), (b, a)] {
+            if crate::impls::t45_krenko::sting_first_strike(g, x, y) {
+                step.first_strikers.push(x);
+            }
+        }
+    }
+    if step.first_strikers.is_empty() {
+        return resolve_damage(g, p, &damage, tot, None);
+    }
+    let mut conn = resolve_damage(g, p, &damage, tot, Some(&mut step))?;
+    if !g.over && !g.end_combat {
+        step.first = false;
+        g.blocking = damage.assign.iter().map(|x| x.1).collect(); // still blocking in the second step
+        conn.extend(resolve_damage(g, p, &damage, tot, Some(&mut step))?);
+    }
+    Ok(conn)
 }
 
 fn resolve_damage(
@@ -1028,6 +1059,7 @@ fn resolve_damage(
     let mut judged: Vec<PermId> = vec![]; // --- cloud-gaps: creatures whose damage Judgment of Alexander prevented
     let mut conn = vec![];
     g.resolving += 1; // combat damage is dealt at once: its triggers wait
+    let batch = crate::engine::removal::batch_begin(g); // and what it kills dies at once
     let r = (|| -> Res {
         for &a in atk {
             if !g.perm(a).on_bf
@@ -1533,6 +1565,7 @@ fn resolve_damage(
         }
         check_state(g)
     })();
+    crate::engine::removal::batch_end(g, batch);
     g.resolving -= 1;
     r?;
     if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {

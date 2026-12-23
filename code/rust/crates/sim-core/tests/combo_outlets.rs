@@ -54,6 +54,10 @@ fn kinnan_is_no_sink_for_power_artifact() {
     perm(&mut g, P0, "Kinnan, Bonder Prodigy");
     assert!(!ready(&g, "Power Artifact"), "Kinnan's dig needs green and blue each time");
     perm(&mut g, P0, "Urza, Lord High Artificer");
+    // (Urza's {5} finds no sure finisher in this deck: a Ballista it casts has X = 0. An Oracle wins in any order)
+    assert!(!ready(&g, "Power Artifact"));
+    let oracle = card(&g, "Thassa's Oracle");
+    g.player_mut(P0).library.push(oracle);
     assert!(ready(&g, "Power Artifact"));
 }
 
@@ -66,6 +70,8 @@ fn thassas_oracle_and_spell_tutors_are_no_mana_sinks() {
     assert!(g.player(P0).library.contains(&card(&g, "Walking Ballista")));
     assert!(!ready(&g, "Power Artifact"), "mana doesn't empty the library; Mystical Tutor can't find a creature");
     hand(&mut g, P0, &["Demonic Tutor"]);
+    assert!(!ready(&g, "Power Artifact"), "the loop's mana is colourless: the Tutor needs {{B}}");
+    lands(&mut g, P0, "Swamp", 1, false);
     assert!(ready(&g, "Power Artifact"), "Demonic Tutor finds the Ballista");
 }
 

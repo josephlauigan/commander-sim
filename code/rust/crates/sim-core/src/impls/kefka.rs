@@ -311,7 +311,7 @@ fn decorum(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
 
 fn decorum_target(g: &Game, p: PlayerId) -> PlayerId {
     if flipped(g, p) {
-        let opps = alive_opps(g, p);
+        let opps = crate::engine::choice::target_opps(g, p);
         if let Some(q) = min_by(&opps, |q| g.player(q).life as f64) {
             return q;
         }
@@ -1183,7 +1183,8 @@ fn voidborn_drain(g: &mut Game, src: PermId) -> Res {
     if !g.player(o).alive || !trigger_window(g, o, Some(src), "target opponent loses 1 life", Some(3.0))? {
         return Ok(());
     }
-    let opps = alive_opps(g, o);
+    let mut opps = crate::engine::choice::target_opps(g, o);
+    opps.retain(|&q| g.player(q).alive);
     let q = if crate::human::is_human(g, o) && !opps.is_empty() {
         crate::human::triggers_t1::voidborn_target(g, o, &opps)? // the person picks the opponent
     } else {
@@ -1284,8 +1285,7 @@ fn dragonstorm_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
             surveil(g, o, 2)?;
         }
     } else {
-        let is_dragon = g.perm(m).cd.is_some_and(|c| g.db.get(c).has_subtype("dragon"))
-            || g.perm(m).ttypes.iter().any(|t| &**t == "dragon");
+        let is_dragon = crate::engine::chars::has_subtype(g, m, "dragon");
         if is_dragon && g.perm(src).on_bf && trigger_window(g, o, Some(src), "return to hand", Some(1.0))? {
             bounce(g, src)?;
         }

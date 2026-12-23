@@ -56,7 +56,16 @@ fn ready_now(_g: &Game, _p: PlayerId) -> combos::Ready {
 fn synthetic(kind: StepKind, keys: fn(&Game, PlayerId) -> Vec<PermId>) -> Combo {
     let st: &'static [Step] =
         Box::leak(Box::new([Step { label: "the step", kind, src: no_src, pay: (0, ""), run: yes, keys }]));
-    Combo { name: "synthetic", groups: &[], ready: ready_now, mana: (0, ""), finish: None, xcost: &[], steps: st }
+    Combo {
+        name: "synthetic",
+        groups: &[],
+        ready: ready_now,
+        mana: (0, ""),
+        finish: None,
+        xcost: &[],
+        steps: st,
+        takes: None,
+    }
 }
 
 fn no_keys(_g: &Game, _p: PlayerId) -> Vec<PermId> {

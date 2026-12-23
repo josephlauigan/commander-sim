@@ -393,7 +393,7 @@ pub fn retreat_counters(g: &Game, p: PlayerId) -> bool {
     let hydras = g.player(p).perms.iter().filter(|&&m| live(g, m) && g.perm(m).name == "Kalonian Hydra").count() as f64;
     let grown = scourges * (non_hydra - 1.0).max(0.0) + hydras;
     let counters = mult * (creatures + grown);
-    let tokens = repl::tokens(g, p, 1) as f64;
+    let tokens = repl::creature_tokens(g, p, 1) as f64;
     let payoff = CAT_PAYOFFS.iter().filter(|n| controls(g, p, n)).count() as f64;
     let cat = tokens * (2.0 + 0.5 * payoff) + 1.0;
     counters > cat

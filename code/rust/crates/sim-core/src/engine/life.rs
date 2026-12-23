@@ -333,30 +333,44 @@ pub(crate) fn dying(g: &Game, p: PlayerId) -> bool {
 /// whose stored toughness (base + counters + until-end-of-turn bonus) is below 6, since static effects shift it by
 /// a few points at most. Armies (amass) are skipped as on entering.
 fn sba_toughness(g: &mut Game) -> Res {
-    for i in 0..g.players.len() {
-        if !g.players[i].alive {
-            continue;
-        }
-        let doomed: Vec<_> = g.players[i]
-            .perms
-            .iter()
-            .copied()
-            .filter(|&m| {
-                let x = g.perm(m);
-                x.on_bf
-                    && !x.phased
-                    && !x.army
-                    && x.tgh + x.plus + x.eot_pt.1 < 6
-                    && g.is_creature(m)
-                    && crate::engine::values::etgh(g, m) <= 0
-            })
-            .collect();
+    // every player's doomed creatures die at the same time (704.3)
+    let doomed: Vec<_> = g
+        .players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| q.perms.iter().copied())
+        .filter(|&m| {
+            let x = g.perm(m);
+            x.on_bf
+                && !x.phased
+                && !x.army
+                && x.tgh + x.plus + x.eot_pt.1 < 6
+                && g.is_creature(m)
+                && crate::engine::values::etgh(g, m) <= 0
+        })
+        .collect();
+    if doomed.is_empty() {
+        return Ok(());
+    }
+    // (a check inside combat damage or a wipe belongs to that event)
+    let opened = g.cur_batch.is_none().then(|| crate::engine::removal::batch_begin(g));
+    g.resolving += 1; // nothing their deaths trigger resolves before all of them have died
+    let r = (|| -> Res {
         for m in doomed {
             if g.perm(m).on_bf {
                 crate::glog!(g, "    {} has toughness 0 or less and dies", g.perm(m).name);
                 crate::engine::zones::die(g, m, "sba")?;
             }
         }
+        Ok(())
+    })();
+    g.resolving -= 1;
+    if let Some(prev) = opened {
+        crate::engine::removal::batch_end(g, prev);
+    }
+    r?;
+    if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
+        crate::engine::stack::flush_triggers(g)?;
     }
     Ok(())
 }

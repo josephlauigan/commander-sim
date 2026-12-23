@@ -7,6 +7,7 @@ use super::{Style, decks, plans, prereq};
 use crate::cards::Types;
 use crate::engine::cast::{LIKELY_IMP, WIN_IMP, castable, casts_this_turn, discard_worst, sac_fodder};
 use crate::engine::combat::can_block;
+use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana_spell};
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
@@ -604,7 +605,7 @@ fn if_nothing_stops_the_win(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> f64 
     let led = "Lion's Eye Diamond";
     let locked = || g.db.id(led).is_some_and(|c| crate::impls::rules::card_ability_locked(g, p, c));
     let diamond = || visible(led) && !stopped(g, led) && !locked();
-    let escapes = || !repl::no_graveyard(g, p);
+    let escapes = || crate::impls::line_check::graveyard_works(g, p);
     // copies the storm count gives a spell being cast (this cast is already counted)
     let storm = || (g.players.iter().map(|q| casts_this_turn(g, q.id)).sum::<i32>() - 1).max(0);
     let win_if = |yes: bool| if yes { WIN_IMP } else { 0.0 };
@@ -772,54 +773,7 @@ pub fn special_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bo
         });
     }
     for e in find(g, p, Tag::Clamp) {
-        // Skullclamp: equip {1} to an X/1, it dies, draw two
-        if stopped(g, g.perm(e).name) || !can_pay(g, p, 1, "", false) {
-            continue;
-        }
-        let fod: Vec<PermId> = g
-            .player(p)
-            .perms
-            .iter()
-            .copied()
-            .filter(|&m| {
-                // (a finality counter: the clamped creature is exiled, not dead, so the clamp draws nothing)
-                g.is_creature(m)
-                    && !g.perm(m).phased
-                    && !crate::engine::zones::finality(g, m)
-                    && etgh(g, m) == 1
-                    && (g.perm(m).token || pval(g, m) < 3.0)
-            })
-            .collect();
-        // a doomed Tombspawn (Tombstone Stairwell) in the second main phase: it dies at the end step anyway, so the
-        // clamp draws two for {1} (it is no X/1: the clamp's -1/-1 is modelled as its death, so the draw comes early).
-        // A Skullclamp is on one creature at a time and draws when that one dies: once per Skullclamp per turn
-        // (`DataKey::ClampedDoomed`), and never on an indestructible token (the destroy would not kill it)
-        // (not with an edict of ours and an opponent's doomed token on the table: the clamp's death is not simultaneous with
-        // the end-step destroy, so the edict would take that token instead of a real creature: `common::edict_penalty`)
-        let used =
-            g.perm(e).data.get(crate::state::DataKey::ClampedDoomed) == Some(&crate::state::Val::Stamp(g.turn_stamp()));
-        let doomed: Vec<PermId> = if post && !used && crate::impls::common::edict_penalty(g, p) <= 0.0 {
-            g.player(p)
-                .perms
-                .iter()
-                .copied()
-                .filter(|&m| {
-                    g.is_creature(m)
-                        && !g.perm(m).phased
-                        && !crate::engine::zones::finality(g, m)
-                        && crate::impls::marchesa::doomed(g, m)
-                        && !crate::engine::values::indestructible(g, m)
-                })
-                .collect()
-        } else {
-            vec![]
-        };
-        let Some(m) = min_by(&doomed, |x| pval(g, x)).or_else(|| min_by(&fod, |x| pval(g, x))) else { continue };
-        o.push(Opt {
-            utility: 4.0 - 0.3 * pval(g, m),
-            label: "Skullclamp".into(),
-            act: Some(Action::Plan { f: skullclamp, arg: pack(e, m, 0) }),
-        });
+        o.extend(clamp_option(g, p, e, post));
     }
     Ok(o)
 }
@@ -850,21 +804,85 @@ fn equip_protection(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     Ok(true)
 }
 
+/// is creature m worth more than the two cards its death would draw: a sacrifice outlet, a death payoff, or a piece
+/// of one of p's catalogued lines
+fn kept(g: &Game, p: PlayerId, m: PermId) -> bool {
+    crate::impls::common::is_payoff(g, m)
+        || crate::impls::common::is_sac_outlet(crate::impls::common::outlet_name(g, p, m))
+        || crate::impls::combos::line_piece(g, p, m)
+}
+
+/// Skullclamp ("equipped creature gets +1/-1; whenever it dies, draw two cards; equip {1}"): onto a creature that dies
+/// of it (toughness 1), or in the second main phase onto a Tombspawn the next end step destroys (Tombstone Stairwell);
+/// else onto a cheap creature that will draw when it dies later. It stays on a creature about to die.
+fn clamp_option(g: &Game, p: PlayerId, e: PermId, post: bool) -> Option<Opt> {
+    let x = g.perm(e);
+    if x.phased || stopped(g, x.name) || crate::cardcode::ability_locked(g, e, p) {
+        return None;
+    }
+    // Rest in Peace (the creature is exiled) or Hushbringer (no trigger on a death): the clamp draws nothing; a Notion
+    // Thief, Narset or Spirit of the Labyrinth: the cards are not p's to draw
+    if crate::engine::repl::no_graveyard(g, p)
+        || crate::engine::repl::hushed(g)
+        || !crate::impls::combos::draws_freely(g, p)
+    {
+        return None;
+    }
+    let on = x.attached.filter(|&t| {
+        let y = g.perm(t);
+        y.on_bf && !y.phased && y.owner == p
+    });
+    let doomed =
+        |m: PermId| post && crate::impls::marchesa::doomed(g, m) && !crate::engine::values::indestructible(g, m);
+    if on.is_some_and(|t| crate::impls::marchesa::doomed(g, t)) {
+        return None;
+    }
+    let cost = |m: PermId| crate::impls::cloud::equip_cost(g, p, e, m, 1);
+    let cands: Vec<PermId> = g
+        .player(p)
+        .perms
+        .iter()
+        .copied()
+        .filter(|&m| {
+            // (a finality counter: the clamped creature is exiled, not dead, so the clamp draws nothing)
+            g.is_creature(m)
+                && !g.perm(m).phased
+                && on != Some(m)
+                && !crate::engine::zones::finality(g, m)
+                && !untargetable(g, m)
+                && can_pay(g, p, cost(m), "", false)
+                // (an X/1 whose presence is the point of the sacrifice engine, an outlet, a payoff or a piece of p's own
+                // lines, is never clamped to death)
+                && (etgh(g, m) != 1 || doomed(m) || !kept(g, p, m))
+        })
+        .collect();
+    let cheap = |m: PermId| (g.perm(m).token || pval(g, m) < 3.0) && !g.perm(m).is_cmd;
+    let mortal = |m: PermId| !crate::engine::values::indestructible(g, m);
+    // (toughness 0 kills an indestructible creature too)
+    let dies: Vec<PermId> = cands.iter().copied().filter(|&m| etgh(g, m) == 1 && cheap(m)).collect();
+    let soon: Vec<PermId> = cands.iter().copied().filter(|&m| doomed(m)).collect();
+    let (m, utility) = if let Some(m) = min_by(&soon, |x| pval(g, x)).or_else(|| min_by(&dies, |x| pval(g, x))) {
+        (m, 4.0 - 0.3 * pval(g, m))
+    } else if on.is_none() {
+        let later: Vec<PermId> = cands.iter().copied().filter(|&m| cheap(m) && mortal(m)).collect();
+        let m = min_by(&later, |x| pval(g, x))?;
+        (m, 1.0)
+    } else {
+        return None;
+    };
+    Some(Opt { utility, label: "Skullclamp".into(), act: Some(Action::Plan { f: skullclamp, arg: pack(e, m, 0) }) })
+}
+
 fn skullclamp(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (e, m, _) = unpack(arg);
-    if !g.perm(m).on_bf || g.perm(m).owner != p || !can_pay(g, p, 1, "", false) {
+    if !g.perm(e).on_bf || !g.perm(m).on_bf || g.perm(m).owner != p {
         return Ok(false);
     }
-    pay(g, p, 1, "", false)?;
-    g.perm_mut(e).attached = Some(m);
-    if crate::impls::marchesa::doomed(g, m) {
-        let st = g.turn_stamp();
-        g.perm_mut(e).data.set(crate::state::DataKey::ClampedDoomed, crate::state::Val::Stamp(st));
+    let cost = crate::impls::cloud::equip_cost(g, p, e, m, 1);
+    if !crate::dsl::equip(g, p, e, m, cost)? {
+        return Ok(false);
     }
-    crate::glog!(g, "  {} Skullclamps {}", g.player(p).name, g.perm(m).name);
-    die(g, m, "sba")?;
-    draw(g, p, 2, false)?;
-    g.player_mut(p).stat("clamp_draws", 2);
+    check_state(g)?; // an X/1 dies of the -1
     Ok(true)
 }
 

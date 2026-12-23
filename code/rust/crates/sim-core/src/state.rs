@@ -103,6 +103,8 @@ pub enum DataKey {
     /// Ragavan was cast for its dash cost (returned to hand at the end step)
     Dash,
     Elk,
+    /// the one creature type a permanent's "loses all abilities and is a ..." Aura left it (Elk, Insect, Coward)
+    NewType,
     Escaped,
     Exerted,
     Exiled,
@@ -299,9 +301,9 @@ pub enum DataKey {
     /// a token made by a Tombstone Stairwell: the Stairwell (`Val::Perm`). It is destroyed at the next end step and
     /// when that Stairwell leaves the battlefield (`impls/marchesa.rs`); appended last so no discriminant moves
     Tombspawn,
-    /// a Skullclamp that already took a doomed Tombspawn this turn (a `Val::Stamp`): once per Skullclamp per turn
-    /// (`ai/pool.rs`; only set when a Tombstone Stairwell's token is clamped)
-    ClampedDoomed,
+    /// a permanent to destroy at the beginning of the next end step (`Val::Bool`): Rocket Launcher after it was
+    /// activated (`impls/fix_shared.rs`). In the slot of a retired key, so no discriminant moves
+    DestroyAtEnd,
     /// a permanent whose exhaust ability was used (`Val::Bool`): once per object, so a new object (a return, a blink, a
     /// copy) can use it again (`impls/self_mill.rs`: Liliana the Repentant); appended last so no discriminant moves
     Exhausted,
@@ -1386,7 +1388,7 @@ pub struct Game {
     pub silence: Option<(TurnStamp, PlayerId)>,
     /// a player cast-lock was ever set this game (the gate that turns the lock checks on when no card is hooked)
     pub locks_used: bool,
-    /// undying / persist returns this turn, by card (RETURN_CAP)
+    /// undying / persist returns this turn, by card (RETURN_CAP: the endless-loop guard)
     pub returns_turn: Option<TurnStamp>,
     pub returns: IndexMap<CardId, u32>,
     /// the permanent dying now (Auras that care how their creature left)
@@ -1521,6 +1523,10 @@ pub struct Game {
     /// wipe (`ai::wipe_response`, which `removal::apply_wipe_inner` asks inside `cur_batch`) that put a permanent onto the
     /// battlefield, such as a flash Dictate of Erebos, would be recorded here and miss the deaths; none does today
     pub batch_entered: Vec<(u32, PermId)>,
+    /// Skullclamps, Mikaeuses and death drains that left the battlefield in a batch (a wipe, one step of combat damage,
+    /// one check of state-based actions), with the batch: a creature dying later in the same batch died at the same time
+    /// as they left, so it still had the clamp on it, still had undying and was still seen by the drain (CR 603.10a)
+    pub batch_left: Vec<(u32, PermId)>,
     /// permanents with hand-written card code, in entry order (Python's `g.hooks`)
     pub hooks: Vec<PermId>,
     pub stack: Vec<StackItem>,
@@ -1665,8 +1671,9 @@ pub struct Game {
     pub blink_depth: u32,
     /// how deep Consecrated Sphinx draws are nested (two Sphinxes feed each other: t4's `g.sphinx_depth`)
     pub sphinx_depth: u32,
-    /// how deep Sanguine Bond / Exquisite Blood are nested (t4's `g.bond_depth`)
-    pub bond_depth: u32,
+    /// the life-gain / life-loss loops of this turn (Sanguine Bond with Exquisite Blood and their like): each player's
+    /// steps, and the opponent a person named for theirs (`impls/t4.rs`)
+    pub drain_loop: crate::impls::t4::LoopRecord,
     /// creatures that died this turn while Mahadi, Emporium Master was out (t4's `g.deaths_turn`, current turn only)
     pub deaths_turn: Option<(TurnStamp, i32)>,
     /// The Eternal Wanderer's exiles, back at their owner's next end step: (owner, card) (zur's `g.zur_due`)
@@ -1812,6 +1819,7 @@ impl Game {
             cur_batch: None,
             batch_dead_listeners: vec![],
             batch_entered: vec![],
+            batch_left: vec![],
             hooks: vec![],
             stack: vec![],
             responding: 0,
@@ -1876,7 +1884,7 @@ impl Game {
             chatter_depth: 0,
             blink_depth: 0,
             sphinx_depth: 0,
-            bond_depth: 0,
+            drain_loop: (None, 0, vec![]),
             deaths_turn: None,
             zur_due: vec![],
             resto_target: None,

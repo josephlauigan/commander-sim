@@ -37,6 +37,7 @@ use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Src};
 use crate::human::{cards, choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::impls::line_check::Takes;
 use crate::impls::t45_urdragon_combos::{garth_line_alive, ready_garth, scion_seat};
 use crate::pysum::PySum;
 use crate::satsum::SatSum;
@@ -366,7 +367,7 @@ pub fn kaervek(g: &mut Game, k: PlayerId, _caster: PlayerId, c: CardId) -> Res {
         && pval(g, b) >= 4.0
     {
         apply_removal(g, Some(k), b, &format!("dmg{n}"), None)?;
-    } else if let Some(q) = min_by(&opps, |q| (g.player(q).life - n) as f64) {
+    } else if let Some(q) = min_by(&crate::engine::choice::target_opps(g, k), |q| (g.player(q).life - n) as f64) {
         lose_life(g, q, n, Some(k), "triggers", None)?;
     }
     Ok(())
@@ -542,7 +543,7 @@ fn vraska(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Op
         });
     }
     if loyalty >= 9 {
-        let opps: Vec<PlayerId> = g.opps(p).collect();
+        let opps = crate::engine::choice::target_opps(g, p);
         if let Some(q) = max_by(&opps, |o| threat(g, p, o)) {
             out.push(Opt {
                 utility: 12.0,
@@ -1070,7 +1071,8 @@ pub fn storm_count(g: &Game) -> i32 {
 
 /// mine._opp_by: the living opponent (not life-locked) with the lowest key
 fn opp_by(g: &Game, p: PlayerId, key: impl Fn(PlayerId) -> f64) -> Option<PlayerId> {
-    let opps: Vec<PlayerId> = g.opps(p).filter(|&q| !g.player(q).life_locked).collect();
+    let mut opps = crate::engine::choice::target_opps(g, p);
+    opps.retain(|&q| !g.player(q).life_locked);
     min_by(&opps, key)
 }
 
@@ -1879,7 +1881,7 @@ fn trisk_ping(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Ve
         return Ok(vec![]);
     }
     let opps: Vec<PlayerId> = g.opps(p).collect();
-    let lethal = opps.iter().copied().find(|&q| g.player(q).life <= plus);
+    let lethal = crate::engine::choice::target_opps(g, p).into_iter().find(|&q| g.player(q).life <= plus);
     let tg = opps
         .iter()
         .flat_map(|&q| g.player(q).perms.iter().copied())
@@ -2816,7 +2818,8 @@ fn charm(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
         .collect();
     x1.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
     let x1: Vec<PermId> = x1.into_iter().take(2).map(|x| x.1).collect();
-    let faces: Vec<PlayerId> = opps.iter().copied().filter(|&q| g.player(q).life <= 1).collect();
+    let mut faces = crate::engine::choice::target_opps(g, p);
+    faces.retain(|&q| g.player(q).life <= 1);
     let ping_v = x1.iter().map(|&m| pval(g, m)).psum() + 10.0 * faces.len() as f64;
     let bn: Vec<PermId> = opps
         .iter()
@@ -3092,8 +3095,8 @@ fn ralz(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>
             act: Some(Action::Ability { src, f: ralz_minus2, arg: c.0 as i64 }),
         });
     }
-    if loyalty >= 7 && g.opps(p).next().is_some() {
-        let opps: Vec<PlayerId> = g.opps(p).collect();
+    if loyalty >= 7 && !crate::engine::choice::target_opps(g, p).is_empty() {
+        let opps = crate::engine::choice::target_opps(g, p);
         let q = first_max(&opps, |o| threat(g, p, o)).unwrap();
         out.push(Opt {
             utility: 8.0,
@@ -3298,7 +3301,7 @@ fn nazgul(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
 // ------------------------------------------------------------------ Palantír of Orthanc
 /// mine._palantir_target: the opponent to put the choice to: the one closest to dying (a person picks).
 fn palantir_target(g: &Game, o: PlayerId) -> Res<Option<PlayerId>> {
-    let opps: Vec<PlayerId> = g.opps(o).collect();
+    let opps = crate::engine::choice::target_opps(g, o);
     if human_of(g, o).is_some() && opps.len() > 1 {
         return Ok(Some(cards::pick_player(g, o, "target", "Palantír of Orthanc: target which opponent?", &opps)?));
     }
@@ -3651,7 +3654,7 @@ fn clean(g: &Game, p: PlayerId, q: PlayerId) -> bool {
 /// reduced rather than prevented (`clean` is false while the opponent can be hit). An opponent that nothing can damage
 /// (protection, a locked life total) keeps its life and so keeps being the aim, exactly as in the engine.
 fn terror_replay(g: &Game, p: PlayerId, triggers: &[i32]) -> Vec<(PlayerId, i64)> {
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let opps = crate::engine::choice::target_opps(g, p);
     if opps.is_empty() {
         return vec![]; // nobody to aim at (`best_target_any` returns early too)
     }
@@ -3667,9 +3670,9 @@ fn terror_replay(g: &Game, p: PlayerId, triggers: &[i32]) -> Vec<(PlayerId, i64)
         let i = if let Some(i) = life.iter().position(|&l| l <= n64) {
             i
         } else {
-            let removable = opps
-                .iter()
-                .flat_map(|&o| g.player(o).perms.iter().copied())
+            let removable = g
+                .opps(p)
+                .flat_map(|o| g.player(o).perms.iter().copied())
                 .filter(|&m| g.is_creature(m) && !untargetable(g, m) && etgh(g, m) <= n)
                 .collect::<Vec<PermId>>();
             if max_by(&removable, |m| pval(g, m)).is_some_and(|b| pval(g, b) >= 3.0) {
@@ -3794,7 +3797,7 @@ fn twinflame_reach(g: &Game, p: PlayerId, tg: &[PermId], post: bool) -> Vec<(Pla
         })
         .map(|&m| epow(g, m))
         .ssum();
-    let n = repl::tokens(g, p, 1);
+    let n = repl::creature_tokens(g, p, 1);
     let mut room = TOKEN_CAP.saturating_sub(g.player(p).perms.iter().filter(|&&m| g.perm(m).token).count()) as u32;
     // the copies' powers with how many of each enter (one trigger of each Terror per copy)
     let mut copies: Vec<(i32, u32)> = vec![];
@@ -3943,7 +3946,7 @@ fn twinflame_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         }
         let cd = g.perm(m).cd.unwrap();
         // Doubling Season and company: `repl::tokens` copies of each target, while the token cap leaves room
-        for _ in 0..repl::tokens(g, p, 1).min(TOKEN_CAP as u32) {
+        for _ in 0..repl::creature_tokens(g, p, 1).min(TOKEN_CAP as u32) {
             let Some(cp) = enter_token_copy(g, p, cd)? else { break };
             g.perm_mut(cp).sick = false; // haste; exiled at the end step
             g.perm_mut(cp).temp = true;
@@ -4156,11 +4159,50 @@ fn names_bf(g: &Game, p: PlayerId) -> Vec<&str> {
     for &m in &g.player(p).perms {
         let x = g.perm(m);
         let Some(n) = card_name(g, m) else { continue };
-        if !x.phased && !x.neutered && !stopped(g, n) && !out.contains(&n) {
+        if !x.phased && !x.neutered && !stopped(g, n) && piece_works(g, p, m, n) && !out.contains(&n) {
             out.push(n);
         }
     }
     out
+}
+
+/// the piece's ability that the loops use can be activated (the Altar's mana, the outlets, Triskelion's ping)
+fn piece_works(g: &Game, p: PlayerId, m: PermId, name: &str) -> bool {
+    use crate::impls::line_check as check;
+    match name {
+        "Ashnod's Altar" => check::mana_works(g, p, m),
+        "Viscera Seer" | "Altar of Dementia" | "Triskelion" => check::works(g, p, m),
+        _ => true,
+    }
+}
+
+/// the loop brings its creature back with an enters trigger it needs (Grave Titan's Zombies, Priest of Gix's mana,
+/// Kitchen Finks' life when that is all the loop is for)
+fn loop_enters(name: &str) -> bool {
+    name.ends_with("Grave Titan") || name.ends_with("Priest of Gix")
+}
+
+/// whom loop i takes out, as it stands: the death drains, Triskelion's pings, and Altar of Dementia's mill
+pub(crate) fn loop_takes(g: &Game, p: PlayerId, i: usize) -> Takes {
+    use crate::impls::line_check as check;
+    let names = names_bf(g, p);
+    if !loop_kills(LOOPS[i].name, &names) {
+        return Takes::none();
+    }
+    // Solemnity: Triskelion comes back without counters and dies with nothing to ping with
+    let pings = (i == 0 || LOOPS[i].name.starts_with("Nim") && names.contains(&"Triskelion")) && !repl::solemnity(g);
+    let mut takes = check::death_takes(g, p, false);
+    if pings {
+        takes = takes.and(check::pinged(g, p));
+    }
+    if names.contains(&"Altar of Dementia") {
+        let milled = check::milled(g, p);
+        if milled.full(g, p) {
+            return milled;
+        }
+        takes = takes.and(milled);
+    }
+    takes
 }
 
 /// mine.loop_kills: does this loop win with what is on the battlefield (names)?
@@ -4198,6 +4240,9 @@ pub fn loops_now(g: &Game, p: PlayerId) -> Vec<(usize, Vec<PermId>, bool)> {
     for (i, l) in LOOPS.iter().enumerate() {
         let groups = loop_groups(g, p, l, &names);
         if !groups.iter().all(|grp| grp.iter().any(|n| names.contains(n))) {
+            continue;
+        }
+        if loop_enters(l.name) && !crate::impls::line_check::enters_work(g, p, true) || i == 0 && repl::solemnity(g) {
             continue;
         }
         let mut keys = vec![];
@@ -4250,9 +4295,8 @@ pub fn run_loop(g: &mut Game, p: PlayerId, i: usize, keys: &[PermId], kills: boo
         crate::glog!(g, "    Aura Shards clears the opponents' artifacts and enchantments");
     }
     if kills {
-        let names = names_bf(g, p);
-        let by_mill = i != 0 && !DRAINS.iter().any(|d| names.contains(d)) && !names.contains(&"Triskelion");
-        crate::ai::win(g, p, "combo", Some(!by_mill))?;
+        let takes = loop_takes(g, p, i);
+        crate::ai::win_over(g, p, &takes, "combo")?;
         return Ok(true);
     }
     if name.contains("Finks") {
@@ -4276,6 +4320,12 @@ fn has_shards(g: &Game, p: PlayerId) -> bool {
     g.player(p).perms.iter().any(|&m| card_tag(g, m, Tag::Shards) && !g.perm(m).phased)
 }
 
+/// Kitchen Finks' enters trigger gains p life
+fn loop_gains(g: &Game, p: PlayerId) -> bool {
+    use crate::impls::line_check as check;
+    check::enters_work(g, p, true) && check::can_gain(g, p)
+}
+
 /// mine.loop_options: the AI's main-phase options for Sephiroth's loops
 pub fn loop_options(g: &Game, p: PlayerId) -> Vec<Opt> {
     if g.player(p).loop_turn == Some(g.player(p).turns) {
@@ -4284,11 +4334,16 @@ pub fn loop_options(g: &Game, p: PlayerId) -> Vec<Opt> {
     let mut o = vec![];
     for (i, _, kills) in seph_loops(g, p) {
         let name = LOOPS[i].name;
-        if !kills && name.contains("Finks") && g.player(p).life >= 500 {
-            continue; // infinite life already
+        if !kills && name.contains("Finks") && (g.player(p).life >= 500 || !loop_gains(g, p)) {
+            continue; // infinite life already, or none to be had
+        }
+        let takes = loop_takes(g, p, i);
+        if kills && takes.is_empty() {
+            continue;
         }
         let u = if kills {
-            14.0 - 6.0 * crate::ai::brain::removal_risk(g, p)
+            let value = if takes.full(g, p) { 14.0 } else { 12.0 };
+            value - 6.0 * crate::ai::brain::removal_risk(g, p)
         } else if name.contains("Finks") {
             4.0
         } else {

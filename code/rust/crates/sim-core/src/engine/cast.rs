@@ -884,8 +884,10 @@ pub fn magecraft(g: &mut Game, p: PlayerId, c: Option<CardId>, copy: bool) -> Re
                     let mname = g.perm(m).name.to_string();
                     crate::human::choices::deal_damage(g, p, dmg, &mname, "burn")?;
                 } else {
-                    let tgt = max_by(&opps, |o| threat(g, p, o)).unwrap();
-                    lose_life(g, tgt, dmg, Some(p), "burn", None)?;
+                    let legal = crate::engine::choice::target_opps(g, p);
+                    if let Some(tgt) = max_by(&legal, |o| threat(g, p, o)) {
+                        lose_life(g, tgt, dmg, Some(p), "burn", None)?;
+                    }
                 }
             } else {
                 for &q in &opps {
@@ -1014,7 +1016,7 @@ pub fn bolt_something(g: &mut Game, p: PlayerId, dmg: i32) -> Res {
         .filter(|&m| g.is_creature(m) && !untargetable(g, m) && etgh(g, m) <= eff)
         .collect();
     let best = max_by(&tg, |m| pval(g, m));
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let opps = crate::engine::choice::target_opps(g, p);
     if let Some(b) = best.filter(|&b| pval(g, b) >= 3.0) {
         apply_removal(g, Some(p), b, &format!("dmg{dmg}"), None)
     } else if let Some(q) = min_by(&opps, |o| g.player(o).life as f64) {
@@ -1358,6 +1360,9 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
 /// which gives way to the counter's own destination). `cast_card` and card code that puts its own spell on the stack through
 /// `stack::counter_window_by` both end a countered spell here.
 pub fn countered_to_zone(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: &Ctx, by: Option<CardId>) -> Res {
+    if zone == "copy" {
+        return crate::engine::stack::flush_gy_shuffles(g); // a countered copy ceases to exist
+    }
     let lt = by.map(|x| g.db.get(x));
     let land = g.db.get(c).land;
     let o = gy_of(ctx, p); // its owner: a card cast from another player's deck goes back to their zones
@@ -1727,7 +1732,7 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
         ai::seph_rean_resolve(g, p, c, ctx)?;
     }
     if t.has(Tag::Burn) {
-        let opps: Vec<PlayerId> = g.opps(p).collect();
+        let opps = crate::engine::choice::target_opps(g, p);
         if let Some(q) = min_by(&opps, |o| g.player(o).life as f64) {
             let n = 5 + total_mana(g, p, false) as i32;
             lose_life(g, q, n, Some(p), "burn", None)?;
@@ -1780,7 +1785,7 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
             Perm(PermId),
         }
         let mut cands: Vec<(f64, Tgt)> = vec![];
-        for q in g.opps(p).collect::<Vec<_>>() {
+        for q in crate::engine::choice::target_opps(g, p) {
             let life = g.player(q).life;
             let v = if life <= eff { 100.0 + (60 - life) as f64 } else { 0.4 * dmg as f64 };
             cands.push((v, Tgt::Face(q)));
@@ -1921,7 +1926,8 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Ctx
             .filter(|&m| g.perm(m).owner != p)
             .collect();
         let best = max_by(&tg, |m| pval(g, m));
-        let opps: Vec<PlayerId> = g.opps(p).filter(|&q| !player_hexproof_from(g, q, g.db.get(c).colors)).collect();
+        let mut opps = crate::engine::choice::target_opps(g, p);
+        opps.retain(|&q| !player_hexproof_from(g, q, g.db.get(c).colors));
         if let Some(b) = best
             && !(t.has(Tag::Face) && pval(g, b) < 3.0 && !opps.is_empty())
         {

@@ -19,8 +19,9 @@ use crate::tag::Tag;
 
 /// creature tokens per player; beyond this the board is lethal many times over and games crawl
 pub const TOKEN_CAP: usize = 250;
-/// undying / persist returns of one card in one turn; past that it stays dead
-pub const RETURN_CAP: u32 = 10;
+/// undying / persist returns of one card in one turn; past that it stays dead. Only a guard against a loop with no
+/// result that nobody can end (a mandatory one is a draw, CR 104.4b): a loop that does something is over long before
+pub const RETURN_CAP: u32 = 1000;
 pub const KEYSPELL: [Tag; 3] = [Tag::Rean, Tag::Tut, Tag::Yawg];
 pub const TEFERIS_PROTECTION: &str = "Teferi's Protection";
 
@@ -434,7 +435,7 @@ pub fn make_tokens(g: &mut Game, p: PlayerId, mut spec: Tokens) -> Res<Vec<PermI
         return crate::impls::draconic_visitor::replace(g, p, spec.n);
     }
     let mut out = vec![];
-    let mut n = repl::tokens(g, p, spec.n); // the tokens step: doublers
+    let mut n = repl::creature_tokens(g, p, spec.n); // the tokens step: doublers, Ojer Taq
     let have = g.player(p).perms.iter().filter(|&&m| g.perm(m).token).count();
     n = n.min(TOKEN_CAP.saturating_sub(have) as u32); // runaway token growth is already lethal
     if n == 0 {
@@ -703,6 +704,13 @@ pub fn leave(g: &mut Game, m: PermId) -> Res {
     // a creature dying under Hushbringer causes no triggered ability (what it set up before, and a duration that ends, still do)
     let hushed = g.dying == Some(m) && g.is_creature(m) && repl::hushed(g);
     if on {
+        if let Some(b) = g.cur_batch
+            && !g.perm(m).neutered
+            && !g.perm(m).phased
+            && [Tag::Clamp, Tag::Mikaeus, Tag::Bartist, Tag::Drain].iter().any(|&t| card_tag(g, m, t))
+        {
+            g.batch_left.push((b, m)); // see `Game::batch_left`
+        }
         crate::impls::vondam_elspeth::leaving(g, m); // Syr Vondam: his power as he leaves, and the wipe he leaves in
         crate::engine::stack::note_leaving(g, m);
     }
@@ -719,6 +727,9 @@ pub fn leave(g: &mut Game, m: PermId) -> Res {
         g.perm_mut(m).data.remove(DataKey::PhaseInWith);
         if !g.control_links.is_empty() {
             crate::engine::control::end_links(g);
+        }
+        if g.drain_loop.0.is_some() {
+            crate::impls::t4::loop_opened(g, p);
         }
     }
     g.bf_ver += 1;
@@ -990,6 +1001,16 @@ pub fn last_chance(g: &mut Game, q: PlayerId) -> Res<bool> {
         || grace_last_chance(g, q)?) // --- card-models-3: Angel's Grace (can't lose this turn)
 }
 
+/// the window before a shortcut loop takes q out, or takes q's permanents: a person gets priority to answer it, the AI
+/// casts what saves it (`last_chance`). True: q's life total can't change now
+pub fn loop_window(g: &mut Game, q: PlayerId) -> Res<bool> {
+    if g.humans.get(q).is_some() {
+        crate::human::human::loop_priority(g, q)?;
+        return Ok(g.player(q).life_locked);
+    }
+    last_chance(g, q)
+}
+
 /// Angel's Grace in force for q this turn, or cast now (a Tier 6 seat holding it with {W} open): q can't lose
 fn grace_last_chance(g: &mut Game, q: PlayerId) -> Res<bool> {
     use crate::impls::t6_stax::grace_active;
@@ -1092,6 +1113,23 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
         }
         return flush_gy_shuffles(g);
     }
+    // Skullclamp: the ones on it, read before it leaves (leaving unattaches them), and the ones destroyed with it by the
+    // same wipe
+    let clamps: Vec<(PlayerId, PermId)> = if creature {
+        let gone = g.batch_left.iter().filter(|x| Some(x.0) == g.cur_batch).map(|x| (g.perm(x.1).owner, x.1));
+        g.players
+            .iter()
+            .flat_map(|q| q.perms.iter().map(|&e| (q.id, e)))
+            .filter(|&(_, e)| {
+                let x = g.perm(e);
+                x.on_bf && !x.phased && !x.neutered
+            })
+            .chain(gone)
+            .filter(|&(_, e)| g.perm(e).attached == Some(m) && card_tag(g, e, Tag::Clamp))
+            .collect()
+    } else {
+        vec![]
+    };
     let prev = g.dying.replace(m); // Auras that care how their creature left (Gift of Immortality)
     let r = leave(g, m);
     g.dying = prev;
@@ -1100,11 +1138,24 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
         g.died_turn = Some(g.turn_stamp()); // Barad-dûr
     }
     g.resolving += 1; // its dies triggers wait until the card is in the graveyard
-    let r = die_triggers(g, m, p, cause, selfdies.is_some(), creature);
+    let r = die_triggers(g, m, p, cause, selfdies.is_some(), creature).and_then(|()| clamp_draws(g, m, &clamps));
     g.resolving -= 1;
     r?;
     if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
         crate::engine::stack::flush_triggers(g)?;
+    }
+    Ok(())
+}
+
+/// "Whenever equipped creature dies, draw two cards" (Skullclamp): `clamps` are the ones that were on m
+fn clamp_draws(g: &mut Game, m: PermId, clamps: &[(PlayerId, PermId)]) -> Res {
+    for &(q, e) in clamps {
+        for _ in 0..dies_times(g, q, m) {
+            if g.player(q).alive && trigger_window(g, q, Some(e), "draw two cards", None)? {
+                draw(g, q, 2, false)?;
+                g.player_mut(q).stat("clamp_draws", 2);
+            }
+        }
     }
     Ok(())
 }
@@ -1206,22 +1257,34 @@ fn card_tag_str(g: &Game, m: PermId, t: Tag) -> Option<&str> {
 }
 
 fn hand_tag_death(g: &mut Game, q: PlayerId, p: PlayerId, m: PermId, creature: bool) -> Res {
-    // how many of q's permanents with tag t see this death: the ones still on the battlefield, and the dying creature
-    // itself ("this creature or another creature dies"), which has already left by now (`leave` comes first), read as
-    // it last was: q's, with its abilities
+    // how many of q's permanents with tag t see this death: the ones still on the battlefield, those that left at the
+    // same time (`Game::batch_left`), and the dying creature itself ("this creature or another creature dies"), which
+    // has already left by now (`leave` comes first), read as it last was: q's, with its abilities
     let seeing = |g: &Game, t: Tag| -> usize {
-        let on_bf = find(g, q, t).iter().filter(|&&a| a != m && !g.perm(a).neutered).count();
+        let on_bf = find(g, q, t)
+            .iter()
+            .filter(|&&a| {
+                a != m && !g.perm(a).neutered && !g.batch_entered.iter().any(|&(b, x)| Some(b) == g.cur_batch && x == a)
+            })
+            .count();
         let itself = p == q && card_tag(g, m, t) && !g.perm(m).neutered;
-        on_bf + usize::from(itself)
+        let together = g
+            .batch_left
+            .iter()
+            .filter(|&&(b, a)| Some(b) == g.cur_batch && a != m && g.perm(a).owner == q && card_tag(g, a, t))
+            .count();
+        on_bf + together + usize::from(itself)
     };
     // Blood Artist: "this creature or another creature dies": one drain per Artist you control (two drained once)
     let artists = if creature { seeing(g, Tag::Bartist) } else { 0 };
     for _ in 0..artists {
-        let opps: Vec<PlayerId> = g.opps(q).collect();
         let target = if crate::human::is_human(g, q) {
             crate::human::gaps_t2::pick_player(g, q, "Blood Artist")? // "target player": the person's pick, you included
         } else {
-            max_by(&opps, |o| threat(g, q, o))
+            // "target player": an opponent that can be targeted, else its own controller (lose 1, gain 1)
+            let opps = crate::engine::choice::target_opps(g, q);
+            let me = crate::engine::choice::player_legal(g, q, q, &|_, _| true).then_some(q);
+            max_by(&opps, |o| threat(g, q, o)).or(me)
         };
         if let Some(t) = target {
             lose_life(g, t, 1, Some(q), "drain", None)?; // Blood Artist
@@ -1290,41 +1353,47 @@ fn die_rest(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, creature: bool) ->
     if d.bomb != 0 && x.orig == p && !g.player(p).removed_bombs.contains(&cd) {
         g.player_mut(p).removed_bombs.push(cd);
     }
-    let is_cmd_card = g.player(p).is_commander(cd);
-    // undying from Mikaeus
-    let person = crate::human::is_human(g, p);
-    if has(g, p, Tag::Mikaeus)
+    // undying and persist return the card under its owner's control, whoever controlled it as it died
+    // undying from Mikaeus: it asks only that there is no +1/+1 counter now, however often the card has come back. A
+    // Mikaeus destroyed by the same wipe still gave it
+    let mikaeus = has(g, p, Tag::Mikaeus)
+        || g.batch_left
+            .iter()
+            .any(|&(b, k)| Some(b) == g.cur_batch && k != m && g.perm(k).owner == p && card_tag(g, k, Tag::Mikaeus));
+    if !x.neutered && mikaeus
         && d.creature
         && g.is_creature(m) // not a returned Enduring Tenacity / Vitality (an enchantment, `DataKey::NotCreature`)
-        && !d.tag(Tag::Human)
+        && !crate::engine::chars::is_human_creature(g, m)
         && !d.tag(Tag::Mikaeus)
-        && (person || !x.undying) // (a person's creature may come back again: undying only asks that it has no +1/+1 counter now)
         && x.plus <= 0
-        && x.orig == p
+        && returns_left(g, cd)
         && trigger_window(g, p, Some(m), "undying", None)?
     {
         // a commander is still on its way to the graveyard here (`to_zone_card` puts it in the command zone below), so
         // the owner lets undying return it instead (Thraximundar under Mikaeus): it comes back a commander
-        let n = enter(g, p, cd, Enter { undying: true, ..Enter::default() })?;
+        // (the card returns, not what it was a copy of)
+        let n = enter(g, x.orig, x.real_card(), Enter { undying: true, ..Enter::default() })?;
         g.perm_mut(n).is_cmd = x.is_cmd;
-        if !person {
-            g.perm_mut(n).plus = 1; // (for a person the enter step's counters stay: Triskelion comes back with 3 + 1)
-        }
         g.perm_mut(n).undying = true;
         g.player_mut(p).stat("undying", 1);
         return Ok(());
     }
+    // (a commander with undying or persist may return this way too instead of going to the command zone, as under
+    // Mikaeus: it comes back a commander)
     let (undying, persist) = (d.has_kw("undying"), d.has_kw("persist"));
-    if (undying || persist) && x.orig == p && !is_cmd_card && !repl::no_graveyard(g, p) && returns_left(g, cd) {
+    if !x.neutered && (undying || persist) && !repl::no_graveyard(g, x.orig) && returns_left(g, cd) {
         if undying && x.plus <= 0 && trigger_window(g, p, Some(m), "undying", None)? {
-            enter(g, p, cd, Enter { undying: true, ..Enter::default() })?; // back with a +1/+1 counter
+            // back with a +1/+1 counter
+            let n = enter(g, x.orig, x.real_card(), Enter { undying: true, ..Enter::default() })?;
+            g.perm_mut(n).is_cmd = x.is_cmd;
             g.player_mut(p).stat("undying", 1);
             return Ok(());
         }
         if persist && x.plus >= 0 && trigger_window(g, p, Some(m), "persist", None)? {
             // back with a -1/-1 counter (none under Melira)
             let plus = if repl::melira(g, p) { 0 } else { -1 };
-            enter(g, p, cd, Enter { plus, ..Enter::default() })?;
+            let n = enter(g, x.orig, x.real_card(), Enter { plus, ..Enter::default() })?;
+            g.perm_mut(n).is_cmd = x.is_cmd;
             g.player_mut(p).stat("persist", 1);
             return Ok(());
         }
@@ -1346,7 +1415,7 @@ fn die_rest(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, creature: bool) ->
         && !repl::no_graveyard(g, p)
         && trigger_window(g, p, Some(m), "Ferocity of the Hunt: return it to the battlefield tapped", None)?
     {
-        let n = enter(g, x.orig, cd, Enter::default())?;
+        let n = enter(g, x.orig, x.real_card(), Enter::default())?;
         g.perm_mut(n).tapped = true;
         return Ok(());
     }
@@ -1354,7 +1423,8 @@ fn die_rest(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, creature: bool) ->
         return Ok(()); // Perigee Beckoner: it returns to the battlefield
     }
     if !ghostform_moved {
-        to_zone_card(g, m, Zone::Gy);
+        let stays = creature && crate::impls::fix_shared::ojer_stays_to_return(g, m)?;
+        to_zone_card_inner(g, m, Zone::Gy, stays);
     }
     if !g.hooks.is_empty() && creature {
         fire_trigger(g, Event::CreatureToGy, Call::Leaves { m })?; // Nim Deathmantle
@@ -1988,7 +2058,7 @@ pub fn token_copy_of(g: &mut Game, p: PlayerId, src: PermId, marks: &[(DataKey, 
             made
         } else {
             let exc = CopyExc { revert_to: None, ..x.exc };
-            let n = repl::tokens(g, p, 1);
+            let n = if creature { repl::creature_tokens(g, p, 1) } else { repl::tokens(g, p, 1) };
             let mut made = vec![];
             for _ in 0..n {
                 let Some(t) = enter_token_copy_with(g, p, x.cd.unwrap(), (exc != CopyExc::default()).then_some(exc))?
@@ -2664,7 +2734,7 @@ pub fn archon_trig(g: &mut Game, p: PlayerId, q: Option<PlayerId>) -> Res {
     } else {
         q
     };
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let opps: Vec<PlayerId> = crate::engine::choice::target_opps(g, p);
     let Some(q) = q.or_else(|| max_by(&opps, |o| threat(g, p, o))) else { return Ok(()) };
     edict(g, q, false)?;
     let n = hand_count(g, q) as u64;
@@ -3364,7 +3434,8 @@ pub fn tergrid_steal(g: &mut Game, loser: PlayerId, c: CardId, gy_owner: PlayerI
 
 /// the opponent controlling Opposition Agent while p searches, if any
 pub fn agent_for(g: &Game, p: PlayerId) -> Option<PlayerId> {
-    g.opps(p).find(|&q| g.player(q).perms.iter().any(|&m| card_tag(g, m, Tag::Agent) && !g.perm(m).phased))
+    let works = |m: PermId| card_tag(g, m, Tag::Agent) && !g.perm(m).phased && !g.perm(m).neutered;
+    g.opps(p).find(|&q| g.player(q).perms.iter().any(|&m| works(m)))
 }
 
 /// Opposition Agent: the searching player exiles the card; a may play it (held in a's hand here)

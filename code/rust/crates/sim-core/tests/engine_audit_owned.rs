@@ -146,7 +146,6 @@ fn zirda_offers_cant_block() {
 }
 
 #[test]
-#[ignore = "engine audit: Skullclamp stats, open"]
 fn skullclamp_gives_plus_one_minus_one() {
     let mut g = game();
     let c = perm(&mut g, P, "Skullclamp");
@@ -156,7 +155,6 @@ fn skullclamp_gives_plus_one_minus_one() {
 }
 
 #[test]
-#[ignore = "engine audit: Skullclamp death draw, open"]
 fn skullclamp_draws_two_when_the_equipped_creature_dies() {
     let mut g = game();
     let c = perm(&mut g, P, "Skullclamp");
@@ -169,7 +167,6 @@ fn skullclamp_draws_two_when_the_equipped_creature_dies() {
 }
 
 #[test]
-#[ignore = "engine audit: Skullclamp equip for a person, open"]
 fn skullclamp_can_be_equipped_by_a_person() {
     let mut g = game();
     let c = perm(&mut g, P, "Skullclamp");
@@ -193,14 +190,12 @@ fn drain_pair(pair: [&str; 2]) -> i32 {
 }
 
 #[test]
-#[ignore = "engine audit: Sanguine Bond and Exquisite Blood depth guard, open"]
 fn person_sanguine_bond_and_exquisite_blood_drain_to_death() {
     // Each trigger causes the other; the loop ends only when no opponent is left.
     assert_eq!(drain_pair(["Sanguine Bond", "Exquisite Blood"]), 0, "one life gained kills the opponent");
 }
 
 #[test]
-#[ignore = "engine audit: Sanguine Bond and Exquisite Blood depth guard, open"]
 fn ai_seat_sanguine_bond_and_exquisite_blood_drain_to_death() {
     // The same loop without the combo shortcut, on a seat no person plays.
     let mut g = game();
@@ -272,7 +267,6 @@ fn parallax_wave_exiles_a_creature_until_it_leaves() {
 }
 
 #[test]
-#[ignore = "engine audit: Mondrak doubling, open"]
 fn mondrak_doubles_tokens() {
     let mut g = game();
     perm(&mut g, P, "Mondrak, Glory Dominus");
@@ -281,7 +275,6 @@ fn mondrak_doubles_tokens() {
 }
 
 #[test]
-#[ignore = "engine audit: Ojer Taq tripling, open"]
 fn ojer_taq_triples_creature_tokens() {
     let mut g = game();
     perm(&mut g, P, "Ojer Taq, Deepest Foundation // Temple of Civilization");
@@ -290,7 +283,6 @@ fn ojer_taq_triples_creature_tokens() {
 }
 
 #[test]
-#[ignore = "engine audit: Ojer Taq return as a land, open"]
 fn ojer_taq_returns_as_its_land_when_it_dies() {
     let mut g = game();
     let o = perm(&mut g, P, "Ojer Taq, Deepest Foundation // Temple of Civilization");
@@ -540,7 +532,6 @@ fn person_dark_depths_removes_an_ice_counter() {
 }
 
 #[test]
-#[ignore = "engine audit: Mikaeus reads Tag::Human (Priest of Gix), open"]
 fn mikaeus_does_not_affect_priest_of_gix() {
     // Oracle: other non-Human creatures; Priest of Gix is a Phyrexian Human Cleric Minion.
     let mut g = game();
@@ -769,7 +760,6 @@ fn gravecrawler_needs_only_a_zombie() {
 }
 
 #[test]
-#[ignore = "engine audit: win ignores Platinum Angel, open"]
 fn platinum_angel_stops_an_alternate_win() {
     let mut g = game();
     perm(&mut g, Q, "Platinum Angel");
@@ -1191,7 +1181,6 @@ fn ai_cut_down_does_not_aim_at_a_large_creature() {
 }
 
 #[test]
-#[ignore = "engine audit: AI Skullclamp only on toughness 1, open"]
 fn ai_equips_skullclamp_to_a_larger_creature() {
     let mut g = game_for("lurrus");
     lands(&mut g, P, "Plains", 1, false);

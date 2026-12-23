@@ -243,6 +243,16 @@ pub fn step_priority(g: &mut Game, q: PlayerId, step: &str, defender: Option<Pla
     respond(g, q, &prompt, None, None)
 }
 
+/// priority before a combo's loop is carried out as a shortcut (CR 732.2a): asked whenever q could do something
+pub fn loop_priority(g: &mut Game, q: PlayerId) -> Res {
+    if g.over || (autopass(g, q) != "all" && !can_act(g, q)?) {
+        return Ok(());
+    }
+    let Some(a) = g.active else { return Ok(()) };
+    let whose = if a == q { "Your".to_string() } else { format!("{}'s", name_of(g, a)) };
+    respond(g, q, &format!("{whose} combo loop is about to be carried out"), None, None)
+}
+
 /// anything q could do at instant speed now: an instant or flash card they can afford, or an ability
 pub fn can_act(g: &mut Game, q: PlayerId) -> Res<bool> {
     if can_respond(g, q) {
@@ -479,7 +489,7 @@ pub fn counter_cands(g: &Game, q: PlayerId, c: CardId) -> Vec<&StackItem> {
         .collect()
 }
 
-fn counter_target(g: &mut Game, q: PlayerId, c: CardId) -> Res<Result<(u32, CardId, Vec<CardId>), String>> {
+pub(crate) fn counter_target(g: &mut Game, q: PlayerId, c: CardId) -> Res<Result<(u32, CardId, Vec<CardId>), String>> {
     let trap = card_name(g, c) == "Mindbreak Trap";
     let cands = counter_cands(g, q, c);
     if cands.is_empty() {
@@ -1019,6 +1029,7 @@ fn use_perm_inner(g: &mut Game, p: PlayerId, m: PermId) -> Res<Option<String>> {
             crate::impls::cloud::note_equip(g, p); // Forge Anew: the first equip of the turn is spent
             crate::glog!(g, "  {} equips {} to {}", name_of(g, p), mname, perm_name(g, t));
             stack::equip_ability(g, p, m, t)?;
+            engine::life::check_state(g)?; // (Skullclamp's -1 kills an X/1)
             Ok(None)
         }
         AbilityKind::Extra(f) => f(g, p, m),

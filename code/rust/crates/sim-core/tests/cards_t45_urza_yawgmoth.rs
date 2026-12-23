@@ -440,6 +440,10 @@ fn hullbreaker_horror_loops_free_artifacts_with_urza() {
     hand(&mut g, P0, &["Mox Opal"]);
     assert!(!combos::ready(&g, P0, i), "no Urza, no Sol Ring");
     perm(&mut g, P0, "Urza, Lord High Artificer");
+    // (the deck's Ballista has X = 0 when Urza's {5} finds it, and the One Ring may be found after it: no sure finisher)
+    assert!(!combos::ready(&g, P0, i));
+    let oracle = card(&g, "Thassa's Oracle");
+    g.player_mut(P0).library.push(oracle);
     assert!(combos::ready(&g, P0, i));
 }
 

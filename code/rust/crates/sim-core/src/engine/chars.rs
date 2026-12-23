@@ -152,6 +152,16 @@ pub const NONCREATURE_TYPES: [&str; 9] =
 /// m's subtypes (lower case): printed for Scryfall-built cards, set on tokens by their maker (Python's `subtypes`)
 pub fn subtypes(g: &Game, m: PermId) -> Vec<Sym> {
     let x = g.perm(m);
+    if x.data.truthy(DataKey::Facedown) {
+        return vec![]; // a face-down permanent is a creature with no creature types (CR 708.2)
+    }
+    if let Some(Val::Str(s)) = x.data.get(DataKey::NewType) {
+        // an Elk, an Insect, a Coward: that type, and what it became "in addition" since
+        let s: Sym = s;
+        let mut all = vec![s];
+        all.extend(x.ttypes.iter().copied().filter(|t| *t != s));
+        return all;
+    }
     if let Some(s) = x.exc.only_subtype {
         return vec![s]; // a copy that has only this creature type (Preston's Illusions)
     }
@@ -197,6 +207,12 @@ pub fn has_subtype(g: &Game, m: PermId, t: &str) -> bool {
         return true;
     }
     is_creature(g, m) && !NONCREATURE_TYPES.contains(&t) && all_creature_types(g, m)
+}
+
+/// m is a Human: its creature types as they are now (`subtypes`: printed, changeling, a token's, the hand tag of a card
+/// built without types; none face down, one after a transforming Aura), or every type (Maskwood Nexus)
+pub fn is_human_creature(g: &Game, m: PermId) -> bool {
+    has_subtype(g, m, "human")
 }
 
 // ================================================================== layer 5: colour
@@ -401,7 +417,7 @@ pub fn static_bonus(g: &Game, m: PermId) -> i32 {
     if has(g, p, Tag::Anthem2) && !tagged(Tag::Anthem2) {
         b += 2; // Elesh Norn, Grand Cenobite
     }
-    if has(g, p, Tag::Anthemnh) && !tagged(Tag::Anthemnh) && !tagged(Tag::Human) {
+    if has(g, p, Tag::Anthemnh) && !tagged(Tag::Anthemnh) && !is_human_creature(g, m) {
         b += 1; // Mikaeus
     }
     if has(g, p, Tag::Warleader) {

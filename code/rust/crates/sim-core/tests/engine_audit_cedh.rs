@@ -234,7 +234,6 @@ fn praetors_grasp_searches_an_opponents_library() {
 }
 
 #[test]
-#[ignore = "engine audit: dramatic reversal normally untaps nonlands only, open"]
 fn dramatic_reversal_normally_untaps_nonlands_only() {
     // Oracle normal spell, no combo prerequisites; engine/cast.rs:1228.
     let mut g = game();

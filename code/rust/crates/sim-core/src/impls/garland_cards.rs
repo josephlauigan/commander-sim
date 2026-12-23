@@ -104,7 +104,8 @@ fn aboard_target(g: &Game, p: PlayerId, src: PermId) -> Option<(PermId, f64)> {
                 && g.perm(m).owner == p
                 && g.perm(m).orig == p
                 && !g.perm(m).token
-                && g.perm(m).cd.is_some_and(|c| !g.db.get(c).has_subtype("pilot"))
+                && g.perm(m).cd.is_some()
+                && !crate::engine::chars::has_subtype(g, m, "pilot")
         })
         .collect();
     let best = max_by(&cands, |m| super::blue_cards::etb_score(g, p, m))?;

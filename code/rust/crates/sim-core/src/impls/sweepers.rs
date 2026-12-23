@@ -297,7 +297,8 @@ fn titan_damage(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     }
     let mut left = 3;
     // lethal to a player: all of it at that player
-    if let Some(q) = opps.iter().copied().filter(|&q| g.player(q).life <= 3).min_by_key(|&q| g.player(q).life) {
+    let faces = crate::engine::choice::target_opps(g, p);
+    if let Some(q) = faces.iter().copied().filter(|&q| g.player(q).life <= 3).min_by_key(|&q| g.player(q).life) {
         crate::glog!(g, "    Inferno Titan deals 3 damage to {}", g.player(q).name);
         lose_life(g, q, 3, Some(p), "burn", None)?;
         return check_state(g);
@@ -367,7 +368,7 @@ fn titan_damage(g: &mut Game, p: PlayerId, src: PermId) -> Res {
             if l <= 0 {
                 apply_removal(g, Some(p), w, "dmg6", None)?;
             }
-        } else if let Some(q) = opps.iter().copied().min_by_key(|&q| g.player(q).life) {
+        } else if let Some(q) = faces.iter().copied().min_by_key(|&q| g.player(q).life) {
             lose_life(g, q, left, Some(p), "burn", None)?;
         }
     }

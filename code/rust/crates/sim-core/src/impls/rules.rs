@@ -12,7 +12,7 @@ use super::partials::{
     at_once, best_opp_creature, best_opp_nonland, eot_kw, first_max, first_min, name_of, of_type, on, pack,
     remove_card, unpack,
 };
-use super::t3::{card_is, controls, eot, live_creatures, sort_desc, top_threat};
+use super::t3::{card_is, controls, eot, live_creatures, sort_desc};
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::castable;
 use crate::engine::cast::discard_worst;
@@ -214,8 +214,13 @@ pub fn transform_away(g: &mut Game, m: PermId, kind: Sym) -> Res {
         crate::glog!(g, "    {} becomes a {}", g.perm(m).name, land);
         return Ok(());
     }
+    // the Aura that does it, when one does: it keeps what it takes away (`transform_detach` gives it back)
+    let aura = g.rem_src.filter(|&a| g.perm(a).on_bf && is_type_aura(g, a, kind));
+    let before = transform_state(g, m);
     let x = g.perm_mut(m);
     x.neutered = true;
+    // its creature types go (types added from here on are kept on top of the new one); card types stay listed
+    x.ttypes.retain(|t| matches!(*t, "artifact" | "enchantment" | "land"));
     if kind == "elk" {
         (x.pow, x.tgh) = (3, 3);
         x.data.set(DataKey::Elk, Val::Bool(true));
@@ -225,11 +230,33 @@ pub fn transform_away(g: &mut Game, m: PermId, kind: Sym) -> Res {
         (x.pow, x.tgh) = (0, 1);
         x.data.set(DataKey::Indestr, Val::Bool(true));
     }
+    let only = match kind {
+        "elk" => "elk",
+        "coward" => "coward",
+        _ => "insect",
+    };
+    x.data.set(DataKey::NewType, Val::Str(only)); // it loses its other creature types
     (x.fly, x.dt, x.lifelink) = (false, false, false);
     if kind == "mutate" {
         x.plus = x.plus.min(0);
     }
     g.bf_ver += 1;
+    let lost_plus = before.plus - g.perm(m).plus;
+    match aura {
+        Some(a) => {
+            g.perm_mut(a).data.set(DataKey::Held, TransformState { plus: lost_plus, ..before }.val());
+            crate::impls::zur::lock_attach(g, a, m)?;
+        }
+        None => {
+            // a change for good (Oko): an Aura leaving later does not undo it
+            let now = TransformState { plus: 0, ..transform_state(g, m) }.val();
+            for a in g.auras.clone() {
+                if g.perm(a).attached == Some(m) && is_type_aura(g, a, "") {
+                    g.perm_mut(a).data.set(DataKey::Held, now.clone());
+                }
+            }
+        }
+    }
     crate::glog!(
         g,
         "    {} becomes a {} with no abilities",
@@ -241,6 +268,102 @@ pub fn transform_away(g: &mut Game, m: PermId, kind: Sym) -> Res {
         }
     );
     Ok(())
+}
+
+/// an Aura that changes the types of what it enchants (`rem=elk`, `mutate`, `coward`); `kind` "" is any of them
+fn is_type_aura(g: &Game, a: PermId, kind: &str) -> bool {
+    g.perm(a).cd.is_some_and(|c| {
+        let d = g.db.get(c);
+        d.types.has(Types::ENCHANTMENT)
+            && d.tags
+                .str(Tag::Rem)
+                .is_some_and(|r| matches!(r, "elk" | "mutate" | "coward") && (kind.is_empty() || r == kind))
+    })
+}
+
+/// what a type-changing effect replaces on a permanent; `plus` is the +1/+1 counters it removed
+struct TransformState {
+    pow: i32,
+    tgh: i32,
+    flags: [bool; 7],
+    new_type: Val,
+    plus: i32,
+    ttypes: Vec<Sym>,
+}
+
+fn transform_state(g: &Game, m: PermId) -> TransformState {
+    let x = g.perm(m);
+    TransformState {
+        pow: x.pow,
+        tgh: x.tgh,
+        flags: [
+            x.fly,
+            x.dt,
+            x.vig,
+            x.lifelink,
+            x.neutered,
+            x.data.truthy(DataKey::Indestr),
+            x.data.truthy(DataKey::Elk),
+        ],
+        new_type: x.data.get(DataKey::NewType).cloned().unwrap_or(Val::None),
+        plus: x.plus,
+        ttypes: x.ttypes.clone(),
+    }
+}
+
+impl TransformState {
+    fn val(&self) -> Val {
+        let mut v = vec![Val::Int(self.pow as i64), Val::Int(self.tgh as i64), Val::Int(self.plus as i64)];
+        v.extend(self.flags.iter().map(|&b| Val::Bool(b)));
+        v.push(self.new_type.clone());
+        v.extend(self.ttypes.iter().map(|&t| Val::Str(t)));
+        Val::List(v)
+    }
+}
+
+/// the type-changing Aura `a` left the battlefield: what it took away comes back. Where a later one still holds the
+/// permanent, that one takes over what this one kept
+pub fn transform_detach(g: &mut Game, a: PermId) {
+    if !is_type_aura(g, a, "") {
+        return;
+    }
+    let Some(Val::List(v)) = g.perm(a).data.get(DataKey::Held).cloned() else { return };
+    g.perm_mut(a).data.set(DataKey::Held, Val::None);
+    let Some(host) = g.perm(a).attached.filter(|&h| g.perm(h).on_bf) else { return };
+    let at = g.auras.iter().position(|&b| b == a).map_or(g.auras.len(), |i| i + 1);
+    let later = g.auras[at..].iter().copied().find(|&b| g.perm(b).attached == Some(host) && is_type_aura(g, b, ""));
+    if let Some(b) = later {
+        g.perm_mut(b).data.set(DataKey::Held, Val::List(v));
+        return;
+    }
+    let int = |i: usize| if let Some(Val::Int(n)) = v.get(i) { *n as i32 } else { 0 };
+    let flag = |i: usize| matches!(v.get(i), Some(Val::Bool(true)));
+    let x = g.perm_mut(host);
+    (x.pow, x.tgh) = (int(0), int(1));
+    x.plus += int(2);
+    (x.fly, x.dt, x.vig, x.lifelink, x.neutered) = (flag(3), flag(4), flag(5), flag(6), flag(7));
+    for (key, on) in [(DataKey::Indestr, flag(8)), (DataKey::Elk, flag(9))] {
+        if on {
+            x.data.set(key, Val::Bool(true));
+        } else {
+            x.data.remove(key);
+        }
+    }
+    match v.get(10) {
+        Some(Val::Str(t)) => x.data.set(DataKey::NewType, Val::Str(t)),
+        _ => {
+            x.data.remove(DataKey::NewType);
+        }
+    }
+    for t in v.iter().skip(11) {
+        if let Val::Str(t) = t
+            && !x.ttypes.contains(t)
+        {
+            x.ttypes.push(t);
+        }
+    }
+    g.bf_ver += 1;
+    crate::glog!(g, "    {} is itself again", g.perm(host).name);
 }
 
 // ================================================================== Council's Judgment: the vote
@@ -443,7 +566,8 @@ fn boros_charm(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res
     if !can_pay_spell(g, p, c, 0, "RW", false) || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
-    let lethal = g.opps(p).find(|&q| g.player(q).life <= 4 && !shielded(g, q));
+    let lethal =
+        crate::engine::choice::target_opps(g, p).into_iter().find(|&q| g.player(q).life <= 4 && !shielded(g, q));
     let Some(q) = lethal else { return Ok(vec![]) };
     Ok(vec![Opt {
         utility: 9.0,
@@ -474,7 +598,7 @@ fn boros_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 const HAND_WRITTEN_MANA_ABILITIES: &[&str] = &["Bog Witch"];
 
 /// a Phyrexian Revoker on the battlefield names `name` (its text has no mana-ability exception, unlike Pithing Needle's)
-fn revoker_names(g: &Game, name: &str) -> bool {
+pub(crate) fn revoker_names(g: &Game, name: &str) -> bool {
     g.players.iter().any(|q| {
         q.perms.iter().any(|&m| {
             let x = g.perm(m);
@@ -582,13 +706,13 @@ pub fn card_ability_locked(g: &Game, p: PlayerId, c: CardId) -> bool {
 pub fn emblem_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     if g.player(p).emblems.contains(&"chandra") {
         let t = best_opp_creature(g, p, |g, m| etgh(g, m) <= 5);
-        let lethal = g.opps(p).find(|&q| g.player(q).life <= 5);
+        let lethal = crate::engine::choice::target_opps(g, p).into_iter().find(|&q| g.player(q).life <= 5);
         if let Some(q) = lethal {
             lose_life(g, q, 5, Some(p), "burn", Some(true))?;
         } else if let Some(t) = t.filter(|&t| pval(g, t) >= 4.0) {
             apply_removal(g, Some(p), t, "dmg5", None)?;
         } else {
-            let opps: Vec<PlayerId> = g.opps(p).collect();
+            let opps = crate::engine::choice::target_opps(g, p);
             if let Some(q) = first_min(&opps, |q| g.player(q).life) {
                 lose_life(g, q, 5, Some(p), "burn", Some(true))?;
             }
@@ -1316,7 +1440,10 @@ pub const LDG_ULT: WalkerAb =
 
 /// Jace, the Mind Sculptor -12: the most threatening opponent's library is exiled; its hand becomes its library
 fn jtms_ult(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    let Some(q) = top_threat(g, p) else { return Ok(()) };
+    let legal = crate::engine::choice::target_opps(g, p);
+    let Some(q) = crate::engine::zones::max_by(&legal, |q| crate::engine::values::threat(g, p, q)) else {
+        return Ok(());
+    };
     let pl = g.player_mut(q);
     let lib = std::mem::take(&mut pl.library);
     pl.exile.extend(lib);

@@ -1821,13 +1821,8 @@ fn coat_on(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 
 /// partials._ctypes: a creature's creature types
 fn ctypes(g: &Game, m: PermId) -> Vec<Sym> {
-    let x = g.perm(m);
-    match x.cd {
-        Some(c) => {
-            g.db.get(c).subtypes.iter().filter(|t| !matches!(&***t, "aura" | "equipment")).map(|t| intern(t)).collect()
-        }
-        None => x.ttypes.iter().copied().filter(|t| !matches!(*t, "land" | "artifact")).collect(),
-    }
+    let card_type = |t: &Sym| matches!(*t, "aura" | "equipment" | "land" | "artifact" | "enchantment");
+    crate::engine::chars::subtypes(g, m).into_iter().filter(|t| !card_type(t)).collect()
 }
 
 /// partials.coat_bonus: Coat of Arms: +1/+1 per other creature sharing a creature type (cached per battlefield
@@ -2626,7 +2621,7 @@ fn fanatic(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<Vec<
         return Ok(vec![]);
     }
     let t = best_opp_creature(g, p, |g, m| etgh(g, m) <= 1);
-    if let Some(q) = g.opps(p).find(|&q| g.player(q).life <= 1) {
+    if let Some(q) = crate::engine::choice::target_opps(g, p).into_iter().find(|&q| g.player(q).life <= 1) {
         return Ok(vec![opt_ability(9.0, "Mogg Fanatic (lethal)".into(), src, fanatic_kill, q.0 as i64)]);
     }
     let Some(t) = t.filter(|&t| pval(g, t) >= 3.0) else { return Ok(vec![]) };

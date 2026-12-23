@@ -56,12 +56,13 @@ use crate::engine::life::{check_state, gain};
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
-use crate::engine::values::{epow, etgh, has_type, pval};
+use crate::engine::values::{epow, etgh, has_type, pval, stopped};
 use crate::engine::zones::{Enter, Tokens, die, enter, make_tokens, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::impls::combos::{Combo, QUIET, Ready};
+use crate::impls::combos::{Combo, QUIET, Ready, Supply, mana_sink};
+use crate::impls::line_check::{self as check, Takes};
 use crate::impls::partials::at_once;
 use crate::impls::t5::is_artifact;
 use crate::state::{Ctx, DataKey, Game, Perm, PermData, Step, Val};
@@ -99,9 +100,7 @@ fn owner(g: &Game, m: PermId) -> PlayerId {
     g.perm(m).owner
 }
 
-fn live(g: &Game, m: PermId) -> bool {
-    g.perm(m).on_bf && !g.perm(m).phased
-}
+use super::line_check::live;
 
 fn named(g: &Game, m: PermId, name: &str) -> bool {
     g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == name)
@@ -120,9 +119,7 @@ fn all_named(g: &Game, p: PlayerId, name: &str) -> Vec<PermId> {
     g.player(p).perms.iter().copied().filter(|&m| live(g, m) && named(g, m, name)).collect()
 }
 
-fn on_bf(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| live(g, m) && named(g, m, name))
-}
+use super::line_check::bf as on_bf;
 
 fn in_hand(g: &Game, p: PlayerId, name: &str) -> Option<CardId> {
     g.player(p).hand.iter().copied().find(|&c| cname(g, c) == name)
@@ -847,8 +844,7 @@ fn meathook_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     crate::glog!(g, "    The Meathook Massacre: X = {x}");
-    g.batch += 1; // they die together
-    let prev = g.cur_batch.replace(g.batch);
+    let prev = crate::engine::removal::batch_begin(g); // they die together
     // hold `resolving` as `removal::apply_wipe` does: no trigger of the first deaths resolves before the rest of the
     // batch has died (CR 603.3)
     g.resolving += 1;
@@ -873,7 +869,7 @@ fn meathook_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
             }
         }
     }
-    g.cur_batch = prev;
+    crate::engine::removal::batch_end(g, prev);
     g.resolving -= 1;
     r?;
     if g.resolving == 0 && !g.trig_queue.is_empty() {
@@ -894,73 +890,136 @@ fn free(g: &Game, c: CardId) -> bool {
     g.db.get(c).types.has(Types::ARTIFACT) && g.db.get(c).cmc == 0 && !g.db.get(c).land
 }
 
+/// (key permanents, cards to cast, whom it takes out) of a line of this module
+type Plan = Option<(Vec<PermId>, Vec<CardId>, Takes)>;
+
+fn ready_of(plan: Plan) -> Ready {
+    plan.map_or_else(NOT_READY, |(keys, casts, _)| (true, keys, casts))
+}
+
+fn takes_of(plan: Plan) -> Takes {
+    plan.map_or_else(Takes::none, |x| x.2)
+}
+
 /// Forensic Gadgeteer makes Basalt Monolith's untap {2}: it taps for {C}{C}{C}, so each loop nets one: unbounded
 /// colourless mana, a win with a mana sink (a tapped Monolith needs {2} to start)
-fn gadgeteer_basalt(g: &Game, p: PlayerId) -> Ready {
-    let Some(b) = on_bf(g, p, BASALT) else { return NOT_READY() };
+fn gadgeteer_plan(g: &Game, p: PlayerId) -> Plan {
+    let b = on_bf(g, p, BASALT).filter(|&b| check::works(g, p, b) && check::mana_works(g, p, b))?;
     let gad = on_bf(g, p, GADGETEER);
     let mut casts = vec![];
     let mut need = if g.perm(b).tapped { 2 } else { 0 };
     if gad.is_none() {
-        let Some(c) = in_hand(g, p, GADGETEER) else { return NOT_READY() };
+        let c = in_hand(g, p, GADGETEER)?;
         if !castable(g, p, c, "hand") {
-            return NOT_READY();
+            return None;
         }
         need += g.db.get(c).generic;
         casts.push(c);
     }
-    if !crate::impls::combos::mana_sink(g, p) || !can_pay(g, p, need, if casts.is_empty() { "" } else { "U" }, false) {
-        return NOT_READY();
+    let pips = if casts.is_empty() { "" } else { "U" };
+    let line: Vec<(CardId, &'static str)> = casts.iter().map(|&c| (c, "hand")).collect();
+    let supply = Supply { start: need, pips, ..Supply::default() };
+    let takes = mana_sink(g, p, &supply, &line);
+    if takes.is_empty() || !can_pay(g, p, need, pips, false) {
+        return None;
     }
-    (true, [Some(b), gad].into_iter().flatten().collect(), casts)
+    Some(([Some(b), gad].into_iter().flatten().collect(), casts, takes))
+}
+
+fn gadgeteer_basalt(g: &Game, p: PlayerId) -> Ready {
+    ready_of(gadgeteer_plan(g, p))
+}
+
+fn gadgeteer_takes(g: &Game, p: PlayerId) -> Takes {
+    takes_of(gadgeteer_plan(g, p))
 }
 
 /// Hullbreaker Horror: each spell cast returns a permanent to hand. With Urza, two free artifacts cast between each
 /// other (each taps for {U} first) make unbounded blue mana; with Sol Ring and a free spell, Sol Ring recast nets
 /// {1} each loop. Unbounded mana with a sink wins (Urza's {5} plays the library, or Walking Ballista).
-fn horror_loop(g: &Game, p: PlayerId) -> Ready {
+fn horror_plan(g: &Game, p: PlayerId) -> Plan {
     let horror = on_bf(g, p, HORROR);
     let mut casts = vec![];
     if horror.is_none() {
-        let Some(h) = in_hand(g, p, HORROR) else { return NOT_READY() };
+        let h = in_hand(g, p, HORROR)?;
         if !castable(g, p, h, "hand") || !can_pay_spell(g, p, h, g.db.get(h).generic, &g.db.get(h).pips, false) {
-            return NOT_READY();
+            return None;
         }
         casts.push(h);
     }
     let pl = g.player(p);
-    let free_hand: Vec<CardId> = pl.hand.iter().copied().filter(|&c| free(g, c) && castable(g, p, c, "hand")).collect();
-    let free_bf = pl.perms.iter().any(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| free(g, c)));
-    let urza = on_bf(g, p, URZA);
-    let sol = on_bf(g, p, "Sol Ring");
-    let looping = !free_hand.is_empty() && ((urza.is_some() && (free_bf || free_hand.len() >= 2)) || sol.is_some());
-    if !looping || !crate::impls::combos::mana_sink(g, p) {
-        return NOT_READY();
+    // the free artifacts are cast again and again, each for no mana
+    let again = |c: CardId| check::recasts(g, p, c, "hand") && check::free_cast_ok(g, p, c, "hand");
+    let free_hand: Vec<CardId> = pl.hand.iter().copied().filter(|&c| free(g, c) && again(c)).collect();
+    let free_bf = pl.perms.iter().any(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| free(g, c) && again(c)));
+    let urza = on_bf(g, p, URZA).filter(|&m| check::mana_works(g, p, m));
+    let sol = on_bf(g, p, "Sol Ring").filter(|&m| check::mana_works(g, p, m));
+    let by_urza = urza.is_some() && (free_bf || free_hand.len() >= 2);
+    let by_sol = sol.is_some_and(|m| g.perm(m).cd.is_some_and(|c| check::recasts(g, p, c, "hand")));
+    if free_hand.is_empty() || !(by_urza || by_sol) {
+        return None;
     }
-    let keys: Vec<PermId> = [horror, urza.or(sol)].into_iter().flatten().collect();
-    (true, keys, casts)
+    // with Urza the artifacts tap for {U} each time round; else Sol Ring's loop is colourless
+    let cost = casts.first().map(|&h| g.db.get(h));
+    let mut line: Vec<(CardId, &'static str)> = casts.iter().map(|&c| (c, "hand")).collect();
+    let supply = Supply {
+        start: cost.map_or(0, |d| d.generic),
+        pips: if cost.is_some() { "UU" } else { "" },
+        unlimited: Colors::from_letters(if by_urza { "U" } else { "" }),
+        ..Supply::default()
+    };
+    line.extend([(free_hand[0], "hand")]);
+    let takes = mana_sink(g, p, &supply, &line);
+    if takes.is_empty() {
+        return None;
+    }
+    let keys: Vec<PermId> = [horror, urza.filter(|_| by_urza).or(sol)].into_iter().flatten().collect();
+    Some((keys, casts, takes))
+}
+
+fn horror_loop(g: &Game, p: PlayerId) -> Ready {
+    ready_of(horror_plan(g, p))
+}
+
+fn horror_takes(g: &Game, p: PlayerId) -> Takes {
+    takes_of(horror_plan(g, p))
 }
 
 /// Reassembling Skeleton (returns for {1}{B}) or Gravecrawler (cast from the graveyard for {B} with another Zombie)
 /// sacrificed to an altar (Phyrexian Altar: one mana; Ashnod's: two; Warren Soultrader: 1 life, a Treasure) with
 /// Pitiless Plunderer's Treasure pays for its own return: unbounded deaths, a win with a death payoff
-fn plunderer_loop(g: &Game, p: PlayerId) -> Ready {
-    let (Some(pl), Some(altar)) = (on_bf(g, p, PLUNDERER), ALTARS.iter().find_map(|n| on_bf(g, p, n))) else {
-        return NOT_READY();
-    };
-    if named(g, altar, "Warren Soultrader") && g.player(p).life < 10 {
-        return NOT_READY();
+fn plunderer_plan(g: &Game, p: PlayerId) -> Plan {
+    let pl = on_bf(g, p, PLUNDERER)?;
+    // (the Treasure is a death trigger: nothing of the loop happens where creatures don't die)
+    if !check::deaths_work(g, p) {
+        return None;
     }
-    let in_gy = |n: &str| g.player(p).gy.iter().any(|&c| cname(g, c) == n);
-    let skel = on_bf(g, p, SKELETON).is_some() || (in_gy(SKELETON) && can_pay(g, p, 1, "B", false));
+    let altar = ALTARS
+        .iter()
+        .filter_map(|n| on_bf(g, p, n))
+        .find(|&m| if named(g, m, "Warren Soultrader") { check::works(g, p, m) } else { check::mana_works(g, p, m) })?;
+    if named(g, altar, "Warren Soultrader") && g.player(p).life < 10 {
+        return None;
+    }
+    let in_gy = |n: &str| g.player(p).gy.iter().copied().find(|&c| cname(g, c) == n);
+    // the Skeleton returns by its own ability, Gravecrawler is cast again each time
+    let skel = !stopped(g, SKELETON)
+        && !crate::impls::t6_stax::needle_stops(g, SKELETON)
+        && (on_bf(g, p, SKELETON).is_some() || (in_gy(SKELETON).is_some() && can_pay(g, p, 1, "B", false)));
     let zombie =
         g.player(p).perms.iter().any(|&m| live(g, m) && has_type(g, m, "zombie") && !named(g, m, GRAVECRAWLER));
-    let crawler =
-        zombie && (on_bf(g, p, GRAVECRAWLER).is_some() || (in_gy(GRAVECRAWLER) && can_pay(g, p, 0, "B", false)));
+    let crawler = on_bf(g, p, GRAVECRAWLER)
+        .and_then(|m| g.perm(m).cd)
+        .or_else(|| in_gy(GRAVECRAWLER).filter(|_| can_pay(g, p, 0, "B", false)))
+        .is_some_and(|c| zombie && check::recasts(g, p, c, "gy"));
     if !(skel || crawler) {
-        return NOT_READY();
+        return None;
     }
-    let Some(payoff) = crate::impls::combos::loop_payoff(g, p) else { return NOT_READY() };
+    let takes = check::death_takes(g, p, false);
+    if takes.is_empty() {
+        return None;
+    }
+    let payoff = crate::impls::combos::loop_payoff(g, p)?;
     // --- t3 lines: with Korvold out each sacrifice draws a card (not a "may"): the Skeleton and the Treasure that
     // returns it are two a pass (Warren Soultrader's two Treasures three; Gravecrawler on Phyrexian Altar one), and
     // the deaths the payoffs need must fit in the library. A payoff the lists don't rate counts as one target.
@@ -976,9 +1035,17 @@ fn plunderer_loop(g: &Game, p: PlayerId) -> Ready {
         2
     };
     if !crate::impls::t3_lines::korvold_fits(g, p, each, one, per) {
-        return NOT_READY();
+        return None;
     }
-    (true, vec![pl, altar, payoff], vec![])
+    Some((vec![pl, altar, payoff], vec![], takes))
+}
+
+fn plunderer_loop(g: &Game, p: PlayerId) -> Ready {
+    ready_of(plunderer_plan(g, p))
+}
+
+fn plunderer_takes(g: &Game, p: PlayerId) -> Takes {
+    takes_of(plunderer_plan(g, p))
 }
 
 pub static COMBOS: [Combo; 3] = [
@@ -990,6 +1057,7 @@ pub static COMBOS: [Combo; 3] = [
         finish: None,
         xcost: &[],
         steps: &[],
+        takes: Some(gadgeteer_takes),
     },
     Combo {
         name: "Hullbreaker Horror + Urza / Sol Ring + free artifacts",
@@ -999,6 +1067,7 @@ pub static COMBOS: [Combo; 3] = [
         finish: None,
         xcost: &[],
         steps: &[],
+        takes: Some(horror_takes),
     },
     Combo {
         name: "Reassembling Skeleton / Gravecrawler + Pitiless Plunderer + an altar + a death payoff",
@@ -1008,6 +1077,7 @@ pub static COMBOS: [Combo; 3] = [
         finish: None,
         xcost: &[],
         steps: &[],
+        takes: Some(plunderer_takes),
     },
 ];
 

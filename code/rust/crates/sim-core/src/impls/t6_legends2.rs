@@ -215,7 +215,8 @@ fn tataru_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = owner(g, src);
-    let opps: Vec<PlayerId> = g.opps(o).filter(|&q| !g.player(q).library.is_empty()).collect();
+    let mut opps = crate::engine::choice::target_opps(g, o);
+    opps.retain(|&q| !g.player(q).library.is_empty());
     let Some(t) = min_by(&opps, |q| threat(g, o, q)) else { return Ok(()) };
     if trigger_window(g, o, Some(src), "target opponent may draw a card", None)? {
         draw(g, t, 1, false)?;

@@ -304,6 +304,8 @@ fn double_strike_triggers_once_for_each_damage_step() {
     fight(&mut g, vec![c], vec![]);
     assert_eq!(counters(&g, j), 4, "two damage steps: two triggers");
     // blocked by a creature that survives both steps: two triggers too
+    // (the first Jitte goes: with two in play the legend rule, now checked between the steps, would take one)
+    zones::leave(&mut g, j).unwrap();
     let d = creature(&mut g, P0, 2, 2);
     give(&mut g, d, "double strike");
     let j2 = jitte(&mut g, P0, d, 0);

@@ -171,7 +171,10 @@ fn drain_target(g: &Game, p: PlayerId, spell: Option<CardId>, cards: usize) -> O
     let opps: Vec<PlayerId> = g
         .opps(p)
         .filter(|&q| {
-            g.player(q).alive && g.player(q).library.len() > cards && spell.is_none_or(|c| player_target_ok(g, p, c, q))
+            g.player(q).alive
+                && g.player(q).library.len() > cards
+                && spell.is_none_or(|c| player_target_ok(g, p, c, q))
+                && crate::engine::choice::player_legal(g, p, q, &|_, _| true)
         })
         .collect();
     min_by(&opps, |q| g.player(q).life as f64)
@@ -368,7 +371,6 @@ fn plunderer_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let p = owner(g, src);
-    let opps: Vec<PlayerId> = g.opps(p).collect();
     if crate::human::is_human(g, p) {
         // the person names the player after the trigger's window (the engine's probe run stops at the first window:
         // asking before it asked twice)
@@ -386,7 +388,7 @@ fn plunderer_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         q // Sheoldred is out: an opponent draws and loses 3 in all
     } else if g.player(p).life > 3 && g.player(p).library.len() > 2 {
         p
-    } else if let Some(q) = min_by(&opps, |q| g.player(q).life as f64) {
+    } else if let Some(q) = min_by(&crate::engine::choice::target_opps(g, p), |q| g.player(q).life as f64) {
         q
     } else {
         return Ok(());
@@ -451,7 +453,7 @@ fn creature_or_artifact(g: &Game, m: PermId) -> bool {
 // ------------------------------------------------------------------ Al Bhed Salvagers
 /// the weakest opponent (lowest life, the first of equals)
 fn weakest_opp(g: &Game, p: PlayerId) -> Option<PlayerId> {
-    g.opps(p).min_by_key(|&q| g.player(q).life)
+    crate::engine::choice::target_opps(g, p).into_iter().min_by_key(|&q| g.player(q).life)
 }
 
 fn salvagers_drain(g: &mut Game, src: Src) -> Res {
@@ -464,8 +466,9 @@ fn salvagers_drain(g: &mut Game, src: Src) -> Res {
     let picked = if human(g, o) { crate::human::gaps_t2::pick_opponent(g, o, "Al Bhed Salvagers")? } else { None };
     if let Some(q) = picked.or_else(|| weakest_opp(g, o)).filter(|&q| g.player(q).alive) {
         lose_life(g, q, 1, Some(o), "drain", Some(false))?;
+        gain(g, o, 1)?;
     }
-    gain(g, o, 1)
+    Ok(())
 }
 
 /// another creature or artifact you control dies
