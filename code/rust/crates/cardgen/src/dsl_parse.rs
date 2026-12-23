@@ -419,7 +419,7 @@ static EFFECT_RULES: &[(&str, RuleFn)] = &[
     ),
     // destroy / exile
     (
-        r"^(destroy|exile) (target|all|each|up to one target|another target|up to one other target|up to (?:one|two|three) target) ([^.]+?)(?:\. (?:they|it) can't be regenerated)?$",
+        r"^(destroy|exile) (target|all|each|up to one target|another target|up to one other target|up to (?:one|two|three) target) ([^.]+?)( until (?:~|this [a-z]+) leaves the battlefield)?(?:\. (?:they|it) can't be regenerated)?$",
         |m| {
             let what = selector(&format!("{} {}", m.gs(2), m.gs(3)));
             if m.gs(3).contains("card") && m.gs(3).contains("graveyard") {
@@ -433,6 +433,10 @@ static EFFECT_RULES: &[(&str, RuleFn)] = &[
             }
             if m.gs(3).contains("graveyard") {
                 return Some(eff(obj! {"do" => "exile_graveyard", "who" => "each_player"}));
+            }
+            if m.gs(1) == "exile" && !m.gs(4).is_empty() {
+                // "... until ~ leaves the battlefield": the card is held by the permanent and comes back (610.3)
+                return Some(eff(obj! {"do" => "exile", "what" => what, "until" => "leaves"}));
             }
             Some(eff(obj! {"do" => m.gs(1), "what" => what}))
         },

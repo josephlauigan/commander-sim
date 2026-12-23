@@ -786,12 +786,12 @@ fn ardent_warp(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// warped: exiled at the beginning of the next end step; castable from exile on a later turn (it waits in the hand
 /// with an `impulse_long` mark that never runs out)
 fn ardent_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
-    if !g.perm(src).on_bf || !g.perm(src).data.truthy(DataKey::Warp) {
+    if !g.perm(src).on_bf || g.mark(src, DataKey::Warp).is_none() {
         return Ok(());
     }
-    let o = owner(g, src);
+    let o = g.perm(src).orig; // a warped card goes to its owner's exile, and its owner may cast it from there
     let Some(c) = g.perm(src).phys.or(g.perm(src).cd) else { return Ok(()) };
-    g.perm_mut(src).data.remove(DataKey::Warp);
+    g.unmark(src, DataKey::Warp);
     crate::glog!(g, "    {ARDENT} (warp) is exiled");
     crate::engine::zones::leave(g, src)?;
     exile_playable(g, o, c, u32::MAX);
@@ -911,6 +911,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     *c = c.enter_trigger(crate::hooks::Event::TokenCreated); // "Whenever another creature or artifact you control enters"
     c.hand_options = Some(ardent_options);
     c.end_step = Some(ardent_end);
+    c.end_step_delayed = true;
     r.card(db, "Wild-Magic Sorcerer")?.cast = Some(sorcerer_cast);
     // Uba Mask has no hook of its own: `zones::draw` asks `uba_draw`
     Ok(())

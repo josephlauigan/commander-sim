@@ -683,7 +683,7 @@ fn mount_wipe_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// (`turn::modal_land_pay3_tapped`: the AI decides by `turn::pays_for_land`, a person is asked); the colour comes from
 /// `land_cols`. See engine-needs-lands.md for the missing engine side (the normal land play, the human's choices).
 const SHATTERSKULL: [&str; 2] = ["Shatterskull Smashing", "Shatterskull Smashing // Shatterskull, the Hammer Pass"];
-const RAZORGRASS: &str = "Razorgrass Ambush // Razorgrass Field";
+pub(crate) const RAZORGRASS: &str = "Razorgrass Ambush // Razorgrass Field";
 
 pub(crate) fn mdfc_cols(g: &Game, _p: PlayerId, l: PermId) -> Colors {
     Colors::from_letters(if name_of(g, l) == RAZORGRASS { "W" } else { "R" })
@@ -729,7 +729,7 @@ pub(crate) fn mdfc_land_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// **Razorgrass Ambush** ({1}{W} instant): 3 damage to target attacking or blocking creature. Cast as the defender
 /// against an attacker, or as the attacker against a blocker, when 3 damage kills a creature worth at least 4 (the
 /// same rule as Eiganjo's channel)
-fn razorgrass_cast(g: &mut Game, c: CardId, who: PlayerId, t: PermId) -> Res<bool> {
+pub(crate) fn razorgrass_cast(g: &mut Game, c: CardId, who: PlayerId, t: PermId) -> Res<bool> {
     if !g.player(who).hand.contains(&c) || !castable(g, who, c, "hand") {
         return Ok(false);
     }

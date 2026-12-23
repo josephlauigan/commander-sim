@@ -1454,17 +1454,14 @@ fn oko_exchange(g: &mut Game, p: PlayerId, src: PermId) -> Res {
         return Ok(());
     }
     crate::impls::kr_weaponry::control_changed(g, t);
-    g.player_mut(q).perms.retain(|&x| x != t);
     g.perm_mut(t).owner = p;
-    g.player_mut(p).perms.push(t);
+    crate::engine::control::relist(g, t);
     g.perm_mut(t).sick = true;
     if let Some(&x) = mine.first() {
         crate::impls::kr_weaponry::control_changed(g, x);
-        g.player_mut(p).perms.retain(|&y| y != x);
         g.perm_mut(x).owner = q;
-        g.player_mut(q).perms.push(x);
+        crate::engine::control::relist(g, x);
     }
-    g.bf_ver += 1;
     crate::glog!(g, "    Oko exchanges control: {} takes {}", pname(g, p), g.perm(t).name);
     Ok(())
 }

@@ -772,13 +772,14 @@ pub fn leave(g: &mut Game, m: PermId) -> Res {
         }
     }
     if on && g.perm(m).token {
-        crate::impls::karn_cards::ugin_token_left(g, m); // Ugin, the Ineffable: the Spirit's exiled card
+        // Ugin, the Ineffable: the Spirit's exiled card (a mark on the token, a land or not)
+        g.as_it_was(m, |g| crate::impls::karn_cards::ugin_token_left(g, m));
         if !hushed {
             crate::impls::t0_zurgo::token_left(g, p, m)?; // t0-zurgo: Zurgo Stormrender, Twilight Drover
         }
     }
     if on {
-        crate::impls::t0_anikthea::calix_link_left(g, m)?; // Calix's -3 link
+        crate::impls::land_auras::left(g, m)?; // "until it leaves" ends; Calix's -3 link
         crate::impls::t12_brago_meren::creature_left(g, m)?; // --- Tiers 1/2 (brago-meren): Dour Port-Mage
     }
     Ok(())
@@ -800,11 +801,32 @@ pub fn to_zone_card(g: &mut Game, m: PermId, zone: Zone) {
     to_zone_card_inner(g, m, zone, false);
 }
 
+/// the land a creature token stands in for (`lands::animate`): the token is that land, not a token
+pub fn stands_for(g: &Game, m: PermId) -> Option<PermId> {
+    match g.perm(m).data.get(DataKey::Land) {
+        Some(&Val::Land(l)) => Some(l),
+        _ => None,
+    }
+}
+
+/// does m cease to exist where it goes (a token), rather than go there as a card?
+pub fn ceases(g: &Game, m: PermId) -> bool {
+    g.perm(m).token && stands_for(g, m).is_none()
+}
+
 /// `to_zone_card`; with `keep_cmd` a commander is left in the zone it was sent to instead of moving to the command zone
 /// (CR 903.9a: the owner may put it there, and a card that returns on its own, as Flickerwisp's does, is left in exile)
 fn to_zone_card_inner(g: &mut Game, m: PermId, zone: Zone, keep_cmd: bool) {
+    // a creature standing in for a land: what goes to the zone is the land's card
+    if let Some(l) = stands_for(g, m) {
+        if let Some(i) = g.animated.iter().position(|a| a.1 == m) {
+            g.animated.remove(i);
+            to_zone_card_inner(g, l, zone, keep_cmd);
+        }
+        return;
+    }
     // unearth: "if it would leave the battlefield, exile it instead of putting it anywhere else"
-    let zone = if g.perm(m).data.truthy(DataKey::Unearth) { Zone::Exile } else { zone };
+    let zone = if g.mark(m, DataKey::Unearth).is_some_and(Val::truthy) { Zone::Exile } else { zone };
     // a finality counter: a permanent that would be put into a graveyard from the battlefield by any route that does not go
     // through `die` (a direct move) is exiled instead. A Colossus with a counter has two replacements (CR 616.1: its owner
     // chooses); the engine's fixed policy is the Colossus's, as in `die`: shuffled into the library, below
@@ -1066,7 +1088,7 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
     // Colossus branch (that replacement shuffles it away instead) and before Rest in Peace (the same exile)
     if finality(g, m) {
         leave(g, m)?;
-        if !token {
+        if !token || stands_for(g, m).is_some() {
             to_zone_card(g, m, Zone::Exile);
         }
         if cause == "sac" && !g.hooks.is_empty() {
@@ -1077,7 +1099,7 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
     let selfdies = g.perm(m).cd.and_then(|c| g.registry.get(c).copied()).filter(|i| i.self_dies.is_some());
     if repl::no_graveyard(g, p) {
         leave(g, m)?; // Rest in Peace: exiled, so it never dies
-        if !token {
+        if !token || stands_for(g, m).is_some() {
             to_zone_card(g, m, Zone::Exile);
             crate::impls::t12_kaalia_sythis::exiled_instead(g, m); // --- Tiers 1/2 (kaalia-sythis): Valgavoth
         }
@@ -1095,7 +1117,7 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
         let r = leave(g, m);
         g.dying = prev;
         r?;
-        if !token {
+        if !token || stands_for(g, m).is_some() {
             to_zone_card(g, m, Zone::Gy);
         } else if let Some(ident) = g.perm(m).cd {
             gy_arrival(g, g.perm(m).orig, ident, true); // a token copy of Kozilek: Hushbringer does not stop its trigger
@@ -1291,6 +1313,9 @@ fn die_rest(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, creature: bool) ->
         // a token that dies is briefly put into a graveyard (CR 111.7): a token copy of Kozilek shuffles its owner's graveyard
         if let Some(ident) = x.cd {
             gy_arrival(g, x.orig, ident, true);
+        }
+        if stands_for(g, m).is_some() {
+            to_zone_card(g, m, Zone::Gy);
         }
         return crate::impls::t45_urza_yawgmoth::pest_dies(g, &x); // --- Tiers 4/5 (urza-yawgmoth): Blight Mound
     }
@@ -1904,7 +1929,10 @@ fn entry_events(g: &mut Game, e: &Entry, together: bool) -> Res {
         }
     }
     if g.perm(m).on_bf {
-        do_etb(g, p, m)?;
+        let prev = std::mem::replace(&mut g.last_cast_etb, e.was_cast);
+        let r = do_etb(g, p, m);
+        g.last_cast_etb = prev;
+        r?;
     }
     if g.dsl_on && g.perm(m).on_bf {
         let fired = crate::dsl::Fired { perm: Some(m), owner: Some(p), was_cast: e.was_cast, ..Default::default() };
@@ -2335,9 +2363,10 @@ pub fn etb_static(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     if t.has(Tag::Prepare) {
         g.perm_mut(m).data.set(DataKey::Prepared, Val::Bool(true)); // its back-face spell can be cast as a copy
     }
-    // a copy (or token copy) of an Aura whose effect has no attach code of its own, or of a lock Aura: it was not cast as
-    // that Aura spell, so it targets nothing and goes on anything its Enchant line allows (CR 303.4f)
-    let copied_aura = (g.perm(m).phys.is_some() || g.perm(m).token)
+    // an Aura that was not cast as an Aura spell (put onto the battlefield, or a copy) targets nothing and goes on
+    // anything its Enchant line allows (CR 303.4f): no ward, no "becomes the target". Here for one whose effect has no
+    // attach code of its own, and for a lock Aura (one Zur placed is Zur's: `aura_put`)
+    let copied_aura = (g.perm(m).phys.is_some() || g.perm(m).token || !g.last_cast_etb && !g.aura_put)
         && g.db.get(cd).has_subtype("aura")
         && t.str(Tag::Rem).is_some_and(|r| {
             LOCK_KINDS.contains(&r) || (rem_is_static(r) && crate::impls::common::aura_spec(g, cd).is_none())

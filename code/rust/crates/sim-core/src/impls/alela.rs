@@ -1217,7 +1217,7 @@ fn thopter_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// flying; unearth {2} once (hasty, exiled at end of turn)
 fn thopter_exile(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let o = g.perm(src).owner;
-    if g.perm(src).data.truthy(DataKey::Unearth) && on_bf(g, src) && p == o {
+    if g.mark(src, DataKey::Unearth).is_some_and(Val::truthy) && on_bf(g, src) && p == o {
         if !trigger_window(g, p, Some(src), "exile it (unearth)", Some(2.0))? || !controls(g, p, src) {
             return Ok(());
         }
@@ -1627,7 +1627,8 @@ fn scrap_self(g: &mut Game, _src: Src, m: PermId, _cause: Sym) -> Res {
 
 // ------------------------------------------------------------------ Mirage Mirror
 /// the permanent's face becomes card `cd` (name, body, keywords, hooks), as a copy; no enter effects; a station card
-/// gets its printed P/T (`yoshimaru_cards::printed_pt`) unless an animation already set the permanent's P/T
+/// gets its printed P/T (`yoshimaru_cards::printed_pt`) unless an animation already set the permanent's P/T. A permanent
+/// an Aura made a land changes under it (`Game::printed_mut`): the face, and no hooks, until it is itself again
 pub(crate) fn set_face(g: &mut Game, m: PermId, cd: CardId) {
     // --- scion: also Scion of the Ur-Dragon's "becomes a copy" (impls/t6_scion.rs)
     let (name, pow, tgh, fly, dt, vig, ll, war, noatk, dsl) = {
@@ -1650,14 +1651,14 @@ pub(crate) fn set_face(g: &mut Game, m: PermId, cd: CardId) {
     // as_enters hook does not run. An animation that already set this permanent's base P/T (`DataKey::Anim`: Tezzeret's
     // emblem's 0/0 Robot) still applies after the copy (layer 7b after layer 1), so that P/T is kept
     let (pow, tgh) = match crate::impls::yoshimaru_cards::printed_pt(g, cd) {
-        Some(_) if g.perm(m).data.truthy(DataKey::Anim) => (g.perm(m).pow, g.perm(m).tgh),
+        Some(_) if g.printed(m).data.truthy(DataKey::Anim) => (g.printed(m).pow, g.printed(m).tgh),
         Some(pt) => pt,
         None => (pow, tgh),
     };
     if let Some(i) = g.hooks.iter().position(|&x| x == m) {
         g.hooks.remove(i);
     }
-    let x = g.perm_mut(m);
+    let x = g.printed_mut(m);
     x.cd = Some(cd);
     x.name = name;
     x.pow = pow;
@@ -1671,7 +1672,7 @@ pub(crate) fn set_face(g: &mut Game, m: PermId, cd: CardId) {
     if dsl {
         g.dsl_on = true;
     }
-    if g.registry.get(cd).is_some_and(|i| i.live()) {
+    if g.perm(m).land_was.is_none() && g.registry.get(cd).is_some_and(|i| i.live()) {
         g.hooks.push(m);
     }
     g.bf_ver += 1;
@@ -1681,27 +1682,27 @@ pub(crate) fn set_face(g: &mut Game, m: PermId, cd: CardId) {
 /// physical card stays in `phys`, the new copy effect replaces the earlier one's exceptions, and `end_temp_copy` brings
 /// back what it was (the first one's, when it becomes a copy twice in a turn)
 pub(crate) fn temp_copy(g: &mut Game, m: PermId, cd: CardId) {
-    let x = g.perm(m);
+    let x = g.printed(m);
     let real = x.real_card();
     if x.before_copy.is_none() {
         let was =
             BeforeCopy { cd: x.card(), phys: x.phys, name: x.name, exc: x.exc, under: x.under, pt: (x.pow, x.tgh) };
-        g.perm_mut(m).before_copy = Some(was);
+        g.printed_mut(m).before_copy = Some(was);
     }
-    let x = g.perm_mut(m);
+    let x = g.printed_mut(m);
     (x.exc, x.under) = (CopyExc::default(), None);
     set_face(g, m, cd);
-    g.perm_mut(m).phys = Some(real);
+    g.printed_mut(m).phys = Some(real);
 }
 
 /// `temp_copy` of a permanent: what is copied is its copiable values with the exceptions it was itself copied with
 /// (CR 707.2, 707.9b): a copy of a Spark Double's copy is not legendary. False when t is nothing that can be copied
 pub(crate) fn temp_copy_of(g: &mut Game, m: PermId, t: PermId) -> bool {
     let Some(c) = crate::impls::t6_copies::copy_of_perm(g, t, CopyExc::default()) else { return false };
-    let src = g.perm(t).clone();
+    let src = g.printed(t).clone();
     temp_copy(g, m, c.cd);
     let (p, e) = (g.perm(m).owner, c.exc);
-    let x = g.perm_mut(m);
+    let x = g.printed_mut(m);
     x.exc = e;
     if let Some((pow, tgh)) = e.pt {
         (x.pow, x.tgh) = (pow, tgh);
@@ -1713,9 +1714,9 @@ pub(crate) fn temp_copy_of(g: &mut Game, m: PermId, t: PermId) -> bool {
         }
     }
     if let Some(name) = e.name {
-        g.perm_mut(m).name = crate::sym::intern(&g.db.get(name).name); // "except its name is ..."
+        g.printed_mut(m).name = crate::sym::intern(&g.db.get(name).name); // "except its name is ..."
     } else if e.nameless {
-        g.perm_mut(m).name = crate::sym::intern("");
+        g.printed_mut(m).name = crate::sym::intern("");
     }
     if e.back {
         crate::impls::t6_copies::show_back_face(g, p, m, &src);
@@ -1725,9 +1726,9 @@ pub(crate) fn temp_copy_of(g: &mut Game, m: PermId, t: PermId) -> bool {
 
 /// a temporary copy ends: m is what it was. False when it was no temporary copy.
 pub(crate) fn end_temp_copy(g: &mut Game, m: PermId) -> bool {
-    let Some(was) = g.perm_mut(m).before_copy.take() else { return false };
+    let Some(was) = g.printed_mut(m).before_copy.take() else { return false };
     set_face(g, m, was.cd);
-    let x = g.perm_mut(m);
+    let x = g.printed_mut(m);
     // the creature types and the face the ending copy effect gave go with it
     let now = x.exc;
     for s in now.only_subtype.into_iter().chain(now.added_subtypes()) {
@@ -1745,7 +1746,7 @@ pub(crate) fn end_temp_copy(g: &mut Game, m: PermId) -> bool {
     if x.attached.is_some() && !crate::impls::cloud::is_equipment(g, m) {
         g.perm_mut(m).attached = None;
     }
-    let x = g.perm_mut(m);
+    let x = g.printed_mut(m);
     (x.phys, x.name, x.exc, x.under) = (was.phys, was.name, was.exc, was.under);
     if was.exc.pt.is_some() {
         (x.pow, x.tgh) = was.pt;
@@ -1807,38 +1808,23 @@ fn mirror_become(g: &mut Game, src: PermId, p: PlayerId, t: PermId) -> Res<bool>
 pub fn mirror_revert(g: &mut Game) -> Res {
     for i in 0..g.perms.len() {
         let m = PermId(i as u32);
-        if !g.perm(m).data.truthy(DataKey::MirageMirror) {
+        if !g.mark(m, DataKey::MirageMirror).is_some_and(Val::truthy) {
             continue;
         }
-        g.perm_mut(m).data.remove(DataKey::MirageMirror);
+        g.unmark(m, DataKey::MirageMirror);
         if !g.perm(m).on_bf {
             continue;
         }
         if end_temp_copy(g, m) {
-            mirror_lists(g, m, false); // a copy of a land (a person's Mirror) goes back to the permanent list
+            crate::engine::control::relist(g, m); // a copy of a land (a person's Mirror) goes back to the permanent list
         }
     }
     Ok(())
 }
 
-/// a Mirage Mirror that is a copy of a land is listed with its controller's lands (`land`), else with the permanents
-pub(crate) fn mirror_lists(g: &mut Game, m: PermId, land: bool) {
-    let o = g.perm(m).owner;
-    let in_lands = g.player(o).lands.contains(&m);
-    if land && !in_lands {
-        g.player_mut(o).perms.retain(|&x| x != m);
-        g.player_mut(o).lands.push(m);
-        g.bf_ver += 1;
-    } else if !land && in_lands {
-        g.player_mut(o).lands.retain(|&x| x != m);
-        g.player_mut(o).perms.push(m);
-        g.bf_ver += 1;
-    }
-}
-
 /// how much the copy is worth as an attacker or a blocker: its printed body (a defender never attacks)
 fn mirror_body(g: &Game, t: PermId) -> Option<(i32, i32, bool)> {
-    let cd = g.perm(t).cd?;
+    let cd = g.printed(t).cd?;
     let d = g.db.get(cd);
     d.creature.then(|| (d.pow, d.tgh, d.tag(Tag::Fly)))
 }
@@ -2002,10 +1988,10 @@ fn wall_blocks(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: PlayerId,
 /// end of combat: each Wall of Junk that blocked and is still on the battlefield returns to its owner's hand
 pub fn wall_return(g: &mut Game, assign: &[(PermId, PermId)]) -> Res {
     for &(_, b) in assign {
-        if !g.perm(b).data.truthy(DataKey::WallBlocked) {
+        if g.mark(b, DataKey::WallBlocked).is_none() {
             continue;
         }
-        g.perm_mut(b).data.remove(DataKey::WallBlocked);
+        g.unmark(b, DataKey::WallBlocked);
         if g.perm(b).on_bf {
             crate::glog!(g, "    {} returns to its owner's hand", g.perm(b).name);
             bounce(g, b)?;
@@ -2384,6 +2370,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     let c = r.card(db, "Reconstructed Thopter")?;
     c.gy_options = Some(thopter);
     c.end_step = Some(thopter_exile);
+    c.end_step_delayed = true;
     let c = r.card(db, "Strixhaven Skycoach")?;
     c.etb = Some(skycoach);
     c.crew = Some(skycoach_crew);

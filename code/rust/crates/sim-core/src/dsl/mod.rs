@@ -121,6 +121,22 @@ pub fn land_live(d: &crate::cards::CardDef) -> bool {
     d.abilities.iter().any(|a| !matches!(a, Ability::Static { kind, .. } if kind == "note"))
 }
 
+/// does m's card exile something "until this leaves the battlefield"?
+pub fn exiles_until_it_leaves(g: &Game, m: PermId) -> bool {
+    g.perm(m).cd.is_some_and(|c| {
+        g.db.get(c).abilities.iter().any(|a| {
+            let effects = match a {
+                Ability::Spell { effects }
+                | Ability::Triggered { effects, .. }
+                | Ability::Activated { effects, .. }
+                | Ability::Loyalty { effects, .. } => effects,
+                _ => return false,
+            };
+            effects.iter().any(|e| e.until.is_some())
+        })
+    })
+}
+
 /// A channel ability ("discard this card"), compiled as an activated ability with a discard cost and no {T}: it is
 /// used from the hand (card code `hand_options`: Boseiju, Otawara), never from the battlefield.
 fn channel(cost: &model::Cost) -> bool {
@@ -904,7 +920,7 @@ fn run(
                             }
                             "exile" => zones::exile_perm(g, m)?,
                             "bounce" => {
-                                if g.perm(m).token {
+                                if zones::ceases(g, m) {
                                     zones::leave(g, m)?
                                 } else {
                                     zones::bounce(g, m)?
@@ -927,10 +943,27 @@ fn run(
                 let aimed = !matches!(sel.sel.as_deref(), Some("self" | "event"));
                 for m in ms {
                     snapshot(g, m, ctx);
+                    // "until this leaves the battlefield": nothing is exiled if it has left already (610.3b)
+                    let holder = e.until.as_ref().and(src);
+                    if holder.is_some_and(|s| !g.perm(s).on_bf) {
+                        continue;
+                    }
+                    let (was_on, token, card, owner) = {
+                        let x = g.perm(m);
+                        (x.on_bf, x.token, x.phys.or(x.cd), x.orig)
+                    };
                     if aimed {
                         apply_removal(g, Some(p), m, &e.kind, spell)?;
                     } else {
                         crate::engine::removal::apply_removal_each(g, Some(p), m, &e.kind, spell)?;
+                    }
+                    if let (Some(s), Some(cd)) = (holder, card)
+                        && was_on
+                        && !token
+                        && !g.perm(m).on_bf
+                        && g.player(owner).exile.contains(&cd)
+                    {
+                        crate::impls::common::hold_until_leaves(g, s, owner, cd);
                     }
                     ctx.destroyed += i32::from(e.kind == "destroy" && !g.perm(m).on_bf);
                 }

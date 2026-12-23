@@ -521,7 +521,7 @@ fn sba_moon_saga(g: &mut Game) -> Res {
         }
         let p = PlayerId(i as u8);
         for (l, _) in g.players[i].sagas.clone() {
-            if g.players[i].lands.contains(&l) && crate::engine::mana::moon_land(g, l) {
+            if g.players[i].lands.contains(&l) && g.perm(l).land_was.is_none() && crate::engine::mana::moon_land(g, l) {
                 let n = &g.db.get(g.perm(l).card()).name;
                 crate::glog!(g, "    {} has no chapter abilities under Blood Moon and is sacrificed", n);
                 crate::impls::lands::sac_land(g, p, l)?;

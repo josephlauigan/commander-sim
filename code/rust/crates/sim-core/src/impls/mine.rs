@@ -608,17 +608,16 @@ pub fn proliferate_all(g: &mut Game, p: PlayerId) -> Res {
     if crate::human::is_human(g, p) {
         return crate::impls::common::proliferate(g, p, 1); // a person chooses (rule 701.27: `human::proliferate`); Tekuthal too
     }
-    for m in g.player(p).perms.clone() {
+    for m in g.field(p) {
         if g.perm(m).phased {
             continue;
         }
         if g.perm(m).plus > 0 {
             repl::put_plus(g, m, 1);
         }
-        let walker = g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER));
-        if walker && let Some(l) = g.perm(m).loyalty {
+        if let Some(l) = crate::human::proliferate::loyalty_counters(g, m) {
             let k = repl::counters(g, p, repl::On::Perm(m), repl::Ctr::Loyalty, 1, repl::Path::ALL);
-            g.perm_mut(m).loyalty = Some(l + k);
+            g.printed_mut(m).loyalty = Some(l + k);
         }
     }
     for q in g.opps(p).collect::<Vec<_>>() {

@@ -345,6 +345,9 @@ fn karn_gc_plus(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
     };
     go(move |g| {
         let Some(t) = t.filter(|&t| on_table(g, t) && !g.is_creature(t)) else { return Ok(()) };
+        if !crate::engine::ward::pay_ward(g, p, t)? {
+            return Ok(());
+        }
         let mv = g.perm(t).cd.map_or(0, |c| g.db.get(c).cmc as i32);
         let x = g.perm_mut(t);
         let (pw, tg) = (x.pow, x.tgh);
@@ -371,8 +374,8 @@ pub fn karn_revert(g: &mut Game, p: PlayerId) {
     let (mine, rest): (Vec<_>, Vec<_>) = std::mem::take(&mut g.karn_anim).into_iter().partition(|e| e.0 == p);
     g.karn_anim = rest;
     for (_, m, pw, tg) in mine {
-        if g.perm(m).on_bf && g.perm(m).data.truthy(DataKey::Anim) {
-            let x = g.perm_mut(m);
+        if g.perm(m).on_bf && g.printed(m).data.truthy(DataKey::Anim) {
+            let x = g.printed_mut(m);
             x.data.set(DataKey::Anim, Val::Bool(false));
             x.pow = pw;
             x.tgh = tg;

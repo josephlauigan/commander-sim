@@ -402,6 +402,13 @@ impl PermData {
     pub fn is_empty(&self) -> bool {
         self.0.is_empty()
     }
+
+    /// set every entry of `other` here (over an entry of the same key)
+    pub fn set_all(&mut self, other: PermData) {
+        for (k, v) in other.0 {
+            self.set(k, v);
+        }
+    }
 }
 
 // ------------------------------------------------------------------ small value types
@@ -635,12 +642,10 @@ pub struct Perm {
     pub land_was: Option<Box<LandWas>>,
 }
 
-/// what a permanent was before an Aura made it a land, and where its controller listed it
+/// what a permanent was before an Aura made it a land
 #[derive(Debug, Clone, PartialEq)]
 pub struct LandWas {
     pub perm: Perm,
-    pub in_lands: bool,
-    pub in_perms: bool,
 }
 
 /// what a permanent was before it became a copy until end of turn: its face, its physical card (when it was already a
@@ -1018,7 +1023,7 @@ pub struct Player {
     /// Conduit of Worlds: no more spells this turn
     pub conduit_lock: Option<TurnStamp>,
     /// Oath of Teferi: the cards it exiled, back at the end step
-    pub oath_return: Vec<CardId>,
+    pub oath_return: Vec<(PlayerId, CardId)>,
     /// Muldrotha, the Gravetide: the permanent types played from the graveyard this turn (Python's `muld_used`)
     pub muld_used: Option<(TurnStamp, Vec<Sym>)>,
     /// Sephiroth: the turn count a loop was last gone for (mine.run_loop)
@@ -2214,10 +2219,60 @@ impl Game {
         self.object = self.objects;
     }
 
-    /// m as its copiable values have it (CR 707.2): what an Aura's "is a land" makes of it is no part of them
+    /// The permanent as it will be again: what Song of the Dryads or Imprisoned in the Moon made a land of keeps its own
+    /// state (printed face, marks, until-end-of-turn changes) here until the Aura leaves; any other permanent is this
+    /// itself. Also its copiable values (CR 707.2): what an Aura's "is a land" makes of it is no part of them.
+    ///
+    /// Everything that reads what a permanent was, or ends an effect on it, goes through this pair; what happens to the
+    /// permanent while it is a land (controller, tapped, counters, leaving) is on `perm`.
     pub fn printed(&self, m: PermId) -> &Perm {
         let x = self.perm(m);
         x.land_was.as_ref().map_or(x, |w| &w.perm)
+    }
+
+    /// `printed`, to change it
+    pub fn printed_mut(&mut self, m: PermId) -> &mut Perm {
+        let x = &mut self.perms[m.index()];
+        match x.land_was {
+            Some(ref mut w) => &mut w.perm,
+            None => x,
+        }
+    }
+
+    /// run f with m as it will be again, in `perm` itself: for what m's printed card does as m leaves the battlefield
+    /// while it is a land
+    pub fn as_it_was<T>(&mut self, m: PermId, f: impl FnOnce(&mut Game) -> T) -> T {
+        let Some(mut w) = self.perms[m.index()].land_was.take() else { return f(self) };
+        let now = &self.perms[m.index()];
+        (w.perm.owner, w.perm.on_bf, w.perm.tapped, w.perm.attached) = (now.owner, now.on_bf, now.tapped, now.attached);
+        std::mem::swap(&mut w.perm, &mut self.perms[m.index()]);
+        let r = f(self);
+        std::mem::swap(&mut w.perm, &mut self.perms[m.index()]);
+        self.perms[m.index()].land_was = Some(w);
+        r
+    }
+
+    /// a mark on the permanent, set while it was a land or before
+    pub fn mark(&self, m: PermId, k: DataKey) -> Option<&Val> {
+        self.perm(m).data.get(k).or_else(|| self.printed(m).data.get(k))
+    }
+
+    /// take such a mark off
+    pub fn unmark(&mut self, m: PermId, k: DataKey) -> Option<Val> {
+        let now = self.perm_mut(m).data.remove(k);
+        let was = self.printed_mut(m).data.remove(k);
+        now.or(was)
+    }
+
+    /// p's permanents, and those of p's lands that an Aura made lands of: every permanent of p's that a clean-up or a
+    /// delayed trigger can concern
+    pub fn field(&self, p: PlayerId) -> Vec<PermId> {
+        let q = self.player(p);
+        let mut out = q.perms.clone();
+        if !self.land_auras.is_empty() {
+            out.extend(q.lands.iter().copied().filter(|&l| self.perm(l).land_was.is_some()));
+        }
+        out
     }
 
     /// run f as a spell or ability of its own (a copy: CR 707.10) and come back to the one being carried out

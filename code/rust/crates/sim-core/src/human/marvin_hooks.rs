@@ -910,7 +910,7 @@ fn displacer(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return say(w);
     }
     aimed(g, p, m, false, "blink", t, cands, |g, t| {
-        if g.perm(t).token {
+        if zones::ceases(g, t) {
             zones::leave(g, t)?;
             zones::exiled_from_bf(g, t, None)?;
             crate::glog!(g, "    {} (a token) is exiled for good", g.perm(t).name);

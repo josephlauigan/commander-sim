@@ -1459,12 +1459,10 @@ fn resolve_damage(
                             .collect();
                         for x in arts {
                             crate::impls::kr_weaponry::control_changed(g, x);
-                            g.player_mut(d).perms.retain(|&y| y != x);
                             let px = g.perm_mut(x);
                             px.owner = p;
                             px.attached = None;
-                            g.player_mut(p).perms.push(x);
-                            g.bf_ver += 1;
+                            crate::engine::control::relist(g, x);
                         }
                     }
                     // lifelink: the damage dealt (after Fiery Emancipation, Stagger and the like), once, with what this

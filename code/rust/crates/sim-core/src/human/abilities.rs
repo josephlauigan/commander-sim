@@ -951,7 +951,7 @@ fn passage(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
                 t = cre[j];
             }
         }
-        if g.perm(t).on_bf {
+        if g.perm(t).on_bf && crate::engine::ward::pay_ward(g, p, t)? {
             let st = g.turn_stamp();
             g.perm_mut(t).data.set(DataKey::Unbl, Val::Stamp(st));
         }

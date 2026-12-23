@@ -251,7 +251,9 @@ const PERSON_BLINK_DEPTH: u32 = 10;
 /// it came back as, None if it didn't (a token, or a blink chain at its depth limit: those are combos, not loops here)
 pub fn blink(g: &mut Game, p: PlayerId, m: PermId) -> Res<Option<PermId>> {
     let x = g.perm(m);
-    if x.token || x.cd.is_none() || !x.on_bf {
+    if (crate::engine::zones::ceases(g, m) || x.cd.is_none() && crate::engine::zones::stands_for(g, m).is_none())
+        || !x.on_bf
+    {
         return Ok(None);
     }
     let cap = if crate::human::is_human(g, p) { PERSON_BLINK_DEPTH } else { 3 };
@@ -269,8 +271,11 @@ pub fn blink(g: &mut Game, p: PlayerId, m: PermId) -> Res<Option<PermId>> {
 /// permanents (`remove_land` takes it out); what comes back is decided by the card: a land card enters as a land
 /// (`land_enters`), any other as a permanent, so a double-faced land card (Witch-Blessed Meadow) returns front face up.
 fn blink_inner(g: &mut Game, _p: PlayerId, m: PermId) -> Res<PermId> {
-    let (cd, orig, cmd) = (g.perm(m).real_card(), g.perm(m).orig, g.perm(m).is_cmd); // (a clone returns as the clone)
+    // (a creature standing in for a land: it is the land's card that goes and comes back)
+    let card = crate::engine::zones::stands_for(g, m).unwrap_or(m);
+    let (cd, orig, cmd) = (g.perm(card).real_card(), g.perm(card).orig, g.perm(card).is_cmd); // (a clone returns as the clone)
     super::yoshimaru_p7::leave_battlefield(g, m)?;
+    g.animated.retain(|a| a.1 != m);
     crate::impls::bulk_white::note_exile(g, m); // Ennis: a card was put into exile (a token is skipped)
     let n = if g.db.get(cd).land {
         super::yoshimaru_p7::land_enters(g, orig, cd)?
@@ -1890,7 +1895,7 @@ fn resto_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     {
         stat(g, o, "flicker Restoration Angel");
         stat(g, o, &format!("flicker Restoration Angel -> {}", g.perm(t).name));
-        if g.perm(t).token {
+        if crate::engine::zones::ceases(g, t) {
             leave(g, t)?;
             exiled_from_bf(g, t, None)?;
             crate::glog!(g, "    {} (a token) is exiled for good", g.perm(t).name);

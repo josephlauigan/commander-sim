@@ -645,12 +645,12 @@ fn is_warper(g: &Game, c: CardId) -> bool {
 /// the warped creature is exiled at the beginning of the next end step; its card can be cast from exile on a later
 /// turn
 fn warp_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
-    if !g.perm(src).on_bf || !g.perm(src).data.truthy(DataKey::Warp) {
+    if !g.perm(src).on_bf || g.mark(src, DataKey::Warp).is_none() {
         return Ok(());
     }
     let o = g.perm(src).orig; // the card goes to its owner's exile, and its owner may cast it from there
     let c = g.perm(src).real_card();
-    g.perm_mut(src).data.remove(DataKey::Warp);
+    g.unmark(src, DataKey::Warp);
     crate::glog!(g, "    {} (warp) is exiled", cname(g, c));
     exile_perm(g, src)?;
     let st = g.turn_stamp();
@@ -726,9 +726,11 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, RESCUE)?.etb = Some(rescue_etb);
     let c = r.card(db, WHALE)?;
     c.end_step = Some(warp_end);
+    c.end_step_delayed = true;
     c.hand_options = Some(warp_hand);
     let c = r.card(db, WINDER)?;
     c.end_step = Some(warp_end);
+    c.end_step_delayed = true;
     c.hand_options = Some(warp_hand);
     c.combat_damage = Some(winder_damage);
     r.card(db, TABULATOR)?.cast = Some(tabulator_cast);

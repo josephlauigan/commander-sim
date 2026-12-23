@@ -320,9 +320,9 @@ fn odric_combat(g: &mut Game, src: Src, _active: PlayerId) -> Res {
 /// the deathtouch Odric gave ends with the turn
 fn odric_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
     let o = owner(g, src);
-    for m in g.player(o).perms.clone() {
-        if g.perm(m).eot_kw.contains(&"odric_dt") {
-            let x = g.perm_mut(m);
+    for m in g.field(o) {
+        if g.printed(m).eot_kw.contains(&"odric_dt") {
+            let x = g.printed_mut(m);
             x.dt = false;
             x.eot_kw.retain(|k| *k != "odric_dt");
         }
@@ -741,6 +741,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     let c = r.card(db, "Odric, Lunarch Marshal")?;
     c.each_combat = Some(odric_combat);
     c.end_step = Some(odric_end);
+    c.end_step_delayed = true;
     r.card(db, "Battle Angels of Tyr")?.combat_damage = Some(angels_damage);
     r.card(db, "Bruna, the Fading Light")?.self_cast = Some(bruna_cast);
     let c = r.card(db, FIGHTER)?;

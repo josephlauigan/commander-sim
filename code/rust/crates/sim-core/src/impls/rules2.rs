@@ -82,8 +82,8 @@ fn goblin_maker(g: &mut Game, src: Src, p: PlayerId) -> Res {
 /// rules2.uncrew: vehicles crewed on an earlier turn stop being creatures
 pub fn uncrew(g: &mut Game, p: PlayerId) {
     let now = turn_now(g);
-    for m in g.player(p).perms.clone() {
-        let d = &mut g.perm_mut(m).data;
+    for m in g.field(p) {
+        let d = &mut g.printed_mut(m).data;
         if d.truthy(DataKey::Crewed) && d.get(DataKey::Crewed) != Some(&now) {
             d.set(DataKey::Anim, Val::Bool(false));
             d.set(DataKey::Crewed, Val::None);
@@ -789,7 +789,7 @@ pub(crate) fn ragavan_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// end step
 fn ragavan_back(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if p == g.perm(src).owner
-        && g.perm(src).data.truthy(DataKey::Dash)
+        && g.mark(src, DataKey::Dash).is_some_and(Val::truthy)
         && on(g, p, src)
         && trigger_window(g, p, Some(src), "return it to hand (dash)", Some(1.0))?
         && on(g, p, src)
@@ -1292,11 +1292,9 @@ fn wishclaw_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
             && wishes(g, src) > 0
         {
             crate::impls::kr_weaponry::control_changed(g, src);
-            g.player_mut(p).perms.retain(|&x| x != src);
             g.perm_mut(src).owner = q;
-            g.player_mut(q).perms.push(src);
+            crate::engine::control::relist(g, src);
             g.perm_mut(src).tapped = false;
-            g.bf_ver += 1;
             crate::glog!(g, "    {} gains control of Wishclaw Talisman", pname(g, q));
         }
         Ok(())
@@ -1556,7 +1554,7 @@ fn dsphere(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
             leave(g, x)?;
             crate::engine::zones::exiled_from_bf(g, x, None)?;
         } else {
-            let (cd, q) = (g.perm(x).real_card(), g.perm(x).owner);
+            let (cd, q) = (g.perm(x).real_card(), g.perm(x).orig); // to its owner's exile, and back to its owner
             let n0 = g.player(q).exile.len();
             exile_perm(g, x)?;
             // linked when it reached exile (a commander may go to the command zone instead)
@@ -1879,7 +1877,7 @@ fn rionya_x(g: &mut Game, src: Src, p: PlayerId) -> Res<Vec<PermId>> {
 
 fn rionya_exile(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let copies = |g: &Game| -> Vec<PermId> {
-        g.player(p).perms.iter().copied().filter(|&m| g.perm(m).data.truthy(DataKey::Rionya)).collect()
+        g.field(p).into_iter().filter(|&m| g.mark(m, DataKey::Rionya).is_some_and(Val::truthy)).collect()
     };
     if p == g.perm(src).owner
         && !copies(g).is_empty()
@@ -2208,6 +2206,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     let c = r.card(db, "Ragavan, Nimble Pilferer")?;
     c.hand_options = Some(ragavan_dash);
     c.end_step = Some(ragavan_back);
+    c.end_step_delayed = true;
     let c = r.card(db, "Ob Nixilis, the Adversary")?;
     c.etb = Some(obnix_casualty);
     at_once(c, Event::Etb, true);

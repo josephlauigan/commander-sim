@@ -1048,18 +1048,26 @@ pub fn oring_exile_min(
         if !on(g, m, o) && !x.token {
             let cd = x.phys.or(x.cd).unwrap();
             let orig = x.orig;
-            if !g.player(o).is_commander(cd) && g.player(orig).exile.contains(&cd) {
-                exiled.push(link_exiled(g, orig, cd, src));
+            if !g.player(orig).is_commander(cd) && g.player(orig).exile.contains(&cd) {
+                exiled.push((orig, cd));
             }
         }
     }
+    for (orig, cd) in exiled {
+        hold_until_leaves(g, src, orig, cd);
+    }
+    Ok(())
+}
+
+/// src holds the card `cd` it has just put into q's exile until it leaves the battlefield (`oring_return`)
+pub fn hold_until_leaves(g: &mut Game, src: PermId, q: PlayerId, cd: CardId) {
+    let held = link_exiled(g, q, cd, src);
     let mut all = match g.perm(src).data.get(DataKey::Oring) {
         Some(Val::List(v)) => v.clone(),
         _ => vec![],
     };
-    all.extend(exiled);
+    all.push(held);
     g.perm_mut(src).data.set(DataKey::Oring, Val::List(all));
-    Ok(())
 }
 
 /// src has just exiled the card `cd` owned by q (rule 400.7: the newest object of `cd` in q's exile is the one): the
@@ -3748,6 +3756,15 @@ pub fn proliferate(g: &mut Game, p: PlayerId, times: u32) -> Res {
             if kept > 0 {
                 g.perm_mut(l).data.set(DataKey::Counters, Val::Int(kept + k));
             }
+            // a permanent an Aura made a land keeps its +1/+1 and loyalty counters
+            if g.perm(l).land_was.is_some() {
+                if g.perm(l).plus > 0 {
+                    repl::put_counters(g, p, l, 1);
+                }
+                if let Some(n) = crate::human::proliferate::loyalty_counters(g, l) {
+                    g.printed_mut(l).loyalty = Some(n + repl::counters(g, p, On::Perm(l), Ctr::Loyalty, 1, Path::ALL));
+                }
+            }
         }
         let k = repl::counters(g, p, On::Kept(p), Ctr::Other, 1, Path::ALL); // the Incubator, The Ozolith
         let pl = g.player_mut(p);
@@ -4222,6 +4239,9 @@ pub fn saga_lore_one(g: &mut Game, p: PlayerId, l: PermId) -> Res {
         if !g.player(p).lands.contains(&l) {
             g.player_mut(p).sagas.remove(i);
             return Ok(());
+        }
+        if g.perm(l).land_was.is_some() {
+            return Ok(()); // made another land by an Aura: no Saga until it is itself again (its counters stay)
         }
         let lore = g.player(p).sagas[i].1 + 1;
         g.player_mut(p).sagas[i].1 = lore;

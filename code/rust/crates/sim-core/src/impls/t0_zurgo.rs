@@ -321,8 +321,8 @@ pub fn route_new_attackers(
 
 /// combat::combat: end of combat. The myriad tokens are exiled (still attacking, so Zurgo draws for each).
 pub fn end_of_combat(g: &mut Game, p: PlayerId) -> Res {
-    for m in g.player(p).perms.clone() {
-        if g.perm(m).on_bf && g.perm(m).data.truthy(DataKey::MyriadTok) {
+    for m in g.field(p) {
+        if g.perm(m).on_bf && g.mark(m, DataKey::MyriadTok).is_some_and(Val::truthy) {
             exile_perm(g, m)?;
         }
     }
@@ -332,9 +332,9 @@ pub fn end_of_combat(g: &mut Game, p: PlayerId) -> Res {
 // ------------------------------------------------------------------ end of turn
 /// turn::end_step: Kaya's deathtouch ends; Neriv's cards that were put in hand for the turn go back to exile
 pub fn end_cleanup(g: &mut Game, p: PlayerId) {
-    for m in g.player(p).perms.clone() {
-        if g.perm(m).eot_kw.contains(&"kaya_dt") {
-            let x = g.perm_mut(m);
+    for m in g.field(p) {
+        if g.printed(m).eot_kw.contains(&"kaya_dt") {
+            let x = g.printed_mut(m);
             x.dt = false;
             x.eot_kw.retain(|k| *k != "kaya_dt");
         }

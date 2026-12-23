@@ -278,8 +278,11 @@ pub(crate) fn hordechief_blocks(
 /// the target is shuffled away; a revealed permanent card enters for its owner
 fn chaos_warp(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let Some(t) = ctx.target.filter(|&t| g.perm(t).on_bf) else { return Ok("gy") };
-    let q = g.perm(t).owner;
+    let q = g.perm(t).orig; // its owner shuffles it away and reveals
     apply_removal(g, Some(p), t, "tuck", Some(c))?;
+    if g.perm(t).on_bf {
+        return Ok("gy"); // countered by ward, or the target was protected: nothing of the spell happens
+    }
     if let Some(&top) = g.player(q).library.last() {
         crate::glog!(g, "    {} reveals {}", pname(g, q), g.db.get(top).name);
         let d = g.db.get(top);
@@ -651,9 +654,9 @@ fn jaxis_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
     }
     let copies = |g: &Game| -> Vec<PermId> {
         let o = g.perm(src).owner;
-        g.player(o).perms.iter().copied().filter(|&m| g.perm(m).data.truthy(DataKey::JaxisCopy)).collect()
+        g.field(o).into_iter().filter(|&m| g.mark(m, DataKey::JaxisCopy).is_some_and(Val::truthy)).collect()
     };
-    let blitz = g.perm(src).data.truthy(DataKey::Blitz) && on(g, p, src);
+    let blitz = g.mark(src, DataKey::Blitz).is_some_and(Val::truthy) && on(g, p, src);
     if !blitz && copies(g).is_empty() {
         return Ok(());
     }
@@ -1579,7 +1582,7 @@ fn archfiend_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 fn archfiend_exile(g: &mut Game, src: Src, _p: PlayerId) -> Res {
     let o = g.perm(src).owner;
-    if g.perm(src).data.truthy(DataKey::Unearth) && on(g, o, src) {
+    if g.mark(src, DataKey::Unearth).is_some_and(Val::truthy) && on(g, o, src) {
         if !trigger_window(g, o, Some(src), "exile it (unearth)", Some(2.0))? || !on(g, o, src) {
             return Ok(());
         }
@@ -2728,28 +2731,35 @@ fn oath(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         let walker = g.perm(x).cd.is_some_and(|c| g.db.get(c).start_loyalty.is_some());
         etb_val(g, x) + if walker { 3.0 } else { 0.0 }
     }) {
-        leave(g, t)?;
-        crate::engine::zones::exiled_from_bf(g, t, None)?;
-        let cd = g.perm(t).real_card();
-        g.player_mut(o).oath_return.push(cd);
+        // its card waits in its owner's exile and comes back under its owner's control (a commander that went to the
+        // command zone instead does not come back)
+        let (cd, owner) = (g.perm(t).real_card(), g.perm(t).orig);
+        let n0 = g.player(owner).exile.len();
+        crate::engine::zones::exile_perm_keep_cmd(g, t)?;
+        if g.player(owner).exile.len() > n0 {
+            g.player_mut(o).oath_return.push((owner, cd));
+        }
         crate::glog!(g, "    Oath of Teferi exiles {} until the end step", g.perm(t).name);
     }
     Ok(())
 }
 
-fn oath_back(g: &mut Game, src: Src, _p: PlayerId) -> Res {
-    let o = g.perm(src).owner;
-    if g.player(o).oath_return.is_empty() {
-        return Ok(());
+/// Oath of Teferi's delayed trigger, "at the beginning of the next end step" (`cardcode::delayed_end_step`): it does
+/// not depend on the Oath staying. Countered, the card stays in exile
+pub fn oath_returns(g: &mut Game) -> Res {
+    for i in 0..g.players.len() {
+        let o = PlayerId(i as u8);
+        let due = std::mem::take(&mut g.player_mut(o).oath_return);
+        if due.is_empty() || !g.player(o).alive || !trigger_window(g, o, None, "return the exiled permanent", None)? {
+            continue;
+        }
+        for (owner, cd) in due {
+            if g.player(owner).alive && g.player_mut(owner).exile.take(cd) {
+                let n = enter(g, owner, cd, Enter::default())?;
+                g.perm_mut(n).is_cmd = cd == g.player(owner).cmd;
+            }
+        }
     }
-    if !trigger_window(g, o, Some(src), "return the exiled permanent", None)? {
-        g.player_mut(o).oath_return.clear();
-        return Ok(());
-    }
-    for cd in g.player(o).oath_return.clone() {
-        enter(g, o, cd, Enter::default())?;
-    }
-    g.player_mut(o).oath_return.clear();
     Ok(())
 }
 
@@ -3516,6 +3526,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.self_dies = Some(jaxis_draw);
     at_once(c, Event::SelfDies, false);
     c.end_step = Some(jaxis_end);
+    c.end_step_delayed = true;
     at_once(c, Event::EndStep, false);
     c.options = Some(jaxis_copy);
     r.card(db, "Kaya's Wrath")?.resolve = Some(kayas_wrath);
@@ -3563,6 +3574,7 @@ fn register_phase6(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     let c = r.card(db, "Archfiend of Sorrows")?;
     c.gy_options = Some(archfiend_unearth);
     c.end_step = Some(archfiend_exile);
+    c.end_step_delayed = true;
     at_once(c, Event::EndStep, false);
     r.card(db, "Aven Mindcensor")?.search_limit = Some(mindcensor);
     let c = r.card(db, KEEPER)?;
@@ -3641,7 +3653,6 @@ fn register_phase6(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     let c = r.card(db, "Oath of Teferi")?;
     c.etb = Some(oath);
     at_once(c, Event::Etb, false);
-    c.end_step = Some(oath_back);
     at_once(c, Event::EndStep, false);
     r.card(db, "Paradise Druid")?.grant_kw = Some(pdruid);
     r.card(db, "Pashalik Mons")?.options = Some(mons);

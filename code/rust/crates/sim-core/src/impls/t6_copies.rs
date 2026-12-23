@@ -523,12 +523,10 @@ pub(crate) fn return_activated(g: &mut Game, p: PlayerId, m: PermId) -> Res {
 /// the delayed triggers, at the beginning of each end step (`cardcode::delayed_end_step`): each goes on the stack on its
 /// own; the first to resolve returns the permanent, the others find it gone
 pub fn end_step_returns(g: &mut Game) -> Res {
-    let due: Vec<(PermId, PlayerId)> = g
-        .players
-        .iter()
-        .flat_map(|q| q.perms.iter().copied())
+    let due: Vec<(PermId, PlayerId)> = (0..g.players.len())
+        .flat_map(|q| g.field(PlayerId(q as u8)))
         .flat_map(|m| {
-            let l = match g.perm(m).data.get(DataKey::ReturnEnd) {
+            let l = match g.mark(m, DataKey::ReturnEnd) {
                 Some(Val::List(l)) => l.as_slice(),
                 _ => &[],
             };
@@ -539,7 +537,7 @@ pub fn end_step_returns(g: &mut Game) -> Res {
         })
         .collect();
     for &(m, _) in &due {
-        g.perm_mut(m).data.remove(DataKey::ReturnEnd);
+        g.unmark(m, DataKey::ReturnEnd);
     }
     for (m, p) in due {
         if !g.player(p).alive {

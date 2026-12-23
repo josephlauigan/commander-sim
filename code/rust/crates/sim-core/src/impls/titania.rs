@@ -536,20 +536,19 @@ fn night(g: &Game) -> bool {
 
 /// the Expert's face now: Infestation Expert 3/4 by day, Infested Werewolf 4/5 by night
 fn set_face(g: &mut Game, m: PermId) {
-    if !g.perm(m).can_transform() {
+    if !g.printed(m).can_transform() {
         return; // a copy has no nightbound face (CR 702.145b)
     }
     let (pw, th) = if night(g) { (4, 5) } else { (3, 4) };
-    let x = g.perm_mut(m);
+    let x = g.printed_mut(m);
     x.pow = pw;
     x.tgh = th;
 }
 
 fn experts(g: &Game) -> Vec<PermId> {
-    g.players
-        .iter()
-        .flat_map(|q| q.perms.iter().copied())
-        .filter(|&m| live(g, m) && card_name(g, m) == Some(EXPERT))
+    (0..g.players.len())
+        .flat_map(|q| g.field(PlayerId(q as u8)))
+        .filter(|&m| live(g, m) && g.printed(m).cd.is_some_and(|c| &*g.db.get(c).name == EXPERT))
         .collect()
 }
 

@@ -617,7 +617,7 @@ pub fn wipe_victim(
                 }
             }
             "rift" | "rebuke" => {
-                if g.perm(m).token {
+                if ceases(g, m) {
                     leave(g, m)?
                 } else {
                     bounce(g, m)?
@@ -626,7 +626,7 @@ pub fn wipe_victim(
             _ if !cre => {}
             "evac" => {
                 // Evacuation: all creatures to owners' hands
-                if g.perm(m).token { leave(g, m)? } else { bounce(g, m)? }
+                if ceases(g, m) { leave(g, m)? } else { bounce(g, m)? }
             }
             "minus" if deluge_x.is_some() => {
                 if etgh(g, m) <= deluge_x.unwrap() {

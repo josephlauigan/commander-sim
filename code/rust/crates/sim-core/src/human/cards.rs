@@ -81,7 +81,7 @@ pub fn pick_creature(
 
 /// cards._blink: a token is exiled for good; else t2.blink
 pub fn blink(g: &mut Game, p: PlayerId, m: PermId) -> Res {
-    if g.perm(m).token {
+    if crate::engine::zones::ceases(g, m) {
         crate::engine::zones::leave(g, m)?;
         crate::glog!(g, "    {} (a token) is exiled for good", g.perm(m).name);
         return crate::engine::zones::exiled_from_bf(g, m, None);
@@ -1393,10 +1393,30 @@ fn spell_cast(g: &mut Game, p: PlayerId, c: CardId, imp: f64, what: Option<&str>
 
 /// cards._cast_normally
 fn cast_normally(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
+    if cname(g, c) == crate::impls::t6_lands::RAZORGRASS {
+        return razorgrass(g, p, c); // (its spell face is card code: the generic cast would do nothing)
+    }
     if let Some(why) = legal::check_cast(g, p, c, "hand") {
         return Ok(Some(why));
     }
     super::human::cast(g, p, c, "hand")
+}
+
+/// Razorgrass Ambush: 3 damage to target attacking or blocking creature (any player's)
+fn razorgrass(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
+    if crate::engine::values::silenced(g, p) {
+        return Ok(Some("You can't cast spells during this player's turn (Conqueror's Flail).".into()));
+    }
+    let cre = crate::impls::yoshimaru_p7::combatants(g, p, crate::cards::Colors::from_letters("W"));
+    if cre.is_empty() {
+        return Ok(Some("Razorgrass Ambush needs an attacking or blocking creature to target.".into()));
+    }
+    let prompt = "Razorgrass Ambush: 3 damage to which attacking or blocking creature?";
+    let Some(t) = pick_perm(g, p, "target", prompt, &cre, Some("cancel"))? else { return Ok(None) };
+    if !crate::impls::t6_lands::razorgrass_cast(g, c, p, t)? {
+        return Ok(Some("Can't cast Razorgrass Ambush with the mana in your pool.".into()));
+    }
+    Ok(None)
 }
 
 /// cards._cycle(2)

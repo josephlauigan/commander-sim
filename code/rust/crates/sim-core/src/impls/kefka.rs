@@ -1207,11 +1207,11 @@ fn voidborn_sacrifice(g: &mut Game, src: Src, p: PlayerId, what: Sacrificed) -> 
 }
 
 fn voidborn_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
-    if !g.perm(src).on_bf || !g.perm(src).data.truthy(DataKey::Warp) {
+    if !g.perm(src).on_bf || g.mark(src, DataKey::Warp).is_none() {
         return Ok(());
     }
     let o = g.perm(src).orig;
-    g.perm_mut(src).data.remove(DataKey::Warp);
+    g.unmark(src, DataKey::Warp);
     crate::glog!(g, "    Susurian Voidborn (warp) is exiled");
     exile_perm_to_pile(g, src, o)
 }
@@ -1432,6 +1432,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.sacrifice = Some(voidborn_sacrifice);
     *c = c.enter_trigger(crate::hooks::Event::Sacrifice); // an artifact token put into a graveyard from the battlefield
     c.end_step = Some(voidborn_end);
+    c.end_step_delayed = true;
     c.hand_options = Some(voidborn_hand);
     r.card(db, "Corroding Dragonstorm")?.etb = Some(dragonstorm_etb);
     let c = r.card(db, "Intellect Devourer")?;

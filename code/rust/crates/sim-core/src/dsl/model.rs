@@ -89,6 +89,8 @@ pub struct Effect {
     pub optional: Option<bool>,
     /// a ", then ..." continuation of a "you may" clause: a person who said no skips it
     pub cont: Option<bool>,
+    /// "exile ... until ~ leaves the battlefield": "leaves"
+    pub until: Option<String>,
     /// the "If you do, ..." / "When you do, ..." sentence after a "you may": runs only when a person said yes (nested here so the AI never sees it)
     #[serde(default)]
     pub if_you_do: Vec<Effect>,

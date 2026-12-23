@@ -164,7 +164,21 @@ pub fn revert_animated(g: &mut Game) -> Res {
         return Ok(());
     }
     for (p, m, l) in std::mem::take(&mut g.animated) {
-        if g.perm(m).on_bf && g.perm(m).owner == p {
+        if g.perm(m).on_bf {
+            // whoever controls the creature now controls the land (it is the same permanent)
+            let p = g.perm(m).owner;
+            for x in g.player_mut(p).borrowed.iter_mut() {
+                if *x == m {
+                    *x = l;
+                }
+            }
+            for k in g.control_links.iter_mut() {
+                if k.stolen == m {
+                    k.stolen = l;
+                }
+            }
+            g.perm_mut(l).owner = p;
+            g.perm_mut(l).phased = g.perm(m).phased;
             g.player_mut(p).perms.retain(|&x| x != m);
             g.perm_mut(m).on_bf = false;
             g.perm_mut(m).data.remove(DataKey::PhaseInWith);
@@ -175,7 +189,7 @@ pub fn revert_animated(g: &mut Game) -> Res {
             }
             g.perm_mut(l).on_bf = true;
             g.player_mut(p).lands.push(l);
-        } else if g.perm(m).owner == p && g.player(p).alive {
+        } else if g.player(p).alive {
             crate::engine::zones::to_zone_card(g, l, crate::engine::zones::Zone::Gy); // (a token land just ceases to exist)
         }
     }

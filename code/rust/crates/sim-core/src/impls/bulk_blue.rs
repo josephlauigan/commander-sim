@@ -322,7 +322,7 @@ pub fn kasmina_detach(g: &mut Game, a: PermId) {
     let Some(host) = g.perm(a).attached.filter(|&h| g.perm(h).on_bf) else { return };
     let int = |i: usize| if let Some(Val::Int(n)) = v.get(i) { *n as i32 } else { 0 };
     let flag = |i: usize| matches!(v.get(i), Some(Val::Bool(true)));
-    let x = g.perm_mut(host);
+    let x = g.printed_mut(host);
     (x.pow, x.tgh) = (int(0), int(1));
     (x.fly, x.dt, x.vig, x.lifelink, x.neutered) = (flag(2), flag(3), flag(4), flag(5), flag(6));
     g.bf_ver += 1;

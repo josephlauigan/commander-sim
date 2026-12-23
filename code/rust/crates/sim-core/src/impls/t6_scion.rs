@@ -98,10 +98,10 @@ pub fn become_copy(g: &mut Game, m: PermId, cd: CardId) {
 pub fn copy_revert(g: &mut Game) {
     for i in 0..g.perms.len() {
         let m = PermId(i as u32);
-        if !g.perm(m).data.truthy(DataKey::ScionCopy) {
+        if !g.mark(m, DataKey::ScionCopy).is_some_and(crate::state::Val::truthy) {
             continue;
         }
-        g.perm_mut(m).data.remove(DataKey::ScionCopy);
+        g.unmark(m, DataKey::ScionCopy);
         if !g.perm(m).on_bf {
             continue;
         }

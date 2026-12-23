@@ -3,9 +3,12 @@
 //! it (`Perm::land_was`) and comes back as soon as no such Aura is on it, however the last one went: destroyed, bounced,
 //! phased out, or turned into something else itself. With two, the later one decides.
 
+use crate::engine::control::relist;
+use crate::engine::hooks::leave_hook_is_trigger;
 use crate::engine::zones::{Zone, leave, to_zone_card};
 use crate::flow::Res;
-use crate::ids::PermId;
+use crate::hooks::Event;
+use crate::ids::{PermId, PlayerId};
 use crate::state::{DataKey, Game, LandWas, PermData, Val};
 use crate::sym::{Sym, intern};
 
@@ -27,17 +30,18 @@ pub fn make_land(g: &mut Game, m: PermId, kind: Sym, lasting: bool) -> Res<PermI
     }
     let cd = g.db.id(face(kind)).expect("Forest and Wastes are in the card database");
     let o = g.perm(m).owner;
-    let (in_lands, in_perms) = (g.player(o).lands.contains(&m), g.player(o).perms.contains(&m));
     let fresh = g.perm(m).land_was.is_none();
     if fresh {
-        let was = g.perm(m).clone();
         // an Aura that becomes a land is an Aura no longer: what it did ends
         if g.auras.contains(&m) {
             crate::impls::bulk_blue::kasmina_detach(g, m);
             crate::impls::garland_cards::coerce_detach(g, m);
+            crate::impls::galadriel::abduction_detach(g, m);
             g.auras.retain(|&a| a != m);
         }
-        g.perm_mut(m).land_was = Some(Box::new(LandWas { perm: was, in_lands, in_perms }));
+        unpair(g, m); // a land is paired with nothing, and the pair does not come back (702.95)
+        let was = g.perm(m).clone();
+        g.perm_mut(m).land_was = Some(Box::new(LandWas { perm: was }));
     }
     let name = intern(&g.db.get(cd).name);
     let x = g.perm_mut(m);
@@ -51,6 +55,7 @@ pub fn make_land(g: &mut Game, m: PermId, kind: Sym, lasting: bool) -> Res<PermI
                 data.set(k, v.clone());
             }
         }
+        data.set(DataKey::In, Val::Bool(true)); // it did not enter: no landfall
         if !x.token {
             x.phys = card; // its card, which is what goes to another zone
         }
@@ -65,18 +70,58 @@ pub fn make_land(g: &mut Game, m: PermId, kind: Sym, lasting: bool) -> Res<PermI
     if !lasting {
         x.land_was = None;
     }
-    // listed among the lands alone
-    if in_perms {
-        g.player_mut(o).perms.retain(|&y| y != m);
-    }
-    if !in_lands {
-        g.player_mut(o).lands.push(m);
-    }
+    relist(g, m); // listed among the lands alone
     g.hooks.retain(|&y| y != m);
     g.in_combat.retain(|&y| y != m);
     g.atk_targets.retain(|e| e.0 != m);
-    g.bf_ver += 1;
+    retype(g, o);
     Ok(m)
+}
+
+/// m's soulbond pair ends for good
+fn unpair(g: &mut Game, m: PermId) {
+    let Some(Val::Perm(other)) = g.perm_mut(m).data.remove(DataKey::Soulbond) else { return };
+    if g.perm(other).data.get(DataKey::Soulbond) == Some(&Val::Perm(m)) {
+        g.perm_mut(other).data.remove(DataKey::Soulbond);
+    }
+}
+
+/// p's permanents changed types: the static animations that count them are redone
+fn retype(g: &mut Game, p: PlayerId) {
+    if g.field(p).iter().any(|&m| g.printed(m).cd.is_some_and(|c| &*g.db.get(c).name == "Starfield of Nyx")) {
+        crate::impls::partials::starfield_update(g, p);
+    }
+}
+
+/// Permanent m has left the battlefield. What lasts "until it leaves" or "for as long as it remains there" ends, though m
+/// may be a land by then and have no abilities (its leave hooks are gone with them); what its card would trigger on
+/// leaving, it does not have. Called by `zones::leave`, and by `sync` for a land that went another way.
+pub fn left(g: &mut Game, m: PermId) -> Res {
+    let host = g.perm(m).land_was.is_some();
+    if host {
+        if !g.land_auras.iter().any(|e| e.1 == m) {
+            return Ok(()); // done
+        }
+        g.land_auras.retain(|e| e.1 != m);
+    }
+    g.as_it_was(m, |g| {
+        let imp = g.perm(m).cd.and_then(|c| g.registry.get(c).copied()).filter(|i| i.leaves.is_some());
+        if let Some(imp) = imp {
+            if host && !leave_hook_is_trigger(&imp, Event::Leaves) {
+                (imp.leaves.expect("just filtered"))(g, m, m)?;
+            }
+        } else if crate::dsl::exiles_until_it_leaves(g, m) {
+            crate::impls::common::oring_return(g, m)?;
+        }
+        if host && g.perm(m).token {
+            crate::impls::karn_cards::ugin_token_left(g, m);
+        }
+        crate::impls::t0_anikthea::calix_link_left(g, m) // Calix's -3 link
+    })?;
+    if host && !g.control_links.is_empty() {
+        crate::engine::control::end_links(g);
+    }
+    Ok(())
 }
 
 /// a land animated until end of turn is the land again, with what was on the creature
@@ -85,7 +130,6 @@ fn end_animation(g: &mut Game, m: PermId) -> PermId {
     let o = g.perm(m).owner;
     g.animated.retain(|e| e.1 != m);
     g.player_mut(o).perms.retain(|&y| y != m);
-    g.player_mut(o).lands.retain(|&y| y != m);
     let (tapped, plus) = (g.perm(m).tapped, g.perm(m).plus);
     for i in 0..g.perms.len() {
         if g.perms[i].attached == Some(m) {
@@ -95,8 +139,8 @@ fn end_animation(g: &mut Game, m: PermId) -> PermId {
     g.hooks.retain(|&y| y != m);
     g.perm_mut(m).on_bf = false;
     let x = g.perm_mut(l);
-    (x.tapped, x.plus, x.on_bf) = (tapped, plus, true);
-    g.player_mut(o).lands.push(l);
+    (x.owner, x.tapped, x.plus, x.on_bf) = (o, tapped, plus, true);
+    relist(g, l);
     l
 }
 
@@ -109,6 +153,12 @@ pub fn sync(g: &mut Game) -> Res {
     for &(_, h, _) in &g.land_auras {
         if !hosts.contains(&h) {
             hosts.push(h);
+        }
+    }
+    // a land that left (not one a creature stands in for): what it held or anchored ends with it
+    for &h in &hosts {
+        if !g.perm(h).on_bf && g.perm(h).land_was.is_some() && !g.animated.iter().any(|a| a.2 == h) {
+            left(g, h)?;
         }
     }
     let mut list = std::mem::take(&mut g.land_auras);
@@ -134,34 +184,27 @@ pub fn sync(g: &mut Game) -> Res {
     Ok(())
 }
 
-/// h is itself again, with what happened to the permanent meanwhile (control, tapped, counters)
+/// h is itself again, with what happened to the permanent meanwhile (control, tapped, counters, age, later marks)
 fn restore(g: &mut Game, h: PermId) -> Res {
     let Some(was) = g.perm_mut(h).land_was.take() else { return Ok(()) };
-    let LandWas { perm: mut x, in_lands, in_perms } = *was;
-    let cur = g.perm(h);
-    x.sick = if cur.owner == x.owner { cur.sick && x.sick } else { cur.sick };
+    let mut x = was.perm;
+    let cur = g.perm(h).clone();
     (x.owner, x.tapped, x.plus, x.on_bf) = (cur.owner, cur.tapped, cur.plus, cur.on_bf);
-    (x.attached, x.age) = (cur.attached, cur.age);
+    (x.sick, x.attached, x.age, x.phased) = (cur.sick, cur.attached, cur.age, cur.phased);
+    // the counters are the permanent's own all along; a mark made while it was a land stays on it
     for k in COUNTERS {
-        match cur.data.get(k) {
-            Some(v) => x.data.set(k, v.clone()),
-            None => {
-                x.data.remove(k);
-            }
-        }
+        x.data.remove(k);
     }
+    x.data.set_all(cur.data);
+    (x.eot_pt.0, x.eot_pt.1) = (x.eot_pt.0 + cur.eot_pt.0, x.eot_pt.1 + cur.eot_pt.1);
+    x.eot_kw.extend(cur.eot_kw);
     let (o, cd, neutered) = (x.owner, x.cd, x.neutered);
     *g.perm_mut(h) = x;
-    if !in_lands {
-        g.player_mut(o).lands.retain(|&y| y != h);
-    }
-    if in_perms && !g.player(o).perms.contains(&h) {
-        g.player_mut(o).perms.push(h);
-    }
+    relist(g, h);
     if !neutered && cd.is_some_and(|c| g.registry.get(c).is_some_and(|i| i.live())) && !g.hooks.contains(&h) {
         g.hooks.push(h);
     }
-    g.bf_ver += 1;
+    retype(g, o);
     crate::glog!(g, "    {} is itself again", g.perm(h).name);
     // an Aura that is an Aura again, on nothing: its owner's graveyard (704.5m)
     if g.perm(h).attached.is_none() && cd.is_some_and(|c| g.db.get(c).has_subtype("aura")) {

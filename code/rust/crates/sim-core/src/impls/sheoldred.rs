@@ -1055,7 +1055,6 @@ fn delver_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     Ok(())
 }
 
-/// Send in the Pest: each opponent discards a card (their choice); you create a 1/1 black and green Pest (it gains
 /// Perigee Beckoner: when it enters, until end of turn another target creature you control gets +2/+0 and gains "When
 /// this creature dies, return it to the battlefield tapped under its owner's control."
 fn beckoner_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
@@ -1096,12 +1095,12 @@ fn beckoner_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 
 /// the warped Beckoner is exiled at the beginning of the next end step; its card can be cast from exile later
 fn beckoner_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
-    if !g.perm(src).on_bf || !g.perm(src).data.truthy(DataKey::Warp) {
+    if !g.perm(src).on_bf || g.mark(src, DataKey::Warp).is_none() {
         return Ok(());
     }
     let o = g.perm(src).orig; // the card goes to its owner's exile, and its owner may cast it from there
     let c = g.perm(src).real_card();
-    g.perm_mut(src).data.remove(DataKey::Warp);
+    g.unmark(src, DataKey::Warp);
     crate::glog!(g, "    {} (warp) is exiled", name_of(g, c));
     crate::engine::zones::exile_perm(g, src)?;
     let st = g.turn_stamp();
@@ -1122,8 +1121,6 @@ pub(crate) fn warp_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     Ok(true)
 }
-
-/// Arnim Zola, Bio-Fanatic: {3}, {T}: create a tapped 2/1 black Villain creature token with menace. Activate only if
 
 // ------------------------------------------------------------------ Locust Spray
 /// Locust Spray: target creature gets -1/-1 until end of turn
@@ -1690,6 +1687,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     let c = r.card(db, BECKONER)?;
     c.etb = Some(beckoner_etb);
     c.end_step = Some(beckoner_end);
+    c.end_step_delayed = true;
     let c = r.card(db, "Locust Spray")?;
     c.resolve = Some(spray_resolve);
     c.hand_options = Some(spray_options);

@@ -840,8 +840,6 @@ pub fn garland_check(g: &mut Game) {
             keep.push((o, t, q, r));
             continue;
         }
-        g.player_mut(o).perms.retain(|&x| x != t);
-        g.bf_ver += 1;
         stat(g, o, "jr_garland_back", 1);
         stat(g, o, "jr_garland_rounds", g.round as i64 - r as i64);
         if g.monarch == Some(o) {
@@ -851,11 +849,14 @@ pub fn garland_check(g: &mut Game) {
         if g.player(orig).alive {
             crate::engine::control::note_phase_holder(g, t, g.perm(t).owner);
             g.perm_mut(t).owner = orig;
-            g.player_mut(orig).perms.push(t);
+            crate::engine::control::relist(g, t);
             crate::glog!(g, "    {} returns to {} (Garland)", g.perm(t).name, pname(g, orig));
         } else {
+            g.player_mut(o).perms.retain(|&x| x != t);
+            g.player_mut(o).lands.retain(|&x| x != t);
             g.perm_mut(t).on_bf = false; // its owner left the game: so does it
             g.perm_mut(t).data.remove(DataKey::PhaseInWith);
+            g.bf_ver += 1;
         }
     }
     g.garland = !keep.is_empty();

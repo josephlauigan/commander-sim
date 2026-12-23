@@ -7132,7 +7132,9 @@
    "identity": "B",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [],
+   "unparsed": [
+    "{3}, {T}: Create a tapped 2/1 black Villain creature token with menace. Activate only if there are two or more creature cards in your graveyard."
+   ],
    "derived": {
     "cmc": 3,
     "land": false,
@@ -10126,7 +10128,9 @@
    "identity": "B",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [],
+   "unparsed": [
+    "When ~ enters, target player reveals cards from the top of their library until they reveal a land card, then puts those cards into their graveyard."
+   ],
    "derived": {
     "cmc": 4,
     "land": false,
@@ -24404,7 +24408,8 @@
          "controller": "opp"
         },
         "upto": false
-       }
+       },
+       "until": "leaves"
       }
      ],
      "event": "etb",
@@ -28005,7 +28010,10 @@
    "identity": "B",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [],
+   "unparsed": [
+    "Fear",
+    "Suspend 5—{B}"
+   ],
    "derived": {
     "cmc": 6,
     "land": false,
@@ -30338,7 +30346,9 @@
    "types": "S",
    "generic": 2,
    "pips": "BG",
-   "tags": {},
+   "tags": {
+    "wipe": "cull"
+   },
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
@@ -33562,7 +33572,9 @@
    "identity": "B",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [],
+   "unparsed": [
+    "Echo—Discard a card."
+   ],
    "derived": {
     "cmc": 3,
     "land": false,
@@ -39382,7 +39394,9 @@
    "identity": "R",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [],
+   "unparsed": [
+    "Whenever ~ attacks, you may cast target instant or sorcery card with mana value less than or equal to ~'s power from your graveyard without paying its mana cost. If that spell would be put into your graveyard, exile it instead."
+   ],
    "derived": {
     "cmc": 2,
     "land": false,
@@ -40842,7 +40856,10 @@
    "identity": "G",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [],
+   "unparsed": [
+    "At the beginning of your end step, if you didn't cast a spell this turn, put two +1/+1 counters on ~.",
+    "{4}{G}: Put a +1/+1 counter on each creature you control with a +1/+1 counter on it."
+   ],
    "derived": {
     "cmc": 5,
     "land": false,
@@ -49886,7 +49903,10 @@
    "identity": "BG",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [],
+   "unparsed": [
+    "Enchant creature",
+    "When enchanted creature dies, return that card to the battlefield tapped under its owner's control."
+   ],
    "derived": {
     "cmc": 2,
     "land": false,
@@ -53146,7 +53166,10 @@
    "identity": "G",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [],
+   "unparsed": [
+    "Enchant creature",
+    "At the beginning of your upkeep, put a +1/+1 counter on enchanted creature."
+   ],
    "derived": {
     "cmc": 1,
     "land": false,
@@ -61966,7 +61989,9 @@
    "identity": "B",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [],
+   "unparsed": [
+    "Tragic Backstory — Cast ~ only if a creature died this turn."
+   ],
    "derived": {
     "cmc": 2,
     "land": false,
@@ -67800,7 +67825,9 @@
    "identity": "G",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [],
+   "unparsed": [
+    "Increment"
+   ],
    "derived": {
     "cmc": 4,
     "land": false,
@@ -71622,7 +71649,10 @@
    "identity": "R",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [],
+   "unparsed": [
+    "Target creature attacks this turn if able.",
+    "Splice onto Arcane {R}"
+   ],
    "derived": {
     "cmc": 1,
     "land": false,
@@ -73422,7 +73452,10 @@
    "identity": "BG",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [],
+   "unparsed": [
+    "At the beginning of combat on your turn, put a number of +1/+1 counters equal to ~'s power on up to one other target creature. That creature becomes a Mutant in addition to its other types.",
+    "Whenever a Mutant you control dies during your turn, you draw cards equal to its power."
+   ],
    "derived": {
     "cmc": 4,
     "land": false,
@@ -80413,7 +80446,9 @@
    "identity": "B",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [],
+   "unparsed": [
+    "Repartee — Whenever you cast an instant or sorcery spell that targets a creature, put a +1/+1 counter on ~."
+   ],
    "derived": {
     "cmc": 1,
     "land": false,
@@ -82649,7 +82684,10 @@
    "identity": "G",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [],
+   "unparsed": [
+    "Enchant modified creature",
+    "Umbra armor"
+   ],
    "derived": {
     "cmc": 2,
     "land": false,
@@ -88426,7 +88464,8 @@
          "controller": "opp"
         },
         "upto": false
-       }
+       },
+       "until": "leaves"
       }
      ],
      "event": "etb",
@@ -98807,7 +98846,9 @@
    "identity": "BG",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [],
+   "unparsed": [
+    "Infusion — When ~ enters, put two +1/+1 counters on it if you gained life this turn."
+   ],
    "derived": {
     "cmc": 4,
     "land": false,
@@ -100143,7 +100184,8 @@
          "controller": "opp"
         },
         "upto": false
-       }
+       },
+       "until": "leaves"
       }
      ],
      "event": "etb",
@@ -105624,7 +105666,8 @@
          "max_mv": 2
         },
         "upto": false
-       }
+       },
+       "until": "leaves"
       }
      ],
      "event": "etb",
@@ -117867,7 +117910,9 @@
    "identity": "",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [],
+   "unparsed": [
+    "{1}: Add one mana of any color. Activate only once each turn."
+   ],
    "derived": {
     "cmc": 2,
     "land": false,
@@ -133675,7 +133720,8 @@
          "controller": "opp"
         },
         "upto": false
-       }
+       },
+       "until": "leaves"
       }
      ],
      "event": "etb",
@@ -140381,7 +140427,9 @@
    "identity": "BG",
    "game_changer": false,
    "source": "scryfall+dsl",
-   "unparsed": [],
+   "unparsed": [
+    "{B}{G}: Return ~ from your graveyard to the battlefield tapped."
+   ],
    "derived": {
     "cmc": 2,
     "land": false,
@@ -160276,7 +160324,8 @@
          "other": true
         },
         "upto": true
-       }
+       },
+       "until": "leaves"
       }
      ],
      "event": "etb",
@@ -160730,7 +160779,8 @@
          "controller": "opp"
         },
         "upto": false
-       }
+       },
+       "until": "leaves"
       }
      ],
      "event": "etb",

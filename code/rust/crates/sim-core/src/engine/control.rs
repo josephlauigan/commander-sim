@@ -28,6 +28,39 @@ pub enum GoadFor {
     Forever,
 }
 
+/// Which of its controller's lists the types of permanent m put it in: (`Player::perms`, `Player::lands`). A creature
+/// token that is a land (Astral Dragon's copy) is in both; a creature standing in for an animated land is a permanent.
+pub fn lists_of(g: &Game, m: PermId) -> (bool, bool) {
+    let x = g.perm(m);
+    let stand_in = matches!(x.data.get(DataKey::Land), Some(Val::Land(_)));
+    if stand_in || !x.data.truthy(DataKey::LandFace) && !x.cd.is_some_and(|c| g.db.get(c).land) {
+        return (true, false);
+    }
+    (x.token && g.is_creature(m), true)
+}
+
+/// List permanent m under its controller in exactly the lists its types say, and under nobody else. Every change of
+/// controller or of card types goes through here.
+pub fn relist(g: &mut Game, m: PermId) {
+    let (perms, lands) = lists_of(g, m);
+    let o = g.perm(m).owner;
+    for q in &mut g.players {
+        if !perms || q.id != o {
+            q.perms.retain(|&x| x != m);
+        }
+        if !lands || q.id != o {
+            q.lands.retain(|&x| x != m);
+        }
+    }
+    if perms && !g.player(o).perms.contains(&m) {
+        g.player_mut(o).perms.push(m);
+    }
+    if lands && !g.player(o).lands.contains(&m) {
+        g.player_mut(o).lands.push(m);
+    }
+    g.bf_ver += 1;
+}
+
 /// A phased-out permanent phases in during the untap step of the player who controlled it when it phased out (CR 502.1).
 /// Call this when m changes controller while phased out and nothing has recorded that player yet: `old` is the
 /// controller it leaves. An earlier record (a Silumgar link, an earlier change of hands) is kept.
@@ -49,9 +82,6 @@ pub fn gain_control(g: &mut Game, new: PlayerId, m: PermId, dur: Duration) -> bo
     let old = g.perm(m).owner;
     if old != new {
         note_phase_holder(g, m, old);
-        g.player_mut(old).perms.retain(|&x| x != m);
-        let land = g.player(old).lands.contains(&m); // (a creature token land: Astral Dragon's copy)
-        g.player_mut(old).lands.retain(|&x| x != m);
         g.player_mut(old).borrowed.retain(|&x| x != m);
         // (an Aura that makes its host a land stays on it when it changes hands)
         let stays = g.land_auras.iter().any(|e| e.0 == m);
@@ -60,12 +90,8 @@ pub fn gain_control(g: &mut Game, new: PlayerId, m: PermId, dur: Duration) -> bo
         if !stays {
             x.attached = None;
         }
-        x.data.remove(DataKey::Kyodai); // Kyodai's "for as long as you control" grants end when he changes hands
-        g.player_mut(new).perms.push(m);
-        if land {
-            g.player_mut(new).lands.push(m);
-        }
-        g.bf_ver += 1;
+        g.unmark(m, DataKey::Kyodai); // Kyodai's "for as long as you control" grants end when he changes hands
+        relist(g, m);
     }
     match dur {
         Duration::EndOfTurn => {
@@ -119,6 +145,10 @@ pub fn end_links(g: &mut Game) {
             g.bf_ver += 1;
         } else if !g.perm(link.anchor).on_bf
             || g.perm(link.anchor).phased
+            || g.perm(link.anchor)
+                .land_was
+                .as_ref()
+                .is_some_and(|w| w.perm.cd.is_some_and(|c| g.db.get(c).has_subtype("aura")))
             || g.perm(link.anchor).owner != link.holder
             || !g.player(link.holder).alive
         {
@@ -151,17 +181,10 @@ pub fn return_borrowed(g: &mut Game, p: PlayerId) {
         let orig = g.perm(m).orig;
         if g.perm(m).on_bf && g.perm(m).owner == p && g.player(orig).alive {
             note_phase_holder(g, m, p);
-            g.player_mut(p).perms.retain(|&x| x != m);
-            let land = g.player(p).lands.contains(&m);
-            g.player_mut(p).lands.retain(|&x| x != m);
             g.perm_mut(m).owner = orig;
-            g.perm_mut(m).data.remove(DataKey::Kyodai); // Kyodai's grants end when he changes hands
-            g.player_mut(orig).perms.push(m);
-            if land {
-                g.player_mut(orig).lands.push(m);
-            }
-            g.bf_ver += 1;
-            if g.perm_mut(m).data.remove(DataKey::TapOnReturn).is_some_and(|v| v.truthy()) {
+            g.unmark(m, DataKey::Kyodai); // Kyodai's grants end when he changes hands
+            relist(g, m);
+            if g.unmark(m, DataKey::TapOnReturn).is_some_and(|v| v.truthy()) {
                 g.perm_mut(m).tapped = true; // Ray of Command
             }
         }

@@ -1015,11 +1015,11 @@ fn cacophony_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 
 /// until end of turn ends: it is only an enchantment again
 fn cacophony_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
-    if g.perm(src).data.truthy(DataKey::Anim) {
-        g.perm_mut(src).data.set(DataKey::Anim, Val::Bool(false));
+    if g.printed(src).data.truthy(DataKey::Anim) {
+        g.printed_mut(src).data.set(DataKey::Anim, Val::Bool(false));
     }
     // "legendary" was granted by the same until-end-of-turn effect
-    g.perm_mut(src).data.set(DataKey::Legendary, Val::Bool(false));
+    g.printed_mut(src).data.set(DataKey::Legendary, Val::Bool(false));
     Ok(())
 }
 
@@ -1089,6 +1089,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     let c = r.card(db, CACOPHONY)?;
     c.etb = Some(cacophony_etb);
     c.end_step = Some(cacophony_end);
+    c.end_step_delayed = true;
     c.prio = Some(cacophony_prio);
     *c = c.at_once(crate::hooks::Event::EndStep);
     Ok(())
@@ -1102,7 +1103,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
 /// The AI puts it on the best opposing creature (the card's purpose).
 fn impetus_dies(g: &mut Game, p: PlayerId, a: PermId, _host: PermId) -> Res {
     if let Some(cd) = g.perm(a).phys.or(g.perm(a).cd) {
-        let o = g.perm(a).owner;
+        let o = g.perm(a).orig; // the Aura card is in its owner's graveyard
         if g.player(o).gy.contains(&cd) {
             g.eot_returns.push((o, cd));
         }

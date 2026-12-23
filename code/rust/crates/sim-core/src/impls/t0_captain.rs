@@ -23,7 +23,7 @@ use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, restr_ok};
 use crate::engine::pool::Restr;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
+use crate::engine::stack::{ability_window, ability_window_card, may_window, trigger_window};
 use crate::engine::values::{card_name, epow, etgh, has_type, once_per_turn, pval, subtypes, untargetable};
 use crate::engine::zones::{Enter, bounce, die, draw, enter, max_by};
 use crate::flow::Res;
@@ -802,7 +802,7 @@ fn palisade(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
         .collect();
     for m in all {
         if live(g, m) {
-            if g.perm(m).token {
+            if crate::engine::zones::ceases(g, m) {
                 crate::engine::zones::leave(g, m)?;
             } else {
                 bounce(g, m)?;
@@ -1041,6 +1041,61 @@ fn sac_defend(
 }
 
 // ------------------------------------------------------------------ registration
+const SPEED: &str = "Speed, Young Avenger";
+
+/// Speed, Young Avenger: "Whenever you cast a noncreature spell, you may pay {1}. When you do, target creature with haste
+/// can't be blocked this turn except by creatures with haste." The AI pays on its own turn for its biggest untapped
+/// attacker with haste
+fn speed(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
+    let p = g.perm(src).owner;
+    if caster != p || g.db.get(c).creature || g.perm(src).phased || g.perm(src).neutered || !can_pay(g, p, 1, "", false)
+    {
+        return Ok(());
+    }
+    let human = crate::human::is_human(g, p);
+    let targets = |g: &Game| -> Vec<PermId> {
+        g.players
+            .iter()
+            .filter(|q| q.alive)
+            .flat_map(|q| q.perms.iter().copied())
+            .filter(|&m| {
+                let x = g.perm(m);
+                x.on_bf
+                    && !x.phased
+                    && g.is_creature(m)
+                    && crate::engine::combat::has_haste(g, m)
+                    && (x.owner == p || !untargetable(g, m))
+            })
+            .filter(|&m| human || (g.perm(m).owner == p && !g.perm(m).tapped && epow(g, m) > 0))
+            .collect()
+    };
+    if (!human && g.active != Some(p)) || targets(g).is_empty() {
+        return Ok(());
+    }
+    if !may_window(g, p, Some(src), "pay {1}: a creature with haste is blocked only by creatures with haste", None)?
+        || !can_pay(g, p, 1, "", false)
+    {
+        return Ok(());
+    }
+    if !pay(g, p, 1, "", false)? {
+        return Ok(());
+    }
+    let cands = targets(g);
+    let t = if human {
+        let prompt = "Speed: which creature with haste can't be blocked except by creatures with haste?";
+        crate::human::cards::pick_perm(g, p, "target", prompt, &cands, None)?
+    } else {
+        max_by(&cands, |m| epow(g, m) as f64)
+    };
+    let Some(t) = t else { return Ok(()) };
+    if !crate::engine::ward::pay_ward(g, p, t)? {
+        return Ok(());
+    }
+    crate::impls::partials::eot_kw(g, t, "haste_blockers");
+    crate::glog!(g, "    Speed: {} can be blocked only by creatures with haste", g.perm(t).name);
+    Ok(())
+}
+
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, CAP_TL)?.etb = Some(cap_team);
     let c = r.card(db, LEGEND)?;
@@ -1054,6 +1109,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.attack = Some(quinjet_attack);
     c.crew = Some(quinjet_crew);
     *c = c.at_once(crate::hooks::Event::Crew).at_once(crate::hooks::Event::Etb).enter_trigger(crate::hooks::Event::Etb);
+    r.card(db, SPEED)?.cast = Some(speed);
     r.card(db, "Folk Hero")?.cast = Some(folk_hero);
     r.card(db, "Jarvis, Earth's Mightiest Butler")?.cast = Some(jarvis);
     let c = r.card(db, "Director Nick Fury")?;

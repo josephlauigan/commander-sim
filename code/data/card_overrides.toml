@@ -2550,8 +2550,8 @@ status = "Full"
 note = "ninjutsu 0UB"
 
 ["Initiates of the Ebon Hand"]
-status = "Approximate"
-note = "1/1; its {1}: {B} filter is not modeled (it adds no mana, only fixes)"
+status = "Unmodeled"
+note = "2026-12-23: it plays as a 1/1; {1}: add {B} (and its sacrifice after four activations) is not modelled and never was"
 
 ["Ink-Eyes, Servant of Oni"]
 dsl = []
@@ -5950,8 +5950,8 @@ status = "Full"
 note = "attacks: an enchantment with MV 3 or less onto the battlefield (Necropotence and armor Auras on Zur first)"
 
 ["Zada, Hedron Grinder"]
-status = "Full"
-note = "an instant or sorcery you cast that targets only Zada is copied for each other creature you control, each copy aimed at a different one (not cast: no cast triggers, no storm); copies resolve before the original; Return the Favor doubles them"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: it plays as its body. Its card code left with a retired candidate (commit e4d803904, \"Retire zada deck and zada_cards\")"
 
 ["Ancestral Anger"]
 dsl = []
@@ -5960,8 +5960,8 @@ note = "+X/+0 (X = 1 plus the Ancestral Angers in your graveyard) and trample, d
 
 ["Monstrous Rage"]
 dsl = []
-status = "Full"
-note = "+2/+0 and a Monster Role (+1/+1 and trample; a second Role of the same kind changes nothing); every Zada copy gives one"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: the card does nothing. Its card code left with a retired candidate (commit e4d803904, \"Retire zada deck and zada_cards\")"
 
 ["Bulk Up"]
 status = "Full"
@@ -5969,12 +5969,12 @@ note = "doubles the target's power until end of turn; flashback {4}{R}{R} (the A
 
 ["Act of Treason"]
 dsl = []
-status = "Full"
-note = "gain control until end of turn, untap, haste; the AI casts it on Zada so fresh creatures can attack"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: the card does nothing. Its card code left with a retired candidate (commit e4d803904, \"Retire zada deck and zada_cards\")"
 
 ["Into the Fray"]
-status = "Full"
-note = "the target attacks this turn if able; splice onto Arcane does nothing (the deck has no other Arcane spell)"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: the card does nothing. Its card code left with a retired candidate (commit e4d803904, \"Retire zada deck and zada_cards\")"
 
 ["Blazing Crescendo"]
 dsl = []
@@ -5999,19 +5999,19 @@ note = "convoke; +1/+0 and first strike on the chosen target; Zada's copies each
 
 ["Speed, Young Avenger"]
 status = "Full"
-note = "noncreature spell cast: the AI pays {1} so its best untapped creature with haste can be blocked only by creatures with haste"
+note = "noncreature spell cast: may pay {1}, then target creature with haste can be blocked only by creatures with haste (impls/t0_captain.rs); a person picks any such creature, the AI pays on its own turn for its biggest untapped attacker with haste"
 
 ["Expressive Firedancer"]
 status = "Full"
 note = "opus: +1/+1 on each instant or sorcery cast, double strike too when 5 or more mana was spent (flashback cost counts, a free cast spends none)"
 
 ["Burning Prophet"]
-status = "Full"
-note = "noncreature spell cast: +1/+0 until end of turn, then scry 1"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: it plays as its body with no attacking. Its card code left with a retired candidate (commit e4d803904, \"Retire zada deck and zada_cards\")"
 
 ["Dreadhorde Arcanist"]
-status = "Full"
-note = "attacks: casts an instant or sorcery with mana value up to its power from the graveyard for free (Zada spells at Zada, a few untargeted spells), exiled instead of the graveyard"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: it plays as its body with trample. Its card code left with a retired candidate (commit e4d803904, \"Retire zada deck and zada_cards\")"
 
 ["Empty the Warrens"]
 status = "Full"
@@ -6172,26 +6172,26 @@ note = "draws a card; flashback {1}{U/R}{U/R} with a discard from the graveyard 
 ["Goblin Arsonist"]
 tags = "shaman pow=1"
 dsl = []
-status = "Full"
-note = "when it dies, 1 damage to any target: a creature worth killing, else the weakest opponent"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: it plays as its body. Its card code left with a retired candidate (commit e4d803904, \"Retire zada deck and zada_cards\")"
 
 ["Bomber Corps"]
 tags = "human pow=1 tgh=2"
 dsl = []
-status = "Full"
-note = "battalion: when it and at least two other creatures attack, 1 damage to any target"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: it plays as its body. Its card code left with a retired candidate (commit e4d803904, \"Retire zada deck and zada_cards\")"
 
 ["Glitterfang"]
 tags = "pow=1 haste"
 dsl = []
-status = "Full"
-note = "haste; returns to its owner's hand at the beginning of the end step"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: it plays as its body with haste. Its card code left with a retired candidate (commit e4d803904, \"Retire zada deck and zada_cards\")"
 
 ["Goblin Rimerunner"]
 tags = "warrior pow=2"
 dsl = []
-status = "Full"
-note = "{T}: the best untapped creature that could block can't block this turn (used as it attacks); {S}: haste is never available (no snow mana in the deck)"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: it plays as its body. Its card code left with a retired candidate (commit e4d803904, \"Retire zada deck and zada_cards\")"
 
 ["Skilled Battlecarver"]
 status = "Full"
@@ -6204,8 +6204,8 @@ note = "other Goblins +1/+1 (compiled); when it or another Goblin you control di
 ["Pia, Determined Rebuilder"]
 tags = "leg human pow=2"
 dsl = []
-status = "Full"
-note = "a 1/1 flying Thopter artifact on entry; {5}{R}: +X/+0 to an attacker, X = artifacts you control (Treasure, Food and Clue tokens count), paid as it attacks when X is 2 or more"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: it plays as its body. Its card code left with a retired candidate (commit e4d803904, \"Retire zada deck and zada_cards\")"
 
 ["Wrath of the Bloodmane"]
 tags = "rem=dmg4 tgt=cp"
@@ -6273,8 +6273,8 @@ note = "ward-pay 2 life (opposing spells that target it); enters prepared: a cop
 
 ["Burn, Burn, Tree and Fern"]
 dsl = []
-status = "Full"
-note = "Saga: I 6 damage to the best opposing creature that dies to it, II destroy the best opposing artifact permanent (Treasure, Food and Clue tokens are counters in this engine, so they can't be targeted), III and IV add {R} (floats through the main phase); sacrificed after IV"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: the card does nothing. Its card code left with a retired candidate (commit e4d803904, \"Retire zada deck and zada_cards\")"
 
 ["Ral and the Implicit Maze"]
 dsl = []
@@ -6283,25 +6283,25 @@ note = "Saga: I 2 damage to each opposing creature and planeswalker (creatures i
 
 ["Command the Stage"]
 dsl = []
-status = "Full"
-note = "a 2/2 colourless Wizard Soldier token, then +1/+1 on each other Wizard token; each upkeep, if an opponent was dealt noncombat damage last turn, it returns from the graveyard (hooks gy_upkeep, Player.nc_dmg_last); the token's name Cadet is not tracked"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: the card does nothing. Its card code left with a retired candidate (commit e4d803904, \"Retire zada deck and zada_cards\")"
 
 ["Glimpse the Impossible"]
 tags = ""
 dsl = []
-status = "Full"
-note = "exiles the top three (playable this turn); at the end step the unplayed ones go to the graveyard and each makes a 0/1 Eldrazi Spawn (Player.glimpse_exiled)"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: the card does nothing. Its card code left with a retired candidate (commit e4d803904, \"Retire zada deck and zada_cards\")"
 
 ["Living History"]
 dsl = []
-status = "Full"
-note = "a 2/2 red and white Spirit on entry; whenever you attack, if a card left your graveyard this turn (cast from it, exiled by Heated Argument, Command the Stage returning), +2/+0 to the best attacker (Player.gy_left)"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: the card does nothing. Its card code left with a retired candidate (commit e4d803904, \"Retire zada deck and zada_cards\")"
 
 ["Irascible Wolverine"]
 tags = "pow=3 tgh=2"
 dsl = []
-status = "Full"
-note = "enters: exile the top card, playable this turn; plot {2}{R} in the second main phase when the mana is spare (the plotted card stays in the hand, marked in impulse_long, and is cast free on a later turn)"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: it plays as its body. Its card code left with a retired candidate (commit e4d803904, \"Retire zada deck and zada_cards\")"
 
 ["Lightning, Security Sergeant"]
 tags = "leg human pow=2 tgh=3"
@@ -6312,8 +6312,8 @@ note = "menace; combat damage to a player exiles the top card, playable (kept in
 ["Spawn-Gang Commander"]
 tags = "pow=2"
 dsl = []
-status = "Full"
-note = "devoid (no colour); casting it makes three 0/1 Eldrazi Spawn; {1}{C}, sacrifice an Eldrazi (the AI sacrifices a Spawn): 2 damage, {C} paid from a colourless source"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: it plays as its body. Its card code left with a retired candidate (commit e4d803904, \"Retire zada deck and zada_cards\")"
 
 ["Relic of Legends"]
 status = "Full"
@@ -6332,8 +6332,8 @@ note = "{T}, sacrifice: add {C}{C} (the unspent half floats); a creature spell p
 types = "C"
 tags = "leg pow=2 tgh=4"
 dsl = []
-status = "Full"
-note = "engine replacement effect (life::torbran_plus): +2 on every damage the player's sources deal to an opponent or an opponent's creature (spells, abilities, combat, tokens); the deck is mono-red, so every source is red; not damage to you or your permanents"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: it plays as its body. Its card code left with a retired candidate (commit ac7f103f7, \"Retire zada candidates, step 1\")"
 
 ["Impractical Joke"]
 types = "S"
@@ -6346,29 +6346,29 @@ note = "damage can't be prevented this turn (Game::no_prevent: Chasm, Solitary C
 types = "C"
 tags = "human warrior pow=1 tgh=2"
 dsl = []
-status = "Full"
-note = "whenever it attacks, +2/+0 until end of turn"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: it plays as its body. Its card code left with a retired candidate (commit ac7f103f7, \"Retire zada candidates, step 1\")"
 
 ["Goblin Medics"]
 types = "C"
 tags = "shaman pow=1"
 dsl = []
-status = "Full"
-note = "whenever it becomes tapped (it attacks; nothing else taps it in the deck), 1 damage to any target: a creature worth killing, else the weakest opponent (a face with Torbran out)"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: it plays as its body. Its card code left with a retired candidate (commit ac7f103f7, \"Retire zada candidates, step 1\")"
 
 ["Godo's Irregulars"]
 types = "C"
 tags = "human warrior pow=1"
 dsl = []
-status = "Full"
-note = "{R}: 1 damage to the creature blocking it; the AI pays as many {R} as it takes to kill a blocker worth killing"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: it plays as its body. Its card code left with a retired candidate (commit ac7f103f7, \"Retire zada candidates, step 1\")"
 
 ["Karplusan Wolverine"]
 types = "C"
 tags = "pow=1"
 dsl = []
-status = "Full"
-note = "whenever it becomes blocked, 1 damage to any target"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: it plays as its body. Its card code left with a retired candidate (commit ac7f103f7, \"Retire zada candidates, step 1\")"
 
 ["Rift Bolt"]
 status = "Full"
@@ -6423,9 +6423,9 @@ note = "the AI picks a mode when it casts it: destroy a nonland permanent with m
 
 ["Culling Ritual"]
 dsl = []
-tags = ""
+tags = "wipe=cull"
 status = "Full"
-note = "destroys each nonland permanent with mana value 2 or less (tokens, Treasure, Food and Clues of every player included), then adds {B} or {G} for each, split by what the hand needs; the AI casts it when the opponents lose clearly more than it does"
+note = "destroys each nonland permanent with mana value 2 or less (tokens, Treasure, Food and Clues of every player included), then adds {B} or {G} for each one destroyed: a person says how many are {B}, the AI splits them by the pips in its hand (impls/sweepers.rs); the AI casts it by its wipe rule"
 
 ["Track Down"]
 dsl = []
@@ -6433,8 +6433,8 @@ status = "Full"
 note = "scry 3 (the engine's scry), then if the top card is a creature or land card you draw it"
 
 ["Ferocity of the Hunt"]
-status = "Full"
-note = "the Aura gives +1/+0 and deathtouch (on the best creature, the commander first); when the creature dies its card returns to the battlefield tapped under its owner's control (zones::die_rest, once per creature card per turn)"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: the card does nothing. Its card code left with a retired candidate (commit 6fc094bf7, \"Retire glissa candidate\")"
 
 ["Armored Scrapgorger"]
 dsl = []
@@ -6468,8 +6468,8 @@ status = "Full"
 note = "5/7 reach; costs {2} less while your opponents control three or more creatures between them"
 
 ["Lecturing Scornmage"]
-status = "Full"
-note = "repartee: a +1/+1 counter whenever you cast an instant or sorcery that targets a creature (every bite does)"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: it plays as its body. Its card code left with a retired candidate (commit 6fc094bf7, \"Retire glissa candidate\")"
 
 ["Mabel, Bitter Recluse"]
 status = "Full"
@@ -6508,8 +6508,8 @@ status = "Full"
 note = "5/5; at the beginning of your upkeep you pay 1 life (above 8 life) to draw a card and put a +1/+1 counter on it"
 # ---- the jenova candidate deck (impls/jenova.rs)
 ["Jenova, Ancient Calamity"]
-status = "Full"
-note = "beginning of combat on your turn (before attackers): counters equal to her power on the best other creature, which becomes a Mutant; a Mutant you control dying on your turn draws cards equal to its power; the AI sacrifices Mutants of power 3+ to outlets after combat. Only the first combat phase triggers"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: it plays as its body. Its card code left with a retired candidate (commit f1b228206, \"Retire jenova candidate\")"
 
 ["Forced Adaptation"]
 status = "Unmodeled"
@@ -6521,46 +6521,46 @@ note = "Not modelled: its code went with the retired Jenova candidate (f1b228206
 
 ["Adventurous Eater"]
 add_tags = ["prepare"]
-status = "Full"
-note = "enters prepared: a copy of Have a Bite ({B}: a +1/+1 counter on the best creature, gain 1 life) can be cast once; the copy can't be countered"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: it plays as its body. Its card code left with a retired candidate (commit f1b228206, \"Retire jenova candidate\")"
 
 ["Ambitious Augmenter"]
 tags = "wizard pow=1 tgh=1"
-status = "Full"
-note = "increment (mana spent above the smaller of power and toughness: a +1/+1 counter; X not counted); dying with counters makes a 0/0 green and blue Fractal that carries them"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: it plays as its body. Its card code left with a retired candidate (commit f1b228206, \"Retire jenova candidate\")"
 
 ["Dormant Grove"]
 tags = ""
 dsl = []
-status = "Full"
-note = "beginning of combat on your turn: a +1/+1 counter on the best creature, then at toughness 6+ it transforms into Gnarled Grovestrider (3/6 Treefolk, other creatures have vigilance)"
+status = "Partial"
+note = "2026-12-23: the compiled text puts the +1/+1 counter at your upkeep, not at the beginning of combat, and it never transforms. Its card code left with a retired candidate (commit f1b228206, \"Retire jenova candidate\")"
 
 ["Edgar, Moonlit Sovereign"]
-status = "Full"
-note = "flash; two +1/+1 counters at your end step if you cast no spell; {4}{G}: a counter on each creature with one (3+ of them, spare mana)"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: it plays as its body with flash. Its card code left with a retired candidate (commit f1b228206, \"Retire jenova candidate\")"
 
 ["Efflorescence"]
 tags = ""
 dsl = []
-status = "Full"
-note = "two +1/+1 counters on the best creature (Jenova first); infusion: with life gained this turn it gains trample and indestructible until end of turn"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: the card does nothing. Its card code left with a retired candidate (commit f1b228206, \"Retire jenova candidate\")"
 
 ["Essenceknit Scholar"]
 tags = "pow=3 tgh=1"
-status = "Full"
-note = "enters: a 1/1 black and green Pest that gains its controller 1 life when it attacks; your end step: draw a card if a creature died under your control this turn"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: it plays as its body. Its card code left with a retired candidate (commit f1b228206, \"Retire jenova candidate\")"
 
 ["Hungry Graffalon"]
-status = "Full"
-note = "reach; increment (mana spent above the smaller of power and toughness: a +1/+1 counter; X not counted)"
+status = "Partial"
+note = "2026-12-23: a 3/4 with reach; increment is not modelled. Its card code left with a retired candidate (commit f1b228206, \"Retire jenova candidate\")"
 
 ["Old-Growth Educator"]
-status = "Full"
-note = "reach, vigilance; infusion: enters with two +1/+1 counters if you gained life this turn"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: it plays as its body with reach, vigilance. Its card code left with a retired candidate (commit f1b228206, \"Retire jenova candidate\")"
 
 ["Teacher's Pest"]
-status = "Full"
-note = "menace; gains 1 life when it attacks; {B}{G} from the graveyard: returns tapped (when a sacrifice outlet or Jenova is out)"
+status = "Partial"
+note = "2026-12-23: menace and the life it gains when it attacks work (compiled text); {B}{G}: return it from the graveyard is not modelled. Its card code left with a retired candidate (commit f1b228206, \"Retire jenova candidate\")"
 
 ["Topiary Lecturer"]
 status = "Full"
@@ -6584,8 +6584,8 @@ status = "Full"
 note = "menace; when it dies it deals 1 damage to you and you create a Clue"
 
 ["Corpulent Corpse"]
-status = "Full"
-note = "fear (only artifact and black creatures block it); suspend 5 for {B} in the main phase (the engine's suspend table), cast free with haste on the fifth upkeep; hard-cast for six only with eight lands"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: it plays as its body. Its card code left with a retired candidate (commit 9c289b5d4, \"Retire gix candidate\")"
 
 ["Dark Matter Manipulator"]
 status = "Full"
@@ -6597,8 +6597,8 @@ status = "Full"
 note = "menace 4/3; Meager Meal ({B} sorcery adventure): a +1/+1 counter on the creature that connects best and you gain 2 life (cast with a creature out, more eagerly with a lifegain payoff); the creature stays in the hand to cast later"
 
 ["Grim Wanderer"]
-status = "Full"
-note = "5/3 flash; castable only if a creature died this turn (the AI's priority is 0 otherwise)"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: it plays as its body with flash. Its card code left with a retired candidate (commit 9c289b5d4, \"Retire gix candidate\")"
 
 ["Necrosquito"]
 dsl = []
@@ -6610,8 +6610,8 @@ status = "Full"
 note = "end step, if you gained life this turn: a Blood token; sacrifice two Blood tokens (sorcery speed) to transform into Bloodsoaked Reveler (3/3, {4}{B}: each opponent loses 2 life and you gain 2); Blood tokens are kept as a count and rummage ({1}, discard, sacrifice: draw) when the hand has a spare card"
 
 ["Salvaged Manaworker"]
-status = "Full"
-note = "1/3 artifact creature; {1}: add one mana of any colour (once each turn) is a colour filter: when a colour is missing, one single mana pays as any colour of the deck's identity"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: it plays as its body. Its card code left with a retired candidate (commit 9c289b5d4, \"Retire gix candidate\")"
 
 ["Sangrophage"]
 status = "Full"
@@ -6633,12 +6633,12 @@ status = "Full"
 note = "the opponent whose greatest-mana-value creature or planeswalker is worth the most exiles one with the greatest mana value (the least valuable of those tied)"
 
 ["Balustrade Spy"]
-status = "Full"
-note = "flying; enters: a player reveals cards until a land and mills them (yourself with Dark Matter Manipulator out, else the opponent with the biggest library)"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: it plays as its body with flying. Its card code left with a retired candidate (commit 9c289b5d4, \"Retire gix candidate\")"
 
 ["Deepcavern Imp"]
-status = "Full"
-note = "flying, haste; echo: at the first upkeep discard a card (the AI pays with a junk card or a full hand) or sacrifice it"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: it plays as its body with haste, flying. Its card code left with a retired candidate (commit 9c289b5d4, \"Retire gix candidate\")"
 
 ["Gravblade Heavy"]
 status = "Full"
@@ -6650,8 +6650,8 @@ note = "menace; infusion: +2/+0 while you gained life this turn"
 
 ["Key to the Side-Door"]
 dsl = []
-status = "Full"
-note = "{2}, {T}: target creature can't be blocked this turn (the AI uses it before combat on the best attacker a blocker could stop); the second ability needs a legendary card with the same name as a legendary permanent you control, which a singleton deck cannot hold, so it is not modeled"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: the card does nothing. Its card code left with a retired candidate (commit 9c289b5d4, \"Retire gix candidate\")"
 
 ["Mask of Memory"]
 dsl = [
@@ -6688,8 +6688,8 @@ status = "Full"
 note = "flash; enters: -4/-4 until end of turn on the opposing creature it kills (most valuable) or shrinks most; whenever one or more creature cards leave your graveyard, each opponent loses 1 life and you gain 1 (seen as a state check of the graveyard, so it fires right after the card leaves)"
 
 ["Arnim Zola, Bio-Fanatic"]
-status = "Full"
-note = "{3}, {T}: a tapped 2/1 black Villain token with menace, only with two or more creature cards in your graveyard"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: it plays as its body. Its card code left with a retired candidate (commit fdfb1c6f9, \"Retire yawgmoth candidate\")"
 
 ["Bloodsworn Squire"]
 dsl = []
@@ -6715,8 +6715,8 @@ note = "when it dies, target creature gets -1/-1 until end of turn: an opposing 
 ["It Doesn't Add Up"]
 tags = ""
 dsl = []
-status = "Full"
-note = "instant: returns the best creature card from your graveyard to the battlefield and suspects it (menace, can't block)"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: the card does nothing. Its card code left with a retired candidate (commit fdfb1c6f9, \"Retire yawgmoth candidate\")"
 
 ["Perigee Beckoner"]
 status = "Full"
@@ -6729,8 +6729,8 @@ note = "enters: the best creature card from your graveyard returns to the battle
 
 ["Send in the Pest"]
 dsl = []
-status = "Full"
-note = "each opponent discards a card (their choice: the worst); you create a 1/1 black and green Pest that gains you 1 life whenever it attacks"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: the card does nothing. Its card code left with a retired candidate (commit fdfb1c6f9, \"Retire yawgmoth candidate\")"
 
 # ---- The Lord of Pain / Smaug candidate decks (rust/crates/sim-core/src/impls/lordofpain.rs, smaug.rs; tests/cards_rakdos.rs)
 ["The Lord of Pain"]
@@ -6751,8 +6751,8 @@ note = "Treasure on enter (compiled); other creatures you control enter with a +
 
 ["Lagomos, Hand of Hatred"]
 dsl = []
-status = "Full"
-note = "beginning of combat on your turn: a 2/1 red Elemental with trample and haste, sacrificed at the next end step; {T}: tutor any card, only when five or more creatures died this turn (counted from the start of the turn)"
+status = "Unmodeled"
+note = "2026-12-23: its text is not modelled: it plays as its body. Its card code left with a retired candidate (commit ac7f103f7, \"Retire zada candidates, step 1\")"
 
 ["Hero's Heirloom"]
 paths_ok = "compiled: +2/+1 and equip {2}; card code: trample and haste on a legendary creature (tymna_cards.rs)"
@@ -11073,3 +11073,7 @@ note = "as it enters it may become a copy of any creature on the battlefield (a 
 ["Sakashima the Impostor"]
 status = "Full"
 note = "as it enters it may become a copy of any creature on the battlefield, except its name is Sakashima the Impostor, it is legendary in addition, and it has {2}{U}{U}: return it to its owner's hand at the beginning of the next end step (t6_copies::return_activated / end_step_returns; the AI uses it after combat when something else is worth much more to copy). Declined, it is the printed 3/1. tests/fix_copies.rs"
+
+["March of Otherworldly Light"]
+status = "Partial"
+note = "2026-12-23: not modelled: the {X} in its cost and its mana value limit, the cards it can exile besides a creature (artifact, enchantment), and exiling white cards to reduce the cost. The AI casts it for {W} as removal of any creature; a person cannot cast it at all (the optional cost is read as one that must be paid). Proposed, not accepted."

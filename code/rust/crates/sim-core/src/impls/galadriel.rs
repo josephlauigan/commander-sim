@@ -1222,12 +1222,17 @@ fn abduction_leaves(g: &mut Game, src: Src, _m: PermId) -> Res {
     let orig = g.perm(h).orig;
     if controls(g, so, h) && orig != so && g.player(orig).alive {
         crate::engine::control::note_phase_holder(g, h, so);
-        g.player_mut(so).perms.retain(|&x| x != h);
         g.perm_mut(h).owner = orig;
-        g.player_mut(orig).perms.push(h);
-        g.bf_ver += 1;
+        crate::engine::control::relist(g, h);
     }
     Ok(())
+}
+
+/// Abduction `a` is an Aura no longer (made a land): what it did ends
+pub(crate) fn abduction_detach(g: &mut Game, a: PermId) {
+    if g.perm(a).cd.is_some_and(|c| &*g.db.get(c).name == "Abduction") {
+        let _ = abduction_leaves(g, a, a); // (gives the creature back: it cannot fail)
+    }
 }
 
 /// Abduction falls off when its creature is gone

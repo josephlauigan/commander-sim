@@ -1076,15 +1076,15 @@ fn mirror_copy(g: &mut Game, p: PlayerId, c: CardId) -> Option<crate::state::Cop
 pub fn mirror_revert(g: &mut Game) {
     for i in 0..g.perms.len() {
         let m = PermId(i as u32);
-        let Some(back) = g.perm(m).exc.revert_to else { continue };
-        let ended = std::mem::take(&mut g.perm_mut(m).exc);
-        let under = g.perm_mut(m).under.take();
+        let Some(back) = g.printed(m).exc.revert_to else { continue };
+        let ended = std::mem::take(&mut g.printed_mut(m).exc);
+        let under = g.printed_mut(m).under.take();
         if !g.perm(m).on_bf {
             continue;
         }
         // what the copy put on the permanent goes with the copy: the added creature types, a face's marks
-        let blank = g.perm(m).cd.is_some_and(|c| crate::impls::t6_copies::is_blank(g, c));
-        let x = g.perm_mut(m);
+        let blank = g.printed(m).cd.is_some_and(|c| crate::impls::t6_copies::is_blank(g, c));
+        let x = g.printed_mut(m);
         if blank {
             x.ttypes.clear();
             x.army = false;
@@ -1106,10 +1106,10 @@ pub fn mirror_revert(g: &mut Game) {
         g.perm_mut(m).sick = false;
         // an earlier, lasting copy effect's exceptions stay (Copy Artifact as a copy of Cursed Mirror)
         if let Some(e) = under {
-            let x = g.perm_mut(m);
+            let x = g.printed_mut(m);
             crate::engine::zones::stamp_exc(x, e);
             if let Some(n) = e.name {
-                g.perm_mut(m).name = crate::sym::intern(&g.db.get(n).name);
+                g.printed_mut(m).name = crate::sym::intern(&g.db.get(n).name);
             }
         }
     }

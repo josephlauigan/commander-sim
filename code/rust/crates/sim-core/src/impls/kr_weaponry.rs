@@ -108,7 +108,7 @@ pub fn ready(g: &Game, p: PlayerId, m: PermId) -> bool {
 // ================================================================== the pump
 /// the records of Weaponry `w`'s resolved activations still in force: each is the list of the creatures it covers
 fn effects(g: &Game, w: PermId) -> &[Val] {
-    match g.perm(w).data.get(DataKey::Pump) {
+    match g.mark(w, DataKey::Pump) {
         Some(Val::List(v)) => v,
         _ => &[],
     }
@@ -122,8 +122,8 @@ pub fn pump_count(g: &Game, m: PermId) -> i64 {
 /// `m` untapped: every pump of Thran Weaponry ends ("for as long as it remains tapped"), at once. Called where the Keys,
 /// Unwinding Clock and a new activation untap or tap it; every other untap is caught by `end_expired`
 pub fn untapped(g: &mut Game, m: PermId) {
-    g.perm_mut(m).data.remove(DataKey::PumpEnd); // a Key held back to end this pump has nothing left to end
-    if g.perm_mut(m).data.remove(DataKey::Pump).is_some() {
+    g.unmark(m, DataKey::PumpEnd); // a Key held back to end this pump has nothing left to end
+    if g.unmark(m, DataKey::Pump).is_some() {
         g.bf_ver += 1;
     }
 }
@@ -137,10 +137,10 @@ pub fn end_expired(g: &mut Game) {
         return;
     }
     let mut ended = vec![];
-    for q in &g.players {
-        for &m in &q.perms {
+    for q in 0..g.players.len() {
+        for m in g.field(PlayerId(q as u8)) {
             let x = g.perm(m);
-            if x.data.get(DataKey::Pump).is_some() && !(x.on_bf && !x.phased && x.tapped) {
+            if g.mark(m, DataKey::Pump).is_some() && !(x.on_bf && !x.phased && x.tapped) {
                 ended.push(m);
             }
         }
@@ -149,7 +149,8 @@ pub fn end_expired(g: &mut Game) {
         untapped(g, m);
     }
     // no record left anywhere: the gates of `boundary` and `weaponry_pt` close again (`resolve_pump` opens them)
-    g.pump_live = g.players.iter().any(|q| q.perms.iter().any(|&m| g.perm(m).data.get(DataKey::Pump).is_some()));
+    g.pump_live =
+        (0..g.players.len()).any(|q| g.field(PlayerId(q as u8)).iter().any(|&m| g.mark(m, DataKey::Pump).is_some()));
 }
 
 /// the effect of one resolving activation: +2/+2 to the creatures on the battlefield now (a record of which they are) while
@@ -172,7 +173,7 @@ pub fn resolve_pump(g: &mut Game, w: PermId) -> bool {
     let mut all: Vec<Val> = effects(g, w).to_vec();
     all.push(Val::List(covered));
     let n = all.len();
-    g.perm_mut(w).data.set(DataKey::Pump, Val::List(all));
+    g.printed_mut(w).data.set(DataKey::Pump, Val::List(all));
     g.pump_live = true;
     g.selfpt = true;
     g.bf_ver += 1;
@@ -188,7 +189,8 @@ fn weaponry_pt(g: &Game, m: PermId) -> (i32, i32) {
     let me = Val::Perm(m);
     let mut n: usize = 0;
     for q in &g.players {
-        for &x in &q.perms {
+        // (a Weaponry an Aura made a land is listed with the lands: the pump it resolved goes on)
+        for &x in q.perms.iter().chain(q.lands.iter().filter(|&&l| g.perm(l).land_was.is_some())) {
             let y = g.perm(x);
             if y.on_bf && !y.phased && y.tapped {
                 n += effects(g, x).iter().filter(|e| matches!(e, Val::List(v) if v.contains(&me))).count();

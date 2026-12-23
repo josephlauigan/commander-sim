@@ -557,6 +557,9 @@ pub struct CardImpl {
     pub self_exiled: Option<LeavesFn>,
     pub upkeep: Option<PlayerFn>,
     pub end_step: Option<PlayerFn>,
+    /// the end-step hook is a delayed trigger, or ends an "until end of turn" effect, not an ability: it runs for a
+    /// permanent an Aura has made a land too (`turn::end_step`)
+    pub end_step_delayed: bool,
     pub main1: Option<PlayerFn>,
     pub main2: Option<PlayerFn>,
     pub draw: Option<PlayerFn>,
@@ -858,6 +861,7 @@ impl CardImpl {
             enter_trigger: _,
             enter_queues: _,
             enter_setup: _,
+            end_step_delayed: _,
             late: _,
             first: _,
             checks_on_trigger: _,

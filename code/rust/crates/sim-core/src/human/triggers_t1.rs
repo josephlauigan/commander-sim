@@ -413,6 +413,10 @@ pub fn ozolith_move(g: &mut Game, p: PlayerId) -> Res {
     let Some(t) = cards::pick_perm(g, p, "target", &prompt, &cre, Some("don't move them"))? else {
         return Ok(());
     };
+    // the trigger targets the creature (it is run here, outside the trigger queue: an ability of its own)
+    if !g.as_new_object(|g| crate::engine::ward::pay_ward(g, p, t))? {
+        return Ok(());
+    }
     repl::put_plus(g, t, k);
     g.player_mut(p).ozolith_counters = 0;
     g.player_mut(p).stat("ozolith_moves", 1);

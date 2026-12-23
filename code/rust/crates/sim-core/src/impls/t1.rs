@@ -1543,14 +1543,11 @@ fn roil(g: &mut Game, src: Src, p: PlayerId) -> Res {
     {
         return Ok(());
     }
-    let q = g.perm(m).owner;
     crate::impls::kr_weaponry::control_changed(g, m);
-    g.player_mut(q).perms.retain(|&x| x != m);
     let x = g.perm_mut(m);
     x.owner = p;
     x.attached = None;
-    g.player_mut(p).perms.push(m);
-    g.bf_ver += 1;
+    crate::engine::control::relist(g, m);
     let d = &mut g.perm_mut(src).data;
     match d.get_mut(DataKey::Stolen) {
         Some(Val::List(v)) => v.push(Val::Perm(m)),
@@ -1570,11 +1567,9 @@ fn roil_leaves(g: &mut Game, src: Src, _m: PermId) -> Res {
     for m in stolen {
         if controls(g, o, m) {
             crate::engine::control::note_phase_holder(g, m, o);
-            g.player_mut(o).perms.retain(|&x| x != m);
             let orig = g.perm(m).orig;
             g.perm_mut(m).owner = orig;
-            g.player_mut(orig).perms.push(m);
-            g.bf_ver += 1;
+            crate::engine::control::relist(g, m);
         }
     }
     Ok(())

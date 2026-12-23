@@ -61,17 +61,18 @@ pub fn coerce_detach(g: &mut Game, a: PermId) {
     let Some(host) = g.perm(a).attached.filter(|&h| g.perm(h).on_bf) else { return };
     let int = |i: usize| if let Some(Val::Int(n)) = v.get(i) { *n as i32 } else { 0 };
     let dt = matches!(v.get(2), Some(Val::Bool(true)));
-    let x = g.perm_mut(host);
+    let x = g.printed_mut(host);
     (x.pow, x.tgh, x.dt) = (int(0), int(1), dt);
     let (cur, orig) = (g.perm(host).owner, g.perm(host).orig);
     if cur != orig {
-        g.player_mut(cur).perms.retain(|&m| m != host);
         if g.player(orig).alive {
             crate::engine::control::note_phase_holder(g, host, cur);
             g.perm_mut(host).owner = orig;
-            g.player_mut(orig).perms.push(host);
+            crate::engine::control::relist(g, host);
             crate::glog!(g, "    {} returns to {} (Coerced to Kill left)", g.perm(host).name, g.player(orig).name);
         } else {
+            g.player_mut(cur).perms.retain(|&m| m != host);
+            g.player_mut(cur).lands.retain(|&m| m != host);
             g.perm_mut(host).on_bf = false;
             g.perm_mut(host).data.remove(DataKey::PhaseInWith);
         }

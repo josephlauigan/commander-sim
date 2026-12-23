@@ -1118,7 +1118,7 @@ fn leveler_unearth(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 /// the unearthed Leveler is exiled at the beginning of the end step
 fn leveler_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
-    if p != owner(g, src) || !g.perm(src).data.truthy(DataKey::Unearth) || !live(g, src) {
+    if p != owner(g, src) || g.mark(src, DataKey::Unearth).is_none() || !live(g, src) {
         return Ok(());
     }
     if !trigger_window(g, p, Some(src), "exile it (unearth)", Some(2.0))? || !live(g, src) {
@@ -1403,6 +1403,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.self_cast = Some(leveler_cast);
     c.attack = Some(leveler_attack);
     c.end_step = Some(leveler_end);
+    c.end_step_delayed = true;
     r.card(db, "Cityscape Leveler")?.gy_options = Some(leveler_unearth_opts);
     r.card(db, AMULET)?.options = Some(amulet_options);
     walker(r, db, UGIN, &UGIN_ABS)?;

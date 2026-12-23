@@ -60,8 +60,10 @@ fn key_count(g: &Game, m: PermId, k: DataKey) -> i64 {
     }
 }
 
-fn is_walker(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(crate::cards::Types::PLANESWALKER))
+/// m's loyalty counters: a planeswalker's, or those one still has that an Aura made a land
+pub(crate) fn loyalty_counters(g: &Game, m: PermId) -> Option<i32> {
+    let x = g.printed(m);
+    x.loyalty.filter(|_| x.cd.is_some_and(|c| g.db.get(c).types.has(crate::cards::Types::PLANESWALKER)))
 }
 
 /// Urza's Saga (a land): its lore counters, which the engine keeps on its controller
@@ -85,9 +87,8 @@ fn counter_text(g: &Game, m: PermId) -> Vec<String> {
     } else if x.plus < 0 {
         out.push(format!("{} -1/-1", -x.plus));
     }
-    if let Some(l) = x.loyalty
+    if let Some(l) = loyalty_counters(g, m)
         && l > 0
-        && is_walker(g, m)
     {
         out.push(format!("{l} loyalty"));
     }
@@ -125,7 +126,7 @@ pub fn candidates(g: &Game, p: PlayerId) -> Vec<(Item, String, bool)> {
             let mine = x.owner == p;
             let useful = if mine {
                 x.plus > 0
-                    || (x.loyalty.is_some_and(|l| l != 0) && is_walker(g, m))
+                    || loyalty_counters(g, m).is_some_and(|l| l != 0)
                     || key_count(g, m, DataKey::Charge) > 0
                     || (land && key_count(g, m, DataKey::Counters) > 0)
                     || saga_hook(g, m).is_some_and(|s| (s.0)(g, p, m))
@@ -182,12 +183,11 @@ fn grow_perm(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     if plus != 0 {
         repl::put_counters(g, p, m, plus.signum()); // the counters step: Doubling Season, Hardened Scales, Vorinclex, Melira
     }
-    if is_walker(g, m)
-        && let Some(l) = g.perm(m).loyalty
+    if let Some(l) = loyalty_counters(g, m)
         && l > 0
     {
         let k = repl::counters(g, p, On::Perm(m), Ctr::Loyalty, 1, Path::ALL);
-        g.perm_mut(m).loyalty = Some(l + k);
+        g.printed_mut(m).loyalty = Some(l + k);
     }
     for &(k, _) in KEYS {
         let n = key_count(g, m, k);

@@ -204,14 +204,13 @@ fn temple_transform(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// the Temple l becomes Aclazotz: the same permanent, now a creature (not a land), summoning sick if it came under its
 /// owner's control this turn
 fn transform_back(g: &mut Game, l: PermId) {
-    let o = g.perm(l).owner;
     let st = g.turn_stamp();
     let new = g.entered.iter().any(|e| e.0 == st && e.1 == l);
-    g.player_mut(o).lands.retain(|&x| x != l);
-    g.player_mut(o).perms.push(l);
     let x = g.perm_mut(l);
     x.data.set(DataKey::LandFace, Val::Bool(false));
     x.sick = new;
+    crate::engine::control::relist(g, l);
+    let x = g.perm(l);
     let live = x.cd.is_some_and(|c| g.registry.get(c).is_some_and(|i| i.live()));
     if live && !g.hooks.contains(&l) {
         g.hooks.push(l); // the creature's triggers

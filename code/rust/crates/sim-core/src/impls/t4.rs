@@ -246,7 +246,7 @@ pub fn ninjutsu(g: &mut Game, p: PlayerId, atk: &mut Vec<PermId>, _d: PlayerId, 
         }
         pay(g, p, gen_, pips, false)?;
         atk.retain(|&x| x != a);
-        if g.perm(a).token {
+        if crate::engine::zones::ceases(g, a) {
             leave(g, a)?;
         } else {
             bounce(g, a)?;

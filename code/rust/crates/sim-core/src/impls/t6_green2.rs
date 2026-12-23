@@ -546,11 +546,9 @@ pub fn land_becomes_copy(g: &mut Game, p: PlayerId, l: PermId, t: CardId, key: D
     crate::impls::alela::temp_copy(g, l, t);
     g.perm_mut(l).data.set(key, Val::Bool(true));
     if !g.db.get(t).land {
-        g.player_mut(p).lands.retain(|&x| x != l);
-        g.player_mut(p).perms.push(l);
         g.perm_mut(l).sick = new_this_turn;
     }
-    g.bf_ver += 1;
+    crate::engine::control::relist(g, l);
     true
 }
 
@@ -559,15 +557,16 @@ pub fn land_becomes_copy(g: &mut Game, p: PlayerId, l: PermId, t: CardId, key: D
 pub fn woodland_revert(g: &mut Game) {
     for i in 0..g.perms.len() {
         let m = PermId(i as u32);
-        if !g.perm(m).data.truthy(DataKey::WoodlandCopy) && !g.perm(m).data.truthy(DataKey::HallCopy) {
+        let copy = |k| g.mark(m, k).is_some_and(Val::truthy);
+        if !copy(DataKey::WoodlandCopy) && !copy(DataKey::HallCopy) {
             continue;
         }
-        g.perm_mut(m).data.remove(DataKey::WoodlandCopy);
-        g.perm_mut(m).data.remove(DataKey::HallCopy);
+        g.unmark(m, DataKey::WoodlandCopy);
+        g.unmark(m, DataKey::HallCopy);
         if !g.perm(m).on_bf {
             continue;
         }
-        if g.perm(m).before_copy.is_none() {
+        if g.printed(m).before_copy.is_none() {
             continue;
         }
         // An Equipment can remain attached to the creature copy, but not to the land it becomes (704.5n).
@@ -578,14 +577,8 @@ pub fn woodland_revert(g: &mut Game) {
             }
         }
         crate::impls::alela::end_temp_copy(g, m);
-        let o = g.perm(m).owner;
-        let x = g.perm_mut(m);
-        x.sick = false;
-        if !g.player(o).lands.contains(&m) {
-            g.player_mut(o).perms.retain(|&x| x != m);
-            g.player_mut(o).lands.push(m);
-        }
-        g.bf_ver += 1;
+        g.perm_mut(m).sick = false;
+        crate::engine::control::relist(g, m);
     }
 }
 

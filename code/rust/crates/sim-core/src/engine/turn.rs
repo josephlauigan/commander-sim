@@ -17,7 +17,7 @@ use crate::flow::{Res, Stop};
 use crate::hooks::{Call, Event};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::satsum::SatSum;
-use crate::state::{DataKey, Game, Step, Val};
+use crate::state::{DataKey, Game, Perm, Step, Val};
 use crate::sym::Sym;
 use crate::tag::Tag;
 
@@ -981,14 +981,35 @@ pub fn no_max_hand(g: &Game, p: PlayerId) -> bool {
 /// step sacrifices: the marked permanents of every player, taken as the step begins, so a copy made during the step is
 /// not among them and waits for the next end step. The mark is the Crystal's controller, the player told to sacrifice it.
 pub fn copy_sacs_due(g: &Game) -> Vec<(PlayerId, PermId)> {
-    g.players
-        .iter()
-        .flat_map(|pl| pl.perms.iter().copied())
-        .filter_map(|m| match g.perm(m).data.get(crate::state::DataKey::CopySac) {
+    (0..g.players.len())
+        .flat_map(|q| g.field(PlayerId(q as u8)))
+        .filter_map(|m| match g.mark(m, DataKey::CopySac) {
             Some(crate::state::Val::Player(q)) => Some((*q, m)),
             _ => None,
         })
         .collect()
+}
+
+/// The end-step hooks that are a delayed trigger or end an "until end of turn" effect (`CardImpl::end_step_delayed`)
+/// are not abilities the permanent has: one an Aura has made a land keeps them.
+fn delayed_on_lands(g: &mut Game, p: PlayerId) -> Res {
+    if g.land_auras.is_empty() {
+        return Ok(());
+    }
+    for q in 0..g.players.len() {
+        for m in g.players[q].lands.clone() {
+            if g.perm(m).land_was.is_none() || !g.perm(m).on_bf || g.perm(m).phased {
+                continue;
+            }
+            let imp = g.printed(m).cd.and_then(|c| g.registry.get(c).copied());
+            if let Some(imp) = imp.filter(|i| i.end_step_delayed)
+                && let Some(f) = imp.end_step
+            {
+                f(g, m, p)?;
+            }
+        }
+    }
+    Ok(())
 }
 
 /// sacrifice the copies `copy_sacs_due` took, as the Sneak Attack block does: the delayed trigger is used up either way,
@@ -996,7 +1017,7 @@ pub fn copy_sacs_due(g: &Game) -> Vec<(PlayerId, PermId)> {
 /// stays. The controller gets a window to respond (a Ranger-Captain copy can be sacrificed for value first).
 pub fn sacrifice_copies(g: &mut Game, due: Vec<(PlayerId, PermId)>) -> Res {
     for (q, m) in due {
-        g.perm_mut(m).data.remove(crate::state::DataKey::CopySac);
+        g.unmark(m, DataKey::CopySac);
         if !g.perm(m).on_bf || g.perm(m).phased || g.perm(m).owner != q {
             continue;
         }
@@ -1032,25 +1053,18 @@ fn end_turn_plays(g: &mut Game) {
 
 pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
     // Capture delayed triggers at the beginning: an activation during this step waits for the next end step.
-    let sneak_sacs: Vec<_> = g
-        .players
-        .iter()
-        .flat_map(|pl| pl.perms.iter().copied())
-        .filter_map(|m| match g.perm(m).data.get(crate::state::DataKey::SneakAttack) {
-            Some(crate::state::Val::Player(q)) => Some((*q, m)),
-            _ => None,
-        })
-        .collect();
+    let marked = |g: &Game, k: DataKey| -> Vec<(PlayerId, PermId)> {
+        (0..g.players.len())
+            .flat_map(|q| g.field(PlayerId(q as u8)))
+            .filter_map(|m| match g.mark(m, k) {
+                Some(Val::Player(q)) => Some((*q, m)),
+                _ => None,
+            })
+            .collect()
+    };
+    let sneak_sacs = marked(g, DataKey::SneakAttack);
     // a warped permanent's delayed exile is captured the same way: one cast during this step waits for the next
-    let warp_exiles: Vec<_> = g
-        .players
-        .iter()
-        .flat_map(|pl| pl.perms.iter().copied())
-        .filter_map(|m| match g.perm(m).data.get(crate::state::DataKey::WarpExile) {
-            Some(crate::state::Val::Player(q)) => Some((*q, m)),
-            _ => None,
-        })
-        .collect();
+    let warp_exiles = marked(g, DataKey::WarpExile);
     let copy_sacs = copy_sacs_due(g); // The Fire Crystal's token copies, captured the same way
     cardcode::necro_deliver(g, p)?;
     cardcode::delayed_end_step(g, p)?; // Marchesa, The Eternal Wanderer, Eerie Interlude, Memory Jar
@@ -1081,7 +1095,7 @@ pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
         draw(g, p, 1, false)?; // the monarch draws
     }
     for &(_, m) in &warp_exiles {
-        g.perm_mut(m).data.remove(crate::state::DataKey::WarpExile); // used up either way
+        g.unmark(m, DataKey::WarpExile); // used up either way
     }
     // the delayed exiles go on the stack with the end-step triggers, as one batch the controller orders
     g.trig_queue.extend(
@@ -1093,14 +1107,16 @@ pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
         fire_trigger(g, Event::EndStep, Call::Player { p })?;
     }
     crate::engine::stack::flush_triggers(g)?; // (the exiles alone, when no end-step hook triggered)
-    for m in g.player(p).perms.clone() {
-        if g.perm(m).on_bf && g.perm(m).data.truthy(crate::state::DataKey::EotSac) {
+    delayed_on_lands(g, p)?;
+    for m in g.field(p) {
+        if g.perm(m).on_bf && g.mark(m, DataKey::EotSac).is_some_and(Val::truthy) {
             die(g, m, "sac")?; // Lagomos's Elemental: sacrificed at the beginning of the end step
         }
     }
     sacrifice_copies(g, copy_sacs)?;
     for (q, m) in sneak_sacs {
-        g.perm_mut(m).data.set(crate::state::DataKey::SneakAttack, crate::state::Val::Bool(true));
+        g.unmark(m, DataKey::SneakAttack);
+        g.printed_mut(m).data.set(DataKey::SneakAttack, Val::Bool(true));
         // Only the player instructed to sacrifice can do so. The delayed trigger is used up either way.
         if !g.perm(m).on_bf || g.perm(m).phased || g.perm(m).owner != q {
             continue;
@@ -1140,7 +1156,7 @@ pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
         cardcode::necro_pay(g, p)?; // the person pays with the ability
     }
     erebos_draw(g, p)?; // leftover mana at your own end step
-    for m in g.player(p).perms.clone() {
+    for m in g.field(p) {
         if g.perm(m).temp {
             leave(g, m)?;
         }
@@ -1290,7 +1306,7 @@ pub fn phase_in_for(g: &mut Game, p: PlayerId) {
         let x = g.perm_mut(m);
         x.phased = false;
         x.data.remove(DataKey::PhaseInWith);
-        x.data.remove(DataKey::Kyodai); // Kyodai's "for as long as you control him" ended as he phased out (702.26)
+        g.unmark(m, DataKey::Kyodai); // Kyodai's "for as long as you control him" ended as he phased out (702.26)
     }
     if !phase_in.is_empty() {
         g.bf_ver += 1;
@@ -1301,6 +1317,32 @@ pub fn phase_in_for(g: &mut Game, p: PlayerId) {
 /// first round, under rules where the starting player does not draw (`Rules.first_player_draws`)
 fn skips_first_draw(g: &Game, p: PlayerId) -> bool {
     !g.settings.rules.first_player_draws && p.index() == 0 && g.round == 1 && g.player(p).turns == 1
+}
+
+/// what a new turn does to a permanent's state: "until end of turn" power, toughness and keywords end, and the
+/// once-each-turn marks are fresh
+fn new_turn_marks(m: &mut Perm) {
+    m.eot_pt = (0, 0);
+    m.eot_kw.clear();
+    // Rivaz refreshes each turn, including consecutive extra turns with the same round/active stamp.
+    if matches!(m.data.get(DataKey::T45Dragon), Some(Val::Stamp(_))) {
+        m.data.remove(DataKey::T45Dragon);
+    }
+    // Lurrus likewise: a new turn is a new use, even when the stamp (round, active player) is the same
+    if matches!(m.data.get(DataKey::GyOnce), Some(Val::Stamp(_))) {
+        m.data.remove(DataKey::GyOnce);
+    }
+}
+
+/// m is frozen: it stays tapped through this untap step, which uses one up
+fn thaw(g: &mut Game, m: PermId) -> bool {
+    let f = g.mark(m, DataKey::Frozen).map_or(0, Val::int);
+    if f <= 0 {
+        return false;
+    }
+    g.unmark(m, DataKey::Frozen);
+    g.perm_mut(m).data.set(DataKey::Frozen, Val::Int(f - 1));
+    true
 }
 
 /// the start of p's turn: untap, upkeep, draw, the land drop (Python's `_step_start`)
@@ -1314,15 +1356,9 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
     g.turn_round = g.round;
     g.turn_enter = g.enter_no; // t0-zurgo: tokens born after this entered this turn
     for m in &mut g.perms {
-        m.eot_pt = (0, 0);
-        m.eot_kw.clear();
-        // Rivaz refreshes each turn, including consecutive extra turns with the same round/active stamp.
-        if matches!(m.data.get(DataKey::T45Dragon), Some(Val::Stamp(_))) {
-            m.data.remove(DataKey::T45Dragon);
-        }
-        // Lurrus likewise: a new turn is a new use, even when the stamp (round, active player) is the same
-        if matches!(m.data.get(DataKey::GyOnce), Some(Val::Stamp(_))) {
-            m.data.remove(DataKey::GyOnce);
+        new_turn_marks(m);
+        if let Some(w) = &mut m.land_was {
+            new_turn_marks(&mut w.perm); // a land now: what it will be again changes turns with everything else
         }
     }
     for q in &mut g.players {
@@ -1350,8 +1386,25 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
     phase_in_for(g, p); // before Winter Orb and the other untap locks look at the table
     let orbs = crate::impls::t45_urza_yawgmoth::untap_lock(g, p); // --- Tiers 4/5 (urza-yawgmoth): Winter / Static Orb
     for l in g.player(p).lands.clone() {
-        if !g.perm(l).phased || g.perm(l).data.get(DataKey::PhaseInWith).is_none() {
-            g.perm_mut(l).tapped = false;
+        if g.perm(l).token && g.player(p).perms.contains(&l) {
+            continue; // (a creature too: with the permanents below)
+        }
+        let x = g.perm_mut(l);
+        x.sick = false;
+        if x.phased && x.data.get(DataKey::PhaseInWith).is_some() {
+            continue;
+        }
+        x.age += 1;
+        // a freeze or a stun counter holds a land as it holds anything (122.1d), one an Aura made a land too
+        if thaw(g, l) {
+            continue;
+        }
+        let x = g.perm_mut(l);
+        let stun = x.data.int(DataKey::Stun);
+        if x.tapped && stun > 0 {
+            x.data.set(DataKey::Stun, Val::Int(stun - 1));
+        } else {
+            x.tapped = false;
         }
     }
     g.player_mut(p).tapped_treasures = 0; // tapped Treasures untap
@@ -1364,12 +1417,10 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
             g.perm_mut(m).sick = false;
             continue;
         }
-        if x.data.int(crate::state::DataKey::Frozen) > 0 {
-            // Frost Titan, Tamiyo
-            let f = x.data.int(crate::state::DataKey::Frozen);
-            g.perm_mut(m).data.set(crate::state::DataKey::Frozen, crate::state::Val::Int(f - 1));
-            continue;
+        if thaw(g, m) {
+            continue; // Frost Titan, Tamiyo
         }
+        let x = g.perm(m);
         if x.tapped && crate::impls::common::dance_holds(g, m) {
             let y = g.perm_mut(m); // Dance of the Dead
             y.sick = false;

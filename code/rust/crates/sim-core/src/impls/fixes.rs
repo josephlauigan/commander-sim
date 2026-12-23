@@ -102,7 +102,7 @@ fn aetherize(
     }
     for &a in atk.iter() {
         if g.perm(a).on_bf {
-            if g.perm(a).token {
+            if crate::engine::zones::ceases(g, a) {
                 leave(g, a)?;
             } else {
                 bounce(g, a)?;

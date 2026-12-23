@@ -108,10 +108,10 @@ fn stalker_warp(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 /// a warped Stalker is exiled at the beginning of the next end step
 fn stalker_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
-    if !g.perm(src).on_bf || !g.perm(src).data.truthy(DataKey::Warp) {
+    if !g.perm(src).on_bf || g.mark(src, DataKey::Warp).is_none() {
         return Ok(());
     }
-    g.perm_mut(src).data.remove(DataKey::Warp);
+    g.unmark(src, DataKey::Warp);
     crate::glog!(g, "    All-Fates Stalker (warp) is exiled");
     exile_perm(g, src)
 }
@@ -602,8 +602,8 @@ fn gideon_animate_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
 
 /// end of turn: Gideon stops being a creature
 fn gideon_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
-    if g.perm(src).data.truthy(DataKey::Anim) {
-        let x = g.perm_mut(src);
+    if g.printed(src).data.truthy(DataKey::Anim) {
+        let x = g.printed_mut(src);
         x.data.remove(DataKey::Anim);
         x.data.remove(DataKey::Indestr);
         x.pow = 0;
@@ -798,6 +798,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.leaves = Some(stalker_leaves);
     crate::impls::partials::at_once(c, crate::hooks::Event::Leaves, true); // an "until" duration, not a trigger
     c.end_step = Some(stalker_end);
+    c.end_step_delayed = true;
     c.hand_options = Some(stalker_hand);
     let c = r.card(db, "Touch the Spirit Realm")?;
     c.etb = Some(touch_etb);
@@ -812,7 +813,9 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.attack = Some(paladin_attack);
     r.creature_pt.push(paladin_pt);
     walker(r, db, "Gideon of the Trials", &GIDEON)?;
-    r.card(db, "Gideon of the Trials")?.end_step = Some(gideon_end);
+    let c = r.card(db, "Gideon of the Trials")?;
+    c.end_step = Some(gideon_end);
+    c.end_step_delayed = true;
     let c = r.card(db, "Preston, the Vanisher")?;
     c.etb = Some(preston_etb);
     c.options = Some(preston_options);

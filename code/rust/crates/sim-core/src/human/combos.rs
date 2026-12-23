@@ -138,6 +138,9 @@ fn yawg_sacrifice(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
             }
         }
         if let Some(t) = target.filter(|&t| g.perm(t).on_bf && g.is_creature(t)) {
+            if !crate::engine::ward::pay_ward(g, p, t)? {
+                return Ok(()); // ward counters the ability: no card either
+            }
             if zones::minus_counter(g, t, 1) {
                 crate::glog!(g, "    a -1/-1 counter on {}", g.perm(t).name);
             }

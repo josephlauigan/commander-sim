@@ -280,7 +280,10 @@ fn teferi_aims(g: &Game, p: PlayerId) -> (Option<(Aim, f64)>, Option<(Aim, f64)>
     let art = aim_perm(g, p, |g, m| is_artifact(g, m), rock_worth);
     let cre = aim_perm(g, p, |g, m| g.is_creature(m), |g, m| pval(g, m) / 3.0);
     let own = g.player(p).lands.iter().copied().find(|&l| g.perm(l).on_bf && g.perm(l).tapped);
-    let opp = g.opps(p).flat_map(|q| g.player(q).lands.clone()).find(|&l| g.perm(l).on_bf && !g.perm(l).tapped);
+    let opp = g
+        .opps(p)
+        .flat_map(|q| g.player(q).lands.clone())
+        .find(|&l| g.perm(l).on_bf && !g.perm(l).phased && !g.perm(l).tapped && !untargetable(g, l));
     let land = own.map(|l| (l, true)).or(opp.map(|l| (l, false)));
     (art, cre, land)
 }
@@ -294,6 +297,15 @@ fn teferi_plus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 /// don't; you gain 2 life
 fn teferi_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     let (a, c, l) = teferi_aims(g, p);
+    // one ability, up to three targets: a ward on any of them that is not paid counters it (702.21a)
+    let aimed = [&a, &c].into_iter().flatten().map(|x| match x.0 {
+        Aim::Untap(m) | Aim::Tap(m) => m,
+    });
+    for m in aimed.chain(l.map(|(l, _)| l)).collect::<Vec<_>>() {
+        if !crate::engine::ward::pay_ward(g, p, m)? {
+            return Ok(());
+        }
+    }
     for aim in [a, c].into_iter().flatten() {
         match aim.0 {
             Aim::Untap(m) => g.perm_mut(m).tapped = false,
