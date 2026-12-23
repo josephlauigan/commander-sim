@@ -23,7 +23,8 @@ fn each_kind_of_history_is_caught() {
         ("The bracket waits for the 2026-12-14 Brackets update.", "2026-12-14"),
         ("Wizards' 2026-12-14 ruling about this list.", "2026-12-14"),
         ("Transmute Artifact => Muddle the Mixture.", "Artifact => Muddle"),
-        ("**Buried Ruin**=>**Island**", "Ruin**=>**Island**"),
+        ("**Buried Ruin**=>**Island**", "Ruin=>Island"),
+        ("Sacrifice it => draw.", "it => draw"),
         ("Command Beacon and Cavern of Souls left the list.", "left the list"),
         ("Fetched before Lattice joined the list.", "joined the list"),
         ("Emiel was the commander until December.", "was the commander until"),
@@ -34,6 +35,13 @@ fn each_kind_of_history_is_caught() {
         ("Mana Vault was swapped out.", "swapped out"),
         ("Rebuilt from the Karn list.", "Rebuilt from"),
         ("The deck key was renamed to jin_gitaxias.", "renamed to"),
+        ("Emiel used to be the commander.", "used to be the commander"),
+        ("The deck was rebuilt around Lurrus.", "rebuilt around"),
+        ("The Bridge took the slot of a Dragon.", "took the slot of"),
+        ("Mutavault took Mishra's Foundry's place.", "took Mishra's Foundry's place"),
+        ("Meteor Golem left on December 20.", "left on December 20"),
+        ("Meteor Golem left on 12/20.", "left on 12/20"),
+        ("Meteor Golem left on 20 December.", "left on 20 December"),
     ] {
         assert_eq!(found(text), [(1, matched.to_string())], "{text}");
     }
@@ -45,8 +53,20 @@ fn each_kind_of_history_is_caught() {
 fn line_numbers_follow_wrapped_text() {
     let text = "# Guide\n\nfine\n> Two lands left\n> the list.\n\n- Sol Ring is here since\n  2026-12-20.\n";
     assert_eq!(found(text), [(4, "left the list".to_string()), (8, "2026-12-20".to_string())]);
-    // a paragraph break ends a phrase
-    assert_eq!(found("Look left\n\nthe list is above."), []);
+    // a new paragraph, quote, list item, heading or table row ends a phrase; a wrapped item does not
+    for text in [
+        "Look left\n\nthe list is above.",
+        "Count the cards left\n> the list is below.",
+        "> Count the cards left\nthe list is below.",
+        "- Count the cards left\n- the list is below.",
+        "1. Count the cards left\n2. the list is below.",
+        "Count the cards left\n## the list",
+        "## Cards left\nthe list is below.",
+        "| cards left |\n| the list |",
+    ] {
+        assert_eq!(found(text), [], "{text}");
+    }
+    assert_eq!(found("> - Two lands left\n>   the list."), [(1, "left the list".to_string())]);
 }
 
 #[test]
@@ -54,18 +74,24 @@ fn the_wizards_date_and_ordinary_magic_wording_pass() {
     for text in [
         "Bracket 3 under Wizards' 2026-12-14 Brackets update (\"Clash\").",
         "> Bracket 3 under Wizards' 2026-12-14\n> Brackets update.",
-        "Ten Game Changers under Wizards' 2026-12-14 list.",
         "Since it untaps, Basalt Monolith returns to the battlefield untapped.",
         "A creature that was sacrificed returns to the battlefield under its owner's control.",
         "Clone is added to the stack, and the last-added spell resolves first.",
         "The draw is replaced by the token: it is a replacement effect.",
         "Cards left in the library: one. Each nonland card left the battlefield.",
         "Spellbook 1580-2034-4871, 586-2034-5003 and 985-2604-5078.",
-        "Exile a card with mana value 4 => 4 damage; (mana value 2 => 7).",
         "If a counter was put on it, or you swap which creature attacks, nothing changes.",
     ] {
         assert_eq!(found(text), [], "{text}");
     }
+}
+
+/// Strict on purpose: these read as ordinary wording but are the forms a swap note takes, and a guide can be reworded.
+#[test]
+fn an_arrow_or_another_wizards_date_is_flagged_even_in_game_wording() {
+    assert_eq!(found("Exile a card with mana value 4 => 4 damage."), [(1, "4 => 4".to_string())]);
+    assert_eq!(found("Ten Game Changers under Wizards' 2026-12-14 list."), [(1, "2026-12-14".to_string())]);
+    assert_eq!(found("Wizards' 2026-12-14 update."), [(1, "2026-12-14".to_string())]);
 }
 
 #[test]

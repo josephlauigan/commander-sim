@@ -7,7 +7,7 @@ A blue artifact deck built on Jin-Gitaxias, Progress Tyrant: eight tutors, fast 
 ## At a glance
 
 > - **Commander:** Jin-Gitaxias, Progress Tyrant ({5}{U}{U}, 5/5, legendary Phyrexian Praetor). Copies your first artifact, instant or sorcery spell each turn; counters an opponent's first artifact, instant or sorcery spell each turn.
-> - **Bracket:** 4 (as registered; to be re-evaluated, see "Bracket and Rule 0"), against Tiers 4 and 5. Ten Game Changers under Wizards' 2026-12-14 list: Ancient Tomb, Grim Monolith, Mana Vault, Mox Diamond, Mox Opal, Cyclonic Rift, Force of Will, Mystical Tutor, Mana Drain, The One Ring. Three two-card infinite colourless-mana lines.
+> - **Bracket:** 4 (as registered; to be re-evaluated, see "Bracket and Rule 0"), against Tiers 4 and 5. Ten Game Changers under Wizards' 2026-12-14 Brackets update: Ancient Tomb, Grim Monolith, Mana Vault, Mox Diamond, Mox Opal, Cyclonic Rift, Force of Will, Mystical Tutor, Mana Drain, The One Ring. Three two-card infinite colourless-mana lines.
 > - **The plan:**
 >   - **Ramp hard, turns 1-5:** 17 mana pieces and cost reducers, the Urza lands and Ancient Tomb. Sapphire Medallion takes {1} off Jin and the blue spells with generic mana in their cost.
 >   - **Assemble infinite mana:** eight tutors, Urza's Saga and the transmutes of Tolaria West and Muddle the Mixture find the pieces; Jin copies the first tutor you cast each turn, so Fabricate finds two cards.
@@ -84,8 +84,8 @@ A blue artifact deck built on Jin-Gitaxias, Progress Tyrant: eight tutors, fast 
 Six lines make infinite colourless mana or infinite draws, and a seventh wins without either. The mana pays Walking Ballista's counters, Rocket Launcher's {2}, Stroke of Genius's X, or the draws of Staff of Domination. Combo mana is colourless: Stroke of Genius also needs a real {U}.
 
 - **Rings of Brighthearth + Basalt Monolith** (Commander Spellbook 4131-4235): tap the Monolith for {C}{C}{C}, pay {3} to untap it and {2} to copy that untap; the first pass needs {2} from elsewhere.
-- **Power Artifact + Basalt Monolith or Grim Monolith** (two cards, arithmetic from the Oracle text): Power Artifact makes the enchanted artifact's activated abilities cost {2} less, never below one mana, so Basalt Monolith untaps for {1} (it taps for three: a net gain of two a pass) and Grim Monolith untaps for {2} (a net gain of one). Enchant the Monolith.
-- **Isochron Scepter + Dramatic Reversal:** imprint Dramatic Reversal ({1}{U}, mana value 2) on the Scepter; {2}, {T}: copy it and cast the copy free, untapping every nonland permanent you control, the Scepter included. It is infinite when your untapped rocks make more than the Scepter's {2}; the engine's check wants three or more mana from rocks and creatures. The mana is colourless unless a blue source untaps too: with Urza, Lord High Artificer out, every artifact the copy untaps taps for {U} again, so the loop makes infinite blue mana (arithmetic from the Oracle text, not a Spellbook id), and his {5} then plays the library free.
+- **Power Artifact + Basalt Monolith or Grim Monolith** (two cards; Spellbook 4131-5149 and 2585-5149; the numbers are arithmetic from the Oracle text): Power Artifact makes the enchanted artifact's activated abilities cost {2} less, never below one mana, so Basalt Monolith untaps for {1} (it taps for three: a net gain of two a pass) and Grim Monolith untaps for {2} (a net gain of one). Enchant the Monolith.
+- **Isochron Scepter + Dramatic Reversal** (Spellbook 4821-5261): imprint Dramatic Reversal ({1}{U}, mana value 2) on the Scepter; {2}, {T}: copy it and cast the copy free, untapping every nonland permanent you control, the Scepter included. It is infinite when your untapped rocks make more than the Scepter's {2}; the engine's check wants three or more mana from rocks and creatures. The mana is colourless unless a blue source untaps too: with Urza, Lord High Artificer out, every artifact the copy untaps taps for {U} again, so the loop makes infinite blue mana (arithmetic from the Oracle text, not a Spellbook id), and his {5} then plays the library free.
 - **Metalworker + Staff of Domination** (Spellbook 578-2645): Metalworker ({T}: reveal artifact cards in hand, add {C}{C} for each) must not be summoning sick; with three artifact cards in hand besides the Staff, tap it for six, pay {3} and tap the Staff to untap Metalworker and {1} to untap the Staff, a net two each pass. The Staff's {5}, {T}: draw a card also draws the library.
 - **Voltaic Key + Rings of Brighthearth + Metalworker** (Spellbook 578-617-4235): with two or more artifact cards in hand and Metalworker not summoning sick (three with Galvanic Key). **Voltaic or Galvanic Key + Rings + Everflowing Chalice** (Spellbook 617-4235-4563 and 3911-4235-4563): Chalice with four or more charge counters for Voltaic Key, six or more for Galvanic Key. Sculpting Steel can copy Rings of Brighthearth.
 - **Sensei's Divining Top + Mystic Forge + Foundry Inspector** (Spellbook 777-985-5078): infinite card draw. It draws the library but makes no mana and has no payoff of its own: use it to find the finisher or protection, not as a kill. Etherium Sculptor discounts artifact spells like the Inspector does.
@@ -157,7 +157,7 @@ Goldfish runs (no opponents; one player, 10 turns, 25,000 games on each of two s
 - Most of the tutors (Fabricate, Whir of Invention, Reshape, Tezzeret the Seeker, Mystical Tutor, Trinket Mage, Tribute Mage; Muddle the Mixture's counter and transmute) need blue mana; with no blue source in the first hand the deck's main engine is slow.
 - Karn, Legacy Reforged's mana does not reach Jin or the blue spells.
 - Seat of the Synod is an artifact land: Null Rod, Stony Silence and Collector Ouphe stop its mana, and Vandalblast, Bane of Progress and Austere Command destroy it with the rocks.
-- Every Spellbook id cited above is in `code/data/spellbook/jin_gitaxias.json` (11 included combos, 159 almost included; no included combo names Urza); the lines marked "arithmetic from the Oracle text" and the Isochron Scepter line are not Spellbook combos.
+- Every Spellbook id cited above is in `code/data/spellbook/jin_gitaxias.json` (11 included combos, 159 almost included; no included combo names Urza); the extra step with Urza, Lord High Artificer that makes the Scepter loop's mana blue is arithmetic from the Oracle text, not a Spellbook combo.
 
 ---
 
@@ -176,7 +176,7 @@ Goldfish runs (no opponents; one player, 10 turns, 25,000 games on each of two s
 
 ## Bracket and Rule 0
 
-**Bracket 4 as registered (tiers t4-t5).** JD: the bracket is to be re-evaluated under Wizards' 2026-12-14 Brackets update in its own change. The Game Changers below are stated by hand under Wizards' 2026-12-14 list, as JD gave it (not checked against Wizards' page here, and the repo's Game Changer flags predate the update and flag only eight of these):
+**Bracket 4 as registered (tiers t4-t5).** JD: the bracket is to be re-evaluated under Wizards' 2026-12-14 Brackets update in its own change. The Game Changers below are stated by hand under Wizards' 2026-12-14 Brackets update, as JD gave its list (not checked against Wizards' page here, and the repo's Game Changer flags predate the update and flag only eight of these):
 
 - **Ten Game Changers:** Ancient Tomb, Grim Monolith, Mana Vault, Mox Diamond and Mox Opal (the five Permanent Fast Mana cards), Cyclonic Rift, Force of Will, Mystical Tutor, Mana Drain and The One Ring.
 
