@@ -54,6 +54,10 @@ fn kinnan_is_no_sink_for_power_artifact() {
     perm(&mut g, P0, "Kinnan, Bonder Prodigy");
     assert!(!ready(&g, "Power Artifact"), "Kinnan's dig needs green and blue each time");
     perm(&mut g, P0, "Urza, Lord High Artificer");
+    // (Urza's {5} finds no sure finisher in this deck: a Ballista it casts has X = 0. An Oracle wins in any order)
+    assert!(!ready(&g, "Power Artifact"));
+    let oracle = card(&g, "Thassa's Oracle");
+    g.player_mut(P0).library.push(oracle);
     assert!(ready(&g, "Power Artifact"));
 }
 

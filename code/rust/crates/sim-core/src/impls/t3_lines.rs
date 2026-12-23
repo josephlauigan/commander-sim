@@ -84,14 +84,10 @@ fn named(g: &Game, m: PermId, name: &str) -> bool {
     g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == name)
 }
 
-fn live(g: &Game, m: PermId) -> bool {
-    g.perm(m).on_bf && !g.perm(m).phased
-}
+use super::line_check::live;
 
 /// p's live permanent of this name
-fn on_bf(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| live(g, m) && named(g, m, name))
-}
+use super::line_check::bf as on_bf;
 
 /// p's turn, before combat (no combat yet this turn)
 fn precombat(g: &Game, p: PlayerId) -> bool {

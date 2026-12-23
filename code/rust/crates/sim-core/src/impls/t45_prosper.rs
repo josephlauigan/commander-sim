@@ -67,9 +67,7 @@ fn owner(g: &Game, src: PermId) -> PlayerId {
     g.perm(src).owner
 }
 
-fn live(g: &Game, m: PermId) -> bool {
-    g.perm(m).on_bf && !g.perm(m).phased
-}
+use super::line_check::live;
 
 fn cname(g: &Game, c: CardId) -> &str {
     &g.db.get(c).name
@@ -89,9 +87,7 @@ fn is_artifact(g: &Game, m: PermId) -> bool {
     x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)) || (x.cd.is_none() && x.ttypes.contains(&"artifact"))
 }
 
-fn on_bf(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| cname(g, c) == name))
-}
+use super::line_check::bf as on_bf;
 
 /// the opponent a "target opponent" damage or life loss of n goes to: one it puts out, else the most threatening
 fn pick_opp(g: &Game, p: PlayerId, n: i32) -> Option<PlayerId> {
@@ -848,7 +844,7 @@ fn citadel_ready(g: &Game, p: PlayerId) -> Ready {
     }
     match top_up {
         Some(t) => (true, vec![c, t, r], vec![]),
-        None if top_on_top => (true, vec![c, r], vec![]),
+        None if top_on_top && !super::combos::stopped_once_out(g, p, TOP, false) => (true, vec![c, r], vec![]),
         None => no(),
     }
 }

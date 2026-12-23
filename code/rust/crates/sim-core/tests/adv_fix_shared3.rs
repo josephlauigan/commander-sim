@@ -192,7 +192,10 @@ fn boards() -> Vec<Board> {
         ("rings-urza", "Power Artifact", JIN, |g| {
             ps(g, &["Rings of Brighthearth", "Basalt Monolith", "Urza, Lord High Artificer"]);
             lands(g, P, "Island", 7, false);
-            lib(g, &["Walking Ballista"]);
+            // (a Ballista the {5} finds is cast with X = 0: the pinger it can use is the Reservoir)
+            lib(g, &["Mind Stone"; 20]);
+            let r = card(g, "Aetherflux Reservoir");
+            g.player_mut(P).library.push(r);
         }),
         ("kinnan-basalt", "Kinnan + Basalt Monolith", "kinnan-simic-mana-combo", |g| {
             ps(g, &["Kinnan, Bonder Prodigy", "Basalt Monolith"]);
@@ -321,9 +324,9 @@ fn boards() -> Vec<Board> {
         }),
         ("horror-kinnan", "Hullbreaker Horror + Kinnan", KIN, |g| {
             ps(g, &["Hullbreaker Horror", "Kinnan, Bonder Prodigy", "Sol Ring", "Birds of Paradise"]);
-            lib(g, &["Walking Ballista"]);
+            lib(g, &[]);
             lands(g, P, "Island", 2, false);
-            hand(g, P, &["Mana Vault"]);
+            hand(g, P, &["Mana Vault", "Walking Ballista"]);
         }),
         ("plunderer", "Reassembling Skeleton / Gravecrawler", YW, |g| {
             ps(g, &["Reassembling Skeleton", "Pitiless Plunderer", "Phyrexian Altar", "Blood Artist"]);
@@ -419,6 +422,9 @@ fn boards() -> Vec<Board> {
     ]
 }
 
+/// Agent of Treachery blinked without end takes the table's permanents, not the players: no win
+const VALUE_LINES: [&str; 3] = ["kitten", "flicker", "deadeye"];
+
 /// the boards left out below: Doctor Doom with Necropotence needs more than these pieces, and the Karn lock is no win
 const NO_LINE: [&str; 2] = ["doomsday-necro", "karn"];
 
@@ -436,6 +442,13 @@ fn clean_boards_are_offered_and_win() {
         let was = show(&g, part);
         let u = option(&mut g, &format!("combo: {}", combos::all()[idx(part)].name));
         go(&mut g, part);
+        if VALUE_LINES.contains(&name) {
+            assert_eq!(was, "L", "{name}");
+            assert_eq!(g.winner, None, "{name}");
+            assert_eq!(alive(&g), [true; 3], "{name}");
+            assert!(u.is_some_and(|u| u > 8.0 && u < 14.0), "{name}: {u:?}");
+            continue;
+        }
         if was != "W" || g.winner != Some(P) {
             bad.push(format!("{name}: {was}, winner {:?}, alive {:?}", g.winner, alive(&g)));
         }
@@ -637,6 +650,12 @@ fn a_safe_opponent_is_spared_and_the_other_two_are_taken() {
                 _ = perm(&mut g, Q, safe)
             }
             let want = match (outright.contains(&name), safe) {
+                // (Agent of Treachery takes permanents, whatever the players can lose)
+                _ if VALUE_LINES.contains(&name) => "L",
+                // (the drain loop would run for ever on the protected player: a draw, never started)
+                (_, "Platinum Angel") if name == "bond" => "-",
+                // (the draw loops find Thassa's Oracle, which wins whatever Q's life total is)
+                (_, "locked life") if ["aluren", "alarm", "curio"].contains(&name) => "W",
                 (true, "Platinum Angel") => "-",
                 (true, _) => "W",
                 _ => "23",
@@ -780,7 +799,6 @@ const PIECES: [(&str, &[&str]); 24] = [
 
 /// Oko's Elk (or Kenrith's Transformation) has no abilities: a line that needs the piece's ability is off
 #[test]
-#[ignore = "adv3: pieces turned into Elks still count in 24 lines, open"]
 fn pieces_without_abilities_are_missing() {
     let mut bad = vec![];
     for (name, pieces) in PIECES {
@@ -798,7 +816,6 @@ fn pieces_without_abilities_are_missing() {
 
 /// the same with the AI's own turn: Kenrith's Transformation on Kinnan, and the game is won all the same
 #[test]
-#[ignore = "adv3: a Kinnan with no abilities wins the game, open"]
 fn an_elk_kinnan_does_not_win() {
     let (mut g, part) = board("kinnan-basalt");
     let k = named(&g, P, "Kinnan")[0];
@@ -846,7 +863,6 @@ fn elks_stop_the_lines_that_ask() {
 
 /// Yawgmoth's loop needs two creatures that come back; one of them is an Elk, or phased out
 #[test]
-#[ignore = "adv3: the Yawgmoth line counts undying creatures that are phased out or have no abilities, open"]
 fn yawgmoth_needs_two_creatures_that_come_back() {
     let mut bad = vec![];
     for how in ["phased", "elk"] {
@@ -868,7 +884,6 @@ fn yawgmoth_needs_two_creatures_that_come_back() {
 
 /// Phyrexian Revoker has no mana-ability exception: a named Altar makes no mana (a Pithing Needle leaves it)
 #[test]
-#[ignore = "adv3: a Phyrexian Revoker's name does not stop a mana source in the lines, open"]
 fn revoker_stops_a_named_mana_source() {
     let mut bad = vec![];
     for (name, source) in [
@@ -899,7 +914,6 @@ fn revoker_stops_a_named_mana_source() {
 
 /// Kinnan + Hullbreaker Horror: the rocks must make mana
 #[test]
-#[ignore = "adv3: the Kinnan + Horror line runs on rocks that are locked, open"]
 fn horror_line_needs_rocks_that_make_mana() {
     let mut bad = vec![];
     for stop in ["Collector Ouphe", "Karn, the Great Creator"] {
@@ -915,7 +929,6 @@ fn horror_line_needs_rocks_that_make_mana() {
 
 /// its win is Walking Ballista's damage: a hexproof opponent, a prevention shield, Solemnity and a Needle count
 #[test]
-#[ignore = "adv3: the Kinnan + Horror line kills whom its Ballista can't, open"]
 fn horror_line_wins_only_through_its_ballista() {
     let mut bad = vec![];
     for (stop, want) in
@@ -936,7 +949,6 @@ fn horror_line_wins_only_through_its_ballista() {
 
 /// Ad Nauseam digs for the Oracle line: with that line off, it is fifteen life for nothing
 #[test]
-#[ignore = "adv3: Ad Nauseam is a win for a line that can't win, open"]
 fn ad_nauseam_asks_whether_the_line_it_finds_can_win() {
     let mut bad = vec![];
     for stop in ["Hushbringer", "Platinum Angel", "Elesh Norn, Mother of Machines"] {
@@ -953,7 +965,6 @@ fn ad_nauseam_asks_whether_the_line_it_finds_can_win() {
 
 /// Bolas's Citadel with Sensei's Divining Top on top of the library, and a Needle on it
 #[test]
-#[ignore = "adv3: the Citadel line runs on a Top named by a Needle, open"]
 fn citadel_line_needs_a_top_that_works() {
     let mut g = four("prosper-rakdos-exile-treasure");
     ps(&mut g, &["Bolas's Citadel", "Aetherflux Reservoir"]);
@@ -965,7 +976,6 @@ fn citadel_line_needs_a_top_that_works() {
 
 /// Consultation first, then the Oracle: both at a time a sorcery could be cast, so Teferi, Time Raveler stops nothing
 #[test]
-#[ignore = "adv3: the Oracle line is refused under Teferi, Time Raveler, open"]
 fn oracle_line_goes_under_teferi_time_raveler() {
     let (mut g, part) = board("oracle");
     perm(&mut g, Q, "Teferi, Time Raveler");
@@ -976,7 +986,6 @@ fn oracle_line_goes_under_teferi_time_raveler() {
 
 /// Aven Mindcensor: Godo's search sees the top four cards, and Helm is at the bottom
 #[test]
-#[ignore = "adv3: the Godo lines ignore Aven Mindcensor, open"]
 fn godo_lines_count_aven_mindcensor() {
     let mut bad = vec![];
     for name in ["godo-equip", "godo-hammer"] {
@@ -996,13 +1005,15 @@ fn godo_lines_count_aven_mindcensor() {
 
 /// Urza's {5}: a Chalice on one counters the one-drops on the way, not the Reservoir and not the loop
 #[test]
-#[ignore = "adv3: one countered card among the first two refuses the whole Urza sink, open"]
 fn urza_sink_goes_past_a_card_a_chalice_counters() {
     for x in [3, 1] {
         let (mut g, part) = board("rings-urza");
         lib(&mut g, &["Aetherflux Reservoir", "Walking Ballista", "Mind Stone", "Sol Ring"]);
         let sol = card(&g, "Sol Ring");
         g.player_mut(P).library.insert(0, sol);
+        // (the Reservoir's gains pay the activations: a Ballista found on the way has X = 0 and helps nothing)
+        let stone = card(&g, "Mind Stone");
+        g.player_mut(P).library.extend([stone; 20]);
         let c = perm(&mut g, Q, "Chalice of the Void");
         g.perm_mut(c).data.set(DataKey::Charge, Val::Int(x));
         assert_eq!(show(&g, part), "W", "Chalice on {x}");
@@ -1011,7 +1022,6 @@ fn urza_sink_goes_past_a_card_a_chalice_counters() {
 
 /// Aluren casts the bouncer for nothing: the line needs no land
 #[test]
-#[ignore = "adv3: the Aluren line asks for the mana of its free creature, open"]
 fn aluren_line_needs_no_mana() {
     let (mut g, part) = board("aluren");
     let l = g.player(P).lands[0];
@@ -1032,7 +1042,6 @@ fn containment_priest_stops_the_flicker_line() {
 /// Sanguine Bond and Exquisite Blood are mandatory: with the other two dead and one who can't lose, the loop never ends
 /// and the game is a draw (CR 104.4b, 732.4). It is no partial kill
 #[test]
-#[ignore = "adv3: the drain loop goes on for ever against a player who can't lose, and the game goes on, open"]
 fn an_endless_drain_loop_is_a_draw() {
     let mut bad = vec![];
     for stop in ["Platinum Angel", "Herald of Eternal Dawn", "Phyrexian Unlife"] {
@@ -1070,6 +1079,9 @@ fn partial_kills_take_who_they_say() {
     let mut bad = vec![];
     for (name, part, _, _) in boards() {
         if NO_LINE.contains(&name)
+            // (not partial kills: the Agent lines take permanents, and Sanguine Bond's mandatory loop would be a draw,
+            // see `an_endless_drain_loop_is_a_draw`)
+            || VALUE_LINES.contains(&name) || name == "bond"
             || ["adnaus", "thrasios", "oracle", "breach-oracle", "breach-table", "doom-consult"].contains(&name)
         {
             continue;
@@ -1113,7 +1125,6 @@ fn teferis_protection_in_hand_saves_its_holder() {
 
 /// the drain loop runs through the engine and never asks: the player it kills can cast the Protection before they die
 #[test]
-#[ignore = "adv3: nobody casts Teferi's Protection in response to the drain loop, open"]
 fn teferis_protection_answers_the_drain_loop() {
     let (mut g, part) = board("bond");
     lands(&mut g, R, "Plains", 3, false);
@@ -1125,7 +1136,6 @@ fn teferis_protection_answers_the_drain_loop() {
 /// Brain Freeze at a table of three: the loop is offered as a win, runs out of cards to exile and kills nobody. Thassa's
 /// Oracle milled on the way would win, and copies aimed at P's own library would pay for the rounds left
 #[test]
-#[ignore = "adv3: the Brain Freeze line runs dry against three full libraries, open"]
 fn the_brain_freeze_line_finishes_a_full_table() {
     let (mut g, part) = board("breach-table");
     assert_eq!(show(&g, part), "W");
@@ -1136,7 +1146,6 @@ fn the_brain_freeze_line_finishes_a_full_table() {
 /// a partial kill does not spend the copy spell that wins next turn: Dualcaster Mage's line under a Crawlspace, with the
 /// Godo line paid for once P untaps
 #[test]
-#[ignore = "adv3: spends_a_win reads no cards of the lines with declared steps, open"]
 fn a_partial_kill_does_not_spend_a_step_lines_win() {
     let mut g = four("godo");
     token(&mut g, P, 1);
@@ -1176,7 +1185,8 @@ fn the_look_ahead_leaves_the_game_alone() {
 /// the AI's options and their look-ahead ask no person at the table anything; a person is taken out like anybody else
 #[test]
 fn people_are_not_asked_by_the_look_ahead_and_lose_like_the_ai() {
-    for name in ["bond", "gravecrawler", "witness", "dualcaster", "rings"] {
+    // ("blight" for the drain loop: it can be broken with a sacrifice, so it kills the two and ends)
+    for name in ["blight", "gravecrawler", "witness", "dualcaster", "rings"] {
         let (mut g, part) = board(name);
         perm(&mut g, Q, "Platinum Angel");
         for q in [Q, R] {
@@ -1201,7 +1211,6 @@ fn people_are_not_asked_by_the_look_ahead_and_lose_like_the_ai() {
 /// Finale of Devastation with X = 10 or more gives the creature it finds, and the summoning-sick ones, haste: Kinnan,
 /// Thrasios and the creature it fetches are three attackers for three open opponents
 #[test]
-#[ignore = "adv3: the Thrasios line counts neither the hasted nor the fetched attackers, open"]
 fn thrasios_line_counts_the_attackers_finale_hastes() {
     let (mut g, part) = board("thrasios");
     lib(&mut g, &["Hullbreaker Horror"]);
@@ -1249,7 +1258,6 @@ fn a_batch_counts_each_death_once() {
 
 /// a Blood Artist that comes back with undying in the middle of a wipe is a new object: the old one saw the deaths
 #[test]
-#[ignore = "adv3: a Blood Artist that returns during a wipe counts the later deaths twice, open"]
 fn an_undying_artist_counts_a_wipe_once() {
     let mut bad = vec![];
     for how in ["wipe", "sba"] {
@@ -1287,7 +1295,6 @@ fn fight(first: &str) -> i32 {
 
 /// first-strike damage is a step of its own: the Artist it kills is gone when the regular damage kills the Elves
 #[test]
-#[ignore = "adv3: first-strike and regular damage are one batch, open"]
 fn first_strike_deaths_come_before_regular_ones() {
     assert_eq!(fight("Grave Titan"), 2, "control: one step");
     assert_eq!((fight("Drana, Liberator of Malakir"), fight("Mirran Crusader")), (1, 1));
@@ -1332,7 +1339,6 @@ fn a_stolen_undying_creature_returns_to_its_owner() {
 }
 
 #[test]
-#[ignore = "adv3: a creature that lost its abilities still has undying, open"]
 fn an_elk_with_undying_stays_dead() {
     let mut g = game();
     let w = perm(&mut g, P, "Young Wolf");
@@ -1434,7 +1440,6 @@ fn a_mandatory_target_falls_on_its_controller() {
 
 /// "target opponent loses 1 life and you gain 1 life" with nobody to target does nothing
 #[test]
-#[ignore = "adv3: Al Bhed Salvagers gains life with no legal target, open"]
 fn salvagers_without_a_target_does_nothing() {
     let mut bad = vec![];
     for name in ["Susurian Voidborn", "Al Bhed Salvagers"] {
@@ -1498,7 +1503,9 @@ fn the_ai_wins_its_turn_from_cedh_boards() {
     ] {
         let (mut g, _) = board(name);
         big(|| turn::take_turn(&mut g, P).unwrap());
-        if g.winner != Some(P) {
+        if (VALUE_LINES.contains(&name) && (g.winner.is_some() || alive(&g) != [true; 3]))
+            || (!VALUE_LINES.contains(&name) && g.winner != Some(P))
+        {
             bad.push(format!("{name}: {:?}", alive(&g)));
         }
     }

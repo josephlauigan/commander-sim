@@ -49,6 +49,7 @@ pub fn gain_control(g: &mut Game, new: PlayerId, m: PermId, dur: Duration) -> bo
     let old = g.perm(m).owner;
     if old != new {
         note_phase_holder(g, m, old);
+        let perm = g.player(old).perms.contains(&m);
         g.player_mut(old).perms.retain(|&x| x != m);
         let land = g.player(old).lands.contains(&m); // (a creature token land: Astral Dragon's copy)
         g.player_mut(old).lands.retain(|&x| x != m);
@@ -57,7 +58,10 @@ pub fn gain_control(g: &mut Game, new: PlayerId, m: PermId, dur: Duration) -> bo
         x.owner = new;
         x.attached = None;
         x.data.remove(DataKey::Kyodai); // Kyodai's "for as long as you control" grants end when he changes hands
-        g.player_mut(new).perms.push(m);
+        // a land that is no creature token is listed in `lands` alone
+        if perm || !land {
+            g.player_mut(new).perms.push(m);
+        }
         if land {
             g.player_mut(new).lands.push(m);
         }
@@ -147,12 +151,15 @@ pub fn return_borrowed(g: &mut Game, p: PlayerId) {
         let orig = g.perm(m).orig;
         if g.perm(m).on_bf && g.perm(m).owner == p && g.player(orig).alive {
             note_phase_holder(g, m, p);
+            let perm = g.player(p).perms.contains(&m);
             g.player_mut(p).perms.retain(|&x| x != m);
             let land = g.player(p).lands.contains(&m);
             g.player_mut(p).lands.retain(|&x| x != m);
             g.perm_mut(m).owner = orig;
             g.perm_mut(m).data.remove(DataKey::Kyodai); // Kyodai's grants end when he changes hands
-            g.player_mut(orig).perms.push(m);
+            if perm || !land {
+                g.player_mut(orig).perms.push(m);
+            }
             if land {
                 g.player_mut(orig).lands.push(m);
             }

@@ -33,12 +33,7 @@ const SPAWNERS: &[&str] = &["Pawn of Ulamog", "Sifter of Skulls"];
 
 const NOT_READY: fn() -> Ready = || (false, vec![], vec![]);
 
-fn on_bf(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| {
-        let x = g.perm(m);
-        x.on_bf && !x.phased && !x.neutered && x.cd.is_some_and(|c| &*g.db.get(c).name == name)
-    })
-}
+use super::line_check::bf as on_bf;
 
 fn any_bf(g: &Game, p: PlayerId, names: &[&str]) -> Option<PermId> {
     names.iter().find_map(|n| on_bf(g, p, n))

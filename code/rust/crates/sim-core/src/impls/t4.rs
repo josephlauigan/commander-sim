@@ -1471,10 +1471,75 @@ fn drain_reach(g: &Game, p: PlayerId, targeted: bool) -> Vec<PlayerId> {
     g.opps(p).filter(|&q| can_die(g, q) && (!targeted || choice::player_legal(g, p, q, &|_, _| true))).collect()
 }
 
-/// p's loop has gone on past the shortcut and this drain reaches nobody who can die. Such a loop of mandatory triggers
-/// would be a draw by the rules (CR 104.4b): the engine ends the loop instead, so the drain does nothing
-fn loop_spent(g: &Game, p: PlayerId, targeted: bool) -> bool {
-    loop_long(g, p) && drain_reach(g, p, targeted).is_empty()
+/// p can use the free sacrifice outlet now (an altar's mana ability, any other outlet's ability)
+pub(crate) fn outlet_usable(g: &Game, p: PlayerId, outlet: PermId) -> bool {
+    let n = g.perm(outlet).cd.map_or("", |c| &*g.db.get(c).name);
+    if ["Ashnod's Altar", "Phyrexian Altar", "Skirk Prospector"].contains(&n) {
+        super::line_check::mana_works(g, p, outlet)
+    } else {
+        super::line_check::works(g, p, outlet)
+    }
+}
+
+/// How p can break the loop: (an outlet, a creature to sacrifice to it) where one side of the loop is all creatures p
+/// can sacrifice (an enchantment left on that side would keep it going). `casts`: cards of the loop still to be cast.
+pub(crate) fn loop_break(g: &Game, p: PlayerId, casts: &[CardId]) -> Option<(PermId, Option<PermId>)> {
+    let outlets = crate::impls::common::outlets(g, p);
+    for side in [&DRAINERS[..], &FEEDERS[..]] {
+        let named = |c: CardId| side.contains(&&*g.db.get(c).name);
+        let out: Vec<PermId> = g
+            .player(p)
+            .perms
+            .iter()
+            .copied()
+            .filter(|&m| super::line_check::live(g, m) && g.perm(m).cd.is_some_and(named))
+            .collect();
+        let held: Vec<CardId> = casts.iter().copied().filter(|&c| named(c)).collect();
+        let all_go = out.iter().all(|&m| g.is_creature(m) && !crate::engine::values::no_sac(g, m))
+            && held.iter().all(|&c| g.db.get(c).creature);
+        if (out.is_empty() && held.is_empty()) || !all_go {
+            continue;
+        }
+        let outlet = outlets.iter().copied().find(|&m| !out.contains(&m) && outlet_usable(g, p, m));
+        if let Some(outlet) = outlet {
+            return Some((outlet, out.first().copied()));
+        }
+    }
+    None
+}
+
+/// Once p's drain reaches nobody who can die: an opponent whose life can't change, or who can't be targeted, ends the
+/// loop (nothing more happens). One who loses life without losing the game keeps it going for ever: p breaks it with a
+/// sacrifice (a person has priority to), and a mandatory loop nobody stops is a draw (CR 104.4b, 732.4).
+fn loop_spent(g: &mut Game, p: PlayerId, targeted: bool) -> Res<bool> {
+    if !loop_long(g, p) || !drain_reach(g, p, targeted).is_empty() {
+        return Ok(false);
+    }
+    let endless = super::line_check::can_gain(g, p)
+        && g.opps(p).any(|q| !g.player(q).life_locked && (!targeted || choice::player_legal(g, p, q, &|_, _| true)));
+    if !endless || g.over {
+        return Ok(true);
+    }
+    if crate::human::is_human(g, p) {
+        crate::human::human::loop_priority(g, p)?;
+    } else if let Some((outlet, Some(half))) = loop_break(g, p, &[]) {
+        crate::impls::common::sac_through(g, p, outlet, half)?;
+        return Ok(true);
+    }
+    for q in g.after(p).collect::<Vec<_>>() {
+        if g.player(q).alive && crate::human::is_human(g, q) {
+            crate::human::human::loop_priority(g, q)?;
+        }
+    }
+    if loop_closed(g, p) && !g.over {
+        // the outcome the engine already has for a game nobody won (the turn cap)
+        g.over = true;
+        g.winner = None;
+        g.wintype = Some("timeout");
+        g.trig_queue.clear();
+        crate::glog!(g, "*** mandatory drain loop: the game is a draw (CR 104.4b)");
+    }
+    Ok(true)
 }
 
 /// one effect of the loop: all of it happens, then the state-based actions, and only then what it triggered (CR 603.3)
@@ -1489,6 +1554,14 @@ fn held(g: &mut Game, f: impl FnOnce(&mut Game) -> Res) -> Res {
 /// Whether the loop is closed is read here, after the table had its window
 fn drain(g: &mut Game, p: PlayerId, hit: &[PlayerId], n: i32) -> Res {
     let long = loop_long(g, p);
+    // past the shortcut the rest of the loop is taken at once: those it would take out answer it first
+    if long {
+        for &q in hit {
+            if can_die(g, q) {
+                crate::engine::zones::loop_window(g, q)?;
+            }
+        }
+    }
     if loop_closed(g, p) {
         loop_step(g, p);
     }
@@ -1503,7 +1576,7 @@ fn drain(g: &mut Game, p: PlayerId, hit: &[PlayerId], n: i32) -> Res {
 
 /// "each opponent loses N life" on a life gain (Marauding Blight-Priest, Starscape Cleric, South Wind Avatar)
 pub fn drain_each(g: &mut Game, p: PlayerId, n: i32) -> Res {
-    if loop_spent(g, p, false) {
+    if loop_spent(g, p, false)? {
         return Ok(());
     }
     let opps: Vec<PlayerId> = g.opps(p).collect();
@@ -1525,7 +1598,7 @@ fn bond(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
 /// 608.2b: an opponent who left the game, or who gained hexproof, means nothing happens). Past the shortcut only an
 /// opponent the loop can take out is offered
 pub fn bond_drain(g: &mut Game, p: PlayerId, src: PermId, n: i32, card: &str, name: &str) -> Res {
-    if loop_spent(g, p, true) {
+    if loop_spent(g, p, true)? {
         return Ok(());
     }
     let closed = loop_closed(g, p);
@@ -1542,7 +1615,7 @@ pub fn bond_drain(g: &mut Game, p: PlayerId, src: PermId, n: i32, card: &str, na
     let ai = |g: &Game| bond_pick(g, p, n).map(TrigChoice::of_player);
     let Some(ch) = target_window(g, p, Some(src), name, Some(5.0), &Spec::single(&slot), &ai)? else { return Ok(()) };
     let Some(q) = ch.player(0) else { return Ok(()) };
-    if loop_spent(g, p, true) {
+    if loop_spent(g, p, true)? {
         return Ok(());
     }
     if loop_closed(g, p) && crate::human::is_human(g, p) {

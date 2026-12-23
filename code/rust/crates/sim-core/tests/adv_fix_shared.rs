@@ -871,10 +871,11 @@ fn loop_named_target_is_not_carried_to_another_players_loop() {
 
 #[test]
 fn loop_steps_do_not_change_a_lone_drain_later() {
-    let mut g = game();
+    // (Q can't be targeted: the loop takes the others out and ends. A Q who could not lose would make it a draw)
+    let mut g = four();
     perm(&mut g, P, "Sanguine Bond");
     perm(&mut g, P, "Exquisite Blood");
-    let h = perm(&mut g, Q, "Herald of Eternal Dawn");
+    let h = perm(&mut g, Q, "Shalai, Voice of Plenty");
     life::gain(&mut g, P, 1).unwrap();
     settle(&mut g);
     assert!(g.drain_loop.1 >= 40, "{:?}", g.drain_loop);

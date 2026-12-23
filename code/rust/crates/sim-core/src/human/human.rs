@@ -243,6 +243,16 @@ pub fn step_priority(g: &mut Game, q: PlayerId, step: &str, defender: Option<Pla
     respond(g, q, &prompt, None, None)
 }
 
+/// priority before a combo's loop is carried out as a shortcut (CR 732.2a): asked whenever q could do something
+pub fn loop_priority(g: &mut Game, q: PlayerId) -> Res {
+    if g.over || (autopass(g, q) != "all" && !can_act(g, q)?) {
+        return Ok(());
+    }
+    let Some(a) = g.active else { return Ok(()) };
+    let whose = if a == q { "Your".to_string() } else { format!("{}'s", name_of(g, a)) };
+    respond(g, q, &format!("{whose} combo loop is about to be carried out"), None, None)
+}
+
 /// anything q could do at instant speed now: an instant or flash card they can afford, or an ability
 pub fn can_act(g: &mut Game, q: PlayerId) -> Res<bool> {
     if can_respond(g, q) {

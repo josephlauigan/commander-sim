@@ -50,13 +50,9 @@ pub(crate) fn cname(g: &Game, c: CardId) -> &str {
     &g.db.get(c).name
 }
 
-pub(crate) fn live(g: &Game, m: PermId) -> bool {
-    g.perm(m).on_bf && !g.perm(m).phased
-}
+pub(crate) use super::line_check::live;
 
-pub(crate) fn bf(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| live(g, m) && nm(g, m) == name)
-}
+pub(crate) use super::line_check::bf;
 
 /// the last permanent of this name (the newest: a copy that just entered)
 pub(crate) fn bf_last(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {

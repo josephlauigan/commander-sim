@@ -114,7 +114,7 @@ fn cname(g: &Game, c: CardId) -> &str {
 
 /// p's live permanent with this name
 fn mine(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| live(g, m) && named(g, m, name))
+    g.player(p).perms.iter().copied().find(|&m| super::line_check::live(g, m) && named(g, m, name))
 }
 
 fn held(g: &Game, p: PlayerId, name: &str) -> Option<CardId> {

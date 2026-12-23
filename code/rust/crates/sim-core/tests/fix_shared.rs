@@ -283,7 +283,9 @@ fn the_loop_kills_through_a_huge_life_total() {
 
 #[test]
 fn the_loop_ends_when_the_opponent_cannot_lose() {
-    for card in ["Herald of Eternal Dawn", "life locked"] {
+    // a Q whose life can't change ends the loop; a Q who loses life but not the game keeps it going for ever, and a
+    // mandatory loop nobody can stop is a draw (CR 104.4b, 732.4)
+    for (card, draw) in [("Herald of Eternal Dawn", true), ("life locked", false)] {
         let mut g = game();
         perm(&mut g, P, "Sanguine Bond");
         perm(&mut g, P, "Exquisite Blood");
@@ -295,7 +297,7 @@ fn the_loop_ends_when_the_opponent_cannot_lose() {
         life::gain(&mut g, P, 1).unwrap();
         stack::settle_stack(&mut g).unwrap();
         life::check_state(&mut g).unwrap();
-        assert!(g.player(Q).alive && !g.over, "{card}");
+        assert!(g.player(Q).alive && g.over == draw && g.winner.is_none(), "{card}");
     }
 }
 

@@ -894,7 +894,12 @@ fn every_line_still_wins_at_a_normal_table() {
         match sink {
             "ballista out" => _ = ballista(&mut g, P, 1),
             "ballista in hand" => _ = hand(&mut g, P, &["Walking Ballista"]),
-            "urza" => _ = perm(&mut g, P, "Urza, Lord High Artificer"),
+            // (a Ballista Urza's {5} finds is cast with X = 0: the finisher it finds is the Oracle)
+            "urza" => {
+                perm(&mut g, P, "Urza, Lord High Artificer");
+                let oracle = card(&g, "Thassa's Oracle");
+                g.player_mut(P).library.push(oracle);
+            }
             "staff" => _ = perm(&mut g, P, "Staff of Domination"),
             "staff in hand" => _ = hand(&mut g, P, &["Staff of Domination"]),
             "stroke" => _ = hand(&mut g, P, &["Stroke of Genius"]),
@@ -1045,9 +1050,11 @@ fn partial_drain_control_wins() {
 
 #[test]
 fn partial_drain_takes_out_the_two_it_can() {
-    for stop in ["Herald of Eternal Dawn", "Shalai, Voice of Plenty"] {
-        assert_eq!(after_turn(partial_drain(stop)), [true, false, false], "{stop}");
-    }
+    assert!(
+        !line_ready(&partial_drain("Herald of Eternal Dawn"), P, "Sanguine Bond + Exquisite Blood"),
+        "mandatory loop against Herald cannot be stopped and would draw"
+    );
+    assert_eq!(after_turn(partial_drain("Shalai, Voice of Plenty")), [true, false, false]);
 }
 
 #[test]
@@ -1111,12 +1118,11 @@ fn partial_drain_with_every_starter() {
                 perm(&mut g, P, "Blood Artist");
             }
         }
-        let a = after_turn(g);
-        if a != [true, false, false] {
-            missed.push((start, a));
+        if line_ready(&g, P, "Sanguine Bond + Exquisite Blood") {
+            missed.push(start);
         }
     }
-    assert!(missed.is_empty(), "both others could be taken out: {missed:?}");
+    assert!(missed.is_empty(), "mandatory loop would draw for these starters: {missed:?}");
 }
 
 #[test]
@@ -1650,7 +1656,7 @@ fn sink_urza_under_a_free_spell_lock() {
     for stop in ["Boromir, Warden of the Tower", "Void Mirror", "Lavinia, Azorius Renegade", "Drannith Magistrate"] {
         let mut g = game_for("jin_gitaxias");
         rings(&mut g, 5);
-        library(&mut g, P, &["Counterspell", "Mind Stone", "Sol Ring", "Rocket Launcher"]);
+        library(&mut g, P, &["Counterspell", "Mind Stone", "Sol Ring", "Thassa's Oracle"]);
         perm(&mut g, P, "Urza, Lord High Artificer");
         assert!(line_ready(&g, P, MONOLITH_LINE), "control");
         perm(&mut g, Q, stop);

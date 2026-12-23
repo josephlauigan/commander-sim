@@ -64,18 +64,14 @@ const YEVA: &str = "Yeva, Nature's Herald";
 const EZURI: &str = "Ezuri, Renegade Leader";
 const MARWYN: &str = "Marwyn, the Nurturer";
 
-fn live(g: &Game, m: PermId) -> bool {
-    g.perm(m).on_bf && !g.perm(m).phased
-}
+use super::line_check::live;
 
 fn named(g: &Game, m: PermId, name: &str) -> bool {
     g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == name)
 }
 
 /// p's live permanent of this name
-fn on_bf(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| live(g, m) && named(g, m, name))
-}
+use super::line_check::bf as on_bf;
 
 fn in_hand(g: &Game, p: PlayerId, name: &str) -> Option<CardId> {
     g.player(p).hand.iter().copied().find(|&c| &*g.db.get(c).name == name)

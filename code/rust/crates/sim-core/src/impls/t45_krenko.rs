@@ -72,18 +72,14 @@ fn owner(g: &Game, m: PermId) -> PlayerId {
     g.perm(m).owner
 }
 
-fn live(g: &Game, m: PermId) -> bool {
-    g.perm(m).on_bf && !g.perm(m).phased
-}
+use super::line_check::live;
 
 fn named(g: &Game, m: PermId, name: &str) -> bool {
     card_name(g, m) == Some(name)
 }
 
 /// p's live permanent with this name
-fn mine(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| live(g, m) && named(g, m, name))
-}
+use super::line_check::bf as mine;
 
 /// n damage to an opponent of p: one it kills first, else the biggest threat ("target player")
 fn ping_player(g: &mut Game, p: PlayerId, n: i32) -> Res {

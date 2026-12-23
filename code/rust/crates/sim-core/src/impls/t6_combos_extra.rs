@@ -21,13 +21,15 @@ use super::line_check::{self as check, Takes, TakesFn};
 use super::t6_combos_godo as gd;
 use super::t6_combos_godo::{Cost, affordable, bf, cost, in_hand, in_lib, nm, ok_ready};
 use super::t6_godo::welder_go;
+use crate::cards::Colors;
 use crate::engine::cast::{cast_card, castable};
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::pool::Kind;
 use crate::engine::zones::die;
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{Ctx, Game};
+use crate::tag::Tag;
 
 const ORACLE: &str = "Thassa's Oracle";
 const CONSULT: &str = "Demonic Consultation";
@@ -50,9 +52,7 @@ fn no() -> Ready {
     (false, vec![], vec![])
 }
 
-fn live(g: &Game, m: PermId) -> bool {
-    g.perm(m).on_bf && !g.perm(m).phased
-}
+use super::line_check::live;
 
 fn cname(g: &Game, c: CardId) -> &str {
     &g.db.get(c).name
@@ -172,9 +172,17 @@ fn cast_exiler(g: &mut Game, p: PlayerId) -> Res<bool> {
     Ok(true)
 }
 
+fn oracle_first(g: &mut Game, p: PlayerId) -> Res<bool> {
+    if check::instant_speed_ok(g, p) { cast_oracle(g, p) } else { cast_exiler(g, p) }
+}
+
+fn oracle_second(g: &mut Game, p: PlayerId) -> Res<bool> {
+    if bf(g, p, ORACLE).is_some() { cast_exiler(g, p) } else { cast_oracle(g, p) }
+}
+
 pub const ORACLE_STEPS: [Step; 3] = [
-    step("cast Thassa's Oracle", StepKind::Spell, cast_oracle),
-    step("Demonic Consultation / Tainted Pact in response exiles the library", StepKind::Spell, cast_exiler),
+    step("cast the first spell of the Oracle line", StepKind::Spell, oracle_first),
+    step("cast the second spell of the Oracle line", StepKind::Spell, oracle_second),
     trig("Thassa's Oracle's trigger: X is at least the library size", StepKind::Trigger, oracle_src, done),
 ];
 
@@ -213,14 +221,17 @@ fn finale_takes(g: &Game, p: PlayerId) -> Takes {
         .copied()
         .filter(|&m| {
             let x = g.perm(m);
-            live(g, m) && g.is_creature(m) && !x.sick && !x.tapped && !x.noatk && !crate::dsl::has_kw(g, m, "defender")
+            live(g, m) && g.is_creature(m) && !x.tapped && !x.noatk && !crate::dsl::has_kw(g, m, "defender")
         })
         .count();
     let mut takes = check::attacked(g, p, true);
     takes
         .who
         .retain(|&q| !g.player(q).perms.iter().copied().any(|m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped));
-    takes.who.truncate(attackers);
+    let fetched = usize::from(
+        check::search_ok(g, p) && g.player(p).library.iter().chain(&g.player(p).gy).any(|&c| g.db.get(c).creature),
+    );
+    takes.who.truncate(attackers + fetched);
     takes
 }
 
@@ -376,8 +387,61 @@ fn ready_breach_oracle(g: &Game, p: PlayerId) -> Ready {
     breach_ready(g, p, true)
 }
 
+/// the Brain Freeze copies that empty the library of everyone the table loop can take out (a copy mills three)
+fn copies_needed(g: &Game, p: PlayerId) -> usize {
+    check::milled(g, p).who.iter().map(|&q| g.player(q).library.len().div_ceil(3)).sum()
+}
+
+/// spells cast this turn, by anyone: the next Brain Freeze is copied once for each
+fn storm(g: &Game) -> usize {
+    g.players.iter().map(|q| crate::engine::cast::casts_this_turn(g, q.id).max(0) as usize).sum()
+}
+
+/// can `fuel` cards to exile pay for enough rounds to make `copies` copies? Each round escapes Lion's Eye Diamond and
+/// Brain Freeze (three cards each) and makes a copy for each spell cast so far, the two of the round included
+fn freezes_table(mut fuel: usize, mut storm: usize, mut copies: usize) -> bool {
+    for _ in 0..12 {
+        if copies == 0 || fuel < 6 {
+            break;
+        }
+        fuel -= 6;
+        storm += 2;
+        copies = copies.saturating_sub(storm);
+    }
+    copies == 0
+}
+
+/// Whether the finite graveyard funds every escape of the table line: the real cast and mill sequence in numbers, without
+/// copying the game or touching its random stream. A line that leaves an opponent in the game must also leave p a library
+/// to draw from.
+fn table_fueled(g: &Game, p: PlayerId) -> bool {
+    let Some(mut fuel) = fuel(g, p).checked_sub(3) else { return false }; // the first Brain Freeze
+    let mut lib = g.player(p).library.iter().rev();
+    let mut left = g.player(p).library.len();
+    let mut storm = storm(g) + usize::from(bf(g, p, BREACH).is_none()) + usize::from(bf(g, p, LED).is_none()) + 1;
+    let copies = copies_needed(g, p);
+    let mut mill = |storm: usize, fuel: &mut usize| {
+        let n = left.min(3 * storm);
+        *fuel += lib.by_ref().take(n).filter(|&&c| !LINE.contains(&cname(g, c))).count();
+        left -= n;
+        left
+    };
+    let mut after = mill(storm, &mut fuel);
+    for _ in 0..10 {
+        if freezes_table(fuel, storm, copies) || after == 0 || fuel < 6 {
+            break;
+        }
+        fuel -= 6;
+        storm += 2;
+        after = mill(storm, &mut fuel);
+    }
+    freezes_table(fuel, storm, copies) && (after > 0 || check::milled(g, p).full(g, p))
+}
+
 fn ready_breach_table(g: &Game, p: PlayerId) -> Ready {
-    breach_ready(g, p, false)
+    // (the arithmetic only for a line that is otherwise ready)
+    let ready = breach_ready(g, p, false);
+    if ready.0 && table_fueled(g, p) { ready } else { no() }
 }
 
 /// escape a card of this name from the graveyard with Underworld Breach: exile three other cards (the line's own
@@ -444,27 +508,29 @@ fn first_freeze(g: &mut Game, p: PlayerId) -> Res<bool> {
     brain_freeze_at(g, p, vec![p; 200])
 }
 
-/// repeat LED, Brain Freeze at yourself until the library is empty (Oracle line) or the graveyard holds fuel for the
-/// table (Brain Freeze line)
-fn self_loop(g: &mut Game, p: PlayerId, to_empty: bool) -> Res<bool> {
+/// repeat LED, Brain Freeze at yourself until `done`
+fn self_loop(g: &mut Game, p: PlayerId, done: impl Fn(&Game) -> bool) -> Res<bool> {
     for _ in 0..10 {
-        let done = if to_empty { g.player(p).library.is_empty() } else { g.player(p).gy.len() >= 30 };
-        if done {
+        if done(g) {
             return Ok(true);
         }
         if !led_round(g, p)? || !brain_freeze_at(g, p, vec![p; 200])? {
             return Ok(false);
         }
     }
-    Ok(if to_empty { g.player(p).library.is_empty() } else { g.player(p).gy.len() >= 30 })
+    Ok(done(g))
 }
 
+/// until the library is empty (Oracle line)
 fn self_loop_empty(g: &mut Game, p: PlayerId) -> Res<bool> {
-    self_loop(g, p, true)
+    self_loop(g, p, |g| g.player(p).library.is_empty())
 }
 
+/// until the graveyard holds the fuel for the table (Brain Freeze line)
 fn self_loop_fuel(g: &mut Game, p: PlayerId) -> Res<bool> {
-    self_loop(g, p, false)
+    let fed = |g: &Game| freezes_table(fuel(g, p), storm(g), copies_needed(g, p));
+    self_loop(g, p, |g| fed(g) || g.player(p).library.is_empty())?;
+    Ok(fed(g))
 }
 
 /// escape Oracle on the empty library: its enter effect wins (a trigger the table can still answer)
@@ -501,7 +567,7 @@ pub fn human_loop_ready(g: &Game, p: PlayerId) -> bool {
 /// Oracle. True if the Oracle's trigger won the game.
 pub fn human_loop(g: &mut Game, p: PlayerId) -> Res<bool> {
     crate::glog!(g, "  {} loops Underworld Breach + Lion's Eye Diamond + Brain Freeze", g.player(p).name);
-    let r = first_freeze(g, p)? && self_loop(g, p, true)? && escape_oracle(g, p)?;
+    let r = first_freeze(g, p)? && self_loop_empty(g, p)? && escape_oracle(g, p)?;
     if !g.over {
         let n = g.player(p).library.len();
         crate::glog!(
@@ -513,26 +579,28 @@ pub fn human_loop(g: &mut Game, p: PlayerId) -> Res<bool> {
     Ok(r && g.over)
 }
 
-/// Brain Freeze on the table, round after round, until every opponent's library is empty
+/// Brain Freeze on the table, round after round, until the library of everyone it can take out is empty
 fn table_loop(g: &mut Game, p: PlayerId) -> Res<bool> {
+    let libs = |g: &Game| -> Vec<(PlayerId, usize)> {
+        check::milled(g, p).who.into_iter().map(|q| (q, g.player(q).library.len())).filter(|x| x.1 > 0).collect()
+    };
     for _ in 0..12 {
-        let libs: Vec<(PlayerId, usize)> =
-            g.opps(p).filter(|&q| g.player(q).alive).map(|q| (q, g.player(q).library.len())).collect();
-        if libs.iter().all(|x| x.1 == 0) {
+        let left = libs(g);
+        if left.is_empty() {
             return Ok(true);
         }
         if !led_round(g, p)? {
             return Ok(false);
         }
         let mut whom = vec![];
-        for (q, n) in libs {
+        for (q, n) in left {
             whom.extend(std::iter::repeat_n(q, n.div_ceil(3)));
         }
         if !brain_freeze_at(g, p, whom)? {
             return Ok(false);
         }
     }
-    Ok(g.opps(p).all(|q| g.player(q).library.is_empty()))
+    Ok(libs(g).is_empty())
 }
 
 /// the opponents' libraries are empty: they lose at their next draw
@@ -605,7 +673,22 @@ fn ad_ready(g: &Game, p: PlayerId) -> Ready {
 
 /// whom the lines it digs for could take out
 fn ad_takes(g: &Game, p: PlayerId) -> Takes {
-    check::outright(g, p).and(check::milled(g, p))
+    if in_hand_or_lib(g, p, ORACLE)
+        && (in_hand_or_lib(g, p, CONSULT) || in_hand_or_lib(g, p, PACT))
+        && check::enters_work(g, p, true)
+    {
+        return check::outright(g, p);
+    }
+    if in_hand_or_lib(g, p, BREACH)
+        && in_hand_or_lib(g, p, LED)
+        && in_hand_or_lib(g, p, BRAIN_FREEZE)
+        && check::graveyard_works(g, p)
+        && check::enters_work(g, p, true)
+        && in_hand_or_lib(g, p, ORACLE)
+    {
+        return check::outright(g, p);
+    }
+    Takes::none()
 }
 
 /// the least chance Ad Nauseam must have of finding the line for it to be called ready
@@ -691,14 +774,36 @@ fn loop_pair(a: &str, b: &str) -> bool {
             || (LOOP_A.contains(&b) && LOOP_B.contains(&a)))
 }
 
+/// the colours a rock of the loop makes (empty: colourless). Kinnan adds mana of the same kind
+fn rock_colours(g: &Game, c: CardId) -> Colors {
+    let cols = g.db.get(c).tags.str(Tag::Rock).and_then(|r| r.split(':').nth(1)).unwrap_or("");
+    match cname(g, c) {
+        "Mox Amber" => Colors::from_letters("GU"), // the legend here is Kinnan
+        _ if cols.contains('A') => Colors::from_letters("WUBRG"),
+        _ => Colors::from_letters(cols),
+    }
+}
+
+/// the loop's cast of rock `c`, paid with the mana of the other rock, gets through (Chalice of the Void by its mana
+/// value, Void Mirror unless that mana is coloured, a Vexing Bauble for a free one)
+fn loop_cast(g: &Game, p: PlayerId, c: CardId, other: CardId) -> bool {
+    let (generic, pips) = cost_of(g, p, c);
+    let spent = generic + pips.chars().count() as u32;
+    let coloured = spent > 0 && rock_colours(g, other) != Colors::NONE;
+    !crate::engine::hooks::would_be_cast_countered(g, p, c, spent, coloured)
+}
+
 /// (the rock on the battlefield, the rock in hand that is cast and bounces it)
 fn rock_pair(g: &Game, p: PlayerId) -> Option<(PermId, CardId)> {
     for &m in &g.player(p).perms {
-        if !live(g, m) {
-            continue;
-        }
+        let Some(out) = g.perm(m).cd.filter(|_| check::mana_works(g, p, m)) else { continue };
         for &c in &g.player(p).hand {
-            if loop_pair(nm(g, m), cname(g, c)) && castable(g, p, c, "hand") {
+            if loop_pair(nm(g, m), cname(g, c))
+                && castable(g, p, c, "hand")
+                && check::mana_works_once_out(g, p, c)
+                && loop_cast(g, p, c, out)
+                && loop_cast(g, p, out, c)
+            {
                 return Some((m, c));
             }
         }
@@ -706,17 +811,27 @@ fn rock_pair(g: &Game, p: PlayerId) -> Option<(PermId, CardId)> {
     None
 }
 
-/// unbounded mana from the rocks, given a way to win in p's cards: Walking Ballista, or Thrasios to draw into Finale of
-/// Devastation (Kinnan's ability puts them onto the battlefield)
+/// unbounded mana from the rocks: whom Walking Ballista takes out (`combos::mana_sink`, Thrasios drawing the deck to it),
+/// and whom Thrasios drawing into Finale of Devastation attacks. A Ballista Kinnan's own ability finds has no counters,
+/// but with {G} and {U} without limit the ability finds Thrasios, who is no Human.
 fn horror_takes(g: &Game, p: PlayerId) -> Takes {
-    let pl = g.player(p);
-    let owns =
-        |n: &str| bf(g, p, n).is_some() || in_hand_or_lib(g, p, n) || pl.cmds_in_zone().any(|c| cname(g, c) == n);
-    if owns("Walking Ballista") || owns(THRASIOS) && owns("Finale of Devastation") {
-        check::drained(g, p, true)
-    } else {
-        Takes::none()
+    let Some((m, c)) = rock_pair(g, p) else { return Takes::none() };
+    let unlimited = g.perm(m).cd.map_or(Colors::NONE, |out| rock_colours(g, out)).union(rock_colours(g, c));
+    let out = bf(g, p, THRASIOS);
+    let found = out.is_none()
+        && unlimited.has('G')
+        && unlimited.has('U')
+        && bf(g, p, KINNAN).is_some_and(|k| check::works(g, p, k))
+        && in_lib(g, p, THRASIOS)
+        && !stopped_once_out(g, p, THRASIOS, true);
+    let supply = combos::Supply { unlimited, thrasios: true, thrasios_coming: found, ..Default::default() };
+    let takes = combos::mana_sink(g, p, &supply, &[]);
+    let thrasios = found || out.is_some_and(|t| check::works(g, p, t));
+    let green = unlimited.has('G') || can_pay(g, p, 0, "GG", false);
+    if takes.full(g, p) || !thrasios || !green || !combos::draws_freely(g, p) || !finale_castable(g, p) {
+        return takes;
     }
+    takes.and(finale_takes(g, p))
 }
 
 fn ready_horror(g: &Game, p: PlayerId) -> Ready {
@@ -834,11 +949,11 @@ const WELDER_STEPS: [Step; 7] = [
 /// Godo is on the battlefield with Hammer of Nazahn, Helm still in the library (his first trigger was answered): a copy
 /// of Godo has an enter trigger of its own that fetches Helm
 fn rebuild_base(g: &Game, p: PlayerId) -> bool {
-    gd::godo_fetches(g, p)
-        && bf(g, p, gd::GODO).is_some()
+    bf(g, p, gd::GODO).is_some()
         && bf(g, p, gd::HAMMER).is_some()
         && bf(g, p, gd::HELM).is_none()
         && in_lib(g, p, gd::HELM)
+        && gd::godo_fetches(g, p)
 }
 
 fn ready_rebuild_mirror(g: &Game, p: PlayerId) -> Ready {

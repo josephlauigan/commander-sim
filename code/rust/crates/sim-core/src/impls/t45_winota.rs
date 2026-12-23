@@ -90,7 +90,7 @@ fn owner(g: &Game, src: PermId) -> PlayerId {
 }
 
 fn live(g: &Game, m: PermId) -> bool {
-    g.perm(m).on_bf && !g.perm(m).phased
+    super::line_check::live(g, m)
 }
 
 fn pname(g: &Game, p: PlayerId) -> Sym {
@@ -698,10 +698,13 @@ pub fn evasion_blocked(g: &Game, b: PermId, _a: PermId) -> bool {
 /// another combat: infinite combats. Ready before combat on p's turn with both on the battlefield.
 fn rionya_ready(g: &Game, p: PlayerId) -> Ready {
     let no = || (false, vec![], vec![]);
-    if g.active != Some(p) || g.step != Step::Main1 || g.player(p).combat_no > 0 || rionya_takes(g, p).is_empty() {
+    if g.active != Some(p) || g.step != Step::Main1 || g.player(p).combat_no > 0 {
         return no();
     }
     let Some(r) = on_bf(g, p, RIONYA) else { return no() };
+    if rionya_takes(g, p).is_empty() {
+        return no();
+    }
     let cel = g
         .player(p)
         .perms

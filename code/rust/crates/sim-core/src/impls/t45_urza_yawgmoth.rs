@@ -100,9 +100,7 @@ fn owner(g: &Game, m: PermId) -> PlayerId {
     g.perm(m).owner
 }
 
-fn live(g: &Game, m: PermId) -> bool {
-    g.perm(m).on_bf && !g.perm(m).phased
-}
+use super::line_check::live;
 
 fn named(g: &Game, m: PermId, name: &str) -> bool {
     g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == name)
@@ -121,9 +119,7 @@ fn all_named(g: &Game, p: PlayerId, name: &str) -> Vec<PermId> {
     g.player(p).perms.iter().copied().filter(|&m| live(g, m) && named(g, m, name)).collect()
 }
 
-fn on_bf(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| live(g, m) && named(g, m, name))
-}
+use super::line_check::bf as on_bf;
 
 fn in_hand(g: &Game, p: PlayerId, name: &str) -> Option<CardId> {
     g.player(p).hand.iter().copied().find(|&c| cname(g, c) == name)

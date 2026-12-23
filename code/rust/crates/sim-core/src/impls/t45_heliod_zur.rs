@@ -911,6 +911,10 @@ pub fn prodigy_extra(g: &Game, src: PermId) -> usize {
 /// Heliod gives Triskelion lifelink ({1}{W}); each counter it removes pings for 1, the life gained puts a counter
 /// back (Heliod): unlimited damage
 fn heliod_triskelion(g: &Game, p: PlayerId) -> crate::impls::combos::Ready {
+    let on = |n: &str| named(g, p, n).into_iter().next();
+    let Some(h) = on("Heliod, Sun-Crowned").filter(|&h| check::works(g, p, h)) else {
+        return (false, vec![], vec![]);
+    };
     if repl::solemnity(g) {
         return (false, vec![], vec![]); // no counters: no loop
     }
@@ -918,10 +922,6 @@ fn heliod_triskelion(g: &Game, p: PlayerId) -> crate::impls::combos::Ready {
     if !check::can_gain(g, p) || trisk_takes(g, p).is_empty() {
         return (false, vec![], vec![]);
     }
-    let on = |n: &str| named(g, p, n).into_iter().next();
-    let Some(h) = on("Heliod, Sun-Crowned").filter(|&h| check::works(g, p, h)) else {
-        return (false, vec![], vec![]);
-    };
     if let Some(t) = named(g, p, "Triskelion").into_iter().find(|&m| g.perm(m).plus > 0) {
         return if check::works(g, p, t) { (true, vec![h, t], vec![]) } else { (false, vec![], vec![]) };
     }

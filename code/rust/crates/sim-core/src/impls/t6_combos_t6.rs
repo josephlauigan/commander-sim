@@ -65,9 +65,7 @@ const MASTERMIND: &str = "Faerie Mastermind";
 const GSZ: &str = "Green Sun's Zenith";
 
 // ------------------------------------------------------------------ helpers
-fn live(g: &Game, m: PermId) -> bool {
-    g.perm(m).on_bf && !g.perm(m).phased
-}
+use super::line_check::live;
 
 fn nm(g: &Game, m: PermId) -> &str {
     &g.perm(m).name
@@ -77,9 +75,7 @@ fn cname(g: &Game, c: CardId) -> &str {
     &g.db.get(c).name
 }
 
-fn bf(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| live(g, m) && nm(g, m) == name)
-}
+use super::line_check::bf;
 
 fn bf_any(g: &Game, p: PlayerId, names: &[&str]) -> Option<PermId> {
     names.iter().find_map(|n| bf(g, p, n))

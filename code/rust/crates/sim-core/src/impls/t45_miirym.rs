@@ -61,7 +61,12 @@ fn cname(g: &Game, c: CardId) -> &str {
 
 /// p's live permanents named `name`
 fn named(g: &Game, p: PlayerId, name: &str) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| live(g, m) && card_name(g, m) == Some(name)).collect()
+    g.player(p)
+        .perms
+        .iter()
+        .copied()
+        .filter(|&m| live(g, m) && !g.perm(m).neutered && card_name(g, m) == Some(name))
+        .collect()
 }
 
 /// is permanent m a Dragon creature

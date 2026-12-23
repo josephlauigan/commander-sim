@@ -112,7 +112,7 @@ fn is_named(g: &Game, m: PermId, name: &str) -> bool {
 
 /// p's live permanent of this name
 fn mine(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| live(g, m) && is_named(g, m, name))
+    g.player(p).perms.iter().copied().find(|&m| check::live(g, m) && g.perm(m).owner == p && is_named(g, m, name))
 }
 
 fn held(g: &Game, p: PlayerId, name: &str) -> Option<CardId> {
@@ -1019,7 +1019,13 @@ fn agent_piece(g: &Game, p: PlayerId) -> Option<(Vec<PermId>, Vec<CardId>)> {
 fn deadeye_ready(g: &Game, p: PlayerId) -> Ready {
     let (Some(d), Some(n)) = (mine(g, p, DRAKE), mine(g, p, DEADEYE)) else { return not_ready() };
     // the blink is the pair's ability, the untap and the theft enters triggers
-    if !check::works(g, p, d) || crate::impls::cc_brago::steal_takes(g, p).is_empty() {
+    // (Drake untaps the lands, which must make more than the {1}{U} of the blink for the Agent's blinks: three lands, or
+    // fewer that make three)
+    let lands_make = || {
+        let units = crate::engine::mana::mana_units(g, p, false);
+        units.iter().filter(|u| matches!(u.src, crate::engine::mana::Source::Land(_))).map(|u| u.amt).sum::<u32>()
+    };
+    if !check::works(g, p, d) || !check::enters_work(g, p, true) || g.player(p).lands.len() < 3 && lands_make() < 3 {
         return not_ready();
     }
     let Some((mut keys, casts)) = agent_piece(g, p) else { return not_ready() };
@@ -1036,10 +1042,10 @@ pub static COMBOS: [Combo; 2] = [
         groups: &[&[DRAKE], &[DEADEYE], &[AGENT]],
         ready: deadeye_ready,
         mana: (1, "U"),
-        finish: None,
+        finish: Some(crate::impls::cc_brago::steal_finish),
         xcost: &[],
         steps: &[],
-        takes: Some(crate::impls::cc_brago::steal_takes),
+        takes: None,
     },
     Combo {
         name: "Peregrine Drake + Archaeomancer + Ghostly Flicker (+ Agent of Treachery)",
@@ -1047,10 +1053,10 @@ pub static COMBOS: [Combo; 2] = [
         // --- casual combos (brago): Agent of Treachery cast with the loop's mana (or dug for), four lands, three windows
         ready: crate::impls::cc_brago::flicker_ready,
         mana: (0, ""),
-        finish: None,
+        finish: Some(crate::impls::cc_brago::steal_finish),
         xcost: &[],
         steps: crate::impls::cc_brago::FLICKER_STEPS,
-        takes: Some(crate::impls::cc_brago::steal_takes),
+        takes: None,
     },
 ];
 

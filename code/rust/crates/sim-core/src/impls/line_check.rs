@@ -44,35 +44,55 @@ pub(crate) fn graveyard_works(g: &Game, p: PlayerId) -> bool {
     !repl::no_graveyard(g, p)
 }
 
+/// A permanent still on the battlefield with its abilities. `owner` is the current controller in this engine.
+pub(crate) fn live(g: &Game, m: PermId) -> bool {
+    let x = g.perm(m);
+    x.on_bf && !x.phased && !x.neutered
+}
+
+/// A working piece controlled by p, read through the same predicate as mana and payoffs.
+pub(crate) fn bf(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
+    g.player(p).perms.iter().copied().find(|&m| live(g, m) && g.perm(m).owner == p && g.perm(m).name == name)
+}
+
 // ------------------------------------------------------------------ d
 /// d: the activated abilities of m (that are not mana abilities) can be used
 pub(crate) fn works(g: &Game, p: PlayerId, m: PermId) -> bool {
     let x = g.perm(m);
-    !x.phased && !x.neutered && !crate::cardcode::ability_locked(g, m, p) && !stopped(g, x.name)
+    live(g, m) && x.owner == p && !crate::cardcode::ability_locked(g, m, p) && !stopped(g, x.name)
 }
 
-/// d: the mana abilities of m can be used (a Pithing Needle and a Disruptor Flute leave them; Collector Ouphe, Karn,
-/// Cursed Totem and an Arrest do not)
+/// d: the mana abilities of m can be used (a Pithing Needle and a Disruptor Flute leave them; Phyrexian Revoker,
+/// Collector Ouphe, Karn, Cursed Totem and an Arrest do not)
 pub(crate) fn mana_works(g: &Game, p: PlayerId, m: PermId) -> bool {
     let x = g.perm(m);
-    if x.phased || (!g.auras.is_empty() && crate::cardcode::locked(g, m, "noact")) {
-        return false;
-    }
-    let artifact = crate::impls::t5::is_artifact(g, m);
-    let creature = g.is_creature(m);
-    !g.players.iter().filter(|q| q.alive).any(|q| {
-        q.perms.iter().any(|&y| {
-            let y = g.perm(y);
-            !y.phased
-                && !y.neutered
-                && y.cd.is_some_and(|c| match &*g.db.get(c).name {
-                    "Collector Ouphe" | "Null Rod" | "Stony Silence" => artifact,
-                    "Karn, the Great Creator" => artifact && q.id != p,
-                    "Cursed Totem" => creature,
-                    _ => false,
-                })
+    live(g, m)
+        && x.owner == p
+        && !(!g.auras.is_empty() && crate::cardcode::locked(g, m, "noact"))
+        && !mana_locked(g, p, x.name, crate::impls::t5::is_artifact(g, m), g.is_creature(m))
+}
+
+/// the same for a card still to be cast: its mana abilities will work once it is out
+pub(crate) fn mana_works_once_out(g: &Game, p: PlayerId, c: CardId) -> bool {
+    let d = g.db.get(c);
+    !mana_locked(g, p, &d.name, d.types.has(crate::cards::Types::ARTIFACT), d.creature)
+}
+
+fn mana_locked(g: &Game, p: PlayerId, name: &str, artifact: bool, creature: bool) -> bool {
+    crate::impls::rules::revoker_names(g, name)
+        || g.players.iter().filter(|q| q.alive).any(|q| {
+            q.perms.iter().any(|&y| {
+                let y = g.perm(y);
+                !y.phased
+                    && !y.neutered
+                    && y.cd.is_some_and(|c| match &*g.db.get(c).name {
+                        "Collector Ouphe" | "Null Rod" | "Stony Silence" => artifact,
+                        "Karn, the Great Creator" => artifact && q.id != p,
+                        "Cursed Totem" => creature,
+                        _ => false,
+                    })
+            })
         })
-    })
 }
 
 // ------------------------------------------------------------------ e
@@ -101,7 +121,7 @@ pub(crate) fn instant_speed_ok(g: &Game, p: PlayerId) -> bool {
 // ------------------------------------------------------------------ i
 /// i: p's search of their own library is their own (no Opposition Agent)
 pub(crate) fn search_ok(g: &Game, p: PlayerId) -> bool {
-    crate::engine::zones::agent_for(g, p).is_none()
+    crate::engine::zones::agent_for(g, p).is_none() && crate::engine::hooks::min_search_limit(g, p).is_none()
 }
 
 // ------------------------------------------------------------------ g
@@ -111,17 +131,18 @@ pub struct Takes {
     pub who: Vec<PlayerId>,
     /// by an alternate win or an emptied library, which a life total that can't change does not stop
     pub alt: bool,
+    pub alt_who: Vec<PlayerId>,
 }
 
 pub type TakesFn = fn(&Game, PlayerId) -> Takes;
 
 impl Takes {
     pub(crate) fn life(who: Vec<PlayerId>) -> Takes {
-        Takes { who, alt: false }
+        Takes { who, alt: false, alt_who: vec![] }
     }
 
     pub(crate) fn alt(who: Vec<PlayerId>) -> Takes {
-        Takes { who, alt: true }
+        Takes { alt_who: who.clone(), who, alt: true }
     }
 
     pub fn none() -> Takes {
@@ -141,6 +162,11 @@ impl Takes {
     pub(crate) fn and(mut self, other: Takes) -> Takes {
         if other.who.is_empty() {
             return self;
+        }
+        for &q in &other.alt_who {
+            if !self.alt_who.contains(&q) {
+                self.alt_who.push(q);
+            }
         }
         self.alt = if self.who.is_empty() { other.alt } else { self.alt && other.alt };
         for q in other.who {

@@ -94,9 +94,7 @@ fn owner(g: &Game, src: PermId) -> PlayerId {
     g.perm(src).owner
 }
 
-fn live(g: &Game, m: PermId) -> bool {
-    g.perm(m).on_bf && !g.perm(m).phased
-}
+use super::line_check::live;
 
 fn pname(g: &Game, p: PlayerId) -> Sym {
     g.player(p).name
@@ -111,9 +109,7 @@ fn named(g: &Game, m: PermId, name: &str) -> bool {
 }
 
 /// p's live permanent of this name
-fn mine(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| live(g, m) && named(g, m, name))
-}
+use super::line_check::bf as mine;
 
 fn held(g: &Game, p: PlayerId, name: &str) -> Option<CardId> {
     g.player(p).hand.iter().copied().find(|&c| cname(g, c) == name)
@@ -592,7 +588,10 @@ pub fn explore_vastlands(g: &mut Game, p: PlayerId) -> Res {
 // ================================================================== combos
 /// p's untapped creature mana (summoning sickness and Enduring Vitality's grant as the engine counts them)
 fn creature_units(g: &Game, p: PlayerId) -> Vec<Unit> {
-    mana_units(g, p, false).into_iter().filter(|w| matches!(w.src, Source::Perm(m) if g.is_creature(m))).collect()
+    mana_units(g, p, false)
+        .into_iter()
+        .filter(|w| matches!(w.src, Source::Perm(m) if g.is_creature(m) && check::mana_works(g, p, m)))
+        .collect()
 }
 
 /// p's creatures can pay this cost again and again (they untap each time, Intruder Alarm)
@@ -610,7 +609,7 @@ fn alarm_ready(g: &Game, p: PlayerId) -> Ready {
     if !creatures_pay(g, p, gn, &pips)
         || !check::recasts(g, p, b, "hand")
         || !check::enters_work(g, p, true)
-        || draw_takes(g, p).is_empty()
+        || alarm_takes(g, p).is_empty()
     {
         return (false, vec![], vec![]);
     }
@@ -623,9 +622,16 @@ fn alarm_ready(g: &Game, p: PlayerId) -> Ready {
     }
 }
 
-/// unbounded casts and draws: whoever can be made to lose
-fn draw_takes(g: &Game, p: PlayerId) -> Takes {
-    check::drained(g, p, true)
+/// the Alarm loop's finish: each round casts the bouncer again and untaps the creatures
+fn alarm_takes(g: &Game, p: PlayerId) -> Takes {
+    let Some(b) = [DRAKE, LION].iter().find_map(|n| held(g, p, n)) else { return Takes::none() };
+    let (gn, pips) = cost_of(g, p, b);
+    super::combos::draw_finish(g, p, Some((gn, &pips)))
+}
+
+/// the Curio loop's finish: free casts only
+fn curio_takes(g: &Game, p: PlayerId) -> Takes {
+    super::combos::draw_finish(g, p, None)
 }
 
 /// a creature card of mana value 3 or less (Aluren casts it free), not a commander
@@ -652,7 +658,7 @@ fn curio_ready(g: &Game, p: PlayerId) -> Ready {
     else {
         return (false, vec![], vec![]);
     };
-    if !on || !check::enters_work(g, p, true) || draw_takes(g, p).is_empty() {
+    if !on || !check::enters_work(g, p, true) || curio_takes(g, p).is_empty() {
         return (false, vec![], vec![]);
     }
     (true, vec![a, cu, ch], vec![c])
@@ -765,7 +771,7 @@ pub static COMBOS: [Combo; 5] = [
         finish: None,
         xcost: &[],
         steps: &[],
-        takes: Some(draw_takes),
+        takes: Some(alarm_takes),
     },
     Combo {
         name: "Aluren + Cloudstone Curio + Chulane + two cheap creatures",
@@ -775,7 +781,7 @@ pub static COMBOS: [Combo; 5] = [
         finish: None,
         xcost: &[],
         steps: &[],
-        takes: Some(draw_takes),
+        takes: Some(curio_takes),
     },
     Combo {
         name: "Freed from the Real / Pemmin's Aura + Bloom Tender",

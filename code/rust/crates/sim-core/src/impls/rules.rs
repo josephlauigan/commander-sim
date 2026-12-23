@@ -597,7 +597,7 @@ fn boros_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 const HAND_WRITTEN_MANA_ABILITIES: &[&str] = &["Bog Witch"];
 
 /// a Phyrexian Revoker on the battlefield names `name` (its text has no mana-ability exception, unlike Pithing Needle's)
-fn revoker_names(g: &Game, name: &str) -> bool {
+pub(crate) fn revoker_names(g: &Game, name: &str) -> bool {
     g.players.iter().any(|q| {
         q.perms.iter().any(|&m| {
             let x = g.perm(m);

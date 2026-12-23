@@ -205,7 +205,16 @@ pub fn win(g: &mut Game, p: PlayerId, how: &'static str, through_life: Option<bo
         return Ok(());
     }
     let all = g.opps(p).collect();
-    win_over(g, p, &crate::impls::line_check::Takes { who: all, alt: !through_life }, how)
+    win_over(
+        g,
+        p,
+        &if through_life {
+            crate::impls::line_check::Takes::life(all)
+        } else {
+            crate::impls::line_check::Takes::alt(all)
+        },
+        how,
+    )
 }
 
 fn cant_lose_now(g: &Game, q: PlayerId) -> bool {
@@ -220,7 +229,7 @@ pub fn win_over(g: &mut Game, p: PlayerId, takes: &crate::impls::line_check::Tak
             left.push(q);
             continue;
         }
-        if !takes.alt && crate::engine::zones::last_chance(g, q)? {
+        if !takes.alt && !takes.alt_who.contains(&q) && crate::engine::zones::loop_window(g, q)? {
             crate::glog!(g, "    {} survives: its life total can't change", g.player(q).name);
             left.push(q);
             continue;

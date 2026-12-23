@@ -466,8 +466,9 @@ fn salvagers_drain(g: &mut Game, src: Src) -> Res {
     let picked = if human(g, o) { crate::human::gaps_t2::pick_opponent(g, o, "Al Bhed Salvagers")? } else { None };
     if let Some(q) = picked.or_else(|| weakest_opp(g, o)).filter(|&q| g.player(q).alive) {
         lose_life(g, q, 1, Some(o), "drain", Some(false))?;
+        gain(g, o, 1)?;
     }
-    gain(g, o, 1)
+    Ok(())
 }
 
 /// another creature or artifact you control dies

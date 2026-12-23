@@ -1001,6 +1001,16 @@ pub fn last_chance(g: &mut Game, q: PlayerId) -> Res<bool> {
         || grace_last_chance(g, q)?) // --- card-models-3: Angel's Grace (can't lose this turn)
 }
 
+/// the window before a shortcut loop takes q out, or takes q's permanents: a person gets priority to answer it, the AI
+/// casts what saves it (`last_chance`). True: q's life total can't change now
+pub fn loop_window(g: &mut Game, q: PlayerId) -> Res<bool> {
+    if g.humans.get(q).is_some() {
+        crate::human::human::loop_priority(g, q)?;
+        return Ok(g.player(q).life_locked);
+    }
+    last_chance(g, q)
+}
+
 /// Angel's Grace in force for q this turn, or cast now (a Tier 6 seat holding it with {W} open): q can't lose
 fn grace_last_chance(g: &mut Game, q: PlayerId) -> Res<bool> {
     use crate::impls::t6_stax::grace_active;
@@ -1251,7 +1261,12 @@ fn hand_tag_death(g: &mut Game, q: PlayerId, p: PlayerId, m: PermId, creature: b
     // same time (`Game::batch_left`), and the dying creature itself ("this creature or another creature dies"), which
     // has already left by now (`leave` comes first), read as it last was: q's, with its abilities
     let seeing = |g: &Game, t: Tag| -> usize {
-        let on_bf = find(g, q, t).iter().filter(|&&a| a != m && !g.perm(a).neutered).count();
+        let on_bf = find(g, q, t)
+            .iter()
+            .filter(|&&a| {
+                a != m && !g.perm(a).neutered && !g.batch_entered.iter().any(|&(b, x)| Some(b) == g.cur_batch && x == a)
+            })
+            .count();
         let itself = p == q && card_tag(g, m, t) && !g.perm(m).neutered;
         let together = g
             .batch_left
@@ -1345,7 +1360,7 @@ fn die_rest(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, creature: bool) ->
         || g.batch_left
             .iter()
             .any(|&(b, k)| Some(b) == g.cur_batch && k != m && g.perm(k).owner == p && card_tag(g, k, Tag::Mikaeus));
-    if mikaeus
+    if !x.neutered && mikaeus
         && d.creature
         && g.is_creature(m) // not a returned Enduring Tenacity / Vitality (an enchantment, `DataKey::NotCreature`)
         && !crate::engine::chars::is_human_creature(g, m)
@@ -1366,7 +1381,7 @@ fn die_rest(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, creature: bool) ->
     // (a commander with undying or persist may return this way too instead of going to the command zone, as under
     // Mikaeus: it comes back a commander)
     let (undying, persist) = (d.has_kw("undying"), d.has_kw("persist"));
-    if (undying || persist) && !repl::no_graveyard(g, x.orig) && returns_left(g, cd) {
+    if !x.neutered && (undying || persist) && !repl::no_graveyard(g, x.orig) && returns_left(g, cd) {
         if undying && x.plus <= 0 && trigger_window(g, p, Some(m), "undying", None)? {
             // back with a +1/+1 counter
             let n = enter(g, x.orig, x.real_card(), Enter { undying: true, ..Enter::default() })?;
