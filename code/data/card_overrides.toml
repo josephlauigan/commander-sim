@@ -9016,7 +9016,7 @@ note = "same card as Shatterskull Smashing (t6_lands.rs)"
 
 ["Talon Gates of Madara"]
 status = "Full"
-note = "enter trigger phases out the best opposing creature (back at its controller's next untap); {T}: {C}; {1},{T}: any colour (when another land pays the {1}); {4}: put it onto the battlefield from hand (own turn with the land drop spent, or against a big attacker, phasing it out of the attack); t6_lands.rs"
+note = "enter trigger phases out up to one creature, back at its controller's next untap (a person chooses any creature or none; the AI the best opposing one worth 3 or more); {T}: {C}; {1},{T}: any colour (when another land pays the {1}); {4}: put it onto the battlefield from hand (own turn with the land drop spent, or against a big attacker, phasing it out of the attack); t6_lands.rs"
 ["Godo, Bandit Warlord"]
 dsl = []
 status = "Full"
@@ -9145,7 +9145,7 @@ note = "flying 2/2; Venom Blast: artifact and creature permanents and tokens tha
 
 ["Ertai Resurrected"]
 status = "Full"
-note = "flash 3/2. When it enters: counter a spell, activated or triggered ability (its controller draws), or destroy another creature or planeswalker (its controller draws), or neither; a person chooses mode and target. The AI casts it in response to a spell (ctr=any) or an ability of importance 6+, else destroys the opponents' best creature or planeswalker when worth 3+ (t6_legends2.rs). In practice mode it can be cast only when a spell is there to counter (human/legal.rs)"
+note = "flash 3/2. When it enters: counter a spell, activated or triggered ability (its controller draws), or destroy another creature or planeswalker (its controller draws), or neither; a person chooses mode and target. The AI casts it in response to a spell (ctr=any) or an ability of importance 6+, else destroys the opponents' best creature or planeswalker when worth 3+ (t6_legends2.rs)."
 
 ["Legolas's Quick Reflexes"]
 dsl = []
@@ -9299,8 +9299,8 @@ status = "Full"
 note = "enters: gain control of target creature until end of turn, untapped and hasty (a person chooses any creature, their own too; the AI the best opposing one worth 3+, not a commander; the Villain type has no effect); taps for one mana of any colour (rock tag)"
 
 ["Derevi, Empyrial Tactician"]
-status = "Partial"
-note = "enters and whenever a creature you control deals combat damage to a player: tap or untap target permanent (a person chooses the target and which; the AI untaps its best tapped mana source, else taps the best opposing blocker on its turn); missing: {1}{G}{W}{U} put-from-command-zone ability (t6_legends1.rs)"
+status = "Full"
+note = "enters and whenever a creature you control deals combat damage to a player: tap or untap target permanent (a person chooses the target and which; the AI untaps its best tapped mana source, else taps the best opposing blocker on its turn); {1}{G}{W}{U} puts it from the command zone onto the battlefield, an ability on the stack with no commander tax (a person at any time they have priority; the AI once the tax is 2 or more) (t6_legends1.rs)"
 
 ["Selvala, Heart of the Wilds"]
 add_tags = ["dork=A"]

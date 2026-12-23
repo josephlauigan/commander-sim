@@ -2152,7 +2152,7 @@ fn adventure_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !crate::engine::cast::cast_unstacked(g, p, c)? {
         let pl = g.player_mut(p);
         pl.hand.retain(|&x| x != c);
-        pl.gy.push(c);
+        crate::engine::zones::put_in_gy(g, p, c);
         return Ok(true);
     }
     apply_removal(g, Some(p), t, kind, None)?;

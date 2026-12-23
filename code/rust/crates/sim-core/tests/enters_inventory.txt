@@ -489,6 +489,7 @@ Vibrance | Etb | T
 Void Winnower | Etb | S
 Volatile Stormdrake | Etb | T
 Walking Ballista | Etb | S
+Wan Shi Tong, Librarian | Etb | T
 Weftstalker Ardent | Etb | T
 Weftstalker Ardent | TokenCreated | T
 Welcoming Vampire | Etb | T

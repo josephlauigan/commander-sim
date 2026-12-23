@@ -34719,10 +34719,7 @@
    "identity": "GUW",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "When ~ enters and whenever a creature you control deals combat damage to a player, you may tap or untap target permanent.",
-    "{1}{G}{W}{U}: Put ~ onto the battlefield from the command zone."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 3,
     "land": false,

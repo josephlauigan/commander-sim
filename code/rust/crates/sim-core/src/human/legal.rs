@@ -204,7 +204,7 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
     if d.land {
         return Some(format!("{name} is a land: play it as your land drop instead."));
     }
-    if d.tag(Tag::Ctr) {
+    if d.tag(Tag::Ctr) && !d.creature {
         return Some(format!("{name} counters a spell: cast it when a spell you can counter is cast."));
     }
     if engine::values::silenced(g, p) {

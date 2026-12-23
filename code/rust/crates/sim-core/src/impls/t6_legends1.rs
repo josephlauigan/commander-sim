@@ -7,9 +7,9 @@ use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::mana::{Shape, Source, Unit, can_pay, pay};
 use crate::engine::pool::Restr;
 use crate::engine::repl;
-use crate::engine::stack::{may_window_ask, target_window, trigger_window};
+use crate::engine::stack::{ability_run, may_window_ask, target_window, trigger_window};
 use crate::engine::values::{epow, pval, untargetable};
-use crate::engine::zones::{die, draw, max_by};
+use crate::engine::zones::{Enter, die, draw, enter, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -26,6 +26,66 @@ fn live(g: &Game, m: PermId) -> bool {
 }
 
 // ================================================================== Derevi, Empyrial Tactician
+const DEREVI: &str = "Derevi, Empyrial Tactician";
+
+/// "{1}{G}{W}{U}: Put Derevi onto the battlefield from the command zone": an activated ability, not a cast (no commander
+/// tax, no counterspell for a spell, any time p has priority)
+fn derevi_ability_ok(g: &Game, p: PlayerId, c: CardId) -> bool {
+    &*g.db.get(c).name == DEREVI && g.player(p).cmd_zone_of(c) && !crate::impls::t6_stax::needle_stops(g, DEREVI)
+}
+
+/// the ability, its cost paid: it goes on the stack, and Derevi enters if it is still in the command zone
+fn derevi_enter(g: &mut Game, p: PlayerId, c: CardId) -> Res {
+    crate::glog!(g, "  {} activates {DEREVI} from the command zone", g.player(p).name);
+    ability_run(g, p, None, Some(c), "put it onto the battlefield", Some(5.0), None, |g| {
+        if g.player(p).cmd_zone_of(c) {
+            g.player_mut(p).set_cmd_zone(c, false);
+            enter(g, p, c, Enter::default())?;
+        }
+        Ok(())
+    })?;
+    Ok(())
+}
+
+/// a person's "cast" of their commander: Derevi's ability is the other way. None: not Derevi's ability, cast as usual
+pub fn derevi_person(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<Option<String>>> {
+    if !derevi_ability_ok(g, p, c) || crate::human::mana::cost_problem(g, p, 1, "GWU").is_some() {
+        return Ok(None);
+    }
+    if crate::human::legal::check_cast(g, p, c, "cmd").is_none() {
+        let ways = ["cast Derevi".to_string(), "{1}{G}{W}{U}: put it onto the battlefield".to_string()];
+        let prompt = "Derevi, Empyrial Tactician: which?";
+        match crate::human::choices::choose(g, p, "choose", prompt, &ways, Some("cancel"), None)? {
+            Some(0) => return Ok(None),
+            Some(_) => {}
+            None => return Ok(Some(None)),
+        }
+    }
+    crate::human::mana::pay_from_pool(g, p, 1, "GWU");
+    derevi_enter(g, p, c)?;
+    Ok(Some(None))
+}
+
+/// the AI uses the ability once the commander tax makes casting Derevi dearer than it
+pub fn derevi_options(g: &Game, p: PlayerId) -> Vec<Opt> {
+    let c = g.player(p).cmds_in_zone().find(|&c| derevi_ability_ok(g, p, c));
+    let Some(c) = c.filter(|&c| g.player(p).tax_of(c) >= 2 && can_pay(g, p, 1, "GWU", false)) else {
+        return vec![];
+    };
+    let act = Some(Action::Plan { f: derevi_go, arg: c.0 as i64 });
+    vec![Opt { utility: 3.0, label: "Derevi from the command zone ({1}{G}{W}{U})".into(), act }]
+}
+
+fn derevi_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+    let c = CardId(arg as u16);
+    if !derevi_ability_ok(g, p, c) || !can_pay(g, p, 1, "GWU", false) {
+        return Ok(false);
+    }
+    pay(g, p, 1, "GWU", false)?;
+    derevi_enter(g, p, c)?;
+    Ok(true)
+}
+
 /// what untapping the tapped permanent m is worth to p: the mana it makes (a rock, a dork, a land that taps for
 /// more than one), or half its power value for another creature
 fn untap_gain(g: &Game, p: PlayerId, m: PermId) -> f64 {

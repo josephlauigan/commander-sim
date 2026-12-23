@@ -708,7 +708,7 @@ fn insight_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pay_spell(g, p, c, gn + 1, "B", false)?;
     g.player_mut(p).spells_this_turn += 1;
     if !crate::engine::cast::cast_unstacked(g, p, c)? {
-        g.player_mut(p).gy.push(c);
+        crate::engine::zones::put_in_gy(g, p, c);
         return Ok(true);
     }
     let opps: Vec<PlayerId> = g.opps(p).collect();

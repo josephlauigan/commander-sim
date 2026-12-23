@@ -772,11 +772,10 @@ fn shang_chi_makes_two_coloured_mana_for_creature_abilities() {
 }
 
 #[test]
-#[ignore = "engine audit: sowing mycospawn fetched land runs its entry ability, open"]
 fn sowing_mycospawn_fetched_land_runs_its_entry_ability() {
     let mut g = game();
     library(&mut g, P, &["Talon Gates of Madara"]);
-    let t = token(&mut g, Q, 5);
+    let t = token(&mut g, Q, 12);
     resolve(&mut g, P, "Sowing Mycospawn");
     assert_eq!(g.player(P).lands.len(), 1);
     assert!(g.perm(t).phased, "Talon Gates must offer/resolve its entry trigger when fetched");
@@ -1277,7 +1276,6 @@ fn person_silas_chooses_the_artifact_from_the_graveyard() {
 }
 
 #[test]
-#[ignore = "engine audit: person talon gates chooses whether and which creature to phase, open"]
 fn person_talon_gates_chooses_whether_and_which_creature_to_phase() {
     let mut g = game();
     perm(&mut g, Q, "Llanowar Elves");

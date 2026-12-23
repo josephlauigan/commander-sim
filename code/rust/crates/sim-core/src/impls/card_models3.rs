@@ -176,7 +176,7 @@ fn zilortha_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     crate::glog!(g, "  {} casts {ZILORTHA} (transformed, free)", g.player(p).name);
     crate::engine::cast::clear_mana_record(g); // cast without paying
     if !crate::engine::cast::cast_unstacked(g, p, c)? {
-        g.player_mut(p).gy.push(c);
+        crate::engine::zones::put_in_gy(g, p, c);
         return Ok(());
     }
     let how = crate::engine::zones::Enter { was_cast: true, ..Default::default() };

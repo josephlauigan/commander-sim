@@ -542,10 +542,12 @@ pub fn jeskas_will(g: &mut Game, p: PlayerId) -> Res {
 }
 
 // --- t6 fast mana
-/// the cards in p's hand Chrome Mox would imprint (nonartifact, nonland, of p's colours); a Tier 6 AI never imprints
-/// a piece of the deck's own lines (Demonic Consultation, Underworld Breach)
+/// the cards in p's hand Chrome Mox would imprint (nonartifact, nonland): the AI's of its own colours, since another
+/// card gives it no mana; a person's any (a colourless one too). A Tier 6 AI never imprints a piece of the deck's own
+/// lines (Demonic Consultation, Underworld Breach)
 pub fn chrome_imprint_cands(g: &Game, p: PlayerId) -> Vec<CardId> {
-    let t6_ai = crate::impls::t6_plans::is_t6(g, p) && !crate::human::is_human(g, p);
+    let human = crate::human::is_human(g, p);
+    let t6_ai = !human && crate::impls::t6_plans::is_t6(g, p);
     let ident = g.player(p).ident;
     g.player(p)
         .hand
@@ -555,7 +557,7 @@ pub fn chrome_imprint_cands(g: &Game, p: PlayerId) -> Vec<CardId> {
             let d = g.db.get(c);
             !d.land
                 && !d.types.has(crate::cards::Types::ARTIFACT)
-                && d.colors.intersects(ident)
+                && (human || d.colors.intersects(ident))
                 && !(t6_ai && crate::impls::t6_pieces::is_line_piece(g, p, &d.name))
         })
         .collect()

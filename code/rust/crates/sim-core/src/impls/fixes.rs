@@ -693,15 +693,25 @@ fn crop_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 
 /// the additional cost: sacrifice land `l` (Crop Rotation)
 pub fn sacrifice_land_cost(g: &mut Game, p: PlayerId, l: PermId, by: &str) -> Res {
+    sacrifice_land(g, p, l, by)?;
+    // a person paid this as they cast it (`human::specs`): `crop_cost` must not take a second land
+    let st = g.turn_stamp();
+    g.player_mut(p).flag_turn.insert(intern("crop_paid"), st);
+    Ok(())
+}
+
+/// p sacrifices land `l` (for `by`): it goes to the graveyard, and both events are heard (Mayhem Devil)
+pub fn sacrifice_land(g: &mut Game, p: PlayerId, l: PermId, by: &str) -> Res {
     let cd = g.perm(l).real_card();
     crate::glog!(g, "  {} sacrifices {} for {by}", pname(g, p), g.db.get(cd).name);
     let went = crate::engine::turn::remove_land(g, p, l, Some(crate::engine::zones::Zone::Gy));
     if went && !g.hooks.is_empty() {
         crate::engine::hooks::fire_trigger_for_land(g, l, Event::LandGy, Call::Cards { p, cards: vec![cd] })?;
     }
-    // a person paid this as they cast it (`human::specs`): `crop_cost` must not take a second land
-    let st = g.turn_stamp();
-    g.player_mut(p).flag_turn.insert(intern("crop_paid"), st);
+    if !g.hooks.is_empty() {
+        let what = Call::Sacrifice { p, what: crate::hooks::Sacrificed::Card(cd) };
+        crate::engine::hooks::fire_trigger_for_land(g, l, Event::Sacrifice, what)?;
+    }
     Ok(())
 }
 

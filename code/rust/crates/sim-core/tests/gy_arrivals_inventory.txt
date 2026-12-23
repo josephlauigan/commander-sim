@@ -75,7 +75,6 @@ impls/rules2.rs | cleave_flash | 1 | ticket |
 impls/rules2.rs | emperor_flash | 1 | ticket | 
 impls/rules2.rs | evoke_solitude | 1 | ticket | 
 impls/rules2.rs | grist_plus | 1 | ticket | 
-impls/rules2.rs | hullbreaker_counter | 1 | ticket | 
 impls/rules2.rs | ragavan_go | 1 | ticket | 
 impls/rules2.rs | transmute | 1 | ticket | 
 impls/rules2.rs | valakut_end | 1 | ticket | 

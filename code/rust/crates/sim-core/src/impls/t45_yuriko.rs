@@ -697,7 +697,7 @@ pub fn specimen_response(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
     pl.cast_names.insert(c);
     pl.stat("spells_cast", 1);
     if !crate::engine::cast::cast_unstacked(g, q, c)? {
-        g.player_mut(q).gy.push(c);
+        crate::engine::zones::put_in_gy(g, q, c);
         g.stack_pushes += 1;
         return Ok(true);
     }

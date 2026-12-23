@@ -1028,7 +1028,7 @@ fn krasis(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if through {
         enter(g, p, c, Enter { was_cast: true, plus: x, ..Enter::default() })?;
     } else {
-        g.player_mut(p).gy.push(c);
+        crate::engine::zones::put_in_gy(g, p, c);
     }
     Ok(true)
 }
@@ -1362,9 +1362,9 @@ fn use_protector(g: &mut Game, p: PlayerId, i: usize, src: Option<PermId>, m: Op
                     let pl = g.player_mut(p);
                     pl.exile.take(c);
                     pl.rebound.retain(|&x| x != c);
-                    pl.gy.push(c);
+                    crate::engine::zones::put_in_gy(g, p, c);
                 } else if name == "Restoration Angel" {
-                    g.player_mut(p).gy.push(c);
+                    crate::engine::zones::put_in_gy(g, p, c);
                 }
                 return Ok(false);
             }

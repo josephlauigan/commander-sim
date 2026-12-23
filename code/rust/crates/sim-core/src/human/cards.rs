@@ -991,14 +991,14 @@ fn station() -> Vec<PermAbility> {
             let prompt = "Grinding Station: which player mills three cards?";
             let Some(k) = pick(g, p, "target", prompt, &labels)? else { return Ok(None) };
             let q = ps[k];
-            let arts: Vec<PermId> = g
-                .player(p)
+            let pl = g.player(p);
+            let arts: Vec<PermId> = pl
                 .perms
                 .iter()
+                .chain(&pl.lands) // (an artifact land is an artifact)
                 .copied()
                 .filter(|&x| !g.perm(x).phased && crate::impls::partials::of_type(g, x, crate::cards::Types::ARTIFACT))
                 .collect();
-            let pl = g.player(p);
             let kinds = [("Treasure", pl.treasures), ("Clue", pl.clues), ("Food", pl.foods), ("Blood", pl.bloods)];
             let tokens: Vec<&'static str> = kinds.iter().filter(|x| x.1 > 0).map(|x| x.0).collect();
             let mut labels: Vec<String> = arts.iter().map(|&x| legal::describe_target(g, p, Target::Perm(x))).collect();
@@ -1008,7 +1008,11 @@ fn station() -> Vec<PermAbility> {
             g.perm_mut(m).tapped = true;
             crate::glog!(g, "  {} activates Grinding Station", pname(g, p));
             if let Some(&x) = arts.get(k) {
-                crate::engine::zones::die(g, x, "sac")?;
+                if g.player(p).lands.contains(&x) {
+                    crate::impls::fixes::sacrifice_land(g, p, x, "Grinding Station")?;
+                } else {
+                    crate::engine::zones::die(g, x, "sac")?;
+                }
             } else {
                 sacrifice_token(g, p, tokens[k - arts.len()])?;
             }

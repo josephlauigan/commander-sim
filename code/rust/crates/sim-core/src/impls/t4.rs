@@ -24,7 +24,7 @@ use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::human::{choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::impls::common::{AURA, AuraSpec, WalkerAb, best_opp_creature, best_opp_nonland, walker};
+use crate::impls::common::{AURA, AuraSpec, WalkerAb, best_opp_creature, walker};
 use crate::satsum::SatSum;
 use crate::state::{Ctx, DataKey, Game, Val};
 use crate::sym::{Sym, intern};
@@ -1006,21 +1006,6 @@ fn sphinx(g: &mut Game, src: Src, p: PlayerId) -> Res {
     Ok(())
 }
 
-/// Hullbreaker Horror (Approximate: uncounterable; each of your spells bounces the best opposing nonland permanent)
-fn hullbreaker(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res {
-    if caster != owner(g, src) {
-        return Ok(());
-    }
-    let Some(t) = best_opp_nonland(g, caster, |_| true) else { return Ok(()) };
-    if pval(g, t) >= 3.0
-        && trigger_window(g, caster, Some(src), &format!("return {} to hand", g.perm(t).name), Some(5.0))?
-        && g.perm(t).on_bf
-    {
-        bounce(g, t)?;
-    }
-    Ok(())
-}
-
 // ======================================================== Prosper, Tome-Bound (Treasure, impulse draw)
 /// end step: exile the top card, playable until the end of your next turn
 fn prosper(g: &mut Game, src: Src, p: PlayerId) -> Res {
@@ -1599,7 +1584,6 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, "Whitemane Lion")?.etb = Some(whitemane);
     r.card(db, "Kor Skyfisher")?.etb = Some(skyfisher);
     r.card(db, "Consecrated Sphinx")?.draw = Some(sphinx);
-    r.card(db, "Hullbreaker Horror")?.cast = Some(hullbreaker);
     // Prosper and the Treasure makers
     let c = r.card(db, "Prosper, Tome-Bound")?;
     c.end_step = Some(prosper);

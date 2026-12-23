@@ -817,6 +817,11 @@ pub fn apply(g: &mut Game, p: PlayerId, act: &Value) -> Res<Option<String>> {
             // Mystic Confluence with nothing to counter: its other modes (an instant: any time you have priority)
             return super::confluence::cast_plain(g, p, c);
         }
+        if zone == "cmd"
+            && let Some(done) = crate::impls::t6_legends1::derevi_person(g, p, c)?
+        {
+            return Ok(done);
+        }
         if zone == "hand" && cards::hand_override(g, c) {
             return cards::cast_from_hand(g, p, c);
         }

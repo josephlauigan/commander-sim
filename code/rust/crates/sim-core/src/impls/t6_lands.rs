@@ -911,7 +911,12 @@ fn smash_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
 /// does it in its own main phase when the land drop is spent (to phase out a creature before combat), and as the
 /// defender against an attacker worth at least 5 (phasing it out of the attack)
 fn gates_phase(g: &mut Game, p: PlayerId, l: PermId) -> Res<Option<PermId>> {
-    let Some(t) = super::common::best_opp_creature(g, p, |m| pval(g, m) >= 3.0) else { return Ok(None) };
+    let target = if crate::human::is_human(g, p) {
+        gates_ask(g, p, l)?
+    } else {
+        super::common::best_opp_creature(g, p, |m| pval(g, m) >= 3.0)
+    };
+    let Some(t) = target else { return Ok(None) };
     if ability_window_card(g, p, g.perm(l).card(), "target creature phases out", None, Some(t))? && g.perm(t).on_bf {
         g.perm_mut(t).phased = true;
         if !g.control_links.is_empty() {
@@ -922,6 +927,23 @@ fn gates_phase(g: &mut Game, p: PlayerId, l: PermId) -> Res<Option<PermId>> {
         return Ok(Some(t));
     }
     Ok(None)
+}
+
+/// a person's target for the enter trigger: any creature that can be targeted, their own too, or none
+fn gates_ask(g: &mut Game, p: PlayerId, l: PermId) -> Res<Option<PermId>> {
+    let creature = |g: &Game, m: PermId| g.is_creature(m);
+    let cands: Vec<PermId> = crate::engine::choice::all_perms(g)
+        .into_iter()
+        .filter(|&m| crate::engine::choice::perm_legal(g, p, Some(l), m, &creature))
+        .collect();
+    if cands.is_empty() {
+        return Ok(None);
+    }
+    let labels: Vec<String> =
+        cands.iter().map(|&m| crate::human::legal::describe_target(g, p, crate::human::Target::Perm(m))).collect();
+    let prompt = "Talon Gates of Madara: which creature phases out?";
+    let k = crate::human::choices::choose(g, p, "target", prompt, &labels, Some("none"), None)?;
+    Ok(k.map(|k| cands[k]))
 }
 
 /// played from hand (the land drop): the City of Traitors check and the enter trigger

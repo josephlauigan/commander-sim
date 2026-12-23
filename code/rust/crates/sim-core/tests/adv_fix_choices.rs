@@ -498,7 +498,6 @@ fn derevi_ai_with_nothing_worth_it_does_nothing() {
 }
 
 #[test]
-#[ignore = "adv: Derevi's command-zone ability is missing, open"]
 fn derevi_enters_from_the_command_zone_for_its_ability_cost() {
     let mut g = game();
     set_commander(&mut g, P, "Derevi, Empyrial Tactician");
@@ -882,7 +881,6 @@ fn ertai_own_creature_is_a_legal_target_and_you_draw() {
 }
 
 #[test]
-#[ignore = "adv: a person cannot cast Ertai for its destroy mode, open"]
 fn ertai_can_be_cast_with_no_spell_to_counter() {
     let mut g = game();
     perm(&mut g, Q, "Llanowar Elves");
@@ -934,7 +932,6 @@ fn chrome_mox_multicolour_card_gives_each_of_its_colours() {
 }
 
 #[test]
-#[ignore = "adv: Chrome Mox does not offer a colourless nonartifact card, open"]
 fn chrome_mox_person_may_imprint_a_colourless_nonartifact_card() {
     let mut g = game();
     hand(&mut g, P, &["Thought-Knot Seer", "Brainstorm"]);
@@ -1082,7 +1079,6 @@ fn crop_rotation_without_a_land_is_refused_or_without_a_match_fails() {
 }
 
 #[test]
-#[ignore = "adv: Crop Rotation's sacrifice sets off no sacrifice trigger, open"]
 fn crop_rotation_sacrifice_is_seen_by_mayhem_devil() {
     let mut g = game();
     perm(&mut g, P, "Mayhem Devil");
@@ -1211,7 +1207,6 @@ fn beseech_ai_bargains_only_for_a_card_it_casts() {
 
 // ================================================================== Grinding Station
 #[test]
-#[ignore = "adv: Grinding Station does not offer artifact lands, open"]
 fn station_offers_an_artifact_land() {
     let mut g = game();
     let st = perm(&mut g, P, "Grinding Station");
@@ -1704,7 +1699,6 @@ fn mycospawn_fetched_talon_gates_phases_out_a_worthy_creature() {
 }
 
 #[test]
-#[ignore = "adv: Talon Gates does not ask a person, open"]
 fn talon_gates_asks_a_person() {
     let mut g = game();
     library(&mut g, P, &["Talon Gates of Madara"]);

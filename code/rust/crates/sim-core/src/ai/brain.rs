@@ -1522,6 +1522,7 @@ pub fn hook_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bool>
             o.extend(f(g, c, p, post)?);
         }
     }
+    o.extend(crate::impls::t6_legends1::derevi_options(g, p));
     // Omnath also uses the outside decks' generic plays (equip, Dispute, reanimation)
     if !is_main(hand_key(g, p)) || hand_key(g, p) == "omnath" {
         o.extend(pool::special_options(g, p, s, post)?);
