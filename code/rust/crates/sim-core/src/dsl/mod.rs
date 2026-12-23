@@ -1516,7 +1516,7 @@ fn run(
                 }
             } else {
                 let mut order: Vec<(usize, f64)> =
-                    e.modes.iter().enumerate().map(|(i, ms)| (i, mode_value(g, p, ms, spell, ctx, cols))).collect();
+                    e.modes.iter().enumerate().map(|(i, ms)| (i, pick_value(g, p, ms, spell, ctx, cols))).collect();
                 order.sort_by(|a, b| b.1.total_cmp(&a.1)); // stable, best first
                 for &(i, _) in order.iter().take(k) {
                     execute(g, p, &e.modes[i], src, ctx, spell, depth + 1)?;
@@ -2369,16 +2369,25 @@ pub fn value_of(g: &Game, p: PlayerId, effects: &[Effect], spell: Option<CardId>
 const SAC_MODE_HIT: f64 = 2.0;
 const SAC_MODE_LOSS_W: f64 = 0.1;
 
+/// `mode_value` as the AI picks by it while its spell resolves: a mode that takes an opponent out of the game comes
+/// first, one nothing can come of (no creature card to return, nobody with a card to discard) after every mode that
+/// does something
+fn pick_value(g: &Game, p: PlayerId, ms: &[Effect], spell: Option<CardId>, ctx: &DslCtx, cols: Colors) -> f64 {
+    if let Some(c) = spell {
+        if crate::ai::guards::mode_kill(g, p, c, ms).is_some() {
+            return KILL_MODE;
+        }
+        if crate::ai::guards::comes_to_nothing(g, p, c, ms) {
+            return EMPTY_MODE;
+        }
+    }
+    mode_value(g, p, ms, spell, ctx, cols)
+}
+
 pub fn mode_value(g: &Game, p: PlayerId, ms: &[Effect], spell: Option<CardId>, ctx: &DslCtx, cols: Colors) -> f64 {
     let harm: i32 = ms.iter().map(|e| crate::ai::guards::harm_of(g, p, e, 0)).sum();
     if harm > 0 && !crate::ai::guards::can_pay_away(g, p, harm) {
         return LETHAL_MODE; // (Rankle's Prank: a mode that kills its caster is the last one picked)
-    }
-    if spell.is_some_and(|c| crate::ai::guards::mode_kill(g, p, c, ms).is_some()) {
-        return KILL_MODE; // a mode that takes an opponent out of the game is the first one picked
-    }
-    if spell.is_some_and(|c| crate::ai::guards::comes_to_nothing(g, p, c, ms)) {
-        return EMPTY_MODE; // (no creature card to return, nobody with a card to discard)
     }
     let sac_only = !ms.is_empty()
         && ms.iter().all(|e| {
