@@ -51,7 +51,12 @@ fn oracle_lines(cache: &serde_json::Value, name: &str) -> Option<Vec<String>> {
             .collect::<Vec<_>>()
             .join("\n"),
     };
-    Some(text.lines().map(strip_reminder).filter(|l| !l.is_empty()).collect())
+    // (a trigger line written after its ability word, or an Infinity Stone's "∞ — ", is a trigger line like any other)
+    let plain = |l: &str| {
+        let l = ["∞ — ", "Survey the Realm — ", "Opus — "].iter().find_map(|w| l.strip_prefix(w)).unwrap_or(l);
+        strip_reminder(l)
+    };
+    Some(text.lines().map(plain).filter(|l| !l.is_empty()).collect())
 }
 
 /// drop each parenthesised piece
@@ -339,7 +344,9 @@ fn every_hook_that_chooses_on_push_is_listed_or_exempt() {
             problems.push(format!("{name}: listed, but the cache has no Oracle text"));
             continue;
         };
-        if choosing_lines(&lines).is_empty() {
+        // (a Saga's chapter line, "II — ...", is a triggered ability too)
+        let chapter = |l: &String| l.split_once(" — ").is_some_and(|(n, t)| n.chars().all(|c| c == 'I') && chooses(t));
+        if choosing_lines(&lines).is_empty() && !lines.iter().any(chapter) {
             problems.push(format!("{name}: listed, but its Oracle text has no target or mode"));
         }
         let marked = db.id(name).and_then(|id| reg.get(id)).is_some_and(|c| c.chooses_on_push(e));

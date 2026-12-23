@@ -404,7 +404,10 @@ fn printed(card: &serde_json::Value, zone: &str, land: bool) -> BTreeSet<&'stati
     if hand && has("suspend") {
         out.insert("Suspend");
     }
-    if !hand && (has("unearth") || has("encore")) {
+    if hand && ["ninjutsu", "forecast", "bloodrush", "reinforce"].into_iter().any(has) {
+        out.insert("Ability");
+    }
+    if !hand && ["unearth", "encore", "scavenge", "embalm", "eternalize"].into_iter().any(has) {
         out.insert("SorceryAbility");
     }
     if hand && !land && faces.iter().skip(1).any(|f| f["type_line"].as_str().is_some_and(|t| t.contains("Land"))) {
@@ -418,7 +421,9 @@ fn printed(card: &serde_json::Value, zone: &str, land: bool) -> BTreeSet<&'stati
             && (cost.contains("Discard this card")
                 || cost.contains("Exile this card from your hand")
                 || effect.starts_with("Put this card from your hand"));
-        let from_gy = !hand && effect.starts_with("Return this card from your graveyard");
+        let from_gy = !hand
+            && (effect.starts_with("Return this card from your graveyard")
+                || cost.contains("Exile this card from your graveyard"));
         if from_hand || from_gy {
             out.insert(if as_sorcery { "SorceryAbility" } else { "Ability" });
         }

@@ -51,7 +51,8 @@ fn sauron_the_necromancer_copies_the_graveyard_creature_the_person_picks() {
     g.player_mut(P0).gy.extend([elves, archon]);
     let h = person(|r| if r.prompt.contains("Sauron, the Necromancer: exile") { with(r, "Llanowar") } else { None });
     g.humans.add(P0, h.clone());
-    let made = sim_core::impls::mine::necromancer_attack(&mut g, P0, s).unwrap();
+    g.active = Some(P0);
+    let made = sim_core::engine::combat::attack_triggers(&mut g, P0, &[s], P1).unwrap();
     assert!(asked(&h, "Sauron, the Necromancer: exile"), "the person was asked");
     assert_eq!(made.len(), 1);
     assert!(g.perm(made[0]).name.contains("Llanowar Elves"), "copied {}", g.perm(made[0]).name);

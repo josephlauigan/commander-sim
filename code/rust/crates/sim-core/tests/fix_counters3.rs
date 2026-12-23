@@ -192,6 +192,7 @@ fn push_ability(g: &mut Game, src: PermId) {
     let c = g.perm(src).cd.unwrap();
     let mut it = stack::spell_item(g, P1, c, Ctx { source: Some(src), ..Ctx::default() }, 10.0);
     (it.kind, it.zone, it.generic) = (StackKind::Ability, "ability", false);
+    it.ctx.copy_worth = Some(1.0); // an ability the engine can run again (Return the Favor may copy it)
     g.stack.push(it);
 }
 

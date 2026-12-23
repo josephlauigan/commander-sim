@@ -308,15 +308,26 @@ fn actual_blink_cards_exile_a_spirit_and_return_its_card_once() {
         let (_, sp, top) = linked_spirit(&mut g);
         // The human route permits the legal token target even when the AI prefers another play.
         let c = hand(&mut g, P0, &[spell])[0];
+        eprintln!("{spell}: start");
         if spell == "Ephemerate" {
             pool(&mut g, P0, &[('W', 1)]);
             seat(&mut g, P0, vec![by_text("Spirit")]);
             assert!(sim_core::human::cards::cast_from_hand(&mut g, P0, c).unwrap().is_none());
         } else {
-            seat(&mut g, P0, vec![by_text("Spirit")]);
+            // the target is picked as the ability goes on the stack, and Restoration Angel's "you may" is asked as it
+            // resolves (CR 603.3d, 608.2d)
+            let h = std::sync::Arc::new(ScriptHuman::from_fn(|r| {
+                eprintln!("ASK {} | {} | {:?}", r.kind, r.prompt, r.choices);
+                match r.choices.iter().position(|x| x.contains("Spirit")) {
+                    Some(i) => Answer::Pick(i),
+                    None => Answer::Yes,
+                }
+            }));
+            g.humans.add(P0, h);
             assert!(sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", Default::default()).unwrap());
         }
         flush_triggers(&mut g).unwrap();
+        eprintln!("{spell}: flushed");
         assert!(!g.perm(sp).on_bf, "{spell}");
         assert!(spirits(&g).is_empty(), "{spell}: the token cannot return");
         assert_eq!(g.player(P0).hand.iter().filter(|&&x| x == top).count(), 1, "{spell}");
@@ -369,13 +380,7 @@ fn line_free_plan_loads_and_tutors_only_request_cards_still_in_the_deck() {
         .copied()
         .chain(loaded.lines.iter().flat_map(|(gs, _)| gs.iter().flatten().map(String::as_str)))
         .collect();
-    for want in [
-        "Eyeless Watcher",
-        "Kozilek's Predator",
-        "Doubling Season",
-        "Parallel Lives",
-        "Craterhoof Behemoth",
-    ] {
+    for want in ["Eyeless Watcher", "Kozilek's Predator", "Doubling Season", "Parallel Lives", "Craterhoof Behemoth"] {
         assert!(wished.contains(want), "a wish row names {want}");
     }
     for never in ["Genesis Hydra", "Wildwood Scourge"] {
@@ -614,7 +619,11 @@ fn guide_import_types_packages_fixture_and_export_agree() {
     let creatures =
         exported.iter().filter(|n| cache[n.to_lowercase()]["type_line"].as_str().unwrap().contains("Creature")).count();
     let walkers = exported.iter().filter(|n| db.get(db.id(n).unwrap()).types.has(Types::PLANESWALKER)).count();
-    assert_eq!((creatures, walkers), (35, 2), "35 creature cards (Captain Sisay and Emiel among them), Elspeth, Sun's Champion and Elspeth, Storm Slayer");
+    assert_eq!(
+        (creatures, walkers),
+        (35, 2),
+        "35 creature cards (Captain Sisay and Emiel among them), Elspeth, Sun's Champion and Elspeth, Storm Slayer"
+    );
     let normalize =
         |s: &str| s.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect::<String>();
     let mut typed = Vec::new();

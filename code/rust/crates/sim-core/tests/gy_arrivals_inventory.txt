@@ -28,7 +28,6 @@ human/cards.rs | ephemerate_rebound | 1 | ticket |
 human/cards.rs | gy_push | 1 | ticket | 
 human/choices.rs | fill | 4 | ticket | 
 human/gaps_a.rs | scion_search | 1 | ticket | 
-human/human.rs | cast_counterspell_free | 1 | ticket | 
 human/human.rs | cast_rean | 1 | ticket | 
 human/human.rs | cast_waived | 1 | ticket | moves a card the cast put into its taker's graveyard on to its owner's
 human/modes.rs | louisoix | 1 | resolved-spell |

@@ -2,9 +2,12 @@
 mod play_common;
 
 use play_common::*;
-use sim_core::engine::{cast, values};
+use sim_core::engine::zones::Tokens;
+use sim_core::engine::{cast, mana, stack, turn, values, zones};
 use sim_core::hooks::CardUse;
-use sim_core::state::{CastLock, DataKey, LockEnd, LockKind, Step, Val};
+use sim_core::ids::PermId;
+use sim_core::state::{CastLock, Ctx, DataKey, LockEnd, LockKind, Step, Val};
+use std::sync::Arc;
 
 fn game() -> Game {
     let mut g = table(&["tymna_esior", "seph", "zirda"]);
@@ -228,4 +231,245 @@ fn boseiju_costs_two_without_a_legendary_creature() {
         let f = g.registry.get(c).unwrap().hand_options.unwrap();
         assert_eq!(!f(&mut g, c, P1, Some(false)).unwrap().is_empty(), legend);
     }
+}
+
+// ------------------------------------------------------------------ read as it resolves, named as it is put on the stack
+
+/// a person who, the first time they get priority, casts the first card in their hand, choosing what holds `want`
+fn responder(g: &mut Game, p: PlayerId, want: &'static str) -> Arc<ScriptHuman> {
+    let mut done = false;
+    let h = Arc::new(ScriptHuman::from_fn(move |r| {
+        if r.kind == "priority" || r.kind == "respond" {
+            let first = !std::mem::replace(&mut done, true);
+            Answer::Action(if first { json!({"do":"cast","card":0}) } else { json!({"do":"pass"}) })
+        } else if r.choices.is_empty() {
+            Answer::Yes
+        } else {
+            Answer::Pick(r.choices.iter().position(|c| c.contains(want)).unwrap_or(0))
+        }
+    }));
+    g.humans.add(p, h.clone());
+    h
+}
+
+fn swords(g: &mut Game, want: &'static str) -> Arc<ScriptHuman> {
+    hand(g, P0, &["Swords to Plowshares"]);
+    pool(g, P0, &[('W', 1)]);
+    responder(g, P0, want)
+}
+
+/// the AI at seat p uses the loyalty ability whose option label ends with `delta`
+fn use_walker(g: &mut Game, p: PlayerId, m: PermId, delta: &str) {
+    let f = g.registry.get(g.perm(m).card()).copied().unwrap().options.unwrap();
+    let o = f(g, m, p, Some(false)).unwrap().into_iter().find(|o| o.label.ends_with(delta)).expect("offered");
+    assert!(sim_core::ai::act::perform(g, p, &o.act.unwrap()).unwrap());
+    stack::settle_stack(g).unwrap();
+}
+
+#[test]
+fn oracle_reads_devotion_and_library_as_the_trigger_resolves() {
+    let mut g = game();
+    let island = take(&mut g, P1, "Island");
+    g.player_mut(P1).library = vec![island; 2];
+    let h = swords(&mut g, "Thassa's Oracle");
+    let c = take(&mut g, P1, "Thassa's Oracle");
+    zones::enter(&mut g, P1, c, Default::default()).unwrap();
+    assert!(g.player(P1).exile.contains(&c), "{:?}", h.asked());
+    assert!(!g.over, "devotion 0 is less than two cards: no win");
+}
+
+#[test]
+fn karn_legacy_counts_as_the_trigger_resolves() {
+    let mut g = game();
+    perm(&mut g, P1, "Karn, Legacy Reforged");
+    zones::make_tokens(&mut g, P1, Tokens { types: vec!["artifact"], ..Tokens::new(1, 1) }).unwrap();
+    swords(&mut g, "Karn");
+    turn::upkeep(&mut g, P1).unwrap();
+    assert_eq!(g.player(P1).perms.len(), 1, "Karn was exiled in response");
+    let c = take(&mut g, P1, "Mind Stone");
+    assert!(mana::can_pay_spell(&g, P1, c, 1, "", false) && !mana::can_pay_spell(&g, P1, c, 2, "", false));
+}
+
+#[test]
+fn a_walkers_target_is_named_before_the_responses() {
+    let mut g = game();
+    let u = perm(&mut g, P1, "Ugin, the Ineffable");
+    g.perm_mut(u).loyalty = Some(4);
+    let big = perm(&mut g, P0, "Lathliss, Dragon Queen");
+    let second = perm(&mut g, P0, "Archangel of Thune");
+    swords(&mut g, "Lathliss");
+    use_walker(&mut g, P1, u, "-3");
+    assert!(!g.perm(big).on_bf);
+    assert!(g.perm(second).on_bf, "Ugin's one target left: he may not turn to another");
+}
+
+#[test]
+fn an_ais_enter_triggers_name_their_target_on_the_stack() {
+    let mut bad = vec![];
+    for name in ["Solitude", "Restoration Angel", "Felidar Guardian", "Kyodai, Soul of Kamigawa", "Phyrexian Delver"] {
+        let mut g = game();
+        perm(&mut g, P1, "Sol Ring");
+        perm(&mut g, P1, "Wall of Omens");
+        perm(&mut g, P0, "Grave Titan");
+        let fodder = take(&mut g, P1, "Grave Titan");
+        g.player_mut(P1).gy.push(fodder);
+        hand(&mut g, P0, &["Swords to Plowshares"]);
+        pool(&mut g, P0, &[('W', 1)]);
+        seat(&mut g, P0, vec![pass(), pass(), pass(), pass()]);
+        g.probe_audit = Some(Default::default());
+        let c = take(&mut g, P1, name);
+        zones::enter(&mut g, P1, c, Default::default()).unwrap();
+        stack::settle_stack(&mut g).unwrap();
+        let a = g.probe_audit.take().unwrap();
+        if a.choose_passes == 0 || !a.late_choice.is_empty() {
+            bad.push(format!("{name}: {} chosen at push, late: {:?}", a.choose_passes, a.late_choice));
+        }
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
+}
+
+// ------------------------------------------------------------------ the choices a person makes
+
+/// put p's own spell on the stack
+fn on_stack(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> u32 {
+    let c = take(g, p, name);
+    let it = stack::spell_item(g, p, c, ctx, 3.0);
+    stack::push_item(g, it)
+}
+
+/// use the ability of p's permanent m whose label holds `word`; false when it isn't listed
+fn use_ability(g: &mut Game, p: PlayerId, m: PermId, word: &str) -> bool {
+    let list = sim_core::human::abilities::permanent_abilities(g, p, m);
+    let Some(a) = list.into_iter().find(|a| a.label.contains(word)) else { return false };
+    assert_eq!((a.act)(g, p, m).unwrap(), None);
+    true
+}
+
+#[test]
+fn a_person_copies_their_spell_with_kitsa_and_stella_lee() {
+    for copier in ["Kitsa, Otterball Elite", "Stella Lee, Wild Card"] {
+        let mut g = game();
+        g.active = Some(P0);
+        let m = perm(&mut g, P0, copier);
+        g.perm_mut(m).eot_pt = (2, 0);
+        seat(&mut g, P0, vec![]);
+        pool(&mut g, P0, &[('C', 2)]);
+        assert!(!use_ability(&mut g, P0, m, "copy target"), "{copier}: nothing to copy");
+        let cards = g.player(P0).hand.len();
+        on_stack(&mut g, P0, "Night's Whisper", Default::default());
+        if copier.starts_with("Stella") {
+            assert!(!use_ability(&mut g, P0, m, "copy target"), "fewer than three spells");
+            let c = take(&mut g, P0, "Dark Ritual");
+            g.player_mut(P0).turn_casts = Some((g.turn_stamp(), vec![c; 3]));
+        }
+        assert!(sim_core::human::abilities::copier_ready(&g, P0), "{copier}");
+        assert!(use_ability(&mut g, P0, m, "copy target"), "{copier}");
+        stack::settle_stack(&mut g).unwrap();
+        assert!(g.perm(m).tapped);
+        assert_eq!(g.player(P0).hand.len() - cards, 4, "{copier}: the spell and its copy each draw 2");
+    }
+}
+
+#[test]
+fn a_person_turns_a_spell_to_spellskite() {
+    let mut g = game();
+    let titan = perm(&mut g, P0, "Grave Titan");
+    let skite = perm(&mut g, P0, "Spellskite");
+    seat(&mut g, P0, vec![pick(0), pick(0)]);
+    pool(&mut g, P0, &[('U', 1)]);
+    let id = on_stack(&mut g, P1, "Swords to Plowshares", Ctx { target: Some(titan), ..Default::default() });
+    assert!(use_ability(&mut g, P0, skite, "Spellskite"));
+    let aim = g.stack.iter().find(|x| x.id == id).map(|x| x.ctx.target);
+    assert_eq!(aim, Some(Some(skite)));
+}
+
+#[test]
+fn a_person_picks_the_land_of_a_typecycling_search() {
+    for (card, land) in [("Angel of the Ruins", "Plains"), ("Canyon Crawler", "Swamp")] {
+        let other = if land == "Plains" { "Godless Shrine" } else { "Blood Crypt" };
+        let mut g = game();
+        g.active = Some(P0);
+        let cards = [land, other].map(|n| take(&mut g, P0, n));
+        g.player_mut(P0).library = cards.to_vec();
+        let c = hand(&mut g, P0, &[card])[0];
+        pool(&mut g, P0, &[('C', 2)]);
+        seat(&mut g, P0, vec![by_text("Godless"), by_text("Blood")]);
+        if land == "Swamp" {
+            seat(&mut g, P0, vec![by_text("Blood")]);
+        }
+        let f = g.registry.get(c).unwrap().hand_options.unwrap();
+        let o = f(&mut g, c, P0, Some(false)).unwrap().pop().expect("offered to a person at any time");
+        assert!(sim_core::ai::act::perform(&mut g, P0, &o.act.unwrap()).unwrap());
+        assert_eq!(g.player(P0).hand, vec![cards[1]], "{card}: the chosen land");
+    }
+}
+
+#[test]
+fn a_person_chooses_the_creature_flare_of_fortitude_sacrifices() {
+    let mut g = game();
+    g.active = Some(P0);
+    let keep = perm(&mut g, P0, "Wall of Omens");
+    let give = perm(&mut g, P0, "Archangel of Thune");
+    g.player_mut(P0).hand.clear();
+    let c = hand(&mut g, P0, &["Flare of Fortitude"])[0];
+    assert_eq!(sim_core::impls::t45_winota::flare_sacrifices(&g, P0), vec![keep, give]);
+    let h = seat(&mut g, P0, vec![by_text("Archangel")]);
+    let why = sim_core::human::human::apply(&mut g, P0, &json!({"do":"cast","card":0,"zone":"hand"})).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(!g.perm(give).on_bf && g.perm(keep).on_bf, "{why:?} {:?}", h.asked());
+    assert!(g.player(P0).gy.contains(&c) && g.player(P0).life_locked);
+}
+
+/// an ability-language trigger's target is chosen as it goes on the stack: with that target gone in response it does
+/// nothing, and the person is not asked for another (CR 603.3d, 608.2b)
+#[test]
+fn a_persons_compiled_enter_trigger_keeps_the_target_it_named() {
+    let mut g = game();
+    g.active = Some(P0);
+    let titan = perm(&mut g, P1, "Grave Titan");
+    let other = perm(&mut g, P1, "Llanowar Elves");
+    hand(&mut g, P1, &["Swords to Plowshares"]);
+    pool(&mut g, P1, &[('W', 1)]);
+    let answers = responder(&mut g, P1, "Grave Titan");
+    // names Grave Titan where it is offered; passes any priority
+    let mine = Arc::new(ScriptHuman::from_fn(|r| {
+        if r.kind == "priority" || r.kind == "respond" {
+            return Answer::Action(json!({"do": "pass"}));
+        }
+        Answer::Pick(r.choices.iter().position(|x| x.contains("Grave Titan")).unwrap_or(0))
+    }));
+    g.humans.add(P0, mine.clone());
+    let c = take(&mut g, P0, "Ravenous Chupacabra");
+    zones::enter(&mut g, P0, c, Default::default()).unwrap();
+    stack::flush_triggers(&mut g).unwrap();
+    assert!(!g.perm(titan).on_bf, "exiled in response: {:?}", answers.asked());
+    assert!(g.perm(other).on_bf, "the trigger does not pick another target: {:?}", mine.asked());
+}
+
+#[test]
+fn a_person_returns_any_card_with_eternal_witness() {
+    let mut g = game();
+    g.active = Some(P0);
+    let cards = ["Grave Titan", "Counterspell"].map(|n| take(&mut g, P0, n));
+    g.player_mut(P0).gy.extend(cards);
+    let h = seat(&mut g, P0, vec![by_text("Grave Titan")]);
+    let c = take(&mut g, P0, "Eternal Witness");
+    zones::enter(&mut g, P0, c, Default::default()).unwrap();
+    stack::flush_triggers(&mut g).unwrap();
+    assert!(g.player(P0).hand.contains(&cards[0]), "{:?}", h.asked());
+    assert!(g.player(P0).gy.contains(&cards[1]));
+}
+
+#[test]
+fn a_person_chooses_the_player_exhibition_tidecaller_mills() {
+    let mut g = game();
+    g.active = Some(P0);
+    perm(&mut g, P0, "Exhibition Tidecaller");
+    let c = hand(&mut g, P0, &["Night's Whisper"])[0];
+    pool(&mut g, P0, &[('B', 2)]);
+    let h = seat(&mut g, P0, vec![pick(0)]);
+    let (mine, theirs) = (g.player(P0).library.len(), g.player(P1).library.len());
+    cast::cast_card(&mut g, P0, c, "hand", Default::default()).unwrap();
+    assert_eq!(mine - g.player(P0).library.len(), 5, "three milled and two drawn: {:?}", h.asked());
+    assert_eq!(g.player(P1).library.len(), theirs);
 }

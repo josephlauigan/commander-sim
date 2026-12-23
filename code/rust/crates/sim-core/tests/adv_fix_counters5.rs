@@ -71,7 +71,6 @@ fn abeyance_stops_hand_hook_abilities_for_a_person() {
 }
 
 #[test]
-#[ignore = "adv5: hand abilities bypass split second, open"]
 fn split_second_stops_hand_hook_abilities_for_a_person() {
     let mut g = game();
     g.active = Some(P0);
@@ -99,7 +98,6 @@ fn abeyance_stops_hand_hook_abilities_for_an_ai() {
 }
 
 #[test]
-#[ignore = "adv5: Flail suppresses ability priority, open"]
 fn flail_does_not_remove_a_persons_channel_priority() {
     let mut g = game();
     let victim = perm(&mut g, P1, "Grave Titan");
@@ -115,7 +113,6 @@ fn flail_does_not_remove_a_persons_channel_priority() {
 }
 
 #[test]
-#[ignore = "adv5: split second suppresses special actions, open"]
 fn split_second_still_gives_priority_for_foretell() {
     let mut g = game();
     g.active = Some(P0);
@@ -134,7 +131,6 @@ fn split_second_still_gives_priority_for_foretell() {
 }
 
 #[test]
-#[ignore = "adv5: two people overwrite the batch pass, open"]
 fn two_people_each_pass_only_once_for_thirty_identical_copies() {
     let mut g = game();
     for p in [P0, P2] {
@@ -153,7 +149,6 @@ fn two_people_each_pass_only_once_for_thirty_identical_copies() {
 }
 
 #[test]
-#[ignore = "adv5: batch pass hides graveyard responses, open"]
 fn copy_pass_is_invalidated_by_a_new_graveyard_response() {
     let mut g = game();
     hand(&mut g, P0, &["Counterspell"]);
@@ -174,7 +169,6 @@ fn copy_pass_is_invalidated_by_a_new_graveyard_response() {
 }
 
 #[test]
-#[ignore = "adv5: counterspell copies disappear, open"]
 fn copying_a_counterspell_counters_its_chosen_spell() {
     let mut g = game();
     let (id, _) = push(&mut g, P1, "Demonic Tutor", Ctx::default(), false);
@@ -184,7 +178,6 @@ fn copying_a_counterspell_counters_its_chosen_spell() {
 }
 
 #[test]
-#[ignore = "adv5: fizzled casts report true, open"]
 fn a_fizzled_spell_does_not_report_successful_resolution() {
     let mut g = game();
     let target = perm(&mut g, P0, "Grave Titan");
@@ -243,7 +236,6 @@ fn token_that_lost_artifact_type_is_no_longer_an_artifact() {
 }
 
 #[test]
-#[ignore = "adv5: face-down cards expose printed types, open"]
 fn face_down_artifact_is_not_an_artifact_removal_target() {
     let mut g = game();
     let m = perm(&mut g, P1, "Sol Ring");
@@ -271,7 +263,6 @@ fn intervention_protects_only_existing_permanents_until_the_next_turn() {
 }
 
 #[test]
-#[ignore = "adv5: hand abilities bypass Abeyance, open"]
 fn abeyance_stops_shark_typhoon_cycling_for_a_person() {
     let mut g = game();
     g.active = Some(P0);
@@ -286,7 +277,6 @@ fn abeyance_stops_shark_typhoon_cycling_for_a_person() {
 }
 
 #[test]
-#[ignore = "adv5: AI abilities bypass Abeyance, open"]
 fn abeyance_stops_shark_typhoon_cycling_for_an_ai() {
     let mut g = game();
     g.active = Some(P0);
@@ -302,7 +292,6 @@ fn abeyance_stops_shark_typhoon_cycling_for_an_ai() {
 }
 
 #[test]
-#[ignore = "adv5: graveyard hook bypasses cast locks, open"]
 fn graveyard_hook_casts_obey_cast_locks_for_a_person() {
     for lock in ["Drannith Magistrate", "Rule of Law"] {
         let mut g = game();
@@ -365,7 +354,6 @@ fn hand_channel_is_legal_under_teferi_abolisher_silence_and_rule_of_law() {
 }
 
 #[test]
-#[ignore = "adv5: AI Boseiju omits legendary reduction, open"]
 fn boseiju_ai_applies_legendary_cost_reduction() {
     let mut g = game();
     perm(&mut g, P0, "Rhystic Study");
@@ -520,7 +508,6 @@ fn torque_adds_artifact_and_expires_without_changing_the_land_type() {
 }
 
 #[test]
-#[ignore = "adv5: artifact counts disagree about Torque-marked lands, open"]
 fn artifact_counts_include_torque_marked_lands() {
     let mut g = game();
     let m = lands(&mut g, P1, "Island", 1, false)[0];
@@ -544,7 +531,6 @@ fn sink_cannot_return_its_controllers_own_spell() {
 }
 
 #[test]
-#[ignore = "adv5: Venser bypasses Hushbringer, open"]
 fn hushbringer_stops_vensers_spell_return_trigger() {
     let mut g = game();
     perm(&mut g, P1, "Hushbringer");
@@ -558,7 +544,6 @@ fn hushbringer_stops_vensers_spell_return_trigger() {
 }
 
 #[test]
-#[ignore = "adv5: Venser has no return trigger, open"]
 fn a_person_can_stifle_vensers_spell_return_trigger() {
     let mut g = game();
     // P0 flashes Venser in; P2 waits for the ETB ability and counters it with Tidebinder.
@@ -586,7 +571,6 @@ fn a_person_can_stifle_vensers_spell_return_trigger() {
 }
 
 #[test]
-#[ignore = "adv5: AI counter count omits Venser, open"]
 fn an_ai_holding_only_venser_has_a_spell_return_response() {
     let mut g = game();
     let c = hand(&mut g, P0, &["Venser, Shaper Savant"])[0];
@@ -605,7 +589,6 @@ fn an_ai_holding_only_venser_has_a_spell_return_response() {
 }
 
 #[test]
-#[ignore = "adv5: permanent copies skip priority, open"]
 fn a_copy_of_a_permanent_spell_has_a_counterspell_window() {
     let mut g = game();
     hand(&mut g, P0, &["Counterspell"]);
@@ -629,7 +612,6 @@ fn copied_permanent_retains_artifact_type_and_is_a_token() {
 }
 
 #[test]
-#[ignore = "adv5: copying a departed spell, open"]
 fn twincast_does_not_copy_a_spell_returned_in_response() {
     let mut g = game();
     let original_target = perm(&mut g, P0, "Grave Titan");
@@ -811,7 +793,6 @@ fn person_on(g: &mut Game, p: PlayerId, act: Value, on: &str, words: &'static [&
 }
 
 #[test]
-#[ignore = "adv5: no stop on their own spell for Twincast or Flare of Duplication, open"]
 fn a_persons_own_sorcery_stops_for_their_twincast() {
     for (name, mana) in [("Return the Favor", ('R', 4)), ("Twincast", ('U', 2)), ("Flare of Duplication", ('R', 3))] {
         let mut g = game();
@@ -825,7 +806,6 @@ fn a_persons_own_sorcery_stops_for_their_twincast() {
 }
 
 #[test]
-#[ignore = "adv5: Twincast and Flare reach only the top of the stack, open"]
 fn twincast_copies_a_spell_below_a_trigger() {
     let mut g = game();
     let theirs = perm(&mut g, P1, "Sun Titan");
@@ -845,7 +825,6 @@ fn twincast_copies_a_spell_below_a_trigger() {
 }
 
 #[test]
-#[ignore = "adv5: Twincast and Flare are spent with nothing to copy, open"]
 fn twincast_with_nothing_to_copy_is_refused_and_costs_nothing() {
     for name in ["Twincast", "Flare of Duplication"] {
         let mut g = game();
@@ -861,7 +840,6 @@ fn twincast_with_nothing_to_copy_is_refused_and_costs_nothing() {
 }
 
 #[test]
-#[ignore = "adv5: Abeyance does not stop an AI hand or graveyard ability, open"]
 fn needle_and_abeyance_stop_every_use_that_is_an_ability_for_an_ai() {
     let mut bad = vec![];
     for (lock, name, zone) in [
@@ -938,7 +916,6 @@ fn unearth_stays_at_sorcery_speed_when_the_card_could_be_cast_at_instant_speed()
 }
 
 #[test]
-#[ignore = "adv5: card-type reads that miss artifact tokens, open"]
 fn affinity_counts_artifact_creature_tokens_for_emry() {
     let price = |types: Vec<&'static str>| {
         let mut g = game();
@@ -950,7 +927,6 @@ fn affinity_counts_artifact_creature_tokens_for_emry() {
 }
 
 #[test]
-#[ignore = "adv5: the batch pass ignores Treasures, open"]
 fn a_new_treasure_between_two_copies_asks_again() {
     let mut g = game();
     hand(&mut g, P0, &["Counterspell", "Brainstorm"]);
@@ -979,7 +955,6 @@ fn a_card_that_became_an_elk_or_insect_loses_its_other_types() {
 }
 
 #[test]
-#[ignore = "adv5: taken Victimize chooses its targets at resolution, open"]
 fn a_person_who_commandeers_victimize_chooses_its_targets_once_and_before_the_next_priority() {
     let mut g = game();
     perm(&mut g, P0, "Goblin Guide");
@@ -1006,7 +981,6 @@ fn a_person_who_commandeers_victimize_chooses_its_targets_once_and_before_the_ne
 }
 
 #[test]
-#[ignore = "adv5: a free-cast permission outlives the cast, open"]
 fn a_card_recast_from_exile_after_dissipate_needs_a_new_permission() {
     let mut g = game();
     let mine = perm(&mut g, P0, "Grave Titan");
@@ -1025,7 +999,6 @@ fn a_card_recast_from_exile_after_dissipate_needs_a_new_permission() {
 }
 
 #[test]
-#[ignore = "adv5: a creature cast from another exile changes owner, open"]
 fn another_players_creature_cast_free_from_exile_keeps_its_owner() {
     for name in ["Venser, Shaper Savant", "Dualcaster Mage"] {
         let mut g = game();
@@ -1142,7 +1115,6 @@ fn no_readiness_probe_changes_the_game() {
 }
 
 #[test]
-#[ignore = "adv5: a taken Mox Diamond goes to the wrong graveyard, open"]
 fn a_taken_mox_diamond_with_no_land_goes_to_its_owners_graveyard() {
     let mut g = game();
     g.player_mut(P2).hand.clear();
@@ -1172,7 +1144,6 @@ fn an_ai_and_a_person_both_answer_a_batch_of_copies() {
 
 /// Grapeshot copies take a person from 3 to 0: they are asked again before the copy that kills them
 #[test]
-#[ignore = "adv5: the batch pass ignores their life, open"]
 fn a_person_is_asked_again_before_the_copy_that_kills_them() {
     let mut g = game();
     hand(&mut g, P0, &["Counterspell"]);

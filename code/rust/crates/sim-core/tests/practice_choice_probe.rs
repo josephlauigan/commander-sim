@@ -278,7 +278,6 @@ const TO_FIX: &[&str] = &[
     "arzakon: Duress", // found 2026-12-14 (JD put it in the Garth list): the card to discard resolves without asking the person; cause not investigated, open for JD (not accepted).
     "arzakon: Flare of Fortitude", // found 2026-12-14 (JD put it in the Garth list): Approximate; the choice of a nontoken white creature to sacrifice as the alternative cost resolves without asking the person; cause not investigated, open for JD (not accepted).
     "arzakon: Lim-Dûl's Vault", // found 2026-12-14 (JD put it in the Garth list): the repeat-or-keep choice and the order of the top five resolve without asking the person; cause not investigated, open for JD (not accepted).
-    "captain_sisay: Eternal Witness", // found 2026-12-19 (JD put it in the Emiel list): the optional return of a card from the graveyard resolves without asking the person; cause not investigated, open for JD (not accepted).
     "noctis: Kitesail Freebooter", // found 2026-12-19 (JD put it in the Noctis list): Partial: its enters trigger (reveal an opponent's hand, exile a noncreature nonland card) is not modelled, so no choice is asked of the person; open for JD (not accepted).
     "molecule_man: Inventors' Fair", // found 2026-12-13 (JD put it in the Ulamog list): the search is an activated ability, not an enter effect, so the probe never uses it, exactly as for the jin_gitaxias copy listed under FALSE_ALARMS (whose person path play_karn_abilities inventors_fair_searches_with_three_artifacts pins on the Karn table); listed here as not yet probed on this deck, open for JD (not accepted).
     "lurrus: Final Parting", // found 2026-12-20 (JD put it in the Lurrus list for Whip of Erebos): no engine record beyond its unparsed text (Unmodeled), so the two searches (one card to hand, one to the graveyard) are not asked of the person; open for JD (not accepted).
@@ -287,7 +286,6 @@ const TO_FIX: &[&str] = &[
     "tymna_esior: Donate", // found 2026-12-09 (JD put it in the Tymna/Esior list): resolves without asking the person for the player/permanent targets; cause not investigated, open for JD (not accepted).
     "zirda: Belbe's Portal", // found 2026-12-19 (JD put it in the Zirda list): Unmodeled: the creature type to choose as it enters is not offered to a person; open for JD (not accepted).
     "zirda: Seize the Day", // found 2026-12-15 (JD put it in the Scion list, now in the Zirda list): the creature to untap resolves without asking the person; cause not investigated, open for JD (not accepted).
-    "zirda: Zealous Conscripts", // found 2026-12-19 (JD put it in the Zirda list): the target of its enters trigger (gain control of target permanent until end of turn) resolves without asking the person; cause not investigated, open for JD (not accepted).
     "mikaeus: Plague Belcher", // found 2026-12-19 (JD put it in the Mikaeus list): Partial: its enters trigger (two -1/-1 counters on target creature you control) is not modelled, so no target is asked of the person; open for JD (not accepted).
 ];
 
