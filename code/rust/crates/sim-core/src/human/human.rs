@@ -700,7 +700,9 @@ fn shoal_x(g: &mut Game, q: PlayerId, c: CardId, spell: CardId) -> Res<Result<Op
         let (gn, pips) = stack::counter_cost(g, c, Some(spell), Some(q));
         mana::card_cost_problem(g, q, c, gn, &pips)
     };
-    if price(g).is_none() || stack::counter_alt_label(g, q, c, Some(spell)).is_some() {
+    let pitch = stack::counter_alt_label(g, q, c, Some(spell)).is_some();
+    let matching = crate::impls::t6_counters::shoal_pitch(g, q, c, stack::stack_mv(g, spell)).is_some();
+    if price(g).is_none() || (pitch && matching) {
         return Ok(Ok(None));
     }
     let mut xs = vec![];
@@ -714,12 +716,15 @@ fn shoal_x(g: &mut Game, q: PlayerId, c: CardId, spell: CardId) -> Res<Result<Op
     if xs.is_empty() {
         return Ok(Ok(None)); // (the refusal below says why)
     }
-    let labels: Vec<String> = xs.iter().map(|x| format!("X = {x}")).collect();
+    let mut labels: Vec<String> = xs.iter().map(|x| format!("X = {x}")).collect();
+    if pitch {
+        labels.push("exile a blue card instead (X = its mana value)".into());
+    }
     let prompt = format!("{}: you can't pay X = {}. Cast it with which X?", card_name(g, c), stack::stack_mv(g, spell));
     let Some(k) = choices::choose(g, q, "choose", &prompt, &labels, Some("cancel"), None)? else {
         return Ok(Err("Cancelled.".into()));
     };
-    Ok(Ok(Some(xs[k])))
+    Ok(Ok(xs.get(k).copied())) // (past the list: the pitch)
 }
 
 fn cast_counterspell_at(
@@ -767,11 +772,17 @@ fn cast_counterspell_at(
     };
     // --- gycast P2c: a trigger the payment causes (a pitch's life) waits for the spell to be on the stack (`stack::paying`)
     let mark = g.trig_queue.len();
+    let mut x = x; // (a pitch to Disrupting Shoal sets it)
     let paid = stack::paying(g, |g| {
         if use_alt {
-            if !stack::aimed_at(g, id, x, |g| stack::pay_counter_alt(g, q, c, Some(spell)))? {
+            let (paid, pitched) = stack::aimed_at(g, id, x, |g| {
+                let paid = stack::pay_counter_alt(g, q, c, Some(spell));
+                (paid, g.aim_x)
+            });
+            if !paid? {
                 return Ok(Some(format!("Can't pay {}'s alternative cost.", card_name(g, c))));
             }
+            x = pitched;
         } else {
             let prev = g.player_mut(q).pool.spending.replace(Spending::Card(c));
             let why = mana::pay_card_from_pool(g, q, c, gn, &pips);

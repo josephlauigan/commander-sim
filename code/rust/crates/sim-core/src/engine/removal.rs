@@ -181,8 +181,8 @@ pub fn apply_removal(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind: &st
     {
         kind = intern(&format!("dmg{}", crate::impls::t3_aurelia::gisela_scale(g, owner, n))); // Gisela
     }
-    // hexproof doesn't stop a person's spell aimed at their own permanent (CR 702.11b)
-    let own = actor == Some(owner) && crate::human::is_human(g, owner) && {
+    // hexproof doesn't stop its controller's own spell (CR 702.11b); shroud and protection still do
+    let own = actor == Some(owner) && {
         let colors = spell.map(|c| g.db.get(c).colors).unwrap_or_default();
         !g.perm(m).phased && !crate::engine::values::untargetable_by_its_controller(g, m, colors)
     };
@@ -349,7 +349,9 @@ pub fn etb_removal(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         return Ok(()); // put onto the battlefield (Zur): no target; placed by Zur
     }
     let prev = g.rem_src.replace(m);
-    let r = match g.cast_target.filter(|&t| g.perm(t).on_bf && !untargetable(g, t)) {
+    // (their own hexproof permanent may be the target; `apply_removal` asks about shroud and protection)
+    let chosen = g.cast_target.filter(|&t| g.perm(t).on_bf && (g.perm(t).owner == p || !untargetable(g, t)));
+    let r = match chosen {
         Some(t) => apply_removal(g, Some(p), t, rem, Some(cd)), // the target chosen as it was cast
         None => etb_removal_pick(g, p, m),
     };

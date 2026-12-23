@@ -3344,7 +3344,12 @@ fn counter_cast(g: &mut Game, q: PlayerId, ctr: CardId, gp: Option<gycast::Gyp>,
     let mana_only = gp.as_ref().is_some_and(gycast::counter_mana_only);
     // (a price already paid still leaves the additional costs: Deprive's land)
     g.free_counter = prepaid;
-    if !aimed_at(g, target, chosen_x, |g| paying(g, |g| pay_counter_mode(g, q, ctr, t.card, mana_only)))? {
+    // (a pitch to Disrupting Shoal made while paying sets its X)
+    let (paid, chosen_x) = aimed_at(g, target, chosen_x, |g| {
+        let paid = paying(g, |g| pay_counter_mode(g, q, ctr, t.card, mana_only));
+        (paid, g.aim_x)
+    });
+    if !paid? {
         flush_if_idle(g)?;
         return Ok(false);
     }
@@ -3462,10 +3467,9 @@ fn counter_cast(g: &mut Game, q: PlayerId, ctr: CardId, gp: Option<gycast::Gyp>,
         } else {
             g.player_mut(q).gy.push(ctr);
         }
-    } else if gp.is_some() {
-        crate::engine::cast::countered_to_zone(g, q, ctr, zone, &ctx, out.countered_by)?; // exile, or where the counter sends it
     } else {
-        g.player_mut(q).gy.push(ctr);
+        // countered itself: exile from a graveyard, else where the counter sends it (the graveyard for most)
+        crate::engine::cast::countered_to_zone(g, q, ctr, zone, &out.ctx, out.countered_by)?;
     }
     Ok(true)
 }

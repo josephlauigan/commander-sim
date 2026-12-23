@@ -170,8 +170,14 @@ pub fn removal_damage(
         // `apply_removal` stops at "indestructible" before it pays ward: an untargetable creature is no target, and an
         // opponent's ability pays the ward here (a ward it can't pay counters the ability)
         let owner = g.perm(m).owner;
-        if crate::engine::values::untargetable(g, m) || (actor != owner && !crate::engine::ward::pay_ward(g, actor, m)?)
-        {
+        // (hexproof doesn't stop its own controller)
+        let hidden = if actor == owner {
+            let colors = spell.map(|c| g.db.get(c).colors).unwrap_or_default();
+            g.perm(m).phased || crate::engine::values::untargetable_by_its_controller(g, m, colors)
+        } else {
+            crate::engine::values::untargetable(g, m)
+        };
+        if hidden || (actor != owner && !crate::engine::ward::pay_ward(g, actor, m)?) {
             return Ok(0);
         }
     }

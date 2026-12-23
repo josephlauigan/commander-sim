@@ -908,7 +908,6 @@ fn stormtamer_targets_are_people_and_creatures_only() {
 
 // ================================================================== removal of one's own permanents
 #[test]
-#[ignore = "adv: an AI can't remove its own hexproof permanent, open"]
 fn an_ai_bounces_and_destroys_its_own_hexproof_permanent() {
     for kind in ["bounce", "destroy"] {
         let mut g = game();
@@ -937,7 +936,6 @@ fn a_persons_removal_of_their_own_permanent_respects_shroud_and_protection() {
 
 // ================================================================== a counterspell that is countered
 #[test]
-#[ignore = "adv: a countered counterspell always goes to the graveyard, open"]
 fn a_lapsed_counterspell_goes_to_the_top_of_its_library() {
     let mut g = game();
     g.active = Some(P1);
@@ -1078,7 +1076,6 @@ fn a_taken_card_coded_instant_does_what_it_says() {
 }
 
 #[test]
-#[ignore = "adv: Shoal refuses a pitch of another mana value, open"]
 fn a_person_may_pitch_any_blue_card_to_shoal() {
     let mut g = game();
     let cs = hand(&mut g, P0, &["Disrupting Shoal", "Brainstorm"]);

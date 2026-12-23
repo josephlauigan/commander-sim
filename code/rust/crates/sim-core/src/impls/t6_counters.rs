@@ -93,6 +93,21 @@ pub fn shoal_pitch(g: &Game, p: PlayerId, shoal: CardId, x: u32) -> Option<CardI
     min_by(&cs, |c| card_worth(g, p, c, false))
 }
 
+/// the blue card a person pitches to Disrupting Shoal against a spell of mana value `mv` (None: they cancelled). Not
+/// asked when the only one they hold counters it
+fn shoal_choice(g: &Game, p: PlayerId, shoal: CardId, mv: u32) -> Res<Option<CardId>> {
+    let cs = blue_pitch(g, p, shoal);
+    if let [c] = cs[..]
+        && g.db.get(c).cmc == mv
+    {
+        return Ok(Some(c));
+    }
+    let labels: Vec<String> = cs.iter().map(|&c| format!("{} (X = {})", g.db.get(c).name, g.db.get(c).cmc)).collect();
+    let prompt = format!("Disrupting Shoal: exile which blue card from your hand? (the spell's mana value is {mv})");
+    let k = crate::human::choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?;
+    Ok(k.map(|k| cs[k]))
+}
+
 /// Disrupting Shoal resolves: the spell is countered only if its mana value is X (X is the pitched card's value, or
 /// what was paid when it is cast for {X}{U}{U})
 pub fn shoal_counters(g: &Game, spell: CardId, x: u32) -> bool {
@@ -107,7 +122,14 @@ pub fn alt_cost_ok(g: &Game, p: PlayerId, card: CardId, spell: Option<CardId>) -
         "Flare of Denial" => !flare_fodder(g, p).is_empty(),
         "Misdirection" | "Snapback" => !blue_pitch(g, p, card).is_empty(),
         "Commandeer" => blue_pitch(g, p, card).len() >= 2,
-        "Disrupting Shoal" => spell.is_some_and(|s| shoal_pitch(g, p, card, stack_mv(g, s)).is_some()),
+        // a person may pitch any blue card (X is its mana value, so it may counter nothing); the AI only one that counters
+        "Disrupting Shoal" => spell.is_some_and(|s| {
+            if crate::human::is_human(g, p) {
+                !blue_pitch(g, p, card).is_empty()
+            } else {
+                shoal_pitch(g, p, card, stack_mv(g, s)).is_some()
+            }
+        }),
         "Mindbreak Trap" => mindbreak_free(g, p),
         _ => false,
     }
@@ -166,11 +188,16 @@ pub fn pay_alt_cost(g: &mut Game, p: PlayerId, card: CardId, spell: Option<CardI
         }
         "Disrupting Shoal" => {
             let x = stack_mv(g, spell.unwrap());
-            let mut c = shoal_pitch(g, p, card, x).unwrap();
-            if crate::human::is_human(g, p) {
-                let cs: Vec<CardId> = blue_pitch(g, p, card).into_iter().filter(|&y| g.db.get(y).cmc == x).collect();
-                c = crate::human::cards::pick_blue(g, p, &cs, "Disrupting Shoal")?;
-            }
+            let c = if crate::human::is_human(g, p) {
+                let Some(c) = shoal_choice(g, p, card, x)? else { return Ok(false) };
+                // X is the pitched card's mana value: handed to the cast being paid for (`stack::aimed_at` scopes it)
+                if g.aimed.is_some() {
+                    g.aim_x = Some(g.db.get(c).cmc as i32);
+                }
+                c
+            } else {
+                shoal_pitch(g, p, card, x).unwrap()
+            };
             exile_from_hand(g, p, c);
         }
         _ => {} // Mindbreak Trap: {0}

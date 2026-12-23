@@ -243,3 +243,55 @@ fn an_alternative_cost_that_spends_mana_is_floored_once() {
     assert!(altcost::pay_alt(&mut g, P0, c, None).unwrap(), "{{1}}{{B}} and one more, not and three more");
     assert!(ls.iter().all(|&l| g.perm(l).tapped));
 }
+
+fn cast_nth(i: usize) -> F {
+    act(serde_json::json!({"do": "cast", "card": i}))
+}
+
+// ================================================================== a counterspell that is countered
+#[test]
+fn a_countered_counterspell_goes_where_the_counter_sends_it() {
+    for (answer, mana, to_top) in [("Memory Lapse", 2, true), ("Counterspell", 2, false), ("Dissipate", 3, false)] {
+        let mut g = game();
+        g.active = Some(P1);
+        let c = hand(&mut g, P0, &["Counterspell"])[0];
+        lands(&mut g, P0, "Island", 2, false);
+        let (id, _) = push(&mut g, P1, "Demonic Tutor", Ctx::default());
+        hand(&mut g, P1, &[answer]);
+        pool(&mut g, P1, &[('U', mana)]);
+        seat(&mut g, P1, passes(vec![cast_nth(0), by_text("Counterspell")]));
+        assert!(stack::cast_counter_spell(&mut g, P0, c, id).unwrap(), "{answer}");
+        assert!(!countered(&g, id), "{answer}");
+        assert_eq!(g.player(P0).library.last() == Some(&c), to_top, "{answer}: library");
+        assert_eq!(g.player(P0).exile.contains(&c), answer == "Dissipate", "{answer}: exile");
+        assert_eq!(g.player(P0).gy.contains(&c), answer == "Counterspell", "{answer}: graveyard");
+    }
+}
+
+// ================================================================== one's own hexproof permanent
+#[test]
+fn damage_reaches_ones_own_hexproof_permanent_but_not_a_shrouded_one() {
+    for (name, hit) in [("Invisible Stalker", true), ("Silhana Ledgewalker", true), ("Argothian Enchantress", false)] {
+        let mut g = game();
+        let m = perm(&mut g, P0, name);
+        sim_core::engine::removal::apply_removal(&mut g, Some(P0), m, "dmg20", None).unwrap();
+        assert_eq!(!g.perm(m).on_bf, hit, "{name}");
+    }
+}
+
+// ================================================================== Disrupting Shoal: the person picks
+#[test]
+fn a_person_is_asked_before_shoal_exiles_a_card_that_counters_nothing() {
+    for (answer, cancelled) in [(cancel(), true), (by_text("Brainstorm"), false)] {
+        let mut g = game();
+        g.active = Some(P1);
+        let cs = hand(&mut g, P0, &["Disrupting Shoal", "Brainstorm"]);
+        let (id, _) = push(&mut g, P1, "Grave Titan", Ctx::default());
+        seat(&mut g, P0, vec![answer]);
+        let why = human::cast_counterspell(&mut g, P0, cs[0]).unwrap();
+        assert_eq!(why.is_some(), cancelled, "{why:?}");
+        assert_eq!(g.player(P0).hand.len(), if cancelled { 2 } else { 0 });
+        assert!(!countered(&g, id), "X = 1 counters nothing of mana value 6");
+        assert!(g.aim_x.is_none() && g.aimed.is_none() && !g.free_counter);
+    }
+}
