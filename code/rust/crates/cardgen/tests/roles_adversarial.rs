@@ -645,9 +645,9 @@ fn planeswalker_minus_ability_at_or_above_starting_loyalty_gives_no_role() {
     // ASCII hyphen-minus is accepted as a minus too
     let a = walker("3", &["-3: Destroy target creature.", "-2: Counter target spell."]);
     assert_eq!(roles_sorted(&a), ["counter"], "{a:?}");
-    // a loyalty of 0 never makes a cost 0 line an ultimate ("0:" is not a minus), and -0 is
-    let a = walker("0", &["0: Draw two cards.", "+1: Counter target spell."]);
-    assert_eq!(roles_sorted(&a), ["counter", "draw"], "{a:?}");
+    // a printed loyalty of 0 is set as the card enters (Dakkon), so no minus ability is known to be an ultimate
+    let a = walker("0", &["0: Draw two cards.", "+1: Counter target spell.", "−3: Destroy target creature."]);
+    assert_eq!(roles_sorted(&a), ["counter", "draw", "removal"], "{a:?}");
 }
 
 #[test]
@@ -1024,7 +1024,7 @@ fn real_catalog_evidence_never_comes_from_land_backs_prepare_bodies_or_ultimates
             let cost =
                 line.strip_prefix(['−', '-']).and_then(|s| s.split_once(':')).and_then(|(c, _)| c.parse::<u32>().ok());
             if let (Some(l), Some(cost)) = (loyalty, cost) {
-                if cost >= l {
+                if l > 0 && cost >= l {
                     bad.push(format!("{}: {role} cites ultimate {line:?} (loyalty {l})", c.raw.name));
                 }
             }

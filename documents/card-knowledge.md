@@ -322,8 +322,8 @@ toughness-lowering removal:
 code/scripts/cardgen find --role removal:shrink --ident B
 ```
 
-The rules assign every new role and all five sub-tags. A sub-tag needs its own evidence, so a card can lack one it
-should have (Manacles of Decay has `removal` without `removal:shrink`).
+The rules assign every new role and all five sub-tags. A sub-tag needs its own evidence, so a card with a
+rare wording can lack one it should have.
 
 **The new roles and sub-tags** (JD approved the table 2026-12-22):
 

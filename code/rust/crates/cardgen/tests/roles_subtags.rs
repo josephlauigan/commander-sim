@@ -21,6 +21,13 @@ const ORACLE: &str = r###"{"meta":{"schema":1,"bulk_updated_at":"2026-12-11T22:0
 {"name":"Stitcher's Supplier","mana_cost":"{B}","cmc":1.0,"type_line":"Creature — Zombie","oracle_text":"When this creature enters or dies, mill three cards. (Put the top three cards of your library into your graveyard.)","power":"1","toughness":"1","color_identity":["B"],"keywords":["Mill"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"7fd61a18-6e4f-40c5-aa00-3d101ec1ec82"}
 ]}"###;
 
+// More real records, apart from `ORACLE` because the search tests list that catalog in full.
+const GAPS: &str = r###"{"meta":{"schema":1,"bulk_updated_at":"2026-12-11T22:01:57.523+00:00"},"cards":[
+{"name":"Manacles of Decay","mana_cost":"{1}{W}","cmc":2.0,"type_line":"Enchantment — Aura","oracle_text":"Enchant creature\nEnchanted creature can't attack.\n{B}: Enchanted creature gets -1/-1 until end of turn.\n{R}: Enchanted creature can't block this turn.","color_identity":["B","R","W"],"keywords":["Enchant"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"69095c25-6ae6-42f5-9c3d-1d8f86f03fae"},
+{"name":"Flowstone Embrace","mana_cost":"{1}{R}","cmc":2.0,"type_line":"Enchantment — Aura","oracle_text":"Enchant creature\n{T}: Enchanted creature gets +2/-2 until end of turn.","color_identity":["R"],"keywords":["Enchant"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"18a45b81-1946-4be6-8f2c-8c21d11c86f8"},
+{"name":"Dakkon, Shadow Slayer","mana_cost":"{W}{U}{B}","cmc":3.0,"type_line":"Legendary Planeswalker — Dakkon","oracle_text":"Dakkon enters with a number of loyalty counters on him equal to the number of lands you control.\n+1: Surveil 2.\n−3: Exile target creature.\n−6: You may put an artifact card from your hand or graveyard onto the battlefield.","color_identity":["B","U","W"],"keywords":["Surveil"],"layout":"normal","loyalty":"0","legalities":{"commander":"legal"},"oracle_id":"335b5302-2272-405a-b2b8-3943b3df335f"}
+]}"###;
+
 /// A scratch project whose catalog is `ORACLE`.
 struct Env(PathBuf);
 impl Env {
@@ -67,6 +74,13 @@ fn assigned(overrides: &str, name: &str) -> Assignment {
     let e = Env::new();
     let i = e.index();
     roles::generate(&i, overrides).unwrap()[&id(&i, name)].clone()
+}
+/// The rule assignment of a card of `GAPS`.
+fn gap(name: &str) -> Assignment {
+    let e = Env::new();
+    std::fs::write(e.dir().join("oracle.json"), GAPS).unwrap();
+    let i = e.index();
+    roles::generate(&i, "").unwrap()[&id(&i, name)].clone()
 }
 fn subs(pairs: &[(&str, &[&str])]) -> BTreeMap<String, Vec<String>> {
     pairs.iter().map(|(r, s)| (r.to_string(), s.iter().map(|s| s.to_string()).collect())).collect()
@@ -139,6 +153,20 @@ fn rules_give_shrink_to_toughness_removal_only() {
     let row = serde_json::to_value(&murder).unwrap();
     assert!(row.get("sub_tags").is_none());
     assert_eq!(serde_json::from_value::<Assignment>(row).unwrap(), murder);
+}
+
+#[test]
+fn a_repeatable_minus_on_an_aura_is_shrink_and_a_one_turn_pump_is_not() {
+    let manacles = gap("Manacles of Decay");
+    assert_eq!(manacles.roles, ["removal"]);
+    assert_eq!(manacles.sub_tags, subs(&[("removal", &["shrink"])]));
+    assert!(!gap("Flowstone Embrace").has_role("removal"));
+}
+
+#[test]
+fn a_planeswalker_printed_with_loyalty_zero_keeps_its_minus_abilities() {
+    let dakkon = gap("Dakkon, Shadow Slayer");
+    assert!(dakkon.has_role("removal") && dakkon.has_role("cheat") && dakkon.has_role("selection"), "{dakkon:?}");
 }
 
 #[test]
