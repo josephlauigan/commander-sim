@@ -235,6 +235,11 @@ pub fn win_over(g: &mut Game, p: PlayerId, takes: &crate::impls::line_check::Tak
             }
         }
     }
+    // a random loop (Urza's {5}) is played out card by card: the Ballista comes, or it does not
+    if takes.chance.is_some() && !crate::impls::urza_loop::run(g, p)? {
+        crate::glog!(g, "    {}'s loop does not find a way to win", g.player(p).name);
+        return crate::engine::life::check_state(g);
+    }
     let mut left = vec![];
     for q in opps {
         if !takes.who.contains(&q) || cant_lose_now(g, q) {

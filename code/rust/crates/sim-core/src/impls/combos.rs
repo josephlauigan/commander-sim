@@ -604,6 +604,8 @@ pub(crate) fn mana_sink(g: &Game, p: PlayerId, supply: &Supply, line: &[(CardId,
         damage = damage
             || SINK_TUTORS.iter().any(|&(n, pips)| {
                 in_hand(g, p, n).is_some_and(|t| casts(&[t, b]) && supply.pays(g, p, pips))
+                    // (a creature searches as it enters: not under Torpor Orb and its kin)
+                    && (!matches!(n, "Recruiter of the Guard" | "Trinket Mage") || check::enters_work(g, p, true))
                     && (n != "Diabolic Intent"
                         || g.player(p).perms.iter().any(|&m| g.is_creature(m) && !g.perm(m).phased))
             });
@@ -632,6 +634,8 @@ pub(crate) fn mana_sink(g: &Game, p: PlayerId, supply: &Supply, line: &[(CardId,
         Takes::alt(vec![q])
     } else if damage {
         pinged
+    } else if let Some(c) = crate::impls::urza_loop::chance(g, p, line).filter(|_| new_ballista) {
+        Takes { chance: (c < 1.0).then_some(c), ..pinged }
     } else {
         Takes::none()
     }
@@ -684,7 +688,7 @@ fn urza_reservoir(g: &Game, p: PlayerId, pinged: &Takes, line: &[(CardId, &'stat
 
 /// which of `cards` p can cast one after another with unlimited colourless mana: each coloured symbol takes one mana
 /// from a source that makes that colour now, each source used once (cards asking the fewest symbols first)
-fn paid_by_colourless(g: &Game, p: PlayerId, cards: impl Iterator<Item = CardId>) -> Vec<CardId> {
+pub(crate) fn paid_by_colourless(g: &Game, p: PlayerId, cards: impl Iterator<Item = CardId>) -> Vec<CardId> {
     let mut units: Vec<(Colors, u32)> =
         crate::engine::mana::mana_units(g, p, false).iter().map(|u| (u.cols, u.amt)).collect();
     let mut asked: Vec<(usize, CardId, Vec<char>)> = cards
@@ -1304,14 +1308,16 @@ fn ready_and_takes(g: &Game, p: PlayerId, cmb: &Combo) -> (Ready, Option<Takes>)
 /// what going for the ready line `cmb` is worth; None: not offered, a partial kill that would spend a piece of a win
 /// that is ready or a turn away
 fn line_value(g: &Game, p: PlayerId, cmb: &Combo, casts: &[CardId], takes: Option<Takes>) -> Option<f64> {
-    let short = match takes.or_else(|| cmb.takes.map(|f| f(g, p))) {
+    let takes = takes.or_else(|| cmb.takes.map(|f| f(g, p)));
+    let short = match &takes {
         Some(t) => !t.is_empty() && !t.full(g, p),
         None => takes_permanents(cmb),
     };
+    let odds = takes.as_ref().and_then(|t| t.chance);
     if !short {
-        return Some(WIN_VALUE);
+        return Some(WIN_VALUE * odds.unwrap_or(1.0));
     }
-    (!spends_a_win(g, p, cmb, casts)).then_some(PARTIAL_VALUE)
+    (!spends_a_win(g, p, cmb, casts)).then_some(PARTIAL_VALUE * odds.unwrap_or(1.0))
 }
 
 /// a line whose payoff is the table's permanents (Agent of Treachery blinked without end): it takes no player out
@@ -1357,7 +1363,10 @@ fn spends_a_win(g: &Game, p: PlayerId, cmb: &Combo, casts: &[CardId]) -> bool {
     lines_of(g, p).iter().map(|&i| all()[i]).any(|other| {
         other.name != cmb.name
             && other.groups.iter().any(|grp| grp.iter().any(|n| spent.contains(n)))
-            && [g, &next].iter().any(|&at| (other.ready)(at, p).0 && other.takes.is_some_and(|f| f(at, p).full(at, p)))
+            && [g, &next].iter().any(|&at| (other.ready)(at, p).0 && other.takes.is_some_and(|f| {
+                let t = f(at, p);
+                t.chance.is_none() && t.full(at, p)
+            }))
     })
 }
 
@@ -1772,8 +1781,13 @@ fn nonland_mana(g: &Game, p: PlayerId, untapped: bool) -> i32 {
 
 /// combos.SINK_TUTORS: tutors that put Walking Ballista into hand (not to the top of the library, like Enlightened
 /// Tutor, and not an instant or sorcery, like Mystical Tutor and Spellseeker)
-const SINK_TUTORS: [(&str, &str); 3] =
-    [("Recruiter of the Guard", "W"), ("Demonic Tutor", "B"), ("Diabolic Intent", "B")];
+const SINK_TUTORS: [(&str, &str); 5] = [
+    ("Recruiter of the Guard", "W"),
+    ("Demonic Tutor", "B"),
+    ("Diabolic Intent", "B"),
+    ("Fabricate", "U"),
+    ("Trinket Mage", "U"),
+];
 
 /// infinite colourless mana; wins with Urza / Walking Ballista. Two routes, tried over every usable (partner, Monolith)
 /// pair so that an unusable first one does not hide a good second:

@@ -132,17 +132,20 @@ pub struct Takes {
     /// by an alternate win or an emptied library, which a life total that can't change does not stop
     pub alt: bool,
     pub alt_who: Vec<PlayerId>,
+    /// None: certain. Some: the line is a random loop and takes them only with this probability
+    /// (`urza_loop::chance`)
+    pub chance: Option<f64>,
 }
 
 pub type TakesFn = fn(&Game, PlayerId) -> Takes;
 
 impl Takes {
     pub(crate) fn life(who: Vec<PlayerId>) -> Takes {
-        Takes { who, alt: false, alt_who: vec![] }
+        Takes { who, alt: false, alt_who: vec![], chance: None }
     }
 
     pub(crate) fn alt(who: Vec<PlayerId>) -> Takes {
-        Takes { alt_who: who.clone(), who, alt: true }
+        Takes { alt_who: who.clone(), who, alt: true, chance: None }
     }
 
     pub fn none() -> Takes {
@@ -160,8 +163,12 @@ impl Takes {
 
     /// and those of `other`
     pub(crate) fn and(mut self, other: Takes) -> Takes {
-        if other.who.is_empty() {
+        // (what is certain is not added to a random loop: it is offered alone)
+        if other.who.is_empty() || other.chance.is_some() && !self.who.is_empty() {
             return self;
+        }
+        if self.chance.is_some() {
+            return other;
         }
         for &q in &other.alt_who {
             if !self.alt_who.contains(&q) {

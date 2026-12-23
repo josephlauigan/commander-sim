@@ -125,7 +125,8 @@ pub fn tutor(g: &mut Game, p: PlayerId, kind: &str, by: &str) -> Res {
         }
         return Ok(());
     }
-    let Some(name) = ai::tutor_pick(g, p, kind) else { return Ok(()) };
+    let wanted = g.loop_wants.iter().copied().find(|c| g.player(p).library.contains(c));
+    let Some(name) = wanted.or_else(|| ai::tutor_pick(g, p, kind)) else { return Ok(()) };
     let Some(c) = searchable(g, p).into_iter().find(|&c| c == name) else { return Ok(()) };
     let lib = &mut g.player_mut(p).library;
     let i = lib.iter().position(|&x| x == c).unwrap();

@@ -1671,7 +1671,8 @@ fn search(g: &mut Game, p: PlayerId, e: &Effect, x: i32, by: &str) -> Res {
             g.player_mut(p).library.push(c); // put back: removed below like the AI's pick
             c
         } else {
-            let pick = crate::ai::dsl_search_pick(g, p, &f, &cands);
+            let wanted = g.loop_wants.iter().copied().find(|c| cands.contains(c));
+            let pick = wanted.or_else(|| crate::ai::dsl_search_pick(g, p, &f, &cands));
             pick.unwrap_or_else(|| max_by(&cands, |c| card_value(g, p, c) * 1000.0 + g.db.get(c).cmc as f64).unwrap())
         };
         let lib = &mut g.player_mut(p).library;

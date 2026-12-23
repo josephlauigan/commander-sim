@@ -3297,7 +3297,7 @@ fn ring(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     Ok(())
 }
 
-fn burden(g: &Game, src: PermId) -> i64 {
+pub(crate) fn burden(g: &Game, src: PermId) -> i64 {
     g.perm(src).data.get(DataKey::Burden).map_or(0, Val::int)
 }
 
@@ -3345,7 +3345,7 @@ fn ring_draw(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<Ve
     Ok(vec![opt_ability(2.0 + b as f64, "The One Ring".into(), src, ring_go, 0)])
 }
 
-fn ring_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
+pub(crate) fn ring_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.perm(src).tapped {
         return Ok(false);
     }

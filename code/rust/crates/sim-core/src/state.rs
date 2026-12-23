@@ -1678,6 +1678,10 @@ pub struct Game {
     pub loop_groups: &'static [&'static [&'static str]],
     /// the colours of the source whose targets are being chosen or checked (CR 702.11c: hexproof from a colour)
     pub targeting: crate::cards::Colors,
+    /// the cards a loop in progress is looking for: a search or a Ponder takes one of them (`urza_loop::run`)
+    pub loop_wants: Vec<CardId>,
+    /// the blue mana that loop has left for cards cast from the hand
+    pub loop_blue: u8,
     /// token artifacts kept as counts that changed hands: (holder, their owner, [Treasures, Clues, Food, Blood])
     pub token_loans: Vec<(PlayerId, PlayerId, [u32; 4])>,
     /// the persons who passed a loop's window, at what board and hand size: not asked again there for the same loop
@@ -1896,6 +1900,8 @@ impl Game {
             loop_groups: &[],
             targeting: crate::cards::Colors::NONE,
             token_loans: vec![],
+            loop_wants: vec![],
+            loop_blue: 0,
             window_passed: vec![],
             deaths_turn: None,
             zur_due: vec![],

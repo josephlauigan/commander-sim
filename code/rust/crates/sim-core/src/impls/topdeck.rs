@@ -61,7 +61,23 @@ pub fn put_back(g: &mut Game, p: PlayerId, n: usize, exclude: Option<CardId>) ->
         return Ok(());
     }
     for _ in 0..n {
-        let rest: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&x| Some(x) != exclude).collect();
+        let mut rest: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&x| Some(x) != exclude).collect();
+        // a loop in progress gives up what it has no use for first, then what it wants least
+        if !g.loop_wants.is_empty() {
+            let wanted = |x: &CardId| crate::impls::urza_loop::wanted(g, p, *x);
+            let least = rest.iter().filter_map(wanted).max();
+            let spare: Vec<CardId> = rest.iter().copied().filter(|x| wanted(x).is_none()).collect();
+            // (an engine it can't cast from the hand is good in the library: that one first)
+            let idle = spare.iter().filter_map(|&x| crate::impls::urza_loop::rank(g, x)).max();
+            if spare.is_empty() {
+                rest.retain(|x| wanted(x) == least);
+            } else {
+                rest = spare;
+                if idle.is_some() {
+                    rest.retain(|&x| crate::impls::urza_loop::rank(g, x) == idle);
+                }
+            }
+        }
         if rest.is_empty() {
             return Ok(());
         }
@@ -130,6 +146,18 @@ fn ponder(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
         return Ok("gy");
     }
     let top = look(g, p, 3);
+    // a loop in progress takes what it is looking for
+    let takes = |w: &CardId| {
+        top.iter().position(|c| c == w).filter(|&i| crate::impls::urza_loop::wanted(g, p, top[i]).is_some())
+    };
+    if let Some(i) = g.loop_wants.iter().find_map(takes) {
+        let mut rest = top.clone();
+        let found = rest.remove(i);
+        g.player_mut(p).library.extend(rest);
+        g.player_mut(p).library.push(found);
+        draw(g, p, 1, false)?;
+        return Ok("gy");
+    }
     if crate::human::is_human(g, p) {
         // "put them back in any order. You may shuffle." The first pick is the top card.
         let order = if top.len() > 1 {
@@ -155,7 +183,8 @@ fn ponder(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
         return Ok("gy");
     }
     let best = top.iter().map(|&x| desire(g, p, x)).fold(f64::NEG_INFINITY, f64::max);
-    if !top.is_empty() && best < KEEP {
+    // (a loop whose card isn't among them shuffles: the draw is then one of the whole library, as its odds count it)
+    if !top.is_empty() && (best < KEEP || !g.loop_wants.is_empty()) {
         g.player_mut(p).library.extend(top);
         shuffle_library(g, p);
     } else {
@@ -228,7 +257,7 @@ fn top_draw(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<Vec
     }])
 }
 
-fn top_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
+pub(crate) fn top_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     let on = |g: &Game| g.perm(src).on_bf && g.perm(src).owner == p;
     if !on(g) || g.perm(src).tapped {
         return Ok(false);
