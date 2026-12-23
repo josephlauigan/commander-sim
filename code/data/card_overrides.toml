@@ -5214,7 +5214,7 @@ status = "Full"
 note = "draw two, then proliferate (your creatures' +1/+1 counters, loyalty, opponents' -1/-1 and poison); {U/P} is paid with 2 life when blue is short"
 
 ["Thalia, Guardian of Thraben"]
-tags = "human pow=2 tgh=1"
+tags = "leg human pow=2 tgh=1"
 kws = ["first strike"]
 dsl = []
 status = "Full"
@@ -5614,8 +5614,9 @@ status = "Full"
 note = "whenever you cast a legendary spell, draw a card (once each turn); {7}, {T}, as a sorcery: exile the best opposing nonland permanent (worth 3 or more; Jodah is cast first when it can be), then it transforms into Hydaelyn: a 4/4 indestructible that at the beginning of your combat puts a +1/+1 counter on another creature of yours (Jodah first, else the most valuable, legends preferred), which is indestructible until your next turn and draws a card if legendary"
 
 ["Venser, Shaper Savant"]
+tags = "leg pow=2 rem=bounce tgt=nl etb flash"
 status = "Full"
-note = "flash; bounces a spell (as a counter, the spell returns to hand) or a permanent"
+note = "flash; when it enters, return target spell or permanent to its owner's hand: a trigger of its own, for the AI and a person, that can be countered and that Hushbringer stops"
 
 ["Venser, the Sojourner"]
 tags = "leg"
@@ -11125,3 +11126,6 @@ tags = "ctr=opp remand rem=bounce tgt=nl"
 dsl = []
 status = "Full"
 note = "returns an opponent's spell (one that can't be countered too) or nonland permanent to its owner's hand; the back face is a land"
+
+["Thor, Asgard's Avenger"]
+tags = "leg pow=4 thor"

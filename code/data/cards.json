@@ -142698,6 +142698,7 @@
    "generic": 1,
    "pips": "W",
    "tags": {
+    "leg": true,
     "human": true,
     "pow": "2",
     "tgh": "1"
@@ -145182,6 +145183,7 @@
    "generic": 2,
    "pips": "RR",
    "tags": {
+    "leg": true,
     "pow": "4",
     "thor": true
    },
@@ -145200,7 +145202,7 @@
    "ward": 0,
    "identity": "R",
    "game_changer": false,
-   "source": "manual",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 4,
@@ -155838,6 +155840,7 @@
    "generic": 2,
    "pips": "UU",
    "tags": {
+    "leg": true,
     "pow": "2",
     "rem": "bounce",
     "tgt": "nl",
@@ -155858,7 +155861,7 @@
    "ward": 0,
    "identity": "U",
    "game_changer": false,
-   "source": "manual",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 4,
