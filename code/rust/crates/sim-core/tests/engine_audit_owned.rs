@@ -190,14 +190,12 @@ fn drain_pair(pair: [&str; 2]) -> i32 {
 }
 
 #[test]
-#[ignore = "engine audit: Sanguine Bond and Exquisite Blood depth guard, open"]
 fn person_sanguine_bond_and_exquisite_blood_drain_to_death() {
     // Each trigger causes the other; the loop ends only when no opponent is left.
     assert_eq!(drain_pair(["Sanguine Bond", "Exquisite Blood"]), 0, "one life gained kills the opponent");
 }
 
 #[test]
-#[ignore = "engine audit: Sanguine Bond and Exquisite Blood depth guard, open"]
 fn ai_seat_sanguine_bond_and_exquisite_blood_drain_to_death() {
     // The same loop without the combo shortcut, on a seat no person plays.
     let mut g = game();

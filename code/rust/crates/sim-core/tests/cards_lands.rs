@@ -259,6 +259,8 @@ fn an_outside_deck_goes_for_a_ready_combo() {
     lands(&mut g, P0, "Swamp", 5, false);
     perm(&mut g, P0, "Sanguine Bond");
     hand(&mut g, P0, &["Exquisite Blood"]);
+    perm(&mut g, P0, "Blood Artist"); // what starts the loop: a creature to sacrifice for a drain
+    perm(&mut g, P0, "Viscera Seer");
     assert!(cardcode::combo_options(&mut g, P0, 0.5, None).unwrap().is_empty()); // not at the end of a turn
     let o = cardcode::combo_options(&mut g, P0, 0.5, Some(false)).unwrap();
     assert_eq!(labels(&o), ["combo: Sanguine Bond + Exquisite Blood"]);

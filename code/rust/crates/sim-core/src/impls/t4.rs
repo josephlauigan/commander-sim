@@ -1382,38 +1382,120 @@ fn scepter_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     if pl.hand.iter().any(|&x| imprintable(g, x) && g.db.get(x).tags.has(Tag::Rem)) { 30 } else { 0 }
 }
 
-/// Sanguine Bond: your life gain drains the most threatening opponent; with Exquisite Blood a combo
+// ------------------------------------------------------------------ the life-gain / life-loss loop
+/// Past this many steps in one turn (a drain or the life gained from one) the rest of the loop is taken at once, as a
+/// shortcut (CR 732.2a): each drain kills the opponent it names, and the loop stops when no opponent can die
+const LOOP_STEPS: u32 = 40;
+/// "Whenever you gain life, ... opponent(s) lose ... life"
+const DRAINERS: [&str; 5] = [
+    "Sanguine Bond",
+    "Vito, Thorn of the Dusk Rose",
+    "Enduring Tenacity",
+    "Marauding Blight-Priest",
+    "Starscape Cleric",
+];
+/// "Whenever an opponent loses life, you gain that much life"
+const FEEDERS: [&str; 2] = ["Exquisite Blood", "Bloodthirsty Conqueror"];
+
+/// p has both halves of the loop on the battlefield
+fn loop_closed(g: &Game, p: PlayerId) -> bool {
+    let has = |names: &[&str]| {
+        g.player(p).perms.iter().any(|&m| {
+            let x = g.perm(m);
+            !x.phased && !x.neutered && x.cd.is_some_and(|c| names.contains(&&*g.db.get(c).name))
+        })
+    };
+    has(&DRAINERS) && has(&FEEDERS)
+}
+
+/// losing all of its life would take q out of the game
+pub fn can_die(g: &Game, q: PlayerId) -> bool {
+    g.player(q).alive
+        && !g.player(q).life_locked
+        && !crate::impls::t0_giada::cant_lose(g, q)
+        && !crate::impls::t6_stax::grace_active(g, q)
+        && !crate::impls::tymna_cards::unlife(g, q)
+}
+
+/// (this turn's loop steps, the opponent a person named for the loop)
+fn loop_steps(g: &Game) -> (u32, Option<PlayerId>) {
+    match g.drain_loop {
+        (Some(s), k, q) if s == g.turn_stamp() => (k, q),
+        _ => (0, None),
+    }
+}
+
+/// one more step of p's loop. False: it has gone on past the shortcut and no opponent of p's can die, so it has no
+/// result and stops here
+fn loop_step(g: &mut Game, p: PlayerId) -> bool {
+    let (k, q) = loop_steps(g);
+    if k >= LOOP_STEPS && !g.opps(p).any(|o| can_die(g, o)) {
+        return false;
+    }
+    g.drain_loop = (Some(g.turn_stamp()), k + 1, q);
+    true
+}
+
+/// one life change of the loop: what it triggers waits in the queue, so the loop runs as a list, not as calls nested
+/// in one another, and a player it killed leaves before the next step
+fn loop_life(g: &mut Game, f: impl FnOnce(&mut Game) -> Res) -> Res {
+    g.resolving += 1;
+    let r = f(g).and_then(|()| crate::engine::life::check_state(g));
+    g.resolving -= 1;
+    r
+}
+
+/// Sanguine Bond: your life gain drains an opponent
 fn bond(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
     let o = crate::engine::hooks::trigger_controller(g, src);
-    if p == o && g.opps(p).next().is_some() && g.bond_depth < 3 {
+    if p == o && g.opps(p).next().is_some() {
         bond_drain(g, o, src, n, "Sanguine Bond", &format!("an opponent loses {n} life"))?;
     }
     Ok(())
 }
 
 /// "target opponent loses N life" (Sanguine Bond, Vito, Enduring Tenacity): the target is chosen as the trigger goes on the
-/// stack (CR 601.2c; a person is asked when there is more than one opponent) and must still be a legal target as it
-/// resolves (CR 608.2b: an opponent who left the game, or who gained hexproof, means nothing happens)
+/// stack (CR 601.2c; a person is asked when there is more than one opponent, and in a loop only once for each) and must
+/// still be a legal target as it resolves (CR 608.2b: an opponent who left the game, or who gained hexproof, means
+/// nothing happens)
 pub fn bond_drain(g: &mut Game, p: PlayerId, src: PermId, n: i32, card: &str, name: &str) -> Res {
+    let closed = loop_closed(g, p);
+    let (steps, named) = loop_steps(g);
+    let shortcut = closed && steps >= LOOP_STEPS;
+    let named = named.filter(|&q| closed && g.player(q).alive && choice::player_legal(g, p, q, &|_, _| true));
     let label = format!("{card}: which opponent loses {n} life?");
-    let cands = |g: &Game| choice::players_where(g, p, &|_, q| q != p);
+    let cands = |g: &Game| match named {
+        Some(q) => vec![Tgt::Player(q)],
+        None => choice::players_where(g, p, &|_, q| q != p),
+    };
     let legal = |g: &Game, t: Tgt| matches!(t, Tgt::Player(q) if q != p && choice::player_legal(g, p, q, &|_, _| true));
     let slot = Slot::one(&label, &cands, &legal);
     let ai = |g: &Game| bond_pick(g, p, n).map(TrigChoice::of_player);
     let Some(ch) = target_window(g, p, Some(src), name, Some(5.0), &Spec::single(&slot), &ai)? else { return Ok(()) };
     let Some(q) = ch.player(0) else { return Ok(()) };
-    g.bond_depth += 1;
-    let r = lose_life(g, q, n, Some(p), "drain", None);
-    g.bond_depth -= 1;
-    r
+    if !closed {
+        return lose_life(g, q, n, Some(p), "drain", None);
+    }
+    if !loop_step(g, p) {
+        return Ok(());
+    }
+    if crate::human::is_human(g, p) {
+        g.drain_loop.2 = Some(q);
+    }
+    let n = if shortcut && can_die(g, q) { n.max(g.player(q).life) } else { n };
+    loop_life(g, |g| lose_life(g, q, n, Some(p), "drain", None))
 }
 
-/// the AI's opponent who loses the life: one it kills, else the most threatening, of the opponents it may target. Pure.
+/// the AI's opponent who loses the life: one it kills, else the most threatening, of the opponents it may target (in a
+/// loop that has run long, of those that can die). Pure.
 pub fn bond_pick(g: &Game, p: PlayerId, n: i32) -> Option<PlayerId> {
-    let os: Vec<PlayerId> = choice::players_where(g, p, &|_, q| q != p)
+    let mut os: Vec<PlayerId> = choice::players_where(g, p, &|_, q| q != p)
         .into_iter()
         .filter_map(|t| if let Tgt::Player(q) = t { Some(q) } else { None })
         .collect();
+    if loop_steps(g).0 >= LOOP_STEPS && os.iter().any(|&q| can_die(g, q)) {
+        os.retain(|&q| can_die(g, q));
+    }
     let dead: Vec<PlayerId> =
         os.iter().copied().filter(|&q| g.player(q).life <= n && !g.player(q).life_locked).collect();
     if !dead.is_empty() {
@@ -1422,14 +1504,22 @@ pub fn bond_pick(g: &Game, p: PlayerId, n: i32) -> Option<PlayerId> {
     max_by(&os, |q| threat(g, p, q))
 }
 
-/// Exquisite Blood: opponents' life loss gains you life; with Sanguine Bond a combo
+/// the life Exquisite Blood and Bloodthirsty Conqueror give o for an opponent's loss of n
+pub fn feed(g: &mut Game, o: PlayerId, n: i32) -> Res {
+    if !loop_closed(g, o) {
+        return gain(g, o, n); // nothing turns the gain back into a loss
+    }
+    if !loop_step(g, o) {
+        return Ok(());
+    }
+    loop_life(g, |g| gain(g, o, n))
+}
+
+/// Exquisite Blood: opponents' life loss gains you life
 fn blood(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
     let o = owner(g, src);
-    if p != o && g.bond_depth < 3 && trigger_window(g, o, Some(src), &format!("gain {n} life"), Some(4.0))? {
-        g.bond_depth += 1;
-        let r = gain(g, o, n);
-        g.bond_depth -= 1;
-        r?;
+    if p != o && trigger_window(g, o, Some(src), &format!("gain {n} life"), Some(4.0))? {
+        feed(g, o, n)?;
     }
     Ok(())
 }

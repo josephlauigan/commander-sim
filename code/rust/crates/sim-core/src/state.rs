@@ -1660,8 +1660,9 @@ pub struct Game {
     pub blink_depth: u32,
     /// how deep Consecrated Sphinx draws are nested (two Sphinxes feed each other: t4's `g.sphinx_depth`)
     pub sphinx_depth: u32,
-    /// how deep Sanguine Bond / Exquisite Blood are nested (t4's `g.bond_depth`)
-    pub bond_depth: u32,
+    /// the life-gain / life-loss loop (Sanguine Bond with Exquisite Blood and their like): its drains this turn, and
+    /// the opponent a person named for it (`impls/t4.rs`)
+    pub drain_loop: (Option<TurnStamp>, u32, Option<PlayerId>),
     /// creatures that died this turn while Mahadi, Emporium Master was out (t4's `g.deaths_turn`, current turn only)
     pub deaths_turn: Option<(TurnStamp, i32)>,
     /// The Eternal Wanderer's exiles, back at their owner's next end step: (owner, card) (zur's `g.zur_due`)
@@ -1870,7 +1871,7 @@ impl Game {
             chatter_depth: 0,
             blink_depth: 0,
             sphinx_depth: 0,
-            bond_depth: 0,
+            drain_loop: (None, 0, None),
             deaths_turn: None,
             zur_due: vec![],
             resto_target: None,

@@ -12,14 +12,14 @@ use crate::ai::hand_key; // --- phase4-hand-off
 use crate::ai::plans::DRAIN_PAYOFFS;
 use crate::cards::CardDb;
 use crate::engine::cast::{cast_card, castable};
-use crate::engine::life::lose_life;
+use crate::engine::life::{check_state, lose_life};
 use crate::engine::mana::{can_pay, can_pay_with_rituals, cost_of, cost_of_x, pay, seq_cost_x}; // --- ai-fix: C
 use crate::engine::mana::{can_pay_spell, pay_spell};
 use crate::engine::removal::legal_targets;
 use crate::engine::repl;
 use crate::engine::stack::{ability_run_w, ability_window, trigger_window};
 use crate::engine::tutors::card_worth;
-use crate::engine::values::{has_type, untargetable};
+use crate::engine::values::{has_type, pval, untargetable};
 use crate::engine::zones::{Enter, die, draw, enter, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
@@ -214,7 +214,7 @@ pub static BASE: [Combo; 14] = [
         groups: &[&["Sanguine Bond"], &["Exquisite Blood"]],
         ready: bond,
         mana: (0, ""),
-        finish: None,
+        finish: Some(bond_start),
         xcost: &[],
         steps: &[],
     },
@@ -1383,24 +1383,79 @@ fn aluren(g: &Game, p: PlayerId) -> Ready {
     NOT_READY()
 }
 
-/// infinite drain on any life change
+/// what starts the drain loop now: a creature sacrificed for a death drain (or to Goblin Bombardment's damage), a
+/// Walking Ballista counter, or a Gray Merchant to cast
+enum Starter {
+    Sacrifice(PermId, PermId),
+    Ping(PermId),
+    Cast(CardId),
+}
+
+fn bond_starter(g: &Game, p: PlayerId) -> Option<Starter> {
+    let payoff = loop_payoff(g, p);
+    for outlet in crate::impls::common::outlets(g, p) {
+        let bombardment = g.perm(outlet).cd.is_some_and(|c| name_of(g, c) == "Goblin Bombardment");
+        if !bombardment && payoff.is_none() {
+            continue;
+        }
+        let fodder = g
+            .player(p)
+            .perms
+            .iter()
+            .copied()
+            .filter(|&m| {
+                g.is_creature(m)
+                    && !g.perm(m).phased
+                    && (bombardment || Some(m) != payoff)
+                    && !g.perm(m).is_cmd
+                    && !crate::engine::values::no_sac(g, m)
+            })
+            .min_by(|&a, &b| pval(g, a).total_cmp(&pval(g, b)));
+        if let Some(m) = fodder {
+            return Some(Starter::Sacrifice(outlet, m));
+        }
+    }
+    if let Some(m) = on_bf(g, p, "Walking Ballista").filter(|&m| g.perm(m).plus > 0) {
+        return Some(Starter::Ping(m));
+    }
+    in_hand(g, p, "Gray Merchant of Asphodel").map(Starter::Cast)
+}
+
+/// infinite drain on any life change: the two halves, and something that makes the first life change
 fn bond(g: &Game, p: PlayerId) -> Ready {
-    let a = on_bf(g, p, "Sanguine Bond");
-    let b = on_bf(g, p, "Exquisite Blood");
-    if let (Some(a), Some(b)) = (a, b) {
-        return (true, vec![a, b], vec![]);
+    let halves = ["Sanguine Bond", "Exquisite Blood"];
+    let out: Vec<PermId> = halves.iter().filter_map(|n| on_bf(g, p, n)).collect();
+    let casts: Vec<CardId> =
+        halves.iter().filter(|n| on_bf(g, p, n).is_none()).filter_map(|n| in_hand(g, p, n)).collect();
+    if out.len() + casts.len() < 2 || out.is_empty() {
+        return NOT_READY();
     }
-    if let Some(a) = a
-        && let Some(c) = in_hand(g, p, "Exquisite Blood")
-    {
-        return (true, vec![a], vec![c]);
+    with_starter(g, p, (true, out, casts))
+}
+
+/// a drain loop whose halves are `pair` (out or in hand): ready only with something that starts it
+pub(crate) fn with_starter(g: &Game, p: PlayerId, pair: Ready) -> Ready {
+    let (_, out, mut casts) = pair;
+    match bond_starter(g, p) {
+        None => return NOT_READY(),
+        Some(Starter::Cast(c)) => casts.push(c),
+        Some(_) => {}
     }
-    if let Some(b) = b
-        && let Some(c) = in_hand(g, p, "Sanguine Bond")
-    {
-        return (true, vec![b], vec![c]);
+    (true, out, casts)
+}
+
+/// make the first life change (a Gray Merchant cast has already made it)
+pub(crate) fn bond_start(g: &mut Game, p: PlayerId) -> Res {
+    match bond_starter(g, p) {
+        Some(Starter::Sacrifice(outlet, m)) => crate::impls::common::sac_through(g, p, outlet, m)?,
+        Some(Starter::Ping(m)) => {
+            let Some(q) = crate::impls::t4::bond_pick(g, p, 1) else { return Ok(()) };
+            g.perm_mut(m).plus -= 1;
+            lose_life(g, q, 1, Some(p), "drain", Some(true))?;
+        }
+        _ => {}
     }
-    NOT_READY()
+    check_state(g)
 }
 
 /// exile the library, then Oracle wins; both are spells (counterable)

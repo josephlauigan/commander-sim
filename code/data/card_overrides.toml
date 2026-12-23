@@ -4296,7 +4296,7 @@ types = "E"
 tags = ""
 dsl = []
 status = "Full"
-note = "your life gain drains the most threatening opponent; with Exquisite Blood a combo"
+note = "your life gain: target opponent loses that much (a person picks); with Exquisite Blood or Bloodthirsty Conqueror it loops until the opponents are dead (impls/t4.rs). The AI's combo line needs something that starts it"
 
 ["Sapphire Medallion"]
 status = "Full"

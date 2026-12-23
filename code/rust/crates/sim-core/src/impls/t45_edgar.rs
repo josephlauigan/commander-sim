@@ -64,7 +64,7 @@ use crate::engine::zones::{Enter, Tokens, die, draw, enter, make_tokens, max_by,
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::impls::combos::{Combo, Ready};
+use crate::impls::combos::{Combo, Ready, bond_start, with_starter};
 use crate::impls::common::{WalkerAb, walker};
 use crate::impls::lands::{can_pay_without, pay_without};
 use crate::impls::partials::{at_once, eot_kw, remove_card};
@@ -278,18 +278,11 @@ pub fn bloodletter(g: &Game, p: PlayerId, n: i32) -> i32 {
 }
 
 // ------------------------------------------------------------------ Bloodthirsty Conqueror, Vito
-/// "Whenever an opponent loses life, you gain that much life." (Exquisite Blood's loop guard: three deep)
+/// "Whenever an opponent loses life, you gain that much life." (`t4::feed`: the loop with a drain on life gain)
 fn conqueror(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
     let o = owner(g, src);
-    if p != o
-        && live(g, src)
-        && g.bond_depth < 3
-        && trigger_window(g, o, Some(src), &format!("gain {n} life"), Some(4.0))?
-    {
-        g.bond_depth += 1;
-        let r = gain(g, o, n);
-        g.bond_depth -= 1;
-        r?;
+    if p != o && live(g, src) && trigger_window(g, o, Some(src), &format!("gain {n} life"), Some(4.0))? {
+        crate::impls::t4::feed(g, o, n)?;
     }
     Ok(())
 }
@@ -306,8 +299,8 @@ fn tenacity(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
 
 fn gain_drain(g: &mut Game, src: Src, p: PlayerId, n: i32, card: &str) -> Res {
     let o = crate::engine::hooks::trigger_controller(g, src);
-    // the ability on the stack exists without its source (CR 113.7a): only the event, the controller and the depth are read
-    if p == o && g.opps(p).next().is_some() && g.bond_depth < 3 {
+    // the ability on the stack exists without its source (CR 113.7a): only the event and the controller are read
+    if p == o && g.opps(p).next().is_some() {
         crate::impls::t4::bond_drain(g, o, src, n, card, &format!("target opponent loses {n} life"))?;
     }
     Ok(())
@@ -931,7 +924,7 @@ const GAIN_DRAINS: [&str; 4] = [BOND, VITO, TENACITY, PRIEST];
 const LOSS_GAINS: [&str; 2] = [BLOOD, CONQUEROR];
 
 /// a life-gain drain and a life-loss gain: any life change loops (the plain Sanguine Bond + Exquisite Blood pair is
-/// combos.rs's own entry). Both out, or one out and the other in hand to cast.
+/// combos.rs's own entry). Both out, or one out and the other in hand to cast, and something that starts the loop.
 fn drain_loop_ready(g: &Game, p: PlayerId) -> Ready {
     for a in GAIN_DRAINS {
         for b in LOSS_GAINS {
@@ -939,15 +932,15 @@ fn drain_loop_ready(g: &Game, p: PlayerId) -> Ready {
                 continue;
             }
             match (mine(g, p, a), mine(g, p, b)) {
-                (Some(x), Some(y)) => return (true, vec![x, y], vec![]),
+                (Some(x), Some(y)) => return with_starter(g, p, (true, vec![x, y], vec![])),
                 (Some(x), None) => {
                     if let Some(c) = held(g, p, b) {
-                        return (true, vec![x], vec![c]);
+                        return with_starter(g, p, (true, vec![x], vec![c]));
                     }
                 }
                 (None, Some(y)) => {
                     if let Some(c) = held(g, p, a) {
-                        return (true, vec![y], vec![c]);
+                        return with_starter(g, p, (true, vec![y], vec![c]));
                     }
                 }
                 (None, None) => {}
@@ -962,7 +955,7 @@ pub static COMBOS: [Combo; 1] = [Combo {
     groups: &[&GAIN_DRAINS, &LOSS_GAINS],
     ready: drain_loop_ready,
     mana: (0, ""),
-    finish: None,
+    finish: Some(bond_start),
     xcost: &[],
     steps: &[],
 }];
