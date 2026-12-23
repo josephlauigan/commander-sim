@@ -3,7 +3,7 @@
 
 use sim_core::ai::brain;
 use sim_core::control::{Answer, Request};
-use sim_core::engine::{cast, stack, zones};
+use sim_core::engine::{cast, mana, stack, zones};
 use sim_core::human::script::ScriptHuman;
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::impls::combos;
@@ -15,6 +15,7 @@ use std::sync::Arc;
 const P: PlayerId = PlayerId(0);
 const Q: PlayerId = PlayerId(1);
 const KORVOLD: &str = "korvold-jund-sacrifice";
+const KRENKO: &str = "krenko-mono-red-goblins";
 const R: PlayerId = PlayerId(2);
 const KRAUM: &str = "kraum-tymna-blue-breach-midrange";
 const SISAY: &str = "sisay-legends-toolbox";
@@ -657,4 +658,103 @@ fn a_counterspell_records_the_mana_spent_on_it() {
     let ctr = g.db.id("Mystic Snake").unwrap();
     assert!(stack::cast_counter_spell(&mut g, Q, ctr, id).unwrap());
     assert_eq!(g.entering_spent, 4);
+}
+
+// ------------------------------------------------------------------ the review's "not covered" list
+/// lines whose board does not end the game at once: a lock, an army or a token that attacks next turn, everything
+/// stolen, one player burned, or a line that is never offered
+const NO_WIN_AT_ONCE: [&str; 9] = [
+    "Karn, the Great Creator +",
+    "Mirage Mirror",
+    "Dark Depths",
+    "Peregrine Drake + Deadeye",
+    "Peregrine Drake + Archaeomancer",
+    "Wrathful Red Dragon",
+    "Displacer Kitten",
+    "Miirym + Astral",
+    "Doctor Doom + Necro",
+];
+
+/// every registered line, played out from a board that holds what it needs, wins
+#[test]
+fn every_line_played_out_wins() {
+    let mut bad = vec![];
+    for (n, r) in table::rows().iter().enumerate() {
+        if NO_WIN_AT_ONCE.contains(&r.line) {
+            continue;
+        }
+        let i = combos::combo_index(r.line).unwrap();
+        let mut g = table::build(r);
+        for q in 1..4 {
+            g.player_mut(PlayerId(q)).hand.clear();
+        }
+        let ran = combos::attempt(&mut g, P, i as i64).unwrap();
+        let _ = sim_core::engine::life::check_state(&mut g);
+        if !ran || g.winner != Some(P) {
+            bad.push(format!("row {n} {} ({})", r.line, r.deck));
+        }
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
+}
+
+/// a caster who loses the game while casting (Kambal's trigger takes the last 2 life): the spell leaves with them
+#[test]
+fn a_caster_who_leaves_mid_cast_resolves_nothing() {
+    let mut g = game_of(&[KRAUM, SISAY, KRENKO], 1);
+    perm(&mut g, Q, "Kambal, Consul of Allocation");
+    g.player_mut(P).life = 2;
+    lands(&mut g, P, "Island", 2, false);
+    let c = hand(&mut g, P, &["Brainstorm"])[0];
+    let hand_before = g.player(P).library.len();
+    assert!(mana::pay_spell(&mut g, P, c, 0, "U", false).unwrap());
+    cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
+    assert!(!g.player(P).alive);
+    assert!(g.stack.is_empty());
+    assert_eq!(g.player(P).library.len(), hand_before, "nothing was drawn");
+}
+
+/// a counter doubler acts on the counters a spell enters with, not on the X paid or the spell's mana value
+#[test]
+fn x_with_a_counter_doubler_enters_with_twice_the_counters() {
+    let mut g = game_of(&[KRAUM, SISAY], 1);
+    perm(&mut g, P, "Doubling Season");
+    let c = hand(&mut g, P, &["Walking Ballista"])[0];
+    g.last_x = 6; // the {X}{X} mana a cast with X = 3 leaves here
+    cast::cast_card(&mut g, P, c, "hand", Ctx { x: 3, ..Ctx::default() }).unwrap();
+    let m = g.player(P).perms.iter().copied().find(|&m| &*g.perm(m).name == "Walking Ballista").unwrap();
+    assert_eq!(g.perm(m).plus, 6);
+}
+
+/// Angel's Grace has split second: no spell can be cast to copy it while it is on the stack
+#[test]
+fn angels_grace_on_the_stack_cannot_be_copied_by_a_spell() {
+    let mut g = game_of(&[KRAUM, SISAY], 1);
+    let grace = card(&g, "Angel's Grace");
+    let it = stack::spell_item(&mut g, P, grace, Ctx::default(), 9.0);
+    g.stack.push(it);
+    g.locks_used = true;
+    let twincast = hand(&mut g, Q, &["Twincast"])[0];
+    assert!(!cast::cast_card(&mut g, Q, twincast, "hand", Ctx::default()).unwrap());
+}
+
+/// cascade reads a split card's whole mana value off the stack (CR 709.4b): from a mana value of 4, Expansion //
+/// Explosion (6) is passed over
+#[test]
+fn cascade_reads_both_halves_of_a_split_card() {
+    let mut g = game_of(&[KRAUM, SISAY], 1);
+    let (split, ring) = (card(&g, "Expansion // Explosion"), card(&g, "Sol Ring"));
+    g.player_mut(P).library = vec![ring, split];
+    assert!(sim_core::impls::legends::cascade(&mut g, P, 4, "Maelstrom Nexus").unwrap());
+    assert!(g.player(P).perms.iter().any(|&m| &*g.perm(m).name == "Sol Ring"));
+}
+
+/// a cost reduction applies to the half that is cast: Goblin Electromancer takes {1} off Wear
+#[test]
+fn a_split_half_is_reduced_like_any_instant() {
+    let mut g = game_of(&[KRAUM, SISAY], 1);
+    let c = card(&g, "Wear // Tear");
+    let wear = &sim_core::impls::split::ways(&g, c)[0];
+    assert_eq!(sim_core::impls::split::cost(&g, P, c, wear), (1, "R".to_string()));
+    perm(&mut g, P, "Goblin Electromancer");
+    assert_eq!(sim_core::impls::split::cost(&g, P, c, wear), (0, "R".to_string()));
 }
