@@ -310,7 +310,7 @@ fn a_taken_teferis_protection_moves_one_card() {
     assert!(!zones::cast_teferis_protection(&mut g, P1, 9.0).unwrap());
     assert!(g.player(P0).life_locked && !g.player(P1).life_locked, "its new controller is protected");
     assert_eq!(copies_of(&g, tp), before, "no second card appears");
-    assert!(!g.player(P0).exile.iter().any(|&x| x == tp), "it goes to its owner's exile");
+    assert!(!g.player(P0).exile.contains(&tp), "it goes to its owner's exile");
 }
 
 #[test]
@@ -1034,7 +1034,7 @@ fn a_persons_shoal_x_does_not_leak_into_an_opponents_shoal() {
         .asked()
         .iter()
         .filter_map(|r| r.data["stack"].as_array().map(|s| s[0].clone()))
-        .filter(|x| x["name"] == "Disrupting Shoal" && x["key"] == json!(&*g.player(P1).key))
+        .filter(|x| x["name"] == "Disrupting Shoal" && x["key"] == json!(g.player(P1).key))
         .collect();
     assert!(!xs.is_empty(), "P1 answered with its Shoal: {:?}", h.asked());
     assert_eq!(xs[0]["x"], 2, "{xs:?}");
