@@ -1499,6 +1499,9 @@ pub struct Enter {
     /// it enters with a finality counter (`DataKey::Finality`: Noctis, Prince of Lucis): if it would die it is exiled
     /// instead (`die`, `to_zone_card_inner`)
     pub finality: bool,
+    /// it was cast by escape (`DataKey::Escaped`, Uro): set before its enter trigger, which may resolve later or in a
+    /// copy of the game
+    pub escaped: bool,
 }
 
 impl Default for Enter {
@@ -1515,6 +1518,7 @@ impl Default for Enter {
             x: 0,
             not_creature: false,
             finality: false,
+            escaped: false,
         }
     }
 }
@@ -1703,6 +1707,9 @@ fn make_entry(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Made> {
     }
     if how.not_creature {
         x.data.set(DataKey::NotCreature, Val::Bool(true));
+    }
+    if how.escaped {
+        x.data.set(DataKey::Escaped, Val::Bool(true));
     }
     if how.finality {
         x.data.set(DataKey::Finality, Val::Bool(true)); // a counter on the object: it stays through a copy effect

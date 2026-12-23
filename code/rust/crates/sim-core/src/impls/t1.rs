@@ -1695,16 +1695,12 @@ fn uro(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if m != src {
         return Ok(());
     }
-    let esc = g.uro_escaping;
+    let esc = g.perm(src).data.truthy(DataKey::Escaped);
     let o = g.perm(src).owner;
     if trigger_window(g, o, Some(src), "gain 3 life, draw, put a land", None)? {
         uro_value(g, o)?;
     }
-    if esc {
-        let mut d = PermData::default(); // Python: `src.data = {'escaped': True}`
-        d.set(DataKey::Escaped, Val::Bool(true));
-        g.perm_mut(src).data = d;
-    } else {
+    if !esc {
         die(g, src, "sac")?; // the sacrifice trigger, kept as before
     }
     Ok(())
@@ -1781,10 +1777,7 @@ fn uro_escape_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         g.player_mut(p).gy.push(c);
         return Ok(true);
     }
-    g.uro_escaping = true;
-    let r = enter(g, p, c, Enter { was_cast: true, ..Enter::default() });
-    g.uro_escaping = false;
-    r?;
+    enter(g, p, c, Enter { was_cast: true, escaped: true, ..Enter::default() })?;
     Ok(true)
 }
 
