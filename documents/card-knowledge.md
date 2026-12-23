@@ -355,7 +355,29 @@ too) are the coordinator's readings, open to JD's veto.
 - Cheat: "a permanent card" or "a creature or land card" put into play is `cheat` and `ramp`; a land only is `ramp`.
 - Untapping lands is `untap`; whether such a card also has `ramp` is left to the existing rules.
 
-**Measured** on the 32-role taxonomy:
+**JD's rulings (2026-12-23)**, after a blind audit of the table; they apply over anything above that differs.
+1. A card that returns only itself to hand (Rancor) is not `recursion`.
+2. A card that returns only itself to the battlefield (Reassembling Skeleton) is not `reanimate` or `recursion`.
+3. An outlet that sacrifices only Treasures, Foods, Clues or Blood is not `sac-outlet`; "sacrifice an artifact, a token or
+   another permanent" still is.
+4. Living weapon gives no `tokens`.
+5. Endure, once or repeatedly, is `tokens`, not `counters` (as fabricate).
+6. Firebending is `ramp` only when it adds 2 or more (X counts, and granting it counts); firebending 1 is nothing.
+7. Spending mana as though it were any colour or type is `fixing` when it covers all your mana, not only certain spells.
+8. Every opponent or each player sacrifices: one permanent each is `removal`, also when repeatable; two or more, X,
+   "all" or "the rest" is `wipe` and not `removal`.
+9. A keyword for only your creatures with counters (flying, trample, menace, double strike) is `anthem`; protection
+   keywords only are `protection`, lifelink only is `lifegain`.
+10. Stopping permanents from untapping once is not `stax`; repeatable or standing locks, and stun counters, are.
+11. A spell that draws no more than it discards plus one (itself) is `selection`, not `draw`. Wheels keep `draw`; a
+    permanent is judged on its ability alone.
+12. Shuffling your whole graveyard into your library is `recursion` as a main effect, not as a safety trigger on dying
+    or being put into a graveyard, nor as part of a wheel.
+13. Getting a card from outside the game is not `tutor`, and neither is a companion.
+14. A huge creature is not a `finisher` for its size: it must win the game, make opponents lose, or be a team pump or
+    extra damage meant to kill.
+
+**Measured** on the 32-role taxonomy (before the 2026-12-23 audit fixes):
 - Tuning gold (`roles_gold.toml`, 207 cards): 253 role assignments right, 0 wrong, 0 missed. Regression gold (932 cards):
   1,185 right, 59 wrong, 49 missed (precision 0.953, recall 0.960); nearly all of these are in roles this round did not add.
 - The 244 new regression cards were labelled from Oracle text before any rule existed. The first rule drafts, whose writers
@@ -368,6 +390,11 @@ too) are the coordinator's readings, open to JD's veto.
 - Cards per role on the 2026-12-11 catalog (35,014 cards): `theft` 347, `mill` 634, `graveyard-fill` 266, `wheel` 132,
   `cheat` 447, `untap` 358, `goad` 155. Sub-tags: `removal:shrink` 434, `theft:temporary` 131, `counters:minus` 86,
   `mill:self` 534, `mill:opponent` 314. 2,478 cards changed roles, `self-mill` renames included.
+
+The audit fixes and rulings of 2026-12-23 are tested in `tests/roles_audit.rs`. On the 2026-12-22 catalog they change
+the roles of about 920 cards; on the regression gold they give 1,192 right, 55 wrong, 42 missed (before: 1,185, 59,
+49). The tuning gold stays at 253 right, but its hand-tag `draw` recall falls below the 0.85 threshold (13 of 16): the
+engine tag of Big Score in `data/cards.json` says `draw`, and ruling 11 says `selection`.
 
 ## Roles: the rule stage (phase 3)
 

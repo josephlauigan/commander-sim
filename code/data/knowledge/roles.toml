@@ -87,7 +87,7 @@ no = "a land that only taps for one mana (any single mana, even of any colour); 
 src = "rules"
 guard = """\
 (?i)add|less to (?:cast|activate)|cost.*less|pay .*life rather than|search .*library|additional land|\
-untap.*lands?|land creature token|affinity|produces (?:twice|three times) as much|return.*land cards?.*battlefield|treasure|land cards?[^.]*onto the battlefield|land card[.] put that card onto|create (?:a |two )?tapped (?:powerstone|vibranium)|abilities of all lands|spells you cast have improvise|spell you cast.*without paying|with a luck counter|double the amount of each type of unspent mana|permanent cards?[^.]*onto the battlefield|land card.*the chosen cards onto the battlefield"""
+untap.*lands?|land creature token|affinity|produces (?:twice|three times) as much|return.*land cards?.*battlefield|treasure|land cards?[^.]*onto the battlefield|land card[.] put that card onto|create (?:a |two )?tapped (?:powerstone|vibranium)|abilities of all lands|spells you cast have improvise|spell you cast.*without paying|with a luck counter|double the amount of each type of unspent mana|permanent cards?[^.]*onto the battlefield|land card.*the chosen cards onto the battlefield|firebending"""
 keep_rule = true
 llm_add = false
 
@@ -100,7 +100,7 @@ clauses = [
 ]
 no = "a source of ONE colour; one mana of a chosen colour (`ramp`); a search for ONE basic land type; a Treasure maker (its Treasure's any-colour mana is not the card's own)."
 src = "rules"
-guard = '(?i)add|mana of any|search .*library|landcycling|enchanted land is|becomes the basic land type|player[^.]*searches their library for a basic land'
+guard = '(?i)add|mana of any|search .*library|landcycling|enchanted land is|becomes the basic land type|player[^.]*searches their library for a basic land|basic land types?'
 keep_rule = true
 llm_add = false
 
@@ -138,7 +138,7 @@ clauses = [
 ]
 no = "scry 1 or surveil 1; looking at the top card without moving it; an effect that draws more than it discards (`draw`); fetching a card from the library (`tutor`)."
 src = "rules"
-guard = '(?i)scry|surveil|draw.*discard|discard.*draw|look at|reveal.*top|from among.*hand|connive|recruit|learn|blood token|scries|then put [a-z]+ cards? from your hand on top of your library|back on top of|from your hand.*then draw that many|hideaway'
+guard = '(?i)scry|surveil|draw.*discard|discard.*draw|look at|reveal.*top|from among.*hand|connive|recruit|learn|blood token|scries|then put [a-z]+ cards? from your hand on top of your library|back on top of|from your hand.*then draw that many|hideaway|discard [a-z0-9]+ (?:[a-z]+ )?cards?'
 keep_rule = true
 llm_add = false
 
@@ -168,7 +168,7 @@ src = "rules+llm"
 guard = """\
 (?i)destroy|exile|return|damage|-[0-9x]+/-|fight|sacrifice|control of|control enchanted (?:creature|\
 permanent)|annihilator|put (?:up to [a-z]+ )?target.*library|shuffles.*library|at the beginning.*tap|enchanted.*(?:tap|untap|\
-attack|loses)|it gets -|target permanent.*untap|tap.*target.*(?:creature|permanent|land|artifact|enchantment)|gets? (?:an additional )?[+][0-9x]+/-[0-9x]+|blights? [0-9x]+|owner puts it on|puts it (?:on|into) .*librar|shuffle .*target creature.*librar"""
+attack|loses)|it gets -|target permanent.*untap|tap.*target.*(?:creature|permanent|land|artifact|enchantment)|gets? (?:an additional )?[+][0-9x]+/-[0-9x]+|blights? [0-9x]+|owner puts it on|puts it (?:on|into) .*librar|shuffle .*target creature.*librar|airbend"""
 keep_rule = true
 llm_add = false
 
@@ -226,7 +226,7 @@ no = "keywords printed on the card; bare tapping; a restriction on the card itse
 src = "llm"
 guard = """\
 (?i)can't|cannot|cost|stun counter|unless.*pay|only.*(?:spell|turn)|loses all abilities|enter tapped|don't untap|\
-lands are Mountains|shuffle their library|instead.*sacrifices.*land|^each [^.]*doesn't untap during its controller's|target [^.]*doesn't untap during its controller's|tap target [^.]*[.] it doesn't untap during its controller's|taps an? (?:snow )?land for mana.*that land doesn't untap|no more than [a-z]+ creatures? can attack|that player may pay|(?:that|each) player (?:skips|taps)|a player would (?:draw|begin an extra)|player's maximum hand size is (?:one|two|three|four|five|six|seven|[0-9])|whenever a land (?:an opponent controls )?is tapped for mana, (?:tap|return)|they lose [0-9]+ life for each|tap all untapped [^.]*that player controls|cause abilities"""
+lands are Mountains|shuffle their library|instead.*sacrifices.*land|^each [^.]*doesn't untap during its controller's|target [^.]*doesn't untap during its controller's|tap target [^.]*[.] it doesn't untap during its controller's|taps an? (?:snow )?land for mana.*that land doesn't untap|no more than [a-z]+ creatures? can attack|that player may pay|(?:that|each) player (?:skips|taps)|a player would (?:draw|begin an extra)|player's maximum hand size is (?:one|two|three|four|five|six|seven|[0-9])|whenever a land (?:an opponent controls )?is tapped for mana, (?:tap|return)|they lose [0-9]+ life for each|tap all untapped [^.]*that player controls|cause abilities|cast spells only any time|would begin an extra turn"""
 keep_rule = true
 llm_add = false
 
@@ -271,7 +271,7 @@ clauses = [
 ]
 no = "a card's own flashback, escape or unearth; returning creature cards only to the battlefield (`reanimate` only); returning a card from exile (`blink`); putting cards into the graveyard."
 src = "rules"
-guard = '(?i)graveyard|flashback|soulshift'
+guard = '(?i)graveyard|flashback|soulshift|dies[^.]*return'
 keep_rule = true
 llm_add = false
 
@@ -328,7 +328,7 @@ clauses = [
 ]
 no = "Food, Blood, Map, Junk and other artifact tokens; manifest (a face-down card, not a token); tokens made for an opponent as compensation."
 src = "rules"
-guard = '(?i)token|investigate|amass|populate|incubate|mobilize|afterlife|recruit|fabricate [0-9x]+'
+guard = '(?i)token|investigate|amass|populate|incubate|mobilize|afterlife|recruit|fabricate [0-9x]+|endures?'
 keep_rule = true
 llm_add = false
 
@@ -364,7 +364,7 @@ clauses = [
 ]
 no = "one-shot burn or damage to one player on a spell; damage that can hit a creature or any target (`removal`); life you pay or lose yourself; combat-damage triggers."
 src = "rules+llm"
-guard = '(?i)loses? .*life|damage'
+guard = '(?i)loses? .*life|damage|extort'
 keep_rule = true
 llm_add = false
 
@@ -376,7 +376,7 @@ clauses = [
 ]
 no = "a small life gain tacked onto a removal or other spell; life you pay or lose; one-turn lifelink from a spell or trigger."
 src = "rules"
-guard = '(?i)gain.*life|lifelink|food token|double.*life total'
+guard = '(?i)gain.*life|lifelink|food token|double.*life total|extort'
 keep_rule = true
 llm_add = false
 
@@ -414,7 +414,7 @@ clauses = [
 ]
 no = "being prepared (casting a copy of its own spell face); a card that only copies itself."
 src = "rules+llm"
-guard = '(?i)cop(?:y|ies)|casualty|conspire|replicate|storm|(?:have|has) myriad'
+guard = '(?i)cop(?:y|ies)|casualty|conspire|replicate|storm|(?:have|has) myriad|populate'
 keep_rule = true
 llm_add = false
 
@@ -458,6 +458,6 @@ clauses = [
 ]
 no = "flying, menace, shadow, landwalk, trample or 'can't be blocked' printed on the card itself; trample alone."
 src = "rules+llm"
-guard = '''(?i)flying|menace|fear|shadow|(?:land|island|swamp|mountain|forest|plains)walk|horsemanship|can't be blocked|double strike|intimidate|(?:target(?: (?:dwarf|elf|merfolk))? creature|enchanted creature|equipped creature|other [a-z ]*creatures?|creatures(?: you control)?|all creatures|white creatures|green creatures) (?:gets? [+][0-9]+/[+][0-9]+ and )?(?:gains?|has|have) (?:[a-z]+ )?[a-z]*(?:walk|skulk)\b|creatures with .* can't block this turn'''
+guard = '''(?i)flying|menace|fear|shadow|(?:land|island|swamp|mountain|forest|plains)walk|horsemanship|can't be blocked|double strike|intimidate|(?:target(?: (?:dwarf|elf|merfolk))? creature|enchanted creature|equipped creature|other [a-z ]*creatures?|creatures(?: you control)?|all creatures|white creatures|green creatures) (?:gets? [+][0-9]+/[+][0-9]+ and )?(?:gains?|has|have) (?:[a-z]+ )?[a-z]*(?:walk|skulk)\b|creatures with .* can't block this turn|can't block creatures you control'''
 keep_rule = true
 llm_add = false
