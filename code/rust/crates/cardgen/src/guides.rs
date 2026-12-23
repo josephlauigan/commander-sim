@@ -27,8 +27,9 @@ impl std::fmt::Display for Problem {
 
 /// an ISO date (Spellbook variant ids such as 1580-2034-4871 are not dates)
 const DATE: &str = r"(?<![0-9])[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])(?![0-9])";
-/// `=>`, whatever stands on either side of it (the match takes the two neighbouring words, to show where)
-const ARROW: &str = r"[^\s|(]* ?=> ?[^\s|,.;:)]*";
+/// `=>`, `->` or an arrow sign, whatever stands on either side of it (the match takes the two
+/// neighbouring words, to show where)
+const ARROW: &str = r"[^\s|(]* ?(?:[=-]+>|[→⇒⟶➜]) ?[^\s|,.;:)]*";
 const PHRASES: &str = r"(?i)\b(?:left the list|joined the list|was (?:the|its) commander until|used to be the commander|used to run|now in the 99|(?:was|were) replaced by|it replaced|swapped (?:in|out)|land swaps|earlier list left|took the slot of|rebuilt (?:from|around)|renamed (?:to|from))\b";
 /// `took Mishra's Foundry's place`
 const TOOK_PLACE: &str = r"(?i)\btook [^.;:\n]{1,60}?(?:['’]s|s['’]) place\b";

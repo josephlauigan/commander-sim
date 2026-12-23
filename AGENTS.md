@@ -240,8 +240,8 @@ deck's commander changes, the same PR renames the deck everywhere; keeping the o
 - A swap PR rewrites the guide as if the new list had always been the list. Evidence measured on an earlier list stays
   only if it still says something true about this one, and then says the current list was not re-run.
 - `cardgen validate` enforces it on every `decklists/JD/*.md` (`code/rust/crates/cardgen/src/guides.rs`). It fails on
-  any other ISO date; `=>` anywhere; "left the list", "joined the list", "left on December 20" (or 12/20), "earlier list
-  left"; "was the commander until", "used to be the commander", "now in the 99"; "was replaced by", "it replaced", "took
+  any other ISO date; an arrow (`=>`, `->`, `→`); "left the list", "joined the list", "left on December 20" (or 12/20),
+  "earlier list left"; "was the commander until", "used to be the commander", "now in the 99"; "was replaced by", "it replaced", "took
   the slot of", "took ...'s place"; "used to run", "swapped in/out", "land swaps"; "rebuilt from/around", "renamed
   to/from". Markdown emphasis and code marks do not hide a match. It is strict: reword a sentence it flags. It catches
   only these forms, so read the guide for the rest.
