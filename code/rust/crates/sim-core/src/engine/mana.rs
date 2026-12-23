@@ -545,7 +545,7 @@ pub fn animated_body(g: &Game, l: PermId) -> Option<PermId> {
 
 /// p's lands and the permanent that taps for each: itself, or the creature an animated land became
 fn mana_lands(g: &Game, p: PlayerId) -> impl Iterator<Item = (PermId, PermId)> + '_ {
-    g.player(p).lands.iter().map(|&l| (l, l)).chain(
+    g.player(p).lands.iter().filter(|&&l| !g.perm(l).phased).map(|&l| (l, l)).chain(
         g.animated
             .iter()
             .filter(move |a| g.perm(a.1).on_bf && g.perm(a.1).owner == p && !g.perm(a.1).phased)
@@ -1258,7 +1258,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
     granted_mana(g, p, rite, manual, &mut u);
     if crate::impls::t6_blue::rain_of_filth_active(g, p) {
         // --- card-models-2: Rain of Filth: every land p controls, tapped or not, can be sacrificed for {B}
-        for &l in &pl.lands {
+        for &l in pl.lands.iter().filter(|&&l| !g.perm(l).phased) {
             u.push(Unit::free(Source::SacLand(l), Colors::from_letters("B"), 1));
         }
     }

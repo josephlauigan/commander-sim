@@ -924,8 +924,11 @@ pub fn teferis_protection(g: &mut Game, p: PlayerId) {
     for m in perms {
         g.perm_mut(m).phased = true;
     }
+    // (lands phase out too; they are left tapped as well, so nothing that only asks whether a land is untapped uses one)
     for l in lands {
-        g.perm_mut(l).tapped = true;
+        let x = g.perm_mut(l);
+        x.phased = true;
+        x.tapped = true;
     }
     if !g.control_links.is_empty() {
         crate::engine::control::end_links(g);

@@ -1293,7 +1293,7 @@ pub fn phase_in_for(g: &mut Game, p: PlayerId) {
     let phase_in: Vec<_> = g
         .players
         .iter()
-        .flat_map(|q| q.perms.iter().copied())
+        .flat_map(|q| q.perms.iter().chain(&q.lands).copied())
         .filter(|&m| {
             let x = g.perm(m);
             x.on_bf
