@@ -411,7 +411,14 @@ fn shinobi(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i3
             continue;
         }
         if def.perm {
-            enter(g, p, c, Enter { orig: Some(d), ..Enter::default() })?;
+            // "play them": a permanent card is cast
+            if !crate::engine::cast::ai_wastes_free_cast(g, p, c) && crate::engine::cast::pay_free(g, p, c)? {
+                g.player_mut(d).exile.take(c);
+                g.last_x = 0; // X is 0
+                if !cast_card(g, p, c, "exile", Ctx { owner: Some(d), ..Ctx::default() })? {
+                    g.player_mut(d).exile.push(c);
+                }
+            }
         } else if (def.instant || def.sorcery)
             && !crate::engine::cast::ai_wastes_free_cast(g, p, c)
             && crate::engine::cast::pay_free(g, p, c)?
@@ -436,7 +443,7 @@ fn oni(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i32) -
             .iter()
             .copied()
             .filter(|&c| !g.db.get(c).land && !g.db.get(c).tag(Tag::Ctr))
-            .filter(|&c| g.db.get(c).perm || !crate::engine::cast::ai_wastes_free_cast(g, p, c))
+            .filter(|&c| !crate::engine::cast::ai_wastes_free_cast(g, p, c))
             .collect()
     };
     if cards(g).is_empty() || !trigger_window(g, p, Some(src), "cast a card from that player's hand", Some(5.0))? {
@@ -444,12 +451,15 @@ fn oni(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i32) -
     }
     let cs = cards(g);
     let Some(c) = max_by(&cs, |c| card_worth(g, d, c, false)) else { return Ok(()) };
-    if !g.db.get(c).perm && !crate::engine::cast::pay_free(g, p, c)? {
+    if !crate::engine::cast::pay_free(g, p, c)? {
         return Ok(()); // a cost increase is unpaid: not cast
     }
     remove_first(&mut g.player_mut(d).hand, c);
     if g.db.get(c).perm {
-        enter(g, p, c, Enter { orig: Some(d), ..Enter::default() })?;
+        g.last_x = 0; // X is 0
+        if !cast_card(g, p, c, "exile", Ctx { owner: Some(d), ..Ctx::default() })? {
+            g.player_mut(d).hand.push(c);
+        }
     } else {
         g.player_mut(p).hand.push(c);
         g.last_x = 0; // X is 0

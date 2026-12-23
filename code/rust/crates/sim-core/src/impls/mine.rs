@@ -5018,8 +5018,17 @@ pub fn triad_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
             g.player_mut(d).exile.remove(i);
             crate::engine::turn::play_land_card(g, p, c, "plays")?; // Triple Triad: a land drop
         } else if perm {
-            g.player_mut(d).exile.remove(i);
-            enter(g, p, c, Enter { orig: Some(d), ..Enter::default() })?;
+            // a permanent card played this way is cast
+            if castable(g, p, c, "hand")
+                && !crate::engine::cast::ai_wastes_free_cast(g, p, c)
+                && crate::engine::cast::pay_free(g, p, c)?
+            {
+                g.player_mut(d).exile.remove(i);
+                g.last_x = 0; // X is 0
+                if !cast_card(g, p, c, "exile", Ctx { owner: Some(d), ..Ctx::default() })? {
+                    g.player_mut(d).exile.push(c);
+                }
+            }
         } else if castable(g, p, c, "hand")
             && !crate::engine::cast::ai_wastes_free_cast(g, p, c)
             && crate::engine::cast::pay_free(g, p, c)?
