@@ -30,7 +30,7 @@ pub(crate) fn live_perm(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
         .iter()
         .chain(g.player(p).lands.iter())
         .copied()
-        .find(|&m| !g.perm(m).phased && !g.perm(m).neutered && &*g.perm(m).name == name)
+        .find(|&m| !g.perm(m).phased && !g.perm(m).neutered && g.perm(m).name == name)
 }
 
 /// is p's card `name` a spell on the stack that nothing has countered? (an ability is not the card it came from)
