@@ -830,8 +830,9 @@ static FREYALISE: [WalkerAb; 3] = [
 ];
 
 /// Forests tap for an extra G
-fn nissa_wstw(g: &Game, src: Src, p: PlayerId, l: PermId) -> i32 {
-    (p == g.perm(src).owner && crate::impls::t3_marwyn::is_forest(g, l)) as i32 // Yavimaya: every land
+fn nissa_wstw(g: &Game, src: Src, p: PlayerId, l: PermId) -> (i32, Option<char>) {
+    // "add an additional {G}" (Yavimaya: every land is a Forest)
+    ((p == g.perm(src).owner && crate::impls::t3_marwyn::is_forest(g, l)) as i32, Some('G'))
 }
 
 fn nissa_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {

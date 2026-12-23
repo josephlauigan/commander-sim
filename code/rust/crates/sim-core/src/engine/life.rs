@@ -126,6 +126,23 @@ pub fn lose_life_dealt(
     Ok(dealt)
 }
 
+/// What `n` damage from a source of p's own (Ancient Tomb, City of Brass, a pain land) would take from p now, as
+/// `lose_life_dealt` takes it, without doing it: (the life lost, the part of it that can take p to 0). The mana planner
+/// reads it. Prevented damage and a locked life total lose nothing; under Angel's Grace or Serra's emblem the damage can't
+/// take the last point. Pariah is not counted (the damage is dealt to the creature: the planner treats it as p's)
+pub fn self_damage(g: &Game, p: PlayerId, n: i32) -> (i32, i32) {
+    let pl = g.player(p);
+    if n <= 0 || pl.life_locked || prevents_damage(g, p, Some(p)) {
+        return (0, 0);
+    }
+    let n = n.saturating_mul(stagger_mult(g, p));
+    let n = crate::impls::t3_aurelia::gisela_scale(g, p, n);
+    let n = crate::impls::t45_edgar::bloodletter(g, p, n);
+    let floored = crate::impls::t6_stax::grace_active(g, p)
+        || (pl.emblems.contains(&"serra") && pl.perms.iter().any(|&m| !g.perm(m).phased && g.is_creature(m)));
+    (n, if floored { 0 } else { n })
+}
+
 /// the damage `n` from p's permanent `src` (if any) to the creature `m` as it is dealt: Fiery Emancipation, Stagger and
 /// Gisela change the amount, and damage that is prevented (a prevention effect on `m`, protection, a source whose damage
 /// is prevented) is 0. Lifelink gains this, however much toughness `m` has. Only Old Fat Spider's prevention of all of a

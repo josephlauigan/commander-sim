@@ -80,7 +80,20 @@ pub fn max_min_cost(g: &Game, p: PlayerId, c: crate::ids::CardId) -> i32 {
 
 /// land_mana(g, src, p, land) summed
 pub fn total_land_mana(g: &Game, p: PlayerId, l: crate::ids::PermId) -> i32 {
-    hooked(g, Event::LandMana).iter().map(|(src, imp)| (imp.land_mana.unwrap())(g, *src, p, l)).sum()
+    hooked(g, Event::LandMana).iter().map(|(src, imp)| (imp.land_mana.unwrap())(g, *src, p, l).0).sum()
+}
+
+/// the same, each with its colour (`mana::Extra`)
+pub fn land_extra(g: &Game, p: PlayerId, l: crate::ids::PermId) -> crate::engine::mana::Extra {
+    let mut x = crate::engine::mana::Extra::NONE;
+    for (src, imp) in hooked(g, Event::LandMana) {
+        let (n, colour) = (imp.land_mana.unwrap())(g, src, p, l);
+        match colour {
+            Some(c) => x.add_colour(c, n),
+            None => x.same = x.same.saturating_add(n.clamp(0, 255) as u8),
+        }
+    }
+    x
 }
 
 /// land_colorless(g, src, p, land, n): does a land making n mana make one {C} instead (Damping Sphere)

@@ -600,14 +600,17 @@ pub fn lands_are(g: &Game, ch: char) -> bool {
 
 /// layer 4: land l's basic land types (WUBRG letters: Plains, Island, Swamp, Mountain, Forest). Blood Moon makes a
 /// nonbasic land a Mountain only (its printed types go); Yavimaya and Urborg add Forest and Swamp to every land, and
-/// Leyline of the Guildpact every basic type to its controller's lands (Blood Moon wins: the engine has no timestamps).
+/// Leyline of the Guildpact and Dryad of the Ilysian Grove every basic type to their controller's lands (Blood Moon wins:
+/// the engine has no timestamps).
 pub fn land_types(g: &Game, l: PermId) -> Colors {
     if crate::engine::mana::moon_land(g, l) {
         return Colors::from_letters("R");
     }
     let mut t = g.perm(l).cd.map_or(Colors::NONE, |c| g.db.get(c).land_types);
-    if !g.hooks.is_empty() && leyline(g, g.perm(l).owner) {
-        t = t.union(Colors::from_letters("WUBRG")); // Leyline of the Guildpact: every basic land type
+    let owner = g.perm(l).owner;
+    if !g.hooks.is_empty() && (leyline(g, owner) || crate::cardcode::dryad_colors(g, owner)) {
+        // Leyline of the Guildpact, Dryad of the Ilysian Grove: every basic land type
+        t = t.union(Colors::from_letters("WUBRG"));
     }
     for (ch, s) in [('G', "G"), ('B', "B")] {
         if lands_are(g, ch) {

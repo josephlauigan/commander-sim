@@ -676,8 +676,8 @@ fn khalni_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 
 /// **Mirari's Wake**: whenever you tap a land for mana, add one mana of any type that land produced: every land of
 /// the controller makes one more of its own mana (the +1/+1 for creatures is the compiled anthem)
-fn wake_mana(g: &Game, src: Src, p: PlayerId, _l: crate::ids::PermId) -> i32 {
-    if p == owner(g, src) && on_bf(g, src) { 1 } else { 0 }
+fn wake_mana(g: &Game, src: Src, p: PlayerId, _l: crate::ids::PermId) -> (i32, Option<char>) {
+    (i32::from(p == owner(g, src) && on_bf(g, src)), None) // "one mana of any type that land produced"
 }
 
 // ------------------------------------------------------------------ Gods

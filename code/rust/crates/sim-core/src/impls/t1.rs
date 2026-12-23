@@ -1798,8 +1798,8 @@ fn zr(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
 }
 
 /// lands tap for double
-fn zr_mana(g: &Game, src: Src, p: PlayerId, _l: PermId) -> i32 {
-    (g.perm(src).owner == p) as i32
+fn zr_mana(g: &Game, src: Src, p: PlayerId, _l: PermId) -> (i32, Option<char>) {
+    ((g.perm(src).owner == p) as i32, None) // "one mana of any type that land produced"
 }
 
 // ======================================================== Teysa Karlov (aristocrats)

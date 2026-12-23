@@ -3676,8 +3676,8 @@ fn marwyn(g: &Game, _p: PlayerId, m: PermId) -> u32 {
 }
 
 /// Crypt Ghast (Partial: extort is partials'): Swamps tap for an extra B
-fn ghast(g: &Game, src: Src, p: PlayerId, l: PermId) -> i32 {
-    (p == owner(g, src) && is_swamp(g, l)) as i32
+fn ghast(g: &Game, src: Src, p: PlayerId, l: PermId) -> (i32, Option<char>) {
+    ((p == owner(g, src) && is_swamp(g, l)) as i32, Some('B')) // "add an additional {B}"
 }
 
 /// Collector Ouphe (Approximate): artifact mana (rocks, Treasures) is off for everyone; other artifact abilities
