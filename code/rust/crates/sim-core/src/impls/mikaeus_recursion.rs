@@ -185,7 +185,7 @@ fn undying_covers(g: &Game, p: PlayerId, f: PermId) -> bool {
         return false;
     }
     let mikaeus = has(g, p, Tag::Mikaeus)
-        && !d.tag(Tag::Human)
+        && !crate::engine::chars::is_human_creature(g, f)
         && !d.tag(Tag::Mikaeus)
         && (crate::human::is_human(g, p) || !x.undying);
     mikaeus || d.has_kw("undying") && !g.player(p).is_commander(cd)

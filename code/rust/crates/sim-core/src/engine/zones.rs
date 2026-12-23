@@ -1296,7 +1296,7 @@ fn die_rest(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, creature: bool) ->
     if has(g, p, Tag::Mikaeus)
         && d.creature
         && g.is_creature(m) // not a returned Enduring Tenacity / Vitality (an enchantment, `DataKey::NotCreature`)
-        && !d.tag(Tag::Human)
+        && !crate::engine::chars::is_human_creature(g, m)
         && !d.tag(Tag::Mikaeus)
         && (person || !x.undying) // (a person's creature may come back again: undying only asks that it has no +1/+1 counter now)
         && x.plus <= 0

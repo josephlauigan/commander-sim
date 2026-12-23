@@ -607,7 +607,7 @@ fn tiller_returns(g: &Game, t: PermId) -> bool {
     let d = g.db.get(cd);
     let mikaeus = crate::engine::values::has(g, p, Tag::Mikaeus)
         && d.creature
-        && !d.tag(Tag::Human)
+        && !crate::engine::chars::is_human_creature(g, t)
         && !d.tag(Tag::Mikaeus)
         && (human(g, p) || !x.undying);
     mikaeus || d.has_kw("undying")

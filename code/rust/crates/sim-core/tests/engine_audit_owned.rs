@@ -540,7 +540,6 @@ fn person_dark_depths_removes_an_ice_counter() {
 }
 
 #[test]
-#[ignore = "engine audit: Mikaeus reads Tag::Human (Priest of Gix), open"]
 fn mikaeus_does_not_affect_priest_of_gix() {
     // Oracle: other non-Human creatures; Priest of Gix is a Phyrexian Human Cleric Minion.
     let mut g = game();

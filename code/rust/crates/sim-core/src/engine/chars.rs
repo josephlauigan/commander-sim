@@ -199,6 +199,12 @@ pub fn has_subtype(g: &Game, m: PermId, t: &str) -> bool {
     is_creature(g, m) && !NONCREATURE_TYPES.contains(&t) && all_creature_types(g, m)
 }
 
+/// m is a Human: its printed creature type (or changeling, Maskwood Nexus, a token's type), else the hand tag of a card
+/// built without types. A copy with only one creature type is not (Preston's Illusions)
+pub fn is_human_creature(g: &Game, m: PermId) -> bool {
+    has_subtype(g, m, "human") || (g.perm(m).exc.only_subtype.is_none() && card_tag(g, m, Tag::Human))
+}
+
 // ================================================================== layer 5: colour
 /// a permanent's colours (cards: coloured mana symbols in the cost; tokens: their token colour)
 pub fn colors(g: &Game, m: PermId) -> Colors {
@@ -401,7 +407,7 @@ pub fn static_bonus(g: &Game, m: PermId) -> i32 {
     if has(g, p, Tag::Anthem2) && !tagged(Tag::Anthem2) {
         b += 2; // Elesh Norn, Grand Cenobite
     }
-    if has(g, p, Tag::Anthemnh) && !tagged(Tag::Anthemnh) && !tagged(Tag::Human) {
+    if has(g, p, Tag::Anthemnh) && !tagged(Tag::Anthemnh) && !is_human_creature(g, m) {
         b += 1; // Mikaeus
     }
     if has(g, p, Tag::Warleader) {

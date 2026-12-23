@@ -193,7 +193,7 @@ fn fodder_pool(g: &Game, p: PlayerId, yawg: PermId) -> Vec<PermId> {
                 && d.creature
                 && !g.player(p).is_commander(cd)
                 && !d.tag(Tag::Mikaeus)
-                && ((mik && !d.tag(Tag::Human)) || d.has_kw("undying"))
+                && ((mik && !crate::engine::chars::is_human_creature(g, m)) || d.has_kw("undying"))
         })
         .collect()
 }
