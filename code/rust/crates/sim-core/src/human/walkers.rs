@@ -348,7 +348,7 @@ fn karn_gc_plus(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
         if !crate::engine::ward::pay_ward(g, p, t)? {
             return Ok(());
         }
-        let mv = g.perm(t).cd.map_or(0, |c| g.db.get(c).cmc as i32);
+        let mv = crate::engine::values::mana_value(g, t) as i32;
         let x = g.perm_mut(t);
         let (pw, tg) = (x.pow, x.tgh);
         x.data.set(DataKey::Anim, Val::Bool(true));

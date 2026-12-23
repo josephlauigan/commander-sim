@@ -44,7 +44,7 @@ fn stat(g: &mut Game, p: PlayerId, name: &'static str, n: i64) {
 
 /// the mana value of a permanent (a token or a copy without a card: 0)
 pub fn cmc_of(g: &Game, m: PermId) -> u32 {
-    g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc)
+    crate::engine::values::mana_value(g, m)
 }
 
 pub fn is_seph(g: &Game, m: PermId) -> bool {

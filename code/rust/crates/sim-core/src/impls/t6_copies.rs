@@ -167,14 +167,7 @@ pub(crate) fn copy_targets(g: &Game, kind: Kind) -> Vec<PermId> {
     out
 }
 
-/// the mana value of the permanent (a token with no card behind it, or a face-down one: 0)
-pub(crate) fn mana_value(g: &Game, m: PermId) -> u32 {
-    let x = g.perm(m);
-    if x.data.truthy(DataKey::Facedown) {
-        return 0;
-    }
-    x.cd.map_or(0, |c| g.db.get(c).cmc)
-}
+pub(crate) use crate::engine::values::mana_value;
 
 /// is cd the blank card of a copy of a token with no card record?
 pub(crate) fn is_blank(g: &Game, cd: CardId) -> bool {
@@ -959,7 +952,7 @@ fn stormdrake_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
                 && y.cd.is_some()
                 && g.is_creature(x)
                 && !untargetable(g, x)
-                && y.cd.is_some_and(|c| g.db.get(c).cmc as i32 <= energy)
+                && mana_value(g, x) as i32 <= energy
         })
         .collect();
     let Some(t) = max_by(&cands, |x| pval(g, x)) else { return Ok(()) };
@@ -981,7 +974,7 @@ fn stormdrake_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         gain_control(g, q, src, Duration::Permanent); // and they control the Drake
     }
     g.player_mut(o).energy += 4;
-    let mv = g.perm(t).cd.map_or(0, |c| g.db.get(c).cmc as i32);
+    let mv = crate::engine::values::mana_value(g, t) as i32;
     if g.player(o).energy >= mv {
         g.player_mut(o).energy -= mv;
         crate::glog!(g, "    Volatile Stormdrake: {} pays {{E}} x{mv} for {}", g.player(o).name, g.perm(t).name);

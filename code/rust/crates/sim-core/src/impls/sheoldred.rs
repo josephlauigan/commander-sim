@@ -791,7 +791,7 @@ fn hunt_pick(g: &Game, p: PlayerId) -> Option<(PlayerId, PermId)> {
                     && (g.is_creature(m) || g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER)))
             })
             .collect();
-        let mv = |m: PermId| g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc);
+        let mv = |m: PermId| crate::engine::values::mana_value(g, m);
         let Some(top) = cands.iter().map(|&m| mv(m)).max() else { continue };
         let tied: Vec<PermId> = cands.into_iter().filter(|&m| mv(m) == top).collect();
         let Some(m) = min_by(&tied, |m| pval(g, m)) else { continue };
@@ -808,7 +808,7 @@ fn hunt_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &crate::state::Ctx)
         let mut m = m;
         if crate::human::is_human(g, q) {
             // the person picks among their creatures and planeswalkers tied for the greatest mana value
-            let mv = |g: &Game, x: PermId| g.perm(x).cd.map_or(0, |c| g.db.get(c).cmc);
+            let mv = |g: &Game, x: PermId| crate::engine::values::mana_value(g, x);
             let top = mv(g, m);
             let tied: Vec<PermId> = g
                 .creature_field(q)

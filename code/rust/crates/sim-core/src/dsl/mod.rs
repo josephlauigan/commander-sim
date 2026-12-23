@@ -291,13 +291,13 @@ pub fn matches(g: &Game, p: PlayerId, m: PermId, f: Option<&Filter>, src: Option
         return false;
     }
     let cd = x.cd.map(|c| g.db.get(c));
-    if let (Some(mx), Some(d)) = (f.max_mv, cd)
-        && d.cmc > mx
+    if let (Some(mx), Some(_)) = (f.max_mv, cd)
+        && crate::engine::values::mana_value(g, m) > mx
     {
         return false;
     }
     if let Some(mn) = f.min_mv
-        && cd.is_none_or(|d| d.cmc < mn)
+        && (cd.is_none() || crate::engine::values::mana_value(g, m) < mn)
     {
         return false;
     }
@@ -589,7 +589,7 @@ pub fn wipe_owners(g: &Game, ms: &[PermId]) -> Vec<PlayerId> {
 
 fn snapshot(g: &Game, m: PermId, ctx: &mut DslCtx) {
     let x = g.perm(m);
-    ctx.snapshot = Some((epow(g, m), x.tgh + x.plus, x.cd.map_or(0, |c| g.db.get(c).cmc)));
+    ctx.snapshot = Some((epow(g, m), x.tgh + x.plus, crate::engine::values::mana_value(g, m)));
     ctx.target_owner = Some(x.owner);
 }
 
@@ -2599,7 +2599,7 @@ fn pay_ability_cost_in(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cos
             None => crate::engine::cast::discard_worst(g, p, k)?,
         }
     }
-    LAST_SAC_MV.with(|c| c.set(fod.and_then(|f| g.perm(f).cd).map_or(0, |c| g.db.get(c).cmc as i32)));
+    LAST_SAC_MV.with(|c| c.set(fod.map_or(0, |f| crate::engine::values::mana_value(g, f) as i32)));
     if let Some(f) = fod {
         zones::die(g, f, "sac")?;
     }

@@ -284,7 +284,7 @@ pub fn birthing_pod(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     let Some(f) = cards::pick_perm(g, p, "choose", prompt, &fodder, Some("cancel"))? else {
         return Ok(None); // nothing has been paid yet
     };
-    let mv = g.perm(f).cd.map_or(0, |c| g.db.get(c).cmc); // its last known mana value (CR 608.2h)
+    let mv = crate::engine::values::mana_value(g, f); // its last known mana value (CR 608.2h)
     if engine::mana::pay_phyrexian(g, p, cost, "G", "G", "Birthing Pod")?.is_none() {
         return Ok(None); // cancelled, or the mana is not there: nothing is paid, the creature stays
     }

@@ -752,7 +752,7 @@ fn bats_make(g: &mut Game, src: Src, p: PlayerId, _kinds: &[Sym], n: i32) -> Res
 /// more (ai/brain::cast_removal, human/legal::target_extra_cost). Record that choice here for the resolve.
 fn thirst_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     let target = g.cur_cast.as_ref().filter(|x| x.0 == c).and_then(|x| x.1.target);
-    let needs = target.is_some_and(|t| g.perm(t).cd.is_some_and(|x| g.db.get(x).cmc > 2));
+    let needs = target.is_some_and(|t| crate::engine::values::mana_value(g, t) > 2);
     g.player_mut(p).thirst_kicked = needs;
     Ok(())
 }
@@ -764,7 +764,7 @@ fn thirst_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
 /// `thirst_cast` as it's cast.
 fn thirst(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let Some(t) = ctx.target.filter(|&t| g.perm(t).on_bf) else { return Ok("gy") };
-    let mv = g.perm(t).cd.map_or(0, |x| g.db.get(x).cmc);
+    let mv = crate::engine::values::mana_value(g, t);
     let kicked = g.player(p).thirst_kicked;
     if mv > 2 && !kicked {
         return Ok("gy");

@@ -575,8 +575,9 @@ fn rionya_copies_the_best_creature_and_exiles_the_copies() {
     let new = sim_core::cardcode::combat_start(&mut g, P0).unwrap();
     assert_eq!(new.len(), 1);
     assert!(g.perm(new[0]).token && !g.perm(new[0]).sick);
-    let f = g.registry.get(card(&g, "Rionya, Fire Dancer")).unwrap().end_step.unwrap();
-    f(&mut g, r, P0).unwrap();
+    // the exile is a delayed trigger of its own (CR 603.7): it happens though Rionya is gone
+    sim_core::engine::zones::die(&mut g, r, "destroy").unwrap();
+    sim_core::engine::turn::end_step(&mut g, P0).unwrap();
     assert!(!g.perm(new[0]).on_bf);
 }
 

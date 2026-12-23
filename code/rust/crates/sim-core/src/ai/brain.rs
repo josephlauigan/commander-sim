@@ -1167,7 +1167,7 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
     }
     let t = temp(g, p);
     let target = sample(&mut g.rng, &live, t).unwrap();
-    if &*d.name == "Bloodchief's Thirst" && g.perm(target).cd.is_some_and(|x| g.db.get(x).cmc > 2) {
+    if &*d.name == "Bloodchief's Thirst" && crate::engine::values::mana_value(g, target) > 2 {
         (rg, rp) = crate::engine::mana::cost_of_with(g, p, c, 2, "BB");
         if !can_pay_for(g, p, c, rg + extra, &rp, cv) {
             return Ok(false);

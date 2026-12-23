@@ -383,7 +383,7 @@ fn padeem_kw(g: &Game, src: Src, m: PermId, kw: Sym) -> bool {
 }
 
 fn mv(g: &Game, m: PermId) -> u32 {
-    g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc)
+    crate::engine::values::mana_value(g, m)
 }
 
 /// your upkeep: draw if you control the artifact with the greatest mana value (or one tied for it)

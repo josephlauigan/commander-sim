@@ -208,7 +208,7 @@ pub fn additional_cost(g: &mut Game, p: PlayerId, c: CardId, dry: bool) -> Res<b
                 }
             }
             Choice::Sac(Fodder::Perm(m)) => {
-                g.sac_snapshot = Some((g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc), etgh(g, m)));
+                g.sac_snapshot = Some((crate::engine::values::mana_value(g, m), etgh(g, m)));
                 die(g, m, "sac")?;
             }
             Choice::Tap(m) => g.perm_mut(m).tapped = true,

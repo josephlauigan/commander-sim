@@ -1143,7 +1143,7 @@ fn transmute_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 pub fn transmute_fodder(g: &Game, p: PlayerId) -> Option<PermId> {
     let arts: Vec<PermId> =
         g.player(p).perms.iter().copied().filter(|&m| card_is(g, m, Types::ARTIFACT) && !g.perm(m).phased).collect();
-    let cmc = |m: PermId| g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc);
+    let cmc = |m: PermId| crate::engine::values::mana_value(g, m);
     if g.player(p).plan_tutor.is_some() {
         let cheap: Vec<PermId> = arts.iter().copied().filter(|&m| pval(g, m) < 3.0).collect();
         if let Some(m) = cheap.iter().copied().max_by_key(|&m| cmc(m)) {
@@ -1155,7 +1155,7 @@ pub fn transmute_fodder(g: &Game, p: PlayerId) -> Option<PermId> {
 
 fn transmute(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     let Some(s) = transmute_fodder(g, p) else { return Ok("gy") };
-    let mv = g.db.get(g.perm(s).cd.unwrap()).cmc;
+    let mv = crate::engine::values::mana_value(g, s);
     die(g, s, "sac")?;
     let cs: Vec<CardId> = searchable(g, p).into_iter().filter(|&y| g.db.get(y).types.has(Types::ARTIFACT)).collect();
     if cs.is_empty() {

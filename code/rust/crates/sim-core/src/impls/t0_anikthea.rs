@@ -313,7 +313,7 @@ fn chapter(g: &mut Game, p: PlayerId, src: PermId, n: i64) -> Res {
 /// Narci: the final chapter ability of a Saga p controls resolved: each opponent loses X, p gains X (X = the Saga's
 /// mana value)
 fn saga_final(g: &mut Game, p: PlayerId, saga: PermId) -> Res {
-    let x = g.perm(saga).cd.map_or(0, |c| g.db.get(c).cmc as i32);
+    let x = crate::engine::values::mana_value(g, saga) as i32;
     for n in g.player(p).perms.clone() {
         if !on_bf(g, n) || cname(g, n) != NARCI || owner(g, n) != p {
             continue;
@@ -1293,9 +1293,7 @@ fn calix_link(g: &Game, p: PlayerId) -> Option<PermId> {
         .filter(|&m| on_bf(g, m) && g.perm(m).cd.is_some_and(|c| is_ench(g, c) && !is_saga(g, c)))
         .collect();
     // the one least likely to leave: the cheapest, not an Aura or a God that can die
-    max_by(&cands, |m| {
-        10.0 - g.perm(m).cd.map_or(0.0, |c| g.db.get(c).cmc as f64) - g.is_creature(m) as i32 as f64 * 3.0
-    })
+    max_by(&cands, |m| 10.0 - crate::engine::values::mana_value(g, m) as f64 - g.is_creature(m) as i32 as f64 * 3.0)
 }
 
 fn calix_target_ok(g: &Game, m: PermId) -> bool {

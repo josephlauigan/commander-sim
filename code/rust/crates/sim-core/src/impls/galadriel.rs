@@ -1070,7 +1070,7 @@ fn mangara_cast(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res {
 /// draw a card
 fn tocasia(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let o = g.perm(src).owner;
-    if g.perm(m).owner != o || !g.is_creature(m) || g.perm(m).cd.is_some_and(|cd| g.db.get(cd).cmc > 3) {
+    if g.perm(m).owner != o || !g.is_creature(m) || crate::engine::values::mana_value(g, m) > 3 {
         return Ok(());
     }
     let k = intern(&format!("tocasia{}", src.0));

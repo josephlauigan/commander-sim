@@ -40,10 +40,7 @@ fn live(g: &Game, m: PermId) -> bool {
 
 /// a permanent's mana value: its card's, 0 for a token and for a face-down card (708.2)
 pub fn mv(g: &Game, m: PermId) -> u32 {
-    if g.perm(m).data.truthy(crate::state::DataKey::Facedown) {
-        return 0;
-    }
-    g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc)
+    crate::engine::values::mana_value(g, m)
 }
 
 /// Thanos entered the battlefield this turn (the cost drops by his mana cost)

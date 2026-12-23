@@ -299,7 +299,7 @@ fn tutor_extra(g: &Game, p: PlayerId, tutor: CardId, t: CardId) -> Option<u32> {
     let d = g.db.get(tutor);
     if &*d.name == "Transmute Artifact" {
         let s = crate::impls::rules2::transmute_fodder(g, p)?;
-        let sacked = g.perm(s).cd.map_or(0, |c| g.db.get(c).cmc);
+        let sacked = crate::engine::values::mana_value(g, s);
         return Some(g.db.get(t).cmc.saturating_sub(sacked));
     }
     if d.tag(Tag::Needsac) {

@@ -110,18 +110,20 @@ fn targets_of(
             if LOCK_KINDS.contains(&kind) && !g.auras.is_empty() && cardcode::lock_factor(g, m) < 1.0 {
                 continue;
             }
-            if let (Some(s), Some(d), Some(spell)) = (st, cd, spell) {
-                if &*s.name == "Fatal Push" && d.cmc > 2 && !cardcode::revolt(g, p) {
+            if let (Some(s), Some(_), Some(spell)) = (st, cd, spell) {
+                if &*s.name == "Fatal Push" && crate::engine::values::mana_value(g, m) > 2 && !cardcode::revolt(g, p) {
                     continue;
                 }
-                if &*s.name == "Lay Down Arms" && d.cmc > crate::impls::bulk_white::plains(g, p) {
+                if &*s.name == "Lay Down Arms"
+                    && crate::engine::values::mana_value(g, m) > crate::impls::bulk_white::plains(g, p)
+                {
                     continue; // mana value at most the Plains you control
                 }
                 if &*s.name == "Depressurize" && crate::engine::values::epow(g, m) > 3 {
                     continue; // -3/-0 must leave it at 0 power or less
                 }
                 if &*s.name == "Bloodchief's Thirst"
-                    && d.cmc > 2
+                    && crate::engine::values::mana_value(g, m) > 2
                     && !{
                         let (gn, pips) = crate::engine::mana::cost_of_with(g, p, spell, 2, "BB");
                         crate::engine::mana::can_pay_spell(g, p, spell, gn, &pips, false)
@@ -137,7 +139,7 @@ fn targets_of(
             if !ok {
                 continue;
             }
-            if mv4 && cd.is_some_and(|d| d.cmc > 4) {
+            if mv4 && crate::engine::values::mana_value(g, m) > 4 {
                 continue;
             }
             // (a permanent that lost its abilities has none of its card's wards)
@@ -334,7 +336,7 @@ pub fn apply_removal_rest_for(
     if pval(g, m) >= 5.0 {
         g.player_mut(owner).stat("threats_lost", 1);
     }
-    let (power, mv, tgh) = (epow(g, m), g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc), g.perm(m).tgh);
+    let (power, mv, tgh) = (epow(g, m), crate::engine::values::mana_value(g, m), g.perm(m).tgh);
     let st = spell.map(|s| g.db.get(s).tags.clone()).unwrap_or_default();
     if st.has(Tag::Exiledie) && (kind == "destroy" || kind.starts_with("dmg") || kind.starts_with("shrink")) {
         exile_perm(g, m)?; // Scorching Dragonfire: exiled instead of dying
@@ -641,7 +643,7 @@ pub fn wipe_victim(
         }
         let ty = crate::engine::values::ptypes(g, m);
         let cre = g.is_creature(m);
-        let cmc = g.perm(m).cd.map(|c| g.db.get(c).cmc);
+        let cmc = g.perm(m).cd.map(|_| crate::engine::values::mana_value(g, m));
         let wiped = g.perm(m).name.to_string();
         match kind {
             "vandal" => {

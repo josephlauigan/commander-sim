@@ -388,7 +388,7 @@ fn exile_target_for(g: &Game, p: PlayerId, x: i32) -> Option<PermId> {
                 && !o.phased
                 && g.is_creature(m)
                 && !untargetable(g, m)
-                && o.cd.map_or(0, |c| g.db.get(c).cmc as i32) <= x
+                && crate::engine::values::mana_value(g, m) as i32 <= x
         })
         .collect();
     max_by(&cs, |m| pval(g, m))

@@ -2179,7 +2179,7 @@ fn deed_hit(g: &Game, m: PermId, x: u32) -> bool {
             g.is_creature(m) || t.has(Types::ARTIFACT) || t.has(Types::ENCHANTMENT)
         }
     };
-    kind && p.cd.map_or(0, |c| g.db.get(c).cmc) <= x
+    kind && crate::engine::values::mana_value(g, m) <= x
 }
 
 /// Full: {X}, sacrifice: destroys every artifact, creature and enchantment with mana value X or less; used when

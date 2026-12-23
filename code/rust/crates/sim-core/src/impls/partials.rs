@@ -1684,7 +1684,7 @@ fn controller_of(g: &Game, m: PermId) -> PlayerId {
 fn chain(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let Some(t) = ctx.target.filter(|&t| g.perm(t).on_bf) else { return Ok("gy") };
     let ctrl = controller_of(g, t);
-    let mv = g.perm(t).cd.map(|c| g.db.get(c).cmc);
+    let mv = g.perm(t).cd.map(|_| crate::engine::values::mana_value(g, t));
     apply_removal(g, Some(p), t, "bounce", None)?;
     // an AI that bounced its own permanent on its own turn is re-casting it: the copy may re-cast another
     let recast = if ctrl == p && g.active == Some(p) { mv } else { None };
@@ -2839,7 +2839,7 @@ fn symbiote(g: &Game, src: Src, p: PlayerId, _u: &[Unit]) -> Vec<Unit> {
         g.is_creature(m)
             && m != src
             && has_type(g, m, "elf")
-            && g.perm(m).cd.is_some_and(|c| g.db.get(c).cmc <= 2 && !g.db.get(c).tag(Tag::Dork))
+            && g.perm(m).cd.is_some_and(|c| crate::engine::values::mana_value(g, m) <= 2 && !g.db.get(c).tag(Tag::Dork))
     });
     let Some(elf) = cheap else { return vec![] };
     let Some((d, amt)) = best_dork(g, p) else { return vec![] };

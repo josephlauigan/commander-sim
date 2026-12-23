@@ -389,10 +389,9 @@ pub fn target_extra_cost(g: &Game, _p: PlayerId, c: CardId, x: Target) -> (u32, 
     let (mut gn, mut pips) = (0, String::new());
     if let Target::Perm(m) = x {
         let xm = g.perm(m);
-        if let Some(cd) = xm.cd {
-            let md = g.db.get(cd);
+        if xm.cd.is_some() {
             // Ward is paid separately at its trigger, never as part of the spell cost.
-            if nm(g, c) == "Bloodchief's Thirst" && md.cmc > 2 {
+            if nm(g, c) == "Bloodchief's Thirst" && crate::engine::values::mana_value(g, m) > 2 {
                 gn += 2;
                 pips.push('B'); // kicked: {2}{B} more, any mana value
             }

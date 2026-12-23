@@ -298,3 +298,14 @@ fn dryad_arbor_is_found_as_a_creature_and_taps_once() {
     assert!(sim_core::engine::mana::can_pay(&g, P0, 0, "G", false));
     assert!(!sim_core::engine::mana::can_pay(&g, P0, 2, "", false), "one land, one mana");
 }
+
+/// 708.2: a face-down permanent has no mana value of its card's, wherever a permanent's mana value is read
+#[test]
+fn a_face_down_permanent_has_mana_value_zero() {
+    let mut g = game();
+    let m = perm(&mut g, P1, "Greenbelt Radical");
+    assert!(sim_core::engine::values::mana_value(&g, m) > 0);
+    g.perm_mut(m).data.set(DataKey::Facedown, Val::Bool(true));
+    assert_eq!(sim_core::engine::values::mana_value(&g, m), 0);
+    assert_eq!(sim_core::impls::t6_thanos::mv(&g, m), 0);
+}

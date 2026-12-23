@@ -44,7 +44,7 @@ pub fn bval(g: &Game, p: PlayerId, c: CardId) -> f64 {
     }
     if t.has(Tag::Bahamut) {
         // Mega Flare's reach
-        let mv: u32 = g.player(p).perms.iter().filter_map(|&m| g.perm(m).cd).map(|c| g.db.get(c).cmc).sum();
+        let mv: u32 = g.player(p).perms.iter().map(|&m| crate::engine::values::mana_value(g, m)).sum();
         v += 1.5f64.min(mv as f64 / 15.0);
     }
     v

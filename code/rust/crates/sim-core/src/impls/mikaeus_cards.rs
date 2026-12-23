@@ -229,7 +229,7 @@ const PRIEST_KEEP: [&str; 6] =
 
 /// the mana value of an artifact permanent (a token, or a copy with no card: 0)
 pub fn artifact_mv(g: &Game, a: PermId) -> u32 {
-    g.perm(a).cd.map_or(0, |c| g.db.get(c).cmc)
+    crate::engine::values::mana_value(g, a)
 }
 
 /// What a Priest of Yawgmoth sacrifices: an artifact permanent (an artifact land too), or one of the Treasure, Food, Clue

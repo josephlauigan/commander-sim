@@ -286,7 +286,7 @@ fn canopy_target(g: &Game, p: PlayerId, ctx: &Ctx, artifacts: bool) -> Option<Pe
 /// proliferate
 fn canopy_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     if let Some(t) = canopy_target(g, p, ctx, true) {
-        let mv = g.perm(t).cd.map_or(0, |c| g.db.get(c).cmc);
+        let mv = crate::engine::values::mana_value(g, t);
         apply_removal(g, Some(p), t, "destroy", Some(c))?;
         if mv <= 3 {
             super::common::proliferate(g, p, 1)?;

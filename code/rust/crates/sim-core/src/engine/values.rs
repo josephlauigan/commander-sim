@@ -157,6 +157,16 @@ pub fn subtypes(g: &Game, m: PermId) -> Vec<Sym> {
     chars::subtypes(g, m)
 }
 
+/// the mana value of the permanent m: its card's, and 0 for a face-down permanent or one with no card (CR 708.2,
+/// 202.3). Every reader of a permanent's mana value asks here.
+pub fn mana_value(g: &Game, m: PermId) -> u32 {
+    let x = g.perm(m);
+    if x.data.truthy(DataKey::Facedown) {
+        return 0;
+    }
+    x.cd.map_or(0, |c| g.db.get(c).cmc)
+}
+
 /// m's card types, including those a copy has in addition: `chars::card_types`
 pub fn ptypes(g: &Game, m: PermId) -> crate::cards::Types {
     chars::card_types(g, m)

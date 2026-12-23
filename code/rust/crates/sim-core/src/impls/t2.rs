@@ -1503,7 +1503,7 @@ fn pod(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>>
         if !pod_payable_without(g, p, cost, m) {
             continue; // the cost has to be payable when this creature is the one sacrificed (not also a Priest's fodder)
         }
-        let cmc = g.db.get(g.perm(m).cd.unwrap()).cmc;
+        let cmc = crate::engine::values::mana_value(g, m);
         let up: Vec<CardId> = lib
             .iter()
             .copied()

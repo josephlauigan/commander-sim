@@ -125,7 +125,7 @@ fn creatures_of(g: &Game, p: PlayerId) -> Vec<PermId> {
 
 /// a permanent's mana value (a token's is 0, a token copy's is its card's)
 fn mv(g: &Game, m: PermId) -> u32 {
-    if g.perm(m).token && g.perm(m).cd.is_none() { 0 } else { g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc) }
+    crate::engine::values::mana_value(g, m)
 }
 
 /// the permanent types of m that matter to Cloudstone Curio

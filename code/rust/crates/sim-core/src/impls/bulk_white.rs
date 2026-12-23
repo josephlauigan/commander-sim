@@ -1077,7 +1077,7 @@ fn annotation_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sy
 /// 3 life. (The mana value limit is in `legal_targets`.)
 fn lay_down_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let Some(t) = ctx.target.filter(|&t| live(g, t) && g.is_creature(t)) else { return Ok(intern("gy")) };
-    let mv = g.perm(t).cd.map_or(0, |cd| g.db.get(cd).cmc);
+    let mv = crate::engine::values::mana_value(g, t);
     if mv > plains(g, p) {
         return Ok(intern("gy"));
     }

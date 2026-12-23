@@ -704,7 +704,7 @@ pub fn wipe_eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerI
             {
                 continue;
             }
-            let cmc = pm.cd.map(|c| g.db.get(c).cmc);
+            let cmc = pm.cd.map(|_| crate::engine::values::mana_value(g, m));
             let hit = match kind {
                 "dmg13" => etgh(g, m) <= 13,
                 "austere" | "austere2" => cmc.is_some_and(|v| v >= 4),
@@ -754,7 +754,7 @@ pub fn wipe_modes(g: &Game, p: PlayerId, kind: &str) -> Vec<Sym> {
     };
     let ty =
         |m: PermId, t: Types| g.perm(m).cd.map_or(t == Types::CREATURE, |_| crate::engine::values::ptypes(g, m).has(t));
-    let cmc = |m: PermId| g.perm(m).cd.map(|c| g.db.get(c).cmc);
+    let cmc = |m: PermId| g.perm(m).cd.map(|_| crate::engine::values::mana_value(g, m));
     let mut opts: Vec<(Sym, f64)> =
         vec![("art", val(&|m| ty(m, Types::ARTIFACT))), ("ench", val(&|m| ty(m, Types::ENCHANTMENT)))];
     if kind == "farewell" {

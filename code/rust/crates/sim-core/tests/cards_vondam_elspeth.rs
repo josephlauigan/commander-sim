@@ -936,10 +936,10 @@ fn the_token_and_oath_exile_sites_fire_the_exile_event() {
         }),
         // Rionya's token copies are exiled at the end step (rules2.rs)
         ("Rionya's token copies", |g| {
-            let r = perm(g, P0, "Rionya, Fire Dancer");
+            perm(g, P0, "Rionya, Fire Dancer");
             let t = token(g, P0, 3);
-            g.perm_mut(t).data.set(DataKey::Rionya, Val::Bool(true));
-            run_hook(g, r, Event::EndStep, &Call::Player { p: P0 }).unwrap();
+            g.perm_mut(t).data.set(DataKey::Rionya, Val::Player(P0));
+            sim_core::engine::turn::end_step(g, P0).unwrap();
             t
         }),
         // Oath of Teferi exiles a permanent of yours until the end step (partials.rs)

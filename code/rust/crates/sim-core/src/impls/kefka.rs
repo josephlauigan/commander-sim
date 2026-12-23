@@ -489,7 +489,7 @@ fn slick_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
 /// **Extinguish the Light**: destroy target creature or planeswalker; if its mana value was 3 or less, you gain 3 life
 fn extinguish(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let Some(t) = ctx.target.filter(|&t| g.perm(t).on_bf) else { return Ok("gy") };
-    let mv = g.perm(t).cd.map_or(0, |cd| g.db.get(cd).cmc);
+    let mv = crate::engine::values::mana_value(g, t);
     apply_removal(g, Some(p), t, "destroy", Some(c))?;
     if !g.perm(t).on_bf {
         if mv <= 3 {

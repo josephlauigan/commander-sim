@@ -745,7 +745,7 @@ fn flare_cands(g: &Game, q: PlayerId) -> Vec<PermId> {
                 && (g.is_creature(m) || g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER)))
         })
         .collect();
-    let mv = |m: PermId| g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc);
+    let mv = |m: PermId| crate::engine::values::mana_value(g, m);
     let Some(top) = cp.iter().map(|&m| mv(m)).max() else { return vec![] };
     cp.into_iter().filter(|&m| mv(m) == top).collect()
 }
