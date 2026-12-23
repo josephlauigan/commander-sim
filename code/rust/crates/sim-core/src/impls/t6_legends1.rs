@@ -469,25 +469,42 @@ fn cauldron_exile(g: &mut Game, src: PermId, p: PlayerId, q: PlayerId, c: CardId
     Ok(())
 }
 
-/// the countered creatures' mana abilities from the exiled cards (`extra_mana`): one unit per creature with none yet
+/// the countered creatures' mana abilities from the exiled cards (`extra_mana`): for a person, each borrowed ability
+/// that makes another colour (or more mana) than the ones listed before it, beside the creature's own; for the AI, one
+/// unit per creature with none yet. One tap uses one of them (`one_tap`)
 fn cauldron_mana(g: &Game, src: Src, p: PlayerId, units: &[Unit]) -> Vec<Unit> {
     if owner(g, src) != p || cauldrons(g, p).next() != Some(src) {
         return vec![];
     }
+    let person = crate::human::is_human(g, p); // (a person pays from their pool: these units are only offered to tap)
     let mut out = vec![];
     for m in my_creatures(g, p) {
+        let own: Vec<Unit> = units.iter().copied().filter(|u| u.src == Source::Perm(m)).collect();
         if g.perm(m).tapped
             || crate::engine::combat::tap_sick(g, m)
             || crate::cardcode::ability_locked(g, m, p)
-            || units.iter().any(|u| u.src == Source::Perm(m))
+            || (!person && !own.is_empty())
         {
             continue;
         }
-        // one tap uses one of the borrowed abilities: the one that makes the most mana (equals give the choice of
-        // colour). A Disruptor Flute leaves mana abilities alone, whatever it names.
+        // a Disruptor Flute leaves mana abilities alone, whatever it names
+        let mut borrowed: Vec<Unit> = donors(g, p, m).into_iter().filter_map(|cd| borrowed_mana(g, p, m, cd)).collect();
+        if person {
+            borrowed.sort_by_key(|u| std::cmp::Reverse(u.amt)); // stable: equals in the Cauldron's order
+            let mut cols = own.iter().fold(Colors::NONE, |a, u| a.union(u.cols));
+            let mut most = own.iter().map(|u| u.amt).max().unwrap_or(0);
+            for u in borrowed {
+                if u.cols.union(cols) != cols || u.amt > most {
+                    cols = cols.union(u.cols);
+                    most = most.max(u.amt);
+                    out.push(u);
+                }
+            }
+            continue;
+        }
+        // the AI: the ability that makes the most mana (equals give the choice of colour)
         let mut best: Option<Unit> = None;
-        for cd in donors(g, p, m) {
-            let Some(u) = borrowed_mana(g, p, m, cd) else { continue };
+        for u in borrowed {
             best = Some(match best {
                 Some(mut b) if b.amt == u.amt => {
                     b.cols = b.cols.union(u.cols);
@@ -503,6 +520,11 @@ fn cauldron_mana(g: &Game, src: Src, p: PlayerId, units: &[Unit]) -> Vec<Unit> {
         out.extend(best);
     }
     out
+}
+
+/// creature m's mana abilities are listed one for each, and it taps once for one of them
+pub fn one_tap(g: &Game, p: PlayerId, m: PermId) -> bool {
+    !donors(g, p, m).is_empty()
 }
 
 /// what creature m taps for with the mana ability of the exiled creature card cd: the amount that card's own code

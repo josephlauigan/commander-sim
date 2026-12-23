@@ -1149,3 +1149,42 @@ fn a_person_puts_talon_gates_in_at_instant_speed() {
     assert!(has(&g, P, "Talon Gates of Madara"));
     assert!(g.perm(e).phased, "the person's target");
 }
+
+/// Agatha's Soul Cauldron offers a person each borrowed mana ability that makes another colour, beside the creature's
+/// own; the creature taps once
+#[test]
+fn the_cauldron_offers_a_person_each_borrowed_colour() {
+    use sim_core::state::{DataKey, Val};
+    let mut g = game();
+    let cauldron = perm(&mut g, P, "Agatha's Soul Cauldron");
+    let exiled: Vec<Val> = ["Birds of Paradise", "Priest of Titania", "Llanowar Elves"]
+        .iter()
+        .map(|n| {
+            let c = card(&g, n);
+            g.player_mut(P).exile.push(c);
+            Val::List(vec![Val::Card(c), Val::Player(P)])
+        })
+        .collect();
+    g.perm_mut(cauldron).data.set(DataKey::Exiled, Val::List(exiled));
+    let m = perm(&mut g, P, "Elvish Mystic");
+    g.perm_mut(m).plus = 1;
+    g.perm_mut(m).sick = false;
+    person(&mut g, P, &[]);
+    let mine = |g: &Game| {
+        let at = g.player(P).perms.iter().position(|&x| x == m);
+        sim_core::human::mana::sources(g, P).into_iter().filter(|s| s.perm == at).collect::<Vec<_>>()
+    };
+    let offered = mine(&g);
+    assert!(offered.iter().any(|s| s.colours.contains('W')), "Birds' colours: {:?}", colours(&offered));
+    assert!(offered.len() >= 2, "beside its own {{G}}: {:?}", colours(&offered));
+    let most = offered.iter().map(|s| s.amount).max().unwrap();
+    assert_eq!(sim_core::human::mana::available(&g, P), most, "one tap");
+    assert!(!sim_core::human::mana::can_tap_to_pay(&g, P, most, "W"), "not two of its abilities");
+    let white = offered.iter().find(|s| s.colours.contains('W')).unwrap().id;
+    assert_eq!(sim_core::human::mana::tap(&mut g, P, white as i64, Some('W')).unwrap(), None);
+    assert!(g.perm(m).tapped && mine(&g).is_empty());
+}
+
+fn colours(s: &[sim_core::human::mana::SourceInfo]) -> Vec<(String, u32)> {
+    s.iter().map(|x| (x.colours.clone(), x.amount)).collect()
+}

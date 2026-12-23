@@ -847,10 +847,16 @@ fn unit_label(g: &Game, src: Source) -> String {
     }
 }
 
+/// p's i-th permanent is listed once for each mana ability and taps for one of them
+fn taps_once(g: &Game, p: PlayerId, i: usize) -> bool {
+    g.player(p).perms.get(i).is_some_and(|&m| crate::impls::t6_legends1::one_tap(g, p, m))
+}
+
 /// The most p could pay right now: floating mana plus every untapped source
 pub fn available(g: &Game, p: PlayerId) -> u32 {
     // a land with Emrakul's grant is listed twice (the granted {C}{C} and its own ability) but taps once: its largest amount
     let mut by_land: Vec<(usize, u32)> = vec![];
+    let mut by_creature: Vec<(usize, u32)> = vec![]; // Agatha's Soul Cauldron: likewise
     let mut total = gathered(g, p).total();
     for s in sources(g, p) {
         if s.sacrifice {
@@ -861,7 +867,13 @@ pub fn available(g: &Game, p: PlayerId) -> u32 {
                 Some(e) => e.1 = e.1.max(s.amount),
                 None => by_land.push((l, s.amount)),
             },
-            None => total += s.amount,
+            None => match s.perm.filter(|&i| taps_once(g, p, i)) {
+                Some(i) => match by_creature.iter_mut().find(|e| e.0 == i) {
+                    Some(e) => e.1 = e.1.max(s.amount),
+                    None => by_creature.push((i, s.amount)),
+                },
+                None => total += s.amount,
+            },
         }
     }
     // each Priest of Yawgmoth taps once, for one artifact, and an artifact is sacrificed once: the largest distinct
@@ -880,7 +892,7 @@ pub fn available(g: &Game, p: PlayerId) -> u32 {
     }
     fodder.sort_by_key(|e| std::cmp::Reverse(e.1));
     let priest_mana: u32 = fodder.iter().take(priests.len()).map(|e| e.1).sum();
-    total + by_land.iter().map(|e| e.1).sum::<u32>() + priest_mana
+    total + by_land.iter().chain(&by_creature).map(|e| e.1).sum::<u32>() + priest_mana
 }
 
 /// `choices::pay_tax`'s body: an opponent's tax (Rhystic Study, Smothering Tithe, Mystic Remora): ask p whether to
@@ -1000,6 +1012,9 @@ fn can_tap_inner(g: &Game, p: PlayerId, generic: u32, pips: &str, sacrifice: boo
         let s = srcs.remove(i);
         if s.land.is_some() {
             srcs.retain(|t| t.land != s.land); // the other ability of a land tapped once (Emrakul's grant)
+        }
+        if s.perm.is_some_and(|i| taps_once(g, p, i)) {
+            srcs.retain(|t| t.perm != s.perm); // one of the abilities of a creature (Agatha's Soul Cauldron)
         }
         if s.sacrifice {
             srcs.retain(|t| !(t.sacrifice && t.perm == s.perm)); // a Priest taps once
