@@ -479,6 +479,22 @@ fn a_copy_of_an_aura_spell_pays_ward() {
     assert_eq!(artifact_aura(2, true).0.auras.len(), 1, "with the ward paid it is attached");
 }
 
+/// CR 608.2b / 303.4a: the countered Aura spell never enters, so nothing sees an enchantment enter
+#[test]
+fn a_countered_aura_spell_never_enters() {
+    for (mana, drawn) in [(0, 0), (2, 1)] {
+        let mut g = game();
+        let t = perm(&mut g, P1, "Cosmic Cube");
+        perm(&mut g, P0, "Eidolon of Blossoms"); // constellation: draws when an enchantment enters
+        g.player_mut(P0).mana.add(Kind::C, mana);
+        let c = hand(&mut g, P0, &["Power Artifact"])[0];
+        let held = g.player(P0).hand.len();
+        cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(t), ..Ctx::default() }).unwrap();
+        stack::settle_stack(&mut g).unwrap();
+        assert_eq!(g.player(P0).hand.len(), held - 1 + drawn, "{mana} mana for ward {{2}}");
+    }
+}
+
 /// Reality Acid (its host is picked only as it enters): the pick stands for the spell's target, ward included
 #[test]
 fn an_aura_whose_host_is_picked_as_it_enters_pays_ward() {
