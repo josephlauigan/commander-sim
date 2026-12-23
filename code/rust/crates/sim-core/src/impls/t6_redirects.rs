@@ -123,10 +123,11 @@ pub fn redirect_removal(
             _ => {
                 // Ricochet Trap: change the target of a spell; {R} if an opponent cast a blue spell this turn
                 let (gn, pips) = if blue_spell_this_turn(g, owner) { (0, "R") } else { (3, "R") };
-                if !can_pay_spell(g, owner, c, gn, pips, false) {
+                let (gn, pips) = crate::engine::mana::cost_of_alt(g, owner, c, gn, pips);
+                if !can_pay_spell(g, owner, c, gn, &pips, false) {
                     continue;
                 }
-                pay_spell(g, owner, c, gn, pips, false)?;
+                pay_spell(g, owner, c, gn, &pips, false)?;
             }
         }
         if !cast_from_hand(g, owner, c)? {

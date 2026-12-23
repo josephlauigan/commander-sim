@@ -645,11 +645,11 @@ fn attack_triggers_once(
                 let top: Vec<_> = (0..n).map(|_| g.player_mut(p).library.pop().unwrap()).collect();
                 for c in top {
                     let d2 = g.db.get(c);
-                    if d2.instant || d2.sorcery {
-                        let draws = d2.tags.int(Tag::Draw);
-                        let (name, instant) = (d2.name.to_string(), d2.instant);
+                    let spell = d2.instant || d2.sorcery;
+                    let draws = d2.tags.int(Tag::Draw);
+                    let (name, instant) = (d2.name.to_string(), d2.instant);
+                    if spell && crate::engine::cast::pay_free(g, p, c)? {
                         // a named copy goes on the stack, where it can be countered (a counter skips the draw)
-                        crate::engine::cast::clear_mana_record(g); // free
                         crate::impls::mine::cast_copy_with(
                             g,
                             p,

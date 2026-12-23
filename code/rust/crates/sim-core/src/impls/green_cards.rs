@@ -477,10 +477,12 @@ fn plot_free(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
+    if !crate::engine::cast::pay_free(g, p, c)? {
+        return Ok(false);
+    }
     clear_mark(g, p, c);
     crate::glog!(g, "  {} casts the plotted {} for free", pname(g, p), g.db.get(c).name);
     set_flag(g, p, "green_plot_free");
-    crate::engine::cast::clear_mana_record(g);
     g.last_x = 0; // X is 0
     let r = crate::engine::cast::cast_card(g, p, c, "hand", Ctx::default());
     clear_flag(g, p, "green_plot_free");
@@ -756,10 +758,11 @@ fn castable(g: &Game, p: PlayerId, c: CardId) -> bool {
 
 fn radical_down(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 3, "", false) || !castable(g, p, c) {
+    let (n, pips) = crate::engine::mana::cost_of_alt(g, p, c, 3, ""); // {3} with the cost increases
+    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, n, &pips, false) || !castable(g, p, c) {
         return Ok(false);
     }
-    if !crate::engine::mana::pay_spell(g, p, c, 3, "", false)? {
+    if !crate::engine::mana::pay_spell(g, p, c, n, &pips, false)? {
         return Ok(false);
     }
     let pl = g.player_mut(p);

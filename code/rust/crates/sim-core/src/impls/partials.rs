@@ -929,12 +929,17 @@ fn rabble_play(g: &mut Game, src: Src, p: PlayerId, _atk: &[PermId], _d: PlayerI
         {
             return Ok(vec![]); // it stays hidden
         }
+        if let Some(Val::Card(c)) = g.perm(src).data.get(DataKey::Hidden).cloned()
+            && !g.db.get(c).land
+            && !crate::engine::cast::pay_free(g, p, c)?
+        {
+            return Ok(vec![]); // a cost increase is unpaid: it stays hidden
+        }
         let Some(Val::Card(c)) = g.perm_mut(src).data.remove(DataKey::Hidden) else { return Ok(vec![]) };
         crate::glog!(g, "    Rabble Rousing plays the hidden {}", g.db.get(c).name);
         if g.db.get(c).land {
             g.add_land(p, c, false);
         } else {
-            crate::engine::cast::clear_mana_record(g);
             g.last_x = 0; // X is 0
             cast_card(g, p, c, "lib", Ctx::default())?;
         }
@@ -2194,8 +2199,11 @@ fn gix_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
             && g.player(p).lands_played < 1 + cardcode::extra_lands(g, p) + g.player(p).extra_land_now;
         if is_land && land_ok {
             crate::engine::turn::play_land_card(g, p, c, "plays (Gix)")?;
-        } else if !is_land && castable(g, p, c, "hand") && !crate::engine::cast::ai_wastes_free_cast(g, p, c) {
-            crate::engine::cast::clear_mana_record(g);
+        } else if !is_land
+            && castable(g, p, c, "hand")
+            && !crate::engine::cast::ai_wastes_free_cast(g, p, c)
+            && crate::engine::cast::pay_free(g, p, c)?
+        {
             g.last_x = 0; // X is 0
             cast_card(g, p, c, "lib", Ctx { owner: Some(q), ..Ctx::default() })?;
         } else {
@@ -3046,8 +3054,7 @@ fn protege_cascade(g: &mut Game, o: PlayerId, src: PermId) -> Res {
             crate::glog!(g, "    cascade: {}", d.name);
             cs.push(c);
             // (not into a permanent that counters free spells: it goes to the bottom with the rest)
-            if !crate::engine::cast::ai_wastes_free_cast(g, o, c) {
-                crate::engine::cast::clear_mana_record(g);
+            if !crate::engine::cast::ai_wastes_free_cast(g, o, c) && crate::engine::cast::pay_free(g, o, c)? {
                 g.last_x = 0; // X is 0
                 cast_card(g, o, c, "lib", Ctx::default())?;
             }

@@ -182,10 +182,11 @@ pub fn exit_blocked(g: &Game, b: PermId, a: PermId) -> bool {
 /// cast c face down for {3}: a 2/2 with no abilities (and ward {2} for a disguise card); `arg` is the card
 pub(crate) fn cast_down(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 3, "", false) || !castable(g, p, c, "hand") {
+    let (n, pips) = crate::engine::mana::cost_of_alt(g, p, c, 3, ""); // {3} with the cost increases
+    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, n, &pips, false) || !castable(g, p, c, "hand") {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, 3, "", false)? {
+    if !pay_spell(g, p, c, n, &pips, false)? {
         return Ok(false);
     }
     let pl = g.player_mut(p);

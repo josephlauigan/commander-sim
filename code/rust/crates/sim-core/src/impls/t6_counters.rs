@@ -357,11 +357,14 @@ pub fn tibalt_after(g: &mut Game, q: PlayerId, p: PlayerId, spell: CardId) -> Re
     let mut cast = None;
     if let Some(h) = hit {
         let want = !g.db.get(h).tag(crate::tag::Tag::Ctr);
-        if want && castable(g, p, h, "lib") && !crate::engine::cast::ai_wastes_free_cast(g, p, h) {
+        if want
+            && castable(g, p, h, "lib")
+            && !crate::engine::cast::ai_wastes_free_cast(g, p, h)
+            && crate::engine::cast::pay_free(g, p, h)?
+        {
             crate::glog!(g, "    Tibalt's Trickery ({}): {} casts {} free", pname(g, q), pname(g, p), cname(g, h));
             g.last_x = 0;
             let ctx = spell_targets(g, p, h, None);
-            crate::engine::cast::clear_mana_record(g);
             cast_card(g, p, h, "lib", ctx)?;
             cast = Some(h);
         } else {

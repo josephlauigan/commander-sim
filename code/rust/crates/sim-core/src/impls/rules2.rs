@@ -819,10 +819,9 @@ fn solitude_pick_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// exile white card x from p's hand as the cost and cast Solitude c with it: opponents may counter it; if it enters,
 /// the enters trigger (its exile) is followed by the evoke sacrifice
 fn evoke_solitude(g: &mut Game, p: PlayerId, c: CardId, x: CardId) -> Res<bool> {
-    crate::engine::cast::clear_mana_record(g);
     if !evoke_allowed(g, p, c)
         || crate::engine::cast::ai_wastes_free_cast(g, p, c)
-        || !crate::engine::altcost::pay_tax(g, p, c)?
+        || !crate::engine::cast::pay_free(g, p, c)?
     {
         return Ok(false); // nothing is paid or exiled
     }
@@ -1265,10 +1264,10 @@ fn beseech(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
         && castable(g, p, x, "ex")
         && beseech_free_ok(g, p, x)
         && !crate::engine::cast::ai_wastes_free_cast(g, p, x)
+        && crate::engine::cast::pay_free(g, p, x)?
     {
         remove_card(&mut g.player_mut(p).hand, x);
         crate::glog!(g, "    bargained: {} is cast free", g.db.get(x).name);
-        crate::engine::cast::clear_mana_record(g);
         g.last_x = 0; // X is 0
         cast_card(g, p, x, "lib", Ctx::default())?;
     }

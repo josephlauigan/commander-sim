@@ -464,19 +464,52 @@ pub fn would_be_countered(g: &Game, p: PlayerId, c: CardId, spell: &Ctx) -> bool
 }
 
 /// `would_be_countered` for a spell cast without paying its mana cost: what is spent on it is `paid` (the mana of an
-/// alternative cost, mostly 0) and the cost increases (`altcost::tax`); X is 0.
+/// alternative cost, mostly 0; every such cost with mana in it has a coloured pip) and the cost increases
+/// (`altcost::tax`); X is 0. Whether an increase is paid with coloured mana is read from the payment that would really be
+/// made, on a copy of the game.
 pub fn free_cast_countered(g: &Game, p: PlayerId, c: CardId, paid: u32) -> bool {
     if !hooks::any_cast_counter(g) || g.db.get(c).land {
         return false;
     }
-    let spent = paid + crate::engine::altcost::tax(g, p, c);
-    would_be_countered(g, p, c, &Ctx { mana_spent: spent, mana_colored: spent > 0, ..Ctx::default() })
+    let tax = crate::engine::altcost::tax(g, p, c);
+    let mana_colored = paid > 0 || (tax > 0 && pays_with_colour(g, p, c, tax));
+    would_be_countered(g, p, c, &Ctx { mana_spent: paid + tax, mana_colored, ..Ctx::default() })
+}
+
+/// would the payment of {generic} for spell c spend coloured mana? The AI's payment, made on a copy of the game
+fn pays_with_colour(g: &Game, p: PlayerId, c: CardId, generic: u32) -> bool {
+    if crate::human::is_human(g, p) {
+        return true; // a person chooses what they tap
+    }
+    let mut g2 = g.clone();
+    clear_mana_record(&mut g2);
+    matches!(pay_spell(&mut g2, p, c, generic, "", false), Ok(true)) && g2.mana_colored
 }
 
 /// Would the AI throw c away by casting it for free? Every AI option that casts without paying asks this first: the card
-/// stays where it is (or goes where it goes when it is not cast). A person may cast it anyway.
+/// stays where it is (or goes where it goes when it is not cast), because a permanent would counter it, or because p
+/// cannot pay the cost increases. A person is asked as they cast it (`pay_free`).
 pub fn ai_wastes_free_cast(g: &Game, p: PlayerId, c: CardId) -> bool {
-    !crate::human::is_human(g, p) && free_cast_countered(g, p, c, 0)
+    !crate::human::is_human(g, p)
+        && !g.db.get(c).land
+        && (!crate::engine::altcost::tax_payable(g, p, c) || free_cast_countered(g, p, c, 0))
+}
+
+/// Starts the record of the mana spent on a spell cast without paying its mana cost, or for an alternative cost that is
+/// no mana (a sacrifice, a pitched card, life): the cost increases are still paid (CR 601.2f, 118.9d), and are the mana
+/// spent on it. Every such cast calls this before it commits. False, nothing paid: they can't be paid (or the person
+/// declines), and the spell is not cast.
+pub fn pay_free(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
+    clear_mana_record(g);
+    let t = if g.db.get(c).land { 0 } else { crate::engine::altcost::tax(g, p, c) };
+    if t == 0 {
+        return Ok(true);
+    }
+    if crate::human::is_human(g, p) {
+        crate::human::mana::pay_free_tax(g, p, c, t)
+    } else {
+        pay_spell(g, p, c, t, "", false)
+    }
 }
 
 /// Would the AI throw c away by paying `paid` mana for its {X} or kicks, on top of nothing else it must pay
@@ -1634,9 +1667,10 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
             })
             .collect();
         if let Some(x) = max_by(&free, |x| g.db.get(x).cmc as f64 * 1000.0 + card_worth(g, p, x, false)) {
-            clear_mana_record(g);
-            g.last_x = 0; // X is 0
-            cast_card(g, p, x, "hand", Ctx::default())?;
+            if pay_free(g, p, x)? {
+                g.last_x = 0; // X is 0
+                cast_card(g, p, x, "hand", Ctx::default())?;
+            }
         }
     }
     if t.has(Tag::Threedreams) {
@@ -1934,10 +1968,12 @@ pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast:
     };
     let mut through = true;
     if cast {
+        if !pay_free(g, p, c)? {
+            return Ok(()); // a cost increase is unpaid: the copy is not cast
+        }
         let pl = g.player_mut(p);
         pl.spells_this_turn += 1;
         pl.stat("spells_cast", 1);
-        clear_mana_record(g); // a copy is cast without paying
         through = cast_unstacked_as(g, p, c, stack_mv(g, c, &ctx))?.resolves;
     } else {
         magecraft(g, p, Some(c), true)?;
@@ -1961,11 +1997,13 @@ pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast:
 /// cast a copy of instant/sorcery card c (Panoptic Mirror): a real cast that can be countered; no card moves
 pub fn cast_spell_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Res<bool> {
     let ctx = ctx.cloned().unwrap_or_default();
+    if !pay_free(g, p, c)? {
+        return Ok(false); // a copy is cast without paying its mana cost, but not without the cost increases
+    }
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     crate::glog!(g, "  {} casts a copy of {}", g.player(p).name, g.db.get(c).name);
-    clear_mana_record(g); // a copy is cast without paying
     let through = cast_unstacked_as(g, p, c, stack_mv(g, c, &ctx))?.resolves;
     crate::impls::card_models3::spell_targeted(g, &ctx)?; // the copy is a spell: its target "becomes the target of a spell"
     if !through || g.over || !g.player(p).alive {

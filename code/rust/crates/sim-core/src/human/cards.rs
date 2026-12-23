@@ -116,6 +116,9 @@ pub fn ephemerate_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     else {
         return Ok(());
     };
+    if !crate::engine::cast::pay_free(g, p, c)? {
+        return Ok(()); // the cost increase is declined or can't be paid: it stays in exile
+    }
     let pl = g.player_mut(p);
     if let Some(i) = pl.exile.iter().position(|&x| x == c) {
         pl.exile.remove(i);
@@ -123,7 +126,6 @@ pub fn ephemerate_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
-    crate::engine::cast::clear_mana_record(g); // rebound: cast without paying
     let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
     crate::glog!(g, "  {} casts Ephemerate from exile (rebound) on {}", g.player(p).name, g.perm(m).name);
     let ok = through.window(g, p, c, 3.0, vec![])?;
@@ -1989,10 +1991,11 @@ fn triplicate(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
 
 /// cards._morph_cast
 fn morph_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
-    if let Some(why) = timing(g, p, c).or_else(|| super::mana::card_cost_problem(g, p, c, 3, "")) {
+    let (n, pips) = crate::engine::mana::cost_of_alt(g, p, c, 3, ""); // {3} with the cost increases
+    if let Some(why) = timing(g, p, c).or_else(|| super::mana::card_cost_problem(g, p, c, n, &pips)) {
         return Ok(Some(why.replace("Can't activate", "Can't cast")));
     }
-    super::mana::pay_card_from_pool(g, p, c, 3, "");
+    super::mana::pay_card_from_pool(g, p, c, n, &pips);
     // face down: mana value 0 (CR 708.4)
     let through = spell_cast_as(g, p, c, 2.0, Some("a face-down creature (morph)"), Some(0))?;
     if !through.resolves {

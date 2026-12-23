@@ -1414,14 +1414,17 @@ fn use_protector(g: &mut Game, p: PlayerId, i: usize, src: Option<PermId>, m: Op
             } else {
                 None
             };
+            // no mana cost (the creature, or the commander's permission): the cost increases are still paid
+            if (free || fodder.is_some()) && !crate::engine::cast::pay_free(g, p, c)? {
+                return Ok(false);
+            }
             decks::remove_from_hand(g, p, c); // off the hand before paying: a Treasure payment can trigger responses
             if let Some(f) = fodder {
+                let spent = crate::engine::cast::take_mana_record(g, p);
                 die(g, f, "sac")?;
-                crate::engine::cast::clear_mana_record(g); // no mana: the creature is the cost
+                crate::engine::cast::put_mana_record(g, spent);
             } else if !free {
                 pay_spell(g, p, c, cg, cp, false)?;
-            } else {
-                crate::engine::cast::clear_mana_record(g);
             }
             let pl = g.player_mut(p);
             pl.spells_this_turn += 1;

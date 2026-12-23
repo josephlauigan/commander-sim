@@ -173,11 +173,13 @@ fn zilortha_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     if crate::engine::cast::ai_wastes_free_cast(g, p, c) {
         return Ok(()); // it stays in exile
     }
+    if !crate::engine::cast::pay_free(g, p, c)? {
+        return Ok(());
+    }
     let ex = &mut g.player_mut(p).exile;
     let Some(i) = ex.iter().rposition(|&x| x == c) else { return Ok(()) };
     ex.remove(i);
     crate::glog!(g, "  {} casts {ZILORTHA} (transformed, free)", g.player(p).name);
-    crate::engine::cast::clear_mana_record(g); // cast without paying
     let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if !through.resolves {
         crate::engine::cast::countered(g, p, c, "hand", &through)?;

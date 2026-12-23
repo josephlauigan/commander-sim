@@ -1184,10 +1184,14 @@ fn demon_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if g.player(p).life - cmc < 12 {
         return Ok(false);
     }
+    if !crate::engine::cast::pay_free(g, p, c)? {
+        return Ok(false);
+    }
+    let spent = crate::engine::cast::take_mana_record(g, p);
     g.perm_mut(src).data.set(DataKey::Act, Val::Stamp(st));
     lose_life(g, p, cmc, Some(p), "life", None)?;
     crate::glog!(g, "    {} casts {} for {} life", DEMON, g.db.get(c).name, cmc);
-    crate::engine::cast::clear_mana_record(g);
+    crate::engine::cast::put_mana_record(g, spent);
     g.last_x = 0; // X is 0
     crate::engine::cast::cast_card(g, p, c, "hand", crate::state::Ctx::default())?;
     Ok(true)

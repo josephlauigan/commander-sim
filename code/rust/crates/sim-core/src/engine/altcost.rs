@@ -21,16 +21,12 @@ pub fn slot(g: &Game, c: CardId) -> Option<AltCost> {
     g.registry.get(c).and_then(|i| i.alt_cost)
 }
 
-/// The mana a spell cast without paying its mana cost still costs: cost increases (Defense Grid's {3} off the caster's
-/// turn, Thalia, Trinisphere's floor of three), less any reductions, never below 0.
+/// The mana a spell cast without paying its mana cost still costs (CR 601.2f, 118.9d): every cost increase (Defense
+/// Grid's {3} off the caster's turn, Thalia, Disruptor Flute, Trinisphere's floor of three), less any reductions, never
+/// below 0. The one price a free cast has (`mana::cost_of_free`).
 pub fn tax(g: &Game, p: PlayerId, c: CardId) -> u32 {
-    let mut t = crate::dsl::cost_delta(g, p, c) + crate::impls::t0_stella::kaza_delta(g, p, c);
-    let mut floor = 0;
-    if !g.hooks.is_empty() {
-        t += crate::engine::hooks::total_cost(g, p, c);
-        floor = crate::engine::hooks::max_min_cost(g, p, c);
-    }
-    t.max(floor).max(0) as u32
+    let (generic, pips) = crate::engine::mana::cost_of_free(g, p, c);
+    generic + pips.chars().count() as u32
 }
 
 /// can p pay the tax of casting c for free (always true when nothing taxes it)

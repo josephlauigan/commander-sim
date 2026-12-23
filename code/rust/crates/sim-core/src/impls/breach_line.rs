@@ -629,10 +629,11 @@ pub fn breach_line(g: &mut Game, p: PlayerId, execute: bool) -> Res<bool> {
                 if zone == Wh::Gy && !escape_fuel(g, p, None) {
                     break;
                 }
-                crate::engine::cast::clear_mana_record(g); // (Lotus Petal: nothing to pay)
-                if let Some((gn, col)) = pay_for
-                    && !pay_line(g, p, c, gn, col)?
-                {
+                let paid = match pay_for {
+                    Some((gn, col)) => pay_line(g, p, c, gn, col)?,
+                    None => crate::engine::cast::pay_free(g, p, c)?, // (Lotus Petal: {0}, plus any cost increase)
+                };
+                if !paid {
                     break;
                 }
                 if act == BRAIN_FREEZE {
@@ -676,7 +677,9 @@ fn line_led(g: &mut Game, p: PlayerId, st: &LineState) -> Res<bool> {
         if zone == Wh::Gy && !escape_fuel(g, p, None) {
             return Ok(false);
         }
-        crate::engine::cast::clear_mana_record(g); // {0}
+        if !crate::engine::cast::pay_free(g, p, c)? {
+            return Ok(false); // {0}, and a cost increase is unpaid
+        }
         cast_card(g, p, c, zone_sym(zone), Ctx::default())?;
     }
     let Some(m) = perm_named(g, p, LED, true) else { return Ok(false) }; // countered

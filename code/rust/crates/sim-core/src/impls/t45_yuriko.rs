@@ -269,12 +269,16 @@ fn nashi(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
         return Ok(());
     }
     let mv = g.db.get(c).cmc as i32;
+    if !crate::engine::cast::pay_free(g, p, c)? {
+        return Ok(());
+    }
+    let spent = crate::engine::cast::take_mana_record(g, p);
     g.player_mut(q).exile.take(c);
     lose_life(g, p, mv, Some(p), "other", None)?;
     crate::glog!(g, "    {} casts {} with Nashi for {} life", pname(g, p), cname(g, c), mv);
     g.player_mut(p).hand.push(c);
     let own = if q == p { None } else { Some(q) };
-    crate::engine::cast::clear_mana_record(g);
+    crate::engine::cast::put_mana_record(g, spent);
     g.last_x = 0; // X is 0
     cast_card(g, p, c, "hand", Ctx { owner: own, ..Ctx::default() })?;
     Ok(())

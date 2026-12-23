@@ -2687,12 +2687,14 @@ fn ephemerate_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     if crate::engine::cast::ai_wastes_free_cast(g, p, c) {
         return Ok(()); // it stays in exile
     }
+    if !crate::engine::cast::pay_free(g, p, c)? {
+        return Ok(()); // a cost increase is unpaid: it stays in exile
+    }
     let pl = g.player_mut(p);
     pl.exile.take(c);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
-    crate::engine::cast::clear_mana_record(g); // cast without paying
     let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
     crate::glog!(g, "  {} casts Ephemerate from exile (rebound) on {}", player_name(g, p), name_of(g, t));
     let ok = through.window(g, p, c, 3.0, vec![])?;
@@ -2842,13 +2844,15 @@ pub(crate) fn dauthi_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res
     if !ability_window_card(g, p, cd, &label, Some(5.0), None)? || !g.player(q).exile.contains(&c) {
         return Ok(true);
     }
+    if !g.db.get(c).perm && !crate::engine::cast::pay_free(g, p, c)? {
+        return Ok(true); // a cost increase is unpaid: it stays in exile
+    }
     g.player_mut(q).exile.take(c);
     crate::glog!(g, "  Dauthi Voidwalker: {} plays {} free", player_name(g, p), g.db.get(c).name);
     if g.db.get(c).perm {
         enter(g, p, c, Enter { orig: Some(q), ..Enter::default() })?;
     } else {
         g.player_mut(p).hand.push(c);
-        crate::engine::cast::clear_mana_record(g);
         g.last_x = 0; // X is 0
         cast_card(g, p, c, "hand", Ctx { owner: Some(q), ..Ctx::default() })?; // still q's: back to q's graveyard
     }

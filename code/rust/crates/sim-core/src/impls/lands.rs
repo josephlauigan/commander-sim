@@ -999,6 +999,13 @@ pub(super) fn take_hidden(g: &mut Game, l: PermId, c: CardId) {
     set_hidden(g, l, cards);
 }
 
+/// put card c back under land l (it could not be cast)
+pub(super) fn put_hidden(g: &mut Game, l: PermId, c: CardId) {
+    let mut cards = hidden(g, l);
+    cards.push(c);
+    set_hidden(g, l, cards);
+}
+
 fn set_hidden(g: &mut Game, l: PermId, cards: Vec<CardId>) {
     let v = match cards.as_slice() {
         [] => Val::None,
@@ -1047,8 +1054,9 @@ fn mosswort_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     if g.db.get(c).land {
         play_land_card_free(g, p, c);
+    } else if !crate::engine::cast::pay_free(g, p, c)? {
+        put_hidden(g, l, c); // a cost increase is unpaid: it is not cast
     } else {
-        crate::engine::cast::clear_mana_record(g);
         g.last_x = 0; // X is 0
         crate::engine::cast::cast_card(g, p, c, "lib", crate::state::Ctx::default())?;
     }

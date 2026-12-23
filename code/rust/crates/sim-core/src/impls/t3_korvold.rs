@@ -579,7 +579,8 @@ fn edict_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     if post.is_none() || g.active != Some(p) || !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
-    if !(edict_alt_ok(g, p, c, None) || can_pay_spell(g, p, c, 3, "BB", false)) {
+    let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
+    if !(crate::engine::altcost::available(g, p, c, None) || can_pay_spell(g, p, c, gn, &pips, false)) {
         return Ok(vec![]);
     }
     let v = edict_value(g, p);
@@ -599,8 +600,12 @@ fn edict_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     crate::engine::cast::clear_mana_record(g);
-    let paid =
-        if edict_alt_ok(g, p, c, None) { edict_alt_pay(g, p, c, None)? } else { pay_spell(g, p, c, 3, "BB", false)? };
+    let paid = if crate::engine::altcost::available(g, p, c, None) {
+        crate::engine::altcost::pay_alt(g, p, c, None)?
+    } else {
+        let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
+        pay_spell(g, p, c, gn, &pips, false)?
+    };
     if !paid {
         return Ok(false);
     }
@@ -800,7 +805,8 @@ fn flare_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
         return Ok(vec![]);
     }
     let v = flare_value(g, p);
-    if v < 4.0 || !(can_pay_spell(g, p, c, 2, "BB", false) || flare_fodder(g, p, v - 1.5).is_some()) {
+    let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
+    if v < 4.0 || !(can_pay_spell(g, p, c, gn, &pips, false) || flare_fodder(g, p, v - 1.5).is_some()) {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -815,8 +821,9 @@ fn flare_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) {
         return Ok(false);
     }
-    if can_pay_spell(g, p, c, 2, "BB", false) {
-        if !pay_spell(g, p, c, 2, "BB", false)? {
+    let (gn, pips) = crate::engine::mana::cost_of(g, p, c); // {2}{B}{B} with the cost increases
+    if can_pay_spell(g, p, c, gn, &pips, false) {
+        if !pay_spell(g, p, c, gn, &pips, false)? {
             return Ok(false);
         }
     } else {
@@ -825,9 +832,14 @@ fn flare_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         if crate::engine::cast::ai_wastes_free_cast(g, p, c) {
             return Ok(false);
         }
+        // the sacrifice instead of the mana cost: the cost increases are still paid
+        if !crate::engine::cast::pay_free(g, p, c)? {
+            return Ok(false);
+        }
+        let spent = crate::engine::cast::take_mana_record(g, p);
         crate::glog!(g, "  {} sacrifices {} to cast {FLARE}", pname(g, p), g.perm(m).name);
         die(g, m, "sac")?;
-        crate::engine::cast::clear_mana_record(g); // no mana: the creature is the cost
+        crate::engine::cast::put_mana_record(g, spent);
     }
     cast_card(g, p, c, "hand", Ctx::default())
 }

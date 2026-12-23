@@ -405,8 +405,9 @@ fn countered_destination_matrix_and_stale_counter_record() {
     chalice(&mut g, 1);
     g.last_counter = Some(card(&g, "Fatehold Charm"));
     let c = take(&mut g, P, "Ponder");
-    assert!(!cast::cast_unstacked(&mut g, P, c).unwrap());
-    cast::countered(&mut g, P, c, "hand").unwrap();
+    let done = cast::cast_unstacked(&mut g, P, c).unwrap();
+    assert!(!done.resolves);
+    cast::countered(&mut g, P, c, "hand", &done).unwrap();
     assert!(g.player(P).gy.contains(&c), "old Remand must not return the new spell to hand");
 }
 

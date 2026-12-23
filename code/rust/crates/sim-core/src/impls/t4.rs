@@ -412,10 +412,12 @@ fn shinobi(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i3
         }
         if def.perm {
             enter(g, p, c, Enter { orig: Some(d), ..Enter::default() })?;
-        } else if (def.instant || def.sorcery) && !crate::engine::cast::ai_wastes_free_cast(g, p, c) {
+        } else if (def.instant || def.sorcery)
+            && !crate::engine::cast::ai_wastes_free_cast(g, p, c)
+            && crate::engine::cast::pay_free(g, p, c)?
+        {
             g.player_mut(d).exile.take(c);
             g.player_mut(p).hand.push(c);
-            crate::engine::cast::clear_mana_record(g);
             g.last_x = 0; // X is 0
             cast_card(g, p, c, "hand", Ctx { owner: Some(d), ..Ctx::default() })?; // back to d's graveyard
         }
@@ -442,12 +444,14 @@ fn oni(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i32) -
     }
     let cs = cards(g);
     let Some(c) = max_by(&cs, |c| card_worth(g, d, c, false)) else { return Ok(()) };
+    if !g.db.get(c).perm && !crate::engine::cast::pay_free(g, p, c)? {
+        return Ok(()); // a cost increase is unpaid: not cast
+    }
     remove_first(&mut g.player_mut(d).hand, c);
     if g.db.get(c).perm {
         enter(g, p, c, Enter { orig: Some(d), ..Enter::default() })?;
     } else {
         g.player_mut(p).hand.push(c);
-        crate::engine::cast::clear_mana_record(g);
         g.last_x = 0; // X is 0
         cast_card(g, p, c, "hand", Ctx { owner: Some(d), ..Ctx::default() })?; // back to d's graveyard
     }
@@ -1291,7 +1295,9 @@ fn scepter_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     crate::glog!(g, "  {} casts a copy of {} with Isochron Scepter", pname(g, p), n);
     let gy_n = g.player(p).gy.len();
     let ctx = Ctx { target: (arg >= 0).then_some(PermId(arg as u32)), ..Ctx::default() };
-    crate::engine::cast::clear_mana_record(g);
+    if !crate::engine::cast::pay_free(g, p, c)? {
+        return Ok(true);
+    }
     g.last_x = 0; // X is 0
     cast_card(g, p, c, "lib", ctx)?;
     let pl = g.player_mut(p);

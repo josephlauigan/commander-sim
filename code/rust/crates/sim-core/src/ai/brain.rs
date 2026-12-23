@@ -1210,8 +1210,8 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
             return Ok(false);
         }
     } else if free {
-        crate::engine::cast::clear_mana_record(g); // free: only a tax is paid
-        if !altcost::pay_tax(g, p, c)? {
+        // free: only the cost increases are paid
+        if !crate::engine::cast::pay_free(g, p, c)? {
             return Ok(false);
         }
         if d.tag(Tag::Snuff) && !(d.tag(Tag::Freecmd) && commander_out(g, p)) {

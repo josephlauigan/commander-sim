@@ -1381,7 +1381,8 @@ pub fn evoke_options(g: &mut Game, p: PlayerId, post: Option<bool>) -> Res<Vec<O
             continue;
         }
         let (fg, fp) = cost_of(g, p, c);
-        if can_pay_spell(g, p, c, fg, &fp, false) || !can_pay_spell(g, p, c, gen_, pips, false) {
+        let (eg, ep) = crate::engine::mana::cost_of_alt(g, p, c, gen_, pips); // the evoke cost with the cost increases
+        if can_pay_spell(g, p, c, fg, &fp, false) || !can_pay_spell(g, p, c, eg, &ep, false) {
             continue;
         }
         let u = if name == "Shriekmaw" {
@@ -1406,11 +1407,12 @@ pub fn evoke_options(g: &mut Game, p: PlayerId, post: Option<bool>) -> Res<Vec<O
 fn evoke_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let (gen_, pips) = evoke_cost(&g.db.get(c).name).unwrap();
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gen_, pips, false) {
+    let (gen_, pips) = crate::engine::mana::cost_of_alt(g, p, c, gen_, pips);
+    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gen_, &pips, false) {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    pay_spell(g, p, c, gen_, pips, false)?;
+    pay_spell(g, p, c, gen_, &pips, false)?;
     g.player_mut(p).spells_this_turn += 1;
     crate::glog!(g, "  {} evokes {}", pname(g, p), g.db.get(c).name);
     let through = crate::engine::cast::cast_unstacked(g, p, c)?;

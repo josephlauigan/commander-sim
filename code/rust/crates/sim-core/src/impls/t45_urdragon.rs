@@ -1312,10 +1312,8 @@ fn cube_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId
             chosen = Some((c, ctx, Some(costs)));
         }
     } else if let Some(c) = cube_ai_pick(g, o, &top, cap)? {
-        let (k, pips) = cost_of_free(g, o, c);
-        crate::engine::cast::clear_mana_record(g); // free: only a cost increase is paid
         g.last_x = 0; // X is 0
-        if (k == 0 && pips.is_empty()) || pay_spell(g, o, c, k, &pips, false)? {
+        if crate::engine::cast::pay_free(g, o, c)? {
             let ctx = if g.db.get(c).perm { Ctx::default() } else { spell_targets(g, o, c, None) };
             chosen = Some((c, ctx, None));
         }

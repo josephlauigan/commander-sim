@@ -514,6 +514,10 @@ fn valg_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let mv = g.db.get(c).cmc as i32;
+    if !crate::engine::cast::pay_free(g, p, c)? {
+        return Ok(false);
+    }
+    let spent = crate::engine::cast::take_mana_record(g, p);
     g.player_mut(q).exile.take(c);
     if let Some(i) = g.t12_void.iter().position(|&e| e == (c, q)) {
         g.t12_void.remove(i);
@@ -521,7 +525,7 @@ fn valg_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     g.t12_pass.push((c, q)); // its controller controlled it: back to q's graveyard for good
     crate::glog!(g, "  {} casts {} with Valgavoth, paying {} life", pname(g, p), cname(g, c), mv);
     lose_life(g, p, mv, Some(p), "life", Some(false))?;
-    crate::engine::cast::clear_mana_record(g);
+    crate::engine::cast::put_mana_record(g, spent);
     g.last_x = 0; // X is 0
     cast_card(g, p, c, "lib", Ctx { owner: Some(q), ..Ctx::default() })?;
     Ok(true)

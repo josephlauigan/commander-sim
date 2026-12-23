@@ -530,6 +530,11 @@ fn dread_flashback_go(g: &mut Game, p: PlayerId, arg: i64) -> crate::flow::Res<b
     if fod.len() < 3 {
         return Ok(false);
     }
+    // the flashback cost is the sacrifice; the cost increases are still paid (CR 601.2f)
+    if !crate::engine::cast::pay_free(g, p, c)? {
+        return Ok(false);
+    }
+    let spent = crate::engine::cast::take_mana_record(g, p);
     // the sacrifice is the cost: paid before the spell can be answered
     for m in fod {
         if g.perm(m).on_bf {
@@ -543,7 +548,7 @@ fn dread_flashback_go(g: &mut Game, p: PlayerId, arg: i64) -> crate::flow::Res<b
     let Some(i) = gy.iter().position(|&x| x == c) else { return Ok(true) };
     gy.remove(i);
     g.player_mut(p).spells_this_turn += 1;
-    crate::engine::cast::clear_mana_record(g); // cast without paying
+    crate::engine::cast::put_mana_record(g, spent);
     let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if g.over || !g.player(p).alive {
         g.player_mut(p).exile.push(c);

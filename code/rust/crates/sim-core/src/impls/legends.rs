@@ -209,7 +209,11 @@ pub fn cascade(g: &mut Game, o: PlayerId, mv: u32, who: &str) -> Res<bool> {
         } else {
             !g.db.get(h).tag(Tag::Ctr)
         };
-        if want && castable(g, o, h, "lib") && !crate::engine::cast::ai_wastes_free_cast(g, o, h) {
+        if want
+            && castable(g, o, h, "lib")
+            && !crate::engine::cast::ai_wastes_free_cast(g, o, h)
+            && crate::engine::cast::pay_free(g, o, h)?
+        {
             g.last_x = 0; // cast free: X is 0
             if jodah {
                 stat(g, o, "jodah_cascades", 1);
@@ -217,7 +221,6 @@ pub fn cascade(g: &mut Game, o: PlayerId, mv: u32, who: &str) -> Res<bool> {
                 stat(g, o, "jr_cascade_hits", 1);
             }
             crate::glog!(g, "    {who} reveals {} ({} other cards): cast free", cname(g, h), seen.len());
-            crate::engine::cast::clear_mana_record(g);
             g.last_x = 0; // X is 0
             cast_card(g, o, h, "lib", Ctx::default())?;
             cast = true;
@@ -1251,10 +1254,10 @@ pub fn discover(g: &mut Game, o: PlayerId, n: u32, src_name: &str) -> Res {
         if castable(g, o, h, "lib")
             && !(g.db.get(h).tag(Tag::Ctr) && g.stack.is_empty())
             && !crate::engine::cast::ai_wastes_free_cast(g, o, h)
+            && crate::engine::cast::pay_free(g, o, h)?
         {
             g.last_x = 0;
             crate::glog!(g, "    {src_name}: discover {n} casts {}", cname(g, h));
-            crate::engine::cast::clear_mana_record(g);
             cast_card(g, o, h, "lib", Ctx::default())?;
         } else {
             g.player_mut(o).hand.push(h);
@@ -1777,7 +1780,7 @@ pub fn suspend_upkeep(g: &mut Game, p: PlayerId) -> Res {
         if left > 0 {
             continue;
         }
-        if crate::engine::cast::ai_wastes_free_cast(g, p, c) {
+        if crate::engine::cast::ai_wastes_free_cast(g, p, c) || !crate::engine::cast::pay_free(g, p, c)? {
             g.player_mut(p).suspended.remove(i); // "you may cast it": not into a hoser; it stays exiled
             continue;
         }
@@ -1785,7 +1788,6 @@ pub fn suspend_upkeep(g: &mut Game, p: PlayerId) -> Res {
         pl.suspended.remove(i);
         pl.exile.take(c);
         crate::glog!(g, "  {} casts {} from suspend", pname(g, p), cname(g, c));
-        crate::engine::cast::clear_mana_record(g);
         g.last_x = 0; // X is 0
         cast_card(g, p, c, "lib", Ctx::default())?;
     }

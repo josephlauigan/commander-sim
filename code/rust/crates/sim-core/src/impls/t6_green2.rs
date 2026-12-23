@@ -318,8 +318,7 @@ fn endurance_evoke_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     };
     let Some(x) = pitch else { return Ok(false) };
     // cost increases are paid on top of an alternative cost, and are the mana spent on the spell
-    crate::engine::cast::clear_mana_record(g);
-    if !altcost::pay_tax(g, p, c)? {
+    if !crate::engine::cast::pay_free(g, p, c)? {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, x);

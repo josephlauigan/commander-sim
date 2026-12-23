@@ -151,9 +151,8 @@ pub fn urza_top(g: &mut Game, src: PermId, p: PlayerId) -> Res {
             } else {
                 g.player_mut(p).exile.push(c);
             }
-        } else if castable(g, p, c, "hand") && !d.tag(Tag::Ctr) && !crate::engine::cast::ai_wastes_free_cast(g, p, c) {
+        } else if castable(g, p, c, "hand") && !d.tag(Tag::Ctr) && !crate::engine::cast::ai_wastes_free_cast(g, p, c) && crate::engine::cast::pay_free(g, p, c)? {
             g.player_mut(p).hand.push(c);
-            crate::engine::cast::clear_mana_record(g);
             g.last_x = 0; // X is 0
             cast_card(g, p, c, "hand", Ctx::default())?;
         } else {

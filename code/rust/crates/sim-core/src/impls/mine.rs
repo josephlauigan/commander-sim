@@ -472,6 +472,11 @@ fn witch(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
             }
         }
     }
+    if !crate::engine::cast::pay_free(g, p, c)? {
+        save(g, &held); // a cost increase is unpaid: it stays exiled with her
+        return Ok(());
+    }
+    let spent = crate::engine::cast::take_mana_record(g, p);
     g.player_mut(p).exile.take(c);
     remove_card(&mut held, c);
     save(g, &held);
@@ -483,7 +488,7 @@ fn witch(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
         }
         None => crate::engine::cast::spell_targets(g, p, c, None),
     };
-    crate::engine::cast::clear_mana_record(g);
+    crate::engine::cast::put_mana_record(g, spent);
     g.last_x = 0; // X is 0
     cast_card(g, p, c, "lib", ctx)?;
     Ok(())
@@ -1565,11 +1570,15 @@ fn citadel_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if let Some(kind) = t.str(Tag::Wipe) {
         ctx.victim = wipe_eval(g, p, kind).2;
     }
+    if !crate::engine::cast::pay_free(g, p, top)? {
+        return Ok(false);
+    }
+    let spent = crate::engine::cast::take_mana_record(g, p);
     g.player_mut(p).library.pop();
     lose_life(g, p, cmc, Some(p), "other", None)?;
     g.player_mut(p).stat("citadel_casts", 1);
     crate::glog!(g, "  {} casts {} from the top for {cmc} life (Citadel)", g.player(p).name, g.db.get(top).name);
-    crate::engine::cast::clear_mana_record(g);
+    crate::engine::cast::put_mana_record(g, spent);
     g.last_x = 0; // X is 0
     cast_card(g, p, top, "lib", ctx)?;
     Ok(true)
@@ -2920,15 +2929,14 @@ fn cast_response(g: &mut Game, owner: PlayerId, c: CardId, gn: u32, pips: &str) 
             return Ok(false);
         }
         pay_spell(g, owner, c, gn, pips, false)?;
+    } else if !crate::engine::cast::pay_free(g, owner, c)? {
+        return Ok(false); // cast free: a cost increase is unpaid
     }
     let pl = g.player_mut(owner);
     remove_card(&mut pl.hand, c);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
     pl.stat("spells_cast", 1);
-    if gn == 0 && pips.is_empty() {
-        crate::engine::cast::clear_mana_record(g); // cast free
-    }
     let through = crate::engine::cast::cast_unstacked(g, owner, c)?;
     crate::engine::cast::spent_spell(g, owner, c, &through)?;
     Ok(through.resolves)
@@ -4921,11 +4929,13 @@ pub fn triad_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
         } else if perm {
             g.player_mut(d).exile.remove(i);
             enter(g, p, c, Enter { orig: Some(d), ..Enter::default() })?;
-        } else if castable(g, p, c, "hand") && !crate::engine::cast::ai_wastes_free_cast(g, p, c) {
+        } else if castable(g, p, c, "hand")
+            && !crate::engine::cast::ai_wastes_free_cast(g, p, c)
+            && crate::engine::cast::pay_free(g, p, c)?
+        {
             g.player_mut(d).exile.remove(i);
             g.player_mut(p).hand.push(c);
             let ctx = Ctx { owner: Some(d), ..Ctx::default() };
-            crate::engine::cast::clear_mana_record(g);
             g.last_x = 0; // X is 0
             cast_card(g, p, c, "hand", ctx)?; // back to d's graveyard
             if let Some(j) = g.player(p).hand.iter().position(|&x| x == c) {

@@ -921,7 +921,23 @@ pub fn pay_cost_ask(
     let result = pay_cost_inner(g, p, generic, pips, what, prompt);
     g.player_mut(p).pool.spending = prev;
     g.pay_for = prev_pay;
-    result
+    Ok(result?.is_some())
+}
+
+/// p pays the cost increase {n} on spell c, cast without paying its mana cost (`cast::pay_free`): asked, then tapped for
+/// them as `pay_tax` does. It is the mana spent on the spell (`cast::take_mana_record`).
+pub fn pay_free_tax(g: &mut Game, p: PlayerId, c: CardId, n: u32) -> Res<bool> {
+    let name = g.db.get(c).name.to_string();
+    let prev = g.player_mut(p).pool.spending.replace(Spending::Card(c));
+    let prev_pay = g.pay_for.replace(c);
+    let what = format!("the cost increase on {name}");
+    let prompt = Some(format!("{name}: pay {{{n}}} (a cost increase) to cast it?"));
+    let result = pay_cost_inner(g, p, n, "", &what, prompt);
+    g.player_mut(p).pool.spending = prev;
+    g.pay_for = prev_pay;
+    let Some(colour) = result? else { return Ok(false) };
+    (g.mana_spent, g.mana_colored, g.pool_colored) = (n, colour, colour);
+    Ok(true)
 }
 
 fn pay_cost_inner(
@@ -931,33 +947,35 @@ fn pay_cost_inner(
     pips: &str,
     what: &str,
     prompt: Option<String>,
-) -> Res<bool> {
+) -> Res<Option<bool>> {
     let name = g.player(p).name;
     if !can_tap_inner(g, p, generic, pips, false) && !can_tap_inner(g, p, generic, pips, true) {
         crate::glog!(g, "    {} can't pay {} for {}", name, cost_text(generic, pips), what);
-        return Ok(false);
+        return Ok(None);
     }
     if let Some(q) = prompt
         && !super::choices::yes_no(g, p, &q)?
     {
-        return Ok(false);
+        return Ok(None);
     }
     // a sacrifice for mana (Priest of Yawgmoth) is the person's own choice: asked before any land is tapped, and only
     // when the automatic tapping could not pay without it
     if !can_tap_inner(g, p, generic, pips, false) && !sacrifice_until_tappable(g, p, generic, pips, what)? {
-        return Ok(false);
+        return Ok(None);
     }
     if !tap_to_pay(g, p, generic, pips)? {
-        return Ok(false);
+        return Ok(None);
     }
     let mut pool = std::mem::take(&mut g.player_mut(p).pool);
+    let before = coloured(&pool);
     let ok = pool.pay(g, p, generic, pips);
+    let colour = coloured(&pool) < before;
     g.player_mut(p).pool = pool;
     if !ok {
-        return Ok(false);
+        return Ok(None);
     }
     crate::glog!(g, "    {} pays {} for {}", name, cost_text(generic, pips), what);
-    Ok(true)
+    Ok(Some(colour))
 }
 
 /// A payment the automatic tapping could not finish alone: the person may sacrifice for mana (Priest of Yawgmoth: it is

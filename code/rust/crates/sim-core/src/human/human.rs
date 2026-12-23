@@ -1095,15 +1095,13 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     let cit = zone == "citadel"; // Bolas's Citadel: life equal to mana value, no mana cost
     if cit {
         zone = "lib".into();
-        gn = 0;
-        pips = String::new();
+        (gn, pips) = engine::mana::cost_of_free(g, p, c); // (the cost increases are still paid, CR 118.9d)
     }
     // Dauthi Voidwalker's permission: cast from exile without paying its mana cost (the card leaves exile as it is cast)
     let free = zone == "ex";
     if free {
         zone = "lib".into();
-        gn = 0;
-        pips = String::new();
+        (gn, pips) = engine::mana::cost_of_free(g, p, c);
     }
     // a warped card cast from your exile on a later turn: its mana cost (it leaves exile as it is cast)
     let warp = zone == "warp";

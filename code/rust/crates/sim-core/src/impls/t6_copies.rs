@@ -378,30 +378,37 @@ fn copier_hook(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
     if worth < if flare { 4.0 } else { 3.0 } {
         return Ok(());
     }
-    let by_mana = if flare { can_pay_spell(g, p, c, 1, "RR", false) } else { can_pay_spell(g, p, c, 0, "UU", false) };
+    let (gn, pips) = crate::engine::mana::cost_of(g, p, c); // {1}{R}{R} or {U}{U}, with the cost increases
+    let by_mana = can_pay_spell(g, p, c, gn, &pips, false);
     let fodder = if flare && !by_mana { flare_fodder(g, p, worth) } else { None };
     if !by_mana && fodder.is_none() {
         return Ok(());
     }
     g.in_rtf = true;
-    let r = copier_go(g, c, p, spell, flare, if by_mana { None } else { fodder });
+    let r = copier_go(g, c, p, spell, if by_mana { None } else { fodder });
     g.in_rtf = false;
     r
 }
 
-fn copier_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId, flare: bool, sac: Option<PermId>) -> Res {
+fn copier_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId, sac: Option<PermId>) -> Res {
     let ctx = g.cur_cast.as_ref().filter(|x| x.0 == spell).map(|x| x.1.clone());
     if sac.is_some() && crate::engine::cast::ai_wastes_free_cast(g, p, c) {
         return Ok(());
     }
     if let Some(m) = sac {
+        // the sacrifice instead of the mana cost: the cost increases are still paid
+        if !crate::engine::cast::pay_free(g, p, c)? {
+            return Ok(());
+        }
+        let spent = crate::engine::cast::take_mana_record(g, p);
         crate::glog!(g, "  {} sacrifices {} to cast {}", g.player(p).name, g.perm(m).name, name_of(g, c));
         die(g, m, "sac")?;
-        crate::engine::cast::clear_mana_record(g); // no mana: the creature is the cost
-    } else if flare {
-        pay_spell(g, p, c, 1, "RR", false)?;
+        crate::engine::cast::put_mana_record(g, spent);
     } else {
-        pay_spell(g, p, c, 0, "UU", false)?;
+        let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
+        if !pay_spell(g, p, c, gn, &pips, false)? {
+            return Ok(());
+        }
     }
     let pl = g.player_mut(p);
     let Some(i) = pl.hand.iter().position(|&x| x == c) else { return Ok(()) };
