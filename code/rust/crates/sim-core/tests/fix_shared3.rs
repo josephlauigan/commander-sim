@@ -221,6 +221,8 @@ const FLICKER_LINE: &str = "Peregrine Drake + Archaeomancer + Ghostly Flicker (+
 const WITNESS_LINE: &str = "Eternal Witness + Snap + Gaea's Cradle";
 const REBUILD_LINE: &str = "Godo already out, Hammer out: a token copy spell on Godo";
 
+type SetUp = fn(&mut Game);
+
 fn breach(g: &mut Game) {
     lands(g, P, "Mountain", 2, false);
     lands(g, P, "Island", 2, false);
@@ -250,7 +252,7 @@ fn witness(g: &mut Game) {
 /// escape, Archaeomancer and Eternal Witness all take a card back from the graveyard: Rest in Peace leaves none there
 #[test]
 fn graveyard_loops_need_a_graveyard() {
-    let cases: [(&str, fn(&mut Game)); 3] = [(BREACH_LINE, breach), (FLICKER_LINE, flicker), (WITNESS_LINE, witness)];
+    let cases: [(&str, SetUp); 3] = [(BREACH_LINE, breach), (FLICKER_LINE, flicker), (WITNESS_LINE, witness)];
     for (line, set_up) in cases {
         let mut g = four();
         set_up(&mut g);

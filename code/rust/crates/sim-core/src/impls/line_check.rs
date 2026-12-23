@@ -93,7 +93,7 @@ pub(crate) fn instant_speed_ok(g: &Game, p: PlayerId) -> bool {
     !g.opps(p).any(|q| {
         g.player(q).perms.iter().any(|&m| {
             let x = g.perm(m);
-            !x.phased && !x.neutered && &*x.name == "Teferi, Time Raveler"
+            !x.phased && !x.neutered && x.name == "Teferi, Time Raveler"
         })
     })
 }
@@ -273,6 +273,6 @@ pub(crate) fn death_takes(g: &Game, p: PlayerId, bombardment: bool) -> Takes {
 pub(crate) fn has_creature_type(g: &Game, p: PlayerId, kind: &str, not: &str) -> bool {
     g.player(p).perms.iter().any(|&m| {
         let x = g.perm(m);
-        x.on_bf && !x.phased && &*x.name != not && has_type(g, m, kind)
+        x.on_bf && !x.phased && x.name != not && has_type(g, m, kind)
     })
 }
