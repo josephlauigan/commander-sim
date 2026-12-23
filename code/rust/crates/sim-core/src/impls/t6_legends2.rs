@@ -13,7 +13,7 @@ use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{
-    ability_window, ability_window_card, ai_counter_threshold, counter_window, resolve_counter, trigger_window,
+    ability_window, ability_window_card, ai_counter_threshold, counter_aim, counter_window, resolve_counter, trigger_window,
     value_seen_by,
 };
 use crate::engine::tutors::{card_worth, shuffle_library};
@@ -362,12 +362,6 @@ fn spider_tapped(g: &Game, src: Src, p: PlayerId, m: Option<PermId>) -> bool {
 // ================================================================== Ertai Resurrected
 const ERTAI: &str = "Ertai Resurrected";
 
-/// the spell or ability this Ertai countered as it came in, still on the stack
-fn ertai_countered(g: &Game, src: PermId) -> Option<PlayerId> {
-    let c = g.perm(src).cd?;
-    g.stack.iter().find(|it| it.countered && it.countered_by == Some(c)).map(|it| it.controller)
-}
-
 /// the creature or planeswalker the destroy mode picks: the opponents' best, when it is worth a card to them
 fn ertai_target(g: &Game, p: PlayerId) -> Option<PermId> {
     let t = best_opp_nonland(g, p, |g, m| {
@@ -378,8 +372,9 @@ fn ertai_target(g: &Game, p: PlayerId) -> Option<PermId> {
 
 /// the spell or ability the AI's entering Ertai counters: the one meant as it was cast (`aim`), else the most
 /// important of the opponents' that is worth a counterspell
-fn ertai_counter_pick(g: &Game, o: PlayerId, m: PermId, aim: Option<u32>) -> Option<u32> {
-    let open = |it: &&crate::state::StackItem| !it.countered && it.card != g.perm(m).cd;
+fn ertai_counter_pick(g: &Game, o: PlayerId, aim: Option<u32>) -> Option<u32> {
+    // (every spell and ability but this enters ability itself: another Ertai spell is a spell like any other)
+    let open = |it: &&crate::state::StackItem| !it.countered && Some(it.id) != g.trig_current;
     if let Some(x) = g.stack.iter().find(|x| Some(x.id) == aim).filter(open) {
         return Some(x.id);
     }
@@ -403,6 +398,10 @@ fn ertai_counter(g: &mut Game, o: PlayerId, m: PermId, id: u32) -> Res {
     match c {
         Some(c) if spell => resolve_counter(g, o, c, id)?,
         _ => {
+            if let Some(c) = c {
+                g.last_counter = Some(c);
+                crate::t6stats::counter_hit(g, o, c, q);
+            }
             if let Some(x) = g.stack.iter_mut().find(|x| x.id == id) {
                 x.countered = true;
                 x.countered_by = c;
@@ -417,7 +416,7 @@ fn ertai_counter(g: &mut Game, o: PlayerId, m: PermId, id: u32) -> Res {
 /// **Ertai Resurrected** ({2}{U}{B}, flash 3/2): when it enters, choose up to one: counter target spell, activated
 /// ability or triggered ability, its controller draws a card; or destroy another target creature or planeswalker, its
 /// controller draws a card. The AI casts it in response like Mystic Snake (the card's `ctr=any` tag, the spell it
-/// means in `Game::aim_intent`) and takes the counter mode then, and however else it enters when something worth
+/// means is noted on the permanent, `stack::counter_aim`) and takes the counter mode then, and however else it enters when something worth
 /// countering is on the stack; otherwise the destroy mode on the opponents' best creature or planeswalker when that is
 /// worth 3 or more. Countering an ability is `ertai_answer`.
 fn ertai_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
@@ -425,15 +424,11 @@ fn ertai_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = owner(g, src);
-    if let Some(q) = ertai_countered(g, src) {
-        crate::glog!(g, "    Ertai Resurrected: {} draws a card", g.player(q).name);
-        return draw(g, q, 1, false);
-    }
     if crate::human::is_human(g, o) {
         return ertai_person(g, o, m);
     }
-    let aim = g.aim_intent.take();
-    if let Some(id) = ertai_counter_pick(g, o, m, aim) {
+    // (each enters ability chooses its own mode: a second one, Panharmonicon's, finds the first's spell countered)
+    if let Some(id) = ertai_counter_pick(g, o, counter_aim(g, m)) {
         return ertai_counter(g, o, m, id);
     }
     let Some(t) = ertai_target(g, o) else { return Ok(()) };
@@ -452,7 +447,7 @@ fn ertai_person(g: &mut Game, o: PlayerId, m: PermId) -> Res {
         .stack
         .iter()
         .rev()
-        .filter(|it| !it.countered && it.card != g.perm(m).cd)
+        .filter(|it| !it.countered && Some(it.id) != g.trig_current)
         .map(|it| (it.id, format!("counter {}'s {}", g.player(it.controller).name, it.name)))
         .collect();
     let perms: Vec<PermId> = g
@@ -546,21 +541,14 @@ pub fn ertai_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(q).hand, c);
-    crate::glog!(g, "    {} flashes in Ertai Resurrected: {} is countered", g.player(q).name, it.name);
+    crate::glog!(g, "    {} flashes in Ertai Resurrected to counter {}", g.player(q).name, it.name);
     on_cast(g, q, c)?;
     if !counter_window(g, q, c, 4.0, vec![])? {
         g.player_mut(q).gy.push(c);
         return Ok(true);
     }
-    g.last_counter = Some(c);
-    if let Some(owner) = g.stack.iter().find(|x| x.id == item).map(|x| x.controller) {
-        crate::t6stats::counter_hit(g, q, c, owner);
-    }
-    if let Some(x) = g.stack.iter_mut().find(|x| x.id == item) {
-        x.countered = true;
-        x.countered_by = Some(c);
-    }
-    enter(g, q, c, Enter { was_cast: true, ..Enter::default() })?; // the enter hook draws for the ability's controller
+    g.aim_intent = Some(item); // its enters ability counters it (`ertai_etb`), and its controller draws
+    enter(g, q, c, Enter { was_cast: true, ..Enter::default() })?;
     Ok(true)
 }
 

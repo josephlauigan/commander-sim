@@ -3210,8 +3210,10 @@ pub const CAST_COUNTER: &str = "Hope-Ender Coatl";
 /// was cast, while that is legal; else a person picks, and the AI takes the opponents' most important one. "Counter
 /// target spell" is no "may": with only their own left, that one. None: no spell it can target
 pub fn trigger_counter_target(g: &Game, o: PlayerId, ctr: CardId, aim: Option<u32>) -> Res<Option<u32>> {
+    // (another spell of the same card is a spell like any other; o's own countering spell has left the stack, or the
+    // card's restriction leaves it out)
     let cands: Vec<&StackItem> =
-        g.stack.iter().rev().filter(|x| !x.countered && x.card != Some(ctr) && counter_ok_item(g, o, ctr, x)).collect();
+        g.stack.iter().rev().filter(|x| !x.countered && counter_ok_item(g, o, ctr, x)).collect();
     if let Some(x) = cands.iter().find(|x| Some(x.id) == aim) {
         return Ok(Some(x.id));
     }
@@ -3226,6 +3228,15 @@ pub fn trigger_counter_target(g: &Game, o: PlayerId, ctr: CardId, aim: Option<u3
         theirs + value_seen_by(g, o, x) + if counterable(g, x) { 100.0 } else { 0.0 }
     };
     Ok(cands.iter().max_by(|a, b| key(a).total_cmp(&key(b))).map(|x| x.id))
+}
+
+/// the spell or ability a countering creature was cast to counter, noted on the permanent as it entered
+/// (`zones::enter`). Reading it takes nothing: an enters ability is run once in probe mode before it resolves
+pub fn counter_aim(g: &Game, m: PermId) -> Option<u32> {
+    match g.perm(m).data.get(DataKey::CounterAim) {
+        Some(Val::Int(x)) => Some(*x as u32),
+        _ => None,
+    }
 }
 
 /// Hope-Ender Coatl's cast trigger resolves

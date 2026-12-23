@@ -154,14 +154,13 @@ fn coatls_trigger_does_not_move_to_another_spell_when_its_target_is_gone() {
 }
 
 #[test]
-#[ignore = "adv: a creature counter skips spells of its own card, open"]
 fn a_creature_counter_cast_at_an_opponents_spell_of_its_own_card_counters_it() {
     for name in ["Mystic Snake", "Spellstutter Sprite", "Hope-Ender Coatl"] {
         let mut g = game();
         g.active = Some(P1);
         let c = hand(&mut g, P0, &[name])[0];
         lands(&mut g, P0, "Tropical Island", 4, false);
-        perm(&mut g, P0, "Siren Stormtamer");
+        perm(&mut g, P0, "Faerie Mastermind"); // (a second Faerie: the Sprite's X is 2, the other Sprite's mana value)
         let (id, _) = push(&mut g, P1, name, Ctx::default());
         assert!(stack::cast_counter_spell(&mut g, P0, c, id).unwrap(), "{name}");
         assert!(countered(&g, id), "another player's {name} is a spell like any other");
@@ -169,7 +168,6 @@ fn a_creature_counter_cast_at_an_opponents_spell_of_its_own_card_counters_it() {
 }
 
 #[test]
-#[ignore = "adv: Ertai is never offered another Ertai spell, open"]
 fn a_persons_ertai_is_offered_an_opponents_ertai_spell() {
     let mut g = game();
     push(&mut g, P1, "Ertai Resurrected", Ctx::default());
@@ -202,7 +200,6 @@ fn panharmonicon_makes_a_snake_counter_two_spells() {
 }
 
 #[test]
-#[ignore = "adv: Ertai's second trigger draws again, no mode, open"]
 fn panharmonicon_gives_ertai_a_second_choice_not_a_second_draw() {
     let mut g = game();
     perm(&mut g, P0, "Panharmonicon");

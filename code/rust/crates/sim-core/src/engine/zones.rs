@@ -1529,11 +1529,16 @@ struct Entry {
 /// copy, counters), `place_entry` (it is on the battlefield) and `entry_events` (what it triggers); `enter_together` runs
 /// each step for every card before the next, for cards that enter at the same time.
 pub fn enter(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId> {
+    // what a countering creature was cast to counter is this entry's alone, taken before anything else can enter
+    let aim = g.aim_intent.take();
     let e = match make_entry(g, p, cd, how)? {
         Made::Gone(m) => return Ok(m),
         Made::On(e) => e,
     };
     place_entry(g, &e)?;
+    if let Some(id) = aim {
+        g.perm_mut(e.m).data.set(DataKey::CounterAim, Val::Int(id.into()));
+    }
     entry_events(g, &e, false)?;
     held_triggers_go(g, e.m)
 }

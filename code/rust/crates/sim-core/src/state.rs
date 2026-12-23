@@ -47,6 +47,8 @@ pub enum DataKey {
     Fate,
     Construct,
     Copy,
+    /// the stack item a countering creature was cast to counter
+    CounterAim,
     /// Spark Double entered as a copy (its own enter hook doesn't copy again)
     Copied,
     Counters,

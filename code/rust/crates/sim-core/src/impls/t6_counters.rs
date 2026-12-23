@@ -17,7 +17,7 @@ use crate::engine::cast::{cast_card, castable, casts_this_turn, on_cast, spell_t
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::{
-    counter_window, queue_triggers, resolve_counter, stack_mv, trigger_counter_target, trigger_window,
+    counter_aim, counter_window, queue_triggers, resolve_counter, stack_mv, trigger_counter_target, trigger_window,
 };
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, pval};
@@ -380,8 +380,7 @@ pub fn stormtamer_respond(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
 fn counter_etb(g: &mut Game, src: PermId, _p: PlayerId, m: PermId) -> Res {
     let x = g.perm(src);
     let (true, Some(c), o) = (m == src && x.on_bf, x.cd, x.owner) else { return Ok(()) };
-    let aim = g.aim_intent.take();
-    let Some(id) = trigger_counter_target(g, o, c, aim)? else { return Ok(()) };
+    let Some(id) = trigger_counter_target(g, o, c, counter_aim(g, m))? else { return Ok(()) };
     if trigger_window(g, o, Some(src), "counter", Some(6.0))? {
         resolve_counter(g, o, c, id)?;
     }
