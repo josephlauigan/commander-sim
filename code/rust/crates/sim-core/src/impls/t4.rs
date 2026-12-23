@@ -394,8 +394,7 @@ fn inkeyes(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i3
     Ok(())
 }
 
-/// ninjutsu {2}{U}{B}: exiles the top two cards of the damaged player's library and plays them free. (A permanent
-/// card stays in their exile as it enters under your control, as in the Python.)
+/// ninjutsu {2}{U}{B}: exiles the top two cards of the damaged player's library and plays them free
 fn shinobi(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i32) -> Res {
     if a != src || g.player(d).library.is_empty() {
         return Ok(());
