@@ -1787,11 +1787,20 @@ struct Way {
 struct Hit {
     m: PermId,
     hit: i64,
-    /// what a blocker takes off (all of it; of a trampler's, the blocker's toughness)
+    /// what a block takes off: all of it, or of a trampler's, the blocker's toughness (of its one possible blocker)
     stopped: i64,
+    /// a trampler that two or more creatures can block: how much it must assign to each, in `Way::kills`' terms
+    trample: Option<Soak>,
     /// the untapped creatures that can block it
     blockers: Vec<usize>,
 }
+
+/// what a trampler must assign to its blockers before the rest goes through (CR 702.19b): each one's toughness, or 1
+/// with deathtouch, times what its damage is multiplied by
+struct Soak(Vec<i64>);
+
+/// the most steps `Way::stops` searches; past them it says the attack is stopped
+const BLOCK_SEARCH_LIMIT: u32 = 100_000;
 
 impl Way {
     /// does the attack of `sent` (indices into `hits`) kill? Each untapped blocker blocks one of them, so that as much
@@ -1800,6 +1809,9 @@ impl Way {
         let total: i64 = sent.iter().map(|&i| self.hits[i].hit).sum();
         if total < self.need {
             return false;
+        }
+        if sent.iter().any(|&i| self.hits[i].trample.is_some()) {
+            return !self.stops(sent, total - self.need + 1);
         }
         // the attackers in the order of what a block stops, each given a blocker if the earlier ones leave one (a chain
         // of swaps may free it)
@@ -1816,6 +1828,75 @@ impl Way {
             }
         }
         true
+    }
+
+    /// can blocks take `want` or more off the attack of `sent`? A trampler may get any number of blockers, their
+    /// toughness summed; any other attacker one
+    fn stops(&self, sent: &[usize], want: i64) -> bool {
+        // each blocker's choices: (attacker's place in `sent`, what its block of that attacker takes off at most)
+        let mut by: std::collections::BTreeMap<usize, Vec<(usize, i64)>> = std::collections::BTreeMap::new();
+        for (at, &i) in sent.iter().enumerate() {
+            let h = &self.hits[i];
+            for &b in &h.blockers {
+                let most = h.trample.as_ref().map_or(h.stopped, |s| s.0[b].min(h.hit));
+                if most > 0 {
+                    by.entry(b).or_default().push((at, most));
+                }
+            }
+        }
+        let mut choices: Vec<Vec<(usize, i64)>> = by.into_values().collect();
+        // the blockers that can take most first; alike ones together
+        choices.sort_by_cached_key(|c| (std::cmp::Reverse(c.iter().map(|x| x.1).max()), c.clone()));
+        let mut rest = vec![0i64; choices.len() + 1];
+        for k in (0..choices.len()).rev() {
+            rest[k] = rest[k + 1] + choices[k].iter().map(|x| x.1).max().unwrap_or(0);
+        }
+        let mut left: Vec<i64> = sent.iter().map(|&i| self.hits[i].hit).collect();
+        let mut steps = 0;
+        self.block_more(&choices, &rest, &mut left, (0, 0), want, &mut steps)
+    }
+
+    /// `stops` from blocker `k` on (alike blockers choose in order: not before choice `from`)
+    #[allow(clippy::too_many_arguments)]
+    fn block_more(
+        &self,
+        choices: &[Vec<(usize, i64)>],
+        rest: &[i64],
+        left: &mut [i64],
+        (k, from): (usize, usize),
+        want: i64,
+        steps: &mut u32,
+    ) -> bool {
+        if want <= 0 {
+            return true;
+        }
+        *steps += 1;
+        if *steps > BLOCK_SEARCH_LIMIT {
+            return true;
+        }
+        if k == choices.len() || rest[k] < want || left.iter().sum::<i64>() < want {
+            return false;
+        }
+        let alike = |a: usize, b: usize| choices.get(a) == choices.get(b);
+        for (n, &(at, most)) in choices[k].iter().enumerate().skip(from) {
+            let off = most.min(left[at]);
+            if off == 0 {
+                continue;
+            }
+            left[at] -= off;
+            let next = if alike(k, k + 1) { n } else { 0 };
+            let found = self.block_more(choices, rest, left, (k + 1, next), want - off, steps);
+            left[at] += off;
+            if found {
+                return true;
+            }
+        }
+        // or this blocker stays out (and so do those alike it)
+        let mut after = k + 1;
+        while alike(k, after) {
+            after += 1;
+        }
+        self.block_more(choices, rest, left, (after, 0), want, steps)
     }
 
     fn block(
@@ -1963,9 +2044,18 @@ fn lethal_attacks(g: &Game, p: PlayerId, attackers: &[(PermId, i32)]) -> Vec<Let
                                     (0..blockers.len()).filter(|&b| combat::can_block(g, blockers[b], m)).collect()
                                 })
                                 .clone();
-                            let soak = by.first().map_or(0, |&b| i64::from(etgh(g, blockers[b]).max(0)));
-                            let stopped = if tramples { hit.min(soak) } else { hit };
-                            Hit { m, hit, stopped, blockers: by }
+                            let deathtouch = tramples && combat::kw(g, m, "deathtouch");
+                            let soak = |b: usize| {
+                                let t = i64::from(etgh(g, blockers[b]).max(0));
+                                (if deathtouch { t.min(1) } else { t }).saturating_mul(fiery)
+                            };
+                            let stopped = match (tramples, by.first()) {
+                                (true, Some(&b)) => hit.min(soak(b)),
+                                _ => hit,
+                            };
+                            let trample =
+                                (tramples && by.len() > 1).then(|| Soak((0..blockers.len()).map(soak).collect()));
+                            Hit { m, hit, stopped, trample, blockers: by }
                         })
                         .collect();
                     hits.sort_by_key(|h| std::cmp::Reverse(h.hit));
