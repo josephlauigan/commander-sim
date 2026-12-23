@@ -919,7 +919,6 @@ fn split_card_values_on_the_stack_and_elsewhere() {
 
 /// Vibrance, evoke {R/G}{R/G}: "if {R}{R} was spent to cast it, this creature deals 3 damage"
 #[test]
-#[ignore = "adv4: the {R}{R} mode of Vibrance is paid with green, open"]
 fn vibrance_evoked_with_green_mana_deals_no_damage() {
     let mut g = game_of(&["rograkh-thrasios-creature-combo", KRAUM], 1);
     lands(&mut g, P, "Forest", 2, false);

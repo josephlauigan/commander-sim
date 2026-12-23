@@ -1376,7 +1376,7 @@ pub fn cost_of_base_probed(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str,
         *g.hybrid_paid.borrow_mut() = kept;
         old
     });
-    let new = cost_of_pipeline(g, p, c, x, pips, None, false);
+    let new = cost_of_pipeline(g, p, c, x, pips, None, false, false);
     if let Some(old) = old
         && old != new
     {
@@ -1391,14 +1391,22 @@ pub fn cost_of_base_probed(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str,
 /// and the rest apply as to any cost. Only for a card cast from the hand under Tamiyo's emblem (the caller checks); it prices
 /// the emblem's {0} base whatever the card's own cost is.
 pub fn cost_of_free_with_extra(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> (u32, String) {
-    cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)), false)
+    cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)), false, false)
 }
 
 /// what a spell cast for an alternative cost of `generic` and `pips` costs p (601.2f): that cost is the base, then every
 /// increase and reduction applies (Jet Medallion takes {1} off madness {1}{B}) with the Trinisphere minimum and the
 /// rest. The card may be in any zone (a madness card in exile). X is 0; the card's own mana cost is not looked at.
 pub fn cost_of_alt(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> (u32, String) {
-    cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)), true)
+    // a card's own hybrid symbols keep their choice when the cost passed is its mana cost; any other cost names its colours
+    let fixed = pips != &*g.db.get(c).pips;
+    cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)), true, fixed)
+}
+
+/// `cost_of_alt` for a mode that is one way of paying a hybrid cost, with exactly these colours: Vibrance evoked with
+/// {R}{R}, whose 3 damage asks what was spent. A cost increase adds generic mana and changes none of them
+pub fn cost_of_mode(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> (u32, String) {
+    cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)), true, true)
 }
 
 /// what a spell cast without paying its mana cost still costs p (rule 118.9c, 601.2f): the {0} base with every increase and
@@ -1407,7 +1415,7 @@ pub fn cost_of_alt(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -
 /// The card may be in any zone (a card Cosmic Cube cast from the library). X is 0; no additional cost is counted. Only the
 /// Cosmic Cube's code calls it (`impls::t45_urdragon::cube_attack`): every other free cast pays nothing, as before
 pub fn cost_of_free(g: &Game, p: PlayerId, c: CardId) -> (u32, String) {
-    cost_of_pipeline(g, p, c, 0, "", None, true)
+    cost_of_pipeline(g, p, c, 0, "", None, true, false)
 }
 
 /// `PRICE_SHADOW=1` (read once): compare `cost_of_base` with `cost_of_base_legacy`. Temporary, see `cost_of_base`.
@@ -1452,6 +1460,7 @@ fn cost_of_pipeline(
     pips: &str,
     extra: Option<(i64, &str)>,
     free: bool,
+    fixed: bool,
 ) -> (u32, String) {
     let d = g.db.get(c);
     let pl = g.player(p);
@@ -1547,7 +1556,9 @@ fn cost_of_pipeline(
             pips = pips.chars().filter(|&x| pl.ident.has(x)).collect();
         }
     }
-    crate::engine::hybrid::resolve(g, p, c, to_u32(gn), &mut pips); // {G/W}: the other colour when the first can't be paid
+    if !fixed {
+        crate::engine::hybrid::resolve(g, p, c, to_u32(gn), &mut pips); // {G/W}: the other colour when the first can't be paid
+    }
     (to_u32(gn), pips)
 }
 

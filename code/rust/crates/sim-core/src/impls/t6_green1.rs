@@ -468,7 +468,7 @@ fn vibrance_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
         act: Some(Action::Plan { f: vibrance_evoke, arg: mode }),
     };
     let evoke = |g: &Game, pips: &str| {
-        let (n, s) = crate::engine::mana::cost_of_alt(g, p, c, 0, pips); // the evoke cost with the cost increases
+        let (n, s) = crate::engine::mana::cost_of_mode(g, p, c, 0, pips); // the evoke cost with the cost increases
         can_pay_spell(g, p, c, n, &s, false)
     };
     if evoke(g, "RR") {
@@ -493,7 +493,7 @@ fn vibrance_evoke(g: &mut Game, p: PlayerId, mode: i64) -> Res<bool> {
     let Some(c) = g.db.id("Vibrance") else { return Ok(false) };
     let pips = if mode == 2 { "GG" } else { "RR" };
     let Some(i) = g.player(p).hand.iter().position(|&x| x == c) else { return Ok(false) };
-    let (n, cost) = crate::engine::mana::cost_of_alt(g, p, c, 0, pips);
+    let (n, cost) = crate::engine::mana::cost_of_mode(g, p, c, 0, pips);
     if !can_pay_spell(g, p, c, n, &cost, false) {
         return Ok(false);
     }
