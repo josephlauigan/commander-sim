@@ -1074,3 +1074,242 @@ fn spirit_link_and_the_aetherspark_read_damage_to_creatures() {
         assert_eq!(g.player(Q).life, 40 - 3, "{name}");
     }
 }
+
+// ------------------------------------------------------------------ random combats against a model of CR 510
+#[derive(Clone, Copy)]
+struct Fighter {
+    pow: i32,
+    tgh: i32,
+    first: bool,
+    double: bool,
+    trample: bool,
+    touch: bool,
+    link: bool,
+    alive: bool,
+    marked: i32,
+    poisoned: bool,
+}
+
+fn fighter(d: &mut Dice) -> Fighter {
+    let pow = d.roll(6) as i32;
+    Fighter {
+        pow,
+        tgh: 1 + d.roll(6) as i32,
+        first: d.roll(4) == 0,
+        double: d.roll(5) == 0,
+        trample: d.roll(3) == 0,
+        touch: d.roll(5) == 0 && pow > 0,
+        link: d.roll(3) == 0,
+        alive: true,
+        marked: 0,
+        poisoned: false,
+    }
+}
+
+fn spawn_fighter(g: &mut Game, who: PlayerId, f: &Fighter, name: &str) -> PermId {
+    let m = body(g, who, f.pow, f.tgh);
+    for (on, kw) in [(f.first, "first strike"), (f.double, "double strike"), (f.trample, "trample")] {
+        if on {
+            give(g, m, kw);
+        }
+    }
+    let x = g.perm_mut(m);
+    x.dt = f.touch;
+    x.lifelink = f.link;
+    x.sick = false;
+    x.name = sim_core::sym::intern(name);
+    m
+}
+
+/// one attacker: what it was declared at (a defender 1-3, its planeswalker or the player) and its blocker
+struct Lane {
+    a: Fighter,
+    b: Option<Fighter>,
+    d: usize,
+    walker: bool,
+}
+
+/// CR 510: each step's damage is assigned as things stand when it begins and dealt at once, then the deaths; a
+/// planeswalker or player gone after the first step is dealt nothing in the second
+fn rules(lanes: &mut [Lane], life: &mut [i32; 4], loyalty: &mut [i32; 4]) {
+    let quick = |f: &Fighter| f.first || f.double;
+    let had: Vec<(bool, bool)> = lanes.iter().map(|l| (quick(&l.a), l.b.as_ref().is_some_and(quick))).collect();
+    let split = had.iter().any(|h| h.0 || h.1);
+    for step in if split { 0..2 } else { 1..2 } {
+        let hits = |f: &Fighter, had: bool| f.alive && f.pow > 0 && if step == 0 { had } else { !had || f.double };
+        let (at_life, at_loyalty) = (*life, *loyalty);
+        for (i, l) in lanes.iter_mut().enumerate() {
+            if !l.a.alive || at_life[l.d] <= 0 {
+                continue;
+            }
+            let (ah, bh) = (hits(&l.a, had[i].0), l.b.as_ref().is_some_and(|b| hits(b, had[i].1)));
+            let a = l.a;
+            let mut past = if ah && l.b.is_none() { a.pow } else { 0 };
+            let mut dealt = 0;
+            if let Some(b) = l.b.as_mut() {
+                if b.alive {
+                    if ah {
+                        let mut lethal = (b.tgh - b.marked).max(0);
+                        if a.touch {
+                            lethal = lethal.min(1);
+                        }
+                        let to_b = if a.trample { a.pow.min(lethal) } else { a.pow };
+                        b.marked += to_b;
+                        b.poisoned |= a.touch && to_b > 0;
+                        dealt += to_b;
+                        past = a.pow - to_b;
+                    }
+                    if bh {
+                        l.a.marked += b.pow;
+                        l.a.poisoned |= b.touch;
+                        if b.link {
+                            life[l.d] += b.pow;
+                        }
+                    }
+                } else if ah && a.trample {
+                    past = a.pow;
+                }
+            }
+            if l.walker {
+                if at_loyalty[l.d] > 0 {
+                    loyalty[l.d] -= past;
+                    dealt += past;
+                }
+            } else {
+                life[l.d] -= past;
+                dealt += past;
+            }
+            if a.link {
+                life[0] += dealt;
+            }
+        }
+        for l in lanes.iter_mut() {
+            for x in std::iter::once(&mut l.a).chain(l.b.as_mut()) {
+                x.alive &= x.marked < x.tgh && !x.poisoned;
+            }
+        }
+    }
+}
+
+/// 3,000 random combats against three defenders: first and double strike, trample with and without deathtouch,
+/// lifelink, several attackers on a planeswalker or a player, creatures, planeswalkers and players gone between the
+/// steps. The engine leaves every life total, loyalty and creature as the rules do
+#[test]
+fn random_combats_with_three_defenders_follow_the_rules() {
+    const NAMES: [&str; 6] = ["Aaa", "Bbb", "Ccc", "Ddd", "Eee", "Fff"];
+    const WALLS: [&str; 6] = ["Uuu", "Vvv", "Www", "Xxx", "Yyy", "Zzz"];
+    let mut bad = vec![];
+    for seed in 0..3000u64 {
+        let mut d = Dice(seed.wrapping_mul(0x9E37_79B9) | 1);
+        let mut g = seats(&["arzakon", KR, KRENKO, "edgar-markov-mardu-vampires"]);
+        let mut life = [40i32; 4];
+        let mut loyalty = [0i32; 4];
+        let mut walkers = [None; 4];
+        for q in 1..4 {
+            if d.roll(4) == 0 {
+                life[q] = 1 + d.roll(8) as i32;
+                g.player_mut(PlayerId(q as u8)).life = life[q];
+            }
+            if d.roll(2) == 0 {
+                loyalty[q] = 1 + d.roll(8) as i32;
+                let w = perm(&mut g, PlayerId(q as u8), "Karn, the Great Creator");
+                g.perm_mut(w).loyalty = Some(loyalty[q]);
+                walkers[q] = Some(w);
+            }
+        }
+        let mut lanes = vec![];
+        let mut ids = vec![];
+        for i in 0..1 + d.roll(6) as usize {
+            let at = 1 + d.roll(3) as usize;
+            let lane = Lane {
+                a: fighter(&mut d),
+                b: (d.roll(3) > 0).then(|| fighter(&mut d)),
+                d: at,
+                walker: loyalty[at] > 0 && d.roll(2) == 0,
+            };
+            let m = spawn_fighter(&mut g, P, &lane.a, NAMES[i]);
+            let w = lane.b.as_ref().map(|b| spawn_fighter(&mut g, PlayerId(at as u8), b, WALLS[i]));
+            lanes.push(lane);
+            ids.push((m, w));
+        }
+        let aims: Vec<(String, bool)> =
+            lanes.iter().map(|l| (g.player(PlayerId(l.d as u8)).name.to_string(), l.walker)).collect();
+        for who in 0..4u8 {
+            let aims = aims.clone();
+            let h = ScriptHuman::from_fn(move |r| match r.kind {
+                "attack" => Answer::Picks((0..r.choices.len()).collect()),
+                "priority" => Answer::Action(serde_json::json!({"do":"pass"})),
+                "block" => {
+                    let i = NAMES.iter().position(|n| r.prompt.contains(n));
+                    let k = i.and_then(|i| r.choices.iter().position(|c| c.contains(WALLS[i])));
+                    Answer::Pick(k.unwrap_or(r.choices.len() - 1))
+                }
+                // one attacker has no "split them": the first question already names where it goes
+                _ if r.prompt.starts_with("Attack which") || r.prompt.contains("attacks which") => {
+                    if let Some(k) = r.choices.iter().position(|c| c.starts_with("split them")) {
+                        return Answer::Pick(k);
+                    }
+                    let i = NAMES.iter().position(|n| r.prompt.contains(n)).unwrap_or(0);
+                    let (name, walker) = &aims[i];
+                    let k = r
+                        .choices
+                        .iter()
+                        .position(|c| c.contains(name.as_str()) && c.contains("planeswalker") == *walker);
+                    Answer::Pick(k.unwrap_or_else(|| panic!("{i} {name} {walker}: {:?}", r.choices)))
+                }
+                _ if r.choices.is_empty() => Answer::Yes,
+                _ => Answer::Cancel,
+            });
+            g.humans.add(PlayerId(who), Arc::new(h));
+        }
+        g.step = Step::Combat;
+        combat::combat(&mut g, P).unwrap();
+        settle(&mut g);
+        rules(&mut lanes, &mut life, &mut loyalty);
+        let mut wrong = vec![];
+        for q in 0..4 {
+            let pl = g.player(PlayerId(q as u8));
+            if pl.alive != (life[q] > 0) || (life[q] > 0 && pl.life != life[q]) {
+                wrong.push(format!("seat {q}: life {} alive {}, rules {}", pl.life, pl.alive, life[q]));
+            }
+            if let Some(w) = walkers[q].filter(|_| life[q] > 0) {
+                let left = g.perm(w).on_bf.then(|| g.perm(w).loyalty.unwrap_or(0));
+                if left != (loyalty[q] > 0).then_some(loyalty[q]) {
+                    wrong.push(format!("seat {q}: loyalty {left:?}, rules {}", loyalty[q]));
+                }
+            }
+        }
+        for (i, (l, &(a, b))) in lanes.iter().zip(&ids).enumerate() {
+            if g.perm(a).on_bf != l.a.alive {
+                wrong.push(format!("attacker {i}: on the battlefield {}", g.perm(a).on_bf));
+            }
+            if let (Some(b), Some(f), true) = (b, l.b.as_ref(), life[l.d] > 0)
+                && g.perm(b).on_bf != f.alive
+            {
+                wrong.push(format!("blocker {i}: on the battlefield {}", g.perm(b).on_bf));
+            }
+        }
+        if !wrong.is_empty() {
+            let shape: Vec<String> = lanes
+                .iter()
+                .map(|l| {
+                    let f = |x: &Fighter| {
+                        format!(
+                            "{}/{}{}{}{}{}{}",
+                            x.pow,
+                            x.tgh,
+                            if x.first { " fs" } else { "" },
+                            if x.double { " ds" } else { "" },
+                            if x.trample { " tr" } else { "" },
+                            if x.touch { " dt" } else { "" },
+                            if x.link { " ll" } else { "" }
+                        )
+                    };
+                    format!("{} -> {}{} blocked {:?}", f(&l.a), l.d, if l.walker { "w" } else { "" }, l.b.as_ref().map(f))
+                })
+                .collect();
+            bad.push(format!("seed {seed}: {wrong:?} {shape:?}"));
+        }
+    }
+    assert!(bad.is_empty(), "{} of 3000: {:#?}", bad.len(), &bad[..bad.len().min(5)]);
+}
