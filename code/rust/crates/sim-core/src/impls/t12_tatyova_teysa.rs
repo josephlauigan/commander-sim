@@ -123,7 +123,7 @@ fn lands_pt(g: &Game, m: PermId) -> (i32, i32) {
     if !has_mark(g, m, LANDS_PT) {
         return (0, 0);
     }
-    let n = g.player(owner(g, m)).lands.len() as i32;
+    let n = crate::impls::lands::count(g, owner(g, m)) as i32;
     (n, n)
 }
 

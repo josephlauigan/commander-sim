@@ -314,7 +314,7 @@ fn druid3_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
     if level != 2 || !can_pay(g, p, 4, "G", false) {
         return Ok(vec![]);
     }
-    let n = g.player(p).lands.len();
+    let n = crate::impls::lands::count(g, p);
     if n < 7 {
         return Ok(vec![]);
     }

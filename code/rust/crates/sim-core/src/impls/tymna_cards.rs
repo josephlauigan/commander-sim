@@ -685,7 +685,7 @@ pub const EMBRACE: &str = "Embrace the Paradox";
 
 /// **Dakkon Blackblade**: power and toughness each equal the number of lands you control (a 0/0 base in the card data)
 fn dakkon_pt(g: &Game, p: PlayerId, _m: PermId) -> (i32, i32) {
-    let n = g.player(p).lands.len() as i32;
+    let n = crate::impls::lands::count(g, p) as i32;
     (n, n)
 }
 

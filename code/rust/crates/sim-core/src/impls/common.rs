@@ -3664,9 +3664,11 @@ fn is_swamp(g: &Game, l: PermId) -> bool {
 /// fewer (it used to give one {B} there), and nothing when fewer than two other untapped lands could pay the {2}
 /// (floating mana and rocks aren't counted: a rare, conservative miss).
 fn coffers(g: &Game, p: PlayerId, l: PermId) -> u32 {
-    let pl = g.player(p);
-    let n = pl.lands.iter().filter(|&&x| is_swamp(g, x)).count() as i32;
-    let payers = pl.lands.iter().filter(|&&x| x != l && !g.perm(x).tapped).count();
+    let n = crate::impls::lands::controlled(g, p).filter(|&x| is_swamp(g, x)).count() as i32;
+    // (an animated land pays through the creature it became)
+    let payers = crate::impls::lands::controlled(g, p)
+        .filter(|&x| x != l && !g.perm(crate::engine::mana::animated_body(g, x).unwrap_or(x)).tapped)
+        .count();
     if payers < 2 { 0 } else { (n - 2).max(0) as u32 }
 }
 

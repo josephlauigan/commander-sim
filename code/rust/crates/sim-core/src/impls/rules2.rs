@@ -339,8 +339,8 @@ fn kotwo(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     }
     let o = g.perm(src).owner;
     let behind = |g: &Game| {
-        let n = g.player(o).lands.len();
-        g.opps(o).any(|q| g.player(q).lands.len() > n)
+        let n = crate::impls::lands::count(g, o);
+        g.opps(o).any(|q| crate::impls::lands::count(g, q) > n)
     };
     if behind(g) && crate::engine::stack::may_window(g, o, Some(src), "search for a Plains", None)? && behind(g) {
         let cs: Vec<CardId> = searchable(g, o)

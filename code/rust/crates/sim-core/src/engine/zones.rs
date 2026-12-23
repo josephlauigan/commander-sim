@@ -2825,7 +2825,7 @@ fn landfall_once(g: &mut Game, p: PlayerId, pass: i32, copies: &[i32], land: Opt
         }
         crate::impls::trostani_misc::retreat_ai(g, p)?; // Felidar Retreat: the AI chooses a mode (Cat, or counters)
     }
-    let lands = g.player(p).lands.clone();
+    let lands: Vec<PermId> = crate::impls::lands::controlled(g, p).collect();
     let fields = lands.iter().filter(|&&l| g.db.get(g.perm(l).card()).tag(Tag::Fotd)).count();
     let mut names: Vec<CardId> = lands.iter().map(|&l| g.perm(l).card()).collect();
     names.sort();

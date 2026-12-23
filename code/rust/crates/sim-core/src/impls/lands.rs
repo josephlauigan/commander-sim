@@ -174,6 +174,21 @@ fn best_opp_nonland(g: &Game, p: PlayerId, pred: impl Fn(PermId) -> bool) -> Opt
 }
 
 // ------------------------------------------------------------------ creature lands
+/// The lands p controls, an animated one among them: while a creature stands in for a land (`Game::animated`) the land is
+/// not in `lands`, but it is still a land p controls. For every count the rules make of "lands you control"
+pub fn controlled(g: &Game, p: PlayerId) -> impl Iterator<Item = PermId> + '_ {
+    let animated = g.animated.iter().filter(move |a| {
+        let m = g.perm(a.1);
+        m.on_bf && !m.phased && m.owner == p
+    });
+    g.player(p).lands.iter().copied().chain(animated.map(|a| a.2))
+}
+
+/// how many lands p controls (`controlled`)
+pub fn count(g: &Game, p: PlayerId) -> usize {
+    controlled(g, p).count()
+}
+
 /// lands.revert_animated: at the start of a turn, animated lands stop being creatures (or went to the graveyard if
 /// the creature died)
 pub fn revert_animated(g: &mut Game) -> Res {

@@ -354,9 +354,9 @@ fn own_restricted(g: &Game, src: Source) -> bool {
 
 /// p's lands have a free "{T}: add one mana of any colour" of their own: Chromatic Lantern, The World Tree
 pub fn lands_any_colour(g: &Game, p: PlayerId) -> bool {
-    let pl = g.player(p);
     has(g, p, Tag::Lantern)
-        || (pl.lands.iter().any(|&l| g.db.get(g.perm(l).card()).tag(Tag::Worldtree)) && pl.lands.len() >= 6)
+        || (crate::impls::lands::controlled(g, p).any(|l| g.db.get(g.perm(l).card()).tag(Tag::Worldtree))
+            && crate::impls::lands::count(g, p) >= 6)
 }
 
 /// land l has Emrakul, the Exigent Doom's grant: "{T}: Add {C}{C}" (`DataKey::ExigentGrant`)
@@ -1021,7 +1021,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
         if !plain
             && !exigent_grant(g, l)
             && let Some((r, need)) = crate::impls::colourless::restricted_cc(&g.db.get(land.card()).name)
-            && pl.lands.len() >= need
+            && crate::impls::lands::count(g, p) >= need
             && !(hooked && hooks::land_colorless(g, p, l, 2))
         {
             let mut cc = Unit::free(Source::RestrLand(l), Colors::NONE, 2);

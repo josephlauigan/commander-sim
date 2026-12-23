@@ -172,7 +172,7 @@ fn mightstone_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
 
 // ================================================================== Tron and Urza's Workshop
 fn has_land(g: &Game, p: PlayerId, name: &str) -> bool {
-    g.player(p).lands.iter().any(|&l| land_name(g, l) == name)
+    crate::impls::lands::controlled(g, p).any(|l| land_name(g, l) == name)
 }
 
 const TRON: [&str; 3] = ["Urza's Mine", "Urza's Power Plant", "Urza's Tower"];
@@ -200,7 +200,7 @@ fn tower_mana(g: &Game, p: PlayerId, _l: PermId) -> u32 {
 /// Urza's Workshop: {C}, or with three or more artifacts {C} for each Urza's land you control
 fn workshop_mana(g: &Game, p: PlayerId, _l: PermId) -> u32 {
     if artifacts(g, p) >= 3 {
-        let n = g.player(p).lands.iter().filter(|&&l| g.db.get(g.perm(l).card()).has_subtype("urza's")).count();
+        let n = crate::impls::lands::controlled(g, p).filter(|&l| g.db.get(g.perm(l).card()).has_subtype("urza's")).count();
         (n as u32).max(1)
     } else {
         1

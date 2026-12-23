@@ -83,7 +83,7 @@ pub fn land_enters_tapped(g: &Game, p: PlayerId, cd: CardId) -> bool {
         return true;
     }
     if t.has(Tag::Ck) {
-        return g.player(p).lands.len() < 2;
+        return crate::impls::lands::count(g, p) < 2;
     }
     false
 }
@@ -124,12 +124,12 @@ fn untapped_by_rule(g: &Game, p: PlayerId, cd: CardId, rule: EnterRule) -> bool 
     let pl = g.player(p);
     let lt = |l: PermId| g.db.get(g.perm(l).card());
     match rule {
-        EnterRule::Control(ts) => pl.lands.iter().any(|&l| land_types(g, l).intersects(ts)),
-        EnterRule::Fewer(n) => pl.lands.len() as u32 <= n,
-        EnterRule::More(n) => pl.lands.len() as u32 >= n,
-        EnterRule::Basics(n) => pl.lands.iter().filter(|&&l| lt(l).basic).count() as u32 >= n,
+        EnterRule::Control(ts) => crate::impls::lands::controlled(g, p).any(|l| land_types(g, l).intersects(ts)),
+        EnterRule::Fewer(n) => crate::impls::lands::count(g, p) as u32 <= n,
+        EnterRule::More(n) => crate::impls::lands::count(g, p) as u32 >= n,
+        EnterRule::Basics(n) => crate::impls::lands::controlled(g, p).filter(|&l| lt(l).basic).count() as u32 >= n,
         EnterRule::Opponents(n) => g.opps(p).count() as u32 >= n,
-        EnterRule::TypesMore(t, n) => pl.lands.iter().filter(|&&l| land_types(g, l).intersects(t)).count() as u32 >= n,
+        EnterRule::TypesMore(t, n) => crate::impls::lands::controlled(g, p).filter(|&l| land_types(g, l).intersects(t)).count() as u32 >= n,
         EnterRule::Reveal(ts) => {
             let cands: Vec<CardId> = pl
                 .hand
@@ -666,7 +666,7 @@ pub fn crack_fetch(g: &mut Game, p: PlayerId, l: PermId) -> Res {
         return Ok(());
     }
     // Fabled Passage: untap the new land if you control four or more lands then (the Passage is gone: three others)
-    let tapped = kinds.is_none() && !(name == "Fabled Passage" && g.player(p).lands.len() >= 3);
+    let tapped = kinds.is_none() && !(name == "Fabled Passage" && crate::impls::lands::count(g, p) >= 3);
     if kinds.is_some() {
         lose_life(g, p, 1, Some(p), "other", None)?;
     }

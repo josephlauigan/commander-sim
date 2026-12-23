@@ -1337,8 +1337,8 @@ pub fn tutor_named(
 
 /// some opponent has more lands than p
 fn behind_on_lands(g: &Game, p: PlayerId) -> bool {
-    let n = g.player(p).lands.len();
-    g.opps(p).any(|q| g.player(q).lands.len() > n)
+    let n = crate::impls::lands::count(g, p);
+    g.opps(p).any(|q| crate::impls::lands::count(g, q) > n)
 }
 
 /// three basic lands to hand when an opponent has more lands
@@ -1470,7 +1470,7 @@ fn druidclass_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
 fn avenger(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let o = g.perm(src).owner;
     if m == src && trigger_window(g, o, Some(src), "a 0/1 Plant per land", Some(5.0))? {
-        let n = g.player(o).lands.len() as u32;
+        let n = crate::impls::lands::count(g, o) as u32;
         let spec =
             Tokens { tgh: Some(1), color: Some(Colors::from_letters("G")), types: vec!["plant"], ..Tokens::new(n, 0) };
         make_tokens(g, o, spec)?;
@@ -1503,7 +1503,7 @@ fn scute(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if g.perm(src).owner != p || !trigger_window(g, p, Some(src), "create a token", None)? {
         return Ok(());
     }
-    if g.player(p).lands.len() >= 6 {
+    if crate::impls::lands::count(g, p) >= 6 {
         let cd = g.perm(src).cd.unwrap();
         enter_token_copy(g, p, cd)?;
     } else {
