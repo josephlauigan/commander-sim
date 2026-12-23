@@ -709,6 +709,7 @@ pub fn leave(g: &mut Game, m: PermId) -> Res {
     let hushed = g.dying == Some(m) && g.is_creature(m) && repl::hushed(g);
     if on {
         crate::impls::vondam_elspeth::leaving(g, m); // Syr Vondam: his power as he leaves, and the wipe he leaves in
+        crate::impls::noncombat_damage::note_leaving(g, m); // infect and lifelink, if it is still a source later
         crate::engine::stack::note_leaving(g, m);
     }
     if g.is_creature(m) && g.perm(m).plus > 0 && on && has(g, p, Tag::Ozolith) {

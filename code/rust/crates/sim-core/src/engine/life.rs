@@ -32,6 +32,16 @@ pub fn lose_life(g: &mut Game, p: PlayerId, n: i32, src: Option<PlayerId>, kind:
     lose_life_dealt(g, p, n, src, kind, damage).map(|_| ())
 }
 
+/// noncombat damage was dealt to p where no life is lost (poison, a floor, a locked total): it is remembered as damage
+/// all the same
+fn noncombat_marks(g: &mut Game, p: PlayerId, src: Option<PlayerId>, dealt: i32) -> Res {
+    g.player_mut(p).nc_dmg_this = true;
+    match src.filter(|&s| s != p) {
+        Some(s) if dealt >= 5 => crate::impls::t45_miirym::champion_hit(g, s, dealt),
+        _ => Ok(()),
+    }
+}
+
 /// `lose_life`, returning the damage that was dealt to p (what a source with lifelink gains, CR 702.15b): the amount
 /// after Fiery Emancipation, Stagger and Gisela changed it, and after prevention (0 when it was prevented, when p is
 /// dead, or when the loss was not damage). A locked life total (Flare of Fortitude) does not stop damage, only the loss of
@@ -75,6 +85,7 @@ pub fn lose_life_dealt(
             noncombat_damage::infect(g, src, p, dealt_n);
         }
         if noncombat {
+            noncombat_marks(g, p, src, dealt_n)?;
             noncombat_damage::dealt(g, src, p, dealt_n)?;
         }
         return Ok(dealt_n);
@@ -92,12 +103,14 @@ pub fn lose_life_dealt(
     }
     if infect {
         noncombat_damage::infect(g, src, p, dealt_n); // poison counters instead of life loss
+        noncombat_marks(g, p, src, dealt_n)?;
         noncombat_damage::dealt(g, src, p, dealt_n)?;
         check_state(g)?;
         return Ok(dealt);
     }
     if damage && crate::impls::alela::serra_floor(g, p, &mut n) {
         if noncombat {
+            noncombat_marks(g, p, src, dealt_n)?;
             noncombat_damage::dealt(g, src, p, dealt_n)?;
         }
         return Ok(dealt); // Serra the Benevolent's emblem left nothing to lose
@@ -107,6 +120,7 @@ pub fn lose_life_dealt(
     }
     if damage && crate::impls::tymna_cards::unlife_infect(g, p, n) {
         if noncombat {
+            noncombat_marks(g, p, src, dealt_n)?;
             noncombat_damage::dealt(g, src, p, dealt_n)?;
         }
         return Ok(dealt); // Phyrexian Unlife at 0 or less life: the damage is dealt as poison counters

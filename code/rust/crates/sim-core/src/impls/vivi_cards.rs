@@ -14,7 +14,6 @@ use super::noncombat_damage;
 use super::vivi_spells;
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable, on_cast};
-use crate::engine::chars::has_keyword;
 use crate::engine::life::{check_state, gain, lose_life, lose_life_dealt};
 use crate::engine::mana::{can_pay_spell, pay_spell};
 use crate::engine::removal::apply_removal;
@@ -73,7 +72,7 @@ fn vivi_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     if g.perm(src).on_bf {
         repl::put_plus(g, src, 1);
     }
-    let lifelink = g.perm(src).on_bf && has_keyword(g, src, "lifelink");
+    let lifelink = noncombat_damage::source_has(g, src, "lifelink");
     let mut dealt = 0;
     noncombat_damage::dealing(g, Some(src), |g| {
         for q in g.opps(o).collect::<Vec<_>>() {
@@ -493,7 +492,7 @@ fn split_options(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> R
         return Ok(out);
     }
     let kills = switch_kills(g, p, blue_red());
-    if !kills.is_empty() && can_pay_spell(g, p, c, 0, "U", false) {
+    if !kills.is_empty() && (can_pay_spell(g, p, c, 0, "U", false) || can_pay_spell(g, p, c, 0, "R", false)) {
         let utility = 2.0 + kills.iter().take(2).map(|&m| pval(g, m)).sum::<f64>() / 2.0;
         let act = Some(Action::Plan { f: invert_go, arg: c.0 as i64 });
         out.push(Opt { utility, label: "Invert".into(), act });

@@ -5,7 +5,7 @@ use crate::ai;
 use crate::cardcode;
 use crate::cards::Types;
 use crate::engine::hooks::{self, fire_trigger};
-use crate::engine::life::{check_state, gain, lose_life};
+use crate::engine::life::{check_state, gain, lose_life, lose_life_dealt};
 use crate::engine::mana::{can_pay, can_pay_spell, pay_spell, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::removal::{apply_removal, apply_wipe, legal_targets};
@@ -1446,7 +1446,7 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
         lose_life(g, p, n, Some(p), "other", None)?;
     }
     if let Some(n) = t.int(Tag::Selfdmg) {
-        lose_life(g, p, n, Some(p), "other", None)?;
+        lose_life_dealt(g, p, n, Some(p), "other", Some(true))?; // damage, not life loss (Orcish Cannonade)
     }
     if t.has(Tag::Discard1) {
         discard_worst(g, p, 1)?;

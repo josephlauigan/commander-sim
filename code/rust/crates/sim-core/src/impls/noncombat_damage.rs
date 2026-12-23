@@ -11,10 +11,12 @@ use crate::engine::repl;
 use crate::flow::Res;
 use crate::hooks::{Call, Damage, Event};
 use crate::ids::{PermId, PlayerId};
-use crate::state::Game;
+use crate::state::{DataKey, Game, Val};
 
-/// The source of the damage being dealt now, and the damage triggers waiting for the ability that deals it.
-#[derive(Debug, Clone, Copy, Default)]
+/// The source of the damage being dealt now, and the damage triggers waiting for the ability that deals it. It belongs
+/// to the call stack that is running: a copy of the game (every look-ahead) starts with a clean one, and so does a
+/// response made while the ability waits on the stack (`outside`).
+#[derive(Debug, Default)]
 pub struct DamageState {
     /// the permanent whose ability is dealing damage (None: a spell, or nothing card code can watch)
     pub source: Option<PermId>,
@@ -22,6 +24,54 @@ pub struct DamageState {
     hold: u32,
     /// damage triggers are waiting on `hold`
     waiting: bool,
+}
+
+impl Clone for DamageState {
+    /// a copied game runs on its own call stack: nothing there will end the holds of this one
+    fn clone(&self) -> DamageState {
+        DamageState::default()
+    }
+}
+
+/// Run `f`, what a player does with priority: it is no part of the ability that waits below it, so what it deals has
+/// its own source and what that triggers is not held back.
+pub fn outside<T>(g: &mut Game, f: impl FnOnce(&mut Game) -> Res<T>) -> Res<T> {
+    let mut held = std::mem::take(&mut g.dmg);
+    let r = f(g);
+    held.waiting |= g.dmg.waiting;
+    g.dmg = held;
+    r
+}
+
+/// does `m` have `keyword` (infect, lifelink) as the source of damage now, or did it as it last existed on the
+/// battlefield, if it has left (CR 608.2h)?
+pub fn source_has(g: &Game, m: PermId, keyword: &str) -> bool {
+    if g.perm(m).on_bf {
+        return crate::engine::chars::has_keyword(g, m, keyword) || (keyword == "lifelink" && g.perm(m).lifelink);
+    }
+    let bit = if keyword == "infect" { LKI_INFECT } else { LKI_LIFELINK };
+    matches!(g.perm(m).data.get(DataKey::LkiSource), Some(Val::Int(k)) if k & bit != 0)
+}
+
+const LKI_INFECT: i64 = 1;
+const LKI_LIFELINK: i64 = 2;
+
+/// `zones::leave`, as `m` is about to leave the battlefield: what it was as a source of damage
+pub fn note_leaving(g: &mut Game, m: PermId) {
+    let mut k = 0;
+    if g.is_creature(m) {
+        if source_has(g, m, "infect") {
+            k |= LKI_INFECT;
+        }
+        if source_has(g, m, "lifelink") {
+            k |= LKI_LIFELINK;
+        }
+    }
+    if k != 0 {
+        g.perm_mut(m).data.set(DataKey::LkiSource, Val::Int(k));
+    } else {
+        g.perm_mut(m).data.remove(DataKey::LkiSource);
+    }
 }
 
 /// Run `f`, an ability of the permanent `src` (None: no permanent). Damage it deals has `src` as its source, and what
@@ -72,7 +122,7 @@ pub fn dealt(g: &mut Game, actor: Option<PlayerId>, d: PlayerId, n: i32) -> Res 
 
 /// does the source of the damage being dealt have infect? (its noncombat damage to a player is poison counters: CR 120.3b)
 pub fn infects(g: &Game) -> bool {
-    g.dmg.source.is_some_and(|m| g.perm(m).on_bf && crate::engine::chars::has_keyword(g, m, "infect"))
+    g.dmg.source.is_some_and(|m| source_has(g, m, "infect"))
 }
 
 /// the poison counters an infect source's n noncombat damage gives d

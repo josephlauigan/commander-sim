@@ -238,7 +238,12 @@ pub fn apply_removal_rest(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind
         && g.perm(m).loyalty.is_some()
     {
         // damage to a planeswalker takes loyalty (CR 120.3c), it does not destroy it
-        return crate::human::choices::apply_damage(g, a, crate::human::Target::Perm(m), n, "damage", "burn");
+        let (cd, before) = (g.perm(m).cd, g.perm(m).loyalty);
+        crate::human::choices::apply_damage(g, a, crate::human::Target::Perm(m), n, "damage", "burn")?;
+        if !g.perm(m).on_bf || g.perm(m).loyalty != before {
+            g.last_removed = Some((cd, owner, kind, Some(a))); // it hit: `life::removal_damage` (lifelink) reads it
+        }
+        return Ok(());
     }
     crate::glog!(g, "    {} ({}) is removed: {}", g.perm(m).name, g.player(owner).name, kind);
     if let Some(n) = dmg_amount(kind, "dmg") {

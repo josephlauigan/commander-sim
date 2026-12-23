@@ -2047,11 +2047,9 @@ fn take_priority(g: &mut Game, q: PlayerId, _id: u32) -> Res<bool> {
         return Ok(false);
     }
     let n = g.stack_pushes;
-    if crate::human::is_human(g, q) {
-        crate::human::human::stack_priority(g, q)?;
-    } else {
-        ai_respond(g, q)?;
-    }
+    crate::impls::noncombat_damage::outside(g, |g| {
+        if crate::human::is_human(g, q) { crate::human::human::stack_priority(g, q) } else { ai_respond(g, q) }
+    })?;
     Ok(g.stack_pushes != n)
 }
 

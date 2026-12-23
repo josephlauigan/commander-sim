@@ -190,7 +190,6 @@ fn free_cast(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> CardId {
 
 // ================================================================== the damage event
 #[test]
-#[ignore = "adv: search::clone keeps Game::dmg, so damage triggers never flush in the copy, open"]
 fn a_look_ahead_copy_made_during_damage_does_not_inherit_the_damage_state() {
     let mut g = game();
     let vivi = perm(&mut g, P, "Vivi Ornitier");
@@ -419,7 +418,6 @@ fn embereth_blaze_leaves_no_paid_mana_for_the_next_free_spell() {
 
 // ================================================================== Secret Identity
 #[test]
-#[ignore = "adv: Secret Identity's base is added to a */* creature's own count, open"]
 fn reveal_overrides_a_characteristic_defining_ability() {
     let mut g = game();
     lands(&mut g, P, "Forest", 5, false);
@@ -441,7 +439,6 @@ fn a_concealed_creature_is_only_a_citizen() {
 }
 
 #[test]
-#[ignore = "adv: eot_type replaces noncreature subtypes too, open"]
 fn an_artifact_creature_stays_equipment_when_concealed() {
     let mut g = game();
     let m = perm(&mut g, P, "Lion Sash");
@@ -671,7 +668,6 @@ fn damage_to_a_planeswalker_takes_loyalty() {
 }
 
 #[test]
-#[ignore = "adv: removal_damage returns 0 for a planeswalker, lifelink gains nothing, open"]
 fn a_lifelink_source_gains_life_for_damage_to_a_planeswalker() {
     let mut g = game();
     let j = perm(&mut g, Q, "Jace, the Mind Sculptor");
@@ -861,7 +857,6 @@ fn a_switch_that_leaves_no_toughness_kills_and_two_in_one_turn_do_not() {
 
 // ================================================================== Invert, planeswalker damage
 #[test]
-#[ignore = "adv: Invert is priced as {U} only for the AI, open"]
 fn the_ai_casts_invert_with_red_mana_only() {
     let mut g = game();
     creature(&mut g, Q, 0, 4);
@@ -1058,7 +1053,6 @@ fn the_ai_does_not_flash_removal_back_without_a_target_worth_it() {
 }
 
 #[test]
-#[ignore = "adv: infect damage skips nc_dmg_this, open"]
 fn infect_damage_is_remembered_as_noncombat_damage() {
     let mut g = game();
     let bm = perm(&mut g, P, "Orcish Bowmasters");

@@ -175,6 +175,9 @@ pub enum DataKey {
     /// whether a permanent was legendary or an artifact as it left, `Bool` (Gandalf the White reads it; set on every
     /// permanent that leaves while a Gandalf is on the battlefield or a copier left in the same wipe)
     LkiLegArt,
+    /// last known information of a creature that left, as a source of damage (infect, lifelink), `Int` bits
+    /// (`impls/noncombat_damage.rs`)
+    LkiSource,
     /// a Spellgorger Weird token made by Ral and the Implicit Maze (+1/+1 counter per noncreature spell)
     WeirdToken,
     Lure,

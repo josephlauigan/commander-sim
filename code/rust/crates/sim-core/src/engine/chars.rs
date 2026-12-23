@@ -153,8 +153,20 @@ pub const NONCREATURE_TYPES: [&str; 9] =
 pub fn subtypes(g: &Game, m: PermId) -> Vec<Sym> {
     let x = g.perm(m);
     if let Some(s) = x.eot_type {
-        return vec![s]; // "becomes a Hero" until end of turn
+        // "becomes a Hero" until end of turn: its creature types are replaced, its other subtypes stay (CR 205.1a)
+        let mut kept = printed_subtypes(g, m);
+        kept.retain(|t| NONCREATURE_TYPES.contains(t) || LAND_TYPES.contains(t));
+        kept.push(s);
+        return kept;
     }
+    printed_subtypes(g, m)
+}
+
+pub const LAND_TYPES: [&str; 11] =
+    ["plains", "island", "swamp", "mountain", "forest", "cave", "desert", "gate", "lair", "locus", "sphere"];
+
+fn printed_subtypes(g: &Game, m: PermId) -> Vec<Sym> {
+    let x = g.perm(m);
     if let Some(s) = x.exc.only_subtype {
         return vec![s]; // a copy that has only this creature type (Preston's Illusions)
     }
@@ -523,9 +535,14 @@ pub fn pt_changes(g: &Game, m: PermId) -> (i32, i32) {
     dp += shaped;
     dt += shaped;
     if let Some(cd) = x.cd.filter(|_| !x.neutered) {
+        // "*/*" is a characteristic-defining ability (layer 7a): a base set in 7b (Secret Identity, Hulkbuster Armor)
+        // replaces it. "+1/+1 for each ..." (7c) still applies on top
+        let base_set = x.eot_base.is_some() || equipped_base(g, m).is_some();
+        let defines = |base0: &Option<bool>| *base0 == Some(true) || g.db.get(cd).tags.int(Tag::Pow) == Some(0);
         for a in g.db.get(cd).abilities.iter() {
             if let Ability::Static { kind, per, pow, tgh, base0, .. } = a
                 && kind == "self_scaling"
+                && !(base_set && defines(base0))
             {
                 let k = dsl::num(g, x.owner, per.as_ref(), &DslCtx::base(), Some(m));
                 dp += pow.unwrap_or(1) * k;
