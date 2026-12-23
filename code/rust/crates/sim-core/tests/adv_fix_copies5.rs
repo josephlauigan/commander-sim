@@ -65,7 +65,6 @@ fn song_on(g: &mut Game, t: PermId) -> PermId {
 
 /// 702.26: an animated land under Teferi's Protection phases in again at its controller's untap step
 #[test]
-#[ignore = "adv5: an animated land that phased out never phases in (new), open"]
 fn an_animated_land_that_phased_out_comes_back() {
     let mut g = game();
     let l = lands(&mut g, P1, "Mountain", 1, false)[0];
@@ -82,7 +81,6 @@ fn an_animated_land_that_phased_out_comes_back() {
 }
 
 #[test]
-#[ignore = "adv5: Culling Ritual misses Blood and the Incubator (new card), open"]
 fn culling_ritual_destroys_blood_and_the_incubator() {
     let mut g = game();
     g.player_mut(P1).bloods = 2;
@@ -92,7 +90,6 @@ fn culling_ritual_destroys_blood_and_the_incubator() {
 }
 
 #[test]
-#[ignore = "adv5: Culling Ritual destroys phased-out Treasures (new), open"]
 fn culling_ritual_does_not_reach_phased_out_treasures() {
     let mut g = game();
     g.player_mut(P1).treasures = 3;
@@ -105,7 +102,6 @@ fn culling_ritual_does_not_reach_phased_out_treasures() {
 /// a copy until end of turn whose enter trigger exiled "until this leaves": the permanent still holds the card when it is
 /// itself again, and gives it back when it leaves
 #[test]
-#[ignore = "adv5: an exile made while a copy never ends, open"]
 fn a_cursed_mirror_that_exiled_as_a_copy_gives_back_when_it_leaves() {
     for name in ["Werefox Bodyguard", "Fiend Hunter", "Banisher Priest", "Skyclave Apparition"] {
         let mut g = game();
@@ -129,7 +125,10 @@ fn a_cursed_mirror_that_exiled_as_a_copy_gives_back_when_it_leaves() {
         sim_core::impls::t0_stella::mirror_revert(&mut g);
         zones::die(&mut g, m, "destroy").unwrap();
         stack::settle_stack(&mut g).unwrap();
-        assert!(!g.player(P1).exile.contains(&tc), "{name}: it left");
+        // only "until this leaves the battlefield" gives the card back: the permanent has no leaves ability of the copy's
+        // by now (Fiend Hunter's return), and Skyclave Apparition never returns what it exiled
+        let back = matches!(name, "Werefox Bodyguard" | "Banisher Priest");
+        assert_eq!(!g.player(P1).exile.contains(&tc), back, "{name}: it left");
     }
 }
 
@@ -141,7 +140,7 @@ fn kill(g: &mut Game, p: PlayerId) {
 
 /// 800.4a: a player leaves: what they owned leaves with them
 #[test]
-#[ignore = "adv5: 800.4a, a stolen permanent of a dead owner stays, open"]
+#[ignore = "adv5: fixed on the shared branch, un-ignore at the merge"]
 fn a_dead_players_permanents_leave_whoever_holds_them() {
     for dur in [Duration::Permanent, Duration::EndOfTurn] {
         let mut g = game();
@@ -156,7 +155,7 @@ fn a_dead_players_permanents_leave_whoever_holds_them() {
 
 /// 800.4a: effects that give the player who left control of something end
 #[test]
-#[ignore = "adv5: 800.4a, what a dead player stole is lost to its owner, open"]
+#[ignore = "adv5: fixed on the shared branch, un-ignore at the merge"]
 fn a_dead_thief_gives_back() {
     let mut bad = vec![];
     for dur in [Duration::Permanent, Duration::EndOfTurn] {
@@ -182,7 +181,7 @@ fn a_dead_players_song_lets_go() {
 }
 
 #[test]
-#[ignore = "adv5: 800.4a, what a dead player exiled until it leaves stays exiled, open"]
+#[ignore = "adv5: fixed on the shared branch, un-ignore at the merge"]
 fn a_dead_players_hole_gives_back() {
     for name in ["Portable Hole", "Banishing Light"] {
         let mut g = game();
@@ -198,7 +197,7 @@ fn a_dead_players_hole_gives_back() {
 
 /// a stolen permanent that is a land dies with its thief's seat
 #[test]
-#[ignore = "adv5: 800.4a, a dead player keeps their lands list, open"]
+#[ignore = "adv5: fixed on the shared branch, un-ignore at the merge"]
 fn a_dead_player_keeps_no_land() {
     let mut g = game();
     let t = perm(&mut g, P1, ANGEL);
@@ -216,7 +215,6 @@ fn a_dead_player_keeps_no_land() {
 
 /// Song on an animated land borrowed until end of turn: it goes back at the end of the turn all the same
 #[test]
-#[ignore = "adv5: a borrowed animated land under a Song is kept (new), open"]
 fn a_borrowed_animated_land_under_a_song_goes_back() {
     let mut g = game();
     let l = lands(&mut g, P1, "Mountain", 1, false)[0];
@@ -229,7 +227,6 @@ fn a_borrowed_animated_land_under_a_song_goes_back() {
 
 /// the same for "for as long as you control the anchor"
 #[test]
-#[ignore = "adv5: a linked animated land under a Song is kept (new), open"]
 fn a_linked_animated_land_under_a_song_goes_back() {
     let mut g = game();
     let l = lands(&mut g, P1, "Mountain", 1, false)[0];
@@ -377,7 +374,6 @@ fn delayed_end_steps_reach_a_host() {
 
 /// Rionya's delayed exile does not need Rionya to be a creature, or there at all
 #[test]
-#[ignore = "adv5: Rionya's delayed exile is skipped while she is a land, open"]
 fn rionyas_tokens_are_exiled_while_she_is_a_land() {
     let mut g = game();
     if g.db.id("Rionya, Fire Dancer").is_none() {
@@ -433,7 +429,6 @@ fn a_granted_deathtouch_ends_on_a_host() {
 
 /// "for as long as you control Kyodai": it is the same permanent, still controlled
 #[test]
-#[ignore = "adv5: Kyodai's grant stops while he is a land, open"]
 fn kyodais_grant_lasts_while_he_is_a_land() {
     let mut g = game();
     let e = perm(&mut g, P1, "Sol Ring");
@@ -449,7 +444,6 @@ fn kyodais_grant_lasts_while_he_is_a_land() {
 
 /// a Forest under a Song that phases out phases in with its Aura
 #[test]
-#[ignore = "adv5: a phased-out host does not phase in, open"]
 fn a_phased_host_phases_in() {
     let mut g = game();
     let t = perm(&mut g, P1, ANGEL);
@@ -478,14 +472,14 @@ fn a_token_copy_of_a_temporary_copy_stays() {
 
 /// a temporary copy that ends under a Song, and the Song after it: the permanent is its own card
 #[test]
-#[ignore = "adv5: a Mirage Mirror that copied a land under a Song stays a land, open"]
 fn a_mirage_copy_of_a_land_under_a_song_is_the_mirror_again() {
     let mut g = game();
     let m = perm(&mut g, P1, "Mirage Mirror");
     let l = lands(&mut g, P0, "Mountain", 1, false)[0];
     let c = g.perm(m).card();
-    let lc = g.perm(l).card();
-    sim_core::impls::t6_green2::land_becomes_copy(&mut g, P1, m, lc, DataKey::HallCopy);
+    // (its own activation: `land_becomes_copy` is for a permanent that is a land already)
+    g.player_mut(P1).mana.add(Kind::C, 2);
+    assert!(sim_core::impls::alela::mirror_become(&mut g, m, P1, l).unwrap());
     assert!(g.player(P1).lands.contains(&m), "a copy of a Mountain");
     let s = song_on(&mut g, m);
     turn::step_start(&mut g, P0).unwrap();
@@ -532,7 +526,6 @@ fn asks(h: &ScriptHuman) -> usize {
 
 /// one object that eight others interrupt still remembers; so does one that nine do
 #[test]
-#[ignore = "adv5: the ninth nested object makes the first ask again, open"]
 fn a_ninth_object_forgets_the_first() {
     for n in [7u32, 9] {
         let mut g = game();
@@ -552,7 +545,6 @@ fn a_ninth_object_forgets_the_first() {
 
 /// a creature that lost its abilities has no ward
 #[test]
-#[ignore = "adv5: a creature without abilities still has ward, open"]
 fn a_creature_without_abilities_has_no_ward() {
     let mut g = game();
     let t = perm(&mut g, P1, WARDED);
@@ -715,7 +707,7 @@ fn random_events_keep_every_permanent_in_order() {
 }
 
 #[test]
-#[ignore = "adv5: an Aura stays on a permanent that left with its owner, open"]
+#[ignore = "adv5: fixed on the shared branch, un-ignore at the merge"]
 fn random_events_with_a_death_keep_every_permanent_in_order() {
     random_events(true);
 }
@@ -1196,7 +1188,6 @@ fn cull(g: &mut Game) -> u32 {
 /// indestructible permanents stay and give nothing; an animated land has mana value 0 and is a land; a face-down card
 /// has mana value 0 (708.2); a copy has the copied mana value; the mana is lost as the phase ends
 #[test]
-#[ignore = "adv5: a face-down card keeps its mana value for Culling Ritual (new card), open"]
 fn culling_ritual_clauses() {
     let mut g = game();
     let ind = perm(&mut g, P1, "Llanowar Elves");
@@ -1215,7 +1206,6 @@ fn culling_ritual_clauses() {
 
 /// Flawless Maneuver saves creatures only: the Treasures and artifacts of its caster are still destroyed
 #[test]
-#[ignore = "adv5: Flawless Maneuver saves everything from Culling Ritual (new card), open"]
 fn a_shield_for_creatures_does_not_save_artifacts_from_culling_ritual() {
     let mut g = game();
     let ring = perm(&mut g, P1, "Sol Ring");
@@ -1246,7 +1236,6 @@ fn speed_asks_for_nothing_without_a_target() {
 
 /// a land that is a creature card is a creature: removal may target it, and a wipe of creatures destroys it
 #[test]
-#[ignore = "adv5: Dryad Arbor cannot be targeted or wiped as a creature, open"]
 fn dryad_arbor_is_a_creature_to_removal() {
     let mut g = game();
     let l = lands(&mut g, P1, "Dryad Arbor", 1, false)[0];
@@ -1258,7 +1247,7 @@ fn dryad_arbor_is_a_creature_to_removal() {
 
 /// 704.5m: both Auras on a creature that left with its owner go to the graveyard
 #[test]
-#[ignore = "adv5: the Auras of a dead player's twice-enchanted creature stay, open"]
+#[ignore = "adv5: fixed on the shared branch, un-ignore at the merge"]
 fn two_songs_on_a_dead_players_creature_fall() {
     let mut g = game();
     let t = perm(&mut g, P1, ANGEL);
@@ -1275,7 +1264,6 @@ fn two_songs_on_a_dead_players_creature_fall() {
 
 /// 613.7: two control effects on one creature; when the later one ends the earlier one still holds
 #[test]
-#[ignore = "adv5: the second of two control effects returns to the first thief for good, open"]
 fn control_effects_end_in_either_order() {
     let mut bad = vec![];
     // Threaten by seat 0, then "for as long as you control the anchor" by seat 2 in the same turn
