@@ -347,7 +347,8 @@ note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
 [[patch]]
 name = "Transmutation Font"
 add = ["tokens"]
-note = "Colourless role review 2026-12-12: blind Opus audit adds tokens."
+remove = ["selection"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds tokens. 2026-12-22: with cheat the rules give four roles; selection (the Blood choice) makes room."
 
 [[patch]]
 name = "Urn of Godfire"
@@ -409,11 +410,6 @@ note = "Hand patch 2026-12-22: 'Enchanted permanent is a colorless Forest land' 
 name = "Arzakon"
 add = ["removal", "ramp"]
 note = "Hand patch 2026-12-22: '+2: deals 3 damage to any other target' is repeatable damage that can hit a creature (convention 8: removal); '-3: Create a Black Lotus token' makes a three-mana ritual (ramp; its loyalty cost 3 is below the starting loyalty 4, so convention 13 does not apply). The -7 reshuffle is an ultimate and gives no role."
-
-[[patch]]
-name = "Orim's Chant"
-add = ["protection"]
-note = "Hand patch 2026-12-22: 'Target player can't cast spells this turn' and, kicked, 'creatures can't attack this turn' are a one-turn Silence and Fog; roles_gold_regression.toml labels it protection (not stax), and the rules gave no role."
 
 [[patch]]
 name = "Steel Hellkite"

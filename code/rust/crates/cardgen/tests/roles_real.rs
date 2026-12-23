@@ -121,12 +121,26 @@ fn the_real_roles_toml_merged_with_the_real_cache_adds_no_llm_only_role() {
     // the tracked cache, read as the production merge reads it (think prompt variant, no-think rows)
     let cache = llm::read_rows(&p.data("knowledge/llm_roles.jsonl")).unwrap();
     assert!(!cache.is_empty(), "the tracked cache holds the production run's rows");
-    let (merged, _, stats) =
-        llm::merge_table(&index, &taxonomy, &rules, &Default::default(), &cache, None, &Default::default(), true)
-            .unwrap();
-    assert!(stats.with_answer > 10_000, "the cache is read, so the check is not vacuous: {stats:?}");
-    let dropped: usize = stats.llm_add_dropped.values().sum();
-    assert!(dropped > 0, "the LLM did propose roles, and the merge refused every one");
+    let merge = |cache: &std::collections::BTreeMap<String, llm::Row>| {
+        llm::merge_table(&index, &taxonomy, &rules, &Default::default(), cache, None, &Default::default(), true)
+    };
+    let merged = if taxonomy.llm_inert() {
+        // the tracked cache has no rows for the new prompt: no row can match, the merge of those rows says so, and a
+        // merge without them adds nothing
+        for no_think in [false, true] {
+            let prompt = llm::prompt_fnv_opts(&taxonomy, llm::Variant::current(), no_think);
+            assert!(cache.values().all(|r| r.prompt != prompt), "a cached row matches the current prompt");
+        }
+        let refused = merge(&cache).expect_err("rows under another prompt are not a silent rules-only merge");
+        assert!(refused.contains("none for the current prompt"), "{refused}");
+        merge(&Default::default()).unwrap().0
+    } else {
+        let (merged, _, stats) = merge(&cache).unwrap();
+        assert!(stats.with_answer > 10_000, "the cache is read, so the check is not vacuous: {stats:?}");
+        let dropped: usize = stats.llm_add_dropped.values().sum();
+        assert!(dropped > 0, "the LLM did propose roles, and the merge refused every one");
+        merged
+    };
     let mut llm_only_additions = 0;
     for (id, a) in rules.iter() {
         llm_only_additions += merged[id].roles.iter().filter(|r| !a.roles.contains(r)).count();

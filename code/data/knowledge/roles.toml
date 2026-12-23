@@ -87,7 +87,7 @@ no = "a land that only taps for one mana (any single mana, even of any colour); 
 src = "rules"
 guard = """\
 (?i)add|less to (?:cast|activate)|cost.*less|pay .*life rather than|search .*library|additional land|\
-untap.*lands?|land creature token|affinity|return.*land cards?.*battlefield|treasure|land cards?[^.]*onto the battlefield|land card[.] put that card onto|create (?:a |two )?tapped (?:powerstone|vibranium)|abilities of all lands|spells you cast have improvise|spell you cast.*without paying|with a luck counter|double the amount of each type of unspent mana"""
+untap.*lands?|land creature token|affinity|return.*land cards?.*battlefield|treasure|land cards?[^.]*onto the battlefield|land card[.] put that card onto|create (?:a |two )?tapped (?:powerstone|vibranium)|abilities of all lands|spells you cast have improvise|spell you cast.*without paying|with a luck counter|double the amount of each type of unspent mana|permanent cards?[^.]*onto the battlefield"""
 keep_rule = true
 llm_add = false
 
@@ -114,7 +114,7 @@ no = "drawing ONE fixed card once: a spell's cantrip, 'when this enters or dies,
 src = "rules"
 guard = """\
 (?i)draw|monarch|(?:play|cast|plot).*?(?:library|exiled)|(?:put|return).*?hand|cascade|investigate|clue token|\
-junk token|may (?:play|cast) (?:it|that card|those cards|one of those cards)|ripple|exile the top card of your library face down|(?:beginning of|[{]t[}]:).*discover [0-9]+"""
+junk token|may (?:play|cast) (?:it|that card|those cards|one of those cards)|ripple|exile the top card of your library face down|discover (?:[0-9]+|x|again)"""
 keep_rule = true
 llm_add = false
 
@@ -169,7 +169,7 @@ src = "rules+llm"
 guard = """\
 (?i)destroy|exile|return|damage|-[0-9x]+/-|fight|sacrifice|control of|control enchanted (?:creature|\
 permanent)|annihilator|put (?:up to [a-z]+ )?target.*library|shuffles.*library|at the beginning.*tap|enchanted.*(?:tap|untap|\
-attack|loses)|it gets -|target permanent.*untap|tap.*target.*(?:creature|permanent|land|artifact|enchantment)|target creature gets [+][0-9x]+/-[0-9]+"""
+attack|loses)|it gets -|target permanent.*untap|tap.*target.*(?:creature|permanent|land|artifact|enchantment)|gets? (?:an additional )?[+][0-9x]+/-[0-9x]+|blights? [0-9x]+|owner puts it on"""
 keep_rule = true
 llm_add = false
 
@@ -182,7 +182,7 @@ clauses = [
 no = "giving control away; playing or casting an opponent's cards (`draw`); a creature from an opponent's graveyard (`reanimate`)."
 sub_tags = ["temporary"]
 src = "rules"
-guard = '(?i)(?:gains?|exchanges?) control|you control enchanted'
+guard = '(?i)(?:gains?|exchanges?) control|you control enchanted|under your control'
 keep_rule = true
 llm_add = false
 
@@ -192,7 +192,7 @@ definition = "removes or damages every creature or permanent at once: destroy, e
 clauses = []
 no = "targeted multi-permanent destruction ('target X, target Y': that is `removal`); damage only to players; a 1-damage enter trigger at one target."
 src = "rules"
-guard = '(?i)\b(?:all|each)\b|overload|destroy the rest|creatures.*get -[0-9x]+/-[0-9x]+'
+guard = '(?i)\b(?:all|each)\b|overload|destroy the rest|creatures.*get [+-][0-9x]+/-[0-9x]+'
 keep_rule = true
 llm_add = false
 
@@ -212,7 +212,7 @@ definition = "protects your permanents or you: gives hexproof, shroud, indestruc
 clauses = []
 no = "keywords printed on the card that affect only itself (hexproof, ward, indestructible, protection from, flying...); 'can't be countered'; an attack tax (`stax`); tapping a creature."
 src = "rules+llm"
-guard = '''(?i)hexproof|shroud|indestructible|protection|phase|prevent.*damage|regenerate|ward|umbra armor|damage that would be dealt to you|would deal .*damage to you|source of your choice would deal damage|would lose the game|target land would be destroyed|you can't lose the game|don't lose the game|move a shield counter|change the target|creatures you control can't be the targets'''
+guard = '''(?i)hexproof|shroud|indestructible|protection|phase|prevent.*damage|regenerate|ward|umbra armor|damage that would be dealt to you|would deal .*damage to you|source of your choice would deal damage|would lose the game|target land would be destroyed|you can't lose the game|don't lose the game|move a shield counter|change the target|creatures you control can't be the targets|can't (?:cast|activate)|creatures can't attack this turn'''
 keep_rule = true
 llm_add = false
 
@@ -307,7 +307,7 @@ clauses = []
 no = "a search, choice, leftovers or discard that fills your graveyard (`graveyard-fill`)."
 sub_tags = ["self", "opponent"]
 src = "rules"
-guard = '(?i)mill|library.*graveyard'
+guard = '(?i)mill|library.*graveyard|dredge [0-9]+|rad counter'
 keep_rule = true
 llm_add = false
 
@@ -329,7 +329,7 @@ clauses = [
 ]
 no = "Food, Blood, Map, Junk and other artifact tokens; manifest (a face-down card, not a token); tokens made for an opponent as compensation."
 src = "rules"
-guard = '(?i)token|investigate|amass|populate|incubate|mobilize|afterlife|recruit'
+guard = '(?i)token|investigate|amass|populate|incubate|mobilize|afterlife|recruit|fabricate [0-9x]+'
 keep_rule = true
 llm_add = false
 
@@ -393,7 +393,7 @@ sub_tags = ["minus"]
 src = "rules"
 guard = """\
 (?i)counter|proliferate|backup|bolster|support|adapt|awaken|connive|dethrone|mentor|evolve|training|amass|\
-map token|gains? sunburst|has bloodthirst"""
+map token|gains? sunburst|has bloodthirst|blights? [0-9x]+"""
 keep_rule = true
 llm_add = false
 

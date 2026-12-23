@@ -94,14 +94,16 @@ fn brago_displace_and_chaos_mutation_are_not_multi_target_removal_per_3c_ruling(
     for name in ["Brago, King Eternal", "Displace", "Eerie Interlude", "Ghostly Flicker"] {
         check(name, &["blink"], &["removal"]);
     }
-    check("Chaos Mutation", &[], &["removal"]);
+    // 2026-12-22 standard: a polymorph keeps removal and is also cheat (the gold label).
+    check("Chaos Mutation", &["removal", "cheat"], &["wipe"]);
     check("Decompose", &["gy-hate"], &["removal"]);
 }
 
 #[test]
 fn skinrender_blight_rot_and_ifnir_deadlands_minus_counters_are_removal_per_3c_ruling() {
     for name in ["Skinrender", "Blight Rot", "Ifnir Deadlands", "Torment of Venom"] {
-        check(name, &["removal"], &["counters"]);
+        // 2026-12-22 standard: -1/-1 counters are also `counters` (sub-tag minus).
+        check(name, &["removal", "counters"], &[]);
         assert_eq!(assigned(name).evidence["removal"].rule, "minus-counters", "{name}");
     }
 }

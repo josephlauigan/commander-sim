@@ -119,7 +119,11 @@ fn every_rule_sub_tag_names_a_rule_and_a_sub_tag_of_its_role() {
 
 #[test]
 fn rules_give_shrink_to_toughness_removal_only() {
-    for name in ["Skinrender", "Weakness", "Disfigure"] {
+    // 2026-12-22 standard: -1/-1 counters are also `counters:minus`.
+    let skinrender = assigned("", "Skinrender");
+    assert_eq!(skinrender.roles, ["removal", "counters"]);
+    assert_eq!(skinrender.sub_tags, subs(&[("counters", &["minus"]), ("removal", &["shrink"])]));
+    for name in ["Weakness", "Disfigure"] {
         let a = assigned("", name);
         assert_eq!(a.roles, ["removal"], "{name}");
         assert_eq!(a.sub_tags, subs(&[("removal", &["shrink"])]), "{name}");
@@ -289,7 +293,8 @@ fn a_digest_role_page_filters_by_sub_tag_and_shows_it() {
     };
     let shrink = page("removal:shrink").unwrap();
     assert_eq!(shrink.lines, 3);
-    assert_eq!(shrink.text.matches("|removal:shrink|").count(), 3, "{}", shrink.text);
+    assert_eq!(shrink.text.matches("|removal:shrink|").count(), 2, "{}", shrink.text);
+    assert_eq!(shrink.text.matches("|removal:shrink,counters:minus|").count(), 1, "{}", shrink.text);
     assert_eq!(page("removal").unwrap().lines, 4);
     let err = page("removal:nope").unwrap_err().to_string();
     assert!(err.contains("removal:shrink"), "{err}");
