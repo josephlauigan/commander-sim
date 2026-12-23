@@ -386,11 +386,29 @@ pub fn eidolon_x(g: &Game, p: PlayerId) -> i32 {
     (cr + auras + bestowed) as i32
 }
 
-fn bestowed(g: &Game, m: PermId) -> Vec<CardId> {
-    match g.perm(m).data.get(DataKey::Bestow) {
-        Some(Val::List(v)) => v.iter().filter_map(|x| if let Val::Card(c) = x { Some(*c) } else { None }).collect(),
-        _ => vec![],
+/// the bestowed Auras on m: (the card, who bestowed it: its owner, and the Aura's controller)
+fn bestowed(g: &Game, m: PermId) -> Vec<(CardId, PlayerId)> {
+    let Some(Val::List(v)) = g.perm(m).data.get(DataKey::Bestow) else { return vec![] };
+    v.iter()
+        .filter_map(|x| match x {
+            Val::List(e) => match e[..] {
+                [Val::Card(c), Val::Player(q)] => Some((c, q)),
+                _ => None,
+            },
+            _ => None,
+        })
+        .collect()
+}
+
+/// p's bestowed Aura c is now attached to `host`
+pub fn bestow_on(g: &mut Game, host: PermId, c: CardId, p: PlayerId) {
+    let entry = Val::List(vec![Val::Card(c), Val::Player(p)]);
+    let data = &mut g.perm_mut(host).data;
+    match data.get_mut(DataKey::Bestow) {
+        Some(Val::List(v)) => v.push(entry),
+        _ => data.set(DataKey::Bestow, Val::List(vec![entry])),
     }
+    g.selfpt = true;
 }
 
 /// bestow {2}{W}{W}: an Aura on the best creature (the commander in Light-Paws), +X/+X for creatures and Auras
@@ -420,12 +438,7 @@ fn bestow_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         g.player_mut(p).gy.push(c);
         return Ok(true);
     }
-    let data = &mut g.perm_mut(host).data;
-    match data.get_mut(DataKey::Bestow) {
-        Some(Val::List(v)) => v.push(Val::Card(c)),
-        _ => data.set(DataKey::Bestow, Val::List(vec![Val::Card(c)])),
-    }
-    g.selfpt = true;
+    bestow_on(g, host, c, p);
     Ok(true)
 }
 
@@ -436,21 +449,20 @@ pub fn bestow_bonus(g: &Game, m: PermId) -> i32 {
     if cs.is_empty() {
         return 0;
     }
-    let spirit = |c: &CardId| &*g.db.get(*c).name == super::t12_tatyova_teysa::INDEBTED;
-    let spirits = cs.iter().filter(|c| spirit(c)).count() as i32;
-    let eidolons = cs.len() as i32 - spirits;
-    spirits + if eidolons == 0 { 0 } else { eidolons * eidolon_x(g, g.perm(m).owner) }
+    let spirit = |c: CardId| &*g.db.get(c).name == super::t12_tatyova_teysa::INDEBTED;
+    // (an Eidolon's "you" is the Aura's controller, whoever controls the creature it enchants)
+    cs.iter().map(|&(c, q)| if spirit(c) { 1 } else { eidolon_x(g, q) }).sum()
 }
 
 /// partials.bestow_fall: the host left the battlefield: a bestowed Eidolon becomes a creature; --- Tiers 1/2
 /// (tatyova-teysa): a host that died with Indebted Spirit on it had afterlife 1
 pub fn bestow_fall(g: &mut Game, m: PermId) -> Res {
-    let o = g.perm(m).owner;
+    let o = g.perm(m).owner; // the creature's controller: the afterlife it was given is theirs
     let died = g.dying == Some(m);
-    for c in bestowed(g, m) {
-        if g.player(o).alive {
-            enter(g, o, c, Enter::default())?;
-            if died && &*g.db.get(c).name == super::t12_tatyova_teysa::INDEBTED {
+    for (c, q) in bestowed(g, m) {
+        if g.player(q).alive {
+            enter(g, q, c, Enter::default())?;
+            if died && &*g.db.get(c).name == super::t12_tatyova_teysa::INDEBTED && g.player(o).alive {
                 super::t12_tatyova_teysa::indebted_afterlife(g, o)?;
             }
         }

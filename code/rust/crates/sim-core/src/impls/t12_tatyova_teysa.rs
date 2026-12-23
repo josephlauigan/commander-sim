@@ -518,12 +518,7 @@ fn indebted_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         enter(g, p, c, Enter::default())?; // its target is gone: it resolves as a creature
         return Ok(true);
     }
-    let data = &mut g.perm_mut(host).data;
-    match data.get_mut(DataKey::Bestow) {
-        Some(Val::List(v)) => v.push(Val::Card(c)),
-        _ => data.set(DataKey::Bestow, Val::List(vec![Val::Card(c)])),
-    }
-    g.selfpt = true;
+    super::partials::bestow_on(g, host, c, p);
     Ok(true)
 }
 
