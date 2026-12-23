@@ -1059,3 +1059,22 @@ fn a_goblin_engineer_that_left_searches_once() {
     assert!(find_card(&g, P0, c).is_none(), "{:?}", h.asked());
     assert_eq!(g.player(P0).gy.len(), n + 1, "{:?}", h.asked());
 }
+
+/// Electroduplicate and Heat Shimmer: "a copy ..., except it has haste": part of the copy (707.9a), so a copy of the
+/// token has haste too
+#[test]
+#[ignore = "adv: the haste a token-copy spell's exception gives is not copied, open"]
+fn a_copy_of_an_electroduplicate_token_has_haste() {
+    for spell in ["Electroduplicate", "Heat Shimmer", "Twinflame"] {
+        let mut g = game();
+        let t = perm(&mut g, P0, TITAN);
+        cast_at(&mut g, P0, spell, t);
+        let Some(k) = tokens(&g, P0).into_iter().find(|&t| face(&g, t) == TITAN) else {
+            assert_eq!(spell, "Twinflame", "{spell} made no token"); // (its own option casts it)
+            continue;
+        };
+        assert!(!g.perm(k).sick, "{spell}");
+        let made = zones::token_copy_of(&mut g, P0, k, &[]).unwrap();
+        assert!(!g.perm(made[0]).sick, "{spell}: a copy of the token");
+    }
+}
