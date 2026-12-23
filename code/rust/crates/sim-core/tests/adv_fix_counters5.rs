@@ -624,30 +624,6 @@ fn copied_permanent_retains_artifact_type_and_is_a_token() {
 }
 
 #[test]
-#[ignore = "adv5: taken Victimize rechooses at resolution, open"]
-fn taking_victimize_does_not_rechoose_illegal_targets_during_resolution() {
-    let mut g = game();
-    let fodder = perm(&mut g, P0, "Goblin Guide");
-    let mut original = vec![];
-    for name in ["Grave Titan", "Serra Angel"] {
-        let c = take(&mut g, P1, name);
-        original.push(c);
-        g.player_mut(P1).gy.push(c);
-    }
-    for name in ["Sun Titan", "Inferno Titan"] {
-        let c = take(&mut g, P0, name);
-        g.player_mut(P0).gy.push(c);
-    }
-    person(&mut g, P0, None, "");
-    let c = take(&mut g, P1, "Victimize");
-    // Commandeer's optional target change has finished, keeping the original targets. Those are illegal for P0;
-    // resolution must fail, rather than offer new targets after everyone has passed.
-    cast::resolve(&mut g, P0, c, &Ctx { owner: Some(P1), cards: original, ..Ctx::default() }, "hand").unwrap();
-    assert!(g.perm(fodder).on_bf, "a fizzled Victimize sacrificed a creature");
-    assert!(!has_perm(&g, P0, "Sun Titan") && !has_perm(&g, P0, "Inferno Titan"));
-}
-
-#[test]
 #[ignore = "adv5: copying a departed spell, open"]
 fn twincast_does_not_copy_a_spell_returned_in_response() {
     let mut g = game();
@@ -777,4 +753,459 @@ fn inactive_person_does_not_change_ai_games_with_the_same_trigger_path() {
     }
     println!("AI parity: {games} paired games; {} differences", differences.len());
     assert!(differences.is_empty(), "{}", differences.join("\n"));
+}
+
+// ================================================================== second reviewer
+/// the zones the real card c is in, one entry for each copy ("P1.gy")
+fn zones_of(g: &Game, c: CardId) -> Vec<String> {
+    let mut v = vec![];
+    for p in &g.players {
+        let n = |zone: &[CardId]| zone.iter().filter(|&&x| x == c).count();
+        let is_c = |m: PermId| !g.perm(m).token && g.perm(m).phys.or(g.perm(m).cd) == Some(c);
+        let bf = p.perms.iter().chain(&p.lands).filter(|&&m| is_c(m)).count();
+        let exile = p.exile.iter().filter(|&&x| x == c).count();
+        for (zone, n) in [("hand", n(&p.hand)), ("gy", n(&p.gy)), ("lib", n(&p.library)), ("exile", exile), ("bf", bf)]
+        {
+            v.extend((0..n).map(|_| format!("P{}.{zone}", p.id.0)));
+        }
+    }
+    v
+}
+
+/// every nonland card of the nine owned decks and the cEDH decks
+fn deck_spells() -> Vec<CardId> {
+    let mut v: Vec<CardId> = vec![];
+    for d in decks().iter().filter(|d| OWNED.contains(&&*d.key) || d.tier.as_deref() == Some("t6")) {
+        v.extend(d.cards.iter().map(|n| &**n).chain([&*d.commander]).filter_map(|n| db().id(n)));
+    }
+    v.sort();
+    v.dedup();
+    v.retain(|&c| !db().get(c).land);
+    v
+}
+
+/// a person at p who does `act` at the first priority where `on` is on top of the stack, and passes otherwise
+fn person_on(g: &mut Game, p: PlayerId, act: Value, on: &str, words: &'static [&'static str]) -> Arc<ScriptHuman> {
+    let (mut act, on, mut n) = (Some(act), on.to_string(), 0);
+    let h = Arc::new(ScriptHuman::from_fn(move |r| {
+        n += 1;
+        assert!(n < 400, "loop: {r:?}");
+        if r.kind == "priority" {
+            let top = r.data["stack"].as_array().and_then(|s| s.first());
+            let now = top.is_some_and(|x| x["name"] == on.as_str());
+            return Answer::Action(if now { act.take() } else { None }.unwrap_or(json!({"do":"pass"})));
+        }
+        if r.choices.is_empty() {
+            return Answer::Yes;
+        }
+        Answer::Pick(r.choices.iter().position(|x| words.iter().any(|w| x.contains(w))).unwrap_or(0))
+    }));
+    h.set_autopass("respond");
+    g.humans.add(p, h.clone());
+    h
+}
+
+#[test]
+#[ignore = "adv5: no stop on their own spell for Twincast or Flare of Duplication, open"]
+fn a_persons_own_sorcery_stops_for_their_twincast() {
+    for (name, mana) in [("Return the Favor", ('R', 4)), ("Twincast", ('U', 2)), ("Flare of Duplication", ('R', 3))] {
+        let mut g = game();
+        g.active = Some(P0);
+        let c = hand(&mut g, P0, &["Demonic Tutor", name])[0];
+        pool(&mut g, P0, &[mana]);
+        let asked = person(&mut g, P0, None, "");
+        cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+        assert!(*asked.lock().unwrap() > 0, "{name}: no priority on their own Demonic Tutor");
+    }
+}
+
+#[test]
+#[ignore = "adv5: Twincast and Flare reach only the top of the stack, open"]
+fn twincast_copies_a_spell_below_a_trigger() {
+    let mut g = game();
+    let theirs = perm(&mut g, P1, "Sun Titan");
+    let mine = perm(&mut g, P0, "Grave Titan");
+    push(&mut g, P1, "Swords to Plowshares", Ctx { target: Some(mine), ..Ctx::default() }, false);
+    // a trigger of P1's above it
+    push(&mut g, P1, "Rhystic Study", Ctx::default(), false);
+    let it = g.stack.last_mut().unwrap();
+    (it.kind, it.generic) = (StackKind::Trigger, false);
+    hand(&mut g, P0, &["Twincast"]);
+    pool(&mut g, P0, &[('U', 2)]);
+    let stop = human::can_respond(&g, P0);
+    person(&mut g, P0, Some(json!({"do":"cast","card":0})), "Sun Titan");
+    human::stack_priority(&mut g, P0).unwrap();
+    assert_eq!(stop, !g.perm(theirs).on_bf, "stopped, and then the cast was refused");
+    assert!(!g.perm(theirs).on_bf, "the spell below the trigger is a legal target");
+}
+
+#[test]
+#[ignore = "adv5: Twincast and Flare are spent with nothing to copy, open"]
+fn twincast_with_nothing_to_copy_is_refused_and_costs_nothing() {
+    for name in ["Twincast", "Flare of Duplication"] {
+        let mut g = game();
+        g.active = Some(P0);
+        let c = hand(&mut g, P0, &[name])[0];
+        riches(&mut g, P0);
+        let before = pool_total(&g, P0);
+        seat(&mut g, P0, vec![]);
+        let why = human::apply(&mut g, P0, &json!({"do":"cast","card":0})).unwrap();
+        let after = (g.player(P0).hand.contains(&c), pool_total(&g, P0));
+        assert_eq!(after, (true, before), "{name}: (in hand, mana): {why:?}");
+    }
+}
+
+#[test]
+#[ignore = "adv5: Abeyance does not stop an AI hand or graveyard ability, open"]
+fn needle_and_abeyance_stop_every_use_that_is_an_ability_for_an_ai() {
+    let mut bad = vec![];
+    for (lock, name, zone) in [
+        ("needle", "Boseiju, Who Endures", "hand"),
+        ("needle", "Otawara, Soaring City", "hand"),
+        ("needle", "Shark Typhoon", "hand"),
+        ("needle", "Reassembling Skeleton", "gy"),
+        ("abeyance", "Boseiju, Who Endures", "hand"),
+        ("abeyance", "Otawara, Soaring City", "hand"),
+        ("abeyance", "Reassembling Skeleton", "gy"),
+    ] {
+        let offered = |on: bool| {
+            let mut g = game();
+            g.active = Some(P0);
+            perm(&mut g, P1, "Grave Titan");
+            perm(&mut g, P1, "Rhystic Study");
+            perm(&mut g, P0, "Carrion Feeder");
+            let c = take(&mut g, P0, name);
+            if zone == "gy" {
+                g.player_mut(P0).gy.push(c)
+            } else {
+                g.player_mut(P0).hand.push(c)
+            }
+            riches(&mut g, P0);
+            g.player_mut(P0).pool = Default::default();
+            if on && lock == "needle" {
+                let m = perm(&mut g, P1, "Pithing Needle");
+                g.perm_mut(m).data.set(DataKey::Imprint, Val::Card(c));
+            } else if on {
+                let end = LockEnd::Turn(g.turn_stamp());
+                g.player_mut(P0).cast_locks.push(CastLock { kind: LockKind::InstSorcAbilities, end });
+                g.locks_used = true;
+            }
+            let s = brain::Situation::new(&g, P0);
+            [Some(false), Some(true), None].into_iter().any(|post| {
+                let o = brain::hook_options(&mut g, P0, &s, post).unwrap();
+                o.iter().any(|x| x.label.contains(name.split([',', ' ']).next().unwrap()))
+            })
+        };
+        assert!(offered(false), "{name}: setup");
+        if offered(true) {
+            bad.push(format!("{name} ({zone}) under {lock}"));
+        }
+    }
+    assert!(bad.is_empty(), "{bad:?}");
+}
+
+#[test]
+fn a_needle_stops_the_ai_eiganjo_in_combat() {
+    let mut g = game();
+    let c = hand(&mut g, P0, &["Eiganjo, Seat of the Empire"])[0];
+    lands(&mut g, P0, "Plains", 3, false);
+    let a = perm(&mut g, P1, "Serra Angel");
+    let m = perm(&mut g, P1, "Pithing Needle");
+    g.perm_mut(m).data.set(DataKey::Imprint, Val::Card(c));
+    g.in_combat = vec![a];
+    let f = g.registry.get(c).unwrap().hand_defend.unwrap();
+    let (mut atk, mut assign) = (vec![a], vec![]);
+    f(&mut g, c, P0, P1, &mut atk, &mut assign).unwrap();
+    assert!(g.player(P0).hand.contains(&c), "Eiganjo was channelled though Pithing Needle names it");
+}
+
+#[test]
+fn unearth_stays_at_sorcery_speed_when_the_card_could_be_cast_at_instant_speed() {
+    let mut g = game();
+    let c = take(&mut g, P0, "Reconstructed Thopter");
+    g.player_mut(P0).gy.push(c);
+    let q = perm(&mut g, P0, "High Fae Trickster");
+    riches(&mut g, P0);
+    seat(&mut g, P0, vec![]);
+    assert!(g.perm(q).on_bf && alt::gy_alts(&mut g, P0, c).unwrap().is_empty(), "unearth in another player's turn");
+    g.active = Some(P0);
+    assert!(!alt::gy_alts(&mut g, P0, c).unwrap().is_empty(), "setup: offered in their own main phase");
+}
+
+#[test]
+#[ignore = "adv5: card-type reads that miss artifact tokens, open"]
+fn affinity_counts_artifact_creature_tokens_for_emry() {
+    let price = |types: Vec<&'static str>| {
+        let mut g = game();
+        zones::make_tokens(&mut g, P0, zones::Tokens { types, ..zones::Tokens::new(2, 1) }).unwrap();
+        let c = take(&mut g, P0, "Emry, Lurker of the Loch");
+        sim_core::engine::mana::cost_of(&g, P0, c).0
+    };
+    assert_eq!((price(vec!["thopter"]), price(vec!["artifact", "thopter"])), (2, 0));
+}
+
+#[test]
+#[ignore = "adv5: the batch pass ignores Treasures, open"]
+fn a_new_treasure_between_two_copies_asks_again() {
+    let mut g = game();
+    hand(&mut g, P0, &["Counterspell", "Brainstorm"]);
+    lands(&mut g, P0, "Island", 1, false);
+    let asked = person(&mut g, P0, None, "");
+    push(&mut g, P1, "Demonic Tutor", Ctx::default(), true);
+    human::stack_priority(&mut g, P0).unwrap(); // passes on the Brainstorm they could cast
+    g.stack.clear();
+    g.player_mut(P0).treasures += 1;
+    push(&mut g, P1, "Demonic Tutor", Ctx::default(), true);
+    human::stack_priority(&mut g, P0).unwrap();
+    assert_eq!(*asked.lock().unwrap(), 2, "Counterspell became castable and there was no stop");
+}
+
+#[test]
+#[ignore = "adv5: Elk and Insect permanents keep their old card types, open"]
+fn a_card_that_became_an_elk_or_insect_loses_its_other_types() {
+    let mut g = game();
+    let ring = perm(&mut g, P1, "Sol Ring");
+    sim_core::impls::rules::transform_away(&mut g, ring, "elk").unwrap();
+    // Darksteel Mutation: "is an Insect artifact creature", and loses all other card types
+    let trawler = perm(&mut g, P1, "Grave Titan");
+    sim_core::impls::rules::transform_away(&mut g, trawler, "mutate").unwrap();
+    let art = |m| values::ptypes(&g, m).has(Types::ARTIFACT);
+    assert_eq!((art(ring), art(trawler)), (false, true), "(Sol Ring as an Elk, a creature as an Insect)");
+}
+
+#[test]
+#[ignore = "adv5: taken Victimize chooses its targets at resolution, open"]
+fn a_person_who_commandeers_victimize_chooses_its_targets_once_and_before_the_next_priority() {
+    let mut g = game();
+    perm(&mut g, P0, "Goblin Guide");
+    let mut original = vec![];
+    for (p, names) in [(P1, ["Grave Titan", "Serra Angel"]), (P0, ["Sun Titan", "Inferno Titan"])] {
+        for name in names {
+            let c = take(&mut g, p, name);
+            g.player_mut(p).gy.push(c);
+            if p == P1 {
+                original.push(c);
+            }
+        }
+    }
+    let c = hand(&mut g, P1, &["Victimize"])[0];
+    hand(&mut g, P0, &["Commandeer"]);
+    pool(&mut g, P0, &[('U', 7)]);
+    let h = person_on(&mut g, P0, json!({"do":"cast","card":0}), "Victimize", &["Sun Titan", "Inferno Titan"]);
+    h.set_autopass("all");
+    cast::cast_card(&mut g, P1, c, "hand", Ctx { cards: original, ..Ctx::default() }).unwrap();
+    let asked: Vec<String> = h.asked().iter().map(|r| format!("{}: {}", r.kind, r.prompt)).collect();
+    let last = asked.iter().rposition(|x| x.starts_with("priority") && x.contains("Victimize"));
+    let late: Vec<&String> = asked.iter().skip(last.unwrap() + 1).filter(|x| x.contains("return which")).collect();
+    assert!(late.is_empty(), "asked for targets as it resolves: {asked:#?}");
+}
+
+#[test]
+#[ignore = "adv5: a free-cast permission outlives the cast, open"]
+fn a_card_recast_from_exile_after_dissipate_needs_a_new_permission() {
+    let mut g = game();
+    let mine = perm(&mut g, P0, "Grave Titan");
+    let c = take(&mut g, P0, "Misdirection");
+    g.player_mut(P0).exile.push(c);
+    g.player_mut(P0).free_play.push(c);
+    perm(&mut g, P1, "Sun Titan");
+    person_on(&mut g, P0, json!({"do":"cast","zone":"ex","card":c.0}), "Swords to Plowshares", &["Sun Titan"]);
+    hand(&mut g, P2, &["Dissipate"]);
+    pool(&mut g, P2, &[('U', 3)]);
+    person_on(&mut g, P2, json!({"do":"cast","card":0}), "Misdirection", &["Misdirection"]);
+    let swords = hand(&mut g, P1, &["Swords to Plowshares"])[0];
+    cast::cast_card(&mut g, P1, swords, "hand", Ctx { target: Some(mine), ..Ctx::default() }).unwrap();
+    assert_eq!(zones_of(&g, c), ["P0.exile"], "Dissipate exiled it");
+    assert!(sim_core::human::gaps_c::exile_permits(&g, P0, c).is_none(), "a new object: Urza's permission is gone");
+}
+
+#[test]
+#[ignore = "adv5: a creature cast from another exile changes owner, open"]
+fn another_players_creature_cast_free_from_exile_keeps_its_owner() {
+    for name in ["Venser, Shaper Savant", "Dualcaster Mage"] {
+        let mut g = game();
+        let c = take(&mut g, P2, name);
+        g.player_mut(P2).exile.push(c);
+        g.player_mut(P0).free_play.push(c);
+        person_on(
+            &mut g,
+            P0,
+            json!({"do":"cast","zone":"ex","card":c.0}),
+            "Demonic Tutor",
+            &["Demonic Tutor", "spell"],
+        );
+        let t = hand(&mut g, P1, &["Demonic Tutor"])[0];
+        cast::cast_card(&mut g, P1, t, "hand", Ctx::default()).unwrap();
+        let m = perms_named(&g, P0, name);
+        assert_eq!(m.len(), 1, "{name} entered: {:?}", zones_of(&g, c));
+        zones::die(&mut g, m[0], "destroy").unwrap();
+        assert_eq!(zones_of(&g, c), ["P2.gy"], "{name}: its owner's graveyard");
+    }
+}
+
+/// every spell of the owned and cEDH decks, cast by an AI from hand: returned by a person, taken by a person, taken by
+/// an AI. It ends in one zone, its owner's (or on the taker's side of the battlefield)
+#[test]
+fn every_deck_spell_returned_or_taken_ends_in_one_right_zone() {
+    let (mut n, mut bad) = (0, vec![]);
+    for c in deck_spells() {
+        let name = db().get(c).name.to_string();
+        // split second: nobody may answer; Mox Diamond: a test of its own
+        if matches!(&*name, "Angel's Grace" | "Legolas's Quick Reflexes" | "Mox Diamond") {
+            continue;
+        }
+        for answer in ["Reprieve", "Sink into Stupor // Soporific Springs", "Venser, Shaper Savant", "Commandeer", "ai"]
+        {
+            if db().id(answer) == Some(c) || (matches!(answer, "Commandeer" | "ai") && db().get(c).creature) {
+                continue;
+            }
+            let mut g = game();
+            let t = perm(&mut g, P1, "Serra Angel");
+            perm(&mut g, P0, "Sun Titan");
+            for p in &mut g.players {
+                p.library.retain(|&x| x != c);
+                p.hand.clear();
+            }
+            g.player_mut(P1).hand.push(c);
+            if answer == "ai" {
+                // an AI that takes it: the stack item changes hands as Commandeer resolves
+                let it = stack::spell_item(&mut g, P1, c, Ctx { target: Some(t), ..Ctx::default() }, 5.0);
+                let id = stack::push_item(&mut g, it);
+                g.player_mut(P1).hand.clear();
+                sim_core::impls::t6_counters::commandeer(&mut g, P2, id).unwrap();
+                let it = g.stack.pop().unwrap();
+                cast::resolve(&mut g, it.controller, c, &it.ctx, "hand").unwrap();
+            } else {
+                hand(&mut g, P0, &[answer]);
+                pool(&mut g, P0, &[('W', 4), ('U', 9)]);
+                person_on(&mut g, P0, json!({"do":"cast","card":0}), &name, &["spell", "return"]);
+                cast::cast_card(&mut g, P1, c, "hand", Ctx::default()).unwrap();
+            }
+            n += 1;
+            let z = zones_of(&g, c);
+            let perm_card = db().get(c).perm;
+            let ok = match answer {
+                "Commandeer" | "ai" => {
+                    let taker = if answer == "ai" { "P2.bf" } else { "P0.bf" };
+                    z.len() == 1 && (z[0].starts_with("P1.") && !z[0].ends_with("bf") || perm_card && z[0] == taker)
+                }
+                _ => z == ["P1.hand"],
+            };
+            if !ok {
+                bad.push(format!("{name} / {answer}: {z:?}"));
+            }
+        }
+    }
+    assert!(n > 2500 && bad.is_empty(), "{} of {n}: {bad:#?}", bad.len());
+}
+
+/// asking what a person could do changes nothing, for every card of the decks in hand, graveyard and free exile
+#[test]
+fn no_readiness_probe_changes_the_game() {
+    let mut bad = vec![];
+    let mut n = 0;
+    for c in deck_spells() {
+        for zone in ["hand", "gy", "ex"] {
+            let mut g = game();
+            perm(&mut g, P1, "Grave Titan");
+            perm(&mut g, P0, "Sun Titan");
+            for p in &mut g.players {
+                p.library.retain(|&x| x != c);
+            }
+            let pl = g.player_mut(P0);
+            match zone {
+                "hand" => pl.hand.push(c),
+                "gy" => pl.gy.push(c),
+                _ => {
+                    pl.exile.push(c);
+                    pl.free_play.push(c);
+                }
+            }
+            riches(&mut g, P0);
+            let t = perms_named(&g, P0, "Sun Titan")[0];
+            push(&mut g, P1, "Swords to Plowshares", Ctx { target: Some(t), ..Ctx::default() }, false);
+            let asked = person(&mut g, P0, None, "");
+            let before = format!("{g:?}");
+            human::can_act(&mut g, P0).unwrap();
+            n += 1;
+            if format!("{g:?}") != before || *asked.lock().unwrap() > 0 {
+                bad.push(format!("{} ({zone})", db().get(c).name));
+            }
+        }
+    }
+    assert!(n > 1900 && bad.is_empty(), "of {n}: {bad:?}");
+}
+
+#[test]
+#[ignore = "adv5: a taken Mox Diamond goes to the wrong graveyard, open"]
+fn a_taken_mox_diamond_with_no_land_goes_to_its_owners_graveyard() {
+    let mut g = game();
+    g.player_mut(P2).hand.clear();
+    let c = take(&mut g, P1, "Mox Diamond");
+    cast::resolve(&mut g, P2, c, &Ctx { owner: Some(P1), ..Ctx::default() }, "hand").unwrap();
+    assert_eq!(zones_of(&g, c), ["P1.gy"]);
+}
+
+/// one storm: the AI P0 and the person P2 both hold an answer
+#[test]
+fn an_ai_and_a_person_both_answer_a_batch_of_copies() {
+    let mut g = game();
+    hand(&mut g, P0, &["Counterspell"]);
+    lands(&mut g, P0, "Island", 2, false);
+    hand(&mut g, P2, &["Counterspell"]);
+    pool(&mut g, P2, &[('U', 2)]);
+    let asked = person(&mut g, P2, None, "");
+    for _ in 0..20 {
+        let c = card(&g, "Grapeshot");
+        cast::copy_spell(&mut g, P1, c, Some(&Ctx { face: Some(P0), ..Ctx::default() }), false).unwrap();
+    }
+    // the first copy, the AI's Counterspell, and the next copy (the stack changed in between)
+    let n = *asked.lock().unwrap();
+    assert!(g.player(P0).hand.is_empty() && g.player(P0).life == 40 - 19, "the AI countered one copy");
+    assert!((1..=3).contains(&n), "asked {n} times for 20 equal copies");
+}
+
+/// Grapeshot copies take a person from 3 to 0: they are asked again before the copy that kills them
+#[test]
+#[ignore = "adv5: the batch pass ignores their life, open"]
+fn a_person_is_asked_again_before_the_copy_that_kills_them() {
+    let mut g = game();
+    hand(&mut g, P0, &["Counterspell"]);
+    pool(&mut g, P0, &[('U', 2)]);
+    g.player_mut(P0).life = 3;
+    let asked = person(&mut g, P0, None, "");
+    let c = card(&g, "Grapeshot");
+    let mut at = vec![];
+    for _ in 0..3 {
+        let life = g.player(P0).life;
+        let before = *asked.lock().unwrap();
+        cast::copy_spell(&mut g, P1, c, Some(&Ctx { face: Some(P0), ..Ctx::default() }), false).unwrap();
+        at.push((life, *asked.lock().unwrap() - before));
+    }
+    assert!(at.last().is_some_and(|x| x.1 == 1), "(life, asked) per copy: {at:?}");
+}
+
+#[test]
+fn a_person_counters_an_ai_channel_and_the_card_stays_discarded() {
+    for (name, answer, mana) in [
+        ("Otawara, Soaring City", "Louisoix's Sacrifice", 3),
+        ("Boseiju, Who Endures", "Louisoix's Sacrifice", 3),
+        ("Otawara, Soaring City", "Tishana's Tidebinder", 3),
+        ("Boseiju, Who Endures", "Tishana's Tidebinder", 3),
+    ] {
+        let mut g = game();
+        let target = perm(&mut g, P0, "Rhystic Study");
+        let c = hand(&mut g, P1, &[name])[0];
+        lands(&mut g, P1, "Forest", 3, false);
+        lands(&mut g, P1, "Island", 4, false);
+        hand(&mut g, P0, &[answer]);
+        pool(&mut g, P0, &[('U', mana)]);
+        person(&mut g, P0, Some(json!({"do":"cast","card":0})), name);
+        let f = g.registry.get(c).unwrap().hand_options.unwrap();
+        let opt = f(&mut g, c, P1, Some(false)).unwrap().into_iter().next().unwrap();
+        sim_core::ai::act::perform(&mut g, P1, opt.act.as_ref().unwrap()).unwrap();
+        assert!(g.perm(target).on_bf, "{name} was countered by {answer}");
+        let gy = |p: PlayerId| g.player(p).gy.iter().filter(|&&x| x == c).count();
+        assert_eq!((gy(P1), g.player(P1).hand.contains(&c)), (1, false), "{name}: the discard was a cost");
+    }
 }
