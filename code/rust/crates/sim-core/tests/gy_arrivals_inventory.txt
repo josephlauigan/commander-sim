@@ -30,6 +30,7 @@ human/choices.rs | fill | 4 | ticket |
 human/gaps_a.rs | scion_search | 1 | ticket | 
 human/human.rs | cast_counterspell_free | 1 | ticket | 
 human/human.rs | cast_rean | 1 | ticket | 
+human/human.rs | cast_waived | 1 | ticket | moves a card the cast put into its taker's graveyard on to its owner's
 human/modes.rs | louisoix | 1 | resolved-spell |
 human/modes.rs | spell | 1 | resolved-spell |
 human/protect.rs | deflecting_swat | 1 | ticket | 
@@ -60,9 +61,7 @@ impls/mine.rs | necro_flash_go | 2 | own-card | Necromancy moves itself (taken, 
 impls/mine.rs | recon_cycle_go | 1 | ticket | 
 impls/mine.rs | rtf_copy_go | 1 | ticket | 
 impls/mine.rs | twinflame_go | 2 | own-card | Twinflame moves itself (taken, fizzled or resolved; countered, `cast::countered_to_zone` moves it): a card with neither rule
-impls/partials.rs | cast_mode | 1 | ticket | 
 impls/partials.rs | eyes_go | 1 | own-card | Sentinel's Eyes moves itself (its target gone): a card with neither rule
-impls/partials.rs | insight_go | 1 | ticket | 
 impls/partials.rs | jaxis_copy_go | 1 | ticket | 
 impls/partials.rs | wheel | 1 | ticket | 
 impls/rules.rs | boros_go | 1 | ticket | 
@@ -94,7 +93,7 @@ impls/t6_combos_extra.rs | crack_led | 1 | ticket |
 impls/t6_combos_godo.rs | cast_copy_spell | 2 | own-card | the copy spell it casts moves itself (taken, fizzled or resolved; countered, `cast::countered_to_zone` moves it): a card with neither rule
 impls/t6_combos_t6.rs | cast_abstract | 1 | ticket | 
 impls/t6_combos_t6.rs | cast_witness | 1 | ticket | 
-impls/t6_copies.rs | copier_go | 2 | ticket | 
+impls/t6_copies.rs | copier_go | 1 | ticket | 
 impls/t6_counters.rs | dizzy_defend | 1 | ticket | 
 impls/t6_counters.rs | dizzy_transmute_go | 1 | ticket | 
 impls/t6_counters.rs | louisoix_answer | 1 | ticket | 

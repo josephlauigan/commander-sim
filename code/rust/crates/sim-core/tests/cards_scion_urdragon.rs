@@ -467,7 +467,8 @@ fn scion_commander_seat_plays_seeded_games() {
     let db = db();
     let mut copies = 0;
     let mut acts = 0;
-    for seed in 1..=8u64 {
+    // (16 games: the copy comes up in under half of them, so a change to any card at the table moves which ones)
+    for seed in 1..=16u64 {
         let mut mine = seat_spec("scion_dragons_retired");
         mine.commander = db.id(SCION).unwrap();
         let mut cards: Vec<_> = mine.cards.to_vec();
@@ -491,6 +492,6 @@ fn scion_commander_seat_plays_seeded_games() {
             }
         }
     }
-    assert!(acts > 0, "Scion never activated in 8 games");
-    assert!(copies > 0, "Scion never copied to attack in 8 games");
+    assert!(acts > 0, "Scion never activated in 16 games");
+    assert!(copies > 0, "Scion never copied to attack in 16 games");
 }

@@ -888,9 +888,12 @@ pub fn cast_counterspell_free(g: &mut Game, q: PlayerId, c: CardId) -> Res<Optio
         Ok(x) => x,
         Err(why) => return Ok(Some(why)),
     };
-    // (a tax is not paid for a cast that then fails on another cost: Deprive with no land to return)
-    if !engine::altcost::tax_payable(g, q, c) || !stack::additional_counter_cost_ok(g, q, c) {
+    if !engine::altcost::tax_payable(g, q, c) {
         return Ok(Some(format!("Can't pay the extra cost of casting {}.", card_name(g, c))));
+    }
+    // (a tax is not paid for a cast that then fails on another cost: Deprive with no land to return)
+    if !stack::additional_counter_cost_ok(g, q, c) {
+        return Ok(Some(format!("{} couldn't be cast.", card_name(g, c))));
     }
     engine::altcost::pay_tax(g, q, c)?;
     g.player_mut(owner).exile.take(c);

@@ -321,7 +321,7 @@ fn greater_tanuki_channels_for_a_land() {
     let o = f(&mut g, c, P0, Some(false)).unwrap();
     assert_eq!(o.len(), 1);
     let n = g.player(P0).lands.len();
-    let Some(Action::Plan { f, arg }) = o[0].act.clone() else { panic!() };
+    let Some(Action::Use { f, arg, .. }) = o[0].act.clone() else { panic!() };
     assert!(f(&mut g, P0, arg).unwrap());
     assert_eq!(g.player(P0).lands.len(), n + 1);
     assert!(g.player(P0).gy.contains(&c));

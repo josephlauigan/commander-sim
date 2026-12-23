@@ -216,6 +216,7 @@ Hero of Iroas | Etb | N |  | heroic is caused by casting a spell that targets it
 Hero's Blade | Etb | T
 Holy Mantle | Etb | S
 Hostage Taker | Etb | T
+Hydroelectric Specimen // Hydroelectric Laboratory | Etb | T
 Hyena Umbra | Etb | S
 Idolized | Etb | S
 Impact Tremors | Etb | T

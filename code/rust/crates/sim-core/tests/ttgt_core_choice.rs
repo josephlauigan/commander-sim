@@ -296,6 +296,7 @@ fn a_responder_sees_the_target_the_person_chose_at_the_push() {
     let mut g = fixture(true, true, true);
     let (_a, b) = two_targets(&mut g);
     let ring = perm(&mut g, P0, "Sol Ring");
+    perm(&mut g, P0, "Llanowar Elves"); // something for the responder's Swords: without it there is no stop
     g.humans.add(
         P0,
         Arc::new(ScriptHuman::from_fn(|r| match &*r.kind {

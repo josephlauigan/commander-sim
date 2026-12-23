@@ -279,7 +279,8 @@ fn a_taken_spell_keeps_its_owner_and_its_card_in_one_zone() {
         let c = hand(&mut g, P1, &[name])[0];
         answerer(&mut g, TAKE);
         let before = (cards_of(&g, P0), cards_of(&g, P1));
-        assert!(cast::cast_card(&mut g, P1, c, "hand", ctx).unwrap(), "{name}");
+        // taken: it did not resolve for its caster, and `cast_card` says so
+        assert!(!cast::cast_card(&mut g, P1, c, "hand", ctx).unwrap(), "{name}");
         assert_eq!(pool_total(&g, P0), 0, "{name}: Commandeer was cast");
         assert_eq!(zones_of(&g, c), [zone], "{name}");
         assert_eq!((cards_of(&g, P0), cards_of(&g, P1)), (before.0 + more, before.1 - more), "{name}");
