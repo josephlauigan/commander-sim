@@ -29,7 +29,7 @@ use crate::engine::mana::{can_pay, can_pay_spell, cost_of, land_colors_now, pay,
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::{ability_run, ability_run_w, ability_window, counter_window, may_window, trigger_window};
-use crate::engine::tutors::{card_worth, shuffle_library};
+use crate::engine::tutors::{card_worth};
 use crate::engine::values::{card_name, colors_of, epow, etgh, no_sac, pval, untargetable};
 use crate::engine::zones::{
     Enter, Tokens, Zone, bounce, die, draw, enter, land_to_hand, leave, make_tokens, max_by, mill,
@@ -472,20 +472,17 @@ fn transmute_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     pay(g, p, 1, "UU", false)?;
-    remove_first(&mut g.player_mut(p).hand, c);
-    g.player_mut(p).gy.push(c);
+    crate::engine::zones::discard_cards(g, p, &[c])?; // the discard is a cost
     ability_run_w(g, p, None, Some(c), "transmute", None, None, 0.0, |g, _is_copy| {
         if crate::human::is_human(g, p) {
             // (a person's copy, from Rings of Brighthearth / Peter Parker's Camera, searches for a card of its own)
             return super::t6_blue::transmute_search(g, p, g.db.get(c).cmc);
         }
-        if !g.player(p).library.contains(&best) {
-            return Ok(());
+        let it = |_: &Game, x: CardId| x == best;
+        for best in crate::engine::zones::search_cards(g, p, 1, "transmute", &it, &mut |_, cs| cs.to_vec())? {
+            g.player_mut(p).hand.push(best);
+            crate::glog!(g, "  {} transmutes Muddle the Mixture for {}", pname(g, p), g.db.get(best).name);
         }
-        remove_first(&mut g.player_mut(p).library, best);
-        shuffle_library(g, p);
-        g.player_mut(p).hand.push(best);
-        crate::glog!(g, "  {} transmutes Muddle the Mixture for {}", pname(g, p), g.db.get(best).name);
         Ok(())
     })?;
     Ok(true)

@@ -1052,3 +1052,37 @@ fn archivist_sees_each_search_of_the_ai_exactly_once() {
     }
     assert!(bad.is_empty(), "{bad:#?}");
 }
+
+/// transmute's discard is a cost: its payoff (Bone Miser's card for a noncreature) resolves before the search. The card
+/// to find is under the card the Miser draws
+#[test]
+fn transmuting_dizzy_spell_or_muddle_is_a_discard_and_opposition_agent_takes_the_find() {
+    for (name, find) in [("Dizzy Spell", "Sol Ring"), ("Muddle the Mixture", "Demonic Tutor")] {
+        for agent in [false, true] {
+            let mut g = game();
+            perm(&mut g, P, "Bone Miser");
+            g.player_mut(P).hand.clear();
+            g.player_mut(Q).hand.clear();
+            if agent {
+                perm(&mut g, Q, "Opposition Agent");
+            }
+            library(&mut g, P, &[find, "Forest"]);
+            pool(&mut g, P, "UUU");
+            person(&mut g, P, &[("which?", "transmute")]);
+            let c = hand(&mut g, P, &[name])[0];
+            let i = g.player(P).hand.iter().position(|&x| x == c).unwrap();
+            assert_eq!(human::apply(&mut g, P, &serde_json::json!({"do":"cast", "card":i})).unwrap(), None);
+            sim_core::engine::life::check_state(&mut g).unwrap();
+            assert!(g.player(P).gy.contains(&c), "{name}: discarded");
+            // the Miser's draw, and the find (the Agent's, if it is out)
+            assert_eq!(g.player(P).hand.len(), if agent { 1 } else { 2 }, "{name}, agent {agent}");
+            assert_eq!(g.player(Q).hand.len(), usize::from(agent), "{name}, agent {agent}");
+        }
+    }
+}
+
+fn pool(g: &mut Game, p: PlayerId, mana: &str) {
+    for c in mana.chars() {
+        g.player_mut(p).pool.add(c, 1);
+    }
+}

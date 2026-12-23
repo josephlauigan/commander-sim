@@ -1198,8 +1198,6 @@ fn beseech_bargain(g: &mut Game, p: PlayerId, c: CardId) -> Res {
             crate::glog!(g, "    bargained: {} sacrifices {}", g.player(p).name, g.perm(m).name);
             if g.player(p).lands.contains(&m) {
                 crate::impls::lands::sac_land(g, p, m)?;
-            } else if g.perm(m).token {
-                leave(g, m)?;
             } else {
                 die(g, m, "sac")?;
             }

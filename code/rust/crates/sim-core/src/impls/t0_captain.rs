@@ -847,12 +847,13 @@ fn wave_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
 
 fn wave_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let Some(i) = g.player(p).hand.iter().position(|&x| x == c) else { return Ok(false) };
+    if !g.player(p).hand.contains(&c) {
+        return Ok(false);
+    }
     if !can_pay(g, p, 6, "WW", false) || !pay(g, p, 6, "WW", false)? {
         return Ok(false);
     }
-    g.player_mut(p).hand.remove(i);
-    g.player_mut(p).gy.push(c);
+    crate::engine::zones::discard_cards(g, p, &[c])?; // cycling discards it: a cost
     crate::glog!(g, "  {} cycles Dismantling Wave", pname(g, p));
     draw(g, p, 1, false)?;
     if ability_window_card(g, p, c, "destroy all artifacts and enchantments", Some(6.0), None)? {

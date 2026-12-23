@@ -267,8 +267,7 @@ fn ruins_cycle_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     pay(g, p, 2, "", false)?;
-    crate::impls::partials::remove_card(&mut g.player_mut(p).hand, c);
-    g.player_mut(p).gy.push(c);
+    crate::engine::zones::discard_cards(g, p, &[c])?; // cycling discards it: a cost
     crate::glog!(g, "    {} plainscycles Angel of the Ruins", g.player(p).name);
     let plains = |g: &Game, x: CardId| {
         let d = g.db.get(x);

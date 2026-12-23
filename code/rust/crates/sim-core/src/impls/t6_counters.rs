@@ -447,9 +447,7 @@ fn dizzy_transmute_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     pay(g, p, 1, "UU", false)?;
-    let pl = g.player_mut(p);
-    remove_card(&mut pl.hand, c);
-    pl.gy.push(c);
+    crate::engine::zones::discard_cards(g, p, &[c])?; // the discard is a cost
     let mv = g.db.get(c).cmc;
     crate::glog!(g, "  {} transmutes Dizzy Spell", pname(g, p));
     // an activated ability: it goes on the stack, and the search happens as it resolves

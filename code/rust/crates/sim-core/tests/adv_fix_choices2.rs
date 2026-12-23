@@ -962,7 +962,6 @@ fn a_persons_hydroid_krasis_does_what_it_says() {
 }
 
 #[test]
-#[ignore = "adv: bargaining a token permanent is no sacrifice, open"]
 fn bargaining_a_token_is_a_sacrifice() {
     let mut g = game();
     perm(&mut g, Q, "Mayhem Devil");

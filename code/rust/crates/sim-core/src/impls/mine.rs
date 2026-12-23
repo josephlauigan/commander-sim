@@ -3046,9 +3046,8 @@ fn recon_cycle_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    remove_card(&mut g.player_mut(p).hand, c);
     pay(g, p, 2, "", false)?;
-    g.player_mut(p).gy.push(c);
+    crate::engine::zones::discard_cards(g, p, &[c])?; // cycling discards it: a cost
     draw(g, p, 1, false)?;
     Ok(true)
 }

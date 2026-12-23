@@ -261,6 +261,7 @@ fn korvold_sac(g: &mut Game, src: Src, p: PlayerId, what: Sacrificed) -> Res {
 fn mayhem(g: &mut Game, src: Src, _p: PlayerId, _what: Sacrificed) -> Res {
     let o = g.perm(src).owner;
     if trigger_window(g, o, Some(src), "1 damage to any target", None)? {
+        crate::glog!(g, "    Mayhem Devil: {} deals 1 damage", pname(g, o));
         best_target_any(g, o, 1)?;
     }
     Ok(())

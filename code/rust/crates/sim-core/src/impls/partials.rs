@@ -723,8 +723,7 @@ fn jaxis_copy_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
     pay(g, p, 0, "R", false)?;
     g.perm_mut(src).tapped = true;
     let x = min_by(&junk, |c| card_worth(g, p, c, false)).unwrap();
-    remove_card(&mut g.player_mut(p).hand, x);
-    g.player_mut(p).gy.push(x);
+    crate::engine::zones::discard_cards(g, p, &[x])?; // the discard is a cost
     let label = format!("copy {}", g.perm(t).name);
     if !ability_window(g, p, Some(src), &label, None, Some(t))? || !on(g, p, t) {
         return Ok(true);
