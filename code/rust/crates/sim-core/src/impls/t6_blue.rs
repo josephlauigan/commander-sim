@@ -404,6 +404,12 @@ fn drift_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     }])
 }
 
+/// How much a transmute matters to an opponent deciding whether to answer it. What it finds is hidden: a cEDH deck's
+/// search is read as fetching a piece of its combo, another deck's as an ordinary ability
+pub(super) fn transmute_imp(g: &Game, p: PlayerId) -> Option<f64> {
+    super::t6_plans::is_t6(g, p).then_some(6.0)
+}
+
 /// transmute's effect: a card with mana value mv from p's library to their hand, then shuffle
 pub(super) fn transmute_search(g: &mut Game, p: PlayerId, mv: u32) -> Res {
     let same = |g: &Game, x: CardId| g.db.get(x).cmc == mv;
@@ -434,7 +440,7 @@ fn drift_transmute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     discard_cards(g, p, &[c])?;
     // an activated ability: it goes on the stack, and the search happens as it resolves
     let mv = g.db.get(c).cmc;
-    ability_run(g, p, None, Some(c), "transmute", None, None, |g| transmute_search(g, p, mv))?;
+    ability_run(g, p, None, Some(c), "transmute", transmute_imp(g, p), None, |g| transmute_search(g, p, mv))?;
     Ok(true)
 }
 

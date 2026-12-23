@@ -473,7 +473,8 @@ fn transmute_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     pay(g, p, 1, "UU", false)?;
     crate::engine::zones::discard_cards(g, p, &[c])?; // the discard is a cost
-    ability_run_w(g, p, None, Some(c), "transmute", None, None, 0.0, |g, _is_copy| {
+    let imp = super::t6_blue::transmute_imp(g, p);
+    ability_run_w(g, p, None, Some(c), "transmute", imp, None, 0.0, |g, _is_copy| {
         if crate::human::is_human(g, p) {
             // (a person's copy, from Rings of Brighthearth / Peter Parker's Camera, searches for a card of its own)
             return super::t6_blue::transmute_search(g, p, g.db.get(c).cmc);

@@ -1111,3 +1111,25 @@ fn a_persons_x_creatures_get_their_x() {
     assert!(g.player(P).gy.contains(&c), "Chalice with six counters counters it");
     assert_eq!((g.player(P).hand.len(), g.player(P).life), (n - 1 + 2, l + 2));
 }
+
+/// a cEDH deck's transmute is a tutor worth answering: the AI's Tidebinder counters it (the card to find has Drift of
+/// Phantasms' mana value, 3)
+#[test]
+fn an_ai_tidebinder_counters_a_cedh_decks_transmute() {
+    let mut g = table(&["sisay-legends-toolbox", "kraum-tymna-blue-breach-midrange"]);
+    g.active = Some(P);
+    library(&mut g, P, &["Rhystic Study", "Rhystic Study"]);
+    lands(&mut g, P, "Island", 3, false);
+    lands(&mut g, Q, "Island", 3, false);
+    let t = hand(&mut g, Q, &["Tishana's Tidebinder"])[0];
+    let c = hand(&mut g, P, &["Drift of Phantasms"])[0];
+    let f = g.registry.get(c).unwrap().hand_options.unwrap();
+    let o = f(&mut g, c, P, Some(false)).unwrap().remove(0);
+    sim_core::ai::act::perform(&mut g, P, o.act.as_ref().unwrap()).unwrap();
+    assert!(!g.player(Q).hand.contains(&t), "a tutor is worth the Tidebinder");
+    assert!(!names_in(&g, &g.player(P).hand).contains(&"Rhystic Study".to_string()), "nothing was found");
+}
+
+fn names_in(g: &Game, cards: &[CardId]) -> Vec<String> {
+    cards.iter().map(|&c| g.db.get(c).name.to_string()).collect()
+}

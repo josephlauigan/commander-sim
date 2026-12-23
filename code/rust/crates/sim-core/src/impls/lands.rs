@@ -1115,12 +1115,17 @@ fn tolaria_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     pay(g, p, 1, "UU", false)?;
     crate::engine::zones::discard_cards(g, p, &[c])?; // the discard is a cost
-    let it = |_: &Game, x: CardId| x == t;
-    let got = crate::engine::zones::search_cards(g, p, 1, "Tolaria West: transmute", &it, &mut |_, cs| cs.to_vec())?;
-    for t in got {
-        g.player_mut(p).hand.push(t);
-        crate::glog!(g, "  {} transmutes Tolaria West for {}", g.player(p).name, name_of(g, t));
-    }
+    crate::glog!(g, "  {} transmutes Tolaria West", g.player(p).name);
+    let imp = super::t6_blue::transmute_imp(g, p);
+    crate::engine::stack::ability_run(g, p, None, Some(c), "transmute", imp, None, |g| {
+        let it = |_: &Game, x: CardId| x == t;
+        let got = crate::engine::zones::search_cards(g, p, 1, "Tolaria West: transmute", &it, &mut |_, cs| cs.to_vec())?;
+        for t in got {
+            g.player_mut(p).hand.push(t);
+            crate::glog!(g, "    {} finds {}", g.player(p).name, name_of(g, t));
+        }
+        Ok(())
+    })?;
     Ok(true)
 }
 
