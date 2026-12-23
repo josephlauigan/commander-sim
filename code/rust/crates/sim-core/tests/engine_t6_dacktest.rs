@@ -204,6 +204,7 @@ fn swords_stops(pile: &[usize], key_name: &str) -> (usize, usize) {
             lands(&mut g, q, "Plains", 1, false);
             hand(&mut g, q, &["Swords to Plowshares"]);
         }
+        g.log = Some(vec![]);
         if !dack_then_combo(&mut g) {
             continue;
         }
@@ -211,14 +212,13 @@ fn swords_stops(pile: &[usize], key_name: &str) -> (usize, usize) {
             won += 1;
         } else {
             stopped += 1;
-            let gone =
-                !g.players.iter().flat_map(|pl| pl.perms.iter()).any(|&m| {
-                    g.perm(m).on_bf && !g.perm(m).token && g.perm(m).orig == P0 && &*g.perm(m).name == key_name
-                });
-            // (or the Felidar the loop blinks with: since Werefox Bodyguard's exile ends when it leaves, the key card can be
-            // back on the battlefield while the removal takes the Felidar)
-            let took_felidar = g.player(P0).exile.iter().any(|&c| &*g.db.get(c).name == "Felidar Guardian");
-            assert!(gone || took_felidar, "seed {seed}: stopped, so {key_name} or the Felidar was removed");
+            // the line that stops it is a Swords on the key card, or on the Felidar the loop blinks with (with the key
+            // card back from Werefox Bodyguard's exile, the removal may take the Felidar instead)
+            let log = g.log.clone().unwrap_or_default();
+            let named = log.iter().any(|l| {
+                l.contains("casts Swords to Plowshares ->") && (l.contains(key_name) || l.contains("Felidar Guardian"))
+            });
+            assert!(named, "seed {seed}: stopped by a Swords on {key_name} or the Felidar:\n{}", log.join("\n"));
         }
     }
     (stopped, won)

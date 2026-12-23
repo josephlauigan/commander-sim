@@ -706,7 +706,7 @@ fn a_card_that_claims_full_has_code() {
         "Torbran, Thane of Red Fell",
         "Zada, Hedron Grinder",
     ];
-    // JD's engine-audit decision (fix-copies5): a card in no deck whose code left is marked Unmodeled; one in a deck
+    // the coordinator's decision (fix-copies5): a card in no deck whose code left is marked Unmodeled; one in a deck
     // (Culling Ritual, Speed) has code. Either way no card claims "Full" with none
     let overrides: toml::Table = toml::from_str(include_str!("../../../../data/card_overrides.toml")).unwrap();
     let status = |n: &str| overrides.get(n).and_then(|e| e.get("status")).and_then(|s| s.as_str());
