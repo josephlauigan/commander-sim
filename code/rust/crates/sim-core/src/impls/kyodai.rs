@@ -14,13 +14,11 @@
 //! - **The grant** is a resolved duration effect, remembered rather than recomputed: the targets and the controller as
 //!   the trigger resolved sit in Kyodai's data (`DataKey::Kyodai`), each target keeps the Kyodai that granted it
 //!   (`DataKey::KyodaiOn`), and `chars::has_keyword` asks `grants` for "indestructible". It holds while Kyodai is on the
-//!   battlefield, phased in, under that controller; losing his abilities does not end it (CR 611.2b), but phasing out
-//!   (cleared when he phases back in, `turn::phase_in_for`, CR 702.26) or changing hands (cleared in
-//!   `control::gain_control`) ends it for good. A blink or a recast is a new object with new data, so the old grant
-//!   ends and the new trigger makes its own. If Kyodai left before the trigger resolved, nothing happens.
-//!   Limits: a direct `.owner =` write (a few cards write it without `gain_control`) does not clear the list, so a
-//!   Kyodai taken that way and returned resumes his grants; Imprisoned in the Moon is modelled as leaving the battlefield,
-//!   so it ends them.
+//!   battlefield, phased in, under that controller; neither losing his abilities nor an Aura making a land of him ends
+//!   it (CR 611.2b). Phasing out (cleared as he phases back in, `turn::phase_in_for`, CR 702.26) or changing hands
+//!   (cleared in `engine::control`, which every change of controller goes through) ends it for good. A blink or a recast
+//!   is a new object with new data, so the old grant ends and the new trigger makes its own. If Kyodai left before the
+//!   trigger resolved, nothing happens.
 //! - **Targets**: the permanent must be on the battlefield and not phased out, not shrouded (Lightning Greaves too),
 //!   not hexproof when it is an opponent's, and not protected from white (Kyodai's colours, so from every colour
 //!   under a Leyline of the Guildpact). An opponent's ward is paid as it resolves (`ward::pay_ward`); unpaid, nothing
