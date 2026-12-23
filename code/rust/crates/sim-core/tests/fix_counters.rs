@@ -458,7 +458,19 @@ fn the_ai_destroys_a_blue_permanent_with_a_blast() {
         lands(&mut g, P0, "Mountain", 1, false);
         let s = sim_core::ai::brain::Situation::new(&g, P0);
         let opts = sim_core::ai::brain::removal_options(&g, P0, &s);
-        assert!(opts.iter().any(|o| matches!(o.act, Some(Action::Removal { card, .. }) if card == c)), "{blast}");
+        let a =
+            opts.iter().find_map(|o| o.act.clone().filter(|a| matches!(a, Action::Removal { card, .. } if *card == c)));
+        assert!(sim_core::ai::act::perform(&mut g, P0, &a.expect(blast)).unwrap(), "{blast}");
+        stack::settle_stack(&mut g).unwrap();
+        assert!(!has_perm(&g, P1, "Consecrated Sphinx"), "{blast}");
+        // nothing blue on the other side: it stays in hand
+        let mut g = table(&["tymna_esior", "seph"]);
+        g.active = Some(P0);
+        perm(&mut g, P1, "Grave Titan");
+        hand(&mut g, P0, &[blast]);
+        lands(&mut g, P0, "Mountain", 1, false);
+        let s = sim_core::ai::brain::Situation::new(&g, P0);
+        assert!(sim_core::ai::brain::removal_options(&g, P0, &s).is_empty(), "{blast}");
     }
 }
 
