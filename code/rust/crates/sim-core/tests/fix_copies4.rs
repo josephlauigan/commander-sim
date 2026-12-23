@@ -5,7 +5,7 @@ use sim_core::control::{Answer, Request};
 use sim_core::engine::life::check_state;
 use sim_core::engine::pool::Kind;
 use sim_core::engine::values::{epow, etgh};
-use sim_core::engine::{cast, stack};
+use sim_core::engine::{cast, stack, zones};
 
 use sim_core::human::script::ScriptHuman;
 use sim_core::ids::{CardId, PermId, PlayerId};
@@ -340,4 +340,19 @@ fn a_persons_dismissal_pays_ward() {
     person_with(&mut g, P0, &[]);
     cast_at(&mut g, P0, "Galadriel's Dismissal", t);
     assert!(!g.perm(t).phased, "no mana for ward {{2}}");
+}
+
+// ================================================================== small items
+/// 303.4f: the copy enchants something, wanted or not; it does not stay on the battlefield enchanting nothing
+#[test]
+fn an_ais_copy_of_animate_dead_takes_the_only_creature_card_there_is() {
+    let mut g = game();
+    let a = perm(&mut g, P1, "Animate Dead");
+    let elf = take(&mut g, P1, "Llanowar Elves");
+    g.player_mut(P1).gy.push(elf);
+    let m = zones::token_copy_of(&mut g, P0, a, &[]).unwrap()[0];
+    stack::settle_stack(&mut g).unwrap();
+    let t = g.perm(m).attached.expect("attached to the creature");
+    assert!(g.perm(m).on_bf && g.perm(t).on_bf);
+    assert_eq!(g.perm(t).phys.or(g.perm(t).cd), Some(elf));
 }

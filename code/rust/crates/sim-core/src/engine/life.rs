@@ -396,14 +396,6 @@ fn sba_toughness(g: &mut Game) -> Res {
     Ok(())
 }
 
-/// 704.5j, the legend rule: a player who controls two or more legendary permanents with the same name chooses one and
-/// puts the rest into their owners' graveyards (not destruction: indestructible does not help; `die(.., "sba")`).
-/// Legendary-ness reads `mine::is_legendary` (copy exceptions: a Helm of the Host token is not legendary). The AI
-/// keeps the better one: untapped, equipped, with counters, the real card over a token copy, then the older one
-/// (not `pval`: a token copy of a card has no card to value). A token copy marked to be sacrificed at the next end step
-/// (The Fire Crystal's, `DataKey::CopySac`) never beats the card: the AI keeps the one that stays; nor does a Cursed Mirror
-/// that is a copy (`exc.revert_to`: it is the Mirror again next turn, and the card it copies would be lost with it).
-/// Cheap: a player with fewer than two permanents is skipped, and names are compared only among legendary ones.
 /// 704.5m: an Aura whose land is gone goes to the graveyard (a land leaves play without `zones::leave`)
 fn sba_land_auras(g: &mut Game) -> Res {
     if g.auras.is_empty() {
@@ -428,6 +420,14 @@ fn sba_land_auras(g: &mut Game) -> Res {
     Ok(())
 }
 
+/// 704.5j, the legend rule: a player who controls two or more legendary permanents with the same name chooses one and
+/// puts the rest into their owners' graveyards (not destruction: indestructible does not help; `die(.., "sba")`).
+/// Legendary-ness reads `mine::is_legendary` (copy exceptions: a Helm of the Host token is not legendary). The AI
+/// keeps the better one: untapped, equipped, with counters, the real card over a token copy, then the older one
+/// (not `pval`: a token copy of a card has no card to value). A token copy marked to be sacrificed at the next end step
+/// (The Fire Crystal's, `DataKey::CopySac`) never beats the card: the AI keeps the one that stays; nor does a Cursed Mirror
+/// that is a copy (`exc.revert_to`: it is the Mirror again next turn, and the card it copies would be lost with it).
+/// Cheap: a player with fewer than two permanents is skipped, and names are compared only among legendary ones.
 fn sba_legend(g: &mut Game) -> Res {
     for i in 0..g.players.len() {
         if g.players[i].flag_turn.get("hall_no_legend") == Some(&g.turn_stamp()) {

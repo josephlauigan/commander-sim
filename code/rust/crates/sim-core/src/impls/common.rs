@@ -485,7 +485,12 @@ fn copied_reanimator(g: &mut Game, p: PlayerId, m: PermId) -> Res {
             let prompt = format!("{name}: return which creature card?");
             crate::human::choices::choose(g, p, "target", &prompt, &labels, None, None)?.map(|k| cands[k])
         } else {
-            crate::ai::decks::rean_targets(g, p, "animate").first().map(|&(_, c, q)| (c, q))
+            // none worth wanting: a legal card must still be chosen (303.4f), the best there is
+            crate::ai::decks::rean_targets(g, p, "animate").first().map(|&(_, c, q)| (c, q)).or_else(|| {
+                crate::human::choices::rean_candidates(g, p, "animate")
+                    .into_iter()
+                    .max_by(|a, b| crate::ai::seph_bval(g, p, a.0).total_cmp(&crate::ai::seph_bval(g, p, b.0)))
+            })
         };
         let Some((c, q)) = pick else { continue };
         let Some(i) = g.player(q).gy.iter().position(|&x| x == c) else { continue };
