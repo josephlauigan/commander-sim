@@ -426,6 +426,12 @@ colour is fixing (C16 reversed for lands only); a two-colour bounce land is fixi
 Vigor are tokens, and Doubling Season and Primal Vigor are also counters; untappers are not ramp (a tap/untap role is for
 the taxonomy step).
 
+Hand patches (2026-12-22): 33 `[[patch]]` entries in `roles_overrides.toml` cover audit cards no rule class reaches. JD
+approved three by name: Urborg, Tomb of Yawgmoth is `fixing`, a written exception to "a source of ONE colour is not
+fixing" (every other land keeps its own colours and gains black; it does not extend to other one-colour sources);
+Arzakon is `removal` and `ramp`; Steel Hellkite is `wipe` and `removal`. The exception is kept here and in the card's
+note, not in `roles.toml`, whose definitions are part of the LLM prompt (a change would discard the LLM cache).
+
 Measured on the 2026-12-11 catalog: `roles_gold.toml` stays 249/0/0; the regression set's old entries are unchanged and
 its new entries went from 188 differences to 35 (the rest are cards no class reaches, hand-patch candidates);
 `roles --rules` is byte-deterministic. A blind labeller who never saw the rules labelled a seeded sample of changed
