@@ -6,6 +6,7 @@ const USAGE: &str = "usage:
                                                 nothing) a card that runs through two paths, see audit --paths
   cardgen audit [--deck KEY | --cards FILE | --mine | --md FILE | --hooks [--all]]
   cardgen audit --paths [--deck KEY] [--md FILE]
+  cardgen audit --unread [--mine] [--deck KEY] [--json]  # offline Oracle coverage candidates; no status changes
                                                 how faithfully the cards are modeled; what is left to port;
                                                 --paths: each card's paths into the sim and its doubles
   cardgen validate                              check every pool deck and each of your decks, under its own format
@@ -164,6 +165,8 @@ fn audit(project: &Project, args: &mut Vec<String>) -> Result<(), String> {
     let mut inp = cardgen::export::Inputs::load(project)?;
     let md = opt(args, "--md")?;
     let paths = flag(args, "--paths");
+    let unread = flag(args, "--unread");
+    let json = flag(args, "--json");
     if let Some(f) = &md {
         // before anything else: a refused path writes nothing
         if paths { a::check_md_target_for(f, cardgen::paths::MD_HEADER)? } else { a::check_md_target(f)? }
@@ -172,6 +175,31 @@ fn audit(project: &Project, args: &mut Vec<String>) -> Result<(), String> {
     let cards_file = opt(args, "--cards")?;
     let fetch = flag(args, "--fetch");
     let mine = flag(args, "--mine");
+    if unread
+        && (fetch
+            || paths
+            || md.is_some()
+            || cards_file.is_some()
+            || args.iter().any(|s| s == "--hooks" || s == "--all"))
+    {
+        return Err("--unread supports only --mine, --deck and --json; it is strictly offline".into());
+    }
+    if json && !unread {
+        return Err("audit --json requires --unread".into());
+    }
+    if unread {
+        if !args.is_empty() {
+            return Err(format!("audit --unread: unknown arguments: {}", args.join(" ")));
+        }
+        let built = inp.build();
+        let cards = cardgen::unread::collect(&inp, &built.cards, mine, deck.as_deref())?;
+        if json {
+            println!("{}", serde_json::to_string_pretty(&cards).map_err(|e| e.to_string())?);
+        } else {
+            print!("{}", cardgen::unread::report(&cards));
+        }
+        return Ok(());
+    }
     if let (Some(f), true) = (&cards_file, fetch) {
         let text = std::fs::read_to_string(f).map_err(|e| format!("{f}: {e}"))?;
         let names: Vec<String> =

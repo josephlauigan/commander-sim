@@ -46,6 +46,61 @@ thread_local! {
     /// the full line being parsed (some clauses need context from neighbours); like Python's module global it
     /// keeps its value between cards
     static CTX_LINE: RefCell<String> = const { RefCell::new(String::new()) };
+    // Opt-in diagnostics: never enter the ability data or change the compiler's verdict.
+    static UNREAD: RefCell<Option<Vec<Unread>>> = const { RefCell::new(None) };
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Unread {
+    pub reader: &'static str,
+    pub text: String,
+}
+
+fn unread(reader: &'static str, text: &str) {
+    UNREAD.with(|u| {
+        if let Some(v) = u.borrow_mut().as_mut() {
+            let text = text.trim().trim_matches('.').trim();
+            if !text.is_empty() {
+                v.push(Unread { reader, text: text.into() });
+            }
+        }
+    });
+}
+
+fn tracing() -> bool {
+    UNREAD.with(|u| u.borrow().is_some())
+}
+
+/// Keep the rejected portion of a phrase; only patterns actually represented by its reader belong in `used`.
+fn remainder(reader: &'static str, text: &str, used: &[&str]) {
+    if !tracing() {
+        return;
+    }
+    let mut left = text.to_lowercase();
+    for pat in used {
+        left = sub(pat, " ", &left);
+    }
+    let left = left.split_whitespace().collect::<Vec<_>>().join(" ");
+    if left.chars().any(|c| c.is_alphanumeric()) {
+        unread(reader, &format!("{text} [unread: {left}]"));
+    }
+}
+
+/// Compile with diagnostics without altering compiled abilities, status inputs or generated JSON. Restore the
+/// context too: a previous card must not supply this card's search destination or trigger subject.
+pub fn compile_card_unread(name: &str, oracle: &str, types: &str, loyalty: Option<&str>) -> (Fx, Vec<Unread>) {
+    let previous = UNREAD.with(|u| u.replace(Some(vec![])));
+    let context = ctx_line();
+    set_ctx("");
+    let (abilities, bad) = compile_card(name, oracle, types, loyalty);
+    for b in bad {
+        unread("clause", &b);
+    }
+    let mut unused = UNREAD.with(|u| u.replace(previous)).unwrap();
+    set_ctx(&context);
+    unused.sort();
+    unused.dedup();
+    (abilities, unused)
 }
 
 fn set_ctx(l: &str) {
@@ -74,7 +129,10 @@ pub fn n_(s: &str) -> J {
         "nine" => J::Int(9),
         "ten" => J::Int(10),
         "x" | "that many" => J::Str("X".into()),
-        _ => J::Int(1),
+        _ => {
+            unread("amount", &s);
+            J::Int(1)
+        }
     }
 }
 
@@ -111,10 +169,17 @@ pub fn mana_str(s: &str) -> String {
         if py::isdigit(&sym) {
             gen_ += int(&sym);
         } else if matches!(sym.as_str(), "X" | "T" | "Q" | "E") {
+            if sym == "Q" {
+                unread("cost", &format!("{{{sym}}}: untap cost dropped"));
+            }
             continue;
         } else if sym == "C" {
+            unread("cost", "{C}: compiled as generic mana");
             gen_ += 1;
         } else {
+            if sym.contains('/') {
+                unread("cost", &format!("{{{sym}}}: compiled as its first colour"));
+            }
             let c = py::first(&sym, "/");
             if !c.is_empty() && "WUBRG".contains(c) {
                 pips.push_str(c);
@@ -146,6 +211,60 @@ const TYPE_WORDS: [(&str, &str); 17] = [
 ];
 
 pub fn filt(phrase: &str) -> Obj {
+    let f = filt_inner(phrase);
+    filter_remainder(phrase, &f, false);
+    f
+}
+
+fn filter_remainder(phrase: &str, f: &Obj, card: bool) {
+    if !tracing() {
+        return;
+    }
+    let mut patterns: Vec<String> = vec![];
+    // Exactly the branch filt_inner chose, rather than erasing every type word present.
+    if let Some((w, _)) = TYPE_WORDS.iter().find(|(_, t)| f.get("type").and_then(J::as_str) == Some(*t)) {
+        patterns.push(format!("{}s?", fancy_regex::escape(w)));
+    } else if f.get("type").and_then(J::as_str) == Some("instant_or_sorcery") {
+        patterns.push(r"\b(?:instant or sorcery|instant|sorcery)\b".into());
+    }
+    for (key, pat) in [
+        (
+            "controller",
+            r"\b(?:you don't control|an opponent controls|your opponents control|opponents control|you control|you own|your)\b",
+        ),
+        ("other", r"\b(?:another|other)\b"),
+        ("max_mv", r"\b(?:with )?mana value \d+ or less\b"),
+        ("min_mv", r"\b(?:with )?mana value \d+ or greater\b"),
+        ("max_pow", r"\b(?:with )?power \d+ or less\b"),
+        ("min_pow", r"\b(?:with )?power \d+ or greater\b"),
+        ("nontoken", r"\bnontoken\b"),
+        ("nonlegendary", r"\bnonlegendary\b"),
+        ("legendary", r"\blegendary\b"),
+        ("tapped", r"\btapped\b"),
+        ("kw", r"\bwith flying\b"),
+    ] {
+        if f.contains(key) {
+            patterns.push(pat.into());
+        }
+    }
+    if let Some(t) = f.get("subtype").and_then(J::as_str) {
+        patterns.push(format!(r"\b{}s?\b", fancy_regex::escape(t)));
+    }
+    patterns.push(r"\b(?:up to one|target|all|each|a|an|one|cards?|spells?)\b".into());
+    if phrase.contains("you own") {
+        unread("filter", &format!("{phrase} [ownership compiled as control]"));
+    }
+    if f.get("type").and_then(J::as_str) == Some("instant_or_sorcery") && !phrase.contains("instant or sorcery") {
+        unread("filter", &format!("{phrase} [single spell type compiled as instant or sorcery]"));
+    }
+    remainder(
+        if card { "card filter" } else { "filter" },
+        phrase,
+        &patterns.iter().map(String::as_str).collect::<Vec<_>>(),
+    );
+}
+
+fn filt_inner(phrase: &str) -> Obj {
     let p = phrase.to_lowercase();
     let mut f = Obj::new();
     for (w, t) in TYPE_WORDS {
@@ -208,7 +327,7 @@ pub fn filt(phrase: &str) -> Obj {
 /// `filt` for the cards of a graveyard ("another target Elf card": Morcant's Loyalist), where a creature type names
 /// the cards wanted
 fn card_filt(phrase: &str) -> Obj {
-    let mut f = filt(phrase);
+    let mut f = filt_inner(phrase);
     if !f.contains("subtype")
         && let Some(m) = search(
             r"\b(elf|goblin|zombie|human|ninja|soldier|warrior|knight|vampire|spirit|faerie|sliver|merfolk|angel|demon|dinosaur)\b",
@@ -217,6 +336,7 @@ fn card_filt(phrase: &str) -> Obj {
     {
         f.set("subtype", m.gs(1));
     }
+    filter_remainder(phrase, &f, true);
     f
 }
 
@@ -248,14 +368,47 @@ pub fn who(phrase: &str) -> &'static str {
         ("you", "you"),
     ] {
         if p.starts_with(k) {
+            unread("player selector", p[k.len()..].trim());
             return v;
         }
     }
+    unread("player selector", &p);
     "you"
 }
 
 // ------------------------------------------------------------------ effect clauses
 pub fn num_expr(s: &str) -> J {
+    let n = num_expr_inner(s);
+    if tracing() {
+        // Broad contains() branches must not silently swallow qualifiers around the count they recognized.
+        let pattern = match n.as_str() {
+            Some("creatures_died_this_turn") => r"^(?:the number of )?creatures? (?:that )?died this turn$",
+            Some("destroyed_this_way") => {
+                r"^(?:the number of )?(?:creatures?|permanents?|artifacts?) destroyed this way$"
+            }
+            Some("gy_instants_sorceries") => r"^(?:the number of )?instant and sorcery cards in your graveyard$",
+            Some("colors_among_permanents") => r"^(?:the number of )?colors among permanents you control$",
+            Some("sacrificed_mv") => {
+                r"^(?:the )?(?:sacrificed (?:creature|artifact|permanent)'s mana value|mana value of the sacrificed (?:creature|artifact|permanent))$"
+            }
+            Some("creatures_you_control") => r"^(?:the number of )?creatures you control$",
+            Some("cards_in_hand") => r"^(?:the number of )?cards in your hand$",
+            Some("devotion_B") => r"^(?:your )?devotion to black$",
+            Some("opponents") => r"^(?:the number of )?(?:your )?opponents$",
+            Some("target_power") => r"^its power$",
+            Some("target_toughness") => r"^its toughness$",
+            Some("target_mv") => r"^its mana value$",
+            Some("X") if !matches!(s.trim().to_lowercase().as_str(), "x" | "that many") => "",
+            _ => return n,
+        };
+        if pattern.is_empty() || !is(pattern, &s.to_lowercase()) {
+            unread("amount", s);
+        }
+    }
+    n
+}
+
+fn num_expr_inner(s: &str) -> J {
     let s = s.trim().to_lowercase();
     if is_numw(&s) || py::isdigit(&s) {
         return n_(&s);
@@ -1064,6 +1217,9 @@ const SUBJ: &str = r"^(each other player|target opponent|each opponent|target pl
 pub fn parse_effects(text: &str) -> (Fx, Vec<String>) {
     let mut effs: Fx = vec![];
     let mut bad: Vec<String> = vec![];
+    if let Some(m) = search(r" at the beginning of the next turn's upkeep", text) {
+        unread("duration", m.all());
+    }
     let mut text = sub(r" at the beginning of the next turn's upkeep", "", text);
     // --- Tiers 4/5 (miirym): "until end of turn, you don't lose this mana as steps and phases end" (Savage Ventmaw):
     // the engine keeps its mana all turn (sim-core dsl add_mana: `Pool::add_kept`)
@@ -1118,6 +1274,7 @@ pub fn parse_effects(text: &str) -> (Fx, Vec<String>) {
             if let Some(m) = matches_rule(rx, &cl) {
                 let r = f(&m);
                 if r.as_ref().is_some_and(|v| !v.is_empty()) {
+                    effect_unread(&cl, r.as_ref().unwrap());
                     got = r;
                     break;
                 }
@@ -1159,11 +1316,14 @@ pub fn parse_effects(text: &str) -> (Fx, Vec<String>) {
                 }
                 if per_opp && e.get("do") == Some(&J::Str("token".into())) {
                     e.set("n", "opponents");
+                } else if per_opp {
+                    unread("repeat amount", "for each opponent");
                 }
                 if e.get("do") == Some(&J::Str("noop".into())) {
                     continue;
                 }
                 if dep == Dep::IfYouDo {
+                    unread("AI dependency", &format!("{pre}{cl} [if_you_do runs only for a person]"));
                     // nested in the "you may" effect it depends on (invisible to everything that reads the flat list:
                     // the AI never sees it); with no such effect the clause stays unparsed, as before
                     let head = effs.iter_mut().rev().find(|h| h.get("optional") == Some(&J::Bool(true)));
@@ -1183,11 +1343,97 @@ pub fn parse_effects(text: &str) -> (Fx, Vec<String>) {
                 }
             }
         } else if rmatch(r"^(it|they) (?:can't be regenerated|gains? haste until end of turn)$", &cl).is_some() {
+            unread("discarded effect", &cl);
         } else {
             bad.push(format!("{pre}{cl}"));
         }
     }
     (effs, bad)
+}
+
+/// Restrictions swallowed by permissive effect patterns, plus effects emitted as placeholders. These diagnostics
+/// describe the compiler, not any handwritten implementation that may replace it.
+fn effect_unread(cl: &str, effects: &[Obj]) {
+    if !tracing() {
+        return;
+    }
+    let has = |key: &str| effects.iter().any(|e| e.contains(key));
+    for pat in [
+        r"(?:it|they) can't be regenerated",
+        r"\bthat targets [^.]*",
+        r"\bwith the (?:least|greatest) power[^.]*",
+        r"\bwith (?:a|two|three) (?:additional )?\+1/\+1 counters? on it",
+        r"\band gain all creature types",
+        r"\bnamed [^.]*",
+    ] {
+        if let Some(m) = search(pat, cl) {
+            unread("effect restriction", m.all());
+        }
+    }
+    if cl.contains(" unless ") && !has("unless") {
+        unread("condition", cl.split_once(" unless ").unwrap().1);
+    }
+    if cl.starts_with("exile the top ") {
+        unread("zone", &format!("{cl} [compiled as draw]"));
+    }
+    if cl.contains("target player or planeswalker") || cl.contains("any other target") {
+        unread("damage selector", cl);
+    }
+    if cl.starts_with("return up to two target") {
+        unread("return amount", "up to two target cards (compiled as one)");
+    }
+    if effects.iter().any(|e| e.get("do").and_then(J::as_str) == Some("noop"))
+        && !is(r"^(?:then )?shuffle(?: and put that card on top)?$|^reveal (?:it|them)$", cl)
+    {
+        unread("no-op", cl);
+    }
+    if let Some(m) = search(r"(?:gain|gains|have|has) ([a-z, ]+?) until end of turn$", cl) {
+        keyword_remainder(m.gs(1));
+    }
+    if cl.starts_with("create ") && cl.contains("creature token") {
+        if let Some(m) = search(r" with ([a-z, ]+?)(?: that| named|$)", cl) {
+            keyword_remainder(m.gs(1));
+        }
+        for word in ["artifact", "enchantment", "legendary", "snow"] {
+            if cl.split_whitespace().any(|w| w == word) {
+                unread("token type", word);
+            }
+        }
+    }
+    if cl.starts_with("search your library") {
+        if let Some(m) = search(r"cards? with [^,]*", cl) {
+            unread("search filter", m.all());
+        }
+        if let Some(m) = search(r"(?:up to three|up to x|one of them|one)\b", cl)
+            && m.all() != "one"
+        {
+            unread("search amount", m.all());
+        }
+        // The wildcard tail is not a parser. Preserve it except for the exact housekeeping it performs.
+        if let Some(m) = search(r"cards?(?: with [^,]*)?(.*)$", cl) {
+            remainder(
+                "search continuation",
+                m.gs(1),
+                &[
+                    r"(?:,| and)?\s*reveal (?:it|them|those cards)",
+                    r"(?:,| and)?\s*put (?:it|that card|them|those cards|one of them|one) (?:into your hand|onto the battlefield(?: tapped)?|into your graveyard|on top of your library)",
+                    r"(?:,| and| then)?\s*shuffle(?: your library)?",
+                    r"[.,]",
+                ],
+            );
+        }
+    }
+    if is(r"^(?:return|put) .*graveyard.*battlefield", cl) {
+        if cl.contains("tapped") && !has("tapped") {
+            unread("duration / entry", "tapped");
+        }
+    }
+    if is(r"^put .*land card from your hand.*battlefield tapped$", cl) {
+        unread("entry", "tapped");
+    }
+    if cl.contains(" discards ") && cl.contains(" hand") && cl.contains(" draws ") && !cl.contains("seven cards") {
+        unread("wheel amount", cl);
+    }
 }
 
 // ------------------------------------------------------------------ triggers, costs, statics
@@ -1344,9 +1590,22 @@ static TRIGGERS: &[(&str, TrigFn)] = &[
 pub fn parse_trigger(clause: &str) -> Option<Fx> {
     static T: LazyLock<Vec<(&'static Regex, TrigFn)>> =
         LazyLock::new(|| TRIGGERS.iter().map(|(p, f)| (anchored(p), *f)).collect());
+    if let Some(m) = search(r", if [^,]*$", clause.trim()) {
+        unread("trigger condition", m.all());
+    }
     let c = sub(r", if [^,]*$", "", clause.trim());
     for (rx, f) in T.iter() {
         if let Some(m) = matches_rule(rx, &c) {
+            for pat in [r"\bnontoken\b", r"\byour first\b", r"\byour second card each turn\b"] {
+                if let Some(m) = search(pat, &c) {
+                    unread("trigger restriction", m.all());
+                }
+            }
+            if c == "~ becomes tapped"
+                || is(r"^the beginning of (?:combat on your turn|your precombat main phase|your draw step)$", &c)
+            {
+                unread("trigger timing", &c);
+            }
             return Some(f(&m, &c));
         }
     }
@@ -1369,11 +1628,13 @@ pub fn parse_cost(s: &str) -> Option<Obj> {
                 cost.set("x", xs as i64); // an {X} activation cost (Treasure Vault's {X}{X})
             }
             if x.contains("{e}") {
+                unread("unpayable cost", x);
                 cost.set("energy", true);
             }
         } else if x == "{t}" {
             cost.set("tap", true);
         } else if x.starts_with("sacrifice ~") || x.starts_with("sacrifice this") {
+            remainder("cost", x, &[r"^sacrifice (?:~|this (?:creature|artifact|enchantment|land|permanent))$"]);
             cost.set("sac", "self");
         } else if rmatch(r"^sacrifice (two|three|four|five|x|\d+) ", x).is_some() {
             // --- Tiers 1/2 (tatyova-teysa): a cost of several permanents (Teysa, Orzhov Scion's "sacrifice three
@@ -1381,11 +1642,22 @@ pub fn parse_cost(s: &str) -> Option<Obj> {
             return None;
         } else if x.starts_with("sacrifice") {
             let f = filt(x);
+            remainder(
+                "sacrifice cost",
+                x,
+                &[r"^sacrifice (?:a|an|one) (?:artifact|creature|enchantment|land|permanent)$"],
+            );
             cost.set("sac", f.get("type").cloned().unwrap_or("permanent".into()));
         } else if x.starts_with("pay") && x.contains("life") {
+            remainder("life cost", x, &[r"^pay (?:one|two|three|four|five|six|seven|eight|nine|ten|\d+) life$"]);
             let m = search(r"pay (\w+) life", x)?; // variable life cost (War Room): leave the line unmodeled
             cost.set("life", n_(m.gs(1)));
         } else if x.starts_with("discard") {
+            remainder(
+                "discard cost",
+                x,
+                &[r"^discard (?:a|an|one|two|three|\d+) (?:(?:land|creature|artifact|enchantment) )?cards?$"],
+            );
             cost.set("discard", n_(x.split_whitespace().nth(1)?));
             // --- Tiers 1/2 (windgrace): "discard a land card" / "discard a creature card" (Soul of Windgrace, Fauna
             // Shaman): only a card of that type pays
@@ -1393,10 +1665,13 @@ pub fn parse_cost(s: &str) -> Option<Obj> {
                 cost.set("discard_type", m.gs(1));
             }
         } else if x.starts_with("exile ~ from your graveyard") || x.starts_with("remove") {
+            unread("unpayable cost", x);
             cost.set("other", x);
         } else if x.starts_with("tap an untapped") || x.starts_with("tap ") {
+            unread("unpayable cost", x);
             cost.set("tap_other", x);
         } else {
+            unread("cost", x);
             return None;
         }
     }
@@ -1405,9 +1680,19 @@ pub fn parse_cost(s: &str) -> Option<Obj> {
 
 fn kw_statics(text: Option<&str>, mut mk: impl FnMut(&str) -> Obj) -> Fx {
     match text {
-        Some(t) => KW.iter().filter(|k| t.contains(*k)).map(|k| mk(k)).collect(),
+        Some(t) => {
+            keyword_remainder(t);
+            KW.iter().filter(|k| t.contains(*k)).map(|k| mk(k)).collect()
+        }
         None => vec![],
     }
+}
+
+fn keyword_remainder(t: &str) {
+    let mut used: Vec<&str> = KW.to_vec();
+    used.sort_by_key(|k| std::cmp::Reverse(k.len()));
+    used.push(r"\band\b");
+    remainder("keywords", t, &used);
 }
 
 type StaticFn = fn(&M) -> Option<Fx>;
@@ -1731,6 +2016,11 @@ pub fn compile_card(name: &str, oracle: &str, types: &str, _loyalty: Option<&str
         // --- Tiers 1/2 (lathril): "vigilance; menace" (Abomination of Llanowar) is a keyword line too
         let words: Vec<&str> = l.split([',', ';']).map(|w| w.trim()).collect();
         if words.iter().all(|w| KW.contains(w) || rmatch(KW_LINE, w).is_some()) {
+            for w in &words {
+                if !KW.contains(w) {
+                    unread("keyword delegation", w);
+                }
+            }
             // toxic N: the amount is kept (combat gives that many poison counters); the keyword alone says no number
             for w in &words {
                 if let Some(m) = rmatch(r"^toxic (\d+)", w) {
@@ -1740,11 +2030,13 @@ pub fn compile_card(name: &str, oracle: &str, types: &str, _loyalty: Option<&str
             continue;
         }
         if rmatch(r"^\{t\}(?:, [^:]*)?: add ", l).is_some() || rmatch(r"^~ deals 1 damage to you$", l).is_some() {
+            unread("mana delegation", l);
             continue; // mana abilities -> mana system
         }
         if types.contains('L')
             && rmatch(r"^(\{[^}]+\}, )?\{t\}, sacrifice ~: search your library for a basic land", l).is_some()
         {
+            unread("fetch delegation", l);
             continue; // fetch lands -> land tags
         }
         if rmatch(r"^~ can't be countered$", l).is_some() {
@@ -1760,16 +2052,19 @@ pub fn compile_card(name: &str, oracle: &str, types: &str, _loyalty: Option<&str
             continue;
         }
         if rmatch(r"^(~ enters prepared|as ~ enters, choose)", l).is_some() {
+            unread("note", l);
             abil.push(obj! {"type" => "static", "static" => "note", "text" => l});
             continue;
         }
         if l.starts_with("as an additional cost to cast") {
+            unread("additional cost", l);
             abil.push(obj! {"type" => "additional_cost", "text" => l});
             continue;
         }
         if rmatch(r"^~ costs \{\d+\} less to cast for each", l).is_some()
             || rmatch(r"^~ enters (tapped|with)", l).is_some()
         {
+            unread("note", l);
             abil.push(obj! {"type" => "static", "static" => "note", "text" => l});
             continue;
         }
@@ -1778,6 +2073,13 @@ pub fn compile_card(name: &str, oracle: &str, types: &str, _loyalty: Option<&str
             r"^choose (one|two|three|one or both|one or more|any number)(?: that hasn't been chosen)?(?:\. you may choose the same mode more than once)?\.? ?—?$",
             l,
         ) {
+            if m.gs(1).contains("or")
+                || m.gs(1) == "any number"
+                || l.contains("hasn't been chosen")
+                || l.contains("more than once")
+            {
+                unread("modal choice", l);
+            }
             let modes = modes_of(&lines, &mut i, Some(&mut bad));
             let k = match m.gs(1) {
                 "one" => 1,
@@ -1809,7 +2111,11 @@ pub fn compile_card(name: &str, oracle: &str, types: &str, _loyalty: Option<&str
         if let Some(m) = &tm {
             if rmatch(r"^choose (one|two) —$", m.gs(3)).is_some() {
                 let trig = parse_trigger(m.gs(2));
-                let modes = modes_of(&lines, &mut i, None);
+                let mut modal_bad = vec![];
+                let modes = modes_of(&lines, &mut i, Some(&mut modal_bad));
+                for b in modal_bad {
+                    unread("triggered mode", &b);
+                }
                 match trig {
                     Some(trig) if !modes.is_empty() => {
                         for t in trig {
@@ -1856,6 +2162,13 @@ pub fn compile_card(name: &str, oracle: &str, types: &str, _loyalty: Option<&str
             let g1 = m.gs(1);
             if g1.contains('{') || g1.contains("sacrifice") || g1.contains("pay") || g1.contains("discard") {
                 let cost = parse_cost(g1);
+                if let Some(m) = search(r"\.? ?activate (only|this ability only)[^.]*", m.gs(2)) {
+                    remainder(
+                        "activation condition",
+                        m.all(),
+                        &[r"\.? ?activate (?:only|this ability only) ", r"\bas a sorcery\b", r"\bonce each turn\b"],
+                    );
+                }
                 let body = sub(r"\.? ?activate (only|this ability only)[^.]*", "", m.gs(2));
                 // --- Tiers 1/2 (windgrace): "Tap ~. It gains indestructible until end of turn" (Seasoned Hallowblade):
                 // "it" is this permanent, not every creature you control
@@ -1871,6 +2184,7 @@ pub fn compile_card(name: &str, oracle: &str, types: &str, _loyalty: Option<&str
                         && e.iter().all(|x| x.get("do") == Some(&J::Str("add_mana".into())))
                         && c.keys().all(|k| k == "tap" || k == "mana")
                     {
+                        unread("mana delegation", l);
                         continue; // mana abilities are handled by the mana system
                     }
                 }
@@ -1943,9 +2257,11 @@ pub fn compile_card(name: &str, oracle: &str, types: &str, _loyalty: Option<&str
             continue;
         }
         if is(r"\benters tapped\b|\{t\}: add|pay 2 life", l) {
+            unread("land delegation", l);
             continue;
         }
         if types.contains('L') {
+            unread("land delegation", l);
             continue; // other land text: utility abilities not modeled
         }
         bad.push(raw);
