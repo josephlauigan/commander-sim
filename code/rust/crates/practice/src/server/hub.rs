@@ -17,6 +17,8 @@ use std::time::{Duration, Instant};
 pub const AUTOSAVE: &str = "autosave.json";
 /// an Undo or Try it the other person hasn't answered: a new one may replace it
 const PROPOSAL_WAIT: Duration = Duration::from_secs(60);
+/// a game (or a waiting game) that was still being made when Quit came
+const ENDED: &str = "The game was ended before it started.";
 
 pub struct Lobby {
     pub opts: Value,
@@ -60,6 +62,8 @@ pub struct State {
     next_proposal: u64,
     next_id: u64,
     game_no: u64,
+    /// how many times Quit (or the shutdown) has ended things: a game asked for before the last one does not start
+    quits: u64,
 }
 
 pub struct Hub {
@@ -157,16 +161,39 @@ impl Hub {
         sess: Option<Arc<dyn SessionApi>>,
         tokens: HashMap<String, String>,
     ) -> Result<Arc<dyn SessionApi>, String> {
-        self.quit();
+        let since = self.quits();
+        self.new_game_since(opts, sess, tokens, since)
+    }
+
+    fn quits(&self) -> u64 {
+        self.lock().quits
+    }
+
+    /// `new_game` asked for when Quit had come `since` times: another Quit since then, while the game was being made,
+    /// means it does not start
+    fn new_game_since(
+        self: &Arc<Self>,
+        opts: &Value,
+        sess: Option<Arc<dyn SessionApi>>,
+        tokens: HashMap<String, String>,
+        since: u64,
+    ) -> Result<Arc<dyn SessionApi>, String> {
+        self.end();
         let sess = match sess {
             Some(s) => s,
             None => self.factory.new_session(opts)?,
         };
-        let no;
+        let (no, replaced);
         {
             let mut st = self.lock();
+            if st.quits != since || self.stopped.load(Ordering::SeqCst) {
+                drop(st);
+                sess.close(Duration::from_secs(30));
+                return Err(ENDED.into());
+            }
             st.game_no += 1;
-            st.session = Some(sess.clone());
+            // another request's game may have come in while this one was being made: it is ended below
+            replaced = st.session.replace(sess.clone()).filter(|old| !Arc::ptr_eq(old, &sess));
             st.events.clear();
             st.pending.clear();
             st.views.clear();
@@ -180,6 +207,9 @@ impl Hub {
             st.tokens = tokens;
             st.proposal = None;
             no = st.game_no;
+        }
+        if let Some(old) = replaced {
+            old.close(Duration::from_secs(30));
         }
         let (h, s) = (self.clone(), sess.clone());
         std::thread::Builder::new()
@@ -218,10 +248,14 @@ impl Hub {
         }
         // `printed`: each deck's own printings (deck key -> card name -> files of each copy); `images` by name
         self.feed(no, &sess, json!({"kind": "images", "images": found, "printed": printed}));
-        if self.lock().game_no != no || self.stopped.load(Ordering::SeqCst) {
+        // the start is made under the lock: a Quit or a newer game comes before this check, and the game does not
+        // start, or after the start, and closes it
+        let st = self.lock();
+        if st.game_no != no || st.session.is_none() || self.stopped.load(Ordering::SeqCst) {
             return; // replaced or quit while loading
         }
         sess.start();
+        drop(st);
     }
 
     /// an event of the hub's own into the history of game `no`
@@ -232,7 +266,14 @@ impl Hub {
         }
     }
 
+    /// Quit: the running game and the waiting one end, and so does one still being made
     pub fn quit(&self) {
+        self.lock().quits += 1;
+        self.end();
+    }
+
+    /// end the running game and the waiting one, for what takes their place
+    fn end(&self) {
         let sess = {
             let mut st = self.lock();
             let s = st.session.take();
@@ -250,6 +291,17 @@ impl Hub {
     // ------------------------------------------------------------------ two players
     /// a two-player game waiting for the second person; returns the join code
     pub fn open_lobby(&self, opts: &Value, host: &str, sess: Option<Arc<dyn SessionApi>>) -> Result<String, String> {
+        let since = self.quits();
+        self.open_lobby_since(opts, host, sess, since)
+    }
+
+    fn open_lobby_since(
+        &self,
+        opts: &Value,
+        host: &str,
+        sess: Option<Arc<dyn SessionApi>>,
+        since: u64,
+    ) -> Result<String, String> {
         if sess.is_none() {
             // the settings are checked now, not when the second person arrives. A second deck stands in for the friend's:
             // the first of the other decks that passes (a format may refuse some), else the first one's refusal
@@ -275,10 +327,13 @@ impl Hub {
                 return Err(first_err.unwrap_or_default());
             }
         }
-        self.quit();
+        self.end();
         let code = format!("{:06}", u32::from_le_bytes(random_bytes(4).try_into().unwrap_or([0; 4])) % 1_000_000);
         let info = sess.as_ref().map(|s| s.info());
         let mut st = self.lock();
+        if st.quits != since {
+            return Err(ENDED.into());
+        }
         st.lobby = Some(Lobby {
             opts: opts.clone(),
             code: code.clone(),
@@ -298,8 +353,10 @@ impl Hub {
 
     /// the second person joins the waiting game with its code; `None`, or why not
     pub fn join(self: &Arc<Self>, token: &str, code: &Value, deck: &Value) -> Option<String> {
+        let since;
         let lb = {
             let mut st = self.lock();
+            since = st.quits;
             let Some(lb) = st.lobby.as_ref() else {
                 return Some("There is no game waiting for a second player.".into());
             };
@@ -341,20 +398,20 @@ impl Hub {
             None => {
                 let mut o = obj(&lb.opts);
                 o.insert("partner".into(), json!(deck));
-                self.new_game(&Value::Object(o), None, tokens)
+                self.new_game_since(&Value::Object(o), None, tokens, since)
             }
             Some(s) => {
                 let o =
                     json!({"tools": lb.opts["tools"], "images": lb.opts.get("images").cloned().unwrap_or(json!(true))});
-                self.new_game(&o, Some(s.clone()), tokens)
+                self.new_game_since(&o, Some(s.clone()), tokens, since)
             }
         };
         let why = r.err()?;
         // refused after the lobby was taken (`new_game` can still refuse): put it back, so the host keeps the
         // waiting game and its code. Not over a lobby or game that replaced it meanwhile, and not a lobby that held
-        // a session (`new_game` may have closed it with `quit()` before refusing)
+        // a session (`new_game` may have closed it before refusing), and not after a Quit
         let mut st = self.lock();
-        if st.lobby.is_none() && st.session.is_none() && lb.session.is_none() {
+        if st.lobby.is_none() && st.session.is_none() && st.quits == since && lb.session.is_none() {
             st.lobby = Some(lb);
             self.cond.notify_all();
         }
@@ -708,6 +765,7 @@ impl Hub {
             let compare = tools.get("compare").map(truthy).unwrap_or(true);
             Ok((tools, self.factory.load_session(&data, compare)?))
         };
+        let since = self.quits();
         let (tools, sess) = load().map_err(|e| format!("That saved game can't be loaded: {e}"))?;
         let info = sess.info();
         if info.partner.is_some() {
@@ -715,10 +773,10 @@ impl Hub {
                 return Err("A two-player game: start the server with --lan to play it with your friend.".into());
             }
             return self
-                .open_lobby(&json!({"tools": tools, "images": images, "tier": info.tier}), host, Some(sess))
+                .open_lobby_since(&json!({"tools": tools, "images": images, "tier": info.tier}), host, Some(sess), since)
                 .map(Some);
         }
-        self.new_game(&json!({"tools": tools, "images": images}), Some(sess), HashMap::new())?;
+        self.new_game_since(&json!({"tools": tools, "images": images}), Some(sess), HashMap::new(), since)?;
         Ok(None)
     }
 
