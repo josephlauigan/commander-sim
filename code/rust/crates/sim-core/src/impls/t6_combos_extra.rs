@@ -796,10 +796,11 @@ fn kinnan_copier(g: &Game, p: PlayerId) -> Option<CardId> {
 
 fn ready_basalt_kinnan(g: &Game, p: PlayerId) -> Ready {
     let Some(godo) = gd::godo_base(g, p) else { return no() };
-    let (Some(_), Some(_), Some(c)) = (bf(g, p, BASALT), opp_kinnan(g, p), kinnan_copier(g, p)) else { return no() };
+    let (Some(b), Some(_), Some(c)) = (bf(g, p, BASALT), opp_kinnan(g, p), kinnan_copier(g, p)) else { return no() };
+    let start = if g.perm(b).tapped { 3 } else { 0 }; // a tapped Monolith is untapped with {3} first
     // The copier is paid from lands, and so are Godo's coloured pips: the loop makes only colourless mana (Basalt
     // Monolith {C}{C}{C}, the copy adds one more {C}), which pays Godo's generic part and the equip, never his {R}.
-    if !castable(g, p, c, "hand") || !affordable(g, p, &[cost(g, p, c), gd::extra(0, &godo.1)]) {
+    if !castable(g, p, c, "hand") || !affordable(g, p, &[cost(g, p, c), gd::extra(start, &godo.1)]) {
         return no();
     }
     ok_ready()
@@ -809,6 +810,12 @@ fn copy_kinnan(g: &mut Game, p: PlayerId) -> Res<bool> {
     let Some(k) = opp_kinnan(g, p) else { return Ok(false) };
     // Basalt Monolith is tapped for {C}{C}{C} first and pays the copier's generic cost, so the lands keep the coloured
     // pips (the copier's {R} and Godo's {R}) that `ready_basalt_kinnan` counted on them
+    if let Some(b) = bf(g, p, BASALT).filter(|&b| g.perm(b).tapped) {
+        if !pay(g, p, 3, "", false)? {
+            return Ok(false); // a Monolith tapped on an earlier turn does not untap by itself
+        }
+        g.perm_mut(b).tapped = false;
+    }
     if let Some(b) = bf(g, p, BASALT).filter(|&b| !g.perm(b).tapped) {
         g.perm_mut(b).tapped = true;
         g.player_mut(p).mana.add(Kind::C, 3);

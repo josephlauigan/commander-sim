@@ -2621,6 +2621,13 @@ fn activated_utility(
     if sorcery == Some(true) && !sorcery_ok {
         return Ok(None);
     }
+    if !g.perm(src).tapped
+        && effects
+            .iter()
+            .all(|e| e.kind == "untap" && e.what.as_ref().is_some_and(|s| s.sel.as_deref() == Some("self")))
+    {
+        return Ok(None); // Basalt Monolith's {3}: untap, on an untapped one, would only spend the mana
+    }
     if effects.iter().all(|e| e.kind == "add_mana") && cost.sac.is_some() {
         return Ok(None); // sacrificing for mana nobody is waiting to spend: never proactive
     }
