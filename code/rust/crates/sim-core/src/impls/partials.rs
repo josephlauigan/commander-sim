@@ -1931,12 +1931,12 @@ fn snoop(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt
     Ok(o)
 }
 
-fn snoop_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
+fn snoop_go(g: &mut Game, _src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let top = CardId(arg as u16);
     if g.player(p).library.last() != Some(&top) || !can_pay_cost(g, p, top) {
         return Ok(false);
     }
-    if crate::ai::guards::kills_caster(g, p, top, |h| snoop_go(h, src, p, arg)) {
+    if crate::ai::guards::kills_caster(g, p, top, |h| snoop_go(h, _src, p, arg)) {
         return Ok(false);
     }
     g.player_mut(p).library.pop();
