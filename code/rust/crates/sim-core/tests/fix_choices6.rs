@@ -14,6 +14,7 @@ use std::sync::Arc;
 
 const P: PlayerId = PlayerId(0);
 const Q: PlayerId = PlayerId(1);
+const KORVOLD: &str = "korvold-jund-sacrifice";
 const R: PlayerId = PlayerId(2);
 const KRAUM: &str = "kraum-tymna-blue-breach-midrange";
 const SISAY: &str = "sisay-legends-toolbox";
@@ -610,4 +611,50 @@ fn ad_nauseam_is_rated_very_likely_and_no_higher() {
     hand(&mut g, P, &["Ad Nauseam", "Thassa's Oracle", "Demonic Consultation"]);
     let c = g.db.id("Ad Nauseam").unwrap();
     assert_eq!(cast::spell_imp(&g, P, c, &Ctx::default()).0, cast::LIKELY_IMP);
+}
+
+/// an alternative cost that is mana is one cost: Trinisphere raises Baleful Mastery's {1}{B} to three mana, not to five
+#[test]
+fn trinisphere_raises_an_alternative_mana_cost_to_three_in_all() {
+    let mut g = game_of(&[KORVOLD, SISAY], 1);
+    lands(&mut g, P, "Swamp", 3, false);
+    perm(&mut g, Q, "Trinisphere");
+    hand(&mut g, P, &["Baleful Mastery"]);
+    let c = g.db.id("Baleful Mastery").unwrap();
+    assert!(sim_core::engine::altcost::available(&g, P, c, None));
+    assert!(sim_core::engine::altcost::pay_alt(&mut g, P, c, None).unwrap());
+    let open = g.player(P).lands.iter().filter(|&&l| !g.perm(l).tapped).count();
+    assert_eq!(open, 0, "three mana in all");
+}
+
+/// with two Swamps the {1}{B} alone is payable but not the three mana it costs under Trinisphere: not offered, and
+/// nothing is half paid
+#[test]
+fn an_alternative_mana_cost_is_offered_only_when_all_of_it_can_be_paid() {
+    let mut g = game_of(&[KORVOLD, SISAY], 1);
+    lands(&mut g, P, "Swamp", 2, false);
+    perm(&mut g, Q, "Trinisphere");
+    hand(&mut g, P, &["Baleful Mastery"]);
+    let c = g.db.id("Baleful Mastery").unwrap();
+    assert!(!sim_core::engine::altcost::available(&g, P, c, None));
+}
+
+/// D9 for counterspells: what was spent on the counterspell is its own record, not what an earlier payment left behind,
+/// and a creature counterspell enters with it
+#[test]
+fn a_counterspell_records_the_mana_spent_on_it() {
+    let mut g = game_of(&[KRAUM, SISAY], 1);
+    lands(&mut g, Q, "Island", 4, false);
+    hand(&mut g, Q, &["Mystic Snake"]);
+    lands(&mut g, Q, "Forest", 2, false);
+    hand(&mut g, P, &["Ad Nauseam"]);
+    g.mana_spent = 9; // an earlier payment's
+    let c = g.db.id("Ad Nauseam").unwrap();
+    let mut it = stack::spell_item(&mut g, P, c, Ctx::default(), 8.0);
+    it.aff = vec![];
+    let id = it.id;
+    g.stack.push(it);
+    let ctr = g.db.id("Mystic Snake").unwrap();
+    assert!(stack::cast_counter_spell(&mut g, Q, ctr, id).unwrap());
+    assert_eq!(g.entering_spent, 4);
 }

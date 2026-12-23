@@ -2877,6 +2877,22 @@ pub fn cast_counter_spell_from_gy(
     cast_counter_spell_core(g, q, ctr, target, also, Some(gp))
 }
 
+/// a counterspell's payment starts its own record of the mana spent (a person's counterspell already paid from the pool
+/// keeps the one it made)
+fn start_record(g: &mut Game) {
+    if !g.free_counter {
+        crate::engine::cast::clear_mana_record(g);
+    }
+}
+
+/// the cast triggers of counterspell ctr, which read what was spent on it (`cast::spent_record`)
+fn counter_on_cast(g: &mut Game, q: PlayerId, ctr: CardId, (spent, colored): (u32, bool)) -> Res {
+    let outer = g.cur_paid.replace((ctr, spent, colored));
+    let r = on_cast(g, q, ctr);
+    g.cur_paid = outer;
+    r
+}
+
 /// the cast of counterspell ctr at stack item `target`: from the hand (`gp` None, the card is in it) or from the graveyard
 /// under permission `gp`. A graveyard cast pays the card's cost while it is still in the graveyard (Emet-Selch's {2} is read
 /// there), writes what the way carries (the once-each-turn stamp, exile instead) into the spell's `Ctx`, and sends the card
@@ -2900,12 +2916,18 @@ fn cast_counter_spell_core(
         return Ok(false);
     }
     let mana_only = gp.as_ref().is_some_and(gycast::counter_mana_only);
+    start_record(g);
     if !paying(g, |g| pay_counter_mode(g, q, ctr, t.card, mana_only))? {
         flush_if_idle(g)?;
         return Ok(false);
     }
-    let spree = crate::impls::bulk_blue::spree_extra(g, q, ctr)?; // Phantom Interference: the Spirit mode too
+    g.spent_keep = true; // the second mode's mana adds to what was spent on the spell
+    let spree = crate::impls::bulk_blue::spree_extra(g, q, ctr); // Phantom Interference: the Spirit mode too
+    g.spent_keep = false;
+    let spree = spree?;
+    let spent = crate::engine::cast::take_mana_record(g, q);
     let mut ctx = Ctx { counter: Some(target), cards: also.to_vec(), ..Ctx::default() };
+    (ctx.mana_spent, ctx.mana_colored) = spent;
     let zone = match &gp {
         None => "hand",
         Some(gp) => {
@@ -2941,7 +2963,7 @@ fn cast_counter_spell_core(
         g.db.get(ctr).name,
         t.card.map_or("an ability".into(), |c| g.db.get(c).name.to_string())
     );
-    paying(g, |g| on_cast(g, q, ctr))?; // (the triggers of the cast, and of its payment, go on the stack above it)
+    paying(g, |g| counter_on_cast(g, q, ctr, spent))?; // (the triggers of the cast, and of its payment, go on the stack above it)
     let name = g.db.get(ctr).name.to_string();
     let it = new_item(g, q, Some(ctr), ctx.clone(), zone, t.imp.max(6.0), StackKind::Spell, name);
     let out = stack_window_item(g, q, it)?; // --- card-models-2: its target may have been changed (Redirect Lightning)
@@ -2959,6 +2981,7 @@ fn cast_counter_spell_core(
         } else if g.db.get(ctr).creature {
             // Mystic Snake / Venser: the counter is a creature
             g.skip_etb = &*g.db.get(ctr).name == "Venser, Shaper Savant";
+            (g.entering_spent, g.entering_colored) = spent;
             let r = enter(g, q, ctr, Enter { was_cast: true, ..Enter::default() });
             g.skip_etb = false;
             r?;
@@ -3221,9 +3244,11 @@ pub fn cast_counter(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardId
         if counter_on_top(g, q) != Some(ctr) {
             // --- gycast P2c: a counterspell cast from the graveyard (exiled instead of reaching it)
             let Some(gp) = gycast::counter_permission(g, q, ctr) else { return Ok(false) };
+            start_record(g);
             if !pay_counter_mode(g, q, ctr, spell, gycast::counter_mana_only(&gp))? {
                 return Ok(false);
             }
+            let spent = crate::engine::cast::take_mana_record(g, q);
             let pl = g.player_mut(q);
             let Some(i) = pl.gy.iter().position(|&c| c == ctr) else { return Ok(false) };
             pl.gy.remove(i);
@@ -3232,7 +3257,7 @@ pub fn cast_counter(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardId
                 gycast::spend(g, &Ctx { gy_once: w.once, ..Ctx::default() });
             }
             g.player_mut(q).spells_this_turn += 1;
-            on_cast(g, q, ctr)?;
+            counter_on_cast(g, q, ctr, spent)?;
             let pl = g.player_mut(q);
             pl.stat("counters_cast", 1);
             pl.cast_names.insert(ctr);
@@ -3241,7 +3266,9 @@ pub fn cast_counter(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardId
         g.player_mut(q).library.pop();
         g.player_mut(q).hand.push(ctr);
     }
+    start_record(g);
     let paid = pay_counter(g, q, ctr, spell);
+    let spent = if matches!(paid, Ok(true)) { crate::engine::cast::take_mana_record(g, q) } else { (0, false) };
     if !matches!(paid, Ok(true)) {
         if from_top && let Some(i) = g.player(q).hand.iter().position(|&x| x == ctr) {
             g.player_mut(q).hand.remove(i);
@@ -3255,6 +3282,7 @@ pub fn cast_counter(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardId
     if g.db.get(ctr).creature {
         // Mystic Snake / Venser: the counter is a creature
         g.skip_etb = &*g.db.get(ctr).name == "Venser, Shaper Savant";
+        (g.entering_spent, g.entering_colored) = spent;
         let r = enter(g, q, ctr, Enter { was_cast: true, ..Enter::default() });
         g.skip_etb = false;
         r?;
@@ -3262,7 +3290,7 @@ pub fn cast_counter(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardId
         g.player_mut(q).gy.push(ctr);
     }
     g.player_mut(q).spells_this_turn += 1;
-    on_cast(g, q, ctr)?;
+    counter_on_cast(g, q, ctr, spent)?;
     let pl = g.player_mut(q);
     pl.stat("counters_cast", 1);
     pl.cast_names.insert(ctr);
