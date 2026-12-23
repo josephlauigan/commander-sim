@@ -403,6 +403,14 @@ fn spell_payable(g: &Game, q: PlayerId, c: CardId) -> bool {
     if ["convoke", "improvise", "delve"].iter().any(|k| d.has_kw(k)) {
         return true;
     }
+    // a way the card's own code keeps (`human::alt`) is not priced here: stop while the mana value is within reach
+    if super::alt::hand_hook(g, c) && d.cmc <= engine::mana::total_mana(g, q, false) + g.player(q).pool.total() {
+        return true;
+    }
+    // Solitude's evoke: a white card instead of the mana
+    if &*d.name == "Solitude" && crate::impls::rules2::evoke_ready(g, q, c) {
+        return tax_reachable(g, q, c);
+    }
     let (mut gn, pips) = legal::base_cost(g, q, c);
     if &*d.name == "Return the Favor" {
         gn += 1; // spree: a mode costs {1}

@@ -681,6 +681,11 @@ fn evoke_allowed(g: &Game, p: PlayerId, c: CardId) -> bool {
     castable(g, p, c, "hand") && crate::engine::altcost::tax_payable(g, p, c)
 }
 
+/// could p evoke Solitude c now, taxes aside: a white card to exile and nothing forbidding the cast
+pub(crate) fn evoke_ready(g: &Game, p: PlayerId, c: CardId) -> bool {
+    !white_cards(g, p, c).is_empty() && castable(g, p, c, "hand")
+}
+
 /// evoke by exiling a white card from hand (free, instant speed). A person may evoke whenever they hold a white card
 /// and picks it (the enters trigger asks for the target); the AI evokes against the best opposing creature when it
 /// is worth at least 6, exiling its least wanted white card

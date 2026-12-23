@@ -312,3 +312,13 @@ fn an_ai_ertai_counter_draws_the_spells_controller_one_card() {
         assert_eq!(countered(&g, id), !veil, "veil: {veil}");
     }
 }
+
+#[test]
+fn a_solitude_that_can_be_evoked_is_stopped_for_without_mana() {
+    let none = |_: &mut Game| {};
+    let white = |g: &mut Game| {
+        hand(g, P0, &["Swords to Plowshares"]);
+    };
+    assert!(stop(&["Solitude"], "Island", 0, white));
+    assert!(!stop(&["Solitude"], "Island", 0, none), "no white card to exile");
+}
