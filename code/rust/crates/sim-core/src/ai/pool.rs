@@ -724,6 +724,10 @@ fn clamp_option(g: &Game, p: PlayerId, e: PermId, post: bool) -> Option<Opt> {
     if x.phased || stopped(g, x.name) || crate::cardcode::ability_locked(g, e, p) {
         return None;
     }
+    // Rest in Peace (the creature is exiled) or Hushbringer (no trigger on a death): the clamp draws nothing
+    if crate::engine::repl::no_graveyard(g, p) || crate::engine::repl::hushed(g) {
+        return None;
+    }
     let on = x.attached.filter(|&t| {
         let y = g.perm(t);
         y.on_bf && !y.phased && y.owner == p
@@ -747,11 +751,14 @@ fn clamp_option(g: &Game, p: PlayerId, e: PermId, post: bool) -> Option<Opt> {
                 && !crate::engine::zones::finality(g, m)
                 && !untargetable(g, m)
                 && can_pay(g, p, cost(m), "", false)
+                // (an X/1 whose presence is the point of the sacrifice engine is never clamped to death)
+                && (etgh(g, m) != 1 || doomed(m) || !crate::impls::common::is_payoff(g, m))
         })
         .collect();
     let cheap = |m: PermId| (g.perm(m).token || pval(g, m) < 3.0) && !g.perm(m).is_cmd;
     let mortal = |m: PermId| !crate::engine::values::indestructible(g, m);
-    let dies: Vec<PermId> = cands.iter().copied().filter(|&m| etgh(g, m) == 1 && cheap(m) && mortal(m)).collect();
+    // (toughness 0 kills an indestructible creature too)
+    let dies: Vec<PermId> = cands.iter().copied().filter(|&m| etgh(g, m) == 1 && cheap(m)).collect();
     let soon: Vec<PermId> = cands.iter().copied().filter(|&m| doomed(m)).collect();
     let (m, utility) = if let Some(m) = min_by(&soon, |x| pval(g, x)).or_else(|| min_by(&dies, |x| pval(g, x))) {
         (m, 4.0 - 0.3 * pval(g, m))

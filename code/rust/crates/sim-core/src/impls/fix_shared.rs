@@ -123,12 +123,40 @@ fn land_face(g: &Game, m: PermId) -> bool {
     g.perm(m).data.truthy(DataKey::LandFace)
 }
 
+/// the Ojer Taq card m is, if it is that card (not a copy of it)
+fn ojer_card(g: &Game, m: PermId) -> Option<CardId> {
+    let x = g.perm(m);
+    x.phys.or(x.cd).filter(|&c| &*g.db.get(c).name == OJER_TAQ)
+}
+
+/// Ojer Taq, a commander, is dying: its owner may leave it in the graveyard, where its trigger returns it as the Temple,
+/// instead of moving it to the command zone (CR 903.9a: that move comes before the trigger resolves). The AI always does
+pub(crate) fn ojer_stays_to_return(g: &Game, m: PermId) -> Res<bool> {
+    let x = g.perm(m);
+    let o = x.orig;
+    let dies_as_ojer =
+        !x.token && !x.neutered && !land_face(g, m) && x.cd.is_some_and(|c| &*g.db.get(c).name == OJER_TAQ);
+    if !dies_as_ojer || !ojer_card(g, m).is_some_and(|c| g.player(o).is_commander(c)) {
+        return Ok(false);
+    }
+    if !is_human(g, o) {
+        return Ok(true);
+    }
+    choices::yes_no(
+        g,
+        o,
+        "Leave Ojer Taq in the graveyard so it returns as the Temple of Civilization (else: command zone)?",
+    )
+}
+
 /// when Ojer Taq dies, it returns to the battlefield tapped and transformed under its owner's control
 fn ojer_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
     if m != src || land_face(g, m) || g.perm(m).token {
         return Ok(());
     }
-    let (Some(cd), o) = (g.perm(m).cd, g.perm(m).orig) else { return Ok(()) };
+    // "return it": the card that died. A clone of Ojer Taq returns nothing: its own card can't enter transformed
+    let Some(cd) = ojer_card(g, m) else { return Ok(()) };
+    let o = g.perm(m).orig;
     if !g.player(o).gy.contains(&cd)
         || !trigger_window(g, o, Some(m), "Ojer Taq returns tapped and transformed", Some(3.0))?
         || !crate::impls::partials::remove_card(&mut g.player_mut(o).gy, cd)

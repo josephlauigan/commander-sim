@@ -705,6 +705,13 @@ pub fn leave(g: &mut Game, m: PermId) -> Res {
     // a creature dying under Hushbringer causes no triggered ability (what it set up before, and a duration that ends, still do)
     let hushed = g.dying == Some(m) && g.is_creature(m) && repl::hushed(g);
     if on {
+        if let Some(b) = g.cur_batch
+            && !g.perm(m).neutered
+            && !g.perm(m).phased
+            && (card_tag(g, m, Tag::Clamp) || card_tag(g, m, Tag::Mikaeus))
+        {
+            g.batch_left.push((b, m)); // see `Game::batch_left`
+        }
         crate::impls::vondam_elspeth::leaving(g, m); // Syr Vondam: his power as he leaves, and the wipe he leaves in
         crate::engine::stack::note_leaving(g, m);
     }
@@ -1093,15 +1100,19 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
         }
         return flush_gy_shuffles(g);
     }
-    // Skullclamp: the ones on it, read before it leaves (leaving unattaches them)
+    // Skullclamp: the ones on it, read before it leaves (leaving unattaches them), and the ones destroyed with it by the
+    // same wipe
     let clamps: Vec<(PlayerId, PermId)> = if creature {
+        let gone = g.batch_left.iter().filter(|x| Some(x.0) == g.cur_batch).map(|x| (g.perm(x.1).owner, x.1));
         g.players
             .iter()
             .flat_map(|q| q.perms.iter().map(|&e| (q.id, e)))
             .filter(|&(_, e)| {
                 let x = g.perm(e);
-                x.attached == Some(m) && x.on_bf && !x.phased && !x.neutered && card_tag(g, e, Tag::Clamp)
+                x.on_bf && !x.phased && !x.neutered
             })
+            .chain(gone)
+            .filter(|&(_, e)| g.perm(e).attached == Some(m) && card_tag(g, e, Tag::Clamp))
             .collect()
     } else {
         vec![]
@@ -1317,36 +1328,45 @@ fn die_rest(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, creature: bool) ->
     if d.bomb != 0 && x.orig == p && !g.player(p).removed_bombs.contains(&cd) {
         g.player_mut(p).removed_bombs.push(cd);
     }
-    let is_cmd_card = g.player(p).is_commander(cd);
-    // undying from Mikaeus: it asks only that there is no +1/+1 counter now, however often the card has come back
-    if has(g, p, Tag::Mikaeus)
+    // undying and persist return the card under its owner's control, whoever controlled it as it died
+    // undying from Mikaeus: it asks only that there is no +1/+1 counter now, however often the card has come back. A
+    // Mikaeus destroyed by the same wipe still gave it
+    let mikaeus = has(g, p, Tag::Mikaeus)
+        || g.batch_left
+            .iter()
+            .any(|&(b, k)| Some(b) == g.cur_batch && k != m && g.perm(k).owner == p && card_tag(g, k, Tag::Mikaeus));
+    if mikaeus
         && d.creature
         && g.is_creature(m) // not a returned Enduring Tenacity / Vitality (an enchantment, `DataKey::NotCreature`)
         && !crate::engine::chars::is_human_creature(g, m)
         && !d.tag(Tag::Mikaeus)
         && x.plus <= 0
-        && x.orig == p
+        && returns_left(g, cd)
         && trigger_window(g, p, Some(m), "undying", None)?
     {
         // a commander is still on its way to the graveyard here (`to_zone_card` puts it in the command zone below), so
         // the owner lets undying return it instead (Thraximundar under Mikaeus): it comes back a commander
-        let n = enter(g, p, cd, Enter { undying: true, ..Enter::default() })?;
+        let n = enter(g, x.orig, cd, Enter { undying: true, ..Enter::default() })?;
         g.perm_mut(n).is_cmd = x.is_cmd;
         g.perm_mut(n).undying = true;
         g.player_mut(p).stat("undying", 1);
         return Ok(());
     }
     let (undying, persist) = (d.has_kw("undying"), d.has_kw("persist"));
-    if (undying || persist) && x.orig == p && !is_cmd_card && !repl::no_graveyard(g, p) && returns_left(g, cd) {
+    if (undying || persist)
+        && !g.player(x.orig).is_commander(cd)
+        && !repl::no_graveyard(g, x.orig)
+        && returns_left(g, cd)
+    {
         if undying && x.plus <= 0 && trigger_window(g, p, Some(m), "undying", None)? {
-            enter(g, p, cd, Enter { undying: true, ..Enter::default() })?; // back with a +1/+1 counter
+            enter(g, x.orig, cd, Enter { undying: true, ..Enter::default() })?; // back with a +1/+1 counter
             g.player_mut(p).stat("undying", 1);
             return Ok(());
         }
         if persist && x.plus >= 0 && trigger_window(g, p, Some(m), "persist", None)? {
             // back with a -1/-1 counter (none under Melira)
             let plus = if repl::melira(g, p) { 0 } else { -1 };
-            enter(g, p, cd, Enter { plus, ..Enter::default() })?;
+            enter(g, x.orig, cd, Enter { plus, ..Enter::default() })?;
             g.player_mut(p).stat("persist", 1);
             return Ok(());
         }
@@ -1376,7 +1396,8 @@ fn die_rest(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, creature: bool) ->
         return Ok(()); // Perigee Beckoner: it returns to the battlefield
     }
     if !ghostform_moved {
-        to_zone_card(g, m, Zone::Gy);
+        let stays = creature && crate::impls::fix_shared::ojer_stays_to_return(g, m)?;
+        to_zone_card_inner(g, m, Zone::Gy, stays);
     }
     if !g.hooks.is_empty() && creature {
         fire_trigger(g, Event::CreatureToGy, Call::Leaves { m })?; // Nim Deathmantle

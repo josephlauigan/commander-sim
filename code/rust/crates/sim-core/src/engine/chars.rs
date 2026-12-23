@@ -152,6 +152,12 @@ pub const NONCREATURE_TYPES: [&str; 9] =
 /// m's subtypes (lower case): printed for Scryfall-built cards, set on tokens by their maker (Python's `subtypes`)
 pub fn subtypes(g: &Game, m: PermId) -> Vec<Sym> {
     let x = g.perm(m);
+    if x.data.truthy(DataKey::Facedown) {
+        return vec![]; // a face-down permanent is a creature with no creature types (CR 708.2)
+    }
+    if let Some(Val::Str(s)) = x.data.get(DataKey::NewType) {
+        return vec![s]; // an Elk, an Insect, a Coward: that type only
+    }
     if let Some(s) = x.exc.only_subtype {
         return vec![s]; // a copy that has only this creature type (Preston's Illusions)
     }
@@ -199,10 +205,10 @@ pub fn has_subtype(g: &Game, m: PermId, t: &str) -> bool {
     is_creature(g, m) && !NONCREATURE_TYPES.contains(&t) && all_creature_types(g, m)
 }
 
-/// m is a Human: its printed creature type (or changeling, Maskwood Nexus, a token's type), else the hand tag of a card
-/// built without types. A copy with only one creature type is not (Preston's Illusions)
+/// m is a Human: its creature types as they are now (`subtypes`: printed, changeling, a token's, the hand tag of a card
+/// built without types; none face down, one after a transforming Aura), or every type (Maskwood Nexus)
 pub fn is_human_creature(g: &Game, m: PermId) -> bool {
-    has_subtype(g, m, "human") || (g.perm(m).exc.only_subtype.is_none() && card_tag(g, m, Tag::Human))
+    has_subtype(g, m, "human")
 }
 
 // ================================================================== layer 5: colour

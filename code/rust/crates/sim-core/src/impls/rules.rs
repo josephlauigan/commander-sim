@@ -225,6 +225,12 @@ pub fn transform_away(g: &mut Game, m: PermId, kind: Sym) -> Res {
         (x.pow, x.tgh) = (0, 1);
         x.data.set(DataKey::Indestr, Val::Bool(true));
     }
+    let only = match kind {
+        "elk" => "elk",
+        "coward" => "coward",
+        _ => "insect",
+    };
+    x.data.set(DataKey::NewType, Val::Str(only)); // it loses its other creature types
     (x.fly, x.dt, x.lifelink) = (false, false, false);
     if kind == "mutate" {
         x.plus = x.plus.min(0);
