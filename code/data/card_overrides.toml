@@ -8706,7 +8706,7 @@ types = "I"
 tags = "ctr=mvx"
 dsl = []
 status = "Full"
-note = "counter target spell if its mana value is X; cast for {X}{U}{U} or by exiling a blue card with mana value X (alternative-cost slot, counter kind ctr=mvx); the AI always chooses X equal to the spell's mana value; a person is asked for X only when the matching one can't be paid"
+note = "counter target spell if its mana value is X; cast for {X}{U}{U} or by exiling a blue card with mana value X (alternative-cost slot, counter kind ctr=mvx); the AI always chooses X equal to the spell's mana value and pitches only a card that counters; a person may pitch any blue card (X is its mana value), and is asked for X when the matching one can't be paid"
 
 ["Snapback"]
 paths_ok = "compiled: the bounce; card code: the alt_cost, exiling a blue card from hand (t6_counters.rs)"
@@ -9392,7 +9392,7 @@ note = "2/2 flash; whenever you cast a noncreature spell your Birds, Frogs, Otte
 
 ["Louisoix's Sacrifice"]
 status = "Full"
-note = "instant {U}: additional cost sacrifice a legendary creature or pay {2}; counter target activated ability, triggered ability or noncreature spell. Spells: the ctr=nc tag, the engine pays {2} extra (stack::counter_cost). Abilities: the AI casts it against an important ability or trigger (cardcode::answer_ability -> t6_counters::louisoix_answer), paying {2}, or sacrificing its least valuable legendary creature when it cannot pay and that is worth less than the ability"
+note = "instant {U}: additional cost sacrifice a legendary creature or pay {2}; counter target activated ability, triggered ability or noncreature spell. Spells: the ctr=nc tag, the engine pays {2} extra (stack::counter_cost). Abilities: the AI casts it against an important ability or trigger (cardcode::answer_ability -> t6_counters::louisoix_answer), paying {2}, or sacrificing its least valuable legendary creature when it cannot pay and that is worth less than the ability (never one whose mana the {U} needs)"
 ["Smaug the Magnificent"]
 paths_ok = "compiled: the upkeep Treasure; card code: the attack damage (smaug.rs)"
 status = "Full"
