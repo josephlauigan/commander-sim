@@ -773,7 +773,12 @@ impl Hub {
                 return Err("A two-player game: start the server with --lan to play it with your friend.".into());
             }
             return self
-                .open_lobby_since(&json!({"tools": tools, "images": images, "tier": info.tier}), host, Some(sess), since)
+                .open_lobby_since(
+                    &json!({"tools": tools, "images": images, "tier": info.tier}),
+                    host,
+                    Some(sess),
+                    since,
+                )
                 .map(Some);
         }
         self.new_game_since(&json!({"tools": tools, "images": images}), Some(sess), HashMap::new(), since)?;
