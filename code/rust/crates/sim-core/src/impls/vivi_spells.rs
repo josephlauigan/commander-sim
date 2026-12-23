@@ -31,6 +31,7 @@ const SHOAL: &str = "Blazing Shoal";
 const FAVOR: &str = "Crowd's Favor";
 const IDENTITY: &str = "Secret Identity";
 const BOOMERANG: &str = "Boomerang Basics";
+pub const OATH: &str = "Warrior's Oath";
 const PYRO: &str = "Pyrokinesis";
 pub const RIDE: &str = "Wild Ride";
 const CAVE: &str = "Cave-In";
@@ -771,10 +772,14 @@ fn ask_pyro(g: &mut Game, p: PlayerId, c: CardId, way: &Way, ctx: &mut Ctx) -> R
         if labels.is_empty() {
             return Ok(Asked::Refused(format!("Can't cast {PYRO}. {}", can_pay.unwrap_or_default())));
         }
-        let prompt = format!("{PYRO}: how do you pay?");
-        let Some(k) = choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)? else {
-            return Ok(Asked::Backed);
-        };
+        let mut k = 0;
+        if labels.len() > 1 {
+            let prompt = format!("{PYRO}: how do you pay?");
+            let Some(i) = choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)? else {
+                return Ok(Asked::Backed);
+            };
+            k = i;
+        }
         if can_pitch && k + 1 == labels.len() {
             pay = Pay { alt: true, ..Pay::default() };
         }
@@ -835,13 +840,18 @@ pub fn ask(g: &mut Game, p: PlayerId, c: CardId, way: &Way, ctx: &mut Ctx) -> Re
 
 /// cards of this module whose free cast needs choices from the AI
 pub fn ai_free_asks(g: &Game, c: CardId) -> bool {
-    matches!(cname(g, c), SHOAL | FAVOR | IDENTITY | RIDE | BOOMERANG)
+    matches!(cname(g, c), SHOAL | FAVOR | IDENTITY | RIDE | BOOMERANG | OATH)
 }
 
 /// the AI's choices for one of them cast by a card's effect; false: not worth casting
 pub fn ai_free(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> bool {
     match cname(g, c) {
         SHOAL | FAVOR => false, // a combat trick: X = 0 does nothing, and first strike outside combat neither
+        OATH => {
+            let wins = lethal::extra_turn_wins(g, p);
+            ctx.mode = wins.then_some("planned"); // decided before anything is paid: not asked again
+            wins
+        }
         IDENTITY => {
             let own = identity_targets(g, p);
             let weak = own.into_iter().filter(|&m| epow(g, m) < 3).min_by_key(|&m| epow(g, m));
@@ -888,7 +898,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.gy_options = Some(ride_gy_options);
     r.card(db, BOOMERANG)?.resolve = Some(boomerang_resolve);
     r.card(db, "Merchant Scroll")?.resolve = Some(scroll_resolve);
-    let c = r.card(db, "Warrior's Oath")?;
+    let c = r.card(db, OATH)?;
     c.resolve = Some(super::t6_godo::extra_turn_spell);
     c.prio = Some(oath_prio);
     Ok(())

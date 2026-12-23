@@ -266,12 +266,13 @@ fn nashi(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
         return Ok(());
     }
     let mv = g.db.get(c).cmc as i32;
+    let own = if q == p { None } else { Some(q) };
+    let Some(ctx) = crate::impls::vivi_cards::effect_ctx(g, p, c, own)? else { return Ok(()) };
     g.player_mut(q).exile.take(c);
     lose_life(g, p, mv, Some(p), "other", None)?;
     crate::glog!(g, "    {} casts {} with Nashi for {} life", pname(g, p), cname(g, c), mv);
     g.player_mut(p).hand.push(c);
-    let own = if q == p { None } else { Some(q) };
-    cast_card(g, p, c, "hand", Ctx { owner: own, ..Ctx::default() })?;
+    cast_card(g, p, c, "hand", ctx)?;
     Ok(())
 }
 

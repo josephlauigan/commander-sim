@@ -179,6 +179,20 @@ pub fn draws_out(g: &mut Game, p: PlayerId, a: &Action) -> bool {
     lost || (mandatory_loop(&after, p) && !mandatory_loop(g, p) && !loop_wins(&after, p))
 }
 
+/// the last cards a damage-and-draw loop leaves in the library
+const LOOP_RESERVE: usize = 4;
+
+/// would damage of p's to an opponent, one point, run p's library out: it draws (a damage-draw permanent, or the flipped
+/// Kefka on p's turn), few cards are left and the loop does not end the game first? (`lethal`: the damage finishes that
+/// opponent.) A ping that may hit anything then hits its controller, which draws nothing.
+pub fn ping_runs_out(g: &Game, p: PlayerId, lethal: bool) -> bool {
+    let left = g.player(p).library.len();
+    left <= LOOP_RESERVE
+        && (draws_from_damage(g, p) || g.active == Some(p) && crate::impls::kefka::flipped(g, p))
+        && !(lethal && left > 0)
+        && !loop_wins(g, p)
+}
+
 /// the AI's attackers without those whose combat damage would draw it out: a paired Lookout draws a card for each
 /// hit (up to four with both striking twice), and a paired pinger starts the loop
 pub fn keep_in_library(g: &Game, p: PlayerId, atk: &mut Vec<PermId>) {

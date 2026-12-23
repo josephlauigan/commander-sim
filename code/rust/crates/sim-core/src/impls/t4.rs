@@ -414,10 +414,12 @@ fn shinobi(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i3
         }
         if def.perm {
             enter(g, p, c, Enter { orig: Some(d), ..Enter::default() })?;
-        } else if def.instant || def.sorcery {
+        } else if (def.instant || def.sorcery)
+            && let Some(ctx) = crate::impls::vivi_cards::effect_ctx(g, p, c, Some(d))?
+        {
             g.player_mut(d).exile.take(c);
             g.player_mut(p).hand.push(c);
-            cast_card(g, p, c, "hand", Ctx { owner: Some(d), ..Ctx::default() })?; // back to d's graveyard
+            cast_card(g, p, c, "hand", ctx)?; // back to d's graveyard
         }
     }
     Ok(())
@@ -436,12 +438,13 @@ fn oni(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i32) -
     }
     let cs = cards(g);
     let Some(c) = max_by(&cs, |c| card_worth(g, d, c, false)) else { return Ok(()) };
-    remove_first(&mut g.player_mut(d).hand, c);
     if g.db.get(c).perm {
+        remove_first(&mut g.player_mut(d).hand, c);
         enter(g, p, c, Enter { orig: Some(d), ..Enter::default() })?;
-    } else {
+    } else if let Some(ctx) = crate::impls::vivi_cards::effect_ctx(g, p, c, Some(d))? {
+        remove_first(&mut g.player_mut(d).hand, c);
         g.player_mut(p).hand.push(c);
-        cast_card(g, p, c, "hand", Ctx { owner: Some(d), ..Ctx::default() })?; // back to d's graveyard
+        cast_card(g, p, c, "hand", ctx)?; // back to d's graveyard
     }
     Ok(())
 }
@@ -859,10 +862,14 @@ fn chandra_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     let Some(c) = g.player_mut(p).library.pop() else { return Ok(()) };
     let d = g.db.get(c);
     let (gen_, pips) = (d.generic, d.pips.to_string());
-    if !d.land && can_pay_spell(g, p, c, gen_, &pips, false) && !d.tag(Tag::Ctr) {
+    if !d.land
+        && can_pay_spell(g, p, c, gen_, &pips, false)
+        && !d.tag(Tag::Ctr)
+        && let Some(ctx) = crate::impls::vivi_cards::effect_ctx(g, p, c, None)?
+    {
         g.player_mut(p).hand.push(c);
         pay_spell(g, p, c, gen_, &pips, false)?;
-        cast_card(g, p, c, "hand", Ctx::default())?;
+        cast_card(g, p, c, "hand", ctx)?;
     } else {
         g.player_mut(p).exile.push(c);
         each_opp_loses(g, p, 2)?;

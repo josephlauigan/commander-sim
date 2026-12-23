@@ -1213,3 +1213,32 @@ fn a_cascade_into_tag_removal_has_a_target_for_a_person_and_the_ai() {
         assert!(!g.perm(victim).on_bf, "human {human}: the creature goes on top of its owner's library");
     }
 }
+
+/// an effect that casts a card from elsewhere leaves one that is not cast where it was (the AI never casts Warrior's
+/// Oath without winning; Ragavan-style theft through the hand)
+#[test]
+fn a_stolen_card_that_is_not_cast_does_not_stay_in_the_thiefs_hand() {
+    let mut g = game();
+    let c = card(&g, "Warrior's Oath");
+    assert!(sim_core::impls::vivi_cards::effect_ctx(&mut g, Q, c, Some(P)).unwrap().is_none());
+}
+
+/// tag removal with nothing to target is still cast by an effect and goes to the graveyard, as before
+#[test]
+fn an_effect_cast_of_tag_removal_with_no_target_does_nothing() {
+    let mut g = game();
+    library(&mut g, P, &["Submerge"]);
+    let c = g.player(P).library[0];
+    assert!(sim_core::impls::legends::cascade(&mut g, P, 10, "Volcanic Torrent").unwrap());
+    life::check_state(&mut g).unwrap();
+    assert!(g.player(P).gy.contains(&c), "{:?}", g.player(P).library);
+}
+
+/// a cascade into Warrior's Oath without a win on the table: the AI leaves it (cast, it would lose the game)
+#[test]
+fn an_ai_cascade_does_not_cast_warriors_oath_without_winning() {
+    let mut g = game();
+    library(&mut g, P, &["Warrior's Oath"]);
+    assert!(!sim_core::impls::legends::cascade(&mut g, P, 10, "Volcanic Torrent").unwrap());
+    assert!(g.doomed_turn.is_none() && g.extra_turns.is_empty());
+}

@@ -32,7 +32,6 @@ human/human.rs | cast_counterspell_free | 1 | ticket |
 human/human.rs | cast_rean | 2 | ticket | 
 human/protect.rs | deflecting_swat | 1 | ticket | 
 impls/alela.rs | fatehold_go | 1 | ticket | 
-impls/alela.rs | malice_go | 1 | ticket | 
 impls/alela.rs | ray_go | 1 | ticket | 
 impls/alela.rs | transmute_go | 1 | ticket | 
 impls/bulk_blue.rs | acrobatics_attack | 2 | ticket | 
@@ -86,7 +85,6 @@ impls/t0_giada.rs | ruins_cycle_go | 1 | ticket |
 impls/t0_stella.rs | experiment_resolve | 1 | ticket | 
 impls/t1.rs | uro_escape_go | 1 | ticket | 
 impls/t12_brago_meren.rs | buried_resolve | 1 | ticket | 
-impls/t12_tatyova_teysa.rs | footsteps_go | 1 | ticket | 
 impls/t12_tatyova_teysa.rs | indebted_go | 1 | ticket | 
 impls/t12_tatyova_teysa.rs | wrenn_plus | 1 | ticket | 
 impls/t12_windgrace.rs | mists_defend | 2 | ticket | 
@@ -122,5 +120,4 @@ impls/t6_scion.rs | activate | 1 | ticket |
 impls/titania.rs | cast_protect | 1 | ticket | 
 impls/tymna_cards.rs | blessing_protect | 1 | ticket | 
 impls/tymna_cards.rs | cast_endurance | 1 | ticket | 
-impls/vivi_cards.rs | blaze_resolve | 2 | own-card | Virtue of Courage // Embereth Blaze, countered or fizzled: a card with neither rule
 impls/yshtola.rs | thief | 1 | ticket | 

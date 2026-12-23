@@ -616,6 +616,12 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         if super::guards::kills_caster(g, p, c, ctx0.x) {
             return Ok(false);
         }
+        // the extra turn that loses the game: decided before anything is paid
+        if &*d.name == crate::impls::vivi_spells::OATH
+            && !crate::impls::vivi_cards::free_choices(g, p, c, "hand", &mut ctx0)?
+        {
+            return Ok(false);
+        }
         // a removal spell that is all data (no card code, no compiled effects) is aimed as it is cast
         let unaimed = ctx0.target.is_none() && ctx0.face.is_none();
         let data_only = !d.perm && !d.has_dsl() && g.registry.get(c).is_none_or(|i| i.resolve.is_none());

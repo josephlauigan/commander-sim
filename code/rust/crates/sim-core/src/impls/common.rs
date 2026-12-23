@@ -2830,13 +2830,22 @@ pub(crate) fn dauthi_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res
     if !ability_window_card(g, p, cd, &label, Some(5.0), None)? || !g.player(q).exile.contains(&c) {
         return Ok(true);
     }
+    let ctx = if g.db.get(c).perm {
+        None
+    } else {
+        let Some(ctx) = crate::impls::vivi_cards::effect_ctx(g, p, c, Some(q))? else { return Ok(true) };
+        Some(ctx)
+    };
     g.player_mut(q).exile.take(c);
     crate::glog!(g, "  Dauthi Voidwalker: {} plays {} free", player_name(g, p), g.db.get(c).name);
-    if g.db.get(c).perm {
-        enter(g, p, c, Enter { orig: Some(q), ..Enter::default() })?;
-    } else {
-        g.player_mut(p).hand.push(c);
-        cast_card(g, p, c, "hand", Ctx { owner: Some(q), ..Ctx::default() })?; // still q's: back to q's graveyard
+    match ctx {
+        None => {
+            enter(g, p, c, Enter { orig: Some(q), ..Enter::default() })?;
+        }
+        Some(ctx) => {
+            g.player_mut(p).hand.push(c);
+            cast_card(g, p, c, "hand", ctx)?; // still q's: back to q's graveyard
+        }
     }
     Ok(true)
 }

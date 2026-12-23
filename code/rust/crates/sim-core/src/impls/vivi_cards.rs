@@ -684,6 +684,37 @@ fn tag_removal(g: &Game, c: CardId) -> bool {
         && g.registry.get(c).is_none_or(|i| i.resolve.is_none())
 }
 
+/// the target of tag removal cast by a card's effect. With none (or none wanted) it is cast and does nothing; the mode
+/// says it was asked, so it is not asked again.
+fn aim_tag_removal(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
+    if !is_human(g, p) {
+        *ctx = crate::engine::cast::spell_targets(g, p, c, Some(ctx));
+    } else {
+        let targets = legal::spell_targets(g, p, c).unwrap_or_default();
+        if !targets.is_empty() {
+            let labels: Vec<String> = targets.iter().map(|&t| legal::describe_target(g, p, t)).collect();
+            let prompt = format!("{}: choose a target", cname(g, c));
+            let none = Some("no target (it does nothing)");
+            match choices::choose(g, p, "target", &prompt, &labels, none, None)?.map(|k| targets[k]) {
+                Some(Target::Player(q)) => ctx.face = Some(q),
+                Some(Target::Perm(m)) => ctx.target = Some(m),
+                None => {}
+            }
+        }
+    }
+    if !answered(ctx) {
+        ctx.mode = Some("untargeted");
+    }
+    Ok(())
+}
+
+/// the `Ctx` of a card another player's effect would have p cast from elsewhere (it passes through p's hand): the
+/// questions are answered before the card moves, so one that is not cast stays where it is (None)
+pub fn effect_ctx(g: &mut Game, p: PlayerId, c: CardId, owner: Option<PlayerId>) -> Res<Option<Ctx>> {
+    let mut ctx = Ctx { owner, ..Ctx::default() };
+    Ok(free_choices(g, p, c, "hand", &mut ctx)?.then_some(ctx))
+}
+
 /// does a cast of c with these choices still have to answer its questions: it was cast by a card's effect
 pub fn needs_choices(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> bool {
     if answered(ctx) {
@@ -706,23 +737,7 @@ pub fn free_choices(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: &mut C
         return Ok(true);
     }
     if tag_removal(g, c) && !asks(g, c) {
-        if !is_human(g, p) {
-            *ctx = crate::engine::cast::spell_targets(g, p, c, Some(ctx));
-            return Ok(answered(ctx));
-        }
-        let targets = legal::spell_targets(g, p, c).unwrap_or_default();
-        if targets.is_empty() {
-            return Ok(false);
-        }
-        let labels: Vec<String> = targets.iter().map(|&t| legal::describe_target(g, p, t)).collect();
-        let prompt = format!("{}: choose a target", cname(g, c));
-        let Some(k) = choices::choose(g, p, "target", &prompt, &labels, Some("cancel"), None)? else {
-            return Ok(false);
-        };
-        match targets[k] {
-            Target::Player(q) => ctx.face = Some(q),
-            Target::Perm(m) => ctx.target = Some(m),
-        }
+        aim_tag_removal(g, p, c, ctx)?;
         return Ok(true);
     }
     if is_human(g, p) {

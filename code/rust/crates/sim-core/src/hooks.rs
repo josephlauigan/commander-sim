@@ -1348,6 +1348,9 @@ pub struct Trigger {
     /// it (CR 707.10). None: nothing was chosen at push (a hook that does not choose on push, or the no-response path's
     /// first trigger, which chooses at its own slot).
     pub choice: Option<Box<crate::engine::choice::TrigChoice>>,
+    /// triggered too deep in a chain of triggers to nest further: it waits for the outermost loop, so the chain unwinds
+    /// and state-based actions are checked
+    pub deferred: bool,
 }
 
 impl Trigger {
@@ -1365,6 +1368,7 @@ impl Trigger {
             repeat: false,
             abs: 0,
             choice: None,
+            deferred: false,
         }
     }
 }

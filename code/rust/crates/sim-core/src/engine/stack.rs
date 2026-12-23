@@ -277,7 +277,14 @@ pub fn flush_triggers(g: &mut Game) -> Res {
             (g.over, g.winner, g.wintype) = (true, None, Some("draw"));
             break;
         }
-        let batch = std::mem::take(&mut g.trig_queue);
+        let mut batch = std::mem::take(&mut g.trig_queue);
+        if g.dsl_depth > 1 {
+            // a nested loop leaves what triggered too deep to the outermost one
+            (g.trig_queue, batch) = batch.into_iter().partition(|t| t.deferred);
+            if batch.is_empty() {
+                break;
+            }
+        }
         resolve_batch(g, batch)?;
     }
     Ok(())

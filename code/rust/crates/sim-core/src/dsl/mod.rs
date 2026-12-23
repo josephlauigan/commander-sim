@@ -791,7 +791,10 @@ fn run(
                             .collect();
                         let best = max_by(&tg, |m| pval(g, m));
                         let lethal: Vec<PlayerId> = opps.iter().copied().filter(|&q| g.player(q).life <= eff).collect();
-                        if let Some(&q) = lethal.first() {
+                        if g.player(p).life > dmg && crate::ai::guards::ping_runs_out(g, p, !lethal.is_empty()) {
+                            // a mandatory ping must hit something: at home, it draws nothing and the loop ends
+                            dealt = crate::engine::life::lose_life_dealt(g, p, dmg, Some(p), kind, None)?;
+                        } else if let Some(&q) = lethal.first() {
                             dealt = crate::engine::life::lose_life_dealt(g, q, dmg, Some(p), kind, None)?;
                         } else if let Some(b) = best.filter(|&b| pval(g, b) >= 3.0) {
                             snapshot(g, b, ctx);
@@ -1757,9 +1760,11 @@ pub fn fire_where(g: &mut Game, event: &str, kw: Fired, keep: &dyn Fn(&Game, Pla
     }
     if g.dsl_depth > MAX_DEPTH {
         // too deep to nest further: the triggers wait in the queue for the loop already running (none is lost)
+        let queued = g.trig_queue.len();
         g.resolving += 1;
         let r = fire_inner(g, event, &kw, keep);
         g.resolving -= 1;
+        g.trig_queue.iter_mut().skip(queued).for_each(|t| t.deferred = true);
         return r;
     }
     g.dsl_depth += 1;
