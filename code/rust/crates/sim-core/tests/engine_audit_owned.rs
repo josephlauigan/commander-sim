@@ -1034,7 +1034,6 @@ fn jin_gitaxias_counters_an_opposing_counterspell() {
 }
 
 #[test]
-#[ignore = "engine audit: Song of the Dryads removes the permanent, open"]
 fn song_of_the_dryads_ends_when_it_leaves() {
     let mut g = game();
     perm(&mut g, Q, "Wurmcoil Engine");

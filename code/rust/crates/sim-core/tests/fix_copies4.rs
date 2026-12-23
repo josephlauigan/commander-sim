@@ -4,8 +4,9 @@
 use sim_core::control::{Answer, Request};
 use sim_core::engine::life::check_state;
 use sim_core::engine::pool::Kind;
-use sim_core::engine::values::etgh;
+use sim_core::engine::values::{epow, etgh};
 use sim_core::engine::{cast, stack};
+
 use sim_core::human::script::ScriptHuman;
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::state::{Ctx, DataKey, Game, Val};
@@ -159,4 +160,106 @@ fn wan_shi_tong_draws_when_it_has_left() {
     f(&mut g, w).unwrap();
     stack::settle_stack(&mut g).unwrap();
     assert_eq!(g.player(P0).hand.len(), before + 1);
+}
+
+// ================================================================== D5: the land Auras
+const SONG: &str = "Song of the Dryads";
+const MOON: &str = "Imprisoned in the Moon";
+
+fn land_named(g: &Game, m: PermId, name: &str) -> bool {
+    g.perm(m).on_bf && &*g.db.get(g.perm(m).card()).name == name && !g.is_creature(m)
+}
+
+/// seat p casts the Aura and, as a person, picks t for it
+fn aura_by(g: &mut Game, p: PlayerId, name: &str, t: PermId) -> PermId {
+    let host: &'static str = Box::leak(g.perm(t).name.to_string().into_boxed_str());
+    person_with(g, p, Box::leak(Box::new([("enters: choose a target", host)])));
+    let c = cast_at(g, p, name, t);
+    g.humans = sim_core::control::Humans::none();
+    g.player(p).perms.iter().copied().find(|&m| g.perm(m).on_bf && g.perm(m).cd == Some(c)).unwrap()
+}
+
+fn aura_on(g: &mut Game, name: &str, t: PermId) -> PermId {
+    aura_by(g, P0, name, t)
+}
+
+/// the permanent is the same one, with its counters, through the change and back
+#[test]
+fn a_creature_is_itself_again_with_its_counters() {
+    let mut g = game();
+    let t = perm(&mut g, P1, ANGEL);
+    g.perm_mut(t).plus = 2;
+    let a = aura_on(&mut g, SONG, t);
+    assert!(land_named(&g, t, "Forest") && g.player(P1).lands.contains(&t));
+    sim_core::engine::zones::die(&mut g, a, "destroy").unwrap();
+    assert!(g.is_creature(t) && g.player(P1).perms.contains(&t) && !g.player(P1).lands.contains(&t));
+    assert_eq!((epow(&g, t), etgh(&g, t)), (6, 6));
+}
+
+/// Imprisoned in the Moon on a Song'd creature: the later one decides, and each ends by itself
+#[test]
+fn of_two_land_auras_the_later_one_decides() {
+    let mut g = game();
+    let t = perm(&mut g, P1, ANGEL);
+    let song = aura_on(&mut g, SONG, t);
+    let moon = aura_on(&mut g, MOON, t);
+    assert!(land_named(&g, t, "Wastes"));
+    sim_core::engine::zones::bounce(&mut g, moon).unwrap();
+    assert!(land_named(&g, t, "Forest"), "the Song is still on it");
+    sim_core::engine::zones::bounce(&mut g, song).unwrap();
+    assert!(g.is_creature(t));
+}
+
+/// Song of the Dryads turns Imprisoned in the Moon into a Forest: the Moon's work ends, and when the Song leaves, the Moon
+/// is an Aura on nothing (704.5m)
+#[test]
+fn a_land_aura_that_is_made_a_land_lets_go() {
+    let mut g = game();
+    let t = perm(&mut g, P1, ANGEL);
+    let moon = aura_on(&mut g, MOON, t);
+    let moon_card = g.perm(moon).card();
+    let song = aura_by(&mut g, P1, SONG, moon); // the Moon's controller's opponent makes the Moon a Forest
+    check_state(&mut g).unwrap();
+    assert!(g.is_creature(t), "the Angel is free");
+    assert!(land_named(&g, moon, "Forest"));
+    sim_core::engine::zones::die(&mut g, song, "destroy").unwrap();
+    check_state(&mut g).unwrap();
+    assert!(!g.perm(moon).on_bf && g.player(P0).gy.contains(&moon_card));
+}
+
+/// a phased-out Aura does nothing; phased back in, it does it again
+#[test]
+fn a_phased_land_aura_does_nothing_meanwhile() {
+    let mut g = game();
+    let t = perm(&mut g, P1, ANGEL);
+    let a = aura_on(&mut g, SONG, t);
+    g.perm_mut(a).phased = true;
+    check_state(&mut g).unwrap();
+    assert!(g.is_creature(t));
+    g.perm_mut(a).phased = false;
+    check_state(&mut g).unwrap();
+    assert!(land_named(&g, t, "Forest"));
+}
+
+/// a stolen Song stays where it is
+#[test]
+fn a_stolen_land_aura_stays_on_its_land() {
+    use sim_core::engine::control::{Duration, gain_control};
+    let mut g = game();
+    let t = perm(&mut g, P1, ANGEL);
+    let a = aura_on(&mut g, SONG, t);
+    assert!(gain_control(&mut g, P1, a, Duration::Permanent));
+    check_state(&mut g).unwrap();
+    assert!(land_named(&g, t, "Forest") && g.perm(a).attached == Some(t));
+}
+
+/// "is a Forest" is no part of what a copy copies (707.2)
+#[test]
+fn a_token_copy_of_a_songed_creature_is_the_creature() {
+    let mut g = game();
+    let t = perm(&mut g, P1, ANGEL);
+    aura_on(&mut g, SONG, t);
+    let toks = sim_core::engine::zones::token_copy_of(&mut g, P0, t, &[]).unwrap();
+    assert_eq!(toks.len(), 1);
+    assert!(g.is_creature(toks[0]) && &*g.perm(toks[0]).name == ANGEL);
 }

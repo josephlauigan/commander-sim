@@ -182,7 +182,7 @@ pub(crate) fn copy_of_perm(g: &Game, t: PermId, own: CopyExc) -> Option<CopyOf> 
         Some(&Val::Land(l)) => l,
         _ => t,
     };
-    let x = g.perm(t);
+    let x = g.printed(t);
     let facedown = x.cd.is_some() && x.data.truthy(DataKey::Facedown);
     let blank = facedown || x.cd.is_none_or(|c| is_blank(g, c));
     let mut o = if facedown { CopyExc::default() } else { x.exc };

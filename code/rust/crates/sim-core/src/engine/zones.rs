@@ -1692,7 +1692,7 @@ fn make_entry(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Made> {
         return Ok(Made::Gone(g.new_perm(p, Some(cd), "Token", 0, 0)));
     }
     // a copy of a noncreature land is a land (a copy of a land that is animated, or of an artifact land)
-    let copied = of.map(|t| g.perm(t).clone());
+    let copied = of.map(|t| g.printed(t).clone());
     let land_face = copied.as_ref().is_some_and(|s| s.data.truthy(DataKey::LandFace));
     let land = phys.is_some() && (land_face || (g.db.get(cd).land && !g.db.get(cd).creature));
     let m = g.new_perm(p, Some(cd), "Token", 0, 0);
@@ -2080,7 +2080,7 @@ pub fn token_copy_with(
     let top = g.resolving == 0;
     g.resolving += 1;
     let r = (|| -> Res<Vec<PermId>> {
-        let x = g.perm(src).clone(); // last known information: src may have left in response
+        let x = g.printed(src).clone(); // last known information: src may have left in response
         let face_down = x.cd.is_some() && x.data.truthy(DataKey::Facedown);
         let carded = x.cd; // (a clone of a token with no card record is on a blank card: `copy_of_perm` reads it)
         let creature =

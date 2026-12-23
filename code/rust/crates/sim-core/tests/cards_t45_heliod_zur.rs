@@ -417,8 +417,9 @@ fn imprisoned_in_the_moon_makes_a_creature_a_wastes() {
     let t = perm(&mut g, P1, "Sun Titan");
     let lands0 = g.player(P1).lands.len();
     perm(&mut g, P0, "Imprisoned in the Moon");
-    assert!(!g.perm(t).on_bf);
+    // the same permanent, now a land and nothing else
+    assert!(g.perm(t).on_bf && !g.is_creature(t) && !g.player(P1).perms.contains(&t));
     assert_eq!(g.player(P1).lands.len(), lands0 + 1);
-    let l = *g.player(P1).lands.last().unwrap();
-    assert_eq!(&*g.db.get(g.perm(l).card()).name, "Wastes");
+    assert_eq!(*g.player(P1).lands.last().unwrap(), t);
+    assert_eq!(&*g.db.get(g.perm(t).card()).name, "Wastes");
 }

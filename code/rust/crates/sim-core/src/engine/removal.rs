@@ -19,6 +19,16 @@ fn dmg_amount(kind: &str, prefix: &str) -> Option<i32> {
     kind.strip_prefix(prefix).and_then(|x| x.parse().ok())
 }
 
+/// the lands an Aura of this `rem` kind may enchant: Song of the Dryads ("enchant permanent") and Imprisoned in the Moon
+/// ("creature, land, or planeswalker") any land, Encrust ("artifact or creature") an artifact land
+pub fn aura_reaches_land(g: &Game, kind: &str, m: PermId) -> bool {
+    match kind {
+        "forest" | "moon" => true,
+        "encrust" => is_artifact_perm(g, m),
+        _ => false,
+    }
+}
+
 /// the opposing permanents p may target with removal of this kind (`tgt`: which permanent types). Python's
 /// `legal_targets`.
 pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, spell: Option<CardId>) -> Vec<PermId> {
@@ -26,7 +36,9 @@ pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, sp
     let st = spell.map(|s| g.db.get(s));
     let stag = |t: Tag| st.is_some_and(|s| s.tag(t));
     for q in g.opps(p) {
-        for &m in &g.player(q).perms {
+        // lands are listed apart: an Aura that may enchant one reaches them
+        let lands = g.player(q).lands.iter().filter(|&&l| aura_reaches_land(g, kind, l) && !g.player(q).perms.contains(&l));
+        for &m in g.player(q).perms.iter().chain(lands) {
             if untargetable(g, m) {
                 continue;
             }
@@ -60,7 +72,7 @@ pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, sp
                         || (is_c && (g.perm(m).fly || crate::dsl::has_kw(g, m, "flying")))
                 }
                 _ => is_c,
-            };
+            } || aura_reaches_land(g, kind, m) && ty.has(Types::LAND);
             if tgt == "blue" && !colors_of(g, m).has('U') {
                 continue;
             }

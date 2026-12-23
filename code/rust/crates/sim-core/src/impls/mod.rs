@@ -61,6 +61,7 @@ pub mod kr_weaponry; // --- karn_reforged (2026-11-29): Thran Weaponry, Galvanic
 pub mod krrik;
 pub mod kuja;
 pub mod kyodai; // --- thanos (2026-11-22): Kyodai, Soul of Kamigawa's enter trigger
+pub mod land_auras;
 pub mod lands;
 pub mod legends;
 pub mod library_out; // --- tymna_thrasios (2026-12-04): Fblthp and Doctor Doom as library-out outlets (scaffold)

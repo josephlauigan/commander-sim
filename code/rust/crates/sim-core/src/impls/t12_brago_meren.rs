@@ -584,16 +584,20 @@ fn doomed(g: &Game, m: PermId) -> bool {
 /// what Reality Acid enchants: the opponents' best permanent (one it can target if cast), else p's least valuable
 fn acid_pick(g: &Game, p: PlayerId, a: Option<PermId>) -> Option<PermId> {
     let cast = g.last_cast_etb && !g.aura_put;
+    // "enchant permanent": lands too
+    let all = |q: PlayerId| {
+        let pl = g.player(q);
+        pl.perms.iter().copied().chain(pl.lands.iter().copied().filter(|l| !pl.perms.contains(l)))
+    };
     let theirs: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(all)
         .filter(|&m| live(g, m) && Some(m) != a && !doomed(g, m) && !(cast && untargetable(g, m)))
         .collect();
     if let Some(m) = max_by(&theirs, |m| worth(g, m)) {
         return Some(m);
     }
-    let ours: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| live(g, m) && Some(m) != a && !doomed(g, m)).collect();
+    let ours: Vec<PermId> = all(p).filter(|&m| live(g, m) && Some(m) != a && !doomed(g, m)).collect();
     min_by(&ours, |m| pval(g, m))
 }
 

@@ -629,6 +629,16 @@ pub struct Perm {
     pub exc: CopyExc,
     /// while it is a copy "until end of turn" (`alela::temp_copy`): what it was before
     pub before_copy: Option<BeforeCopy>,
+    /// while Song of the Dryads or Imprisoned in the Moon makes it a land (`impls::land_auras`): what it was before
+    pub land_was: Option<Box<LandWas>>,
+}
+
+/// what a permanent was before an Aura made it a land, and where its controller listed it
+#[derive(Debug, Clone, PartialEq)]
+pub struct LandWas {
+    pub perm: Perm,
+    pub in_lands: bool,
+    pub in_perms: bool,
 }
 
 /// what a permanent was before it became a copy until end of turn: its face, its physical card (when it was already a
@@ -1760,6 +1770,8 @@ pub struct Game {
     /// creature lands animated until the start of the next turn: (controller, the creature, the land)
     /// (lands.animate, revert_animated)
     pub animated: Vec<(PlayerId, PermId, PermId)>,
+    /// the Auras that make a permanent a land, oldest first: (Aura, permanent, `rem` kind)
+    pub land_auras: Vec<(PermId, PermId, Sym)>,
     /// practice mode: artifacts a person's Karn, the Great Creator (+1) made creatures until their next turn: (the player
     /// whose next turn ends it, the artifact, its power and toughness before)
     pub karn_anim: Vec<(PlayerId, PermId, i32, i32)>,
@@ -1998,6 +2010,7 @@ impl Game {
             search_n: 0,
             search_work: 0,
             animated: vec![],
+            land_auras: vec![],
             karn_anim: vec![],
             combo_spell: false,
             exile_intent: None,
@@ -2146,6 +2159,7 @@ impl Game {
             eot_kw: vec![],
             exc: CopyExc::default(),
             before_copy: None,
+            land_was: None,
         };
         if let Some(c) = cd {
             use crate::tag::Tag;
@@ -2196,6 +2210,12 @@ impl Game {
     pub fn new_object(&mut self) {
         self.objects.0 += 1;
         self.object = self.objects;
+    }
+
+    /// m as its copiable values have it (CR 707.2): what an Aura's "is a land" makes of it is no part of them
+    pub fn printed(&self, m: PermId) -> &Perm {
+        let x = self.perm(m);
+        x.land_was.as_ref().map_or(x, |w| &w.perm)
     }
 
     /// run f as a spell or ability of its own (a copy: CR 707.10) and come back to the one being carried out

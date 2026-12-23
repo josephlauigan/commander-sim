@@ -391,7 +391,6 @@ fn a_cursed_mirror_that_is_a_scion_that_is_a_dragon_is_a_cursed_mirror_again() {
 // ================================================================== land Auras
 /// Song of the Dryads leaves: the permanent is what it was
 #[test]
-#[ignore = "adv: Song's and Moon's change outlives them, open"]
 fn a_permanent_is_itself_again_when_the_land_aura_leaves() {
     for aura in [SONG, MOON] {
         let mut g = game();
@@ -760,7 +759,6 @@ fn a_mirage_mirror_that_copies_twice_is_a_mirror_again_and_leaves_as_one() {
 // ================================================================== more land Auras
 /// "Enchant permanent" (Song) and "Enchant creature, land, or planeswalker" (Moon): a land is a legal target
 #[test]
-#[ignore = "adv: Song and Moon can't be cast on a land, open"]
 fn a_land_aura_can_be_cast_on_a_land() {
     for (aura, tgt) in [(SONG, "nl"), (MOON, "cp")] {
         let mut g = game();
@@ -793,7 +791,6 @@ fn a_copied_song_on_a_land_is_a_forest_with_the_lands_card() {
 
 /// a Song returned to hand: its land is the creature again
 #[test]
-#[ignore = "adv: Song's change outlives it, open"]
 fn a_permanent_is_itself_again_when_the_song_is_bounced() {
     let mut g = game();
     let t = perm(&mut g, P1, ANGEL);

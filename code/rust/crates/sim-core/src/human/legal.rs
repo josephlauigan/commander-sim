@@ -325,10 +325,14 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<Target>> {
     let tgt = t.str(Tag::Tgt).unwrap_or("c");
     let pips = d.colors;
     let mut out = vec![];
+    let kind = t.str(Tag::Rem).unwrap_or("destroy");
     for q in g.players.iter().filter(|q| q.alive) {
-        for &m in &q.perms {
+        let reach = |m: PermId| engine::removal::aura_reaches_land(g, kind, m);
+        let lands = q.lands.iter().copied().filter(|&l| reach(l) && !q.perms.contains(&l));
+        for m in q.perms.iter().copied().chain(lands) {
             let x = g.perm(m);
-            if x.phased || !tgt_ok(g, tgt, m) {
+            let land = reach(m) && crate::engine::values::ptypes(g, m).has(Types::LAND);
+            if x.phased || !(land || tgt_ok(g, tgt, m)) {
                 continue;
             }
             if t.has(Tag::Alsoart) && !g.is_creature(m) && !ty_has(g, m, Types::ARTIFACT) {

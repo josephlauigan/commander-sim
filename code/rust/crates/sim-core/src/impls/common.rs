@@ -228,6 +228,14 @@ pub fn can_target_host(g: &Game, spec: &AuraSpec, caster: PlayerId, colors: Colo
         }
 }
 
+/// q's permanents an Aura of spec may go on: an artifact's Aura reaches the artifact lands too
+fn perms_and_artifact_lands<'a>(g: &'a Game, spec: &AuraSpec, q: PlayerId) -> impl Iterator<Item = PermId> + 'a {
+    let pl = g.player(q);
+    let art = spec.host == Host::Artifact;
+    let lands = pl.lands.iter().copied().filter(move |&l| art && !pl.perms.contains(&l));
+    pl.perms.iter().copied().chain(lands)
+}
+
 /// the permanents Aura card c, cast by p, could target now (p's first, then the others'; the spell's current colours
 /// are the card's)
 pub fn cast_hosts(g: &Game, p: PlayerId, c: CardId, spec: &AuraSpec) -> Vec<PermId> {
@@ -235,7 +243,7 @@ pub fn cast_hosts(g: &Game, p: PlayerId, c: CardId, spec: &AuraSpec) -> Vec<Perm
     let order = std::iter::once(p).chain(g.players.iter().map(|q| q.id).filter(|&q| q != p));
     order
         .filter(|&q| g.player(q).alive)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| perms_and_artifact_lands(g, spec, q))
         .filter(|&m| can_target_host(g, spec, p, colors, m))
         .collect()
 }
@@ -248,7 +256,11 @@ pub fn cast_target_legal(g: &Game, caster: PlayerId, c: CardId, spec: &AuraSpec,
 /// the AI's choice for a flagged Aura spell it is about to cast: one of its own permanents (a pure function of the
 /// game state: the Aura permanent does not exist yet)
 pub fn ai_cast_host(g: &Game, p: PlayerId, c: CardId, spec: &AuraSpec) -> Option<PermId> {
-    let cands: Vec<PermId> = cast_hosts(g, p, c, spec).into_iter().filter(|&m| g.perm(m).owner == p).collect();
+    // (a land has no activated cost worth cutting: the AI keeps to its other permanents)
+    let cands: Vec<PermId> = cast_hosts(g, p, c, spec)
+        .into_iter()
+        .filter(|&m| g.perm(m).owner == p && !g.player(p).lands.contains(&m))
+        .collect();
     crate::impls::power_artifact::best_host(g, &cands)
 }
 
@@ -273,17 +285,13 @@ pub fn cast_host_available(g: &Game, p: PlayerId, c: CardId) -> bool {
 pub fn human_aura_host(g: &Game, p: PlayerId, spec: &AuraSpec, a: PermId) -> Res<Option<PermId>> {
     let cast = g.last_cast_etb && !g.aura_put;
     let colors = g.perm(a).cd.map_or(Colors::NONE, |c| g.db.get(c).colors);
-    let mut cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
+    let mut cands: Vec<PermId> = perms_and_artifact_lands(g, spec, p)
         .filter(|&m| host_kind_ok(g, spec, m) && !g.perm(m).phased && m != a)
         .collect();
     if spec.target != "own" {
         cands.extend(
             g.opps(p)
-                .flat_map(|q| g.player(q).perms.iter().copied())
+                .flat_map(|q| perms_and_artifact_lands(g, spec, q))
                 .filter(|&m| host_kind_ok(g, spec, m) && !g.perm(m).phased),
         );
     }
@@ -791,6 +799,7 @@ pub fn umbra_save(g: &mut Game, m: PermId) -> Res<bool> {
 /// common.aura_fall: m left the battlefield: Auras attached to it go to the graveyard (or back to hand). Python's
 /// ON_DETACH and ON_HOST_DIES tables are empty (no list runs Kasmina's Transmutation or Gift of Immortality).
 pub fn aura_fall(g: &mut Game, m: PermId) -> Res {
+    let land_aura = g.land_auras.iter().any(|e| e.0 == m);
     for a in g.auras.clone() {
         if a == m {
             reanimator_detach(g, a)?;
@@ -826,6 +835,9 @@ pub fn aura_fall(g: &mut Game, m: PermId) -> Res {
                 f(g, owner(g, a), a, m)?;
             }
         }
+    }
+    if land_aura {
+        crate::impls::land_auras::sync(g)?; // "enchanted permanent is a land" ends as the Aura goes
     }
     Ok(())
 }

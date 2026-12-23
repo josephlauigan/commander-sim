@@ -53,9 +53,13 @@ pub fn gain_control(g: &mut Game, new: PlayerId, m: PermId, dur: Duration) -> bo
         let land = g.player(old).lands.contains(&m); // (a creature token land: Astral Dragon's copy)
         g.player_mut(old).lands.retain(|&x| x != m);
         g.player_mut(old).borrowed.retain(|&x| x != m);
+        // (an Aura that makes its host a land stays on it when it changes hands)
+        let stays = g.land_auras.iter().any(|e| e.0 == m);
         let x = g.perm_mut(m);
         x.owner = new;
-        x.attached = None;
+        if !stays {
+            x.attached = None;
+        }
         x.data.remove(DataKey::Kyodai); // Kyodai's "for as long as you control" grants end when he changes hands
         g.player_mut(new).perms.push(m);
         if land {

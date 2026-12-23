@@ -277,6 +277,7 @@ pub fn check_state(g: &mut Game) -> Res {
         }
     }
     crate::impls::kr_weaponry::end_expired(g); // Thran Weaponry: a pump whose source untapped, left or phased out ends
+    crate::impls::land_auras::sync(g)?;
     sba_land_auras(g)?;
     sba_attachments(g)?;
     sba_toughness(g)?;
@@ -328,7 +329,7 @@ pub fn check_state(g: &mut Game) -> Res {
 /// 704.5m, 704.5n: an Equipment on what is no creature (any more) becomes unattached; an Aura on what its Enchant line
 /// no longer allows goes to its owner's graveyard. (A host that left is `aura_fall`'s and `sba_land_auras`' business,
 /// and protection is checked where it is gained, not here.)
-fn sba_attachments(g: &mut Game) -> Res {
+pub(crate) fn sba_attachments(g: &mut Game) -> Res {
     let host_of = |g: &Game, m: crate::ids::PermId| {
         let x = g.perm(m);
         let h = x.attached.filter(|_| x.on_bf && !x.phased)?;
