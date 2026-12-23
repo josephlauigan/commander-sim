@@ -394,7 +394,7 @@ fn bestowed(g: &Game, m: PermId) -> Vec<CardId> {
 
 /// bestow {2}{W}{W}: an Aura on the best creature (the commander in Light-Paws), +X/+X for creatures and Auras
 fn bestow_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post != Some(false) || !can_pay_spell(g, p, c, 2, "WW", false) {
+    if post != Some(false) || !crate::engine::mana::can_pay_cast(g, p, c, 2, "WW") {
         return Ok(vec![]);
     }
     let Some(host) = common::own_host(g, p, &common::AURA, None) else { return Ok(vec![]) };
@@ -408,11 +408,11 @@ fn bestow_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
 fn bestow_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, host) = unpack(arg);
     let (c, host) = (CardId(c as u16), PermId(host));
-    if !g.player(p).hand.contains(&c) || !on(g, p, host) || !can_pay_spell(g, p, c, 2, "WW", false) {
+    if !g.player(p).hand.contains(&c) || !on(g, p, host) || !crate::engine::mana::can_pay_cast(g, p, c, 2, "WW") {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    pay_spell(g, p, c, 2, "WW", false)?;
+    crate::engine::mana::pay_cast(g, p, c, 2, "WW")?;
     crate::glog!(g, "  {} bestows Eidolon of Countless Battles on {}", pname(g, p), g.perm(host).name);
     let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if !through.window(g, p, c, 4.0, vec![])? {
@@ -607,7 +607,7 @@ fn archers_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 // ======================================================== Jaxis, the Troublemaker
 /// blitz {1}{R}: haste, draw when it dies, sacrificed at end of turn
 fn jaxis_blitz(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post != Some(false) || !can_pay_spell(g, p, c, 1, "R", false) || !castable(g, p, c, "hand") {
+    if post != Some(false) || !crate::engine::mana::can_pay_cast(g, p, c, 1, "R") || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -619,11 +619,11 @@ fn jaxis_blitz(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
 
 pub fn jaxis_blitz_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 1, "R", false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 1, "R") {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    pay_spell(g, p, c, 1, "R", false)?;
+    crate::engine::mana::pay_cast(g, p, c, 1, "R")?;
     crate::glog!(g, "  {} casts Jaxis for its blitz cost", pname(g, p));
     let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if !through.window(g, p, c, 3.0, vec![])? {
@@ -794,7 +794,7 @@ pub fn mardu_discard(g: &mut Game, p: PlayerId) -> Res {
 /// always made Warriors. At end of turn the AI now picks a mode: the Warriors (1.2), or the discard when the most
 /// threatening opponent holds enough cards for it to be worth more (0.3 a card: five or more).
 fn mardu_eot(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post.is_some() || !can_pay_spell(g, p, c, 0, "RWB", false) {
+    if post.is_some() || !crate::engine::mana::can_pay_cast(g, p, c, 0, "RWB") {
         return Ok(vec![]);
     }
     let disc = mardu_discard_value(g, p);
@@ -806,11 +806,11 @@ fn mardu_eot(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Ve
 
 fn mardu_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId((arg & 0xffff) as u16);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 0, "RWB", false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 0, "RWB") {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    pay_spell(g, p, c, 0, "RWB", false)?;
+    crate::engine::mana::pay_cast(g, p, c, 0, "RWB")?;
     let mode = if arg >> 16 == 1 { Some("discard") } else { None };
     cast_card(g, p, c, "lib", Ctx { mode, ..Ctx::default() })?;
     Ok(true)
@@ -970,7 +970,7 @@ pub fn miracle_options(g: &mut Game, p: PlayerId, _post: Option<bool>) -> Res<Ve
     if st != g.turn_stamp()
         || !g.player(p).hand.contains(&c)
         || &*g.db.get(c).name != "Reforge the Soul"
-        || !can_pay_spell(g, p, c, 1, "R", false)
+        || !crate::engine::mana::can_pay_cast(g, p, c, 1, "R")
     {
         return Ok(vec![]);
     }
@@ -986,10 +986,10 @@ pub fn miracle_options(g: &mut Game, p: PlayerId, _post: Option<bool>) -> Res<Ve
 
 fn miracle_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 1, "R", false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 1, "R") {
         return Ok(false);
     }
-    pay_spell(g, p, c, 1, "R", false)?;
+    crate::engine::mana::pay_cast(g, p, c, 1, "R")?;
     g.player_mut(p).miracle = None;
     crate::glog!(g, "  {} casts Reforge the Soul for its miracle cost", pname(g, p));
     cast_card(g, p, c, "hand", Ctx::default())?;
@@ -2271,7 +2271,7 @@ fn golgari_charm(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 }
 
 fn golgari_opts(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
-    if !can_pay_spell(g, p, c, 0, "BG", false) {
+    if !crate::engine::mana::can_pay_cast(g, p, c, 0, "BG") {
         return Ok(vec![]);
     }
     let mut o = vec![];
@@ -2296,11 +2296,11 @@ fn golgari_ench(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 /// partials._cast_mode: Golgari Charm cast for this mode
 fn cast_mode(g: &mut Game, p: PlayerId, c: CardId, mode: Sym) -> Res<bool> {
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 0, "BG", false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 0, "BG") {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    pay_spell(g, p, c, 0, "BG", false)?;
+    crate::engine::mana::pay_cast(g, p, c, 0, "BG")?;
     cast_card(g, p, c, "lib", Ctx { mode: Some(mode), ..Ctx::default() })?;
     if !g.player(p).gy.contains(&c) {
         g.player_mut(p).gy.push(c);
@@ -2313,7 +2313,7 @@ pub fn regen_wipe(g: &mut Game, p: PlayerId) -> Res<bool> {
     let Some(c) = g.player(p).hand.iter().copied().find(|&x| &*g.db.get(x).name == "Golgari Charm") else {
         return Ok(false);
     };
-    if !can_pay_spell(g, p, c, 0, "BG", false) || !castable(g, p, c, "hand") {
+    if !crate::engine::mana::can_pay_cast(g, p, c, 0, "BG") || !castable(g, p, c, "hand") {
         return Ok(false);
     }
     if creatures_of(g, p).into_iter().map(|m| pval(g, m)).psum() < 8.0 {
@@ -2420,7 +2420,7 @@ fn insight(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
 }
 
 fn insight_opt(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post != Some(false) || !can_pay_spell(g, p, c, 2, "G", false) {
+    if post != Some(false) || !crate::engine::mana::can_pay_cast(g, p, c, 2, "G") {
         return Ok(vec![]);
     }
     let good: Vec<PermId> = g
@@ -2442,11 +2442,11 @@ fn insight_opt(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
 fn insight_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, t) = unpack(arg);
     let (c, t) = (CardId(c as u16), PermId(t));
-    if !g.player(p).hand.contains(&c) || !on(g, p, t) || !can_pay_spell(g, p, c, 2, "G", false) {
+    if !g.player(p).hand.contains(&c) || !on(g, p, t) || !crate::engine::mana::can_pay_cast(g, p, c, 2, "G") {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    pay_spell(g, p, c, 2, "G", false)?;
+    crate::engine::mana::pay_cast(g, p, c, 2, "G")?;
     cast_card(g, p, c, "lib", Ctx { host: Some(t), ..Ctx::default() })?;
     if !g.player(p).gy.contains(&c) {
         g.player_mut(p).gy.push(c);

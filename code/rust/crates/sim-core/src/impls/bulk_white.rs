@@ -384,12 +384,16 @@ pub fn face_up_options(g: &mut Game, p: PlayerId, post: Option<bool>) -> Res<Vec
 /// Casting a morph or disguise card face down for {3}: Exalted Angel when it can't be cast for {4}{W}{W}; a disguise
 /// creature when turning it up has a good target (a normal cast is cheaper otherwise).
 fn down_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post.is_none() || g.active != Some(p) || !can_pay_spell(g, p, c, 3, "", false) || !castable(g, p, c, "hand") {
+    if post.is_none()
+        || g.active != Some(p)
+        || !crate::engine::mana::can_pay_cast(g, p, c, 3, "")
+        || !castable(g, p, c, "hand")
+    {
         return Ok(vec![]);
     }
     let name = name_of(g, c).to_string();
     let (cg, cp) = cost_of(g, p, c);
-    let normal = can_pay_spell(g, p, c, cg, &cp, false);
+    let normal = crate::engine::mana::can_pay_cast(g, p, c, cg, &cp);
     let (gn, pips) = up_cost(&name).unwrap();
     let u = if name == EXALTED {
         if normal {
@@ -730,7 +734,10 @@ pub(crate) fn cast_aura_on(
     pips: &str,
     color: Option<char>,
 ) -> Res<bool> {
-    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, gn, pips, false) || !pay_spell(g, p, c, gn, pips, false)? {
+    if !castable(g, p, c, "hand")
+        || !crate::engine::mana::can_pay_cast(g, p, c, gn, pips)
+        || !crate::engine::mana::pay_cast(g, p, c, gn, pips)?
+    {
         return Ok(false);
     }
     if let Some(ch) = color {
@@ -836,7 +843,10 @@ pub fn cast_holy(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     if foretold_turn(g, p, c).is_some() && !from_exile {
         return Ok(false); // foretold this turn: not yet
     }
-    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, 2, "W", false) || !pay_spell(g, p, c, 2, "W", false)? {
+    if !castable(g, p, c, "hand")
+        || !crate::engine::mana::can_pay_cast(g, p, c, 2, "W")
+        || !crate::engine::mana::pay_cast(g, p, c, 2, "W")?
+    {
         return Ok(false);
     }
     g.player_mut(p).impulse_long.retain(|x| x.0 != c);
@@ -1024,7 +1034,7 @@ fn fate_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 /// destroying (the full-cost cast goes through the generic removal options)
 fn fate_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let _ = post;
-    if !can_pay_spell(g, p, c, 2, "W", false) || !castable(g, p, c, "hand") {
+    if !crate::engine::mana::can_pay_cast(g, p, c, 2, "W") || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
     let tg: Vec<PermId> = legal_targets(g, p, "destroy", "nl", false, Some(c))
@@ -1047,7 +1057,7 @@ fn fate_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !live(g, t) || !g.perm(t).tapped || !g.is_creature(t) || untargetable(g, t) {
         return Ok(false);
     }
-    if !can_pay_spell(g, p, c, 2, "W", false) || !pay_spell(g, p, c, 2, "W", false)? {
+    if !crate::engine::mana::can_pay_cast(g, p, c, 2, "W") || !crate::engine::mana::pay_cast(g, p, c, 2, "W")? {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx { target: Some(t), ..Ctx::default() })

@@ -653,7 +653,7 @@ pub fn imps_mischief(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
         || g.db.get(spell).land
         || g.player(q).life <= mv + 6
         || !super::t6_counters::would_redirect(g, q, id)
-        || !can_pay_spell(g, q, c, 1, "B", false)
+        || !crate::engine::mana::can_pay_cast(g, q, c, 1, "B")
     {
         return Ok(false);
     }
@@ -969,11 +969,11 @@ pub fn rebirth_protect(g: &mut Game, p: PlayerId, m: PermId, kind: Sym) -> Res<b
         || pval(g, m) < 3.0
         || g.player(p).life <= 6
         || !castable(g, p, c, "hand")
-        || !can_pay_spell(g, p, c, 0, "B", false)
+        || !crate::engine::mana::can_pay_cast(g, p, c, 0, "B")
     {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, 0, "B", false)? {
+    if !crate::engine::mana::pay_cast(g, p, c, 0, "B")? {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx { target: Some(m), ..Ctx::default() })

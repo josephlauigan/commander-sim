@@ -975,12 +975,12 @@ pub fn cast_teferis_protection_then(
     if g.player(q).life_locked
         || silenced(g, q)
         || !crate::engine::cast::castable(g, q, c, "hand")
-        || !crate::engine::mana::can_pay_spell(g, q, c, gn, &pips, false)
+        || !crate::engine::mana::can_pay_cast(g, q, c, gn, &pips)
     {
         return Ok(false);
     }
     g.player_mut(q).hand.retain(|&x| x != c);
-    crate::engine::mana::pay_spell(g, q, c, gn, &pips, false)?;
+    crate::engine::mana::pay_cast(g, q, c, gn, &pips)?;
     let pl = g.player_mut(q);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);

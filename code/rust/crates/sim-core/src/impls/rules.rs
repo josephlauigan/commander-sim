@@ -563,7 +563,7 @@ fn fof_order(g: &mut Game, p: PlayerId, from: usize) -> Res {
 // ================================================================== Boros Charm
 /// 4 damage to a player at 4 life or less (the indestructible mode is the protection AI's)
 fn boros_charm(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
-    if !can_pay_spell(g, p, c, 0, "RW", false) || !castable(g, p, c, "hand") {
+    if !crate::engine::mana::can_pay_cast(g, p, c, 0, "RW") || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
     let lethal =
@@ -579,11 +579,11 @@ fn boros_charm(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res
 fn boros_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, q) = unpack(arg);
     let (c, q) = (CardId(c as u16), PlayerId(q as u8));
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 0, "RW", false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 0, "RW") {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    pay_spell(g, p, c, 0, "RW", false)?;
+    crate::engine::mana::pay_cast(g, p, c, 0, "RW")?;
     let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
     let ok = through.window(g, p, c, 6.0, vec![])?;
     if ok {

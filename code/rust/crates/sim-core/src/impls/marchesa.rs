@@ -9,7 +9,7 @@ use super::partials::{at_once, remove_card};
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::cast_card;
 use crate::engine::life::check_state;
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
+use crate::engine::mana::{can_pay, pay};
 use crate::engine::pool::Kind;
 use crate::engine::removal::legal_targets;
 use crate::engine::repl;
@@ -222,7 +222,7 @@ fn thief_flash(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
     if post.is_some()
         || g.active == Some(p)
         || !g.player(p).hand.contains(&c)
-        || !can_pay_spell(g, p, c, 2, "UB", false)
+        || !crate::engine::mana::can_pay_cast(g, p, c, 2, "UB")
     {
         return Ok(vec![]);
     }
@@ -236,10 +236,10 @@ fn thief_flash(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
 /// marchesa.IC_cast_perm(g, p, c, 2, 'UB')
 fn thief_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 2, "UB", false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 2, "UB") {
         return Ok(false);
     }
-    pay_spell(g, p, c, 2, "UB", false)?;
+    crate::engine::mana::pay_cast(g, p, c, 2, "UB")?;
     cast_card(g, p, c, "hand", Ctx::default())?;
     Ok(true)
 }

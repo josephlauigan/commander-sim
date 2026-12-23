@@ -16,7 +16,7 @@ use crate::ai::brain::{max_x, pay_x};
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, casts_this_turn, copy_spell, is_casts, spell_targets};
 use crate::engine::life::check_state;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana};
+use crate::engine::mana::{can_pay, cost_of, pay, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
@@ -964,12 +964,12 @@ fn mastery_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
     let k = pool.len() as f64;
     let best = pool.iter().filter_map(|&x| cast_worth(g, p, x)).fold(0.0, f64::max);
     let one = 1.0 + 0.4 * best + 0.5 * pay;
-    if pool.len() >= 4 && can_pay_spell(g, p, c, 5, "RRR", false) {
+    if pool.len() >= 4 && crate::engine::mana::can_pay_cast(g, p, c, 5, "RRR") {
         // every copy is worth at least the one copy of the best of them
         let u = (3.0 + 0.5 * k + 1.5 * pay).max(one + 0.5 * (k - 1.0));
         o.push(plan(u, format!("{MASTERY} overload ({k} spells)"), mastery_go, c.0 as i64 | 1 << 32));
     }
-    if best >= 4.0 && can_pay_spell(g, p, c, 3, "R", false) {
+    if best >= 4.0 && crate::engine::mana::can_pay_cast(g, p, c, 3, "R") {
         o.push(plan(one, format!("{MASTERY} (one spell)"), mastery_go, c.0 as i64));
     }
     Ok(o)
@@ -979,10 +979,10 @@ fn mastery_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId((arg & 0xffff) as u16);
     let overload = arg >> 32 != 0;
     let (gn, pips) = if overload { (5, "RRR") } else { (3, "R") };
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gn, pips, false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, gn, pips) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, pips, false)?;
+    crate::engine::mana::pay_cast(g, p, c, gn, pips)?;
     cast_card(g, p, c, "hand", Ctx { overload, ..Ctx::default() })?;
     Ok(true)
 }
@@ -1467,7 +1467,10 @@ fn radical_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
     if post.is_none() && g.active == Some(p) {
         return Ok(vec![]);
     }
-    if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, 1, "U", false) || discard_choice(g, p).is_none() {
+    if !g.player(p).gy.contains(&c)
+        || !crate::engine::mana::can_pay_cast(g, p, c, 1, "U")
+        || discard_choice(g, p).is_none()
+    {
         return Ok(vec![]);
     }
     Ok(vec![plan(1.7, "Radical Idea (jump-start)".into(), radical_go, c.0 as i64)])
@@ -1484,10 +1487,10 @@ fn discard_choice(g: &Game, p: PlayerId) -> Option<CardId> {
 fn radical_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let Some(d) = discard_choice(g, p) else { return Ok(false) };
-    if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, 1, "U", false) {
+    if !g.player(p).gy.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 1, "U") {
         return Ok(false);
     }
-    pay_spell(g, p, c, 1, "U", false)?;
+    crate::engine::mana::pay_cast(g, p, c, 1, "U")?;
     let spent = crate::engine::cast::take_mana_record(g, p);
     discard_cards(g, p, &[d])?;
     crate::engine::cast::put_mana_record(g, spent);

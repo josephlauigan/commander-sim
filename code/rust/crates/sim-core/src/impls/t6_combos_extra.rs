@@ -350,7 +350,8 @@ fn oracle_available(g: &Game, p: PlayerId) -> bool {
 
 fn breach_ready(g: &Game, p: PlayerId, with_oracle: bool) -> Ready {
     let breach = bf(g, p, BREACH).is_some()
-        || in_hand(g, p, BREACH).is_some_and(|c| castable(g, p, c, "hand") && can_pay_spell(g, p, c, 1, "R", false));
+        || in_hand(g, p, BREACH)
+            .is_some_and(|c| castable(g, p, c, "hand") && crate::engine::mana::can_pay_cast(g, p, c, 1, "R"));
     let led = bf(g, p, LED).is_some() || in_hand(g, p, LED).is_some_and(|c| castable(g, p, c, "hand"));
     // (escape takes everything from the graveyard: Rest in Peace leaves it empty)
     if !breach || !led || !check::graveyard_works(g, p) {

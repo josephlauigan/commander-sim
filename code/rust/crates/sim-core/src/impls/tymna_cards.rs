@@ -14,7 +14,7 @@ use super::partials::eot_kw;
 use crate::ai::hand_key; // --- phase4-hand-off
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{castable, casts_this_turn};
-use crate::engine::mana::{Source, Unit, can_pay, can_pay_spell, pay, pay_spell};
+use crate::engine::mana::{Source, Unit, can_pay, can_pay_spell, pay};
 use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
@@ -1677,15 +1677,15 @@ fn blessing_protect(
         return Ok(false);
     }
     // {1}{W/P}
-    let by_mana = can_pay_spell(g, owner_p, c, 1, "W", false);
-    if !by_mana && !(g.player(owner_p).life > 6 && can_pay_spell(g, owner_p, c, 1, "", false)) {
+    let by_mana = crate::engine::mana::can_pay_cast(g, owner_p, c, 1, "W");
+    if !by_mana && !(g.player(owner_p).life > 6 && crate::engine::mana::can_pay_cast(g, owner_p, c, 1, "")) {
         return Ok(false);
     }
     crate::ai::decks::remove_from_hand(g, owner_p, c);
     if by_mana {
-        pay_spell(g, owner_p, c, 1, "W", false)?;
+        crate::engine::mana::pay_cast(g, owner_p, c, 1, "W")?;
     } else {
-        pay_spell(g, owner_p, c, 1, "", false)?;
+        crate::engine::mana::pay_cast(g, owner_p, c, 1, "")?;
         let spent = crate::engine::cast::take_mana_record(g, owner_p);
         crate::engine::life::lose_life(g, owner_p, 2, Some(owner_p), "life", None)?;
         crate::engine::cast::put_mana_record(g, spent);
@@ -1772,10 +1772,10 @@ fn archfiend_save(g: &mut Game, src: PermId, p: PlayerId) -> Res<bool> {
     let Some(c) = g.player(p).hand.iter().copied().find(|&x| &*g.db.get(x).name == RESTO) else {
         return Ok(false);
     };
-    if !can_pay_spell(g, p, c, 3, "W", false) {
+    if !crate::engine::mana::can_pay_cast(g, p, c, 3, "W") {
         return Ok(false);
     }
-    pay_spell(g, p, c, 3, "W", false)?;
+    crate::engine::mana::pay_cast(g, p, c, 3, "W")?;
     crate::glog!(g, "  {} casts {} in response to the oil counter trigger", g.player(p).name, RESTO);
     g.resto_target = Some(src);
     let r = crate::engine::cast::cast_card(g, p, c, "hand", crate::state::Ctx::default());
@@ -2189,7 +2189,7 @@ fn endurance_protect(g: &mut Game, owner_p: PlayerId, m: PermId, kind: Sym, acto
     };
     if !(g.perm(m).is_cmd || pval(g, m) >= 4.0)
         || !castable(g, owner_p, c, "hand")
-        || !can_pay_spell(g, owner_p, c, 1, "B", false)
+        || !crate::engine::mana::can_pay_cast(g, owner_p, c, 1, "B")
     {
         return Ok(false);
     }
@@ -2200,7 +2200,7 @@ fn endurance_protect(g: &mut Game, owner_p: PlayerId, m: PermId, kind: Sym, acto
 pub fn cast_endurance(g: &mut Game, owner_p: PlayerId, c: CardId, m: PermId) -> Res<bool> {
     const ENDURANCE: &str = "Dark Endurance";
     crate::ai::decks::remove_from_hand(g, owner_p, c);
-    pay_spell(g, owner_p, c, 1, "B", false)?;
+    crate::engine::mana::pay_cast(g, owner_p, c, 1, "B")?;
     let pl = g.player_mut(owner_p);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
@@ -2230,7 +2230,7 @@ fn endurance_wipe(g: &mut Game, q: PlayerId) -> Res {
     });
     if let Some(m) = cmd
         && castable(g, q, c, "hand")
-        && can_pay_spell(g, q, c, 1, "B", false)
+        && crate::engine::mana::can_pay_cast(g, q, c, 1, "B")
     {
         cast_endurance(g, q, c, m)?;
     }

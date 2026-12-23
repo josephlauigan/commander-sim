@@ -119,7 +119,7 @@ fn archivist_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> 
 pub fn will_value(g: &Game, p: PlayerId) -> Option<f64> {
     let w = g.db.id("Yawgmoth's Will")?;
     let pl = g.player(p);
-    if pl.yawg || g.active != Some(p) || !can_pay_spell(g, p, w, 2, "B", false) {
+    if pl.yawg || g.active != Some(p) || !crate::engine::mana::can_pay_cast(g, p, w, 2, "B") {
         return None;
     }
     let left = total_mana_spell(g, p, w, false).saturating_sub(3);
@@ -168,7 +168,7 @@ fn will_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&w) || will_value(g, p).is_none() {
         return Ok(false);
     }
-    pay_spell(g, p, w, 2, "B", false)?;
+    crate::engine::mana::pay_cast(g, p, w, 2, "B")?;
     cast_card(g, p, w, "hand", Ctx::default())?;
     Ok(true)
 }

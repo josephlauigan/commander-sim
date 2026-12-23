@@ -697,7 +697,7 @@ fn insight(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<
         return Ok(vec![]);
     }
     let gn = insight_cost(g, p);
-    if gn > 2 || !can_pay_spell(g, p, c, gn, "B", false) || !can_pay_spell(g, p, c, gn + 1, "B", false) {
+    if gn > 2 || !crate::engine::mana::can_pay_cast(g, p, c, gn + 1, "B") {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -709,11 +709,11 @@ fn insight(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<
 
 fn insight_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, gn) = (CardId(arg as u16), (arg >> 32) as u32);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gn + 1, "B", false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, gn + 1, "B") {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    pay_spell(g, p, c, gn + 1, "B", false)?;
+    crate::engine::mana::pay_cast(g, p, c, gn + 1, "B")?;
     g.player_mut(p).spells_this_turn += 1;
     let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if !through.resolves {
@@ -2001,7 +2001,7 @@ fn necro_flash(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
         || g.player(p).key != "seph"
         || g.active == Some(p)
         || !g.player(p).hand.contains(&c)
-        || !can_pay_spell(g, p, c, 2, "B", false)
+        || !crate::engine::mana::can_pay_cast(g, p, c, 2, "B")
     {
         return Ok(vec![]);
     }
@@ -2024,11 +2024,14 @@ fn necro_flash(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
 
 fn necro_flash_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, cd, src) = (CardId(arg as u16), CardId((arg >> 16) as u16), PlayerId((arg >> 32) as u8));
-    if !g.player(p).hand.contains(&c) || !g.player(src).gy.contains(&cd) || !can_pay_spell(g, p, c, 2, "B", false) {
+    if !g.player(p).hand.contains(&c)
+        || !g.player(src).gy.contains(&cd)
+        || !crate::engine::mana::can_pay_cast(g, p, c, 2, "B")
+    {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    pay_spell(g, p, c, 2, "B", false)?;
+    crate::engine::mana::pay_cast(g, p, c, 2, "B")?;
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
@@ -2892,7 +2895,7 @@ pub(crate) fn rtf_copy(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> R
     if g.in_rtf || !g.player(p).hand.contains(&c) || !(sd.instant || sd.sorcery) || spell == c {
         return Ok(());
     }
-    if spell_copy_value(g, p, spell) < 5.0 || !can_pay_spell(g, p, c, 1, "RR", false) {
+    if spell_copy_value(g, p, spell) < 5.0 || !crate::engine::mana::can_pay_cast(g, p, c, 1, "RR") {
         return Ok(());
     }
     g.in_rtf = true;
@@ -2903,7 +2906,7 @@ pub(crate) fn rtf_copy(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> R
 
 fn rtf_copy_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
     remove_card(&mut g.player_mut(p).hand, c);
-    pay_spell(g, p, c, 1, "RR", false)?;
+    crate::engine::mana::pay_cast(g, p, c, 1, "RR")?;
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
@@ -4517,11 +4520,15 @@ pub fn resto_cast(g: &mut Game, p: PlayerId, m: PermId, why: &str) -> Res<bool> 
 /// upkeep (rebound). True if m got away (false if Ephemerate couldn't be cast or was countered)
 pub fn ephemerate_cast(g: &mut Game, p: PlayerId, m: PermId, why: &str) -> Res<bool> {
     let Some(c) = g.db.id("Ephemerate").filter(|c| g.player(p).hand.contains(c)) else { return Ok(false) };
-    if !on_bf_of(g, p, m) || g.perm(m).token || !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, 0, "W", false) {
+    if !on_bf_of(g, p, m)
+        || g.perm(m).token
+        || !castable(g, p, c, "hand")
+        || !crate::engine::mana::can_pay_cast(g, p, c, 0, "W")
+    {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    pay_spell(g, p, c, 0, "W", false)?;
+    crate::engine::mana::pay_cast(g, p, c, 0, "W")?;
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
@@ -4557,7 +4564,7 @@ fn ephemerate_value(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -
     if crate::human::is_human(g, p)
         || t6(g, p)
         || !g.player(p).hand.contains(&c)
-        || !can_pay_spell(g, p, c, 0, "W", false)
+        || !crate::engine::mana::can_pay_cast(g, p, c, 0, "W")
     {
         return Ok(vec![]);
     }
@@ -4600,7 +4607,11 @@ pub fn momentary_blink_cast(g: &mut Game, p: PlayerId, m: PermId, why: &str) -> 
         return Ok(false);
     }
     let (gn, pips, zone) = if from_hand { (1, "W", "hand") } else { (3, "U", "gy") };
-    if !on_bf_of(g, p, m) || g.perm(m).token || !castable(g, p, c, zone) || !can_pay_spell(g, p, c, gn, pips, false) {
+    if !on_bf_of(g, p, m)
+        || g.perm(m).token
+        || !castable(g, p, c, zone)
+        || !crate::engine::mana::can_pay_cast(g, p, c, gn, pips)
+    {
         return Ok(false);
     }
     // the spell is white (from either zone): a creature with protection from white is no target
@@ -4612,7 +4623,7 @@ pub fn momentary_blink_cast(g: &mut Game, p: PlayerId, m: PermId, why: &str) -> 
     } else {
         remove_card(&mut g.player_mut(p).gy, c);
     }
-    pay_spell(g, p, c, gn, pips, false)?;
+    crate::engine::mana::pay_cast(g, p, c, gn, pips)?;
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
@@ -4648,7 +4659,7 @@ pub fn momentary_blink_cast(g: &mut Game, p: PlayerId, m: PermId, why: &str) -> 
 fn momentary_blink_value(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
     let from_hand = g.player(p).hand.contains(&c);
     let (gn, pips) = if from_hand { (1, "W") } else { (3, "U") };
-    if crate::human::is_human(g, p) || t6(g, p) || !can_pay_spell(g, p, c, gn, pips, false) {
+    if crate::human::is_human(g, p) || t6(g, p) || !crate::engine::mana::can_pay_cast(g, p, c, gn, pips) {
         return Ok(vec![]);
     }
     let cands: Vec<(f64, PermId)> = g
@@ -5031,8 +5042,12 @@ fn veyran_protect_swat(g: &mut Game, owner: PlayerId, kind: Sym, actor: PlayerId
             .filter(|&x| !g.perm(x).phased && !untargetable(g, x) && (g.is_creature(x) || kind != "dmg"))
             .collect();
         // free with the commander out, but still taxed (Defense Grid): `altcost::tax` is 0 when nothing taxes spells
-        let swat_generic = if free { crate::engine::altcost::tax(g, owner, sw) } else { 2 };
-        if !alt.is_empty() && cast_response(g, owner, sw, swat_generic, if free { "" } else { "R" })? {
+        let (swat_generic, swat_pips) = if free {
+            (crate::engine::altcost::tax(g, owner, sw), String::new())
+        } else {
+            crate::engine::mana::cost_of_alt(g, owner, sw, 2, "R")
+        };
+        if !alt.is_empty() && cast_response(g, owner, sw, swat_generic, &swat_pips)? {
             let t = first_max(&alt, |x| pval(g, x)).unwrap();
             crate::glog!(
                 g,

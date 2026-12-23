@@ -526,7 +526,7 @@ fn mastery_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
     if post.is_none() || st != g.turn_stamp() || mc != c || !g.player(p).hand.contains(&c) {
         return Ok(vec![]);
     }
-    if !can_pay_spell(g, p, c, 1, "U", false) || !castable(g, p, c, "hand") {
+    if !crate::engine::mana::can_pay_cast(g, p, c, 1, "U") || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -538,10 +538,10 @@ fn mastery_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
 
 fn mastery_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 1, "U", false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 1, "U") {
         return Ok(false);
     }
-    pay_spell(g, p, c, 1, "U", false)?;
+    crate::engine::mana::pay_cast(g, p, c, 1, "U")?;
     g.player_mut(p).miracle = None;
     crate::glog!(g, "  {} casts Temporal Mastery for its miracle cost", pname(g, p));
     cast_card(g, p, c, "hand", Ctx::default())?;

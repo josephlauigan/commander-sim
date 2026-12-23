@@ -53,7 +53,7 @@ use crate::engine::cast::cast_card;
 use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::control::Duration;
 use crate::engine::life::{gain, lose_life};
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, restr_ok};
+use crate::engine::mana::{can_pay, pay, restr_ok};
 use crate::engine::pool::Restr;
 use crate::engine::removal::{apply_removal, apply_wipe};
 use crate::engine::repl;
@@ -465,7 +465,7 @@ fn damn_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
     if post.is_none()
         || g.active != Some(p)
         || !g.player(p).hand.contains(&c)
-        || !can_pay_spell(g, p, c, 2, "WW", false)
+        || !crate::engine::mana::can_pay_cast(g, p, c, 2, "WW")
     {
         return Ok(vec![]);
     }
@@ -483,10 +483,10 @@ fn damn_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
 
 fn damn_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 2, "WW", false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 2, "WW") {
         return Ok(false);
     }
-    let paid = pay_spell(g, p, c, 2, "WW", false);
+    let paid = crate::engine::mana::pay_cast(g, p, c, 2, "WW");
     if !paid? {
         return Ok(false);
     }

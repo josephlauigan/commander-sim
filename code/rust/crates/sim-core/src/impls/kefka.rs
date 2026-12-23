@@ -411,8 +411,10 @@ fn omens_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<V
     if post.is_none() || crate::human::is_human(g, p) || alive_opps(g, p).iter().all(|&q| g.player(q).hand.is_empty()) {
         return Ok(vec![]);
     }
-    let Some((_, x)) = converge_plan(g, p, 4, 'B') else { return Ok(vec![]) };
-    if !can_pay_spell(g, p, c, 4, "B", false) {
+    // (the generic part with every cost increase and reduction, CR 601.2f)
+    let (gn, _) = crate::engine::mana::cost_of_alt(g, p, c, 4, "B");
+    let Some((_, x)) = converge_plan(g, p, gn, 'B') else { return Ok(vec![]) };
+    if !crate::engine::mana::can_pay_cast(g, p, c, 4, "B") {
         return Ok(vec![]);
     }
     let best = alive_opps(g, p).iter().map(|&q| g.player(q).hand.len()).max().unwrap_or(0) as u32;
@@ -426,10 +428,11 @@ fn omens_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<V
 
 fn omens_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 4, "B", false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 4, "B") {
         return Ok(false);
     }
-    let Some((plan, x)) = converge_plan(g, p, 4, 'B') else { return Ok(false) };
+    let (gn, _) = crate::engine::mana::cost_of_alt(g, p, c, 4, "B");
+    let Some((plan, x)) = converge_plan(g, p, gn, 'B') else { return Ok(false) };
     g.pay_for = Some(c);
     crate::engine::cast::clear_mana_record(g); // the units spent below add up
     for (w, n, col) in plan {
@@ -513,7 +516,7 @@ fn grab_the_prize(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> 
 }
 
 fn grab_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post.is_none() || !can_pay_spell(g, p, c, 1, "R", false) || g.player(p).library.len() < 6 {
+    if post.is_none() || !crate::engine::mana::can_pay_cast(g, p, c, 1, "R") || g.player(p).library.len() < 6 {
         return Ok(vec![]);
     }
     let hand: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&x| x != c).collect();
@@ -535,13 +538,13 @@ fn grab_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Ve
 
 fn grab_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 1, "R", false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 1, "R") {
         return Ok(false);
     }
     let hand: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&x| x != c).collect();
     let Some(d) = discard_choice(g, p, &hand, 0) else { return Ok(false) };
     let nonland = !g.db.get(d).land;
-    pay_spell(g, p, c, 1, "R", false)?;
+    crate::engine::mana::pay_cast(g, p, c, 1, "R")?;
     let spent = crate::engine::cast::take_mana_record(g, p);
     discard_cards(g, p, &[d])?;
     crate::engine::cast::put_mana_record(g, spent);
@@ -691,7 +694,7 @@ fn stargaze_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// die this turn (the card's `noregen` and `exiledie` tags). X is the spare mana: the lethal amount for a creature
 /// worth killing, or for an opponent's life.
 fn disintegrate_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post.is_none() || !can_pay_spell(g, p, c, 0, "R", false) {
+    if post.is_none() || !crate::engine::mana::can_pay_cast(g, p, c, 0, "R") {
         return Ok(vec![]);
     }
     let maxx = crate::ai::brain::max_x(g, p, c, 1, false) as u32; // `cost_of_x`: a reducer applies to the generic part with X
@@ -790,7 +793,7 @@ fn splatter(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 }
 
 fn splatter_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post.is_none() || !can_pay_spell(g, p, c, 1, "UURR", false) {
+    if post.is_none() || !crate::engine::mana::can_pay_cast(g, p, c, 1, "UURR") {
         return Ok(vec![]);
     }
     let mut out = vec![];
@@ -827,10 +830,10 @@ fn splatter_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
 
 fn splatter_cast(g: &mut Game, p: PlayerId, arg: i64, mode: &'static str) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 1, "UURR", false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 1, "UURR") {
         return Ok(false);
     }
-    pay_spell(g, p, c, 1, "UURR", false)?;
+    crate::engine::mana::pay_cast(g, p, c, 1, "UURR")?;
     cast_card(g, p, c, "hand", Ctx { mode: Some(intern(mode)), ..Ctx::default() })?;
     Ok(true)
 }
@@ -852,7 +855,7 @@ fn embrace_gy(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<V
     if post != Some(false) && post != Some(true) {
         return Ok(vec![]);
     }
-    if g.player(p).life <= 8 || g.player(p).hand.is_empty() || !can_pay_spell(g, p, c, 1, "BB", false) {
+    if g.player(p).life <= 8 || g.player(p).hand.is_empty() || !crate::engine::mana::can_pay_cast(g, p, c, 1, "BB") {
         return Ok(vec![]);
     }
     if !g.player(p).perms.iter().any(|&m| g.is_creature(m) && !g.perm(m).phased) {
@@ -872,12 +875,12 @@ fn embrace_gy(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<V
 
 fn embrace_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).gy.contains(&c) || g.player(p).life <= 8 || !can_pay_spell(g, p, c, 1, "BB", false) {
+    if !g.player(p).gy.contains(&c) || g.player(p).life <= 8 || !crate::engine::mana::can_pay_cast(g, p, c, 1, "BB") {
         return Ok(false);
     }
     let hand = g.player(p).hand.clone();
     let Some(d) = discard_choice(g, p, &hand, 0) else { return Ok(false) };
-    pay_spell(g, p, c, 1, "BB", false)?;
+    crate::engine::mana::pay_cast(g, p, c, 1, "BB")?;
     let spent = crate::engine::cast::take_mana_record(g, p);
     lose_life(g, p, 3, Some(p), "life", None)?;
     discard_cards(g, p, &[d])?;
@@ -925,7 +928,7 @@ fn mayhem_gy(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Ve
         return Ok(vec![]);
     }
     // {B/R}: either colour pays
-    if !can_pay_spell(g, p, c, gn, "B", false) && !can_pay_spell(g, p, c, gn, "R", false) {
+    if !crate::engine::mana::can_pay_cast(g, p, c, gn, "B") && !crate::engine::mana::can_pay_cast(g, p, c, gn, "R") {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -941,11 +944,11 @@ pub(crate) fn mayhem_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let (gn, _) = alt_cost(&MAYHEM, cname(g, c)).unwrap();
-    let pip = if can_pay_spell(g, p, c, gn, "B", false) { "B" } else { "R" };
-    if !can_pay_spell(g, p, c, gn, pip, false) {
+    let pip = if crate::engine::mana::can_pay_cast(g, p, c, gn, "B") { "B" } else { "R" };
+    if !crate::engine::mana::can_pay_cast(g, p, c, gn, pip) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, pip, false)?;
+    crate::engine::mana::pay_cast(g, p, c, gn, pip)?;
     crate::glog!(g, "  {} casts {} from the graveyard (mayhem)", pname(g, p), cname(g, c));
     cast_card(g, p, c, "escape", Ctx::default())?;
     gy_left(g, p, 1)?;
@@ -969,7 +972,7 @@ fn professor_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Pla
 }
 
 fn professor_gy(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post.is_none() || !can_pay_spell(g, p, c, 1, "B", false) {
+    if post.is_none() || !crate::engine::mana::can_pay_cast(g, p, c, 1, "B") {
         return Ok(vec![]);
     }
     let fodder = professor_fodder(g, p);
@@ -1001,10 +1004,10 @@ fn professor_fodder(g: &Game, p: PlayerId) -> Option<CardId> {
 fn professor_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let Some(f) = professor_fodder(g, p) else { return Ok(false) };
-    if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, 1, "B", false) {
+    if !g.player(p).gy.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 1, "B") {
         return Ok(false);
     }
-    pay_spell(g, p, c, 1, "B", false)?;
+    crate::engine::mana::pay_cast(g, p, c, 1, "B")?;
     remove_card(&mut g.player_mut(p).gy, f);
     g.player_mut(p).exile.push(f);
     crate::glog!(g, "  {} exiles {} to return Postmortem Professor", pname(g, p), cname(g, f));
@@ -1238,12 +1241,12 @@ fn exile_perm_to_pile(g: &mut Game, m: PermId, o: PlayerId, c: CardId) -> Res {
 }
 
 fn voidborn_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post != Some(false) || !can_pay_spell(g, p, c, 0, "B", false) {
+    if post != Some(false) || !crate::engine::mana::can_pay_cast(g, p, c, 0, "B") {
         return Ok(vec![]);
     }
     // warp pays when the full cost can't be paid this turn, or there is more to cast than mana
     let (cg, cp) = crate::engine::mana::cost_of(g, p, c);
-    if can_pay_spell(g, p, c, cg, &cp, false) {
+    if crate::engine::mana::can_pay_cast(g, p, c, cg, &cp) {
         return Ok(vec![]);
     }
     let _ = c;
@@ -1256,10 +1259,10 @@ fn voidborn_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
 
 pub(crate) fn voidborn_warp(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 0, "B", false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 0, "B") {
         return Ok(false);
     }
-    pay_spell(g, p, c, 0, "B", false)?;
+    crate::engine::mana::pay_cast(g, p, c, 0, "B")?;
     cast_card(g, p, c, "hand", Ctx::default())?;
     let found = g.player(p).perms.iter().copied().find(|&m| g.perm(m).on_bf && g.perm(m).cd == Some(c));
     if let Some(m) = found {

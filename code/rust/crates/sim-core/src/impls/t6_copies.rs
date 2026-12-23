@@ -315,7 +315,7 @@ fn photo_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     if post.is_some() && g.active == Some(p) {
         return Ok(vec![]); // its own main phase: the usual cast
     }
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 2, "UU", false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 2, "UU") {
         return Ok(vec![]);
     }
     let mine: Vec<PermId> = g.player(p).perms.clone();
@@ -337,7 +337,7 @@ fn photo_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !copyable(g, p, t, Kind::Any) || g.perm(t).owner != p {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, 2, "UU", false)? {
+    if !crate::engine::mana::pay_cast(g, p, c, 2, "UU")? {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx { target: Some(t), ..Ctx::default() })?;

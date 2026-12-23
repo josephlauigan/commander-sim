@@ -846,7 +846,7 @@ fn evoke_solitude(g: &mut Game, p: PlayerId, c: CardId, x: CardId) -> Res<bool> 
 
 // ================================================================== dash: Ragavan
 fn ragavan_dash(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post != Some(false) || !can_pay_spell(g, p, c, 1, "R", false) || !castable(g, p, c, "hand") {
+    if post != Some(false) || !crate::engine::mana::can_pay_cast(g, p, c, 1, "R") || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
     if !super::lands::open_attack(g, p, 2, false) {
@@ -857,11 +857,11 @@ fn ragavan_dash(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
 
 pub(crate) fn ragavan_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 1, "R", false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 1, "R") {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    pay_spell(g, p, c, 1, "R", false)?;
+    crate::engine::mana::pay_cast(g, p, c, 1, "R")?;
     crate::glog!(g, "  {} dashes Ragavan", pname(g, p));
     let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if !through.window(g, p, c, 3.0, vec![])? {

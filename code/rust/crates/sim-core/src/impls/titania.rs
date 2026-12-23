@@ -20,7 +20,7 @@
 //! and End-Raze Forerunners when the attack is lethal through the blockers.
 
 use crate::cards::CardDb;
-use crate::engine::mana::{can_pay_spell, cost_of, pay_spell, total_mana};
+use crate::engine::mana::{can_pay_spell, cost_of, total_mana};
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::trigger_window;
 use crate::engine::values::{card_name, epow, etgh, pval};
@@ -619,10 +619,10 @@ fn expert_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Player
 /// cast an instant from the hand for {G} in response to removal on m (`gives`: what it does to m)
 pub fn cast_protect(g: &mut Game, p: PlayerId, name: &str, m: PermId, gives: fn(&mut Game, PermId)) -> Res<bool> {
     let Some(c) = in_hand(g, p, name) else { return Ok(false) };
-    if !can_pay_spell(g, p, c, 0, "G", false) || !crate::engine::cast::castable(g, p, c, "hand") {
+    if !crate::engine::mana::can_pay_cast(g, p, c, 0, "G") || !crate::engine::cast::castable(g, p, c, "hand") {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, 0, "G", false)? {
+    if !crate::engine::mana::pay_cast(g, p, c, 0, "G")? {
         return Ok(false);
     }
     let pl = g.player_mut(p);

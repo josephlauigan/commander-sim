@@ -3269,14 +3269,14 @@ pub fn embrace_person(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).gy.contains(&c) || g.player(p).life <= 3 || g.player(p).hand.is_empty() {
         return Ok(false);
     }
-    if !crate::engine::mana::can_pay_spell(g, p, c, 1, "BB", false) {
+    if !crate::engine::mana::can_pay_cast(g, p, c, 1, "BB") {
         return Ok(false);
     }
     let prompt = "Demonic Embrace: discard a card to cast it from your graveyard";
     let hand = g.player(p).hand.clone();
     let labels: Vec<String> = hand.iter().map(|&x| choices::card_label(g, x)).collect();
     let Some(k) = pick(g, p, "choose", prompt, &labels)? else { return Ok(true) };
-    crate::engine::mana::pay_spell(g, p, c, 1, "BB", false)?;
+    crate::engine::mana::pay_cast(g, p, c, 1, "BB")?;
     let spent = crate::engine::cast::take_mana_record(g, p);
     crate::engine::life::lose_life(g, p, 3, Some(p), "life", None)?;
     crate::engine::zones::discard_cards(g, p, &[hand[k]])?;

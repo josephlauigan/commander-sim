@@ -1291,7 +1291,7 @@ pub fn hold_oracle(g: &Game, p: PlayerId) -> bool {
         return false;
     }
     let Some(&sil) = g.player(p).hand.iter().find(|&&c| kd(g, c) == K::Silence) else { return false };
-    castable(g, p, sil, "hand") && can_pay_spell(g, p, sil, 0, "W", false)
+    castable(g, p, sil, "hand") && crate::engine::mana::can_pay_cast(g, p, sil, 0, "W")
 }
 
 /// the line from the current position, with the lock when opponents can stop a spell
@@ -1611,7 +1611,7 @@ fn plan_mode(
     // (counted too), the lock the pile carries, or Veil of Summer held with {G} open
     let veil = !led
         && pl.hand.iter().any(|&h| &*g.db.get(h).name == "Veil of Summer")
-        && g.db.id("Veil of Summer").is_some_and(|v| can_pay_spell(g, p, v, 0, "G", false));
+        && g.db.id("Veil of Summer").is_some_and(|v| crate::engine::mana::can_pay_cast(g, p, v, 0, "G"));
     if !risk_ok(gr, p, built.lock || veil) {
         return Err("the table's risk, with the pile's own cover");
     }

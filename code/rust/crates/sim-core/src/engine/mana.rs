@@ -907,6 +907,19 @@ pub fn pay_spell(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str,
     result
 }
 
+/// Can p pay for casting c by a cost card code names (a flash line, a blitz, an evoke or an adventure, a protector's
+/// cast, another face)? The cost increases and reductions apply to it as to any cast (CR 601.2f)
+pub fn can_pay_cast(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> bool {
+    let (generic, pips) = cost_of_alt(g, p, c, generic, pips);
+    can_pay_spell(g, p, c, generic, &pips, false)
+}
+
+/// pay it (`can_pay_cast`); false (nothing paid) if p can't
+pub fn pay_cast(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Res<bool> {
+    let (generic, pips) = cost_of_alt(g, p, c, generic, pips);
+    pay_spell(g, p, c, generic, &pips, false)
+}
+
 /// Mana usable for this spell, for X and other cast-affordability estimates.
 pub fn total_mana_spell(g: &Game, p: PlayerId, c: CardId, convoke: bool) -> u32 {
     let _peek = peek(c);

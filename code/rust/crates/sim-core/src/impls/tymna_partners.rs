@@ -368,8 +368,7 @@ pub fn combat_trick(g: &mut Game, p: PlayerId, atk: &[PermId], assign: &[(PermId
         let b_dies = pa >= tb;
         let worth_a = g.perm(a).is_cmd || pval(g, a) >= 3.0;
         let worth_b = pval(g, b) >= 3.0;
-        let endure =
-            find(g, "Dark Endurance").is_some_and(|c| crate::engine::mana::can_pay_spell(g, p, c, 1, "B", false));
+        let endure = find(g, "Dark Endurance").is_some_and(|c| crate::engine::mana::can_pay_cast(g, p, c, 1, "B"));
         let save = a_dies && worth_a;
         let trade = !b_dies && worth_b && pa + 2 >= tb && (!a_dies || worth_a);
         if !(save || trade) {

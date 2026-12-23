@@ -1114,10 +1114,10 @@ fn beckoner_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
 
 pub(crate) fn warp_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 1, "B", false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 1, "B") {
         return Ok(false);
     }
-    pay_spell(g, p, c, 1, "B", false)?;
+    crate::engine::mana::pay_cast(g, p, c, 1, "B")?;
     cast_card(g, p, c, "hand", Ctx::default())?;
     let found = g.player(p).perms.iter().copied().find(|&m| g.perm(m).on_bf && g.perm(m).cd == Some(c));
     if let Some(m) = found {

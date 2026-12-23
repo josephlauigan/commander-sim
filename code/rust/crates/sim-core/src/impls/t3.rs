@@ -452,7 +452,7 @@ pub(crate) fn skeleton_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// castable from the graveyard with a Zombie; the Phyrexian Altar loop is a combo (see combos)
 fn gravecrawler(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     if post.is_none()
-        || !can_pay_spell(g, p, c, 0, "B", false)
+        || !crate::engine::mana::can_pay_cast(g, p, c, 0, "B")
         || !g.player(p).perms.iter().any(|&m| has_type(g, m, "zombie"))
     {
         return Ok(vec![]);
@@ -467,11 +467,11 @@ fn gravecrawler(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
 
 fn gravecrawler_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, 0, "B", false) {
+    if !g.player(p).gy.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 0, "B") {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).gy, c);
-    pay_spell(g, p, c, 0, "B", false)?;
+    crate::engine::mana::pay_cast(g, p, c, 0, "B")?;
     g.player_mut(p).spells_this_turn += 1;
     let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if through.window(g, p, c, 3.0, vec![])? {

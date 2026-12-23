@@ -5,7 +5,7 @@ use super::{is_main, pool};
 use crate::ai::hand_key; // --- phase4-hand-off
 use crate::cards::Types;
 use crate::engine::combat::blocked;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay};
 use crate::engine::removal::legal_targets;
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{army_of, epow, etgh, find, has, pval, silenced, threat};
@@ -735,8 +735,8 @@ pub fn wipe_eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerI
 /// ais.wipe_cost: Cyclonic Rift overloaded, Vandalblast overloaded, or the card's cost
 pub fn wipe_cost(g: &Game, p: PlayerId, c: CardId) -> (u32, String) {
     match g.db.get(c).tags.str(Tag::Wipe) {
-        Some("rift") => (6, "U".into()),
-        Some("vandal") => (4, "R".into()),
+        Some("rift") => crate::engine::mana::cost_of_alt(g, p, c, 6, "U"), // overload, with cost increases
+        Some("vandal") => crate::engine::mana::cost_of_alt(g, p, c, 4, "R"),
         _ => cost_of(g, p, c),
     }
 }
@@ -793,11 +793,11 @@ pub fn pay_card(g: &mut Game, p: PlayerId, c: CardId, kicked: u32) -> Res<bool> 
     let d = g.db.get(c);
     let pips = format!("{}{}", d.pips, if kicked > 0 { "W" } else { "" });
     let gn = d.generic + kicked;
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, gn, &pips) {
         return Ok(false);
     }
     remove_from_hand(g, p, c);
-    pay_spell(g, p, c, gn, &pips, false)?;
+    crate::engine::mana::pay_cast(g, p, c, gn, &pips)?;
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);

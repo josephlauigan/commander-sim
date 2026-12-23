@@ -52,9 +52,7 @@
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{castable, copy_spell, discard_worst};
 use crate::engine::life::{gain, lose_life};
-use crate::engine::mana::{
-    Source, Unit, can_pay, can_pay_spell, cost_of, land_colors_now, mana_units, pay, pay_spell, plan_pay,
-};
+use crate::engine::mana::{Source, Unit, can_pay, can_pay_spell, cost_of, land_colors_now, mana_units, pay, plan_pay};
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::values::{epow, etgh, has_type, ptypes, pval, untargetable};
@@ -525,7 +523,10 @@ fn vastlands_opts(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
     if post.is_none() || g.active != Some(p) || !pl.hand.contains(&c) || pl.hand.len() > 3 {
         return Ok(vec![]);
     }
-    if can_pay_spell(g, p, c, 5, "", false) || !can_pay_spell(g, p, c, 3, "", false) || !castable(g, p, c, "hand") {
+    if crate::engine::mana::can_pay_cast(g, p, c, 5, "")
+        || !crate::engine::mana::can_pay_cast(g, p, c, 3, "")
+        || !castable(g, p, c, "hand")
+    {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -537,11 +538,11 @@ fn vastlands_opts(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
 
 fn vastlands_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 3, "", false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 3, "") {
         return Ok(false);
     }
     crate::ai::decks::remove_from_hand(g, p, c);
-    pay_spell(g, p, c, 3, "", false)?;
+    crate::engine::mana::pay_cast(g, p, c, 3, "")?;
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);

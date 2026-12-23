@@ -9,7 +9,7 @@
 use super::common::proliferate;
 use crate::cards::{CardDb, Colors};
 use crate::engine::life::gain;
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
+use crate::engine::mana::{can_pay, pay};
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::{trigger_ability_window, trigger_window};
@@ -652,11 +652,11 @@ fn sephara_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
     if post == Some(true)
         || !g.player(p).hand.contains(&c)
         || g.active != Some(p)
-        || !can_pay_spell(g, p, c, 0, "W", false)
+        || !crate::engine::mana::can_pay_cast(g, p, c, 0, "W")
     {
         return Ok(vec![]);
     }
-    if flyers_to_tap(g, p).len() < 4 || can_pay_spell(g, p, c, 4, "WWW", false) {
+    if flyers_to_tap(g, p).len() < 4 || crate::engine::mana::can_pay_cast(g, p, c, 4, "WWW") {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -669,10 +669,10 @@ fn sephara_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
 fn sephara_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let fl = flyers_to_tap(g, p);
-    if !g.player(p).hand.contains(&c) || fl.len() < 4 || !can_pay_spell(g, p, c, 0, "W", false) {
+    if !g.player(p).hand.contains(&c) || fl.len() < 4 || !crate::engine::mana::can_pay_cast(g, p, c, 0, "W") {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, 0, "W", false)? {
+    if !crate::engine::mana::pay_cast(g, p, c, 0, "W")? {
         return Ok(false);
     }
     for &m in fl.iter().take(4) {

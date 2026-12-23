@@ -209,7 +209,11 @@ pub fn rain_enables(g: &mut Game, p: PlayerId, rain: CardId) -> Option<CardId> {
 /// worth casting it can't pay for otherwise (`rain_enables`); then that card is cast as usual, the lands' {B} paid
 /// last (`mana::Source::SacLand`)
 fn rain_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post.is_none() || g.active != Some(p) || !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, 0, "B", false) {
+    if post.is_none()
+        || g.active != Some(p)
+        || !castable(g, p, c, "hand")
+        || !crate::engine::mana::can_pay_cast(g, p, c, 0, "B")
+    {
         return Ok(vec![]);
     }
     let Some(t) = rain_enables(g, p, c) else { return Ok(vec![]) };

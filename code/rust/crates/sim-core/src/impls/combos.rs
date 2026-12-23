@@ -1123,7 +1123,7 @@ pub(crate) fn interrupted(g: &mut Game, p: PlayerId, keys: &[PermId]) -> Res<boo
                 continue;
             }
             let (gn, pips) = cost_of(g, q, c);
-            pay_spell(g, q, c, gn, &pips, false)?;
+            crate::engine::mana::pay_cast(g, q, c, gn, &pips)?;
             cast_card(g, q, c, "hand", Ctx { target: Some(tg[0]), ..Ctx::default() })?;
             g.last_counter = Some(c);
             if !g.perm(tg[0]).on_bf || g.perm(tg[0]).phased {
@@ -1135,10 +1135,10 @@ pub(crate) fn interrupted(g: &mut Game, p: PlayerId, keys: &[PermId]) -> Res<boo
         // Tishana's Tidebinder / Siren Stormtamer style: counter the activated ability
         for c in g.player(q).hand.clone() {
             if name_of(g, c) == "Tishana's Tidebinder"
-                && can_pay_spell(g, q, c, 2, "U", false)
+                && crate::engine::mana::can_pay_cast(g, q, c, 2, "U")
                 && castable(g, q, c, "hand")
             {
-                pay_spell(g, q, c, 2, "U", false)?;
+                crate::engine::mana::pay_cast(g, q, c, 2, "U")?;
                 let hand = &mut g.player_mut(q).hand;
                 if let Some(i) = hand.iter().position(|&x| x == c) {
                     hand.remove(i);

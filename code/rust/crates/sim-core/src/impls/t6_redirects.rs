@@ -9,7 +9,7 @@
 
 use crate::cards::CardDb;
 use crate::engine::life::lose_life;
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
+use crate::engine::mana::{can_pay, pay};
 use crate::engine::removal::apply_removal;
 use crate::engine::values::{epow, etgh};
 use crate::engine::values::{pval, untargetable};
@@ -70,9 +70,9 @@ fn redirect_targets(g: &Game, actor: PlayerId, kind: &str, not: PermId) -> Vec<P
 /// has it ({R} plus {2}), else 5 life when that leaves it above 10; None if neither can be paid.
 pub fn redirect_lightning_life(g: &Game, p: PlayerId) -> Option<bool> {
     let c = g.db.id("Redirect Lightning")?;
-    if can_pay_spell(g, p, c, 2, "R", false) {
+    if crate::engine::mana::can_pay_cast(g, p, c, 2, "R") {
         Some(false)
-    } else if can_pay_spell(g, p, c, 0, "R", false) && g.player(p).life > 10 {
+    } else if crate::engine::mana::can_pay_cast(g, p, c, 0, "R") && g.player(p).life > 10 {
         Some(true)
     } else {
         None
@@ -108,26 +108,26 @@ pub fn redirect_removal(
             "Redirect Lightning" => {
                 let Some(life) = redirect_lightning_life(g, owner) else { continue };
                 if life {
-                    pay_spell(g, owner, c, 0, "R", false)?;
+                    crate::engine::mana::pay_cast(g, owner, c, 0, "R")?;
                     lose_life(g, owner, 5, Some(owner), "other", None)?;
                 } else {
-                    pay_spell(g, owner, c, 2, "R", false)?;
+                    crate::engine::mana::pay_cast(g, owner, c, 2, "R")?;
                 }
             }
             "Untimely Malfunction" => {
-                if !can_pay_spell(g, owner, c, 1, "R", false) {
+                if !crate::engine::mana::can_pay_cast(g, owner, c, 1, "R") {
                     continue;
                 }
-                pay_spell(g, owner, c, 1, "R", false)?;
+                crate::engine::mana::pay_cast(g, owner, c, 1, "R")?;
             }
             _ => {
                 // Ricochet Trap: change the target of a spell; {R} if an opponent cast a blue spell this turn
                 let (gn, pips) = if blue_spell_this_turn(g, owner) { (0, "R") } else { (3, "R") };
                 let (gn, pips) = crate::engine::mana::cost_of_alt(g, owner, c, gn, pips);
-                if !can_pay_spell(g, owner, c, gn, &pips, false) {
+                if !crate::engine::mana::can_pay_cast(g, owner, c, gn, &pips) {
                     continue;
                 }
-                pay_spell(g, owner, c, gn, &pips, false)?;
+                crate::engine::mana::pay_cast(g, owner, c, gn, &pips)?;
             }
         }
         if !cast_from_hand(g, owner, c)? {
@@ -163,10 +163,10 @@ fn redirect_held(g: &Game, q: PlayerId) -> Option<CardId> {
 fn cast_redirect(g: &mut Game, q: PlayerId, c: CardId, id: u32) -> Res<bool> {
     let Some(life) = redirect_lightning_life(g, q) else { return Ok(false) };
     if life {
-        pay_spell(g, q, c, 0, "R", false)?;
+        crate::engine::mana::pay_cast(g, q, c, 0, "R")?;
         lose_life(g, q, 5, Some(q), "other", None)?;
     } else {
-        pay_spell(g, q, c, 2, "R", false)?;
+        crate::engine::mana::pay_cast(g, q, c, 2, "R")?;
     }
     remove_card(&mut g.player_mut(q).hand, c);
     let pl = g.player_mut(q);

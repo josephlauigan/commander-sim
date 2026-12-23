@@ -1778,7 +1778,7 @@ fn value_blink(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
         || g.active == Some(p)
         || !g.player(p).hand.contains(&c)
         || STYLE_KEYS.contains(&g.player(p).key)
-        || !can_pay_spell(g, p, c, gen_, pips, false)
+        || !crate::engine::mana::can_pay_cast(g, p, c, gen_, pips)
     {
         return Ok(vec![]);
     }
@@ -1809,11 +1809,11 @@ fn value_blink_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let t = (t != NONE_ID).then_some(PermId(t));
     let name = g.db.get(c).name.to_string();
     let (gen_, pips) = value_blink_cost(&name);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gen_, pips, false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, gen_, pips) {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    pay_spell(g, p, c, gen_, pips, false)?;
+    crate::engine::mana::pay_cast(g, p, c, gen_, pips)?;
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);

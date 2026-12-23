@@ -24,7 +24,7 @@ use super::partials::at_once;
 use crate::ai::decks::protect_response;
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::cast_card;
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, restr_ok, total_mana};
+use crate::engine::mana::{can_pay, pay, restr_ok, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::pool::Restr;
 use crate::engine::removal::apply_removal;
@@ -1515,7 +1515,7 @@ fn genesis_eot(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
     if post.is_some()
         || g.active == Some(p)
         || !g.player(p).hand.contains(&c)
-        || !can_pay_spell(g, p, c, 0, "GU", false)
+        || !crate::engine::mana::can_pay_cast(g, p, c, 0, "GU")
     {
         return Ok(vec![]);
     }
@@ -1528,10 +1528,10 @@ fn genesis_eot(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
 
 fn genesis_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 0, "GU", false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 0, "GU") {
         return Ok(false);
     }
-    pay_spell(g, p, c, 0, "GU", false)?;
+    crate::engine::mana::pay_cast(g, p, c, 0, "GU")?;
     remove_first(&mut g.player_mut(p).hand, c);
     g.player_mut(p).spells_this_turn += 1;
     cast_card(g, p, c, "hand", Ctx::default())?;

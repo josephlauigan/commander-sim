@@ -569,10 +569,13 @@ fn lifestream_foretell(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 fn lifestream_cast_foretold(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || exiled_turn(g, p, c).is_none() || !can_pay_spell(g, p, c, 4, "G", false) {
+    if !g.player(p).hand.contains(&c)
+        || exiled_turn(g, p, c).is_none()
+        || !crate::engine::mana::can_pay_cast(g, p, c, 4, "G")
+    {
         return Ok(false);
     }
-    if !crate::engine::mana::pay_spell(g, p, c, 4, "G", false)? {
+    if !crate::engine::mana::pay_cast(g, p, c, 4, "G")? {
         return Ok(false);
     }
     clear_mark(g, p, c);
@@ -640,11 +643,11 @@ const SPIDER: &str = "Spider-Man, Brooklyn Visionary";
 /// Offered when the full cost is out of reach; the creature returned is the cheapest to lose (a tapped mana creature
 /// that can be cast again, never a token).
 fn spider_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post.is_none() || g.active != Some(p) || !can_pay_spell(g, p, c, 2, "G", false) {
+    if post.is_none() || g.active != Some(p) || !crate::engine::mana::can_pay_cast(g, p, c, 2, "G") {
         return Ok(vec![]);
     }
     let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-    if can_pay_spell(g, p, c, gn, &pips, false) {
+    if crate::engine::mana::can_pay_cast(g, p, c, gn, &pips) {
         return Ok(vec![]); // cast it for its mana cost
     }
     let Some((m, lose)) = web_victim(g, p) else { return Ok(vec![]) };
@@ -668,10 +671,14 @@ fn web_victim(g: &Game, p: PlayerId) -> Option<(PermId, f64)> {
 fn spider_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId((arg & 0xffff) as u16);
     let m = PermId((arg >> 16) as u32);
-    if !g.player(p).hand.contains(&c) || !live(g, m) || !g.perm(m).tapped || !can_pay_spell(g, p, c, 2, "G", false) {
+    if !g.player(p).hand.contains(&c)
+        || !live(g, m)
+        || !g.perm(m).tapped
+        || !crate::engine::mana::can_pay_cast(g, p, c, 2, "G")
+    {
         return Ok(false);
     }
-    if !crate::engine::mana::pay_spell(g, p, c, 2, "G", false)? {
+    if !crate::engine::mana::pay_cast(g, p, c, 2, "G")? {
         return Ok(false);
     }
     crate::glog!(g, "  {} returns {} to hand (web-slinging)", pname(g, p), g.perm(m).name);
@@ -740,7 +747,8 @@ pub fn extra_ward(g: &Game, m: PermId) -> u32 {
 /// Disguise {5}{G}{G}: cast face down for {3} as a 2/2 with ward {2}. The AI does that with the mana to spare; the
 /// normal cast (a vanilla 4/4) is never worth it.
 fn radical_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post.is_none() || g.active != Some(p) || !can_pay_spell(g, p, c, 3, "", false) || !castable(g, p, c) {
+    if post.is_none() || g.active != Some(p) || !crate::engine::mana::can_pay_cast(g, p, c, 3, "") || !castable(g, p, c)
+    {
         return Ok(vec![]);
     }
     Ok(vec![Opt {

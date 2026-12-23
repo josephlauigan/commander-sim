@@ -17,7 +17,7 @@ use super::partials::{at_once, eot_kw, first_max, first_min, on, pack, remove_ca
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable, copy_spell};
 use crate::engine::life::{check_state, gain, lose_life};
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, restr_ok, total_mana, total_mana_spell};
+use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, restr_ok, total_mana, total_mana_spell};
 use crate::engine::pool::Restr;
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
@@ -1720,10 +1720,10 @@ fn purge_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, t) = unpack(arg);
     let (c, t) = (CardId(c as u16), PermId(t));
     let x = g.perm(t).cd.map_or(0, |cd| g.db.get(cd).cmc);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, x, "BR", false) || !g.perm(t).on_bf {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, x, "BR") || !g.perm(t).on_bf {
         return Ok(false);
     }
-    pay_spell(g, p, c, x, "BR", false)?;
+    crate::engine::mana::pay_cast(g, p, c, x, "BR")?;
     remove_card(&mut g.player_mut(p).hand, c);
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;

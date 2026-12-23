@@ -378,7 +378,7 @@ fn fatehold_draw(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     if post.is_some()
         || g.active == Some(p)
         || !g.player(p).hand.contains(&c)
-        || !can_pay_spell(g, p, c, 0, "WU", false)
+        || !crate::engine::mana::can_pay_cast(g, p, c, 0, "WU")
     {
         return Ok(vec![]);
     }
@@ -387,10 +387,10 @@ fn fatehold_draw(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
 
 fn fatehold_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 0, "WU", false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 0, "WU") {
         return Ok(false);
     }
-    pay_spell(g, p, c, 0, "WU", false)?;
+    crate::engine::mana::pay_cast(g, p, c, 0, "WU")?;
     remove_first(&mut g.player_mut(p).hand, c);
     g.player_mut(p).spells_this_turn += 1;
     let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
@@ -408,7 +408,7 @@ fn fatehold_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// Spite // Malice: Spite is held to counter a noncreature spell; Malice ({3}{B}) destroys a nonblack creature (no
 /// regeneration) when the creature is worth more than holding the counter
 fn malice(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 3, "B", false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 3, "B") {
         return Ok(vec![]);
     }
     let tg: Vec<PermId> = legal_targets(g, p, "destroy", "c", false, Some(c))
@@ -436,10 +436,10 @@ fn malice_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 fn malice_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, t) = unpack(arg);
     let (c, t) = (CardId(c as u16), PermId(t));
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 3, "B", false) || !on_bf(g, t) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 3, "B") || !on_bf(g, t) {
         return Ok(false);
     }
-    pay_spell(g, p, c, 3, "B", false)?;
+    crate::engine::mana::pay_cast(g, p, c, 3, "B")?;
     remove_first(&mut g.player_mut(p).hand, c);
     g.player_mut(p).spells_this_turn += 1;
     let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
@@ -507,7 +507,7 @@ fn ray(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>
     if post != Some(false)
         || g.active != Some(p)
         || !g.player(p).hand.contains(&c)
-        || !can_pay_spell(g, p, c, 3, "U", false)
+        || !crate::engine::mana::can_pay_cast(g, p, c, 3, "U")
     {
         return Ok(vec![]);
     }
@@ -522,10 +522,10 @@ fn ray(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>
 fn ray_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, t) = unpack(arg);
     let (c, t) = (CardId(c as u16), PermId(t));
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 3, "U", false) || !on_bf(g, t) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 3, "U") || !on_bf(g, t) {
         return Ok(false);
     }
-    pay_spell(g, p, c, 3, "U", false)?;
+    crate::engine::mana::pay_cast(g, p, c, 3, "U")?;
     remove_first(&mut g.player_mut(p).hand, c);
     g.player_mut(p).spells_this_turn += 1;
     let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;

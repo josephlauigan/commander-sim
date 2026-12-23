@@ -36,7 +36,6 @@ pub mod tape;
 pub mod topdeck;
 pub mod values; // --- phase4-values
 
-use crate::engine::mana::{can_pay_spell, pay_spell};
 use crate::engine::repl;
 use crate::engine::tutors::card_worth;
 use crate::engine::values::epow;
@@ -732,14 +731,14 @@ pub fn combo_interrupted(g: &mut Game, p: PlayerId, which: &str, key: &[PermId])
             let (mut generic, mut pips) = (d.generic, d.pips.to_string());
             if &*d.name == crate::impls::split::WEAR_TEAR {
                 // the half that hits this target, or both, with its cost
-                let pays = |g: &Game, gn: u32, pips: &str| can_pay_spell(g, q, c, gn, pips, false);
+                let pays = |g: &Game, gn: u32, pips: &str| crate::engine::mana::can_pay_cast(g, q, c, gn, pips);
                 let Some(cost) = crate::impls::split::ai_prepare(g, q, c, tg[0], &mut ctx, &pays) else { continue };
                 (generic, pips) = cost;
             }
-            if !can_pay_spell(g, q, c, generic, &pips, false) {
+            if !crate::engine::mana::can_pay_cast(g, q, c, generic, &pips) {
                 continue;
             }
-            pay_spell(g, q, c, generic, &pips, false)?;
+            crate::engine::mana::pay_cast(g, q, c, generic, &pips)?;
             cast_card(g, q, c, "hand", ctx)?;
             let x = g.perm(tg[0]);
             if !x.on_bf || x.owner != p || x.phased {

@@ -1145,7 +1145,7 @@ fn ward_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     leave(g, src)?;
     crate::engine::zones::to_zone_card(g, src, crate::engine::zones::Zone::Hand);
     let c = g.perm(src).cd.unwrap();
-    if !pay_spell(g, p, c, 0, "W", false)? {
+    if !crate::engine::mana::pay_cast(g, p, c, 0, "W")? {
         return Ok(true);
     }
     if g.player(p).hand.contains(&c) {

@@ -16,7 +16,7 @@
 use super::common::{AURA, AuraSpec};
 use crate::cards::CardDb;
 use crate::engine::life::lose_life;
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
+use crate::engine::mana::{can_pay, pay};
 use crate::engine::repl;
 use crate::engine::stack::trigger_window;
 use crate::engine::values::{etgh, indestructible, pval};
@@ -672,8 +672,8 @@ const PRESUMED: &str = "Presumed Dead";
 fn cast_presumed(g: &mut Game, p: PlayerId, t: PermId) -> Res<bool> {
     let Some(c) = g.player(p).hand.iter().copied().find(|&c| &*g.db.get(c).name == PRESUMED) else { return Ok(false) };
     if !crate::engine::cast::castable(g, p, c, "hand")
-        || !can_pay_spell(g, p, c, 1, "B", false)
-        || !pay_spell(g, p, c, 1, "B", false)?
+        || !crate::engine::mana::can_pay_cast(g, p, c, 1, "B")
+        || !crate::engine::mana::pay_cast(g, p, c, 1, "B")?
     {
         return Ok(false);
     }
@@ -709,7 +709,9 @@ fn presumed_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 pub fn presumed_option(g: &Game, p: PlayerId) -> Option<Opt> {
     let c = g.player(p).hand.iter().copied().find(|&c| &*g.db.get(c).name == PRESUMED)?;
-    if g.active != Some(p) || !crate::engine::cast::castable(g, p, c, "hand") || !can_pay_spell(g, p, c, 1, "B", false)
+    if g.active != Some(p)
+        || !crate::engine::cast::castable(g, p, c, "hand")
+        || !crate::engine::mana::can_pay_cast(g, p, c, 1, "B")
     {
         return None;
     }

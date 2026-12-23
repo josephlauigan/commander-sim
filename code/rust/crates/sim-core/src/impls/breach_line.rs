@@ -386,6 +386,7 @@ fn line_step(st: &LineState) -> Option<LineAct> {
 /// mine._pay_line: pay for a spell of the line: the pip from a real source ({B} may use ritual mana), generic from
 /// ritual mana first
 fn pay_line(g: &mut Game, p: PlayerId, c: CardId, gn: u32, col: &str) -> Res<bool> {
+    let (gn, _) = crate::engine::mana::cost_of_alt(g, p, c, gn, col); // cost increases apply (CR 601.2f)
     crate::engine::cast::clear_mana_record(g);
     g.spent_keep = true; // the pieces of one spell's price (ritual mana included) add up
     let paid = pay_line_pieces(g, p, c, gn, col);
