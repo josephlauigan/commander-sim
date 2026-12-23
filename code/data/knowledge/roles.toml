@@ -87,7 +87,7 @@ no = "a land that only taps for one mana (any single mana, even of any colour); 
 src = "rules"
 guard = """\
 (?i)add|less to (?:cast|activate)|cost.*less|pay .*life rather than|search .*library|additional land|\
-untap.*lands?|land creature token|affinity|return.*land cards?.*battlefield|treasure|land cards?[^.]*onto the battlefield|land card[.] put that card onto|create (?:a |two )?tapped (?:powerstone|vibranium)|abilities of all lands|spells you cast have improvise|spell you cast.*without paying|with a luck counter|double the amount of each type of unspent mana|permanent cards?[^.]*onto the battlefield|land card.*the chosen cards onto the battlefield"""
+untap.*lands?|land creature token|affinity|produces (?:twice|three times) as much|return.*land cards?.*battlefield|treasure|land cards?[^.]*onto the battlefield|land card[.] put that card onto|create (?:a |two )?tapped (?:powerstone|vibranium)|abilities of all lands|spells you cast have improvise|spell you cast.*without paying|with a luck counter|double the amount of each type of unspent mana|permanent cards?[^.]*onto the battlefield|land card.*the chosen cards onto the battlefield"""
 keep_rule = true
 llm_add = false
 
@@ -114,7 +114,7 @@ no = "drawing ONE fixed card once: a spell's cantrip, 'when this enters or dies,
 src = "rules"
 guard = """\
 (?i)draw|monarch|(?:play|cast|plot).*?(?:library|exiled)|(?:put|return).*?hand|cascade|investigate|clue token|\
-junk token|may (?:play|cast) (?:it|that card|those cards|one of those cards)|ripple|exile the top card of your library face down|discover (?:[0-9]+|x|again)"""
+junk token|may (?:play|cast) (?:it|that card|those cards|one of those cards)|ripple|exile the top card of your library face down|exile the top [a-z0-9]+ cards of your library.*may (?:play|cast)|discover (?:[0-9]+|x|again)"""
 keep_rule = true
 llm_add = false
 
@@ -151,7 +151,7 @@ clauses = [
 ]
 no = "a search for a land only (`ramp` or `fixing`); a search for a card named ~ (a copy of itself); looking at the top cards without searching (`selection`)."
 src = "rules"
-guard = '(?i)search .*library|transmute'
+guard = '(?i)search .*library|transmute|reveal a card with (?:that|the chosen) name'
 keep_rule = true
 llm_add = false
 
@@ -168,7 +168,7 @@ src = "rules+llm"
 guard = """\
 (?i)destroy|exile|return|damage|-[0-9x]+/-|fight|sacrifice|control of|control enchanted (?:creature|\
 permanent)|annihilator|put (?:up to [a-z]+ )?target.*library|shuffles.*library|at the beginning.*tap|enchanted.*(?:tap|untap|\
-attack|loses)|it gets -|target permanent.*untap|tap.*target.*(?:creature|permanent|land|artifact|enchantment)|gets? (?:an additional )?[+][0-9x]+/-[0-9x]+|blights? [0-9x]+|owner puts it on"""
+attack|loses)|it gets -|target permanent.*untap|tap.*target.*(?:creature|permanent|land|artifact|enchantment)|gets? (?:an additional )?[+][0-9x]+/-[0-9x]+|blights? [0-9x]+|owner puts it on|puts it (?:on|into) .*librar|shuffle .*target creature.*librar"""
 keep_rule = true
 llm_add = false
 
@@ -191,7 +191,7 @@ definition = "removes or damages every creature or permanent at once: destroy, e
 clauses = []
 no = "targeted multi-permanent destruction ('target X, target Y': that is `removal`); damage only to players; a 1-damage enter trigger at one target."
 src = "rules"
-guard = '(?i)\b(?:all|each)\b|overload|destroy the rest|creatures.*get [+-][0-9x]+/-[0-9x]+'
+guard = '(?i)\b(?:all|each)\b|overload|destroy the rest|sacrifices half|creatures.*get [+-][0-9x]+/-[0-9x]+'
 keep_rule = true
 llm_add = false
 
@@ -201,7 +201,7 @@ definition = "counters a spell or an ability on the stack."
 clauses = []
 no = "'can't be countered' (neither counter nor protection); ward and its reminder text; putting counters on permanents (`counters`); preventing the damage of a spell (`protection`)."
 src = "rules"
-guard = '(?i)counter|exile.*spells?'
+guard = '(?i)counter|exile.*spells?|spells?\b.*puts it on'
 keep_rule = true
 llm_add = false
 
@@ -225,7 +225,7 @@ clauses = [
 no = "keywords printed on the card; bare tapping; a restriction on the card itself ('this creature can't block'); making one creature unable to be blocked (`evasion`); stopping opponents casting or acting for ONE turn (`protection`)."
 src = "llm"
 guard = """\
-(?i)can't|cannot|cost|unless.*pay|only.*(?:spell|turn)|loses all abilities|enter tapped|don't untap|\
+(?i)can't|cannot|cost|stun counter|unless.*pay|only.*(?:spell|turn)|loses all abilities|enter tapped|don't untap|\
 lands are Mountains|shuffle their library|instead.*sacrifices.*land|^each [^.]*doesn't untap during its controller's|target [^.]*doesn't untap during its controller's|tap target [^.]*[.] it doesn't untap during its controller's|taps an? (?:snow )?land for mana.*that land doesn't untap|no more than [a-z]+ creatures? can attack|that player may pay|(?:that|each) player (?:skips|taps)|a player would (?:draw|begin an extra)|player's maximum hand size is (?:one|two|three|four|five|six|seven|[0-9])|whenever a land (?:an opponent controls )?is tapped for mana, (?:tap|return)|they lose [0-9]+ life for each|tap all untapped [^.]*that player controls|cause abilities"""
 keep_rule = true
 llm_add = false
@@ -392,7 +392,7 @@ sub_tags = ["minus"]
 src = "rules"
 guard = """\
 (?i)counter|proliferate|backup|bolster|support|adapt|awaken|connive|dethrone|mentor|evolve|training|amass|\
-map token|gains? sunburst|has bloodthirst|blights? [0-9x]+"""
+map token|gains? sunburst|has bloodthirst|blights? [0-9x]+|explores"""
 keep_rule = true
 llm_add = false
 
@@ -458,6 +458,6 @@ clauses = [
 ]
 no = "flying, menace, shadow, landwalk, trample or 'can't be blocked' printed on the card itself; trample alone."
 src = "rules+llm"
-guard = '''(?i)flying|menace|fear|shadow|horsemanship|can't be blocked|double strike|intimidate|(?:target(?: (?:dwarf|elf|merfolk))? creature|enchanted creature|equipped creature|other [a-z ]*creatures?|creatures(?: you control)?|all creatures|white creatures|green creatures) (?:gets? [+][0-9]+/[+][0-9]+ and )?(?:gains?|has|have) (?:[a-z]+ )?[a-z]*(?:walk|skulk)\b|creatures with .* can't block this turn'''
+guard = '''(?i)flying|menace|fear|shadow|(?:land|island|swamp|mountain|forest|plains)walk|horsemanship|can't be blocked|double strike|intimidate|(?:target(?: (?:dwarf|elf|merfolk))? creature|enchanted creature|equipped creature|other [a-z ]*creatures?|creatures(?: you control)?|all creatures|white creatures|green creatures) (?:gets? [+][0-9]+/[+][0-9]+ and )?(?:gains?|has|have) (?:[a-z]+ )?[a-z]*(?:walk|skulk)\b|creatures with .* can't block this turn'''
 keep_rule = true
 llm_add = false

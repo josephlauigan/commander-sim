@@ -125,7 +125,6 @@ fn trap_the_trespassers_stun_lock_accepts_voted_opposing_creatures() {
 }
 
 #[test]
-#[ignore = "KNOWN GAP (not a 3a class): explore is not read as counters; the old counters role cited the stun line"]
 fn lodestone_needle_convention_4_keeps_repeatable_explore_counters() {
     check("Lodestone Needle // Guidestone Compass", &["stax", "counters"], &[]);
 }

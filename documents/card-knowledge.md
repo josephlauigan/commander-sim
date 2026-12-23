@@ -522,7 +522,7 @@ against the 2026-12-12 agent labels fell only where a ruling changed the answer 
 fixing: chosen-colour lands). Each PR had a Sol adversarial pass (`tests/adv_roles_3a.rs`, `tests/adv_roles_3b.rs`,
 `tests/adv_roles_3c.rs`).
 
-Known gaps left for later: explore is not read as `counters`; the ramp accept's `contains("less")` also matches
+Known gaps left for later: the ramp accept's `contains("less")` also matches
 "unless" (Rhystic Cave keeps its patch); one -1/-1 counter on a target still gives `counters` and `removal`; discover is not read as `draw`; the
 families that need a ruling first (steal and exchange, temporary +N/-M, fabricate, goad, "target player mills", wheels,
 polymorph with compensation, stax restrictions on opponents). Several of these were ruled on later that day

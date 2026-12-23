@@ -58,13 +58,15 @@ fn validation_thresholds() {
 fn llm_stage_prompt_lines_budget_and_empty_cache_merge_over_the_catalog() {
     let p = project();
     let mut index = Index::load(&p.data("knowledge/oracle.json")).unwrap();
-    let rules = roles::generate(&index, "").unwrap();
+    let overrides = std::fs::read_to_string(p.data("knowledge/roles_overrides.toml")).unwrap();
+    let rules = roles::generate(&index, &overrides).unwrap();
     let taxonomy = Taxonomy::parse(&std::fs::read_to_string(p.data("knowledge/roles.toml")).unwrap()).unwrap();
     // every line a rule cites is a line the LLM is shown, so the two stages agree on what is readable
     let (mut routed, mut no_lines, mut sizes) = (0usize, 0usize, vec![]);
     for c in index.cards.iter().filter(|c| roles::is_deck_card(c)) {
         let lines = roles::prompt_lines(c);
-        for e in rules[&c.raw.oracle_id].evidence.values() {
+        // a hand patch cites no line
+        for e in rules[&c.raw.oracle_id].evidence.values().filter(|e| e.source == roles::Source::Rule) {
             assert!(
                 lines.iter().any(|(i, _)| Some(*i) == e.line),
                 "{}: a rule cites a line the LLM never sees",
@@ -114,7 +116,8 @@ fn llm_stage_prompt_lines_budget_and_empty_cache_merge_over_the_catalog() {
 fn the_real_roles_toml_merged_with_the_real_cache_adds_no_llm_only_role() {
     let p = project();
     let mut index = Index::load(&p.data("knowledge/oracle.json")).unwrap();
-    let rules = roles::generate(&index, "").unwrap();
+    let overrides = std::fs::read_to_string(p.data("knowledge/roles_overrides.toml")).unwrap();
+    let rules = roles::generate(&index, &overrides).unwrap();
     let taxonomy = Taxonomy::parse(&std::fs::read_to_string(p.data("knowledge/roles.toml")).unwrap()).unwrap();
     assert_eq!(taxonomy.role.len(), roles::IDS.len());
     assert!(taxonomy.role.iter().all(|r| r.keep_rule && !r.llm_add), "add-only, and no LLM addition for any role");
