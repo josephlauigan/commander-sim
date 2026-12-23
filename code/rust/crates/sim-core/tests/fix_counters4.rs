@@ -8,6 +8,7 @@ use sim_core::engine::{cast, stack};
 use sim_core::hooks::{Action, Opt};
 use sim_core::human::human::can_respond;
 use sim_core::ids::CardId;
+use sim_core::impls::t6_counters;
 use sim_core::state::{Ctx, Step};
 
 /// P1's main phase; P0 is a person, P1 and P2 are AIs
@@ -259,4 +260,18 @@ fn a_look_ahead_keeps_the_triggers_that_wait_for_the_effect() {
     let copy = search::clone(&mut g);
     assert_eq!((copy.trig_queue.len(), copy.held_triggers.len()), (1, 0));
     assert_eq!((g.trig_queue.len(), g.held_triggers.len()), (0, 1), "the game itself is untouched");
+}
+
+/// an AI that takes Clever Concealment (several targets) picks its own permanents for it
+#[test]
+fn an_ai_that_takes_clever_concealment_targets_its_own_permanents() {
+    let mut g = game();
+    let theirs = perm(&mut g, P0, "Sun Titan");
+    let own = perm(&mut g, P1, "Sun Titan");
+    let c = take(&mut g, P0, "Clever Concealment");
+    let it = stack::spell_item(&mut g, P0, c, Ctx { perms: vec![theirs], ..Ctx::default() }, 4.0);
+    let id = it.id;
+    g.stack.push(it);
+    assert!(t6_counters::commandeer(&mut g, P1, id).unwrap());
+    assert_eq!(g.stack.iter().find(|x| x.id == id).unwrap().ctx.perms, [own]);
 }
