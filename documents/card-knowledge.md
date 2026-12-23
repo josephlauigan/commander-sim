@@ -258,7 +258,8 @@ Commander-legal now, every run ("became X (was Y)" when this run's comparison ho
 shown as information for JD's decks; a deck card the catalog does not know; Oracle errata against
 `code/data/scryfall_cache.json`, meaning the engine's model may be stale: the Oracle text is compared as the role classifier
 reads it (reminder text stripped, the card's own name as `~`, whitespace collapsed), so those alone are no erratum, and
-the other fields are compared with whitespace collapsed; any failed stage). A deck's card names are resolved as `find`
+the other fields are compared with whitespace collapsed; a power, toughness or loyalty that file lacks, listed apart as
+a gap and not as errata, because the engine may then play the card with the wrong stats; any failed stage). A deck's card names are resolved as `find`
 resolves them (an exact full name before a face name, the Commander-legal card of a shared name). Names, keys, sets and
 notes in the report are flattened to one line and Markdown-escaped, so no card name can make a heading, link or table cell · Run · New cards (by set, then inside
 each of JD's identities with their roles) · Bans/unbans and Game Changer changes · Role changes and LLM stats. On a failure
