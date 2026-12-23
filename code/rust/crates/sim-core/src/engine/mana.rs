@@ -852,6 +852,21 @@ fn base_pips<'a>(w: &Unit, col: &'a str) -> std::borrow::Cow<'a, str> {
         .into()
 }
 
+/// can tapping `src` cost life at all (`source_cost` for any mana of either ability)? Asked once a unit, so that a
+/// payment prices only the taps that can cost something
+fn can_hurt(g: &Game, src: Source) -> bool {
+    brass_cost(g, src) > 0
+        || flat_cost(g, src).is_some()
+        || match src {
+            Source::Land(l) => coloured_cost(g, l).is_some(),
+            Source::Perm(m) => mana_card(g, m).is_some_and(|c| {
+                let d = g.db.get(c);
+                d.tag(Tag::Pain) || &*d.name == "Treasonous Ogre"
+            }),
+            _ => false,
+        }
+}
+
 /// the player who pays what tapping `src` costs
 pub(crate) fn payer(g: &Game, src: Source) -> Option<PlayerId> {
     match src {
@@ -924,7 +939,7 @@ pub fn attack_weight(g: &Game, src: Source) -> u32 {
         },
         _ => return 0,
     };
-    if lent_attacker(g, m) { attack_weight_of(g, m, crate::engine::values::epow(g, m)) } else { 0 }
+    if lent_attacker(g, m) { 1 + crate::engine::values::epow(g, m).max(0) as u32 } else { 0 }
 }
 
 /// is creature m one that attacks, with no mana ability of its own to be kept for?
@@ -1524,6 +1539,11 @@ pub(crate) fn plan_with(
 
 /// `plan_with`, with what the payment costs in life
 fn plan_priced(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool) -> Option<Plan> {
+    // (too little mana in all: the common refusal, told before any source is looked at)
+    let room: u64 = u.iter().map(|w| u64::from(w.amt.max(w.lent_n))).sum();
+    if room < u64::from(generic) + pips.chars().count() as u64 {
+        return None;
+    }
     let greedy = greedy_plan(g, u, generic, pips, pool_first);
     if let Some(plan) = &greedy
         && plan.price.loss == 0
@@ -1587,6 +1607,10 @@ fn greedy_plan(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool)
     let who = u.iter().find_map(|w| payer(g, w.src));
     // the life the AI has left covers it (a person decides for themself)
     let ok = |c: Price| who.is_none_or(|p| within(g, p, c));
+    let hurt: Vec<bool> = u.iter().map(|w| can_hurt(g, w.src)).collect();
+    let priced = |i: usize, lent: bool, n: u32, col: &str| {
+        if hurt[i] { ability_price(g, &u[i], lent, n, col) } else { Price::default() }
+    };
     let mut order: Vec<char> = pips.chars().collect();
     // a creature only lent its mana is tapped after the other sources, the smallest attacker first
     let attack: Vec<u32> = u.iter().map(|w| attack_weight(g, w.src)).collect();
@@ -1611,17 +1635,24 @@ fn greedy_plan(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool)
             if c != 'C' && !w.cols.has(c) && !w.lent.has(c) && !w.extra.has(c) {
                 continue;
             }
-            let mut pips = col[i].clone();
-            pips.push(c);
-            let r = counts(&pips);
+            let mut r = counts(&col[i]);
+            if let Some(k) = PIPS.iter().position(|&x| x == c) {
+                r[k] = r[k].saturating_add(1);
+            }
             // a unit of several mana pays only the colours it can make together (`Shape`)
             let own = (fresh || !mode[i]) && fits(g, w, false, used[i] + 1, r);
             let lent = !w.lent.is_empty() && (fresh || mode[i]) && fits(g, w, true, used[i] + 1, r);
             if !own && !lent {
                 continue;
             }
-            let cost = |lent: bool| ability_price(g, w, lent, used[i] + 1, &pips);
-            let (own_cost, lent_cost) = (own.then(|| cost(false)), lent.then(|| cost(true)));
+            let (own_cost, lent_cost) = if hurt[i] {
+                let mut pips = col[i].clone();
+                pips.push(c);
+                let cost = |lent: bool| ability_price(g, w, lent, used[i] + 1, &pips);
+                (own.then(|| cost(false)), lent.then(|| cost(true)))
+            } else {
+                (own.then(Price::default), lent.then(Price::default))
+            };
             let (use_lent, price) = match (own_cost, lent_cost) {
                 (Some(o), Some(l)) if l.loss < o.loss => (true, l),
                 (Some(o), _) => (false, o),
@@ -1682,7 +1713,7 @@ fn greedy_plan(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool)
                 continue;
             }
             let pips = &col[i];
-            let cost = |lent: bool, n: u32| ability_price(g, w, lent, n, pips);
+            let cost = |lent: bool, n: u32| priced(i, lent, n, pips);
             let host_cost = if auras { host_price(g, u, &host, &used, i) } else { Price::default() };
             // an untouched source whose own ability would cost life pays one generic mana or so with the lent one
             let use_lent = if fresh {

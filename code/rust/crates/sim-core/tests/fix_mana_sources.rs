@@ -602,3 +602,170 @@ fn a_person_uses_eye_of_ugins_search() {
     assert!(in_hand(&g, "Thought-Knot Seer"));
     assert!(g.perm(e).tapped);
 }
+
+// ================================================================== 2. the planner, bonus mana, life and attacks
+use sim_core::engine::turn::continue_turn;
+
+/// Kinnan: one more mana of a type the nonland permanent produced; the pips it can pay
+#[test]
+fn kinnans_extra_is_of_a_type_the_permanent_produced() {
+    let mut g = tbl();
+    perm(&mut g, P0, "Kinnan, Bonder Prodigy");
+    perm(&mut g, P0, "Birds of Paradise");
+    assert!(can_pay(&g, P0, 0, "UU", false), "the same colour twice");
+    assert!(!can_pay(&g, P0, 0, "UB", false), "not two colours");
+    let mut g = tbl();
+    perm(&mut g, P0, "Kinnan, Bonder Prodigy");
+    perm(&mut g, P0, "Sol Ring");
+    assert!(can_pay(&g, P0, 0, "CCC", false), "Sol Ring makes three colourless");
+    assert!(!can_pay(&g, P0, 0, "G", false));
+}
+
+/// Badgermole Cub: {G} more for a creature tapped for mana, whatever colour the creature made
+#[test]
+fn badgermole_cubs_extra_is_green() {
+    let mut g = tbl();
+    perm(&mut g, P0, "Badgermole Cub");
+    perm(&mut g, P0, "Birds of Paradise");
+    assert!(can_pay(&g, P0, 0, "UG", false));
+    assert!(!can_pay(&g, P0, 0, "UU", false), "the extra is green");
+    assert_eq!(total_mana(&g, P0, false), 2);
+}
+
+/// Nyxbloom Ancient triples what the permanent makes; Crypt Ghast's {B} is added as it was
+#[test]
+fn nyxbloom_triples_the_land_and_not_crypt_ghasts_extra() {
+    let mut g = tbl();
+    lands(&mut g, P0, "Swamp", 1, false);
+    perm(&mut g, P0, "Crypt Ghast");
+    perm(&mut g, P0, "Nyxbloom Ancient");
+    assert_eq!(total_mana(&g, P0, false), 4);
+}
+
+/// the colour-sources of a Talisman, a pain land and Voldaren Estate: their {C} is free and pays a {C} pip
+#[test]
+fn painless_colourless_of_a_source_that_can_also_hurt() {
+    for name in ["Talisman of Dominance", "Underground River", "Voldaren Estate"] {
+        for person_seat in [false, true] {
+            let mut g = tbl();
+            g.player_mut(P0).life = 1;
+            if name.starts_with("Talisman") {
+                perm(&mut g, P0, name);
+            } else {
+                lands(&mut g, P0, name, 1, false);
+            }
+            if person_seat {
+                seat(&mut g, P0, vec![]);
+                assert!(mana::tap_to_pay(&mut g, P0, 0, "C").unwrap(), "{name}: person");
+            } else {
+                assert!(pay(&mut g, P0, 0, "C", false).unwrap(), "{name}: AI");
+            }
+            assert_eq!(life(&g), 1, "{name}");
+        }
+    }
+}
+
+/// under Blood Moon a land with a {C} of its own is a Mountain: no {C}, no pain
+#[test]
+fn a_nonbasic_land_under_blood_moon_has_no_colourless() {
+    for name in ["Underground River", "Grand Coliseum"] {
+        let mut g = tbl();
+        lands(&mut g, P0, name, 1, false);
+        perm(&mut g, P1, "Blood Moon");
+        assert!(!can_pay(&g, P0, 0, "C", false), "{name}: AI");
+        seat(&mut g, P0, vec![]);
+        assert!(!source(&g, name).unwrap().colours.contains('C'), "{name}: person");
+        assert!(mana::tap_to_pay(&mut g, P0, 0, "R").unwrap(), "{name}");
+        assert_eq!(g.player(P0).life, 40, "{name}");
+    }
+}
+
+/// a restricted land that is lent any colour gives it unrestricted, to the AI and to a person
+#[test]
+fn a_restricted_lands_lent_colour_has_no_restriction() {
+    for name in ["Eldrazi Temple", "Mishra's Workshop", "Shrine of the Forsaken Gods"] {
+        let mut g = tbl();
+        lands(&mut g, P0, name, 1, false);
+        perm(&mut g, P0, "Chromatic Lantern");
+        assert!(can_pay(&g, P0, 1, "U", false), "{name}: AI, the Lantern's one beside the land's");
+        seat(&mut g, P0, vec![]);
+        assert!(mana::tap_to_pay(&mut g, P0, 0, "U").unwrap(), "{name}: person");
+        assert!(mana::pool_can_pay(&g, P0, 0, "U"), "{name}");
+    }
+}
+
+/// an animated land is one of the lands its controller controls (Temple of the False God's five)
+#[test]
+fn an_animated_land_counts_as_a_land_controlled() {
+    let mut g = tbl();
+    lands(&mut g, P0, "Temple of the False God", 1, false);
+    let m = lands(&mut g, P0, "Mutavault", 1, false)[0];
+    lands(&mut g, P0, "Swamp", 3, false);
+    let before = total_mana(&g, P0, false);
+    sim_core::impls::lands::animate(&mut g, P0, m, 2, 2, &[], false);
+    assert_eq!(total_mana(&g, P0, false), before);
+}
+
+/// life paid is doubled by an opponent's Bloodletter of Aclazotz on its controller's turn: the AI does not pay itself to
+/// death, and takes the painless source when there is one
+#[test]
+fn a_doubled_life_cost_is_counted() {
+    let mut g = tbl();
+    g.active = Some(P1);
+    lands(&mut g, P0, "Mana Confluence", 1, false);
+    perm(&mut g, P1, "Bloodletter of Aclazotz");
+    g.player_mut(P0).life = 2;
+    assert!(!can_pay(&g, P0, 0, "U", false), "1 paid is 2 lost");
+    lands(&mut g, P0, "Island", 1, false);
+    assert!(pay(&mut g, P0, 0, "U", false).unwrap());
+    assert_eq!(life(&g), 2);
+}
+
+/// Arcane Omens pays life for more colours only while the AI lives, and the colours paid are the X
+#[test]
+fn arcane_omens_pays_the_most_colours_it_can_live_through() {
+    let mut g = tbl();
+    lands(&mut g, P0, "Swamp", 4, false);
+    lands(&mut g, P0, "Mana Confluence", 1, false);
+    lands(&mut g, P0, "Forest", 1, false);
+    let c = hand(&mut g, P0, &["Arcane Omens"])[0];
+    hand(&mut g, P1, &["Island", "Island", "Sol Ring", "Brainstorm"]);
+    let o = sim_core::ai::brain::main_options(&mut g, P0, false).unwrap();
+    let omens = o.iter().find(|o| o.label.contains("Arcane Omens")).expect("offered");
+    assert_eq!(omens.label, "Arcane Omens (X=3)", "black, green and one paid for");
+    assert!(sim_core::ai::act::perform(&mut g, P0, omens.act.as_ref().unwrap()).unwrap());
+    assert!(!g.player(P0).hand.contains(&c));
+    assert_eq!(life(&g), 39);
+}
+
+/// P0's turn from its first main phase on, no land drop left: is P1 alive at the end?
+fn p1_lives(g: &mut Game) -> bool {
+    g.player_mut(P0).land_turn = g.player(P0).turns as i32;
+    continue_turn(g, P0, Step::Main1).unwrap();
+    g.player(P1).alive
+}
+
+/// an attack that kills by poison counters already there, or past blockers, is not tapped away for another play
+#[test]
+fn a_lethal_attack_by_poison_or_past_two_blockers_is_kept() {
+    // Ichorclaw-style: a toxic creature and seven poison counters
+    let mut g = tbl();
+    late(&mut g);
+    perm(&mut g, P0, "Cryptolith Rite");
+    perm(&mut g, P0, "Blighted Agent");
+    g.player_mut(P1).poison = 9;
+    hand(&mut g, P0, &["Llanowar Elves"]);
+    assert!(!p1_lives(&mut g), "one infect damage kills");
+    // five 2/2s, two 1/1 blockers, 6 life: all of the three that get through are needed
+    let mut g = tbl();
+    late(&mut g);
+    perm(&mut g, P0, "Cryptolith Rite");
+    for _ in 0..5 {
+        token(&mut g, P0, 2);
+    }
+    token(&mut g, P1, 1);
+    token(&mut g, P1, 1);
+    g.player_mut(P1).life = 6;
+    hand(&mut g, P0, &["Archon of Emeria"]);
+    assert!(!p1_lives(&mut g), "three unblocked attackers kill");
+}
