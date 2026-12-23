@@ -1942,7 +1942,7 @@ pub(crate) fn float_made(
     let any_colour =
         g.player(p).ident.is_empty() && w.cols.is_empty() && !crate::impls::colourless::makes_colourless(g, w);
     let ident = g.player(p).ident;
-    for (cols, n, extra) in leftover_groups(g, w, lent, n, pips, elsewhere) {
+    for (cols, n, extra) in leftover_groups(w, lent, n, pips, elsewhere) {
         let restr = if extra { Restr::None } else { own_restr };
         let scarcest = |taken: &[u32; 5]| {
             (0..5).filter(|&k| cols.has(WUBRG[k])).min_by_key(|&k| (taken[k], elsewhere(WUBRG[k]))).unwrap()
@@ -1977,7 +1977,6 @@ pub(crate) fn float_made(
 /// is paid from an extra of its colour first, generic mana by what the source made first. `elsewhere(c)`: how much
 /// mana of colour `c` the player has from other units, to choose among colours the payment left open.
 fn leftover_groups(
-    g: &Game,
     w: &Unit,
     lent: bool,
     n: u32,
@@ -2052,7 +2051,7 @@ fn leftover_groups(
     let one = |c: char| Colors::from_letters(&c.to_string());
     let plain = Unit::shaped(w.src, cols, base, shape);
     let mut out: Vec<(Colors, u32, bool)> =
-        plain_leftover(g, &plain, mine.chars().count() as u32 + from_base, &mine, &elsewhere)
+        plain_leftover(&plain, mine.chars().count() as u32 + from_base, &mine, &elsewhere)
             .into_iter()
             .map(|(c, k)| (c, k, false))
             .collect();
@@ -2081,7 +2080,7 @@ fn leftover_groups(
 }
 
 /// `leftover_groups` of what a source made itself: `w.amt` mana of `w.cols` in `w.shape`
-fn plain_leftover(g: &Game, w: &Unit, n: u32, pips: &str, elsewhere: &dyn Fn(char) -> u32) -> Vec<(Colors, u32)> {
+fn plain_leftover(w: &Unit, n: u32, pips: &str, elsewhere: &dyn Fn(char) -> u32) -> Vec<(Colors, u32)> {
     let left = w.amt.saturating_sub(n);
     if left == 0 {
         return vec![];
@@ -2094,7 +2093,7 @@ fn plain_leftover(g: &Game, w: &Unit, n: u32, pips: &str, elsewhere: &dyn Fn(cha
             if !pips.is_empty() && pips.chars().all(|c| c == 'C') {
                 vec![(Colors::NONE, left)]
             } else if each {
-                plain_leftover(g, &Unit { shape: Shape::Each, ..*w }, n, pips, elsewhere)
+                plain_leftover(&Unit { shape: Shape::Each, ..*w }, n, pips, elsewhere)
             } else {
                 vec![(w.cols, left)]
             }
@@ -2152,7 +2151,7 @@ fn units_left(g: &Game, u: &[Unit], used: &[u32], col: &[String]) -> Vec<Unit> {
             (0..u.len()).filter(|&j| j != i && u[j].colours().has(c)).map(|j| u[j].amt - used[j].min(u[j].amt)).sum()
         };
         let lent = uses_lent(g, w, used[i], &col[i]);
-        for (cols, amt, _) in leftover_groups(g, w, lent, used[i], &col[i], elsewhere) {
+        for (cols, amt, _) in leftover_groups(w, lent, used[i], &col[i], elsewhere) {
             v.push(Unit::free(w.src, cols, amt));
         }
     }

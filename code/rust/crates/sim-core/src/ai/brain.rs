@@ -1848,6 +1848,9 @@ struct Lethal {
     ways: Vec<Way>,
 }
 
+/// a way to kill not yet checked against blockers: what it needs, and each attacker's part with whether it tramples
+type Wanted = (i64, Vec<(PermId, i64, bool)>);
+
 /// the mana left after a play, each unit with the creature that would tap for it
 type Spare = Vec<(Option<PermId>, u32)>;
 
@@ -1925,7 +1928,7 @@ fn lethal_attacks(g: &Game, p: PlayerId, attackers: &[(PermId, i32)]) -> Vec<Let
             let at: Vec<&(PermId, i64, i64, bool, bool)> =
                 each.iter().filter(|a| !crate::impls::t0_anikthea::flyer_barred(g, a.0, q)).collect();
             // (the ways that would kill with nothing in the path: the blocks are only worked out for those)
-            let mut wanted: Vec<(i64, Vec<(PermId, i64, bool)>)> = vec![];
+            let mut wanted: Vec<Wanted> = vec![];
             let life = at.iter().filter(|a| !combat::kw(g, a.0, "infect")).map(|a| (a.0, a.1, a.4)).collect();
             wanted.push((i64::from(g.player(q).life.max(1)), life));
             if crate::engine::repl::poison_ok(g, q) {

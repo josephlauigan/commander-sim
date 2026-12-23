@@ -95,6 +95,9 @@ struct Spare {
     buy: Vec<(Price, u32)>,
 }
 
+/// a price, and of which spare units how much mana it buys
+type Bought = (Price, Vec<(usize, u32)>);
+
 struct Search<'a> {
     g: &'a Game,
     u: &'a [Unit],
@@ -330,7 +333,7 @@ impl<'a> Search<'a> {
     }
 
     /// the cheapest way to make `need` more mana of `spare`: the price, and the tap bought of each unit that sells one
-    fn buy(&self, spare: &[Spare], need: u32) -> Option<(Price, Vec<(usize, u32)>)> {
+    fn buy(&self, spare: &[Spare], need: u32) -> Option<Bought> {
         let free: u64 = spare.iter().map(|s| u64::from(s.free)).sum();
         let short = u64::from(need).saturating_sub(free);
         if short == 0 {
@@ -341,7 +344,7 @@ impl<'a> Search<'a> {
             return None;
         }
         let short = short as usize;
-        let mut dp: Vec<Option<(Price, Vec<(usize, u32)>)>> = vec![None; short + 1];
+        let mut dp: Vec<Option<Bought>> = vec![None; short + 1];
         dp[0] = Some((Price::default(), vec![]));
         for (s, x) in spare.iter().enumerate() {
             if x.buy.is_empty() {
@@ -382,13 +385,13 @@ impl<'a> Search<'a> {
             used[i] += own;
             left -= own;
             *need -= own;
-            for j in 0..used.len() {
+            for (j, taken) in used.iter_mut().enumerate() {
                 if left == 0 {
                     break;
                 }
-                if self.host[j] == Some(i) && used[j] == 0 {
+                if self.host[j] == Some(i) && *taken == 0 {
                     let k = left.min(most_of(&self.u[j]));
-                    used[j] += k;
+                    *taken += k;
                     left -= k;
                     *need -= k;
                 }
