@@ -873,7 +873,10 @@ fn oath_played(g: &mut Game, p: PlayerId, c: CardId, free: bool) -> Res<bool> {
 
 /// the Oath resolving: an AI that cast it plays the turns that are left as its play-out did (`search::enabled`)
 fn oath_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    g.player_mut(p).played_out = !is_human(g, p);
+    // (only the Oath its caster's own play-out chose: one copied or stolen leaves the extra turn as any other)
+    if ctx.mode == Some("planned") && !is_human(g, p) {
+        g.player_mut(p).played_out = true;
+    }
     super::t6_godo::extra_turn_spell(g, p, c, ctx)
 }
 

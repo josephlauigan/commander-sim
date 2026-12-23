@@ -1219,6 +1219,9 @@ pub fn run_extra_turns(g: &mut Game) -> Res {
         g.doomed_turn = doomed.then_some(q);
         take_turn(g, q)?;
         g.doomed_turn = None;
+        if doomed {
+            g.player_mut(q).played_out = false;
+        }
     }
     Ok(())
 }
