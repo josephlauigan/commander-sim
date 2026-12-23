@@ -261,7 +261,7 @@ fn a_token_copy_of_a_songed_creature_is_the_creature() {
     aura_on(&mut g, SONG, t);
     let toks = sim_core::engine::zones::token_copy_of(&mut g, P0, t, &[]).unwrap();
     assert_eq!(toks.len(), 1);
-    assert!(g.is_creature(toks[0]) && &*g.perm(toks[0]).name == ANGEL);
+    assert!(g.is_creature(toks[0]) && g.perm(toks[0]).name == ANGEL);
 }
 
 // ================================================================== D7: every targeted effect is one call, `pay_ward`
@@ -540,6 +540,6 @@ fn an_ais_sculpting_steel_takes_a_cursed_mirror_for_the_creature_it_would_be() {
         cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
         stack::settle_stack(&mut g).unwrap();
         let m = g.player(P0).perms.iter().copied().find(|&m| g.perm(m).phys == Some(c)).expect("the Steel is in play");
-        assert_eq!(&*g.perm(m).name, "Grave Titan", "with {other}");
+        assert_eq!(g.perm(m).name, "Grave Titan", "with {other}");
     }
 }
