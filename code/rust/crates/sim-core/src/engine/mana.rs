@@ -1519,16 +1519,19 @@ pub(crate) fn plan_with(
     pips: &str,
     pool_first: bool,
 ) -> Option<(Vec<u32>, Vec<String>)> {
+    plan_priced(g, u, generic, pips, pool_first).map(|p| (p.used, p.col))
+}
+
+/// `plan_with`, with what the payment costs in life
+fn plan_priced(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool) -> Option<Plan> {
     let greedy = greedy_plan(g, u, generic, pips, pool_first);
     if let Some(plan) = &greedy
         && plan.price.loss == 0
     {
-        return greedy.map(|p| (p.used, p.col));
+        return greedy;
     }
     let bound = greedy.as_ref().map(|p| p.price);
-    crate::engine::mana_search::exact(g, u, generic, pips, pool_first, bound)
-        .or(greedy)
-        .map(|p| (p.used, p.col))
+    crate::engine::mana_search::exact(g, u, generic, pips, pool_first, bound).or(greedy)
 }
 
 /// a payment: how many of each unit's mana it uses, the pips each pays, and what it costs in life
@@ -1773,6 +1776,13 @@ pub fn pay_spell(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str,
     g.player_mut(p).pool.spending = spending;
     g.pay_for = prev;
     result
+}
+
+/// the life p would lose paying `generic` + `pips` for card c (by the payment `pay_spell` would make), None if it can't
+/// be paid: what a choice between ways to spend (converge) costs
+pub(crate) fn spell_life(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Option<i32> {
+    let _peek = peek(c);
+    plan_priced(g, &units(g, p, false, false, Some(c)), generic, pips, false).map(|plan| plan.price.loss)
 }
 
 /// Mana usable for this spell, for X and other cast-affordability estimates.
