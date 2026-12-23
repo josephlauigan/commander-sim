@@ -247,6 +247,22 @@ pub fn flush_triggers(g: &mut Game) -> Res {
     Ok(())
 }
 
+/// the triggers queued since the queue was `mark` long go on the stack now, even while another effect is resolving:
+/// they are a cast's own triggers, which wait above the spell that caused them, not for that effect to end (CR 601.2i,
+/// 603.3b). What that effect queued before the cast still waits for it
+pub fn flush_since(g: &mut Game, mark: usize) -> Res {
+    if g.trig_queue.len() <= mark || g.over {
+        return Ok(());
+    }
+    let mine = g.trig_queue.split_off(mark);
+    let older = std::mem::replace(&mut g.trig_queue, mine);
+    let prev = std::mem::take(&mut g.resolving);
+    let r = flush_triggers(g);
+    g.resolving = prev;
+    g.trig_queue.splice(0..0, older);
+    r
+}
+
 /// the seats in APNAP order: `first` (the active player, else the controller of the first trigger) and then each seat
 /// in turn order; every seat, in seat order, when there is no `first`
 fn apnap_seats(g: &Game, first: Option<PlayerId>) -> Vec<PlayerId> {
@@ -951,11 +967,18 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
             }
             None => (target, None),
         };
+        // the spell a cast trigger counters is its target, which a redirect may change as it waits
+        let counter = match t.act {
+            TrigAct::CastCounter { aim, .. } => Some(aim),
+            _ => None,
+        };
+        let source = t.src;
+        let trigger = Some(Box::new(t.clone()));
         g.stack.push(StackItem {
             id,
             controller: t.controller,
             card,
-            ctx: Ctx { source: t.src, trigger: Some(Box::new(t.clone())), target, face, dsl_ab, ..Ctx::default() },
+            ctx: Ctx { source, trigger, target, face, counter, dsl_ab, ..Ctx::default() },
             zone: "trigger",
             imp: t.imp.unwrap_or(3.0),
             aff: vec![],
@@ -1000,7 +1023,11 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
             let copies = take_copies(g, id);
             let countered = item(g, id).is_some_and(|it| it.countered);
             let aimed = item(g, id).and_then(|it| it.ctx.target);
+            let aimed_spell = item(g, id).and_then(|it| it.ctx.counter);
             let mut t = t;
+            if let (TrigAct::CastCounter { aim, .. }, Some(now)) = (&mut t.act, aimed_spell) {
+                *aim = now;
+            }
             if let (Some(c), Some(it)) = (t.choice.as_mut(), item(g, id)) {
                 c.sync_mirror(it.ctx.target, it.ctx.face); // an enters trigger's changed target (before its copies read it)
             }
@@ -2121,9 +2148,21 @@ pub fn stack_window_item(g: &mut Game, p: PlayerId, new: StackItem) -> Res<Stack
 /// `stack_window_item`; with `rings`, the person's Rings of Brighthearth get their trigger between the push and the
 /// round of priority (an activated ability of theirs: `ability_window_ex`, `ability_window_rc`)
 fn window_item(g: &mut Game, p: PlayerId, new: StackItem, rings: bool) -> Res<StackItem> {
+    let id = push_item(g, new);
+    window_pushed(g, p, id, rings)
+}
+
+/// put an item on the stack, ahead of its round of priority (`window_pushed`): its id
+pub fn push_item(g: &mut Game, new: StackItem) -> u32 {
     let id = new.id;
     g.stack_pushes = g.stack_pushes.max(id);
     g.stack.push(new);
+    id
+}
+
+/// the round of priority of the item `id`, already on the stack (a spell whose cast triggers went on above it): the
+/// item as it leaves the stack, as `stack_window_item` returns it
+pub fn window_pushed(g: &mut Game, p: PlayerId, id: u32, rings: bool) -> Res<StackItem> {
     let r = (|| {
         if !g.trig_queue.is_empty() && g.resolving == 0 {
             flush_triggers(g)?;
@@ -2863,7 +2902,7 @@ pub fn pay_counter_mode(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<Ca
         return Ok(false);
     }
     let prev = g.pay_for.replace(ctr);
-    let result = pay_counter_inner(g, q, ctr, spell, mana_only);
+    let result = pay_counter_inner(g, q, ctr, spell, mana_only); // (takes `free_counter` before anything is paid)
     g.pay_for = prev;
     if matches!(result, Ok(true)) && &*g.db.get(ctr).name == "Deprive" {
         deprive_land(g, q)?;
@@ -2897,7 +2936,7 @@ fn deprive_land(g: &mut Game, q: PlayerId) -> Res {
 }
 
 fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardId>, mana_only: bool) -> Res<bool> {
-    if g.free_counter {
+    if std::mem::take(&mut g.free_counter) {
         return Ok(true); // practice mode: paid from the person's pool
     }
     if mana_only {
@@ -2998,12 +3037,8 @@ fn louisoix_instead(g: &Game, q: PlayerId, ctr: CardId, spell: Option<CardId>) -
 
 /// --- gycast P2c: run a counterspell's payment (a Force of Will's life, a Phyrexian symbol's life) so that a trigger it causes
 /// waits in the queue until the spell is on the stack, then goes on the stack above it (CR 601.2i, 603.3): Emet-Selch's trigger
-/// from an opponent's life payment can then counter the spell that caused it. Held only at a table with an Emet-Selch, so
-/// every other table's casts are paid as before
+/// from an opponent's life payment can then counter the spell that caused it
 pub fn paying<T>(g: &mut Game, f: impl FnOnce(&mut Game) -> Res<T>) -> Res<T> {
-    if !gycast::emet_at_table(g) {
-        return f(g);
-    }
     g.resolving += 1;
     let r = f(g);
     g.resolving -= 1;
@@ -3019,7 +3054,23 @@ pub fn cast_counter_spell(g: &mut Game, q: PlayerId, ctr: CardId, target: u32) -
 /// `cast_counter_spell` with a person's further targets: the other spells they chose for Mindbreak Trap ("exile any
 /// number of target spells"), beside `target`. The AI has none: its Trap exiles every spell that is not its own.
 pub fn cast_counter_spell_with(g: &mut Game, q: PlayerId, ctr: CardId, target: u32, also: &[u32]) -> Res<bool> {
-    if !g.player(q).hand.contains(&ctr) && counter_on_top(g, q) == Some(ctr) {
+    let mark = g.trig_queue.len();
+    cast_counter_spell_paid(g, q, ctr, target, also, None, mark)
+}
+
+/// `cast_counter_spell_with` for a person's cast, which pays before the spell is cast. `gp`: the graveyard permission the
+/// costs were paid under. `mark`: how long the trigger queue was before the payment, so that what the payment triggered
+/// goes on the stack above the spell too
+pub fn cast_counter_spell_paid(
+    g: &mut Game,
+    q: PlayerId,
+    ctr: CardId,
+    target: u32,
+    also: &[u32],
+    gp: Option<gycast::Gyp>,
+    mark: usize,
+) -> Res<bool> {
+    if gp.is_none() && !g.player(q).hand.contains(&ctr) && counter_on_top(g, q) == Some(ctr) {
         // cast from the top of the library (Mystic Forge): it is a hand card while it is cast, and goes back on top if it
         // is not cast after all
         g.player_mut(q).library.pop();
@@ -3030,7 +3081,7 @@ pub fn cast_counter_spell_with(g: &mut Game, q: PlayerId, ctr: CardId, target: u
             g.player(q).name,
             g.db.get(ctr).name
         );
-        let r = cast_counter_spell_core(g, q, ctr, target, also, None);
+        let r = cast_counter_spell_core(g, q, ctr, target, also, None, mark);
         if !matches!(r, Ok(true))
             && let Some(i) = g.player(q).hand.iter().position(|&x| x == ctr)
         {
@@ -3040,21 +3091,8 @@ pub fn cast_counter_spell_with(g: &mut Game, q: PlayerId, ctr: CardId, target: u
         return r;
     }
     // --- gycast P2c: a counterspell the graveyard lets q cast (`gycast::counter_permission`)
-    let gp = if g.player(q).hand.contains(&ctr) { None } else { gycast::counter_permission(g, q, ctr) };
-    cast_counter_spell_core(g, q, ctr, target, also, gp)
-}
-
-/// `cast_counter_spell_with` for a counterspell in the graveyard under a permission the caller already found (a person's cast,
-/// which pays before the spell is cast: the permission is the one the costs were paid under)
-pub fn cast_counter_spell_from_gy(
-    g: &mut Game,
-    q: PlayerId,
-    ctr: CardId,
-    target: u32,
-    also: &[u32],
-    gp: gycast::Gyp,
-) -> Res<bool> {
-    cast_counter_spell_core(g, q, ctr, target, also, Some(gp))
+    let gp = gp.or_else(|| if g.player(q).hand.contains(&ctr) { None } else { gycast::counter_permission(g, q, ctr) });
+    cast_counter_spell_core(g, q, ctr, target, also, gp, mark)
 }
 
 /// the cast of counterspell ctr at stack item `target`: from the hand (`gp` None, the card is in it) or from the graveyard
@@ -3069,7 +3107,34 @@ fn cast_counter_spell_core(
     target: u32,
     also: &[u32],
     gp: Option<gycast::Gyp>,
+    mark: usize,
 ) -> Res<bool> {
+    // what was set for this one cast is taken here, before anyone else can act, so no other cast ever sees it: a price
+    // already paid, Disrupting Shoal's chosen X, and Mystic Confluence's modes (a person's own; another seat's wait)
+    let prepaid = std::mem::take(&mut g.free_counter);
+    let chosen_x = g.aim_x.take();
+    let held = g.confluence.take();
+    let (modes, theirs) = if crate::human::is_human(g, q) { (held, None) } else { (None, held) };
+    let cast = CounterCast { target, also, prepaid, chosen_x, modes, mark };
+    let r = counter_cast(g, q, ctr, gp, cast);
+    g.confluence = theirs;
+    r
+}
+
+/// what one cast of a counterspell was given (`cast_counter_spell_core`)
+struct CounterCast<'a> {
+    target: u32,
+    also: &'a [u32],
+    prepaid: bool,
+    chosen_x: Option<i32>,
+    modes: Option<(u32, Vec<PermId>, u32)>,
+    mark: usize,
+}
+
+fn counter_cast(g: &mut Game, q: PlayerId, ctr: CardId, gp: Option<gycast::Gyp>, cast: CounterCast) -> Res<bool> {
+    let CounterCast { target, also, prepaid, chosen_x, modes, mark } = cast;
+    // (nothing else is waiting when nothing is resolving: whatever is queued is this cast's)
+    let mark = if g.resolving == 0 { 0 } else { mark };
     // (a refusal before the payment leaves no trigger waiting: `paying` may have held one for a person's payment)
     let Some(t) = item(g, target).cloned() else {
         flush_if_idle(g)?;
@@ -3080,7 +3145,8 @@ fn cast_counter_spell_core(
         return Ok(false);
     }
     let mana_only = gp.as_ref().is_some_and(gycast::counter_mana_only);
-    let chosen_x = g.aim_x;
+    // (a price already paid still leaves the additional costs: Deprive's land)
+    g.free_counter = prepaid;
     if !aimed_at(g, target, chosen_x, |g| paying(g, |g| pay_counter_mode(g, q, ctr, t.card, mana_only)))? {
         flush_if_idle(g)?;
         return Ok(false);
@@ -3145,20 +3211,22 @@ fn cast_counter_spell_core(
         g.db.get(ctr).name,
         t.card.map_or("an ability".into(), |c| g.db.get(c).name.to_string())
     );
-    let prev_intent = std::mem::replace(&mut g.aim_intent, on_cast_trigger.then_some(target));
-    // (Hope-Ender Coatl's cast trigger waits in the queue until the creature spell is under it)
-    let held = u32::from(on_cast_trigger);
-    g.resolving += held;
-    let cast = paying(g, |g| on_cast(g, q, ctr)); // (the triggers of the cast, and of its payment, go on the stack above it)
-    g.resolving -= held;
-    g.aim_intent = prev_intent;
-    cast?;
+    // the spell goes on the stack, then its cast triggers above it (CR 601.2a, 601.2i): Hope-Ender Coatl's reads what
+    // it was meant to counter from the cast
     let imp = if on_cast_trigger { spell_imp(g, q, ctr, &ctx).0 } else { t.imp.max(6.0) };
+    let mut as_cast = ctx.clone();
+    as_cast.aim = as_cast.aim.or(on_cast_trigger.then_some(target));
     let it = new_item(g, q, Some(ctr), ctx.clone(), zone, imp, StackKind::Spell, name);
+    let id = push_item(g, it);
+    let outer = g.cur_cast.replace((ctr, as_cast, zone));
+    let triggered = on_cast(g, q, ctr);
+    g.cur_cast = outer;
+    triggered?;
+    flush_since(g, mark)?;
     // --- card-models-2: its target may have been changed (Redirect Lightning)
     let out = match storm {
-        Some(n) => storm_window(g, q, it, n)?,
-        None => stack_window_item(g, q, it)?,
+        Some(n) => storm_window(g, q, id, n)?,
+        None => window_pushed(g, q, id, false)?,
     };
     if !g.player(out.controller).alive {
         return Ok(true); // its controller left the game, and the spell with them
@@ -3175,7 +3243,10 @@ fn cast_counter_spell_core(
         let was_legal = g.stack.iter().any(|x| x.id == target && !x.countered);
         let own_x = (&*g.db.get(ctr).name == "Disrupting Shoal").then_some(out.ctx.x);
         if !on_enter && !on_cast_trigger {
-            resolve_counter_x(g, out.controller, ctr, target, chosen, own_x)?;
+            g.confluence = modes;
+            let resolved = resolve_counter_x(g, out.controller, ctr, target, chosen, own_x);
+            g.confluence = None;
+            resolved?;
         }
         if out.ctx.mode.is_some() {
             crate::human::modes::after_counter(g, out.controller, ctr, &out.ctx, was_legal)?;
@@ -3185,9 +3256,8 @@ fn cast_counter_spell_core(
         } else if g.db.get(ctr).creature {
             // Mystic Snake / Venser: the counter is a creature
             g.skip_etb = &*g.db.get(ctr).name == "Venser, Shaper Savant";
-            g.aim_intent = out.ctx.aim;
+            g.aim_intent = out.ctx.aim; // taken by `enter`, for this creature alone
             let r = enter(g, q, ctr, Enter { was_cast: true, ..Enter::default() });
-            g.aim_intent = prev_intent;
             g.skip_etb = false;
             r?;
         } else {
@@ -3239,12 +3309,13 @@ pub fn counter_aim(g: &Game, m: PermId) -> Option<u32> {
     }
 }
 
-/// Hope-Ender Coatl's cast trigger resolves
-fn cast_counter_trigger(g: &mut Game, p: PlayerId, c: CardId, aim: Option<u32>) -> Res {
-    match trigger_counter_target(g, p, c, aim)? {
-        Some(id) => resolve_counter(g, p, c, id),
-        None => Ok(()),
+/// Hope-Ender Coatl's cast trigger resolves: the target was chosen as it went on the stack and is only rechecked (CR
+/// 603.3d, 608.2b); gone or no longer legal, it does nothing
+fn cast_counter_trigger(g: &mut Game, p: PlayerId, c: CardId, aim: u32) -> Res {
+    if g.stack.iter().any(|x| x.id == aim && !x.countered && counter_ok_item(g, p, c, x)) {
+        resolve_counter(g, p, c, aim)?;
     }
+    Ok(())
 }
 
 /// the Flusterstorms on the stack aimed at item `target`, besides item `not`
@@ -3256,10 +3327,9 @@ fn aimed_copies(g: &Game, c: CardId, target: u32, not: u32) -> u32 {
 /// CR 702.40: storm. A trigger goes above the spell `it`; as it resolves, `n` copies of it go on the stack, each with
 /// its own priority round and its own counter (a person may choose new targets for each). Then the spell's own round:
 /// the spell as it leaves the stack
-fn storm_window(g: &mut Game, q: PlayerId, it: StackItem, n: i32) -> Res<StackItem> {
-    let (id, ctr, imp, target) = (it.id, it.card.unwrap(), it.imp, it.ctx.counter);
-    g.stack_pushes = g.stack_pushes.max(id);
-    g.stack.push(it);
+fn storm_window(g: &mut Game, q: PlayerId, id: u32, n: i32) -> Res<StackItem> {
+    let it = item(g, id).expect("the spell is on the stack");
+    let (ctr, imp, target) = (it.card.unwrap(), it.imp, it.ctx.counter);
     let r = (|| -> Res {
         if n > 0 {
             let name = format!("{}: storm", g.db.get(ctr).name);

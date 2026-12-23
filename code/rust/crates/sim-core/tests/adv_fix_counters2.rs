@@ -136,7 +136,6 @@ fn an_ai_holds_its_counters_for_an_uncounterable_spell() {
 
 // ================================================================== creature counterspells
 #[test]
-#[ignore = "adv: Coatl's trigger picks a new target as it resolves, open"]
 fn coatls_trigger_does_not_move_to_another_spell_when_its_target_is_gone() {
     let mut g = game();
     g.active = Some(P1);
@@ -998,7 +997,6 @@ fn the_ais_look_ahead_asks_no_person_and_is_repeatable() {
 
 // ================================================================== flags that outlive the payment
 #[test]
-#[ignore = "adv: an AI's answer to a person's counterspell is free, open"]
 fn an_ai_pays_for_its_answer_to_a_persons_counterspell() {
     let mut g = game();
     g.active = Some(P1);
@@ -1014,7 +1012,6 @@ fn an_ai_pays_for_its_answer_to_a_persons_counterspell() {
 }
 
 #[test]
-#[ignore = "adv: a person's Shoal X leaks into an opponent's Shoal, open"]
 fn a_persons_shoal_x_does_not_leak_into_an_opponents_shoal() {
     let mut g = game();
     g.active = Some(P1);
@@ -1038,7 +1035,6 @@ fn a_persons_shoal_x_does_not_leak_into_an_opponents_shoal() {
 }
 
 #[test]
-#[ignore = "adv: Coatl's trigger waits past the spell it targets, open"]
 fn a_coatl_counters_a_spell_cast_while_another_effect_resolves() {
     let mut g = game();
     g.active = Some(P1);
@@ -1052,7 +1048,6 @@ fn a_coatl_counters_a_spell_cast_while_another_effect_resolves() {
 
 // ================================================================== work the repair report leaves open
 #[test]
-#[ignore = "adv: a counterspell's cast triggers resolve before it is on the stack, open"]
 fn a_cast_trigger_of_a_counterspell_waits_above_it() {
     let mut g = game();
     g.active = Some(P1);

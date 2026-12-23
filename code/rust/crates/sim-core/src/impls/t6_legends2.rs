@@ -13,8 +13,8 @@ use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{
-    ability_window, ability_window_card, ai_counter_threshold, counter_aim, counter_window, resolve_counter, trigger_window,
-    value_seen_by,
+    ability_window, ability_window_card, ai_counter_threshold, counter_aim, counter_window, resolve_counter,
+    trigger_window, value_seen_by,
 };
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{card_name, once_per_turn, pval, threat, untargetable};

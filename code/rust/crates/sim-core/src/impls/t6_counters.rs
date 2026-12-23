@@ -388,12 +388,12 @@ fn counter_etb(g: &mut Game, src: PermId, _p: PlayerId, m: PermId) -> Res {
 }
 
 /// Hope-Ender Coatl: "when you cast this spell, counter target spell an opponent controls unless they pay {1}", a
-/// trigger of its own (queued when there is such a spell to target)
+/// trigger of its own. Its target is chosen as it goes on the stack (CR 603.3d): the one the cast meant (`Ctx::aim`), or a
+/// person's pick; with no spell to target it is not put there
 fn coatl_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
-    if !g.stack.iter().any(|x| x.kind == StackKind::Spell && !x.countered && x.controller != p) {
-        return Ok(());
-    }
-    let act = TrigAct::CastCounter { p, c, aim: g.aim_intent };
+    let meant = g.cur_cast.as_ref().filter(|x| x.0 == c).and_then(|x| x.1.aim);
+    let Some(aim) = trigger_counter_target(g, p, c, meant)? else { return Ok(()) };
+    let act = TrigAct::CastCounter { p, c, aim };
     let t = Trigger {
         name: Some(crate::sym::intern("counter")),
         known: true,

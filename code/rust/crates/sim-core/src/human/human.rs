@@ -602,10 +602,10 @@ pub fn cast_counterspell_free(g: &mut Game, q: PlayerId, c: CardId) -> Res<Optio
     engine::altcost::pay_tax(g, q, c)?;
     g.player_mut(owner).exile.take(c);
     g.player_mut(q).hand.push(c);
-    g.free_counter = true; // nothing more to pay
-    let r = stack::cast_counter_spell_with(g, q, c, id, &also);
-    g.free_counter = false;
-    if !r? {
+    // nothing more to pay, and X is 0 without the mana cost (CR 107.3b); the cast takes both at once
+    g.free_counter = true;
+    g.aim_x = (card_name(g, c) == "Disrupting Shoal").then_some(0);
+    if !stack::cast_counter_spell_with(g, q, c, id, &also)? {
         if let Some(i) = g.player(q).hand.iter().position(|&x| x == c) {
             g.player_mut(q).hand.remove(i);
             g.player_mut(owner).exile.push(c); // not cast after all
@@ -631,13 +631,13 @@ fn cast_counterspell_inner(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<S
         Ok(x) => x,
         Err(why) => return Ok(Some(why)),
     };
-    stack::aimed_at(g, id, x, |g| cast_counterspell_at(g, q, c, id, spell, also))
+    cast_counterspell_at(g, q, c, id, spell, also, x)
 }
 
 /// Disrupting Shoal's X when it can't simply be the spell's mana value (the usual case, not asked): the person can't
 /// pay that, so they may still cast it for any X they can pay, which then counters nothing. None: X = the mana value
 fn shoal_x(g: &mut Game, q: PlayerId, c: CardId, spell: CardId) -> Res<Result<Option<i32>, String>> {
-    if card_name(g, c) != "Disrupting Shoal" || g.free_counter {
+    if card_name(g, c) != "Disrupting Shoal" {
         return Ok(Ok(None));
     }
     let price = |g: &Game| {
@@ -673,19 +673,22 @@ fn cast_counterspell_at(
     id: u32,
     spell: CardId,
     also: Vec<u32>,
+    x: Option<i32>,
 ) -> Res<Option<String>> {
-    if let Some(why) = legal::check_counter(g, q, c, spell) {
+    // (the aim and X are set only while the cast is checked and priced: nothing else happens while they are)
+    if let Some(why) = stack::aimed_at(g, id, x, |g| legal::check_counter(g, q, c, spell)) {
         return Ok(Some(why));
     }
     // --- gycast P2c: the permission the card is cast under is fixed before the costs are paid (CR 601.2a): a cost that changes
     // the graveyard (Louisoix's Sacrifice) can't take it away
     let gp = if g.player(q).hand.contains(&c) { None } else { engine::gycast::counter_permission(g, q, c) };
-    let (gn, pips) = stack::counter_cost(g, c, Some(spell), Some(q));
+    let (gn, pips) = stack::aimed_at(g, id, x, |g| stack::counter_cost(g, c, Some(spell), Some(q)));
     let can_mana = mana::card_cost_problem(g, q, c, gn, &pips).is_none();
     // --- gycast P2c: under a flashback mark only the mana cost
     let mana_only = !g.player(q).hand.contains(&c)
         && engine::gycast::counter_permission(g, q, c).as_ref().is_some_and(engine::gycast::counter_mana_only);
-    let alt = if mana_only { None } else { stack::counter_alt_label(g, q, c, Some(spell)) };
+    let alt =
+        if mana_only { None } else { stack::aimed_at(g, id, x, |g| stack::counter_alt_label(g, q, c, Some(spell))) };
     // with both open, the person chooses (Force of Will: pay {3}{U}{U} or pitch a blue card). Pact of Negation's {0} is
     // its mana cost and the upkeep payment part of its effect: no choice
     let pact = g.db.get(c).tag(Tag::Pact);
@@ -707,9 +710,10 @@ fn cast_counterspell_at(
         }
     };
     // --- gycast P2c: a trigger the payment causes (a pitch's life) waits for the spell to be on the stack (`stack::paying`)
+    let mark = g.trig_queue.len();
     let paid = stack::paying(g, |g| {
         if use_alt {
-            if !stack::pay_counter_alt(g, q, c, Some(spell))? {
+            if !stack::aimed_at(g, id, x, |g| stack::pay_counter_alt(g, q, c, Some(spell)))? {
                 return Ok(Some(format!("Can't pay {}'s alternative cost.", card_name(g, c))));
             }
         } else {
@@ -732,13 +736,8 @@ fn cast_counterspell_at(
         engine::stack::flush_if_idle(g)?;
         return Ok(Some(why));
     }
-    g.free_counter = true; // already paid
-    let r = match gp {
-        Some(gp) => stack::cast_counter_spell_from_gy(g, q, c, id, &also, gp),
-        None => stack::cast_counter_spell_with(g, q, c, id, &also),
-    };
-    g.free_counter = false;
-    if !r? {
+    (g.free_counter, g.aim_x) = (true, x); // already paid; both are taken by the cast at once
+    if !stack::cast_counter_spell_paid(g, q, c, id, &also, gp, mark)? {
         engine::stack::flush_if_idle(g)?; // a trigger the payment queued is not left waiting
         return Ok(Some(format!("{} couldn't be cast.", card_name(g, c))));
     }

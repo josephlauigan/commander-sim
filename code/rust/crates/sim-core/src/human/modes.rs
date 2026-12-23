@@ -691,15 +691,15 @@ fn louisoix(g: &mut Game, p: PlayerId, c: CardId, ability: bool) -> Res<Why> {
     if let Some(why) = mana::pay_card_from_pool(g, p, c, gn + extra, &pips) {
         return Ok(Some(why));
     }
+    let mark = g.trig_queue.len();
     if let Some(m) = sac {
         crate::glog!(g, "  {} sacrifices {}", g.player(p).name, g.perm(m).name);
-        zones::die(g, m, "sac")?;
+        stack::paying(g, |g| zones::die(g, m, "sac"))?; // (a dies trigger waits for the spell, above it)
     }
     if !ability {
-        g.free_counter = true; // paid
-        let r = stack::cast_counter_spell(g, p, c, id);
-        g.free_counter = false;
-        return Ok((!r?).then(|| format!("{name} couldn't be cast.")));
+        g.free_counter = true; // paid: the cast takes it at once
+        let r = stack::cast_counter_spell_paid(g, p, c, id, &[], None, mark)?;
+        return Ok((!r).then(|| format!("{name} couldn't be cast.")));
     }
     let pl = g.player_mut(p);
     let Some(i) = pl.hand.iter().position(|&x| x == c) else { return Ok(Some(format!("{name} left your hand."))) };
