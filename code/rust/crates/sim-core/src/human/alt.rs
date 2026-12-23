@@ -37,7 +37,7 @@ fn needled(g: &Game, c: CardId) -> bool {
 }
 
 /// a hook option that is an activated ability (unearth, cycling ...) and not a way to cast the card
-fn activated_label(label: &str) -> bool {
+pub(crate) fn activated_label(label: &str) -> bool {
     let l = label.to_lowercase();
     [
         "unearth",

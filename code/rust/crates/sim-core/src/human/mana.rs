@@ -4,6 +4,7 @@
 //! The AI seats keep the engine's automatic payment (`engine::mana::pay`). A tapped source goes through
 //! `engine::mana::spend_unit`, so pain lands, Treasures and on-tap triggers behave exactly as they do for the AI.
 
+use crate::cards::Types;
 use crate::engine::mana::{Shape, Source, Unit, human_sources, spend_unit};
 use crate::engine::pool::Kind;
 use crate::engine::values::has_type;
@@ -887,7 +888,7 @@ fn pay_cost_inner(
     prompt: Option<String>,
 ) -> Res<bool> {
     let name = g.player(p).name;
-    if !can_tap_inner(g, p, generic, pips, false) && !can_tap_inner(g, p, generic, pips, true) {
+    if !can_tap_inner(g, p, generic, pips, false, None) && !can_tap_inner(g, p, generic, pips, true, None) {
         crate::glog!(g, "    {} can't pay {} for {}", name, cost_text(generic, pips), what);
         return Ok(false);
     }
@@ -898,7 +899,7 @@ fn pay_cost_inner(
     }
     // a sacrifice for mana (Priest of Yawgmoth) is the person's own choice: asked before any land is tapped, and only
     // when the automatic tapping could not pay without it
-    if !can_tap_inner(g, p, generic, pips, false) && !sacrifice_until_tappable(g, p, generic, pips, what)? {
+    if !can_tap_inner(g, p, generic, pips, false, None) && !sacrifice_until_tappable(g, p, generic, pips, what)? {
         return Ok(false);
     }
     if !tap_to_pay(g, p, generic, pips)? {
@@ -920,7 +921,7 @@ fn pay_cost_inner(
 /// as they were; the mana of a sacrifice already made stays in the pool.
 fn sacrifice_until_tappable(g: &mut Game, p: PlayerId, generic: u32, pips: &str, what: &str) -> Res<bool> {
     for _ in 0..64 {
-        if can_tap_inner(g, p, generic, pips, false) {
+        if can_tap_inner(g, p, generic, pips, false, None) {
             return Ok(true);
         }
         let srcs: Vec<SourceInfo> =
@@ -939,27 +940,108 @@ fn sacrifice_until_tappable(g: &mut Game, p: PlayerId, generic: u32, pips: &str,
             return Ok(false);
         }
     }
-    Ok(can_tap_inner(g, p, generic, pips, false))
+    Ok(can_tap_inner(g, p, generic, pips, false, None))
 }
 
 /// Whether the automatic tapping policy can pay, without tapping sources or spending mana (a sacrifice is never part
 /// of it).
 pub fn can_tap_to_pay(g: &Game, p: PlayerId, generic: u32, pips: &str) -> bool {
-    can_tap_inner(g, p, generic, pips, false)
+    can_tap_inner(g, p, generic, pips, false, None)
 }
 
 /// could p come up with the mana at all: the pool, untapped sources and what they could sacrifice for it (Treasure)
 pub fn could_pay(g: &Game, p: PlayerId, generic: u32, pips: &str) -> bool {
-    can_tap_inner(g, p, generic, pips, true)
+    can_tap_inner(g, p, generic, pips, true, None)
 }
 
-/// `could_pay` for casting c, for a priority stop: with a source restricted to some spells (which `could_pay` leaves
-/// out) the price is not understood, so enough mana in all counts
+/// could p come up with `generic` + `pips` to cast c, for a priority stop: the pool, untapped sources (a restricted one
+/// when c may spend its mana), what they could sacrifice, and what delve, convoke or improvise would pay
 pub fn could_pay_card(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> bool {
-    could_pay(g, p, generic, pips)
-        || card_cost_problem(g, p, c, generic, pips).is_none()
-        || (sources(g, p).iter().any(|s| s.restricted.is_some())
-            && crate::engine::mana::total_mana(g, p, false) >= generic + pips.chars().count() as u32)
+    if could_spend(g, p, c, generic, pips) {
+        return true;
+    }
+    let d = g.db.get(c);
+    let (delve, convoke, improvise) = (d.has_kw("delve"), d.has_kw("convoke"), d.has_kw("improvise"));
+    if !(delve || convoke || improvise) {
+        return false;
+    }
+    let mut generic = generic;
+    if delve {
+        generic = generic.saturating_sub(g.player(p).gy.iter().filter(|&&x| x != c).count() as u32);
+    }
+    let mut pips = pips.to_string();
+    // the helpers, those that make no mana first: a source is tapped for its mana as long as that could be enough
+    let making: Vec<usize> = sources(g, p).iter().filter_map(|s| s.perm).collect();
+    let mut helpers: Vec<(bool, PermId)> = g
+        .player(p)
+        .perms
+        .iter()
+        .enumerate()
+        .filter(|&(_, &m)| {
+            let x = g.perm(m);
+            !x.phased
+                && !x.tapped
+                && ((convoke && g.is_creature(m))
+                    || (improvise && x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))))
+        })
+        .map(|(i, &m)| (making.contains(&i), m))
+        .collect();
+    helpers.sort_by_key(|x| x.0);
+    let mut sim = g.clone();
+    for (_, m) in helpers {
+        if could_spend(&sim, p, c, generic, &pips) {
+            return true;
+        }
+        let colors = crate::engine::chars::colors(&sim, m);
+        let pip = (convoke && sim.is_creature(m)).then(|| pips.find(|x| colors.has(x))).flatten();
+        match pip {
+            Some(i) => {
+                pips.remove(i);
+            }
+            None if generic > 0 => generic -= 1,
+            None => continue,
+        }
+        sim.perm_mut(m).tapped = true;
+    }
+    could_spend(&sim, p, c, generic, &pips)
+}
+
+fn could_spend(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> bool {
+    can_tap_inner(g, p, generic, pips, true, Some(c)) || card_cost_problem(g, p, c, generic, pips).is_none()
+}
+
+/// put `n` mana of `colour` that source s makes into the pool, in the bucket its restriction keeps it in
+fn add_made(pool: &mut ManaPool, s: &SourceInfo, colour: char, n: u32) {
+    match s.restricted {
+        Some("colorless Eldrazi") => pool.eldrazi += n,
+        Some("colorless spell") => pool.cless += n,
+        Some(kt) if colour != 'C' => match (s.perm, idx(colour)) {
+            (Some(_), Some(i)) if kt == "creature" => pool.creature[i] += n,
+            (Some(_), Some(i)) => pool.dragon[i] += n,
+            _ => pool.add_restricted(colour, n, kt),
+        },
+        _ => pool.add(colour, n),
+    }
+}
+
+/// a restricted source as it counts for what `pool` is spending on: as it is when its restricted mana may pay for that,
+/// as a plain {C} source when only that part may, else not at all
+fn usable_source(g: &Game, p: PlayerId, pool: &ManaPool, mut s: SourceInfo) -> Option<SourceInfo> {
+    if s.restricted.is_none() {
+        return Some(s);
+    }
+    let mut test = ManaPool { spending: pool.spending, ..ManaPool::default() };
+    let colour = s.colours.chars().find(|&c| c != 'C').or_else(|| s.colours.chars().next())?;
+    add_made(&mut test, &s, colour, 1);
+    if test.can_pay(g, p, 1, "") {
+        return Some(s);
+    }
+    let cc = matches!(s.restricted, Some("colorless Eldrazi" | "colorless spell"));
+    (s.colours.contains('C') && !cc).then(|| {
+        s.colours = "C".into();
+        s.restricted = None;
+        s
+    })
 }
 
 /// `could_pay` with permanent m gone (it is sacrificed for the same cost)
@@ -969,11 +1051,19 @@ pub fn could_pay_without(g: &Game, p: PlayerId, m: PermId, generic: u32, pips: &
     could_pay(&without, p, generic, pips)
 }
 
-/// `can_tap_to_pay`, with `sacrifice`: also counting what the person could sacrifice for mana (as a look ahead)
-fn can_tap_inner(g: &Game, p: PlayerId, generic: u32, pips: &str, sacrifice: bool) -> bool {
+/// `can_tap_to_pay`, with `sacrifice`: also counting what the person could sacrifice for mana (as a look ahead), and with
+/// `card`, the restricted sources whose mana may be spent on casting it
+fn can_tap_inner(g: &Game, p: PlayerId, generic: u32, pips: &str, sacrifice: bool, card: Option<CardId>) -> bool {
     let mut pool = gathered(g, p);
     let mut srcs = sources(g, p);
-    srcs.retain(|s| s.restricted.is_none() && (sacrifice || !s.sacrifice) && (!s.sacrifice || s.amount > 0));
+    srcs.retain(|s| (sacrifice || !s.sacrifice) && (!s.sacrifice || s.amount > 0));
+    match card {
+        None => srcs.retain(|s| s.restricted.is_none()),
+        Some(c) => {
+            pool.spending = Some(Spending::Card(c));
+            srcs = srcs.into_iter().filter_map(|s| usable_source(g, p, &pool, s)).collect();
+        }
+    }
     for _ in 0..64 {
         if pool.can_pay(g, p, generic, pips) {
             return true;
@@ -998,7 +1088,7 @@ fn can_tap_inner(g: &Game, p: PlayerId, generic: u32, pips: &str, sacrifice: boo
                 pool.add(c, sets + if c == colour { spare } else { 0 });
             }
         } else {
-            pool.add(colour, s.amount);
+            add_made(&mut pool, &s, colour, s.amount);
         }
     }
     pool.can_pay(g, p, generic, pips)

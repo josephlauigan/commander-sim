@@ -1753,6 +1753,17 @@ pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast:
     if g.over || t.has(Tag::Ctr) || (t.has(Tag::Crackle) && ctx.x == 0) {
         return Ok(()); // nothing to counter; X copies as 0
     }
+    // with a person at the table the copy is on the stack, where it can be answered
+    if g.humans.any() {
+        let (imp, aff) = spell_imp(g, p, c, &ctx);
+        let mut it = crate::engine::stack::spell_item(g, p, c, ctx, imp);
+        (it.zone, it.aff) = ("copy", aff);
+        let done = crate::engine::stack::stack_window_item(g, p, it)?;
+        if done.countered || g.over || !g.player(done.controller).alive {
+            return Ok(()); // (a copy goes to no zone)
+        }
+        return resolve(g, done.controller, c, &done.ctx, "copy");
+    }
     resolve(g, p, c, &ctx, "copy")
 }
 

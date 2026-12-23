@@ -76,3 +76,20 @@ pub enum Target {
     Perm(PermId),
     Player(PlayerId),
 }
+
+/// a copy of the game to ask "what could p do" in: p is still a person there, one who cancels every question, so that
+/// nothing reaches the real one
+pub(crate) fn as_if(g: &Game, p: PlayerId) -> Game {
+    struct NoOne;
+    impl crate::control::Human for NoOne {
+        fn ask(&self, _: &Game, _: PlayerId, _: crate::control::Request) -> crate::control::Answer {
+            crate::control::Answer::Cancel
+        }
+        fn tell(&self, _: PlayerId, _: crate::sym::Sym, _: &str) {}
+    }
+    let mut sim = g.clone();
+    if g.humans.get(p).is_some() {
+        sim.humans.add(p, std::sync::Arc::new(NoOne));
+    }
+    sim
+}

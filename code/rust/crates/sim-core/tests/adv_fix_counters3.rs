@@ -630,19 +630,16 @@ fn a_stop_is_given_where_the_card_can_be_cast() {
 }
 
 #[test]
-#[ignore = "adv3: a delve instant stops with no mana and an empty graveyard, open"]
 fn no_stop_for_a_delve_spell_that_nothing_can_pay_for() {
     assert!(!stop(&["Dig Through Time"], "Island", 0, |_| {}), "no mana and nothing to exile");
 }
 
 #[test]
-#[ignore = "adv3: with a restricted mana source any price counts as payable: Counterspell stops on colourless mana, open"]
 fn no_stop_for_a_counterspell_with_only_colourless_mana() {
     assert!(!stop(&["Counterspell"], "Eldrazi Temple", 2, |_| {}), "{{C}}{{C}} does not pay {{U}}{{U}}");
 }
 
 #[test]
-#[ignore = "adv3: an instant with no legal target stops, open"]
 fn no_stop_for_a_removal_spell_with_no_target() {
     let mut g = game();
     for p in 0..3 {
@@ -664,7 +661,6 @@ fn no_stop_for_an_alternative_cost_short_of_its_tax() {
 }
 
 #[test]
-#[ignore = "adv3: no stop for a channel ability in the hand other than Eiganjo's, open"]
 fn a_channel_card_in_hand_gets_a_stop() {
     let mut missing = vec![];
     for (name, land) in [("Otawara, Soaring City", "Island"), ("Touch the Spirit Realm", "Plains")] {
@@ -682,7 +678,6 @@ fn a_channel_card_in_hand_gets_a_stop() {
 }
 
 #[test]
-#[ignore = "adv3: no stop for a counterspell that may be cast free from exile, open"]
 fn a_free_counterspell_in_exile_gets_a_stop() {
     let mut g = game();
     let c = take(&mut g, P0, "Counterspell");
@@ -697,7 +692,6 @@ fn a_free_counterspell_in_exile_gets_a_stop() {
 }
 
 #[test]
-#[ignore = "adv3: no stop for an instant with flashback in the graveyard, open"]
 fn a_flashback_instant_gets_a_stop() {
     let mut g = game();
     perm(&mut g, P0, "Sun Titan");

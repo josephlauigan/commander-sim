@@ -10,7 +10,7 @@
 use super::common::{WalkerAb, best_opp_creature, best_opp_nonland, death_value, outlets, sac_food, walker};
 use super::partials::{at_once, eot_kw, first_max, name_of, remove_card};
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::discard_worst;
+use crate::engine::cast::{castable, discard_worst};
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, total_mana_spell};
@@ -968,12 +968,19 @@ fn combat_spell(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     Ok("gy")
 }
 
-/// World at War's rebound: another additional combat
+/// World at War's rebound: cast it again from exile (a real cast), for another additional combat
 fn war_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
-    if g.player_mut(p).exile.take(c) {
-        let pl = g.player_mut(p);
-        pl.gy.push(c);
-        pl.extra_combats += 1;
+    if !castable(g, p, c, "lib") || !g.player_mut(p).exile.take(c) {
+        return Ok(());
+    }
+    let pl = g.player_mut(p);
+    pl.spells_this_turn += 1;
+    pl.stat("spells_cast", 1);
+    pl.cast_names.insert(c);
+    crate::glog!(g, "  {} casts {} from exile (rebound)", g.player(p).name, g.db.get(c).name);
+    if let Some((who, now)) = crate::engine::stack::cast_window(g, p, c, "ex", Ctx::default(), 3.0, vec![])? {
+        g.player_mut(now.owner.unwrap_or(p)).gy.push(c);
+        g.player_mut(who).extra_combats += 1;
     }
     Ok(())
 }

@@ -56,9 +56,21 @@ fn pick_item(g: &Game, q: PlayerId, what: &str, items: &[(u32, CardId, PermId)])
     choices::choose(g, q, "target", &format!("{what}: which spell or ability?"), &labels, Some("cancel"), None)
 }
 
+/// the stack items that target a permanent q controls
+pub(super) fn notw_items(g: &Game, q: PlayerId) -> Vec<(u32, CardId, PermId)> {
+    targeted(g).into_iter().filter(|&(_, _, t)| mine(g, q, t)).collect()
+}
+
+/// Not of This World's generic cost against the item `id` aimed at q's permanent t
+pub(super) fn notw_cost(g: &Game, id: u32, t: PermId) -> u32 {
+    // {7} less against a spell (not an ability) aimed at a creature of yours with power 7 or more
+    let is_spell = g.stack.iter().any(|x| x.id == id && x.kind == crate::state::StackKind::Spell);
+    if is_spell && g.is_creature(t) && engine::values::epow(g, t) >= 7 { 0 } else { 7 }
+}
+
 /// Not of This World, cast by q in response: None, or why not
 pub fn not_of_this_world(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<String>> {
-    let items: Vec<(u32, CardId, PermId)> = targeted(g).into_iter().filter(|&(_, _, t)| mine(g, q, t)).collect();
+    let items = notw_items(g, q);
     if items.is_empty() {
         return Ok(Some(format!(
             "{NOTW} counters a spell or ability that targets a permanent you control: there is none."
@@ -66,9 +78,7 @@ pub fn not_of_this_world(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Str
     }
     let Some(k) = pick_item(g, q, NOTW, &items)? else { return Ok(Some("Cancelled.".into())) };
     let (id, _, t) = items[k];
-    // {7} less against a spell (not an ability) aimed at a creature of yours with power 7 or more
-    let is_spell = g.stack.iter().any(|x| x.id == id && x.kind == crate::state::StackKind::Spell);
-    let cost = if is_spell && g.is_creature(t) && engine::values::epow(g, t) >= 7 { 0 } else { 7 };
+    let cost = notw_cost(g, id, t);
     if let Some(why) = mana::card_cost_problem(g, q, c, cost, "") {
         return Ok(Some(format!("Can't cast {NOTW}. {why}")));
     }
@@ -132,7 +142,8 @@ pub fn deflecting_swat(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Strin
             super::redirect::retarget(g, id, new);
             crate::glog!(g, "    {} now targets {}", cname(g, spell), labels[j]);
             // "new targets": its others may be changed too
-            let chosen = g.stack.iter().find(|x| x.id == id).and_then(|x| super::redirect::old_targets(&x.ctx).first().copied());
+            let chosen =
+                g.stack.iter().find(|x| x.id == id).and_then(|x| super::redirect::old_targets(&x.ctx).first().copied());
             super::redirect::choose_new_targets(g, q, id, SWAT, chosen)?;
         } else {
             super::redirect::retarget_by(g, who, id)?; // (taken: the new target is its new controller's choice)

@@ -1861,8 +1861,8 @@ status = "Full"
 note = "enters tapped; taps for {R}"
 
 ["Flawless Maneuver"]
-status = "Full"
-note = "free with your commander: your creatures indestructible (against destroy removal and wipes)"
+status = "Approximate"
+note = "your creatures indestructible (against destroy removal and wipes), cast for {2}{W}: the free cast with your commander is not modelled"
 
 ["Flicker"]
 types = "S"
@@ -2889,7 +2889,7 @@ note = "menace; Elf Warrior tokens equal to combat damage; tap ten Elves: drain 
 tags = "leg human pow=2 tgh=2"
 dsl = []
 status = "Full"
-note = "opponents can't cast noncreature spells above their land count; free spells are countered"
+note = "opponents can't cast noncreature spells above their land count; a spell no mana was spent on is countered (not one cast by its own card code)"
 
 ["Lawbringer"]
 dsl = []

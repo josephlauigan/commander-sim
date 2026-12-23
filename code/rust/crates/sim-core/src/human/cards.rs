@@ -1619,6 +1619,179 @@ fn takenuma(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     Ok(None)
 }
 
+// ------------------------------------------------------------------ channel
+/// the channel abilities of card `name`: (its cost, which of them)
+fn channels(g: &Game, p: PlayerId, name: &str) -> Vec<(u32, &'static str, u8)> {
+    let legends = g
+        .player(p)
+        .perms
+        .iter()
+        .filter(|&&m| g.is_creature(m) && !g.perm(m).phased && crate::impls::mine::is_legendary(g, m))
+        .count() as u32;
+    // (the five channel lands cost {1} less for each legendary creature)
+    let less = |generic: u32| generic.saturating_sub(legends);
+    match name {
+        "Boseiju, Who Endures" => vec![(less(1), "G", 0)],
+        "Otawara, Soaring City" => vec![(less(3), "U", 0)],
+        "Sokenzan, Crucible of Defiance" => vec![(less(3), "R", 0)],
+        "Takenuma, Abandoned Mire" => vec![(crate::impls::yoshimaru_p7::takenuma_cost(g, p), "B", 0)],
+        "Eiganjo, Seat of the Empire" => vec![(crate::impls::t6_lands::eiganjo_cost(g, p), "W", 0)],
+        "Greater Tanuki" => vec![(2, "G", 0)],
+        "Colossal Skyturtle" => vec![(2, "G", 0), (1, "U", 1)],
+        "Touch the Spirit Realm" => vec![(1, "W", 0)],
+        _ => vec![],
+    }
+}
+
+/// what p may target with the channel ability `which` of card c
+fn channel_targets(g: &Game, p: PlayerId, c: CardId, which: u8) -> Vec<PermId> {
+    use crate::cards::Types;
+    let none = crate::cards::Colors::NONE;
+    let types = |m: PermId| {
+        let d = g.perm(m).cd.map(|cd| g.db.get(cd));
+        let t = |x: Types| d.is_some_and(|d| d.types.has(x));
+        (t(Types::ARTIFACT), g.is_creature(m), t(Types::ENCHANTMENT), t(Types::PLANESWALKER))
+    };
+    let wanted = |m: PermId| -> bool {
+        let (artifact, creature, enchantment, walker) = types(m);
+        match (cname(g, c).as_str(), which) {
+            ("Boseiju, Who Endures", _) => {
+                let nonbasic =
+                    g.player(g.perm(m).owner).lands.contains(&m) && g.perm(m).cd.is_some_and(|cd| !g.db.get(cd).basic);
+                g.perm(m).owner != p && (artifact || enchantment || nonbasic)
+            }
+            ("Otawara, Soaring City", _) => artifact || creature || enchantment || walker,
+            ("Colossal Skyturtle", 1) => creature,
+            ("Touch the Spirit Realm", _) => artifact || creature,
+            _ => false,
+        }
+    };
+    if cname(g, c) == "Eiganjo, Seat of the Empire" {
+        return crate::impls::yoshimaru_p7::combatants(g, p, none);
+    }
+    g.players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| q.perms.iter().chain(&q.lands).copied())
+        .filter(|&m| !g.perm(m).phased && wanted(m) && crate::engine::values::may_target(g, p, none, m))
+        .collect()
+}
+
+/// the channel ability has something to act on (some need no target)
+fn channel_has_use(g: &Game, p: PlayerId, c: CardId, which: u8) -> bool {
+    match (cname(g, c).as_str(), which) {
+        ("Sokenzan, Crucible of Defiance" | "Takenuma, Abandoned Mire" | "Greater Tanuki", _) => true,
+        ("Colossal Skyturtle", 0) => g.player(p).gy.iter().any(|&x| x != c),
+        _ => !channel_targets(g, p, c, which).is_empty(),
+    }
+}
+
+/// could p activate an ability of the card c in their hand (channel, cycling) at all
+fn hand_ability_open(g: &Game, p: PlayerId, c: CardId) -> bool {
+    crate::engine::values::hand_proper(g, p).contains(&c)
+        && !crate::impls::t6_stax::needle_stops(g, &cname(g, c))
+        && !crate::engine::cast::abilities_locked(g, p)
+}
+
+/// a channel or cycling ability of the card c that p's menu runs itself: has it something to do, and could they pay
+pub(super) fn hand_ability_ready(g: &Game, p: PlayerId, c: CardId) -> bool {
+    let name = cname(g, c);
+    if !hand_ability_open(g, p, c) {
+        return false;
+    }
+    if matches!(name.as_str(), "Reconnaissance Mission" | "Unearth") {
+        return super::mana::could_pay(g, p, 2, ""); // cycling {2}
+    }
+    channels(g, p, &name)
+        .into_iter()
+        .any(|(gn, pips, which)| channel_has_use(g, p, c, which) && super::mana::could_pay(g, p, gn, pips))
+}
+
+/// p channels the card c in their hand (`which` of its abilities): the target, the cost, the discard, the ability
+fn channel(g: &mut Game, p: PlayerId, c: CardId, which: u8) -> Res<Why> {
+    let name = cname(g, c);
+    let short = name.split(',').next().unwrap_or(&name).to_string();
+    let Some(&(gn, pips, _)) = channels(g, p, &name).iter().find(|x| x.2 == which) else { return Ok(None) };
+    if !hand_ability_open(g, p, c) {
+        return Ok(Some(format!("Can't channel {short} now.")));
+    }
+    if !channel_has_use(g, p, c, which) {
+        return Ok(Some(format!("{short}: there is nothing for its channel ability to target.")));
+    }
+    if let Some(why) = super::mana::cost_problem(g, p, gn, pips) {
+        return Ok(Some(format!("Can't channel {short}. {why}")));
+    }
+    // the target, then the cost
+    let mut target = None;
+    let mut card = None;
+    if name == "Colossal Skyturtle" && which == 0 {
+        let cards: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&x| x != c).collect();
+        let labels: Vec<String> = cards.iter().map(|&x| cname(g, x)).collect();
+        let Some(k) = pick(g, p, "target", "Colossal Skyturtle: return which card?", &labels)? else {
+            return Ok(None);
+        };
+        card = Some(cards[k]);
+    } else if name != "Greater Tanuki" {
+        let cands = channel_targets(g, p, c, which);
+        let prompt = format!("{short}: which target?");
+        let Some(t) = pick_perm(g, p, "target", &prompt, &cands, Some("cancel"))? else { return Ok(None) };
+        target = Some(t);
+    }
+    super::mana::pay_from_pool(g, p, gn, pips);
+    crate::engine::zones::channel_discard(g, p, c)?; // a discard: one event, before the ability
+    crate::glog!(g, "  {} channels {short}", pname(g, p));
+    let what = target.map_or_else(|| format!("{short}'s channel"), |t| format!("{short} on {}", g.perm(t).name));
+    crate::engine::stack::ability_run_w(g, p, None, Some(c), &what, None, target, 0.0, |g, _| {
+        if let Some(x) = card {
+            if let Some(i) = g.player(p).gy.iter().position(|&y| y == x) {
+                g.player_mut(p).gy.remove(i);
+                g.player_mut(p).hand.push(x);
+            }
+            return Ok(());
+        }
+        let Some(t) = target else { return crate::engine::zones::land_ramp(g, p, 1, true) };
+        // (still there and still targetable as the ability resolves)
+        if !channel_targets(g, p, c, which).contains(&t) {
+            return Ok(());
+        }
+        let owner = g.perm(t).owner;
+        match name.as_str() {
+            "Boseiju, Who Endures" => {
+                if g.player(owner).lands.contains(&t) {
+                    crate::impls::fixes::destroy_land(g, owner, t)?;
+                } else {
+                    crate::engine::removal::apply_removal(g, Some(p), t, "destroy", None)?;
+                }
+                crate::engine::zones::land_ramp(g, owner, 1, false) // its owner may search for a basic land
+            }
+            "Touch the Spirit Realm" => {
+                let x = g.perm(t);
+                let (cd, orig, token) = (x.phys.or(x.cd), x.orig, x.token);
+                crate::engine::removal::apply_removal(g, Some(p), t, "exile", Some(c))?;
+                if !token
+                    && !g.perm(t).on_bf
+                    && let Some(cd) = cd
+                    && !g.player(orig).is_commander(cd)
+                    && g.player(orig).exile.contains(&cd)
+                {
+                    g.eot_returns.push((orig, cd)); // back at the next end step
+                }
+                Ok(())
+            }
+            _ => crate::engine::removal::apply_removal(g, Some(p), t, "bounce", None),
+        }
+    })?;
+    Ok(None)
+}
+
+fn channel_first(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
+    channel(g, p, c, 0)
+}
+
+fn channel_second(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
+    channel(g, p, c, 1)
+}
+
 /// cards._insight
 fn insight(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     if let Some(why) = legal::sorcery_timing(g, p) {
@@ -1672,6 +1845,27 @@ fn hand_ways(name: &str) -> Option<Vec<(&'static str, HandFn)>> {
             vec![("strive: token copies of creatures you control ({1}{R}, plus {2}{R} per extra target)", twinflame)]
         }
         "Ephemerate" => vec![("exile a creature you control, then return it (rebound)", ephemerate)],
+        "Boseiju, Who Endures" => vec![(
+            "channel ({1}{G}, {1} less per legendary creature), discard it: destroy an opponent's artifact, enchantment or nonbasic land",
+            channel_first as HandFn,
+        )],
+        "Otawara, Soaring City" => vec![(
+            "channel ({3}{U}, {1} less per legendary creature), discard it: return an artifact, creature, enchantment or planeswalker",
+            channel_first,
+        )],
+        "Greater Tanuki" => vec![
+            ("cast it", cast_normally),
+            ("channel ({2}{G}), discard it: a basic land onto the battlefield tapped", channel_first),
+        ],
+        "Colossal Skyturtle" => vec![
+            ("cast it", cast_normally),
+            ("channel ({2}{G}), discard it: return a card from your graveyard to your hand", channel_first),
+            ("channel ({1}{U}), discard it: return a creature to its owner's hand", channel_second),
+        ],
+        "Touch the Spirit Realm" => vec![
+            ("cast it", cast_normally),
+            ("channel ({1}{W}), discard it: exile an artifact or creature until the next end step", channel_first),
+        ],
         "Sokenzan, Crucible of Defiance" => {
             vec![("channel ({3}{R}, {1} less per legendary creature): two 1/1 Spirits with haste", sokenzan)]
         }
@@ -1705,6 +1899,11 @@ fn hand_ways(name: &str) -> Option<Vec<(&'static str, HandFn)>> {
         ],
         _ => return None,
     })
+}
+
+/// its plays from the hand are those listed in `hand_ways` (the card's own code is not asked for a person)
+pub(super) fn hand_listed(g: &Game, c: CardId) -> bool {
+    hand_ways(&g.db.get(c).name).is_some()
 }
 
 /// `c.name in cards.HAND`: a hand card whose casting card code handles

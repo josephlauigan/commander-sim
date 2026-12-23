@@ -285,7 +285,7 @@ fn can_act_abilities(g: &mut Game, q: PlayerId) -> Res<bool> {
 /// does q hold anything to do at instant speed right now (an instant or flash card they can afford, an ability
 /// counter)?
 pub fn can_respond(g: &Game, q: PlayerId) -> bool {
-    let have = engine::mana::total_mana(g, q, false) + g.player(q).mana.spell() + g.player(q).pool.total();
+    let pl = g.player(q);
     // a counterspell on top of the library (Mystic Forge) or one the graveyard lets q cast (--- gycast P2c: a mark,
     // Vohar, the Strip, Yawgmoth's Will)
     if engine::stack::counter_on_top(g, q)
@@ -295,41 +295,12 @@ pub fn can_respond(g: &Game, q: PlayerId) -> bool {
     {
         return true;
     }
-    if g.player(q).hand.iter().any(|&c| {
-        let d = g.db.get(c);
-        if super::modes::handles(g, c) {
-            return super::modes::usable_in_response(g, q, c);
-        }
-        if d.tag(Tag::Ctr) && !d.creature {
-            // a legal target they can pay for, or (Mystic Confluence) a mode that needs none
-            return can_counter_now(g, q, c) || confluence_ready(g, q, c);
-        }
-        if matches!(&*d.name, super::redirect::COMMANDEER | super::redirect::MISDIRECTION) {
-            return can_redirect_now(g, q, c);
-        }
-        // a spell cast for its alternative cost against a spell on the stack
-        d.instant
-            && g.stack.iter().filter_map(|it| it.card).any(|s| engine::altcost::open(g, q, c, Some(s)))
-            && alt_reachable(g, q, c)
-    }) {
-        return true;
-    }
-    if g.player(q).hand.iter().any(|&c| {
-        let d = g.db.get(c);
-        let spell_card = !super::modes::handles(g, c)
-            && !(d.tag(Tag::Ctr) && !d.creature)
-            && !matches!(&*d.name, super::redirect::COMMANDEER | super::redirect::MISDIRECTION);
-        (spell_card && !d.land && legal::instant_speed(g, q, c) && spell_payable(g, q, c))
-            || crate::impls::yoshimaru_p7::eiganjo_ready(g, q, c, have) // a channel from the hand
-            || crate::impls::discard_engine::cycle_ready(g, q, c) // cycling
-    }) {
-        return true;
-    }
-    // a commander that a flash grant (Gandalf the White) lets you cast from the command zone now
-    if g.player(q).cmds_in_zone().any(|c| {
-        let d = g.db.get(c);
-        legal::instant_speed(g, q, c) && d.cmc + g.player(q).tax_of(c) <= have && !d.land
-    }) {
+    let hand = pl.hand.iter().map(|&c| (c, Zone::Hand));
+    let gy = pl.gy.iter().map(|&c| (c, Zone::Gy));
+    let free = super::gaps_c::exile_playable(g, q).into_iter().map(|(c, _)| (c, Zone::Exile));
+    let warped = crate::impls::generic_paths::warped_in_exile(g, q).into_iter().map(|c| (c, Zone::Warp));
+    let commanders = pl.cmds_in_zone().map(|c| (c, Zone::Cmd));
+    if hand.chain(gy).chain(free).chain(warped).chain(commanders).any(|(c, zone)| card_usable(g, q, c, zone)) {
         return true;
     }
     if !crate::impls::eldrazi_core::distortion_targets(g, q).is_empty() {
@@ -348,6 +319,118 @@ pub fn can_respond(g: &Game, q: PlayerId) -> bool {
         return true; // Siren Stormtamer: something on the stack targets them or their creature
     }
     g.player(q).perms.iter().any(|&m| g.perm(m).cd.is_some_and(|c| ABILITY_ANSWERS.contains(&&*g.db.get(c).name)))
+}
+
+/// where the card of a priority stop is
+#[derive(Clone, Copy, PartialEq)]
+enum Zone {
+    Hand,
+    Gy,
+    /// exiled, and q may play it without paying its mana cost
+    Exile,
+    /// exiled by warp: castable again for its mana cost
+    Warp,
+    Cmd,
+}
+
+/// can q do something with the card c now: at this speed, at a target that is there, for a price they could pay. The one
+/// question every priority stop asks of a card (the top of the library is `counter_on_top`, and the permanents'
+/// abilities `can_act`)
+fn card_usable(g: &Game, q: PlayerId, c: CardId, zone: Zone) -> bool {
+    let d = g.db.get(c);
+    let counter = d.tag(Tag::Ctr) && !d.creature;
+    // a spell at instant speed that has what it needs (a counterspell, a redirect and protection ask for themselves)
+    let ready = |from: &str| {
+        !d.land && !engine::values::silenced(g, q) && legal::instant_speed(g, q, c) && has_target(g, q, c, from)
+    };
+    match zone {
+        Zone::Hand => hand_usable(g, q, c),
+        // (a counterspell from the graveyard: `gy_counters` above)
+        Zone::Gy if counter => false,
+        Zone::Gy => {
+            let priced = legal::gy_mode(g, q, c)
+                .is_some_and(|(_, gn, pips)| ready("gy") && mana::could_pay_card(g, q, c, gn, &pips));
+            (priced && legal::check_cast_gy_unpriced(g, q, c).is_none())
+                || (legal::instant_speed(g, q, c) && hook_ready(g, q, c, super::alt::gy_hook, super::alt::gy_alts))
+        }
+        Zone::Exile if counter => {
+            counter_cands(g, q, c).iter().any(|it| it.controller != q)
+                && engine::stack::additional_counter_cost_ok(g, q, c)
+                && !engine::values::silenced(g, q)
+                && cast::castable(g, q, c, "lib")
+                && tax_reachable(g, q, c)
+        }
+        Zone::Exile => ready("lib") && tax_reachable(g, q, c),
+        Zone::Warp => {
+            let (gn, pips) = legal::base_cost(g, q, c);
+            ready("lib") && mana::could_pay_card(g, q, c, gn, &pips)
+        }
+        Zone::Cmd => {
+            let (gn, pips) = legal::base_cost(g, q, c);
+            ready("cmd") && mana::could_pay_card(g, q, c, gn, &pips)
+        }
+    }
+}
+
+fn hand_usable(g: &Game, q: PlayerId, c: CardId) -> bool {
+    let d = g.db.get(c);
+    // a channel or cycling ability, or a play the card's own code offers
+    if super::cards::hand_ability_ready(g, q, c)
+        || crate::impls::discard_engine::cycle_ready(g, q, c)
+        || (!super::cards::hand_listed(g, c) && hook_ready(g, q, c, super::alt::hand_hook, super::alt::hand_alts))
+    {
+        return true;
+    }
+    if super::modes::handles(g, c) {
+        return super::modes::usable_in_response(g, q, c);
+    }
+    if d.tag(Tag::Ctr) && !d.creature {
+        // a legal target they can pay for, or (Mystic Confluence) a mode that needs none
+        return can_counter_now(g, q, c) || confluence_ready(g, q, c);
+    }
+    if matches!(&*d.name, super::redirect::COMMANDEER | super::redirect::MISDIRECTION) {
+        return can_redirect_now(g, q, c);
+    }
+    if d.land || engine::values::silenced(g, q) {
+        return false;
+    }
+    // a spell cast for its alternative cost against a spell on the stack
+    let against = d.instant
+        && g.stack.iter().filter_map(|it| it.card).any(|s| engine::altcost::open(g, q, c, Some(s)))
+        && alt_reachable(g, q, c);
+    (against || (legal::instant_speed(g, q, c) && spell_payable(g, q, c))) && has_target(g, q, c, "hand")
+}
+
+/// the spell c has what it needs to be cast besides its price: a legal target, another cost, no permanent against it
+fn has_target(g: &Game, q: PlayerId, c: CardId, from: &str) -> bool {
+    match &*g.db.get(c).name {
+        "Return the Favor" => g.stack.iter().any(|it| !it.countered),
+        super::protect::SWAT => !super::protect::swat_items(g).is_empty(),
+        super::protect::NOTW => !super::protect::notw_items(g, q).is_empty(),
+        _ => legal::cast_blocked(&mut super::as_if(g, q), q, c, from).is_none(),
+    }
+}
+
+/// the menu offers q a play of the card's own code, once they have made the mana for it
+fn hook_ready<T>(
+    g: &Game,
+    q: PlayerId,
+    c: CardId,
+    hook: fn(&Game, CardId) -> bool,
+    offers: fn(&mut Game, PlayerId, CardId) -> Res<Vec<T>>,
+) -> bool {
+    if !hook(g, c) {
+        return false;
+    }
+    let any = |sim: &mut Game| offers(sim, q, c).is_ok_and(|o| !o.is_empty());
+    // within reach of what is untapped (the engine prices a seat with no person that way; a clone has none)
+    if !any(&mut g.clone()) {
+        return false;
+    }
+    // and offered to a person holding the mana
+    let mut rich = super::as_if(g, q);
+    rich.player_mut(q).pool.m[6] += 30;
+    any(&mut rich)
 }
 
 /// could q cast counterspell c at a spell of someone else's now: a legal target, and the cost payable by tapping (or
@@ -405,19 +488,17 @@ fn tax_reachable(g: &Game, q: PlayerId, c: CardId) -> bool {
 /// life for its Phyrexian symbols, or its alternative cost
 fn spell_payable(g: &Game, q: PlayerId, c: CardId) -> bool {
     let d = g.db.get(c);
-    // a way of paying that isn't priced here (creatures, artifacts, the graveyard): stop
-    if ["convoke", "improvise", "delve"].iter().any(|k| d.has_kw(k)) {
-        return true;
-    }
-    // a way the card's own code keeps (`human::alt`) is not priced here: stop while the mana value is within reach
-    if super::alt::hand_hook(g, c) && d.cmc <= engine::mana::total_mana(g, q, false) + g.player(q).pool.total() {
-        return true;
-    }
     // Solitude's evoke: a white card instead of the mana
     if &*d.name == "Solitude" && crate::impls::rules2::evoke_ready(g, q, c) {
         return tax_reachable(g, q, c);
     }
     let (mut gn, pips) = legal::base_cost(g, q, c);
+    if &*d.name == super::protect::NOTW {
+        // {7} less against a spell aimed at a creature of theirs with power 7 or more
+        return super::protect::notw_items(g, q)
+            .into_iter()
+            .any(|(id, _, t)| mana::could_pay_card(g, q, c, super::protect::notw_cost(g, id, t), ""));
+    }
     if &*d.name == "Return the Favor" {
         gn += 1; // spree: a mode costs {1}
     }
@@ -437,12 +518,11 @@ fn spell_payable(g: &Game, q: PlayerId, c: CardId) -> bool {
             return true;
         }
     }
-    let targets = || legal::spell_targets(g, q, c).is_none_or(|t| !t.is_empty());
     if d.tag(Tag::Snuff) {
-        return legal::snuff_alt_open(g, q, c) && tax_reachable(g, q, c) && targets();
+        return legal::snuff_alt_open(g, q, c) && tax_reachable(g, q, c);
     }
     let free = d.tag(Tag::Freecmd) && engine::values::commander_out(g, q);
-    (free && targets() && tax_reachable(g, q, c)) || (engine::altcost::open(g, q, c, None) && alt_reachable(g, q, c))
+    (free && tax_reachable(g, q, c)) || (engine::altcost::open(g, q, c, None) && alt_reachable(g, q, c))
 }
 
 /// Mystic Confluence without a spell to counter: it may still return creatures or draw cards

@@ -147,7 +147,10 @@ fn new_targets_for(g: &Game, q: PlayerId, id: u32, misdirection: Option<CardId>,
             .iter()
             .rev()
             .filter(|x| {
-                x.id != id && !x.countered && !now.contains(&Old::Item(x.id)) && stack::counter_ok_item(g, caster, card, x)
+                x.id != id
+                    && !x.countered
+                    && !now.contains(&Old::Item(x.id))
+                    && stack::counter_ok_item(g, caster, card, x)
             })
             .map(|x| (whose(g, q, x), New::Item(x.id)))
             .collect();

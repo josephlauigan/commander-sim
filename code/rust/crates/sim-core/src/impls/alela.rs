@@ -25,7 +25,7 @@ use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::combat::{can_block, first_strike, has_haste, kw};
 use crate::engine::life::gain;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, land_colors_now, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_spell, cost_of, cost_of_alt, land_colors_now, pay, pay_spell};
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::cast_window;
@@ -375,11 +375,7 @@ fn plan_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// Fatehold Charm (Approximate): draw a card and empower Jace 2 at the end of the turn before yours, or held to return
 /// a spell (to its owner's hand) or an attacking creature; the +1/+2 team mode is not used
 fn fatehold_draw(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post.is_some()
-        || g.active == Some(p)
-        || !g.player(p).hand.contains(&c)
-        || !can_pay_spell(g, p, c, 0, "WU", false)
-    {
+    if post.is_some() || g.active == Some(p) || !g.player(p).hand.contains(&c) || !priced_payable(g, p, c, 0, "WU") {
         return Ok(vec![]);
     }
     Ok(vec![plan(1.4, "Fatehold Charm (draw, empower Jace 2)".into(), fatehold_go, c.0 as i64)])
@@ -387,10 +383,11 @@ fn fatehold_draw(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
 
 fn fatehold_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 0, "WU", false) {
+    if !g.player(p).hand.contains(&c) || !priced_payable(g, p, c, 0, "WU") {
         return Ok(false);
     }
-    pay_spell(g, p, c, 0, "WU", false)?;
+    let (gn, pips) = cost_of_alt(g, p, c, 0, "WU");
+    pay_spell(g, p, c, gn, &pips, false)?;
     remove_first(&mut g.player_mut(p).hand, c);
     g.player_mut(p).spells_this_turn += 1;
     if let Some((who, _)) = cast_window(g, p, c, "hand", Ctx::default(), 2.0, vec![])? {
@@ -409,10 +406,16 @@ pub fn fatehold_effect(g: &mut Game, who: PlayerId) -> Res {
 }
 
 // ------------------------------------------------------------------ removal and control
+/// can p pay `gn` + `pips` for the card c, the taxes and reductions on it included
+fn priced_payable(g: &Game, p: PlayerId, c: CardId, gn: u32, pips: &str) -> bool {
+    let (gn, pips) = cost_of_alt(g, p, c, gn, pips);
+    can_pay_spell(g, p, c, gn, &pips, false)
+}
+
 /// Spite // Malice: Spite is held to counter a noncreature spell; Malice ({3}{B}) destroys a nonblack creature (no
 /// regeneration) when the creature is worth more than holding the counter
 fn malice(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 3, "B", false) {
+    if !g.player(p).hand.contains(&c) || !priced_payable(g, p, c, 3, "B") {
         return Ok(vec![]);
     }
     let tg: Vec<PermId> = legal_targets(g, p, "destroy", "c", false, Some(c))
@@ -429,10 +432,11 @@ fn malice(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<
 fn malice_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, t) = unpack(arg);
     let (c, t) = (CardId(c as u16), PermId(t));
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 3, "B", false) || !on_bf(g, t) {
+    if !g.player(p).hand.contains(&c) || !priced_payable(g, p, c, 3, "B") || !on_bf(g, t) {
         return Ok(false);
     }
-    pay_spell(g, p, c, 3, "B", false)?;
+    let (gn, pips) = cost_of_alt(g, p, c, 3, "B");
+    pay_spell(g, p, c, gn, &pips, false)?;
     remove_first(&mut g.player_mut(p).hand, c);
     g.player_mut(p).spells_this_turn += 1;
     crate::glog!(g, "  {} casts Malice on {}", pname(g, p), name_of(g, t));

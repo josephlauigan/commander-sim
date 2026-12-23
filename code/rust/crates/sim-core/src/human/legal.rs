@@ -230,6 +230,34 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
             return Some(why.replace("do that", &format!("cast {name}")));
         }
     }
+    if let Some(why) = cast_blocked(g, p, c, zone) {
+        return Some(why);
+    }
+    let (gn, pips) = base_cost(g, p, c);
+    let phy = phyrexian(g, p, c);
+    if !phy.is_empty() && !phyrexian_ways(g, p, c, gn, &pips).is_empty() {
+        return None; // mana, life, or a mix
+    }
+    if let Some(why) = mana::card_cost_problem(g, p, c, gn, &pips) {
+        if zone == "hand" && spell_alt_label(g, p, c).is_some() {
+            return None; // its alternative cost (asked as it is cast)
+        }
+        let extra = if phy.is_empty() {
+            String::new()
+        } else {
+            let syms: Vec<String> = phy.chars().map(|x| format!("{x}/P")).collect();
+            format!(" Its {{{}}} can be paid with 2 life each instead.", syms.join("}{"))
+        };
+        return Some(format!("Can't cast {name}. {why}{}{extra}", cost_changers(g, p, c)));
+    }
+    None
+}
+
+/// why the spell c can't be cast from `zone` for want of a legal target, another cost or a permission, or None: all of
+/// `check_cast` but the timing and the mana (what a priority stop asks, with the price it works out itself)
+pub(super) fn cast_blocked(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<String> {
+    let d = g.db.get(c).clone();
+    let name = d.name.to_string();
     if let Some(spec) = crate::impls::common::cast_target_spec(g, c)
         && crate::impls::common::cast_hosts(g, p, c, spec).is_empty()
     {
@@ -270,23 +298,6 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
     }
     if let Some(why) = super::specs::problem(g, p, c) {
         return Some(why);
-    }
-    let (gn, pips) = base_cost(g, p, c);
-    let phy = phyrexian(g, p, c);
-    if !phy.is_empty() && !phyrexian_ways(g, p, c, gn, &pips).is_empty() {
-        return None; // mana, life, or a mix
-    }
-    if let Some(why) = mana::card_cost_problem(g, p, c, gn, &pips) {
-        if zone == "hand" && spell_alt_label(g, p, c).is_some() {
-            return None; // its alternative cost (asked as it is cast)
-        }
-        let extra = if phy.is_empty() {
-            String::new()
-        } else {
-            let syms: Vec<String> = phy.chars().map(|x| format!("{x}/P")).collect();
-            format!(" Its {{{}}} can be paid with 2 life each instead.", syms.join("}{"))
-        };
-        return Some(format!("Can't cast {name}. {why}{}{extra}", cost_changers(g, p, c)));
     }
     None
 }
@@ -660,16 +671,28 @@ pub fn rivaz_source(g: &Game, p: PlayerId, c: CardId) -> Option<PermId> {
 }
 
 pub fn check_cast_gy(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
-    check_cast_gy_by(g, p, c, false)
+    check_cast_gy_by(g, p, c, Price::Pool)
+}
+
+/// `check_cast_gy` without the mana: what a priority stop asks, with the price it works out itself
+pub(super) fn check_cast_gy_unpriced(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
+    check_cast_gy_by(g, p, c, Price::Unasked)
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Price {
+    Pool,
+    Tapping,
+    Unasked,
 }
 
 /// `check_cast_gy` for a cast whose mana is still to be made: the price must be payable by tapping p's sources (what
 /// Emet-Selch's trigger does as it resolves, CR 608.2g), not only from the mana already in the pool
 pub fn check_cast_gy_tapping(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
-    check_cast_gy_by(g, p, c, true)
+    check_cast_gy_by(g, p, c, Price::Tapping)
 }
 
-fn check_cast_gy_by(g: &Game, p: PlayerId, c: CardId, tapping: bool) -> Option<String> {
+fn check_cast_gy_by(g: &Game, p: PlayerId, c: CardId, price: Price) -> Option<String> {
     let name = nm(g, c).to_string();
     let Some((kind, gn, pips)) = gy_mode(g, p, c) else {
         if crate::impls::t45_urdragon::rivaz_used(g, p, c) {
@@ -693,7 +716,7 @@ fn check_cast_gy_by(g: &Game, p: PlayerId, c: CardId, tapping: bool) -> Option<S
         }
         let mut first = None;
         for sc in cands {
-            match check_counter_by(g, p, c, sc, tapping) {
+            match check_counter_by(g, p, c, sc, price == Price::Tapping) {
                 None => return None,
                 Some(why) => first = first.or(Some(why)),
             }
@@ -728,11 +751,13 @@ fn check_cast_gy_by(g: &Game, p: PlayerId, c: CardId, tapping: bool) -> Option<S
     {
         return Some(format!("{name} has no creature card to return."));
     }
-    if tapping {
-        return (!mana::can_tap_to_pay(g, p, gn, &pips))
-            .then(|| format!("Can't cast {name} from your graveyard: your sources can't pay for it."));
+    match price {
+        Price::Tapping => (!mana::can_tap_to_pay(g, p, gn, &pips))
+            .then(|| format!("Can't cast {name} from your graveyard: your sources can't pay for it.")),
+        Price::Pool => mana::card_cost_problem(g, p, c, gn, &pips)
+            .map(|why| format!("Can't cast {name} from your graveyard. {why}")),
+        Price::Unasked => None,
     }
-    mana::card_cost_problem(g, p, c, gn, &pips).map(|why| format!("Can't cast {name} from your graveyard. {why}"))
 }
 
 /// Why p can't cast the exiled card c now (a Dauthi Voidwalker permission of the turn: no mana cost; the timing of the

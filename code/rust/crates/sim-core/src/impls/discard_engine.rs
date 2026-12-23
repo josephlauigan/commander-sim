@@ -436,12 +436,12 @@ pub fn can_cycle(g: &Game, p: PlayerId, c: CardId) -> bool {
 }
 
 /// can p cycle c now and pay its cost, colours included: a person's priority stops list it only then. `can_pay` is the
-/// AI's test (`cycle_options`); a person's `can_pay` counts only the floating pool, so a person is asked whether the pool
-/// and the untapped sources (which the person taps at the stop) can pay.
+/// AI's test (`cycle_options`); a person's `can_pay` counts only the floating pool, so a person is asked whether the pool,
+/// the untapped sources and their Treasures (which the person taps at the stop) can pay.
 pub fn cycle_ready(g: &Game, p: PlayerId, c: CardId) -> bool {
     let payable = |generic, pips| {
         if crate::human::is_human(g, p) {
-            crate::human::mana::can_tap_to_pay(g, p, generic, pips)
+            crate::human::mana::could_pay(g, p, generic, pips)
         } else {
             can_pay(g, p, generic, pips, false)
         }

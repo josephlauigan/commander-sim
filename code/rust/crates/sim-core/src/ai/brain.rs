@@ -1507,7 +1507,13 @@ pub fn hook_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bool>
     o.extend(crate::impls::generic_paths::exile_options(g, p, post)?); // --- generic-paths: a warped Voidborn
     for c in g.player(p).hand.clone() {
         if let Some(f) = g.registry.get(c).and_then(|i| i.hand_options) {
-            o.extend(f(g, c, p, post)?);
+            let mut plays = f(g, c, p, post)?;
+            // a spell cast by the card's own code is barred as any other (Teferi, Silence); cycling and channel are
+            // abilities
+            if !plays.is_empty() && g.cast_checks() && !g.db.get(c).land && !castable(g, p, c, "hand") {
+                plays.retain(|x| crate::human::alt::activated_label(&x.label));
+            }
+            o.extend(plays);
         }
     }
     // Omnath also uses the outside decks' generic plays (equip, Dispute, reanimation)

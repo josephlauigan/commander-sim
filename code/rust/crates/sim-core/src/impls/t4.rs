@@ -1295,15 +1295,9 @@ fn scepter_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(true);
     }
     crate::glog!(g, "  {} casts a copy of {} with Isochron Scepter", pname(g, p), n);
-    let gy_n = g.player(p).gy.len();
+    // a copy is cast: whatever answers it, no card moves (the imprinted card stays exiled)
     let ctx = Ctx { target: (arg >= 0).then_some(PermId(arg as u32)), ..Ctx::default() };
-    cast_card(g, p, c, "lib", ctx)?;
-    let pl = g.player_mut(p);
-    if pl.gy.len() > gy_n && pl.gy.last() == Some(&c) {
-        pl.gy.pop(); // the copy ceases to exist
-    } else if pl.exile.last() == Some(&c) {
-        pl.exile.pop();
-    }
+    crate::engine::cast::copy_spell(g, p, c, Some(&ctx), true)?;
     Ok(true)
 }
 

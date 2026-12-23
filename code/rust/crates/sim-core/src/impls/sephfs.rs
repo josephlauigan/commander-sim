@@ -527,8 +527,16 @@ fn dread_flashback_go(g: &mut Game, p: PlayerId, arg: i64) -> crate::flow::Res<b
     let Some(c) = g.player(p).gy.iter().copied().find(|&x| x.0 as i64 == arg) else { return Ok(false) };
     let Some(&(val, cd, src)) = rean_targets(g, p, "dread").first() else { return Ok(false) };
     let fod = dread_fodder(g, p, val);
-    if fod.len() < 3 {
+    // (the taxes on the cast are paid beside the sacrifice, CR 601.2f)
+    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, c, 0, "");
+    if fod.len() < 3
+        || !crate::engine::cast::castable(g, p, c, "gy")
+        || !crate::engine::mana::can_pay_spell(g, p, c, gn, &pips, false)
+    {
         return Ok(false);
+    }
+    if gn > 0 || !pips.is_empty() {
+        crate::engine::mana::pay_spell(g, p, c, gn, &pips, false)?;
     }
     // the sacrifice is the cost: paid before the spell can be answered
     for m in fod {
