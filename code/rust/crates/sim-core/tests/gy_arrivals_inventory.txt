@@ -43,15 +43,11 @@ impls/fixes.rs | aetherize | 2 | ticket |
 impls/green_cards.rs | radical_down | 1 | ticket | 
 impls/kefka.rs | stargaze | 2 | ticket | 
 impls/lands.rs | tolaria_go | 1 | ticket | 
-impls/legends.rs | jar_go | 1 | ticket | 
 impls/legends.rs | purge_go | 1 | ticket | 
 impls/mine.rs | cast_response | 1 | ticket | 
-impls/mine.rs | crack_led | 1 | ticket | 
 impls/mine.rs | ephemerate_cast | 1 | ticket | 
 impls/mine.rs | harnfel_go | 1 | ticket | 
 impls/mine.rs | insight_go | 1 | ticket | 
-impls/mine.rs | led_go | 1 | ticket | 
-impls/mine.rs | led_wheel_go | 1 | ticket | 
 impls/mine.rs | momentary_blink_cast | 1 | ticket | 
 impls/mine.rs | necro_flash_go | 2 | ticket | 
 impls/mine.rs | recon_cycle_go | 1 | ticket | 
