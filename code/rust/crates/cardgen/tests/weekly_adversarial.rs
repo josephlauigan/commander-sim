@@ -261,6 +261,41 @@ fn defect_whitespace_only_oracle_difference_is_not_errata() {
 }
 
 #[test]
+fn a_value_the_cache_lacks_is_a_gap_and_a_changed_value_is_errata() {
+    let s = Sandbox::new();
+    s.fixture();
+    let mut now: Value = serde_json::from_str(&s.read("out/oracle.json")).unwrap();
+    let c = now["cards"].as_array_mut().unwrap().iter_mut().find(|c| c["name"] == "Sky Counter").unwrap();
+    c["type_line"] = json!("Creature - Bird");
+    c["power"] = json!("9");
+    c["toughness"] = json!("8");
+    let mut cached = c.clone();
+    s.write("out/oracle.json", &now.to_string());
+    let mut action = |edit: &dyn Fn(&mut Value)| {
+        edit(&mut cached);
+        let mut cache: Value = serde_json::from_str(&s.read("clone/data/scryfall_cache.json")).unwrap();
+        cache["sky counter"] = cached.clone();
+        s.write("clone/data/scryfall_cache.json", &cache.to_string());
+        section(&s.report(&[]).unwrap().text, "Action needed").to_string()
+    };
+    // both values there and equal: nothing
+    assert!(!action(&|_| ()).contains("Sky Counter"));
+    // a changed power is errata
+    let a = action(&|c| c["power"] = json!("7"));
+    assert!(a.contains("Sky Counter: power: \"[7 -> 9]\"") && !a.contains("not errata"), "{a}");
+    // no power and no toughness: a gap with the real values, not errata
+    let a = action(&|c| {
+        c.as_object_mut().unwrap().remove("power");
+        c.as_object_mut().unwrap().remove("toughness");
+    });
+    assert!(a.contains("Sky Counter: power 9; toughness 8") && a.contains("not errata"), "{a}");
+    assert!(!a.contains("Sky Counter: power:"), "{a}");
+    // a card that became a creature did change: errata
+    let a = action(&|c| c["type_line"] = json!("Artifact"));
+    assert!(a.contains("Sky Counter: type_line:") && a.contains("power:") && !a.contains("not errata"), "{a}");
+}
+
+#[test]
 fn defect_same_name_illegal_variant_does_not_shadow_legal_deck_card() {
     let s = Sandbox::new();
     s.fixture();

@@ -394,12 +394,28 @@ fn change(a: &str, b: &str) -> String {
     )
 }
 
+/// a power, toughness or loyalty the cache does not hold at all, on a card whose type did not change: a gap in the cache,
+/// not a change of the card
+fn absent(field: &str, old: &str, cache: &Card, now: &Card) -> bool {
+    ["power", "toughness", "loyalty"].contains(&field) && old.is_empty() && cache.raw.type_line == now.raw.type_line
+}
+
+/// the values the cache lacks ([`absent`]), as the catalog has them
+fn gaps(cache: &Card, now: &Card) -> Vec<String> {
+    let (a, b) = (oracle_fields(cache), oracle_fields(now));
+    a.iter()
+        .zip(&b)
+        .filter(|(x, y)| x.1 != y.1 && absent(x.0, &x.1, cache, now))
+        .map(|(x, y)| format!("{} {}", x.0, md(&y.1)))
+        .collect()
+}
+
 /// the fields in which the cache differs from the catalog, with the change
 fn errata(cache: &Card, now: &Card) -> Vec<String> {
     let (a, b) = (oracle_fields(cache), oracle_fields(now));
     a.iter()
         .zip(&b)
-        .filter(|(x, y)| x.1 != y.1)
+        .filter(|(x, y)| x.1 != y.1 && !absent(x.0, &x.1, cache, now))
         .map(|(x, y)| match x.0 {
             "card_faces" => "a face differs".to_string(),
             k => format!("{k}: \"{}\"", change(&x.1, &y.1)),
@@ -534,26 +550,31 @@ fn action_items(inp: &Inputs, d: Option<&Diff>, views: &[DeckView]) -> Vec<Strin
     }
     if let (Ok(cache), Ok(_)) = (&inp.cache, &inp.new) {
         for v in views {
-            let stale: Vec<(&Card, Vec<String>)> = v
-                .cards
-                .iter()
-                .filter_map(|c| cache.get(&fold(&c.raw.name)).map(|k| (*c, errata(k, c))))
-                .filter(|(_, e)| !e.is_empty())
-                .collect();
-            if stale.is_empty() {
-                continue;
-            }
-            action.push(format!(
-                "Deck `{}`: {} card(s) differ from data/scryfall_cache.json (Oracle errata; the engine's model may be \
-                 stale):",
-                code(v.key),
-                stale.len()
-            ));
-            for (c, e) in stale.iter().take(LIST_CAP) {
-                action.push(format!("  - {}: {}", md(&c.raw.name), e.join("; ")));
-            }
-            if stale.len() > LIST_CAP {
-                action.push(format!("  - ({} more)", stale.len() - LIST_CAP));
+            let kinds: [(fn(&Card, &Card) -> Vec<String>, &str); 2] = [
+                (errata, "differ from data/scryfall_cache.json (Oracle errata; the engine's model may be stale)"),
+                (
+                    gaps,
+                    "have values missing from data/scryfall_cache.json (not errata; the engine may play them with the \
+                     wrong stats)",
+                ),
+            ];
+            for (compare, what) in kinds {
+                let stale: Vec<(&Card, Vec<String>)> = v
+                    .cards
+                    .iter()
+                    .filter_map(|c| cache.get(&fold(&c.raw.name)).map(|k| (*c, compare(k, c))))
+                    .filter(|(_, e)| !e.is_empty())
+                    .collect();
+                if stale.is_empty() {
+                    continue;
+                }
+                action.push(format!("Deck `{}`: {} card(s) {what}:", code(v.key), stale.len()));
+                for (c, e) in stale.iter().take(LIST_CAP) {
+                    action.push(format!("  - {}: {}", md(&c.raw.name), e.join("; ")));
+                }
+                if stale.len() > LIST_CAP {
+                    action.push(format!("  - ({} more)", stale.len() - LIST_CAP));
+                }
             }
         }
     }

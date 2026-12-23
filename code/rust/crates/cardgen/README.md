@@ -416,7 +416,7 @@ FILE` the end of which is quoted.
 Sections, in this order: **Action needed** (for JD's decks only: every deck card that is not Commander-legal now, every run ("became X (was Y)" when the comparison holds the change, else "is X": a ban that was already there, a skipped sync, a card that joined the deck), a Game Changer
 added or removed with the deck's new Game Changer count against `decks::gc_rules` for each tier the deck lists in
 `data/my_decks.toml`, a deck card the catalog does not know, Oracle errata against `data/scryfall_cache.json`, which means
-the engine's model may be stale, and any failed stage) · **Run** (bulk `updated_at` old to new, card counts, the stage table)
+the engine's model may be stale, a power, toughness or loyalty missing from that file (a gap, not errata), and any failed stage) · **Run** (bulk `updated_at` old to new, card counts, the stage table)
 · **New cards** (by `oracle_id` diff: per set, then the new Commander-legal cards inside each deck's identity with their
 roles) · **Bans/unbans and Game Changer changes** (catalog-wide, and new cards that arrive banned or as Game Changers) ·
 **Role changes and LLM stats** (cards whose roles changed, rows in `llm_roles.jsonl` and `llm_roles.pending.jsonl`, the last
