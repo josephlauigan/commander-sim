@@ -152,6 +152,46 @@ pub fn determinize(g2: &mut Game, me: PlayerId, rng: &mut Rng) {
     }
 }
 
+/// A copy of g to try one of `me`'s plays on while it scores the options: nothing in it depends on a card `me` can't
+/// see, and it leaves g's random numbers alone. Each opponent holds blank basic lands for the cards of its hidden hand,
+/// so their answers are left out (a playout re-deals the hands instead: `determinize`; one try of one play can't weigh
+/// what a re-dealt hand might hold), and the libraries (below the cards `me` put on top of its own) are in an order of
+/// the copy's own, from a generator seeded with what everyone sees.
+pub(crate) fn blind_copy(g: &mut Game, me: PlayerId) -> Game {
+    let mut g2 = clone(g);
+    let seen = g2.players.iter().fold((u64::from(g2.round) << 8) | u64::from(me.0), |h, q| {
+        let table = q.perms.len() + 64 * (q.lands.len() + 64 * (q.hand.len() + 64 * q.gy.len()));
+        h.wrapping_mul(1_000_003).wrapping_add(table as u64 ^ ((q.life as u64) << 40))
+    });
+    let mut rng = Rng::from_u64(seen);
+    let known = crate::engine::tutors::known_top(&g2, me).len();
+    let blank = g2.db.id("Wastes");
+    for i in 0..g2.players.len() {
+        let q = &mut g2.players[i];
+        let mine = q.id == me;
+        if !mine {
+            let (cmd, cmd2) = (q.cmd, q.cmd2);
+            // (which of the unseen cards are in hand is hidden: they all go back before the order is drawn)
+            let n = q.library.len();
+            q.library.extend(q.hand.iter().copied().filter(|&c| c != cmd && Some(c) != cmd2));
+            if let Some(blank) = blank {
+                for c in q.hand.iter_mut().filter(|c| **c != cmd && Some(**c) != cmd2) {
+                    *c = blank;
+                }
+            }
+            q.library.sort_unstable_by_key(|c| c.0);
+            rng.shuffle(&mut q.library);
+            q.library.truncate(n);
+        } else {
+            let n = q.library.len() - known;
+            q.library[..n].sort_unstable_by_key(|c| c.0);
+            rng.shuffle(&mut q.library[..n]);
+        }
+    }
+    g2.rng = Rng::from_u64(rng.next_u64());
+    g2
+}
+
 /// a copy of the real game g begins a playout: its step budget (its work is booked to g)
 fn start(g2: &mut Game, g: &Game) {
     g2.in_search = true;

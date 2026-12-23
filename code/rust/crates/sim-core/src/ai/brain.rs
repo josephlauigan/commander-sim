@@ -2130,7 +2130,7 @@ fn hold_back_attackers(g: &mut Game, p: PlayerId, opts: &mut [Opt]) -> Res<()> {
     // A plan's play has no cost written on its option either: play it on a copy and look at the attack afterwards
     if !lethal.is_empty() {
         for (i, f, arg) in plans {
-            let mut g2 = crate::ai::search::clone(g);
+            let mut g2 = crate::ai::search::blind_copy(g, p);
             g2.in_search = true;
             if f(&mut g2, p, arg).is_err() || lethal.iter().any(|l| !g2.player(l.q).alive) {
                 continue;
