@@ -1086,3 +1086,28 @@ fn pool(g: &mut Game, p: PlayerId, mana: &str) {
         g.player_mut(p).pool.add(c, 1);
     }
 }
+
+/// X creatures a person casts: Mikaeus enters with its X counters; Hydroid Krasis's cast trigger happens though Chalice
+/// counters the spell
+#[test]
+fn a_persons_x_creatures_get_their_x() {
+    let mut g = game();
+    person(&mut g, P, &[("choose X", "X = 4")]);
+    pool(&mut g, P, "WWWWWW");
+    let c = hand(&mut g, P, &["Mikaeus, the Lunarch"])[0];
+    let i = g.player(P).hand.iter().position(|&x| x == c).unwrap();
+    assert_eq!(human::apply(&mut g, P, &serde_json::json!({"do":"cast", "card":i})).unwrap(), None);
+    let m = g.player(P).perms.iter().copied().find(|&m| g.perm(m).name == "Mikaeus, the Lunarch");
+    assert_eq!(m.map(|m| g.perm(m).plus), Some(4));
+
+    let mut g = game();
+    chalice(&mut g, 6);
+    person(&mut g, P, &[("choose X", "X = 4")]);
+    pool(&mut g, P, "GUUUUU");
+    let c = hand(&mut g, P, &["Hydroid Krasis"])[0];
+    let (n, l) = (g.player(P).hand.len(), g.player(P).life);
+    let i = g.player(P).hand.iter().position(|&x| x == c).unwrap();
+    assert_eq!(human::apply(&mut g, P, &serde_json::json!({"do":"cast", "card":i})).unwrap(), None);
+    assert!(g.player(P).gy.contains(&c), "Chalice with six counters counters it");
+    assert_eq!((g.player(P).hand.len(), g.player(P).life), (n - 1 + 2, l + 2));
+}

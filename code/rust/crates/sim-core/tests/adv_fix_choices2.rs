@@ -949,7 +949,6 @@ fn cast_triggers_happen_and_costs_stay_paid_when_the_spell_is_countered_as_it_is
 
 /// a person's Hydroid Krasis: "when you cast this spell, you gain half X life and draw half X cards"
 #[test]
-#[ignore = "adv: a person's Hydroid Krasis does nothing, open"]
 fn a_persons_hydroid_krasis_does_what_it_says() {
     let mut g = game();
     person(&mut g, P, &[("choose X", "X = 4")]);

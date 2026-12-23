@@ -905,7 +905,18 @@ fn hypothesis_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     Ok(true)
 }
 
+/// Hydroid Krasis: "When you cast this spell, you gain half X life and draw half X cards. Round down each time."
+fn krasis_cast(g: &mut Game, p: PlayerId, _c: CardId) -> Res {
+    let half = g.last_x.max(0) / 2;
+    if half > 0 && crate::engine::stack::trigger_window(g, p, None, "Hydroid Krasis: gain life and draw", Some(4.0))? {
+        crate::engine::life::gain(g, p, half)?;
+        crate::engine::zones::draw(g, p, half as u32, false)?;
+    }
+    Ok(())
+}
+
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
+    r.card(db, "Hydroid Krasis")?.self_cast = Some(krasis_cast);
     r.card(db, BILL)?.options = Some(bill_options);
     r.card(db, "Boughside Wanderers")?.etb = Some(wanderers_etb);
     r.card(db, "Ghalta the Unstoppable")?.self_cost = Some(ghalta_cost);

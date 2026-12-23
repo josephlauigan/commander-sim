@@ -1097,13 +1097,11 @@ fn krasis(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.cast_names.insert(c);
     pl.spells_this_turn += 1;
     let mv = crate::engine::cast::mv_for_x_mana(g, c, x as u32);
+    g.last_x = x; // its cast trigger reads it (`green_cards::krasis_cast`), which runs though the spell is countered
     let through = crate::engine::cast::cast_unstacked_as(g, p, c, mv)?;
-    // "when you cast this spell": the life and the cards come though the spell is countered
-    crate::engine::life::gain(g, p, x / 2)?;
-    draw(g, p, (x / 2) as u32, false)?;
     // it enters with its X counters (a 0/0 would die as it entered)
     if through {
-        enter(g, p, c, Enter { was_cast: true, plus: x, ..Enter::default() })?;
+        enter(g, p, c, Enter { was_cast: true, x, ..Enter::default() })?;
     } else {
         crate::engine::cast::countered(g, p, c, "hand")?;
     }

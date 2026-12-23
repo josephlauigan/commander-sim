@@ -1137,6 +1137,9 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
     if ctx.mana_spent == 0 && ctx.x == 0 && g.db.get(c).xcount > 0 {
         g.last_x = 0;
     }
+    if g.db.get(c).tag(Tag::Krasis) {
+        g.last_x = ctx.x.max(0); // its cast trigger reads the X chosen (`green_cards::krasis_cast`)
+    }
     match zone {
         "hand" => {
             let pl = g.player_mut(p);
