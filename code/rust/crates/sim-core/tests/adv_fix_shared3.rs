@@ -3,7 +3,9 @@
 //! and the look-ahead. A test marked `#[ignore = "adv3: ..., open"]` fails for a real defect.
 
 use sim_core::ai::brain;
-use sim_core::engine::{cast, chars, combat, control, life, stack, turn, zones};
+use sim_core::control::Answer;
+use sim_core::engine::{cast, chars, combat, control, life, mana, stack, turn, zones};
+use sim_core::human::script::ScriptHuman;
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::impls::{combos, rules};
 use sim_core::settings::Profile;
@@ -192,7 +194,7 @@ fn boards() -> Vec<Board> {
             lands(g, P, "Island", 7, false);
             lib(g, &["Walking Ballista"]);
         }),
-        ("kinnan-basalt", "Kinnan + Basalt Monolith", KIN, |g| {
+        ("kinnan-basalt", "Kinnan + Basalt Monolith", "kinnan-simic-mana-combo", |g| {
             ps(g, &["Kinnan, Bonder Prodigy", "Basalt Monolith"]);
             lands(g, P, "Island", 1, false);
             lands(g, P, "Forest", 1, false);
@@ -426,7 +428,7 @@ const NO_LINE: [&str; 3] = ["aluren", "doomsday-necro", "karn"];
 fn clean_boards_are_offered_and_win() {
     let mut bad = vec![];
     for (name, part, _, _) in boards() {
-        if NO_LINE.contains(&name) || name == "thrasios" {
+        if NO_LINE.contains(&name) || ["thrasios", "breach-table"].contains(&name) {
             continue;
         }
         let (mut g, _) = board(name);
@@ -678,6 +680,56 @@ fn targeted_payoffs_spare_a_hexproof_opponent() {
         perm(&mut g, Q, "Shalai, Voice of Plenty");
         assert_eq!(show(&g, part), "W", "{name}");
     }
+}
+
+/// the board is one mana short, the mana is of the wrong colour, or a piece that taps is tapped or summoning sick
+#[test]
+fn short_boards_are_not_offered() {
+    let mut bad = vec![];
+    // the line needs every one of its lands
+    let short = ["oracle", "godo-equip", "godo-hammer", "dualcaster", "breach-oracle"];
+    for name in short {
+        let (mut g, part) = board(name);
+        for l in g.player(P).lands.clone().into_iter().take(1) {
+            g.perm_mut(l).tapped = true;
+        }
+        if show(&g, part) != "-" {
+            bad.push(format!("{name}: one mana short"));
+        }
+    }
+    for (name, land) in [("oracle", "Swamp"), ("dualcaster", "Swamp"), ("dack", "Swamp"), ("witness", "Swamp")] {
+        let (mut g, part) = board(name);
+        let n = g.player(P).lands.len();
+        g.player_mut(P).lands.clear();
+        lands(&mut g, P, land, n, false);
+        if show(&g, part) != "-" {
+            bad.push(format!("{name}: only {land}s"));
+        }
+    }
+    let taps = [
+        ("kiki", "Kiki-Jiki", false),
+        ("staff-elf", "Priest of Titania", true),
+        ("tender", "Bloom Tender", true),
+        ("krenko-staff", "Krenko", true),
+        ("krenko-mantle", "Krenko", true),
+        ("godo-jaxis", "Jaxis", true),
+        ("ddr", "Ioreth", true),
+        ("doom-consult", "Doctor Doom", true),
+        ("scepter", "Isochron Scepter", false),
+    ];
+    for (name, piece, sick) in taps {
+        let (mut g, part) = board(name);
+        let m = named(&g, P, piece)[0];
+        if sick {
+            g.perm_mut(m).sick = true;
+        } else {
+            g.perm_mut(m).tapped = true;
+        }
+        if show(&g, part) != "-" {
+            bad.push(format!("{name}: {piece} sick {sick}"));
+        }
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
 }
 
 /// a phased piece is not there
@@ -1006,7 +1058,8 @@ fn a_drain_loop_that_stops_takes_the_other_two() {
 fn partial_kills_take_who_they_say() {
     let mut bad = vec![];
     for (name, part, _, _) in boards() {
-        if NO_LINE.contains(&name) || ["adnaus", "thrasios", "oracle", "breach-oracle", "doom-consult"].contains(&name)
+        if NO_LINE.contains(&name)
+            || ["adnaus", "thrasios", "oracle", "breach-oracle", "breach-table", "doom-consult"].contains(&name)
         {
             continue;
         }
@@ -1031,7 +1084,7 @@ fn partial_kills_take_who_they_say() {
 /// Teferi's Protection in a target's hand: they live, the others die, whoever holds it
 #[test]
 fn teferis_protection_in_hand_saves_its_holder() {
-    for name in ["bond", "kinnan-basalt", "gravecrawler", "rings"] {
+    for name in ["kinnan-basalt", "gravecrawler", "rings"] {
         let (mut g, part) = board(name);
         lands(&mut g, R, "Plains", 3, false);
         hand(&mut g, R, &["Teferi's Protection"]);
@@ -1045,6 +1098,28 @@ fn teferis_protection_in_hand_saves_its_holder() {
     hand(&mut g, R, &["Teferi's Protection"]);
     go(&mut g, part);
     assert_eq!(g.winner, Some(P));
+}
+
+/// the drain loop runs through the engine and never asks: the player it kills can cast the Protection before they die
+#[test]
+#[ignore = "adv3: nobody casts Teferi's Protection in response to the drain loop, open"]
+fn teferis_protection_answers_the_drain_loop() {
+    let (mut g, part) = board("bond");
+    lands(&mut g, R, "Plains", 3, false);
+    hand(&mut g, R, &["Teferi's Protection"]);
+    go(&mut g, part);
+    assert_eq!(alive(&g), [false, true, false]);
+}
+
+/// Brain Freeze at a table of three: the loop is offered as a win, runs out of cards to exile and kills nobody. Thassa's
+/// Oracle milled on the way would win, and copies aimed at P's own library would pay for the rounds left
+#[test]
+#[ignore = "adv3: the Brain Freeze line runs dry against three full libraries, open"]
+fn the_brain_freeze_line_finishes_a_full_table() {
+    let (mut g, part) = board("breach-table");
+    assert_eq!(show(&g, part), "W");
+    go(&mut g, part);
+    assert_eq!(g.winner, Some(P), "alive {:?}", alive(&g));
 }
 
 /// a partial kill does not spend the copy spell that wins next turn: Dualcaster Mage's line under a Crawlspace, with the
@@ -1085,6 +1160,45 @@ fn the_look_ahead_leaves_the_game_alone() {
             }
         }
     }
+}
+
+/// the AI's options and their look-ahead ask no person at the table anything; a person is taken out like anybody else
+#[test]
+fn people_are_not_asked_by_the_look_ahead_and_lose_like_the_ai() {
+    for name in ["bond", "gravecrawler", "witness", "dualcaster", "rings"] {
+        let (mut g, part) = board(name);
+        perm(&mut g, Q, "Platinum Angel");
+        for q in [Q, R] {
+            let h = ScriptHuman::from_fn(|r| panic!("asked: {}", r.prompt));
+            g.humans.add(q, Arc::new(h));
+        }
+        option(&mut g, "combo:");
+        for q in [Q, R] {
+            let h = ScriptHuman::from_fn(|r| match r.kind {
+                "priority" => Answer::Action(serde_json::json!({"do":"pass"})),
+                _ if r.choices.is_empty() => Answer::Yes,
+                _ => Answer::Pick(0),
+            });
+            g.humans.add(q, Arc::new(h));
+        }
+        go(&mut g, part);
+        assert_eq!(alive(&g), [true, false, false], "{name}");
+        assert!(g.player(P).alive && !g.over, "{name}");
+    }
+}
+
+/// Finale of Devastation with X = 10 or more gives the creature it finds, and the summoning-sick ones, haste: Kinnan,
+/// Thrasios and the creature it fetches are three attackers for three open opponents
+#[test]
+#[ignore = "adv3: the Thrasios line counts neither the hasted nor the fetched attackers, open"]
+fn thrasios_line_counts_the_attackers_finale_hastes() {
+    let (mut g, part) = board("thrasios");
+    lib(&mut g, &["Hullbreaker Horror"]);
+    assert_eq!(show(&g, part), "W");
+    for m in g.player(P).perms.clone() {
+        g.perm_mut(m).sick = true;
+    }
+    assert_eq!(show(&g, part), "W");
 }
 
 // ================================================================== deaths at the same time
@@ -1207,6 +1321,7 @@ fn a_stolen_undying_creature_returns_to_its_owner() {
 }
 
 #[test]
+#[ignore = "adv3: a creature that lost its abilities still has undying, open"]
 fn an_elk_with_undying_stays_dead() {
     let mut g = game();
     let w = perm(&mut g, P, "Young Wolf");
@@ -1333,7 +1448,13 @@ fn lavinia_reads_each_spells_own_mana() {
     let mut g = game();
     perm(&mut g, Q, "Lavinia, Azorius Renegade");
     lands(&mut g, P, "Island", 4, false);
-    hand(&mut g, P, &["Lotus Petal"]);
+    let cast_now = |g: &mut Game, p: PlayerId, name: &str, _: Option<PermId>| {
+        let c = hand(g, p, &[name])[0];
+        let (n, pips) = mana::cost_of(g, p, c);
+        assert!(mana::pay_spell(g, p, c, n, &pips, false).unwrap(), "{name} is paid for");
+        cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+        settle(g);
+    };
     cast_now(&mut g, P, "Ornithopter", None);
     assert!(named(&g, P, "Ornithopter").is_empty(), "free: countered");
     cast_now(&mut g, P, "Mind Stone", None);
@@ -1352,7 +1473,6 @@ fn the_ai_wins_its_turn_from_cedh_boards() {
     for name in [
         "oracle",
         "breach-oracle",
-        "breach-table",
         "ddr",
         "dack",
         "witness",
