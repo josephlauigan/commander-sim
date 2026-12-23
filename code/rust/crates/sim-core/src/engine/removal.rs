@@ -83,9 +83,9 @@ pub fn in_target_filter(g: &Game, p: PlayerId, c: CardId, m: PermId, kind: Optio
     };
     let flies = |g: &Game| g.perm(m).fly || crate::dsl::has_kw(g, m, "flying");
     target_filters(g.db.get(c), family).is_none_or(|filters| {
-        filters.into_iter().any(|f| {
-            crate::dsl::matches(g, p, m, Some(f), None) && (f.kw.as_deref() != Some("flying") || flies(g))
-        })
+        filters
+            .into_iter()
+            .any(|f| crate::dsl::matches(g, p, m, Some(f), None) && (f.kw.as_deref() != Some("flying") || flies(g)))
     })
 }
 

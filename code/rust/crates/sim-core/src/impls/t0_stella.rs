@@ -143,13 +143,19 @@ pub(crate) fn free_worth(g: &Game, p: PlayerId, c: CardId) -> Option<f64> {
     Some(card_worth(g, p, c, false).max(d.cmc as f64))
 }
 
-/// cast card c (already out of its zone) without paying its mana cost; `exile_after`: exiled instead of going to the
-/// graveyard
-pub(crate) fn free_cast(g: &mut Game, p: PlayerId, c: CardId, exile_after: bool) -> Res<bool> {
+/// cast card c without paying its mana cost; `exile_after`: exiled instead of going to the graveyard. `take` takes it
+/// from where it lies, once it is known to be cast (`cast::cast_held`). None: not cast, and it stays there
+pub(crate) fn free_cast(
+    g: &mut Game,
+    p: PlayerId,
+    c: CardId,
+    exile_after: bool,
+    take: impl Fn(&mut Game) -> Res<bool>,
+) -> Res<Option<bool>> {
     g.last_x = 0; // X is 0
     let ctx = Ctx { exile_after, ..spell_targets(g, p, c, None) };
     crate::glog!(g, "    {} casts {} without paying its mana cost", pname(g, p), cname(g, c));
-    cast_card(g, p, c, "lib", ctx)
+    crate::engine::cast::cast_held(g, p, c, "lib", ctx, take)
 }
 
 /// storm: a copy for each spell cast before c this turn (the copies go on the stack above it)
@@ -590,16 +596,11 @@ fn baral_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
             bounce(g, m)?;
         }
     }
-    if let Some(x) = baral_pick(g, p, c)
-        && remove_card(&mut g.player_mut(p).hand, x)
-    {
-        let ex = g.db.get(x).perm;
-        if ex {
-            g.last_x = 0;
-            cast_card(g, p, x, "lib", Ctx::default())?;
-        } else {
-            free_cast(g, p, x, false)?;
-        }
+    if let Some(x) = baral_pick(g, p, c) {
+        g.last_x = 0; // X is 0
+        let ctx = if g.db.get(x).perm { Ctx::default() } else { spell_targets(g, p, x, None) };
+        // from the hand: not cast, it stays there
+        crate::engine::cast::cast_held(g, p, x, "hand", ctx, |_| Ok(true))?;
     }
     Ok(intern("gy"))
 }
@@ -719,8 +720,9 @@ fn experiment_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<S
         if g.over || !g.player(p).alive {
             break;
         }
-        remove_card(&mut pile, x);
-        free_cast(g, p, x, false)?;
+        if free_cast(g, p, x, false, |_| Ok(true))?.is_some() {
+            remove_card(&mut pile, x); // one not cast goes to the graveyard with the rest
+        }
     }
     g.player_mut(p).gy.extend(pile);
     Ok(intern("gy"))
@@ -759,10 +761,10 @@ pub fn free_from_gy(g: &mut Game, p: PlayerId, x: u32) -> Res<bool> {
         .filter_map(|c| free_worth(g, p, c).map(|w| (w, c)))
         .max_by(|a, b| a.0.total_cmp(&b.0));
     let Some((_, c)) = best else { return Ok(false) };
-    if !remove_card(&mut g.player_mut(p).gy, c) {
+    if !g.player(p).gy.contains(&c) {
         return Ok(false);
     }
-    free_cast(g, p, c, true)
+    Ok(free_cast(g, p, c, true, |h| Ok(remove_card(&mut h.player_mut(p).gy, c)))? == Some(true))
 }
 
 fn promise_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
@@ -802,10 +804,12 @@ fn promise_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// cast this way is exiled instead of going to the graveyard. If X is 10 or more, copy each of them twice.
 fn promise_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     for x in promise_picks(g, p, ctx.x.max(0) as u32) {
-        if g.over || !g.player(p).alive || !remove_card(&mut g.player_mut(p).gy, x) {
+        if g.over || !g.player(p).alive || !g.player(p).gy.contains(&x) {
             continue;
         }
-        free_cast(g, p, x, true)?;
+        if free_cast(g, p, x, true, |h| Ok(remove_card(&mut h.player_mut(p).gy, x)))?.is_none() {
+            continue;
+        }
         if ctx.x >= 10 {
             for _ in 0..2 {
                 copy_spell(g, p, x, None, false)?;
@@ -1142,13 +1146,19 @@ fn foundry_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         foundry_pile(g, p, src).into_iter().filter_map(|x| free_worth(g, p, x).map(|w| (w, x))).collect();
     pile.sort_by(|a, b| b.0.total_cmp(&a.0));
     for (_, x) in pile {
-        if g.over || !g.player(p).alive || !g.player_mut(p).exile.take(x) {
+        if g.over || !g.player(p).alive || !g.player(p).exile.contains(&x) {
             continue;
         }
-        if let Some(e) = g.player_mut(p).t0s.foundry_exiled.iter_mut().find(|e| e.0 == src) {
-            remove_card(&mut e.1, x);
-        }
-        free_cast(g, p, x, true)?; // cast from exile: exiled again unless it is a copy
+        // cast from exile: exiled again unless it is a copy; not cast, it stays with the Foundry
+        free_cast(g, p, x, true, |h| {
+            if !h.player_mut(p).exile.take(x) {
+                return Ok(false);
+            }
+            if let Some(e) = h.player_mut(p).t0s.foundry_exiled.iter_mut().find(|e| e.0 == src) {
+                remove_card(&mut e.1, x);
+            }
+            Ok(true)
+        })?;
     }
     Ok(true)
 }

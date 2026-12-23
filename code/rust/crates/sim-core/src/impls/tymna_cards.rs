@@ -1773,10 +1773,10 @@ fn archfiend_save(g: &mut Game, src: PermId, p: PlayerId) -> Res<bool> {
     if !can_pay_spell(g, p, c, 3, "W", false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, 3, "W", false)?;
     crate::glog!(g, "  {} casts {} in response to the oil counter trigger", g.player(p).name, RESTO);
     g.resto_target = Some(src);
-    let r = crate::engine::cast::cast_card(g, p, c, "hand", crate::state::Ctx::default());
+    let pay = |h: &mut Game| pay_spell(h, p, c, 3, "W", false);
+    let r = crate::engine::cast::cast_held(g, p, c, "hand", crate::state::Ctx::default(), pay);
     g.resto_target = None;
     r?;
     let saved = !g.perm(src).on_bf;

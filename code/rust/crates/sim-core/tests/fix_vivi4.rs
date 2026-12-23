@@ -1,8 +1,9 @@
 //! Repairs after the third review of the Vivi list's branch.
 
-use sim_core::ai::guards;
-use sim_core::engine::{life, stack, turn, zones};
-use sim_core::ids::PlayerId;
+use sim_core::ai::{guards, lethal, search};
+use sim_core::engine::{life, removal, stack, turn, zones};
+use sim_core::human::legal;
+use sim_core::ids::{PermId, PlayerId};
 use sim_core::state::{Game, Step};
 use sim_core::tag::Tag;
 use sim_core::testkit::*;
@@ -21,6 +22,12 @@ fn seat3(key: &str) -> Game {
         g.player_mut(q).hand.clear();
     }
     g
+}
+
+fn creature(g: &mut Game, p: PlayerId, pow: i32, tgh: i32) -> PermId {
+    let t = token(g, p, pow);
+    g.perm_mut(t).tgh = tgh;
+    t
 }
 
 fn fill(g: &mut Game, p: PlayerId, name: &str, n: usize) {
@@ -93,4 +100,226 @@ fn the_ai_at_one_life_keeps_its_last_life() {
     let spell = card(&g, "Serra Angel");
     assert!(!stack::pay_counter(&mut g, P, c, Some(spell)).unwrap());
     assert_eq!(g.player(P).life, 1);
+}
+
+// ================================================================== 7. removal is aimed only where the card allows
+/// every removal card of the pool whose text limits its target beyond a permanent type, and what holds it to that
+const LIMITED: &[(&str, &str)] = &[
+    ("Abrupt Decay", "compiled filter"),
+    ("Bloodchief's Thirst", "legal_targets"),
+    ("Carnivorous Canopy", "tgt=fae"),
+    ("Clear a Path", "text_ok"),
+    ("Crushing Canopy", "tgt=fe"),
+    ("Cut Down", "text_ok"),
+    ("Dark Withering", "nonblack tag"),
+    ("Despark", "compiled filter"),
+    ("Destroy Evil", "text_ok"),
+    ("Disembowel", "open: X is not paid or read"),
+    ("Divine Verdict", "text_ok (attackers only)"),
+    ("Emerald Charm", "open: a non-Aura enchantment"),
+    ("Exorcise", "compiled filter"),
+    ("Fatal Push", "legal_targets"),
+    ("Glorious Decay", "tgt=fa"),
+    ("Go for the Throat", "tgt=cna"),
+    ("Heartless Act", "text_ok"),
+    ("Kozilek's Command", "its resolve reads X"),
+    ("Lay Down Arms", "legal_targets"),
+    ("Make Your Move", "compiled filter"),
+    ("March of Otherworldly Light", "open: X is not paid or read"),
+    ("Methods of the Mighty", "compiled filter"),
+    ("Nekrataal", "tgt=cna, nonblack tag"),
+    ("Plummet", "compiled filter"),
+    ("Power Word Kill", "text_ok"),
+    ("Premature Burial", "text_ok"),
+    ("Prismatic Ending", "open: the colours paid are not read"),
+    ("Puncturing Light", "text_ok (attackers only)"),
+    ("Pyroblast", "tgt=blue"),
+    ("Red Elemental Blast", "tgt=blue"),
+    ("Rending Vines", "text_ok"),
+    ("Repel Calamity", "text_ok"),
+    ("Shriekmaw", "tgt=cna, nonblack tag"),
+    ("Skyclave Apparition", "mv4 tag, text_ok"),
+    ("Slaughter Pact", "nonblack tag"),
+    ("Smite", "text_ok (attackers only)"),
+    ("Snuff Out", "nonblack tag"),
+    ("Stand Up for Yourself", "compiled filter"),
+    ("Surgical Precision", "text_ok"),
+    ("Terror", "nonblack tag"),
+    ("Valorous Stance", "text_ok"),
+    ("Vanquish the Weak", "compiled filter"),
+    ("Warping Wail", "text_ok"),
+    ("Your Fate Ends Here", "compiled filter"),
+];
+
+/// a sentence that limits what may be targeted
+fn limits_its_target(line: &str) -> bool {
+    let Some(at) = line.find("target ") else { return false };
+    let after = &line[at..];
+    let after = &after[..after.find('.').unwrap_or(after.len())];
+    let qualified = [
+        " with mana value",
+        " with power",
+        " with toughness",
+        " with total",
+        " with flying",
+        " with defender",
+        " with no counters",
+        " if it has mana",
+        " if its mana",
+        " that entered",
+        " if it's blue",
+    ];
+    let before = [
+        "nonartifact",
+        "nonblack",
+        "non-angel",
+        "non-aura",
+        "attacking",
+        "blocking",
+        "blocked creature",
+        "tapped creature",
+        "blue permanent",
+    ];
+    qualified.iter().any(|w| after.contains(w)) || before.iter().any(|w| after.contains(w))
+}
+
+#[test]
+fn every_removal_with_a_limit_on_its_target_is_held_to_it() {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+    let read = |f: &str| -> serde_json::Value {
+        serde_json::from_str(&std::fs::read_to_string(path.join(f)).unwrap()).unwrap()
+    };
+    let (cards, cache) = (read("cards.json"), read("scryfall_cache.json"));
+    let mut found = vec![];
+    for c in cards["cards"].as_array().unwrap() {
+        let name = c["name"].as_str().unwrap();
+        let tags = &c["tags"];
+        if tags.get("rem").is_none() {
+            continue;
+        }
+        let rec = &cache[name.to_lowercase()];
+        let mut text = rec["oracle_text"].as_str().unwrap_or("").to_lowercase();
+        for f in rec["card_faces"].as_array().into_iter().flatten() {
+            text = format!("{text}\n{}", f["oracle_text"].as_str().unwrap_or("").to_lowercase());
+        }
+        if text.lines().any(limits_its_target) {
+            found.push(name.to_string());
+        }
+    }
+    let listed: Vec<&str> = LIMITED.iter().map(|&(n, _)| n).collect();
+    let new: Vec<&String> = found.iter().filter(|n| !listed.contains(&n.as_str())).collect();
+    assert!(new.is_empty(), "NEW limited removal: {new:?}");
+}
+
+#[test]
+fn a_limit_read_from_the_text_holds_the_ai_and_a_person() {
+    let mut g = seat3("cloud");
+    let titan = perm(&mut g, Q, "Grave Titan");
+    let thalia = perm(&mut g, Q, "Thalia, Guardian of Thraben");
+    for (spell, on_titan, on_thalia) in [
+        ("Cut Down", false, true),
+        ("Destroy Evil", true, false),
+        ("Valorous Stance", true, false),
+        ("Repel Calamity", true, false),
+        ("Warping Wail", false, true),
+        ("Heartless Act", true, true),
+        ("Divine Verdict", false, false),
+    ] {
+        let c = card(&g, spell);
+        for (m, want) in [(titan, on_titan), (thalia, on_thalia)] {
+            let tgt = g.db.get(c).tags.str(Tag::Tgt).unwrap_or("c").to_string();
+            let ai = removal::legal_targets(&g, P, "destroy", &tgt, false, Some(c));
+            let ai =
+                if spell == "Warping Wail" { removal::legal_targets(&g, P, "exile", &tgt, false, Some(c)) } else { ai };
+            assert_eq!(ai.contains(&m), want, "AI: {spell} at {}", g.perm(m).name);
+            assert_eq!(legal::perm_allowed(&g, P, c, m), want, "person: {spell} at {}", g.perm(m).name);
+        }
+    }
+    g.perm_mut(titan).plus = 1;
+    let act = card(&g, "Heartless Act");
+    assert!(!removal::legal_targets(&g, P, "destroy", "c", false, Some(act)).contains(&titan));
+}
+
+#[test]
+fn get_lost_may_take_an_enchantment_or_a_planeswalker() {
+    let mut g = seat3("cloud");
+    let lost = card(&g, "Get Lost");
+    let on = [perm(&mut g, Q, "Rhystic Study"), perm(&mut g, Q, "Jace, the Mind Sculptor"), creature(&mut g, Q, 2, 2)];
+    let may = removal::legal_targets(&g, P, "destroy", "cep", false, Some(lost));
+    assert!(on.iter().all(|m| may.contains(m) && legal::perm_allowed(&g, P, lost, *m)), "{may:?}");
+}
+
+// ================================================================== Kambal, and the life a death gives
+#[test]
+fn a_burn_spell_is_not_judged_lethal_past_the_life_its_casting_gives() {
+    let mut g = seat3("cloud");
+    let bolt = card(&g, "Lightning Bolt");
+    g.player_mut(Q).life = 3;
+    assert_eq!(guards::lethal_face(&g, P, bolt), Some(Q));
+    g.player_mut(R).life = 40;
+    perm(&mut g, Q, "Kambal, Consul of Allocation");
+    assert_eq!(guards::lethal_face(&g, P, bolt), None);
+    g.player_mut(Q).life = 1;
+    assert_eq!(guards::lethal_face(&g, P, bolt), Some(Q));
+}
+
+/// the permanents of the pool that give life on a cast or a death, by their text, are all counted
+#[test]
+fn every_gain_on_a_cast_or_a_death_in_the_pool_is_counted() {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+    let read = |f: &str| -> serde_json::Value {
+        serde_json::from_str(&std::fs::read_to_string(path.join(f)).unwrap()).unwrap()
+    };
+    let (cards, cache) = (read("cards.json"), read("scryfall_cache.json"));
+    let (mut casts, mut deaths) = (vec![], vec![]);
+    for c in cards["cards"].as_array().unwrap() {
+        let name = c["name"].as_str().unwrap();
+        let rec = &cache[name.to_lowercase()];
+        let mut text = rec["oracle_text"].as_str().unwrap_or("").to_lowercase();
+        for f in rec["card_faces"].as_array().into_iter().flatten() {
+            text = format!("{text}\n{}", f["oracle_text"].as_str().unwrap_or("").to_lowercase());
+        }
+        for line in text.lines() {
+            let gains = line.contains("you gain") || line.contains("you may gain");
+            let cast = line.starts_with("whenever a player casts") || line.starts_with("whenever an opponent casts");
+            if cast && gains && !line.contains("create") {
+                casts.push(name.to_string());
+            }
+            let dies = line.starts_with("when") && line.contains("dies");
+            if dies && gains && !line.contains("create") {
+                deaths.push(name.to_string());
+            }
+        }
+    }
+    let new: Vec<&String> = casts.iter().filter(|n| !lethal::CAST_GAINS.iter().any(|g| g.0 == n.as_str())).collect();
+    assert!(new.is_empty(), "NEW gain on a cast: {new:?}");
+    let new: Vec<&String> = deaths.iter().filter(|n| !lethal::DEATH_GAINS.iter().any(|g| g.0 == n.as_str())).collect();
+    assert!(new.is_empty(), "NEW gain on a death: {new:?}");
+}
+
+// ================================================================== the open questions: a copy of the game
+#[test]
+fn a_copy_settles_a_waiting_enter_trigger_as_the_game_does() {
+    let mut g = seat3("cloud");
+    g.player_mut(P).library = vec![card(&g, "Forest"); 10];
+    let uro = card(&g, "Uro, Titan of Nature's Wrath");
+    zones::enter(&mut g, P, uro, zones::Enter { was_cast: true, escaped: true, ..Default::default() }).unwrap();
+    assert!(g.player(P).perms.iter().any(|&m| g.perm(m).cd == Some(uro)), "it escaped, so it stays");
+}
+
+#[test]
+fn a_copy_keeps_that_a_waiting_enter_trigger_came_from_a_cast() {
+    let mut g = seat3("cloud");
+    let bear = creature(&mut g, Q, 2, 2);
+    g.resolving = 1; // the trigger waits
+    let vibrance = card(&g, "Vibrance");
+    zones::enter(&mut g, P, vibrance, zones::Enter { was_cast: true, ..Default::default() }).unwrap();
+    assert!(!g.trig_queue.is_empty(), "the enter trigger waits");
+    g.resolving = 0;
+    let mut copy = search::copy_of(&g);
+    stack::settle_stack(&mut copy).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    let after = |g: &Game| (g.perm(bear).on_bf, g.player(Q).life, g.player(R).life);
+    assert_ne!(after(&g), (true, 40, 40), "the 3 damage happens");
+    assert_eq!(after(&copy), after(&g), "and it does in the copy");
 }

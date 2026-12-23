@@ -14,6 +14,10 @@ use crate::tag::Tag;
 
 /// make play `a` for p: true if it did anything
 pub fn perform(g: &mut Game, p: PlayerId, a: &Action) -> Res<bool> {
+    // a play that would end with p dead is not made: asked here, before card code pays or moves anything
+    if super::guards::kills_player(g, p, a) {
+        return Ok(false);
+    }
     match a {
         Action::Cast { card, zone } => brain::do_cast(g, p, *card, *zone),
         Action::Removal { card, targets, kick, kind } => brain::cast_removal(g, p, *card, targets, *kick, *kind),

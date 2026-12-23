@@ -26,7 +26,7 @@
 //!     M1-L5: the AI's tutors will not name Pawn as the missing piece of this line).
 
 use crate::ai::plans::DRAIN_PAYOFFS;
-use crate::engine::cast::{cast_card, castable};
+use crate::engine::cast::castable;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay_spell};
 use crate::engine::values::no_sac;
 use crate::flow::Res;
@@ -207,11 +207,11 @@ fn nightmare_loop_recast(g: &mut Game, p: PlayerId) -> Res<bool> {
     let (Some(altar), Some(spawn)) = (on_bf(g, p, ALTAR), spawn_of(g, p)) else { return Ok(false) };
     crate::impls::common::sac_through(g, p, altar, spawn)?;
     let (gn, pips) = cost_of(g, p, c);
-    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, gn, &pips, false) || !pay_spell(g, p, c, gn, &pips, false)?
-    {
+    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx::default())
+    let pay = |h: &mut Game| pay_spell(h, p, c, gn, &pips, false);
+    Ok(crate::engine::cast::cast_held(g, p, c, "hand", Ctx::default(), pay)? == Some(true))
 }
 
 /// an Eldrazi Spawn token of p's (Pawn of Ulamog's)

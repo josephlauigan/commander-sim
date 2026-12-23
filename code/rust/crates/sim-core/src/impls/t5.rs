@@ -5,7 +5,7 @@ use super::common::{WalkerAb, best_opp_nonland, death_value};
 use super::partials::{at_once, eot_kw, first_max, first_min, on, remove_card};
 use super::t2::{blink, blink_value};
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{cast_card, castable, discard_worst};
+use crate::engine::cast::{castable, discard_worst};
 use crate::engine::life::lose_life;
 use crate::engine::mana::{Source, Unit, can_pay, pay, total_mana_spell};
 use crate::engine::pool::Kind;
@@ -155,8 +155,13 @@ pub fn urza_top(g: &mut Game, src: PermId, p: PlayerId) -> Res {
             && !d.tag(Tag::Ctr)
             && let Some(ctx) = crate::impls::vivi_cards::effect_ctx(g, p, c, None)?
         {
-            g.player_mut(p).hand.push(c);
-            cast_card(g, p, c, "hand", ctx)?;
+            let lend = |h: &mut Game| {
+                h.player_mut(p).hand.push(c);
+                Ok(true)
+            };
+            if crate::engine::cast::cast_held(g, p, c, "hand", ctx, lend)?.is_none() {
+                g.player_mut(p).exile.push(c);
+            }
         } else {
             g.player_mut(p).exile.push(c);
         }

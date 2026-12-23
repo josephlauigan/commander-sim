@@ -3,7 +3,7 @@
 use super::combos::{self, Combo, Ready, Step as ComboStep, StepKind};
 use crate::ai::{self, t6_table};
 use crate::cards::CardDb;
-use crate::engine::cast::{cast_card, castable};
+use crate::engine::cast::castable;
 use crate::engine::mana::{self, can_pay_spell, cost_of, pay_spell};
 use crate::engine::values::{chasm, epow, hand_proper, shielded, stopped};
 use crate::engine::{combat, life, repl, stack, zones};
@@ -400,17 +400,20 @@ fn cast_spell(g: &mut Game, p: PlayerId, c: CardId, keep: &[PermId]) -> Res<bool
         return Ok(false);
     }
     let (gn, pips) = cost_of(g, p, c);
-    for &m in keep {
-        g.perm_mut(m).tapped = true;
-    }
-    let r = if can_pay_spell(g, p, c, gn, &pips, false) { pay_spell(g, p, c, gn, &pips, false) } else { Ok(false) };
-    for &m in keep {
-        g.perm_mut(m).tapped = false;
-    }
-    if !r? {
+    if !can_pay_spell(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx::default())
+    let pay = |h: &mut Game| {
+        for &m in keep {
+            h.perm_mut(m).tapped = true; // out of reach of the payment
+        }
+        let paid = pay_spell(h, p, c, gn, &pips, false);
+        for &m in keep {
+            h.perm_mut(m).tapped = false;
+        }
+        paid
+    };
+    Ok(crate::engine::cast::cast_held(g, p, c, "hand", Ctx::default(), pay)? == Some(true))
 }
 fn planning(g: &Game, p: PlayerId) -> Game {
     let mut copy = g.clone();

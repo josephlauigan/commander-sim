@@ -471,18 +471,25 @@ fn witch(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
             }
         }
     }
-    g.player_mut(p).exile.take(c);
-    remove_card(&mut held, c);
-    save(g, &held);
-    crate::glog!(g, "    Scarlet Witch: {} casts {} free", g.player(p).name, g.db.get(c).name);
-    let ctx = match human_cast {
-        Some((ctx, costs)) => {
-            crate::human::specs::pay_costs(g, p, c, &costs)?;
-            ctx
-        }
-        None => crate::engine::cast::spell_targets(g, p, c, None),
+    let (ctx, costs) = match human_cast {
+        Some((ctx, costs)) => (ctx, Some(costs)),
+        None => (crate::engine::cast::spell_targets(g, p, c, None), None),
     };
-    cast_card(g, p, c, "lib", ctx)?;
+    let mut rest = held.clone();
+    remove_card(&mut rest, c);
+    // not cast, it stays exiled with her
+    let cast = crate::engine::cast::cast_held(g, p, c, "lib", ctx, |h| {
+        h.player_mut(p).exile.take(c);
+        save(h, &rest);
+        crate::glog!(h, "    Scarlet Witch: {} casts {} free", h.player(p).name, h.db.get(c).name);
+        if let Some(costs) = &costs {
+            crate::human::specs::pay_costs(h, p, c, costs)?;
+        }
+        Ok(true)
+    })?;
+    if cast.is_none() {
+        save(g, &held);
+    }
     Ok(())
 }
 
@@ -1570,6 +1577,7 @@ fn citadel_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     lose_life(g, p, cmc, Some(p), "other", None)?;
     g.player_mut(p).stat("citadel_casts", 1);
     crate::glog!(g, "  {} casts {} from the top for {cmc} life (Citadel)", g.player(p).name, g.db.get(top).name);
+    g.cleared = Some(top); // tried out above, the life with it
     cast_card(g, p, top, "lib", ctx)?;
     Ok(true)
 }

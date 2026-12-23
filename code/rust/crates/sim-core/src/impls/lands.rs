@@ -1033,23 +1033,32 @@ fn mosswort_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !hidden(g, l).contains(&c) {
         return Ok(false);
     }
-    if !has_land(g, p, l) || g.perm(l).tapped || !pay_without(g, p, l, 0, "G")? {
+    if !has_land(g, p, l) || g.perm(l).tapped {
+        return Ok(false);
+    }
+    // a spell that would not be cast stays hidden, and nothing is paid
+    let mut asked = crate::state::Ctx::default();
+    if !g.db.get(c).land && !crate::engine::cast::will_cast(g, p, c, "lib", &mut asked)? {
+        return Ok(false);
+    }
+    if !pay_without(g, p, l, 0, "G")? {
         return Ok(false);
     }
     g.perm_mut(l).tapped = true;
-    let mut ctx = crate::state::Ctx::default();
-    if !g.db.get(c).land && !crate::engine::cast::will_cast(g, p, c, "lib", &mut ctx)? {
-        return Ok(true); // not cast: it stays hidden
-    }
-    take_hidden(g, l, c);
     let what = format!("play {}", name_of(g, c));
     if !ability_window_card(g, p, g.perm(l).card(), &what, None, None)? {
+        take_hidden(g, l, c);
         return Ok(true);
     }
     if g.db.get(c).land {
+        take_hidden(g, l, c);
         play_land_card_free(g, p, c);
     } else {
-        crate::engine::cast::cast_card(g, p, c, "lib", ctx)?;
+        // asked again as the ability resolves: not cast then, it stays hidden
+        crate::engine::cast::cast_held(g, p, c, "lib", asked, |h| {
+            take_hidden(h, l, c);
+            Ok(true)
+        })?;
     }
     Ok(true)
 }

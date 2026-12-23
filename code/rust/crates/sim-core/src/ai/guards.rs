@@ -95,18 +95,30 @@ pub struct Toll {
     pub dies: bool,
 }
 
-/// What casting takes from p: `cast` runs on a copy in which the opponents hold nothing and the cards p cannot see are
-/// shuffled, through the engine's own code, so the target, the X, the modes, an extra cost, a doubler or a halver and
+/// the opponents hold as many cards as they do, and nothing they could answer with: lands, so that what counts their
+/// hands (Windfall) counts them
+fn disarm(after: &mut Game, p: PlayerId) {
+    let land = after.db.id("Wastes");
+    let opps: Vec<PlayerId> = after.opps(p).collect();
+    for q in opps {
+        let hand = &mut after.player_mut(q).hand;
+        match land {
+            Some(land) => hand.fill(land),
+            None => hand.clear(),
+        }
+    }
+}
+
+/// What casting takes from p: `cast` runs on a copy in which the opponents hold nothing they can use and the cards p
+/// cannot see are shuffled, through the engine's own code, so the target, the X, the modes, an extra cost, a doubler or a halver and
 /// whatever keeps a player at 0 life in the game are what happens there. The copy has its own random numbers (`hide`;
 /// the game's generator does not move)
 pub fn toll(g: &Game, p: PlayerId, cast: impl FnOnce(&mut Game) -> Res<bool>) -> Toll {
     let mut after = crate::ai::search::copy_of(g);
     (after.tolling, after.in_search) = (true, true);
+    after.trials = g.trials.saturating_add(1);
     hide(&mut after, p, &mut Rng::named(&format!("toll:{}:{}", g.round, p.index())));
-    let opps: Vec<PlayerId> = after.opps(p).collect();
-    for q in opps {
-        after.player_mut(q).hand.clear();
-    }
+    disarm(&mut after, p);
     let before = after.player(p).life;
     // a playout's budget: a cast that sets off a long chain stops there, and what it took until then is read
     after.work_cap = after.work + after.settings.search.playout_work;
@@ -116,6 +128,74 @@ pub fn toll(g: &Game, p: PlayerId, cast: impl FnOnce(&mut Game) -> Res<bool>) ->
     let _ = crate::engine::life::check_state(&mut after);
     let me = after.player(p);
     Toll { life: before - me.life, dies: !me.alive && after.winner != Some(p) }
+}
+
+/// what a permanent takes from a player for what that player does
+#[derive(Debug, Clone, Copy)]
+pub enum Takes {
+    /// for one spell, land or creature of theirs
+    Once(i32),
+    /// the spell's mana value
+    ManaValue,
+    /// for each card they draw
+    Draws(i32),
+    /// for each card they discard
+    Discards(i32),
+    /// for each creature of theirs that dies
+    Deaths(i32),
+    /// for each permanent sacrificed
+    Sacrifices(i32),
+}
+
+/// the permanents that punish what a play does: a play made beside one is tried out before the AI makes it.
+/// `tests/punisher_census.rs` holds the list against the pool's card texts
+pub const PUNISHERS: &[(&str, Takes)] = &[
+    ("Sheoldred, the Apocalypse", Takes::Draws(2)),
+    ("Fate Unraveler", Takes::Draws(1)),
+    ("Ob Nixilis, the Hate-Twisted", Takes::Draws(1)),
+    ("Orcish Bowmasters", Takes::Draws(1)),
+    ("Underworld Dreams", Takes::Draws(1)),
+    ("Megrim", Takes::Discards(2)),
+    ("Liliana's Caress", Takes::Discards(2)),
+    ("Massacre Wurm", Takes::Deaths(2)),
+    ("Archfiend of the Dross", Takes::Deaths(2)),
+    ("Mayhem Devil", Takes::Sacrifices(1)),
+    ("Kambal, Consul of Allocation", Takes::Once(2)),
+    ("Liesa, Shroud of Dusk", Takes::Once(2)),
+    ("Painful Quandary", Takes::Once(5)),
+    ("Dragonlord Kolaghan", Takes::Once(10)),
+    ("Polluted Bonds", Takes::Once(2)),
+    ("Suture Priest", Takes::Once(1)),
+    ("Kaervek the Merciless", Takes::ManaValue),
+    ("The Lord of Pain", Takes::ManaValue),
+];
+
+/// could what the punishers on the battlefield take for a play of p's (casting `c`, when the play is a card) reach p's
+/// life total? Twice the amount counts, as for the spell's own harm
+fn punished(g: &Game, p: PlayerId, c: Option<CardId>) -> bool {
+    let pl = g.player(p);
+    let mut bound = 0i32;
+    for q in g.players.iter().filter(|q| q.alive) {
+        for &m in &q.perms {
+            let x = g.perm(m);
+            // (Liesa takes life from every player, her controller too)
+            if x.phased || x.neutered || !x.on_bf || q.id == p && &*x.name != "Liesa, Shroud of Dusk" {
+                continue;
+            }
+            let Some(&(_, takes)) = PUNISHERS.iter().find(|(n, _)| *n == &*x.name) else { continue };
+            let many = |a: i32, n: usize| a.saturating_mul(i32::try_from(n).unwrap_or(i32::MAX));
+            bound = bound.saturating_add(match takes {
+                Takes::Once(a) => a,
+                Takes::ManaValue => c.map_or(16, |c| g.db.get(c).cmc as i32),
+                // a wheel draws seven; an X spell draws about what the lands pay for
+                Takes::Draws(a) => many(a, 8.max(pl.lands.len()).max(pl.hand.len() + 1)),
+                Takes::Discards(a) => many(a, pl.hand.len()),
+                Takes::Deaths(a) => many(a, pl.perms.iter().filter(|&&m| g.is_creature(m)).count() + 1),
+                Takes::Sacrifices(a) => many(a, pl.perms.len() + 1),
+            });
+        }
+    }
+    bound > 0 && pl.life <= bound.saturating_mul(2)
 }
 
 /// at this life or less every cast is tried out: a permanent's trigger or a land's damage could be the death of p
@@ -159,21 +239,25 @@ pub fn out_of_reach(g: &Game, p: PlayerId, n: i32) -> bool {
     life > LOW_LIFE && life > n.saturating_mul(2)
 }
 
+/// the trials inside a trial that still decline a cast which would kill
+const MAX_TRIALS: u8 = 3;
+
 /// could what c itself takes from p be p's death? (twice the amount: an opponent's damage doubler)
 fn own_harm_reaches(g: &Game, p: PlayerId, c: CardId) -> bool {
     harm_bound(g, p, c).is_some_and(|b| g.player(p).life <= b.saturating_mul(2))
 }
 
-/// would the play `a` kill p: what `main_options` leaves out. A spell that hurts by its own data is tried; a harmless
-/// spell is tried as it is cast (`kills_caster`, where a refusal moves on to the next option), so a low life total does
-/// not try every card in hand at every decision. Any other play (a card's own way of casting, an ability paid in life)
-/// is tried when p is low
+/// would the play `a` kill p: what `main_options` leaves out and `act::perform` does not make. A spell that hurts by its
+/// own data, or beside a punisher that could reach p, is tried; a harmless spell is tried as it is cast (`kills_caster`,
+/// where a refusal moves on to the next option), so a low life total does not try every card in hand at every decision.
+/// Any other play (a card's own way of casting, an ability paid in life) is tried when p is low or a punisher could reach
+/// p. Asked of the whole play, before anything it moves or pays
 pub fn kills_player(g: &Game, p: PlayerId, a: &Action) -> bool {
     let tries = match a {
         Action::Cast { card, .. } | Action::Removal { card, .. } | Action::Wipe { card, .. } => {
-            own_harm_reaches(g, p, *card)
+            own_harm_reaches(g, p, *card) || punished(g, p, Some(*card))
         }
-        _ => g.player(p).life <= LOW_LIFE,
+        _ => g.player(p).life <= LOW_LIFE || punished(g, p, None),
     };
     !g.tolling && !is_human(g, p) && tries && toll(g, p, |h| crate::ai::act::perform(h, p, a)).dies
 }
@@ -181,10 +265,12 @@ pub fn kills_player(g: &Game, p: PlayerId, a: &Action) -> bool {
 /// would casting c kill p? `cast` is the whole cast as it would be made. Asked wherever the AI casts. (A player who
 /// is already out of life, and about to lose for it, has nothing left to save by holding a card)
 pub fn kills_caster(g: &Game, p: PlayerId, c: CardId, cast: impl FnOnce(&mut Game) -> Res<bool>) -> bool {
-    !g.tolling
+    // (inside a trial, the cast tried is not tried again; a cast it leads to, a cascade, is declined as in the game, a
+    // few trials deep)
+    (!g.tolling || g.cast_depth > 0 && g.trials < MAX_TRIALS)
         && !is_human(g, p)
         && can_pay_away(g, p, 0)
-        && (g.player(p).life <= LOW_LIFE || own_harm_reaches(g, p, c))
+        && (g.player(p).life <= LOW_LIFE || own_harm_reaches(g, p, c) || punished(g, p, Some(c)))
         && toll(g, p, cast).dies
 }
 
@@ -265,6 +351,7 @@ pub fn mode_kill(g: &Game, p: PlayerId, c: CardId, mode: &[Effect]) -> Option<Pl
     };
     let (damage, loss) = (total("damage"), total("lose_life"));
     g.opps(p).find(|&q| {
+        let gain = lethal::cast_gain(g, q, p, c);
         !g.player(q).ring_prot
             && !crate::engine::values::player_hexproof_from(g, q, cols)
             && (damage > 0 && lethal::finishes(g, q, &[Blow::spell(p, damage - gain)])
@@ -351,7 +438,6 @@ pub fn other_uses(g: &Game, p: PlayerId, c: CardId) -> Option<f64> {
                 continue;
             }
             let worth: f64 = mode.iter().map(value).psum();
-        let gain = lethal::cast_gain(g, q, p, c);
             if worth > 0.0 {
                 if mode.iter().all(face_only) { face.push(worth) } else { own.push(worth) }
             }
@@ -476,10 +562,7 @@ pub fn draw_risk(g: &Game, p: PlayerId) -> bool {
 pub fn draws_out(g: &mut Game, p: PlayerId, a: &Action) -> bool {
     let mut after = crate::ai::search::clone(g);
     hide(&mut after, p, &mut Rng::named(&format!("draws:{}:{}", g.round, p.index())));
-    let opps: Vec<PlayerId> = after.opps(p).collect();
-    for q in opps {
-        after.player_mut(q).hand.clear();
-    }
+    disarm(&mut after, p);
     if crate::ai::act::perform(&mut after, p, a).is_err() {
         return false;
     }

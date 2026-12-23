@@ -417,9 +417,12 @@ fn shinobi(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i3
         } else if (def.instant || def.sorcery)
             && let Some(ctx) = crate::impls::vivi_cards::effect_ctx(g, p, c, Some(d))?
         {
-            g.player_mut(d).exile.take(c);
-            g.player_mut(p).hand.push(c);
-            cast_card(g, p, c, "hand", ctx)?; // back to d's graveyard
+            // back to d's graveyard (`ctx.owner`); not cast, it stays exiled
+            crate::engine::cast::cast_held(g, p, c, "hand", ctx, |h| {
+                h.player_mut(d).exile.take(c);
+                h.player_mut(p).hand.push(c);
+                Ok(true)
+            })?;
         }
     }
     Ok(())
@@ -442,9 +445,12 @@ fn oni(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i32) -
         remove_first(&mut g.player_mut(d).hand, c);
         enter(g, p, c, Enter { orig: Some(d), ..Enter::default() })?;
     } else if let Some(ctx) = crate::impls::vivi_cards::effect_ctx(g, p, c, Some(d))? {
-        remove_first(&mut g.player_mut(d).hand, c);
-        g.player_mut(p).hand.push(c);
-        cast_card(g, p, c, "hand", ctx)?; // back to d's graveyard
+        // back to d's graveyard (`ctx.owner`); not cast, it stays in d's hand
+        crate::engine::cast::cast_held(g, p, c, "hand", ctx, |h| {
+            remove_first(&mut h.player_mut(d).hand, c);
+            h.player_mut(p).hand.push(c);
+            Ok(true)
+        })?;
     }
     Ok(())
 }
@@ -866,10 +872,15 @@ fn chandra_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
         && can_pay_spell(g, p, c, gen_, &pips, false)
         && !d.tag(Tag::Ctr)
         && let Some(ctx) = crate::impls::vivi_cards::effect_ctx(g, p, c, None)?
+        && crate::engine::cast::cast_held(g, p, c, "hand", ctx, |h| {
+            let paid = pay_spell(h, p, c, gen_, &pips, false)?;
+            if paid {
+                h.player_mut(p).hand.push(c);
+            }
+            Ok(paid)
+        })?
+        .is_some()
     {
-        g.player_mut(p).hand.push(c);
-        pay_spell(g, p, c, gen_, &pips, false)?;
-        cast_card(g, p, c, "hand", ctx)?;
     } else {
         g.player_mut(p).exile.push(c);
         each_opp_loses(g, p, 2)?;
@@ -1297,6 +1308,10 @@ fn scepter_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let Some(c) = imprinted(g, src) else { return Ok(false) };
+    let mut asked = Ctx { target: (arg >= 0).then_some(PermId(arg as u32)), ..Ctx::default() };
+    if !crate::engine::cast::will_cast(g, p, c, "lib", &mut asked)? {
+        return Ok(false); // the copy would not be cast: nothing is activated
+    }
     pay(g, p, cost, "", false)?;
     g.perm_mut(src).tapped = true;
     let n = name(g, c).to_string();

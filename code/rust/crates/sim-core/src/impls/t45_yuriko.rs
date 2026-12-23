@@ -268,11 +268,13 @@ fn nashi(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
     let mv = g.db.get(c).cmc as i32;
     let own = if q == p { None } else { Some(q) };
     let Some(ctx) = crate::impls::vivi_cards::effect_ctx(g, p, c, own)? else { return Ok(()) };
-    g.player_mut(q).exile.take(c);
-    lose_life(g, p, mv, Some(p), "other", None)?;
     crate::glog!(g, "    {} casts {} with Nashi for {} life", pname(g, p), cname(g, c), mv);
-    g.player_mut(p).hand.push(c);
-    cast_card(g, p, c, "hand", ctx)?;
+    crate::engine::cast::cast_held(g, p, c, "hand", ctx, |h| {
+        h.player_mut(q).exile.take(c);
+        lose_life(h, p, mv, Some(p), "other", None)?; // the life is the cost
+        h.player_mut(p).hand.push(c);
+        Ok(true)
+    })?;
     Ok(())
 }
 
@@ -687,12 +689,12 @@ pub fn specimen_response(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
         return Ok(false);
     }
     let (gn, pips) = cost_of(g, q, c);
-    if !can_pay_spell(g, q, c, gn, &pips, false) || !pay_spell(g, q, c, gn, &pips, false)? {
+    if !can_pay_spell(g, q, c, gn, &pips, false) {
         return Ok(false);
     }
     // cast like any spell (it can be countered); its enters trigger takes the removal (`vivi_lands`)
-    cast_card(g, q, c, "hand", Ctx::default())?;
-    Ok(true)
+    let pay = |h: &mut Game| pay_spell(h, q, c, gn, &pips, false);
+    Ok(crate::engine::cast::cast_held(g, q, c, "hand", Ctx::default(), pay)?.is_some())
 }
 
 // ======================================================== Clearwater Pathway // Murkwater Pathway

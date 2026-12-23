@@ -10,7 +10,7 @@ use super::partials::{
 };
 use super::t3::{ability, card_is, plan};
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{cast_card, castable, on_cast, record_cast};
+use crate::engine::cast::{castable, on_cast, record_cast};
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{
     Source, Unit, can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana, total_mana_spell,
@@ -1089,14 +1089,16 @@ fn beseech(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
         && castable(g, p, x, "hand")
         && beseech_free_ok(g, p, x)
     {
-        if g.perm(m).token {
-            leave(g, m)?;
-        } else {
-            die(g, m, "sac")?;
-        }
-        remove_card(&mut g.player_mut(p).hand, x);
         crate::glog!(g, "    bargained: {} is cast free", g.db.get(x).name);
-        cast_card(g, p, x, "lib", Ctx::default())?;
+        // not cast, the found card is in hand and nothing is sacrificed
+        crate::engine::cast::cast_held(g, p, x, "lib", Ctx::default(), |h| {
+            if h.perm(m).token {
+                leave(h, m)?;
+            } else {
+                die(h, m, "sac")?;
+            }
+            Ok(remove_card(&mut h.player_mut(p).hand, x))
+        })?;
     }
     Ok("gy")
 }

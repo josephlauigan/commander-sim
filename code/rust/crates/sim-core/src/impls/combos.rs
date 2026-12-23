@@ -11,7 +11,7 @@
 use crate::ai::hand_key; // --- phase4-hand-off
 use crate::ai::plans::DRAIN_PAYOFFS;
 use crate::cards::CardDb;
-use crate::engine::cast::{cast_card, castable};
+use crate::engine::cast::castable;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay, can_pay_with_rituals, cost_of, cost_of_x, pay, seq_cost_x}; // --- ai-fix: C
 use crate::engine::mana::{can_pay_spell, pay_spell};
@@ -660,16 +660,17 @@ fn attempt_run(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
             }
             return Ok(i > 0); // something already happened: the turn state changed
         }
-        if !pay_spell(g, p, c, gn, &pips, false)? {
-            return Ok(i > 0); // (can_pay_spell said yes; nothing was paid, the state is as it was)
-        }
         if x > 0 {
             g.last_x = x as i32;
         }
         g.combo_spell = true;
-        let r = cast_card(g, p, c, "hand", Ctx::default());
+        let pay = |h: &mut Game| pay_spell(h, p, c, gn, &pips, false);
+        let r = crate::engine::cast::cast_held(g, p, c, "hand", Ctx::default(), pay);
         g.combo_spell = false;
-        if !r? {
+        let Some(resolved) = r? else {
+            return Ok(i > 0); // not cast (it would kill p): nothing was paid, the state is as it was
+        };
+        if !resolved {
             crate::glog!(g, "    ...{} is countered: {} stopped", name_of(g, c), cmb.name);
             g.player_mut(p).stat("combo_stopped", 1);
             let by = stop_by(g, &format!("cast of {}", name_of(g, c)), None);
@@ -808,8 +809,11 @@ pub(crate) fn interrupted(g: &mut Game, p: PlayerId, keys: &[PermId]) -> Res<boo
                 continue;
             }
             let (gn, pips) = cost_of(g, q, c);
-            pay_spell(g, q, c, gn, &pips, false)?;
-            cast_card(g, q, c, "hand", Ctx { target: Some(tg[0]), ..Ctx::default() })?;
+            let ctx = Ctx { target: Some(tg[0]), ..Ctx::default() };
+            let pay = |h: &mut Game| pay_spell(h, q, c, gn, &pips, false);
+            if crate::engine::cast::cast_held(g, q, c, "hand", ctx, pay)?.is_none() {
+                continue;
+            }
             g.last_counter = Some(c);
             if !g.perm(tg[0]).on_bf || g.perm(tg[0]).phased {
                 g.player_mut(q).stat("combo_stops_removal", 1);

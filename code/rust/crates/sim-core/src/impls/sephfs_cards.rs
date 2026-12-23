@@ -671,13 +671,14 @@ const PRESUMED: &str = "Presumed Dead";
 
 fn cast_presumed(g: &mut Game, p: PlayerId, t: PermId) -> Res<bool> {
     let Some(c) = g.player(p).hand.iter().copied().find(|&c| &*g.db.get(c).name == PRESUMED) else { return Ok(false) };
-    if !crate::engine::cast::castable(g, p, c, "hand")
-        || !can_pay_spell(g, p, c, 1, "B", false)
-        || !pay_spell(g, p, c, 1, "B", false)?
-    {
+    if !crate::engine::cast::castable(g, p, c, "hand") || !can_pay_spell(g, p, c, 1, "B", false) {
         return Ok(false);
     }
-    crate::engine::cast::cast_card(g, p, c, "hand", Ctx { target: Some(t), ..Ctx::default() })?;
+    let ctx = Ctx { target: Some(t), ..Ctx::default() };
+    let pay = |h: &mut Game| pay_spell(h, p, c, 1, "B", false);
+    if crate::engine::cast::cast_held(g, p, c, "hand", ctx, pay)?.is_none() {
+        return Ok(false);
+    }
     stat(g, p, "sf_presumed", 1);
     Ok(true)
 }

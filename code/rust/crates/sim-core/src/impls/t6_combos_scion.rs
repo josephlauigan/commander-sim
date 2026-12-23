@@ -76,8 +76,8 @@ fn cast_from_hand(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> Res<bool> 
     if !can_pay_spell(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
-    cast_card(g, p, c, "hand", ctx)
+    let pay = |h: &mut Game| pay_spell(h, p, c, gn, &pips, false);
+    Ok(crate::engine::cast::cast_held(g, p, c, "hand", ctx, pay)? == Some(true))
 }
 
 /// escape a card of this name with Underworld Breach: its mana cost, and three other graveyard cards exiled (the

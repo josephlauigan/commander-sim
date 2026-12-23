@@ -478,13 +478,13 @@ pub fn ambush_response(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId]) -
         return Ok(false);
     }
     let (gn, pips) = cost_of(g, d, c);
-    if !can_pay_spell(g, d, c, gn, &pips, false) || !castable(g, d, c, "hand") || !pay_spell(g, d, c, gn, &pips, false)?
-    {
+    if !can_pay_spell(g, d, c, gn, &pips, false) || !castable(g, d, c, "hand") {
         return Ok(false);
     }
     crate::glog!(g, "  {} answers the attack with Galadhrim Ambush ({} attackers)", pname(g, d), atk.len());
-    cast_card(g, d, c, "hand", Ctx { x: atk.len() as i32, ..Ctx::default() })?;
-    Ok(true)
+    let ctx = Ctx { x: atk.len() as i32, ..Ctx::default() };
+    let pay = |h: &mut Game| pay_spell(h, d, c, gn, &pips, false);
+    Ok(crate::engine::cast::cast_held(g, d, c, "hand", ctx, pay)?.is_some())
 }
 
 fn zero_prio(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {

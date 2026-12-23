@@ -148,6 +148,7 @@ fn new_call_stack(g: &mut Game) {
     // no cast, payment or entering permanent is under way
     (g.cur_cast, g.cast_target, g.attach_to, g.pay_for, g.sac_reserved) = (None, None, None, None, None);
     g.cleared = None;
+    g.cast_depth = 0;
     (g.skip_etb, g.last_cast_etb, g.aura_put, g.no_fang, g.spent_keep, g.in_rtf) =
         (false, false, false, false, false, false);
     g.entering_spent = 0;

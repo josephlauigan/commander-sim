@@ -88,7 +88,7 @@ fn ad_nauseam_at_end_of_turn(key: &str, board: &[&str], library: usize) -> Game 
 
 // ================================================================== 1. the trial cast at a low life total
 #[test]
-#[ignore = "advv3: a painful land pays a coloured pip though painless lands could, so at 1 life the cast is refused, open"]
+#[ignore = "closes with the mana branch"]
 fn a_play_that_painless_lands_can_pay_is_made_at_one_life() {
     let mut refused = vec![];
     for (key, land_names, spell) in [
@@ -113,7 +113,6 @@ fn a_play_that_painless_lands_can_pay_is_made_at_one_life() {
 }
 
 #[test]
-#[ignore = "advv3: harm from an opponent's draw punisher is tried only at 6 life or less, open"]
 fn a_draw_spell_is_not_cast_to_death_into_an_opposing_sheoldred() {
     let mut dead = vec![];
     for (key, spell) in [
@@ -141,7 +140,6 @@ fn a_draw_spell_is_not_cast_to_death_into_an_opposing_sheoldred() {
 }
 
 #[test]
-#[ignore = "advv3: inside a trial no free cast is declined, so a cascade that could be declined refuses the spell, open"]
 fn a_cascade_into_a_harmful_card_does_not_stop_the_spell() {
     // the cascade itself declines the card and P lives
     let mut g = seat3("stella-lee-quick-draw");
@@ -305,7 +303,6 @@ fn beseech_the_mirror_is_cast_at_any_life_and_its_player_lives() {
 
 // ================================================================== 2. a card that is then not cast
 #[test]
-#[ignore = "advv3: Mardu Charm is checked after it left the hand and was paid for: refused, it is exiled, open"]
 fn mardu_charm_stays_in_hand_when_casting_it_would_kill() {
     let mut g = seat3("edgar-markov-mardu-vampires");
     mana(&mut g);
@@ -321,7 +318,6 @@ fn mardu_charm_stays_in_hand_when_casting_it_would_kill() {
 }
 
 #[test]
-#[ignore = "advv3: a free cast from hand that is refused exiles the card, open"]
 fn a_card_not_cast_free_from_the_hand_stays_there() {
     // Buster Sword: "you may cast a spell from your hand"
     let mut g = seat3("stella-lee-quick-draw");
@@ -359,7 +355,6 @@ fn with_the_draw_step_skipped_or_no_way_to_lose_ad_nauseam_may_take_the_whole_li
 }
 
 #[test]
-#[ignore = "advv3: the combo guard holds Ad Nauseam as a spell that finds nothing, open"]
 fn the_tier_six_lists_cast_ad_nauseam_at_end_of_turn() {
     for key in ["rograkh-silas-turbo-breach", "kraum-tymna-blue-breach-midrange"] {
         let g = ad_nauseam_at_end_of_turn(key, &[], 60);
@@ -483,7 +478,6 @@ fn eldrazi_confluence_is_not_spent_on_a_permanent_it_does_not_remove() {
 }
 
 #[test]
-#[ignore = "advv3: legal_targets reads the tag, not the card's own target filter, open"]
 fn a_removal_spell_is_aimed_only_at_what_it_may_target() {
     let mut wrong = vec![];
     for (key, spell, target) in [
@@ -506,7 +500,6 @@ fn a_removal_spell_is_aimed_only_at_what_it_may_target() {
 
 // ================================================================== 5. "does this finish that player?" and the Oath
 #[test]
-#[ignore = "advv3: a defender's Blood Artist gains life between the two damage steps, open"]
 fn a_predicted_kill_counts_the_life_a_death_gives_the_defender() {
     let mut g = seat3("cloud");
     g.player_mut(R).alive = false;
@@ -524,7 +517,6 @@ fn a_predicted_kill_counts_the_life_a_death_gives_the_defender() {
 }
 
 #[test]
-#[ignore = "advv3: an Oath nobody played out still makes its AI skip the main phase of the extra turn, open"]
 fn an_oath_that_was_not_played_out_leaves_the_extra_turn_its_main_phase() {
     // P gets the turn from a copy; Goblin Guide wins it if it is cast
     let mut g = seat3("sisay-legends-toolbox");
@@ -604,7 +596,7 @@ fn a_person_at_one_life_may_pay_it_for_force_of_will() {
 }
 
 #[test]
-#[ignore = "advv3: Painful Truths draws and takes 3 whatever colours paid for it, open"]
+#[ignore = "needs the colours paid, after card choices and mana merge"]
 fn painful_truths_counts_the_colours_that_paid_for_it() {
     for (paid, x) in [(["Swamp", "Plains", "Mountain"], 3), (["Swamp", "Plains", "Swamp"], 2), (["Swamp"; 3], 1)] {
         let mut g = seat3("isshin-mardu-attack-triggers");

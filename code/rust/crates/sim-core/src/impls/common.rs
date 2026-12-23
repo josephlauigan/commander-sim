@@ -10,7 +10,7 @@
 
 use crate::ai::hand_key; // --- phase4-hand-off
 use crate::cards::{CardDb, CardDef, Colors, Types};
-use crate::engine::cast::{cast_card, castable, on_cast};
+use crate::engine::cast::{castable, on_cast};
 use crate::engine::hooks::{fire_trigger, hooked};
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana, total_mana_spell};
@@ -2836,15 +2836,19 @@ pub(crate) fn dauthi_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res
         let Some(ctx) = crate::impls::vivi_cards::effect_ctx(g, p, c, Some(q))? else { return Ok(true) };
         Some(ctx)
     };
-    g.player_mut(q).exile.take(c);
     crate::glog!(g, "  Dauthi Voidwalker: {} plays {} free", player_name(g, p), g.db.get(c).name);
     match ctx {
         None => {
+            g.player_mut(q).exile.take(c);
             enter(g, p, c, Enter { orig: Some(q), ..Enter::default() })?;
         }
         Some(ctx) => {
-            g.player_mut(p).hand.push(c);
-            cast_card(g, p, c, "hand", ctx)?; // still q's: back to q's graveyard
+            // still q's (`ctx.owner`): back to q's graveyard; not cast, it stays exiled
+            crate::engine::cast::cast_held(g, p, c, "hand", ctx, |h| {
+                h.player_mut(q).exile.take(c);
+                h.player_mut(p).hand.push(c);
+                Ok(true)
+            })?;
         }
     }
     Ok(true)

@@ -486,7 +486,8 @@ fn comet_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     }
     let Some((x, k, score, kills)) = comet_plan(g, p, c) else { return Ok(vec![]) };
     let opps = g.opps(p).filter(|&q| g.player(q).alive).count();
-    let all = comet_targets(g, p, x, 1 + k as usize, Some(c)).iter().filter(|t| matches!(t.0, Tgt::Face(_))).count() >= opps;
+    let all =
+        comet_targets(g, p, x, 1 + k as usize, Some(c)).iter().filter(|t| matches!(t.0, Tgt::Face(_))).count() >= opps;
     if kills == 0 && (eot || x < 4 || !all || !late(g, p, c)) {
         return Ok(vec![]);
     }
@@ -541,10 +542,10 @@ fn dualcaster_copy(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
 
 fn dualcaster_copy_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
     let ctx = g.cur_cast.as_ref().filter(|x| x.0 == spell).map(|x| x.1.clone());
-    pay_spell(g, p, c, 1, "RR", false)?;
     crate::glog!(g, "  {} flashes in Dualcaster Mage: copy {}", g.player(p).name, g.db.get(spell).name);
-    if !cast_card(g, p, c, "hand", Ctx::default())? {
-        return Ok(()); // countered
+    let pay = |h: &mut Game| pay_spell(h, p, c, 1, "RR", false);
+    if crate::engine::cast::cast_held(g, p, c, "hand", Ctx::default(), pay)? != Some(true) {
+        return Ok(()); // countered, or not cast
     }
     let Some(m) = dualcaster_perm(g, p, c) else { return Ok(()) };
     if trigger_window(g, p, Some(m), &format!("copy {}", g.db.get(spell).name), Some(5.0))? {

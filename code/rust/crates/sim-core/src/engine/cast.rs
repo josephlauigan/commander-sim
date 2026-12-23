@@ -909,6 +909,35 @@ pub fn will_cast(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: &mut Ctx)
         && !crate::ai::guards::kills_caster(g, p, c, |h| cast_card(h, p, c, zone, ctx.clone())))
 }
 
+/// p casts c, which still lies where an effect or a permission holds it, or is still to be paid for. c is asked about
+/// and tried out first, `take` included, and only then does `take` run: c out of where it lies (into p's hand for a card
+/// lent to p, `zone` "hand") and whatever the cast costs; false from it: it could not. None: not cast, and nothing moved
+/// or paid; Some: cast (true if it resolved)
+pub fn cast_held(
+    g: &mut Game,
+    p: PlayerId,
+    c: CardId,
+    zone: Sym,
+    ctx: Ctx,
+    take: impl Fn(&mut Game) -> Res<bool>,
+) -> Res<Option<bool>> {
+    let mut ctx = ctx;
+    if zone != "copy" && !crate::impls::vivi_cards::free_choices(g, p, c, zone, &mut ctx)? {
+        return Ok(None);
+    }
+    let go = |h: &mut Game| -> Res<Option<bool>> {
+        if !take(h)? {
+            return Ok(None);
+        }
+        h.cleared = Some(c); // tried out here: `cast_card` does not try it again
+        cast_card(h, p, c, zone, ctx.clone()).map(Some)
+    };
+    if zone != "copy" && crate::ai::guards::kills_caster(g, p, c, |h| go(h).map(|r| r == Some(true))) {
+        return Ok(None);
+    }
+    go(g)
+}
+
 /// p casts card c (already paid for) from zone ('hand', 'gy', 'cmd', 'escape', 'mgy', 'lib'). It goes on the stack;
 /// true if it resolved. Python's `cast_card`.
 pub fn cast_card(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> Res<bool> {
@@ -930,7 +959,9 @@ pub fn cast_card(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> R
     // Payment has finished. Responses, triggers and resolution pay their own costs.
     let spending = g.player_mut(p).pool.spending.take();
     let paying = g.pay_for.take();
+    g.cast_depth += 1;
     let result = cast_card_inner(g, p, c, zone, ctx);
+    g.cast_depth = g.cast_depth.saturating_sub(1);
     g.player_mut(p).pool.spending = spending;
     g.pay_for = paying;
     result

@@ -1314,8 +1314,11 @@ fn cube_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId
         }
     } else if let Some(c) = cube_ai_pick(g, o, &top, cap)? {
         let (k, pips) = cost_of_free(g, o, c);
-        if (k == 0 && pips.is_empty()) || pay_spell(g, o, c, k, &pips, false)? {
-            let ctx = if g.db.get(c).perm { Ctx::default() } else { spell_targets(g, o, c, None) };
+        let ctx = if g.db.get(c).perm { Ctx::default() } else { spell_targets(g, o, c, None) };
+        // (asked before anything is paid: a tax on it would otherwise be lost)
+        if !crate::ai::guards::kills_caster(g, o, c, |h| cast_card(h, o, c, "lib", ctx.clone()))
+            && ((k == 0 && pips.is_empty()) || pay_spell(g, o, c, k, &pips, false)?)
+        {
             chosen = Some((c, ctx, None));
         }
     }

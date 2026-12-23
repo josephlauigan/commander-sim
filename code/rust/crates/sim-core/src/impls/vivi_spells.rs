@@ -324,23 +324,19 @@ fn shoal_blocks(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], d: PlayerI
         min_by(&pitches(g, p, c).into_iter().filter(|&x| g.db.get(x).cmc as i32 >= need).collect::<Vec<_>>(), |x| {
             g.db.get(x).cmc as f64
         });
-    let x = match card {
-        Some(y) if can_pay_spell(g, p, c, tax, "", false) => {
-            if !pay_spell(g, p, c, tax, "", false)? {
-                return Ok(());
+    let pitch = card.filter(|_| can_pay_spell(g, p, c, tax, "", false));
+    let x = pitch.map_or(need, |y| g.db.get(y).cmc as i32);
+    let ctx = Ctx { target: Some(t), x, ..Ctx::default() };
+    crate::engine::cast::cast_held(g, p, c, "hand", ctx, |h| match pitch {
+        Some(y) => {
+            if !pay_spell(h, p, c, tax, "", false)? {
+                return Ok(false);
             }
-            let x = g.db.get(y).cmc as i32;
-            exile_from_hand(g, p, y, SHOAL);
-            x
+            exile_from_hand(h, p, y, SHOAL);
+            Ok(true)
         }
-        _ => {
-            if !pay_spell(g, p, c, tax + need as u32, "RR", false)? {
-                return Ok(());
-            }
-            need
-        }
-    };
-    cast_card(g, p, c, "hand", Ctx { target: Some(t), x, ..Ctx::default() })?;
+        None => pay_spell(h, p, c, tax + need as u32, "RR", false),
+    })?;
     Ok(())
 }
 
@@ -412,12 +408,15 @@ fn favor_blocks(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], _d: Player
     });
     let Some(t) = pick else { return Ok(()) };
     let Some((tap, gn, pips)) = favor_plan(g, p, c, atk) else { return Ok(()) };
-    set_tapped(g, &tap, true);
-    if !pay_spell(g, p, c, gn, &pips, false)? {
-        set_tapped(g, &tap, false);
-        return Ok(());
-    }
-    cast_card(g, p, c, "hand", Ctx { target: Some(t), ..Ctx::default() })?;
+    let ctx = Ctx { target: Some(t), ..Ctx::default() };
+    crate::engine::cast::cast_held(g, p, c, "hand", ctx, |h| {
+        set_tapped(h, &tap, true); // convoke
+        let paid = pay_spell(h, p, c, gn, &pips, false)?;
+        if !paid {
+            set_tapped(h, &tap, false);
+        }
+        Ok(paid)
+    })?;
     Ok(())
 }
 
@@ -515,10 +514,9 @@ fn identity_blocks(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], d: Play
     let pick = needs.into_iter().find(|n| targets.contains(&n.0) && 3 - g.perm(n.0).pow >= n.1);
     let Some((t, _)) = pick else { return Ok(()) };
     let (gn, pips) = cost_of(g, p, c);
-    if !pay_spell(g, p, c, gn, &pips, false)? {
-        return Ok(());
-    }
-    cast_card(g, p, c, "hand", Ctx { target: Some(t), mode: Some("reveal"), ..Ctx::default() })?;
+    let ctx = Ctx { target: Some(t), mode: Some("reveal"), ..Ctx::default() };
+    let pay = |h: &mut Game| pay_spell(h, p, c, gn, &pips, false);
+    crate::engine::cast::cast_held(g, p, c, "hand", ctx, pay)?;
     Ok(())
 }
 

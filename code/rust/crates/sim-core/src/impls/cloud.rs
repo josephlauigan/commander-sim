@@ -1227,10 +1227,11 @@ fn will_blocks(
     if !(cloud_swung || extra >= 4) {
         return Ok(());
     }
-    if !crate::engine::cast::castable(g, p, c, "hand") || !pay_spell(g, p, c, 3, "W", false)? {
+    if !crate::engine::cast::castable(g, p, c, "hand") {
         return Ok(());
     }
-    crate::engine::cast::cast_card(g, p, c, "hand", crate::state::Ctx::default())?;
+    let pay = |h: &mut Game| pay_spell(h, p, c, 3, "W", false);
+    crate::engine::cast::cast_held(g, p, c, "hand", crate::state::Ctx::default(), pay)?;
     Ok(())
 }
 
@@ -1395,10 +1396,11 @@ pub fn cast_judgment(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
         return Ok(false);
     }
     let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, gn, &pips, false) || !pay_spell(g, p, c, gn, &pips, false)? {
+    if !can_pay_spell(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    crate::engine::cast::cast_card(g, p, c, "hand", crate::state::Ctx::default())
+    let pay = |h: &mut Game| pay_spell(h, p, c, gn, &pips, false);
+    Ok(crate::engine::cast::cast_held(g, p, c, "hand", crate::state::Ctx::default(), pay)? == Some(true))
 }
 
 fn judgment_in_hand(g: &Game, p: PlayerId) -> Option<CardId> {

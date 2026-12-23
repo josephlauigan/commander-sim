@@ -809,13 +809,13 @@ fn mardu_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 0, "RWB", false) {
         return Ok(false);
     }
-    remove_card(&mut g.player_mut(p).hand, c);
-    pay_spell(g, p, c, 0, "RWB", false)?;
     if crate::ai::guards::kills_caster(g, p, c, |h| mardu_go(h, p, arg)) {
-        return Ok(false);
+        return Ok(false); // nothing is paid and it stays in hand
     }
+    pay_spell(g, p, c, 0, "RWB", false)?;
     let mode = if arg >> 16 == 1 { Some("discard") } else { None };
-    cast_card(g, p, c, "lib", Ctx { mode, ..Ctx::default() })?;
+    g.cleared = Some(c);
+    cast_card(g, p, c, "hand", Ctx { mode, ..Ctx::default() })?;
     Ok(true)
 }
 
@@ -1936,13 +1936,17 @@ fn snoop_go(g: &mut Game, _src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if g.player(p).library.last() != Some(&top) || !can_pay_cost(g, p, top) {
         return Ok(false);
     }
-    if crate::ai::guards::kills_caster(g, p, top, |h| snoop_go(h, _src, p, arg)) {
-        return Ok(false);
+    let mut ctx = Ctx::default();
+    if !crate::impls::vivi_cards::free_choices(g, p, top, "lib", &mut ctx)?
+        || crate::ai::guards::kills_caster(g, p, top, |h| snoop_go(h, _src, p, arg))
+    {
+        return Ok(false); // nothing is paid and it stays on top
     }
     g.player_mut(p).library.pop();
     pay_cost(g, p, top)?;
     crate::glog!(g, "  {} casts {} from the top of the library (Snoop)", pname(g, p), g.db.get(top).name);
-    cast_card(g, p, top, "lib", Ctx::default())?;
+    g.cleared = Some(top);
+    cast_card(g, p, top, "lib", ctx)?;
     Ok(true)
 }
 
@@ -2301,9 +2305,9 @@ fn cast_mode(g: &mut Game, p: PlayerId, c: CardId, mode: Sym) -> Res<bool> {
     if crate::ai::guards::kills_caster(g, p, c, |h| cast_mode(h, p, c, mode)) {
         return Ok(false);
     }
-    remove_card(&mut g.player_mut(p).hand, c);
     pay_spell(g, p, c, 0, "BG", false)?;
-    cast_card(g, p, c, "lib", Ctx { mode: Some(mode), ..Ctx::default() })?;
+    g.cleared = Some(c);
+    cast_card(g, p, c, "hand", Ctx { mode: Some(mode), ..Ctx::default() })?;
     if !g.player(p).gy.contains(&c) {
         g.player_mut(p).gy.push(c);
     }
@@ -2450,9 +2454,9 @@ fn insight_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if crate::ai::guards::kills_caster(g, p, c, |h| insight_go(h, p, arg)) {
         return Ok(false);
     }
-    remove_card(&mut g.player_mut(p).hand, c);
     pay_spell(g, p, c, 2, "G", false)?;
-    cast_card(g, p, c, "lib", Ctx { host: Some(t), ..Ctx::default() })?;
+    g.cleared = Some(c);
+    cast_card(g, p, c, "hand", Ctx { host: Some(t), ..Ctx::default() })?;
     if !g.player(p).gy.contains(&c) {
         g.player_mut(p).gy.push(c);
     }
