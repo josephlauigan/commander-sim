@@ -402,11 +402,14 @@ fn ranger_silence(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
 // ------------------------------------------------------------------ spells whose effect the engine has no code for
 /// A person's instant or sorcery of these decks that the engine resolves only through the AI's protection code (the
 /// AI casts it as a response in `ai::pool`, never through `cast_card`): Slip Out the Back. True if handled here.
-pub fn resolve_spell(g: &mut Game, _p: PlayerId, c: crate::ids::CardId, ctx: &crate::state::Ctx) -> Res<bool> {
+pub fn resolve_spell(g: &mut Game, p: PlayerId, c: crate::ids::CardId, ctx: &crate::state::Ctx) -> Res<bool> {
     match &*g.db.get(c).name {
         "Slip Out the Back" => {
             // put a +1/+1 counter on target creature; it phases out (and so does anything attached to it)
-            if let Some(t) = ctx.target.filter(|&t| live(g, t)) {
+            if let Some(t) = ctx.target.filter(|&t| live(g, t))
+                && crate::engine::ward::pay_ward(g, p, t)?
+                && live(g, t)
+            {
                 crate::engine::repl::put_plus(g, t, 1);
                 let worn: Vec<PermId> = g
                     .players

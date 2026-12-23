@@ -745,6 +745,9 @@ fn token_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
         crate::glog!(g, "    {n}: no target");
         return Ok("gy");
     };
+    if !crate::engine::ward::pay_ward(g, p, t)? || !g.perm(t).on_bf {
+        return Ok("gy");
+    }
     crate::glog!(g, "    {n}: a token copy of {}", g.perm(t).name);
     // Molten Duplication's token is an artifact in addition to its other types, and it only "gains" haste; the other
     // two copy "except it has haste", which is part of the copy (CR 707.9a): a copy of the token has it too

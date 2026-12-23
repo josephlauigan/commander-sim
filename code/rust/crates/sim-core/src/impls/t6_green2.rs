@@ -190,6 +190,9 @@ pub fn mycospawn_kicked(g: &mut Game, p: PlayerId) -> Res {
         return Ok(());
     }
     let cd = g.perm(l).card();
+    if !crate::engine::ward::pay_ward(g, p, l)? {
+        return Ok(());
+    }
     crate::engine::turn::remove_land(g, q, l, Some(crate::engine::zones::Zone::Exile));
     crate::glog!(g, "    {} is exiled (Sowing Mycospawn, kicked)", cname(g, cd));
     Ok(())

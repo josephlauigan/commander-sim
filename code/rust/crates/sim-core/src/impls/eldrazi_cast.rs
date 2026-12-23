@@ -522,10 +522,6 @@ fn hunger_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         // a permanent: becomes the target of an opponent's ability, may be protected, then exiled. This is an ability, not a
         // spell, so it passes no spell (Terror of the Peaks taxes spells, and `removal_taxes` runs only for one); the wards
         // are already paid, so the removal runs with no actor
-        if q != p {
-            crate::impls::bites::becomes_target(g, t, p)?;
-            crate::impls::green_cards::becomes_target(g, t, p)?;
-        }
         if crate::impls::t6_copies::image_targeted(g, t)? && !g.perm(t).on_bf {
             continue;
         }

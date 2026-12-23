@@ -27,6 +27,14 @@ fn pname(g: &Game, p: PlayerId) -> Sym {
     g.player(p).name
 }
 
+/// `actor`'s spell or ability targets q's land `l` and destroys it: an opponent's ward is paid first (`ward::pay_ward`)
+pub fn destroy_target_land(g: &mut Game, actor: PlayerId, q: PlayerId, l: PermId) -> Res {
+    if !g.player(q).lands.contains(&l) || (actor != q && !crate::engine::ward::pay_ward(g, actor, l)?) {
+        return Ok(());
+    }
+    destroy_land(g, q, l)
+}
+
 /// fixes.destroy_land: q's land is destroyed (its card to the graveyard)
 pub fn destroy_land(g: &mut Game, q: PlayerId, l: PermId) -> Res {
     if !g.player(q).lands.contains(&l)
@@ -125,7 +133,7 @@ fn casualties(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
         }
     }
     if let Some((q, l)) = best_opp_land(g, p) {
-        destroy_land(g, q, l)?;
+        destroy_target_land(g, p, q, l)?;
     }
     Ok("gy")
 }
@@ -339,7 +347,7 @@ fn slime(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     if let Some((q, l)) = best_opp_land(g, o) {
-        destroy_land(g, q, l)?;
+        destroy_target_land(g, o, q, l)?;
     } else if let Some(t) = t {
         apply_removal(g, Some(o), t, "destroy", None)?;
     }
@@ -390,7 +398,7 @@ fn decimate(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
         }
         let l = ctx.perms[3];
         if let Some(q) = g.players.iter().find(|q| q.lands.contains(&l)).map(|q| q.id) {
-            destroy_land(g, q, l)?;
+            destroy_target_land(g, p, q, l)?;
         }
         return Ok("gy");
     }
@@ -401,9 +409,9 @@ fn decimate(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
         }
     }
     if let Some((q, l)) = best_opp_land(g, p) {
-        destroy_land(g, q, l)?;
+        destroy_target_land(g, p, q, l)?;
     } else if let Some(&(q, l)) = first_min(&lands, |(q, _)| (q != p, 0)).as_ref() {
-        destroy_land(g, q, l)?;
+        destroy_target_land(g, p, q, l)?;
     }
     Ok("gy")
 }

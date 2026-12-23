@@ -18,9 +18,35 @@ use crate::ids::{PermId, PlayerId};
 use crate::state::{DataKey, Game, Val};
 use crate::tag::Tag;
 
-/// `actor`'s spell or ability targets permanent `m`: false if a ward on it counters the spell or ability (the
-/// effect does not happen), true if there is no ward or it was paid. Targeting your own permanent never wards.
+/// `actor`'s spell or ability targets permanent `m`: the one call every targeted effect makes (a removal's is inside
+/// `removal::apply_removal`). `m` "becomes the target" (`became_target`; a Phantasmal Image is sacrificed) and its ward
+/// is paid. False if a ward on it counters the spell or ability (the effect does not happen), true if there is no ward
+/// or it was paid. Targeting your own permanent never wards. A spell or ability is one object (`Game::new_object`):
+/// code that runs one outside the stack and the trigger queue opens it with `Game::as_new_object`.
 pub fn pay_ward(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
+    became_target(g, actor, m)?;
+    ward_cost(g, actor, m)
+}
+
+/// "Whenever this becomes the target of a spell or ability an opponent controls" (Tenured Concocter, Cactarantula),
+/// once for each spell or ability
+pub fn became_target(g: &mut Game, actor: PlayerId, m: PermId) -> Res {
+    if actor == g.perm(m).owner {
+        return Ok(());
+    }
+    let object = i64::from(g.object.0);
+    if object != 0 {
+        if g.perm(m).data.get(DataKey::AimSeen) == Some(&Val::Int(object)) {
+            return Ok(());
+        }
+        g.perm_mut(m).data.set(DataKey::AimSeen, Val::Int(object));
+    }
+    crate::impls::bites::becomes_target(g, m, actor)?;
+    crate::impls::green_cards::becomes_target(g, m, actor)
+}
+
+/// `pay_ward` without "becomes the target", for the removal, which says that before anyone may protect `m`
+pub(crate) fn ward_cost(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
     // a Phantasmal Image is sacrificed whoever targets it, its own controller included
     if crate::impls::t6_copies::image_targeted(g, m)? && !g.perm(m).on_bf {
         return Ok(false);

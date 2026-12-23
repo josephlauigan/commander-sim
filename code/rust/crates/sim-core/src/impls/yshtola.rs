@@ -959,8 +959,10 @@ fn plea(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 }
 
 // ======================================================== Take Up the Shield
-fn shield_resolve(g: &mut Game, _p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+fn shield_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     if let Some(t) = ctx.target
+        && g.perm(t).on_bf
+        && crate::engine::ward::pay_ward(g, p, t)?
         && g.perm(t).on_bf
     {
         shield(g, t);

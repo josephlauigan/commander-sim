@@ -444,7 +444,7 @@ fn comet_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
             Tgt::Perm(m) if g.perm(m).on_bf && g.is_creature(m) => {
                 apply_removal(g, Some(p), m, &format!("dmg{x}"), None)?;
             }
-            Tgt::Perm(m) if g.perm(m).on_bf => {
+            Tgt::Perm(m) if g.perm(m).on_bf && crate::engine::ward::pay_ward(g, p, m)? => {
                 let l = g.perm(m).loyalty.unwrap_or(0) - x;
                 g.perm_mut(m).loyalty = Some(l.max(0));
                 if l <= 0 {

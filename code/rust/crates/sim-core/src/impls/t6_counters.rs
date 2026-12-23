@@ -380,8 +380,11 @@ pub fn tibalt_after(g: &mut Game, q: PlayerId, p: PlayerId, spell: CardId) -> Re
 
 // ================================================================== Dizzy Spell
 /// Dizzy Spell: target creature gets -3/-0 until end of turn
-fn dizzy_resolve(g: &mut Game, _p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
-    if let Some(t) = ctx.target.filter(|&t| g.perm(t).on_bf && g.is_creature(t)) {
+fn dizzy_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    if let Some(t) = ctx.target.filter(|&t| g.perm(t).on_bf && g.is_creature(t))
+        && crate::engine::ward::pay_ward(g, p, t)?
+        && g.perm(t).on_bf
+    {
         super::common::eot(g, t, -3, 0);
     }
     Ok("gy")
@@ -424,7 +427,7 @@ fn dizzy_defend(
         g.player_mut(d).gy.push(c);
         return Ok(());
     }
-    if g.perm(big).on_bf {
+    if g.perm(big).on_bf && crate::engine::ward::pay_ward(g, d, big)? && g.perm(big).on_bf {
         super::common::eot(g, big, -3, 0);
     }
     g.player_mut(d).gy.push(c);

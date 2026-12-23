@@ -1354,7 +1354,7 @@ pub fn spine_enters(g: &mut Game, src: PermId) -> Res {
     let k = choices::choose_one(g, o, "target", "Spine of Ish Sah: destroy which permanent?", &labels)?;
     let (q, t) = cands[k];
     if g.player(q).lands.contains(&t) {
-        crate::impls::fixes::destroy_land(g, q, t)?;
+        crate::impls::fixes::destroy_target_land(g, o, q, t)?;
     } else {
         crate::engine::removal::apply_removal(g, Some(o), t, "destroy", Some(cd))?;
     }

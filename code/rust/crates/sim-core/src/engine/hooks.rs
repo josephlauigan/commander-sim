@@ -479,7 +479,11 @@ pub fn fire_trigger_entering(
             // an event outside TRIGGER_EVENTS ('crew', 'monarch') runs at once, as Python's CI.fire does
             if now {
                 let prev = g.trig_ctl.take(); // it runs now: its source's current controller is its controller
-                let r = run_hook(g, src, e, &call);
+                let r = if e.is_trigger() && (!enters || trig) {
+                    g.as_new_object(|g| run_hook(g, src, e, &call)) // an ability of its own, stack or not
+                } else {
+                    run_hook(g, src, e, &call)
+                };
                 g.trig_ctl = prev;
                 r?;
                 if g.over {

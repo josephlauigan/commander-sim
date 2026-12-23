@@ -263,3 +263,81 @@ fn a_token_copy_of_a_songed_creature_is_the_creature() {
     assert_eq!(toks.len(), 1);
     assert!(g.is_creature(toks[0]) && &*g.perm(toks[0]).name == ANGEL);
 }
+
+// ================================================================== D7: every targeted effect is one call, `pay_ward`
+/// a person at P0 uses the ability of `name` that the rules name, with no mana left for the target's ward
+fn use_ability(g: &mut Game, name: &str, rules: &'static [(&'static str, &'static str)]) -> Arc<ScriptHuman> {
+    let m = perm(g, P0, name);
+    g.perm_mut(m).sick = false;
+    if name.starts_with("Wrenn") || name.starts_with("Vraska") {
+        g.perm_mut(m).loyalty = Some(6);
+    }
+    let h = person_with(g, P0, rules);
+    let i = g.player(P0).perms.iter().position(|&x| x == m).unwrap();
+    sim_core::human::human::apply(g, P0, &serde_json::json!({"do": "use", "perm": i})).unwrap();
+    stack::settle_stack(g).unwrap();
+    h
+}
+
+/// damage that does not kill, from a person's ability
+#[test]
+fn a_persons_damage_that_does_not_kill_pays_ward() {
+    let mut g = game();
+    let t = perm(&mut g, P1, WARDED);
+    let h = use_ability(&mut g, "Wrenn and Six", &[("Wrenn and Six -1", WARDED), ("Wrenn and Six", "-1")]);
+    assert!(h.asked().iter().any(|r| r.prompt.contains("Wrenn and Six -1")), "{:?}", asked(&h));
+    assert_eq!(sim_core::human::combos::marked(&g, t), 0, "no mana for ward {{2}}: {:?}", asked(&h));
+}
+
+#[test]
+fn a_persons_vraska_pays_ward() {
+    let mut g = game();
+    let t = perm(&mut g, P1, WARDED);
+    let h = use_ability(&mut g, "Vraska, Betrayal's Sting", &[("which creature becomes", WARDED), ("Vraska", "-2")]);
+    assert!(h.asked().iter().any(|r| r.prompt.contains("which creature becomes")), "{:?}", asked(&h));
+    assert!(g.perm(t).on_bf && g.player(P1).treasures == 0, "no mana for ward {{2}}");
+}
+
+#[test]
+fn the_ais_vraska_pays_ward() {
+    let mut g = game();
+    let t = perm(&mut g, P1, WARDED);
+    let v = perm(&mut g, P0, "Vraska, Betrayal's Sting");
+    g.perm_mut(v).loyalty = Some(6);
+    let c = g.perm(v).cd.unwrap();
+    let f = g.registry.get(c).and_then(|i| i.options).unwrap();
+    let o = f(&mut g, v, P0, Some(false)).unwrap();
+    let x = o.iter().find(|x| x.label.contains("-2")).unwrap_or_else(|| panic!("{}", o.len()));
+    sim_core::ai::act::perform(&mut g, P0, x.act.as_ref().unwrap()).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(g.perm(t).on_bf && g.player(P1).treasures == 0, "no mana for ward {{2}}");
+}
+
+#[test]
+fn a_persons_fate_counter_pays_ward() {
+    let mut g = game();
+    let t = perm(&mut g, P1, WARDED);
+    g.player_mut(P0).mana.add(Kind::W, 4);
+    let h = use_ability(&mut g, "Oblivion Stone", &[("fate counter on which", WARDED), ("Oblivion Stone", "fate")]);
+    assert!(h.asked().iter().any(|r| r.prompt.contains("fate counter on which")), "{:?}", asked(&h));
+    assert_eq!(g.perm(t).data.int(DataKey::Fate), 0, "no mana for ward {{2}}");
+}
+
+/// "becomes the target" for an effect that is no removal: Cactarantula's draw, once
+#[test]
+fn a_spell_that_is_no_removal_still_makes_its_target_the_target() {
+    let mut g = game();
+    let t = perm(&mut g, P1, "Cactarantula");
+    let before = g.player(P1).hand.len();
+    cast_at(&mut g, P0, "Dizzy Spell", t);
+    assert_eq!(g.player(P1).hand.len(), before + 1);
+}
+
+#[test]
+fn a_persons_dismissal_pays_ward() {
+    let mut g = game();
+    let t = perm(&mut g, P1, WARDED);
+    person_with(&mut g, P0, &[]);
+    cast_at(&mut g, P0, "Galadriel's Dismissal", t);
+    assert!(!g.perm(t).phased, "no mana for ward {{2}}");
+}

@@ -339,10 +339,7 @@ fn ulamog_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     let q = g.perm(t).owner;
     crate::glog!(g, "    {}: destroy {} ({})", ULAMOG_GYRE, g.perm(t).name, g.player(q).name);
     if is_land_perm(g, t) {
-        if q != p && !ward::pay_ward(g, p, t)? {
-            return Ok(());
-        }
-        crate::impls::fixes::destroy_land(g, q, t)?;
+        crate::impls::fixes::destroy_target_land(g, p, q, t)?;
     } else if q != p {
         crate::engine::removal::apply_removal(g, Some(p), t, "destroy", Some(c))?;
     } else {

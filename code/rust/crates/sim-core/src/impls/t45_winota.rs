@@ -655,7 +655,7 @@ fn eruption_target(g: &Game, p: PlayerId) -> Option<(PlayerId, PermId)> {
 /// tapped, then shuffle. Creatures without flying can't block this turn.
 fn eruption_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     if let Some((q, l)) = eruption_target(g, p) {
-        crate::impls::fixes::destroy_land(g, q, l)?;
+        crate::impls::fixes::destroy_target_land(g, p, q, l)?;
         land_ramp(g, q, 1, true)?;
     }
     g.ground_noblock = Some(g.turn_stamp());

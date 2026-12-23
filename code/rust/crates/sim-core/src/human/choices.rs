@@ -637,6 +637,10 @@ pub fn apply_damage_by(g: &mut Game, p: PlayerId, t: Target, n: i32, source: &st
         }
         Target::Perm(m) => m,
     };
+    // the damage's target: its ward first, whether or not the damage kills
+    if g.perm(m).on_bf && (!crate::engine::ward::pay_ward(g, p, m)? || !g.perm(m).on_bf) {
+        return Ok(0);
+    }
     let name = g.perm(m).name;
     let creature = g.is_creature(m);
     let mut dealt = 0;

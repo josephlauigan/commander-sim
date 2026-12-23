@@ -892,7 +892,7 @@ fn smash_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
         }
         if g.is_creature(m) {
             apply_removal(g, Some(p), m, &format!("dmg{need}"), None)?;
-        } else {
+        } else if crate::engine::ward::pay_ward(g, p, m)? {
             let l = g.perm(m).loyalty.unwrap_or(0) - need;
             g.perm_mut(m).loyalty = Some(l.max(0));
             if l <= 0 {
@@ -912,7 +912,11 @@ fn smash_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
 /// defender against an attacker worth at least 5 (phasing it out of the attack)
 fn gates_phase(g: &mut Game, p: PlayerId, l: PermId) -> Res<Option<PermId>> {
     let Some(t) = super::common::best_opp_creature(g, p, |m| pval(g, m) >= 3.0) else { return Ok(None) };
-    if ability_window_card(g, p, g.perm(l).card(), "target creature phases out", None, Some(t))? && g.perm(t).on_bf {
+    if ability_window_card(g, p, g.perm(l).card(), "target creature phases out", None, Some(t))?
+        && g.perm(t).on_bf
+        && crate::engine::ward::pay_ward(g, p, t)?
+        && g.perm(t).on_bf
+    {
         g.perm_mut(t).phased = true;
         if !g.control_links.is_empty() {
             crate::engine::control::end_links(g);
@@ -998,7 +1002,11 @@ fn gates_defend(
     for _ in 0..crate::engine::hooks::enters_trigger_times(g, d, Some(l), Some(l)) {
         let remaining: Vec<_> = mine.iter().copied().filter(|&a| !g.perm(a).phased && g.perm(a).on_bf).collect();
         let Some(big) = max_by(&remaining, |a| pval(g, a)).filter(|&a| pval(g, a) >= 5.0) else { break };
-        if ability_window_card(g, d, c, "target creature phases out", None, Some(big))? && g.perm(big).on_bf {
+        if ability_window_card(g, d, c, "target creature phases out", None, Some(big))?
+            && g.perm(big).on_bf
+            && crate::engine::ward::pay_ward(g, d, big)?
+            && g.perm(big).on_bf
+        {
             g.perm_mut(big).phased = true;
             if !g.control_links.is_empty() {
                 crate::engine::control::end_links(g);

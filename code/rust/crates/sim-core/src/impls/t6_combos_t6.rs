@@ -1035,7 +1035,10 @@ fn gates_loop(g: &mut Game, p: PlayerId) -> Res<bool> {
     let victims: Vec<PermId> =
         g.opps(p).flat_map(|q| g.player(q).perms.clone()).filter(|&m| live(g, m) && g.is_creature(m)).collect();
     for m in victims {
-        g.perm_mut(m).phased = true;
+        // each is the target of an entry trigger of its own
+        if g.as_new_object(|g| crate::engine::ward::pay_ward(g, p, m))? && g.perm(m).on_bf {
+            g.perm_mut(m).phased = true;
+        }
     }
     if !g.control_links.is_empty() {
         crate::engine::control::end_links(g);

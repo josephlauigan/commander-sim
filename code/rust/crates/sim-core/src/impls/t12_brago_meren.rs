@@ -314,6 +314,8 @@ fn relic_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     die(g, src, "sac")?;
     if ability_window(g, p, Some(src), "put a stun counter on a tapped creature", None, t)?
         && let Some(t) = t.filter(|&t| live(g, t) && g.perm(t).tapped)
+        && crate::engine::ward::pay_ward(g, p, t)?
+        && live(g, t)
     {
         let n = g.perm(t).data.int(DataKey::Stun);
         g.perm_mut(t).data.set(DataKey::Stun, Val::Int(n + 1));

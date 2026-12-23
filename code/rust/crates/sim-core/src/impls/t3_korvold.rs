@@ -932,7 +932,10 @@ const REBIRTH: &str = "Malakir Rebirth // Malakir Mire";
 /// battlefield tapped under its owner's control" (`ret_dies_tapped`, run by `sheoldred::returns_when_dies`).
 fn rebirth_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     lose_life(g, p, 2, Some(p), "other", None)?;
-    if let Some(t) = ctx.target.filter(|&t| g.perm(t).on_bf && g.is_creature(t)) {
+    if let Some(t) = ctx.target.filter(|&t| g.perm(t).on_bf && g.is_creature(t))
+        && crate::engine::ward::pay_ward(g, p, t)?
+        && g.perm(t).on_bf
+    {
         super::sheoldred::grant_eot(g, t, "ret_dies_tapped");
         crate::glog!(g, "    Malakir Rebirth on {}", g.perm(t).name);
     }

@@ -114,10 +114,12 @@ fn smaug_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
         Some(Tgt::Perm(m)) => {
             crate::glog!(g, "    Smaug deals {x} damage to {}", g.perm(m).name);
             if g.perm(m).loyalty.is_some() && !g.is_creature(m) {
-                let l = g.perm(m).loyalty.unwrap_or(0) - x;
-                g.perm_mut(m).loyalty = Some(l);
-                if l <= 0 {
-                    apply_removal(g, Some(p), m, &format!("dmg{x}"), None)?;
+                if crate::engine::ward::pay_ward(g, p, m)? {
+                    let l = g.perm(m).loyalty.unwrap_or(0) - x;
+                    g.perm_mut(m).loyalty = Some(l);
+                    if l <= 0 {
+                        apply_removal(g, Some(p), m, &format!("dmg{x}"), None)?;
+                    }
                 }
             } else {
                 // exactly X, counted as the trigger resolves: the target was chosen as it went on the stack, so X is

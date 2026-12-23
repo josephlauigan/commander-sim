@@ -658,8 +658,11 @@ fn regrets_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym>
 /// **Presumed Dead**: until end of turn the target creature gets +2/+0 and "when this creature dies, return it to the
 /// battlefield under its owner's control and suspect it" (`ret_dies_suspect`, run by `sheoldred::returns_when_dies`
 /// from `zones::die_rest`). The target comes in `ctx.target`.
-fn presumed_resolve(g: &mut Game, _p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
-    if let Some(t) = ctx.target.filter(|&t| live(g, t) && g.is_creature(t)) {
+fn presumed_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    if let Some(t) = ctx.target.filter(|&t| live(g, t) && g.is_creature(t))
+        && crate::engine::ward::pay_ward(g, p, t)?
+        && live(g, t)
+    {
         g.perm_mut(t).eot_pt.0 += 2;
         super::sheoldred::grant_eot(g, t, "ret_dies_suspect");
         crate::glog!(g, "    Presumed Dead on {}", g.perm(t).name);

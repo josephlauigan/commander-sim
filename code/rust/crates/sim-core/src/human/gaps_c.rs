@@ -152,7 +152,7 @@ fn angelic_page(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
                 t = x;
             }
         }
-        if alive(g, t) {
+        if alive(g, t) && crate::engine::ward::pay_ward(g, p, t)? && alive(g, t) {
             let y = g.perm_mut(t);
             y.eot_pt = (y.eot_pt.0 + 1, y.eot_pt.1 + 1);
         }

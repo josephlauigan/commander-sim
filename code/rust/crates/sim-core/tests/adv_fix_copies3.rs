@@ -260,7 +260,6 @@ fn a_second_spell_is_asked_for_ward_again() {
 
 /// the AI's Heat Shimmer targets the opponent's warded creature
 #[test]
-#[ignore = "adv: token-copy spells skip ward, open"]
 fn a_token_copy_spell_pays_ward() {
     for human in [false, true] {
         let mut g = game();
@@ -273,7 +272,6 @@ fn a_token_copy_spell_pays_ward() {
 }
 
 #[test]
-#[ignore = "adv: Kaito's and Tamiyo's taps skip ward, open"]
 fn a_loyalty_ability_that_taps_pays_ward() {
     for walker in ["Kaito, Bane of Nightmares", "Tamiyo, Field Researcher"] {
         let mut g = game();
@@ -288,7 +286,6 @@ fn a_loyalty_ability_that_taps_pays_ward() {
 }
 
 #[test]
-#[ignore = "adv: Kaito's and Tamiyo's taps don't target, open"]
 fn a_loyalty_ability_that_taps_sacrifices_a_phantasmal_image() {
     for walker in ["Kaito, Bane of Nightmares", "Tamiyo, Field Researcher"] {
         let mut g = game();
@@ -303,7 +300,6 @@ fn a_loyalty_ability_that_taps_sacrifices_a_phantasmal_image() {
 }
 
 #[test]
-#[ignore = "adv: Vilis's ability skips ward, open"]
 fn vilis_pays_ward() {
     let mut g = game();
     let t = perm(&mut g, P1, WARDED);
@@ -315,7 +311,6 @@ fn vilis_pays_ward() {
 }
 
 #[test]
-#[ignore = "adv: Dizzy Spell skips ward, open"]
 fn dizzy_spell_pays_ward() {
     let mut g = game();
     let t = perm(&mut g, P1, WARDED);
@@ -833,7 +828,6 @@ fn a_disruptor_flute_stops_the_land_it_names() {
 
 // ================================================================== more targeting
 #[test]
-#[ignore = "adv: Azorius Guildmage's tap skips ward, open"]
 fn a_person_with_a_guildmage_is_asked_for_ward() {
     let mut g = game();
     let t = perm(&mut g, P1, WARDED);
@@ -858,7 +852,6 @@ fn barals_expertise_pays_ward() {
 }
 
 #[test]
-#[ignore = "adv: Baral's Expertise does not target, open"]
 fn barals_expertise_sacrifices_the_image() {
     let mut g = game();
     let m = image_of(&mut g, P1, TITAN);

@@ -525,7 +525,8 @@ fn razia_redirect(g: &mut Game, owner_p: PlayerId, m: PermId, kind: Sym) -> Res<
     };
     g.perm_mut(r).tapped = true;
     crate::glog!(g, "    Razia redirects {n} damage from {} to {}", g.perm(m).name, g.perm(v).name);
-    apply_removal(g, Some(owner_p), v, &format!("dmg{n}"), None)?;
+    // Razia's ability is its own, inside the spell whose damage it moves
+    g.as_new_object(|g| apply_removal(g, Some(owner_p), v, &format!("dmg{n}"), None))?;
     Ok(true)
 }
 

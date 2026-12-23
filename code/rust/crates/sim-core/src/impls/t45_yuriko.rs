@@ -219,6 +219,9 @@ fn kaito_minus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 /// -2: tap target creature, two stun counters on it
 fn kaito_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     let Some(t) = stun_target(g, p) else { return Ok(()) };
+    if !crate::engine::ward::pay_ward(g, p, t)? || !g.perm(t).on_bf {
+        return Ok(());
+    }
     let n = g.perm(t).data.int(DataKey::Stun);
     let x = g.perm_mut(t);
     x.tapped = true;

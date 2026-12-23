@@ -214,8 +214,7 @@ fn remove_one(
         return Ok(());
     }
     if let Some(a) = actor.filter(|&a| a != owner && targets) {
-        crate::impls::bites::becomes_target(g, m, a)?; // Tenured Concocter: "becomes the target of ... an opponent controls"
-        crate::impls::green_cards::becomes_target(g, m, a)?; // Cactarantula
+        crate::engine::ward::became_target(g, a, m)?; // Tenured Concocter, Cactarantula
     }
     let aimed = targets && !matches!(kind, "edict" | "wipe");
     if aimed && crate::impls::t6_copies::image_targeted(g, m)? && !g.perm(m).on_bf {
@@ -226,7 +225,7 @@ fn remove_one(
             && let Some(n) = dmg_amount(kind, "dmg")
             && !repl::no_damage(g, m)
             && !repl::tajic_prevents(g, m)
-            && (!targets || actor.is_none_or(|a| a == owner) || crate::engine::ward::pay_ward(g, actor.unwrap(), m)?)
+            && (!targets || actor.is_none_or(|a| a == owner) || crate::engine::ward::ward_cost(g, actor.unwrap(), m)?)
         {
             crate::impls::smaug::impenetrable_damaged(g, m, n)?;
         }
@@ -262,7 +261,7 @@ pub fn apply_removal_rest_for(
     }
     // ward: any spell or ability an opponent controls that targets m (`ward::pay_ward`)
     if let Some(a) = actor.filter(|&a| a != owner && targets)
-        && !crate::engine::ward::pay_ward(g, a, m)?
+        && !crate::engine::ward::ward_cost(g, a, m)?
     {
         return Ok(());
     }

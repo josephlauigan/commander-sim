@@ -1386,9 +1386,12 @@ fn tamiyo_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
 
 fn tamiyo_tap(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     let mut cs = opp_creatures(g, p);
+    cs.retain(|&m| !crate::engine::values::untargetable(g, m));
     sort_desc(&mut cs, |m| pval(g, m));
     for m in cs.into_iter().take(2) {
-        g.perm_mut(m).tapped = true;
+        if crate::engine::ward::pay_ward(g, p, m)? && g.perm(m).on_bf {
+            g.perm_mut(m).tapped = true;
+        }
     }
     Ok(())
 }

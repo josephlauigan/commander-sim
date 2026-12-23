@@ -676,7 +676,7 @@ pub fn defend_hooks(
     if !crate::ai::is_main(hand_key(g, d)) {
         if !g.hooks.is_empty() {
             for (src, imp) in hooks::hooked(g, Event::Defend) {
-                (imp.defend.unwrap())(g, src, d, p, atk, assign)?;
+                g.as_new_object(|g| (imp.defend.unwrap())(g, src, d, p, atk, assign))?;
                 if g.over {
                     return Ok(());
                 }
@@ -684,7 +684,7 @@ pub fn defend_hooks(
         }
         for c in g.player(d).hand.clone() {
             if let Some(f) = imp_of(g, c).and_then(|i| i.hand_defend) {
-                f(g, c, d, p, atk, assign)?;
+                g.as_new_object(|g| f(g, c, d, p, atk, assign))?; // a spell or ability of its own, to any ward
             }
         }
         for l in g.player(d).lands.clone() {
@@ -692,7 +692,7 @@ pub fn defend_hooks(
                 continue; // Blood Moon: no abilities
             }
             if let Some(f) = imp_of(g, g.perm(l).card()).and_then(|i| i.land_defend) {
-                f(g, l, d, p, atk, assign)?;
+                g.as_new_object(|g| f(g, l, d, p, atk, assign))?;
             }
         }
     }
@@ -778,7 +778,7 @@ pub fn ring_attack(g: &mut Game, p: PlayerId, atk: &[PermId]) -> Res {
 pub fn hand_attack(g: &mut Game, p: PlayerId, atk: &[PermId], d: PlayerId) -> Res {
     for c in g.player(p).hand.clone() {
         if let Some(f) = imp_of(g, c).and_then(|i| i.hand_attack) {
-            f(g, c, p, atk, d)?;
+            g.as_new_object(|g| f(g, c, p, atk, d))?;
         }
     }
     Ok(())

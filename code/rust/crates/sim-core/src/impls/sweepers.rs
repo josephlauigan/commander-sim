@@ -362,10 +362,12 @@ fn titan_damage(g: &mut Game, p: PlayerId, src: PermId) -> Res {
             })
             .max_by_key(|&m| g.perm(m).loyalty.unwrap_or(0));
         if let Some(w) = walker {
-            let l = g.perm(w).loyalty.unwrap_or(0) - left;
-            g.perm_mut(w).loyalty = Some(l);
-            if l <= 0 {
-                apply_removal(g, Some(p), w, "dmg6", None)?;
+            if crate::engine::ward::pay_ward(g, p, w)? && g.perm(w).on_bf {
+                let l = g.perm(w).loyalty.unwrap_or(0) - left;
+                g.perm_mut(w).loyalty = Some(l);
+                if l <= 0 {
+                    apply_removal(g, Some(p), w, "dmg6", None)?;
+                }
             }
         } else if let Some(q) = opps.iter().copied().min_by_key(|&q| g.player(q).life) {
             lose_life(g, q, left, Some(p), "burn", None)?;

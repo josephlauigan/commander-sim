@@ -23,7 +23,7 @@ use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{epow, has_type, pval};
-use crate::engine::zones::{Tokens, bounce, discard_cards, draw, exile_perm, make_tokens, mill, min_by};
+use crate::engine::zones::{Tokens, discard_cards, draw, exile_perm, make_tokens, mill, min_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -587,7 +587,7 @@ fn baral_pick(g: &Game, p: PlayerId, except: CardId) -> Option<CardId> {
 fn baral_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     for m in baral_targets(g, p, c) {
         if g.perm(m).on_bf && pval(g, m) >= 2.0 {
-            bounce(g, m)?;
+            apply_removal(g, Some(p), m, "bounce", Some(c))?;
         }
     }
     if let Some(x) = baral_pick(g, p, c)

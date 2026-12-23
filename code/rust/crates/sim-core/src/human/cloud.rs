@@ -377,7 +377,7 @@ fn plaza(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
                 t = x;
             }
         }
-        if live(g, t) {
+        if live(g, t) && crate::engine::ward::pay_ward(g, p, t)? && live(g, t) {
             crate::impls::partials::eot_kw(g, t, intern("hexproof"));
             crate::impls::partials::eot_kw(g, t, intern("indestructible"));
             crate::glog!(g, "    {} gains hexproof and indestructible until end of turn", g.perm(t).name);
@@ -394,7 +394,7 @@ pub fn resolve_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: &crate::state::C
     match &*g.db.get(c).name {
         "Akroma's Will" => will(g, p, ctx),
         "Winds of Abandon" => winds(g, p, c, ctx)?,
-        "Galadriel's Dismissal" => dismissal(g, p, ctx),
+        "Galadriel's Dismissal" => dismissal(g, p, ctx)?,
         _ => return Ok(false),
     }
     Ok(true)
@@ -472,19 +472,23 @@ fn phase_out(g: &mut Game, m: PermId) {
 }
 
 /// Galadriel's Dismissal: target creature phases out; kicked, each creature target player controls phases out instead
-fn dismissal(g: &mut Game, _p: PlayerId, ctx: &crate::state::Ctx) {
+fn dismissal(g: &mut Game, p: PlayerId, ctx: &crate::state::Ctx) -> Res {
     if ctx.mode.is_some_and(|m| m == "kicked") {
-        let Some(q) = ctx.face else { return };
+        let Some(q) = ctx.face else { return Ok(()) };
         for m in g.player(q).perms.clone() {
             if live(g, m) && g.is_creature(m) {
                 phase_out(g, m);
             }
         }
         crate::glog!(g, "    each creature {} controls phases out", g.player(q).name);
-    } else if let Some(t) = ctx.target.filter(|&t| live(g, t)) {
+    } else if let Some(t) = ctx.target.filter(|&t| live(g, t))
+        && crate::engine::ward::pay_ward(g, p, t)?
+        && live(g, t)
+    {
         phase_out(g, t);
         crate::glog!(g, "    {} phases out", g.perm(t).name);
     }
+    Ok(())
 }
 
 // ------------------------------------------------------------------ enter triggers the person answers

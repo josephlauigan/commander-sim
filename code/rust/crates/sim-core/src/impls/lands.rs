@@ -145,23 +145,6 @@ pub fn sac_land(g: &mut Game, p: PlayerId, l: PermId) -> Res {
     Ok(())
 }
 
-/// fixes.destroy_land (a copy: fixes.rs is ported separately; the same few lines)
-fn destroy_land(g: &mut Game, q: PlayerId, l: PermId) -> Res {
-    if !has_land(g, q, l)
-        || crate::dsl::lands_have_kw(g, q, "indestructible")
-        || crate::engine::values::indestructible(g, l)
-    {
-        return Ok(()); // (Avacyn, Angel of Hope: q's lands are indestructible; Darksteel Citadel)
-    }
-    let cd = g.perm(l).real_card();
-    let went = crate::engine::turn::remove_land(g, q, l, Some(crate::engine::zones::Zone::Gy));
-    crate::glog!(g, "    {} ({}) is destroyed", name_of(g, cd), g.player(q).name);
-    if went && !g.hooks.is_empty() {
-        crate::engine::hooks::fire_trigger_for_land(g, l, Event::LandGy, Call::Cards { p: q, cards: vec![cd] })?;
-    }
-    Ok(())
-}
-
 /// common.best_opp_nonland (a copy: common.rs is ported separately): the most valuable opposing permanent passing
 /// `pred`
 fn best_opp_nonland(g: &Game, p: PlayerId, pred: impl Fn(PermId) -> bool) -> Option<PermId> {
@@ -536,7 +519,7 @@ pub(crate) fn ld_land_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         if !has_land(g, q, t) {
             return Ok(());
         }
-        destroy_land(g, q, t)?;
+        crate::impls::fixes::destroy_target_land(g, p, q, t)?;
         if ghost {
             land_ramp(g, q, 1, true)?;
         }

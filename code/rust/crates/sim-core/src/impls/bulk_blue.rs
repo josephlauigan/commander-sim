@@ -392,7 +392,11 @@ fn token_copy(g: &mut Game, p: PlayerId, m: PermId) -> Res {
 fn relm_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let named = ctx.target.filter(|&t| copy_value(g, p, t) > 0.0);
     match named.map(|t| (t, 1.0)).or_else(|| best_copy(g, p, false)) {
-        Some((t, v)) if v >= land_copy_value(g, p) || named.is_some() => token_copy(g, p, t)?,
+        Some((t, v)) if v >= land_copy_value(g, p) || named.is_some() => {
+            if crate::engine::ward::pay_ward(g, p, t)? && g.perm(t).on_bf {
+                token_copy(g, p, t)?;
+            }
+        }
         _ => {
             let ls: Vec<_> = g.player(p).lands.clone();
             if let Some(&l) = ls.last() {
@@ -623,7 +627,7 @@ fn icy_defend(
         g.player_mut(d).gy.push(c);
         return Ok(());
     }
-    if g.perm(big).on_bf {
+    if g.perm(big).on_bf && crate::engine::ward::pay_ward(g, d, big)? && g.perm(big).on_bf {
         eot(g, big, -5, 0);
     }
     g.player_mut(d).gy.push(c);

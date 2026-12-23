@@ -571,7 +571,11 @@ fn vraska_minus2(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
     let cd = g.perm(src).cd.unwrap();
     pw_use(g, src, -2)?;
     crate::glog!(g, "  {} uses Vraska -2: {} becomes a Treasure", g.player(p).name, g.perm(t).name);
-    if card_ability_window(g, p, cd, "-2", None, Some(t))? && g.perm(t).on_bf {
+    if card_ability_window(g, p, cd, "-2", None, Some(t))?
+        && g.perm(t).on_bf
+        && crate::engine::ward::pay_ward(g, p, t)?
+        && g.perm(t).on_bf
+    {
         // the card itself goes nowhere (Python: leave without to_zone_card)
         let q = g.perm(t).owner;
         leave(g, t)?;
@@ -1960,7 +1964,7 @@ fn strip_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let xn = g.db.get(g.perm(x).card()).name.to_string();
     crate::glog!(g, "  {} sacrifices Strip Mine: destroy {xn} ({})", g.player(p).name, g.player(q).name);
     if ability_window_card(g, p, cd, &format!("destroy {xn}"), None, None)? && g.player(q).lands.contains(&x) {
-        crate::impls::fixes::destroy_land(g, q, x)?;
+        crate::impls::fixes::destroy_target_land(g, p, q, x)?;
     }
     Ok(true)
 }

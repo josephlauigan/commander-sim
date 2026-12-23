@@ -136,6 +136,8 @@ pub enum DataKey {
     ImageSeen,
     /// the last spell or ability whose ward was asked for: the number if it was paid, its negative if it countered
     WardSeen,
+    /// the last spell or ability it became the target of (`ward::became_target`)
+    AimSeen,
     GarlandHit,
     Held,
     Hidden,

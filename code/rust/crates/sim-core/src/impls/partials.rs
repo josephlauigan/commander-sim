@@ -1748,7 +1748,7 @@ fn chain_ai(g: &mut Game, c: PlayerId, recast: Option<u32>) -> Res<Option<Player
     crate::glog!(g, "    {} copies Chain of Vapor, targeting {}", pname(g, c), g.perm(back).name);
     super::t3_korvold::sac_given_land(g, c, l)?;
     let r = controller_of(g, back);
-    apply_removal(g, Some(c), back, "bounce", None)?;
+    g.as_new_object(|g| apply_removal(g, Some(c), back, "bounce", None))?; // the copy is a spell of its own
     Ok(Some(r))
 }
 
@@ -1794,7 +1794,7 @@ fn chain_person(g: &mut Game, q: PlayerId) -> Res<Option<PlayerId>> {
     };
     crate::glog!(g, "    {} copies Chain of Vapor, targeting {}", pname(g, q), g.perm(back).name);
     let r = controller_of(g, back);
-    apply_removal(g, Some(q), back, "bounce", None)?;
+    g.as_new_object(|g| apply_removal(g, Some(q), back, "bounce", None))?; // the copy is a spell of its own
     Ok(Some(r))
 }
 

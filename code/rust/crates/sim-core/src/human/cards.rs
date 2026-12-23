@@ -252,7 +252,8 @@ pub fn damage_by(g: &mut Game, p: PlayerId, x: Target, n: i32, source: &str, kin
         }
         Target::Perm(m) => m,
     };
-    if !g.perm(m).on_bf {
+    // the damage's target: its ward first, whether or not the damage kills
+    if !g.perm(m).on_bf || !crate::engine::ward::pay_ward(g, p, m)? || !g.perm(m).on_bf {
         return Ok(0);
     }
     let name = g.perm(m).name;
@@ -546,7 +547,11 @@ fn vraska_minus2(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
         return Ok(Ready::Cancel);
     };
     go(move |g| {
-        if g.perm(t).on_bf && g.player(g.perm(t).owner).perms.contains(&t) {
+        if g.perm(t).on_bf
+            && g.player(g.perm(t).owner).perms.contains(&t)
+            && crate::engine::ward::pay_ward(g, p, t)?
+            && g.perm(t).on_bf
+        {
             let q = g.perm(t).owner;
             let name = g.perm(t).name;
             crate::engine::zones::leave(g, t)?;
@@ -1224,7 +1229,7 @@ fn strip(_g: &Game) -> Vec<LandAbility> {
                 }
             }
             if g.player(q).lands.contains(&x) {
-                crate::impls::fixes::destroy_land(g, q, x)?;
+                crate::impls::fixes::destroy_target_land(g, p, q, x)?;
             }
             Ok(())
         })?;
@@ -2011,7 +2016,9 @@ fn guildmage_tap(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
                 t = x;
             }
         }
-        g.perm_mut(t).tapped = true;
+        if g.perm(t).on_bf && crate::engine::ward::pay_ward(g, p, t)? && g.perm(t).on_bf {
+            g.perm_mut(t).tapped = true;
+        }
         Ok(())
     })?;
     Ok(None)
@@ -2730,7 +2737,10 @@ fn tapper(gn: u32, pips: &'static str, tough: i32, label: &'static str) -> Vec<P
                         t = y;
                     }
                 }
-                if g.player(g.perm(t).owner).perms.contains(&t) {
+                if g.player(g.perm(t).owner).perms.contains(&t)
+                    && crate::engine::ward::pay_ward(g, p, t)?
+                    && g.perm(t).on_bf
+                {
                     g.perm_mut(t).tapped = true;
                 }
                 Ok(())

@@ -612,7 +612,10 @@ fn grenzo_damage(g: &mut Game, src: Src, p: PlayerId, _a: PermId, d: PlayerId, _
             crate::impls::yshtola::take_card(g, o, c, d, "Grenzo");
             g.player_mut(o).impulse.push(c);
         }
-    } else if let Some(t) = best.filter(|&t| on_bf(g, t)) {
+    } else if let Some(t) = best.filter(|&t| on_bf(g, t))
+        && crate::engine::ward::pay_ward(g, o, t)?
+        && on_bf(g, t)
+    {
         crate::engine::control::goad(g, o, t, crate::engine::control::GoadFor::NextTurn);
         crate::glog!(g, "    {} is goaded by {}", g.perm(t).name, g.player(o).name);
     }

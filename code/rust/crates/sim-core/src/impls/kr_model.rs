@@ -175,7 +175,7 @@ fn wasteland_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         if !g.player(q).lands.contains(&x) || g.db.get(g.perm(x).card()).basic {
             return Ok(()); // the target is gone or is not a nonbasic land: the ability does nothing
         }
-        crate::impls::fixes::destroy_land(g, q, x)
+        crate::impls::fixes::destroy_target_land(g, p, q, x)
     })?;
     Ok(true)
 }

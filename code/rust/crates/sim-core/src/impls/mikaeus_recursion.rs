@@ -257,8 +257,11 @@ fn nightmare_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// Oracle: until end of turn, target creature gains "When this creature dies, return it to the battlefield tapped under
 /// its owner's control with a +1/+1 counter on it." Grants `FEIGN_KW` on the target if it is still a creature on the
 /// battlefield (it fizzles otherwise).
-fn feign_resolve(g: &mut Game, _p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
-    if let Some(t) = ctx.target.filter(|&t| live(g, t) && g.is_creature(t)) {
+fn feign_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    if let Some(t) = ctx.target.filter(|&t| live(g, t) && g.is_creature(t))
+        && crate::engine::ward::pay_ward(g, p, t)?
+        && live(g, t)
+    {
         let have = g.perm(t).eot_kw.clone();
         let key = FEIGN_KWS.iter().copied().find(|k| !have.contains(k)).unwrap_or(FEIGN_KW);
         super::sheoldred::grant_eot(g, t, key);

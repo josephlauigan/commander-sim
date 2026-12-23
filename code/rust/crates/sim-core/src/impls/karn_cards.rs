@@ -299,7 +299,7 @@ pub(crate) fn stone_mark(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Re
                 t = x;
             }
         }
-        if live(g, t) {
+        if live(g, t) && crate::engine::ward::pay_ward(g, p, t)? && live(g, t) {
             let n = fate(g, t) + 1;
             g.perm_mut(t).data.set(DataKey::Fate, Val::Int(n));
             crate::glog!(g, "    a fate counter on {} (Oblivion Stone)", name_of(g, t));
