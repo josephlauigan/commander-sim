@@ -482,6 +482,12 @@ pub struct Rule {
     pub negative: &'static str,
     pub id: &'static str,
 }
+const NAME_TUTOR: &str = r"reveal cards from the top of your library until you reveal a card with (?:that|the chosen) name";
+// The owner of a permanent puts it into its library: a tuck.
+const TUCK: &str = concat!(
+    r"\bowner (?:of [^.]*? )?(?:puts|shuffles) it (?:on (?:their choice of )?the (?:top|bottom)(?: or bottom)? of|into) their library|",
+    r"\bshuffle (?:~|this [a-z]+) and target creature[^.]*into their owners.? libraries"
+);
 pub const RULES: &[Rule] = &[
     Rule {
         role: "finisher",
@@ -517,6 +523,8 @@ pub const RULES: &[Rule] = &[
         id: "fixing",
     },
     Rule { role: "tutor", pattern: r"search your library|\btransmute\b", negative: r"", id: "library-search" },
+    // Naming a card and revealing your library down to it finds that card (Demonic Consultation, Spoils of the Vault).
+    Rule { role: "tutor", pattern: NAME_TUTOR, negative: r"", id: "name-tutor" },
     Rule {
         role: "counter",
         pattern: concat!(
@@ -560,6 +568,33 @@ pub const RULES: &[Rule] = &[
         ),
         negative: r"until end of turn.*gain control|gain control.*until end of turn",
         id: "single-removal",
+    },
+    // A fight is removal when the fighter takes on a creature that is not yours (the accept check reads the object).
+    Rule {
+        role: "removal",
+        pattern: r"\bfights? (?:up to one )?(?:another |other )?target\b|\bfights the creature you don't control|\bthose creatures fight each other\b",
+        negative: r"",
+        id: "fight",
+    },
+    // A tuck removes a target permanent from the battlefield (JD, 2026-12-19: tucks are removal). Self tucks, cards in
+    // a zone and spells are not: a tucked spell is `counter` (tuck-spell), a tucked attacking group is a `wipe`.
+    Rule { role: "removal", pattern: TUCK, negative: r"", id: "tuck" },
+    Rule { role: "counter", pattern: TUCK, negative: r"", id: "tuck-spell" },
+    Rule {
+        role: "wipe",
+        pattern: r"\bfor each (?:[a-z]+ )?creature, its owner puts it on (?:their choice of )?the (?:top|bottom)(?: or bottom)? of their library",
+        negative: r"",
+        id: "tuck-all",
+    },
+    // A shrink aura on a creature that can die from it: toughness -2 or lower, or -N/-1 (JD, 2026-12-21: Boon of
+    // Emrakul, Immolation and -N/-1 auras are removal; +N/-1 is a pump with a drawback). The accept check reads the Aura.
+    Rule {
+        role: "removal",
+        pattern: concat!(
+            r"\benchanted creature gets? (?:[+-]?[0-9x]+/-(?:[2-9x]|[1-9][0-9]+)|-[1-9x][0-9]*/-1)\b"
+        ),
+        negative: r"",
+        id: "aura-shrink",
     },
     Rule {
         role: "blink",
@@ -750,6 +785,8 @@ pub const RULES: &[Rule] = &[
         negative: r"",
         id: "restriction",
     },
+    // A stun counter is a lock (JD, 2026-12-19): it keeps a permanent tapped, so it is `stax`, never `counters`.
+    Rule { role: "stax", pattern: r"\bstun counters?\b", negative: r"", id: "stun-lock" },
 ];
 
 /// Explicit boilerplate: these explain no deck-building role. Unknown effects must stay visible to routing.
@@ -1079,6 +1116,7 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
         {
             Some("one-time self counter")
         }
+        "removal" | "counter" if full.contains("its owner shuffles it") && !full.contains("target") => Some("self tuck"),
         "removal" | "wipe"
             if has(effect, &["graveyard", "your hand"])
                 && accepted.iter().any(|r| ["recursion", "reanimate", "gy-hate"].contains(r))
@@ -1158,6 +1196,8 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
             Some("cost/zone change")
         }
         "sac-outlet" if self_cost => Some("self-sacrifice cost"),
+        "counters" if effect.contains("stun counter") => Some("stun counter is a lock (stax)"),
+        "stax" if full.contains("stun counter") => Some("stun counter on itself is a drawback"),
         "counters" if !effect.contains("counter") && !effect.contains("proliferate") => Some("cost-only counter"),
         "counters"
             if has(full, &["enters with", "enters the battlefield with", " with a ", " with an "])
@@ -1168,7 +1208,7 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
         "lifegain" if full.contains("lifelink") && spell || self_cost => Some("one-turn/self-sacrifice life"),
         "lifegain" if full.contains("until end of turn") && activation_cost(full).is_none() => Some("one-turn life"),
         "lifegain" if has(full, &["its controller gains", "that player gains"]) => Some("opponent compensation"),
-        "tokens" if has(full, &["its controller creates", "that player creates", "they create"]) => {
+        "tokens" if has(full, &["its controller creates", "that player creates", "they create", "owner creates"]) => {
             Some("opponent compensation")
         }
         "tokens" if ["food", "blood", "map", "junk", "powerstone"].iter().any(|k| creates(full, k)) => {
@@ -1195,6 +1235,60 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
         }
         _ => None,
     }
+}
+
+/// A stun counter put on something that is not the card itself (a target, or "each of those creatures") locks it down:
+/// `stax`. A stun counter on the card itself ("enters tapped with six stun counters on it", "put a stun counter on it"
+/// after an attack, a cost) is a drawback and gets neither `stax` nor `counters` (JD, 2026-12-19).
+fn stun_lock(s: &str) -> bool {
+    grammar!(r"\b(?:put|distribute) (?:twice |three times )?(?:a|an|one|two|three|x|that many|[a-z]+) stun counters? (?:on|among)\b", s)
+        && grammar!(
+            concat!(
+                r"\btarget\b|\beach of (?:those|them)\b|\bthose creatures\b|\bthat creature\b|",
+                r"\bcreatures? (?:your opponents|an opponent|opponents) control|\bcreatures? you don.t control\b"
+            ),
+            s,
+        )
+        && !grammar!(r"stun counters? on (?:up to one )?(?:another )?target [^.,]*\byou control\b", s)
+}
+
+/// C12: tokens that its controller, that player or the card's owner creates compensate the other side of an exile or
+/// destroy; they are not the card's own token making. "Target player", "each player" and "you" stay. The owner form
+/// needs an exile or destroy on the line (Yes Man's own owner is you) and no graveyard (the owner of a card in a
+/// graveyard can be you: Pharika).
+fn compensation_creator(s: &str) -> bool {
+    (has(s, &["its controller creates", "that player creates", "opponent creates", "they create"])
+        || s.contains("owner creates") && !s.contains("graveyard") && has(s, &["exile", "destroy"])
+        || grammar!(r"(?:target|that) creature.s controller[^.]*creates?", s))
+        && !has(s, &["you create", "each player creates", "another target player creates"])
+}
+
+/// C14: a mass effect names what it sweeps ("destroy all creatures", "damage to each creature", "return all creatures to
+/// their owners' hands"); a library, graveyard or hand elsewhere in the sentence is a cost, a condition or a rider
+/// ("if you cast it from your hand", "then search their library", "where X is the cards in your graveyard"), not the
+/// swept object. True when some swept object, read up to the next ", then", ", where" or period, sits on the
+/// battlefield and is not only your own. Cards, zones and your own creatures coming back to hand are not swept.
+fn sweeps_battlefield(s: &str) -> bool {
+    static RE: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
+    let re = RE.get_or_init(|| {
+        regex(concat!(
+            r"\b(destroy|exile|return|sacrifices?) (?:all|each)\b([^.]*?)(?:, then |, where |\.|$)|",
+            r"\bdamage (?:[^.,]*? )?to (?:each|all)\b([^.]*?)(?:, then |, where |\.|$)|",
+            r"\b(?:all|each)\b([^.,]*?)\bgets? -"
+        ))
+        .expect("fixed grammar")
+    });
+    re.captures_iter(s).flatten().any(|caps| {
+        let verb = caps.get(1).map_or("", |m| m.as_str());
+        let clause = [2, 3, 4].iter().find_map(|&i| caps.get(i)).map_or("", |m| m.as_str());
+        if verb == "return" {
+            return grammar!(
+                r"^ (?:[a-z-]+ ){0,2}?(?:creatures?|permanents?|artifacts?|enchantments?|lands?|planeswalkers?|tokens?)\b[^.]* to (?:their|its) owners?.{1,2} hands?$",
+                clause
+            ) && !has(clause, &["graveyard", "library", "exile", "card", "you control"]);
+        }
+        !has(clause, &["library", "graveyard", "hand", "card", "you control"])
+    })
 }
 
 /// C17: exiling any number of cards from your hand to get that many back (Scroll Rack's shape) filters the hand.
@@ -1657,6 +1751,10 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                 return false;
             }
             if creates(s, "treasure") {
+                // C12: the exclusion below also covers Treasure that its controller or that player is given.
+                if has(s, &["its controller", "that player adds", "opponent adds"]) {
+                    return false;
+                }
                 return repeat || !grammar!(r"create (?:a|one|1) treasure token\b", s);
             }
             if r.id == "land-ramp" {
@@ -1721,7 +1819,7 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                             && (colours >= 1 || grammar!(r"\badd \{[wubrg]\}", &c.text.to_lowercase())))
         }
         "tutor" => {
-            if s.starts_with("transmute") {
+            if s.starts_with("transmute") || r.id == "name-tutor" {
                 return true;
             }
             let q = s.split("search your library").nth(1).unwrap_or("").split([',', '.']).next().unwrap_or("");
@@ -1730,7 +1828,9 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                 && !has(q, &["land card", "land cards", "plains", "island", "swamp", "mountain", "forest"])
                 || q.contains("nonland") && !q.contains("named ~")
         }
+        "counter" if r.id == "tuck-spell" => grammar!(r"\btarget [^.]*?\bspells?\b", full),
         "counter" => !has(full, &["whenever this creature becomes the target", "whenever ~ becomes the target"]),
+        "wipe" if r.id == "tuck-all" => true,
         "wipe" => {
             if full.contains("leaves the battlefield") && has(full, &["when ~", "when this"])
                 || has(s, &["library", "graveyard", "hand"])
@@ -1744,6 +1844,7 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                             "sacrifices all creatures",
                         ],
                     )
+                    && !sweeps_battlefield(s)
             {
                 return false;
             }
@@ -1755,10 +1856,13 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
             let sweeps_creatures = grammar!(r"\beach (?:other )?creature", s);
             if has(s, &["damage to each opponent", "damage to each player"]) && !sweeps_creatures
                 || s.contains("return all other permanent cards")
+                // "Exile all" needs a permanent noun: cards (revealed, in a zone) are not swept permanents.
+                || grammar!(r"\bexile (?:all|each) [^,.]*\bcards?\b(?!.s)", s)
                 || has(
                     s,
                     &[
                         "exile all cards",
+                        "exile all other cards",
                         "exile all graveyards",
                         "exile each graveyard",
                         "return all cards",
@@ -1776,6 +1880,31 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
         }
         "removal" => {
             let s = s.split(", where x is ").next().unwrap_or(s);
+            // A fight takes on a creature that is not yours; "fights another target creature you control" is not removal.
+            if r.id == "fight" {
+                // "Those creatures fight each other": the targets were chosen earlier on the card; one must not be yours.
+                if s.contains("fight each other") {
+                    return grammar!(
+                        r"\btarget creature (?:you don.t control|an opponent controls|of an opponent.s choice they control)",
+                        full
+                    );
+                }
+                return !s.split("fights ").nth(1).unwrap_or("").contains("you control");
+            }
+            // A tuck needs a targeted permanent (a spell, a card in a zone or the card itself is not one).
+            if r.id == "tuck" {
+                return s.contains("and target creature")
+                    || grammar!(
+                        r"\btarget [^.]*?\b(?:permanent|creature|artifact|enchantment|planeswalker|land)\b(?! spell)",
+                        full
+                    );
+            }
+            // A shrink aura is removal only on an Aura that enchants a creature that is not yours, and not for one turn only.
+            if r.id == "aura-shrink" {
+                return typ.contains("Aura")
+                    && !s.contains("until end of turn")
+                    && !grammar!(r"enchant (?:creature|permanent) you control", &c.text.to_lowercase());
+            }
             if s.contains("exile")
                 && has(s, &["you own", "you control"])
                 && has(full, &["return", "put both"])
@@ -1903,7 +2032,7 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                 }
                 return true;
             }
-            if s.contains("search your library") {
+            if s.contains("search your library") || grammar!(NAME_TUTOR, s) {
                 return false;
             }
             if s.contains("repeat this process") && s.contains("into your hand") {
@@ -2034,10 +2163,7 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
         }
         "copy" => s.contains("create") || !s.contains("a copy of ~") && !s.contains("copy of this"),
         "tokens" => {
-            if (has(s, &["its controller creates", "that player creates", "opponent creates", "they create"])
-                || grammar!(r"(?:target|that) creature.s controller[^.]*creates?", s))
-                && !has(s, &["you create", "each player creates", "another target player creates"])
-            {
+            if compensation_creator(s) {
                 return false;
             }
             if has(s, &["investigate", "amass", "populate", "incubate", "mobilize", "afterlife", "recruit"]) {
@@ -2166,8 +2292,19 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                     || s.starts_with("you gain"))
         }
         "counters" => {
+            // A stun counter is a lock (`stax`), so only the other counters on the sentence can make `counters`.
+            if s.contains("stun counter") {
+                let rest = s.replace("stun counters", "").replace("stun counter", "");
+                if !has(&rest, &["counter", "proliferate", "backup", "bolster", "support", "adapt", "awaken", "amass"]) {
+                    return false;
+                }
+            }
             if s.contains("proliferate") {
                 return true;
+            }
+            // A +1/+1 counter on the creature about to fight serves the fight: a rider on the spell, like a pump.
+            if spell && grammar!(r"\bfights?\b", full) {
+                return false;
             }
             if s.contains("amass") || creates(s, "map") {
                 return repeat && !self_sac && !spell;
@@ -2185,6 +2322,7 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                     "target creature",
                     "target artifact",
                     "target permanent",
+                    "oil counter",
                     "on each",
                     "on another",
                     "backup",
@@ -2237,6 +2375,7 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
         }
         "extra-phase" => true,
         "evasion" => (grant || s.starts_with("all ")) && keyword_grant(s) && !s.contains("can't attack"),
+        "stax" if r.id == "stun-lock" => stun_lock(s),
         "stax" => {
             !(s.contains("cost") && s.contains("less"))
                 && !s.contains("this spell")
