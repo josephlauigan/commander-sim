@@ -827,7 +827,7 @@ fn a_parsed_search_keeps_its_mana_value_limit() {
     let hulk = perm(&mut g, P, "Protean Hulk");
     zones::die(&mut g, hulk, "destroy").unwrap();
     settle(&mut g);
-    let on = |g: &Game, n: &str| g.player(P).perms.iter().any(|&m| &*g.perm(m).name == n);
+    let on = |g: &Game, n: &str| g.player(P).perms.iter().any(|&m| g.perm(m).name == n);
     assert!(on(&g, "Llanowar Elves") && !on(&g, "Craterhoof Behemoth"), "{:?}", g.log);
 }
 
@@ -843,7 +843,7 @@ fn a_search_for_x_or_less_finds_no_more_than_the_x_paid() {
     lands(&mut g, P, "Swamp", 3, false);
     assert!(sim_core::dsl::activate(&mut g, P, artisan, 1).unwrap());
     settle(&mut g);
-    let on = |g: &Game, n: &str| g.player(P).perms.iter().any(|&m| &*g.perm(m).name == n);
+    let on = |g: &Game, n: &str| g.player(P).perms.iter().any(|&m| g.perm(m).name == n);
     assert!(on(&g, "Coiling Oracle") && !on(&g, "Craterhoof Behemoth"), "{:?}", g.log);
 }
 
@@ -972,7 +972,7 @@ fn several_attackers_on_a_battle_defeat_it_once() {
     fight(&mut g, &atk, &[]);
     assert!(!g.perm(w).on_bf);
     assert_eq!(g.player(Q).life, 40);
-    let z = g.player(P).perms.iter().filter(|&&m| &*g.perm(m).name == "Zilortha, Apex of Ikoria").count();
+    let z = g.player(P).perms.iter().filter(|&&m| g.perm(m).name == "Zilortha, Apex of Ikoria").count();
     assert_eq!(z, 1, "{:?}", g.log);
 }
 
@@ -1360,7 +1360,7 @@ fn containment_priest_exiles_what_was_not_cast() {
     let mut g = seats(&[KR, KRENKO]);
     perm(&mut g, Q, "Containment Priest");
     lands(&mut g, P, "Forest", 8, false);
-    let on = |g: &Game, n: &str| g.player(P).perms.iter().any(|&m| &*g.perm(m).name == n);
+    let on = |g: &Game, n: &str| g.player(P).perms.iter().any(|&m| g.perm(m).name == n);
     // put onto the battlefield
     let c = card(&g, "Coiling Oracle");
     zones::enter(&mut g, P, c, zones::Enter::default()).unwrap();
@@ -1375,7 +1375,7 @@ fn containment_priest_exiles_what_was_not_cast() {
     assert!(cast::cast_card(&mut g, P, hulk, "hand", Ctx::default()).unwrap());
     settle(&mut g);
     assert!(on(&g, "Protean Hulk"), "a cast creature enters: {:?}", g.log);
-    let m = g.player(P).perms.iter().copied().find(|&m| &*g.perm(m).name == "Protean Hulk").unwrap();
+    let m = g.player(P).perms.iter().copied().find(|&m| g.perm(m).name == "Protean Hulk").unwrap();
     zones::die(&mut g, m, "destroy").unwrap();
     settle(&mut g);
     assert!(!on(&g, "Llanowar Elves"), "{:?}", g.log);

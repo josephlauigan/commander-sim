@@ -948,7 +948,7 @@ pub fn sac_payoff(g: &mut Game, p: PlayerId, t: PermId, plus: i32) -> Res {
         g,
         "    Heroic Sacrifice: {} dies; its counters move to {} and {} draws",
         g.perm(t).name,
-        to.map_or("no creature", |m| &*g.perm(m).name),
+        to.map_or("no creature", |m| g.perm(m).name),
         pname(g, p)
     );
     Ok(())

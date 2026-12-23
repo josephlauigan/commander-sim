@@ -546,7 +546,7 @@ impl Odds {
     }
 
     /// special `i` comes into the hand
-    fn to_hand(&mut self, mut s: State, i: usize) -> f64 {
+    fn drawn_card(&mut self, mut s: State, i: usize) -> f64 {
         let sp = self.specials[i];
         if !sp.hand || sp.pips > s.blue {
             let t = self.idled(s, i);
@@ -574,7 +574,7 @@ impl Odds {
         if s.back[1] != 0 {
             let x = s.take_top();
             if x > JUNK {
-                return self.to_hand(s, usize::from(x - 2));
+                return self.drawn_card(s, usize::from(x - 2));
             }
             let t = self.junked(s);
             return self.next(t);
@@ -591,7 +591,7 @@ impl Odds {
             }
             rest -= 1;
             let t = self.without(s, i);
-            x += self.to_hand(t, i) / n;
+            x += self.drawn_card(t, i) / n;
         }
         let t = self.junked(s);
         x + self.fillers(t, rest, n)

@@ -228,11 +228,10 @@ pub fn win_over(g: &mut Game, p: PlayerId, takes: &crate::impls::line_check::Tak
     // the loop is one shortcut: everyone it would take out through their life answers it before anyone is gone, and
     // then everything is read again
     for &q in &opps {
-        if takes.who.contains(&q) && by_life(q) && !cant_lose_now(g, q) {
-            if !crate::engine::zones::loop_window(g, p, q)? {
-                crate::glog!(g, "    {}'s loop is broken before it finishes", g.player(p).name);
-                return crate::engine::life::check_state(g);
-            }
+        if takes.who.contains(&q) && by_life(q) && !cant_lose_now(g, q) && !crate::engine::zones::loop_window(g, p, q)?
+        {
+            crate::glog!(g, "    {}'s loop is broken before it finishes", g.player(p).name);
+            return crate::engine::life::check_state(g);
         }
     }
     // a random loop (Urza's {5}) is played out card by card: the Ballista comes, or it does not
