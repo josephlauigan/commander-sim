@@ -577,6 +577,20 @@ fn drift_person_is_offered_transmute_for_any_card_and_picks_it() {
 }
 
 #[test]
+fn dizzy_person_transmutes_and_picks_the_card() {
+    let mut g = game();
+    let cs = library(&mut g, P, &["Sol Ring", "Brainstorm", "Forest"]);
+    let c = hand(&mut g, P, &["Dizzy Spell"])[0];
+    g.player_mut(P).pool.add('U', 3);
+    let h = person(&mut g, P, &[("Dizzy Spell", "Brainstorm")]);
+    let alts = sim_core::human::alt::hand_alts(&mut g, P, c).unwrap();
+    let (_, opt) = alts.iter().find(|a| a.0.contains("transmute")).expect("transmute offered");
+    assert_eq!(sim_core::human::alt::run(&mut g, P, c, opt).unwrap(), None);
+    assert!(saw(&h, "Sol Ring") && saw(&h, "Brainstorm"), "asked: {:?}", h.asked());
+    assert!(g.player(P).hand.contains(&cs[1]));
+}
+
+#[test]
 fn transmute_is_sorcery_speed_for_a_person() {
     let mut g = game();
     library(&mut g, P, &["Brainstorm"]);
