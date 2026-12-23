@@ -172,27 +172,7 @@ fn may_draw(g: &Game, p: PlayerId) -> bool {
     g.player(p).library.len() > 3 || (crate::human::is_human(g, p) && !g.player(p).library.is_empty()) // a person decides for themselves
 }
 
-/// "whenever enchanted creature deals damage to an opponent, you may draw a card": `a` dealt damage to `d`
-fn curiosity_draw(g: &mut Game, src: Src, a: PermId, d: PlayerId) -> Res {
-    let o = g.perm(src).owner;
-    if Some(a) != g.perm(src).attached || !g.opps(o).any(|q| q == d) || !may_draw(g, o) {
-        return Ok(());
-    }
-    if !may_window(g, o, Some(src), "draw a card", None)? {
-        return Ok(());
-    }
-    draw(g, o, 1, false)
-}
-
-/// its combat damage
-pub(crate) fn curiosity(g: &mut Game, src: Src, _p: PlayerId, a: PermId, d: PlayerId, dmg: i32) -> Res {
-    if dmg <= 0 {
-        return Ok(());
-    }
-    curiosity_draw(g, src, a, d)
-}
-
-/// its noncombat damage
+/// "enchanted creature deals damage to an opponent", combat or not, as the damage is dealt
 fn curiosity_sees(g: &Game, src: Src, hit: &Damage) -> bool {
     hit.source.is_some() && hit.source == g.perm(src).attached && g.opps(g.perm(src).owner).any(|q| q == hit.d)
 }
@@ -203,10 +183,10 @@ fn curiosity_hit(g: &mut Game, src: Src, _hit: Damage) -> Res {
     if !may_draw(g, o) || !may_window(g, o, Some(src), "draw a card", None)? {
         return Ok(());
     }
-    draw(g, o, 1, false)
+    crate::impls::noncombat_damage::draw(g, o, 1)
 }
 
-pub(crate) const CURIOSITY_DAMAGE: DamageWatch = DamageWatch { sees: curiosity_sees, run: curiosity_hit };
+pub(crate) const CURIOSITY_DAMAGE: DamageWatch = DamageWatch { combat: true, sees: curiosity_sees, run: curiosity_hit };
 
 // ======================================================== the drain package
 /// yshtola.drain_extra: life each opponent also loses for each time you gain life (Marauding Blight-Priest)
@@ -986,7 +966,6 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     y.end_step = Some(ysh_end);
     aura(r, db, "Curiosity", &CURIOSITY)?;
     let c = r.card(db, "Curiosity")?;
-    c.combat_damage = Some(curiosity);
     c.damage_opp = Some(CURIOSITY_DAMAGE);
     r.card(db, "Marauding Blight-Priest")?.gain_life = Some(priest);
     for n in ["Exsanguinate", "Debt to the Deathless"] {

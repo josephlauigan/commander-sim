@@ -487,7 +487,7 @@ pub fn on_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         if has(g, q, Tag::Kaervek) && cmc > 0 {
             let src = find(g, q, Tag::Kaervek)[0];
             if trigger_window(g, q, Some(src), "damage", None)? {
-                cardcode::kaervek(g, q, p, c)?;
+                crate::impls::noncombat_damage::dealing(g, Some(src), |g| cardcode::kaervek(g, q, p, c))?;
             }
         }
     }
@@ -643,19 +643,23 @@ pub fn magecraft(g: &mut Game, p: PlayerId, c: Option<CardId>, copy: bool) -> Re
             if t.has(Tag::Opus3) && c.is_some_and(|c| g.db.get(c).cmc >= 5) {
                 base = 3; // Thunderdrum Soloist, 5+ mana spell
             }
-            let dmg = (base + thor) * mult as i32;
-            if t.has(Tag::Ral) {
-                if crate::human::is_human(g, p) {
-                    let mname = g.perm(m).name.to_string();
-                    crate::human::choices::deal_damage(g, p, dmg, &mname, "burn")?;
-                } else {
-                    let tgt = max_by(&opps, |o| threat(g, p, o)).unwrap();
-                    lose_life(g, tgt, dmg, Some(p), "burn", None)?;
-                }
-            } else {
-                for &q in &opps {
-                    lose_life(g, q, dmg, Some(p), "burn", None)?;
-                }
+            // each trigger (Veyran, Harmonic Prodigy) is its own damage from this source
+            let dmg = base + thor;
+            for _ in 0..mult {
+                crate::impls::noncombat_damage::dealing(g, Some(m), |g| {
+                    if t.has(Tag::Ral) {
+                        if crate::human::is_human(g, p) {
+                            let mname = g.perm(m).name.to_string();
+                            return crate::human::choices::deal_damage(g, p, dmg, &mname, "burn");
+                        }
+                        let tgt = max_by(&opps, |o| threat(g, p, o)).unwrap();
+                        return lose_life(g, tgt, dmg, Some(p), "burn", None);
+                    }
+                    for &q in &opps {
+                        lose_life(g, q, dmg, Some(p), "burn", None)?;
+                    }
+                    Ok(())
+                })?;
             }
         }
         if t.has(Tag::Dragoncaller) {

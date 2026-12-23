@@ -203,7 +203,6 @@ fn a_look_ahead_copy_made_during_damage_does_not_inherit_the_damage_state() {
 }
 
 #[test]
-#[ignore = "adv: Tandem Lookout's pair is read after combat deaths, the draw is lost, open"]
 fn a_dying_attacker_paired_with_tandem_lookout_still_draws() {
     let mut g = game();
     let a = creature(&mut g, P, 2, 2);
@@ -244,7 +243,6 @@ fn the_ai_does_not_deck_itself_with_the_lookout_and_niv_mizzet_parun() {
 }
 
 #[test]
-#[ignore = "adv: dsl::MAX_DEPTH drops the triggers of a damage-draw loop after seven pings (older cap, newly reached), open"]
 fn niv_mizzet_parun_and_the_lookout_loop_until_the_table_is_dead() {
     let mut g = game();
     parun_pair(&mut g);
@@ -488,7 +486,6 @@ fn cast_one(g: &mut Game, _m: PermId) {
 }
 
 #[test]
-#[ignore = "adv: cast::magecraft pings have no source, Curiosity draws nothing, open"]
 fn magecraft_pingers_are_the_source_of_their_damage() {
     let wrong: Vec<_> = ["Guttersnipe", "Firebrand Archer", "Kessig Flamebreather", "Thunderdrum Soloist"]
         .into_iter()
@@ -499,7 +496,6 @@ fn magecraft_pingers_are_the_source_of_their_damage() {
 }
 
 #[test]
-#[ignore = "adv: Kaervek's damage has no source, Curiosity draws nothing, open"]
 fn kaervek_is_the_source_of_his_damage() {
     let r = curiosity_count("Kaervek the Merciless", |g, _| {
         free_cast(g, Q, "Worn Powerstone", Ctx::default());
@@ -566,7 +562,6 @@ fn ping_by_hand(g: &mut Game, m: PermId) {
 
 // ================================================================== Vivi's trigger
 #[test]
-#[ignore = "adv: Vivi's trigger is not doubled by Veyran, a dsl trigger is, open"]
 fn veyran_doubles_vivis_trigger_for_an_instant_or_sorcery() {
     let mut g = game();
     let vivi = perm(&mut g, P, "Vivi Ornitier");

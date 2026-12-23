@@ -508,9 +508,7 @@ pub fn make_tokens(g: &mut Game, p: PlayerId, mut spec: Tokens) -> Res<Vec<PermI
         }
         if has(g, p, Tag::Warleader) {
             let copies = 1 + hooks::enter_copies(g, p, Some(out[0])) as i32;
-            for q in g.opps(p).collect::<Vec<_>>() {
-                lose_life(g, q, k * copies, Some(p), "drain", Some(true))?; // Warleader's Call deals damage
-            }
+            warleader(g, p, k as usize * copies.max(0) as usize)?;
         }
         if has(g, p, Tag::Wisp) && pw <= 2 {
             // I1: event copies and each listener's source extras add once.
@@ -659,6 +657,20 @@ pub fn creature_entered(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     creature_entered_rest(g, p, m)
 }
 
+/// Warleader's Call: "it deals 1 damage to each opponent", once for each trigger
+fn warleader(g: &mut Game, p: PlayerId, triggers: usize) -> Res {
+    let Some(src) = find(g, p, Tag::Warleader).first().copied() else { return Ok(()) };
+    for _ in 0..triggers {
+        crate::impls::noncombat_damage::dealing(g, Some(src), |g| {
+            for q in g.opps(p).collect::<Vec<_>>() {
+                lose_life(g, q, 1, Some(p), "drain", Some(true))?;
+            }
+            Ok(())
+        })?;
+    }
+    Ok(())
+}
+
 /// `creature_entered` without the 0-toughness death (`enter_together` does that after every entrant's events)
 fn creature_entered_rest(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     if !hooks::enter_silenced(g, p, Some(m)) {
@@ -668,9 +680,7 @@ fn creature_entered_rest(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         }
         if has(g, p, Tag::Warleader) {
             let copies = 1 + hooks::enter_copies(g, p, Some(m)) as i32;
-            for q in g.opps(p).collect::<Vec<_>>() {
-                lose_life(g, q, copies, Some(p), "drain", Some(true))?; // Warleader's Call deals damage
-            }
+            warleader(g, p, copies.max(0) as usize)?;
         }
         if has(g, p, Tag::Wisp) && epow(g, m) <= 2 {
             for w in find(g, p, Tag::Wisp).into_iter().filter(|&w| w != m) {

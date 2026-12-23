@@ -52,16 +52,39 @@ pub fn queue_triggers_no_flush(g: &mut Game, mut entries: Vec<Trigger>) {
     let mut extra = vec![];
     for t in entries.iter().filter(|t| !t.repeat) {
         let event = match &t.act {
-            TrigAct::Hook { event: crate::hooks::Event::Cast, .. } => {
-                crate::engine::hooks::total_trigger_copies(g, t.controller, "cast", t.src).max(0) as usize
+            TrigAct::Hook { event: crate::hooks::Event::Cast, call } => {
+                let copies = crate::engine::hooks::total_trigger_copies(g, t.controller, "cast", t.src);
+                copies.max(0) as usize + veyran_extra(g, t.controller, call)
             }
             _ => 0,
         };
-        let k = event + t.src.map_or(0, |s| extra_for_cause(g, s, cause_of(t)));
+        let k = event + holder(g, t).map_or(0, |s| extra_for_cause(g, s, cause_of(t)));
         extra.extend(std::iter::repeat_n(Trigger { repeat: true, ..t.clone() }, k));
     }
     entries.extend(extra);
     g.trig_queue.extend(entries);
+}
+
+/// Veyran: "If you casting or copying an instant or sorcery spell causes a triggered ability of a permanent you control
+/// to trigger, that ability triggers an additional time." Here for card code's cast hooks; magecraft and compiled
+/// triggers count it where they are made.
+fn veyran_extra(g: &Game, p: PlayerId, call: &crate::hooks::Call) -> usize {
+    let crate::hooks::Call::Cast { caster, c } = call else { return 0 };
+    let d = g.db.get(*c);
+    usize::from(*caster == p && (d.instant || d.sorcery) && crate::engine::values::has(g, p, Tag::Veyran))
+}
+
+/// whose ability a queued trigger is: Tandem Lookout gives its ability to each paired creature, so what doubles that
+/// creature's triggers (Harmonic Prodigy for a Wizard) doubles this one
+fn holder(g: &Game, t: &Trigger) -> Option<PermId> {
+    match &t.act {
+        TrigAct::Hook { call: crate::hooks::Call::DamageOpp(hit), .. }
+            if t.src.is_some_and(|s| g.perm(s).name == "Tandem Lookout") =>
+        {
+            hit.source.or(t.src)
+        }
+        _ => t.src,
+    }
 }
 
 /// Put what `queue_triggers_no_flush` queued on the stack, when nothing is resolving.
@@ -240,8 +263,20 @@ fn lki_extra(g: &Game, src: PermId) -> Option<usize> {
     (leaver.is_none() && (!g.perm(src).on_bf || g.cur_batch == Some(b))).then_some(n)
 }
 
+/// A loop of mandatory triggers that nothing ends is a draw (CR 104.4b). Far above what a real loop takes: a library
+/// drawn out by a damage loop is some hundred batches.
+const LOOP_LIMIT: u32 = 10_000;
+
 pub fn flush_triggers(g: &mut Game) -> Res {
+    let mut batches = 0;
     while !g.trig_queue.is_empty() && !g.over {
+        batches += 1;
+        if batches > LOOP_LIMIT {
+            crate::glog!(g, "*** the triggers never end: the game is a draw");
+            g.trig_queue.clear();
+            (g.over, g.winner, g.wintype) = (true, None, Some("draw"));
+            break;
+        }
         let batch = std::mem::take(&mut g.trig_queue);
         resolve_batch(g, batch)?;
     }
@@ -338,7 +373,9 @@ fn late_order(g: &Game, ts: Vec<Trigger>, late_last: bool) -> Vec<Trigger> {
 /// carry out a trigger's effect
 fn call(g: &mut Game, t: &Trigger) -> Res {
     let prev = std::mem::replace(&mut g.last_cast_etb, t.cast_etb);
-    let r = match &t.act {
+    // the trigger's permanent is the source of the damage it deals; what that damage triggers waits for the loop that
+    // resolves this trigger (CR 603.3)
+    let r = crate::impls::noncombat_damage::resolving(g, t.src, |g| match &t.act {
         TrigAct::RivazExile { m } => crate::impls::t45_urdragon::rivaz_exile(g, *m),
         TrigAct::WarpExile { caster, m } => crate::impls::generic_paths::warp_exile(g, *caster, *m),
         TrigAct::Hook { event, call } => {
@@ -362,7 +399,7 @@ fn call(g: &mut Game, t: &Trigger) -> Res {
         TrigAct::Scourge { y, .. } => crate::impls::trostani_counters::scourge_resolve(g, *y),
         TrigAct::Madness { p, c } => crate::impls::madness::resolve(g, *p, *c),
         TrigAct::GyShuffle { owner, c } => crate::impls::eldrazi_core::gy_shuffle(g, *owner, *c),
-    };
+    });
     g.last_cast_etb = prev;
     r
 }

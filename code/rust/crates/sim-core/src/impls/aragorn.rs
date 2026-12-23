@@ -42,20 +42,17 @@ fn aragorn_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
         return Ok(());
     }
     let cols = g.db.get(c).colors;
-    let n = trigger_count(g, caster, c);
-    for _ in 0..n {
-        if cols.has('W') && !g.over && trigger_window(g, caster, Some(src), "a 1/1 Human Soldier", None)? {
-            soldier(g, caster)?;
-        }
-        if cols.has('U') && !g.over && trigger_window(g, caster, Some(src), "scry 2", None)? {
-            crate::cardcode::scry(g, caster, 2, false)?;
-        }
-        if cols.has('R') && !g.over && trigger_window(g, caster, Some(src), "3 damage to target opponent", None)? {
-            burn(g, caster)?;
-        }
-        if cols.has('G') && !g.over && trigger_window(g, caster, Some(src), "target creature gets +4/+4", None)? {
-            pump(g, caster)?;
-        }
+    if cols.has('W') && !g.over && trigger_window(g, caster, Some(src), "a 1/1 Human Soldier", None)? {
+        soldier(g, caster)?;
+    }
+    if cols.has('U') && !g.over && trigger_window(g, caster, Some(src), "scry 2", None)? {
+        crate::cardcode::scry(g, caster, 2, false)?;
+    }
+    if cols.has('R') && !g.over && trigger_window(g, caster, Some(src), "3 damage to target opponent", None)? {
+        burn(g, caster)?;
+    }
+    if cols.has('G') && !g.over && trigger_window(g, caster, Some(src), "target creature gets +4/+4", None)? {
+        pump(g, caster)?;
     }
     Ok(())
 }

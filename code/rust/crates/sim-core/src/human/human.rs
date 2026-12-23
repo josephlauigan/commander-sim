@@ -982,9 +982,10 @@ pub fn use_land(g: &mut Game, p: PlayerId, l: PermId) -> Res<Option<String>> {
     };
     if k >= abil.len() {
         let cd = g.perm(l).card();
-        return super::alt::run(g, p, cd, &alts[k - abil.len()].1);
+        let alt = &alts[k - abil.len()].1;
+        return crate::impls::noncombat_damage::dealing(g, Some(l), |g| super::alt::run(g, p, cd, alt));
     }
-    (abil[k].act)(g, p, l)
+    crate::impls::noncombat_damage::dealing(g, Some(l), |g| (abil[k].act)(g, p, l))
 }
 
 // ------------------------------------------------------------------ casting

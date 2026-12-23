@@ -286,6 +286,8 @@ pub struct Damage {
 /// `run` is the triggered ability.
 #[derive(Debug, Clone, Copy)]
 pub struct DamageWatch {
+    /// its condition counts combat damage too ("whenever this creature deals damage to an opponent")
+    pub combat: bool,
     pub sees: fn(&Game, Src, &Damage) -> bool,
     pub run: fn(&mut Game, Src, Damage) -> Res,
 }

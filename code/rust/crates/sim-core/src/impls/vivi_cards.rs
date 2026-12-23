@@ -62,7 +62,8 @@ fn opponent(g: &Game, p: PlayerId, q: PlayerId) -> bool {
 /// opponent." The trigger is above the spell: it resolves first, and whether or not the spell is countered.
 fn vivi_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     let o = owner(g, src);
-    if caster != o || !live(g, src) || g.db.get(c).creature {
+    // a Vivi that left after the spell was cast has still triggered (CR 603.6)
+    if caster != o || g.db.get(c).creature {
         return Ok(());
     }
     if !trigger_window(g, o, Some(src), "+1/+1 counter and 1 damage to each opponent", Some(4.0))? {
@@ -151,14 +152,7 @@ fn lookout_draw(g: &mut Game, src: Src, a: PermId) -> Res {
     if !trigger_window(g, o, Some(a), &format!("draw a card ({name} dealt damage, paired)"), Some(4.0))? {
         return Ok(());
     }
-    draw(g, o, 1, false)
-}
-
-fn lookout_combat(g: &mut Game, src: Src, _p: PlayerId, a: PermId, d: PlayerId, dmg: i32) -> Res {
-    if dmg <= 0 || !lookout_pair_has(g, src, a) || !opponent(g, owner(g, src), d) {
-        return Ok(());
-    }
-    lookout_draw(g, src, a)
+    noncombat_damage::draw(g, o, 1)
 }
 
 fn lookout_sees(g: &Game, src: Src, hit: &Damage) -> bool {
@@ -181,7 +175,7 @@ fn niv_hit(g: &mut Game, src: Src, hit: Damage) -> Res {
     if !trigger_window(g, o, Some(src), &format!("draw {} cards", hit.n), Some(6.0))? {
         return Ok(());
     }
-    draw(g, o, hit.n as u32, false)
+    noncombat_damage::draw(g, o, hit.n as u32)
 }
 
 /// Thor, Virtue of Courage: "you may exile that many cards from the top of your library. You may play those cards this
@@ -594,18 +588,16 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, VIVI)?.cast = Some(vivi_cast);
     aura(r, db, "Ophidian Eye", &crate::impls::yshtola::CURIOSITY)?;
     let eye = r.card(db, "Ophidian Eye")?;
-    eye.combat_damage = Some(crate::impls::yshtola::curiosity);
     eye.damage_opp = Some(crate::impls::yshtola::CURIOSITY_DAMAGE);
     let t = r.card(db, "Tandem Lookout")?;
     t.etb = Some(lookout_etb);
     t.tokens_enter = Some(lookout_tokens);
-    t.combat_damage = Some(lookout_combat);
-    t.damage_opp = Some(DamageWatch { sees: lookout_sees, run: lookout_hit });
+    t.damage_opp = Some(DamageWatch { combat: true, sees: lookout_sees, run: lookout_hit });
     *t = t.enter_trigger(crate::hooks::Event::TokensEnter); // soulbond triggers for creature tokens too
-    r.card(db, "Niv-Mizzet, Visionary")?.damage_opp = Some(DamageWatch { sees: yours_sees, run: niv_hit });
-    r.card(db, "Thor, Guardian of Midgard")?.damage_opp = Some(DamageWatch { sees: yours_sees, run: exile_hit });
+    r.card(db, "Niv-Mizzet, Visionary")?.damage_opp = Some(DamageWatch { combat: false, sees: yours_sees, run: niv_hit });
+    r.card(db, "Thor, Guardian of Midgard")?.damage_opp = Some(DamageWatch { combat: false, sees: yours_sees, run: exile_hit });
     let v = r.card(db, VIRTUE)?;
-    v.damage_opp = Some(DamageWatch { sees: yours_sees, run: exile_hit });
+    v.damage_opp = Some(DamageWatch { combat: false, sees: yours_sees, run: exile_hit });
     v.hand_options = Some(blaze_options);
     let t = r.card(db, "Twisted Image")?;
     t.resolve = Some(twisted_resolve);

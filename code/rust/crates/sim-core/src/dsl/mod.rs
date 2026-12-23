@@ -1752,8 +1752,15 @@ pub fn fire(g: &mut Game, event: &str, kw: Fired) -> Res {
 
 /// Fire for eligible listener controllers, preserving controller/source order across event-copy passes.
 pub fn fire_where(g: &mut Game, event: &str, kw: Fired, keep: &dyn Fn(&Game, PlayerId) -> bool) -> Res {
-    if !active(g) || g.over || g.dsl_depth > MAX_DEPTH {
+    if !active(g) || g.over {
         return Ok(());
+    }
+    if g.dsl_depth > MAX_DEPTH {
+        // too deep to nest further: the triggers wait in the queue for the loop already running (none is lost)
+        g.resolving += 1;
+        let r = fire_inner(g, event, &kw, keep);
+        g.resolving -= 1;
+        return r;
     }
     g.dsl_depth += 1;
     let r = fire_inner(g, event, &kw, keep);

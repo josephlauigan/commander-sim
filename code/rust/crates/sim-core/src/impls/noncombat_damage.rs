@@ -1,9 +1,12 @@
-//! Damage dealt to players outside combat: "whenever a source you control deals noncombat damage to an opponent"
-//! (Niv-Mizzet, Visionary; Thor; Virtue of Courage) and the noncombat half of "whenever this creature deals damage to
-//! an opponent" (Curiosity, Ophidian Eye, Tandem Lookout; their combat half is `Event::CombatDamage`).
+//! Damage dealt to players: "whenever a source you control deals noncombat damage to an opponent" (Niv-Mizzet,
+//! Visionary; Thor; Virtue of Courage) and "whenever this creature deals damage to an opponent" (Curiosity, Ophidian
+//! Eye, Tandem Lookout; `DamageWatch::combat`).
 //!
 //! `engine::life::lose_life_dealt` raises `Event::DamageOpp` once for each player dealt noncombat damage, with the
-//! amount and the source. The source is a permanent only while its own ability resolves (`dealing`); a spell has none.
+//! amount and the source; combat raises it for the watchers that count combat damage (`combat_dealt`). The source is a
+//! permanent only while its own ability resolves (a spell has none). It is set where an ability is run: queued triggers
+//! (`stack::call`, `hooks::run_hook`), activations (`ai::act::perform`, a person's permanent and land abilities), and
+//! the triggers the engine runs on the spot (magecraft pings, Kaervek, Warleader's Call, Kuja's Wizards).
 //! Life loss, prevented damage and damage redirected away from the player raise nothing.
 
 use crate::engine::hooks::fire_trigger_where;
@@ -92,6 +95,33 @@ pub fn dealing<T>(g: &mut Game, src: Option<PermId>, f: impl FnOnce(&mut Game) -
     Ok(v)
 }
 
+/// `dealing` for a trigger that the trigger loop is resolving: what its damage triggers stays queued for that loop
+/// instead of going on the stack from in here, so a loop of triggers runs flat however long it lasts.
+pub fn resolving<T>(g: &mut Game, src: Option<PermId>, f: impl FnOnce(&mut Game) -> Res<T>) -> Res<T> {
+    let prev = std::mem::replace(&mut g.dmg.source, src);
+    g.dmg.hold += 1;
+    let r = f(g);
+    g.dmg.hold -= 1;
+    g.dmg.source = prev;
+    let v = r?;
+    if g.dmg.hold == 0 && g.dmg.waiting {
+        g.dmg.waiting = false;
+        crate::engine::life::check_state(g)?;
+    }
+    Ok(v)
+}
+
+/// p draws n for a "whenever ... deals damage, draw" ability. What the draws trigger (a Niv-Mizzet's ping, which
+/// deals damage, which draws) is queued, not resolved from inside the draw.
+pub fn draw(g: &mut Game, p: PlayerId, n: u32) -> Res {
+    g.resolving += 1;
+    let r = crate::engine::zones::draw(g, p, n, false);
+    g.resolving -= 1;
+    r?;
+    // inside a trigger or an ability (`hold`), the loop that runs it takes them up
+    if g.dmg.hold == 0 { crate::engine::stack::flush_if_idle(g) } else { Ok(()) }
+}
+
 /// `dealing` by `src` when it names a permanent; else the source already set stands
 pub fn dealing_from<T>(g: &mut Game, src: Option<PermId>, f: impl FnOnce(&mut Game) -> Res<T>) -> Res<T> {
     let src = src.or(g.dmg.source);
@@ -118,6 +148,20 @@ pub fn dealt(g: &mut Game, actor: Option<PlayerId>, d: PlayerId, n: i32) -> Res 
         g.resolving -= 1;
     }
     r
+}
+
+/// creature `a` dealt n combat damage to player d: the watchers of any damage hear it. Their condition is read now, as
+/// the damage is dealt, so one that leaves before the trigger resolves (a creature dying in the same combat) has still
+/// triggered.
+pub fn combat_dealt(g: &mut Game, actor: PlayerId, a: PermId, d: PlayerId, n: i32) -> Res {
+    if n <= 0 || g.hooks.is_empty() {
+        return Ok(());
+    }
+    let hit = Damage { actor: Some(actor), source: Some(a), d, n };
+    let combat = |g: &Game, m: PermId| {
+        g.perm(m).cd.and_then(|c| g.registry.get(c)).and_then(|i| i.damage_opp).is_some_and(|w| w.combat)
+    };
+    fire_trigger_where(g, Event::DamageOpp, Call::DamageOpp(hit), &|g, m| combat(g, m) && sees(g, m, &hit), false)
 }
 
 /// does the source of the damage being dealt have infect? (its noncombat damage to a player is poison counters: CR 120.3b)

@@ -2308,7 +2308,12 @@ fn muldrotha_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 // ------------------------------------------------------------------ Thousand-Year Storm
 /// mine._storm_n: copies: one per instant/sorcery cast before this one this turn; Veyran doubles the trigger
 fn storm_n(g: &Game, p: PlayerId) -> i32 {
-    (is_casts(g, p) - 1).max(0) * if has(g, p, Tag::Veyran) { 2 } else { 1 }
+    storm_copies(g, p) * if has(g, p, Tag::Veyran) { 2 } else { 1 }
+}
+
+/// the copies one trigger makes (the trigger queue doubles a cast's trigger for Veyran)
+fn storm_copies(g: &Game, p: PlayerId) -> i32 {
+    (is_casts(g, p) - 1).max(0)
 }
 
 /// the spell being cast now's choices, if it is c (X is copied: Crackle with Power)
@@ -2327,7 +2332,7 @@ fn storm(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     if caster != p || !(d.instant || d.sorcery) || g.perm(src).phased || !on_bf_of(g, p, src) {
         return Ok(());
     }
-    let n = storm_n(g, p);
+    let n = storm_copies(g, p);
     if n == 0 {
         return Ok(());
     }
@@ -2365,12 +2370,6 @@ fn storm_copycast(g: &mut Game, src: Src, p: PlayerId, effect: u8) -> Res {
 }
 
 // ------------------------------------------------------------------ Alania, Divergent Storm
-/// Veyran's event copy of Alania's cast trigger. For kind "cast", x is the trigger source;
-/// the queue adds this only to originals, alongside source extras such as Prodigy.
-fn alania_copies(g: &Game, src: Src, p: PlayerId, kind: Sym, x: Option<PermId>) -> i32 {
-    i32::from(kind == "cast" && x == Some(src) && g.perm(src).owner == p && has(g, p, Tag::Veyran))
-}
-
 /// mine.alania_pick: the AI: which opponent draws the card for a copy of c, or None to decline. A copied counterspell
 /// does nothing here, so it isn't worth a card; otherwise the least threatening opponent gets it
 fn alania_pick(g: &Game, p: PlayerId, c: CardId, opps: &[PlayerId]) -> Option<PlayerId> {
@@ -4797,7 +4796,6 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     k.copycast = Some(storm_copycast);
     let c = r.card(db, "Alania, Divergent Storm")?;
     c.cast = Some(alania);
-    c.trigger_copies = Some(alania_copies);
     r.card(db, "Ral, Storm Conduit")?.options = Some(ral);
     for (name, ..) in PREPARED {
         r.card(db, name)?.options = Some(prepared_opt);

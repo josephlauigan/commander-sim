@@ -1422,6 +1422,7 @@ fn resolve_damage(
                     }
                     if !g.hooks.is_empty() {
                         fire_trigger(g, Event::CombatDamage, Call::CombatDamage { p, a, d, dmg })?;
+                        crate::impls::noncombat_damage::combat_dealt(g, p, a, d, dmg)?;
                     }
                     cardcode::combat_damage_cards(g, p, a, d, dmg)?; // Insight, emblems
                     if g.monarch == Some(d) {
