@@ -1,11 +1,12 @@
-# Build and test on every push and pull request.
+# Build and test every pull request, and every push to main.
 #
 # No memory cap here: CLAUDE.md's systemd-run cap protects a developer's machine, and a runner is a throwaway VM
 # (a runaway fails the job instead).
 #
 # The `select` job decides how much of the suite to run (code/scripts/test-select, documents/test-selection.md): a change
-# that only touches deck lists and their data runs the test binaries that read them (list mode: the PR check); anything
-# else, a stale manifest, and every push to main run the whole suite as before (full mode: the backstop on main). The
+# that only touches deck lists and their data runs the test binaries that read them (list mode); a code change that can
+# reach only some crates runs those crates (crates mode); anything else, and every push to main, runs the whole suite
+# (full mode: the backstop on main). The
 # change is measured against the branch point: a pull request's merge commit against its first parent, any other branch
 # against its merge base with origin/main. A failed or skipped `select` means the whole suite. The `test` job keeps its
 # name. The `main` ruleset has no required status checks (only deletion and non-fast-forward), so a red `test` does
@@ -13,7 +14,9 @@
 name: CI
 
 on:
+  # main only: a push to a branch with an open pull request would run everything twice
   push:
+    branches: [main]
   pull_request:
 
 jobs:
@@ -59,7 +62,7 @@ jobs:
              && m=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["mode"])' "$sel") \
              && o=$(python3 -c 'import json, sys; print(str(json.load(open(sys.argv[1]))["ownership_check"]).lower())' "$sel") \
              && a=$(python3 -c 'import json, sys; print("\n".join(json.load(open(sys.argv[1]))["args"]))' "$sel"); then
-            if [ "$m" = list ]; then mode=list; ownership=$o; args=$a; fi
+            case "$m" in list|crates) mode=$m; ownership=$o; args=$a ;; esac
             reason=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1])).get("reason", ""))' "$sel") || reason=
           else
             reason="the selector failed"
@@ -69,7 +72,7 @@ jobs:
           case "$reason" in
             "manifest stale"*) echo "::warning::list mode is off, the whole suite runs: $reason" ;;
           esac
-          if [ "$mode" = list ]; then python3 code/scripts/test-select --base "$base" --head HEAD || true; fi
+          if [ "$mode" != full ]; then python3 code/scripts/test-select --base "$base" --head HEAD || true; fi
           { echo "mode=$mode"; echo "ownership=$ownership"; echo "args<<ARGS_EOF"; printf '%s\n' "$args"; echo ARGS_EOF; } >> "$GITHUB_OUTPUT"
 
   test:
@@ -98,20 +101,21 @@ jobs:
         with:
           workspaces: code/rust
       - name: Build
-        if: ${{ env.MODE != 'list' }}
+        if: ${{ env.MODE == 'full' }}
         run: cargo build --release --all-targets
       - name: Test
-        if: ${{ env.MODE != 'list' }}
+        if: ${{ env.MODE == 'full' }}
         run: cargo test --release
-      # list mode: a list-only change. Build and run only the selected test binaries (one cargo call per crate).
+      # list and crates mode: build and run only the selected tests, one cargo call per line of ARGS. No lines (only rule
+      # files or documents no test reads) means no cargo tests.
       - name: Build the selected tests
-        if: ${{ env.MODE == 'list' }}
+        if: ${{ env.MODE != 'full' }}
         run: |
           while read -r line; do
             if [ -n "$line" ]; then cargo test --release --no-run $line; fi
           done <<< "$ARGS"
       - name: Run the selected tests
-        if: ${{ env.MODE == 'list' }}
+        if: ${{ env.MODE != 'full' }}
         run: |
           rc=0
           while read -r line; do

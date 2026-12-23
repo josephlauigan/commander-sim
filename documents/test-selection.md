@@ -1,9 +1,9 @@
-# Test selection for list-only changes
+# Test selection
 
 List mode is the PR check; the full suite on every push to `main` is the backstop.
 
-A change that only touches deck lists and their data runs the test binaries that can see it. Anything else runs the
-whole suite. The same rule applies locally (`code/scripts/test-select`) and in CI (the `select` job in
+A change that only touches deck lists and their data runs the test binaries that can see it (list mode). A code change
+that can reach only some crates runs those crates (crates mode, below). Anything else runs the whole suite. The same rule applies locally (`code/scripts/test-select`) and in CI (the `select` job in
 `.github/workflows/ci.yml`; the `test` job keeps its name).
 
 - **List mode** (a pull request or a branch that is list-only): faster, and it is designed to catch what real list
@@ -23,6 +23,26 @@ whole suite. The same rule applies locally (`code/scripts/test-select`) and in C
   itself).
 - The `main` ruleset has no required status checks (only deletion and non-fast-forward), so neither mode blocks a
   merge today. Making `test` a required check is a repository setting JD decides; list mode does not change that.
+
+## Crates mode
+
+A change that list mode does not take can still be unable to reach every crate. Then `test-select` answers `crates` and
+every test of the crates it can reach runs (`cargo test --release --no-fail-fast -p A -p B`). It needs no fresh manifest.
+
+- It applies when every path is a file of one crate, `code/data/knowledge/**` (read by `cardgen`), a markdown document
+  outside `documents/audit/`, or `CLAUDE.md` / `AGENTS.md`. Any other path means `full`, `Cargo.*` files included.
+- The crates that run: the owner of each changed file; any crate whose Rust sources name the changed crate's directory,
+  the knowledge directory or the changed document (a full-line comment does not count); any crate that includes a
+  changed file; any crate the manifest saw reading a changed document; and everything that depends on one of those, by
+  the `Cargo.toml` files. When that is every crate, as for `sim-core`, the answer is `full`.
+- Example: a `sim-cli` change also runs `cardgen`, because `cardgen/tests/deck_names.rs` reads a `sim-cli` source.
+- Rule files, and documents no test reads, run no cargo tests. `cardgen/weekly_script` copies the whole tree, so the
+  manifest lists every document for it; it depends on none of them and is not counted (`TREE_COPIERS`).
+- What it cannot catch: a test that reaches another crate's files through a path built from pieces. The full run on
+  each push to `main` is the backstop, while CI is on.
+
+CI was switched off by hand in the repository settings when this was written (2026-12-22; last run 2026-12-09). Check with
+`gh workflow list --all`. While it is off, the local run before the merge is the only check.
 
 ## How it decides
 
@@ -72,7 +92,7 @@ looks at the paths the change touches.
   - the non-cargo step `code/scripts/cardgen ownership --check` when `code/data/ownership.toml` or `code/data/decks.json` changed.
 - `--run` runs one `cargo test --release --no-fail-fast -p CRATE --test A --test B ...` per crate under the 24 GB
   memory cap (`--dry-run` prints them) and exits non-zero if any failed; the commands after a failing one still run.
-  `full` runs `cargo test --release`.
+  `full` runs `cargo test --release --no-fail-fast`.
 
 ### Shared test helpers
 

@@ -137,9 +137,9 @@ cargo test --release -p practice
 cargo test --release -p sim-cli realism
 ```
 
-- Use targeted tests while iterating. Before a merge, run the tests the change needs, by the table in CLAUDE.md, "Run
-  only the tests a change needs"; `make test` (everything) is for changes to `sim-core`, Cargo files, scripts or CI.
-- CI builds all release targets and runs the full release test suite.
+- Use targeted tests while iterating. Before a merge, run the tests the change needs with
+  `code/scripts/test-select --run` (CLAUDE.md, "Run only the tests a change needs"); `make test` runs everything.
+- CI, when it is enabled, runs what `code/scripts/test-select` picks for a pull request and the full release suite on `main`.
 - Format only Rust files changed by the task: `rustfmt --edition 2024 path/to/file.rs`. Do not format the entire
   workspace. The configured maximum width is 120.
 - Add or update focused tests for behavior changes. Card implementations should be tested against the card's Oracle
