@@ -30,7 +30,7 @@ use crate::engine::pool::Restr;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
-use crate::engine::tutors::{card_worth, shuffle_library};
+use crate::engine::tutors::{card_worth};
 use crate::engine::values::{
     ALL_TYPES, card_name, colors_of, epow, etgh, has_type, is_artifact_perm, maskwood as maskwood_on, once_per_turn,
     protected_from, pval, subtypes, untargetable,
@@ -592,34 +592,33 @@ fn best_rebel(g: &Game, p: PlayerId, cap: u32, zone: Option<&[CardId]>) -> Optio
 /// galadriel.put_rebel: search (or, from the graveyard, return) a Rebel permanent card with mana value cap or less onto
 /// the battlefield: you pick; the AI takes the most useful one.
 pub fn put_rebel(g: &mut Game, p: PlayerId, src: &str, cap: u32, from_gy: bool) -> Res<Option<PermId>> {
-    let pool = if from_gy { g.player(p).gy.clone() } else { searchable(g, p) };
-    let cs = rebel_cards(g, p, &pool, cap);
-    let c = if human_of(g, p).is_some() {
-        if cs.is_empty() {
-            crate::glog!(g, "    {}: no Rebel to find", src);
-            if !from_gy {
-                shuffle_library(g, p);
+    let c = if from_gy {
+        let cs = rebel_cards(g, p, &g.player(p).gy, cap);
+        let c = if human_of(g, p).is_some() {
+            if cs.is_empty() {
+                crate::glog!(g, "    {}: no Rebel to find", src);
+                return Ok(None);
             }
-            return Ok(None);
+            let labels: Vec<String> =
+                cs.iter().map(|&c| format!("{} (mana value {})", g.db.get(c).name, g.db.get(c).cmc)).collect();
+            let prompt = format!("{src}: put which Rebel (mana value {cap} or less) onto the battlefield?");
+            choices::choose(g, p, "search", &prompt, &labels, Some("find nothing"), None)?.map(|k| cs[k])
+        } else {
+            first_max(&cs, |c| (rebel_value(g, p, c), g.db.get(c).cmc))
+        };
+        if let Some(c) = c {
+            remove_first(&mut g.player_mut(p).gy, c);
         }
-        let labels: Vec<String> =
-            cs.iter().map(|&c| format!("{} (mana value {})", g.db.get(c).name, g.db.get(c).cmc)).collect();
-        let prompt = format!("{src}: put which Rebel (mana value {cap} or less) onto the battlefield?");
-        choices::choose(g, p, "search", &prompt, &labels, Some("find nothing"), None)?.map(|k| cs[k])
+        c
     } else {
-        first_max(&cs, |c| (rebel_value(g, p, c), g.db.get(c).cmc))
+        let rebel = |g: &Game, c: CardId| !rebel_cards(g, p, &[c], cap).is_empty();
+        let prompt = format!("{src}: put which Rebel (mana value {cap} or less) onto the battlefield?");
+        let got = crate::engine::zones::search_cards(g, p, 1, &prompt, &rebel, &mut |g, cs| {
+            first_max(cs, |c| (rebel_value(g, p, c), g.db.get(c).cmc)).into_iter().collect()
+        })?;
+        got.first().copied()
     };
-    let Some(c) = c else {
-        if !from_gy {
-            shuffle_library(g, p);
-        }
-        return Ok(None);
-    };
-    let pl = g.player_mut(p);
-    remove_first(if from_gy { &mut pl.gy } else { &mut pl.library }, c);
-    if !from_gy {
-        shuffle_library(g, p);
-    }
+    let Some(c) = c else { return Ok(None) };
     crate::glog!(g, "    {} puts {} onto the battlefield", src, g.db.get(c).name);
     g.player_mut(p).stat("rebels_fetched", 1);
     Ok(Some(enter(g, p, c, Enter::default())?))
@@ -1279,7 +1278,7 @@ fn bribery(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
         crate::glog!(g, "    Bribery: {} takes {} from {}'s library", pname(g, p), g.db.get(x).name, pname(g, q));
         enter(g, p, x, Enter { orig: Some(q), ..Enter::default() })?;
     }
-    shuffle_library(g, q);
+    crate::engine::tutors::shuffle_only(g, q);
     Ok("gy")
 }
 

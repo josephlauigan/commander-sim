@@ -317,6 +317,12 @@ pub fn tut_kind(g: &Game, p: PlayerId, k: &str) -> String {
     format!("col:{letters}")
 }
 
+/// a search for any card (Demonic Tutor): the searcher must take one (CR 701.23b lets them fail to find only a card
+/// with a stated quality)
+pub fn unrestricted(kind: &str) -> bool {
+    tutor_ok_known(kind) == "any"
+}
+
 /// the kinds TUTOR_OK knows (any other kind finds anything)
 fn tutor_ok_known(kind: &str) -> &str {
     match kind {

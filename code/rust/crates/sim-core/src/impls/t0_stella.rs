@@ -21,7 +21,7 @@ use crate::engine::pool::Kind;
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
-use crate::engine::tutors::{card_worth, shuffle_library};
+use crate::engine::tutors::{card_worth};
 use crate::engine::values::{epow, has_type, pval};
 use crate::engine::zones::{Tokens, bounce, discard_cards, draw, exile_perm, make_tokens, mill, min_by};
 use crate::flow::Res;
@@ -859,7 +859,7 @@ fn revelation_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<S
     if x >= 10 {
         let gy = std::mem::take(&mut g.player_mut(p).gy);
         g.player_mut(p).library.extend(gy);
-        shuffle_library(g, p);
+        crate::engine::tutors::shuffle_only(g, p);
         draw(g, p, x as u32, false)?;
         let tapped: Vec<_> = g.player(p).lands.iter().copied().filter(|&l| g.perm(l).tapped).take(5).collect();
         for l in tapped {
@@ -1246,7 +1246,7 @@ fn add_hours(g: &mut Game, m: PermId, n: i64) -> Res {
                 let (hand, gy) = (std::mem::take(&mut pl.hand), std::mem::take(&mut pl.gy));
                 pl.library.extend(hand);
                 pl.library.extend(gy);
-                shuffle_library(g, o);
+                crate::engine::tutors::shuffle_only(g, o);
                 draw(g, o, 7, false)?;
                 exile_perm(g, m)?;
             }

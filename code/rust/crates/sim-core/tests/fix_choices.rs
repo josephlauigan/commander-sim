@@ -1003,3 +1003,52 @@ fn a_commander_spell_countered_as_card_code_casts_it_may_go_back_to_the_command_
     cast::countered(&mut g, P, c, "hand").unwrap();
     assert!(g.player(P).cmd_zone_of(c) && !g.player(P).gy.contains(&c));
 }
+
+// ---------------------------------------------------------------- searches: one question for a person and the AI
+
+fn free(g: &mut Game, p: PlayerId, name: &str) {
+    let c = hand(g, p, &[name])[0];
+    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+}
+
+/// Opposition Agent (Q's) takes what a search by card code finds, for a person and the AI
+#[test]
+fn agent_takes_the_cards_of_card_code_searches_too() {
+    for name in ["Farseek", "Rampant Growth", "Cultivate", "Scapeshift", "Realms Uncharted"] {
+        for human in [false, true] {
+            let mut g = game();
+            perm(&mut g, Q, "Opposition Agent");
+            g.player_mut(Q).hand.clear();
+            g.player_mut(P).hand.clear();
+            library(&mut g, P, &["Island", "Sol Ring", "Forest", "Plains", "Swamp"]);
+            lands(&mut g, P, "Island", 1, false);
+            if human {
+                person(&mut g, P, &[]);
+            }
+            let k = g.player(P).lands.len();
+            free(&mut g, P, name);
+            assert!(!g.player(Q).hand.is_empty(), "{name}, human {human}: the Agent takes a card");
+            assert!(g.player(P).hand.is_empty(), "{name}, human {human}: the Agent takes every card found");
+            assert!(g.player(P).lands.len() <= k, "{name}, human {human}: no land comes in");
+        }
+    }
+}
+
+/// Archivist of Oghma hears the AI's searches once each, a ramp spell's included
+#[test]
+fn archivist_sees_each_search_of_the_ai_exactly_once() {
+    let mut bad = vec![];
+    for name in ["Rampant Growth", "Cultivate", "Farseek", "Demonic Tutor", "Whir of Invention", "Realms Uncharted"] {
+        let mut g = game();
+        perm(&mut g, Q, "Archivist of Oghma");
+        library(&mut g, P, &["Island", "Sol Ring", "Forest", "Plains", "Swamp"]);
+        lands(&mut g, P, "Island", 1, false);
+        let n = g.player(Q).hand.len();
+        free(&mut g, P, name);
+        sim_core::engine::life::check_state(&mut g).unwrap();
+        if g.player(Q).hand.len() != n + 1 {
+            bad.push(format!("{name}: {} searches", g.player(Q).hand.len() - n));
+        }
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
+}

@@ -256,20 +256,15 @@ fn chapter(g: &mut Game, p: PlayerId, src: PermId, n: i64) -> Res {
             Ok(())
         }
         (OLD_GODS, 2) => {
-            let forests: Vec<CardId> = crate::engine::zones::searchable(g, p)
-                .into_iter()
-                .filter(|&c| g.db.get(c).land && g.db.get(c).has_subtype("forest"))
-                .collect();
-            // a basic Forest first (a dual with a Forest type fixes more, but a basic is what the AI keeps)
-            let pick = max_by(&forests, |c| {
-                g.db.get(c).pips.len() as f64 + if g.db.get(c).tag(crate::tag::Tag::F) { 0.0 } else { 0.0 }
-            });
-            if let Some(c) = pick {
-                remove_card(&mut g.player_mut(p).library, c);
+            let forest = |g: &Game, c: CardId| g.db.get(c).land && g.db.get(c).has_subtype("forest");
+            let got = crate::engine::zones::search_cards(g, p, 1, "Search for a Forest card", &forest, &mut |g, cs| {
+                // a basic Forest first (a dual with a Forest type fixes more, but a basic is what the AI keeps)
+                max_by(cs, |c| g.db.get(c).pips.len() as f64).into_iter().collect()
+            })?;
+            for c in got {
                 g.add_land(p, c, true);
                 landfall(g, p)?;
             }
-            shuffle_library(g, p);
             Ok(())
         }
         (OLD_GODS, _) => {

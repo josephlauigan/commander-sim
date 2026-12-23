@@ -18,13 +18,13 @@ use crate::engine::pool::Kind;
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl::{self, Ctr, On, Path};
 use crate::engine::stack::{ability_window, ability_window_card, counter_window, trigger_window};
-use crate::engine::tutors::{card_worth, shuffle_library};
+use crate::engine::tutors::{card_worth};
 use crate::engine::values::{
     colors_of, epow, etgh, has_type, once_per_turn, protected_from, pval, stopped, untargetable,
 };
 use crate::engine::zones::{
     Enter, Tokens, Zone, add_treasure, die, draw, edict, enter, exile_perm, exiled_from_bf, leave, make_tokens, max_by,
-    mill, min_by, sac_worth, searchable, to_zone_card,
+    mill, min_by, sac_worth, to_zone_card,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Sacrificed, Src};
@@ -3003,21 +3003,14 @@ fn grove_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !ability_window_card(g, p, cd, "an enchantment on top", None, None)? {
         return Ok(true);
     }
-    let cs: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).types.has(Types::ENCHANTMENT)).collect();
-    let pick = if crate::human::is_human(g, p) {
-        // a person chooses which enchantment (or fails to find one)
-        let prompt = "Sterling Grove: search for which enchantment?";
-        crate::human::gaps_t2::pick_card(g, p, &cs, prompt, Some("none"))?
-    } else {
-        max_by(&cs, |c| card_worth(g, p, c, false))
-    };
-    let Some(c) = pick else {
-        shuffle_library(g, p); // (Aven Mindcensor: maybe none in the top four)
-        return Ok(true);
-    };
-    remove_first(&mut g.player_mut(p).library, c);
-    shuffle_library(g, p);
-    g.player_mut(p).library.push(c);
+    let ench = |g: &Game, c: CardId| g.db.get(c).types.has(Types::ENCHANTMENT);
+    let prompt = "Sterling Grove: search for which enchantment?";
+    let got = crate::engine::zones::search_cards(g, p, 1, prompt, &ench, &mut |g, cs| {
+        max_by(cs, |c| card_worth(g, p, c, false)).into_iter().collect()
+    })?;
+    for c in got {
+        g.player_mut(p).library.push(c);
+    }
     Ok(true)
 }
 
@@ -4023,23 +4016,20 @@ pub fn saga_lore_one(g: &mut Game, p: PlayerId, l: PermId) -> Res {
             }
         } else if lore >= 3 {
             saga_construct(g, p, l)?; // in response to chapter III
-            let cs: Vec<CardId> = searchable(g, p)
-                .into_iter()
-                .filter(|&c| {
-                    let d = g.db.get(c);
-                    d.types.has(Types::ARTIFACT) && d.cmc <= 1 && !d.land && !d.tag(Tag::X)
-                })
-                .collect();
-            if !cs.is_empty() {
+            let art = |g: &Game, c: CardId| {
+                let d = g.db.get(c);
+                d.types.has(Types::ARTIFACT) && d.cmc <= 1 && !d.land && !d.tag(Tag::X)
+            };
+            let got = crate::engine::zones::search_cards(g, p, 1, "Urza's Saga", &art, &mut |g, cs| {
+                if cs.is_empty() {
+                    return vec![];
+                }
                 // the deck's wish list first (a Breach piece, a combo part)
                 let want = crate::ai::tutor_pick(g, p, "art");
-                let c = cs
-                    .iter()
-                    .copied()
-                    .find(|&x| Some(x) == want)
-                    .unwrap_or_else(|| max_by(&cs, |c| crate::ai::tutor_value(g, p, c)).unwrap());
-                remove_first(&mut g.player_mut(p).library, c);
-                shuffle_library(g, p);
+                let pick = cs.iter().copied().find(|&x| Some(x) == want);
+                vec![pick.unwrap_or_else(|| max_by(cs, |c| crate::ai::tutor_value(g, p, c)).unwrap())]
+            })?;
+            if let Some(&c) = got.first() {
                 enter(g, p, c, Enter::default())?;
                 crate::glog!(
                     g,

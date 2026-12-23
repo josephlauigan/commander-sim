@@ -107,7 +107,7 @@ pub(crate) fn twister_all(g: &mut Game, p: PlayerId) -> Res {
         }
     }
     for &q in &order {
-        shuffle_library(g, q);
+        crate::engine::tutors::shuffle_only(g, q);
     }
     for &q in &order {
         draw(g, q, 7, false)?;
@@ -406,33 +406,20 @@ fn drift_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
 
 /// transmute's effect: a card with mana value mv from p's library to their hand, then shuffle
 pub(super) fn transmute_search(g: &mut Game, p: PlayerId, mv: u32) -> Res {
-    let found = if crate::human::is_human(g, p) {
-        let same = |g: &Game, x: CardId| g.db.get(x).cmc == mv;
-        let prompt = format!("Search your library for a card with mana value {mv}");
-        crate::human::choices::search(g, p, &same, 1, &prompt, true)?.first().copied()
-    } else {
-        let t = transmute_pick(g, p, mv);
-        if let Some(t) = t {
-            let lib = &mut g.player_mut(p).library;
-            let i = lib.iter().position(|&x| x == t).unwrap();
-            lib.remove(i);
-        }
-        t
-    };
-    if let Some(t) = found {
-        if let Some(a) = agent_for(g, p) {
-            agent_take(g, a, p, t);
-        } else {
-            let pl = g.player_mut(p);
-            pl.hand.push(t);
-            pl.stat("tutored", 1);
-            pl.seen.insert(t);
-            crate::glog!(g, "    {} reveals {} (transmute)", g.player(p).name, g.db.get(t).name);
+    let same = |g: &Game, x: CardId| g.db.get(x).cmc == mv;
+    let prompt = format!("Search your library for a card with mana value {mv}");
+    let got = crate::engine::zones::search_cards(g, p, 1, &prompt, &same, &mut |g, _| {
+        transmute_pick(g, p, mv).into_iter().collect()
+    })?;
+    for t in got {
+        let pl = g.player_mut(p);
+        pl.hand.push(t);
+        pl.stat("tutored", 1);
+        pl.seen.insert(t);
+        crate::glog!(g, "    {} reveals {} (transmute)", g.player(p).name, g.db.get(t).name);
+        if !crate::human::is_human(g, p) {
             crate::ai::rules::mark_tutored(g, p, t); // --- phase4-rules
         }
-    }
-    if !crate::human::is_human(g, p) {
-        shuffle_library(g, p); // (a person's search shuffled already)
     }
     Ok(())
 }

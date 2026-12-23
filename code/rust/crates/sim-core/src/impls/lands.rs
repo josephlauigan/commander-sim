@@ -13,7 +13,7 @@ use crate::engine::mana::{can_pay, pay, total_mana};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::ability_window_card;
-use crate::engine::tutors::{card_worth, shuffle_library};
+use crate::engine::tutors::{card_worth};
 use crate::engine::values::{epow, etgh, hand_proper, pval, threat, untargetable};
 use crate::engine::zones::{
     Enter, Tokens, channel_discard, draw, enter, land_ramp, make_tokens, max_by, mill, searchable,
@@ -1113,13 +1113,14 @@ fn tolaria_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !g.player(p).library.contains(&t) || !can_pay(g, p, 1, "UU", false) {
         return Ok(false);
     }
-    remove_first(&mut g.player_mut(p).hand, c);
     pay(g, p, 1, "UU", false)?;
-    g.player_mut(p).gy.push(c);
-    remove_first(&mut g.player_mut(p).library, t);
-    g.player_mut(p).hand.push(t);
-    shuffle_library(g, p);
-    crate::glog!(g, "  {} transmutes Tolaria West for {}", g.player(p).name, name_of(g, t));
+    crate::engine::zones::discard_cards(g, p, &[c])?; // the discard is a cost
+    let it = |_: &Game, x: CardId| x == t;
+    let got = crate::engine::zones::search_cards(g, p, 1, "Tolaria West: transmute", &it, &mut |_, cs| cs.to_vec())?;
+    for t in got {
+        g.player_mut(p).hand.push(t);
+        crate::glog!(g, "  {} transmutes Tolaria West for {}", g.player(p).name, name_of(g, t));
+    }
     Ok(true)
 }
 

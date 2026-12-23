@@ -304,28 +304,12 @@ pub fn birthing_pod(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         None,
         0.0,
         |g, _| {
-            let mut cands: Vec<CardId> = vec![];
-            for c in zones::searchable(g, p) {
-                let d = g.db.get(c);
-                if d.creature && d.cmc == mv + 1 && !cands.iter().any(|&x| g.db.get(x).name == d.name) {
-                    cands.push(c);
-                }
-            }
-            cands.sort_by(|&a, &b| g.db.get(a).name.cmp(&g.db.get(b).name));
-            let labels: Vec<String> = cands.iter().map(|&c| choices::card_label(g, c)).collect();
+            let next = |g: &Game, c: CardId| g.db.get(c).creature && g.db.get(c).cmc == mv + 1;
             let prompt = format!("Birthing Pod: find which creature card with mana value {}?", mv + 1);
-            if !cands.is_empty()
-                && let Some(k) = choices::choose(g, p, "search", &prompt, &labels, Some("find nothing"), None)?
-            {
-                let c = cands[k];
-                let lib = &mut g.player_mut(p).library;
-                if let Some(at) = lib.iter().position(|&x| x == c) {
-                    lib.remove(at);
-                    crate::glog!(g, "    {} finds {}", g.player(p).name, name(g, c));
-                    zones::enter(g, p, c, zones::Enter::default())?;
-                }
+            for c in choices::search(g, p, &next, 1, &prompt, true)? {
+                crate::glog!(g, "    {} finds {}", g.player(p).name, name(g, c));
+                zones::enter(g, p, c, zones::Enter::default())?;
             }
-            engine::tutors::shuffle_library(g, p);
             Ok(())
         },
     )?;

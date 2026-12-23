@@ -39,7 +39,7 @@ use crate::cards::CardDb;
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, pay, total_mana};
 use crate::engine::stack::ability_run;
-use crate::engine::tutors::{card_worth, shuffle_library};
+use crate::engine::tutors::{card_worth};
 use crate::engine::zones::{Enter, enter, max_by, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
@@ -325,7 +325,7 @@ pub fn bridge_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
         // the library is shuffled before the card enters: `ability_run` holds no triggers, so an enters trigger that draws
         // or searches would otherwise run on the unshuffled library (CR 603.3: it waits until the search has finished)
         let got = pick.filter(|&c| take_from_library(g, p, c));
-        shuffle_library(g, p);
+        let got = crate::engine::zones::searched(g, p, got.into_iter().collect()).first().copied();
         if let Some(c) = got {
             put_onto_battlefield(g, p, c)?;
         }

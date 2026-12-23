@@ -288,20 +288,14 @@ pub fn search(
         lib.remove(at);
         got.push(c);
     }
-    if let Some(a) = zones::agent_for(g, p) {
-        for c in got.drain(..) {
-            zones::agent_take(g, a, p, c); // Opposition Agent
-        }
-    }
-    crate::engine::tutors::shuffle_library(g, p);
-    Ok(got)
+    Ok(zones::searched(g, p, got))
 }
 
-/// One basic land card of p's choice (by name), taken out of the library, or None.
-pub fn pick_basic(g: &mut Game, p: PlayerId, prompt: &str) -> Res<Option<CardId>> {
-    let cands = zones::searchable(g, p);
+/// One basic land card of p's choice (by name) among `cands`, or None (p may fail to find). The caller takes it out of
+/// the library and ends the search (`zones::basic_search`).
+pub fn pick_basic(g: &mut Game, p: PlayerId, cands: &[CardId], prompt: &str) -> Res<Option<CardId>> {
     let mut names: Vec<&str> = vec![];
-    for &c in &cands {
+    for &c in cands {
         let d = g.db.get(c);
         if d.land && BASICS.contains(&&*d.name) && !names.contains(&&*d.name) {
             names.push(&d.name);
@@ -313,11 +307,7 @@ pub fn pick_basic(g: &mut Game, p: PlayerId, prompt: &str) -> Res<Option<CardId>
     }
     let labels: Vec<String> = names.iter().map(|s| s.to_string()).collect();
     let Some(j) = choose(g, p, "search", prompt, &labels, Some("find nothing"), None)? else { return Ok(None) };
-    let c = cands.iter().copied().find(|&c| *g.db.get(c).name == *labels[j]).unwrap();
-    let lib = &mut g.player_mut(p).library;
-    let at = lib.iter().position(|&x| x == c).unwrap();
-    lib.remove(at);
-    Ok(Some(c))
+    Ok(cands.iter().copied().find(|&c| *g.db.get(c).name == *labels[j]))
 }
 
 // ------------------------------------------------------------------ the top of the library

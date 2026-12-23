@@ -487,7 +487,6 @@ fn agent_gets(name: &str, setup: impl Fn(&mut Game)) {
 }
 
 #[test]
-#[ignore = "adv: Opposition Agent misses a person's basic land searches, open"]
 fn agent_takes_the_land_of_a_persons_basic_land_ramp() {
     agent_gets("land_ramp", |g| {
         library(g, P, &["Sol Ring", "Forest", "Sol Ring"]);
@@ -497,7 +496,6 @@ fn agent_takes_the_land_of_a_persons_basic_land_ramp() {
 }
 
 #[test]
-#[ignore = "adv: Opposition Agent misses a person's basic land searches, open"]
 fn agent_takes_the_land_of_a_persons_basic_land_to_hand() {
     agent_gets("land_to_hand", |g| {
         library(g, P, &["Sol Ring", "Forest", "Sol Ring"]);
@@ -507,7 +505,6 @@ fn agent_takes_the_land_of_a_persons_basic_land_to_hand() {
 }
 
 #[test]
-#[ignore = "adv: Opposition Agent misses a person's Birthing Pod, open"]
 fn agent_takes_the_creature_of_a_persons_birthing_pod() {
     agent_gets("Birthing Pod", |g| {
         library(g, P, &["Sol Ring", "Eternal Witness", "Sol Ring"]);
@@ -534,7 +531,6 @@ fn control_agent_takes_the_card_of_a_persons_other_searches() {
 
 /// the AI and a person: the same tutor searches once, so Archivist of Oghma draws once
 #[test]
-#[ignore = "adv: a person's failed or basic-land search is no search and no shuffle, open"]
 fn archivist_sees_each_search_of_a_person_exactly_once() {
     let mut bad = vec![];
     for name in [
@@ -580,7 +576,6 @@ fn mindcensor_limits_a_persons_search_to_the_top_four() {
 }
 
 #[test]
-#[ignore = "adv: a person may find nothing with an unrestricted tutor, open"]
 fn a_person_may_fail_to_find_a_restricted_card_and_not_an_unrestricted_one() {
     let mut g = game();
     library(&mut g, P, &["Forest", "Island"]);

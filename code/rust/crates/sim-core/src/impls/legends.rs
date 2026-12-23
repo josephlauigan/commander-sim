@@ -22,12 +22,12 @@ use crate::engine::pool::Restr;
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, ability_window_card, counter_window, equip_to, trigger_window};
-use crate::engine::tutors::{card_worth, shuffle_library, tutor};
+use crate::engine::tutors::{card_worth, tutor};
 use crate::engine::values::{
     board_power, colors_of, epow, etgh, once_per_turn, protected_from, pval, threat, untargetable,
 };
 use crate::engine::zones::{
-    Enter, Tokens, agent_for, agent_take, die, discard_cards, draw, enter, exile_perm, landfall, leave,
+    Enter, Tokens, die, discard_cards, draw, enter, exile_perm, landfall, leave,
     make_artifact_tokens, make_tokens, max_by, min_by, searchable,
 };
 use crate::flow::Res;
@@ -439,11 +439,11 @@ fn sisay_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(true);
     }
-    remove_card(&mut g.player_mut(p).library, t);
-    shuffle_library(g, p);
-    match agent_for(g, p) {
-        Some(a) => agent_take(g, a, p, t),
-        None if g.db.get(t).land => {
+    let it = |_: &Game, x: CardId| x == t;
+    let got = crate::engine::zones::search_cards(g, p, 1, "Sisay", &it, &mut |_, cs| cs.to_vec())?;
+    match got.first() {
+        None => {}
+        Some(&t) if g.db.get(t).land => {
             // a legendary land (Mount Doom, Gaea's Cradle) enters as a land, not as a permanent: the lines look for it
             // among the lands (a fetched Mount Doom was not found, and the DDR and Flash Unicorn lines stopped). It
             // is not the land drop
@@ -452,7 +452,7 @@ fn sisay_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
             crate::cardcode::land_etb(g, p, l)?;
             crate::engine::zones::landfall(g, p)?;
         }
-        None => {
+        Some(&t) => {
             enter(g, p, t, Enter::default())?;
         }
     }
@@ -1082,7 +1082,7 @@ fn always_9(_g: &Game, _p: PlayerId, _src: PermId) -> Option<f64> {
 fn mord_ult(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     let pl = g.player_mut(p);
     std::mem::swap(&mut pl.hand, &mut pl.library);
-    shuffle_library(g, p);
+    crate::engine::tutors::shuffle_only(g, p);
     Ok(())
 }
 
@@ -1409,7 +1409,7 @@ fn hydra_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
             enter(g, o, y, Enter::default())?;
         }
         g.player_mut(o).library.extend(top);
-        shuffle_library(g, o);
+        crate::engine::tutors::shuffle_only(g, o);
     }
     if on(g, o, src) {
         repl::put_plus(g, src, x); // Hardened Scales applies

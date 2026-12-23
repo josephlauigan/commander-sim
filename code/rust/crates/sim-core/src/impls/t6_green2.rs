@@ -187,8 +187,7 @@ fn mycospawn_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
             if let Some(x) = found {
                 remove_card(&mut g.player_mut(p).library, x);
             }
-            shuffle_library(g, p);
-            found
+            crate::engine::zones::searched(g, p, found.into_iter().collect()).first().copied()
         };
         if let Some(x) = found {
             crate::glog!(g, "    {} fetches {} (Sowing Mycospawn)", pname(g, p), cname(g, x));
@@ -689,6 +688,25 @@ pub fn ikoria_pick(g: &Game, p: PlayerId, x: i32) -> Option<(CardId, bool)> {
 /// value X or less and put it onto the battlefield; shuffle if you searched the library. X is all the spare mana.
 /// The Siege enters first, a battle with 6 defense counters that an opponent protects (`card_models3::battle_enter`;
 /// attacked through `combat::walker_attacks`, defeated: Zilortha, Apex of Ikoria).
+/// a person's Invasion of Ikoria: a card in the graveyard, or a search of the library (true)
+fn ikoria_person(g: &mut Game, p: PlayerId, x: i32) -> Res<Option<(CardId, bool)>> {
+    let ok = |g: &Game, c: CardId| {
+        let d = g.db.get(c);
+        d.creature && !d.has_subtype("human") && d.cmc as i32 <= x
+    };
+    let gy: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&c| ok(g, c)).collect();
+    if !gy.is_empty() {
+        let labels: Vec<String> = gy.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
+        let prompt = "Invasion of Ikoria: put which creature card from your graveyard onto the battlefield?";
+        let way_out = Some("search your library instead");
+        if let Some(k) = crate::human::choices::choose(g, p, "choose", prompt, &labels, way_out, None)? {
+            return Ok(Some((gy[k], false)));
+        }
+    }
+    let prompt = format!("Invasion of Ikoria: search for a non-Human creature card with mana value {x} or less");
+    Ok(crate::human::choices::search(g, p, &ok, 1, &prompt, true)?.first().map(|&c| (c, true)))
+}
+
 fn ikoria_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let x = ctx.x.max(0);
     let battle = ctx.owner.is_none_or(|o| o == p);
@@ -699,10 +717,16 @@ fn ikoria_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
         times = crate::engine::hooks::enters_trigger_times(g, p, Some(w), Some(w));
     }
     for _ in 0..times {
-        if let Some((c, lib)) = ikoria_pick(g, p, x) {
+        let pick = if crate::human::is_human(g, p) { ikoria_person(g, p, x)? } else { ikoria_pick(g, p, x) };
+        if let Some((c, lib)) = pick {
             if lib {
-                remove_card(&mut g.player_mut(p).library, c);
-                shuffle_library(g, p);
+                // (a person's search ended as they picked)
+                if !crate::human::is_human(g, p) {
+                    remove_card(&mut g.player_mut(p).library, c);
+                    if crate::engine::zones::searched(g, p, vec![c]).is_empty() {
+                        continue;
+                    }
+                }
                 g.player_mut(p).stat("tutored", 1);
             } else {
                 remove_card(&mut g.player_mut(p).gy, c);
@@ -714,7 +738,7 @@ fn ikoria_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
                 cname(g, c)
             );
             enter(g, p, c, Enter::default())?;
-        } else if g.player(p).library.len() > 1 {
+        } else if !crate::human::is_human(g, p) && g.player(p).library.len() > 1 {
             shuffle_library(g, p); // a failed search of the library still shuffles
         }
     }

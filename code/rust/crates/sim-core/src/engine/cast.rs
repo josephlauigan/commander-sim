@@ -1559,10 +1559,7 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
         add_treasure(g, p, n)?;
     }
     if let Some(n) = t.int(Tag::Lr) {
-        land_ramp(g, p, n.max(0) as u32, t.has(Tag::Lrt))?;
-        if t.has(Tag::Lh) {
-            land_to_hand(g, p)?;
-        }
+        basic_search(g, p, n.max(0) as u32, t.has(Tag::Lrt), u32::from(t.has(Tag::Lh)))?;
     }
     if t.has(Tag::Ringtempt) {
         cardcode::ring_tempt(g, p)?; // Ringsight: the Ring tempts you first

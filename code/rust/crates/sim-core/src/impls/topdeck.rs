@@ -7,7 +7,6 @@ use crate::cards::CardDb;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::stack::{ability_window, trigger_window};
-use crate::engine::tutors::shuffle_library;
 use crate::engine::values::once_per_turn;
 use crate::engine::zones::{draw, leave, max_by, min_by};
 use crate::flow::Res;
@@ -149,7 +148,7 @@ fn ponder(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
         };
         g.player_mut(p).library.extend(order.iter().rev().copied());
         if crate::human::choices::yes_no(g, p, "Ponder: shuffle your library?")? {
-            shuffle_library(g, p);
+            crate::engine::tutors::shuffle_only(g, p);
         }
         draw(g, p, 1, false)?;
         return Ok("gy");
@@ -157,7 +156,7 @@ fn ponder(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     let best = top.iter().map(|&x| desire(g, p, x)).fold(f64::NEG_INFINITY, f64::max);
     if !top.is_empty() && best < KEEP {
         g.player_mut(p).library.extend(top);
-        shuffle_library(g, p);
+        crate::engine::tutors::shuffle_only(g, p);
     } else {
         arrange(g, p, &top);
     }

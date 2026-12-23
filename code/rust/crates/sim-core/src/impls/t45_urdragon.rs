@@ -57,7 +57,7 @@ use crate::engine::pool::Kind;
 use crate::engine::pool::Restr;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
-use crate::engine::tutors::{card_worth, shuffle_library};
+use crate::engine::tutors::{card_worth};
 use crate::engine::values::{card_name, colors_of, epow, has_type};
 use crate::engine::zones::{Enter, Tokens, Zone, add_treasure, draw, enter, enter_token_copy_with, leave, make_tokens};
 use crate::flow::Res;
@@ -1056,19 +1056,17 @@ fn scion_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !ability_window(g, p, Some(src), "a Dragon into the graveyard", None, None)? {
         return Ok(true);
     }
-    let cs: Vec<CardId> = g.player(p).library.iter().copied().filter(|&c| dragon_creature_card(g, c)).collect();
-    if let Some(c) = crate::engine::zones::max_by(&cs, |c| body_worth(g, p, c)) {
-        let lib = &mut g.player_mut(p).library;
-        if let Some(i) = lib.iter().position(|&x| x == c) {
-            lib.remove(i);
-            g.player_mut(p).gy.push(c);
-            crate::glog!(g, "    {} puts {} into the graveyard (Scion of the Ur-Dragon)", pname(g, p), cname(g, c));
-            if live(g, src) {
-                crate::impls::t6_scion::become_copy(g, src, c); // "Scion becomes a copy of that card until end of turn"
-            }
+    let dragon = |g: &Game, c: CardId| dragon_creature_card(g, c);
+    let got = crate::engine::zones::search_cards(g, p, 1, "Scion of the Ur-Dragon", &dragon, &mut |g, cs| {
+        crate::engine::zones::max_by(cs, |c| body_worth(g, p, c)).into_iter().collect()
+    })?;
+    for c in got {
+        g.player_mut(p).gy.push(c);
+        crate::glog!(g, "    {} puts {} into the graveyard (Scion of the Ur-Dragon)", pname(g, p), cname(g, c));
+        if live(g, src) {
+            crate::impls::t6_scion::become_copy(g, src, c); // "Scion becomes a copy of that card until end of turn"
         }
     }
-    shuffle_library(g, p);
     Ok(true)
 }
 
@@ -1097,26 +1095,24 @@ fn tiamat_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         }
         return Ok(());
     }
-    let mut cs: Vec<CardId> =
-        g.player(p).library.iter().copied().filter(|&c| dragon_card(g, c) && cname(g, c) != TIAMAT).collect();
-    cs.sort_by(|&a, &b| body_worth(g, p, b).total_cmp(&body_worth(g, p, a)));
-    let mut got: Vec<CardId> = vec![];
-    for c in cs {
-        if got.len() < 5 && !got.iter().any(|&x| cname(g, x) == cname(g, c)) {
-            got.push(c);
+    let other = |g: &Game, c: CardId| dragon_card(g, c) && cname(g, c) != TIAMAT;
+    let got = crate::engine::zones::search_cards(g, p, 5, "Tiamat", &other, &mut |g, cs| {
+        let mut cs = cs.to_vec();
+        cs.sort_by(|&a, &b| body_worth(g, p, b).total_cmp(&body_worth(g, p, a)));
+        let mut got: Vec<CardId> = vec![];
+        for c in cs {
+            if got.len() < 5 && !got.iter().any(|&x| cname(g, x) == cname(g, c)) {
+                got.push(c);
+            }
         }
-    }
+        got
+    })?;
     for &c in &got {
-        let lib = &mut g.player_mut(p).library;
-        if let Some(i) = lib.iter().position(|&x| x == c) {
-            lib.remove(i);
-            g.player_mut(p).hand.push(c);
-            crate::engine::tutors::log_found(g, p, c, "hand", "Tiamat");
-        }
+        g.player_mut(p).hand.push(c);
+        crate::engine::tutors::log_found(g, p, c, "hand", "Tiamat");
     }
     let names: Vec<&str> = got.iter().map(|&c| cname(g, c)).collect();
     crate::glog!(g, "    Tiamat finds {}", names.join(", "));
-    shuffle_library(g, p);
     Ok(())
 }
 

@@ -23,11 +23,9 @@ use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, counter_window, may_window, trigger_ability_window, trigger_window};
-use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{card_name, epow, pval, untargetable};
 use crate::engine::zones::{
-    Enter, Tokens, bounce, draw, enter, exile_perm, landfall, leave, make_tokens, max_by, searchable,
-};
+    Enter, Tokens, bounce, draw, enter, exile_perm, landfall, leave, make_tokens, max_by, };
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -1182,18 +1180,14 @@ fn behind_on_lands(g: &Game, p: PlayerId) -> bool {
 /// Search p's library for up to `n` Plains cards (`basic`: only basic Plains), then shuffle. They go to the hand
 /// (revealed) or onto the battlefield, tapped. Returns how many were found.
 fn fetch_plains(g: &mut Game, p: PlayerId, n: u32, basic: bool, to_hand: bool) -> Res<u32> {
-    let mut found = 0;
-    for _ in 0..n {
-        let Some(c) = searchable(g, p).into_iter().find(|&c| {
-            let d = g.db.get(c);
-            d.land && d.has_subtype("plains") && (!basic || d.basic)
-        }) else {
-            break;
-        };
-        let lib = &mut g.player_mut(p).library;
-        let i = lib.iter().position(|&x| x == c).unwrap();
-        lib.remove(i);
-        found += 1;
+    let plains = |g: &Game, c: CardId| {
+        let d = g.db.get(c);
+        d.land && d.has_subtype("plains") && (!basic || d.basic)
+    };
+    let prompt = "Search your library for a Plains card";
+    let got = crate::engine::zones::search_cards(g, p, n as usize, prompt, &plains, &mut |_, cs| cs.to_vec())?;
+    let found = got.len() as u32;
+    for c in got {
         if to_hand {
             g.player_mut(p).hand.push(c);
             g.player_mut(p).seen.insert(c);
@@ -1202,7 +1196,6 @@ fn fetch_plains(g: &mut Game, p: PlayerId, n: u32, basic: bool, to_hand: bool) -
             landfall(g, p)?;
         }
     }
-    shuffle_library(g, p);
     Ok(found)
 }
 

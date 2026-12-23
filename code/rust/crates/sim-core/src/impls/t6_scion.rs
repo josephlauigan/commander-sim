@@ -31,7 +31,6 @@ use crate::engine::cast::copy_spell;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay, cost_of, next_turn_mana, pay};
 use crate::engine::stack::{ability_window, trigger_window};
-use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{epow, has_type};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
@@ -132,18 +131,16 @@ pub fn activate(g: &mut Game, src: PermId, p: PlayerId, dragons: &[&str]) -> Res
         if !ability_window(g, p, Some(src), &label, None, None)? || g.over {
             continue; // countered (Stifle)
         }
-        if let Some(c) = dragon_in_lib(g, p, name) {
-            let lib = &mut g.player_mut(p).library;
-            if let Some(i) = lib.iter().position(|&x| x == c) {
-                lib.remove(i);
-            }
+        let want = dragon_in_lib(g, p, name);
+        let it = |_: &Game, x: CardId| Some(x) == want;
+        let got = crate::engine::zones::search_cards(g, p, 1, "Scion of the Ur-Dragon", &it, &mut |_, cs| cs.to_vec())?;
+        if let Some(&c) = got.first() {
             g.player_mut(p).gy.push(c);
             g.player_mut(p).stat(intern(&format!("scion|act|{name}")), 1);
             if live(g, src) {
                 become_copy(g, src, c);
             }
         }
-        shuffle_library(g, p);
     }
     Ok(true)
 }

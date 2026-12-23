@@ -12,7 +12,7 @@ use crate::engine::mana::{
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, counter_window, trigger_window};
-use crate::engine::tutors::{card_worth, shuffle_library, tutor};
+use crate::engine::tutors::{card_worth, tutor};
 use crate::engine::values::{epow, has_type, pval, threat};
 use crate::engine::zones::{Enter, Tokens, bounce, die, enter, leave, make_tokens, min_by, searchable};
 use crate::flow::Res;
@@ -281,11 +281,13 @@ fn clancaller_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
     if !ability_window(g, p, Some(src), "search for Elvish Clancaller", None, None)? {
         return Ok(true);
     }
-    let Some(c) = find(g) else { return Ok(true) };
-    remove_card(&mut g.player_mut(p).library, c);
-    shuffle_library(g, p);
-    enter(g, p, c, Enter::default())?;
-    crate::glog!(g, "  {} fetches another Elvish Clancaller", pname(g, p));
+    let named = |g: &Game, c: CardId| &*g.db.get(c).name == "Elvish Clancaller";
+    let prompt = "Search your library for Elvish Clancaller";
+    let got = crate::engine::zones::search_cards(g, p, 1, prompt, &named, &mut |_, cs| cs.to_vec())?;
+    for c in got {
+        enter(g, p, c, Enter::default())?;
+        crate::glog!(g, "  {} fetches another Elvish Clancaller", pname(g, p));
+    }
     Ok(true)
 }
 
@@ -514,16 +516,17 @@ fn reshape(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let Some(sac) = min_by(&arts, |m| pval(g, m)) else { return Ok("gy") };
     die(g, sac, "sac")?;
     let x = ctx.x;
-    let cs: Vec<CardId> = searchable(g, p)
+    let art = |g: &Game, y: CardId| g.db.get(y).types.has(Types::ARTIFACT) && g.db.get(y).cmc as i32 <= x;
+    let prompt = "Reshape: search your library for an artifact card";
+    let got = crate::engine::zones::search_cards(g, p, 1, prompt, &art, &mut |g, cs| {
+        first_max(cs, |y| {
+            let d = g.db.get(y);
+            (IC_COMBO_ART.contains(&&*d.name), card_worth(g, p, y, false), d.cmc)
+        })
         .into_iter()
-        .filter(|&y| g.db.get(y).types.has(Types::ARTIFACT) && g.db.get(y).cmc as i32 <= x)
-        .collect();
-    if let Some(y) = first_max(&cs, |y| {
-        let d = g.db.get(y);
-        (IC_COMBO_ART.contains(&&*d.name), card_worth(g, p, y, false), d.cmc)
-    }) {
-        remove_card(&mut g.player_mut(p).library, y);
-        shuffle_library(g, p);
+        .collect()
+    })?;
+    for y in got {
         enter(g, p, y, Enter::default())?;
     }
     Ok("gy")
@@ -776,8 +779,7 @@ fn crop_rotation(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
         if let Some(t) = t {
             remove_card(&mut g.player_mut(p).library, t);
         }
-        shuffle_library(g, p);
-        t
+        crate::engine::zones::searched(g, p, t.into_iter().collect()).first().copied()
     };
     let Some(target) = found else { return Ok("gy") };
     g.player_mut(p).stat("tutored", 1);

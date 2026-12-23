@@ -12,7 +12,7 @@ use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
-use crate::engine::tutors::{card_worth, shuffle_library, tutor, tutor_to_top};
+use crate::engine::tutors::{card_worth, tutor, tutor_to_top};
 use crate::engine::values::{epow, etgh, has_type, pval, threat, untargetable};
 use crate::engine::zones::{
     Enter, Tokens, die, discard_cards, draw, enter, enter_token_copy, make_tokens, max_by, mill, minus_counter,
@@ -134,7 +134,7 @@ pub fn urza_top(g: &mut Game, src: PermId, p: PlayerId) -> Res {
         if g.player(p).library.is_empty() {
             return Ok(());
         }
-        shuffle_library(g, p);
+        crate::engine::tutors::shuffle_only(g, p);
         let c = g.player_mut(p).library.pop().unwrap();
         crate::glog!(g, "  Urza: {} off the top, free", g.db.get(c).name);
         if crate::human::is_human(g, p) {
@@ -222,14 +222,14 @@ pub const IC_COMBO_ART: [&str; 6] = [
 /// t5._tezz_minus: -X (all its loyalty): an artifact with mana value X or less onto the battlefield
 fn tezz_minus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     let x = g.perm(src).loyalty.unwrap_or(0);
-    let cs: Vec<CardId> =
-        searchable(g, p).into_iter().filter(|&c| is_art_card(g, c) && g.db.get(c).cmc as i32 <= x).collect();
+    let art = |g: &Game, c: CardId| is_art_card(g, c) && g.db.get(c).cmc as i32 <= x;
     let pref = ["Isochron Scepter", "Power Artifact", "Basalt Monolith", "Grim Monolith", "Mycosynth Lattice"];
-    if let Some(c) =
-        first_max(&cs, |c| (pref.contains(&&*g.db.get(c).name), card_worth(g, p, c, false), g.db.get(c).cmc))
-    {
-        remove_card(&mut g.player_mut(p).library, c);
-        shuffle_library(g, p);
+    let got = crate::engine::zones::search_cards(g, p, 1, "Tezzeret: search for an artifact", &art, &mut |g, cs| {
+        first_max(cs, |c| (pref.contains(&&*g.db.get(c).name), card_worth(g, p, c, false), g.db.get(c).cmc))
+            .into_iter()
+            .collect()
+    })?;
+    for c in got {
         enter(g, p, c, Enter::default())?;
     }
     Ok(())
@@ -313,13 +313,14 @@ fn totem(_g: &Game, _src: Src, _p: PlayerId) -> i32 {
 #[allow(dead_code)]
 fn whir(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let x = ctx.x;
-    let cs: Vec<CardId> =
-        searchable(g, p).into_iter().filter(|&y| is_art_card(g, y) && g.db.get(y).cmc as i32 <= x).collect();
-    if let Some(y) =
-        first_max(&cs, |y| (IC_COMBO_ART.contains(&&*g.db.get(y).name), card_worth(g, p, y, false), g.db.get(y).cmc))
-    {
-        remove_card(&mut g.player_mut(p).library, y);
-        shuffle_library(g, p);
+    let art = |g: &Game, y: CardId| is_art_card(g, y) && g.db.get(y).cmc as i32 <= x;
+    let prompt = "Whir of Invention: search your library for an artifact card";
+    let got = crate::engine::zones::search_cards(g, p, 1, prompt, &art, &mut |g, cs| {
+        first_max(cs, |y| (IC_COMBO_ART.contains(&&*g.db.get(y).name), card_worth(g, p, y, false), g.db.get(y).cmc))
+            .into_iter()
+            .collect()
+    })?;
+    for y in got {
         enter(g, p, y, Enter::default())?;
     }
     Ok("gy")
@@ -778,7 +779,7 @@ fn zur(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> Res
         return Ok(vec![]);
     };
     remove_card(&mut g.player_mut(p).library, c);
-    shuffle_library(g, p);
+    let Some(&c) = crate::engine::zones::searched(g, p, vec![c]).first() else { return Ok(vec![]) };
     let host = zur_host(g, p, src, c).flatten();
     g.attach_to = host;
     // a lock Aura (Arrest ...) has no enter hook of its own that honours `attach_to`: its removal code picks a target

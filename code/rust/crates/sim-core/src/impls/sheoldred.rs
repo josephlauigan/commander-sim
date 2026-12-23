@@ -18,7 +18,7 @@ use crate::engine::pool::Kind;
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::{ability_run, may_window, may_window_ask, target_window, trigger_window};
-use crate::engine::tutors::{card_worth, shuffle_library};
+use crate::engine::tutors::{card_worth};
 use crate::engine::values::{epow, etgh, player_hexproof_from, pval, untargetable};
 use crate::engine::zones::{
     Enter, Zone, discard_cards, draw, enter, exile_perm, land_to_hand, leave, make_artifact_tokens, max_by, min_by,
@@ -34,7 +34,6 @@ use crate::tag::Tag;
 use super::bites::crime;
 pub use super::bites::gained_life;
 use super::lands::{can_pay_without, pay_without};
-use super::partials::remove_card;
 
 // ------------------------------------------------------------------ helpers
 fn name_of(g: &Game, c: CardId) -> &str {
@@ -301,11 +300,11 @@ fn crawler_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::engine::mana::pay(g, p, 2, "", false)?;
     crate::glog!(g, "  {} swampcycles Canyon Crawler", g.player(p).name);
     discard_cards(g, p, &[c])?;
-    if let Some(s) = g.player(p).library.iter().rev().copied().find(|&x| name_of(g, x) == "Swamp") {
-        remove_card(&mut g.player_mut(p).library, s);
-        g.player_mut(p).hand.push(s);
-    }
-    shuffle_library(g, p);
+    let swamp = |g: &Game, x: CardId| g.db.get(x).land && (name_of(g, x) == "Swamp" || g.db.get(x).has_subtype("swamp"));
+    let got = crate::engine::zones::search_cards(g, p, 1, "Swampcycling", &swamp, &mut |g, cs| {
+        cs.iter().rev().copied().find(|&x| name_of(g, x) == "Swamp").or(cs.last().copied()).into_iter().collect()
+    })?;
+    g.player_mut(p).hand.extend(got);
     Ok(true)
 }
 

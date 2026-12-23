@@ -16,10 +16,10 @@ use crate::engine::repl;
 use crate::engine::stack::{
     ability_window, ability_window_card, counter_window, counterable, target_window, trigger_window,
 };
-use crate::engine::tutors::{card_worth, shuffle_library};
+use crate::engine::tutors::{card_worth};
 use crate::engine::values::{card_name, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{
-    Enter, Tokens, add_treasure, agent_for, agent_take, draw, enter, make_tokens, max_by, min_by, searchable,
+    Enter, Tokens, add_treasure, draw, enter, make_tokens, max_by, min_by, searchable,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Src};
@@ -166,13 +166,9 @@ fn magda_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(true);
     }
-    remove_card(&mut g.player_mut(p).library, t);
-    shuffle_library(g, p);
-    match agent_for(g, p) {
-        Some(a) => agent_take(g, a, p, t),
-        None => {
-            enter(g, p, t, Enter::default())?;
-        }
+    let it = |_: &Game, x: CardId| x == t;
+    for t in crate::engine::zones::search_cards(g, p, 1, "Magda", &it, &mut |_, cs| cs.to_vec())? {
+        enter(g, p, t, Enter::default())?;
     }
     Ok(true)
 }

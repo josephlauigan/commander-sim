@@ -13,7 +13,7 @@ use crate::engine::mana::{
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{abilities_answered, ability_window, counter_window, stack_window, trigger_window};
-use crate::engine::tutors::{card_worth, shuffle_library};
+use crate::engine::tutors::{card_worth};
 use crate::engine::values::{epow, etgh, has_type, indestructible, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{
     Enter, Tokens, bounce, die, discard_cards, draw, enter, enter_token_copy, exile_perm, leave, make_tokens, max_by,
@@ -2476,7 +2476,7 @@ fn vault(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
             return Ok("gy");
         }
         if top.iter().any(|x| wish.contains(x)) || i == 5 || g.player(p).life <= 15 || g.player(p).library.len() < 10 {
-            shuffle_library(g, p);
+            crate::engine::tutors::shuffle_only(g, p);
             crate::ai::topdeck::arrange(g, p, &top);
             return Ok("gy");
         }

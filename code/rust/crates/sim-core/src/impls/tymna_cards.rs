@@ -1159,20 +1159,18 @@ fn godo_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if gear.is_empty() || !trigger_window(g, o, Some(src), "search for an Equipment and attach it", Some(6.0))? {
         return Ok(());
     }
-    let Some(c) = max_by(&gear, |c| godo_gear_score(g, c, src)) else { return Ok(()) };
-    let lib = &mut g.player_mut(o).library;
-    if let Some(i) = lib.iter().position(|&x| x == c) {
-        lib.remove(i);
+    let equip = |g: &Game, c: CardId| g.db.get(c).has_subtype("equipment");
+    let got = crate::engine::zones::search_cards(g, o, 1, "Godo: search for an Equipment card", &equip, &mut |g, cs| {
+        max_by(cs, |c| godo_gear_score(g, c, src)).into_iter().collect()
+    })?;
+    for c in got {
+        g.player_mut(o).seen.insert(c);
+        let e = enter(g, o, c, Enter { sick: false, ..Default::default() })?;
+        crate::glog!(g, "    Godo fetches {} and attaches it", g.db.get(c).name);
+        if live(g, e) && live(g, src) {
+            super::cloud::attach(g, e, src);
+        }
     }
-    g.player_mut(o).seen.insert(c);
-    let e = enter(g, o, c, Enter { sick: false, ..Default::default() })?;
-    crate::glog!(g, "    Godo fetches {} and attaches it", g.db.get(c).name);
-    if live(g, e) && live(g, src) {
-        super::cloud::attach(g, e, src);
-    }
-    let mut lib = std::mem::take(&mut g.player_mut(o).library);
-    g.rng.shuffle(&mut lib);
-    g.player_mut(o).library = lib;
     Ok(())
 }
 

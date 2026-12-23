@@ -1579,7 +1579,7 @@ fn voucher_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         remove_first(&mut g.player_mut(p).hand, c);
         g.player_mut(p).library.push(c);
     }
-    shuffle_library(g, p);
+    crate::engine::tutors::shuffle_only(g, p);
     crate::glog!(g, "  {} Credit Voucher: shuffles {} card(s) away and draws {}", pname(g, p), junk.len(), junk.len());
     draw(g, p, junk.len() as u32, false)?;
     Ok(true)

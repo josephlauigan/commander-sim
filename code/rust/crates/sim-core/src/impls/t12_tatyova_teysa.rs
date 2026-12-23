@@ -34,7 +34,6 @@ use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, counter_window, trigger_window};
-use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{colors_of, epow, pval, untargetable};
 use crate::engine::zones::{Enter, Tokens, die, enter, land_ramp, landfall, make_tokens, max_by, sac_worth};
 use crate::flow::Res;
@@ -166,7 +165,6 @@ fn footsteps_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(true);
     }
     land_ramp(g, p, 1, false)?;
-    shuffle_library(g, p);
     let pl = g.player_mut(p);
     pl.hand.push(c);
     pl.adv_done.push(c);
@@ -202,7 +200,6 @@ fn entish_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym>
     crate::impls::t3_korvold::sac_worst_land(g, p)?;
     let big = g.player(p).perms.iter().any(|&m| live(g, m) && g.is_creature(m) && epow(g, m) >= 4);
     land_ramp(g, p, if big { 3 } else { 2 }, true)?;
-    shuffle_library(g, p);
     Ok("gy")
 }
 

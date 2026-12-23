@@ -26,7 +26,7 @@ use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
-use crate::engine::tutors::{card_worth, shuffle_library};
+use crate::engine::tutors::{card_worth};
 use crate::engine::values::{epow, etgh, has_type, indestructible, once_per_turn, ptypes, pval, untargetable};
 use crate::engine::zones::{Enter, draw, enter, max_by, searchable};
 use crate::flow::Res;
@@ -717,10 +717,9 @@ fn sunforger_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !ability_window(g, p, Some(src), "search for an instant and cast it", None, None)? {
         return Ok(true);
     }
-    let pl = g.player_mut(p);
-    let Some(i) = pl.library.iter().position(|&x| x == c) else { return Ok(true) };
-    pl.library.remove(i);
-    shuffle_library(g, p);
+    let it = |_: &Game, x: CardId| x == c;
+    let got = crate::engine::zones::search_cards(g, p, 1, "Sunforger", &it, &mut |_, cs| cs.to_vec())?;
+    let Some(&c) = got.first() else { return Ok(true) };
     g.last_x = 0;
     let ctx = spell_targets(g, p, c, None);
     crate::glog!(g, "    {} casts {} without paying its mana cost (Sunforger)", pname(g, p), cname(g, c));

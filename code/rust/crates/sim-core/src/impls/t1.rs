@@ -7,10 +7,10 @@ use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, counter_window, trigger_window};
-use crate::engine::tutors::{card_worth, shuffle_library};
+use crate::engine::tutors::{card_worth};
 use crate::engine::values::{commander_out, epow, etgh, has_type, once_per_turn, pval, subtypes, threat, untargetable};
 use crate::engine::zones::{
-    Enter, Tokens, add_treasure, agent_for, agent_take, die, discard_index, draw, enter, enter_token_copy,
+    Enter, Tokens, add_treasure, die, discard_index, draw, enter, enter_token_copy,
     land_to_hand, landfall, leave, make_tokens, max_by, mill, searchable,
 };
 use crate::flow::Res;
@@ -1045,10 +1045,11 @@ fn harbinger(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if m != src || !trigger_window(g, p, Some(src), "search for an Elf, put it on top", None)? {
         return Ok(());
     }
-    let cs: Vec<CardId> = g.player(p).library.iter().copied().filter(|&c| card_sub(g, c, "elf")).collect();
-    if let Some(c) = max_by(&cs, |c| card_worth(g, p, c, false)) {
-        remove_first(&mut g.player_mut(p).library, c);
-        shuffle_library(g, p);
+    let elf = |g: &Game, c: CardId| card_sub(g, c, "elf");
+    let got = crate::engine::zones::search_cards(g, p, 1, "Elvish Harbinger: search for an Elf", &elf, &mut |g, cs| {
+        max_by(cs, |c| card_worth(g, p, c, false)).into_iter().collect()
+    })?;
+    for c in got {
         g.player_mut(p).library.push(c);
     }
     Ok(())
@@ -1101,9 +1102,11 @@ fn lightpaws(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if cands.is_empty() || !controls(g, o, src) {
         return Ok(());
     }
-    let c = first_max(&cands, |c| (g.db.get(c).cmc, card_worth(g, o, c, false))).unwrap();
-    remove_first(&mut g.player_mut(o).library, c);
-    shuffle_library(g, o);
+    let fits = |_: &Game, c: CardId| cands.contains(&c);
+    let got = crate::engine::zones::search_cards(g, o, 1, "Light-Paws: search for an Aura", &fits, &mut |g, cs| {
+        first_max(cs, |c| (g.db.get(c).cmc, card_worth(g, o, c, false))).into_iter().collect()
+    })?;
+    let Some(&c) = got.first() else { return Ok(()) };
     crate::glog!(g, "    Light-Paws fetches {}", g.db.get(c).name);
     g.attach_to = Some(src); // the Aura's enters hook (common) puts it on Light-Paws
     let r = enter(g, o, c, Enter::default());
@@ -1316,10 +1319,9 @@ pub fn tutor_named(
     }
     for &c in &cands {
         remove_first(&mut g.player_mut(p).library, c);
-        if let Some(a) = agent_for(g, p) {
-            agent_take(g, a, p, c);
-            continue;
-        }
+    }
+    let cands = crate::engine::zones::searched(g, p, cands);
+    for &c in &cands {
         let pl = g.player_mut(p);
         if to == "hand" {
             pl.hand.push(c);
@@ -1331,7 +1333,6 @@ pub fn tutor_named(
             crate::engine::tutors::log_found(g, p, c, "hand", by);
         }
     }
-    shuffle_library(g, p);
     Ok(cands)
 }
 

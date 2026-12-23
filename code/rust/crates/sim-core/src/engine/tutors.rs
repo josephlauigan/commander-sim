@@ -114,7 +114,7 @@ pub fn tutor(g: &mut Game, p: PlayerId, kind: &str, by: &str) -> Res {
             &|g: &Game, c: CardId| crate::ai::decks::tutor_ok(g, &kind, c),
             1,
             "Search your library",
-            true,
+            !crate::ai::decks::unrestricted(&kind),
         )?;
         for c in found {
             let pl = g.player_mut(p);
@@ -125,17 +125,17 @@ pub fn tutor(g: &mut Game, p: PlayerId, kind: &str, by: &str) -> Res {
         }
         return Ok(());
     }
-    let Some(name) = ai::tutor_pick(g, p, kind) else { return Ok(()) };
-    let Some(c) = searchable(g, p).into_iter().find(|&c| c == name) else { return Ok(()) };
+    let name = ai::tutor_pick(g, p, kind);
+    let Some(c) = name.and_then(|n| searchable(g, p).into_iter().find(|&c| c == n)) else {
+        shuffle_library(g, p); // it searched and found nothing
+        return Ok(());
+    };
     let lib = &mut g.player_mut(p).library;
     let i = lib.iter().position(|&x| x == c).unwrap();
     lib.remove(i);
     if let Some(a) = agent_for(g, p) {
         agent_take(g, a, p, c);
-        let mut lib = std::mem::take(&mut g.player_mut(p).library);
-        g.rng.shuffle(&mut lib);
-        g.player_mut(p).library = lib;
-        g.player_mut(p).known_top.clear(); // --- ai-fix: B: a shuffle ends what p knew of its top cards
+        shuffle_library(g, p);
         return Ok(());
     }
     let pl = g.player_mut(p);
@@ -308,20 +308,25 @@ pub fn pile_tutor(g: &mut Game, p: PlayerId, n: usize, keep: usize) -> Res {
     // the Doomsday line's Gifts takes four different names, whatever the pile holds (basic lands repeat a name)
     let names = gifts && g.gifts_intent.is_some_and(|(q, _)| q == p);
     let mut cs: Vec<CardId> = vec![];
-    for &c in &g.player(p).library {
+    for c in searchable(g, p) {
         if !cs.contains(&c) && !(names && cs.iter().any(|&x| g.db.get(x).name == g.db.get(c).name)) {
             cs.push(c);
         }
     }
     if cs.is_empty() {
+        shuffle_library(g, p); // it searched and found nothing
         return Ok(());
     }
     if crate::human::is_human(g, p) {
         // practice mode: you pick the cards; the opponent (the AI) still splits them. Only the chosen cards are scored,
         // with no person seated: the AI's scoring of a card can run its targeting, which asked the person (six stray
         // "choose a target" questions before the search)
-        let prompt = format!("Search for up to {n} cards with different names");
-        let pile = crate::human::choices::search(g, p, &|_: &Game, _: CardId| true, n, &prompt, true)?;
+        let prompt = if gifts {
+            format!("Search for up to {n} cards with different names")
+        } else {
+            format!("Search for {n} cards")
+        };
+        let pile = crate::human::choices::search(g, p, &|_: &Game, _: CardId| true, n, &prompt, gifts)?;
         if pile.is_empty() {
             return Ok(());
         }
@@ -605,7 +610,7 @@ pub fn tutor_to_top(g: &mut Game, p: PlayerId, kind: &str, life: i32, by: &str) 
             &|g: &Game, c: CardId| crate::ai::decks::tutor_ok(g, &kind, c),
             1,
             prompt,
-            true,
+            !crate::ai::decks::unrestricted(&kind),
         )?;
         if life > 0 {
             lose_life(g, p, life, Some(p), "other", None)?;
@@ -624,8 +629,10 @@ pub fn tutor_to_top(g: &mut Game, p: PlayerId, kind: &str, life: i32, by: &str) 
     if life > 0 {
         lose_life(g, p, life, Some(p), "other", None)?;
     }
-    let Some(name) = name else { return Ok(()) };
-    let Some(c) = searchable(g, p).into_iter().find(|&c| c == name) else { return Ok(()) };
+    let Some(c) = name.and_then(|n| searchable(g, p).into_iter().find(|&c| c == n)) else {
+        shuffle_library(g, p); // it searched and found nothing
+        return Ok(());
+    };
     let lib = &mut g.player_mut(p).library;
     let i = lib.iter().position(|&x| x == c).unwrap();
     lib.remove(i);

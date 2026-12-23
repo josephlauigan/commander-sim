@@ -13,7 +13,6 @@ use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::{trigger_ability_window, trigger_window};
-use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{colors_of, commander_out, etgh, has_type, pval};
 use crate::engine::zones::{Enter, Tokens, draw, enter, make_artifact_tokens, make_tokens, max_by};
 use crate::flow::Res;
@@ -271,14 +270,19 @@ fn ruins_cycle_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::impls::partials::remove_card(&mut g.player_mut(p).hand, c);
     g.player_mut(p).gy.push(c);
     crate::glog!(g, "    {} plainscycles Angel of the Ruins", g.player(p).name);
-    let lib = &g.player(p).library;
-    if let Some(i) = lib.iter().rposition(|&x| &*g.db.get(x).name == "Plains") {
+    let plains = |g: &Game, x: CardId| {
+        let d = g.db.get(x);
+        d.land && (&*d.name == "Plains" || d.has_subtype("plains"))
+    };
+    let got = crate::engine::zones::search_cards(g, p, 1, "Plainscycling", &plains, &mut |g, cs| {
+        let basic = cs.iter().rev().copied().find(|&x| &*g.db.get(x).name == "Plains");
+        basic.or(cs.last().copied()).into_iter().collect()
+    })?;
+    for land in got {
         let pl = g.player_mut(p);
-        let land = pl.library.remove(i);
         pl.hand.push(land);
         pl.seen.insert(land);
     }
-    shuffle_library(g, p);
     Ok(true)
 }
 

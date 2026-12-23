@@ -2733,35 +2733,9 @@ pub fn edict_nth(g: &mut Game, q: PlayerId, least_power: bool, i: usize, n: usiz
 /// the basic land cards (Wastes is basic: a colourless deck's Wayfarer's Bauble, Solemn Simulacrum and Burnished Hart find it)
 pub const BASIC_LANDS: [&str; 6] = ["Forest", "Island", "Plains", "Swamp", "Mountain", "Wastes"];
 
-fn basics_in(g: &Game, p: PlayerId) -> Vec<CardId> {
-    searchable(g, p).into_iter().filter(|&c| BASIC_LANDS.contains(&&*g.db.get(c).name)).collect()
-}
-
 /// search for n basic lands and put them onto the battlefield (tapped or not)
 pub fn land_ramp(g: &mut Game, p: PlayerId, n: u32, tapped: bool) -> Res {
-    let human = crate::human::is_human(g, p);
-    for _ in 0..n {
-        if human {
-            let prompt =
-                format!("Search for a basic land to put onto the battlefield{}", if tapped { " tapped" } else { "" });
-            let Some(c) = crate::human::choices::pick_basic(g, p, &prompt)? else { return Ok(()) };
-            g.add_land_entering(p, c, tapped);
-            landfall(g, p)?;
-            continue;
-        }
-        let basics = basics_in(g, p);
-        let Some(&c) = g.rng.choice(&basics) else { return Ok(()) };
-        let lib = &mut g.player_mut(p).library;
-        let i = lib.iter().position(|&x| x == c).unwrap();
-        lib.remove(i);
-        if let Some(a) = agent_for(g, p) {
-            agent_take(g, a, p, c);
-            continue;
-        }
-        g.add_land_entering(p, c, tapped);
-        landfall(g, p)?;
-    }
-    Ok(())
+    basic_search(g, p, n, tapped, 0)
 }
 
 /// the lands that just entered under p's control: the land-enters event for card code (`Event::LandEnters`), and their
@@ -2891,31 +2865,9 @@ fn landfall_once(g: &mut Game, p: PlayerId, pass: i32, copies: &[i32], land: Opt
     if repeat || hushed_land { Ok(()) } else { cardcode::gy_landfall(g, p) }
 }
 
-/// search for a basic land and put it into your hand. Every such search in the pool reveals the land (landcycling,
-/// Land Tax, Cultivate, Strixhaven Skycoach), so the log names it for everyone
+/// search for a basic land and put it into your hand (landcycling, Land Tax)
 pub fn land_to_hand(g: &mut Game, p: PlayerId) -> Res {
-    if crate::human::is_human(g, p) {
-        if let Some(c) = crate::human::choices::pick_basic(g, p, "Search for a basic land to put into your hand")? {
-            g.player_mut(p).hand.push(c);
-            crate::glog!(g, "    {} reveals {} and puts it into their hand", g.player(p).name, g.db.get(c).name);
-        }
-        crate::engine::tutors::shuffle_library(g, p);
-        return Ok(());
-    }
-    let basics = basics_in(g, p);
-    if let Some(&c) = g.rng.choice(&basics) {
-        let lib = &mut g.player_mut(p).library;
-        let i = lib.iter().position(|&x| x == c).unwrap();
-        lib.remove(i);
-        match agent_for(g, p) {
-            Some(a) => agent_take(g, a, p, c),
-            None => {
-                g.player_mut(p).hand.push(c);
-                crate::glog!(g, "    {} reveals {} and puts it into their hand", g.player(p).name, g.db.get(c).name);
-            }
-        }
-    }
-    Ok(())
+    basic_search(g, p, 0, false, 1)
 }
 
 /// the cards p can find when searching its library (Aven Mindcensor: only the top four)
@@ -2926,6 +2878,87 @@ pub fn searchable(g: &Game, p: PlayerId) -> Vec<CardId> {
         Some(n) => lib[lib.len().saturating_sub(n as usize)..].to_vec(),
         None => lib.clone(),
     }
+}
+
+/// The end of p's search, for the cards it found (already out of the library): an opponent's Opposition Agent takes
+/// them, then the library is shuffled (`tutors::shuffle_library`: what hears a search hears it once, also when nothing
+/// was found). Returns the cards p has to put somewhere.
+pub fn searched(g: &mut Game, p: PlayerId, mut found: Vec<CardId>) -> Vec<CardId> {
+    if let Some(a) = agent_for(g, p) {
+        for c in found.drain(..) {
+            agent_take(g, a, p, c); // Opposition Agent
+        }
+    }
+    crate::engine::tutors::shuffle_library(g, p);
+    found
+}
+
+/// p searches its library for up to k cards matching `pred`, for a person and the AI alike: a person picks them
+/// (`choices::search`, and may fail to find), the AI takes what `ai` picks of the matching cards it can find. Returns
+/// the cards p has to put somewhere, taken out of the library, which is shuffled (`searched`).
+pub fn search_cards(
+    g: &mut Game,
+    p: PlayerId,
+    k: usize,
+    prompt: &str,
+    pred: &dyn Fn(&Game, CardId) -> bool,
+    ai: &mut dyn FnMut(&mut Game, &[CardId]) -> Vec<CardId>,
+) -> Res<Vec<CardId>> {
+    if crate::human::is_human(g, p) {
+        return crate::human::choices::search(g, p, pred, k, prompt, true);
+    }
+    let cands: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| pred(g, c)).collect();
+    let mut found = vec![];
+    for c in ai(g, &cands).into_iter().take(k) {
+        let lib = &mut g.player_mut(p).library;
+        if let Some(i) = lib.iter().position(|&x| x == c) {
+            lib.remove(i);
+            found.push(c);
+        }
+    }
+    Ok(searched(g, p, found))
+}
+
+/// One search for up to `bf + hand` basic land cards (Cultivate: one onto the battlefield tapped, the other into your
+/// hand): the first `bf` found go onto the battlefield, the rest into the hand.
+pub fn basic_search(g: &mut Game, p: PlayerId, bf: u32, tapped: bool, hand: u32) -> Res {
+    let human = crate::human::is_human(g, p);
+    let mut pool = searchable(g, p);
+    let mut found = vec![];
+    for i in 0..bf + hand {
+        let c = if human {
+            let prompt = if i < bf {
+                format!("Search for a basic land to put onto the battlefield{}", if tapped { " tapped" } else { "" })
+            } else {
+                "Search for a basic land to put into your hand".to_string()
+            };
+            crate::human::choices::pick_basic(g, p, &pool, &prompt)?
+        } else {
+            let basics: Vec<CardId> =
+                pool.iter().copied().filter(|&c| BASIC_LANDS.contains(&&*g.db.get(c).name)).collect();
+            g.rng.choice(&basics).copied()
+        };
+        let Some(c) = c else { break };
+        if let Some(at) = pool.iter().position(|&x| x == c) {
+            pool.remove(at);
+        }
+        let lib = &mut g.player_mut(p).library;
+        if let Some(at) = lib.iter().position(|&x| x == c) {
+            lib.remove(at);
+            found.push(c);
+        }
+    }
+    for (i, c) in searched(g, p, found).into_iter().enumerate() {
+        if (i as u32) < bf {
+            g.add_land_entering(p, c, tapped);
+            landfall(g, p)?;
+        } else {
+            // every such search in the pool reveals the land, so the log names it for everyone
+            g.player_mut(p).hand.push(c);
+            crate::glog!(g, "    {} reveals {} and puts it into their hand", g.player(p).name, g.db.get(c).name);
+        }
+    }
+    Ok(())
 }
 
 /// p creates n Treasure tokens (through the token machinery, so Academy Manufactor, Xorn, Chatterfang and token

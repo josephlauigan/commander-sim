@@ -9,7 +9,6 @@ use crate::engine::cast::discard_worst;
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
-use crate::engine::tutors::shuffle_library;
 use crate::engine::values::epow;
 use crate::engine::values::once_per_turn;
 use crate::engine::zones::{Enter, die, enter, max_by, min_by};
@@ -378,9 +377,6 @@ fn engineer_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         }
         g.player_mut(o).gy.push(c);
         crate::glog!(g, "    Goblin Engineer puts {} into the graveyard", g.db.get(c).name);
-    }
-    if human_of(g, o).is_none() {
-        shuffle_library(g, o); // (a person's search shuffled already)
     }
     Ok(())
 }

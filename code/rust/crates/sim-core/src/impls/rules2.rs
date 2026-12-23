@@ -422,16 +422,14 @@ fn kotwo(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         g.opps(o).any(|q| g.player(q).lands.len() > n)
     };
     if behind(g) && crate::engine::stack::may_window(g, o, Some(src), "search for a Plains", None)? && behind(g) {
-        let cs: Vec<CardId> = searchable(g, o)
-            .into_iter()
-            .filter(|&x| {
-                let d = g.db.get(x);
-                d.land && (&*d.name == "Plains" || d.has_subtype("plains"))
-            })
-            .collect();
-        if let Some(&x) = cs.first() {
-            remove_card(&mut g.player_mut(o).library, x);
-            shuffle_library(g, o);
+        let plains = |g: &Game, x: CardId| {
+            let d = g.db.get(x);
+            d.land && (&*d.name == "Plains" || d.has_subtype("plains"))
+        };
+        let got = crate::engine::zones::search_cards(g, o, 1, "Search for a Plains card", &plains, &mut |_, cs| {
+            cs.iter().copied().take(1).collect()
+        })?;
+        for x in got {
             g.add_land(o, x, false);
         }
     }
@@ -1315,16 +1313,16 @@ fn whir(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
         g.perm_mut(m).tapped = true;
     }
     x += arts.len() as i32;
-    let cs: Vec<CardId> = searchable(g, p)
-        .into_iter()
-        .filter(|&y| g.db.get(y).types.has(Types::ARTIFACT) && g.db.get(y).cmc as i32 <= x)
-        .collect();
-    let planned = g.player(p).plan_tutor.filter(|t| g.settings.xtutor && cs.contains(t));
-    if let Some(y) = planned.or_else(|| {
-        first_max(&cs, |y| (IC_COMBO_ART.contains(&&*g.db.get(y).name), card_worth(g, p, y, false), g.db.get(y).cmc))
-    }) {
-        remove_card(&mut g.player_mut(p).library, y);
-        shuffle_library(g, p);
+    let art = |g: &Game, y: CardId| g.db.get(y).types.has(Types::ARTIFACT) && g.db.get(y).cmc as i32 <= x;
+    let prompt = "Whir of Invention: search your library for an artifact card";
+    let got = crate::engine::zones::search_cards(g, p, 1, prompt, &art, &mut |g, cs| {
+        let planned = g.player(p).plan_tutor.filter(|t| g.settings.xtutor && cs.contains(t));
+        let best = || {
+            first_max(cs, |y| (IC_COMBO_ART.contains(&&*g.db.get(y).name), card_worth(g, p, y, false), g.db.get(y).cmc))
+        };
+        planned.or_else(best).into_iter().collect()
+    })?;
+    for y in got {
         enter(g, p, y, Enter::default())?;
     }
     Ok("gy")
@@ -1356,22 +1354,25 @@ fn transmute(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     let Some(s) = transmute_fodder(g, p) else { return Ok("gy") };
     let mv = g.db.get(g.perm(s).cd.unwrap()).cmc;
     die(g, s, "sac")?;
-    let cs: Vec<CardId> = searchable(g, p).into_iter().filter(|&y| g.db.get(y).types.has(Types::ARTIFACT)).collect();
-    if cs.is_empty() {
-        return Ok("gy");
-    }
-    let wish = crate::ai::plans::wish_list(g, p);
-    // --- c1-t6-lines: the line planner named the artifact it is after
-    let planned = g.player(p).plan_tutor.filter(|t| cs.contains(t));
-    let best = planned.unwrap_or_else(|| {
-        first_max(&cs, |y| {
-            let d = g.db.get(y);
-            (wish.contains(&y) && can_pay(g, p, d.cmc.saturating_sub(mv), "", false), card_worth(g, p, y, false))
-        })
-        .unwrap()
-    });
-    remove_card(&mut g.player_mut(p).library, best);
-    shuffle_library(g, p);
+    let art = |g: &Game, y: CardId| g.db.get(y).types.has(Types::ARTIFACT);
+    let prompt = "Transmute Artifact: search your library for an artifact card";
+    let got = crate::engine::zones::search_cards(g, p, 1, prompt, &art, &mut |g, cs| {
+        if cs.is_empty() {
+            return vec![];
+        }
+        let wish = crate::ai::plans::wish_list(g, p);
+        // --- c1-t6-lines: the line planner named the artifact it is after
+        let planned = g.player(p).plan_tutor.filter(|t| cs.contains(t));
+        let best = planned.unwrap_or_else(|| {
+            first_max(cs, |y| {
+                let d = g.db.get(y);
+                (wish.contains(&y) && can_pay(g, p, d.cmc.saturating_sub(mv), "", false), card_worth(g, p, y, false))
+            })
+            .unwrap()
+        });
+        vec![best]
+    })?;
+    let Some(&best) = got.first() else { return Ok("gy") };
     let diff = g.db.get(best).cmc.saturating_sub(mv);
     if can_pay(g, p, diff, "", false) {
         pay(g, p, diff, "", false)?;
@@ -1449,11 +1450,12 @@ fn wishclaw_search(g: &mut Game, p: PlayerId) -> Res {
             .min_by_key(|&x| g.db.get(x).cmc);
         if let Some(x) = pick {
             remove_card(&mut g.player_mut(p).library, x);
-            g.player_mut(p).hand.push(x);
-            g.player_mut(p).stat("tutored", 1);
-            crate::ai::rules::mark_tutored(g, p, x); // --- phase4-rules
-            shuffle_library(g, p);
-            crate::engine::tutors::log_found(g, p, x, "hand", "Wishclaw Talisman");
+            for x in crate::engine::zones::searched(g, p, vec![x]) {
+                g.player_mut(p).hand.push(x);
+                g.player_mut(p).stat("tutored", 1);
+                crate::ai::rules::mark_tutored(g, p, x); // --- phase4-rules
+                crate::engine::tutors::log_found(g, p, x, "hand", "Wishclaw Talisman");
+            }
             return Ok(());
         }
     }
@@ -2316,24 +2318,15 @@ fn farseek_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// a Plains, Island, Swamp or Mountain card (duals included) onto the battlefield tapped
 fn farseek(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     const TYPES: [&str; 4] = ["plains", "island", "swamp", "mountain"];
-    let cs: Vec<CardId> = searchable(g, p)
-        .into_iter()
-        .filter(|&x| {
-            let d = g.db.get(x);
-            d.land && (TYPES.contains(&&*d.name.to_lowercase()) || TYPES.iter().any(|t| d.has_subtype(t)))
-        })
-        .collect();
-    let best = if crate::human::is_human(g, p) {
-        // the person picks which land card to fetch (or none)
-        let labels: Vec<String> = cs.iter().map(|&x| crate::human::choices::card_label(g, x)).collect();
-        let pr = "Farseek: put a Plains, Island, Swamp or Mountain card onto the battlefield tapped";
-        crate::human::choices::choose(g, p, "choose", pr, &labels, Some("none"), None)?.map(|k| cs[k])
-    } else {
-        max_by(&cs, |x| g.db.get(x).tags.str(Tag::C).map_or(0, |s| s.len()) as f64)
+    let typed = |g: &Game, x: CardId| {
+        let d = g.db.get(x);
+        d.land && (TYPES.contains(&&*d.name.to_lowercase()) || TYPES.iter().any(|t| d.has_subtype(t)))
     };
-    if let Some(x) = best {
-        remove_card(&mut g.player_mut(p).library, x);
-        shuffle_library(g, p);
+    let prompt = "Farseek: put a Plains, Island, Swamp or Mountain card onto the battlefield tapped";
+    let got = crate::engine::zones::search_cards(g, p, 1, prompt, &typed, &mut |g, cs| {
+        max_by(cs, |x| g.db.get(x).tags.str(Tag::C).map_or(0, |s| s.len()) as f64).into_iter().collect()
+    })?;
+    for x in got {
         g.add_land(p, x, true);
         crate::glog!(g, "    Farseek finds {}", g.db.get(x).name);
     }

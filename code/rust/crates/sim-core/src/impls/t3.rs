@@ -18,7 +18,7 @@ use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, ability_window_card, counter_window, trigger_window};
-use crate::engine::tutors::{card_worth, shuffle_library};
+use crate::engine::tutors::{card_worth};
 use crate::engine::values::{epow, etgh, has_type, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{
     Enter, Tokens, die, discard_cards, draw, edict, enter, enter_token_copy_with, exile_perm, make_artifact_tokens,
@@ -640,6 +640,7 @@ pub fn put_creature(
 ) -> Res<Option<CardId>> {
     let cs: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).creature && pred(g, c)).collect();
     if cs.is_empty() {
+        crate::engine::zones::searched(g, p, vec![]); // a search that finds nothing is a search all the same
         return Ok(None);
     }
     if crate::human::is_human(g, p) {
@@ -681,7 +682,7 @@ pub fn put_creature(
         }
     };
     remove_card(&mut g.player_mut(p).library, c);
-    shuffle_library(g, p);
+    let Some(&c) = crate::engine::zones::searched(g, p, vec![c]).first() else { return Ok(None) };
     g.player_mut(p).stat("tutored", 1);
     enter(g, p, c, Enter::default())?;
     Ok(Some(c))

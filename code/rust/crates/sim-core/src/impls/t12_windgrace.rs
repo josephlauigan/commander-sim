@@ -48,7 +48,7 @@ use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, land_colors_now, pay, pay_spell, total_mana, total_mana_spell};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, ability_window_card, counter_window, trigger_window};
-use crate::engine::tutors::{card_worth, shuffle_library};
+use crate::engine::tutors::{card_worth};
 use crate::engine::values::epow;
 use crate::engine::zones::{
     Enter, Tokens, discard_cards, draw, enter, landfall, make_tokens, max_by, mill, min_by, searchable,
@@ -425,12 +425,12 @@ fn reclaimer_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> 
     if !ability_window(g, p, Some(src), "search for a land card", None, None)? {
         return Ok(true);
     }
-    if let Some((c, _)) = reclaimer_target(g, p) {
-        remove_card(&mut g.player_mut(p).library, c);
-        shuffle_library(g, p);
+    let land = |g: &Game, c: CardId| g.db.get(c).land;
+    let got = crate::engine::zones::search_cards(g, p, 1, "Elvish Reclaimer", &land, &mut |g, _| {
+        reclaimer_target(g, p).map(|x| x.0).into_iter().collect()
+    })?;
+    for c in got {
         land_onto_bf(g, p, c, true)?;
-    } else {
-        shuffle_library(g, p);
     }
     Ok(true)
 }
@@ -869,12 +869,11 @@ fn mists_defend(
 // ================================================================== Realms Uncharted
 /// up to four lands with different names; an opponent puts the two best into the graveyard, the rest go to hand
 fn realms_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let lib: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();
-    let mut got = pick_lands(g, p, &lib, 4, true);
-    for &c in &got {
-        remove_card(&mut g.player_mut(p).library, c);
-    }
-    shuffle_library(g, p);
+    let land = |g: &Game, c: CardId| g.db.get(c).land;
+    let prompt = "Realms Uncharted: search for up to four land cards";
+    let mut got = crate::engine::zones::search_cards(g, p, 4, prompt, &land, &mut |g, lib| {
+        pick_lands(g, p, lib, 4, true)
+    })?;
     got.sort_by(|&a, &b| land_want(g, p, b, &[]).total_cmp(&land_want(g, p, a, &[])));
     for (i, &c) in got.iter().enumerate() {
         // the opponent chooses two (all of them, with two or fewer found): the best ones
@@ -924,12 +923,11 @@ fn shift_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
         let Some(l) = worst_land(g, p, None).or_else(|| g.player(p).lands.first().copied()) else { break };
         sac_land(g, p, l)?;
     }
-    let lib: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();
-    let got = pick_lands(g, p, &lib, n, false);
-    for &c in &got {
-        remove_card(&mut g.player_mut(p).library, c);
-    }
-    shuffle_library(g, p);
+    let land = |g: &Game, c: CardId| g.db.get(c).land;
+    let prompt = "Scapeshift: search for land cards";
+    let got = crate::engine::zones::search_cards(g, p, n as usize, prompt, &land, &mut |g, lib| {
+        pick_lands(g, p, lib, n, false)
+    })?;
     crate::glog!(g, "    Scapeshift: {} sacrifices {n} lands and finds {}", pname(g, p), got.len());
     for c in got {
         land_onto_bf(g, p, c, true)?;

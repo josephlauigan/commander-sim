@@ -15,7 +15,7 @@ use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::turn::{crack_fetch, remove_land};
-use crate::engine::tutors::{card_worth, shuffle_library};
+use crate::engine::tutors::{card_worth};
 use crate::engine::values::{epow, etgh, has_type, pval, threat, untargetable};
 use crate::engine::zones::{
     Enter, Tokens, die, discard_cards, draw, enter, exiled_from_bf, land_ramp, landfall, leave, make_tokens, max_by,
@@ -1464,11 +1464,10 @@ fn survival_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !ability_window(g, p, Some(src), "search for a creature", None, None)? {
         return Ok(true);
     }
-    if g.player(p).library.contains(&want) {
-        let pl = g.player_mut(p);
-        remove_card(&mut pl.library, want);
-        pl.hand.push(want);
-        shuffle_library(g, p);
+    let it = |_: &Game, x: CardId| x == want;
+    let got = crate::engine::zones::search_cards(g, p, 1, "Survival of the Fittest", &it, &mut |_, cs| cs.to_vec())?;
+    for want in got {
+        g.player_mut(p).hand.push(want);
         g.player_mut(p).stat("tutored", 1);
         crate::ai::rules::mark_tutored(g, p, want); // --- phase4-rules
     }
@@ -1563,9 +1562,11 @@ fn pod_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !ability_window(g, p, Some(src), &label, Some(6.0), None)? || !g.player(p).library.contains(&c) {
         return Ok(true);
     }
-    remove_card(&mut g.player_mut(p).library, c);
-    shuffle_library(g, p);
-    enter(g, p, c, Enter::default())?;
+    let it = |_: &Game, x: CardId| x == c;
+    let got = crate::engine::zones::search_cards(g, p, 1, "Birthing Pod", &it, &mut |_, cs| cs.to_vec())?;
+    for c in got {
+        enter(g, p, c, Enter::default())?;
+    }
     Ok(true)
 }
 

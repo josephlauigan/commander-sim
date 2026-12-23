@@ -758,17 +758,15 @@ fn recruiter(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if !trigger_window(g, o, Some(src), "stack Goblins on top", None)? {
         return Ok(());
     }
-    let mut gs: Vec<CardId> =
-        g.player(o).library.iter().copied().filter(|&c| g.db.get(c).has_subtype("goblin")).collect();
-    sort_by_key(&mut gs, |c| card_worth(g, o, c, false));
-    let gs: Vec<CardId> = gs[gs.len().saturating_sub(4)..].to_vec();
-    for &c in &gs {
-        remove_first(&mut g.player_mut(o).library, c);
-    }
-    let mut lib = std::mem::take(&mut g.player_mut(o).library);
-    g.rng.shuffle(&mut lib);
-    lib.extend(gs);
-    g.player_mut(o).library = lib;
+    let goblin = |g: &Game, c: CardId| g.db.get(c).has_subtype("goblin");
+    let n = g.player(o).library.len();
+    let prompt = "Goblin Recruiter: search for any number of Goblin cards to stack on top";
+    let gs = crate::engine::zones::search_cards(g, o, n, prompt, &goblin, &mut |g, cs| {
+        let mut gs = cs.to_vec();
+        sort_by_key(&mut gs, |c| card_worth(g, o, c, false));
+        gs[gs.len().saturating_sub(4)..].to_vec()
+    })?;
+    g.player_mut(o).library.extend(gs);
     Ok(())
 }
 

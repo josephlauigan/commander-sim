@@ -21,11 +21,11 @@ use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, restr_ok};
 use crate::engine::pool::Restr;
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::{counter_window, trigger_window};
-use crate::engine::tutors::{card_worth, shuffle_library};
+use crate::engine::tutors::{card_worth};
 use crate::engine::values::{colors_of, epow, equipped, etgh, has_type, pval, shielded, threat};
 use crate::engine::zones::{
     Enter, Tokens, Zone, add_treasure, die, discard_cards, draw, enter, exile_perm, leave, make_tokens, max_by, min_by,
-    searchable, to_zone_card,
+    to_zone_card,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
@@ -598,16 +598,14 @@ pub fn emblem_combat(g: &mut Game, p: PlayerId, a: PermId, d: PlayerId, dmg: i32
         check_state(g)?;
     }
     if g.player(p).emblems.contains(&"kaito") {
-        let cs: Vec<CardId> = searchable(g, p)
-            .into_iter()
-            .filter(|&c| {
-                let x = g.db.get(c);
-                x.creature && (x.colors.has('U') || x.colors.has('B'))
-            })
-            .collect();
-        if let Some(c) = first_max(&cs, |c| (g.db.get(c).bomb, card_worth(g, p, c, false))) {
-            remove_card(&mut g.player_mut(p).library, c);
-            shuffle_library(g, p);
+        let ub = |g: &Game, c: CardId| {
+            let x = g.db.get(c);
+            x.creature && (x.colors.has('U') || x.colors.has('B'))
+        };
+        let got = crate::engine::zones::search_cards(g, p, 1, "Kaito's emblem: search for a creature", &ub, &mut |g, cs| {
+            first_max(cs, |c| (g.db.get(c).bomb, card_worth(g, p, c, false))).into_iter().collect()
+        })?;
+        for c in got {
             enter(g, p, c, Enter::default())?;
         }
     }
@@ -1293,7 +1291,7 @@ fn jtms_ult(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     let lib = std::mem::take(&mut pl.library);
     pl.exile.extend(lib);
     pl.library = std::mem::take(&mut pl.hand);
-    shuffle_library(g, q);
+    crate::engine::tutors::shuffle_only(g, q);
     crate::glog!(g, "    Jace exiles {}'s library", pname(g, q));
     Ok(())
 }
@@ -1342,18 +1340,17 @@ pub const UGIN_ULT: WalkerAb = WalkerAb {
 /// Nissa, Who Shakes the World -8: every Forest from the library onto the battlefield tapped (the emblem, lands
 /// indestructible, is recorded in Python as `p.nissa_emblem`, which nothing reads)
 fn nissa_ult(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    let forests: Vec<CardId> = searchable(g, p)
-        .into_iter()
-        .filter(|&c| {
-            let d = g.db.get(c);
-            d.land && (&*d.name == "Forest" || d.has_subtype("forest"))
-        })
-        .collect();
-    for c in forests {
-        remove_card(&mut g.player_mut(p).library, c);
+    let forest = |g: &Game, c: CardId| {
+        let d = g.db.get(c);
+        d.land && (&*d.name == "Forest" || d.has_subtype("forest"))
+    };
+    let n = g.player(p).library.len();
+    let got = crate::engine::zones::search_cards(g, p, n, "Nissa: search for Forests", &forest, &mut |_, cs| {
+        cs.to_vec()
+    })?;
+    for c in got {
         g.add_land(p, c, true);
     }
-    shuffle_library(g, p);
     Ok(())
 }
 

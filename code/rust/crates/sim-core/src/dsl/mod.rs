@@ -1618,52 +1618,40 @@ fn search(g: &mut Game, p: PlayerId, e: &Effect, by: &str) -> Res {
         _ => 1,
     };
     let tapped = e.tapped == Some(true);
-    for _ in 0..k {
-        if f.kind.as_deref() == Some("land") && to == "battlefield" {
-            zones::land_ramp(g, p, 1, tapped)?;
-            continue;
-        }
-        // a basic land to hand; "a land card" (Sylvan Scrying) takes any land through the pick below (it took a basic
-        // only, so a land tutor never found Gaea's Cradle)
-        if f.kind.as_deref() == Some("land") && to == "hand" && f.basic == Some(true) {
-            zones::land_to_hand(g, p)?;
-            continue;
-        }
-        let cands: Vec<CardId> =
-            zones::searchable(g, p).into_iter().filter(|&c| card_matches(g, c, Some(&f))).collect();
-        if cands.is_empty() {
-            return Ok(());
-        }
-        let c = if crate::human::is_human(g, p) {
-            // practice mode: the person searches
-            let fc = f.clone();
-            let mut prompt = "Search your library".to_string();
-            if let Some(t) = f.kind.as_deref().filter(|t| *t != "any") {
-                prompt.push_str(&format!(" for {t} card"));
+    let k = k.max(0) as usize;
+    if f.kind.as_deref() == Some("land") && to == "battlefield" {
+        return zones::land_ramp(g, p, k as u32, tapped);
+    }
+    // a basic land to hand; "a land card" (Sylvan Scrying) takes any land through the pick below (it took a basic
+    // only, so a land tutor never found Gaea's Cradle)
+    if f.kind.as_deref() == Some("land") && to == "hand" && f.basic == Some(true) {
+        return zones::basic_search(g, p, 0, false, k as u32);
+    }
+    let mut prompt = "Search your library".to_string();
+    if let Some(t) = f.kind.as_deref().filter(|t| *t != "any") {
+        prompt.push_str(&format!(" for {t} card"));
+    }
+    let pred = |g: &Game, x: CardId| card_matches(g, x, Some(&f));
+    // a search for any card must take one
+    let any = f.kind.as_deref().is_none_or(|k| k == "any") && Filter { kind: None, ..f.clone() } == Filter::default();
+    let got = if any && crate::human::is_human(g, p) {
+        crate::human::choices::search(g, p, &pred, k, &prompt, false)?
+    } else {
+        zones::search_cards(g, p, k, &prompt, &pred, &mut |g, cands| {
+            let mut left = cands.to_vec();
+            let mut picks = vec![];
+            while picks.len() < k && !left.is_empty() {
+                let pick = crate::ai::dsl_search_pick(g, p, &f, &left);
+                let c = pick.unwrap_or_else(|| {
+                    max_by(&left, |c| card_value(g, p, c) * 1000.0 + g.db.get(c).cmc as f64).unwrap()
+                });
+                left.retain(|&x| x != c);
+                picks.push(c);
             }
-            let got = crate::human::choices::search(
-                g,
-                p,
-                &|g: &Game, x: CardId| card_matches(g, x, Some(&fc)),
-                1,
-                &prompt,
-                true,
-            )?;
-            let Some(&c) = got.first() else { return Ok(()) };
-            g.player_mut(p).library.push(c); // put back: removed below like the AI's pick
-            c
-        } else {
-            let pick = crate::ai::dsl_search_pick(g, p, &f, &cands);
-            pick.unwrap_or_else(|| max_by(&cands, |c| card_value(g, p, c) * 1000.0 + g.db.get(c).cmc as f64).unwrap())
-        };
-        let lib = &mut g.player_mut(p).library;
-        if let Some(i) = lib.iter().position(|&x| x == c) {
-            lib.remove(i);
-        }
-        if let Some(a) = zones::agent_for(g, p) {
-            zones::agent_take(g, a, p, c); // Opposition Agent
-            continue;
-        }
+            picks
+        })?
+    };
+    for c in got {
         match to {
             "battlefield" => {
                 if g.db.get(c).land {
@@ -1673,12 +1661,8 @@ fn search(g: &mut Game, p: PlayerId, e: &Effect, by: &str) -> Res {
                 }
             }
             "graveyard" => g.player_mut(p).gy.push(c),
-            "top" => {
-                if !crate::human::is_human(g, p) {
-                    crate::engine::tutors::shuffle_library(g, p); // (a person's search shuffled already)
-                }
-                crate::engine::tutors::put_known_top(g, p, c); // --- ai-fix: B: p knows the card it put there
-            }
+            // --- ai-fix: B: p knows the card it put there
+            "top" => crate::engine::tutors::put_known_top(g, p, c),
             _ => {
                 g.player_mut(p).hand.push(c);
                 g.player_mut(p).seen.insert(c);

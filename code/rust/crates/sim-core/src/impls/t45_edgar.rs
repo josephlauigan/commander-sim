@@ -58,7 +58,7 @@ use crate::engine::pool::Restr;
 use crate::engine::removal::{apply_removal, apply_wipe};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, target_window, trigger_window};
-use crate::engine::tutors::{card_worth, shuffle_library, tutor};
+use crate::engine::tutors::{card_worth, tutor};
 use crate::engine::values::{epow, etgh, has_type, indestructible, pval, threat, untargetable};
 use crate::engine::zones::{Enter, Tokens, die, draw, enter, make_tokens, max_by, min_by, searchable};
 use crate::flow::Res;
@@ -555,12 +555,14 @@ fn forerunner_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if lib.is_empty() || !trigger_window(g, p, Some(src), "a Vampire card on top of your library", None)? {
         return Ok(());
     }
-    let lib: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| vampire_card(g, c)).collect();
-    let Some(c) = max_by(&lib, |c| card_worth(g, p, c, false)) else { return Ok(()) };
-    remove_card(&mut g.player_mut(p).library, c);
-    shuffle_library(g, p);
-    g.player_mut(p).library.push(c); // the end of the list is the top
-    crate::glog!(g, "    Forerunner of the Legion puts a Vampire card on top");
+    let vamp = |g: &Game, c: CardId| vampire_card(g, c);
+    let got = crate::engine::zones::search_cards(g, p, 1, "Forerunner of the Legion", &vamp, &mut |g, cs| {
+        max_by(cs, |c| card_worth(g, p, c, false)).into_iter().collect()
+    })?;
+    for c in got {
+        g.player_mut(p).library.push(c); // the end of the list is the top
+        crate::glog!(g, "    Forerunner of the Legion puts a Vampire card on top");
+    }
     Ok(())
 }
 

@@ -16,7 +16,6 @@ use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::repl;
 use crate::engine::stack::{ability_run, ability_run_w, ability_window, trigger_window};
-use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{card_name, colors_of, epow, indestructible, ptypes, pval, untargetable};
 use crate::engine::zones::{Enter, Tokens, die, enter, enter_token_copy, exile_perm, make_tokens, max_by};
 use crate::flow::Res;
@@ -637,13 +636,12 @@ fn forgemaster_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool
         die(g, m, "sac")?;
     }
     if ability_window(g, p, Some(src), "search for an artifact", Some(6.0), None)? {
-        let pl = g.player_mut(p);
-        if let Some(i) = pl.library.iter().position(|&x| x == c) {
-            pl.library.remove(i);
+        let it = |_: &Game, x: CardId| x == c;
+        let got = crate::engine::zones::search_cards(g, p, 1, "Kuldotha Forgemaster", &it, &mut |_, cs| cs.to_vec())?;
+        for c in got {
             crate::glog!(g, "    Kuldotha Forgemaster fetches {}", g.db.get(c).name);
             enter(g, p, c, Enter::default())?;
         }
-        shuffle_library(g, p);
     }
     Ok(true)
 }

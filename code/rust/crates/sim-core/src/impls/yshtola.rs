@@ -28,7 +28,7 @@ use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window_card, may_window, trigger_window};
-use crate::engine::tutors::{card_worth, shuffle_library, tutor};
+use crate::engine::tutors::{card_worth, tutor};
 use crate::engine::values::{card_name, epow, protected_from, pval, threat, untargetable};
 use crate::engine::zones::{Enter, die, discard_cards, draw, enter, max_by, min_by};
 use crate::flow::Res;
@@ -913,7 +913,7 @@ pub fn cap_use(g: &mut Game, p: PlayerId, src: PermId, q: PlayerId) -> Res {
             pl.exile.push(c);
         }
     }
-    shuffle_library(g, q);
+    crate::engine::tutors::shuffle_only(g, q);
     let names: Vec<&str> = picks.iter().map(|&c| &*g.db.get(c).name).collect();
     crate::glog!(
         g,

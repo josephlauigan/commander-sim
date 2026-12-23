@@ -1055,20 +1055,13 @@ fn kura_dies(g: &mut Game, _src: Src, m: PermId, _cause: Sym) -> Res {
     }
     if lands_mode {
         // nonbasic lands first (they are the deck's best), then basics
-        let mut found = 0;
-        for basic in [false, true] {
-            while found < 3 {
-                let pick = g.player(p).library.iter().position(|&c| {
-                    let d = g.db.get(c);
-                    d.land && is_basic_name(&d.name) == basic
-                });
-                let Some(i) = pick else { break };
-                let c = g.player_mut(p).library.remove(i);
-                g.player_mut(p).hand.push(c);
-                found += 1;
-            }
-        }
-        crate::engine::tutors::shuffle_library(g, p);
+        let land = |g: &Game, c: CardId| g.db.get(c).land;
+        let got = crate::engine::zones::search_cards(g, p, 3, "Kura: search for land cards", &land, &mut |g, cs| {
+            let mut picks = cs.to_vec();
+            picks.sort_by_key(|&c| is_basic_name(&g.db.get(c).name));
+            picks
+        })?;
+        g.player_mut(p).hand.extend(got);
     } else {
         let x = g.player(p).lands.len() as i32;
         let mut spec = crate::engine::zones::Tokens::new(1, x);
