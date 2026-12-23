@@ -1105,10 +1105,13 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
 /// which gives way to the counter's own destination). `cast_card` and card code that puts its own spell on the stack through
 /// `stack::counter_window_by` both end a countered spell here.
 pub fn countered_to_zone(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: &Ctx, by: Option<CardId>) -> Res {
+    if zone == "copy" {
+        return Ok(()); // a copy of a spell just ceases to exist (CR 704.5e)
+    }
     let lt = by.map(|x| g.db.get(x));
     let land = g.db.get(c).land;
     let o = gy_of(ctx, p); // its owner: a card cast from another player's deck goes back to their zones
-    if g.player(p).is_commander(c) {
+    if g.player(o).is_commander(c) {
         // a countered commander that would go to the graveyard is put into it first (CR 903.9a), so its "put into a
         // graveyard from anywhere" trigger (Ulamog, the Infinite Gyre's) happens; to exile, hand or library (903.9b) it
         // goes to the command zone directly
@@ -1116,7 +1119,7 @@ pub fn countered_to_zone(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: 
         if to_gy {
             crate::engine::zones::gy_arrival(g, o, c, false);
         }
-        g.player_mut(p).set_cmd_zone(c, true);
+        g.player_mut(o).set_cmd_zone(c, true);
     } else if zone == "gy" || ctx.exile_after {
         g.player_mut(o).exile.push(c);
     } else if lt.is_some_and(|x| x.tag(Tag::Lapse)) && !land {
@@ -1326,7 +1329,7 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
         );
         g.cast_target = prev;
         let m = r?;
-        if g.player(p).is_commander(c) {
+        if g.player(ctx.owner.unwrap_or(p)).is_commander(c) {
             g.perm_mut(m).is_cmd = true;
             let turns = g.player(p).turns;
             g.player_mut(p).milestone.entry("cmd_cast").or_insert(turns); // reports: the commander resolved

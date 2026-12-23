@@ -245,6 +245,20 @@ pub fn untargetable_by_its_controller(g: &Game, m: PermId, source: Colors) -> bo
     crate::impls::zur::untargetable_by_you(g, m) || equipped(g, m, Tag::Cloak) || protected_from(g, m, source)
 }
 
+/// may `caster`'s spell or ability, from a source of these colours, target permanent m (CR 702.11, 702.16, 702.18)?
+/// Their own: shroud and protection stop it, hexproof doesn't; anyone else's: hexproof does too
+pub fn may_target(g: &Game, caster: PlayerId, source: Colors, m: PermId) -> bool {
+    let x = g.perm(m);
+    if !x.on_bf || x.phased {
+        return false;
+    }
+    if x.owner == caster {
+        !untargetable_by_its_controller(g, m, source)
+    } else {
+        !untargetable(g, m) && !protected_from(g, m, source) && !crate::impls::tymna_cards::hexproof_from(g, m, source)
+    }
+}
+
 /// q can't be the target of opponents' spells and abilities (Shalai, Voice of Plenty)
 pub fn player_hexproof(g: &Game, q: PlayerId) -> bool {
     crate::engine::hooks::any_player_hexproof(g, q)

@@ -948,6 +948,11 @@ pub fn can_tap_to_pay(g: &Game, p: PlayerId, generic: u32, pips: &str) -> bool {
     can_tap_inner(g, p, generic, pips, false)
 }
 
+/// could p come up with the mana at all: the pool, untapped sources and what they could sacrifice for it (Treasure)
+pub fn could_pay(g: &Game, p: PlayerId, generic: u32, pips: &str) -> bool {
+    can_tap_inner(g, p, generic, pips, true)
+}
+
 /// `can_tap_to_pay`, with `sacrifice`: also counting what the person could sacrifice for mana (as a look ahead)
 fn can_tap_inner(g: &Game, p: PlayerId, generic: u32, pips: &str, sacrifice: bool) -> bool {
     let mut pool = gathered(g, p);

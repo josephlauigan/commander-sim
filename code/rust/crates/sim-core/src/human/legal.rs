@@ -3,7 +3,7 @@
 
 use super::{Target, mana};
 use crate::cards::Types;
-use crate::engine::values::{colors_of, epow, etgh, protected_from, untargetable};
+use crate::engine::values::{colors_of, epow, etgh};
 use crate::engine::{self, cast, hooks};
 use crate::hooks::Event;
 use crate::ids::{CardId, PermId, PlayerId};
@@ -208,6 +208,10 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
         return Some(format!("{} targets a spell: cast it in response to one.", d.name));
     }
     if d.tag(Tag::Ctr) && !d.creature {
+        if zone == "hand" && super::modes::has_other_way(g, p, c) {
+            // a card with another use (Pyroblast's destroy mode), asked by `modes::play`
+            return super::modes::may_cast(g, p, c);
+        }
         return Some(format!("{name} counters a spell: cast it when a spell you can counter is cast."));
     }
     if engine::values::silenced(g, p) {
@@ -338,10 +342,7 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<Target>> {
             if t.has(Tag::Alsoart) && !g.is_creature(m) && !ty_has(g, m, Types::ARTIFACT) {
                 continue;
             }
-            if untargetable(g, m)
-                || protected_from(g, m, pips)
-                || (x.owner != p && crate::impls::tymna_cards::hexproof_from(g, m, pips))
-            {
+            if !engine::values::may_target(g, p, pips, m) {
                 continue;
             }
             if t.has(Tag::Nonblack) && colors_of(g, m).has('B') {
@@ -502,7 +503,29 @@ pub fn check_counter(g: &Game, p: PlayerId, ctr: CardId, spell: CardId) -> Optio
 
 /// `check_counter`; `tapping`: the mana is still to be made (Emet-Selch's trigger taps the person's sources as it resolves), so
 /// the price must be payable by tapping, not only from the pool
-fn check_counter_by(g: &Game, p: PlayerId, ctr: CardId, spell: CardId, tapping: bool) -> Option<String> {
+pub(super) fn check_counter_by(g: &Game, p: PlayerId, ctr: CardId, spell: CardId, tapping: bool) -> Option<String> {
+    if let Some(why) = counter_barred(g, p, ctr, spell) {
+        return Some(why);
+    }
+    let gp = if g.player(p).hand.contains(&ctr) { None } else { engine::gycast::counter_permission(g, p, ctr) };
+    let (gn, pips) = engine::stack::counter_cost(g, ctr, Some(spell), Some(p));
+    let problem = if tapping {
+        (!mana::can_tap_to_pay(g, p, gn, &pips))
+            .then(|| format!("You can't pay {} by tapping your sources.", mana::cost_text(gn, &pips)))
+    } else {
+        mana::card_cost_problem(g, p, ctr, gn, &pips)
+    };
+    let mana_only = gp.as_ref().is_some_and(engine::gycast::counter_mana_only);
+    match problem {
+        None => None,
+        // every alternative the person's payment offers (Force of Will's pitch, Pact, Mindbreak Trap's {0} ...)
+        Some(_) if !mana_only && engine::stack::counter_alt_label(g, p, ctr, Some(spell)).is_some() => None,
+        Some(why) => Some(format!("Can't cast {}. {why}", nm(g, ctr))),
+    }
+}
+
+/// why p can't cast ctr at `spell` whatever their mana: the card, the target, the timing and locks
+pub(super) fn counter_barred(g: &Game, p: PlayerId, ctr: CardId, spell: CardId) -> Option<String> {
     let top = engine::stack::counter_on_top(g, p) == Some(ctr); // (Mystic Forge: cast from the top of the library)
     // --- gycast P2c: or from the graveyard under a permission (a mana-only mark: no alternative cost)
     let gp = if g.player(p).hand.contains(&ctr) { None } else { engine::gycast::counter_permission(g, p, ctr) };
@@ -530,20 +553,7 @@ fn check_counter_by(g: &Game, p: PlayerId, ctr: CardId, spell: CardId, tapping: 
     if g.cast_checks() && !cast::castable(g, p, ctr, zone) {
         return Some(format!("Something on the battlefield stops you casting {} right now.", nm(g, ctr)));
     }
-    let (gn, pips) = engine::stack::counter_cost(g, ctr, Some(spell), Some(p));
-    let problem = if tapping {
-        (!mana::can_tap_to_pay(g, p, gn, &pips))
-            .then(|| format!("You can't pay {} by tapping your sources.", mana::cost_text(gn, &pips)))
-    } else {
-        mana::card_cost_problem(g, p, ctr, gn, &pips)
-    };
-    let mana_only = gp.as_ref().is_some_and(engine::gycast::counter_mana_only);
-    match problem {
-        None => None,
-        // every alternative the person's payment offers (Force of Will's pitch, Pact, Mindbreak Trap's {0} ...)
-        Some(_) if !mana_only && engine::stack::counter_alt_label(g, p, ctr, Some(spell)).is_some() => None,
-        Some(why) => Some(format!("Can't cast {}. {why}", nm(g, ctr))),
-    }
+    None
 }
 
 // ------------------------------------------------------------------ casting from the graveyard

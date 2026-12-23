@@ -1459,7 +1459,6 @@ fn clean_paradise_druid_hexproof_only_while_untapped_and_only_against_opponents(
 }
 
 #[test]
-#[ignore = "engine audit: hexproof stops its own controller, open"]
 fn clean_hexproof_does_not_stop_its_controller() {
     // CR 702.11b: hexproof stops only opponents. Paradise Druid and Privileged Position.
     let mut g = game();

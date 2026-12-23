@@ -14,7 +14,7 @@
 //! (Mystic Confluence is `human::confluence`.)
 
 use super::{Target, choices, legal, mana};
-use crate::engine::values::{colors_of, epow, etgh, protected_from, untargetable};
+use crate::engine::values::{colors_of, epow, etgh, may_target};
 use crate::engine::{self, stack, zones};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
@@ -80,13 +80,7 @@ fn perms(g: &Game) -> impl Iterator<Item = PermId> + '_ {
 
 /// may p's spell c target permanent m (hexproof, shroud, protection)
 fn targetable(g: &Game, p: PlayerId, c: CardId, m: PermId) -> bool {
-    let x = g.perm(m);
-    let colors = g.db.get(c).colors;
-    x.on_bf
-        && !x.phased
-        && !untargetable(g, m)
-        && !protected_from(g, m, colors)
-        && !(x.owner != p && crate::impls::tymna_cards::hexproof_from(g, m, colors))
+    may_target(g, p, g.db.get(c).colors, m)
 }
 
 fn targets(g: &Game, p: PlayerId, c: CardId, keep: impl Fn(PermId) -> bool) -> Vec<PermId> {
@@ -221,8 +215,47 @@ fn ways(g: &Game, p: PlayerId, c: CardId) -> Vec<(Way, String)> {
     out.into_iter().map(|(w, l)| (w, l.to_string())).collect()
 }
 
+/// the permanents p's modal spell c may target (its targeted mode), for a target that is being changed. None: a card
+/// whose targets this module doesn't choose
+pub(super) fn targets_of(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<PermId>> {
+    Some(match &*g.db.get(c).name {
+        "Amazing Acrobatics" | "Icy Reception" | "Fatehold Charm" => creatures(g, p, c),
+        "Warping Wail" => creatures(g, p, c).into_iter().filter(|&m| small(g, m)).collect(),
+        "Spite // Malice" => creatures(g, p, c).into_iter().filter(|&m| !colors_of(g, m).has('B')).collect(),
+        "Red Elemental Blast" => targets(g, p, c, |m| blue(g, m)),
+        "Pyroblast" | "Cryptic Command" => targets(g, p, c, |_| true),
+        "Sudden Setback" => nonlands(g, p, c),
+        _ => return None,
+    })
+}
+
+/// is there something p can do with c right now that isn't aimed at a spell (Pyroblast destroying a permanent)
+pub(super) fn has_other_way(g: &Game, p: PlayerId, c: CardId) -> bool {
+    handles(g, c)
+        && ways(g, p, c)
+            .iter()
+            .any(|w| !matches!(w.0, Way::Counter | Way::CounterTap | Way::CounterSpirit | Way::Transmute))
+}
+
+/// could p do something with c in response right now: a way that works at this speed, and its mana (or an
+/// alternative cost) there
+pub(super) fn usable_in_response(g: &Game, p: PlayerId, c: CardId) -> bool {
+    if may_cast(g, p, c).is_some() {
+        return false;
+    }
+    let (gn, pips) = engine::mana::cost_of(g, p, c);
+    let payable = mana::could_pay(g, p, gn, &pips);
+    ways(g, p, c).iter().any(|w| match w.0 {
+        Way::Counter if cname(g, c) != "Louisoix's Sacrifice" => super::human::can_counter_now(g, p, c),
+        // (a counter way with a further mode: its counter target must be someone else's)
+        Way::CounterTap | Way::CounterSpirit => super::human::can_counter_now(g, p, c),
+        Way::Transmute => false,
+        _ => payable,
+    })
+}
+
 /// timing and locks: why p can't cast c now, or None
-fn may_cast(g: &mut Game, p: PlayerId, c: CardId) -> Why {
+pub(super) fn may_cast(g: &Game, p: PlayerId, c: CardId) -> Why {
     let name = cname(g, c);
     if engine::values::silenced(g, p) {
         return Some("You can't cast spells during this player's turn (Conqueror's Flail).".into());

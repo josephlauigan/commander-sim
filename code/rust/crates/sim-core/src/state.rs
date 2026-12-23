@@ -1259,6 +1259,11 @@ pub struct Ctx {
     pub perms: Vec<PermId>,
     pub faces: Vec<PlayerId>,
     pub cards: Vec<CardId>,
+    /// Mindbreak Trap: the further spells a person targets, by stack item id (two copies of one card are two targets)
+    pub also: Vec<u32>,
+    /// a creature cast to counter a spell with its enters ability (Mystic Snake): the spell meant, by stack item id. The
+    /// creature spell itself targets nothing (`counter` stays None)
+    pub aim: Option<u32>,
     /// --- card-models-2: an ability on the stack that the ability language runs: its card and ability index (a
     /// copy of it can be resolved again, Peter Parker's Camera; its single `target` can be changed, Redirect Lightning)
     pub dsl_ab: Option<(CardId, u16)>,
@@ -1577,6 +1582,13 @@ pub struct Game {
     /// practice mode: the further modes of the counterspell a person is casting (`mode`, `perms`, `kicks`, `victim`),
     /// moved onto its `Ctx` as it goes on the stack (`human::modes`)
     pub person_modes: Option<Box<Ctx>>,
+    /// the stack item the counterspell being priced or paid for is aimed at, so that two spells of one card are told
+    /// apart (`stack::spell_of`); and the X its caster chose when it isn't that spell's mana value (Disrupting Shoal)
+    pub aimed: Option<u32>,
+    pub aim_x: Option<i32>,
+    /// while a creature cast to counter a spell is cast or enters: that spell's stack item, for its cast or enters
+    /// trigger to take
+    pub aim_intent: Option<u32>,
     pub trig_queue: Vec<crate::hooks::Trigger>,
     /// > 0 while a spell or effect is resolving: its triggers wait until it's done
     pub resolving: u32,
@@ -1837,6 +1849,9 @@ impl Game {
             free_counter: false,
             confluence: None,
             person_modes: None,
+            aimed: None,
+            aim_x: None,
+            aim_intent: None,
             trig_queue: vec![],
             resolving: 0,
             work: 0,

@@ -856,7 +856,17 @@ fn stormtamer(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return Ok(Some(why));
     }
     crate::engine::zones::die(g, m, "sac")?;
+    stormtamer_ability(g, p, card, id, imp)?;
+    Ok(None)
+}
+
+/// Siren Stormtamer's ability, its cost paid: it goes on the stack aimed at item `id`
+pub fn stormtamer_ability(g: &mut Game, p: PlayerId, card: CardId, id: u32, imp: f64) -> Res {
     crate::engine::stack::ability_run(g, p, None, Some(card), "counter", Some(imp), None, |g| {
+        // the target is checked again as it resolves (CR 608.2b): it may have been changed
+        if !stormtamer_targets(g, p).contains(&id) {
+            return Ok(());
+        }
         let Some(it) = g.stack.iter().find(|x| x.id == id && !x.countered) else { return Ok(()) };
         if it.kind == crate::state::StackKind::Spell && !crate::engine::stack::counterable(g, it) {
             return Ok(()); // the ability resolves and the spell stays
@@ -869,7 +879,7 @@ fn stormtamer(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         crate::glog!(g, "    {what} is countered ({STORMTAMER})");
         Ok(())
     })?;
-    Ok(None)
+    Ok(())
 }
 
 /// Kozilek, the Great Distortion: the person picks the spell and the card to discard

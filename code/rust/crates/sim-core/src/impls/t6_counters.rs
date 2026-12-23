@@ -16,15 +16,17 @@ use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable, casts_this_turn, on_cast, spell_targets};
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::removal::apply_removal;
-use crate::engine::stack::{counter_window, stack_mv};
+use crate::engine::stack::{
+    counter_window, queue_triggers, resolve_counter, stack_mv, trigger_counter_target, trigger_window,
+};
 use crate::engine::tutors::card_worth;
-use crate::engine::values::{epow, pval, untargetable};
+use crate::engine::values::{epow, pval};
 use crate::engine::zones::{Tokens, die, draw, make_tokens, max_by, min_by, sac_worth};
 use crate::flow::Res;
-use crate::hooks::{Action, Opt, Registry};
+use crate::hooks::{Action, Event, Opt, Registry, TrigAct, Trigger};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::satsum::SatSum;
-use crate::state::{Ctx, Game, StackKind};
+use crate::state::{Ctx, Game, StackItem, StackKind};
 use crate::sym::Sym;
 
 fn cname(g: &Game, c: CardId) -> &str {
@@ -197,41 +199,85 @@ fn stack_index(g: &Game, id: u32) -> Option<usize> {
 
 /// Misdirection: change the target of the spell (stack item `id`) if it has a single target. A spell aimed at one of
 /// q's permanents or at q goes to a permanent of the spell's own controller (the best one it may target), or to its
-/// controller. True if the target changed.
+/// controller; a counterspell aimed at q's spell goes to another spell. True if the target changed.
 pub fn misdirect(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
     let Some(i) = stack_index(g, id) else { return Ok(false) };
     let it = g.stack[i].clone();
-    if it.kind != StackKind::Spell || it.ctx.target.is_some() == it.ctx.face.is_some() {
-        return Ok(false); // no target, or two (a spell with a single target has exactly one)
+    if it.kind != StackKind::Spell || !crate::human::redirect::single_target(&it) {
+        return Ok(false); // no target, or several
     }
     let caster = it.controller;
     let c = it.card.unwrap();
+    if let Some(aim) = it.ctx.counter {
+        if !g.stack.iter().any(|x| x.id == aim && x.controller == q) {
+            return Ok(false);
+        }
+        let Some(n) = other_counter_target(g, q, &it, aim) else { return Ok(false) };
+        crate::glog!(g, "    {} redirects {}", pname(g, q), cname(g, c));
+        g.stack[i].ctx.counter = Some(n);
+        return Ok(true);
+    }
     if let Some(t) = it.ctx.target {
         if g.perm(t).owner != q {
             return Ok(false); // not aimed at us: leave it
         }
-        let d = g.db.get(c);
-        let creature_only = matches!(d.tags.str(crate::tag::Tag::Tgt), Some("c" | "c1"))
-            || d.tags.str(crate::tag::Tag::Rem).is_some_and(|r| r.starts_with("dmg"));
-        let alt: Vec<PermId> = g
-            .player(caster)
-            .perms
-            .iter()
-            .copied()
-            .filter(|&x| x != t && !g.perm(x).phased && !untargetable(g, x) && (!creature_only || g.is_creature(x)))
-            .collect();
+        let alt = other_permanent_targets(g, &it, t);
         let Some(n) = max_by(&alt, |x| pval(g, x)) else { return Ok(false) };
         crate::glog!(g, "    {} redirects {} to {}", pname(g, q), cname(g, c), g.perm(n).name);
         g.stack[i].ctx.target = Some(n);
+        for x in &mut g.stack[i].ctx.perms {
+            if *x == t {
+                *x = n;
+            }
+        }
         return Ok(true);
     }
-    let f = it.ctx.face.unwrap();
+    let Some(f) = it.ctx.face else { return Ok(false) };
     if f != q || !g.player(caster).alive {
         return Ok(false);
     }
     crate::glog!(g, "    {} redirects {} to {}", pname(g, q), cname(g, c), pname(g, caster));
     g.stack[i].ctx.face = Some(caster);
     Ok(true)
+}
+
+/// the spell controller's own permanents that spell `it`, now aimed at t, could be aimed at instead
+fn other_permanent_targets(g: &Game, it: &StackItem, t: PermId) -> Vec<PermId> {
+    let Some(c) = it.card else { return vec![] };
+    let (caster, d) = (it.controller, g.db.get(c));
+    let creature_only = matches!(d.tags.str(crate::tag::Tag::Tgt), Some("c" | "c1"))
+        || d.tags.str(crate::tag::Tag::Rem).is_some_and(|r| r.starts_with("dmg"));
+    // what the card may target at all, where the rules of its targets are known
+    let known = crate::human::legal::spell_targets(g, caster, c);
+    g.player(caster)
+        .perms
+        .iter()
+        .copied()
+        .filter(|&x| x != t && crate::engine::values::may_target(g, caster, d.colors, x))
+        .filter(|&x| match &known {
+            Some(all) => all.contains(&crate::human::Target::Perm(x)),
+            None => !creature_only || g.is_creature(x),
+        })
+        .collect()
+}
+
+/// the spell a counterspell `it`, now aimed at q's spell `aim`, can be turned on instead: the most important one not
+/// q's own
+fn other_counter_target(g: &Game, q: PlayerId, it: &StackItem, aim: u32) -> Option<u32> {
+    let ctr = it.card?;
+    g.stack
+        .iter()
+        .filter(|x| {
+            x.id != it.id
+                && x.id != aim
+                && x.kind == StackKind::Spell
+                && x.controller != q
+                && !x.countered
+                && crate::engine::stack::counter_ok_item(g, it.controller, ctr, x)
+                && crate::engine::stack::counterable(g, x)
+        })
+        .max_by(|a, b| a.imp.total_cmp(&b.imp))
+        .map(|x| x.id)
 }
 
 /// The AI q with Misdirection answers a counterspell (stack item `id`) aimed at q's important spell: it changes the
@@ -253,20 +299,7 @@ pub fn misdirect_counter(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
     if mine.controller != q || mine.imp < 6.0 || mine.countered {
         return Ok(false);
     }
-    let other = g
-        .stack
-        .iter()
-        .filter(|x| {
-            x.id != id
-                && x.id != aim
-                && x.kind == StackKind::Spell
-                && x.controller != q
-                && !x.countered
-                && crate::engine::stack::counter_ok_item(g, it.controller, ctr, x)
-                && crate::engine::stack::counterable(g, x)
-        })
-        .max_by(|a, b| a.imp.total_cmp(&b.imp))
-        .map(|x| x.id);
+    let other = other_counter_target(g, q, &it, aim);
     // (no other spell: the counterspell must be able to target Misdirection itself)
     if other.is_none() && !crate::engine::stack::counter_ok_by(g, it.controller, ctr, mis) {
         return Ok(false);
@@ -304,6 +337,81 @@ pub fn commandeer(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
     Ok(true)
 }
 
+/// The AI q's Siren Stormtamer ({U}, sacrifice it: counter target spell or ability that targets q or a creature of
+/// q's), used on stack item `id` when it saves a creature worth at least the Stormtamer, or q from a heavy hit
+pub fn stormtamer_respond(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
+    use crate::human::abilities::{STORMTAMER, stormtamer_ability, stormtamer_targets};
+    let Some(m) = g
+        .player(q)
+        .perms
+        .iter()
+        .copied()
+        .find(|&m| !g.perm(m).phased && g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == STORMTAMER))
+    else {
+        return Ok(false);
+    };
+    if g.humans.get(q).is_some() || !stormtamer_targets(g, q).contains(&id) {
+        return Ok(false);
+    }
+    let Some(it) = g.stack.iter().find(|x| x.id == id) else { return Ok(false) };
+    if it.kind == StackKind::Spell && !crate::engine::stack::counterable(g, it) {
+        return Ok(false);
+    }
+    let mine = |x: &PermId| g.player(q).perms.contains(x) && g.is_creature(*x);
+    let saves = it.ctx.target.iter().chain(it.ctx.perms.iter()).filter(|&x| mine(x)).any(|&x| pval(g, x) >= pval(g, m));
+    let at_q = (it.ctx.face == Some(q) || it.ctx.faces.contains(&q)) && it.imp >= 6.0;
+    let (imp, card, what) = (it.imp, g.perm(m).cd.unwrap(), it.name.clone());
+    if !(saves || at_q)
+        || crate::engine::stack::value_seen_by(g, q, it) <= 0.0
+        || crate::cardcode::ability_locked(g, m, q)
+        || !can_pay(g, q, 0, "U", false)
+        || !pay(g, q, 0, "U", false)?
+    {
+        return Ok(false);
+    }
+    crate::glog!(g, "    {} sacrifices {STORMTAMER} against {what}", pname(g, q));
+    die(g, m, "sac")?;
+    stormtamer_ability(g, q, card, id, imp)?;
+    Ok(true)
+}
+
+/// Mystic Snake and Spellstutter Sprite: when it enters, counter target spell (the Sprite: with mana value up to the
+/// Faeries its controller has)
+fn counter_etb(g: &mut Game, src: PermId, _p: PlayerId, m: PermId) -> Res {
+    let x = g.perm(src);
+    let (true, Some(c), o) = (m == src && x.on_bf, x.cd, x.owner) else { return Ok(()) };
+    let aim = g.aim_intent.take();
+    let Some(id) = trigger_counter_target(g, o, c, aim)? else { return Ok(()) };
+    if trigger_window(g, o, Some(src), "counter", Some(6.0))? {
+        resolve_counter(g, o, c, id)?;
+    }
+    Ok(())
+}
+
+/// Hope-Ender Coatl: "when you cast this spell, counter target spell an opponent controls unless they pay {1}", a
+/// trigger of its own (queued when there is such a spell to target)
+fn coatl_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
+    if !g.stack.iter().any(|x| x.kind == StackKind::Spell && !x.countered && x.controller != p) {
+        return Ok(());
+    }
+    let act = TrigAct::CastCounter { p, c, aim: g.aim_intent };
+    let t = Trigger {
+        name: Some(crate::sym::intern("counter")),
+        known: true,
+        imp: Some(6.0),
+        ..Trigger::new(p, None, act)
+    };
+    queue_triggers(g, vec![t])
+}
+
+/// Commandeer resolving as an ordinary spell (`cast::cast_card` with `ctx.counter` = the spell it takes)
+fn commandeer_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    if let Some(id) = ctx.counter {
+        commandeer(g, p, id)?;
+    }
+    Ok("gy")
+}
+
 /// Sudden Substitution: exchange control of the noncreature spell (stack item `id`) and creature m; the spell's old
 /// controller then chooses new targets for it. True if both changed hands.
 pub fn substitute(g: &mut Game, id: u32, m: PermId) -> Res<bool> {
@@ -335,6 +443,7 @@ pub fn bilbo_bounce(g: &mut Game, q: PlayerId, id: u32, gift: bool) -> Res<bool>
     let it = &g.stack[i];
     let Some(c) = it.card.filter(|_| it.kind == StackKind::Spell && !it.countered) else { return Ok(false) };
     let owner = it.ctx.owner.unwrap_or(it.controller);
+    let copy = it.zone == "copy";
     if gift {
         // the gift: a Treasure for the opponent least able to use it
         if let Some(o) = min_by(&g.opps(q).collect::<Vec<_>>(), |o| g.player(o).perms.len() as f64) {
@@ -348,7 +457,9 @@ pub fn bilbo_bounce(g: &mut Game, q: PlayerId, id: u32, gift: bool) -> Res<bool>
     let it = &mut g.stack[i];
     it.countered = true;
     it.countered_by = None;
-    g.player_mut(owner).hand.push(c);
+    if !copy {
+        g.player_mut(owner).hand.push(c); // (a copy just ceases to exist)
+    }
     Ok(true)
 }
 
@@ -383,18 +494,13 @@ pub fn mindbreak_exile(g: &mut Game, q: PlayerId) -> Res<usize> {
     Ok(ids.len())
 }
 
-/// Mindbreak Trap cast by a person: the spells they chose besides its first target (`also`: their cards), whoever
-/// controls them, in the order chosen. A chosen spell that has left the stack or been countered meanwhile is skipped.
-/// Returns how many it exiled.
-pub fn mindbreak_exile_chosen(g: &mut Game, q: PlayerId, also: &[CardId]) -> Res<usize> {
+/// Mindbreak Trap cast by a person: the spells they chose besides its first target (`also`: their stack items),
+/// whoever controls them, in the order chosen. A chosen spell that has left the stack or been countered meanwhile is
+/// skipped. Returns how many it exiled.
+pub fn mindbreak_exile_chosen(g: &mut Game, q: PlayerId, also: &[u32]) -> Res<usize> {
     let mut n = 0;
-    for &c in also {
-        let id = g
-            .stack
-            .iter()
-            .find(|x| x.card == Some(c) && !x.countered && crate::engine::stack::trap_exilable(g, x))
-            .map(|x| x.id);
-        if let Some(id) = id {
+    for &id in also {
+        if g.stack.iter().any(|x| x.id == id && !x.countered && crate::engine::stack::trap_exilable(g, x)) {
             trap_exile_item(g, q, id);
             n += 1;
         }
@@ -684,15 +790,8 @@ pub fn stack_response(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
 pub(crate) fn would_redirect(g: &Game, q: PlayerId, id: u32) -> bool {
     let Some(i) = stack_index(g, id) else { return false };
     let it = &g.stack[i];
-    let (Some(c), Some(t)) = (it.card, it.ctx.target) else { return false };
-    let d = g.db.get(c);
-    let creature_only = matches!(d.tags.str(crate::tag::Tag::Tgt), Some("c" | "c1"))
-        || d.tags.str(crate::tag::Tag::Rem).is_some_and(|r| r.starts_with("dmg"));
-    g.perm(t).owner == q
-        && g.player(it.controller)
-            .perms
-            .iter()
-            .any(|&x| x != t && !g.perm(x).phased && !untargetable(g, x) && (!creature_only || g.is_creature(x)))
+    let Some(t) = it.ctx.target else { return false };
+    crate::human::redirect::single_target(it) && g.perm(t).owner == q && !other_permanent_targets(g, it, t).is_empty()
 }
 
 // ================================================================== registration
@@ -708,7 +807,30 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     {
         r.card(db, name)?.alt_cost = Some(ALT_COST);
     }
+    r.card(db, "Commandeer")?.resolve = Some(commandeer_resolve);
+    for name in ["Mystic Snake", "Spellstutter Sprite"] {
+        let c = r.card(db, name)?;
+        c.etb = Some(counter_etb);
+        super::partials::at_once(c, Event::Etb, true);
+        *c = c.enter_trigger(Event::Etb); // its enters trigger, run at once
+    }
+    r.card(db, crate::engine::stack::CAST_COUNTER)?.self_cast = Some(coatl_cast);
     Ok(())
+}
+
+/// the legendary creature q would sacrifice for Louisoix's Sacrifice: the least valuable, if worth less than `imp`
+pub fn louisoix_fodder(g: &Game, q: PlayerId, imp: f64) -> Option<PermId> {
+    let legends: Vec<PermId> = g
+        .player(q)
+        .perms
+        .iter()
+        .copied()
+        .filter(|&m| {
+            let x = g.perm(m);
+            x.on_bf && !x.phased && x.cd.is_some() && g.is_creature(m) && super::mine::is_legendary(g, m)
+        })
+        .collect();
+    min_by(&legends, |m| sac_worth(g, m)).filter(|&m| sac_worth(g, m) < imp)
 }
 
 // ------------------------------------------------------------------ Louisoix's Sacrifice
@@ -733,19 +855,9 @@ pub fn louisoix_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
     let sac = if with_mana {
         None
     } else if can_pay_spell(g, q, c, gn, &pips, false) {
-        let legends: Vec<PermId> = g
-            .player(q)
-            .perms
-            .iter()
-            .copied()
-            .filter(|&m| {
-                let x = g.perm(m);
-                x.on_bf && !x.phased && x.cd.is_some() && g.is_creature(m) && super::mine::is_legendary(g, m)
-            })
-            .collect();
-        match min_by(&legends, |m| sac_worth(g, m)) {
-            Some(m) if sac_worth(g, m) < it.imp => Some(m),
-            _ => return Ok(false),
+        match louisoix_fodder(g, q, it.imp) {
+            Some(m) => Some(m),
+            None => return Ok(false),
         }
     } else {
         return Ok(false);

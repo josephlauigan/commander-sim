@@ -190,7 +190,6 @@ fn rebuff_multiple_changed_missing_targets_and_opponent() {
 }
 
 #[test]
-#[ignore = "adv: counter_ok defaults to wrong graveyard caster, open"]
 fn nobody_holds_counter_uses_wrong_player_zero() {
     let mut g = game();
     let c = take(&mut g, P1, "Rebuff the Wicked");
@@ -202,7 +201,6 @@ fn nobody_holds_counter_uses_wrong_player_zero() {
 }
 
 #[test]
-#[ignore = "adv: Shoal prices wrong stack instance, open"]
 fn shoal_prices_selected_instance_not_topmost_same_card() {
     let mut g = game();
     let shoal = hand(&mut g, P0, &["Disrupting Shoal"])[0];
@@ -215,7 +213,6 @@ fn shoal_prices_selected_instance_not_topmost_same_card() {
 }
 
 #[test]
-#[ignore = "adv: person cannot target their only spell, open"]
 fn person_can_counter_their_only_spell() {
     let mut g = game();
     let c = hand(&mut g, P0, &["Counterspell"])[0];
@@ -224,7 +221,6 @@ fn person_can_counter_their_only_spell() {
 }
 
 #[test]
-#[ignore = "adv: person cannot target uncounterable spell for rider, open"]
 fn uncounterable_is_a_legal_counterspell_target_for_riders() {
     let mut g = game();
     let c = hand(&mut g, P0, &["Dismiss"])[0];
@@ -233,7 +229,6 @@ fn uncounterable_is_a_legal_counterspell_target_for_riders() {
 }
 
 #[test]
-#[ignore = "adv: resolution ignores intrinsic uncounterability, open"]
 fn intrinsic_uncounterability_survives_resolution() {
     let mut g = game();
     let c = take(&mut g, P0, "Dismiss");
@@ -244,7 +239,6 @@ fn intrinsic_uncounterability_survives_resolution() {
 }
 
 #[test]
-#[ignore = "adv: counter resolution omits target restriction recheck, open"]
 fn restriction_is_rechecked_after_retargeting() {
     let mut g = game();
     let c = take(&mut g, P0, "Rebuff the Wicked");
@@ -258,7 +252,6 @@ fn restriction_is_rechecked_after_retargeting() {
 }
 
 #[test]
-#[ignore = "adv: Spellstutter noncast ETB does not counter, open"]
 fn sprite_etb_without_cast_still_counters() {
     let mut g = game();
     let (id, _) = push(&mut g, P1, "Brainstorm", Ctx::default());
@@ -267,7 +260,6 @@ fn sprite_etb_without_cast_still_counters() {
 }
 
 #[test]
-#[ignore = "adv: Mystic Snake noncast ETB does not counter, open"]
 fn mystic_snake_etb_without_cast_still_counters() {
     let mut g = game();
     let (id, _) = push(&mut g, P1, "Demonic Tutor", Ctx::default());
@@ -276,7 +268,6 @@ fn mystic_snake_etb_without_cast_still_counters() {
 }
 
 #[test]
-#[ignore = "adv: Flusterstorm tax omits original spell, open"]
 fn flusterstorm_original_plus_one_copy_tax_two() {
     let mut g = game();
     let tutor = take(&mut g, P1, "Demonic Tutor");
@@ -334,7 +325,6 @@ fn ai_does_not_counter_own_spell() {
 }
 
 #[test]
-#[ignore = "adv: AI spends Perplex against an empty hand, open"]
 fn ai_does_not_waste_perplex_against_empty_hand() {
     let mut g = game();
     let c = hand(&mut g, P0, &["Perplex"])[0];
@@ -349,7 +339,6 @@ fn ai_does_not_waste_perplex_against_empty_hand() {
 }
 
 #[test]
-#[ignore = "adv: priority stops without legal counter target, open"]
 fn priority_silent_with_no_legal_counter_target() {
     let mut g = game();
     hand(&mut g, P0, &["Dispel"]);
@@ -359,7 +348,6 @@ fn priority_silent_with_no_legal_counter_target() {
 }
 
 #[test]
-#[ignore = "adv: priority stops with unpayable colored cost, open"]
 fn priority_silent_with_wrong_mana() {
     let mut g = game();
     hand(&mut g, P0, &["Counterspell"]);
@@ -402,7 +390,6 @@ fn denial_multiple_and_dead_player_declining() {
 }
 
 #[test]
-#[ignore = "adv: AI Louisoix never pays sacrifice cost, open"]
 fn louisoix_ai_uses_legend_if_two_extra_mana_unavailable() {
     let mut g = game();
     perm(&mut g, P0, "Kinnan, Bonder Prodigy");
@@ -516,7 +503,6 @@ fn force_pitch_card_count_and_tax_gate() {
 }
 
 #[test]
-#[ignore = "adv: eliminated players Force still resolves, open"]
 fn force_at_one_life_does_not_resolve_after_caster_dies() {
     let mut g = table(&["tymna_esior", "seph", "lurrus"]);
     let c = hand(&mut g, P0, &["Force of Will", "Brainstorm"])[0];
@@ -559,7 +545,6 @@ fn commandeer_x_spell_keeps_x_and_owner() {
 }
 
 #[test]
-#[ignore = "adv: Commandeer excludes card-code spells, open"]
 fn commandeer_accepts_non_generic_spell_without_recorded_targets() {
     let mut g = game();
     let c = hand(&mut g, P0, &["Commandeer"])[0];
@@ -589,7 +574,6 @@ fn commandeer_counterspell_new_controller_gets_rider_original_owner_gets_card() 
 }
 
 #[test]
-#[ignore = "adv: stolen commander misses original command zone, open"]
 fn commandeer_noncreature_commander_keeps_command_zone_ownership() {
     let mut g = game();
     let cmd = take(&mut g, P1, "Freyalise, Llanowar's Fury");
@@ -605,7 +589,6 @@ fn commandeer_noncreature_commander_keeps_command_zone_ownership() {
 }
 
 #[test]
-#[ignore = "adv: Misdirection rejects legal unchanged-target cast, open"]
 fn misdirection_allows_single_target_even_without_other_legal_target() {
     let mut g = game();
     let target = perm(&mut g, P0, "Sun Titan");
@@ -638,7 +621,6 @@ fn misdirection_rejects_multiple_targets_and_no_targets() {
 }
 
 #[test]
-#[ignore = "adv: Misdirection cannot change graveyard target, open"]
 fn misdirection_can_redirect_graveyard_target() {
     let mut g = game();
     let a = take(&mut g, P1, "Grave Titan");
@@ -653,7 +635,6 @@ fn misdirection_can_redirect_graveyard_target() {
 }
 
 #[test]
-#[ignore = "adv: AI redirects through protection, open"]
 fn ai_misdirection_respects_protection_and_single_target() {
     let mut g = game();
     let mine = perm(&mut g, P0, "Grave Titan");
@@ -713,7 +694,6 @@ fn graveyard_rebuff_uses_caster_not_player_zero_and_exiles() {
 }
 
 #[test]
-#[ignore = "adv: devoid card accepted as blue pitch, open"]
 fn card_colors_not_mana_symbols_decide_pitch_legality() {
     let mut g = game();
     let c = hand(&mut g, P0, &["Force of Will", "Hope-Ender Coatl"])[0];
@@ -766,7 +746,6 @@ fn hope_ender_cast_trigger_survives_creature_being_countered() {
 }
 
 #[test]
-#[ignore = "adv: AI has no Stormtamer activation path, open"]
 fn ai_siren_stormtamer_protects_its_creature() {
     let mut g = game();
     perm(&mut g, P0, "Siren Stormtamer");
@@ -798,7 +777,6 @@ fn stormtamer_targets_player_creature_ability_but_not_artifact() {
 }
 
 #[test]
-#[ignore = "adv: Stormtamer omits target restriction recheck, open"]
 fn stormtamer_rechecks_changed_spell_targets() {
     let mut g = game();
     perm(&mut g, P0, "Siren Stormtamer");
@@ -820,7 +798,6 @@ fn stormtamer_rechecks_changed_spell_targets() {
 }
 
 #[test]
-#[ignore = "adv: AI blast excludes blue lands, open"]
 fn blast_ai_can_destroy_land_made_blue() {
     let mut g = game();
     let land = lands(&mut g, P1, "Island", 1, false)[0];
@@ -831,7 +808,6 @@ fn blast_ai_can_destroy_land_made_blue() {
 }
 
 #[test]
-#[ignore = "adv: Mana Drain misses same-turn main phase, open"]
 fn mana_drain_is_due_at_this_turns_next_main_phase() {
     use std::sync::{Arc, Mutex};
     struct AtMain(Arc<Mutex<Vec<u32>>>);
@@ -866,7 +842,6 @@ fn misdirection_cannot_retarget_counter_to_itself_when_rebuff_restriction_fails(
 }
 
 #[test]
-#[ignore = "adv: AI Misdirection accepts multiple targets, open"]
 fn misdirection_ai_rejects_a_spell_with_two_targets() {
     let mut g = game();
     let mine = perm(&mut g, P0, "Sun Titan");
@@ -879,7 +854,6 @@ fn misdirection_ai_rejects_a_spell_with_two_targets() {
 }
 
 #[test]
-#[ignore = "adv: Trap exiles wrong instance of same card, open"]
 fn mindbreak_additional_target_tracks_stack_item_not_card_definition() {
     let mut g = game();
     let c = hand(&mut g, P0, &["Mindbreak Trap"])[0];
@@ -911,7 +885,6 @@ fn opponent_hexproof_shroud_and_protection_are_not_offered() {
 }
 
 #[test]
-#[ignore = "adv: Flusterstorm creates no independent copies, open"]
 fn flusterstorm_has_independent_storm_copies() {
     use std::sync::{Arc, Mutex};
     struct Watch(Arc<Mutex<usize>>);
@@ -1010,7 +983,6 @@ fn ai_uses_counter_for_threat_and_holds_wrong_restriction() {
 }
 
 #[test]
-#[ignore = "adv: AI Ertai noncast ETB cannot counter, open"]
 fn ertai_ai_can_counter_when_entering_without_cast() {
     let mut g = game();
     let (id, _) = push(&mut g, P1, "Demonic Tutor", Ctx::default());
@@ -1056,7 +1028,6 @@ fn shoal_actual_mana_casts_at_x_zero_one_large() {
 }
 
 #[test]
-#[ignore = "adv: Shoal ignores chosen X after retargeting, open"]
 fn shoal_retargeted_to_different_mana_value_does_nothing() {
     let mut g = game();
     let shoal = hand(&mut g, P0, &["Disrupting Shoal"])[0];
@@ -1072,7 +1043,6 @@ fn shoal_retargeted_to_different_mana_value_does_nothing() {
 }
 
 #[test]
-#[ignore = "adv: person cannot choose legal nonmatching Shoal X, open"]
 fn shoal_person_may_choose_zero_for_nonzero_target() {
     let mut g = game();
     let c = hand(&mut g, P0, &["Disrupting Shoal"])[0];
@@ -1086,7 +1056,6 @@ fn shoal_person_may_choose_zero_for_nonzero_target() {
 }
 
 #[test]
-#[ignore = "adv: duplicate target bookkeeping rejects one target, open"]
 fn misdirection_recognizes_one_distinct_target_recorded_twice() {
     let mut g = game();
     let a = perm(&mut g, P0, "Sun Titan");
@@ -1101,7 +1070,6 @@ fn misdirection_recognizes_one_distinct_target_recorded_twice() {
 }
 
 #[test]
-#[ignore = "adv: person Commandeer bypasses cast lock, open"]
 fn redirects_obey_cast_locks() {
     let mut g = game();
     let c = hand(&mut g, P0, &["Commandeer"])[0];
@@ -1115,7 +1083,6 @@ fn redirects_obey_cast_locks() {
 }
 
 #[test]
-#[ignore = "adv: normal hand counter cost omits taxes, open"]
 fn ordinary_counter_pays_defense_grid_tax_too() {
     let mut g = game();
     g.active = Some(P1);
@@ -1127,7 +1094,6 @@ fn ordinary_counter_pays_defense_grid_tax_too() {
 }
 
 #[test]
-#[ignore = "adv: priority misses free Force pitch, open"]
 fn priority_offered_for_force_of_will_pitch_with_no_mana() {
     let mut g = game();
     hand(&mut g, P0, &["Force of Will", "Brainstorm"]);
@@ -1136,7 +1102,6 @@ fn priority_offered_for_force_of_will_pitch_with_no_mana() {
 }
 
 #[test]
-#[ignore = "adv: Veil drops Ertai controller draw, open"]
 fn veil_does_not_drop_ertais_controller_draw() {
     let mut g = game();
     let c = hand(&mut g, P0, &["Ertai Resurrected"])[0];

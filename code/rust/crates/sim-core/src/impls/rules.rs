@@ -98,7 +98,7 @@ pub fn veil_respond(g: &mut Game, q: PlayerId, top_id: u32) -> Res<bool> {
     if crate::human::is_human(g, q) || CTHRESH.contains(&g.player(q).key) {
         return Ok(false);
     }
-    let Some(target) = g.stack.iter().find(|x| x.id == top_id).and_then(|x| x.ctx.counter) else {
+    let Some(target) = g.stack.iter().find(|x| x.id == top_id).and_then(|x| x.ctx.counter.or(x.ctx.aim)) else {
         return Ok(false);
     };
     let Some(spell) = g.stack.iter().find(|x| x.id == target).cloned() else { return Ok(false) };

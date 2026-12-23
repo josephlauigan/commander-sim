@@ -12,7 +12,10 @@ use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, ability_window_card, counter_window, trigger_window};
+use crate::engine::stack::{
+    ability_window, ability_window_card, ai_counter_threshold, counter_window, resolve_counter, trigger_window,
+    value_seen_by,
+};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{card_name, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{
@@ -373,12 +376,50 @@ fn ertai_target(g: &Game, p: PlayerId) -> Option<PermId> {
     (pval(g, t) >= 3.0).then_some(t)
 }
 
+/// the spell or ability the AI's entering Ertai counters: the one meant as it was cast (`aim`), else the most
+/// important of the opponents' that is worth a counterspell
+fn ertai_counter_pick(g: &Game, o: PlayerId, m: PermId, aim: Option<u32>) -> Option<u32> {
+    let open = |it: &&crate::state::StackItem| !it.countered && it.card != g.perm(m).cd;
+    if let Some(x) = g.stack.iter().find(|x| Some(x.id) == aim).filter(open) {
+        return Some(x.id);
+    }
+    let thr = ai_counter_threshold(g, o);
+    g.stack
+        .iter()
+        .filter(open)
+        .filter(|x| x.controller != o && value_seen_by(g, o, x) >= thr)
+        .max_by(|a, b| value_seen_by(g, o, a).total_cmp(&value_seen_by(g, o, b)))
+        .map(|x| x.id)
+}
+
+/// The AI's counter mode: the spell or ability `id` is countered (one that can't be stays), and its controller draws
+fn ertai_counter(g: &mut Game, o: PlayerId, m: PermId, id: u32) -> Res {
+    if !trigger_window(g, o, Some(m), "counter", Some(5.0))? {
+        return Ok(());
+    }
+    let Some(it) = g.stack.iter().find(|x| x.id == id && !x.countered) else { return Ok(()) }; // (no legal target)
+    let (q, spell, what) = (it.controller, it.kind == StackKind::Spell, it.name.clone());
+    let c = g.perm(m).cd;
+    match c {
+        Some(c) if spell => resolve_counter(g, o, c, id)?,
+        _ => {
+            if let Some(x) = g.stack.iter_mut().find(|x| x.id == id) {
+                x.countered = true;
+                x.countered_by = c;
+            }
+            crate::glog!(g, "    {what} is countered (Ertai Resurrected)");
+        }
+    }
+    crate::glog!(g, "    Ertai Resurrected: {} draws a card", g.player(q).name);
+    draw(g, q, 1, false)
+}
+
 /// **Ertai Resurrected** ({2}{U}{B}, flash 3/2): when it enters, choose up to one: counter target spell, activated
 /// ability or triggered ability, its controller draws a card; or destroy another target creature or planeswalker, its
-/// controller draws a card. The counter-a-spell mode is the engine's (the card's `ctr=any` tag makes it a flash
-/// counter like Mystic Snake, cast in response; the countered spell is marked `countered_by` Ertai), so on entering
-/// from that response this hook gives the spell's controller their card. Otherwise it takes the destroy mode on the
-/// opponents' best creature or planeswalker when that is worth 3 or more. Countering an ability is `ertai_answer`.
+/// controller draws a card. The AI casts it in response like Mystic Snake (the card's `ctr=any` tag, the spell it
+/// means in `Game::aim_intent`) and takes the counter mode then, and however else it enters when something worth
+/// countering is on the stack; otherwise the destroy mode on the opponents' best creature or planeswalker when that is
+/// worth 3 or more. Countering an ability is `ertai_answer`.
 fn ertai_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if m != src || !live(g, src) {
         return Ok(());
@@ -390,6 +431,10 @@ fn ertai_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     }
     if crate::human::is_human(g, o) {
         return ertai_person(g, o, m);
+    }
+    let aim = g.aim_intent.take();
+    if let Some(id) = ertai_counter_pick(g, o, m, aim) {
+        return ertai_counter(g, o, m, id);
     }
     let Some(t) = ertai_target(g, o) else { return Ok(()) };
     if trigger_window(g, o, Some(src), &format!("destroy {}", g.perm(t).name), Some(5.0))? && live(g, t) {

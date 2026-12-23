@@ -117,7 +117,7 @@ pub fn stack_view(g: &Game) -> Vec<Value> {
         } else if it.ctx.x > 0 {
             d["x"] = json!(it.ctx.x); // the X it was cast with
         }
-        if let Some(t) = it.ctx.counter {
+        if let Some(t) = it.ctx.counter.or(it.ctx.aim) {
             if let Some(tc) = g.stack.iter().find(|x| x.id == t).and_then(|x| x.card) {
                 d["target"] = json!(card_name(g, tc));
             }
@@ -179,7 +179,8 @@ pub fn stack_priority(g: &mut Game, q: PlayerId) -> Res {
     let who =
         if top.controller == q { "You cast".to_string() } else { format!("{} casts", name_of(g, top.controller)) };
     let tc = top.card.map(|c| card_name(g, c)).unwrap_or_default();
-    let what = match top.ctx.counter.and_then(|t| g.stack.iter().find(|x| x.id == t)).and_then(|x| x.card) {
+    let aim = top.ctx.counter.or(top.ctx.aim);
+    let what = match aim.and_then(|t| g.stack.iter().find(|x| x.id == t)).and_then(|x| x.card) {
         Some(t) => format!("{tc} (countering {})", card_name(g, t)),
         None => tc,
     };
@@ -285,22 +286,38 @@ fn can_act_abilities(g: &mut Game, q: PlayerId) -> Res<bool> {
 /// counter)?
 pub fn can_respond(g: &Game, q: PlayerId) -> bool {
     let have = engine::mana::total_mana(g, q, false) + g.player(q).mana.spell() + g.player(q).pool.total();
-    if engine::stack::counter_on_top(g, q).is_some_and(|c| g.db.get(c).cmc <= have) {
-        return true; // a counterspell on top of the library under a Mystic Forge
+    // a counterspell on top of the library (Mystic Forge) or one the graveyard lets q cast (--- gycast P2c: a mark,
+    // Vohar, the Strip, Yawgmoth's Will)
+    if engine::stack::counter_on_top(g, q)
+        .into_iter()
+        .chain(engine::gycast::gy_counters(g, q).into_iter().map(|x| x.0))
+        .any(|c| can_counter_now(g, q, c))
+    {
+        return true;
     }
-    if engine::gycast::gy_counters(g, q).iter().any(|(c, _)| g.db.get(*c).cmc <= have) {
-        return true; // --- gycast P2c: a counterspell the graveyard lets you cast (a mark, Vohar, the Strip, Yawgmoth's Will)
-    }
-    // a counterspell (or Commandeer, Misdirection) they can cast for its alternative cost (Force of Will with no mana)
     if g.player(q).hand.iter().any(|&c| {
-        g.db.get(c).instant
-            && g.stack.iter().filter_map(|it| it.card).any(|s| engine::altcost::available(g, q, c, Some(s)))
+        let d = g.db.get(c);
+        if super::modes::handles(g, c) {
+            return super::modes::usable_in_response(g, q, c);
+        }
+        if d.tag(Tag::Ctr) && !d.creature {
+            return can_counter_now(g, q, c); // a legal target they can pay for
+        }
+        if matches!(&*d.name, super::redirect::COMMANDEER | super::redirect::MISDIRECTION) {
+            return can_redirect_now(g, q, c);
+        }
+        // a spell cast for its alternative cost against a spell on the stack
+        d.instant && g.stack.iter().filter_map(|it| it.card).any(|s| engine::altcost::available(g, q, c, Some(s)))
     }) {
         return true;
     }
     if g.player(q).hand.iter().any(|&c| {
         let d = g.db.get(c);
-        (legal::instant_speed(g, q, c)
+        let spell_card = !super::modes::handles(g, c)
+            && !(d.tag(Tag::Ctr) && !d.creature)
+            && !matches!(&*d.name, super::redirect::COMMANDEER | super::redirect::MISDIRECTION);
+        (spell_card
+            && legal::instant_speed(g, q, c)
             && (d.cmc <= have
                 || (d.tag(Tag::Snuff)
                     && legal::spell_alt_label(g, q, c).is_some()
@@ -327,6 +344,44 @@ pub fn can_respond(g: &Game, q: PlayerId) -> bool {
         return true; // Siren Stormtamer: something on the stack targets them or their creature
     }
     g.player(q).perms.iter().any(|&m| g.perm(m).cd.is_some_and(|c| ABILITY_ANSWERS.contains(&&*g.db.get(c).name)))
+}
+
+/// could q cast counterspell c at a spell of someone else's now: a legal target, and the cost payable by tapping (or
+/// an alternative cost)
+pub(super) fn can_counter_now(g: &Game, q: PlayerId, c: CardId) -> bool {
+    let mana_only = !g.player(q).hand.contains(&c)
+        && engine::gycast::counter_permission(g, q, c).as_ref().is_some_and(engine::gycast::counter_mana_only);
+    counter_cands(g, q, c).iter().any(|it| {
+        it.controller != q
+            && it.card.is_some_and(|s| {
+                if legal::counter_barred(g, q, c, s).is_some() {
+                    return false;
+                }
+                let (gn, pips) = stack::counter_cost(g, c, Some(s), Some(q));
+                mana::could_pay(g, q, gn, &pips) || (!mana_only && stack::counter_alt_label(g, q, c, Some(s)).is_some())
+            })
+    })
+}
+
+/// could q cast Commandeer or Misdirection now: a spell it can act on, and the cost payable
+fn can_redirect_now(g: &Game, q: PlayerId, c: CardId) -> bool {
+    let commandeer = &*g.db.get(c).name == super::redirect::COMMANDEER;
+    let target = |it: &StackItem| {
+        it.kind == StackKind::Spell
+            && !it.countered
+            && it.card.is_some_and(|s| {
+                if commandeer {
+                    it.controller != q && !g.db.get(s).creature
+                } else {
+                    super::redirect::single_target(it)
+                }
+            })
+    };
+    if !g.stack.iter().any(target) || super::modes::may_cast(g, q, c).is_some() {
+        return false;
+    }
+    let (gn, pips) = legal::base_cost(g, q, c);
+    mana::could_pay(g, q, gn, &pips) || legal::spell_alt_label(g, q, c).is_some()
 }
 
 /// q (the person) has priority in response to something (a spell on the stack, attackers, the end of a turn). They
@@ -480,26 +535,22 @@ pub fn cast_counterspell(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Str
 /// spells to exile, any of the others on the stack, theirs included: the third part is those spells' cards
 /// the spells on the stack counterspell c could be cast at (newest first)
 pub fn counter_cands(g: &Game, q: PlayerId, c: CardId) -> Vec<&StackItem> {
-    let many = g.stack.len() > 1;
     let trap = card_name(g, c) == "Mindbreak Trap";
     g.stack
         .iter()
         .rev()
-        .filter(|it| it.controller != q || many || trap)
         .filter(|it| {
-            // (Mindbreak Trap exiles "target spells": a spell that can't be countered is a legal target for it, an
-            // ability, a trigger or a spell already countered is not)
-            let exile = trap && stack::trap_exilable(g, it) && !it.countered;
-            let ok = !trap || exile;
-            // (a counterspell targets a spell: --- gycast P2c: not an ability or a trigger, which has a source card)
-            ok && it.kind == StackKind::Spell
+            // (a counterspell targets a spell, anyone's, their own included, and one that can't be countered too: its
+            // other effects still happen. Not an ability or a trigger, nor a spell already countered, which is gone)
+            !it.countered
+                && (!trap || stack::trap_exilable(g, it))
+                && it.kind == StackKind::Spell
                 && (stack::counter_ok_item(g, q, c, it) || card_name(g, c) == "Pyroblast")
-                && (stack::counterable(g, it) || exile || stack::moves_spell(g, c))
         })
         .collect()
 }
 
-fn counter_target(g: &mut Game, q: PlayerId, c: CardId) -> Res<Result<(u32, CardId, Vec<CardId>), String>> {
+fn counter_target(g: &mut Game, q: PlayerId, c: CardId) -> Res<Result<(u32, CardId, Vec<u32>), String>> {
     let trap = card_name(g, c) == "Mindbreak Trap";
     let cands = counter_cands(g, q, c);
     if cands.is_empty() {
@@ -507,8 +558,8 @@ fn counter_target(g: &mut Game, q: PlayerId, c: CardId) -> Res<Result<(u32, Card
     }
     let mut pick = (cands[0].id, cands[0].card.unwrap());
     let label = |x: &StackItem| format!("{} ({})", card_name(g, x.card.unwrap()), name_of(g, x.controller));
-    // (a Trap aimed at your own spell is asked about even when it is the only one)
-    if cands.len() > 1 || (trap && cands[0].controller == q) {
+    // (your own spell is asked about even when it is the only one)
+    if cands.len() > 1 || cands[0].controller == q {
         let labels: Vec<String> = cands.iter().map(|&x| label(x)).collect();
         let ids: Vec<(u32, CardId)> = cands.iter().map(|x| (x.id, x.card.unwrap())).collect();
         let prompt = format!("{}: {} which spell?", card_name(g, c), if trap { "exile" } else { "counter" });
@@ -525,7 +576,7 @@ fn counter_target(g: &mut Game, q: PlayerId, c: CardId) -> Res<Result<(u32, Card
             let labels: Vec<String> = left.iter().map(|&x| label(x)).collect();
             let prompt = format!("{}: exile another spell? ({} chosen)", card_name(g, c), 1 + also.len());
             let Some(k) = choices::choose(g, q, "target", &prompt, &labels, Some("done"), None)? else { break };
-            also.push(left.remove(k).card.unwrap());
+            also.push(left.remove(k).id);
         }
     }
     Ok(Ok((pick.0, pick.1, also)))
@@ -575,6 +626,54 @@ fn cast_counterspell_inner(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<S
         Ok(x) => x,
         Err(why) => return Ok(Some(why)),
     };
+    // the spell chosen, not another of the same card, sets the price
+    let x = match stack::aimed_at(g, id, None, |g| shoal_x(g, q, c, spell))? {
+        Ok(x) => x,
+        Err(why) => return Ok(Some(why)),
+    };
+    stack::aimed_at(g, id, x, |g| cast_counterspell_at(g, q, c, id, spell, also))
+}
+
+/// Disrupting Shoal's X when it can't simply be the spell's mana value (the usual case, not asked): the person can't
+/// pay that, so they may still cast it for any X they can pay, which then counters nothing. None: X = the mana value
+fn shoal_x(g: &mut Game, q: PlayerId, c: CardId, spell: CardId) -> Res<Result<Option<i32>, String>> {
+    if card_name(g, c) != "Disrupting Shoal" || g.free_counter {
+        return Ok(Ok(None));
+    }
+    let price = |g: &Game| {
+        let (gn, pips) = stack::counter_cost(g, c, Some(spell), Some(q));
+        mana::card_cost_problem(g, q, c, gn, &pips)
+    };
+    if price(g).is_none() || stack::counter_alt_label(g, q, c, Some(spell)).is_some() {
+        return Ok(Ok(None));
+    }
+    let mut xs = vec![];
+    for x in 0..=g.player(q).pool.total() as i32 {
+        g.aim_x = Some(x);
+        if price(g).is_none() {
+            xs.push(x);
+        }
+    }
+    g.aim_x = None;
+    if xs.is_empty() {
+        return Ok(Ok(None)); // (the refusal below says why)
+    }
+    let labels: Vec<String> = xs.iter().map(|x| format!("X = {x}")).collect();
+    let prompt = format!("{}: you can't pay X = {}. Cast it with which X?", card_name(g, c), stack::stack_mv(g, spell));
+    let Some(k) = choices::choose(g, q, "choose", &prompt, &labels, Some("cancel"), None)? else {
+        return Ok(Err("Cancelled.".into()));
+    };
+    Ok(Ok(Some(xs[k])))
+}
+
+fn cast_counterspell_at(
+    g: &mut Game,
+    q: PlayerId,
+    c: CardId,
+    id: u32,
+    spell: CardId,
+    also: Vec<u32>,
+) -> Res<Option<String>> {
     if let Some(why) = legal::check_counter(g, q, c, spell) {
         return Ok(Some(why));
     }
@@ -1646,7 +1745,10 @@ fn cast_rean(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: Ctx, flash_s
 
 // ------------------------------------------------------------------ simultaneous triggers
 fn trig_label(g: &Game, t: &crate::hooks::Trigger) -> String {
-    if let crate::hooks::TrigAct::Madness { c, .. } | crate::hooks::TrigAct::GyShuffle { c, .. } = &t.act {
+    if let crate::hooks::TrigAct::Madness { c, .. }
+    | crate::hooks::TrigAct::GyShuffle { c, .. }
+    | crate::hooks::TrigAct::CastCounter { c, .. } = &t.act
+    {
         // these triggers have no source permanent: the card is the source
         return format!("{}: {}", g.db.get(*c).name, t.name.unwrap_or("None"));
     }

@@ -442,7 +442,7 @@ pub fn distortion_respond(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
     if it.controller == q || !stack::counterable(g, &it) {
         return Ok(false);
     }
-    let worth = match it.ctx.counter {
+    let worth = match it.ctx.counter.or(it.ctx.aim) {
         // a counterspell: answer it only to save q's own important spell
         Some(t) => g.stack.iter().any(|x| x.id == t && x.controller == q && x.imp >= 6.0),
         None => {

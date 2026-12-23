@@ -26,7 +26,9 @@ pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, sp
     let st = spell.map(|s| g.db.get(s));
     let stag = |t: Tag| st.is_some_and(|s| s.tag(t));
     for q in g.opps(p) {
-        for &m in &g.player(q).perms {
+        // "blue permanent" (Red Elemental Blast): a land may have been made blue
+        let pl = g.player(q);
+        for &m in pl.perms.iter().chain(pl.lands.iter().filter(|_| tgt == "blue")) {
             if untargetable(g, m) {
                 continue;
             }
@@ -179,7 +181,12 @@ pub fn apply_removal(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind: &st
     {
         kind = intern(&format!("dmg{}", crate::impls::t3_aurelia::gisela_scale(g, owner, n))); // Gisela
     }
-    if !g.perm(m).on_bf || untargetable(g, m) {
+    // hexproof doesn't stop a person's spell aimed at their own permanent (CR 702.11b)
+    let own = actor == Some(owner) && crate::human::is_human(g, owner) && {
+        let colors = spell.map(|c| g.db.get(c).colors).unwrap_or_default();
+        !g.perm(m).phased && !crate::engine::values::untargetable_by_its_controller(g, m, colors)
+    };
+    if !g.perm(m).on_bf || (untargetable(g, m) && !own) {
         return Ok(());
     }
     if let Some(a) = actor.filter(|&a| a != owner) {
@@ -269,6 +276,8 @@ pub fn apply_removal_rest(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind
         if etgh(g, m) - g.perm(m).tgh <= 0 {
             die(g, m, "sba")?; // Multiply by Zero: base 0/0 (counters still count)
         }
+    } else if kind == "destroy" && g.player(owner).lands.contains(&m) {
+        crate::impls::fixes::destroy_land(g, owner, m)?;
     } else if kind == "destroy" || kind.starts_with("dmg") {
         g.noregen = st.has(Tag::Noregen);
         let prev = std::mem::replace(&mut g.destroyer, actor); // Karmic Justice: who destroyed it

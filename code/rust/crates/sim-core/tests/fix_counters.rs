@@ -186,8 +186,7 @@ fn perplex_never_counters_an_ai_with_no_hand_and_counters_a_full_one() {
 
 #[test]
 fn a_card_that_moves_a_spell_may_target_one_that_cant_be_countered() {
-    for (ctr, may) in [("Fatehold Charm", true), ("Bilbo's Gambit", true), ("Sudden Setback", true), ("Cancel", false)]
-    {
+    for (ctr, may) in [("Fatehold Charm", true), ("Bilbo's Gambit", true), ("Sudden Setback", true), ("Cancel", true)] {
         let mut g = table(&["tymna_esior", "seph"]);
         g.active = Some(P1);
         let c = hand(&mut g, P0, &[ctr])[0];

@@ -1489,8 +1489,7 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
         }
     }
     end_step_pools(g); // the draw step ends (rule 500.4): the upkeep's and draw step's mana is gone
-    let drain = std::mem::take(&mut g.player_mut(p).drain_mana);
-    g.player_mut(p).mana.add(Kind::C, drain); // Mana Drain: at the beginning of your next main phase
+    mana_drain_due(g, p);
     if !g.hooks.is_empty() {
         fire_trigger(g, Event::Main1, Call::Player { p })?; // at the beginning of your precombat main phase (Sagas)
     }
@@ -1547,7 +1546,20 @@ fn step_main1(g: &mut Game, p: PlayerId) -> Res {
     Ok(())
 }
 
+/// Mana Drain's delayed trigger: at the beginning of p's next main phase, this turn's second one included
+fn mana_drain_due(g: &mut Game, p: PlayerId) {
+    let drain = std::mem::take(&mut g.player_mut(p).drain_mana);
+    if crate::human::is_human(g, p) {
+        g.player_mut(p).pool.add('C', drain); // a person's mana is in their pool, where they see it
+    } else {
+        g.player_mut(p).mana.add(Kind::C, drain);
+    }
+}
+
 fn step_main2(g: &mut Game, p: PlayerId) -> Res {
+    if !g.over && g.player(p).alive {
+        mana_drain_due(g, p);
+    }
     if !g.hooks.is_empty() {
         fire_trigger(g, Event::Main2, Call::Player { p })?; // at the beginning of your postcombat main phase (Tymna)
     }

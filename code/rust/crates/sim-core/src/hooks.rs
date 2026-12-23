@@ -1366,6 +1366,9 @@ pub enum TrigAct {
     /// ability is the card's, in the graveyard: a thief who controlled it on the battlefield does not control it, CR
     /// 603.3a); `zones::gy_arrival` queues it, `eldrazi_core::gy_shuffle` resolves it.
     GyShuffle { owner: PlayerId, c: CardId },
+    /// "when you cast this spell, counter target spell" (Hope-Ender Coatl, card `c`, cast by `p` meaning to counter the
+    /// stack item `aim`): an ability of its own, so countering the creature spell doesn't stop it. No source permanent
+    CastCounter { p: PlayerId, c: CardId, aim: Option<u32> },
 }
 
 // ------------------------------------------------------------------ AI options

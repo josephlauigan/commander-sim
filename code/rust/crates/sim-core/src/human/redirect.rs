@@ -2,8 +2,8 @@
 //! response by a person (they resolved with no effect before): they pick the spell, how they pay, and every new target.
 //! (The AI casts them in `impls::t6_counters`.)
 //! - **Commandeer** ({5}{U}{U}, or exile two blue cards: gain control of target noncreature spell; you may choose new
-//!   targets for it). A spell the engine resolves from the stack, or a counterspell: a spell cast by its own card code
-//!   records nothing to hand over and is not offered.
+//!   targets for it). A spell cast by its own card code gives its new controller what `cast::resolve` can carry out of
+//!   it (`stack::counter_window_by`); a permanent spell of that kind is not offered.
 //! - **Misdirection** ({3}{U}{U}, or exile a blue card: change the target of target spell with a single target),
 //!   counterspells included: aimed back at Misdirection itself, which has left the stack, the counterspell does nothing.
 
@@ -22,6 +22,8 @@ pub const MISDIRECTION: &str = "Misdirection";
 enum New {
     Target(Target),
     Item(u32),
+    /// a creature card in that player's graveyard (Reanimate, Raise Dead)
+    Grave(CardId, PlayerId),
     /// no stack item: a counterspell aimed at Misdirection, which has left the stack when it resolves
     Gone,
 }
@@ -34,11 +36,32 @@ fn item(g: &Game, id: u32) -> Option<&StackItem> {
     g.stack.iter().find(|x| x.id == id)
 }
 
+/// how many different things the spell targets (a target recorded twice, in `target` and in `perms`, is one)
+fn target_count(c: &Ctx) -> usize {
+    fn distinct<T: PartialEq>(one: Option<T>, more: &[T]) -> usize {
+        let mut all: Vec<&T> = one.iter().collect();
+        for x in more {
+            if !all.contains(&x) {
+                all.push(x);
+            }
+        }
+        all.len()
+    }
+    distinct(c.target, &c.perms)
+        + distinct(c.face, &c.faces)
+        + distinct(c.rean_target, &c.cards)
+        + distinct(c.counter, &c.also)
+}
+
 /// the spell has exactly one target
-fn single_target(it: &StackItem) -> bool {
-    let c = &it.ctx;
-    let n = [c.target.is_some(), c.face.is_some(), c.counter.is_some(), c.rean_target.is_some()];
-    n.into_iter().filter(|&x| x).count() == 1 && c.perms.is_empty() && c.faces.is_empty() && c.cards.is_empty()
+pub fn single_target(it: &StackItem) -> bool {
+    target_count(&it.ctx) == 1
+}
+
+/// the permanent or player the spell targets
+fn old_target(c: &Ctx) -> Option<Target> {
+    (c.target.or(c.perms.first().copied()).map(Target::Perm))
+        .or(c.face.or(c.faces.first().copied()).map(Target::Player))
 }
 
 fn whose(g: &Game, q: PlayerId, it: &StackItem) -> String {
@@ -49,15 +72,33 @@ fn whose(g: &Game, q: PlayerId, it: &StackItem) -> String {
 /// what the spell targets now
 fn aim(g: &Game, q: PlayerId, it: &StackItem) -> String {
     let c = &it.ctx;
-    if let Some(m) = c.target {
-        legal::describe_target(g, q, Target::Perm(m))
-    } else if let Some(p) = c.face {
-        legal::describe_target(g, q, Target::Player(p))
+    if let Some(t) = old_target(c) {
+        legal::describe_target(g, q, t)
     } else if let Some(t) = c.counter {
         item(g, t).map_or_else(|| "a spell that is gone".into(), |x| x.name.clone())
     } else {
-        c.rean_target.map_or_else(String::new, |x| cname(g, x))
+        c.rean_target.or(c.cards.first().copied()).map_or_else(String::new, |x| cname(g, x))
     }
+}
+
+/// the other graveyard cards a spell that targets one (Reanimate, Raise Dead) could target instead
+fn new_grave_targets(g: &Game, q: PlayerId, it: &StackItem, card: CardId) -> Vec<(String, New)> {
+    let caster = it.controller;
+    let cands = if it.ctx.rean_target.is_some() {
+        let kind = g.db.get(card).tags.str(Tag::Rean).unwrap_or("animate");
+        choices::rean_candidates(g, caster, kind)
+    } else if matches!(super::specs::spec(&cname(g, card)), Some([super::specs::Ask::GyTarget])) {
+        g.player(caster).gy.iter().filter(|&&x| g.db.get(x).creature).map(|&x| (x, caster)).collect()
+    } else {
+        vec![]
+    };
+    let old = it.ctx.rean_target.or(it.ctx.cards.first().copied());
+    let whose = |p: PlayerId| if p == q { "your".into() } else { format!("{}'s", g.player(p).name) };
+    cands
+        .into_iter()
+        .filter(|x| Some(x.0) != old)
+        .map(|(x, p)| (format!("{} in {} graveyard", cname(g, x), whose(p)), New::Grave(x, p)))
+        .collect()
 }
 
 /// the other targets the spell's controller could have given it, described for q. `misdirection`: the Misdirection being
@@ -78,8 +119,7 @@ fn new_targets(g: &Game, q: PlayerId, id: u32, misdirection: Option<CardId>) -> 
         }
         return out;
     }
-    let old: Option<Target> = it.ctx.target.map(Target::Perm).or(it.ctx.face.map(Target::Player));
-    let Some(old) = old else { return vec![] };
+    let Some(old) = old_target(&it.ctx) else { return new_grave_targets(g, q, it, card) };
     let mut all = legal::spell_targets(g, caster, card).unwrap_or_default();
     if let Some(spec) = crate::impls::common::cast_target_spec(g, card) {
         all = g
@@ -89,6 +129,10 @@ fn new_targets(g: &Game, q: PlayerId, id: u32, misdirection: Option<CardId>) -> 
             .filter(|&m| crate::impls::common::cast_target_legal(g, caster, card, spec, Some(m)))
             .map(Target::Perm)
             .collect();
+    }
+    // a modal card a person cast: what its mode may target (`human::modes`)
+    if let Some(ms) = super::modes::targets_of(g, caster, card) {
+        all = ms.into_iter().map(Target::Perm).collect();
     }
     // "target player" with no removal tag: any player
     if matches!(old, Target::Player(_)) && !g.db.get(card).tag(Tag::Rem) {
@@ -106,11 +150,33 @@ fn new_targets(g: &Game, q: PlayerId, id: u32, misdirection: Option<CardId>) -> 
 
 fn retarget(g: &mut Game, id: u32, new: New) {
     let Some(it) = g.stack.iter_mut().find(|x| x.id == id) else { return };
+    let c = &mut it.ctx;
     match new {
-        New::Target(Target::Perm(m)) => (it.ctx.target, it.ctx.face) = (Some(m), None),
-        New::Target(Target::Player(p)) => (it.ctx.target, it.ctx.face) = (None, Some(p)),
-        New::Item(n) => it.ctx.counter = Some(n),
-        New::Gone => it.ctx.counter = Some(0), // no item has id 0: it resolves with no target
+        New::Target(t) => {
+            // the old target wherever it is recorded
+            match (old_target(c), t) {
+                (Some(Target::Perm(o)), Target::Perm(m)) => {
+                    c.perms.iter_mut().filter(|x| **x == o).for_each(|x| *x = m);
+                }
+                (Some(Target::Player(o)), Target::Player(p)) => {
+                    c.faces.iter_mut().filter(|x| **x == o).for_each(|x| *x = p);
+                }
+                _ => {}
+            }
+            match t {
+                Target::Perm(m) => (c.target, c.face) = (Some(m), None),
+                Target::Player(p) => (c.target, c.face) = (None, Some(p)),
+            }
+        }
+        New::Grave(x, p) => {
+            if c.rean_target.is_some() {
+                (c.rean_target, c.rean_src) = (Some(x), Some(p));
+            } else {
+                c.cards = vec![x];
+            }
+        }
+        New::Item(n) => c.counter = Some(n),
+        New::Gone => c.counter = Some(0), // no item has id 0: it resolves with no target
     }
 }
 
@@ -135,6 +201,9 @@ fn pick_spell(g: &Game, q: PlayerId, what: &str, items: &[u32]) -> Res<Option<u3
 /// resolves and `id` is still there, true. Err: why it couldn't be cast
 fn cast_at(g: &mut Game, q: PlayerId, c: CardId, id: u32) -> Res<Result<bool, String>> {
     let name = cname(g, c);
+    if let Some(why) = super::modes::may_cast(g, q, c) {
+        return Ok(Err(why)); // timing and locks
+    }
     let (gn, pips) = legal::base_cost(g, q, c);
     let can_mana = mana::card_cost_problem(g, q, c, gn, &pips);
     let alt = legal::spell_alt_label(g, q, c);
@@ -194,9 +263,7 @@ pub fn misdirection(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<String>>
     }
     let Some(id) = pick_spell(g, q, MISDIRECTION, &spells)? else { return Ok(Some("Cancelled.".into())) };
     let spell = item(g, id).map_or_else(String::new, |x| x.name.clone());
-    if new_targets(g, q, id, Some(c)).is_empty() {
-        return Ok(Some(format!("{spell} has no other legal target.")));
-    }
+    // (legal with no other target to move it to: it then does nothing)
     match cast_at(g, q, c, id)? {
         Err(why) => return Ok(Some(why)),
         Ok(false) => return Ok(None),
@@ -205,7 +272,8 @@ pub fn misdirection(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<String>>
     // the new target, chosen as Misdirection resolves (the spell has one target, so it must change if it can)
     let news = new_targets(g, q, id, Some(c));
     if news.is_empty() {
-        return Ok(None);
+        // it was a legal target all the same: the person is told why nothing moved
+        return Ok(Some(format!("{MISDIRECTION} resolved: {spell} has no other legal target, so it keeps its own.")));
     }
     let labels: Vec<String> = news.iter().map(|n| n.0.clone()).collect();
     let prompt = format!("{MISDIRECTION}: choose a new target for {spell}");
@@ -221,8 +289,14 @@ pub fn commandeer(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<String>> {
         .stack
         .iter()
         .rev()
-        .filter(|it| it.kind == StackKind::Spell && !it.countered && (it.generic || it.ctx.counter.is_some()))
-        .filter(|it| it.card.is_some_and(|x| !g.db.get(x).creature))
+        .filter(|it| it.kind == StackKind::Spell && !it.countered)
+        .filter(|it| {
+            it.card.is_some_and(|x| {
+                let d = g.db.get(x);
+                // (a permanent spell cast by its own card code: that code alone puts it on the battlefield)
+                !d.creature && (it.generic || it.ctx.counter.is_some() || d.instant || d.sorcery)
+            })
+        })
         .map(|it| it.id)
         .collect();
     if spells.is_empty() {
