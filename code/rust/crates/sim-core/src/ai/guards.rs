@@ -236,6 +236,38 @@ pub fn removal_idle(g: &Game, p: PlayerId, c: CardId) -> bool {
         && !d.tag(Tag::Ctr)
         && removal_target(g, p, c).is_none()
         && lethal_face(g, p, c).is_none()
+        && !spell_modes(g, c).any(|mode| mode_kill(g, p, c, mode).is_some())
+}
+
+/// the modes of c's compiled modal spell
+fn spell_modes(g: &Game, c: CardId) -> impl Iterator<Item = &[Effect]> {
+    let effects = g.db.get(c).abilities.iter().filter_map(|a| match a {
+        Ability::Spell { effects } => Some(effects),
+        _ => None,
+    });
+    effects.flatten().filter(|e| e.kind == "modal").flat_map(|m| m.modes.iter().map(Vec::as_slice))
+}
+
+/// an opponent that c's mode, nothing but damage or life loss at one player, would put out of the game (Misery Charm's
+/// 2 life, Kolaghan's Command's 2 damage)
+pub fn mode_kill(g: &Game, p: PlayerId, c: CardId, mode: &[Effect]) -> Option<PlayerId> {
+    if mode.is_empty() || !mode.iter().all(face_only) {
+        return None;
+    }
+    let cols = g.db.get(c).colors;
+    let total = |kind: &str| -> i32 {
+        mode.iter()
+            .filter(|e| e.kind == kind)
+            .filter_map(|e| if let Some(Num::Int(k)) = e.n { Some(k) } else { None })
+            .sum()
+    };
+    let (damage, loss) = (total("damage"), total("lose_life"));
+    g.opps(p).find(|&q| {
+        !g.player(q).ring_prot
+            && !crate::engine::values::player_hexproof_from(g, q, cols)
+            && (damage > 0 && lethal::finishes(g, q, &[Blow::spell(p, damage)])
+                || loss > 0 && !can_pay_away(g, q, loss))
+    })
 }
 
 // ------------------------------------------------------------------ what else a removal spell does

@@ -998,7 +998,15 @@ fn run(
                     }
                 }
             } else {
-                players_from(g, p, Some(e.who.as_deref().unwrap_or("each_opponent")), ctx, cols)
+                // the AI's own spell aimed at one player takes one it puts out of the game, when there is one
+                let kill = spell
+                    .filter(|_| matches!(e.who.as_deref(), Some("target_player" | "target_opponent")))
+                    .filter(|_| ctx.face.is_none() && !crate::human::is_human(g, p))
+                    .and_then(|c| crate::ai::guards::mode_kill(g, p, c, std::slice::from_ref(e)));
+                match kill {
+                    Some(q) => vec![q],
+                    None => players_from(g, p, Some(e.who.as_deref().unwrap_or("each_opponent")), ctx, cols),
+                }
             };
             for q in who {
                 let before = g.player(q).life;
@@ -2342,6 +2350,9 @@ pub fn mode_value(g: &Game, p: PlayerId, ms: &[Effect], spell: Option<CardId>, c
     if harm > 0 && !crate::ai::guards::can_pay_away(g, p, harm) {
         return LETHAL_MODE; // (Rankle's Prank: a mode that kills its caster is the last one picked)
     }
+    if spell.is_some_and(|c| crate::ai::guards::mode_kill(g, p, c, ms).is_some()) {
+        return KILL_MODE; // a mode that takes an opponent out of the game is the first one picked
+    }
     let sac_only = !ms.is_empty()
         && ms.iter().all(|e| {
             e.kind == "sacrifice"
@@ -2376,6 +2387,7 @@ pub fn mode_value(g: &Game, p: PlayerId, ms: &[Effect], spell: Option<CardId>, c
 }
 
 const LETHAL_MODE: f64 = -100.0;
+const KILL_MODE: f64 = 100.0;
 
 /// 0-9 estimate of how good casting c is now (used when no hand-written priority exists)
 pub fn card_value(g: &Game, p: PlayerId, c: CardId) -> f64 {

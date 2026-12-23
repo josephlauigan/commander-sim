@@ -93,6 +93,36 @@ fn a_modal_removal_card_is_offered_for_a_mode_that_is_possible_now() {
 }
 
 #[test]
+fn a_mode_that_takes_a_players_last_life_is_a_reason_to_cast() {
+    // Misery Charm: target player loses 2 life. Kolaghan's Command: 2 damage to any target
+    for (name, life, want) in [
+        ("Misery Charm", 2, true),
+        ("Misery Charm", 3, false),
+        ("Kolaghan's Command", 2, true),
+        ("Kolaghan's Command", 3, false),
+    ] {
+        let mut g = game();
+        mana(&mut g);
+        g.player_mut(R).life = life;
+        // where it kills: another use for the card (a Cleric to return), worth more to the mode picker than 2 life when
+        // nobody dies of it
+        if want {
+            gy(&mut g, P, &["Ministrant of Obligation", "Elvish Mystic"]);
+        }
+        hand(&mut g, P, &[name]);
+        let o = offers(&mut g, name);
+        if name == "Misery Charm" {
+            assert_eq!(!o.is_empty(), want, "{name} at {life}");
+        }
+        if want {
+            act::perform(&mut g, P, o[0].act.as_ref().unwrap()).unwrap();
+            assert!(!g.player(R).alive, "{name}");
+            assert!(g.player(Q).alive, "{name}");
+        }
+    }
+}
+
+#[test]
 fn a_spell_that_needs_its_target_is_not_cast_for_a_rider() {
     let own = |g: &mut Game| {
         creature(g, P, 2, 2);
