@@ -48,7 +48,9 @@ impl Sandbox {
             std::fs::create_dir_all(s.p(p)).unwrap();
         }
         s.write("clone/data/decks.json", r#"{"mine":[],"pool":[]}"#);
-        std::fs::copy(repo().join("data/knowledge/roles.toml"), s.p("out/roles.toml")).unwrap();
+        // one role with the model on, so the script's merge and LLM stage run whatever the tracked file says
+        let roles = std::fs::read_to_string(repo().join("data/knowledge/roles.toml")).unwrap();
+        s.write("out/roles.toml", &roles.replacen("\nllm_add = false", "\nllm_add = true", 1));
         s.stub("git", "exit 97"); // fail closed: no network or destructive real git calls
         for name in ["curl", "ss", "systemctl", "notify-send"] {
             s.stub(name, "printf '%s\\n' \"$0 $*\" >> \"$TEST_ROOT/calls\"; exit 97");

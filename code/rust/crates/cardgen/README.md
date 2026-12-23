@@ -322,7 +322,7 @@ already play. It is the number to size a digest against.
 
 ```
 cardgen map [--out PATH] [--stdout] [--data-dir DIR]
-cardgen digest (--deck KEY | --ident LETTERS) [--role R | --view roleless|new] [--limit N] [--offset N]
+cardgen digest (--deck KEY | --ident LETTERS) [--role R[:SUB] | --view roleless|new] [--limit N] [--offset N]
                [--out PATH] [--budget-tokens N] [--stdout] [--data-dir DIR]
 ```
 
@@ -637,7 +637,8 @@ The recall-only engine-tag mapping is value-aware:
 | Tag/value | Roles | Reason |
 | --- | --- | --- |
 | `fill=dispute` | unmapped | Additional-cost sacrifice, excluded by convention 2. |
-| other `fill` values | self-mill | A graveyard-filling engine effect. |
+| `fill=stitcher`, `dredge` | mill | Mills your own library. |
+| other `fill` values | graveyard-fill | A graveyard-filling engine effect. |
 | `xtutor` | unmapped | X-spell engine flag, not evidence of a library search. |
 | `prot=blink` | blink | Explicit exile/return engine mode. |
 | other `prot` values | protection | Protective engine effect. |
@@ -725,9 +726,9 @@ the same key; a plain `roles --merge` and `roles --validate --stage merged` read
 - a card the rules decided (`needs_llm == false`) keeps its rule roles; the LLM never changes it;
 - a routed card with a valid answer ends with the certain roles, plus every LLM role whose guard passes on the line it
   cited, plus each non-certain rule role the LLM also proposed or whose role has `keep_rule = true` in `roles.toml`
-  (frozen: true for all 26 roles, so the LLM never removes a rule role: add-only; JD's earlier 16/10 split is
+  (frozen: true for all 32 roles, so the LLM never removes a rule role: add-only; JD's earlier 16/10 split is
   superseded, per-role `keep_rule = false` is still supported). A role with `llm_add = false` (default true; frozen
-  false for ALL 26 roles until the production run's additions are audited, so the merge uses nothing from the LLM: every
+  false for ALL 32 roles until the production run's additions are audited, so the merge uses nothing from the LLM: every
   assignment is the rules' own, order and primary included, and every routed legal card keeps `llm_failed`, so the digest
   shows `?`) is off for the LLM: its proposals are dropped like a failed guard and counted per role in the `--merge`
   output. Neither flag is part of the cache key. Order: the LLM's primary if it survived, then the LLM's order, then the certain roles, then the kept
@@ -803,7 +804,7 @@ git add data/knowledge/llm_roles.jsonl && git commit -m "LLM role answers ..."  
 ```
 
 Check with `--dry-run` first (the selected count and batch count). Only the cards the rules cannot read (no role, or a
-line no rule understands) are sent; every other card keeps its rule roles untouched. **`llm_add` is off for all 26 roles
+line no rule understands) are sent; every other card keeps its rule roles untouched. **`llm_add` is off for all 32 roles
 until the audit** (see "LLM results (2026-11-22)" in `documents/card-knowledge.md`): the merge reads the cache and drops
 every proposal, so `roles.json` has the rules table's assignments exactly (every routed card stays `?`) and no unaudited role reaches `find --role`. A merge with
 rows in the cache but none under the current prompt (a missing `--no-think`, another `CARDGEN_LLM_VARIANT`) is an error
