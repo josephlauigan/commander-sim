@@ -2612,7 +2612,7 @@ pub fn pick_counter_only(g: &Game, q: PlayerId, c: CardId, only: Option<&str>) -
         let (cg, cp) = counter_cost(g, ctr, Some(c), Some(q));
         if t.has(Tag::Free) {
             // the alternative cost takes 1 life
-            let pitch = !blue_in_hand(g, q, ctr).is_empty() && crate::ai::guards::can_pay_away(g, q, 1);
+            let pitch = !blue_in_hand(g, q, ctr).is_empty() && may_pay_life(g, q, 1);
             if (pitch && taxed_ok || crate::engine::mana::can_pay_spell(g, q, ctr, cg, &cp, false)) && best.is_none() {
                 best = Some(ctr);
                 loose = true;
@@ -2799,7 +2799,7 @@ fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardI
     let (cg, cp) = counter_cost(g, ctr, spell, Some(q));
     if t.has(Tag::Free) && !crate::engine::mana::can_pay_spell(g, q, ctr, cg, &cp, false) {
         let blues = blue_in_hand(g, q, ctr);
-        if blues.is_empty() || !crate::ai::guards::can_pay_away(g, q, 1) || !altcost::pay_tax(g, q, ctr)? {
+        if blues.is_empty() || !may_pay_life(g, q, 1) || !altcost::pay_tax(g, q, ctr)? {
             return Ok(false);
         }
         pitch(g, blues)?;
@@ -2810,6 +2810,11 @@ fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardI
         return altcost::pay_alt(g, q, ctr, spell); // Daze, Flare of Denial, Disrupting Shoal, Mindbreak Trap
     }
     crate::engine::mana::pay_spell(g, q, ctr, cg, &cp, false)
+}
+
+/// may q pay `n` life for a cost? A person may pay any life they have (CR 119.4); the AI never its last
+fn may_pay_life(g: &Game, q: PlayerId, n: i32) -> bool {
+    crate::human::is_human(g, q) && g.player(q).life >= n || crate::ai::guards::can_pay_away(g, q, n)
 }
 
 /// --- gycast P2c: run a counterspell's payment (a Force of Will's life, a Phyrexian symbol's life) so that a trigger it causes

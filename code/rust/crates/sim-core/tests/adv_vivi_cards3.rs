@@ -159,7 +159,6 @@ fn a_cascade_into_a_harmful_card_does_not_stop_the_spell() {
 }
 
 #[test]
-#[ignore = "advv3: the trial runs on the game's own random numbers and so sees the real coin flips, open"]
 fn a_trial_does_not_see_the_real_random_numbers() {
     let mut g = seat3("cloud");
     let seen = std::cell::Cell::new(0);
@@ -340,7 +339,6 @@ fn a_card_not_cast_free_from_the_hand_stays_there() {
 
 // ================================================================== 3. drawing out: Ad Nauseam and the draw guard
 #[test]
-#[ignore = "advv3: Ad Nauseam takes the last card although the next draw step happens, open"]
 fn ad_nauseam_leaves_a_card_for_a_draw_step_that_comes() {
     for library in [3, 5, 8] {
         let mut g = ad_nauseam_at_end_of_turn("arzakon", &[], library);
@@ -389,7 +387,6 @@ fn the_draw_guard_counts_draws_the_same_with_necropotence_out() {
 }
 
 #[test]
-#[ignore = "advv3: the draw guard calls an empty draw a loss for a player who can't lose, open"]
 fn a_player_who_cannot_lose_is_not_drawn_out() {
     let mut g = seat3("arzakon");
     mana(&mut g);
@@ -425,7 +422,6 @@ fn a_ping_that_draws_is_held_back_on_a_library_about_to_run_out() {
 }
 
 #[test]
-#[ignore = "advv3: the four cards a ping holds back ignore a skipped draw step and a player who can't lose, open"]
 fn a_ping_is_not_held_back_where_an_empty_library_is_no_loss() {
     for board in ["Necropotence", "Platinum Angel"] {
         for library in 1..=4 {
@@ -435,7 +431,6 @@ fn a_ping_is_not_held_back_where_an_empty_library_is_no_loss() {
 }
 
 #[test]
-#[ignore = "advv3: on the copy the known top card is shuffled away, so a cast from the library's top is not tried, open"]
 fn the_draw_guard_sees_a_cast_from_the_top_of_the_library() {
     let mut missed = 0;
     for round in 1..=20 {
@@ -457,7 +452,6 @@ fn the_draw_guard_sees_a_cast_from_the_top_of_the_library() {
 }
 
 #[test]
-#[ignore = "advv3: the mark of a draw from an empty library outlives the state check, open"]
 fn a_draw_from_an_empty_library_is_forgotten_once_the_state_was_checked() {
     // CR 704.5b looks at draws since the last check; Platinum Angel kept P in at that one
     let mut g = seat3("arzakon");
@@ -599,7 +593,6 @@ fn the_oath_against_opponents_with_cards_in_hand_rarely_loses() {
 
 // ================================================================== 6. payments and card data
 #[test]
-#[ignore = "advv3: a person may pay their last life for Force of Will (CR 119.4), open"]
 fn a_person_at_one_life_may_pay_it_for_force_of_will() {
     let mut g = seat3("arzakon");
     person(&mut g);

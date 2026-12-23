@@ -825,15 +825,26 @@ pub fn check_land_top(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
     None
 }
 
-/// p may see the top card of their library: it is revealed (Oracle of Mul Daya, Courser of Kruphix) or p may look at it
-/// any time (The Reality Chip, Bolas's Citadel, Mystic Forge)
+/// p may see the top card of their library: it is revealed (Oracle of Mul Daya, Courser of Kruphix, Conspicuous Snoop)
+/// or p may look at it any time (The Reality Chip, Bolas's Citadel, Mystic Forge, Korlessa, Elven Chorus and the like)
 pub fn top_visible(g: &Game, p: PlayerId) -> bool {
     crate::cardcode::lands_from_top(g, p)
         || g.player(p).perms.iter().any(|&m| {
             let x = g.perm(m);
             !x.phased
                 && x.cd.is_some_and(|c| {
-                    matches!(&*g.db.get(c).name, "Bolas's Citadel" | "Mystic Forge" | "The Reality Chip")
+                    matches!(
+                        &*g.db.get(c).name,
+                        "Bolas's Citadel"
+                            | "Mystic Forge"
+                            | "The Reality Chip"
+                            | "Conspicuous Snoop"
+                            | "Courser of Kruphix"
+                            | "Eladamri, Korvecdal"
+                            | "Elven Chorus"
+                            | "Korlessa, Scale Singer"
+                            | "Realmwalker"
+                    )
                 })
         })
 }

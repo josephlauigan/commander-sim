@@ -169,7 +169,7 @@ fn new_call_stack(g: &mut Game) {
 pub fn determinize(g2: &mut Game, me: PlayerId, rng: &mut Rng) {
     // --- ai-fix: I: the cards `me` put on top of its own library itself stay there (Vampiric Tutor's card was shuffled
     // away, so no playout saw the line it completes next turn)
-    let known = crate::engine::tutors::known_top(g2, me).len();
+    let known = crate::engine::tutors::seen_top(g2, me);
     for i in 0..g2.players.len() {
         let q = &mut g2.players[i];
         if q.id == me {

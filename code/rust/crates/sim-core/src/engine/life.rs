@@ -343,6 +343,10 @@ pub fn check_state(g: &mut Game) -> Res {
         {
             eliminate(g, PlayerId(i as u8));
         }
+        // 704.5b asks about draws since the last check: a player it did not take out has that draw behind them
+        if g.players[i].alive {
+            g.players[i].decked = false;
+        }
     }
     // the monarch left the game: the player whose turn it is becomes the monarch; if that player has left too, the next
     // one in turn order

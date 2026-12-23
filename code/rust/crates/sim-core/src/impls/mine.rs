@@ -3585,7 +3585,7 @@ fn confirm_on(g2: &mut Game, p: PlayerId, c: CardId, opps: &[PlayerId], qs: &[Pl
 /// and the exiled cards the engine holds there (`values::hand_proper` leaves them out: cards it may play from exile,
 /// Prosper's, cards taken from another player, Opposition Agent's; a foretold card counts as known too)
 fn hide(g2: &mut Game, p: PlayerId, rng: &mut crate::rng::Rng) {
-    let known = crate::engine::tutors::known_top(g2, p).len();
+    let known = crate::engine::tutors::seen_top(g2, p);
     let secret: Vec<Vec<CardId>> = g2.players.iter().map(|q| crate::engine::values::hand_proper(g2, q.id)).collect();
     for (q, secret) in g2.players.iter_mut().zip(&secret) {
         if q.id == p {

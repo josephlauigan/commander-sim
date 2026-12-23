@@ -18,9 +18,11 @@ use crate::tag::Tag;
 // ------------------------------------------------------------------ what p cannot see
 /// A copy to try a play on: every hidden order is replaced by one that depends on the cards alone (sorted, then shuffled
 /// with a stream of its own), and the opponents' hands are re-dealt (`search::determinize`). Whatever is learnt from the
-/// copy is then the same however the real libraries lie. The cards p put on top itself stay there
+/// copy is then the same however the real libraries lie. The cards p put on top itself stay there, as does a top card
+/// p may see (`seen_top`). The copy draws random numbers of its own: a coin it flips is not the game's next flip
 pub fn hide(after: &mut Game, p: PlayerId, rng: &mut Rng) {
-    let known = crate::engine::tutors::known_top(after, p).len();
+    after.rng = Rng::from_u64(rng.next_u64());
+    let known = crate::engine::tutors::seen_top(after, p);
     for q in &mut after.players {
         let n = q.library.len() - if q.id == p { known } else { 0 };
         q.library[..n].sort_unstable_by_key(|c| c.0);
@@ -95,8 +97,8 @@ pub struct Toll {
 
 /// What casting takes from p: `cast` runs on a copy in which the opponents hold nothing and the cards p cannot see are
 /// shuffled, through the engine's own code, so the target, the X, the modes, an extra cost, a doubler or a halver and
-/// whatever keeps a player at 0 life in the game are what happens there. The copy draws the game's random numbers (the
-/// game's own generator does not move)
+/// whatever keeps a player at 0 life in the game are what happens there. The copy has its own random numbers (`hide`;
+/// the game's generator does not move)
 pub fn toll(g: &Game, p: PlayerId, cast: impl FnOnce(&mut Game) -> Res<bool>) -> Toll {
     let mut after = crate::ai::search::copy_of(g);
     (after.tolling, after.in_search) = (true, true);
@@ -414,6 +416,52 @@ pub fn loop_wins(g: &Game, p: PlayerId) -> bool {
     g.player(p).library.len() as i32 >= need
 }
 
+// ------------------------------------------------------------------ the empty library
+/// is an empty library a loss for p? Not for a player who can't lose, nor for one whose draw from it wins
+pub fn empty_is_loss(g: &Game, p: PlayerId) -> bool {
+    !crate::impls::t0_giada::cant_lose(g, p) && !crate::engine::repl::labman(g, p)
+}
+
+/// the cards p must keep in its library: what it is made to draw up to and including its next draw step (its upkeep's
+/// draws, delayed draws, the draw step with each Howling Mine, unless that step is skipped). 0 where an empty library is
+/// no loss, and on the turn p tries to win
+pub fn library_reserve(g: &Game, p: PlayerId) -> usize {
+    if g.t6_going == Some(p) || !empty_is_loss(g, p) {
+        return 0;
+    }
+    let pl = g.player(p);
+    let mut n = pl.delayed_draws as usize;
+    let on = |m: PermId| g.perm(m).on_bf && !g.perm(m).phased;
+    for &m in pl.perms.iter().filter(|&&m| on(m)) {
+        let Some(c) = g.perm(m).cd else { continue };
+        let d = g.db.get(c);
+        let engine = d.tag(Tag::Eng)
+            && !crate::cardcode::replaced_tag_engine(&d.name)
+            && !(d.tag(Tag::Remora) && g.perm(m).age > 4)
+            && !(&*d.name == "Sylvan Library" && pl.life <= 20);
+        n += usize::from(engine || d.tag(Tag::Spider) && (1..=2).contains(&g.perm(m).age));
+        for a in d.abilities.iter() {
+            if let Ability::Triggered { event, who, effects, .. } = a
+                && event == "upkeep"
+                && who.as_deref().unwrap_or("you") != "opponent"
+            {
+                for e in effects.iter().filter(|e| e.kind == "draw" && e.who.as_deref().unwrap_or("you") == "you") {
+                    n += match e.n {
+                        Some(Num::Int(k)) => k.max(0) as usize,
+                        _ => 1,
+                    };
+                }
+            }
+        }
+    }
+    let boards = || g.players.iter().filter(|q| q.alive).flat_map(|q| q.perms.iter().copied()).filter(|&m| on(m));
+    n += 2 * boards().filter(|&m| &*g.perm(m).name == "Seizan, Perverter of Truth").count();
+    if !(crate::engine::values::has(g, p, Tag::Necro) || crate::cardcode::skip_draw(g, p)) {
+        n += 1 + boards().filter(|&m| !g.perm(m).tapped && &*g.perm(m).name == "Howling Mine").count();
+    }
+    n
+}
+
 /// the library size from which no single play draws it out
 const SAFE_LIBRARY: usize = 15;
 
@@ -435,7 +483,7 @@ pub fn draws_out(g: &mut Game, p: PlayerId, a: &Action) -> bool {
         return false;
     }
     let me = after.player(p);
-    let lost = (me.decked || !me.alive) && !(after.over && after.winner == Some(p));
+    let lost = (me.decked && empty_is_loss(&after, p) || !me.alive) && !(after.over && after.winner == Some(p));
     lost || (mandatory_loop(&after, p) && !mandatory_loop(g, p) && !loop_wins(&after, p))
 }
 
@@ -446,8 +494,14 @@ const LOOP_RESERVE: usize = 4;
 /// Kefka on p's turn), few cards are left and the loop does not end the game first? (`lethal`: the damage finishes that
 /// opponent.) A ping that may hit anything then hits its controller, which draws nothing.
 pub fn ping_runs_out(g: &Game, p: PlayerId, lethal: bool) -> bool {
+    if !empty_is_loss(g, p) {
+        return false;
+    }
     let left = g.player(p).library.len();
-    left <= LOOP_RESERVE
+    // nothing to keep (the draw step is skipped, or the turn p tries to win): only the draw from an empty library loses
+    let reserve = library_reserve(g, p);
+    let keep = if reserve == 0 { 0 } else { LOOP_RESERVE.max(reserve) };
+    left <= keep
         && (draws_from_damage(g, p) || g.active == Some(p) && crate::impls::kefka::flipped(g, p))
         && !(lethal && left > 0)
         && !loop_wins(g, p)
@@ -456,10 +510,13 @@ pub fn ping_runs_out(g: &Game, p: PlayerId, lethal: bool) -> bool {
 /// the AI's attackers without those whose combat damage would draw it out: a paired Lookout draws a card for each
 /// hit (up to four with both striking twice), and a paired pinger starts the loop
 pub fn keep_in_library(g: &Game, p: PlayerId, atk: &mut Vec<PermId>) {
-    if is_human(g, p) || !draws_from_damage(g, p) {
+    if is_human(g, p) || !draws_from_damage(g, p) || !empty_is_loss(g, p) {
         return;
     }
-    let short = g.player(p).library.len() < 4;
+    let (left, reserve) = (g.player(p).library.len(), library_reserve(g, p));
+    let hits = atk.iter().filter(|&&m| crate::impls::vivi_cards::lookout_paired(g, p, m));
+    let hits: usize = hits.map(|&m| if crate::engine::combat::double_strike(g, m) { 2 } else { 1 }).sum();
+    let short = left < if reserve == 0 { hits } else { LOOP_RESERVE.max(reserve) };
     atk.retain(|&m| {
         !crate::impls::vivi_cards::lookout_paired(g, p, m) || !(short || pings_on_draw(g, m) && !loop_wins(g, p))
     });
