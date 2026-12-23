@@ -649,6 +649,7 @@ fn attack_triggers_once(
                         let draws = d2.tags.int(Tag::Draw);
                         let (name, instant) = (d2.name.to_string(), d2.instant);
                         // a named copy goes on the stack, where it can be countered (a counter skips the draw)
+                        crate::engine::cast::clear_mana_record(g); // free
                         crate::impls::mine::cast_copy_with(
                             g,
                             p,

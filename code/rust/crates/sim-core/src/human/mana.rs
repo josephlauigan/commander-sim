@@ -450,9 +450,6 @@ pub fn pay_card_from_pool(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pi
 /// a further payment for the same spell (X, a kicker): it adds to the record of mana spent on it, which the cast takes
 /// (`Ctx::mana_spent`, `mana_colored`: Lavinia, Vexing Bauble, Void Mirror, Chalice of the Void)
 pub fn pay_card_extra(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Option<String> {
-    let coloured = |m: &ManaPool| {
-        m.total() - m.m[5] - m.k[5] - m.art - m.eldrazi - m.cless // every other bucket holds coloured mana
-    };
     gather_floating(g, p);
     let (total, before) = (g.player(p).pool.total(), coloured(&g.player(p).pool));
     let prev = g.player_mut(p).pool.spending.replace(Spending::Card(c));
@@ -463,6 +460,11 @@ pub fn pay_card_extra(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: 
         g.mana_colored |= coloured(&g.player(p).pool) < before;
     }
     result
+}
+
+/// the coloured mana in a pool (every bucket but the colourless ones)
+fn coloured(m: &ManaPool) -> u32 {
+    m.total() - m.m[5] - m.k[5] - m.art - m.eldrazi - m.cless
 }
 
 pub fn cost_problem(g: &Game, p: PlayerId, generic: u32, pips: &str) -> Option<String> {
@@ -481,7 +483,14 @@ pub fn pay_from_pool(g: &mut Game, p: PlayerId, generic: u32, pips: &str) -> Opt
     if pool.spending.is_none() {
         pool.spending = g.pay_for.map(Spending::Card);
     }
+    let before = coloured(&pool);
     let ok = pool.pay(g, p, generic, pips);
+    if ok {
+        // the colour of this payment, for a spell's record (`cast::take_mana_record`); added to it while payments for one
+        // spell are being summed (`spent_keep`)
+        let used = coloured(&pool) < before;
+        g.pool_colored = used || (g.spent_keep && g.pool_colored);
+    }
     let why = if ok { None } else { Some(problem(g, &pool, generic, pips)) };
     pool.spending = prev;
     g.player_mut(p).pool = pool;

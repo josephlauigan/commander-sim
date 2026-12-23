@@ -100,6 +100,7 @@ pub fn cube_choose(
     let c = ok[k];
     let Some((ctx, costs)) = super::triggers_t1::free_cast(g, p, c)? else { return Ok(None) };
     let (n, _) = crate::engine::mana::cost_of_free(g, p, c);
+    crate::engine::cast::clear_mana_record(g); // free: only a cost increase is paid
     if n > 0 {
         let q = format!("Cosmic Cube: pay {{{n}}} (a cost increase) to cast {} free?", cards_name(g, c));
         if !mana::pay_tax_ask(g, p, n, "a cost increase", Some(q))? {

@@ -15,7 +15,7 @@ use super::partials::{
 use super::t3::{card_is, controls, eot, live_creatures, sort_desc, top_threat};
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::discard_worst;
-use crate::engine::cast::{castable, on_cast};
+use crate::engine::cast::{castable};
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, restr_ok};
 use crate::engine::pool::Restr;
@@ -460,8 +460,8 @@ fn boros_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     remove_card(&mut g.player_mut(p).hand, c);
     pay_spell(g, p, c, 0, "RW", false)?;
-    on_cast(g, p, c)?;
-    if counter_window(g, p, c, 6.0, vec![])? {
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if through && counter_window(g, p, c, 6.0, vec![])? {
         lose_life(g, q, 4, Some(p), "burn", Some(true))?;
     }
     g.player_mut(p).gy.push(c);
@@ -1735,8 +1735,8 @@ pub(crate) fn chalice_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.cast_names.insert(c); // the card report counts it as cast (it read "never cast: untagged")
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
-    on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 2.0, vec![])? {
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if !through || !counter_window(g, p, c, 2.0, vec![])? {
         g.player_mut(p).gy.push(c);
         return Ok(true);
     }

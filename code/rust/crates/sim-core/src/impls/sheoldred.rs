@@ -1959,9 +1959,11 @@ fn pact_plan(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pay_spell(g, p, c, gn, &pips, false)?;
     // K'rrik: each {B} it left out of the mana is paid with 2 life (as `do_cast_with` does)
     let life = phyrexian_life(g, p, c, &pips);
+    let spent = crate::engine::cast::take_mana_record(g, p);
     if life > 0 {
         lose_life(g, p, life, Some(p), "life", None)?;
     }
+    crate::engine::cast::put_mana_record(g, spent);
     cast_card(g, p, c, "hand", Ctx { face: Some(face), x, ..Ctx::default() })?;
     Ok(true)
 }

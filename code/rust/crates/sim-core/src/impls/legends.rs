@@ -15,7 +15,7 @@ use super::common::{WalkerAb, best_opp_creature, best_opp_nonland, oring_exile, 
 use super::lands::{can_pay_without, sac_land};
 use super::partials::{at_once, eot_kw, first_max, first_min, on, pack, remove_card, unpack};
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{cast_card, castable, copy_spell, on_cast};
+use crate::engine::cast::{cast_card, castable, copy_spell};
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, restr_ok, total_mana, total_mana_spell};
 use crate::engine::pool::Restr;
@@ -217,6 +217,7 @@ pub fn cascade(g: &mut Game, o: PlayerId, mv: u32, who: &str) -> Res<bool> {
                 stat(g, o, "jr_cascade_hits", 1);
             }
             crate::glog!(g, "    {who} reveals {} ({} other cards): cast free", cname(g, h), seen.len());
+            crate::engine::cast::clear_mana_record(g);
             cast_card(g, o, h, "lib", Ctx::default())?;
             cast = true;
         } else {
@@ -1249,6 +1250,7 @@ pub fn discover(g: &mut Game, o: PlayerId, n: u32, src_name: &str) -> Res {
         if castable(g, o, h, "lib") && !(g.db.get(h).tag(Tag::Ctr) && g.stack.is_empty()) {
             g.last_x = 0;
             crate::glog!(g, "    {src_name}: discover {n} casts {}", cname(g, h));
+            crate::engine::cast::clear_mana_record(g);
             cast_card(g, o, h, "lib", Ctx::default())?;
         } else {
             g.player_mut(o).hand.push(h);
@@ -1721,8 +1723,8 @@ fn purge_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c); // the card report counts a card as cast from this set
     crate::glog!(g, "  {} casts Kaervek's Purge -> {} (X={x})", pname(g, p), g.perm(t).name);
-    on_cast(g, p, c)?;
-    let ok = counter_window(g, p, c, 4.0, vec![])?;
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    let ok = through && counter_window(g, p, c, 4.0, vec![])?;
     g.player_mut(p).gy.push(c);
     if ok && g.perm(t).on_bf && !untargetable(g, t) {
         let (q, power) = (owner(g, t), epow(g, t));
@@ -1774,6 +1776,7 @@ pub fn suspend_upkeep(g: &mut Game, p: PlayerId) -> Res {
         pl.suspended.remove(i);
         pl.exile.take(c);
         crate::glog!(g, "  {} casts {} from suspend", pname(g, p), cname(g, c));
+        crate::engine::cast::clear_mana_record(g);
         cast_card(g, p, c, "lib", Ctx::default())?;
     }
     Ok(())

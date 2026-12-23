@@ -13,7 +13,7 @@
 //!   `mindbreak_exile`, and Tibalt's Trickery's side effect (`tibalt_after`).
 
 use crate::cards::{CardDb, Colors};
-use crate::engine::cast::{cast_card, castable, casts_this_turn, on_cast, spell_targets};
+use crate::engine::cast::{cast_card, castable, casts_this_turn, spell_targets};
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::counter_window;
@@ -361,6 +361,7 @@ pub fn tibalt_after(g: &mut Game, q: PlayerId, p: PlayerId, spell: CardId) -> Re
             crate::glog!(g, "    Tibalt's Trickery ({}): {} casts {} free", pname(g, q), pname(g, p), cname(g, h));
             g.last_x = 0;
             let ctx = spell_targets(g, p, h, None);
+            crate::engine::cast::clear_mana_record(g);
             cast_card(g, p, h, "lib", ctx)?;
             cast = Some(h);
         } else {
@@ -415,8 +416,8 @@ fn dizzy_defend(
     pay_spell(g, d, c, gn, &pips, false)?;
     remove_card(&mut g.player_mut(d).hand, c);
     crate::glog!(g, "  {} casts Dizzy Spell: {} gets -3/-0", pname(g, d), g.perm(big).name);
-    on_cast(g, d, c)?;
-    if !counter_window(g, d, c, 4.0, vec![])? {
+    let through = crate::engine::cast::cast_unstacked(g, d, c)?;
+    if !through || !counter_window(g, d, c, 4.0, vec![])? {
         g.player_mut(d).gy.push(c);
         return Ok(());
     }
@@ -523,10 +524,10 @@ pub(crate) fn pay_response(g: &mut Game, q: PlayerId, card: CardId, spell: CardI
     pl.spells_this_turn += 1;
     pl.cast_names.insert(card);
     pl.stat("spells_cast", 1);
-    on_cast(g, q, card)?;
+    let through = crate::engine::cast::cast_unstacked(g, q, card)?;
     g.player_mut(q).gy.push(card);
     g.stack_pushes += 1; // the exchange of responses goes another round (`stack::priority`)
-    Ok(true)
+    Ok(through)
 }
 
 /// q (with priority) answers the opponent's spell on the stack (item `id`, cast by `cast_card`) with Misdirection
@@ -686,8 +687,8 @@ pub fn louisoix_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
     }
     remove_card(&mut g.player_mut(q).hand, c);
     crate::glog!(g, "    {} casts Louisoix's Sacrifice: {} is countered", pname(g, q), it.name);
-    on_cast(g, q, c)?;
-    if !counter_window(g, q, c, 4.0, vec![])? {
+    let through = crate::engine::cast::cast_unstacked(g, q, c)?;
+    if !through || !counter_window(g, q, c, 4.0, vec![])? {
         g.player_mut(q).gy.push(c);
         return Ok(true);
     }

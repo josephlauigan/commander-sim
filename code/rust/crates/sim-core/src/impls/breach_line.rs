@@ -384,11 +384,21 @@ fn line_step(st: &LineState) -> Option<LineAct> {
 /// mine._pay_line: pay for a spell of the line: the pip from a real source ({B} may use ritual mana), generic from
 /// ritual mana first
 fn pay_line(g: &mut Game, p: PlayerId, c: CardId, gn: u32, col: &str) -> Res<bool> {
+    crate::engine::cast::clear_mana_record(g);
+    g.spent_keep = true; // the pieces of one spell's price (ritual mana included) add up
+    let paid = pay_line_pieces(g, p, c, gn, col);
+    g.spent_keep = false;
+    paid
+}
+
+fn pay_line_pieces(g: &mut Game, p: PlayerId, c: CardId, gn: u32, col: &str) -> Res<bool> {
     let (fb, fr, fa) = ritual_float(g, p);
     if col == "B" && fb + fa > 0 {
         g.player_mut(p).mana.take_kind(if fb > 0 { Kind::B } else { Kind::Any }, 1); // black ritual mana
+        (g.mana_spent, g.mana_colored) = (g.mana_spent + 1, true);
     } else if col == "R" && fr > 0 {
         g.player_mut(p).mana.take_kind(Kind::R, 1); // red ritual mana
+        (g.mana_spent, g.mana_colored) = (g.mana_spent + 1, true);
     } else if !pay_spell(g, p, c, 0, col, false)? {
         return Ok(false);
     }
@@ -398,6 +408,7 @@ fn pay_line(g: &mut Game, p: PlayerId, c: CardId, gn: u32, col: &str) -> Res<boo
         let t = g.player(p).mana.get(kind).min(gn - k);
         g.player_mut(p).mana.take_kind(kind, t);
         k += t;
+        (g.mana_spent, g.mana_colored) = (g.mana_spent + t, g.mana_colored || t > 0);
     }
     Ok(gn - k == 0 || pay_spell(g, p, c, gn - k, "", false)?)
 }
@@ -616,6 +627,7 @@ pub fn breach_line(g: &mut Game, p: PlayerId, execute: bool) -> Res<bool> {
                 if zone == Wh::Gy && !escape_fuel(g, p, None) {
                     break;
                 }
+                crate::engine::cast::clear_mana_record(g); // (Lotus Petal: nothing to pay)
                 if let Some((gn, col)) = pay_for
                     && !pay_line(g, p, c, gn, col)?
                 {
@@ -662,6 +674,7 @@ fn line_led(g: &mut Game, p: PlayerId, st: &LineState) -> Res<bool> {
         if zone == Wh::Gy && !escape_fuel(g, p, None) {
             return Ok(false);
         }
+        crate::engine::cast::clear_mana_record(g); // {0}
         cast_card(g, p, c, zone_sym(zone), Ctx::default())?;
     }
     let Some(m) = perm_named(g, p, LED, true) else { return Ok(false) }; // countered

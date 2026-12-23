@@ -42,7 +42,7 @@
 //!   and graveyard onto the battlefield tapped.
 
 use crate::cards::{CardDb, Colors};
-use crate::engine::cast::{cast_card, castable, on_cast};
+use crate::engine::cast::{cast_card, castable};
 use crate::engine::hooks::hooked;
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, land_colors_now, pay, pay_spell, total_mana, total_mana_spell};
@@ -560,6 +560,7 @@ fn retrace_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     pay_spell(g, p, c, gn, &pips, false)?;
+    let spent = crate::engine::cast::take_mana_record(g, p);
     discard_cards(g, p, &[land])?;
     crate::glog!(
         g,
@@ -568,6 +569,7 @@ fn retrace_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         cname(g, c),
         cname(g, land)
     );
+    crate::engine::cast::put_mana_record(g, spent);
     cast_card(g, p, c, "mgy", Ctx::default())?;
     Ok(true)
 }
@@ -650,6 +652,7 @@ fn emblem_retrace_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         ctx.target = Some(t);
     }
     pay_spell(g, p, c, gn, &pips, false)?;
+    let spent = crate::engine::cast::take_mana_record(g, p);
     discard_cards(g, p, &[land])?;
     crate::glog!(
         g,
@@ -658,6 +661,7 @@ fn emblem_retrace_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         cname(g, c),
         cname(g, land)
     );
+    crate::engine::cast::put_mana_record(g, spent);
     cast_card(g, p, c, "mgy", ctx)?;
     Ok(true)
 }
@@ -836,6 +840,7 @@ fn mists_defend(
         return Ok(());
     }
     pay_spell(g, d, c, gn, &pips, false)?;
+    let spent = crate::engine::cast::take_mana_record(g, d);
     remove_card(&mut g.player_mut(d).hand, c);
     crate::glog!(g, "  {} casts Constant Mists", pname(g, d));
     // buyback: sacrifice a land as it is cast (seven or more, or four with lands to replay from the graveyard)
@@ -845,8 +850,9 @@ fn mists_defend(
         crate::glog!(g, "    buyback: {} sacrifices {}", pname(g, d), lname(g, l));
         sac_land(g, d, l)?;
     }
-    on_cast(g, d, c)?;
-    if !counter_window(g, d, c, 4.0, vec![])? {
+    crate::engine::cast::put_mana_record(g, spent);
+    let through = crate::engine::cast::cast_unstacked(g, d, c)?;
+    if !through || !counter_window(g, d, c, 4.0, vec![])? {
         g.player_mut(d).gy.push(c);
         return Ok(());
     }

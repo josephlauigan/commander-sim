@@ -999,7 +999,7 @@ fn sac_defend(
     atk: &mut Vec<PermId>,
     assign: &mut Vec<(PermId, PermId)>,
 ) -> Res {
-    use crate::engine::cast::{castable, on_cast};
+    use crate::engine::cast::{castable};
     use crate::engine::mana::cost_of;
     use crate::engine::stack::counter_window;
     if !g.player(d).hand.contains(&c) || !castable(g, d, c, "hand") || g.t0c.sac.is_some_and(|x| x.2 == g.turn_stamp())
@@ -1031,8 +1031,8 @@ fn sac_defend(
         g.player_mut(d).hand.remove(i);
     }
     crate::glog!(g, "  {} casts Heroic Sacrifice", pname(g, d));
-    on_cast(g, d, c)?;
-    if counter_window(g, d, c, 4.0, vec![])? {
+    let through = crate::engine::cast::cast_unstacked(g, d, c)?;
+    if through && counter_window(g, d, c, 4.0, vec![])? {
         sac_resolve(g, d, c, &Ctx::default())?;
     }
     g.player_mut(d).gy.push(c);

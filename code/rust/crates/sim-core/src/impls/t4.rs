@@ -415,6 +415,7 @@ fn shinobi(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i3
         } else if def.instant || def.sorcery {
             g.player_mut(d).exile.take(c);
             g.player_mut(p).hand.push(c);
+            crate::engine::cast::clear_mana_record(g);
             cast_card(g, p, c, "hand", Ctx { owner: Some(d), ..Ctx::default() })?; // back to d's graveyard
         }
     }
@@ -439,6 +440,7 @@ fn oni(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i32) -
         enter(g, p, c, Enter { orig: Some(d), ..Enter::default() })?;
     } else {
         g.player_mut(p).hand.push(c);
+        crate::engine::cast::clear_mana_record(g);
         cast_card(g, p, c, "hand", Ctx { owner: Some(d), ..Ctx::default() })?; // back to d's graveyard
     }
     Ok(())
@@ -1297,6 +1299,7 @@ fn scepter_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     crate::glog!(g, "  {} casts a copy of {} with Isochron Scepter", pname(g, p), n);
     let gy_n = g.player(p).gy.len();
     let ctx = Ctx { target: (arg >= 0).then_some(PermId(arg as u32)), ..Ctx::default() };
+    crate::engine::cast::clear_mana_record(g);
     cast_card(g, p, c, "lib", ctx)?;
     let pl = g.player_mut(p);
     if pl.gy.len() > gy_n && pl.gy.last() == Some(&c) {

@@ -1314,6 +1314,7 @@ fn cube_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId
         }
     } else if let Some(c) = cube_ai_pick(g, o, &top, cap)? {
         let (k, pips) = cost_of_free(g, o, c);
+        crate::engine::cast::clear_mana_record(g); // free: only a cost increase is paid
         if (k == 0 && pips.is_empty()) || pay_spell(g, o, c, k, &pips, false)? {
             let ctx = if g.db.get(c).perm { Ctx::default() } else { spell_targets(g, o, c, None) };
             chosen = Some((c, ctx, None));
@@ -1331,6 +1332,7 @@ fn cube_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId
     }
     crate::impls::t0_captain::bottom_random(g, o, rest);
     let Some((c, ctx, costs)) = chosen else { return Ok(vec![]) };
+    let spent = crate::engine::cast::take_mana_record(g, o);
     match costs {
         Some(costs) => crate::human::specs::pay_costs(g, o, c, &costs)?,
         None if g.db.get(c).has_dsl() => {
@@ -1338,6 +1340,7 @@ fn cube_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId
         }
         None => {}
     }
+    crate::engine::cast::put_mana_record(g, spent);
     let mv = g.db.get(c).cmc as i64;
     g.last_x = 0; // X is 0 (107.3b)
     crate::glog!(g, "    {} casts {} free (Cosmic Cube, up to mana value {})", pname(g, o), cname(g, c), cap);

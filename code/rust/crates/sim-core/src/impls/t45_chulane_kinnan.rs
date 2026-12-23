@@ -50,7 +50,7 @@
 //!   Walking Ballista (or Thrasios drawing the deck to it).
 
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{castable, copy_spell, discard_worst, on_cast};
+use crate::engine::cast::{castable, copy_spell, discard_worst};
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{
     Source, Unit, can_pay, can_pay_spell, cost_of, land_colors_now, mana_units, pay, pay_spell, plan_pay,
@@ -551,8 +551,8 @@ fn vastlands_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts Explore the Vastlands", pname(g, p));
-    on_cast(g, p, c)?;
-    let ok = counter_window(g, p, c, 2.0, vec![])?;
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    let ok = through && counter_window(g, p, c, 2.0, vec![])?;
     g.player_mut(p).gy.push(c);
     if ok && !g.over {
         explore_vastlands(g, p)?;

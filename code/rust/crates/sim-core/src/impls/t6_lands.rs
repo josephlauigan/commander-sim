@@ -6,7 +6,7 @@
 
 use super::lands::{can_pay_without, pay_without};
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{cast_card, castable, discard_worst, on_cast};
+use crate::engine::cast::{cast_card, castable, discard_worst};
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana};
 use crate::engine::removal::apply_removal;
@@ -740,8 +740,8 @@ fn razorgrass_cast(g: &mut Game, c: CardId, who: PlayerId, t: PermId) -> Res<boo
     let i = g.player(who).hand.iter().position(|&x| x == c).unwrap();
     g.player_mut(who).hand.remove(i);
     crate::glog!(g, "  {} casts Razorgrass Ambush: 3 damage to {}", g.player(who).name, g.perm(t).name);
-    on_cast(g, who, c)?;
-    if !counter_window(g, who, c, 4.0, vec![])? {
+    let through = crate::engine::cast::cast_unstacked(g, who, c)?;
+    if !through || !counter_window(g, who, c, 4.0, vec![])? {
         g.player_mut(who).gy.push(c);
         return Ok(true);
     }

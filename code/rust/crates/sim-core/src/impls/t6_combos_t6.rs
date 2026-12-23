@@ -21,7 +21,7 @@
 //! Deadpool + Forbidden Orchard and the Mana Vault starter, Rograkh's Badgermole, Springheart/Vibrance lines.
 
 use super::combos::{Combo, QUIET, Ready, Step, StepKind, done, no_keys, no_src};
-use crate::engine::cast::{castable, on_cast};
+use crate::engine::cast::{castable};
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, seq_cost};
 use crate::engine::pool::Kind;
@@ -146,8 +146,8 @@ pub(crate) fn cast_abstract(g: &mut Game, p: PlayerId, c: CardId, free: bool) ->
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {}", g.player(p).name, cname(g, c));
-    on_cast(g, p, c)?;
-    if g.over || !counter_window(g, p, c, 6.0, vec![])? {
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if g.over || !through || !counter_window(g, p, c, 6.0, vec![])? {
         g.player_mut(p).gy.push(c);
         return Ok(false);
     }

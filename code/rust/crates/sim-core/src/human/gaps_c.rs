@@ -617,6 +617,7 @@ fn gix(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
             if play && land_ok {
                 engine::turn::play_land_card(g, p, c, "plays (Gix)")?;
             } else if play {
+                engine::cast::clear_mana_record(g);
                 engine::cast::cast_card(
                     g,
                     p,

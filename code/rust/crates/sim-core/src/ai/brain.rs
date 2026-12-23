@@ -16,7 +16,7 @@ use super::{act, decks, explain, gumbel_order, is_main, pool, sample, search, si
 use super::{hand_key, jd_deck}; // --- phase4-hand-off
 use crate::cards::Types;
 use crate::engine::altcost;
-use crate::engine::cast::{additional_cost, cast_card, castable, on_cast, pact_affordable};
+use crate::engine::cast::{additional_cost, cast_card, castable, pact_affordable};
 use crate::engine::combat::double_strike;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{
@@ -724,7 +724,10 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
                 Some(x) => x, // --- t6-xtutor: paid with the cost
                 None => {
                     let x = total_mana_spell(g, p, c, cv);
-                    pay_spell(g, p, c, x, "", cv)?;
+                    g.spent_keep = true; // X adds to what the cost took
+                    let paid = pay_spell(g, p, c, x, "", cv);
+                    g.spent_keep = false;
+                    paid?;
                     x
                 }
             };
@@ -737,11 +740,15 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
             let spare = total_mana_spell(g, p, c, cv) / d.xcount;
             let x = f(g, p, c, spare).min(spare);
             if x > 0 {
-                pay_spell(g, p, c, x * d.xcount, "", cv)?;
+                g.spent_keep = true; // X adds to what the cost took
+                let paid = pay_spell(g, p, c, x * d.xcount, "", cv);
+                g.spent_keep = false;
+                paid?;
             }
             ctx.x = x as i32;
         }
     }
+    let spent = crate::engine::cast::take_mana_record(g, p);
     if d.has_dsl() {
         additional_cost(g, p, c, false)?;
     }
@@ -771,6 +778,7 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         crate::engine::gycast::pay_extra(g, p, w, &discards)?; // --- gycast: after the mana
         crate::engine::gycast::commit(w, &mut ctx);
     }
+    crate::engine::cast::put_mana_record(g, spent);
     cast_card(g, p, c, cast_zone, ctx)?; // from the graveyard: exiled after
     Ok(true)
 }
@@ -1190,6 +1198,7 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
             return Ok(false);
         }
     } else if free {
+        crate::engine::cast::clear_mana_record(g); // free: only a tax is paid
         if !altcost::pay_tax(g, p, c)? {
             return Ok(false);
         }
@@ -1202,6 +1211,7 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
             lose_life(g, p, rlife, Some(p), "life", None)?; // {B/P} paid with 2 life (Dismember)
         }
     }
+    let spent = crate::engine::cast::take_mana_record(g, p);
     if let Some(f) = fod {
         die(g, f, "sac")?;
     }
@@ -1213,6 +1223,7 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
         crate::engine::gycast::pay_extra(g, p, w, &discards)?; // --- gycast: after the mana
         crate::engine::gycast::commit(w, &mut ctx);
     }
+    crate::engine::cast::put_mana_record(g, spent);
     cast_card(g, p, c, cz, ctx)?;
     g.player_mut(p).stat("removal_cast", 1);
     Ok(true)
@@ -1321,6 +1332,7 @@ pub fn cast_wipe(g: &mut Game, p: PlayerId, c: CardId, victim: Option<PlayerId>)
     } else {
         pay_for(g, p, c, cg, &cp, false)?;
     }
+    let spent = crate::engine::cast::take_mana_record(g, p);
     if zone == "lib" {
         g.player_mut(p).library.pop(); // Mystic Forge: cast from the top
     }
@@ -1329,6 +1341,7 @@ pub fn cast_wipe(g: &mut Game, p: PlayerId, c: CardId, victim: Option<PlayerId>)
         crate::engine::gycast::pay_extra(g, p, w, &discards)?; // --- gycast: after the mana
         crate::engine::gycast::commit(w, &mut ctx);
     }
+    crate::engine::cast::put_mana_record(g, spent);
     cast_card(g, p, c, cz, ctx)?;
     g.player_mut(p).stat("wipes_cast", 1);
     Ok(true)
@@ -2289,8 +2302,9 @@ fn confluence_draw(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c); // the card report counts a card as cast from this set
-    on_cast(g, p, c)?;
-    draw(g, p, n as u32, false)?;
+    if crate::engine::cast::cast_unstacked(g, p, c)? {
+        draw(g, p, n as u32, false)?;
+    }
     Ok(true)
 }
 

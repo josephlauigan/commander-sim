@@ -521,6 +521,7 @@ fn valg_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     g.t12_pass.push((c, q)); // its controller controlled it: back to q's graveyard for good
     crate::glog!(g, "  {} casts {} with Valgavoth, paying {} life", pname(g, p), cname(g, c), mv);
     lose_life(g, p, mv, Some(p), "life", Some(false))?;
+    crate::engine::cast::clear_mana_record(g);
     cast_card(g, p, c, "lib", Ctx { owner: Some(q), ..Ctx::default() })?;
     Ok(true)
 }

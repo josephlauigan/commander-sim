@@ -3,7 +3,7 @@
 
 use super::partials::{at_once, best_opp_nonland, first_max, first_min, of_type, on, pack, remove_card, unpack};
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{castable, on_cast};
+use crate::engine::cast::{castable};
 use crate::engine::hooks::hooked;
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{
@@ -87,8 +87,8 @@ fn aetherize(
     pay_spell(g, d, c, gn, &pips, false)?;
     remove_card(&mut g.player_mut(d).hand, c);
     crate::glog!(g, "  {} casts Aetherize", pname(g, d));
-    on_cast(g, d, c)?;
-    if !counter_window(g, d, c, 5.0, vec![])? {
+    let through = crate::engine::cast::cast_unstacked(g, d, c)?;
+    if !through || !counter_window(g, d, c, 5.0, vec![])? {
         g.player_mut(d).gy.push(c);
         return Ok(());
     }

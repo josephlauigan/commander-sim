@@ -1044,6 +1044,7 @@ fn mosswort_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if g.db.get(c).land {
         play_land_card_free(g, p, c);
     } else {
+        crate::engine::cast::clear_mana_record(g);
         crate::engine::cast::cast_card(g, p, c, "lib", crate::state::Ctx::default())?;
     }
     Ok(true)

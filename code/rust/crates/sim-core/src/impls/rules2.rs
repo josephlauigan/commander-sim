@@ -10,7 +10,7 @@ use super::partials::{
 };
 use super::t3::{ability, card_is, plan};
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{cast_card, castable, on_cast, record_cast};
+use crate::engine::cast::{cast_card, castable, record_cast};
 use crate::engine::choice::{self, Modes, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{gain, lose_life};
@@ -471,8 +471,8 @@ fn woe_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     exile_fodder(g, p, c, 4);
     remove_card(&mut g.player_mut(p).gy, c);
     crate::glog!(g, "  {} escapes Woe Strider", pname(g, p));
-    on_cast(g, p, c)?;
-    let (ok, by) = crate::engine::stack::counter_window_by(g, p, c, 3.0, vec![])?;
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    let (ok, by) = if through { crate::engine::stack::counter_window_by(g, p, c, 3.0, vec![])? } else { (false, None) };
     if ok {
         enter(g, p, c, Enter { plus: 2, ..Enter::default() })?;
     } else {
@@ -681,8 +681,8 @@ fn cleave_flash(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], _d: Player
     let (gn, pips) = cost_of(g, p, c);
     pay_spell(g, p, c, gn, &pips, false)?;
     crate::glog!(g, "  {} flashes in Embercleave", pname(g, p));
-    on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 5.0, vec![])? {
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if !through || !counter_window(g, p, c, 5.0, vec![])? {
         g.player_mut(p).gy.push(c);
         return Ok(());
     }
@@ -722,8 +722,8 @@ fn emperor_flash(
     remove_card(&mut g.player_mut(d).hand, c);
     crate::glog!(g, "  {} flashes in The Wandering Emperor", pname(g, d));
     record_cast(g, d, c);
-    on_cast(g, d, c)?;
-    if !counter_window(g, d, c, 5.0, vec![])? {
+    let through = crate::engine::cast::cast_unstacked(g, d, c)?;
+    if !through || !counter_window(g, d, c, 5.0, vec![])? {
         g.player_mut(d).gy.push(c);
         return Ok(());
     }
@@ -820,6 +820,7 @@ fn solitude_pick_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// exile white card x from p's hand as the cost and cast Solitude c with it: opponents may counter it; if it enters,
 /// the enters trigger (its exile) is followed by the evoke sacrifice
 fn evoke_solitude(g: &mut Game, p: PlayerId, c: CardId, x: CardId) -> Res<bool> {
+    crate::engine::cast::clear_mana_record(g);
     if !evoke_allowed(g, p, c) || !crate::engine::altcost::pay_tax(g, p, c)? {
         return Ok(false); // nothing is paid or exiled
     }
@@ -828,8 +829,8 @@ fn evoke_solitude(g: &mut Game, p: PlayerId, c: CardId, x: CardId) -> Res<bool> 
     remove_card(&mut g.player_mut(p).hand, c);
     crate::glog!(g, "  {} evokes Solitude (exiling {})", pname(g, p), g.db.get(x).name);
     record_cast(g, p, c);
-    on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 6.0, vec![])? {
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if !through || !counter_window(g, p, c, 6.0, vec![])? {
         g.player_mut(p).gy.push(c);
         return Ok(true);
     }
@@ -861,8 +862,8 @@ pub(crate) fn ragavan_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     remove_card(&mut g.player_mut(p).hand, c);
     pay_spell(g, p, c, 1, "R", false)?;
     crate::glog!(g, "  {} dashes Ragavan", pname(g, p));
-    on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 3.0, vec![])? {
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if !through || !counter_window(g, p, c, 3.0, vec![])? {
         g.player_mut(p).gy.push(c);
         return Ok(true);
     }
@@ -1120,8 +1121,8 @@ fn harmonize_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     remove_card(&mut g.player_mut(p).gy, c);
     g.player_mut(p).exile.push(c);
     crate::glog!(g, "  {} harmonizes Nature's Rhythm (X={})", pname(g, p), xx);
-    on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 5.0, vec![])? {
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if !through || !counter_window(g, p, c, 5.0, vec![])? {
         return Ok(true);
     }
     super::t3::put_creature(g, p, |g, y| g.db.get(y).cmc as i32 <= xx, true)?;
@@ -1255,6 +1256,7 @@ fn beseech(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     {
         remove_card(&mut g.player_mut(p).hand, x);
         crate::glog!(g, "    bargained: {} is cast free", g.db.get(x).name);
+        crate::engine::cast::clear_mana_record(g);
         cast_card(g, p, x, "lib", Ctx::default())?;
     }
     Ok("gy")

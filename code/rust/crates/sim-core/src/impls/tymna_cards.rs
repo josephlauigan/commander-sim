@@ -1687,15 +1687,17 @@ fn blessing_protect(
         pay_spell(g, owner_p, c, 1, "W", false)?;
     } else {
         pay_spell(g, owner_p, c, 1, "", false)?;
+        let spent = crate::engine::cast::take_mana_record(g, owner_p);
         crate::engine::life::lose_life(g, owner_p, 2, Some(owner_p), "life", None)?;
+        crate::engine::cast::put_mana_record(g, spent);
     }
     let pl = g.player_mut(owner_p);
     pl.gy.push(c);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {}", g.player(owner_p).name, BLESSING);
-    crate::engine::cast::on_cast(g, owner_p, c)?;
-    if !crate::engine::stack::counter_window(g, owner_p, c, 6.0, vec![])? || !g.perm(m).on_bf {
+    let through = crate::engine::cast::cast_unstacked(g, owner_p, c)?;
+    if !through || !crate::engine::stack::counter_window(g, owner_p, c, 6.0, vec![])? || !g.perm(m).on_bf {
         return Ok(false);
     }
     match choice {
@@ -2204,8 +2206,8 @@ pub fn cast_endurance(g: &mut Game, owner_p: PlayerId, c: CardId, m: PermId) -> 
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {} on {}", g.player(owner_p).name, ENDURANCE, g.perm(m).name);
-    crate::engine::cast::on_cast(g, owner_p, c)?;
-    let ok = crate::engine::stack::counter_window(g, owner_p, c, 6.0, vec![])?;
+    let through = crate::engine::cast::cast_unstacked(g, owner_p, c)?;
+    let ok = through && crate::engine::stack::counter_window(g, owner_p, c, 6.0, vec![])?;
     g.player_mut(owner_p).gy.push(c);
     if ok && g.perm(m).on_bf {
         endurance_apply(g, m);

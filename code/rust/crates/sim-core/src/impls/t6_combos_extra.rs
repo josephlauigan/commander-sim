@@ -359,6 +359,8 @@ fn escape(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> Res<bool> {
         }
     }
     crate::glog!(g, "  {} escapes {} with Underworld Breach", g.player(p).name, name);
+    let mv = g.db.get(c).cmc;
+    crate::engine::cast::put_mana_record(g, (mv, mv > 0)); // Lion's Eye Diamond's mana pays for it
     cast_card(g, p, c, "escape", ctx)
 }
 

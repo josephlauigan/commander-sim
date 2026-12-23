@@ -7,7 +7,7 @@ use super::partials::{at_once, best_opp_creature, best_opp_nonland, eot_kw, firs
 use super::t5::is_artifact;
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::discard_worst;
-use crate::engine::cast::{castable, on_cast};
+use crate::engine::cast::{castable};
 use crate::engine::choice::{self, Modes, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
@@ -465,8 +465,8 @@ pub fn ertai_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
     }
     remove_card(&mut g.player_mut(q).hand, c);
     crate::glog!(g, "    {} flashes in Ertai Resurrected: {} is countered", g.player(q).name, it.name);
-    on_cast(g, q, c)?;
-    if !counter_window(g, q, c, 4.0, vec![])? {
+    let through = crate::engine::cast::cast_unstacked(g, q, c)?;
+    if !through || !counter_window(g, q, c, 4.0, vec![])? {
         g.player_mut(q).gy.push(c);
         return Ok(true);
     }
@@ -530,8 +530,8 @@ pub fn legolas_cast(g: &mut Game, who: PlayerId, c: CardId, t: PermId) -> Res<bo
     }
     remove_card(&mut g.player_mut(who).hand, c);
     crate::glog!(g, "  {} casts {} on {}", g.player(who).name, LEGOLAS, g.perm(t).name);
-    on_cast(g, who, c)?;
-    if counter_window(g, who, c, 5.0, vec![])? && live(g, t) {
+    let through = crate::engine::cast::cast_unstacked(g, who, c)?;
+    if through && counter_window(g, who, c, 5.0, vec![])? && live(g, t) {
         legolas_effect(g, t);
     }
     g.player_mut(who).gy.push(c);
@@ -655,8 +655,8 @@ pub fn wan_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.stat("spells_cast", 1);
     g.last_x = x;
     crate::glog!(g, "  {} casts Wan Shi Tong for X={}", g.player(p).name, x);
-    on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 5.0, vec![])? {
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if !through || !counter_window(g, p, c, 5.0, vec![])? {
         g.player_mut(p).gy.push(c);
         return Ok(true);
     }

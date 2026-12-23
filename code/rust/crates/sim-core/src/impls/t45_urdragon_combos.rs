@@ -43,7 +43,7 @@
 use super::combos::{Combo, Ready, Step, StepKind, done, no_keys, no_src};
 use super::t6_combos_godo::{affordable, bf, bf_last, cname, cost, in_hand, in_lib, live, nm, no, ok_ready};
 use crate::cards::Colors;
-use crate::engine::cast::{cast_card, castable, on_cast};
+use crate::engine::cast::{cast_card, castable};
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay_spell, pay_spell};
 use crate::engine::repl;
@@ -326,8 +326,8 @@ fn cast_twinflame(g: &mut Game, p: PlayerId) -> Res<bool> {
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts Twinflame -> {}", g.player(p).name, nm(g, target));
-    on_cast(g, p, c)?;
-    if g.over || !counter_window(g, p, c, 6.0, vec![])? {
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if g.over || !through || !counter_window(g, p, c, 6.0, vec![])? {
         g.player_mut(p).gy.push(c);
         return Ok(false);
     }

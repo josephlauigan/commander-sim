@@ -28,7 +28,6 @@
 //!   dies: a 1/1 white Spirit with flying.
 
 use crate::cards::{CardDb, Colors};
-use crate::engine::cast::on_cast;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::pool::Kind;
@@ -161,8 +160,8 @@ fn footsteps_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     crate::glog!(g, "  {} casts Fertile Footsteps (the adventure of Beanstalk Giant)", pname(g, p));
-    on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 1.5, vec![])? {
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if !through || !counter_window(g, p, c, 1.5, vec![])? {
         g.player_mut(p).gy.push(c);
         return Ok(true);
     }
@@ -509,8 +508,8 @@ fn indebted_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     crate::glog!(g, "  {} bestows Indebted Spirit on {}", pname(g, p), g.perm(host).name);
-    on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 2.0, vec![])? {
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if !through || !counter_window(g, p, c, 2.0, vec![])? {
         g.player_mut(p).gy.push(c);
         return Ok(true);
     }

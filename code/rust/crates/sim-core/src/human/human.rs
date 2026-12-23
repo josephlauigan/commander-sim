@@ -1345,6 +1345,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     // an alternative cost instead of the mana cost (Snapback's blue card, Baleful Mastery's {1}{B}, Deadly Rollick free
     // with your commander out): the person's choice when the mana cost can be paid too
     let mut snuff_alt = false; // Snuff Out's 4 life paid: no mana symbol is left to pay
+    let mut alt_paid = false; // the alternative cost is paid: what it spent stays in the record of mana spent
     if zone == "hand"
         && !cit
         && !free
@@ -1364,9 +1365,11 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             if let Some(why) = mana::card_cost_problem(g, p, c, tgt_extra.0, &tgt_extra.1) {
                 return Ok(Some(format!("Can't cast {cname} on that target. {why}")));
             }
+            cast::clear_mana_record(g);
             if !pay_spell_alt(g, p, c)? {
                 return Ok(Some(format!("Can't pay {cname}'s alternative cost.")));
             }
+            alt_paid = true;
             (gn, pips) = tgt_extra.clone(); // a target's extra cost is still paid
             snuff_alt = d.tags.has(Tag::Snuff);
         }
@@ -1454,11 +1457,14 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         if let Some(why) = mana::card_cost_problem(g, p, c, gn, &pips) {
             return Ok(Some(format!("Can't cast {cname}. {why}{}", legal::cost_changers(g, p, c))));
         }
+        let spent = cast::take_mana_record(g, p);
         if !cast::additional_cost(g, p, c, false)? {
             return Ok(None); // cancelled
         }
+        cast::put_mana_record(g, spent);
     }
-    if let Some(why) = mana::pay_card_from_pool(g, p, c, gn, &pips) {
+    let pay = if alt_paid { mana::pay_card_extra } else { mana::pay_card_from_pool };
+    if let Some(why) = pay(g, p, c, gn, &pips) {
         return Ok(Some(format!("Can't cast {cname}. {why}{}", legal::cost_changers(g, p, c))));
     }
     if life > 0 {
@@ -1520,6 +1526,8 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             mockingbird_pick(g, p, gn + pips.chars().count() as u32 + x_paid, &mut ctx)?;
         }
     }
+    // every mana payment is made: a cost paid from here on (a discard that casts a madness card) leaves the record alone
+    let spent = cast::take_mana_record(g, p);
     specs::pay_costs(g, p, c, &spec_costs)?;
     if let Some(f) = fodder {
         crate::glog!(g, "  {me} sacrifices {} for {cname}", perm_name(g, f));
@@ -1585,6 +1593,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     if warp {
         crate::impls::generic_paths::warp_leaves_exile(g, p, c);
     }
+    cast::put_mana_record(g, spent);
     if ctx.rean_target.is_some() {
         return cast_rean(g, p, c, &zone, ctx, flash_sac);
     }
@@ -1605,7 +1614,7 @@ fn cast_rean(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: Ctx, flash_s
     pl.stat(intern("spells_cast"), 1);
     pl.cast_names.insert(c);
     engine::gycast::spend(g, &ctx); // --- gycast: a Lurrus cast of a reanimation spell uses the permission, countered or not
-    cast::on_cast(g, p, c)?;
+    let through = cast::cast_unstacked(g, p, c)?;
     let (cd, src) = (ctx.rean_target.unwrap(), ctx.rean_src.unwrap());
     let extra = if src != p { format!(" in {}'s graveyard", name_of(g, src)) } else { String::new() };
     crate::glog!(g, "  {} casts {} targeting {}{extra}", name_of(g, p), card_name(g, c), card_name(g, cd));
@@ -1625,7 +1634,8 @@ fn cast_rean(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: Ctx, flash_s
         return Ok(None);
     }
     let value = ctx.rean_value;
-    if !stack::counter_window(g, p, c, value, vec![])?
+    if !through
+        || !stack::counter_window(g, p, c, value, vec![])?
         || (!g.hooks.is_empty() && crate::cardcode::gy_response(g, p, value, src)?)
     {
         dest_push!(c);

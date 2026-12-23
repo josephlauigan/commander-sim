@@ -5,7 +5,7 @@
 use super::brain::Situation;
 use super::{Style, decks, plans};
 use crate::cards::Types;
-use crate::engine::cast::{castable, discard_worst, on_cast, sac_fodder};
+use crate::engine::cast::{castable, discard_worst, sac_fodder};
 use crate::engine::combat::can_block;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana_spell};
 use crate::engine::removal::{apply_removal, legal_targets};
@@ -957,6 +957,7 @@ fn dispute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     pay_spell(g, p, c, gn, &pips, false)?;
+    let spent = crate::engine::cast::take_mana_record(g, p);
     match fod.unwrap() {
         Fodder::Treasure => {
             if !g.hooks.is_empty() {
@@ -969,6 +970,7 @@ fn dispute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         }
         Fodder::Perm(m) => die(g, m, "sac")?,
     }
+    crate::engine::cast::put_mana_record(g, spent);
     crate::engine::cast::cast_card(g, p, c, "hand", Ctx::default())?;
     Ok(true)
 }
@@ -995,8 +997,9 @@ fn reanimate(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         decks::remove_from_hand(g, p, c);
         g.player_mut(p).gy.push(c);
         g.player_mut(p).spells_this_turn += 1;
-        crate::engine::cast::on_cast(g, p, c)?;
-        crate::ai::seph_rean_resolve(g, p, c, &ctx)?;
+        if crate::engine::cast::cast_unstacked(g, p, c)? {
+            crate::ai::seph_rean_resolve(g, p, c, &ctx)?;
+        }
         let pl = g.player_mut(p);
         pl.stat("spells_cast", 1);
         pl.cast_names.insert(c);
@@ -1017,11 +1020,16 @@ fn krasis(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let pl = g.player_mut(p);
     pl.cast_names.insert(c);
     pl.spells_this_turn += 1;
-    on_cast(g, p, c)?;
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    // "when you cast this spell": the life and the cards come though the spell is countered
     crate::engine::life::gain(g, p, x / 2)?;
     draw(g, p, (x / 2) as u32, false)?;
     // it enters with its X counters (a 0/0 would die as it entered)
-    enter(g, p, c, Enter { was_cast: true, plus: x, ..Enter::default() })?;
+    if through {
+        enter(g, p, c, Enter { was_cast: true, plus: x, ..Enter::default() })?;
+    } else {
+        g.player_mut(p).gy.push(c);
+    }
     Ok(true)
 }
 
@@ -1036,7 +1044,9 @@ fn primal_might(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     decks::remove_from_hand(g, p, c);
     g.player_mut(p).gy.push(c);
-    on_cast(g, p, c)?;
+    if !crate::engine::cast::cast_unstacked(g, p, c)? {
+        return Ok(true);
+    }
     let pt = &mut g.perm_mut(me).eot_pt;
     pt.0 += x;
     pt.1 += x;
@@ -1047,22 +1057,23 @@ fn primal_might(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     Ok(true)
 }
 
-fn wildspeaker_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
+/// None: not cast. Some(false): cast and countered as it was cast
+fn wildspeaker_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<bool>> {
     let (gn, pips) = cost_of(g, p, c);
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) {
-        return Ok(false);
+        return Ok(None);
     }
     decks::remove_from_hand(g, p, c);
     pay_spell(g, p, c, gn, &pips, false)?;
     g.player_mut(p).gy.push(c);
-    on_cast(g, p, c)?;
-    Ok(true)
+    Ok(Some(crate::engine::cast::cast_unstacked(g, p, c)?))
 }
 
 /// Return of the Wildspeaker: non-Humans get +3/+3
 fn wildspeaker_pump(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
-    if !wildspeaker_cast(g, p, card_arg(arg))? {
-        return Ok(false);
+    let Some(through) = wildspeaker_cast(g, p, card_arg(arg))? else { return Ok(false) };
+    if !through {
+        return Ok(true);
     }
     for m in g.player(p).perms.clone() {
         if g.is_creature(m) && !has_type(g, m, "human") {
@@ -1084,8 +1095,9 @@ fn wildspeaker_draw(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         .map(|&m| epow(g, m))
         .max()
         .unwrap_or(0);
-    if !wildspeaker_cast(g, p, card_arg(arg))? {
-        return Ok(false);
+    let Some(through) = wildspeaker_cast(g, p, card_arg(arg))? else { return Ok(false) };
+    if !through {
+        return Ok(true);
     }
     draw(g, p, n as u32, false)?;
     Ok(true)
@@ -1325,8 +1337,11 @@ fn use_protector(g: &mut Game, p: PlayerId, i: usize, src: Option<PermId>, m: Op
             decks::remove_from_hand(g, p, c); // off the hand before paying: a Treasure payment can trigger responses
             if let Some(f) = fodder {
                 die(g, f, "sac")?;
+                crate::engine::cast::clear_mana_record(g); // no mana: the creature is the cost
             } else if !free {
                 pay_spell(g, p, c, cg, cp, false)?;
+            } else {
+                crate::engine::cast::clear_mana_record(g);
             }
             let pl = g.player_mut(p);
             pl.spells_this_turn += 1;
@@ -1341,7 +1356,18 @@ fn use_protector(g: &mut Game, p: PlayerId, i: usize, src: Option<PermId>, m: Op
                 _ => pl.gy.push(c),
             }
             g.player_mut(p).cast_names.insert(c);
-            on_cast(g, p, c)?;
+            if !crate::engine::cast::cast_unstacked(g, p, c)? {
+                if matches!(name, "Ephemerate" | "Teferi's Protection") {
+                    // countered as it is cast: the graveyard, not exile, and no rebound
+                    let pl = g.player_mut(p);
+                    pl.exile.take(c);
+                    pl.rebound.retain(|&x| x != c);
+                    pl.gy.push(c);
+                } else if name == "Restoration Angel" {
+                    g.player_mut(p).gy.push(c);
+                }
+                return Ok(false);
+            }
             if name == "Restoration Angel" {
                 enter(g, p, c, Enter::default())?;
             }

@@ -10,7 +10,7 @@ use crate::ai::brain::{Situation, card_utility};
 use crate::ai::decks::{breach_candidates, wipe_eval};
 use crate::cards::{CardDb, Types};
 use crate::engine::cast::{
-    cast_card, cast_spell_copy, castable, casts_this_turn, discard_worst, is_casts, magecraft, on_cast,
+    cast_card, cast_spell_copy, castable, casts_this_turn, discard_worst, is_casts, magecraft,
 };
 use crate::engine::combat::{attack_restrictions, blocked, has_haste, kw};
 use crate::engine::hooks::fire_trigger;
@@ -482,6 +482,7 @@ fn witch(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
         }
         None => crate::engine::cast::spell_targets(g, p, c, None),
     };
+    crate::engine::cast::clear_mana_record(g);
     cast_card(g, p, c, "lib", ctx)?;
     Ok(())
 }
@@ -706,7 +707,10 @@ fn insight_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     remove_card(&mut g.player_mut(p).hand, c);
     pay_spell(g, p, c, gn + 1, "B", false)?;
     g.player_mut(p).spells_this_turn += 1;
-    on_cast(g, p, c)?;
+    if !crate::engine::cast::cast_unstacked(g, p, c)? {
+        g.player_mut(p).gy.push(c);
+        return Ok(true);
+    }
     let opps: Vec<PlayerId> = g.opps(p).collect();
     if let Some(q) = max_by(&opps, |o| g.player(o).library.len() as f64) {
         let n = g.player(q).library.len().min(3);
@@ -769,8 +773,8 @@ fn harnfel_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pay_spell(g, p, c, gn, &pips, false)?;
     g.player_mut(p).spells_this_turn += 1;
     crate::glog!(g, "  {} casts {HARNFEL} (the back face of Birgi)", g.player(p).name);
-    on_cast(g, p, h)?;
-    if !counter_window(g, p, h, 3.0, vec![])? {
+    let through = crate::engine::cast::cast_unstacked(g, p, h)?;
+    if !through || !counter_window(g, p, h, 3.0, vec![])? {
         g.player_mut(p).gy.push(c); // countered: the card (Birgi) goes to the graveyard
         return Ok(true);
     }
@@ -1562,6 +1566,7 @@ fn citadel_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     lose_life(g, p, cmc, Some(p), "other", None)?;
     g.player_mut(p).stat("citadel_casts", 1);
     crate::glog!(g, "  {} casts {} from the top for {cmc} life (Citadel)", g.player(p).name, g.db.get(top).name);
+    crate::engine::cast::clear_mana_record(g);
     cast_card(g, p, top, "lib", ctx)?;
     Ok(true)
 }
@@ -2012,9 +2017,9 @@ fn necro_flash_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
-    on_cast(g, p, c)?;
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     crate::glog!(g, "  {} flashes in Necromancy for {}", g.player(p).name, g.db.get(cd).name);
-    if !counter_window(g, p, c, 6.0, vec![])? || (!g.hooks.is_empty() && crate::cardcode::gy_response(g, p, 6.0, src)?)
+    if !through || !counter_window(g, p, c, 6.0, vec![])? || (!g.hooks.is_empty() && crate::cardcode::gy_response(g, p, 6.0, src)?)
     {
         g.player_mut(p).gy.push(c);
         return Ok(true);
@@ -2617,10 +2622,13 @@ pub fn cast_copy_with(
     imp: f64,
     run: &mut dyn FnMut(&mut Game) -> Res,
 ) -> Res {
+    // what was paid for the prepared spell (or nothing, for a free one)
+    let (mana_spent, mana_colored) = crate::engine::cast::take_mana_record(g, p);
+    let paid = Ctx { mana_spent, mana_colored, ..Ctx::default() };
     if let Some(name) = name {
         crate::glog!(g, "  {} casts a copy of {name}", g.player(p).name);
         let c = g.db.id(name).expect("the back face is in the card data or made by the engine (cards::engine_made)");
-        if !counter_window(g, p, c, imp, vec![])? {
+        if crate::engine::cast::countered_as_cast(g, p, c, &paid) || !counter_window(g, p, c, imp, vec![])? {
             let pl = g.player_mut(p);
             pl.spells_this_turn += 1;
             pl.stat("spells_cast", 1);
@@ -2883,9 +2891,9 @@ fn rtf_copy_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
-    on_cast(g, p, c)?;
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     crate::glog!(g, "  {} casts Return the Favor: copy {}", g.player(p).name, g.db.get(spell).name);
-    if counter_window(g, p, c, 5.0, vec![])? {
+    if through && counter_window(g, p, c, 5.0, vec![])? {
         let ctx = cast_ctx(g, spell);
         crate::engine::cast::copy_spell(g, p, spell, ctx.as_ref(), false)?;
     }
@@ -2910,9 +2918,12 @@ fn cast_response(g: &mut Game, owner: PlayerId, c: CardId, gn: u32, pips: &str) 
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
     pl.stat("spells_cast", 1);
-    on_cast(g, owner, c)?;
+    if gn == 0 && pips.is_empty() {
+        crate::engine::cast::clear_mana_record(g); // cast free
+    }
+    let through = crate::engine::cast::cast_unstacked(g, owner, c)?;
     g.player_mut(owner).gy.push(c);
-    Ok(true)
+    Ok(through)
 }
 
 /// Deflecting Swat answering removal aimed at the owner's key permanent (any deck holding it: `ai::decks::protect_response`)
@@ -3895,11 +3906,11 @@ fn twinflame_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         let names: Vec<&str> = targets.iter().map(|&m| g.perm(m).name).collect();
         crate::glog!(g, "  {} casts Twinflame copying {}", g.player(p).name, names.join(", "));
     }
-    on_cast(g, p, c)?;
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if g.over || !g.player(p).alive {
         return Ok(true);
     }
-    if !counter_window(g, p, c, 3.0, vec![])? {
+    if !through || !counter_window(g, p, c, 3.0, vec![])? {
         g.player_mut(p).gy.push(c);
         return Ok(true);
     }
@@ -4446,9 +4457,9 @@ pub fn ephemerate_cast(g: &mut Game, p: PlayerId, m: PermId, why: &str) -> Res<b
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
-    on_cast(g, p, c)?;
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     crate::glog!(g, "  {} casts Ephemerate on {} ({why})", g.player(p).name, g.perm(m).name);
-    if g.over || !counter_window(g, p, c, if why == "protection" { 6.0 } else { 3.0 }, vec![])? {
+    if g.over || !through || !counter_window(g, p, c, if why == "protection" { 6.0 } else { 3.0 }, vec![])? {
         g.player_mut(p).gy.push(c);
         return Ok(false);
     }
@@ -4537,7 +4548,7 @@ pub fn momentary_blink_cast(g: &mut Game, p: PlayerId, m: PermId, why: &str) -> 
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
-    on_cast(g, p, c)?;
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     crate::glog!(
         g,
         "  {} casts Momentary Blink{} on {} ({why})",
@@ -4545,7 +4556,7 @@ pub fn momentary_blink_cast(g: &mut Game, p: PlayerId, m: PermId, why: &str) -> 
         if from_hand { "" } else { " (flashback)" },
         g.perm(m).name
     );
-    let countered = g.over || !counter_window(g, p, c, if why == "protection" { 6.0 } else { 3.0 }, vec![])?;
+    let countered = g.over || !through || !counter_window(g, p, c, if why == "protection" { 6.0 } else { 3.0 }, vec![])?;
     let pl = g.player_mut(p);
     if from_hand || countered {
         pl.gy.push(c)
@@ -4905,6 +4916,7 @@ pub fn triad_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
             g.player_mut(d).exile.remove(i);
             g.player_mut(p).hand.push(c);
             let ctx = Ctx { owner: Some(d), ..Ctx::default() };
+            crate::engine::cast::clear_mana_record(g);
             cast_card(g, p, c, "hand", ctx)?; // back to d's graveyard
             if let Some(j) = g.player(p).hand.iter().position(|&x| x == c) {
                 g.player_mut(p).hand.remove(j); // not cast after all: still d's, in exile

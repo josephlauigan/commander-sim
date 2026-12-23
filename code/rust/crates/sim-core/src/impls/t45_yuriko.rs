@@ -45,7 +45,7 @@
 //!   hand's pips break a tie).
 
 use crate::cards::{CardDb, Colors};
-use crate::engine::cast::{cast_card, castable, on_cast};
+use crate::engine::cast::{cast_card, castable};
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay_spell, cost_of, pay_spell};
 use crate::engine::stack::{ability_window_card, trigger_window};
@@ -271,6 +271,7 @@ fn nashi(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
     crate::glog!(g, "    {} casts {} with Nashi for {} life", pname(g, p), cname(g, c), mv);
     g.player_mut(p).hand.push(c);
     let own = if q == p { None } else { Some(q) };
+    crate::engine::cast::clear_mana_record(g);
     cast_card(g, p, c, "hand", Ctx { owner: own, ..Ctx::default() })?;
     Ok(())
 }
@@ -695,7 +696,11 @@ pub fn specimen_response(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
     pl.stat("spells_cast", 1);
-    on_cast(g, q, c)?;
+    if !crate::engine::cast::cast_unstacked(g, q, c)? {
+        g.player_mut(q).gy.push(c);
+        g.stack_pushes += 1;
+        return Ok(true);
+    }
     let m = enter(g, q, c, Enter { was_cast: true, ..Enter::default() })?;
     g.stack_pushes += 1;
     if let Some(j) = g.stack.iter().position(|x| x.id == id)

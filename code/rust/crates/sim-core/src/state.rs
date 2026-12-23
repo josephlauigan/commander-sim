@@ -1408,6 +1408,8 @@ pub struct Game {
     /// mana spent and whether any was coloured, since the last payment began; the spell cast with it takes it (`Ctx::mana_spent`)
     pub mana_spent: u32,
     pub mana_colored: bool,
+    /// did the last payment from a person's pool use coloured mana (`cast::take_mana_record`)
+    pub pool_colored: bool,
     /// an alternative cost is being paid: its several payments add up instead of restarting the record
     pub spent_keep: bool,
     /// the mana spent to cast the permanent spell that is entering (Chalice of the Void: X is half of it)
@@ -1757,6 +1759,7 @@ impl Game {
             cast_treasure: None,
             mana_spent: 0,
             mana_colored: false,
+            pool_colored: false,
             spent_keep: false,
             entering_spent: 0,
             enter_no: 0,

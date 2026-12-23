@@ -543,7 +543,8 @@ fn dread_flashback_go(g: &mut Game, p: PlayerId, arg: i64) -> crate::flow::Res<b
     let Some(i) = gy.iter().position(|&x| x == c) else { return Ok(true) };
     gy.remove(i);
     g.player_mut(p).spells_this_turn += 1;
-    crate::engine::cast::on_cast(g, p, c)?;
+    crate::engine::cast::clear_mana_record(g); // cast without paying
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if g.over || !g.player(p).alive {
         g.player_mut(p).exile.push(c);
         return Ok(true);
@@ -558,7 +559,7 @@ fn dread_flashback_go(g: &mut Game, p: PlayerId, arg: i64) -> crate::flow::Res<b
         g.player(p).name,
         g.db.get(cd).name
     );
-    if crate::engine::stack::counter_window(g, p, c, val, vec![])? {
+    if through && crate::engine::stack::counter_window(g, p, c, val, vec![])? {
         let still = g.player(src).gy.contains(&cd);
         if still {
             let ctx = crate::state::Ctx { rean_target: Some(cd), rean_src: Some(src), ..crate::state::Ctx::default() };

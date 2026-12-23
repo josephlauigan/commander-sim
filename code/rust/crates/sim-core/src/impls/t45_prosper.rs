@@ -477,6 +477,7 @@ fn etali_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
         g.last_x = 0; // cast free: X is 0
         crate::glog!(g, "    {} casts {} free (Etali)", pname(g, o), cname(g, c));
         let ctx = Ctx { owner: (q != o).then_some(q), ..crate::engine::cast::spell_targets(g, o, c, None) };
+        crate::engine::cast::clear_mana_record(g);
         cast_card(g, o, c, "lib", ctx)?;
     }
     Ok(vec![])
@@ -559,6 +560,7 @@ fn ignite_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym>
             g.last_x = 0;
             crate::glog!(g, "    {} casts {} free (Ignite the Future)", pname(g, p), cname(g, c));
             let ctx = crate::engine::cast::spell_targets(g, p, c, None);
+            crate::engine::cast::clear_mana_record(g);
             cast_card(g, p, c, "hand", ctx)?;
         }
     }

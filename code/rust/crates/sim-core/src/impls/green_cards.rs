@@ -477,6 +477,7 @@ fn plot_free(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     clear_mark(g, p, c);
     crate::glog!(g, "  {} casts the plotted {} for free", pname(g, p), g.db.get(c).name);
     set_flag(g, p, "green_plot_free");
+    crate::engine::cast::clear_mana_record(g);
     let r = crate::engine::cast::cast_card(g, p, c, "hand", Ctx::default());
     clear_flag(g, p, "green_plot_free");
     r?;
@@ -765,8 +766,8 @@ fn radical_down(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts a face-down creature (disguise)", pname(g, p));
-    crate::engine::cast::on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 3.0, vec![])? {
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if !through || !counter_window(g, p, c, 3.0, vec![])? {
         g.player_mut(p).gy.push(c);
         return Ok(true);
     }

@@ -338,10 +338,12 @@ pub fn ai_cast(g: &mut Game, p: PlayerId, c: CardId, w: &GyWay) -> Res<bool> {
     let db = g.db.clone();
     let d = db.get(c);
     let name = d.name.clone();
+    let spent = crate::engine::cast::take_mana_record(g, p);
     if w.life + phy_life > 0 {
         lose_life(g, p, w.life + phy_life, Some(p), "life", None)?;
     }
     discard_cards(g, p, &discards)?;
+    crate::engine::cast::put_mana_record(g, spent);
     let mut ctx = Ctx { x, ..Ctx::default() };
     if d.tag(Tag::Xtutor) {
         g.last_x = d.xcount.max(1) as i32 * x; // Walking Ballista reads the X mana paid

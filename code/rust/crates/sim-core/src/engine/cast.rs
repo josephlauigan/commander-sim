@@ -425,6 +425,63 @@ pub fn pact_affordable(g: &Game, p: PlayerId, cost: &str) -> bool {
     can_pay(&g2, p, gn, &pips, false)
 }
 
+// ------------------------------------------------------------------ the record of mana spent on a spell
+/// The record of the mana p spent on the spell being cast (`Ctx::mana_spent`, `mana_colored`), taken from the game, so
+/// that nothing paid from here on (a cast trigger's tax, a cost paid after the mana) adds to it. A person's generic mana
+/// keeps its colour (`Game::pool_colored`: `mana::pay` records only the coloured symbols for a person).
+pub fn take_mana_record(g: &mut Game, p: PlayerId) -> (u32, bool) {
+    let spent = std::mem::take(&mut g.mana_spent);
+    let pool = std::mem::take(&mut g.pool_colored) && spent > 0 && crate::human::is_human(g, p);
+    (spent, std::mem::take(&mut g.mana_colored) || pool)
+}
+
+/// put a record taken before a cost back: the cost may have cast a spell of its own (madness) or paid mana
+pub fn put_mana_record(g: &mut Game, (spent, colored): (u32, bool)) {
+    (g.mana_spent, g.mana_colored, g.pool_colored) = (spent, colored, false);
+}
+
+/// forget what was paid before: the spell about to be cast is cast without paying mana, or its payments start now
+pub fn clear_mana_record(g: &mut Game) {
+    put_mana_record(g, (0, false));
+}
+
+/// A permanent counters c as p casts it (Vexing Bauble, Chalice of the Void, Void Mirror, Lavinia, Boromir), by what was
+/// spent on it (`ctx.mana_spent`, `mana_colored`). Every cast asks this one question, `cast_card` or not.
+pub fn countered_as_cast(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> bool {
+    if !hooks::cast_countered(g, p, c, ctx) {
+        return false;
+    }
+    let item = StackItem {
+        id: 0,
+        controller: p,
+        card: Some(c),
+        ctx: ctx.clone(),
+        zone: "hand",
+        imp: 0.0,
+        aff: vec![],
+        generic: true,
+        kind: StackKind::Spell,
+        name: String::new(),
+        passed: vec![],
+        countered: false,
+        countered_by: None,
+    };
+    if !counterable(g, &item) {
+        return false;
+    }
+    crate::glog!(g, "    {} is countered as it is cast", g.db.get(c).name);
+    true
+}
+
+/// The cast of a spell by card code that does not go through `cast_card`: takes the record of the mana spent on it,
+/// fires the cast triggers (`on_cast`), then asks `countered_as_cast`. False: it is countered, and the caller puts it
+/// where a countered spell goes.
+pub fn cast_unstacked(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
+    let (mana_spent, mana_colored) = take_mana_record(g, p);
+    on_cast(g, p, c)?;
+    Ok(!countered_as_cast(g, p, c, &Ctx { mana_spent, mana_colored, ..Ctx::default() }))
+}
+
 // ------------------------------------------------------------------ casting triggers
 /// p casts c by a route other than the normal cast path (an evoke, a flash cast in combat): it counts as a spell cast
 /// this turn, in the `spells_cast` stat and in `cast_names`, exactly as the normal path records it
@@ -934,7 +991,7 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         };
         if ctx.target.is_none() {
             // what the payment spent is not the next spell's
-            let _ = (std::mem::take(&mut g.mana_spent), std::mem::take(&mut g.mana_colored));
+            clear_mana_record(g);
             let _ = std::mem::take(&mut g.treasure_paid);
             return Ok(false);
         }
@@ -943,8 +1000,7 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         crate::impls::snapcaster::forget(g, p, c); // a card cast from another zone is a new object: no flashback from a mark
     }
     // what the payment spent (altcost.rs and mana::pay keep the record); a free cast spent nothing
-    ctx.mana_spent = std::mem::take(&mut g.mana_spent);
-    ctx.mana_colored = std::mem::take(&mut g.mana_colored);
+    (ctx.mana_spent, ctx.mana_colored) = take_mana_record(g, p);
     match zone {
         "hand" => {
             let pl = g.player_mut(p);
@@ -1051,8 +1107,7 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         };
         // a permanent that counters a spell as it is cast (Vexing Bauble, Chalice of the Void, Void Mirror): the cast
         // and its triggers happened; the spell goes to its owner's graveyard like any countered spell
-        if crate::engine::hooks::cast_countered(g, p, c, &ctx) && counterable(g, &item) {
-            crate::glog!(g, "    {} is countered as it is cast", g.db.get(c).name);
+        if countered_as_cast(g, p, c, &ctx) {
             return Ok(Some((false, None, ctx.clone())));
         }
         let human_near = g.humans.any()
@@ -1423,6 +1478,7 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
             })
             .collect();
         if let Some(x) = max_by(&free, |x| g.db.get(x).cmc as f64 * 1000.0 + card_worth(g, p, x, false)) {
+            clear_mana_record(g);
             cast_card(g, p, x, "hand", Ctx::default())?;
         }
     }
@@ -1719,16 +1775,21 @@ pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast:
     } else {
         spell_targets(g, p, c, ctx)
     };
+    let mut through = true;
     if cast {
         let pl = g.player_mut(p);
         pl.spells_this_turn += 1;
         pl.stat("spells_cast", 1);
-        on_cast(g, p, c)?;
+        clear_mana_record(g); // a copy is cast without paying
+        through = cast_unstacked(g, p, c)?;
     } else {
         magecraft(g, p, Some(c), true)?;
     }
     // a copy is a spell too: what it targets "becomes the target of a spell" (Goldspan Dragon)
     crate::impls::card_models3::spell_targeted(g, &ctx)?;
+    if !through {
+        return Ok(()); // countered as it was cast: it ceases to exist
+    }
     if crate::human::is_human(g, p) && &*g.db.get(c).name == "Twinflame" {
         // a person's Twinflame has no card code to resolve (the bots' goes through their hand option): its copy
         return crate::human::urdragon::twinflame_copy(g, p, c, &ctx);
@@ -1747,9 +1808,10 @@ pub fn cast_spell_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) 
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     crate::glog!(g, "  {} casts a copy of {}", g.player(p).name, g.db.get(c).name);
-    on_cast(g, p, c)?;
+    clear_mana_record(g); // a copy is cast without paying
+    let through = cast_unstacked(g, p, c)?;
     crate::impls::card_models3::spell_targeted(g, &ctx)?; // the copy is a spell: its target "becomes the target of a spell"
-    if g.over || !g.player(p).alive {
+    if !through || g.over || !g.player(p).alive {
         return Ok(false);
     }
     let (imp, aff) = spell_imp(g, p, c, &ctx);

@@ -4,7 +4,6 @@
 use super::{is_main, pool};
 use crate::ai::hand_key; // --- phase4-hand-off
 use crate::cards::Types;
-use crate::engine::cast::on_cast;
 use crate::engine::combat::blocked;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::removal::legal_targets;
@@ -799,8 +798,8 @@ pub fn pay_card(g: &mut Game, p: PlayerId, c: CardId, kicked: u32) -> Res<bool> 
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {}", g.player(p).name, g.db.get(c).name);
-    on_cast(g, p, c)?;
-    counter_window(g, p, c, 6.0, vec![])
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    Ok(through && counter_window(g, p, c, 6.0, vec![])?)
 }
 
 pub fn remove_from_hand(g: &mut Game, p: PlayerId, c: CardId) {

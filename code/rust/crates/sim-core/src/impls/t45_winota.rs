@@ -48,7 +48,7 @@
 //! infinite combats), `COMBOS`, chained in combos::all.
 
 use crate::cards::{CardDb, Colors};
-use crate::engine::cast::{castable, casts_this_turn, on_cast};
+use crate::engine::cast::{castable, casts_this_turn};
 use crate::engine::control::{Duration, GoadFor, gain_control, goad};
 use crate::engine::life::prevents_damage;
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
@@ -259,9 +259,9 @@ pub fn flare_last_chance(g: &mut Game, q: PlayerId) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
-    on_cast(g, q, c)?;
+    let through = crate::engine::cast::cast_unstacked(g, q, c)?;
     g.player_mut(q).gy.push(c);
-    if !counter_window(g, q, c, 9.0, vec![])? {
+    if !through || !counter_window(g, q, c, 9.0, vec![])? {
         return Ok(false);
     }
     flare_effect(g, q);

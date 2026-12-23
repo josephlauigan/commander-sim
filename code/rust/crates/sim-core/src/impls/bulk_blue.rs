@@ -14,7 +14,7 @@
 use super::common::{AURA, AuraSpec, WalkerAb, aura, eot, walker};
 use super::galadriel::blink_value;
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{cast_card, cast_spell_copy, castable, discard_worst, on_cast};
+use crate::engine::cast::{cast_card, cast_spell_copy, castable, discard_worst};
 use crate::engine::mana::{can_pay_spell, cost_of, pay_spell};
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
@@ -568,8 +568,8 @@ fn acrobatics_attack(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], d: Pl
     pay_spell(g, p, c, gn, &pips, false)?;
     remove_card(&mut g.player_mut(p).hand, c);
     crate::glog!(g, "  {} casts Amazing Acrobatics: taps blockers", pname(g, p));
-    on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 4.0, vec![])? {
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if !through || !counter_window(g, p, c, 4.0, vec![])? {
         g.player_mut(p).gy.push(c);
         return Ok(());
     }
@@ -617,8 +617,8 @@ fn icy_defend(
     pay_spell(g, d, c, gn, &pips, false)?;
     remove_card(&mut g.player_mut(d).hand, c);
     crate::glog!(g, "  {} casts Icy Reception: {} gets -5/-0", pname(g, d), g.perm(big).name);
-    on_cast(g, d, c)?;
-    if !counter_window(g, d, c, 4.0, vec![])? {
+    let through = crate::engine::cast::cast_unstacked(g, d, c)?;
+    if !through || !counter_window(g, d, c, 4.0, vec![])? {
         g.player_mut(d).gy.push(c);
         return Ok(());
     }
@@ -699,6 +699,7 @@ fn west_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
             .collect();
         if let Some(h) = max_by(&heroes, |h| g.db.get(h).cmc as f64 * 10.0 + card_worth(g, p, h, false) / 10.0) {
             crate::glog!(g, "    West Coast Expansion casts {} free", g.db.get(h).name);
+            crate::engine::cast::clear_mana_record(g);
             cast_card(g, p, h, "hand", Ctx::default())?;
         }
     }

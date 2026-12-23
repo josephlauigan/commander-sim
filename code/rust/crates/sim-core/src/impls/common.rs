@@ -10,7 +10,7 @@
 
 use crate::ai::hand_key; // --- phase4-hand-off
 use crate::cards::{CardDb, CardDef, Colors, EnterRule, Types};
-use crate::engine::cast::{cast_card, castable, on_cast};
+use crate::engine::cast::{cast_card, castable};
 use crate::engine::hooks::{fire_trigger, hooked};
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, total_mana, total_mana_spell};
@@ -2148,8 +2148,13 @@ fn adventure_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
-    on_cast(g, p, c)?;
     crate::glog!(g, "  {} casts the adventure of {} -> {}", player_name(g, p), g.db.get(c).name, name_of(g, t));
+    if !crate::engine::cast::cast_unstacked(g, p, c)? {
+        let pl = g.player_mut(p);
+        pl.hand.retain(|&x| x != c);
+        pl.gy.push(c);
+        return Ok(true);
+    }
     apply_removal(g, Some(p), t, kind, None)?;
     if !g.player(p).adv_done.contains(&c) {
         g.player_mut(p).adv_done.push(c);
@@ -2683,9 +2688,10 @@ fn ephemerate_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
-    on_cast(g, p, c)?;
+    crate::engine::cast::clear_mana_record(g); // cast without paying
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     crate::glog!(g, "  {} casts Ephemerate from exile (rebound) on {}", player_name(g, p), name_of(g, t));
-    if !g.over && counter_window(g, p, c, 3.0, vec![])? && on(g, t, p) && blink_worth(g, p, t) > 0.0 {
+    if through && !g.over && counter_window(g, p, c, 3.0, vec![])? && on(g, t, p) && blink_worth(g, p, t) > 0.0 {
         blink(g, p, t)?;
     }
     g.player_mut(p).gy.push(c);
@@ -2834,6 +2840,7 @@ pub(crate) fn dauthi_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res
         enter(g, p, c, Enter { orig: Some(q), ..Enter::default() })?;
     } else {
         g.player_mut(p).hand.push(c);
+        crate::engine::cast::clear_mana_record(g);
         cast_card(g, p, c, "hand", Ctx { owner: Some(q), ..Ctx::default() })?; // still q's: back to q's graveyard
     }
     Ok(true)

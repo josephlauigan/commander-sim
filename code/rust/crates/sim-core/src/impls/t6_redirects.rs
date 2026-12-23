@@ -8,7 +8,6 @@
 //!   as Deflecting Swat / Return the Favor in `mine.rs`, plus `redirect_spell` for a spell on the stack.
 
 use crate::cards::CardDb;
-use crate::engine::cast::on_cast;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::removal::apply_removal;
@@ -39,15 +38,15 @@ fn remove_card(v: &mut Vec<CardId>, c: CardId) {
 
 /// p casts `card` from the hand as a response: the cast is counted (storm, magecraft, cast triggers) and the card
 /// goes to the graveyard; the cost was paid by the caller
-fn cast_from_hand(g: &mut Game, p: PlayerId, card: CardId) -> Res {
+fn cast_from_hand(g: &mut Game, p: PlayerId, card: CardId) -> Res<bool> {
     remove_card(&mut g.player_mut(p).hand, card);
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(card);
     pl.stat("spells_cast", 1);
-    on_cast(g, p, card)?;
+    let through = crate::engine::cast::cast_unstacked(g, p, card)?;
     g.player_mut(p).gy.push(card);
-    Ok(())
+    Ok(through)
 }
 
 // ================================================================== redirecting removal
@@ -130,7 +129,9 @@ pub fn redirect_removal(
                 pay_spell(g, owner, c, gn, pips, false)?;
             }
         }
-        cast_from_hand(g, owner, c)?;
+        if !cast_from_hand(g, owner, c)? {
+            continue;
+        }
         crate::glog!(g, "    {} casts {}: {} now targets {}", pname(g, owner), name, cname(g, spell), g.perm(t).name);
         apply_removal(g, Some(actor), t, &kind, Some(spell))?;
         return Ok(true);
@@ -171,10 +172,10 @@ fn cast_redirect(g: &mut Game, q: PlayerId, c: CardId, id: u32) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
     pl.stat("spells_cast", 1);
-    on_cast(g, q, c)?;
+    let through = crate::engine::cast::cast_unstacked(g, q, c)?;
     let name = g.stack.iter().find(|x| x.id == id).map_or(String::new(), |x| x.name.clone());
     crate::glog!(g, "    {} casts {REDIRECT} at {name}", pname(g, q));
-    let ok = !g.over && crate::engine::stack::counter_window(g, q, c, 6.0, vec![])?;
+    let ok = through && !g.over && crate::engine::stack::counter_window(g, q, c, 6.0, vec![])?;
     g.player_mut(q).gy.push(c);
     g.stack_pushes += 1; // q acted: the exchange of responses goes another round (`stack::priority`)
     Ok(ok && !g.over && g.stack.iter().any(|x| x.id == id && !x.countered))

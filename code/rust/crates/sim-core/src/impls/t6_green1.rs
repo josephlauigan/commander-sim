@@ -495,8 +495,11 @@ fn vibrance_evoke(g: &mut Game, p: PlayerId, mode: i64) -> Res<bool> {
     g.player_mut(p).hand.remove(i);
     pay_spell(g, p, c, 0, pips, false)?;
     g.player_mut(p).spells_this_turn += 1;
-    crate::engine::cast::on_cast(g, p, c)?;
     crate::glog!(g, "  {} evokes Vibrance ({})", g.player(p).name, pips);
+    if !crate::engine::cast::cast_unstacked(g, p, c)? {
+        g.player_mut(p).gy.push(c);
+        return Ok(true);
+    }
     VIBRANCE_MODE.with(|v| v.set(mode as u8));
     let m = crate::engine::zones::enter(
         g,

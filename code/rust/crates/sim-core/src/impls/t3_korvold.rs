@@ -598,6 +598,7 @@ fn edict_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) {
         return Ok(false);
     }
+    crate::engine::cast::clear_mana_record(g);
     let paid =
         if edict_alt_ok(g, p, c, None) { edict_alt_pay(g, p, c, None)? } else { pay_spell(g, p, c, 3, "BB", false)? };
     if !paid {
@@ -823,6 +824,7 @@ fn flare_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         let Some(m) = flare_fodder(g, p, flare_value(g, p) - 1.5) else { return Ok(false) };
         crate::glog!(g, "  {} sacrifices {} to cast {FLARE}", pname(g, p), g.perm(m).name);
         die(g, m, "sac")?;
+        crate::engine::cast::clear_mana_record(g); // no mana: the creature is the cost
     }
     cast_card(g, p, c, "hand", Ctx::default())
 }

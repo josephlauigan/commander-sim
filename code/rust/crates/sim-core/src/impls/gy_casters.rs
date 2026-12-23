@@ -375,7 +375,6 @@ fn lantern_block(g: &Game, p: PlayerId, c: CardId) -> Option<&'static str> {
 }
 
 fn lantern_gy_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
-    use crate::engine::cast::on_cast;
     use crate::engine::mana::pay_spell;
     use crate::engine::stack::counter_window_by;
     use crate::engine::zones::{Enter, enter};
@@ -389,11 +388,13 @@ fn lantern_gy_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     crate::impls::partials::remove_card(&mut g.player_mut(p).gy, c);
+    let spent = crate::engine::cast::take_mana_record(g, p);
     crate::engine::life::lose_life(g, p, 3, Some(p), "life", None)?;
+    crate::engine::cast::put_mana_record(g, spent);
     g.player_mut(p).spells_this_turn += 1;
     crate::glog!(g, "  {} casts Tergrid's Lantern from the graveyard (Noctis)", g.player(p).name);
-    on_cast(g, p, l)?;
-    let (ok, by) = counter_window_by(g, p, l, 3.0, vec![])?;
+    let through = crate::engine::cast::cast_unstacked(g, p, l)?;
+    let (ok, by) = if through { counter_window_by(g, p, l, 3.0, vec![])? } else { (false, None) };
     if !ok {
         // countered: the card (Tergrid) goes where the counter sends it, the graveyard for an ordinary counter
         crate::engine::cast::countered_to_zone(g, p, c, "mgy", &crate::state::Ctx::default(), by)?;

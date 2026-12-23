@@ -122,9 +122,10 @@ pub fn ephemerate_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
-    crate::engine::cast::on_cast(g, p, c)?;
+    crate::engine::cast::clear_mana_record(g); // rebound: cast without paying
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     crate::glog!(g, "  {} casts Ephemerate from exile (rebound) on {}", g.player(p).name, g.perm(m).name);
-    if !g.over && crate::engine::stack::counter_window(g, p, c, 3.0, vec![])? && g.player(p).perms.contains(&m) {
+    if through && !g.over && crate::engine::stack::counter_window(g, p, c, 3.0, vec![])? && g.player(p).perms.contains(&m) {
         blink(g, p, m)?;
     }
     g.player_mut(p).gy.push(c);
@@ -707,7 +708,10 @@ fn prepared(g: &Game, m: PermId) -> Vec<PermAbility> {
                 Box::new(move |g| crate::engine::tutors::tutor(g, p, "is", "Wild Idea"))
             }
         };
+        crate::engine::cast::clear_mana_record(g);
         super::mana::pay_from_pool(g, p, gn, pips);
+        g.mana_spent = gn + pips.len() as u32; // the prepared spell's cost (`cast_copy_with` takes the record)
+        g.mana_colored = pips.chars().any(|c| c != 'C');
         g.perm_mut(m).data.set(DataKey::Prepared, Val::Bool(false));
         crate::impls::mine::cast_copy_with(g, p, num, Some(spell), instant, 4.0, &mut *eff)?;
         Ok(None)
@@ -1446,8 +1450,7 @@ fn spell_cast(g: &mut Game, p: PlayerId, c: CardId, imp: f64, what: Option<&str>
     pl.cast_names.insert(c);
     let shown = what.map_or_else(|| cname(g, c), str::to_string);
     crate::glog!(g, "  {} casts {}", pname(g, p), shown);
-    crate::engine::cast::on_cast(g, p, c)?;
-    if g.over || !g.player(p).alive {
+    if !crate::engine::cast::cast_unstacked(g, p, c)? || g.over || !g.player(p).alive {
         return Ok(false);
     }
     crate::engine::stack::counter_window(g, p, c, imp, vec![])
@@ -3241,8 +3244,10 @@ pub fn embrace_person(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let labels: Vec<String> = hand.iter().map(|&x| choices::card_label(g, x)).collect();
     let Some(k) = pick(g, p, "choose", prompt, &labels)? else { return Ok(true) };
     crate::engine::mana::pay_spell(g, p, c, 1, "BB", false)?;
+    let spent = crate::engine::cast::take_mana_record(g, p);
     crate::engine::life::lose_life(g, p, 3, Some(p), "life", None)?;
     crate::engine::zones::discard_cards(g, p, &[hand[k]])?;
+    crate::engine::cast::put_mana_record(g, spent);
     crate::engine::cast::cast_card(g, p, c, "escape", crate::state::Ctx::default())?;
     crate::impls::kefka::gy_left(g, p, 1)?;
     Ok(true)

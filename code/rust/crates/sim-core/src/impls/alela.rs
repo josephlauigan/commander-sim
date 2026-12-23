@@ -22,7 +22,7 @@ use super::galadriel::{best_steal, blink, blink_value, steal};
 use super::partials::at_once;
 use crate::ai::decks::protect_response;
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{cast_card, castable, on_cast};
+use crate::engine::cast::{cast_card, castable};
 use crate::engine::combat::{can_block, first_strike, has_haste, kw};
 use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, land_colors_now, pay, pay_spell};
@@ -392,8 +392,8 @@ fn fatehold_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pay_spell(g, p, c, 0, "WU", false)?;
     remove_first(&mut g.player_mut(p).hand, c);
     g.player_mut(p).spells_this_turn += 1;
-    on_cast(g, p, c)?;
-    let ok = counter_window(g, p, c, 2.0, vec![])?;
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    let ok = through && counter_window(g, p, c, 2.0, vec![])?;
     g.player_mut(p).gy.push(c);
     if ok {
         draw(g, p, 1, false)?;
@@ -430,8 +430,8 @@ fn malice_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pay_spell(g, p, c, 3, "B", false)?;
     remove_first(&mut g.player_mut(p).hand, c);
     g.player_mut(p).spells_this_turn += 1;
-    on_cast(g, p, c)?;
-    let ok = counter_window(g, p, c, 4.0, vec![])?;
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    let ok = through && counter_window(g, p, c, 4.0, vec![])?;
     g.player_mut(p).gy.push(c);
     crate::glog!(g, "  {} casts Malice on {}", pname(g, p), name_of(g, t));
     if ok && on_bf(g, t) && !untargetable(g, t) {
@@ -517,8 +517,8 @@ fn ray_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pay_spell(g, p, c, 3, "U", false)?;
     remove_first(&mut g.player_mut(p).hand, c);
     g.player_mut(p).spells_this_turn += 1;
-    on_cast(g, p, c)?;
-    let ok = counter_window(g, p, c, 4.0, vec![])?;
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    let ok = through && counter_window(g, p, c, 4.0, vec![])?;
     g.player_mut(p).gy.push(c);
     if !ok || !on_bf(g, t) || g.perm(t).owner == p || untargetable(g, t) {
         return Ok(true);

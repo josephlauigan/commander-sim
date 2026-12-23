@@ -724,6 +724,7 @@ fn sunforger_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     g.last_x = 0;
     let ctx = spell_targets(g, p, c, None);
     crate::glog!(g, "    {} casts {} without paying its mana cost (Sunforger)", pname(g, p), cname(g, c));
+    crate::engine::cast::clear_mana_record(g);
     cast_card(g, p, c, "lib", ctx)?;
     Ok(true)
 }

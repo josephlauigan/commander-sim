@@ -431,6 +431,7 @@ fn omens_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     let Some((plan, x)) = converge_plan(g, p, 4, 'B') else { return Ok(false) };
     g.pay_for = Some(c);
+    crate::engine::cast::clear_mana_record(g); // the units spent below add up
     for (w, n, col) in plan {
         crate::engine::mana::spend_unit(g, p, w, n, &if col == 'B' { "B".to_string() } else { String::new() })?;
     }
@@ -541,7 +542,9 @@ fn grab_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let Some(d) = discard_choice(g, p, &hand, 0) else { return Ok(false) };
     let nonland = !g.db.get(d).land;
     pay_spell(g, p, c, 1, "R", false)?;
+    let spent = crate::engine::cast::take_mana_record(g, p);
     discard_cards(g, p, &[d])?;
+    crate::engine::cast::put_mana_record(g, spent);
     cast_card(g, p, c, "hand", Ctx { x: nonland as i32, ..Ctx::default() })?;
     Ok(true)
 }
@@ -595,7 +598,9 @@ fn twinned_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         d
     };
     pay_spell(g, p, c, gn, &pips, false)?;
+    let spent = crate::engine::cast::take_mana_record(g, p);
     discard_cards(g, p, &[d])?;
+    crate::engine::cast::put_mana_record(g, spent);
     cast_card(g, p, c, "gy", Ctx { x: 1, ..Ctx::default() })?;
     gy_left(g, p, 1)?;
     Ok(true)
@@ -873,8 +878,10 @@ fn embrace_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let hand = g.player(p).hand.clone();
     let Some(d) = discard_choice(g, p, &hand, 0) else { return Ok(false) };
     pay_spell(g, p, c, 1, "BB", false)?;
+    let spent = crate::engine::cast::take_mana_record(g, p);
     lose_life(g, p, 3, Some(p), "life", None)?;
     discard_cards(g, p, &[d])?;
+    crate::engine::cast::put_mana_record(g, spent);
     cast_card(g, p, c, "escape", Ctx::default())?;
     gy_left(g, p, 1)?;
     Ok(true)

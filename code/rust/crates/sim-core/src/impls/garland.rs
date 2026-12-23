@@ -200,6 +200,8 @@ fn unsummon_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let ctx = crate::state::Ctx { target: Some(m), ..crate::state::Ctx::default() };
+    let (gn, pips) = cost_of(g, p, c);
+    crate::engine::cast::put_mana_record(g, (gn + pips.len() as u32, true)); // priced by the option, not taken from a source
     crate::engine::cast::cast_card(g, p, c, "hand", ctx)
 }
 

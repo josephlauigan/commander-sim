@@ -6,7 +6,7 @@ use super::common::{WalkerAb, best_opp_creature, best_opp_nonland, death_value, 
 use super::partials::{at_once, eot_kw, first_max, first_min, on, pack, remove_card, unpack};
 use super::t1::count_type;
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{castable, on_cast};
+use crate::engine::cast::{castable};
 use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{gain, lose_life, prevents_damage};
@@ -1412,8 +1412,11 @@ fn evoke_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     remove_card(&mut g.player_mut(p).hand, c);
     pay_spell(g, p, c, gen_, pips, false)?;
     g.player_mut(p).spells_this_turn += 1;
-    on_cast(g, p, c)?;
     crate::glog!(g, "  {} evokes {}", pname(g, p), g.db.get(c).name);
+    if !crate::engine::cast::cast_unstacked(g, p, c)? {
+        g.player_mut(p).gy.push(c);
+        return Ok(true);
+    }
     let m = enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
     if on(g, p, m) {
         die(g, m, "sac")?;
@@ -1809,7 +1812,10 @@ fn value_blink_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
-    on_cast(g, p, c)?;
+    if !crate::engine::cast::cast_unstacked(g, p, c)? {
+        g.player_mut(p).gy.push(c);
+        return Ok(true);
+    }
     if name == "Ephemerate" {
         let pl = g.player_mut(p);
         pl.exile.push(c);

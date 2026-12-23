@@ -305,6 +305,7 @@ fn endurance_evoke_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     remove_card(&mut g.player_mut(p).hand, x);
     g.player_mut(p).exile.push(x);
     crate::glog!(g, "  {} evokes Endurance (exiling {})", pname(g, p), cname(g, x));
+    crate::engine::cast::clear_mana_record(g);
     cast_card(g, p, c, "hand", Ctx::default())?;
     if let Some(m) = g.player(p).perms.iter().copied().find(|&m| g.perm(m).cd == Some(c) && g.perm(m).on_bf) {
         die(g, m, "sac")?;

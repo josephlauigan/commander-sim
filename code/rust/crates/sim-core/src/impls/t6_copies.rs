@@ -14,7 +14,7 @@
 
 use super::mine::{etb_value, is_legendary, spell_copy_value};
 use crate::cards::{CardDb, Types};
-use crate::engine::cast::{cast_card, copy_spell, on_cast};
+use crate::engine::cast::{cast_card, copy_spell};
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of_x, pay, pay_spell};
 use crate::engine::stack::counter_window;
@@ -407,11 +407,11 @@ fn copier_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId, flare: bool, s
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {}: copy {}", g.player(p).name, name_of(g, c), name_of(g, spell));
-    on_cast(g, p, c)?;
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if g.over || !g.player(p).alive {
         return Ok(());
     }
-    if counter_window(g, p, c, 3.0, vec![])? {
+    if through && counter_window(g, p, c, 3.0, vec![])? {
         copy_spell(g, p, spell, ctx.as_ref(), false)?;
         g.player_mut(p).gy.push(c);
     } else {

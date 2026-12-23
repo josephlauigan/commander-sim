@@ -4,7 +4,7 @@
 use super::common;
 use crate::cardcode;
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{cast_card, castable, casts_this_turn, on_cast};
+use crate::engine::cast::{cast_card, castable, casts_this_turn};
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{
@@ -413,8 +413,8 @@ fn bestow_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     remove_card(&mut g.player_mut(p).hand, c);
     pay_spell(g, p, c, 2, "WW", false)?;
     crate::glog!(g, "  {} bestows Eidolon of Countless Battles on {}", pname(g, p), g.perm(host).name);
-    on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 4.0, vec![])? {
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if !through || !counter_window(g, p, c, 4.0, vec![])? {
         g.player_mut(p).gy.push(c);
         return Ok(true);
     }
@@ -624,8 +624,8 @@ pub fn jaxis_blitz_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     remove_card(&mut g.player_mut(p).hand, c);
     pay_spell(g, p, c, 1, "R", false)?;
     crate::glog!(g, "  {} casts Jaxis for its blitz cost", pname(g, p));
-    on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 3.0, vec![])? {
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if !through || !counter_window(g, p, c, 3.0, vec![])? {
         g.player_mut(p).gy.push(c);
         return Ok(true);
     }
@@ -930,6 +930,7 @@ fn rabble_play(g: &mut Game, src: Src, p: PlayerId, _atk: &[PermId], _d: PlayerI
         if g.db.get(c).land {
             g.add_land(p, c, false);
         } else {
+            crate::engine::cast::clear_mana_record(g);
             cast_card(g, p, c, "lib", Ctx::default())?;
         }
     }
@@ -1211,8 +1212,8 @@ fn eyes_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     exile_fodder(g, p, c, 2);
     remove_card(&mut g.player_mut(p).gy, c);
     crate::glog!(g, "  {} escapes Sentinel's Eyes", pname(g, p));
-    on_cast(g, p, c)?;
-    if counter_window(g, p, c, 3.0, vec![])? {
+    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
+    if through && counter_window(g, p, c, 3.0, vec![])? {
         enter(g, p, c, Enter::default())?;
     } else {
         g.player_mut(p).exile.push(c);
@@ -1355,8 +1356,8 @@ pub fn tidebinder_response(g: &mut Game, p: PlayerId, m: PermId) -> Res<bool> {
             pname(g, q),
             g.perm(m).name
         );
-        on_cast(g, q, c)?;
-        if !counter_window(g, q, c, 4.0, vec![])? {
+        let through = crate::engine::cast::cast_unstacked(g, q, c)?;
+        if !through || !counter_window(g, q, c, 4.0, vec![])? {
             g.player_mut(q).gy.push(c);
             return Ok(false);
         }
@@ -1413,8 +1414,8 @@ pub fn answer_ability(g: &mut Game, q: PlayerId, item: u32) -> Res {
     pay_cost(g, q, c)?;
     remove_card(&mut g.player_mut(q).hand, c);
     crate::glog!(g, "    {} flashes in Tishana's Tidebinder: {} is countered", pname(g, q), it.name);
-    on_cast(g, q, c)?;
-    if !counter_window(g, q, c, 4.0, vec![])? {
+    let through = crate::engine::cast::cast_unstacked(g, q, c)?;
+    if !through || !counter_window(g, q, c, 4.0, vec![])? {
         g.player_mut(q).gy.push(c);
         return Ok(());
     }
@@ -2189,6 +2190,7 @@ fn gix_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         if is_land && land_ok {
             crate::engine::turn::play_land_card(g, p, c, "plays (Gix)")?;
         } else if !is_land && castable(g, p, c, "hand") {
+            crate::engine::cast::clear_mana_record(g);
             cast_card(g, p, c, "lib", Ctx { owner: Some(q), ..Ctx::default() })?;
         } else {
             g.player_mut(q).exile.push(c);
@@ -3027,6 +3029,7 @@ fn protege_cascade(g: &mut Game, o: PlayerId, src: PermId) -> Res {
         if !d.land && d.cmc < 6 {
             crate::glog!(g, "    cascade: {}", d.name);
             cs.push(c);
+            crate::engine::cast::clear_mana_record(g);
             cast_card(g, o, c, "lib", Ctx::default())?;
             break;
         }
