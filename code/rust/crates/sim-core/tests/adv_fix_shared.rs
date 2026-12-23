@@ -342,13 +342,11 @@ fn clamp_destroyed_together_with_its_creature_still_draws_creature_first() {
 }
 
 #[test]
-#[ignore = "adv: Skullclamp destroyed just before its creature in the same wipe draws nothing, open"]
 fn clamp_destroyed_together_with_its_creature_still_draws_clamp_first() {
     assert_eq!(clamp_and_disk(true), 2);
 }
 
 #[test]
-#[ignore = "adv: the AI clamps an X/1 to death under Rest in Peace or Hushbringer and draws nothing, open"]
 fn ai_does_not_clamp_a_creature_to_death_for_nothing() {
     let mut bad = vec![];
     for stop in ["Rest in Peace", "Hushbringer"] {
@@ -366,7 +364,6 @@ fn ai_does_not_clamp_a_creature_to_death_for_nothing() {
 }
 
 #[test]
-#[ignore = "adv: the AI clamps Blood Artist to death (older choice), open"]
 fn ai_does_not_clamp_its_death_payoff() {
     // `common::is_payoff`: "a creature whose own presence is the point of the sacrifice engine: never fodder"
     let mut g = game_for("yawgmoth-mono-black-aristocrats");
@@ -399,7 +396,6 @@ fn ai_does_not_clamp_the_only_payoff_of_its_ready_combo() {
 }
 
 #[test]
-#[ignore = "adv: the AI never clamps an indestructible X/1, though toughness 0 kills it, open"]
 fn ai_clamps_an_indestructible_x1() {
     let mut g = game_for("lurrus");
     lands(&mut g, P, "Plains", 1, false);
@@ -602,7 +598,6 @@ fn ojer_taq_transformed_back_dies_and_returns_again() {
 }
 
 #[test]
-#[ignore = "adv: Ojer Taq as a commander never returns as the Temple, open"]
 fn ojer_taq_as_a_commander_may_return_as_the_temple() {
     let mut g = game();
     set_commander(&mut g, P, OJER);
@@ -615,7 +610,6 @@ fn ojer_taq_as_a_commander_may_return_as_the_temple() {
 }
 
 #[test]
-#[ignore = "adv: a dying clone of Ojer Taq returns a real one from the graveyard, open"]
 fn ojer_taq_clone_does_not_return_the_real_one() {
     let mut g = game();
     perm(&mut g, Q, OJER);
@@ -703,7 +697,6 @@ fn child_loop_a_million_life_with_a_one_point_drain() {
 }
 
 #[test]
-#[ignore = "adv: an each-opponent drain nests once per life point: stack overflow at a large life total, open"]
 fn loop_a_million_life_with_a_one_point_drain() {
     bounded("child_loop_a_million_life_with_a_one_point_drain", 60).unwrap();
 }
@@ -727,7 +720,6 @@ fn child_loop_each_opponent_drain_past_one_who_cannot_lose() {
 }
 
 #[test]
-#[ignore = "adv: an each-opponent drain nests its loop: endless (stack overflow) past an opponent who can't lose, open"]
 fn loop_each_opponent_drain_past_one_who_cannot_lose() {
     bounded("child_loop_each_opponent_drain_past_one_who_cannot_lose", 60).unwrap();
 }
@@ -749,7 +741,6 @@ fn child_loop_person_names_an_opponent_who_cannot_lose() {
 }
 
 #[test]
-#[ignore = "adv: the named opponent can't lose while another can: the loop never ends, open"]
 fn loop_person_names_an_opponent_who_cannot_lose() {
     bounded("child_loop_person_names_an_opponent_who_cannot_lose", 60).unwrap();
 }
@@ -772,7 +763,6 @@ fn child_loop_ai_only_target_cannot_lose() {
 }
 
 #[test]
-#[ignore = "adv: the only legal target can't lose while a hexproof opponent can: the loop never ends, open"]
 fn loop_ai_only_target_cannot_lose() {
     bounded("child_loop_ai_only_target_cannot_lose", 60).unwrap();
 }
@@ -807,7 +797,6 @@ fn loop_stops_when_a_half_is_removed_in_response() {
 }
 
 #[test]
-#[ignore = "adv: the one-hit shortcut is decided before responses and kills through a broken loop, open"]
 fn loop_shortcut_does_not_kill_once_the_loop_is_broken() {
     let mut g = game();
     perm(&mut g, P, "Sanguine Bond");
@@ -851,7 +840,6 @@ fn loop_two_players_each_with_one() {
 
 /// P's loop named Q and was broken; Q's own loop later that turn must still find P
 #[test]
-#[ignore = "adv: the opponent a person named is reused for another player's loop, which then does nothing, open"]
 fn loop_named_target_is_not_carried_to_another_players_loop() {
     // control: the same loop of Q's in a turn in which P had none
     let mut g = game();
@@ -957,7 +945,6 @@ fn line_starters_really_win() {
 }
 
 #[test]
-#[ignore = "adv: the drain line sacrifices one of its own halves to start (Goblin Bombardment), open"]
 fn line_does_not_sacrifice_half_of_its_own_loop() {
     let mut g = game_for("yawgmoth-mono-black-aristocrats");
     perm(&mut g, P, "Vito, Thorn of the Dusk Rose");
@@ -967,7 +954,6 @@ fn line_does_not_sacrifice_half_of_its_own_loop() {
 }
 
 #[test]
-#[ignore = "adv: the drain line sacrifices one of its own halves to start (altar), open"]
 fn line_does_not_sacrifice_half_of_its_own_loop_to_an_altar() {
     let mut g = game_for("yawgmoth-mono-black-aristocrats");
     perm(&mut g, P, "Vito, Thorn of the Dusk Rose");
@@ -978,7 +964,6 @@ fn line_does_not_sacrifice_half_of_its_own_loop_to_an_altar() {
 }
 
 #[test]
-#[ignore = "adv: the AI's line leaves out Starscape Cleric and South Wind Avatar (older), open"]
 fn line_knows_every_drain_of_the_loop() {
     let mut missing = vec![];
     for d in t4::DRAINERS {
@@ -997,7 +982,6 @@ fn line_knows_every_drain_of_the_loop() {
 }
 
 #[test]
-#[ignore = "adv: the drain line starts a loop that can't target anyone, open"]
 fn line_is_not_ready_when_the_only_opponent_has_hexproof() {
     let mut g = game_for("yawgmoth-mono-black-aristocrats");
     perm(&mut g, P, "Sanguine Bond");
@@ -1052,7 +1036,6 @@ fn human_changelings_tokens_and_maskwood() {
 }
 
 #[test]
-#[ignore = "adv: an Elk from Kenrith's Transformation still counts as a Human, open"]
 fn human_that_became_an_elk_is_no_human() {
     let mut bad = vec![];
     for tagged in ["Drannith Magistrate", "Priest of Gix"] {
@@ -1072,7 +1055,6 @@ fn human_that_became_an_elk_is_no_human() {
 }
 
 #[test]
-#[ignore = "adv: a face-down creature still counts as a Human, open"]
 fn human_face_down_is_no_human() {
     let mut g = game();
     perm(&mut g, P, "Mikaeus, the Unhallowed");
@@ -1098,7 +1080,6 @@ fn rings(g: &mut Game, islands: usize) {
 }
 
 #[test]
-#[ignore = "adv: the blue mana for the sink is the mana that starts the loop, open"]
 fn sink_stroke_needs_blue_mana_left_after_the_first_loop() {
     // Rings + Basalt start with Basalt's three and two more: both Islands go into the first loop
     let mut g = game_for("jin_gitaxias");
@@ -1112,7 +1093,6 @@ fn sink_stroke_needs_blue_mana_left_after_the_first_loop() {
 }
 
 #[test]
-#[ignore = "adv: Stroke of Genius counted as a win against hexproof, can't-lose, our own Narset or Notion Thief, open"]
 fn sink_stroke_cannot_make_a_protected_opponent_draw() {
     let mut bad = vec![];
     for (who, stop) in [
@@ -1134,7 +1114,6 @@ fn sink_stroke_cannot_make_a_protected_opponent_draw() {
 }
 
 #[test]
-#[ignore = "adv: Staff and Stroke counted as drawing the library under Narset or Notion Thief, open"]
 fn sink_staff_and_stroke_cannot_draw_past_a_draw_stopper() {
     let mut bad = vec![];
     for sink in ["Staff of Domination", "Stroke of Genius"] {
@@ -1158,7 +1137,6 @@ fn sink_staff_and_stroke_cannot_draw_past_a_draw_stopper() {
 }
 
 #[test]
-#[ignore = "adv: Walking Ballista counted as a win against prevented damage (older), open"]
 fn sink_ballista_does_nothing_to_an_opponent_whose_damage_is_prevented() {
     let mut g = game_for("jin_gitaxias");
     rings(&mut g, 5);
@@ -1168,7 +1146,6 @@ fn sink_ballista_does_nothing_to_an_opponent_whose_damage_is_prevented() {
 }
 
 #[test]
-#[ignore = "adv: the Gravecrawler line ignores a one-spell lock (older), open"]
 fn gravecrawler_loop_is_no_loop_under_a_one_spell_lock() {
     let line = "Gravecrawler + Phyrexian Altar + a Zombie + a death payoff";
     let mut g = game_for("yawgmoth-mono-black-aristocrats");
@@ -1181,7 +1158,6 @@ fn gravecrawler_loop_is_no_loop_under_a_one_spell_lock() {
 }
 
 #[test]
-#[ignore = "adv: Staff from hand and the finisher are two spells under Rule of Law, open"]
 fn sink_staff_from_hand_and_the_ballista_are_two_spells() {
     let mut g = game_for("jin_gitaxias");
     rings(&mut g, 5);
@@ -1208,7 +1184,6 @@ fn sink_staff_with_the_oracle_in_hand_library_or_graveyard() {
 }
 
 #[test]
-#[ignore = "adv: Rocket Launcher counted as a win against prevented damage, open"]
 fn sink_launcher_does_nothing_to_an_opponent_whose_damage_is_prevented() {
     let mut g = game_for("jin_gitaxias");
     rings(&mut g, 5);
@@ -1258,7 +1233,6 @@ fn scepter_needs_three_nonland_mana_and_an_imprint() {
 }
 
 #[test]
-#[ignore = "adv: the Scepter line ignores a one-spell lock (older), open"]
 fn scepter_loop_is_no_loop_under_a_one_spell_lock() {
     let (mut g, _) = scepter_ready_board();
     perm(&mut g, P, "Mind Stone");
@@ -1268,7 +1242,6 @@ fn scepter_loop_is_no_loop_under_a_one_spell_lock() {
 }
 
 #[test]
-#[ignore = "adv: a person's Scepter copy ignores cast locks (Rule of Law), open"]
 fn scepter_person_can_cast_one_copy_under_rule_of_law() {
     let mut g = game();
     person(&mut g, P, &[]);
@@ -1288,7 +1261,6 @@ fn scepter_person_can_cast_one_copy_under_rule_of_law() {
 }
 
 #[test]
-#[ignore = "adv: a person's Scepter copy ignores cast locks (Drannith Magistrate), open"]
 fn scepter_person_cannot_cast_the_copy_under_drannith_magistrate() {
     let mut g = game();
     person(&mut g, P, &[]);
@@ -1303,7 +1275,6 @@ fn scepter_person_cannot_cast_the_copy_under_drannith_magistrate() {
 }
 
 #[test]
-#[ignore = "adv: a Scepter copy hit by Memory Lapse becomes a card in the library, open"]
 fn scepter_countered_copy_ceases_to_exist() {
     for ctr in ["Counterspell", "Memory Lapse"] {
         let mut g = game();
@@ -1422,7 +1393,6 @@ fn yawg_geralfs_messenger_exact_library() {
 }
 
 #[test]
-#[ignore = "adv: yawg_kills counts a looper's own death for an \"another creature\" payoff, open"]
 fn yawg_another_creature_payoff_that_is_a_looper_drains_half_the_time() {
     // under Mikaeus the Archer is one of the two creatures: "whenever another creature dies" misses its own death
     let mut g = game();
@@ -1433,7 +1403,6 @@ fn yawg_another_creature_payoff_that_is_a_looper_drains_half_the_time() {
 }
 
 #[test]
-#[ignore = "adv: yawg_kills lets a targeted drain hit a hexproof opponent, open"]
 fn yawg_blood_artist_cannot_target_a_hexproof_opponent() {
     let mut g = game();
     yawg(&mut g, &["Butcher Ghoul", "Young Wolf"], &["Blood Artist"], 200);
@@ -1455,7 +1424,6 @@ fn yawg_humans_are_no_loopers_under_mikaeus() {
 }
 
 #[test]
-#[ignore = "adv: the Yawgmoth line ignores Cursed Totem (older), open"]
 fn yawg_needs_his_ability() {
     let mut g = game();
     yawg(&mut g, &["Butcher Ghoul", "Young Wolf"], &["Bastion of Remembrance"], 200);
@@ -1476,7 +1444,6 @@ fn undying_a_token_does_not_return_and_a_commander_does() {
 }
 
 #[test]
-#[ignore = "adv: a stolen creature with undying does not return to its owner (older), open"]
 fn undying_a_stolen_creature_returns_to_its_owner() {
     let mut g = game();
     let w = perm(&mut g, P, "Young Wolf");
@@ -1487,7 +1454,6 @@ fn undying_a_stolen_creature_returns_to_its_owner() {
 }
 
 #[test]
-#[ignore = "adv: undying is lost when Mikaeus leaves first in the same wipe (older), open"]
 fn undying_mikaeus_dying_in_the_same_wipe_still_gives_it() {
     let mut g = game();
     perm(&mut g, P, "Mikaeus, the Unhallowed");
@@ -1536,7 +1502,6 @@ fn child_undying_from_mikaeus_without_end() {
 }
 
 #[test]
-#[ignore = "adv: undying from Mikaeus has no return cap: endless for the AI too, open"]
 fn undying_from_mikaeus_without_end_stops() {
     bounded("child_undying_from_mikaeus_without_end", 60).unwrap();
 }
