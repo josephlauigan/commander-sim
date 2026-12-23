@@ -19,7 +19,7 @@
 use super::mana::Spending;
 use super::{Target, abilities, cards, choices, human_of, legal, mana, specs};
 use crate::control::{Answer, Human, Request};
-use crate::engine::stack::{self, ABILITY_ANSWERS};
+use crate::engine::stack;
 use crate::engine::values::epow;
 use crate::engine::zones;
 use crate::engine::{self, cast, turn};
@@ -318,7 +318,17 @@ pub fn can_respond(g: &Game, q: PlayerId) -> bool {
     {
         return true; // Siren Stormtamer: something on the stack targets them or their creature
     }
-    g.player(q).perms.iter().any(|&m| g.perm(m).cd.is_some_and(|c| ABILITY_ANSWERS.contains(&&*g.db.get(c).name)))
+    // Azorius Guildmage: {2}{W} taps a creature (itself if need be), {2}{U} counters an activated ability on the stack.
+    // (Tidebinder on the battlefield has nothing left to do: its ability is its enters trigger)
+    let ability = g.stack.iter().any(|x| x.kind == crate::state::StackKind::Ability);
+    g.player(q).perms.iter().any(|&m| {
+        let x = g.perm(m);
+        x.cd.is_some_and(|c| &*g.db.get(c).name == "Azorius Guildmage")
+            && !x.phased
+            && !x.neutered
+            && !crate::cardcode::ability_locked(g, m, q)
+            && (mana::could_pay(g, q, 2, "W") || (ability && mana::could_pay(g, q, 2, "U")))
+    })
 }
 
 /// where the card of a priority stop is

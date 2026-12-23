@@ -6,6 +6,7 @@ use play_common::*;
 use sim_core::ai::search;
 use sim_core::engine::{cast, stack};
 use sim_core::hooks::{Action, Opt};
+use sim_core::human::human::can_respond;
 use sim_core::ids::CardId;
 use sim_core::state::{Ctx, Step};
 
@@ -228,4 +229,20 @@ fn a_game_copied_with_a_spell_waiting_leaves_the_original_to_finish() {
     assert_eq!(g.stack.len(), 1, "the original is untouched");
     assert!(stack::cast_finish(&mut g, P1, spell).unwrap().is_some());
     assert!(g.stack.is_empty());
+}
+
+/// an ability answer on the battlefield is a stop only when it can do something: Tidebinder's ability is its enters
+/// trigger, and Guildmage needs its mana and something to counter or tap
+#[test]
+fn no_stop_for_an_ability_answer_that_can_do_nothing() {
+    let mut g = game();
+    seat(&mut g, P0, vec![]);
+    perm(&mut g, P0, "Tishana's Tidebinder");
+    assert!(!can_respond(&g, P0), "Tidebinder has entered: it has nothing left to do");
+    let mage = perm(&mut g, P0, "Azorius Guildmage");
+    assert!(!can_respond(&g, P0), "no mana for either ability");
+    pool(&mut g, P0, &[('W', 1), ('C', 2)]);
+    assert!(can_respond(&g, P0), "{{2}}{{W}}: tap the Guildmage or another creature");
+    g.perm_mut(mage).neutered = true;
+    assert!(!can_respond(&g, P0), "it has lost its abilities");
 }
