@@ -319,7 +319,7 @@ pub fn can_respond(g: &Game, q: PlayerId) -> bool {
         let spell_card = !super::modes::handles(g, c)
             && !(d.tag(Tag::Ctr) && !d.creature)
             && !matches!(&*d.name, super::redirect::COMMANDEER | super::redirect::MISDIRECTION);
-        (spell_card && !d.land && legal::instant_speed(g, q, c) && spell_payable(g, q, c, have))
+        (spell_card && !d.land && legal::instant_speed(g, q, c) && spell_payable(g, q, c))
             || crate::impls::yoshimaru_p7::eiganjo_ready(g, q, c, have) // a channel from the hand
             || crate::impls::discard_engine::cycle_ready(g, q, c) // cycling
     }) {
@@ -397,10 +397,10 @@ fn tax_reachable(g: &Game, q: PlayerId, c: CardId) -> bool {
 
 /// could q pay for the instant or flash spell c (not a counterspell or a modal card) some way: its mana with the taxes,
 /// life for its Phyrexian symbols, or its alternative cost
-fn spell_payable(g: &Game, q: PlayerId, c: CardId, have: u32) -> bool {
+fn spell_payable(g: &Game, q: PlayerId, c: CardId) -> bool {
     let d = g.db.get(c);
-    // a way of paying that isn't priced here (convoke ...): stop whenever the mana value could be there
-    if d.cmc <= have && ["convoke", "improvise", "delve"].iter().any(|k| d.has_kw(k)) {
+    // a way of paying that isn't priced here (creatures, artifacts, the graveyard): stop
+    if ["convoke", "improvise", "delve"].iter().any(|k| d.has_kw(k)) {
         return true;
     }
     let (mut gn, pips) = legal::base_cost(g, q, c);

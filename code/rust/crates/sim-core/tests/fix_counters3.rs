@@ -2,7 +2,7 @@
 mod play_common;
 use play_common::*;
 use serde_json::{Value, json};
-use sim_core::engine::{altcost, stack, zones};
+use sim_core::engine::{altcost, stack};
 use sim_core::human::{human, modes};
 use sim_core::ids::CardId;
 use sim_core::impls::{mine, t6_counters, tymna_cards};
