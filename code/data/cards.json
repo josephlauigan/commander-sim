@@ -71011,9 +71011,7 @@
    "identity": "B",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "{1}: Add {B}. If this ability has been activated four or more times this turn, sacrifice ~ at the beginning of the next end step."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 1,
     "land": false,
