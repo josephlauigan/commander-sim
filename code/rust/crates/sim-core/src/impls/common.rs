@@ -534,6 +534,20 @@ pub fn dance_upkeep(g: &mut Game, p: PlayerId) -> Res {
     Ok(())
 }
 
+/// CR 700.9 "modified": a counter of any kind on it, an Equipment on it, or an Aura its controller controls
+pub fn is_modified(g: &Game, m: PermId) -> bool {
+    let x = g.perm(m);
+    let counters = [DataKey::Counters, DataKey::Stun, DataKey::Charge, DataKey::Oil, DataKey::Vanish];
+    x.plus != 0
+        || counters.iter().any(|&k| x.data.int(k) > 0)
+        || x.data.truthy(DataKey::Finality)
+        || g.players.iter().flat_map(|q| q.perms.iter().copied()).any(|e| {
+            let y = g.perm(e);
+            y.attached == Some(m) && y.on_bf && !y.phased && crate::impls::cloud::is_equipment(g, e)
+        })
+        || auras_on_iter(g, m).any(|a| owner(g, a) == x.owner)
+}
+
 /// what an Aura with no `AuraSpec` and no `rem` kind enchants, from its Oracle "Enchant ..." line: whether m is that,
 /// for an Aura controlled by p
 fn enchantable(g: &Game, p: PlayerId, aura: &str, m: PermId) -> bool {
@@ -550,6 +564,7 @@ fn enchantable(g: &Game, p: PlayerId, aura: &str, m: PermId) -> bool {
         "Ossification" => x.owner == p && x.cd.is_some_and(|c| g.db.get(c).basic),
         "Power Artifact" => crate::engine::values::is_artifact_perm(g, m),
         "Reality Acid" => true,
+        "Lion Umbra" => g.is_creature(m) && is_modified(g, m),
         "Breath of Fury" | "Inferno Fist" | "Journey to Eternity // Atzal, Cave of Eternity" => {
             x.owner == p && g.is_creature(m)
         }
@@ -576,6 +591,8 @@ pub fn attach_copied_aura(g: &mut Game, p: PlayerId, m: PermId) -> Res {
             Some("moon") => {
                 g.is_creature(x) || g.perm(x).loyalty.is_some() || g.perm(x).cd.is_some_and(|c| g.db.get(c).land)
             }
+            // Encrust: "enchant artifact or creature"
+            Some("encrust") => g.is_creature(x) || crate::engine::values::is_artifact_perm(g, x),
             Some(_) => g.is_creature(x),
             None => enchantable(g, p, &name, x),
         })

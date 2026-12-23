@@ -1301,8 +1301,8 @@ pub fn bribery_pick(g: &Game, p: PlayerId) -> (Option<PlayerId>, Option<CardId>)
 }
 
 /// galadriel.eerie_return: the cards come back at the beginning of the next end step
-fn eerie_return(g: &mut Game, p: PlayerId, cards: &[CardId]) {
-    g.eot_returns.extend(cards.iter().map(|&c| (p, c)));
+fn eerie_return(g: &mut Game, cards: &[(PlayerId, CardId)]) {
+    g.eot_returns.extend_from_slice(cards);
 }
 
 /// galadriel.eot_returns (CI.eot_returns): the beginning of the end step: creatures exiled by Eerie Interlude return
@@ -1343,8 +1343,8 @@ pub fn interlude(g: &mut Game, p: PlayerId, ms: &[PermId]) -> Res {
     g.resolving -= 1;
     g.cur_batch = prev_batch;
     let back = back?;
-    eerie_return(g, p, &back);
-    let names: Vec<&str> = back.iter().map(|&c| &*g.db.get(c).name).collect();
+    eerie_return(g, &back);
+    let names: Vec<&str> = back.iter().map(|&(_, c)| &*g.db.get(c).name).collect();
     crate::glog!(
         g,
         "    Eerie Interlude exiles {} until the end step",
@@ -1357,17 +1357,17 @@ pub fn interlude(g: &mut Game, p: PlayerId, ms: &[PermId]) -> Res {
 }
 
 /// the cards of the creatures of p's in ms that Eerie Interlude exiled (tokens are gone for good)
-fn interlude_exile(g: &mut Game, p: PlayerId, ms: &[PermId]) -> Res<Vec<CardId>> {
+fn interlude_exile(g: &mut Game, p: PlayerId, ms: &[PermId]) -> Res<Vec<(PlayerId, CardId)>> {
     let mut back = vec![];
     for &m in ms {
         if !controls(g, p, m) {
             continue;
         }
-        let (cd, tok) = (g.perm(m).phys.or(g.perm(m).cd), g.perm(m).token);
+        let (o, cd, tok) = (g.perm(m).orig, g.perm(m).phys.or(g.perm(m).cd), g.perm(m).token);
         leave(g, m)?;
         if !tok && let Some(cd) = cd {
-            g.player_mut(p).exile.push(cd);
-            back.push(cd);
+            g.player_mut(o).exile.push(cd);
+            back.push((o, cd));
         }
         crate::engine::zones::exiled_from_bf(g, m, None)?; // (a token is exiled too, and does not come back)
     }

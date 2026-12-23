@@ -1581,10 +1581,7 @@ fn archfiend_exile(g: &mut Game, src: Src, _p: PlayerId) -> Res {
             return Ok(());
         }
         leave(g, src)?;
-        let cd = g.perm(src).real_card();
-        let pl = g.player_mut(o);
-        remove_card(&mut pl.gy, cd);
-        pl.exile.push(cd);
+        crate::engine::zones::to_zone_card(g, src, crate::engine::zones::Zone::Exile);
         crate::engine::zones::exiled_from_bf(g, src, None)?;
     }
     Ok(())

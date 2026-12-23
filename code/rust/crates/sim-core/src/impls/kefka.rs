@@ -1210,22 +1210,18 @@ fn voidborn_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
     if !g.perm(src).on_bf || !g.perm(src).data.truthy(DataKey::Warp) {
         return Ok(());
     }
-    let o = g.perm(src).owner;
-    let c = g.perm(src).cd.unwrap();
+    let o = g.perm(src).orig;
     g.perm_mut(src).data.remove(DataKey::Warp);
     crate::glog!(g, "    Susurian Voidborn (warp) is exiled");
-    exile_perm_to_pile(g, src, o, c)
+    exile_perm_to_pile(g, src, o)
 }
 
 /// exile the warped creature: its card waits in the owner's exile for a later turn
-fn exile_perm_to_pile(g: &mut Game, m: PermId, o: PlayerId, c: CardId) -> Res {
+fn exile_perm_to_pile(g: &mut Game, m: PermId, o: PlayerId) -> Res {
     exile_perm(g, m)?;
-    // exile_perm puts the card in the exile pile; remember the turn so it can be cast on a later turn only
+    // exile_perm puts the card in its owner's exile; remember the turn so it can be cast on a later turn only
     let st = g.turn_stamp();
     g.player_mut(o).flag_turn.insert(intern("voidborn_warped"), st);
-    if !g.player(o).exile.contains(&c) {
-        g.player_mut(o).exile.push(c);
-    }
     Ok(())
 }
 

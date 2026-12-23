@@ -1324,10 +1324,8 @@ pub fn crack_led(g: &mut Game, p: PlayerId, keep: &[CardId], kind: Kind) -> Res<
     let rest: Vec<CardId> = g.player(p).hand.iter().copied().filter(|c| !keep.contains(c)).collect();
     discard_cards(g, p, &rest)?;
     leave(g, m)?;
-    let cd = g.perm(m).real_card();
-    let pl = g.player_mut(p);
-    pl.gy.push(cd);
-    pl.mana.add(kind, 3);
+    to_zone_card(g, m, Zone::Gy); // its owner's graveyard (the diamond may be another player's card)
+    g.player_mut(p).mana.add(kind, 3);
     g.player_mut(p).stat("led_used", 1);
     Ok(true)
 }
@@ -1435,9 +1433,8 @@ fn led_wheel_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let rest: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&c| c != w).collect();
     discard_cards(g, p, &rest)?;
     leave(g, m)?;
-    let cd = g.perm(m).real_card();
+    to_zone_card(g, m, Zone::Gy);
     let pl = g.player_mut(p);
-    pl.gy.push(cd);
     let blue = (arg >> 32) != 0;
     pl.mana.add(if blue { Kind::U } else { Kind::R }, 3);
     crate::glog!(
@@ -1468,9 +1465,8 @@ fn led_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let hand = g.player(p).hand.clone();
     discard_cards(g, p, &hand)?;
     leave(g, m)?;
-    let cd = g.perm(m).real_card();
+    to_zone_card(g, m, Zone::Gy);
     let pl = g.player_mut(p);
-    pl.gy.push(cd);
     if blue {
         pl.mana.add(Kind::U, 3);
     } else {

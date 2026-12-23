@@ -1099,16 +1099,13 @@ fn beckoner_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
     if !g.perm(src).on_bf || !g.perm(src).data.truthy(DataKey::Warp) {
         return Ok(());
     }
-    let o = g.perm(src).owner;
+    let o = g.perm(src).orig; // the card goes to its owner's exile, and its owner may cast it from there
     let c = g.perm(src).real_card();
     g.perm_mut(src).data.remove(DataKey::Warp);
     crate::glog!(g, "    {} (warp) is exiled", name_of(g, c));
     crate::engine::zones::exile_perm(g, src)?;
     let st = g.turn_stamp();
     g.player_mut(o).flag_turn.insert(intern("beckoner_warped"), st);
-    if !g.player(o).exile.contains(&c) {
-        g.player_mut(o).exile.push(c);
-    }
     Ok(())
 }
 

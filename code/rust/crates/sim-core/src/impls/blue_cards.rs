@@ -648,7 +648,7 @@ fn warp_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
     if !g.perm(src).on_bf || !g.perm(src).data.truthy(DataKey::Warp) {
         return Ok(());
     }
-    let o = g.perm(src).owner;
+    let o = g.perm(src).orig; // the card goes to its owner's exile, and its owner may cast it from there
     let c = g.perm(src).real_card();
     g.perm_mut(src).data.remove(DataKey::Warp);
     crate::glog!(g, "    {} (warp) is exiled", cname(g, c));
@@ -656,9 +656,6 @@ fn warp_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
     let st = g.turn_stamp();
     let key = warped_key(cname(g, c));
     g.player_mut(o).flag_turn.insert(key, st);
-    if !g.player(o).exile.contains(&c) {
-        g.player_mut(o).exile.push(c);
-    }
     Ok(())
 }
 

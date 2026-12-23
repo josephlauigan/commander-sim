@@ -572,7 +572,7 @@ fn erode_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 /// "play from exile" zone or cost tax (engine need).
 fn soul_partition_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let Some(t) = ctx.target.filter(|&t| g.perm(t).on_bf) else { return Ok("gy") };
-    let (owner, card, token) = (g.perm(t).owner, g.perm(t).cd, g.perm(t).token);
+    let (owner, card, token) = (g.perm(t).orig, g.perm(t).phys.or(g.perm(t).cd), g.perm(t).token);
     apply_removal(g, Some(p), t, "exile", Some(c))?;
     if let Some(card) = card.filter(|_| !token && !g.perm(t).on_bf)
         && g.player(owner).exile.contains(&card)

@@ -1855,8 +1855,7 @@ fn jar_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     }
     leave(g, src)?;
     let cd = g.perm(src).cd.unwrap(); // the ability's identity; the card in the graveyard is the copy's own
-    let real = g.perm(src).real_card();
-    g.player_mut(p).gy.push(real);
+    crate::engine::zones::to_zone_card(g, src, crate::engine::zones::Zone::Gy);
     crate::engine::stack::ability_run(g, p, None, Some(cd), "wheel for seven", None, None, |g| {
         let mut due = vec![];
         for i in 0..g.players.len() {

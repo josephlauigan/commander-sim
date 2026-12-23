@@ -597,7 +597,6 @@ fn doubling_season_doubles_each_token_copy_once() {
 // ================================================================== the physical card and its owner
 /// a stolen Lion's Eye Diamond that is sacrificed goes to its owner's graveyard (400.3)
 #[test]
-#[ignore = "adv: a stolen LED goes to the thief's graveyard, open"]
 fn a_stolen_led_goes_to_its_owners_graveyard() {
     let mut g = game();
     let m = perm(&mut g, P1, "Lion's Eye Diamond");
@@ -608,7 +607,6 @@ fn a_stolen_led_goes_to_its_owners_graveyard() {
 }
 
 #[test]
-#[ignore = "adv: a stolen Top goes to the thief's library, open"]
 fn a_stolen_top_goes_to_its_owners_library() {
     let mut g = game();
     let m = perm(&mut g, P1, "Sensei's Divining Top");
@@ -631,7 +629,6 @@ fn copied_aura(g: &mut Game, aura: &'static str) -> CardId {
 
 /// "Enchant modified creature": with no modified creature the copy goes to the graveyard (303.4g)
 #[test]
-#[ignore = "adv: a copied Lion Umbra enchants an unmodified creature, open"]
 fn a_copied_lion_umbra_needs_a_modified_creature() {
     let mut g = game();
     perm(&mut g, P0, ANGEL);
@@ -641,11 +638,13 @@ fn a_copied_lion_umbra_needs_a_modified_creature() {
 
 /// "Enchant artifact or creature"
 #[test]
-#[ignore = "adv: a copied Encrust enchants only creatures, open"]
 fn a_copied_encrust_can_enchant_an_artifact() {
     let mut g = game();
     let s = perm(&mut g, P1, "Sol Ring");
-    let c = copied_aura(&mut g, "Encrust");
+    perm(&mut g, P0, ANGEL); // the original has something to sit on
+    perm(&mut g, P1, "Encrust");
+    person_with(&mut g, P0, &[("copy of which", "Encrust"), ("enchant what", "Sol Ring")]);
+    let c = cast_hand(&mut g, P0, "Copy Enchantment");
     assert_eq!(find_card(&g, P0, c).and_then(|m| g.perm(m).attached), Some(s));
 }
 

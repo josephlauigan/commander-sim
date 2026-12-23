@@ -1222,8 +1222,7 @@ fn thopter_exile(g: &mut Game, src: Src, p: PlayerId) -> Res {
             return Ok(());
         }
         leave(g, src)?;
-        let cd = g.perm(src).real_card();
-        g.player_mut(p).exile.push(cd);
+        to_zone_card(g, src, Zone::Exile);
         crate::engine::zones::exiled_from_bf(g, src, None)?;
     }
     Ok(())

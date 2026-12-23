@@ -9,7 +9,7 @@ use crate::engine::mana::{can_pay, pay};
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::shuffle_library;
 use crate::engine::values::once_per_turn;
-use crate::engine::zones::{draw, leave, max_by, min_by};
+use crate::engine::zones::{Zone, draw, leave, max_by, min_by, to_zone_card};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, PrioFn, Registry, ResolveFn, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -239,9 +239,7 @@ fn top_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     draw(g, p, 1, false)?;
     if on(g) {
         leave(g, src)?;
-        if let Some(cd) = g.perm(src).phys.or(g.perm(src).cd) {
-            g.player_mut(p).library.push(cd);
-        }
+        to_zone_card(g, src, Zone::Top); // the top of its owner's library
     }
     crate::glog!(g, "  {} draws with Sensei's Divining Top (Top goes on top)", g.player(p).name);
     Ok(true)

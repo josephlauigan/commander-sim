@@ -795,8 +795,7 @@ fn ragavan_back(g: &mut Game, src: Src, p: PlayerId) -> Res {
         && on(g, p, src)
     {
         leave(g, src)?;
-        let cd = g.perm(src).real_card();
-        g.player_mut(p).hand.push(cd);
+        crate::engine::zones::to_zone_card(g, src, crate::engine::zones::Zone::Hand);
     }
     Ok(())
 }

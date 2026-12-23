@@ -2335,11 +2335,13 @@ pub fn etb_static(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     if t.has(Tag::Prepare) {
         g.perm_mut(m).data.set(DataKey::Prepared, Val::Bool(true)); // its back-face spell can be cast as a copy
     }
-    // a copy (or token copy) of an Aura whose effect has no attach code of its own: it was not cast as that Aura spell
+    // a copy (or token copy) of an Aura whose effect has no attach code of its own, or of a lock Aura: it was not cast as
+    // that Aura spell, so it targets nothing and goes on anything its Enchant line allows (CR 303.4f)
     let copied_aura = (g.perm(m).phys.is_some() || g.perm(m).token)
         && g.db.get(cd).has_subtype("aura")
-        && crate::impls::common::aura_spec(g, cd).is_none()
-        && t.str(Tag::Rem).is_some_and(rem_is_static);
+        && t
+            .str(Tag::Rem)
+            .is_some_and(|r| LOCK_KINDS.contains(&r) || (rem_is_static(r) && crate::impls::common::aura_spec(g, cd).is_none()));
     if copied_aura {
         return crate::impls::common::attach_copied_aura(g, p, m);
     }

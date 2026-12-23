@@ -6512,12 +6512,12 @@ status = "Full"
 note = "beginning of combat on your turn (before attackers): counters equal to her power on the best other creature, which becomes a Mutant; a Mutant you control dying on your turn draws cards equal to its power; the AI sacrifices Mutants of power 3+ to outlets after combat. Only the first combat phase triggers"
 
 ["Forced Adaptation"]
-status = "Full"
-note = "Aura: a +1/+1 counter on the enchanted creature at the beginning of its controller's upkeep"
+status = "Unmodeled"
+note = "Not modelled: its code went with the retired Jenova candidate (f1b228206). A copy of it attaches by its Enchant line (a creature) and gives nothing; casting it gives no effect"
 
 ["Lion Umbra"]
-status = "Full"
-note = "Aura on a modified creature (counter, Equipment or Aura): +3/+3, reach, vigilance; umbra armor (also against lethal combat damage). It is a modification itself, so the host stays modified"
+status = "Unmodeled"
+note = "Not modelled: its code went with the retired Jenova candidate (f1b228206). A copy of it attaches by its Enchant line (a modified creature) and gives nothing; casting it gives no effect"
 
 ["Adventurous Eater"]
 add_tags = ["prepare"]
