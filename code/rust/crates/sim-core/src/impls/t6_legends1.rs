@@ -188,12 +188,6 @@ fn selvala_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     Ok(())
 }
 
-fn selvala_mana(g: &Game, p: PlayerId, _m: PermId) -> u32 {
-    let x =
-        g.player(p).perms.iter().filter(|&&y| live(g, y) && g.is_creature(y)).map(|&y| epow(g, y)).max().unwrap_or(0);
-    (x - 1).max(0) as u32
-}
-
 // ================================================================== Agatha's Soul Cauldron
 /// the creature card in an opponent's graveyard worth exiling most: (owner, card)
 fn cauldron_pick(g: &Game, p: PlayerId) -> Option<(PlayerId, crate::ids::CardId)> {
@@ -285,7 +279,6 @@ pub fn register(r: &mut Registry, db: &crate::cards::CardDb) -> Result<(), Strin
     *c = c.enter_queues(Event::TokensEnter); // queues the real triggers once per token; blanked as a trigger
     let c = r.card(db, "Selvala, Heart of the Wilds")?;
     c.etb = Some(selvala_etb);
-    c.dyn_mana_perm = Some(selvala_mana);
     r.card(db, "Agatha's Soul Cauldron")?.options = Some(cauldron_options);
     r.card(db, "Deadpool, Trading Card")?.options = Some(deadpool_options);
     Ok(())

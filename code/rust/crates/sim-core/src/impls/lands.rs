@@ -1237,12 +1237,6 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
 }
 
 // ------------------------------------------------------------------ land audit 2: lands that made mana for free
-/// **Sungrass Prairie, Ferrous Lake**: {1},{T}: Add two mana. With no other untapped land to pay the {1} they make
-/// nothing; with one they net one mana (the other land's mana pays, the land makes two)
-fn pay_one_for_two(g: &Game, p: PlayerId, l: PermId) -> u32 {
-    present(g, p).into_iter().any(|x| x != l && !g.perm(x).tapped) as u32
-}
-
 /// **Spire of Industry**: {T}: Add {C}. {T}, Pay 1 life: any colour, only if you control an artifact (the life is the
 /// `pain` tag's). Without an artifact it makes colourless only
 fn spire_cols(g: &Game, p: PlayerId, _l: PermId) -> Colors {
@@ -1260,12 +1254,7 @@ fn orchard_cols(g: &Game, p: PlayerId, _l: PermId) -> Colors {
             if &*d.name == "Exotic Orchard" {
                 continue;
             }
-            // a filter land "could produce" its printed colours (asking it would ask this Orchard back)
-            cols = if super::t0_zurgo::FILTER_LANDS.contains(&&*d.name) {
-                cols.union(Colors::from_letters(d.tags.str(Tag::C).unwrap_or("C")))
-            } else {
-                cols.union(crate::engine::mana::land_colors_now(g, q, x))
-            };
+            cols = cols.union(crate::engine::mana::land_colors_now(g, q, x));
         }
     }
     let ident = g.player(p).ident;
@@ -1274,9 +1263,6 @@ fn orchard_cols(g: &Game, p: PlayerId, _l: PermId) -> Colors {
 }
 
 pub fn register_audit2(r: &mut Registry, db: &CardDb) -> Result<(), String> {
-    for name in ["Sungrass Prairie", "Ferrous Lake"] {
-        r.card(db, name)?.dyn_mana_land = Some(pay_one_for_two);
-    }
     r.card(db, "Spire of Industry")?.land_cols = Some(spire_cols);
     r.card(db, "Exotic Orchard")?.land_cols = Some(orchard_cols);
     Ok(())

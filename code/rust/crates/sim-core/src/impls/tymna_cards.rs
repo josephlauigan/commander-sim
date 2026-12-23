@@ -176,12 +176,13 @@ fn pay_leaving(g: &mut Game, p: PlayerId, generic: u32, rest: &(u32, String)) ->
         g.mana_spent = 0;
         g.mana_colored = false;
     }
+    let free = crate::engine::mana::as_planned(&free, &col).into_owned();
     for (i, w) in free.iter().enumerate() {
         if used[i] > 0 {
             crate::engine::mana::spend_unit(g, p, *w, used[i], &col[i])?;
         }
     }
-    g.mana_spent = g.mana_spent.saturating_sub(crate::engine::mana::activation_mana(&free, &used, &col));
+    g.mana_spent = g.mana_spent.saturating_sub(crate::engine::mana::activation_mana(&free, &col));
     Ok(true)
 }
 

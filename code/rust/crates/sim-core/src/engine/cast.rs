@@ -1154,13 +1154,11 @@ pub fn flashback_grant(g: &mut Game, p: PlayerId) -> Res {
         .copied()
         .filter(|&x| {
             let d = g.db.get(x);
-            (d.instant || d.sorcery)
-                && ![Tag::Ctr, Tag::Fbgrant, Tag::Rem, Tag::Wipe].iter().any(|&k| d.tag(k))
-                && {
-                    // the card's mana cost as the base of the pipeline (601.2f: taxes, Emet-Selch's reduction)
-                    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, x, d.generic, &d.pips);
-                    can_pay_spell(g, p, x, gn, &pips, false)
-                }
+            (d.instant || d.sorcery) && ![Tag::Ctr, Tag::Fbgrant, Tag::Rem, Tag::Wipe].iter().any(|&k| d.tag(k)) && {
+                // the card's mana cost as the base of the pipeline (601.2f: taxes, Emet-Selch's reduction)
+                let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, x, d.generic, &d.pips);
+                can_pay_spell(g, p, x, gn, &pips, false)
+            }
         })
         .collect();
     let Some(x) = max_by(&cs, |c| {
@@ -1328,6 +1326,11 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
         );
         g.cast_target = prev;
         let m = r?;
+        // Arena of Glory: mana of its exert paid for this creature spell
+        if g.haste_cast == Some((c, g.turn_stamp())) && g.db.get(c).creature {
+            g.haste_cast = None;
+            crate::impls::partials::eot_kw(g, m, "haste");
+        }
         if g.player(p).is_commander(c) {
             g.perm_mut(m).is_cmd = true;
             let turns = g.player(p).turns;

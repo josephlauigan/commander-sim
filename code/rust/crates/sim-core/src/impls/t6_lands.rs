@@ -67,20 +67,6 @@ fn caverns_cols(g: &Game, p: PlayerId, l: PermId) -> Colors {
     if g.perm(l).data.int(DataKey::Counters) > 0 { g.player(p).ident } else { Colors::NONE }
 }
 
-// ================================================================== the "{1},{T}: any colour" lands
-/// **The Mycosynth Gardens, Talon Gates of Madara, Abstergo Entertainment**: {T}: Add {C}. {1},{T}: Add one mana of any
-/// colour. A filter for one mana: the land makes any colour only when another untapped land (not one of these) pays
-/// the {1}; the count of mana stays right (the land is one mana, the payer another, as if the payer made colourless
-/// mana and the land its own colourless mana). With nothing else to pay, colourless only
-const ANY_FILTER: [&str; 3] = ["The Mycosynth Gardens", "Talon Gates of Madara", "Abstergo Entertainment"];
-
-fn any_filter_cols(g: &Game, p: PlayerId, l: PermId) -> Colors {
-    let payer = crate::impls::lands::present(g, p)
-        .into_iter()
-        .any(|x| x != l && !g.perm(x).tapped && !ANY_FILTER.contains(&name_of(g, x)));
-    if payer { g.player(p).ident } else { Colors::NONE }
-}
-
 // ================================================================== Abstergo Entertainment
 /// **Abstergo Entertainment**: {3},{T}, exile it: return up to one target historic card (artifact, legendary, Saga)
 /// from your graveyard to your hand, then exile all graveyards. The AI does it with 3 spare mana when a historic card
@@ -1040,9 +1026,6 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
         }
     }
     r.card(db, "Gemstone Caverns")?.land_cols = Some(caverns_cols);
-    for n in ANY_FILTER {
-        r.card(db, n)?.land_cols = Some(any_filter_cols);
-    }
     r.card(db, "Abstergo Entertainment")?.land_options = Some(abstergo);
     let e = r.card(db, "Eiganjo, Seat of the Empire")?;
     e.hand_defend = Some(eiganjo_defend);

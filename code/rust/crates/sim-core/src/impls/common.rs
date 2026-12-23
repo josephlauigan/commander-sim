@@ -3629,16 +3629,6 @@ pub fn proliferate(g: &mut Game, p: PlayerId, times: u32) -> Res {
 }
 
 // ======================================================== mana: Cradle, Nykthos, Coffers, Circle of Dreams, Marwyn
-/// common.devotion: p's devotion to colour col
-fn devotion(g: &Game, p: PlayerId, col: char) -> u32 {
-    g.player(p)
-        .perms
-        .iter()
-        .filter(|&&m| !g.perm(m).phased && def(g, m).is_some_and(|d| d.perm))
-        .map(|&m| def(g, m).unwrap().devotion_to(&col.to_string()) as u32)
-        .sum()
-}
-
 fn creature_count(g: &Game, p: PlayerId) -> u32 {
     g.player(p).perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count() as u32
 }
@@ -3648,12 +3638,6 @@ fn cradle(g: &Game, p: PlayerId, _l: PermId) -> u32 {
     creature_count(g, p)
 }
 
-/// Nykthos, Shrine to Nyx (Approximate): taps for devotion minus the {2} activation
-fn nykthos(g: &Game, p: PlayerId, _l: PermId) -> u32 {
-    let best = "WUBRG".chars().map(|c| devotion(g, p, c) as i32).max().unwrap();
-    (best - 2).max(1) as u32
-}
-
 /// Circle of Dreams Druid (Full): G for each creature you control
 fn circle(g: &Game, p: PlayerId, _m: PermId) -> u32 {
     creature_count(g, p)
@@ -3661,19 +3645,6 @@ fn circle(g: &Game, p: PlayerId, _m: PermId) -> u32 {
 
 fn is_swamp(g: &Game, l: PermId) -> bool {
     crate::engine::chars::land_types(g, l).has('B') // Blood Moon, Urborg: layer 4
-}
-
-/// Cabal Coffers: "{2}, {T}: Add {B} for each Swamp you control" as its net mana, B per Swamp minus the {2} (Urborg
-/// makes every land a Swamp, Coffers included). It has no plain {T} ability, so it nets nothing with two Swamps or
-/// fewer (it used to give one {B} there), and nothing when fewer than two other untapped lands could pay the {2}
-/// (floating mana and rocks aren't counted: a rare, conservative miss).
-fn coffers(g: &Game, p: PlayerId, l: PermId) -> u32 {
-    let n = crate::impls::lands::controlled(g, p).filter(|&x| is_swamp(g, x)).count() as i32;
-    // (an animated land pays through the creature it became)
-    let payers = crate::impls::lands::controlled(g, p)
-        .filter(|&x| x != l && !g.perm(crate::engine::mana::animated_body(g, x).unwrap_or(x)).tapped)
-        .count();
-    if payers < 2 { 0 } else { (n - 2).max(0) as u32 }
 }
 
 /// Marwyn, the Nurturer: G equal to its power
@@ -4232,9 +4203,7 @@ fn register_phase6(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     walker(r, db, "Narset, Parter of Veils", &NARSET)?;
     // mana
     r.card(db, "Gaea's Cradle")?.dyn_mana_land = Some(cradle);
-    r.card(db, "Nykthos, Shrine to Nyx")?.dyn_mana_land = Some(nykthos);
     r.card(db, "Circle of Dreams Druid")?.dyn_mana_perm = Some(circle);
-    r.card(db, "Cabal Coffers")?.dyn_mana_land = Some(coffers);
     r.card(db, "Marwyn, the Nurturer")?.dyn_mana_perm = Some(marwyn);
     r.card(db, "Crypt Ghast")?.land_mana = Some(ghast);
     r.card(db, "Collector Ouphe")?.no_artifact_mana = Some(ouphe);

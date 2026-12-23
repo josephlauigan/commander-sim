@@ -39,6 +39,11 @@ struct A {
     out: V,
     art_only: bool,
     not_nonart: bool,
+    /// coloured pips to activate; mana for creature spells only; a last resort (sacrificed, exerted); no {T}
+    pips: V,
+    crea_only: bool,
+    last: bool,
+    no_tap: bool,
 }
 fn a(out: &str) -> A {
     A { out: v(out), ..A::default() }
@@ -89,6 +94,18 @@ fn card_text(n: &str) -> (bool, Vec<A>) {
             rock(o)
         }
         "Mana Cylix" => rock(any(1)),
+        "Chromatic Star" => rock(any(1).into_iter().map(|x| A { last: true, ..x }).collect()),
+        "Foraging Wickermaw" => rock(any(1).into_iter().map(|x| A { no_tap: true, ..x }).collect()),
+        "Castle Garenbrig" => land(vec![a("G"), A { need: 2, pips: v("GG"), crea_only: true, ..a("GGGGGG") }]),
+        "Arena of Glory" => land(vec![a("R"), A { pips: v("R"), last: true, ..a("RR") }]),
+        // (X is the greatest power, its own two: two mana in any combination of colours)
+        "Selvala, Heart of the Wilds" => {
+            let c = ["W", "U", "B", "R", "G"];
+            rock((0..5).flat_map(|i| (i..5).map(move |j| A { pips: v("G"), ..a(&[c[i], c[j]].concat()) })).collect())
+        }
+        // (the Swamps of the board are counted in `abilities`)
+        "Cabal Coffers" => land(vec![A { need: 2, ..a("") }]),
+        "Cabal Stronghold" => land(vec![a("C"), A { need: 3, ..a("") }]),
         "Rugged Prairie" => land(hy("RW")),
         "Twilight Mire" => land(hy("BG")),
         "Graven Cairns" => land(hy("BR")),
@@ -104,8 +121,22 @@ struct R {
     urborg: bool,
 }
 
-fn abilities(n: &str, aura: bool, r: R) -> Vec<A> {
+fn abilities(cards: &[(&str, bool)], i: usize, r: R) -> Vec<A> {
+    let (n, aura) = cards[i];
     let (land, mut abs) = card_text(n);
+    let swamps = match n {
+        // (Urborg is another player's: their own lands are Swamps by it, Urborg itself is not theirs)
+        "Cabal Coffers" => cards.iter().filter(|c| c.0 == "Swamp" || r.urborg && card_text(c.0).0).count(),
+        // (basic Swamps only)
+        "Cabal Stronghold" => cards.iter().filter(|c| c.0 == "Swamp").count(),
+        _ => 0,
+    };
+    for b in &mut abs {
+        if matches!(n, "Cabal Coffers" | "Cabal Stronghold") && b.need > 0 {
+            b.out[2] = swamps as u8;
+        }
+    }
+    abs.retain(|b| b.out != [0; 6]);
     if land && r.urborg {
         abs.push(A { hurt: i32::from(n == "City of Brass"), ..a("B") });
     }
@@ -113,7 +144,7 @@ fn abilities(n: &str, aura: bool, r: R) -> Vec<A> {
     for b in abs {
         let own: u8 = b.out.iter().sum();
         let mut outs: Vec<V> = vec![];
-        let f = if r.nyx { 3 } else { 1 };
+        let f = if r.nyx && !b.no_tap { 3 } else { 1 };
         if land && r.sphere {
             if own >= 2 {
                 outs.push(v("C").map(|x| x * f));
@@ -128,7 +159,7 @@ fn abilities(n: &str, aura: bool, r: R) -> Vec<A> {
         }
         for o in outs {
             let mut ts = vec![o];
-            if !land && r.kinnan {
+            if !land && r.kinnan && !b.no_tap {
                 ts = (0..6)
                     .filter(|&k| o[k] > 0)
                     .map(|k| {
@@ -148,6 +179,8 @@ fn abilities(n: &str, aura: bool, r: R) -> Vec<A> {
     }
     res
 }
+/// a state's mask: a bit a card used, and `LAST` bits up one a card used up (sacrificed, exerted)
+const LAST: u16 = 8;
 type S = (u16, V, V, i32);
 /// spell: None (an ability), Some(true) an artifact spell, Some(false) another spell
 fn reach(cards: &[(&str, bool)], r: R, life: i32, spell: Option<bool>, die: bool) -> HashMap<V, (bool, u32, u32)> {
@@ -163,7 +196,7 @@ fn explore(
     die: bool,
     gone: u16,
 ) -> (HashMap<V, (bool, u32, u32)>, HashSet<S>) {
-    let abs: Vec<Vec<A>> = cards.iter().map(|c| abilities(c.0, c.1, r)).collect();
+    let abs: Vec<Vec<A>> = (0..cards.len()).map(|i| abilities(cards, i, r)).collect();
     let mut seen: HashSet<S> = HashSet::new();
     let mut todo: Vec<S> = vec![(0, [0; 6], [0; 6], life)];
     let mut best: HashMap<V, (bool, u32, u32)> = HashMap::new();
@@ -172,9 +205,7 @@ fn explore(
             continue;
         }
         let (mask, free, tied, now) = st;
-        let lasts = (0..cards.len())
-            .filter(|&i| mask >> i & 1 == 1 && matches!(cards[i].0, "Treasure" | "Lotus Petal"))
-            .count() as u32;
+        let lasts = (mask >> LAST).count_ones();
         let lost = (life - now) as u32;
         let rank = if now <= 5 { (true, lost, lasts) } else { (false, lasts, lost) };
         let sum: V = std::array::from_fn(|k| free[k] + tied[k]);
@@ -184,7 +215,10 @@ fn explore(
                 continue;
             }
             for b in &abs[i] {
-                if b.art_only && spell != Some(true) || b.not_nonart && spell == Some(false) {
+                if b.art_only && spell != Some(true)
+                    || b.not_nonart && spell == Some(false)
+                    || b.crea_only && spell != Some(false)
+                {
                     continue;
                 }
                 if now <= b.hurt && !die {
@@ -206,7 +240,8 @@ fn explore(
                         })
                         .collect();
                 }
-                for h in &b.hyb {
+                let coloured = (0..6).flat_map(|k| (0..b.pips[k]).map(move |_| SYM.get(k..=k).unwrap()));
+                for h in b.hyb.iter().copied().chain(coloured) {
                     let h = v(h);
                     pools = pools
                         .iter()
@@ -224,7 +259,7 @@ fn explore(
                 }
                 for m in pools {
                     let (mut m, mut t) = (m, tied);
-                    if b.art_only {
+                    if b.art_only || b.crea_only {
                         for k in 0..6 {
                             t[k] += b.out[k];
                         }
@@ -233,7 +268,9 @@ fn explore(
                             m[k] += b.out[k];
                         }
                     }
-                    todo.push((mask | 1 << i, m, t, now - b.hurt));
+                    let gone_for_good = b.last || matches!(cards[i].0, "Treasure" | "Lotus Petal");
+                    let used = 1 << i | u16::from(gone_for_good) << (LAST + i as u16);
+                    todo.push((mask | used, m, t, now - b.hurt));
                 }
             }
         }
@@ -241,9 +278,7 @@ fn explore(
     (best, seen)
 }
 fn rank_of(cards: &[(&str, bool)], life: i32, mask: u16, now: i32) -> (bool, u32, u32) {
-    let lasts = (0..cards.len())
-        .filter(|&i| mask >> i & 1 == 1 && matches!(cards[i].0, "Treasure" | "Lotus Petal"))
-        .count() as u32;
+    let lasts = (mask >> LAST).count_ones();
     let lost = (life - now) as u32;
     if now <= 5 { (true, lost, lasts) } else { (false, lasts, lost) }
 }
@@ -363,15 +398,19 @@ fn spent(g: &Game, h: &Game, cards: &[(&str, bool)]) -> u16 {
         if n == "Treasure" {
             if treasures > 0 {
                 treasures -= 1;
-                mask |= 1 << i;
+                mask |= 1 << i | 1 << (LAST + i as u16);
             }
             continue;
         }
         let all: Vec<PermId> = g.player(P0).lands.iter().chain(&g.player(P0).perms).copied().collect();
         let id = all.into_iter().find(|&m| g.perm(m).name == n && !used.contains(&m)).unwrap();
         used.insert(id);
-        if h.perm(id).tapped || !h.perm(id).on_bf {
+        let x = h.perm(id);
+        if x.tapped || !x.on_bf || x.data.get(sim_core::state::DataKey::ManaUsed).is_some() {
             mask |= 1 << i;
+        }
+        if !x.on_bf || x.data.int(sim_core::state::DataKey::Frozen) > 0 {
+            mask |= 1 << (LAST + i as u16);
         }
     }
     mask
@@ -384,7 +423,11 @@ fn floating(h: &Game, spell: Option<bool>) -> Vec<V> {
     let may = |k: Kind| {
         mana.iter()
             .filter(|m| m.key.kind == k)
-            .filter(|m| m.key.restr == Restr::None || (m.key.restr == Restr::NotNonartifact && spell != Some(false)))
+            .filter(|m| {
+                m.key.restr == Restr::None
+                    || m.key.restr == Restr::NotNonartifact && spell != Some(false)
+                    || m.key.restr == Restr::CreatureSpellOrAbility && spell == Some(false)
+            })
             .map(|m| m.amt)
             .sum::<u32>()
     };
@@ -413,6 +456,14 @@ fn floating_person(h: &Game, spell: Option<bool>) -> Vec<V> {
     use sim_core::engine::pool::{Kind, Restr};
     let pool = &h.player(P0).pool;
     let mut m = pool.m;
+    if spell == Some(false) {
+        for (key, n) in &pool.held {
+            if key.restr == Restr::CreatureSpellOrAbility {
+                let k = [Kind::W, Kind::U, Kind::B, Kind::R, Kind::G, Kind::C].iter().position(|&x| x == key.kind);
+                m[k.unwrap_or(6)] += n;
+            }
+        }
+    }
     if spell != Some(false) {
         m[5] += pool.art;
         for (key, n) in &pool.held {
@@ -499,8 +550,16 @@ fn build(cards: &[(&str, bool)], r: R, life: i32) -> Game {
     g.player_mut(P0).life = life;
     g
 }
+/// the last resorts still there: Treasures, Petals, Stars, Arenas of Glory not exerted
 fn lasts(g: &Game) -> u32 {
-    g.player(P0).treasures + g.player(P0).perms.iter().filter(|&&m| g.perm(m).name == "Lotus Petal").count() as u32
+    let pl = g.player(P0);
+    let perms = pl.perms.iter().filter(|&&m| matches!(&*g.perm(m).name, "Lotus Petal" | "Chromatic Star")).count();
+    let arenas = pl
+        .lands
+        .iter()
+        .filter(|&&l| &*g.perm(l).name == "Arena of Glory" && g.perm(l).data.int(sim_core::state::DataKey::Frozen) == 0)
+        .count();
+    pl.treasures + (perms + arenas) as u32
 }
 
 fn sweep(names: &[&str], seed: u64, n: usize, rules: bool, auras: bool, quiet: bool) -> [usize; 13] {
@@ -682,6 +741,77 @@ fn aura(g: &mut Game, name: &str, on: PermId) -> PermId {
 }
 fn untapped(g: &Game) -> usize {
     g.player(P0).lands.iter().filter(|&&l| !g.perm(l).tapped).count()
+}
+
+// ------------------------------------------------------------------ every other source whose ability costs mana
+/// the Cabal lands, Garenbrig, Arena of Glory, the Star, Wickermaw and the any-colour ones, beside Signets and filters
+#[test]
+fn other_activation_sources_pay_as_their_text_says() {
+    let sources = [
+        "Swamp",
+        "Forest",
+        "Mountain",
+        "Island",
+        "Sol Ring",
+        "Dimir Signet",
+        "Cabal Coffers",
+        "Cabal Stronghold",
+        "Castle Garenbrig",
+        "Arena of Glory",
+        "Chromatic Star",
+        "Foraging Wickermaw",
+        "Mana Cylix",
+        "Talon Gates of Madara",
+        "Rugged Prairie",
+        "Treasure",
+    ];
+    let c = sweep(&sources, 0x60, 500, true, false, false);
+    assert_eq!(wrong(c), [0; 11]);
+    let c = sweep(&sources, 0x61, 200, true, true, false);
+    assert_eq!(wrong(c), [0; 11]);
+}
+
+/// the hybrid filter lands and the other "{1}, {T}: one mana of any colour" sources, together
+#[test]
+fn hybrid_and_any_colour_filters_pay_as_their_text_says() {
+    let sources = [
+        "Plains",
+        "Swamp",
+        "Forest",
+        "Ancient Tomb",
+        "Azorius Signet",
+        "Rugged Prairie",
+        "Twilight Mire",
+        "Graven Cairns",
+        "Flooded Grove",
+        "Prismatic Lens",
+        "Conduit Pylons",
+        "Crystal Grotto",
+        "The Mycosynth Gardens",
+        "Mana Cylix",
+        "Treasure",
+    ];
+    let c = sweep(&sources, 0x63, 500, true, false, false);
+    assert_eq!(wrong(c), [0; 11]);
+    assert_eq!(wrong(sweep(&sources, 0x64, 200, true, true, false)), [0; 11]);
+}
+
+/// Selvala's {G}, beside the others (her X is her own two power on these boards)
+#[test]
+fn selvala_pays_as_her_text_says() {
+    let sources = [
+        "Selvala, Heart of the Wilds",
+        "Forest",
+        "Island",
+        "Sol Ring",
+        "Dimir Signet",
+        "Cabal Coffers",
+        "Swamp",
+        "Twilight Mire",
+        "Chromatic Star",
+    ];
+    let c = sweep(&sources, 0x62, 300, false, false, false);
+    assert_eq!(wrong(c), [0; 11]);
 }
 
 // ------------------------------------------------------------------ what holds
@@ -872,7 +1002,6 @@ fn a_person_taps_a_filter_land_under_damping_sphere() {
 }
 
 #[test]
-#[ignore = "adv5: a second Signet's {1} is paid by mana only artifact spells may use, or by convoke, open"]
 fn the_second_signets_cost_is_no_spell() {
     // {W}{W}{U}{U} needs both pairs whole: the second {1} must come from Workshop's mana or a convoking creature
     let mut wrong = vec![];
@@ -895,14 +1024,12 @@ fn the_second_signets_cost_is_no_spell() {
 }
 
 #[test]
-#[ignore = "adv5: Wild Growth on a filter land activates that same land, open"]
 fn an_aura_on_a_filter_land_does_not_activate_it() {
     let g = on(&[("Sungrass Prairie", true)]);
     assert_eq!((total_mana(&g, P0, false), both(&g, 1, "")), (0, (false, false)), "nothing can pay the {{1}}");
 }
 
 #[test]
-#[ignore = "adv5: the Aura's mana on an activated filter land can't pay alone, open"]
 fn an_aura_on_a_filter_land_pays_when_the_land_is_tapped() {
     // Island pays the {1}; Wild Growth's {G} pays, {W}{U} floats
     let mut wrong = vec![];
@@ -918,7 +1045,6 @@ fn an_aura_on_a_filter_land_pays_when_the_land_is_tapped() {
 }
 
 #[test]
-#[ignore = "adv5: Mishra's Workshop's plain {B} under Urborg does not activate a Signet, open"]
 fn a_restricted_lands_other_ability_activates_a_signet() {
     let g = build(&plain(&["Mishra's Workshop", "Dimir Signet"]), R { urborg: true, ..R::default() }, 40);
     assert_eq!(both(&g, 0, "UB"), (true, true), "Workshop is a Swamp too: {{T}}: Add {{B}}");
@@ -1155,14 +1281,12 @@ fn costed(names: &[&'static str]) -> Vec<(&'static str, [usize; 11])> {
 }
 
 #[test]
-#[ignore = "adv5: '{1}, {T}: add one mana of any colour' is free, needs a land, or is missing, open"]
 fn any_colour_for_one_mana() {
     let bad = costed(ANY_FOR_ONE);
     assert!(bad.is_empty(), "refused, accepted, failed, worse, then a person's, total: {bad:?}");
 }
 
 #[test]
-#[ignore = "adv5: hybrid filter lands are free duals or never make their pair, open"]
 fn hybrid_filter_lands() {
     let bad = costed(HYBRID);
     assert!(bad.is_empty(), "refused, accepted, failed, worse, then a person's, total: {bad:?}");
@@ -1170,7 +1294,6 @@ fn hybrid_filter_lands() {
 
 /// The other lands and creatures: (cards beside it, cost, payable by the printed abilities)
 #[test]
-#[ignore = "adv5: Arena, Coffers, Nykthos, Three Tree City, Uthros, Selvala, Garenbrig, Stronghold: cost not charged or ability missing, open"]
 fn other_mana_abilities_that_cost_mana() {
     let mut bad: Vec<String> = vec![];
     let check = |bad: &mut Vec<String>, what: &str, g: &Game, generic: u32, pips: &str, want: bool| {

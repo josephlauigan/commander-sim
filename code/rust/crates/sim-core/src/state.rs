@@ -138,6 +138,8 @@ pub enum DataKey {
     /// Venat, Heart of Hydaelyn has transformed into Hydaelyn, the Mothercrystal
     Hydaelyn,
     Imprint,
+    /// the turn a once-each-turn mana ability was last used in (Foraging Wickermaw)
+    ManaUsed,
     /// a land that entered this turn ("in")
     In,
     Indestr,
@@ -1566,6 +1568,8 @@ pub struct Game {
     pub bounced_spell: bool,
     /// a spell made uncounterable by Mistrise Village: (card, turn)
     pub unc_cast: Option<(CardId, TurnStamp)>,
+    /// a creature spell Arena of Glory's mana paid for, which gains haste: (card, turn)
+    pub haste_cast: Option<(CardId, TurnStamp)>,
     /// practice mode: the person paid for a counterspell from their pool
     pub free_counter: bool,
     /// practice mode: a person's Mystic Confluence modes, set as it is cast and used as it resolves: (counter modes,
@@ -1828,6 +1832,7 @@ impl Game {
             last_counter: None,
             bounced_spell: false,
             unc_cast: None,
+            haste_cast: None,
             free_counter: false,
             confluence: None,
             trig_queue: vec![],

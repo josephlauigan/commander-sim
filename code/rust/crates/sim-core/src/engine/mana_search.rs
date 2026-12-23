@@ -11,7 +11,6 @@
 
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use crate::cards::Colors;
 use crate::engine::mana::*;
 use crate::ids::PlayerId;
 use crate::state::Game;
@@ -52,7 +51,7 @@ pub(crate) fn toward(g: &Game, w: &Unit, set: u8) -> u32 {
             let want = (0..5).filter(|&k| in_set(k) && cols.has(PIPS[k])).count() as u32;
             if want > 0 {
                 let colours = match shape {
-                    Shape::Each | Shape::Filter | Shape::OrC { each: true } => {
+                    Shape::Each | Shape::OrC { each: true } => {
                         let sets = base / cols.count().max(1);
                         want * sets + (base - sets * cols.count()) + same
                     }
@@ -178,6 +177,10 @@ fn rank(g: &Game, w: &Unit, pool_first: bool) -> Vec<i64> {
     };
     let granted = matches!(w.src, Source::Land(l) if exigent_grant(g, l));
     let mut k = vec![i64::from(!pool_first || kind != 4), -restr, i64::from(w.last)];
+    if let Some(a) = w.act {
+        k.extend([i64::from(a.generic), bits(a.cols), i64::from(a.amt), bits(a.hybrid)]);
+        k.extend(a.pips.iter().chain(&a.per).map(|&n| i64::from(n)));
+    }
     // what a tap for one mana of each pip costs, and for all its mana as generic
     let cost = |n: u32, col: &str| cheapest(g, w, n, col).map_or(-1, |x| i64::from(x.0.loss));
     k.push(cost(most_of(w), ""));
@@ -207,7 +210,7 @@ impl<'a> Search<'a> {
         }
         // the colour fewest units can make first; equal pips side by side
         let can = |c: char| {
-            let Some(k) = PIPS.iter().position(|&x| x == c) else { return u32::MAX };
+            let Some(k) = PIPS.iter().position(|&x| x == c.to_ascii_uppercase()) else { return u32::MAX };
             let set = 1 << k;
             u.iter().filter(|w| toward(g, w, set) > 0).map(most_of).sum::<u32>()
         };
@@ -296,13 +299,16 @@ impl<'a> Search<'a> {
                 tried.push(self.class[i]);
                 // (a unit alike that is tapped already and takes this pip at no more cost: two such units are
                 // interchangeable, so the pip moved to the tapped one costs nothing and leaves this one free)
-                if self.order[start..pos].iter().any(|&k| {
-                    self.class[k] == self.class[i] && self.used[k] > 0 && {
-                        let mut pips = self.col[k].clone();
-                        pips.push(c);
-                        cheapest(self.g, &self.u[k], self.used[k] + 1, &pips).is_some_and(|x| x.0 == self.price[k])
-                    }
-                }) {
+                // (not between activated ones: which of them a pip pays for decides the order they can be activated in)
+                if self.u[i].shape != Shape::Filter
+                    && self.order[start..pos].iter().any(|&k| {
+                        self.class[k] == self.class[i] && self.used[k] > 0 && {
+                            let mut pips = self.col[k].clone();
+                            pips.push(c);
+                            cheapest(self.g, &self.u[k], self.used[k] + 1, &pips).is_some_and(|x| x.0 == self.price[k])
+                        }
+                    })
+                {
                     continue;
                 }
             }
@@ -509,6 +515,10 @@ impl<'a> Search<'a> {
         if need > 0 {
             return;
         }
+        // (the activations in this payment can be made one after another)
+        if crate::engine::mana::activation_order(self.g, self.u, &used, &self.col).is_none() {
+            return;
+        }
         let lr = (0..used.len()).filter(|&i| used[i] > 0 && self.u[i].last).count() as u32;
         self.best = Some(Plan { used, col: self.col.clone(), price: total, lr });
     }
@@ -554,53 +564,16 @@ pub(crate) fn exact(
 }
 
 /// The most mana p can make of `u` now: all that costs nothing, and as much of the rest as the life total pays for. A
-/// source that needs {1} to be activated adds what it makes beyond that, once there is any mana to start with
+/// source whose ability costs mana adds what it makes beyond that, where the cost can be paid
 pub(crate) fn most(g: &Game, p: PlayerId, u: &[Unit]) -> u32 {
-    if !u.iter().any(|w| w.shape == Shape::Filter) {
-        return most_plain(g, p, u);
+    if u.iter().any(|w| w.act.is_some()) {
+        return crate::engine::mana::most_activated(g, p, u);
     }
-    // (an ability lent to it needs no activation: that alone is what it starts with)
-    let start: Vec<Unit> = u
-        .iter()
-        .map(|&w| match w.shape {
-            Shape::Filter if w.lent.is_empty() => Unit { amt: 0, ..w },
-            Shape::Filter => {
-                Unit { cols: w.lent, amt: w.lent_n, shape: Shape::Lent, lent: Colors::NONE, lent_n: 0, ..w }
-            }
-            _ => w,
-        })
-        .collect();
-    // what a "{1}, {T}" source adds once activated, or by the ability lent to it, whichever is more
-    let most = |w: &Unit| w.amt.saturating_sub(1).max(if w.lent.is_empty() { 0 } else { w.lent_n });
-    let filters: Vec<usize> = (0..u.len()).filter(|&i| u[i].shape == Shape::Filter).collect();
-    let total = |base: u32, but: Option<usize>| {
-        filters.iter().filter(|&&i| Some(i) != but).fold(base, |a, &i| a.saturating_add(most(&u[i])))
-    };
-    // the sources that need no {1} (`most` counts all of a "{1}, {T}" one, an ability lent to it included)
-    let others: Vec<Unit> = u
-        .iter()
-        .map(|&w| match w.shape {
-            Shape::Filter => Unit { amt: 0, lent: Colors::NONE, lent_n: 0, ..w },
-            _ => w,
-        })
-        .collect();
-    if others.iter().any(|w| w.amt > 0 && seeds(g, w)) {
-        return total(most_plain(g, p, &others), None);
-    }
-    // (nothing else to start with: one of them is tapped for the ability lent to it, and its mana activates the rest)
-    filters
-        .iter()
-        .filter(|&&i| start[i].amt > 0)
-        .map(|&i| {
-            let mut v = others.clone();
-            v[i] = start[i];
-            total(most_plain(g, p, &v), Some(i))
-        })
-        .fold(most_plain(g, p, &start), u32::max)
+    most_plain(g, p, u)
 }
 
-/// `most` of units none of which needs mana to be activated
-fn most_plain(g: &Game, p: PlayerId, u: &[Unit]) -> u32 {
+/// `most` of units taken as they show
+pub(crate) fn most_plain(g: &Game, p: PlayerId, u: &[Unit]) -> u32 {
     let mut free_of_price = 0u32;
     let mut priced = false;
     for w in u {

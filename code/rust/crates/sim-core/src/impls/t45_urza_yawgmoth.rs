@@ -489,22 +489,17 @@ fn affinity(g: &Game, p: PlayerId, c: CardId) -> i32 {
 }
 
 // ================================================================== Uthros, Titanic Godcore
-fn charge(g: &Game, l: PermId) -> i64 {
+pub(crate) fn charge(g: &Game, l: PermId) -> i64 {
     g.perm(l).data.int(DataKey::Charge)
 }
 
-fn artifacts_of(g: &Game, p: PlayerId) -> u32 {
+pub(crate) fn artifacts_of(g: &Game, p: PlayerId) -> u32 {
     let pl = g.player(p);
     let perms = pl.perms.iter().filter(|&&m| live(g, m) && is_artifact(g, m)).count() as u32;
     let lands = crate::impls::lands::controlled(g, p)
         .filter(|&l| g.db.get(g.perm(l).card()).types.has(Types::ARTIFACT))
         .count() as u32;
     perms + lands + pl.treasures
-}
-
-/// 12+: {U},{T}: {U} for each artifact you control (net: one less, for the {U} it costs); else {T}: {U}
-fn uthros_mana(g: &Game, p: PlayerId, l: PermId) -> u32 {
-    if charge(g, l) >= 12 { artifacts_of(g, p).saturating_sub(1).max(1) } else { 1 }
 }
 
 /// station as a sorcery: the strongest untapped creature that won't attack this turn (after combat, or summoning sick)
@@ -1025,7 +1020,6 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, "Thoughtcast")?.self_cost = Some(affinity);
     let c = r.card(db, UTHROS)?;
     c.land_options = Some(uthros_options);
-    c.dyn_mana_land = Some(uthros_mana);
     let c = r.card(db, ENTOMB)?;
     c.hand_options = Some(entomb_options);
     c.resolve = Some(entomb_resolve);

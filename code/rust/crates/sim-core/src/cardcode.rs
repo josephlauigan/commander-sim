@@ -35,11 +35,18 @@ pub fn land_colors(g: &Game, p: PlayerId, l: PermId) -> Option<crate::cards::Col
 
 /// CI.DYN_MANA, the mana a land makes now (Gaea's Cradle). None: its tag's amount.
 pub fn dyn_mana_land(g: &Game, p: PlayerId, l: PermId) -> Option<u32> {
+    // (a source whose ability costs mana: what one tap of it adds)
+    if let Some(spec) = g.db.get(g.perm(l).card()).activation {
+        return Some(crate::engine::mana::net_tap(g, p, l, spec));
+    }
     imp_of(g, g.perm(l).card())?.dyn_mana_land.map(|f| f(g, p, l))
 }
 
 /// CI.DYN_MANA for a nonland permanent (Priest of Titania)
 pub fn dyn_mana_perm(g: &Game, p: PlayerId, m: PermId) -> Option<u32> {
+    if let Some(spec) = g.perm(m).cd.and_then(|c| g.db.get(c).activation) {
+        return Some(crate::engine::mana::net_tap(g, p, m, spec));
+    }
     imp_of(g, g.perm(m).cd?)?.dyn_mana_perm.map(|f| f(g, p, m))
 }
 

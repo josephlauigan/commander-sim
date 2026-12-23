@@ -123,6 +123,8 @@ pub enum Restr {
     CreatureType(Sym),
     /// only to cast a creature spell (Herd Heirloom: "spend this mana only to cast a creature spell")
     CreatureSpell,
+    /// only to cast a creature spell or activate an ability of a creature (Castle Garenbrig)
+    CreatureSpellOrAbility,
     /// only to cast a colourless Eldrazi spell (a colourless spell with the Eldrazi type, or a changeling): Eldrazi Temple's
     /// {C}{C}. A person may also spend it on an activated ability of a colourless Eldrazi (`human::mana::ManaPool::eldrazi`)
     ColorlessEldrazi,

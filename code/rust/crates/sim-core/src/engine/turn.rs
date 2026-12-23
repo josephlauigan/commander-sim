@@ -1113,7 +1113,10 @@ pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
         fire_trigger(g, Event::EndStep, Call::Player { p })?;
     }
     crate::engine::stack::flush_triggers(g)?; // (the exiles alone, when no end-step hook triggered)
-    for m in g.player(p).perms.clone() {
+    // (every player's: "the next end step" may be another player's turn, as after a fourth activation of Initiates of
+    // the Ebon Hand then)
+    let all: Vec<PermId> = g.players.iter().flat_map(|x| x.perms.iter().copied()).collect();
+    for m in all {
         if g.perm(m).on_bf && g.perm(m).data.truthy(crate::state::DataKey::EotSac) {
             die(g, m, "sac")?; // Lagomos's Elemental: sacrificed at the beginning of the end step
         }
@@ -1371,6 +1374,11 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
     let orbs = crate::impls::t45_urza_yawgmoth::untap_lock(g, p); // --- Tiers 4/5 (urza-yawgmoth): Winter / Static Orb
     for l in g.player(p).lands.clone() {
         if !g.perm(l).phased || g.perm(l).data.get(DataKey::PhaseInWith).is_none() {
+            let exerted = g.perm(l).data.int(DataKey::Frozen); // an exerted land (Arena of Glory)
+            if exerted > 0 {
+                g.perm_mut(l).data.set(DataKey::Frozen, crate::state::Val::Int(exerted - 1));
+                continue;
+            }
             g.perm_mut(l).tapped = false;
         }
     }
