@@ -205,6 +205,10 @@ pub fn misdirect(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
         let Some(n) = max_by(&alt, |x| pval(g, x)) else { return Ok(false) };
         crate::glog!(g, "    {} redirects {} to {}", pname(g, q), cname(g, c), g.perm(n).name);
         g.stack[i].ctx.target = Some(n);
+        g.keep_object(|g| {
+            g.new_object(); // it becomes the new target's target
+            crate::impls::t6_copies::image_targeted(g, n)
+        })?;
         return Ok(true);
     }
     let f = it.ctx.face.unwrap();

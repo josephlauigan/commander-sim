@@ -789,13 +789,18 @@ fn helitrooper_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: P
             "Helitrooper: which attacking creature gains flying?",
             None,
         )?;
-        if let Some(t) = t.filter(|&t| live(g, t)) {
+        if let Some(t) = t.filter(|&t| live(g, t))
+            && crate::engine::ward::pay_ward(g, p, t)?
+        {
             super::partials::eot_kw(g, t, "flying");
         }
         return Ok(vec![]);
     }
     let Some(t) = max_by(&cs, |m| epow(g, m) as f64) else { return Ok(vec![]) };
-    if trigger_window(g, p, Some(src), "another attacker gains flying", Some(4.0))? && live(g, t) {
+    if trigger_window(g, p, Some(src), "another attacker gains flying", Some(4.0))?
+        && live(g, t)
+        && crate::engine::ward::pay_ward(g, p, t)?
+    {
         super::partials::eot_kw(g, t, "flying");
     }
     Ok(vec![])

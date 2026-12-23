@@ -904,7 +904,10 @@ fn yawg_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(true);
     }
     let t: Vec<PermId> = opp_creatures(g, p).into_iter().filter(|&x| etgh(g, x) <= 1 && !untargetable(g, x)).collect();
-    if let Some(x) = first_max(&t, |x| (pval(g, x), epow(g, x))) {
+    if let Some(x) = first_max(&t, |x| (pval(g, x), epow(g, x)))
+        && crate::engine::ward::pay_ward(g, p, x)?
+        && g.perm(x).on_bf
+    {
         minus_counter(g, x, 1);
         crate::impls::bites::crime(g, p)?; // --- Tiers 4/5 (urza-yawgmoth): an opposing target (Forsaken Miner)
         if etgh(g, x) <= 0 {
@@ -967,7 +970,8 @@ pub fn yawg_defend(g: &mut Game, src: Src, d: PlayerId, p: PlayerId, atk: &[Perm
         );
         lose_life(g, d, 1, Some(d), "other", None)?;
         die(g, m, "sac")?;
-        if on(g, p, x) && minus_counter(g, x, 1) && etgh(g, x) <= 0 {
+        g.new_object();
+        if crate::engine::ward::pay_ward(g, d, x)? && on(g, p, x) && minus_counter(g, x, 1) && etgh(g, x) <= 0 {
             die(g, x, "sba")?;
         }
         draw(g, d, 1, false)?;

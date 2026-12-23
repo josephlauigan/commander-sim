@@ -271,7 +271,11 @@ fn coat_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         } else {
             the_jodah(g, o).or_else(|| best_legend(g, o))
         };
-        g.perm_mut(src).attached = to;
+        if let Some(t) = to
+            && crate::engine::ward::pay_ward(g, o, t)?
+        {
+            g.perm_mut(src).attached = to;
+        }
     }
     Ok(())
 }
@@ -635,7 +639,10 @@ fn blessing(g: &mut Game, src: Src, p: PlayerId) -> Res {
         return Ok(());
     };
     let label = format!("+1/+1 counter, indestructible: {}", g.perm(t).name);
-    if (!human && !trigger_window(g, p, Some(src), &label, None)?) || !on(g, p, t) {
+    if (!human && !trigger_window(g, p, Some(src), &label, None)?)
+        || !on(g, p, t)
+        || !crate::engine::ward::pay_ward(g, p, t)?
+    {
         return Ok(());
     }
     let turns = g.player(p).turns as i64;

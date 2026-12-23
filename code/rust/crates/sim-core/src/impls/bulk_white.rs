@@ -473,14 +473,17 @@ fn ennis_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         let Some(t) = crate::human::gaps_t2::pick_target(g, o, &cands, prompt, Some("none"))? else {
             return Ok(());
         };
-        if !live(g, t) {
+        if !live(g, t) || !crate::engine::ward::pay_ward(g, o, t)? {
             return Ok(());
         }
         crate::glog!(g, "    Ennis exiles {} until the beginning of the next end step", g.perm(t).name);
         return exile_until_end_step(g, t);
     }
     let Some(t) = ennis_target(g, o, src) else { return Ok(()) };
-    if !trigger_window(g, o, Some(src), "exile a creature until the end step", Some(3.0))? || !live(g, t) {
+    if !trigger_window(g, o, Some(src), "exile a creature until the end step", Some(3.0))?
+        || !live(g, t)
+        || !crate::engine::ward::pay_ward(g, o, t)?
+    {
         return Ok(());
     }
     crate::glog!(g, "    Ennis exiles {} until the beginning of the next end step", g.perm(t).name);

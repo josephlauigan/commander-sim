@@ -635,13 +635,17 @@ enum Tapped {
 }
 
 /// alela._opp_tap
-fn opp_tap(g: &mut Game, q: PlayerId, tapper: PermId, what: Tapped, name: &str) {
+fn opp_tap(g: &mut Game, q: PlayerId, tapper: PermId, what: Tapped, name: &str) -> Res {
     g.perm_mut(tapper).tapped = true;
-    match what {
-        Tapped::Perm(m) => g.perm_mut(m).tapped = true,
-        Tapped::Land(l) => g.perm_mut(l).tapped = true,
-    }
-    crate::glog!(g, "    Opposition: {} taps {} to tap {}", pname(g, q), name_of(g, tapper), name);
+    let (Tapped::Perm(m) | Tapped::Land(m)) = what;
+    g.keep_object(|g| {
+        g.new_object(); // an ability that targets what it taps
+        if crate::engine::ward::pay_ward(g, q, m)? && g.perm(m).on_bf {
+            g.perm_mut(m).tapped = true;
+            crate::glog!(g, "    Opposition: {} taps {} to tap {}", pname(g, q), name_of(g, tapper), name);
+        }
+        Ok(())
+    })
 }
 
 /// Opposition, an opponent's upkeep: tap their mana (best rocks and lands), keeping a share of tappers for their
@@ -682,7 +686,7 @@ fn opposition_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
         if !trigger_window(g, q, Some(src), &format!("tap {name}"), Some(1.0))? {
             break;
         }
-        opp_tap(g, q, tapper, what, &name);
+        opp_tap(g, q, tapper, what, &name)?;
     }
     Ok(())
 }
@@ -714,7 +718,7 @@ pub fn opposition_precombat(g: &mut Game, q: PlayerId) -> Res {
             break; // the tapper blocks it as well
         }
         let n = name_of(g, t);
-        opp_tap(g, q, tapper, Tapped::Perm(t), n);
+        opp_tap(g, q, tapper, Tapped::Perm(t), n)?;
     }
     Ok(())
 }
@@ -747,7 +751,7 @@ fn opposition_mine(g: &mut Game, src: Src, p: PlayerId) -> Res {
     sort_by_key(&mut blockers, |m| -pval(g, m));
     for (tapper, t) in idle.into_iter().zip(blockers) {
         let n = name_of(g, t);
-        opp_tap(g, p, tapper, Tapped::Perm(t), n);
+        opp_tap(g, p, tapper, Tapped::Perm(t), n)?;
     }
     Ok(())
 }
@@ -1024,7 +1028,9 @@ fn futurescribe(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let Some(t) = best else {
         return Ok(());
     };
-    if (!human && !trigger_window(g, p, Some(src), &format!("+1/+1 to {}", name_of(g, t)), None)?) || !controls(g, p, t)
+    if (!human && !trigger_window(g, p, Some(src), &format!("+1/+1 to {}", name_of(g, t)), None)?)
+        || !controls(g, p, t)
+        || !crate::engine::ward::pay_ward(g, p, t)?
     {
         return Ok(());
     }

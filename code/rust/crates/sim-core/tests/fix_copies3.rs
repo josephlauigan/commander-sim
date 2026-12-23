@@ -466,3 +466,22 @@ fn a_copy_of_animate_dead_with_no_creature_card_is_put_into_the_graveyard() {
     let c = copy_the_aura(&mut g, "Animate Dead", "Animate Dead");
     assert!(g.player(P0).gy.contains(&c));
 }
+
+// ================================================================== targeted effects that are not removal
+/// an ability that only pumps, taps or prevents still targets: a Phantasmal Image is sacrificed
+#[test]
+fn a_tapper_and_a_saga_chapter_that_target_sacrifice_the_image() {
+    let mut g = game();
+    let img = image_of(&mut g, P0, "Serra Angel");
+    sim_core::impls::mine::spider_chapter2(&mut g, P1, img).unwrap();
+    assert!(!g.perm(img).on_bf, "Old Fat Spider's chapter II targets");
+
+    let mut g = game();
+    let img = image_of(&mut g, P0, "Serra Angel");
+    perm(&mut g, P1, "Opposition");
+    token(&mut g, P1, 1);
+    g.perm_mut(img).sick = false;
+    g.active = Some(P0);
+    sim_core::impls::alela::opposition_precombat(&mut g, P1).unwrap();
+    assert!(!g.perm(img).on_bf, "Opposition's tap targets");
+}

@@ -759,7 +759,10 @@ fn erebos_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     die(g, f, "sac")?;
-    if !ability_window(g, p, Some(src), "target creature gets -2/-1", None, None)? {
+    if !ability_window(g, p, Some(src), "target creature gets -2/-1", None, Some(v))?
+        || !crate::engine::ward::pay_ward(g, p, v)?
+        || !on_bf(g, v)
+    {
         return Ok(true);
     }
     super::common::eot(g, v, -2, -1);

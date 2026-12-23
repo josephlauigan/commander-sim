@@ -1045,7 +1045,10 @@ pub fn spider_chapter2(g: &mut Game, p: PlayerId, saga: PermId) -> Res {
         .flat_map(|q| g.player(q).perms.iter().copied())
         .filter(|&m| g.is_creature(m) && !g.perm(m).phased && !untargetable(g, m))
         .collect();
-    if let Some(t) = max_by(&cr, |m| epow(g, m) as f64) {
+    g.new_object(); // a chapter ability of its own
+    if let Some(t) = max_by(&cr, |m| epow(g, m) as f64)
+        && crate::engine::ward::pay_ward(g, p, t)?
+    {
         g.perm_mut(saga).data.set(DataKey::Prevent, Val::Perm(t));
         crate::glog!(g, "    Old Fat Spider: all damage {} would deal is prevented", g.perm(t).name);
     }

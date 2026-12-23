@@ -1291,7 +1291,7 @@ fn welder(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     let c = cards[k];
     tap(g, m);
     plain(g, p, m, false, "swap an artifact with an artifact card", move |g| {
-        if live(g, a) && g.player(q).gy.contains(&c) {
+        if live(g, a) && g.player(q).gy.contains(&c) && crate::engine::ward::pay_ward(g, p, a)? && live(g, a) {
             zones::die(g, a, "sac")?;
             if let Some(i) = g.player(q).gy.iter().position(|&x| x == c) {
                 g.player_mut(q).gy.remove(i);
