@@ -10,7 +10,9 @@ use crate::engine::mana::{can_pay, can_pay_spell, pay_spell, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::removal::{apply_removal, apply_wipe, legal_targets};
 use crate::engine::repl;
-use crate::engine::stack::{counter_window, counterable, stack_window_item, trigger_window};
+use crate::engine::stack::{
+    carry_targets, counter_window, counterable, flush_since, push_item, trigger_window, window_pushed,
+};
 use crate::engine::tutors::{ad_nauseam, card_worth, jeskas_will, pile_tutor, tutor, tutor_to_top};
 use crate::engine::values::*;
 use crate::engine::zones::*;
@@ -1010,8 +1012,28 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
     );
     g.cast_treasure = Some((c, std::mem::take(&mut g.treasure_paid))); // Kalain: Treasure mana paid for this spell
     let prev = g.cur_cast.replace((c, ctx.clone(), zone)); // cast triggers see its targets and X
-    let mut fin: Option<StackItem> = None; // the item as it left the stack (stolen, re-aimed)
-    let r = (|| -> Res<Option<(bool, Option<CardId>, Ctx)>> {
+    // the item as it goes on the stack: it is there before its cast triggers, which go on above it (CR 601.2a, 601.2i)
+    let (imp, aff) = spell_imp(g, p, c, &ctx);
+    let item = StackItem {
+        id: g.stack_pushes + 1,
+        controller: p,
+        card: Some(c),
+        ctx: ctx.clone(),
+        zone,
+        imp,
+        aff,
+        generic: true,
+        kind: StackKind::Spell,
+        name: g.db.get(c).name.to_string(),
+        passed: vec![],
+        countered: false,
+        countered_by: None,
+    };
+    let mark = g.trig_queue.len();
+    let id = push_item(g, item);
+    let sent = ctx.clone();
+    let mut left: Option<StackItem> = None; // the item as it left the stack (countered, stolen, re-aimed)
+    let r = (|| -> Res<Option<bool>> {
         let grants = crate::impls::t45_urdragon::rivaz_cast(g, p, c, zone)?;
         if let Some((_, current, _)) = g.cur_cast.as_mut() {
             current.rivaz_exile += grants;
@@ -1019,8 +1041,12 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         ctx.rivaz_exile += grants;
         on_cast(g, p, c)?;
         crate::impls::card_models3::spell_targeted(g, &ctx)?; // --- card-models-3: becomes the target of a spell
+        flush_since(g, mark)?; // (cast while another effect resolves: the cast's triggers don't wait for it)
         if g.over || !g.player(p).alive {
             return Ok(None);
+        }
+        if g.stack.iter().any(|x| x.id == id && x.countered) {
+            return Ok(Some(false)); // answered while its cast triggers waited
         }
         let (imp, aff) = spell_imp(g, p, c, &ctx);
         let d = g.db.get(c);
@@ -1030,30 +1056,17 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
             crate::glog!(g, "    Jin-Gitaxias counters {}", g.db.get(c).name);
             // where it goes (its owner's graveyard, exile after flashback, the command zone): below, as for any
             // countered spell. Moving it here too put a second copy in the graveyard.
-            return Ok(Some((false, None, ctx.clone())));
+            return Ok(Some(false));
         }
         g.last_counter = None;
-        let id = g.stack_pushes + 1;
-        let item = StackItem {
-            id,
-            controller: p,
-            card: Some(c),
-            ctx: ctx.clone(),
-            zone,
-            imp,
-            aff: aff.clone(),
-            generic: true,
-            kind: StackKind::Spell,
-            name: g.db.get(c).name.to_string(),
-            passed: vec![],
-            countered: false,
-            countered_by: None,
-        };
+        let Some(item) = g.stack.iter_mut().find(|x| x.id == id) else { return Ok(Some(true)) };
+        (item.imp, item.aff) = (imp, aff.clone());
+        let item = item.clone();
         // a permanent that counters a spell as it is cast (Vexing Bauble, Chalice of the Void, Void Mirror): the cast
         // and its triggers happened; the spell goes to its owner's graveyard like any countered spell
         if crate::engine::hooks::cast_countered(g, p, c, &ctx) && counterable(g, &item) {
             crate::glog!(g, "    {} is countered as it is cast", g.db.get(c).name);
-            return Ok(Some((false, None, ctx.clone())));
+            return Ok(Some(false));
         }
         let human_near = g.humans.any()
             && (g.players.iter().any(|q| q.id != p && crate::human::is_human(g, q.id))
@@ -1065,28 +1078,28 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         // (a spell that can't be countered keeps the window open: Mindbreak Trap still exiles it)
         let open = crate::engine::stack::trap_exilable(g, &item);
         if !(imp > 0.0 || !aff.is_empty() || human_near || judged) || !open {
-            return Ok(Some((true, None, ctx.clone()))); // nobody would answer it
+            return Ok(Some(true)); // nobody would answer it
         }
-        let sent = (item.ctx.target, item.ctx.face);
-        let done = stack_window_item(g, p, item)?;
-        let (ok, by) = (!done.countered, done.countered_by);
-        if done.controller != p || (done.ctx.target, done.ctx.face) != sent {
-            fin = Some(done);
-        }
-        Ok(Some((ok, by, ctx.clone())))
+        let done = window_pushed(g, p, id, false)?;
+        let ok = !done.countered;
+        left = Some(done);
+        Ok(Some(ok))
     })();
+    if let Some(i) = g.stack.iter().position(|x| x.id == id) {
+        left = Some(g.stack.remove(i)); // no window of its own: it resolves (or was countered) as it is
+    }
     let ctx_now = g.cur_cast.take().map(|x| x.1);
     g.cur_cast = prev;
-    let Some((ok, by, _)) = r? else { return Ok(false) };
+    let Some(ok) = r? else { return Ok(false) };
     let mut ctx = ctx_now.unwrap_or(ctx);
     // a response changed the spell: Misdirection re-aimed it, Commandeer / Sudden Substitution gave it a new controller
     // (it resolves under them, new targets chosen; the card still goes to its owner's zones: `ctx.owner`)
     let mut rp = p; // who resolves it
-    if let Some(f) = fin {
-        ctx.target = f.ctx.target;
-        ctx.face = f.ctx.face;
-        ctx.owner = f.ctx.owner;
+    let mut by = None;
+    if let Some(f) = left {
+        carry_targets(&mut ctx, &sent, &f.ctx);
         rp = f.controller;
+        by = f.countered_by;
     }
     if !ok {
         crate::t6stats::flow_countered(g, p, c); // --- ai-flow

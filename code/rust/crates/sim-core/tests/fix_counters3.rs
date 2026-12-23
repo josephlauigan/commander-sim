@@ -1,9 +1,9 @@
 //! Tests for the third counterspell repair (adv_fix_counters2.rs): further cards of each class of defect.
 mod play_common;
 use play_common::*;
-use serde_json::Value;
+use serde_json::{Value, json};
 use sim_core::engine::stack;
-use sim_core::human::human;
+use sim_core::human::{human, modes};
 use sim_core::ids::CardId;
 use sim_core::state::Ctx;
 
@@ -83,4 +83,21 @@ fn a_cards_cast_trigger_resolves_over_the_counterspell_that_caused_it() {
         assert!(!triggers.is_empty(), "{watcher}: {stacks:?}");
         assert!(triggers.iter().all(|s| s.iter().any(|x| x["name"] == "Counterspell")), "{watcher}: {triggers:?}");
     }
+}
+
+// ================================================================== a changed spell carries its new targets
+#[test]
+fn a_swatted_tap_spell_taps_the_new_creature() {
+    let mut g = game();
+    g.active = Some(P1);
+    let mine = perm(&mut g, P0, "Sun Titan");
+    let theirs = perm(&mut g, P1, "Grave Titan");
+    hand(&mut g, P0, &["Deflecting Swat"]);
+    pool(&mut g, P0, &[('R', 3)]);
+    let c = hand(&mut g, P1, &["Amazing Acrobatics"])[0];
+    pool(&mut g, P1, &[('U', 3)]);
+    seat(&mut g, P1, passes(vec![by_text("Sun Titan"), cancel()]));
+    let h = seat(&mut g, P0, passes(vec![act(json!({"do": "cast", "card": 0})), by_text("Grave Titan")]));
+    modes::play(&mut g, P1, c).unwrap();
+    assert!(g.perm(theirs).tapped && !g.perm(mine).tapped, "{:?}", h.asked());
 }

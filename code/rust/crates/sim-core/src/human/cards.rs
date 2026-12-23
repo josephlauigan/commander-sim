@@ -2169,7 +2169,10 @@ pub fn copy_in_response(g: &mut Game, p: PlayerId, c: CardId, spell: Option<Card
     }
     let mut ctx = ctx;
     if let (Some(n), Some(_)) = (new, ctx.as_ref()) {
-        // the live context of the spell on the stack changes with it
+        // the spell on the stack changes (every field that records the old target), and the live context with it
+        if let Some(id) = g.stack.iter().rev().find(|x| x.card == Some(spell) && !x.countered).map(|x| x.id) {
+            super::redirect::retarget(g, id, super::redirect::New::Target(n));
+        }
         if let Some((_, live, _)) = g.cur_cast.as_mut() {
             live.target = None;
             live.face = None;

@@ -373,8 +373,8 @@ fn run(g: &mut Game, p: PlayerId, c: CardId, way: Way) -> Res<Why> {
         Way::Tap => {
             let Some(taps) = pick_taps(g, p, c)? else { return cancelled() };
             let ctx = Ctx { target: taps.first().copied(), perms: taps.clone(), ..Ctx::default() };
-            spell(g, p, c, cost, ctx, move |g, p, _| {
-                tap(g, p, c, &taps);
+            spell(g, p, c, cost, ctx, move |g, p, done| {
+                tap(g, p, c, &done.perms); // (its targets as it resolves, changed ones included)
                 Ok(())
             })
         }

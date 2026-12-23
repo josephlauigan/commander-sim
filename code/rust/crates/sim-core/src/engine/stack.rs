@@ -2133,6 +2133,20 @@ pub fn counter_window_by(
     Ok((!out.countered, out.countered_by))
 }
 
+/// What a response changed of a spell while it waited: every field that names a target, and the card's owner (Commandeer),
+/// taken from `now` (the item as it left the stack) into `ctx` where it differs from `sent` (the item as it went on). The
+/// spell resolves with these.
+pub fn carry_targets(ctx: &mut Ctx, sent: &Ctx, now: &Ctx) {
+    macro_rules! carry {
+        ($($f:ident),*) => {$(
+            if now.$f != sent.$f {
+                ctx.$f = now.$f.clone();
+            }
+        )*};
+    }
+    carry!(target, face, perms, faces, cards, rean_target, rean_src, counter, also, owner);
+}
+
 /// stack_window, also returning the card that countered the item
 pub fn stack_window_keep(g: &mut Game, p: PlayerId, new: StackItem) -> Res<(bool, Option<CardId>)> {
     let it = stack_window_item(g, p, new)?;
@@ -3538,13 +3552,21 @@ fn resolve_counter_with(
     Ok(())
 }
 
-/// is the spell still a legal target for q's counterspell ctr (Disrupting Shoal: its mana value is the X chosen)
+/// Is what q's counterspell ctr targets still a legal target for it? The one recheck as it resolves (CR 608.2b): the
+/// `ctr` tag's restriction (Disrupting Shoal: a mana value of the X chosen), and for a card without the tag its own
+/// restriction or none (never "illegal": Venser returns any spell)
 fn target_still_legal(g: &Game, q: PlayerId, ctr: CardId, own_x: Option<i32>, t: &StackItem) -> bool {
     let Some(c) = t.card else { return false };
-    match own_x {
-        Some(x) => spell_mv(g, c, t.ctx.x) == x.max(0) as u32,
-        None => counter_restriction(g, q, ctr, c, Some(t)),
+    if let Some(x) = own_x {
+        return spell_mv(g, c, t.ctx.x) == x.max(0) as u32;
     }
+    let d = g.db.get(ctr);
+    if d.tags.str(Tag::Ctr).is_some() {
+        return counter_restriction(g, q, ctr, c, Some(t));
+    }
+    // Not of This World: a spell or ability that targets a permanent q controls
+    &*d.name != crate::human::protect::NOTW
+        || t.ctx.target.iter().chain(t.ctx.perms.iter()).any(|&m| g.perm(m).on_bf && g.perm(m).owner == q)
 }
 
 /// what q's counterspell does besides countering p's spell (stack item t)

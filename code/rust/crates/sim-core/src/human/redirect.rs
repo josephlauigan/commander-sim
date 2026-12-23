@@ -19,7 +19,7 @@ pub const MISDIRECTION: &str = "Misdirection";
 
 /// a new target for a spell on the stack
 #[derive(Clone, Copy)]
-enum New {
+pub(super) enum New {
     Target(Target),
     Item(u32),
     /// a creature card in that player's graveyard (Reanimate, Raise Dead)
@@ -103,7 +103,7 @@ fn new_grave_targets(g: &Game, q: PlayerId, it: &StackItem, card: CardId) -> Vec
 
 /// the other targets the spell's controller could have given it, described for q. `misdirection`: the Misdirection being
 /// cast, which a counterspell may be turned on
-fn new_targets(g: &Game, q: PlayerId, id: u32, misdirection: Option<CardId>) -> Vec<(String, New)> {
+pub(super) fn new_targets(g: &Game, q: PlayerId, id: u32, misdirection: Option<CardId>) -> Vec<(String, New)> {
     let Some(it) = item(g, id) else { return vec![] };
     let (caster, Some(card)) = (it.controller, it.card) else { return vec![] };
     if let Some(old) = it.ctx.counter {
@@ -148,7 +148,7 @@ fn new_targets(g: &Game, q: PlayerId, id: u32, misdirection: Option<CardId>) -> 
         .collect()
 }
 
-fn retarget(g: &mut Game, id: u32, new: New) {
+pub(super) fn retarget(g: &mut Game, id: u32, new: New) {
     let Some(it) = g.stack.iter_mut().find(|x| x.id == id) else { return };
     let c = &mut it.ctx;
     match new {
@@ -272,8 +272,9 @@ pub fn misdirection(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<String>>
     // the new target, chosen as Misdirection resolves (the spell has one target, so it must change if it can)
     let news = new_targets(g, q, id, Some(c));
     if news.is_empty() {
-        // it was a legal target all the same: the person is told why nothing moved
-        return Ok(Some(format!("{MISDIRECTION} resolved: {spell} has no other legal target, so it keeps its own.")));
+        // (a legal cast that resolved all the same: not a refusal)
+        crate::glog!(g, "    {spell} has no other legal target, so it keeps its own");
+        return Ok(None);
     }
     let labels: Vec<String> = news.iter().map(|n| n.0.clone()).collect();
     let prompt = format!("{MISDIRECTION}: choose a new target for {spell}");

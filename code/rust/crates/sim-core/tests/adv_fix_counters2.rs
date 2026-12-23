@@ -62,7 +62,6 @@ fn spells_before(g: &mut Game, p: PlayerId, n: usize) {
 
 // ================================================================== resolution: the recheck of the target
 #[test]
-#[ignore = "adv: Not of This World fails its own target recheck, open"]
 fn a_persons_not_of_this_world_still_counters() {
     let mut g = game();
     let mine = perm(&mut g, P0, "Grave Titan");
@@ -76,7 +75,6 @@ fn a_persons_not_of_this_world_still_counters() {
 }
 
 #[test]
-#[ignore = "adv: Venser cast as a counter fails the target recheck, open"]
 fn an_ai_venser_cast_in_response_returns_the_spell() {
     let mut g = game();
     g.active = Some(P1);
@@ -242,7 +240,6 @@ fn a_token_copy_of_a_snake_counters() {
 
 // ================================================================== redirects through the real cast
 #[test]
-#[ignore = "adv: cast_card drops a changed graveyard target, open"]
 fn a_misdirected_reanimation_returns_the_new_creature() {
     let mut g = game();
     g.active = Some(P1);
@@ -260,7 +257,6 @@ fn a_misdirected_reanimation_returns_the_new_creature() {
 }
 
 #[test]
-#[ignore = "adv: Amazing Acrobatics taps its old target, open"]
 fn a_misdirected_acrobatics_taps_the_new_creature() {
     let mut g = game();
     g.active = Some(P1);
@@ -279,7 +275,6 @@ fn a_misdirected_acrobatics_taps_the_new_creature() {
 }
 
 #[test]
-#[ignore = "adv: a resolved Misdirection is told as invalid, open"]
 fn a_misdirection_that_resolves_is_not_reported_as_invalid() {
     let mut g = game();
     let target = perm(&mut g, P0, "Sun Titan");

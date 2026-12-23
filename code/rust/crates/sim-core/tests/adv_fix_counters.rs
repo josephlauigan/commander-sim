@@ -837,7 +837,9 @@ fn misdirection_cannot_retarget_counter_to_itself_when_rebuff_restriction_fails(
     let (swords, _) = push(&mut g, P1, "Swords to Plowshares", Ctx { target: Some(mine), ..Ctx::default() });
     let (rebuff, _) = push(&mut g, P0, "Rebuff the Wicked", Ctx { counter: Some(swords), ..Ctx::default() });
     seat(&mut g, P0, vec![by_text("Rebuff")]);
-    assert!(redirect::misdirection(&mut g, P0, c).unwrap().is_some());
+    // (it was cast and resolved with nowhere to go: not a refusal)
+    assert!(redirect::misdirection(&mut g, P0, c).unwrap().is_none());
+    assert!(g.player(P0).hand.is_empty());
     assert_eq!(g.stack.iter().find(|s| s.id == rebuff).unwrap().ctx.counter, Some(swords));
 }
 

@@ -78,13 +78,14 @@ pub fn deflecting_swat(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Strin
     }
     let Some(k) = pick_item(g, q, SWAT, &items)? else { return Ok(Some("Cancelled.".into())) };
     let (id, spell, old) = items[k];
-    let caster = g.stack.iter().find(|x| x.id == id).map(|x| x.controller).unwrap_or(q);
-    // the new target: one the spell could have targeted (as its caster cast it), other than the old one
-    let news: Vec<PermId> = legal::spell_targets(g, caster, spell)
-        .unwrap_or_default()
+    // the new target: one the spell could have targeted (as its caster cast it, a mode of a modal card included), other
+    // than the old one
+    let news: Vec<PermId> = super::redirect::new_targets(g, q, id, None)
         .into_iter()
-        .filter_map(|t| if let Target::Perm(m) = t { Some(m) } else { None })
-        .filter(|&m| m != old && g.perm(m).on_bf)
+        .filter_map(|(_, n)| match n {
+            super::redirect::New::Target(Target::Perm(m)) if m != old => Some(m),
+            _ => None,
+        })
         .collect();
     if news.is_empty() {
         return Ok(Some(format!("{} has no other legal target.", cname(g, spell))));
@@ -111,8 +112,9 @@ pub fn deflecting_swat(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Strin
     crate::glog!(g, "  {} casts {SWAT} at {}", g.player(q).name, cname(g, spell));
     let resolved = stack::counter_window(g, q, c, 4.0, vec![])?;
     g.player_mut(q).gy.push(c);
-    if resolved && let Some(it) = g.stack.iter_mut().find(|x| x.id == id && !x.countered) {
-        it.ctx.target = Some(new);
+    if resolved && g.stack.iter().any(|x| x.id == id && !x.countered) {
+        // (the old target wherever the spell records it)
+        super::redirect::retarget(g, id, super::redirect::New::Target(Target::Perm(new)));
         crate::glog!(g, "    {} now targets {}", cname(g, spell), g.perm(new).name);
     }
     Ok(None)
