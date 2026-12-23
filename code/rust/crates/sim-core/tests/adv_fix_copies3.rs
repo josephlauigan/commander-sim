@@ -8,7 +8,7 @@ use sim_core::ai::act::perform;
 use sim_core::control::{Answer, Humans, Request};
 use sim_core::engine::life::check_state;
 use sim_core::engine::values::{epow, etgh};
-use sim_core::engine::zones::{self, Enter, Tokens};
+use sim_core::engine::zones::{self, Enter};
 use sim_core::engine::{cast, removal, stack, turn, ward};
 use sim_core::hooks::Opt;
 use sim_core::human::script::ScriptHuman;
@@ -997,4 +997,65 @@ fn a_spell_cast_inside_another_leaves_the_outer_ones_object() {
     .unwrap();
     assert_eq!(paid, [true, true]);
     assert_eq!(ward_questions(&h), 2, "{:?}", h.asked());
+}
+
+/// seat 1, a person with Swords to Plowshares and {W}, exiles the permanent named `victim` in response to the
+/// first item whose stop names `what`
+fn responder(g: &mut Game, what: &'static str, victim: &'static str) -> Arc<ScriptHuman> {
+    g.player_mut(P1).mana.add(sim_core::engine::pool::Kind::W, 1);
+    hand(g, P1, &["Swords to Plowshares"]);
+    let done = std::sync::atomic::AtomicBool::new(false);
+    let h = Arc::new(ScriptHuman::from_fn(move |r: &Request| {
+        use std::sync::atomic::Ordering::SeqCst;
+        if r.kind == "priority" {
+            if r.prompt.contains(what) && !done.swap(true, SeqCst) {
+                return Answer::Action(serde_json::json!({"do": "cast", "card": 0}));
+            }
+            return Answer::Action(serde_json::json!({"do": "pass"}));
+        }
+        match r.choices.iter().position(|c| c.contains(victim)) {
+            Some(i) => Answer::Pick(i),
+            None if r.choices.is_empty() => Answer::Yes,
+            None => Answer::Pick(0),
+        }
+    }));
+    g.humans.add(P1, h.clone());
+    h
+}
+
+/// Mishra's Self-Replicator: "you may pay {1}. If you do, create a token that's a copy of this creature": exiled in
+/// response, it is copied as it last was
+#[test]
+#[ignore = "adv: the Self-Replicator's copy needs the Replicator, open"]
+fn a_self_replicator_that_left_is_still_copied() {
+    let mut g = game();
+    let m = perm(&mut g, P0, "Mishra's Self-Replicator");
+    lands(&mut g, P0, "Swamp", 5, false);
+    let h = responder(&mut g, "Self-Replicator", "Self-Replicator");
+    cast_hand(&mut g, P0, "Sol Ring");
+    assert!(!g.perm(m).on_bf, "exiled in response: {:?}", h.asked());
+    assert_eq!(named(&g, P0, "Mishra's Self-Replicator").len(), 1, "the token");
+}
+
+/// the same Replicator left alone makes its token
+#[test]
+fn a_self_replicator_makes_its_copy() {
+    let mut g = game();
+    perm(&mut g, P0, "Mishra's Self-Replicator");
+    lands(&mut g, P0, "Swamp", 5, false);
+    cast_hand(&mut g, P0, "Sol Ring");
+    assert_eq!(named(&g, P0, "Mishra's Self-Replicator").len(), 2);
+}
+
+/// Goblin Engineer exiled in response to its trigger: one search, not none and not two
+#[test]
+fn a_goblin_engineer_that_left_searches_once() {
+    let mut g = game();
+    let c = hand(&mut g, P0, &["Goblin Engineer"])[0];
+    let h = responder(&mut g, "trigger: Goblin Engineer", "Goblin Engineer");
+    let n = g.player(P0).gy.len();
+    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(find_card(&g, P0, c).is_none(), "{:?}", h.asked());
+    assert_eq!(g.player(P0).gy.len(), n + 1, "{:?}", h.asked());
 }
