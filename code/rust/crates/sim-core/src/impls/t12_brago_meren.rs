@@ -903,6 +903,9 @@ fn journey_dies(g: &mut Game, p: PlayerId, a: PermId, host: PermId) -> Res {
     if !g.perm(host).token {
         g.perm_mut(host).data.set(DataKey::Ghostform, Val::Player(p));
     }
+    if !g.perm(a).can_transform() {
+        return Ok(()); // the creature comes back; a copy has no other face, so its card stays in the graveyard
+    }
     let o = g.perm(a).orig;
     let Some(i) = g.player(o).gy.iter().position(|&x| x == jc) else { return Ok(()) };
     g.player_mut(o).gy.remove(i);

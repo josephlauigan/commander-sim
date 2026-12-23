@@ -529,14 +529,18 @@ fn landing(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) ->
     if g.perm(src).owner == p
         && atk.len() >= 3
         && controls(g, p, src)
+        && g.perm(src).can_transform() // a copy has no other face: the trigger does nothing
         && trigger_window(g, p, Some(src), "transform", None)?
     {
         if !controls(g, p, src) {
             return Ok(vec![]);
         }
+        let (token, orig) = (g.perm(src).token, g.perm(src).orig);
         leave(g, src)?;
         let adanto = g.db.id(ADANTO).expect("Adanto, the First Fort: an engine-made card (cards.rs)");
-        g.add_land(p, adanto, false);
+        let l = g.add_land(p, adanto, false);
+        g.lands_in.retain(|e| e.1 != l); // it transforms: nothing entered
+        (g.perm_mut(l).token, g.perm_mut(l).orig) = (token, orig);
         crate::glog!(g, "    Legion's Landing transforms into Adanto");
     }
     Ok(vec![])

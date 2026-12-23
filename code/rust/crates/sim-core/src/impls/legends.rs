@@ -586,7 +586,7 @@ pub(crate) fn sundering_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> 
         }
         let cd = g.perm(src).cd;
         apply_removal(g, Some(p), t, "exile", cd)?;
-        if on(g, p, src) {
+        if on(g, p, src) && g.perm(src).can_transform() {
             let x = g.perm_mut(src);
             x.data.set(DataKey::Hydaelyn, Val::Bool(true));
             x.pow = 4;

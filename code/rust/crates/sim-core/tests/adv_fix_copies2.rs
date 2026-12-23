@@ -320,7 +320,6 @@ fn adantos(g: &Game, p: PlayerId) -> usize {
 }
 
 #[test]
-#[ignore = "adv: a copy of Legion's Landing becomes a real Adanto and its card is lost, open"]
 fn a_copy_of_legions_landing_does_not_transform() {
     let mut g = game();
     perm(&mut g, P1, LANDING);
@@ -336,7 +335,6 @@ fn a_copy_of_legions_landing_does_not_transform() {
 const KEEPER: &str = "Bloodline Keeper // Lord of Lineage";
 
 #[test]
-#[ignore = "adv: a Clone of Bloodline Keeper transforms, open"]
 fn a_clone_of_bloodline_keeper_does_not_transform() {
     let mut g = game();
     perm(&mut g, P1, KEEPER);
@@ -356,7 +354,6 @@ fn a_clone_of_bloodline_keeper_does_not_transform() {
 const VENAT: &str = "Venat, Heart of Hydaelyn // Hydaelyn, the Mothercrystal";
 
 #[test]
-#[ignore = "adv: a Clone of Venat transforms, open"]
 fn a_clone_of_venat_exiles_but_does_not_transform() {
     let mut g = game();
     perm(&mut g, P1, VENAT);
@@ -375,7 +372,6 @@ fn a_clone_of_venat_exiles_but_does_not_transform() {
 const KEFKA: &str = "Kefka, Court Mage // Kefka, Ruler of Ruin";
 
 #[test]
-#[ignore = "adv: a Clone of Kefka transforms, open"]
 fn a_clone_of_kefka_makes_them_sacrifice_but_does_not_transform() {
     let mut g = game();
     perm(&mut g, P1, KEFKA);
@@ -389,7 +385,6 @@ fn a_clone_of_kefka_makes_them_sacrifice_but_does_not_transform() {
 }
 
 #[test]
-#[ignore = "adv: a Clone of Docent of Perfection transforms, open"]
 fn a_clone_of_docent_of_perfection_does_not_transform() {
     let docent = "Docent of Perfection // Final Iteration";
     let mut g = game();

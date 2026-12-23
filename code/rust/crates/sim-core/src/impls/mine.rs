@@ -982,7 +982,9 @@ pub(crate) fn kefka_ruin_do(g: &mut Game, src: PermId, p: PlayerId) -> Res<bool>
                 sac_last_land(g, q);
             }
         }
-        let kefka = g.perm(src).cd.is_some_and(|c| &*g.db.get(c).name == "Kefka, Court Mage // Kefka, Ruler of Ruin");
+        // (a copy of Kefka has no other face, like Marvin)
+        let kefka = g.perm(src).can_transform()
+            && g.perm(src).cd.is_some_and(|c| &*g.db.get(c).name == "Kefka, Court Mage // Kefka, Ruler of Ruin");
         if kefka {
             let t = g.player(p).turns;
             g.player_mut(p).milestone.entry("kefka").or_insert(t);
@@ -994,7 +996,7 @@ pub(crate) fn kefka_ruin_do(g: &mut Game, src: PermId, p: PlayerId) -> Res<bool>
             g,
             "  {} activates {} ({{8}}): each opponent sacrifices a permanent{}",
             g.player(p).name,
-            if kefka { "Kefka" } else { "Kefka's ability (Marvin: nothing transforms)" },
+            if kefka { "Kefka" } else { "Kefka's ability (nothing transforms)" },
             if kefka { "; Kefka transforms" } else { "" }
         );
         Ok(())
@@ -4014,7 +4016,7 @@ fn docent_in(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 /// can't write here, so a read also counts three Wizards now, and the state check (docent_latch) keeps it.
 fn is_final(g: &Game, src: PermId) -> bool {
     let x = g.perm(src);
-    x.data.truthy(DataKey::Final) || (x.on_bf && wizards(g, x.owner) >= 3)
+    x.can_transform() && (x.data.truthy(DataKey::Final) || (x.on_bf && wizards(g, x.owner) >= 3))
 }
 
 /// the state check that keeps Final Iteration transformed once it has had three Wizards

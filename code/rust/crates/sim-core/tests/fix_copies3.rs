@@ -103,3 +103,43 @@ fn sakashima_as_zilortha_keeps_the_unblocked_ability() {
     let b = perm(&mut g, P1, "Llanowar Elves");
     assert!(sim_core::impls::card_models3::zilortha_unblocked(&g, P0, m, b, false));
 }
+
+// ================================================================== a copy has no other face to transform to
+#[test]
+fn a_clone_of_infestation_expert_keeps_its_front_face_at_night() {
+    let mut g = game();
+    let expert = perm(&mut g, P1, "Infestation Expert");
+    person(&mut g, "Infestation");
+    let c = cast_hand(&mut g, P0, "Clone");
+    let m = the(&g, P0, c);
+    assert_eq!(face(&g, m), "Infestation Expert");
+    g.day_night = 1;
+    for p in &mut g.players {
+        p.spells_this_turn = 0;
+    }
+    sim_core::impls::titania::day_night_tick(&mut g, P0).unwrap();
+    sim_core::impls::titania::day_night_tick(&mut g, P1).unwrap();
+    assert_eq!(g.day_night, 2, "it is night");
+    assert_eq!((g.perm(expert).pow, g.perm(expert).tgh), (4, 5), "the card transforms");
+    assert_eq!((g.perm(m).pow, g.perm(m).tgh), (3, 4), "the copy does not");
+}
+
+#[test]
+fn a_copy_of_journey_to_eternity_does_not_take_the_card_from_the_graveyard() {
+    let journey = "Journey to Eternity // Atzal, Cave of Eternity";
+    let mut g = game();
+    let elves = perm(&mut g, P0, "Llanowar Elves");
+    perm(&mut g, P1, "Grave Titan");
+    perm(&mut g, P1, journey);
+    let other = g.db.id(journey).unwrap();
+    g.player_mut(P0).gy.push(other);
+    person(&mut g, "Journey");
+    let c = cast_hand(&mut g, P0, "Copy Enchantment");
+    let m = the(&g, P0, c);
+    assert_eq!(face(&g, m), journey);
+    zones::die(&mut g, elves, "destroy").unwrap();
+    sim_core::engine::life::check_state(&mut g).unwrap();
+    assert!(g.player(P0).gy.contains(&other), "the Journey card stays in the graveyard: it was not the copy");
+    assert!(g.player(P0).gy.contains(&c), "Copy Enchantment goes to the graveyard");
+    assert!(!all_perms(&g, P0).iter().any(|&l| face(&g, l) == journey), "no Atzal");
+}

@@ -536,6 +536,9 @@ fn night(g: &Game) -> bool {
 
 /// the Expert's face now: Infestation Expert 3/4 by day, Infested Werewolf 4/5 by night
 fn set_face(g: &mut Game, m: PermId) {
+    if !g.perm(m).can_transform() {
+        return; // a copy has no nightbound face (CR 702.145b)
+    }
     let (pw, th) = if night(g) { (4, 5) } else { (3, 4) };
     let x = g.perm_mut(m);
     x.pow = pw;
@@ -579,8 +582,8 @@ pub fn day_night_tick(g: &mut Game, p: PlayerId) -> Res {
 
 /// Infestation Expert / Infested Werewolf: whenever it enters or attacks, a 1/1 green Insect (two at night). As a
 /// daybound permanent enters and it is neither day nor night, it becomes day.
-fn insects(g: &mut Game, p: PlayerId) -> Res {
-    let n = if night(g) { 2 } else { 1 };
+fn insects(g: &mut Game, p: PlayerId, src: PermId) -> Res {
+    let n = if night(g) && g.perm(src).can_transform() { 2 } else { 1 };
     let spec = Tokens {
         color: Some(crate::cards::Colors::from_letters("G")),
         types: vec!["insect"],
@@ -601,7 +604,7 @@ fn expert_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     }
     set_face(g, m);
     if trigger_window(g, p, Some(src), "create a 1/1 Insect", Some(2.0))? {
-        insects(g, p)?;
+        insects(g, p, src)?;
     }
     Ok(())
 }
@@ -611,7 +614,7 @@ fn expert_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Player
         && g.perm(src).owner == p
         && trigger_window(g, p, Some(src), "create a 1/1 Insect", Some(2.0))?
     {
-        insects(g, p)?;
+        insects(g, p, src)?;
     }
     Ok(vec![])
 }

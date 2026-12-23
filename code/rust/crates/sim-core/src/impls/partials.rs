@@ -1612,7 +1612,11 @@ fn keeper(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Op
     if !g.perm(src).tapped && !g.perm(src).sick {
         o.push(opt_ability(2.0, "Bloodline Keeper token".into(), src, keeper_tok, 0));
     }
-    if !g.perm(src).data.truthy(DataKey::Lord) && count_type(g, p, "vampire") >= 5 && can_pay(g, p, 0, "B", false) {
+    if g.perm(src).can_transform()
+        && !g.perm(src).data.truthy(DataKey::Lord)
+        && count_type(g, p, "vampire") >= 5
+        && can_pay(g, p, 0, "B", false)
+    {
         o.push(opt_ability(4.0, "transform Bloodline Keeper".into(), src, keeper_flip, 0));
     }
     Ok(o)
@@ -1636,8 +1640,8 @@ fn keeper_flip(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         return Ok(false);
     }
     pay(g, p, 0, "B", false)?;
-    if !ability_window(g, p, Some(src), "transform", None, None)? || !on(g, p, src) {
-        return Ok(true);
+    if !ability_window(g, p, Some(src), "transform", None, None)? || !on(g, p, src) || !g.perm(src).can_transform() {
+        return Ok(true); // (a copy has no other face)
     }
     let x = g.perm_mut(src);
     x.data.set(DataKey::Lord, Val::Bool(true));
