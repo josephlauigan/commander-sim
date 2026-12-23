@@ -806,6 +806,7 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         crate::engine::gycast::pay_extra(g, p, w, &discards)?; // --- gycast: after the mana
         crate::engine::gycast::commit(w, &mut ctx);
     }
+    g.cleared = Some(c);
     cast_card(g, p, c, cast_zone, ctx)?; // from the graveyard: exiled after
     Ok(true)
 }
@@ -932,7 +933,11 @@ pub fn removal_options(g: &Game, p: PlayerId, s: &Situation) -> Vec<Opt> {
         }
         if t.has(Tag::Losemv) {
             // (Feed the Swarm: the life lost is the target's mana value)
-            tg.retain(|&m| !super::guards::kills_caster(g, p, c, |h| cast_removal(h, p, c, &[m], 0, None)));
+            tg.retain(|&m| {
+                let mv = g.perm(m).cd.map_or(0, |cd| g.db.get(cd).cmc as i32);
+                super::guards::out_of_reach(g, p, mv)
+                    || !super::guards::kills_caster(g, p, c, |h| cast_removal(h, p, c, &[m], 0, None))
+            });
         }
         let Some(best) = max_by(&tg, |m| super::values::pval_for(g, p, m)) else { continue };
         let mut v = super::values::pval_for(g, p, best);
@@ -1258,6 +1263,7 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
         crate::engine::gycast::pay_extra(g, p, w, &discards)?; // --- gycast: after the mana
         crate::engine::gycast::commit(w, &mut ctx);
     }
+    g.cleared = Some(c);
     cast_card(g, p, c, cz, ctx)?;
     g.player_mut(p).stat("removal_cast", 1);
     Ok(true)
@@ -1378,6 +1384,7 @@ pub fn cast_wipe(g: &mut Game, p: PlayerId, c: CardId, victim: Option<PlayerId>)
         crate::engine::gycast::pay_extra(g, p, w, &discards)?; // --- gycast: after the mana
         crate::engine::gycast::commit(w, &mut ctx);
     }
+    g.cleared = Some(c);
     cast_card(g, p, c, cz, ctx)?;
     g.player_mut(p).stat("wipes_cast", 1);
     Ok(true)

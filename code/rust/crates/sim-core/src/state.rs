@@ -1600,6 +1600,8 @@ pub struct Game {
     pub chump_policy: Option<bool>,
     /// a copy on which a cast is tried out for what it takes from its caster (`ai::guards::toll`): no cast is refused
     pub tolling: bool,
+    /// the card the AI's casting code has just tried out (`ai::guards::kills_caster`) and is now casting
+    pub cleared: Option<CardId>,
     /// Jeska's Will always adds mana (the Underworld Breach line, impls/breach_line.rs)
     pub jeska_mana: bool,
     /// the Breach line's dry run worked only without its setup casts (Laboratory Maniac, Birgi, Jeska's Will)
@@ -1858,6 +1860,7 @@ impl Game {
             in_search: false,
             chump_policy: None,
             tolling: false,
+            cleared: None,
             jeska_mana: false,
             line_no_setup: false,
             breach_dry: None,

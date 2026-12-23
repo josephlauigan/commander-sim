@@ -48,6 +48,7 @@ fn face(g: &mut Game, p: PlayerId, c: CardId, q: crate::ids::PlayerId, kick: u32
         return Ok(false);
     }
     pay_spell(g, p, c, gn, &pips, false)?;
+    g.cleared = Some(c);
     cast_card(g, p, c, "hand", ctx)?;
     Ok(true)
 }

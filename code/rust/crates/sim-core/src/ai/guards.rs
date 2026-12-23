@@ -96,7 +96,7 @@ pub struct Toll {
 /// What casting takes from p: `cast` runs on a copy in which the opponents hold nothing and the cards p cannot see are
 /// shuffled, through the engine's own code, so the target, the X, the modes, an extra cost, a doubler or a halver and
 /// whatever keeps a player at 0 life in the game are what happens there. The copy draws the game's random numbers (the
-/// game's own generator does not move). A copy that runs out of its budget shows nothing
+/// game's own generator does not move)
 pub fn toll(g: &Game, p: PlayerId, cast: impl FnOnce(&mut Game) -> Res<bool>) -> Toll {
     let mut after = crate::ai::search::copy_of(g);
     (after.tolling, after.in_search) = (true, true);
@@ -106,9 +106,12 @@ pub fn toll(g: &Game, p: PlayerId, cast: impl FnOnce(&mut Game) -> Res<bool>) ->
         after.player_mut(q).hand.clear();
     }
     let before = after.player(p).life;
-    if cast(&mut after).and_then(|_| crate::engine::life::check_state(&mut after)).is_err() {
-        return Toll { life: 0, dies: false };
-    }
+    // a playout's budget: a cast that sets off a long chain stops there, and what it took until then is read
+    after.work_cap = after.work + after.settings.search.playout_work;
+    after.board_cap = Some(after.settings.search.board_limit);
+    // (an error is a spent budget or a game that ended: the state is read either way)
+    let _ = cast(&mut after);
+    let _ = crate::engine::life::check_state(&mut after);
     let me = after.player(p);
     Toll { life: before - me.life, dies: !me.alive && after.winner != Some(p) }
 }
@@ -116,40 +119,69 @@ pub fn toll(g: &Game, p: PlayerId, cast: impl FnOnce(&mut Game) -> Res<bool>) ->
 /// at this life or less every cast is tried out: a permanent's trigger or a land's damage could be the death of p
 const LOW_LIFE: i32 = 6;
 
-/// cards whose card code takes life from their caster
-const HARM_IN_CODE: [&str; 3] = ["Grim Servant", "Phyrexian Delver", "Pact of the Serpent"];
-
-/// does the card's data take life from p, who casts it?
-fn data_harms(g: &Game, p: PlayerId, c: CardId) -> bool {
-    fn takes(g: &Game, p: PlayerId, e: &Effect) -> bool {
-        harm_of(g, p, e, 1) > 0 || e.modes.iter().flatten().any(|x| takes(g, p, x))
+/// the most c's own data can take from p, who casts it, before any doubler (None: it takes nothing): what decides
+/// whether a cast is worth trying out. An amount the board sets is the largest the board could give
+fn harm_bound(g: &Game, p: PlayerId, c: CardId) -> Option<i32> {
+    fn takes(g: &Game, p: PlayerId, e: &Effect) -> i32 {
+        e.modes.iter().flatten().fold(harm_of(g, p, e, i32::MAX), |n, x| n.saturating_add(takes(g, p, x)))
     }
     let d = g.db.get(c);
-    [Tag::Lose, Tag::Selfdmg, Tag::Losemv, Tag::Deluge, Tag::Seal, Tag::Fblife, Tag::Snuff, Tag::Rean]
-        .iter()
-        .any(|&t| d.tag(t))
-        || HARM_IN_CODE.contains(&&*d.name)
-        || d.abilities.iter().any(|a| match a {
-            Ability::Spell { effects } | Ability::Triggered { effects, .. } => effects.iter().any(|e| takes(g, p, e)),
-            _ => false,
-        })
+    let t = &d.tags;
+    let mv = |cd: &CardId| g.db.get(*cd).cmc as i32;
+    let mut most = [Tag::Lose, Tag::Selfdmg, Tag::Fblife].iter().filter_map(|&k| t.int(k)).sum::<i32>();
+    most += 2 * i32::from(t.has(Tag::Seal)) + 4 * i32::from(t.has(Tag::Snuff));
+    if t.has(Tag::Losemv) {
+        let cards = g.players.iter().flat_map(|q| q.perms.iter().filter_map(|&m| g.perm(m).cd));
+        most += cards.map(|cd| mv(&cd)).max().unwrap_or(0);
+    }
+    if t.has(Tag::Deluge) {
+        let all = g.players.iter().flat_map(|q| q.perms.iter().copied());
+        most += all.filter(|&m| g.is_creature(m)).map(|m| crate::engine::values::etgh(g, m)).max().unwrap_or(0);
+    }
+    match &*d.name {
+        "Grim Servant" => most += 3,
+        "Pact of the Serpent" => most = i32::MAX,
+        _ => {}
+    }
+    for a in d.abilities.iter() {
+        if let Ability::Spell { effects } | Ability::Triggered { effects, .. } = a {
+            most = effects.iter().fold(most, |n, e| n.saturating_add(takes(g, p, e)));
+        }
+    }
+    (most > 0).then_some(most)
 }
 
-/// would doing `a` kill p? A cast is asked as `kills_caster` asks it; any other play (a card's own way of casting, an
-/// ability paid in life) only when p is low
+/// is p too far from death for a spell that takes `n` from them to be worth trying out?
+pub fn out_of_reach(g: &Game, p: PlayerId, n: i32) -> bool {
+    let life = g.player(p).life;
+    life > LOW_LIFE && life > n.saturating_mul(2)
+}
+
+/// could what c itself takes from p be p's death? (twice the amount: an opponent's damage doubler)
+fn own_harm_reaches(g: &Game, p: PlayerId, c: CardId) -> bool {
+    harm_bound(g, p, c).is_some_and(|b| g.player(p).life <= b.saturating_mul(2))
+}
+
+/// would the play `a` kill p: what `main_options` leaves out. A spell that hurts by its own data is tried; a harmless
+/// spell is tried as it is cast (`kills_caster`, where a refusal moves on to the next option), so a low life total does
+/// not try every card in hand at every decision. Any other play (a card's own way of casting, an ability paid in life)
+/// is tried when p is low
 pub fn kills_player(g: &Game, p: PlayerId, a: &Action) -> bool {
-    let play = |h: &mut Game| crate::ai::act::perform(h, p, a);
-    match a {
+    let tries = match a {
         Action::Cast { card, .. } | Action::Removal { card, .. } | Action::Wipe { card, .. } => {
-            kills_caster(g, p, *card, play)
+            own_harm_reaches(g, p, *card)
         }
-        _ => !g.tolling && !is_human(g, p) && g.player(p).life <= LOW_LIFE && toll(g, p, play).dies,
-    }
+        _ => g.player(p).life <= LOW_LIFE,
+    };
+    !g.tolling && !is_human(g, p) && tries && toll(g, p, |h| crate::ai::act::perform(h, p, a)).dies
 }
 
 /// would casting c kill p? `cast` is the whole cast as it would be made. Asked wherever the AI casts
 pub fn kills_caster(g: &Game, p: PlayerId, c: CardId, cast: impl FnOnce(&mut Game) -> Res<bool>) -> bool {
-    !g.tolling && !is_human(g, p) && (g.player(p).life <= LOW_LIFE || data_harms(g, p, c)) && toll(g, p, cast).dies
+    !g.tolling
+        && !is_human(g, p)
+        && (g.player(p).life <= LOW_LIFE || own_harm_reaches(g, p, c))
+        && toll(g, p, cast).dies
 }
 
 /// what the life a spell costs its caster takes off its value: more, the less there is left

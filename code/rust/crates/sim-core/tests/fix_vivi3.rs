@@ -159,7 +159,7 @@ fn a_look_ahead_copy_is_not_inside_anything_the_game_is_inside() {
     }
     (g.resolving, g.dsl_depth, g.chatter_depth, g.blink_depth, g.sphinx_depth, g.bond_depth) = (2, 3, 4, 5, 6, 7);
     (g.cur_cast, g.cast_target, g.attach_to) = (Some((c, Ctx::default(), "hand")), Some(m), Some(m));
-    (g.pay_for, g.sac_reserved) = (Some(c), Some(m));
+    (g.pay_for, g.sac_reserved, g.cleared) = (Some(c), Some(m), Some(c));
     (g.skip_etb, g.last_cast_etb, g.aura_put, g.uro_escaping) = (true, true, true, true);
     (g.no_fang, g.spent_keep, g.in_rtf, g.noregen) = (true, true, true, true);
     g.entering_spent = 4;
@@ -182,6 +182,7 @@ fn a_look_ahead_copy_is_not_inside_anything_the_game_is_inside() {
             assert!(!p.visitor_busy && p.visitor_pending == 0 && !p.to_top);
         }
         assert_eq!(h.resolving, 0, "resolving");
+        assert_eq!(h.cleared, None, "cleared");
         assert_eq!(h.dsl_depth, 0, "dsl_depth");
         assert_eq!(h.chatter_depth, 0, "chatter_depth");
         assert_eq!(h.blink_depth, 0, "blink_depth");
