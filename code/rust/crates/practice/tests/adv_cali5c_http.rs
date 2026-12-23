@@ -1282,6 +1282,10 @@ fn guarded(
     })
 }
 
+/// the pause between one joiner's or poller's requests: every request is a new connection, and without it a run
+/// opens some 35,000 and can use up the machine's ports and connection table
+const PACE: Duration = Duration::from_millis(10);
+
 #[test]
 fn lobby_and_join_stress_with_a_watchdog_never_hangs() {
     use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::SeqCst};
@@ -1338,6 +1342,7 @@ fn lobby_and_join_stress_with_a_watchdog_never_hangs() {
                     joined.fetch_add(1, SeqCst);
                 }
                 i += 1;
+                std::thread::sleep(PACE);
             }
         }));
     }
@@ -1349,6 +1354,7 @@ fn lobby_and_join_stress_with_a_watchdog_never_hangs() {
                 for path in ["/api/state", "/api/saves", "/api/review"] {
                     let r = b.get(path);
                     assert!(r.status < 500, "{path}: {}", r.status);
+                    std::thread::sleep(PACE);
                 }
             }
         }));
