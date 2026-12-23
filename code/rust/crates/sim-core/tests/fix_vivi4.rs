@@ -1,10 +1,11 @@
 //! Repairs after the third review of the Vivi list's branch.
 
 use sim_core::ai::{guards, lethal, search};
-use sim_core::engine::{life, removal, stack, turn, zones};
+use sim_core::engine::{cast, life, removal, stack, turn, zones};
 use sim_core::human::legal;
 use sim_core::ids::{PermId, PlayerId};
-use sim_core::state::{Game, Step};
+use sim_core::impls::faces;
+use sim_core::state::{Ctx, Game, Step};
 use sim_core::tag::Tag;
 use sim_core::testkit::*;
 
@@ -322,4 +323,40 @@ fn a_copy_keeps_that_a_waiting_enter_trigger_came_from_a_cast() {
     let after = |g: &Game| (g.perm(bear).on_bf, g.player(Q).life, g.player(R).life);
     assert_ne!(after(&g), (true, 40, 40), "the 3 damage happens");
     assert_eq!(after(&copy), after(&g), "and it does in the copy");
+}
+
+// ================================================================== the open questions: faces countered or commandeered
+#[test]
+fn a_countered_or_commandeered_face_moves_its_card_to_its_owner() {
+    for (name, mode) in [
+        ("Invert // Invent", None),
+        ("Invert // Invent", Some("invent")),
+        ("Wear // Tear", None),
+        ("Wear // Tear", Some("tear")),
+        ("Spite // Malice", None),
+        ("Spite // Malice", Some("malice")),
+        ("Expansion // Explosion", None),
+        ("Expansion // Explosion", Some("explosion")),
+        ("Virtue of Courage // Embereth Blaze", Some("adventure")),
+        ("Brazen Borrower // Petty Theft", Some("adventure")),
+        ("Beanstalk Giant // Fertile Footsteps", Some("adventure")),
+    ] {
+        let mut g = seat3("cloud");
+        let real = card(&g, name);
+        let ctx = Ctx { mode, ..Ctx::default() };
+        let spell = faces::cast_as(&g, real, &ctx);
+        assert_ne!(spell, real, "{name} {mode:?} is a face on the stack");
+        cast::countered_to_zone(&mut g, Q, spell, "hand", &ctx, None).unwrap();
+        assert_eq!(g.player(Q).gy, [real], "{name} {mode:?} countered");
+
+        let mut g = seat3("cloud");
+        let ctx = Ctx { mode, owner: Some(Q), ..Ctx::default() };
+        cast::resolve(&mut g, P, spell, &ctx, "hand").unwrap();
+        let q = g.player(Q);
+        assert!(q.gy.contains(&real) || q.exile.contains(&real), "{name} {mode:?} commandeered");
+        let p = g.player(P);
+        for c in [real, spell] {
+            assert!(!p.gy.contains(&c) && !p.exile.contains(&c) && !p.hand.contains(&c), "{name} {mode:?}");
+        }
+    }
 }
