@@ -1056,7 +1056,7 @@ pub(crate) fn torque_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res
                 t = x;
             }
         }
-        if live(g, t) {
+        if live(g, t) && crate::engine::ward::pay_ward(g, p, t)? && live(g, t) {
             let st = g.turn_stamp();
             g.perm_mut(t).data.set(DataKey::Artifact, Val::Stamp(st));
         }

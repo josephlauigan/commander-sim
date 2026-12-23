@@ -1794,8 +1794,8 @@ fn mirror_become(g: &mut Game, src: PermId, p: PlayerId, t: PermId) -> Res<bool>
     if !ability_window(g, p, Some(src), &format!("becomes a copy of {}", name_of(g, t)), None, Some(t))? {
         return Ok(true);
     }
-    if !controls(g, p, src) || !on_bf(g, t) {
-        return Ok(true); // the target left: the ability fizzles
+    if !controls(g, p, src) || !on_bf(g, t) || !crate::engine::ward::pay_ward(g, p, t)? || !on_bf(g, t) {
+        return Ok(true); // the target left (the ability fizzles), or its ward counters the ability
     }
     crate::glog!(g, "  {} Mirage Mirror becomes a copy of {}", pname(g, p), name_of(g, t));
     temp_copy_of(g, src, t);

@@ -246,6 +246,12 @@ fn bite_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
         }
     }
     let Some(s) = src.filter(|&s| live(g, s) && owner(g, s) == p) else { return Ok("gy") };
+    // ward first: a countered spell does nothing, and damage that will not kill targets all the same
+    if let Some(t) = tgt.filter(|&t| live(g, t) && owner(g, t) != p)
+        && !crate::engine::ward::pay_ward(g, p, t)?
+    {
+        return Ok("gy");
+    }
     // the spell's effect on the creature
     match name.as_str() {
         "Diplomatic Relations" => {

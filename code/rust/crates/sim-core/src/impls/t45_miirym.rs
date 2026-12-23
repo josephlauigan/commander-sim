@@ -145,7 +145,12 @@ fn astral_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         t
     };
     let what = format!("two Dragon copies of {}", shown(g, t));
-    if !trigger_window(g, p, Some(src), &what, Some(4.0))? || !live(g, t) || g.is_creature(t) {
+    if !trigger_window(g, p, Some(src), &what, Some(4.0))?
+        || !live(g, t)
+        || g.is_creature(t)
+        || !crate::engine::ward::pay_ward(g, p, t)?
+        || !live(g, t)
+    {
         return Ok(());
     }
     let Some(c) = g.perm(t).cd else { return Ok(()) };

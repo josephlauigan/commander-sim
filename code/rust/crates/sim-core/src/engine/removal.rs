@@ -37,7 +37,8 @@ pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, sp
     let stag = |t: Tag| st.is_some_and(|s| s.tag(t));
     for q in g.opps(p) {
         // lands are listed apart: an Aura that may enchant one reaches them
-        let lands = g.player(q).lands.iter().filter(|&&l| aura_reaches_land(g, kind, l) && !g.player(q).perms.contains(&l));
+        let lands =
+            g.player(q).lands.iter().filter(|&&l| aura_reaches_land(g, kind, l) && !g.player(q).perms.contains(&l));
         for &m in g.player(q).perms.iter().chain(lands) {
             if untargetable(g, m) {
                 continue;

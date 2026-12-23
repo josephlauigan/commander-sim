@@ -444,7 +444,7 @@ fn ichor_slick(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let Some(t) = ctx.target.filter(|&t| g.perm(t).on_bf) else { return Ok("gy") };
     if etgh(g, t) <= 3 {
         apply_removal(g, Some(p), t, "shrink3", Some(c))?;
-    } else if !untargetable(g, t) {
+    } else if !untargetable(g, t) && crate::engine::ward::pay_ward(g, p, t)? && g.perm(t).on_bf {
         g.perm_mut(t).eot_pt.0 -= 3;
         g.perm_mut(t).eot_pt.1 -= 3;
         crate::glog!(g, "    {} gets -3/-3 until end of turn", g.perm(t).name);

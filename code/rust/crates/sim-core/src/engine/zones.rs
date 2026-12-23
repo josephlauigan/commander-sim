@@ -2339,9 +2339,9 @@ pub fn etb_static(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     // that Aura spell, so it targets nothing and goes on anything its Enchant line allows (CR 303.4f)
     let copied_aura = (g.perm(m).phys.is_some() || g.perm(m).token)
         && g.db.get(cd).has_subtype("aura")
-        && t
-            .str(Tag::Rem)
-            .is_some_and(|r| LOCK_KINDS.contains(&r) || (rem_is_static(r) && crate::impls::common::aura_spec(g, cd).is_none()));
+        && t.str(Tag::Rem).is_some_and(|r| {
+            LOCK_KINDS.contains(&r) || (rem_is_static(r) && crate::impls::common::aura_spec(g, cd).is_none())
+        });
     if copied_aura {
         return crate::impls::common::attach_copied_aura(g, p, m);
     }

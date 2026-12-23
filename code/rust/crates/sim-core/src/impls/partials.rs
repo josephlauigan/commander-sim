@@ -875,7 +875,10 @@ fn pia_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let label = format!("{} can't block", g.perm(b).name);
-    if !ability_window(g, p, Some(src), &label, None, Some(b))? {
+    if !ability_window(g, p, Some(src), &label, None, Some(b))?
+        || !crate::engine::ward::pay_ward(g, p, b)?
+        || !g.perm(b).on_bf
+    {
         return Ok(true);
     }
     eot_kw(g, b, "cant_block");

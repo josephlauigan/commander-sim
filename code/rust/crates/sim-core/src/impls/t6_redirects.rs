@@ -283,6 +283,9 @@ fn malfunction_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<
         .collect();
     blockers.sort_by_key(|&m| std::cmp::Reverse(etgh(g, m) * 4 + epow(g, m)));
     for m in blockers.into_iter().take(2) {
+        if !crate::engine::ward::pay_ward(g, p, m)? || !g.perm(m).on_bf {
+            continue;
+        }
         super::partials::eot_kw(g, m, "cant_block");
         crate::glog!(g, "    {} can't block this turn (Untimely Malfunction)", g.perm(m).name);
     }

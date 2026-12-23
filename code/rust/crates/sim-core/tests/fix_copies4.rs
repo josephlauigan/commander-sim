@@ -342,6 +342,111 @@ fn a_persons_dismissal_pays_ward() {
     assert!(!g.perm(t).phased, "no mana for ward {{2}}");
 }
 
+/// Bite Down that would not kill: no removal happens, the creature was targeted all the same (Cactarantula draws)
+#[test]
+fn a_bite_that_does_not_kill_still_targets() {
+    let mut g = game();
+    let t = perm(&mut g, P1, "Cactarantula");
+    let elf = perm(&mut g, P0, "Llanowar Elves");
+    let before = g.player(P1).hand.len();
+    let c = hand(&mut g, P0, &["Bite Down"])[0];
+    let ctx = Ctx { target: Some(t), host: Some(elf), ..Ctx::default() };
+    cast::cast_card(&mut g, P0, c, "hand", ctx).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(g.perm(t).on_bf);
+    assert_eq!(g.player(P1).hand.len(), before + 1);
+}
+
+#[test]
+fn a_shrink_that_does_not_kill_pays_ward() {
+    let mut g = game();
+    let t = perm(&mut g, P1, WARDED);
+    cast_at(&mut g, P0, "Ichor Slick", t);
+    assert_eq!((epow(&g, t), etgh(&g, t)), (4, 4), "no mana for ward {{2}}");
+}
+
+#[test]
+fn a_cant_block_spell_pays_ward() {
+    let mut g = game();
+    let t = perm(&mut g, P1, WARDED);
+    let c = hand(&mut g, P0, &["Untimely Malfunction"])[0];
+    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(!g.perm(t).eot_kw.contains(&"cant_block"), "no mana for ward {{2}}");
+}
+
+/// the AI's option `label` of p's `name`, taken
+fn ai_use(g: &mut Game, name: &str, label: &str) {
+    let m = perm(g, P0, name);
+    g.perm_mut(m).sick = false;
+    let c = g.perm(m).cd.unwrap();
+    let f = g.registry.get(c).and_then(|i| i.options).unwrap();
+    let o = f(g, m, P0, Some(false)).unwrap();
+    let x = o.iter().find(|x| x.label.contains(label)).unwrap_or_else(|| panic!("no {label} ({})", o.len()));
+    sim_core::ai::act::perform(g, P0, x.act.as_ref().unwrap()).unwrap();
+    stack::settle_stack(g).unwrap();
+}
+
+#[test]
+fn the_ais_cant_block_ability_pays_ward() {
+    let mut g = game();
+    let t = perm(&mut g, P1, WARDED);
+    for _ in 0..2 {
+        let a = perm(&mut g, P0, ANGEL);
+        g.perm_mut(a).sick = false;
+    }
+    perm(&mut g, P0, "Skullclamp");
+    g.player_mut(P0).mana.add(Kind::C, 1);
+    ai_use(&mut g, "Pia Nalaar", "can't block");
+    assert!(!g.perm(t).eot_kw.contains(&"cant_block"), "no mana for ward {{2}}");
+}
+
+#[test]
+fn a_persons_liquimetal_torque_pays_ward() {
+    let mut g = game();
+    let t = perm(&mut g, P1, WARDED);
+    let h = use_ability(&mut g, "Liquimetal Torque", &[("becomes an artifact?", WARDED), ("Torque", "artifact")]);
+    assert!(h.asked().iter().any(|r| r.prompt.contains("becomes an artifact?")), "{:?}", asked(&h));
+    assert!(g.perm(t).data.get(DataKey::Artifact).is_none(), "no mana for ward {{2}}");
+}
+
+#[test]
+fn a_persons_counter_move_pays_ward() {
+    let mut g = game();
+    let t = perm(&mut g, P1, WARDED);
+    let l = lands(&mut g, P0, "Forest", 1, true)[0];
+    g.perm_mut(l).plus = 2;
+    g.player_mut(P0).mana.add(Kind::G, 3);
+    let rules: &[(&str, &str)] = &[("counters onto which creature", WARDED), ("Black Panther", "Vibranium")];
+    let h = use_ability(&mut g, "Black Panther, Wakandan King", rules);
+    assert!(h.asked().iter().any(|r| r.prompt.contains("onto which creature")), "{:?}", asked(&h));
+    // (the Forest keeps its two, and the one Survey the Realm put on it as Black Panther entered)
+    assert_eq!((g.perm(t).plus, g.perm(l).plus), (0, 3), "no mana for ward {{2}}");
+}
+
+#[test]
+fn a_persons_mirage_mirror_pays_ward() {
+    let mut g = game();
+    let t = perm(&mut g, P1, WARDED);
+    g.player_mut(P0).mana.add(Kind::C, 2);
+    let h = use_ability(&mut g, "Mirage Mirror", &[("become a copy of which", WARDED)]);
+    assert!(h.asked().iter().any(|r| r.prompt.contains("become a copy of which")), "{:?}", asked(&h));
+    let mirror = g.player(P0).perms[0];
+    assert_eq!(g.perm(mirror).name, "Mirage Mirror", "no mana for ward {{2}}");
+    assert!(g.perm(t).on_bf);
+}
+
+/// a copying effect targets too (Cosmic Cube: a noncreature permanent with ward {2})
+#[test]
+fn a_targeted_copy_pays_ward() {
+    let mut g = game();
+    perm(&mut g, P1, "Cosmic Cube");
+    perm(&mut g, P0, "Astral Dragon");
+    stack::settle_stack(&mut g).unwrap();
+    let copies = g.player(P0).perms.iter().filter(|&&m| g.perm(m).token).count();
+    assert_eq!(copies, 0, "no mana for ward {{2}}");
+}
+
 // ================================================================== small items
 /// 303.4f: the copy enchants something, wanted or not; it does not stay on the battlefield enchanting nothing
 #[test]
