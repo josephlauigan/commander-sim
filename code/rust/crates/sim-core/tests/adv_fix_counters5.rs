@@ -472,6 +472,35 @@ fn returning_a_flashback_spell_exiles_it_but_drawing_still_happens() {
 }
 
 #[test]
+fn return_answers_handle_a_commander_and_a_card_cast_from_exile() {
+    for answer in ["Reprieve", "Sink into Stupor // Soporific Springs", "Venser, Shaper Savant"] {
+        for zone in ["cmd", "lib"] {
+            let mut g = game();
+            let c = if zone == "cmd" {
+                set_commander(&mut g, P1, "Kinnan, Bonder Prodigy");
+                db().id("Kinnan, Bonder Prodigy").unwrap()
+            } else {
+                // The exile permission removes the card before calling cast_card with zone lib.
+                let c = take(&mut g, P1, "Demonic Tutor");
+                g.player_mut(P1).exile.push(c);
+                g.player_mut(P1).exile.pop();
+                c
+            };
+            hand(&mut g, P0, &[answer]);
+            pool(&mut g, P0, &[('W', 4), ('U', 4)]);
+            person(&mut g, P0, Some(json!({"do":"cast","card":0})), "");
+            assert!(!cast::cast_card(&mut g, P1, c, zone, Ctx::default()).unwrap(), "{answer}, {zone}");
+            if zone == "cmd" {
+                assert!(g.player(P1).cmd_zone_of(c), "{answer}: the AI keeps its commander in the command zone");
+            } else {
+                assert!(g.player(P1).hand.contains(&c), "{answer}: the exile permission does not replace the return");
+            }
+            assert!(!g.player(P1).gy.contains(&c) && !g.player(P1).exile.contains(&c));
+        }
+    }
+}
+
+#[test]
 fn torque_adds_artifact_and_expires_without_changing_the_land_type() {
     let mut g = game();
     let m = lands(&mut g, P1, "Island", 1, false)[0];
