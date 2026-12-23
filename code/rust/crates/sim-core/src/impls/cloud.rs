@@ -1650,5 +1650,5 @@ pub fn register_gaps(r: &mut Registry, db: &CardDb) -> Result<(), String> {
 /// a spell aimed at a player's face that holds Judgment of Alexander and could answer it: the spell gets a round of
 /// priority even when nobody else would answer it (`cast::cast_card`)
 pub fn judgment_watch(g: &Game, ctx: &crate::state::Ctx) -> bool {
-    ctx.face.is_some_and(|q| !g.humans.any() && !judgment_up(g, q) && judgment_in_hand(g, q).is_some())
+    ctx.face.is_some_and(|q| !judgment_up(g, q) && judgment_in_hand(g, q).is_some())
 }

@@ -577,7 +577,7 @@ impl WipeRule {
                 mode_hit(g, &self.modes, m)
                     && !(self.kind == "austere2" && crate::impls::marchesa::monument_shields(g, m))
             }
-            "vandal" => q != self.caster && cd.is_some_and(|d| d.types.has(Types::ARTIFACT)),
+            "vandal" => q != self.caster && crate::engine::values::ptypes(g, m).has(Types::ARTIFACT),
             "rift" => q != self.caster,
             "rebuke" => Some(q) == self.victim,
             k => {
@@ -661,7 +661,7 @@ pub fn wipe_eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerI
         let ol = g
             .opps(p)
             .flat_map(|q| g.player(q).perms.iter().copied())
-            .filter(|&m| g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)))
+            .filter(|&m| crate::engine::values::ptypes(g, m).has(Types::ARTIFACT))
             .map(|m| pval(g, m))
             .sum();
         return (ol, 0.0, None);

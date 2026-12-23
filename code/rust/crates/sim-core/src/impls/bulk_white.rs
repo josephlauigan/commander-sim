@@ -882,7 +882,13 @@ fn holy_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
     if g.player(p).hand.iter().filter(|&&x| name_of(g, x) == HOLY).count() > 1 {
         return Ok(vec![]);
     }
-    Ok(vec![plan(0.7, "Ultimate Magic: Holy (foretell)".into(), holy_foretell, c.0 as i64)])
+    Ok(vec![Opt::uses(
+        0.7,
+        "Ultimate Magic: Holy (foretell)".into(),
+        crate::hooks::CardUse::Foretell,
+        holy_foretell,
+        c.0 as i64,
+    )])
 }
 
 fn holy_foretell(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {

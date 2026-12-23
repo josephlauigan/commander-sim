@@ -447,7 +447,7 @@ fn plot_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
             vec![Opt {
                 utility: 1.3,
                 label: format!("plot {name}"),
-                act: Some(Action::Plan { f: plot_go, arg: c.0 as i64 }),
+                act: Some(Action::Use { how: crate::hooks::CardUse::Plot, f: plot_go, arg: c.0 as i64 }),
             }]
         }
         None => vec![],
@@ -543,7 +543,7 @@ fn lifestream_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) 
         None if mine && post == Some(true) && x >= 3 && can_pay(g, p, 2, "", false) => vec![Opt {
             utility: 1.4,
             label: "foretell Lifestream's Blessing".into(),
-            act: Some(Action::Plan { f: lifestream_foretell, arg: c.0 as i64 }),
+            act: Some(Action::Use { how: crate::hooks::CardUse::Foretell, f: lifestream_foretell, arg: c.0 as i64 }),
         }],
         None => vec![],
     })
@@ -1005,7 +1005,7 @@ fn adept_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<V
     Ok(vec![Opt {
         utility: u,
         label: "Vinelasher Adept (basic landcycling)".into(),
-        act: Some(Action::Plan { f: adept_cycle, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: adept_cycle, arg: c.0 as i64 }),
     }])
 }
 

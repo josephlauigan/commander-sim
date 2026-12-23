@@ -1281,6 +1281,34 @@ pub struct Ctx {
     pub gy_once: Option<PermId>,
 }
 
+/// What a person passed on: a copy of a spell, and the game as they saw it then
+#[derive(Debug, Clone, PartialEq)]
+pub struct CopyPass {
+    pub who: PlayerId,
+    /// the copy: its card, controller and what it aimed at
+    pub card: Option<CardId>,
+    pub by: PlayerId,
+    pub aim: (Option<PermId>, Option<PlayerId>, Option<u32>, Vec<PermId>),
+    /// its stack item, and `Game::stack_pushes` then: the next copy of the batch is the only thing that went on since
+    pub id: u32,
+    pub pushes: u32,
+    /// what they held and had on the battlefield (with what was tapped)
+    pub held: Vec<CardId>,
+    pub board: Vec<(PermId, bool)>,
+}
+
+impl CopyPass {
+    /// is `now` the same batch's next copy, with nothing changed for the person in between
+    pub fn covers(&self, now: &CopyPass) -> bool {
+        // pushed one at a time (the next push), or all at once (they resolve from the top down)
+        let next =
+            (now.pushes == self.pushes + 1 && now.id == now.pushes) || (now.pushes == self.pushes && now.id < self.id);
+        next && (self.who, self.card, self.by, &self.aim) == (now.who, now.card, now.by, &now.aim)
+            && self.held == now.held
+            && self.board == now.board
+    }
+}
+
 /// A spell or ability on the stack (Python's `StackItem`).
 #[derive(Debug, Clone, PartialEq)]
 pub struct StackItem {
@@ -1582,6 +1610,15 @@ pub struct Game {
     /// practice mode: the further modes of the counterspell a person is casting (`mode`, `perms`, `kicks`, `victim`),
     /// moved onto its `Ctx` as it goes on the stack (`human::modes`)
     pub person_modes: Option<Box<Ctx>>,
+    /// a person's last pass on a copy of a spell (`human::stack_priority`): they aren't asked again about the rest of its
+    /// batch while nothing changes
+    pub copy_pass: Option<Box<CopyPass>>,
+    /// set only on a copy of the game that asks what this person could do (`human::hook_ready`): their mana is what they
+    /// could make, not only what is in their pool
+    pub reach: Option<PlayerId>,
+    /// this person is casting this card without paying its mana cost, through the card's own route
+    /// (`human::human::cast_waived`): they owe only what is added to the cost
+    pub waived: Option<(PlayerId, CardId)>,
     /// the stack item the counterspell being priced or paid for is aimed at, so that two spells of one card are told
     /// apart (`stack::spell_of`); and the X its caster chose when it isn't that spell's mana value (Disrupting Shoal)
     pub aimed: Option<u32>,
@@ -1851,6 +1888,9 @@ impl Game {
             unc_cast: None,
             confluence: None,
             person_modes: None,
+            copy_pass: None,
+            reach: None,
+            waived: None,
             aimed: None,
             aim_x: None,
             aim_intent: None,

@@ -809,7 +809,7 @@ fn tanuki_channel(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
     Ok(vec![Opt {
         utility: 1.5,
         label: "channel Greater Tanuki".into(),
-        act: Some(Action::Plan { f: tanuki_go, arg: 0 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: tanuki_go, arg: 0 }),
     }])
 }
 

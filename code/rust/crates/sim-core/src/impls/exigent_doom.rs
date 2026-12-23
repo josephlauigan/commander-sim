@@ -230,7 +230,7 @@ fn hand_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
     Ok(vec![Opt {
         utility: EXIGENT_UTIL,
         label: LABEL.into(),
-        act: Some(Action::Plan { f: exile_go, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: exile_go, arg: c.0 as i64 }),
     }])
 }
 

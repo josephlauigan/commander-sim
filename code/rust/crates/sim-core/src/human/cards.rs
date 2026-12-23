@@ -1648,8 +1648,8 @@ fn channel_targets(g: &Game, p: PlayerId, c: CardId, which: u8) -> Vec<PermId> {
     use crate::cards::Types;
     let none = crate::cards::Colors::NONE;
     let types = |m: PermId| {
-        let d = g.perm(m).cd.map(|cd| g.db.get(cd));
-        let t = |x: Types| d.is_some_and(|d| d.types.has(x));
+        let ty = crate::engine::values::ptypes(g, m);
+        let t = |x: Types| ty.has(x);
         (t(Types::ARTIFACT), g.is_creature(m), t(Types::ENCHANTMENT), t(Types::PLANESWALKER))
     };
     let wanted = |m: PermId| -> bool {
@@ -2137,7 +2137,7 @@ fn wanderer_plus(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
         .flat_map(|q| q.perms.iter().copied())
         .filter(|&x| {
             !g.perm(x).phased
-                && (g.is_creature(x) || g.perm(x).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)))
+                && (g.is_creature(x) || crate::engine::values::ptypes(g, x).has(Types::ARTIFACT))
                 && !(g.perm(x).owner != p && crate::engine::values::untargetable(g, x))
         })
         .collect();

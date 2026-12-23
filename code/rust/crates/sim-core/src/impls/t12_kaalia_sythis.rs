@@ -53,7 +53,7 @@ use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::common::{AURA, AuraSpec, aura};
 use crate::impls::partials::{at_once, remove_card};
-use crate::impls::t3::{ability, plan};
+use crate::impls::t3::ability;
 use crate::state::{Ctx, DataKey, Game, Val};
 use crate::sym::{Sym, intern};
 
@@ -106,7 +106,7 @@ fn anyone(g: &Game, name: &str) -> Option<(PlayerId, PermId)> {
 }
 
 fn is_ench(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ENCHANTMENT))
+    crate::engine::values::ptypes(g, m).has(Types::ENCHANTMENT)
 }
 
 /// the card a dying permanent puts in the graveyard (a clone's own card), with its owner; None for a token
@@ -600,7 +600,7 @@ fn harvest_land_opt(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) ->
     Ok(vec![Opt {
         utility: 2.5,
         label: "play Haven of the Harvest as a land".into(),
-        act: Some(Action::Plan { f: harvest_land_go, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Land, f: harvest_land_go, arg: c.0 as i64 }),
     }])
 }
 
@@ -680,7 +680,13 @@ fn belief_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
     if ench.len() < 2 && best < 4 {
         return Ok(vec![]);
     }
-    Ok(vec![plan(1.8 + 0.3 * ench.len() as f64, "suspend Resurgent Belief".into(), belief_go, c.0 as i64)])
+    Ok(vec![Opt::uses(
+        1.8 + 0.3 * ench.len() as f64,
+        "suspend Resurgent Belief".into(),
+        crate::hooks::CardUse::Suspend,
+        belief_go,
+        c.0 as i64,
+    )])
 }
 
 fn belief_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {

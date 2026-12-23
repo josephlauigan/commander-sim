@@ -3022,7 +3022,7 @@ fn recon_cycle(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
     Ok(vec![Opt {
         utility: 1.0,
         label: "cycle Reconnaissance Mission".into(),
-        act: Some(Action::Plan { f: recon_cycle_go, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: recon_cycle_go, arg: c.0 as i64 }),
     }])
 }
 

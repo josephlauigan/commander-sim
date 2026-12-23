@@ -391,7 +391,7 @@ fn drift_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     Ok(vec![Opt {
         utility: v,
         label: "transmute Drift of Phantasms".into(),
-        act: Some(Action::Plan { f: drift_transmute, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::SorceryAbility, f: drift_transmute, arg: c.0 as i64 }),
     }])
 }
 

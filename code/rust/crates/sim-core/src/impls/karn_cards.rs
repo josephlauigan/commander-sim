@@ -1081,7 +1081,7 @@ fn leveler_unearth_opts(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>
     Ok(vec![Opt {
         utility: u,
         label: "unearth Cityscape Leveler".into(),
-        act: Some(Action::Plan { f: leveler_unearth, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::SorceryAbility, f: leveler_unearth, arg: c.0 as i64 }),
     }])
 }
 

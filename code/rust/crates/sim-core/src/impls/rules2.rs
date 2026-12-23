@@ -1217,7 +1217,7 @@ fn unearth_cycle(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> R
     if target || !can_pay(g, p, 2, "", false) {
         return Ok(vec![]);
     }
-    Ok(vec![plan(0.8, "cycle Unearth".into(), unearth_go, c.0 as i64)])
+    Ok(vec![Opt::uses(0.8, "cycle Unearth".into(), crate::hooks::CardUse::Ability, unearth_go, c.0 as i64)])
 }
 
 fn unearth_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {

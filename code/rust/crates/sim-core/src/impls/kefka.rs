@@ -464,7 +464,7 @@ fn slick_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<V
     Ok(vec![Opt {
         utility: if post.is_none() { 1.8 } else { 0.4 },
         label: "Ichor Slick (cycling)".into(),
-        act: Some(Action::Plan { f: slick_cycle, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: slick_cycle, arg: c.0 as i64 }),
     }])
 }
 
@@ -972,7 +972,7 @@ fn professor_gy(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
     Ok(vec![Opt {
         utility: 2.6,
         label: "Postmortem Professor (return)".into(),
-        act: Some(Action::Plan { f: professor_go, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: professor_go, arg: c.0 as i64 }),
     }])
 }
 

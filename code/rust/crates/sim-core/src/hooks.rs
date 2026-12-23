@@ -1417,8 +1417,16 @@ pub enum Action {
     },
     /// crack a Clue
     Clue,
-    /// a deck plan's play (its function and an argument: a card or permanent id, or 0)
+    /// a deck plan's play (its function and an argument: a card or permanent id, or 0). From the hand or graveyard it
+    /// casts the card: a play that doesn't is an `Action::Use`
     Plan {
+        f: PlanFn,
+        arg: i64,
+    },
+    /// a play with a card in hand or graveyard that doesn't cast it: one of its abilities, a special action, or the
+    /// land face of a modal card. `how` is what decides which locks and what timing apply to it
+    Use {
+        how: CardUse,
         f: PlanFn,
         arg: i64,
     },
@@ -1443,6 +1451,43 @@ pub enum Action {
         target: PermId,
         n: u32,
     },
+}
+
+/// What a play with a card is when it doesn't cast it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CardUse {
+    /// an activated ability (cycling, channel, {cost}, discard or exile this card ...): any time you have priority.
+    /// Pithing Needle stops it; nothing that stops casting does
+    Ability,
+    /// an activated ability only as a sorcery (transmute, unearth, encore)
+    SorceryAbility,
+    /// foretell: a special action, any time you have priority in your own turn
+    Foretell,
+    /// plot: a special action, as a sorcery
+    Plot,
+    /// suspend: a special action, only when you could begin to cast the card (CR 702.62a)
+    Suspend,
+    /// the card played as a land (the back face of a modal double-faced card): as a sorcery
+    Land,
+}
+
+impl CardUse {
+    /// an activated ability, which Pithing Needle can stop (a special action and a land drop are not)
+    pub fn activated(self) -> bool {
+        matches!(self, CardUse::Ability | CardUse::SorceryAbility)
+    }
+
+    /// does it take permission to cast the card
+    pub fn needs_cast(self) -> bool {
+        self == CardUse::Suspend
+    }
+}
+
+impl Opt {
+    /// an option that uses a card without casting it
+    pub fn uses(utility: f64, label: String, how: CardUse, f: PlanFn, arg: i64) -> Opt {
+        Opt { utility, label, act: Some(Action::Use { how, f, arg }) }
+    }
 }
 
 /// A card ability chosen from `options`: returns whether it did anything (Python's `fn()` returning a truth value).

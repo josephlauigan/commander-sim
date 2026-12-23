@@ -1600,7 +1600,7 @@ fn farmland_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) ->
     Ok(vec![Opt {
         utility: if post.is_none() { 1.4 } else { 0.5 },
         label: "Irrigated Farmland (cycling)".into(),
-        act: Some(Action::Plan { f: farmland_cycle, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: farmland_cycle, arg: c.0 as i64 }),
     }])
 }
 

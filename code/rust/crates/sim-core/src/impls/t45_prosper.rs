@@ -240,7 +240,13 @@ fn fireball_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) ->
     if !can_pay(g, p, 2, "", false) {
         return Ok(vec![]);
     }
-    Ok(vec![plan(0.8, format!("{FIREBALL} (foretell)"), fireball_foretell, c.0 as i64)])
+    Ok(vec![Opt::uses(
+        0.8,
+        format!("{FIREBALL} (foretell)"),
+        crate::hooks::CardUse::Foretell,
+        fireball_foretell,
+        c.0 as i64,
+    )])
 }
 
 fn fireball_foretell(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {

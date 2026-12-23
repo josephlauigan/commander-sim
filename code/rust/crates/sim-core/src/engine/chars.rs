@@ -113,16 +113,24 @@ pub fn is_creature(g: &Game, m: PermId) -> bool {
         && !m.data.truthy(DataKey::NotCreature) // --- Tiers 4/5 (chulane-kinnan): Enduring Vitality's return
 }
 
-/// m's card types, including those a copy has in addition (Copy Artifact's enchantment); a token has creature
+/// m's card types, including those a copy has in addition (Copy Artifact's enchantment) and Liquimetal Torque's; a
+/// token has creature and what its maker gave it (a Construct is an artifact)
 pub fn card_types(g: &Game, m: PermId) -> Types {
     let x = g.perm(m);
+    let mut also = x.exc.add_types;
+    if x.cd.is_none() && x.ttypes.contains(&"artifact") || crate::impls::t5::is_artifact(g, m) {
+        also = Types::union(also, Types::ARTIFACT);
+    }
+    if x.cd.is_none() && x.ttypes.contains(&"enchantment") {
+        also = Types::union(also, Types::ENCHANTMENT);
+    }
     let base = if x.data.truthy(DataKey::LandFace) {
         Types::LAND // the back face is a land, whatever the front face's card data says
     } else {
         x.cd.map_or(Types::CREATURE, |c| g.db.get(c).types)
     };
     let base = if station_met(g, x) { Types::union(base, Types::CREATURE) } else { base }; // an artifact creature
-    Types::union(base, x.exc.add_types)
+    Types::union(base, also)
 }
 
 pub const ALL_TYPES: [&str; 19] = [

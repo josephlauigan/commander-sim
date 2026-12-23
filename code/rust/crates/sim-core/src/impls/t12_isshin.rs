@@ -359,7 +359,7 @@ fn otharri_gy(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<V
     Ok(vec![Opt {
         utility: 4.0,
         label: format!("{OTHARRI} (return from the graveyard)"),
-        act: Some(Action::Plan { f: otharri_return, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: otharri_return, arg: c.0 as i64 }),
     }])
 }
 

@@ -253,7 +253,7 @@ fn pilferer_gy(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
     Ok(vec![Opt {
         utility: 0.6 + 0.9 * n as f64,
         label: format!("{PILFERER} (encore)"),
-        act: Some(Action::Plan { f: pilferer_encore, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::SorceryAbility, f: pilferer_encore, arg: c.0 as i64 }),
     }])
 }
 
@@ -976,7 +976,7 @@ fn rebirth_land_opt(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) ->
     Ok(vec![Opt {
         utility: 2.5,
         label: "play Malakir Mire as a land".into(),
-        act: Some(Action::Plan { f: rebirth_land_go, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Land, f: rebirth_land_go, arg: c.0 as i64 }),
     }])
 }
 

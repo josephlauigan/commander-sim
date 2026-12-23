@@ -219,7 +219,7 @@ fn earthquake_gy(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     Ok(vec![Opt {
         utility: 1.5,
         label: format!("{EARTHQUAKE}: back to hand"),
-        act: Some(Action::Plan { f: earthquake_go, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: earthquake_go, arg: c.0 as i64 }),
     }])
 }
 

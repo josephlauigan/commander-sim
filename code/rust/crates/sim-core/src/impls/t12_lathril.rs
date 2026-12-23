@@ -278,7 +278,7 @@ fn crown_gy(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec
     let opt = Opt {
         utility: 1.2,
         label: "return Crown of Skemfar to hand".into(),
-        act: Some(Action::Plan { f: crown_go, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: crown_go, arg: c.0 as i64 }),
     };
     Ok(vec![opt])
 }

@@ -159,10 +159,10 @@ fn canker_target(g: &Game, p: PlayerId) -> Option<PermId> {
     g.opps(p)
         .flat_map(|q| g.player(q).perms.iter().copied())
         .filter(|&m| {
-            let t = g.perm(m).cd.map(|c| g.db.get(c).types);
+            let t = crate::engine::values::ptypes(g, m);
             live(g, m)
                 && !g.is_creature(m)
-                && t.is_some_and(|t| t.has(Types::ARTIFACT) || t.has(Types::ENCHANTMENT))
+                && (t.has(Types::ARTIFACT) || t.has(Types::ENCHANTMENT))
                 && !untargetable(g, m)
                 && pval(g, m) >= 3.0
         })

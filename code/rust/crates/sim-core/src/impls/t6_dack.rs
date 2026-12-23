@@ -117,7 +117,7 @@ fn stalker_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
 
 // ================================================================== Touch the Spirit Realm
 fn is_art_or_creature(g: &Game, m: PermId) -> bool {
-    g.is_creature(m) || g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))
+    g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)
 }
 
 /// Full (both halves): the enchantment's ETB exiles up to one target artifact or creature until it leaves (the AI
@@ -199,7 +199,7 @@ fn touch_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<V
         out.push(Opt {
             utility: flicker_worth(g, p, m).min(6.0),
             label: format!("Touch the Spirit Realm (channel) on {}", g.perm(m).name),
-            act: Some(Action::Plan { f: touch_go, arg: arg(m) }),
+            act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: touch_go, arg: arg(m) }),
         });
     }
     Ok(out)
@@ -277,7 +277,7 @@ fn solar_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<V
     Ok(vec![Opt {
         utility: 1.5,
         label: "Radiant Solar (discard: venture, gain 3)".into(),
-        act: Some(Action::Plan { f: solar_go, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: solar_go, arg: c.0 as i64 }),
     }])
 }
 

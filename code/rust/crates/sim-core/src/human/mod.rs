@@ -77,8 +77,8 @@ pub enum Target {
     Player(PlayerId),
 }
 
-/// a copy of the game to ask "what could p do" in: p is still a person there, one who cancels every question, so that
-/// nothing reaches the real one
+/// a copy of the game to ask "what could p do" in: p is a person there, one who cancels every question, so that
+/// nothing reaches the real one (code that offers a person more than it would an AI offers it here too)
 pub(crate) fn as_if(g: &Game, p: PlayerId) -> Game {
     struct NoOne;
     impl crate::control::Human for NoOne {
@@ -88,8 +88,6 @@ pub(crate) fn as_if(g: &Game, p: PlayerId) -> Game {
         fn tell(&self, _: PlayerId, _: crate::sym::Sym, _: &str) {}
     }
     let mut sim = g.clone();
-    if g.humans.get(p).is_some() {
-        sim.humans.add(p, std::sync::Arc::new(NoOne));
-    }
+    sim.humans.add(p, std::sync::Arc::new(NoOne));
     sim
 }

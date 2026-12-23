@@ -466,7 +466,13 @@ fn transmute(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Ve
         return Ok(vec![]);
     }
     let label = format!("transmute Muddle the Mixture ({})", g.db.get(best).name);
-    Ok(vec![plan(gain / 12.0, label, transmute_go, pack(c.0 as u32, best.0 as u32))])
+    Ok(vec![Opt::uses(
+        gain / 12.0,
+        label,
+        crate::hooks::CardUse::SorceryAbility,
+        transmute_go,
+        pack(c.0 as u32, best.0 as u32),
+    )])
 }
 
 fn transmute_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
@@ -1191,7 +1197,13 @@ fn thopter(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<
         return Ok(vec![]);
     }
     let u = 0.8 + if alela_perm(g, p).is_some() { 1.0 } else { 0.0 };
-    Ok(vec![plan(u, "unearth Reconstructed Thopter".into(), thopter_go, c.0 as i64)])
+    Ok(vec![Opt::uses(
+        u,
+        "unearth Reconstructed Thopter".into(),
+        crate::hooks::CardUse::SorceryAbility,
+        thopter_go,
+        c.0 as i64,
+    )])
 }
 
 fn thopter_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {

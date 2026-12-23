@@ -9,7 +9,7 @@
 
 use super::{choices, legal};
 use crate::flow::Res;
-use crate::hooks::{Action, Opt, PlanFn};
+use crate::hooks::{Action, CardUse, Opt, PlanFn};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::Game;
 
@@ -36,71 +36,72 @@ fn needled(g: &Game, c: CardId) -> bool {
     crate::impls::t6_stax::needle_stops(g, &g.db.get(c).name)
 }
 
-/// a hook option that is an activated ability (unearth, cycling ...) and not a way to cast the card
-pub(crate) fn activated_label(label: &str) -> bool {
-    let l = label.to_lowercase();
-    [
-        "unearth",
-        "eternalize",
-        "embalm",
-        "encore",
-        "scavenge",
-        "cycling",
-        "channel",
-        "transmute",
-        "ninjutsu",
-        "bloodrush",
-        "exile this card", // Emrakul, the Exigent Doom's {3}, exile this card from your hand
-    ]
-    .iter()
-    .any(|k| l.contains(k))
+/// what an option does with its card without casting it (None: it casts the card)
+pub(crate) fn use_of(o: &Opt) -> Option<CardUse> {
+    match o.act {
+        Some(Action::Use { how, .. }) => Some(how),
+        _ => None,
+    }
+}
+
+/// may p take option `o` of card c in their hand now: the timing and the locks of what it does
+fn open_from_hand(g: &Game, p: PlayerId, c: CardId, o: &Opt) -> bool {
+    // a cast, or a suspend: at the card's own casting speed, and nothing forbids casting it (Conqueror's Flail, Rule of
+    // Law ...). (The engine's cast functions don't ask.)
+    let may_cast = || {
+        timing_ok(g, p, c)
+            && !crate::engine::values::silenced(g, p)
+            && (!g.cast_checks() || crate::engine::cast::castable(g, p, c, "hand"))
+    };
+    let sorcery = || legal::sorcery_timing(g, p).is_none();
+    match use_of(o) {
+        None => may_cast(),
+        Some(CardUse::Suspend) => may_cast(),
+        Some(CardUse::Ability) => !needled(g, c),
+        Some(CardUse::SorceryAbility) => !needled(g, c) && sorcery(),
+        Some(CardUse::Foretell) => g.active == Some(p),
+        Some(CardUse::Plot | CardUse::Land) => sorcery(),
+    }
 }
 
 /// The hook options for a card in p's hand, as (label, option).
 pub fn hand_alts(g: &mut Game, p: PlayerId, c: CardId) -> Res<Vec<(String, Opt)>> {
     let Some(f) = g.registry.get(c).and_then(|i| i.hand_options) else { return Ok(vec![]) };
-    let needled = needled(g, c);
     if super::specs::spec(&g.db.get(c).name).is_some() {
         return Ok(vec![]); // its own cast asks the person (specs.rs); the hook is only the AI's plan for that cast
     }
-    // a "can't cast spells" effect (Conqueror's Flail) leaves the activated abilities: cycling and channel
-    let silenced = crate::engine::values::silenced(g, p);
-    // cycling and channel are activated abilities from the hand: any time the person has priority, not only at the
-    // card's own casting speed
-    let on_time = timing_ok(g, p, c);
-    let mut out: Vec<(String, Opt)> = f(g, c, p, Some(false))?
+    let offered = f(g, c, p, Some(false))?;
+    let mut out: Vec<(String, Opt)> = offered
         .into_iter()
-        .filter(|o| o.act.is_some() && !plain_cast(o, c) && !(needled && activated_label(&o.label)))
-        .filter(|o| (on_time && !silenced) || instant_ability(&o.label))
+        .filter(|o| o.act.is_some() && !plain_cast(o, c) && open_from_hand(g, p, c, o))
         .map(|o| (named(g, c, &o.label), o))
         .collect();
-    if out.is_empty() && on_time && !silenced {
-        out.extend(forced_hand(g, c));
+    if out.is_empty() {
+        out.extend(forced_hand(g, c).filter(|(_, o)| open_from_hand(g, p, c, o)));
     }
     Ok(out)
-}
-
-/// a hook option that is cycling or channel: an activated ability of a card in the hand, at instant speed
-fn instant_ability(label: &str) -> bool {
-    let l = label.to_lowercase();
-    l.contains("cycling") || l.contains("channel") || l.contains("exile this card")
 }
 
 /// The hook options for a card in p's graveyard. `normal`: the person can already cast it the usual way (so its
 /// plain cast is left out).
 pub fn gy_alts(g: &mut Game, p: PlayerId, c: CardId) -> Res<Vec<(String, Opt)>> {
     let Some(f) = g.registry.get(c).and_then(|i| i.gy_options) else { return Ok(vec![]) };
-    let needled = needled(g, c);
-    if !timing_ok(g, p, c) || crate::engine::values::silenced(g, p) {
+    if !timing_ok(g, p, c) {
         return Ok(vec![]);
     }
+    // a "can't cast spells" effect leaves the abilities; Pithing Needle leaves the casts
+    let (silenced, needled) = (crate::engine::values::silenced(g, p), needled(g, c));
+    let open = |o: &Opt| match use_of(o) {
+        None => !silenced,
+        Some(how) => !(needled && how.activated()),
+    };
     let mut out: Vec<(String, Opt)> = f(g, c, p, Some(false))?
         .into_iter()
-        .filter(|o| o.act.is_some() && !plain_cast(o, c) && !(needled && activated_label(&o.label)))
+        .filter(|o| o.act.is_some() && !plain_cast(o, c) && open(o))
         .map(|o| (named(g, c, &o.label), o))
         .collect();
-    if out.is_empty() && !needled {
-        out.extend(forced_gy(g, c)); // (Reassembling Skeleton: an activated ability)
+    if out.is_empty() {
+        out.extend(forced_gy(g, c).filter(|(_, o)| open(o)));
     }
     Ok(out)
 }
@@ -200,7 +201,10 @@ fn forced_gy(g: &Game, c: CardId) -> Option<(String, Opt)> {
         "Scarlet Spider, Kaine" => {
             forced("mayhem {B}: cast it from your graveyard (discarded this turn)", kefka::mayhem_go, n)
         }
-        "Reassembling Skeleton" => forced("{1}{B}: return it to the battlefield tapped", t3::skeleton_go, n),
+        "Reassembling Skeleton" => {
+            let label = "{1}{B}: return it to the battlefield tapped";
+            (label.to_string(), Opt::uses(0.0, label.to_string(), CardUse::Ability, t3::skeleton_go, n))
+        }
         _ => return None,
     })
 }

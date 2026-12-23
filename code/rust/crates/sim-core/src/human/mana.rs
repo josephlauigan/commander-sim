@@ -426,8 +426,26 @@ fn problem(g: &Game, pool: &ManaPool, generic: u32, pips: &str) -> String {
     )
 }
 
+/// what p owes of `generic` + `pips`, asked for casting c: all of it, or, cast without paying its mana cost
+/// (`Game::waived`), only the cost increases and what is added to the mana cost (CR 118.9d)
+pub(super) fn owed(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> (u32, String) {
+    if g.waived != Some((p, c)) {
+        return (generic, pips.to_string());
+    }
+    let (cg, cp) = crate::engine::mana::cost_of(g, p, c);
+    let mut more = pips.to_string();
+    for x in cp.chars() {
+        if let Some(i) = more.find(x) {
+            more.remove(i);
+        }
+    }
+    (crate::engine::altcost::tax(g, p, c) + generic.saturating_sub(cg), more)
+}
+
 /// None if p's pool can pay this now, else the reason (nothing is spent).
 pub fn card_cost_problem(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Option<String> {
+    let (generic, pips) = owed(g, p, c, generic, pips);
+    let pips = pips.as_str();
     let mut pool = gathered(g, p);
     pool.spending = Some(Spending::Card(c));
     (!pool.can_pay(g, p, generic, pips)).then(|| problem(g, &pool, generic, pips))
@@ -435,6 +453,8 @@ pub fn card_cost_problem(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &
 
 /// Pay only the mana cost of casting c, without carrying that context into its resolution.
 pub fn pay_card_from_pool(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Option<String> {
+    let (generic, pips) = owed(g, p, c, generic, pips);
+    let pips = pips.as_str();
     let prev = g.player_mut(p).pool.spending.replace(Spending::Card(c));
     let result = pay_from_pool(g, p, generic, pips);
     g.player_mut(p).pool.spending = prev;
@@ -957,6 +977,8 @@ pub fn could_pay(g: &Game, p: PlayerId, generic: u32, pips: &str) -> bool {
 /// could p come up with `generic` + `pips` to cast c, for a priority stop: the pool, untapped sources (a restricted one
 /// when c may spend its mana), what they could sacrifice, and what delve, convoke or improvise would pay
 pub fn could_pay_card(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> bool {
+    let (generic, pips) = owed(g, p, c, generic, pips);
+    let pips = pips.as_str();
     if could_spend(g, p, c, generic, pips) {
         return true;
     }
@@ -982,7 +1004,7 @@ pub fn could_pay_card(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str
             !x.phased
                 && !x.tapped
                 && ((convoke && g.is_creature(m))
-                    || (improvise && x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))))
+                    || (improvise && crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)))
         })
         .map(|(i, &m)| (making.contains(&i), m))
         .collect();

@@ -21,7 +21,7 @@ pub fn perform(g: &mut Game, p: PlayerId, a: &Action) -> Res<bool> {
         Action::Face { card, q, kick } => face(g, p, *card, *q, *kick),
         Action::Crackle { card, x } => crackle(g, p, *card, *x),
         Action::Clue => clue(g, p),
-        Action::Plan { f, arg } => f(g, p, *arg),
+        Action::Plan { f, arg } | Action::Use { f, arg, .. } => f(g, p, *arg),
         Action::Ability { src, f, arg } => f(g, *src, p, *arg),
         Action::Dsl { src, idx } => crate::dsl::activate(g, p, *src, *idx),
         Action::Loyalty { src, idx } => crate::dsl::use_loyalty(g, p, *src, *idx),

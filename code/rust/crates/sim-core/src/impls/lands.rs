@@ -374,10 +374,8 @@ fn cycler_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 const BOSEIJU: &str = "Boseiju, Who Endures";
 
 fn boseiju_pred(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| {
-        let t = g.db.get(c).types;
-        !g.is_creature(m) && (t.has(Types::ARTIFACT) || t.has(Types::ENCHANTMENT))
-    })
+    let t = crate::engine::values::ptypes(g, m);
+    !g.is_creature(m) && (t.has(Types::ARTIFACT) || t.has(Types::ENCHANTMENT))
 }
 
 /// channel {1}{G}: destroy an opponent's artifact, enchantment or nonbasic land (they may search for a basic); used
@@ -391,7 +389,7 @@ fn boseiju(g: &mut Game, _c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Ve
     if v < 4.0 {
         return Ok(vec![]);
     }
-    Ok(vec![opt(v - 2.0, "channel Boseiju".into(), boseiju_go, t.0 as i64)])
+    Ok(vec![Opt::uses(v - 2.0, "channel Boseiju".into(), crate::hooks::CardUse::Ability, boseiju_go, t.0 as i64)])
 }
 
 fn boseiju_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
@@ -424,7 +422,7 @@ fn sokenzan(g: &mut Game, _c: CardId, p: PlayerId, post: Option<bool>) -> Res<Ve
     if post != Some(false) || !can_pay(g, p, cost, "R", false) || lands < 6 {
         return Ok(vec![]);
     }
-    Ok(vec![opt(1.5, "channel Sokenzan".into(), sokenzan_go, cost as i64)])
+    Ok(vec![Opt::uses(1.5, "channel Sokenzan".into(), crate::hooks::CardUse::Ability, sokenzan_go, cost as i64)])
 }
 
 fn sokenzan_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
@@ -1099,7 +1097,13 @@ fn tolaria(g: &mut Game, _c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec
         return Ok(vec![]);
     }
     let label = format!("transmute Tolaria West ({})", name_of(g, t));
-    Ok(vec![opt(if in_wish { 2.5 } else { 1.5 }, label, tolaria_go, t.0 as i64)])
+    Ok(vec![Opt::uses(
+        if in_wish { 2.5 } else { 1.5 },
+        label,
+        crate::hooks::CardUse::SorceryAbility,
+        tolaria_go,
+        t.0 as i64,
+    )])
 }
 
 fn tolaria_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {

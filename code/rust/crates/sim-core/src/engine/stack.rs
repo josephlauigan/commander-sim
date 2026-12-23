@@ -2109,11 +2109,8 @@ pub fn counter_window_by(
     imp: f64,
     aff: Vec<(PlayerId, f64)>,
 ) -> Res<(bool, Option<CardId>)> {
-    // a spell that can't be countered still gets its round of priority with a person at the table: it may be targeted
-    // for a counterspell's other effects, taken (Commandeer) or changed
-    if !g.humans.any() && uncounterable(g, p, c) {
-        return Ok((true, None));
-    }
+    // (a spell that can't be countered gets its round of priority too: it may be targeted for a counterspell's other
+    // effects, taken (Commandeer), exiled (Mindbreak Trap) or changed)
     let name = g.db.get(c).name.to_string();
     let mut it = new_item(g, p, Some(c), Ctx::default(), "hand", imp, StackKind::Spell, name);
     it.aff = aff;
@@ -2155,8 +2152,6 @@ pub fn carry_targets(ctx: &mut Ctx, sent: &Ctx, now: &Ctx) {
 /// a card-coded spell on the stack, its cast triggers above it, ahead of its round of priority (`cast_finish`)
 pub struct Pending {
     id: u32,
-    /// the spell
-    card: CardId,
     /// the card that is cast, the spell itself unless it is a face of another (Harnfel, Tergrid's Lantern)
     phys: CardId,
     /// where it was cast from, as `cast::cast_card`'s zones: "hand", "gy" (flashback: exiled instead of reaching the
@@ -2174,6 +2169,11 @@ impl Pending {
             it.generic = true;
         }
         self
+    }
+
+    /// its stack item
+    pub fn id(&self) -> u32 {
+        self.id
     }
 
     /// the spell is a face of the card `phys`: that card goes where a counter sends it
@@ -2227,7 +2227,7 @@ pub fn cast_push(
     let mut it = new_item(g, p, Some(c), ctx.clone(), zone, imp, StackKind::Spell, name);
     it.aff = aff;
     let mark = g.trig_queue.len();
-    Pending { id: push_item(g, it), card: c, phys: c, zone, sent: ctx, mark }
+    Pending { id: push_item(g, it), phys: c, zone, sent: ctx, mark }
 }
 
 /// the triggers queued since `spell` went on the stack go above it (CR 601.2i), also while something else resolves
@@ -2240,11 +2240,9 @@ pub fn flush_above(g: &mut Game, spell: &Pending) -> Res {
 /// target a response changed), and the caller puts the card away. None: it doesn't, and the card has already been put
 /// where that sends it (`cast::countered_to_zone`); the caller does nothing more with it
 pub fn cast_finish(g: &mut Game, p: PlayerId, spell: Pending) -> Res<Option<(PlayerId, Ctx)>> {
-    let Pending { id, card: c, phys, zone, sent, .. } = spell;
+    let Pending { id, phys, zone, sent, .. } = spell;
     let Some(it) = item(g, id).cloned() else { return Ok(None) };
-    // (nobody at the table and nothing can answer it: no round of priority, as `counter_window_by`)
-    let quiet = !g.humans.any() && uncounterable(g, p, c);
-    let out = if g.over || !g.player(p).alive || it.countered || quiet {
+    let out = if g.over || !g.player(p).alive || it.countered {
         remove_item(g, id);
         it
     } else {
@@ -2378,14 +2376,6 @@ pub fn own_target(g: &Game, who: PlayerId, taken: &[PermId], spell: CardId) -> R
     Ok(cands.into_iter().max_by(|&a, &b| pval(g, a).total_cmp(&pval(g, b))))
 }
 
-/// can a spell card c of p's not be countered at all
-fn uncounterable(g: &Game, p: PlayerId, c: CardId) -> bool {
-    g.db.get(c).tag(Tag::Unc)
-        || crate::engine::hooks::any_uncounterable(g, p, c)
-        || mistrised(g, c)
-        || crate::engine::values::veil_shield(g, p)
-}
-
 /// stack_window, also returning the card that countered the item
 pub fn stack_window_keep(g: &mut Game, p: PlayerId, new: StackItem) -> Res<(bool, Option<CardId>)> {
     let it = stack_window_item(g, p, new)?;
@@ -2403,6 +2393,16 @@ pub fn stack_window_item(g: &mut Game, p: PlayerId, new: StackItem) -> Res<Stack
 fn window_item(g: &mut Game, p: PlayerId, new: StackItem, rings: bool) -> Res<StackItem> {
     let id = push_item(g, new);
     window_pushed(g, p, id, rings)
+}
+
+/// the round of priority of the item `id` is for the people at the table: no AI would answer it with nobody there, so
+/// none answers it with a person there (an AI's play never depends on who else is seated). It still answers what a person
+/// does above it
+pub fn only_people(g: &mut Game, id: u32) {
+    let ais: Vec<PlayerId> = g.players.iter().map(|q| q.id).filter(|&q| !crate::human::is_human(g, q)).collect();
+    if let Some(it) = g.stack.iter_mut().find(|x| x.id == id) {
+        it.passed.extend(ais);
+    }
 }
 
 /// put an item on the stack, ahead of its round of priority (`window_pushed`): its id
@@ -3081,6 +3081,9 @@ pub fn counter_alt_label(g: &Game, q: PlayerId, ctr: CardId, spell: Option<CardI
 
 /// `counter_alt_label` without the taxes, for a caller that asks about them itself
 pub fn counter_alt_open(g: &Game, q: PlayerId, ctr: CardId, spell: Option<CardId>) -> Option<String> {
+    if g.waived == Some((q, ctr)) {
+        return None; // cast without paying its mana cost: no other alternative cost (CR 118.9a)
+    }
     let t = &g.db.get(ctr).tags;
     let blues = !blue_in_hand(g, q, ctr).is_empty();
     if t.has(Tag::Fierce) && commander_out(g, q) {

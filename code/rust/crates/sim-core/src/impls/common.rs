@@ -2322,10 +2322,6 @@ fn opt_ability(utility: f64, label: String, src: PermId, f: crate::hooks::Abilit
     Opt { utility, label, act: Some(Action::Ability { src, f, arg }) }
 }
 
-fn opt_plan(utility: f64, label: String, f: crate::hooks::PlanFn, arg: i64) -> Opt {
-    Opt { utility, label, act: Some(Action::Plan { f, arg }) }
-}
-
 // ======================================================== staples: spells
 /// Fact or Fiction (Approximate): the opponent's split is modeled as: you keep the best two of five. (rules.py's
 /// split replaces it.)
@@ -2396,12 +2392,10 @@ fn otawara(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec
         .filter(|&m| {
             !untargetable(g, m)
                 && !g.perm(m).phased
-                && (g.is_creature(m)
-                    || def(g, m).is_some_and(|d| {
-                        d.types.has(Types::ARTIFACT)
-                            || d.types.has(Types::ENCHANTMENT)
-                            || d.types.has(Types::PLANESWALKER)
-                    }))
+                && (g.is_creature(m) || {
+                    let t = crate::engine::values::ptypes(g, m);
+                    t.has(Types::ARTIFACT) || t.has(Types::ENCHANTMENT) || t.has(Types::PLANESWALKER)
+                })
         })
         .collect();
     let Some(t) = max_by(&cands, |m| pval(g, m)) else { return Ok(vec![]) };
@@ -2409,7 +2403,13 @@ fn otawara(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec
         return Ok(vec![]);
     }
     let arg = (c.0 as i64) | ((n as i64) << 16) | ((t.0 as i64) << 24);
-    Ok(vec![opt_plan(pval(g, t) - 4.0, format!("Channel Otawara -> {}", name_of(g, t)), otawara_go, arg)])
+    Ok(vec![Opt::uses(
+        pval(g, t) - 4.0,
+        format!("Channel Otawara -> {}", name_of(g, t)),
+        crate::hooks::CardUse::Ability,
+        otawara_go,
+        arg,
+    )])
 }
 
 fn otawara_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {

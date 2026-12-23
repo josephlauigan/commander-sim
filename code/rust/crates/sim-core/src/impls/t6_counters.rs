@@ -24,7 +24,7 @@ use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, pval};
 use crate::engine::zones::{Tokens, die, draw, make_tokens, max_by, min_by, sac_worth};
 use crate::flow::Res;
-use crate::hooks::{Action, Event, Opt, Registry, TrigAct, Trigger};
+use crate::hooks::{Event, Opt, Registry, TrigAct, Trigger};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::satsum::SatSum;
 use crate::state::{Ctx, Game, StackItem, StackKind};
@@ -42,10 +42,6 @@ fn remove_card(v: &mut Vec<CardId>, c: CardId) {
     if let Some(i) = v.iter().position(|&x| x == c) {
         v.remove(i);
     }
-}
-
-fn plan(utility: f64, label: String, f: crate::hooks::PlanFn, arg: i64) -> Opt {
-    Opt { utility, label, act: Some(Action::Plan { f, arg }) }
 }
 
 // ================================================================== alternative costs
@@ -701,7 +697,13 @@ fn dizzy_transmute_opts(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>
     if !has_target {
         return Ok(vec![]);
     }
-    Ok(vec![plan(2.5, "Dizzy Spell: transmute".into(), dizzy_transmute_go, c.0 as i64)])
+    Ok(vec![Opt::uses(
+        2.5,
+        "Dizzy Spell: transmute".into(),
+        crate::hooks::CardUse::SorceryAbility,
+        dizzy_transmute_go,
+        c.0 as i64,
+    )])
 }
 
 fn dizzy_transmute_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {

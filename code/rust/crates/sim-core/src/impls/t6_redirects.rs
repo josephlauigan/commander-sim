@@ -281,7 +281,7 @@ pub fn redirect_counter(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
 /// (the creatures that stop the most damage: toughness then power).
 fn malfunction_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     if let Some(t) = ctx.target.filter(|&t| g.perm(t).on_bf && g.perm(t).owner != p) {
-        let artifact = g.perm(t).cd.is_some_and(|c| g.db.get(c).types.has(crate::cards::Types::ARTIFACT));
+        let artifact = crate::engine::values::ptypes(g, t).has(crate::cards::Types::ARTIFACT);
         if artifact {
             apply_removal(g, Some(p), t, "destroy", None)?;
             return Ok("gy");

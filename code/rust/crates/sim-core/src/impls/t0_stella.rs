@@ -558,9 +558,7 @@ fn baral_targets(g: &Game, p: PlayerId, c: CardId) -> Vec<PermId> {
         .into_iter()
         .filter(|&m| {
             let x = g.perm(m);
-            x.owner != p
-                && !x.token
-                && (g.is_creature(m) || x.cd.is_some_and(|cd| g.db.get(cd).types.has(Types::ARTIFACT)))
+            x.owner != p && !x.token && (g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::ARTIFACT))
         })
         .collect();
     tg.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
@@ -887,7 +885,13 @@ fn refrain_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
     if theirs < 3 || g.player(p).suspended.iter().any(|e| e.0 == c) {
         return Ok(vec![]);
     }
-    Ok(vec![plan(1.3 + 0.1 * theirs as f64, "suspend Rousing Refrain".into(), refrain_go, c.0 as i64)])
+    Ok(vec![Opt::uses(
+        1.3 + 0.1 * theirs as f64,
+        "suspend Rousing Refrain".into(),
+        crate::hooks::CardUse::Suspend,
+        refrain_go,
+        c.0 as i64,
+    )])
 }
 
 fn refrain_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
@@ -1368,7 +1372,7 @@ fn plot_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
         }
         Some(_) => vec![],
         None if post && can_pay(g, p, gn, pips, false) => {
-            vec![plan(1.35, format!("plot {name}"), plot_go, c.0 as i64)]
+            vec![Opt::uses(1.35, format!("plot {name}"), crate::hooks::CardUse::Plot, plot_go, c.0 as i64)]
         }
         None => vec![],
     })
@@ -1515,7 +1519,13 @@ fn typhoon_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
     if x < 3 {
         return Ok(vec![]);
     }
-    Ok(vec![plan(0.8 + 0.5 * x.min(8) as f64, format!("cycle Shark Typhoon (X = {x})"), typhoon_cycle, c.0 as i64)])
+    Ok(vec![Opt::uses(
+        0.8 + 0.5 * x.min(8) as f64,
+        format!("cycle Shark Typhoon (X = {x})"),
+        crate::hooks::CardUse::Ability,
+        typhoon_cycle,
+        c.0 as i64,
+    )])
 }
 
 fn typhoon_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {

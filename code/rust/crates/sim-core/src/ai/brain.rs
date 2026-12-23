@@ -1499,7 +1499,9 @@ pub fn hook_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bool>
     }
     for c in g.player(p).gy.clone() {
         if let Some(f) = g.registry.get(c).and_then(|i| i.gy_options) {
-            o.extend(f(g, c, p, post)?);
+            let mut plays = f(g, c, p, post)?;
+            unlocked(g, p, c, "gy", &mut plays);
+            o.extend(plays);
         }
     }
     o.extend(crate::impls::t12_windgrace::emblem_retrace_options(g, p, post)?); // --- urdragon: Wrenn and Six's emblem
@@ -1508,11 +1510,7 @@ pub fn hook_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bool>
     for c in g.player(p).hand.clone() {
         if let Some(f) = g.registry.get(c).and_then(|i| i.hand_options) {
             let mut plays = f(g, c, p, post)?;
-            // a spell cast by the card's own code is barred as any other (Teferi, Silence); cycling and channel are
-            // abilities
-            if !plays.is_empty() && g.cast_checks() && !g.db.get(c).land && !castable(g, p, c, "hand") {
-                plays.retain(|x| crate::human::alt::activated_label(&x.label));
-            }
+            unlocked(g, p, c, "hand", &mut plays);
             o.extend(plays);
         }
     }
@@ -1529,6 +1527,21 @@ pub fn hook_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bool>
     o.extend(crate::cardcode::land_options(g, p, post)?);
     o.extend(crate::cardcode::combo_options(g, p, s.ctr_risk, post)?);
     Ok(o)
+}
+
+/// Drop the plays of card c that a lock forbids. A spell cast by the card's own code is barred as any other (Teferi,
+/// Silence), and so is a suspend; Pithing Needle stops its activated abilities; a foretell, a plot and a land drop are
+/// neither
+fn unlocked(g: &Game, p: PlayerId, c: CardId, zone: &str, plays: &mut Vec<Opt>) {
+    if plays.is_empty() || !g.cast_checks() {
+        return;
+    }
+    let may_cast = castable(g, p, c, zone);
+    let needled = crate::impls::t6_stax::needle_stops(g, &g.db.get(c).name);
+    plays.retain(|x| match crate::human::alt::use_of(x) {
+        None => may_cast,
+        Some(how) => (may_cast || !how.needs_cast()) && !(needled && how.activated()),
+    });
 }
 
 /// Gandalf, Friend of the Shire: flexible sorceries (card draw, tutors, token makers, targeted removal) with no

@@ -288,7 +288,7 @@ pub(super) fn cast_blocked(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> 
         && g.player(p).treasures == 0
         && !g.player(p).perms.iter().any(|&m| {
             let x = g.perm(m);
-            (g.is_creature(m) || x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))) && !x.phased
+            (g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)) && !x.phased
         })
     {
         return Some("Deadly Dispute needs an artifact or creature to sacrifice as you cast it.".into());
@@ -486,7 +486,8 @@ pub fn snuff_alt_open(g: &Game, p: PlayerId, c: CardId) -> bool {
 /// Mastery's {1}{B}), or Snuff Out's 4 life with a Swamp. None: none.
 pub fn spell_alt_label(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
     let d = g.db.get(c);
-    if d.tag(Tag::Ctr) || !g.player(p).hand.contains(&c) {
+    // (a spell cast without paying its mana cost takes no other alternative cost, CR 118.9a)
+    if d.tag(Tag::Ctr) || !g.player(p).hand.contains(&c) || g.waived == Some((p, c)) {
         return None;
     }
     if d.tag(Tag::Freecmd) && engine::values::commander_out(g, p) && engine::altcost::tax_payable(g, p, c) {

@@ -546,7 +546,7 @@ fn gryff_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     Ok(vec![Opt {
         utility: 1.8,
         label: "Gryff's Boon (graveyard)".into(),
-        act: Some(Action::Plan { f: gryff_go, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::SorceryAbility, f: gryff_go, arg: c.0 as i64 }),
     }])
 }
 
@@ -1581,7 +1581,13 @@ fn archfiend_unearth(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -
     if small < 5.0 {
         return Ok(vec![]);
     }
-    Ok(vec![opt_plan(small / 3.0, "unearth Archfiend of Sorrows".into(), archfiend_go, c.0 as i64)])
+    Ok(vec![Opt::uses(
+        small / 3.0,
+        "unearth Archfiend of Sorrows".into(),
+        crate::hooks::CardUse::SorceryAbility,
+        archfiend_go,
+        c.0 as i64,
+    )])
 }
 
 fn archfiend_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
@@ -2313,12 +2319,8 @@ fn cast_mode(g: &mut Game, p: PlayerId, c: CardId, mode: Sym) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 0, "BG", false) {
         return Ok(false);
     }
-    remove_card(&mut g.player_mut(p).hand, c);
     pay_spell(g, p, c, 0, "BG", false)?;
-    cast_card(g, p, c, "lib", Ctx { mode: Some(mode), ..Ctx::default() })?;
-    if !g.player(p).gy.contains(&c) {
-        g.player_mut(p).gy.push(c);
-    }
+    cast_card(g, p, c, "hand", Ctx { mode: Some(mode), ..Ctx::default() })?;
     Ok(true)
 }
 
@@ -2459,12 +2461,8 @@ fn insight_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !on(g, p, t) || !can_pay_spell(g, p, c, 2, "G", false) {
         return Ok(false);
     }
-    remove_card(&mut g.player_mut(p).hand, c);
     pay_spell(g, p, c, 2, "G", false)?;
-    cast_card(g, p, c, "lib", Ctx { host: Some(t), ..Ctx::default() })?;
-    if !g.player(p).gy.contains(&c) {
-        g.player_mut(p).gy.push(c);
-    }
+    cast_card(g, p, c, "hand", Ctx { host: Some(t), ..Ctx::default() })?;
     Ok(true)
 }
 
@@ -2675,7 +2673,7 @@ fn multani(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<
     if pl.land_turn == pl.turns as i32 && !pl.hand.iter().any(|&x| g.db.get(x).land) {
         return Ok(vec![]);
     }
-    Ok(vec![opt_plan(1.5, "Multani (graveyard)".into(), multani_go, c.0 as i64)])
+    Ok(vec![Opt::uses(1.5, "Multani (graveyard)".into(), crate::hooks::CardUse::Ability, multani_go, c.0 as i64)])
 }
 
 fn multani_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {

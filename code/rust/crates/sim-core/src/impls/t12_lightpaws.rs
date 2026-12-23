@@ -447,14 +447,13 @@ pub fn protect(
     {
         crate::impls::partials::eot_kw(g, t, "hexproof");
         crate::impls::partials::eot_kw(g, t, "indestructible");
-        if g.is_creature(t) && g.perm(t).cd.is_some_and(|d| g.db.get(d).types.has(Types::ARTIFACT)) {
+        if g.is_creature(t) && crate::engine::values::ptypes(g, t).has(Types::ARTIFACT) {
             eot_pump(g, t, 2, 2);
         }
         crate::glog!(g, "    Blacksmith's Skill: {} gains hexproof and indestructible", g.perm(t).name);
         return Ok(t == m);
     }
-    let enchanted =
-        !auras_on(g, m).is_empty() || g.perm(m).cd.is_some_and(|d| g.db.get(d).types.has(Types::ENCHANTMENT));
+    let enchanted = !auras_on(g, m).is_empty() || crate::engine::values::ptypes(g, m).has(Types::ENCHANTMENT);
     if creature
         && enchanted
         && let Some(c) = in_hand(g, p, KARAMETRA)
@@ -462,8 +461,7 @@ pub fn protect(
     {
         eot_pump(g, t, 2, 2);
         // (the new controller's choice may not be enchanted: only the +2/+2 then)
-        let enchanted =
-            !auras_on(g, t).is_empty() || g.perm(t).cd.is_some_and(|d| g.db.get(d).types.has(Types::ENCHANTMENT));
+        let enchanted = !auras_on(g, t).is_empty() || crate::engine::values::ptypes(g, t).has(Types::ENCHANTMENT);
         if enchanted {
             crate::impls::partials::eot_kw(g, t, "hexproof");
             crate::impls::partials::eot_kw(g, t, "indestructible");

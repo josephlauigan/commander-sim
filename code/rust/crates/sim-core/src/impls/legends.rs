@@ -1744,7 +1744,7 @@ fn profane(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<
     if post.is_none() || g.active != Some(p) || !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "B", false) {
         return Ok(vec![]);
     }
-    Ok(vec![plan(2.2, "suspend Profane Tutor".into(), profane_go, c.0 as i64)])
+    Ok(vec![Opt::uses(2.2, "suspend Profane Tutor".into(), crate::hooks::CardUse::Suspend, profane_go, c.0 as i64)])
 }
 
 fn profane_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {

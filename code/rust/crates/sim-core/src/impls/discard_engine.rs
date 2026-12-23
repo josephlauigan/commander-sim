@@ -476,7 +476,7 @@ fn cycle_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     if !can_cycle(g, p, c) || !can_pay(g, p, generic, pips, false) {
         return Ok(vec![]);
     }
-    let act = Some(Action::Plan { f: cycle_go, arg: c.0 as i64 });
+    let act = Some(Action::Use { how: crate::hooks::CardUse::Ability, f: cycle_go, arg: c.0 as i64 });
     let cost = crate::human::mana::cost_text(generic, pips);
     if crate::human::is_human(g, p) {
         return Ok(vec![Opt { utility: 0.0, label: format!("Cycling {cost}: discard it, draw a card"), act }]);

@@ -639,13 +639,25 @@ fn turtle_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
         && let Some(t) = turtle_regrow_pick(g, p, c)
     {
         let u = (card_worth(g, p, t, false) / 10.0 - 1.5).min(7.0);
-        o.push(plan(u, &format!("channel Colossal Skyturtle: {}", g.db.get(t).name), turtle_regrow_go, t.0 as i64));
+        o.push(Opt::uses(
+            u,
+            format!("channel Colossal Skyturtle: {}", g.db.get(t).name),
+            crate::hooks::CardUse::Ability,
+            turtle_regrow_go,
+            t.0 as i64,
+        ));
     }
     if can_pay(g, p, 1, "U", false)
         && let Some(t) = best_opp_creature(g, p, |_, _| true)
         && pval(g, t) >= 5.0
     {
-        o.push(plan(pval(g, t) - 2.0, "channel Colossal Skyturtle: bounce", turtle_bounce_go, t.0 as i64));
+        o.push(Opt::uses(
+            pval(g, t) - 2.0,
+            "channel Colossal Skyturtle: bounce".into(),
+            crate::hooks::CardUse::Ability,
+            turtle_bounce_go,
+            t.0 as i64,
+        ));
     }
     Ok(o)
 }

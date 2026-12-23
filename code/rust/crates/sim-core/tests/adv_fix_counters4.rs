@@ -116,7 +116,8 @@ fn coded_plays(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Vec<Opt> {
     let mut v: Vec<Opt> = vec![];
     for post in [Some(false), Some(true), None] {
         for o in f(g, c, p, post).unwrap() {
-            if matches!(o.act, Some(Action::Plan { .. })) && !v.iter().any(|x| x.label == o.label) {
+            if matches!(o.act, Some(Action::Plan { .. } | Action::Use { .. })) && !v.iter().any(|x| x.label == o.label)
+            {
                 v.push(o);
             }
         }
@@ -229,7 +230,6 @@ fn bauble_and_mirror_stop_a_free_counterspell() {
 
 // ================================================================== what the AI may still do under a cast lock
 #[test]
-#[ignore = "adv4: the AI no longer cycles, foretells, plots or suspends once it can't cast, open"]
 fn an_ai_that_cannot_cast_may_still_cycle_foretell_and_plot() {
     let labels = |lock: bool, name: &str| {
         let mut g = game();
@@ -262,7 +262,6 @@ fn an_ai_that_cannot_cast_may_still_cycle_foretell_and_plot() {
 
 // ================================================================== copies on the stack
 #[test]
-#[ignore = "adv4: a person must pass once for each copy of a granted storm, open"]
 fn thirty_copies_do_not_ask_a_person_thirty_times() {
     let mut g = game();
     let c = card(&g, "Lightning Bolt");
@@ -276,7 +275,6 @@ fn thirty_copies_do_not_ask_a_person_thirty_times() {
 }
 
 #[test]
-#[ignore = "adv4: an AI answers a copy of a spell only when a person sits at the table, open"]
 fn an_ai_answers_a_copy_whether_or_not_a_person_is_there() {
     let hand_left = |there: bool| {
         let mut g = game();
@@ -402,7 +400,6 @@ fn every_card_coded_play_ends_in_one_zone() {
 }
 
 #[test]
-#[ignore = "adv4: Planar Genesis vanishes uncast, Golgari Charm and Hunter's Insight are duplicated when countered, open"]
 fn planar_genesis_golgari_charm_and_hunters_insight_end_in_one_zone() {
     let (_, bad) = coded_ends(|name| LOSES_COUNT.contains(&name));
     assert!(bad.is_empty(), "{bad:#?}");
@@ -514,7 +511,6 @@ fn an_alternative_cost_is_offered_exactly_when_it_can_be_paid() {
 }
 
 #[test]
-#[ignore = "adv4: a free counterspell that can't be cast has already spent its tax, open"]
 fn a_refused_free_deprive_costs_no_mana() {
     let mut g = game();
     perm(&mut g, P1, "Thalia, Guardian of Thraben");
@@ -652,14 +648,12 @@ fn a_stop_is_given_exactly_when_the_menu_has_something_to_do() {
 }
 
 #[test]
-#[ignore = "adv4: no stop for Emrakul, the Exigent Doom's {3}, exile this card from hand, open"]
 fn a_stop_for_the_exigent_dooms_hand_ability() {
     let (_, _, missed) = stops(|name, zone| name == "Emrakul, the Exigent Doom" && zone == "hand");
     assert!(missed.is_empty(), "the menu runs it and there was no stop: {missed:#?}");
 }
 
 #[test]
-#[ignore = "adv4: a person can't pay life for Dismember's Phyrexian mana, open"]
 fn dismember_can_be_paid_with_life() {
     for mana in [vec![('U', 1)], vec![('B', 1), ('U', 1)]] {
         let mut g = game();
@@ -674,7 +668,6 @@ fn dismember_can_be_paid_with_life() {
 }
 
 #[test]
-#[ignore = "adv4: Ertai Resurrected can't be cast free from exile without a spell to counter, open"]
 fn ertai_may_be_cast_free_with_nothing_to_counter() {
     let c = card(&game(), "Ertai Resurrected");
     // a creature with flash: its enters ability chooses "up to one"
@@ -683,7 +676,6 @@ fn ertai_may_be_cast_free_with_nothing_to_counter() {
 
 // ================================================================== redirects from exile, and a spell that returns spells
 #[test]
-#[ignore = "adv4: a redirect cast free from exile does nothing, open"]
 fn a_redirect_cast_free_from_exile_works() {
     let mut idle = vec![];
     for name in ["Deflecting Swat", "Misdirection", "Commandeer"] {
@@ -705,7 +697,6 @@ fn a_redirect_cast_free_from_exile_works() {
 }
 
 #[test]
-#[ignore = "adv4: Reprieve returns a permanent, not a spell, open"]
 fn reprieve_returns_a_spell() {
     let mut g = game();
     let titan = perm(&mut g, P1, "Sun Titan");
@@ -742,7 +733,6 @@ fn a_channel_ability_is_an_ability_on_the_stack() {
 }
 
 #[test]
-#[ignore = "adv4: a person's Boseiju can't target an artifact token, open"]
 fn boseiju_can_destroy_an_artifact_token() {
     let mut g = game();
     let types = vec!["construct", "artifact"];
@@ -818,7 +808,6 @@ fn the_triggers_wait_when_the_caster_dies_in_the_middle() {
 
 // ================================================================== a spell taken by another player
 #[test]
-#[ignore = "adv4: a Demonic Consultation taken with Commandeer still exiles its caster's library, open"]
 fn a_taken_consultation_leaves_its_casters_library_alone() {
     let mut g = game();
     let c = hand(&mut g, P1, &["Demonic Consultation"])[0];

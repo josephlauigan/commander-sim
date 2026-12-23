@@ -882,6 +882,9 @@ pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u
 
 pub fn can_pay(g: &Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -> bool {
     if crate::human::is_human(g, p) {
+        if g.reach == Some(p) {
+            return crate::human::mana::could_pay(g, p, generic, pips);
+        }
         return crate::human::mana::pool_can_pay(g, p, generic, pips); // practice mode: from the person's pool
     }
     let u = mana_units(g, p, convoke);
@@ -891,6 +894,9 @@ pub fn can_pay(g: &Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -
 /// Affordability for a spell, including sources restricted to casting it and the colours its mana hooks give for it.
 pub fn can_pay_spell(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str, convoke: bool) -> bool {
     if crate::human::is_human(g, p) {
+        if g.reach == Some(p) {
+            return crate::human::mana::could_pay_card(g, p, c, generic, pips);
+        }
         return crate::human::mana::card_cost_problem(g, p, c, generic, pips).is_none();
     }
     let _peek = peek(c);

@@ -545,9 +545,7 @@ fn kick_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let before: Vec<PermId> = g.player(p).perms.clone();
-    if !cast_card(g, p, c, "hand", Ctx { kicks: k, ..Ctx::default() })? {
-        return Ok(true);
-    }
+    cast_card(g, p, c, "hand", Ctx { kicks: k, ..Ctx::default() })?;
     let Some(m) = g.player(p).perms.iter().copied().find(|&m| !before.contains(&m) && g.perm(m).cd == Some(c)) else {
         return Ok(true);
     };

@@ -702,7 +702,7 @@ pub(crate) fn mdfc_land_opt(g: &Game, c: CardId, p: PlayerId, post: Option<bool>
     Some(Opt {
         utility: 2.5,
         label: format!("play {} as a land", g.db.get(c).name),
-        act: Some(Action::Plan { f: mdfc_land_go, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Land, f: mdfc_land_go, arg: c.0 as i64 }),
     })
 }
 
@@ -963,7 +963,7 @@ fn gates_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     Ok(vec![Opt {
         utility: 1.0,
         label: "put Talon Gates onto the battlefield".into(),
-        act: Some(Action::Plan { f: gates_put_go, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: gates_put_go, arg: c.0 as i64 }),
     }])
 }
 

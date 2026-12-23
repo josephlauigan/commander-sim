@@ -289,7 +289,7 @@ fn crawler_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
     Ok(vec![Opt {
         utility: u,
         label: "Canyon Crawler (swampcycling)".into(),
-        act: Some(Action::Plan { f: crawler_cycle, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: crawler_cycle, arg: c.0 as i64 }),
     }])
 }
 
@@ -601,7 +601,7 @@ fn apex_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Ve
     Ok(vec![Opt {
         utility: u,
         label: "Apex Witchstalker (basic landcycling)".into(),
-        act: Some(Action::Plan { f: apex_cycle, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: apex_cycle, arg: c.0 as i64 }),
     }])
 }
 
@@ -1154,7 +1154,7 @@ fn spray_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
         return Ok(vec![Opt {
             utility: 0.9,
             label: "Locust Spray (cycling)".into(),
-            act: Some(Action::Plan { f: spray_cycle, arg: c.0 as i64 }),
+            act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: spray_cycle, arg: c.0 as i64 }),
         }]);
     }
     Ok(vec![])

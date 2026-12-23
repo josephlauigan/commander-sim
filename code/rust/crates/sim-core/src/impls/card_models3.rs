@@ -286,9 +286,7 @@ pub fn cornucopia_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::glog!(g, "  {} casts {CORNUCOPIA} (X = {x})", g.player(p).name);
     let n0 = g.perms.len();
     let ctx = Ctx { x: x as i32, ..Ctx::default() };
-    if !crate::engine::cast::cast_card(g, p, c, "hand", ctx)? {
-        return Ok(true);
-    }
+    crate::engine::cast::cast_card(g, p, c, "hand", ctx)?; // (countered: no new permanent; taken: it has its counters)
     let m = (n0..g.perms.len())
         .map(|i| PermId(i as u32))
         .find(|&m| g.perm(m).on_bf && g.perm(m).cd == Some(c) && g.perm(m).data.get(DataKey::Charge).is_none());

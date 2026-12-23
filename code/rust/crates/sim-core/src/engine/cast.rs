@@ -45,7 +45,7 @@ pub fn sac_fodder(g: &Game, p: PlayerId, what: &str, exclude: Option<PermId>) ->
                 && !x.is_cmd
                 && !no_sac(g, m)
                 && ((cre && g.is_creature(m))
-                    || (art && x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)))
+                    || (art && crate::engine::values::ptypes(g, m).has(Types::ARTIFACT))
                     || what == "permanent")
         })
         .collect();
@@ -109,7 +109,7 @@ pub fn additional_cost(g: &mut Game, p: PlayerId, c: CardId, dry: bool) -> Res<b
                     !x.phased
                         && !no_sac(g, m)
                         && ((cre && g.is_creature(m))
-                            || (art && x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)))
+                            || (art && crate::engine::values::ptypes(g, m).has(Types::ARTIFACT))
                             || what == "permanent")
                 })
                 .collect();
@@ -899,6 +899,9 @@ fn gy_of(ctx: &Ctx, p: PlayerId) -> PlayerId {
 
 /// p casts card c (already paid for) from zone ('hand', 'gy', 'cmd', 'escape', 'mgy', 'lib'). It goes on the stack;
 /// true if it resolved. Python's `cast_card`.
+/// p casts c from `zone`: its triggers, the responses and its resolution. True: it resolved for p. False: it was countered
+/// or not cast, or a response took it (Commandeer: it resolved for someone else), so card code that carries part of the
+/// effect out afterwards does nothing for p.
 pub fn cast_card(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> Res<bool> {
     // Payment has finished. Responses, triggers and resolution pay their own costs.
     let spending = g.player_mut(p).pool.spending.take();
@@ -1075,8 +1078,12 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         let judged = crate::impls::cloud::judgment_watch(g, &ctx); // --- cloud-gaps: Judgment of Alexander in hand
         // (a spell that can't be countered keeps the window open: Mindbreak Trap still exiles it)
         let open = crate::engine::stack::trap_exilable(g, &item);
-        if !(imp > 0.0 || !aff.is_empty() || human_near || judged) || !open {
+        let answered = imp > 0.0 || !aff.is_empty() || judged;
+        if !(answered || human_near) || !open {
             return Ok(Some(true)); // nobody would answer it
+        }
+        if !answered {
+            crate::engine::stack::only_people(g, id);
         }
         let done = window_pushed(g, p, id, false)?;
         let ok = !done.countered;
@@ -1107,7 +1114,7 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
     }
     resolve(g, rp, c, &ctx, zone)?;
     check_state(g)?;
-    Ok(true)
+    Ok(rp == p)
 }
 
 /// Where a countered spell goes (cast from `zone` with `ctx`, countered by `by`, `p` its caster): its owner's graveyard, unless
@@ -1753,19 +1760,25 @@ pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast:
     if g.over || t.has(Tag::Ctr) || (t.has(Tag::Crackle) && ctx.x == 0) {
         return Ok(()); // nothing to counter; X copies as 0
     }
-    // with a person at the table the copy is on the stack, where it can be answered
-    if g.humans.any() {
-        let (imp, aff) = spell_imp(g, p, c, &ctx);
-        let mut it = crate::engine::stack::spell_item(g, p, c, ctx, imp);
-        (it.zone, it.aff) = ("copy", aff);
-        it.name = format!("copy of {}", it.name); // not cast: the prompts say whose copy it is
-        let done = crate::engine::stack::stack_window_item(g, p, it)?;
-        if done.countered || g.over || !g.player(done.controller).alive {
-            return Ok(()); // (a copy goes to no zone)
-        }
-        return resolve(g, done.controller, c, &done.ctx, "copy");
+    // the copy is on the stack, where it can be answered: as a spell that is cast (`cast_card`), when an AI would answer
+    // it, and for any person's priority
+    let (imp, aff) = spell_imp(g, p, c, &ctx);
+    let answered = imp > 0.0 || !aff.is_empty() || crate::impls::cloud::judgment_watch(g, &ctx);
+    if !(answered || g.humans.any()) {
+        return resolve(g, p, c, &ctx, "copy");
     }
-    resolve(g, p, c, &ctx, "copy")
+    let mut it = crate::engine::stack::spell_item(g, p, c, ctx, imp);
+    (it.zone, it.aff) = ("copy", aff);
+    it.name = format!("copy of {}", it.name); // not cast: the prompts say whose copy it is
+    let id = crate::engine::stack::push_item(g, it);
+    if !answered {
+        crate::engine::stack::only_people(g, id);
+    }
+    let done = crate::engine::stack::window_pushed(g, p, id, false)?;
+    if done.countered || g.over || !g.player(done.controller).alive {
+        return Ok(()); // (a copy goes to no zone)
+    }
+    resolve(g, done.controller, c, &done.ctx, "copy")
 }
 
 /// cast a copy of instant/sorcery card c (Panoptic Mirror): a real cast that can be countered; no card moves
@@ -1776,9 +1789,15 @@ pub fn cast_spell_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) 
     pl.stat("spells_cast", 1);
     crate::glog!(g, "  {} casts a copy of {}", g.player(p).name, g.db.get(c).name);
     let (imp, aff) = spell_imp(g, p, c, &ctx);
-    // (a person at the table gets their round of priority on any copy, whatever the AI rates it)
-    let spell = if imp > 0.0 || !aff.is_empty() || g.humans.any() {
-        Some(crate::engine::stack::cast_begin(g, p, c, "copy", ctx.clone(), imp, aff)?)
+    // (a person at the table gets their round of priority on any copy, whatever the AI rates it; an AI answers it when
+    // it would with nobody there)
+    let answered = imp > 0.0 || !aff.is_empty() || crate::impls::cloud::judgment_watch(g, &ctx);
+    let spell = if answered || g.humans.any() {
+        let pending = crate::engine::stack::cast_begin(g, p, c, "copy", ctx.clone(), imp, aff)?;
+        if !answered {
+            crate::engine::stack::only_people(g, pending.id());
+        }
+        Some(pending)
     } else {
         on_cast(g, p, c)?;
         crate::impls::card_models3::spell_targeted(g, &ctx)?; // the copy is a spell: its target "becomes the target"

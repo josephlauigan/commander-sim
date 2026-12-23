@@ -424,7 +424,13 @@ fn skeleton(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec
         return Ok(vec![]);
     }
     let u = 0.5 + death_value(g, p, None) / 2.0;
-    Ok(vec![plan(u, "return Reassembling Skeleton".into(), skeleton_go, c.0 as i64)])
+    Ok(vec![Opt::uses(
+        u,
+        "return Reassembling Skeleton".into(),
+        crate::hooks::CardUse::Ability,
+        skeleton_go,
+        c.0 as i64,
+    )])
 }
 
 pub(crate) fn skeleton_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {

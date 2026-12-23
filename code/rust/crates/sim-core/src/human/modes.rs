@@ -204,7 +204,9 @@ fn ways(g: &Game, p: PlayerId, c: CardId) -> Vec<(Way, String)> {
         }
         "Muddle the Mixture" | "Perplex" => {
             add(counter, Way::Counter, "counter the spell");
-            add(legal::sorcery_timing(g, p).is_none(), Way::Transmute, "transmute");
+            // (transmute is an ability of the card in the hand: not of one cast from exile, `Game::waived`)
+            let in_hand = g.waived != Some((p, c));
+            add(in_hand && legal::sorcery_timing(g, p).is_none(), Way::Transmute, "transmute");
         }
         "Louisoix's Sacrifice" => {
             add(counter, Way::Counter, "counter a noncreature spell");
@@ -287,6 +289,7 @@ fn way_paid(g: &Game, p: PlayerId, c: CardId, way: Way) -> bool {
     // or a legendary creature instead of the {2}: the {U} must not come from the creature that goes
     matches!(way, Way::Counter | Way::CounterAbility) && &*g.db.get(c).name == "Louisoix's Sacrifice" && {
         let (gn, pips) = stack::sacrifice_cost(g, p, c);
+        let (gn, pips) = mana::owed(g, p, c, gn, &pips);
         g.player(p).perms.iter().any(|&m| {
             g.is_creature(m)
                 && !g.perm(m).phased

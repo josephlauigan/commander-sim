@@ -75,7 +75,7 @@ fn cloud_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     Ok(vec![Opt {
         utility: 0.9,
         label: "cycle Cloud of Faeries".into(),
-        act: Some(Action::Plan { f: cloud_cycle, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: cloud_cycle, arg: c.0 as i64 }),
     }])
 }
 

@@ -258,7 +258,7 @@ fn ruins_cycle(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
     Ok(vec![Opt {
         utility: u,
         label: "plainscycle Angel of the Ruins".into(),
-        act: Some(Action::Plan { f: ruins_cycle_go, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: ruins_cycle_go, arg: c.0 as i64 }),
     }])
 }
 

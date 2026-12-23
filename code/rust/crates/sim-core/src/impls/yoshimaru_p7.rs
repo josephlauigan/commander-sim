@@ -23,7 +23,6 @@
 //! lists the creatures it may aim at (`combatants`) and when the person's declare-blockers stop is worth it
 //! (`eiganjo_ready`).
 
-use super::t3::plan;
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::repl;
@@ -303,7 +302,13 @@ fn takenuma_options(g: &mut Game, _c: CardId, p: PlayerId, post: Option<bool>) -
     if best < 30.0 {
         return Ok(vec![]);
     }
-    Ok(vec![plan(1.0 + (best / 60.0).min(1.5), "channel Takenuma".into(), takenuma_go, cost as i64)])
+    Ok(vec![Opt::uses(
+        1.0 + (best / 60.0).min(1.5),
+        "channel Takenuma".into(),
+        crate::hooks::CardUse::Ability,
+        takenuma_go,
+        cost as i64,
+    )])
 }
 
 fn takenuma_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {

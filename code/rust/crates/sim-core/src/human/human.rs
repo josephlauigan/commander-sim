@@ -28,7 +28,7 @@ use crate::flow::Stop;
 use crate::hooks::{Action, Event};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::satsum::SatSum;
-use crate::state::{Ctx, Game, StackItem, StackKind, Step};
+use crate::state::{CopyPass, Ctx, Game, StackItem, StackKind, Step};
 use crate::sym::intern;
 use crate::tag::Tag;
 use serde_json::{Value, json};
@@ -176,6 +176,18 @@ pub fn stack_priority(g: &mut Game, q: PlayerId) -> Res {
     {
         return Ok(());
     }
+    // a copy: a stop only when they could do something, and passing on one passes on the rest of its batch while nothing
+    // changes (thirty copies of a storm are one question)
+    let pass = (top.zone == "copy").then(|| copy_pass(g, q, &top));
+    if let Some(now) = &pass {
+        if g.copy_pass.as_ref().is_some_and(|last| last.covers(now)) {
+            g.copy_pass = Some(Box::new(now.clone()));
+            return Ok(());
+        }
+        if mode == "respond" && !can_act(g, q)? {
+            return Ok(());
+        }
+    }
     // (a copy nobody cast, `cast::copy_spell`, is nobody's cast)
     let copied = top.zone == "copy" && top.name.starts_with("copy of ");
     let who = match (top.controller == q, copied) {
@@ -190,7 +202,27 @@ pub fn stack_priority(g: &mut Game, q: PlayerId) -> Res {
         Some(t) => format!("{tc} (countering {})", card_name(g, t)),
         None => tc,
     };
-    respond(g, q, &format!("{who} {what}"), top.card, Some(top.controller))
+    let n = g.stack_pushes;
+    respond(g, q, &format!("{who} {what}"), top.card, Some(top.controller))?;
+    if let Some(now) = pass.filter(|_| g.stack_pushes == n) {
+        g.copy_pass = Some(Box::new(now)); // they passed
+    }
+    Ok(())
+}
+
+/// the copy `top` as q sees it now, for `CopyPass::covers`
+fn copy_pass(g: &Game, q: PlayerId, top: &StackItem) -> CopyPass {
+    let pl = g.player(q);
+    CopyPass {
+        who: q,
+        card: top.card,
+        by: top.controller,
+        aim: (top.ctx.target, top.ctx.face, top.ctx.counter, top.ctx.perms.clone()),
+        id: top.id,
+        pushes: g.stack_pushes,
+        held: pl.hand.clone(),
+        board: pl.perms.iter().chain(&pl.lands).map(|&m| (m, g.perm(m).tapped)).collect(),
+    }
 }
 
 /// A Rings of Brighthearth copy of the person's ability has resolved (its caller applied it) and the original is still to
@@ -369,6 +401,18 @@ fn card_usable(g: &Game, q: PlayerId, c: CardId, zone: Zone) -> bool {
             (priced && legal::check_cast_gy_unpriced(g, q, c).is_none())
                 || (legal::instant_speed(g, q, c) && hook_ready(g, q, c, super::alt::gy_hook, super::alt::gy_alts))
         }
+        // a card with a route of its own: what that route would do with it in hand, the mana cost waived (`cast_waived`)
+        Zone::Exile if own_route(g, c) => {
+            let Some(owner) = super::gaps_c::exile_permits(g, q, c) else { return false };
+            let mut sim = super::as_if(g, q);
+            sim.player_mut(owner).exile.take(c);
+            sim.player_mut(q).hand.push(c);
+            sim.waived = Some((q, c));
+            !engine::values::silenced(g, q)
+                && cast::castable(g, q, c, "lib")
+                && engine::altcost::tax_payable(g, q, c)
+                && cast_usable(&sim, q, c)
+        }
         Zone::Exile if counter => {
             counter_cands(g, q, c).iter().any(|it| it.controller != q)
                 && engine::stack::additional_counter_cost_ok(g, q, c)
@@ -389,7 +433,6 @@ fn card_usable(g: &Game, q: PlayerId, c: CardId, zone: Zone) -> bool {
 }
 
 fn hand_usable(g: &Game, q: PlayerId, c: CardId) -> bool {
-    let d = g.db.get(c);
     // a channel or cycling ability, or a play the card's own code offers
     if super::cards::hand_ability_ready(g, q, c)
         || crate::impls::discard_engine::cycle_ready(g, q, c)
@@ -397,6 +440,12 @@ fn hand_usable(g: &Game, q: PlayerId, c: CardId) -> bool {
     {
         return true;
     }
+    cast_usable(g, q, c)
+}
+
+/// could q cast the card c in their hand as a response now
+fn cast_usable(g: &Game, q: PlayerId, c: CardId) -> bool {
+    let d = g.db.get(c);
     if super::modes::handles(g, c) {
         return super::modes::usable_in_response(g, q, c);
     }
@@ -439,8 +488,10 @@ fn hook_ready<T>(
         return false;
     }
     let any = |sim: &mut Game| offers(sim, q, c).is_ok_and(|o| !o.is_empty());
-    // within reach of what is untapped (the engine prices a seat with no person that way; a clone has none)
-    if !any(&mut g.clone()) {
+    // within reach of what is untapped: still as a person, who is offered what an AI would not take
+    let mut reach = super::as_if(g, q);
+    reach.reach = Some(q);
+    if !any(&mut reach) {
         return false;
     }
     // and offered to a person holding the mana
@@ -601,69 +652,35 @@ fn respond_loop(g: &mut Game, q: PlayerId, prompt: &str, spell: Option<CardId>, 
             return Ok(());
         }
         let n = g.stack_pushes;
-        if do_of(&act) == "cast" && !g.stack.is_empty() && act.get("zone").and_then(Value::as_str) == Some("ex") {
-            // an exiled card played free this turn (Urza's {5}, Triple Triad): a counterspell goes on the stack at a spell
-            let c = act.get("card").and_then(Value::as_u64).map(|i| CardId(i as u16));
-            if let Some(c) = c.filter(|&c| g.db.get(c).tag(Tag::Ctr) && g.players.iter().any(|x| x.exile.contains(&c)))
-            {
-                if let Some(why) = cast_counterspell_free(g, q, c)? {
+        if do_of(&act) == "cast" && !g.stack.is_empty() {
+            let answered = match act.get("zone").and_then(Value::as_str) {
+                // an exiled card played free this turn (Urza's {5}, Triple Triad), by the route it has from the hand
+                Some("ex") => {
+                    let c = act.get("card").and_then(Value::as_u64).map(|i| CardId(i as u16));
+                    match c.filter(|&c| g.players.iter().any(|x| x.exile.contains(&c))) {
+                        Some(c) if own_route(g, c) => Some(cast_waived(g, q, c, |g| respond_card(g, q, c))?),
+                        // any other counterspell goes on the stack at a spell
+                        Some(c) if g.db.get(c).tag(Tag::Ctr) => Some(match cast_counterspell_free(g, q, c)? {
+                            Some(why) => Response::Refused(why),
+                            None => Response::Done,
+                        }),
+                        _ => None,
+                    }
+                }
+                Some("cmd" | "gy" | "warp") => None,
+                _ => match hand_card(g, q, &act) {
+                    Some(c) if own_route(g, c) || g.db.get(c).tag(Tag::Ctr) => Some(respond_card(g, q, c)?),
+                    _ => None,
+                },
+            };
+            match answered {
+                Some(Response::Done) => return Ok(()),
+                Some(Response::Refused(why)) => {
                     tell_invalid(&h, q, &why);
                     continue;
                 }
-                return Ok(());
-            }
-        }
-        if do_of(&act) == "cast"
-            && !g.stack.is_empty()
-            && !matches!(act.get("zone").and_then(Value::as_str), Some("cmd" | "ex" | "gy" | "warp"))
-        {
-            if let Some(c) = hand_card(g, q, &act) {
-                // protection the AI plays through its own code: the person's version (`human::protect`)
-                let pr = match card_name(g, c).as_str() {
-                    super::protect::NOTW => Some(super::protect::not_of_this_world(g, q, c)?),
-                    super::protect::SWAT => Some(super::protect::deflecting_swat(g, q, c)?),
-                    super::redirect::MISDIRECTION => Some(super::redirect::misdirection(g, q, c)?),
-                    super::redirect::COMMANDEER => Some(super::redirect::commandeer(g, q, c)?),
-                    _ => None,
-                };
-                if let Some(r) = pr {
-                    if let Some(why) = r {
-                        tell_invalid(&h, q, &why);
-                        continue;
-                    }
-                    return Ok(());
-                }
-                if super::modes::handles(g, c) {
-                    if let Some(why) = super::modes::play(g, q, c)? {
-                        tell_invalid(&h, q, &why);
-                    } else if g.stack_pushes != n {
-                        return Ok(()); // it went on the stack and resolved
-                    }
-                    continue;
-                }
-                if g.db.get(c).tag(Tag::Ctr) {
-                    if let Some(why) = cast_counterspell(g, q, c)? {
-                        tell_invalid(&h, q, &why);
-                        continue;
-                    }
-                    return Ok(());
-                }
-                if cards::copy_card(g, c) {
-                    // Return the Favor, Dualcaster Mage: copy the spell
-                    let (top_card, top_ctl) = {
-                        let top = g.stack.last().unwrap();
-                        (top.card, top.controller)
-                    };
-                    let mut why =
-                        if card_name(g, c) != "Return the Favor" { legal::check_cast(g, q, c, "hand") } else { None };
-                    if why.is_none() {
-                        why = cards::copy_in_response(g, q, c, top_card, top_ctl)?;
-                    }
-                    if let Some(why) = why {
-                        tell_invalid(&h, q, &why);
-                    }
-                    continue;
-                }
+                Some(Response::Again) => continue,
+                None => {}
             }
         }
         if let Some(why) = apply(g, q, &act)? {
@@ -674,6 +691,102 @@ fn respond_loop(g: &mut Game, q: PlayerId, prompt: &str, spell: Option<CardId>, 
         }
     }
     Ok(())
+}
+
+/// what a response cast through its own route left to do
+enum Response {
+    /// it went on the stack and resolved: the person has passed
+    Done,
+    /// ask them again
+    Again,
+    Refused(String),
+}
+
+/// is c cast through code of its own, not `apply`: protection and redirects the AI plays through its card code
+/// (`human::protect`, `human::redirect`), modal cards (`human::modes`), copy effects (`human::cards`)
+fn own_route(g: &Game, c: CardId) -> bool {
+    matches!(
+        card_name(g, c).as_str(),
+        super::protect::NOTW | super::protect::SWAT | super::redirect::MISDIRECTION | super::redirect::COMMANDEER
+    ) || super::modes::handles(g, c)
+        || cards::copy_card(g, c)
+}
+
+/// q casts the card c in hand in response, by its own route (`own_route`) or as a counterspell
+fn respond_card(g: &mut Game, q: PlayerId, c: CardId) -> Res<Response> {
+    let n = g.stack_pushes;
+    let done = |why: Option<String>| why.map_or(Response::Done, Response::Refused);
+    Ok(match card_name(g, c).as_str() {
+        super::protect::NOTW => done(super::protect::not_of_this_world(g, q, c)?),
+        super::protect::SWAT => done(super::protect::deflecting_swat(g, q, c)?),
+        super::redirect::MISDIRECTION => done(super::redirect::misdirection(g, q, c)?),
+        super::redirect::COMMANDEER => done(super::redirect::commandeer(g, q, c)?),
+        _ if super::modes::handles(g, c) => match super::modes::play(g, q, c)? {
+            Some(why) => Response::Refused(why),
+            None if g.stack_pushes != n => Response::Done, // it went on the stack and resolved
+            None => Response::Again,
+        },
+        _ if g.db.get(c).tag(Tag::Ctr) => done(cast_counterspell(g, q, c)?),
+        // Return the Favor, Dualcaster Mage: copy the spell
+        name => {
+            let Some((top_card, top_ctl)) = g.stack.last().map(|top| (top.card, top.controller)) else {
+                return Ok(Response::Again);
+            };
+            let mut why = if name != "Return the Favor" { legal::check_cast(g, q, c, "hand") } else { None };
+            if why.is_none() {
+                why = cards::copy_in_response(g, q, c, top_card, top_ctl)?;
+            }
+            why.map_or(Response::Again, Response::Refused)
+        }
+    })
+}
+
+/// q casts c from exile without paying its mana cost (`gaps_c::exile_permits`) by the route the card has from the hand:
+/// it is in their hand while `route` runs, its mana cost waived (`Game::waived`); not cast, it goes back to exile. A card
+/// of another player ends in that player's zones.
+fn cast_waived(g: &mut Game, q: PlayerId, c: CardId, route: impl FnOnce(&mut Game) -> Res<Response>) -> Res<Response> {
+    if let Some(why) = legal::check_cast_exile(g, q, c) {
+        return Ok(Response::Refused(why));
+    }
+    let Some(owner) = super::gaps_c::exile_permits(g, q, c) else {
+        return Ok(Response::Refused(format!("You can't cast {} from exile right now.", card_name(g, c))));
+    };
+    if !engine::altcost::tax_payable(g, q, c) {
+        return Ok(Response::Refused(format!("Can't pay the extra cost of casting {}.", card_name(g, c))));
+    }
+    let copies = |v: &[CardId]| v.iter().filter(|&&x| x == c).count();
+    let (held, gy, exiled, lib) = {
+        let pl = g.player(q);
+        (copies(&pl.hand), copies(&pl.gy), copies(&pl.exile), copies(&pl.library))
+    };
+    g.player_mut(owner).exile.take(c);
+    g.player_mut(q).hand.push(c);
+    let before = g.waived.replace((q, c));
+    let answered = route(g);
+    g.waived = before;
+    if copies(&g.player(q).hand) > held {
+        // not cast after all
+        if let Some(i) = g.player(q).hand.iter().rposition(|&x| x == c) {
+            g.player_mut(q).hand.remove(i);
+            g.player_mut(owner).exile.push(c);
+        }
+    } else if owner != q {
+        // still theirs: from wherever it went among q's cards to the same place among the owner's
+        if copies(&g.player(q).gy) > gy
+            && let Some(i) = g.player(q).gy.iter().rposition(|&x| x == c)
+        {
+            g.player_mut(q).gy.remove(i);
+            g.player_mut(owner).gy.push(c);
+        } else if copies(&g.player(q).exile) > exiled && g.player_mut(q).exile.take(c) {
+            g.player_mut(owner).exile.push(c);
+        } else if copies(&g.player(q).library) > lib
+            && let Some(i) = g.player(q).library.iter().rposition(|&x| x == c)
+        {
+            g.player_mut(q).library.remove(i);
+            g.player_mut(owner).library.push(c);
+        }
+    }
+    answered
 }
 
 /// q casts counterspell c at a spell on the stack (the top one, or one they pick when there are several it can
@@ -765,7 +878,8 @@ pub fn cast_counterspell_free(g: &mut Game, q: PlayerId, c: CardId) -> Res<Optio
         Ok(x) => x,
         Err(why) => return Ok(Some(why)),
     };
-    if !engine::altcost::tax_payable(g, q, c) {
+    // (a tax is not paid for a cast that then fails on another cost: Deprive with no land to return)
+    if !engine::altcost::tax_payable(g, q, c) || !stack::additional_counter_cost_ok(g, q, c) {
         return Ok(Some(format!("Can't pay the extra cost of casting {}.", card_name(g, c))));
     }
     engine::altcost::pay_tax(g, q, c)?;
@@ -1006,6 +1120,14 @@ pub fn apply(g: &mut Game, p: PlayerId, act: &Value) -> Res<Option<String>> {
         if g.db.get(c).tag(Tag::Ctr) {
             // (the stack is empty here; with a spell on it the response loop casts the counterspell)
             return Ok(Some(format!("{} has nothing to counter right now.", card_name(g, c))));
+        }
+        if super::modes::handles(g, c) {
+            let r =
+                cast_waived(g, p, c, |g| Ok(super::modes::play(g, p, c)?.map_or(Response::Done, Response::Refused)))?;
+            return Ok(match r {
+                Response::Refused(why) => Some(why),
+                _ => None,
+            });
         }
         return cast(g, p, c, "ex");
     }
@@ -1533,7 +1655,9 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         gn += eg;
         pips.push_str(&ep);
         tgt_extra = (eg, ep.clone());
+        // (a Phyrexian symbol may be paid with life instead: asked below)
         if let Some(why) = mana::card_cost_problem(g, p, c, gn, &pips)
+            && !(!cit && !free && !legal::phyrexian_ways(g, p, c, gn, &pips).is_empty())
             && !(zone == "hand" && !cit && !free && legal::spell_alt_label(g, p, c).is_some())
         {
             return Ok(Some(format!("Can't cast {cname} on that target. {why}")));
