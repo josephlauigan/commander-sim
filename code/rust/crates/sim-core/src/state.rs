@@ -299,9 +299,9 @@ pub enum DataKey {
     /// a token made by a Tombstone Stairwell: the Stairwell (`Val::Perm`). It is destroyed at the next end step and
     /// when that Stairwell leaves the battlefield (`impls/marchesa.rs`); appended last so no discriminant moves
     Tombspawn,
-    /// a Skullclamp that already took a doomed Tombspawn this turn (a `Val::Stamp`): once per Skullclamp per turn
-    /// (`ai/pool.rs`; only set when a Tombstone Stairwell's token is clamped)
-    ClampedDoomed,
+    /// a permanent to destroy at the beginning of the next end step (`Val::Bool`): Rocket Launcher after it was
+    /// activated (`impls/fix_shared.rs`). In the slot of a retired key, so no discriminant moves
+    DestroyAtEnd,
     /// a permanent whose exhaust ability was used (`Val::Bool`): once per object, so a new object (a return, a blink, a
     /// copy) can use it again (`impls/self_mill.rs`: Liliana the Repentant); appended last so no discriminant moves
     Exhausted,

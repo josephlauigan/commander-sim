@@ -1385,7 +1385,7 @@ types = "I"
 tags = ""
 dsl = []
 status = "Full"
-note = "combo piece: assembly, casting and responses are simulated; the loop itself resolves as its result"
+note = "untap all nonland permanents you control (impls/fix_shared.rs); with Isochron Scepter the AI's loop resolves as its result, and a person can activate it each time"
 
 ["Drannith Magistrate"]
 tags = "human pow=1 tgh=3"
@@ -11069,3 +11069,10 @@ note = "taps for {B} only: the {T}, sacrifice a Swamp: add {B}{B}{B}{B} ability 
 
 ["Foot Headquarters"]
 paths_ok = "compiled: the enter life gain, the one path (zones::lands_entered fires a land's enter trigger through dsl::fire; Phase 3, land_etb_fx is gone); card code: the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
+
+# --- fix-shared-2026-12-22: engine audit, cards several of JD's decks share
+
+["Rocket Launcher"]
+dsl = [] # the compiled activation dropped the delayed destroy and the "since your most recent turn began" clause
+status = "Full"
+note = "{2}: 1 damage to any target, only if controlled since the beginning of your most recent turn; destroyed at the next end step (impls/fix_shared.rs). A person picks the target; the AI uses it to kill a player with the mana to do it, or a valuable X/1 creature. A way to win with infinite mana"

@@ -33,6 +33,7 @@ pub mod eldrazi_cast; // --- ulamog E2a (2026-12-12): Thought-Knot Seer, Oblivio
 pub mod eldrazi_core; // --- ulamog (2026-12-11): annihilator, the graveyard shuffle, Ulamog/Kozilek/Artisan cast triggers, Crusher, Darksteel
 pub mod emiel_cards; // --- emiel (2026-12-07): Village Bell-Ringer's AI timing (the cards' enters triggers are compiled)
 pub mod exigent_doom; // --- karn_reforged (2026-12-03): Emrakul, the Exigent Doom
+pub mod fix_shared; // --- engine audit (2026-12-22): cards several of JD's decks share
 pub mod fixes;
 pub mod fullauto_fixes; // --- T3a (2026-12-11): Stroke of Genius's AI X, Ulamog's Dreadsire's ward
 pub mod galadriel;
@@ -198,6 +199,7 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     yshtola::register(&mut r, db)?;
     alela::register(&mut r, db)?;
     aragorn::register(&mut r, db)?;
+    fix_shared::register(&mut r, db)?;
     legends::register(&mut r, db)?;
     kefka::register(&mut r, db)?;
     bites::register(&mut r, db)?;

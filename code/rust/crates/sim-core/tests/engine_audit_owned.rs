@@ -283,7 +283,6 @@ fn ojer_taq_triples_creature_tokens() {
 }
 
 #[test]
-#[ignore = "engine audit: Ojer Taq return as a land, open"]
 fn ojer_taq_returns_as_its_land_when_it_dies() {
     let mut g = game();
     let o = perm(&mut g, P, "Ojer Taq, Deepest Foundation // Temple of Civilization");
