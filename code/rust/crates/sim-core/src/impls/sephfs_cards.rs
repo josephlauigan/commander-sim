@@ -880,7 +880,7 @@ fn braids_chapter(g: &mut Game, src: PermId, p: PlayerId, n: i64) -> Res {
                 }
                 crate::human::choices::target_opponent(g, p, BRAIDS)?
             } else {
-                let Some(q) = g.opps(p).filter(|&q| g.player(q).alive).max_by_key(|&q| count(g, q)) else {
+                let Some(q) = crate::engine::choice::target_opps(g, p).into_iter().max_by_key(|&q| count(g, q)) else {
                     return Ok(());
                 };
                 q

@@ -330,8 +330,16 @@ pub fn etb_removal(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     let db = g.db.clone();
     let rem = db.get(cd).tags.str(Tag::Rem).unwrap_or("destroy");
     if !LOCK_KINDS.contains(&rem) {
+        // a type-changing Aura that was cast enchants what it was aimed at
+        let aimed = STATIC_AURA_KINDS
+            .contains(&rem)
+            .then(|| g.cast_target.filter(|&t| g.perm(t).on_bf && !untargetable(g, t)))
+            .flatten();
         let prev = g.rem_src.replace(m);
-        let r = etb_removal_pick(g, p, m);
+        let r = match aimed {
+            Some(t) => apply_removal(g, Some(p), t, rem, Some(cd)),
+            None => etb_removal_pick(g, p, m),
+        };
         g.rem_src = prev;
         return r;
     }
@@ -400,12 +408,25 @@ pub fn etb_removal_apply(g: &mut Game, p: PlayerId, m: PermId, x: PermId) -> Res
     r
 }
 
+/// Permanents that leave the battlefield from here to `batch_end` leave at the same time (`Game::cur_batch`): a board
+/// wipe, one step of combat damage, the state-based actions of one check. Returns what `batch_end` is given.
+pub(crate) fn batch_begin(g: &mut Game) -> Option<u32> {
+    g.batch += 1;
+    g.cur_batch.replace(g.batch)
+}
+
+pub(crate) fn batch_end(g: &mut Game, prev: Option<u32>) {
+    g.cur_batch = prev;
+    if prev.is_none() {
+        g.batch_left.clear();
+    }
+}
+
 /// a board wipe of this kind resolves (card: the wipe spell, whose tags matter). Python's `apply_wipe`.
 /// card: the wipe spell (its tags matter: Toxic Deluge), None for a wipe with no card
 pub fn apply_wipe(g: &mut Game, p: PlayerId, kind: Sym, card: Option<CardId>, ctx: &Ctx) -> Res {
     crate::t6stats::wipe(g, p, card);
-    g.batch += 1; // creatures destroyed together die simultaneously
-    let prev_batch = g.cur_batch.replace(g.batch);
+    let prev_batch = batch_begin(g); // creatures destroyed together die simultaneously
     let prev = g.destroyer.replace(p); // Karmic Justice: who destroyed them
     g.resolving += 1;
     // --- Tiers 4/5 (miirym): Wrathful Red Dragon sees each Dragon dealt the wipe's damage, dying with them or not
@@ -415,7 +436,7 @@ pub fn apply_wipe(g: &mut Game, p: PlayerId, kind: Sym, card: Option<CardId>, ct
     g.noregen |= card.is_some_and(|c| g.db.get(c).tag(Tag::Noregen));
     let r = apply_wipe_inner(g, p, kind, card, ctx);
     g.noregen = prev_noregen;
-    g.cur_batch = prev_batch;
+    batch_end(g, prev_batch);
     g.destroyer = prev;
     let r = r.and_then(|_| crate::impls::t45_miirym::wrathful_after_wipe(g, wrath));
     g.resolving -= 1;

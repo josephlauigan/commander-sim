@@ -149,6 +149,7 @@ pub(crate) fn free_cast(g: &mut Game, p: PlayerId, c: CardId, exile_after: bool)
     g.last_x = 0; // X is 0
     let ctx = Ctx { exile_after, ..spell_targets(g, p, c, None) };
     crate::glog!(g, "    {} casts {} without paying its mana cost", pname(g, p), cname(g, c));
+    crate::engine::cast::clear_mana_record(g);
     cast_card(g, p, c, "lib", ctx)
 }
 
@@ -596,6 +597,7 @@ fn baral_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
         let ex = g.db.get(x).perm;
         if ex {
             g.last_x = 0;
+            crate::engine::cast::clear_mana_record(g);
             cast_card(g, p, x, "lib", Ctx::default())?;
         } else {
             free_cast(g, p, x, false)?;
@@ -1397,6 +1399,7 @@ fn plot_free(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     g.player_mut(p).impulse_long.retain(|x| x.0 != c);
     crate::glog!(g, "  {} casts the plotted {} for free", pname(g, p), cname(g, c));
+    crate::engine::cast::clear_mana_record(g);
     g.last_x = 0;
     cast_card(g, p, c, "hand", Ctx::default())?;
     Ok(true)

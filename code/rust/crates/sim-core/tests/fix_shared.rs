@@ -501,8 +501,11 @@ fn yawgmoth_with_only_blood_artist_runs_out_of_cards() {
     perm(&mut g, P, "Butcher Ghoul");
     perm(&mut g, P, "Young Wolf");
     perm(&mut g, P, "Blood Artist");
+    // 120 life, 60 cards, one drain a card: enough for one of the three, so the loop takes that one and no more
     library(&mut g, P, &["Swamp"; 60]);
-    assert!(!line_ready(&g, P, YAWG_LINE), "120 life, 60 cards, one drain a card");
+    let mut one = g.clone();
+    assert!(go(&mut one, P, YAWG_LINE));
+    assert_eq!((one.opps(P).count(), one.over), (2, false));
     library(&mut g, P, &["Swamp"; 130]);
     assert!(line_ready(&g, P, YAWG_LINE));
     library(&mut g, P, &["Swamp"; 60]);

@@ -66,8 +66,10 @@ use crate::engine::zones::{
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Src, TrigAct, Trigger};
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::impls::combos::casts_in_a_row;
 use crate::impls::combos::{Combo, Ready};
 use crate::impls::common::{AURA, AuraSpec, aura};
+use crate::impls::line_check as check;
 use crate::impls::t2::{blink, blink_value};
 use crate::state::{Ctx, DataKey, Game, StackItem, StackKind, Step, Val};
 use crate::sym::Sym;
@@ -1016,7 +1018,14 @@ fn agent_piece(g: &Game, p: PlayerId) -> Option<(Vec<PermId>, Vec<CardId>)> {
 /// blinks; re-pairing Deadeye with Agent of Treachery takes every permanent
 fn deadeye_ready(g: &Game, p: PlayerId) -> Ready {
     let (Some(d), Some(n)) = (mine(g, p, DRAKE), mine(g, p, DEADEYE)) else { return not_ready() };
+    // the blink is the pair's ability, the untap and the theft enters triggers
+    if !check::works(g, p, d) || crate::impls::cc_brago::steal_takes(g, p).is_empty() {
+        return not_ready();
+    }
     let Some((mut keys, casts)) = agent_piece(g, p) else { return not_ready() };
+    if !casts.is_empty() && !casts_in_a_row(g, p, &[(casts[0], "hand")]) {
+        return not_ready();
+    }
     keys.extend([d, n]);
     (true, keys, casts)
 }
@@ -1030,6 +1039,7 @@ pub static COMBOS: [Combo; 2] = [
         finish: None,
         xcost: &[],
         steps: &[],
+        takes: Some(crate::impls::cc_brago::steal_takes),
     },
     Combo {
         name: "Peregrine Drake + Archaeomancer + Ghostly Flicker (+ Agent of Treachery)",
@@ -1040,6 +1050,7 @@ pub static COMBOS: [Combo; 2] = [
         finish: None,
         xcost: &[],
         steps: crate::impls::cc_brago::FLICKER_STEPS,
+        takes: Some(crate::impls::cc_brago::steal_takes),
     },
 ];
 

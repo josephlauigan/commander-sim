@@ -511,6 +511,7 @@ pub fn aura_fall(g: &mut Game, m: PermId) -> Res {
         if a == m {
             crate::impls::bulk_blue::kasmina_detach(g, a); // Kasmina's Transmutation leaves: the creature is itself again
             crate::impls::garland_cards::coerce_detach(g, a); // Coerced to Kill leaves: control goes back
+            crate::impls::rules::transform_detach(g, a); // Kenrith's Transformation ... leaves: itself again
             if let Some(i) = g.auras.iter().position(|&x| x == a) {
                 g.auras.remove(i);
             }
@@ -895,7 +896,7 @@ fn hero_of_iroas(g: &Game, src: Src, caster: PlayerId, c: CardId) -> i32 {
 type SacFx = fn(&mut Game, PlayerId, PermId, PermId) -> Res;
 
 fn bombard(g: &mut Game, p: PlayerId, _src: PermId, _m: PermId) -> Res {
-    let os = opps(g, p);
+    let os = crate::engine::choice::target_opps(g, p);
     if os.is_empty() {
         return Ok(());
     }
@@ -3654,15 +3655,21 @@ fn abolisher(g: &Game, src: Src, caster: PlayerId, _c: CardId, _zone: Sym) -> bo
     caster == owner(g, src) || g.active != Some(owner(g, src))
 }
 
-/// Lavinia, Azorius Renegade (Approximate): opponents can't cast noncreature spells above their land count; free
-/// spells (Force of Will) are off
+/// Lavinia, Azorius Renegade: opponents can't cast noncreature spells above their land count. (A spell cast for no
+/// mana is countered, `lavinia_counter`; the AI also never casts a free spell it can't pay for.)
 fn lavinia(g: &Game, src: Src, caster: PlayerId, c: CardId, _zone: Sym) -> bool {
     let d = g.db.get(c);
     if caster == owner(g, src) || d.creature {
         return true;
     }
     d.cmc as usize <= g.player(caster).lands.len()
-        && !(d.tag(Tag::Free) && !can_pay(g, caster, d.generic, &d.pips, false))
+        && (crate::human::is_human(g, caster) || !(d.tag(Tag::Free) && !can_pay(g, caster, d.generic, &d.pips, false)))
+}
+
+/// Lavinia: "Whenever an opponent casts a spell, if no mana was spent to cast it, counter that spell."
+fn lavinia_counter(g: &Game, src: Src, caster: PlayerId, c: CardId, ctx: &crate::state::Ctx) -> bool {
+    let x = g.perm(src);
+    x.on_bf && !x.phased && !x.neutered && caster != owner(g, src) && !g.db.get(c).land && ctx.mana_spent == 0
 }
 
 /// Thalia, Heretic Cathar: creatures your opponents control enter tapped (the `enters_tapped` replacement; their nonbasic
@@ -4123,7 +4130,9 @@ fn register_phase6(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     }
     r.card(db, "Drannith Magistrate")?.can_cast = Some(drannith);
     r.card(db, "Grand Abolisher")?.can_cast = Some(abolisher);
-    r.card(db, "Lavinia, Azorius Renegade")?.can_cast = Some(lavinia);
+    let c = r.card(db, "Lavinia, Azorius Renegade")?;
+    c.can_cast = Some(lavinia);
+    c.cast_counter = Some(lavinia_counter);
     let c = r.card(db, "Thalia, Heretic Cathar")?;
     c.enters_tapped = Some(thalia_hc);
     // staples

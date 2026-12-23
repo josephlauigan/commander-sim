@@ -708,7 +708,7 @@ pub fn leave(g: &mut Game, m: PermId) -> Res {
         if let Some(b) = g.cur_batch
             && !g.perm(m).neutered
             && !g.perm(m).phased
-            && (card_tag(g, m, Tag::Clamp) || card_tag(g, m, Tag::Mikaeus))
+            && [Tag::Clamp, Tag::Mikaeus, Tag::Bartist, Tag::Drain].iter().any(|&t| card_tag(g, m, t))
         {
             g.batch_left.push((b, m)); // see `Game::batch_left`
         }
@@ -728,6 +728,9 @@ pub fn leave(g: &mut Game, m: PermId) -> Res {
         g.perm_mut(m).data.remove(DataKey::PhaseInWith);
         if !g.control_links.is_empty() {
             crate::engine::control::end_links(g);
+        }
+        if g.drain_loop.0.is_some() {
+            crate::impls::t4::loop_opened(g, p);
         }
     }
     g.bf_ver += 1;
@@ -1244,22 +1247,29 @@ fn card_tag_str(g: &Game, m: PermId, t: Tag) -> Option<&str> {
 }
 
 fn hand_tag_death(g: &mut Game, q: PlayerId, p: PlayerId, m: PermId, creature: bool) -> Res {
-    // how many of q's permanents with tag t see this death: the ones still on the battlefield, and the dying creature
-    // itself ("this creature or another creature dies"), which has already left by now (`leave` comes first), read as
-    // it last was: q's, with its abilities
+    // how many of q's permanents with tag t see this death: the ones still on the battlefield, those that left at the
+    // same time (`Game::batch_left`), and the dying creature itself ("this creature or another creature dies"), which
+    // has already left by now (`leave` comes first), read as it last was: q's, with its abilities
     let seeing = |g: &Game, t: Tag| -> usize {
         let on_bf = find(g, q, t).iter().filter(|&&a| a != m && !g.perm(a).neutered).count();
         let itself = p == q && card_tag(g, m, t) && !g.perm(m).neutered;
-        on_bf + usize::from(itself)
+        let together = g
+            .batch_left
+            .iter()
+            .filter(|&&(b, a)| Some(b) == g.cur_batch && a != m && g.perm(a).owner == q && card_tag(g, a, t))
+            .count();
+        on_bf + together + usize::from(itself)
     };
     // Blood Artist: "this creature or another creature dies": one drain per Artist you control (two drained once)
     let artists = if creature { seeing(g, Tag::Bartist) } else { 0 };
     for _ in 0..artists {
-        let opps: Vec<PlayerId> = g.opps(q).collect();
         let target = if crate::human::is_human(g, q) {
             crate::human::gaps_t2::pick_player(g, q, "Blood Artist")? // "target player": the person's pick, you included
         } else {
-            max_by(&opps, |o| threat(g, q, o))
+            // "target player": an opponent that can be targeted, else its own controller (lose 1, gain 1)
+            let opps = crate::engine::choice::target_opps(g, q);
+            let me = crate::engine::choice::player_legal(g, q, q, &|_, _| true).then_some(q);
+            max_by(&opps, |o| threat(g, q, o)).or(me)
         };
         if let Some(t) = target {
             lose_life(g, t, 1, Some(q), "drain", None)?; // Blood Artist
@@ -1346,27 +1356,29 @@ fn die_rest(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, creature: bool) ->
     {
         // a commander is still on its way to the graveyard here (`to_zone_card` puts it in the command zone below), so
         // the owner lets undying return it instead (Thraximundar under Mikaeus): it comes back a commander
-        let n = enter(g, x.orig, cd, Enter { undying: true, ..Enter::default() })?;
+        // (the card returns, not what it was a copy of)
+        let n = enter(g, x.orig, x.real_card(), Enter { undying: true, ..Enter::default() })?;
         g.perm_mut(n).is_cmd = x.is_cmd;
         g.perm_mut(n).undying = true;
         g.player_mut(p).stat("undying", 1);
         return Ok(());
     }
+    // (a commander with undying or persist may return this way too instead of going to the command zone, as under
+    // Mikaeus: it comes back a commander)
     let (undying, persist) = (d.has_kw("undying"), d.has_kw("persist"));
-    if (undying || persist)
-        && !g.player(x.orig).is_commander(cd)
-        && !repl::no_graveyard(g, x.orig)
-        && returns_left(g, cd)
-    {
+    if (undying || persist) && !repl::no_graveyard(g, x.orig) && returns_left(g, cd) {
         if undying && x.plus <= 0 && trigger_window(g, p, Some(m), "undying", None)? {
-            enter(g, x.orig, cd, Enter { undying: true, ..Enter::default() })?; // back with a +1/+1 counter
+            // back with a +1/+1 counter
+            let n = enter(g, x.orig, x.real_card(), Enter { undying: true, ..Enter::default() })?;
+            g.perm_mut(n).is_cmd = x.is_cmd;
             g.player_mut(p).stat("undying", 1);
             return Ok(());
         }
         if persist && x.plus >= 0 && trigger_window(g, p, Some(m), "persist", None)? {
             // back with a -1/-1 counter (none under Melira)
             let plus = if repl::melira(g, p) { 0 } else { -1 };
-            enter(g, x.orig, cd, Enter { plus, ..Enter::default() })?;
+            let n = enter(g, x.orig, x.real_card(), Enter { plus, ..Enter::default() })?;
+            g.perm_mut(n).is_cmd = x.is_cmd;
             g.player_mut(p).stat("persist", 1);
             return Ok(());
         }
@@ -1388,7 +1400,7 @@ fn die_rest(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, creature: bool) ->
         && !repl::no_graveyard(g, p)
         && trigger_window(g, p, Some(m), "Ferocity of the Hunt: return it to the battlefield tapped", None)?
     {
-        let n = enter(g, x.orig, cd, Enter::default())?;
+        let n = enter(g, x.orig, x.real_card(), Enter::default())?;
         g.perm_mut(n).tapped = true;
         return Ok(());
     }
@@ -2675,7 +2687,7 @@ pub fn archon_trig(g: &mut Game, p: PlayerId, q: Option<PlayerId>) -> Res {
     } else {
         q
     };
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let opps: Vec<PlayerId> = crate::engine::choice::target_opps(g, p);
     let Some(q) = q.or_else(|| max_by(&opps, |o| threat(g, p, o))) else { return Ok(()) };
     edict(g, q, false)?;
     let n = hand_count(g, q) as u64;

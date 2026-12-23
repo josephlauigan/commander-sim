@@ -1343,6 +1343,7 @@ fn cube_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId
     crate::glog!(g, "    {} casts {} free (Cosmic Cube, up to mana value {})", pname(g, o), cname(g, c), cap);
     g.player_mut(o).stat("jr_cube_cast", 1);
     g.player_mut(o).stat("jr_cube_mv", mv);
+    crate::engine::cast::clear_mana_record(g);
     cast_card(g, o, c, "lib", ctx)?;
     Ok(vec![])
 }

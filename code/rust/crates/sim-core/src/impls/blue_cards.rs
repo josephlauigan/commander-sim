@@ -541,10 +541,8 @@ fn wasp_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if m != src || p != g.perm(src).owner {
         return Ok(());
     }
-    let heroes: Vec<PermId> = my_creatures(g, p)
-        .into_iter()
-        .filter(|&x| g.perm(x).cd.is_some_and(|c| g.db.get(c).has_subtype("hero")))
-        .collect();
+    let heroes: Vec<PermId> =
+        my_creatures(g, p).into_iter().filter(|&x| crate::engine::chars::has_subtype(g, x, "hero")).collect();
     // practice mode: "target Hero" is any Hero (any player's); the person picks when there is a choice, after the table's
     // window (the engine probes a trigger up to its first window: a question before it would be asked twice)
     let human = crate::human::is_human(g, p);
@@ -560,7 +558,7 @@ fn wasp_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
             .filter(|&x| {
                 g.is_creature(x)
                     && !g.perm(x).phased
-                    && g.perm(x).cd.is_some_and(|c| g.db.get(c).has_subtype("hero"))
+                    && crate::engine::chars::has_subtype(g, x, "hero")
                     && !(g.perm(x).owner != p && crate::engine::values::untargetable(g, x))
             })
             .collect();

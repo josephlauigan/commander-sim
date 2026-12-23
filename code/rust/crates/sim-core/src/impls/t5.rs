@@ -151,8 +151,12 @@ pub fn urza_top(g: &mut Game, src: PermId, p: PlayerId) -> Res {
             } else {
                 g.player_mut(p).exile.push(c);
             }
-        } else if castable(g, p, c, "hand") && !d.tag(Tag::Ctr) {
+        } else if castable(g, p, c, "hand")
+            && !d.tag(Tag::Ctr)
+            && !crate::engine::hooks::would_be_cast_countered(g, p, c, 0, false)
+        {
             g.player_mut(p).hand.push(c);
+            crate::engine::cast::clear_mana_record(g);
             cast_card(g, p, c, "hand", Ctx::default())?;
         } else {
             g.player_mut(p).exile.push(c);
@@ -841,7 +845,7 @@ fn copy_ench(g: &mut Game, _p: PlayerId, _c: CardId) -> Option<CopyOf> {
 
 /// +1: mill two (the opponent with the most cards), draw
 fn jace_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let opps = crate::engine::choice::target_opps(g, p);
     let q = if opps.is_empty() { p } else { max_by(&opps, |q| g.player(q).library.len() as f64).unwrap() };
     mill(g, q, 2)?;
     draw(g, p, 1, false)

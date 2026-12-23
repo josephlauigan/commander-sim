@@ -61,6 +61,7 @@ use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::combos::{Combo, Ready};
 use crate::impls::common::{AURA, AuraSpec, aura};
+use crate::impls::line_check::{self as check, Takes};
 use crate::impls::partials::eot_kw;
 use crate::state::{Ctx, DataKey, Game, Step, Val};
 use crate::sym::{Sym, intern};
@@ -697,7 +698,7 @@ pub fn evasion_blocked(g: &Game, b: PermId, _a: PermId) -> bool {
 /// another combat: infinite combats. Ready before combat on p's turn with both on the battlefield.
 fn rionya_ready(g: &Game, p: PlayerId) -> Ready {
     let no = || (false, vec![], vec![]);
-    if g.active != Some(p) || g.step != Step::Main1 || g.player(p).combat_no > 0 {
+    if g.active != Some(p) || g.step != Step::Main1 || g.player(p).combat_no > 0 || rionya_takes(g, p).is_empty() {
         return no();
     }
     let Some(r) = on_bf(g, p, RIONYA) else { return no() };
@@ -713,6 +714,11 @@ fn rionya_ready(g: &Game, p: PlayerId) -> Ready {
     }
 }
 
+/// infinite combats
+fn rionya_takes(g: &Game, p: PlayerId) -> Takes {
+    check::attacked(g, p, false)
+}
+
 pub static COMBOS: [Combo; 1] = [Combo {
     name: "Rionya, Fire Dancer + Combat Celebrant",
     groups: &[&[RIONYA], &[CELEBRANT]],
@@ -720,6 +726,7 @@ pub static COMBOS: [Combo; 1] = [Combo {
     mana: (0, ""),
     finish: None,
     xcost: &[],
+    takes: Some(rionya_takes),
     steps: &[],
 }];
 

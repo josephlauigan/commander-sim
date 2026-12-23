@@ -387,7 +387,6 @@ fn loop_is_none_when_its_owner_cannot_gain_life() {
 
 /// the loop is broken after three drains, then closed again in the same turn: the person names a target again
 #[test]
-#[ignore = "adv: a loop closed again keeps the earlier target, open"]
 fn loop_closed_again_asks_the_person_again() {
     let mut g = four();
     perm(&mut g, P, "Sanguine Bond");
@@ -496,7 +495,6 @@ fn won(mut g: Game, line: &str) -> Option<bool> {
 }
 
 #[test]
-#[ignore = "adv: the drain line is offered to a player who can't gain life, open"]
 fn bond_line_when_p_cannot_gain_life() {
     let mut bad = vec![];
     for stop in ["Erebos, God of the Dead", "Archfiend of Despair", "The Lord of Pain"] {
@@ -513,7 +511,6 @@ fn bond_line_when_p_cannot_gain_life() {
 }
 
 #[test]
-#[ignore = "adv: the drain line starts with a death that triggers nothing, open"]
 fn bond_line_starter_dies_nowhere() {
     let mut bad = vec![];
     for stop in ["Rest in Peace", "Hushbringer"] {
@@ -531,7 +528,6 @@ fn bond_line_starter_dies_nowhere() {
 }
 
 #[test]
-#[ignore = "adv: the drain line starts with a locked Ballista, open"]
 fn bond_line_ballista_under_cursed_totem_or_ouphe() {
     let mut bad = vec![];
     for stop in ["Cursed Totem", "Collector Ouphe"] {
@@ -559,7 +555,6 @@ fn bond_line_with_a_blanked_payoff() {
 }
 
 #[test]
-#[ignore = "adv: the drain line starts with a Gray Merchant that does not trigger, open"]
 fn bond_line_gray_merchant_under_hushbringer() {
     let mut g = drain_board(YAWG_DECK);
     hand_only(&mut g, P, &["Gray Merchant of Asphodel"]);
@@ -569,7 +564,6 @@ fn bond_line_gray_merchant_under_hushbringer() {
 }
 
 #[test]
-#[ignore = "adv: Gravecrawler wins with nothing dying, open"]
 fn gravecrawler_line_when_nothing_dies() {
     let line = "Gravecrawler + Phyrexian Altar + a Zombie + a death payoff";
     let mut bad = vec![];
@@ -588,7 +582,6 @@ fn gravecrawler_line_when_nothing_dies() {
 }
 
 #[test]
-#[ignore = "adv: Gravecrawler wins against opponents it can't take out, open"]
 fn gravecrawler_line_against_opponents_it_cannot_kill() {
     let line = "Gravecrawler + Phyrexian Altar + a Zombie + a death payoff";
     let mut bad = vec![];
@@ -606,7 +599,6 @@ fn gravecrawler_line_against_opponents_it_cannot_kill() {
 }
 
 #[test]
-#[ignore = "adv: Yawgmoth's loop wins with nothing coming back, open"]
 fn yawg_line_when_nothing_comes_back() {
     let mut bad = vec![];
     for stop in ["Rest in Peace", "Hushbringer"] {
@@ -638,7 +630,6 @@ fn rings(g: &mut Game, islands: usize) {
 }
 
 #[test]
-#[ignore = "adv: the Rings line ignores ability locks, open"]
 fn rings_line_under_an_artifact_lock() {
     let mut bad = vec![];
     for stop in ["Collector Ouphe", "Karn, the Great Creator"] {
@@ -656,7 +647,6 @@ fn rings_line_under_an_artifact_lock() {
 
 /// Serra the Benevolent's emblem: with a creature, damage leaves its owner at 1 life. An indestructible creature stays
 #[test]
-#[ignore = "adv: unlimited damage wins past Serra's emblem, open"]
 fn sink_damage_against_serras_emblem() {
     let mut bad = vec![];
     for sink in ["Walking Ballista", "Rocket Launcher"] {
@@ -681,7 +671,6 @@ fn sink_damage_against_serras_emblem() {
 }
 
 #[test]
-#[ignore = "adv: the Urza sink wins with nothing to win with, open"]
 fn sink_urza_with_nothing_to_win_with() {
     let mut bad = vec![];
     for lib in [&["Island"; 10][..], &[][..], &["Island", "Counterspell", "Sol Ring", "Mind Stone"][..]] {
@@ -698,7 +687,6 @@ fn sink_urza_with_nothing_to_win_with() {
 }
 
 #[test]
-#[ignore = "adv: the Oracle sink wins without its trigger, open"]
 fn sink_oracle_whose_trigger_is_stopped() {
     let mut bad = vec![];
     for stop in ["Hushbringer", "Elesh Norn, Mother of Machines"] {
@@ -719,7 +707,6 @@ const TENDER_LINE: &str = "Freed from the Real / Pemmin's Aura + Bloom Tender";
 
 /// the other unbounded-mana lines (t45_chulane_kinnan.rs `mana_outlet`) have their own test of the Ballista
 #[test]
-#[ignore = "adv: the Chulane and Kinnan lines have a second, unchecked sink test, open"]
 fn chulane_kinnan_lines_check_the_ballista_too() {
     let mut bad = vec![];
     for stop in
@@ -741,7 +728,6 @@ fn chulane_kinnan_lines_check_the_ballista_too() {
 }
 
 #[test]
-#[ignore = "adv: two recast loops ignore the one-spell locks, open"]
 fn horror_and_plunderer_loops_under_a_one_spell_lock() {
     let mut bad = vec![];
     // Hullbreaker Horror: each round casts two artifacts
@@ -774,7 +760,6 @@ fn horror_and_plunderer_loops_under_a_one_spell_lock() {
 const ALUREN_LINE: &str = "Aluren + Chulane + a bouncing creature";
 
 #[test]
-#[ignore = "adv: Aluren ignores the one-spell locks, open"]
 fn open_item_aluren_line_under_a_one_spell_lock() {
     let mut g = game_for("chulane-bant-value-combo");
     for n in ["Aluren", "Chulane, Teller of Tales"] {
@@ -787,7 +772,6 @@ fn open_item_aluren_line_under_a_one_spell_lock() {
 }
 
 #[test]
-#[ignore = "adv: a Scepter in hand is not checked for ability locks, open"]
 fn scepter_from_hand_under_an_artifact_lock() {
     // Stroke of Genius is a sink no artifact lock stops
     let mut bad = vec![];
@@ -808,7 +792,6 @@ fn scepter_from_hand_under_an_artifact_lock() {
 }
 
 #[test]
-#[ignore = "adv: the free Scepter copy counts the Scepter's mana as its own, open"]
 fn scepter_copy_that_is_countered_as_it_is_cast() {
     // the copy is cast for no mana: Boromir, Void Mirror and Lavinia counter it
     let (mut line_bad, mut copy_bad) = (vec![], vec![]);
@@ -856,7 +839,6 @@ fn scepter_with(g: &mut Game, imprint: &str) -> PermId {
 
 /// Teferi, Time Raveler: the copy is cast while the Scepter's ability resolves, never at sorcery speed
 #[test]
-#[ignore = "adv: the Scepter copy is cast under Teferi, Time Raveler, open"]
 fn scepter_copy_under_every_cast_lock() {
     let mut bad = vec![];
     for (stop, imprint) in [
@@ -991,7 +973,6 @@ fn every_line_still_wins_at_a_normal_table() {
 
 /// both halves of a loop are out, and another half is in hand with no mana to cast it
 #[test]
-#[ignore = "adv: only the first pair of loop halves is looked at, open"]
 fn drain_line_with_a_spare_half_in_hand_and_no_mana() {
     let mut missed = vec![];
     for (d, f, spare) in [
@@ -1015,7 +996,6 @@ fn drain_line_with_a_spare_half_in_hand_and_no_mana() {
 }
 
 #[test]
-#[ignore = "adv: Elas il-Kor's life is not counted, open"]
 fn yawg_line_counts_the_life_elas_il_kor_gains() {
     // Elas il-Kor: each returning creature gains 1, each death drains 1: 39 life loss at no net life
     let mut g = game();
@@ -1027,7 +1007,6 @@ fn yawg_line_counts_the_life_elas_il_kor_gains() {
 }
 
 #[test]
-#[ignore = "adv: an Oracle win is refused for a locked life total, open"]
 fn oracle_sink_wins_past_teferis_protection() {
     // the Oracle's win asks nothing of the opponents' life totals (`ai::win` with through_life false)
     let mut g = game_for("jin_gitaxias");
@@ -1072,7 +1051,6 @@ fn partial_drain_takes_out_the_two_it_can() {
 }
 
 #[test]
-#[ignore = "adv: unlimited mana kills nobody when one opponent is safe, open"]
 fn partial_mana_sink_takes_out_the_two_it_can() {
     for stop in ["Herald of Eternal Dawn", "Shalai, Voice of Plenty", "Solitary Confinement"] {
         let mut g = four_for("kinnan-simic-mana-combo");
@@ -1086,7 +1064,6 @@ fn partial_mana_sink_takes_out_the_two_it_can() {
 }
 
 #[test]
-#[ignore = "adv: a payoff that can't finish stops the Yawgmoth loop, open"]
 fn partial_yawgmoth_loop_still_wipes_and_draws() {
     // without a payoff the loop kills every opposing creature and draws ten; a payoff that can't finish must not cost that
     let board = |payoff: bool| {
@@ -1102,7 +1079,6 @@ fn partial_yawgmoth_loop_still_wipes_and_draws() {
 }
 
 #[test]
-#[ignore = "adv: unlimited mana kills nobody when one opponent is safe, open"]
 fn partial_mana_sink_past_a_locked_life_total() {
     // Teferi's Protection on one of three opponents: before the repair the line took the other two (`ai::win`)
     let mut g = four_for("kinnan-simic-mana-combo");
@@ -1116,7 +1092,6 @@ fn partial_mana_sink_past_a_locked_life_total() {
 
 /// the other starters of the drain loop, one opponent who can't lose
 #[test]
-#[ignore = "adv: Gray Merchant's kill of two of three is not taken, open"]
 fn partial_drain_with_every_starter() {
     let mut missed = vec![];
     for start in ["ballista", "gary", "seer and artist", "altar and artist"] {
@@ -1145,7 +1120,6 @@ fn partial_drain_with_every_starter() {
 }
 
 #[test]
-#[ignore = "adv: a payoff that can't finish stops the Yawgmoth loop, open"]
 fn yawg_line_with_a_payoff_at_a_four_player_table() {
     // Blood Artist at 40 life each: the loop can't finish three players, but it draws the deck and drains up to 60
     let board = |payoff: bool| {
@@ -1162,7 +1136,6 @@ fn yawg_line_with_a_payoff_at_a_four_player_table() {
 // ================================================================== 4. undying and persist
 /// a copy of an undying creature: the card that returns is the copy's own card (CR 400.7, 707.2)
 #[test]
-#[ignore = "adv: a clone returns as the card it copied, open"]
 fn undying_a_clone_returns_as_its_own_card() {
     let mut g = game();
     let w = perm(&mut g, Q, "Young Wolf");
@@ -1175,7 +1148,6 @@ fn undying_a_clone_returns_as_its_own_card() {
 }
 
 #[test]
-#[ignore = "adv: a clone returns as the card it copied, open"]
 fn undying_from_mikaeus_a_clone_returns_as_its_own_card() {
     let mut g = game();
     perm(&mut g, P, "Mikaeus, the Unhallowed");
@@ -1195,7 +1167,6 @@ fn undying_from_mikaeus_a_clone_returns_as_its_own_card() {
 
 /// a commander with printed undying: its owner may let the trigger return it (CR 903.9a), as under Mikaeus
 #[test]
-#[ignore = "adv: a commander's own undying never returns it, open"]
 fn undying_a_commander_with_printed_undying_returns() {
     for person_plays in [false, true] {
         let mut g = game();
@@ -1264,7 +1235,6 @@ fn mikaeus_and_elves(first: bool) -> Game {
 
 /// every way they die together: a spell, a toughness wipe, state-based actions
 #[test]
-#[ignore = "adv: state-based deaths are not simultaneous, open"]
 fn undying_mikaeus_dies_at_the_same_time_every_way() {
     let mut bad = vec![];
     for first in [true, false] {
@@ -1310,7 +1280,6 @@ fn undying_mikaeus_dies_at_the_same_time_every_way() {
 
 /// Mikaeus and another creature die in the same combat damage step (CR 510.2, 603.10a)
 #[test]
-#[ignore = "adv: combat deaths are not simultaneous, open"]
 fn undying_mikaeus_dies_in_the_same_combat() {
     let mut bad = vec![];
     for mikaeus_first in [true, false] {
@@ -1396,7 +1365,6 @@ fn undying_many_honest_returns_in_one_turn() {
 
 // ================================================================== 5. creature types
 #[test]
-#[ignore = "adv: an Elk stays an Elk when the Aura leaves, open"]
 fn types_an_elk_is_itself_again_when_the_aura_leaves() {
     let mut g = game();
     let m = perm(&mut g, P, "Drannith Magistrate");
@@ -1423,7 +1391,6 @@ fn types_an_elk_that_is_blinked_is_itself_again() {
 }
 
 #[test]
-#[ignore = "adv: a type added after the Elk Aura is not read, open"]
 fn types_added_on_top_of_an_elk() {
     // Maskwood Nexus: every type
     let mut g = game();
@@ -1451,7 +1418,6 @@ fn types_added_on_top_of_an_elk() {
 
 /// lords, tribal counts and protection read the types a permanent has now
 #[test]
-#[ignore = "adv: Arachnogenesis reads the printed types, open"]
 fn types_every_reader_sees_the_elk() {
     let mut bad: Vec<String> = vec![];
     // lords
@@ -1522,7 +1488,6 @@ fn ojer_taq_commander_ai_returns_as_a_commander_land() {
 
 /// the Temple is still the commander: transformed back into Ojer Taq, its combat damage is commander damage (CR 903.10a)
 #[test]
-#[ignore = "adv: the returned Temple is no commander, open"]
 fn ojer_taq_commander_deals_commander_damage_after_it_transforms_back() {
     let (mut g, o) = ojer_commander();
     // control: the commander itself
@@ -1611,7 +1576,6 @@ fn ojer_taq_commander_copied_by_a_clone() {
 // ================================================================== 7. Isochron Scepter
 /// the copy ceases to exist; a card of the same name that the copy draws is a real card and stays
 #[test]
-#[ignore = "adv: the Scepter removes a real card its copy drew, open"]
 fn scepter_never_removes_a_real_card_of_the_same_name() {
     let mut bad = vec![];
     for person_plays in [true, false] {
@@ -1643,7 +1607,6 @@ fn scepter_never_removes_a_real_card_of_the_same_name() {
 
 /// the first activation taps the lands when the rocks are tapped: their colours are then spent
 #[test]
-#[ignore = "adv: the lands that start the loop are counted twice, open"]
 fn scepter_line_with_tapped_rocks_has_spent_its_lands() {
     let board = |lands_n: &[&str]| {
         let mut g = game_for("jin_gitaxias");
@@ -1682,7 +1645,6 @@ fn scepter_line_a_land_makes_its_colour_once() {
 }
 
 #[test]
-#[ignore = "adv: Urza's free spells ignore the free-spell counters, open"]
 fn sink_urza_under_a_free_spell_lock() {
     let mut bad = vec![];
     for stop in ["Boromir, Warden of the Tower", "Void Mirror", "Lavinia, Azorius Renegade", "Drannith Magistrate"] {
@@ -1740,7 +1702,6 @@ fn ai_clamp_and_undying_ends() {
 
 /// draws that go to someone else, or are cut to one, are no reason to kill a creature
 #[test]
-#[ignore = "adv: the AI clamps for cards a Notion Thief takes, open"]
 fn ai_clamp_under_a_notion_thief() {
     let mut g = game_for("lurrus");
     lands(&mut g, P, "Plains", 1, false);
@@ -1771,7 +1732,6 @@ fn ai_does_not_clamp_what_its_ready_line_needs() {
 /// the drain loop is one land short this turn and its only outlet is a Viscera Seer: clamping the Seer to death gives
 /// the win of the next turn away
 #[test]
-#[ignore = "adv: the AI clamps its only sacrifice outlet to death, open"]
 fn ai_does_not_clamp_the_outlet_of_next_turns_win() {
     let mut g = game_for(YAWG_DECK);
     g.player_mut(P).hand.clear();
@@ -1794,7 +1754,6 @@ fn ai_does_not_clamp_the_outlet_of_next_turns_win() {
 
 // ================================================================== 10. the four items the report left open
 #[test]
-#[ignore = "adv: Blood Artist targets a hexproof opponent, open"]
 fn open_item_blood_artist_ai_targets_a_hexproof_opponent() {
     let mut g = four();
     perm(&mut g, P, "Blood Artist");
@@ -1810,7 +1769,6 @@ fn open_item_blood_artist_ai_targets_a_hexproof_opponent() {
 }
 
 #[test]
-#[ignore = "adv: Sephiroth targets a hexproof opponent, open"]
 fn open_item_blood_artists_kin_target_a_hexproof_opponent() {
     let mut bad = vec![];
     for n in ["Falkenrath Noble", "Vengeful Bloodwitch", "Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel"] {
@@ -1847,7 +1805,6 @@ fn open_item_sculpting_steel_takes_skullclamp_over_a_cursed_mirror() {
 }
 
 #[test]
-#[ignore = "adv: the tutor sink ignores Opposition Agent, open"]
 fn open_item_tutor_sink_under_opposition_agent() {
     let mut g = game_for("jin_gitaxias");
     rings(&mut g, 5);

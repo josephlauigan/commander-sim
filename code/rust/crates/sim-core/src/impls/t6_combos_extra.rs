@@ -14,7 +14,10 @@
 //! * Godo: Goblin Welder + Goblin Engineer, the rebuild with Godo already out (Cursed Mirror / Sculpting Steel / Jaxis /
 //!   a token copy spell), and Basalt Monolith with a copied opposing Kinnan.
 
-use super::combos::{self, Combo, QUIET, Ready, Step, StepKind, done, no_keys, no_src};
+use super::combos::{
+    self, Combo, QUIET, Ready, Step, StepKind, casts_in_a_row, done, no_keys, no_src, stopped_once_out,
+};
+use super::line_check::{self as check, Takes, TakesFn};
 use super::t6_combos_godo as gd;
 use super::t6_combos_godo::{Cost, affordable, bf, cost, in_hand, in_lib, nm, ok_ready};
 use super::t6_godo::welder_go;
@@ -24,7 +27,7 @@ use crate::engine::pool::Kind;
 use crate::engine::zones::die;
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::state::{Ctx, Game, Step as TurnStep};
+use crate::state::{Ctx, Game};
 
 const ORACLE: &str = "Thassa's Oracle";
 const CONSULT: &str = "Demonic Consultation";
@@ -126,8 +129,9 @@ const fn combo(
     groups: &'static [&'static [&'static str]],
     ready: fn(&Game, PlayerId) -> Ready,
     steps: &'static [Step],
+    takes: TakesFn,
 ) -> Combo {
-    Combo { name, groups, ready, mana: (0, ""), finish: None, xcost: &[], steps }
+    Combo { name, groups, ready, mana: (0, ""), finish: None, xcost: &[], steps, takes: Some(takes) }
 }
 
 fn oracle_src(g: &Game, p: PlayerId) -> Option<PermId> {
@@ -196,7 +200,12 @@ pub fn can_pay_ug(g: &Game, p: PlayerId) -> bool {
 
 // ------------------------------------------------------------------ the other outlets
 fn finale_combat(g: &Game, p: PlayerId) -> bool {
-    let opponents: Vec<_> = g.opps(p).collect();
+    !finale_takes(g, p).is_empty()
+}
+
+/// Finale of Devastation with a large X: one hasty attack with every creature, on each opponent with no untapped
+/// creature, as long as there is an attacker for each
+fn finale_takes(g: &Game, p: PlayerId) -> Takes {
     let attackers = g
         .player(p)
         .perms
@@ -207,17 +216,12 @@ fn finale_combat(g: &Game, p: PlayerId) -> bool {
             live(g, m) && g.is_creature(m) && !x.sick && !x.tapped && !x.noatk && !crate::dsl::has_kw(g, m, "defender")
         })
         .count();
-    g.active == Some(p)
-        && !crate::engine::values::chasm(g, p)
-        && matches!(g.step, TurnStep::Start | TurnStep::Main1)
-        && attackers >= opponents.len()
-        && opponents.iter().all(|&q| {
-            let (tax, cap) = crate::engine::combat::attack_restrictions(g, p, q);
-            tax == 0 && cap.is_none_or(|n| n > 0) && !crate::engine::values::chasm(g, q)
-        })
-        && !opponents
-            .iter()
-            .any(|&q| g.player(q).perms.iter().copied().any(|m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped))
+    let mut takes = check::attacked(g, p, true);
+    takes
+        .who
+        .retain(|&q| !g.player(q).perms.iter().copied().any(|m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped));
+    takes.who.truncate(attackers);
+    takes
 }
 
 fn outlet_ready(g: &Game, p: PlayerId, outlet: &str) -> Ready {
@@ -225,6 +229,9 @@ fn outlet_ready(g: &Game, p: PlayerId, outlet: &str) -> Ready {
     // Only Thrasios into a reachable Finale is currently modeled with a verified payoff.
     // Reserve the startup mana and Finale's GG together; the loop makes colorless only.
     if outlet != THRASIOS
+        || !check::works(g, p, o)
+        || !check::works(g, p, b)
+        || !check::mana_works(g, p, b)
         || !finale_combat(g, p)
         || !in_hand_or_lib(g, p, "Finale of Devastation")
         || !can_pay(g, p, if g.perm(b).tapped { 3 } else { 0 }, "GG", false)
@@ -328,7 +335,28 @@ fn breach_ready(g: &Game, p: PlayerId, with_oracle: bool) -> Ready {
     if !breach || !led || !bf_available(g, p) || fuel(g, p) < 3 || oracle_available(g, p) != with_oracle {
         return no();
     }
+    // the diamond's mana, and Brain Freeze and the diamond cast again and again
+    let diamond = match bf(g, p, LED) {
+        Some(m) => check::mana_works(g, p, m),
+        None => !stopped_once_out(g, p, LED, false),
+    };
+    let freeze =
+        in_hand(g, p, BRAIN_FREEZE).map(|c| (c, "hand")).or_else(|| in_gy(g, p, BRAIN_FREEZE).map(|c| (c, "gy")));
+    let again = bf(g, p, LED).and_then(|m| g.perm(m).cd).or_else(|| in_hand(g, p, LED));
+    let (Some(freeze), Some(again)) = (freeze, again) else { return no() };
+    if !diamond || !casts_in_a_row(g, p, &[freeze, (again, "gy")]) {
+        return no();
+    }
+    let takes = if with_oracle { breach_oracle_takes(g, p) } else { check::milled(g, p) };
+    if takes.is_empty() {
+        return no();
+    }
     ok_ready()
+}
+
+/// the escaped Oracle wins through its enters trigger
+fn breach_oracle_takes(g: &Game, p: PlayerId) -> Takes {
+    if check::enters_work(g, p, true) { check::outright(g, p) } else { Takes::none() }
 }
 
 fn ready_breach_oracle(g: &Game, p: PlayerId) -> Ready {
@@ -496,7 +524,8 @@ fn table_loop(g: &mut Game, p: PlayerId) -> Res<bool> {
 
 /// the opponents' libraries are empty: they lose at their next draw
 fn table_finish(g: &mut Game, p: PlayerId) -> Res {
-    win_alt(g, p)
+    let takes = check::milled(g, p);
+    crate::ai::win_over(g, p, &takes, "combo")
 }
 
 const BREACH_OPEN: [Step; 5] = [
@@ -533,7 +562,12 @@ const BREACH_TABLE_STEPS: [Step; 6] = [
 // ================================================================== Ad Nauseam into a win
 fn ad_ready(g: &Game, p: PlayerId) -> Ready {
     let Some(ad) = in_hand(g, p, AD) else { return no() };
-    if g.player(p).life < 26 || !castable(g, p, ad, "hand") {
+    // the line found after it takes a second spell at least
+    if g.player(p).life < 26
+        || !castable(g, p, ad, "hand")
+        || !check::recasts(g, p, ad, "hand")
+        || ad_takes(g, p).is_empty()
+    {
         return no();
     }
     let oracle_line = in_hand_or_lib(g, p, ORACLE)
@@ -554,6 +588,11 @@ fn ad_ready(g: &Game, p: PlayerId) -> Ready {
         return no();
     }
     ok_ready()
+}
+
+/// whom the lines it digs for could take out
+fn ad_takes(g: &Game, p: PlayerId) -> Takes {
+    check::outright(g, p).and(check::milled(g, p))
 }
 
 /// the least chance Ad Nauseam must have of finding the line for it to be called ready
@@ -654,9 +693,26 @@ fn rock_pair(g: &Game, p: PlayerId) -> Option<(PermId, CardId)> {
     None
 }
 
+/// unbounded mana from the rocks, given a way to win in p's cards: Walking Ballista, or Thrasios to draw into Finale of
+/// Devastation (Kinnan's ability puts them onto the battlefield)
+fn horror_takes(g: &Game, p: PlayerId) -> Takes {
+    let pl = g.player(p);
+    let owns =
+        |n: &str| bf(g, p, n).is_some() || in_hand_or_lib(g, p, n) || pl.cmds_in_zone().any(|c| cname(g, c) == n);
+    if owns("Walking Ballista") || owns(THRASIOS) && owns("Finale of Devastation") {
+        check::drained(g, p, true)
+    } else {
+        Takes::none()
+    }
+}
+
 fn ready_horror(g: &Game, p: PlayerId) -> Ready {
-    let Some(k) = bf(g, p, KINNAN) else { return no() };
+    let Some(k) = bf(g, p, KINNAN).filter(|&k| check::works(g, p, k)) else { return no() };
     let Some((_, rock)) = rock_pair(g, p) else { return no() };
+    // the two rocks are cast again and again
+    if !check::recasts(g, p, rock, "hand") || horror_takes(g, p).is_empty() {
+        return no();
+    }
     let mut parts: Vec<Cost> = vec![cost(g, p, rock)];
     let horror = bf(g, p, HORROR);
     if horror.is_none() {
@@ -714,7 +770,7 @@ fn spare_artifact(g: &Game, p: PlayerId) -> bool {
 }
 
 fn welder_ready_piece(g: &Game, p: PlayerId) -> Option<PermId> {
-    bf(g, p, WELDER).filter(|&m| !g.perm(m).tapped && !g.perm(m).sick)
+    bf(g, p, WELDER).filter(|&m| !g.perm(m).tapped && !g.perm(m).sick && check::works(g, p, m))
 }
 
 fn ready_welder(g: &Game, p: PlayerId) -> Ready {
@@ -763,7 +819,8 @@ const WELDER_STEPS: [Step; 7] = [
 /// Godo is on the battlefield with Hammer of Nazahn, Helm still in the library (his first trigger was answered): a copy
 /// of Godo has an enter trigger of its own that fetches Helm
 fn rebuild_base(g: &Game, p: PlayerId) -> bool {
-    bf(g, p, gd::GODO).is_some()
+    gd::godo_fetches(g, p)
+        && bf(g, p, gd::GODO).is_some()
         && bf(g, p, gd::HAMMER).is_some()
         && bf(g, p, gd::HELM).is_none()
         && in_lib(g, p, gd::HELM)
@@ -796,7 +853,10 @@ fn kinnan_copier(g: &Game, p: PlayerId) -> Option<CardId> {
 
 fn ready_basalt_kinnan(g: &Game, p: PlayerId) -> Ready {
     let Some(godo) = gd::godo_base(g, p) else { return no() };
-    let (Some(_), Some(_), Some(c)) = (bf(g, p, BASALT), opp_kinnan(g, p), kinnan_copier(g, p)) else { return no() };
+    let (Some(b), Some(_), Some(c)) = (bf(g, p, BASALT), opp_kinnan(g, p), kinnan_copier(g, p)) else { return no() };
+    if !check::works(g, p, b) || !check::mana_works(g, p, b) {
+        return no();
+    }
     // The copier is paid from lands, and so are Godo's coloured pips: the loop makes only colourless mana (Basalt
     // Monolith {C}{C}{C}, the copy adds one more {C}), which pays Godo's generic part and the equip, never his {R}.
     if !castable(g, p, c, "hand") || !affordable(g, p, &[cost(g, p, c), gd::extra(0, &godo.1)]) {
@@ -858,18 +918,21 @@ pub static COMBOS: [Combo; 11] = [
         &[QUIET, &[KINNAN], &[BASALT], &[THRASIOS]],
         ready_thrasios,
         &THRASIOS_STEPS,
+        finale_takes,
     ),
     combo(
         "Kinnan + Basalt Monolith + Mirage Mirror ({U}{G} outlet)",
         &[QUIET, &[KINNAN], &[BASALT], &[MIRAGE]],
         ready_mirage,
         &MIRAGE_STEPS,
+        finale_takes,
     ),
     combo(
         "Underworld Breach + Lion's Eye Diamond + Brain Freeze (Thassa's Oracle finish)",
         &[QUIET, &[BREACH], &[LED], &[BRAIN_FREEZE], &[ORACLE]],
         ready_breach_oracle,
         &BREACH_ORACLE_STEPS,
+        breach_oracle_takes,
     ),
     Combo {
         name: "Underworld Breach + Lion's Eye Diamond + Brain Freeze (at the table)",
@@ -879,6 +942,7 @@ pub static COMBOS: [Combo; 11] = [
         finish: Some(table_finish),
         xcost: &[],
         steps: &BREACH_TABLE_STEPS,
+        takes: Some(check::milled),
     },
     Combo {
         name: "Ad Nauseam into a win",
@@ -888,42 +952,49 @@ pub static COMBOS: [Combo; 11] = [
         finish: Some(ad_finish),
         xcost: &[],
         steps: &AD_STEPS,
+        takes: Some(ad_takes),
     },
     combo(
         "Hullbreaker Horror + Kinnan + two rocks cast between each other",
         &[QUIET, &[KINNAN], &[HORROR], &["Mox Amber", "Sol Ring", "Mox Opal", "Grim Monolith", "Mana Vault"]],
         ready_horror,
         &HORROR_STEPS,
+        horror_takes,
     ),
     combo(
         "Goblin Welder + Goblin Engineer, then Godo",
         &[QUIET, &[gd::GODO], &[gd::HELM], &[gd::HAMMER], &[WELDER], &[ENGINEER]],
         ready_welder,
         &WELDER_STEPS,
+        gd::godo_takes,
     ),
     combo(
         "Godo already out, Hammer out: Cursed Mirror / Sculpting Steel as a second Godo",
         &[QUIET, &[gd::GODO], &[gd::HELM], &[gd::HAMMER], &[gd::MIRROR, gd::STEEL]],
         ready_rebuild_mirror,
         &REBUILD_MIRROR,
+        gd::godo_takes,
     ),
     combo(
         "Godo already out, Hammer out: Jaxis blitzes a copy of Godo",
         &[QUIET, &[gd::GODO], &[gd::HELM], &[gd::HAMMER], &[gd::JAXIS]],
         ready_rebuild_jaxis,
         &REBUILD_JAXIS,
+        gd::godo_takes,
     ),
     combo(
         "Godo already out, Hammer out: a token copy spell on Godo",
         &[QUIET, &[gd::GODO], &[gd::HELM], &[gd::HAMMER], gd::TOKEN_COPIERS],
         ready_rebuild_spell,
         &REBUILD_SPELL,
+        gd::godo_takes,
     ),
     combo(
         "Godo + Basalt Monolith + a copied Kinnan",
         &[QUIET, &[gd::GODO], &[gd::HELM], &[BASALT], &[SHIMMER, gd::MIRROR]],
         ready_basalt_kinnan,
         &BASALT_KINNAN_STEPS,
+        gd::godo_takes,
     ),
 ];
 

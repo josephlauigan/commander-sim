@@ -115,7 +115,8 @@ fn best_target_any_dealt(g: &mut Game, p: PlayerId, n: i32, src: Option<PermId>)
         choices::deal_damage_batched_by(g, p, n, "Damage", "triggers", choices::by(g, src))?;
         return Ok(0);
     }
-    match any_target_pick_in(g, p, n, false, &|_| true) {
+    let legal = choice::any_target(g, p, src);
+    match any_target_pick_in(g, p, n, false, &|t| legal.contains(&t)) {
         Some(ch) => any_target_apply_ai(g, p, &ch, n, src),
         None => Ok(0),
     }

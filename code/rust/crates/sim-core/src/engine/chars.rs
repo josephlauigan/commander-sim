@@ -156,7 +156,11 @@ pub fn subtypes(g: &Game, m: PermId) -> Vec<Sym> {
         return vec![]; // a face-down permanent is a creature with no creature types (CR 708.2)
     }
     if let Some(Val::Str(s)) = x.data.get(DataKey::NewType) {
-        return vec![s]; // an Elk, an Insect, a Coward: that type only
+        // an Elk, an Insect, a Coward: that type, and what it became "in addition" since
+        let s: Sym = s;
+        let mut all = vec![s];
+        all.extend(x.ttypes.iter().copied().filter(|t| *t != s));
+        return all;
     }
     if let Some(s) = x.exc.only_subtype {
         return vec![s]; // a copy that has only this creature type (Preston's Illusions)

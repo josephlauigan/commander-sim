@@ -836,6 +836,7 @@ fn go_loop(g: &mut Game, p: PlayerId, part: &'static str) -> Res<Why> {
         finish: Some(finish[k]),
         xcost: cmb.xcost,
         steps: cmb.steps,
+        takes: cmb.takes,
     };
     crate::glog!(g, "  {} goes for the {part} loop", pname(g, p));
     let batch = choices::batch_begin(g, p); // Terror of the Peaks and the like: one question for all the tokens

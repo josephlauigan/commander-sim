@@ -132,6 +132,7 @@ fn synthetic(kind: StepKind) -> Combo {
         finish: None,
         xcost: &[],
         steps: st,
+        takes: None,
     }
 }
 

@@ -581,6 +581,7 @@ fn an_equip_step_can_be_copied_by_a_camera_and_responded_to() {
         finish: Some(|_, _| Ok(())),
         xcost: &[],
         steps: &STEPS,
+        takes: None,
     };
     assert!(combos::run_steps(&mut g, P0, &cmb).unwrap());
     assert!(stack_seen.load(std::sync::atomic::Ordering::SeqCst), "the person had priority with it on the stack");

@@ -433,8 +433,13 @@ pub fn players_from(g: &Game, p: PlayerId, w: Option<&str>, ctx: &DslCtx, cols: 
                     && !g.player(q).ring_prot; // protection from everything (Teferi's Protection, The One Ring)
                 return if legal { vec![q] } else { vec![] };
             }
-            let ok: Vec<PlayerId> =
-                opps.into_iter().filter(|&q| !crate::engine::values::player_hexproof_from(g, q, cols)).collect();
+            let ok: Vec<PlayerId> = opps
+                .into_iter()
+                .filter(|&q| {
+                    !crate::engine::values::player_hexproof_from(g, q, cols)
+                        && crate::engine::choice::player_legal(g, p, q, &|_, _| true)
+                })
+                .collect();
             max_by(&ok, |q| threat(g, p, q)).into_iter().collect() // Shalai, Voice of Plenty
         }
         "target_controller" => ctx.target_owner.filter(|&t| g.player(t).alive).into_iter().collect(),
@@ -666,7 +671,8 @@ fn mill_target(g: &Game, p: PlayerId, k: i32, cols: Colors) -> Option<PlayerId> 
     if gy_payoff(g, p) && g.player(p).library.len() as i32 > k + 5 {
         return Some(p);
     }
-    let opps: Vec<PlayerId> = g.opps(p).filter(|&q| !crate::engine::values::player_hexproof_from(g, q, cols)).collect();
+    let mut opps = crate::engine::choice::target_opps(g, p);
+    opps.retain(|&q| !crate::engine::values::player_hexproof_from(g, q, cols));
     if let Some(q) =
         min_by(&opps, |q| g.player(q).library.len() as f64).filter(|&q| g.player(q).library.len() as i32 <= k)
     {
@@ -788,13 +794,15 @@ fn run(
                         })
                         .collect();
                     let best = max_by(&tg, |m| pval(g, m));
-                    let lethal: Vec<PlayerId> = opps.iter().copied().filter(|&q| g.player(q).life <= eff).collect();
+                    let mut faces = crate::engine::choice::target_opps(g, p);
+                    faces.retain(|&q| !crate::engine::values::player_hexproof_from(g, q, cols));
+                    let lethal: Vec<PlayerId> = faces.iter().copied().filter(|&q| g.player(q).life <= eff).collect();
                     if let Some(&q) = lethal.first() {
                         dealt = crate::engine::life::lose_life_dealt(g, q, dmg, Some(p), kind, None)?;
                     } else if let Some(b) = best.filter(|&b| pval(g, b) >= 3.0) {
                         snapshot(g, b, ctx);
                         dealt = crate::engine::life::removal_damage(g, p, by.map(|x| x.0), b, dmg, spell)?;
-                    } else if let Some(q) = min_by(&opps, |q| g.player(q).life as f64) {
+                    } else if let Some(q) = min_by(&faces, |q| g.player(q).life as f64) {
                         dealt = crate::engine::life::lose_life_dealt(g, q, dmg, Some(p), kind, None)?;
                     }
                 }

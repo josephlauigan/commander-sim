@@ -266,7 +266,7 @@ fn caesar(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> 
         g.perm_mut(m).sick = false;
     }
     let toks = g.player(p).perms.iter().filter(|&&m| g.perm(m).token && g.is_creature(m)).count() as i32;
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let opps = crate::engine::choice::target_opps(g, p);
     let tgt = max_by(&opps, |q| threat(g, p, q));
     match tgt {
         Some(t) if toks >= 3 => lose_life(g, t, toks, Some(p), "triggers", None)?,
@@ -838,10 +838,11 @@ fn shaman_pack(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         && trigger_window(g, p, Some(src), "target opponent loses 1 life per Elf", None)?
         && g.opps(p).next().is_some()
     {
-        let opps: Vec<PlayerId> = g.opps(p).collect();
-        let q = max_by(&opps, |o| threat(g, p, o)).unwrap();
-        let n = count_type(g, p, "elf", false);
-        lose_life(g, q, n, Some(p), "drain", None)?;
+        let opps = crate::engine::choice::target_opps(g, p);
+        if let Some(q) = max_by(&opps, |o| threat(g, p, o)) {
+            let n = count_type(g, p, "elf", false);
+            lose_life(g, q, n, Some(p), "drain", None)?;
+        }
     }
     Ok(())
 }

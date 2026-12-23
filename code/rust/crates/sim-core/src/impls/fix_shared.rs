@@ -164,6 +164,7 @@ fn ojer_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
         return Ok(()); // exiled or otherwise gone
     }
     let l = g.add_land_entering(o, cd, true);
+    g.perm_mut(l).is_cmd = g.perm(m).is_cmd; // the returned card is still the commander
     crate::cardcode::land_etb(g, o, l)?; // marks the land face
     let st = g.turn_stamp();
     g.entered.retain(|e| e.0 == st);
@@ -246,6 +247,7 @@ fn launcher_kill(g: &Game, p: PlayerId) -> Option<(PlayerId, i32)> {
     let cost = launcher_cost(g, p);
     g.opps(p)
         .filter(|&q| !g.player(q).life_locked && !crate::impls::t0_giada::cant_lose(g, q))
+        .filter(|&q| crate::engine::choice::player_legal(g, p, q, &|_, _| true))
         .map(|q| (q, g.player(q).life))
         .filter(|&(_, n)| n > 0 && n <= 1000 && can_pay(g, p, cost.saturating_mul(n as u32), "", false))
         .min_by_key(|&(_, n)| n)

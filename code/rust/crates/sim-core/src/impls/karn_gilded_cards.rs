@@ -309,7 +309,10 @@ fn breya_kill(g: &Game, p: PlayerId, src: PermId) -> Option<PermId> {
 
 /// the opponent the 3 damage mode finishes (life 3 or less), the one with the least life
 fn breya_burn(g: &Game, p: PlayerId) -> Option<PlayerId> {
-    g.opps(p).filter(|&q| g.player(q).life <= 3).min_by_key(|&q| g.player(q).life)
+    crate::engine::choice::target_opps(g, p)
+        .into_iter()
+        .filter(|&q| g.player(q).life <= 3)
+        .min_by_key(|&q| g.player(q).life)
 }
 
 /// what the AI does with the ability now: (mode, utility, target creature, target player). Modes: 0 = 3 damage to a

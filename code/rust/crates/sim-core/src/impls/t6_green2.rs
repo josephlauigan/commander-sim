@@ -206,7 +206,8 @@ pub fn endurance_target(g: &Game, p: PlayerId) -> Option<PlayerId> {
     if mastermind && !g.player(p).gy.is_empty() {
         return Some(p);
     }
-    let opps: Vec<PlayerId> = g.opps(p).filter(|&q| g.player(q).alive && g.player(q).gy.len() >= 4).collect();
+    let mut opps = crate::engine::choice::target_opps(g, p);
+    opps.retain(|&q| g.player(q).gy.len() >= 4);
     max_by(&opps, |q| g.player(q).gy.len() as f64)
 }
 

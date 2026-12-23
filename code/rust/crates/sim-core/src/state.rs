@@ -1518,8 +1518,9 @@ pub struct Game {
     /// wipe (`ai::wipe_response`, which `removal::apply_wipe_inner` asks inside `cur_batch`) that put a permanent onto the
     /// battlefield, such as a flash Dictate of Erebos, would be recorded here and miss the deaths; none does today
     pub batch_entered: Vec<(u32, PermId)>,
-    /// Skullclamps and Mikaeuses that left the battlefield in a wipe, with the wipe: a creature dying later in the same
-    /// wipe died at the same time as they left, so it still had the clamp on it and still had undying (CR 603.10a)
+    /// Skullclamps, Mikaeuses and death drains that left the battlefield in a batch (a wipe, one step of combat damage,
+    /// one check of state-based actions), with the batch: a creature dying later in the same batch died at the same time
+    /// as they left, so it still had the clamp on it, still had undying and was still seen by the drain (CR 603.10a)
     pub batch_left: Vec<(u32, PermId)>,
     /// permanents with hand-written card code, in entry order (Python's `g.hooks`)
     pub hooks: Vec<PermId>,

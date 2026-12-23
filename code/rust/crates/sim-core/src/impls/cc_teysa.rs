@@ -15,6 +15,7 @@
 use crate::engine::mana::can_pay;
 use crate::ids::{PermId, PlayerId};
 use crate::impls::combos::{Combo, Ready, loop_payoff};
+use crate::impls::line_check::{self as check, Takes};
 use crate::state::Game;
 
 pub const DECK: &str = "teysa-orzhov-aristocrats";
@@ -43,10 +44,13 @@ fn any_bf(g: &Game, p: PlayerId, names: &[&str]) -> Option<PermId> {
     names.iter().find_map(|n| on_bf(g, p, n))
 }
 
-/// Reassembling Skeleton on the battlefield, or in the graveyard with {1}{B} open to start the loop
+/// Reassembling Skeleton on the battlefield, or in the graveyard with {1}{B} open to start the loop; its return is an
+/// ability a Needle stops
 fn skeleton(g: &Game, p: PlayerId) -> bool {
-    on_bf(g, p, SKELETON).is_some()
-        || (g.player(p).gy.iter().any(|&c| &*g.db.get(c).name == SKELETON) && can_pay(g, p, 1, "B", false))
+    !crate::engine::values::stopped(g, SKELETON)
+        && !crate::impls::t6_stax::needle_stops(g, SKELETON)
+        && (on_bf(g, p, SKELETON).is_some()
+            || (g.player(p).gy.iter().any(|&c| &*g.db.get(c).name == SKELETON) && can_pay(g, p, 1, "B", false)))
 }
 
 /// the loops need the Skeleton to come back from the graveyard and the death triggers to work
@@ -58,16 +62,19 @@ fn doubled_plunderer(g: &Game, p: PlayerId) -> Ready {
     if blocked(g, p) {
         return NOT_READY();
     }
-    let (Some(dbl), Some(pl), Some(outlet)) =
-        (any_bf(g, p, DOUBLERS), on_bf(g, p, PLUNDERER), any_bf(g, p, FREE_OUTLETS))
-    else {
+    let outlet = FREE_OUTLETS.iter().filter_map(|n| on_bf(g, p, n)).find(|&m| check::works(g, p, m));
+    let (Some(dbl), Some(pl), Some(outlet)) = (any_bf(g, p, DOUBLERS), on_bf(g, p, PLUNDERER), outlet) else {
         return NOT_READY();
     };
-    if !skeleton(g, p) {
+    if !skeleton(g, p) || loop_takes(g, p).is_empty() {
         return NOT_READY();
     }
     let Some(payoff) = loop_payoff(g, p) else { return NOT_READY() };
     (true, vec![dbl, pl, outlet, payoff], vec![])
+}
+
+fn loop_takes(g: &Game, p: PlayerId) -> Takes {
+    check::death_takes(g, p, false)
 }
 
 fn altar_spawner(g: &Game, p: PlayerId) -> Ready {
@@ -77,7 +84,7 @@ fn altar_spawner(g: &Game, p: PlayerId) -> Ready {
     let (Some(altar), Some(spawner)) = (on_bf(g, p, ALTAR), any_bf(g, p, SPAWNERS)) else {
         return NOT_READY();
     };
-    if !skeleton(g, p) {
+    if !check::mana_works(g, p, altar) || !skeleton(g, p) || loop_takes(g, p).is_empty() {
         return NOT_READY();
     }
     let Some(payoff) = loop_payoff(g, p) else { return NOT_READY() };
@@ -93,6 +100,7 @@ pub static COMBOS: [Combo; 2] = [
         finish: None,
         xcost: &[],
         steps: &[],
+        takes: Some(loop_takes),
     },
     Combo {
         name: "Phyrexian Altar + Reassembling Skeleton + Pawn of Ulamog / Sifter of Skulls + a death payoff",
@@ -102,5 +110,6 @@ pub static COMBOS: [Combo; 2] = [
         finish: None,
         xcost: &[],
         steps: &[],
+        takes: Some(loop_takes),
     },
 ];

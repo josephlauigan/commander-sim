@@ -70,7 +70,7 @@ pub fn attack_lock(g: &Game) -> bool {
 /// reads: no attackers this turn. Its priority is 0: the AI casts it unkicked, before a winning line
 /// (`t6_table::protect_before_go`).
 fn chant_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let opps = crate::engine::choice::target_opps(g, p);
     let target = ctx.face.or_else(|| max_by(&opps, |o| g.player(o).hand.len() as f64));
     if let Some(t) = target {
         lock_player(g, t);

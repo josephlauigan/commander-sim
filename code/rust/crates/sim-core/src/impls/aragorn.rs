@@ -75,7 +75,7 @@ fn soldier(g: &mut Game, p: PlayerId) -> Res {
 /// "Aragorn deals 3 damage to target opponent": the person picks the opponent; the AI hits the opponent it can bring
 /// lowest (a kill first), as Kaervek's face damage does
 fn burn(g: &mut Game, p: PlayerId) -> Res {
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let opps = crate::engine::choice::target_opps(g, p);
     if opps.is_empty() {
         return Ok(());
     }

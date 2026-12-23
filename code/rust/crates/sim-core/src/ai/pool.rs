@@ -716,6 +716,14 @@ fn equip_protection(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     Ok(true)
 }
 
+/// is creature m worth more than the two cards its death would draw: a sacrifice outlet, a death payoff, or a piece
+/// of one of p's catalogued lines
+fn kept(g: &Game, p: PlayerId, m: PermId) -> bool {
+    crate::impls::common::is_payoff(g, m)
+        || crate::impls::common::is_sac_outlet(crate::impls::common::outlet_name(g, p, m))
+        || crate::impls::combos::line_piece(g, p, m)
+}
+
 /// Skullclamp ("equipped creature gets +1/-1; whenever it dies, draw two cards; equip {1}"): onto a creature that dies
 /// of it (toughness 1), or in the second main phase onto a Tombspawn the next end step destroys (Tombstone Stairwell);
 /// else onto a cheap creature that will draw when it dies later. It stays on a creature about to die.
@@ -724,8 +732,12 @@ fn clamp_option(g: &Game, p: PlayerId, e: PermId, post: bool) -> Option<Opt> {
     if x.phased || stopped(g, x.name) || crate::cardcode::ability_locked(g, e, p) {
         return None;
     }
-    // Rest in Peace (the creature is exiled) or Hushbringer (no trigger on a death): the clamp draws nothing
-    if crate::engine::repl::no_graveyard(g, p) || crate::engine::repl::hushed(g) {
+    // Rest in Peace (the creature is exiled) or Hushbringer (no trigger on a death): the clamp draws nothing; a Notion
+    // Thief, Narset or Spirit of the Labyrinth: the cards are not p's to draw
+    if crate::engine::repl::no_graveyard(g, p)
+        || crate::engine::repl::hushed(g)
+        || !crate::impls::combos::draws_freely(g, p)
+    {
         return None;
     }
     let on = x.attached.filter(|&t| {
@@ -751,8 +763,9 @@ fn clamp_option(g: &Game, p: PlayerId, e: PermId, post: bool) -> Option<Opt> {
                 && !crate::engine::zones::finality(g, m)
                 && !untargetable(g, m)
                 && can_pay(g, p, cost(m), "", false)
-                // (an X/1 whose presence is the point of the sacrifice engine is never clamped to death)
-                && (etgh(g, m) != 1 || doomed(m) || !crate::impls::common::is_payoff(g, m))
+                // (an X/1 whose presence is the point of the sacrifice engine, an outlet, a payoff or a piece of p's own
+                // lines, is never clamped to death)
+                && (etgh(g, m) != 1 || doomed(m) || !kept(g, p, m))
         })
         .collect();
     let cheap = |m: PermId| (g.perm(m).token || pval(g, m) < 3.0) && !g.perm(m).is_cmd;

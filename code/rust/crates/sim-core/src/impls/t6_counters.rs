@@ -361,6 +361,7 @@ pub fn tibalt_after(g: &mut Game, q: PlayerId, p: PlayerId, spell: CardId) -> Re
             crate::glog!(g, "    Tibalt's Trickery ({}): {} casts {} free", pname(g, q), pname(g, p), cname(g, h));
             g.last_x = 0;
             let ctx = spell_targets(g, p, h, None);
+            crate::engine::cast::clear_mana_record(g);
             cast_card(g, p, h, "lib", ctx)?;
             cast = Some(h);
         } else {
@@ -485,7 +486,7 @@ fn maw_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 /// Abeyance: target player (the opponent with the most cards in hand) can't cast instants or sorceries or activate
 /// non-mana abilities this turn; draw a card
 fn abeyance_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let opps = crate::engine::choice::target_opps(g, p);
     let target = ctx.face.filter(|f| opps.contains(f)).or_else(|| max_by(&opps, |o| g.player(o).hand.len() as f64));
     if let Some(t) = target {
         crate::engine::cast::lock_this_turn(g, t, crate::state::LockKind::InstSorcAbilities);

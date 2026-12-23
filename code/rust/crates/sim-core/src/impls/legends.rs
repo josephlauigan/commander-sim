@@ -217,6 +217,7 @@ pub fn cascade(g: &mut Game, o: PlayerId, mv: u32, who: &str) -> Res<bool> {
                 stat(g, o, "jr_cascade_hits", 1);
             }
             crate::glog!(g, "    {who} reveals {} ({} other cards): cast free", cname(g, h), seen.len());
+            crate::engine::cast::clear_mana_record(g);
             cast_card(g, o, h, "lib", Ctx::default())?;
             cast = true;
         } else {
@@ -1115,7 +1116,7 @@ fn w6_ping(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     if let Some(t) = best_opp_creature(g, p, |m| etgh(g, m) <= 1) {
         apply_removal(g, Some(p), t, "dmg1", None)?;
     } else {
-        let opps: Vec<PlayerId> = g.opps(p).collect();
+        let opps = crate::engine::choice::target_opps(g, p);
         if let Some(q) = first_min(&opps, |q| g.player(q).life) {
             lose_life(g, q, 1, Some(p), "burn", Some(true))?;
         }
@@ -1249,6 +1250,7 @@ pub fn discover(g: &mut Game, o: PlayerId, n: u32, src_name: &str) -> Res {
         if castable(g, o, h, "lib") && !(g.db.get(h).tag(Tag::Ctr) && g.stack.is_empty()) {
             g.last_x = 0;
             crate::glog!(g, "    {src_name}: discover {n} casts {}", cname(g, h));
+            crate::engine::cast::clear_mana_record(g);
             cast_card(g, o, h, "lib", Ctx::default())?;
         } else {
             g.player_mut(o).hand.push(h);
@@ -1677,7 +1679,7 @@ fn despair_one(g: &mut Game, p: PlayerId, q: PlayerId, kind: Types) -> Res {
 /// Invoke Despair: the most threatening opponent sacrifices a creature, an enchantment and a planeswalker (their
 /// least valuable); for each they can't, they lose 2 and you draw
 fn invoke(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let opps = crate::engine::choice::target_opps(g, p);
     let Some(q) = max_by(&opps, |o| threat(g, p, o)) else { return Ok("gy") };
     if !g.player(q).alive {
         return Ok("gy");
@@ -1774,6 +1776,7 @@ pub fn suspend_upkeep(g: &mut Game, p: PlayerId) -> Res {
         pl.suspended.remove(i);
         pl.exile.take(c);
         crate::glog!(g, "  {} casts {} from suspend", pname(g, p), cname(g, c));
+        crate::engine::cast::clear_mana_record(g);
         cast_card(g, p, c, "lib", Ctx::default())?;
     }
     Ok(())

@@ -271,6 +271,7 @@ fn nashi(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
     crate::glog!(g, "    {} casts {} with Nashi for {} life", pname(g, p), cname(g, c), mv);
     g.player_mut(p).hand.push(c);
     let own = if q == p { None } else { Some(q) };
+    crate::engine::cast::clear_mana_record(g);
     cast_card(g, p, c, "hand", Ctx { owner: own, ..Ctx::default() })?;
     Ok(())
 }

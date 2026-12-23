@@ -66,6 +66,7 @@ pub mod lands;
 pub mod legends;
 pub mod library_out; // --- tymna_thrasios (2026-12-04): Fblthp and Doctor Doom as library-out outlets (scaffold)
 pub mod lili_last_hope; // --- marchesa (2026-12-03): Liliana, the Last Hope
+pub mod line_check;
 pub mod madness; // --- gix (2026-12-03): madness, the general path (Kitchen Imp, Asylum Visitor, Dark Withering, Ichor Slick, Markov Baron)
 pub mod marchesa;
 pub mod mikaeus_cards; // --- mikaeus: Volrath's Stronghold, Dread Presence, Priest of Yawgmoth

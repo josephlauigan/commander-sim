@@ -20,7 +20,8 @@ use crate::engine::cast::{cast_card, castable};
 use crate::engine::mana::{can_pay_spell, cost_of, pay_spell};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::impls::combos::{Combo, Ready, Step, StepKind, no_src};
+use crate::impls::combos::{Combo, Ready, Step, StepKind, draws_freely, no_src};
+use crate::impls::line_check::{self as check, Takes};
 use crate::state::{Ctx, Game};
 
 const AGENT: &str = "Agent of Treachery";
@@ -75,8 +76,9 @@ fn finish(g: &Game, p: PlayerId) -> Option<Finish> {
         return castable(g, p, c, "hand").then_some(Finish::Hand(c));
     }
     let c = g.player(p).library.iter().copied().find(|&c| named(g, c, AGENT))?;
-    let d = DRAWERS.iter().find_map(|n| mine(g, p, n))?;
-    Some(Finish::Library(c, d))
+    // the Agent is drawn to: by an ability of the drawer's, into p's own hand
+    let d = DRAWERS.iter().find_map(|n| mine(g, p, n)).filter(|&d| check::works(g, p, d))?;
+    draws_freely(g, p).then_some(Finish::Library(c, d))
 }
 
 fn finish_keys(f: &Finish) -> Vec<PermId> {
@@ -147,7 +149,8 @@ const AGENT_STEP: Step = Step {
 pub fn flicker_ready(g: &Game, p: PlayerId) -> Ready {
     let (Some(d), Some(a)) = (mine(g, p, DRAKE), mine(g, p, ARCH)) else { return (false, vec![], vec![]) };
     let Some(f) = castable_held(g, p, FLICKER) else { return (false, vec![], vec![]) };
-    if lands(g, p) < 4 {
+    // Archaeomancer's trigger returns the Flicker, cast again and again
+    if lands(g, p) < 4 || !check::recasts(g, p, f, "hand") || steal_takes(g, p).is_empty() {
         return (false, vec![], vec![]);
     }
     let Some(fin) = finish(g, p) else { return (false, vec![], vec![]) };
@@ -211,6 +214,9 @@ fn kitten_pick(g: &Game, p: PlayerId) -> Option<(PermId, CardId)> {
 fn kitten_ready(g: &Game, p: PlayerId) -> Ready {
     let (Some(k), Some(a)) = (mine(g, p, KITTEN), mine(g, p, ARCH)) else { return (false, vec![], vec![]) };
     let Some((m, c)) = kitten_pick(g, p) else { return (false, vec![], vec![]) };
+    if !check::recasts(g, p, c, "hand") || steal_takes(g, p).is_empty() {
+        return (false, vec![], vec![]);
+    }
     let Some(fin) = finish(g, p) else { return (false, vec![], vec![]) };
     let mut keys = finish_keys(&fin);
     keys.extend([k, a, m]);
@@ -246,6 +252,12 @@ const KITTEN_STEPS: &[Step] = &[
     },
 ];
 
+/// Agent of Treachery takes every permanent the table has, blinked again and again: whoever can then be killed. (No
+/// card in the loop does the killing: the line's win is this file's long-standing shortcut.)
+pub(crate) fn steal_takes(g: &Game, p: PlayerId) -> Takes {
+    if check::enters_work(g, p, true) { check::burned(g, p) } else { Takes::none() }
+}
+
 pub static COMBOS: [Combo; 1] = [Combo {
     name: "Displacer Kitten + Archaeomancer + Peregrine Drake or Cloud of Faeries + a flicker spell (+ Agent of Treachery)",
     groups: &[&[KITTEN], &[ARCH], &[DRAKE, FAERIES], &[CLOUDSHIFT, BLINK, FLICKER], &[AGENT]],
@@ -254,4 +266,5 @@ pub static COMBOS: [Combo; 1] = [Combo {
     finish: None,
     xcost: &[],
     steps: KITTEN_STEPS,
+    takes: Some(steal_takes),
 }];

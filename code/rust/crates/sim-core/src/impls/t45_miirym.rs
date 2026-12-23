@@ -34,6 +34,7 @@ use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::combos::{Combo, Ready};
 use crate::impls::lands::{can_pay_without, pay_without, sac_land};
+use crate::impls::line_check::{self as check, Takes};
 use crate::impls::t45_urdragon::dragon_card;
 use crate::state::{CopyExc, Ctx, Game};
 
@@ -318,7 +319,9 @@ pub fn wrathful_deal(g: &mut Game, p: PlayerId, n: i32) -> Res {
     }
     let mult = crate::engine::combat::fiery(g, p); // Twinflame Tyrant, if it is still there
     let opps: Vec<PlayerId> = g.opps(p).collect();
-    let lethal: Vec<PlayerId> = opps.iter().copied().filter(|&q| g.player(q).life <= n.saturating_mul(mult)).collect();
+    let mut faces = crate::engine::choice::target_opps(g, p);
+    faces.retain(|&q| !crate::engine::life::prevents_damage(g, q, Some(p)));
+    let lethal: Vec<PlayerId> = faces.iter().copied().filter(|&q| g.player(q).life <= n.saturating_mul(mult)).collect();
     if let Some(q) = max_by(&lethal, |q| g.player(q).life as f64) {
         crate::glog!(g, "    Wrathful Red Dragon: {} damage to {}", n, g.player(q).name);
         crate::engine::life::lose_life(g, q, n, Some(p), "triggers", None)?;
@@ -340,7 +343,7 @@ pub fn wrathful_deal(g: &mut Game, p: PlayerId, n: i32) -> Res {
         crate::glog!(g, "    Wrathful Red Dragon: {} damage to {}", n, g.perm(b).name);
         return apply_removal(g, Some(p), b, &format!("dmg{}", n.saturating_mul(mult)), None);
     }
-    if let Some(q) = crate::engine::zones::min_by(&opps, |q| g.player(q).life as f64) {
+    if let Some(q) = crate::engine::zones::min_by(&faces, |q| g.player(q).life as f64) {
         crate::glog!(g, "    Wrathful Red Dragon: {} damage to {}", n, g.player(q).name);
         crate::engine::life::lose_life(g, q, n, Some(p), "triggers", None)?;
         crate::engine::life::check_state(g)?;
@@ -402,18 +405,32 @@ pub fn chunks_kill(lives: &mut [i32], chunks: usize, n: i32) -> usize {
     dead
 }
 
+/// the opponents the Dragons' 13-damage hits (one target each) kill, the lowest life first
+fn act_takes(g: &Game, p: PlayerId) -> Takes {
+    let mut left = wrathful_wipe(g, 13).into_iter().filter(|x| x.0 == p).count();
+    let mut opps = check::pinged(g, p).who;
+    opps.sort_by_key(|&q| g.player(q).life);
+    opps.retain(|&q| {
+        let need = ((g.player(q).life.max(1) + 12) / 13) as usize;
+        let dies = need <= left;
+        if dies {
+            left -= need;
+        }
+        dies
+    });
+    Takes::life(opps)
+}
+
 /// Wrathful Red Dragon on the battlefield and Blasphemous Act castable from hand: 13 damage per Dragon of yours (per
-/// Wrathful) kills every opponent (the Dragons die in the wipe, so Twinflame Tyrant doubles nothing)
+/// Wrathful) kills opponents (the Dragons die in the wipe, so Twinflame Tyrant doubles nothing)
 fn act_ready(g: &Game, p: PlayerId) -> Ready {
     let ws = named(g, p, WRATHFUL);
     let Some(act) = g.db.id(ACT).filter(|c| g.player(p).hand.contains(c)) else { return (false, vec![], vec![]) };
-    if ws.is_empty() {
+    let (gn, pips) = cost_of(g, p, act);
+    if ws.is_empty() || !castable(g, p, act, "hand") || !can_pay_spell(g, p, act, gn, &pips, false) {
         return (false, vec![], vec![]);
     }
-    let chunks = wrathful_wipe(g, 13).into_iter().filter(|x| x.0 == p).count();
-    let mut lives: Vec<i32> = g.opps(p).map(|q| g.player(q).life).collect();
-    let n = lives.len();
-    if n == 0 || chunks_kill(&mut lives, chunks, 13) < n {
+    if act_takes(g, p).is_empty() {
         return (false, vec![], vec![]);
     }
     (true, ws, vec![act])
@@ -431,6 +448,7 @@ pub static COMBOS: [Combo; 1] = [Combo {
     mana: (0, ""),
     finish: Some(act_finish),
     xcost: &[],
+    takes: Some(act_takes),
     steps: &[],
 }];
 

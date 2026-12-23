@@ -54,7 +54,7 @@ fn pname(g: &Game, p: PlayerId) -> crate::sym::Sym {
 }
 
 fn has_sub(g: &Game, m: PermId, s: &str) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).has_subtype(s))
+    crate::engine::chars::has_subtype(g, m, s)
 }
 
 /// the ETB: exile up to one target non-Assassin creature until Stalker leaves the battlefield

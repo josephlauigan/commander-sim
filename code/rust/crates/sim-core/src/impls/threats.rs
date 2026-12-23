@@ -380,7 +380,7 @@ fn comet_targets(g: &Game, p: PlayerId, x: i32, n: usize) -> Vec<(Tgt, f64, bool
     let mut all: Vec<(Tgt, f64, bool)> = vec![];
     for q in g.opps(p).collect::<Vec<_>>() {
         let (s, k) = comet_score(g, p, Tgt::Face(q), x);
-        if s > 0.0 {
+        if s > 0.0 && crate::engine::choice::target_opps(g, p).contains(&q) {
             all.push((Tgt::Face(q), s, k));
         }
         for &m in &g.player(q).perms {
@@ -426,7 +426,7 @@ fn comet_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     // the AI picks its targets; with none worth hitting the first opponent still takes it
     let mut tg = comet_targets(g, p, x, n);
     if tg.is_empty() {
-        if let Some(q) = g.opps(p).find(|&q| g.player(q).alive) {
+        if let Some(&q) = crate::engine::choice::target_opps(g, p).first() {
             tg.push((Tgt::Face(q), 0.0, false));
         }
     }

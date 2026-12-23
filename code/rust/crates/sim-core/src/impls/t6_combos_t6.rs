@@ -20,7 +20,8 @@
 //! Left out: the Dack two-banisher trade (a way to get pieces back, not a line of its own), Sisay's Selvala chain,
 //! Deadpool + Forbidden Orchard and the Mana Vault starter, Rograkh's Badgermole, Springheart/Vibrance lines.
 
-use super::combos::{Combo, QUIET, Ready, Step, StepKind, done, no_keys, no_src};
+use super::combos::{Combo, QUIET, Ready, Step, StepKind, casts_in_a_row, done, no_keys, no_src, stopped_once_out};
+use super::line_check::{self as check, Takes, TakesFn};
 use crate::engine::cast::{castable, on_cast};
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, seq_cost};
@@ -177,8 +178,9 @@ const fn combo(
     groups: &'static [&'static [&'static str]],
     ready: fn(&Game, PlayerId) -> Ready,
     steps: &'static [Step],
+    takes: TakesFn,
 ) -> Combo {
-    Combo { name, groups, ready, mana: (0, ""), finish: None, xcost: &[], steps }
+    Combo { name, groups, ready, mana: (0, ""), finish: None, xcost: &[], steps, takes: Some(takes) }
 }
 
 // ================================================================== Dack: Preston + Felidar Guardian + Radiant Solar
@@ -203,12 +205,27 @@ fn preston_loop_capped(g: &Game, p: PlayerId) -> bool {
         && pl.grudge.get(&intern("preston_cap_n")).copied().unwrap_or(0.0) > super::t6_dack::PRESTON_CAP
 }
 
+/// the loop's Solar ventures again and again (Lost Mine of Phandelver: each opponent loses 1): it runs on enters
+/// triggers
+fn dack_takes(g: &Game, p: PlayerId) -> Takes {
+    if check::enters_work(g, p, true) { check::drained(g, p, true) } else { Takes::none() }
+}
+
 fn ready_dack_spell(g: &Game, p: PlayerId) -> Ready {
-    ready_with(dack_pieces(g, p).is_some() && flicker_spell(g, p).is_some())
+    ready_with(
+        dack_pieces(g, p).is_some()
+            && flicker_spell(g, p).is_some_and(|c| casts_in_a_row(g, p, &[(c, "hand")]))
+            && !dack_takes(g, p).is_empty(),
+    )
 }
 
 fn ready_dack_running(g: &Game, p: PlayerId) -> Ready {
-    ready_with(dack_pieces(g, p).is_some() && flicker_spell(g, p).is_none() && preston_loop_capped(g, p))
+    ready_with(
+        dack_pieces(g, p).is_some()
+            && flicker_spell(g, p).is_none()
+            && preston_loop_capped(g, p)
+            && !dack_takes(g, p).is_empty(),
+    )
 }
 
 fn dack_keys(g: &Game, p: PlayerId) -> Vec<PermId> {
@@ -356,7 +373,10 @@ fn ready_dack_flip(g: &Game, p: PlayerId) -> Ready {
         (true, None) => false,
         (false, _) => !line.fetch || can_pay(g, p, 1, "W", false),
     };
-    (ok, flip_keys(g, p), vec![])
+    // Preston's ability fetches Solar back
+    let fetch_ok = !line.fetch || preston_src(g, p).is_none_or(|m| check::works(g, p, m));
+    let cast_ok = !line.spell || spell.is_some_and(|c| casts_in_a_row(g, p, &[(c, "hand")]));
+    (ok && fetch_ok && cast_ok && !dack_takes(g, p).is_empty(), flip_keys(g, p), vec![])
 }
 
 /// the pile creatures that are still out (their holders are opponents) and matter to a line: Preston, Felidar and the banishers
@@ -499,7 +519,7 @@ fn get_piece(g: &Game, p: PlayerId, names: &[&str]) -> Option<Src> {
         return Some(Src::Cast(c));
     }
     let sis = bf(g, p, SISAY)?;
-    if crate::cardcode::ability_locked(g, sis, p) {
+    if crate::cardcode::ability_locked(g, sis, p) || !check::search_ok(g, p) {
         return None; // --- c1-t6-lines: Cursed Totem, a Pithing Needle naming Sisay, Arrest: the fetch can't be activated
     }
     let power = crate::engine::values::epow(g, sis);
@@ -632,11 +652,38 @@ fn ddr_plan(g: &Game, p: PlayerId, in_line: bool) -> Option<Plan> {
     if !usable(g, haste) {
         return None;
     }
-    (doom_piece(g, p, &mut plan) && (in_line || plan.affordable(g, p, 0))).then_some(plan)
+    // Ioreth's untap, Marvin's copy of it and the source's mana; Doom's ping is a land's ability
+    if ioreth.is_some_and(|m| !check::works(g, p, m))
+        || marvin.is_some_and(|m| !check::works(g, p, m))
+        || source.is_some_and(|m| !check::mana_works(g, p, m))
+        || !doom_works(g, p)
+    {
+        return None;
+    }
+    (doom_piece(g, p, &mut plan) && casts_go(g, p, &plan) && (in_line || plan.affordable(g, p, 0))).then_some(plan)
+}
+
+/// Mount Doom's ping can be activated (a Pithing Needle naming it stops a Doom out or still to come)
+fn doom_works(g: &Game, p: PlayerId) -> bool {
+    match land_on_bf(g, p, DOOM) {
+        Some(l) => check::works(g, p, l),
+        None => !stopped_once_out(g, p, DOOM, false),
+    }
+}
+
+/// the plan's spells get through one after another
+fn casts_go(g: &Game, p: PlayerId, plan: &Plan) -> bool {
+    let line: Vec<(CardId, &'static str)> = plan.casts.iter().map(|&c| (c, "hand")).collect();
+    casts_in_a_row(g, p, &line)
 }
 
 fn ready_ddr(g: &Game, p: PlayerId) -> Ready {
-    ready_with(ddr_plan(g, p, false).is_some())
+    ready_with(ddr_plan(g, p, false).is_some() && !doom_takes(g, p).is_empty())
+}
+
+/// Mount Doom, activated without limit: 1 damage to each opponent each time
+fn doom_takes(g: &Game, p: PlayerId) -> Takes {
+    check::burned(g, p)
 }
 
 fn cast_next_ddr(g: &mut Game, p: PlayerId) -> Res<bool> {
@@ -730,11 +777,21 @@ fn uni_plan(g: &Game, p: PlayerId, in_line: bool) -> Option<Plan> {
         let haste = super::t6_legends1b::ability_haste(g, p);
         bf(g, p, TENDER).is_some_and(|m| can_tap(g, m, haste, in_line)) && colors_among(g, p, &plan.casts) >= 4
     };
-    (engine_ok && doom_piece(g, p, &mut plan) && plan.affordable(g, p, 3)).then_some(plan)
+    // Emiel's blink is his ability, the untap Derevi's enters trigger
+    let abilities = bf(g, p, EMIEL).map_or(!stopped_once_out(g, p, EMIEL, true), |m| check::works(g, p, m))
+        && (land_on_bf(g, p, CRADLE).is_some() || bf(g, p, TENDER).is_some_and(|m| check::mana_works(g, p, m)))
+        && doom_works(g, p);
+    (engine_ok
+        && abilities
+        && check::enters_work(g, p, true)
+        && doom_piece(g, p, &mut plan)
+        && casts_go(g, p, &plan)
+        && plan.affordable(g, p, 3))
+    .then_some(plan)
 }
 
 fn ready_unicorn(g: &Game, p: PlayerId) -> Ready {
-    ready_with(uni_plan(g, p, false).is_some())
+    ready_with(uni_plan(g, p, false).is_some() && !doom_takes(g, p).is_empty())
 }
 
 fn cast_next_uni(g: &mut Game, p: PlayerId) -> Res<bool> {
@@ -797,6 +854,53 @@ fn finisher(g: &Game, p: PlayerId) -> Option<Fin> {
         return Some(Fin::Finale);
     }
     ((bf(g, p, MASTERMIND).is_some() || has_card(g, p, MASTERMIND)) && has_card(g, p, GSZ)).then_some(Fin::Mastermind)
+}
+
+/// whom the finisher takes out: Finale of Devastation pumps and hastes the creatures for one attack each combat (the
+/// unbounded mana pays any attack tax; an attack limit leaves it short), Faerie Mastermind decks the table
+fn finisher_takes(g: &Game, p: PlayerId) -> Takes {
+    match finisher(g, p) {
+        // Finale in the graveyard comes back with the loop's last Witness
+        None if !finale_in_gy(g, p) => Takes::none(),
+        None | Some(Fin::Finale) => {
+            if g.active == Some(p) && matches!(g.step, TurnStep::Start | TurnStep::Main1) {
+                check::swung(g, p)
+            } else {
+                Takes::none()
+            }
+        }
+        Some(Fin::Mastermind) => check::decked(g, p),
+    }
+}
+
+/// what a line that draws or untaps into its finisher still needs: the finisher takes someone out, the spells `casts`
+/// (and Thrasios, when he has to be cast for the draws) get through, `again` can be cast over and over, and a Thrasios
+/// out can use his ability
+fn finish_ok(g: &Game, p: PlayerId, casts: &[CardId], again: &[CardId]) -> bool {
+    if finisher_takes(g, p).is_empty() {
+        return false;
+    }
+    let mut line: Vec<(CardId, &'static str)> = casts.iter().map(|&c| (c, "hand")).collect();
+    for &c in again {
+        line.extend([(c, "hand"); 2]);
+    }
+    if hand_card(g, p, &[FINALE]).is_none() && !finale_in_gy(g, p) {
+        match bf(g, p, THRASIOS) {
+            Some(m) => {
+                if !check::works(g, p, m) {
+                    return false;
+                }
+            }
+            None => {
+                let Some(t) = thrasios_card(g, p) else { return false };
+                if stopped_once_out(g, p, THRASIOS, true) {
+                    return false;
+                }
+                line.push((t, if g.player(p).hand.contains(&t) { "hand" } else { "cmd" }));
+            }
+        }
+    }
+    casts_in_a_row(g, p, &line)
 }
 
 fn move_to_hand(g: &mut Game, p: PlayerId, name: &str) {
@@ -912,6 +1016,9 @@ const X_TUTORS: [(&str, bool, bool); 4] =
 /// a tutor in hand that puts `piece` (in the library) onto the battlefield, and its whole cost with X = the piece's
 /// mana value: (tutor, generic, pips)
 fn x_tutor(g: &Game, p: PlayerId, piece: &str) -> Option<(CardId, u32, String)> {
+    if !check::search_ok(g, p) {
+        return None;
+    }
     let c = lib_card(g, p, piece)?;
     let d = g.db.get(c);
     let (green, human) = (d.colors.has('G'), d.has_subtype("human"));
@@ -983,6 +1090,15 @@ fn plan_a(g: &Game, p: PlayerId) -> Option<(Piece, Vec<CardId>)> {
         _ => affordable(g, p, &casts, need as u32),
     };
     if creatures(g, p) + coming < need || !ok {
+        return None;
+    }
+    let ability = bf(g, p, OBORO).map_or(!stopped_once_out(g, p, OBORO, true), |m| check::works(g, p, m));
+    let spells: Vec<CardId> = match &oboro {
+        Piece::Tutor(..) => x_tutor(g, p, OBORO).map(|x| x.0).into_iter().collect(),
+        _ => casts.clone(),
+    };
+    // (Talon Gates' phasing is its enters trigger)
+    if !ability || !check::enters_work(g, p, false) || !finish_ok(g, p, &spells, &[]) {
         return None;
     }
     Some((oboro, casts))
@@ -1077,7 +1193,13 @@ fn plan_b(g: &Game, p: PlayerId) -> Option<Vec<CardId>> {
         }
         None => affordable(g, p, &[w.or(w_out)?, sc], 0),
     };
-    ok.then(|| w.into_iter().chain(s).collect())
+    if !ok || !check::enters_work(g, p, true) {
+        return None;
+    }
+    // the tutor or Witness once, then Witness and Snap over and over
+    let first: Vec<CardId> = tutor.iter().map(|t| t.0).collect();
+    let again: Vec<CardId> = s.into_iter().chain(w.or(w_out)).collect();
+    finish_ok(g, p, &first, &again).then(|| w.into_iter().chain(s).collect())
 }
 
 fn ready_plan_b(g: &Game, p: PlayerId) -> Ready {
@@ -1219,8 +1341,16 @@ fn plan_c(g: &Game, p: PlayerId) -> Option<()> {
     let n = creatures(g, p) + usize::from(cub.is_some()) + usize::from(oboro.is_some()) + 1;
     let mut casts: Vec<CardId> = cub.into_iter().chain(oboro).collect();
     casts.push(clone);
+    // Cub's earthbend is an enters trigger, Oboro's bounce his ability; the clone is cast again each loop
+    let ability = bf(g, p, OBORO).map_or(!stopped_once_out(g, p, OBORO, true), |m| check::works(g, p, m));
+    let once: Vec<CardId> = cub.into_iter().chain(oboro).collect();
     // 2 spare: the first Oboro activation before Cradle is tapped
-    (n >= need && affordable(g, p, &casts, 2)).then_some(())
+    (n >= need
+        && affordable(g, p, &casts, 2)
+        && ability
+        && check::enters_work(g, p, true)
+        && finish_ok(g, p, &once, &[clone]))
+    .then_some(())
 }
 
 fn ready_plan_c(g: &Game, p: PlayerId) -> Ready {
@@ -1273,12 +1403,12 @@ fn plan_d(g: &Game, p: PlayerId) -> Option<()> {
     }
     let cub = cub_card(g, p)?;
     let clone = clone_in_hand(g, p, CLONES_D)?;
-    hand_card(g, p, &[WITNESS])?;
-    hand_card(g, p, &[SNAP])?;
+    let w = hand_card(g, p, &[WITNESS])?;
+    let s = hand_card(g, p, &[SNAP])?;
     let mut casts: Vec<CardId> = cub.into_iter().collect();
     casts.push(clone);
     // two lands stay untapped to be earthbent: they pay for Witness and Snap (6 in, 5 out)
-    affordable(g, p, &casts, 2).then_some(())
+    (affordable(g, p, &casts, 2) && check::enters_work(g, p, true) && finish_ok(g, p, &casts, &[w, s])).then_some(())
 }
 
 fn ready_plan_d(g: &Game, p: PlayerId) -> Ready {
@@ -1313,12 +1443,14 @@ pub static COMBOS: [Combo; 9] = [
         &[QUIET, &[PRESTON], &[FELIDAR], &[SOLAR], FLICKERS],
         ready_dack_spell,
         &[S_DACK_PIECES, S_DACK_FLICKER, S_DACK_LOOP],
+        dack_takes,
     ),
     combo(
         "Preston + Felidar Guardian + Radiant Solar (loop running)",
         &[QUIET, &[PRESTON], &[FELIDAR], &[SOLAR]],
         ready_dack_running,
         &[S_DACK_PIECES, S_DACK_LOOP],
+        dack_takes,
     ),
     combo(
         "Dack Fayden: the first flip wins the turn (35 piles)",
@@ -1336,6 +1468,7 @@ pub static COMBOS: [Combo; 9] = [
             S_FLIP_PIECES,
             S_FLIP_LOOP,
         ],
+        dack_takes,
     ),
     combo(
         "Ioreth + Marvin + a legend that taps for mana (DDR)",
@@ -1356,6 +1489,7 @@ pub static COMBOS: [Combo; 9] = [
             S_DOOM_IN,
             S_DOOM_PING,
         ],
+        doom_takes,
     ),
     combo(
         "Derevi + Emiel + Gaea's Cradle / Bloom Tender (Flash Unicorn)",
@@ -1373,6 +1507,7 @@ pub static COMBOS: [Combo; 9] = [
             S_DOOM_IN,
             S_DOOM_PING,
         ],
+        doom_takes,
     ),
     combo(
         "Oboro Breezecaller + Gaea's Cradle + Talon Gates of Madara",
@@ -1395,6 +1530,7 @@ pub static COMBOS: [Combo; 9] = [
             S_FIN_SPELL,
             S_FIN_ABILITY,
         ],
+        finisher_takes,
     ),
     combo(
         "Eternal Witness + Snap + Gaea's Cradle",
@@ -1411,6 +1547,7 @@ pub static COMBOS: [Combo; 9] = [
             S_FIN_SPELL,
             S_FIN_ABILITY,
         ],
+        finisher_takes,
     ),
     combo(
         "Badgermole Cub + clone + Oboro Breezecaller + Gaea's Cradle",
@@ -1434,6 +1571,7 @@ pub static COMBOS: [Combo; 9] = [
             S_FIN_SPELL,
             S_FIN_ABILITY,
         ],
+        finisher_takes,
     ),
     combo(
         "Badgermole Cub + clone + Eternal Witness + Snap",
@@ -1451,5 +1589,6 @@ pub static COMBOS: [Combo; 9] = [
             S_FIN_SPELL,
             S_FIN_ABILITY,
         ],
+        finisher_takes,
     ),
 ];

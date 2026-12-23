@@ -1318,37 +1318,20 @@ fn scepter_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     // the copy is cast from exile as the ability resolves: what stops that cast stops it (Rule of Law, Drannith
     // Magistrate)
-    if !cast_allowed(g, p, c, "exile") {
+    // (and it is cast while the ability resolves, never when a sorcery could be: Teferi, Time Raveler)
+    if !cast_allowed(g, p, c, "exile") || !crate::impls::line_check::instant_speed_ok(g, p) {
         crate::glog!(g, "    the copy of {} can't be cast", n);
         return Ok(true);
     }
-    // wherever the copy goes afterwards (countered into a library or a hand too), it ceases to exist
-    let count = |g: &Game| {
-        let pl = g.player(p);
-        let n = |z: &[CardId]| z.iter().filter(|&&x| x == c).count();
-        [n(&pl.gy), n(&pl.exile), n(&pl.hand), n(&pl.library)]
-    };
-    let before = count(g);
+    // the {2} paid for the Scepter is not mana spent on the copy
+    crate::engine::cast::clear_mana_record(g);
+    // the copy is a spell but no card (zone "copy"): wherever it goes it ceases to exist, and no card of its name moves
     if crate::human::is_human(g, p) {
         person_copy(g, p, c)?;
     } else {
         crate::glog!(g, "  {} casts a copy of {} with Isochron Scepter", pname(g, p), n);
         let ctx = Ctx { target: (arg >= 0).then_some(PermId(arg as u32)), ..Ctx::default() };
-        cast_card(g, p, c, "lib", ctx)?;
-    }
-    let now = count(g);
-    let pl = g.player_mut(p);
-    for (i, zone) in [(0, &mut pl.gy), (2, &mut pl.hand), (3, &mut pl.library)] {
-        for _ in before[i]..now[i] {
-            if let Some(at) = zone.iter().rposition(|&x| x == c) {
-                zone.remove(at);
-            }
-        }
-    }
-    for _ in before[1]..now[1] {
-        if let Some(at) = pl.exile.iter().rposition(|&x| x == c) {
-            pl.exile.remove(at);
-        }
+        cast_card(g, p, c, "copy", ctx)?;
     }
     Ok(true)
 }
@@ -1362,19 +1345,26 @@ fn person_copy(g: &mut Game, p: PlayerId, c: CardId) -> Res {
             Ok(x) => x,
             Err(_) => return Ok(()), // nothing to counter, or they chose not to
         };
+        // a counterspell is cast from the hand: the copy stands in it for the cast, then ceases to exist where the cast
+        // left it (the graveyard's last card: it goes there as it resolves or is countered, after what it did)
         g.player_mut(p).hand.push(c);
         g.free_counter = true;
         let r = crate::engine::stack::cast_counter_spell_with(g, p, c, id, &also);
         g.free_counter = false;
-        if !r? && let Some(i) = g.player(p).hand.iter().rposition(|&x| x == c) {
-            g.player_mut(p).hand.remove(i);
+        let pl = g.player_mut(p);
+        if r? {
+            if pl.gy.last() == Some(&c) {
+                pl.gy.pop();
+            }
+        } else if let Some(i) = pl.hand.iter().rposition(|&x| x == c) {
+            pl.hand.remove(i);
         }
         return Ok(());
     }
     let Some((ctx, costs)) = crate::human::triggers_t1::free_cast(g, p, c)? else { return Ok(()) };
     crate::human::specs::pay_costs(g, p, c, &costs)?;
     crate::glog!(g, "  {} casts a copy of {} with Isochron Scepter", pname(g, p), n);
-    cast_card(g, p, c, "lib", ctx)?;
+    cast_card(g, p, c, "copy", ctx)?;
     Ok(())
 }
 
@@ -1428,6 +1418,14 @@ fn loop_closed(g: &Game, p: PlayerId) -> bool {
         })
     };
     has(&DRAINERS) && has(&FEEDERS)
+}
+
+/// a permanent of p's left the battlefield: where that opened p's loop, the opponent named for it is forgotten (a loop
+/// closed again is a new one, and its first drain asks for its target)
+pub fn loop_opened(g: &mut Game, p: PlayerId) {
+    if loop_steps(g, p).1.is_some() && !loop_closed(g, p) {
+        loop_record(g, p).1 = None;
+    }
 }
 
 /// losing all of its life would take q out of the game

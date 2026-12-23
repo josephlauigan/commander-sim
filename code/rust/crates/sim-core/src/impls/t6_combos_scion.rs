@@ -27,6 +27,7 @@ use crate::engine::cast::{cast_card, castable};
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay_spell};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::impls::line_check as check;
 use crate::state::{Ctx, Game};
 
 const BREACH: &str = "Underworld Breach";
@@ -198,7 +199,8 @@ fn table_loop(g: &mut Game, p: PlayerId) -> Res<bool> {
 
 /// the opponents' libraries are empty: they lose at their next draw
 fn table_finish(g: &mut Game, p: PlayerId) -> Res {
-    crate::ai::win(g, p, "combo", Some(false))
+    let takes = check::milled(g, p);
+    crate::ai::win_over(g, p, &takes, "combo")
 }
 
 const fn step(label: &'static str, kind: StepKind, run: fn(&mut Game, PlayerId) -> Res<bool>) -> Step {
@@ -235,7 +237,14 @@ fn ready_prismari(g: &Game, p: PlayerId) -> Ready {
     }
     let mm_hand = in_hand(g, p, MANAMORPHOSE);
     let (mm, bfz) = (mm_hand.or(in_gy(g, p, MANAMORPHOSE)), in_hand(g, p, BRAIN_FREEZE).or(in_gy(g, p, BRAIN_FREEZE)));
-    let (Some(mm), Some(_)) = (mm, bfz) else { return no() };
+    let (Some(mm), Some(bfz)) = (mm, bfz) else { return no() };
+    // Scion's {2} ability, and Manamorphose and Brain Freeze cast over and over (escape casts from the graveyard)
+    if act && !scion_of(g, p).is_some_and(|m| check::works(g, p, m)) {
+        return no();
+    }
+    if !check::recasts(g, p, mm, "gy") || !check::recasts(g, p, bfz, "gy") || check::milled(g, p).is_empty() {
+        return no();
+    }
     let from_gy = usize::from(mm_hand.is_none()) + usize::from(in_hand(g, p, BRAIN_FREEZE).is_none());
     if fuel(g, p) < 3 * from_gy || g.player(p).library.len() < 12 {
         return no();
@@ -262,5 +271,6 @@ pub static COMBOS: [Combo; 1] = [Combo {
     mana: (0, ""),
     finish: Some(table_finish),
     xcost: &[],
+    takes: Some(check::milled),
     steps: &PRISMARI_STEPS,
 }];

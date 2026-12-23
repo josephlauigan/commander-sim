@@ -130,7 +130,8 @@ pub(crate) fn best_target_any(g: &mut Game, p: PlayerId, n: i32) -> Res {
     if human_of(g, p).is_some() {
         return choices::deal_damage_batched(g, p, n, "Damage", "triggers");
     }
-    if let Some(&q) = opps.iter().find(|&&q| g.player(q).life <= n) {
+    let faces = crate::engine::choice::target_opps(g, p);
+    if let Some(&q) = faces.iter().find(|&&q| g.player(q).life <= n) {
         return lose_life(g, q, n, Some(p), "triggers", None);
     }
     let tg: Vec<PermId> = opps
@@ -140,10 +141,10 @@ pub(crate) fn best_target_any(g: &mut Game, p: PlayerId, n: i32) -> Res {
         .collect();
     match max_by(&tg, |m| pval(g, m)) {
         Some(best) if pval(g, best) >= 3.0 => apply_removal(g, Some(p), best, &format!("dmg{n}"), None),
-        _ => {
-            let q = max_by(&opps, |q| threat(g, p, q)).unwrap();
-            lose_life(g, q, n, Some(p), "triggers", None)
-        }
+        _ => match max_by(&faces, |q| threat(g, p, q)) {
+            Some(q) => lose_life(g, q, n, Some(p), "triggers", None),
+            None => Ok(()),
+        },
     }
 }
 
@@ -1563,7 +1564,7 @@ static LOTV: [WalkerAb; 3] = [
         delta: -2,
         label: "edict",
         val: |g, p, _| (!opp_creatures(g, p).is_empty()).then_some(3.0),
-        eff: |g, p, _| match top_threat(g, p) {
+        eff: |g, p, _| match max_by(&crate::engine::choice::target_opps(g, p), |q| threat(g, p, q)) {
             Some(q) => edict(g, q, false),
             None => Ok(()),
         },
@@ -1638,7 +1639,8 @@ fn rats(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if !trigger_window(g, o, Some(src), name, Some(4.0))? {
         return Ok(());
     }
-    let Some(q) = top_threat(g, o) else { return Ok(()) };
+    let legal = crate::engine::choice::target_opps(g, o);
+    let Some(q) = max_by(&legal, |q| threat(g, o, q)) else { return Ok(()) };
     let hand = g.player(q).hand.clone();
     if crate::human::is_human(g, q) && !hand.is_empty() {
         // practice mode: the person picks the card to put back

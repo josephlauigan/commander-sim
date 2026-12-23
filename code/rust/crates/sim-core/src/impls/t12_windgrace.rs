@@ -293,7 +293,7 @@ fn stage_ready(g: &Game, p: PlayerId) -> Ready {
     let (Some(_), Some(s)) = (land_named(g, p, DEPTHS), land_named(g, p, STAGE)) else {
         return (false, vec![], vec![]);
     };
-    if g.perm(s).tapped || total_mana(g, p, false) < 3 {
+    if g.perm(s).tapped || total_mana(g, p, false) < 3 || !crate::impls::line_check::works(g, p, s) {
         return (false, vec![], vec![]);
     }
     (true, vec![], vec![])
@@ -331,6 +331,7 @@ pub static COMBOS: [Combo; 1] = [Combo {
     ready: stage_ready,
     mana: (0, ""),
     finish: Some(no_finish),
+    takes: None, // Marit Lage still has to attack
     xcost: &[],
     steps: &[
         Step {

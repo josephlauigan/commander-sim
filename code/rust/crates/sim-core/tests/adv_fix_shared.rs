@@ -1408,7 +1408,11 @@ fn yawg_blood_artist_cannot_target_a_hexproof_opponent() {
     yawg(&mut g, &["Butcher Ghoul", "Young Wolf"], &["Blood Artist"], 200);
     assert!(line_ready(&g, P, YAWG_LINE), "control");
     perm(&mut g, Q, "Shalai, Voice of Plenty");
-    assert!(!line_ready(&g, P, YAWG_LINE), "\"target player\"");
+    // no drain can target Q; the loop without a finish still kills Shalai and draws, and wins nothing by itself
+    assert!(line_ready(&g, P, YAWG_LINE));
+    go(&mut g, P, YAWG_LINE);
+    assert!(g.player(Q).alive, "\"target player\"");
+    assert!(named(&g, Q, "Shalai").is_empty());
 }
 
 #[test]

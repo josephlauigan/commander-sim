@@ -101,6 +101,7 @@ fn two_steps() -> combos::Combo {
         finish: None,
         xcost: &[],
         steps: st,
+        takes: None,
     }
 }
 

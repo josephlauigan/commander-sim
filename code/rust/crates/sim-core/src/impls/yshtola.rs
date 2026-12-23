@@ -408,7 +408,11 @@ fn inheritance(g: &mut Game, src: Src, p: PlayerId) -> Res {
 /// yshtola._inheritance_sac: {5}{B}, sacrifice it: 4 damage to target opponent and you gain 4 life (for a kill, or at
 /// an opponent's end step with the mana spare)
 pub fn inheritance_sac_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if p != g.perm(src).owner || human(g, p) || !can_pay(g, p, 5, "B", false) || g.opps(p).next().is_none() {
+    if p != g.perm(src).owner
+        || human(g, p)
+        || !can_pay(g, p, 5, "B", false)
+        || crate::engine::choice::target_opps(g, p).is_empty()
+    {
         return Ok(vec![]);
     }
     let (t, kill) = inheritance_target(g, p);
@@ -437,9 +441,12 @@ fn inheritance_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool>
 pub fn inheritance_target(g: &Game, p: PlayerId) -> (PlayerId, bool) {
     let per = 4 + drain_extra(g, p);
     let mut opps: Vec<PlayerId> =
-        g.opps(p).filter(|&q| !g.player(q).life_locked && !prevents_damage(g, q, Some(p))).collect();
+        crate::engine::choice::target_opps(g, p).into_iter().filter(|&q| !prevents_damage(g, q, Some(p))).collect();
     if opps.is_empty() {
-        opps = g.opps(p).collect();
+        opps = crate::engine::choice::target_opps(g, p);
+    }
+    if opps.is_empty() {
+        opps = g.opps(p).collect(); // nobody can be targeted: the options offer nothing
     }
     let dead: Vec<PlayerId> = opps.iter().copied().filter(|&q| g.player(q).life <= per).collect();
     if !dead.is_empty() {

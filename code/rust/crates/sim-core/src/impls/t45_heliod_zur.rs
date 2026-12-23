@@ -55,8 +55,10 @@ use crate::engine::zones::{Enter, Tokens, draw, enter, enter_token_copy, exile_p
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::impls::combos::{casts_in_a_row, stopped_once_out};
 use crate::impls::common::{AURA, AuraSpec, WalkerAb, aura, walker};
 use crate::impls::lands::{can_pay_without, pay_without, sac_land};
+use crate::impls::line_check::{self as check, Takes};
 use crate::state::{CopyExc, CopyOf, Ctx, DataKey, Game, Step, Val};
 use crate::sym::{Sym, intern};
 
@@ -912,15 +914,28 @@ fn heliod_triskelion(g: &Game, p: PlayerId) -> crate::impls::combos::Ready {
     if repl::solemnity(g) {
         return (false, vec![], vec![]); // no counters: no loop
     }
-    let on = |n: &str| named(g, p, n).into_iter().next();
-    let Some(h) = on("Heliod, Sun-Crowned") else { return (false, vec![], vec![]) };
-    if let Some(t) = named(g, p, "Triskelion").into_iter().find(|&m| g.perm(m).plus > 0) {
-        return (true, vec![h, t], vec![]);
+    // each ping's life is what puts the counter back
+    if !check::can_gain(g, p) || trisk_takes(g, p).is_empty() {
+        return (false, vec![], vec![]);
     }
-    if let Some(c) = g.player(p).hand.iter().copied().find(|&c| cname(g, c) == "Triskelion") {
+    let on = |n: &str| named(g, p, n).into_iter().next();
+    let Some(h) = on("Heliod, Sun-Crowned").filter(|&h| check::works(g, p, h)) else {
+        return (false, vec![], vec![]);
+    };
+    if let Some(t) = named(g, p, "Triskelion").into_iter().find(|&m| g.perm(m).plus > 0) {
+        return if check::works(g, p, t) { (true, vec![h, t], vec![]) } else { (false, vec![], vec![]) };
+    }
+    if let Some(c) = g.player(p).hand.iter().copied().find(|&c| cname(g, c) == "Triskelion")
+        && !stopped_once_out(g, p, "Triskelion", true)
+        && casts_in_a_row(g, p, &[(c, "hand")])
+    {
         return (true, vec![h], vec![c]);
     }
     (false, vec![], vec![])
+}
+
+fn trisk_takes(g: &Game, p: PlayerId) -> Takes {
+    check::pinged(g, p)
 }
 
 pub static COMBOS: [crate::impls::combos::Combo; 1] = [crate::impls::combos::Combo {
@@ -931,6 +946,7 @@ pub static COMBOS: [crate::impls::combos::Combo; 1] = [crate::impls::combos::Com
     finish: None,
     xcost: &[],
     steps: &[],
+    takes: Some(trisk_takes),
 }];
 
 // ================================================================== registration

@@ -724,8 +724,15 @@ fn attack_triggers_once(
 pub fn archon_attack(g: &mut Game, p: PlayerId, d: PlayerId) -> Res {
     let d = if crate::human::is_human(g, p) {
         crate::human::choices::target_opponent(g, p, "Archon of Cruelty attacks")? // the person picks the opponent
-    } else {
+    } else if crate::engine::choice::player_legal(g, p, d, &|_, _| true) {
         d
+    } else {
+        // "target opponent": another one, when the player attacked can't be targeted
+        let opps = crate::engine::choice::target_opps(g, p);
+        let Some(q) = crate::engine::zones::max_by(&opps, |q| crate::engine::values::threat(g, p, q)) else {
+            return Ok(());
+        };
+        q
     };
     edict(g, d, false)?;
     let n = crate::engine::values::hand_count(g, d) as u64;
@@ -1027,6 +1034,7 @@ fn resolve_damage(
     let mut judged: Vec<PermId> = vec![]; // --- cloud-gaps: creatures whose damage Judgment of Alexander prevented
     let mut conn = vec![];
     g.resolving += 1; // combat damage is dealt at once: its triggers wait
+    let batch = crate::engine::removal::batch_begin(g); // and what it kills dies at once
     let r = (|| -> Res {
         for &a in atk {
             if !g.perm(a).on_bf
@@ -1532,6 +1540,7 @@ fn resolve_damage(
         }
         check_state(g)
     })();
+    crate::engine::removal::batch_end(g, batch);
     g.resolving -= 1;
     r?;
     if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {

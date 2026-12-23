@@ -191,7 +191,7 @@ fn zilortha_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
 /// is not a Human, and p takes the damage to the player (always, unless the blocker would die and is worth 4+).
 pub fn zilortha_unblocked(g: &Game, p: PlayerId, a: PermId, b: PermId, b_dies: bool) -> bool {
     let has = g.player(p).perms.iter().any(|&m| live(g, m) && &*g.perm(m).name == ZILORTHA && g.is_creature(m));
-    if !has || g.perm(a).cd.is_some_and(|c| g.db.get(c).has_subtype("human")) {
+    if !has || crate::engine::chars::has_subtype(g, a, "human") {
         return false;
     }
     !(b_dies && crate::engine::values::pval(g, b) >= 4.0)

@@ -56,6 +56,7 @@ use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Sacrificed, Src, TrigAct, Trigger};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::combos::{Combo, Ready};
+use crate::impls::line_check::{self as check, Takes};
 use crate::impls::partials::at_once;
 use crate::state::{Ctx, DataKey, Game, Step, Val};
 use crate::sym::{Sym, intern};
@@ -94,7 +95,7 @@ fn on_bf(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
 
 /// the opponent a "target opponent" damage or life loss of n goes to: one it puts out, else the most threatening
 fn pick_opp(g: &Game, p: PlayerId, n: i32) -> Option<PlayerId> {
-    let qs = opps(g, p);
+    let qs = crate::engine::choice::target_opps(g, p);
     if let Some(&q) = qs.iter().filter(|&&q| g.player(q).life <= n).min_by_key(|&&q| g.player(q).life) {
         return Some(q);
     }
@@ -477,6 +478,7 @@ fn etali_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
         g.last_x = 0; // cast free: X is 0
         crate::glog!(g, "    {} casts {} free (Etali)", pname(g, o), cname(g, c));
         let ctx = Ctx { owner: (q != o).then_some(q), ..crate::engine::cast::spell_targets(g, o, c, None) };
+        crate::engine::cast::clear_mana_record(g);
         cast_card(g, o, c, "lib", ctx)?;
     }
     Ok(vec![])
@@ -830,7 +832,16 @@ fn citadel_ready(g: &Game, p: PlayerId) -> Ready {
         return no();
     }
     let (Some(c), Some(r)) = (on_bf(g, p, CITADEL), on_bf(g, p, RESERVOIR)) else { return no() };
-    let top_up = on_bf(g, p, TOP).filter(|&t| !g.perm(t).tapped);
+    // the Reservoir's life each cast pays for the next, and its "pay 50 life" is the kill
+    if !check::works(g, p, r) || !check::can_gain(g, p) || citadel_takes(g, p).is_empty() {
+        return no();
+    }
+    // the Top is cast off the library again and again, for life and so for no mana
+    let top = g.db.id(TOP);
+    if !top.is_some_and(|t| check::recasts(g, p, t, "lib") && check::free_cast_ok(g, p, t, "lib")) {
+        return no();
+    }
+    let top_up = on_bf(g, p, TOP).filter(|&t| !g.perm(t).tapped && check::works(g, p, t));
     let top_on_top = g.player(p).library.last().is_some_and(|&x| cname(g, x) == TOP);
     if g.player(p).library.len() < 15 {
         return no();
@@ -842,6 +853,11 @@ fn citadel_ready(g: &Game, p: PlayerId) -> Ready {
     }
 }
 
+/// Aetherflux Reservoir's 50 damage, at one player at a time
+fn citadel_takes(g: &Game, p: PlayerId) -> Takes {
+    check::pinged(g, p)
+}
+
 pub static COMBOS: [Combo; 1] = [Combo {
     name: "Bolas's Citadel + Sensei's Divining Top + Aetherflux Reservoir",
     groups: &[&[CITADEL], &[TOP], &[RESERVOIR]],
@@ -849,6 +865,7 @@ pub static COMBOS: [Combo; 1] = [Combo {
     mana: (0, ""),
     finish: None,
     xcost: &[],
+    takes: Some(citadel_takes),
     steps: &[],
 }];
 
