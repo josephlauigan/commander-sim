@@ -427,13 +427,19 @@ colour is fixing (C16 reversed for lands only); a two-colour bounce land is fixi
 Vigor are tokens, and Doubling Season and Primal Vigor are also counters; untappers are not ramp (a tap/untap role is for
 the taxonomy step).
 
-Rulings behind 3c (made 2026-12-22 by the coordinator under JD's delegation, for JD to confirm): an opponent's hand
+Rulings behind 3c (made by the coordinator under JD's delegation; JD approved 3c and its five deck-card changes 2026-12-22): an opponent's hand
 exile, including "reveal their hand, you choose a card, exile it", is `discard`; a mass -1/-1 for a turn is `wipe` (C14's
 analogy); a one-card impulse from your own library is `draw` only when repeatable (or when storm copies it), as a
 cantrip is not draw (convention 3), while cascade and exiling cards from an opponent's library to play them stay `draw`
 (net card advantage, as before 3c; discover is not read as draw yet, a known gap); a grant of landwalk or double strike to other
 creatures, tribal lords included, is `evasion`; -1/-1 counters on your own creature as a cost are neither removal nor
 counters.
+
+Hand patches (2026-12-22): 33 `[[patch]]` entries in `roles_overrides.toml` cover audit cards no rule class reaches. JD
+approved three by name: Urborg, Tomb of Yawgmoth is `fixing`, a written exception to "a source of ONE colour is not
+fixing" (every other land keeps its own colours and gains black; it does not extend to other one-colour sources);
+Arzakon is `removal` and `ramp`; Steel Hellkite is `wipe` and `removal`. The exception is kept here and in the card's
+note, not in `roles.toml`, whose definitions are part of the LLM prompt (a change would discard the LLM cache).
 
 Measured on the 2026-12-11 catalog: `roles_gold.toml` stays 249/0/0; the regression set's old entries are unchanged and
 its 3a/3b entries went from 188 differences to 35 and its 3c entries from 135 to 25 (the rest are cards no class
