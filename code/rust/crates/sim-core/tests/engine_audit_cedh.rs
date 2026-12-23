@@ -708,7 +708,6 @@ fn badgermole_cub_earthbends_a_land_on_entry() {
 }
 
 #[test]
-#[ignore = "engine audit: copies can copy tokens, open"]
 fn copies_can_copy_tokens() {
     // One shared copyable() filter, impls/t6_copies.rs:65, used by these five cards.
     let mut failures = vec![];
