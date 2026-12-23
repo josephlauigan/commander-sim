@@ -1178,19 +1178,36 @@ enum Offer {
 }
 
 /// the names of p's cards in hand and on the battlefield, built once: the same test as `has_piece` for every combo
-fn held_names(g: &Game, p: PlayerId) -> std::collections::HashSet<&str> {
+/// which lines name a card p holds (hand, or a permanent not phased out): `all()`'s index by piece name, built once
+/// (the planner asks this at every node: hashing every name of every line against what is held was a fifth of a cEDH
+/// pod's time)
+#[doc(hidden)]
+pub fn touched_lines(g: &Game, p: PlayerId) -> Vec<bool> {
+    static BY_PIECE: std::sync::OnceLock<HashMap<&'static str, Vec<usize>>> = std::sync::OnceLock::new();
+    let by_piece = BY_PIECE.get_or_init(|| {
+        let mut m: HashMap<&'static str, Vec<usize>> = HashMap::new();
+        for (i, cmb) in all().iter().enumerate() {
+            for &n in cmb.groups.iter().flat_map(|grp| grp.iter()) {
+                m.entry(n).or_default().push(i);
+            }
+        }
+        m
+    });
     let pl = g.player(p);
-    let mut s: std::collections::HashSet<&str> = pl.hand.iter().map(|&c| name_of(g, c)).collect();
-    s.extend(pl.perms.iter().filter(|&&m| !g.perm(m).phased).filter_map(|&m| g.perm(m).cd).map(|c| name_of(g, c)));
-    s
+    let out = pl.perms.iter().filter(|&&m| !g.perm(m).phased).filter_map(|&m| g.perm(m).cd);
+    let mut touched = vec![false; all().len()];
+    for c in pl.hand.iter().copied().chain(out) {
+        for &i in by_piece.get(name_of(g, c)).into_iter().flatten() {
+            touched[i] = true;
+        }
+    }
+    touched
 }
 
 /// the one test of "p would go for this line now", read by `combo_options` and `ready_line`
-fn offer(g: &Game, p: PlayerId, cmb: &Combo, held: &std::collections::HashSet<&str>) -> Offer {
+fn offer(g: &Game, p: PlayerId, cmb: &Combo, touched: bool) -> Offer {
     // a line that starts from the command zone or the library (Godo) has no piece in hand to gate on: ask `ready`
-    if !cmb.groups.iter().any(|grp| grp.iter().any(|n| held.contains(n)))
-        && (cmb.steps.is_empty() || !(cmb.ready)(g, p).0)
-    {
+    if !touched && (cmb.steps.is_empty() || !(cmb.ready)(g, p).0) {
         return Offer::No;
     }
     if g.player(p).combo_turn == Some((g.player(p).turns, cmb.name)) {
@@ -1214,8 +1231,9 @@ pub fn ready_line(g: &Game, p: PlayerId) -> Option<&'static str> {
     if crate::ai::is_main(hand_key(g, p)) {
         return None; // JD's decks run their lines from their own code
     }
-    let held = held_names(g, p);
-    all().iter().find(|cmb| matches!(offer(g, p, cmb, &held), Offer::Go { .. })).map(|cmb| cmb.name)
+    let touched = touched_lines(g, p);
+    let mut lines = all().iter().zip(touched);
+    lines.find(|&(cmb, t)| matches!(offer(g, p, cmb, t), Offer::Go { .. })).map(|x| x.0.name)
 }
 
 /// combos.combo_options: go for a ready combo (an outside deck's; ctr_risk: the chance a spell in it is countered)
@@ -1229,9 +1247,9 @@ pub fn combo_options(g: &mut Game, p: PlayerId, ctr_risk: f64, post: Option<bool
     }
     let mut out = vec![];
     let mut held_back = false;
-    let held = held_names(g, p);
+    let touched = touched_lines(g, p);
     for (i, cmb) in all().iter().enumerate() {
-        match offer(g, p, cmb, &held) {
+        match offer(g, p, cmb, touched[i]) {
             Offer::No => {}
             Offer::Held => held_back = true, // --- cali-c4: counted below (stats only), once the borrow of `g` ends
             Offer::Go { value, casts } => {
@@ -3343,18 +3361,11 @@ fn one_tutor_away(g: &Game, p: PlayerId, cmb: &Combo) -> bool {
 /// gone for this turn, ready and affordable (rituals in hand counted), and at Tier 6 cleared by the table and the plan
 /// slot (`go_ok`) when `table` is true. Each comes with the cards in p's hand it uses (its pieces and casts).
 pub fn plan_lines(g: &Game, p: PlayerId, table: bool) -> Vec<(usize, Vec<CardId>)> {
-    let held: std::collections::HashSet<&str> = {
-        let pl = g.player(p);
-        let mut s: std::collections::HashSet<&str> = pl.hand.iter().map(|&c| name_of(g, c)).collect();
-        s.extend(pl.perms.iter().filter(|&&m| !g.perm(m).phased).filter_map(|&m| g.perm(m).cd).map(|c| name_of(g, c)));
-        s
-    };
+    let touched = touched_lines(g, p);
     let t6 = crate::impls::t6_plans::is_t6(g, p);
     let mut out = vec![];
     for (i, cmb) in all().iter().enumerate() {
-        if !cmb.groups.iter().any(|grp| grp.iter().any(|n| held.contains(n)))
-            && (cmb.steps.is_empty() || !(cmb.ready)(g, p).0)
-        {
+        if !touched[i] && (cmb.steps.is_empty() || !(cmb.ready)(g, p).0) {
             continue;
         }
         if g.player(p).combo_turn == Some((g.player(p).turns, cmb.name)) {
