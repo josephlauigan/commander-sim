@@ -260,7 +260,7 @@ fn lantern_options(g: &mut Game, c: crate::ids::CardId, p: PlayerId, post: Optio
 fn lantern_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     use crate::engine::cast::castable;
     use crate::engine::mana::{can_pay_spell, cost_of, pay_spell};
-    
+
     use crate::engine::zones::{Enter, enter};
     let c = crate::ids::CardId(arg as u16);
     let Some(l) = g.db.id(LANTERN) else { return Ok(false) };

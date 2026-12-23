@@ -926,12 +926,12 @@ pub fn pay_cost_ask(
 
 /// p pays the cost increase {n} on spell c, cast without paying its mana cost (`cast::pay_free`): asked, then tapped for
 /// them as `pay_tax` does. It is the mana spent on the spell (`cast::take_mana_record`).
-pub fn pay_free_tax(g: &mut Game, p: PlayerId, c: CardId, n: u32) -> Res<bool> {
+pub fn pay_free_tax(g: &mut Game, p: PlayerId, c: CardId, n: u32, prompt: Option<String>) -> Res<bool> {
     let name = g.db.get(c).name.to_string();
     let prev = g.player_mut(p).pool.spending.replace(Spending::Card(c));
     let prev_pay = g.pay_for.replace(c);
     let what = format!("the cost increase on {name}");
-    let prompt = Some(format!("{name}: pay {{{n}}} (a cost increase) to cast it?"));
+    let prompt = prompt.or_else(|| Some(format!("{name}: pay {{{n}}} (a cost increase) to cast it?")));
     let result = pay_cost_inner(g, p, n, "", &what, prompt);
     g.player_mut(p).pool.spending = prev;
     g.pay_for = prev_pay;

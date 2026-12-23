@@ -119,7 +119,6 @@ fn importance_is_invariant_under_hidden_hand_and_library_permutations() {
 }
 
 #[test]
-#[ignore = "adv3: Laboratory Maniac is a certain win without a draw, open"]
 fn a_labman_without_a_draw_is_not_a_resolving_win() {
     let mut g = game();
     g.player_mut(P).library.clear();
@@ -129,7 +128,6 @@ fn a_labman_without_a_draw_is_not_a_resolving_win() {
 }
 
 #[test]
-#[ignore = "adv3: Finale is a likely win with no creature to find or pump, open"]
 fn finale_with_no_creatures_to_find_or_pump_is_not_a_likely_win() {
     let mut g = game();
     g.player_mut(P).library.clear();
@@ -139,7 +137,6 @@ fn finale_with_no_creatures_to_find_or_pump_is_not_a_likely_win() {
 }
 
 #[test]
-#[ignore = "adv3: all 40 counterspells are spent on an Oracle with no trigger, open"]
 fn a_hushed_oracle_does_not_force_every_available_counter() {
     let mut countered = 0;
     for seed in 0..40 {
@@ -155,7 +152,6 @@ fn a_hushed_oracle_does_not_force_every_available_counter() {
 }
 
 #[test]
-#[ignore = "adv3: a zero Ballista is treated as a live Heliod combo, open"]
 fn a_zero_ballista_with_heliod_is_not_a_resolving_win() {
     let mut g = game();
     perm(&mut g, P, "Heliod, Sun-Crowned");
@@ -165,7 +161,6 @@ fn a_zero_ballista_with_heliod_is_not_a_resolving_win() {
 }
 
 #[test]
-#[ignore = "adv3: Oracle importance ignores suppressed enters triggers, open"]
 fn oracle_under_hushbringer_is_not_a_resolving_win() {
     let mut g = game();
     perm(&mut g, Q, "Hushbringer");
@@ -176,7 +171,6 @@ fn oracle_under_hushbringer_is_not_a_resolving_win() {
 }
 
 #[test]
-#[ignore = "adv3: free cast tax is assumed to be colored mana, open"]
 fn taxed_free_cast_does_not_invent_colored_mana() {
     let mut g = game();
     perm(&mut g, Q, "Void Mirror");
@@ -188,7 +182,6 @@ fn taxed_free_cast_does_not_invent_colored_mana() {
 }
 
 #[test]
-#[ignore = "adv3: Solitude is offered into Void Mirror with a colorless tax, open"]
 fn ai_does_not_pitch_solitude_with_only_a_colorless_tax_payment() {
     let mut g = game();
     perm(&mut g, Q, "Void Mirror");
@@ -231,7 +224,6 @@ fn the_wear_half_of_a_split_spell_has_mana_value_two() {
 }
 
 #[test]
-#[ignore = "adv3: Tear cannot be selected or paid as a separate split half, open"]
 fn the_tear_half_of_a_split_spell_is_castable_for_one_white() {
     let mut g = game();
     let target = perm(&mut g, Q, "Rhystic Study");
@@ -338,7 +330,6 @@ fn unrestricted_search_forces_a_card_and_restricted_search_may_fail() {
 }
 
 #[test]
-#[ignore = "adv3: searching player still chooses under Opposition Agent, open"]
 fn a_person_controlling_opposition_agent_chooses_the_other_players_find() {
     let mut g = game();
     perm(&mut g, Q, "Opposition Agent");
@@ -412,7 +403,6 @@ fn countered_destination_matrix_and_stale_counter_record() {
 }
 
 #[test]
-#[ignore = "adv3: AI Grace protects before resolving, open"]
 fn grace_has_no_effect_before_its_kaervek_cast_trigger_resolves() {
     for human in [true, false] {
         let mut g = game();
@@ -433,7 +423,6 @@ fn grace_has_no_effect_before_its_kaervek_cast_trigger_resolves() {
 }
 
 #[test]
-#[ignore = "adv3: sacrificed Flare omits the tax the hoser prediction assumes, open"]
 fn a_sacrificed_flare_must_pay_the_tax_that_its_hoser_check_assumes() {
     let mut g = game();
     perm(&mut g, Q, "Vexing Bauble");
@@ -521,7 +510,7 @@ fn respond_with_first(g: &mut Game, needle: &'static str) -> Arc<ScriptHuman> {
 }
 
 #[test]
-#[ignore = "adv3: counter_window loses Desertion destination, open"]
+#[ignore = "needs fix-counters' (who, ctx)"]
 fn desertion_takes_a_creature_cast_through_card_code() {
     let mut g = game();
     let c = hand(&mut g, P, &["Ragavan, Nimble Pilferer"])[0];
@@ -576,7 +565,6 @@ fn krasis_cast_trigger_and_mikaeus_counters_use_the_chosen_x() {
 }
 
 #[test]
-#[ignore = "adv3: nested counter destination leaks into the outer cast, open"]
 fn a_nested_cast_does_not_supply_the_outer_spells_counter_destination() {
     let mut g = game();
     g.log = Some(vec![]);
@@ -688,7 +676,7 @@ fn abolisher_teferi_and_split_second_are_visible_cast_locks() {
 }
 
 #[test]
-fn lower_tier_ad_nauseam_importance_is_unchanged() {
+fn lower_tiers_read_ad_nauseam_as_the_table_does() {
     let g = game();
     let c = card(&g, "Ad Nauseam");
     let it = sim_core::state::StackItem {
@@ -708,11 +696,12 @@ fn lower_tier_ad_nauseam_importance_is_unchanged() {
     };
     let mut lower = g.clone();
     lower.player_mut(Q).key = "yshtola";
-    assert_eq!(stack::imp_seen_by(&lower, Q, &it), sim_core::ai::pool::spell_importance_generic(&lower, P, c));
+    // JD, 2026-12-23 (replaces 2026-11-01): opponents of every tier answer it as any other winning spell
+    assert_eq!(it.imp, cast::LIKELY_IMP);
+    assert_eq!(stack::imp_seen_by(&lower, Q, &it), it.imp);
 }
 
 #[test]
-#[ignore = "adv3: AI Mikaeus is cast for X zero, open"]
 fn ai_mikaeus_uses_payable_x_instead_of_casting_a_zero_zero() {
     let mut g = game();
     lands(&mut g, P, "Plains", 5, false);
@@ -724,7 +713,6 @@ fn ai_mikaeus_uses_payable_x_instead_of_casting_a_zero_zero() {
 }
 
 #[test]
-#[ignore = "adv3: a pending ability is counted as a live combo permanent, open"]
 fn a_permanents_ability_on_the_stack_is_not_the_combo_piece_itself() {
     use sim_core::state::{StackItem, StackKind};
     let mut g = game();

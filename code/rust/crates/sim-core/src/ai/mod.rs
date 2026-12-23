@@ -25,6 +25,7 @@ pub mod plan_data; // --- phase4-plans
 pub mod planner; // --- ai-planner
 pub mod plans;
 pub mod pool;
+pub(crate) mod prereq;
 pub mod reanimate;
 pub mod rules; // --- phase4-rules
 pub mod search;
@@ -487,7 +488,7 @@ pub fn wipe_response(g: &mut Game, q: PlayerId, kind: Sym, caster: PlayerId) -> 
 /// ais.seph_fill_resolve: a spell that fills the graveyard resolves (Entomb, Buried Alive, Unmarked Grave, Grisly
 /// Salvage; Deadly Dispute's Treasure).
 pub fn seph_fill_resolve(g: &mut Game, p: PlayerId, kind: Sym, _ctx: &Ctx) -> Res {
-    use crate::engine::zones::{add_treasure, agent_for, agent_take};
+    use crate::engine::zones::{add_treasure, agent_for};
     use crate::tag::Tag;
     if crate::human::is_human(g, p) {
         return crate::human::choices::fill(g, p, kind);
@@ -505,18 +506,25 @@ pub fn seph_fill_resolve(g: &mut Game, p: PlayerId, kind: Sym, _ctx: &Ctx) -> Re
             lib.remove(i);
         }
     };
-    if searches && let Some(a) = agent_for(g, p) {
-        // Opposition Agent takes what they search for
-        let take: Vec<CardId> = if kind == "buried" {
-            bombs.iter().take(3).copied().collect()
-        } else {
-            bombs.iter().copied().filter(|&c| !g.db.get(c).tag(Tag::Leg) || kind == "entomb").take(1).collect()
-        };
-        for c in take {
-            take_from(g, c);
-            agent_take(g, a, p, c);
-        }
-        crate::engine::tutors::shuffle_library(g, p);
+    if searches && agent_for(g, p).is_some() {
+        // Opposition Agent: its controller makes the search, by the card's rules
+        let legal: Vec<CardId> = crate::engine::zones::searchable(g, p)
+            .into_iter()
+            .filter(|&c| match kind {
+                "buried" => g.db.get(c).creature,
+                "unmarked" => !g.db.get(c).tag(Tag::Leg),
+                _ => true,
+            })
+            .collect();
+        let k = if kind == "buried" { 3 } else { 1 };
+        crate::engine::zones::agent_search(
+            g,
+            p,
+            &legal,
+            k,
+            "search for cards to put into the graveyard",
+            kind == "entomb",
+        )?;
         return Ok(());
     }
     match kind {
@@ -689,15 +697,22 @@ pub fn combo_interrupted(g: &mut Game, p: PlayerId, which: &str, key: &[PermId])
                 .into_iter()
                 .filter(|m| key.contains(m))
                 .collect();
-            let (generic, pips) = (d.generic, d.pips.to_string());
-            if tg.is_empty()
-                || !crate::engine::cast::may_cast(g, q, c)
-                || !can_pay_spell(g, q, c, generic, &pips, false)
-            {
+            if tg.is_empty() || !crate::engine::cast::may_cast(g, q, c) {
+                continue;
+            }
+            let mut ctx = Ctx { target: Some(tg[0]), ..Ctx::default() };
+            let (mut generic, mut pips) = (d.generic, d.pips.to_string());
+            if &*d.name == crate::impls::split::WEAR_TEAR {
+                // the half that hits this target, or both, with its cost
+                let pays = |g: &Game, gn: u32, pips: &str| can_pay_spell(g, q, c, gn, pips, false);
+                let Some(cost) = crate::impls::split::ai_prepare(g, q, c, tg[0], &mut ctx, &pays) else { continue };
+                (generic, pips) = cost;
+            }
+            if !can_pay_spell(g, q, c, generic, &pips, false) {
                 continue;
             }
             pay_spell(g, q, c, generic, &pips, false)?;
-            cast_card(g, q, c, "hand", Ctx { target: Some(tg[0]), ..Ctx::default() })?;
+            cast_card(g, q, c, "hand", ctx)?;
             let x = g.perm(tg[0]);
             if !x.on_bf || x.owner != p || x.phased {
                 g.player_mut(q).stat("combo_stops_removal", 1);

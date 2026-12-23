@@ -513,10 +513,17 @@ fn the_importance_of_the_line_spells_is_read_from_the_board() {
         assert_eq!(imp(&g, n), 4.0, "{n}: an ordinary draw spell");
     }
     let mut g = setup(MANIAC, &[CONSULT, PACT, BRAINSTORM, "Visions of Beyond"], 1, 1);
+    // the Maniac needs a draw: at the next draw step it is very likely, with a way to draw now it wins
     for n in [CONSULT, PACT] {
-        assert!(imp(&g, n) >= 9.0, "{n} with an outlet");
+        assert_eq!(imp(&g, n), 8.0, "{n} with an outlet");
     }
     assert_eq!(imp(&g, BRAINSTORM), 4.0, "a library full of cards: an ordinary draw");
+    let stone = perm(&mut g, P0, "Mind Stone");
+    lands(&mut g, P0, "Island", 1, false);
+    for n in [CONSULT, PACT] {
+        assert_eq!(imp(&g, n), 9.0, "{n} with an outlet and a draw");
+    }
+    g.perm_mut(stone).tapped = true;
     g.player_mut(P0).library.clear();
     for n in [BRAINSTORM, "Visions of Beyond"] {
         assert!(imp(&g, n) >= 9.0, "{n}: the draw from an empty library wins");

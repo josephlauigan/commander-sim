@@ -284,12 +284,7 @@ pub fn check_state(g: &mut Game) -> Res {
         return Ok(());
     }
     for i in 0..g.players.len() {
-        let pl = &g.players[i];
-        let dying = pl.alive
-            && ((pl.life <= 0 && !crate::impls::tymna_cards::unlife(g, PlayerId(i as u8)))
-                || pl.decked
-                || pl.cmd_dmg.iter().chain(pl.cmd2_dmg.iter()).any(|&d| d >= 21)
-                || pl.poison >= 10);
+        let dying = dying(g, PlayerId(i as u8));
         if dying
             && crate::impls::t6_plans::is_t6(g, PlayerId(i as u8))
             && !crate::impls::t6_stax::grace_active(g, PlayerId(i as u8))
@@ -321,6 +316,16 @@ pub fn check_state(g: &mut Game) -> Res {
         }
     }
     Ok(())
+}
+
+/// does p meet a condition of 704.5 that loses the game (life, a draw from an empty library, commander damage, poison)?
+pub(crate) fn dying(g: &Game, p: PlayerId) -> bool {
+    let pl = g.player(p);
+    pl.alive
+        && ((pl.life <= 0 && !crate::impls::tymna_cards::unlife(g, p))
+            || pl.decked
+            || pl.cmd_dmg.iter().chain(pl.cmd2_dmg.iter()).any(|&d| d >= 21)
+            || pl.poison >= 10)
 }
 
 /// 704.5f: a creature with toughness 0 or less is put into its owner's graveyard, at every check (not only as it

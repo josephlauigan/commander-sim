@@ -1063,6 +1063,14 @@ fn a_cedh_opponent_counters_ad_nauseam_every_time() {
     assert_eq!(countered(&T6, |g| (hand(g, P, &["Ad Nauseam"])[0], Ctx::default())), 40);
 }
 
+#[test]
+fn any_opponent_counters_ad_nauseam() {
+    // JD, 2026-12-23: opponents of every tier answer it as any other winning spell
+    let n = countered(&[KRAUM, "yshtola"], |g| (hand(g, P, &["Ad Nauseam"])[0], Ctx::default()));
+    let other = countered(&[KRAUM, "yshtola"], |g| (hand(g, P, &["Temporal Trespass"])[0], Ctx::default()));
+    assert!(n > 0 && n + 4 >= other, "{n} of 40 against {other} for another very likely win");
+}
+
 /// the importance of a spell on the stack is read by the opponents: it must not depend on the caster's hidden hand
 #[test]
 fn a_spells_importance_does_not_leak_the_casters_hand() {

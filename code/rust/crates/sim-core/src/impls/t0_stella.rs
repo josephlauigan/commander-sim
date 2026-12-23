@@ -813,7 +813,11 @@ fn promise_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// cast this way is exiled instead of going to the graveyard. If X is 10 or more, copy each of them twice.
 fn promise_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     for x in promise_picks(g, p, ctx.x.max(0) as u32) {
-        if g.over || !g.player(p).alive || !crate::engine::cast::pay_free(g, p, x)? || !remove_card(&mut g.player_mut(p).gy, x) {
+        if g.over
+            || !g.player(p).alive
+            || !crate::engine::cast::pay_free(g, p, x)?
+            || !remove_card(&mut g.player_mut(p).gy, x)
+        {
             continue;
         }
         free_cast(g, p, x, true)?;

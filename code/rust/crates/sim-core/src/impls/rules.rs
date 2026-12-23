@@ -548,6 +548,35 @@ pub fn ability_locked(g: &Game, src: PermId, p: PlayerId) -> bool {
     false
 }
 
+/// `ability_locked` for a card of p's that is not on the battlefield yet: would a lock that stands now stop its activated
+/// abilities there, on p's own turn? (Pithing Needle and Phyrexian Revoker by name, Collector Ouphe and Karn artifacts,
+/// Cursed Totem and Drana and Linvala creatures)
+pub fn card_ability_locked(g: &Game, p: PlayerId, c: CardId) -> bool {
+    let d = g.db.get(c);
+    let name: &str = &d.name;
+    if crate::impls::t6_stax::needle_stops(g, name)
+        && (!HAND_WRITTEN_MANA_ABILITIES.contains(&name) || revoker_names(g, name))
+    {
+        return true;
+    }
+    let artifact = d.types.has(Types::ARTIFACT);
+    g.players.iter().filter(|q| q.alive).any(|q| {
+        q.perms.iter().any(|&m| {
+            let y = g.perm(m);
+            if y.cd.is_none() || y.phased || y.neutered {
+                return false;
+            }
+            match name_of(g, m) {
+                "Collector Ouphe" => artifact,
+                "Karn, the Great Creator" => artifact && p != q.id,
+                "Cursed Totem" => d.creature,
+                "Drana and Linvala" => d.creature && p != q.id,
+                _ => false,
+            }
+        })
+    })
+}
+
 // ================================================================== emblems
 /// rules.emblem_cast: Chandra's emblem (5 damage per spell), Venser's (exile a permanent per spell)
 pub fn emblem_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {

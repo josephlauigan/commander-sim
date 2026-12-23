@@ -376,7 +376,6 @@ fn lantern_block(g: &Game, p: PlayerId, c: CardId) -> Option<&'static str> {
 
 fn lantern_gy_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     use crate::engine::mana::pay_spell;
-    
     use crate::engine::zones::{Enter, enter};
     let c = CardId(arg as u16);
     if lantern_block(g, p, c).is_some() {

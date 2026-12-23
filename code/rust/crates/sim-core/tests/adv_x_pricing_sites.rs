@@ -611,7 +611,12 @@ fn finale_of_promise_pays_its_selected_four_not_every_spare_mana() {
             if payable {
                 assert_eq!(numbers(&oo[0].label)[0], 4);
                 assert!(run(&mut g, &oo[0]));
-                assert_eq!(tapped(&g), gn + pips.len() as u32);
+                // the Fact or Fiction it casts free still pays the cost increases (CR 601.2f, 118.9d), if the lands left
+                // can: without them it is not cast
+                let x_cost = gn + pips.len() as u32;
+                let tax = sim_core::engine::altcost::tax(&g, P, target);
+                let tax = if tax <= n as u32 - x_cost { tax } else { 0 };
+                assert_eq!(tapped(&g), x_cost + tax, "{n}/{mode}");
             }
         }
     }

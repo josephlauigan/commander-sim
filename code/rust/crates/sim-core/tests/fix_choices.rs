@@ -971,7 +971,16 @@ fn spells_that_win_as_they_resolve_are_rated_a_win() {
     };
     let empty = |g: &mut Game| g.player_mut(P).library.clear();
     assert_eq!(imp("Jace, Wielder of Mysteries", &empty), 9.0);
-    assert_eq!(imp("Laboratory Maniac", &empty), 9.0);
+    // the Maniac needs a draw: at their next draw step it is very likely, with a way to draw now it wins
+    assert_eq!(imp("Laboratory Maniac", &empty), 8.0);
+    assert_eq!(
+        imp("Laboratory Maniac", &|g| {
+            empty(g);
+            perm(g, P, "Mind Stone");
+            lands(g, P, "Island", 1, false);
+        }),
+        9.0
+    );
     assert_eq!(imp("Grapeshot", &|g| g.players.iter_mut().for_each(|q| q.life = if q.id == P { 40 } else { 0 })), 9.0);
     assert_eq!(imp("Temporal Mastery", &|_| {}), 8.0);
     assert!(imp("Underworld Breach", &|_| {}) < 8.0, "nothing to escape yet");
@@ -1000,7 +1009,8 @@ fn a_commander_spell_countered_as_card_code_casts_it_may_go_back_to_the_command_
     set_commander(&mut g, P, "Kinnan, Bonder Prodigy");
     let c = card(&g, "Kinnan, Bonder Prodigy");
     g.player_mut(P).set_cmd_zone(c, false);
-    cast::countered(&mut g, P, c, "hand").unwrap();
+    let done = cast::Cast { resolves: false, by: None, ctx: Ctx::default() };
+    cast::countered(&mut g, P, c, "hand", &done).unwrap();
     assert!(g.player(P).cmd_zone_of(c) && !g.player(P).gy.contains(&c));
 }
 

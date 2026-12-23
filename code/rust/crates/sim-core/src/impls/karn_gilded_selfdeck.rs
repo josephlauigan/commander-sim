@@ -29,8 +29,9 @@
 //!   answer with cards the AI cannot see is the real cast's risk, not the preflight's question. The AI's own library is
 //!   left as it is (Pact's duplicate check reads it).
 //!
-//! The table's answer: with a live outlet both exile spells are win spells (`spell_imp`, 9, read from the board only), and
-//! Brainstorm and Visions of Beyond are with an empty library, so the AI opponents' counter decisions get their window.
+//! The table's answer: with a live outlet both exile spells are win spells (`spell_imp`: 9, or 8 while a Maniac's
+//! draw waits; read from the board only), and Brainstorm and Visions of Beyond are with an empty library, so the AI
+//! opponents' counter decisions get their window.
 //!
 //! I chose the draw spell in the same main phase over casting the exile spell in the upkeep: the whole line runs in one
 //! priority passage of the AI's own turn, every card is checked at the moment it is cast, and the table gets one answer
@@ -52,6 +53,7 @@
 //! opponent's response to the draw spell that removes the outlet leaves the AI to draw from an empty library, as at the
 //! table (the AI casts no protection for the line).
 
+use crate::ai::prereq;
 use crate::cards::CardDb;
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::mana::{Source, can_pay_spell, cost_of, mana_units, pay_spell, plan_pay, units_after_cast};
@@ -450,15 +452,28 @@ fn resolve_exile_spell(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<
 }
 
 /// how much the table wants to counter Demonic Consultation or Tainted Pact (`spell_imp`): with a live outlet its caster's next
-/// draw wins (a win spell: 9), else nothing, as before the spells had a resolution. Only public state is read: the battlefield
+/// draw wins (a win spell: 9; with a Laboratory Maniac, as `prereq::draw_win` says when that draw can come), else
+/// nothing, as before the spells had a resolution. Nothing when they can't win. Only public state is read
 fn exile_imp(g: &Game, p: PlayerId, _c: CardId) -> f64 {
-    if super::library_out::outlet_live(g, p) { WIN_IMP } else { 0.0 }
+    if !prereq::may_win(g, p) {
+        0.0
+    } else if g.player(p).lib_win_pending > 0 || super::library_out::doom_ready(g, p).is_some() {
+        WIN_IMP
+    } else if repl::labman(g, p) {
+        prereq::draw_win(g, p)
+    } else {
+        0.0
+    }
 }
 
 /// the same for Brainstorm and Visions of Beyond (`spell_imp`): with a live outlet and an empty library the draw wins; else the
-/// generic 4.0 that a hand-written draw spell has (`pool::spell_importance_generic`)
-fn draw_imp(g: &Game, p: PlayerId, _c: CardId) -> f64 {
-    if repl::labman(g, p) && g.player(p).library.is_empty() { WIN_IMP } else { 4.0 }
+/// generic 4.0 that a hand-written draw spell has
+fn draw_imp(g: &Game, p: PlayerId, c: CardId) -> f64 {
+    let wins = prereq::may_win(g, p)
+        && repl::labman(g, p)
+        && g.player(p).library.is_empty()
+        && prereq::draw_cap(g, p, prereq::draws_of(g, c)) > 0;
+    if wins { WIN_IMP } else { 4.0 }
 }
 
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {

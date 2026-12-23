@@ -99,7 +99,9 @@ pub fn cube_choose(
     };
     let c = ok[k];
     let Some((ctx, costs)) = super::triggers_t1::free_cast(g, p, c)? else { return Ok(None) };
-    if !crate::engine::cast::pay_free(g, p, c)? {
+    let name = cards_name(g, c).to_string();
+    let prompt = move |n: u32| format!("Cosmic Cube: pay {{{n}}} (a cost increase) to cast {name} free?");
+    if !crate::engine::cast::pay_free_asking(g, p, c, Some(&prompt))? {
         return Ok(None); // the cost increase is declined or can't be paid
     }
     Ok(Some((c, ctx, costs)))

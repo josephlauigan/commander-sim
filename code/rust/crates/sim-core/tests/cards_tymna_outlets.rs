@@ -239,8 +239,12 @@ fn exile_spell_importance_reads_the_outlet() {
     assert_eq!(imp(&g, P0, c), 0.0);
     perm(&mut g, P0, DOOM);
     assert_eq!(imp(&g, P0, c), 9.0);
+    // the Maniac needs a draw: at the next draw step it is very likely, with a way to draw now it wins
     let mut g = table(&["karn_gilded", "sheoldred"]);
     perm(&mut g, P0, "Laboratory Maniac");
+    assert_eq!(imp(&g, P0, c), 8.0);
+    perm(&mut g, P0, "Mind Stone");
+    lands(&mut g, P0, "Island", 1, false);
     assert_eq!(imp(&g, P0, c), 9.0);
 }
 fn fblthp_game() -> (Game, PermId, PermId) {

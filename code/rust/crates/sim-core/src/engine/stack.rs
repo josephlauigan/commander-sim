@@ -2382,20 +2382,10 @@ fn counter_lands(g: &mut Game, q: PlayerId, ctr: CardId, c: CardId) -> Vec<PermI
         .collect()
 }
 
-/// The importance of `it` as responder q reads it. A Tier 6 caster's Ad Nauseam is a win spell (8) to the Tier 6
-/// table only. A counterer of any other tier judges it by the generic rules, as it would anyone's (JD, 2026-11-01).
-/// Every other item: its own `imp`.
-pub fn imp_seen_by(g: &Game, q: PlayerId, it: &StackItem) -> f64 {
-    match it.card {
-        Some(c)
-            if it.kind == StackKind::Spell
-                && !crate::impls::t6_plans::is_t6(g, q)
-                && ai::pool::t6_win_spell(g, it.controller, c) =>
-        {
-            ai::combo_imp(g, it.controller, c).max(ai::pool::spell_importance_generic(g, it.controller, c))
-        }
-        _ => it.imp,
-    }
+/// The importance of `it` as responder q reads it: its own `imp`, which is read from public information and is the same
+/// for every tier (JD, 2026-12-23: opponents of every tier answer Ad Nauseam as any other winning spell).
+pub fn imp_seen_by(_g: &Game, _q: PlayerId, it: &StackItem) -> f64 {
+    it.imp
 }
 
 /// `StackItem::value_to(q)` with q's reading of the importance (`imp_seen_by`)

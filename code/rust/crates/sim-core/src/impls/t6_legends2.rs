@@ -13,9 +13,7 @@ use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
-use crate::engine::stack::{
-    ability_window, ability_window_card, counterable, target_window, trigger_window,
-};
+use crate::engine::stack::{ability_window, ability_window_card, counterable, target_window, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{card_name, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{Enter, Tokens, add_treasure, draw, enter, make_tokens, max_by, min_by, searchable};

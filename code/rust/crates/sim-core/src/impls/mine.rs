@@ -2032,8 +2032,7 @@ fn necro_flash_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.cast_names.insert(c);
     let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
     crate::glog!(g, "  {} flashes in Necromancy for {}", g.player(p).name, g.db.get(cd).name);
-    if !through.window(g, p, c, 6.0, vec![])?
-        || (!g.hooks.is_empty() && crate::cardcode::gy_response(g, p, 6.0, src)?)
+    if !through.window(g, p, c, 6.0, vec![])? || (!g.hooks.is_empty() && crate::cardcode::gy_response(g, p, 6.0, src)?)
     {
         crate::engine::cast::countered(g, p, c, "hand", &through)?;
         return Ok(true);
@@ -4571,8 +4570,7 @@ pub fn momentary_blink_cast(g: &mut Game, p: PlayerId, m: PermId, why: &str) -> 
         if from_hand { "" } else { " (flashback)" },
         g.perm(m).name
     );
-    let countered =
-        g.over || !through.window(g, p, c, if why == "protection" { 6.0 } else { 3.0 }, vec![])?;
+    let countered = g.over || !through.window(g, p, c, if why == "protection" { 6.0 } else { 3.0 }, vec![])?;
     if countered {
         crate::engine::cast::countered(g, p, c, if from_hand { "hand" } else { "gy" }, &through)?;
         return Ok(false);

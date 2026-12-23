@@ -500,13 +500,18 @@ pub fn ai_wastes_free_cast(g: &Game, p: PlayerId, c: CardId) -> bool {
 /// spent on it. Every such cast calls this before it commits. False, nothing paid: they can't be paid (or the person
 /// declines), and the spell is not cast.
 pub fn pay_free(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
+    pay_free_asking(g, p, c, None)
+}
+
+/// `pay_free`, with the question a person is asked when the card that lets them cast free words its own
+pub fn pay_free_asking(g: &mut Game, p: PlayerId, c: CardId, prompt: Option<&dyn Fn(u32) -> String>) -> Res<bool> {
     clear_mana_record(g);
     let t = if g.db.get(c).land { 0 } else { crate::engine::altcost::tax(g, p, c) };
     if t == 0 {
         return Ok(true);
     }
     if crate::human::is_human(g, p) {
-        crate::human::mana::pay_free_tax(g, p, c, t)
+        crate::human::mana::pay_free_tax(g, p, c, t, prompt.map(|f| f(t)))
     } else {
         pay_spell(g, p, c, t, "", false)
     }
@@ -650,7 +655,8 @@ fn cast_unstacked_with(g: &mut Game, p: PlayerId, c: CardId, spell: Ctx) -> Res<
     g.last_counter = None; // for the combo report alone: no destination reads it
     let (mana_spent, mana_colored) = take_mana_record(g, p);
     on_cast(g, p, c)?;
-    let resolves = !countered_as_cast(g, p, c, &Ctx { mana_spent, mana_colored, ..spell });
+    // a cast trigger can end p's game (state-based actions are checked before the spell resolves): then it never does
+    let resolves = g.player(p).alive && !countered_as_cast(g, p, c, &Ctx { mana_spent, mana_colored, ..spell });
     Ok(Cast { resolves, by: None, ctx: Ctx::default() })
 }
 
@@ -1113,7 +1119,7 @@ fn base_imp(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> (f64, Vec<(PlayerId,
     if t.has(Tag::Tokx) && ctx.x >= 4 {
         return (5.0, vec![]);
     }
-    (crate::impls::combos::combo_imp_seen(g, p, c).max(ai::spell_importance(g, p, c)), vec![])
+    (crate::impls::combos::combo_imp_cast(g, p, c, Some(ctx.x)).max(ai::spell_importance(g, p, c)), vec![])
 }
 
 /// importance of an outside deck's commander spell (counter decisions)

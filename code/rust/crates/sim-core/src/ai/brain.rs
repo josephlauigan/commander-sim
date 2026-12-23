@@ -32,6 +32,7 @@ use crate::engine::zones::{die, draw, max_by, min_by, sac_worth};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt};
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::impls::split;
 use crate::pysum::PySum;
 use crate::state::{Ctx, Game};
 use crate::sym::{Sym, intern};
@@ -685,8 +686,21 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
             ctx.x = if crate::engine::mana::x_free(g, p, c) { 0 } else { chosen.unwrap_or(0) };
         }
     }
-    if zone != "gy" && (d.tag(Tag::Tokx) || d.tag(Tag::Xtutor) || hook_x.is_some()) {
-        let per = if hook_x.is_some() { d.xcount } else { 1 };
+    // the other {X} permanents whose card code chooses no X and whose worth is their X: a creature with no toughness
+    // of its own (Mikaeus, the Lunarch), Astral Cornucopia, Wan Shi Tong. All the mana the cost leaves. (Fblthp's
+    // cost is entered with its X of 1; Mockingbird's X is chosen by its own option, `t6_copies`)
+    let dies_at_0 = d.creature && d.tgh <= 0 || &*d.name == "Astral Cornucopia";
+    let plain_x = d.xcount > 0
+        && d.perm
+        && (dies_at_0 || &*d.name == "Wan Shi Tong, Librarian")
+        && !d.tag(Tag::Tokx)
+        && !d.tag(Tag::Xtutor)
+        && hook_x.is_none()
+        && g.registry.get(c).is_none_or(|i| i.auto_x.is_none())
+        && ctx.x == 0
+        && !crate::human::is_human(g, p);
+    if zone != "gy" && (d.tag(Tag::Tokx) || d.tag(Tag::Xtutor) || hook_x.is_some() || plain_x) {
+        let per = if hook_x.is_some() || plain_x { d.xcount } else { 1 };
         let x = match g.player(p).plan_x.filter(|_| d.tag(Tag::Xtutor)) {
             Some(x) => x as i32, // --- t6-xtutor: paid with the cost
             None => {
@@ -700,6 +714,10 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         if x == 0 && hook_x.is_some() && !d.perm {
             return Ok(false); // a spell whose own code chose X = 0 (an instant or sorcery) does nothing: not cast
         }
+        // at X = 0 a creature with no toughness of its own dies as it enters, and Astral Cornucopia makes no mana
+        if x == 0 && plain_x && dies_at_0 && !crate::engine::mana::x_free(g, p, c) {
+            return Ok(false);
+        }
         let (gx, px) = cost_of_x(g, p, c, per as i32 * x);
         let x_mana = (per as i32 * x).max(0) as u32;
         if !can_pay_for(g, p, c, gx, &px, cv)
@@ -711,7 +729,8 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         cp = px;
         ctx.x = x;
         if hook_x.is_none() {
-            ctx.mv = Some(mv_for_x_mana(g, c, x.max(0) as u32)); // here x is the X mana paid, not X
+            // the X mana paid: `x` itself for a `Tokx` card, X of each {X} symbol for a permanent
+            ctx.mv = Some(mv_for_x_mana(g, c, if plain_x { x_mana } else { x.max(0) as u32 }));
         }
         if d.tag(Tag::Xtutor) {
             g.last_x = x;
@@ -890,7 +909,9 @@ pub fn removal_options(g: &Game, p: PlayerId, s: &Situation) -> Vec<Opt> {
         // an alternative cost (Snapback, Pyrokinesis: cards exiled from hand) when the mana can't be paid
         let free = zone != "gyp" && free_removal(g, p, c);
         let alt = !free && zone == "hand" && altcost::use_alt(g, p, c, None, rg + extra, &rp);
-        if !free && !alt && !can_pay_spell(g, p, c, rg + extra, &rp, t.has(Tag::Convoke)) {
+        // Wear // Tear: each way has its own cost, so what is payable depends on the target
+        let split = &*d.name == split::WEAR_TEAR;
+        if !split && !free && !alt && !can_pay_spell(g, p, c, rg + extra, &rp, t.has(Tag::Convoke)) {
             continue;
         }
         if t.has(Tag::Needart3)
@@ -905,6 +926,10 @@ pub fn removal_options(g: &Game, p: PlayerId, s: &Situation) -> Vec<Opt> {
         }
         let (rk, tgt, mv4) = rem_spec(g, c);
         let mut tg = legal_targets(g, p, rk, tgt, mv4, Some(c));
+        if split {
+            let pays = |g: &Game, gn: u32, pips: &str| can_pay_spell(g, p, c, gn, pips, false);
+            tg.retain(|&m| split::ai_way(g, p, c, m, &pays).is_some());
+        }
         if !main && s.combo_near && crate::impls::t6_plans::is_t6(g, p) {
             // Tier 6: with an opponent close to winning, the answer goes to its pieces
             let on_arch: Vec<PermId> = tg.iter().copied().filter(|&m| Some(g.perm(m).owner) == s.leader).collect();
@@ -1175,7 +1200,8 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
     };
     let cz = cast_zone_of(g, p, c, zone);
     let alt = !free && kick == 0 && zone == "hand" && altcost::use_alt(g, p, c, None, rg + extra, &rp);
-    if !free && !alt && !can_pay_for(g, p, c, rg + extra, &rp, cv) {
+    let split = &*d.name == split::WEAR_TEAR;
+    if !split && !free && !alt && !can_pay_for(g, p, c, rg + extra, &rp, cv) {
         return Ok(false);
     }
     if g.cast_checks() && !castable(g, p, c, cz) {
@@ -1185,6 +1211,9 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
         .iter()
         .copied()
         .filter(|&m| g.perm(m).on_bf && !untargetable(g, m))
+        .filter(|&m| {
+            !split || split::ai_way(g, p, c, m, &|g, gn, pips| can_pay_spell(g, p, c, gn, pips, false)).is_some()
+        })
         .map(|m| (super::values::pval_for(g, p, m) / 1.5, m))
         .collect();
     if live.is_empty() {
@@ -1196,6 +1225,15 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
         (rg, rp) = crate::engine::mana::cost_of_with(g, p, c, 2, "BB");
         if !can_pay_for(g, p, c, rg + extra, &rp, cv) {
             return Ok(false);
+        }
+    }
+    // which half, or both fused: its cost, mana value and second target
+    let mut halves = Ctx::default();
+    if split {
+        let pays = |g: &Game, gn: u32, pips: &str| can_pay_spell(g, p, c, gn, pips, false);
+        let Some(cost) = split::ai_prepare(g, p, c, target, &mut halves, &pays) else { return Ok(false) };
+        if !free {
+            (rg, rp) = cost;
         }
     }
     let mut fod = None;
@@ -1230,7 +1268,10 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
     if zone == "lib" {
         g.player_mut(p).library.pop(); // Mystic Forge: cast from the top
     }
-    let mut ctx = Ctx { target: Some(target), rem_kind: kind, ..Ctx::default() };
+    let mut ctx = match split {
+        true => Ctx { rem_kind: kind, ..halves },
+        false => Ctx { target: Some(target), rem_kind: kind, ..Ctx::default() },
+    };
     if let Some(w) = &gy_way {
         crate::engine::gycast::pay_extra(g, p, w, &discards)?; // --- gycast: after the mana
         crate::engine::gycast::commit(w, &mut ctx);

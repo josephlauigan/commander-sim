@@ -3,7 +3,7 @@
 //! (equip, Skullclamp, Deadly Dispute, reanimation, X spells) and attack rules.
 
 use super::brain::Situation;
-use super::{Style, decks, plans};
+use super::{Style, decks, plans, prereq};
 use crate::cards::Types;
 use crate::engine::cast::{LIKELY_IMP, WIN_IMP, castable, casts_this_turn, discard_worst, sac_fodder};
 use crate::engine::combat::can_block;
@@ -550,22 +550,9 @@ pub fn card_threat_value(g: &Game, c: CardId) -> f64 {
     v
 }
 
-/// cardimpl.spell_importance: how much opponents want to counter spell c (0-9; 6-7 is the usual threshold)
+/// cardimpl.spell_importance: how much opponents want to counter spell c by what it does (0-9; 6-7 is the usual
+/// threshold). A spell that wins or very likely wins is raised above this by `win_danger`.
 pub fn spell_importance(g: &Game, p: PlayerId, c: CardId) -> f64 {
-    if t6_win_spell(g, p, c) {
-        return 8.0; // Tier 6: Ad Nauseam is a win spell like any other, a counter target
-    }
-    spell_importance_generic(g, p, c)
-}
-
-/// a Tier 6 player's Ad Nauseam: a win spell to the Tier 6 table (`spell_importance` 8), an ordinary spell to anyone
-/// else (`engine::stack::imp_seen_by`)
-pub fn t6_win_spell(g: &Game, p: PlayerId, c: CardId) -> bool {
-    g.db.get(c).tag(Tag::Adnaus) && crate::impls::t6_plans::is_t6(g, p)
-}
-
-/// `spell_importance` without the Tier 6 rule: what spell c of p's is worth countering by the generic rules
-pub fn spell_importance_generic(g: &Game, p: PlayerId, c: CardId) -> f64 {
     let imp = g.registry.get(c);
     if let Some(f) = imp.and_then(|i| i.spell_imp) {
         return f(g, p, c);
@@ -598,65 +585,92 @@ pub fn spell_importance_generic(g: &Game, p: PlayerId, c: CardId) -> f64 {
 /// How close spell c of p's, cast with `ctx`, comes to winning, read from public information only (the board,
 /// graveyards, library sizes, life totals, hand sizes, the stack, the storm count, the decklist's known combos; never
 /// what is in a hand or a library). `WIN_IMP`: it wins as it resolves. `LIKELY_IMP`: it very likely wins from what is
-/// visible. 0: neither.
+/// visible. 0: neither, or the win cannot happen as the board stands (`ai::prereq`); the spell keeps its ordinary value.
 pub fn win_danger(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> f64 {
     let d = g.db.get(c);
     let pl = g.player(p);
     let lib = pl.library.len();
+    // no one wins past Platinum Angel or an Angel's Grace of an opponent's
+    if !prereq::may_win(g, p) {
+        return 0.0;
+    }
     let labman = repl::labman(g, p);
-    let visible = |name: &str| {
-        pl.gy.iter().any(|&x| &*g.db.get(x).name == name)
-            || pl.perms.iter().any(|&m| !g.perm(m).phased && &*g.perm(m).name == name)
-    };
+    // in the graveyard, or a permanent that is there and has its abilities
+    let visible =
+        |name: &str| pl.gy.iter().any(|&x| &*g.db.get(x).name == name) || prereq::live_perm(g, p, name).is_some();
+    let led = "Lion's Eye Diamond";
+    let locked = || g.db.id(led).is_some_and(|c| crate::impls::rules::card_ability_locked(g, p, c));
+    let diamond = || visible(led) && !stopped(g, led) && !locked();
+    let escapes = || !repl::no_graveyard(g, p);
     // copies the storm count gives a spell being cast (this cast is already counted)
     let storm = || (g.players.iter().map(|q| casts_this_turn(g, q.id)).sum::<i32>() - 1).max(0);
+    let win_if = |yes: bool| if yes { WIN_IMP } else { 0.0 };
     let wins = match &*d.name {
         // its trigger looks at as many cards as p's devotion to blue, its own {U}{U} included
-        "Thassa's Oracle" => crate::impls::rules2::devotion(g, p, 'U') + 2 >= lib,
-        "Laboratory Maniac" => lib == 0,
+        "Thassa's Oracle" => win_if(prereq::etb_fires(g, p) && crate::impls::rules2::devotion(g, p, 'U') + 2 >= lib),
+        "Laboratory Maniac" if lib == 0 => prereq::draw_win(g, p),
         // +1: target player (p) mills two, then p draws a card
-        "Jace, Wielder of Mysteries" => lib <= 2,
-        // they empty the library: a win with the draw already replaced, or with the Oracle out or on the stack
-        "Demonic Consultation" | "Tainted Pact" => {
-            crate::impls::library_out::outlet_live(g, p)
-                || visible_on_bf(g, p, "Thassa's Oracle")
-                || g.stack
-                    .iter()
-                    .any(|it| it.controller == p && it.card.is_some_and(|x| &*g.db.get(x).name == "Thassa's Oracle"))
+        "Jace, Wielder of Mysteries" if lib <= 2 => {
+            let now = !stopped(g, &d.name) && g.active == Some(p) && prereq::draw_cap(g, p, 1) > 0;
+            if now {
+                WIN_IMP
+            } else if prereq::draw_step_ahead(g, p) {
+                LIKELY_IMP
+            } else {
+                0.0
+            }
         }
-        "Grapeshot" => storm() + 1 >= g.opps(p).map(|q| g.player(q).life.max(0)).sum::<i32>(),
+        // they empty the library: a win with the draw already replaced or a Doom ready, with the Oracle's trigger still
+        // to come, or with a Laboratory Maniac and a draw
+        "Demonic Consultation" | "Tainted Pact" => {
+            if pl.lib_win_pending > 0
+                || crate::impls::library_out::doom_ready(g, p).is_some()
+                || prereq::oracle_pending(g, p)
+            {
+                WIN_IMP
+            } else if labman {
+                prereq::draw_win(g, p)
+            } else {
+                0.0
+            }
+        }
+        "Grapeshot" => win_if(storm() + 1 >= g.opps(p).map(|q| g.player(q).life.max(0)).sum::<i32>()),
         // each opponent can spare as many nonland permanents and cards as they have
-        "Torment of Hailfire" => g.opps(p).all(|q| {
+        "Torment of Hailfire" => win_if(g.opps(p).all(|q| {
             let o = g.player(q);
             let spare = (o.perms.len() + o.hand.len()) as i32;
             o.life <= 3 * (ctx.x - spare).max(0)
-        }),
-        _ => labman && d.tags.int(Tag::Draw).is_some_and(|n| n > lib as i32),
+        })),
+        _ => win_if(labman && prereq::draw_cap(g, p, prereq::draws_of(g, c)) > lib as u32),
     };
-    if wins {
-        return WIN_IMP;
+    if wins > 0.0 {
+        return wins;
     }
     let likely = match &*d.name {
-        "Doomsday" => true,
+        // it halves their life (rounded up) and searches: not at 1 life, not into an Opposition Agent
+        "Doomsday" => (pl.life >= 2 || crate::impls::t0_giada::cant_lose(g, p)) && !prereq::search_stolen(g, p),
         "Final Fortune" | "Last Chance" | "Chance for Glory" | "Temporal Mastery" | "Temporal Trespass" => true,
-        "Intuition" => crate::impls::t6_plans::is_t6(g, p),
-        "Finale of Devastation" => ctx.x >= 10,
+        "Ad Nauseam" => lib > 0,
+        "Intuition" => crate::impls::t6_plans::is_t6(g, p) && lib > 0 && !prereq::search_stolen(g, p),
+        "Finale of Devastation" => ctx.x >= 10 && prereq::finale_has_creatures(g, p),
         "Brain Freeze" => {
             storm() + 1 >= g.opps(p).map(|q| (g.player(q).library.len() as i32 + 2) / 3).sum::<i32>()
-                || visible("Underworld Breach") && visible("Lion's Eye Diamond")
+                || escapes() && visible("Underworld Breach") && diamond()
         }
-        "Lion's Eye Diamond" => visible("Underworld Breach") && visible("Brain Freeze"),
+        "Lion's Eye Diamond" => escapes() && visible("Underworld Breach") && visible("Brain Freeze"),
         // the escapes: a Diamond or a Freeze everyone sees, or a graveyard full enough to pay for them
-        _ if d.tag(Tag::Breach) => {
-            visible("Lion's Eye Diamond") || visible("Brain Freeze") || pl.gy.len() >= FULL_GRAVEYARD
-        }
+        _ if d.tag(Tag::Breach) => escapes() && (diamond() || visible("Brain Freeze") || pl.gy.len() >= FULL_GRAVEYARD),
         _ => false,
     };
     if likely {
         return LIKELY_IMP;
     }
     // a Breach whose pieces nobody sees: a player assumes what that commander's deck plays
-    if d.tag(Tag::Breach) && pl.gy.len() >= 3 && crate::impls::combos::deck_has_line(g, p, "Underworld Breach") {
+    if d.tag(Tag::Breach)
+        && escapes()
+        && pl.gy.len() >= 3
+        && crate::impls::combos::deck_has_line(g, p, "Underworld Breach")
+    {
         return 7.0;
     }
     // Intuition is a tutor to anyone else
@@ -665,10 +679,6 @@ pub fn win_danger(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> f64 {
 
 /// graveyard cards that pay for several escapes (three each)
 const FULL_GRAVEYARD: usize = 10;
-
-fn visible_on_bf(g: &Game, p: PlayerId, name: &str) -> bool {
-    g.player(p).perms.iter().any(|&m| !g.perm(m).phased && &*g.perm(m).name == name)
-}
 
 // ------------------------------------------------------------------ tutors
 /// pool_ai.tutor_pick: the deck's wish list first (combo pieces it's missing): the first one it may find that isn't

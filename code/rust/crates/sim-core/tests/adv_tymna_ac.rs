@@ -617,7 +617,9 @@ fn karn_exile_importance_and_resolution_preserve_both_replacements() {
             .map(|n| card(&g, n))
             .to_vec();
             let imp = *g.registry.get(c).unwrap();
-            assert_eq!(imp.spell_imp.unwrap()(&g, P0, c), 9.0);
+            // Jace can draw now (his +1); the Maniac waits for the draw step
+            let want = if outlet == "Jace, Wielder of Mysteries" { 9.0 } else { 8.0 };
+            assert_eq!(imp.spell_imp.unwrap()(&g, P0, c), want, "{outlet}, {spell}");
             g.exile_intent = Some((P0, c));
             assert!(cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
             g.exile_intent = None;

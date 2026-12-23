@@ -18,7 +18,7 @@ use crate::engine::values::commander_out;
 use crate::flow::Res;
 use crate::ids::{CardId, PlayerId};
 use crate::impls::{combos, t6_plans};
-use crate::state::{Ctx, Game, StackItem};
+use crate::state::{Ctx, Game, StackItem, StackKind};
 use crate::tag::Tag;
 
 /// an opponent at or above this score is about to win: hold up answers for it, spend them on its plays
@@ -125,28 +125,30 @@ pub fn threat_bonus(g: &Game, q: PlayerId) -> f64 {
 /// the generic inputs (value to q, threshold, counters in hand).
 ///
 /// These are the rules of a cEDH pod answering each other: they apply only when q itself plays a Tier 6 deck. A
-/// counterer of any other tier judges a Tier 6 player's spells by the generic rules, as it does anyone's (JD,
-/// 2026-11-01): the generic roll here, and `engine::stack::ai_respond` doesn't ask this for such a counterer.
+/// counterer of any other tier judges a Tier 6 player's spells by the generic rules, as it does anyone's: the generic
+/// roll here, and `engine::stack::ai_respond` doesn't ask this for such a counterer. (A winning spell is answered by
+/// every tier, by its importance.) Only public information is read: never that the caster has started a line.
 pub fn counter_verdict(g: &Game, q: PlayerId, top: &StackItem, val: f64, thr: f64, nc: usize) -> Verdict {
     if !t6_plans::is_t6(g, q) {
         return Verdict::Roll(val, thr); // not a cEDH pod: the generic roll, whoever cast it
     }
     let ctrl = top.controller;
-    let adnaus = top.card.is_some_and(|c| g.db.get(c).tag(Tag::Adnaus));
-    if g.t6_going == Some(ctrl) || adnaus {
-        return Verdict::Counter; // the spell is (a step of) the win: every answer, free ones too
-    }
     // a spell that wins, or very likely wins, from what the table can see
     if top.imp >= WIN_IMP || top.card.is_some_and(|c| crate::ai::pool::win_danger(g, ctrl, c, &top.ctx) >= LIKELY_IMP) {
         return Verdict::Counter;
     }
+    // a spell that protects one: the caster has a winning spell, or Thassa's Oracle's trigger, waiting on the stack
+    if winning_item_waits(g, ctrl, top) {
+        return Verdict::Counter;
+    }
     // a piece of one of the caster's lines (quiet Tier 6 lines too: Godo, Kinnan, Dack): the closer it takes the line,
-    // the more it is worth stopping; the last piece is the win. Only permanents: an instant or sorcery piece matters as
-    // a step of the win attempt itself (`t6_going` above)
-    let piece = top.card.filter(|&c| g.db.get(c).perm).map_or(0.0, |c| combos::piece_gain(g, ctrl, &g.db.get(c).name));
+    // the more it is worth stopping; the last piece is the win
+    let piece = top.card.map_or(0.0, |c| combos::piece_gain(g, ctrl, &g.db.get(c).name));
     if piece >= 1.0 {
         return Verdict::Counter;
     }
+    // an instant or sorcery short of the last piece is judged by its own value
+    let piece = if top.card.is_some_and(|c| g.db.get(c).perm) { piece } else { 0.0 };
     let val = if piece > 0.0 { val + 2.0 + 4.0 * piece } else { val };
     let arch = archenemy(g, q);
     let held = |extra: f64| thr + extra + if nc <= 1 { 1.0 } else { 0.0 };
@@ -170,6 +172,18 @@ pub fn counter_verdict(g: &Game, q: PlayerId, top: &StackItem, val: f64, thr: f6
             }
         }
     }
+}
+
+/// does `ctrl` have something that wins on the stack under `top`: an uncountered spell of importance `LIKELY_IMP` or
+/// more, or Thassa's Oracle's enters trigger
+fn winning_item_waits(g: &Game, ctrl: PlayerId, top: &StackItem) -> bool {
+    g.stack.iter().any(|it| {
+        it.controller == ctrl
+            && !it.countered
+            && it.card != top.card
+            && (it.kind == StackKind::Spell && it.imp >= LIKELY_IMP
+                || it.card.is_some_and(|c| &*g.db.get(c).name == "Thassa's Oracle"))
+    })
 }
 
 /// is `c` a protection spell we use before going for a win, and for whom
@@ -350,18 +364,26 @@ pub fn grace_save(g: &mut Game, p: PlayerId) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
-    // the effect is in place while the cast triggers resolve, so that nothing in between ends p's game
+    // Grace does nothing until it resolves: what its cast triggers do to p happens first (a Kaervek can kill p with
+    // the spell still on the stack). Only when p already meets a losing condition (this is called from the state-based
+    // check itself, standing for a Grace cast just before) is it in place while the triggers resolve.
     let life = pl.life;
     let flag = crate::sym::intern("stax_grace");
-    pl.flag_turn.insert(flag, st);
-    pl.life = life.max(1); // damage can't take you below 1
+    let late = crate::engine::life::dying(g, p);
+    if late {
+        let pl = g.player_mut(p);
+        pl.flag_turn.insert(flag, st);
+        pl.life = life.max(1); // damage can't take you below 1
+    }
     crate::glog!(g, "    {} casts Angel's Grace: it can't lose this turn", g.player(p).name);
     let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     crate::engine::cast::spent_spell(g, p, c, &through)?;
+    let pl = g.player_mut(p);
     if through.resolves {
-        g.player_mut(p).stat("t6_grace", 1);
-    } else {
-        let pl = g.player_mut(p);
+        pl.flag_turn.insert(flag, st);
+        pl.life = pl.life.max(1);
+        pl.stat("t6_grace", 1);
+    } else if late {
         pl.flag_turn.shift_remove(&flag);
         pl.life = pl.life.min(life.max(0));
     }

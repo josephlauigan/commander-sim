@@ -10,6 +10,7 @@
 
 use crate::ai::hand_key; // --- phase4-hand-off
 use crate::ai::plans::DRAIN_PAYOFFS;
+use crate::ai::prereq;
 use crate::cards::CardDb;
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::life::lose_life;
@@ -1131,8 +1132,14 @@ pub fn combo_imp(g: &Game, p: PlayerId, c: CardId) -> f64 {
 
 /// `combo_imp` as p's opponents can judge it, from public information only: it completes a combo whose other pieces are
 /// all on the battlefield or on the stack (9), or the others are all visible (battlefield, stack, graveyard, a commander
-/// in the command zone), or one is not and p plays a deck built on that combo, so a player assumes p holds it (7)
+/// in the command zone), or one is not and p plays a deck built on that combo, so a player assumes p holds it (7). A
+/// combo that cannot happen as the board stands (`PieceRole`) counts for nothing.
 pub fn combo_imp_seen(g: &Game, p: PlayerId, c: CardId) -> f64 {
+    combo_imp_cast(g, p, c, None)
+}
+
+/// `combo_imp_seen` of a spell being cast with this X (None: not known, taken as enough)
+pub(crate) fn combo_imp_cast(g: &Game, p: PlayerId, c: CardId, x: Option<i32>) -> f64 {
     let name = name_of(g, c);
     if !is_piece_name(name) {
         return 0.0;
@@ -1142,33 +1149,157 @@ pub fn combo_imp_seen(g: &Game, p: PlayerId, c: CardId) -> f64 {
         if quiet(cmb) || !cmb.groups.iter().any(|grp| grp.contains(&name)) {
             continue;
         }
+        let heliod = cmb.groups.iter().any(|grp| grp.contains(&"Heliod, Sun-Crowned"));
+        // the Karn + Lattice line locks the table; it does not win by itself
+        let locks = cmb.groups.iter().any(|grp| grp.contains(&"Mycosynth Lattice"));
+        if !locks && !prereq::may_win(g, p) || !cast_piece_works(g, p, c, x, heliod) {
+            continue;
+        }
         let others = || cmb.groups.iter().copied().filter(|grp| !grp.contains(&name));
-        if others().all(|grp| grp.iter().any(|n| on_bf(g, p, n).is_some() || on_stack(g, p, n))) {
-            return 9.0;
+        // a piece that is there but cannot do its part, with no other card for it: the combo cannot happen
+        if others().any(|grp| grp.iter().all(|n| !piece_works(g, p, n, heliod))) {
+            continue;
+        }
+        if others().all(|grp| grp.iter().any(|n| piece_in_place(g, p, n, heliod))) {
+            // Heliod's lifelink costs {1}{W}: without it now (and no lifelink already), the win waits a turn
+            if heliod && !heliod_lifelink(g, p) {
+                best = best.max(crate::engine::cast::LIKELY_IMP);
+                continue;
+            }
+            return crate::engine::cast::WIN_IMP;
         }
         let hidden = others().filter(|grp| !visible_piece(g, p, grp)).count();
         if hidden == 0 || (hidden == 1 && deck_combos(g, p).contains(&i)) {
-            best = 7.0;
+            best = best.max(7.0);
         }
     }
     best
+}
+
+/// Pieces whose part is an enters trigger (their own, or a copy's): nothing under Elesh Norn or Hushbringer
+const ENTERS_PIECES: &[&str] = &[
+    "Thassa's Oracle",
+    "Zealous Conscripts",
+    "Felidar Guardian",
+    "Restoration Angel",
+    "Pestermite",
+    "Deceiver Exarch",
+    "Peregrine Drake",
+    "Cloud of Faeries",
+    "Archaeomancer",
+    "Agent of Treachery",
+    "Shrieking Drake",
+    "Whitemane Lion",
+    "Kor Skyfisher",
+    "Man-o'-War",
+    "Astral Dragon",
+    "Priest of Gix",
+];
+/// pieces whose part is a dies trigger: nothing under Hushbringer
+const DIES_PIECES: &[&str] = &[
+    "Mikaeus, the Unhallowed",
+    "Geralf's Messenger",
+    "Butcher Ghoul",
+    "Young Wolf",
+    "Nether Traitor",
+    "Hancock, Ghoulish Mayor",
+    "Pitiless Plunderer",
+    "Pawn of Ulamog",
+    "Sifter of Skulls",
+    "Zulaport Cutthroat",
+    "Blood Artist",
+    "Marionette Apprentice",
+];
+/// pieces whose part is an activated ability: nothing while Null Rod, Cursed Totem, a Needle or the like stop it
+const ACTIVATED_PIECES: &[&str] = &[
+    "Basalt Monolith",
+    "Grim Monolith",
+    "Isochron Scepter",
+    "Kiki-Jiki, Mirror Breaker",
+    "Walking Ballista",
+    "Staff of Domination",
+    "Thornbite Staff",
+    "Ashnod's Altar",
+    "Phyrexian Altar",
+    "Goblin Bombardment",
+    "Skirk Prospector",
+    "Sensei's Divining Top",
+    "Lion's Eye Diamond",
+    "Yawgmoth, Thran Physician",
+    "Urza, Lord High Artificer",
+    "Helm of the Host",
+];
+
+/// can the card `name` do its part at all, wherever it is now (the triggers it needs are not shut off)?
+fn piece_works(g: &Game, p: PlayerId, name: &str, heliod: bool) -> bool {
+    if ENTERS_PIECES.contains(&name) && !prereq::etb_fires(g, p) {
+        return false;
+    }
+    if DIES_PIECES.contains(&name) && repl::hushed(g) {
+        return false;
+    }
+    if heliod && name == "Walking Ballista" && repl::solemnity(g) {
+        return false;
+    }
+    // a permanent of p's that is there but cannot: stopped, or (Ballista for Heliod) without two counters, or (the
+    // Oracle) on the battlefield with its trigger long resolved. Another copy elsewhere is not counted
+    let Some(m) = prereq::live_perm(g, p, name) else {
+        let locked = || g.db.id(name).is_some_and(|c| crate::impls::rules::card_ability_locked(g, p, c));
+        return !(ACTIVATED_PIECES.contains(&name) && locked());
+    };
+    if ACTIVATED_PIECES.contains(&name)
+        && (crate::engine::values::stopped(g, name) || crate::cardcode::ability_locked(g, m, p))
+    {
+        return false;
+    }
+    if heliod && name == "Walking Ballista" && g.perm(m).plus < 2 {
+        return false;
+    }
+    name != "Thassa's Oracle" || prereq::oracle_pending(g, p)
+}
+
+/// can the piece being cast do its part: its triggers and abilities, and a Ballista enough counters to live
+fn cast_piece_works(g: &Game, p: PlayerId, c: CardId, x: Option<i32>, heliod: bool) -> bool {
+    let name = name_of(g, c);
+    if ENTERS_PIECES.contains(&name) && !prereq::etb_fires(g, p)
+        || DIES_PIECES.contains(&name) && repl::hushed(g)
+        || ACTIVATED_PIECES.contains(&name)
+            && (crate::engine::values::stopped(g, name) || crate::impls::rules::card_ability_locked(g, p, c))
+    {
+        return false;
+    }
+    if name == "Walking Ballista" {
+        let need = if heliod { 2 } else { 1 };
+        return !repl::solemnity(g) && x.is_none_or(|x| x >= need);
+    }
+    true
+}
+
+/// is the piece `name` in place: a spell on the stack, or a permanent that is there and can do its part
+fn piece_in_place(g: &Game, p: PlayerId, name: &str, heliod: bool) -> bool {
+    on_stack(g, p, name) || prereq::live_perm(g, p, name).is_some() && piece_works(g, p, name, heliod)
+}
+
+/// can the Heliod player give the Ballista lifelink now: it has it, or {1}{W} is open
+fn heliod_lifelink(g: &Game, p: PlayerId) -> bool {
+    prereq::live_perm(g, p, "Walking Ballista").is_some_and(|m| crate::dsl::has_kw(g, m, "lifelink"))
+        || can_pay(g, p, 1, "W", false)
 }
 
 /// is a card of the piece group `grp` where everyone sees it: on the battlefield, in p's graveyard, or p's commander
 fn visible_piece(g: &Game, p: PlayerId, grp: &[&str]) -> bool {
     let pl = g.player(p);
     grp.iter().any(|n| {
-        on_bf(g, p, n).is_some()
+        prereq::live_perm(g, p, n).is_some()
             || on_stack(g, p, n)
-            || pl.lands.iter().any(|&l| name_of(g, g.perm(l).card()) == *n)
             || pl.gy.iter().any(|&c| name_of(g, c) == *n)
             || pl.commanders().any(|c| pl.cmd_zone_of(c) && name_of(g, c) == *n)
     })
 }
 
-/// is p's card `name` a spell on the stack?
+/// is p's card `name` a spell on the stack (an ability of it is not the card), and not countered?
 fn on_stack(g: &Game, p: PlayerId, name: &str) -> bool {
-    g.stack.iter().any(|it| it.controller == p && it.card.is_some_and(|c| name_of(g, c) == name))
+    prereq::spell_on_stack(g, p, name)
 }
 
 /// does q's deck have a modeled combo built on the card `name` (public: what a player knows of that commander's deck)

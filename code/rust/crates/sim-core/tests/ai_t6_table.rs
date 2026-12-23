@@ -79,9 +79,10 @@ fn a_win_step_is_always_countered_but_the_first_spell_is_held_for() {
     let mut g = tbl(&[KRAUM, SISAY]);
     let c = card(&g, "Demonic Consultation");
     let it = sim_core::engine::stack::spell_item(&mut g, P0, c, Ctx::default(), 5.0);
-    g.t6_going = Some(P0);
+    // the win is visible: Thassa's Oracle just entered, its trigger to come
+    let oracle = perm(&mut g, P0, "Thassa's Oracle");
     assert_eq!(t6_table::counter_verdict(&g, P1, &it, 5.0, 4.0, 1), Verdict::Counter);
-    g.t6_going = None;
+    sim_core::engine::zones::die(&mut g, oracle, "destroy").unwrap();
     match t6_table::counter_verdict(&g, P1, &it, 5.0, 4.0, 1) {
         Verdict::Roll(v, t) => assert!(t > 4.0 && v <= 5.0, "a single counter is held: threshold {t}"),
         v => panic!("{v:?}"),
@@ -92,9 +93,10 @@ fn a_win_step_is_always_countered_but_the_first_spell_is_held_for() {
 fn ad_nauseam_is_a_win_spell_to_counter() {
     let mut g = tbl(&[KRAUM, SISAY]);
     let c = card(&g, "Ad Nauseam");
-    assert!(sim_core::ai::spell_importance(&g, P0, c) >= 8.0);
-    let it = sim_core::engine::stack::spell_item(&mut g, P0, c, Ctx::default(), 8.0);
-    assert_eq!(t6_table::counter_verdict(&g, P1, &it, 8.0, 4.0, 1), Verdict::Counter);
+    let imp = sim_core::engine::cast::spell_imp(&g, P0, c, &Ctx::default()).0;
+    assert!(imp >= sim_core::engine::cast::LIKELY_IMP, "{imp}");
+    let it = sim_core::engine::stack::spell_item(&mut g, P0, c, Ctx::default(), imp);
+    assert_eq!(t6_table::counter_verdict(&g, P1, &it, imp, 4.0, 1), Verdict::Counter);
 }
 
 #[test]
