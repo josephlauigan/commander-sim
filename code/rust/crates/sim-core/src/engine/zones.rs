@@ -435,7 +435,7 @@ pub fn make_tokens(g: &mut Game, p: PlayerId, mut spec: Tokens) -> Res<Vec<PermI
         return crate::impls::draconic_visitor::replace(g, p, spec.n);
     }
     let mut out = vec![];
-    let mut n = repl::tokens(g, p, spec.n); // the tokens step: doublers
+    let mut n = repl::creature_tokens(g, p, spec.n); // the tokens step: doublers, Ojer Taq
     let have = g.player(p).perms.iter().filter(|&&m| g.perm(m).token).count();
     n = n.min(TOKEN_CAP.saturating_sub(have) as u32); // runaway token growth is already lethal
     if n == 0 {
@@ -1988,7 +1988,7 @@ pub fn token_copy_of(g: &mut Game, p: PlayerId, src: PermId, marks: &[(DataKey, 
             made
         } else {
             let exc = CopyExc { revert_to: None, ..x.exc };
-            let n = repl::tokens(g, p, 1);
+            let n = if creature { repl::creature_tokens(g, p, 1) } else { repl::tokens(g, p, 1) };
             let mut made = vec![];
             for _ in 0..n {
                 let Some(t) = enter_token_copy_with(g, p, x.cd.unwrap(), (exc != CopyExc::default()).then_some(exc))?

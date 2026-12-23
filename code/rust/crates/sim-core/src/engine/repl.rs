@@ -69,6 +69,10 @@ pub enum ReplFx {
     /// Wildwood Scourge: a +1/+1 counter on it when +1/+1 counters are put on another non-Hydra creature you control
     /// (not a replacement: `scourge_grows` is its trigger, looked up here by the same one-enum-per-permanent table)
     Scourge,
+    /// Mondrak, Glory Dominus and Elspeth, Storm Slayer: twice as many tokens
+    TwiceTokens,
+    /// Ojer Taq, Deepest Foundation (its creature face): three times as many creature tokens
+    ThriceCreatureTokens,
 }
 
 pub struct Named {
@@ -78,7 +82,7 @@ pub struct Named {
 }
 
 /// the named replacement effects: one entry per card the engine knew by name
-pub const NAMED: [Named; 13] = [
+pub const NAMED: [Named; 16] = [
     Named { name: "Hardened Scales", ev: Ev::Counters, fx: ReplFx::Scales },
     Named { name: "Vorinclex, Monstrous Raider", ev: Ev::Counters, fx: ReplFx::Vorinclex },
     Named { name: "Solemnity", ev: Ev::Counters, fx: ReplFx::Solemnity },
@@ -93,6 +97,13 @@ pub const NAMED: [Named; 13] = [
     // Conclave Mentor's "that many plus one" is Hardened Scales' replacement exactly
     Named { name: "Conclave Mentor", ev: Ev::Counters, fx: ReplFx::Scales },
     Named { name: "Wildwood Scourge", ev: Ev::Counters, fx: ReplFx::Scourge },
+    Named { name: "Mondrak, Glory Dominus", ev: Ev::Tokens, fx: ReplFx::TwiceTokens },
+    Named { name: "Elspeth, Storm Slayer", ev: Ev::Tokens, fx: ReplFx::TwiceTokens },
+    Named {
+        name: "Ojer Taq, Deepest Foundation // Temple of Civilization",
+        ev: Ev::Tokens,
+        fx: ReplFx::ThriceCreatureTokens,
+    },
 ];
 
 /// the tags that are replacement or prohibition effects
@@ -678,11 +689,15 @@ pub fn token_mult(g: &Game, p: PlayerId) -> u32 {
 pub const MULT_CAP: u32 = crate::engine::zones::TOKEN_CAP as u32;
 
 fn token_mult_raw(g: &Game, p: PlayerId) -> u32 {
-    let kaya = crate::impls::t0_zurgo::kaya_mult(g, p); // Kaya, Geist Hunter -2: twice as many this turn
-    if !crate::dsl::active(g) {
-        return kaya;
+    let mut k = crate::impls::t0_zurgo::kaya_mult(g, p); // Kaya, Geist Hunter -2: twice as many this turn
+    for &m in &g.player(p).perms {
+        if is(g, m, ReplFx::TwiceTokens) && src_on(g, m) {
+            k = k.saturating_mul(2);
+        }
     }
-    let mut k = kaya;
+    if !crate::dsl::active(g) {
+        return k;
+    }
     for (q, src, ab, i) in crate::dsl::statics(g, "tokens") {
         if let Ability::Replacement { multiplier, .. } = &ab[i]
             && q == p
@@ -694,9 +709,29 @@ fn token_mult_raw(g: &Game, p: PlayerId) -> u32 {
     k
 }
 
-/// the tokens step: n tokens p would make
+/// the tokens step: n tokens p would make that are not creatures
 pub fn tokens(g: &Game, p: PlayerId, n: u32) -> u32 {
     n.saturating_mul(token_mult(g, p))
+}
+
+/// how many creature tokens p makes when it would make one: the doublers, and Ojer Taq's three times (the Temple of
+/// Civilization, its land face, has no such ability)
+pub fn creature_token_mult(g: &Game, p: PlayerId) -> u32 {
+    let mut k = token_mult(g, p);
+    for &m in &g.player(p).perms {
+        if is(g, m, ReplFx::ThriceCreatureTokens)
+            && src_on(g, m)
+            && !g.perm(m).data.truthy(crate::state::DataKey::LandFace)
+        {
+            k = k.saturating_mul(3).min(MULT_CAP);
+        }
+    }
+    k
+}
+
+/// the tokens step for creature tokens: n that p would make
+pub fn creature_tokens(g: &Game, p: PlayerId, n: u32) -> u32 {
+    n.saturating_mul(creature_token_mult(g, p))
 }
 
 /// Academy Manufactor: p controls one

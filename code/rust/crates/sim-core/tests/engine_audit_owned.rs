@@ -272,7 +272,6 @@ fn parallax_wave_exiles_a_creature_until_it_leaves() {
 }
 
 #[test]
-#[ignore = "engine audit: Mondrak doubling, open"]
 fn mondrak_doubles_tokens() {
     let mut g = game();
     perm(&mut g, P, "Mondrak, Glory Dominus");
@@ -281,7 +280,6 @@ fn mondrak_doubles_tokens() {
 }
 
 #[test]
-#[ignore = "engine audit: Ojer Taq tripling, open"]
 fn ojer_taq_triples_creature_tokens() {
     let mut g = game();
     perm(&mut g, P, "Ojer Taq, Deepest Foundation // Temple of Civilization");

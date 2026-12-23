@@ -289,7 +289,7 @@ fn myriad_copies(g: &mut Game, p: PlayerId, m: PermId, q: PlayerId) -> Res<Vec<P
         if divine_visitation(g, p) {
             made = make_tokens(g, p, Tokens { attacking: true, sick: false, ..Tokens::new(1, 4) })?;
         } else {
-            for _ in 0..repl::token_mult(g, p) {
+            for _ in 0..repl::creature_token_mult(g, p) {
                 if let Some(t) = enter_token_copy(g, p, cd)? {
                     let x = g.perm_mut(t);
                     x.tapped = true;

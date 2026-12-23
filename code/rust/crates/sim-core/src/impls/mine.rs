@@ -3769,7 +3769,7 @@ fn twinflame_reach(g: &Game, p: PlayerId, tg: &[PermId], post: bool) -> Vec<(Pla
         })
         .map(|&m| epow(g, m))
         .ssum();
-    let n = repl::tokens(g, p, 1);
+    let n = repl::creature_tokens(g, p, 1);
     let mut room = TOKEN_CAP.saturating_sub(g.player(p).perms.iter().filter(|&&m| g.perm(m).token).count()) as u32;
     // the copies' powers with how many of each enter (one trigger of each Terror per copy)
     let mut copies: Vec<(i32, u32)> = vec![];
@@ -3918,7 +3918,7 @@ fn twinflame_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         }
         let cd = g.perm(m).cd.unwrap();
         // Doubling Season and company: `repl::tokens` copies of each target, while the token cap leaves room
-        for _ in 0..repl::tokens(g, p, 1).min(TOKEN_CAP as u32) {
+        for _ in 0..repl::creature_tokens(g, p, 1).min(TOKEN_CAP as u32) {
             let Some(cp) = enter_token_copy(g, p, cd)? else { break };
             g.perm_mut(cp).sick = false; // haste; exiled at the end step
             g.perm_mut(cp).temp = true;

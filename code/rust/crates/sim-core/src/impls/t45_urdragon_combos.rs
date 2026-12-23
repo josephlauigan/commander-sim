@@ -335,7 +335,7 @@ fn cast_twinflame(g: &mut Game, p: PlayerId) -> Res<bool> {
     if live(g, target) {
         let cd = g.perm(target).cd.unwrap();
         let exc = CopyExc { haste: true, not_legendary: true, ..CopyExc::default() };
-        for _ in 0..repl::tokens(g, p, 1).min(2) {
+        for _ in 0..repl::creature_tokens(g, p, 1).min(6) {
             if let Some(t) = enter_token_copy_with(g, p, cd, Some(exc))?
                 && g.perm(t).on_bf
             {
