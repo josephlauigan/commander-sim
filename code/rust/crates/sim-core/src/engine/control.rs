@@ -5,6 +5,7 @@
 //! exchange, Sudden Substitution, Zealous Conscripts-style steals via `marchesa::steal`) instead of moving
 //! permanents itself. The reading side of goad (`goaded_by`, `goad_attackers`) stays in `impls::t0_zurgo`.
 
+use crate::flow::Res;
 use crate::ids::{PermId, PlayerId};
 use crate::state::*;
 
@@ -150,7 +151,8 @@ pub fn end_links(g: &mut Game) {
 
 /// CR 800.4a, as p leaves the game (the linked control effects have ended: `end_links`): every object p owns leaves
 /// with them, whoever controls it; the other control effects that gave p control end; what p still controls after that
-/// (it entered under p's control) is exiled. Spells and abilities of p's on the stack cease to exist.
+/// (it entered under p's control) is exiled. Spells and abilities of p's on the stack cease to exist. An Aura left on
+/// nothing goes to its owner's graveyard (CR 704.5m), and one that left ends what it did.
 pub fn leave_game(g: &mut Game, p: PlayerId) {
     let gone = |g: &mut Game, m: PermId| {
         g.perm_mut(m).on_bf = false;
@@ -247,6 +249,31 @@ pub fn leave_game(g: &mut Game, p: PlayerId) {
         }
     }
     g.bf_ver += 1;
+}
+
+/// What left with a player is no longer there: an Aura that left ends what it did, one left on nothing goes to its
+/// owner's graveyard (CR 704.5m), Equipment on it comes off
+pub fn drop_orphans(g: &mut Game) -> Res {
+    for a in g.auras.clone() {
+        if !g.auras.contains(&a) {
+            continue;
+        }
+        if !g.perm(a).on_bf {
+            crate::cardcode::aura_fall(g, a)?;
+        } else if let Some(m) = g.perm(a).attached
+            && !g.perm(m).on_bf
+        {
+            crate::cardcode::aura_fall(g, m)?;
+        }
+    }
+    for q in 0..g.players.len() {
+        for e in g.players[q].perms.clone() {
+            if g.perm(e).attached.is_some_and(|m| !g.perm(m).on_bf) {
+                g.perm_mut(e).attached = None;
+            }
+        }
+    }
+    Ok(())
 }
 
 /// the end-step return of creatures borrowed until end of turn by p (control goes back to the owner)

@@ -303,6 +303,9 @@ pub fn check_state(g: &mut Game) -> Res {
             eliminate(g, PlayerId(i as u8));
         }
     }
+    if g.players.iter().any(|q| !q.alive) {
+        crate::engine::control::drop_orphans(g)?;
+    }
     // the monarch left the game: the player whose turn it is becomes the monarch; if that player has left too, the next
     // one in turn order
     if let Some(m) = g.monarch.filter(|&m| !g.player(m).alive) {

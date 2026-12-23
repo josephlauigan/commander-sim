@@ -1359,3 +1359,54 @@ fn containment_priest_exiles_what_was_not_cast() {
     zones::enter(&mut g, P, c, zones::Enter::default()).unwrap();
     assert!(on(&g, "Sol Ring"));
 }
+
+/// D11 (CR 800.4a), by kind: an Aura a leaving player owns goes, one on a creature that goes with them falls to its
+/// owner's graveyard; a token goes with its owner and back to them from a thief; a permanent that entered under the
+/// leaving player's control with another's card is exiled
+#[test]
+fn a_leaving_player_takes_their_own_and_gives_back_what_they_only_controlled() {
+    use sim_core::engine::control::{self, Duration};
+    let names = |g: &Game, q: PlayerId| -> Vec<String> {
+        g.player(q).perms.iter().map(|&m| g.perm(m).name.to_string()).collect()
+    };
+    let leave = |g: &mut Game, q: PlayerId| {
+        g.player_mut(q).life = 0;
+        life::check_state(g).unwrap();
+        settle(g);
+        assert!(!g.player(q).alive);
+    };
+    for gone in [P, Q] {
+        let mut g = seats(&[KR, KRENKO, "edgar-markov-mardu-vampires"]);
+        // Q's Aura on P's creature, P's Aura on Q's
+        let mine = body(&mut g, P, 2, 2);
+        let theirs = body(&mut g, Q, 3, 3);
+        for (who, on) in [(Q, mine), (P, theirs)] {
+            let a = perm(&mut g, who, "Rancor");
+            g.perm_mut(a).attached = Some(on);
+        }
+        // a token of Q's that P took
+        let spec = zones::Tokens { sick: false, ..zones::Tokens::new(1, 5) };
+        let t = zones::make_tokens(&mut g, Q, spec).unwrap()[0];
+        control::gain_control(&mut g, P, t, Duration::Permanent);
+        // Q's card on the battlefield under P since it entered
+        let c = card(&g, "Llanowar Elves");
+        zones::enter(&mut g, P, c, zones::Enter { orig: Some(Q), ..zones::Enter::default() }).unwrap();
+        settle(&mut g);
+        leave(&mut g, gone);
+        let rancor = card(&g, "Rancor");
+        if gone == P {
+            assert!(!g.perm(mine).on_bf, "P's creature leaves");
+            assert!(g.player(Q).gy.contains(&rancor) || g.player(Q).hand.contains(&rancor), "Q's Aura falls off");
+            assert!(g.perm(theirs).on_bf && !names(&g, Q).iter().any(|n| n == "Rancor"), "P's Aura leaves");
+            assert!(g.perm(t).on_bf && g.player(Q).perms.contains(&t), "the token goes back");
+            assert!(g.player(Q).exile.contains(&c), "the card that entered under P is exiled");
+            assert!(!names(&g, Q).iter().any(|n| n == "Llanowar Elves"));
+        } else {
+            assert!(!g.perm(theirs).on_bf && !g.perm(t).on_bf, "Q's creature and token leave, whoever has them");
+            assert!(!g.player(P).perms.contains(&t));
+            assert!(g.perm(mine).on_bf && !names(&g, P).iter().any(|n| n == "Rancor"));
+            assert!(!names(&g, P).iter().any(|n| n == "Llanowar Elves"), "Q's card leaves with Q");
+            assert!(g.player(P).gy.contains(&rancor) || g.player(P).hand.contains(&rancor), "P's Aura falls off");
+        }
+    }
+}
