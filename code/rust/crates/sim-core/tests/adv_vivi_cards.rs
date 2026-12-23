@@ -1191,9 +1191,25 @@ fn urzas_bauble_does_not_target_a_hexproof_player() {
     perm(&mut g, Q, "Shalai, Voice of Plenty");
     perm(&mut g, P, "Urza's Bauble");
     hand(&mut g, Q, &["Island", "Island", "Island"]);
-    ai_act(&mut g, "Urza's Bauble");
+    brain::end_of_turn_window(&mut g, P).unwrap(); // (the Bauble is used at instant speed)
     let log = g.log.clone().unwrap().join("\n");
     let q = g.player(Q).name.to_string();
     assert!(log.contains("a random card in the hand"), "{log}");
     assert!(!log.contains(&format!("in the hand of {q}")), "{log}");
+}
+
+/// removal that is tags alone gets its target when a card's effect casts it (Gut Shot and Submerge off a cascade)
+#[test]
+fn a_cascade_into_tag_removal_has_a_target_for_a_person_and_the_ai() {
+    for human in [true, false] {
+        let mut g = game();
+        let victim = perm(&mut g, Q, "Esper Sentinel");
+        if human {
+            choosing(&mut g, P, &["Esper Sentinel"]);
+        }
+        library(&mut g, P, &["Submerge"]);
+        assert!(sim_core::impls::legends::cascade(&mut g, P, 10, "Volcanic Torrent").unwrap());
+        life::check_state(&mut g).unwrap();
+        assert!(!g.perm(victim).on_bf, "human {human}: the creature goes on top of its owner's library");
+    }
 }

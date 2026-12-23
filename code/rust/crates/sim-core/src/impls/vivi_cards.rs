@@ -31,6 +31,7 @@ use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::bulk_white::{soulbond_pair, soulbond_partner};
 use crate::state::{Ctx, Game};
 use crate::sym::Sym;
+use crate::tag::Tag;
 
 pub const VIVI: &str = "Vivi Ornitier";
 
@@ -671,10 +672,25 @@ pub fn answered(ctx: &Ctx) -> bool {
     ctx.target.is_some() || ctx.face.is_some() || ctx.mode.is_some() || !ctx.perms.is_empty()
 }
 
+/// removal that is its tags alone (no compiled ability, no card code): its target is the cast's `Ctx`, and without one
+/// it does nothing
+fn tag_removal(g: &Game, c: CardId) -> bool {
+    let d = g.db.get(c);
+    !d.perm
+        && d.tag(Tag::Rem)
+        && !d.tag(Tag::Wipe)
+        && !d.tag(Tag::Ctr)
+        && !d.has_dsl()
+        && g.registry.get(c).is_none_or(|i| i.resolve.is_none())
+}
+
 /// does a cast of c with these choices still have to answer its questions: it was cast by a card's effect
 pub fn needs_choices(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> bool {
     if answered(ctx) {
         return false;
+    }
+    if tag_removal(g, c) {
+        return true;
     }
     if is_human(g, p) {
         asks(g, c) || matches!(cname(g, c), "Twisted Image" | vivi_spells::RIDE)
@@ -687,6 +703,26 @@ pub fn needs_choices(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> bool {
 /// into `ctx`; false: it is not cast. A free cast has X = 0 and uses no alternative cost.
 pub fn free_choices(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: &mut Ctx) -> Res<bool> {
     if !needs_choices(g, p, c, ctx) {
+        return Ok(true);
+    }
+    if tag_removal(g, c) && !asks(g, c) {
+        if !is_human(g, p) {
+            *ctx = crate::engine::cast::spell_targets(g, p, c, Some(ctx));
+            return Ok(answered(ctx));
+        }
+        let targets = legal::spell_targets(g, p, c).unwrap_or_default();
+        if targets.is_empty() {
+            return Ok(false);
+        }
+        let labels: Vec<String> = targets.iter().map(|&t| legal::describe_target(g, p, t)).collect();
+        let prompt = format!("{}: choose a target", cname(g, c));
+        let Some(k) = choices::choose(g, p, "target", &prompt, &labels, Some("cancel"), None)? else {
+            return Ok(false);
+        };
+        match targets[k] {
+            Target::Player(q) => ctx.face = Some(q),
+            Target::Perm(m) => ctx.target = Some(m),
+        }
         return Ok(true);
     }
     if is_human(g, p) {

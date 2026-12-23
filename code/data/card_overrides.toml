@@ -651,7 +651,7 @@ note = "draw three, then put back the two least wanted cards (Yuriko: the two bi
 
 ["Brazen Borrower"]
 status = "Full"
-note = "Petty Theft bounces a threat, then the Faerie is cast from exile; flash, flying"
+note = "Petty Theft (an instant adventure) returns an opponent's nonland permanent, then the Borrower is cast from exile; flash, flying, blocks only creatures with flying"
 
 ["Bribery"]
 types = "S"
@@ -11096,8 +11096,8 @@ status = "Full"
 note = "flying; may exile that many cards on your noncombat damage to an opponent, playable this turn"
 
 ["Virtue of Courage // Embereth Blaze"]
-status = "Approximate"
-note = "Virtue's exile trigger and Embereth Blaze work for the AI and a person; open: Blaze counts as a noncreature spell but not as an instant (instant/sorcery cast triggers and counters miss it)"
+status = "Full"
+note = "Virtue's exile trigger and Embereth Blaze (an instant adventure, cast like any spell) work for the AI and a person"
 
 ["Twisted Image"]
 paths_ok = "card code resolves the whole spell (switch, then draw); the compiled draw is not run"
@@ -11105,8 +11105,8 @@ status = "Full"
 note = "switches a creature's power and toughness until end of turn (two switches cancel), then draws"
 
 ["Invert // Invent"]
-status = "Approximate"
-note = "both halves work for the AI and a person; mana value 7 outside the stack; open: on the stack Invert also counts as 7, not 1"
+status = "Full"
+note = "both halves for the AI and a person; mana value 7 outside the stack, the half's own (1 or 6) on it; the AI casts it from hand or free, never through a graveyard permission"
 
 ["Vivi Ornitier"]
 tags = "leg wizard pow=0 tgh=3"
@@ -11116,7 +11116,7 @@ note = "her cast trigger works (+1/+1 counter and 1 damage to each opponent, abo
 ["Blazing Shoal"]
 paths_ok = "card code resolves the pump (X from the card's own payment); the compiled pump is not run"
 status = "Full"
-note = "+X/+0; a person pays {X}{R}{R} or exiles a red card with mana value X; the AI casts it to finish a player with an unblocked attacker"
+note = "+X/+0; a person pays {X}{R}{R} or exiles a red card with mana value X, from any zone it is cast from; the AI casts it from hand when the pump finishes a player, blockers counted"
 
 ["Wild Ride"]
 paths_ok = "card code resolves the whole spell; the compiled pump and haste are not run"
@@ -11125,7 +11125,7 @@ note = "+3/+0 and haste; harmonize {4}{R} from the graveyard, tapping a creature
 
 ["Secret Identity"]
 status = "Approximate"
-note = "both modes for a person; open: the AI only uses Reveal, to finish a player with an unblocked attacker"
+note = "both modes for a person; open: the AI uses only Reveal (to finish a player with an unblocked attacker, or on a small creature when cast free)"
 
 ["Boomerang Basics"]
 paths_ok = "card code resolves the whole spell; the compiled bounce is not run"
@@ -11164,7 +11164,7 @@ note = "search for a blue instant card"
 
 ["Warrior's Oath"]
 status = "Full"
-note = "an extra turn, then lose at that turn's end step; the AI casts it when its attackers then finish the table"
+note = "an extra turn, then lose at that turn's end step; the AI casts it only when this turn's and the extra turn's attacks finish every opponent (never into an attack tax or with an empty library)"
 
 ["Sandstone Needle"]
 status = "Full"

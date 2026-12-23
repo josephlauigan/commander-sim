@@ -265,6 +265,7 @@ fn shuffle_into_library(g: &mut Game, o: PlayerId, c: CardId) {
 /// unearth and Colossus replacements, before a token's early return and before the commander goes to the command zone
 /// (CR 903.9a).
 pub fn gy_arrival(g: &mut Game, owner: PlayerId, c: CardId, token: bool) {
+    crate::impls::faces::leave_adventure(g, owner, c); // it left exile: its adventure may be cast again
     if !crate::impls::eldrazi_core::shuffles_gy(g, c) {
         return;
     }

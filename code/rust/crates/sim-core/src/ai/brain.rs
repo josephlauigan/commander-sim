@@ -355,9 +355,8 @@ pub fn draws_cards(g: &Game, c: CardId) -> bool {
 pub fn card_utility(g: &Game, p: PlayerId, s: &Situation, c: CardId) -> Option<f64> {
     let pl = g.player(p);
     let d = g.db.get(c);
-    // never a spell that kills its caster, nor removal with nothing worth removing
-    if super::guards::kills_caster(g, p, c, 0) || super::guards::removal_idle(g, p, c) {
-        return None;
+    if super::guards::kills_caster(g, p, c, 0) {
+        return None; // never a spell that kills its caster
     }
     // The Ur-Dragon seat holds Spark Double while its Garth line is near and Garth is still to come (the seat check
     // first: no other seat reaches the rest)
@@ -460,7 +459,8 @@ pub fn card_utility(g: &Game, p: PlayerId, s: &Situation, c: CardId) -> Option<f
     if (super::values::bomb_of(g, p, c) >= 5.0 || pl.is_commander(c) || base >= 70.0) && !d.land {
         u *= 1.0 - 0.35 * s.ctr_risk; // walking into open counter mana
     }
-    Some(u - super::guards::harm_cost(g, p, c))
+    // nor removal with nothing worth removing (looked up last: it reads every permanent)
+    (!super::guards::removal_idle(g, p, c)).then(|| u - super::guards::harm_cost(g, p, c))
 }
 
 /// --- c3: how much more an outside deck wants to cast its commander for the first time (utility points)
