@@ -87,7 +87,7 @@ no = "a land that only taps for one mana (any single mana, even of any colour); 
 src = "rules"
 guard = """\
 (?i)add|less to (?:cast|activate)|cost.*less|pay .*life rather than|search .*library|additional land|\
-untap.*lands?|land creature token|affinity|return.*land cards?.*battlefield|treasure|land cards?[^.]*onto the battlefield|land card[.] put that card onto|create (?:a |two )?tapped (?:powerstone|vibranium)|abilities of all lands|spells you cast have improvise|spell you cast.*without paying|with a luck counter|double the amount of each type of unspent mana|permanent cards?[^.]*onto the battlefield"""
+untap.*lands?|land creature token|affinity|return.*land cards?.*battlefield|treasure|land cards?[^.]*onto the battlefield|land card[.] put that card onto|create (?:a |two )?tapped (?:powerstone|vibranium)|abilities of all lands|spells you cast have improvise|spell you cast.*without paying|with a luck counter|double the amount of each type of unspent mana|permanent cards?[^.]*onto the battlefield|land card.*the chosen cards onto the battlefield"""
 keep_rule = true
 llm_add = false
 

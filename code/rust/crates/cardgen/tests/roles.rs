@@ -142,7 +142,16 @@ const EXTRA_ORACLE: &str = r###"{"meta":{"schema":1,"bulk_updated_at":"2026-12-1
 {"name":"Champion of the Weird","mana_cost":"{3}{B}","cmc":4.0,"type_line":"Creature — Goblin Berserker","oracle_text":"As an additional cost to cast this spell, behold a Goblin and exile it. (Exile a Goblin you control or a Goblin card from your hand.)\nPay 1 life, Blight 2: Target opponent blights 2. Activate only as a sorcery.\nWhen this creature leaves the battlefield, return the exiled card to its owner's hand.","power":"5","toughness":"5","colors":["B"],"color_identity":["B"],"keywords":["Blight","Behold"],"layout":"normal","game_changer":false,"legalities":{"commander":"legal"},"oracle_id":"1726f9cd-6f18-4509-b95b-bca82ba795a4","edhrec_rank":13389,"usd":"0.26","released_at":"2026-01-23","set":"ecl","rarity":"rare","reserved":false},
 {"name":"Black Sun's Zenith","mana_cost":"{X}{B}{B}","cmc":2.0,"type_line":"Sorcery","oracle_text":"Put X -1/-1 counters on each creature. Shuffle Black Sun's Zenith into its owner's library.","colors":["B"],"color_identity":["B"],"keywords":[],"layout":"normal","game_changer":false,"legalities":{"commander":"legal"},"oracle_id":"038c0165-32b6-4e81-8180-604b49905207","edhrec_rank":1931,"usd":"0.34","released_at":"2026-01-23","set":"ecc","rarity":"rare","reserved":false},
 {"name":"Flowstone Slide","mana_cost":"{X}{2}{R}{R}","cmc":4.0,"type_line":"Sorcery","oracle_text":"All creatures get +X/-X until end of turn.","colors":["R"],"color_identity":["R"],"keywords":[],"layout":"normal","game_changer":false,"legalities":{"commander":"legal"},"oracle_id":"ad779760-1197-4248-8e21-7a048122640f","edhrec_rank":28553,"usd":"0.26","released_at":"2007-07-13","set":"10e","rarity":"rare","reserved":false},
-{"name":"Overrun","mana_cost":"{2}{G}{G}{G}","cmc":5.0,"type_line":"Sorcery","oracle_text":"Creatures you control get +3/+3 and gain trample until end of turn. (Each of those creatures can deal excess combat damage to the player or planeswalker it's attacking.)","colors":["G"],"color_identity":["G"],"keywords":[],"layout":"normal","game_changer":false,"legalities":{"commander":"legal"},"oracle_id":"204f9afe-c20b-4933-b5cd-aa572784762a","edhrec_rank":1740,"usd":"0.32","released_at":"2024-11-15","set":"fdn","rarity":"uncommon","reserved":false}
+{"name":"Overrun","mana_cost":"{2}{G}{G}{G}","cmc":5.0,"type_line":"Sorcery","oracle_text":"Creatures you control get +3/+3 and gain trample until end of turn. (Each of those creatures can deal excess combat damage to the player or planeswalker it's attacking.)","colors":["G"],"color_identity":["G"],"keywords":[],"layout":"normal","game_changer":false,"legalities":{"commander":"legal"},"oracle_id":"204f9afe-c20b-4933-b5cd-aa572784762a","edhrec_rank":1740,"usd":"0.32","released_at":"2024-11-15","set":"fdn","rarity":"uncommon","reserved":false},
+{"name":"Retraced Image","mana_cost":"{U}","cmc":1.0,"type_line":"Sorcery","oracle_text":"Reveal a card in your hand, then put that card onto the battlefield if it has the same name as a permanent.","color_identity":["U"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"a97f2f2a-5a8c-4f8a-99d1-83ebc4b0bdba"},
+{"name":"Gaea's Touch","mana_cost":"{G}{G}","cmc":2.0,"type_line":"Enchantment","oracle_text":"{0}: You may put a basic Forest card from your hand onto the battlefield. Activate only as a sorcery and only once each turn.\nSacrifice this enchantment: Add {G}{G}.","color_identity":["G"],"keywords":[],"produced_mana":["G"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"ddd053ea-5b91-4def-a003-2e297a170d99"},
+{"name":"Pyxis of Pandemonium","mana_cost":"{1}","cmc":1.0,"type_line":"Artifact","oracle_text":"{T}: Each player exiles the top card of their library face down.\n{7}, {T}, Sacrifice this artifact: Each player turns face up all cards they own exiled with this artifact, then puts all permanent cards among them onto the battlefield.","color_identity":[],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"4b746fe1-4c11-4dfd-bdc9-edd394478861"},
+{"name":"Trove Warden","mana_cost":"{2}{W}{W}","cmc":4.0,"type_line":"Creature — Cat Beast","oracle_text":"Vigilance\nLandfall — Whenever a land you control enters, exile target permanent card with mana value 3 or less from your graveyard.\nWhen this creature dies, put each permanent card exiled with it onto the battlefield under the control of that card's owner.","color_identity":["W"],"keywords":["Vigilance","Landfall"],"power":"3","toughness":"4","layout":"normal","legalities":{"commander":"legal"},"oracle_id":"9056eba4-612b-4e82-8689-fe098241b007"},
+{"name":"Tiller Engine","mana_cost":"{2}","cmc":2.0,"type_line":"Artifact Creature — Construct","oracle_text":"Whenever a land you control enters tapped, choose one —\n• Untap that land.\n• Tap target nonland permanent an opponent controls.","color_identity":[],"keywords":[],"power":"1","toughness":"3","layout":"normal","legalities":{"commander":"legal"},"oracle_id":"62f6baba-da3b-45b8-a3c1-efb75763cca8"},
+{"name":"Cerulean Wisps","mana_cost":"{U}","cmc":1.0,"type_line":"Instant","oracle_text":"Target creature becomes blue until end of turn. Untap that creature.\nDraw a card.","color_identity":["U"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"a6605c50-558e-417c-8c75-6c45b06d6e13"},
+{"name":"Illusionist's Gambit","mana_cost":"{2}{U}{U}","cmc":4.0,"type_line":"Instant","oracle_text":"Cast this spell only during the declare blockers step on an opponent's turn.\nRemove all attacking creatures from combat and untap them. After this phase, there is an additional combat phase. Each of those creatures attacks that combat if able. They can't attack you or planeswalkers you control that combat.","color_identity":["U"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"333745d9-e930-439b-94d6-3aeea2877f69"},
+{"name":"Xantcha, Sleeper Agent","mana_cost":"{1}{B}{R}","cmc":3.0,"type_line":"Legendary Creature — Phyrexian Minion","oracle_text":"Xantcha enters under the control of an opponent of your choice.\nXantcha attacks each combat if able and can't attack its owner or planeswalkers its owner controls.\n{3}: Xantcha's controller loses 2 life and you draw a card. Any player may activate this ability.","color_identity":["B","R"],"keywords":[],"power":"5","toughness":"5","layout":"normal","legalities":{"commander":"legal"},"oracle_id":"0f0f3712-8d13-41a5-b332-2ab34e48d79d"},
+{"name":"Die Young","mana_cost":"{1}{B}","cmc":2.0,"type_line":"Sorcery","oracle_text":"Choose target creature. You get {E}{E} (two energy counters), then you may pay any amount of {E}. The creature gets -1/-1 until end of turn for each {E} paid this way.","color_identity":["B"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"4bcc54d1-8ab6-4ad3-91b6-97fb02b88cc0"}
 ]}"###;
 fn extra_index() -> Index {
     let dir = std::env::temp_dir().join(format!("roles-extra-oracle-{}", std::process::id()));
@@ -176,6 +185,8 @@ fn every_rule_has_real_positive_and_decoy_oracle_text() {
         ("cheat-search", "Green Sun's Zenith", "Cultivate"),
         ("cheat-until", "Kindred Summons", "Hermit Druid"),
         ("cheat-top", "Chaos Warp", "Courser of Kruphix"),
+        ("cheat-stored", "Pyxis of Pandemonium", "Trove Warden"),
+        ("cheat-chosen", "Retraced Image", "Gaea's Touch"),
         ("cheat-ramp", "Kodama of the East Tree", "Sneak Attack"),
         ("discover", "Trumpeting Carnosaur", "Llanowar Elves"),
         ("turn-cast-lock", "Silence", "Grand Abolisher"),
@@ -192,13 +203,16 @@ fn every_rule_has_real_positive_and_decoy_oracle_text() {
         ("untap-pronoun", "Seedcradle Witch", "Act of Treason"),
         ("untap-team", "Valley Floodcaller", "Relentless Assault"),
         ("untap-trigger", "Amulet of Vigor", "Hokori, Dust Drinker"),
+        ("untap-mode", "Tiller Engine", "Cerulean Wisps"),
         ("goad", "Disrupt Decorum", "Lure"),
         ("force-group", "War's Toll", "Juggernaut"),
         ("force-all", "Avatar of Slaughter", "Juggernaut"),
         ("force-one", "Basandra, Battle Seraph", "Infectious Bloodlust"),
         ("force-given", "Goblin Spymaster", "Juggernaut"),
+        ("force-away", "Illusionist's Gambit", "Xantcha, Sleeper Agent"),
         ("pump-shrink", "Spatial Contortion", "Giant Growth"),
         ("minus-shrink", "Obelisk Spider", "Plague Belcher"),
+        ("chosen-shrink", "Die Young", "Giant Growth"),
         ("minus-put", "Champion of the Weird", "Plague Belcher"),
         ("mass-minus-counters", "Black Sun's Zenith", "Plague Belcher"),
         ("mass-pump-shrink", "Flowstone Slide", "Overrun"),
