@@ -278,6 +278,7 @@ pub fn check_state(g: &mut Game) -> Res {
     }
     crate::impls::kr_weaponry::end_expired(g); // Thran Weaponry: a pump whose source untapped, left or phased out ends
     sba_land_auras(g)?;
+    sba_attachments(g)?;
     sba_toughness(g)?;
     sba_legend(g)?;
     sba_moon_saga(g)?;
@@ -319,6 +320,44 @@ pub fn check_state(g: &mut Game) -> Res {
         g.winner = alive.first().copied();
         if g.wintype.is_none() {
             g.wintype = Some("damage");
+        }
+    }
+    Ok(())
+}
+
+/// 704.5m, 704.5n: an Equipment on what is no creature (any more) becomes unattached; an Aura on what its Enchant line
+/// no longer allows goes to its owner's graveyard. (A host that left is `aura_fall`'s and `sba_land_auras`' business,
+/// and protection is checked where it is gained, not here.)
+fn sba_attachments(g: &mut Game) -> Res {
+    let host_of = |g: &Game, m: crate::ids::PermId| {
+        let x = g.perm(m);
+        let h = x.attached.filter(|_| x.on_bf && !x.phased)?;
+        Some(h).filter(|&h| g.perm(h).on_bf && !g.perm(h).phased)
+    };
+    for i in 0..g.players.len() {
+        let mut j = 0;
+        while j < g.players[i].perms.len() {
+            let m = g.players[i].perms[j];
+            j += 1;
+            if let Some(h) = host_of(g, m)
+                && !g.is_creature(h)
+                && crate::impls::cloud::is_equipment(g, m)
+            {
+                crate::glog!(g, "    {} is unattached from {}", g.perm(m).name, g.perm(h).name);
+                g.perm_mut(m).attached = None;
+                g.bf_ver += 1;
+            }
+        }
+    }
+    let mut k = 0;
+    while k < g.auras.len() {
+        let a = g.auras[k];
+        k += 1;
+        if let Some(h) = host_of(g, a)
+            && !crate::impls::common::aura_may_stay(g, a, h)
+        {
+            crate::impls::common::aura_drops(g, a)?;
+            k = 0; // (the list changed)
         }
     }
     Ok(())

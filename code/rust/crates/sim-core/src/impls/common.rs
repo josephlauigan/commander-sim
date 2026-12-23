@@ -534,6 +534,56 @@ pub fn dance_upkeep(g: &mut Game, p: PlayerId) -> Res {
     Ok(())
 }
 
+/// is Aura `a` still on something its Enchant line allows? (A creature that is itself an Aura is left alone.)
+pub(crate) fn aura_may_stay(g: &Game, a: PermId, host: PermId) -> bool {
+    if g.is_creature(a) {
+        return true;
+    }
+    let Some(cd) = g.perm(a).cd else { return true };
+    let name = &g.db.get(cd).name;
+    // (the usual line, and the usual case, first)
+    g.is_creature(host) && !enchant_narrower(name) || enchantable(g, g.perm(a).owner, name, a, host)
+}
+
+/// an Aura that asks more of a creature than that it is one
+fn enchant_narrower(aura: &str) -> bool {
+    matches!(
+        aura,
+        "Daybreak Coronet"
+            | "Kaya's Ghostform"
+            | "Lion Umbra"
+            | "Ossification"
+            | "Power Artifact"
+            | "Utopia Sprawl"
+            | "Breath of Fury"
+            | "Cartouche of Solidarity"
+            | "Chains of Custody"
+            | "Inferno Fist"
+            | "Journey to Eternity // Atzal, Cave of Eternity"
+            | "Mantle of the Ancients"
+            | "Shardmage's Rescue"
+            | "Sheltered by Ghosts"
+            | "Wild Growth"
+            | "Fertile Ground"
+            | "Abundant Growth"
+            | "Overgrowth"
+            | "Elvish Guidance"
+            | "Contaminated Ground"
+    )
+}
+
+/// state-based: Aura `a` can't stay where it is: it goes to its owner's graveyard (Rancor: to their hand)
+pub(crate) fn aura_drops(g: &mut Game, a: PermId) -> Res {
+    crate::glog!(g, "    {} can't stay attached", card_name(g, a));
+    let back = spec_of(g, a).and_then(|s| s.back);
+    leave(g, a)?; // (`aura_fall` ends what it did: Kasmina's, Coerced to Kill, the reanimation Auras)
+    g.auras.retain(|&x| x != a);
+    g.perm_mut(a).attached = None;
+    let zone = if back == Some("always") { Zone::Hand } else { Zone::Gy };
+    to_zone_card(g, a, zone);
+    Ok(())
+}
+
 /// CR 700.9 "modified": a counter of any kind on it, an Equipment on it, or an Aura its controller controls
 pub fn is_modified(g: &Game, m: PermId) -> bool {
     let x = g.perm(m);
@@ -550,9 +600,10 @@ pub fn is_modified(g: &Game, m: PermId) -> bool {
 
 /// what an Aura with no `AuraSpec` and no `rem` kind enchants, from its Oracle "Enchant ..." line: whether m is that,
 /// for an Aura controlled by p
-fn enchantable(g: &Game, p: PlayerId, aura: &str, m: PermId) -> bool {
+fn enchantable(g: &Game, p: PlayerId, aura: &str, a: PermId, m: PermId) -> bool {
     let x = g.perm(m);
-    let land = || crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND);
+    // (the creature standing in for an animated land is the land)
+    let land = || x.data.get(DataKey::Land).is_some() || crate::engine::values::ptypes(g, m).has(Types::LAND);
     match aura {
         "Wild Growth"
         | "Fertile Ground"
@@ -563,11 +614,22 @@ fn enchantable(g: &Game, p: PlayerId, aura: &str, m: PermId) -> bool {
         "Utopia Sprawl" => crate::engine::values::has_type(g, m, "forest"),
         "Ossification" => x.owner == p && x.cd.is_some_and(|c| g.db.get(c).basic),
         "Power Artifact" => crate::engine::values::is_artifact_perm(g, m),
-        "Reality Acid" => true,
-        "Lion Umbra" => g.is_creature(m) && is_modified(g, m),
-        "Breath of Fury" | "Inferno Fist" | "Journey to Eternity // Atzal, Cave of Eternity" => {
-            x.owner == p && g.is_creature(m)
+        "Reality Acid" | "Song of the Dryads" => true,
+        "Imprisoned in the Moon" => {
+            g.is_creature(m) || x.loyalty.is_some() || x.cd.is_some_and(|c| g.db.get(c).land) || land()
         }
+        "Encrust" => g.is_creature(m) || crate::engine::values::is_artifact_perm(g, m),
+        "Lion Umbra" => g.is_creature(m) && is_modified(g, m),
+        "Daybreak Coronet" => g.is_creature(m) && auras_on_iter(g, m).any(|o| o != a),
+        "Kaya's Ghostform" => x.owner == p && (g.is_creature(m) || x.loyalty.is_some()),
+        "Breath of Fury"
+        | "Cartouche of Solidarity"
+        | "Chains of Custody"
+        | "Inferno Fist"
+        | "Journey to Eternity // Atzal, Cave of Eternity"
+        | "Mantle of the Ancients"
+        | "Shardmage's Rescue"
+        | "Sheltered by Ghosts" => x.owner == p && g.is_creature(m),
         _ => g.is_creature(m),
     }
 }
@@ -586,16 +648,7 @@ pub fn attach_copied_aura(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     let cands: Vec<PermId> = crate::impls::t6_copies::copy_targets(g, crate::impls::t6_copies::Kind::Permanent)
         .into_iter()
         .filter(|&x| x != m && !protected_from(g, x, colors))
-        .filter(|&x| match kind {
-            Some("forest") => true, // "enchant permanent"
-            Some("moon") => {
-                g.is_creature(x) || g.perm(x).loyalty.is_some() || g.perm(x).cd.is_some_and(|c| g.db.get(c).land)
-            }
-            // Encrust: "enchant artifact or creature"
-            Some("encrust") => g.is_creature(x) || crate::engine::values::is_artifact_perm(g, x),
-            Some(_) => g.is_creature(x),
-            None => enchantable(g, p, &name, x),
-        })
+        .filter(|&x| enchantable(g, p, &name, m, x))
         .collect();
     let host = if crate::human::is_human(g, p) && !cands.is_empty() {
         let prompt = format!("{name}: enchant what?");

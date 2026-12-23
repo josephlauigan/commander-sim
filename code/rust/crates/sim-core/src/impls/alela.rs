@@ -1741,6 +1741,11 @@ pub(crate) fn end_temp_copy(g: &mut Game, m: PermId) -> bool {
         }
     }
     x.fly |= was.exc.fly;
+    // a Mirror that was a copy of an Equipment or Aura is neither any more (704.5p)
+    if x.attached.is_some() && !crate::impls::cloud::is_equipment(g, m) {
+        g.perm_mut(m).attached = None;
+    }
+    let x = g.perm_mut(m);
     (x.phys, x.name, x.exc, x.under) = (was.phys, was.name, was.exc, was.under);
     if was.exc.pt.is_some() {
         (x.pow, x.tgh) = was.pt;

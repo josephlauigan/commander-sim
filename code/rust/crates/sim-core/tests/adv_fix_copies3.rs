@@ -711,7 +711,6 @@ fn mirage(g: &mut Game, m: PermId, name: &'static str) {
 
 /// 704.5n, 704.5m: an artifact that stops being a creature loses its Equipment and its "enchant creature" Aura
 #[test]
-#[ignore = "adv: Equipment and Auras stay on a reverted Mirror, open"]
 fn a_mirage_mirror_that_stops_being_a_creature_drops_equipment_and_auras() {
     let mut g = game();
     let m = perm(&mut g, P0, "Mirage Mirror");
