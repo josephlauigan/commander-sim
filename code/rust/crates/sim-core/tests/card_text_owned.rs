@@ -112,6 +112,7 @@ fn tirel(human: bool) {
     if human {
         person(&mut g, "-5");
         let choices = human::abilities_of(&mut g, P, e).unwrap();
+        assert!(!choices.is_empty(), "person is offered no loyalty ability at all (not +2, not -2, not -5)");
         assert!(
             choices.iter().any(|(s, _)| s.replace('−', "-").contains("-5")),
             "person must be offered -5: {:?}",
@@ -192,12 +193,22 @@ fn atsushi(human: bool) {
     let treasure = g.player(P).treasures;
     zones::die(&mut g, a, "sac").unwrap();
     stack::settle_stack(&mut g).unwrap();
-    if !human && g.player(P).treasures == treasure + 3 {
-        assert_eq!(g.player(P).hand.len(), before, "AI chose the other legal mode");
-        return;
-    }
-    assert_eq!(g.player(P).hand.len(), before, "impulse exile does not draw cards");
-    assert!(cards.iter().all(|c| g.player(P).exile.contains(c)), "chosen exile mode moves both cards to exile");
+    // the other mode is legal for the AI, but then this test has seen nothing of the exile mode: it must not pass
+    assert_eq!(g.player(P).treasures, treasure, "the Treasure mode was taken: the exile mode was not exercised");
+    // a playable exiled card is in exile, or held in the hand marked in `impulse_long` until a later turn (the engine's
+    // way; an `impulse` mark ends with this turn, too soon for "until the end of your next turn")
+    let pl = g.player(P);
+    let held: Vec<_> = cards
+        .iter()
+        .filter(|&&c| {
+            pl.hand.contains(&c) && pl.impulse_long.iter().any(|&(x, u)| x == c && u > pl.turns && u < u32::MAX / 2)
+        })
+        .collect();
+    assert_eq!(pl.hand.len(), before + held.len(), "impulse exile does not draw cards");
+    assert!(
+        cards.iter().all(|c| pl.exile.contains(c) || held.contains(&c)),
+        "chosen exile mode exiles both cards, playable until the end of your next turn"
+    );
 }
 
 macro_rules! open {
@@ -215,7 +226,7 @@ open!(whisper_person, "card-text: Night's Whisper loses no life for a person, op
 open!(cut_down_ai, "card-text: Cut Down ignores total P/T for AI, open", cut_down(false));
 open!(cut_down_person, "card-text: Cut Down offers an illegal target to a person, open", cut_down(true));
 open!(tirel_ai, "card-text: Elspeth Tirel -5 destroys nothing, open", tirel(false));
-open!(tirel_person, "card-text: Elspeth Tirel -5 is unavailable to a person, open", tirel(true));
+open!(tirel_person, "card-text: a person is offered none of Elspeth Tirel's loyalty abilities, open", tirel(true));
 open!(pylons_ai, "card-text: Conduit Pylons cannot filter for AI, open", filter_land("Conduit Pylons", false));
 open!(pylons_person, "card-text: Conduit Pylons cannot filter for a person, open", filter_land("Conduit Pylons", true));
 open!(crystal_grotto_ai, "card-text: Crystal Grotto cannot filter for AI, open", filter_land("Crystal Grotto", false));
