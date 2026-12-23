@@ -136,11 +136,17 @@ pub fn all() -> &'static [&'static Combo] {
 
 // ------------------------------------------------------------------ the pieces
 const KIKI: &str = "Kiki-Jiki, Mirror Breaker";
-const FABLE: &str = "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki";
 const KIKI_TARGETS: &[&str] =
     &["Zealous Conscripts", "Felidar Guardian", "Restoration Angel", "Pestermite", "Deceiver Exarch"];
-const MANA_SINKS: &[&str] =
-    &["Walking Ballista", "Urza, Lord High Artificer", "Kinnan, Bonder Prodigy", "Thassa's Oracle"];
+const MANA_SINKS: &[&str] = &[
+    "Walking Ballista",
+    "Urza, Lord High Artificer",
+    "Kinnan, Bonder Prodigy",
+    "Thassa's Oracle",
+    "Staff of Domination",
+    "Stroke of Genius",
+    "Rocket Launcher",
+];
 const BOUNCERS: &[&str] = &["Shrieking Drake", "Whitemane Lion", "Kor Skyfisher", "Man-o'-War"];
 // --- Tiers 4/5 (urza-yawgmoth): Hancock, Ghoulish Mayor has undying
 const UNDYING_LOOP: &[&str] = &[
@@ -157,7 +163,7 @@ const STAFF_OUTLETS: &[&str] = &["Skirk Prospector", "Goblin Bombardment", "Ashn
 pub static BASE: [Combo; 14] = [
     Combo {
         name: "Kiki-Jiki + Zealous Conscripts / Felidar / Resto",
-        groups: &[&[KIKI, FABLE], KIKI_TARGETS],
+        groups: &[&[KIKI], KIKI_TARGETS],
         ready: kiki,
         mana: (0, ""),
         finish: None,
@@ -394,7 +400,9 @@ pub(crate) fn loop_payoff(g: &Game, p: PlayerId) -> Option<PermId> {
 /// unbounded mana of any kind wins: Walking Ballista (on the battlefield, or cast from hand for any X), Urza (his
 /// {5} plays the whole library), or a tutor in hand that puts the Ballista in hand. Not Kinnan: his {5}{G}{U} needs
 /// green and blue each time, and digging the library puts creatures onto the battlefield (a Ballista found that way
-/// enters with no counters). Not Thassa's Oracle: mana doesn't empty the library.
+/// enters with no counters). Not Thassa's Oracle alone: mana doesn't empty the library.
+/// Also: a Rocket Launcher p has had since the beginning of this turn; a Staff of Domination (it draws the whole
+/// library) or a Stroke of Genius with something in the library to draw into; a Stroke on the last opponent standing.
 pub(crate) fn mana_sink(g: &Game, p: PlayerId) -> bool {
     if any_bf(g, p, &["Walking Ballista", "Urza, Lord High Artificer"]).is_some()
         || in_hand(g, p, "Walking Ballista").is_some()
@@ -1197,17 +1205,8 @@ fn kiki(g: &Game, p: PlayerId) -> Ready {
     if !precombat(g, p) {
         return NOT_READY();
     }
-    let mut k = on_bf_with(g, p, KIKI, true, true);
-    if k.is_none()
-        && let Some(f) = on_bf_with(g, p, FABLE, true, false)
-    {
-        let d = &g.perm(f).data;
-        let turns = g.player(p).turns as i64;
-        if d.truthy(DataKey::Reflection) && d.get(DataKey::Flipped).map_or(turns, Val::int) < turns {
-            k = Some(f);
-        }
-    }
-    let Some(k) = k else { return NOT_READY() };
+    // (the Reflection of Kiki-Jiki is no substitute: its copy costs {1} each time)
+    let Some(k) = on_bf_with(g, p, KIKI, true, true) else { return NOT_READY() };
     if let Some(t) = any_bf(g, p, KIKI_TARGETS) {
         return (true, vec![k, t], vec![]);
     }
@@ -1579,6 +1578,53 @@ fn yawg_payoff(g: &Game, p: PlayerId) -> Option<PermId> {
     loop_payoff(g, p).or_else(|| on_bf(g, p, "Geralf's Messenger"))
 }
 
+/// do the loop's drains kill every opponent before p runs out of cards or life? Each turn of the loop sacrifices one of
+/// two creatures (paying 1 life), which returns, and draws a card: the death payoffs drain each time, and a Gray
+/// Merchant or Geralf's Messenger among the two on every other turn as it returns.
+fn yawg_kills(g: &Game, p: PlayerId, loopers: &[PermId]) -> bool {
+    // per turn of the loop: damage to each opponent, to one opponent, and the life p gains
+    let (mut each, mut one, mut gain) = (0i64, 0i64, 0i64);
+    for &m in &g.player(p).perms {
+        let x = g.perm(m);
+        let Some(cd) = x.cd.filter(|_| !x.phased && !x.neutered) else { continue };
+        let d = g.db.get(cd);
+        let (e, o, up) = match &*d.name {
+            "Blood Artist" | "Falkenrath Noble" => (0, 1, 1),
+            "Zulaport Cutthroat" | "Cruel Celebrant" | "Bastion of Remembrance" | "Vindictive Vampire" => (1, 0, 1),
+            "Mayhem Devil" => (0, 1, 0),
+            "Syr Konrad, the Grim"
+            | "Poison-Tip Archer"
+            | "Elas il-Kor, Sadistic Pilgrim"
+            | "The Meathook Massacre"
+            | "Marionette Apprentice" => (1, 0, 0),
+            _ if d.tag(Tag::Bartist) => (0, 1, 1),
+            _ if d.tag(Tag::Drain) => (1, 0, 1),
+            _ => (0, 0, 0),
+        };
+        each += e;
+        one += o;
+        gain += up;
+    }
+    let looper = |n: &str| loopers.iter().any(|&m| g.perm(m).cd.is_some_and(|c| name_of(g, c) == n));
+    let messenger = looper("Geralf's Messenger");
+    let merchant =
+        if looper("Gray Merchant of Asphodel") { crate::impls::rules2::devotion(g, p, 'B') as i64 } else { 0 };
+    // the last card can be drawn, and the sacrifice after it still drains before its draw fails
+    let mut turns = g.player(p).library.len() as i64 + 1;
+    if gain == 0 && merchant == 0 {
+        turns = turns.min(i64::from(g.player(p).life) - 1);
+    }
+    let (first, second) = ((turns + 1) / 2, turns / 2);
+    let by_messenger = if messenger { 2 * first } else { 0 };
+    let by_merchant = merchant * if messenger { second } else { first };
+    let left: i64 = g
+        .opps(p)
+        .filter(|&q| !g.player(q).life_locked)
+        .map(|q| (i64::from(g.player(q).life) - turns * each - by_merchant).max(0))
+        .sum();
+    left <= turns * one + by_messenger
+}
+
 /// the loop with a death payoff wins; without one it kills every opposing creature and draws ten
 fn yawg_finish(g: &mut Game, p: PlayerId) -> Res {
     if yawg_payoff(g, p).is_some() {
@@ -1613,21 +1659,26 @@ fn yawg(g: &Game, p: PlayerId) -> Ready {
         return NOT_READY(); // looped already; a payoff drawn since wins
     }
     let mik = on_bf(g, p, "Mikaeus, the Unhallowed");
-    let und = pl
+    let und: Vec<PermId> = pl
         .perms
         .iter()
-        .filter(|&&m| {
+        .copied()
+        .filter(|&m| {
             g.is_creature(m)
                 && m != y
                 && !g.perm(m).token
                 && (g.perm(m).cd.is_some_and(|c| g.db.get(c).has_kw("undying"))
-                    || (mik.is_some() && Some(m) != mik && !has_type(g, m, "human")))
+                    || (mik.is_some() && Some(m) != mik && !crate::engine::chars::is_human_creature(g, m)))
         })
-        .count();
-    if und < 2 {
+        .collect();
+    if und.len() < 2 {
         return NOT_READY();
     }
-    if yawg_payoff(g, p).is_none() && !g.opps(p).any(|q| g.player(q).perms.iter().any(|&m| g.is_creature(m))) {
+    if yawg_payoff(g, p).is_none() {
+        if !g.opps(p).any(|q| g.player(q).perms.iter().any(|&m| g.is_creature(m))) {
+            return NOT_READY();
+        }
+    } else if !yawg_kills(g, p, &und) {
         return NOT_READY();
     }
     let mut keys = vec![y];

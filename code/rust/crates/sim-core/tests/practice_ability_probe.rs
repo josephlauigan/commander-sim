@@ -218,8 +218,6 @@ const TO_FIX: &[&str] = &[
     "noctis: Cryogen Relic", // found 2026-12-13 (JD put it in the Noctis list): Full for the AI ({1}{U}, sacrifice: a stun counter on an opponent's tapped creature at the end of their turn, or the card draw with two or fewer in hand), but a person is offered no activation in the driven state; cause not investigated, open for JD (not accepted).
     "arzakon: Emergence Zone", // found 2026-12-14 (JD put it in the Garth list): Full for the AI (it sacrifices it at an opponent's end step holding a creature spell, t6_lands.rs), but a person is offered no activation in the driven state; cause not investigated, open for JD (not accepted).
     "captain_sisay: Elspeth, Storm Slayer", // found 2026-12-20 (JD put it in the Captain Sisay list): Partial: her loyalty abilities (+1 Soldier token, 0 counters and flying, -3 destroy) are not offered to a person in the driven state; cause not investigated, proposed, not accepted (open for JD).
-    "captain_sisay: Mondrak, Glory Dominus", // found 2026-12-20 (JD put it in the Captain Sisay list): Partial: the {1}{W/P}{W/P}, sacrifice two other artifacts and/or creatures indestructible-counter ability is not offered to a person in the driven state; cause not investigated, proposed, not accepted (open for JD).
-    "captain_sisay: Ojer Taq, Deepest Foundation // Temple of Civilization", // found 2026-12-20 (JD put it in the Captain Sisay list): Partial: the back face's {2}{W}, {T} transform (after attacking with three or more creatures) is not offered to a person in the driven state; cause not investigated, proposed, not accepted (open for JD).
     "captain_sisay: Three Tree City", // found 2026-12-20 (JD put it in the Captain Sisay list): Approximate: the {2}, {T} chosen-type mana ability is not offered to a person in the driven state; cause not investigated, proposed, not accepted (open for JD).
     "mikaeus: The Soul Stone", // Its harness options explicitly exclude a human seat (common::soul_stone); person activation is pending, not accepted; the ledger has no row for this probe entry (PT-unprobed covers only the trigger-probe row).
     "noctis: Bösium Strip", // Unmodeled: no graveyard-casting activation; added to the list on 2026-12-12, open for JD (not accepted).
@@ -239,7 +237,6 @@ const TO_FIX: &[&str] = &[
     "tymna_esior: Hall of Heliod's Generosity", // found 2026-12-09 (JD put it in the Tymna/Esior list): no person activation in the driven state; cause not investigated, open for JD (not accepted).
     "tymna_esior: City of Shadows", // found 2026-12-21 (JD put it in the Tymna/Esior list, the steal-and-exile package): Partial: the {T}, exile-a-creature storage-counter ability is not offered to a person in the driven state (the land taps for {C}); cause not investigated, open for JD (not accepted).
     "jin_gitaxias: Academy Ruins", // found 2026-12-20 (JD put it in the Jin-Gitaxias list under the karn_reforged key): its {1}{U}, {T} return-an-artifact-to-the-top ability is not offered to a person in the driven state; cause not investigated, open for JD (not accepted).
-    "jin_gitaxias: Isochron Scepter", // found 2026-12-20 (JD put it in the Jin-Gitaxias list under the karn_reforged key): its {2}, {T} copy-the-exiled-card ability is not offered to a person in the driven state; cause not investigated, open for JD (not accepted).
     "jin_gitaxias: Retrofitter Foundry", // found 2026-12-20 (JD put it in the Jin-Gitaxias list under the karn_reforged key): its {3} untap and Servo, Thopter and Construct abilities are not offered to a person in the driven state; cause not investigated, open for JD (not accepted).
     "mikaeus: Sorin, Imperious Bloodlord", // engine4-practice: no person activation in the driven state.
     "zirda: Sarkhan, Dragonsoul",        // engine4-walkers: no person activation in the driven state.
@@ -252,6 +249,14 @@ const TO_FIX: &[&str] = &[
 
 /// listed by the probe but not a gap, each with why
 const FALSE_ALARMS: &[(&str, &str)] = &[
+    (
+        "captain_sisay: Ojer Taq, Deepest Foundation // Temple of Civilization",
+        "the ability is the land face's (Temple of Civilization) and the probe drives the creature face; a person transforms it in tests/fix_shared.rs `a_person_transforms_the_temple_of_civilization`",
+    ),
+    (
+        "jin_gitaxias: Isochron Scepter",
+        "the probe's Scepter has nothing imprinted, so there is nothing to copy; a person imprints and activates it in tests/fix_shared.rs",
+    ),
     // Not a clean false alarm: this probe cannot see hand-zone abilities, so the wrong-zone reason below is true, but it
     // hides a real gap. A person's only path to the {4} hand ability is `gates_options` (impls/t6_lands.rs), which offers
     // it only under the AI's own conditions (own turn, main phase, land drop already spent, an opposing creature worth
