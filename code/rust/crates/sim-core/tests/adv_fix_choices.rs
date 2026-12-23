@@ -348,7 +348,11 @@ fn a_reanimation_spell_takes_its_mana_record() {
     assert_eq!(play(&mut g, P, cs[0]), None);
     assert!(has(&g, P, "Eternal Witness"));
     assert_eq!(play(&mut g, P, cs[1]), None);
-    assert!(!saw(&h, "Endurance: whose"), "Reanimate's {{B}} is not Endurance's: Boromir counters it: {:?}", questions(&h));
+    assert!(
+        !saw(&h, "Endurance: whose"),
+        "Reanimate's {{B}} is not Endurance's: Boromir counters it: {:?}",
+        questions(&h)
+    );
 }
 
 #[test]
@@ -427,11 +431,7 @@ fn a_madness_cast_inside_a_cost_does_not_eat_the_record() {
     let mut g = game();
     perm(&mut g, Q, "Vexing Bauble");
     let k = perm(&mut g, Q, "Kinnan, Bonder Prodigy");
-    person(
-        &mut g,
-        P,
-        &[("choose a target", "Kinnan"), ("extra cost", "discard"), ("discard a card", "Kitchen Imp")],
-    );
+    person(&mut g, P, &[("choose a target", "Kinnan"), ("extra cost", "discard"), ("discard a card", "Kitchen Imp")]);
     pool(&mut g, P, "BBBB");
     let cs = hand(&mut g, P, &["Bitter Triumph", "Kitchen Imp"]);
     assert_eq!(play(&mut g, P, cs[0]), None);
@@ -449,7 +449,12 @@ fn derevi_two_creatures_connecting_are_two_choices() {
     person(
         &mut g,
         P,
-        &[("Derevi", "Forest"), ("tap or untap", "untap it"), ("Derevi: tap or untap which", "Sol Ring"), ("tap or", "tap it")],
+        &[
+            ("Derevi", "Forest"),
+            ("tap or untap", "untap it"),
+            ("Derevi: tap or untap which", "Sol Ring"),
+            ("tap or", "tap it"),
+        ],
     );
     hit(&mut g, d, d, Q);
     hit(&mut g, d, a, Q);
@@ -1134,7 +1139,11 @@ fn beseech_cancelling_the_free_casts_target_puts_the_card_in_hand() {
     let x = library(&mut g, P, &["Swords to Plowshares"])[0];
     beseech(&mut g, &[("bargain", "Sol Ring"), ("without paying", "yes"), ("choose a target", "")]);
     assert!(has(&g, Q, "Llanowar Elves"));
-    assert!(g.player(P).hand.contains(&x), "it wasn't cast: into your hand (exile: {:?})", g.player(P).exile.contains(&x));
+    assert!(
+        g.player(P).hand.contains(&x),
+        "it wasn't cast: into your hand (exile: {:?})",
+        g.player(P).exile.contains(&x)
+    );
 }
 
 #[test]
@@ -1908,4 +1917,87 @@ fn a_persons_ranger_captain_stops_the_ais_counterspell() {
     assert_eq!(use_perm(&mut g, P, rc), None);
     assert!(g.silence.is_some());
     assert!(sim_core::engine::stack::pick_counter_only(&g, Q, c, None).is_none(), "noncreature spells are off");
+}
+
+#[test]
+#[ignore = "adv: the AI's Endurance picks a player with hexproof, open"]
+fn endurance_ai_does_not_target_a_hexproof_player() {
+    let mut g = game();
+    perm(&mut g, Q, "Metropolis Reformer");
+    for _ in 0..5 {
+        yard(&mut g, Q, "Forest");
+    }
+    perm(&mut g, P, "Endurance");
+    assert_eq!(g.player(Q).gy.len(), 5, "a player with hexproof can't be the target");
+    let f = sim_core::impls::t6_green2::endurance_target;
+    assert_eq!(f(&g, P), None, "and the AI's choice must be a legal one");
+}
+
+#[test]
+fn derevi_person_may_do_neither() {
+    let mut g = game();
+    let ring = perm(&mut g, Q, "Sol Ring");
+    let h = person(&mut g, P, &[("which permanent", "Sol Ring"), ("untap Sol Ring", "neither")]);
+    perm(&mut g, P, "Derevi, Empyrial Tactician");
+    assert!(!g.perm(ring).tapped && saw(&h, "Derevi"), "{:?}", questions(&h));
+}
+
+#[test]
+fn transmute_is_only_offered_at_sorcery_speed() {
+    for name in ["Drift of Phantasms", "Dizzy Spell"] {
+        let mut g = game();
+        library(&mut g, P, &["Rhystic Study", "Sol Ring"]);
+        pool(&mut g, P, "UUU");
+        person(&mut g, P, &[]);
+        let c = hand(&mut g, P, &[name])[0];
+        let offered = |g: &mut Game| alt::hand_alts(g, P, c).unwrap().iter().any(|a| a.0.contains("transmute"));
+        assert!(offered(&mut g), "{name}: main phase");
+        g.step = Step::Combat;
+        assert!(!offered(&mut g), "{name}: combat");
+        g.step = Step::Main1;
+        g.active = Some(Q);
+        assert!(!offered(&mut g), "{name}: an opponent's turn");
+    }
+}
+
+#[test]
+fn a_copy_of_cauldron_has_exiled_nothing_and_a_counter_on_a_noncreature_gives_nothing() {
+    let mut g = game();
+    let c = perm(&mut g, P, CAULDRON);
+    let t = token(&mut g, P, 2);
+    feed(&mut g, c, "Thrasios, Triton Hero", P);
+    let ring = perm(&mut g, P, "Sol Ring");
+    g.perm_mut(ring).plus = 1;
+    assert!(labels(&mut g, P, ring).iter().all(|l| !l.contains("Thrasios")), "not a creature");
+    let cd = card(&g, CAULDRON);
+    zones::enter_token_copy(&mut g, P, cd).unwrap().unwrap();
+    assert_eq!(labels(&mut g, P, t).iter().filter(|l| l.contains("again and again")).count(), 1, "not twice");
+    zones::die(&mut g, c, "destroy").unwrap();
+    assert!(labels(&mut g, P, t).is_empty(), "the copy exiled no card");
+}
+
+#[test]
+fn cauldron_borrowed_tap_ability_waits_for_summoning_sickness() {
+    for sick in [true, false] {
+        let mut g = game();
+        let c = perm(&mut g, P, CAULDRON);
+        let t = token(&mut g, P, 2);
+        feed(&mut g, c, "Captain Sisay", P);
+        g.perm_mut(t).sick = sick;
+        library(&mut g, P, &["Kinnan, Bonder Prodigy"]);
+        person(&mut g, P, &[]);
+        let why = use_perm(&mut g, P, t);
+        assert_eq!(g.perm(t).tapped, !sick, "{why:?}");
+        assert_eq!(g.player(P).hand.is_empty(), sick);
+    }
+}
+
+#[test]
+fn station_untaps_when_an_artifact_enters() {
+    let mut g = game();
+    let st = perm(&mut g, P, "Grinding Station");
+    g.perm_mut(st).tapped = true;
+    person(&mut g, P, &[]);
+    perm(&mut g, Q, "Sol Ring");
+    assert!(!g.perm(st).tapped, "whenever an artifact enters, any player's");
 }
