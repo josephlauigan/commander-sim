@@ -975,6 +975,13 @@ fn run(
         }
         "lose_life" => {
             let k = n(g, ctx);
+            // Starscape Cleric, South Wind Avatar: drains of the life-gain loop, run by its one mechanism
+            if spell.is_none()
+                && e.who.as_deref() == Some("each_opponent")
+                && src.is_some_and(|m| crate::impls::t4::is_drainer(g, m))
+            {
+                return crate::impls::t4::drain_each(g, p, k);
+            }
             // practice mode: "target player loses N life" (Falkenrath Noble's trigger) is the person's pick, themselves
             // included; a player named as a spell or ability was cast or activated (`ctx.face`) is already chosen
             let who = if e.who.as_deref() == Some("target_player") && crate::human::is_human(g, p) {

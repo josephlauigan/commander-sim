@@ -234,10 +234,7 @@ fn priest(g: &mut Game, src: Src, p: PlayerId, _n: i32) -> Res {
     if !trigger_window(g, o, Some(src), "each opponent loses 1 life", None)? {
         return Ok(());
     }
-    for q in g.opps(o).collect::<Vec<_>>() {
-        lose_life(g, q, 1, Some(o), "drain", None)?;
-    }
-    Ok(())
+    crate::impls::t4::drain_each(g, o, 1)
 }
 
 // ------------------------------------------------------------------ Exsanguinate, Debt to the Deathless

@@ -103,6 +103,8 @@ pub enum DataKey {
     /// Ragavan was cast for its dash cost (returned to hand at the end step)
     Dash,
     Elk,
+    /// the one creature type a permanent's "loses all abilities and is a ..." Aura left it (Elk, Insect, Coward)
+    NewType,
     Escaped,
     Exerted,
     Exiled,
@@ -1516,6 +1518,9 @@ pub struct Game {
     /// wipe (`ai::wipe_response`, which `removal::apply_wipe_inner` asks inside `cur_batch`) that put a permanent onto the
     /// battlefield, such as a flash Dictate of Erebos, would be recorded here and miss the deaths; none does today
     pub batch_entered: Vec<(u32, PermId)>,
+    /// Skullclamps and Mikaeuses that left the battlefield in a wipe, with the wipe: a creature dying later in the same
+    /// wipe died at the same time as they left, so it still had the clamp on it and still had undying (CR 603.10a)
+    pub batch_left: Vec<(u32, PermId)>,
     /// permanents with hand-written card code, in entry order (Python's `g.hooks`)
     pub hooks: Vec<PermId>,
     pub stack: Vec<StackItem>,
@@ -1660,9 +1665,9 @@ pub struct Game {
     pub blink_depth: u32,
     /// how deep Consecrated Sphinx draws are nested (two Sphinxes feed each other: t4's `g.sphinx_depth`)
     pub sphinx_depth: u32,
-    /// the life-gain / life-loss loop (Sanguine Bond with Exquisite Blood and their like): its drains this turn, and
-    /// the opponent a person named for it (`impls/t4.rs`)
-    pub drain_loop: (Option<TurnStamp>, u32, Option<PlayerId>),
+    /// the life-gain / life-loss loops of this turn (Sanguine Bond with Exquisite Blood and their like): each player's
+    /// steps, and the opponent a person named for theirs (`impls/t4.rs`)
+    pub drain_loop: crate::impls::t4::LoopRecord,
     /// creatures that died this turn while Mahadi, Emporium Master was out (t4's `g.deaths_turn`, current turn only)
     pub deaths_turn: Option<(TurnStamp, i32)>,
     /// The Eternal Wanderer's exiles, back at their owner's next end step: (owner, card) (zur's `g.zur_due`)
@@ -1807,6 +1812,7 @@ impl Game {
             cur_batch: None,
             batch_dead_listeners: vec![],
             batch_entered: vec![],
+            batch_left: vec![],
             hooks: vec![],
             stack: vec![],
             responding: 0,
@@ -1871,7 +1877,7 @@ impl Game {
             chatter_depth: 0,
             blink_depth: 0,
             sphinx_depth: 0,
-            drain_loop: (None, 0, None),
+            drain_loop: (None, 0, vec![]),
             deaths_turn: None,
             zur_due: vec![],
             resto_target: None,

@@ -6,7 +6,7 @@
 //! Dancer's combat_start, Valakut Exploration's landfall and end_step, and Purphoros, God of the Forge's etb.
 
 use crate::cards::{CardDb, Colors};
-use crate::engine::cast::{cast_card, discard_worst};
+use crate::engine::cast::{cast_allowed, cast_card, discard_worst};
 use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::hooks::hooked;
 use crate::engine::life::{gain, lose_life};
@@ -26,7 +26,7 @@ use crate::human::{choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::common::{AURA, AuraSpec, WalkerAb, best_opp_creature, best_opp_nonland, walker};
 use crate::satsum::SatSum;
-use crate::state::{Ctx, DataKey, Game, Val};
+use crate::state::{Ctx, DataKey, Game, TurnStamp, Val};
 use crate::sym::{Sym, intern};
 use crate::tag::Tag;
 
@@ -1282,7 +1282,7 @@ fn scepter_use(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<
         }
         return Ok(vec![ability(1.0, format!("Isochron Scepter ({})", name(g, c)), src, scepter_go, -1)]);
     }
-    if name(g, c) == "Dramatic Reversal" {
+    if name(g, c) == "Dramatic Reversal" || !cast_allowed(g, p, c, "exile") {
         return Ok(vec![]);
     }
     let (u, target) = match scepter_target(g, p, c) {
@@ -1316,13 +1316,19 @@ fn scepter_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !ability_window(g, p, Some(src), &format!("cast a copy of {n}"), None, None)? {
         return Ok(true);
     }
-    // the copy is cast as the ability resolves; wherever it goes afterwards, it ceases to exist
+    // the copy is cast from exile as the ability resolves: what stops that cast stops it (Rule of Law, Drannith
+    // Magistrate)
+    if !cast_allowed(g, p, c, "exile") {
+        crate::glog!(g, "    the copy of {} can't be cast", n);
+        return Ok(true);
+    }
+    // wherever the copy goes afterwards (countered into a library or a hand too), it ceases to exist
     let count = |g: &Game| {
         let pl = g.player(p);
         let n = |z: &[CardId]| z.iter().filter(|&&x| x == c).count();
-        (n(&pl.gy), n(&pl.exile))
+        [n(&pl.gy), n(&pl.exile), n(&pl.hand), n(&pl.library)]
     };
-    let (in_gy, in_exile) = count(g);
+    let before = count(g);
     if crate::human::is_human(g, p) {
         person_copy(g, p, c)?;
     } else {
@@ -1330,16 +1336,18 @@ fn scepter_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         let ctx = Ctx { target: (arg >= 0).then_some(PermId(arg as u32)), ..Ctx::default() };
         cast_card(g, p, c, "lib", ctx)?;
     }
-    let (now_gy, now_exile) = count(g);
+    let now = count(g);
     let pl = g.player_mut(p);
-    for _ in in_gy..now_gy {
-        if let Some(i) = pl.gy.iter().rposition(|&x| x == c) {
-            pl.gy.remove(i);
+    for (i, zone) in [(0, &mut pl.gy), (2, &mut pl.hand), (3, &mut pl.library)] {
+        for _ in before[i]..now[i] {
+            if let Some(at) = zone.iter().rposition(|&x| x == c) {
+                zone.remove(at);
+            }
         }
     }
-    for _ in in_exile..now_exile {
-        if let Some(i) = pl.exile.iter().rposition(|&x| x == c) {
-            pl.exile.remove(i);
+    for _ in before[1]..now[1] {
+        if let Some(at) = pl.exile.iter().rposition(|&x| x == c) {
+            pl.exile.remove(at);
         }
     }
     Ok(true)
@@ -1383,8 +1391,12 @@ fn scepter_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 }
 
 // ------------------------------------------------------------------ the life-gain / life-loss loop
-/// Past this many steps in one turn (a drain or the life gained from one) the rest of the loop is taken at once, as a
-/// shortcut (CR 732.2a): each drain kills the opponent it names, and the loop stops when no opponent can die
+// One mechanism for every drain (`DRAINERS`, hand-written or compiled) and every feeder (`FEEDERS`): each effect
+// finishes for all its players with `Game::resolving` held, so what it triggers waits in the queue and the loop runs as a
+// list of effects, never as calls nested in one another. The record of a loop is its controller's (`LoopRecord`).
+
+/// Past this many steps of one player's loop in one turn (a drain, or the life gained from one) the rest of it is taken at
+/// once, as a shortcut (CR 732.2a): a drain takes the rest of the life of the opponents it reaches and who can die
 const LOOP_STEPS: u32 = 40;
 /// "Whenever you gain life, ... opponent(s) lose ... life"
 pub const DRAINERS: [&str; 6] = [
@@ -1396,7 +1408,16 @@ pub const DRAINERS: [&str; 6] = [
     "South Wind Avatar",
 ];
 /// "Whenever an opponent loses life, you gain that much life"
-const FEEDERS: [&str; 2] = ["Exquisite Blood", "Bloodthirsty Conqueror"];
+pub const FEEDERS: [&str; 2] = ["Exquisite Blood", "Bloodthirsty Conqueror"];
+
+/// This turn's drain loops: (the turn, the loop steps of all players in it, and by seat that player's loop steps and the
+/// opponent a person named for their loop)
+pub type LoopRecord = (Option<TurnStamp>, u32, Vec<(u32, Option<PlayerId>)>);
+
+/// permanent m is one of the loop's drains
+pub fn is_drainer(g: &Game, m: PermId) -> bool {
+    g.perm(m).cd.is_some_and(|c| DRAINERS.contains(&&*g.db.get(c).name))
+}
 
 /// p has both halves of the loop on the battlefield
 fn loop_closed(g: &Game, p: PlayerId) -> bool {
@@ -1418,32 +1439,77 @@ pub fn can_die(g: &Game, q: PlayerId) -> bool {
         && !crate::impls::tymna_cards::unlife(g, q)
 }
 
-/// (this turn's loop steps, the opponent a person named for the loop)
-fn loop_steps(g: &Game) -> (u32, Option<PlayerId>) {
-    match g.drain_loop {
-        (Some(s), k, q) if s == g.turn_stamp() => (k, q),
-        _ => (0, None),
+/// (p's loop steps this turn, the opponent a person named for p's loop)
+fn loop_steps(g: &Game, p: PlayerId) -> (u32, Option<PlayerId>) {
+    if g.drain_loop.0 != Some(g.turn_stamp()) {
+        return (0, None);
     }
+    g.drain_loop.2.get(p.0 as usize).copied().unwrap_or((0, None))
 }
 
-/// one more step of p's loop. False: it has gone on past the shortcut and no opponent of p's can die, so it has no
-/// result and stops here
-fn loop_step(g: &mut Game, p: PlayerId) -> bool {
-    let (k, q) = loop_steps(g);
-    if k >= LOOP_STEPS && !g.opps(p).any(|o| can_die(g, o)) {
-        return false;
+/// p's record for this turn
+fn loop_record(g: &mut Game, p: PlayerId) -> &mut (u32, Option<PlayerId>) {
+    let st = g.turn_stamp();
+    if g.drain_loop.0 != Some(st) {
+        g.drain_loop = (Some(st), 0, vec![]);
     }
-    g.drain_loop = (Some(g.turn_stamp()), k + 1, q);
-    true
+    let n = g.players.len();
+    g.drain_loop.2.resize(n, (0, None));
+    &mut g.drain_loop.2[p.0 as usize]
 }
 
-/// one life change of the loop: what it triggers waits in the queue, so the loop runs as a list, not as calls nested
-/// in one another, and a player it killed leaves before the next step
-fn loop_life(g: &mut Game, f: impl FnOnce(&mut Game) -> Res) -> Res {
+fn loop_step(g: &mut Game, p: PlayerId) {
+    loop_record(g, p).0 += 1;
+    g.drain_loop.1 = g.drain_loop.1.saturating_add(1);
+}
+
+/// p's loop is closed and has gone on past the shortcut
+fn loop_long(g: &Game, p: PlayerId) -> bool {
+    loop_closed(g, p) && loop_steps(g, p).0 >= LOOP_STEPS
+}
+
+/// the opponents a drain of p's can take out of the game: they can die, and a drain that targets can target them
+fn drain_reach(g: &Game, p: PlayerId, targeted: bool) -> Vec<PlayerId> {
+    g.opps(p).filter(|&q| can_die(g, q) && (!targeted || choice::player_legal(g, p, q, &|_, _| true))).collect()
+}
+
+/// p's loop has gone on past the shortcut and this drain reaches nobody who can die. Such a loop of mandatory triggers
+/// would be a draw by the rules (CR 104.4b): the engine ends the loop instead, so the drain does nothing
+fn loop_spent(g: &Game, p: PlayerId, targeted: bool) -> bool {
+    loop_long(g, p) && drain_reach(g, p, targeted).is_empty()
+}
+
+/// one effect of the loop: all of it happens, then the state-based actions, and only then what it triggered (CR 603.3)
+fn held(g: &mut Game, f: impl FnOnce(&mut Game) -> Res) -> Res {
     g.resolving += 1;
     let r = f(g).and_then(|()| crate::engine::life::check_state(g));
     g.resolving -= 1;
     r
+}
+
+/// the effect of one drain of p's: each of `hit` loses n life; past the shortcut, those who can die lose all they have.
+/// Whether the loop is closed is read here, after the table had its window
+fn drain(g: &mut Game, p: PlayerId, hit: &[PlayerId], n: i32) -> Res {
+    let long = loop_long(g, p);
+    if loop_closed(g, p) {
+        loop_step(g, p);
+    }
+    held(g, |g| {
+        for &q in hit {
+            let k = if long && can_die(g, q) { n.max(g.player(q).life) } else { n };
+            lose_life(g, q, k, Some(p), "drain", None)?;
+        }
+        Ok(())
+    })
+}
+
+/// "each opponent loses N life" on a life gain (Marauding Blight-Priest, Starscape Cleric, South Wind Avatar)
+pub fn drain_each(g: &mut Game, p: PlayerId, n: i32) -> Res {
+    if loop_spent(g, p, false) {
+        return Ok(());
+    }
+    let opps: Vec<PlayerId> = g.opps(p).collect();
+    drain(g, p, &opps, n)
 }
 
 /// Sanguine Bond: your life gain drains an opponent
@@ -1456,17 +1522,21 @@ fn bond(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
 }
 
 /// "target opponent loses N life" (Sanguine Bond, Vito, Enduring Tenacity): the target is chosen as the trigger goes on the
-/// stack (CR 601.2c; a person is asked when there is more than one opponent, and in a loop only once for each) and must
-/// still be a legal target as it resolves (CR 608.2b: an opponent who left the game, or who gained hexproof, means
-/// nothing happens)
+/// stack (CR 601.2c; a person is asked when there is more than one opponent, and in a loop only once for each, and again
+/// when the one they named can't die or can't be targeted any more) and must still be a legal target as it resolves (CR
+/// 608.2b: an opponent who left the game, or who gained hexproof, means nothing happens). Past the shortcut only an
+/// opponent the loop can take out is offered
 pub fn bond_drain(g: &mut Game, p: PlayerId, src: PermId, n: i32, card: &str, name: &str) -> Res {
+    if loop_spent(g, p, true) {
+        return Ok(());
+    }
     let closed = loop_closed(g, p);
-    let (steps, named) = loop_steps(g);
-    let shortcut = closed && steps >= LOOP_STEPS;
-    let named = named.filter(|&q| closed && g.player(q).alive && choice::player_legal(g, p, q, &|_, _| true));
+    let long = loop_long(g, p);
+    let named = loop_steps(g, p).1.filter(|&q| closed && can_die(g, q) && choice::player_legal(g, p, q, &|_, _| true));
     let label = format!("{card}: which opponent loses {n} life?");
     let cands = |g: &Game| match named {
         Some(q) => vec![Tgt::Player(q)],
+        None if long => drain_reach(g, p, true).into_iter().map(Tgt::Player).collect(),
         None => choice::players_where(g, p, &|_, q| q != p),
     };
     let legal = |g: &Game, t: Tgt| matches!(t, Tgt::Player(q) if q != p && choice::player_legal(g, p, q, &|_, _| true));
@@ -1474,27 +1544,23 @@ pub fn bond_drain(g: &mut Game, p: PlayerId, src: PermId, n: i32, card: &str, na
     let ai = |g: &Game| bond_pick(g, p, n).map(TrigChoice::of_player);
     let Some(ch) = target_window(g, p, Some(src), name, Some(5.0), &Spec::single(&slot), &ai)? else { return Ok(()) };
     let Some(q) = ch.player(0) else { return Ok(()) };
-    if !closed {
-        return lose_life(g, q, n, Some(p), "drain", None);
-    }
-    if !loop_step(g, p) {
+    if loop_spent(g, p, true) {
         return Ok(());
     }
-    if crate::human::is_human(g, p) {
-        g.drain_loop.2 = Some(q);
+    if loop_closed(g, p) && crate::human::is_human(g, p) {
+        loop_record(g, p).1 = Some(q);
     }
-    let n = if shortcut && can_die(g, q) { n.max(g.player(q).life) } else { n };
-    loop_life(g, |g| lose_life(g, q, n, Some(p), "drain", None))
+    drain(g, p, &[q], n)
 }
 
 /// the AI's opponent who loses the life: one it kills, else the most threatening, of the opponents it may target (in a
-/// loop that has run long, of those that can die). Pure.
+/// loop, of those who can die, when there is one). Pure.
 pub fn bond_pick(g: &Game, p: PlayerId, n: i32) -> Option<PlayerId> {
     let mut os: Vec<PlayerId> = choice::players_where(g, p, &|_, q| q != p)
         .into_iter()
         .filter_map(|t| if let Tgt::Player(q) = t { Some(q) } else { None })
         .collect();
-    if loop_steps(g).0 >= LOOP_STEPS && os.iter().any(|&q| can_die(g, q)) {
+    if loop_closed(g, p) && os.iter().any(|&q| can_die(g, q)) {
         os.retain(|&q| can_die(g, q));
     }
     let dead: Vec<PlayerId> =
@@ -1510,10 +1576,8 @@ pub fn feed(g: &mut Game, o: PlayerId, n: i32) -> Res {
     if !loop_closed(g, o) {
         return gain(g, o, n); // nothing turns the gain back into a loss
     }
-    if !loop_step(g, o) {
-        return Ok(());
-    }
-    loop_life(g, |g| gain(g, o, n))
+    loop_step(g, o);
+    held(g, |g| gain(g, o, n))
 }
 
 /// Exquisite Blood: opponents' life loss gains you life

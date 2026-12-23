@@ -61,7 +61,7 @@ use crate::engine::zones::{Enter, Tokens, agent_for, agent_take, die, enter, mak
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::impls::combos::{Combo, QUIET, Ready};
+use crate::impls::combos::{Combo, QUIET, Ready, Supply, mana_sink};
 use crate::impls::partials::at_once;
 use crate::impls::t5::is_artifact;
 use crate::state::{Ctx, DataKey, Game, Perm, PermData, Step, Val};
@@ -909,7 +909,10 @@ fn gadgeteer_basalt(g: &Game, p: PlayerId) -> Ready {
         need += g.db.get(c).generic;
         casts.push(c);
     }
-    if !crate::impls::combos::mana_sink(g, p) || !can_pay(g, p, need, if casts.is_empty() { "" } else { "U" }, false) {
+    let pips = if casts.is_empty() { "" } else { "U" };
+    let line: Vec<(CardId, &'static str)> = casts.iter().map(|&c| (c, "hand")).collect();
+    let supply = Supply { start: need, pips, ..Supply::default() };
+    if !mana_sink(g, p, &supply, &line) || !can_pay(g, p, need, pips, false) {
         return NOT_READY();
     }
     (true, [Some(b), gad].into_iter().flatten().collect(), casts)
@@ -934,7 +937,15 @@ fn horror_loop(g: &Game, p: PlayerId) -> Ready {
     let urza = on_bf(g, p, URZA);
     let sol = on_bf(g, p, "Sol Ring");
     let looping = !free_hand.is_empty() && ((urza.is_some() && (free_bf || free_hand.len() >= 2)) || sol.is_some());
-    if !looping || !crate::impls::combos::mana_sink(g, p) {
+    // with Urza the artifacts tap for {U} each time round; else Sol Ring's loop is colourless
+    let cost = casts.first().map(|&h| g.db.get(h));
+    let line: Vec<(CardId, &'static str)> = casts.iter().map(|&c| (c, "hand")).collect();
+    let supply = Supply {
+        start: cost.map_or(0, |d| d.generic),
+        pips: if cost.is_some() { "UU" } else { "" },
+        unlimited: Colors::from_letters(if urza.is_some() { "U" } else { "" }),
+    };
+    if !looping || !mana_sink(g, p, &supply, &line) {
         return NOT_READY();
     }
     let keys: Vec<PermId> = [horror, urza.or(sol)].into_iter().flatten().collect();

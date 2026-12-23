@@ -92,7 +92,6 @@ const SOCIALITE: &str = "Vampire Socialite";
 const ESTATE: &str = "Voldaren Estate";
 const BOND: &str = "Sanguine Bond";
 const BLOOD: &str = "Exquisite Blood";
-const PRIEST: &str = "Marauding Blight-Priest";
 
 // ------------------------------------------------------------------ helpers
 fn owner(g: &Game, m: PermId) -> PlayerId {
@@ -920,8 +919,8 @@ fn estate_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 }
 
 // ------------------------------------------------------------------ combos
-const GAIN_DRAINS: [&str; 4] = [BOND, VITO, TENACITY, PRIEST];
-const LOSS_GAINS: [&str; 2] = [BLOOD, CONQUEROR];
+const GAIN_DRAINS: [&str; 6] = crate::impls::t4::DRAINERS;
+const LOSS_GAINS: [&str; 2] = crate::impls::t4::FEEDERS;
 
 /// a life-gain drain and a life-loss gain: any life change loops (the plain Sanguine Bond + Exquisite Blood pair is
 /// combos.rs's own entry). Both out, or one out and the other in hand to cast, and something that starts the loop.
