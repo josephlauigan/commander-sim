@@ -529,6 +529,11 @@ pub struct Perm {
     /// until end of turn: power/toughness change and granted keywords (Python's `g.eot_pt`, `g.eot_kw`)
     pub eot_pt: (i32, i32),
     pub eot_kw: Vec<Sym>,
+    /// until end of turn: power and toughness switched (CR 613.4d, applied after everything else; two switches cancel),
+    /// base power and toughness set, and the only creature type it has (Secret Identity)
+    pub eot_switch: bool,
+    pub eot_base: Option<(i32, i32)>,
+    pub eot_type: Option<Sym>,
     /// the exceptions this permanent was copied with (added types, only one creature type, new colour, not legendary)
     pub exc: CopyExc,
 }
@@ -2000,6 +2005,9 @@ impl Game {
             on_bf: false,
             eot_pt: (0, 0),
             eot_kw: vec![],
+            eot_switch: false,
+            eot_base: None,
+            eot_type: None,
             exc: CopyExc::default(),
         };
         if let Some(c) = cd {

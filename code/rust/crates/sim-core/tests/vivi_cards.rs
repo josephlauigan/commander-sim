@@ -369,3 +369,139 @@ fn a_person_picks_which_half_of_virtue_of_courage_to_cast() {
     assert_eq!(why, None);
     assert!(g.player(P).perms.iter().any(|&m| g.perm(m).cd == Some(c)), "on the battlefield");
 }
+
+// ================================================================== item 3: switching power and toughness
+fn library(g: &mut Game, p: PlayerId, names: &[&str]) {
+    let cards = names.iter().map(|n| card(g, n)).collect();
+    g.player_mut(p).library = cards;
+}
+
+use sim_core::engine::values::{epow, etgh};
+
+/// a creature of p's with printed power `pow` and toughness `tgh`
+fn creature(g: &mut Game, p: PlayerId, pow: i32, tgh: i32) -> PermId {
+    let m = perm(g, p, "Llanowar Elves");
+    g.perm_mut(m).pow = pow;
+    g.perm_mut(m).tgh = tgh;
+    m
+}
+
+fn pt(g: &Game, m: PermId) -> (i32, i32) {
+    (epow(g, m), etgh(g, m))
+}
+
+/// a person at P casts `name` with `pool` floating
+fn person_casts(g: &mut Game, name: &str, pool: &[(char, u32)]) -> CardId {
+    for &(c, n) in pool {
+        g.player_mut(P).pool.add(c, n);
+    }
+    let c = hand(g, P, &[name])[0];
+    let idx = g.player(P).hand.iter().position(|&x| x == c).unwrap();
+    let act = serde_json::json!({"do":"cast","zone":"hand","card":idx});
+    assert_eq!(human::apply(g, P, &act).unwrap(), None);
+    c
+}
+
+#[test]
+fn switching_applies_after_counters_and_pumps_cancels_and_ends_with_the_turn() {
+    let mut g = game();
+    let m = creature(&mut g, P, 1, 3);
+    g.perm_mut(m).plus = 1;
+    sim_core::impls::vivi_cards::switch_pt(&mut g, m);
+    assert_eq!(pt(&g, m), (4, 2), "2/4 switched");
+    g.perm_mut(m).eot_pt.0 += 2; // +2/+0 after the switch still changes power before it (layer 7c, then 7d)
+    assert_eq!(pt(&g, m), (4, 4));
+    sim_core::impls::vivi_cards::switch_pt(&mut g, m);
+    assert_eq!(pt(&g, m), (4, 4), "two switches cancel: 4/4");
+    sim_core::impls::vivi_cards::switch_pt(&mut g, m);
+    g.perm_mut(m).eot_pt.0 += 1;
+    assert_eq!(pt(&g, m), (4, 5));
+    turn::step_start(&mut g, Q).unwrap();
+    assert_eq!(pt(&g, m), (2, 4), "until end of turn");
+}
+
+#[test]
+fn twisted_image_kills_a_creature_with_no_power_for_the_ai_and_draws() {
+    let mut g = game();
+    let wall = creature(&mut g, Q, 0, 4);
+    lands(&mut g, P, "Island", 1, false);
+    let c = hand(&mut g, P, &["Twisted Image"])[0];
+    let n = hand_len(&g, P);
+    assert!(ai_act(&mut g, "Twisted Image"));
+    life::check_state(&mut g).unwrap();
+    assert!(!g.perm(wall).on_bf, "4/0 dies");
+    assert!(g.player(P).gy.contains(&c));
+    assert_eq!(hand_len(&g, P), n, "cast one, drew one");
+}
+
+#[test]
+fn a_person_targets_twisted_image_and_draws() {
+    let mut g = game();
+    let a = creature(&mut g, P, 1, 3);
+    let b = creature(&mut g, Q, 2, 5);
+    let h = choosing(&mut g, P, &["2/5"]);
+    let n = hand_len(&g, P);
+    person_casts(&mut g, "Twisted Image", &[('U', 1)]);
+    assert!(asked(&h, "Llanowar Elves"));
+    let switched = [a, b].into_iter().filter(|&m| g.perm(m).eot_switch).count();
+    assert_eq!(switched, 1);
+    assert_eq!(hand_len(&g, P), n + 1);
+}
+
+#[test]
+fn invert_switches_two_creatures_for_the_ai() {
+    let mut g = game();
+    let a = creature(&mut g, Q, 0, 3);
+    let b = creature(&mut g, R, 0, 2);
+    lands(&mut g, P, "Island", 1, false);
+    hand(&mut g, P, &["Invert // Invent"]);
+    assert!(ai_act(&mut g, "Invert"));
+    life::check_state(&mut g).unwrap();
+    assert!(!g.perm(a).on_bf && !g.perm(b).on_bf);
+}
+
+#[test]
+fn a_person_picks_inverts_targets() {
+    let mut g = game();
+    let a = creature(&mut g, P, 1, 3);
+    let b = creature(&mut g, Q, 2, 5);
+    let h = person_with(&mut g, P, |r| {
+        let find = |w: &str| r.choices.iter().position(|c| c.contains(w));
+        Answer::Pick(find("Invert (").or_else(|| find("Llanowar")).unwrap_or(0))
+    });
+    person_casts(&mut g, "Invert // Invent", &[('U', 1)]);
+    assert!(asked(&h, "up to two"));
+    assert!(g.perm(a).eot_switch && g.perm(b).eot_switch, "both targets");
+}
+
+#[test]
+fn invent_finds_an_instant_and_a_sorcery_for_the_ai() {
+    let mut g = game();
+    library(&mut g, P, &["Lightning Bolt", "Ponder", "Llanowar Elves", "Forest"]);
+    lands(&mut g, P, "Island", 5, false);
+    lands(&mut g, P, "Mountain", 1, false);
+    let c = hand(&mut g, P, &["Invert // Invent"])[0];
+    assert!(ai_act(&mut g, "Invent"));
+    let names: Vec<&str> = g.player(P).hand.iter().map(|&c| &*g.db.get(c).name).collect();
+    assert!(names.contains(&"Lightning Bolt") && names.contains(&"Ponder"), "{names:?}");
+    assert!(g.player(P).gy.contains(&c));
+    assert_eq!(g.db.get(c).cmc, 7, "a split card's mana value outside the stack is both halves'");
+}
+
+#[test]
+fn a_person_chooses_what_invent_finds_and_may_take_nothing() {
+    let mut g = game();
+    library(&mut g, P, &["Lightning Bolt", "Gut Shot", "Ponder", "Forest"]);
+    person_with(&mut g, P, |r| {
+        let find = |w: &str| r.choices.iter().position(|c| c.contains(w));
+        if r.prompt.contains("which sorcery") {
+            return Answer::Pick(r.choices.len() - 1); // find nothing
+        }
+        Answer::Pick(find("Invent (").or_else(|| find("Gut Shot")).unwrap_or(0))
+    });
+    let n = hand_len(&g, P);
+    person_casts(&mut g, "Invert // Invent", &[('U', 1), ('R', 1), ('C', 4)]);
+    let names: Vec<&str> = g.player(P).hand.iter().map(|&c| &*g.db.get(c).name).collect();
+    assert!(names.contains(&"Gut Shot") && !names.contains(&"Ponder"), "{names:?}");
+    assert_eq!(hand_len(&g, P), n + 1);
+}

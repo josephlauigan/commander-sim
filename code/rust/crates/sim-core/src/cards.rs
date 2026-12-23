@@ -347,8 +347,12 @@ impl CardDef {
         }
         // The legacy hand-tagged record includes the kicker in the mana cost. Keep the printed cost here;
         // casting code pays the optional {2}{B} separately when the target needs it.
-        let (generic, pips, cmc) =
-            if r.name == "Bloodchief's Thirst" { (0, "B", 1) } else { (r.generic, r.pips.as_str(), d.cmc) };
+        let (generic, pips, cmc) = match r.name.as_str() {
+            "Bloodchief's Thirst" => (0, "B", 1),
+            // a split card's mana value is both halves' anywhere but the stack (CR 202.3d): {U/R} and {4}{U}{R}
+            "Invert // Invent" => (r.generic, r.pips.as_str(), 7),
+            _ => (r.generic, r.pips.as_str(), d.cmc),
+        };
         let start_loyalty = match &r.start_loyalty {
             None => None,
             Some(s) => Some(s.parse::<i32>().map_err(|_| at(format!("starting loyalty {s:?}")))?),

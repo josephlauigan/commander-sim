@@ -1280,7 +1280,8 @@ pub fn wipe_options(g: &Game, p: PlayerId, s: &Situation, eot: bool) -> Vec<Opt>
 /// form of Cyclonic Rift and Vandalblast ({6}{U}, {4}{R}: `decks::wipe_cost`) is not open to it. A way that pays the mana cost
 /// (Emet-Selch, Vohar, Bösium Strip) and Yawgmoth's Will may overload
 fn overload_barred(g: &Game, p: PlayerId, c: CardId, kind: &str) -> bool {
-    matches!(kind, "rift" | "vandal") && matches!(crate::engine::gycast::gyp(g, p, c), Some(crate::engine::gycast::Gyp::Mark))
+    matches!(kind, "rift" | "vandal")
+        && matches!(crate::engine::gycast::gyp(g, p, c), Some(crate::engine::gycast::Gyp::Mark))
 }
 
 /// the executor of a wipe option
@@ -1641,7 +1642,7 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
             continue;
         }
         let d = g.db.get(c);
-        if d.land {
+        if d.land || crate::impls::vivi_cards::ai_own_options(g, c) {
             continue;
         }
         let zone = if g.player(p).hand.contains(&c) { "hand" } else { "cmd" };

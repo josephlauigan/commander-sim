@@ -1318,6 +1318,7 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
     for m in &mut g.perms {
         m.eot_pt = (0, 0);
         m.eot_kw.clear();
+        (m.eot_switch, m.eot_base, m.eot_type) = (false, None, None);
         // Rivaz refreshes each turn, including consecutive extra turns with the same round/active stamp.
         if matches!(m.data.get(DataKey::T45Dragon), Some(Val::Stamp(_))) {
             m.data.remove(DataKey::T45Dragon);

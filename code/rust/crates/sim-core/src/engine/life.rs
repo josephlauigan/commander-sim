@@ -368,7 +368,7 @@ fn sba_toughness(g: &mut Game) -> Res {
                 x.on_bf
                     && !x.phased
                     && !x.army
-                    && x.tgh + x.plus + x.eot_pt.1 < 6
+                    && (x.tgh + x.plus + x.eot_pt.1 < 6 || x.eot_switch || x.eot_base.is_some())
                     && g.is_creature(m)
                     && crate::engine::values::etgh(g, m) <= 0
             })

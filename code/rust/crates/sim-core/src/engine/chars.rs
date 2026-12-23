@@ -152,6 +152,9 @@ pub const NONCREATURE_TYPES: [&str; 9] =
 /// m's subtypes (lower case): printed for Scryfall-built cards, set on tokens by their maker (Python's `subtypes`)
 pub fn subtypes(g: &Game, m: PermId) -> Vec<Sym> {
     let x = g.perm(m);
+    if let Some(s) = x.eot_type {
+        return vec![s]; // "becomes a Hero" until end of turn
+    }
     if let Some(s) = x.exc.only_subtype {
         return vec![s]; // a copy that has only this creature type (Preston's Illusions)
     }
@@ -343,10 +346,22 @@ pub const POWER_CAP: i32 = 1 << 20;
 
 /// m's power now (Python's `epow`)
 pub fn power(g: &Game, m: PermId) -> i32 {
+    // layer 7d: a switched creature's power is what its toughness would be
+    let v = if g.perm(m).eot_switch { unswitched_toughness(g, m) } else { unswitched_power(g, m) };
+    v.clamp(0, POWER_CAP)
+}
+
+/// m's toughness now (Python's `etgh`)
+pub fn toughness(g: &Game, m: PermId) -> i32 {
+    let v = if g.perm(m).eot_switch { unswitched_power(g, m) } else { unswitched_toughness(g, m) };
+    v.clamp(-POWER_CAP, POWER_CAP)
+}
+
+fn unswitched_power(g: &Game, m: PermId) -> i32 {
     let x = g.perm(m);
     let p = x.owner;
     let mut v = x.pow + x.plus + static_bonus(g, m);
-    if card_tag(g, m, Tag::Adeline) && equipped_base(g, m).is_none() {
+    if card_tag(g, m, Tag::Adeline) && x.eot_base.is_none() && equipped_base(g, m).is_none() {
         // 7a (Adeline's power) is overridden by a 7b base from an Equipment (Wrecking Ball Arm)
         let n = g.player(p).perms.iter().filter(|&&o| is_creature(g, o) && !g.perm(o).phased).count() as i32;
         v = n + x.plus + static_bonus(g, m);
@@ -368,11 +383,10 @@ pub fn power(g: &Game, m: PermId) -> i32 {
     if cre {
         v = v.saturating_add(pl.pumpadd);
     }
-    v.clamp(0, POWER_CAP)
+    v
 }
 
-/// m's toughness now (Python's `etgh`)
-pub fn toughness(g: &Game, m: PermId) -> i32 {
+fn unswitched_toughness(g: &Game, m: PermId) -> i32 {
     let x = g.perm(m);
     let mut v = x.tgh + x.plus + static_bonus(g, m);
     v = v.saturating_add(pt_changes(g, m).1);
@@ -383,7 +397,7 @@ pub fn toughness(g: &Game, m: PermId) -> i32 {
     if norn_vs(g, x.owner) {
         v -= 2;
     }
-    v.clamp(-POWER_CAP, POWER_CAP)
+    v
 }
 
 /// anthems and equipment that change a creature's size (the tagged ones: card code's and auto-tagged)
@@ -451,6 +465,10 @@ pub fn pt_changes(g: &Game, m: PermId) -> (i32, i32) {
         dp += a;
         dt += b;
     }
+    if let Some((bp, bt)) = x.eot_base {
+        dp += bp - x.pow; // "base power and toughness N/M until end of turn"
+        dt += bt - x.tgh;
+    }
     if !dsl::active(g) {
         return (dp, dt);
     }
@@ -497,7 +515,7 @@ pub fn pt_changes(g: &Game, m: PermId) -> (i32, i32) {
             }
         }
     }
-    if let Some((bp, bt)) = equipped_base(g, m) {
+    if let Some((bp, bt)) = equipped_base(g, m).filter(|_| x.eot_base.is_none()) {
         dp += bp - x.pow; // Wrecking Ball Arm, Hulkbuster Armor: base power and toughness
         dt += bt - x.tgh;
     }

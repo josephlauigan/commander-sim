@@ -6,16 +6,17 @@
 //! - **Niv-Mizzet, Visionary**: noncombat damage your sources deal to opponents draws that many cards.
 //! - **Thor, Guardian of Midgard** and **Virtue of Courage**: the same trigger may exile that many cards from your
 //!   library, playable this turn. **Embereth Blaze**: Virtue's adventure, 2 damage to any target.
+//! - **Twisted Image**, **Invert // Invent**: switch power and toughness (`Perm::eot_switch`); Invent's search.
 
 use super::common::aura;
 use super::noncombat_damage;
 use crate::cards::{CardDb, Colors};
-use crate::engine::cast::{castable, on_cast};
+use crate::engine::cast::{cast_card, castable, on_cast};
 use crate::engine::life::{check_state, lose_life};
 use crate::engine::mana::{can_pay_spell, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::{counter_window, may_window, trigger_window};
-use crate::engine::values::{etgh, pval};
+use crate::engine::values::{epow, etgh, pval};
 use crate::engine::zones::{draw, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Damage, DamageWatch, Opt, Registry, Src};
@@ -23,7 +24,8 @@ use crate::human::abilities::Why;
 use crate::human::{Target, choices, is_human, legal, mana};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::bulk_white::{soulbond_pair, soulbond_partner};
-use crate::state::Game;
+use crate::state::{Ctx, Game};
+use crate::sym::Sym;
 
 pub const VIVI: &str = "Vivi Ornitier";
 
@@ -66,7 +68,7 @@ fn lookout_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         g.player(o).perms.iter().copied().filter(|&x| (m == src || x == m) && unpaired(g, x)).collect();
     // the AI pairs with Vivi, else a creature that attacks well; otherwise it keeps the Lookout free for Vivi
     let pick = cands.iter().copied().find(|&x| is_vivi(g, x)).or_else(|| {
-        let big: Vec<PermId> = cands.iter().copied().filter(|&x| crate::engine::values::epow(g, x) >= 2).collect();
+        let big: Vec<PermId> = cands.iter().copied().filter(|&x| epow(g, x) >= 2).collect();
         max_by(&big, |x| pval(g, x))
     });
     if cands.is_empty() || (pick.is_none() && !is_human(g, o)) {
@@ -322,16 +324,235 @@ fn person_blaze(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     Ok(None)
 }
 
+// ================================================================== switching power and toughness
+/// switch m's power and toughness until end of turn (CR 613.4d)
+pub fn switch_pt(g: &mut Game, m: PermId) {
+    let x = g.perm_mut(m);
+    x.eot_switch = !x.eot_switch;
+    let name = x.name;
+    crate::glog!(g, "    {name}: power and toughness switched ({}/{})", epow(g, m), etgh(g, m));
+}
+
+/// the creatures p's spell of these colours may target
+fn creature_targets(g: &Game, p: PlayerId, colours: Colors) -> Vec<PermId> {
+    choices::damage_targets(g, p, colours)
+        .into_iter()
+        .filter_map(|t| match t {
+            Target::Perm(m) if g.is_creature(m) => Some(m),
+            _ => None,
+        })
+        .collect()
+}
+
+fn blue() -> Colors {
+    Colors::from_letters("U")
+}
+
+/// opposing creatures that a switch kills (no power), the most valuable first
+fn switch_kills(g: &Game, p: PlayerId, colours: Colors) -> Vec<PermId> {
+    let mut v: Vec<PermId> = creature_targets(g, p, colours)
+        .into_iter()
+        .filter(|&m| owner(g, m) != p && epow(g, m) <= 0 && pval(g, m) >= 1.0)
+        .collect();
+    v.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
+    v
+}
+
+/// the AI's Twisted Image: a creature it kills, else one a switch does not change (the card is cast for the draw)
+fn twisted_pick(g: &Game, p: PlayerId) -> Option<(PermId, f64)> {
+    if let Some(&m) = switch_kills(g, p, blue()).first() {
+        return Some((m, 2.0 + pval(g, m) / 2.0));
+    }
+    let same: Vec<PermId> = creature_targets(g, p, blue()).into_iter().filter(|&m| epow(g, m) == etgh(g, m)).collect();
+    let m = same.iter().copied().find(|&m| owner(g, m) == p).or_else(|| same.first().copied())?;
+    Some((m, 1.5))
+}
+
+/// "Switch target creature's power and toughness until end of turn. Draw a card."
+fn twisted_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let Some(t) = ctx.target.filter(|t| creature_targets(g, p, blue()).contains(t)) else {
+        crate::glog!(g, "    Twisted Image fizzles (no legal target)");
+        return Ok("");
+    };
+    switch_pt(g, t);
+    draw(g, p, 1, false)?;
+    Ok("")
+}
+
+fn twisted_options(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
+    let Some((_, utility)) = twisted_pick(g, p) else { return Ok(vec![]) };
+    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, 0, "U", false) {
+        return Ok(vec![]);
+    }
+    let act = Some(Action::Plan { f: twisted_go, arg: c.0 as i64 });
+    Ok(vec![Opt { utility, label: "Twisted Image".into(), act }])
+}
+
+fn twisted_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+    let c = CardId(arg as u16);
+    let Some((t, _)) = twisted_pick(g, p) else { return Ok(false) };
+    if !g.player(p).hand.contains(&c) || !pay_spell(g, p, c, 0, "U", false)? {
+        return Ok(false);
+    }
+    cast_card(g, p, c, "hand", Ctx { target: Some(t), ..Ctx::default() })
+}
+
+// ------------------------------------------------------------------ Invert // Invent
+pub const INVERT: &str = "Invert // Invent";
+const INVENT_COST: (u32, &str) = (4, "UR");
+
+fn blue_red() -> Colors {
+    Colors::from_letters("UR")
+}
+
+/// `ctx.mode` "invent": the Invent half; otherwise Invert on the creatures in `ctx.perms`
+fn split_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    if ctx.mode == Some("invent") {
+        invent(g, p)?;
+        return Ok("");
+    }
+    let legal = creature_targets(g, p, blue_red());
+    for &m in ctx.perms.iter().take(2) {
+        if legal.contains(&m) {
+            switch_pt(g, m);
+        }
+    }
+    Ok("")
+}
+
+/// "Search your library for an instant card and/or a sorcery card, reveal them, put them into your hand, then shuffle."
+fn invent(g: &mut Game, p: PlayerId) -> Res {
+    for (kind, sorcery) in [("instant", false), ("sorcery", true)] {
+        let mut pool: Vec<CardId> = vec![];
+        for c in crate::engine::zones::searchable(g, p) {
+            let d = g.db.get(c);
+            if (if sorcery { d.sorcery } else { d.instant }) && !pool.iter().any(|&x| cname(g, x) == cname(g, c)) {
+                pool.push(c);
+            }
+        }
+        if pool.is_empty() {
+            continue;
+        }
+        let pick = if is_human(g, p) {
+            pool.sort_by(|&a, &b| cname(g, a).cmp(cname(g, b)));
+            let labels: Vec<String> = pool.iter().map(|&c| cname(g, c).to_string()).collect();
+            let prompt = format!("Invent: which {kind} card?");
+            choices::choose(g, p, "search", &prompt, &labels, Some("find nothing"), None)?.map(|k| pool[k])
+        } else {
+            max_by(&pool, |c| crate::ai::values::card_worth(g, p, c))
+        };
+        let Some(c) = pick else { continue };
+        let pl = g.player_mut(p);
+        let Some(at) = pl.library.iter().position(|&x| x == c) else { continue };
+        pl.library.remove(at);
+        pl.hand.push(c);
+        pl.seen.insert(c);
+        pl.stat("tutored", 1);
+        crate::glog!(g, "    Invent finds {}", cname(g, c));
+    }
+    choices::shuffle_library(g, p);
+    Ok(())
+}
+
+fn split_options(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
+    let mut out = vec![];
+    if !castable(g, p, c, "hand") {
+        return Ok(out);
+    }
+    let kills = switch_kills(g, p, blue_red());
+    if !kills.is_empty() && can_pay_spell(g, p, c, 0, "U", false) {
+        let utility = 2.0 + kills.iter().take(2).map(|&m| pval(g, m)).sum::<f64>() / 2.0;
+        let act = Some(Action::Plan { f: invert_go, arg: c.0 as i64 });
+        out.push(Opt { utility, label: "Invert".into(), act });
+    }
+    if can_pay_spell(g, p, c, INVENT_COST.0, INVENT_COST.1, false) {
+        let act = Some(Action::Plan { f: invent_go, arg: c.0 as i64 });
+        out.push(Opt { utility: 3.0, label: "Invent".into(), act });
+    }
+    Ok(out)
+}
+
+fn invert_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+    let c = CardId(arg as u16);
+    let perms: Vec<PermId> = switch_kills(g, p, blue_red()).into_iter().take(2).collect();
+    // {U/R}: blue, else red
+    if perms.is_empty()
+        || !g.player(p).hand.contains(&c)
+        || !(pay_spell(g, p, c, 0, "U", false)? || pay_spell(g, p, c, 0, "R", false)?)
+    {
+        return Ok(false);
+    }
+    cast_card(g, p, c, "hand", Ctx { perms, ..Ctx::default() })
+}
+
+fn invent_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+    let c = CardId(arg as u16);
+    if !g.player(p).hand.contains(&c) || !pay_spell(g, p, c, INVENT_COST.0, INVENT_COST.1, false)? {
+        return Ok(false);
+    }
+    cast_card(g, p, c, "hand", Ctx { mode: Some("invent"), ..Ctx::default() })
+}
+
+fn person_split(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
+    if !castable(g, p, c, "hand") {
+        return Ok(Some("Something on the battlefield stops you casting that right now.".into()));
+    }
+    let halves = [
+        "Invert ({U/R}): switch the power and toughness of up to two creatures".to_string(),
+        "Invent ({4}{U}{R}): search for an instant and/or a sorcery".to_string(),
+    ];
+    let prompt = format!("{INVERT}: which half?");
+    let Some(k) = choices::choose(g, p, "choose", &prompt, &halves, Some("cancel"), None)? else { return Ok(None) };
+    if k == 1 {
+        if let Some(why) = mana::card_cost_problem(g, p, c, INVENT_COST.0, INVENT_COST.1) {
+            return Ok(Some(format!("Can't cast Invent. {why}")));
+        }
+        mana::pay_card_from_pool(g, p, c, INVENT_COST.0, INVENT_COST.1);
+        cast_card(g, p, c, "hand", Ctx { mode: Some("invent"), ..Ctx::default() })?;
+    } else {
+        let pip = if mana::card_cost_problem(g, p, c, 0, "U").is_none() { "U" } else { "R" };
+        if let Some(why) = mana::card_cost_problem(g, p, c, 0, pip) {
+            return Ok(Some(format!("Can't cast Invert. {why}")));
+        }
+        let mut perms: Vec<PermId> = vec![];
+        for i in 1..=2 {
+            let left: Vec<PermId> =
+                creature_targets(g, p, blue_red()).into_iter().filter(|m| !perms.contains(m)).collect();
+            if left.is_empty() {
+                break;
+            }
+            let mut labels: Vec<String> = left.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
+            labels.push("no more targets".into());
+            let prompt = format!("Invert: target {i} of up to two creatures?");
+            let Some(k) = choices::choose(g, p, "target", &prompt, &labels, Some("cancel"), None)? else {
+                return Ok(None);
+            };
+            let Some(&m) = left.get(k) else { break };
+            perms.push(m);
+        }
+        mana::pay_card_from_pool(g, p, c, 0, pip);
+        cast_card(g, p, c, "hand", Ctx { perms, ..Ctx::default() })?;
+    }
+    check_state(g)?;
+    Ok(None)
+}
+
+/// cards whose every AI cast is one of this module's own options (never the generic cast)
+pub fn ai_own_options(g: &Game, c: CardId) -> bool {
+    matches!(cname(g, c), "Twisted Image" | INVERT)
+}
+
 // ================================================================== a person's casting
 /// does a person cast c through this module's own questions (`person_hand`)
 pub fn has_person_hand(g: &Game, c: CardId) -> bool {
-    cname(g, c) == VIRTUE
+    matches!(cname(g, c), VIRTUE | INVERT)
 }
 
 /// a person casts c from hand, when this module asks its questions (None: not one of its cards)
 pub fn person_hand(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<Why>> {
     Ok(match cname(g, c) {
         VIRTUE => Some(person_virtue(g, p, c)?),
+        INVERT => Some(person_split(g, p, c)?),
         _ => None,
     })
 }
@@ -352,5 +573,11 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     let v = r.card(db, VIRTUE)?;
     v.damage_opp = Some(DamageWatch { sees: yours_sees, run: exile_hit });
     v.hand_options = Some(blaze_options);
+    let t = r.card(db, "Twisted Image")?;
+    t.resolve = Some(twisted_resolve);
+    t.hand_options = Some(twisted_options);
+    let s = r.card(db, INVERT)?;
+    s.resolve = Some(split_resolve);
+    s.hand_options = Some(split_options);
     Ok(())
 }

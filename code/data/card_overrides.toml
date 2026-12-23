@@ -11092,3 +11092,12 @@ note = "flying; may exile that many cards on your noncombat damage to an opponen
 ["Virtue of Courage // Embereth Blaze"]
 status = "Approximate"
 note = "Virtue's exile trigger and Embereth Blaze work for the AI and a person; open: Blaze counts as a noncreature spell but not as an instant (instant/sorcery cast triggers and counters miss it)"
+
+["Twisted Image"]
+paths_ok = "card code resolves the whole spell (switch, then draw); the compiled draw is not run"
+status = "Full"
+note = "switches a creature's power and toughness until end of turn (two switches cancel), then draws"
+
+["Invert // Invent"]
+status = "Approximate"
+note = "both halves work for the AI and a person; mana value 7 outside the stack; open: on the stack Invert also counts as 7, not 1"

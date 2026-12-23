@@ -91,6 +91,7 @@ pub fn spec(name: &str) -> Option<&'static [Ask]> {
         "Blood on the Snow" => &[Ask::Mode(BLOOD)],
         "Comet Storm" => &[Ask::Comet],
         "Sign in Blood" => &[Ask::Target(Tk::Player)],
+        "Twisted Image" => &[Ask::Target(Tk::Creature)],
         "Cost of Brilliance" | "Painful Lesson" | "Peer into the Abyss" | "Decorum Dissertation" => {
             &[Ask::Target(Tk::Player)]
         }
