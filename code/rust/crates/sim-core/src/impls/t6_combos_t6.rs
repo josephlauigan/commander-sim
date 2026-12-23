@@ -21,7 +21,7 @@
 //! Deadpool + Forbidden Orchard and the Mana Vault starter, Rograkh's Badgermole, Springheart/Vibrance lines.
 
 use super::combos::{Combo, QUIET, Ready, Step, StepKind, done, no_keys, no_src};
-use crate::engine::cast::{castable};
+use crate::engine::cast::castable;
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, seq_cost};
 use crate::engine::pool::Kind;

@@ -894,3 +894,18 @@ fn bowmasters_ai_takes_the_last_life_point_first() {
     assert!(g.perm(dork).on_bf);
     assert!(g.player(Q).life <= 0);
 }
+
+#[test]
+fn muddle_person_transmutes_for_any_two_drop_and_picks_it() {
+    let mut g = game();
+    let cs = library(&mut g, P, &["Forest", "Arcane Signet", "Counterspell"]);
+    let c = hand(&mut g, P, &["Muddle the Mixture"])[0];
+    g.player_mut(P).pool.add('U', 3);
+    person(&mut g, P, &[]);
+    let alts = sim_core::human::alt::hand_alts(&mut g, P, c).unwrap();
+    let (_, opt) = alts.iter().find(|a| a.0.contains("transmute")).expect("offered with any library");
+    let h = person(&mut g, P, &[("Search", "Arcane Signet")]);
+    assert_eq!(sim_core::human::alt::run(&mut g, P, c, opt).unwrap(), None);
+    assert!(saw(&h, "Arcane Signet") && saw(&h, "Counterspell"), "asked: {:?}", h.asked());
+    assert!(g.player(P).hand.contains(&cs[1]));
+}

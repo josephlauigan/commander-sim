@@ -125,7 +125,11 @@ pub fn ephemerate_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     crate::engine::cast::clear_mana_record(g); // rebound: cast without paying
     let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     crate::glog!(g, "  {} casts Ephemerate from exile (rebound) on {}", g.player(p).name, g.perm(m).name);
-    if through && !g.over && crate::engine::stack::counter_window(g, p, c, 3.0, vec![])? && g.player(p).perms.contains(&m) {
+    if through
+        && !g.over
+        && crate::engine::stack::counter_window(g, p, c, 3.0, vec![])?
+        && g.player(p).perms.contains(&m)
+    {
         blink(g, p, m)?;
     }
     g.player_mut(p).gy.push(c);

@@ -9,9 +9,7 @@ use super::partials::at_once;
 use crate::ai::brain::{Situation, card_utility};
 use crate::ai::decks::{breach_candidates, wipe_eval};
 use crate::cards::{CardDb, Types};
-use crate::engine::cast::{
-    cast_card, cast_spell_copy, castable, casts_this_turn, discard_worst, is_casts, magecraft,
-};
+use crate::engine::cast::{cast_card, cast_spell_copy, castable, casts_this_turn, discard_worst, is_casts, magecraft};
 use crate::engine::combat::{attack_restrictions, blocked, has_haste, kw};
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{check_state, lose_life, prevents_damage};
@@ -2019,7 +2017,9 @@ fn necro_flash_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.cast_names.insert(c);
     let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     crate::glog!(g, "  {} flashes in Necromancy for {}", g.player(p).name, g.db.get(cd).name);
-    if !through || !counter_window(g, p, c, 6.0, vec![])? || (!g.hooks.is_empty() && crate::cardcode::gy_response(g, p, 6.0, src)?)
+    if !through
+        || !counter_window(g, p, c, 6.0, vec![])?
+        || (!g.hooks.is_empty() && crate::cardcode::gy_response(g, p, 6.0, src)?)
     {
         g.player_mut(p).gy.push(c);
         return Ok(true);
@@ -4556,7 +4556,8 @@ pub fn momentary_blink_cast(g: &mut Game, p: PlayerId, m: PermId, why: &str) -> 
         if from_hand { "" } else { " (flashback)" },
         g.perm(m).name
     );
-    let countered = g.over || !through || !counter_window(g, p, c, if why == "protection" { 6.0 } else { 3.0 }, vec![])?;
+    let countered =
+        g.over || !through || !counter_window(g, p, c, if why == "protection" { 6.0 } else { 3.0 }, vec![])?;
     let pl = g.player_mut(p);
     if from_hand || countered {
         pl.gy.push(c)

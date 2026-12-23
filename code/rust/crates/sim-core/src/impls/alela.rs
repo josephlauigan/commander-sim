@@ -446,6 +446,11 @@ fn transmute(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Ve
     if post.is_none() || g.active != Some(p) || !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "UU", false) {
         return Ok(vec![]);
     }
+    if crate::human::is_human(g, p) {
+        // a person may transmute whatever is in the library, and picks the card as it resolves
+        let label = "transmute Muddle the Mixture".to_string();
+        return Ok(vec![plan(1.0, label, transmute_go, pack(c.0 as u32, 0))]);
+    }
     let cs: Vec<CardId> = searchable(g, p).into_iter().filter(|&x| g.db.get(x).cmc == 2).collect();
     let Some(best) = max_by(&cs, |x| card_worth(g, p, x, false)) else { return Ok(vec![]) };
     let gain = card_worth(g, p, best, false) - card_worth(g, p, c, false);
@@ -459,25 +464,20 @@ fn transmute(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Ve
 fn transmute_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, best) = unpack(arg);
     let (c, best) = (CardId(c as u16), CardId(best as u16));
-    if !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "UU", false) || !g.player(p).library.contains(&best) {
+    let person = crate::human::is_human(g, p); // a person's `best` is not read
+    if !g.player(p).hand.contains(&c)
+        || !can_pay(g, p, 1, "UU", false)
+        || (!person && !g.player(p).library.contains(&best))
+    {
         return Ok(false);
     }
     pay(g, p, 1, "UU", false)?;
     remove_first(&mut g.player_mut(p).hand, c);
     g.player_mut(p).gy.push(c);
-    ability_run_w(g, p, None, Some(c), "transmute", None, None, 0.0, |g, is_copy| {
-        if is_copy && crate::human::is_human(g, p) {
-            // a copy (a person's Rings of Brighthearth / Peter Parker's Camera) searches for a card of its own
-            let mv = g.db.get(c).cmc;
-            let prompt = format!("The copy of transmute: search your library for a card with mana value {mv}");
-            let found =
-                crate::human::choices::search(g, p, &move |g: &Game, x| g.db.get(x).cmc == mv, 1, &prompt, true)?;
-            // the search took it out of the library and shuffled
-            if let Some(&x) = found.first() {
-                g.player_mut(p).hand.push(x);
-                crate::glog!(g, "  {} transmutes Muddle the Mixture for {}", pname(g, p), g.db.get(x).name);
-            }
-            return Ok(());
+    ability_run_w(g, p, None, Some(c), "transmute", None, None, 0.0, |g, _is_copy| {
+        if crate::human::is_human(g, p) {
+            // (a person's copy, from Rings of Brighthearth / Peter Parker's Camera, searches for a card of its own)
+            return super::t6_blue::transmute_search(g, p, g.db.get(c).cmc);
         }
         if !g.player(p).library.contains(&best) {
             return Ok(());

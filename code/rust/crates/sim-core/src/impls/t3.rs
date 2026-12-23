@@ -10,7 +10,7 @@
 use super::common::{WalkerAb, best_opp_creature, best_opp_nonland, death_value, outlets, sac_food, walker};
 use super::partials::{at_once, eot_kw, first_max, name_of, remove_card};
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{discard_worst};
+use crate::engine::cast::discard_worst;
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, total_mana_spell};

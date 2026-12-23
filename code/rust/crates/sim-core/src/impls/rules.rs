@@ -14,8 +14,8 @@ use super::partials::{
 };
 use super::t3::{card_is, controls, eot, live_creatures, sort_desc, top_threat};
 use crate::cards::{CardDb, Colors, Types};
+use crate::engine::cast::castable;
 use crate::engine::cast::discard_worst;
-use crate::engine::cast::{castable};
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, restr_ok};
 use crate::engine::pool::Restr;

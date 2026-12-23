@@ -405,7 +405,7 @@ fn drift_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
 }
 
 /// transmute's effect: a card with mana value mv from p's library to their hand, then shuffle
-fn transmute_search(g: &mut Game, p: PlayerId, mv: u32) -> Res {
+pub(super) fn transmute_search(g: &mut Game, p: PlayerId, mv: u32) -> Res {
     let found = if crate::human::is_human(g, p) {
         let same = |g: &Game, x: CardId| g.db.get(x).cmc == mv;
         let prompt = format!("Search your library for a card with mana value {mv}");

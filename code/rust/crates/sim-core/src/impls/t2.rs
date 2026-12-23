@@ -6,7 +6,7 @@ use super::common::{WalkerAb, best_opp_creature, best_opp_nonland, death_value, 
 use super::partials::{at_once, eot_kw, first_max, first_min, on, pack, remove_card, unpack};
 use super::t1::count_type;
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{castable};
+use crate::engine::cast::castable;
 use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{gain, lose_life, prevents_damage};

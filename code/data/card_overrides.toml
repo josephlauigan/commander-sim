@@ -3383,7 +3383,7 @@ types = "I"
 tags = "ctr=is"
 dsl = []
 status = "Full"
-note = "counter target instant or sorcery; transmute {1}{U}{U} for a two-mana card when that card is worth clearly more than the counter"
+note = "counter target instant or sorcery; transmute {1}{U}{U} as a sorcery for a two-mana card: the AI when that card is worth clearly more than the counter, a person whenever they choose, picking any (alela.rs)"
 
 ["Mulch"]
 types = "S"

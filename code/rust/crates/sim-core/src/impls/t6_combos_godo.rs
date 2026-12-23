@@ -18,7 +18,7 @@
 
 use super::combos::{Combo, Ready, Step, StepKind, done, no_keys, no_src};
 use super::t6_godo::{godo_fetch, godo_wants};
-use crate::engine::cast::{castable};
+use crate::engine::cast::castable;
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay_spell};
 use crate::engine::stack::{camera_ready, counter_window};
