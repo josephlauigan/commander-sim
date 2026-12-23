@@ -759,8 +759,7 @@ fn mon_tier(g: &Game, p: PlayerId, m: PermId) -> u8 {
             && ((has(g, p, Tag::Mikaeus)
                 && d.creature
                 && !crate::engine::chars::is_human_creature(g, m)
-                && !d.tag(Tag::Mikaeus)
-                && !x.undying)
+                && !d.tag(Tag::Mikaeus))
                 || d.has_kw("undying"));
         if back {
             return 1;

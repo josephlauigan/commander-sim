@@ -595,7 +595,7 @@ fn tiller_targets(g: &Game, src: PermId) -> Vec<PermId> {
 
 /// would t come back as it dies, with a +1/+1 counter, so that the counter that kills it only makes it bigger: undying
 /// (`zones::die_rest`: a card of its owner's with the keyword and no +1/+1 counter now) or its owner's Mikaeus, the Unhallowed
-/// (a nonhuman creature card, not a commander, not Mikaeus; the AI's one that already came back does not again). The
+/// (a nonhuman creature card, not a commander, not Mikaeus). The
 /// cap on returns in one turn (`zones::returns_left`) is not looked at: it changes state
 fn tiller_returns(g: &Game, t: PermId) -> bool {
     let x = g.perm(t);
@@ -608,8 +608,7 @@ fn tiller_returns(g: &Game, t: PermId) -> bool {
     let mikaeus = crate::engine::values::has(g, p, Tag::Mikaeus)
         && d.creature
         && !crate::engine::chars::is_human_creature(g, t)
-        && !d.tag(Tag::Mikaeus)
-        && (human(g, p) || !x.undying);
+        && !d.tag(Tag::Mikaeus);
     mikaeus || d.has_kw("undying")
 }
 

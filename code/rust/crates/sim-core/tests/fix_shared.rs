@@ -557,6 +557,22 @@ fn a_real_persist_loop_is_not_stopped_at_ten() {
 }
 
 #[test]
+fn an_ai_creature_undies_again_once_its_counter_is_gone() {
+    let mut g = game_for("mikaeus");
+    perm(&mut g, P, "Mikaeus, the Unhallowed");
+    perm(&mut g, P, "Triskelion");
+    for i in 0..3 {
+        let t = named(&g, P, "Triskelion")[0];
+        g.perm_mut(t).plus = 0; // pinged away
+        zones::die(&mut g, t, "sac").unwrap();
+        stack::settle_stack(&mut g).unwrap();
+        let back = named(&g, P, "Triskelion");
+        assert_eq!(back.len(), 1, "return {i}");
+        assert_eq!(g.perm(back[0]).plus, 4, "its three counters and undying's one");
+    }
+}
+
+#[test]
 fn an_endless_return_with_no_result_still_stops() {
     let mut g = game();
     perm(&mut g, P, "Solemnity"); // persist puts no counter on it

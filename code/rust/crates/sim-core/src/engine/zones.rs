@@ -1318,14 +1318,12 @@ fn die_rest(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, creature: bool) ->
         g.player_mut(p).removed_bombs.push(cd);
     }
     let is_cmd_card = g.player(p).is_commander(cd);
-    // undying from Mikaeus
-    let person = crate::human::is_human(g, p);
+    // undying from Mikaeus: it asks only that there is no +1/+1 counter now, however often the card has come back
     if has(g, p, Tag::Mikaeus)
         && d.creature
         && g.is_creature(m) // not a returned Enduring Tenacity / Vitality (an enchantment, `DataKey::NotCreature`)
         && !crate::engine::chars::is_human_creature(g, m)
         && !d.tag(Tag::Mikaeus)
-        && (person || !x.undying) // (a person's creature may come back again: undying only asks that it has no +1/+1 counter now)
         && x.plus <= 0
         && x.orig == p
         && trigger_window(g, p, Some(m), "undying", None)?
@@ -1334,9 +1332,6 @@ fn die_rest(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, creature: bool) ->
         // the owner lets undying return it instead (Thraximundar under Mikaeus): it comes back a commander
         let n = enter(g, p, cd, Enter { undying: true, ..Enter::default() })?;
         g.perm_mut(n).is_cmd = x.is_cmd;
-        if !person {
-            g.perm_mut(n).plus = 1; // (for a person the enter step's counters stay: Triskelion comes back with 3 + 1)
-        }
         g.perm_mut(n).undying = true;
         g.player_mut(p).stat("undying", 1);
         return Ok(());
