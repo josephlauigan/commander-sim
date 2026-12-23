@@ -2975,7 +2975,7 @@ fn protege_copy(g: &mut Game, p: PlayerId, _c: CardId) -> Option<crate::state::C
     let st = g.turn_stamp();
     let entered: Vec<PermId> = copy_targets(g, Kind::Permanent)
         .into_iter()
-        .filter(|&x| g.entered.iter().any(|e| e.0 == st && e.1 == x))
+        .filter(|&x| g.entered.iter().chain(&g.lands_in).any(|e| e.0 == st && e.1 == x))
         .collect();
     let own = crate::state::CopyExc::default();
     let value = |x: PermId| enter_copy_value(g, p, x, &own);

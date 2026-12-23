@@ -506,6 +506,9 @@ pub fn enter_token_land_copy(g: &mut Game, p: PlayerId, cd: CardId, exc: crate::
     g.resolving += 1;
     let r = (|| -> Res {
         cardcode::land_etb(g, p, l)?; // (Bojuka Bog ...)
+        let st = g.turn_stamp();
+        g.entered.retain(|e| e.0 == st);
+        g.entered.push((st, l));
         if creature {
             crate::engine::zones::creature_entered(g, p, l)?;
         }

@@ -1511,6 +1511,9 @@ pub struct Game {
     pub enter_no: u32,
     /// permanents that entered this turn
     pub entered: Vec<(TurnStamp, PermId)>,
+    /// lands put onto the battlefield this turn (`add_land`): with `entered`, every permanent that entered this turn
+    /// (Sakashima's Protege). Apart from `entered`, which a Temple transforming reads for summoning sickness
+    pub lands_in: Vec<(TurnStamp, PermId)>,
     /// creatures in combat now (Settle the Wreckage, Prophesied End)
     pub in_combat: Vec<PermId>,
     /// an Aura put onto the battlefield without being cast (Zur): placed by its card code
@@ -1857,6 +1860,7 @@ impl Game {
             entry_was_cast: false,
             enter_no: 0,
             entered: vec![],
+            lands_in: vec![],
             in_combat: vec![],
             aura_put: false,
             uro_escaping: false,
@@ -2135,7 +2139,9 @@ impl Game {
             self.dsl_on = true; // its compiled abilities run (Phase 3), as zones::enter does for other permanents
         }
         self.player_mut(p).lands.push(id);
-        self.note_entered(id);
+        let st = self.turn_stamp();
+        self.lands_in.retain(|e| e.0 == st);
+        self.lands_in.push((st, id));
         id
     }
 

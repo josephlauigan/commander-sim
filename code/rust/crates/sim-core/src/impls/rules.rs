@@ -211,7 +211,7 @@ pub fn transform_away(g: &mut Game, m: PermId, kind: Sym) -> Res {
         leave(g, m)?;
         let forest = g.db.id(land).expect("Forest and Wastes are in the card database");
         let l = g.add_land(o, forest, tapped);
-        g.entered.retain(|e| e.1 != l); // the same permanent, changed: nothing entered
+        g.lands_in.retain(|e| e.1 != l); // the same permanent, changed: nothing entered
         crate::glog!(g, "    {} becomes a {}", g.perm(m).name, land);
         return Ok(());
     }

@@ -17,7 +17,7 @@
 //! half), Basalt Monolith + a copied Kinnan (line 8).
 
 use super::combos::{Combo, Ready, Step, StepKind, done, no_keys, no_src};
-use super::t6_godo::{godo_fetch, godo_wants};
+use super::t6_godo::godo_wants;
 use crate::engine::cast::{castable, on_cast};
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay_spell};
@@ -373,23 +373,13 @@ pub(crate) fn cast_mirror(g: &mut Game, p: PlayerId) -> Res<bool> {
     let r = enter(g, p, c, Enter { was_cast: true, ..Enter::default() });
     g.cast_target = prev;
     r?;
-    // a person may have copied something else, or declined: then this is not the line's Mirror
+    // the copy's enter trigger has run for real (it fetches Helm; Hammer attaches it). A person may have copied
+    // something else, or declined: then this is not the line's Mirror
     let other = g.player(p).perms.iter().any(|&m| {
         let x = g.perm(m);
         (x.phys == Some(c) || x.cd == Some(c)) && &*x.name != GODO
     });
-    Ok(!other && bf(g, p, GODO).is_some())
-}
-
-/// the Mirror (or the Steel that is a Mirror): the source of the copy's enter trigger
-pub(crate) fn mirror_src(g: &Game, p: PlayerId) -> Option<PermId> {
-    bf_last(g, p, MIRROR).or_else(|| bf_last(g, p, STEEL))
-}
-
-/// the Godo copy's enter trigger resolves: fetch Helm (Hammer attaches it)
-pub(crate) fn copy_fetch(g: &mut Game, p: PlayerId) -> Res<bool> {
-    godo_fetch(g, p)?;
-    Ok(bf(g, p, HELM).is_some())
+    Ok(!other && bf(g, p, HELM).is_some())
 }
 
 /// Jaxis onto the battlefield (blitz from hand), or already there
@@ -474,14 +464,6 @@ pub(crate) const S_EQUIP: Step = Step {
 };
 pub(crate) const S_COPY_SPELL: Step = step("copy spell on Godo", StepKind::Spell, cast_copier_on_godo);
 pub(crate) const S_MIRROR: Step = step("Cursed Mirror enters as a copy of Godo", StepKind::Spell, cast_mirror);
-pub(crate) const S_MIRROR_TRIGGER: Step = Step {
-    label: "the Godo copy's enter trigger fetches Helm of the Host",
-    kind: StepKind::Trigger,
-    src: mirror_src,
-    pay: (0, ""),
-    run: copy_fetch,
-    keys: no_keys,
-};
 pub(crate) const S_JAXIS_IN: Step = step("Jaxis enters (blitz)", StepKind::Spell, jaxis_in);
 pub(crate) const S_JAXIS_COPY: Step = Step {
     label: "Jaxis copies Godo",
@@ -559,7 +541,7 @@ pub static COMBOS: [Combo; 9] = [
         "Godo + Hammer first, then Cursed Mirror / Sculpting Steel as Godo",
         &[&[GODO], &[HELM], &[HAMMER], &[MIRROR, STEEL]],
         ready_mirror,
-        &[S_CAST, S_FETCH_HAMMER, S_MIRROR, S_MIRROR_TRIGGER, S_WORN, S_COMBAT, S_LOOP],
+        &[S_CAST, S_FETCH_HAMMER, S_MIRROR, S_WORN, S_COMBAT, S_LOOP],
     ),
     combo(
         "Godo + Hammer first, then Jaxis copies Godo",

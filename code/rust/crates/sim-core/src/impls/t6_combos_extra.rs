@@ -933,6 +933,6 @@ pub static COMBOS: [Combo; 11] = [
     ),
 ];
 
-const REBUILD_MIRROR: [Step; 5] = [gd::S_MIRROR, gd::S_MIRROR_TRIGGER, gd::S_WORN, gd::S_COMBAT, gd::S_LOOP];
+const REBUILD_MIRROR: [Step; 4] = [gd::S_MIRROR, gd::S_WORN, gd::S_COMBAT, gd::S_LOOP];
 const REBUILD_JAXIS: [Step; 5] = [gd::S_JAXIS_IN, gd::S_JAXIS_COPY, gd::S_WORN, gd::S_COMBAT, gd::S_LOOP];
 const REBUILD_SPELL: [Step; 4] = [gd::S_COPY_SPELL, gd::S_WORN, gd::S_COMBAT, gd::S_LOOP];

@@ -1686,7 +1686,7 @@ fn make_entry(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Made> {
     g.entry_was_cast = outer;
     // Mox Diamond's replacement is a copiable ability: a permanent entering as a copy of one has it too
     if phys.is_some() && g.db.get(cd).tag(Tag::Moxd) && !mox_discard(g, p)? {
-        g.player_mut(p).gy.push(phys.unwrap_or(cd));
+        put_in_gy(g, p, phys.unwrap_or(cd));
         return Ok(Made::Gone(g.new_perm(p, Some(cd), "Token", 0, 0)));
     }
     // a copy of a noncreature land is a land (a copy of a land that is animated, or of an artifact land)
@@ -1706,9 +1706,14 @@ fn make_entry(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Made> {
         Some(l) => (0, Some(l + spark)),
         None => (if d.creature { spark } else { 0 }, None),
     };
-    let copy = phys.is_some();
-    let plus = how.plus + spark_plus + crate::impls::green_cards::enters_with(g, p, cd, how.was_cast, copy) // Archaic
-        + crate::impls::karn_engines::hangar_counters(g, cd, how.was_cast && !copy, how.x); // X counters
+    // (the X of a Hangarback or Ballista is its own only when the card itself was cast: a copy of one has none of its
+    // own, and takes the X of the spell that became it)
+    let printed_x = how.was_cast && phys.is_none();
+    let plus = how.plus
+        + spark_plus
+        + crate::impls::green_cards::archaic_counters(g, p, cd, how.was_cast)
+        + crate::impls::karn_engines::enters_with(g, cd, printed_x)
+        + crate::impls::karn_engines::hangar_counters(g, cd, printed_x, how.x);
     // the enter step's counters (614.1c): Doubling Season doubles a planeswalker's loyalty (once: the old `etb` hook
     // in impls/t3.rs doubled it again), undying's counter and the counters it enters with; Scales, Vorinclex, Solemnity
     let (v_loy, v_undying, v_plus) = repl::enter_counters(g, p, m, loyalty, plus);

@@ -112,8 +112,9 @@ pub(crate) fn copy_value(g: &Game, p: PlayerId, x: PermId) -> f64 {
     }
     let mut v = pval_copied(g, x) + 0.5 * copy_etb(g, p, x).max(0.0);
     v += crate::impls::karn_gilded_cards::reaper_king_bonus_perm(g, p, x); // a Scarecrow's copy makes Reaper King destroy
-    if let Some(r) = g.perm(x).cd.and_then(|c| g.db.get(c).tags.str(Tag::Rock)) {
-        v += 0.5 * r.split(':').next().and_then(|s| s.parse::<f64>().ok()).unwrap_or(1.0); // a rock: mana
+    let mana = g.perm(x).cd.and_then(|c| g.db.get(c).tags.str(Tag::Rock).or_else(|| g.db.get(c).tags.str(Tag::Dork)));
+    if let Some(r) = mana {
+        v += 0.5 * r.split(':').next().and_then(|s| s.parse::<f64>().ok()).unwrap_or(1.0); // a rock or a dork: mana
     }
     v
 }
@@ -296,9 +297,10 @@ pub(crate) fn enter_copy_value(g: &Game, p: PlayerId, x: PermId, own: &CopyExc) 
         return 0.0;
     }
     let mut v = copy_value(g, p, x);
-    // a token with no card is rated as the expendable token it is; the copy of it is a creature that stays
+    // a token with no card is rated as the expendable token it is; the copy of it is a creature that stays (just below
+    // a card of the same size with no ability, so that a card with one comes first)
     if g.perm(x).cd.is_none() && g.is_creature(x) {
-        v = v.max(1.0 + 0.5 * copied_power(g, x) as f64);
+        v = v.max(0.9 + 0.5 * copied_power(g, x) as f64);
     }
     // Necropotence: card draw on demand (a second one adds nothing)
     let has = |n: &str| g.player(p).perms.iter().any(|&y| g.perm(y).ability_name(&g.db) == n);

@@ -118,6 +118,9 @@ fn aclazotz_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
     }
     let l = g.add_land_entering(o, cd, true);
     crate::cardcode::land_etb(g, o, l)?; // the land face (`cardcode::land_etb`: a modal card entering as a land)
+    let st = g.turn_stamp();
+    g.entered.retain(|e| e.0 == st);
+    g.entered.push((st, l)); // under its owner's control since now: summoning sick if it transforms this turn
     crate::glog!(g, "    {} returns transformed: Temple of the Dead", g.db.get(cd).name);
     crate::engine::turn::land_arrives(g, o, l, cd)
 }
