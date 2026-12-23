@@ -5540,7 +5540,7 @@ note = "{2}{B}, {T}, discard a card: each other player loses 2 life and you gain
 
 ["Urborg, Tomb of Yawgmoth"]
 status = "Full"
-note = "every land is a Swamp, and a land that makes one mana can also tap for {B} (engine::mana granted_cols)"
+note = "every land is a Swamp: each can also tap for one {B} instead of its own mana ability (engine::mana granted_cols, one tap for one ability or the other)"
 
 ["Uro, Titan of Nature's Wrath"]
 tags = "leg pow=6 bomb=6"
@@ -8959,7 +8959,7 @@ note = "{T}: any colour of the identity; whenever it becomes tapped it deals 1 d
 
 ["Mana Confluence"]
 status = "Full"
-note = "{T}, pay 1 life: any colour of the identity; the life is paid on every tap, colourless use included, but not when a Lantern, Leyline or Dryad gives the land a free ability, and the land makes no mana at 1 life or with the life total locked (t6_lands.rs confluence_tap, confluence_mana); the AI taps it late like a painland (mana.rs is_pain). Not modelled: the combined life cost of several such lands in one payment"
+note = "{T}, pay 1 life: any colour of the identity; the life is paid on every tap of this ability, colourless use included, and not when an ability another card lends the land makes the mana; with the life total locked, or for the AI at 1 life, only a lent ability is left. The planner counts the life of every such source in one payment (mana.rs source_cost); the AI taps it late like a painland"
 
 ["City of Traitors"]
 status = "Full"
