@@ -1034,9 +1034,6 @@ fn miracle_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 // - N4 Duplicant is cast free exactly when the normal AI would cast it; following `main_options`, that is without a target.
 // - Human practice only, cards in no deck: Crackle with Power's own X block (human.rs) and the `spec_x` asks (Stargaze,
 //   Comet Storm) still ask for X under a miracle {0} cast.
-// - Ticket (existing engine defect, not part of this change): the Aetherflux Reservoir does not trigger on creature or
-//   artifact casts (engine/cast.rs dispatches it for instants and sorceries only; an ordinary paid cast fails the same
-//   way): `artifact_cast_triggers_reservoir_and_preserves_karns_artifact_mana` is ignored in tests/adv2_molecule_man.rs.
 const MOLECULE_MAN: &str = "Molecule Man";
 
 /// the miracle cost a static grant gives card c as p draws it (`Some(0)`: Molecule Man, which p controls on the

@@ -2628,6 +2628,7 @@ pub fn cast_copy_with(
             let pl = g.player_mut(p);
             pl.spells_this_turn += 1;
             pl.stat("spells_cast", 1);
+            crate::engine::cast::reservoir(g, p, true)?; // (a countered spell was still cast)
             return Ok(());
         }
     }
@@ -2636,6 +2637,7 @@ pub fn cast_copy_with(
     pl.stat("spells_cast", 1);
     crate::engine::cast::count_is_cast(g, p);
     magecraft(g, p, None, false)?;
+    crate::engine::cast::reservoir(g, p, true)?;
     if !g.hooks.is_empty()
         && let Some(e) = effect
     {

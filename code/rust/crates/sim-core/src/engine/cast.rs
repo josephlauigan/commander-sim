@@ -495,6 +495,7 @@ pub fn on_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         count_is_cast(g, p);
         magecraft(g, p, Some(c), false)?;
     }
+    reservoir(g, p, instant_or_sorcery)?;
     if g.dsl_on {
         crate::dsl::fire(g, "cast", crate::dsl::Fired { caster: Some(p), spell: Some(c), ..Default::default() })?;
     }
@@ -712,8 +713,15 @@ pub fn magecraft(g: &mut Game, p: PlayerId, c: Option<CardId>, copy: bool) -> Re
             add_treasure(g, p, 1)?;
         }
     }
-    if has(g, p, Tag::Aether) && !copy {
-        let n = g.player(p).spells_this_turn * base_mult;
+    Ok(())
+}
+
+/// Aetherflux Reservoir: "Whenever you cast a spell, you gain 1 life for each spell you've cast this turn" (every spell,
+/// not only those magecraft sees; Veyran doubles what an instant or sorcery triggers)
+pub(crate) fn reservoir(g: &mut Game, p: PlayerId, instant_or_sorcery: bool) -> Res {
+    if has(g, p, Tag::Aether) {
+        let times = 1 + u32::from(instant_or_sorcery && has(g, p, Tag::Veyran));
+        let n = g.player(p).spells_this_turn * times;
         gain(g, p, n as i32)?;
     }
     Ok(())
