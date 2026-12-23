@@ -861,6 +861,20 @@ pub fn enters_tapped(g: &Game, p: PlayerId, m: Option<PermId>) -> bool {
                 .any(|(src, imp)| (imp.enters_tapped.unwrap())(g, *src, p, m)))
 }
 
+/// would a creature (`rock`: an artifact that is no creature) that p put onto the battlefield now enter tapped
+/// (CR 614.1c: Authority of the Consuls, Blind Obedience, Thalia, Heretic Cathar)? Asked before there is such a
+/// permanent, by a line that needs it to attack or to tap the turn it enters: a copy of the game gets a probe
+pub fn would_enter_tapped(g: &Game, p: PlayerId, rock: bool) -> bool {
+    if crate::dsl::statics(g, "enters_tapped").next().is_none() && hooks::hooked(g, Event::EntersTapped).is_empty() {
+        return false;
+    }
+    let cd = if rock { g.db.id("Sol Ring") } else { None };
+    let mut c = g.clone();
+    c.log = None;
+    let m = c.new_perm(p, cd, "Probe", 1, 1);
+    enters_tapped(&c, p, Some(m))
+}
+
 /// Spelunking: p's lands enter untapped
 pub fn spelunking(g: &Game, p: PlayerId) -> bool {
     g.player(p).perms.iter().any(|&m| {

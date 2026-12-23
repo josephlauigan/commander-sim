@@ -596,7 +596,7 @@ fn ddr_plan(g: &Game, p: PlayerId, in_line: bool) -> Option<Plan> {
     if ioreth.is_none() {
         // an Ioreth still to come enters tapped under Blind Obedience (and the like): its untap can't start the loop
         // this turn (the line went, fetched Ioreth tapped and stopped)
-        if repl::enters_tapped(g, p, None) {
+        if repl::would_enter_tapped(g, p, false) {
             return None;
         }
         plan.add(get_piece(g, p, &[IORETH])?);

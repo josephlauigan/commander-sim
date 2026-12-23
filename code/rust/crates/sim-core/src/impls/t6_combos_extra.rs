@@ -235,7 +235,8 @@ fn finale_takes(g: &Game, p: PlayerId) -> Takes {
         pool.extend(best.map(|c| combos::Attacker::card(g, p, c, PUMP, false)));
     }
     let mut takes = check::attacked(g, p, true);
-    combos::split_attack(g, p, &mut takes, pool, false);
+    // (the mana loop puts nothing in: only the Finale's creature)
+    combos::split_attack(g, p, &mut takes, pool, false, 1);
     takes
 }
 
@@ -799,6 +800,10 @@ fn loop_cast(g: &Game, p: PlayerId, c: CardId, other: CardId) -> bool {
 
 /// (the rock on the battlefield, the rock in hand that is cast and bounces it)
 fn rock_pair(g: &Game, p: PlayerId) -> Option<(PermId, CardId)> {
+    // each rock is tapped again the moment it is recast
+    if crate::engine::repl::would_enter_tapped(g, p, true) {
+        return None;
+    }
     for &m in &g.player(p).perms {
         let Some(out) = g.perm(m).cd.filter(|_| check::mana_works(g, p, m)) else { continue };
         for &c in &g.player(p).hand {

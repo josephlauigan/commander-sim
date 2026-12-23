@@ -1653,7 +1653,7 @@ pub fn combo_progress_seen(g: &Game, viewer: PlayerId, q: PlayerId) -> f64 {
 /// infinite hasty copies: they win by attacking, so only before combat on p's turn (the tokens are sacrificed at
 /// the end step)
 fn kiki_takes(g: &Game, p: PlayerId) -> Takes {
-    check::attacked(g, p, true)
+    check::token_attack(g, p, true)
 }
 
 fn kiki(g: &Game, p: PlayerId) -> Ready {
@@ -1702,8 +1702,11 @@ fn scepter_plan(g: &Game, p: PlayerId) -> Option<(Vec<PermId>, Vec<CardId>, Take
             // cast the Scepter now and imprint the Reversal from hand (its enters trigger)
             let c = in_hand(g, p, "Isochron Scepter")?;
             in_hand(g, p, "Dramatic Reversal")?;
-            if stopped_once_out(g, p, "Isochron Scepter", false) || !check::enters_work(g, p, false) {
-                return None;
+            if stopped_once_out(g, p, "Isochron Scepter", false)
+                || !check::enters_work(g, p, false)
+                || repl::would_enter_tapped(g, p, true)
+            {
+                return None; // (it taps the turn it enters)
             }
             casts.push(c);
         }
@@ -2016,6 +2019,8 @@ pub(crate) fn draw_finish(g: &Game, p: PlayerId, repeat: Option<(u32, &str)>) ->
         }
     }
     let mut takes = check::attacked(g, p, true);
+    // the loop draws the library a creature at a time
+    let entries = pl.library.len() + new.len();
     if finale.is_some() {
         // +10/+10 and haste, no trample of its own
         let pool: Vec<Attacker> = here
@@ -2025,14 +2030,14 @@ pub(crate) fn draw_finish(g: &Game, p: PlayerId, repeat: Option<(u32, &str)>) ->
             .map(|m| Attacker::on_board(g, p, m, 10, false))
             .chain(new.iter().map(|&c| Attacker::card(g, p, c, 10, false)))
             .collect();
-        split_attack(g, p, &mut takes, pool, repeat.is_some());
+        split_attack(g, p, &mut takes, pool, repeat.is_some(), entries);
     } else {
         // Craterhoof: +X/+X and trample for X creatures; it has haste, the others that came with the loop do not
         let x = (here.len() + new.len() + usize::from(!hoof.is_some_and(|c| new.contains(&c)))) as i64;
         let ready: Vec<PermId> = here.iter().copied().filter(|&m| attacks(m) && !g.perm(m).sick).collect();
         let mut pool: Vec<Attacker> = ready.iter().map(|&m| Attacker::on_board(g, p, m, x, true)).collect();
         pool.extend(hoof.map(|c| Attacker::card(g, p, c, x, true)));
-        split_attack(g, p, &mut takes, pool, repeat.is_some());
+        split_attack(g, p, &mut takes, pool, repeat.is_some(), entries);
     }
     takes
 }
@@ -2119,7 +2124,28 @@ fn best_blocks(worth: &[Vec<i64>], attackers: usize) -> i64 {
 /// that is blocked deals nothing; with it the blocker takes its own toughness (1 from deathtouch, whatever protects it:
 /// CR 702.19b), all of the damage when its first strike kills the attacker first. A blocker with lifelink gains its
 /// controller what it deals (CR 702.15). The defender blocks as well as it can.
-pub(crate) fn split_attack(g: &Game, p: PlayerId, takes: &mut Takes, mut pool: Vec<Attacker>, untaps: bool) {
+/// `entries`: how many creatures p puts onto the battlefield before the attack; an opponent's Soul Warden or Authority
+/// of the Consuls gives them that much life each time first
+pub(crate) fn split_attack(
+    g: &Game,
+    p: PlayerId,
+    takes: &mut Takes,
+    mut pool: Vec<Attacker>,
+    untaps: bool,
+    entries: usize,
+) {
+    let life = |q: PlayerId| {
+        let each = g.player(q).perms.iter().filter(|&&m| {
+            check::works(g, q, m)
+                && crate::engine::values::card_name(g, m).is_some_and(|n| GAINS_ON_ENTRY.contains(&n))
+        });
+        let gained = if check::can_gain(g, q) { each.count() * entries } else { 0 };
+        i64::from(g.player(q).life) + gained as i64
+    };
+    // a creature still to be put onto the battlefield can't attack where it would enter tapped
+    if pool.iter().any(|a| a.on.is_none()) && crate::engine::repl::would_enter_tapped(g, p, false) {
+        pool.retain(|a| a.on.is_some());
+    }
     pool.sort_by_key(|a| std::cmp::Reverse(a.pow));
     let walls = |q: PlayerId| -> Vec<PermId> {
         g.player(q)
@@ -2159,7 +2185,7 @@ pub(crate) fn split_attack(g: &Game, p: PlayerId, takes: &mut Takes, mut pool: V
         .map(|&q| {
             let w = walls(q);
             let size: i64 = w.iter().map(|&b| i64::from(crate::engine::values::etgh(g, b).clamp(0, 1000))).sum();
-            (size.saturating_add(i64::from(g.player(q).life)), q, w)
+            (size.saturating_add(life(q)), q, w)
         })
         .collect();
     order.sort_by_key(|x| (x.0, x.1.0));
@@ -2170,8 +2196,7 @@ pub(crate) fn split_attack(g: &Game, p: PlayerId, takes: &mut Takes, mut pool: V
     // these attackers (indices into the pool) kill the k-th opponent through its best blocks
     let kills = |k: usize, sent: &[usize]| {
         let w: Vec<Vec<i64>> = worth[k].iter().map(|w| sent.iter().map(|&a| w[a]).collect()).collect();
-        sent.iter().map(|&a| pool[a].pow).sum::<i64>() - best_blocks(&w, sent.len())
-            >= i64::from(g.player(order[k].1).life)
+        sent.iter().map(|&a| pool[a].pow).sum::<i64>() - best_blocks(&w, sent.len()) >= life(order[k].1)
     };
     let dead = if pool.len() <= 12 {
         most_killed(order.len(), pool.len(), &kills)
@@ -2196,8 +2221,10 @@ pub(crate) fn split_attack(g: &Game, p: PlayerId, takes: &mut Takes, mut pool: V
     };
     let out: Vec<PlayerId> = dead.into_iter().map(|k| order[k].1).collect();
     takes.who.retain(|q| out.contains(q));
-    let _ = p;
 }
+
+/// "whenever another creature enters, you gain 1 life" of the pool, seen from across the table
+const GAINS_ON_ENTRY: [&str; 4] = ["Authority of the Consuls", "Soul Warden", "Soul's Attendant", "Auriok Champion"];
 
 /// the most of `opps` opponents that disjoint groups of `n` attackers kill, the earlier ones first among equals
 fn most_killed(opps: usize, n: usize, kills: &dyn Fn(usize, &[usize]) -> bool) -> Vec<usize> {

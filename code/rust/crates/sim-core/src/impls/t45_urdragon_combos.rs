@@ -250,7 +250,7 @@ fn astral_in_hand(g: &Game, p: PlayerId) -> bool {
 
 /// unbounded hasty attackers, one attack with any number of them
 fn swarm_takes(g: &Game, p: PlayerId) -> Takes {
-    check::attacked(g, p, true)
+    check::token_attack(g, p, true)
 }
 
 fn ready_mirror(g: &Game, p: PlayerId) -> Ready {
@@ -286,6 +286,7 @@ pub fn ready_garth(g: &Game, p: PlayerId) -> Ready {
         || plain_garth(g, p).is_none()
         || !spark_garth(g, p).is_some_and(|m| check::works(g, p, m))
         || swarm_takes(g, p).is_empty()
+        || !check::graveyard_works(g, p) // Regrowth takes Twinflame back from it
         || !in_hand(g, p, TWINFLAME).is_some_and(|c| check::recasts(g, p, c, "hand"))
     {
         return no();

@@ -172,7 +172,11 @@ fn works_from_exile(g: &Game, p: PlayerId, e: Engine, c: CardId) -> bool {
         }
         _ if !check::free_cast_ok(g, p, c, "exile") => false,
         Engine::Staff | Engine::Ring | Engine::Atlas | Engine::Top => {
-            draws_freely(g, p) && usable(g, p, c) && (e != Engine::Atlas || crate::impls::karn_engines::atlas_ready(g, p))
+            draws_freely(g, p)
+                && usable(g, p, c)
+                && (e != Engine::Atlas || crate::impls::karn_engines::atlas_ready(g, p))
+                // (the Staff untaps itself; the others tap the turn they enter)
+                && (e == Engine::Staff || !crate::engine::repl::would_enter_tapped(g, p, true))
         }
         Engine::Fabricate => check::search_ok(g, p),
         Engine::Trinket => check::search_ok(g, p) && check::enters_work(g, p, true),

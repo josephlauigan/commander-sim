@@ -526,7 +526,7 @@ fn goblin_takes(g: &Game, p: PlayerId) -> Takes {
         takes = takes.and(check::pinged(g, p));
     }
     if hasty_goblins(g, p) {
-        takes = takes.and(check::attacked(g, p, true));
+        takes = takes.and(check::token_attack(g, p, true));
     }
     takes
 }

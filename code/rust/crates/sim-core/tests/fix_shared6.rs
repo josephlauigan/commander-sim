@@ -657,7 +657,10 @@ fn a_draw_finishs_takes_hold_up_in_play() {
     let line = combos::combo_index("Aluren + Chulane").unwrap();
     let (mut wrong_yes, mut wrong_no, mut boards, mut claims) = (vec![], vec![], 0, 0);
     for seed in 0..400 {
-        let (g, finisher) = aluren_board(seed);
+        let (mut g, finisher) = aluren_board(seed);
+        if seed % 5 == 0 {
+            perm(&mut g, Q, "Authority of the Consuls"); // what the loop puts in can't attack
+        }
         let claim = if combos::ready_to_go(&g, P, line) { combos::all()[line].takes.unwrap()(&g, P).who } else { vec![] };
         let h = play_finish(&g, finisher);
         let (claimed, most) = best_attack(&h, &claim);
@@ -857,6 +860,9 @@ fn a_kinnan_finales_takes_hold_up_in_play() {
                 }
                 g.perm_mut(m).tapped = d.roll(3) == 0;
             }
+        }
+        if seed % 5 == 0 {
+            perm(&mut g, Q, "Authority of the Consuls");
         }
         let claim = combos::all()[line].takes.unwrap()(&g, P).who;
         let mut h = g.clone();

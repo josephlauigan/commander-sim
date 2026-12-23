@@ -855,6 +855,10 @@ fn citadel_ready(g: &Game, p: PlayerId) -> Ready {
     if !top.is_some_and(|t| check::recasts(g, p, t, "lib") && check::free_cast_ok(g, p, t, "lib")) {
         return no();
     }
+    // each Top cast again taps to draw
+    if crate::engine::repl::would_enter_tapped(g, p, true) {
+        return no();
+    }
     let top_up = on_bf(g, p, TOP).filter(|&t| !g.perm(t).tapped && check::works(g, p, t));
     let top_on_top = g.player(p).library.last().is_some_and(|&x| cname(g, x) == TOP);
     if g.player(p).library.len() < 15 {

@@ -100,7 +100,12 @@ pub(crate) fn no() -> Ready {
 
 /// the loop of every Godo line: a hasty Godo each combat, each adding a combat
 pub(crate) fn godo_takes(g: &Game, p: PlayerId) -> Takes {
-    check::attacked(g, p, false)
+    // where the token copies enter tapped, only a Godo already there and able to attack starts the loop (its attack
+    // untaps the Samurai)
+    if bf(g, p, GODO).is_some_and(|m| crate::human::combat::can_attack(g, p, m)) {
+        return check::attacked(g, p, false);
+    }
+    check::token_attack(g, p, false)
 }
 
 /// the copy of Godo (or Godo himself) fetches with an enters trigger that searches the library, and the loop wins by
@@ -252,7 +257,7 @@ pub(crate) fn ready_jaxis(g: &Game, p: PlayerId) -> Ready {
 
 /// infinite hasty bodies: one attack with any number of them
 fn dualcaster_takes(g: &Game, p: PlayerId) -> Takes {
-    check::attacked(g, p, true)
+    check::token_attack(g, p, true)
 }
 
 /// line 6: Dualcaster Mage and a copy spell, and a creature to target

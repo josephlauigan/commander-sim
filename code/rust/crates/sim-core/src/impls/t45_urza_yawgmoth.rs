@@ -954,8 +954,13 @@ fn horror_plan(g: &Game, p: PlayerId) -> Plan {
     let free_bf = pl.perms.iter().any(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| free(g, c) && again(c)));
     let urza = on_bf(g, p, URZA).filter(|&m| check::mana_works(g, p, m));
     let sol = on_bf(g, p, "Sol Ring").filter(|&m| check::mana_works(g, p, m));
-    let by_urza = urza.is_some() && (free_bf || free_hand.len() >= 2);
-    let by_sol = sol.is_some_and(|m| g.perm(m).cd.is_some_and(|c| check::recasts(g, p, c, "hand")));
+    // Urza taps one of them each time round, so one must come back untapped; Sol Ring taps itself
+    let untapped = |c: CardId| !crate::engine::repl::would_enter_tapped(g, p, !g.db.get(c).creature);
+    let by_urza = urza.is_some()
+        && (free_bf || free_hand.len() >= 2)
+        && (free_hand.iter().any(|&c| untapped(c))
+            || pl.perms.iter().any(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| free(g, c) && untapped(c))));
+    let by_sol = sol.is_some_and(|m| g.perm(m).cd.is_some_and(|c| check::recasts(g, p, c, "hand") && untapped(c)));
     if free_hand.is_empty() || !(by_urza || by_sol) {
         return None;
     }

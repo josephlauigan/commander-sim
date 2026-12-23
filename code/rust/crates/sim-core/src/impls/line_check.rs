@@ -240,6 +240,14 @@ pub(crate) fn attacked(g: &Game, p: PlayerId, one_swing: bool) -> Takes {
     }))
 }
 
+/// an attack with hasty creatures the line has yet to make, as many as it likes: none where they would enter tapped
+pub(crate) fn token_attack(g: &Game, p: PlayerId, one_swing: bool) -> Takes {
+    if repl::would_enter_tapped(g, p, false) {
+        return Takes::none();
+    }
+    attacked(g, p, one_swing)
+}
+
 /// an attack with creatures that are pumped and hasted as large as the mana allows, any attack tax paid with it: an
 /// attack limit or an empty attack step stops it
 pub(crate) fn swung(g: &Game, p: PlayerId) -> Takes {
