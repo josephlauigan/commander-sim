@@ -36,13 +36,34 @@ pub fn became_target(g: &mut Game, actor: PlayerId, m: PermId) -> Res {
     }
     let object = i64::from(g.object.0);
     if object != 0 {
-        if g.perm(m).data.get(DataKey::AimSeen) == Some(&Val::Int(object)) {
+        if remembered(g, m, DataKey::AimSeen).contains(&Val::Int(object)) {
             return Ok(());
         }
-        g.perm_mut(m).data.set(DataKey::AimSeen, Val::Int(object));
+        remember(g, m, DataKey::AimSeen, object);
     }
     crate::impls::bites::becomes_target(g, m, actor)?;
     crate::impls::green_cards::becomes_target(g, m, actor)
+}
+
+/// the spells and abilities a mark on m remembers (`AimSeen`, `WardSeen`): more than one, because one may target m while
+/// another is still being carried out
+fn remembered(g: &Game, m: PermId, key: DataKey) -> &[Val] {
+    match g.perm(m).data.get(key) {
+        Some(Val::List(v)) => v,
+        _ => &[],
+    }
+}
+
+/// no more than this many are nested in one another
+const REMEMBERED: usize = 8;
+
+fn remember(g: &mut Game, m: PermId, key: DataKey, object: i64) {
+    let mut v = remembered(g, m, key).to_vec();
+    if v.len() == REMEMBERED {
+        v.remove(0);
+    }
+    v.push(Val::Int(object));
+    g.perm_mut(m).data.set(key, Val::List(v));
 }
 
 /// `pay_ward` without "becomes the target", for the removal, which says that before anyone may protect `m`
@@ -54,17 +75,19 @@ pub(crate) fn ward_cost(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
     let object = i64::from(g.object.0);
     let seen = actor != g.perm(m).owner && object != 0;
     if seen {
-        match g.perm(m).data.get(DataKey::WardSeen) {
-            Some(&Val::Int(n)) if n == object => return Ok(true), // paid as this spell or ability targeted it
-            Some(&Val::Int(n)) if n == -object => return Ok(false),
-            _ => {}
+        let seen = remembered(g, m, DataKey::WardSeen);
+        if seen.contains(&Val::Int(object)) {
+            return Ok(true); // paid as this spell or ability targeted it
+        }
+        if seen.contains(&Val::Int(-object)) {
+            return Ok(false);
         }
     }
     let prev = g.pay_for.take();
     let result = g.keep_object(|g| pay_ward_inner(g, actor, m));
     g.pay_for = prev;
     if seen && let Ok(paid) = result {
-        g.perm_mut(m).data.set(DataKey::WardSeen, Val::Int(if paid { object } else { -object }));
+        remember(g, m, DataKey::WardSeen, if paid { object } else { -object });
     }
     result
 }
