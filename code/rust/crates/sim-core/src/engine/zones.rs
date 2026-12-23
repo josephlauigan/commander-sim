@@ -2774,8 +2774,9 @@ pub fn lands_entered(g: &mut Game, p: PlayerId) -> Res<Vec<PermId>> {
 /// call is one land; if the sweep found none (a state check swept it first), no doubler adds anything.
 pub fn landfall(g: &mut Game, p: PlayerId) -> Res {
     let land = lands_entered(g, p)?.first().copied();
-    let inline =
-        (has(g, p, Tag::Landfall2) || g.player(p).lands.iter().any(|&l| card_tag(g, l, Tag::Fotd))).then_some(p);
+    let inline = (has(g, p, Tag::Landfall2)
+        || crate::impls::lands::controlled(g, p).any(|l| card_tag(g, l, Tag::Fotd)))
+    .then_some(p);
     let copies = hooks::listener_copies_for(g, Event::Landfall, "landfall", land, inline);
     let passes = 1 + copies.iter().copied().max().unwrap_or(0);
     // one landfall event: no queued trigger of it resolves before every pass has triggered (CR 603.3), so what an

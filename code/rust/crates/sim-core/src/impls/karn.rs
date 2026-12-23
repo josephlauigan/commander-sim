@@ -56,9 +56,9 @@ pub fn karn_of(g: &Game, p: PlayerId) -> Option<PermId> {
 /// land token that is also a creature (listed in `lands` and in `perms`) is counted once
 pub fn artifacts(g: &Game, p: PlayerId) -> u32 {
     let pl = g.player(p);
-    let lands =
-        pl.lands.iter().filter(|&&l| live(g, l) && !pl.perms.contains(&l) && is_art_card(g, g.perm(l).card())).count()
-            as u32;
+    let lands = crate::impls::lands::controlled(g, p)
+        .filter(|&l| !pl.perms.contains(&l) && is_art_card(g, g.perm(l).card()))
+        .count() as u32;
     crate::impls::sheoldred::artifact_count(g, p) as u32 + lands
 }
 

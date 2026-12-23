@@ -237,7 +237,7 @@ fn king_kw(g: &Game, src: Src, m: PermId, kw: Sym) -> bool {
 
 /// a Mountain of q's: a land with the type, or a nonbasic one under Blood Moon
 fn has_mountain(g: &Game, q: PlayerId) -> bool {
-    g.player(q).lands.iter().any(|&l| g.perm(l).on_bf && crate::engine::chars::land_types(g, l).has('R')) // layer 4
+    crate::impls::lands::controlled(g, q).any(|l| crate::engine::chars::land_types(g, l).has('R')) // layer 4
 }
 
 /// mountainwalk (Goblin King, any player's): b can't block the Goblin a while b's controller controls a Mountain

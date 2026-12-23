@@ -360,7 +360,7 @@ pub fn add_cmd_dmg(g: &mut Game, d: PlayerId, p: PlayerId, a: PermId, dmg: i32) 
 
 /// Glacial Chasm
 pub fn chasm(g: &Game, p: PlayerId) -> bool {
-    g.player(p).lands.iter().any(|&l| g.db.get(g.perm(l).card()).tag(Tag::Chasm))
+    crate::impls::lands::controlled(g, p).any(|l| g.db.get(g.perm(l).card()).tag(Tag::Chasm))
 }
 
 /// damage to p from an opponent would be prevented (attack and burn AIs look elsewhere)

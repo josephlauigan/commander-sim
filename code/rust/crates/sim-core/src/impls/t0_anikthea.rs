@@ -1407,7 +1407,7 @@ pub fn register_calix(r: &mut Registry, db: &CardDb) -> Result<(), String> {
 /// **Tainted Field / Tainted Wood**: {T}: Add {C}. {T}: Add {W}/{B} (or {B}/{G}). Activate only if you control a Swamp:
 /// without a Swamp (a land with the Swamp type) it taps for colourless only
 fn tainted_cols(g: &Game, p: PlayerId, l: crate::ids::PermId) -> Colors {
-    let swamp = g.player(p).lands.iter().any(|&x| {
+    let swamp = crate::impls::lands::controlled(g, p).any(|x| {
         let d = g.db.get(g.perm(x).card());
         d.has_subtype("swamp") || &*d.name == "Swamp"
     });

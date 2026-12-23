@@ -652,7 +652,7 @@ fn per_player_n(e: &Effect) -> Option<fn(&Game, PlayerId) -> i32> {
 }
 
 fn nonbasic_lands(g: &Game, q: PlayerId) -> i32 {
-    g.player(q).lands.iter().filter(|&&m| g.perm(m).cd.is_some_and(|c| !g.db.get(c).basic)).count() as i32
+    crate::impls::lands::controlled(g, q).filter(|&m| g.perm(m).cd.is_some_and(|c| !g.db.get(c).basic)).count() as i32
 }
 
 /// p has a use for its own graveyard now: a reanimation spell or Yawgmoth's Will in hand, or a graveyard engine out

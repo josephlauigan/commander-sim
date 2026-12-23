@@ -856,7 +856,7 @@ fn wayfarer(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(w) = tap_problem(g, p, m) {
         return say(w);
     }
-    if !g.opps(p).any(|q| g.player(q).lands.len() > g.player(p).lands.len()) {
+    if !g.opps(p).any(|q| crate::impls::lands::count(g, q) > crate::impls::lands::count(g, p)) {
         return say("No opponent controls more lands than you.");
     }
     if let Some(w) = pay(g, p, 0, "W", W) {
@@ -1373,7 +1373,7 @@ fn loot(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     }
     tap(g, m);
     plain(g, p, m, false, "look at the top six cards", move |g| {
-        let lands = g.player(p).lands.len() as u32;
+        let lands = crate::impls::lands::count(g, p) as u32;
         dig(
             g,
             p,

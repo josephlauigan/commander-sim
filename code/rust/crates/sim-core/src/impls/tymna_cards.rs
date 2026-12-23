@@ -694,7 +694,7 @@ fn dakkon_pt(g: &Game, p: PlayerId, _m: PermId) -> (i32, i32) {
 /// colours; it enters tapped, which is the compiled note)
 pub fn star_compass_cols(g: &Game, p: PlayerId) -> Colors {
     let mut s = Colors::NONE;
-    for &l in &g.player(p).lands {
+    for l in crate::impls::lands::controlled(g, p) {
         let letter = match &*g.db.get(g.perm(l).card()).name {
             "Plains" | "Snow-Covered Plains" => "W",
             "Island" | "Snow-Covered Island" => "U",
@@ -1276,7 +1276,7 @@ fn blocked_by(g: &Game, p: PlayerId, e: Option<&str>, m: PermId) -> usize {
     g.opps(p)
         .filter(|&q| g.player(q).alive)
         .filter(|&q| {
-            let nonbasic = g.player(q).lands.iter().any(|&l| g.perm(l).on_bf && !g.db.get(g.perm(l).card()).basic);
+            let nonbasic = crate::impls::lands::controlled(g, q).any(|l| !g.db.get(g.perm(l).card()).basic);
             g.player(q).perms.iter().any(|&b| {
                 let y = g.perm(b);
                 if !y.on_bf || y.phased || y.tapped || !g.is_creature(b) || !crate::engine::combat::can_block(g, b, m) {

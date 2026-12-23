@@ -174,11 +174,7 @@ fn rank(g: &Game, w: &Unit, pool_first: bool) -> Vec<i64> {
         Shape::Convoke => 7,
     };
     let granted = matches!(w.src, Source::Land(l) if exigent_grant(g, l));
-    let mut k = vec![
-        i64::from(!pool_first || kind != 4),
-        -restr,
-        i64::from(last_resort(w.src)),
-    ];
+    let mut k = vec![i64::from(!pool_first || kind != 4), -restr, i64::from(last_resort(w.src))];
     // what a tap for one mana of each pip costs, and for all its mana as generic
     let cost = |n: u32, col: &str| cheapest(g, w, n, col).map_or(-1, |x| i64::from(x.0.loss));
     k.push(cost(most_of(w), ""));
@@ -388,8 +384,7 @@ impl<'a> Search<'a> {
             return Some((Price::default(), vec![]));
         }
         let more = |s: &Spare, l: Level| l.all - s.free.all;
-        let all: u64 =
-            normal().map(|(_, s)| u64::from(s.buy.iter().map(|b| more(s, b.1)).max().unwrap_or(0))).sum();
+        let all: u64 = normal().map(|(_, s)| u64::from(s.buy.iter().map(|b| more(s, b.1)).max().unwrap_or(0))).sum();
         if all < short {
             return None;
         }
@@ -449,7 +444,9 @@ impl<'a> Search<'a> {
     /// the pips are placed: pay the generic mana
     fn finish(&mut self) {
         let spare = self.spare();
-        let Some(Generic { price, bought, lasts }) = self.buy(&spare, self.generic, self.lr, self.total) else { return };
+        let Some(Generic { price, bought, lasts }) = self.buy(&spare, self.generic, self.lr, self.total) else {
+            return;
+        };
         let total = self.total + price;
         if !self.ok(total) || !self.better(self.lr + lasts.len() as u32, total) {
             return;
@@ -553,7 +550,9 @@ pub(crate) fn most(g: &Game, p: PlayerId, u: &[Unit]) -> u32 {
         .iter()
         .map(|&w| match w.shape {
             Shape::Filter if w.lent.is_empty() => Unit { amt: 0, ..w },
-            Shape::Filter => Unit { cols: w.lent, amt: w.lent_n, shape: Shape::Lent, lent: Colors::NONE, lent_n: 0, ..w },
+            Shape::Filter => {
+                Unit { cols: w.lent, amt: w.lent_n, shape: Shape::Lent, lent: Colors::NONE, lent_n: 0, ..w }
+            }
             _ => w,
         })
         .collect();

@@ -722,7 +722,9 @@ fn map_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 // ================================================================== Inventors' Fair
 pub(crate) fn artifact_total(g: &Game, p: PlayerId) -> i32 {
     artifacts(g, p)
-        + g.player(p).lands.iter().filter(|&&l| g.db.get(g.perm(l).card()).types.has(Types::ARTIFACT)).count() as i32
+        + crate::impls::lands::controlled(g, p)
+            .filter(|&l| g.db.get(g.perm(l).card()).types.has(Types::ARTIFACT))
+            .count() as i32
 }
 
 /// At the beginning of your upkeep, if you control three or more artifacts, you gain 1 life.
@@ -824,7 +826,7 @@ fn passage_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 // ================================================================== Endless Atlas
 /// {2}, {T}: draw a card. Activate only if you control three or more lands with the same name.
 pub(crate) fn atlas_ready(g: &Game, p: PlayerId) -> bool {
-    let names: Vec<&str> = g.player(p).lands.iter().map(|&l| lname(g, g.perm(l).card())).collect();
+    let names: Vec<&str> = crate::impls::lands::controlled(g, p).map(|l| lname(g, g.perm(l).card())).collect();
     names.iter().any(|n| names.iter().filter(|&m| m == n).count() >= 3)
 }
 

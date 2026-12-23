@@ -130,7 +130,7 @@ pub fn crack(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
         }
         // the land comes in tapped unless the card says otherwise; Fabled Passage untaps it with four or more lands
         // (the Passage is gone: three others, and the new one)
-        let forced = kinds.is_none() && !(name == "Fabled Passage" && g.player(p).lands.len() >= 3);
+        let forced = kinds.is_none() && !(name == "Fabled Passage" && crate::impls::lands::count(g, p) >= 3);
         let tapped = if forced {
             true
         } else {

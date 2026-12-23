@@ -341,7 +341,7 @@ fn druid3_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     })
     .unwrap();
     crate::engine::turn::remove_land(g, p, l, None); // (parked: the creature stands in for it)
-    let n = g.player(p).lands.len() as i32 + 1;
+    let n = crate::impls::lands::count(g, p) as i32 + 1;
     let name = intern(&g.db.get(g.perm(l).card()).name);
     let m = g.new_perm(p, None, name, n, n);
     let x = g.perm_mut(m);
@@ -360,7 +360,7 @@ fn druid_size(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if g.perm(src).owner != p {
         return Ok(());
     }
-    let n = g.player(p).lands.len() as i32 + 1;
+    let n = crate::impls::lands::count(g, p) as i32 + 1;
     for m in g.player(p).perms.clone() {
         if g.perm(m).data.truthy(DataKey::DruidClass) {
             let x = g.perm_mut(m);
@@ -2043,7 +2043,7 @@ pub fn domain(g: &Game, p: PlayerId) -> i32 {
     BASIC
         .iter()
         .filter(|(t, n)| {
-            g.player(p).lands.iter().any(|&l| {
+            crate::impls::lands::controlled(g, p).any(|l| {
                 let d = g.db.get(g.perm(l).card());
                 &*d.name == *n || d.has_subtype(t)
             })

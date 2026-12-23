@@ -1197,7 +1197,7 @@ fn omnath_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
 
 /// +1/+1 per land on the battlefield and in the graveyard (common.SELF_PT)
 fn multani_pt(g: &Game, p: PlayerId, _m: PermId) -> (i32, i32) {
-    let k = g.player(p).lands.len() as i32 + gy_lands(g, p) as i32;
+    let k = crate::impls::lands::count(g, p) as i32 + gy_lands(g, p) as i32;
     (k, k)
 }
 
@@ -1705,10 +1705,8 @@ fn carpet(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let x = g
         .opps(p)
         .map(|q| {
-            g.player(q)
-                .lands
-                .iter()
-                .filter(|&&l| {
+            crate::impls::lands::controlled(g, q)
+                .filter(|&l| {
                     let d = g.db.get(g.perm(l).card());
                     d.has_subtype("island") || &*d.name == "Island"
                 })

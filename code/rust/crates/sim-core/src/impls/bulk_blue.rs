@@ -55,10 +55,8 @@ fn jace_loyalty(g: &Game, p: PlayerId) -> i32 {
 
 /// Islands p controls (basic Islands and anything with the Island type)
 fn islands(g: &Game, p: PlayerId) -> i32 {
-    g.player(p)
-        .lands
-        .iter()
-        .filter(|&&l| {
+    crate::impls::lands::controlled(g, p)
+        .filter(|&l| {
             let d = g.db.get(g.perm(l).card());
             &*d.name == "Island" || d.has_subtype("island")
         })

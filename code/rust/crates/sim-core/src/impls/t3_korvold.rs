@@ -101,16 +101,17 @@ pub(crate) fn worst_land(g: &Game, q: PlayerId) -> Option<PermId> {
         let cols = d.tags.str(Tag::C).map_or(0, |s| s.chars().count());
         (!g.perm(l).tapped, cols, !d.basic)
     };
-    lands.iter().copied().min_by_key(|&l| key(l))
+    lands.iter().copied().filter(|&l| !g.perm(l).phased).min_by_key(|&l| key(l))
 }
 
 /// q sacrifices its least useful land (Smallpox, Pox): it goes to the graveyard, the sacrifice triggers see it, and
 /// an opposing Tergrid takes it. Called by the ability language's land sacrifice too.
 pub fn sac_worst_land(g: &mut Game, q: PlayerId) -> Res {
-    let Some(mut l) = worst_land(g, q) else { return Ok(()) };
-    if crate::human::is_human(g, q) && g.player(q).lands.len() > 1 {
+    // (an animated land is a land too: given up once no other is left)
+    let Some(mut l) = worst_land(g, q).or_else(|| crate::impls::lands::controlled(g, q).next()) else { return Ok(()) };
+    if crate::human::is_human(g, q) && crate::impls::lands::count(g, q) > 1 {
         // practice mode: the person picks the land
-        let lands = g.player(q).lands.clone();
+        let lands: Vec<PermId> = crate::impls::lands::controlled(g, q).collect(); // an animated land too
         if let Some(m) = crate::human::cards::pick_perm(g, q, "choose", "Sacrifice which land?", &lands, None)? {
             l = m;
         }
@@ -122,6 +123,7 @@ pub fn sac_worst_land(g: &mut Game, q: PlayerId) -> Res {
 pub fn sac_given_land(g: &mut Game, q: PlayerId, l: PermId) -> Res {
     let cd = g.perm(l).card();
     crate::glog!(g, "    {} sacrifices {}", pname(g, q), g.db.get(cd).name);
+    super::lands::unanimate(g, q, l);
     super::lands::sac_land(g, q, l)?;
     if !g.hooks.is_empty() {
         let what = Call::Sacrifice { p: q, what: Sacrificed::Card(cd) };
@@ -683,7 +685,7 @@ fn pox_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
         }
     }
     for &q in &order {
-        let n = third(g.player(q).lands.len());
+        let n = third(crate::impls::lands::count(g, q));
         for _ in 0..n {
             sac_worst_land(g, q)?;
         }
@@ -713,7 +715,7 @@ fn pox_counts(g: &Game, q: PlayerId) -> (i32, usize, usize, usize) {
         (pl.life.max(0) + 2) / 3,
         crate::engine::values::hand_count(g, q).div_ceil(3),
         creatures_of(g, q).len().div_ceil(3),
-        pl.lands.len().div_ceil(3),
+        crate::impls::lands::count(g, q).div_ceil(3),
     )
 }
 

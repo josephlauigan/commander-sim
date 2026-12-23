@@ -776,7 +776,7 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
 }
 
 fn swamp_land(g: &Game, p: PlayerId) -> bool {
-    g.player(p).lands.iter().any(|&l| {
+    crate::impls::lands::controlled(g, p).any(|l| {
         let d = g.db.get(g.perm(l).card());
         d.has_subtype("swamp") || &*d.name == "Swamp"
     })

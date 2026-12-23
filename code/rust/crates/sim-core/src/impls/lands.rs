@@ -50,7 +50,7 @@ fn land_name(g: &Game, l: PermId) -> &str {
 }
 
 fn has_land(g: &Game, p: PlayerId, l: PermId) -> bool {
-    g.player(p).lands.contains(&l)
+    g.player(p).lands.contains(&l) && !g.perm(l).phased // (a phased-out permanent is not there: CR 702.26b)
 }
 
 fn opt(utility: f64, label: String, f: crate::hooks::PlanFn, arg: i64) -> Opt {
@@ -130,6 +130,19 @@ pub fn can_pay_without(g: &mut Game, p: PlayerId, l: PermId, generic: u32, pips:
     let ok = can_pay(g, p, generic, pips, false);
     g.player_mut(p).lands.insert(i, l);
     ok
+}
+
+/// Land l of p's, animated, stops being a creature so that it can leave the battlefield as the land it is: the creature
+/// goes and the land is back in `lands`. Nothing to do for a land that is not animated
+pub(crate) fn unanimate(g: &mut Game, p: PlayerId, l: PermId) {
+    let Some(i) = g.animated.iter().position(|a| a.0 == p && a.2 == l && g.perm(a.1).on_bf) else { return };
+    let (_, m, _) = g.animated.remove(i);
+    g.player_mut(p).perms.retain(|&x| x != m);
+    g.perm_mut(m).on_bf = false;
+    g.perm_mut(l).tapped = g.perm(m).tapped;
+    g.perm_mut(l).on_bf = true;
+    g.player_mut(p).lands.push(l);
+    g.bf_ver += 1;
 }
 
 /// lands.sac_land: p sacrifices land l (it goes to the graveyard)
@@ -499,7 +512,7 @@ fn ld_land_options(g: &mut Game, l: PermId, p: PlayerId, _post: Option<bool>) ->
         return Ok(vec![]);
     }
     let Some((q, t)) = best_key_land(g, p) else { return Ok(vec![]) };
-    if land_name(g, l) == "Tectonic Edge" && g.player(q).lands.len() < 4 {
+    if land_name(g, l) == "Tectonic Edge" && count(g, q) < 4 {
         return Ok(vec![]);
     }
     let label = format!("{} -> {}", land_name(g, l), land_name(g, t));
@@ -899,7 +912,7 @@ fn is_island(g: &Game, l: PermId) -> bool {
 
 /// enters untapped with three other Islands, then puts the best instant or sorcery from the graveyard on top
 fn sanctuary(g: &mut Game, p: PlayerId, l: PermId) -> Res {
-    let islands = g.player(p).lands.iter().filter(|&&x| x != l && is_island(g, x)).count();
+    let islands = controlled(g, p).filter(|&x| x != l && is_island(g, x)).count();
     if islands >= 3 {
         g.perm_mut(l).tapped = false; // enters untapped: a replacement
     }
@@ -1069,11 +1082,8 @@ pub fn play_land_card_free(g: &mut Game, p: PlayerId, c: CardId) {
 // ------------------------------------------------------------------ Emeria, the Sky Ruin
 /// enters tapped; with seven Plains, each upkeep returns the best creature card from the graveyard
 fn emeria(g: &mut Game, _l: PermId, p: PlayerId) -> Res {
-    let plains = g
-        .player(p)
-        .lands
-        .iter()
-        .filter(|&&x| {
+    let plains = controlled(g, p)
+        .filter(|&x| {
             let d = g.db.get(g.perm(x).card());
             &*d.name == "Plains" || d.has_subtype("plains")
         })
@@ -1216,7 +1226,7 @@ fn spire_cols(g: &Game, p: PlayerId, _l: PermId) -> Colors {
 fn orchard_cols(g: &Game, p: PlayerId, _l: PermId) -> Colors {
     let mut cols = Colors::NONE;
     for q in g.opps(p) {
-        for &x in &g.player(q).lands {
+        for x in controlled(g, q) {
             let d = g.db.get(g.perm(x).card());
             if &*d.name == "Exotic Orchard" {
                 continue;

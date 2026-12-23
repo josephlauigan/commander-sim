@@ -451,7 +451,7 @@ pub fn check_equip(g: &Game, p: PlayerId, e: PermId, target: PermId) -> Option<S
 /// does p control a land that is a Swamp now (a person's Snuff Out)? The land's current types: Urborg makes every land
 /// one, Blood Moon makes a nonbasic land a Mountain only (`chars::land_types`); a phased-out land is not there
 pub fn human_swamp_land(g: &Game, p: PlayerId) -> bool {
-    g.player(p).lands.iter().any(|&l| {
+    crate::impls::lands::controlled(g, p).any(|l| {
         let x = g.perm(l);
         x.on_bf && !x.phased && engine::chars::land_types(g, l).has('B')
     })
@@ -524,7 +524,8 @@ fn check_counter_by(g: &Game, p: PlayerId, ctr: CardId, spell: CardId, tapping: 
     }
     let (gn, pips) = engine::stack::counter_cost(g, ctr, Some(spell), Some(p));
     let problem = if tapping {
-        (!mana::can_tap_to_pay(g, p, gn, &pips)).then(|| format!("You can't pay {} by tapping your sources.", mana::cost_text(gn, &pips)))
+        (!mana::can_tap_to_pay(g, p, gn, &pips))
+            .then(|| format!("You can't pay {} by tapping your sources.", mana::cost_text(gn, &pips)))
     } else {
         mana::card_cost_problem(g, p, ctr, gn, &pips)
     };
@@ -710,7 +711,8 @@ fn check_cast_gy_by(g: &Game, p: PlayerId, c: CardId, tapping: bool) -> Option<S
         return Some(format!("{name} has no creature card to return."));
     }
     if tapping {
-        return (!mana::can_tap_to_pay(g, p, gn, &pips)).then(|| format!("Can't cast {name} from your graveyard: your sources can't pay for it."));
+        return (!mana::can_tap_to_pay(g, p, gn, &pips))
+            .then(|| format!("Can't cast {name} from your graveyard: your sources can't pay for it."));
     }
     mana::card_cost_problem(g, p, c, gn, &pips).map(|why| format!("Can't cast {name} from your graveyard. {why}"))
 }

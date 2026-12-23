@@ -778,7 +778,7 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
         .players
         .iter()
         .filter(|q| q.alive)
-        .any(|q| q.lands.iter().any(|&l| g.db.get(g.perm(l).card()).tag(Tag::Tabernacle)));
+        .any(|q| crate::impls::lands::controlled(g, q.id).any(|l| g.db.get(g.perm(l).card()).tag(Tag::Tabernacle)));
     if tabernacle {
         // The Tabernacle at Pendrell Vale: each creature is destroyed unless its controller pays {1}
         let mut cr: Vec<_> =
@@ -809,7 +809,9 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
             lose_life(g, p, cost, Some(p), "other", None)?;
             crate::glog!(g, "  {} pays {} life for Glacial Chasm", g.player(p).name, cost);
         } else {
-            let l = g.player(p).lands.iter().copied().find(|&l| g.db.get(g.perm(l).card()).tag(Tag::Chasm)).unwrap();
+            let l =
+                crate::impls::lands::controlled(g, p).find(|&l| g.db.get(g.perm(l).card()).tag(Tag::Chasm)).unwrap();
+            crate::impls::lands::unanimate(g, p, l);
             remove_land(g, p, l, Some(Zone::Gy));
             g.player_mut(p).chasm_age = 0;
             crate::glog!(g, "  {} lets Glacial Chasm go", g.player(p).name);
@@ -990,7 +992,7 @@ pub fn yawg_cleanup(g: &mut Game, p: PlayerId) {
 /// cleanup step's discard to seven reads it, and so does the AI's valuing of a draw at the end step (`karn_gilded`)
 pub fn no_max_hand(g: &Game, p: PlayerId) -> bool {
     has(g, p, Tag::Nomax)
-        || g.player(p).lands.iter().any(|&l| g.db.get(g.perm(l).card()).tag(Tag::Nomax))
+        || crate::impls::lands::controlled(g, p).any(|l| g.db.get(g.perm(l).card()).tag(Tag::Nomax))
         || g.player(p).nomax_turn == Some(g.player(p).turns)
         || g.player(p).t0s.nomax
 }

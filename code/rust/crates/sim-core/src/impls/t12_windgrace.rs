@@ -150,7 +150,8 @@ fn key_land(g: &Game, l: PermId) -> bool {
 
 /// p's least useful land (not `except`): not a key land, tapped first, the fewest colours, a basic first
 fn worst_land(g: &Game, p: PlayerId, except: Option<PermId>) -> Option<PermId> {
-    let ls: Vec<PermId> = g.player(p).lands.iter().copied().filter(|&l| Some(l) != except).collect();
+    let ls: Vec<PermId> =
+        g.player(p).lands.iter().copied().filter(|&l| Some(l) != except && !g.perm(l).phased).collect();
     min_by(&ls, |l| {
         let d = g.db.get(g.perm(l).card());
         100.0 * key_land(g, l) as i32 as f64
@@ -775,7 +776,7 @@ fn nissa_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
 
 /// the best creature card in p's hand or graveyard with mana value up to p's land count
 fn nissa_pick(g: &Game, p: PlayerId) -> Option<CardId> {
-    let n = g.player(p).lands.len() as u32;
+    let n = crate::impls::lands::count(g, p) as u32;
     let pl = g.player(p);
     let cs: Vec<CardId> =
         pl.hand.iter().chain(&pl.gy).copied().filter(|&c| g.db.get(c).creature && g.db.get(c).cmc <= n).collect();
@@ -897,7 +898,7 @@ fn realms_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// how many lands Scapeshift should sacrifice (and find): all of them, up to the lands in the library
 fn shift_n(g: &Game, p: PlayerId) -> usize {
     let lib = searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).count();
-    g.player(p).lands.len().min(lib)
+    crate::impls::lands::count(g, p).min(lib)
 }
 
 fn shift_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
@@ -915,7 +916,8 @@ fn shift_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 fn shift_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     let n = shift_n(g, p);
     for _ in 0..n {
-        let Some(l) = worst_land(g, p, None).or_else(|| g.player(p).lands.first().copied()) else { break };
+        let Some(l) = worst_land(g, p, None).or_else(|| crate::impls::lands::controlled(g, p).next()) else { break };
+        crate::impls::lands::unanimate(g, p, l);
         sac_land(g, p, l)?;
     }
     let lib: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();

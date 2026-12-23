@@ -924,7 +924,7 @@ fn kaldra_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 /// equipped creature +1/+1 per land you control (common.CREATURE_PT)
 fn blackblade_pt(g: &Game, m: PermId) -> (i32, i32) {
     let k = attached_named(g, m, "Blackblade Reforged").len() as i32;
-    let n = k * g.player(owner(g, m)).lands.len() as i32;
+    let n = k * crate::impls::lands::count(g, owner(g, m)) as i32;
     (n, n)
 }
 
@@ -1025,7 +1025,7 @@ static DAKKON: [WalkerAb; 3] = [
 
 /// Dakkon, Shadow Slayer enters with loyalty equal to your lands
 fn dakkon_enters(g: &mut Game, p: PlayerId, m: PermId) -> Res {
-    let n = g.player(p).lands.len() as i32;
+    let n = crate::impls::lands::count(g, p) as i32;
     g.perm_mut(m).loyalty = Some(n);
     Ok(())
 }
@@ -1339,11 +1339,8 @@ fn cromat_combat(g: &mut Game, src: Src, p: PlayerId) -> Res {
 
 /// Korlash: power and toughness equal to your Swamps (grandeur needs a second copy: never in a singleton deck)
 fn korlash_pt(g: &Game, p: PlayerId, _m: PermId) -> (i32, i32) {
-    let n = g
-        .player(p)
-        .lands
-        .iter()
-        .filter(|&&l| crate::engine::chars::land_types(g, l).has('B')) // layer 4: Urborg, Leyline, Blood Moon
+    let n = crate::impls::lands::controlled(g, p)
+        .filter(|&l| crate::engine::chars::land_types(g, l).has('B')) // layer 4: Urborg, Leyline, Blood Moon
         .count() as i32;
     (n, n)
 }

@@ -348,7 +348,7 @@ fn angels_damage(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _d
     if most(g, &|g, q| crate::engine::values::hand_count(g, q)) {
         draw(g, p, 1, false)?;
     }
-    if most(g, &|g, q| g.player(q).lands.len()) {
+    if most(g, &|g, q| crate::impls::lands::count(g, q)) {
         crate::engine::zones::add_treasure(g, p, 1)?;
     }
     if most(g, &|g, q| g.player(q).life.max(0) as usize) {

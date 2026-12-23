@@ -3783,7 +3783,7 @@ fn lavinia(g: &Game, src: Src, caster: PlayerId, c: CardId, _zone: Sym) -> bool 
     if caster == owner(g, src) || d.creature {
         return true;
     }
-    d.cmc as usize <= g.player(caster).lands.len()
+    d.cmc as usize <= crate::impls::lands::count(g, caster)
         && !(d.tag(Tag::Free) && !can_pay(g, caster, d.generic, &d.pips, false))
 }
 

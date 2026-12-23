@@ -139,13 +139,13 @@ pub fn can_block(g: &Game, b: PermId, a: PermId) -> bool {
         return false; // Speed, Young Avenger: only creatures with haste can block it
     }
     if cardcode::granted_kw(g, a, "forestwalk")
-        && g.player(xb.owner).lands.iter().any(|&l| crate::impls::t3_marwyn::is_forest(g, l))
+        && crate::impls::lands::controlled(g, xb.owner).any(|l| crate::impls::t3_marwyn::is_forest(g, l))
     // Yavimaya: every land
     {
         return false;
     }
     if ca.is_some_and(|d| d.tag(Tag::Swampwalk))
-        && g.player(xb.owner).lands.iter().any(|&l| {
+        && crate::impls::lands::controlled(g, xb.owner).any(|l| {
             matches!(&*g.db.get(g.perm(l).card()).name, "Swamp" | "Watery Grave" | "Blood Crypt" | "Overgrown Tomb")
         })
     {

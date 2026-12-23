@@ -101,7 +101,7 @@ fn plan(utility: f64, label: String, f: crate::hooks::PlanFn, arg: i64) -> Opt {
 
 /// the Plains p controls (any land with the Plains type)
 pub fn plains(g: &Game, p: PlayerId) -> u32 {
-    g.player(p).lands.iter().filter(|&&l| g.db.get(g.perm(l).card()).has_subtype("plains")).count() as u32
+    crate::impls::lands::controlled(g, p).filter(|&l| g.db.get(g.perm(l).card()).has_subtype("plains")).count() as u32
 }
 
 /// a flag set for the rest of this turn
@@ -1171,8 +1171,8 @@ const EXPLORER: &str = "Oreskos Explorer";
 
 /// the opponents of p that control more lands than p
 fn land_leaders(g: &Game, p: PlayerId) -> u32 {
-    let n = g.player(p).lands.len();
-    g.opps(p).filter(|&q| g.player(q).lands.len() > n).count() as u32
+    let n = crate::impls::lands::count(g, p);
+    g.opps(p).filter(|&q| crate::impls::lands::count(g, q) > n).count() as u32
 }
 
 fn behind_on_lands(g: &Game, p: PlayerId) -> bool {
@@ -1255,7 +1255,7 @@ fn keeper_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
     }
     // two abilities, each with its own intervening "if" (CR 603.4) and its own trigger: a window for each. An unprobed
     // whole trigger reads the second "if" now, before the first ability's effects (its trigger time)
-    let smaller = |g: &Game| g.player(p).lands.len() > g.player(o).lands.len();
+    let smaller = |g: &Game| crate::impls::lands::count(g, p) > crate::impls::lands::count(g, o);
     let whole = g.trig_abs == 0 && !g.trig_probe;
     let t1 = !whole || smaller(g);
     let fewer = |g: &Game| creatures(g, p).len() > creatures(g, o).len();
@@ -1294,7 +1294,7 @@ fn map_landfall(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if o == p || !g.player(p).alive {
         return Ok(());
     }
-    let ahead = |g: &Game| g.player(p).lands.len() > g.player(o).lands.len();
+    let ahead = |g: &Game| crate::impls::lands::count(g, p) > crate::impls::lands::count(g, o);
     let pick = |g: &Game| {
         g.player(o)
             .hand

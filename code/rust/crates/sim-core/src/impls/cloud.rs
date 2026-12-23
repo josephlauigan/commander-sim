@@ -241,7 +241,7 @@ pub fn evasion_blocked(g: &Game, b: PermId, a: PermId) -> bool {
             // nonbasic landwalk: unblockable while the defending player controls a nonbasic land
             "Trailblazer's Boots" => {
                 let d = owner(g, b);
-                if d != p && g.player(d).lands.iter().any(|&l| g.perm(l).on_bf && !g.db.get(g.perm(l).card()).basic) {
+                if d != p && crate::impls::lands::controlled(g, d).any(|l| !g.db.get(g.perm(l).card()).basic) {
                     return true;
                 }
             }
