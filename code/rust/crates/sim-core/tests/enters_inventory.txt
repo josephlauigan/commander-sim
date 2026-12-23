@@ -298,6 +298,7 @@ Mouth of the Storm | Etb | T
 Multani, Yavimaya's Avatar | Etb | S
 Muxus, Goblin Grandee | Etb | T
 Mystic Sanctuary | LandEtb | M | an_opponents_elesh_blanks_mystic_sanctuarys_return an_opponents_elesh_leaves_mystic_sanctuary_untapped | enters untapped is a replacement; the return is a trigger
+Mystic Snake | Etb | T |  | a trigger that runs at once (marked enter_trigger)
 Necrosquito | Etb | S |  | enters with counters, size rule
 Needleverge Pathway // Pillarverge Pathway | LandEtb | S |  | a face choice as it enters
 Nessian Wanderer | Etb | T
@@ -399,6 +400,7 @@ Soul-Guide Lantern | Etb | T
 Specimen Freighter | Etb | T
 Spectra Ward | Etb | S
 Spellseeker | Etb | T
+Spellstutter Sprite | Etb | T |  | a trigger that runs at once (marked enter_trigger)
 Spelunking | Etb | T
 Spider Umbra | Etb | S
 Spine of Ish Sah | Etb | T

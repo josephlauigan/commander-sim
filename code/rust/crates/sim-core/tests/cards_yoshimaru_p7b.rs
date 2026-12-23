@@ -365,7 +365,7 @@ fn palace_jailer_exiles_a_creature_a_person_must_pick_even_when_the_ai_would_not
 fn palace_jailer_is_two_triggers_that_use_the_stack_one_after_the_other() {
     let mut g = tbl();
     perm(&mut g, P1, "Baneslayer Angel");
-    hand(&mut g, P1, &["Counterspell"]); // something to respond with, so that the opponent is given priority
+    hand(&mut g, P1, &["Brainstorm"]); // something to respond with, so that the opponent is given priority
     pool(&mut g, P1, &[('U', 2)]);
     let seen = Arc::new(Mutex::new(vec![]));
     let s2 = seen.clone();

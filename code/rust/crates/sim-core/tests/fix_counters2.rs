@@ -226,3 +226,20 @@ fn a_person_counters_their_own_spell_when_they_choose_to() {
     assert_eq!(human::cast_counterspell(&mut g, P0, c).unwrap(), None);
     assert!(countered(&g, id));
 }
+
+// ------------------------------------------------------------------ Perplex
+#[test]
+fn an_ai_spends_perplex_only_on_a_caster_who_has_cards_to_lose() {
+    for (cards, spent) in [(0, false), (2, true)] {
+        let mut g = game();
+        let c = hand(&mut g, P0, &["Perplex"])[0];
+        lands(&mut g, P0, "Underground Sea", 3, false);
+        for _ in 0..cards {
+            hand(&mut g, P1, &["Island"]);
+        }
+        push(&mut g, P1, "Demonic Tutor", Ctx::default(), 10.0);
+        g.stack.last_mut().unwrap().aff = vec![(P0, 12.0)];
+        respond_often(&mut g, P0);
+        assert_eq!(!g.player(P0).hand.contains(&c), spent, "{cards} cards in the caster's hand");
+    }
+}

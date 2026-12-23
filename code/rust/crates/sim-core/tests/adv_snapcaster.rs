@@ -626,7 +626,7 @@ fn hexing_squelcher_protects_flashback_against_a_held_counterspell() {
     });
     assert!(cast::cast_card(&mut g, P0, c, "gy", Ctx::default()).unwrap());
     assert!(g.player(P0).exile.contains(&c));
-    assert!(g.player(P1).hand.contains(&card(&g, "Counterspell")));
-    // Uncounterable spells may still be targeted; the ordinary pass path must also terminate.
+    // Uncounterable spells may still be targeted (CR 115.4, 701.5): the Counterspell is cast and does nothing
+    assert!(g.player(P1).gy.contains(&card(&g, "Counterspell")), "{:?}", h.asked());
     assert!(h.asked().len() < 20);
 }
