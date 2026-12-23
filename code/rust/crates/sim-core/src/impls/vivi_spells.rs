@@ -302,11 +302,11 @@ fn ask_shoal(g: &mut Game, p: PlayerId, c: CardId, way: &Way, ctx: &mut Ctx) -> 
 }
 
 // ------------------------------------------------------------------ the AI's combat tricks
-/// p's attackers nothing blocks, and what one of them must gain to finish d (`ai::lethal`)
-fn lethal_need(g: &Game, p: PlayerId, atk: &[PermId], d: PlayerId, assign: &Assign) -> Vec<(PermId, i32)> {
+/// p's attackers nothing blocks, and what one of them must gain to finish d when `c` pumps it (`ai::lethal`)
+fn lethal_need(g: &Game, p: PlayerId, c: CardId, atk: &[PermId], d: PlayerId, assign: &Assign) -> Vec<(PermId, i32)> {
     let open: Vec<PermId> =
         atk.iter().copied().filter(|&m| g.perm(m).on_bf && !assign.iter().any(|x| x.0 == m)).collect();
-    lethal::boost_needed(g, p, d, &open)
+    lethal::boost_needed(g, p, d, &open, lethal::cast_gain(g, d, p, c))
 }
 
 fn shoal_blocks(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], d: PlayerId, assign: &mut Assign) -> Res {
@@ -314,7 +314,7 @@ fn shoal_blocks(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], d: PlayerI
         return Ok(());
     }
     let targets = creature_targets(g, p, red());
-    let needs = lethal_need(g, p, atk, d, assign);
+    let needs = lethal_need(g, p, c, atk, d, assign);
     let Some((t, need)) = needs.into_iter().filter(|n| targets.contains(&n.0)).min_by_key(|n| n.1) else {
         return Ok(());
     };
@@ -510,7 +510,7 @@ fn identity_blocks(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], d: Play
     }
     let targets = identity_targets(g, p);
     // what changes: base power becomes 3
-    let needs = lethal_need(g, p, atk, d, assign);
+    let needs = lethal_need(g, p, c, atk, d, assign);
     let pick = needs.into_iter().find(|n| targets.contains(&n.0) && 3 - g.perm(n.0).pow >= n.1);
     let Some((t, _)) = pick else { return Ok(()) };
     let (gn, pips) = cost_of(g, p, c);
@@ -531,7 +531,7 @@ fn ride_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
 }
 
 /// the AI's Ride: a creature that could not attack without haste, or any attacker when +3 finishes an opponent
-fn ride_pick(g: &Game, p: PlayerId) -> Option<(PermId, f64)> {
+fn ride_pick(g: &Game, p: PlayerId, c: CardId) -> Option<(PermId, f64)> {
     let mine: Vec<PermId> = creature_targets(g, p, red())
         .into_iter()
         .filter(|&m| owner(g, m) == p && !g.perm(m).noatk && !g.perm(m).tapped)
@@ -542,7 +542,9 @@ fn ride_pick(g: &Game, p: PlayerId) -> Option<(PermId, f64)> {
     let finishing = |m: PermId| {
         let with: Vec<PermId> = swing.iter().copied().chain((!ready(m)).then_some(m)).collect();
         g.opps(p).any(|q| {
-            !lethal::finishes_through(g, p, q, &swing, None) && lethal::finishes_through(g, p, q, &with, Some((m, 3)))
+            let gain = lethal::cast_gain(g, q, p, c);
+            !lethal::finishes_through(g, p, q, &swing, None)
+                && lethal::finishes_through_after(g, p, q, &with, Some((m, 3)), gain)
         })
     };
     let best = max_by(&mine, |m| (if ready(m) { 0.0 } else { 100.0 }) + epow(g, m) as f64)?;
@@ -561,7 +563,7 @@ fn ride_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
         return Ok(vec![]);
     }
     let (gn, pips) = cost_of(g, p, c);
-    let Some((_, utility)) = ride_pick(g, p) else { return Ok(vec![]) };
+    let Some((_, utility)) = ride_pick(g, p, c) else { return Ok(vec![]) };
     if !can_pay_spell(g, p, c, gn, &pips, false) {
         return Ok(vec![]);
     }
@@ -571,7 +573,7 @@ fn ride_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
 fn ride_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let (gn, pips) = cost_of(g, p, c);
-    let Some((t, _)) = ride_pick(g, p) else { return Ok(false) };
+    let Some((t, _)) = ride_pick(g, p, c) else { return Ok(false) };
     if !g.player(p).hand.contains(&c) || !pay_spell(g, p, c, gn, &pips, false)? {
         return Ok(false);
     }
@@ -599,7 +601,7 @@ fn ride_gy_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
     if !payable {
         return Ok(vec![]);
     }
-    let utility = ride_pick(g, p).map_or(1.0, |(_, u)| u - 0.5);
+    let utility = ride_pick(g, p, c).map_or(1.0, |(_, u)| u - 0.5);
     Ok(vec![action(utility, "harmonize Wild Ride ({4}{R}, tap a creature to reduce)", harmonize_go, c)])
 }
 
@@ -619,7 +621,7 @@ fn payable_tapping(g: &mut Game, p: PlayerId, c: CardId, tapper: Option<PermId>)
 /// the AI's harmonize: its target, and the creature it taps (the most power that leaves the cost payable). When the ride
 /// is to finish an opponent, the payment is tried on a copy first: the attack must still finish after it.
 fn harmonize_plan(g: &mut Game, p: PlayerId, c: CardId) -> Option<(PermId, Option<PermId>)> {
-    let (t, utility) = ride_pick(g, p)?;
+    let (t, utility) = ride_pick(g, p, c)?;
     let mut tappers: Vec<PermId> = untapped(g, p).into_iter().filter(|&m| m != t).collect();
     tappers.sort_by_key(|&m| std::cmp::Reverse(epow(g, m)));
     for m in tappers.into_iter().map(Some).chain([None]) {
@@ -633,7 +635,7 @@ fn harmonize_plan(g: &mut Game, p: PlayerId, c: CardId) -> Option<(PermId, Optio
                 after.perm_mut(m).tapped = true;
             }
             if !matches!(pay_spell(&mut after, p, c, generic, "R", false), Ok(true))
-                || ride_pick(&after, p).is_none_or(|(_, u)| u < FINISHING)
+                || ride_pick(&after, p, c).is_none_or(|(_, u)| u < FINISHING)
             {
                 continue;
             }
@@ -926,7 +928,7 @@ pub fn ai_free(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> bool {
             weak.is_some()
         }
         RIDE => {
-            ctx.target = ride_pick(g, p).map(|(t, _)| t);
+            ctx.target = ride_pick(g, p, c).map(|(t, _)| t);
             ctx.target.is_some()
         }
         BOOMERANG => {

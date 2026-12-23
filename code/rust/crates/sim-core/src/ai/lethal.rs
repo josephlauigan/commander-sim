@@ -255,6 +255,18 @@ pub fn finishes_through(
     attackers: &[PermId],
     boost: Option<(PermId, i32)>,
 ) -> bool {
+    finishes_through_after(g, p, q, attackers, boost, 0)
+}
+
+/// `finishes_through` after a cast for the attack that gives q `gain` life (`cast_gain`)
+pub fn finishes_through_after(
+    g: &Game,
+    p: PlayerId,
+    q: PlayerId,
+    attackers: &[PermId],
+    boost: Option<(PermId, i32)>,
+    gain: i32,
+) -> bool {
     let extra = |m: PermId| boost.filter(|b| b.0 == m).map_or(0, |b| b.1);
     let ready = |&b: &PermId| g.is_creature(b) && !g.perm(b).tapped && !g.perm(b).phased;
     let blockers: Vec<PermId> = g.player(q).perms.iter().copied().filter(ready).collect();
@@ -267,7 +279,7 @@ pub fn finishes_through(
     if !g.player(q).life_locked {
         start.life = start.life.saturating_add(back);
     }
-    start.life = start.life.saturating_add(death_gain(g, q, attackers, &blockers));
+    start.life = start.life.saturating_add(death_gain(g, q, attackers, &blockers)).saturating_add(gain);
     let hit = |t: &mut Toll, m: PermId| strikes(g, p, m, extra(m)).for_each(|b| t.hit(g, b));
     let commanders = attackers.iter().copied().filter(|&m| g.perm(m).is_cmd).map(Way::Commander);
     [Way::Life, Way::Poison].into_iter().chain(commanders).any(|way| {
@@ -311,12 +323,20 @@ fn give_blocker(a: usize, can: &[Vec<usize>], blocking: &mut [Option<usize>], tr
 }
 
 /// the least power one of the unblocked `open` attackers must gain for their damage to finish d, for each that could
-/// (empty when the attack finishes d as it stands, or nothing would)
-pub fn boost_needed(g: &Game, p: PlayerId, d: PlayerId, open: &[PermId]) -> Vec<(PermId, i32)> {
+/// (empty when the attack finishes d as it stands, or nothing would). `gain`: the life d has from the cast that pumps
+/// (`cast_gain`)
+pub fn boost_needed(g: &Game, p: PlayerId, d: PlayerId, open: &[PermId], gain: i32) -> Vec<(PermId, i32)> {
     if finishes(g, d, &landed(g, p, open, None)) {
         return vec![];
     }
+    let mut start = Toll::new(g, d);
+    start.life = start.life.saturating_add(gain);
+    let boosted = |m: PermId, x: i32| {
+        let mut t = start.clone();
+        landed(g, p, open, Some((m, x))).into_iter().for_each(|b| t.hit(g, b));
+        t.finished(g)
+    };
     // 40: no X this cast ever pays is larger
-    let need = |m: PermId| (1..=40).find(|&x| finishes(g, d, &landed(g, p, open, Some((m, x)))));
+    let need = |m: PermId| (1..=40).find(|&x| boosted(m, x));
     open.iter().filter_map(|&m| need(m).map(|x| (m, x))).collect()
 }

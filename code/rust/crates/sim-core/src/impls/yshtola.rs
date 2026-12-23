@@ -167,9 +167,10 @@ fn curiosity_host(g: &Game, p: PlayerId, cands: &[PermId]) -> Option<PermId> {
 pub(crate) static CURIOSITY: AuraSpec =
     AuraSpec { target: "either", cast_target: true, cast_pick: Some(curiosity_host), ..AURA };
 
-/// yshtola.may_draw: draws are skipped with three cards or fewer left in the library
+/// yshtola.may_draw: the AI leaves the cards its next draws need (`guards::library_reserve`)
 fn may_draw(g: &Game, p: PlayerId) -> bool {
-    g.player(p).library.len() > 3 || (crate::human::is_human(g, p) && !g.player(p).library.is_empty()) // a person decides for themselves
+    let left = g.player(p).library.len();
+    left > 0 && (crate::human::is_human(g, p) || left > crate::ai::guards::library_reserve(g, p)) // a person decides for themselves
 }
 
 /// "enchanted creature deals damage to an opponent", combat or not, as the damage is dealt

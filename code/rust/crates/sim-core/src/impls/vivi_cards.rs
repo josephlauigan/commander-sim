@@ -14,6 +14,7 @@ use super::faces;
 use super::noncombat_damage;
 use super::vivi_spells;
 use crate::ai::guards;
+use crate::ai::lethal::{self, Blow};
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::life::{check_state, gain, lose_life, lose_life_dealt};
@@ -188,10 +189,11 @@ fn niv_hit(g: &mut Game, src: Src, hit: Damage) -> Res {
 }
 
 /// Thor, Virtue of Courage: "you may exile that many cards from the top of your library. You may play those cards this
-/// turn." The AI declines only when it would leave itself fewer than three cards to draw.
+/// turn." The AI declines only when too few cards would be left for its next draws (`guards::library_reserve`).
 fn exile_hit(g: &mut Game, src: Src, hit: Damage) -> Res {
     let o = owner(g, src);
-    if !is_human(g, o) && g.player(o).library.len() < hit.n as usize + 3 {
+    let left = g.player(o).library.len().saturating_sub(hit.n as usize);
+    if !is_human(g, o) && left < guards::library_reserve(g, o) {
         return Ok(());
     }
     if !may_window(g, o, Some(src), &format!("exile {} cards to play this turn", hit.n), Some(5.0))? {
@@ -259,17 +261,19 @@ fn blaze_ctx(t: Target) -> Ctx {
 /// the AI's Blaze: an opponent it kills, else the creature it kills that is worth most (2 or more)
 fn blaze_pick(g: &Game, p: PlayerId) -> Option<(Target, f64)> {
     let legal = choices::damage_targets(g, p, red());
-    if let Some(q) = g.opps(p).find(|&q| g.player(q).life <= 2 && legal.contains(&Target::Player(q))) {
+    let blaze = faces::face(g, "Embereth Blaze");
+    let kills = |q: PlayerId| lethal::finishes(g, q, &[Blow::spell(p, 2 - lethal::cast_gain(g, q, p, blaze))]);
+    if let Some(q) = g.opps(p).find(|&q| legal.contains(&Target::Player(q)) && kills(q)) {
         return Some((Target::Player(q), 50.0));
     }
-    let kills: Vec<PermId> = legal
+    let dead: Vec<PermId> = legal
         .iter()
         .filter_map(|&t| match t {
             Target::Perm(m) if owner(g, m) != p && g.is_creature(m) && etgh(g, m) <= 2 => Some(m),
             _ => None,
         })
         .collect();
-    let m = max_by(&kills, |m| pval(g, m)).filter(|&m| pval(g, m) >= 2.0)?;
+    let m = max_by(&dead, |m| pval(g, m)).filter(|&m| pval(g, m) >= 2.0)?;
     Some((Target::Perm(m), 1.0 + pval(g, m) / 2.0))
 }
 

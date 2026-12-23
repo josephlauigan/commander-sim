@@ -1,7 +1,7 @@
 //! Repairs after the third review of the Vivi list's branch.
 
-use sim_core::ai::{guards, lethal, search};
-use sim_core::engine::{cast, life, removal, stack, turn, zones};
+use sim_core::ai::{brain, guards, lethal, search};
+use sim_core::engine::{cast, combat, life, removal, stack, turn, zones};
 use sim_core::human::legal;
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::impls::faces;
@@ -357,6 +357,97 @@ fn a_countered_or_commandeered_face_moves_its_card_to_its_owner() {
         let p = g.player(P);
         for c in [real, spell] {
             assert!(!p.gy.contains(&c) && !p.exile.contains(&c) && !p.hand.contains(&c), "{name} {mode:?}");
+        }
+    }
+}
+
+/// an unblocked attack by P's creature a on Q, with the tricks of P's hand, through combat damage
+fn unblocked(g: &mut Game, a: PermId) {
+    combat::resolve_combat(g, P, &[a], Q, &[a]).unwrap();
+    life::check_state(g).unwrap();
+}
+
+#[test]
+fn a_blaze_or_a_pump_is_not_judged_lethal_past_the_life_its_casting_gives() {
+    let kambal = |g: &mut Game| {
+        let k = perm(g, Q, "Kambal, Consul of Allocation");
+        g.perm_mut(k).tapped = true; // no blocker
+    };
+    let labels = |g: &mut Game| -> Vec<String> {
+        brain::main_options(g, P, false).unwrap().into_iter().map(|o| o.label).collect()
+    };
+    for watched in [false, true] {
+        // Embereth Blaze's 2 damage
+        let mut g = seat3("sisay-legends-toolbox");
+        lands(&mut g, P, "Mountain", 3, false);
+        g.player_mut(Q).life = 2;
+        g.player_mut(R).life = 40;
+        hand(&mut g, P, &["Virtue of Courage // Embereth Blaze"]);
+        if watched {
+            kambal(&mut g);
+        }
+        assert_eq!(labels(&mut g).iter().any(|l| l.contains("Blaze: 2")), !watched, "Blaze");
+
+        // Wild Ride's +3 on a creature that can attack
+        let mut g = seat3("sisay-legends-toolbox");
+        lands(&mut g, P, "Mountain", 1, false);
+        creature(&mut g, P, 2, 2);
+        g.player_mut(Q).life = 5;
+        hand(&mut g, P, &["Wild Ride"]);
+        if watched {
+            kambal(&mut g);
+        }
+        assert_eq!(labels(&mut g).iter().any(|l| l.contains("Wild Ride")), !watched, "Ride");
+    }
+    // the combat tricks: the gain is 2 more damage needed
+    for (name, extra, life, dies) in [
+        ("Blazing Shoal", Some("Virtue of Courage // Embereth Blaze"), 6, false),
+        ("Blazing Shoal", Some("Virtue of Courage // Embereth Blaze"), 4, true),
+        ("Secret Identity", None, 3, false),
+    ] {
+        let mut g = seat3("sisay-legends-toolbox");
+        let m = creature(&mut g, P, 1, 1);
+        g.player_mut(Q).life = life;
+        lands(&mut g, P, "Island", 1, false);
+        let c = hand(&mut g, P, &[name])[0];
+        if let Some(x) = extra {
+            hand(&mut g, P, &[x]);
+        }
+        kambal(&mut g);
+        unblocked(&mut g, m);
+        assert_eq!(!g.player(Q).alive, dies, "{name} at {life}");
+        if !dies {
+            assert!(g.player(P).hand.contains(&c), "{name} is kept");
+        }
+    }
+}
+
+// ================================================================== 4. Thor's exile and Curiosity's draw
+#[test]
+fn thor_and_curiosity_keep_only_the_cards_the_next_draws_need() {
+    for necro in [false, true] {
+        for lib in [1usize, 2, 3] {
+            let mut g = seat3("sisay-legends-toolbox");
+            perm(&mut g, P, "Thor, Guardian of Midgard");
+            if necro {
+                perm(&mut g, P, "Necropotence");
+            }
+            fill(&mut g, P, "Island", lib);
+            life::lose_life(&mut g, Q, 2, Some(P), "burn", None).unwrap();
+            let taken = if necro || lib > 2 { lib.min(2) } else { 0 };
+            assert_eq!(g.player(P).library.len(), lib - taken, "Thor: {lib} cards, Necropotence {necro}");
+
+            let mut g = seat3("sisay-legends-toolbox");
+            let m = creature(&mut g, P, 1, 1);
+            let eye = perm(&mut g, P, "Ophidian Eye");
+            g.perm_mut(eye).attached = Some(m);
+            if necro {
+                perm(&mut g, P, "Necropotence");
+            }
+            fill(&mut g, P, "Island", lib);
+            combat::resolve_combat(&mut g, P, &[m], Q, &[m]).unwrap();
+            let drawn = usize::from(necro || lib > 1);
+            assert_eq!(g.player(P).library.len(), lib - drawn, "Curiosity: {lib} cards, Necropotence {necro}");
         }
     }
 }
