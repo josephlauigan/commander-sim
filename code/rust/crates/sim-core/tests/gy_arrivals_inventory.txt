@@ -122,4 +122,5 @@ impls/t6_scion.rs | activate | 1 | ticket |
 impls/titania.rs | cast_protect | 1 | ticket | 
 impls/tymna_cards.rs | blessing_protect | 1 | ticket | 
 impls/tymna_cards.rs | cast_endurance | 1 | ticket | 
+impls/vivi_cards.rs | blaze_resolve | 2 | own-card | Virtue of Courage // Embereth Blaze, countered or fizzled: a card with neither rule
 impls/yshtola.rs | thief | 1 | ticket | 
