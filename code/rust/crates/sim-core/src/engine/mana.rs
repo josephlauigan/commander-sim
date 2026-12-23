@@ -173,9 +173,7 @@ fn land_cols(g: &Game, p: PlayerId, l: PermId, anyc: bool, moon: bool, dryad: bo
 
 /// Urborg, Tomb of Yawgmoth / Yavimaya, Cradle of Growth: every land is also a Swamp / Forest, so it has that basic
 /// type's mana ability too ({T}: add {B} / {G}). None under Blood Moon (`lands_are` checks it). Read once per call
-/// by the callers, not per land. Only a land that makes one mana gets it: a unit is one colour set and one amount, so
-/// adding {B} to Ancient Tomb's {C}{C} or Cabal Coffers' count would let it make that much {B}; those keep their
-/// bigger ability.
+/// by the callers, not per land. A source of several mana keeps that ability and gains the one-mana alternative.
 fn granted_cols(g: &Game) -> Colors {
     let mut c = Colors::NONE;
     for (ch, s) in [('B', "B"), ('G', "G")] {
@@ -202,13 +200,13 @@ pub fn land_colors_now(g: &Game, p: PlayerId, l: PermId) -> Colors {
     let moon = !g.hooks.is_empty() && cardcode::blood_moon(g);
     let dryad = !g.hooks.is_empty() && cardcode::dryad_colors(g, p);
     let cols = land_cols(g, p, l, false, moon, dryad);
-    if g.db.get(g.perm(l).card()).tags.int(Tag::Amt).unwrap_or(1) == 1 {
-        cols.union(granted_cols_for(g, p, granted_cols(g), moon_land(g, l)))
-    } else if cols.count() <= 1 {
-        cols.union(granted_cols_for(g, p, Colors::NONE, moon_land(g, l))) // Leyline: the alternative ability (`Shape::Alt`)
+    let plain = moon_land(g, l);
+    let lent = if (!plain && (lands_any_colour(g, p) || dryad)) || any_colour_aura(g, l) {
+        Colors::from_letters("WUBRG")
     } else {
-        cols
-    }
+        granted_cols_for(g, p, granted_cols(g), plain)
+    };
+    cols.union(lent)
 }
 
 /// every mana unit p can use now (Python's `mana_units`)
@@ -219,6 +217,19 @@ pub fn mana_units(g: &Game, p: PlayerId, convoke: bool) -> Vec<Unit> {
 /// Manual sources include Rivaz outside spell payment; the person's pool keeps its restriction.
 pub fn human_sources(g: &Game, p: PlayerId) -> Vec<Unit> {
     units(g, p, false, true, paying(g))
+        .into_iter()
+        .flat_map(|w| {
+            if w.amt == 1
+                && matches!(w.shape, Shape::Alt(a) if a.is_empty())
+                && !matches!(w.src, Source::Land(l) if g.db.get(g.perm(l).card()).tag(Tag::Tomb)
+                    && g.player(p).life <= 2)
+            {
+                vec![Unit::free(w.src, Colors::NONE, 1), Unit::free(w.src, w.cols, 1)]
+            } else {
+                vec![w]
+            }
+        })
+        .collect()
 }
 
 /// p's lands have a free "{T}: add one mana of any colour" of their own: Chromatic Lantern, The World Tree
@@ -289,10 +300,10 @@ pub fn mana_through_others(g: &Game, c: CardId) -> bool {
 
 /// Does creature m of p have a mana ability given to it: Cryptolith Rite (and Enduring Vitality, Elven Chorus) or a
 /// Paradise Mantle it wears?
-fn mana_granted(g: &Game, p: PlayerId, m: PermId, rite: bool) -> bool {
+fn mana_granted(g: &Game, m: PermId, rite: bool) -> bool {
     g.is_creature(m)
         && (rite
-            || g.player(p).perms.iter().any(|&e| {
+            || g.players.iter().flat_map(|q| &q.perms).any(|&e| {
                 let x = g.perm(e);
                 x.attached == Some(m) && !x.phased && !x.neutered && x.cd.is_some_and(|c| equip_mana(g.db.get(c)))
             }))
@@ -302,7 +313,8 @@ fn mana_granted(g: &Game, p: PlayerId, m: PermId, rite: bool) -> bool {
 /// its own keeps one unit (it taps once): one mana of either, or its several mana or one of any colour (`Shape::Alt`)
 fn granted_mana(g: &Game, p: PlayerId, rite: bool, u: &mut Vec<Unit>) {
     let pl = g.player(p);
-    if !rite && !pl.perms.iter().any(|&e| g.perm(e).cd.is_some_and(|c| equip_mana(g.db.get(c)))) {
+    if !rite && !g.players.iter().flat_map(|q| &q.perms).any(|&e| g.perm(e).cd.is_some_and(|c| equip_mana(g.db.get(c))))
+    {
         return;
     }
     let any = Colors::from_letters("WUBRG"); // "any color", whatever the commander's identity (as Enduring Vitality)
@@ -311,7 +323,7 @@ fn granted_mana(g: &Game, p: PlayerId, rite: bool, u: &mut Vec<Unit>) {
         if x.tapped
             || x.phased
             || pl.lands.contains(&m) // a creature land (a token copy of a land is listed in both): its land's unit is it
-            || !mana_granted(g, p, m, rite)
+            || !mana_granted(g, m, rite)
             || crate::engine::combat::tap_sick(g, m)
             || (!g.auras.is_empty() && cardcode::locked(g, m, "noact"))
             // Priest of Yawgmoth's own ability also taps it: it is offered that one
@@ -321,8 +333,8 @@ fn granted_mana(g: &Game, p: PlayerId, rite: bool, u: &mut Vec<Unit>) {
         }
         match u.iter_mut().find(|w| w.src == Source::Perm(m)) {
             None => u.push(Unit::free(Source::Perm(m), any, 1)),
-            Some(w) if w.shape == Shape::Free && w.amt == 1 => w.cols = any,
-            Some(w) if w.shape == Shape::Free && w.amt >= 2 && w.cols.count() <= 1 => {
+            Some(w) if w.shape == Shape::Free && w.amt == 1 && !w.cols.is_empty() => w.cols = any,
+            Some(w) if w.shape == Shape::Free && w.amt >= 1 && w.cols.count() <= 1 => {
                 (w.shape, w.cols) = (Shape::Alt(w.cols), any);
             }
             Some(_) => {}
@@ -335,6 +347,8 @@ fn any_colour_aura(g: &Game, l: PermId) -> bool {
     g.auras.iter().any(|&a| {
         let x = g.perm(a);
         x.attached == Some(l)
+            && x.on_bf
+            && !x.neutered
             && !x.phased
             && x.cd.and_then(|c| crate::impls::common::aura_spec(g, c)).and_then(|s| s.land_mana)
                 == Some(LandMana::AnyColour)
@@ -402,6 +416,18 @@ fn can_pain(g: &Game, p: PlayerId, name: &str) -> bool {
     crate::human::is_human(g, p) || pl.life_locked || pl.life > n
 }
 
+/// Does this pip require the land's own painful ability, rather than a painless granted ability?
+fn painful_pip(g: &Game, l: PermId, c: char) -> bool {
+    if c == 'C' || !pain_land(g, Source::Land(l)) {
+        return false;
+    }
+    let p = g.perm(l).owner;
+    if lands_any_colour(g, p) || cardcode::dryad_colors(g, p) || any_colour_aura(g, l) {
+        return false;
+    }
+    !granted_cols_for(g, p, granted_cols(g), moon_land(g, l)).has(c)
+}
+
 /// how much tapping this unit's creature costs p's attack: a creature that only has mana lent to it (Cryptolith Rite,
 /// Paradise Mantle) weighs its power; lands, rocks and mana creatures weigh nothing
 fn attack_weight(g: &Game, src: Source) -> u32 {
@@ -413,6 +439,52 @@ fn attack_weight(g: &Game, src: Source) -> u32 {
             t.has(Tag::Rock) || t.has(Tag::Dork)
         });
     if own || x.noatk || !g.is_creature(m) { 0 } else { 1 + crate::engine::values::epow(g, m).max(0) as u32 }
+}
+
+/// Keep the creatures of an available lethal attack for combat. Only a clear, untaxed attack is claimed here;
+/// blockers, attack caps and locked life can make an apparent sum of power misleading.
+fn lethal_attackers(g: &Game, p: PlayerId) -> Vec<PermId> {
+    if g.active != Some(p) || g.step != crate::state::Step::Main1 || crate::human::is_human(g, p) {
+        return vec![];
+    }
+    let atk = crate::human::combat::attack_candidates(g, p);
+    let mut keep = vec![];
+    for q in g.opps(p) {
+        if g.player(q).life_locked || crate::engine::combat::attack_restrictions(g, p, q) != (0, None) {
+            continue;
+        }
+        let hits: Vec<_> = atk
+            .iter()
+            .copied()
+            .filter(|&m| {
+                (!g.perm(m).noatk || crate::engine::values::epow(g, m) >= 3)
+                    && !crate::engine::combat::blockable(g, q, m)
+            })
+            .collect();
+        let damage = |m| {
+            crate::engine::values::epow(g, m)
+                .max(0)
+                .saturating_mul(if crate::engine::combat::double_strike(g, m) { 2 } else { 1 })
+                .saturating_mul(crate::engine::combat::fiery(g, p))
+        };
+        let total: i64 = hits.iter().map(|&m| i64::from(damage(m))).sum();
+        if total >= i64::from(g.player(q).life) {
+            // Reserve a sufficient set, biggest first, so successive payments cannot each spend a different spare.
+            let mut hits = hits;
+            hits.sort_by_key(|&m| std::cmp::Reverse(damage(m)));
+            let mut left = i64::from(g.player(q).life);
+            for m in hits {
+                if left <= 0 {
+                    break;
+                }
+                if !keep.contains(&m) {
+                    keep.push(m);
+                }
+                left -= i64::from(damage(m));
+            }
+        }
+    }
+    keep
 }
 
 /// the attackers' weight (`attack_weight`) a payment of `generic` + `pips` would tap now
@@ -475,21 +547,26 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
         // own ability and gets the Lantern's one mana of any colour as an alternative, like Leyline's (`Shape::Alt` below)
         // (a land with two or more own colours and several mana, a Karoo, keeps the old reading: any one colour, free)
         let keep_old = anyc && !one && land_cols(g, p, l, false, moon, dryad).count() > 1;
-        let mut shape_alt = None;
-        let mut cols = land_cols(g, p, l, anyc && (one || keep_old), moon, dryad);
+        let mut cols = land_cols(g, p, l, keep_old, moon, false);
         if !plain && t.has(Tag::Pain) && !can_pain(g, p, &g.db.get(land.card()).name) {
-            cols = Colors::NONE; // only its free {C}
+            cols = Colors::NONE; // only its free {C}; granted abilities are added below
         }
-        // Abundant Growth: the enchanted land has "{T}: add one mana of any colour"
         let abundant = !g.auras.is_empty() && any_colour_aura(g, l);
-        if abundant && one {
-            cols = cols.union(ident);
-        } else if abundant && amt >= 2 && cols.count() <= 1 {
-            shape_alt = Some(cols);
-        }
-        if one {
-            // Urborg / Yavimaya: also {B} / {G} (see granted_cols); Leyline of the Guildpact: any colour
-            cols = cols.union(granted_cols_for(g, p, granted, plain));
+        let lent = if granted_any || (!plain && dryad) || abundant {
+            Colors::from_letters("WUBRG")
+        } else {
+            granted_cols_for(g, p, granted, plain)
+        };
+        let mut shape_alt = None;
+        if !lent.is_empty() {
+            if amt <= 0 {
+                amt = 1; // Eye of Ugin and a City of Shadows with no counters still get the granted ability
+                cols = lent;
+            } else if cols.is_empty() || (!one && !keep_old && cols.count() <= 1) {
+                shape_alt = Some(cols);
+            } else if one {
+                cols = cols.union(lent);
+            }
         }
         if hooked && amt >= 2 && hooks::land_colorless(g, p, l, amt as u32) {
             cols = Colors::NONE; // Damping Sphere: one {C} instead of any other type and amount
@@ -504,16 +581,8 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
         } else {
             Shape::Free
         };
-        if granted_any && !one && !dryad && amt >= 2 && shape == Shape::Free && cols.count() <= 1 {
-            // Leyline of the Guildpact: Ancient Tomb, Cabal Coffers, Gaea's Cradle, Mishra's Workshop also have the
-            // basic types' ability, one mana of any colour: an alternative to their own, never both in one tap
-            if cardcode::land_colors(g, p, l).is_none() {
-                shape = Shape::Alt(cols);
-                cols = Colors::from_letters("WUBRG");
-            }
-        }
         if let Some(a) = shape_alt.filter(|_| shape == Shape::Free) {
-            (shape, cols) = (Shape::Alt(a), ident);
+            (shape, cols) = (Shape::Alt(a), lent);
         }
         let own = Unit { src: Source::Land(l), cols, amt, shape };
         // Eldrazi Temple, Shrine of the Forsaken Gods: a second ability, {T}: Add {C}{C}, spent only on what it names. Not
@@ -559,7 +628,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
             {
                 u.push(Unit::free(Source::Perm(m), Colors::from_letters(cols), 1));
             } else if (x.ttypes.contains(&"scion") || x.ttypes.contains(&"spawn"))
-                && !(mana_granted(g, p, m, rite) && !crate::engine::combat::tap_sick(g, m))
+                && !(mana_granted(g, m, rite) && !crate::engine::combat::tap_sick(g, m))
             {
                 u.push(Unit::free(Source::Scion(m), Colors::NONE, 1));
             }
@@ -654,6 +723,8 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
             for (a, mv) in crate::impls::mikaeus_cards::priest_fodder(g, p, m, manual, &taken) {
                 u.push(Unit::free(Source::Priest(m, a), Colors::from_letters("B"), mv));
             }
+        } else if &*d.name == crate::impls::tymna_cards::ELDER {
+            u.extend(crate::impls::tymna_cards::elder_mana(g, m, p));
         } else if &*d.name == crate::impls::newcards_b::MARVIN && !crate::engine::combat::tap_sick(g, m) {
             if let Some(unit) = marvin_mana(g, p, m) {
                 u.push(unit);
@@ -706,6 +777,10 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
                 u.push(Unit::free(Source::Perm(m), ident, 1));
             }
         }
+    }
+    if !manual {
+        let keep = lethal_attackers(g, p);
+        u.retain(|w| !matches!(w.src, Source::Perm(m) | Source::Scion(m) | Source::Priest(m, _) if keep.contains(&m)));
     }
     if !g.keep_untapped.is_empty() {
         // a combo piece that must stay untapped is no mana source, by its own ability or another's (Relic of Legends,
@@ -936,7 +1011,7 @@ fn alt_uses_own(a: Colors, n: u32, col: &str) -> bool {
 /// ability: one mana), or {C} when its own ability is colourless and makes more than one; once it has paid, only its
 /// own ability goes on (more of its colours, more {C}).
 fn alt_fits(w: &Unit, a: Colors, col: &str, c: char) -> bool {
-    let own = if c == 'C' { a.is_empty() && w.amt >= 2 } else { a.has(c) };
+    let own = if c == 'C' { a.is_empty() && w.amt >= 1 } else { a.has(c) };
     if col.is_empty() { c != 'C' || own } else { own && alt_uses_own(a, 0, col) }
 }
 
@@ -971,6 +1046,7 @@ fn fits_shape(w: &Unit, col: &str, c: char) -> bool {
 }
 
 pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u32>, Vec<String>)> {
+    let mut life: Vec<i32> = g.players.iter().map(|p| p.life).collect();
     let mut rem: Vec<u32> = u.iter().map(|w| w.amt).collect();
     let mut used = vec![0u32; u.len()];
     let mut col = vec![String::new(); u.len()];
@@ -981,7 +1057,12 @@ pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u
     let fits = |w: &Unit, c: char| match w.shape {
         // Leyline's any colour (`cols` is WUBRG then; a granted coloured land's own colours), or its own {C}{C}
         Shape::Alt(a) => {
-            (c != 'C' && (w.cols.has(c) || w.cols.count() == 5)) || (c == 'C' && a.is_empty() && w.amt >= 2)
+            (c != 'C' && (w.cols.has(c) || w.cols.count() == 5))
+                || (c == 'C'
+                    && a.is_empty()
+                    && w.amt >= 1
+                    && !matches!(w.src, Source::Land(l) if g.db.get(g.perm(l).card()).tag(Tag::Tomb)
+                        && g.player(g.perm(l).owner).life <= 2))
         }
         Shape::OrC { .. } => c == 'C' || w.cols.has(c), // the granted {C}{C}, or its own coloured mana
         _ if c == 'C' => (w.cols.is_empty() && crate::impls::colourless::makes_colourless(g, w)) || pain_land(g, w.src),
@@ -998,6 +1079,18 @@ pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u
             // a unit of several mana pays only the colours it can make together (`Shape`): one colour for a Lotus, one
             // of each for a Karoo; the plain case (the common one) is just `fits`
             if rem[i] > 0 && fits(w, c) && (w.shape == Shape::Free || fits_shape(w, &col[i], c)) {
+                if let Source::Land(l) = w.src
+                    && painful_pip(g, l, c)
+                    && !col[i].chars().any(|c| painful_pip(g, l, c))
+                {
+                    let p = g.perm(l).owner;
+                    if !crate::human::is_human(g, p)
+                        && !g.player(p).life_locked
+                        && life[p.0 as usize] <= pain_cost(g.perm(l).name).0
+                    {
+                        continue;
+                    }
+                }
                 // a Lotus already paying a colour is that colour only
                 let colours = if w.shape == Shape::One && !col[i].is_empty() { 1 } else { w.cols.count() };
                 // on a tie, a land's Leyline ability (one mana, the land's own is lost) goes after a plain source
@@ -1011,6 +1104,13 @@ pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u
         let (i, _) = best?;
         rem[i] -= 1;
         used[i] += 1;
+        if let Source::Land(l) = u[i].src
+            && painful_pip(g, l, c)
+            && !col[i].chars().any(|c| painful_pip(g, l, c))
+            && !g.player(g.perm(l).owner).life_locked
+        {
+            life[g.perm(l).owner.0 as usize] -= pain_cost(g.perm(l).name).0;
+        }
         col[i].push(c);
         if let Shape::Alt(a) = u[i].shape
             && c != 'C'
@@ -1194,7 +1294,15 @@ fn float_leftover(g: &mut Game, p: PlayerId, u: &[Unit], used: &[u32], i: usize,
     let any_colour =
         g.player(p).ident.is_empty() && w.cols.is_empty() && !crate::impls::colourless::makes_colourless(g, w);
     for (cols, n) in leftover_groups(w, used[i], pips, elsewhere) {
-        let kind = if any_colour && cols.is_empty() { Kind::Any } else { Kind::of_leftover(cols) };
+        let kind = if used[i] == 0 && pain_land(g, w.src) {
+            Kind::C
+        } else if cols.count() > 1 {
+            Kind::of_letter(WUBRG.iter().copied().filter(|&c| cols.has(c)).min_by_key(|&c| elsewhere(c)).unwrap())
+        } else if any_colour && cols.is_empty() {
+            Kind::Any
+        } else {
+            Kind::of_leftover(cols)
+        };
         g.player_mut(p).mana.add_key(Key { restr, kind, keep: Keep::Step }, n);
     }
 }
@@ -1344,7 +1452,9 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
     // Emrakul's granted {C}{C} is colourless mana even from a land whose own ability makes coloured mana (Void Mirror)
     let grant_paid = matches!(w.src, Source::Land(l) if granted_use(g, l, w, n, col));
     // (a unit with no colours that stands for "any colour" in a colourless-identity deck is coloured mana: E3a)
-    g.mana_colored |= (!w.cols.is_empty() || !crate::impls::colourless::makes_colourless(g, &w)) && !grant_paid;
+    g.mana_colored |= (!w.cols.is_empty() || !crate::impls::colourless::makes_colourless(g, &w))
+        && !grant_paid
+        && (col.is_empty() || col.chars().any(|c| c != 'C'));
     crate::t6stats::flow_spent(g, p, n); // --- ai-flow
     crate::holdstats::spent(g, p, n);
     match w.src {
@@ -1397,7 +1507,7 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
             if tomb {
                 lose_life(g, p, 2, Some(p), "other", Some(true))?; // Ancient Tomb deals 2 damage to you
             }
-            if pain && col.chars().any(|c| c != 'C') {
+            if pain && col.chars().any(|c| painful_pip(g, l, c)) {
                 // painlands, Tarnished Citadel (3), Starting Town (paid, not damage)
                 let (cost, damage) = pain_cost(&g.db.get(g.perm(l).card()).name);
                 lose_life(g, p, cost, Some(p), "other", Some(damage))?;
@@ -2140,8 +2250,8 @@ pub fn choose_one_colour(g: &Game, p: PlayerId, n: u32) -> Kind {
 }
 
 /// The colour of "add N mana of any one color" (Carpet of Flowers, The Aetherspark, Photon) for the seat that makes it:
-/// the AI's choice (`choose_one_colour`), or, in practice mode, the person's own, asked here among the colours of their
-/// identity (no question when they have one colour or none). All N mana are then that colour.
+/// the AI's choice (`choose_one_colour`), or, in practice mode, the person's own, offered all five colours.
+/// All N mana are then that colour.
 pub fn pick_one_colour(g: &mut Game, p: PlayerId, n: u32) -> Res<Kind> {
     pick_one_colour_for(g, p, n, &format!("Add {n} mana of one colour: which colour?"))
 }
@@ -2151,13 +2261,7 @@ pub fn pick_one_colour_for(g: &mut Game, p: PlayerId, n: u32, prompt: &str) -> R
     if !crate::human::is_human(g, p) {
         return Ok(choose_one_colour(g, p, n));
     }
-    let ident = g.player(p).ident;
-    let cols: Vec<char> = WUBRG.iter().copied().filter(|&c| ident.has(c)).collect();
-    match cols.len() {
-        0 => return Ok(Kind::C),
-        1 => return Ok(Kind::of_letter(cols[0])),
-        _ => {}
-    }
+    let cols: Vec<char> = WUBRG.to_vec();
     let name = |c: char| match c {
         'W' => "white",
         'U' => "blue",
@@ -2202,8 +2306,17 @@ pub fn next_turn_mana(g: &Game, p: PlayerId) -> u32 {
         .perms
         .iter()
         .filter(|&&m| !g.perm(m).phased)
+        .filter(|&&m| {
+            let x = g.perm(m);
+            x.cd.is_none_or(|c| !mana_through_others(g, c))
+                || x.cd.is_some_and(|c| {
+                    crate::impls::common::aura_spec(g, c)
+                        .and_then(|s| s.land_mana)
+                        .is_some_and(|m| m != LandMana::AnyColour)
+                        && x.attached.is_some_and(|l| pl.lands.contains(&l) && g.perm(l).on_bf)
+                })
+        })
         .filter_map(|&m| g.perm(m).cd)
-        .filter(|&c| crate::impls::common::aura_spec(g, c).and_then(|s| s.land_mana) != Some(LandMana::AnyColour))
         .map(|c| {
             let t = &g.db.get(c).tags;
             if let Some(r) = t.str(Tag::Rock) {

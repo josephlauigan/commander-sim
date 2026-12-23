@@ -70,7 +70,6 @@ fn options(g: &mut Game) -> Vec<Opt> {
 }
 
 #[test]
-#[ignore = "engine audit: basalt monolith stays tapped in untap step, open"]
 fn basalt_monolith_stays_tapped_in_untap_step() {
     // Oracle: "doesn't untap during your untap step"; engine/turn.rs:1398.
     let mut g = game();
@@ -81,7 +80,6 @@ fn basalt_monolith_stays_tapped_in_untap_step() {
 }
 
 #[test]
-#[ignore = "engine audit: wild growth is not an independent mana source, open"]
 fn wild_growth_is_not_an_independent_mana_source() {
     // Oracle: enchanted land must be tapped for mana; engine/mana.rs:405.
     let mut g = game();
@@ -91,7 +89,6 @@ fn wild_growth_is_not_an_independent_mana_source() {
 }
 
 #[test]
-#[ignore = "engine audit: paradise mantle needs an equipped creature, open"]
 fn paradise_mantle_needs_an_equipped_creature() {
     // Oracle grants the equipped creature an ability, not the Equipment; engine/mana.rs:405.
     let mut g = game();
@@ -111,7 +108,6 @@ fn mox_amber_only_makes_colours_of_legendary_creatures_in_play() {
 }
 
 #[test]
-#[ignore = "engine audit: cryptolith rite grants mana to an ordinary creature, open"]
 fn cryptolith_rite_grants_mana_to_an_ordinary_creature() {
     // Oracle: all creatures you control; engine/mana.rs:488 restricts card creatures to noatk.
     let mut g = game();
@@ -122,7 +118,6 @@ fn cryptolith_rite_grants_mana_to_an_ordinary_creature() {
 }
 
 #[test]
-#[ignore = "engine audit: starting town enters untapped on first turn, open"]
 fn starting_town_enters_untapped_on_first_turn() {
     // Oracle first/second/third turn, not number of lands; engine/turn.rs:85.
     let g = game();
@@ -131,7 +126,6 @@ fn starting_town_enters_untapped_on_first_turn() {
 }
 
 #[test]
-#[ignore = "engine audit: starting town coloured mana costs one life, open"]
 fn starting_town_coloured_mana_costs_one_life() {
     // Oracle: {T}, Pay 1 life; engine/mana.rs:1161.
     let mut g = game();
@@ -141,7 +135,6 @@ fn starting_town_coloured_mana_costs_one_life() {
 }
 
 #[test]
-#[ignore = "engine audit: tarnished citadel coloured mana deals three damage, open"]
 fn tarnished_citadel_coloured_mana_deals_three_damage() {
     // Oracle: coloured ability deals 3 damage; engine/mana.rs:1161.
     let mut g = game();
@@ -151,7 +144,6 @@ fn tarnished_citadel_coloured_mana_deals_three_damage() {
 }
 
 #[test]
-#[ignore = "engine audit: ai fetch blood crypt cannot be untapped without paying two, open"]
 fn ai_fetch_blood_crypt_cannot_be_untapped_without_paying_two() {
     // Oracle: tapped unless 2 life is paid; engine/turn.rs:658.
     let mut g = game_for("rograkh-silas-turbo-breach");
@@ -168,7 +160,6 @@ fn ai_fetch_blood_crypt_cannot_be_untapped_without_paying_two() {
 }
 
 #[test]
-#[ignore = "engine audit: ai fetch breeding pool pays for needed untapped mana, open"]
 fn ai_fetch_breeding_pool_pays_for_needed_untapped_mana() {
     // Same fetch/shock cause, separate tagged-tapped branch; engine/turn.rs:658.
     let mut g = game_for("kinnan-bonder-mana-combo");
@@ -1200,7 +1191,6 @@ fn person_channel_targets_are_not_chosen_by_the_ai() {
 }
 
 #[test]
-#[ignore = "engine audit: medium kinnan bonus applies to vitality granted mana, open"]
 fn medium_kinnan_bonus_applies_to_vitality_granted_mana() {
     let mut g = game();
     let k = perm(&mut g, P, "Kinnan, Bonder Prodigy");

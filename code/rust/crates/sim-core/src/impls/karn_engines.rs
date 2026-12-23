@@ -1067,10 +1067,8 @@ pub fn infinite_mana(g: &Game, p: PlayerId) -> bool {
     let has = |n: &str| {
         g.player(p).perms.iter().any(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == n))
     };
-    // a tapped Monolith needs its own {3} first (it does not untap in the untap step)
-    let untapped =
-        g.player(p).perms.iter().any(|&m| live(g, m) && g.perm(m).name == "Basalt Monolith" && !g.perm(m).tapped);
-    has("Basalt Monolith") && has("Rings of Brighthearth") && total_mana(g, p, false) >= if untapped { 2 } else { 5 }
+    // total_mana already includes an untapped Monolith's three: either start needs five in all.
+    has("Basalt Monolith") && has("Rings of Brighthearth") && total_mana(g, p, false) >= 5
 }
 
 /// How many cards the AI leaves in its library when infinite mana draws it down through Staff of Domination ({1}: untap

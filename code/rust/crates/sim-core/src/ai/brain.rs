@@ -1747,6 +1747,65 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
         opts.extend(crate::dsl::ability_options(g, p, true)?);
     }
     opts.extend(hook_options(g, p, &s, Some(post))?);
+    if !post && lends {
+        // Compiled/equip costs are explicit; card-code abilities expose affordability through their option hooks.
+        // Re-read those hooks with attackers reserved, releasing the cheapest attackers until an option is payable.
+        let mut attackers: Vec<_> = mana_units(g, p, false)
+            .iter()
+            .filter_map(|w| {
+                let crate::engine::mana::Source::Perm(m) = w.src else { return None };
+                (crate::human::combat::can_attack(g, p, m) && !g.perm(m).noatk)
+                    .then_some((m, 1 + epow(g, m).max(0) as u32))
+            })
+            .collect();
+        attackers.sort_by_key(|&(_, weight)| weight);
+        attackers.dedup_by_key(|x| x.0);
+        for o in &mut opts {
+            let cost = match o.act.as_ref() {
+                Some(Action::Dsl { src, idx }) => match &g.db.get(g.perm(*src).card()).abilities[*idx as usize] {
+                    crate::dsl::model::Ability::Activated { cost, .. } => {
+                        Some(crate::dsl::ability_mana(g, p, *src, cost))
+                    }
+                    _ => None,
+                },
+                Some(Action::Equip { n, .. }) => Some((*n, String::new())),
+                Some(Action::Clue) => Some((crate::impls::t45_urza_yawgmoth::clue_cost(g, p), String::new())),
+                _ => None,
+            };
+            if let Some((cg, cp)) = cost {
+                o.utility -= 0.25 * f64::from(crate::engine::mana::attackers_tapped(g, p, cg, &cp));
+            }
+        }
+        let mut pending: Vec<usize> = opts
+            .iter()
+            .enumerate()
+            .filter_map(|(i, o)| matches!(o.act, Some(Action::Ability { .. })).then_some(i))
+            .collect();
+        if !attackers.is_empty() && !pending.is_empty() {
+            let mut reserved = g.clone();
+            let original = reserved.keep_untapped.len();
+            let mut weight = 0u32;
+            for release in 0..=attackers.len() {
+                reserved.keep_untapped.truncate(original);
+                reserved.keep_untapped.extend(attackers[release..].iter().map(|x| x.0));
+                let available = hook_options(&mut reserved, p, &s, Some(false))?;
+                pending.retain(|&i| {
+                    if available.iter().any(|o| o.label == opts[i].label) {
+                        opts[i].utility -= 0.25 * f64::from(weight);
+                        false
+                    } else {
+                        true
+                    }
+                });
+                if pending.is_empty() {
+                    break;
+                }
+                if let Some((_, n)) = attackers.get(release) {
+                    weight = weight.saturating_add(*n);
+                }
+            }
+        }
+    }
     super::rules::filter_options(g, p, &mut opts)?; // --- phase4-rules
     gandalf_hold(g, p, &s, &mut opts);
     let mut stop_u = if hold_card.is_some() { hold_v } else { -3.0 };

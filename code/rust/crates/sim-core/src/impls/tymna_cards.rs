@@ -425,7 +425,7 @@ fn elder_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 /// **Faeburrow Elder**: {T}: for each colour among permanents you control, add one mana of that colour. One unit of
 /// mana per colour, in ONE unit of `Shape::Each`: one source, tapped once, making one mana of each colour (the other
 /// mana are floated when only some pay).
-fn elder_mana(g: &Game, src: Src, p: PlayerId, _u: &[Unit]) -> Vec<Unit> {
+pub(crate) fn elder_mana(g: &Game, src: Src, p: PlayerId) -> Vec<Unit> {
     let x = g.perm(src);
     if x.owner != p || x.tapped || x.sick || x.phased || !x.on_bf {
         return vec![];
@@ -656,7 +656,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
         c.as_enters = Some(elder_enters);
         c.etb = Some(elder_etb);
         *c = c.at_once(crate::hooks::Event::Etb); // a state registration (its size rule)
-        c.extra_mana = Some(elder_mana);
+        // Its native mana unit is built before granted abilities and mana bonuses (engine::mana).
     }
     if let Some(c) = card_if(r, db, SURVEYOR)? {
         c.etb = Some(surveyor_etb);

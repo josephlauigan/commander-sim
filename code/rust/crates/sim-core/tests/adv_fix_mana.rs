@@ -242,7 +242,6 @@ fn starting_town_put_in_on_an_opponents_turn_is_tapped() {
 
 // ================================================================== 2. pain lands
 #[test]
-#[ignore = "adv: the AI kills itself with two pain lands in one payment, open"]
 fn two_citadels_do_not_kill_the_ai_at_four_life() {
     let mut g = tbl();
     g.player_mut(P0).life = 4;
@@ -252,7 +251,6 @@ fn two_citadels_do_not_kill_the_ai_at_four_life() {
 }
 
 #[test]
-#[ignore = "adv: the AI pays its last life with two Starting Towns, open"]
 fn two_starting_towns_do_not_kill_the_ai_at_two_life() {
     let mut g = tbl();
     g.player_mut(P0).life = 2;
@@ -263,7 +261,6 @@ fn two_starting_towns_do_not_kill_the_ai_at_two_life() {
 
 /// Urborg gives the Citadel "{T}: Add {B}", which deals no damage
 #[test]
-#[ignore = "adv: the AI at 3 life dies to Urborg's {B} from Tarnished Citadel, open"]
 fn urborgs_black_from_the_citadel_is_painless() {
     let mut g = tbl();
     g.player_mut(P0).life = 3;
@@ -276,7 +273,6 @@ fn urborgs_black_from_the_citadel_is_painless() {
 }
 
 #[test]
-#[ignore = "adv: a person pays the pain for Urborg's {B}, open"]
 fn a_persons_urborg_black_from_the_citadel_is_painless() {
     let mut g = person();
     land(&mut g, "Tarnished Citadel");
@@ -287,7 +283,6 @@ fn a_persons_urborg_black_from_the_citadel_is_painless() {
 }
 
 #[test]
-#[ignore = "adv: a pain land's lent any-colour ability is lost at low life and hurts, open"]
 fn a_lantern_or_abundant_growth_makes_the_citadels_colours_painless() {
     for name in ["Chromatic Lantern", "Abundant Growth"] {
         let mut g = tbl();
@@ -329,7 +324,6 @@ fn a_person_may_take_the_citadels_last_three_damage() {
 }
 
 #[test]
-#[ignore = "adv: a pain land's {C} is recorded as coloured mana, open"]
 fn a_c_pip_from_the_citadel_is_colourless_mana() {
     let mut g = tbl();
     land(&mut g, "Tarnished Citadel");
@@ -357,7 +351,6 @@ fn three_auras_on_one_land_all_come_with_one_tap() {
 
 /// Shivan Reef with Wild Growth pays {G} with the Aura's mana: the Reef made a mana too. A coloured one hurts
 #[test]
-#[ignore = "adv: a pain land tapped for its Aura floats coloured mana for free, open"]
 fn a_pain_lands_floating_colour_still_hurts() {
     for (name, hurt) in [("Shivan Reef", 1), ("Tarnished Citadel", 3)] {
         let mut g = tbl();
@@ -373,7 +366,6 @@ fn a_pain_lands_floating_colour_still_hurts() {
 
 /// Steam Vents makes {U} or {R}, whatever the rest of the payment
 #[test]
-#[ignore = "adv: a dual land tapped for its Aura floats mana of any colour, open"]
 fn a_dual_lands_floating_mana_is_one_of_its_colours() {
     let mut g = tbl();
     let l = land(&mut g, "Steam Vents");
@@ -438,7 +430,6 @@ fn a_phased_or_blanked_aura_adds_nothing() {
 }
 
 #[test]
-#[ignore = "adv: an Abundant Growth without its abilities still gives colours, open"]
 fn a_blanked_abundant_growth_gives_no_colour() {
     let mut g = tbl();
     let l = land(&mut g, "Island");
@@ -513,7 +504,6 @@ fn next_turns_mana_counts_a_wild_growth_on_your_land_once() {
 }
 
 #[test]
-#[ignore = "adv: next turn's mana counts Paradise Mantle with no creature, open"]
 fn next_turns_mana_leaves_out_a_mantle_with_no_creature() {
     let mut g = tbl();
     perm(&mut g, P0, "Paradise Mantle");
@@ -521,7 +511,6 @@ fn next_turns_mana_leaves_out_a_mantle_with_no_creature() {
 }
 
 #[test]
-#[ignore = "adv: next turn's mana counts an Aura on an opponent's land, open"]
 fn next_turns_mana_leaves_out_an_aura_on_an_opponents_land() {
     let mut g = tbl();
     let l = lands(&mut g, P1, "Island", 1, false)[0];
@@ -530,7 +519,6 @@ fn next_turns_mana_leaves_out_an_aura_on_an_opponents_land() {
 }
 
 #[test]
-#[ignore = "adv: Abundant Growth takes a colourless land's {C}, open"]
 fn abundant_growth_keeps_wastes_colourless_mana() {
     let mut g = tbl();
     let l = land(&mut g, "Wastes");
@@ -540,7 +528,6 @@ fn abundant_growth_keeps_wastes_colourless_mana() {
 }
 
 #[test]
-#[ignore = "adv: Abundant Growth does nothing on a land that makes no mana, open"]
 fn abundant_growth_works_on_a_land_without_a_mana_ability() {
     let mut g = tbl();
     let l = land(&mut g, "Eye of Ugin");
@@ -585,7 +572,6 @@ fn a_persons_automatic_payment_takes_the_land_that_makes_the_colour() {
 }
 
 #[test]
-#[ignore = "adv: a person with one colour is not asked Utopia Sprawl's colour, open"]
 fn a_person_with_one_colour_still_chooses_utopia_sprawls_colour() {
     let mut g = person();
     g.player_mut(P0).ident = Colors::from_letters("G");
@@ -599,7 +585,6 @@ fn a_person_with_one_colour_still_chooses_utopia_sprawls_colour() {
 
 // ================================================================== 4. Basalt Monolith
 #[test]
-#[ignore = "adv: Rings and an untapped Basalt count as infinite mana with no other mana, open"]
 fn rings_and_an_untapped_basalt_need_two_more_mana() {
     // tap for {C}{C}{C}, {3}: untap, {2}: copy it. Basalt's own three are part of `total_mana`
     for (others, ready) in [(0, false), (1, false), (2, true)] {
@@ -693,7 +678,6 @@ fn the_mantles_mana_moves_and_ends_with_its_creature() {
 
 /// "Equipped creature has ...": a creature that changes hands keeps the Mantle and its ability
 #[test]
-#[ignore = "adv: a stolen creature wearing Paradise Mantle makes no mana, open"]
 fn a_stolen_creature_taps_for_its_new_controller() {
     let mut g = tbl();
     let e = perm(&mut g, P0, "Paradise Mantle");
@@ -751,7 +735,6 @@ fn mox_amber_makes_red_with_rograkh() {
 // ================================================================== 7. Cryptolith Rite
 /// Faeburrow Elder taps once: for its own mana or for one of any colour
 #[test]
-#[ignore = "adv: Faeburrow Elder under Cryptolith Rite is counted twice, open"]
 fn faeburrow_elder_under_rite_taps_once() {
     let mut g = tbl();
     perm(&mut g, P0, "Faeburrow Elder");
@@ -777,7 +760,6 @@ fn a_mana_creature_under_rite_taps_once() {
 }
 
 #[test]
-#[ignore = "adv: a {C} mana creature loses its {C} under Cryptolith Rite, open"]
 fn a_colourless_mana_creature_keeps_its_c_under_rite() {
     let mut g = tbl();
     perm(&mut g, P0, "Boreal Druid");
@@ -808,7 +790,6 @@ fn cursed_totem_stops_lent_mana() {
 
 /// a lethal attack on the board, and a mana creature only the attacker can pay for: the AI attacks and wins
 #[test]
-#[ignore = "adv: the AI taps a lethal attacker for a mana creature under Cryptolith Rite, open"]
 fn the_ai_with_rite_and_a_lethal_attacker_wins_this_turn() {
     for elf in [false, true] {
         let mut g = tbl();
@@ -830,7 +811,6 @@ fn the_ai_with_rite_and_a_lethal_attacker_wins_this_turn() {
 
 /// ... nor taps its attackers before combat to untap Basalt Monolith
 #[test]
-#[ignore = "adv: the AI taps lethal attackers to untap Basalt Monolith, open"]
 fn the_ai_with_rite_and_lethal_attackers_does_not_untap_basalt_first() {
     for basalt in [false, true] {
         let mut g = tbl();
@@ -851,7 +831,6 @@ fn the_ai_with_rite_and_lethal_attackers_does_not_untap_basalt_first() {
 
 // ================================================================== 8. City of Shadows and Eye of Ugin
 #[test]
-#[ignore = "adv: Eye of Ugin under Urborg or Yavimaya makes no mana, open"]
 fn eye_of_ugin_under_urborg_or_yavimaya_taps_for_that_colour() {
     for (name, c) in [("Urborg, Tomb of Yawgmoth", 'B'), ("Yavimaya, Cradle of Growth", 'G')] {
         let mut g = tbl();
@@ -865,7 +844,6 @@ fn eye_of_ugin_under_urborg_or_yavimaya_taps_for_that_colour() {
 }
 
 #[test]
-#[ignore = "adv: City of Shadows under Urborg makes no {B}, open"]
 fn city_of_shadows_under_urborg_taps_for_b_or_its_counters() {
     for n in [0, 3] {
         let mut g = tbl();

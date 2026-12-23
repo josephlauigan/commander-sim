@@ -266,7 +266,13 @@ pub mod seam {
     }
     /// `abilities.land_abilities(g, p, L)` is not empty
     pub fn land_has_ability(g: &Game, p: PlayerId, l: PermId) -> bool {
-        !sim_core::human::abilities::land_abilities(g, p, l).is_empty() || sim_core::human::alt::land_hook(g, l)
+        !sim_core::human::abilities::land_abilities(g, p, l).is_empty()
+            || sim_core::human::alt::land_hook(g, l)
+            || (!sim_core::engine::mana::moon_land(g, l)
+                && sim_core::dsl::human_abilities(g, p, l).iter().any(|&(_, idx)| {
+                    matches!(&g.db.get(g.perm(l).card()).abilities[idx as usize],
+                        sim_core::dsl::model::Ability::Activated { cost, .. } if cost.discard.is_none() || cost.tap == Some(true))
+                }))
     }
     /// the mana the person has in the pool, counted as any colour for a copy of the game (`mana.pool_of(p).total()`)
     pub fn pool_total(g: &Game, p: PlayerId) -> u32 {
