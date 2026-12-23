@@ -314,6 +314,12 @@ pub fn wants_counter(val: f64, thr: f64, ncounters: usize) -> f64 {
 /// in p's main phase). None: the look-ahead doesn't decide this one (the probability roll does).
 pub fn search_counter(g: &mut Game, q: PlayerId, p: PlayerId, c: CardId, generic: bool) -> Option<bool> {
     use crate::state::Step;
+    // a spell that wins as it resolves is always answered
+    if g.stack.last().is_some_and(|t| {
+        t.card == Some(c) && t.controller == p && crate::engine::stack::imp_seen_by(g, q, t) >= crate::engine::cast::WIN_IMP
+    }) {
+        return Some(true);
+    }
     if generic
         && g.stack.len() == 1
         && search::enabled(g, q)

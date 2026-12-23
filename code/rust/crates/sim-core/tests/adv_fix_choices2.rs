@@ -1011,7 +1011,6 @@ fn countered(keys: &[&str], setup: impl Fn(&mut Game) -> (CardId, Ctx)) -> usize
 const T6: [&str; 2] = [KRAUM, SISAY];
 
 #[test]
-#[ignore = "adv: a winning Thassa's Oracle is let through, open"]
 fn a_cedh_opponent_counters_thassas_oracle_on_an_empty_library() {
     let n = countered(&T6, |g| {
         g.player_mut(P).library.clear();
@@ -1021,7 +1020,6 @@ fn a_cedh_opponent_counters_thassas_oracle_on_an_empty_library() {
 }
 
 #[test]
-#[ignore = "adv: a winning Thassa's Oracle is let through, open"]
 fn any_opponent_counters_thassas_oracle_on_an_empty_library() {
     let n = countered(&[KRAUM, "yshtola"], |g| {
         g.player_mut(P).library.clear();
@@ -1031,7 +1029,6 @@ fn any_opponent_counters_thassas_oracle_on_an_empty_library() {
 }
 
 #[test]
-#[ignore = "adv: the winning exile spell is let through, open"]
 fn a_cedh_opponent_counters_the_exile_spell_with_oracle_on_the_battlefield() {
     for name in ["Demonic Consultation", "Tainted Pact"] {
         let n = countered(&T6, |g| {
@@ -1043,7 +1040,6 @@ fn a_cedh_opponent_counters_the_exile_spell_with_oracle_on_the_battlefield() {
 }
 
 #[test]
-#[ignore = "adv: a winning Underworld Breach is let through, open"]
 fn a_cedh_opponent_counters_breach_with_led_on_the_battlefield() {
     let n = countered(&T6, |g| {
         perm(g, P, "Lion's Eye Diamond");
@@ -1057,21 +1053,18 @@ fn a_cedh_opponent_counters_breach_with_led_on_the_battlefield() {
 }
 
 #[test]
-#[ignore = "adv: Intuition is worth 0 and never countered, open"]
 fn a_cedh_opponent_counters_intuition_sometimes() {
     let n = countered(&T6, |g| (hand(g, P, &["Intuition"])[0], Ctx::default()));
     assert!(n > 0, "an instant three-card tutor is rated 0 and never countered");
 }
 
 #[test]
-#[ignore = "adv: Doomsday is rated an ordinary spell, open"]
 fn a_cedh_opponent_counters_doomsday() {
     let n = countered(&T6, |g| (hand(g, P, &["Doomsday"])[0], Ctx::default()));
     assert!(n >= 30, "Doomsday is the win unless it is answered: {n} of 40");
 }
 
 #[test]
-#[ignore = "adv: an extra turn is rated an ordinary spell, open"]
 fn a_cedh_opponent_counters_an_extra_turn() {
     let n = countered(&T6, |g| (hand(g, P, &["Temporal Trespass"])[0], Ctx::default()));
     assert!(n >= 20, "{n} of 40");
@@ -1084,7 +1077,6 @@ fn a_cedh_opponent_counters_ad_nauseam_every_time() {
 
 /// the importance of a spell on the stack is read by the opponents: it must not depend on the caster's hidden hand
 #[test]
-#[ignore = "adv: a spell's importance reads the caster's hidden hand, open"]
 fn a_spells_importance_does_not_leak_the_casters_hand() {
     let mut g = table(&T6);
     g.player_mut(P).hand.clear();

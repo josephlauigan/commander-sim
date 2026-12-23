@@ -5,7 +5,7 @@
 use super::brain::Situation;
 use super::{Style, decks, plans};
 use crate::cards::Types;
-use crate::engine::cast::{castable, discard_worst, sac_fodder};
+use crate::engine::cast::{LIKELY_IMP, WIN_IMP, casts_this_turn, castable, discard_worst, sac_fodder};
 use crate::engine::combat::can_block;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana_spell};
 use crate::engine::removal::{apply_removal, legal_targets};
@@ -593,6 +593,81 @@ pub fn spell_importance_generic(g: &Game, p: PlayerId, c: CardId) -> f64 {
         }
     }
     v.min(9.0)
+}
+
+/// How close spell c of p's, cast with `ctx`, comes to winning, read from public information only (the board,
+/// graveyards, library sizes, life totals, hand sizes, the stack, the storm count, the decklist's known combos; never
+/// what is in a hand or a library). `WIN_IMP`: it wins as it resolves. `LIKELY_IMP`: it very likely wins from what is
+/// visible. 0: neither.
+pub fn win_danger(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> f64 {
+    let d = g.db.get(c);
+    let pl = g.player(p);
+    let lib = pl.library.len();
+    let labman = repl::labman(g, p);
+    let visible = |name: &str| {
+        pl.gy.iter().any(|&x| &*g.db.get(x).name == name)
+            || pl.perms.iter().any(|&m| !g.perm(m).phased && &*g.perm(m).name == name)
+    };
+    // copies the storm count gives a spell being cast (this cast is already counted)
+    let storm = || (g.players.iter().map(|q| casts_this_turn(g, q.id)).sum::<i32>() - 1).max(0);
+    let wins = match &*d.name {
+        // its trigger looks at as many cards as p's devotion to blue, its own {U}{U} included
+        "Thassa's Oracle" => crate::impls::rules2::devotion(g, p, 'U') + 2 >= lib,
+        "Laboratory Maniac" => lib == 0,
+        // +1: target player (p) mills two, then p draws a card
+        "Jace, Wielder of Mysteries" => lib <= 2,
+        // they empty the library: a win with the draw already replaced, or with the Oracle out or on the stack
+        "Demonic Consultation" | "Tainted Pact" => {
+            crate::impls::library_out::outlet_live(g, p)
+                || visible_on_bf(g, p, "Thassa's Oracle")
+                || g.stack.iter().any(|it| {
+                    it.controller == p && it.card.is_some_and(|x| &*g.db.get(x).name == "Thassa's Oracle")
+                })
+        }
+        "Grapeshot" => storm() + 1 >= g.opps(p).map(|q| g.player(q).life.max(0)).sum::<i32>(),
+        // each opponent can spare as many nonland permanents and cards as they have
+        "Torment of Hailfire" => g.opps(p).all(|q| {
+            let o = g.player(q);
+            let spare = (o.perms.len() + o.hand.len()) as i32;
+            o.life <= 3 * (ctx.x - spare).max(0)
+        }),
+        _ => labman && d.tags.int(Tag::Draw).is_some_and(|n| n > lib as i32),
+    };
+    if wins {
+        return WIN_IMP;
+    }
+    let likely = match &*d.name {
+        "Doomsday" => true,
+        "Final Fortune" | "Last Chance" | "Chance for Glory" | "Temporal Mastery" | "Temporal Trespass" => true,
+        "Intuition" => crate::impls::t6_plans::is_t6(g, p),
+        "Finale of Devastation" => ctx.x >= 10,
+        "Brain Freeze" => {
+            storm() + 1 >= g.opps(p).map(|q| (g.player(q).library.len() as i32 + 2) / 3).sum::<i32>()
+                || visible("Underworld Breach") && visible("Lion's Eye Diamond")
+        }
+        "Lion's Eye Diamond" => visible("Underworld Breach") && visible("Brain Freeze"),
+        // the escapes: a Diamond or a Freeze everyone sees, or a graveyard full enough to pay for them
+        _ if d.tag(Tag::Breach) => {
+            visible("Lion's Eye Diamond") || visible("Brain Freeze") || pl.gy.len() >= FULL_GRAVEYARD
+        }
+        _ => false,
+    };
+    if likely {
+        return LIKELY_IMP;
+    }
+    // a Breach whose pieces nobody sees: a player assumes what that commander's deck plays
+    if d.tag(Tag::Breach) && pl.gy.len() >= 3 && crate::impls::combos::deck_has_line(g, p, "Underworld Breach") {
+        return 7.0;
+    }
+    // Intuition is a tutor to anyone else
+    if &*d.name == "Intuition" { 5.0 } else { 0.0 }
+}
+
+/// graveyard cards that pay for several escapes (three each)
+const FULL_GRAVEYARD: usize = 10;
+
+fn visible_on_bf(g: &Game, p: PlayerId, name: &str) -> bool {
+    g.player(p).perms.iter().any(|&m| !g.perm(m).phased && &*g.perm(m).name == name)
 }
 
 // ------------------------------------------------------------------ tutors

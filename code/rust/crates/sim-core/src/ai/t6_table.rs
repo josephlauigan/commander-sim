@@ -11,6 +11,7 @@
 
 use crate::ai::brain::{open_mana, prob_holding};
 use crate::cards::Types;
+use crate::engine::cast::{LIKELY_IMP, WIN_IMP};
 use crate::engine::mana::{can_pay, can_pay_spell, pay_spell};
 use crate::engine::stack::free_counter;
 use crate::engine::values::commander_out;
@@ -135,6 +136,12 @@ pub fn counter_verdict(g: &Game, q: PlayerId, top: &StackItem, val: f64, thr: f6
     let adnaus = top.card.is_some_and(|c| g.db.get(c).tag(Tag::Adnaus));
     if g.t6_going == Some(ctrl) || adnaus {
         return Verdict::Counter; // the spell is (a step of) the win: every answer, free ones too
+    }
+    // a spell that wins, or very likely wins, from what the table can see
+    if top.imp >= WIN_IMP
+        || top.card.is_some_and(|c| crate::ai::pool::win_danger(g, ctrl, c, &top.ctx) >= LIKELY_IMP)
+    {
+        return Verdict::Counter;
     }
     // a piece of one of the caster's lines (quiet Tier 6 lines too: Godo, Kinnan, Dack): the closer it takes the line,
     // the more it is worth stopping; the last piece is the win. Only permanents: an instant or sorcery piece matters as

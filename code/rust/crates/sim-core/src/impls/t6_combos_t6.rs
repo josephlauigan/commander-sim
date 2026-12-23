@@ -152,9 +152,10 @@ pub(crate) fn cast_abstract(g: &mut Game, p: PlayerId, c: CardId, free: bool) ->
     crate::glog!(g, "  {} casts {}", g.player(p).name, cname(g, c));
     // Finale of Devastation is cast for X = 10
     let d = g.db.get(c);
-    let mv = d.cmc + 10 * d.xcount;
+    let (mv, x) = (d.cmc + 10 * d.xcount, if d.xcount > 0 { 10 } else { 0 });
     let through = crate::engine::cast::cast_unstacked_as(g, p, c, mv)?;
-    if g.over || !through || !counter_window(g, p, c, 6.0, vec![])? {
+    let imp = crate::engine::cast::spell_imp(g, p, c, &crate::state::Ctx { x, ..Default::default() }).0.max(6.0);
+    if g.over || !through || !counter_window(g, p, c, imp, vec![])? {
         g.player_mut(p).gy.push(c);
         return Ok(false);
     }

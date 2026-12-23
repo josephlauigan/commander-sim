@@ -945,8 +945,25 @@ pub fn bolt_something(g: &mut Game, p: PlayerId, dmg: i32) -> Res {
     }
 }
 
-/// how much a spell matters: (to everyone, to particular players). Python's `spell_imp`.
+/// a spell that wins the game as it resolves: an opponent of any tier holding a legal, payable counterspell uses it
+pub const WIN_IMP: f64 = 9.0;
+/// a spell that very likely wins from what everyone can see: a cEDH pod always answers it
+pub const LIKELY_IMP: f64 = 8.0;
+
+/// how much a spell matters: (to everyone, to particular players). Python's `spell_imp`, raised for a spell that wins or
+/// very likely wins (`ai::pool::win_danger`). Only public information is read: the opponents answer by this number.
 pub fn spell_imp(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> (f64, Vec<(PlayerId, f64)>) {
+    let (v, mut aff) = base_imp(g, p, c, ctx);
+    let danger = crate::ai::pool::win_danger(g, p, c, ctx);
+    if danger >= WIN_IMP {
+        aff.clear();
+    } else {
+        aff.iter_mut().for_each(|x| x.1 = x.1.max(danger));
+    }
+    (v.max(danger), aff)
+}
+
+fn base_imp(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> (f64, Vec<(PlayerId, f64)>) {
     let d = g.db.get(c);
     let t = &d.tags;
     if let Some(tg) = ctx.target
@@ -1023,7 +1040,7 @@ pub fn spell_imp(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> (f64, Vec<(Play
     if t.has(Tag::Tokx) && ctx.x >= 4 {
         return (5.0, vec![]);
     }
-    (ai::combo_imp(g, p, c).max(ai::spell_importance(g, p, c)), vec![])
+    (crate::impls::combos::combo_imp_seen(g, p, c).max(ai::spell_importance(g, p, c)), vec![])
 }
 
 /// importance of an outside deck's commander spell (counter decisions)

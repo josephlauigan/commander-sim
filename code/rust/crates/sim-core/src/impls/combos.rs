@@ -1129,6 +1129,47 @@ pub fn combo_imp(g: &Game, p: PlayerId, c: CardId) -> f64 {
     0.0
 }
 
+/// `combo_imp` as p's opponents can judge it, from public information only: it completes a combo whose other pieces are
+/// all on the battlefield (9), or the others are all visible (battlefield, graveyard, a commander in the command zone), or
+/// one is not and p plays a cEDH deck built on that combo, so a player assumes p holds it (7)
+pub fn combo_imp_seen(g: &Game, p: PlayerId, c: CardId) -> f64 {
+    let name = name_of(g, c);
+    if !is_piece_name(name) {
+        return 0.0;
+    }
+    let mut best: f64 = 0.0;
+    for (i, cmb) in all().iter().enumerate() {
+        if quiet(cmb) || !cmb.groups.iter().any(|grp| grp.contains(&name)) {
+            continue;
+        }
+        let others = || cmb.groups.iter().copied().filter(|grp| !grp.contains(&name));
+        if others().all(|grp| grp.iter().any(|n| on_bf(g, p, n).is_some())) {
+            return 9.0;
+        }
+        let hidden = others().filter(|grp| !visible_piece(g, p, grp)).count();
+        if hidden == 0 || (hidden == 1 && crate::impls::t6_plans::is_t6(g, p) && deck_combos(g, p).contains(&i)) {
+            best = 7.0;
+        }
+    }
+    best
+}
+
+/// is a card of the piece group `grp` where everyone sees it: on the battlefield, in p's graveyard, or p's commander
+fn visible_piece(g: &Game, p: PlayerId, grp: &[&str]) -> bool {
+    let pl = g.player(p);
+    grp.iter().any(|n| {
+        on_bf(g, p, n).is_some()
+            || pl.lands.iter().any(|&l| name_of(g, g.perm(l).card()) == *n)
+            || pl.gy.iter().any(|&c| name_of(g, c) == *n)
+            || pl.commanders().any(|c| pl.cmd_zone_of(c) && name_of(g, c) == *n)
+    })
+}
+
+/// does q's deck have a modeled combo built on the card `name` (public: what a player knows of that commander's deck)
+pub fn deck_has_line(g: &Game, q: PlayerId, name: &str) -> bool {
+    deck_combos(g, q).iter().any(|&i| all()[i].groups.iter().any(|grp| grp.contains(&name)))
+}
+
 thread_local! {
     /// search._DECK_COMBOS: each deck's combos, by deck key (fixed per deck)
     static DECK_COMBOS: RefCell<HashMap<&'static str, Vec<usize>>> = RefCell::new(HashMap::new());

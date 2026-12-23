@@ -960,3 +960,28 @@ fn grand_abolisher_teferi_and_the_flail_mute_the_opponents_too() {
         assert!(sim_core::ai::t6_table::muted(&g, Q), "{name}");
     }
 }
+
+#[test]
+fn spells_that_win_as_they_resolve_are_rated_a_win() {
+    let imp = |name: &str, setup: &dyn Fn(&mut Game)| {
+        let mut g = game();
+        setup(&mut g);
+        let c = hand(&mut g, P, &[name])[0];
+        cast::spell_imp(&g, P, c, &Ctx::default()).0
+    };
+    let empty = |g: &mut Game| g.player_mut(P).library.clear();
+    assert_eq!(imp("Jace, Wielder of Mysteries", &empty), 9.0);
+    assert_eq!(imp("Laboratory Maniac", &empty), 9.0);
+    assert_eq!(imp("Grapeshot", &|g| g.players.iter_mut().for_each(|q| q.life = if q.id == P { 40 } else { 0 })), 9.0);
+    assert_eq!(imp("Temporal Mastery", &|_| {}), 8.0);
+    assert!(imp("Underworld Breach", &|_| {}) < 8.0, "nothing to escape yet");
+}
+
+#[test]
+fn a_spells_importance_reads_no_hidden_card_of_a_combo() {
+    let mut g = game();
+    let c = hand(&mut g, P, &["Isochron Scepter"])[0];
+    let before = cast::spell_imp(&g, P, c, &Ctx::default()).0;
+    hand(&mut g, P, &["Dramatic Reversal"]);
+    assert_eq!(cast::spell_imp(&g, P, c, &Ctx::default()).0, before);
+}
