@@ -10,6 +10,7 @@
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::discard_worst;
 use crate::engine::life::{check_state, lose_life};
+use crate::engine::pool::Kind;
 use crate::engine::removal::{apply_removal, apply_removal_each};
 use crate::engine::repl;
 use crate::engine::stack::trigger_window;
@@ -23,8 +24,9 @@ use crate::sym::{Sym, intern};
 use crate::tag::Tag;
 
 /// the `wipe=` kinds this module owns
-/// --- urdragon: "dominance" is Kindred Dominance (destroy every creature not of the chosen type)
-pub const KINDS: [&str; 5] = ["fear", "brutal", "ignite", "dust", "dominance"];
+/// --- urdragon: "dominance" is Kindred Dominance (destroy every creature not of the chosen type). "cull" is Culling
+/// Ritual: destroy each nonland permanent with mana value 2 or less, then {B} or {G} for each one destroyed
+pub const KINDS: [&str; 6] = ["fear", "brutal", "ignite", "dust", "dominance", "cull"];
 
 pub fn is_kind(kind: &str) -> bool {
     KINDS.contains(&kind)
@@ -124,6 +126,12 @@ impl Sweep {
         if self.kind == "dust" {
             return crate::impls::karn_cards::dust_hits(g, m); // All Is Dust: every coloured permanent, not only creatures
         }
+        if self.kind == "cull" {
+            // (a land an effect made a creature is a land all the same)
+            return g.perm(m).data.get(DataKey::Land).is_none()
+                && !crate::engine::values::ptypes(g, m).has(Types::LAND)
+                && crate::impls::t6_thanos::mv(g, m) <= 2;
+        }
         if !g.is_creature(m) {
             return false;
         }
@@ -150,7 +158,25 @@ pub fn eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerId>) {
     }
     let rule = Sweep::new(g, p, kind, false);
     let (mut ol, mut ml) = (0.0, 0.0);
-    for (q, m) in live_creatures(g) {
+    let mut hit = live_creatures(g);
+    if kind == "cull" {
+        hit = g
+            .players
+            .iter()
+            .filter(|q| q.alive)
+            .flat_map(|q| q.perms.iter().map(move |&m| (q.id, m)))
+            .filter(|&(_, m)| g.perm(m).on_bf && !g.perm(m).phased)
+            .collect();
+        for q in g.players.iter().filter(|q| q.alive) {
+            let v = 0.8 * (q.treasures + q.foods + q.clues) as f64;
+            if q.id == p {
+                ml += v;
+            } else {
+                ol += v;
+            }
+        }
+    }
+    for (q, m) in hit {
         if !rule.hits(g, m) {
             continue;
         }
@@ -202,6 +228,7 @@ pub fn resolve(g: &mut Game, p: PlayerId, kind: Sym, ctx: &crate::state::Ctx) ->
     }
     let victims: Vec<PlayerId> = g.players.iter().filter(|q| q.alive).map(|q| q.id).collect();
     let mut doomed: Vec<PermId> = vec![];
+    let mut tokens = 0; // Culling Ritual: the Treasures, Foods and Clues destroyed (permanents of mana value 0)
     for q in victims {
         if g.over {
             return Ok(());
@@ -219,11 +246,21 @@ pub fn resolve(g: &mut Game, p: PlayerId, kind: Sym, ctx: &crate::state::Ctx) ->
             }
             doomed.push(m);
         }
+        if kind == "cull" && prot != Some("indes") {
+            let pl = g.player_mut(q);
+            tokens += pl.treasures + pl.foods + pl.clues;
+            (pl.treasures, pl.foods, pl.clues) = (0, 0, 0);
+        }
     }
+    let mut destroyed = tokens;
     for m in doomed {
         if g.perm(m).on_bf {
             die(g, m, if kind == "fear" { "sba" } else { "destroy" })?;
+            destroyed += u32::from(!g.perm(m).on_bf);
         }
+    }
+    if kind == "cull" {
+        cull_mana(g, p, destroyed)?;
     }
     if kind == "ignite" && rule.power > 0 {
         // "and each opponent"
@@ -232,6 +269,30 @@ pub fn resolve(g: &mut Game, p: PlayerId, kind: Sym, ctx: &crate::state::Ctx) ->
         }
     }
     check_state(g)
+}
+
+/// "Add {B} or {G} for each permanent destroyed this way": a person says how many of them are {B}; the AI splits them
+/// by the pips of the cards in its hand
+fn cull_mana(g: &mut Game, p: PlayerId, n: u32) -> Res {
+    if n == 0 {
+        return Ok(());
+    }
+    let b = if crate::human::is_human(g, p) {
+        let labels: Vec<String> = (0..=n).map(|k| format!("{k} {{B}} and {} {{G}}", n - k)).collect();
+        let prompt = format!("Culling Ritual: add {{B}} or {{G}} for each of the {n} permanents destroyed");
+        crate::human::choices::choose_one(g, p, "choose", &prompt, &labels)? as u32
+    } else {
+        let pips = |ch: char| -> u32 {
+            g.player(p).hand.iter().map(|&c| g.db.get(c).pips.chars().filter(|&x| x == ch).count() as u32).sum()
+        };
+        let (nb, ng) = (pips('B'), pips('G'));
+        if nb + ng == 0 { n / 2 } else { (n * nb).div_ceil(nb + ng).min(n) }
+    };
+    let pool = &mut g.player_mut(p).mana;
+    pool.add(Kind::B, b);
+    pool.add(Kind::G, n - b);
+    crate::glog!(g, "    Culling Ritual adds {b} {{B}} and {} {{G}}", n - b);
+    Ok(())
 }
 
 /// practice mode: what the person chooses for Kindred Dominance (the creature type, as it resolves) and Chandra's

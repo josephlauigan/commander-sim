@@ -67,7 +67,7 @@ const ULAMOG: &str = "Ulamog, the Defiler";
 /// never fetched by the AI
 const NEVER: [&str; 2] = ["The One Ring", "Walking Ballista"];
 /// the `wipe=` kinds that destroy (or deal damage): Darksteel Forge's indestructible saves an artifact from them
-const DESTROY_WIPES: [&str; 5] = ["destroy", "austere", "austere2", "vandal", "dmg13"];
+const DESTROY_WIPES: [&str; 6] = ["destroy", "austere", "austere2", "vandal", "dmg13", "cull"];
 
 fn live(g: &Game, m: PermId) -> bool {
     let x = g.perm(m);

@@ -1186,7 +1186,7 @@ const PROTECTORS: [Protector; 32] = [
     ("Cloudshift", Where::Hand, Some((0, "W")), How::Blink, Scope::One, false),
 ];
 
-const WIPE_INDES: [&str; 8] = ["destroy", "dmg13", "austere", "austere2", "nib", "vandal", "brutal", "ignite"];
+const WIPE_INDES: [&str; 9] = ["destroy", "dmg13", "austere", "austere2", "nib", "vandal", "brutal", "ignite", "cull"];
 
 fn destroyish(kind: &str) -> bool {
     kind == "destroy" || kind.starts_with("dmg")
