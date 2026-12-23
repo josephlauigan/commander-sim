@@ -594,8 +594,10 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     t.tokens_enter = Some(lookout_tokens);
     t.damage_opp = Some(DamageWatch { combat: true, sees: lookout_sees, run: lookout_hit });
     *t = t.enter_trigger(crate::hooks::Event::TokensEnter); // soulbond triggers for creature tokens too
-    r.card(db, "Niv-Mizzet, Visionary")?.damage_opp = Some(DamageWatch { combat: false, sees: yours_sees, run: niv_hit });
-    r.card(db, "Thor, Guardian of Midgard")?.damage_opp = Some(DamageWatch { combat: false, sees: yours_sees, run: exile_hit });
+    r.card(db, "Niv-Mizzet, Visionary")?.damage_opp =
+        Some(DamageWatch { combat: false, sees: yours_sees, run: niv_hit });
+    r.card(db, "Thor, Guardian of Midgard")?.damage_opp =
+        Some(DamageWatch { combat: false, sees: yours_sees, run: exile_hit });
     let v = r.card(db, VIRTUE)?;
     v.damage_opp = Some(DamageWatch { combat: false, sees: yours_sees, run: exile_hit });
     v.hand_options = Some(blaze_options);

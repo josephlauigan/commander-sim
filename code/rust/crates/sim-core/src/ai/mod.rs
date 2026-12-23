@@ -21,6 +21,7 @@ pub mod decks;
 pub mod evdiag; // --- ai-eval
 pub mod ismcts; // --- phase4-search
 pub mod learned; // --- phase4-eval
+pub mod lethal;
 pub mod plan_data; // --- phase4-plans
 pub mod planner; // --- ai-planner
 pub mod plans;

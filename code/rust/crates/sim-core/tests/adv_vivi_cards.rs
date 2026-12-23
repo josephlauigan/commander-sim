@@ -283,7 +283,6 @@ fn the_ai_does_not_kill_itself_with_damage_to_each_player() {
 }
 
 #[test]
-#[ignore = "adv: Warrior's Oath ignores blockers, the AI loses the game, open"]
 fn the_ai_keeps_warriors_oath_when_blockers_stop_the_attack() {
     let mut g = game();
     creature(&mut g, P, 4, 4);
@@ -328,7 +327,6 @@ fn the_ai_keeps_warriors_oath_when_no_damage_can_kill() {
 }
 
 #[test]
-#[ignore = "adv: lethal_need ignores a locked life total, two cards wasted, open"]
 fn the_ai_does_not_waste_a_shoal_on_a_player_whose_life_is_locked() {
     let mut g = game();
     let m = creature(&mut g, P, 1, 1);
@@ -340,7 +338,6 @@ fn the_ai_does_not_waste_a_shoal_on_a_player_whose_life_is_locked() {
 }
 
 #[test]
-#[ignore = "adv: lethal_need counts infect damage as life, two cards wasted, open"]
 fn the_ai_does_not_waste_a_shoal_on_an_infect_attacker_that_does_not_finish() {
     let mut g = game();
     let m = creature(&mut g, P, 1, 1);
@@ -353,7 +350,6 @@ fn the_ai_does_not_waste_a_shoal_on_an_infect_attacker_that_does_not_finish() {
 }
 
 #[test]
-#[ignore = "adv: lethal_need never counts poison, a win is missed, open"]
 fn the_ai_shoals_an_infect_attacker_for_ten_poison() {
     let mut g = game();
     let m = creature(&mut g, P, 5, 5);
@@ -787,7 +783,6 @@ fn cancelling_a_pitch_or_a_target_spends_nothing() {
 
 // ================================================================== harmonize
 #[test]
-#[ignore = "adv: harmonize taps an attacker counted in the lethal swing, open"]
 fn harmonize_does_not_tap_the_attacker_the_ai_counts_for_lethal() {
     let mut g = game();
     creature(&mut g, P, 5, 5);

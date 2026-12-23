@@ -10,6 +10,7 @@
 
 use super::partials::{eot_kw, remove_card};
 use super::vivi_cards::creature_targets;
+use crate::ai::lethal::{self, Blow};
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::altcost;
 use crate::engine::cast::{cast_card, castable};
@@ -178,11 +179,12 @@ pub fn alt_label(name: &str) -> Option<&'static str> {
 // ================================================================== Cave-In (the AI's cast)
 /// the AI sweeps when it finishes every opponent, or when the 2 damage takes clearly more from them than from it
 fn cave_value(g: &Game, p: PlayerId) -> Option<f64> {
-    if g.player(p).life > 2 && g.opps(p).all(|q| g.player(q).life <= 2) {
-        return Some(60.0);
-    }
-    if g.player(p).life <= 2 {
+    let two = |q: PlayerId| lethal::finishes(g, q, &[Blow::spell(p, 2)]);
+    if lethal::finishes(g, p, &[Blow::spell(p, 2)]) {
         return None;
+    }
+    if g.opps(p).all(two) {
+        return Some(60.0);
     }
     let dies = |q: PlayerId| -> f64 {
         let hit = |m: &PermId| g.is_creature(*m) && etgh(g, *m) <= 2 && !g.perm(*m).phased;
@@ -316,22 +318,22 @@ fn person_shoal(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
 }
 
 // ------------------------------------------------------------------ the AI's combat tricks
-/// the damage p's unblocked attackers deal to d, and how much more would kill d (None: it dies anyway, or it won't)
-fn lethal_need(g: &Game, atk: &[PermId], d: PlayerId, assign: &Assign) -> Option<(i32, Vec<PermId>)> {
+/// p's attackers nothing blocks, and what one of them must gain to finish d (`ai::lethal`)
+fn lethal_need(g: &Game, p: PlayerId, atk: &[PermId], d: PlayerId, assign: &Assign) -> Vec<(PermId, i32)> {
     let open: Vec<PermId> =
         atk.iter().copied().filter(|&m| g.perm(m).on_bf && !assign.iter().any(|x| x.0 == m)).collect();
-    let hit: i32 = open.iter().map(|&m| epow(g, m).max(0)).sum();
-    let need = g.player(d).life - hit;
-    (need > 0 && !open.is_empty()).then_some((need, open))
+    lethal::boost_needed(g, p, d, &open)
 }
 
 fn shoal_blocks(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], d: PlayerId, assign: &mut Assign) -> Res {
     if is_human(g, p) || !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") {
         return Ok(());
     }
-    let Some((need, open)) = lethal_need(g, atk, d, assign) else { return Ok(()) };
     let targets = creature_targets(g, p, red());
-    let Some(t) = open.iter().copied().find(|m| targets.contains(m)) else { return Ok(()) };
+    let needs = lethal_need(g, p, atk, d, assign);
+    let Some((t, need)) = needs.into_iter().filter(|n| targets.contains(&n.0)).min_by_key(|n| n.1) else {
+        return Ok(());
+    };
     let tax = altcost::tax(g, p, c);
     // the cheapest red card that reaches, else X from mana
     let card =
@@ -386,20 +388,37 @@ fn convoke_one(g: &Game, m: PermId, generic: &mut u32, red_left: &mut u32) -> bo
 }
 
 /// how the AI would pay {R} (and taxes): the creatures it taps (none when its mana pays) and the mana left to pay
-fn favor_plan(g: &Game, p: PlayerId, c: CardId, keep: &[PermId]) -> Option<(Vec<PermId>, u32, String)> {
+fn favor_plan(g: &mut Game, p: PlayerId, c: CardId, keep: &[PermId]) -> Option<(Vec<PermId>, u32, String)> {
     let (gn, pips) = cost_of(g, p, c);
     if can_pay_spell(g, p, c, gn, &pips, false) {
         return Some((vec![], gn, pips));
     }
-    let (mut gen_left, mut red_left) = (gn, pips.len() as u32);
-    let mut tapped = vec![];
-    for m in untapped(g, p) {
-        if !keep.contains(&m) && convoke_one(g, m, &mut gen_left, &mut red_left) {
-            tapped.push(m);
+    // all that can convoke; if that leaves the rest unpayable, hold back one creature at a time (a mana creature that
+    // convokes makes no mana)
+    let creatures = untapped(g, p);
+    for held in std::iter::once(None).chain(creatures.iter().copied().map(Some)) {
+        let (mut gen_left, mut red_left) = (gn, pips.len() as u32);
+        let mut tapped = vec![];
+        for &m in &creatures {
+            if Some(m) != held && !keep.contains(&m) && convoke_one(g, m, &mut gen_left, &mut red_left) {
+                tapped.push(m);
+            }
+        }
+        let rest = "R".repeat(red_left as usize);
+        set_tapped(g, &tapped, true);
+        let ok = can_pay_spell(g, p, c, gen_left, &rest, false);
+        set_tapped(g, &tapped, false);
+        if ok {
+            return Some((tapped, gen_left, rest));
         }
     }
-    let rest = "R".repeat(red_left as usize);
-    can_pay_spell(g, p, c, gen_left, &rest, false).then_some((tapped, gen_left, rest))
+    None
+}
+
+fn set_tapped(g: &mut Game, ms: &[PermId], on: bool) {
+    for &m in ms {
+        g.perm_mut(m).tapped = on;
+    }
 }
 
 fn favor_blocks(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], _d: PlayerId, assign: &mut Assign) -> Res {
@@ -415,10 +434,9 @@ fn favor_blocks(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], _d: Player
     });
     let Some(t) = pick else { return Ok(()) };
     let Some((tap, gn, pips)) = favor_plan(g, p, c, atk) else { return Ok(()) };
-    for m in tap {
-        g.perm_mut(m).tapped = true;
-    }
+    set_tapped(g, &tap, true);
     if !pay_spell(g, p, c, gn, &pips, false)? {
+        set_tapped(g, &tap, false);
         return Ok(());
     }
     cast_card(g, p, c, "hand", Ctx { target: Some(t), ..Ctx::default() })?;
@@ -460,11 +478,10 @@ fn person_favor(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
         }
     }
     let rest = "R".repeat(red_left as usize);
+    set_tapped(g, &tap, true);
     if let Some(why) = mana::card_cost_problem(g, p, c, gen_left, &rest) {
+        set_tapped(g, &tap, false);
         return Ok(short(FAVOR, why));
-    }
-    for m in tap {
-        g.perm_mut(m).tapped = true;
     }
     mana::pay_card_from_pool(g, p, c, gen_left, &rest);
     cast_card(g, p, c, "hand", Ctx { target: Some(t), ..Ctx::default() })?;
@@ -522,13 +539,11 @@ fn identity_blocks(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], d: Play
     if is_human(g, p) || !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") {
         return Ok(());
     }
-    let Some((need, open)) = lethal_need(g, atk, d, assign) else { return Ok(()) };
     let targets = identity_targets(g, p);
-    let pick = open.iter().copied().find(|&m| {
-        // what changes: base power becomes 3
-        targets.contains(&m) && 3 - g.perm(m).pow >= need
-    });
-    let Some(t) = pick else { return Ok(()) };
+    // what changes: base power becomes 3
+    let needs = lethal_need(g, p, atk, d, assign);
+    let pick = needs.into_iter().find(|n| targets.contains(&n.0) && 3 - g.perm(n.0).pow >= n.1);
+    let Some((t, _)) = pick else { return Ok(()) };
     let (gn, pips) = cost_of(g, p, c);
     if !pay_spell(g, p, c, gn, &pips, false)? {
         return Ok(());
@@ -554,12 +569,18 @@ fn ride_pick(g: &Game, p: PlayerId) -> Option<(PermId, f64)> {
         .filter(|&m| owner(g, m) == p && !g.perm(m).noatk && !g.perm(m).tapped)
         .collect();
     let ready = |m: PermId| !g.perm(m).sick || crate::engine::combat::has_haste(g, m);
-    let swing: i32 = mine.iter().filter(|&&m| ready(m)).map(|&m| epow(g, m).max(0)).sum();
-    let weakest = g.opps(p).map(|q| g.player(q).life).min()?;
+    let swing: Vec<PermId> = mine.iter().copied().filter(|&m| ready(m)).collect();
+    // does +3 (and haste) on `m` let the attack finish q, who blocks what they can?
+    let finishing = |m: PermId| {
+        let with: Vec<PermId> = swing.iter().copied().chain((!ready(m)).then_some(m)).collect();
+        g.opps(p).any(|q| {
+            !lethal::finishes(g, q, &lethal::landed(g, p, q, &swing, None, true))
+                && lethal::finishes(g, q, &lethal::landed(g, p, q, &with, Some((m, 3)), true))
+        })
+    };
     let best = max_by(&mine, |m| (if ready(m) { 0.0 } else { 100.0 }) + epow(g, m) as f64)?;
-    let extra = 3 + if ready(best) { 0 } else { epow(g, best).max(0) };
-    if swing < weakest && swing + extra >= weakest {
-        return Some((best, 8.0));
+    if let Some(m) = std::iter::once(best).chain(mine.iter().copied()).find(|&m| finishing(m)) {
+        return Some((m, FINISHING));
     }
     (!ready(best)).then_some((best, 1.5 + epow(g, best) as f64 / 4.0))
 }
@@ -600,16 +621,63 @@ fn ride_gy_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
     if (!human && !main_phase_one(g, p, post)) || !g.player(p).gy.contains(&c) || !castable(g, p, c, "gy") {
         return Ok(vec![]);
     }
-    if creature_targets(g, p, red()).is_empty() || (!human && ride_pick(g, p).is_none()) {
+    if creature_targets(g, p, red()).is_empty() {
         return Ok(vec![]);
     }
-    let biggest = untapped(g, p).into_iter().map(|m| epow(g, m)).max().unwrap_or(0);
-    if !can_pay_spell(g, p, c, harmonize_generic(g, p, c, biggest), "R", false) {
+    let payable = if human {
+        untapped(g, p).into_iter().map(Some).chain([None]).any(|m| payable_tapping(g, p, c, m))
+    } else {
+        harmonize_plan(g, p, c).is_some()
+    };
+    if !payable {
         return Ok(vec![]);
     }
     let utility = ride_pick(g, p).map_or(1.0, |(_, u)| u - 0.5);
     Ok(vec![action(utility, "harmonize Wild Ride ({4}{R}, tap a creature to reduce)", harmonize_go, c)])
 }
+
+/// can p pay the harmonize cost with `tapper` tapped for it? (a mana creature tapped that way makes no mana)
+fn payable_tapping(g: &mut Game, p: PlayerId, c: CardId, tapper: Option<PermId>) -> bool {
+    let generic = harmonize_generic(g, p, c, tapper.map_or(0, |m| epow(g, m)));
+    if let Some(m) = tapper {
+        g.perm_mut(m).tapped = true;
+    }
+    let ok = can_pay_spell(g, p, c, generic, "R", false);
+    if let Some(m) = tapper {
+        g.perm_mut(m).tapped = false;
+    }
+    ok
+}
+
+/// the AI's harmonize: its target, and the creature it taps (the most power that leaves the cost payable). When the ride
+/// is to finish an opponent, the payment is tried on a copy first: the attack must still finish after it.
+fn harmonize_plan(g: &mut Game, p: PlayerId, c: CardId) -> Option<(PermId, Option<PermId>)> {
+    let (t, utility) = ride_pick(g, p)?;
+    let mut tappers: Vec<PermId> = untapped(g, p).into_iter().filter(|&m| m != t).collect();
+    tappers.sort_by_key(|&m| std::cmp::Reverse(epow(g, m)));
+    for m in tappers.into_iter().map(Some).chain([None]) {
+        if !payable_tapping(g, p, c, m) {
+            continue;
+        }
+        if utility >= FINISHING {
+            let mut after = crate::ai::search::clone(g);
+            let generic = harmonize_generic(&after, p, c, m.map_or(0, |m| epow(&after, m)));
+            if let Some(m) = m {
+                after.perm_mut(m).tapped = true;
+            }
+            if !matches!(pay_spell(&mut after, p, c, generic, "R", false), Ok(true))
+                || ride_pick(&after, p).is_none_or(|(_, u)| u < FINISHING)
+            {
+                continue;
+            }
+        }
+        return Some((t, m));
+    }
+    None
+}
+
+/// `ride_pick`'s utility for a ride that finishes an opponent
+const FINISHING: f64 = 8.0;
 
 fn harmonize_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
@@ -634,20 +702,20 @@ fn harmonize_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         };
         (t, cands.get(k).copied())
     } else {
-        let Some((t, _)) = ride_pick(g, p) else { return Ok(false) };
-        // the biggest creature that is not the one that is to attack
-        let cands: Vec<PermId> = untapped(g, p).into_iter().filter(|&m| m != t).collect();
-        let tapper = max_by(&cands, |m| epow(g, m) as f64);
-        (t, tapper)
+        let Some(plan) = harmonize_plan(g, p, c) else { return Ok(false) };
+        (plan.0, plan.1)
     };
     let generic = harmonize_generic(g, p, c, tapper.map_or(0, |m| epow(g, m)));
-    if !can_pay_spell(g, p, c, generic, "R", false) {
+    if !payable_tapping(g, p, c, tapper) {
         return Ok(false);
     }
     if let Some(m) = tapper {
         g.perm_mut(m).tapped = true;
     }
     if !pay_spell(g, p, c, generic, "R", false)? {
+        if let Some(m) = tapper {
+            g.perm_mut(m).tapped = false;
+        }
         return Ok(false);
     }
     cast_card(g, p, c, "gy", Ctx { target: Some(target), ..Ctx::default() })?;
@@ -776,29 +844,12 @@ fn scroll_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym>
     Ok("gy")
 }
 
-/// the AI takes the extra turn (and the loss that follows it) only when its attackers then finish the table: the power
-/// that can still attack this turn and everything it has on the extra one together reach the opponents' life
+/// the AI takes the extra turn (and loses at its end) only when its attacks until then finish every opponent
 fn oath_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     if g.doomed_turn.is_some() || g.extra_turns.iter().any(|&(q, _)| q == p) {
         return 0;
     }
-    let attackers: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&m| g.is_creature(m) && !g.perm(m).noatk && !g.perm(m).phased)
-        .collect();
-    let power = |m: PermId| epow(g, m).max(0);
-    let all: i32 = attackers.iter().map(|&m| power(m)).sum();
-    let now: i32 = if g.active == Some(p) && g.step == Step::Main1 {
-        let ready = |m: PermId| !g.perm(m).tapped && (!g.perm(m).sick || crate::engine::combat::has_haste(g, m));
-        attackers.iter().filter(|&&m| ready(m)).map(|&m| power(m)).sum()
-    } else {
-        0
-    };
-    let life: i32 = g.opps(p).map(|q| g.player(q).life.max(0)).sum();
-    if all > 0 && all + now >= life { 85 } else { 0 }
+    if lethal::extra_turn_wins(g, p) { 85 } else { 0 }
 }
 
 // ================================================================== a person's casting
