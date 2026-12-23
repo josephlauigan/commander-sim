@@ -14076,7 +14076,8 @@
       {
        "do": "search",
        "filter": {
-        "type": "permanent"
+        "type": "permanent",
+        "max_mv": 3
        },
        "to": "battlefield",
        "n": 1,
@@ -50396,7 +50397,8 @@
       {
        "do": "search",
        "filter": {
-        "type": "creature"
+        "type": "creature",
+        "max_mv_x": true
        },
        "to": "battlefield",
        "n": 1,
@@ -50499,7 +50501,8 @@
       {
        "do": "search",
        "filter": {
-        "type": "creature"
+        "type": "creature",
+        "min_mv": 6
        },
        "to": "hand",
        "n": 1,
@@ -107908,7 +107911,8 @@
       {
        "do": "search",
        "filter": {
-        "type": "creature"
+        "type": "creature",
+        "max_mv": 6
        },
        "to": "battlefield",
        "n": 1,
@@ -110624,7 +110628,8 @@
       {
        "do": "search",
        "filter": {
-        "type": "creature"
+        "type": "creature",
+        "max_mv": 1
        },
        "to": "hand",
        "n": 2,
@@ -149470,7 +149475,8 @@
       {
        "do": "search",
        "filter": {
-        "type": "artifact"
+        "type": "artifact",
+        "max_mv": 1
        },
        "to": "hand",
        "n": 1,

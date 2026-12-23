@@ -1070,7 +1070,7 @@ fn run(
         }
         "search" => {
             let by = spell.or_else(|| src.and_then(|m| g.perm(m).cd)).map(|c| g.db.get(c).name.to_string());
-            search(g, p, e, by.as_deref().unwrap_or(""))?
+            search(g, p, e, ctx.x, by.as_deref().unwrap_or(""))?
         }
         "reanimate" => {
             if crate::impls::t45_winota::jailed(g) {
@@ -1622,8 +1622,11 @@ fn run(
 }
 
 /// search effects: a land to the battlefield or hand, or a card matching the filter, with the card `by`
-fn search(g: &mut Game, p: PlayerId, e: &Effect, by: &str) -> Res {
-    let f = e.filter.clone().unwrap_or_default();
+fn search(g: &mut Game, p: PlayerId, e: &Effect, x: i32, by: &str) -> Res {
+    let mut f = e.filter.clone().unwrap_or_default();
+    if f.max_mv_x == Some(true) {
+        f.max_mv = Some(x.max(0) as u32);
+    }
     let to = match &e.to {
         Some(To::Zone(z)) => z.as_str(),
         _ => "hand",

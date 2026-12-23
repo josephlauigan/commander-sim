@@ -493,7 +493,17 @@ static EFFECT_RULES: &[(&str, RuleFn)] = &[
                 "top"
             };
             let n = if m.gs(1).contains("two") { 2 } else { 1 };
-            let filter = if !what.is_empty() && what != "a" { filt(what) } else { Obj::new() };
+            let mut filter = if !what.is_empty() && what != "a" { filt(what) } else { Obj::new() };
+            // the limit on mana value follows the noun ("a creature card with mana value 1 or less"). A limit on
+            // the total of several cards bounds each of them.
+            if let Some(w) = search(r"\bcards? with (?:total )?mana value (\d+|x) or (less|greater)", m.all()) {
+                let less = w.gs(2) == "less";
+                match w.gs(1) {
+                    "x" if less => filter.set("max_mv_x", true),
+                    "x" => {}
+                    v => filter.set(if less { "max_mv" } else { "min_mv" }, int(v)),
+                }
+            }
             let mut e = obj! {"do" => "search", "filter" => filter, "to" => to, "n" => n, "tapped" => dest.contains("tapped") || rest.contains("tapped")};
             if what.contains("basic land") || search(r"\b(forest|plains|island|swamp|mountain|land)\b", what).is_some()
             {
