@@ -127,7 +127,10 @@ pub fn land_alts(g: &mut Game, p: PlayerId, l: PermId) -> Res<Vec<(String, Opt)>
 
 /// Does the card have a hook the person's menus should look at? (a cheap test for the page)
 pub fn hand_hook(g: &Game, c: CardId) -> bool {
-    super::specs::spec(&g.db.get(c).name).is_none() && g.registry.get(c).is_some_and(|i| i.hand_options.is_some())
+    let name = &*g.db.get(c).name;
+    // a card whose own cast asks the person (specs.rs) keeps that cast, unless its hook also holds an activated ability
+    (super::specs::spec(name).is_none() || name == "Dizzy Spell")
+        && g.registry.get(c).is_some_and(|i| i.hand_options.is_some())
 }
 pub fn gy_hook(g: &Game, c: CardId) -> bool {
     g.registry.get(c).is_some_and(|i| i.gy_options.is_some())

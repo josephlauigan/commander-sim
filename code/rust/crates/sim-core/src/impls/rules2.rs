@@ -1150,10 +1150,13 @@ pub fn beseech_free_ok(g: &Game, p: PlayerId, x: CardId) -> bool {
 /// what p may sacrifice to bargain: an artifact, an enchantment or a token permanent (the Treasure, Clue, Food and
 /// Blood counters are tokens too)
 fn bargain_fodder(g: &Game, p: PlayerId) -> (Vec<PermId>, Vec<&'static str>) {
-    let perms = g
-        .player(p)
+    let pl = g.player(p);
+    // a person may give up a land too (an artifact land, Urza's Saga); the AI keeps its lands
+    let lands = pl.lands.iter().filter(|_| crate::human::is_human(g, p));
+    let perms = pl
         .perms
         .iter()
+        .chain(lands)
         .copied()
         .filter(|&m| {
             !g.perm(m).phased
@@ -1192,7 +1195,9 @@ fn beseech_bargain(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     match (perm, token) {
         (Some(m), _) => {
             crate::glog!(g, "    bargained: {} sacrifices {}", g.player(p).name, g.perm(m).name);
-            if g.perm(m).token {
+            if g.player(p).lands.contains(&m) {
+                crate::impls::lands::sac_land(g, p, m)?;
+            } else if g.perm(m).token {
                 leave(g, m)?;
             } else {
                 die(g, m, "sac")?;
@@ -1228,16 +1233,20 @@ fn beseech(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
         let Some(&x) = found.first() else { return Ok("gy") };
         g.player_mut(p).stat("tutored", 1);
         let d = g.db.get(x);
-        if bargained && d.cmc <= 4 && !d.land && castable(g, p, x, "hand") {
+        if bargained && d.cmc <= 4 && !d.land && castable(g, p, x, "ex") {
             let prompt = format!("Beseech the Mirror: cast {} without paying its mana cost?", d.name);
             if crate::human::choices::yes_no(g, p, &prompt)? {
                 g.player_mut(p).exile.push(x);
-                match crate::human::human::cast(g, p, x, "ex")? {
-                    None => return Ok("gy"),
-                    Some(why) => {
-                        crate::glog!(g, "    {why}");
-                        g.player_mut(p).exile.retain(|&y| y != x);
-                    }
+                let casts = g.player(p).spells_this_turn;
+                if let Some(why) = crate::human::human::cast(g, p, x, "ex")? {
+                    crate::glog!(g, "    {why}");
+                }
+                if g.player(p).spells_this_turn > casts {
+                    return Ok("gy");
+                }
+                // cancelled, or it could not be cast: it goes into your hand
+                if !g.player_mut(p).exile.take(x) {
+                    return Ok("gy");
                 }
             }
         }
@@ -1251,7 +1260,7 @@ fn beseech(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
         && bargained
         && g.db.get(x).cmc <= 4
         && !g.db.get(x).land
-        && castable(g, p, x, "hand")
+        && castable(g, p, x, "ex")
         && beseech_free_ok(g, p, x)
     {
         remove_card(&mut g.player_mut(p).hand, x);

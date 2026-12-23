@@ -234,7 +234,6 @@ fn ability_mana_is_not_the_next_zero_cost_spells() {
 }
 
 #[test]
-#[ignore = "adv: evoking Endurance reuses the mana record of an earlier payment, open"]
 fn ability_mana_is_not_an_evoked_endurances() {
     let mut g = game();
     perm(&mut g, Q, "Boromir, Warden of the Tower");
@@ -262,7 +261,6 @@ fn evoke_with_nothing_paid_before_is_countered_by_boromir() {
 }
 
 #[test]
-#[ignore = "adv: mana paid for an alternative cost is wiped by the target-cost payment, open"]
 fn alternative_cost_mana_is_recorded() {
     let mut g = game();
     perm(&mut g, Q, "Vexing Bauble");
@@ -303,7 +301,6 @@ fn flashback_mana_is_recorded() {
 }
 
 #[test]
-#[ignore = "adv: hand-written casts never meet the cast-counter permanents, open"]
 fn a_wholly_convoked_spell_spends_no_mana() {
     let mut g = game();
     perm(&mut g, Q, "Vexing Bauble");
@@ -336,7 +333,6 @@ fn cancelling_a_cast_keeps_mana_card_and_record() {
 }
 
 #[test]
-#[ignore = "adv: a reanimation spell's mana record is left for an evoked Endurance, open"]
 fn a_reanimation_spell_takes_its_mana_record() {
     let mut g = game();
     perm(&mut g, Q, "Boromir, Warden of the Tower");
@@ -386,7 +382,6 @@ fn free_cast_from_beseech_is_countered_by_vexing_bauble() {
 }
 
 #[test]
-#[ignore = "adv: reanimation spells never meet the cast-counter permanents, open"]
 fn free_reanimation_from_beseech_is_countered_by_vexing_bauble() {
     let mut g = game();
     perm(&mut g, Q, "Vexing Bauble");
@@ -426,7 +421,6 @@ fn a_pitched_force_of_will_is_countered_by_vexing_bauble() {
 }
 
 #[test]
-#[ignore = "adv: a madness cast during the additional cost takes the mana record, open"]
 fn a_madness_cast_inside_a_cost_does_not_eat_the_record() {
     let mut g = game();
     perm(&mut g, Q, "Vexing Bauble");
@@ -616,7 +610,6 @@ fn endurance_ai_does_not_evoke_into_vexing_bauble() {
 
 // ================================================================== transmute
 #[test]
-#[ignore = "adv: the page never offers Dizzy Spell's transmute, open"]
 fn dizzy_spell_transmute_is_reachable_from_the_page() {
     let mut g = game();
     let cs = library(&mut g, P, &["Sol Ring", "Forest", "Rhystic Study"]);
@@ -653,7 +646,6 @@ fn drift_transmute_with_no_match_still_discards_it() {
 }
 
 #[test]
-#[ignore = "adv: Dizzy Spell cannot be transmuted without a match, open"]
 fn dizzy_transmute_is_offered_without_a_match() {
     let mut g = game();
     library(&mut g, P, &["Forest"]);
@@ -690,7 +682,6 @@ fn wan_sees(setup: impl Fn(&mut Game)) {
 }
 
 #[test]
-#[ignore = "adv: a person's Crop Rotation is no search, open"]
 fn wan_shi_tong_sees_a_persons_crop_rotation() {
     wan_sees(|g| {
         lands(g, P, "Forest", 1, false);
@@ -700,7 +691,6 @@ fn wan_shi_tong_sees_a_persons_crop_rotation() {
 }
 
 #[test]
-#[ignore = "adv: a person's Mycospawn is no search, open"]
 fn wan_shi_tong_sees_a_persons_mycospawn() {
     wan_sees(|g| {
         person(g, P, &[]);
@@ -709,7 +699,6 @@ fn wan_shi_tong_sees_a_persons_mycospawn() {
 }
 
 #[test]
-#[ignore = "adv: a person's transmute is no search, open"]
 fn wan_shi_tong_sees_a_persons_transmute() {
     wan_sees(|g| {
         library(g, P, &["Rhystic Study", "Forest"]);
@@ -729,7 +718,6 @@ fn wan_shi_tong_sees_the_ais_searches() {
 }
 
 #[test]
-#[ignore = "adv: Opposition Agent is ignored for a person's searches, open"]
 fn opposition_agent_takes_what_a_person_finds() {
     let mut bad = vec![];
     for name in ["Crop Rotation", "Sowing Mycospawn", "Beseech the Mirror"] {
@@ -1131,7 +1119,6 @@ fn beseech(g: &mut Game, rules: &[(&str, &str)]) -> Arc<ScriptHuman> {
 }
 
 #[test]
-#[ignore = "adv: cancelling Beseech's free cast strands the card in exile, open"]
 fn beseech_cancelling_the_free_casts_target_puts_the_card_in_hand() {
     let mut g = game();
     perm(&mut g, P, "Sol Ring");
@@ -1147,7 +1134,6 @@ fn beseech_cancelling_the_free_casts_target_puts_the_card_in_hand() {
 }
 
 #[test]
-#[ignore = "adv: Beseech's free cast takes another player's exiled copy, open"]
 fn beseech_free_cast_takes_the_casters_own_card() {
     let mut g = game();
     // the person sits second; the first player has the same card in exile
@@ -1166,7 +1152,6 @@ fn beseech_free_cast_takes_the_casters_own_card() {
 }
 
 #[test]
-#[ignore = "adv: Beseech's free cast ignores Drannith Magistrate (person), open"]
 fn beseech_free_cast_is_a_cast_from_exile() {
     let mut g = game();
     perm(&mut g, Q, "Drannith Magistrate");
@@ -1188,7 +1173,6 @@ fn beseech_mana_value_five_and_lands_go_to_hand() {
 }
 
 #[test]
-#[ignore = "adv: bargain does not offer artifact lands, open"]
 fn beseech_bargains_a_treasure_and_an_artifact_land() {
     let mut g = game();
     zones::add_treasure(&mut g, P, 1).unwrap();
@@ -1561,7 +1545,6 @@ fn best(g: &mut Game) -> (String, Option<sim_core::hooks::Action>) {
 }
 
 #[test]
-#[ignore = "adv: the AI's Ranger-Captain does not stop counterspells, open"]
 fn ranger_captain_then_the_line_goes_and_opponents_are_stopped() {
     let (mut g, rc) = win_table();
     let mut cs = hand(&mut g, Q, &["Counterspell"]);
@@ -1825,7 +1808,6 @@ fn cancelling_at_any_prompt_of_a_changed_card_gives_everything_back() {
 }
 
 #[test]
-#[ignore = "adv: Beseech's free cast ignores Drannith Magistrate (AI), open"]
 fn bargained_beseech_ai_does_not_cast_past_drannith_magistrate() {
     let mut g = game();
     perm(&mut g, Q, "Drannith Magistrate");
@@ -1837,7 +1819,6 @@ fn bargained_beseech_ai_does_not_cast_past_drannith_magistrate() {
 
 /// a hand-written cast (`human/cards.rs::spell_cast`) never takes the record of the mana paid for it
 #[test]
-#[ignore = "adv: a hand-written cast's mana record is left for an evoked Endurance, open"]
 fn a_hand_written_casts_mana_is_not_the_next_spells() {
     let mut g = game();
     perm(&mut g, Q, "Boromir, Warden of the Tower");
@@ -1883,7 +1864,6 @@ fn channel_can_be_answered() {
 /// the AI holds the line, and with it the Captain, when the table could stop it: the risk is weighed as if the Captain
 /// were not there
 #[test]
-#[ignore = "adv: the Captain is withheld when the table could stop the line, open"]
 fn ranger_captain_is_offered_when_noncreature_counters_are_the_risk() {
     let (mut g, _) = win_table();
     hand(&mut g, Q, &["Counterspell", "Mana Drain", "Force of Will", "Brainstorm", "Pact of Negation"]);
@@ -1894,7 +1874,6 @@ fn ranger_captain_is_offered_when_noncreature_counters_are_the_risk() {
 }
 
 #[test]
-#[ignore = "adv: a free cast of an X spell asks for X and takes mana, open"]
 fn beseech_free_cast_of_an_x_spell_has_x_zero() {
     let mut g = game();
     perm(&mut g, P, "Sol Ring");
@@ -1905,7 +1884,6 @@ fn beseech_free_cast_of_an_x_spell_has_x_zero() {
 }
 
 #[test]
-#[ignore = "adv: a person's Ranger-Captain does not stop counterspells, open"]
 fn a_persons_ranger_captain_stops_the_ais_counterspell() {
     let mut g = game();
     let rc = perm(&mut g, P, "Ranger-Captain of Eos");

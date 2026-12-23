@@ -128,16 +128,6 @@ pub fn godo_fetch(g: &mut Game, o: PlayerId) -> Res {
         None => is_equipment_card(g, c),
     };
     let got = super::t1::tutor_named(g, o, &pred, 1, "battlefield", "Godo, Bandit Warlord")?;
-    if human_of(g, o).is_some() {
-        // the human's pick may still be in the library list
-        for &c in &got {
-            let lib = &mut g.player_mut(o).library;
-            if let Some(i) = lib.iter().position(|&x| x == c) {
-                lib.remove(i);
-            }
-        }
-        shuffle_library(g, o);
-    }
     for c in got {
         crate::glog!(g, "    Godo puts {} onto the battlefield", g.db.get(c).name);
         enter(g, o, c, Enter { sick: false, ..Enter::default() })?;
@@ -389,7 +379,9 @@ fn engineer_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         g.player_mut(o).gy.push(c);
         crate::glog!(g, "    Goblin Engineer puts {} into the graveyard", g.db.get(c).name);
     }
-    shuffle_library(g, o);
+    if human_of(g, o).is_none() {
+        shuffle_library(g, o); // (a person's search shuffled already)
+    }
     Ok(())
 }
 

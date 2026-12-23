@@ -2891,7 +2891,7 @@ pub fn land_to_hand(g: &mut Game, p: PlayerId) -> Res {
             g.player_mut(p).hand.push(c);
             crate::glog!(g, "    {} reveals {} and puts it into their hand", g.player(p).name, g.db.get(c).name);
         }
-        crate::human::choices::shuffle_library(g, p);
+        crate::engine::tutors::shuffle_library(g, p);
         return Ok(());
     }
     let basics = basics_in(g, p);

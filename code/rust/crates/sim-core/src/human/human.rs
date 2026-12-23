@@ -1480,7 +1480,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         g.player_mut(p).stat(intern("citadel_casts"), 1);
         crate::glog!(g, "  {me} casts {cname} from the top for {} life (Citadel)", d.cmc);
     }
-    if d.tags.has(Tag::Crackle) {
+    if d.tags.has(Tag::Crackle) && !free && !cit {
         // {X}{X}{X}{R}{R}: X from what's left in the pool
         let top = g.player(p).pool.total() / 3;
         let labels: Vec<String> = (0..=top).map(|x| format!("X = {x}")).collect();
@@ -1489,19 +1489,21 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         mana::pay_card_extra(g, p, c, 3 * k, "");
         ctx.x = k as i32;
     }
-    specs::choose_post(g, p, c, &mut ctx)?;
+    // cast without paying its mana cost (or for Citadel's life): X is 0 (107.3b)
+    let no_x = free || cit;
+    specs::choose_post(g, p, c, &mut ctx, no_x)?;
     let tagged_x = d.tags.has(Tag::Tokx) || d.tags.has(Tag::Xtutor) || d.tags.has(Tag::Xdrain);
     // a spell whose own asks choose X (Stargaze, Comet Storm) or Crackle with Power (above) is not asked again
     let spec_x = specs::spec(&d.name).is_some_and(|a| a.iter().any(|k| matches!(k, specs::Ask::X | specs::Ask::Comet)));
     // a card cast for Molecule Man's miracle {0} has X = 0 too (107.3b: the alternative cost has no X)
     let miracle0 = crate::impls::partials::miracle_free(g, p, c);
-    if miracle0 && d.tags.has(Tag::Xtutor) {
+    if (miracle0 || no_x) && d.tags.has(Tag::Xtutor) {
         g.last_x = 0;
     }
-    if !miracle0 && (tagged_x || (d.xcount > 0 && !d.tags.has(Tag::Crackle) && !spec_x && !free)) {
+    if !miracle0 && !no_x && (tagged_x || (d.xcount > 0 && !d.tags.has(Tag::Crackle) && !spec_x)) {
         // X: up to what's left in the pool. Every {X} in the cost costs X ({X}{X}: 2X each). Before 2026-11-07 only
         // the three tags asked, so Torment of Hailfire, Hangarback Walker and Mockingbird were cast with X = 0 in
-        // practice mode. (A spell cast without paying its mana cost has X = 0, rule 107.3b: `free` is not asked.)
+        // practice mode. (A spell cast without paying its mana cost has X = 0, rule 107.3b: `no_x` is not asked.)
         let per = d.xcount.max(1);
         let top = g.player(p).pool.total() / per;
         let x = if let Some(x) = gy_x {
@@ -1586,7 +1588,13 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         }
         engine::gycast::commit(w, &mut ctx);
     }
-    if free && let Some(q) = g.players.iter().find(|q| q.exile.contains(&c)).map(|q| q.id) {
+    // whose exile the card is in: the permission's, else the caster's own (Beseech's find), else anyone's
+    let holder = |g: &Game| {
+        super::gaps_c::exile_permits(g, p, c)
+            .or_else(|| g.player(p).exile.contains(&c).then_some(p))
+            .or_else(|| g.players.iter().find(|q| q.exile.contains(&c)).map(|q| q.id))
+    };
+    if free && let Some(q) = holder(g) {
         g.player_mut(q).exile.take(c);
         ctx.owner = Some(q); // still theirs: it goes back to their graveyard
     }

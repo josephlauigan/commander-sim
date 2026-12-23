@@ -43,15 +43,22 @@ fn is_free_ctr(g: &Game, q: PlayerId, c: CardId) -> bool {
         && (d.tag(Tag::Free) || d.tag(Tag::Pact) || d.tag(Tag::Misstep) || d.tag(Tag::Fon) || free_counter(g, q, c))
 }
 
+/// Silence, Orim's Chant or Ranger-Captain this turn: q can cast no noncreature spell
+pub fn muted(g: &Game, q: PlayerId) -> bool {
+    g.silence.is_some_and(|(st, by)| st == g.turn_stamp() && by != q)
+}
+
 /// P(q can stop one spell or ability of a player going for a win right now): free counters whatever its mana, counters
 /// paid from the blue it has open, and instant-speed removal for a permanent step
 pub fn stop_chance(g: &Game, q: PlayerId) -> f64 {
     if g.player(q).hand.is_empty() {
         return 0.0;
     }
-    let free = prob_holding(g, q, |c| is_free_ctr(g, q, c));
+    let mute = muted(g, q);
+    let can = |c: CardId| !mute || g.db.get(c).creature;
+    let free = prob_holding(g, q, |c| can(c) && is_free_ctr(g, q, c));
     let up = open_mana(g, q, Some('U'));
-    let paid = prob_holding(g, q, |c| g.db.get(c).tag(Tag::Ctr))
+    let paid = prob_holding(g, q, |c| can(c) && g.db.get(c).tag(Tag::Ctr))
         * if up >= 2 {
             0.9
         } else if up >= 1 {
@@ -61,7 +68,7 @@ pub fn stop_chance(g: &Game, q: PlayerId) -> f64 {
         };
     let rem = prob_holding(g, q, |c| {
         let d = g.db.get(c);
-        d.instant && d.tag(Tag::Rem)
+        can(c) && d.instant && d.tag(Tag::Rem)
     }) * if open_mana(g, q, None) >= 1 { 0.5 } else { 0.0 };
     1.0 - (1.0 - free) * (1.0 - paid) * (1.0 - rem)
 }

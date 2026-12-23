@@ -1674,7 +1674,9 @@ fn search(g: &mut Game, p: PlayerId, e: &Effect, by: &str) -> Res {
             }
             "graveyard" => g.player_mut(p).gy.push(c),
             "top" => {
-                crate::engine::tutors::shuffle_library(g, p);
+                if !crate::human::is_human(g, p) {
+                    crate::engine::tutors::shuffle_library(g, p); // (a person's search shuffled already)
+                }
                 crate::engine::tutors::put_known_top(g, p, c); // --- ai-fix: B: p knows the card it put there
             }
             _ => {

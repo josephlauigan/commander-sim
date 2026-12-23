@@ -736,13 +736,17 @@ fn quantity(g: &Game, p: PlayerId, q: Q, cx: Cx) -> f64 {
         Q::Mana => mana().eff + rituals(g, p, cx),
         Q::Eff => mana().eff,
         Q::Makers => mana().n_mana as f64,
-        Q::OppBlueUp => {
-            g.opps(p).filter(|&q| super::brain::open_mana(g, q, Some('U')) >= 2 && !g.player(q).hand.is_empty()).count()
-                as f64
-        }
+        Q::OppBlueUp => g
+            .opps(p)
+            .filter(|&q| !super::t6_table::muted(g, q))
+            .filter(|&q| super::brain::open_mana(g, q, Some('U')) >= 2 && !g.player(q).hand.is_empty())
+            .count() as f64,
         Q::OppStopMax => g.opps(p).map(|q| super::t6_table::stop_chance(g, q)).fold(0.0, f64::max),
         Q::OppStoppers => g.opps(p).filter(|&q| super::t6_table::stop_chance(g, q) >= 0.5).count() as f64,
-        Q::OppOpenMax => g.opps(p).map(|q| super::brain::open_mana(g, q, None)).max().unwrap_or(0) as f64,
+        Q::OppOpenMax => {
+            let open = g.opps(p).filter(|&q| !super::t6_table::muted(g, q));
+            open.map(|q| super::brain::open_mana(g, q, None)).max().unwrap_or(0) as f64
+        }
         Q::ArchenemyMax => g.opps(p).map(|q| super::t6_table::archenemy_score(g, q)).fold(0.0, f64::max),
         Q::OppCardsUp => {
             g.opps(p).filter(|&q| !g.player(q).hand.is_empty() && super::brain::open_mana(g, q, None) >= 1).count()

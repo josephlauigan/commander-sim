@@ -2858,7 +2858,7 @@ fn ranger_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
         && !g.perm(src).phased
         && g.silence.is_none_or(|(st, q)| st != g.turn_stamp() || q != p)
         && g.opps(p).any(|q| !g.player(q).hand.is_empty())
-        && crate::impls::combos::ready_line(g, p).is_some();
+        && ready_once_silenced(g, p);
     if !exposed {
         return Ok(vec![]);
     }
@@ -2869,6 +2869,15 @@ fn ranger_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
     }])
 }
 
+/// is a line ready once opponents are silenced: the answers the sacrifice switches off are no reason to hold the line
+fn ready_once_silenced(g: &mut Game, p: PlayerId) -> bool {
+    let before = g.silence;
+    g.silence = Some((g.turn_stamp(), p));
+    let ready = crate::impls::combos::ready_line(g, p).is_some();
+    g.silence = before;
+    ready
+}
+
 /// partials.ranger_silence: sacrifice it so opponents can't cast noncreature spells this turn (`src` is the creature
 /// with the ability: Ranger-Captain, or one that borrowed it)
 fn ranger_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
@@ -2877,6 +2886,7 @@ fn ranger_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     }
     die(g, src, "sac")?;
     g.silence = Some((g.turn_stamp(), p));
+    g.locks_used = true; // `castable` must ask from now on (`Game::cast_checks`)
     crate::glog!(
         g,
         "  {} sacrifices {}: opponents can't cast noncreature spells this turn",

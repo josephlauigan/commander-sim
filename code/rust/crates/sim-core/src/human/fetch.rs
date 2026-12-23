@@ -121,7 +121,9 @@ pub fn crack(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
             true,
         )?;
         let Some(&c) = found.first() else {
-            crate::glog!(g, "    {} finds nothing", g.player(p).name);
+            if zones::agent_for(g, p).is_none() {
+                crate::glog!(g, "    {} finds nothing", g.player(p).name);
+            }
             return Ok(());
         };
         if let Some(a) = zones::agent_for(g, p) {

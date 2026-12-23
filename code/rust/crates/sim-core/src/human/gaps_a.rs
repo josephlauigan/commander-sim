@@ -393,6 +393,7 @@ fn ranger_silence(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         None,
         |g| {
             g.silence = Some((g.turn_stamp(), p));
+            g.locks_used = true; // `castable` must ask from now on (`Game::cast_checks`)
             Ok(())
         },
     )?;

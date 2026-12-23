@@ -434,7 +434,8 @@ fn dizzy_transmute_opts(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>
         return Ok(vec![]);
     }
     let has_target = g.player(p).library.iter().any(|&x| g.db.get(x).cmc == g.db.get(c).cmc && !g.db.get(x).land);
-    if !has_target {
+    // the AI wants a find; a person may transmute for nothing
+    if !has_target && !crate::human::is_human(g, p) {
         return Ok(vec![]);
     }
     Ok(vec![plan(2.5, "Dizzy Spell: transmute".into(), dizzy_transmute_go, c.0 as i64)])

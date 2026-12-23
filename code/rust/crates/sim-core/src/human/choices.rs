@@ -256,7 +256,8 @@ pub fn sacrifice_permanent(g: &mut Game, q: PlayerId, cands: &[PermId], why: &st
 
 // ------------------------------------------------------------------ searching the library
 /// p searches their library for up to k cards matching `pred`; returns them (taken out of the library, not yet put
-/// anywhere). Then the library is shuffled.
+/// anywhere). Then the library is shuffled, as after any search (`tutors::shuffle_library`: Wan Shi Tong, Archivist of
+/// Oghma), so a caller shuffles no more. Under an opponent's Opposition Agent the cards go to them and none is returned.
 pub fn search(
     g: &mut Game,
     p: PlayerId,
@@ -287,15 +288,13 @@ pub fn search(
         lib.remove(at);
         got.push(c);
     }
-    shuffle_library(g, p);
+    if let Some(a) = zones::agent_for(g, p) {
+        for c in got.drain(..) {
+            zones::agent_take(g, a, p, c); // Opposition Agent
+        }
+    }
+    crate::engine::tutors::shuffle_library(g, p);
     Ok(got)
-}
-
-/// `g.rng.shuffle(p.library)`
-pub fn shuffle_library(g: &mut Game, p: PlayerId) {
-    let mut lib = std::mem::take(&mut g.player_mut(p).library);
-    g.rng.shuffle(&mut lib);
-    g.player_mut(p).library = lib;
 }
 
 /// One basic land card of p's choice (by name), taken out of the library, or None.

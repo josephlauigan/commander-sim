@@ -586,11 +586,12 @@ pub fn pay_costs(g: &mut Game, p: PlayerId, c: CardId, costs: &Costs) -> Res {
 }
 
 /// What comes out of the mana left in the pool (X, kicks) and the targets that depend on it. Pays that mana.
-pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
+pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx, no_x: bool) -> Res {
     let name = g.db.get(c).name.to_string();
     let Some(asks) = spec(&name) else { return Ok(()) };
     for a in asks {
         match *a {
+            Ask::X if no_x => ctx.x = 0,
             Ask::X => {
                 let top = g.player(p).pool.total();
                 let x = if top > 0 {
@@ -629,9 +630,13 @@ pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
                 let pr = format!("{name}: multikicker {{1}}: how many times?");
                 let k = choices::choose(g, p, "choose", &pr, &labels, None, None)?.unwrap_or(0);
                 let rest = pool - k as u32;
-                let xl: Vec<String> = (0..=rest).map(|x| format!("X = {x}")).collect();
-                let pr = format!("{name}: choose X (damage to each target)");
-                let x = choices::choose(g, p, "choose", &pr, &xl, None, None)?.unwrap_or(0) as u32;
+                let x = if no_x {
+                    0
+                } else {
+                    let xl: Vec<String> = (0..=rest).map(|x| format!("X = {x}")).collect();
+                    let pr = format!("{name}: choose X (damage to each target)");
+                    choices::choose(g, p, "choose", &pr, &xl, None, None)?.unwrap_or(0) as u32
+                };
                 mana::pay_card_extra(g, p, c, x + k as u32, "");
                 ctx.x = x as i32;
                 ctx.kicks = k as u32;

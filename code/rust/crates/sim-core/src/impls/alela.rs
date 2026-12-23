@@ -466,17 +466,18 @@ fn transmute_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     remove_first(&mut g.player_mut(p).hand, c);
     g.player_mut(p).gy.push(c);
     ability_run_w(g, p, None, Some(c), "transmute", None, None, 0.0, |g, is_copy| {
-        let mut best = best;
         if is_copy && crate::human::is_human(g, p) {
             // a copy (a person's Rings of Brighthearth / Peter Parker's Camera) searches for a card of its own
             let mv = g.db.get(c).cmc;
             let prompt = format!("The copy of transmute: search your library for a card with mana value {mv}");
             let found =
                 crate::human::choices::search(g, p, &move |g: &Game, x| g.db.get(x).cmc == mv, 1, &prompt, true)?;
-            match found.first() {
-                Some(&x) => best = x,
-                None => return Ok(()),
+            // the search took it out of the library and shuffled
+            if let Some(&x) = found.first() {
+                g.player_mut(p).hand.push(x);
+                crate::glog!(g, "  {} transmutes Muddle the Mixture for {}", pname(g, p), g.db.get(x).name);
             }
+            return Ok(());
         }
         if !g.player(p).library.contains(&best) {
             return Ok(());

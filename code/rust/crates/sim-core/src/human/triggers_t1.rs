@@ -200,7 +200,7 @@ pub fn kura_dies(g: &mut Game, p: PlayerId) -> Res {
             }
             g.player_mut(p).hand.push(c);
         }
-        choices::shuffle_library(g, p);
+        crate::engine::tutors::shuffle_library(g, p);
     } else {
         let x = g.player(p).lands.len() as i32;
         let mut spec = Tokens::new(1, x);

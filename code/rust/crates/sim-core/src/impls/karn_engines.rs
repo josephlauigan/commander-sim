@@ -618,8 +618,11 @@ pub fn fetch_land(g: &mut Game, p: PlayerId, to_hand: bool, tapped: bool) -> Res
         }
         pick
     };
+    let human = crate::human::is_human(g, p); // (a person's search shuffled already)
     let Some(c) = c else {
-        crate::engine::tutors::shuffle_library(g, p);
+        if !human {
+            crate::engine::tutors::shuffle_library(g, p);
+        }
         return Ok(None);
     };
     if let Some(a) = crate::engine::zones::agent_for(g, p) {
@@ -632,7 +635,9 @@ pub fn fetch_land(g: &mut Game, p: PlayerId, to_hand: bool, tapped: bool) -> Res
         g.add_land_entering(p, c, tapped);
         crate::engine::zones::landfall(g, p)?;
     }
-    crate::engine::tutors::shuffle_library(g, p);
+    if !human {
+        crate::engine::tutors::shuffle_library(g, p);
+    }
     crate::glog!(g, "    {} searches for {}", pname(g, p), g.db.get(c).name);
     Ok(Some(c))
 }
