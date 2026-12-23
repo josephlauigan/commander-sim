@@ -1,6 +1,7 @@
 //! Repairs after the third review of the Vivi list's branch.
 
 use sim_core::ai::{act, brain, guards, lethal, search};
+use sim_core::dsl::{self, DslCtx};
 use sim_core::engine::{cast, combat, life, removal, stack, turn, zones};
 use sim_core::flow::Res;
 use sim_core::hooks::Action;
@@ -219,14 +220,15 @@ fn a_limit_read_from_the_text_holds_the_ai_and_a_person() {
     let mut g = seat3("cloud");
     let titan = perm(&mut g, Q, "Grave Titan");
     let thalia = perm(&mut g, Q, "Thalia, Guardian of Thraben");
-    for (spell, on_titan, on_thalia) in [
-        ("Cut Down", false, true),
-        ("Destroy Evil", true, false),
-        ("Valorous Stance", true, false),
-        ("Repel Calamity", true, false),
-        ("Warping Wail", false, true),
-        ("Heartless Act", true, true),
-        ("Divine Verdict", false, false),
+    // (a person's cast: Valorous Stance and Warping Wail have another mode, so any creature may be named)
+    for (spell, on_titan, on_thalia, person) in [
+        ("Cut Down", false, true, None),
+        ("Destroy Evil", true, false, None),
+        ("Valorous Stance", true, false, Some(true)),
+        ("Repel Calamity", true, false, None),
+        ("Warping Wail", false, true, Some(true)),
+        ("Heartless Act", true, true, None),
+        ("Divine Verdict", false, false, None),
     ] {
         let c = card(&g, spell);
         for (m, want) in [(titan, on_titan), (thalia, on_thalia)] {
@@ -235,6 +237,7 @@ fn a_limit_read_from_the_text_holds_the_ai_and_a_person() {
             let ai =
                 if spell == "Warping Wail" { removal::legal_targets(&g, P, "exile", &tgt, false, Some(c)) } else { ai };
             assert_eq!(ai.contains(&m), want, "AI: {spell} at {}", g.perm(m).name);
+            let want = person.unwrap_or(want);
             assert_eq!(legal::perm_allowed(&g, P, c, m), want, "person: {spell} at {}", g.perm(m).name);
         }
     }
@@ -470,4 +473,26 @@ fn a_play_beside_a_punisher_is_tried_as_it_is_made_not_as_it_is_listed() {
     assert!(!guards::kills_player(&g, P, &a), "not tried for every option listed");
     assert!(!act::perform(&mut g, P, &a).unwrap(), "and not made");
     assert_eq!(g.player(P).life, 10);
+}
+
+#[test]
+fn a_modal_spell_keeps_its_other_modes_and_its_removal_mode_keeps_its_limit() {
+    let mut g = seat3("cloud");
+    let thalia = perm(&mut g, Q, "Thalia, Guardian of Thraben");
+    // Misery Charm and Heartless Act are cast for what their other mode takes
+    for name in ["Misery Charm", "Heartless Act"] {
+        let c = card(&g, name);
+        g.perm_mut(thalia).plus = 1;
+        assert!(legal::perm_allowed(&g, P, c, thalia), "{name}");
+    }
+    g.perm_mut(thalia).plus = 0;
+    // Valorous Stance's destroy mode does nothing to a small creature, and takes a large one
+    let titan = perm(&mut g, Q, "Grave Titan");
+    let c = card(&g, "Valorous Stance");
+    for (m, dies) in [(thalia, false), (titan, true)] {
+        let ctx = DslCtx { target: Some(m), ..DslCtx::default() };
+        let sel = dsl::model::Sel { sel: Some("target".into()), ..Default::default() };
+        let got = dsl::choose_target(&g, P, &sel, true, &ctx, None, Some(c));
+        assert_eq!(got == Some(m), dies, "{}", g.perm(m).name);
+    }
 }

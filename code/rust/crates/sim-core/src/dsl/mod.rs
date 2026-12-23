@@ -508,11 +508,19 @@ pub fn choose_target(
     spell: Option<CardId>,
 ) -> Option<PermId> {
     let f = sel.filter.as_ref();
+    // the limits of the spell's text that no filter says (Valorous Stance destroys only toughness 4 or greater)
+    let may = |m: PermId| spell.is_none_or(|c| !harmful || crate::engine::removal::text_ok(g, p, c, m));
     if let Some(pre) = ctx.target
         && g.perm(pre).on_bf
         && matches(g, p, pre, f, src)
     {
-        return Some(pre);
+        if may(pre) {
+            return Some(pre);
+        }
+        // not a legal target for this: the AI's mode does nothing; a person, who picked it before the mode, picks again
+        if !crate::human::is_human(g, p) {
+            return None;
+        }
     }
     let cols = src_colors(g, src, spell);
     let cands: Vec<PermId> = g
@@ -522,6 +530,7 @@ pub fn choose_target(
         .flat_map(|q| q.perms.iter().copied())
         .filter(|&m| {
             matches(g, p, m, f, src)
+                && may(m)
                 && !(g.perm(m).owner != p
                     && (untargetable(g, m)
                         || protected_from(g, m, cols)

@@ -72,6 +72,11 @@ fn target_filters<'a>(d: &'a crate::cards::CardDef, family: Option<&str>) -> Opt
 /// is m something card c's own text lets p target (mana value, type, power and the like, beyond the `tgt` tag's
 /// permanent types)? `kind`: the removal asked, None any of the card's targeted effects
 pub fn in_target_filter(g: &Game, p: PlayerId, c: CardId, m: PermId, kind: Option<&str>) -> bool {
+    // asked of a card with no mode chosen yet: one with a mode that takes no such target (a player, a counter, any
+    // creature) is not held to its removal mode's limit (`dsl::choose_target` holds the mode to it)
+    if kind.is_none() && !every_mode_removes(g.db.get(c)) {
+        return true;
+    }
     if !text_ok(g, p, c, m) {
         return false;
     }
@@ -89,9 +94,23 @@ pub fn in_target_filter(g: &Game, p: PlayerId, c: CardId, m: PermId, kind: Optio
     })
 }
 
+/// every mode of card c destroys or exiles a target (Destroy Evil), or it has no modes
+fn every_mode_removes(d: &crate::cards::CardDef) -> bool {
+    let removes = |e: &Effect| {
+        matches!(e.kind.as_str(), "destroy" | "exile")
+            && e.what.as_ref().is_some_and(|s| s.sel.as_deref() == Some("target"))
+    };
+    d.abilities.iter().all(|a| match a {
+        Ability::Spell { effects } => effects
+            .iter()
+            .all(|e| e.kind != "modal" || e.modes.len() >= 2 && e.modes.iter().all(|m| m.iter().any(removes))),
+        _ => true,
+    })
+}
+
 /// the limits of a target that neither the `tgt` tag nor the compiled filter says, read from the card's text
 /// (`tests/fix_vivi4.rs` lists the removal in the pool whose text limits its target and how each is held to it)
-fn text_ok(g: &Game, p: PlayerId, c: CardId, m: PermId) -> bool {
+pub(crate) fn text_ok(g: &Game, p: PlayerId, c: CardId, m: PermId) -> bool {
     let d = g.db.get(c);
     let is_c = g.is_creature(m);
     let ty = || crate::engine::values::ptypes(g, m);
