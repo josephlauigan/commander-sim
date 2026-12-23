@@ -537,15 +537,15 @@ pub(crate) fn mana_sink(g: &Game, p: PlayerId, supply: &Supply, line: &[(CardId,
     }
     // the Oracle cast once the library is drawn
     let oracle = in_hand(g, p, "Thassa's Oracle").or_else(|| library("Thassa's Oracle"));
+    // Urza's {5} casts the whole library from exile: a way to damage everyone is in it, or the Oracle
     if let Some(urza) = on_bf(g, p, "Urza, Lord High Artificer")
         && !crate::cardcode::ability_locked(g, urza, p)
+        && (damage || oracle.is_some() && all(Kill::Win))
     {
-        // he casts from exile, one card after another: two of them stand for the library
+        // one card after another: two of them stand for the library
         let two: Vec<(CardId, &'static str)> =
             g.player(p).library.iter().filter(|&&c| !g.db.get(c).land).take(2).map(|&c| (c, "exile")).collect();
-        let finisher = shots && (library("Walking Ballista").is_some() || in_hand(g, p, "Walking Ballista").is_some())
-            || oracle.is_some() && all(Kill::Win);
-        if finisher && casts_in_a_row(g, p, &[line, &two].concat()) {
+        if casts_in_a_row(g, p, &[line, &two].concat()) {
             return true;
         }
     }

@@ -66,6 +66,8 @@ fn thassas_oracle_and_spell_tutors_are_no_mana_sinks() {
     assert!(g.player(P0).library.contains(&card(&g, "Walking Ballista")));
     assert!(!ready(&g, "Power Artifact"), "mana doesn't empty the library; Mystical Tutor can't find a creature");
     hand(&mut g, P0, &["Demonic Tutor"]);
+    assert!(!ready(&g, "Power Artifact"), "the loop's mana is colourless: the Tutor needs {{B}}");
+    lands(&mut g, P0, "Swamp", 1, false);
     assert!(ready(&g, "Power Artifact"), "Demonic Tutor finds the Ballista");
 }
 
