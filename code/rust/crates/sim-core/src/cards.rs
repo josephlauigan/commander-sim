@@ -494,6 +494,21 @@ pub fn engine_made() -> Vec<RawCard> {
         b.derived = b.compute_derived();
         out.push(b);
     }
+    // the other prepared copies (sheoldred, garland_cards, tymna_cards): Bloodletting {B}, All Aboard {U}, Heroic
+    // Stanza {1}{W/B} (Rampant Growth is a card of the data)
+    for (name, types, generic, pips, hybrid) in
+        [("Bloodletting", "S", 0, "B", ""), ("All Aboard", "I", 0, "U", ""), ("Heroic Stanza", "S", 1, "W", "WB")]
+    {
+        let mut b = r.clone();
+        b.name = name.into();
+        b.types = types.into();
+        b.generic = generic;
+        b.pips = pips.into();
+        b.hybrid = if hybrid.is_empty() { vec![] } else { vec![hybrid.into()] };
+        b.tags = indexmap::IndexMap::new();
+        b.derived = b.compute_derived();
+        out.push(b);
+    }
     out
 }
 

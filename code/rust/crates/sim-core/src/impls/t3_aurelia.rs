@@ -26,7 +26,7 @@ use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
-use crate::engine::tutors::{card_worth};
+use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, etgh, has_type, indestructible, once_per_turn, ptypes, pval, untargetable};
 use crate::engine::zones::{Enter, draw, enter, max_by, searchable};
 use crate::flow::Res;

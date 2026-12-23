@@ -57,7 +57,7 @@ use crate::engine::pool::Kind;
 use crate::engine::pool::Restr;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
-use crate::engine::tutors::{card_worth};
+use crate::engine::tutors::card_worth;
 use crate::engine::values::{card_name, colors_of, epow, has_type};
 use crate::engine::zones::{Enter, Tokens, Zone, add_treasure, draw, enter, enter_token_copy_with, leave, make_tokens};
 use crate::flow::Res;
@@ -1314,6 +1314,7 @@ fn cube_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId
     } else if let Some(c) = cube_ai_pick(g, o, &top, cap)? {
         let (k, pips) = cost_of_free(g, o, c);
         crate::engine::cast::clear_mana_record(g); // free: only a cost increase is paid
+        g.last_x = 0; // X is 0
         if (k == 0 && pips.is_empty()) || pay_spell(g, o, c, k, &pips, false)? {
             let ctx = if g.db.get(c).perm { Ctx::default() } else { spell_targets(g, o, c, None) };
             chosen = Some((c, ctx, None));

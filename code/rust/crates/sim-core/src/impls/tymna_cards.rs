@@ -294,7 +294,7 @@ fn abigale_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
-    super::mine::cast_copy_with(g, p, None, None, false, 2.0, &mut |g| {
+    super::mine::cast_copy_with(g, p, None, Some("Heroic Stanza"), false, 2.0, &mut |g| {
         if g.perm(t).on_bf {
             crate::glog!(g, "    Heroic Stanza: a +1/+1 counter on {}", g.perm(t).name);
             repl::put_plus(g, t, 1);
@@ -1160,9 +1160,10 @@ fn godo_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let equip = |g: &Game, c: CardId| g.db.get(c).has_subtype("equipment");
-    let got = crate::engine::zones::search_cards(g, o, 1, "Godo: search for an Equipment card", &equip, &mut |g, cs| {
-        max_by(cs, |c| godo_gear_score(g, c, src)).into_iter().collect()
-    })?;
+    let got =
+        crate::engine::zones::search_cards(g, o, 1, "Godo: search for an Equipment card", &equip, &mut |g, cs| {
+            max_by(cs, |c| godo_gear_score(g, c, src)).into_iter().collect()
+        })?;
     for c in got {
         g.player_mut(o).seen.insert(c);
         let e = enter(g, o, c, Enter { sick: false, ..Default::default() })?;

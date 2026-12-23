@@ -16,11 +16,9 @@ use crate::engine::repl;
 use crate::engine::stack::{
     ability_window, ability_window_card, counter_window, counterable, target_window, trigger_window,
 };
-use crate::engine::tutors::{card_worth};
+use crate::engine::tutors::card_worth;
 use crate::engine::values::{card_name, once_per_turn, pval, threat, untargetable};
-use crate::engine::zones::{
-    Enter, Tokens, add_treasure, draw, enter, make_tokens, max_by, min_by, searchable,
-};
+use crate::engine::zones::{Enter, Tokens, add_treasure, draw, enter, make_tokens, max_by, min_by, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};

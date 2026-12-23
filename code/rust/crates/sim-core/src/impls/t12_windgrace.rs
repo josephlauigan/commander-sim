@@ -48,7 +48,7 @@ use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, land_colors_now, pay, pay_spell, total_mana, total_mana_spell};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, ability_window_card, counter_window, trigger_window};
-use crate::engine::tutors::{card_worth};
+use crate::engine::tutors::card_worth;
 use crate::engine::values::epow;
 use crate::engine::zones::{
     Enter, Tokens, discard_cards, draw, enter, landfall, make_tokens, max_by, mill, min_by, searchable,
@@ -871,9 +871,8 @@ fn mists_defend(
 fn realms_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     let land = |g: &Game, c: CardId| g.db.get(c).land;
     let prompt = "Realms Uncharted: search for up to four land cards";
-    let mut got = crate::engine::zones::search_cards(g, p, 4, prompt, &land, &mut |g, lib| {
-        pick_lands(g, p, lib, 4, true)
-    })?;
+    let mut got =
+        crate::engine::zones::search_cards(g, p, 4, prompt, &land, &mut |g, lib| pick_lands(g, p, lib, 4, true))?;
     got.sort_by(|&a, &b| land_want(g, p, b, &[]).total_cmp(&land_want(g, p, a, &[])));
     for (i, &c) in got.iter().enumerate() {
         // the opponent chooses two (all of them, with two or fewer found): the best ones
@@ -925,7 +924,7 @@ fn shift_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
     }
     let land = |g: &Game, c: CardId| g.db.get(c).land;
     let prompt = "Scapeshift: search for land cards";
-    let got = crate::engine::zones::search_cards(g, p, n as usize, prompt, &land, &mut |g, lib| {
+    let got = crate::engine::zones::search_cards(g, p, n, prompt, &land, &mut |g, lib| {
         pick_lands(g, p, lib, n, false)
     })?;
     crate::glog!(g, "    Scapeshift: {} sacrifices {n} lands and finds {}", pname(g, p), got.len());

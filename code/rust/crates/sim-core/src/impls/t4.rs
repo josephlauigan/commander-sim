@@ -416,6 +416,7 @@ fn shinobi(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i3
             g.player_mut(d).exile.take(c);
             g.player_mut(p).hand.push(c);
             crate::engine::cast::clear_mana_record(g);
+            g.last_x = 0; // X is 0
             cast_card(g, p, c, "hand", Ctx { owner: Some(d), ..Ctx::default() })?; // back to d's graveyard
         }
     }
@@ -447,6 +448,7 @@ fn oni(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i32) -
     } else {
         g.player_mut(p).hand.push(c);
         crate::engine::cast::clear_mana_record(g);
+        g.last_x = 0; // X is 0
         cast_card(g, p, c, "hand", Ctx { owner: Some(d), ..Ctx::default() })?; // back to d's graveyard
     }
     Ok(())
@@ -1290,6 +1292,7 @@ fn scepter_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let gy_n = g.player(p).gy.len();
     let ctx = Ctx { target: (arg >= 0).then_some(PermId(arg as u32)), ..Ctx::default() };
     crate::engine::cast::clear_mana_record(g);
+    g.last_x = 0; // X is 0
     cast_card(g, p, c, "lib", ctx)?;
     let pl = g.player_mut(p);
     if pl.gy.len() > gy_n && pl.gy.last() == Some(&c) {

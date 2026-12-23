@@ -39,7 +39,7 @@ use crate::cards::CardDb;
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, pay, total_mana};
 use crate::engine::stack::ability_run;
-use crate::engine::tutors::{card_worth};
+use crate::engine::tutors::card_worth;
 use crate::engine::zones::{Enter, enter, max_by, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};

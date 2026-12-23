@@ -18,7 +18,7 @@ use crate::engine::pool::Kind;
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl::{self, Ctr, On, Path};
 use crate::engine::stack::{ability_window, ability_window_card, counter_window, trigger_window};
-use crate::engine::tutors::{card_worth};
+use crate::engine::tutors::card_worth;
 use crate::engine::values::{
     colors_of, epow, etgh, has_type, once_per_turn, protected_from, pval, stopped, untargetable,
 };
@@ -2848,6 +2848,7 @@ pub(crate) fn dauthi_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res
     } else {
         g.player_mut(p).hand.push(c);
         crate::engine::cast::clear_mana_record(g);
+        g.last_x = 0; // X is 0
         cast_card(g, p, c, "hand", Ctx { owner: Some(q), ..Ctx::default() })?; // still q's: back to q's graveyard
     }
     Ok(true)

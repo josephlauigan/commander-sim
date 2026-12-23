@@ -7,11 +7,11 @@ use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, counter_window, trigger_window};
-use crate::engine::tutors::{card_worth};
+use crate::engine::tutors::card_worth;
 use crate::engine::values::{commander_out, epow, etgh, has_type, once_per_turn, pval, subtypes, threat, untargetable};
 use crate::engine::zones::{
-    Enter, Tokens, add_treasure, die, discard_index, draw, enter, enter_token_copy,
-    land_to_hand, landfall, leave, make_tokens, max_by, mill, searchable,
+    Enter, Tokens, add_treasure, die, discard_index, draw, enter, enter_token_copy, land_to_hand, landfall, leave,
+    make_tokens, max_by, mill, searchable,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Sacrificed, Src};
@@ -1046,9 +1046,10 @@ fn harbinger(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let elf = |g: &Game, c: CardId| card_sub(g, c, "elf");
-    let got = crate::engine::zones::search_cards(g, p, 1, "Elvish Harbinger: search for an Elf", &elf, &mut |g, cs| {
-        max_by(cs, |c| card_worth(g, p, c, false)).into_iter().collect()
-    })?;
+    let got =
+        crate::engine::zones::search_cards(g, p, 1, "Elvish Harbinger: search for an Elf", &elf, &mut |g, cs| {
+            max_by(cs, |c| card_worth(g, p, c, false)).into_iter().collect()
+        })?;
     for c in got {
         g.player_mut(p).library.push(c);
     }

@@ -13,7 +13,7 @@ use crate::engine::mana::{
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{abilities_answered, ability_window, counter_window, stack_window, trigger_window};
-use crate::engine::tutors::{card_worth};
+use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, etgh, has_type, indestructible, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{
     Enter, Tokens, bounce, die, discard_cards, draw, enter, enter_token_copy, exile_perm, leave, make_tokens, max_by,
@@ -935,6 +935,7 @@ fn rabble_play(g: &mut Game, src: Src, p: PlayerId, _atk: &[PermId], _d: PlayerI
             g.add_land(p, c, false);
         } else {
             crate::engine::cast::clear_mana_record(g);
+            g.last_x = 0; // X is 0
             cast_card(g, p, c, "lib", Ctx::default())?;
         }
     }
@@ -2195,6 +2196,7 @@ fn gix_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
             crate::engine::turn::play_land_card(g, p, c, "plays (Gix)")?;
         } else if !is_land && castable(g, p, c, "hand") && !crate::engine::cast::ai_wastes_free_cast(g, p, c) {
             crate::engine::cast::clear_mana_record(g);
+            g.last_x = 0; // X is 0
             cast_card(g, p, c, "lib", Ctx { owner: Some(q), ..Ctx::default() })?;
         } else {
             g.player_mut(q).exile.push(c);
@@ -3046,6 +3048,7 @@ fn protege_cascade(g: &mut Game, o: PlayerId, src: PermId) -> Res {
             // (not into a permanent that counters free spells: it goes to the bottom with the rest)
             if !crate::engine::cast::ai_wastes_free_cast(g, o, c) {
                 crate::engine::cast::clear_mana_record(g);
+                g.last_x = 0; // X is 0
                 cast_card(g, o, c, "lib", Ctx::default())?;
             }
             break;

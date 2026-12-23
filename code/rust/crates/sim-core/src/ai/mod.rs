@@ -316,7 +316,9 @@ pub fn search_counter(g: &mut Game, q: PlayerId, p: PlayerId, c: CardId, generic
     use crate::state::Step;
     // a spell that wins as it resolves is always answered
     if g.stack.last().is_some_and(|t| {
-        t.card == Some(c) && t.controller == p && crate::engine::stack::imp_seen_by(g, q, t) >= crate::engine::cast::WIN_IMP
+        t.card == Some(c)
+            && t.controller == p
+            && crate::engine::stack::imp_seen_by(g, q, t) >= crate::engine::cast::WIN_IMP
     }) {
         return Some(true);
     }

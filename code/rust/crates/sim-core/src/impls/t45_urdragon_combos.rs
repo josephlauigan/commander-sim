@@ -379,15 +379,20 @@ fn cast_regrowth_copy(g: &mut Game, p: PlayerId) -> Res<bool> {
         return Ok(false);
     }
     pay_spell(g, p, rg, gn, &pips, false)?;
-    crate::glog!(g, "  {} casts a copy of Regrowth", g.player(p).name);
-    if g.over || !counter_window(g, p, rg, 6.0, vec![])? {
+    if g.over {
         return Ok(false);
     }
-    let Some(i) = g.player(p).gy.iter().position(|&c| cname(g, c) == TWINFLAME) else { return Ok(false) };
-    let c = g.player_mut(p).gy.remove(i);
-    g.player_mut(p).hand.push(c);
-    crate::glog!(g, "    Regrowth returns {}", cname(g, c));
-    Ok(true)
+    let mut back = false;
+    crate::impls::mine::cast_copy_with(g, p, None, Some(REGROWTH), false, 6.0, &mut |g| {
+        if let Some(i) = g.player(p).gy.iter().position(|&c| cname(g, c) == TWINFLAME) {
+            let c = g.player_mut(p).gy.remove(i);
+            g.player_mut(p).hand.push(c);
+            crate::glog!(g, "    Regrowth returns {}", cname(g, c));
+            back = true;
+        }
+        Ok(())
+    })?;
+    Ok(back)
 }
 
 fn garth_keys(g: &Game, p: PlayerId) -> Vec<PermId> {

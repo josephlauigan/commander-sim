@@ -13,7 +13,7 @@ use crate::engine::mana::{can_pay, pay, total_mana};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::ability_window_card;
-use crate::engine::tutors::{card_worth};
+use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, etgh, hand_proper, pval, threat, untargetable};
 use crate::engine::zones::{
     Enter, Tokens, channel_discard, draw, enter, land_ramp, make_tokens, max_by, mill, searchable,
@@ -1049,6 +1049,7 @@ fn mosswort_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         play_land_card_free(g, p, c);
     } else {
         crate::engine::cast::clear_mana_record(g);
+        g.last_x = 0; // X is 0
         crate::engine::cast::cast_card(g, p, c, "lib", crate::state::Ctx::default())?;
     }
     Ok(true)
@@ -1119,7 +1120,8 @@ fn tolaria_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let imp = super::t6_blue::transmute_imp(g, p);
     crate::engine::stack::ability_run(g, p, None, Some(c), "transmute", imp, None, |g| {
         let it = |_: &Game, x: CardId| x == t;
-        let got = crate::engine::zones::search_cards(g, p, 1, "Tolaria West: transmute", &it, &mut |_, cs| cs.to_vec())?;
+        let got =
+            crate::engine::zones::search_cards(g, p, 1, "Tolaria West: transmute", &it, &mut |_, cs| cs.to_vec())?;
         for t in got {
             g.player_mut(p).hand.push(t);
             crate::glog!(g, "    {} finds {}", g.player(p).name, name_of(g, t));

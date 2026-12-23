@@ -765,8 +765,9 @@ fn solitude_evoke(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
     if can_pay_spell(g, p, c, gn, &pips, false) && post.is_some() {
         return Ok(vec![]);
     }
-    let whites =
-        !white_cards(g, p, c).is_empty() && evoke_allowed(g, p, c) && !crate::engine::cast::ai_wastes_free_cast(g, p, c);
+    let whites = !white_cards(g, p, c).is_empty()
+        && evoke_allowed(g, p, c)
+        && !crate::engine::cast::ai_wastes_free_cast(g, p, c);
     // a creature whose ward p cannot pay is no target (the exile would be countered and both cards lost)
     // (the cost increase is paid first, so the ward must be payable on top of it)
     let tax = crate::engine::altcost::tax(g, p, c);
@@ -820,7 +821,10 @@ fn solitude_pick_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// the enters trigger (its exile) is followed by the evoke sacrifice
 fn evoke_solitude(g: &mut Game, p: PlayerId, c: CardId, x: CardId) -> Res<bool> {
     crate::engine::cast::clear_mana_record(g);
-    if !evoke_allowed(g, p, c) || crate::engine::cast::ai_wastes_free_cast(g, p, c) || !crate::engine::altcost::pay_tax(g, p, c)? {
+    if !evoke_allowed(g, p, c)
+        || crate::engine::cast::ai_wastes_free_cast(g, p, c)
+        || !crate::engine::altcost::pay_tax(g, p, c)?
+    {
         return Ok(false); // nothing is paid or exiled
     }
     remove_card(&mut g.player_mut(p).hand, x);
@@ -1266,6 +1270,7 @@ fn beseech(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
         remove_card(&mut g.player_mut(p).hand, x);
         crate::glog!(g, "    bargained: {} is cast free", g.db.get(x).name);
         crate::engine::cast::clear_mana_record(g);
+        g.last_x = 0; // X is 0
         cast_card(g, p, x, "lib", Ctx::default())?;
     }
     Ok("gy")

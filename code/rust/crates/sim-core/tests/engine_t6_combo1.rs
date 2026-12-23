@@ -373,7 +373,8 @@ fn ertai_on_dualcasters_enter_trigger_stops_the_loop() {
     hand(&mut g, P1, &["Ertai Resurrected"]);
     go(&mut g, "Dualcaster Mage + a copy spell");
     assert_eq!(g.winner, None);
-    assert!(on_bf(&g, P0, "Dualcaster Mage").is_some(), "it resolved, its trigger did not");
+    // Ertai answers the winning spell itself: its importance counts the copy spell it is flashed in over
+    assert!(on_bf(&g, P0, "Dualcaster Mage").is_none(), "countered as a spell");
 }
 
 #[test]

@@ -21,7 +21,7 @@ use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, restr_ok};
 use crate::engine::pool::Restr;
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::{counter_window, trigger_window};
-use crate::engine::tutors::{card_worth};
+use crate::engine::tutors::card_worth;
 use crate::engine::values::{colors_of, epow, equipped, etgh, has_type, pval, shielded, threat};
 use crate::engine::zones::{
     Enter, Tokens, Zone, add_treasure, die, discard_cards, draw, enter, exile_perm, leave, make_tokens, max_by, min_by,
@@ -602,9 +602,10 @@ pub fn emblem_combat(g: &mut Game, p: PlayerId, a: PermId, d: PlayerId, dmg: i32
             let x = g.db.get(c);
             x.creature && (x.colors.has('U') || x.colors.has('B'))
         };
-        let got = crate::engine::zones::search_cards(g, p, 1, "Kaito's emblem: search for a creature", &ub, &mut |g, cs| {
-            first_max(cs, |c| (g.db.get(c).bomb, card_worth(g, p, c, false))).into_iter().collect()
-        })?;
+        let got =
+            crate::engine::zones::search_cards(g, p, 1, "Kaito's emblem: search for a creature", &ub, &mut |g, cs| {
+                first_max(cs, |c| (g.db.get(c).bomb, card_worth(g, p, c, false))).into_iter().collect()
+            })?;
         for c in got {
             enter(g, p, c, Enter::default())?;
         }
@@ -1345,9 +1346,8 @@ fn nissa_ult(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
         d.land && (&*d.name == "Forest" || d.has_subtype("forest"))
     };
     let n = g.player(p).library.len();
-    let got = crate::engine::zones::search_cards(g, p, n, "Nissa: search for Forests", &forest, &mut |_, cs| {
-        cs.to_vec()
-    })?;
+    let got =
+        crate::engine::zones::search_cards(g, p, n, "Nissa: search for Forests", &forest, &mut |_, cs| cs.to_vec())?;
     for c in got {
         g.add_land(p, c, true);
     }

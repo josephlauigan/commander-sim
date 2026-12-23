@@ -1,4 +1,5 @@
 # card | [fixture] or [deferred] reason (how to read and extend this list: the header of tests/enters_census.rs)
+Academy Rector | [deferred] The card data's tut tag models its death trigger as an enters tutor. The fixture library holds no enchantment; the search that finds nothing now shuffles, as a search does, so an opposing Elesh that suppresses the (wrong) entry search is visible.
 Aesi, Tyrant of Gyre Strait | [fixture] No land enters after this permanent is installed; its landfall guard is not exercised.
 Animate Dead | [deferred] Generic permanent cast returns before the Rean tag resolver; this entry path models no reanimation payload even without Elesh. Dedicated reanimation-plan coverage is outside this census.
 Archon of Sun's Grace | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Constellation — Whenever an enchantment you control enters, create a 2/2 white Pegasus creature token with flying.

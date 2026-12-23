@@ -701,6 +701,7 @@ fn west_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
         if let Some(h) = max_by(&heroes, |h| g.db.get(h).cmc as f64 * 10.0 + card_worth(g, p, h, false) / 10.0) {
             crate::glog!(g, "    West Coast Expansion casts {} free", g.db.get(h).name);
             crate::engine::cast::clear_mana_record(g);
+            g.last_x = 0; // X is 0
             cast_card(g, p, h, "hand", Ctx::default())?;
         }
     }

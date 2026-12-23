@@ -15,7 +15,7 @@ use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::turn::{crack_fetch, remove_land};
-use crate::engine::tutors::{card_worth};
+use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, etgh, has_type, pval, threat, untargetable};
 use crate::engine::zones::{
     Enter, Tokens, die, discard_cards, draw, enter, exiled_from_bf, land_ramp, landfall, leave, make_tokens, max_by,

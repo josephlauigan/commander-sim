@@ -5,7 +5,7 @@
 use super::brain::Situation;
 use super::{Style, decks, plans};
 use crate::cards::Types;
-use crate::engine::cast::{LIKELY_IMP, WIN_IMP, casts_this_turn, castable, discard_worst, sac_fodder};
+use crate::engine::cast::{LIKELY_IMP, WIN_IMP, castable, casts_this_turn, discard_worst, sac_fodder};
 use crate::engine::combat::can_block;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana_spell};
 use crate::engine::removal::{apply_removal, legal_targets};
@@ -620,9 +620,9 @@ pub fn win_danger(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> f64 {
         "Demonic Consultation" | "Tainted Pact" => {
             crate::impls::library_out::outlet_live(g, p)
                 || visible_on_bf(g, p, "Thassa's Oracle")
-                || g.stack.iter().any(|it| {
-                    it.controller == p && it.card.is_some_and(|x| &*g.db.get(x).name == "Thassa's Oracle")
-                })
+                || g.stack
+                    .iter()
+                    .any(|it| it.controller == p && it.card.is_some_and(|x| &*g.db.get(x).name == "Thassa's Oracle"))
         }
         "Grapeshot" => storm() + 1 >= g.opps(p).map(|q| g.player(q).life.max(0)).sum::<i32>(),
         // each opponent can spare as many nonland permanents and cards as they have

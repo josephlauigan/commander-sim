@@ -1134,9 +1134,6 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
     }
     // what the payment spent (altcost.rs and mana::pay keep the record); a free cast spent nothing
     (ctx.mana_spent, ctx.mana_colored) = take_mana_record(g, p);
-    if ctx.mana_spent == 0 && ctx.x == 0 && g.db.get(c).xcount > 0 {
-        g.last_x = 0;
-    }
     if g.db.get(c).tag(Tag::Krasis) {
         g.last_x = ctx.x.max(0); // its cast trigger reads the X chosen (`green_cards::krasis_cast`)
     }
@@ -1615,6 +1612,7 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
             .collect();
         if let Some(x) = max_by(&free, |x| g.db.get(x).cmc as f64 * 1000.0 + card_worth(g, p, x, false)) {
             clear_mana_record(g);
+            g.last_x = 0; // X is 0
             cast_card(g, p, x, "hand", Ctx::default())?;
         }
     }

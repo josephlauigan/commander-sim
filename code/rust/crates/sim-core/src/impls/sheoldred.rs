@@ -18,7 +18,7 @@ use crate::engine::pool::Kind;
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::{ability_run, may_window, may_window_ask, target_window, trigger_window};
-use crate::engine::tutors::{card_worth};
+use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, etgh, player_hexproof_from, pval, untargetable};
 use crate::engine::zones::{
     Enter, Zone, discard_cards, draw, enter, exile_perm, land_to_hand, leave, make_artifact_tokens, max_by, min_by,
@@ -300,7 +300,8 @@ fn crawler_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::engine::mana::pay(g, p, 2, "", false)?;
     crate::glog!(g, "  {} swampcycles Canyon Crawler", g.player(p).name);
     discard_cards(g, p, &[c])?;
-    let swamp = |g: &Game, x: CardId| g.db.get(x).land && (name_of(g, x) == "Swamp" || g.db.get(x).has_subtype("swamp"));
+    let swamp =
+        |g: &Game, x: CardId| g.db.get(x).land && (name_of(g, x) == "Swamp" || g.db.get(x).has_subtype("swamp"));
     let got = crate::engine::zones::search_cards(g, p, 1, "Swampcycling", &swamp, &mut |g, cs| {
         cs.iter().rev().copied().find(|&x| name_of(g, x) == "Swamp").or(cs.last().copied()).into_iter().collect()
     })?;
@@ -1398,8 +1399,7 @@ fn leech_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     }
     pay(g, p, 0, "B", false)?;
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
-    crate::impls::mine::cast_copy_with(g, p, None, None, false, 3.0, &mut |g| {
-        crate::glog!(g, "  {} casts a copy of Bloodletting", g.player(p).name);
+    crate::impls::mine::cast_copy_with(g, p, None, Some("Bloodletting"), false, 3.0, &mut |g| {
         for q in g.opps(p).collect::<Vec<_>>() {
             lose_life(g, q, 2, Some(p), "drain", None)?;
         }

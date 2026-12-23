@@ -1509,14 +1509,13 @@ fn a_ballista_in_hand_that_cannot_be_cast_is_not_an_outlet() {
 
 #[test]
 fn a_ballista_in_hand_is_an_outlet_under_a_chalice_on_zero_a_bauble_or_a_void_mirror() {
-    // `castable` reads the Ballista at X = 0 (nothing spent, nothing coloured) and says a Chalice of the Void on 0, a Vexing
-    // Bauble or a Void Mirror counters it. The loop's mana casts it for X >= 1 with coloured mana, which none of them
-    // counters: the line is ready and wins
+    // A Chalice of the Void on 0, a Vexing Bauble or a Void Mirror counters a Ballista cast for nothing. Cast for X >= 1
+    // with coloured mana (Bloom Tender's now, the loop's later) none of them counters it: the line is ready and wins
     for lock in ["Chalice of the Void", "Vexing Bauble", "Void Mirror"] {
         let mut g = kinnan_game(0);
         perm(&mut g, Q, lock);
         let c = hand(&mut g, P, &["Walking Ballista"])[0];
-        assert!(!sim_core::engine::cast::castable(&g, P, c, "hand"), "{lock}: the AI's own estimate stops the cast");
+        assert!(sim_core::engine::cast::castable(&g, P, c, "hand"), "{lock}: the estimate reads the mana spent on X");
         assert!(sim_core::engine::cast::cast_allowed(&g, P, c, "hand"), "{lock}: nothing forbids it");
         let i = combos::combo_index("Aura + Bloom Tender").unwrap();
         let (ok, _, casts) = (combos::all()[i].ready)(&g, P);

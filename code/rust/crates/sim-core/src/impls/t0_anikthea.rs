@@ -257,10 +257,11 @@ fn chapter(g: &mut Game, p: PlayerId, src: PermId, n: i64) -> Res {
         }
         (OLD_GODS, 2) => {
             let forest = |g: &Game, c: CardId| g.db.get(c).land && g.db.get(c).has_subtype("forest");
-            let got = crate::engine::zones::search_cards(g, p, 1, "Search for a Forest card", &forest, &mut |g, cs| {
-                // a basic Forest first (a dual with a Forest type fixes more, but a basic is what the AI keeps)
-                max_by(cs, |c| g.db.get(c).pips.len() as f64).into_iter().collect()
-            })?;
+            let got =
+                crate::engine::zones::search_cards(g, p, 1, "Search for a Forest card", &forest, &mut |g, cs| {
+                    // a basic Forest first (a dual with a Forest type fixes more, but a basic is what the AI keeps)
+                    max_by(cs, |c| g.db.get(c).pips.len() as f64).into_iter().collect()
+                })?;
             for c in got {
                 g.add_land(p, c, true);
                 landfall(g, p)?;
@@ -1187,6 +1188,7 @@ fn demon_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     lose_life(g, p, cmc, Some(p), "life", None)?;
     crate::glog!(g, "    {} casts {} for {} life", DEMON, g.db.get(c).name, cmc);
     crate::engine::cast::clear_mana_record(g);
+    g.last_x = 0; // X is 0
     crate::engine::cast::cast_card(g, p, c, "hand", crate::state::Ctx::default())?;
     Ok(true)
 }

@@ -481,6 +481,7 @@ fn plot_free(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::glog!(g, "  {} casts the plotted {} for free", pname(g, p), g.db.get(c).name);
     set_flag(g, p, "green_plot_free");
     crate::engine::cast::clear_mana_record(g);
+    g.last_x = 0; // X is 0
     let r = crate::engine::cast::cast_card(g, p, c, "hand", Ctx::default());
     clear_flag(g, p, "green_plot_free");
     r?;
@@ -816,7 +817,9 @@ fn firstyear_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> 
         return Ok(false);
     }
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
-    super::mine::cast_copy_with(g, p, None, None, false, 2.0, &mut |g| crate::engine::zones::land_ramp(g, p, 1, true))?;
+    super::mine::cast_copy_with(g, p, None, Some("Rampant Growth"), false, 2.0, &mut |g| {
+        crate::engine::zones::land_ramp(g, p, 1, true)
+    })?;
     Ok(true)
 }
 

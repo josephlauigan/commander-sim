@@ -27,8 +27,8 @@ use crate::engine::values::{
     board_power, colors_of, epow, etgh, once_per_turn, protected_from, pval, threat, untargetable,
 };
 use crate::engine::zones::{
-    Enter, Tokens, die, discard_cards, draw, enter, exile_perm, landfall, leave,
-    make_artifact_tokens, make_tokens, max_by, min_by, searchable,
+    Enter, Tokens, die, discard_cards, draw, enter, exile_perm, landfall, leave, make_artifact_tokens, make_tokens,
+    max_by, min_by, searchable,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Assign, Event, Opt, Registry, Src};
@@ -218,6 +218,7 @@ pub fn cascade(g: &mut Game, o: PlayerId, mv: u32, who: &str) -> Res<bool> {
             }
             crate::glog!(g, "    {who} reveals {} ({} other cards): cast free", cname(g, h), seen.len());
             crate::engine::cast::clear_mana_record(g);
+            g.last_x = 0; // X is 0
             cast_card(g, o, h, "lib", Ctx::default())?;
             cast = true;
         } else {
@@ -1785,6 +1786,7 @@ pub fn suspend_upkeep(g: &mut Game, p: PlayerId) -> Res {
         pl.exile.take(c);
         crate::glog!(g, "  {} casts {} from suspend", pname(g, p), cname(g, c));
         crate::engine::cast::clear_mana_record(g);
+        g.last_x = 0; // X is 0
         cast_card(g, p, c, "lib", Ctx::default())?;
     }
     Ok(())

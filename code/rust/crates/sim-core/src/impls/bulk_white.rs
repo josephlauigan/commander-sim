@@ -24,8 +24,7 @@ use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, counter_window, may_window, trigger_ability_window, trigger_window};
 use crate::engine::values::{card_name, epow, pval, untargetable};
-use crate::engine::zones::{
-    Enter, Tokens, bounce, draw, enter, exile_perm, landfall, leave, make_tokens, max_by, };
+use crate::engine::zones::{Enter, Tokens, bounce, draw, enter, exile_perm, landfall, leave, make_tokens, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};

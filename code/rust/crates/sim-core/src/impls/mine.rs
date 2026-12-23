@@ -484,6 +484,7 @@ fn witch(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
         None => crate::engine::cast::spell_targets(g, p, c, None),
     };
     crate::engine::cast::clear_mana_record(g);
+    g.last_x = 0; // X is 0
     cast_card(g, p, c, "lib", ctx)?;
     Ok(())
 }
@@ -1568,6 +1569,7 @@ fn citadel_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     g.player_mut(p).stat("citadel_casts", 1);
     crate::glog!(g, "  {} casts {} from the top for {cmc} life (Citadel)", g.player(p).name, g.db.get(top).name);
     crate::engine::cast::clear_mana_record(g);
+    g.last_x = 0; // X is 0
     cast_card(g, p, top, "lib", ctx)?;
     Ok(true)
 }
@@ -2628,16 +2630,10 @@ pub fn cast_copy_with(
     // what was paid for the prepared spell (or nothing, for a free one)
     let (mana_spent, mana_colored) = crate::engine::cast::take_mana_record(g, p);
     let paid = Ctx { mana_spent, mana_colored, ..Ctx::default() };
-    if let Some(name) = name {
+    let c = name.map(|name| {
         crate::glog!(g, "  {} casts a copy of {name}", g.player(p).name);
-        let c = g.db.id(name).expect("the back face is in the card data or made by the engine (cards::engine_made)");
-        if crate::engine::cast::countered_as_cast(g, p, c, &paid) || !counter_window(g, p, c, imp, vec![])? {
-            let pl = g.player_mut(p);
-            pl.spells_this_turn += 1;
-            pl.stat("spells_cast", 1);
-            return Ok(());
-        }
-    }
+        g.db.id(name).expect("the back face is in the card data or made by the engine (cards::engine_made)")
+    });
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
@@ -2655,6 +2651,12 @@ pub fn cast_copy_with(
         if has(g, q, Tag::Rhystic) && crate::cardcode::rhystic_unpaid(g, p)? {
             draw(g, q, 1, false)?;
         }
+    }
+    // cast triggers come first: they happen whether or not the copy is then countered
+    if let Some(c) = c
+        && (crate::engine::cast::countered_as_cast(g, p, c, &paid) || !counter_window(g, p, c, imp, vec![])?)
+    {
+        return Ok(());
     }
     run(g)?;
     check_state(g)
@@ -4924,6 +4926,7 @@ pub fn triad_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
             g.player_mut(p).hand.push(c);
             let ctx = Ctx { owner: Some(d), ..Ctx::default() };
             crate::engine::cast::clear_mana_record(g);
+            g.last_x = 0; // X is 0
             cast_card(g, p, c, "hand", ctx)?; // back to d's graveyard
             if let Some(j) = g.player(p).hand.iter().position(|&x| x == c) {
                 g.player_mut(p).hand.remove(j); // not cast after all: still d's, in exile

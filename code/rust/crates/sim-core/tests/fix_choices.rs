@@ -1205,3 +1205,38 @@ fn a_person_is_asked_before_talon_gates_defends() {
         assert_eq!(atk.is_empty(), yes);
     }
 }
+
+/// a prepared copy is a spell with the back face's mana value: a Chalice at that number counters it, and its cast
+/// triggers have happened by then
+#[test]
+fn chalice_counters_a_prepared_copy_by_its_mana_value() {
+    let (card, label, mv) = ("Leech Collector // Bloodletting", "Bloodletting", 1);
+    for n in [mv, mv + 1] {
+        let mut g = game();
+        g.active = Some(P);
+        chalice(&mut g, n);
+        let src = perm(&mut g, P, card);
+        g.perm_mut(src).data.set(sim_core::state::DataKey::Prepared, sim_core::state::Val::Bool(true));
+        lands(&mut g, P, "Swamp", 1, false);
+        let life = g.player(Q).life;
+        let casts = g.player(P).spells_this_turn;
+        let options = g.registry.get(g.perm(src).card()).unwrap().options.unwrap();
+        let opts = options(&mut g, src, P, Some(false)).unwrap();
+        let o = opts.into_iter().find(|o| o.label.contains(label)).expect("the copy is offered");
+        sim_core::ai::act::perform(&mut g, P, &o.act.unwrap()).unwrap();
+        assert_eq!(g.player(P).spells_this_turn, casts + 1);
+        assert_eq!(g.player(Q).life, if n == mv { life } else { life - 2 }, "{card}, Chalice at {n}");
+    }
+}
+
+/// X is 0 for a spell cast without paying, whatever an earlier X spell was cast with (cascade)
+#[test]
+fn a_cascaded_ballista_has_x_zero() {
+    let mut g = game();
+    g.active = Some(P);
+    library(&mut g, P, &["Walking Ballista"]);
+    g.last_x = 6;
+    assert!(sim_core::impls::legends::cascade(&mut g, P, 4, "test").unwrap(), "it is cast");
+    assert_eq!(g.last_x, 0);
+    assert!(g.player(P).perms.iter().all(|&m| g.perm(m).plus == 0));
+}

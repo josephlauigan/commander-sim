@@ -60,9 +60,8 @@ pub fn stop_chance(g: &Game, q: PlayerId) -> f64 {
     }
     let can = |c: CardId| crate::engine::cast::may_cast(g, q, c);
     // (a free counter into Vexing Bauble and the like stops nothing)
-    let free = prob_holding(g, q, |c| {
-        can(c) && is_free_ctr(g, q, c) && !crate::engine::cast::free_cast_countered(g, q, c, 0)
-    });
+    let free =
+        prob_holding(g, q, |c| can(c) && is_free_ctr(g, q, c) && !crate::engine::cast::free_cast_countered(g, q, c, 0));
     let up = open_mana(g, q, Some('U'));
     let paid = prob_holding(g, q, |c| can(c) && g.db.get(c).tag(Tag::Ctr))
         * if up >= 2 {
@@ -138,9 +137,7 @@ pub fn counter_verdict(g: &Game, q: PlayerId, top: &StackItem, val: f64, thr: f6
         return Verdict::Counter; // the spell is (a step of) the win: every answer, free ones too
     }
     // a spell that wins, or very likely wins, from what the table can see
-    if top.imp >= WIN_IMP
-        || top.card.is_some_and(|c| crate::ai::pool::win_danger(g, ctrl, c, &top.ctx) >= LIKELY_IMP)
-    {
+    if top.imp >= WIN_IMP || top.card.is_some_and(|c| crate::ai::pool::win_danger(g, ctrl, c, &top.ctx) >= LIKELY_IMP) {
         return Verdict::Counter;
     }
     // a piece of one of the caster's lines (quiet Tier 6 lines too: Godo, Kinnan, Dack): the closer it takes the line,

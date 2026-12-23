@@ -1130,8 +1130,8 @@ pub fn combo_imp(g: &Game, p: PlayerId, c: CardId) -> f64 {
 }
 
 /// `combo_imp` as p's opponents can judge it, from public information only: it completes a combo whose other pieces are
-/// all on the battlefield (9), or the others are all visible (battlefield, graveyard, a commander in the command zone), or
-/// one is not and p plays a cEDH deck built on that combo, so a player assumes p holds it (7)
+/// all on the battlefield or on the stack (9), or the others are all visible (battlefield, stack, graveyard, a commander
+/// in the command zone), or one is not and p plays a deck built on that combo, so a player assumes p holds it (7)
 pub fn combo_imp_seen(g: &Game, p: PlayerId, c: CardId) -> f64 {
     let name = name_of(g, c);
     if !is_piece_name(name) {
@@ -1143,11 +1143,11 @@ pub fn combo_imp_seen(g: &Game, p: PlayerId, c: CardId) -> f64 {
             continue;
         }
         let others = || cmb.groups.iter().copied().filter(|grp| !grp.contains(&name));
-        if others().all(|grp| grp.iter().any(|n| on_bf(g, p, n).is_some())) {
+        if others().all(|grp| grp.iter().any(|n| on_bf(g, p, n).is_some() || on_stack(g, p, n))) {
             return 9.0;
         }
         let hidden = others().filter(|grp| !visible_piece(g, p, grp)).count();
-        if hidden == 0 || (hidden == 1 && crate::impls::t6_plans::is_t6(g, p) && deck_combos(g, p).contains(&i)) {
+        if hidden == 0 || (hidden == 1 && deck_combos(g, p).contains(&i)) {
             best = 7.0;
         }
     }
@@ -1159,10 +1159,16 @@ fn visible_piece(g: &Game, p: PlayerId, grp: &[&str]) -> bool {
     let pl = g.player(p);
     grp.iter().any(|n| {
         on_bf(g, p, n).is_some()
+            || on_stack(g, p, n)
             || pl.lands.iter().any(|&l| name_of(g, g.perm(l).card()) == *n)
             || pl.gy.iter().any(|&c| name_of(g, c) == *n)
             || pl.commanders().any(|c| pl.cmd_zone_of(c) && name_of(g, c) == *n)
     })
+}
+
+/// is p's card `name` a spell on the stack?
+fn on_stack(g: &Game, p: PlayerId, name: &str) -> bool {
+    g.stack.iter().any(|it| it.controller == p && it.card.is_some_and(|c| name_of(g, c) == name))
 }
 
 /// does q's deck have a modeled combo built on the card `name` (public: what a player knows of that commander's deck)
@@ -1297,7 +1303,8 @@ fn scepter(g: &Game, p: PlayerId) -> Ready {
         return NOT_READY();
     }
     // (the Scepter casts its copy of the Reversal for nothing: Vexing Bauble and the like counter it)
-    if !mana_sink(g, p) || g.db.id("Dramatic Reversal").is_some_and(|c| crate::engine::cast::ai_wastes_free_cast(g, p, c))
+    if !mana_sink(g, p)
+        || g.db.id("Dramatic Reversal").is_some_and(|c| crate::engine::cast::ai_wastes_free_cast(g, p, c))
     {
         return NOT_READY();
     }
