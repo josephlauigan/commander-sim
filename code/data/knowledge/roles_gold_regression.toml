@@ -2120,3 +2120,1425 @@ primary = "tokens"
 source = "new-3a"
 not_roles = ["stax"]
 note = "'At the beginning of combat ... put an oil counter on this artifact, then create an X/1 ... Phyrexian Horror creature token' is a repeatable token maker and a repeatable counter on itself (counters, convention 4). No stun counters."
+
+[[card]]
+name = "Explore"
+oracle_id = "b8f566ea-8283-4afa-9ac8-737e26419283"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = ["draw"]
+note = "'You may play an additional land this turn.' is an extra land drop (ramp); 'Draw a card.' is the spell's own cantrip (convention 3), not draw."
+
+[[card]]
+name = "Growth Spiral"
+oracle_id = "34bcc217-dd91-45a0-90d7-a94d02f1f317"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = ["draw"]
+note = "'You may put a land card from your hand onto the battlefield.' is land ramp beyond the land drop; 'Draw a card.' is a cantrip (convention 3)."
+
+[[card]]
+name = "Burgeoning"
+oracle_id = "88cf4c1a-5863-45fc-b76d-7ad33b175b2b"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "'Whenever an opponent plays a land, you may put a land card from your hand onto the battlefield.' is a repeatable land from hand (ramp)."
+
+[[card]]
+name = "Sakura-Tribe Scout"
+oracle_id = "0c319f45-cb0f-4641-acd8-145768acb3fc"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "'{T}: You may put a land card from your hand onto the battlefield.' is repeatable land ramp."
+
+[[card]]
+name = "Exploration"
+oracle_id = "0c2841bb-038c-4fbf-8360-bc0a1522b58d"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "'You may play an additional land on each of your turns.' is a permanent extra land drop (ramp)."
+
+[[card]]
+name = "Azusa, Lost but Seeking"
+oracle_id = "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "'You may play two additional lands on each of your turns.' (ramp)."
+
+[[card]]
+name = "Wayward Swordtooth"
+oracle_id = "3875aef0-3102-4fbf-be90-e4139f7a2348"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "'You may play an additional land on each of your turns.' (ramp); 'can't attack or block unless you have the city's blessing' restricts only itself."
+
+[[card]]
+name = "Rites of Flourishing"
+oracle_id = "7080fb43-5d93-41f5-87d3-bc1801805ea0"
+roles = ["ramp", "draw"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "JD's ruling: symmetric extra land drops are ramp ('Each player may play an additional land on each of their turns.'). 'that player draws an additional card' in each draw step is a repeatable symmetric draw."
+
+[[card]]
+name = "Oracle of Mul Daya"
+oracle_id = "6c5b02eb-7829-436a-8555-fea200e4b67f"
+roles = ["ramp", "draw"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "'You may play an additional land on each of your turns.' (ramp); 'You may play lands from the top of your library.' with the top card revealed is playing from the top of the library (draw, convention 3, Fblthp and Urza)."
+
+[[card]]
+name = "Urban Evolution"
+oracle_id = "c715e525-fc3a-4cab-94a0-04e0a22a5013"
+roles = ["draw", "ramp"]
+primary = "draw"
+source = "new-3b"
+not_roles = []
+note = "'Draw three cards.' is draw; 'You may play an additional land this turn.' is an extra land drop (ramp)."
+
+[[card]]
+name = "Escape to the Wilds"
+oracle_id = "45a8c126-5396-4736-a37e-460a50706a98"
+roles = ["draw", "ramp"]
+primary = "draw"
+source = "new-3b"
+not_roles = []
+note = "'Exile the top five cards of your library. You may play cards exiled this way' is impulse draw (convention 3); 'You may play an additional land this turn.' (ramp)."
+
+[[card]]
+name = "Lessons from Life"
+oracle_id = "51df0203-578d-47e1-a9f7-a13445f597d7"
+roles = ["draw", "ramp"]
+primary = "draw"
+source = "new-3b"
+not_roles = []
+note = "'Draw three cards.' (draw) and 'You may put a land card from your hand onto the battlefield tapped.' (land ramp)."
+
+[[card]]
+name = "Aesi, Tyrant of Gyre Strait"
+oracle_id = "6511f317-bd38-46d0-b800-7125a3f420da"
+roles = ["ramp", "draw"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "'You may play an additional land on each of your turns.' (ramp); 'Landfall — Whenever a land you control enters, you may draw a card.' is a repeatable draw."
+
+[[card]]
+name = "The Gitrog Monster"
+oracle_id = "a5e54d2b-aad8-4ddd-af4b-13668913762b"
+roles = ["ramp", "draw"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "'You may play an additional land on each of your turns.' (ramp); 'Whenever one or more land cards are put into your graveyard from anywhere, draw a card.' is a repeatable draw. The upkeep land sacrifice is a drawback and gives no sac-outlet (convention 2); deathtouch is a printed keyword."
+
+[[card]]
+name = "Ghirapur Orrery"
+oracle_id = "c6bb3a58-131a-4d7b-8c07-173a7de23b06"
+roles = ["ramp", "draw"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "JD's ruling: symmetric extra land drops are ramp ('Each player may play an additional land on each of their turns.'); 'that player draws three cards' for each player with an empty hand is a repeatable (conditional) draw."
+
+[[card]]
+name = "Cultivator Colossus"
+oracle_id = "4d8505d3-c8a1-4850-95d4-5ddb8ad49770"
+roles = ["ramp", "draw"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "'put a land card from your hand onto the battlefield tapped. If you do, draw a card and repeat this process.' is land ramp plus a variable-count draw (C19: variable count still draw); trample and its P/T are not roles."
+
+[[card]]
+name = "Elvish Pioneer"
+oracle_id = "5f4138e9-5471-467f-a15e-89e9e7929f0c"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "'put a basic land card from your hand onto the battlefield tapped' is land ramp from an enter trigger."
+
+[[card]]
+name = "Llanowar Scout"
+oracle_id = "3bdc9211-8eff-4b30-8d6f-d26f4087f77f"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "'{T}: You may put a land card from your hand onto the battlefield.' (ramp)."
+
+[[card]]
+name = "Krosan Wayfarer"
+oracle_id = "1729317d-ccfb-4f27-84c6-20b36b2826c9"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = ["sac-outlet"]
+note = "'Sacrifice this creature: You may put a land card from your hand onto the battlefield.' is land ramp; self-sacrifice as part of its own effect gives no sac-outlet (convention 2)."
+
+[[card]]
+name = "Murasa Rootgrazer"
+oracle_id = "ca7964a1-b4ce-412b-bcae-e0dfbb95389a"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = ["removal"]
+note = "'{T}: You may put a basic land card from your hand onto the battlefield.' (ramp); 'Return target basic land you control to its owner's hand' returns only your own land, so it is not removal."
+
+[[card]]
+name = "Archaeomancer's Map"
+oracle_id = "ef833546-f755-4ac5-867a-3926984e68a0"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = ["fixing", "tutor"]
+note = "'whenever a land an opponent controls enters, if that player controls more lands than you, you may put a land card from your hand onto the battlefield' is conditional land ramp (convention 6). 'search your library for up to two basic Plains cards ... into your hand' searches ONE basic type (not fixing, convention 5), goes to hand (not ramp), and is a land search (not tutor)."
+
+[[card]]
+name = "Court of Bounty"
+oracle_id = "e55d9377-f89a-41e5-a094-730d6f24caf0"
+roles = ["draw", "ramp"]
+primary = "draw"
+source = "new-3b"
+not_roles = []
+note = "'you become the monarch' (C13: the monarch draws every end step, so draw); 'you may put a land card from your hand onto the battlefield' each upkeep is repeatable land ramp."
+
+[[card]]
+name = "Broken Bond"
+oracle_id = "858e12e9-3eaa-40cf-9e22-f9ccdfe485b3"
+roles = ["removal", "ramp"]
+primary = "removal"
+source = "new-3b"
+not_roles = []
+note = "'Destroy target artifact or enchantment.' (removal); 'You may put a land card from your hand onto the battlefield.' (land ramp, a main effect of the spell)."
+
+[[card]]
+name = "Song of Creation"
+oracle_id = "75b73eb2-dafd-43db-9e96-7e1995d9849f"
+roles = ["draw", "ramp"]
+primary = "draw"
+source = "new-3b"
+not_roles = []
+note = "'Whenever you cast a spell, draw two cards.' (draw); 'You may play an additional land on each of your turns.' (ramp); 'discard your hand' is a drawback."
+
+[[card]]
+name = "Druid Class"
+oracle_id = "dcbcbf42-4654-487a-acad-21f2606d229b"
+roles = ["ramp", "lifegain"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "Level 2: 'You may play an additional land on each of your turns.' (ramp); level 1: 'Landfall — Whenever a land you control enters, you gain 1 life.' is a repeatable life trigger (lifegain); level 3 animates one land and gives no role."
+
+[[card]]
+name = "Crucible of Worlds"
+oracle_id = "33c722cf-b4bf-431f-aefd-ee96241a7fbf"
+roles = ["recursion"]
+primary = "recursion"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'You may play lands from your graveyard.' lets you play cards from your graveyard (C4: recursion) but gives no extra land drop, so not ramp."
+
+[[card]]
+name = "Ramunap Excavator"
+oracle_id = "4f819ba4-52ef-4fdd-8e4c-5ae3b2f44db5"
+roles = ["recursion"]
+primary = "recursion"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'You may play lands from your graveyard.' is recursion (C4) and no extra land drop: not ramp."
+
+[[card]]
+name = "Courser of Kruphix"
+oracle_id = "46779609-4fa7-4fd2-b5b4-7d4d749339e6"
+roles = ["draw", "lifegain"]
+primary = "draw"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'You may play lands from the top of your library.' is playing from the top (draw, convention 3) with no extra land drop, so not ramp; 'Landfall — ... you gain 1 life' is a repeatable life trigger (lifegain)."
+
+[[card]]
+name = "Aggressive Mining"
+oracle_id = "ff321c13-03ae-4cb9-b371-1242290f8433"
+roles = ["draw", "sac-outlet"]
+primary = "draw"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'You can't play lands.' is a restriction on yourself (no stax) and no ramp; 'Sacrifice a land: Draw two cards. Activate only once each turn.' is a repeatable sacrifice cost (sac-outlet) that draws two."
+
+[[card]]
+name = "Territorial Dispute"
+oracle_id = "a1785817-f17b-471b-a63b-866e7972df1f"
+roles = ["stax"]
+primary = "stax"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'Players can't play lands.' is a symmetric land-drop lock (stax), not ramp; the upkeep land sacrifice is its own drawback (convention 2)."
+
+[[card]]
+name = "Worms of the Earth"
+oracle_id = "9638ec0c-c8bf-4aa5-a7ca-8677e4b9f241"
+roles = ["stax"]
+primary = "stax"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'Players can't play lands. Lands can't enter the battlefield.' is a symmetric lock (stax), not ramp."
+
+[[card]]
+name = "Experimental Frenzy"
+oracle_id = "3715e8b8-31df-499b-8a91-1bcd1199d6eb"
+roles = ["draw"]
+primary = "draw"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'You may play lands and cast spells from the top of your library.' is playing from the top (draw, convention 3) with no extra land drop (not ramp); 'You can't play lands or cast spells from your hand.' restricts only you."
+
+[[card]]
+name = "Deprive"
+oracle_id = "1065eceb-9150-4ea4-bd6d-acaabda14e00"
+roles = ["counter"]
+primary = "counter"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'Counter target spell.' (counter); 'return a land you control to its owner's hand' is an additional cost on a non-mana card, not ramp."
+
+[[card]]
+name = "Devour in Flames"
+oracle_id = "ea1fc580-a640-4f49-8f29-405c2830eca8"
+roles = ["removal"]
+primary = "removal"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'deals 5 damage to target creature or planeswalker' (removal); 'return a land you control to its owner's hand' is an additional cost, not ramp."
+
+[[card]]
+name = "Chocobo Kick"
+oracle_id = "aa00c18b-8719-4095-940a-8e35a57b46c2"
+roles = ["removal"]
+primary = "removal"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'Target creature you control deals damage equal to its power to target creature an opponent controls.' is a one-sided bite (removal); the kicker 'Return a land you control to its owner's hand' is a cost, not ramp."
+
+[[card]]
+name = "Vapor Snare"
+oracle_id = "29ae5540-5fdf-48be-86ba-b4db0fe19f6c"
+roles = ["removal"]
+primary = "removal"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'You control enchanted creature.' steals a creature (removal); 'return a land you control to its owner's hand' is an upkeep drawback, not ramp."
+
+[[card]]
+name = "Meloku the Clouded Mirror"
+oracle_id = "3b96b8c3-b9c8-4712-a3b1-243a67cc013a"
+roles = ["tokens"]
+primary = "tokens"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'{1}, Return a land you control to its owner's hand: Create a 1/1 blue Illusion creature token with flying.' is a repeatable token maker (tokens); the land return is a cost, not ramp; flying is a printed keyword (convention 1)."
+
+[[card]]
+name = "Tragic Lesson"
+oracle_id = "516d1ac4-e831-44b6-8266-131dde7fe802"
+roles = ["draw"]
+primary = "draw"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'Draw two cards.' (draw, two cards); 'unless you return a land you control to its owner's hand' is an optional cost to avoid the discard, not ramp."
+
+[[card]]
+name = "Slab Hammer"
+oracle_id = "f353948c-b5f9-4840-a89a-19206dde9d47"
+roles = []
+primary = ""
+source = "new-3b"
+not_roles = ["ramp", "anthem"]
+note = "'you may return a land you control to its owner's hand. If you do, the creature gets +2/+2 until end of turn' is a one-creature temporary pump (a single-creature temporary pump is no anthem) and the bounce is a cost, not ramp."
+
+[[card]]
+name = "Wild Growth"
+oracle_id = "706ae742-1807-44b7-a4fa-f2e26f61519a"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "'Whenever enchanted land is tapped for mana, its controller adds an additional {G}.' adds mana beyond a land drop (ramp)."
+
+[[card]]
+name = "Utopia Sprawl"
+oracle_id = "00d8efa6-a2d9-4249-8da7-b45173675329"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = ["fixing"]
+note = "'its controller adds an additional one mana of the chosen color.' is ramp; a chosen-colour NON-land permanent keeps C16 (ramp, not fixing, JD's ruling)."
+
+[[card]]
+name = "Fertile Ground"
+oracle_id = "cf14d4e5-5965-45ad-97f7-26facf2884b5"
+roles = ["ramp", "fixing"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "'its controller adds an additional one mana of any color.' adds mana beyond the land (ramp) and can be any colour (fixing)."
+
+[[card]]
+name = "Overgrowth"
+oracle_id = "e6ccebf4-f4f0-404f-a634-4d751ef9c8aa"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "'its controller adds an additional {G}{G}.' (ramp)."
+
+[[card]]
+name = "Dawn's Reflection"
+oracle_id = "362b7838-3b70-4a00-8c26-1c8b8a3b6acf"
+roles = ["ramp", "fixing"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "'adds an additional two mana in any combination of colors.' adds extra mana (ramp) of any colour (fixing)."
+
+[[card]]
+name = "Nyxbloom Ancient"
+oracle_id = "8b610f8f-c8dd-4eeb-bc6e-3bc706d5f63e"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "'If you tap a permanent for mana, it produces three times as much of that mana instead.' is a mana multiplier (ramp); trample is a printed keyword."
+
+[[card]]
+name = "Mana Reflection"
+oracle_id = "a3a8a044-283d-443e-bc40-c2f826d70c22"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "'it produces twice as much of that mana instead.' is a mana doubler (ramp)."
+
+[[card]]
+name = "Heartbeat of Spring"
+oracle_id = "f15911a5-f597-452e-a015-b115339f28fc"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "JD's ruling: symmetric mana doublers are ramp ('Whenever a player taps a land for mana, that player adds one mana of any type that land produced.')."
+
+[[card]]
+name = "Mana Flare"
+oracle_id = "97159138-c34b-416e-b079-5c952383a243"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "JD's ruling: symmetric mana doublers are ramp ('that player adds one mana of any type that land produced')."
+
+[[card]]
+name = "High Tide"
+oracle_id = "dc671205-f2fa-454f-9957-921a6069ad53"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "JD's ruling: symmetric mana doublers are ramp ('Until end of turn, whenever a player taps an Island for mana, that player adds an additional {U}.')."
+
+[[card]]
+name = "Vernal Bloom"
+oracle_id = "238b270c-152a-48e5-a955-65f5cb80c174"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "JD's ruling: symmetric mana doublers are ramp ('Whenever a Forest is tapped for mana, its controller adds an additional {G}.')."
+
+[[card]]
+name = "Bubbling Muck"
+oracle_id = "3c7f2b29-9f42-41ab-a2d4-7a450fb0242d"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "JD's ruling: symmetric mana doublers are ramp ('Until end of turn, whenever a player taps a Swamp for mana, that player adds an additional {B}.')."
+
+[[card]]
+name = "Keeper of Progenitus"
+oracle_id = "a30241b4-5e92-44cd-b19b-7d6d59e95ada"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "JD's ruling: symmetric mana doublers are ramp ('Whenever a player taps a Mountain, Forest, or Plains for mana, that player adds one mana of any type that land produced.')."
+
+[[card]]
+name = "Zendikar Resurgent"
+oracle_id = "a0af158b-f42a-4022-a438-e0a2e1fd6d9e"
+roles = ["ramp", "draw"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "'Whenever you tap a land for mana, add one mana of any type that land produced.' (ramp); 'Whenever you cast a creature spell, draw a card.' is a repeatable draw."
+
+[[card]]
+name = "Mirari's Wake"
+oracle_id = "852657c0-18a4-4b28-b9ae-7728acdb5044"
+roles = ["anthem", "ramp"]
+primary = "anthem"
+source = "new-3b"
+not_roles = []
+note = "'Creatures you control get +1/+1.' (anthem); 'Whenever you tap a land for mana, add one mana of any type that land produced.' (ramp)."
+
+[[card]]
+name = "Vorinclex, Voice of Hunger"
+oracle_id = "dbf0ad03-ab31-49d2-89b1-05b45948a61f"
+roles = ["ramp", "stax"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "'Whenever you tap a land for mana, add one mana of any type that land produced.' (ramp); 'that land doesn't untap during its controller's next untap step' taxes opponents' lands (stax); trample is a printed keyword."
+
+[[card]]
+name = "Caged Sun"
+oracle_id = "09b895ff-e729-48d1-bfc1-ea5fd7adda6a"
+roles = ["anthem", "ramp"]
+primary = "anthem"
+source = "new-3b"
+not_roles = []
+note = "'Creatures you control of the chosen color get +1/+1.' (anthem); 'add an additional one mana of that color.' (ramp)."
+
+[[card]]
+name = "Nissa, Who Shakes the World"
+oracle_id = "5aa3abf1-d56b-4f42-8c84-7e5a2c15ee0f"
+roles = ["ramp", "counters"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "'Whenever you tap a Forest for mana, add an additional {G}.' (ramp); '+1: Put three +1/+1 counters on up to one target noncreature land you control' is a repeatable counter placement (counters). The -8 is an ultimate and gives no role (convention 13)."
+
+[[card]]
+name = "Buried in the Garden"
+oracle_id = "f1f0eab3-681b-4c2d-b590-555951920880"
+roles = ["removal", "ramp", "fixing"]
+primary = "removal"
+source = "new-3b"
+not_roles = []
+note = "'exile target nonland permanent you don't control until this Aura leaves the battlefield' (removal); 'adds an additional one mana of any color' (ramp and fixing)."
+
+[[card]]
+name = "Nirkana Revenant"
+oracle_id = "6dff1def-5b94-40c8-a942-dea8743ab47c"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "'Whenever you tap a Swamp for mana, add an additional {B}.' (ramp); '{B}: This creature gets +1/+1' pumps only itself."
+
+[[card]]
+name = "Regal Behemoth"
+oracle_id = "797c2b1c-c373-4735-b397-f561559c7c61"
+roles = ["draw", "ramp", "fixing"]
+primary = "draw"
+source = "new-3b"
+not_roles = []
+note = "'you become the monarch' (C13: draw); 'Whenever you tap a land for mana while you're the monarch, add an additional one mana of any color.' (ramp, conditional, convention 6; and fixing: one mana of any colour, as the role definition reads 'mana of any'). Coordinator 2026-12-22: fixing added after a second blind labeller disagreed with the first; the definition decides. Trample is a printed keyword."
+
+[[card]]
+name = "Spell Stutter"
+oracle_id = "f9bf996e-ae14-40a3-a8d8-f5725ddaa270"
+roles = ["counter"]
+primary = "counter"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'Counter target spell unless its controller pays {2} plus an additional {1} for each Faerie you control.' is a counter; 'an additional {1}' is a tax amount, not extra mana."
+
+[[card]]
+name = "Rune Snag"
+oracle_id = "49bf3805-cc9e-4550-8a01-171282aa49c9"
+roles = ["counter"]
+primary = "counter"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'Counter target spell unless its controller pays {2} plus an additional {2} ...' is a counter; the 'additional' is a tax amount, not mana."
+
+[[card]]
+name = "Concerted Defense"
+oracle_id = "77f02ae6-2411-4378-b5e0-cc1cf5964458"
+roles = ["counter"]
+primary = "counter"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'Counter target noncreature spell unless its controller pays {1} plus an additional {1} for each creature in your party.' is a counter; not a mana doubler."
+
+[[card]]
+name = "Damping Sphere"
+oracle_id = "fd50d76c-7654-47b9-a5b6-d075874e4357"
+roles = ["stax"]
+primary = "stax"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'If a land is tapped for two or more mana, it produces {C} instead' and 'Each spell a player casts costs {1} more ...' restrict mana and spells (stax); it adds no mana."
+
+[[card]]
+name = "Taste of Paradise"
+oracle_id = "c9a20d03-b90a-43df-8ab4-ff0b38c90a08"
+roles = ["lifegain"]
+primary = "lifegain"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'You gain 3 life plus an additional 3 life for each additional {1}{G} you paid.' is life gain with a scaling cost (lifegain); the 'additional' is life, not mana."
+
+[[card]]
+name = "Primitive Justice"
+oracle_id = "cf38ac6e-e370-4ca5-90cd-26a1b812c63a"
+roles = ["removal"]
+primary = "removal"
+source = "new-3b"
+not_roles = ["ramp", "lifegain"]
+note = "'Destroy target artifact. For each additional {1}{R} you paid, destroy another target artifact' is targeted artifact removal (removal, convention 8); the 1 life per extra {1}{G} is a small rider (convention 16); no mana is added."
+
+[[card]]
+name = "Daze"
+oracle_id = "70486bee-6ee7-41ea-b834-8caf4699302b"
+roles = ["counter"]
+primary = "counter"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'Counter target spell unless its controller pays {1}.' (counter); 'return an Island you control to its owner's hand rather than pay' is an alternative cost, not ramp."
+
+[[card]]
+name = "Gaea's Cradle"
+oracle_id = "7c427c3d-ecd8-45ef-bebd-8f10f4a311db"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "'{T}: Add {G} for each creature you control.' is an X mana land beyond a normal land (ramp)."
+
+[[card]]
+name = "Cabal Coffers"
+oracle_id = "7358e164-5704-4e78-9b21-6a9bf2a968ce"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = ["fixing"]
+note = "'{2}, {T}: Add {B} for each Swamp you control.' scales with Swamps for net mana (ramp); it makes only black, so not fixing."
+
+[[card]]
+name = "Cabal Stronghold"
+oracle_id = "066cd584-773c-4623-be53-8f6feda5a26a"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "'{3}, {T}: Add {B} for each basic Swamp you control.' is an X mana ability (ramp)."
+
+[[card]]
+name = "Serra's Sanctum"
+oracle_id = "34187c71-6033-4058-aadc-2bc266f762be"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "'{T}: Add {W} for each enchantment you control.' (ramp)."
+
+[[card]]
+name = "Cloudpost"
+oracle_id = "f705c0eb-9c6c-4315-a860-208ed0c5d93e"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "'{T}: Add {C} for each Locus on the battlefield.' (ramp)."
+
+[[card]]
+name = "Crypt of Agadeem"
+oracle_id = "4fe8af73-c84a-44bd-9739-ee5c8b027874"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "'{2}, {T}: Add {B} for each black creature card in your graveyard.' is an X mana ability (ramp)."
+
+[[card]]
+name = "Urza's Workshop"
+oracle_id = "71099427-e110-488f-ab29-7867241fc7f0"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = []
+note = "'Metalcraft — {T}: Add {C} for each Urza's land you control.' is a conditional X mana ability (ramp, convention 6)."
+
+[[card]]
+name = "Nykthos, Shrine to Nyx"
+oracle_id = "84dc18f0-8225-4b40-a165-b10321e41769"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = ["fixing"]
+note = "'Choose a color. Add an amount of mana of that color equal to your devotion to that color.' is X mana (ramp); a chosen-colour non-fixing source keeps C16, so not fixing (JD kept C16 for Nykthos)."
+
+[[card]]
+name = "Three Tree City"
+oracle_id = "da3b17a2-e1e1-44e9-b9b1-ae54a92037db"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = ["fixing"]
+note = "'{2}, {T}: Choose a color. Add an amount of mana of that color equal to the number of creatures you control of the chosen type.' is X mana (ramp), not fixing (C16, as Nykthos)."
+
+[[card]]
+name = "Starfleet Academy"
+oracle_id = "de8ebef9-fa0e-42df-a1bc-5c4b86d1bdd1"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = ["fixing"]
+note = "'Choose a color. Add an amount of mana of that color equal to the number of creature types among non-Borg creatures you control.' is X mana (ramp), not fixing (C16)."
+
+[[card]]
+name = "Rugged Prairie"
+oracle_id = "8e7641e1-e814-4d5a-9cb3-71ad2f4ceee8"
+roles = ["fixing"]
+primary = "fixing"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'{R/W}, {T}: Add {R}{R}, {R}{W}, or {W}{W}.' costs one mana and returns two, a mana filter (C7: fixing, not ramp)."
+
+[[card]]
+name = "Cascade Bluffs"
+oracle_id = "f1603384-4361-49c9-98aa-7785fc3504c4"
+roles = ["fixing"]
+primary = "fixing"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'{U/R}, {T}: Add {U}{U}, {U}{R}, or {R}{R}.' is a mana filter (C7: fixing, not ramp)."
+
+[[card]]
+name = "Darkwater Catacombs"
+oracle_id = "4869a530-757f-4364-8d8e-4dc8001f433c"
+roles = ["fixing"]
+primary = "fixing"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'{1}, {T}: Add {U}{B}.' pays one mana for two coloured mana, a filter (C7: fixing only)."
+
+[[card]]
+name = "Mystic Gate"
+oracle_id = "e9f5feb2-2c1a-46ce-885a-4f378d7d10af"
+roles = ["fixing"]
+primary = "fixing"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'{W/U}, {T}: Add {W}{W}, {W}{U}, or {U}{U}.' is a mana filter (C7: fixing, not ramp)."
+
+[[card]]
+name = "Fetid Heath"
+oracle_id = "42bf259d-4bb9-49c3-b4ec-223dca62f4d6"
+roles = ["fixing"]
+primary = "fixing"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'{W/B}, {T}: Add {W}{W}, {W}{B}, or {B}{B}.' is a mana filter (C7)."
+
+[[card]]
+name = "Skycloud Expanse"
+oracle_id = "76f335d0-7f71-4b1a-b60d-73de954cbe2c"
+roles = ["fixing"]
+primary = "fixing"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'{1}, {T}: Add {W}{U}.' is a mana filter, one mana in and two out (C7: fixing only)."
+
+[[card]]
+name = "Blazemire Verge"
+oracle_id = "977c2f33-b622-4172-9efb-7f523becd32b"
+roles = ["fixing"]
+primary = "fixing"
+source = "new-3b"
+not_roles = []
+note = "'{T}: Add {B}.' and '{T}: Add {R}. Activate only if you control a Swamp or a Mountain.' make two colours across separate abilities (fixing)."
+
+[[card]]
+name = "Hushwood Verge"
+oracle_id = "cce328b9-6100-417e-9ddf-808bbe3e3bc5"
+roles = ["fixing"]
+primary = "fixing"
+source = "new-3b"
+not_roles = []
+note = "'{T}: Add {G}.' plus '{T}: Add {W}. Activate only if you control a Forest or a Plains.' (two colours: fixing)."
+
+[[card]]
+name = "Floodfarm Verge"
+oracle_id = "f1e9abfb-c3c8-483e-b446-5c2afc9f6394"
+roles = ["fixing"]
+primary = "fixing"
+source = "new-3b"
+not_roles = []
+note = "'{T}: Add {W}.' plus '{T}: Add {U}. Activate only if you control a Plains or an Island.' (fixing)."
+
+[[card]]
+name = "Gloomlake Verge"
+oracle_id = "d71bda4c-3dee-4398-8fd0-f77d8743b887"
+roles = ["fixing"]
+primary = "fixing"
+source = "new-3b"
+not_roles = []
+note = "'{T}: Add {U}.' plus '{T}: Add {B}. Activate only if you control an Island or a Swamp.' (fixing)."
+
+[[card]]
+name = "Willowrush Verge"
+oracle_id = "c52eaa87-9251-4a47-83fd-04e582ade612"
+roles = ["fixing"]
+primary = "fixing"
+source = "new-3b"
+not_roles = []
+note = "'{T}: Add {U}.' plus '{T}: Add {G}. Activate only if you control a Forest or an Island.' (fixing)."
+
+[[card]]
+name = "Razorverge Thicket"
+oracle_id = "94f6c407-e665-4032-be13-a01e40c1f306"
+roles = ["fixing"]
+primary = "fixing"
+source = "new-3b"
+not_roles = []
+note = "'{T}: Add {G} or {W}.' makes two colours (fixing)."
+
+[[card]]
+name = "Barkchannel Pathway // Tidechannel Pathway"
+oracle_id = "59d22de5-e310-44d7-89cf-ef3529e40cef"
+roles = ["fixing"]
+primary = "fixing"
+source = "new-3b"
+not_roles = []
+note = "The two faces are '{T}: Add {G}.' and '{T}: Add {U}.'; the card as a whole makes two colours (fixing, judged as a whole card)."
+
+[[card]]
+name = "Brightclimb Pathway // Grimclimb Pathway"
+oracle_id = "1c633e02-95ef-445e-b4e0-fbfbc5ed9cc9"
+roles = ["fixing"]
+primary = "fixing"
+source = "new-3b"
+not_roles = []
+note = "Faces '{T}: Add {W}.' and '{T}: Add {B}.': a two-colour land as a whole card (fixing)."
+
+[[card]]
+name = "Clearwater Pathway // Murkwater Pathway"
+oracle_id = "144119bc-7fd1-45c5-9e29-f742e7c255ac"
+roles = ["fixing"]
+primary = "fixing"
+source = "new-3b"
+not_roles = []
+note = "Faces '{T}: Add {U}.' and '{T}: Add {B}.': fixing as a whole card."
+
+[[card]]
+name = "Needleverge Pathway // Pillarverge Pathway"
+oracle_id = "a9b8d020-4d72-4934-8942-df29ef19fc1d"
+roles = ["fixing"]
+primary = "fixing"
+source = "new-3b"
+not_roles = []
+note = "Faces '{T}: Add {R}.' and '{T}: Add {W}.': fixing as a whole card."
+
+[[card]]
+name = "Blightstep Pathway // Searstep Pathway"
+oracle_id = "e580a229-e800-4746-9d37-c32fcef8de28"
+roles = ["fixing"]
+primary = "fixing"
+source = "new-3b"
+not_roles = []
+note = "Faces '{T}: Add {B}.' and '{T}: Add {R}.': fixing as a whole card."
+
+[[card]]
+name = "Crossroads Village"
+oracle_id = "b26cfeb0-7bbe-4d93-8eed-e832f175a80c"
+roles = ["fixing"]
+primary = "fixing"
+source = "new-3b"
+not_roles = []
+note = "JD's ruling: a land that adds one mana of a chosen colour is fixing ('As it enters, choose a color. {T}: Add one mana of the chosen color.'; this reverses C16 for lands only)."
+
+[[card]]
+name = "Shimmerdrift Vale"
+oracle_id = "2ac34f3e-822d-4fde-99ca-a31c4d9503fd"
+roles = ["fixing"]
+primary = "fixing"
+source = "new-3b"
+not_roles = []
+note = "JD's ruling: chosen-colour land is fixing ('{T}: Add one mana of the chosen color.')."
+
+[[card]]
+name = "Uncharted Haven"
+oracle_id = "d23c3613-bc5e-4fc5-939c-62a090c53a79"
+roles = ["fixing"]
+primary = "fixing"
+source = "new-3b"
+not_roles = []
+note = "JD's ruling: chosen-colour land is fixing ('{T}: Add one mana of the chosen color.')."
+
+[[card]]
+name = "Temple of the Dragon Queen"
+oracle_id = "169a26d2-7bc9-4403-9c92-98d4bd5ca4f3"
+roles = ["fixing"]
+primary = "fixing"
+source = "new-3b"
+not_roles = []
+note = "JD's ruling: chosen-colour land is fixing ('{T}: Add one mana of the chosen color.'); the Dragon reveal only decides whether it enters tapped."
+
+[[card]]
+name = "Mirage Mesa"
+oracle_id = "e103f422-85c0-43f8-8a2f-8b7863e503fa"
+roles = ["fixing"]
+primary = "fixing"
+source = "new-3b"
+not_roles = []
+note = "JD's ruling: chosen-colour land is fixing ('As it enters, choose a color ... Add one mana of the chosen color.')."
+
+[[card]]
+name = "Valgavoth's Lair"
+oracle_id = "660d44a2-391a-416c-b46c-ddcc3739f527"
+roles = ["fixing"]
+primary = "fixing"
+source = "new-3b"
+not_roles = []
+note = "JD's ruling: chosen-colour land is fixing; 'Hexproof' on itself is a printed keyword (convention 1)."
+
+[[card]]
+name = "Room of Refuge"
+oracle_id = "27d5b2eb-94fe-45fb-806c-354044de7ba5"
+roles = ["fixing", "counters"]
+primary = "fixing"
+source = "new-3b"
+not_roles = []
+note = "JD's ruling: chosen-colour land is fixing; '{5}, {T}, Sacrifice this land: Put two +1/+1 counters on target creature' is a counter placement on another permanent (counters, convention 4); the self-sacrifice gives no sac-outlet (convention 2)."
+
+[[card]]
+name = "Big Apple, 3 a.m."
+oracle_id = "dd01ef1f-f6be-498f-82e0-dc04833e685f"
+roles = ["fixing", "tokens"]
+primary = "fixing"
+source = "new-3b"
+not_roles = []
+note = "JD's ruling: chosen-colour land is fixing; '{5}, {T}: Create a 1/1 black Rat creature token for each opponent you have.' is a repeatable token maker (tokens)."
+
+[[card]]
+name = "Edgewall Inn"
+oracle_id = "4dfd33e8-7e30-493b-8564-f7df5f0257aa"
+roles = ["fixing", "recursion"]
+primary = "fixing"
+source = "new-3b"
+not_roles = []
+note = "JD's ruling: chosen-colour land is fixing; '{3}, {T}, Sacrifice this land: Return target card that has an Adventure from your graveyard to your hand.' is a real function (convention 13: recursion); the self-sacrifice is not sac-outlet (convention 2)."
+
+[[card]]
+name = "Night Market"
+oracle_id = "4cdb9f80-d08f-4986-99c8-573166d66082"
+roles = ["fixing"]
+primary = "fixing"
+source = "new-3b"
+not_roles = []
+note = "JD's ruling: chosen-colour land is fixing; 'Cycling {3}' replaces itself like a cantrip (convention 3), no draw."
+
+[[card]]
+name = "Tarnation Vista"
+oracle_id = "b0be3f25-edb1-4299-959c-9aad909730ca"
+roles = ["fixing"]
+primary = "fixing"
+source = "new-3b"
+not_roles = []
+note = "JD's ruling: chosen-colour land is fixing; '{1}, {T}: For each color among monocolored permanents you control, add one mana of that color.' is a further colour filter (fixing)."
+
+[[card]]
+name = "Rhystic Cave"
+oracle_id = "609fbc2c-514a-4feb-aaad-b9e6dcfd335c"
+roles = ["fixing"]
+primary = "fixing"
+source = "new-3b"
+not_roles = []
+note = "'{T}: Choose a color. Add one mana of that color unless any player pays {1}.' picks any colour at each activation (fixing, any colour)."
+
+[[card]]
+name = "Thriving Bluff"
+oracle_id = "91fceb34-0f2d-4392-be27-00dcd765637f"
+roles = ["fixing"]
+primary = "fixing"
+source = "new-3b"
+not_roles = []
+note = "'{T}: Add {R} or one mana of the chosen color.' makes two colours (fixing), independent of the chosen-colour ruling."
+
+[[card]]
+name = "Simic Growth Chamber"
+oracle_id = "046f5783-cc7b-416a-8cf6-2bcef9c2cc1a"
+roles = ["fixing", "ramp"]
+primary = "fixing"
+source = "new-3b"
+not_roles = []
+note = "JD's ruling: a bounce land that makes two colours is fixing ('{T}: Add {G}{U}.'). Whether it ALSO keeps ramp was not ruled: it taps for two mana (beyond a land drop), so ramp is listed second per the written definitions (Open question)."
+
+[[card]]
+name = "Azorius Chancery"
+oracle_id = "189fc8f4-17ac-4f1d-82c8-8401445bdaf4"
+roles = ["fixing", "ramp"]
+primary = "fixing"
+source = "new-3b"
+not_roles = []
+note = "JD's ruling: two-colour bounce land is fixing ('{T}: Add {W}{U}.'); ramp for the two mana per tap is not ruled and is listed second (Open question)."
+
+[[card]]
+name = "Rakdos Carnarium"
+oracle_id = "0a023964-2905-4928-9c3e-dc63e6ebd218"
+roles = ["fixing", "ramp"]
+primary = "fixing"
+source = "new-3b"
+not_roles = []
+note = "JD's ruling: two-colour bounce land is fixing ('{T}: Add {B}{R}.'); ramp for the two mana per tap is not ruled and is listed second (Open question)."
+
+[[card]]
+name = "Gruul Turf"
+oracle_id = "657243dd-e479-4f4b-99d2-09b55d833a35"
+roles = ["fixing", "ramp"]
+primary = "fixing"
+source = "new-3b"
+not_roles = []
+note = "JD's ruling: two-colour bounce land is fixing ('{T}: Add {R}{G}.'); ramp for the two mana per tap is not ruled and is listed second (Open question)."
+
+[[card]]
+name = "Guildless Commons"
+oracle_id = "ee723c7c-ec9f-4ffb-8f36-cd7637eb1fae"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = ["fixing"]
+note = "JD's ruling: a colourless bounce land keeps ramp ('{T}: Add {C}{C}.'); it makes no colour, so not fixing."
+
+[[card]]
+name = "Arid Archway"
+oracle_id = "3be3d7e6-7860-438a-b8c8-ef154c18c163"
+roles = ["ramp"]
+primary = "ramp"
+source = "new-3b"
+not_roles = ["fixing"]
+note = "'{T}: Add {C}{C}.' colourless bounce land keeps ramp (JD's ruling); 'surveil 1' is scry 1 (convention 15), no selection; no colours, so not fixing."
+
+[[card]]
+name = "Revitalizing Repast // Old-Growth Grove"
+oracle_id = "8dd6d060-d023-48a6-85cb-7a5521b6257b"
+roles = ["counters", "protection"]
+primary = "counters"
+source = "new-3b"
+not_roles = ["fixing", "ramp"]
+note = "The front is an instant: 'Put a +1/+1 counter on target creature. It gains indestructible until end of turn.' (counters, and protection by the indestructible grant); the land face 'Add {B} or {G}' adds nothing to an MDFC (the MDFC land-face rule), so no fixing."
+
+[[card]]
+name = "Stump Stomp // Burnwillow Clearing"
+oracle_id = "eb7b1284-0b2c-4b6a-a389-b2b932838083"
+roles = ["removal"]
+primary = "removal"
+source = "new-3b"
+not_roles = ["fixing", "ramp"]
+note = "Front: 'Target creature you control deals damage equal to its power to target creature or planeswalker you don't control.' (removal); the land face's 'Add {R} or {G}' adds nothing (MDFC rule), so no fixing."
+
+[[card]]
+name = "Treasure Vault"
+oracle_id = "3c43efd6-b1a8-452c-ae20-9a936c3340ab"
+roles = ["tokens", "ramp"]
+primary = "tokens"
+source = "new-3b"
+not_roles = ["fixing"]
+note = "'{X}{X}, {T}, Sacrifice this land: Create X Treasure tokens.' makes multiple Treasure (C6: tokens and ramp); a Treasure maker is never fixing (C18); the self-sacrifice gives no sac-outlet."
+
+[[card]]
+name = "Ancient Copper Dragon"
+oracle_id = "48daee9d-ddaf-410f-8c3a-12fa1064ab56"
+roles = ["tokens", "ramp"]
+primary = "tokens"
+source = "new-3b"
+not_roles = ["fixing"]
+note = "'roll a d20. You create a number of Treasure tokens equal to the result.' is a multi-Treasure maker (C6: tokens and ramp); never fixing (C18)."
+
+[[card]]
+name = "Fabled Passage"
+oracle_id = "0c85b8f7-0bd0-4680-9ec5-d4b110460a54"
+roles = ["fixing"]
+primary = "fixing"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'Search your library for a basic land card, put it onto the battlefield tapped' reaches any basic (fixing, convention 5) but replaces itself (not ramp, as Evolving Wilds); 'untap that land' is an untapper, not ramp (JD's ruling)."
+
+[[card]]
+name = "Doubling Season"
+oracle_id = "01546b7d-a233-4176-8843-d732074dc5b6"
+roles = ["tokens", "counters"]
+primary = "tokens"
+source = "new-3b"
+not_roles = []
+note = "'it creates twice that many of those tokens' is a token doubler (tokens, JD's ruling); 'it puts twice that many of those counters' is also counters (JD's ruling)."
+
+[[card]]
+name = "Parallel Lives"
+oracle_id = "84dc94b2-95fb-4d53-aaa2-191cb645639f"
+roles = ["tokens"]
+primary = "tokens"
+source = "new-3b"
+not_roles = []
+note = "'it creates twice that many of those tokens instead.' (token doubler: tokens)."
+
+[[card]]
+name = "Anointed Procession"
+oracle_id = "7246d45b-2185-4cdd-981b-5419b7d52bce"
+roles = ["tokens"]
+primary = "tokens"
+source = "new-3b"
+not_roles = []
+note = "'it creates twice that many of those tokens instead.' (token doubler: tokens)."
+
+[[card]]
+name = "Mondrak, Glory Dominus"
+oracle_id = "fe83087d-c6c1-40be-9295-baaa1c6b2db1"
+roles = ["tokens", "sac-outlet"]
+primary = "tokens"
+source = "new-3b"
+not_roles = []
+note = "'twice that many of those tokens are created instead' (tokens); '{1}{W/P}{W/P}, Sacrifice two other artifacts and/or creatures: Put an indestructible counter on Mondrak' is a repeatable sacrifice cost (sac-outlet). The indestructible counter on itself is left unlabelled (Open questions)."
+
+[[card]]
+name = "Adrix and Nev, Twincasters"
+oracle_id = "12a6cad9-eb42-43bd-9e68-aaf862cd83db"
+roles = ["tokens"]
+primary = "tokens"
+source = "new-3b"
+not_roles = []
+note = "'twice that many of those tokens are created instead' (token doubler: tokens); 'Ward {2}' is a printed keyword on itself (convention 1)."
+
+[[card]]
+name = "Ojer Taq, Deepest Foundation // Temple of Civilization"
+oracle_id = "486bb9a5-73f1-4cec-b097-fb07ac80b72e"
+roles = ["tokens"]
+primary = "tokens"
+source = "new-3b"
+not_roles = []
+note = "'three times that many of those tokens are created instead' (token multiplier: tokens); the death return and the land face's single W add nothing."
+
+[[card]]
+name = "Exalted Sunborn"
+oracle_id = "43febbcd-ecbe-4edb-ad90-7fc6dc381d05"
+roles = ["tokens", "lifegain"]
+primary = "tokens"
+source = "new-3b"
+not_roles = []
+note = "'twice that many of those tokens are created instead' (tokens); printed lifelink on a permanent is lifegain, listed last (convention 1); flying is printed."
+
+[[card]]
+name = "Chatterfang, Squirrel General"
+oracle_id = "f15b3b76-d38a-48db-bb44-3296183c8641"
+roles = ["tokens", "sac-outlet"]
+primary = "tokens"
+source = "new-3b"
+not_roles = []
+note = "'those tokens plus that many 1/1 green Squirrel creature tokens are created instead' (tokens, the 'plus that many' form); '{B}, Sacrifice X Squirrels: ...' is a repeatable sacrifice cost (sac-outlet); forestwalk is printed (convention 1). The '+X/-X' is listed under Open questions."
+
+[[card]]
+name = "Queen Allenal of Ruadach"
+oracle_id = "5f04d4b0-2c75-4f2d-97d5-96220b624b17"
+roles = ["tokens"]
+primary = "tokens"
+source = "new-3b"
+not_roles = []
+note = "'those tokens plus a 1/1 white Soldier creature token are created instead' (creature tokens replaced with extra tokens: tokens); the P/T is a characteristic, not an anthem."
+
+[[card]]
+name = "Divine Visitation"
+oracle_id = "5917216f-5b42-41fa-8976-401bdbeb782e"
+roles = ["tokens"]
+primary = "tokens"
+source = "new-3b"
+not_roles = []
+note = "JD's ruling: token replacers are tokens ('that many 4/4 white Angel creature tokens with flying and vigilance are created instead')."
+
+[[card]]
+name = "Jinnie Fay, Jetmir's Second"
+oracle_id = "61fbaaf2-4286-4e9a-b9cb-aa31262b596a"
+roles = ["tokens"]
+primary = "tokens"
+source = "new-3b"
+not_roles = []
+note = "JD's ruling: token replacers are tokens ('you may instead create that many 2/2 green Cat creature tokens with haste or that many 3/1 green Dog creature tokens with vigilance')."
+
+[[card]]
+name = "Draconic Visitor"
+oracle_id = "6745e850-68f6-480b-a1e0-e06180dde169"
+roles = ["tokens"]
+primary = "tokens"
+source = "new-3b"
+not_roles = []
+note = "JD's ruling: token replacers are tokens ('that many 5/5 red Dragon creature tokens with flying are created instead'); flying is printed (convention 1)."
+
+[[card]]
+name = "Primal Vigor"
+oracle_id = "c665544f-557b-4631-a1dc-39571470ca2e"
+roles = ["tokens", "counters"]
+primary = "tokens"
+source = "new-3b"
+not_roles = []
+note = "JD's ruling: Primal Vigor (symmetric) is tokens ('If one or more tokens would be created, twice that many of those tokens are created instead.'). Coordinator 2026-12-21 (JD delegated the call overnight): its '+1/+1 counters ... twice that many' half is counters, the same as JD's Doubling Season ruling."
+
+[[card]]
+name = "Holo-Engineer"
+oracle_id = "0d830d0c-3339-49cc-8527-4f4edf787925"
+roles = ["tokens"]
+primary = "tokens"
+source = "new-3b"
+not_roles = []
+note = "'create a 3/3 colorless Illusion artifact creature token' on enter (tokens); 'that many 3/3 ... tokens are created instead' replaces tokens."
+
+[[card]]
+name = "Stridehangar Automaton"
+oracle_id = "9070c98b-fd01-4eeb-a4ec-fc464946c7c0"
+roles = ["tokens", "anthem"]
+primary = "tokens"
+source = "new-3b"
+not_roles = []
+note = "'those tokens plus an additional 1/1 colorless Thopter artifact creature token with flying are created instead' adds creature tokens (tokens); 'Thopters you control get +1/+1' is a narrow team pump (anthem, as Diamond Faerie)."
+
+[[card]]
+name = "Fisher's Talent"
+oracle_id = "44ba2aa5-2bf5-4267-ae82-f0daf8f5e3e8"
+roles = ["tokens", "draw"]
+primary = "tokens"
+source = "new-3b"
+not_roles = []
+note = "'Create a 1/1 blue Fish creature token' each upkeep (tokens) and 'Then draw a card.' each upkeep (a repeatable draw); the level-2 and level-3 replacements turn those tokens into larger tokens."
+
+[[card]]
+name = "Peregrin Took"
+oracle_id = "188da0ad-8524-4fb2-915e-1876dc9df89f"
+roles = []
+primary = ""
+source = "new-3b"
+not_roles = ["tokens", "draw"]
+note = "'those tokens plus an additional Food token are created instead' adds only Food (C2: Food is not a token role); 'Sacrifice three Foods: Draw a card.' trades three Foods for one card (as Sephiroth's sacrifice-to-draw, neither draw nor sac-outlet)."
+
+[[card]]
+name = "Tippy-Toe, Terrific Partner"
+oracle_id = "6a1bce89-0c11-4d8d-aacb-c0a5a5effffc"
+roles = ["draw"]
+primary = "draw"
+source = "new-3b"
+not_roles = ["tokens"]
+note = "'those tokens plus an additional Food token' is Food only (C2, not tokens); 'At the beginning of your end step, if you gained life this turn, draw a card.' is a repeatable draw."
+
+[[card]]
+name = "Donatello, the Brains"
+oracle_id = "1ba2f763-5895-4663-b38f-95591ebb2ef4"
+roles = []
+primary = ""
+source = "new-3b"
+not_roles = ["tokens"]
+note = "'those tokens plus a Mutagen token are created instead' adds only a Mutagen (C2: non-Treasure, non-Clue artifact token); 'Partner—Character select' is a keyword."
+
+[[card]]
+name = "Case of the Pilfered Proof"
+oracle_id = "68d3084b-0f4b-44a6-8954-6ebaf1db9269"
+roles = ["counters"]
+primary = "counters"
+source = "new-3b"
+not_roles = ["tokens"]
+note = "'Whenever a Detective you control enters ... put a +1/+1 counter on it.' is a repeatable counter placement (counters); solved: 'those tokens plus a Clue token' adds only a Clue, not a token doubler."
+
+[[card]]
+name = "Flitwing, Lyev Detective"
+oracle_id = "e8a9dddd-4527-46cd-8b7e-4f83c5b51e48"
+roles = []
+primary = ""
+source = "new-3b"
+not_roles = ["tokens"]
+note = "'you may create that many Clue tokens instead' turns the tokens you would create into Clues; it does not create or double tokens, and flying is printed (convention 1)."
+
+[[card]]
+name = "Seedborn Muse"
+oracle_id = "463865bc-087e-477b-9e86-84e77f1ad931"
+roles = []
+primary = ""
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'Untap all permanents you control during each other player's untap step.' is an untapper (not ramp; a later tap/untap role); it makes no mana and no other role."
+
+[[card]]
+name = "Voltaic Key"
+oracle_id = "09aeea91-b1dc-443f-a509-4758f052c0a7"
+roles = []
+primary = ""
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'{1}, {T}: Untap target artifact.' is an untapper, not ramp (JD's ruling)."
+
+[[card]]
+name = "Unwinding Clock"
+oracle_id = "153fac93-5d2b-4348-a468-a5eef6a12da3"
+roles = []
+primary = ""
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'Untap all artifacts you control during each other player's untap step.' is an untapper, not ramp (JD's ruling)."
+
+[[card]]
+name = "Twiddle"
+oracle_id = "773ad2ef-5acc-49ea-8d85-056330e87039"
+roles = []
+primary = ""
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'You may tap or untap target artifact, creature, or land.' is a bare tap/untap (convention 11) and not ramp (JD's ruling)."
+
+[[card]]
+name = "Derevi, Empyrial Tactician"
+oracle_id = "afa49a09-146f-4439-850e-dd1938c93cef"
+roles = []
+primary = ""
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'you may tap or untap target permanent' is a bare tap/untap (convention 11), not ramp; flying is printed; the command-zone cast is not a role."
+
+[[card]]
+name = "Winter Orb"
+oracle_id = "1dcbd583-3388-4b34-a7cd-131648aa6abd"
+roles = ["stax"]
+primary = "stax"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'players can't untap more than one land during their untap steps.' is a symmetric restriction (stax), the opposite of ramp."
+
+[[card]]
+name = "Static Orb"
+oracle_id = "0004ebd0-dfd6-4276-b4a6-de0003e94237"
+roles = ["stax"]
+primary = "stax"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'players can't untap more than two permanents during their untap steps.' (stax), not ramp."
+
+[[card]]
+name = "Winter Moon"
+oracle_id = "b922f057-1c91-43eb-b74a-8a933b1be2d2"
+roles = ["stax"]
+primary = "stax"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'Players can't untap more than one nonbasic land during their untap steps.' (stax), not ramp."
+
+[[card]]
+name = "Intruder Alarm"
+oracle_id = "1e943e04-e213-4781-b1a7-935aad8790e1"
+roles = ["stax"]
+primary = "stax"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'Creatures don't untap during their controllers' untap steps.' is a symmetric restriction (stax); 'untap all creatures' on entry is an untapper and gives no ramp."
+
+[[card]]
+name = "Dramatic Reversal"
+oracle_id = "da46904c-8fb8-44c2-b2ab-775a1cc12ec3"
+roles = []
+primary = ""
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'Untap all nonland permanents you control.' is an untapper (JD's ruling: not ramp) and has no other role."
+
+[[card]]
+name = "Kiora's Follower"
+oracle_id = "22c044ad-77d7-4c93-953d-e2daa9686ff7"
+roles = []
+primary = ""
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'{T}: Untap another target permanent.' is an untapper (not ramp, JD's ruling); it adds no mana."
+
+[[card]]
+name = "Deserted Temple"
+oracle_id = "9f12bf9a-6e1a-4377-b4af-e8cabd3ee58a"
+roles = []
+primary = ""
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'{T}: Add {C}.' is a single mana (nothing beyond a land drop); '{1}, {T}: Untap target land.' is an untapper (not ramp, JD's ruling)."
+
+[[card]]
+name = "Merrow Reejerey"
+oracle_id = "6b7e6ae4-2ee1-44bf-ac93-79fc87494515"
+roles = ["anthem"]
+primary = "anthem"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'Other Merfolk creatures you control get +1/+1.' is a narrow team pump (anthem, as Diamond Faerie); 'you may tap or untap target permanent' is a bare tap/untap (convention 11), not ramp."
+
+[[card]]
+name = "Manifold Key"
+oracle_id = "370c37f7-2484-40e8-8fd9-c10cf6f5d5f2"
+roles = ["evasion"]
+primary = "evasion"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'{3}, {T}: Target creature can't be blocked this turn.' repeatably grants evasion to another creature (evasion); '{1}, {T}: Untap another target artifact.' is an untapper, not ramp (JD's ruling)."
+
+[[card]]
+name = "Retrofitter Foundry"
+oracle_id = "aaadfe41-b2be-4183-b45e-a70e53a59d2e"
+roles = ["tokens", "sac-outlet"]
+primary = "tokens"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'{2}, {T}: Create a 1/1 colorless Servo artifact creature token.' (tokens) and '{1}, {T}, Sacrifice a Servo: ...' (sac-outlet); '{3}: Untap this artifact.' untaps itself, not ramp."
+
+[[card]]
+name = "Grinding Station"
+oracle_id = "0fcd476f-4db8-4293-9388-1678a0043c9e"
+roles = ["sac-outlet"]
+primary = "sac-outlet"
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'{T}, Sacrifice an artifact: Target player mills three cards.' is a repeatable sacrifice cost (sac-outlet), the mill aims at a player (none of the 26 roles); 'you may untap this artifact' is self-untap, not ramp."
+
+[[card]]
+name = "Zealous Conscripts"
+oracle_id = "1dae6f39-2cbd-485c-b190-017a26401fd4"
+roles = []
+primary = ""
+source = "new-3b"
+not_roles = ["ramp", "removal"]
+note = "'gain control of target permanent until end of turn. Untap that permanent.' is a temporary steal (convention 9, no removal) and its untap is not ramp."
+
+[[card]]
+name = "Vitalize"
+oracle_id = "cd3226c6-bd47-4246-8ab3-01316c5d1809"
+roles = []
+primary = ""
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'Untap all creatures you control.' is an untapper of creatures (not ramp); no other role."
+
+[[card]]
+name = "Thousand-Year Elixir"
+oracle_id = "4dc5726e-2f7e-4c2b-9616-c3301d212f78"
+roles = []
+primary = ""
+source = "new-3b"
+not_roles = ["ramp"]
+note = "'{1}, {T}: Untap target creature.' is an untapper (not ramp); the haste-for-abilities clause grants no role."

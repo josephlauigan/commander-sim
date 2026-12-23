@@ -482,6 +482,29 @@ pub struct Rule {
     pub negative: &'static str,
     pub id: &'static str,
 }
+const EXTRA_LAND: &str = concat!(
+    r"\bplay (?:up to )?(?:an?|x|[a-z]+) additional lands?\b|",
+    r"\bput (?:an?|up to [a-z]+|any number of|x) (?:basic )?land cards? [^.]*?from (?:your|their) hand[^.]*? onto the battlefield"
+);
+const MANA_DOUBLE: &str = r"\badds? (?:an|one) additional|\badds? one mana of any type that [a-z]+ produced|produces (?:twice|three times) as much";
+const X_LAND: &str = concat!(
+    r"\badd (?:\{[wubrgc]\})+ for each (?!storage counters? removed)|\badd an amount of mana\b|",
+    r"\badd x mana of any one colou?r"
+);
+const CHOSEN_COLOUR_LAND: &str =
+    r"(?:^|: )(?:add one mana of the chosen colou?r|choose a colou?r(?: of a permanent you control)?\. add one mana of that colou?r)";
+// A replacement effect on the tokens you would create (Doubling Season, Divine Visitation, Chatterfang). One that only adds a
+// Food, Clue, Mutagen, Treasure or similar extra token (Peregrin Took, Flitwing) is not a token doubler.
+const TOKEN_DOUBLE: &str = concat!(
+    r"\btokens? would be created(?![^.]*\b(?:food|clue|mutagen|treasure|blood|map|junk|powerstone)\b)|",
+    r"\b(?:you|an effect) would create (?:one or more |an? )?(?:(?!(?:food|clue|mutagen|treasure|blood|map|junk|powerstone)\b)[a-z]+ )?tokens?",
+    r"(?![^.]*\b(?:food|clue|mutagen|treasure|blood|map|junk|powerstone)\b)"
+);
+// The counter half of Doubling Season and Primal Vigor (+1/+1 or unnamed counters, not a named kind such as charge counters).
+const COUNTER_DOUBLE: &str = concat!(
+    r"\bcounters? would be put on [^.]*?(?:twice|three times) that many|",
+    r"\bwould put one or more (?:\+1/\+1 )?counters? on [^.]*?(?:twice|three times) that many"
+);
 const NAME_TUTOR: &str = r"reveal cards from the top of your library until you reveal a card with (?:that|the chosen) name";
 // The owner of a permanent puts it into its library: a tuck.
 const TUCK: &str = concat!(
@@ -516,11 +539,35 @@ pub const RULES: &[Rule] = &[
         negative: r"",
         id: "land-ramp",
     },
+    // An extra land drop, or a land put onto the battlefield from hand, is ramp (symmetric ones too).
+    Rule { role: "ramp", pattern: EXTRA_LAND, negative: r"", id: "extra-land" },
+    // A mana doubler adds more of the mana a permanent was tapped for (symmetric ones too).
+    Rule { role: "ramp", pattern: MANA_DOUBLE, negative: r"", id: "mana-double" },
+    // A land that taps for an amount of mana that grows with the board (Gaea's Cradle, Cabal Coffers, Nykthos) is ramp.
+    Rule { role: "ramp", pattern: X_LAND, negative: r"", id: "x-land" },
+    // The Aura that gives its land two mana of any colour is fixing too (the other doublers repeat the mana tapped).
+    Rule {
+        role: "fixing",
+        pattern: r"\badds? an additional[^.]*\bany combination of colou?rs",
+        negative: r"",
+        id: "mana-double-fixing",
+    },
     Rule {
         role: "fixing",
         pattern: r"\badd\b|search your library|basic landcycling|mana of any|enchanted land is",
         negative: r"",
         id: "fixing",
+    },
+    // Land fixing the line rules cannot see on one line (the front face is a Land, see `land_front_colours`): separate
+    // one-colour taps across the faces (Verges, Pathways), a chosen colour (JD 2026-12-19: a chosen-colour LAND fixes,
+    // other chosen-colour permanents stay ramp), and the two-colour bounce land (fixing, which the plain rule gives, and ramp).
+    Rule { role: "fixing", pattern: r"(?:^|: )add \{[wubrg]\}\.", negative: r"", id: "dual-land" },
+    Rule { role: "fixing", pattern: CHOSEN_COLOUR_LAND, negative: r"", id: "chosen-colour-land" },
+    Rule {
+        role: "ramp",
+        pattern: r"(?:^|: )add \{([wubrg])\}\{(?!\1\})[wubrg]\}\.$",
+        negative: r"",
+        id: "bounce-land",
     },
     Rule { role: "tutor", pattern: r"search your library|\btransmute\b", negative: r"", id: "library-search" },
     // Naming a card and revealing your library down to it finds that card (Demonic Consultation, Spoils of the Vault).
@@ -712,6 +759,7 @@ pub const RULES: &[Rule] = &[
         negative: r"",
         id: "create-token",
     },
+    Rule { role: "tokens", pattern: TOKEN_DOUBLE, negative: r"", id: "token-double" },
     Rule {
         role: "anthem",
         pattern: concat!(
@@ -755,6 +803,7 @@ pub const RULES: &[Rule] = &[
         negative: r"",
         id: "counters",
     },
+    Rule { role: "counters", pattern: COUNTER_DOUBLE, negative: r"", id: "counter-double" },
     Rule {
         role: "extra-phase",
         pattern: r"(?:extra|additional) (?:turn|combat|beginning phase)",
@@ -1160,6 +1209,16 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
             Some("inspection without filtering")
         }
         "fixing" if grammar!(r"^\{t\}: add \{[wubrgc]\}\.$", full) => Some("one-colour tap mana"),
+        "ramp"
+            if accepted.contains("ramp")
+                && typ.contains("Land")
+                && grammar!(r"^\{t\}: add \{[wubrg]\}\{[wubrg]\}\.$", full) =>
+        {
+            Some("a two-colour bounce land is ramp by the bounce-land rule")
+        }
+        "fixing" if mana_doubler(full) && !grammar!(r"additional one mana of any colou?r", full) => {
+            Some("a mana doubler repeats the mana tapped, it does not fix")
+        }
         "fixing" if creates(full, "treasure") && !full.contains("add") => Some("Treasure maker is never fixing (C18)"),
         "fixing" if grammar!(r"^add [^.]*mana of the chosen colou?r\.?$", effect) => {
             Some("one chosen colour is ramp, not fixing (C16)")
@@ -1208,6 +1267,9 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
         "lifegain" if full.contains("lifelink") && spell || self_cost => Some("one-turn/self-sacrifice life"),
         "lifegain" if full.contains("until end of turn") && activation_cost(full).is_none() => Some("one-turn life"),
         "lifegain" if has(full, &["its controller gains", "that player gains"]) => Some("opponent compensation"),
+        "tokens" if accepted.contains("tokens") && grammar!(r"\btokens? would be created|\bwould create ", full) => {
+            Some("a token replacement effect, which the token-double rule reads")
+        }
         "tokens" if has(full, &["its controller creates", "that player creates", "they create", "owner creates"]) => {
             Some("opponent compensation")
         }
@@ -1289,6 +1351,42 @@ fn sweeps_battlefield(s: &str) -> bool {
         }
         !has(clause, &["library", "graveyard", "hand", "card", "you control"])
     })
+}
+
+/// A line that doubles (or repeats) the mana a permanent is tapped for: "its controller adds an additional {G}",
+/// "adds one mana of any type that land produced", "produces twice as much". It is ramp, not fixing.
+fn mana_doubler(s: &str) -> bool {
+    grammar!(
+        concat!(
+            r"for (?:mana\b|\{[wubrgc]\})[^.]*?\badds? (?:(?:an|one) additional|one mana of any type that)|",
+            r"produces (?:twice|three times) as much|causes you to add one or more mana"
+        ),
+        s,
+    )
+}
+
+/// A mana doubler's `produced_mana` lists whatever it repeats; that is no sign of a missed fixing role.
+fn has_mana_doubler(card: &Card) -> bool {
+    card.lines().iter().any(|(_, line)| mana_doubler(&normalize(card, line).to_lowercase()))
+}
+
+/// The colours of a land's separate plain `{T}: Add {X}.` abilities over all its faces (a Pathway's back face is not
+/// read line by line); 0 when the front face is not a Land.
+fn land_front_colours(card: &Card) -> usize {
+    let front =
+        card.raw.card_faces.as_ref().and_then(|f| f.first()).map_or(card.raw.type_line.as_str(), |f| &f.type_line);
+    if !front.contains("Land") {
+        return 0;
+    }
+    let mut colours = BTreeSet::new();
+    for (_, line) in card.lines() {
+        let t = normalize(card, line).to_lowercase();
+        let mut rest = t.strip_prefix("{t}: add {").unwrap_or("").chars();
+        if let Some(c) = rest.next().filter(|c| "wubrg".contains(*c)).filter(|_| rest.as_str().starts_with("}.")) {
+            colours.insert(c);
+        }
+    }
+    colours.len()
 }
 
 /// C17: exiling any number of cards from your hand to get that many back (Scroll Rack's shape) filters the hand.
@@ -1645,6 +1743,7 @@ impl Classifier {
                 })
                 && !treasure_mana_only(card)
                 && !chosen_colour_only(card)
+                && !has_mana_doubler(card)
         {
             route.insert(RouteReason::NoRole);
         }
@@ -1696,6 +1795,9 @@ fn prominence(role: &str, s: &str, line: usize, typ: &str) -> usize {
         "lifegain" => usize::MAX,
         // In a paired unblockable/shroud grant, evasion is the leading effect in the Oracle sentence.
         "evasion" if s.contains("can't be blocked and has") => 107 + line * 30,
+        // On an instant or sorcery a land from hand or an extra land drop rides on the spell's main effect (Broken Bond,
+        // Urban Evolution): it ranks after every other role on its line.
+        "ramp" if has(typ, &["Instant", "Sorcery"]) && grammar!(EXTRA_LAND, s) => 100 + line * 30 + 27,
         _ => 100 + line * 30 + IDS.iter().position(|r| *r == role).unwrap_or(26),
     }
 }
@@ -1757,6 +1859,21 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                 }
                 return repeat || !grammar!(r"create (?:a|one|1) treasure token\b", s);
             }
+            if r.id == "extra-land" {
+                return true;
+            }
+            if r.id == "mana-double" {
+                return true;
+            }
+            if r.id == "x-land" && land {
+                return true;
+            }
+            if r.id == "bounce-land"
+                && land
+                && c.text.to_lowercase().contains("return a land you control to its owner's hand")
+            {
+                return true;
+            }
             if r.id == "land-ramp" {
                 return !land && !has(s, &["its controller", "their library", "that player"]);
             }
@@ -1783,6 +1900,18 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
         "fixing" => {
             if intrinsic || mana_filter(full) {
                 return true;
+            }
+            // A doubler that repeats the mana tapped does not fix; one that adds a mana of any colour does (Regal Behemoth).
+            if mana_doubler(full) && !full.contains("enchanted land") && !grammar!(r"additional one mana of any colou?r", full) {
+                return false;
+            }
+            if r.id == "dual-land" {
+                return full.starts_with("{t}: add {") && land_front_colours(c) >= 2;
+            }
+            if r.id == "chosen-colour-land" {
+                return land
+                    && full.starts_with("{t}: ")
+                    && (chosen_colour_only(c) || grammar!(r"choose a colou?r(?: of a permanent you control)?\.", full));
             }
             if s.contains("enchanted land is") {
                 return ["plains", "island", "swamp", "mountain", "forest"].iter().filter(|t| s.contains(**t)).count()
@@ -2163,6 +2292,9 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
         }
         "copy" => s.contains("create") || !s.contains("a copy of ~") && !s.contains("copy of this"),
         "tokens" => {
+            if r.id == "token-double" {
+                return true;
+            }
             if compensation_creator(s) {
                 return false;
             }
@@ -2292,6 +2424,9 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                     || s.starts_with("you gain"))
         }
         "counters" => {
+            if r.id == "counter-double" {
+                return true;
+            }
             // A stun counter is a lock (`stax`), so only the other counters on the sentence can make `counters`.
             if s.contains("stun counter") {
                 let rest = s.replace("stun counters", "").replace("stun counter", "");

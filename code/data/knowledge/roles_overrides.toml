@@ -46,14 +46,8 @@ note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
 
 [[patch]]
 name = "Azor's Gateway // Sanctum of the Sun"
-add = ["ramp"]
 remove = ["lifegain"]
-note = "Colourless role review 2026-12-12: blind Opus audit adds ramp; removes lifegain."
-
-[[patch]]
-name = "Baldur's Gate"
-add = ["ramp"]
-note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
+note = "Colourless role review 2026-12-12: blind Opus audit adds ramp; removes lifegain. The ramp now comes from the x-land rule."
 
 [[patch]]
 name = "Blinkmoth Urn"
@@ -96,16 +90,6 @@ remove = ["lifegain"]
 note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
 
 [[patch]]
-name = "City of Shadows"
-add = ["ramp"]
-note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
-
-[[patch]]
-name = "Cloudpost"
-add = ["ramp"]
-note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
-
-[[patch]]
 name = "Contested Game Ball"
 remove = ["ramp"]
 note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
@@ -146,12 +130,6 @@ remove = ["ramp"]
 note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
 
 [[patch]]
-name = "Extraplanar Lens"
-add = ["ramp"]
-remove = ["fixing"]
-note = "Colourless role review 2026-12-12: blind Opus audit adds ramp; removes fixing."
-
-[[patch]]
 name = "Eye of Jace"
 remove = ["lifegain"]
 note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
@@ -160,11 +138,6 @@ note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
 name = "Filigree Familiar"
 remove = ["lifegain"]
 note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
-
-[[patch]]
-name = "Gauntlet of Power"
-add = ["ramp"]
-note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
 
 [[patch]]
 name = "Gemstone Array"
@@ -227,11 +200,6 @@ add = ["ramp"]
 note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
 
 [[patch]]
-name = "Matzalantli, the Great Door // The Core"
-add = ["ramp"]
-note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
-
-[[patch]]
 name = "Mazemind Tome"
 remove = ["lifegain"]
 note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
@@ -240,11 +208,6 @@ note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
 name = "Medic's Kitesail"
 add = ["lifegain"]
 note = "Colourless role review 2026-12-12: blind Opus audit adds lifegain."
-
-[[patch]]
-name = "Mirrormind Crown"
-add = ["tokens"]
-note = "Colourless role review 2026-12-12: blind Opus audit adds tokens."
 
 [[patch]]
 name = "Moonsilver Key"
@@ -265,11 +228,6 @@ note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
 name = "Navigator's Compass"
 remove = ["lifegain"]
 note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
-
-[[patch]]
-name = "Nykthos, Shrine to Nyx"
-add = ["ramp"]
-note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
 
 [[patch]]
 name = "Oasis Gardener"
@@ -367,19 +325,9 @@ add = ["ramp"]
 note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
 
 [[patch]]
-name = "Starfleet Academy"
-add = ["ramp"]
-note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
-
-[[patch]]
 name = "Stonework Packbeast"
 remove = ["ramp"]
 note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
-
-[[patch]]
-name = "Stridehangar Automaton"
-add = ["tokens"]
-note = "Colourless role review 2026-12-12: blind Opus audit adds tokens."
 
 [[patch]]
 name = "Super-Adaptoid"
@@ -397,11 +345,6 @@ add = ["ramp"]
 note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
 
 [[patch]]
-name = "Three Tree City"
-add = ["ramp"]
-note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
-
-[[patch]]
 name = "Transmutation Font"
 add = ["tokens"]
 note = "Colourless role review 2026-12-12: blind Opus audit adds tokens."
@@ -410,11 +353,6 @@ note = "Colourless role review 2026-12-12: blind Opus audit adds tokens."
 name = "Urn of Godfire"
 remove = ["ramp"]
 note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
-
-[[patch]]
-name = "Urza's Workshop"
-add = ["ramp"]
-note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
 
 [[patch]]
 name = "Victory Chimes"
