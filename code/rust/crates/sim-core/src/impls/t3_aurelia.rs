@@ -23,7 +23,7 @@ use crate::cards::{CardDb, Types};
 use crate::engine::cast::{cast_card, spell_targets};
 use crate::engine::combat::{can_block, first_strike, has_haste};
 use crate::engine::life::gain;
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
+use crate::engine::mana::{can_pay, pay};
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
 use crate::engine::tutors::card_worth;
@@ -32,6 +32,7 @@ use crate::engine::zones::{Enter, draw, enter, max_by, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Assign, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::impls::split;
 use crate::satsum::SatSum;
 use crate::state::{Ctx, DataKey, Game, Val};
 use crate::sym::{Sym, intern};
@@ -185,30 +186,24 @@ fn is_art(g: &Game, m: PermId) -> bool {
     ptypes(g, m).has(Types::ARTIFACT)
 }
 
-fn is_ench(g: &Game, m: PermId) -> bool {
-    ptypes(g, m).has(Types::ENCHANTMENT)
-}
-
-/// Wear ({1}{R}): destroy target artifact; Tear ({W}): destroy target enchantment; fuse: both. The AI casts it as
-/// removal at the best opposing artifact or enchantment (tags `rem=destroy tgt=ae`, paying Wear's {1}{R}); as it
-/// resolves, it fuses when the other half has a target worth it and {W} is open (the fused {1}{R}{W} in all). Left
-/// out: Tear alone costs {1}{R} here, not {W}.
+/// Wear ({1}{R}): destroy target artifact; Tear ({W}): destroy target enchantment; fused, both. What was cast is in
+/// `ctx.mode` (`impls::split`; None is Wear, or a copy made by code that keeps only the target): each half destroys its
+/// target if that is still legal, Wear first
 fn weartear_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let Some(t) = ctx.target.filter(|&t| live(g, t) && (is_art(g, t) || is_ench(g, t))) else { return Ok("gy") };
-    let first_art = is_art(g, t);
-    apply_removal(g, Some(p), t, "destroy", Some(c))?;
-    let other: Vec<PermId> = g
-        .opps(p)
-        .flat_map(|q| g.player(q).perms.clone())
-        .filter(|&m| live(g, m) && m != t && !untargetable(g, m) && !indestructible(g, m))
-        .filter(|&m| if first_art { is_ench(g, m) } else { is_art(g, m) })
-        .collect();
-    if let Some(b) = max_by(&other, |m| pval(g, m)).filter(|&b| pval(g, b) >= 2.0)
-        && can_pay_spell(g, p, c, 0, "W", false)
-    {
-        pay_spell(g, p, c, 0, "W", false)?;
-        crate::glog!(g, "    {} fuses Wear // Tear: {} too", pname(g, p), g.perm(b).name);
-        apply_removal(g, Some(p), b, "destroy", Some(c))?;
+    let halves: Vec<(&str, Option<PermId>)> = match ctx.mode {
+        Some(split::FUSE) => vec![(split::WEAR, ctx.target), (split::TEAR, ctx.perms.first().copied())],
+        Some(split::TEAR) => vec![(split::TEAR, ctx.target)],
+        Some(split::WEAR) => vec![(split::WEAR, ctx.target)],
+        // no half named: by what the target is
+        _ => vec![(
+            if ctx.target.is_some_and(|t| live(g, t) && is_art(g, t)) { split::WEAR } else { split::TEAR },
+            ctx.target,
+        )],
+    };
+    for (half, t) in halves {
+        if let Some(t) = t.filter(|&t| live(g, t) && split::legal(g, p, half, t)) {
+            apply_removal(g, Some(p), t, "destroy", Some(c))?;
+        }
     }
     Ok("gy")
 }

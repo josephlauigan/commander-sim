@@ -39,6 +39,7 @@ use crate::flow::Res;
 use crate::hooks::{Action, Assign, Event, Opt, Registry, Src};
 use crate::human::human_of;
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::impls::split;
 use crate::satsum::SatSum;
 use crate::state::{Ctx, DataKey, Game, PermData, Val};
 use crate::sym::Sym;
@@ -419,6 +420,17 @@ fn malice(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<
         return Ok(vec![]);
     }
     Ok(vec![plan(pval(g, t) * 0.5 - 1.0, format!("Malice on {}", name_of(g, t)), malice_go, pack(c.0 as u32, t.0))])
+}
+
+/// Spite // Malice resolving as Malice (`Ctx::mode`, a person's cast from hand or a copy of it): destroy the target if
+/// it is still a legal one. As Spite it is a counterspell, which the counter code carries out
+fn malice_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    if ctx.mode == Some(split::MALICE)
+        && let Some(t) = ctx.target.filter(|&t| on_bf(g, t) && split::legal(g, p, split::MALICE, t))
+    {
+        apply_removal(g, Some(p), t, "destroy", Some(c))?; // noregen tag
+    }
+    Ok("gy")
 }
 
 fn malice_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
@@ -2247,7 +2259,9 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.cast = Some(plan_cast);
     c.prio = Some(plan_prio);
     r.card(db, "Fatehold Charm")?.hand_options = Some(fatehold_draw);
-    r.card(db, "Spite // Malice")?.hand_options = Some(malice);
+    let c = r.card(db, "Spite // Malice")?;
+    c.hand_options = Some(malice);
+    c.resolve = Some(malice_resolve);
     r.card(db, "Muddle the Mixture")?.hand_options = Some(transmute);
     r.card(db, "Ray of Command")?.hand_options = Some(ray);
     let c = r.card(db, "Karmic Justice")?;

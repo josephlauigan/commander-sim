@@ -392,7 +392,18 @@ fn respond_loop(g: &mut Game, q: PlayerId, prompt: &str, spell: Option<CardId>, 
                     }
                     return Ok(());
                 }
-                if g.db.get(c).tag(Tag::Ctr) {
+                // a split card with a counter half (Spite // Malice): which half, when both can be cast now
+                let mut other_half = false;
+                let pays = |g: &Game, gn: u32, pips: &str| mana::card_cost_problem(g, q, c, gn, pips).is_none();
+                let open = crate::impls::split::open(g, q, c, &pays);
+                if g.db.get(c).tag(Tag::Ctr) && !open.is_empty() {
+                    other_half = counter_cands(g, q, c).is_empty() || {
+                        let labels = vec!["the counter half".to_string(), open[0].label.to_string()];
+                        let prompt = format!("{}: cast which half?", card_name(g, c));
+                        choices::choose_one(g, q, "choose", &prompt, &labels)? == 1
+                    };
+                }
+                if g.db.get(c).tag(Tag::Ctr) && !other_half {
                     if let Some(why) = cast_counterspell(g, q, c)? {
                         tell_invalid(&h, q, &why);
                         continue;
@@ -1239,6 +1250,20 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             ctx.mastery_pick = Some(pick);
         }
     }
+    // split cards (CR 709): which half, or both fused, and its targets; the cost is that of what is cast
+    let split = !crate::impls::split::ways(g, c).is_empty();
+    if split {
+        let no_cost = cit || free; // no mana cost: only the cost increases already in `gn`
+        let pays = |g: &Game, sg: u32, sp: &str| no_cost || mana::card_cost_problem(g, p, c, sg, sp).is_none();
+        let open = crate::impls::split::open(g, p, c, &pays);
+        if open.is_empty() {
+            return Ok(Some(format!("{cname}: no half of it has both a target and its mana.")));
+        }
+        let Some((sg, sp)) = crate::impls::split::choose(g, p, c, &open, &mut ctx)? else { return Ok(None) };
+        if !no_cost {
+            (gn, pips) = (sg, sp);
+        }
+    }
     match cards::cast_target(g, p, c)? {
         cards::CastTarget::NotNeeded => {}
         cards::CastTarget::Cancelled => return Ok(None),
@@ -1252,7 +1277,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         }
         ctx.target = Some(pick!(choices::aura_cast_target(g, p, c, spec, true)?));
     }
-    if let Some(tgts) = legal::spell_targets(g, p, c) {
+    if let Some(tgts) = legal::spell_targets(g, p, c).filter(|_| !split) {
         // targets are chosen before the spell is paid for
         if tgts.is_empty() {
             return Ok(Some(format!("{cname} has no legal target right now.")));

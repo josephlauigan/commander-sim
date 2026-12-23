@@ -1,6 +1,7 @@
 //! Tier 3 deck `aurelia-boros-extra-combats`: the cards modeled for it (impls/t3_aurelia.rs and the "Tier 3
 //! (aurelia)" ability-language patterns) on hand-built positions. Seat 0 plays the Aurelia deck.
 
+use sim_core::ai::brain;
 use sim_core::engine::combat::{self, double_strike, first_strike};
 use sim_core::engine::life::lose_life;
 use sim_core::engine::removal::apply_removal;
@@ -346,9 +347,11 @@ fn wear_tear_fuses_when_both_targets_and_white_are_there() {
     let mut g = game();
     let ring = perm(&mut g, P1, "Sol Ring");
     let tithe = perm(&mut g, P1, "Smothering Tithe");
-    lands(&mut g, P0, "Plains", 1, false);
+    // fused is chosen and paid ({1}{R}{W}) as the spell is cast (CR 702.102), not as it resolves
+    lands(&mut g, P0, "Plateau", 3, false);
     let c = hand(&mut g, P0, &["Wear // Tear"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(ring), ..Ctx::default() }).unwrap();
+    assert!(brain::cast_removal(&mut g, P0, c, &[ring], 0, None).unwrap());
+    assert!(g.player(P0).lands.iter().all(|&l| g.perm(l).tapped), "three mana for both halves");
     assert!(!g.perm(ring).on_bf, "Wear destroys the artifact");
     assert!(!g.perm(tithe).on_bf, "Tear, fused with {{W}}, the enchantment");
 }

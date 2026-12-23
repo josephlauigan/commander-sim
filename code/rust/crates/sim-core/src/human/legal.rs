@@ -204,7 +204,9 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
     if d.land {
         return Some(format!("{name} is a land: play it as your land drop instead."));
     }
-    if d.tag(Tag::Ctr) && !d.creature {
+    // a split card has a way to cast it that is not its counter half (Spite // Malice: Malice)
+    let split = !crate::impls::split::ways(g, c).is_empty();
+    if d.tag(Tag::Ctr) && !d.creature && !split {
         return Some(format!("{name} counters a spell: cast it when a spell you can counter is cast."));
     }
     if engine::values::silenced(g, p) {
@@ -236,6 +238,22 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
     }
     if d.has_dsl() && !cast::additional_cost(g, p, c, true).unwrap_or(false) {
         return Some(format!("You can't pay {name}'s additional cost."));
+    }
+    if split {
+        // each half has its own cost and targets
+        let pays = |g: &Game, gn: u32, pips: &str| mana::card_cost_problem(g, p, c, gn, pips).is_none();
+        if !crate::impls::split::open(g, p, c, &pays).is_empty() {
+            return None;
+        }
+        let way = crate::impls::split::open(g, p, c, &|_, _, _| true).first().copied();
+        let why = way.and_then(|w| {
+            let (gn, pips) = crate::impls::split::cost(g, p, c, w);
+            mana::card_cost_problem(g, p, c, gn, &pips)
+        });
+        return Some(match why {
+            Some(why) => format!("Can't cast {name}. {why}{}", cost_changers(g, p, c)),
+            None => format!("{name} has no legal target right now."),
+        });
     }
     let tg = spell_targets(g, p, c);
     if let Some(t) = &tg

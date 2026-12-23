@@ -1,0 +1,211 @@
+//! Split cards (CR 709): a player casts either half, or both where the card prints fuse, and the spell has the cost,
+//! targets, mana value and colours of what was cast. The engine's `CardDef` holds the first half's cost; this is the
+//! rest. Which half a spell is goes with it in `Ctx::mode` (the half's name, or `FUSE`); None is the first half.
+//!
+//! Modeled: Wear // Tear (both halves and fused, `t3_aurelia` resolves it) and Spite // Malice (Spite is the counter the
+//! card's tags make it, Malice is here and in `alela`). Expansion // Explosion and Polluted Cistern // Dim Oubliette
+//! have no effect modeled for either half.
+
+use crate::cards::Types;
+use crate::engine::mana::cost_of_alt;
+use crate::engine::values::indestructible;
+use crate::engine::values::{colors_of, protected_from, ptypes, untargetable};
+use crate::flow::Res;
+use crate::human::choices;
+use crate::ids::{CardId, PermId, PlayerId};
+use crate::state::{Ctx, Game};
+use crate::sym::intern;
+
+pub const WEAR_TEAR: &str = "Wear // Tear";
+pub const SPITE_MALICE: &str = "Spite // Malice";
+pub const WEAR: &str = "wear";
+pub const TEAR: &str = "tear";
+pub const FUSE: &str = "fuse";
+pub const MALICE: &str = "malice";
+
+/// one way to cast a split card from the hand: its name in `Ctx::mode`, its mana cost and its mana value
+pub struct Way {
+    pub mode: &'static str,
+    pub label: &'static str,
+    generic: u32,
+    pips: &'static str,
+    pub mv: u32,
+}
+
+const WEAR_TEAR_WAYS: [Way; 3] = [
+    Way { mode: WEAR, label: "Wear (destroy target artifact)", generic: 1, pips: "R", mv: 2 },
+    Way { mode: TEAR, label: "Tear (destroy target enchantment)", generic: 0, pips: "W", mv: 1 },
+    Way { mode: FUSE, label: "Wear // Tear fused (both)", generic: 1, pips: "RW", mv: 3 },
+];
+/// Spite, the counter half, is cast by the counterspell code; here is what else the card can be cast as
+const MALICE_WAY: [Way; 1] =
+    [Way { mode: MALICE, label: "Malice (destroy target nonblack creature)", generic: 3, pips: "B", mv: 4 }];
+
+/// the ways to cast c as something other than a counter; empty for a card that is not one of these split cards
+pub fn ways(g: &Game, c: CardId) -> &'static [Way] {
+    match &*g.db.get(c).name {
+        WEAR_TEAR => &WEAR_TEAR_WAYS,
+        SPITE_MALICE => &MALICE_WAY,
+        _ => &[],
+    }
+}
+
+/// what casting it this way costs p now, cost increases and reductions included
+pub fn cost(g: &Game, p: PlayerId, c: CardId, w: &Way) -> (u32, String) {
+    cost_of_alt(g, p, c, w.generic, w.pips)
+}
+
+/// may p's spell c of this half target m: the type, and hexproof, shroud and protection from that half's colour
+pub fn legal(g: &Game, p: PlayerId, mode: &str, m: PermId) -> bool {
+    let x = g.perm(m);
+    if x.phased || !x.on_bf {
+        return false;
+    }
+    let colour = match mode {
+        WEAR => "R",
+        TEAR => "W",
+        _ => "B",
+    };
+    let right = match mode {
+        WEAR => ptypes(g, m).has(Types::ARTIFACT),
+        TEAR => ptypes(g, m).has(Types::ENCHANTMENT),
+        _ => g.is_creature(m) && !colors_of(g, m).has('B'),
+    };
+    let col = crate::cards::Colors::from_letters(colour);
+    right
+        && !untargetable(g, m)
+        && !(x.owner != p && crate::impls::tymna_cards::hexproof_from(g, m, col))
+        && !protected_from(g, m, col)
+}
+
+/// every permanent this half may target (p's own included)
+fn targets(g: &Game, p: PlayerId, mode: &str) -> Vec<PermId> {
+    g.players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| q.perms.iter().copied())
+        .filter(|&m| legal(g, p, mode, m))
+        .collect()
+}
+
+/// is there a target for every half this way casts (CR 709.4d: a fused spell chooses targets for both)
+fn has_targets(g: &Game, p: PlayerId, mode: &str) -> bool {
+    match mode {
+        FUSE => !targets(g, p, WEAR).is_empty() && !targets(g, p, TEAR).is_empty(),
+        _ => !targets(g, p, mode).is_empty(),
+    }
+}
+
+/// the ways p can cast c now: a target for each half, and `pays` says the cost is payable
+pub fn open<'a>(g: &Game, p: PlayerId, c: CardId, pays: &dyn Fn(&Game, u32, &str) -> bool) -> Vec<&'a Way> {
+    ways(g, c)
+        .iter()
+        .filter(|w| has_targets(g, p, w.mode))
+        .filter(|w| {
+            let (gn, pips) = cost(g, p, c, w);
+            pays(g, gn, &pips)
+        })
+        .collect()
+}
+
+/// a person picks the way (when more than one is open) and its targets, into `ctx`. None: backed out, or nothing open
+pub fn choose(g: &Game, p: PlayerId, c: CardId, ways: &[&Way], ctx: &mut Ctx) -> Res<Option<(u32, String)>> {
+    let name = g.db.get(c).name.to_string();
+    let k = if ways.len() > 1 {
+        let labels: Vec<String> = ways
+            .iter()
+            .map(|w| {
+                let (gn, pips) = cost(g, p, c, w);
+                format!("{}: {}", w.label, crate::human::mana::cost_text(gn, &pips))
+            })
+            .collect();
+        let prompt = format!("{name}: cast which half?");
+        let Some(k) = choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)? else { return Ok(None) };
+        k
+    } else {
+        0
+    };
+    let Some(w) = ways.get(k) else { return Ok(None) };
+    let halves: &[&str] = match w.mode {
+        FUSE => &[WEAR, TEAR],
+        _ => std::slice::from_ref(&w.mode),
+    };
+    ctx.perms.clear();
+    for (i, half) in halves.iter().enumerate() {
+        let t = targets(g, p, half);
+        let labels: Vec<String> =
+            t.iter().map(|&m| crate::human::legal::describe_target(g, p, crate::human::Target::Perm(m))).collect();
+        let prompt = format!("{name}: choose a target ({half})");
+        let Some(j) = choices::choose(g, p, "target", &prompt, &labels, Some("cancel"), None)? else { return Ok(None) };
+        if i == 0 {
+            ctx.target = Some(t[j]);
+        } else {
+            ctx.perms.push(t[j]);
+        }
+    }
+    ctx.mode = Some(intern(w.mode));
+    ctx.mv = Some(w.mv);
+    Ok(Some(cost(g, p, c, w)))
+}
+
+/// the AI's Wear // Tear at its chosen target: which way, with the second target when it fuses (the other half has a
+/// target worth two points or more and the mana for both is there). None: it can't pay for a way that hits this target
+pub fn ai_way(
+    g: &Game,
+    p: PlayerId,
+    c: CardId,
+    target: PermId,
+    pays: &dyn Fn(&Game, u32, &str) -> bool,
+) -> Option<(&'static Way, Option<PermId>)> {
+    let [wear, tear, fuse] = &WEAR_TEAR_WAYS;
+    let affords = |w: &Way| {
+        let (gn, pips) = cost(g, p, c, w);
+        pays(g, gn, &pips)
+    };
+    for (first, other) in [(wear, tear), (tear, wear)] {
+        if !legal(g, p, first.mode, target) {
+            continue;
+        }
+        let second = g
+            .opps(p)
+            .flat_map(|q| g.player(q).perms.clone())
+            .filter(|&m| m != target && legal(g, p, other.mode, m) && !indestructible(g, m))
+            .max_by(|&a, &b| crate::engine::values::pval(g, a).total_cmp(&crate::engine::values::pval(g, b)))
+            .filter(|&b| crate::engine::values::pval(g, b) >= 2.0);
+        if let Some(b) = second
+            && affords(fuse)
+        {
+            return Some((fuse, Some(b)));
+        }
+        if affords(first) {
+            return Some((first, None));
+        }
+    }
+    None
+}
+
+/// Wear // Tear's way at this target, written into the AI's `ctx`: what it costs. None: not one it can pay for
+pub fn ai_prepare(
+    g: &Game,
+    p: PlayerId,
+    c: CardId,
+    target: PermId,
+    ctx: &mut Ctx,
+    pays: &dyn Fn(&Game, u32, &str) -> bool,
+) -> Option<(u32, String)> {
+    let (w, second) = ai_way(g, p, c, target, pays)?;
+    // fused, `target` is Wear's (the artifact) and the other is Tear's
+    match second {
+        Some(b) if !legal(g, p, WEAR, target) => {
+            ctx.target = Some(b);
+            ctx.perms = vec![target];
+        }
+        second => {
+            ctx.target = Some(target);
+            ctx.perms = second.into_iter().collect();
+        }
+    }
+    ctx.mode = Some(intern(w.mode));
+    ctx.mv = Some(w.mv);
+    Some(cost(g, p, c, w))
+}
