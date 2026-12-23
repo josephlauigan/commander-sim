@@ -128,7 +128,8 @@ fn apply_override(base: &Cd, spec: &Entry) -> Cd {
             let have: Vec<String> = tags.split_whitespace().map(|s| s.to_string()).collect();
             let mut parts = vec![tags.clone()];
             for (k, v) in extra.iter() {
-                if !have.iter().any(|h| h == k) {
+                // a tag the entry writes itself (`rem=shrink3`) is not replaced by the one its abilities suggest
+                if !have.iter().any(|h| h.split('=').next() == Some(k)) {
                     parts.push(if *v == J::Bool(true) { k.to_string() } else { format!("{k}={}", v.py_str()) });
                 }
             }

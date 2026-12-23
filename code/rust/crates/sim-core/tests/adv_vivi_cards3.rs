@@ -474,7 +474,6 @@ fn a_draw_from_an_empty_library_is_forgotten_once_the_state_was_checked() {
 
 // ================================================================== 4. removal and its targets
 #[test]
-#[ignore = "advv3: Eldrazi Confluence is tagged as removal of any nonland permanent and removes none, open"]
 fn eldrazi_confluence_is_not_spent_on_a_permanent_it_does_not_remove() {
     for target in ["Necropotence", "Rhystic Study", "Smothering Tithe"] {
         let mut g = seat3("dack-fayden-white-stax");
