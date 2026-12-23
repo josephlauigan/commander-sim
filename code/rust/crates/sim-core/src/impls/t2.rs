@@ -269,7 +269,7 @@ pub fn blink(g: &mut Game, p: PlayerId, m: PermId) -> Res<Option<PermId>> {
 /// permanents (`remove_land` takes it out); what comes back is decided by the card: a land card enters as a land
 /// (`land_enters`), any other as a permanent, so a double-faced land card (Witch-Blessed Meadow) returns front face up.
 fn blink_inner(g: &mut Game, _p: PlayerId, m: PermId) -> Res<PermId> {
-    let (cd, orig, cmd) = (g.perm(m).cd.unwrap(), g.perm(m).orig, g.perm(m).is_cmd);
+    let (cd, orig, cmd) = (g.perm(m).real_card(), g.perm(m).orig, g.perm(m).is_cmd); // (a clone returns as the clone)
     super::yoshimaru_p7::leave_battlefield(g, m)?;
     crate::impls::bulk_white::note_exile(g, m); // Ennis: a card was put into exile (a token is skipped)
     let n = if g.db.get(cd).land {

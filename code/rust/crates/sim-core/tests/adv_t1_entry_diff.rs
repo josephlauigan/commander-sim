@@ -169,7 +169,7 @@ fn baseline_enter(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Perm
                 })
             })
             .collect();
-        max_by(&cands, |x| pval(g, x)).map(|b| CopyOf { cd: g.perm(b).cd.unwrap(), exc: CopyExc::default() })
+        max_by(&cands, |x| pval(g, x)).map(|b| CopyOf { cd: g.perm(b).cd.unwrap(), exc: CopyExc::default(), of: None })
     } else {
         None
     };

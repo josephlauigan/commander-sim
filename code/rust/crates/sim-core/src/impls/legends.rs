@@ -893,7 +893,10 @@ fn kaldra_pieces(g: &Game, p: PlayerId) -> Option<Vec<PermId>> {
 }
 
 fn has_kaldra(g: &Game, p: PlayerId) -> bool {
-    g.player(p).perms.iter().any(|&m| g.perm(m).cd.is_none() && g.perm(m).data.truthy(DataKey::Kaldra))
+    g.player(p)
+        .perms
+        .iter()
+        .any(|&m| (g.perm(m).cd.is_none() || g.perm(m).phys.is_some()) && g.perm(m).data.truthy(DataKey::Kaldra))
 }
 
 fn kaldra_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
@@ -1481,7 +1484,11 @@ fn tolsimir(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<
     if p != x.owner || x.tapped || x.sick || post.is_none() {
         return Ok(vec![]);
     }
-    if g.player(p).perms.iter().any(|&m| g.perm(m).cd.is_none() && g.perm(m).data.truthy(DataKey::Voja)) {
+    if g.player(p)
+        .perms
+        .iter()
+        .any(|&m| (g.perm(m).cd.is_none() || g.perm(m).phys.is_some()) && g.perm(m).data.truthy(DataKey::Voja))
+    {
         return Ok(vec![]);
     }
     Ok(vec![ability(2.5, "Tolsimir: create Voja".into(), src, tolsimir_go, 0)])

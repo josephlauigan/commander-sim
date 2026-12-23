@@ -411,6 +411,9 @@ impl CardDef {
     }
 }
 
+pub const COPIED_TOKEN: &str = "Copied Token";
+pub const COPIED_ARTIFACT_TOKEN: &str = "Copied Artifact Token";
+
 /// Cards Python's card code makes on the fly (`E.CD(...)`) without putting them in the card database, so the export
 /// doesn't have them; they are added after the exported cards: the land Legion's Landing transforms into
 /// (t1.ADANTO: `CD('Adanto, the First Fort', 'L', '-', 'c=W')`) and the Powerstone token (common.POWERSTONE).
@@ -484,6 +487,16 @@ pub fn engine_made() -> Vec<RawCard> {
     tl.tags.insert("leg".to_string(), TagValue::Flag(true));
     tl.derived = tl.compute_derived();
     out.push(tl);
+    // the blank creature (or artifact creature) a nontoken copy of a token with no card record is built on: the token's
+    // copiable values are put on the permanent (`zones::make_entry`)
+    for (name, types) in [(COPIED_TOKEN, "C"), (COPIED_ARTIFACT_TOKEN, "AC")] {
+        let mut c = r.clone();
+        c.name = name.into();
+        c.types = types.into();
+        c.tags = indexmap::IndexMap::new();
+        c.derived = c.compute_derived();
+        out.push(c);
+    }
     // the back faces mine.py's prepared cards cast copies of, when the card data has no card of that name
     // (engine.back_face: `CD(name, 'I' if instant else 'S', '0', '')`)
     for (name, types) in [("Ancestral Recall", "I"), ("Wild Idea", "S")] {

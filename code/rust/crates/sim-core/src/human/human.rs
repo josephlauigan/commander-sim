@@ -992,9 +992,9 @@ pub fn use_land(g: &mut Game, p: PlayerId, l: PermId) -> Res<Option<String>> {
 /// or equal to the amount of mana spent to cast Mockingbird". The person picks it as they cast (the AI does the same:
 /// `t6_copies::mockingbird_go`); `t6_copies::clone_copy` reads it back from `Ctx::target`.
 fn mockingbird_pick(g: &mut Game, p: PlayerId, spent: u32, ctx: &mut Ctx) -> Res {
-    let cands: Vec<PermId> = crate::impls::t6_copies::creature_copies(g, p)
+    let cands: Vec<PermId> = crate::impls::t6_copies::creature_copies(g)
         .into_iter()
-        .filter(|&m| g.perm(m).cd.is_some_and(|cd| g.db.get(cd).cmc <= spent))
+        .filter(|&m| crate::impls::t6_copies::mana_value(g, m) <= spent)
         .collect();
     if cands.is_empty() {
         return Ok(());
@@ -1096,7 +1096,15 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
                 }
                 let k = if ws.len() > 1 {
                     let labels: Vec<String> = ws.iter().map(|w| engine::gycast::label(g, w)).collect();
-                    pick!(choices::choose(g, p, "choose", &format!("Cast {cname} from your graveyard how?"), &labels, Some("cancel"), None)?)
+                    pick!(choices::choose(
+                        g,
+                        p,
+                        "choose",
+                        &format!("Cast {cname} from your graveyard how?"),
+                        &labels,
+                        Some("cancel"),
+                        None
+                    )?)
                 } else {
                     0
                 };

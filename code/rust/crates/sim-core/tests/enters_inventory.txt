@@ -365,7 +365,6 @@ Rooftop Assassin | Etb | T
 Rousing Read | Etb | M | opponent_elesh_blanks_rousing_read_draw | attaching is setup; its "When this Aura enters" payload runs `enters_trigger_times` times
 Ruthless Technomancer | Etb | T
 Sage's Reverie | Etb | M | opponent_elesh_blanks_sages_reverie_draw | attaching is setup; its "When this Aura enters" payload runs `enters_trigger_times` times
-Sakashima's Protege | Etb | S
 Samurai's Katana | Etb | T
 Satoru, the Infiltrator | Etb | T
 Scarlet Spider, Kaine | Etb | T

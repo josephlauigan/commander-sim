@@ -847,26 +847,28 @@ static STEEL: AuraSpec = AuraSpec { bonus: Some(steel_bonus), ..AURA };
 static IMMUNITY: AuraSpec = AuraSpec { kws: &["shroud"], ..AURA };
 
 // ================================================================== Estrid's Invocation
-/// enters as a copy of the best enchantment you control (not an Aura, not legendary: the copy would be put into the
-/// graveyard by the legend rule)
+/// "You may have this enchantment enter as a copy of an enchantment you control, except it has 'At the beginning of your
+/// upkeep, you may exile this enchantment. If you do, return it to the battlefield under its owner's control.'" A person
+/// picks or declines; the AI copies the one worth most (`t6_copies::enter_copy_value`: Rhystic Study first). The upkeep
+/// ability is `CopyExc::blinks` (`t6_copies::vanishing_upkeep`).
 fn estrid_copy(g: &mut Game, p: PlayerId, _c: CardId) -> Option<CopyOf> {
-    let cs: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&x| {
-            live(g, x)
-                && g.perm(x).cd.is_some_and(|c| {
-                    let d = g.db.get(c);
-                    d.types.has(Types::ENCHANTMENT) && !d.has_subtype("aura") && !d.tag(crate::tag::Tag::Leg)
-                })
-        })
-        .collect();
-    let best = max_by(&cs, |x| {
-        pval(g, x) + if name_is(g, x, "Necropotence") || name_is(g, x, "Rhystic Study") { 3.0 } else { 0.0 }
-    })?;
-    Some(CopyOf { cd: g.perm(best).cd?, exc: CopyExc::default() })
+    use crate::impls::t6_copies::{Kind, copy_of_perm, copy_targets, enter_copy_value, may_copy};
+    let cands: Vec<PermId> = copy_targets(g, Kind::Enchantment).into_iter().filter(|&x| g.perm(x).owner == p).collect();
+    let own = CopyExc { blinks: true, ..CopyExc::default() };
+    let value = |x: PermId| enter_copy_value(g, p, x, &own) + if name_is(g, x, "Rhystic Study") { 3.0 } else { 0.0 };
+    let t = may_copy(g, p, "Estrid's Invocation", &cands, &value, 0.0)?;
+    copy_of_perm(g, t, own)
+}
+
+fn estrid_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
+    use crate::impls::t6_copies::{Kind, copy_targets, enter_copy_value};
+    let own = CopyExc { blinks: true, ..CopyExc::default() };
+    let best = copy_targets(g, Kind::Enchantment)
+        .into_iter()
+        .filter(|&x| g.perm(x).owner == p)
+        .map(|x| enter_copy_value(g, p, x, &own))
+        .fold(0.0, f64::max);
+    if best >= 3.0 { 50 + (3.0 * best).min(25.0) as i32 } else { 0 }
 }
 
 // ================================================================== Delney, Streetwise Lookout
@@ -1017,7 +1019,9 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
         aura(r, db, "Diplomatic Immunity", &IMMUNITY)?;
     }
     if has("Estrid's Invocation") {
-        r.card(db, "Estrid's Invocation")?.enter_copy = Some(estrid_copy);
+        let c = r.card(db, "Estrid's Invocation")?;
+        c.enter_copy = Some(estrid_copy);
+        c.prio = Some(estrid_prio);
     }
     Ok(())
 }

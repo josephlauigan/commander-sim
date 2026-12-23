@@ -1280,7 +1280,8 @@ pub fn wipe_options(g: &Game, p: PlayerId, s: &Situation, eot: bool) -> Vec<Opt>
 /// form of Cyclonic Rift and Vandalblast ({6}{U}, {4}{R}: `decks::wipe_cost`) is not open to it. A way that pays the mana cost
 /// (Emet-Selch, Vohar, Bösium Strip) and Yawgmoth's Will may overload
 fn overload_barred(g: &Game, p: PlayerId, c: CardId, kind: &str) -> bool {
-    matches!(kind, "rift" | "vandal") && matches!(crate::engine::gycast::gyp(g, p, c), Some(crate::engine::gycast::Gyp::Mark))
+    matches!(kind, "rift" | "vandal")
+        && matches!(crate::engine::gycast::gyp(g, p, c), Some(crate::engine::gycast::Gyp::Mark))
 }
 
 /// the executor of a wipe option
@@ -1503,6 +1504,7 @@ pub fn hook_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bool>
     }
     o.extend(crate::impls::t12_windgrace::emblem_retrace_options(g, p, post)?); // --- urdragon: Wrenn and Six's emblem
     o.extend(crate::impls::bulk_white::face_up_options(g, p, post)?); // face-down creatures turned face up
+    o.extend(crate::impls::t6_copies::granted_options(g, p, post)?); // the abilities a copy was given
     o.extend(crate::impls::generic_paths::exile_options(g, p, post)?); // --- generic-paths: a warped Voidborn
     for c in g.player(p).hand.clone() {
         if let Some(f) = g.registry.get(c).and_then(|i| i.hand_options) {

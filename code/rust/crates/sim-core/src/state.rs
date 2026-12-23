@@ -73,6 +73,8 @@ pub enum DataKey {
     MyriadTok,
     /// a token sacrificed at the beginning of the next end step (Lagomos, Hand of Hatred)
     EotSac,
+    /// Sakashima the Impostor's ability was activated: return it to its owner's hand at the beginning of the next end step
+    ReturnEnd,
     /// a token copy sacrificed at the beginning of the next end step, whoever's turn it is (The Fire Crystal): the value is
     /// `Val::Player(controller)`, the player told to sacrifice it. `turn::end_step` captures the marked permanents as the
     /// step begins, so one made during the step waits for the next end step; it skips a copy that is phased out or under
@@ -465,6 +467,17 @@ pub struct CopyExc {
     /// --- urdragon: the copy lasts until end of turn, then the permanent is this card again (Cursed Mirror;
     /// `t0_stella::mirror_revert`, at the start of the next turn)
     pub revert_to: Option<CardId>,
+    /// "except its name is ..." (Sakashima the Impostor): it keeps this card's name
+    pub name: Option<CardId>,
+    /// "it's legendary in addition to its other types" (Sakashima the Impostor)
+    pub legendary: bool,
+    /// it has "{2}{U}{U}: Return this to its owner's hand at the beginning of the next end step" (Sakashima the Impostor)
+    pub returns: bool,
+    /// it has "When this creature becomes the target of a spell or ability, sacrifice it" (Phantasmal Image)
+    pub shy: bool,
+    /// it has "At the beginning of your upkeep, you may exile this enchantment. If you do, return it to the battlefield
+    /// under its owner's control" (Estrid's Invocation)
+    pub blinks: bool,
 }
 
 /// An "enters as a copy of" replacement: the card that is copied, and the exceptions.
@@ -472,6 +485,8 @@ pub struct CopyExc {
 pub struct CopyOf {
     pub cd: CardId,
     pub exc: CopyExc,
+    /// the permanent copied, when there is one: a token with no card behind it has its copiable values only there
+    pub of: Option<PermId>,
 }
 
 /// A permanent or a token, land or not (Python's `Perm`, every slot kept, and its `Land`). A land is put in by
@@ -1412,6 +1427,8 @@ pub struct Game {
     pub spent_keep: bool,
     /// the mana spent to cast the permanent spell that is entering (Chalice of the Void: X is half of it)
     pub entering_spent: u32,
+    /// whether the entry now being made is of a spell that was cast (Mockingbird reads the mana spent only then)
+    pub entry_was_cast: bool,
     /// permanents entered, numbered in order (born)
     pub enter_no: u32,
     /// permanents that entered this turn
@@ -1759,6 +1776,7 @@ impl Game {
             mana_colored: false,
             spent_keep: false,
             entering_spent: 0,
+            entry_was_cast: false,
             enter_no: 0,
             entered: vec![],
             in_combat: vec![],

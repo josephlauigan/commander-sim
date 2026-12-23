@@ -1,25 +1,29 @@
 //! Tier 6, batch `copies`: the copy cards (clones, token-copy sorceries, spell copiers, Peter Parker's Camera,
 //! Volatile Stormdrake).
 //!
-//! - **Clones** (Clever Impersonator, Phantasmal Image, Flesh Duplicate, Copy Artifact, Mirrormade, Sculpting Steel,
-//!   Mockingbird): the `enter_copy` slot (engine/zones.rs `enter`) names the best legal target and the exceptions
-//!   (`CopyExc`: Bird and flying, enchantment in addition, Illusion) as the permanent is created; the clone's own card
-//!   stays in `phys` (so it goes to the graveyard as the clone) and the copied card's enters effects are the ones that
-//!   fire. The AI casts one only when something worth copying is out (`clone_prio`). **Mockingbird** is cast through an
-//!   option that picks X and the target (`Ctx::target`, read back from `cast_target`).
+//! - **Enter as a copy** (Clone, Sakashima the Impostor, Clever Impersonator, Phantasmal Image, Flesh Duplicate, Copy
+//!   Artifact, Mirrormade, Sculpting Steel, Mockingbird, Copy Enchantment): the `enter_copy` slot (engine/zones.rs
+//!   `enter`). "You may": a person picks any permanent the Oracle text allows (`copy_targets`: tokens, commanders and
+//!   their own legends included) or declines; the AI takes the one worth most to it (`enter_copy_value`, which judges the
+//!   legend rule). The exceptions (`CopyExc`) are part of the copy, so a copy of the copy has them too (`copy_of_perm`).
+//!   The clone's own card stays in `phys` (it goes to the graveyard, and returns from a blink, as the clone) and the
+//!   copied card's enters effects are the ones that fire. **Mockingbird** is cast through an option that picks X and the
+//!   target (`Ctx::target`, read back from `cast_target`). The abilities a copy is given (Sakashima's return, Estrid's
+//!   Invocation's blink, Phantasmal Image's sacrifice) live here.
 //! - **Token-copy sorceries** (Heat Shimmer, Molten Duplication, Electroduplicate, Flash Photography): `resolve` +
 //!   `prio`; flashback is the `fb=` tag.
 //! - **Twincast, Flare of Duplication**: cast from hand in response to a worthwhile instant or sorcery, as Dualcaster
 //!   Mage is (`hand_cast`); Flare's alternative cost sacrifices a red nontoken creature.
 
 use super::mine::{etb_value, is_legendary, spell_copy_value};
-use crate::cards::{CardDb, Types};
+use crate::cards::Colors;
+use crate::cards::{COPIED_ARTIFACT_TOKEN, COPIED_TOKEN, CardDb, Types};
 use crate::engine::cast::{cast_card, copy_spell, on_cast};
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of_x, pay, pay_spell};
 use crate::engine::stack::counter_window;
-use crate::engine::values::{epow, pval, untargetable};
-use crate::engine::zones::{die, enter_token_copy_with, max_by};
+use crate::engine::values::{epow, is_artifact_perm, pval, untargetable};
+use crate::engine::zones::{die, enter_token_copy_with, max_by, token_copy_of};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -31,33 +35,38 @@ use super::partials::at_once;
 
 // ------------------------------------------------------------------ what can be copied
 #[derive(Clone, Copy, PartialEq, Debug)]
-enum Kind {
+pub(crate) enum Kind {
     /// any nonland permanent (Clever Impersonator, Flash Photography)
     Any,
-    /// any creature (Phantasmal Image, Flesh Duplicate, Heat Shimmer, Mockingbird)
+    /// any creature (Clone, Phantasmal Image, Heat Shimmer, Mockingbird)
     Creature,
     /// an artifact (Copy Artifact, Sculpting Steel)
     Artifact,
     /// an artifact or an enchantment (Mirrormade)
     ArtOrEnch,
+    /// an enchantment (Copy Enchantment, Estrid's Invocation)
+    Enchantment,
+    /// an artifact or a creature (Phyrexian Metamorph)
+    ArtOrCreature,
+    /// any permanent (Sakashima's Protege)
+    Permanent,
     /// a creature you control (Electroduplicate)
     OwnCreature,
     /// an artifact or creature you control (Molten Duplication)
     OwnArtOrCreature,
 }
 
+/// the token-copy spells' kind of target
 fn kind_of(name: &str) -> Kind {
     match name {
-        "Clever Impersonator" | "Flash Photography" => Kind::Any,
-        "Copy Artifact" | "Sculpting Steel" => Kind::Artifact,
-        "Mirrormade" => Kind::ArtOrEnch,
+        "Flash Photography" => Kind::Any,
         "Electroduplicate" => Kind::OwnCreature,
         "Molten Duplication" => Kind::OwnArtOrCreature,
         _ => Kind::Creature,
     }
 }
 
-/// may a copy of permanent x be made for p (a nontoken card on the battlefield, not a commander, not a legendary
+/// may a token-copy spell copy permanent x for p (a nontoken card on the battlefield, not a commander, not a legendary
 /// permanent p already has: the legend rule would put the copy straight back)
 fn copyable(g: &Game, p: PlayerId, x: PermId, kind: Kind) -> bool {
     let pm = g.perm(x);
@@ -77,6 +86,7 @@ fn copyable(g: &Game, p: PlayerId, x: PermId, kind: Kind) -> bool {
         Kind::ArtOrEnch => art || ench,
         Kind::OwnCreature => creature && mine,
         Kind::OwnArtOrCreature => (creature || art) && mine,
+        _ => false, // (the enter-as-copy kinds: `copy_targets`)
     };
     if !ok {
         return false;
@@ -97,83 +107,377 @@ pub(crate) fn copy_value(g: &Game, p: PlayerId, x: PermId) -> f64 {
     v
 }
 
-/// the best permanent for p to copy, with its value (`skip`: the clone itself; `max_mv`: Mockingbird's limit)
-fn best_copy(g: &Game, p: PlayerId, kind: Kind, skip: Option<PermId>, max_mv: Option<u32>) -> Option<(PermId, f64)> {
-    let cands: Vec<PermId> = g
-        .players
-        .iter()
-        .filter(|q| q.alive)
-        .flat_map(|q| q.perms.iter().copied())
-        .filter(|&x| {
-            Some(x) != skip
-                && copyable(g, p, x, kind)
-                && max_mv.is_none_or(|m| g.perm(x).cd.is_some_and(|c| g.db.get(c).cmc <= m))
-        })
-        .collect();
-    let b = max_by(&cands, |x| copy_value(g, p, x))?;
-    Some((b, copy_value(g, p, b)))
-}
-
 fn name_of(g: &Game, c: CardId) -> &str {
     &g.db.get(c).name
 }
 
+// ------------------------------------------------------------------ what may be copied
+/// is x of the kind? (its current types: a token made as an artifact is one, an animated land is a creature)
+fn of_kind(g: &Game, x: PermId, kind: Kind) -> bool {
+    let ty = crate::engine::values::ptypes(g, x); // a copy may have types in addition
+    let creature = g.is_creature(x);
+    let art = is_artifact_perm(g, x);
+    match kind {
+        Kind::Any => !ty.has(Types::LAND),
+        Kind::Creature | Kind::OwnCreature => creature,
+        Kind::Artifact => art,
+        Kind::ArtOrEnch => art || ty.has(Types::ENCHANTMENT),
+        Kind::Enchantment => ty.has(Types::ENCHANTMENT),
+        Kind::ArtOrCreature | Kind::OwnArtOrCreature => art || creature,
+        Kind::Permanent => true,
+    }
+}
+
+/// "a copy of any ... on the battlefield": every permanent of the kind, tokens, commanders and legends included, lands
+/// too where the kind allows them (an artifact land). Phased-out permanents don't exist. Nothing is targeted, so
+/// hexproof, shroud and protection don't matter.
+pub(crate) fn copy_targets(g: &Game, kind: Kind) -> Vec<PermId> {
+    let mut out = vec![];
+    for q in g.players.iter().filter(|q| q.alive) {
+        let lands = q.lands.iter().filter(|l| !q.perms.contains(l));
+        for &x in q.perms.iter().chain(lands) {
+            if g.perm(x).on_bf && !g.perm(x).phased && of_kind(g, x, kind) {
+                out.push(x);
+            }
+        }
+    }
+    out
+}
+
+/// the mana value of the permanent (a token with no card behind it, or a face-down one: 0)
+pub(crate) fn mana_value(g: &Game, m: PermId) -> u32 {
+    let x = g.perm(m);
+    if x.data.truthy(DataKey::Facedown) {
+        return 0;
+    }
+    x.cd.map_or(0, |c| g.db.get(c).cmc)
+}
+
+/// is cd the blank card of a copy of a token with no card record?
+pub(crate) fn is_blank(g: &Game, cd: CardId) -> bool {
+    matches!(name_of(g, cd), COPIED_TOKEN | COPIED_ARTIFACT_TOKEN)
+}
+
+/// The copy of permanent t: its copiable values (CR 707.2) with the exceptions it was itself copied with (707.9b), and
+/// the copier's `own` on top. What only lasts a while (`revert_to`) is not copiable. A token with no card record and a
+/// face-down permanent (a 2/2 with no name or abilities) are built on a blank card.
+pub(crate) fn copy_of_perm(g: &Game, t: PermId, own: CopyExc) -> Option<CopyOf> {
+    let x = g.perm(t);
+    let facedown = x.cd.is_some() && x.data.truthy(DataKey::Facedown);
+    let blank = facedown || x.cd.is_none_or(|c| is_blank(g, c));
+    let mut o = if facedown { CopyExc::default() } else { x.exc };
+    let cd = if blank {
+        let art = !facedown && is_artifact_perm(g, t);
+        g.db.id(if art { COPIED_ARTIFACT_TOKEN } else { COPIED_TOKEN })?
+    } else {
+        x.cd?
+    };
+    if facedown {
+        o.pt = Some((2, 2));
+        o.colors = Some(Colors::NONE);
+    } else if x.cd.is_none() {
+        o.pt = o.pt.or(Some((x.pow, x.tgh)));
+        o.colors = o.colors.or(Some(x.colors));
+        o.fly |= x.fly;
+    }
+    let printed_vanishing = g.db.get(cd).kws.iter().any(|k| &**k == "vanishing");
+    let exc = CopyExc {
+        add_types: o.add_types.union(own.add_types),
+        add_subtype: own.add_subtype.or(o.add_subtype),
+        only_subtype: own.only_subtype.or(o.only_subtype),
+        pt: own.pt.or(o.pt),
+        colors: own.colors.or(o.colors),
+        fly: own.fly || o.fly,
+        haste: own.haste || o.haste,
+        not_legendary: (own.not_legendary || o.not_legendary) && !own.legendary,
+        // "except it has vanishing 3 if that creature doesn't have vanishing"
+        vanishing: if o.vanishing > 0 || printed_vanishing { o.vanishing } else { own.vanishing },
+        revert_to: own.revert_to,
+        name: own.name.or(o.name),
+        legendary: (own.legendary || o.legendary) && !own.not_legendary,
+        returns: own.returns || o.returns,
+        shy: own.shy || o.shy,
+        blinks: own.blinks || o.blinks,
+    };
+    Some(CopyOf { cd, exc, of: Some(t) })
+}
+
+/// would p's copy of x, with the exceptions `own`, be a second legendary permanent of one name under p? (The legend rule
+/// takes one of them away at once: legal, but only the enters effect is gained.)
+pub(crate) fn legend_dup(g: &Game, p: PlayerId, x: PermId, own: &CopyExc) -> bool {
+    if own.not_legendary || !(own.legendary || is_legendary(g, x)) {
+        return false;
+    }
+    let name: &str = match own.name.or(g.perm(x).exc.name) {
+        Some(c) => name_of(g, c),
+        None => g.perm(x).name,
+    };
+    g.player(p).perms.iter().chain(&g.player(p).lands).any(|&y| {
+        let z = g.perm(y);
+        z.on_bf && !z.phased && z.name == name && is_legendary(g, y)
+    })
+}
+
+/// what p's copy of x, with the exceptions `own`, is worth: `copy_value`, or only what entering does when the legend
+/// rule would take it (or the permanent it copies) away
+pub(crate) fn enter_copy_value(g: &Game, p: PlayerId, x: PermId, own: &CopyExc) -> f64 {
+    if legend_dup(g, p, x, own) {
+        return 0.5 * etb_value(g, p, x).max(0.0);
+    }
+    // an Aura the engine can't attach unless it is cast would sit on nothing
+    let cd = g.perm(x).cd;
+    if cd.is_some_and(|c| {
+        let d = g.db.get(c);
+        d.has_subtype("aura")
+            && crate::impls::common::aura_spec(g, c).is_none()
+            && !d.tags.str(Tag::Rem).is_some_and(crate::engine::zones::rem_is_static)
+    }) {
+        return 0.0;
+    }
+    let mut v = copy_value(g, p, x);
+    // a token with no card is rated as the expendable token it is; the copy of it is a creature that stays
+    if g.perm(x).cd.is_none() && g.is_creature(x) {
+        v = v.max(1.0 + 0.5 * epow(g, x) as f64);
+    }
+    // Necropotence: card draw on demand (a second one adds nothing)
+    let has = |n: &str| g.player(p).perms.iter().any(|&y| g.perm(y).name == n);
+    if g.perm(x).name == "Necropotence" && !has("Necropotence") {
+        v += 3.0;
+    }
+    v
+}
+
+/// "You may have this enter as a copy": a person picks one of `cands` or declines; the AI takes the one with the highest
+/// `value` if that is more than `floor`, else declines
+pub(crate) fn may_copy(
+    g: &Game,
+    p: PlayerId,
+    name: &str,
+    cands: &[PermId],
+    value: &dyn Fn(PermId) -> f64,
+    floor: f64,
+) -> Option<PermId> {
+    if crate::human::is_human(g, p) {
+        let prompt = format!("{name}: have it enter as a copy of which permanent?");
+        let cancel = Some("don't copy");
+        return crate::human::cards::pick_perm(g, p, "target", &prompt, cands, cancel).ok().flatten();
+    }
+    max_by(cands, value).filter(|&t| value(t) > floor)
+}
+
+/// the best permanent among `cands` for p's copy with the exceptions `own`, with its value
+fn best_of(g: &Game, p: PlayerId, cands: &[PermId], own: &CopyExc) -> Option<(PermId, f64)> {
+    let b = max_by(cands, |x| enter_copy_value(g, p, x, own))?;
+    Some((b, enter_copy_value(g, p, b, own)))
+}
+
 // ------------------------------------------------------------------ clones
-/// the exceptions of a clone card's copy
-fn clone_exc(name: &str) -> CopyExc {
+const SAKASHIMA: &str = "Sakashima the Impostor";
+/// a declined Sakashima is a 3/1 (`pval`): the AI copies only something better
+const SAKASHIMA_BODY: f64 = 2.5;
+
+/// what the clone card may copy
+fn clone_kind(name: &str) -> Kind {
     match name {
+        "Clever Impersonator" => Kind::Any,
+        "Copy Artifact" | "Sculpting Steel" => Kind::Artifact,
+        "Mirrormade" => Kind::ArtOrEnch,
+        "Copy Enchantment" => Kind::Enchantment,
+        _ => Kind::Creature,
+    }
+}
+
+/// the exceptions of a clone card's copy (c: that card)
+fn clone_exc(g: &Game, c: CardId) -> CopyExc {
+    match name_of(g, c) {
         "Mockingbird" => CopyExc { add_subtype: Some("bird"), fly: true, ..CopyExc::default() },
         "Copy Artifact" => CopyExc { add_types: Types::ENCHANTMENT, ..CopyExc::default() },
-        // Illusion in addition; the sacrifice when it becomes the target of a spell or ability needs that event
-        "Phantasmal Image" => CopyExc { add_subtype: Some("illusion"), ..CopyExc::default() },
+        // Illusion in addition, and the sacrifice when it becomes a target
+        "Phantasmal Image" => CopyExc { add_subtype: Some("illusion"), shy: true, ..CopyExc::default() },
         // --- Tiers 4/5 (yuriko): "except it's a Ninja in addition to its other creature types"
         "Sakashima's Student" => CopyExc { add_subtype: Some("ninja"), ..CopyExc::default() },
-        // --- card-models-2: "except it has vanishing 3 if that creature doesn't have vanishing" (no card here has it)
+        // --- card-models-2: "except it has vanishing 3 if that creature doesn't have vanishing"
         "Flesh Duplicate" => CopyExc { vanishing: 3, ..CopyExc::default() },
+        // its name, legendary in addition, and the return ability
+        SAKASHIMA => CopyExc { name: Some(c), legendary: true, returns: true, ..CopyExc::default() },
         _ => CopyExc::default(),
     }
 }
 
-/// You may have this enter as a copy of a permanent: the best legal one (the Oracle text's kind of target). Mockingbird's
-/// is the creature chosen as it was cast. With nothing to copy it enters as itself (a printed 0/0 dies).
+/// Mockingbird's creature: the one chosen as it was cast (its mana value checked then; none chosen: declined). Gone by
+/// the time it enters: chosen again among mana value at most the mana spent. Put onto the battlefield without being
+/// cast, no mana was spent: a creature with mana value 0.
+fn mockingbird_entry(g: &Game, p: PlayerId, own: &CopyExc) -> Option<PermId> {
+    let cands = copy_targets(g, Kind::Creature);
+    let mut spent = 0;
+    if g.entry_was_cast {
+        match g.cast_target {
+            Some(t) if cands.contains(&t) => return Some(t),
+            Some(_) => spent = g.entering_spent,
+            None => return None,
+        }
+    }
+    let within: Vec<PermId> = cands.into_iter().filter(|&x| mana_value(g, x) <= spent).collect();
+    may_copy(g, p, MOCKINGBIRD, &within, &|x| enter_copy_value(g, p, x, own), f64::NEG_INFINITY)
+}
+
+/// You may have this enter as a copy of a permanent (the Oracle text's kind of target). With nothing copied it enters as
+/// itself (a printed 0/0 dies).
 pub(crate) fn clone_copy(g: &mut Game, p: PlayerId, c: CardId) -> Option<CopyOf> {
-    let name = name_of(g, c);
+    let name = name_of(g, c).to_string();
+    let own = clone_exc(g, c);
     let t = if name == MOCKINGBIRD {
-        g.cast_target.filter(|&t| copyable(g, p, t, Kind::Creature))?
+        mockingbird_entry(g, p, &own)?
     } else {
-        best_copy(g, p, kind_of(name), None, None)?.0
+        let kind = clone_kind(&name);
+        // the AI: a creature clone is a 0/0 without a copy, so anything does; a noncreature one stays itself rather than
+        // lose its card to the legend rule; Sakashima keeps its own body rather than copy a lesser one
+        let floor = match kind {
+            _ if name == SAKASHIMA => SAKASHIMA_BODY,
+            Kind::Creature | Kind::Any => f64::NEG_INFINITY,
+            _ => 0.0,
+        };
+        may_copy(g, p, &name, &copy_targets(g, kind), &|x| enter_copy_value(g, p, x, &own), floor)?
     };
-    let exc = clone_exc(name);
+    let copy = copy_of_perm(g, t, own)?;
     crate::glog!(g, "    {} enters as a copy of {}", name, g.perm(t).name);
-    Some(CopyOf { cd: g.perm(t).cd?, exc })
+    Some(copy)
 }
 
 /// the AI casts a clone only when something worth copying is out
 pub(crate) fn clone_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
-    let kind = kind_of(name_of(g, c));
-    match best_copy(g, p, kind, None, None) {
+    let kind = clone_kind(name_of(g, c));
+    match best_of(g, p, &copy_targets(g, kind), &clone_exc(g, c)) {
         Some((_, v)) if v >= 3.0 => 50 + (3.0 * v).min(25.0) as i32,
         _ => 0,
     }
 }
 
-/// --- Tiers 4/5 (yuriko): what the best creature copy is worth to p (Sakashima's Student's ninjutsu choice)
-pub(crate) fn best_creature_copy(g: &Game, p: PlayerId) -> Option<f64> {
-    best_copy(g, p, Kind::Creature, None, None).map(|b| b.1)
+/// --- Tiers 4/5 (yuriko): what the best creature copy is worth to p (Sakashima's Student's ninjutsu choice; `leaving`:
+/// the attacker that goes back to hand first). None: nothing whose copy would live and be worth anything
+pub(crate) fn best_creature_copy(g: &Game, p: PlayerId, leaving: PermId) -> Option<f64> {
+    let cands: Vec<PermId> = creature_copies(g).into_iter().filter(|&x| x != leaving).collect();
+    let own = CopyExc { add_subtype: Some("ninja"), ..CopyExc::default() };
+    best_of(g, p, &cands, &own).map(|b| b.1).filter(|&v| v > 0.0)
 }
 
-/// --- urdragon (Cursed Mirror): the creatures p may copy, and the best of them with its copy value
-pub(crate) fn creature_copies(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.players
-        .iter()
-        .filter(|q| q.alive)
-        .flat_map(|q| q.perms.iter().copied())
-        .filter(|&x| copyable(g, p, x, Kind::Creature))
-        .collect()
+/// --- urdragon (Cursed Mirror): the creatures that may be copied, and the best of them with its copy value
+pub(crate) fn creature_copies(g: &Game) -> Vec<PermId> {
+    copy_targets(g, Kind::Creature)
 }
 
 pub(crate) fn best_creature_copy_perm(g: &Game, p: PlayerId) -> Option<(PermId, f64)> {
-    best_copy(g, p, Kind::Creature, None, None)
+    best_of(g, p, &creature_copies(g), &CopyExc::default())
+}
+
+// ------------------------------------------------------------------ the abilities a copy is given
+/// is m on the battlefield under p with its abilities, carrying the copy exception `has`?
+fn given(g: &Game, p: PlayerId, m: PermId, has: fn(&CopyExc) -> bool) -> bool {
+    let x = g.perm(m);
+    x.on_bf && !x.phased && !x.neutered && x.owner == p && has(&x.exc)
+}
+
+/// can p activate m's "{2}{U}{U}: Return it to its owner's hand at the beginning of the next end step" now?
+pub(crate) fn can_return(g: &Game, p: PlayerId, m: PermId) -> bool {
+    given(g, p, m, |e| e.returns) && !crate::cardcode::ability_locked(g, m, p)
+}
+
+/// the cost is paid: the ability goes on the stack, and as it resolves the return is set up
+pub(crate) fn return_activated(g: &mut Game, p: PlayerId, m: PermId) -> Res {
+    let name = "return it at the next end step";
+    if crate::engine::stack::ability_window(g, p, Some(m), name, Some(3.0), None)? {
+        g.perm_mut(m).data.set(DataKey::ReturnEnd, Val::Bool(true));
+        crate::glog!(g, "    {} returns at the beginning of the next end step", g.perm(m).name);
+    }
+    Ok(())
+}
+
+/// the delayed trigger, at the beginning of each end step (`cardcode::delayed_end_step`)
+pub fn end_step_returns(g: &mut Game) -> Res {
+    let due: Vec<PermId> = g
+        .players
+        .iter()
+        .flat_map(|q| q.perms.iter().copied())
+        .filter(|&m| g.perm(m).data.truthy(DataKey::ReturnEnd))
+        .collect();
+    for m in due {
+        g.perm_mut(m).data.remove(DataKey::ReturnEnd);
+        let o = g.perm(m).owner;
+        if crate::engine::stack::trigger_window(g, o, Some(m), "return it to its owner's hand", Some(2.0))?
+            && g.perm(m).on_bf
+            && !g.perm(m).phased
+        {
+            crate::glog!(g, "    {} returns to its owner's hand", g.perm(m).name);
+            crate::engine::zones::bounce(g, m)?;
+        }
+    }
+    Ok(())
+}
+
+/// The AI's use of the return (after combat, so the card is recast on its next turn): when something else on the
+/// battlefield is worth much more to copy than what this copy is
+pub fn granted_options(g: &mut Game, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
+    if post != Some(true) || g.active != Some(p) {
+        return Ok(vec![]);
+    }
+    let mut out = vec![];
+    for m in g.player(p).perms.clone() {
+        if !can_return(g, p, m) || g.perm(m).data.truthy(DataKey::ReturnEnd) || !can_pay(g, p, 2, "UU", false) {
+            continue;
+        }
+        // (m itself leaves first, so its legendary name is no clash with the next copy)
+        let own = CopyExc { not_legendary: true, ..CopyExc::default() };
+        let cands: Vec<PermId> = copy_targets(g, Kind::Creature).into_iter().filter(|&x| x != m).collect();
+        let Some((t, v)) = best_of(g, p, &cands, &own) else { continue };
+        let gain = v - pval(g, m);
+        if gain < 3.0 {
+            continue;
+        }
+        out.push(Opt {
+            utility: 0.5 + 0.3 * gain,
+            label: format!("{}: return to hand, to copy {}", g.perm(m).name, g.perm(t).name),
+            act: Some(Action::Plan { f: return_go, arg: m.0 as i64 }),
+        });
+    }
+    Ok(out)
+}
+
+fn return_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+    let m = PermId(arg as u32);
+    if !can_return(g, p, m) || !can_pay(g, p, 2, "UU", false) {
+        return Ok(false);
+    }
+    pay(g, p, 2, "UU", false)?;
+    return_activated(g, p, m)?;
+    Ok(true)
+}
+
+/// Estrid's Invocation's copy: "At the beginning of your upkeep, you may exile this enchantment. If you do, return it to
+/// the battlefield under its owner's control." It comes back as the card and may copy something else. The AI does it when
+/// copying again (with the enters effects) is worth more than what it keeps.
+fn blink_upkeep(g: &mut Game, p: PlayerId) -> Res {
+    for m in g.player(p).perms.clone() {
+        if g.over || !given(g, p, m, |e| e.blinks) {
+            continue;
+        }
+        if !crate::engine::stack::trigger_window(g, p, Some(m), "exile and return it", Some(2.0))? || !g.perm(m).on_bf {
+            continue;
+        }
+        let yes = if crate::human::is_human(g, p) {
+            let prompt = format!("{}: exile it and return it (it may copy again)?", g.perm(m).name);
+            crate::human::choices::yes_no(g, p, &prompt)?
+        } else {
+            let own = CopyExc { blinks: true, ..CopyExc::default() };
+            copy_targets(g, Kind::Enchantment)
+                .into_iter()
+                .filter(|&x| x != m && g.perm(x).owner == p)
+                .any(|x| enter_copy_value(g, p, x, &own) + etb_value(g, p, x).max(0.0) > pval(g, m) + 0.5)
+        };
+        if yes {
+            crate::impls::t2::blink(g, p, m)?;
+        }
+    }
+    Ok(())
 }
 
 fn zero_prio(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
@@ -200,8 +504,11 @@ fn mockingbird_plan(g: &Game, p: PlayerId, c: CardId) -> Option<(u32, PermId, f6
         let (gn, pips) = cost_of_x(g, p, c, x as i32);
         gn + pips.chars().count() as u32
     };
-    let (t, v) = best_copy(g, p, Kind::Creature, None, Some(spent(most)))?;
-    let mv = g.db.get(g.perm(t).cd?).cmc;
+    let limit = spent(most);
+    let cands: Vec<PermId> =
+        copy_targets(g, Kind::Creature).into_iter().filter(|&x| mana_value(g, x) <= limit).collect();
+    let (t, v) = best_of(g, p, &cands, &clone_exc(g, c))?;
+    let mv = mana_value(g, t);
     // the smallest X whose whole cost reaches it, which a reducer makes larger than mv - 1 and a tax smaller
     let x = (0..=most).find(|&x| spent(x) >= mv)?;
     if v < 3.0 || !payable(x) {
@@ -292,17 +599,25 @@ fn token_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     crate::glog!(g, "    {n}: a token copy of {}", g.perm(t).name);
     // Molten Duplication's token is an artifact in addition to its other types
     let exc = (n == "Molten Duplication").then(|| CopyExc { add_types: Types::ARTIFACT, ..CopyExc::default() });
-    if let Some(m) = enter_token_copy_with(g, p, cd, exc)?
+    let made = if is_blank(g, cd) {
+        let ms = token_copy_of(g, p, t, &[])?; // a clone of a token: the token's values are on the permanent
+        if let (Some(e), Some(&m)) = (exc, ms.first()) {
+            g.perm_mut(m).exc.add_types = g.perm(m).exc.add_types.union(e.add_types);
+        }
+        ms.first().copied()
+    } else {
+        enter_token_copy_with(g, p, cd, exc)?
+    };
+    if let Some(m) = made
         && g.perm(m).on_bf
+        && !lasting
     {
-        if !lasting {
-            let x = g.perm_mut(m);
-            x.sick = false; // haste
-            if n == "Heat Shimmer" {
-                x.temp = true; // exiled at the end step
-            } else {
-                x.data.set(DataKey::EotSac, Val::Bool(true)); // sacrificed at the end step
-            }
+        let x = g.perm_mut(m);
+        x.sick = false; // haste
+        if n == "Heat Shimmer" {
+            x.temp = true; // exiled at the end step
+        } else {
+            x.data.set(DataKey::EotSac, Val::Bool(true)); // sacrificed at the end step
         }
     }
     Ok("gy")
@@ -521,9 +836,17 @@ fn stormdrake_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 
 // ------------------------------------------------------------------ registration
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
-    for n in
-        ["Clever Impersonator", "Phantasmal Image", "Flesh Duplicate", "Copy Artifact", "Mirrormade", "Sculpting Steel"]
-    {
+    for n in [
+        "Clone",
+        SAKASHIMA,
+        "Clever Impersonator",
+        "Phantasmal Image",
+        "Flesh Duplicate",
+        "Copy Artifact",
+        "Mirrormade",
+        "Sculpting Steel",
+        "Copy Enchantment",
+    ] {
         let c = r.card(db, n)?;
         c.enter_copy = Some(clone_copy);
         c.prio = Some(clone_prio);
@@ -558,6 +881,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
 /// counter comes off each of p's permanents with vanishing; when the last is removed, p sacrifices it. Called by
 /// `turn::upkeep` (the copy has the copied card's hooks, not Flesh Duplicate's).
 pub fn vanishing_upkeep(g: &mut Game, p: PlayerId) -> Res {
+    blink_upkeep(g, p)?; // Estrid's Invocation
     let ms: Vec<PermId> = g
         .player(p)
         .perms
@@ -584,13 +908,13 @@ pub fn vanishing_upkeep(g: &mut Game, p: PlayerId) -> Res {
 }
 
 // ------------------------------------------------------------------ --- card-models-2: Phantasmal Image
-/// "When this creature becomes the target of a spell or ability, sacrifice it.": m (a Phantasmal Image, as a copy:
-/// its card is in `phys`) became the target of a spell or ability; the trigger goes on the stack and its controller
+/// "When this creature becomes the target of a spell or ability, sacrifice it.": m (a copy with that ability: a
+/// Phantasmal Image's, or a copy of one) became the target of a spell or ability; the trigger goes on the stack and its controller
 /// sacrifices it. True if it was an Image (whether or not the trigger was countered). Called where the engine aims
 /// at a permanent: targeted removal (`removal::apply_removal`), an ability aimed as it goes on the stack, equip.
 pub fn image_targeted(g: &mut Game, m: PermId) -> Res<bool> {
     let x = g.perm(m);
-    if !x.on_bf || x.neutered || x.phys.is_none_or(|c| name_of(g, c) != "Phantasmal Image") {
+    if !x.on_bf || x.neutered || !x.exc.shy {
         return Ok(false);
     }
     let o = x.owner;
@@ -603,7 +927,7 @@ pub fn image_targeted(g: &mut Game, m: PermId) -> Res<bool> {
     Ok(true)
 }
 
-/// m is a Phantasmal Image (as a copy): targeting it sacrifices it, so the AI never equips it
+/// m is a copy with Phantasmal Image's ability: targeting it sacrifices it, so the AI never equips it
 pub fn is_image(g: &Game, m: PermId) -> bool {
-    g.perm(m).phys.is_some_and(|c| name_of(g, c) == "Phantasmal Image") && !g.perm(m).neutered
+    g.perm(m).exc.shy && !g.perm(m).neutered
 }

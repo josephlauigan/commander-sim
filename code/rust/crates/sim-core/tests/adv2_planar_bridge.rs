@@ -31,6 +31,8 @@ fn person(g: &mut Game, name: &'static str, yes: bool) -> Arc<Mutex<Vec<String>>
                 Answer::Action(json!({"do":"pass"}))
             } else if r.kind == "search" {
                 Answer::Pick(r.choices.iter().position(|c| c.contains(name)).unwrap())
+            } else if r.prompt.contains("enter as a copy") {
+                Answer::Pick(r.choices.iter().position(|c| c.contains("Wurmcoil")).unwrap())
             } else if r.prompt.contains("pay 2 life") {
                 if yes { Answer::Yes } else { Answer::No }
             } else if r.prompt.contains("reveal a card") && !yes {

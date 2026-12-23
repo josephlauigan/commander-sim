@@ -66,6 +66,11 @@ fn in_hand_or_lib(g: &Game, p: PlayerId, name: &str) -> bool {
 /// pay for a card of this name in hand and cast it (the normal counter window); false if it can't be cast or was
 /// countered
 fn cast_hand(g: &mut Game, p: PlayerId, name: &str) -> Res<bool> {
+    cast_hand_at(g, p, name, None)
+}
+
+/// `cast_hand` with the permanent the spell is aimed at (`Ctx::target`)
+fn cast_hand_at(g: &mut Game, p: PlayerId, name: &str, target: Option<PermId>) -> Res<bool> {
     let Some(c) = in_hand(g, p, name) else { return Ok(false) };
     if !castable(g, p, c, "hand") {
         return Ok(false);
@@ -75,7 +80,7 @@ fn cast_hand(g: &mut Game, p: PlayerId, name: &str) -> Res<bool> {
         return Ok(false);
     }
     pay_spell(g, p, c, gn, &pips, false)?;
-    cast_card(g, p, c, "hand", Ctx::default())
+    cast_card(g, p, c, "hand", Ctx { target, ..Ctx::default() })
 }
 
 /// `cast_hand` for a card of one of these names in the graveyard that has flashback until end of turn (Snapcaster Mage):
@@ -816,7 +821,8 @@ fn copy_kinnan(g: &mut Game, p: PlayerId) -> Res<bool> {
     if let Some(c) = in_hand(g, p, SHIMMER) {
         return Ok(gd::cast_copy_spell(g, p, c, k, true)? && bf(g, p, KINNAN).is_some());
     }
-    Ok(cast_hand(g, p, gd::MIRROR)? && bf(g, p, gd::MIRROR).is_some())
+    // the Mirror enters as the Kinnan named here, so it is a Kinnan that must be on p's side afterwards
+    Ok(cast_hand_at(g, p, gd::MIRROR, Some(k))? && bf(g, p, KINNAN).is_some())
 }
 
 fn copied_kinnan_keys(g: &Game, p: PlayerId) -> Vec<PermId> {

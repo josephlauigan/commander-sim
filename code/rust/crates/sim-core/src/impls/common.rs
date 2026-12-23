@@ -360,7 +360,8 @@ fn aura_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         let colors = g.perm(src).cd.map_or(Colors::NONE, |c| g.db.get(c).colors);
         let legal = |g: &Game, h: PermId| can_attach_host(g, spec, colors, Some(src), h);
         let human = human_of(g, owner(g, src)).is_some();
-        host = if g.last_cast_etb && !g.aura_put {
+        // (a copy of the Aura was not cast as an Aura spell: its host is picked as it enters)
+        host = if g.last_cast_etb && !g.aura_put && g.perm(src).phys.is_none() {
             // the spell resolved (it was checked just before it entered): it goes where it was aimed
             g.cast_target.filter(|&h| legal(g, h))
         } else if let Some(h) = host {
@@ -444,7 +445,7 @@ pub fn attached_bonus(g: &Game, m: PermId) -> (i32, i32) {
         dp += 2;
         dt += 2;
     }
-    if x.cd.is_none() && !x.data.is_empty() {
+    if (x.cd.is_none() || x.phys.is_some()) && !x.data.is_empty() {
         for f in &g.registry.token_pt {
             let (a, b) = f(g, m);
             dp += a;
@@ -2470,11 +2471,7 @@ fn spark_copy(g: &mut Game, p: PlayerId, _c: CardId) -> Option<crate::state::Cop
         .copied()
         .filter(|&x| {
             let y = g.perm(x);
-            y.on_bf
-                && !y.phased
-                && y.cd.is_some()
-                && (g.is_creature(x) || card_is(g, x, Types::PLANESWALKER))
-                && !y.token
+            y.on_bf && !y.phased && (g.is_creature(x) || card_is(g, x, Types::PLANESWALKER))
         })
         .collect();
     let best = if crate::human::is_human(g, p) {
@@ -2500,10 +2497,8 @@ fn spark_copy(g: &mut Game, p: PlayerId, _c: CardId) -> Option<crate::state::Cop
     };
     let best = best?;
     crate::glog!(g, "    Spark Double enters as a copy of {}", g.perm(best).name);
-    Some(crate::state::CopyOf {
-        cd: g.perm(best).cd.unwrap(),
-        exc: crate::state::CopyExc { not_legendary: true, ..crate::state::CopyExc::default() },
-    })
+    let exc = crate::state::CopyExc { not_legendary: true, ..crate::state::CopyExc::default() };
+    crate::impls::t6_copies::copy_of_perm(g, best, exc)
 }
 
 /// the extra counter Spark Double's copy enters with (`zones::enter`): 1 when `phys` (the card that entered) is Spark

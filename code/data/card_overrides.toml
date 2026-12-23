@@ -531,7 +531,7 @@ note = "{1}{U} instant: look at the top four cards of your library (fewer if the
 
 ["Phyrexian Metamorph"]
 status = "Partial"
-note = "Partial while T1-L7 and T1-L9 are open for JD (not accepted). {3}{U/P} artifact creature: \"You may have this creature enter as a copy of any artifact or creature on the battlefield, except it's an artifact in addition to its other types.\" The {U/P} is paid with {U} or 2 life by every cast: the AI pays 2 life only when its mana, last-resort Treasures and Priest sacrifices included, can't pay the {U}, and only while its life is above 10 before the payment (T1-L2: engine::mana `phyrexian_split`, `PHYREXIAN_LIFE_FLOOR`, PROVISIONAL), a person is asked \"pay {U/P} with mana or life?\" (one way to pay: no question); no Phyrexian life is paid while the life total can't change (CR 119.8: Teferi's Protection, Flare of Fortitude) or is below the payment (CR 119.4). The copy is a replacement effect (`enter_copy`, impls/thrax_spells.rs metamorph_copy): a person picks any artifact or creature on the battlefield, on any side, not phased out (a commander, a legendary and a token that is a card's copy too) or declines, and then it enters as a 0/0 and dies; the AI copies the creature or artifact worth most (`pval`; never a commander, never an unentered Clone card, not phased out; its legend rule with its own legendary is as before), and with nothing to copy it enters as a 0/0 and dies. Both get artifact in addition. The copy takes the chosen permanent's copy exceptions too (a token's power and toughness, colour and types, CR 707.9b). Limits found, each open for JD (not accepted): T1-L3 the AI never copies a commander; T1-L7 a token with no card behind it (a Treasure, a Soldier) can't be copied by anyone (the copy is made from a card), a person can copy a token that is a card's copy; T1-L8 the AI's cast priority does not look for something to copy, so it may cast it with nothing worth copying (it then dies as a 0/0); T1-L9 an artifact land can't be copied (lands are not in the permanent list; copying an Astral Dragon land token would put a land card in as a nonland permanent: the same gap). tests/cards_thrax_spells.rs, tests/practice_thrax_spells.rs"
+note = "Partial while T1-L8 is open for JD (not accepted). {3}{U/P} artifact creature: \"You may have this creature enter as a copy of any artifact or creature on the battlefield, except it's an artifact in addition to its other types.\" The {U/P} is paid with {U} or 2 life by every cast: the AI pays 2 life only when its mana, last-resort Treasures and Priest sacrifices included, can't pay the {U}, and only while its life is above 10 before the payment (T1-L2: engine::mana `phyrexian_split`, `PHYREXIAN_LIFE_FLOOR`, PROVISIONAL), a person is asked \"pay {U/P} with mana or life?\" (one way to pay: no question); no Phyrexian life is paid while the life total can't change (CR 119.8: Teferi's Protection, Flare of Fortitude) or is below the payment (CR 119.4). The copy is a replacement effect (`enter_copy`, impls/thrax_spells.rs metamorph_copy): a person picks any artifact or creature on the battlefield, on any side, not phased out (tokens, commanders, their own legends and artifact lands included) or declines, and then it enters as a 0/0 and dies; the AI copies the one worth most (`pval`; a second copy of its own legend counts 0; never an unentered Clone card), and with nothing to copy it enters as a 0/0 and dies. The copy is an artifact in addition and takes the chosen permanent's copiable values and copy exceptions (CR 707.2, 707.9b); a copied land is a land. Limit found, open for JD (not accepted): T1-L8 the AI's cast priority does not look for something to copy, so it may cast it with nothing worth copying (it then dies as a 0/0). tests/cards_thrax_spells.rs, tests/practice_thrax_spells.rs"
 
 ["Zombie Infestation"]
 # --- gix (B): hand-written (impls/gix_outlets.rs) for the same reason
@@ -992,7 +992,7 @@ types = "E"
 tags = ""
 dsl = []
 status = "Full"
-note = "copies the best enchantment on the battlefield"
+note = "as it enters it may become a copy (a replacement effect): a person picks any enchantment on the battlefield, tokens, commanders and their own legends included, or declines; the AI takes the one worth most to it (t6_copies::enter_copy_value); a copied Aura picks its host as it enters (the AI leaves out Auras the engine can only attach as they are cast); the AI casts it when a copy worth 3 or more is out. tests/fix_copies.rs"
 
 ["Council's Judgment"]
 types = "S"
@@ -4274,7 +4274,7 @@ note = "a Thopter per artifact spell; {1}{U}, sacrifice two artifacts: draw (spa
 
 ["Sakashima's Protege"]
 status = "Full"
-note = "flash; cascade; enters as a copy of the best permanent that entered this turn (the copy is made as a token copy)"
+note = "flash; cascade (a cast trigger); as it enters it may become a copy of any permanent that entered this turn (a replacement effect): a person picks or declines, the AI copies one worth 4 or more, else it stays a 3/1. tests/fix_copies.rs"
 
 ["Sakura-Tribe Elder"]
 tags = "pow=1 tgh=1"
@@ -4689,7 +4689,7 @@ note = "end step: blink the best ETB creature; grows when creatures are exiled"
 tags = "pow=0 tgh=0"
 dsl = []
 status = "Full"
-note = "enters as a copy of your best creature or planeswalker with a +1 counter"
+note = "enters as a copy of a creature or planeswalker you control (tokens and commanders included), not legendary, with an additional +1/+1 (or loyalty) counter; a person picks or declines, the AI takes the one worth most"
 
 ["Spectacle Summit"]
 status = "Full"
@@ -8769,31 +8769,31 @@ note = "a hasty token copy of your best creature, sacrificed at the end step; fl
 
 ["Clever Impersonator"]
 status = "Full"
-note = "enters as a copy of the best nonland permanent on the battlefield, as a replacement effect (printed 0/0: no stand-in body, so only the copied permanent's enters effects happen; the card goes to the graveyard as Clever Impersonator); cast only when a copy worth 3 or more is out; with nothing to copy it enters as a 0/0 and dies"
+note = "as it enters it may become a copy (a replacement effect): a person picks any nonland permanent on the battlefield, tokens, commanders and their own legends included, or declines; the AI takes the one worth most to it (t6_copies::enter_copy_value); printed 0/0, so declined it dies; the card goes to the graveyard as Clever Impersonator. Treasures, Clues and Food are player counters here, not permanents, so they can't be picked. tests/fix_copies.rs"
 
 ["Mockingbird"]
 status = "Full"
-note = "{X}{U}: the AI picks the cheapest X that reaches the best creature (mana value at most the mana spent, X+1; copy worth 3 or more); it enters as a copy of it, except it is a Bird in addition and has flying; the card goes to the graveyard as Mockingbird"
+note = "{X}{U}: the creature is chosen as it is cast (mana value at most the mana spent, X+1; a person picks, any creature, or none; the AI picks the cheapest X that reaches the best one worth 3 or more); it enters as a copy of it, except it is a Bird in addition and has flying. Put onto the battlefield without being cast, only mana value 0. The card goes to the graveyard as Mockingbird. tests/fix_copies.rs"
 
 ["Phantasmal Image"]
 status = "Approximate"
-note = "enters as a copy of the best creature, except it is an Illusion in addition (printed 0/0, no stand-in); when it becomes the target of a spell or ability it is sacrificed (t6_copies::image_targeted, a trigger: targeted removal of any kind, equip; the AI never equips it). Approximation: a spell or ability that targets it without removing it (a pump, an Aura) does not make it be sacrificed (card-models-2)"
+note = "as it enters it may become a copy (a replacement effect): a person picks any creature on the battlefield, tokens, commanders and their own legends included, or declines; the AI takes the one worth most to it (t6_copies::enter_copy_value), except it is an Illusion in addition and it is sacrificed when it becomes the target of a spell or ability (t6_copies::image_targeted: targeted removal of any kind, equip; a copy of the copy has it too; the AI never equips it). Approximation: a spell or ability that targets it without removing it (a pump, an Aura) does not make it be sacrificed. tests/fix_copies.rs"
 
 ["Flesh Duplicate"]
 status = "Full"
-note = "enters as a copy of the best creature (printed 0/0, no stand-in), except it has vanishing 3 (CopyExc::vanishing: three time counters, one off at each of your upkeeps, sacrificed when the last goes, t6_copies::vanishing_upkeep; card-models-2). No card in the pool has vanishing of its own to keep"
+note = "as it enters it may become a copy (a replacement effect): a person picks any creature on the battlefield, tokens, commanders and their own legends included, or declines; the AI takes the one worth most to it (t6_copies::enter_copy_value), except it has vanishing 3 if that creature has none (three time counters, one off at each of your upkeeps, sacrificed when the last goes, t6_copies::vanishing_upkeep). tests/fix_copies.rs"
 
 ["Copy Artifact"]
 status = "Full"
-note = "enters as a copy of the best artifact (rocks and enters effects count), except it is an enchantment in addition to its other types"
+note = "as it enters it may become a copy (a replacement effect): a person picks any artifact on the battlefield, tokens, commanders and their own legends included, or declines; the AI takes the one worth most to it (t6_copies::enter_copy_value), an artifact land too (it is then a land), except it is an enchantment in addition; declined, it stays an enchantment that does nothing. tests/fix_copies.rs"
 
 ["Mirrormade"]
 status = "Full"
-note = "enters as a copy of the best artifact or enchantment on the battlefield, as a replacement effect; the card goes to the graveyard as Mirrormade"
+note = "as it enters it may become a copy (a replacement effect): a person picks any artifact or enchantment on the battlefield, tokens, commanders and their own legends included, or declines; the AI takes the one worth most to it (t6_copies::enter_copy_value); declined, it stays an enchantment that does nothing; the card goes to the graveyard as Mirrormade. tests/fix_copies.rs"
 
 ["Sculpting Steel"]
 status = "Full"
-note = "enters as a copy of the best artifact on the battlefield, as a replacement effect (a copy of Cursed Mirror may then become a copy of a creature, with haste); the card goes to the graveyard as Sculpting Steel"
+note = "as it enters it may become a copy (a replacement effect): a person picks any artifact on the battlefield, tokens, commanders and their own legends included, or declines; the AI takes the one worth most to it (t6_copies::enter_copy_value), an artifact land too (it is then a land); a copy of Cursed Mirror may then become a copy of a creature, with haste; the card goes to the graveyard as Sculpting Steel. tests/fix_copies.rs"
 
 ["Imposter Mech"]
 status = "Partial"
@@ -11064,3 +11064,12 @@ note = "taps for {B} only: the {T}, sacrifice a Swamp: add {B}{B}{B}{B} ability 
 
 ["Foot Headquarters"]
 paths_ok = "compiled: the enter life gain, the one path (zones::lands_entered fires a land's enter trigger through dsl::fire; Phase 3, land_etb_fx is gone); card code: the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
+
+# --- fix-copies-2026-12-22: Clone and Sakashima the Impostor had no copy code
+["Clone"]
+status = "Full"
+note = "as it enters it may become a copy of any creature on the battlefield (a replacement effect): a person picks, tokens, commanders and their own legends included, or declines; the AI takes the one worth most to it; printed 0/0, so declined it dies; the card goes to the graveyard as Clone. tests/fix_copies.rs"
+
+["Sakashima the Impostor"]
+status = "Full"
+note = "as it enters it may become a copy of any creature on the battlefield, except its name is Sakashima the Impostor, it is legendary in addition, and it has {2}{U}{U}: return it to its owner's hand at the beginning of the next end step (t6_copies::return_activated / end_step_returns; the AI uses it after combat when something else is worth much more to copy). Declined, it is the printed 3/1. tests/fix_copies.rs"

@@ -891,6 +891,7 @@ pub fn delayed_end_step(g: &mut Game, p: PlayerId) -> Res {
     if !g.t12_due.is_empty() {
         crate::impls::t12_kaalia_sythis::end_returns(g)?; // --- Tiers 1/2 (kaalia-sythis): Avacyn, Liesa
     }
+    crate::impls::t6_copies::end_step_returns(g)?; // Sakashima the Impostor's return
     Ok(())
 }
 

@@ -107,11 +107,11 @@ const STUDENT: &str = "Sakashima's Student";
 const SKULLSNATCHER: &str = "Skullsnatcher";
 
 /// the worth of putting card c in by ninjutsu, when it isn't its power: Kaito (a 3/4 walker that stays), Sakashima's
-/// Student (what it would copy; nothing to copy: never)
-pub fn ninja_worth(g: &Game, p: PlayerId, c: CardId) -> Option<i32> {
+/// Student (what it would copy once the attacker `leaving` has gone back; nothing to copy: never)
+pub fn ninja_worth(g: &Game, p: PlayerId, c: CardId, leaving: PermId) -> Option<i32> {
     match cname(g, c) {
         KAITO => Some(5),
-        STUDENT => Some(crate::impls::t6_copies::best_creature_copy(g, p).map_or(-100, |v| v.round() as i32)),
+        STUDENT => Some(crate::impls::t6_copies::best_creature_copy(g, p, leaving).map_or(-100, |v| v.round() as i32)),
         _ => None,
     }
 }

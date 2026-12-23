@@ -88,8 +88,8 @@ fn bomb_or_pow(g: &Game, c: CardId) -> i32 {
 
 /// a Ninja's worth for the ninjutsu choice: `bomb_or_pow`, or the Tiers 4/5 (yuriko) card's own (Kaito, Sakashima's
 /// Student: what it would copy)
-fn ninja_worth(g: &Game, p: PlayerId, c: CardId) -> i32 {
-    crate::impls::t45_yuriko::ninja_worth(g, p, c).unwrap_or_else(|| bomb_or_pow(g, c))
+fn ninja_worth(g: &Game, p: PlayerId, c: CardId, leaving: PermId) -> i32 {
+    crate::impls::t45_yuriko::ninja_worth(g, p, c, leaving).unwrap_or_else(|| bomb_or_pow(g, c))
 }
 
 /// the first item with the highest key, for keys that are tuples (Python's `max(xs, key=...)`)
@@ -223,6 +223,7 @@ pub fn ninjutsu(g: &mut Game, p: PlayerId, atk: &mut Vec<PermId>, _d: PlayerId, 
         if name(g, pl.cmd) == "Yuriko, the Tiger's Shadow" && pl.cmd_in_zone {
             cands.push((pl.cmd, true));
         }
+        let a = first_min(&unbl, |m| (pval(g, m), -epow(g, m))).unwrap(); // the attacker that goes back
         let mut best: Option<(i32, CardId, bool, u32, &'static str)> = None;
         for (c, yuri) in cands {
             let n = name(g, c);
@@ -236,14 +237,13 @@ pub fn ninjutsu(g: &mut Game, p: PlayerId, atk: &mut Vec<PermId>, _d: PlayerId, 
             if !can_pay(g, p, gen_, pips, false) {
                 continue;
             }
-            let v = ninja_worth(g, p, c) + if yuri { 6 } else { 0 } + if has_ninjutsu(n) { 3 } else { 0 };
+            let v = ninja_worth(g, p, c, a) + if yuri { 6 } else { 0 } + if has_ninjutsu(n) { 3 } else { 0 };
             if best.is_none_or(|b| v > b.0) {
                 best = Some((v, c, yuri, gen_, pips));
             }
         }
         let Some((_, c, yuri, gen_, pips)) = best else { return Ok(()) };
-        let a = first_min(&unbl, |m| (pval(g, m), -epow(g, m))).unwrap();
-        if pval(g, a) > (ninja_worth(g, p, c) + 3) as f64 && !yuri {
+        if pval(g, a) > (ninja_worth(g, p, c, a) + 3) as f64 && !yuri {
             return Ok(());
         }
         pay(g, p, gen_, pips, false)?;

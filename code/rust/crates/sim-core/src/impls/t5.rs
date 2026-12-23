@@ -21,7 +21,7 @@ use crate::engine::zones::{
 use crate::flow::Res;
 use crate::hooks::{Action, Assign, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::state::{CopyExc, CopyOf, Ctx, DataKey, Game, PermData, Val};
+use crate::state::{Ctx, DataKey, Game, PermData, Val};
 use crate::sym::Sym;
 use crate::tag::Tag;
 
@@ -822,23 +822,6 @@ fn thief(g: &Game, src: Src, p: PlayerId) -> bool {
     p != owner(g, src)
 }
 
-/// enters as a copy of the best enchantment on the battlefield (the `enter_copy` slot)
-fn copy_ench(g: &mut Game, _p: PlayerId, _c: CardId) -> Option<CopyOf> {
-    let cs: Vec<PermId> = g
-        .players
-        .iter()
-        .flat_map(|q| q.perms.iter().copied())
-        .filter(|&x| {
-            g.perm(x).cd.is_some_and(|c| {
-                let d = g.db.get(c);
-                d.types.has(Types::ENCHANTMENT) && !d.has_subtype("aura")
-            })
-        })
-        .collect();
-    let best = max_by(&cs, |x| pval(g, x) + if cname(g, x) == "Necropotence" { 3.0 } else { 0.0 })?;
-    Some(CopyOf { cd: g.perm(best).cd?, exc: CopyExc::default() })
-}
-
 /// +1: mill two (the opponent with the most cards), draw
 fn jace_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     let opps: Vec<PlayerId> = g.opps(p).collect();
@@ -1104,8 +1087,6 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.skip_draw = Some(conf_draw);
     c.upkeep = Some(conf_up);
     r.card(db, "Notion Thief")?.steal_draw = Some(thief);
-    let c = r.card(db, "Copy Enchantment")?;
-    c.enter_copy = Some(copy_ench);
     super::common::walker(r, db, "Jace, Wielder of Mysteries", &JACE_WOM_ABS)?;
     // Yawgmoth, Thran Physician
     let c = r.card(db, "Yawgmoth, Thran Physician")?;

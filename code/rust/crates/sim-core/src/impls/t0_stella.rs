@@ -1039,7 +1039,7 @@ const MIRROR: &str = "Cursed Mirror";
 /// next turn starts. The AI copies the creature worth most to copy (`t6_copies::best_creature_copy_perm`: its worth
 /// plus what entering again does) when that is a 3-power body or worth 5 or more; a person picks it or declines.
 fn mirror_copy(g: &mut Game, p: PlayerId, c: CardId) -> Option<crate::state::CopyOf> {
-    let all = crate::impls::t6_copies::creature_copies(g, p);
+    let all = crate::impls::t6_copies::creature_copies(g);
     let t = if crate::human::is_human(g, p) {
         // "you may have it become a copy of any creature": the person picks the creature, or declines
         if all.is_empty() {
@@ -1049,6 +1049,8 @@ fn mirror_copy(g: &mut Game, p: PlayerId, c: CardId) -> Option<crate::state::Cop
         let prompt = "Cursed Mirror: have it become a copy of a creature until end of turn?";
         let k = crate::human::choices::choose(g, p, "target", prompt, &labels, Some("no"), None).ok()??;
         all[k]
+    } else if let Some(t) = g.cast_target.filter(|t| g.entry_was_cast && all.contains(t)) {
+        t // the combo line that casts it names what it copies (the Godo line's opposing Kinnan)
     } else {
         // --- urdragon-combos: holding Astral Dragon, the Mirror stays an artifact (the Astral Dragon + Cursed Mirror
         // loop needs a noncreature Mirror to copy this turn)
@@ -1056,14 +1058,15 @@ fn mirror_copy(g: &mut Game, p: PlayerId, c: CardId) -> Option<crate::state::Cop
             return None;
         }
         let (t, v) = crate::impls::t6_copies::best_creature_copy_perm(g, p)?;
-        if epow(g, t) < 3 && v < 5.0 {
+        // (the AI never takes a second copy of its own legend: the legend rule would cost it the Mirror or the legend)
+        if crate::impls::t6_copies::legend_dup(g, p, t, &Default::default()) || (epow(g, t) < 3 && v < 5.0) {
             return None;
         }
         t
     };
     crate::glog!(g, "    Cursed Mirror becomes a copy of {} until end of turn", g.perm(t).name);
     let exc = crate::state::CopyExc { haste: true, revert_to: Some(c), ..Default::default() };
-    Some(crate::state::CopyOf { cd: g.perm(t).cd?, exc })
+    crate::impls::t6_copies::copy_of_perm(g, t, exc)
 }
 
 /// engine/turn.rs, at the start of every turn: a Cursed Mirror that was a copy is the artifact again (the Mirror's card
@@ -1075,6 +1078,15 @@ pub fn mirror_revert(g: &mut Game) {
         g.perm_mut(m).exc = Default::default();
         if !g.perm(m).on_bf {
             continue;
+        }
+        // what a copy of a token put on the permanent goes with the copy
+        if g.perm(m).cd.is_some_and(|c| crate::impls::t6_copies::is_blank(g, c)) {
+            let x = g.perm_mut(m);
+            x.ttypes.clear();
+            x.army = false;
+            for k in crate::engine::zones::COPIABLE_TOKEN_DATA {
+                x.data.remove(k);
+            }
         }
         crate::impls::alela::set_face(g, m, back);
         g.perm_mut(m).sick = false;

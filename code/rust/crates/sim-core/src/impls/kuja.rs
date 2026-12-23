@@ -88,7 +88,9 @@ pub fn wizard_pings(g: &mut Game, p: PlayerId) -> Res {
         .perms
         .iter()
         .copied()
-        .filter(|&m| live(g, m) && g.perm(m).token && g.perm(m).data.truthy(DataKey::KujaWiz))
+        .filter(|&m| {
+            live(g, m) && (g.perm(m).token || g.perm(m).phys.is_some()) && g.perm(m).data.truthy(DataKey::KujaWiz)
+        })
         .collect();
     for m in toks {
         if !live(g, m) {

@@ -1435,7 +1435,7 @@ fn flicker(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
         None => flicker_target(g, p),
     };
     let Some(t) = t.filter(|&t| on_bf(g, t)) else { return Ok("gy") };
-    let Some(cd) = g.perm(t).cd else { return Ok("gy") };
+    let Some(cd) = g.perm(t).phys.or(g.perm(t).cd) else { return Ok("gy") }; // (a clone returns as the clone)
     let owner = g.perm(t).orig;
     leave(g, t)?;
     let n = enter(g, owner, cd, Enter::default())?;

@@ -2967,39 +2967,33 @@ fn sai_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 }
 
 // ======================================================== Sakashima's Protege
-/// Full: flash; cascade; enters as a copy of the best permanent that entered this turn (the copy is made as a token
-/// copy)
-fn protege(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
-    if m != src {
-        return Ok(());
-    }
-    let o = g.perm(src).owner;
-    if g.last_cast_etb {
-        protege_cascade(g, o, src)?; // the spell was cast (entering as a copy: a replacement)
-    }
+/// Flash; cascade; "You may have this creature enter as a copy of any permanent that entered this turn" (a replacement:
+/// `enter_copy`). A person picks or declines; the AI copies the best one worth 4 or more, else it stays a 3/1.
+fn protege_copy(g: &mut Game, p: PlayerId, _c: CardId) -> Option<crate::state::CopyOf> {
+    use crate::impls::t6_copies::{Kind, copy_of_perm, copy_targets, enter_copy_value, may_copy};
     let st = g.turn_stamp();
-    let ent: Vec<PermId> = g
-        .entered
-        .iter()
-        .filter(|x| x.0 == st && x.1 != src && g.perm(x.1).cd.is_some() && g.perm(x.1).on_bf)
-        .map(|x| x.1)
+    let entered: Vec<PermId> = copy_targets(g, Kind::Permanent)
+        .into_iter()
+        .filter(|&x| g.entered.iter().any(|e| e.0 == st && e.1 == x))
         .collect();
-    if let Some(t) = max_by(&ent, |x| pval(g, x))
-        && pval(g, t) >= 4.0
-    {
-        crate::glog!(g, "    Sakashima's Protege enters as a copy of {}", g.perm(t).name);
-        leave(g, src)?;
-        let cd = g.perm(src).cd.unwrap();
-        remove_card(&mut g.player_mut(o).gy, cd);
-        let tcd = g.perm(t).cd.unwrap();
-        enter_token_copy(g, o, tcd)?;
+    let own = crate::state::CopyExc::default();
+    let value = |x: PermId| enter_copy_value(g, p, x, &own);
+    let t = may_copy(g, p, "Sakashima's Protege", &entered, &value, 3.9)?;
+    crate::glog!(g, "    Sakashima's Protege enters as a copy of {}", g.perm(t).name);
+    copy_of_perm(g, t, own)
+}
+
+/// "when you cast this spell": cascade
+fn protege_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
+    if &*g.db.get(c).name == "Sakashima's Protege" {
+        protege_cascade(g, p)?;
     }
     Ok(())
 }
 
 /// cascade: a cast trigger
-fn protege_cascade(g: &mut Game, o: PlayerId, src: PermId) -> Res {
-    if !trigger_window(g, o, Some(src), "cascade", None)? {
+fn protege_cascade(g: &mut Game, o: PlayerId) -> Res {
+    if !trigger_window(g, o, None, "cascade", None)? {
         return Ok(());
     }
     let mut cs = vec![];
@@ -3020,7 +3014,7 @@ fn protege_cascade(g: &mut Game, o: PlayerId, src: PermId) -> Res {
         .filter(|c| {
             !pl.hand.contains(c)
                 && !pl.gy.contains(c)
-                && !pl.perms.iter().any(|&x| g.perm(x).cd == Some(*c))
+                && !pl.perms.iter().any(|&x| g.perm(x).phys.or(g.perm(x).cd) == Some(*c))
                 && !pl.exile.contains(c)
         })
         .collect();
@@ -3646,8 +3640,8 @@ fn register_phase6(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     }
     r.card(db, "Sai, Master Thopterist")?.options = Some(sai);
     let c = r.card(db, "Sakashima's Protege")?;
-    c.etb = Some(protege);
-    at_once(c, Event::Etb, true);
+    c.enter_copy = Some(protege_copy);
+    c.self_cast = Some(protege_cast);
     let c = r.card(db, "Skyclave Apparition")?;
     c.leaves = Some(skyclave_leave);
     at_once(c, Event::Leaves, false);

@@ -814,6 +814,16 @@ fn splendor(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     Ok(None)
 }
 
+/// Sakashima the Impostor's "{2}{U}{U}: return it at the beginning of the next end step", paid from the pool
+fn copy_return(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+    let name = g.perm(m).name.to_string();
+    if let Some(why) = pay(g, p, 2, "UU", &name) {
+        return Ok(Some(why));
+    }
+    crate::impls::t6_copies::return_activated(g, p, m)?;
+    Ok(None)
+}
+
 /// abilities.permanent_abilities: the abilities of permanent m
 pub fn permanent_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility> {
     let Some(cd) = g.perm(m).cd else { return vec![] };
@@ -841,6 +851,13 @@ pub fn permanent_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility>
         out.push(ability(
             "{1}{G/P}, {T}, Sacrifice a creature: search for a creature card with mana value 1 more (sorcery speed)",
             birthing_pod,
+        ));
+    }
+    if crate::impls::t6_copies::can_return(g, p, m) {
+        // a copy that is Sakashima the Impostor
+        out.push(ability(
+            "{2}{U}{U}: return it to its owner's hand at the beginning of the next end step",
+            copy_return,
         ));
     }
     out.extend(loop_abilities(g, p, m));

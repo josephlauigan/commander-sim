@@ -33,6 +33,8 @@ fn choose(g: &mut Game, p: PlayerId, color: &'static str) -> Arc<ScriptHuman> {
             Answer::Pick(r.choices.iter().position(|c| c == color).unwrap())
         } else if r.prompt.starts_with("Spark Double: enter as a copy") {
             Answer::Pick(0)
+        } else if r.prompt.starts_with("Clever Impersonator: have it enter as a copy") {
+            Answer::Pick(r.choices.iter().position(|c| c.contains(MARE)).unwrap())
         } else {
             Answer::Decline
         }
