@@ -735,6 +735,14 @@ fn angels_grace_on_the_stack_cannot_be_copied_by_a_spell() {
     g.locks_used = true;
     let twincast = hand(&mut g, Q, &["Twincast"])[0];
     assert!(!cast::cast_card(&mut g, Q, twincast, "hand", Ctx::default()).unwrap());
+    let brainstorm = card(&g, "Brainstorm");
+    g.stack.clear();
+    let it = stack::spell_item(&mut g, P, brainstorm, Ctx::default(), 5.0);
+    g.stack.push(it);
+    assert!(
+        cast::cast_card(&mut g, Q, twincast, "hand", Ctx::default()).unwrap(),
+        "the control: Brainstorm can be copied"
+    );
 }
 
 /// cascade reads a split card's whole mana value off the stack (CR 709.4b): from a mana value of 4, Expansion //
@@ -757,4 +765,53 @@ fn a_split_half_is_reduced_like_any_instant() {
     assert_eq!(sim_core::impls::split::cost(&g, P, c, wear), (1, "R".to_string()));
     perm(&mut g, P, "Goblin Electromancer");
     assert_eq!(sim_core::impls::split::cost(&g, P, c, wear), (0, "R".to_string()));
+}
+
+/// how often, over 40 games, a player of this deck with two Islands and a Counterspell counters p's spell; `near`: p
+/// has a piece of a two-card line out
+fn countered(key: &str, spell: &str, near: bool) -> usize {
+    (0..40)
+        .filter(|&seed| {
+            let mut g = game_of(&[KRAUM, key, SISAY], seed);
+            lands(&mut g, Q, "Island", 2, false);
+            hand(&mut g, Q, &["Counterspell"]);
+            if near {
+                perm(&mut g, P, "Thassa's Oracle");
+            }
+            if spell == "Thassa's Oracle" {
+                g.player_mut(P).library.clear();
+            }
+            let c = card(&g, spell);
+            let v = cast::spell_imp(&g, P, c, &Ctx::default()).0;
+            let it = stack::spell_item(&mut g, P, c, Ctx::default(), v);
+            g.stack.push(it);
+            stack::ai_respond(&mut g, Q).unwrap();
+            g.player(Q).hand.is_empty()
+        })
+        .count()
+}
+
+/// every deck that runs counterspells, whatever its tier, counters the winning spell, and Ad Nauseam more often than a
+/// value spell; with a line near, a deck below cEDH keeps its last counterspell for it
+#[test]
+fn every_tier_keeps_its_counterspells_for_the_wins() {
+    let db = db();
+    let mut bad = vec![];
+    for d in decks() {
+        let key: &str = &d.key;
+        let has = d.cards.iter().any(|n| db.id(n).is_some_and(|c| db.get(c).tag(sim_core::tag::Tag::Ctr)));
+        if !has || key == KRAUM || key == SISAY {
+            continue;
+        }
+        let value = countered(key, "Phyrexian Arena", false);
+        let waiting = countered(key, "Phyrexian Arena", true);
+        let adnaus = countered(key, "Ad Nauseam", false);
+        let win = countered(key, "Thassa's Oracle", false);
+        println!("TIER | {:?} | {key} | {value}/40 | {waiting}/40 | {adnaus}/40 | {win}/40 |", d.tier);
+        let t6 = sim_core::impls::t6_plans::is_t6(&game_of(&[KRAUM, key, SISAY], 0), Q);
+        if win != 40 || adnaus <= value || adnaus < 29 || (!t6 && waiting != 0) || waiting > value {
+            bad.push(format!("{key}: value {value}, near {waiting}, Ad Nauseam {adnaus}, win {win}"));
+        }
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
 }
