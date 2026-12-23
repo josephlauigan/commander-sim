@@ -372,7 +372,34 @@ pub fn commandeer(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
 /// the AI q's new target for the card-coded spell it took (stack index i): the best of its own for one that helps, of an
 /// opponent's for one that harms; with none it keeps the old one
 fn aim_coded(g: &mut Game, q: PlayerId, i: usize, c: CardId) {
+    // "Return target creature card from your graveyard": q's best one
+    if g.stack[i].ctx.rean_target.is_some() && &*g.db.get(c).name == "Dread Return" {
+        let gy = &g.player(q).gy;
+        let mine = gy.iter().copied().filter(|&x| g.db.get(x).creature);
+        if let Some(x) = max_by(&mine.collect::<Vec<_>>(), |x| crate::engine::tutors::card_worth(g, q, x, true)) {
+            let ctx = &mut g.stack[i].ctx;
+            (ctx.rean_target, ctx.rean_src) = (Some(x), Some(q));
+        }
+        return;
+    }
     let Some((legal, helps)) = crate::engine::stack::coded_targets(g, q, c, &g.stack[i].ctx) else { return };
+    // a spell with several targets (Twinflame, Clever Concealment): as many of the best for q
+    let ctx = &g.stack[i].ctx;
+    if ctx.target.is_none() && ctx.face.is_none() {
+        let mut own: Vec<PermId> = legal
+            .iter()
+            .filter_map(|&t| match t {
+                crate::human::Target::Perm(m) if g.player(q).perms.contains(&m) == helps => Some(m),
+                _ => None,
+            })
+            .collect();
+        own.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
+        own.truncate(ctx.perms.len());
+        if !own.is_empty() {
+            g.stack[i].ctx.perms = own;
+        }
+        return;
+    }
     let perm = legal
         .iter()
         .filter_map(|&t| match t {
@@ -389,6 +416,8 @@ fn aim_coded(g: &mut Game, q: PlayerId, i: usize, c: CardId) {
         .min_by_key(|&x| g.player(x).life);
     let ctx = &mut g.stack[i].ctx;
     if let Some(m) = perm {
+        let old = ctx.target;
+        ctx.perms.iter_mut().filter(|x| Some(**x) == old).for_each(|x| *x = m);
         (ctx.target, ctx.face) = (Some(m), None);
     } else if let Some(x) = player {
         (ctx.target, ctx.face) = (None, Some(x));
@@ -652,12 +681,11 @@ fn dizzy_defend(
     pay_spell(g, d, c, gn, &pips, false)?;
     remove_card(&mut g.player_mut(d).hand, c);
     crate::glog!(g, "  {} casts Dizzy Spell: {} gets -3/-0", pname(g, d), g.perm(big).name);
-    let Ok((_, now)) = cast_window(g, d, c, Ctx { target: Some(big), ..Ctx::default() }, 4.0, vec![])? else {
-        g.player_mut(d).gy.push(c);
-        return Ok(());
-    };
-    let big = now.target.unwrap_or(big);
-    if g.perm(big).on_bf {
+    let aimed = Ctx { target: Some(big), ..Ctx::default() };
+    let Some((who, now)) = cast_window(g, d, c, "hand", aimed, 4.0, vec![])? else { return Ok(()) };
+    if let Some(big) = crate::engine::stack::still_aimed(g, who, d, c, &now)
+        && g.perm(big).on_bf
+    {
         super::common::eot(g, big, -3, 0);
     }
     g.player_mut(d).gy.push(c);
@@ -937,10 +965,7 @@ pub fn louisoix_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
     remove_card(&mut g.player_mut(q).hand, c);
     crate::glog!(g, "    {} casts Louisoix's Sacrifice: {} is countered", pname(g, q), it.name);
     let aimed = Ctx { counter: Some(item), ..Ctx::default() };
-    let Ok((who, now)) = cast_window(g, q, c, aimed, 4.0, vec![])? else {
-        g.player_mut(q).gy.push(c);
-        return Ok(true);
-    };
+    let Some((who, now)) = cast_window(g, q, c, "hand", aimed, 4.0, vec![])? else { return Ok(true) };
     let item = now.counter.unwrap_or(item);
     g.last_counter = Some(c);
     if let Some(owner) = g.stack.iter().find(|x| x.id == item).map(|x| x.controller) {

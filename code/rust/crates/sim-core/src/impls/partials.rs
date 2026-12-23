@@ -385,6 +385,31 @@ pub fn eidolon_x(g: &Game, p: PlayerId) -> i32 {
     (cr + auras + bestowed) as i32
 }
 
+/// c, bestowed, resolves as an Aura on `host`; `owner` owns it
+pub fn bestow_on(g: &mut Game, host: PermId, c: CardId, owner: PlayerId) {
+    let theirs = g.perm(host).owner != owner;
+    let data = &mut g.perm_mut(host).data;
+    let mut entry = vec![Val::Card(c)];
+    if theirs {
+        entry.push(Val::Player(owner)); // a taken spell: the card is still its owner's
+    }
+    match data.get_mut(DataKey::Bestow) {
+        Some(Val::List(v)) => v.extend(entry),
+        _ => data.set(DataKey::Bestow, Val::List(entry)),
+    }
+    g.selfpt = true;
+}
+
+/// who owns the bestowed card c on m, where that isn't m's controller
+fn bestow_owner(g: &Game, m: PermId, c: CardId) -> Option<PlayerId> {
+    let Some(Val::List(v)) = g.perm(m).data.get(DataKey::Bestow) else { return None };
+    let i = v.iter().position(|x| matches!(x, Val::Card(y) if *y == c))?;
+    match v.get(i + 1) {
+        Some(Val::Player(q)) => Some(*q),
+        _ => None,
+    }
+}
+
 fn bestowed(g: &Game, m: PermId) -> Vec<CardId> {
     match g.perm(m).data.get(DataKey::Bestow) {
         Some(Val::List(v)) => v.iter().filter_map(|x| if let Val::Card(c) = x { Some(*c) } else { None }).collect(),
@@ -414,16 +439,16 @@ fn bestow_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     remove_card(&mut g.player_mut(p).hand, c);
     pay_spell(g, p, c, 2, "WW", false)?;
     crate::glog!(g, "  {} bestows Eidolon of Countless Battles on {}", pname(g, p), g.perm(host).name);
-    if !crate::engine::stack::cast_resolves(g, p, c, Ctx::default(), 4.0)? {
-        g.player_mut(p).gy.push(c);
+    let aimed = Ctx { target: Some(host), ..Ctx::default() };
+    let Some((who, now)) = crate::engine::stack::cast_window(g, p, c, "hand", aimed, 4.0, vec![])? else {
         return Ok(true);
-    }
-    let data = &mut g.perm_mut(host).data;
-    match data.get_mut(DataKey::Bestow) {
-        Some(Val::List(v)) => v.push(Val::Card(c)),
-        _ => data.set(DataKey::Bestow, Val::List(vec![Val::Card(c)])),
-    }
-    g.selfpt = true;
+    };
+    let Some(host) = crate::engine::stack::still_aimed(g, who, p, c, &now).filter(|&m| g.perm(m).on_bf) else {
+        // its target is gone: it resolves as a creature
+        enter(g, who, c, Enter { was_cast: true, orig: (who != p).then_some(p), ..Enter::default() })?;
+        return Ok(true);
+    };
+    bestow_on(g, host, c, p);
     Ok(true)
 }
 
@@ -447,7 +472,7 @@ pub fn bestow_fall(g: &mut Game, m: PermId) -> Res {
     let died = g.dying == Some(m);
     for c in bestowed(g, m) {
         if g.player(o).alive {
-            enter(g, o, c, Enter::default())?;
+            enter(g, o, c, Enter { orig: bestow_owner(g, m, c), ..Enter::default() })?;
             if died && &*g.db.get(c).name == super::t12_tatyova_teysa::INDEBTED {
                 super::t12_tatyova_teysa::indebted_afterlife(g, o)?;
             }
@@ -624,10 +649,9 @@ pub fn jaxis_blitz_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     remove_card(&mut g.player_mut(p).hand, c);
     pay_spell(g, p, c, 1, "R", false)?;
     crate::glog!(g, "  {} casts Jaxis for its blitz cost", pname(g, p));
-    if !crate::engine::stack::cast_resolves(g, p, c, Ctx::default(), 3.0)? {
-        g.player_mut(p).gy.push(c);
+    let Some((p, _)) = crate::engine::stack::cast_window(g, p, c, "hand", Ctx::default(), 3.0, vec![])? else {
         return Ok(true);
-    }
+    };
     let m = enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
     let x = g.perm_mut(m);
     x.sick = false;
@@ -1206,16 +1230,23 @@ fn eyes_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
+    // an Aura spell: its target is chosen as it is cast
+    let Some(host) = common::own_host(g, p, &common::AURA, None) else { return Ok(false) };
     pay_spell(g, p, c, gn, &pips, false)?;
     exile_fodder(g, p, c, 2);
     remove_card(&mut g.player_mut(p).gy, c);
     crate::glog!(g, "  {} escapes Sentinel's Eyes", pname(g, p));
     // Sentinel's Eyes: a noncreature permanent, so it can be taken (and then enters for its new controller)
-    if let Ok((who, _)) = cast_window(g, p, c, Ctx::default(), 3.0, vec![])? {
-        enter(g, who, c, Enter { orig: (who != p).then_some(p), ..Enter::default() })?;
-    } else {
-        g.player_mut(p).exile.push(c);
-    }
+    let aimed = Ctx { target: Some(host), ..Ctx::default() };
+    let Some((who, now)) = cast_window(g, p, c, "escape", aimed, 3.0, vec![])? else { return Ok(true) };
+    let Some(host) = crate::engine::stack::still_aimed(g, who, p, c, &now).filter(|&m| g.perm(m).on_bf) else {
+        g.player_mut(p).gy.push(c); // its target is gone or no longer legal: it does not resolve
+        return Ok(true);
+    };
+    g.attach_to = Some(host);
+    let r = enter(g, who, c, Enter { orig: (who != p).then_some(p), ..Enter::default() });
+    g.attach_to = None;
+    r?;
     Ok(true)
 }
 
@@ -1354,10 +1385,9 @@ pub fn tidebinder_response(g: &mut Game, p: PlayerId, m: PermId) -> Res<bool> {
             pname(g, q),
             g.perm(m).name
         );
-        if !crate::engine::stack::cast_resolves(g, q, c, Ctx::default(), 4.0)? {
-            g.player_mut(q).gy.push(c);
+        let Some((q, _)) = crate::engine::stack::cast_window(g, q, c, "hand", Ctx::default(), 4.0, vec![])? else {
             return Ok(false);
-        }
+        };
         let tb = enter(g, q, c, Enter { was_cast: true, ..Enter::default() })?;
         g.perm_mut(tb).data.set(DataKey::Bound, Val::Perm(m));
         g.perm_mut(m).neutered = true;
@@ -1411,10 +1441,9 @@ pub fn answer_ability(g: &mut Game, q: PlayerId, item: u32) -> Res {
     pay_cost(g, q, c)?;
     remove_card(&mut g.player_mut(q).hand, c);
     crate::glog!(g, "    {} flashes in Tishana's Tidebinder: {} is countered", pname(g, q), it.name);
-    if !crate::engine::stack::cast_resolves(g, q, c, Ctx::default(), 4.0)? {
-        g.player_mut(q).gy.push(c);
+    let Some((q, _)) = crate::engine::stack::cast_window(g, q, c, "hand", Ctx::default(), 4.0, vec![])? else {
         return Ok(());
-    }
+    };
     let tb = enter(g, q, c, Enter { was_cast: true, ..Enter::default() })?;
     if g.stack.iter().any(|x| x.id == item) {
         countered_by(g, q, item, it.controller, Some(c));

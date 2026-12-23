@@ -741,12 +741,11 @@ fn razorgrass_cast(g: &mut Game, c: CardId, who: PlayerId, t: PermId) -> Res<boo
     let i = g.player(who).hand.iter().position(|&x| x == c).unwrap();
     g.player_mut(who).hand.remove(i);
     crate::glog!(g, "  {} casts Razorgrass Ambush: 3 damage to {}", g.player(who).name, g.perm(t).name);
-    let Ok((by, now)) = cast_window(g, who, c, Ctx { target: Some(t), ..Ctx::default() }, 4.0, vec![])? else {
-        g.player_mut(who).gy.push(c);
-        return Ok(true);
-    };
-    let t = now.target.unwrap_or(t);
-    if g.perm(t).on_bf {
+    let aimed = Ctx { target: Some(t), ..Ctx::default() };
+    let Some((by, now)) = cast_window(g, who, c, "hand", aimed, 4.0, vec![])? else { return Ok(true) };
+    if let Some(t) = crate::engine::stack::still_aimed(g, by, who, c, &now)
+        && g.perm(t).on_bf
+    {
         apply_removal(g, Some(by), t, "dmg3", Some(c))?;
     }
     g.player_mut(who).gy.push(c);

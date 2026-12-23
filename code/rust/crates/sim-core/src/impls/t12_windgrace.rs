@@ -845,8 +845,8 @@ fn mists_defend(
         crate::glog!(g, "    buyback: {} sacrifices {}", pname(g, d), lname(g, l));
         sac_land(g, d, l)?;
     }
-    if !crate::engine::stack::cast_resolves(g, d, c, Ctx::default(), 4.0)? {
-        g.player_mut(d).gy.push(c);
+    // ("all combat damage" is the same whoever controls it; bought back, it returns to its owner's hand)
+    if crate::engine::stack::cast_window(g, d, c, "hand", Ctx::default(), 4.0, vec![])?.is_none() {
         return Ok(());
     }
     g.fog = Some(st);

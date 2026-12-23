@@ -393,9 +393,8 @@ fn fatehold_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pay_spell(g, p, c, 0, "WU", false)?;
     remove_first(&mut g.player_mut(p).hand, c);
     g.player_mut(p).spells_this_turn += 1;
-    let cast = cast_window(g, p, c, Ctx::default(), 2.0, vec![])?;
-    g.player_mut(p).gy.push(c);
-    if let Ok((who, _)) = cast {
+    if let Some((who, _)) = cast_window(g, p, c, "hand", Ctx::default(), 2.0, vec![])? {
+        g.player_mut(p).gy.push(c);
         fatehold_effect(g, who)?;
     }
     crate::glog!(g, "  {} casts Fatehold Charm: draw a card, empower Jace 2", pname(g, p));
@@ -437,10 +436,10 @@ fn malice_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     remove_first(&mut g.player_mut(p).hand, c);
     g.player_mut(p).spells_this_turn += 1;
     crate::glog!(g, "  {} casts Malice on {}", pname(g, p), name_of(g, t));
-    let cast = cast_window(g, p, c, Ctx { target: Some(t), ..Ctx::default() }, 4.0, vec![])?;
+    let aimed = Ctx { target: Some(t), ..Ctx::default() };
+    let Some((who, now)) = cast_window(g, p, c, "hand", aimed, 4.0, vec![])? else { return Ok(true) };
     g.player_mut(p).gy.push(c);
-    if let Ok((who, now)) = cast
-        && let Some(t) = now.target
+    if let Some(t) = crate::engine::stack::still_aimed(g, who, p, c, &now)
         && on_bf(g, t)
         && !untargetable(g, t)
         && !colors_of(g, t).has('B')
@@ -527,9 +526,9 @@ fn ray_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pay_spell(g, p, c, 3, "U", false)?;
     remove_first(&mut g.player_mut(p).hand, c);
     g.player_mut(p).spells_this_turn += 1;
-    let cast = cast_window(g, p, c, Ctx { target: Some(t), ..Ctx::default() }, 4.0, vec![])?;
+    let aimed = Ctx { target: Some(t), ..Ctx::default() };
+    let Some((who, now)) = cast_window(g, p, c, "hand", aimed, 4.0, vec![])? else { return Ok(true) };
     g.player_mut(p).gy.push(c);
-    let Ok((who, now)) = cast else { return Ok(true) };
     let Some(t) = now.target else { return Ok(true) };
     if !on_bf(g, t) || g.perm(t).owner == who || untargetable(g, t) {
         return Ok(true);

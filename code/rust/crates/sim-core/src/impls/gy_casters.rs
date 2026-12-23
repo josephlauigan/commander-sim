@@ -404,14 +404,9 @@ fn lantern_gy_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::engine::life::lose_life(g, p, 3, Some(p), "life", None)?;
     g.player_mut(p).spells_this_turn += 1;
     crate::glog!(g, "  {} casts Tergrid's Lantern from the graveyard (Noctis)", g.player(p).name);
-    let who = match crate::engine::stack::cast_window(g, p, l, crate::state::Ctx::default(), 3.0, vec![])? {
-        Ok((who, _)) => who,
-        Err(by) => {
-            // countered: the card (Tergrid) goes where the counter sends it, the graveyard for an ordinary counter
-            crate::engine::cast::countered_to_zone(g, p, c, "mgy", &crate::state::Ctx::default(), by)?;
-            return Ok(true);
-        }
-    };
+    // countered: the card (Tergrid) goes where the counter sends it, the graveyard for an ordinary counter
+    let spell = crate::engine::stack::cast_begin(g, p, l, "mgy", crate::state::Ctx::default(), 3.0, vec![])?.of(c);
+    let Some((who, _)) = crate::engine::stack::cast_finish(g, p, spell)? else { return Ok(true) };
     let taken = (who != p).then_some(p); // (taken: its new controller's permanent, still its owner's card)
     let m = enter(g, who, l, Enter { was_cast: true, sick: false, finality: true, orig: taken, ..Enter::default() })?;
     g.perm_mut(m).phys = Some(c);

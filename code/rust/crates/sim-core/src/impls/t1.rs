@@ -1776,10 +1776,9 @@ fn uro_escape_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let pl = g.player_mut(p);
     pl.cast_names.insert(c);
     pl.spells_this_turn += 1;
-    if !crate::engine::stack::cast_resolves(g, p, c, Ctx::default(), 6.0)? {
-        g.player_mut(p).gy.push(c);
+    let Some((p, _)) = crate::engine::stack::cast_window(g, p, c, "escape", Ctx::default(), 6.0, vec![])? else {
         return Ok(true);
-    }
+    };
     g.uro_escaping = true;
     let r = enter(g, p, c, Enter { was_cast: true, ..Enter::default() });
     g.uro_escaping = false;

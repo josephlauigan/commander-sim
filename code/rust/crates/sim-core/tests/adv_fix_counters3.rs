@@ -237,13 +237,11 @@ fn taken_is_offered_a_target(name: &str) -> bool {
 }
 
 #[test]
-#[ignore = "adv3: a taken Karametra's Blessing offers no new target (it did before this round), open"]
 fn a_taken_karametras_blessing_may_be_given_a_new_target() {
     assert!(taken_is_offered_a_target("Karametra's Blessing"));
 }
 
 #[test]
-#[ignore = "adv3: a taken Blacksmith's Skill or Benevolent Blessing offers no new target, open"]
 fn a_taken_protection_spell_may_be_given_a_new_target() {
     let missing: Vec<_> =
         ["Blacksmith's Skill", "Benevolent Blessing"].into_iter().filter(|n| !taken_is_offered_a_target(n)).collect();
@@ -396,7 +394,6 @@ fn a_card_coded_cast_pays_once_triggers_once_and_ends_in_one_zone() {
 }
 
 #[test]
-#[ignore = "adv3: a countered Teferi's Protection stays in exile, not in the graveyard, open"]
 fn a_countered_teferis_protection_goes_to_the_graveyard() {
     let mut g = game();
     let c = hand(&mut g, P1, &["Teferi's Protection"])[0];
@@ -407,7 +404,6 @@ fn a_countered_teferis_protection_goes_to_the_graveyard() {
 }
 
 #[test]
-#[ignore = "adv3: a countered flashback Momentary Blink goes to the graveyard, not to exile, open"]
 fn a_countered_flashback_blink_is_exiled() {
     let mut g = game();
     let titan = perm(&mut g, P1, "Sun Titan");
@@ -420,7 +416,6 @@ fn a_countered_flashback_blink_is_exiled() {
 }
 
 #[test]
-#[ignore = "adv3: a countered escaping Sentinel's Eyes is exiled, not put into the graveyard, open"]
 fn a_countered_escaping_aura_goes_to_the_graveyard() {
     let (mut g, c) = coded_table("Sentinel's Eyes", "gy");
     answerer(&mut g, COUNTER);

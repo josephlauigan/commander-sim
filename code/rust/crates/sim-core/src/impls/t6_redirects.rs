@@ -173,16 +173,18 @@ fn cast_redirect(g: &mut Game, q: PlayerId, c: CardId, id: u32) -> Res<bool> {
     pl.stat("spells_cast", 1);
     let name = g.stack.iter().find(|x| x.id == id).map_or(String::new(), |x| x.name.clone());
     crate::glog!(g, "    {} casts {REDIRECT} at {name}", pname(g, q));
-    let cast = crate::engine::stack::cast_window(g, q, c, Ctx::default(), 6.0, vec![])?;
-    g.player_mut(q).gy.push(c);
+    let cast = crate::engine::stack::cast_window(g, q, c, "hand", Ctx::default(), 6.0, vec![])?;
+    if cast.is_some() {
+        g.player_mut(q).gy.push(c);
+    }
     g.stack_pushes += 1; // q acted: the exchange of responses goes another round (`stack::priority`)
     let there = !g.over && g.stack.iter().any(|x| x.id == id && !x.countered);
     match cast {
-        Ok((who, _)) if there && who != q => {
+        Some((who, _)) if there && who != q => {
             crate::human::redirect::retarget_by(g, who, id)?; // taken: its new controller redirects
             Ok(false)
         }
-        cast => Ok(cast.is_ok() && there),
+        cast => Ok(cast.is_some() && there),
     }
 }
 

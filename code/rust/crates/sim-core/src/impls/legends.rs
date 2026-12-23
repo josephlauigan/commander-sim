@@ -1721,17 +1721,12 @@ fn purge_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c); // the card report counts a card as cast from this set
     crate::glog!(g, "  {} casts Kaervek's Purge -> {} (X={x})", pname(g, p), g.perm(t).name);
-    let cast = crate::engine::stack::cast_window(
-        g,
-        p,
-        c,
-        Ctx { target: Some(t), x: x as i32, ..Ctx::default() },
-        4.0,
-        vec![],
-    )?;
+    let aimed = Ctx { target: Some(t), x: x as i32, ..Ctx::default() };
+    let Some((who, now)) = crate::engine::stack::cast_window(g, p, c, "hand", aimed, 4.0, vec![])? else {
+        return Ok(true);
+    };
     g.player_mut(p).gy.push(c);
-    if let Ok((who, now)) = cast
-        && let Some(t) = crate::engine::stack::still_aimed(g, who, p, c, &now)
+    if let Some(t) = crate::engine::stack::still_aimed(g, who, p, c, &now)
         && g.perm(t).on_bf
         && !untargetable(g, t)
     {

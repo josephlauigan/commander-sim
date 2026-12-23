@@ -260,9 +260,8 @@ pub fn flare_last_chance(g: &mut Game, q: PlayerId) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
-    let cast = cast_window(g, q, c, Ctx::default(), 9.0, vec![])?;
+    let Some((who, _)) = cast_window(g, q, c, "hand", Ctx::default(), 9.0, vec![])? else { return Ok(false) };
     g.player_mut(q).gy.push(c);
-    let Ok((who, _)) = cast else { return Ok(false) };
     flare_effect(g, who);
     g.player_mut(who).stat("protection_used", 1);
     Ok(who == q)

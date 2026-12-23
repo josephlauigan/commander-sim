@@ -552,12 +552,11 @@ fn vastlands_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts Explore the Vastlands", pname(g, p));
-    let cast = cast_window(g, p, c, Ctx::default(), 2.0, vec![])?;
-    g.player_mut(p).gy.push(c);
-    if let Ok((who, _)) = cast
-        && !g.over
-    {
-        explore_vastlands(g, who)?;
+    if let Some((who, _)) = cast_window(g, p, c, "hand", Ctx::default(), 2.0, vec![])? {
+        g.player_mut(p).gy.push(c);
+        if !g.over {
+            explore_vastlands(g, who)?;
+        }
     }
     Ok(true)
 }

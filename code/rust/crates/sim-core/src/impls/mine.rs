@@ -769,10 +769,9 @@ fn harnfel_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pay_spell(g, p, c, gn, &pips, false)?;
     g.player_mut(p).spells_this_turn += 1;
     crate::glog!(g, "  {} casts {HARNFEL} (the back face of Birgi)", g.player(p).name);
-    let Ok((who, _)) = cast_window(g, p, h, Ctx::default(), 3.0, vec![])? else {
-        g.player_mut(p).gy.push(c); // countered: the card (Birgi) goes to the graveyard
-        return Ok(true);
-    };
+    // countered: the card (Birgi) goes where the counter sends it
+    let spell = crate::engine::stack::cast_begin(g, p, h, "hand", Ctx::default(), 3.0, vec![])?.of(c);
+    let Some((who, _)) = crate::engine::stack::cast_finish(g, p, spell)? else { return Ok(true) };
     let m = enter(g, who, h, Enter { was_cast: true, orig: (who != p).then_some(p), ..Enter::default() })?;
     g.perm_mut(m).phys = Some(c);
     Ok(true)
@@ -2013,10 +2012,7 @@ fn necro_flash_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} flashes in Necromancy for {}", g.player(p).name, g.db.get(cd).name);
     let aimed = Ctx { rean_target: Some(cd), rean_src: Some(src), ..Ctx::default() };
-    let Ok((who, now)) = cast_window(g, p, c, aimed, 6.0, vec![])? else {
-        g.player_mut(p).gy.push(c);
-        return Ok(true);
-    };
+    let Some((who, now)) = cast_window(g, p, c, "hand", aimed, 6.0, vec![])? else { return Ok(true) };
     let (cd, src) = (now.rean_target.unwrap_or(cd), now.rean_src.unwrap_or(src));
     if !g.hooks.is_empty() && crate::cardcode::gy_response(g, who, 6.0, src)? {
         g.player_mut(p).gy.push(c);
@@ -2624,7 +2620,7 @@ pub fn cast_copy_with(
     let spell = name.map(|name| {
         crate::glog!(g, "  {} casts a copy of {name}", g.player(p).name);
         let c = g.db.id(name).expect("the back face is in the card data or made by the engine (cards::engine_made)");
-        crate::engine::stack::cast_push(g, p, c, Ctx::default(), imp, vec![])
+        crate::engine::stack::cast_push(g, p, c, "copy", Ctx::default(), imp, vec![])
     });
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
@@ -2647,7 +2643,7 @@ pub fn cast_copy_with(
     let mut who = p;
     if let Some(spell) = spell {
         crate::engine::stack::flush_above(g, &spell)?;
-        let Ok((by, _)) = crate::engine::stack::cast_finish(g, p, spell)? else { return check_state(g) };
+        let Some((by, _)) = crate::engine::stack::cast_finish(g, p, spell)? else { return check_state(g) };
         who = by;
     }
     run(g, who)?;
@@ -2889,23 +2885,23 @@ fn rtf_copy_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts Return the Favor: copy {}", g.player(p).name, g.db.get(spell).name);
-    if let Ok((who, _)) = cast_window(g, p, c, Ctx::default(), 5.0, vec![])? {
+    if let Some((who, _)) = cast_window(g, p, c, "hand", Ctx::default(), 5.0, vec![])? {
         let ctx = cast_ctx(g, spell);
         crate::engine::cast::copy_spell(g, who, spell, ctx.as_ref(), false)?;
+        g.player_mut(p).gy.push(c);
     }
-    g.player_mut(p).gy.push(c);
     Ok(())
 }
 
 /// mine._cast_response: cast c from hand as a response (paid unless free): its cast triggers (magecraft, Veyran)
-/// happen
-fn cast_response(g: &mut Game, owner: PlayerId, c: CardId, gn: u32, pips: &str) -> Res<bool> {
+/// happen. Some: it resolves, for that player (its caster, or whoever took it)
+fn cast_response(g: &mut Game, owner: PlayerId, c: CardId, gn: u32, pips: &str) -> Res<Option<PlayerId>> {
     if !g.player(owner).hand.contains(&c) {
-        return Ok(false);
+        return Ok(None);
     }
     if gn > 0 || !pips.is_empty() {
         if !can_pay_spell(g, owner, c, gn, pips, false) {
-            return Ok(false);
+            return Ok(None);
         }
         pay_spell(g, owner, c, gn, pips, false)?;
     }
@@ -2914,9 +2910,9 @@ fn cast_response(g: &mut Game, owner: PlayerId, c: CardId, gn: u32, pips: &str) 
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
     pl.stat("spells_cast", 1);
-    let resolved = crate::engine::stack::cast_resolves(g, owner, c, Ctx::default(), 4.0)?;
+    let Some((who, _)) = cast_window(g, owner, c, "hand", Ctx::default(), 4.0, vec![])? else { return Ok(None) };
     g.player_mut(owner).gy.push(c);
-    Ok(resolved)
+    Ok(Some(who))
 }
 
 /// Deflecting Swat answering removal aimed at the owner's key permanent (any deck holding it: `ai::decks::protect_response`)
@@ -3900,17 +3896,11 @@ fn twinflame_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         crate::glog!(g, "  {} casts Twinflame copying {}", g.player(p).name, names.join(", "));
     }
     let aimed = Ctx { perms: targets.clone(), ..Ctx::default() };
-    let Ok((who, _)) = cast_window(g, p, c, aimed, 3.0, vec![])? else {
-        g.player_mut(p).gy.push(c);
-        return Ok(true);
-    };
+    let Some((who, now)) = cast_window(g, p, c, "hand", aimed, 3.0, vec![])? else { return Ok(true) };
     if who != p {
-        // taken: as many of the new controller's creatures as they choose
-        let mut own: Vec<PermId> = vec![];
-        for _ in &targets {
-            let Some(t) = crate::engine::stack::own_target(g, who, &own, c)? else { break };
-            own.push(t);
-        }
+        // taken: the new controller's targets; those still not creatures they control get nothing
+        let mut own = now.perms;
+        own.retain(|m| g.player(who).perms.contains(m) && g.is_creature(*m) && !g.perm(*m).phased);
         for m in own {
             let cd = g.perm(m).cd.unwrap();
             for _ in 0..repl::tokens(g, who, 1).min(TOKEN_CAP as u32) {
@@ -4439,11 +4429,11 @@ pub fn resto_cast(g: &mut Game, p: PlayerId, m: PermId, why: &str) -> Res<bool> 
         || has_type(g, m, "angel")
         || !castable(g, p, c, "hand")
         || !can_pay_spell(g, p, c, d.generic, &d.pips, false)
-        || !crate::ai::decks::pay_card(g, p, c, 0)?
     {
         return Ok(false);
     }
-    remove_card(&mut g.player_mut(p).gy, c);
+    // (a creature spell: nothing takes it)
+    let Some((p, _)) = crate::ai::decks::pay_card(g, p, c, 0, Ctx::default())? else { return Ok(false) };
     g.resto_target = Some(m);
     let r = enter(g, p, c, Enter::default());
     g.resto_target = None;
@@ -4468,10 +4458,8 @@ pub fn ephemerate_cast(g: &mut Game, p: PlayerId, m: PermId, why: &str) -> Res<b
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts Ephemerate on {} ({why})", g.player(p).name, g.perm(m).name);
     let imp = if why == "protection" { 6.0 } else { 3.0 };
-    let Ok((who, now)) = cast_window(g, p, c, Ctx { target: Some(m), ..Ctx::default() }, imp, vec![])? else {
-        g.player_mut(p).gy.push(c);
-        return Ok(false);
-    };
+    let aimed = Ctx { target: Some(m), ..Ctx::default() };
+    let Some((who, now)) = cast_window(g, p, c, "hand", aimed, imp, vec![])? else { return Ok(false) };
     if who != p {
         // taken: it blinks a creature of theirs if they aimed it at one, and there is no rebound for them
         g.player_mut(p).gy.push(c);
@@ -4574,15 +4562,14 @@ pub fn momentary_blink_cast(g: &mut Game, p: PlayerId, m: PermId, why: &str) -> 
         g.perm(m).name
     );
     let imp = if why == "protection" { 6.0 } else { 3.0 };
-    let cast = cast_window(g, p, c, Ctx { target: Some(m), ..Ctx::default() }, imp, vec![])?;
-    let countered = cast.is_err();
+    let aimed = Ctx { target: Some(m), ..Ctx::default() };
+    let Some((who, now)) = cast_window(g, p, c, zone, aimed, imp, vec![])? else { return Ok(false) };
     let pl = g.player_mut(p);
-    if from_hand || countered {
+    if from_hand {
         pl.gy.push(c)
     } else {
         pl.exile.push(c)
     }
-    let Ok((who, now)) = cast else { return Ok(false) };
     if who != p {
         if let Some(t) = crate::engine::stack::still_aimed(g, who, p, c, &now) {
             t2_blink(g, who, t)?;
@@ -4982,8 +4969,22 @@ fn veyran_protect_swat(g: &mut Game, owner: PlayerId, kind: Sym, actor: PlayerId
             .collect();
         // free with the commander out, but still taxed (Defense Grid): `altcost::tax` is 0 when nothing taxes spells
         let swat_generic = if free { crate::engine::altcost::tax(g, owner, sw) } else { 2 };
-        if !alt.is_empty() && cast_response(g, owner, sw, swat_generic, if free { "" } else { "R" })? {
-            let t = first_max(&alt, |x| pval(g, x)).unwrap();
+        if !alt.is_empty()
+            && let Some(who) = cast_response(g, owner, sw, swat_generic, if free { "" } else { "R" })?
+        {
+            // the new target is the choice of whoever controls the Swat: taken (Commandeer), a person picks one or
+            // leaves it, and the AI that took it leaves it (the spell it redirects is its own)
+            let t = if who == owner {
+                first_max(&alt, |x| pval(g, x))
+            } else if crate::human::is_human(g, who) {
+                let labels: Vec<String> = alt.iter().map(|&x| g.perm(x).name.to_string()).collect();
+                let prompt = format!("Deflecting Swat: a new target for {}?", g.db.get(spell).name);
+                crate::human::choices::choose(g, who, "target", &prompt, &labels, Some("keep the target"), None)?
+                    .map(|k| alt[k])
+            } else {
+                None
+            };
+            let Some(t) = t else { return Ok(false) };
             crate::glog!(
                 g,
                 "    {} casts Deflecting Swat: {} now targets {}",

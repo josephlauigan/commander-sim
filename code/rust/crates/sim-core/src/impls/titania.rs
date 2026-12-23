@@ -635,9 +635,9 @@ pub fn cast_protect(g: &mut Game, p: PlayerId, name: &str, m: PermId, gives: fn(
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {} -> {}", g.player(p).name, name, g.perm(m).name);
-    let cast = cast_window(g, p, c, Ctx { target: Some(m), ..Ctx::default() }, 6.0, vec![])?;
+    let aimed = Ctx { target: Some(m), ..Ctx::default() };
+    let Some((who, now)) = cast_window(g, p, c, "hand", aimed, 6.0, vec![])? else { return Ok(false) };
     g.player_mut(p).gy.push(c);
-    let Ok((who, now)) = cast else { return Ok(false) };
     let Some(m) = crate::engine::stack::still_aimed(g, who, p, c, &now) else { return Ok(false) };
     gives(g, m);
     Ok(who == p)

@@ -138,8 +138,9 @@ pub(super) fn new_targets(g: &Game, q: PlayerId, id: u32, misdirection: Option<C
     if matches!(old, Target::Player(_)) && !g.db.get(card).tag(Tag::Rem) {
         all = g.players.iter().filter(|p| p.alive).map(|p| Target::Player(p.id)).collect();
     }
-    // a spell its own card code aims (not one a person cast through `cast_card`, whose targets are those above)
-    if !it.generic
+    // a spell its own card code aims (not one a person cast through `cast_card`, whose targets are those above), or
+    // one whose targets nothing above knows (a protection Aura)
+    if (!it.generic || all.is_empty())
         && let Some((coded, _)) = stack::coded_targets(g, caster, card, &it.ctx)
     {
         all = coded;
@@ -246,16 +247,11 @@ fn cast_at(g: &mut Game, q: PlayerId, c: CardId, id: u32) -> Res<Result<Option<P
     };
     crate::glog!(g, "  {} casts {name} at {what}", g.player(q).name);
     let aff = if owner == q { vec![] } else { vec![(owner, imp.max(4.0))] };
-    match stack::cast_window(g, q, c, Ctx::default(), imp.max(4.0), aff)? {
-        Err(by) => {
-            engine::cast::countered_to_zone(g, q, c, "hand", &Ctx::default(), by)?;
-            Ok(Ok(None))
-        }
-        Ok((who, _)) => {
-            g.player_mut(q).gy.push(c);
-            Ok(Ok(item(g, id).is_some_and(|x| !x.countered).then_some(who)))
-        }
-    }
+    let Some((who, _)) = stack::cast_window(g, q, c, "hand", Ctx::default(), imp.max(4.0), aff)? else {
+        return Ok(Ok(None));
+    };
+    g.player_mut(q).gy.push(c);
+    Ok(Ok(item(g, id).is_some_and(|x| !x.countered).then_some(who)))
 }
 
 /// Misdirection, cast by q in response: None, or why not

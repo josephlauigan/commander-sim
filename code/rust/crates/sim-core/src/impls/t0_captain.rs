@@ -916,8 +916,14 @@ fn sac_pick(g: &Game, p: PlayerId) -> Option<PermId> {
 /// Heroic Sacrifice (instant): until end of turn all damage that would be dealt to you and your creatures goes to the
 /// chosen creature instead. The AI casts it as the defender, after blocks, when the attack is dangerous
 /// (`sac_defend`); damage is redirected in combat (`sac_creature`, `sac_player`, `sac_finish`).
-fn sac_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    if let Some(t) = sac_pick(g, p) {
+fn sac_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    // "target creature you control": the one chosen as it was cast (taken and not changed, it is not the new
+    // controller's, and nothing happens)
+    let chosen = match ctx.target {
+        Some(t) => Some(t).filter(|&t| g.player(p).perms.contains(&t) && g.is_creature(t)),
+        None => sac_pick(g, p),
+    };
+    if let Some(t) = chosen {
         g.t0c.sac = Some((p, t, g.turn_stamp()));
         g.t0c.sac_dmg = 0;
         crate::glog!(
@@ -1031,10 +1037,11 @@ fn sac_defend(
         g.player_mut(d).hand.remove(i);
     }
     crate::glog!(g, "  {} casts Heroic Sacrifice", pname(g, d));
-    if let Ok((who, now)) = cast_window(g, d, c, Ctx::default(), 4.0, vec![])? {
+    let aimed = Ctx { target: Some(t), ..Ctx::default() };
+    if let Some((who, now)) = cast_window(g, d, c, "hand", aimed, 4.0, vec![])? {
         sac_resolve(g, who, c, &now)?;
+        g.player_mut(d).gy.push(c);
     }
-    g.player_mut(d).gy.push(c);
     Ok(())
 }
 

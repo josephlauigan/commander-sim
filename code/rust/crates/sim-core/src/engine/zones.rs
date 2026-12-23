@@ -968,11 +968,11 @@ pub fn cast_teferis_protection_then(
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
-    let spell = crate::engine::stack::cast_begin(g, q, c, crate::state::Ctx::default(), imp, vec![])?;
-    g.player_mut(q).exile.push(c);
+    let spell = crate::engine::stack::cast_begin(g, q, c, "hand", crate::state::Ctx::default(), imp, vec![])?;
     pre(g)?;
-    let Ok((who, _)) = crate::engine::stack::cast_finish(g, q, spell)? else { return Ok(false) };
-    teferis_protection(g, who); // (taken: its new controller is protected, the card stays in its owner's exile)
+    let Some((who, _)) = crate::engine::stack::cast_finish(g, q, spell)? else { return Ok(false) };
+    g.player_mut(q).exile.push(c); // "Exile Teferi's Protection": its owner's exile, whoever took it
+    teferis_protection(g, who); // (taken: its new controller is protected)
     g.player_mut(who).stat("protection_used", 1);
     Ok(who == q)
 }

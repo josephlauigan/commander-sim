@@ -465,10 +465,8 @@ fn gravecrawler_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     remove_card(&mut g.player_mut(p).gy, c);
     pay_spell(g, p, c, 0, "B", false)?;
     g.player_mut(p).spells_this_turn += 1;
-    if crate::engine::stack::cast_resolves(g, p, c, Ctx::default(), 3.0)? {
-        enter(g, p, c, Enter::default())?;
-    } else {
-        g.player_mut(p).gy.push(c);
+    if let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "mgy", Ctx::default(), 3.0, vec![])? {
+        enter(g, who, c, Enter::default())?;
     }
     Ok(true)
 }

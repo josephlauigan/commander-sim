@@ -554,12 +554,17 @@ fn dread_flashback_go(g: &mut Game, p: PlayerId, arg: i64) -> crate::flow::Res<b
         g.db.get(cd).name
     );
     let aimed = crate::state::Ctx { rean_target: Some(cd), rean_src: Some(src), ..crate::state::Ctx::default() };
-    if let Ok((who, now)) = crate::engine::stack::cast_window(g, p, c, aimed, val, vec![])?
-        && let (Some(cd), Some(src)) = (now.rean_target, now.rean_src)
+    // (flashback: countered, it is exiled too)
+    let Some((who, now)) = crate::engine::stack::cast_window(g, p, c, "gy", aimed, val, vec![])? else {
+        return Ok(true);
+    };
+    // "creature card from your graveyard": the new controller's, if it was taken
+    if let (Some(cd), Some(src)) = (now.rean_target, now.rean_src)
         && g.player(src).gy.contains(&cd)
+        && (who == p || src == who)
     {
         crate::ai::seph_rean_resolve(g, who, c, &now)?;
     }
-    g.player_mut(p).exile.push(c); // flashback: exiled whether it resolved or was countered
+    g.player_mut(p).exile.push(c);
     Ok(true)
 }

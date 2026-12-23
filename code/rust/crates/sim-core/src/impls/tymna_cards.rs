@@ -1690,14 +1690,14 @@ fn blessing_protect(
         crate::engine::life::lose_life(g, owner_p, 2, Some(owner_p), "life", None)?;
     }
     let pl = g.player_mut(owner_p);
-    pl.gy.push(c);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {}", g.player(owner_p).name, BLESSING);
     let aimed = crate::state::Ctx { target: Some(m), ..Default::default() };
-    let Ok((who, now)) = crate::engine::stack::cast_window(g, owner_p, c, aimed, 6.0, vec![])? else {
+    let Some((who, now)) = crate::engine::stack::cast_window(g, owner_p, c, "hand", aimed, 6.0, vec![])? else {
         return Ok(false);
     };
+    g.player_mut(owner_p).gy.push(c);
     let Some(m) = crate::engine::stack::still_aimed(g, who, owner_p, c, &now).filter(|&m| g.perm(m).on_bf) else {
         return Ok(false);
     };
@@ -2208,9 +2208,10 @@ pub fn cast_endurance(g: &mut Game, owner_p: PlayerId, c: CardId, m: PermId) -> 
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {} on {}", g.player(owner_p).name, ENDURANCE, g.perm(m).name);
     let aimed = crate::state::Ctx { target: Some(m), ..Default::default() };
-    let cast = crate::engine::stack::cast_window(g, owner_p, c, aimed, 6.0, vec![])?;
+    let Some((who, now)) = crate::engine::stack::cast_window(g, owner_p, c, "hand", aimed, 6.0, vec![])? else {
+        return Ok(false);
+    };
     g.player_mut(owner_p).gy.push(c);
-    let Ok((who, now)) = cast else { return Ok(false) };
     let Some(t) = crate::engine::stack::still_aimed(g, who, owner_p, c, &now).filter(|&t| g.perm(t).on_bf) else {
         return Ok(false);
     };

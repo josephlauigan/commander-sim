@@ -544,12 +544,11 @@ pub fn ertai_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
     }
     remove_card(&mut g.player_mut(q).hand, c);
     crate::glog!(g, "    {} flashes in Ertai Resurrected to counter {}", g.player(q).name, it.name);
-    if !crate::engine::stack::cast_resolves(g, q, c, Ctx::default(), 4.0)? {
-        g.player_mut(q).gy.push(c);
+    let Some((who, _)) = crate::engine::stack::cast_window(g, q, c, "hand", Ctx::default(), 4.0, vec![])? else {
         return Ok(true);
-    }
+    };
     g.aim_intent = Some(item); // its enters ability counters it (`ertai_etb`), and its controller draws
-    enter(g, q, c, Enter { was_cast: true, ..Enter::default() })?;
+    enter(g, who, c, Enter { was_cast: true, orig: (who != q).then_some(q), ..Enter::default() })?;
     Ok(true)
 }
 
@@ -601,8 +600,9 @@ pub fn legolas_cast(g: &mut Game, who: PlayerId, c: CardId, t: PermId) -> Res<bo
     }
     remove_card(&mut g.player_mut(who).hand, c);
     crate::glog!(g, "  {} casts {} on {}", g.player(who).name, LEGOLAS, g.perm(t).name);
-    if let Ok((_, now)) = cast_window(g, who, c, Ctx { target: Some(t), ..Ctx::default() }, 5.0, vec![])?
-        && let Some(t) = now.target
+    let aimed = Ctx { target: Some(t), ..Ctx::default() };
+    let Some((by, now)) = cast_window(g, who, c, "hand", aimed, 5.0, vec![])? else { return Ok(true) };
+    if let Some(t) = crate::engine::stack::still_aimed(g, by, who, c, &now)
         && live(g, t)
     {
         legolas_effect(g, t);
@@ -728,15 +728,16 @@ pub fn wan_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.stat("spells_cast", 1);
     g.last_x = x;
     crate::glog!(g, "  {} casts Wan Shi Tong for X={}", g.player(p).name, x);
-    if !crate::engine::stack::cast_resolves(g, p, c, Ctx { x, ..Ctx::default() }, 5.0)? {
-        g.player_mut(p).gy.push(c);
+    let aimed = Ctx { x, ..Ctx::default() };
+    let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "hand", aimed, 5.0, vec![])? else {
         return Ok(true);
-    }
-    let m = enter(g, p, c, Enter { was_cast: true, sick: false, ..Enter::default() })?;
+    };
+    let orig = (who != p).then_some(p);
+    let m = enter(g, who, c, Enter { was_cast: true, sick: false, orig, ..Enter::default() })?;
     // "When Wan Shi Tong enters, put X +1/+1 counters on him. Then draw half X cards": a triggered ability
     for _ in 0..crate::engine::hooks::enters_trigger_times(g, p, Some(m), Some(m)) {
         repl::put_plus(g, m, x);
-        draw(g, p, (x / 2) as u32, false)?;
+        draw(g, who, (x / 2) as u32, false)?;
     }
     Ok(true)
 }

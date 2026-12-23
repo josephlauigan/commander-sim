@@ -204,11 +204,11 @@ pub(crate) fn cast_down(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         pname(g, p),
         if up_cost(name_of(g, c)) == Some((2, "WW")) { "morph" } else { "disguise" }
     );
-    if !crate::engine::stack::cast_resolves(g, p, c, Ctx::default(), 3.0)? {
-        g.player_mut(p).gy.push(c);
+    // (a creature spell: nothing takes it)
+    let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "hand", Ctx::default(), 3.0, vec![])? else {
         return Ok(true);
-    }
-    let m = super::galadriel::enter_face_down(g, p, c)?;
+    };
+    let m = super::galadriel::enter_face_down(g, who, c)?;
     // a face-down creature has none of the card's keywords (turned face up they come back from its tags)
     let x = g.perm_mut(m);
     (x.fly, x.dt, x.vig, x.lifelink) = (false, false, false, false);

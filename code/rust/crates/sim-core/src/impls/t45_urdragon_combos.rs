@@ -326,12 +326,9 @@ fn cast_twinflame(g: &mut Game, p: PlayerId) -> Res<bool> {
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts Twinflame -> {}", g.player(p).name, nm(g, target));
-    let Ok((who, now)) = cast_window(g, p, c, Ctx { target: Some(target), ..Ctx::default() }, 6.0, vec![])? else {
-        g.player_mut(p).gy.push(c);
-        return Ok(false);
-    };
-    let kept = if who == p { now.target } else { crate::engine::stack::own_target(g, who, &[], c)? };
-    let Some(target) = kept else {
+    let aimed = Ctx { target: Some(target), ..Ctx::default() };
+    let Some((who, now)) = cast_window(g, p, c, "hand", aimed, 6.0, vec![])? else { return Ok(false) };
+    let Some(target) = crate::engine::stack::still_aimed(g, who, p, c, &now) else {
         g.player_mut(p).gy.push(c);
         return Ok(false);
     };
@@ -384,7 +381,7 @@ fn cast_regrowth_copy(g: &mut Game, p: PlayerId) -> Res<bool> {
     }
     pay_spell(g, p, rg, gn, &pips, false)?;
     crate::glog!(g, "  {} casts a copy of Regrowth", g.player(p).name);
-    let Ok((who, _)) = cast_window(g, p, rg, Ctx::default(), 6.0, vec![])? else { return Ok(false) };
+    let Some((who, _)) = cast_window(g, p, rg, "copy", Ctx::default(), 6.0, vec![])? else { return Ok(false) };
     // taken: "a card in your graveyard" is the new controller's to choose
     let i = if who == p {
         g.player(p).gy.iter().position(|&c| cname(g, c) == TWINFLAME)

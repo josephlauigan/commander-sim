@@ -586,11 +586,11 @@ fn acrobatics_attack(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], d: Pl
     pay_spell(g, p, c, gn, &pips, false)?;
     remove_card(&mut g.player_mut(p).hand, c);
     crate::glog!(g, "  {} casts Amazing Acrobatics: taps blockers", pname(g, p));
-    if !crate::engine::stack::cast_resolves(g, p, c, Ctx::default(), 4.0)? {
-        g.player_mut(p).gy.push(c);
+    let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "hand", Ctx::default(), 4.0, vec![])? else {
         return Ok(());
-    }
-    let mut bs = blockers;
+    };
+    // (taken: its new controller taps their pick, which is none of these)
+    let mut bs = if who == p { blockers } else { vec![] };
     bs.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
     for &m in bs.iter().take(2) {
         if g.perm(m).on_bf && crate::engine::ward::pay_ward(g, p, m)? {
@@ -634,12 +634,11 @@ fn icy_defend(
     pay_spell(g, d, c, gn, &pips, false)?;
     remove_card(&mut g.player_mut(d).hand, c);
     crate::glog!(g, "  {} casts Icy Reception: {} gets -5/-0", pname(g, d), g.perm(big).name);
-    let Ok((_, now)) = cast_window(g, d, c, Ctx { target: Some(big), ..Ctx::default() }, 4.0, vec![])? else {
-        g.player_mut(d).gy.push(c);
-        return Ok(());
-    };
-    let big = now.target.unwrap_or(big);
-    if g.perm(big).on_bf {
+    let aimed = Ctx { target: Some(big), ..Ctx::default() };
+    let Some((who, now)) = cast_window(g, d, c, "hand", aimed, 4.0, vec![])? else { return Ok(()) };
+    if let Some(big) = crate::engine::stack::still_aimed(g, who, d, c, &now)
+        && g.perm(big).on_bf
+    {
         eot(g, big, -5, 0);
     }
     g.player_mut(d).gy.push(c);

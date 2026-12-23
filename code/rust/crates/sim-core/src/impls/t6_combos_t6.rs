@@ -147,10 +147,7 @@ pub(crate) fn cast_abstract(g: &mut Game, p: PlayerId, c: CardId, free: bool) ->
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {}", g.player(p).name, cname(g, c));
-    let Ok((who, now)) = cast_window(g, p, c, Ctx::default(), 6.0, vec![])? else {
-        g.player_mut(p).gy.push(c);
-        return Ok(false);
-    };
+    let Some((who, now)) = cast_window(g, p, c, "hand", Ctx::default(), 6.0, vec![])? else { return Ok(false) };
     if who != p {
         // taken: its new controller does what the card's tags say; the line this cast was a step of gets nothing
         crate::engine::cast::resolve(g, who, c, &now, crate::sym::intern("copy"))?;

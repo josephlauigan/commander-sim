@@ -316,15 +316,9 @@ pub(crate) fn cast_copy_spell(g: &mut Game, p: PlayerId, c: CardId, target: Perm
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {} -> {}", g.player(p).name, cname(g, c), nm(g, target));
-    let Ok((who, now)) = cast_window(g, p, c, Ctx { target: Some(target), ..Ctx::default() }, 6.0, vec![])? else {
-        g.player_mut(p).gy.push(c);
-        return Ok(false);
-    };
-    let mut kept = crate::engine::stack::still_aimed(g, who, p, c, &now);
-    if who != p && cname(g, c) == "Twinflame" {
-        kept = crate::engine::stack::own_target(g, who, &[], c)?;
-    }
-    let Some(target) = kept else {
+    let aimed = Ctx { target: Some(target), ..Ctx::default() };
+    let Some((who, now)) = cast_window(g, p, c, "hand", aimed, 6.0, vec![])? else { return Ok(false) };
+    let Some(target) = crate::engine::stack::still_aimed(g, who, p, c, &now) else {
         g.player_mut(p).gy.push(c);
         return Ok(false);
     };
@@ -371,10 +365,7 @@ pub(crate) fn cast_mirror(g: &mut Game, p: PlayerId) -> Res<bool> {
     g.player_mut(p).spells_this_turn += 1;
     g.player_mut(p).cast_names.insert(c);
     crate::glog!(g, "  {} casts {} as a copy of Godo", g.player(p).name, cname(g, c));
-    let Ok((who, _)) = cast_window(g, p, c, Ctx::default(), 6.0, vec![])? else {
-        g.player_mut(p).gy.push(c);
-        return Ok(false);
-    };
+    let Some((who, _)) = cast_window(g, p, c, "hand", Ctx::default(), 6.0, vec![])? else { return Ok(false) };
     enter(g, who, c, Enter { was_cast: true, orig: (who != p).then_some(p), ..Enter::default() })?;
     Ok(bf(g, p, GODO).is_some())
 }

@@ -411,12 +411,16 @@ fn flicker_go(g: &mut Game, p: PlayerId, f: PermId, m: PermId) -> Res<bool> {
 }
 
 // ================================================================== answers to removal and wipes
-/// cast a held instant (Blacksmith's Skill, Karametra's Blessing) from p's hand; true if it resolved
-fn cast_held(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
+/// cast a held instant (Blacksmith's Skill, Karametra's Blessing) from p's hand on m. If it resolves: the permanent it
+/// affects (m, unless whoever took it chose another) and whether that is p's own; None if it affects nothing
+fn cast_held(g: &mut Game, p: PlayerId, c: CardId, m: PermId) -> Res<Option<(PermId, bool)>> {
     if !crate::engine::cast::castable(g, p, c, "hand") {
-        return Ok(false);
+        return Ok(None);
     }
-    pay_card(g, p, c, 0)
+    let aimed = Ctx { target: Some(m), ..Ctx::default() };
+    let Some((who, now)) = pay_card(g, p, c, 0, aimed)? else { return Ok(None) };
+    let t = crate::engine::stack::still_aimed(g, who, p, c, &now).filter(|&t| live(g, t));
+    Ok(t.map(|t| (t, who == p)))
 }
 
 /// ai/decks.rs: targeted removal of kind `kind` is aimed at owner's permanent m. In order: Blacksmith's Skill and
@@ -439,28 +443,33 @@ pub fn protect(
     }
     let creature = g.is_creature(m);
     if let Some(c) = in_hand(g, p, SKILL)
-        && cast_held(g, p, c)?
+        && let Some((t, _)) = cast_held(g, p, c, m)?
     {
-        crate::impls::partials::eot_kw(g, m, "hexproof");
-        crate::impls::partials::eot_kw(g, m, "indestructible");
-        if creature && g.perm(m).cd.is_some_and(|d| g.db.get(d).types.has(Types::ARTIFACT)) {
-            eot_pump(g, m, 2, 2);
+        crate::impls::partials::eot_kw(g, t, "hexproof");
+        crate::impls::partials::eot_kw(g, t, "indestructible");
+        if g.is_creature(t) && g.perm(t).cd.is_some_and(|d| g.db.get(d).types.has(Types::ARTIFACT)) {
+            eot_pump(g, t, 2, 2);
         }
-        crate::glog!(g, "    Blacksmith's Skill: {} gains hexproof and indestructible", g.perm(m).name);
-        return Ok(true);
+        crate::glog!(g, "    Blacksmith's Skill: {} gains hexproof and indestructible", g.perm(t).name);
+        return Ok(t == m);
     }
     let enchanted =
         !auras_on(g, m).is_empty() || g.perm(m).cd.is_some_and(|d| g.db.get(d).types.has(Types::ENCHANTMENT));
     if creature
         && enchanted
         && let Some(c) = in_hand(g, p, KARAMETRA)
-        && cast_held(g, p, c)?
+        && let Some((t, _)) = cast_held(g, p, c, m)?
     {
-        eot_pump(g, m, 2, 2);
-        crate::impls::partials::eot_kw(g, m, "hexproof");
-        crate::impls::partials::eot_kw(g, m, "indestructible");
-        crate::glog!(g, "    Karametra's Blessing: {} gets +2/+2, hexproof and indestructible", g.perm(m).name);
-        return Ok(true);
+        eot_pump(g, t, 2, 2);
+        // (the new controller's choice may not be enchanted: only the +2/+2 then)
+        let enchanted =
+            !auras_on(g, t).is_empty() || g.perm(t).cd.is_some_and(|d| g.db.get(d).types.has(Types::ENCHANTMENT));
+        if enchanted {
+            crate::impls::partials::eot_kw(g, t, "hexproof");
+            crate::impls::partials::eot_kw(g, t, "indestructible");
+        }
+        crate::glog!(g, "    Karametra's Blessing: {} gets +2/+2", g.perm(t).name);
+        return Ok(t == m);
     }
     if creature
         && let Some(ch) = spell_color(g, spell)

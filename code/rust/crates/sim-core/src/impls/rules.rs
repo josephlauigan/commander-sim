@@ -461,10 +461,11 @@ fn boros_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     remove_card(&mut g.player_mut(p).hand, c);
     pay_spell(g, p, c, 0, "RW", false)?;
-    if let Ok((who, now)) = cast_window(g, p, c, Ctx { face: Some(q), ..Ctx::default() }, 6.0, vec![])? {
+    let aimed = Ctx { face: Some(q), ..Ctx::default() };
+    if let Some((who, now)) = cast_window(g, p, c, "hand", aimed, 6.0, vec![])? {
         lose_life(g, now.face.unwrap_or(q), 4, Some(who), "burn", Some(true))?;
+        g.player_mut(p).gy.push(c);
     }
-    g.player_mut(p).gy.push(c);
     Ok(true)
 }
 
@@ -1735,10 +1736,7 @@ pub(crate) fn chalice_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.cast_names.insert(c); // the card report counts it as cast (it read "never cast: untagged")
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
-    let Ok((who, _)) = cast_window(g, p, c, Ctx::default(), 2.0, vec![])? else {
-        g.player_mut(p).gy.push(c);
-        return Ok(true);
-    };
+    let Some((who, _)) = cast_window(g, p, c, "hand", Ctx::default(), 2.0, vec![])? else { return Ok(true) };
     let m = enter(g, who, c, Enter { was_cast: true, orig: (who != p).then_some(p), ..Enter::default() })?;
     g.perm_mut(m).data.set(DataKey::Kicks, Val::Int(k as i64));
     Ok(true)

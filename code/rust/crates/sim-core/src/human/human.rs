@@ -1783,35 +1783,31 @@ fn cast_rean(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: Ctx, flash_s
     let (cd, src) = (ctx.rean_target.unwrap(), ctx.rean_src.unwrap());
     let extra = if src != p { format!(" in {}'s graveyard", name_of(g, src)) } else { String::new() };
     crate::glog!(g, "  {} casts {} targeting {}{extra}", name_of(g, p), card_name(g, c), card_name(g, cd));
-    let in_hand_dest = from_hand;
+    // where the card goes once the spell has left the stack: its owner's graveyard (played free from exile, a Lurrus
+    // cast), or exile (flashback, a permission that exiles it instead)
+    let spell_zone = intern(zone);
     macro_rules! dest_push {
-        ($c:expr) => {
-            if let Some(o) = ctx.owner.filter(|_| !in_hand_dest) {
-                g.player_mut(o).gy.push($c) // played free from exile (Urza, Triple Triad): back to its owner's graveyard
-            } else if in_hand_dest || (ctx.gy_once.is_some() && !ctx.gy_exile) {
-                g.player_mut(p).gy.push($c) // (a Lurrus cast: an ordinary spell, not a flashback: it stays in the graveyard)
+        ($c:expr) => {{
+            let owner = ctx.owner.unwrap_or(p);
+            if spell_zone == "gy" || ctx.gy_exile {
+                g.player_mut(owner).exile.push($c)
             } else {
-                g.player_mut(p).exile.push($c)
+                g.player_mut(owner).gy.push($c)
             }
-        };
+        }};
     }
     if g.over || !g.player(p).alive {
         return Ok(None);
     }
     let value = ctx.rean_value;
-    let cast = stack::cast_window(g, p, c, ctx.clone(), value, vec![])?;
     // (its target may have been changed, and its controller: the creature returns for whoever controls it)
-    let resolved = match cast {
-        Ok((who, now)) if g.hooks.is_empty() => Some((who, now)),
-        Ok((who, now)) => {
-            (!crate::cardcode::gy_response(g, who, value, now.rean_src.unwrap_or(src))?).then_some((who, now))
-        }
-        Err(_) => None,
-    };
-    let Some((who, now)) = resolved else {
-        dest_push!(c);
+    let Some((who, now)) = stack::cast_window(g, p, c, spell_zone, ctx.clone(), value, vec![])? else {
         return Ok(None);
     };
+    if !g.hooks.is_empty() && crate::cardcode::gy_response(g, who, value, now.rean_src.unwrap_or(src))? {
+        dest_push!(c);
+        return Ok(None);
+    }
     let cd = now.rean_target.unwrap_or(cd);
     let n0 = g.player(who).perms.len();
     crate::ai::seph_rean_resolve(g, who, c, &now)?;

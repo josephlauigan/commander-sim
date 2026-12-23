@@ -87,8 +87,8 @@ fn aetherize(
     pay_spell(g, d, c, gn, &pips, false)?;
     remove_card(&mut g.player_mut(d).hand, c);
     crate::glog!(g, "  {} casts Aetherize", pname(g, d));
-    if !crate::engine::stack::cast_resolves(g, d, c, Ctx::default(), 5.0)? {
-        g.player_mut(d).gy.push(c);
+    // ("all attacking creatures": the same whoever controls it)
+    if crate::engine::stack::cast_window(g, d, c, "hand", Ctx::default(), 5.0, vec![])?.is_none() {
         return Ok(());
     }
     for &a in atk.iter() {

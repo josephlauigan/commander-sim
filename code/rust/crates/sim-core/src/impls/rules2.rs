@@ -393,13 +393,10 @@ fn woe_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     exile_fodder(g, p, c, 4);
     remove_card(&mut g.player_mut(p).gy, c);
     crate::glog!(g, "  {} escapes Woe Strider", pname(g, p));
-    match crate::engine::stack::cast_window(g, p, c, Ctx::default(), 3.0, vec![])? {
-        Ok(_) => {
-            enter(g, p, c, Enter { plus: 2, ..Enter::default() })?;
-        }
-        // countered: an escaped spell goes where the counter sends it, the graveyard for an ordinary one (the library for
-        // Memory Lapse, the hand for Remand); escape exiles nothing afterwards
-        Err(by) => crate::engine::cast::countered_to_zone(g, p, c, "mgy", &Ctx::default(), by)?,
+    // countered: an escaped spell goes where the counter sends it, the graveyard for an ordinary one (the library for
+    // Memory Lapse, the hand for Remand); escape exiles nothing afterwards
+    if let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "escape", Ctx::default(), 3.0, vec![])? {
+        enter(g, who, c, Enter { plus: 2, orig: (who != p).then_some(p), ..Enter::default() })?;
     }
     Ok(true)
 }
@@ -602,10 +599,7 @@ fn cleave_flash(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], _d: Player
     let (gn, pips) = cost_of(g, p, c);
     pay_spell(g, p, c, gn, &pips, false)?;
     crate::glog!(g, "  {} flashes in Embercleave", pname(g, p));
-    let Ok((who, _)) = cast_window(g, p, c, Ctx::default(), 5.0, vec![])? else {
-        g.player_mut(p).gy.push(c);
-        return Ok(());
-    };
+    let Some((who, _)) = cast_window(g, p, c, "hand", Ctx::default(), 5.0, vec![])? else { return Ok(()) };
     let m = enter(g, who, c, Enter { was_cast: true, orig: (who != p).then_some(p), ..Enter::default() })?;
     let hosts: Vec<PermId> = if who == p {
         atk.to_vec()
@@ -647,10 +641,7 @@ fn emperor_flash(
     remove_card(&mut g.player_mut(d).hand, c);
     crate::glog!(g, "  {} flashes in The Wandering Emperor", pname(g, d));
     record_cast(g, d, c);
-    let Ok((who, _)) = cast_window(g, d, c, Ctx::default(), 5.0, vec![])? else {
-        g.player_mut(d).gy.push(c);
-        return Ok(());
-    };
+    let Some((who, _)) = cast_window(g, d, c, "hand", Ctx::default(), 5.0, vec![])? else { return Ok(()) };
     if who != d {
         // taken: it enters for them, and its loyalty abilities are theirs to use
         enter(g, who, c, Enter { was_cast: true, orig: Some(d), ..Enter::default() })?;
@@ -762,10 +753,9 @@ fn evoke_solitude(g: &mut Game, p: PlayerId, c: CardId, x: CardId) -> Res<bool> 
     remove_card(&mut g.player_mut(p).hand, c);
     crate::glog!(g, "  {} evokes Solitude (exiling {})", pname(g, p), g.db.get(x).name);
     record_cast(g, p, c);
-    if !crate::engine::stack::cast_resolves(g, p, c, Ctx::default(), 6.0)? {
-        g.player_mut(p).gy.push(c);
+    let Some((p, _)) = crate::engine::stack::cast_window(g, p, c, "hand", Ctx::default(), 6.0, vec![])? else {
         return Ok(true);
-    }
+    };
     let m = enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
     // the sacrifice is a triggered ability that uses the stack: it can be responded to (a blink in response keeps
     // Solitude: the new object is not sacrificed)
@@ -794,10 +784,9 @@ pub(crate) fn ragavan_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     remove_card(&mut g.player_mut(p).hand, c);
     pay_spell(g, p, c, 1, "R", false)?;
     crate::glog!(g, "  {} dashes Ragavan", pname(g, p));
-    if !crate::engine::stack::cast_resolves(g, p, c, Ctx::default(), 3.0)? {
-        g.player_mut(p).gy.push(c);
+    let Some((p, _)) = crate::engine::stack::cast_window(g, p, c, "hand", Ctx::default(), 3.0, vec![])? else {
         return Ok(true);
-    }
+    };
     let m = enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
     g.perm_mut(m).sick = false;
     g.perm_mut(m).data.set(DataKey::Dash, Val::Bool(true));
@@ -1050,9 +1039,12 @@ fn harmonize_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     let xx = paid_x + r;
     remove_card(&mut g.player_mut(p).gy, c);
-    g.player_mut(p).exile.push(c);
     crate::glog!(g, "  {} harmonizes Nature's Rhythm (X={})", pname(g, p), xx);
-    let Ok((who, _)) = cast_window(g, p, c, Ctx { x: xx, ..Ctx::default() }, 5.0, vec![])? else { return Ok(true) };
+    // (harmonize exiles the card as it leaves the stack, countered or not: the zone "gy")
+    let Some((who, _)) = cast_window(g, p, c, "gy", Ctx { x: xx, ..Ctx::default() }, 5.0, vec![])? else {
+        return Ok(true);
+    };
+    g.player_mut(p).exile.push(c);
     super::t3::put_creature(g, who, |g, y| g.db.get(y).cmc as i32 <= xx, true)?;
     Ok(true)
 }

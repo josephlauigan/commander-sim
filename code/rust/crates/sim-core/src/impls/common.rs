@@ -2680,14 +2680,15 @@ fn ephemerate_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts Ephemerate from exile (rebound) on {}", player_name(g, p), name_of(g, t));
-    if let Ok((who, now)) = cast_window(g, p, c, Ctx { target: Some(t), ..Ctx::default() }, 3.0, vec![])?
-        && let Some(t) = crate::engine::stack::still_aimed(g, who, p, c, &now)
+    let aimed = Ctx { target: Some(t), ..Ctx::default() };
+    let Some((who, now)) = cast_window(g, p, c, "ex", aimed, 3.0, vec![])? else { return Ok(()) };
+    g.player_mut(p).gy.push(c);
+    if let Some(t) = crate::engine::stack::still_aimed(g, who, p, c, &now)
         && on(g, t, who)
         && (who != p || blink_worth(g, who, t) > 0.0)
     {
         blink(g, who, t)?;
     }
-    g.player_mut(p).gy.push(c);
     Ok(())
 }
 

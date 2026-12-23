@@ -109,11 +109,11 @@ pub fn deflecting_swat(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Strin
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {SWAT} at {}", g.player(q).name, cname(g, spell));
-    let cast = stack::cast_window(g, q, c, crate::state::Ctx::default(), 4.0, vec![])?;
+    let Some((who, _)) = stack::cast_window(g, q, c, "hand", crate::state::Ctx::default(), 4.0, vec![])? else {
+        return Ok(None);
+    };
     g.player_mut(q).gy.push(c);
-    if let Ok((who, _)) = cast
-        && g.stack.iter().any(|x| x.id == id && !x.countered)
-    {
+    if g.stack.iter().any(|x| x.id == id && !x.countered) {
         if who == q {
             // (the old target wherever the spell records it)
             super::redirect::retarget(g, id, super::redirect::New::Target(Target::Perm(new)));

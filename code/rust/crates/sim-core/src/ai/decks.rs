@@ -783,21 +783,29 @@ pub fn wipe_modes(g: &Game, p: PlayerId, kind: &str) -> Vec<Sym> {
 // ------------------------------------------------------------------ answers to removal and wipes
 /// ais.pay_card: cast c in response (protection, a board-saving spell): pay, then it goes on the stack where
 /// others may counter it. True if it resolves (the caller carries out its effect).
-pub fn pay_card(g: &mut Game, p: PlayerId, c: CardId, kicked: u32) -> Res<bool> {
+/// The AI p casts c from hand with `aimed` (its targets). Some: it resolves, for that player and with that `Ctx` (an
+/// instant or sorcery has been put into its owner's graveyard); None: not cast, or countered
+pub fn pay_card(g: &mut Game, p: PlayerId, c: CardId, kicked: u32, aimed: Ctx) -> Res<Option<(PlayerId, Ctx)>> {
     let d = g.db.get(c);
     let pips = format!("{}{}", d.pips, if kicked > 0 { "W" } else { "" });
     let gn = d.generic + kicked;
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) {
-        return Ok(false);
+        return Ok(None);
     }
     remove_from_hand(g, p, c);
     pay_spell(g, p, c, gn, &pips, false)?;
     let pl = g.player_mut(p);
-    pl.gy.push(c);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {}", g.player(p).name, g.db.get(c).name);
-    crate::engine::stack::cast_resolves(g, p, c, Ctx::default(), 6.0)
+    let Some(done) = crate::engine::stack::cast_window(g, p, c, "hand", aimed, 6.0, vec![])? else { return Ok(None) };
+    // (an instant or sorcery is put away here; a permanent's caller enters it)
+    let d = g.db.get(c);
+    if d.instant || d.sorcery {
+        let owner = done.1.owner.unwrap_or(p);
+        g.player_mut(owner).gy.push(c);
+    }
+    Ok(Some(done))
 }
 
 pub fn remove_from_hand(g: &mut Game, p: PlayerId, c: CardId) {

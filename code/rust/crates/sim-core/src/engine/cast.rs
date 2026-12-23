@@ -1329,6 +1329,9 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
             }
         }
         g.entering_spent = ctx.mana_spent; // Chalice of the Void: X is half the mana paid
+        if g.attach_to.is_some() && ctx.target.is_some() {
+            g.attach_to = ctx.target; // an Aura its card code casts onto a permanent: where it is aimed now
+        }
         let prev = std::mem::replace(&mut g.cast_target, ctx.target); // an Aura's target, chosen as cast
         let r = enter(
             g,
@@ -1765,8 +1768,9 @@ pub fn cast_spell_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) 
     pl.stat("spells_cast", 1);
     crate::glog!(g, "  {} casts a copy of {}", g.player(p).name, g.db.get(c).name);
     let (imp, aff) = spell_imp(g, p, c, &ctx);
-    let spell = if imp > 0.0 || !aff.is_empty() {
-        Some(crate::engine::stack::cast_begin(g, p, c, ctx.clone(), imp, aff)?)
+    // (a person at the table gets their round of priority on any copy, whatever the AI rates it)
+    let spell = if imp > 0.0 || !aff.is_empty() || g.humans.any() {
+        Some(crate::engine::stack::cast_begin(g, p, c, "copy", ctx.clone(), imp, aff)?)
     } else {
         on_cast(g, p, c)?;
         None
@@ -1774,8 +1778,8 @@ pub fn cast_spell_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) 
     crate::impls::card_models3::spell_targeted(g, &ctx)?; // the copy is a spell: its target "becomes the target of a spell"
     let (who, ctx) = match spell {
         Some(spell) => match crate::engine::stack::cast_finish(g, p, spell)? {
-            Ok(x) => x,
-            Err(_) => return Ok(false),
+            Some(x) => x,
+            None => return Ok(false),
         },
         None if g.over || !g.player(p).alive => return Ok(false),
         None => (p, ctx),

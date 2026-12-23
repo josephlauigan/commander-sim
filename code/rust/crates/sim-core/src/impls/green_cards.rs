@@ -765,11 +765,11 @@ fn radical_down(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts a face-down creature (disguise)", pname(g, p));
-    if !crate::engine::stack::cast_resolves(g, p, c, Ctx::default(), 3.0)? {
-        g.player_mut(p).gy.push(c);
+    // (a creature spell: nothing takes it)
+    let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "hand", Ctx::default(), 3.0, vec![])? else {
         return Ok(true);
-    }
-    super::galadriel::enter_face_down(g, p, c)?;
+    };
+    super::galadriel::enter_face_down(g, who, c)?;
     Ok(true)
 }
 

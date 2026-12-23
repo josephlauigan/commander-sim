@@ -149,7 +149,7 @@ fn footsteps_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -
 }
 
 /// Search your library for a basic land card, put it onto the battlefield, then shuffle. The card goes on an
-/// adventure (here: back to the hand, castable as the Giant); countered, it goes to the graveyard.
+/// adventure (here: back to the hand, castable as the Giant; taken, it stays exiled); countered, where the counter sends it.
 fn footsteps_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 2, "G", false) || !pay_spell(g, p, c, 2, "G", false)? {
@@ -160,15 +160,18 @@ fn footsteps_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     crate::glog!(g, "  {} casts Fertile Footsteps (the adventure of Beanstalk Giant)", pname(g, p));
-    if !crate::engine::stack::cast_resolves(g, p, c, Ctx::default(), 1.5)? {
-        g.player_mut(p).gy.push(c);
+    let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "hand", Ctx::default(), 1.5, vec![])? else {
         return Ok(true);
-    }
-    land_ramp(g, p, 1, false)?;
-    shuffle_library(g, p);
+    };
+    land_ramp(g, who, 1, false)?;
+    shuffle_library(g, who);
     let pl = g.player_mut(p);
-    pl.hand.push(c);
-    pl.adv_done.push(c);
+    if who == p {
+        pl.hand.push(c);
+        pl.adv_done.push(c);
+    } else {
+        pl.exile.push(c);
+    }
     Ok(true)
 }
 
@@ -507,20 +510,16 @@ fn indebted_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     crate::glog!(g, "  {} bestows Indebted Spirit on {}", pname(g, p), g.perm(host).name);
-    if !crate::engine::stack::cast_resolves(g, p, c, Ctx::default(), 2.0)? {
-        g.player_mut(p).gy.push(c);
+    let aimed = Ctx { target: Some(host), ..Ctx::default() };
+    let Some((who, now)) = crate::engine::stack::cast_window(g, p, c, "hand", aimed, 2.0, vec![])? else {
         return Ok(true);
-    }
-    if !live(g, host) {
-        enter(g, p, c, Enter::default())?; // its target is gone: it resolves as a creature
+    };
+    let Some(host) = crate::engine::stack::still_aimed(g, who, p, c, &now).filter(|&m| live(g, m)) else {
+        // its target is gone: it resolves as a creature
+        enter(g, who, c, Enter { was_cast: true, orig: (who != p).then_some(p), ..Enter::default() })?;
         return Ok(true);
-    }
-    let data = &mut g.perm_mut(host).data;
-    match data.get_mut(DataKey::Bestow) {
-        Some(Val::List(v)) => v.push(Val::Card(c)),
-        _ => data.set(DataKey::Bestow, Val::List(vec![Val::Card(c)])),
-    }
-    g.selfpt = true;
+    };
+    crate::impls::partials::bestow_on(g, host, c, p);
     Ok(true)
 }
 
