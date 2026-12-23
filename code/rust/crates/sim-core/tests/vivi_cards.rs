@@ -505,3 +505,74 @@ fn a_person_chooses_what_invent_finds_and_may_take_nothing() {
     assert!(names.contains(&"Gut Shot") && !names.contains(&"Ponder"), "{names:?}");
     assert_eq!(hand_len(&g, P), n + 1);
 }
+
+// ================================================================== item 4: Vivi's cast trigger
+#[test]
+fn vivi_grows_and_pings_each_opponent_on_a_noncreature_spell() {
+    let mut g = game();
+    let vivi = perm(&mut g, P, "Vivi Ornitier");
+    let (q, r) = (g.player(Q).life, g.player(R).life);
+    bolt(&mut g);
+    assert_eq!(g.perm(vivi).plus, 1);
+    assert_eq!((g.player(Q).life, g.player(R).life), (q - 4, r - 1), "1 each, and the Bolt");
+    let elf = hand(&mut g, P, &["Llanowar Elves"])[0];
+    cast::cast_card(&mut g, P, elf, "hand", Ctx::default()).unwrap();
+    assert_eq!(g.perm(vivi).plus, 1, "a creature spell is no trigger");
+    assert_eq!(g.player(R).life, r - 1);
+}
+
+#[test]
+fn vivi_resolves_before_the_spell() {
+    let mut g = game();
+    let vivi = perm(&mut g, P, "Vivi Ornitier");
+    person_casts_free(&mut g, "Twisted Image", Ctx { target: Some(vivi), ..Ctx::default() });
+    assert!(g.perm(vivi).on_bf, "1/4 when switched, not 0/3");
+    assert_eq!(pt(&g, vivi), (4, 1));
+}
+
+/// an already-paid cast
+fn person_casts_free(g: &mut Game, name: &str, ctx: Ctx) {
+    let c = hand(g, P, &[name])[0];
+    cast::cast_card(g, P, c, "hand", ctx).unwrap();
+}
+
+#[test]
+fn vivi_triggers_though_the_spell_is_countered() {
+    let mut g = game();
+    let vivi = perm(&mut g, P, "Vivi Ornitier");
+    perm(&mut g, Q, "Jin-Gitaxias, Progress Tyrant"); // counters the first instant or sorcery an opponent casts
+    let q = g.player(Q).life;
+    bolt(&mut g);
+    assert_eq!(g.player(Q).life, q - 1, "countered: only Vivi's damage");
+    assert_eq!(g.perm(vivi).plus, 1);
+}
+
+#[test]
+fn vivis_trigger_is_mandatory_for_a_person_and_ignores_opponents_spells() {
+    let mut g = game();
+    let vivi = perm(&mut g, P, "Vivi Ornitier");
+    let h = person(&mut g, P);
+    let r = g.player(R).life;
+    person_casts(&mut g, "Lightning Bolt", &[('R', 1)]);
+    assert_eq!(g.perm(vivi).plus, 1);
+    assert_eq!(g.player(R).life, r - 1);
+    assert!(!asked(&h, "Vivi Ornitier: "), "no question about the trigger");
+    let c = hand(&mut g, Q, &["Lightning Bolt"])[0];
+    cast::cast_card(&mut g, Q, c, "hand", Ctx { face: Some(R), ..Ctx::default() }).unwrap();
+    assert_eq!(g.perm(vivi).plus, 1, "only your own spells");
+}
+
+#[test]
+fn each_vivi_trigger_is_a_damage_event_per_opponent_for_every_engine() {
+    let mut g =
+        table(&["sisay-legends-toolbox", "kraum-tymna-blue-breach-midrange", "yshtola", "sisay-legends-toolbox"]);
+    g.active = Some(P);
+    g.step = Step::Main1;
+    let vivi = perm(&mut g, P, "Vivi Ornitier");
+    attach(&mut g, "Curiosity", vivi);
+    perm(&mut g, P, "Niv-Mizzet, Visionary");
+    let n = hand_len(&g, P);
+    person_casts_free(&mut g, "Gitaxian Probe", Ctx::default());
+    // Probe draws 1; three opponents each dealt 1: Curiosity 3, Niv 3
+    assert_eq!(hand_len(&g, P), n + 1 + 3 + 3);
+}

@@ -1,6 +1,7 @@
 //! The cards of the Vivi Ornitier cEDH benchmark list that the simulator lacked or modelled wrongly (part A: the cards
 //! and rules; no deck plan). Each works for the AI and for a person.
 //!
+//! - **Vivi Ornitier**: her cast trigger (the mana ability is not built).
 //! - **Ophidian Eye**: Curiosity with flash (`impls::yshtola`'s trigger).
 //! - **Tandem Lookout**: soulbond; the paired creatures draw a card whenever they deal damage to an opponent.
 //! - **Niv-Mizzet, Visionary**: noncombat damage your sources deal to opponents draws that many cards.
@@ -12,9 +13,11 @@ use super::common::aura;
 use super::noncombat_damage;
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable, on_cast};
-use crate::engine::life::{check_state, lose_life};
+use crate::engine::chars::has_keyword;
+use crate::engine::life::{check_state, gain, lose_life, lose_life_dealt};
 use crate::engine::mana::{can_pay_spell, pay_spell};
 use crate::engine::removal::apply_removal;
+use crate::engine::repl;
 use crate::engine::stack::{counter_window, may_window, trigger_window};
 use crate::engine::values::{epow, etgh, pval};
 use crate::engine::zones::{draw, max_by};
@@ -52,6 +55,35 @@ pub fn is_vivi(g: &Game, m: PermId) -> bool {
 
 fn opponent(g: &Game, p: PlayerId, q: PlayerId) -> bool {
     g.opps(p).any(|x| x == q)
+}
+
+// ================================================================== Vivi Ornitier
+/// "Whenever you cast a noncreature spell, put a +1/+1 counter on Vivi Ornitier and it deals 1 damage to each
+/// opponent." The trigger is above the spell: it resolves first, and whether or not the spell is countered.
+fn vivi_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
+    let o = owner(g, src);
+    if caster != o || !live(g, src) || g.db.get(c).creature {
+        return Ok(());
+    }
+    if !trigger_window(g, o, Some(src), "+1/+1 counter and 1 damage to each opponent", Some(4.0))? {
+        return Ok(());
+    }
+    // gone by now: no counter, but the damage still comes from Vivi as last seen (CR 608.2h)
+    if g.perm(src).on_bf {
+        repl::put_plus(g, src, 1);
+    }
+    let lifelink = g.perm(src).on_bf && has_keyword(g, src, "lifelink");
+    let mut dealt = 0;
+    noncombat_damage::dealing(g, Some(src), |g| {
+        for q in g.opps(o).collect::<Vec<_>>() {
+            dealt += lose_life_dealt(g, q, 1, Some(o), "triggers", None)?;
+        }
+        if lifelink && dealt > 0 {
+            gain(g, o, dealt)?;
+        }
+        Ok(())
+    })?;
+    check_state(g)
 }
 
 // ================================================================== Tandem Lookout
@@ -559,6 +591,7 @@ pub fn person_hand(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<Why>> {
 
 // ================================================================== registration
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
+    r.card(db, VIVI)?.cast = Some(vivi_cast);
     aura(r, db, "Ophidian Eye", &crate::impls::yshtola::CURIOSITY)?;
     let eye = r.card(db, "Ophidian Eye")?;
     eye.combat_damage = Some(crate::impls::yshtola::curiosity);
