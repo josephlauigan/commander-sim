@@ -407,7 +407,27 @@ pub(crate) fn mana_sink(g: &Game, p: PlayerId) -> bool {
     if ballista_in_library && g.player(p).key == "thrasios" && on_bf(g, p, "Thrasios, Triton Hero").is_some() {
         return true;
     }
-    any_hand(g, p, &SINK_TUTORS).is_some() && ballista_in_library
+    if any_hand(g, p, &SINK_TUTORS).is_some() && ballista_in_library {
+        return true;
+    }
+    if g.player(p).perms.iter().any(|&m| crate::impls::fix_shared::launcher_ready(g, p, m)) {
+        return true;
+    }
+    // what drawing the whole library finds: a Ballista to cast, or the Oracle with blue mana to spare
+    let finisher = |blue: &str| {
+        ballista_in_library
+            || (in_hand(g, p, "Thassa's Oracle").is_some()
+                || g.player(p).library.iter().any(|&c| name_of(g, c) == "Thassa's Oracle"))
+                && can_pay(g, p, 0, blue, false)
+    };
+    let staff = on_bf(g, p, "Staff of Domination").is_some_and(|m| !crate::cardcode::ability_locked(g, m, p))
+        || in_hand(g, p, "Staff of Domination").is_some_and(|c| castable(g, p, c, "hand"));
+    if staff && finisher("UU") {
+        return true;
+    }
+    in_hand(g, p, "Stroke of Genius").is_some_and(|c| castable(g, p, c, "hand"))
+        && can_pay(g, p, 0, "U", false)
+        && (g.opps(p).count() == 1 || finisher("UUU"))
 }
 
 fn can_pay_cost(g: &Game, p: PlayerId, c: CardId) -> bool {
@@ -1205,6 +1225,9 @@ fn scepter(g: &Game, p: PlayerId) -> Ready {
     let mut casts = vec![];
     match sc {
         Some(m) => {
+            if g.perm(m).tapped || crate::cardcode::ability_locked(g, m, p) {
+                return NOT_READY(); // its {2}, {T} starts the loop
+            }
             let imprinted = match g.perm(m).data.get(DataKey::Imprint) {
                 Some(Val::Str(s)) => *s == "Dramatic Reversal",
                 Some(Val::Card(c)) => name_of(g, *c) == "Dramatic Reversal",
@@ -1223,7 +1246,7 @@ fn scepter(g: &Game, p: PlayerId) -> Ready {
         }
     }
     let generic: u32 = casts.iter().map(|&c| g.db.get(c).generic).sum();
-    if nonland_mana(g, p) < 3 || !can_pay(g, p, 2 + generic, "U", false) {
+    if nonland_mana(g, p) < 3 || !can_pay(g, p, 2 + generic, "", false) {
         return NOT_READY();
     }
     if !mana_sink(g, p) {

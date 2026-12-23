@@ -2581,7 +2581,7 @@ types = "A"
 tags = ""
 dsl = []
 status = "Full"
-note = "imprints Dramatic Reversal (combo) or the best removal / draw instant, and casts copies; held until the Reversal is in hand"
+note = "imprint an instant with mana value 2 or less (a person chooses any, or none; the AI Dramatic Reversal, else the best removal / draw instant, never a counterspell) and {2}, {T}: cast a copy (impls/t4.rs). With Dramatic Reversal and 3 mana from nonland permanents a combo (no blue mana needed once imprinted); the AI holds it until the Reversal is in hand"
 
 ["Isshin, Two Heavens as One"]
 status = "Full"

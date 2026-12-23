@@ -1218,22 +1218,36 @@ fn imprintable(g: &Game, c: CardId) -> bool {
     d.instant && d.cmc <= 2 && !d.tag(Tag::Ctr)
 }
 
-/// imprint: Dramatic Reversal if in hand, else the best removal / card-draw instant with mana value 2 or less
+/// imprint: you may exile an instant with mana value 2 or less from your hand. A person chooses (any such instant, or
+/// none); the AI takes Dramatic Reversal if in hand, else the best removal / card-draw instant that isn't a counterspell
 fn scepter_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if m != src {
         return Ok(());
     }
     let o = owner(g, src);
-    let cands = |g: &Game| -> Vec<CardId> { g.player(o).hand.iter().copied().filter(|&c| imprintable(g, c)).collect() };
+    let human = crate::human::is_human(g, o);
+    let cands = |g: &Game| -> Vec<CardId> {
+        g.player(o)
+            .hand
+            .iter()
+            .copied()
+            .filter(|&c| if human { g.db.get(c).instant && g.db.get(c).cmc <= 2 } else { imprintable(g, c) })
+            .collect()
+    };
     if cands(g).is_empty() || !trigger_window(g, o, Some(src), "imprint an instant", None)? {
         return Ok(());
     }
     let cs = cands(g);
-    let Some(c) = first_max(&cs, |c| {
-        (name(g, c) == "Dramatic Reversal", g.db.get(c).tags.has(Tag::Rem), card_worth(g, o, c, false))
-    }) else {
-        return Ok(());
+    let pick = if human {
+        let labels: Vec<String> = cs.iter().map(|&c| name(g, c).to_string()).collect();
+        let prompt = "Isochron Scepter: exile which instant from your hand?";
+        crate::human::choices::choose(g, o, "choose", prompt, &labels, Some("imprint nothing"), None)?.map(|k| cs[k])
+    } else {
+        first_max(&cs, |c| {
+            (name(g, c) == "Dramatic Reversal", g.db.get(c).tags.has(Tag::Rem), card_worth(g, o, c, false))
+        })
     };
+    let Some(c) = pick else { return Ok(()) };
     let pl = g.player_mut(o);
     remove_first(&mut pl.hand, c);
     pl.exile.push(c);
@@ -1250,7 +1264,8 @@ fn imprinted(g: &Game, src: PermId) -> Option<CardId> {
     }
 }
 
-/// {2}, {T}: cast a copy of the imprinted card (the Reversal loop itself is in the combo framework)
+/// {2}, {T}: cast a copy of the imprinted card (the AI's Reversal loop is in the combo framework; a person activates it
+/// whenever they can pay, the Reversal loop included)
 fn scepter_use(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
     if p != owner(g, src)
         || g.perm(src).tapped
@@ -1260,6 +1275,13 @@ fn scepter_use(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<
         return Ok(vec![]);
     }
     let Some(c) = imprinted(g, src) else { return Ok(vec![]) };
+    if crate::human::is_human(g, p) {
+        // a counterspell needs a spell to counter
+        if g.db.get(c).tag(Tag::Ctr) && !g.stack.iter().any(|it| it.kind == crate::state::StackKind::Spell) {
+            return Ok(vec![]);
+        }
+        return Ok(vec![ability(1.0, format!("Isochron Scepter ({})", name(g, c)), src, scepter_go, -1)]);
+    }
     if name(g, c) == "Dramatic Reversal" {
         return Ok(vec![]);
     }
@@ -1294,17 +1316,58 @@ fn scepter_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !ability_window(g, p, Some(src), &format!("cast a copy of {n}"), None, None)? {
         return Ok(true);
     }
-    crate::glog!(g, "  {} casts a copy of {} with Isochron Scepter", pname(g, p), n);
-    let gy_n = g.player(p).gy.len();
-    let ctx = Ctx { target: (arg >= 0).then_some(PermId(arg as u32)), ..Ctx::default() };
-    cast_card(g, p, c, "lib", ctx)?;
+    // the copy is cast as the ability resolves; wherever it goes afterwards, it ceases to exist
+    let count = |g: &Game| {
+        let pl = g.player(p);
+        let n = |z: &[CardId]| z.iter().filter(|&&x| x == c).count();
+        (n(&pl.gy), n(&pl.exile))
+    };
+    let (in_gy, in_exile) = count(g);
+    if crate::human::is_human(g, p) {
+        person_copy(g, p, c)?;
+    } else {
+        crate::glog!(g, "  {} casts a copy of {} with Isochron Scepter", pname(g, p), n);
+        let ctx = Ctx { target: (arg >= 0).then_some(PermId(arg as u32)), ..Ctx::default() };
+        cast_card(g, p, c, "lib", ctx)?;
+    }
+    let (now_gy, now_exile) = count(g);
     let pl = g.player_mut(p);
-    if pl.gy.len() > gy_n && pl.gy.last() == Some(&c) {
-        pl.gy.pop(); // the copy ceases to exist
-    } else if pl.exile.last() == Some(&c) {
-        pl.exile.pop();
+    for _ in in_gy..now_gy {
+        if let Some(i) = pl.gy.iter().rposition(|&x| x == c) {
+            pl.gy.remove(i);
+        }
+    }
+    for _ in in_exile..now_exile {
+        if let Some(i) = pl.exile.iter().rposition(|&x| x == c) {
+            pl.exile.remove(i);
+        }
     }
     Ok(true)
+}
+
+/// a person casts the copy without paying its mana cost: a counterspell at a spell they pick, any other instant with the
+/// targets and additional costs they choose; or they don't
+fn person_copy(g: &mut Game, p: PlayerId, c: CardId) -> Res {
+    let n = name(g, c).to_string();
+    if g.db.get(c).tag(Tag::Ctr) {
+        let (id, _, also) = match crate::human::human::counter_target(g, p, c)? {
+            Ok(x) => x,
+            Err(_) => return Ok(()), // nothing to counter, or they chose not to
+        };
+        g.player_mut(p).hand.push(c);
+        g.free_counter = true;
+        let r = crate::engine::stack::cast_counter_spell_with(g, p, c, id, &also);
+        g.free_counter = false;
+        if !r? && let Some(i) = g.player(p).hand.iter().rposition(|&x| x == c) {
+            g.player_mut(p).hand.remove(i);
+        }
+        return Ok(());
+    }
+    let Some((ctx, costs)) = crate::human::triggers_t1::free_cast(g, p, c)? else { return Ok(()) };
+    crate::human::specs::pay_costs(g, p, c, &costs)?;
+    crate::glog!(g, "  {} casts a copy of {} with Isochron Scepter", pname(g, p), n);
+    cast_card(g, p, c, "lib", ctx)?;
+    Ok(())
 }
 
 /// t4._scepter_prio: with Dramatic Reversal in hand; held while the Reversal is still in the library
