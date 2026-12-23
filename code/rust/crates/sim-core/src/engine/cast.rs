@@ -473,7 +473,8 @@ pub fn free_cast_countered(g: &Game, p: PlayerId, c: CardId, paid: u32) -> bool 
     if !hooks::any_cast_counter(g) || g.db.get(c).land {
         return false;
     }
-    let tax = crate::engine::altcost::tax(g, p, c);
+    // (`paid`: the mana of an alternative cost, which the increases and the floor apply to with it)
+    let tax = if paid > 0 { crate::engine::altcost::extra(g, p, c) } else { crate::engine::altcost::tax(g, p, c) };
     let mana_colored = paid > 0 || (tax > 0 && pays_with_colour(g, p, c, tax));
     would_be_countered(g, p, c, &Ctx { mana_spent: paid + tax, mana_colored, ..Ctx::default() })
 }

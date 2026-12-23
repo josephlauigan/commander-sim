@@ -573,7 +573,7 @@ fn edict_alt_pay(g: &mut Game, p: PlayerId, c: CardId, s: Option<CardId>) -> Res
     pay_spell(g, p, c, 0, "B", false)
 }
 
-const EDICT_ALT: AltCost = AltCost { mana: 1, ok: edict_alt_ok, pay: edict_alt_pay, lost: |_, _, _, _| 0.0 };
+const EDICT_ALT: AltCost = AltCost { mana: 1, pips: "B", ok: edict_alt_ok, pay: edict_alt_pay, lost: |_, _, _, _| 0.0 };
 
 fn edict_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     if post.is_none() || g.active != Some(p) || !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") {

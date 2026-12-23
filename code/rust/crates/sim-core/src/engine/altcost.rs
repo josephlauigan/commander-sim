@@ -29,6 +29,25 @@ pub fn tax(g: &Game, p: PlayerId, c: CardId) -> u32 {
     generic + pips.chars().count() as u32
 }
 
+/// What casting c for its alternative cost takes beyond the mana that cost itself spends: every increase and reduction
+/// and Trinisphere's floor of three apply to the alternative cost as a whole (CR 601.2f, 118.9d), so under Trinisphere
+/// Baleful Mastery's {1}{B} takes one mana more, not three. For a cost with no mana it is `tax`
+pub fn extra(g: &Game, p: PlayerId, c: CardId) -> u32 {
+    let Some(a) = slot(g, c).filter(|a| a.mana > 0) else { return tax(g, p, c) };
+    let generic = a.mana - a.pips.len() as u32;
+    let (generic, pips) = crate::engine::mana::cost_of_alt(g, p, c, generic, a.pips);
+    (generic + pips.chars().count() as u32).saturating_sub(a.mana)
+}
+
+/// can p pay the alternative cost's mana and what it takes beyond that, together
+fn alt_payable(g: &Game, p: PlayerId, c: CardId, a: &AltCost) -> bool {
+    let more = extra(g, p, c);
+    match a.mana {
+        0 => more == 0 || can_pay_spell(g, p, c, more, "", false),
+        m => can_pay_spell(g, p, c, m - a.pips.len() as u32 + more, a.pips, false),
+    }
+}
+
 /// can p pay the tax of casting c for free (always true when nothing taxes it)
 pub fn tax_payable(g: &Game, p: PlayerId, c: CardId) -> bool {
     let t = tax(g, p, c);
@@ -59,7 +78,7 @@ pub fn available(g: &Game, p: PlayerId, c: CardId, spell: Option<CardId>) -> boo
         }
     };
     let wasted = || !crate::human::is_human(g, p) && crate::engine::cast::free_cast_countered(g, p, c, a.mana);
-    (a.ok)(g, p, c, spell) && (!g.cast_checks() || castable(g, p, c, zone)) && tax_payable(g, p, c) && !wasted()
+    (a.ok)(g, p, c, spell) && (!g.cast_checks() || castable(g, p, c, zone)) && alt_payable(g, p, c, &a) && !wasted()
 }
 
 /// cards' worth of value the alternative cost gives up (0 without a slot)
@@ -82,8 +101,13 @@ pub fn pay_alt(g: &mut Game, p: PlayerId, c: CardId, spell: Option<CardId>) -> R
     // the mana the tax and the alternative cost spend adds up as the mana spent on the spell
     crate::engine::cast::clear_mana_record(g);
     g.spent_keep = true;
+    let more = extra(g, p, c);
     let r = (|| -> Res<bool> {
-        if !pay_tax(g, p, c)? {
+        // (the cost's own coloured mana first, so what is added is paid from what is left)
+        if a.mana > 0 {
+            return Ok((a.pay)(g, p, c, spell)? && (more == 0 || pay_spell(g, p, c, more, "", false)?));
+        }
+        if more > 0 && !pay_spell(g, p, c, more, "", false)? {
             return Ok(false);
         }
         (a.pay)(g, p, c, spell)

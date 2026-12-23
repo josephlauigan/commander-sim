@@ -34,7 +34,7 @@ fn baleful_pay(g: &mut Game, p: PlayerId, _c: CardId, _spell: Option<CardId>) ->
 
 /// an opponent's card: about half a card of ours. The AI takes the cheap cost only when {3}{B} can't be paid
 /// (altcost::use_alt)
-const BALEFUL_ALT: AltCost = AltCost { mana: 2, ok: baleful_ok, pay: baleful_pay, lost: |_, _, _, _| 0.5 };
+const BALEFUL_ALT: AltCost = AltCost { mana: 2, pips: "B", ok: baleful_ok, pay: baleful_pay, lost: |_, _, _, _| 0.5 };
 
 /// "If the {1}{B} cost was paid, an opponent draws a card. Exile target creature or planeswalker." The opponent who
 /// draws is the one the caster fears least; then the compiled exile resolves
