@@ -247,19 +247,28 @@ fn own_harm_reaches(g: &Game, p: PlayerId, c: CardId) -> bool {
     harm_bound(g, p, c).is_some_and(|b| g.player(p).life <= b.saturating_mul(2))
 }
 
-/// would the play `a` kill p: what `main_options` leaves out and `act::perform` does not make. A spell that hurts by its
-/// own data, or beside a punisher that could reach p, is tried; a harmless spell is tried as it is cast (`kills_caster`,
-/// where a refusal moves on to the next option), so a low life total does not try every card in hand at every decision.
-/// Any other play (a card's own way of casting, an ability paid in life) is tried when p is low or a punisher could reach
-/// p. Asked of the whole play, before anything it moves or pays
+/// would the play `a` kill p: what `main_options` leaves out. A spell that hurts by its own data is tried; any other
+/// play (a card's own way of casting, an ability paid in life) is tried when p is low. Punishers are not asked about
+/// here, where every option would be tried at every decision: the play that is made asks (`kills_as_made`,
+/// `kills_caster`), and a refusal moves on to the next option. Asked of the whole play, before anything it moves or pays
 pub fn kills_player(g: &Game, p: PlayerId, a: &Action) -> bool {
     let tries = match a {
         Action::Cast { card, .. } | Action::Removal { card, .. } | Action::Wipe { card, .. } => {
-            own_harm_reaches(g, p, *card) || punished(g, p, Some(*card))
+            own_harm_reaches(g, p, *card)
         }
-        _ => g.player(p).life <= LOW_LIFE || punished(g, p, None),
+        _ => g.player(p).life <= LOW_LIFE,
     };
     !g.tolling && !is_human(g, p) && tries && toll(g, p, |h| crate::ai::act::perform(h, p, a)).dies
+}
+
+/// would the play `a` kill p, asked by `act::perform` as it is made. A cast asks for itself where it is cast
+/// (`kills_caster`); any other play is tried when p is low or a punisher could reach p
+pub fn kills_as_made(g: &Game, p: PlayerId, a: &Action) -> bool {
+    !matches!(a, Action::Cast { .. } | Action::Removal { .. } | Action::Wipe { .. })
+        && !g.tolling
+        && !is_human(g, p)
+        && (g.player(p).life <= LOW_LIFE || punished(g, p, None))
+        && toll(g, p, |h| crate::ai::act::perform(h, p, a)).dies
 }
 
 /// would casting c kill p? `cast` is the whole cast as it would be made. Asked wherever the AI casts. (A player who

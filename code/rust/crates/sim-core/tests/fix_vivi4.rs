@@ -1,7 +1,9 @@
 //! Repairs after the third review of the Vivi list's branch.
 
-use sim_core::ai::{brain, guards, lethal, search};
+use sim_core::ai::{act, brain, guards, lethal, search};
 use sim_core::engine::{cast, combat, life, removal, stack, turn, zones};
+use sim_core::flow::Res;
+use sim_core::hooks::Action;
 use sim_core::human::legal;
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::impls::faces;
@@ -450,4 +452,22 @@ fn thor_and_curiosity_keep_only_the_cards_the_next_draws_need() {
             assert_eq!(g.player(P).library.len(), lib - drawn, "Curiosity: {lib} cards, Necropotence {necro}");
         }
     }
+}
+
+// ================================================================== 6. where the punishers' trial is asked
+/// a card's own play that costs 10 life
+fn ten_life(g: &mut Game, p: PlayerId, _arg: i64) -> Res<bool> {
+    life::lose_life(g, p, 10, Some(p), "life", None)?;
+    Ok(true)
+}
+
+#[test]
+fn a_play_beside_a_punisher_is_tried_as_it_is_made_not_as_it_is_listed() {
+    let mut g = seat3("arzakon");
+    perm(&mut g, Q, "Sheoldred, the Apocalypse");
+    g.player_mut(P).life = 10;
+    let a = Action::Plan { f: ten_life, arg: 0 };
+    assert!(!guards::kills_player(&g, P, &a), "not tried for every option listed");
+    assert!(!act::perform(&mut g, P, &a).unwrap(), "and not made");
+    assert_eq!(g.player(P).life, 10);
 }
