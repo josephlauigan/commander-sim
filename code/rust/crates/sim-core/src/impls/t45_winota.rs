@@ -98,7 +98,7 @@ fn pname(g: &Game, p: PlayerId) -> Sym {
 
 /// p's live creatures
 fn creatures_of(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
+    g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
 }
 
 /// p's first live permanent named `name`
@@ -286,7 +286,7 @@ fn noon_value(g: &Game, p: PlayerId) -> f64 {
         return 9.0;
     }
     g.opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| live(g, m) && g.is_creature(m) && !untargetable(g, m) && etgh(g, m) <= n)
         .map(|m| pval(g, m) - 2.0)
         .fold(0.0, f64::max)
@@ -421,7 +421,7 @@ fn ginger_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
         return Ok(vec![]);
     }
     let walls = g.opps(p).any(|q| {
-        g.player(q).perms.iter().any(|&b| {
+        g.creature_field(q).any(|&b| {
             live(g, b)
                 && g.is_creature(b)
                 && !g.perm(b).tapped
@@ -478,8 +478,7 @@ fn greymond_pt(g: &Game, m: PermId) -> (i32, i32) {
     if n == 0 || !has_type(g, m, "human") {
         return (0, 0);
     }
-    let humans =
-        g.player(p).perms.iter().filter(|&&x| live(g, x) && g.is_creature(x) && has_type(g, x, "human")).count();
+    let humans = g.creature_field(p).filter(|&&x| live(g, x) && g.is_creature(x) && has_type(g, x, "human")).count();
     if humans >= 4 { (2 * n, 2 * n) } else { (0, 0) }
 }
 
@@ -667,7 +666,7 @@ fn eruption_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sy
 fn ground_wall(g: &Game, p: PlayerId) -> (usize, usize) {
     let walls = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&b| live(g, b) && g.is_creature(b) && !g.perm(b).tapped && !flying(g, b))
         .count();
     let attackers = creatures_of(g, p).into_iter().filter(|&m| can_attack(g, m) && !flying(g, m)).count();

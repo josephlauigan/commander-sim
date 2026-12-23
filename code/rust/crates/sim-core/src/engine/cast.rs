@@ -775,7 +775,7 @@ pub fn bolt_something(g: &mut Game, p: PlayerId, dmg: i32) -> Res {
     let eff = dmg;
     let tg: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| g.is_creature(m) && !untargetable(g, m) && etgh(g, m) <= eff)
         .collect();
     let best = max_by(&tg, |m| pval(g, m));
@@ -804,10 +804,7 @@ pub fn spell_imp(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> (f64, Vec<(Play
         let aff = g
             .opps(p)
             .map(|q| {
-                let v: f64 = g
-                    .player(q)
-                    .perms
-                    .iter()
+                let v: f64 = g.creature_field(q)
                     .filter(|&&m| g.is_creature(m) || matches!(w, "rift" | "rebuke"))
                     .map(|&m| pval(g, m))
                     .sum();
@@ -1425,7 +1422,7 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
     }
     if t.has(Tag::Rishkar) {
         let cr: Vec<PermId> =
-            g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
+            g.creature_field(p).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
         let n = cr.iter().map(|&m| epow(g, m)).max().unwrap_or(0);
         draw(g, p, n.max(0) as u32, false)?;
         let free: Vec<CardId> = g
@@ -1549,7 +1546,7 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
             cands.push((v, Tgt::Face(q)));
         }
         for q in g.opps(p).collect::<Vec<_>>() {
-            for &m in &g.player(q).perms {
+            for &m in g.creature_field(q) {
                 if g.is_creature(m)
                     && !g.perm(m).phased
                     && etgh(g, m) <= eff
@@ -1572,14 +1569,14 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
     if t.has(Tag::Drawcre) {
         // Shamanic Revelation
         let cr: Vec<PermId> =
-            g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
+            g.creature_field(p).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
         draw(g, p, cr.len() as u32, false)?;
         let big = cr.iter().filter(|&&m| epow(g, m) >= 4).count() as i32;
         gain(g, p, 4 * big)?;
     }
     if t.has(Tag::Stampede) {
         // Overwhelming Stampede: +X/+X, X = the greatest power
-        let cr: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m)).collect();
+        let cr: Vec<PermId> = g.creature_field(p).copied().filter(|&m| g.is_creature(m)).collect();
         if !cr.is_empty() {
             let x = cr.iter().map(|&m| epow(g, m)).max().unwrap();
             let pl = g.player_mut(p);

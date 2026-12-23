@@ -91,7 +91,7 @@ pub fn fiery(g: &Game, pl: PlayerId) -> i32 {
 }
 
 fn untapped_creatures(g: &Game, q: PlayerId) -> impl Iterator<Item = PermId> + '_ {
-    g.player(q).perms.iter().copied().filter(|&b| g.is_creature(b) && !g.perm(b).tapped && !g.perm(b).phased)
+    g.creature_field(q).copied().filter(|&b| g.is_creature(b) && !g.perm(b).tapped && !g.perm(b).phased)
 }
 
 /// q's untapped creatures that could block attacker a, kill it and survive
@@ -631,9 +631,7 @@ fn attack_triggers_once(
             if t.has(Tag::Kylox) {
                 // sacrifice tokens, cast the instants and sorceries among the top X for free
                 let toks: Vec<PermId> = g
-                    .player(p)
-                    .perms
-                    .iter()
+                    .creature_field(p)
                     .copied()
                     .filter(|&x| g.perm(x).token && g.is_creature(x) && !atk.contains(&x))
                     .collect();
@@ -1431,13 +1429,14 @@ fn resolve_damage(
                         // These are gained, not created: Visitor must not replace a stolen artifact token.
                         let (treasures, tapped, foods, clues, bloods) = {
                             let q = g.player_mut(d);
-                            (
-                                std::mem::take(&mut q.treasures),
-                                std::mem::take(&mut q.tapped_treasures),
-                                std::mem::take(&mut q.foods),
-                                std::mem::take(&mut q.clues),
-                                std::mem::take(&mut q.bloods),
-                            )
+                            let t = q.tokens_there(); // (a phased-out token is not there to steal)
+                            let tapped = q.tapped_treasures.min(t.treasures);
+                            q.treasures -= t.treasures;
+                            q.tapped_treasures -= tapped;
+                            q.foods -= t.foods;
+                            q.clues -= t.clues;
+                            q.bloods -= t.bloods;
+                            (t.treasures, tapped, t.foods, t.clues, t.bloods)
                         };
                         let q = g.player_mut(p);
                         q.treasures = q.treasures.saturating_add(treasures);
@@ -1447,9 +1446,7 @@ fn resolve_damage(
                         q.bloods = q.bloods.saturating_add(bloods);
                         // Hellkite Tyrant steals their artifacts
                         let arts: Vec<PermId> = g
-                            .player(d)
-                            .perms
-                            .iter()
+                            .creature_field(d)
                             .copied()
                             .filter(|&x| {
                                 !g.is_creature(x)
@@ -1458,11 +1455,9 @@ fn resolve_damage(
                             })
                             .collect();
                         for x in arts {
-                            crate::impls::kr_weaponry::control_changed(g, x);
-                            let px = g.perm_mut(x);
-                            px.owner = p;
-                            px.attached = None;
-                            crate::engine::control::relist(g, x);
+                            use crate::engine::control::{Duration, gain_control};
+                            gain_control(g, p, x, Duration::Permanent);
+                            g.perm_mut(x).attached = None;
                         }
                     }
                     // lifelink: the damage dealt (after Fiery Emancipation, Stagger and the like), once, with what this
@@ -1664,8 +1659,7 @@ pub fn ozolith_move(g: &mut Game, p: PlayerId) {
     if k == 0 || !has(g, p, Tag::Ozolith) {
         return;
     }
-    let cr: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
+    let cr: Vec<PermId> = g.creature_field(p).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
     if cr.is_empty() {
         return;
     }
@@ -2013,7 +2007,7 @@ fn vig_utility(g: &Game, p: PlayerId, m: PermId) -> bool {
 }
 
 fn untap_creatures(g: &mut Game, p: PlayerId) {
-    for m in g.player(p).perms.clone() {
+    for m in g.creature_field(p).copied().collect::<Vec<_>>() {
         if g.is_creature(m) {
             g.perm_mut(m).tapped = false;
         }

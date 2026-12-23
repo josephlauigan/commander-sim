@@ -153,9 +153,7 @@ fn kiki(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return Ok(Some(format!("{} has summoning sickness (it came under your control this turn).", x.name)));
     }
     let cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&c| {
             live(g, c)

@@ -36,7 +36,7 @@ fn is_angel(g: &Game, m: PermId) -> bool {
 
 /// Angels (creatures) p controls
 fn angels(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m) && is_angel(g, m)).collect()
+    g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m) && is_angel(g, m)).collect()
 }
 
 fn named(g: &Game, p: PlayerId, name: &str) -> Vec<PermId> {
@@ -307,6 +307,20 @@ fn sleuth_leaves(g: &mut Game, src: Src, m: PermId) -> Res {
     let me = owner(g, src);
     if trigger_window(g, me, Some(src), "investigate", None)? {
         investigate(g, me, 1)?;
+    }
+    Ok(())
+}
+
+/// a counted token of p's with counters on it (the Incubator) left: each of p's Angelic Sleuths investigates
+pub fn sleuth_saw_counters_leave(g: &mut Game, p: PlayerId) -> Res {
+    for s in g.player(p).perms.clone() {
+        if live(g, s)
+            && g.perm(s).ability_name(&g.db) == "Angelic Sleuth"
+            && !g.perm(s).neutered
+            && trigger_window(g, p, Some(s), "investigate", None)?
+        {
+            investigate(g, p, 1)?;
+        }
     }
     Ok(())
 }
@@ -632,9 +646,7 @@ fn sephara_kw(g: &Game, src: Src, m: PermId, kw: Sym) -> bool {
 
 fn flyers_to_tap(g: &Game, p: PlayerId) -> Vec<PermId> {
     let mut v: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| {
             live(g, m) && g.is_creature(m) && !g.perm(m).tapped && (g.perm(m).fly || crate::dsl::has_kw(g, m, "flying"))
@@ -791,8 +803,7 @@ fn linvala_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let life_behind = |g: &Game| g.opps(p).any(|q| g.player(q).alive && g.player(q).life > g.player(p).life);
-    let creatures =
-        |g: &Game, q: PlayerId| g.player(q).perms.iter().filter(|&&x| live(g, x) && g.is_creature(x)).count();
+    let creatures = |g: &Game, q: PlayerId| g.creature_field(q).filter(|&&x| live(g, x) && g.is_creature(x)).count();
     let board_behind = |g: &Game| g.opps(p).any(|q| g.player(q).alive && creatures(g, q) > creatures(g, p));
     // two abilities, each with its own intervening "if" (CR 603.4) and its own trigger: a window for each. An unprobed
     // whole trigger reads the second "if" now, before the first ability's effects (its trigger time)

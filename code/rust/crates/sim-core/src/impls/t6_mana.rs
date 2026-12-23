@@ -99,8 +99,7 @@ fn key_untap_target(g: &Game, p: PlayerId, key: PermId) -> Option<PermId> {
 /// the creature that gets "can't be blocked" before combat: the biggest untapped attacker (three or more power) when
 /// the opponents have an untapped blocker (the same pick as Amphin Pathmage's)
 fn key_unblockable_target(g: &Game, p: PlayerId) -> Option<PermId> {
-    let blockers =
-        g.opps(p).any(|q| g.player(q).perms.iter().any(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped));
+    let blockers = g.opps(p).any(|q| g.creature_field(q).any(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped));
     if !blockers {
         return None;
     }

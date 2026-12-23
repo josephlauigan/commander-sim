@@ -906,7 +906,7 @@ fn enclave(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     if let Some(why) = land_tap_ok(g, l) {
         return Ok(Some(why));
     }
-    let big = g.player(p).perms.iter().any(|&m| live(g, m) && g.is_creature(m) && epow(g, m) >= 4);
+    let big = g.creature_field(p).any(|&m| live(g, m) && g.is_creature(m) && epow(g, m) >= 4);
     if !big {
         return Ok(Some("Bonders' Enclave: you control no creature with power 4 or greater.".into()));
     }

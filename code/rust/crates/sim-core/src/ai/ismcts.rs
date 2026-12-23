@@ -49,7 +49,7 @@ pub fn stakes(g: &Game, p: PlayerId, opts: &[Opt]) -> Stakes {
     let removal = opts.iter().any(|o| matches!(o.act, Some(Action::Removal { .. })));
     let opps: Vec<PlayerId> = g.opps(p).collect();
     let dist = |q: PlayerId| super::planner::distance(g, q).min(6);
-    let creatures = |q: PlayerId| g.player(q).perms.iter().copied().filter(|&m| g.is_creature(m)).collect::<Vec<_>>();
+    let creatures = |q: PlayerId| g.creature_field(q).copied().filter(|&m| g.is_creature(m)).collect::<Vec<_>>();
     let mine = creatures(p);
     let power: i32 = mine.iter().map(|&m| epow(g, m).max(0)).ssum();
     let min_life = opps.iter().map(|&q| g.player(q).life).min().unwrap_or(i32::MAX);
@@ -628,7 +628,7 @@ pub fn note_blocks(g: &mut Game, atk: &[PermId], d: PlayerId, unbl: &[PermId], a
     let can = atk.iter().any(|&a| {
         !unbl.contains(&a)
             && g.perm(a).on_bf
-            && g.player(d).perms.iter().any(|&b| {
+            && g.creature_field(d).any(|&b| {
                 g.is_creature(b) && !g.perm(b).tapped && !g.perm(b).phased && crate::engine::combat::can_block(g, b, a)
             })
     });
@@ -738,13 +738,8 @@ pub fn block_plans(
 ) -> Vec<(String, Vec<(PermId, PermId)>)> {
     use crate::engine::combat::{can_block, fiery, kw};
     use crate::engine::values::{etgh, pval};
-    let blockers: Vec<PermId> = g
-        .player(d)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&b| g.is_creature(b) && !g.perm(b).tapped && !g.perm(b).phased)
-        .collect();
+    let blockers: Vec<PermId> =
+        g.creature_field(d).copied().filter(|&b| g.is_creature(b) && !g.perm(b).tapped && !g.perm(b).phased).collect();
     let (fd, fp) = (fiery(g, d), fiery(g, p));
     let kills = |b: PermId, a: PermId| epow(g, b).saturating_mul(fd) >= etgh(g, a) || g.perm(b).dt;
     let dies = |b: PermId, a: PermId| epow(g, a).saturating_mul(fp) >= etgh(g, b) || g.perm(a).dt;
@@ -961,7 +956,7 @@ pub fn choose_wipe(g: &mut Game, q: PlayerId, kind: Sym, caster: PlayerId) -> cr
                 if !crate::cardcode::regen_wipe(g2, q)? {
                     return Ok(false);
                 }
-                Some("indes")
+                Some("indes_cre")
             } else {
                 let (i, src) = opt.unwrap();
                 match super::pool::wipe_play(g2, q, i, src)? {
@@ -992,7 +987,7 @@ pub fn choose_wipe(g: &mut Game, q: PlayerId, kind: Sym, caster: PlayerId) -> cr
     }
     if regen && best == 1 {
         if crate::cardcode::regen_wipe(g, q)? {
-            return Ok(Some(Some("indes")));
+            return Ok(Some(Some("indes_cre")));
         }
         return Ok(None);
     }

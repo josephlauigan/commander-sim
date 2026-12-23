@@ -119,7 +119,7 @@ fn creature_targets(g: &Game, o: PlayerId, src: PermId) -> Vec<PermId> {
     g.players
         .iter()
         .filter(|q| q.alive)
-        .flat_map(|q| q.perms.iter().copied())
+        .flat_map(|q| g.creature_field(q.id).copied())
         .filter(|&m| live(g, m) && g.is_creature(m) && super::trostani_counters::targetable_by(g, o, src, m))
         .collect()
 }

@@ -10,6 +10,7 @@
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay, pay, total_mana};
+use crate::engine::refs::move_refs;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::ability_window_card;
@@ -22,7 +23,7 @@ use crate::flow::Res;
 use crate::hooks::{Action, Assign, Call, Event, LandOptionsFn, Opt, Registry};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::satsum::SatSum;
-use crate::state::{DataKey, Game, Val};
+use crate::state::{DataKey, Game, PermData, Val};
 use crate::sym::intern;
 use crate::tag::Tag;
 
@@ -80,8 +81,8 @@ fn remove_first(v: &mut Vec<CardId>, c: CardId) -> bool {
 pub fn land_options(g: &mut Game, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let mut o = vec![];
     for l in g.player(p).lands.clone() {
-        if crate::engine::mana::moon_land(g, l) {
-            continue; // Blood Moon: no abilities
+        if g.perm(l).phased || crate::engine::mana::moon_land(g, l) {
+            continue; // phased out, or Blood Moon: no abilities
         }
         if crate::impls::t6_stax::needle_stops(g, g.perm(l).name) {
             continue; // Pithing Needle names this land
@@ -103,7 +104,7 @@ pub fn land_options(g: &mut Game, p: PlayerId, post: Option<bool>) -> Res<Vec<Op
 /// lands.land_upkeep: p's lands' upkeep abilities (Emeria, the Sky Ruin)
 pub fn land_upkeep(g: &mut Game, p: PlayerId) -> Res {
     for l in g.player(p).lands.clone() {
-        if crate::engine::mana::moon_land(g, l) {
+        if g.perm(l).phased || crate::engine::mana::moon_land(g, l) {
             continue;
         }
         if let Some(f) = g.registry.get(g.perm(l).card()).and_then(|i| i.land_upkeep) {
@@ -134,6 +135,9 @@ pub fn can_pay_without(g: &mut Game, p: PlayerId, l: PermId, generic: u32, pips:
 
 /// lands.sac_land: p sacrifices land l (it goes to the graveyard)
 pub fn sac_land(g: &mut Game, p: PlayerId, l: PermId) -> Res {
+    if has_land(g, p, l) && g.is_land_creature(l) {
+        return crate::engine::zones::die(g, l, "sac"); // a creature (Dryad Arbor): it dies as one too
+    }
     let cd = g.perm(l).real_card();
     let mut card = false; // (a token land, a Mirrorworks copy, just ceases to exist: no card goes to the graveyard)
     if has_land(g, p, l) {
@@ -163,46 +167,20 @@ pub fn revert_animated(g: &mut Game) -> Res {
     if g.animated.is_empty() {
         return Ok(());
     }
-    for (p, m, l) in std::mem::take(&mut g.animated) {
+    for (p, m, l) in g.animated.clone() {
         if g.perm(m).on_bf {
-            // whoever controls the creature now controls the land (it is the same permanent)
-            let p = g.perm(m).owner;
-            for x in g.player_mut(p).borrowed.iter_mut() {
-                if *x == m {
-                    *x = l;
-                }
+            // Druid Class's level 3 made it a creature for good: it stays (the entry is how it goes back to its land)
+            if !g.perm(m).data.truthy(DataKey::DruidClass) {
+                super::land_auras::end_animation(g, m);
             }
-            for k in g.control_links.iter_mut() {
-                if k.stolen == m {
-                    k.stolen = l;
-                }
+        } else {
+            g.animated.retain(|e| e.1 != m);
+            if g.player(p).alive {
+                crate::engine::zones::to_zone_card(g, l, crate::engine::zones::Zone::Gy); // (a token land just ceases to exist)
             }
-            g.perm_mut(l).owner = p;
-            g.perm_mut(l).phased = g.perm(m).phased;
-            g.player_mut(p).perms.retain(|&x| x != m);
-            g.perm_mut(m).on_bf = false;
-            g.perm_mut(m).data.remove(DataKey::PhaseInWith);
-            g.perm_mut(l).tapped = g.perm(m).tapped;
-            let plus = g.perm(m).plus;
-            if plus != 0 && land_name(g, l) == "Raging Ravine" {
-                l_counters_set(g, l, plus);
-            }
-            g.perm_mut(l).on_bf = true;
-            g.player_mut(p).lands.push(l);
-        } else if g.player(p).alive {
-            crate::engine::zones::to_zone_card(g, l, crate::engine::zones::Zone::Gy); // (a token land just ceases to exist)
         }
     }
     Ok(())
-}
-
-/// lands.L_counters: +1/+1 counters kept on a creature land (Raging Ravine) between animations
-pub fn l_counters(g: &Game, l: PermId) -> i32 {
-    g.perm(l).data.int(DataKey::Counters) as i32
-}
-
-fn l_counters_set(g: &mut Game, l: PermId, n: i32) {
-    g.perm_mut(l).data.set(DataKey::Counters, Val::Int(n as i64));
 }
 
 /// lands.animate: land l becomes a pw/tg creature until the start of the next turn (a token standing in for it).
@@ -224,29 +202,46 @@ pub fn animate(g: &mut Game, p: PlayerId, l: PermId, pw: i32, tg: i32, kws: &[&'
         crate::glog!(g, "  {} animates {}", g.player(p).name, land_name(g, l));
         return l;
     }
-    crate::engine::turn::remove_land(g, p, l, None); // (parked: the creature stands in for it until the turn ends)
     let name = intern(land_name(g, l));
-    let tapped = g.perm(l).tapped;
-    let plus = l_counters(g, l);
-    let m = g.new_perm(p, None, name, pw, tg);
+    let m = stand_in(g, p, l, name, pw, tg);
     let x = g.perm_mut(m);
     x.fly = fly;
-    x.tapped = tapped;
-    x.sick = false;
     x.dt = kws.contains(&"deathtouch");
     x.lifelink = kws.contains(&"lifelink");
-    x.ttypes = vec!["land"];
-    x.plus = plus;
-    x.data.set(DataKey::Land, Val::Land(l));
     for &k in kws {
         if !x.eot_kw.contains(&k) {
             x.eot_kw.push(k);
         }
     }
+    crate::glog!(g, "  {} animates {}", g.player(p).name, name);
+    m
+}
+
+/// Park land l and put a creature record of this size in its place: the same object (`land_auras::end_animation` is
+/// the way back), so it keeps the land's owner, tapped, counters and marks, and what names the land (its control effects,
+/// the links of what it exiled) names the creature. What is attached to the land stays on it.
+pub fn stand_in(g: &mut Game, p: PlayerId, l: PermId, name: &'static str, pw: i32, tg: i32) -> PermId {
+    let was = g.perm(l).clone();
+    crate::engine::turn::remove_land(g, p, l, None);
+    let m = g.new_perm(p, None, name, pw, tg);
+    let mut data = PermData::default();
+    for k in super::land_auras::COUNTERS.into_iter().chain([DataKey::Frozen]) {
+        if let Some(v) = g.perm_mut(l).data.remove(k) {
+            data.set(k, v);
+        }
+    }
+    data.set(DataKey::Land, Val::Land(l));
+    g.perm_mut(l).plus = 0;
+    move_refs(g, l, m, false);
+    let x = g.perm_mut(m);
+    (x.orig, x.tapped, x.plus, x.age) = (was.orig, was.tapped, was.plus, was.age);
+    (x.eot_pt, x.eot_kw) = (was.eot_pt, was.eot_kw);
+    x.sick = false;
+    x.ttypes = vec!["land"];
+    x.data = data;
     x.on_bf = true;
     g.player_mut(p).perms.push(m);
     g.animated.push((p, m, l));
-    crate::glog!(g, "  {} animates {}", g.player(p).name, name);
     m
 }
 
@@ -254,9 +249,7 @@ pub fn animate(g: &mut Game, p: PlayerId, l: PermId, pw: i32, tg: i32, kws: &[&'
 pub fn open_attack(g: &Game, p: PlayerId, power: i32, evasive: bool) -> bool {
     for q in g.opps(p) {
         let blockers: Vec<PermId> = g
-            .player(q)
-            .perms
-            .iter()
+            .creature_field(q)
             .copied()
             .filter(|&b| g.is_creature(b) && !g.perm(b).tapped && !g.perm(b).phased)
             .collect();
@@ -312,7 +305,7 @@ fn manland_options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> 
     }
     let spare = total_mana(g, p, false) as i64 - (ml.generic as i64 + ml.pips.len() as i64) - 1;
     let evasive = ml.fly || ml.kws.contains(&"menace");
-    let power = ml.pw + l_counters(g, l);
+    let power = ml.pw + g.perm(l).plus; // (Raging Ravine's counters stay on the land)
     if !open_attack(g, p, power, evasive) {
         return Ok(vec![]);
     }
@@ -604,7 +597,7 @@ fn embereth_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     g.perm_mut(l).tapped = true;
     crate::glog!(g, "  {} uses Castle Embereth", g.player(p).name);
     if ability_window_card(g, p, g.perm(l).card(), "creatures get +1/+0", None, None)? {
-        for m in g.player(p).perms.clone() {
+        for m in g.creature_field(p).copied().collect::<Vec<_>>() {
             if g.is_creature(m) {
                 g.perm_mut(m).eot_pt.0 += 1;
             }
@@ -757,7 +750,7 @@ fn vault_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     g.perm_mut(l).tapped = true;
     crate::glog!(g, "  {} uses Vault of the Archangel", g.player(p).name);
     if ability_window_card(g, p, g.perm(l).card(), "deathtouch and lifelink", None, None)? {
-        for m in g.player(p).perms.clone() {
+        for m in g.creature_field(p).copied().collect::<Vec<_>>() {
             if g.is_creature(m) {
                 let kw = &mut g.perm_mut(m).eot_kw;
                 for k in ["deathtouch", "lifelink"] {
@@ -804,9 +797,7 @@ fn pendelhaven_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 /// green creatures of p's that entered this turn (summoning sick)
 fn oran_new(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p)
-        .perms
-        .iter()
+    g.creature_field(p)
         .copied()
         .filter(|&m| g.is_creature(m) && g.perm(m).sick && g.perm(m).cd.is_some_and(|c| g.db.get(c).colors.has('G')))
         .collect()
@@ -1010,7 +1001,7 @@ fn mosswort_play(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> Re
     if post.is_none() || g.perm(l).tapped || !can_pay_without(g, p, l, 0, "G") {
         return Ok(vec![]);
     }
-    let power: i32 = g.player(p).perms.iter().filter(|&&m| g.is_creature(m)).map(|&m| epow(g, m)).ssum();
+    let power: i32 = g.creature_field(p).filter(|&&m| g.is_creature(m)).map(|&m| epow(g, m)).ssum();
     if power < 10 {
         return Ok(vec![]);
     }

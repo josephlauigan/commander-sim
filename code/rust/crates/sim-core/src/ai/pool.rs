@@ -88,7 +88,7 @@ pub fn search_kind(g: &Game, c: CardId) -> Option<&'static str> {
 }
 
 fn creatures_of(g: &Game, p: PlayerId) -> usize {
-    g.player(p).perms.iter().filter(|&&m| g.is_creature(m)).count()
+    g.creature_field(p).filter(|&&m| g.is_creature(m)).count()
 }
 
 /// pool_ai.generic_prio: a 0-90 cast priority from what the card is tagged to do. 0: not cast proactively (held
@@ -305,7 +305,7 @@ fn generic_prio_base(g: &Game, p: PlayerId, c: CardId) -> i32 {
     }
     if t.has(Tag::Aura) {
         // an Aura needs a creature to go on
-        if !pl.perms.iter().any(|&m| g.is_creature(m) && !g.perm(m).phased) {
+        if !g.creature_field(pl.id).any(|&m| g.is_creature(m) && !g.perm(m).phased) {
             return 0;
         }
         return cfg.aura_prio.unwrap_or(55);
@@ -320,7 +320,7 @@ fn generic_prio_base(g: &Game, p: PlayerId, c: CardId) -> i32 {
         return if pl.gy.iter().filter(|&&x| g.db.get(x).land).count() >= 2 { 45 } else { 0 };
     }
     if t.has(Tag::Rishkar) {
-        let big = pl.perms.iter().filter(|&&m| g.is_creature(m)).map(|&m| epow(g, m)).max().unwrap_or(0);
+        let big = g.creature_field(pl.id).filter(|&&m| g.is_creature(m)).map(|&m| epow(g, m)).max().unwrap_or(0);
         return if big >= 4 { 55 } else { 0 };
     }
     if t.has(Tag::Krasis) || t.has(Tag::Combatspell) {
@@ -345,7 +345,7 @@ fn generic_prio_base(g: &Game, p: PlayerId, c: CardId) -> i32 {
             // pillowfort: worth what it keeps off you
             let power: i32 = g
                 .opps(p)
-                .flat_map(|q| g.player(q).perms.iter().copied())
+                .flat_map(|q| g.creature_field(q).copied())
                 .filter(|&m| g.is_creature(m) && !g.perm(m).phased)
                 .map(|m| epow(g, m))
                 .sum();
@@ -425,7 +425,7 @@ pub fn derived_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
         || (t.has(Tag::Stampede) && creatures_of(g, p) < 6)
         || (t.has(Tag::Loam) && pl.gy.iter().filter(|&&x| g.db.get(x).land).count() < 2)
         || (t.has(Tag::Rishkar)
-            && pl.perms.iter().filter(|&&m| g.is_creature(m)).map(|&m| epow(g, m)).max().unwrap_or(0) < 4)
+            && g.creature_field(pl.id).filter(|&&m| g.is_creature(m)).map(|&m| epow(g, m)).max().unwrap_or(0) < 4)
         || t.has(Tag::Xtutor)
         || t.has(Tag::Krasis)
         || t.has(Tag::Combatspell)
@@ -466,7 +466,7 @@ pub fn derived_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
         return tutor_prio(g, p, search_kind(g, c).unwrap_or(k), 0);
     }
     if t.has(Tag::Aura) {
-        if !pl.perms.iter().any(|&m| g.is_creature(m) && !g.perm(m).phased) {
+        if !g.creature_field(pl.id).any(|&m| g.is_creature(m) && !g.perm(m).phased) {
             return 0;
         }
         if let Some(v) = cfg.aura_prio {
@@ -629,7 +629,7 @@ pub fn special_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bo
     let Some(_post) = post else {
         if crate::cardcode::aid_active(g, p) {
             // Sigarda's Aid: Auras at instant speed
-            let any_cr = g.player(p).perms.iter().any(|&m| g.is_creature(m));
+            let any_cr = g.creature_field(p).any(|&m| g.is_creature(m));
             for c in g.player(p).hand.clone() {
                 // an Aura whose host is a target (Power Artifact) needs a legal one, a creature or not; any other needs a creature
                 let host = if crate::impls::common::cast_target_spec(g, c).is_some() {
@@ -664,9 +664,7 @@ pub fn special_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bo
             continue;
         }
         let cr: Vec<PermId> = g
-            .player(p)
-            .perms
-            .iter()
+            .creature_field(p)
             .copied()
             .filter(|&m| g.is_creature(m) && !g.perm(m).phased && !g.perm(m).noatk)
             .collect();
@@ -689,9 +687,7 @@ pub fn special_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bo
             continue;
         }
         let fod: Vec<PermId> = g
-            .player(p)
-            .perms
-            .iter()
+            .creature_field(p)
             .copied()
             .filter(|&m| {
                 // (a finality counter: the clamped creature is exiled, not dead, so the clamp draws nothing)
@@ -711,9 +707,7 @@ pub fn special_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bo
         let used =
             g.perm(e).data.get(crate::state::DataKey::ClampedDoomed) == Some(&crate::state::Val::Stamp(g.turn_stamp()));
         let doomed: Vec<PermId> = if post && !used && crate::impls::common::edict_penalty(g, p) <= 0.0 {
-            g.player(p)
-                .perms
-                .iter()
+            g.creature_field(p)
                 .copied()
                 .filter(|&m| {
                     g.is_creature(m)
@@ -862,14 +856,14 @@ pub fn spell_options(g: &Game, p: PlayerId, s: &Situation, post: Option<bool>) -
         if t.has(Tag::Primalmight) && castable(g, p, c, "hand") {
             // Primal Might: pump and fight
             let mine: Vec<PermId> =
-                pl.perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
+                g.creature_field(pl.id).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
             let x = super::brain::max_x(g, p, c, 1, false);
             if let Some(me) = max_by(&mine, |m| epow(g, m) as f64)
                 && x >= 1
             {
                 let tg: Vec<PermId> = g
                     .opps(p)
-                    .flat_map(|q| g.player(q).perms.iter().copied())
+                    .flat_map(|q| g.creature_field(q).copied())
                     .filter(|&m| g.is_creature(m) && !untargetable(g, m) && etgh(g, m) <= epow(g, me) + x)
                     .collect();
                 if let Some(foe) = max_by(&tg, |m| pval(g, m))
@@ -888,9 +882,8 @@ pub fn spell_options(g: &Game, p: PlayerId, s: &Situation, post: Option<bool>) -
         }
         if t.has(Tag::Rotw) && payable() {
             // Return of the Wildspeaker
-            let nh: Vec<PermId> = pl
-                .perms
-                .iter()
+            let nh: Vec<PermId> = g
+                .creature_field(pl.id)
                 .copied()
                 .filter(|&m| g.is_creature(m) && !g.perm(m).phased && !has_type(g, m, "human"))
                 .collect();
@@ -1064,7 +1057,7 @@ fn wildspeaker_pump(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !wildspeaker_cast(g, p, card_arg(arg))? {
         return Ok(false);
     }
-    for m in g.player(p).perms.clone() {
+    for m in g.creature_field(p).copied().collect::<Vec<_>>() {
         if g.is_creature(m) && !has_type(g, m, "human") {
             let pt = &mut g.perm_mut(m).eot_pt;
             pt.0 += 3;
@@ -1077,9 +1070,7 @@ fn wildspeaker_pump(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// Return of the Wildspeaker: draw cards equal to your biggest non-Human's power
 fn wildspeaker_draw(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let n = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .filter(|&&m| g.is_creature(m) && !g.perm(m).phased && !has_type(g, m, "human"))
         .map(|&m| epow(g, m))
         .max()
@@ -1365,9 +1356,7 @@ fn use_protector(g: &mut Game, p: PlayerId, i: usize, src: Option<PermId>, m: Op
                 Where::BfSacOther => {
                     // Cartel Aristocrat: sacrifice another creature
                     let fod: Vec<PermId> = g
-                        .player(p)
-                        .perms
-                        .iter()
+                        .creature_field(p)
                         .copied()
                         .filter(|&x| g.is_creature(x) && x != s && !g.perm(x).is_cmd)
                         .collect();
@@ -1481,12 +1470,8 @@ fn protect_with(g: &mut Game, owner: PlayerId, m: PermId, i: usize, src: Option<
     if name == "Teferi's Protection" {
         teferis_protection(g, owner);
     } else if how == How::Phase {
-        for x in g.player(owner).perms.clone() {
-            g.perm_mut(x).phased = true;
-        }
-        if !g.control_links.is_empty() {
-            crate::engine::control::end_links(g);
-        }
+        let all = g.player(owner).perms.clone();
+        crate::engine::zones::phase_out(g, &all);
     } else if how == How::Blink && g.perm(m).on_bf && g.perm(m).owner == owner {
         let (cd, orig, is_cmd) = (g.perm(m).phys.or(g.perm(m).cd), g.perm(m).orig, g.perm(m).is_cmd);
         leave(g, m)?;
@@ -1505,7 +1490,7 @@ fn protect_with(g: &mut Game, owner: PlayerId, m: PermId, i: usize, src: Option<
 /// saved; None: a wipe, every creature): the Oracle effects that last past the response
 fn protector_effect(g: &mut Game, p: PlayerId, name: &str, m: Option<PermId>) -> Res {
     let live = |g: &Game, x: PermId| g.perm(x).on_bf && !g.perm(x).phased && g.perm(x).owner == p;
-    let mine: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&x| g.is_creature(x) && live(g, x)).collect();
+    let mine: Vec<PermId> = g.creature_field(p).copied().filter(|&x| g.is_creature(x) && live(g, x)).collect();
     match name {
         "Unbreakable Formation" => {
             use crate::state::Step;
@@ -1530,14 +1515,7 @@ fn protector_effect(g: &mut Game, p: PlayerId, name: &str, m: Option<PermId>) ->
         "Slip Out the Back" => {
             if let Some(m) = m.filter(|&m| live(g, m)) {
                 repl::put_plus(g, m, 1);
-                let worn: Vec<PermId> =
-                    g.player(p).perms.iter().copied().filter(|&x| g.perm(x).attached == Some(m)).collect();
-                for x in worn.into_iter().chain([m]) {
-                    g.perm_mut(x).phased = true;
-                }
-                if !g.control_links.is_empty() {
-                    crate::engine::control::end_links(g);
-                }
+                crate::engine::zones::phase_out(g, &[m]); // (what is attached goes with it)
             }
         }
         "Angelic Shield" => {
@@ -1661,19 +1639,19 @@ fn wipe_with(g: &mut Game, q: PlayerId, i: usize, src: Option<PermId>) -> Res<Op
         return Ok(Some("all"));
     }
     if how == How::Phase {
-        for x in g.player(q).perms.clone() {
-            g.perm_mut(x).phased = true;
-        }
-        if !g.control_links.is_empty() {
-            crate::engine::control::end_links(g);
-        }
+        let all = g.player(q).perms.clone();
+        crate::engine::zones::phase_out(g, &all);
         return Ok(Some("all"));
     }
     protector_effect(g, q, name, None)?; // --- generic-paths
     if how == How::Interlude {
         return Ok(Some("interlude")); // the creatures are in exile: the wipe hits what is left
     }
-    Ok(Some("indes"))
+    Ok(Some(match PROTECTORS[i].4 {
+        Scope::Creatures if how == How::TokenIndes => "indes_tok",
+        Scope::Creatures => "indes_cre",
+        _ => "indes",
+    }))
 }
 
 /// --- phase4-search-b: the wipe response's options for the search: (label, protector index, source), the
@@ -1722,7 +1700,7 @@ fn wipe_heuristic(g: &mut Game, q: PlayerId, kind: Sym, caster: PlayerId) -> Res
         return Ok(r); // --- phase4-search-b: searched (AI_SEARCH_B)
     }
     if kind == "destroy" && crate::cardcode::regen_wipe(g, q)? {
-        return Ok(Some("indes"));
+        return Ok(Some("indes_cre"));
     }
     for (i, src) in wipe_cands(g, q, kind) {
         let name = PROTECTORS[i].0;
@@ -1751,7 +1729,7 @@ fn evasive(g: &Game, m: PermId) -> bool {
 }
 
 fn untapped_blockers(g: &Game, q: PlayerId) -> Vec<PermId> {
-    g.player(q).perms.iter().copied().filter(|&b| g.is_creature(b) && !g.perm(b).tapped && !g.perm(b).phased).collect()
+    g.creature_field(q).copied().filter(|&b| g.is_creature(b) && !g.perm(b).tapped && !g.perm(b).phased).collect()
 }
 
 /// pool_ai.attack_filter: keep home attackers that would just die to a good block (a blocker that kills it and
@@ -1766,8 +1744,7 @@ pub fn attack_filter(g: &mut Game, p: PlayerId, atk: Vec<PermId>, d: PlayerId) -
     }
     if combat_reserve(g, p).is_some() {
         // ninjutsu: every evasive enabler attacks
-        let bl: Vec<PermId> =
-            g.player(d).perms.iter().copied().filter(|&b| g.is_creature(b) && !g.perm(b).tapped).collect();
+        let bl: Vec<PermId> = g.creature_field(d).copied().filter(|&b| g.is_creature(b) && !g.perm(b).tapped).collect();
         let out: Vec<PermId> =
             atk.iter().copied().filter(|&a| evasive(g, a) || !bl.iter().any(|&b| can_block(g, b, a))).collect();
         return if out.is_empty() { atk } else { out };
@@ -1836,9 +1813,7 @@ pub fn ninja_defender_bonus(g: &Game, p: PlayerId, q: PlayerId) -> f64 {
         return 0.0;
     }
     let ev: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| g.is_creature(m) && !g.perm(m).sick && !g.perm(m).tapped && evasive(g, m))
         .collect();

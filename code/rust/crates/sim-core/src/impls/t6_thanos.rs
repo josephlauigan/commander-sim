@@ -38,8 +38,11 @@ fn live(g: &Game, m: PermId) -> bool {
     g.perm(m).on_bf && !g.perm(m).phased
 }
 
-/// a permanent's mana value: its card's, 0 for a token
+/// a permanent's mana value: its card's, 0 for a token and for a face-down card (708.2)
 pub fn mv(g: &Game, m: PermId) -> u32 {
+    if g.perm(m).data.truthy(crate::state::DataKey::Facedown) {
+        return 0;
+    }
     g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc)
 }
 
@@ -64,7 +67,7 @@ pub fn victims(g: &Game, src: PermId, even: bool) -> Vec<(PlayerId, PermId)> {
     g.players
         .iter()
         .filter(|q| q.alive)
-        .flat_map(|q| q.perms.iter().map(move |&m| (q.id, m)))
+        .flat_map(|q| g.creature_field(q.id).map(move |&m| (q.id, m)))
         .filter(|&(_, m)| m != src && live(g, m) && g.is_creature(m) && (mv(g, m) % 2 == 0) == even)
         .collect()
 }
@@ -186,7 +189,7 @@ pub fn resolve(g: &mut Game, p: PlayerId, src: PermId, even: bool) -> Res {
             continue;
         }
         for (o, m) in victims(g, src, even) {
-            if o == q && !(prot == Some("indes")) {
+            if o == q && !crate::engine::removal::shields(g, prot, m) {
                 doomed.push(m);
             }
         }

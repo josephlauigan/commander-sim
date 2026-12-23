@@ -216,7 +216,7 @@ fn hold_diag(g: &mut Game, p: PlayerId, ready: bool) {
         }
     }
     let mana = crate::engine::mana::total_mana(g, p, false);
-    let crs = g.player(p).perms.iter().filter(|&&m| g.is_creature(m)).count();
+    let crs = g.creature_field(p).filter(|&&m| g.is_creature(m)).count();
     crate::glog!(
         g,
         "      [{n} passes ({}); mana {mana}, creatures {crs}; hand: {}]",

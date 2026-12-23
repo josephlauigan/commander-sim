@@ -157,7 +157,7 @@ fn godo_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId
     if !ok {
         return Ok(vec![]);
     }
-    for m in g.player(p).perms.clone() {
+    for m in g.creature_field(p).copied().collect::<Vec<_>>() {
         if live(g, m) && g.is_creature(m) && (m == src || super::tymna_cards::is_samurai(g, m)) {
             g.perm_mut(m).tapped = false;
         }
@@ -172,7 +172,7 @@ fn godo_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId
 /// one to wear it), else the strongest creature that can attack (not summoning sick), else the strongest
 fn attach_target(g: &Game, p: PlayerId) -> Option<PermId> {
     let cs: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m) && owner(g, m) == p).collect();
+        g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m) && owner(g, m) == p).collect();
     max_by(&cs, |m| {
         let godo = if name_of(g, m) == "Godo, Bandit Warlord" { 100.0 } else { 0.0 };
         godo + if g.perm(m).sick { 0.0 } else { 10.0 } + epow(g, m) as f64
@@ -450,9 +450,7 @@ fn rock_amt(g: &Game, p: PlayerId, m: PermId) -> u32 {
 /// more mana, or one, or a tapped creature that is not Godo (the engine untaps him between combats)
 fn tez_untap_target(g: &Game, p: PlayerId, src: PermId) -> Option<(PermId, f64)> {
     let xs: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| m != src && live(g, m) && g.perm(m).tapped && (is_artifact(g, m) || g.is_creature(m)))
         .collect();

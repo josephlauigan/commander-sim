@@ -184,7 +184,7 @@ fn fireball_value(g: &Game, p: PlayerId, n: i32) -> f64 {
         if g.player(q).life <= n {
             v += 20.0;
         }
-        for &m in &g.player(q).perms {
+        for &m in g.creature_field(q) {
             if live(g, m) && g.is_creature(m) && etgh(g, m) <= n && !indestructible(g, m) && !repl::no_damage(g, m) {
                 v += pval(g, m).max(0.5);
             }
@@ -220,7 +220,7 @@ fn fireball_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sy
     clear_flag(g, p, FIREBALL_EXILE);
     crate::glog!(g, "    {FIREBALL}: {n} damage to each opponent and each creature they control");
     for q in opps(g, p) {
-        for m in g.player(q).perms.clone() {
+        for m in g.creature_field(q).copied().collect::<Vec<_>>() {
             if live(g, m) && g.is_creature(m) && etgh(g, m) <= n && !indestructible(g, m) && !repl::no_damage(g, m) {
                 die(g, m, "destroy")?;
             }
@@ -268,7 +268,7 @@ fn archaeologist_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Re
         return Ok(());
     }
     let cmds: Vec<PermId> =
-        g.player(o).perms.iter().copied().filter(|&m| live(g, m) && g.perm(m).is_cmd && g.is_creature(m)).collect();
+        g.creature_field(o).copied().filter(|&m| live(g, m) && g.perm(m).is_cmd && g.is_creature(m)).collect();
     for m in cmds {
         let label = format!("{n} damage to target opponent ({})", g.perm(m).name);
         if trigger_window(g, o, Some(m), &label, None)?

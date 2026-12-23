@@ -97,7 +97,7 @@ pub fn nightmare_targets(g: &Game, p: PlayerId) -> Vec<CardId> {
 /// the creatures p controls that can be sacrificed (on the battlefield, not phased out, not `no_sac`); tokens and the
 /// commander included
 pub fn nightmare_fodder(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m) && !no_sac(g, m)).collect()
+    g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m) && !no_sac(g, m)).collect()
 }
 
 /// "Activate only as a sorcery" (the same test as `human::legal::sorcery_timing`), the Nightmare on the battlefield

@@ -77,7 +77,7 @@ fn fresh(g: &Game, p: PlayerId, key: Sym) -> bool {
 pub fn best_opp_creature(g: &Game, p: PlayerId, pred: impl Fn(PermId) -> bool) -> Option<PermId> {
     let cs: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| g.is_creature(m) && !g.perm(m).phased && !untargetable(g, m) && pred(m))
         .collect();
     max_by(&cs, |m| pval(g, m))
@@ -1024,7 +1024,7 @@ pub fn oring_exile_min(
     for grp in groups {
         let cands: Vec<PermId> = grp
             .iter()
-            .flat_map(|&o| g.player(o).perms.iter().copied())
+            .flat_map(|&o| g.creature_field(o).copied())
             .filter(|&m| {
                 !g.perm(m).phased
                     && !untargetable(g, m)
@@ -1053,15 +1053,30 @@ pub fn oring_exile_min(
             }
         }
     }
+    let duration = exiles_for_a_duration(g, src);
     for (orig, cd) in exiled {
-        hold_until_leaves(g, src, orig, cd);
+        hold_until_leaves(g, src, orig, cd, duration);
     }
     Ok(())
 }
 
-/// src holds the card `cd` it has just put into q's exile until it leaves the battlefield (`oring_return`)
-pub fn hold_until_leaves(g: &mut Game, src: PermId, q: PlayerId, cd: CardId) {
-    let held = link_exiled(g, q, cd, src);
+/// does src's card exile "until this leaves the battlefield" (610.3: a duration, which ends as the permanent leaves
+/// whatever it has become by then), and not give the card back with an ability of its own (607.2a: which it must still
+/// have as it leaves)?
+pub fn exiles_for_a_duration(g: &Game, src: PermId) -> bool {
+    match g.perm(src).cd.and_then(|c| g.registry.get(c)).filter(|i| i.leaves.is_some()) {
+        Some(imp) => !crate::engine::hooks::leave_hook_is_trigger(imp, crate::hooks::Event::Leaves),
+        None => crate::dsl::exiles_until_it_leaves(g, src),
+    }
+}
+
+/// src holds the card `cd` it has just put into q's exile until it leaves the battlefield (`oring_return`);
+/// `duration`: `exiles_for_a_duration`
+pub fn hold_until_leaves(g: &mut Game, src: PermId, q: PlayerId, cd: CardId, duration: bool) {
+    let mut held = link_exiled(g, q, cd, src);
+    if let (true, Val::List(v)) = (duration, &mut held) {
+        v.push(Val::Bool(true));
+    }
     let mut all = match g.perm(src).data.get(DataKey::Oring) {
         Some(Val::List(v)) => v.clone(),
         _ => vec![],
@@ -1109,8 +1124,21 @@ pub fn holds_live_exile(g: &Game, m: PermId) -> bool {
 
 /// common.oring_return: src left the battlefield: what it exiled returns (an effect ending, not a trigger)
 pub fn oring_return(g: &mut Game, src: PermId) -> Res {
+    return_exiled(g, src, false)
+}
+
+/// src left the battlefield: the exiles that lasted until then end, though src's card is another one by now (a copy
+/// until end of turn that exiled, and is itself again)
+pub fn end_exile_durations(g: &mut Game, src: PermId) -> Res {
+    return_exiled(g, src, true)
+}
+
+fn return_exiled(g: &mut Game, src: PermId, durations_only: bool) -> Res {
     let Some(Val::List(v)) = g.perm(src).data.get(DataKey::Oring).cloned() else { return Ok(()) };
     for e in v {
+        if durations_only && !matches!(&e, Val::List(x) if x.get(3) == Some(&Val::Bool(true))) {
+            continue;
+        }
         let Some((cd, o, i)) = linked(g, &e) else { continue };
         if g.player(o).alive {
             g.player_mut(o).exile.remove(i);
@@ -1348,7 +1376,7 @@ pub fn death_value(g: &Game, p: PlayerId, m: Option<PermId>) -> f64 {
         // each opponent loses the creature it values least
         for q in g.opps(p) {
             let cr: Vec<PermId> =
-                g.player(q).perms.iter().copied().filter(|&x| g.is_creature(x) && !g.perm(x).phased).collect();
+                g.creature_field(q).copied().filter(|&x| g.is_creature(x) && !g.perm(x).phased).collect();
             if !cr.is_empty() {
                 edict_v += 0.5 + 0.8 * cr.iter().map(|&x| pval(g, x)).fold(f64::INFINITY, f64::min);
             }
@@ -1360,8 +1388,7 @@ pub fn death_value(g: &Game, p: PlayerId, m: Option<PermId>) -> f64 {
 
 /// p's creature that is worth the least (not phased out)
 fn cheapest_creature(g: &Game, p: PlayerId) -> Option<PermId> {
-    let cr: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&x| g.is_creature(x) && !g.perm(x).phased).collect();
+    let cr: Vec<PermId> = g.creature_field(p).copied().filter(|&x| g.is_creature(x) && !g.perm(x).phased).collect();
     min_by(&cr, |x| pval(g, x))
 }
 
@@ -1570,9 +1597,7 @@ pub fn edict_penalty(g: &Game, q: PlayerId) -> f64 {
             continue;
         }
         let real: Vec<PermId> = g
-            .player(r)
-            .perms
-            .iter()
+            .creature_field(r)
             .copied()
             .filter(|&x| g.is_creature(x) && !g.perm(x).phased && !g.perm(x).token)
             .collect();
@@ -1803,9 +1828,7 @@ fn revel_win(g: &mut Game, src: Src, p: PlayerId) -> Res {
 // ---- Priest of Forgotten Gods
 fn priest_fodder(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
     let mut f: Vec<(PermId, f64)> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| g.is_creature(m) && m != src && !g.perm(m).is_cmd)
         .map(|m| (m, pval(g, m)))
@@ -2110,9 +2133,7 @@ fn the_mind_stone(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
     }
     // worth it once a creature with an enters effect worth repeating every turn is on the battlefield
     let best = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .filter(|&&m| g.is_creature(m))
         .map(|&m| super::t2::flicker_worth(g, p, m))
         .fold(0.0, f64::max);
@@ -2679,15 +2700,14 @@ fn sign_in_blood(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 /// Full: land; channelled from hand to bounce a real threat
 fn otawara(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
     let legends =
-        g.player(p).perms.iter().filter(|&&m| g.is_creature(m) && def(g, m).is_some_and(|d| d.tag(Tag::Leg))).count()
-            as i64;
+        g.creature_field(p).filter(|&&m| g.is_creature(m) && def(g, m).is_some_and(|d| d.tag(Tag::Leg))).count() as i64;
     let n = (3 - legends).max(0) as u32;
     if !can_pay(g, p, n, "U", false) {
         return Ok(vec![]);
     }
     let cands: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| {
             !untargetable(g, m)
                 && !g.perm(m).phased
@@ -2723,10 +2743,7 @@ fn otawara_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 // ---- Reflector Mage: bounce and the owner can't recast it until your next turn
 fn reflector_cands(g: &Game, o: PlayerId) -> Vec<PermId> {
-    g.opps(o)
-        .flat_map(|q| g.player(q).perms.iter().copied())
-        .filter(|&x| g.is_creature(x) && !untargetable(g, x))
-        .collect()
+    g.opps(o).flat_map(|q| g.creature_field(q).copied()).filter(|&x| g.is_creature(x) && !untargetable(g, x)).collect()
 }
 
 /// Full
@@ -2835,7 +2852,7 @@ fn frost_atk(g: &mut Game, src: Src, _p: PlayerId, atk: &[PermId], _d: PlayerId)
 fn frost_tap(g: &mut Game, src: PermId) -> Res {
     let cands: Vec<PermId> = g
         .opps(owner(g, src))
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&x| g.is_creature(x) && !g.perm(x).phased && !untargetable(g, x))
         .collect();
     let me = owner(g, src);
@@ -2969,13 +2986,8 @@ fn ephemerate_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     if human_of(g, p).is_some() {
         return cards::ephemerate_rebound(g, p, c);
     }
-    let cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&m| g.is_creature(m) && !g.perm(m).token && !g.perm(m).phased)
-        .collect();
+    let cands: Vec<PermId> =
+        g.creature_field(p).copied().filter(|&m| g.is_creature(m) && !g.perm(m).token && !g.perm(m).phased).collect();
     let Some(t) = max_by(&cands, |m| blink_worth(g, p, m)) else { return Ok(()) };
     let pl = g.player_mut(p);
     pl.exile.take(c);
@@ -3362,7 +3374,7 @@ fn elspeth_sweep_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 
 fn elspeth_sweep(g: &mut Game, _p: PlayerId, _src: PermId) -> Res {
     for q in 0..g.players.len() {
-        for m in g.players[q].perms.clone() {
+        for m in g.creature_field(PlayerId(q as u8)).copied().collect::<Vec<_>>() {
             if g.is_creature(m) && epow(g, m) >= 4 {
                 die(g, m, "destroy")?;
             }
@@ -3615,13 +3627,13 @@ fn lili_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
 }
 
 fn lili_ult_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
-    let n = g.opps(p).flat_map(|q| g.player(q).perms.iter()).filter(|&&m| g.is_creature(m)).count();
+    let n = g.opps(p).flat_map(|q| g.creature_field(q)).filter(|&&m| g.is_creature(m)).count();
     if n >= 4 { Some(8.0) } else { None }
 }
 
 fn lili_ult(g: &mut Game, _p: PlayerId, _src: PermId) -> Res {
     for q in 0..g.players.len() {
-        for m in g.players[q].perms.clone() {
+        for m in g.creature_field(PlayerId(q as u8)).copied().collect::<Vec<_>>() {
             if g.is_creature(m) && !has_type(g, m, "zombie") {
                 die(g, m, "destroy")?;
             }
@@ -3756,11 +3768,11 @@ pub fn proliferate(g: &mut Game, p: PlayerId, times: u32) -> Res {
             if kept > 0 {
                 g.perm_mut(l).data.set(DataKey::Counters, Val::Int(kept + k));
             }
-            // a permanent an Aura made a land keeps its +1/+1 and loyalty counters
+            // +1/+1 counters on a land (Raging Ravine's, a permanent an Aura made a land), and the latter's loyalty
+            if g.perm(l).plus > 0 {
+                repl::put_counters(g, p, l, 1);
+            }
             if g.perm(l).land_was.is_some() {
-                if g.perm(l).plus > 0 {
-                    repl::put_counters(g, p, l, 1);
-                }
                 if let Some(n) = crate::human::proliferate::loyalty_counters(g, l) {
                     g.printed_mut(l).loyalty = Some(n + repl::counters(g, p, On::Perm(l), Ctr::Loyalty, 1, Path::ALL));
                 }
@@ -3785,7 +3797,7 @@ pub fn proliferate(g: &mut Game, p: PlayerId, times: u32) -> Res {
         }
         let mut poisoned = false;
         for q in opps(g, p) {
-            for m in g.player(q).perms.clone() {
+            for m in g.creature_field(q).copied().collect::<Vec<_>>() {
                 if g.is_creature(m) && g.perm(m).plus < 0 {
                     // the counters step: Solemnity, Melira, the controller's doublers, Vorinclex
                     if repl::put_counters(g, p, m, -1) == 0 {
@@ -3829,7 +3841,7 @@ fn devotion(g: &Game, p: PlayerId, col: char) -> u32 {
 }
 
 fn creature_count(g: &Game, p: PlayerId) -> u32 {
-    g.player(p).perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count() as u32
+    g.creature_field(p).filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count() as u32
 }
 
 /// Gaea's Cradle (Full): G for each creature you control

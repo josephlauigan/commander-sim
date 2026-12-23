@@ -194,7 +194,7 @@ pub fn combatants(g: &Game, p: PlayerId, source: Colors) -> Vec<PermId> {
         .into_iter()
         .filter(|&x| {
             g.perm(x).on_bf
-                && g.player(g.perm(x).owner).perms.contains(&x)
+                && g.creature_field(g.perm(x).owner).any(|&y| y == x)
                 && g.is_creature(x)
                 && super::vondam_elspeth::may_target(g, p, x)
                 && !protected_from(g, x, source)
@@ -217,9 +217,7 @@ const TAKENUMA: &str = "Takenuma, Abandoned Mire";
 
 /// legendary creatures p controls (phased-out ones do not count)
 fn legendary_creatures(g: &Game, p: PlayerId) -> u32 {
-    g.player(p)
-        .perms
-        .iter()
+    g.creature_field(p)
         .filter(|&&m| g.is_creature(m) && !g.perm(m).phased && g.perm(m).cd.is_some_and(|c| g.db.get(c).tag(Tag::Leg)))
         .count() as u32
 }

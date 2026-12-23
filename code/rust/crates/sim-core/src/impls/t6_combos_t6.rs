@@ -104,7 +104,7 @@ fn land_on_bf(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
 }
 
 fn creatures(g: &Game, p: PlayerId) -> usize {
-    g.player(p).perms.iter().filter(|&&m| live(g, m) && g.is_creature(m)).count()
+    g.creature_field(p).filter(|&&m| live(g, m) && g.is_creature(m)).count()
 }
 
 /// can p pay for all these, cast one after another (`seq_cost`: taxes included)?
@@ -586,9 +586,7 @@ fn ddr_plan(g: &Game, p: PlayerId, in_line: bool) -> Option<Plan> {
     }
     // the legend that makes the mana
     let legends_bf: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| live(g, m) && g.is_creature(m) && pb_cd(g, m).is_some_and(|c| is_legend_creature(g, c)))
         .collect();
@@ -654,9 +652,7 @@ fn cast_next_ddr(g: &mut Game, p: PlayerId) -> Res<bool> {
 fn ddr_keys(g: &Game, p: PlayerId) -> Vec<PermId> {
     let mut v: Vec<PermId> = [bf(g, p, IORETH), bf(g, p, MARVIN)].into_iter().flatten().collect();
     let legends: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| live(g, m) && g.is_creature(m) && pb_cd(g, m).is_some_and(|c| is_legend_creature(g, c)))
         .collect();
@@ -1006,7 +1002,7 @@ fn a_keys(g: &Game, p: PlayerId) -> Vec<PermId> {
     let mut v: Vec<PermId> = bf(g, p, OBORO).into_iter().collect();
     if creatures(g, p) <= 6 {
         // at exactly 6 every creature is a key piece: one removal and Cradle makes too little
-        v.extend(g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)));
+        v.extend(g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m)));
     }
     v
 }
@@ -1032,18 +1028,19 @@ fn gates_loop(g: &mut Game, p: PlayerId) -> Res<bool> {
     if !ability_window_card(g, p, g.perm(l).card(), "target creature phases out (every time)", None, None)? {
         return Ok(false);
     }
-    let victims: Vec<PermId> =
-        g.opps(p).flat_map(|q| g.player(q).perms.clone()).filter(|&m| live(g, m) && g.is_creature(m)).collect();
+    let victims: Vec<PermId> = g
+        .opps(p)
+        .flat_map(|q| g.creature_field(q).copied().collect::<Vec<_>>())
+        .filter(|&m| live(g, m) && g.is_creature(m))
+        .collect();
+    let mut paid = vec![];
     for m in victims {
         // each is the target of an entry trigger of its own
         if g.as_new_object(|g| crate::engine::ward::pay_ward(g, p, m))? && g.perm(m).on_bf {
-            g.perm_mut(m).phased = true;
+            paid.push(m);
         }
     }
-    if !g.control_links.is_empty() {
-        crate::engine::control::end_links(g);
-    }
-    g.bf_ver += 1;
+    crate::engine::zones::phase_out(g, &paid);
     Ok(true)
 }
 
@@ -1154,7 +1151,7 @@ fn witness_src(g: &Game, p: PlayerId) -> Option<PermId> {
 
 fn b_keys(g: &Game, p: PlayerId) -> Vec<PermId> {
     if creatures(g, p) <= 6 {
-        g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
+        g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
     } else {
         vec![]
     }
@@ -1266,7 +1263,7 @@ fn c_keys(g: &Game, p: PlayerId) -> Vec<PermId> {
     let mut v: Vec<PermId> = bf_any(g, p, &[OBORO, CUB]).into_iter().collect();
     if creatures(g, p) <= 4 {
         // at the minimum every creature is a key piece
-        v.extend(g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)));
+        v.extend(g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m)));
     }
     v
 }

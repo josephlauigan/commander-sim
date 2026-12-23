@@ -28,7 +28,7 @@ fn live(g: &Game, m: PermId) -> bool {
 
 /// the other creatures `o` controls
 fn others(g: &Game, o: PlayerId, src: PermId) -> Vec<PermId> {
-    g.player(o).perms.iter().copied().filter(|&m| m != src && live(g, m) && g.is_creature(m)).collect()
+    g.creature_field(o).copied().filter(|&m| m != src && live(g, m) && g.is_creature(m)).collect()
 }
 
 /// would the AI use it: it keeps the Hydra alive and puts more counters on the others (every counter effect counted) than it

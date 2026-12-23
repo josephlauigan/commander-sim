@@ -196,9 +196,7 @@ pub fn misdirect(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
         let creature_only = d.tags.str(crate::tag::Tag::Tgt) == Some("c")
             || d.tags.str(crate::tag::Tag::Rem).is_some_and(|r| r.starts_with("dmg"));
         let alt: Vec<PermId> = g
-            .player(caster)
-            .perms
-            .iter()
+            .creature_field(caster)
             .copied()
             .filter(|&x| x != t && !g.perm(x).phased && !untargetable(g, x) && (!creature_only || g.is_creature(x)))
             .collect();
@@ -595,9 +593,7 @@ pub fn stack_response(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
     }
     if let Some(sub) = sub {
         let junk: Vec<PermId> = g
-            .player(q)
-            .perms
-            .iter()
+            .creature_field(q)
             .copied()
             .filter(|&m| g.perm(m).on_bf && g.is_creature(m) && !g.perm(m).phased && !g.perm(m).is_cmd)
             .collect();
@@ -621,9 +617,7 @@ pub(crate) fn would_redirect(g: &Game, q: PlayerId, id: u32) -> bool {
     let creature_only = d.tags.str(crate::tag::Tag::Tgt) == Some("c")
         || d.tags.str(crate::tag::Tag::Rem).is_some_and(|r| r.starts_with("dmg"));
     g.perm(t).owner == q
-        && g.player(it.controller)
-            .perms
-            .iter()
+        && g.creature_field(it.controller)
             .any(|&x| x != t && !g.perm(x).phased && !untargetable(g, x) && (!creature_only || g.is_creature(x)))
 }
 

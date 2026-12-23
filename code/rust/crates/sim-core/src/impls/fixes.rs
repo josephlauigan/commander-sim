@@ -38,10 +38,14 @@ pub fn destroy_target_land(g: &mut Game, actor: PlayerId, q: PlayerId, l: PermId
 /// fixes.destroy_land: q's land is destroyed (its card to the graveyard)
 pub fn destroy_land(g: &mut Game, q: PlayerId, l: PermId) -> Res {
     if !g.player(q).lands.contains(&l)
+        || g.perm(l).phased
         || crate::dsl::lands_have_kw(g, q, "indestructible")
         || crate::engine::values::indestructible(g, l)
     {
         return Ok(()); // (Avacyn, Angel of Hope: q's lands are indestructible; Darksteel Citadel)
+    }
+    if g.is_land_creature(l) {
+        return crate::engine::zones::die(g, l, "destroy"); // a creature (Dryad Arbor): it dies as one too
     }
     let cd = g.perm(l).real_card();
     let went = crate::engine::turn::remove_land(g, q, l, Some(crate::engine::zones::Zone::Gy));
@@ -140,7 +144,7 @@ fn casualties(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 
 // ------------------------------------------------------------------ Crackling Doom: the greatest power
 fn doom_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
-    if g.opps(p).any(|q| g.player(q).perms.iter().any(|&m| g.is_creature(m))) { 55 } else { 0 }
+    if g.opps(p).any(|q| g.creature_field(q).any(|&m| g.is_creature(m))) { 55 } else { 0 }
 }
 
 /// 2 damage to each opponent; each opponent sacrifices its greatest-power creature
@@ -149,8 +153,7 @@ fn doom(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
         lose_life(g, q, 2, Some(p), "burn", None)?;
     }
     for q in g.opps(p).collect::<Vec<_>>() {
-        let cs: Vec<PermId> =
-            g.player(q).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
+        let cs: Vec<PermId> = g.creature_field(q).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
         if let Some(m) = first_max(&cs, |m| (epow(g, m), -pval(g, m))) {
             crate::glog!(g, "    {} sacrifices {}", pname(g, q), g.perm(m).name);
             die(g, m, "sac")?;
@@ -472,9 +475,7 @@ fn trashmaster(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<V
     }
     let t = best_opp_nonland(g, p, |g, m| of_type(g, m, Types::ARTIFACT));
     let fod: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| g.is_creature(m) && m != src && has_type(g, m, "goblin") && (g.perm(m).token || pval(g, m) < 2.0))
         .collect();
@@ -627,9 +628,7 @@ fn rishkar(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let mut cs: Vec<(bool, f64, PermId)> = g
-        .player(o)
-        .perms
-        .iter()
+        .creature_field(o)
         .copied()
         .filter(|&x| g.is_creature(x) && !g.perm(x).phased)
         .map(|x| (x == src, -pval(g, x), x))
@@ -666,7 +665,7 @@ fn rishkar_mana(g: &Game, _src: Src, p: PlayerId, u: &[Unit]) -> Vec<Unit> {
 /// out; with landfall payoffs out, a fetch land (two landfalls)
 fn crop_target(g: &Game, p: PlayerId) -> (Option<CardId>, i32) {
     let lib: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();
-    let n = g.player(p).perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count() as i32;
+    let n = g.creature_field(p).filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count() as i32;
     // --- Tiers 1/2 (windgrace): the missing half of Dark Depths + Thespian's Stage (Marit Lage)
     if let Some(c) = crate::impls::t12_windgrace::depths_half(g, p, &lib, &[]) {
         return (Some(c), 9);

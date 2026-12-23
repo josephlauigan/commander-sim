@@ -34,7 +34,7 @@ use crate::flow::Res;
 use crate::hooks::{Action, Assign, Event, Opt, Registry, Src};
 use crate::human::{cards, choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::state::{Ctx, DataKey, Game, PermData, Val};
+use crate::state::{Ctx, DataKey, Game, PermData, Until, Val};
 use crate::sym::{Sym, intern};
 use crate::tag::Tag;
 
@@ -103,7 +103,7 @@ fn mine_named(g: &Game, p: PlayerId, name: &str) -> Vec<PermId> {
 
 /// p's legendary creatures (not phased out)
 fn legends_of(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased && legendary(g, m)).collect()
+    g.creature_field(p).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased && legendary(g, m)).collect()
 }
 
 /// jodah._best_legend: p's best legendary creature (an unsick one first)
@@ -142,8 +142,7 @@ fn jodah_pt(g: &Game, m: PermId) -> (i32, i32) {
     if k == 0 || !legendary(g, m) {
         return (0, 0);
     }
-    let n =
-        g.player(p).perms.iter().filter(|&&y| g.is_creature(y) && !g.perm(y).phased && legendary(g, y)).count() as i32;
+    let n = g.creature_field(p).filter(|&&y| g.is_creature(y) && !g.perm(y).phased && legendary(g, y)).count() as i32;
     (k * n, k * n)
 }
 
@@ -480,7 +479,7 @@ fn shalai_you(g: &Game, src: Src, q: PlayerId) -> bool {
 /// {4}{G}{G}: a +1/+1 counter on each creature you control; with mana left late (second main phase, or the end of
 /// the turn before yours) and two or more creatures
 fn shalai_counters(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    let n = g.player(p).perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count();
+    let n = g.creature_field(p).filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count();
     if post == Some(false) || n < 2 || !can_pay(g, p, 4, "GG", false) {
         return Ok(vec![]);
     }
@@ -495,7 +494,7 @@ fn shalai_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !ability_window(g, p, Some(src), "+1/+1 counters", None, None)? {
         return Ok(true);
     }
-    for m in g.player(p).perms.clone() {
+    for m in g.creature_field(p).copied().collect::<Vec<_>>() {
         if g.is_creature(m) && !g.perm(m).phased {
             repl::put_plus(g, m, 1);
         }
@@ -614,7 +613,7 @@ fn blessing(g: &mut Game, src: Src, p: PlayerId) -> Res {
     }
     stat(g, p, "jr_hyd_turns", 1);
     let cs: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && m != src && !g.perm(m).phased).collect();
+        g.creature_field(p).copied().filter(|&m| g.is_creature(m) && m != src && !g.perm(m).phased).collect();
     let human = crate::human::is_human(g, p);
     let mut best = if human {
         None
@@ -735,9 +734,7 @@ const GARLAND: &str = "Garland, Royal Kidnapper";
 pub fn garland_pick(g: &Game, _p: PlayerId, q: PlayerId) -> Option<PermId> {
     let ub = Colors::from_letters("UB");
     let cs: Vec<PermId> = g
-        .player(q)
-        .perms
-        .iter()
+        .creature_field(q)
         .copied()
         .filter(|&m| g.is_creature(m) && !untargetable(g, m) && !protected_from(g, m, ub))
         .collect();
@@ -805,7 +802,10 @@ fn garland_steal(g: &mut Game, src: Src, q: PlayerId) -> Res {
     if crate::ai::protect_response(g, q, t, "steal", Some(o), cd)? || !on(g, q, t) {
         return Ok(());
     }
-    super::marchesa::steal(g, o, t, false)?;
+    // "for as long as that player is the monarch"
+    if !crate::engine::control::steal(g, o, t, crate::engine::control::Duration::Monarch(q))? {
+        return Ok(()); // the ward was not paid
+    }
     let r = g.round;
     g.garland_list.push((o, t, q, r));
     g.garland = true;
@@ -830,14 +830,16 @@ fn garland_hit(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, dmg
 /// jodah.garland_check: Garland's control effects end once the player a creature came from is no longer the monarch
 /// (or has left the game); a creature whose owner has left the game leaves with them
 pub fn garland_check(g: &mut Game) {
+    crate::engine::control::end_links(g); // the steals from a player who no longer has the crown end
     let mut keep = vec![];
     for (o, t, q, r) in std::mem::take(&mut g.garland_list) {
-        if !on(g, o, t) {
-            stat(g, o, "jr_garland_gone", 1); // it left (or changed control again)
+        let held = g.control_links.iter().any(|l| l.stolen == t && l.holder == o && l.until == Until::Monarch(q));
+        if held {
+            keep.push((o, t, q, r));
             continue;
         }
-        if g.player(q).alive && g.monarch == Some(q) {
-            keep.push((o, t, q, r));
+        if !g.perm(t).on_bf {
+            stat(g, o, "jr_garland_gone", 1); // it left
             continue;
         }
         stat(g, o, "jr_garland_back", 1);
@@ -845,19 +847,7 @@ pub fn garland_check(g: &mut Game) {
         if g.monarch == Some(o) {
             stat(g, o, "jr_garland_back_me", 1); // (you took the crown back)
         }
-        let orig = g.perm(t).orig;
-        if g.player(orig).alive {
-            crate::engine::control::note_phase_holder(g, t, g.perm(t).owner);
-            g.perm_mut(t).owner = orig;
-            crate::engine::control::relist(g, t);
-            crate::glog!(g, "    {} returns to {} (Garland)", g.perm(t).name, pname(g, orig));
-        } else {
-            g.player_mut(o).perms.retain(|&x| x != t);
-            g.player_mut(o).lands.retain(|&x| x != t);
-            g.perm_mut(t).on_bf = false; // its owner left the game: so does it
-            g.perm_mut(t).data.remove(DataKey::PhaseInWith);
-            g.bf_ver += 1;
-        }
+        crate::glog!(g, "    {} returns to {} (Garland)", g.perm(t).name, pname(g, g.perm(t).owner));
     }
     g.garland = !keep.is_empty();
     g.garland_list = keep;
@@ -951,9 +941,7 @@ fn blackblade_equip(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
     let mut n = 3u32;
     if t.is_none() {
         let cs: Vec<PermId> = g
-            .player(p)
-            .perms
-            .iter()
+            .creature_field(p)
             .copied()
             .filter(|&m| g.is_creature(m) && !g.perm(m).phased && !g.perm(m).noatk)
             .collect();
@@ -1153,13 +1141,12 @@ static WRENN: [WalkerAb; 3] = [
 ];
 
 fn spark_attach_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
-    Some(if g.player(p).perms.iter().any(|&m| g.is_creature(m)) { 2.0 } else { 0.5 })
+    Some(if g.creature_field(p).any(|&m| g.is_creature(m)) { 2.0 } else { 0.5 })
 }
 
 fn spark_attach(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     let t = best_legend(g, p).or_else(|| {
-        let cs: Vec<PermId> =
-            g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
+        let cs: Vec<PermId> = g.creature_field(p).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
         max_by(&cs, |m| epow(g, m) as f64)
     });
     if let Some(t) = t {
@@ -1331,7 +1318,7 @@ fn cromat_combat(g: &mut Game, src: Src, p: PlayerId) -> Res {
     }
     let opp_fly = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .any(|m| g.perm(m).fly && g.is_creature(m) && !g.perm(m).tapped);
     if !g.perm(src).fly && !opp_fly && can_pay(g, p, 0, "UR", false) && total_mana(g, p, false) >= 4 {
         pay(g, p, 0, "UR", false)?;
@@ -1656,9 +1643,7 @@ fn despair_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 
 fn despair_one(g: &mut Game, p: PlayerId, q: PlayerId, kind: Types) -> Res {
     let pool: Vec<PermId> = g
-        .player(q)
-        .perms
-        .iter()
+        .creature_field(q)
         .copied()
         .filter(|&m| {
             !g.perm(m).phased

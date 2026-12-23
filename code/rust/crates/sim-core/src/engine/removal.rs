@@ -32,15 +32,36 @@ pub fn aura_reaches_land(g: &Game, kind: &str, m: PermId) -> bool {
 /// the opposing permanents p may target with removal of this kind (`tgt`: which permanent types). Python's
 /// `legal_targets`.
 pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, spell: Option<CardId>) -> Vec<PermId> {
+    targets_of(g, p, kind, tgt, mv4, spell, false)
+}
+
+/// `legal_targets`; `paid`: `spell`'s own cost has been paid (its enters trigger is being aimed), so a ward only has to
+/// be paid on top
+#[allow(clippy::too_many_arguments)]
+fn targets_of(
+    g: &Game,
+    p: PlayerId,
+    kind: &str,
+    tgt: &str,
+    mv4: bool,
+    spell: Option<CardId>,
+    paid: bool,
+) -> Vec<PermId> {
     let mut res = vec![];
     let st = spell.map(|s| g.db.get(s));
     let stag = |t: Tag| st.is_some_and(|s| s.tag(t));
     for q in g.opps(p) {
         // lands are listed apart: an Aura that may enchant one reaches them
         let lands =
-            g.player(q).lands.iter().filter(|&&l| aura_reaches_land(g, kind, l) && !g.player(q).perms.contains(&l));
+            g.player(q).lands.iter().filter(|&&l| {
+                !g.player(q).perms.contains(&l) && (g.is_land_creature(l) || aura_reaches_land(g, kind, l))
+            });
         for &m in g.player(q).perms.iter().chain(lands) {
             if untargetable(g, m) {
+                continue;
+            }
+            // "target nonland permanent": neither a land nor a creature standing in for one
+            if tgt == "nl" && !aura_reaches_land(g, kind, m) && crate::impls::common::is_land_object(g, m) {
                 continue;
             }
             let is_c = g.is_creature(m);
@@ -119,13 +140,19 @@ pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, sp
             if mv4 && cd.is_some_and(|d| d.cmc > 4) {
                 continue;
             }
-            if let (Some(d), Some(s)) = (cd, st)
+            // (a permanent that lost its abilities has none of its card's wards)
+            let own = cd.filter(|_| !g.perm(m).neutered);
+            if let (Some(d), Some(s)) = (own, st)
                 && d.ward > 0
-                && !can_pay(g, p, s.generic + d.ward, &s.pips, false)
+                && !(if paid {
+                    can_pay(g, p, d.ward, "", false)
+                } else {
+                    can_pay(g, p, s.generic + d.ward, &s.pips, false)
+                })
             {
                 continue;
             }
-            if cd.is_some_and(|d| d.tag(Tag::Sauron)) && ward_legends(g, p).is_empty() {
+            if own.is_some_and(|d| d.tag(Tag::Sauron)) && ward_legends(g, p).is_empty() {
                 continue; // ward: sacrifice a legend
             }
             if crate::impls::t12_kaalia_sythis::ward_blocks(g, p, m) {
@@ -419,7 +446,7 @@ fn etb_removal_pick(g: &mut Game, p: PlayerId, m: PermId) -> Res {
 pub fn etb_removal_ai(g: &Game, p: PlayerId, cd: CardId) -> Option<PermId> {
     let t = &g.db.get(cd).tags;
     let rem = t.str(Tag::Rem).unwrap_or("destroy");
-    let tg = legal_targets(g, p, rem, t.str(Tag::Tgt).unwrap_or("c"), t.has(Tag::Mv4), Some(cd));
+    let tg = targets_of(g, p, rem, t.str(Tag::Tgt).unwrap_or("c"), t.has(Tag::Mv4), Some(cd), true);
     max_by(&tg, |x| pval(g, x)).filter(|&best| pval(g, best) >= 2.0)
 }
 
@@ -449,6 +476,23 @@ pub fn etb_removal_apply(g: &mut Game, p: PlayerId, m: PermId, x: PermId) -> Res
     let r = apply_removal(g, Some(p), x, rem, Some(cd));
     g.rem_src = prev;
     r
+}
+
+/// Does the answer to a wipe (`ai::wipe_response`) keep m from being destroyed? "indes": everything its controller
+/// has (Heroic Intervention); "indes_cre": their creatures (Flawless Maneuver, a regeneration shield on each);
+/// "indes_tok": their creature tokens (Ainok Strike Leader)
+pub fn shields(g: &Game, prot: Option<Sym>, m: PermId) -> bool {
+    match prot {
+        Some("indes") => true,
+        Some("indes_cre") => g.is_creature(m),
+        Some("indes_tok") => g.is_creature(m) && g.perm(m).token,
+        _ => false,
+    }
+}
+
+/// does the wipe still destroy the counted tokens (none is a creature) of a player who answered `prot`?
+pub fn reaches_tokens(prot: Option<Sym>) -> bool {
+    !matches!(prot, Some("all" | "indes"))
 }
 
 /// a board wipe of this kind resolves (card: the wipe spell, whose tags matter). Python's `apply_wipe`.
@@ -494,7 +538,7 @@ fn apply_wipe_inner(g: &mut Game, p: PlayerId, kind: Sym, card: Option<CardId>, 
             None => {
                 let xs: Vec<i32> = g
                     .opps(p)
-                    .flat_map(|q| g.player(q).perms.iter().copied())
+                    .flat_map(|q| g.creature_field(q).copied())
                     .filter(|&m| g.is_creature(m))
                     .map(|m| etgh(g, m))
                     .collect();
@@ -577,14 +621,14 @@ pub fn wipe_victim(
     }
     let (mut biggest, mut x_dmg) = (None, 0);
     if kind == "nib" {
-        let cr: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m)).collect();
+        let cr: Vec<PermId> = g.creature_field(p).copied().filter(|&m| g.is_creature(m)).collect();
         biggest = NIB_SRC.with(|c| c.get()).filter(|m| cr.contains(m)).or_else(|| max_by(&cr, |m| epow(g, m) as f64));
         x_dmg = biggest.map_or(0, |b| epow(g, b));
     }
     let mon_q = crate::impls::marchesa::monument_live(g, q); // q's creatures are indestructible: -X/-X still kills them
     // the wipe destroys its victims together (CR 701.8 destroy, 702.12b indestructible: it is checked as they all go), but
     // the engine one at a time: with q's Monument among them, it goes last, or its statics would be off for the creatures after it
-    let mut order = g.player(q).perms.clone();
+    let mut order: Vec<PermId> = g.creature_field(q).copied().collect();
     if mon_q {
         order.sort_by_key(|&m| g.perm(m).ability_name(&g.db) == crate::impls::marchesa::MONUMENT); // stable: false first
     }
@@ -592,7 +636,7 @@ pub fn wipe_victim(
         if !g.perm(m).on_bf {
             continue;
         }
-        if g.perm(m).phased || (prot == Some("indes") && destroyish.contains(&kind)) {
+        if g.perm(m).phased || (destroyish.contains(&kind) && shields(g, prot, m)) {
             continue;
         }
         let ty = crate::engine::values::ptypes(g, m);
@@ -616,6 +660,7 @@ pub fn wipe_victim(
                     if kind == "farewell" { exile_perm(g, m)? } else { die(g, m, "destroy")? }
                 }
             }
+            "rift" | "rebuke" if ty.has(Types::LAND) || stands_for(g, m).is_some() => {} // nonland permanents
             "rift" | "rebuke" => {
                 if ceases(g, m) {
                     leave(g, m)?

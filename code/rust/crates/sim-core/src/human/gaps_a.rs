@@ -411,18 +411,7 @@ pub fn resolve_spell(g: &mut Game, p: PlayerId, c: crate::ids::CardId, ctx: &cra
                 && live(g, t)
             {
                 crate::engine::repl::put_plus(g, t, 1);
-                let worn: Vec<PermId> = g
-                    .players
-                    .iter()
-                    .flat_map(|q| q.perms.iter().copied())
-                    .filter(|&x| g.perm(x).attached == Some(t))
-                    .collect();
-                for x in worn.into_iter().chain([t]) {
-                    g.perm_mut(x).phased = true;
-                }
-                if !g.control_links.is_empty() {
-                    crate::engine::control::end_links(g);
-                }
+                crate::engine::zones::phase_out(g, &[t]); // (what is attached goes with it)
                 crate::glog!(g, "    {}: {} gets a +1/+1 counter and phases out", g.db.get(c).name, g.perm(t).name);
             }
             Ok(true)

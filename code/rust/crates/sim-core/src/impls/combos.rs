@@ -1507,7 +1507,7 @@ fn yawg_finish(g: &mut Game, p: PlayerId) -> Res {
         return crate::ai::win(g, p, "combo", None);
     }
     for q in g.opps(p).collect::<Vec<_>>() {
-        for m in g.player(q).perms.clone() {
+        for m in g.creature_field(q).copied().collect::<Vec<_>>() {
             if g.is_creature(m) && !untargetable(g, m) {
                 g.perm_mut(m).plus -= 99;
                 die(g, m, "sba")?;
@@ -1549,7 +1549,7 @@ fn yawg(g: &Game, p: PlayerId) -> Ready {
     if und < 2 {
         return NOT_READY();
     }
-    if yawg_payoff(g, p).is_none() && !g.opps(p).any(|q| g.player(q).perms.iter().any(|&m| g.is_creature(m))) {
+    if yawg_payoff(g, p).is_none() && !g.opps(p).any(|q| g.creature_field(q).any(|&m| g.is_creature(m))) {
         return NOT_READY();
     }
     let mut keys = vec![y];

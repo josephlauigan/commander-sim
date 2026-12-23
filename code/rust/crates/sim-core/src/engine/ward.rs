@@ -45,8 +45,8 @@ pub fn became_target(g: &mut Game, actor: PlayerId, m: PermId) -> Res {
     crate::impls::green_cards::becomes_target(g, m, actor)
 }
 
-/// the spells and abilities a mark on m remembers (`AimSeen`, `WardSeen`): more than one, because one may target m while
-/// another is still being carried out
+/// the spells and abilities a mark on m remembers (`AimSeen`, `WardSeen`): every one, because any number may target m
+/// while another is still waiting to be carried out
 fn remembered(g: &Game, m: PermId, key: DataKey) -> &[Val] {
     match g.perm(m).data.get(key) {
         Some(Val::List(v)) => v,
@@ -54,14 +54,8 @@ fn remembered(g: &Game, m: PermId, key: DataKey) -> &[Val] {
     }
 }
 
-/// no more than this many are nested in one another
-const REMEMBERED: usize = 8;
-
 fn remember(g: &mut Game, m: PermId, key: DataKey, object: i64) {
     let mut v = remembered(g, m, key).to_vec();
-    if v.len() == REMEMBERED {
-        v.remove(0);
-    }
     v.push(Val::Int(object));
     g.perm_mut(m).data.set(key, Val::List(v));
 }
@@ -103,7 +97,7 @@ fn pay_ward_inner(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
         Ok(false)
     };
     // ward {N}
-    let ward = g.perm(m).cd.map_or(0, |c| g.db.get(c).ward) + cardcode::aura_ward(g, m);
+    let ward = own_ward(g, m) + cardcode::aura_ward(g, m);
     if ward > 0 {
         if crate::human::is_human(g, actor) {
             let prompt = format!("{}: ward {{{ward}}}: pay it or the spell or ability is countered?", shown(g, m));
@@ -117,7 +111,8 @@ fn pay_ward_inner(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
             pay(g, actor, ward, "", false)?;
         }
     }
-    if card_tag(g, m, Tag::Sauron) {
+    let own = !g.perm(m).neutered; // a permanent that lost its abilities has none of its card's wards
+    if own && card_tag(g, m, Tag::Sauron) {
         // Sauron's ward: sacrifice a legendary artifact or creature
         let legs = ward_legends(g, actor);
         if crate::human::is_human(g, actor) && !legs.is_empty() {
@@ -164,6 +159,12 @@ fn pay_ward_inner(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
     Ok(true)
 }
 
+/// the card's own ward {N}: none for a permanent that lost its abilities
+fn own_ward(g: &Game, m: PermId) -> u32 {
+    let x = g.perm(m);
+    x.cd.filter(|_| !x.neutered).map_or(0, |c| g.db.get(c).ward)
+}
+
 /// the name of what m shows (a land permanent has no name of its own)
 fn shown(g: &Game, m: PermId) -> String {
     g.perm(m).cd.map_or_else(|| g.perm(m).name.to_string(), |c| g.db.get(c).name.to_string())
@@ -173,8 +174,8 @@ fn shown(g: &Game, m: PermId) -> String {
 /// "sacrifice a legendary artifact or creature", Hexing Squelcher's "pay 2 life", Prismari's "pay 5 life" and Valgavoth's
 /// "sacrifice three nonland permanents": the wards `pay_ward` pays
 pub fn has_ward(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.map_or(0, |c| g.db.get(c).ward) + cardcode::aura_ward(g, m) > 0
-        || card_tag(g, m, Tag::Sauron)
+    own_ward(g, m) + cardcode::aura_ward(g, m) > 0
+        || (!g.perm(m).neutered && card_tag(g, m, Tag::Sauron))
         || crate::impls::t45_krenko::has_life_ward(g, m)
         || crate::impls::t6_scion::has_life_ward(g, m)
         || crate::impls::t12_kaalia_sythis::has_sac_ward(g, m)
@@ -190,11 +191,11 @@ pub fn ward_affordable(g: &Game, actor: PlayerId, m: PermId, extra_generic: u32,
     if g.perm(m).owner == actor {
         return true;
     }
-    let ward = g.perm(m).cd.map_or(0, |c| g.db.get(c).ward) + cardcode::aura_ward(g, m);
+    let ward = own_ward(g, m) + cardcode::aura_ward(g, m);
     if ward > 0 && !can_pay(g, actor, extra_generic + ward, pips, false) {
         return false;
     }
-    if card_tag(g, m, Tag::Sauron) && ward_legends(g, actor).is_empty() {
+    if !g.perm(m).neutered && card_tag(g, m, Tag::Sauron) && ward_legends(g, actor).is_empty() {
         return false;
     }
     !crate::impls::t12_kaalia_sythis::ward_blocks(g, actor, m)
@@ -217,6 +218,9 @@ pub const WARD_KEEP_LANDS: usize = 4;
 
 /// N, if m has a sacrifice-N-permanents ward
 pub fn sac_ward_n(g: &Game, m: PermId) -> Option<usize> {
+    if g.perm(m).neutered {
+        return None;
+    }
     let name = g.perm(m).ability_name(&g.db);
     SAC_WARDS.iter().find(|w| w.0 == name).map(|w| w.1)
 }

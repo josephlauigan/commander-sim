@@ -286,7 +286,7 @@ fn minus2_eff(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
 // ================================================================== -7: the emblem
 /// Zombies p controls
 pub fn zombies(g: &Game, p: PlayerId) -> usize {
-    g.player(p).perms.iter().filter(|&&m| live(g, m) && g.is_creature(m) && has_type(g, m, "zombie")).count()
+    g.creature_field(p).filter(|&&m| live(g, m) && g.is_creature(m) && has_type(g, m, "zombie")).count()
 }
 
 fn repentant_out(g: &Game, p: PlayerId) -> bool {

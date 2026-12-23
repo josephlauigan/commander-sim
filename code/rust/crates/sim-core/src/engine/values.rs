@@ -146,7 +146,7 @@ pub fn etgh(g: &Game, m: PermId) -> i32 {
 }
 
 pub fn board_power(g: &Game, p: PlayerId) -> i32 {
-    g.player(p).perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).phased).map(|&m| epow(g, m)).ssum()
+    g.creature_field(p).filter(|&&m| g.is_creature(m) && !g.perm(m).phased).map(|&m| epow(g, m)).ssum()
 }
 
 // ------------------------------------------------------------------ types
@@ -282,7 +282,7 @@ pub fn prot_colors(g: &Game, m: PermId) -> Colors {
             s = s.union(Colors::from_letters(ch)); // Apostle's Blessing
         }
     }
-    if let Some(c) = g.perm(m).cd {
+    if let Some(c) = g.perm(m).cd.filter(|_| !g.perm(m).neutered) {
         s = s.union(g.db.get(c).protfrom);
     }
     if !g.auras.is_empty() {

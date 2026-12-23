@@ -159,7 +159,8 @@ fn unbreakable_formation_answers_a_destroy_wipe() {
     lands(&mut g, P, "Plains", 3, false);
     hand(&mut g, P, &["Unbreakable Formation"]);
     g.active = Some(Q);
-    assert_eq!(ai::wipe_response(&mut g, P, "destroy", Q).unwrap(), Some("indes"));
+    // "Creatures you control gain indestructible": creatures only, not its Treasures
+    assert_eq!(ai::wipe_response(&mut g, P, "destroy", Q).unwrap(), Some("indes_cre"));
     assert!(in_gy(&g, P, "Unbreakable Formation"));
 }
 

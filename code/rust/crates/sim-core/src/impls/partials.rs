@@ -189,11 +189,8 @@ fn hordechief_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -
             g.is_creature(m) && !x.sick && !x.tapped && !x.noatk
         })
         .count();
-    let theirs = g
-        .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
-        .filter(|&m| g.is_creature(m) && !g.perm(m).tapped)
-        .count();
+    let theirs =
+        g.opps(p).flat_map(|q| g.creature_field(q).copied()).filter(|&m| g.is_creature(m) && !g.perm(m).tapped).count();
     if ready < 3 || theirs == 0 || g.perm(src).data.get(DataKey::Lure) == Some(&turn_now(g)) {
         return Ok(vec![]);
     }
@@ -236,13 +233,8 @@ pub(crate) fn hordechief_blocks(
         return Ok(());
     }
     assign.clear();
-    let bs: Vec<PermId> = g
-        .player(d)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&b| g.is_creature(b) && !g.perm(b).tapped && !g.perm(b).phased)
-        .collect();
+    let bs: Vec<PermId> =
+        g.creature_field(d).copied().filter(|&b| g.is_creature(b) && !g.perm(b).tapped && !g.perm(b).phased).collect();
     if crate::human::is_human(g, p) {
         // --- model-gaps-a4: "you choose how those creatures block": the person assigns each blocker
         for b in bs {
@@ -342,17 +334,10 @@ fn druid3_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         (d.tags.str(Tag::C).map_or(0, |s| s.chars().count()), !matches!(&*d.name, "Forest" | "Island"))
     })
     .unwrap();
-    crate::engine::turn::remove_land(g, p, l, None); // (parked: the creature stands in for it)
-    let n = g.player(p).lands.len() as i32 + 1;
+    let n = g.player(p).lands.len() as i32;
     let name = intern(&g.db.get(g.perm(l).card()).name);
-    let m = g.new_perm(p, None, name, n, n);
-    let x = g.perm_mut(m);
-    x.sick = false;
-    x.ttypes = vec!["land"];
-    x.data.set(DataKey::Land, Val::Land(l));
-    x.data.set(DataKey::DruidClass, Val::Bool(true));
-    x.on_bf = true;
-    g.player_mut(p).perms.push(m);
+    let m = crate::impls::lands::stand_in(g, p, l, name, n, n);
+    g.perm_mut(m).data.set(DataKey::DruidClass, Val::Bool(true));
     crate::glog!(g, "  {} levels Druid Class to 3: {} becomes a {}/{} creature", pname(g, p), name, n, n);
     Ok(true)
 }
@@ -377,7 +362,7 @@ fn druid_size(g: &mut Game, src: Src, p: PlayerId) -> Res {
 /// partials.eidolon_x: creatures and Auras p controls, and bestowed Eidolons
 pub fn eidolon_x(g: &Game, p: PlayerId) -> i32 {
     let ps = &g.player(p).perms;
-    let cr = ps.iter().filter(|&&x| g.is_creature(x) && !g.perm(x).phased).count();
+    let cr = g.creature_field(p).filter(|&&x| g.is_creature(x) && !g.perm(x).phased).count();
     let auras = ps
         .iter()
         .filter(|&&x| !g.perm(x).phased && g.perm(x).cd.is_some_and(|c| g.db.get(c).has_subtype("aura")))
@@ -529,7 +514,7 @@ pub fn special_unit_paid(g: &mut Game, p: PlayerId, u: Unit) -> Res {
 // ======================================================== Gryff's Boon: recursion
 /// {3}{W}: returns from the graveyard onto a creature
 fn gryff_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post != Some(false) || !can_pay(g, p, 3, "W", false) || !g.player(p).perms.iter().any(|&m| g.is_creature(m)) {
+    if post != Some(false) || !can_pay(g, p, 3, "W", false) || !g.creature_field(p).any(|&m| g.is_creature(m)) {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -707,9 +692,7 @@ fn jaxis_copy(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Ve
     }
     let junk = jaxis_junk(g, p);
     let cs: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| g.is_creature(m) && m != src && g.perm(m).cd.is_some_and(|c| !g.db.get(c).tag(Tag::Leg)))
         .collect();
@@ -753,10 +736,9 @@ fn jaxis_copy_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
 // ======================================================== Kaya's Wrath
 /// destroys all creatures; gain life for each of yours destroyed
 fn kayas_wrath(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let mine: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
+    let mine: Vec<PermId> = g.creature_field(p).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
     for q in 0..g.players.len() {
-        for m in g.players[q].perms.clone() {
+        for m in g.creature_field(PlayerId(q as u8)).copied().collect::<Vec<_>>() {
             if g.is_creature(m) && !g.perm(m).phased {
                 die(g, m, "destroy")?;
             }
@@ -860,9 +842,7 @@ fn pia_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<V
         return Ok(vec![]);
     }
     let ready: i32 = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .filter(|&&m| g.is_creature(m) && !g.perm(m).sick && !g.perm(m).tapped)
         .map(|&m| epow(g, m))
         .sum();
@@ -936,7 +916,7 @@ fn rabble_play(g: &mut Game, src: Src, p: PlayerId, _atk: &[PermId], _d: PlayerI
     if g.perm(src).owner != p || !hidden(g) {
         return Ok(vec![]);
     }
-    if g.player(p).perms.iter().filter(|&&m| g.is_creature(m)).count() >= 10 {
+    if g.creature_field(p).filter(|&&m| g.is_creature(m)).count() >= 10 {
         if !trigger_window(g, p, Some(src), "play the hidden card", Some(5.0))? || !hidden(g) {
             return Ok(vec![]);
         }
@@ -1160,17 +1140,15 @@ fn coralhelm(g: &mut Game, src: Src, p: PlayerId) -> Res {
     // waits in hand: its {T} puts that land onto the battlefield, so each land untaps it again (the landfall chain)
     let herbalist =
         |m: PermId| g.perm(m).on_bf && g.perm(m).tapped && g.perm(m).ability_name(&g.db) == "Scaled Herbalist";
-    if g.player(p).hand.iter().any(|&c| g.db.get(c).land)
-        && let Some(h) = g.player(p).perms.iter().copied().find(|&m| herbalist(m) && g.is_creature(m))
-    {
+    let waiting = g.player(p).hand.iter().any(|&c| g.db.get(c).land);
+    let found = g.creature_field(p).copied().find(|&m| waiting && herbalist(m) && g.is_creature(m));
+    if let Some(h) = found {
         crate::glog!(g, "    Retreat to Coralhelm untaps Scaled Herbalist");
         g.perm_mut(h).tapped = false;
         return Ok(());
     }
     let tapped: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| g.is_creature(m) && g.perm(m).tapped && g.perm(m).cd.is_some_and(|c| g.db.get(c).tag(Tag::Dork)))
         .collect();
@@ -1189,7 +1167,7 @@ fn eyes_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
     let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, c, 0, "W");
     if post != Some(false)
         || !can_pay_spell(g, p, c, gn, &pips, false)
-        || !g.player(p).perms.iter().any(|&m| g.is_creature(m))
+        || !g.creature_field(p).any(|&m| g.is_creature(m))
     {
         return Ok(vec![]);
     }
@@ -1245,7 +1223,7 @@ fn aid_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let creatures = |g: &Game| -> Vec<PermId> {
-        g.player(o).perms.iter().copied().filter(|&x| g.is_creature(x) && !g.perm(x).phased).collect()
+        g.creature_field(o).copied().filter(|&x| g.is_creature(x) && !g.perm(x).phased).collect()
     };
     if creatures(g).is_empty() {
         return Ok(());
@@ -1292,7 +1270,7 @@ fn mystic_grow(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
 fn sunfall(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     let mut n = 0;
     for q in 0..g.players.len() {
-        for m in g.players[q].perms.clone() {
+        for m in g.creature_field(PlayerId(q as u8)).copied().collect::<Vec<_>>() {
             if g.is_creature(m) && !g.perm(m).phased {
                 exile_perm(g, m)?;
                 n += 1;
@@ -1483,11 +1461,11 @@ fn count_type(g: &Game, p: PlayerId, t: &str) -> usize {
 }
 
 fn creatures_of(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m)).collect()
+    g.creature_field(p).copied().filter(|&m| g.is_creature(m)).collect()
 }
 
 fn opp_creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.opps(p).flat_map(|q| g.player(q).perms.iter().copied()).filter(|&m| g.is_creature(m)).collect()
+    g.opps(p).flat_map(|q| g.creature_field(q).copied()).filter(|&m| g.is_creature(m)).collect()
 }
 
 fn data_val(g: &Game, m: PermId, k: DataKey) -> Option<&Val> {
@@ -1549,7 +1527,7 @@ fn avacyn_flip(g: &mut Game, src: Src, _p: PlayerId) -> Res {
     x.tgh = 5;
     crate::glog!(g, "    Archangel Avacyn transforms: 3 damage to each other creature and each opponent");
     for q in 0..g.players.len() {
-        for m in g.players[q].perms.clone() {
+        for m in g.creature_field(PlayerId(q as u8)).copied().collect::<Vec<_>>() {
             if m != src && g.is_creature(m) {
                 deal_noncombat(g, o, m, 3)?;
             }
@@ -1855,7 +1833,7 @@ pub fn coat_bonus(g: &Game, m: PermId) -> i32 {
             .players
             .iter()
             .filter(|q| q.alive)
-            .flat_map(|q| q.perms.iter().copied())
+            .flat_map(|q| g.creature_field(q.id).copied())
             .filter(|&x| g.is_creature(x) && !g.perm(x).phased)
             .collect();
         let types: Vec<Vec<Sym>> = cs.iter().map(|&x| ctypes(g, x)).collect();
@@ -2256,7 +2234,7 @@ fn golgari_charm(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
         }
         Some("shrink") => {
             for q in 0..g.players.len() {
-                for m in g.players[q].perms.clone() {
+                for m in g.creature_field(PlayerId(q as u8)).copied().collect::<Vec<_>>() {
                     if g.is_creature(m) {
                         super::common::eot(g, m, -1, -1);
                         if etgh(g, m) <= 0 {
@@ -2560,12 +2538,13 @@ fn massacre(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     crate::glog!(g, "    Massacre Girl: each other creature gets -1/-1, again for every creature that dies");
-    let count = |g: &Game| g.players.iter().flat_map(|q| q.perms.iter()).filter(|&&x| g.is_creature(x)).count() as i32;
+    let count =
+        |g: &Game| g.players.iter().flat_map(|q| g.creature_field(q.id)).filter(|&&x| g.is_creature(x)).count() as i32;
     let mut shrink = 1;
     while shrink != 0 {
         let before = count(g);
         for q in 0..g.players.len() {
-            for x in g.players[q].perms.clone() {
+            for x in g.creature_field(PlayerId(q as u8)).copied().collect::<Vec<_>>() {
                 if x == src || !g.is_creature(x) {
                     continue;
                 }
@@ -2573,7 +2552,7 @@ fn massacre(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
             }
         }
         for q in 0..g.players.len() {
-            for x in g.players[q].perms.clone() {
+            for x in g.creature_field(PlayerId(q as u8)).copied().collect::<Vec<_>>() {
                 if x != src && g.is_creature(x) && etgh(g, x) <= 0 {
                     die(g, x, "sba")?;
                 }
@@ -2701,8 +2680,8 @@ fn muxus_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
         if !trigger_window(g, p, Some(src), "+1/+1 for each other Goblin", None)? || !on(g, p, src) {
             return Ok(vec![]);
         }
-        let n = g.player(p).perms.iter().filter(|&&m| m != src && g.is_creature(m) && has_type(g, m, "goblin")).count()
-            as i32;
+        let n =
+            g.creature_field(p).filter(|&&m| m != src && g.is_creature(m) && has_type(g, m, "goblin")).count() as i32;
         super::common::eot(g, src, n, n);
     }
     Ok(vec![])
@@ -2856,7 +2835,7 @@ fn symbiote(g: &Game, src: Src, p: PlayerId, _u: &[Unit]) -> Vec<Unit> {
     if g.perm(src).owner != p || data_val(g, src, DataKey::Used) == Some(&turn_now(g)) {
         return vec![];
     }
-    let cheap = g.player(p).perms.iter().copied().find(|&m| {
+    let cheap = g.creature_field(p).copied().find(|&m| {
         g.is_creature(m)
             && m != src
             && has_type(g, m, "elf")
@@ -3466,7 +3445,7 @@ fn whirler(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: PlayerId) -> 
     if arts.len() < 2 {
         return Ok(vec![]);
     }
-    if !g.player(d).perms.iter().any(|&b| g.is_creature(b) && !g.perm(b).tapped) {
+    if !g.creature_field(d).any(|&b| g.is_creature(b) && !g.perm(b).tapped) {
         return Ok(vec![]);
     }
     let cands: Vec<PermId> =

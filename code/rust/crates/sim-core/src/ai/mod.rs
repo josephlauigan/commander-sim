@@ -268,9 +268,7 @@ pub fn regrow(g: &mut Game, p: PlayerId, only_is: bool) -> Res {
 pub fn necro_floor(g: &Game, p: PlayerId) -> i32 {
     let biggest = g
         .opps(p)
-        .map(|q| {
-            g.player(q).perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).phased).map(|&m| epow(g, m)).ssum()
-        })
+        .map(|q| g.creature_field(q).filter(|&&m| g.is_creature(m) && !g.perm(m).phased).map(|&m| epow(g, m)).ssum())
         .max()
         .unwrap_or(0);
     10.max(biggest + 6)

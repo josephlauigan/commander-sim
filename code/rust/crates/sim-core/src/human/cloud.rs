@@ -312,9 +312,7 @@ fn zack(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return Ok(Some(why));
     }
     let tg: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&x| x != m && live(g, x) && g.is_creature(x) && legal_target(g, p, m, x))
         .collect();
@@ -411,7 +409,7 @@ fn will(g: &mut Game, p: PlayerId, ctx: &crate::state::Ctx) {
     } else {
         (true, false)
     };
-    for m in g.player(p).perms.clone() {
+    for m in g.creature_field(p).copied().collect::<Vec<_>>() {
         if !live(g, m) || !g.is_creature(m) {
             continue;
         }
@@ -435,7 +433,7 @@ fn winds(g: &mut Game, p: PlayerId, c: CardId, ctx: &crate::state::Ctx) -> Res {
     if ctx.mode.is_some_and(|m| m == "overload") {
         for q in g.opps(p).collect::<Vec<_>>() {
             let mut n = 0;
-            for m in g.player(q).perms.clone() {
+            for m in g.creature_field(q).copied().collect::<Vec<_>>() {
                 if g.perm(m).on_bf && g.is_creature(m) && !g.perm(m).phased {
                     zones::exile_perm(g, m)?;
                     n += (!g.perm(m).on_bf) as u32;
@@ -457,27 +455,13 @@ fn winds(g: &mut Game, p: PlayerId, c: CardId, ctx: &crate::state::Ctx) -> Res {
     Ok(())
 }
 
-/// phase out m and what is attached to it
-fn phase_out(g: &mut Game, m: PermId) {
-    g.perm_mut(m).phased = true;
-    let all: Vec<PermId> = g.players.iter().flat_map(|q| q.perms.clone()).collect();
-    for x in all {
-        if g.perm(x).attached == Some(m) {
-            g.perm_mut(x).phased = true;
-        }
-    }
-    if !g.control_links.is_empty() {
-        crate::engine::control::end_links(g);
-    }
-}
-
 /// Galadriel's Dismissal: target creature phases out; kicked, each creature target player controls phases out instead
 fn dismissal(g: &mut Game, p: PlayerId, ctx: &crate::state::Ctx) -> Res {
     if ctx.mode.is_some_and(|m| m == "kicked") {
         let Some(q) = ctx.face else { return Ok(()) };
-        for m in g.player(q).perms.clone() {
+        for m in g.creature_field(q).copied().collect::<Vec<_>>() {
             if live(g, m) && g.is_creature(m) {
-                phase_out(g, m);
+                crate::engine::zones::phase_out(g, &[m]);
             }
         }
         crate::glog!(g, "    each creature {} controls phases out", g.player(q).name);
@@ -485,7 +469,7 @@ fn dismissal(g: &mut Game, p: PlayerId, ctx: &crate::state::Ctx) -> Res {
         && crate::engine::ward::pay_ward(g, p, t)?
         && live(g, t)
     {
-        phase_out(g, t);
+        crate::engine::zones::phase_out(g, &[t]);
         crate::glog!(g, "    {} phases out", g.perm(t).name);
     }
     Ok(())
@@ -498,9 +482,7 @@ pub fn outfitter(g: &mut Game, src: PermId) -> Res {
     let eq = crate::impls::cloud::my_equipment(g, o);
     // Kor Outfitter is white: a creature with protection from white is no target
     let cre: Vec<PermId> = g
-        .player(o)
-        .perms
-        .iter()
+        .creature_field(o)
         .copied()
         .filter(|&m| live(g, m) && g.is_creature(m) && legal_target(g, o, src, m))
         .collect();

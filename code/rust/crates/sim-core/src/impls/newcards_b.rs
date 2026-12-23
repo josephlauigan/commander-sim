@@ -211,9 +211,7 @@ pub fn stagger_bonus(g: &Game, p: PlayerId, q: PlayerId) -> f64 {
     });
     let Some(l) = ready else { return 0.0 };
     let blockers = g
-        .player(q)
-        .perms
-        .iter()
+        .creature_field(q)
         .filter(|&&b| {
             g.is_creature(b) && !g.perm(b).tapped && !g.perm(b).phased && crate::engine::combat::can_block(g, b, l)
         })

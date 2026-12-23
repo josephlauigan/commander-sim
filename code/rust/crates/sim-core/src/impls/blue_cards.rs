@@ -59,7 +59,7 @@ fn live(g: &Game, m: PermId) -> bool {
 }
 
 fn my_creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
+    g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
 }
 
 fn cname(g: &Game, c: CardId) -> &str {
@@ -293,7 +293,7 @@ pub fn etb_score(g: &Game, p: PlayerId, m: PermId) -> f64 {
         ORYSA => 7.0,
         "Coral Barrier" => 6.0, // two bodies: two entries
         VIRTUOSO => {
-            if g.opps(p).any(|q| g.player(q).perms.iter().any(|&x| live(g, x) && g.is_creature(x))) {
+            if g.opps(p).any(|q| g.creature_field(q).any(|&x| live(g, x) && g.is_creature(x))) {
                 5.0
             } else {
                 1.0
@@ -562,7 +562,7 @@ fn wasp_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
             .players
             .iter()
             .filter(|q| q.alive)
-            .flat_map(|q| q.perms.iter().copied())
+            .flat_map(|q| g.creature_field(q.id).copied())
             .filter(|&x| {
                 g.is_creature(x)
                     && !g.perm(x).phased

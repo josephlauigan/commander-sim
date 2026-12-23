@@ -583,7 +583,7 @@ fn strings_effect(g: &mut Game, p: PlayerId) -> Res {
     }
     let mut theirs: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.clone())
+        .flat_map(|q| g.creature_field(q).copied().collect::<Vec<_>>())
         .filter(|&m| g.perm(m).on_bf && !g.perm(m).tapped && g.is_creature(m) && !untargetable(g, m))
         .collect();
     theirs.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));

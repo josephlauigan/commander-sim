@@ -147,7 +147,7 @@ pub const OTHER_TYPE: &str = "another creature type (the full list)";
 fn type_counts(g: &Game, p: PlayerId) -> Vec<(Sym, i32)> {
     let pl = g.player(p);
     let mut zones: Vec<CardId> = pl.hand.iter().chain(pl.library.iter()).chain(pl.gy.iter()).copied().collect();
-    zones.extend(pl.perms.iter().filter(|&&m| g.is_creature(m)).filter_map(|&m| g.perm(m).cd));
+    zones.extend(g.creature_field(pl.id).filter(|&&m| g.is_creature(m)).filter_map(|&m| g.perm(m).cd));
     zones.push(pl.cmd);
     let mut n: Vec<(Sym, i32)> = vec![];
     for c in zones {
@@ -198,7 +198,7 @@ pub fn choose_type(g: &Game, p: PlayerId, what: &str) -> Res<Sym> {
         return Ok(all[k]);
     }
     let mut on_bf: Vec<(Sym, i32)> = vec![];
-    for &m in &g.player(p).perms {
+    for &m in g.creature_field(p) {
         if !g.is_creature(m) {
             continue;
         }
@@ -395,7 +395,7 @@ pub fn chosen(g: &Game, src: PermId) -> Vec<Sym> {
 
 /// galadriel.alliance_value: what each mode is worth to p now
 pub fn alliance_value(g: &Game, p: PlayerId, mode: &str) -> f64 {
-    let cre = g.player(p).perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count();
+    let cre = g.creature_field(p).filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count();
     if mode == "counters" {
         let early = g.active == Some(p) && matches!(g.step, Step::Start | Step::Main1);
         return 0.9 * cre as f64 + if early { 0.8 } else { 0.0 };
@@ -454,7 +454,7 @@ fn alliance(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         "mana" if hum => g.player_mut(o).pool.add('G', 3),
         "mana" => g.player_mut(o).mana.add(Kind::G, 3),
         "counters" => {
-            for x in g.player(o).perms.clone() {
+            for x in g.creature_field(o).copied().collect::<Vec<_>>() {
                 if g.is_creature(x) && !g.perm(x).phased {
                     repl::put_plus(g, x, 1);
                 }
@@ -518,7 +518,7 @@ pub fn rebel_value(g: &Game, p: PlayerId, c: CardId) -> f64 {
         pl.perms.iter().filter(|&&m| card_name(g, m).is_some_and(|x| searcher(x).is_some() || x == LIN)).count() as f64;
     let opp_col = |ch: char| {
         g.opps(p)
-            .flat_map(|q| g.player(q).perms.iter().copied())
+            .flat_map(|q| g.creature_field(q).copied())
             .any(|m| g.is_creature(m) && pval(g, m) >= 3.0 && colors_of(g, m).has(ch))
     };
     if on_bf(n) && d.tag(Tag::Leg) {
@@ -778,7 +778,7 @@ fn revivalist_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
 /// galadriel._opp_creatures
 fn opp_creatures(g: &Game, p: PlayerId, pred: impl Fn(PermId) -> bool) -> Vec<PermId> {
     g.opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| g.is_creature(m) && !g.perm(m).phased && !untargetable(g, m) && pred(m))
         .collect()
 }
@@ -1104,7 +1104,7 @@ fn voice_pt(g: &Game, m: PermId) -> (i32, i32) {
         return (0, 0);
     }
     let o = g.perm(m).owner;
-    let n = g.player(o).perms.iter().filter(|&&x| g.is_creature(x) && !g.perm(x).phased).count() as i32;
+    let n = g.creature_field(o).filter(|&&x| g.is_creature(x) && !g.perm(x).phased).count() as i32;
     (n - 1, n - 1)
 }
 
@@ -1160,8 +1160,10 @@ fn abduction(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         to_zone_card(g, src, Zone::Gy);
         return Ok(());
     };
+    use crate::engine::control::{Duration, gain_control};
     if g.perm(t).owner == p {
         g.perm_mut(src).attached = Some(t);
+        gain_control(g, p, t, Duration::Attached(src)); // (it keeps the creature if an earlier effect on it ends)
         return abduction_untap(g, p, src, t);
     }
     let cd = g.perm(src).cd;
@@ -1171,8 +1173,11 @@ fn abduction(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         to_zone_card(g, src, Zone::Gy);
         return Ok(());
     }
-    steal(g, p, t, false)?;
+    let paid = crate::engine::ward::pay_ward(g, p, t)?;
     g.perm_mut(src).attached = Some(t);
+    if paid {
+        gain_control(g, p, t, Duration::Attached(src));
+    }
     abduction_untap(g, p, src, t)
 }
 
@@ -1217,14 +1222,7 @@ fn abduction_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
 
 /// Abduction leaves: control of the creature returns
 fn abduction_leaves(g: &mut Game, src: Src, _m: PermId) -> Res {
-    let so = g.perm(src).owner;
-    let Some(h) = g.perm(src).attached else { return Ok(()) };
-    let orig = g.perm(h).orig;
-    if controls(g, so, h) && orig != so && g.player(orig).alive {
-        crate::engine::control::note_phase_holder(g, h, so);
-        g.perm_mut(h).owner = orig;
-        crate::engine::control::relist(g, h);
-    }
+    crate::engine::control::end_aura_effects(g, src);
     Ok(())
 }
 
@@ -1383,8 +1381,7 @@ fn interlude_exile(g: &mut Game, p: PlayerId, ms: &[PermId]) -> Res<Vec<(PlayerI
 /// board from a wipe or a creature from removal). A person picks any of theirs (Python reads
 /// `ctx['targets']` first, which nothing sets).
 fn eerie(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let mine: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
+    let mine: Vec<PermId> = g.creature_field(p).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
     let ms: Vec<PermId> = if human_of(g, p).is_some() {
         let mut ms: Vec<PermId> = vec![];
         loop {
@@ -1608,7 +1605,7 @@ fn formation_spell(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym
 
 /// galadriel.formation
 pub fn formation(g: &mut Game, p: PlayerId, addendum: bool) {
-    for m in g.player(p).perms.clone() {
+    for m in g.creature_field(p).copied().collect::<Vec<_>>() {
         if g.is_creature(m) && !g.perm(m).phased {
             add_kw(g, m, "indestructible");
             if addendum {
@@ -1628,7 +1625,7 @@ pub fn formation(g: &mut Game, p: PlayerId, addendum: bool) {
 // ================================================================== mana
 /// galadriel._elves: the Elf creatures p controls
 fn elves(g: &Game, p: PlayerId) -> u32 {
-    g.player(p).perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).phased && has_type(g, m, "elf")).count() as u32
+    g.creature_field(p).filter(|&&m| g.is_creature(m) && !g.perm(m).phased && has_type(g, m, "elf")).count() as u32
 }
 
 /// Elvish Archdruid: other Elves you control get +1/+1; {T}: {G} for each Elf you control (replaces t1's count,
@@ -1639,7 +1636,7 @@ fn archdruid_mana(g: &Game, p: PlayerId, _m: PermId) -> u32 {
 
 /// galadriel._drum_creatures
 fn drum_creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).tapped && !g.perm(m).phased).collect()
+    g.creature_field(p).copied().filter(|&m| g.is_creature(m) && !g.perm(m).tapped && !g.perm(m).phased).collect()
 }
 
 /// Springleaf Drum: {T}, tap an untapped creature you control: one mana of any colour
@@ -1673,7 +1670,7 @@ fn drum_tap(g: &mut Game, p: PlayerId, _m: PermId, _used: u32) -> Res {
 /// galadriel.mirror: Mirror Entity: until end of turn your creatures have base power and toughness X/X and every
 /// creature type (practice mode's activation, play/cards.py: phase 9 calls it)
 pub fn mirror(g: &mut Game, p: PlayerId, x: i32) -> Res {
-    for m in g.player(p).perms.clone() {
+    for m in g.creature_field(p).copied().collect::<Vec<_>>() {
         if !g.is_creature(m) || g.perm(m).phased {
             continue;
         }

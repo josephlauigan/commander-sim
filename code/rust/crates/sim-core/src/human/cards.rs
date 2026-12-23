@@ -51,7 +51,7 @@ pub fn pick_player(g: &Game, p: PlayerId, kind: &str, prompt: &str, opps: &[Play
 pub fn creatures(g: &Game, p: PlayerId, opp_only: bool) -> Vec<PermId> {
     let mut out = vec![];
     for q in g.players.iter().filter(|q| q.alive && !(opp_only && q.id == p)) {
-        for &m in &q.perms {
+        for &m in g.creature_field(q.id) {
             if g.is_creature(m)
                 && !g.perm(m).phased
                 && !(g.perm(m).owner != p && crate::engine::values::untargetable(g, m))
@@ -95,9 +95,7 @@ pub fn blink(g: &mut Game, p: PlayerId, m: PermId) -> Res {
 pub fn ephemerate_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     let cols = g.db.get(c).colors; // white: protection from white stops the target
     let cre: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| g.is_creature(m) && !g.perm(m).phased && !crate::engine::values::protected_from(g, m, cols))
         .collect();
@@ -818,7 +816,7 @@ fn triskelion(_g: &Game) -> Vec<PermAbility> {
 fn bombardment(_g: &Game) -> Vec<PermAbility> {
     vec![ability("sacrifice a creature: 1 damage to any target", |g: &mut Game, p: PlayerId, m: PermId| {
         let cre: Vec<PermId> =
-            g.player(p).perms.iter().copied().filter(|&x| g.is_creature(x) && !g.perm(x).phased).collect();
+            g.creature_field(p).copied().filter(|&x| g.is_creature(x) && !g.perm(x).phased).collect();
         if cre.is_empty() {
             return Ok(Some("You have no creature to sacrifice.".into()));
         }
@@ -915,9 +913,7 @@ fn outlet_of(text: &'static str, effect: OutletEffect, another: bool) -> Vec<Per
     let what = if another { "another creature" } else { "a creature" };
     vec![ability(format!("sacrifice {what}: {text}"), move |g: &mut Game, p: PlayerId, m: PermId| {
         let cre: Vec<PermId> = g
-            .player(p)
-            .perms
-            .iter()
+            .creature_field(p)
             .copied()
             .filter(|&x| g.is_creature(x) && !g.perm(x).phased && !(another && x == m))
             .collect();
@@ -945,9 +941,7 @@ pub fn marvin_outlets(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility> {
         return vec![];
     }
     let has = |n: &str| {
-        g.player(p)
-            .perms
-            .iter()
+        g.creature_field(p)
             .any(|&x| x != m && g.perm(x).on_bf && !g.perm(x).phased && g.is_creature(x) && pm_name(g, x) == n)
     };
     let mut out = vec![];
@@ -1441,7 +1435,7 @@ fn gy_push(g: &mut Game, p: PlayerId, c: CardId) {
 }
 
 fn my_creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect()
+    g.creature_field(p).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect()
 }
 
 fn names_of(g: &Game, ms: &[PermId]) -> String {
@@ -1534,9 +1528,7 @@ fn sokenzan(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
         return Ok(Some("Can't channel Sokenzan: it is not in your hand.".into()));
     }
     let leg = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .filter(|&&m| {
             g.is_creature(m) && g.perm(m).cd.is_some_and(|cd| g.db.get(cd).tag(Tag::Leg)) && !g.perm(m).phased
         })
@@ -1772,9 +1764,7 @@ pub fn convoke_pay(g: &mut Game, p: PlayerId, c: CardId, gn: u32, pips: &str) ->
     let mut tapped_ms: Vec<PermId> = vec![];
     while gn > 0 || !pips.is_empty() {
         let left: Vec<PermId> = g
-            .player(p)
-            .perms
-            .iter()
+            .creature_field(p)
             .copied()
             .filter(|&m| g.is_creature(m) && !g.perm(m).tapped && !g.perm(m).phased && !tapped_ms.contains(&m))
             .collect();
@@ -1857,26 +1847,8 @@ fn concealment(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
         gy_push(g, p, c);
         return Ok(None);
     }
-    for &m in &picked {
-        if g.player(p).perms.contains(&m) {
-            g.perm_mut(m).phased = true;
-            let all: Vec<PermId> = g
-                .player(p)
-                .perms
-                .clone()
-                .into_iter()
-                .chain(g.players.iter().flat_map(|q| q.perms.clone()).collect::<Vec<_>>())
-                .collect();
-            for x in all {
-                if g.perm(x).attached == Some(m) {
-                    g.perm_mut(x).phased = true; // what's attached phases out with it
-                }
-            }
-        }
-    }
-    if !g.control_links.is_empty() {
-        crate::engine::control::end_links(g);
-    }
+    let mine: Vec<PermId> = picked.iter().copied().filter(|m| g.player(p).perms.contains(m)).collect();
+    crate::engine::zones::phase_out(g, &mine); // (what is attached goes with it)
     gy_push(g, p, c);
     crate::glog!(g, "    {} phase out", names_of(g, &picked));
     Ok(None)
@@ -1941,7 +1913,7 @@ fn wanderer_plus(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
         .players
         .iter()
         .filter(|q| q.alive)
-        .flat_map(|q| q.perms.iter().copied())
+        .flat_map(|q| g.creature_field(q.id).copied())
         .filter(|&x| {
             !g.perm(x).phased
                 && (g.is_creature(x) || g.perm(x).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)))
@@ -2003,7 +1975,7 @@ fn wanderer_minus4(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
         for q in g.players.iter().filter(|q| q.alive).map(|q| q.id).collect::<Vec<_>>() {
             let k2 = if q == p { keep } else { crate::impls::zur::keep_one(g, q, p) };
             doomed.extend(
-                g.player(q).perms.iter().copied().filter(|&x| g.is_creature(x) && !g.perm(x).phased && Some(x) != k2),
+                g.creature_field(q).copied().filter(|&x| g.is_creature(x) && !g.perm(x).phased && Some(x) != k2),
             );
         }
         crate::impls::zur::sacrifice_together(g, &doomed)
@@ -2809,7 +2781,7 @@ fn elspeth_plus(_g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
 fn elspeth_minus3(_g: &mut Game, _p: PlayerId, _m: PermId) -> Res<Ready> {
     go(|g| {
         for q in g.players.iter().map(|q| q.id).collect::<Vec<_>>() {
-            for x in g.player(q).perms.clone() {
+            for x in g.creature_field(q).copied().collect::<Vec<_>>() {
                 if g.is_creature(x) && !g.perm(x).phased && crate::engine::values::epow(g, x) >= 4 {
                     crate::engine::zones::die(g, x, "destroy")?;
                 }

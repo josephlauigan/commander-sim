@@ -417,7 +417,7 @@ fn chip_lands(g: &Game, src: Src, p: PlayerId) -> i32 {
 /// the creature the Chip attaches to: the toughest other creature (it stays longest)
 fn chip_host(g: &Game, p: PlayerId, chip: PermId) -> Option<PermId> {
     let cs: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| m != chip && live(g, m) && g.is_creature(m)).collect();
+        g.creature_field(p).copied().filter(|&m| m != chip && live(g, m) && g.is_creature(m)).collect();
     max_by(&cs, |m| etgh(g, m) as f64 + 0.1 * pval(g, m) + if g.perm(m).token { 0.0 } else { 1.0 })
 }
 
@@ -793,7 +793,7 @@ fn meathook_x(g: &Game, p: PlayerId, mana: u32) -> (i32, f64) {
         .players
         .iter()
         .filter(|q| q.alive)
-        .flat_map(|q| q.perms.iter().copied())
+        .flat_map(|q| g.creature_field(q.id).copied())
         .filter(|&m| live(g, m) && g.is_creature(m))
         .collect();
     let mut best = (0, 0.0);
@@ -856,7 +856,7 @@ fn meathook_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         .players
         .iter()
         .filter(|q| q.alive)
-        .flat_map(|q| q.perms.iter().copied())
+        .flat_map(|q| g.creature_field(q.id).copied())
         .filter(|&v| live(g, v) && g.is_creature(v))
         .collect();
     let mut r = Ok(());

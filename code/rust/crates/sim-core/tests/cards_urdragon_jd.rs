@@ -339,11 +339,13 @@ fn silumgar_links_drop_when_the_victim_leaves_changes_hands_or_its_owner_leaves(
                 life::eliminate(&mut g, P1);
             }
         }
-        assert!(g.control_links.is_empty());
+        // (613.7: in mode 1 Silumgar's effect goes on beneath the later one until Silumgar leaves)
+        assert_eq!(g.control_links.len(), if mode == 1 { 2 } else { 0 });
         zones::leave(&mut g, src).unwrap();
         assert_eq!(g.perm(victim).on_bf, mode == 1);
         if mode == 1 {
             assert_eq!(g.perm(victim).owner, PlayerId(2));
+            assert_eq!(g.control_links.len(), 1, "only the permanent effect is left");
         }
     }
 }
@@ -464,7 +466,7 @@ fn note_phase_holder_records_only_the_first_controller_of_a_phased_out_permanent
     assert!(g.perm(plain).data.get(DataKey::PhaseInWith).is_none(), "a phased-in permanent gets no record");
 }
 
-/// P2 takes the creature from P0's effect (which ends for good), it phases out under P2, and P2's effect ends: it goes
+/// P2 takes the creature while P0's effect still applies (613.7), it phases out under P2, and P2's effect ends: it goes
 /// to P0 and still phases in at P2's untap step, the player it phased out under.
 #[test]
 fn a_creature_taken_from_a_control_effect_phases_in_for_the_player_it_phased_out_under() {
@@ -479,13 +481,14 @@ fn a_creature_taken_from_a_control_effect_phases_in_for_the_player_it_phased_out
     zones::leave(&mut g, b).unwrap();
     assert_eq!(g.perm(victim).owner, P0, "it goes back to the player it was taken from");
     assert_eq!(g.perm(victim).data.get(DataKey::PhaseInWith), Some(&Val::Player(PlayerId(2))));
-    zones::leave(&mut g, a).unwrap(); // P0's own effect was dropped when P2 took the creature: nothing changes
+    zones::leave(&mut g, a).unwrap(); // P0's effect lasted beneath P2's; it ends now: the creature goes to its owner
+    assert_eq!(g.perm(victim).owner, P1);
     assert_eq!(g.perm(victim).data.get(DataKey::PhaseInWith), Some(&Val::Player(PlayerId(2))));
     turn::step_start(&mut g, P0).unwrap();
     assert!(g.perm(victim).phased);
     turn::step_start(&mut g, PlayerId(2)).unwrap();
     assert!(!g.perm(victim).phased);
-    assert_eq!(g.perm(victim).owner, P0);
+    assert_eq!(g.perm(victim).owner, P1);
 }
 
 /// phasing in does not interrupt control: a creature returned while phased out is not summoning sick at the untap

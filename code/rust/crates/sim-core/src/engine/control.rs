@@ -17,6 +17,10 @@ pub enum Duration {
     Permanent,
     /// for as long as the gaining player controls this permanent
     WhileControls(PermId),
+    /// for as long as this Aura is attached to it
+    Attached(PermId),
+    /// for as long as this player is the monarch
+    Monarch(PlayerId),
 }
 
 /// how long a goad lasts
@@ -55,6 +59,7 @@ pub fn relist(g: &mut Game, m: PermId) {
     if perms && !g.player(o).perms.contains(&m) {
         g.player_mut(o).perms.push(m);
     }
+    g.land_creatures |= lands && g.perm(m).cd.is_some_and(|c| g.db.get(c).creature);
     if lands && !g.player(o).lands.contains(&m) {
         g.player_mut(o).lands.push(m);
     }
@@ -71,127 +76,183 @@ pub fn note_phase_holder(g: &mut Game, m: PermId, old: PlayerId) {
     }
 }
 
-/// `gain_control`: `new` gains control of m. Returns false if m is not on the battlefield. Control that was borrowed
-/// until end of turn is forgotten when a permanent change follows (the later effect wins); a creature already under
-/// `new`'s control only gets the longer duration. Attachments the creature carries stay attached; an Aura or
-/// Equipment itself is unattached when it changes hands.
+/// `gain_control`: `new` gains control of m with a new effect, the latest on it (613.7). Returns false if m is not on
+/// the battlefield. A creature borrowed until end of turn is untapped and may attack. Attachments it carries stay; an
+/// Aura or Equipment that itself changes hands is unattached.
 pub fn gain_control(g: &mut Game, new: PlayerId, m: PermId, dur: Duration) -> bool {
     if !g.perm(m).on_bf {
         return false;
     }
     let old = g.perm(m).owner;
-    if old != new {
-        note_phase_holder(g, m, old);
-        g.player_mut(old).borrowed.retain(|&x| x != m);
-        // (an Aura that makes its host a land stays on it when it changes hands)
-        let stays = g.land_auras.iter().any(|e| e.0 == m);
+    let prev = g.control_links.iter().find(|l| l.stolen == m).map_or(old, |l| l.prev);
+    let (anchor, until) = match dur {
+        Duration::EndOfTurn => (m, Until::EndOfTurn),
+        Duration::Permanent => (m, Until::Forever),
+        Duration::WhileControls(a) => (a, Until::WhileControls),
+        Duration::Attached(a) => (a, Until::Attached),
+        Duration::Monarch(q) => (m, Until::Monarch(q)),
+    };
+    g.control_links.push(ControlLink { stolen: m, anchor, holder: new, prev, until });
+    // (an Aura that makes its host a land stays on it when it changes hands)
+    let stays = g.land_auras.iter().any(|e| e.0 == m);
+    end_links(g);
+    if dur == Duration::EndOfTurn && g.perm(m).on_bf {
         let x = g.perm_mut(m);
-        x.owner = new;
+        x.tapped = false;
+        x.sick = false;
+    }
+    if g.perm(m).owner != old {
         if !stays {
-            x.attached = None;
+            g.perm_mut(m).attached = None;
         }
-        g.unmark(m, DataKey::Kyodai); // Kyodai's "for as long as you control" grants end when he changes hands
-        relist(g, m);
-    }
-    match dur {
-        Duration::EndOfTurn => {
-            let x = g.perm_mut(m);
-            x.tapped = false;
-            x.sick = false;
-            if !g.player(new).borrowed.contains(&m) && g.perm(m).orig != new {
-                g.player_mut(new).borrowed.push(m);
-            }
-        }
-        Duration::Permanent | Duration::WhileControls(_) => {
-            g.player_mut(new).borrowed.retain(|&x| x != m);
-            if old != new {
-                g.perm_mut(m).sick = true;
-            }
-        }
-    }
-    if let Duration::WhileControls(anchor) = dur {
-        g.control_links.push(ControlLink { stolen: m, anchor, holder: new, prev: old });
-    }
-    if old != new {
         crate::glog!(
             g,
             "    {} gains control of {} ({}){}",
-            g.player(new).name,
+            g.player(g.perm(m).owner).name,
             g.perm(m).name,
             g.player(old).name,
             if dur == Duration::EndOfTurn { " until end of turn" } else { "" }
         );
     }
-    if !g.control_links.is_empty() {
-        end_links(g);
-    }
     true
 }
 
-/// End linked control effects immediately when the anchor leaves, phases out, or changes controller.
-pub fn end_links(g: &mut Game) {
-    let mut ended = vec![];
-    for link in std::mem::take(&mut g.control_links) {
-        let x = g.perm(link.stolen);
-        if !x.on_bf || x.owner != link.holder {
-            continue;
+/// is this effect still in force? (An Aura's holder follows the Aura's controller.)
+fn in_force(g: &Game, l: &mut ControlLink) -> bool {
+    let a = g.perm(l.anchor);
+    let lasts = match l.until {
+        Until::EndOfTurn | Until::Forever => true,
+        Until::WhileControls => {
+            a.on_bf
+                && !a.phased
+                // (an Aura made a land is an Aura no longer: what it did ends)
+                && !a.land_was.as_ref().is_some_and(|w| w.perm.cd.is_some_and(|c| g.db.get(c).has_subtype("aura")))
+                && a.owner == l.holder
         }
-        if !g.player(x.orig).alive {
-            let q = x.owner;
-            g.player_mut(q).perms.retain(|&m| m != link.stolen);
-            g.player_mut(q).lands.retain(|&m| m != link.stolen);
-            g.perm_mut(link.stolen).on_bf = false;
-            g.perm_mut(link.stolen).data.remove(DataKey::PhaseInWith);
-            g.bf_ver += 1;
-        } else if !g.perm(link.anchor).on_bf
-            || g.perm(link.anchor).phased
-            || g.perm(link.anchor)
-                .land_was
-                .as_ref()
-                .is_some_and(|w| w.perm.cd.is_some_and(|c| g.db.get(c).has_subtype("aura")))
-            || g.perm(link.anchor).owner != link.holder
-            || !g.player(link.holder).alive
-        {
-            ended.push(link);
+        Until::Attached => {
+            let on = a.on_bf && a.land_was.is_none() && a.attached == Some(l.stolen);
+            if on {
+                l.holder = a.owner;
+            }
+            on
+        }
+        Until::Monarch(q) => g.monarch == Some(q) && g.player(q).alive,
+    };
+    lasts && g.player(l.holder).alive // (800.4a: what gave a player who left control of something ends)
+}
+
+/// Give permanent m to the holder of its last effect in force, or back to `prev` (its owner if that player has left).
+/// True if it changed hands. A permanent whose owner has left the game leaves with them.
+fn settle(g: &mut Game, m: PermId, prev: PlayerId) -> bool {
+    if !g.perm(m).on_bf {
+        return false;
+    }
+    let (owner, orig) = (g.perm(m).owner, g.perm(m).orig);
+    if !g.player(orig).alive {
+        let q = owner;
+        g.player_mut(q).perms.retain(|&x| x != m);
+        g.player_mut(q).lands.retain(|&x| x != m);
+        g.player_mut(q).borrowed.retain(|&x| x != m);
+        g.control_links.retain(|l| l.stolen != m);
+        g.perm_mut(m).on_bf = false;
+        g.perm_mut(m).data.remove(DataKey::PhaseInWith);
+        g.bf_ver += 1;
+        return false;
+    }
+    let back = if g.player(prev).alive { prev } else { orig };
+    let (mut to, mut lasting, mut eot) = (back, back, false);
+    for l in g.control_links.iter().filter(|l| l.stolen == m) {
+        to = l.holder;
+        if l.until == Until::EndOfTurn {
+            eot = true;
         } else {
-            g.control_links.push(link);
+            lasting = l.holder;
         }
     }
-    for link in ended {
-        if g.perm(link.stolen).owner != link.holder {
-            continue;
+    let changed = to != owner;
+    if changed {
+        note_phase_holder(g, m, owner);
+        let x = g.perm_mut(m);
+        x.owner = to;
+        x.sick = true; // it has not been under its new controller's control since that player's turn began
+        g.unmark(m, DataKey::Kyodai); // Kyodai's "for as long as you control" grants end when he changes hands
+        relist(g, m);
+    }
+    // `borrowed`: what its controller has only until the end of the turn
+    let borrowed = eot && to != lasting && to != orig;
+    for q in &mut g.players {
+        if !borrowed || q.id != to {
+            q.borrowed.retain(|&x| x != m);
         }
-        if let Some(live) = g.control_links.iter_mut().find(|x| x.stolen == link.stolen && x.holder == link.holder) {
-            // The later effect still holds it. Remember where to return it when that effect ends too.
-            if live.prev == link.holder {
-                live.prev = link.prev;
+    }
+    if borrowed && !g.player(to).borrowed.contains(&m) {
+        g.player_mut(to).borrowed.push(m);
+    }
+    changed
+}
+
+/// Drop the effects `ends` names and those no longer in force, and settle every permanent that had one. Again while a
+/// change of hands ends another effect ("for as long as you control" its source). Returns what changed hands.
+fn update_control(g: &mut Game, ends: impl Fn(&ControlLink) -> bool) -> Vec<PermId> {
+    let mut moved = vec![];
+    for _ in 0..16 {
+        let mut touched: Vec<(PermId, PlayerId)> = vec![];
+        let mut keep = Vec::with_capacity(g.control_links.len());
+        for mut l in std::mem::take(&mut g.control_links) {
+            if !touched.iter().any(|t| t.0 == l.stolen) {
+                touched.push((l.stolen, l.prev));
             }
-            continue;
+            if g.perm(l.stolen).on_bf && !ends(&l) && in_force(g, &mut l) {
+                keep.push(l);
+            }
         }
-        let orig = g.perm(link.stolen).orig;
-        let to = if g.player(link.prev).alive { link.prev } else { orig };
-        note_phase_holder(g, link.stolen, link.holder);
-        gain_control(g, to, link.stolen, Duration::Permanent);
+        g.control_links = keep;
+        let mut changed = false;
+        for (m, prev) in touched {
+            if settle(g, m, prev) {
+                changed = true;
+                moved.push(m);
+            }
+        }
+        if !changed {
+            break;
+        }
+    }
+    moved
+}
+
+/// End the control effects whose duration is over, at once (the source left, phased out or changed hands, the Aura
+/// came off, the crown moved, a player left).
+pub fn end_links(g: &mut Game) {
+    update_control(g, |_| false);
+}
+
+/// The effects of Aura `a` end: it is an Aura no longer (made a land), or is leaving.
+pub fn end_aura_effects(g: &mut Game, a: PermId) {
+    if !g.control_links.is_empty() {
+        update_control(g, |l| l.anchor == a && l.until == Until::Attached);
     }
 }
 
-/// the end-step return of creatures borrowed until end of turn by p (control goes back to the owner)
-pub fn return_borrowed(g: &mut Game, p: PlayerId) {
-    for m in std::mem::take(&mut g.player_mut(p).borrowed) {
-        let orig = g.perm(m).orig;
-        if g.perm(m).on_bf && g.perm(m).owner == p && g.player(orig).alive {
-            note_phase_holder(g, m, p);
-            g.perm_mut(m).owner = orig;
-            g.unmark(m, DataKey::Kyodai); // Kyodai's grants end when he changes hands
-            relist(g, m);
-            if g.unmark(m, DataKey::TapOnReturn).is_some_and(|v| v.truthy()) {
-                g.perm_mut(m).tapped = true; // Ray of Command
-            }
+fn end_turn_effects(g: &mut Game, by: Option<PlayerId>) {
+    if g.control_links.is_empty() {
+        return;
+    }
+    for m in update_control(g, |l| l.until == Until::EndOfTurn && by.is_none_or(|p| l.holder == p)) {
+        if g.unmark(m, DataKey::TapOnReturn).is_some_and(|v| v.truthy()) {
+            g.perm_mut(m).tapped = true; // Ray of Command
         }
     }
-    if !g.control_links.is_empty() {
-        end_links(g);
-    }
+}
+
+/// the end step: every "until end of turn" control effect ends, whoever's it is
+pub fn end_turn_control(g: &mut Game) {
+    end_turn_effects(g, None);
+}
+
+/// the "until end of turn" control effects of p's end
+pub fn return_borrowed(g: &mut Game, p: PlayerId) {
+    end_turn_effects(g, Some(p));
 }
 
 /// `goad`: goader goads m. `GoadFor::NextTurn` lapses when the goader's turn count moves on; `Forever` never does

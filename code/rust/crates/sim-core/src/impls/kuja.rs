@@ -33,7 +33,7 @@ pub fn trance(g: &Game, m: PermId) -> bool {
 }
 
 fn wizards(g: &Game, p: PlayerId) -> usize {
-    g.player(p).perms.iter().filter(|&&m| live(g, m) && g.is_creature(m) && has_type(g, m, "wizard")).count()
+    g.creature_field(p).filter(|&&m| live(g, m) && g.is_creature(m) && has_type(g, m, "wizard")).count()
 }
 
 /// p controls a Trance Kuja

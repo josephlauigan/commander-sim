@@ -493,9 +493,7 @@ pub(crate) fn kiki(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> R
         return Ok(vec![]);
     }
     let cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| g.is_creature(m) && g.perm(m).cd.is_some_and(|c| !g.db.get(c).tag(Tag::Leg)) && m != src)
         .collect();
@@ -703,7 +701,7 @@ fn zur_host(g: &Game, p: PlayerId, src: PermId, c: CardId) -> Option<Option<Perm
         "opp" => {
             let theirs: Vec<PermId> = g
                 .opps(p)
-                .flat_map(|q| g.player(q).perms.iter().copied())
+                .flat_map(|q| g.creature_field(q).copied())
                 .filter(|&m| g.is_creature(m) && !g.perm(m).phased && !untargetable(g, m))
                 .collect();
             first_max(&theirs, |m| pval(g, m)).map(Some)
@@ -748,9 +746,7 @@ fn zur(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> Res
         g.attach_to = if own_aura { Some(src) } else { None };
         if own_aura {
             let mine: Vec<PermId> = g
-                .player(p)
-                .perms
-                .iter()
+                .creature_field(p)
                 .copied()
                 .filter(|&m| g.perm(m).on_bf && !g.perm(m).phased && g.is_creature(m))
                 .collect();
@@ -854,7 +850,7 @@ fn yawg_fodder(g: &Game, src: PermId, m: PermId) -> bool {
 }
 
 fn opp_creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.opps(p).flat_map(|q| g.player(q).perms.iter().copied()).filter(|&m| g.is_creature(m)).collect()
+    g.opps(p).flat_map(|q| g.creature_field(q).copied()).filter(|&m| g.is_creature(m)).collect()
 }
 
 /// pay 1 life, sacrifice: -1/-1 counter on an X/1 (tokens included) and draw, in your main phase; BB discard:
@@ -1023,9 +1019,8 @@ fn wishclaw_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     tutor(g, p, "any", "Wishclaw Talisman")?;
     let opps: Vec<PlayerId> = g.opps(p).collect();
     let opp = max_by(&opps, |q| threat(g, p, q)).unwrap();
-    crate::impls::kr_weaponry::control_changed(g, src);
-    g.perm_mut(src).owner = opp;
-    crate::engine::control::relist(g, src);
+    use crate::engine::control::{Duration, gain_control};
+    gain_control(g, opp, src, Duration::Permanent);
     Ok(true)
 }
 

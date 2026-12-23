@@ -166,7 +166,7 @@ fn kaito_pt(g: &Game, m: PermId) -> (i32, i32) {
 }
 
 fn ninjas_of(g: &Game, p: PlayerId) -> usize {
-    g.player(p).perms.iter().filter(|&&m| live(g, m) && g.is_creature(m) && has_type(g, m, "ninja")).count()
+    g.creature_field(p).filter(|&&m| live(g, m) && g.is_creature(m) && has_type(g, m, "ninja")).count()
 }
 
 fn kaito_plus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
@@ -204,7 +204,7 @@ fn kaito_zero(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
 fn stun_target(g: &Game, p: PlayerId) -> Option<PermId> {
     let cs: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| live(g, m) && g.is_creature(m) && !untargetable(g, m))
         .collect();
     max_by(&cs, |m| pval(g, m) + if g.perm(m).tapped { -1.0 } else { 0.0 })
@@ -343,7 +343,7 @@ fn land_ready(g: &Game, l: PermId, p: PlayerId) -> bool {
 /// an opponent has an untapped creature that could block m now and that fear would stop
 fn fear_helps(g: &Game, p: PlayerId, m: PermId) -> bool {
     g.opps(p).any(|q| {
-        g.player(q).perms.iter().any(|&b| {
+        g.creature_field(q).any(|&b| {
             live(g, b)
                 && g.is_creature(b)
                 && !g.perm(b).tapped
@@ -413,9 +413,7 @@ fn flies(g: &Game, m: PermId) -> bool {
 fn moth_fodder(g: &Game, src: PermId) -> Option<PermId> {
     let p = owner(g, src);
     let cs: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| {
             m != src
@@ -468,9 +466,7 @@ fn wing_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     }
     let pick = if m == src {
         let cs: Vec<PermId> = g
-            .player(o)
-            .perms
-            .iter()
+            .creature_field(o)
             .copied()
             .filter(|&x| x != src && live(g, x) && g.is_creature(x) && soulbond_partner(g, x).is_none())
             .collect();

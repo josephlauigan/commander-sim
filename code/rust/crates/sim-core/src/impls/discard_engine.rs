@@ -86,7 +86,7 @@ fn has_live(g: &Game, p: PlayerId, name: &str) -> bool {
 /// the opposing creatures of p on the battlefield
 fn opp_creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
     g.opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| g.perm(m).on_bf && !g.perm(m).phased && g.is_creature(m))
         .collect()
 }
@@ -346,9 +346,7 @@ pub fn crew_vehicle(g: &mut Game, src: PermId, p: PlayerId, need: i32, pt: (i32,
     }
     let name = x.name;
     let cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| m != src && g.is_creature(m) && !g.perm(m).tapped && !g.perm(m).phased && g.perm(m).on_bf)
         .collect();

@@ -195,7 +195,7 @@ fn gy_cands(g: &Game, p: PlayerId, max_cmc: Option<u32>, pw: bool) -> Vec<CardId
 }
 
 fn my_creatures(g: &Game, p: PlayerId, not: Option<PermId>) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased && Some(m) != not).collect()
+    g.creature_field(p).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased && Some(m) != not).collect()
 }
 
 fn players(g: &Game) -> Vec<PlayerId> {

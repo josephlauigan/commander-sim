@@ -181,9 +181,7 @@ fn patriarch(g: &mut Game, p: PlayerId, m: PermId, sac: bool) -> Res<Why> {
         return Ok(Some(why));
     }
     let bodies: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&x| g.is_creature(x) && !g.perm(x).phased && !values::no_sac(g, x))
         .collect();
@@ -530,7 +528,7 @@ fn wispdrinker(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     crate::glog!(g, "  {} activates Wispdrinker Vampire", pname(g, p));
     stack::ability_run(g, p, Some(m), None, "small creatures gain deathtouch and lifelink", None, None, |g| {
         let mut n = 0;
-        for x in g.player(p).perms.clone() {
+        for x in g.creature_field(p).copied().collect::<Vec<_>>() {
             if g.is_creature(x) && !g.perm(x).phased && values::epow(g, x) <= 2 {
                 crate::impls::partials::eot_kw(g, x, "deathtouch");
                 crate::impls::partials::eot_kw(g, x, "lifelink");

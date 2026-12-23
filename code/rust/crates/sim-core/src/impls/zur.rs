@@ -381,8 +381,7 @@ pub fn wanderer_exile(g: &mut Game, p: PlayerId, m: PermId) -> Res {
 
 /// zur.keep_one: the creature q keeps from the -4 (me: my commander first)
 pub fn keep_one(g: &Game, q: PlayerId, me: PlayerId) -> Option<PermId> {
-    let cr: Vec<PermId> =
-        g.player(q).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
+    let cr: Vec<PermId> = g.creature_field(q).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
     if q == me {
         max_by(&cr, |m| g.perm(m).is_cmd as i32 as f64 * 5.0 + pval(g, m))
     } else {
@@ -396,9 +395,7 @@ fn ult_value(g: &Game, p: PlayerId) -> f64 {
     for q in g.players.iter().filter(|q| q.alive).map(|q| q.id) {
         let k = keep_one(g, q, p);
         let lost = g
-            .player(q)
-            .perms
-            .iter()
+            .creature_field(q)
             .filter(|&&m| g.is_creature(m) && !g.perm(m).phased && Some(m) != k)
             .map(|&m| pval(g, m))
             .psum();
@@ -415,9 +412,7 @@ pub fn wanderer_ult(g: &mut Game, p: PlayerId) -> Res {
             continue;
         }
         let k = keep_one(g, q, p);
-        doomed.extend(
-            g.player(q).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased && Some(m) != k),
-        );
+        doomed.extend(g.creature_field(q).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased && Some(m) != k));
     }
     sacrifice_together(g, &doomed)
 }
@@ -537,7 +532,7 @@ fn copy_value(g: &Game, m: PermId, life_payoff: bool) -> f64 {
 
 /// the creature tokens p could copy with populate
 fn populate_tokens(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| g.perm(m).token && g.is_creature(m) && !g.perm(m).phased).collect()
+    g.creature_field(p).copied().filter(|&m| g.perm(m).token && g.is_creature(m) && !g.perm(m).phased).collect()
 }
 
 /// the creature token p's populate copies: the one whose copy is worth the most (never by its current size); None with no
@@ -586,7 +581,7 @@ pub fn populate_of(g: &mut Game, p: PlayerId, t: PermId) -> Res {
 /// zur.rootborn: Rootborn Defenses resolves: populate, then indestructible until end of turn
 pub fn rootborn(g: &mut Game, p: PlayerId) -> Res {
     populate(g, p)?;
-    for m in g.player(p).perms.clone() {
+    for m in g.creature_field(p).copied().collect::<Vec<_>>() {
         if g.is_creature(m) {
             add_kw(g, m, "indestructible");
         }

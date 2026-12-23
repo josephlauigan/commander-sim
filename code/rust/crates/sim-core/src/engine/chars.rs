@@ -355,7 +355,7 @@ pub fn power(g: &Game, m: PermId) -> i32 {
     let mut v = x.pow + x.plus + static_bonus(g, m);
     if card_tag(g, m, Tag::Adeline) && equipped_base(g, m).is_none() {
         // 7a (Adeline's power) is overridden by a 7b base from an Equipment (Wrecking Ball Arm)
-        let n = g.player(p).perms.iter().filter(|&&o| is_creature(g, o) && !g.perm(o).phased).count() as i32;
+        let n = g.creature_field(p).filter(|&&o| is_creature(g, o) && !g.perm(o).phased).count() as i32;
         v = n + x.plus + static_bonus(g, m);
     }
     if equipped(g, m, Tag::Sword) {

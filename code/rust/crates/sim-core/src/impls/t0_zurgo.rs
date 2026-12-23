@@ -47,7 +47,7 @@ fn named(g: &Game, p: PlayerId, name: &str) -> Vec<PermId> {
 }
 
 fn creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect()
+    g.creature_field(p).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect()
 }
 
 fn legendary(g: &Game, m: PermId) -> bool {

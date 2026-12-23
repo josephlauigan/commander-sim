@@ -88,9 +88,7 @@ fn jace_minus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
     let big: i32 = g
         .opps(p)
         .map(|q| {
-            g.player(q)
-                .perms
-                .iter()
+            g.creature_field(q)
                 .filter(|&&m| g.is_creature(m) && !g.perm(m).phased)
                 .map(|&m| crate::engine::values::epow(g, m).min(5))
                 .ssum()
@@ -277,7 +275,7 @@ pub fn acrobatics_tap(g: &mut Game, q: PlayerId) -> Res {
 fn tap_best(g: &mut Game, q: PlayerId, n: usize) -> Res<usize> {
     let mut cs: Vec<PermId> = g
         .opps(q)
-        .flat_map(|o| g.player(o).perms.iter().copied().collect::<Vec<_>>())
+        .flat_map(|o| g.creature_field(o).copied().collect::<Vec<_>>())
         .filter(|&m| g.is_creature(m) && on_bf(g, m) && !g.perm(m).tapped && !untargetable(g, m))
         .collect();
     cs.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
@@ -356,7 +354,7 @@ fn best_copy(g: &Game, p: PlayerId, own_creatures: bool) -> Option<(PermId, f64)
         if own_creatures && q != p {
             continue;
         }
-        for &m in &g.player(q).perms {
+        for &m in g.creature_field(q) {
             if own_creatures && !g.is_creature(m) {
                 continue;
             }
@@ -489,13 +487,8 @@ fn whoosh_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
     let mut out = vec![];
     let kick_ok = can_pay_spell(g, p, c, gn + 1, &format!("{pips}U"), false);
     if post.is_none() && g.active != Some(p) && can_pay_spell(g, p, c, gn, &pips, false) {
-        let mine: Vec<PermId> = g
-            .player(p)
-            .perms
-            .iter()
-            .copied()
-            .filter(|&m| g.is_creature(m) && on_bf(g, m) && !g.perm(m).token)
-            .collect();
+        let mine: Vec<PermId> =
+            g.creature_field(p).copied().filter(|&m| g.is_creature(m) && on_bf(g, m) && !g.perm(m).token).collect();
         if let Some(t) = max_by(&mine, |m| blink_value(g, p, m))
             && blink_value(g, p, t) >= 3.0
         {
@@ -560,9 +553,7 @@ fn acrobatics_attack(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], d: Pl
     }
     let power: i32 = atk.iter().filter(|&&a| on_bf(g, a)).map(|&a| epow(g, a)).ssum();
     let blockers: Vec<PermId> = g
-        .player(d)
-        .perms
-        .iter()
+        .creature_field(d)
         .copied()
         .filter(|&m| g.is_creature(m) && on_bf(g, m) && !g.perm(m).tapped && !untargetable(g, m))
         .collect();

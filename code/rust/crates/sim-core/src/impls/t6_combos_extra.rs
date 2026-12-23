@@ -222,7 +222,7 @@ fn finale_combat(g: &Game, p: PlayerId) -> bool {
         })
         && !opponents
             .iter()
-            .any(|&q| g.player(q).perms.iter().copied().any(|m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped))
+            .any(|&q| g.creature_field(q).copied().any(|m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped))
 }
 
 fn outlet_ready(g: &Game, p: PlayerId, outlet: &str) -> Ready {

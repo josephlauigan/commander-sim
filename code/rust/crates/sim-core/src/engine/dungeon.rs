@@ -171,9 +171,7 @@ fn run_fx(g: &mut Game, p: PlayerId, fx: Fx) -> Res {
         Fx::Treasure => add_treasure(g, p, 1)?,
         Fx::Counter => {
             let best = g
-                .player(p)
-                .perms
-                .iter()
+                .creature_field(p)
                 .copied()
                 .filter(|&m| g.perm(m).on_bf && g.is_creature(m))
                 .max_by_key(|&m| epow(g, m));

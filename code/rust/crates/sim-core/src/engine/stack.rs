@@ -1977,11 +1977,7 @@ pub fn equip_ability(g: &mut Game, p: PlayerId, e: PermId, m: PermId) -> Res<boo
     ability_run_w(g, p, Some(e), None, &name, None, Some(m), 0.0, |g, is_copy| {
         let mut t = m;
         if is_copy && crate::human::is_human(g, p) {
-            let cre: Vec<PermId> = g
-                .player(p)
-                .perms
-                .iter()
-                .copied()
+            let cre: Vec<PermId> = g.creature_field(p).copied()
                 .filter(|&x| x != e && g.perm(x).on_bf && !g.perm(x).phased && g.is_creature(x))
                 .collect();
             let labels: Vec<String> = cre.iter().map(|&x| g.perm(x).name.to_string()).collect();
@@ -2504,7 +2500,7 @@ fn counter_cost_base(g: &Game, ctr: CardId, spell: Option<CardId>, q: Option<Pla
     }
     if &*d.name == "Wizard's Retort"
         && let Some(q) = q
-        && g.player(q).perms.iter().any(|&m| g.is_creature(m) && !g.perm(m).phased && has_type(g, m, "wizard"))
+        && g.creature_field(q).any(|&m| g.is_creature(m) && !g.perm(m).phased && has_type(g, m, "wizard"))
     {
         return (d.generic.saturating_sub(1), d.pips.to_string());
     }
@@ -3201,7 +3197,7 @@ pub fn counter_side_effects(g: &mut Game, q: PlayerId, p: PlayerId, ctr: CardId)
         draw(g, q, 1, false)?; // Dismiss: counter target spell. Draw a card.
     }
     if name == "Statute of Denial"
-        && g.player(q).perms.iter().any(|&m| g.is_creature(m) && !g.perm(m).phased && colors_of(g, m).has('U'))
+        && g.creature_field(q).any(|&m| g.is_creature(m) && !g.perm(m).phased && colors_of(g, m).has('U'))
     {
         draw(g, q, 1, false)?; // a blue creature: draw a card, then discard a card
         if crate::human::is_human(g, q) {

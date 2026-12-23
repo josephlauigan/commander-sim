@@ -799,7 +799,7 @@ fn splatter_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     }
     let (mut ol, mut ml) = (0.0, 0.0);
     for q in g.players.iter().filter(|q| q.alive).map(|q| q.id).collect::<Vec<_>>() {
-        for &m in &g.player(q).perms {
+        for &m in g.creature_field(q) {
             if g.perm(m).phased || !g.is_creature(m) || etgh(g, m) > 4 {
                 continue;
             }
@@ -850,7 +850,7 @@ fn embrace_gy(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<V
     if g.player(p).life <= 8 || g.player(p).hand.is_empty() || !can_pay_spell(g, p, c, 1, "BB", false) {
         return Ok(vec![]);
     }
-    if !g.player(p).perms.iter().any(|&m| g.is_creature(m) && !g.perm(m).phased) {
+    if !g.creature_field(p).any(|&m| g.is_creature(m) && !g.perm(m).phased) {
         return Ok(vec![]);
     }
     let hand = g.player(p).hand.clone();

@@ -231,7 +231,7 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
     if !cast::castable(g, p, c, zone) {
         return Some(format!("Something on the battlefield stops you casting {name} right now."));
     }
-    if d.tag(Tag::Needsac) && !g.player(p).perms.iter().any(|&m| g.is_creature(m) && !g.perm(m).phased) {
+    if d.tag(Tag::Needsac) && !g.creature_field(p).any(|&m| g.is_creature(m) && !g.perm(m).phased) {
         return Some(format!("{name} needs a creature to sacrifice as you cast it, and you control none."));
     }
     if d.has_dsl() && !cast::additional_cost(g, p, c, true).unwrap_or(false) {
@@ -441,7 +441,7 @@ pub fn check_equip(g: &Game, p: PlayerId, e: PermId, target: PermId) -> Option<S
     {
         return Some(why.replace("do that", "equip")); // (Forge Anew: equip at instant speed on your turn)
     }
-    if !g.player(p).perms.contains(&target) || !g.is_creature(target) || g.perm(target).phased {
+    if !g.creature_field(p).any(|&y| y == target) || !g.is_creature(target) || g.perm(target).phased {
         return Some("Equip only onto a creature you control.".into());
     }
     if g.perm(e).attached == Some(target) {
@@ -698,7 +698,7 @@ fn check_cast_gy_by(g: &Game, p: PlayerId, c: CardId, tapping: bool) -> Option<S
         return Some(format!("Something on the battlefield stops you casting {name} right now."));
     }
     let d = g.db.get(c);
-    if kind == GyKind::Sac3 && g.player(p).perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count() < 3
+    if kind == GyKind::Sac3 && g.creature_field(p).filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count() < 3
     {
         return Some(format!("{name}'s flashback needs three creatures to sacrifice."));
     }

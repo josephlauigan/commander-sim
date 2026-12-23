@@ -472,7 +472,7 @@ pub fn shuffles_back(g: &Game, cd: CardId) -> bool {
 
 // ================================================================== Steel Overseer
 fn art_creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m) && is_art(g, m)).collect()
+    g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m) && is_art(g, m)).collect()
 }
 
 fn overseer_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
@@ -706,8 +706,7 @@ fn portal_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     for q in g.opps(p).collect::<Vec<_>>() {
-        let mut cs: Vec<PermId> =
-            g.player(q).perms.iter().copied().filter(|&x| live(g, x) && g.is_creature(x)).collect();
+        let mut cs: Vec<PermId> = g.creature_field(q).copied().filter(|&x| live(g, x) && g.is_creature(x)).collect();
         cs.sort_by(|&a, &b| pval(g, a).total_cmp(&pval(g, b)));
         for x in cs.into_iter().take(3) {
             crate::glog!(g, "    {} sacrifices {} (Portal to Phyrexia)", g.player(q).name, name_of(g, x));

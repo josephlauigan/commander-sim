@@ -201,7 +201,7 @@ fn bonny_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 /// shuffle; three instead if you control a creature with power 4 or greater (checked as it resolves).
 fn entish_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     crate::impls::t3_korvold::sac_worst_land(g, p)?;
-    let big = g.player(p).perms.iter().any(|&m| live(g, m) && g.is_creature(m) && epow(g, m) >= 4);
+    let big = g.creature_field(p).any(|&m| live(g, m) && g.is_creature(m) && epow(g, m) >= 4);
     land_ramp(g, p, if big { 3 } else { 2 }, true)?;
     shuffle_library(g, p);
     Ok("gy")
@@ -576,9 +576,7 @@ fn scion_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
 /// the three white creatures Teysa would sacrifice: the least valuable (not Teysa herself)
 fn scion_fodder(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
     let mut w: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| m != src && live(g, m) && g.is_creature(m) && colors_of(g, m).has('W') && !g.perm(m).is_cmd)
         .collect();
@@ -590,7 +588,7 @@ fn scion_fodder(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
 fn scion_target(g: &Game, p: PlayerId) -> Option<PermId> {
     let ts: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| live(g, m) && g.is_creature(m) && !untargetable(g, m))
         .collect();
     max_by(&ts, |m| pval(g, m))

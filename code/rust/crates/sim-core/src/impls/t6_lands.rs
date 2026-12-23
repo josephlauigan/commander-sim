@@ -187,9 +187,7 @@ fn shot_target(g: &Game, who: PlayerId, targets: &[PermId], dmg: i32) -> Option<
 /// (after blocks) or at a blocker of its own attack, when 4 damage kills a creature worth at least 4
 pub fn eiganjo_cost(g: &Game, p: PlayerId) -> u32 {
     let leg = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .filter(|&&m| g.is_creature(m) && !g.perm(m).phased && g.perm(m).cd.is_some_and(|c| g.db.get(c).tag(Tag::Leg)))
         .count() as u32;
     2u32.saturating_sub(leg)
@@ -584,14 +582,13 @@ fn mount_artifact(g: &Game, p: PlayerId) -> Option<PermId> {
 
 /// (the creatures to keep, the net worth of the wipe) for p: its two best creatures stay
 fn mount_wipe_plan(g: &Game, p: PlayerId, art: PermId) -> (Vec<PermId>, f64) {
-    let mut mine: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && g.perm(m).on_bf).collect();
+    let mut mine: Vec<PermId> = g.creature_field(p).copied().filter(|&m| g.is_creature(m) && g.perm(m).on_bf).collect();
     mine.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
     let keep: Vec<PermId> = mine.iter().copied().take(2).collect();
     let lost: f64 = mine.iter().filter(|m| !keep.contains(m)).map(|&m| pval(g, m)).sum();
     let killed: f64 = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| g.is_creature(m) && g.perm(m).on_bf && !g.perm(m).phased)
         .map(|m| pval(g, m))
         .sum();
@@ -663,7 +660,7 @@ fn mount_wipe_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         let all: Vec<PermId> = g
             .players
             .iter()
-            .flat_map(|pl| pl.perms.iter().copied())
+            .flat_map(|pl| g.creature_field(pl.id).copied())
             .filter(|&m| g.is_creature(m) && g.perm(m).on_bf && !keep.contains(&m))
             .collect();
         for m in all {
@@ -917,11 +914,7 @@ fn gates_phase(g: &mut Game, p: PlayerId, l: PermId) -> Res<Option<PermId>> {
         && crate::engine::ward::pay_ward(g, p, t)?
         && g.perm(t).on_bf
     {
-        g.perm_mut(t).phased = true;
-        if !g.control_links.is_empty() {
-            crate::engine::control::end_links(g);
-        }
-        g.bf_ver += 1;
+        crate::engine::zones::phase_out(g, &[t]);
         crate::glog!(g, "    Talon Gates of Madara: {} phases out", g.perm(t).name);
         return Ok(Some(t));
     }
@@ -1007,11 +1000,7 @@ fn gates_defend(
             && crate::engine::ward::pay_ward(g, d, big)?
             && g.perm(big).on_bf
         {
-            g.perm_mut(big).phased = true;
-            if !g.control_links.is_empty() {
-                crate::engine::control::end_links(g);
-            }
-            g.bf_ver += 1;
+            crate::engine::zones::phase_out(g, &[big]);
             atk.retain(|&a| a != big);
             crate::glog!(g, "    Talon Gates of Madara: {} phases out", g.perm(big).name);
         }

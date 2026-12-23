@@ -185,7 +185,9 @@ pub fn num(g: &Game, p: PlayerId, n: Option<&Num>, ctx: &DslCtx, src: Option<Per
             .filter(|&&m| g.perm(m).on_bf && !g.perm(m).phased)
             .fold(Colors::NONE, |acc, &m| acc.union(colors_of(g, m)))
             .count() as i32,
-        "creatures_you_control" => pl.perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count() as i32,
+        "creatures_you_control" => {
+            g.creature_field(pl.id).filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count() as i32
+        }
         "cards_in_hand" => crate::engine::values::hand_count(g, p) as i32,
         "lands_you_control" => pl.lands.len() as i32, // --- Tiers 1/2 (windgrace)
         "event_player_hand" => ctx.event_player.map_or(0, |q| crate::engine::values::hand_count(g, q) as i32), // that player's hand
@@ -256,7 +258,8 @@ fn type_ok(g: &Game, m: PermId, t: &str) -> Option<bool> {
         "enchantment" => has_t(Types::ENCHANTMENT),
         "planeswalker" => has_t(Types::PLANESWALKER),
         "land" => false,
-        "nonland" | "permanent" => true,
+        "nonland" => !has_t(Types::LAND) && crate::engine::zones::stands_for(g, m).is_none(),
+        "permanent" => true,
         "cp" => cre || has_t(Types::PLANESWALKER),
         "ac" => cre || has_t(Types::ARTIFACT),
         "acp" => cre || has_t(Types::ARTIFACT) || has_t(Types::PLANESWALKER),
@@ -512,7 +515,7 @@ pub fn choose_target(
         .players
         .iter()
         .filter(|q| q.alive)
-        .flat_map(|q| q.perms.iter().copied())
+        .flat_map(|q| g.creature_field(q.id).copied())
         .filter(|&m| {
             matches(g, p, m, f, src)
                 && !(g.perm(m).owner != p
@@ -564,7 +567,7 @@ pub fn select(
             .players
             .iter()
             .filter(|q| q.alive)
-            .flat_map(|q| q.perms.iter().copied())
+            .flat_map(|q| g.creature_field(q.id).copied())
             .filter(|&m| matches(g, p, m, sel.filter.as_ref(), src))
             .collect(),
         Some("event") => ctx.event_perm.into_iter().collect(),
@@ -794,7 +797,7 @@ fn run(
                     let cols = src_colors(g, src, spell);
                     let tg: Vec<PermId> = opps
                         .iter()
-                        .flat_map(|&q| g.player(q).perms.iter().copied())
+                        .flat_map(|&q| g.creature_field(q).copied())
                         .filter(|&m| {
                             g.is_creature(m)
                                 && !untargetable(g, m)
@@ -910,7 +913,7 @@ fn run(
                             continue;
                         }
                         let pr = prot.iter().find(|y| y.0 == x.owner).and_then(|y| y.1);
-                        if pr == Some("indes") && e.kind == "destroy" {
+                        if e.kind == "destroy" && crate::engine::removal::shields(g, pr, m) {
                             continue;
                         }
                         match e.kind.as_str() {
@@ -963,7 +966,7 @@ fn run(
                         && !g.perm(m).on_bf
                         && g.player(owner).exile.contains(&cd)
                     {
-                        crate::impls::common::hold_until_leaves(g, s, owner, cd);
+                        crate::impls::common::hold_until_leaves(g, s, owner, cd, true);
                     }
                     ctx.destroyed += i32::from(e.kind == "destroy" && !g.perm(m).on_bf);
                 }
@@ -1066,7 +1069,7 @@ fn run(
             }
             if dt < 0 {
                 for i in 0..g.players.len() {
-                    for m in g.players[i].perms.clone() {
+                    for m in g.creature_field(PlayerId(i as u8)).copied().collect::<Vec<_>>() {
                         if g.is_creature(m) && etgh(g, m) <= 0 {
                             zones::die(g, m, "destroy")?;
                         }
@@ -1275,9 +1278,7 @@ fn run(
                 let times = num(g, p, Some(e.n.as_ref().unwrap_or(&Num::Int(1))), ctx, src);
                 for i in 0..times {
                     let cs: Vec<PermId> = g
-                        .player(q)
-                        .perms
-                        .iter()
+                        .creature_field(q)
                         .copied()
                         .filter(|&m| matches(g, q, m, Some(&f), None) && !crate::engine::values::no_sac(g, m))
                         .collect();
@@ -1340,7 +1341,7 @@ fn run(
             crate::engine::life::check_state(g)?;
         }
         "double_counters" => {
-            for m in g.player(p).perms.clone() {
+            for m in g.creature_field(p).copied().collect::<Vec<_>>() {
                 if g.perm(m).plus > 0 {
                     // doubling puts that many more (the counters step: Hardened Scales, Vorinclex ...)
                     repl::put_counters(g, p, m, g.perm(m).plus);
@@ -1387,15 +1388,14 @@ fn run(
         }
         "phase_out" => {
             let sel = sel_or_empty(&e.what);
+            let mut ms = vec![];
             for m in select(g, p, &sel, false, ctx, src, spell) {
                 if !target_ok(g, p, &sel, m)? {
                     continue;
                 }
-                g.perm_mut(m).phased = true;
+                ms.push(m);
             }
-            if !g.control_links.is_empty() {
-                crate::engine::control::end_links(g);
-            }
+            crate::engine::zones::phase_out(g, &ms);
         }
         "blink" => {
             let sel = sel_or_empty(&e.what);
@@ -1431,9 +1431,7 @@ fn run(
                 if crate::human::is_human(g, p) {
                     // practice mode: any of yours, or none
                     let mine: Vec<PermId> = g
-                        .player(p)
-                        .perms
-                        .iter()
+                        .creature_field(p)
                         .copied()
                         .filter(|&m| {
                             g.is_creature(m) && !g.perm(m).phased && matches(g, p, m, sel.filter.as_ref(), src)
@@ -1532,7 +1530,7 @@ fn run(
         "creature_backlash" => {
             // --- Tiers 4/5 (prosper): each creature deals 1 damage to its controller (Rakdos Charm)
             for q in g.players.iter().filter(|x| x.alive).map(|x| x.id).collect::<Vec<_>>() {
-                let k = g.player(q).perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count() as i32;
+                let k = g.creature_field(q).filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count() as i32;
                 lose_life(g, q, k, Some(q), "triggers", Some(true))?;
             }
         }
@@ -2068,7 +2066,7 @@ pub(crate) fn statics<'a>(
             .filter_map(move |src| {
                 let x = g.perm(src);
                 let cd = x.cd?;
-                if x.phased || x.owner != q.id {
+                if x.phased || x.neutered || x.owner != q.id {
                     return None;
                 }
                 let ab = &g.db.get(cd).abilities;
@@ -2325,7 +2323,7 @@ pub fn value_of(g: &Game, p: PlayerId, effects: &[Effect], spell: Option<CardId>
             "search" | "reanimate" | "regrow" => v += 3.0,
             "creature_backlash" => {
                 // --- Tiers 4/5 (prosper): a point of life per creature, an opponent out worth a lot
-                let n = |q: PlayerId| g.player(q).perms.iter().filter(|&&m| g.is_creature(m)).count() as i32;
+                let n = |q: PlayerId| g.creature_field(q).filter(|&&m| g.is_creature(m)).count() as i32;
                 for q in g.opps(p) {
                     v += 0.15 * n(q) as f64 + if n(q) >= g.player(q).life { 20.0 } else { 0.0 };
                 }
@@ -3020,9 +3018,7 @@ pub fn equip_options(g: &Game, p: PlayerId) -> Vec<crate::hooks::Opt> {
             continue; // Disruptor Flute stops equip
         }
         let cands: Vec<PermId> = g
-            .player(p)
-            .perms
-            .iter()
+            .creature_field(p)
             .copied()
             .filter(|&m| {
                 g.is_creature(m)

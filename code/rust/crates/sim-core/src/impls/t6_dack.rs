@@ -645,7 +645,7 @@ fn paladin_tax(g: &Game, src: Src, caster: PlayerId, _c: CardId) -> i32 {
 }
 
 fn creatures_of(g: &Game, p: PlayerId) -> usize {
-    g.player(p).perms.iter().filter(|&&m| g.perm(m).on_bf && g.is_creature(m) && !g.perm(m).phased).count()
+    g.creature_field(p).filter(|&&m| g.perm(m).on_bf && g.is_creature(m) && !g.perm(m).phased).count()
 }
 
 /// Level 2 ({2}{W}) and Level 3 ({4}{W}), gained one at a time as a sorcery. The AI levels up on its own turn when it

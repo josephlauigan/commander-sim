@@ -758,7 +758,7 @@ pub fn resonator_copy(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
 // ================================================================== Time Wipe
 /// the creature Time Wipe returns: the commander (back to hand, no tax), else the best one to keep
 fn time_wipe_pick(g: &Game, p: PlayerId) -> Option<PermId> {
-    let cs: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
+    let cs: Vec<PermId> = g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
     max_by(&cs, |m| {
         let x = g.perm(m);
         if x.token || x.orig != p {
@@ -892,9 +892,7 @@ fn buried_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> 
 /// the creature Journey enchants: p's best nontoken creature
 fn journey_host(g: &mut Game, p: PlayerId, a: PermId) -> Res<Option<PermId>> {
     let cs: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| m != a && live(g, m) && g.is_creature(m) && !g.perm(m).token && g.perm(m).orig == p)
         .collect();
@@ -993,9 +991,7 @@ fn diviner_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     }
     g.perm_mut(src).data.set(DataKey::T12, Val::Stamp(st));
     let back: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&x| x != src && live(g, x) && g.is_creature(x) && !g.perm(x).token && entered_from_gy_now(g, x))
         .collect();

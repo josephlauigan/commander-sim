@@ -137,8 +137,7 @@ pub fn is_legendary(g: &Game, m: PermId) -> bool {
 pub fn ring_tempt(g: &mut Game, p: PlayerId) -> Res {
     let lvl = (ring_level(g, p) + 1).min(4);
     g.player_mut(p).ring_level = lvl;
-    let cr: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
+    let cr: Vec<PermId> = g.creature_field(p).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
     let hum = human_of(g, p).is_some();
     if !cr.is_empty() {
         let b = if hum {
@@ -364,7 +363,7 @@ pub fn kaervek(g: &mut Game, k: PlayerId, _caster: PlayerId, c: CardId) -> Res {
     let opps: Vec<PlayerId> = g.opps(k).collect();
     let cr: Vec<PermId> = opps
         .iter()
-        .flat_map(|&q| g.player(q).perms.iter().copied())
+        .flat_map(|&q| g.creature_field(q).copied())
         .filter(|&m| g.is_creature(m) && !untargetable(g, m) && etgh(g, m) <= n)
         .collect();
     let best = max_by(&cr, |m| pval(g, m));
@@ -394,10 +393,7 @@ fn vision(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     if human_of(g, o).is_some() {
         // "choose one": the person picks the counter or phasing out
         if crate::human::triggers_t1::vision_phases_out(g, o)? {
-            g.perm_mut(src).phased = true;
-            if !g.control_links.is_empty() {
-                crate::engine::control::end_links(g);
-            }
+            crate::engine::zones::phase_out(g, &[src]);
         } else {
             repl::put_plus(g, src, 1);
         }
@@ -408,10 +404,7 @@ fn vision(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
         _ => None,
     };
     if caster != o && (target == Some(src) || g.db.get(c).tag(Tag::Wipe)) {
-        g.perm_mut(src).phased = true;
-        if !g.control_links.is_empty() {
-            crate::engine::control::end_links(g);
-        }
+        crate::engine::zones::phase_out(g, &[src]);
     } else {
         repl::put_plus(g, src, 1);
     }
@@ -526,7 +519,7 @@ fn vraska(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Op
     }];
     let cr: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| g.is_creature(m) && !untargetable(g, m))
         .collect();
     if !cr.is_empty() && loyalty >= 2 {
@@ -624,7 +617,7 @@ pub fn proliferate_all(g: &mut Game, p: PlayerId) -> Res {
         if g.player(q).poison > 0 {
             repl::give_poison(g, p, q, 1, repl::Path::POISON); // Melira, Vorinclex
         }
-        for m in g.player(q).perms.clone() {
+        for m in g.creature_field(q).copied().collect::<Vec<_>>() {
             if g.is_creature(m) && g.perm(m).plus < 0 {
                 if repl::put_counters(g, p, m, -1) == 0 {
                     continue; // Melira, Solemnity
@@ -1045,7 +1038,7 @@ pub fn damage_prevented(g: &Game, m: PermId) -> bool {
 pub fn spider_chapter2(g: &mut Game, p: PlayerId, saga: PermId) -> Res {
     let cr: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| g.is_creature(m) && !g.perm(m).phased && !untargetable(g, m))
         .collect();
     g.new_object(); // a chapter ability of its own
@@ -1872,7 +1865,7 @@ fn trisk_ping(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Ve
     let lethal = opps.iter().copied().find(|&q| g.player(q).life <= plus);
     let tg = opps
         .iter()
-        .flat_map(|&q| g.player(q).perms.iter().copied())
+        .flat_map(|&q| g.creature_field(q).copied())
         .find(|&m| g.is_creature(m) && etgh(g, m) <= 1 && pval(g, m) >= 2.5 && !untargetable(g, m));
     if lethal.is_none() && tg.is_none() {
         return Ok(vec![]);
@@ -2555,7 +2548,7 @@ fn prepared_value(g: &Game, p: PlayerId, i: usize) -> f64 {
             }
             let best = opps
                 .iter()
-                .flat_map(|&q| g.player(q).perms.iter().copied())
+                .flat_map(|&q| g.creature_field(q).copied())
                 .filter(|&m| g.is_creature(m) && etgh(g, m) <= 3 && !untargetable(g, m))
                 .map(|m| pval(g, m))
                 .fold(0.0, f64::max);
@@ -2797,7 +2790,7 @@ fn charm(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     let opps: Vec<PlayerId> = g.opps(p).collect();
     let mut x1: Vec<(f64, PermId)> = opps
         .iter()
-        .flat_map(|&q| g.player(q).perms.iter().copied())
+        .flat_map(|&q| g.creature_field(q).copied())
         .filter(|&m| g.is_creature(m) && etgh(g, m) <= 1 && pval(g, m) >= 2.0 && !untargetable(g, m))
         .map(|m| (-pval(g, m), m))
         .collect();
@@ -3022,7 +3015,7 @@ fn recon_cycle(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
     if post.is_some() || !g.player(p).hand.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(vec![]);
     }
-    if g.player(p).perms.iter().filter(|&&m| g.is_creature(m)).count() >= 2 {
+    if g.creature_field(p).filter(|&&m| g.is_creature(m)).count() >= 2 {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -3260,9 +3253,7 @@ fn nazgul(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     };
     make_tokens(g, o, spec)?;
     let wraiths: Vec<PermId> = g
-        .player(o)
-        .perms
-        .iter()
+        .creature_field(o)
         .copied()
         .filter(|&m| g.is_creature(m) && !g.perm(m).phased && has_type(g, m, "wraith"))
         .collect();
@@ -3652,7 +3643,7 @@ fn terror_replay(g: &Game, p: PlayerId, triggers: &[i32]) -> Vec<(PlayerId, i64)
         } else {
             let removable = opps
                 .iter()
-                .flat_map(|&o| g.player(o).perms.iter().copied())
+                .flat_map(|&o| g.creature_field(o).copied())
                 .filter(|&m| g.is_creature(m) && !untargetable(g, m) && etgh(g, m) <= n)
                 .collect::<Vec<PermId>>();
             if max_by(&removable, |m| pval(g, m)).is_some_and(|b| pval(g, b) >= 3.0) {
@@ -4008,7 +3999,7 @@ fn emancipation_live(_g: &mut Game, _src: Src, _p: PlayerId, _m: PermId) -> Res 
 pub const DOCENT: &str = "Docent of Perfection // Final Iteration";
 
 fn wizards(g: &Game, p: PlayerId) -> usize {
-    g.player(p).perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).phased && has_type(g, m, "wizard")).count()
+    g.creature_field(p).filter(|&&m| g.is_creature(m) && !g.perm(m).phased && has_type(g, m, "wizard")).count()
 }
 
 fn docent_in(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
@@ -4494,9 +4485,7 @@ fn ephemerate_value(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -
         return Ok(vec![]);
     }
     let cands: Vec<(f64, PermId)> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| g.is_creature(m) && !g.perm(m).phased && !g.perm(m).token)
         // Ephemerate is white: a creature with protection from white is no target
@@ -4506,8 +4495,7 @@ fn ephemerate_value(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -
         .collect();
     let Some((bv, m)) = first_max(&cands, |x| x.0) else { return Ok(vec![]) };
     let keep =
-        if g.player(p).perms.iter().any(|&x| g.is_creature(x) && g.perm(x).cd.is_some_and(|cd| g.db.get(cd).bomb >= 6))
-        {
+        if g.creature_field(p).any(|&x| g.is_creature(x) && g.perm(x).cd.is_some_and(|cd| g.db.get(cd).bomb >= 6)) {
             2.5
         } else {
             0.0
@@ -4583,9 +4571,7 @@ fn momentary_blink_value(g: &mut Game, c: CardId, p: PlayerId, _post: Option<boo
         return Ok(vec![]);
     }
     let cands: Vec<(f64, PermId)> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| g.is_creature(m) && !g.perm(m).phased && !g.perm(m).token)
         // Momentary Blink is white: a creature with protection from white is no target
@@ -4594,7 +4580,7 @@ fn momentary_blink_value(g: &mut Game, c: CardId, p: PlayerId, _post: Option<boo
         .filter(|x| x.0 >= 3.0)
         .collect();
     let Some((bv, m)) = first_max(&cands, |x| x.0) else { return Ok(vec![]) };
-    let keep = if g.player(p).perms.iter().any(|&x| {
+    let keep = if g.creature_field(p).any(|&x| {
         g.is_creature(x)
             && g.perm(x).cd.is_some_and(|cd| crate::ai::reanimate::sbomb(g, cd) >= crate::ai::reanimate::BOMB_BOARD)
     }) && from_hand
@@ -4951,9 +4937,7 @@ fn veyran_protect_swat(g: &mut Game, owner: PlayerId, kind: Sym, actor: PlayerId
     if let Some(sw) = g.db.id("Deflecting Swat").filter(|c| g.player(owner).hand.contains(c)) {
         let free = commander_out(g, owner);
         let alt: Vec<PermId> = g
-            .player(actor)
-            .perms
-            .iter()
+            .creature_field(actor)
             .copied()
             .filter(|&x| !g.perm(x).phased && !untargetable(g, x) && (g.is_creature(x) || kind != "dmg"))
             .collect();

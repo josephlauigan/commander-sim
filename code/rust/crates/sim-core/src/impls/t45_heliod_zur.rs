@@ -104,7 +104,7 @@ fn is_artifact(g: &Game, m: PermId) -> bool {
 
 /// p's live creatures
 fn creatures_of(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
+    g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
 }
 
 /// the creature a +1/+1 counter does most for: a Walking Ballista or Triskelion first (a ping), else the best one
@@ -271,11 +271,8 @@ fn intervention_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<
 
 // ================================================================== Ajani, Strength of the Pride
 fn ajani_count(g: &Game, p: PlayerId) -> i32 {
-    g.player(p)
-        .perms
-        .iter()
-        .filter(|&&m| live(g, m) && (g.is_creature(m) || card_has(g, m, Types::PLANESWALKER)))
-        .count() as i32
+    g.creature_field(p).filter(|&&m| live(g, m) && (g.is_creature(m) || card_has(g, m, Types::PLANESWALKER))).count()
+        as i32
 }
 
 fn ajani_plus_v(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
@@ -308,7 +305,7 @@ fn ajani_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
 /// the opposing artifacts and creatures Ajani's 0 exiles
 fn ajani_victims(g: &Game, p: PlayerId) -> Vec<PermId> {
     g.opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| live(g, m) && (g.is_creature(m) || is_artifact(g, m)))
         .collect()
 }

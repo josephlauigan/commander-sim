@@ -141,7 +141,7 @@ fn flier(g: &Game, m: PermId) -> bool {
 }
 
 fn creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect()
+    g.creature_field(p).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect()
 }
 
 /// engine.casts_this_turn with a predicate: spells p cast this turn that match
@@ -660,7 +660,7 @@ fn opposition_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
         return Ok(());
     }
     let mut use_ = share(g, q, p);
-    let atk = g.player(p).perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).phased && epow(g, m) >= 3).count();
+    let atk = g.creature_field(p).filter(|&&m| g.is_creature(m) && !g.perm(m).phased && epow(g, m) >= 3).count();
     use_.truncate(use_.len().saturating_sub(atk));
     let mut srcs: Vec<(f64, Tapped, String)> = vec![];
     for &m in &g.player(p).perms {
@@ -1319,9 +1319,7 @@ pub fn helping_hand(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym
 /// alela._daydream_target
 fn daydream_target(g: &Game, p: PlayerId) -> Option<PermId> {
     let cs: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| g.is_creature(m) && !g.perm(m).token && !g.perm(m).phased && g.perm(m).cd.is_some())
         .collect();
@@ -1781,7 +1779,7 @@ fn mirror_targets(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
 }
 
 /// pay {2} and become a copy of t until end of turn
-fn mirror_become(g: &mut Game, src: PermId, p: PlayerId, t: PermId) -> Res<bool> {
+pub fn mirror_become(g: &mut Game, src: PermId, p: PlayerId, t: PermId) -> Res<bool> {
     if g.perm(t).cd.is_none() {
         return Ok(false);
     }
@@ -1801,6 +1799,7 @@ fn mirror_become(g: &mut Game, src: PermId, p: PlayerId, t: PermId) -> Res<bool>
     crate::glog!(g, "  {} Mirage Mirror becomes a copy of {}", pname(g, p), name_of(g, t));
     temp_copy_of(g, src, t);
     g.perm_mut(src).data.set(DataKey::MirageMirror, Val::Bool(true));
+    crate::engine::control::relist(g, src); // a copy of a land is a land while it lasts
     Ok(true)
 }
 
@@ -2148,7 +2147,7 @@ fn serra_angel_v(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
     let loy = g.perm(src).loyalty.unwrap_or(0);
     let threat: i32 = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| g.is_creature(m) && !g.perm(m).phased)
         .map(|m| epow(g, m))
         .sum();
@@ -2196,7 +2195,7 @@ pub fn serra_floor(g: &Game, p: PlayerId, n: &mut i32) -> bool {
     if !pl.emblems.contains(&"serra") || pl.life < 1 || *n < pl.life {
         return *n <= 0;
     }
-    if !pl.perms.iter().any(|&m| !g.perm(m).phased && g.is_creature(m)) {
+    if !g.creature_field(pl.id).any(|&m| !g.perm(m).phased && g.is_creature(m)) {
         return false;
     }
     *n = pl.life - 1;

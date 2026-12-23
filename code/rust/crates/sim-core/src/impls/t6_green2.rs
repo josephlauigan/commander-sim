@@ -144,7 +144,7 @@ pub fn mycospawn_pick(g: &Game, p: PlayerId) -> Option<CardId> {
     {
         return Some(w);
     }
-    let creatures = g.player(p).perms.iter().filter(|&&m| g.perm(m).on_bf && g.is_creature(m)).count();
+    let creatures = g.creature_field(p).filter(|&&m| g.perm(m).on_bf && g.is_creature(m)).count();
     let have = g.player(p).lands.iter().fold(Colors::NONE, |a, &l| a.union(land_colors_now(g, p, l)));
     max_by(&lands, |c| {
         let d = g.db.get(c);
@@ -676,7 +676,7 @@ fn ikoria_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 pub const RITES: &str = "Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun";
 
 fn creatures_of_count(g: &Game, p: PlayerId) -> u32 {
-    g.player(p).perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count() as u32
+    g.creature_field(p).filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count() as u32
 }
 
 fn rites_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {

@@ -166,9 +166,7 @@ fn curiosity_host(g: &mut Game, p: PlayerId, a: PermId) -> Res<Option<PermId>> {
         return Ok(Some(y));
     }
     let cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| g.is_creature(m) && !g.perm(m).phased && m != a && !g.perm(m).noatk)
         .collect();

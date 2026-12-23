@@ -216,9 +216,7 @@ fn quinjet_crew(g: &mut Game, src: Src, p: PlayerId) -> Res {
         return Ok(());
     }
     let mut cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| g.is_creature(m) && !g.perm(m).tapped && !g.perm(m).phased && m != src)
         .collect();
@@ -513,7 +511,7 @@ fn hawkeye_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> R
     }
     let tg: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| g.is_creature(m) && live(g, m) && !untargetable(g, m) && etgh(g, m) <= 1)
         .collect();
     if let Some(t) = max_by(&tg, |m| pval(g, m)).filter(|&t| pval(g, t) >= 1.5) {
@@ -661,7 +659,7 @@ pub fn end_returns(g: &mut Game) -> Res {
             .players
             .iter()
             .filter(|q| q.alive)
-            .flat_map(|q| q.perms.iter().copied())
+            .flat_map(|q| g.creature_field(q.id).copied())
             .find(|&m| live(g, m) && g.perm(m).phys.or(g.perm(m).cd) == Some(hc) && g.is_creature(m));
         let Some(host) = host else { continue };
         g.player_mut(o).gy.remove(i);
@@ -712,8 +710,12 @@ fn avenge_cost(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 
 /// Avenge: destroy all creatures; you gain 1 life for each creature destroyed this way
 fn avenge(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let all: Vec<PermId> =
-        g.players.iter().flat_map(|q| q.perms.iter().copied()).filter(|&m| live(g, m) && g.is_creature(m)).collect();
+    let all: Vec<PermId> = g
+        .players
+        .iter()
+        .flat_map(|q| g.creature_field(q.id).copied())
+        .filter(|&m| live(g, m) && g.is_creature(m))
+        .collect();
     let mut n = 0;
     for m in all {
         if live(g, m) {
@@ -759,7 +761,7 @@ fn heroic_return(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
 /// come back count half (tokens are lost for good)
 fn palisade_best(g: &Game, p: PlayerId) -> (Sym, f64) {
     let creatures = |q: PlayerId| -> Vec<PermId> {
-        g.player(q).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
+        g.creature_field(q).copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
     };
     let mine = creatures(p);
     let mut types: Vec<Sym> = vec![""];
@@ -797,7 +799,7 @@ fn palisade(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     let all: Vec<PermId> = g
         .players
         .iter()
-        .flat_map(|q| q.perms.iter().copied())
+        .flat_map(|q| g.creature_field(q.id).copied())
         .filter(|&m| live(g, m) && g.is_creature(m) && !(!t.is_empty() && has_type(g, m, t)))
         .collect();
     for m in all {
@@ -906,7 +908,7 @@ fn tower_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 // ------------------------------------------------------------------ Heroic Sacrifice
 /// the creature that soaks the damage: the sturdiest one we have (a token or a cheap one first among equals)
 fn sac_pick(g: &Game, p: PlayerId) -> Option<PermId> {
-    let cr: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
+    let cr: Vec<PermId> = g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
     max_by(&cr, |m| {
         etgh(g, m) as f64 * 2.0 - pval(g, m) * 0.5
             + if crate::engine::values::indestructible(g, m) { 20.0 } else { 0.0 }
@@ -973,7 +975,7 @@ pub fn sac_finish(g: &mut Game) -> Res {
         return Ok(());
     }
     let others: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| m != t && live(g, m) && g.is_creature(m)).collect();
+        g.creature_field(p).copied().filter(|&m| m != t && live(g, m) && g.is_creature(m)).collect();
     if let Some(m) = max_by(&others, |m| pval(g, m)) {
         if plus > 0 {
             repl::put_plus(g, m, plus);

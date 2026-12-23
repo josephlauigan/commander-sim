@@ -790,8 +790,7 @@ fn passage_options(g: &mut Game, l: crate::ids::PermId, p: PlayerId, post: Optio
             && x.data.get(DataKey::Unbl) != Some(&Val::Stamp(st))
     });
     let Some(best) = max_by(&atk.collect::<Vec<_>>(), |m| epow(g, m) as f64) else { return Ok(vec![]) };
-    let blockers =
-        g.opps(p).any(|q| g.player(q).perms.iter().any(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped));
+    let blockers = g.opps(p).any(|q| g.creature_field(q).any(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped));
     if !blockers {
         return Ok(vec![]);
     }

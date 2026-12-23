@@ -88,7 +88,7 @@ fn ability(utility: f64, label: String, src: PermId, f: crate::hooks::AbilityFn,
 
 /// p's live creatures
 fn creatures_of(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
+    g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
 }
 
 /// p's live Elf creatures
@@ -454,7 +454,7 @@ fn prolif_value(g: &Game, p: PlayerId) -> f64 {
         }
     }
     for q in g.opps(p) {
-        for &m in &g.player(q).perms {
+        for &m in g.creature_field(q) {
             if live(g, m) && g.is_creature(m) && g.perm(m).plus < 0 {
                 v += if etgh(g, m) <= 1 { pval(g, m) } else { 0.4 };
             }

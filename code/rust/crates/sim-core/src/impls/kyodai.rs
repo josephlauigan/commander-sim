@@ -61,7 +61,7 @@ fn candidates(g: &Game, src: PermId, o: PlayerId) -> Vec<PermId> {
 
 /// the permanents Kyodai's grants hold now (the first item of the list is the controller they were made under)
 fn granted(g: &Game, src: PermId) -> Vec<PermId> {
-    match g.perm(src).data.get(DataKey::Kyodai) {
+    match g.mark(src, DataKey::Kyodai) {
         Some(Val::List(v)) => v
             .iter()
             .filter_map(|x| match x {
@@ -132,20 +132,21 @@ fn kyodai_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if g.perm(t).owner != o && !crate::engine::ward::pay_ward(g, o, t)? {
         return Ok(()); // ward countered the ability
     }
-    let mut list = match g.perm(src).data.get(DataKey::Kyodai) {
+    let mut list = match g.mark(src, DataKey::Kyodai) {
         Some(Val::List(v)) if v.first() == Some(&Val::Player(o)) => v.clone(),
         _ => vec![Val::Player(o)],
     };
     list.push(Val::Perm(t));
-    g.perm_mut(src).data.set(DataKey::Kyodai, Val::List(list));
-    let mut on = match g.perm(t).data.get(DataKey::KyodaiOn) {
+    // (a mark: it stays on either of them when an Aura makes a land of it, and after)
+    g.printed_mut(src).data.set(DataKey::Kyodai, Val::List(list));
+    let mut on = match g.mark(t, DataKey::KyodaiOn) {
         Some(Val::List(v)) => v.clone(),
         _ => vec![],
     };
     if !on.contains(&Val::Perm(src)) {
         on.push(Val::Perm(src));
     }
-    g.perm_mut(t).data.set(DataKey::KyodaiOn, Val::List(on));
+    g.printed_mut(t).data.set(DataKey::KyodaiOn, Val::List(on));
     crate::glog!(
         g,
         "  Kyodai: {} gains indestructible for as long as {} controls him",
@@ -160,13 +161,13 @@ fn kyodai_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 /// `DataKey::Kyodai` list still names `m`. Losing his abilities does not end it (so it is read here and not through a
 /// hook); changing hands (`control::gain_control`) or phasing in again (`turn::phase_in_for`) clears the list for good.
 pub fn grants(g: &Game, m: PermId) -> bool {
-    let Some(Val::List(on)) = g.perm(m).data.get(DataKey::KyodaiOn) else { return false };
+    let Some(Val::List(on)) = g.mark(m, DataKey::KyodaiOn) else { return false };
     on.iter().any(|k| {
         let Val::Perm(s) = k else { return false };
         let x = g.perm(*s);
         x.on_bf
             && !x.phased
-            && matches!(x.data.get(DataKey::Kyodai),
+            && matches!(g.mark(*s, DataKey::Kyodai),
                 Some(Val::List(v)) if v.first() == Some(&Val::Player(x.owner)) && v.contains(&Val::Perm(m)))
     })
 }

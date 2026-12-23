@@ -133,15 +133,13 @@ fn engine_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     }
     // the opponent losing the most: creatures it would kill count most, then the rest
     let score = |g: &Game, q: PlayerId| -> f64 {
-        g.player(q)
-            .perms
-            .iter()
+        g.creature_field(q)
             .filter(|&&x| live(g, x) && g.is_creature(x))
             .map(|&x| if etgh(g, x) <= 1 { pval(g, x) } else { 0.3 })
             .sum()
     };
     let Some(q) = g.opps(o).max_by(|&a, &b| score(g, a).total_cmp(&score(g, b))) else { return Ok(()) };
-    for x in g.player(q).perms.clone() {
+    for x in g.creature_field(q).copied().collect::<Vec<_>>() {
         if live(g, x) && g.is_creature(x) {
             repl::put_plus(g, x, -1);
             if etgh(g, x) <= 0 {
@@ -207,7 +205,7 @@ fn outbreak_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sy
     for q in g.opps(p).collect::<Vec<_>>() {
         repl::give_poison(g, p, q, 1, repl::Path::POISON); // Melira, Vorinclex
         let x = g.player(q).poison as i32;
-        for m in g.player(q).perms.clone() {
+        for m in g.creature_field(q).copied().collect::<Vec<_>>() {
             if live(g, m) && g.is_creature(m) && etgh(g, m) <= x {
                 die(g, m, intern("sba"))?;
             }
@@ -225,7 +223,7 @@ fn outbreak_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sy
 /// the best opposing creature that -4/-4 kills
 fn ichor_target(g: &Game, p: PlayerId) -> Option<PermId> {
     g.opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| live(g, m) && g.is_creature(m) && etgh(g, m) <= 4 && !untargetable(g, m))
         .max_by(|&a, &b| pval(g, a).total_cmp(&pval(g, b)))
 }
@@ -253,16 +251,14 @@ fn ichor_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// your biggest creature, and the best opposing creature its power kills
 fn bite_pair(g: &Game, p: PlayerId) -> Option<(PermId, PermId)> {
     let mine = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| live(g, m) && g.is_creature(m))
         .max_by_key(|&m| crate::engine::values::epow(g, m))?;
     let pw = crate::engine::values::epow(g, mine);
     let t = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| live(g, m) && g.is_creature(m) && etgh(g, m) <= pw && !untargetable(g, m))
         .max_by(|&a, &b| pval(g, a).total_cmp(&pval(g, b)))?;
     Some((mine, t))

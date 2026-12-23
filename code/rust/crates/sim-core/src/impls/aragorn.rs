@@ -112,7 +112,7 @@ fn pump(g: &mut Game, p: PlayerId) -> Res {
     let all: Vec<PermId> = g
         .players
         .iter()
-        .flat_map(|pl| pl.perms.iter().copied())
+        .flat_map(|pl| g.creature_field(pl.id).copied())
         .filter(|&m| g.perm(m).on_bf && !g.perm(m).phased && g.is_creature(m) && targetable(g, m, p))
         .collect();
     if all.is_empty() {

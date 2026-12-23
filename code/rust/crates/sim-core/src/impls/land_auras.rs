@@ -5,7 +5,8 @@
 
 use crate::engine::control::relist;
 use crate::engine::hooks::leave_hook_is_trigger;
-use crate::engine::zones::{Zone, leave, to_zone_card};
+use crate::engine::refs::move_refs;
+use crate::engine::zones::{Zone, leave, stands_for, to_zone_card};
 use crate::flow::Res;
 use crate::hooks::Event;
 use crate::ids::{PermId, PlayerId};
@@ -13,7 +14,7 @@ use crate::state::{DataKey, Game, LandWas, PermData, Val};
 use crate::sym::{Sym, intern};
 
 /// the counters a permanent keeps through a change of its types
-const COUNTERS: [DataKey; 6] =
+pub(crate) const COUNTERS: [DataKey; 6] =
     [DataKey::Counters, DataKey::Charge, DataKey::Stun, DataKey::Oil, DataKey::Vanish, DataKey::Finality];
 
 /// Imprisoned in the Moon makes a colourless land with "{T}: Add {C}" (a Wastes), Song of the Dryads a Forest
@@ -72,8 +73,7 @@ pub fn make_land(g: &mut Game, m: PermId, kind: Sym, lasting: bool) -> Res<PermI
     }
     relist(g, m); // listed among the lands alone
     g.hooks.retain(|&y| y != m);
-    g.in_combat.retain(|&y| y != m);
-    g.atk_targets.retain(|e| e.0 != m);
+    out_of_combat(g, m);
     retype(g, o);
     Ok(m)
 }
@@ -118,30 +118,47 @@ pub fn left(g: &mut Game, m: PermId) -> Res {
         }
         crate::impls::t0_anikthea::calix_link_left(g, m) // Calix's -3 link
     })?;
+    crate::impls::common::end_exile_durations(g, m)?; // (whatever m's card is by now)
     if host && !g.control_links.is_empty() {
         crate::engine::control::end_links(g);
     }
     Ok(())
 }
 
-/// a land animated until end of turn is the land again, with what was on the creature
-fn end_animation(g: &mut Game, m: PermId) -> PermId {
-    let Some(&Val::Land(l)) = g.perm(m).data.get(DataKey::Land) else { return m };
+/// An animated land stops being a creature (the turn after, or as an Aura makes it a land): the land is the same object,
+/// so it keeps what happened to the creature (control, tapped, phasing, counters, marks, what is attached to it) and
+/// every reference to the creature names the land (`engine::refs::move_refs`). It is out of combat (506.4) and unpaired
+/// (702.95e). Returns the land (`m` itself if it stands in for no land).
+pub fn end_animation(g: &mut Game, m: PermId) -> PermId {
+    let Some(l) = stands_for(g, m) else { return m };
     let o = g.perm(m).owner;
     g.animated.retain(|e| e.1 != m);
+    out_of_combat(g, m);
+    unpair(g, m);
+    let c = g.perm(m).clone();
     g.player_mut(o).perms.retain(|&y| y != m);
-    let (tapped, plus) = (g.perm(m).tapped, g.perm(m).plus);
-    for i in 0..g.perms.len() {
-        if g.perms[i].attached == Some(m) {
-            g.perms[i].attached = Some(l);
-        }
-    }
     g.hooks.retain(|&y| y != m);
     g.perm_mut(m).on_bf = false;
+    let mut data = c.data;
+    data.remove(DataKey::Land);
+    data.remove(DataKey::DruidClass);
+    g.perm_mut(m).data = PermData::default();
+    move_refs(g, m, l, true);
     let x = g.perm_mut(l);
-    (x.owner, x.tapped, x.plus, x.on_bf) = (o, tapped, plus, true);
+    (x.owner, x.orig, x.tapped, x.sick, x.phased) = (o, c.orig, c.tapped, c.sick, c.phased);
+    (x.plus, x.age, x.eot_pt, x.eot_kw, x.on_bf) = (c.plus, c.age, c.eot_pt, c.eot_kw, true);
+    x.data.set_all(data);
     relist(g, l);
     l
+}
+
+/// 506.4: m, which stops or starts being a creature, is no longer attacking or blocking
+pub fn out_of_combat(g: &mut Game, m: PermId) {
+    g.in_combat.retain(|&y| y != m);
+    g.blocking.retain(|&y| y != m);
+    g.new_attackers.retain(|&y| y != m);
+    g.atk_targets.retain(|e| e.0 != m);
+    g.human_walker_atk.retain(|e| e.0 != m && e.1 != m);
 }
 
 /// the permanents an Aura made a land, each with what the Auras on it say now. Cheap when there are none.

@@ -309,7 +309,7 @@ pub fn tut_kind(g: &Game, p: PlayerId, k: &str) -> String {
         return k.to_string();
     }
     let mut cols = crate::cards::Colors::NONE;
-    for &m in &g.player(p).perms {
+    for &m in g.creature_field(p) {
         if g.is_creature(m) && !g.perm(m).phased && crate::cardcode::is_legendary(g, m) {
             cols = cols.union(crate::engine::values::colors_of(g, m)); // a token Ring-bearer has no card
         }
@@ -556,7 +556,7 @@ impl WipeRule {
             "farewell" | "austere2" => r.modes = wipe_modes(g, caster, kind),
             "rebuke" => r.victim = wipe_eval(g, caster, kind).2,
             "nib" => {
-                let cr: Vec<PermId> = g.player(caster).perms.iter().copied().filter(|&m| g.is_creature(m)).collect();
+                let cr: Vec<PermId> = g.creature_field(caster).copied().filter(|&m| g.is_creature(m)).collect();
                 if let Some(b) = max_by(&cr, |m| epow(g, m) as f64) {
                     r.biggest = Some(b);
                     r.x = epow(g, b);
@@ -686,7 +686,7 @@ pub fn wipe_eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerI
     let mut biggest = None;
     let mut x = 0;
     if kind == "nib" {
-        let cr: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m)).collect();
+        let cr: Vec<PermId> = g.creature_field(p).copied().filter(|&m| g.is_creature(m)).collect();
         let Some(b) = max_by(&cr, |m| epow(g, m) as f64) else { return (0.0, 0.0, None) };
         biggest = Some(b);
         x = epow(g, b);
@@ -902,13 +902,8 @@ fn sac_doomed(g: &mut Game, q: PlayerId, kind: Sym, caster: PlayerId) -> Res {
         return Ok(());
     }
     let rule = WipeRule::new(g, caster, kind);
-    let mut doomed: Vec<PermId> = g
-        .player(q)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&m| g.is_creature(m) && !g.perm(m).phased && rule.hits(g, m, q))
-        .collect();
+    let mut doomed: Vec<PermId> =
+        g.creature_field(q).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased && rule.hits(g, m, q)).collect();
     doomed.sort_by(|&a, &b| crate::engine::zones::sac_worth(g, a).total_cmp(&crate::engine::zones::sac_worth(g, b)));
     crate::cardcode::sac_before_wipe(g, q, &doomed)?;
     Ok(())
@@ -1145,9 +1140,7 @@ fn redirect_response(
 /// the kraum seat's wipe rule (also the Diabolic Tutor one): the strongest opponent's creature power is 6 or more above mine
 fn behind_on_board(g: &Game, p: PlayerId) -> bool {
     let pow = |q: PlayerId| -> i32 {
-        g.player(q)
-            .perms
-            .iter()
+        g.creature_field(q)
             .filter(|&&m| g.perm(m).on_bf && !g.perm(m).phased && g.is_creature(m))
             .map(|&m| crate::engine::values::epow(g, m))
             .sum()

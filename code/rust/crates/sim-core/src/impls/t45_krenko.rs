@@ -81,7 +81,7 @@ fn named(g: &Game, m: PermId, name: &str) -> bool {
 
 /// p's live permanent with this name
 fn mine(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| live(g, m) && named(g, m, name))
+    g.player(p).perms.iter().copied().find(|&m| live(g, m) && !g.perm(m).neutered && named(g, m, name))
 }
 
 /// n damage to an opponent of p: one it kills first, else the biggest threat ("target player")
@@ -207,9 +207,7 @@ pub fn chirurgeon_regen(g: &mut Game, m: PermId) -> Res<bool> {
         return Ok(false);
     }
     let fod: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&x| x != m && live(g, x) && g.is_creature(x) && has_type(g, x, "goblin"))
         .collect();
@@ -393,9 +391,7 @@ fn untapper_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>, leg
         return Ok(vec![]);
     }
     let cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| {
             live(g, m)

@@ -214,7 +214,7 @@ fn lotus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
             // the last loyalty: only when Arzakon would die to the table anyway
             let power: i32 = g
                 .opps(p)
-                .flat_map(|q| g.player(q).perms.iter().copied())
+                .flat_map(|q| g.creature_field(q).copied())
                 .filter(|&m| live(g, m) && g.is_creature(m))
                 .map(|m| epow(g, m))
                 .sum();

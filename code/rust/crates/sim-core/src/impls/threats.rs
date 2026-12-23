@@ -48,7 +48,7 @@ pub const DUALCASTER: &str = "Dualcaster Mage";
 pub fn grishnakh_victim(g: &Game, p: PlayerId, max_pow: i32) -> Option<PermId> {
     let cands: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| {
             g.is_creature(m)
                 && !g.perm(m).phased

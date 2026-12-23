@@ -43,7 +43,7 @@ fn live(g: &Game, m: PermId) -> bool {
 
 /// p's creatures on the battlefield (not phased out)
 fn creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
+    g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
 }
 
 /// p's Bristly Bill, if he is out
@@ -148,7 +148,7 @@ fn damage_through(g: &Game, p: PlayerId, q: PlayerId, doubled: bool) -> i32 {
     }
     atk.sort_by_key(|a| -a.1);
     let mut blockers: Vec<PermId> =
-        g.player(q).perms.iter().copied().filter(|&b| live(g, b) && g.is_creature(b) && !g.perm(b).tapped).collect();
+        g.creature_field(q).copied().filter(|&b| live(g, b) && g.is_creature(b) && !g.perm(b).tapped).collect();
     let mut total = 0;
     for (a, pw) in atk {
         let mut cand: Vec<PermId> = blockers.iter().copied().filter(|&b| can_block(g, b, a)).collect();
@@ -273,8 +273,11 @@ fn canopy_ok(g: &Game, m: PermId, artifacts: bool) -> bool {
 /// the permanent a Canopy destroys: the chosen target if it is still legal, else the best of theirs
 fn canopy_target(g: &Game, p: PlayerId, ctx: &Ctx, artifacts: bool) -> Option<PermId> {
     ctx.target.filter(|&t| canopy_ok(g, t, artifacts)).or_else(|| {
-        let cands: Vec<PermId> =
-            g.opps(p).flat_map(|q| g.player(q).perms.clone()).filter(|&m| canopy_ok(g, m, artifacts)).collect();
+        let cands: Vec<PermId> = g
+            .opps(p)
+            .flat_map(|q| g.creature_field(q).copied().collect::<Vec<_>>())
+            .filter(|&m| canopy_ok(g, m, artifacts))
+            .collect();
         max_by(&cands, |m| pval(g, m) + if g.is_creature(m) { 1.0 } else { 0.0 })
     })
 }

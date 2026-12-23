@@ -13,7 +13,7 @@ use crate::flow::Res;
 use crate::hooks::{Call, Event, Sacrificed, TrigAct, Trigger};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::satsum::SatSum;
-use crate::state::{CopyExc, DataKey, Game, PermData, Val};
+use crate::state::{CopyExc, DataKey, Game, PermData, PhasedTokens, Val};
 use crate::sym::Sym;
 use crate::tag::Tag;
 
@@ -132,9 +132,7 @@ fn draw_cards(g: &mut Game, p: PlayerId, n: u32, step: bool, reveal: &mut Option
             // (our own creature with shroud or protection from Iron Man's colours is no legal target; hexproof is)
             let cols = find(g, p, Tag::Ironman).first().map_or(Colors::NONE, |&m| colors_of(g, m));
             let own: Vec<PermId> = g
-                .player(p)
-                .perms
-                .iter()
+                .creature_field(p)
                 .copied()
                 .filter(|&m| g.is_creature(m) && !g.perm(m).phased && !untargetable_by_its_controller(g, m, cols))
                 .collect();
@@ -147,7 +145,7 @@ fn draw_cards(g: &mut Game, p: PlayerId, n: u32, step: bool, reveal: &mut Option
                 // put), else at the opposing creature worth least
                 let theirs: Vec<PermId> = g
                     .opps(p)
-                    .flat_map(|q| g.player(q).perms.iter().copied())
+                    .flat_map(|q| g.creature_field(q).copied())
                     .filter(|&m| g.is_creature(m) && !untargetable(g, m) && !protected_from(g, m, cols))
                     .collect();
                 let key = |m: PermId| -pval(g, m) + if crate::engine::ward::has_ward(g, m) { 1000.0 } else { 0.0 };
@@ -716,10 +714,8 @@ pub fn leave(g: &mut Game, m: PermId) -> Res {
     }
     if on {
         g.player_mut(p).perms.retain(|&x| x != m);
-        if g.perm(m).token || g.perm(m).phys.is_some() {
-            // (a creature token land is listed in both: Astral Dragon; a copy of a land is listed among the lands)
-            g.player_mut(p).lands.retain(|&x| x != m);
-        }
+        // (a creature land, a copy of a land, and a creature token land, which is listed in both)
+        g.player_mut(p).lands.retain(|&x| x != m);
         g.perm_mut(m).on_bf = false;
         g.perm_mut(m).data.remove(DataKey::PhaseInWith);
         if !g.control_links.is_empty() {
@@ -743,8 +739,9 @@ pub fn leave(g: &mut Game, m: PermId) -> Res {
         {
             // a leave-caused trigger happens once more for each Teysa Karlov, Drivnod or Gandalf the White; a duration that
             // ends with the leaving ("until this leaves the battlefield") is not a trigger
+            // (a permanent that lost its abilities triggers nothing as it leaves; a duration still ends)
             let trigger = hooks::leave_hook_is_trigger(&imp, Event::Leaves);
-            let times = match (trigger, hushed) {
+            let times = match (trigger, hushed || g.perm(m).neutered) {
                 (true, true) => 0,
                 (true, false) => hooks::leave_trigger_times(g, p, m),
                 (false, _) => 1,
@@ -952,22 +949,94 @@ pub fn teferis_protection(g: &mut Game, p: PlayerId) {
     pl.life_locked = true;
     pl.ring_prot = true;
     pl.mana.clear();
-    let (perms, lands) = (pl.perms.clone(), pl.lands.clone());
-    for m in perms {
-        g.perm_mut(m).phased = true;
-    }
-    for l in lands {
-        g.perm_mut(l).tapped = true;
-    }
-    if !g.control_links.is_empty() {
-        crate::engine::control::end_links(g);
-    }
-    g.bf_ver += 1;
+    pl.phased_tokens = PhasedTokens {
+        treasures: pl.treasures,
+        foods: pl.foods,
+        clues: pl.clues,
+        bloods: pl.bloods,
+        incubator: pl.incubator,
+    };
+    let all: Vec<PermId> = pl.perms.iter().chain(&pl.lands).copied().collect();
+    phase_out(g, &all);
     crate::glog!(
         g,
         "    {} casts Teferi's Protection: life can't change, protection from everything, all phased out",
         g.player(p).name
     );
+}
+
+/// These permanents phase out at once (702.26): each with everything attached to it, which phases in again with it
+/// (702.26g); out of combat (506.4). Like any permanent, a phased-out land stays in its list, marked: readers skip it.
+/// Then the effects that lasted "for as long as" one of them was there end.
+pub fn phase_out(g: &mut Game, ms: &[PermId]) {
+    let mut any = false;
+    let mut todo: Vec<(PermId, Option<PlayerId>)> = ms.iter().map(|&m| (m, None)).collect();
+    while let Some((m, host_holder)) = todo.pop() {
+        let x = g.perm(m);
+        if !x.on_bf || x.phased {
+            continue;
+        }
+        let holder = host_holder.unwrap_or(x.owner);
+        let own = x.owner;
+        let x = g.perm_mut(m);
+        x.phased = true;
+        if holder != own {
+            x.data.set(DataKey::PhaseInWith, Val::Player(holder));
+        }
+        any = true;
+        crate::impls::land_auras::out_of_combat(g, m);
+        for q in &g.players {
+            todo.extend(q.perms.iter().filter(|&&a| g.perm(a).attached == Some(m)).map(|&a| (a, Some(holder))));
+        }
+    }
+    if any && !g.control_links.is_empty() {
+        crate::engine::control::end_links(g);
+    }
+    g.bf_ver += 1;
+}
+
+/// Destroy the counted tokens of q that are there (Treasure, Food, Clue, Blood, the Incubator: artifact tokens of mana
+/// value 0; a phased-out one does not exist, 702.26). Each leaves the battlefield and is put into a graveyard: the
+/// watchers of that fire (the engine writes them as `Event::Sacrifice` hooks marked as enter triggers; the watchers of a
+/// sacrifice alone are not among them). Returns how many were destroyed.
+pub fn destroy_counter_tokens(g: &mut Game, q: PlayerId) -> Res<u32> {
+    let there = g.player(q).tokens_there();
+    let kinds = [
+        ("Treasure", there.treasures),
+        ("Food", there.foods),
+        ("Clue", there.clues),
+        ("Blood", there.bloods),
+        ("Incubator", u32::from(there.incubator > 0)),
+    ];
+    let n: u32 = kinds.iter().map(|k| k.1).sum();
+    if n == 0 {
+        return Ok(0);
+    }
+    if !g.hooks.is_empty() {
+        let on_death = |g: &Game, src: PermId| {
+            g.perm(src).cd.and_then(|c| g.registry.get(c)).is_some_and(|imp| imp.is_enter_trigger(Event::Sacrifice))
+        };
+        for (kind, k) in kinds {
+            for _ in 0..k {
+                let call = Call::Sacrifice { p: q, what: Sacrificed::Token(kind) };
+                crate::engine::hooks::fire_trigger_where(g, Event::Sacrifice, call, &on_death, false)?;
+            }
+        }
+        // Angelic Sleuth: the Incubator token left with counters on it
+        if there.incubator > 0 {
+            crate::impls::t0_giada::sleuth_saw_counters_leave(g, q)?;
+        }
+    }
+    let st = g.turn_stamp();
+    let pl = g.player_mut(q);
+    pl.treasures -= there.treasures;
+    pl.foods -= there.foods;
+    pl.clues -= there.clues;
+    pl.bloods -= there.bloods;
+    pl.incubator -= there.incubator;
+    pl.tapped_treasures = pl.tapped_treasures.min(pl.treasures);
+    pl.left_turn = Some(st); // revolt
+    Ok(n)
 }
 
 /// q casts Teferi's Protection from hand at instant speed, if it can; true if it resolved
@@ -1031,6 +1100,22 @@ fn grace_last_chance(g: &mut Game, q: PlayerId) -> Res<bool> {
 // ------------------------------------------------------------------ dying
 /// m dies (cause: 'destroy', 'sac', 'sba', 'combat' ...). Python's `die`.
 pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
+    let p = g.perm(m).owner;
+    if !(g.land_creatures && !g.perm(m).token && g.player(p).lands.contains(&m)) {
+        return die_permanent(g, m, cause);
+    }
+    // a creature land that dies is also a land put into a graveyard from the battlefield
+    let (cd, orig) = (g.perm(m).real_card(), g.perm(m).orig);
+    let in_gy = |g: &Game| g.player(orig).gy.iter().filter(|&&c| c == cd).count();
+    let before = in_gy(g);
+    die_permanent(g, m, cause)?;
+    if !g.perm(m).on_bf && in_gy(g) > before && !g.hooks.is_empty() {
+        crate::engine::hooks::fire_trigger_for_land(g, m, Event::LandGy, Call::Cards { p, cards: vec![cd] })?;
+    }
+    Ok(())
+}
+
+fn die_permanent(g: &mut Game, m: PermId, cause: Sym) -> Res {
     let p = g.perm(m).owner;
     if !g.perm(m).on_bf {
         return Ok(());
@@ -1096,7 +1181,9 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
         }
         return exiled_from_bf(g, m, None);
     }
-    let selfdies = g.perm(m).cd.and_then(|c| g.registry.get(c).copied()).filter(|i| i.self_dies.is_some());
+    // (a permanent that lost its abilities has no "when this dies" of its own: 603.10a reads it as it was)
+    let selfdies = g.perm(m).cd.filter(|_| !g.perm(m).neutered);
+    let selfdies = selfdies.and_then(|c| g.registry.get(c).copied()).filter(|i| i.self_dies.is_some());
     if repl::no_graveyard(g, p) {
         leave(g, m)?; // Rest in Peace: exiled, so it never dies
         if !token || stands_for(g, m).is_some() {
@@ -1204,7 +1291,7 @@ fn die_triggers(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, selfdies: bool
     if creature && g.players.iter().any(|pl| pl.emblems.contains(&"seph")) {
         cardcode::emblem_dies(g)?; // Sephiroth, One-Winged Angel's emblem
     }
-    if card_tag_str(g, m, Tag::Fill) == Some("stitcher") {
+    if !g.perm(m).neutered && card_tag_str(g, m, Tag::Fill) == Some("stitcher") {
         for _ in 0..dies_times(g, p, m) {
             mill(g, p, 3)?;
         }
@@ -1292,7 +1379,7 @@ fn die_rest(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, creature: bool) ->
             }
         }
     }
-    if card_tag(g, m, Tag::Wurmcoil) {
+    if !g.perm(m).neutered && card_tag(g, m, Tag::Wurmcoil) {
         for _ in 0..dies_times(g, p, m) {
             if !trigger_window(g, p, Some(m), "two 3/3 Wurms", Some(5.0))? {
                 continue;
@@ -1350,7 +1437,7 @@ fn die_rest(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, creature: bool) ->
         g.player_mut(p).stat("undying", 1);
         return Ok(());
     }
-    let (undying, persist) = (d.has_kw("undying"), d.has_kw("persist"));
+    let (undying, persist) = (!x.neutered && d.has_kw("undying"), !x.neutered && d.has_kw("persist"));
     if (undying || persist) && x.orig == p && !is_cmd_card && !repl::no_graveyard(g, p) && returns_left(g, cd) {
         if undying && x.plus <= 0 && trigger_window(g, p, Some(m), "undying", None)? {
             enter(g, p, x.phys.unwrap_or(cd), Enter { undying: true, ..Enter::default() })?; // back with a +1/+1 counter
@@ -1865,6 +1952,9 @@ fn place_entry(g: &mut Game, e: &Entry) -> Res {
     }
     if e.land {
         g.perm_mut(m).sick = false;
+        g.player_mut(p).lands.push(m);
+    } else if g.db.get(cd).land {
+        g.land_creatures = true; // a creature land is a land: listed with them, walked by `creature_field`
         g.player_mut(p).lands.push(m);
     } else {
         g.player_mut(p).perms.push(m);
@@ -2383,7 +2473,7 @@ pub fn etb_static(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     if t.has(Tag::Mycoloth) {
         // devour 2: eat up to three tokens
         let toks: Vec<PermId> =
-            g.player(p).perms.iter().copied().filter(|&x| g.perm(x).token && g.is_creature(x)).take(3).collect();
+            g.creature_field(p).copied().filter(|&x| g.perm(x).token && g.is_creature(x)).take(3).collect();
         for &x in &toks {
             die(g, x, "sac")?;
         }
@@ -2392,7 +2482,7 @@ pub fn etb_static(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     if t.has(Tag::Spider) {
         // Old Fat Spider: hexproof on your best creature (like Boots)
         let cr: Vec<PermId> =
-            g.player(p).perms.iter().copied().filter(|&x| g.is_creature(x) && g.perm(x).cd.is_some()).collect();
+            g.creature_field(p).copied().filter(|&x| g.is_creature(x) && g.perm(x).cd.is_some()).collect();
         if let Some(b) = max_by(&cr, |x| if card_tag(g, x, Tag::Veyran) { 10.0 } else { 0.0 } + pval(g, x)) {
             g.perm_mut(m).attached = Some(b);
         }
@@ -2431,7 +2521,7 @@ fn bowmasters_pick(g: &Game, p: PlayerId, src: PermId) -> Option<crate::engine::
     let opps: Vec<PlayerId> = g.opps(p).collect();
     let x1: Vec<PermId> = opps
         .iter()
-        .flat_map(|&q| g.player(q).perms.iter().copied())
+        .flat_map(|&q| g.creature_field(q).copied())
         .filter(|&x| {
             g.is_creature(x)
                 && etgh(g, x) <= 1
@@ -2615,7 +2705,7 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         // End-Raze Forerunners: other creatures you control get +2/+2 and gain vigilance and trample until end of turn:
         // the ones there as it resolves (CR 611.2c), not the source and not a later entrant
         let others: Vec<PermId> =
-            g.player(p).perms.iter().copied().filter(|&x| x != m && g.is_creature(x) && !g.perm(x).phased).collect();
+            g.creature_field(p).copied().filter(|&x| x != m && g.is_creature(x) && !g.perm(x).phased).collect();
         for x in others {
             let y = g.perm_mut(x);
             y.eot_pt.0 += 2;
@@ -2651,7 +2741,7 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     }
     if t.has(Tag::Wurm) {
         for &q in &opps {
-            for x in g.player(q).perms.clone() {
+            for x in g.creature_field(q).copied().collect::<Vec<_>>() {
                 if g.is_creature(x) && !g.perm(x).phased {
                     g.perm_mut(x).eot_pt.0 -= 2;
                     g.perm_mut(x).eot_pt.1 -= 2;
@@ -2706,7 +2796,7 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     if t.has(Tag::Heir) {
         // Sephiroth, Planet's Heir: opponents' creatures get -2/-2
         for &q in &opps {
-            for x in g.player(q).perms.clone() {
+            for x in g.creature_field(q).copied().collect::<Vec<_>>() {
                 if !g.is_creature(x) || g.perm(x).phased {
                     continue;
                 }
@@ -2732,7 +2822,7 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
             }
         }
     }
-    if t.has(Tag::Uprising) && g.player(p).perms.iter().any(|&x| g.is_creature(x) && epow(g, x) >= 4) {
+    if t.has(Tag::Uprising) && g.creature_field(p).any(|&x| g.is_creature(x) && epow(g, x) >= 4) {
         draw(g, p, 1, false)?;
     }
     if let Some(n) = t.int(Tag::Tok) {
@@ -2872,7 +2962,7 @@ pub fn edict(g: &mut Game, q: PlayerId, least_power: bool) -> Res {
 /// `edict` for the i-th of n sacrifices (a person's prompt says "(1 of 2)" when n is more than one)
 pub fn edict_nth(g: &mut Game, q: PlayerId, least_power: bool, i: usize, n: usize) -> Res {
     let mut cr: Vec<PermId> =
-        g.player(q).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased && !no_sac(g, m)).collect();
+        g.creature_field(q).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased && !no_sac(g, m)).collect();
     if !cr.is_empty() && least_power {
         let lo = cr.iter().map(|&m| epow(g, m)).min().unwrap();
         cr.retain(|&m| epow(g, m) == lo);

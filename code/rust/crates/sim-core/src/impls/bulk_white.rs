@@ -75,7 +75,7 @@ fn name_of(g: &Game, c: CardId) -> &str {
 }
 
 fn creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
+    g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
 }
 
 fn is_artifact(g: &Game, m: PermId) -> bool {
@@ -258,7 +258,7 @@ fn gatekeeper_target(g: &Game, p: PlayerId, keeper: Option<PermId>) -> Option<(f
 fn exit_target(g: &Game, p: PlayerId, me: Option<PermId>) -> Option<(f64, PermId)> {
     let mut best: Option<(f64, PermId)> = None;
     for q in g.players.iter().filter(|x| x.alive).map(|x| x.id).collect::<Vec<_>>() {
-        for &m in &g.player(q).perms {
+        for &m in g.creature_field(q) {
             if !live(g, m) || Some(m) == me || !g.is_creature(m) {
                 continue;
             }
@@ -1094,7 +1094,7 @@ fn lay_down_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym>
 fn repel_targets(g: &Game, p: PlayerId) -> Vec<PermId> {
     let mut cands: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied().collect::<Vec<_>>())
+        .flat_map(|q| g.creature_field(q).copied().collect::<Vec<_>>())
         .filter(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped && !untargetable(g, m))
         .collect();
     cands.sort_by(|&a, &b| epow(g, b).cmp(&epow(g, a)));
@@ -1430,9 +1430,7 @@ fn ardenn_combat_human(g: &mut Game, p: PlayerId, src: Src) -> Res {
     // Ardenn is white: a creature with protection from white is no target
     let cols = crate::engine::values::colors_of(g, src);
     let holders: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| live(g, m) && g.is_creature(m) && !crate::engine::values::protected_from(g, m, cols))
         .collect();
@@ -1510,9 +1508,7 @@ fn paladin_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     }
     let pick = if m == src {
         let cs: Vec<PermId> = g
-            .player(o)
-            .perms
-            .iter()
+            .creature_field(o)
             .copied()
             .filter(|&x| x != src && g.perm(x).on_bf && g.is_creature(x) && soulbond_partner(g, x).is_none())
             .collect();
@@ -1644,7 +1640,7 @@ fn skyhunter_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Pla
         if !human {
             return Ok(super::cloud::best_holder(g, p));
         }
-        let mine: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
+        let mine: Vec<PermId> = g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
         crate::human::gaps_t2::pick_target(
             g,
             p,

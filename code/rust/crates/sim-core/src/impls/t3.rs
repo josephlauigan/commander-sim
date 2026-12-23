@@ -56,17 +56,17 @@ pub(crate) fn controls(g: &Game, p: PlayerId, m: PermId) -> bool {
 
 /// p's creatures (phased ones too, as Python's `m.creature for m in p.perms`)
 pub(crate) fn creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m)).collect()
+    g.creature_field(p).copied().filter(|&m| g.is_creature(m)).collect()
 }
 
 /// p's creatures that aren't phased out
 pub(crate) fn live_creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect()
+    g.creature_field(p).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect()
 }
 
 /// the opponents' creatures (phased ones too)
 pub(crate) fn opp_creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.opps(p).flat_map(|q| g.player(q).perms.iter().copied()).filter(|&m| g.is_creature(m)).collect()
+    g.opps(p).flat_map(|q| g.creature_field(q).copied()).filter(|&m| g.is_creature(m)).collect()
 }
 
 /// the card's types include t (Python's `m.cd is not None and 'A' in m.cd.types`)
@@ -135,7 +135,7 @@ pub(crate) fn best_target_any(g: &mut Game, p: PlayerId, n: i32) -> Res {
     }
     let tg: Vec<PermId> = opps
         .iter()
-        .flat_map(|&q| g.player(q).perms.iter().copied())
+        .flat_map(|&q| g.creature_field(q).copied())
         .filter(|&m| g.is_creature(m) && !untargetable(g, m) && etgh(g, m) <= n)
         .collect();
     match max_by(&tg, |m| pval(g, m)) {

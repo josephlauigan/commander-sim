@@ -847,9 +847,7 @@ pub fn abilities_of(g: &mut Game, p: PlayerId, m: PermId) -> Res<Vec<(String, Ab
     if let Some(n) = legal::equip_cost(g, m) {
         // the cheapest it costs onto any creature of yours (Puresteel Paladin, Auriok Steelshaper ...)
         let least = g
-            .player(p)
-            .perms
-            .iter()
+            .creature_field(p)
             .filter(|&&x| g.is_creature(x) && !g.perm(x).phased && x != m)
             .filter_map(|&x| legal::equip_cost_to(g, p, m, x))
             .min()
@@ -926,13 +924,8 @@ fn use_perm(g: &mut Game, p: PlayerId, m: PermId) -> Res<Option<String>> {
     let (label, kind) = abil.into_iter().nth(k).unwrap();
     match kind {
         AbilityKind::Equip => {
-            let cre: Vec<PermId> = g
-                .player(p)
-                .perms
-                .iter()
-                .copied()
-                .filter(|&x| g.is_creature(x) && !g.perm(x).phased && x != m)
-                .collect();
+            let cre: Vec<PermId> =
+                g.creature_field(p).copied().filter(|&x| g.is_creature(x) && !g.perm(x).phased && x != m).collect();
             if cre.is_empty() {
                 return Ok(Some("You have no creature to equip.".into()));
             }
@@ -1265,7 +1258,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     if d.tags.has(Tag::Needsac) {
         // Diabolic Intent: sacrifice a creature as you cast it
         let cre: Vec<PermId> =
-            g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
+            g.creature_field(p).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
         if cre.is_empty() {
             return Ok(Some(format!("{cname} needs a creature to sacrifice as you cast it, and you control none.")));
         }
@@ -1466,7 +1459,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         // Dread Return's flashback: sacrifice three creatures
         for i in 0..3 {
             let cre: Vec<PermId> =
-                g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
+                g.creature_field(p).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
             choices::sacrifice_creature(
                 g,
                 p,

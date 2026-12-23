@@ -384,13 +384,13 @@ pub fn evasion_blocked(g: &Game, b: PermId, a: PermId) -> bool {
 // ================================================================== Valgavoth, Terror Eater
 /// is m Valgavoth, Terror Eater ("Ward—Sacrifice three nonland permanents"): a pure check
 pub fn has_sac_ward(g: &Game, m: PermId) -> bool {
-    named(g, m, VALGAVOTH)
+    !g.perm(m).neutered && named(g, m, VALGAVOTH)
 }
 
 /// engine/removal.rs `legal_targets`: p can't pay Valgavoth's ward (fewer than three nonland permanents), so it
 /// doesn't aim removal at it
 pub fn ward_blocks(g: &Game, p: PlayerId, m: PermId) -> bool {
-    named(g, m, VALGAVOTH) && ward_fodder(g, p, m).len() < 3
+    has_sac_ward(g, m) && ward_fodder(g, p, m).len() < 3
 }
 
 /// actor's three least valuable nonland permanents (fewer if it has fewer)
@@ -546,7 +546,7 @@ fn vilis_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Re
         return Ok(vec![]);
     }
     let theirs: Vec<PermId> =
-        g.opps(p).flat_map(|q| g.player(q).perms.iter().copied()).filter(|&m| live(g, m) && g.is_creature(m)).collect();
+        g.opps(p).flat_map(|q| g.creature_field(q).copied()).filter(|&m| live(g, m) && g.is_creature(m)).collect();
     let theirs: Vec<PermId> = theirs.into_iter().filter(|&m| !crate::engine::values::untargetable(g, m)).collect();
     let ones: Vec<PermId> = theirs.iter().copied().filter(|&m| etgh(g, m) <= 1).collect();
     if let Some(t) = max_by(&ones, |m| pval(g, m)) {
@@ -585,7 +585,7 @@ fn vilis_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 // ================================================================== Strength of the Harvest // Haven of the Harvest
 /// Enchanted creature gets +1/+1 for each creature and/or enchantment you control.
 fn harvest_bonus(g: &Game, p: PlayerId, _a: PermId, _m: PermId) -> (i32, i32) {
-    let k = g.player(p).perms.iter().filter(|&&x| live(g, x) && (g.is_creature(x) || is_ench(g, x))).count() as i32;
+    let k = g.creature_field(p).filter(|&&x| live(g, x) && (g.is_creature(x) || is_ench(g, x))).count() as i32;
     (k, k)
 }
 
@@ -632,7 +632,7 @@ fn calix_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if owner(g, m) != o || !is_ench(g, m) {
         return Ok(());
     }
-    let cr: Vec<PermId> = g.player(o).perms.iter().copied().filter(|&x| live(g, x) && g.is_creature(x)).collect();
+    let cr: Vec<PermId> = g.creature_field(o).copied().filter(|&x| live(g, x) && g.is_creature(x)).collect();
     let Some(t) = max_by(&cr, |x| pval(g, x) + if g.perm(x).fly { 2.0 } else { 0.0 }) else { return Ok(()) };
     if trigger_window(g, o, Some(src), "a +1/+1 counter on target creature", Some(1.5))? && live(g, t) {
         repl::put_plus(g, t, 1);

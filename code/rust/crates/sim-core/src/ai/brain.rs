@@ -558,13 +558,8 @@ pub fn spare_creature(g: &Game, p: PlayerId) -> Option<PermId> {
 /// Diabolic Intent. The cheapest non-commander first.
 pub fn planned_fodder(g: &Game, p: PlayerId) -> Option<PermId> {
     g.player(p).plan_tutor?;
-    let cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&m| g.is_creature(m) && !g.perm(m).phased && !g.perm(m).army)
-        .collect();
+    let cands: Vec<PermId> =
+        g.creature_field(p).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased && !g.perm(m).army).collect();
     let worth = |m: PermId| super::values::pval_for(g, p, m) + if g.perm(m).is_cmd { 100.0 } else { 0.0 };
     min_by(&cands, worth)
 }
@@ -2045,7 +2040,7 @@ pub fn choose_defender(g: &mut Game, p: PlayerId) -> PlayerId {
         if has(g, q, Tag::Tergrid) {
             u += TERGRID_ATTACK; // Tergrid, God of Fright keeps every edict and discard: the table races it
         }
-        let blockers = g.player(q).perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).tapped).count();
+        let blockers = g.creature_field(q).filter(|&&m| g.is_creature(m) && !g.perm(m).tapped).count();
         u -= 0.15 * blockers as f64 * (1.0 - aggr);
         if !g.hooks.is_empty() {
             // attack taxes and caps on q

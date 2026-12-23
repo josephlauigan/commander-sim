@@ -453,7 +453,7 @@ const MECH: &str = "Imposter Mech";
 fn mech_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
     let mut cands = copy_targets(g, Kind::Creature);
     cands.retain(|&x| g.perm(x).owner != p);
-    let power: i32 = g.player(p).perms.iter().filter(|&&m| g.is_creature(m)).map(|&m| epow(g, m).max(0)).sum();
+    let power: i32 = g.creature_field(p).filter(|&&m| g.is_creature(m)).map(|&m| epow(g, m).max(0)).sum();
     let Some((t, v)) = best_of(g, p, &cands, &clone_exc(g, c)) else { return 0 };
     let v = if power >= 3 { 0.8 * v } else { 0.5 * copy_etb(g, p, t) };
     if v >= 2.0 { 50 + (3.0 * v).min(25.0) as i32 } else { 0 }

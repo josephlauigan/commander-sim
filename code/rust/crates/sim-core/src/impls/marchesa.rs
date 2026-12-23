@@ -129,9 +129,7 @@ pub fn card_etb_value(g: &Game, p: PlayerId, c: Option<CardId>) -> f64 {
         "Accursed Marauder" => {
             let n = opps
                 .iter()
-                .filter(|&&q| {
-                    g.player(q).perms.iter().any(|&m| g.is_creature(m) && !g.perm(m).token && !g.perm(m).phased)
-                })
+                .filter(|&&q| g.creature_field(q).any(|&m| g.is_creature(m) && !g.perm(m).token && !g.perm(m).phased))
                 .count();
             return 1.2 * n as f64;
         }
@@ -277,9 +275,7 @@ fn marauder(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
             continue;
         }
         let cr: Vec<PermId> = g
-            .player(q)
-            .perms
-            .iter()
+            .creature_field(q)
             .copied()
             .filter(|&x| g.is_creature(x) && !g.perm(x).phased && !g.perm(x).token)
             .collect();
@@ -674,7 +670,7 @@ fn stairwell_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     }
     let crawler =
         controls_named(g, p, "Gravecrawler") || g.player(p).gy.iter().any(|&c| &*g.db.get(c).name == "Gravecrawler");
-    let other_zombie = g.player(p).perms.iter().any(|&m| {
+    let other_zombie = g.creature_field(p).any(|&m| {
         g.is_creature(m)
             && !g.perm(m).phased
             && g.perm(m).ability_name(&g.db) != "Gravecrawler"
@@ -814,8 +810,7 @@ fn monument_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
 /// resolves (Ophiomancer, or a live Stairwell with creature cards in the graveyard); 80 when its Tombspawn are doomed
 /// now, 62 on a wide board, else 55
 fn monument_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
-    let cr: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| !g.perm(m).phased && g.is_creature(m)).collect();
+    let cr: Vec<PermId> = g.creature_field(p).copied().filter(|&m| !g.perm(m).phased && g.is_creature(m)).collect();
     let exp = cr.iter().filter(|&&m| mon_tier(g, p, m) <= 1).count();
     let stair = g.player(p).perms.iter().any(|&m| g.perm(m).ability_name(&g.db) == STAIRWELL && stair_live(g, m))
         && gy_creatures(g, p) >= 1;

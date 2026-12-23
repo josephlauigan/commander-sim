@@ -19,7 +19,7 @@ use serde_json::{Value, json};
 /// could creature m attack now (by the rules, not by whether it should)
 pub fn can_attack(g: &Game, p: PlayerId, m: PermId) -> bool {
     let x = g.perm(m);
-    if !g.is_creature(m) || x.tapped || x.phased || !g.player(p).perms.contains(&m) {
+    if !g.is_creature(m) || x.tapped || x.phased || !g.creature_field(p).any(|&y| y == m) {
         return false;
     }
     if x.sick && !(g.player(p).haste_all || has_haste(g, m)) {
@@ -239,13 +239,8 @@ pub fn human_blocks(
 ) -> Res<Vec<(PermId, PermId)>> {
     let mut assign: Vec<(PermId, PermId)> = vec![];
     let mut used: Vec<PermId> = vec![];
-    let blockers: Vec<PermId> = g
-        .player(d)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&m| g.is_creature(m) && !g.perm(m).tapped && !g.perm(m).phased)
-        .collect();
+    let blockers: Vec<PermId> =
+        g.creature_field(d).copied().filter(|&m| g.is_creature(m) && !g.perm(m).tapped && !g.perm(m).phased).collect();
     let total: i32 = atk.iter().filter(|&&a| g.player(p).perms.contains(&a)).map(|&a| epow(g, a)).ssum();
     let Some(h) = human_of(g, d) else { return Ok(vec![]) };
     let show = h.live();

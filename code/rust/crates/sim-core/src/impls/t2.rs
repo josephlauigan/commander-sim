@@ -156,7 +156,7 @@ fn any_target_pick_in(g: &Game, p: PlayerId, n: i32, strict: bool, ok: &dyn Fn(T
     }
     let tg: Vec<PermId> = all
         .iter()
-        .flat_map(|&q| g.player(q).perms.iter().copied())
+        .flat_map(|&q| g.creature_field(q).copied())
         .filter(|&m| {
             g.is_creature(m)
                 && !untargetable(g, m)
@@ -177,7 +177,7 @@ fn any_target_pick_in(g: &Game, p: PlayerId, n: i32, strict: bool, ok: &dyn Fn(T
                 // worth most that can be
                 let cs: Vec<PermId> = all
                     .iter()
-                    .flat_map(|&q| g.player(q).perms.iter().copied())
+                    .flat_map(|&q| g.creature_field(q).copied())
                     .filter(|&m| g.is_creature(m) && ok(Tgt::Perm(m)))
                     .collect();
                 max_by(&cs, |m| pval(g, m)).map(TrigChoice::of_perm)
@@ -329,9 +329,7 @@ pub fn flicker_worth(g: &Game, p: PlayerId, m: PermId) -> f64 {
 /// Teleportation Circle, Soulherder): any of their creatures (and, for the Circle, artifacts), or none.
 fn human_flicker(g: &mut Game, src: PermId, p: PlayerId, other: bool, rocks: bool) -> Res {
     let cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| {
             (m != src || !other)
@@ -375,9 +373,7 @@ pub fn end_step_flicker(g: &mut Game, src: PermId, p: PlayerId, other: bool, roc
     }
     stat(g, p, &format!("flicker_chance {sname}"));
     let mut cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| {
             (m != src || !other)
@@ -572,16 +568,14 @@ fn flickering_hound(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res 
     stat(g, p, "flicker_chance Flickering Hound");
     if crate::human::is_human(g, p) {
         let cands: Vec<PermId> =
-            g.player(p).perms.iter().copied().filter(|&m| m != src && g.is_creature(m) && !g.perm(m).phased).collect();
+            g.creature_field(p).copied().filter(|&m| m != src && g.is_creature(m) && !g.perm(m).phased).collect();
         if cands.is_empty() || !trigger_window(g, p, Some(src), "blink a creature", None)? {
             return Ok(());
         }
         return flicker_choice(g, src, p, cands);
     }
     let mut cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| m != src && g.is_creature(m) && flicker_worth(g, p, m) > 0.0)
         .collect();
@@ -618,9 +612,7 @@ fn blink_option(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
         return Ok(vec![]);
     }
     let cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| g.is_creature(m) && (m != src || !other) && blink_value(g, p, m) >= 3)
         .collect();
@@ -805,7 +797,7 @@ fn balefire(g: &mut Game, src: Src, _p: PlayerId, a: PermId, d: PlayerId, dmg: i
         if trigger_window(g, o, Some(src), &label, Some(6.0))? {
             let ll = crate::engine::life::has_lifelink(g, src);
             let mut dealt = 0i32;
-            for m in g.player(d).perms.clone() {
+            for m in g.creature_field(d).copied().collect::<Vec<_>>() {
                 if g.is_creature(m) {
                     if ll {
                         dealt = dealt.saturating_add(crate::engine::life::creature_damage(g, o, Some(src), m, dmg));
@@ -866,7 +858,7 @@ fn serenity(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     for _ in 0..3 {
         let cands: Vec<PermId> = g
             .opps(o)
-            .flat_map(|q| g.player(q).perms.iter().copied())
+            .flat_map(|q| g.creature_field(q).copied())
             .filter(|&x| g.is_creature(x) && !untargetable(g, x))
             .collect();
         let Some(x) = max_by(&cands, |x| pval(g, x)) else { break };
@@ -905,7 +897,7 @@ fn serenity_leave(g: &mut Game, src: Src, _m: PermId) -> Res {
 fn avacyn(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let o = owner(g, src);
     if m == src && trigger_window(g, o, Some(src), "your creatures gain indestructible", Some(5.0))? {
-        for x in g.player(o).perms.clone() {
+        for x in g.creature_field(o).copied().collect::<Vec<_>>() {
             if g.is_creature(x) {
                 eot_kw(g, x, "indestructible");
             }
@@ -956,7 +948,7 @@ fn glorybringer(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
     }
     let cands: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| g.is_creature(m) && !has_type(g, m, "dragon") && !untargetable(g, m) && etgh(g, m) <= 4)
         .collect();
     if let Some(best) = max_by(&cands, |m| pval(g, m))
@@ -984,7 +976,7 @@ fn thundermaw(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     for q in g.opps(o).collect::<Vec<_>>() {
-        for x in g.player(q).perms.clone() {
+        for x in g.creature_field(q).copied().collect::<Vec<_>>() {
             if !g.perm(x).phased && g.is_creature(x) && (g.perm(x).fly || crate::dsl::has_kw(g, x, "flying")) {
                 g.perm_mut(x).tapped = true;
                 let n = crate::engine::life::creature_damage(g, o, Some(src), x, 1);
@@ -1499,9 +1491,7 @@ fn pod(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>>
     }
     let cost = crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 1);
     let fod: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| {
             g.is_creature(m) && !g.perm(m).token && !g.perm(m).phased && g.perm(m).cd.is_some() && !g.perm(m).is_cmd
@@ -1572,9 +1562,7 @@ fn pod_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 }
 
 fn leap_fodder(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p)
-        .perms
-        .iter()
+    g.creature_field(p)
         .copied()
         .filter(|&m| g.is_creature(m) && (g.perm(m).token || pval(g, m) < 2.0) && !g.perm(m).is_cmd)
         .collect()
@@ -1625,8 +1613,7 @@ fn victimize(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
         }
         return Ok("gy");
     }
-    let fod: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).is_cmd).collect();
+    let fod: Vec<PermId> = g.creature_field(p).copied().filter(|&m| g.is_creature(m) && !g.perm(m).is_cmd).collect();
     let Some(f) = min_by(&fod, |m| pval(g, m)) else { return Ok("gy") };
     die(g, f, "sac")?;
     let mut cs: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&x| g.db.get(x).creature).collect();
@@ -1644,7 +1631,7 @@ fn victimize(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
 fn victimize_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     let pl = g.player(p);
     let big = pl.gy.iter().filter(|&&x| g.db.get(x).creature && bomb_or_pow(g, x) >= 4).count() >= 1;
-    let fodder = pl.perms.iter().any(|&m| g.is_creature(m) && (g.perm(m).token || pval(g, m) < 2.5));
+    let fodder = g.creature_field(pl.id).any(|&m| g.is_creature(m) && (g.perm(m).token || pval(g, m) < 2.5));
     if big && fodder { 58 } else { 0 }
 }
 
@@ -1740,13 +1727,8 @@ fn prince(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if !trigger_window(g, o, Some(src), "blink a creature or gain 3 life", None)? {
         return Ok(());
     }
-    let cands: Vec<PermId> = g
-        .player(o)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&x| x != src && g.is_creature(x) && blink_value(g, o, x) >= 3)
-        .collect();
+    let cands: Vec<PermId> =
+        g.creature_field(o).copied().filter(|&x| x != src && g.is_creature(x) && blink_value(g, o, x) >= 3).collect();
     match max_by(&cands, |x| blink_value(g, o, x) as f64) {
         Some(t) => {
             blink(g, o, t)?;
@@ -1780,9 +1762,7 @@ fn value_blink(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
         return Ok(vec![]);
     }
     let cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| {
             g.is_creature(m) && !g.perm(m).token && blink_value(g, p, m) >= 3 && !(resto && has_type(g, m, "angel"))

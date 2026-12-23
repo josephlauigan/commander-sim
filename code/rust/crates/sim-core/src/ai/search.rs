@@ -428,7 +428,7 @@ pub fn strength_seen(g: &Game, viewer: PlayerId, q: PlayerId) -> f64 {
     use crate::engine::values::epow;
     let pl = g.player(q);
     let life = pl.life.clamp(0, 60) as f64;
-    let live = || pl.perms.iter().copied().filter(|&m| !g.perm(m).phased);
+    let live = || g.creature_field(pl.id).copied().filter(|&m| !g.perm(m).phased);
     let board = live().map(|m| board_value(g, m)).psum(); // --- ai-eval: was pval
     let power = live().filter(|&m| g.is_creature(m)).map(|m| epow(g, m) as f64).sum::<f64>(); // whole numbers
     0.25 * life

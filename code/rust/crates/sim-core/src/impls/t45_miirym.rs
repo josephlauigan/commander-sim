@@ -328,7 +328,7 @@ pub fn wrathful_deal(g: &mut Game, p: PlayerId, n: i32) -> Res {
     }
     let tg: Vec<PermId> = opps
         .iter()
-        .flat_map(|&q| g.player(q).perms.iter().copied())
+        .flat_map(|&q| g.creature_field(q).copied())
         .filter(|&m| {
             live(g, m)
                 && g.is_creature(m)

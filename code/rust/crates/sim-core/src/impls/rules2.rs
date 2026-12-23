@@ -499,9 +499,7 @@ fn crew(g: &mut Game, src: Src, p: PlayerId) -> Res {
         return Ok(());
     }
     let mut cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| g.is_creature(m) && !g.perm(m).tapped && !g.perm(m).phased && m != src)
         .collect();
@@ -537,12 +535,7 @@ fn crew(g: &mut Game, src: Src, p: PlayerId) -> Res {
 /// attacking copies a token
 fn chariot_copy(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> Res<Vec<PermId>> {
     let toks = |g: &Game| -> Vec<PermId> {
-        g.player(p)
-            .perms
-            .iter()
-            .copied()
-            .filter(|&m| g.perm(m).token && g.is_creature(m) && !g.perm(m).phased)
-            .collect()
+        g.creature_field(p).copied().filter(|&m| g.perm(m).token && g.is_creature(m) && !g.perm(m).phased).collect()
     };
     if atk.contains(&src) && !toks(g).is_empty() && trigger_window(g, p, Some(src), "copy a token", None)? {
         let ts = toks(g);
@@ -571,7 +564,8 @@ pub fn embercleave_cost(g: &Game, p: PlayerId) -> i32 {
     if pl.attacking != Some(g.turn_stamp()) {
         return 0;
     }
-    -(pl.perms.iter().filter(|&&m| g.is_creature(m) && g.perm(m).tapped && pl.attackers.contains(&m)).count() as i32)
+    -(g.creature_field(pl.id).filter(|&&m| g.is_creature(m) && g.perm(m).tapped && pl.attackers.contains(&m)).count()
+        as i32)
 }
 
 /// flash, costs {1} less per attacking creature, attaches on entry: cast after attackers are declared
@@ -808,9 +802,7 @@ fn obnix_casualty(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     }
     let o = g.perm(src).owner;
     let fod: Vec<PermId> = g
-        .player(o)
-        .perms
-        .iter()
+        .creature_field(o)
         .copied()
         .filter(|&x| {
             g.is_creature(x)
@@ -842,12 +834,8 @@ fn obnix_copy(g: &mut Game, o: PlayerId, src: PermId, n: i32) -> Res {
 
 // ================================================================== overload: Winds of Abandon
 fn winds_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
-    let opp_value = g
-        .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
-        .filter(|&m| g.is_creature(m))
-        .map(|m| pval(g, m))
-        .psum();
+    let opp_value =
+        g.opps(p).flat_map(|q| g.creature_field(q).copied()).filter(|&m| g.is_creature(m)).map(|m| pval(g, m)).psum();
     if total_mana_spell(g, p, _c, false) >= 6 && opp_value >= 12.0 {
         62
     } else if best_opp_creature(g, p, |_, _| true).is_some() {
@@ -865,7 +853,7 @@ fn winds(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
         pay_spell(g, p, c, 4, "", false)?;
         for q in g.opps(p).collect::<Vec<_>>() {
             let mut n = 0;
-            for m in g.player(q).perms.clone() {
+            for m in g.creature_field(q).copied().collect::<Vec<_>>() {
                 if g.is_creature(m) && !g.perm(m).phased {
                     exile_perm(g, m)?;
                     n += 1;
@@ -1002,7 +990,7 @@ fn harmonize(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Ve
     if post != Some(false) {
         return Ok(vec![]);
     }
-    let red = g.player(p).perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).tapped).map(|&m| epow(g, m)).max();
+    let red = g.creature_field(p).filter(|&&m| g.is_creature(m) && !g.perm(m).tapped).map(|&m| epow(g, m)).max();
     let Some(paid) = harmonize_x(g, p, c) else { return Ok(vec![]) };
     let x = paid + red.unwrap_or(0);
     if x < 3 {
@@ -1017,7 +1005,7 @@ fn harmonize_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let untapped: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).tapped).collect();
+        g.creature_field(p).copied().filter(|&m| g.is_creature(m) && !g.perm(m).tapped).collect();
     let tapper = max_by(&untapped, |m| epow(g, m) as f64);
     let r = tapper.map_or(0, |m| epow(g, m));
     if let Some(m) = tapper {
@@ -1080,11 +1068,7 @@ fn beseech(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
         && castable(g, p, x, "hand")
         && beseech_free_ok(g, p, x)
     {
-        if g.perm(m).token {
-            leave(g, m)?;
-        } else {
-            die(g, m, "sac")?;
-        }
+        die(g, m, "sac")?; // (a token is sacrificed too: the sacrifice triggers see it)
         remove_card(&mut g.player_mut(p).hand, x);
         crate::glog!(g, "    bargained: {} is cast free", g.db.get(x).name);
         cast_card(g, p, x, "lib", Ctx::default())?;
@@ -1291,9 +1275,8 @@ fn wishclaw_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
             && on(g, p, src)
             && wishes(g, src) > 0
         {
-            crate::impls::kr_weaponry::control_changed(g, src);
-            g.perm_mut(src).owner = q;
-            crate::engine::control::relist(g, src);
+            use crate::engine::control::{Duration, gain_control};
+            gain_control(g, q, src, Duration::Permanent);
             g.perm_mut(src).tapped = false;
             crate::glog!(g, "    {} gains control of Wishclaw Talisman", pname(g, q));
         }
@@ -1595,7 +1578,7 @@ fn displacer(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec
     }
     let toks: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| g.perm(m).token && g.is_creature(m) && !untargetable(g, m))
         .collect();
     let Some(t) = max_by(&toks, |m| epow(g, m) as f64) else { return Ok(vec![]) };
@@ -1655,7 +1638,7 @@ fn prince_targets(g: &Game, o: PlayerId, src: PermId) -> Vec<PermId> {
     let white = colors_of(g, src);
     g.players
         .iter()
-        .flat_map(|q| q.perms.iter().copied())
+        .flat_map(|q| g.creature_field(q.id).copied())
         .filter(|&x| {
             x != src
                 && g.perm(x).orig == o
@@ -1729,7 +1712,7 @@ fn bcg_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !ability_window(g, p, Some(src), "Goblins get +1/+0", None, None)? {
         return Ok(true);
     }
-    for m in g.player(p).perms.clone() {
+    for m in g.creature_field(p).copied().collect::<Vec<_>>() {
         if g.is_creature(m) && has_type(g, m, "goblin") {
             super::t3::eot(g, m, 1, 0);
         }
@@ -1785,7 +1768,7 @@ fn purph_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !ability_window(g, p, Some(src), "creatures get +1/+0", None, None)? {
         return Ok(true);
     }
-    for m in g.player(p).perms.clone() {
+    for m in g.creature_field(p).copied().collect::<Vec<_>>() {
         if g.is_creature(m) {
             super::t3::eot(g, m, 1, 0);
         }
@@ -1844,9 +1827,7 @@ fn resplendent_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool
 }
 
 fn rionya_cands(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
-    g.player(p)
-        .perms
-        .iter()
+    g.creature_field(p)
         .copied()
         .filter(|&m| g.is_creature(m) && m != src && g.perm(m).cd.is_some() && !g.perm(m).phased)
         .collect()
@@ -1867,7 +1848,7 @@ fn rionya_x(g: &mut Game, src: Src, p: PlayerId) -> Res<Vec<PermId>> {
     for _ in 0..x {
         for tok in crate::engine::zones::token_copy_of(g, p, t, &[])? {
             g.perm_mut(tok).sick = false; // "They gain haste": no part of the copy (CR 707.2)
-            g.perm_mut(tok).data.set(DataKey::Rionya, Val::Bool(true));
+            g.perm_mut(tok).data.set(DataKey::Rionya, Val::Player(p)); // the delayed exile, p's
             out.push(tok);
         }
     }
@@ -1875,17 +1856,41 @@ fn rionya_x(g: &mut Game, src: Src, p: PlayerId) -> Res<Vec<PermId>> {
     Ok(out)
 }
 
-fn rionya_exile(g: &mut Game, src: Src, p: PlayerId) -> Res {
-    let copies = |g: &Game| -> Vec<PermId> {
-        g.field(p).into_iter().filter(|&m| g.mark(m, DataKey::Rionya).is_some_and(Val::truthy)).collect()
-    };
-    if p == g.perm(src).owner
-        && !copies(g).is_empty()
-        && trigger_window(g, p, Some(src), "exile the token copies", Some(1.0))?
-    {
-        for m in copies(g) {
-            leave(g, m)?;
-            crate::engine::zones::exiled_from_bf(g, m, None)?;
+/// "Exile them at the beginning of the next end step": a delayed trigger of its own, which needs Rionya no longer
+/// (603.7: she may be gone, or a land under an Aura). `turn::end_step` takes the tokens `rionya_due` as the step begins.
+pub fn rionya_due(g: &Game) -> Vec<(PlayerId, PermId)> {
+    let mut due = vec![];
+    for q in g.players.iter().filter(|q| q.alive) {
+        for m in g.field(q.id) {
+            match g.mark(m, DataKey::Rionya) {
+                Some(Val::Player(by)) => due.push((*by, m)),
+                Some(v) if v.truthy() => due.push((q.id, m)),
+                _ => {}
+            }
+        }
+    }
+    due
+}
+
+/// the delayed exile of `rionya_due`'s tokens, one trigger for each player who made some
+pub fn rionya_exile(g: &mut Game, mut due: Vec<(PlayerId, PermId)>) -> Res {
+    for &(_, m) in &due {
+        g.unmark(m, DataKey::Rionya); // used up either way
+    }
+    while let Some(&(p, _)) = due.first() {
+        let mine: Vec<PermId> = due.iter().filter(|x| x.0 == p).map(|x| x.1).collect();
+        due.retain(|x| x.0 != p);
+        let there = |g: &Game, m: PermId| g.perm(m).on_bf && !g.perm(m).phased;
+        if g.player(p).alive
+            && mine.iter().any(|&m| there(g, m))
+            && trigger_window(g, p, None, "Rionya: exile the token copies", Some(1.0))?
+        {
+            for &m in &mine {
+                if there(g, m) {
+                    leave(g, m)?;
+                    crate::engine::zones::exiled_from_bf(g, m, None)?;
+                }
+            }
         }
     }
     Ok(())
@@ -2063,7 +2068,7 @@ fn finale(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
         enter(g, p, y, Enter::default())?;
     }
     if x >= 10 {
-        for m in g.player(p).perms.clone() {
+        for m in g.creature_field(p).copied().collect::<Vec<_>>() {
             if g.is_creature(m) {
                 super::t3::eot(g, m, x, x);
                 g.perm_mut(m).sick = false;
@@ -2268,7 +2273,6 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, "Resplendent Angel")?.options = Some(resplendent_pump);
     let c = r.card(db, "Rionya, Fire Dancer")?;
     c.combat_start = Some(rionya_x);
-    c.end_step = Some(rionya_exile);
     // Stoneforge Mystic, Gilded Goose, Destiny Spinner
     r.card(db, "Stoneforge Mystic")?.options = Some(sfm_put);
     r.card(db, "Gilded Goose")?.options = Some(goose_food);

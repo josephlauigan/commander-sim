@@ -660,7 +660,7 @@ impl Cond {
 }
 
 fn creatures(g: &Game, p: PlayerId) -> i32 {
-    g.player(p).perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count() as i32
+    g.creature_field(p).filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count() as i32
 }
 
 fn hand_count(g: &Game, p: PlayerId, names: &[String]) -> usize {

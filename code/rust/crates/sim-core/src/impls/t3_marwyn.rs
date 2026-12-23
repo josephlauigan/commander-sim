@@ -115,7 +115,7 @@ fn elves_on_bf(g: &Game) -> u32 {
     g.players
         .iter()
         .filter(|q| q.alive)
-        .flat_map(|q| q.perms.iter())
+        .flat_map(|q| g.creature_field(q.id))
         .filter(|&&m| !g.perm(m).phased && g.is_creature(m) && has_type(g, m, "elf"))
         .count() as u32
 }
@@ -155,7 +155,7 @@ pub fn legolas_mark(g: &mut Game, t: PermId) {
 fn kill_target(g: &Game, p: PlayerId, n: i32) -> Option<PermId> {
     let ts: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&t| live(g, t) && g.is_creature(t) && !untargetable(g, t) && etgh(g, t) <= n)
         .filter(|&t| !repl::no_damage(g, t))
         .collect();
@@ -182,9 +182,7 @@ fn legolas_tapped(g: &mut Game, m: PermId) -> Res {
 /// opposing creature worth 3 or more
 fn legolas_dork(g: &Game, p: PlayerId) -> Option<PermId> {
     let ms: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| live(g, m) && g.is_creature(m) && g.perm(m).tapped && !g.perm(m).sick)
         .filter(|&m| dork_mana(g, p, m) >= 2 && kill_target(g, p, epow(g, m)).is_some_and(|t| pval(g, t) >= 3.0))
@@ -361,9 +359,7 @@ fn top_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// last, Dionus untaps Elves anyway)
 fn eladamri_tappers(g: &Game, p: PlayerId, src: PermId) -> Option<(PermId, PermId)> {
     let mut cs: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| m != src && live(g, m) && g.is_creature(m) && !g.perm(m).tapped)
         .collect();
@@ -573,7 +569,7 @@ fn city_type(g: &Game, p: PlayerId, l: PermId) -> Option<Sym> {
         return Some(*s);
     }
     let mut counts: Vec<(Sym, u32)> = vec![];
-    for &m in &g.player(p).perms {
+    for &m in g.creature_field(p) {
         if !g.is_creature(m) || g.perm(m).phased {
             continue;
         }
@@ -591,7 +587,7 @@ fn city_type(g: &Game, p: PlayerId, l: PermId) -> Option<Sym> {
 /// {C} when that is no more
 fn city_amount(g: &Game, p: PlayerId, l: PermId) -> u32 {
     let Some(t) = city_type(g, p, l) else { return 1 };
-    let n = g.player(p).perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).phased && has_type(g, m, t)).count();
+    let n = g.creature_field(p).filter(|&&m| g.is_creature(m) && !g.perm(m).phased && has_type(g, m, t)).count();
     (n as u32).saturating_sub(2).max(1)
 }
 
@@ -610,9 +606,7 @@ fn city_etb(g: &mut Game, p: PlayerId, l: PermId) -> Res {
 /// Elf's mana less the {G} (the Elf taps again); else {C}
 fn lodge_amount(g: &Game, p: PlayerId, _l: PermId) -> u32 {
     let best = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| g.is_creature(m) && g.perm(m).tapped && !g.perm(m).sick && has_type(g, m, "elf"))
         .map(|m| dork_mana(g, p, m))

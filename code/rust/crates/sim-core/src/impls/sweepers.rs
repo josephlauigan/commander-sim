@@ -50,7 +50,7 @@ fn live_creatures(g: &Game) -> Vec<(PlayerId, PermId)> {
     g.players
         .iter()
         .filter(|q| q.alive)
-        .flat_map(|q| q.perms.iter().map(move |&m| (q.id, m)))
+        .flat_map(|q| g.creature_field(q.id).map(move |&m| (q.id, m)))
         .filter(|&(_, m)| g.perm(m).on_bf && !g.perm(m).phased && g.is_creature(m))
         .collect()
 }
@@ -107,9 +107,7 @@ impl Sweep {
             }
             "ignite" => {
                 let own: Vec<PermId> = g
-                    .player(caster)
-                    .perms
-                    .iter()
+                    .creature_field(caster)
                     .copied()
                     .filter(|&m| g.perm(m).on_bf && !g.perm(m).phased && g.is_creature(m))
                     .collect();
@@ -168,7 +166,8 @@ pub fn eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerId>) {
             .filter(|&(_, m)| g.perm(m).on_bf && !g.perm(m).phased)
             .collect();
         for q in g.players.iter().filter(|q| q.alive) {
-            let v = 0.8 * (q.treasures + q.foods + q.clues) as f64;
+            let t = q.tokens_there();
+            let v = 0.8 * (t.treasures + t.foods + t.clues + t.bloods + u32::from(t.incubator > 0)) as f64;
             if q.id == p {
                 ml += v;
             } else {
@@ -228,7 +227,8 @@ pub fn resolve(g: &mut Game, p: PlayerId, kind: Sym, ctx: &crate::state::Ctx) ->
     }
     let victims: Vec<PlayerId> = g.players.iter().filter(|q| q.alive).map(|q| q.id).collect();
     let mut doomed: Vec<PermId> = vec![];
-    let mut tokens = 0; // Culling Ritual: the Treasures, Foods and Clues destroyed (permanents of mana value 0)
+    let mut tokens = 0; // Culling Ritual: the counted tokens destroyed (permanents of mana value 0)
+    let mut tokenholders = vec![];
     for q in victims {
         if g.over {
             return Ok(());
@@ -241,16 +241,18 @@ pub fn resolve(g: &mut Game, p: PlayerId, kind: Sym, ctx: &crate::state::Ctx) ->
             if !g.perm(m).on_bf || g.perm(m).phased || !rule.hits(g, m) {
                 continue;
             }
-            if prot == Some("indes") && kind != "fear" {
+            if kind != "fear" && crate::engine::removal::shields(g, prot, m) {
                 continue;
             }
             doomed.push(m);
         }
-        if kind == "cull" && prot != Some("indes") {
-            let pl = g.player_mut(q);
-            tokens += pl.treasures + pl.foods + pl.clues;
-            (pl.treasures, pl.foods, pl.clues) = (0, 0, 0);
+        if kind == "cull" && crate::engine::removal::reaches_tokens(prot) {
+            tokenholders.push(q);
         }
+    }
+    // destroyed with the permanents: they leave first, so the watchers among the permanents see them go
+    for q in tokenholders {
+        tokens += crate::engine::zones::destroy_counter_tokens(g, q)?;
     }
     let mut destroyed = tokens;
     for m in doomed {
@@ -571,7 +573,7 @@ fn ral_main(g: &mut Game, src: Src, p: PlayerId) -> Res {
 
 /// cast it for chapter I when it kills something of theirs (the creatures it would kill are small: hold it otherwise)
 fn ral_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
-    let hurt = g.opps(p).any(|q| g.player(q).perms.iter().any(|&m| g.is_creature(m) && etgh(g, m) <= 2));
+    let hurt = g.opps(p).any(|q| g.creature_field(q).any(|&m| g.is_creature(m) && etgh(g, m) <= 2));
     if hurt { 64 } else { 50 }
 }
 

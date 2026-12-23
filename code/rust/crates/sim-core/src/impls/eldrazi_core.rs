@@ -205,13 +205,8 @@ fn survives_any_block(g: &Game, m: PermId, d: PlayerId) -> bool {
     if indestructible(g, m) {
         return true;
     }
-    let blockers: Vec<PermId> = g
-        .player(d)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&b| g.is_creature(b) && !g.perm(b).tapped && !g.perm(b).phased)
-        .collect();
+    let blockers: Vec<PermId> =
+        g.creature_field(d).copied().filter(|&b| g.is_creature(b) && !g.perm(b).tapped && !g.perm(b).phased).collect();
     let top = blockers.iter().map(|&b| epow(g, b)).max().unwrap_or(0);
     etgh(g, m) > top && !blockers.iter().any(|&b| g.perm(b).dt || crate::engine::combat::kw(g, b, "deathtouch"))
 }

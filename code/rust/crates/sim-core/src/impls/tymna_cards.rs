@@ -259,13 +259,8 @@ fn stanza_pip(g: &Game, p: PlayerId) -> Option<&'static str> {
 
 /// the creature a counter helps most: evasion first, then power
 fn counter_target(g: &Game, p: PlayerId) -> Option<PermId> {
-    let cs: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&m| g.perm(m).on_bf && !g.perm(m).phased && g.is_creature(m))
-        .collect();
+    let cs: Vec<PermId> =
+        g.creature_field(p).copied().filter(|&m| g.perm(m).on_bf && !g.perm(m).phased && g.is_creature(m)).collect();
     max_by(&cs, |m| {
         let ev = ["flying", "menace", "trample"].iter().filter(|k| crate::dsl::has_kw(g, m, k)).count() as f64;
         ev * 3.0 + epow(g, m) as f64 + if g.perm(m).sick { 0.0 } else { 1.0 }
@@ -494,7 +489,7 @@ fn fates_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &crate::state::Ctx) 
     if let Some(t) = ctx.target.filter(|&t| g.perm(t).on_bf) {
         apply_removal(g, Some(p), t, "destroy", Some(c))?;
     }
-    for m in g.player(p).perms.clone() {
+    for m in g.creature_field(p).copied().collect::<Vec<_>>() {
         if g.perm(m).on_bf && !g.perm(m).phased && g.is_creature(m) {
             repl::put_plus(g, m, 1);
         }
@@ -517,7 +512,7 @@ fn razia_redirect(g: &mut Game, owner_p: PlayerId, m: PermId, kind: Sym) -> Res<
     };
     let victims: Vec<PermId> = g
         .opps(owner_p)
-        .flat_map(|q| g.player(q).perms.clone())
+        .flat_map(|q| g.creature_field(q).copied().collect::<Vec<_>>())
         .filter(|&x| g.perm(x).on_bf && g.is_creature(x) && !untargetable(g, x))
         .collect();
     let Some(v) = max_by(&victims, |x| pval(g, x) + if etgh(g, x) <= n { 100.0 } else { 0.0 }) else {
@@ -543,7 +538,7 @@ fn darien_save(g: &mut Game, owner_p: PlayerId, worth: f64) -> Res<bool> {
     }
     crate::glog!(g, "    King Darien is sacrificed: tokens gain hexproof and indestructible");
     die(g, k, "sac")?;
-    for m in g.player(owner_p).perms.clone() {
+    for m in g.creature_field(owner_p).copied().collect::<Vec<_>>() {
         if g.perm(m).on_bf && g.perm(m).token && g.is_creature(m) {
             eot_kw(g, m, intern("hexproof"));
             eot_kw(g, m, intern("indestructible"));
@@ -599,9 +594,7 @@ pub fn darien_wipe(g: &mut Game, q: PlayerId, kind: Sym, caster: PlayerId) -> Re
         return Ok(());
     }
     let w: f64 = g
-        .player(q)
-        .perms
-        .iter()
+        .creature_field(q)
         .copied()
         .filter(|&m| g.perm(m).on_bf && g.perm(m).token && g.is_creature(m) && !g.perm(m).phased)
         .map(|m| pval(g, m))
@@ -798,7 +791,7 @@ fn charm_modes(g: &Game, p: PlayerId) -> Vec<(f64, i64, Option<PermId>)> {
     }
     let victims: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.clone())
+        .flat_map(|q| g.creature_field(q).copied().collect::<Vec<_>>())
         .filter(|&x| g.perm(x).on_bf && g.is_creature(x) && epow(g, x) <= 2 && !untargetable(g, x))
         .collect();
     if let Some(v) = max_by(&victims, |x| pval(g, x)) {
@@ -1066,7 +1059,7 @@ fn gilgamesh_trigger(g: &mut Game, src: PermId) -> Res {
     }
     let own_hero = |g: &Game, e: PermId| matches!(name_of(g, e), LANCE | KATANA | "White Mage's Staff");
     let samurai: Vec<PermId> =
-        g.player(o).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m) && is_samurai(g, m)).collect();
+        g.creature_field(o).copied().filter(|&m| live(g, m) && g.is_creature(m) && is_samurai(g, m)).collect();
     if person {
         // a person chooses which Equipment goes on which Samurai, or none ("you may attach"; the Helm loop's repeat
         // mode takes the best)
@@ -1193,9 +1186,7 @@ fn godo_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId
         return Ok(vec![]);
     }
     let team: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| live(g, m) && g.is_creature(m) && (m == src || is_samurai(g, m)))
         .collect();
@@ -1444,7 +1435,7 @@ pub fn equip_utility_value(g: &Game, p: PlayerId, e: PermId, m: PermId) -> f64 {
 /// the creature that should wear Equipment `e` (the kraum seat), if any
 fn best_wearer(g: &Game, p: PlayerId, e: PermId) -> Option<PermId> {
     let cs: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).noatk).collect();
+        g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).noatk).collect();
     max_by(&cs, |m| equip_holder_value(g, p, e, m) - if g.perm(m).sick { 0.5 } else { 0.0 })
 }
 
@@ -1522,11 +1513,11 @@ pub fn tutor_pick(g: &Game, p: PlayerId, kind: &str, okn: &[CardId]) -> Option<C
     if lands < 5 && pl.turns <= 8 {
         return land_pick(g, p, okn);
     }
-    let mine: i32 = pl.perms.iter().filter(|&&m| live(g, m) && g.is_creature(m)).map(|&m| epow(g, m)).ssum();
+    let mine: i32 = g.creature_field(pl.id).filter(|&&m| live(g, m) && g.is_creature(m)).map(|&m| epow(g, m)).ssum();
     let theirs: i32 = g
         .opps(p)
         .filter(|&q| g.player(q).alive)
-        .map(|q| g.player(q).perms.iter().filter(|&&m| live(g, m) && g.is_creature(m)).map(|&m| epow(g, m)).ssum())
+        .map(|q| g.creature_field(q).filter(|&&m| live(g, m) && g.is_creature(m)).map(|&m| epow(g, m)).ssum())
         .max()
         .unwrap_or(0);
     const WIPES: [&str; 4] = ["Austere Command", "Elspeth, Sun's Champion", "Sunblast Angel", "Toxic Deluge"];
@@ -1536,7 +1527,7 @@ pub fn tutor_pick(g: &Game, p: PlayerId, kind: &str, okn: &[CardId]) -> Option<C
     {
         return Some(c);
     }
-    let cres = pl.perms.iter().filter(|&&m| live(g, m) && g.is_creature(m)).count();
+    let cres = g.creature_field(pl.id).filter(|&&m| live(g, m) && g.is_creature(m)).count();
     if cres >= 2 && mine + 2 >= theirs {
         // a finisher (the Flail was fetched every time here and added little: it is cast 86% of the games it is drawn
         // anyway): the best one castable by next turn, else the cheapest; a Titan, Terror or Angel to close
@@ -1953,9 +1944,7 @@ fn skrelv_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
         return Ok(vec![]);
     }
     let best = max_by(
-        &g.player(p)
-            .perms
-            .iter()
+        &g.creature_field(p)
             .copied()
             .filter(|&m| {
                 m != src
@@ -1975,7 +1964,7 @@ fn skrelv_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
     for ch in ['W', 'U', 'B', 'R', 'G'] {
         let v: f64 = g
             .opps(p)
-            .flat_map(|q| g.player(q).perms.iter().copied().collect::<Vec<_>>())
+            .flat_map(|q| g.creature_field(q).copied().collect::<Vec<_>>())
             .filter(|&b| {
                 g.is_creature(b)
                     && !g.perm(b).tapped

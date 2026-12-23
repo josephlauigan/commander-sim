@@ -144,12 +144,7 @@ fn station_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Playe
 
 /// the creatures p could tap to station `src`: untapped, another creature p controls
 fn station_candidates(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
-    g.player(p)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&m| m != src && live(g, m) && !g.perm(m).tapped && g.is_creature(m))
-        .collect()
+    g.creature_field(p).copied().filter(|&m| m != src && live(g, m) && !g.perm(m).tapped && g.is_creature(m)).collect()
 }
 
 fn station_met(g: &Game, src: PermId) -> bool {
@@ -294,7 +289,7 @@ fn targetable_by(g: &Game, src: PermId, m: PermId) -> bool {
 fn breya_kill(g: &Game, p: PlayerId, src: PermId) -> Option<PermId> {
     let cs: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| {
             live(g, m)
                 && g.is_creature(m)
@@ -424,7 +419,12 @@ fn breya_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
                         let x = g.perm_mut(t);
                         x.eot_pt = (x.eot_pt.0 - 4, x.eot_pt.1 - 4);
                         crate::glog!(g, "    {} gets -4/-4 until end of turn (Breya)", g.perm(t).name);
-                        for m in g.players.iter().flat_map(|q| q.perms.clone()).collect::<Vec<_>>() {
+                        for m in g
+                            .players
+                            .iter()
+                            .flat_map(|q| g.creature_field(q.id).copied().collect::<Vec<_>>())
+                            .collect::<Vec<_>>()
+                        {
                             if g.perm(m).on_bf && g.is_creature(m) && etgh(g, m) <= 0 {
                                 die(g, m, "sba")?;
                             }
@@ -466,7 +466,7 @@ const REAPER: &str = "The Reaper, King No More";
 fn reaper_targets(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
     let mut cs: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| m != src && live(g, m) && g.is_creature(m) && targetable_by(g, src, m) && repl::minus_ok(g, m))
         .collect();
     cs.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
@@ -588,7 +588,7 @@ fn tiller_targets(g: &Game, src: PermId) -> Vec<PermId> {
     g.players
         .iter()
         .filter(|q| q.alive)
-        .flat_map(|q| q.perms.iter().copied())
+        .flat_map(|q| g.creature_field(q.id).copied())
         .filter(|&m| live(g, m) && g.is_creature(m) && targetable_by(g, src, m))
         .collect()
 }
@@ -1231,7 +1231,7 @@ fn heirloom_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
         return Ok(vec![]);
     }
     if human(g, p) {
-        let any = g.player(p).perms.iter().any(|&m| live(g, m) && g.is_creature(m) && epow(g, m) >= 4);
+        let any = g.creature_field(p).any(|&m| live(g, m) && g.is_creature(m) && epow(g, m) >= 4);
         let label = "Herd Heirloom: target creature with power 4 or more gains trample and draws a card";
         return Ok(if any { vec![ability(1.0, label, src, heirloom_go, -1)] } else { vec![] });
     }
@@ -1255,7 +1255,7 @@ fn heirloom_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         t
     } else {
         let cs: Vec<PermId> =
-            g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m) && epow(g, m) >= 4).collect();
+            g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m) && epow(g, m) >= 4).collect();
         if cs.is_empty() {
             return Ok(false);
         }
@@ -1381,9 +1381,7 @@ fn crystal_may_target(g: &Game, p: PlayerId, src: PermId, m: PermId) -> bool {
 /// the creatures the Crystal's ability can target: p's own, tokens with no card record included (`zones::token_copy_of`
 /// copies those too), that it may target
 fn crystal_targets(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
-    g.player(p)
-        .perms
-        .iter()
+    g.creature_field(p)
         .copied()
         .filter(|&m| live(g, m) && g.is_creature(m) && crystal_may_target(g, p, src, m))
         .collect()
@@ -1612,9 +1610,7 @@ pub fn copy_value(g: &Game, p: PlayerId, _src: PermId, m: PermId, at_eot: bool) 
         crate::impls::karn_gilded::KARN_GILDED => crate::impls::karn_gilded::copy_draw_value(g, p, m),
         "Restoration Angel" => {
             let best = g
-                .player(p)
-                .perms
-                .iter()
+                .creature_field(p)
                 .copied()
                 .filter(|&y| {
                     g.is_creature(y)

@@ -65,7 +65,7 @@ pub fn all_creatures(g: &Game) -> Vec<(PlayerId, PermId)> {
     g.players
         .iter()
         .filter(|q| q.alive)
-        .flat_map(|q| q.perms.iter().map(move |&m| (q.id, m)))
+        .flat_map(|q| g.creature_field(q.id).map(move |&m| (q.id, m)))
         .filter(|&(_, m)| live(g, m) && g.is_creature(m))
         .collect()
 }
@@ -716,13 +716,11 @@ pub fn presumed_option(g: &Game, p: PlayerId) -> Option<Opt> {
     {
         return None;
     }
-    if !g.opps(p).any(|q| g.player(q).perms.iter().any(|&m| live(g, m) && g.is_creature(m))) {
+    if !g.opps(p).any(|q| g.creature_field(q).any(|&m| live(g, m) && g.is_creature(m))) {
         return None; // nothing blocks: no need
     }
     let t = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| {
             live(g, m) && g.is_creature(m) && !g.perm(m).tapped && !g.perm(m).sick && !is_seph(g, m) && !g.perm(m).token
@@ -740,9 +738,7 @@ pub const BRAIDS: &str = "Braids's Frightful Return";
 
 /// a creature p would sacrifice to chapter I: a token, else a creature worth under 1.8 that is not the commander
 fn braids_fodder(g: &Game, p: PlayerId) -> Option<PermId> {
-    g.player(p)
-        .perms
-        .iter()
+    g.creature_field(p)
         .copied()
         .filter(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).is_cmd && !is_seph(g, m) && pval(g, m) < 1.8)
         .min_by(|&a, &b| pval(g, a).total_cmp(&pval(g, b)))
@@ -766,8 +762,7 @@ fn braids_chapter(g: &mut Game, src: PermId, p: PlayerId, n: i64) -> Res {
     match n {
         1 if human => {
             // a person may sacrifice any creature they control (a token, the commander), or none
-            let cands: Vec<PermId> =
-                g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
+            let cands: Vec<PermId> = g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
             if cands.is_empty()
                 || !crate::engine::stack::trigger_window(
                     g,

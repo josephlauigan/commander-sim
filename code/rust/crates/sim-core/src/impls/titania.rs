@@ -53,7 +53,7 @@ fn live(g: &Game, m: PermId) -> bool {
 }
 
 fn creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
+    g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
 }
 
 /// p's Titania, if she is out
@@ -714,7 +714,7 @@ fn trample_through(g: &Game, p: PlayerId, q: PlayerId, each: i32, extra: i32, ex
     }
     atk.sort_by_key(|a| -a.1);
     let mut blockers: Vec<PermId> =
-        g.player(q).perms.iter().copied().filter(|&b| live(g, b) && g.is_creature(b) && !g.perm(b).tapped).collect();
+        g.creature_field(q).copied().filter(|&b| live(g, b) && g.is_creature(b) && !g.perm(b).tapped).collect();
     blockers.sort_by_key(|&b| -etgh(g, b));
     let mut total = 0;
     for (a, pw) in atk {

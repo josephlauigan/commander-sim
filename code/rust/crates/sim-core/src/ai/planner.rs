@@ -303,7 +303,7 @@ fn tutor_extra(g: &Game, p: PlayerId, tutor: CardId, t: CardId) -> Option<u32> {
         return Some(g.db.get(t).cmc.saturating_sub(sacked));
     }
     if d.tag(Tag::Needsac) {
-        let any = g.player(p).perms.iter().any(|&m| g.is_creature(m) && !g.perm(m).phased && !g.perm(m).army);
+        let any = g.creature_field(p).any(|&m| g.is_creature(m) && !g.perm(m).phased && !g.perm(m).army);
         return any.then_some(0);
     }
     Some(0)
@@ -314,7 +314,7 @@ fn tutor_extra(g: &Game, p: PlayerId, tutor: CardId, t: CardId) -> Option<u32> {
 fn fodder_cast(g: &Game, p: PlayerId, hand: &[CardId], castable_now: &dyn Fn(CardId, &str) -> bool) -> Option<Step> {
     let pl = g.player(p);
     if !hand.iter().any(|&c| g.db.get(c).tag(Tag::Needsac))
-        || pl.perms.iter().any(|&m| g.is_creature(m) && !g.perm(m).phased && !g.perm(m).army)
+        || g.creature_field(pl.id).any(|&m| g.is_creature(m) && !g.perm(m).phased && !g.perm(m).army)
     {
         return None;
     }

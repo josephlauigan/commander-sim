@@ -40,7 +40,7 @@ fn fresh(g: &Game, p: PlayerId, key: Sym) -> bool {
 
 /// t1.untap_all: untap p's creatures (only those in `only`, if given)
 fn untap_all(g: &mut Game, p: PlayerId, only: Option<&[PermId]>) {
-    for m in g.player(p).perms.clone() {
+    for m in g.creature_field(p).copied().collect::<Vec<_>>() {
         if g.is_creature(m) && only.is_none_or(|o| o.contains(&m)) {
             g.perm_mut(m).tapped = false;
         }
@@ -245,9 +245,7 @@ fn caesar(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> 
         return Ok(vec![]);
     }
     let fod = |g: &Game| -> Vec<PermId> {
-        g.player(p)
-            .perms
-            .iter()
+        g.creature_field(p)
             .copied()
             .filter(|&m| g.is_creature(m) && m != src && !atk.contains(&m) && (g.perm(m).token || pval(g, m) < 2.0))
             .collect()
@@ -265,7 +263,7 @@ fn caesar(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> 
     for &m in &made {
         g.perm_mut(m).sick = false;
     }
-    let toks = g.player(p).perms.iter().filter(|&&m| g.perm(m).token && g.is_creature(m)).count() as i32;
+    let toks = g.creature_field(p).filter(|&&m| g.perm(m).token && g.is_creature(m)).count() as i32;
     let opps: Vec<PlayerId> = g.opps(p).collect();
     let tgt = max_by(&opps, |q| threat(g, p, q));
     match tgt {
@@ -357,7 +355,7 @@ fn animosity(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) 
 /// ETB: creatures gain flying and +X/+X
 fn moonshaker(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if m == src && trigger_window(g, p, Some(src), "creatures gain flying and +X/+X", Some(6.0))? {
-        let cr: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&x| g.is_creature(x)).collect();
+        let cr: Vec<PermId> = g.creature_field(p).copied().filter(|&x| g.is_creature(x)).collect();
         let n = cr.len() as i32;
         for x in cr {
             eot(g, x, n, n);
@@ -574,9 +572,7 @@ fn lathril_drain(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         return Ok(vec![]);
     }
     let elves = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .filter(|&&m| m != src && g.is_creature(m) && !g.perm(m).tapped && !g.perm(m).phased && has_type(g, m, "elf"))
         .count();
     if elves < 10 {
@@ -588,9 +584,7 @@ fn lathril_drain(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
 
 fn lathril_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     let mut es: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| m != src && g.is_creature(m) && !g.perm(m).tapped && has_type(g, m, "elf"))
         .collect();
@@ -704,7 +698,7 @@ fn warmaster_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> 
     if !ability_window(g, p, Some(src), "Elves get +2/+2 and deathtouch", None, None)? {
         return Ok(true);
     }
-    for m in g.player(p).perms.clone() {
+    for m in g.creature_field(p).copied().collect::<Vec<_>>() {
         if g.is_creature(m) && has_type(g, m, "elf") {
             eot(g, m, 2, 2);
             add_kw(g, m, "deathtouch");
@@ -940,7 +934,7 @@ fn allosaurus_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
     if !ability_window(g, p, Some(src), "Elves become 5/5", None, None)? {
         return Ok(true);
     }
-    for m in g.player(p).perms.clone() {
+    for m in g.creature_field(p).copied().collect::<Vec<_>>() {
         if g.is_creature(m) && has_type(g, m, "elf") {
             let (dp, dt) = ((5 - epow(g, m)).max(0), (5 - etgh(g, m)).max(0));
             eot(g, m, dp, dt);
@@ -1202,7 +1196,7 @@ fn spiritdancer_pt(g: &Game, _p: PlayerId, m: PermId) -> (i32, i32) {
 /// Eidolon of Countless Battles: cast as a creature with its +1/+1 per creature and Aura; bestow not modeled
 fn eidolon_pt(g: &Game, p: PlayerId, _m: PermId) -> (i32, i32) {
     let pl = g.player(p);
-    let k = pl.perms.iter().filter(|&&x| g.is_creature(x)).count() + my_auras(g, p).len();
+    let k = g.creature_field(pl.id).filter(|&&x| g.is_creature(x)).count() + my_auras(g, p).len();
     (k as i32, k as i32)
 }
 
@@ -1523,7 +1517,7 @@ fn roil(g: &mut Game, src: Src, p: PlayerId) -> Res {
     }
     let cands: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| g.is_creature(m) && !untargetable(g, m) && !g.perm(m).is_cmd)
         .collect();
     let Some(m) = max_by(&cands, |m| pval(g, m)) else { return Ok(()) };
@@ -1543,11 +1537,8 @@ fn roil(g: &mut Game, src: Src, p: PlayerId) -> Res {
     {
         return Ok(());
     }
-    crate::impls::kr_weaponry::control_changed(g, m);
-    let x = g.perm_mut(m);
-    x.owner = p;
-    x.attached = None;
-    crate::engine::control::relist(g, m);
+    use crate::engine::control::{Duration, gain_control};
+    gain_control(g, p, m, Duration::WhileControls(src));
     let d = &mut g.perm_mut(src).data;
     match d.get_mut(DataKey::Stolen) {
         Some(Val::List(v)) => v.push(Val::Perm(m)),
@@ -1558,20 +1549,8 @@ fn roil(g: &mut Game, src: Src, p: PlayerId) -> Res {
 }
 
 /// Roil Elemental leaves: what it stole goes back (runs at once: an effect ending)
-fn roil_leaves(g: &mut Game, src: Src, _m: PermId) -> Res {
-    let stolen: Vec<PermId> = match g.perm(src).data.get(DataKey::Stolen) {
-        Some(Val::List(v)) => v.iter().filter_map(|x| if let Val::Perm(m) = x { Some(*m) } else { None }).collect(),
-        _ => vec![],
-    };
-    let o = g.perm(src).owner;
-    for m in stolen {
-        if controls(g, o, m) {
-            crate::engine::control::note_phase_holder(g, m, o);
-            let orig = g.perm(m).orig;
-            g.perm_mut(m).owner = orig;
-            crate::engine::control::relist(g, m);
-        }
-    }
+fn roil_leaves(g: &mut Game, _src: Src, _m: PermId) -> Res {
+    crate::engine::control::end_links(g);
     Ok(())
 }
 

@@ -84,14 +84,11 @@ fn flipped(g: &Game, m: PermId) -> bool {
 }
 
 fn my_creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect()
+    g.creature_field(p).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect()
 }
 
 fn opp_creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
-        .filter(|&m| g.is_creature(m) && !g.perm(m).phased)
-        .collect()
+    g.opps(p).flat_map(|q| g.creature_field(q).copied()).filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect()
 }
 
 fn gy_creatures(g: &Game, p: PlayerId) -> Vec<CardId> {
@@ -246,7 +243,7 @@ fn vona_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     }
     for q in g.opps(p).collect::<Vec<_>>() {
         let n = if city {
-            let cr = g.player(q).perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count();
+            let cr = g.creature_field(q).filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count();
             cr.div_ceil(2).max(1)
         } else {
             1
@@ -787,9 +784,7 @@ fn hunt_pick(g: &Game, p: PlayerId) -> Option<(PlayerId, PermId)> {
     let mut best: Option<(PlayerId, PermId, f64)> = None;
     for q in g.opps(p) {
         let cands: Vec<PermId> = g
-            .player(q)
-            .perms
-            .iter()
+            .creature_field(q)
             .copied()
             .filter(|&m| {
                 on_bf(g, m)
@@ -816,9 +811,7 @@ fn hunt_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &crate::state::Ctx)
             let mv = |g: &Game, x: PermId| g.perm(x).cd.map_or(0, |c| g.db.get(c).cmc);
             let top = mv(g, m);
             let tied: Vec<PermId> = g
-                .player(q)
-                .perms
-                .iter()
+                .creature_field(q)
                 .copied()
                 .filter(|&x| {
                     on_bf(g, x)
@@ -1445,7 +1438,7 @@ fn witch_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
     );
     let ai_card = |g: &Game| max_by(&gy_creatures(g, o), |c| cv(g, c));
     let ai = |g: &Game| Some(ai_card(g).map_or_else(TrigChoice::none, |c| TrigChoice::of(Tgt::Card(c, o))));
-    let opp_creatures = g.opps(p).any(|q| g.player(q).perms.iter().any(|&m| g.is_creature(m) && !g.perm(m).phased));
+    let opp_creatures = g.opps(p).any(|q| g.creature_field(q).any(|&m| g.is_creature(m) && !g.perm(m).phased));
     let imp = if opp_creatures { 5.0 } else { 0.0 } + ai_card(g).map_or(0.0, |c| cv(g, c).max(0.0));
     let Some(ch) = target_window(
         g,

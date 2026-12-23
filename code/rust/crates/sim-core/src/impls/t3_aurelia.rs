@@ -61,7 +61,7 @@ fn cname(g: &Game, c: CardId) -> &str {
 
 /// p's creatures on the battlefield
 fn creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
+    g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
 }
 
 /// how many permanents named `name` p controls

@@ -88,7 +88,7 @@ fn partner_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
             // Baird: every creature that attacks you costs {1}; valued like the pillowfort cards, not as a vanilla body
             let power: i32 = g
                 .opps(p)
-                .flat_map(|q| g.player(q).perms.iter().copied())
+                .flat_map(|q| g.creature_field(q).copied())
                 .filter(|&m| g.is_creature(m) && !g.perm(m).phased)
                 .map(|m| epow(g, m))
                 .sum();
@@ -103,9 +103,7 @@ fn partner_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
             .opps(p)
             .filter(|&q| g.player(q).alive)
             .filter_map(|q| {
-                g.player(q)
-                    .perms
-                    .iter()
+                g.creature_field(q)
                     .filter(|&&m| g.perm(m).on_bf && !g.perm(m).phased && g.is_creature(m))
                     .map(|&m| pval(g, m))
                     .fold(None, |a: Option<f64>, v| Some(a.map_or(v, |x| x.max(v))))
@@ -123,7 +121,7 @@ fn partner_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
     if d.has_subtype("equipment") {
         // below the creatures (they are the carriers), above the generic 10 that left it in the hand: the two with a Hero
         // of their own and the Blade (which attaches to the next legend) any time, the rest once a creature is out
-        let carriers = g.player(p).perms.iter().filter(|&&m| g.perm(m).on_bf && g.is_creature(m)).count();
+        let carriers = g.creature_field(p).filter(|&&m| g.perm(m).on_bf && g.is_creature(m)).count();
         return match &*d.name {
             "Dragoon's Lance" | "Samurai's Katana" => 63,
             "Hero's Blade" => 58,
@@ -191,9 +189,7 @@ fn hit_engine_out(g: &Game, p: PlayerId) -> bool {
 /// `a` would connect with player q: none of q's untapped creatures can block it (menace: not even one blocker)
 fn connects(g: &Game, q: PlayerId, a: PermId) -> bool {
     let n = g
-        .player(q)
-        .perms
-        .iter()
+        .creature_field(q)
         .filter(|&&b| g.is_creature(b) && !g.perm(b).tapped && !g.perm(b).phased && can_block(g, b, a))
         .count();
     n == 0 || (n == 1 && kw(g, a, "menace"))

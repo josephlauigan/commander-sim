@@ -219,12 +219,7 @@ fn charge(g: &Game, m: PermId) -> i64 {
 
 /// the creatures p could tap to station `src`: untapped, another creature p controls
 fn station_candidates(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
-    g.player(p)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&m| m != src && live(g, m) && !g.perm(m).tapped && g.is_creature(m))
-        .collect()
+    g.creature_field(p).copied().filter(|&m| m != src && live(g, m) && !g.perm(m).tapped && g.is_creature(m)).collect()
 }
 
 /// the "7+" level of the station card: it depends only on the charge counters (CR 721.2b), not on whether some other

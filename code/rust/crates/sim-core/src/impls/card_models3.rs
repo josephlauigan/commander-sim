@@ -26,9 +26,7 @@ pub fn cipher_host(g: &Game, p: PlayerId) -> Option<PermId> {
             || g.perm(m).data.get(DataKey::Unblockable).is_some_and(|v| v.truthy());
         (evasive as i32) * 100 + g.perm(m).pow.min(99)
     };
-    g.player(p)
-        .perms
-        .iter()
+    g.creature_field(p)
         .copied()
         .filter(|&m| live(g, m) && g.is_creature(m) && g.perm(m).pow > 0 && !has_kw(g, m, "defender"))
         .max_by_key(|&m| (score(m), std::cmp::Reverse(m.0)))
@@ -101,7 +99,7 @@ pub fn protector(g: &Game, w: PermId) -> Option<PlayerId> {
 /// the least total toughness), so p's attackers get through to the battle.
 fn pick_protector(g: &Game, p: PlayerId) -> Option<PlayerId> {
     g.opps(p).min_by_key(|&q| {
-        let cs: Vec<PermId> = g.player(q).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
+        let cs: Vec<PermId> = g.creature_field(q).copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
         let tough: i32 = cs.iter().map(|&m| g.perm(m).tgh.max(0)).sum();
         (cs.len(), tough, q.0)
     })
@@ -196,8 +194,7 @@ fn zilortha_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
 /// weren't blocked." Called by `combat::resolve_blocks` for attacker a blocked by b: true when p controls Zilortha, a
 /// is not a Human, and p takes the damage to the player (always, unless the blocker would die and is worth 4+).
 pub fn zilortha_unblocked(g: &Game, p: PlayerId, a: PermId, b: PermId, b_dies: bool) -> bool {
-    let has =
-        g.player(p).perms.iter().any(|&m| live(g, m) && g.perm(m).ability_name(&g.db) == ZILORTHA && g.is_creature(m));
+    let has = g.creature_field(p).any(|&m| live(g, m) && g.perm(m).ability_name(&g.db) == ZILORTHA && g.is_creature(m));
     if !has || g.perm(a).cd.is_some_and(|c| g.db.get(c).has_subtype("human")) {
         return false;
     }
@@ -378,7 +375,7 @@ fn innkeeper_combat(g: &mut Game, src: Src, p: PlayerId) -> Res {
         return Ok(()); // (no on-battlefield guard: the trigger exists without its source, CR 113.7a)
     }
     const NAME: &str = "put a +1/+1 counter on target creature you control";
-    let mine: Vec<PermId> = g.player(o).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
+    let mine: Vec<PermId> = g.creature_field(o).copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
     if crate::human::is_human(g, o) && mine.len() > 1 {
         // a person picks the target (once: the probe call only asks whether the trigger goes on the stack)
         if g.trig_probe {
@@ -549,7 +546,7 @@ fn ajani_plus_val(_g: &Game, _p: PlayerId, _src: PermId) -> Option<f64> {
 /// three with the most power
 fn ajani_targets(g: &Game, p: PlayerId) -> Vec<PermId> {
     use crate::dsl::has_kw;
-    let mut cs: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
+    let mut cs: Vec<PermId> = g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
     cs.sort_by_key(|&m| std::cmp::Reverse((crate::engine::values::epow(g, m), m.0)));
     if let Some(&i) = cs.iter().find(|&&m| has_kw(g, m, "infect") || has_kw(g, m, "toxic")) {
         return vec![i, i, i];

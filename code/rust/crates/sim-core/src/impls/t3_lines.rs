@@ -173,10 +173,9 @@ fn chatter_ready(g: &Game, p: PlayerId) -> Ready {
     }
     let payoff = crate::impls::combos::loop_payoff(g, p).or_else(|| named(g, outlet, BOMBARDMENT).then_some(outlet));
     let Some(payoff) = payoff else { return NOT_READY() };
-    let fodder =
-        g.player(p).perms.iter().any(|&m| {
-            live(g, m) && g.is_creature(m) && ![chat, pl, outlet, payoff].contains(&m) && !named(g, m, KORVOLD)
-        });
+    let fodder = g
+        .creature_field(p)
+        .any(|&m| live(g, m) && g.is_creature(m) && ![chat, pl, outlet, payoff].contains(&m) && !named(g, m, KORVOLD));
     if !fodder {
         return NOT_READY();
     }
@@ -260,7 +259,7 @@ fn nim_marionette_ready(g: &Game, p: PlayerId) -> Ready {
     if g.perm(mar).token || g.opps(p).any(|q| on_bf(g, q, "Dauthi Voidwalker").is_some()) {
         return NOT_READY();
     }
-    let spare = g.player(p).perms.iter().any(|&m| m != mar && live(g, m) && g.is_creature(m));
+    let spare = g.creature_field(p).any(|&m| m != mar && live(g, m) && g.is_creature(m));
     if !spare && !can_pay(g, p, 2, "", false) {
         return NOT_READY();
     }
@@ -331,9 +330,7 @@ fn assault_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// the Sword's wearer: the creature most likely to connect (flying first), then the biggest
 fn soff_wearer(g: &Game, p: PlayerId, e: PermId) -> Option<PermId> {
     let cs: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).noatk && g.perm(e).attached != Some(m))
         .collect();
@@ -390,13 +387,8 @@ pub fn assault_again(g: &mut Game, p: PlayerId, ncomb: u32, conn: &[PermId]) -> 
         g.perm(m).on_bf
             && g.player(p).perms.iter().any(|&e| live(g, e) && named(g, e, SOFF) && g.perm(e).attached == Some(m))
     });
-    let power: i32 = g
-        .player(p)
-        .perms
-        .iter()
-        .filter(|&&m| live(g, m) && g.is_creature(m) && !g.perm(m).noatk)
-        .map(|&m| epow(g, m))
-        .sum();
+    let power: i32 =
+        g.creature_field(p).filter(|&&m| live(g, m) && g.is_creature(m) && !g.perm(m).noatk).map(|&m| epow(g, m)).sum();
     if !sword_hit && (ncomb > 2 || power < 6) {
         return Ok(false);
     }

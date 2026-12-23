@@ -37,7 +37,7 @@ fn have(g: &Game, p: PlayerId, name: &str) -> bool {
 }
 
 fn creatures(g: &Game, p: PlayerId) -> usize {
-    g.player(p).perms.iter().filter(|&&m| !g.perm(m).phased && g.is_creature(m)).count()
+    g.creature_field(p).filter(|&&m| !g.perm(m).phased && g.is_creature(m)).count()
 }
 
 /// How much the line wants this card (0 = nothing). The deck's lines: Derevi + Emiel + Cradle / Bloom Tender + Mount

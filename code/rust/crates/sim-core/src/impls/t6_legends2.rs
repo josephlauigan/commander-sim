@@ -451,7 +451,7 @@ const LEGOLAS: &str = "Legolas's Quick Reflexes";
 /// the creature Legolas's Quick Reflexes is aimed at when nothing was chosen: p's own, a tapped one first, the most
 /// valuable
 fn legolas_pick(g: &Game, p: PlayerId) -> Option<PermId> {
-    let cs: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
+    let cs: Vec<PermId> = g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
     let tapped: Vec<PermId> = cs.iter().copied().filter(|&m| g.perm(m).tapped).collect();
     max_by(if tapped.is_empty() { &cs } else { &tapped }, |m| pval(g, m))
 }

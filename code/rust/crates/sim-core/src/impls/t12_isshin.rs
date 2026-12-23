@@ -63,7 +63,7 @@ fn live(g: &Game, m: PermId) -> bool {
 
 /// p's live creatures
 fn creatures_of(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
+    g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
 }
 
 /// the players p's attackers went at this combat (`Game::atk_targets`; the main defender when none is recorded)

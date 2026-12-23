@@ -185,7 +185,7 @@ fn untap_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 
 // ================================================================== Tyvar, Jubilant Brawler
 fn tyvar_plus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
-    let tapped = g.player(p).perms.iter().any(|&m| g.is_creature(m) && g.perm(m).tapped && live(g, m));
+    let tapped = g.creature_field(p).any(|&m| g.is_creature(m) && g.perm(m).tapped && live(g, m));
     let _ = src;
     Some(if tapped { 3.0 } else { 1.5 })
 }
@@ -193,7 +193,7 @@ fn tyvar_plus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
 /// +1: untap up to one target creature (the best tapped one: a mana creature, then the highest-valued)
 fn tyvar_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     let cands: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && g.perm(m).tapped && live(g, m)).collect();
+        g.creature_field(p).copied().filter(|&m| g.is_creature(m) && g.perm(m).tapped && live(g, m)).collect();
     let Some(t) = max_by(&cands, |m| perm_worth(g, p, m) * 10.0 + pval(g, m)) else { return Ok(()) };
     if !ability_window(g, p, Some(src), "untap a creature", None, None)? || !live(g, t) {
         return Ok(());

@@ -573,7 +573,7 @@ pub fn put_counters(g: &mut Game, actor: PlayerId, m: PermId, n: i32) -> i32 {
 /// Its own counter is a placement by an effect too (`trostani_counters::scourge_resolve`: the doublers apply).
 pub fn scourge_grows(g: &mut Game, m: PermId) {
     let o = g.perm(m).owner;
-    let any = g.player(o).perms.iter().any(|&y| y != m && is(g, y, ReplFx::Scourge) && src_on(g, y));
+    let any = g.creature_field(o).any(|&y| y != m && is(g, y, ReplFx::Scourge) && src_on(g, y));
     if !any || !g.is_creature(m) || crate::engine::values::has_type(g, m, "hydra") {
         return;
     }
@@ -615,9 +615,7 @@ pub fn crusade_counters(g: &mut Game, p: PlayerId, triggers: i32) {
     // (a creature with no toughness is already dead when the trigger resolves, CR 704.5f: no counter saves it; this
     // matters for entrants that enter together, whose death check waits for the last of them: `enter_together`)
     let cs: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| g.is_creature(m) && !g.perm(m).phased && (crate::engine::values::etgh(g, m) > 0 || g.perm(m).army))
         .collect();

@@ -128,9 +128,9 @@ fn untapped_by_rule(g: &Game, p: PlayerId, cd: CardId, rule: EnterRule) -> bool 
                 Ok(Some(_))
             )
         }
-        EnterRule::Legendary => {
-            pl.perms.iter().any(|&m| !g.perm(m).phased && g.is_creature(m) && crate::impls::legends::legendary(g, m))
-        }
+        EnterRule::Legendary => g
+            .creature_field(pl.id)
+            .any(|&m| !g.perm(m).phased && g.is_creature(m) && crate::impls::legends::legendary(g, m)),
         EnterRule::Pay(n) => pays_for_land(g, p, cd, n),
         EnterRule::Planeswalker => pl
             .perms
@@ -356,13 +356,12 @@ fn land_parts(g: &Game, p: PlayerId, c: CardId, have: crate::cards::Colors) -> V
         parts.push((2.0 * arts.min(2) as f64 - 2.0, format!("its mana is for artifacts: {arts} in hand")));
     }
     if &*d.name == "Gaea's Cradle" {
-        let n = g.player(p).perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count();
+        let n = g.creature_field(p).filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count();
         parts.push((n as f64 - 1.0, format!("one mana for each of your {n} creatures")));
     }
     if t.has(Tag::Tabernacle) {
-        let mine = g.player(p).perms.iter().filter(|&&m| g.is_creature(m)).count();
-        let theirs =
-            g.opps(p).map(|q| g.player(q).perms.iter().filter(|&&m| g.is_creature(m)).count()).max().unwrap_or(0);
+        let mine = g.creature_field(p).filter(|&&m| g.is_creature(m)).count();
+        let theirs = g.opps(p).map(|q| g.creature_field(q).filter(|&&m| g.is_creature(m)).count()).max().unwrap_or(0);
         let why = if theirs >= mine + 3 {
             "the Tabernacle taxes an opponent's board far bigger than yours"
         } else {
@@ -762,8 +761,7 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
         .any(|q| q.lands.iter().any(|&l| g.db.get(g.perm(l).card()).tag(Tag::Tabernacle)));
     if tabernacle {
         // The Tabernacle at Pendrell Vale: each creature is destroyed unless its controller pays {1}
-        let mut cr: Vec<_> =
-            g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
+        let mut cr: Vec<_> = g.creature_field(p).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
         cr.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
         let human = crate::human::is_human(g, p);
         for m in cr {
@@ -1066,6 +1064,7 @@ pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
     // a warped permanent's delayed exile is captured the same way: one cast during this step waits for the next
     let warp_exiles = marked(g, DataKey::WarpExile);
     let copy_sacs = copy_sacs_due(g); // The Fire Crystal's token copies, captured the same way
+    let rionyas = crate::impls::rules2::rionya_due(g);
     cardcode::necro_deliver(g, p)?;
     cardcode::delayed_end_step(g, p)?; // Marchesa, The Eternal Wanderer, Eerie Interlude, Memory Jar
     if !g.player(p).emblems.is_empty() {
@@ -1090,7 +1089,7 @@ pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
     if g.dsl_on {
         crate::dsl::fire(g, "end_step", crate::dsl::Fired { player: Some(p), ..Default::default() })?;
     }
-    crate::engine::control::return_borrowed(g, p); // Zealous Conscripts: control returns
+    crate::engine::control::end_turn_control(g); // Zealous Conscripts: control returns
     if g.monarch == Some(p) {
         draw(g, p, 1, false)?; // the monarch draws
     }
@@ -1114,6 +1113,7 @@ pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
         }
     }
     sacrifice_copies(g, copy_sacs)?;
+    crate::impls::rules2::rionya_exile(g, rionyas)?;
     for (q, m) in sneak_sacs {
         g.unmark(m, DataKey::SneakAttack);
         g.printed_mut(m).data.set(DataKey::SneakAttack, Val::Bool(true));
@@ -1291,7 +1291,7 @@ pub fn phase_in_for(g: &mut Game, p: PlayerId) {
     let phase_in: Vec<_> = g
         .players
         .iter()
-        .flat_map(|q| q.perms.iter().copied())
+        .flat_map(|q| q.perms.iter().chain(&q.lands).copied())
         .filter(|&m| {
             let x = g.perm(m);
             x.on_bf
@@ -1304,10 +1304,13 @@ pub fn phase_in_for(g: &mut Game, p: PlayerId) {
         .collect();
     for &m in &phase_in {
         let x = g.perm_mut(m);
-        x.phased = false;
+        if !std::mem::take(&mut x.phased) {
+            continue; // (listed twice: a creature token land)
+        }
         x.data.remove(DataKey::PhaseInWith);
         g.unmark(m, DataKey::Kyodai); // Kyodai's "for as long as you control him" ended as he phased out (702.26)
     }
+    g.player_mut(p).phased_tokens = Default::default();
     if !phase_in.is_empty() {
         g.bf_ver += 1;
     }

@@ -478,7 +478,7 @@ fn torrent_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym>
         let kind = format!("dmg{x}");
         let victims: Vec<PermId> = g
             .opps(p)
-            .flat_map(|q| g.player(q).perms.clone())
+            .flat_map(|q| g.creature_field(q).copied().collect::<Vec<_>>())
             .filter(|&m| g.perm(m).on_bf && (g.is_creature(m) || g.perm(m).loyalty.is_some()))
             .collect();
         for m in victims {
@@ -506,7 +506,7 @@ fn torrent_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     let x = casts_this_turn(g, p) + 1;
     let hit = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| g.perm(m).on_bf && g.is_creature(m) && crate::engine::values::etgh(g, m) <= x)
         .count() as i32;
     50 + 4 * hit.min(5)
@@ -1464,7 +1464,7 @@ fn charge_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym>
     let n = hand.len() as i32;
     discard_cards(g, p, &hand)?;
     draw(g, p, 4, false)?;
-    for m in g.player(p).perms.clone() {
+    for m in g.creature_field(p).copied().collect::<Vec<_>>() {
         if g.perm(m).on_bf && g.is_creature(m) {
             g.perm_mut(m).eot_pt.0 += n;
         }
@@ -1588,9 +1588,7 @@ fn stagecoach_crew(g: &mut Game, src: Src, p: PlayerId) -> Res {
         return Ok(());
     }
     let mut cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| m != src && g.is_creature(m) && !g.perm(m).tapped && !g.perm(m).phased)
         .collect();

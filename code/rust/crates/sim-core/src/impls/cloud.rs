@@ -172,7 +172,7 @@ pub fn holder_score(g: &Game, m: PermId) -> f64 {
 /// p's best creature to wear Equipment
 pub fn best_holder(g: &Game, p: PlayerId) -> Option<PermId> {
     let cs: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).noatk).collect();
+        g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).noatk).collect();
     max_by(&cs, |m| holder_score(g, m))
 }
 
@@ -180,9 +180,7 @@ pub fn best_holder(g: &Game, p: PlayerId) -> Option<PermId> {
 /// protection from them is no target. Equip abilities come from colourless Equipment and use `best_holder`.
 pub fn best_holder_from(g: &Game, p: PlayerId, source: crate::cards::Colors) -> Option<PermId> {
     let cs: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).noatk && !protected_from(g, m, source))
         .collect();
@@ -270,9 +268,7 @@ pub fn force_blocks(g: &Game, d: PlayerId, atk: &[PermId], unbl: &[PermId], assi
             continue;
         }
         let cands: Vec<PermId> = g
-            .player(d)
-            .perms
-            .iter()
+            .creature_field(d)
             .copied()
             .filter(|&b| g.is_creature(b) && !g.perm(b).tapped && !g.perm(b).phased)
             .filter(|&b| !assign.iter().any(|x| x.1 == b) && crate::engine::combat::can_block(g, b, a))
@@ -524,9 +520,7 @@ pub(crate) fn yoshimaru_attach(
 ) -> Option<(PermId, Vec<PermId>)> {
     use super::tymna_cards::{equip_holder_value as value, holder_penalised};
     let cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).noatk && !protected_from(g, m, source))
         .collect();
@@ -607,9 +601,7 @@ fn outfitter_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 /// Brass Squire's Equipment and the creature to put it on: the best holder other than Squire itself
 fn squire_target(g: &Game, p: PlayerId, src: PermId) -> Option<(PermId, PermId)> {
     let cs: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| m != src && live(g, m) && g.is_creature(m) && !g.perm(m).noatk)
         .collect();
@@ -819,9 +811,7 @@ fn wearer_attacking(g: &Game, e: PermId, p: PlayerId, atk: &[PermId]) -> Option<
 fn shuriken_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: PlayerId) -> Res<Vec<PermId>> {
     let Some(me) = wearer_attacking(g, src, p, atk) else { return Ok(vec![]) };
     let cands: Vec<PermId> = g
-        .player(d)
-        .perms
-        .iter()
+        .creature_field(d)
         .copied()
         .filter(|&m| live(g, m) && g.is_creature(m) && !crate::engine::values::untargetable(g, m))
         .collect();
@@ -982,7 +972,7 @@ pub fn zack_sacrifice_with(g: &mut Game, src: PermId, p: PlayerId, target: i64, 
             if is_copy && crate::human::is_human(g, p) {
                 // "you may choose a new target for the copy": another creature you control
                 let now: Vec<PermId> =
-                    g.player(p).perms.iter().copied().filter(|&x| x != src && live(g, x) && g.is_creature(x)).collect();
+                    g.creature_field(p).copied().filter(|&x| x != src && live(g, x) && g.is_creature(x)).collect();
                 let prompt = "The copy of Zack Fair's ability: which creature gains indestructible?";
                 if !now.is_empty()
                     && let Some(x) =
@@ -1110,7 +1100,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
 
 // ------------------------------------------------------------------ the AI plan
 fn creatures_out(g: &Game, p: PlayerId) -> usize {
-    g.player(p).perms.iter().filter(|&&m| live(g, m) && g.is_creature(m)).count()
+    g.creature_field(p).filter(|&&m| live(g, m) && g.is_creature(m)).count()
 }
 
 /// the Equipment that attach as they enter: only with a creature to wear them (registered as the card's own `prio`,
@@ -1242,7 +1232,7 @@ fn will_blocks(
 
 fn will_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &crate::state::Ctx) -> Res<crate::sym::Sym> {
     let both = g.player(p).perms.iter().any(|&m| live(g, m) && g.perm(m).is_cmd);
-    for m in g.player(p).perms.clone() {
+    for m in g.creature_field(p).copied().collect::<Vec<_>>() {
         if !live(g, m) || !g.is_creature(m) {
             continue;
         }
@@ -1337,7 +1327,7 @@ fn narsil_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Player
         return Ok(vec![]);
     }
     let n = if city_blessing(g, p) { 2 } else { 1 };
-    let mine: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
+    let mine: Vec<PermId> = g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
     for m in mine {
         repl::put_plus(g, m, n);
     }
@@ -1346,7 +1336,7 @@ fn narsil_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Player
 
 fn narsil_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     // two mana for a counter on every creature each swing: early, and better the wider the team (and Cloud's doubling)
-    let team = g.player(p).perms.iter().filter(|&&m| live(g, m) && g.is_creature(m)).count();
+    let team = g.creature_field(p).filter(|&&m| live(g, m) && g.is_creature(m)).count();
     if cloud_of(g, p).is_some() || team >= 2 { 79 } else { 66 }
 }
 
@@ -1386,7 +1376,7 @@ pub fn judgment_shield(g: &Game, p: PlayerId, src: Option<PlayerId>) -> bool {
 
 /// p's commander creatures on the battlefield
 fn cmd_creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m) && g.perm(m).is_cmd).collect()
+    g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m) && g.perm(m).is_cmd).collect()
 }
 
 fn judgment_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &crate::state::Ctx) -> Res<crate::sym::Sym> {

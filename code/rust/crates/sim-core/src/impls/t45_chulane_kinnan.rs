@@ -120,7 +120,7 @@ fn held(g: &Game, p: PlayerId, name: &str) -> Option<CardId> {
 }
 
 fn creatures_of(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
+    g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
 }
 
 /// a permanent's mana value (a token's is 0, a token copy's is its card's)
@@ -199,7 +199,7 @@ fn alarm_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = owner(g, src);
-    let tapped = g.players.iter().filter(|q| q.alive).flat_map(|q| q.perms.iter().copied());
+    let tapped = g.players.iter().filter(|q| q.alive).flat_map(|q| g.creature_field(q.id).copied());
     let tapped: Vec<PermId> = tapped.filter(|&x| live(g, x) && g.perm(x).tapped && g.is_creature(x)).collect();
     if tapped.is_empty() || !trigger_window(g, o, Some(src), "untap all creatures", None)? {
         return Ok(());

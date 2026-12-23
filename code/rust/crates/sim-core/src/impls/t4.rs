@@ -334,8 +334,7 @@ fn mistblade(g: &mut Game, src: Src, _p: PlayerId, a: PermId, d: PlayerId, _dmg:
     if a != src {
         return Ok(());
     }
-    let cs: Vec<PermId> =
-        g.player(d).perms.iter().copied().filter(|&m| g.is_creature(m) && !untargetable(g, m)).collect();
+    let cs: Vec<PermId> = g.creature_field(d).copied().filter(|&m| g.is_creature(m) && !untargetable(g, m)).collect();
     let Some(t) = max_by(&cs, |m| pval(g, m)) else { return Ok(()) };
     let o = owner(g, src);
     if trigger_window(g, o, Some(src), &format!("return {} to hand", g.perm(t).name), Some(5.0))?
@@ -711,7 +710,7 @@ fn chainwhirler(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if m == src && trigger_window(g, o, Some(src), "1 damage to each opponent and their creatures", Some(5.0))? {
         for q in opps(g, o) {
             lose_life(g, q, 1, Some(o), "triggers", None)?;
-            for x in g.player(q).perms.clone() {
+            for x in g.creature_field(q).copied().collect::<Vec<_>>() {
                 if g.is_creature(x) && etgh(g, x) <= 1 {
                     die(g, x, "destroy")?;
                 }
@@ -834,7 +833,7 @@ fn kingpin(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) ->
 
 /// Battle Hymn (Approximate: adds R per creature; used only with a big hand)
 fn hymn(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let n = g.player(p).perms.iter().filter(|&&m| g.is_creature(m)).count() as u32;
+    let n = g.creature_field(p).filter(|&&m| g.is_creature(m)).count() as u32;
     g.player_mut(p).mana.add(Kind::R, n); // {R} for each creature: red mana
     Ok("gy")
 }
@@ -948,7 +947,8 @@ fn self_bounce(g: &mut Game, src: Src, m: PermId, pred_other: fn(&Game, PermId) 
     if !controls(g, o, tgt) {
         return Ok(());
     }
-    if g.perm(tgt).token { leave(g, tgt) } else { bounce(g, tgt) }
+    // (a token that stands for a land goes back as its land's card)
+    if crate::engine::zones::ceases(g, tgt) { leave(g, tgt) } else { bounce(g, tgt) }
 }
 
 fn creature_pred(g: &Game, x: PermId) -> bool {

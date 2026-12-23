@@ -78,7 +78,7 @@ fn held(g: &Game, p: PlayerId, name: &str) -> Option<CardId> {
 
 /// p's live creatures
 fn creatures_of(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
+    g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
 }
 
 /// a permanent that is an artifact (a card's type, or an artifact token: Servo, Thopter)
@@ -737,9 +737,7 @@ fn flare_victim(g: &Game, q: PlayerId) -> Option<PermId> {
 /// q's creatures and planeswalkers of the greatest mana value (what Flare of Malice lets q sacrifice from)
 fn flare_cands(g: &Game, q: PlayerId) -> Vec<PermId> {
     let cp: Vec<PermId> = g
-        .player(q)
-        .perms
-        .iter()
+        .creature_field(q)
         .copied()
         .filter(|&m| {
             live(g, m)

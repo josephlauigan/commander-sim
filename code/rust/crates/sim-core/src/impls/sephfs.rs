@@ -113,7 +113,7 @@ pub fn sephfs_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
         "The Cruelty of Gix" => return 56, // every chapter pays; the cast picks the chapter (sephfs_cards::gix_start)
         "Massacre Girl" => return massacre_prio(g, p, base),
         "Pestilence" => {
-            return if seph.is_some() || g.player(p).perms.iter().any(|&m| g.perm(m).on_bf && g.is_creature(m)) {
+            return if seph.is_some() || g.creature_field(p).any(|&m| g.perm(m).on_bf && g.is_creature(m)) {
                 58
             } else {
                 36
@@ -123,7 +123,7 @@ pub fn sephfs_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
         "Kaya's Ghostform" => {
             return match seph {
                 Some((_, _, false)) => 86, // protect him before he flips
-                _ if g.player(p).perms.iter().any(|&m| g.perm(m).on_bf && g.is_creature(m)) => 28,
+                _ if g.creature_field(p).any(|&m| g.perm(m).on_bf && g.is_creature(m)) => 28,
                 _ => 0,
             };
         }
@@ -269,7 +269,7 @@ fn exsanguinate_option(g: &Game, p: PlayerId) -> Option<crate::hooks::Opt> {
     let (u, label) = super::yshtola::x_drain_option(g, p, c)?;
     let threat: i32 = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| g.perm(m).on_bf && g.is_creature(m))
         .map(|m| crate::engine::values::epow(g, m))
         .ssum();

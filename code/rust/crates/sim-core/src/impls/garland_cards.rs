@@ -41,11 +41,9 @@ pub fn coerce_attach(g: &mut Game, a: PermId, host: PermId) {
     let x = g.perm(host);
     let saved = vec![Val::Int(x.pow as i64), Val::Int(x.tgh as i64), Val::Bool(x.dt)];
     g.perm_mut(a).data.set(DataKey::Held, Val::List(saved));
-    if g.perm(host).owner != p {
-        // (the Aura came in through `apply_removal`, which has paid any ward already)
-        crate::engine::control::gain_control(g, p, host, crate::engine::control::Duration::Permanent);
-    }
     g.perm_mut(a).attached = Some(host);
+    // (the Aura came in through `apply_removal`, which has paid any ward already)
+    crate::engine::control::gain_control(g, p, host, crate::engine::control::Duration::Attached(a));
     let x = g.perm_mut(host);
     (x.pow, x.tgh, x.dt) = (1, 1, true);
     g.bf_ver += 1;
@@ -63,20 +61,7 @@ pub fn coerce_detach(g: &mut Game, a: PermId) {
     let dt = matches!(v.get(2), Some(Val::Bool(true)));
     let x = g.printed_mut(host);
     (x.pow, x.tgh, x.dt) = (int(0), int(1), dt);
-    let (cur, orig) = (g.perm(host).owner, g.perm(host).orig);
-    if cur != orig {
-        if g.player(orig).alive {
-            crate::engine::control::note_phase_holder(g, host, cur);
-            g.perm_mut(host).owner = orig;
-            crate::engine::control::relist(g, host);
-            crate::glog!(g, "    {} returns to {} (Coerced to Kill left)", g.perm(host).name, g.player(orig).name);
-        } else {
-            g.player_mut(cur).perms.retain(|&m| m != host);
-            g.player_mut(cur).lands.retain(|&m| m != host);
-            g.perm_mut(host).on_bf = false;
-            g.perm_mut(host).data.remove(DataKey::PhaseInWith);
-        }
-    }
+    crate::engine::control::end_aura_effects(g, a); // the creature goes back
     g.bf_ver += 1;
 }
 
@@ -94,9 +79,7 @@ fn conductor_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 /// the creature All Aboard blinks: ours (it returns under its owner's control), not a Pilot, worth entering again
 fn aboard_target(g: &Game, p: PlayerId, src: PermId) -> Option<(PermId, f64)> {
     let cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&m| {
             m != src
@@ -193,9 +176,7 @@ fn freighter_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) ->
 /// the creatures that can station: untapped, ours, not the ones that should stay up (Garland, a stolen creature with
 /// no summoning sickness left is better attacking, but after combat everything untapped is free to tap)
 fn station_pool(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
-    g.player(p)
-        .perms
-        .iter()
+    g.creature_field(p)
         .copied()
         .filter(|&m| m != src && live(g, m) && g.is_creature(m) && !g.perm(m).tapped && epow(g, m) > 0)
         .collect()
@@ -275,8 +256,7 @@ fn pathmage_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
 }
 
 fn pathmage_target(g: &Game, p: PlayerId) -> Option<PermId> {
-    let blockers =
-        g.opps(p).any(|q| g.player(q).perms.iter().any(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped));
+    let blockers = g.opps(p).any(|q| g.creature_field(q).any(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped));
     if !blockers {
         return None;
     }

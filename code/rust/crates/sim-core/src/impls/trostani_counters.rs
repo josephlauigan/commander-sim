@@ -38,7 +38,7 @@ fn live(g: &Game, m: PermId) -> bool {
 
 /// p's creatures on the battlefield
 fn creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
+    g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
 }
 
 fn human(g: &Game, p: PlayerId) -> bool {
@@ -154,7 +154,7 @@ fn doctor_targets(g: &Game, o: PlayerId, src: PermId) -> Vec<PermId> {
     g.players
         .iter()
         .filter(|q| q.alive)
-        .flat_map(|q| q.perms.iter().copied())
+        .flat_map(|q| g.creature_field(q.id).copied())
         .filter(|&m| live(g, m) && g.is_creature(m) && targetable_by(g, o, src, m))
         .collect()
 }

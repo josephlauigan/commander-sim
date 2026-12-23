@@ -98,7 +98,7 @@ pub fn assault(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return Ok(Some(why));
     }
     stack::ability_run(g, p, Some(m), None, "untap, an additional combat", Some(7.0), None, |g| {
-        for x in g.player(p).perms.clone() {
+        for x in g.creature_field(p).copied().collect::<Vec<_>>() {
             if g.is_creature(x) {
                 g.perm_mut(x).tapped = false;
             }
@@ -914,7 +914,7 @@ fn passage(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
         .players
         .iter()
         .filter(|q| q.alive)
-        .flat_map(|q| q.perms.iter().copied())
+        .flat_map(|q| g.creature_field(q.id).copied())
         .filter(|&m| {
             g.is_creature(m) && !g.perm(m).phased && !(g.perm(m).owner != p && engine::values::untargetable(g, m))
         })

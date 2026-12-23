@@ -139,7 +139,7 @@ fn mightstone_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     let ai = |g: &Game| -> Option<TrigChoice> {
         let victims: Vec<PermId> = g
             .opps(o)
-            .flat_map(|q| g.player(q).perms.clone())
+            .flat_map(|q| g.creature_field(q).copied().collect::<Vec<_>>())
             .filter(|&x| live(g, x) && g.is_creature(x) && !untargetable(g, x))
             .collect();
         let best =
@@ -242,7 +242,7 @@ pub fn block_response(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId]) ->
         return Ok(false);
     }
     let mut done = false;
-    let mut blockers = g.player(d).perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).tapped).count();
+    let mut blockers = g.creature_field(d).filter(|&&m| g.is_creature(m) && !g.perm(m).tapped).count();
     for l in g.player(d).lands.clone() {
         if blockers >= atk.len() {
             break;

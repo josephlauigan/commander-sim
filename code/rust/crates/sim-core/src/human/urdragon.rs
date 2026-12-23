@@ -144,7 +144,7 @@ fn repeat_dest(g: &mut Game, p: PlayerId) -> Option<PlayerId> {
 /// Is the Helm loop live: p controls Helm of the Host worn by Godo or Combat Celebrant (the Helm makes a token of it
 /// every combat, and its first attack adds a combat)?
 pub fn loop_live(g: &Game, p: PlayerId) -> bool {
-    g.player(p).perms.iter().any(|&h| {
+    g.creature_field(p).any(|&h| {
         live(g, h)
             && g.perm(h).cd.is_some_and(|c| cards_name(g, c) == HELM)
             && g.perm(h).attached.is_some_and(|a| {
@@ -199,8 +199,7 @@ pub fn offer_repeat(g: &mut Game, p: PlayerId, groups: &[(PlayerId, Vec<PermId>)
 /// "you may attach it to target creature you control" (Hammer of Nazahn, Sigarda's Aid): the creature the person
 /// picks, or None for no attach
 pub fn pick_attach_target(g: &Game, p: PlayerId, source: &str, e: PermId) -> Res<Option<PermId>> {
-    let cre: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m) && m != e).collect();
+    let cre: Vec<PermId> = g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m) && m != e).collect();
     if cre.is_empty() {
         return Ok(None);
     }
@@ -246,9 +245,7 @@ fn squire_go(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     };
     let e = eqs[i];
     let cre: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .copied()
         .filter(|&c| live(g, c) && g.is_creature(c) && g.perm(e).attached != Some(c))
         .collect();
@@ -391,8 +388,7 @@ fn jaxis_go(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = mana::cost_problem(g, p, 0, "R") {
         return Ok(Some(format!("Can't activate Jaxis. {why}")));
     }
-    let cre: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&c| live(g, c) && g.is_creature(c) && c != m).collect();
+    let cre: Vec<PermId> = g.creature_field(p).copied().filter(|&c| live(g, c) && g.is_creature(c) && c != m).collect();
     if cre.is_empty() {
         return Ok(Some("You control no other creature to copy.".into()));
     }
@@ -525,7 +521,7 @@ fn lathliss_go(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
 
 // ------------------------------------------------------------------ Twinflame and Dualcaster Mage
 fn my_creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
+    g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
 }
 
 /// Twinflame's effect: a token copy of each creature, with haste, exiled at the beginning of the next end step. When
@@ -632,8 +628,7 @@ pub fn dualcaster_etb(g: &mut Game, p: PlayerId, dm: PermId, spell: Option<(Card
 fn loop_tokens(g: &Game, p: PlayerId) -> usize {
     let mut n = 5;
     for q in g.opps(p) {
-        let blockers =
-            g.player(q).perms.iter().filter(|&&m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped).count();
+        let blockers = g.creature_field(q).filter(|&&m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped).count();
         n += ((g.player(q).life.max(0) as usize) + 1) / 2 + blockers;
     }
     n.clamp(10, 200)
@@ -752,8 +747,7 @@ fn attackers_needed(g: &Game, p: PlayerId, pow: i32) -> usize {
     let pow = pow.max(1) as usize;
     let mut n = 3;
     for q in g.opps(p).filter(|&q| g.player(q).alive) {
-        let blockers =
-            g.player(q).perms.iter().filter(|&&m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped).count();
+        let blockers = g.creature_field(q).filter(|&&m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped).count();
         n += (g.player(q).life.max(0) as usize).div_ceil(pow) + blockers;
     }
     n.clamp(5, crate::engine::zones::TOKEN_CAP)
@@ -886,9 +880,7 @@ fn mirror_finish<const R: usize>(g: &mut Game, p: PlayerId) -> Res {
 /// Doubling Season; the tokens are exiled at the end step. `R` rounds, or (0) until the hasty Garths could kill the table.
 fn garth_finish<const R: usize>(g: &mut Game, p: PlayerId) -> Res {
     let garths = |g: &Game| -> Vec<PermId> {
-        g.player(p)
-            .perms
-            .iter()
+        g.creature_field(p)
             .copied()
             .filter(|&m| live(g, m) && g.is_creature(m) && g.perm(m).cd.is_some_and(|c| cards_name(g, c) == GARTH))
             .collect()

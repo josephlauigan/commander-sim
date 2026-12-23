@@ -90,9 +90,7 @@ impl Tgt {
 
 /// the Goblins p controls (what "sacrifice a Goblin" may take)
 pub fn goblins(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p)
-        .perms
-        .iter()
+    g.creature_field(p)
         .copied()
         .filter(|&m| live(g, m) && g.is_creature(m) && has_type(g, m, "goblin") && !no_sac(g, m))
         .collect()
@@ -457,7 +455,7 @@ pub fn tinybones_resolve(g: &mut Game, p: PlayerId, src: PermId) -> Res {
 // ================================================================== Ezuri, Renegade Leader
 /// Elf creatures `p` controls
 pub fn elves(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m) && has_type(g, m, "elf")).collect()
+    g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m) && has_type(g, m, "elf")).collect()
 }
 
 /// the damage p's creatures that can attack get through to q when all of them attack it: each blocker of q chumps one
@@ -478,7 +476,7 @@ fn damage_through(g: &Game, p: PlayerId, q: PlayerId, pumped: bool) -> i32 {
     }
     atk.sort_by_key(|a| -a.1);
     let mut blockers: Vec<PermId> =
-        g.player(q).perms.iter().copied().filter(|&b| live(g, b) && g.is_creature(b) && !g.perm(b).tapped).collect();
+        g.creature_field(q).copied().filter(|&b| live(g, b) && g.is_creature(b) && !g.perm(b).tapped).collect();
     let mut total = 0;
     for (a, pw, trample) in atk {
         let mut cand: Vec<PermId> = blockers.iter().copied().filter(|&b| can_block(g, b, a)).collect();

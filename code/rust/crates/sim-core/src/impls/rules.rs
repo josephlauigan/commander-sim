@@ -44,18 +44,13 @@ fn pname(g: &Game, p: PlayerId) -> Sym {
 // ================================================================== mana sources
 /// Springleaf Drum, Jaspera Sentinel: mana only while another untapped creature can be tapped
 fn drum(g: &Game, p: PlayerId, m: PermId) -> u32 {
-    g.player(p).perms.iter().any(|&x| x != m && g.is_creature(x) && !g.perm(x).tapped && !g.perm(x).phased) as u32
+    g.creature_field(p).any(|&x| x != m && g.is_creature(x) && !g.perm(x).tapped && !g.perm(x).phased) as u32
 }
 
 /// tap the least useful untapped creature (a summoning-sick one first)
 fn drum_tap(g: &mut Game, p: PlayerId, _m: PermId, _used: u32) -> Res {
-    let cs: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&x| g.is_creature(x) && !g.perm(x).tapped && !g.perm(x).phased)
-        .collect();
+    let cs: Vec<PermId> =
+        g.creature_field(p).copied().filter(|&x| g.is_creature(x) && !g.perm(x).tapped && !g.perm(x).phased).collect();
     if let Some(x) = first_min(&cs, |x| (!g.perm(x).sick, pval(g, x))) {
         g.perm_mut(x).tapped = true;
     }
@@ -966,12 +961,12 @@ pub enum Stuff {
 const TOKEN_KINDS: [&str; 4] = ["Treasure", "Clue", "Food", "Blood"];
 
 fn token_count(g: &Game, q: PlayerId, kind: &str) -> u32 {
-    let pl = g.player(q);
+    let t = g.player(q).tokens_there();
     match kind {
-        "Treasure" => pl.treasures,
-        "Clue" => pl.clues,
-        "Food" => pl.foods,
-        _ => pl.bloods,
+        "Treasure" => t.treasures,
+        "Clue" => t.clues,
+        "Food" => t.foods,
+        _ => t.bloods,
     }
 }
 
@@ -1385,7 +1380,7 @@ pub const TEZZ_ULT: WalkerAb = WalkerAb {
     delta: -5,
     label: "artifacts become 5/5",
     val: |g, p, src| {
-        let n = g.player(p).perms.iter().filter(|&&m| card_is(g, m, Types::ARTIFACT) && !g.is_creature(m)).count();
+        let n = g.creature_field(p).filter(|&&m| card_is(g, m, Types::ARTIFACT) && !g.is_creature(m)).count();
         (g.perm(src).loyalty.unwrap_or(0) >= 5).then(|| 1.5 * n as f64)
     },
     eff: tezz_ult,
@@ -1453,14 +1448,11 @@ fn oko_exchange(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     {
         return Ok(());
     }
-    crate::impls::kr_weaponry::control_changed(g, t);
-    g.perm_mut(t).owner = p;
-    crate::engine::control::relist(g, t);
-    g.perm_mut(t).sick = true;
-    if let Some(&x) = mine.first() {
-        crate::impls::kr_weaponry::control_changed(g, x);
-        g.perm_mut(x).owner = q;
-        crate::engine::control::relist(g, x);
+    use crate::engine::control::{Duration, gain_control};
+    let theirs = mine.first().copied();
+    gain_control(g, p, t, Duration::Permanent);
+    if let Some(x) = theirs {
+        gain_control(g, q, x, Duration::Permanent);
     }
     crate::glog!(g, "    Oko exchanges control: {} takes {}", pname(g, p), g.perm(t).name);
     Ok(())
@@ -1576,9 +1568,7 @@ fn plague(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let alive: Vec<PlayerId> = g.players.iter().filter(|q| q.alive).map(|q| q.id).collect();
     for q in alive {
         let mut cs: Vec<PermId> = g
-            .player(q)
-            .perms
-            .iter()
+            .creature_field(q)
             .copied()
             .filter(|&x| (g.is_creature(x) || card_is(g, x, Types::PLANESWALKER)) && !g.perm(x).phased)
             .collect();

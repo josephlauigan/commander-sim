@@ -144,7 +144,7 @@ fn opp_lost(g: &Game, p: PlayerId) -> bool {
 fn steal_pick(g: &Game, p: PlayerId) -> Option<PermId> {
     let cs: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| live(g, m) && g.is_creature(m) && !untargetable(g, m))
         .collect();
     max_by(&cs, |m| pval(g, m))
@@ -639,7 +639,7 @@ fn wrath_eval(g: &Game, p: PlayerId) -> (f64, f64) {
     let x = vampires(g, p).len() as i32;
     let (mut theirs, mut ours) = (0.0, 0.0);
     for q in g.players.iter().filter(|q| q.alive) {
-        for &m in &q.perms {
+        for &m in g.creature_field(q.id) {
             if !live(g, m) || !g.is_creature(m) || vampire(g, m) || etgh(g, m) > x {
                 continue;
             }
@@ -671,7 +671,7 @@ fn wrath_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
         .players
         .iter()
         .filter(|q| q.alive)
-        .flat_map(|q| q.perms.iter().copied())
+        .flat_map(|q| g.creature_field(q.id).copied())
         .filter(|&m| live(g, m) && g.is_creature(m) && !vampire(g, m))
         .collect();
     let mut r = Ok(());
@@ -695,7 +695,7 @@ fn wrath_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
 // ------------------------------------------------------------------ Sorin, Imperious Bloodlord
 /// +1's target: the creature of p's that will use deathtouch and lifelink best (a Vampire, the biggest attacker)
 fn sorin_plus_pick(g: &Game, p: PlayerId) -> Option<PermId> {
-    let cs: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
+    let cs: Vec<PermId> = g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
     max_by(&cs, |m| epow(g, m) as f64 + if vampire(g, m) { 2.0 } else { 0.0 })
 }
 
@@ -733,7 +733,7 @@ fn sorin_hit(g: &Game, p: PlayerId) -> Option<(Hit, f64)> {
     }
     let cs: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| live(g, m) && g.is_creature(m) && etgh(g, m) <= 3 && !indestructible(g, m) && !untargetable(g, m))
         .collect();
     if let Some(m) = max_by(&cs, |m| pval(g, m)) {

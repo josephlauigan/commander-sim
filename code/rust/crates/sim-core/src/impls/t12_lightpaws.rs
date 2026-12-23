@@ -256,7 +256,7 @@ fn pariah_ok(g: &Game, _p: PlayerId, m: PermId) -> bool {
 
 /// cast Pariah only with a creature for it
 fn pariah_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
-    let ok = g.player(p).perms.iter().any(|&m| live(g, m) && g.is_creature(m) && pariah_ok(g, p, m));
+    let ok = g.creature_field(p).any(|&m| live(g, m) && g.is_creature(m) && pariah_ok(g, p, m));
     if ok { 55 } else { 0 }
 }
 
@@ -580,7 +580,7 @@ fn pearl_ear_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
 // ================================================================== Retether
 /// the Aura cards in p's graveyard that can enchant one of p's creatures
 fn retether_cards(g: &Game, p: PlayerId) -> Vec<CardId> {
-    let cs: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
+    let cs: Vec<PermId> = g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
     g.player(p)
         .gy
         .iter()
@@ -613,9 +613,7 @@ fn retether_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 // ================================================================== Single Combat
 /// q's creatures and planeswalkers
 fn fighters(g: &Game, q: PlayerId) -> Vec<PermId> {
-    g.player(q)
-        .perms
-        .iter()
+    g.creature_field(q)
         .copied()
         .filter(|&m| {
             live(g, m) && (g.is_creature(m) || g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER)))

@@ -38,7 +38,7 @@ fn on_bf(g: &Game, m: PermId) -> bool {
 
 /// p's creatures on the battlefield
 fn creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| on_bf(g, m) && g.is_creature(m)).collect()
+    g.creature_field(p).copied().filter(|&m| on_bf(g, m) && g.is_creature(m)).collect()
 }
 
 fn is_ench(g: &Game, c: CardId) -> bool {
@@ -380,9 +380,7 @@ fn titans_exile(g: &mut Game, p: PlayerId) -> Res {
 /// The Eldest Reborn I: q sacrifices the creature or planeswalker it values least
 fn edict_creature_or_walker(g: &mut Game, q: PlayerId) -> Res {
     let cands: Vec<PermId> = g
-        .player(q)
-        .perms
-        .iter()
+        .creature_field(q)
         .copied()
         .filter(|&m| on_bf(g, m) && (g.is_creature(m) || g.perm(m).loyalty.is_some()))
         .collect();
@@ -563,7 +561,7 @@ fn doomwake(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     for q in g.opps(o).collect::<Vec<_>>() {
-        for x in g.player(q).perms.clone() {
+        for x in g.creature_field(q).copied().collect::<Vec<_>>() {
             if !g.is_creature(x) || g.perm(x).phased {
                 continue;
             }
@@ -730,7 +728,7 @@ fn erebos_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
     }
     let victims: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied().collect::<Vec<_>>())
+        .flat_map(|q| g.creature_field(q).copied().collect::<Vec<_>>())
         .filter(|&x| {
             on_bf(g, x)
                 && g.is_creature(x)
@@ -989,7 +987,7 @@ fn cacophony_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         let all: Vec<PermId> = g
             .players
             .iter()
-            .flat_map(|q| q.perms.iter().copied().collect::<Vec<_>>())
+            .flat_map(|q| g.creature_field(q.id).copied().collect::<Vec<_>>())
             .filter(|&x| on_bf(g, x) && g.is_creature(x) && !g.perm(x).cd.is_some_and(|c| is_ench(g, c)))
             .collect();
         for x in all {
@@ -1025,9 +1023,7 @@ fn cacophony_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
 
 fn cacophony_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     let value = |q: PlayerId| -> f64 {
-        g.player(q)
-            .perms
-            .iter()
+        g.creature_field(q)
             .filter(|&&m| on_bf(g, m) && g.is_creature(m) && !g.perm(m).cd.is_some_and(|c| is_ench(g, c)))
             .map(|&m| pval(g, m))
             .sum()
@@ -1115,7 +1111,7 @@ fn impetus_dies(g: &mut Game, p: PlayerId, a: PermId, _host: PermId) -> Res {
 fn impetus_host(g: &mut Game, p: PlayerId, _a: PermId) -> Res<Option<PermId>> {
     let cands: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| on_bf(g, m) && g.is_creature(m) && !crate::engine::values::untargetable(g, m))
         .collect();
     Ok(max_by(&cands, |m| pval(g, m)))

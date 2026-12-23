@@ -80,7 +80,7 @@ fn gargaroth_mode(g: &Game, p: PlayerId, src: PermId) -> u8 {
             }
         }
     }
-    let others = g.player(p).perms.iter().any(|&m| m != src && live(g, m) && g.is_creature(m));
+    let others = g.creature_field(p).any(|&m| m != src && live(g, m) && g.is_creature(m));
     if !others || ENTER_PAYOFFS.iter().any(|n| controls(g, p, n)) {
         return BEAST;
     }
@@ -342,7 +342,7 @@ const RETREAT_ENGINES: [&str; 6] = [
 ];
 
 fn creatures_out(g: &Game, p: PlayerId) -> usize {
-    g.player(p).perms.iter().filter(|&&m| live(g, m) && g.is_creature(m)).count()
+    g.creature_field(p).filter(|&&m| live(g, m) && g.is_creature(m)).count()
 }
 
 /// The AI's cast priority. Every land that enters later is a Cat or a counter on each creature, so the worth is the land
@@ -386,9 +386,7 @@ pub fn retreat_counters(g: &Game, p: PlayerId) -> bool {
     // what the counters grow: each Wildwood Scourge gets a counter for each other non-Hydra creature that got one, and a
     // Kalonian Hydra's attack doubles the counters on it (about one more)
     let non_hydra = g
-        .player(p)
-        .perms
-        .iter()
+        .creature_field(p)
         .filter(|&&m| live(g, m) && g.is_creature(m) && !crate::engine::values::has_type(g, m, "hydra"))
         .count() as f64;
     let scourges = g
@@ -418,7 +416,7 @@ pub fn retreat_cat(g: &mut Game, p: PlayerId) -> Res {
 /// applies), and those creatures gain vigilance until end of turn
 pub fn retreat_counter_mode(g: &mut Game, p: PlayerId) -> Res {
     repl::resolving_with(g, |g| {
-        for m in g.player(p).perms.clone() {
+        for m in g.creature_field(p).copied().collect::<Vec<_>>() {
             if g.is_creature(m) {
                 repl::put_plus(g, m, 1);
                 let x = g.perm_mut(m);

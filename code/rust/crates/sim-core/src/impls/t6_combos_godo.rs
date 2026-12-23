@@ -127,7 +127,7 @@ pub(crate) fn token_copier(g: &Game, p: PlayerId) -> Option<CardId> {
 }
 
 pub(crate) fn my_creature(g: &Game, p: PlayerId) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| live(g, m) && g.is_creature(m))
+    g.creature_field(p).copied().find(|&m| live(g, m) && g.is_creature(m))
 }
 
 // ------------------------------------------------------------------ ready checks

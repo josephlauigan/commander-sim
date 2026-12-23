@@ -403,6 +403,10 @@ impl PermData {
         self.0.is_empty()
     }
 
+    pub fn values_mut(&mut self) -> impl Iterator<Item = &mut Val> {
+        self.0.iter_mut().map(|x| &mut x.1)
+    }
+
     /// set every entry of `other` here (over an entry of the same key)
     pub fn set_all(&mut self, other: PermData) {
         for (k, v) in other.0 {
@@ -723,6 +727,16 @@ impl SearchCost {
     pub const WIPE: usize = 5;
 }
 
+/// counts of the tokens the engine keeps as numbers (the Incubator's is its +1/+1 counters: one token while not zero)
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct PhasedTokens {
+    pub treasures: u32,
+    pub foods: u32,
+    pub clues: u32,
+    pub bloods: u32,
+    pub incubator: i32,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Player {
     pub id: PlayerId,
@@ -776,6 +790,8 @@ pub struct Player {
     /// Blood tokens (Restless Bloodseeker; impls/sheoldred.rs)
     pub bloods: u32,
     pub foods: u32,
+    /// how many of the counted tokens above are phased out (Teferi's Protection), until their controller's untap step
+    pub phased_tokens: PhasedTokens,
     pub poison: u32,
     /// the mana pool: mana made and not spent yet (`engine::pool`; Python's `floatR`, `floatA` ...)
     pub mana: crate::engine::pool::Pool,
@@ -1063,7 +1079,19 @@ pub struct Player {
 impl Player {
     /// Treasures that can make mana now
     pub fn live_treasures(&self) -> u32 {
-        self.treasures.saturating_sub(self.tapped_treasures)
+        self.treasures.saturating_sub(self.phased_tokens.treasures).saturating_sub(self.tapped_treasures)
+    }
+
+    /// the counted tokens that are there (not phased out)
+    pub fn tokens_there(&self) -> PhasedTokens {
+        let p = self.phased_tokens;
+        PhasedTokens {
+            treasures: self.treasures.saturating_sub(p.treasures),
+            foods: self.foods.saturating_sub(p.foods),
+            clues: self.clues.saturating_sub(p.clues),
+            bloods: self.bloods.saturating_sub(p.bloods),
+            incubator: (self.incubator - p.incubator).max(0),
+        }
     }
 
     /// sacrifice one Treasure as a cost (a tapped one first: it can't make mana anyway)
@@ -1112,6 +1140,7 @@ impl Player {
             clues: 0,
             bloods: 0,
             foods: 0,
+            phased_tokens: PhasedTokens::default(),
             poison: 0,
             mana: Default::default(),
             pool: Default::default(),
@@ -1448,13 +1477,30 @@ impl StackItem {
 }
 
 // ------------------------------------------------------------------ the game
-/// A control-changing effect lasting only while its holder controls an anchor permanent.
-#[derive(Clone, Copy, Debug)]
+/// One control-changing effect on a permanent. `Game::control_links` holds every one still in force, in the order they
+/// began (613.7): the permanent's controller is the holder of its last one, and `prev` (who controlled it before the
+/// first) when none is left (`engine::control::end_links`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ControlLink {
     pub stolen: PermId,
+    /// the effect's source (`stolen` itself where the duration names none)
     pub anchor: PermId,
     pub holder: PlayerId,
     pub prev: PlayerId,
+    pub until: Until,
+}
+
+/// how long a control effect stays in force
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Until {
+    EndOfTurn,
+    Forever,
+    /// for as long as the holder controls `anchor` (Dragonlord Silumgar, Roil Elemental)
+    WhileControls,
+    /// for as long as the Aura `anchor` is attached to it; its controller is the holder (Coerced to Kill, Abduction)
+    Attached,
+    /// for as long as this player is the monarch (Garland of the Guild)
+    Monarch(PlayerId),
 }
 
 #[derive(Debug, Clone)]
@@ -1585,6 +1631,8 @@ pub struct Game {
     pub no_fang: bool,
     /// a permanent with compiled abilities has been on the battlefield (the interpreter is active)
     pub dsl_on: bool,
+    /// some deck holds a creature land (Dryad Arbor), or one entered: `creature_field` then looks among the lands too
+    pub land_creatures: bool,
     /// how deep the ability language's triggers are nested (MAX_DEPTH stops runaway chains)
     pub dsl_depth: u32,
     /// creatures with a power/toughness rule of their own (card code; Python's `g.selfpt`)
@@ -1853,6 +1901,9 @@ impl Game {
         mut players: Vec<Player>,
         rng: Rng,
     ) -> Game {
+        let land_creatures = players
+            .iter()
+            .any(|p| p.library.iter().chain(&p.hand).chain(&p.gy).any(|&c| db.get(c).land && db.get(c).creature));
         let novel: Vec<CardId> =
             ["Fblthp, Impossibly Lost", "Doctor Doom, Unrivaled", "Near-Death Experience", "Triskaidekaphile"]
                 .iter()
@@ -1932,6 +1983,7 @@ impl Game {
             marchesa_on: false,
             no_fang: false,
             dsl_on: false,
+            land_creatures,
             dsl_depth: 0,
             selfpt: false,
             pump_live: false,
@@ -2199,10 +2251,17 @@ impl Game {
         let tapped = tapped && !crate::impls::t12_windgrace::lands_enter_untapped(self, p);
         // a land is a permanent in the one arena, on the battlefield at once; it is listed in `Player::lands`
         let id = self.new_perm(p, Some(cd), crate::sym::intern(""), 0, 0);
+        let d = self.db.get(cd);
+        // a creature land (Dryad Arbor) has a creature's size
+        let size = d.creature.then_some((d.pow, d.tgh));
+        self.land_creatures |= d.creature;
         let x = self.perm_mut(id);
         x.tapped = tapped;
         x.sick = false;
         x.on_bf = true;
+        if let Some((pw, th)) = size {
+            (x.pow, x.tgh) = (pw, th);
+        }
         if !self.dsl_on && crate::dsl::land_live(self.db.get(cd)) {
             self.dsl_on = true; // its compiled abilities run (Phase 3), as zones::enter does for other permanents
         }
@@ -2211,6 +2270,21 @@ impl Game {
         self.lands_in.retain(|e| e.0 == st);
         self.lands_in.push((st, id));
         id
+    }
+
+    /// Is l, listed among the lands, a creature too (Dryad Arbor)? A creature token that is a land is listed among the
+    /// permanents as well, so it is not one of these.
+    pub fn is_land_creature(&self, l: PermId) -> bool {
+        let x = self.perm(l);
+        !x.token && x.cd.is_some_and(|c| self.db.get(c).creature) && self.is_creature(l)
+    }
+
+    /// The one walk over the permanents of p that may be creatures: its nonland permanents, then the creature lands
+    /// among its lands. Everything that looks for creatures goes through this (and still asks `is_creature`).
+    pub fn creature_field(&self, p: PlayerId) -> impl Iterator<Item = &PermId> + Clone {
+        let q = self.player(p);
+        let lands: &[PermId] = if self.land_creatures { &q.lands } else { &[] };
+        q.perms.iter().chain(lands.iter().filter(move |&&l| self.is_land_creature(l)))
     }
 
     /// a new spell or ability: what it targets becomes its target once (ward, Phantasmal Image)

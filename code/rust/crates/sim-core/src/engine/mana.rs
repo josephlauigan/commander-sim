@@ -283,7 +283,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
     let granted = granted_cols(g); // Urborg / Yavimaya
     for &l in &pl.lands {
         let land = g.perm(l);
-        if land.tapped {
+        if land.tapped || land.phased {
             continue;
         }
         if crate::engine::combat::tap_sick(g, l) {
@@ -426,7 +426,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
             if &*d.name == "Fellwar Stone" {
                 cols = Colors::NONE;
                 for q in g.opps(p) {
-                    for &l in &g.player(q).lands {
+                    for &l in g.player(q).lands.iter().filter(|&&l| !g.perm(l).phased) {
                         cols = cols.union(land_colors_now(g, q, l));
                     }
                 }
@@ -491,7 +491,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
     }
     if crate::impls::t6_blue::rain_of_filth_active(g, p) {
         // --- card-models-2: Rain of Filth: every land p controls, tapped or not, can be sacrificed for {B}
-        for &l in &pl.lands {
+        for &l in pl.lands.iter().filter(|&&l| !g.perm(l).phased) {
             u.push(Unit::free(Source::SacLand(l), Colors::from_letters("B"), 1));
         }
     }
@@ -1480,7 +1480,7 @@ fn cost_of_pipeline(
             .players
             .iter()
             .filter(|q| q.alive)
-            .flat_map(|q| q.perms.iter())
+            .flat_map(|q| g.creature_field(q.id))
             .filter(|&&m| g.is_creature(m) && !g.perm(m).phased)
             .count() as i64;
         delta -= n;
@@ -1566,7 +1566,7 @@ fn cost_of_base_legacy(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str) -> 
             .players
             .iter()
             .filter(|q| q.alive)
-            .flat_map(|q| q.perms.iter())
+            .flat_map(|q| g.creature_field(q.id))
             .filter(|&&m| g.is_creature(m) && !g.perm(m).phased)
             .count() as i64;
         gn = (gn - n).max(0);

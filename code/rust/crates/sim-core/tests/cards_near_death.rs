@@ -504,7 +504,7 @@ fn other_tp_decks_unchanged() {
     assert_eq!(g.player(P0).life, life, "no life paid");
     assert!(g.player(P0).life_locked && g.player(P0).ring_prot);
     assert!(g.perm(m).phased, "its permanents phase out");
-    assert!(ls.iter().all(|&l| g.perm(l).tapped), "its lands are tapped (the approximation)");
+    assert!(ls.iter().all(|&l| g.perm(l).phased), "its lands phase out too");
     assert_eq!(g.player(P0).exile, [card(&g, TP)]);
     assert_eq!(g.player(P0).stats.get("protection_used").copied(), Some(1));
     assert_eq!(g.player(P0).stats.get("spells_cast").copied(), Some(1));

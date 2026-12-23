@@ -196,7 +196,7 @@ const PILLOW: [&str; 2] = ["Ghostly Prison", "Propaganda"];
 
 pub fn opp_power(g: &Game, p: PlayerId) -> i32 {
     g.opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| g.is_creature(m) && !g.perm(m).phased)
         .map(|m| epow(g, m))
         .sum()
@@ -308,9 +308,7 @@ pub fn citadel_floor(g: &Game, p: PlayerId) -> i32 {
 pub fn adnaus_floor(g: &Game, p: PlayerId) -> i32 {
     let mut boards: Vec<i32> = g
         .opps(p)
-        .map(|q| {
-            g.player(q).perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).phased).map(|&m| epow(g, m)).ssum()
-        })
+        .map(|q| g.creature_field(q).filter(|&&m| g.is_creature(m) && !g.perm(m).phased).map(|&m| epow(g, m)).ssum())
         .collect();
     boards.sort_unstable_by(|a, b| b.cmp(a));
     let rest: i32 = boards.iter().skip(1).sum();
@@ -415,9 +413,7 @@ pub fn braids_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     let theirs = g
         .opps(p)
         .map(|q| {
-            g.player(q)
-                .perms
-                .iter()
+            g.creature_field(q)
                 .filter(|&&m| {
                     !g.perm(m).phased
                         && (g.is_creature(m) || g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)))

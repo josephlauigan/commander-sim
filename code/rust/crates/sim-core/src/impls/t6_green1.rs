@@ -470,7 +470,7 @@ fn vibrance_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     if can_pay_spell(g, p, c, 0, "RR", false) {
         let kill = g
             .opps(p)
-            .flat_map(|q| g.player(q).perms.clone())
+            .flat_map(|q| g.creature_field(q).copied().collect::<Vec<_>>())
             .filter(|&m| g.is_creature(m) && crate::engine::values::etgh(g, m) <= 3)
             .map(|m| crate::engine::values::pval(g, m))
             .fold(0.0, f64::max);

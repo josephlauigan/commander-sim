@@ -70,7 +70,7 @@ fn derevi_pick(g: &mut Game, src: PermId, p: PlayerId) -> Res<bool> {
     let opp = if g.active == Some(p) {
         let cs: Vec<PermId> = g
             .opps(p)
-            .flat_map(|q| g.player(q).perms.clone())
+            .flat_map(|q| g.creature_field(q).copied().collect::<Vec<_>>())
             .filter(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped && !untargetable(g, m))
             .collect();
         max_by(&cs, |m| pval(g, m)).filter(|&m| epow(g, m) >= 2)
@@ -176,7 +176,7 @@ fn selvala_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     let pw = epow(g, m);
     let all: Vec<PermId> = std::iter::once(p)
         .chain(g.opps(p))
-        .flat_map(|q| g.player(q).perms.clone())
+        .flat_map(|q| g.creature_field(q).copied().collect::<Vec<_>>())
         .filter(|&x| x != m && live(g, x) && g.is_creature(x))
         .collect();
     if all.iter().any(|&x| epow(g, x) >= pw) {
@@ -189,8 +189,7 @@ fn selvala_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
 }
 
 fn selvala_mana(g: &Game, p: PlayerId, _m: PermId) -> u32 {
-    let x =
-        g.player(p).perms.iter().filter(|&&y| live(g, y) && g.is_creature(y)).map(|&y| epow(g, y)).max().unwrap_or(0);
+    let x = g.creature_field(p).filter(|&&y| live(g, y) && g.is_creature(y)).map(|&y| epow(g, y)).max().unwrap_or(0);
     (x - 1).max(0) as u32
 }
 
@@ -221,7 +220,7 @@ fn cauldron_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
     if post == Some(false) || !live(g, src) || owner(g, src) != p || g.perm(src).tapped {
         return Ok(vec![]);
     }
-    if cauldron_pick(g, p).is_none() || !g.player(p).perms.iter().any(|&m| live(g, m) && g.is_creature(m)) {
+    if cauldron_pick(g, p).is_none() || !g.creature_field(p).any(|&m| live(g, m) && g.is_creature(m)) {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -236,7 +235,7 @@ fn cauldron_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let Some((q, c)) = cauldron_pick(g, p) else { return Ok(false) };
-    let mine: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
+    let mine: Vec<PermId> = g.creature_field(p).copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
     let Some(t) = max_by(&mine, |m| pval(g, m)) else { return Ok(false) };
     g.perm_mut(src).tapped = true;
     g.player_mut(q).gy.retain(|&x| x != c);

@@ -615,7 +615,7 @@ pub fn worth_parts(g: &Game, p: PlayerId, c: CardId, held: bool) -> [f64; 8] {
         removal += COUNTER_W;
     }
     let damage = 0.45 * opps * (pr.damage + pr.damage_rep * reps);
-    let creatures = pl.perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count() as f64;
+    let creatures = g.creature_field(pl.id).filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count() as f64;
     let board = 0.5 * pr.power
         + 0.2 * pr.tough
         + 0.4 * pr.evasion
