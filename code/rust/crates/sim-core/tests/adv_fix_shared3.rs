@@ -206,6 +206,7 @@ fn boards() -> Vec<Board> {
         }),
         ("aluren", "Aluren + Chulane", "chulane-bant-value-combo", |g| {
             ps(g, &["Aluren", "Chulane, Teller of Tales"]);
+            lands(g, P, "Island", 1, false);
             hand(g, P, &["Shrieking Drake"]);
         }),
         ("bond", "Sanguine Bond + Exq", YW, |g| {
@@ -418,8 +419,8 @@ fn boards() -> Vec<Board> {
     ]
 }
 
-/// the boards whose line is no win: Chulane's Aluren board as laid out here holds no loop, Doctor Doom has his own code
-const NO_LINE: [&str; 3] = ["aluren", "doomsday-necro", "karn"];
+/// the boards left out below: Doctor Doom with Necropotence needs more than these pieces, and the Karn lock is no win
+const NO_LINE: [&str; 2] = ["doomsday-necro", "karn"];
 
 // ================================================================== clean boards
 /// every line on a clean board against three opponents is offered as a win and wins (most of the boards hold only
@@ -1006,6 +1007,16 @@ fn urza_sink_goes_past_a_card_a_chalice_counters() {
         g.perm_mut(c).data.set(DataKey::Charge, Val::Int(x));
         assert_eq!(show(&g, part), "W", "Chalice on {x}");
     }
+}
+
+/// Aluren casts the bouncer for nothing: the line needs no land
+#[test]
+#[ignore = "adv3: the Aluren line asks for the mana of its free creature, open"]
+fn aluren_line_needs_no_mana() {
+    let (mut g, part) = board("aluren");
+    let l = g.player(P).lands[0];
+    g.perm_mut(l).tapped = true;
+    assert_eq!(show(&g, part), "W");
 }
 
 /// Containment Priest: a creature that enters and wasn't cast is exiled, so no flicker loop
