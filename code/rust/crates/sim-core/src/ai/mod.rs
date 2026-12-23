@@ -138,6 +138,9 @@ pub fn temp(g: &Game, p: PlayerId) -> f64 {
     if g.in_search && g.settings.search.det {
         return 1e-6; // --- ai-eval: a deterministic playout: the top play (`Search::det`)
     }
+    if search::on_played_out_turns(g, p) {
+        return 1e-6;
+    }
     (style(g, g.player(p).key).temp * g.settings.temp_scale).max(0.05)
 }
 

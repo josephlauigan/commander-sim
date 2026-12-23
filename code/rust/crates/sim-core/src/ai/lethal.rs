@@ -1,12 +1,12 @@
 //! "Does this finish that player?": one answer for every AI choice that bets on a kill (the combat tricks, Wild Ride,
-//! Cave-In, Warrior's Oath). It reads the damage, its kind (combat or not, infect, toxic, a commander's) and the
+//! Cave-In). It reads the damage, its kind (combat or not, infect, toxic, a commander's) and the
 //! player: life, poison to 10, commander damage to 21, a life total that can't change, a player who can't lose,
 //! prevented and redirected damage, double strike. It errs towards "no".
 
-use crate::engine::combat::{can_block, double_strike, has_haste, kw};
+use crate::engine::combat::{can_block, double_strike, kw};
 use crate::engine::values::{cmd_dmg_by, epow};
 use crate::ids::{PermId, PlayerId};
-use crate::state::{Game, Step};
+use crate::state::Game;
 
 /// one instance of damage to a player: who controls its source, the permanent that is the source (None: a spell), and
 /// whether it is combat damage
@@ -47,6 +47,8 @@ impl Toll {
             return;
         }
         let q = self.q;
+        // a Gisela of q's halves what reaches it (a doubler is not counted: the kill must not depend on one)
+        let b = Blow { n: b.n.min(crate::impls::t3_aurelia::gisela_scale(g, q, b.n)), ..b };
         let creature = b.source.filter(|&m| g.perm(m).on_bf);
         let infect = creature.is_some_and(|m| kw(g, m, "infect"));
         let poisons = crate::engine::repl::poison_ok(g, q);
@@ -103,99 +105,113 @@ fn strikes(g: &Game, p: PlayerId, m: PermId, boost: i32) -> impl Iterator<Item =
     std::iter::repeat_n(blow, if double_strike(g, m) { 2 } else { 1 })
 }
 
-/// the blows p's `attackers`, all sent at q, land; `boost` names one of them and the power it gains. With `blocks`,
-/// each untapped creature of q's blocks one attacker it can, the hardest hitting first (trample is not counted).
-pub fn landed(
+/// the blows p's `attackers` land when nothing blocks them; `boost` names one of them and the power it gains
+pub fn landed(g: &Game, p: PlayerId, attackers: &[PermId], boost: Option<(PermId, i32)>) -> Vec<Blow> {
+    let extra = |m: PermId| boost.filter(|b| b.0 == m).map_or(0, |b| b.1);
+    attackers.iter().flat_map(|&m| strikes(g, p, m, extra(m))).collect()
+}
+
+/// one of the ways a player loses to damage
+#[derive(Clone, Copy)]
+enum Way {
+    Life,
+    Poison,
+    /// this commander's combat damage
+    Commander(PermId),
+}
+
+impl Way {
+    /// how far the damage counted in `t` has gone this way (`start`: before it)
+    fn gone(self, start: &Toll, t: &Toll) -> i32 {
+        match self {
+            Way::Life => start.life.saturating_sub(t.life),
+            Way::Poison => t.poison.saturating_sub(start.poison),
+            Way::Commander(m) => t.cmd.iter().find(|c| c.0 == m).map_or(0, |c| c.1),
+        }
+    }
+
+    fn met(self, g: &Game, p: PlayerId, t: &Toll) -> bool {
+        let dead = match self {
+            Way::Life => t.life <= 0 && !crate::impls::tymna_cards::unlife(g, t.q),
+            Way::Poison => t.poison >= 10,
+            Way::Commander(m) => cmd_dmg_by(g, t.q, p, m).saturating_add(self.gone(t, t)) >= 21,
+        };
+        dead && !cannot_be_finished(g, t.q)
+    }
+}
+
+/// do p's `attackers`, all sent at q, finish q however q blocks? (`boost` as in `landed`.) Each untapped creature of q's
+/// blocks one attacker it can, and a blocked attacker deals q nothing (trample is not counted, and one blocker is taken
+/// to stop a menace creature). One way of losing has to hold after the blocks that take the most off that way, with the
+/// life q's lifelink blockers could gain back
+pub fn finishes_through(
     g: &Game,
     p: PlayerId,
     q: PlayerId,
     attackers: &[PermId],
     boost: Option<(PermId, i32)>,
-    blocks: bool,
-) -> Vec<Blow> {
+) -> bool {
     let extra = |m: PermId| boost.filter(|b| b.0 == m).map_or(0, |b| b.1);
-    let weight = |m: PermId| (epow(g, m) + extra(m)).max(0) * if double_strike(g, m) { 2 } else { 1 };
-    let mut order = attackers.to_vec();
-    order.sort_by_key(|&m| std::cmp::Reverse(weight(m)));
-    let mut free: Vec<PermId> = if blocks {
-        let ready = |&b: &PermId| g.is_creature(b) && !g.perm(b).tapped && !g.perm(b).phased;
-        g.player(q).perms.iter().copied().filter(ready).collect()
-    } else {
-        vec![]
-    };
-    let mut out = vec![];
-    for m in order {
-        match free.iter().position(|&b| can_block(g, b, m)) {
-            Some(k) => {
-                free.remove(k);
+    let ready = |&b: &PermId| g.is_creature(b) && !g.perm(b).tapped && !g.perm(b).phased;
+    let blockers: Vec<PermId> = g.player(q).perms.iter().copied().filter(ready).collect();
+    let linked =
+        |&&b: &&PermId| (g.perm(b).lifelink || kw(g, b, "lifelink")) && attackers.iter().any(|&a| can_block(g, b, a));
+    let back: i32 = blockers.iter().filter(linked).map(|&b| 2 * epow(g, b).max(0)).sum();
+    let can: Vec<Vec<usize>> =
+        attackers.iter().map(|&a| (0..blockers.len()).filter(|&k| can_block(g, blockers[k], a)).collect()).collect();
+    let mut start = Toll::new(g, q);
+    if !g.player(q).life_locked {
+        start.life = start.life.saturating_add(back);
+    }
+    let hit = |t: &mut Toll, m: PermId| strikes(g, p, m, extra(m)).for_each(|b| t.hit(g, b));
+    let commanders = attackers.iter().copied().filter(|&m| g.perm(m).is_cmd).map(Way::Commander);
+    [Way::Life, Way::Poison].into_iter().chain(commanders).any(|way| {
+        let weight: Vec<i32> = attackers
+            .iter()
+            .map(|&m| {
+                let mut t = start.clone();
+                hit(&mut t, m);
+                way.gone(&start, &t)
+            })
+            .collect();
+        // q stops the most: the heaviest attackers that can all be given a blocker of their own
+        let mut order: Vec<usize> = (0..attackers.len()).collect();
+        order.sort_by_key(|&a| std::cmp::Reverse(weight[a]));
+        let mut blocking: Vec<Option<usize>> = vec![None; blockers.len()];
+        let mut blocked = vec![false; attackers.len()];
+        for a in order {
+            blocked[a] = give_blocker(a, &can, &mut blocking, &mut vec![false; blockers.len()]);
+        }
+        let mut t = start.clone();
+        for (a, &m) in attackers.iter().enumerate() {
+            if !blocked[a] {
+                hit(&mut t, m);
             }
-            None => out.extend(strikes(g, p, m, extra(m))),
+        }
+        way.met(g, p, &t)
+    })
+}
+
+/// an augmenting path: a blocker for attacker a, moving those already given to others where one can stand in
+fn give_blocker(a: usize, can: &[Vec<usize>], blocking: &mut [Option<usize>], tried: &mut [bool]) -> bool {
+    for &k in &can[a] {
+        if !std::mem::replace(&mut tried[k], true)
+            && blocking[k].is_none_or(|other| give_blocker(other, can, blocking, tried))
+        {
+            blocking[k] = Some(a);
+            return true;
         }
     }
-    out
+    false
 }
 
 /// the least power one of the unblocked `open` attackers must gain for their damage to finish d, for each that could
 /// (empty when the attack finishes d as it stands, or nothing would)
 pub fn boost_needed(g: &Game, p: PlayerId, d: PlayerId, open: &[PermId]) -> Vec<(PermId, i32)> {
-    if finishes(g, d, &landed(g, p, d, open, None, false)) {
+    if finishes(g, d, &landed(g, p, open, None)) {
         return vec![];
     }
     // 40: no X this cast ever pays is larger
-    let need = |m: PermId| (1..=40).find(|&x| finishes(g, d, &landed(g, p, d, open, Some((m, x)), false)));
+    let need = |m: PermId| (1..=40).find(|&x| finishes(g, d, &landed(g, p, open, Some((m, x)))));
     open.iter().filter_map(|&m| need(m).map(|x| (m, x))).collect()
-}
-
-/// p's creatures that may attack on a turn of p's: all of them, or those able to this turn
-fn attackers(g: &Game, p: PlayerId, now: bool) -> Vec<PermId> {
-    g.player(p)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&m| {
-            let x = g.perm(m);
-            g.is_creature(m) && !x.noatk && !x.phased && (!now || (!x.tapped && (!x.sick || has_haste(g, m))))
-        })
-        .collect()
-}
-
-/// does an extra turn finish every opponent? This turn's attack (before combat) and the extra turn's, each attacker
-/// sent at one player in each, every creature of a defender blocking one attacker.
-pub fn extra_turn_wins(g: &Game, p: PlayerId) -> bool {
-    if g.player(p).library.is_empty() {
-        return false; // the extra turn's draw comes first
-    }
-    let taxed = |q: PlayerId| {
-        let (tax, cap) = crate::engine::combat::attack_restrictions(g, p, q);
-        tax > 0 || cap.is_some()
-    };
-    if g.opps(p).any(taxed) {
-        return false;
-    }
-    let mut tolls: Vec<Toll> = g.opps(p).map(|q| Toll::new(g, q)).collect();
-    tolls.sort_by_key(|t| t.life);
-    let this_turn = g.active == Some(p) && g.step == Step::Main1;
-    for now in [true, false] {
-        if now && !this_turn {
-            continue;
-        }
-        let mut free = attackers(g, p, now);
-        free.sort_by_key(|&m| std::cmp::Reverse(epow(g, m).max(0) * if double_strike(g, m) { 2 } else { 1 }));
-        for t in tolls.iter_mut() {
-            if t.finished(g) {
-                continue;
-            }
-            let mut sent = vec![];
-            let mut after = t.clone();
-            while !after.finished(g) && !free.is_empty() {
-                sent.push(free.remove(0));
-                after = t.clone();
-                for b in landed(g, p, t.q, &sent, None, true) {
-                    after.hit(g, b);
-                }
-            }
-            *t = after;
-        }
-    }
-    !tolls.is_empty() && tolls.iter().all(|t| t.finished(g))
 }

@@ -1,10 +1,11 @@
 //! The second review of the Vivi Ornitier list's cards (`adv_vivi_cards2.rs`), repaired by their general causes: the
 //! cases here are other cards and other boards than the review's.
 
-use sim_core::ai::{act, brain, search};
-use sim_core::engine::life;
+use sim_core::ai::{act, brain, lethal, search};
+use sim_core::engine::{combat, life, turn};
 use sim_core::hooks::Opt;
 use sim_core::ids::{PermId, PlayerId};
+use sim_core::rng::Rng;
 use sim_core::state::{Ctx, Game, Step};
 use sim_core::testkit::*;
 
@@ -223,4 +224,179 @@ fn a_look_ahead_copy_is_not_inside_anything_the_game_is_inside() {
         assert!(h.log.is_none(), "no log");
     }
     assert_eq!((g.dsl_depth, g.log.as_ref().map(Vec::len)), (3, Some(1)), "the game itself is as it was");
+}
+
+// ================================================================== 2. "does this finish that player?" on random boards
+const HELPERS: [&str; 5] = ["Armored Warhorse", "Wind Drake", "Giant Spider", "Elvish Mystic", "Mirran Crusader"];
+
+/// a random creature of p's with the keywords `words`, each on it one time in five
+fn random_creature(g: &mut Game, p: PlayerId, rng: &mut Rng, words: &[&'static str]) -> PermId {
+    let m = perm(g, p, HELPERS[rng.below(HELPERS.len() as u64) as usize]);
+    let (pow, tgh) = (rng.below(7) as i32, 1 + rng.below(6) as i32);
+    let added: Vec<&'static str> = words.iter().copied().filter(|_| rng.below(5) == 0).collect();
+    let x = g.perm_mut(m);
+    (x.pow, x.tgh, x.sick) = (pow, tgh, false);
+    x.eot_kw.extend(added);
+    if rng.below(6) == 0 {
+        x.lifelink = true;
+    }
+    m
+}
+
+/// P's attackers at Q on a random board
+fn random_combat(seed: u64) -> (Game, Vec<PermId>) {
+    let mut rng = Rng::from_u64(seed);
+    let mut g = game();
+    g.player_mut(R).alive = false;
+    g.active = Some(P);
+    g.step = Step::Combat;
+    g.player_mut(Q).life = 1 + rng.below(12) as i32;
+    g.player_mut(Q).poison = rng.below(10) as _;
+    g.player_mut(Q).cmd_dmg[P.index()] = rng.below(21) as _;
+    g.player_mut(Q).ring_prot = rng.below(20) == 0; // protection from everything: all damage prevented
+    let atk: Vec<PermId> = (0..1 + rng.below(3))
+        .map(|_| {
+            random_creature(&mut g, P, &mut rng, &["menace", "first strike", "double strike", "trample", "infect"])
+        })
+        .collect();
+    if rng.below(3) == 0 {
+        g.perm_mut(atk[0]).is_cmd = true;
+    }
+    for _ in 0..rng.below(4) {
+        let b = random_creature(&mut g, Q, &mut rng, &["first strike", "reach", "flying", "deathtouch"]);
+        g.perm_mut(b).tapped = rng.below(8) == 0;
+    }
+    if rng.below(8) == 0 {
+        let gisela = perm(&mut g, Q, "Gisela, Blade of Goldnight");
+        g.perm_mut(gisela).tapped = true; // halves what P's creatures deal to Q
+    }
+    (g, atk)
+}
+
+/// is Q out after combat with these blocks?
+fn dies(g: &Game, atk: &[PermId], blocks: &[(PermId, PermId)]) -> bool {
+    let mut h = g.clone();
+    let mut tot = 0;
+    combat::resolve_blocks(&mut h, P, atk.to_vec(), Q, blocks.to_vec(), &mut tot).unwrap();
+    life::check_state(&mut h).unwrap();
+    !h.player(Q).alive
+}
+
+/// every legal way Q can block: (attacker, blocker) pairs
+fn all_blocks(g: &Game, atk: &[PermId]) -> Vec<Vec<(PermId, PermId)>> {
+    let ready: Vec<PermId> =
+        g.player(Q).perms.iter().copied().filter(|&b| g.is_creature(b) && !g.perm(b).tapped).collect();
+    let mut all = vec![vec![]];
+    for b in ready {
+        let mut more = vec![];
+        for so_far in &all {
+            for &a in atk.iter().filter(|&&a| combat::can_block(g, b, a)) {
+                let mut with: Vec<(PermId, PermId)> = so_far.clone();
+                with.push((a, b));
+                more.push(with);
+            }
+        }
+        all.extend(more);
+    }
+    all.retain(|v| atk.iter().all(|&a| !combat::kw(g, a, "menace") || v.iter().filter(|x| x.0 == a).count() != 1));
+    all
+}
+
+#[test]
+fn a_predicted_kill_is_a_kill_whatever_the_defender_blocks() {
+    let (mut wrong, mut yes, mut missed, mut missed_open) = (vec![], 0, 0, 0);
+    for seed in 0..3000 {
+        let (g, atk) = random_combat(seed);
+        let open = lethal::finishes(&g, Q, &lethal::landed(&g, P, &atk, None));
+        let dead = dies(&g, &atk, &[]);
+        assert!(!open || dead, "unblocked, seed {seed}: a predicted kill the engine does not make");
+        missed_open += usize::from(dead && !open);
+        let sure = lethal::finishes_through(&g, P, Q, &atk, None);
+        let real = all_blocks(&g, &atk).iter().all(|v| dies(&g, &atk, v));
+        yes += usize::from(sure);
+        missed += usize::from(real && !sure);
+        if sure && !real {
+            wrong.push(seed);
+        }
+    }
+    println!("predicted kills {yes}, kills not predicted {missed}, unblocked {missed_open}");
+    assert!(yes > 100);
+    assert_eq!(wrong, Vec::<u64>::new(), "a predicted kill the defender stops");
+}
+
+// ================================================================== 2. the Oath is cast only on a play-out that wins
+const OATH: &str = "Warrior's Oath";
+
+/// a random small board with P in its first main phase, the Oath in hand
+fn oath_board(seed: u64) -> Game {
+    let mut rng = Rng::from_u64(seed ^ 0x0A78);
+    let mut g = table_with(&["sisay-legends-toolbox", "yshtola", "cloud"], seed, 40);
+    g.active = Some(P);
+    g.step = Step::Main1;
+    for q in [P, Q, R] {
+        g.player_mut(q).hand.clear();
+    }
+    if rng.below(3) == 0 {
+        g.player_mut(R).alive = false;
+    }
+    lands(&mut g, P, "Mountain", 5, false);
+    for q in [Q, R] {
+        g.player_mut(q).life = 1 + rng.below(12) as i32;
+    }
+    for p in [P, Q, R] {
+        let n = if p == P { 1 + rng.below(4) } else { rng.below(3) };
+        for _ in 0..n {
+            let m = random_creature(&mut g, p, &mut rng, &["menace", "first strike", "double strike", "trample"]);
+            if p == P {
+                g.perm_mut(m).sick = rng.below(3) == 0;
+                if rng.below(6) == 0 {
+                    g.perm_mut(m).eot_kw.clear();
+                }
+            }
+        }
+    }
+    hand(&mut g, P, &[OATH]);
+    g
+}
+
+/// casts the Oath as the game would and plays the two turns: did P win?
+fn oath_played_out(g: &mut Game, o: &Opt) -> bool {
+    assert!(act::perform(g, P, o.act.as_ref().unwrap()).unwrap());
+    turn::continue_turn(g, P, Step::Main1).unwrap();
+    if !g.over && g.player(P).alive {
+        turn::run_extra_turns(g).unwrap();
+    }
+    g.winner == Some(P)
+}
+
+#[test]
+fn the_oath_is_never_cast_into_a_loss_on_random_boards() {
+    let (mut cast, mut lost) = (0, vec![]);
+    for seed in 0..1500 {
+        let mut g = oath_board(seed);
+        let Some(o) = offers(&mut g, OATH).into_iter().next() else { continue };
+        cast += 1;
+        if !oath_played_out(&mut g, &o) {
+            lost.push(seed);
+        }
+    }
+    println!("the Oath cast on {cast} of 1500 boards, lost {}", lost.len());
+    assert!(cast > 150, "{cast}");
+    assert_eq!(lost, Vec::<u64>::new());
+}
+
+#[test]
+fn asking_about_the_oath_changes_nothing() {
+    let mut g = oath_board(1);
+    g.player_mut(Q).life = 1;
+    g.player_mut(R).alive = false;
+    let m = perm(&mut g, P, "Armored Warhorse");
+    g.perm_mut(m).sick = false;
+    g.log = Some(vec![]);
+    let libraries = |g: &Game| [P, Q, R].map(|p| (g.player(p).library.clone(), g.player(p).hand.clone()));
+    let before = (g.rng.clone(), libraries(&g), g.player(Q).life, g.search_n, g.work);
+    assert!(!offers(&mut g, OATH).is_empty(), "one attack finishes Q");
+    assert!(before == (g.rng.clone(), libraries(&g), g.player(Q).life, g.search_n, g.work));
+    assert_eq!(g.log.as_ref().map(Vec::len), Some(0));
+    assert!(g.extra_turns.is_empty());
 }

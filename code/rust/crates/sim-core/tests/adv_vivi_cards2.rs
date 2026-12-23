@@ -99,7 +99,6 @@ fn oath_loses(g: &mut Game) -> bool {
 }
 
 #[test]
-#[ignore = "advv2: the Oath's plan splits the attackers between two opponents, the AI attacks one player a turn, open"]
 fn the_oath_is_not_cast_for_an_attack_the_ai_never_makes() {
     let mut g = game();
     for q in [Q, R] {
@@ -111,7 +110,6 @@ fn the_oath_is_not_cast_for_an_attack_the_ai_never_makes() {
 }
 
 #[test]
-#[ignore = "advv2: the Oath's plan gives a ground attacker the only blocker that could stop the flyer, open"]
 fn the_oath_is_not_cast_when_the_right_blocks_stop_everything() {
     let mut g = game();
     g.player_mut(R).alive = false;
@@ -124,7 +122,6 @@ fn the_oath_is_not_cast_when_the_right_blocks_stop_everything() {
 }
 
 #[test]
-#[ignore = "advv2: the Oath's plan counts this turn's dead attackers again on the extra turn, open"]
 fn the_oath_does_not_count_attackers_that_die_this_turn() {
     let mut g = game();
     g.player_mut(R).alive = false;

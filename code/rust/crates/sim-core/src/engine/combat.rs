@@ -835,9 +835,13 @@ pub fn ai_blocks(
                 min_by(&trade, |x| pval(g, x)).unwrap()
             } else if shielded(g, d) {
                 continue; // the damage is prevented anyway: no chump blocks
-            } else if (ap >= 2 || poison_hit(g, a) > 0)
-                && rng.random() < ai::chump_prob_poison(g, d, incoming, poison_in as f64 / poison_left)
-            {
+            } else if (ap >= 2 || poison_hit(g, a) > 0) && {
+                let chump = ai::chump_prob_poison(g, d, incoming, poison_in as f64 / poison_left);
+                match g.chump_policy {
+                    None => rng.random() < chump,
+                    Some(always) => always || chump > 0.999, // 0.999: it dies if it does not
+                }
+            } {
                 let mut cs = cands.clone();
                 // --- plan-files-3: or a plan's `commander_chumps_to_live`
                 if crate::ai::plan_data::commander_chumps_to_live(g, d) && incoming < g.player(d).life {
@@ -1805,6 +1809,7 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
             }
             let all_atk = atk.clone();
             let pool = all_atk.clone(); // every creature that could attack (Tymna's spread)
+            let last_turn = g.doomed_turn == Some(p); // p loses at its end step: nothing is worth holding back
             let d = match plan {
                 _ if none_plan => ai::choose_defender(g, p), // the plan holds everything back but what must attack
                 Some((i, _)) => i,
@@ -1814,14 +1819,16 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
                 vec![(d, must.clone())]
             } else if plan.is_some_and(|x| x.1 == "all") {
                 // --- plan-files-3: the plan's stay-home rules (no rules: unchanged)
-                let all_atk = crate::ai::plan_data::stay_home(g, p, all_atk, d);
+                let all_atk = if last_turn { all_atk } else { crate::ai::plan_data::stay_home(g, p, all_atk, d) };
                 vec![(d, all_atk)] // everything at one player
             } else {
-                if ncomb == 1 {
+                if ncomb == 1 && !last_turn {
                     atk = ai::filter_attackers(g, p, atk);
                 }
                 let pre = atk.clone();
-                atk = ai::attack_filter(g, p, atk, d); // outside decks' own filter
+                if !last_turn {
+                    atk = ai::attack_filter(g, p, atk, d); // outside decks' own filter
+                }
                 let held: Vec<PermId> = pre.into_iter().filter(|m| !atk.contains(m)).collect();
                 split_attack(g, p, d, &atk, &held)
             };

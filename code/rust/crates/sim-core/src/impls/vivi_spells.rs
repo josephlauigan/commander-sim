@@ -11,11 +11,14 @@
 use super::partials::{eot_kw, remove_card};
 use super::vivi_cards::{Asked, Pay, Way, creature_targets, set_tapped};
 use crate::ai::lethal::{self, Blow};
+use crate::ai::{brain, search};
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::altcost;
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::chars::{colors, land_types};
 use crate::engine::mana::{can_pay_spell, cost_of, pay_spell};
+use crate::engine::stack::settle_stack;
+use crate::engine::turn;
 use crate::engine::values::{
     epow, etgh, hand_proper, protected_from, pval, untargetable, untargetable_by_its_controller,
 };
@@ -24,6 +27,7 @@ use crate::flow::Res;
 use crate::hooks::{Action, AltCost, Assign, Opt, Registry};
 use crate::human::{Target, choices, is_human, legal, mana};
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::rng::Rng;
 use crate::state::{Ctx, Game, Step};
 use crate::sym::Sym;
 
@@ -540,8 +544,7 @@ fn ride_pick(g: &Game, p: PlayerId) -> Option<(PermId, f64)> {
     let finishing = |m: PermId| {
         let with: Vec<PermId> = swing.iter().copied().chain((!ready(m)).then_some(m)).collect();
         g.opps(p).any(|q| {
-            !lethal::finishes(g, q, &lethal::landed(g, p, q, &swing, None, true))
-                && lethal::finishes(g, q, &lethal::landed(g, p, q, &with, Some((m, 3)), true))
+            !lethal::finishes_through(g, p, q, &swing, None) && lethal::finishes_through(g, p, q, &with, Some((m, 3)))
         })
     };
     let best = max_by(&mine, |m| (if ready(m) { 0.0 } else { 100.0 }) + epow(g, m) as f64)?;
@@ -803,12 +806,75 @@ fn scroll_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym>
     Ok("gy")
 }
 
-/// the AI takes the extra turn (and loses at its end) only when its attacks until then finish every opponent
-fn oath_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
+/// the copies the Oath is tried on: every one of them must be won
+const OATH_TRIES: u64 = 3;
+
+/// the AI takes the extra turn (and loses at its end) only when it has won by then (`oath_wins`)
+fn oath_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
     if g.doomed_turn.is_some() || g.extra_turns.iter().any(|&(q, _)| q == p) {
         return 0;
     }
-    if lethal::extra_turn_wins(g, p) { 85 } else { 0 }
+    if oath_wins(g, p, c, false) { 85 } else { 0 }
+}
+
+/// would p win, casting the Oath now (`free`: without paying for it)? The rest of this turn and the extra turn are
+/// played out on copies of the game by the AI's own main phases, attacks and blocks. A copy hides what p cannot know
+/// (`search::determinize`: the opponents' hands re-dealt, p's library shuffled) and draws its own random numbers, so
+/// nothing in this game changes; inside a copy no further play-out is tried
+fn oath_wins(g: &Game, p: PlayerId, c: CardId, free: bool) -> bool {
+    if g.in_search || g.active != Some(p) || !matches!(g.step, Step::Main1 | Step::Main2) {
+        return false;
+    }
+    if !free {
+        let (gn, pips) = cost_of(g, p, c);
+        if !can_pay_spell(g, p, c, gn, &pips, false) {
+            return false;
+        }
+    }
+    let seed = g.rng.clone().next_u64(); // a copy's draw: the game's own generator stays where it is
+    (0..OATH_TRIES).all(|k| {
+        let mut rng = Rng::named(&format!("oath:{}:{}:{k}:{seed}", g.round, p.index()));
+        let mut after = search::copy_of(g);
+        after.in_search = true;
+        (after.work_cap, after.board_cap) = (after.work + g.settings.search.playout_work, None);
+        search::determinize(&mut after, p, &mut rng);
+        after.rng = Rng::from_u64(rng.next_u64());
+        // a defender that chumps keeps fewer blockers for the extra turn, one that holds back keeps more: both are tried
+        after.chump_policy = [Some(true), Some(false), None][(k % 3) as usize];
+        oath_played(&mut after, p, c, free).unwrap_or(false) // cut short by its budget: not shown to win
+    })
+}
+
+/// casts the Oath in the copy, then plays this turn out from the step in progress, and the extra turn
+fn oath_played(g: &mut Game, p: PlayerId, c: CardId, free: bool) -> Res<bool> {
+    // (a card p does not hold: a tutor weighing it, or a free cast from where it lies)
+    let pl = g.player_mut(p);
+    if !pl.hand.contains(&c) {
+        if let Some(i) = pl.library.iter().position(|&x| x == c) {
+            pl.library.remove(i);
+        }
+        pl.hand.push(c);
+    }
+    let ctx = Ctx { mode: Some("planned"), ..Ctx::default() }; // (the question is not asked again)
+    let cast = if free { cast_card(g, p, c, "hand", ctx)? } else { brain::do_cast_with(g, p, c, None, ctx)? };
+    if !cast {
+        return Ok(false);
+    }
+    if !g.stack.is_empty() || !g.trig_queue.is_empty() {
+        settle_stack(g)?;
+    }
+    if !g.over && g.player(p).alive {
+        let step = g.step;
+        turn::continue_turn(g, p, step)?;
+        turn::run_extra_turns(g)?;
+    }
+    Ok(g.winner == Some(p))
+}
+
+/// the Oath resolving: an AI that cast it plays the turns that are left as its play-out did (`search::enabled`)
+fn oath_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    g.player_mut(p).played_out = !is_human(g, p);
+    super::t6_godo::extra_turn_spell(g, p, c, ctx)
 }
 
 // ================================================================== a person's casting
@@ -848,7 +914,7 @@ pub fn ai_free(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> bool {
     match cname(g, c) {
         SHOAL | FAVOR => false, // a combat trick: X = 0 does nothing, and first strike outside combat neither
         OATH => {
-            let wins = lethal::extra_turn_wins(g, p);
+            let wins = oath_wins(g, p, c, true);
             ctx.mode = wins.then_some("planned"); // decided before anything is paid: not asked again
             wins
         }
@@ -899,7 +965,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, BOOMERANG)?.resolve = Some(boomerang_resolve);
     r.card(db, "Merchant Scroll")?.resolve = Some(scroll_resolve);
     let c = r.card(db, OATH)?;
-    c.resolve = Some(super::t6_godo::extra_turn_spell);
+    c.resolve = Some(oath_resolve);
     c.prio = Some(oath_prio);
     Ok(())
 }

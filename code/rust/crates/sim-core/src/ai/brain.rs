@@ -1941,6 +1941,11 @@ fn stop_diag(g: &mut Game, p: PlayerId, opts: &[Opt], post: bool) {
 /// brain.main: p's main phase. The look-ahead picks when it's on; otherwise (or if its pick can't be made) the
 /// heuristic samples an order and makes the first play that works.
 pub fn main(g: &mut Game, p: PlayerId, post: bool) -> Res {
+    // the extra turn a play-out chose: it attacks first, with what it was chosen with (the card drawn there was unknown to
+    // the play-out, and paying for it could tap an attacker)
+    if !post && g.doomed_turn == Some(p) && g.player(p).played_out {
+        return Ok(());
+    }
     for _ in 0..18 {
         if g.over || !g.player(p).alive {
             return Ok(());

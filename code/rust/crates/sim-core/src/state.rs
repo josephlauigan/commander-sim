@@ -602,6 +602,9 @@ pub struct Player {
     pub novel_outlets: bool,
     /// Fblthp's trigger is waiting on the stack for this player (impls/library_out.rs); 0 means none
     pub lib_win_pending: u8,
+    /// the AI cast an extra turn that ends in a loss after playing it out (Warrior's Oath): the turns left are played
+    /// as the play-out played them
+    pub played_out: bool,
     /// the player's own turn count (`turns`) when the Fblthp line was armed this turn (impls/library_out.rs); None = not armed
     pub fblthp_armed: Option<u32>,
     /// the novel Doomsday pile planned for the Doomsday on the stack (`impls::doomsday`, as a `NovelKind` index); None = none
@@ -949,6 +952,7 @@ impl Player {
             deck_names: cards,
             novel_outlets: false,
             lib_win_pending: 0,
+            played_out: false,
             fblthp_armed: None,
             dd_novel: None,
             library,
@@ -1591,6 +1595,9 @@ pub struct Game {
     pub board_cap: Option<usize>,
     /// a copy being played forward by the look-ahead
     pub in_search: bool,
+    /// a play-out on a copy that has to win (Warrior's Oath): how a defender chooses to chump-block there. Some(true):
+    /// wherever it can; Some(false): only to stay alive; None: as in a game, drawn
+    pub chump_policy: Option<bool>,
     /// Jeska's Will always adds mana (the Underworld Breach line, impls/breach_line.rs)
     pub jeska_mana: bool,
     /// the Breach line's dry run worked only without its setup casts (Laboratory Maniac, Birgi, Jeska's Will)
@@ -1847,6 +1854,7 @@ impl Game {
             work_cap,
             board_cap: None,
             in_search: false,
+            chump_policy: None,
             jeska_mana: false,
             line_no_setup: false,
             breach_dry: None,

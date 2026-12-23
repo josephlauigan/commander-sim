@@ -52,11 +52,19 @@ pub(crate) fn stat(f: impl FnOnce(&mut Stats)) {
     STATS.with(|s| f(&mut s.borrow_mut()));
 }
 
+/// p cast an extra turn that ends in a loss after playing it out (Warrior's Oath) and these are the turns it played out:
+/// p's choices are its first ones there (no look-ahead, no sampling), so that the game goes as the play-out did
+pub fn on_played_out_turns(g: &Game, p: PlayerId) -> bool {
+    g.player(p).played_out && (g.doomed_turn == Some(p) || g.extra_turns.contains(&(p, true)))
+}
+
 /// search.enabled: does p decide by look-ahead here?
 pub fn enabled(g: &mut Game, p: PlayerId) -> bool {
-    let _ = p;
     if g.in_search || g.settings.ai != AiMode::Lookahead {
         return false;
+    }
+    if on_played_out_turns(g, p) {
+        return false; // the play-out that chose them has no look-ahead
     }
     let s = &g.settings.search;
     if g.players.iter().map(|q| q.perms.len()).sum::<usize>() > s.board_limit {
