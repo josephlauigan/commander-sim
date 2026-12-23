@@ -2527,7 +2527,9 @@ fn pay_ability_cost_in(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cos
     let mut gn = gn;
     if let Some(k) = cost.x.filter(|&k| k > 0) {
         // an {X} cost: the largest X the mana pays (at least 1: X = 0 does nothing worth a card)
-        let xv = (1..=30u32).take_while(|&x| can(&mut *g, gn + k * x)).last().unwrap_or(0);
+        // (never so large that an ability that hurts its controller kills them)
+        let top = if crate::human::is_human(g, p) { 30 } else { crate::ai::guards::x_cap(g, p, src, cost) };
+        let xv = (1..=top).take_while(|&x| can(&mut *g, gn + k * x)).last().unwrap_or(0);
         if xv == 0 {
             return Ok(false);
         }

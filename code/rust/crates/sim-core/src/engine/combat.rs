@@ -216,6 +216,7 @@ pub fn attack_limits(g: &mut Game, p: PlayerId, d: PlayerId, atk: Vec<PermId>) -
     let (tax, cap) = attack_restrictions(g, p, d);
     let mut atk = atk;
     atk.retain(|&a| !crate::impls::t0_anikthea::flyer_barred(g, a, d)); // Sandwurm Convergence
+    crate::ai::guards::keep_in_library(g, p, &mut atk);
     atk.sort_by_key(|&m| -epow(g, m)); // stable
     let moc: Vec<PermId> = atk.iter().copied().filter(|&m| card_name(g, m) == Some("Master of Cruelties")).collect();
     if let Some(&mc) = moc.first()

@@ -355,6 +355,10 @@ pub fn draws_cards(g: &Game, c: CardId) -> bool {
 pub fn card_utility(g: &Game, p: PlayerId, s: &Situation, c: CardId) -> Option<f64> {
     let pl = g.player(p);
     let d = g.db.get(c);
+    // never a spell that kills its caster, nor removal with nothing worth removing
+    if super::guards::kills_caster(g, p, c, 0) || super::guards::removal_idle(g, p, c) {
+        return None;
+    }
     // The Ur-Dragon seat holds Spark Double while its Garth line is near and Garth is still to come (the seat check
     // first: no other seat reaches the rest)
     if crate::impls::t45_urdragon_combos::scion_seat(g, p)
@@ -456,7 +460,7 @@ pub fn card_utility(g: &Game, p: PlayerId, s: &Situation, c: CardId) -> Option<f
     if (super::values::bomb_of(g, p, c) >= 5.0 || pl.is_commander(c) || base >= 70.0) && !d.land {
         u *= 1.0 - 0.35 * s.ctr_risk; // walking into open counter mana
     }
-    Some(u)
+    Some(u - super::guards::harm_cost(g, p, c))
 }
 
 /// --- c3: how much more an outside deck wants to cast its commander for the first time (utility points)
@@ -600,6 +604,24 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
     }
     if d.has_dsl() && !additional_cost(g, p, c, true)? {
         return Ok(false);
+    }
+    let mut ctx0 = ctx0;
+    if !crate::human::is_human(g, p) {
+        if super::guards::kills_caster(g, p, c, ctx0.x) {
+            return Ok(false);
+        }
+        // a removal spell that is all data (no card code, no compiled effects) is aimed as it is cast
+        let unaimed = ctx0.target.is_none() && ctx0.face.is_none();
+        let data_only = !d.perm && !d.has_dsl() && g.registry.get(c).is_none_or(|i| i.resolve.is_none());
+        if unaimed && data_only && d.tag(Tag::Rem) && !d.tag(Tag::Wipe) && !d.tag(Tag::Ctr) {
+            ctx0.target = super::guards::removal_target(g, p, c);
+            if ctx0.target.is_none() {
+                ctx0.face = super::guards::lethal_face(g, p, c);
+                if ctx0.face.is_none() {
+                    return Ok(false);
+                }
+            }
+        }
     }
     // --- gycast: a card in the graveyard cast under a way (Emet-Selch's trigger, Vohar, Bösium Strip): its mana cost through
     // the pipeline as any spell, what the way adds paid after the mana
@@ -861,7 +883,7 @@ pub fn removal_options(g: &Game, p: PlayerId, s: &Situation) -> Vec<Opt> {
     for (c, zone) in spell_sources(g, p) {
         let d = g.db.get(c);
         let t = &d.tags;
-        if !t.has(Tag::Rem) || d.creature {
+        if !t.has(Tag::Rem) || d.creature || super::guards::kills_caster(g, p, c, 0) {
             continue;
         }
         if g.cast_checks() && !castable(g, p, c, cast_zone_of(g, p, c, zone)) {
@@ -913,7 +935,7 @@ pub fn removal_options(g: &Game, p: PlayerId, s: &Situation) -> Vec<Opt> {
         if !main && v < 2.5 {
             continue; // outside decks: no removal on trivial targets
         }
-        let mut u = v - 3.5;
+        let mut u = v - 3.5 - super::guards::harm_cost(g, p, c);
         if zone == "gyp" {
             u -= crate::engine::gycast::EXILED_PEN; // --- gycast: the recast is exiled afterwards, as a flashback is scored
         }
@@ -1130,6 +1152,9 @@ fn pay_for(g: &mut Game, p: PlayerId, c: CardId, gn: u32, pips: &str, cv: bool) 
 pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u32, kind: Option<Sym>) -> Res<bool> {
     let db = g.db.clone();
     let d = db.get(c);
+    if super::guards::kills_caster(g, p, c, 0) {
+        return Ok(false);
+    }
     let cv = d.tag(Tag::Convoke);
     let fods = rem_fodder(g, p);
     let mut extra = if d.tag(Tag::Sacor4) && fods.is_empty() { 4 } else { 0 };
@@ -1764,6 +1789,16 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
             stop_u = stop_u.max(h);
             crate::impls::karn_gilded_cards::note_hold(g, p);
         }
+    }
+    // no play draws p out of their library (mandatory triggers and loops counted)
+    if super::guards::draw_risk(g, p) {
+        let mut kept = vec![];
+        for o in opts {
+            if o.act.as_ref().is_none_or(|a| !super::guards::draws_out(g, p, a)) {
+                kept.push(o);
+            }
+        }
+        opts = kept;
     }
     let label = if hold_card.is_some() { "stop (hold mana)" } else { "stop" };
     opts.push(Opt { utility: stop_u, label: label.into(), act: None });

@@ -12,6 +12,7 @@
 use super::common::aura;
 use super::noncombat_damage;
 use super::vivi_spells;
+use crate::ai::guards;
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable, on_cast};
 use crate::engine::life::{check_state, gain, lose_life, lose_life_dealt};
@@ -97,8 +98,12 @@ fn lookout_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let unpaired = |g: &Game, x: PermId| {
         x != src && live(g, x) && owner(g, x) == o && g.is_creature(x) && soulbond_partner(g, x).is_none()
     };
-    let cands: Vec<PermId> =
+    let mut cands: Vec<PermId> =
         g.player(o).perms.iter().copied().filter(|&x| (m == src || x == m) && unpaired(g, x)).collect();
+    // never into a draw loop it would not live through (a creature that pings on each draw)
+    if !is_human(g, o) && !guards::loop_wins(g, o) {
+        cands.retain(|&x| !guards::pings_on_draw(g, x));
+    }
     // the AI pairs with Vivi, else a creature that attacks well; otherwise it keeps the Lookout free for Vivi
     let pick = cands.iter().copied().find(|&x| is_vivi(g, x)).or_else(|| {
         let big: Vec<PermId> = cands.iter().copied().filter(|&x| epow(g, x) >= 2).collect();
@@ -139,6 +144,12 @@ fn lookout_tokens(g: &mut Game, src: Src, p: PlayerId, toks: &[PermId]) -> Res {
         lookout_etb(g, src, p, t)?;
     }
     Ok(())
+}
+
+/// is `m`, a creature of p's, paired so that it draws a card for each damage it deals to an opponent?
+pub fn lookout_paired(g: &Game, p: PlayerId, m: PermId) -> bool {
+    owner(g, m) == p
+        && soulbond_partner(g, m).is_some_and(|o| [m, o].iter().any(|&x| g.perm(x).name == "Tandem Lookout"))
 }
 
 /// is `a` one of the two paired creatures (each has "whenever this creature deals damage to an opponent, draw a card")

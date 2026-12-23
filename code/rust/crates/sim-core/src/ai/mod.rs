@@ -19,6 +19,7 @@ pub mod act;
 pub mod brain;
 pub mod decks;
 pub mod evdiag; // --- ai-eval
+pub mod guards;
 pub mod ismcts; // --- phase4-search
 pub mod learned; // --- phase4-eval
 pub mod lethal;

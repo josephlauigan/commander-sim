@@ -227,7 +227,6 @@ fn parun_pair(g: &mut Game) {
 }
 
 #[test]
-#[ignore = "adv: the AI pairs into a mandatory draw loop with five cards in its library and loses, open"]
 fn the_ai_does_not_deck_itself_with_the_lookout_and_niv_mizzet_parun() {
     let mut g = game();
     for q in [Q, R] {
@@ -256,7 +255,6 @@ fn niv_mizzet_parun_and_the_lookout_loop_until_the_table_is_dead() {
 }
 
 #[test]
-#[ignore = "adv: the AI kills itself with Cast Away Doubt and Crypt Rats (new), Price of Progress (older), open"]
 fn the_ai_does_not_kill_itself_with_damage_to_each_player() {
     let mut dead = vec![];
     for (name, life) in [("Cast Away Doubt", 2), ("Cave-In", 2), ("Crypt Rats", 1), ("Price of Progress", 2)] {
@@ -683,7 +681,6 @@ fn niv_mizzet_visionary_counts_a_doubled_bolt() {
 
 // ================================================================== the AI's draws near an empty library
 #[test]
-#[ignore = "adv: Twisted Image skips the AI's do-not-draw-out rule and loses the game, open"]
 fn the_ai_does_not_cast_twisted_image_with_an_empty_library() {
     let mut g = game();
     creature(&mut g, P, 2, 2);
