@@ -267,6 +267,19 @@ Before you propose a card for one of JD's decks (or test, model or buy-advise it
 3. **The cut is in the current list**: fetch origin/main first and check the card out is in that deck's `cards` in
    `code/data/decks.json`; FINDINGS files can name cards that have since left.
 
+## A deck guide describes only the current list
+
+(JD, 2026-12-22: "decklists should not track changes to the decks"; "enforce this rule moving forward".)
+
+- A guide in `decklists/JD/` says what the deck is now. Swaps, former cards, old names and keys, dates and before/after
+  numbers go to `decklists/CHANGELOG.md` (or the deck's `documents/audit/<deck>/FINDINGS.md`). The one date a guide may
+  hold is Wizards' own rules update ("Wizards' 2026-12-14 Brackets update").
+- A swap PR rewrites the guide as if the new list had always been the list. Evidence measured on an earlier list stays
+  only if it still says something true about this one, and then says the current list was not re-run.
+- `cardgen validate` enforces it on every `decklists/JD/*.md` (`code/rust/crates/cardgen/src/guides.rs`): an ISO date,
+  `=>` between card names and phrases such as "left the list" or "was replaced by" fail it. It catches only the clear
+  forms, so read the guide for the rest.
+
 ## Recommend packages, not loose cards
 
 (JD, 2026-11-22.) Decks run their strategy through packages: cards that do one job together (an engine with its
