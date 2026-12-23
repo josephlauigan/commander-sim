@@ -815,3 +815,19 @@ fn every_tier_keeps_its_counterspells_for_the_wins() {
     }
     assert!(bad.is_empty(), "{bad:#?}");
 }
+
+/// Doctor Doom + Necropotence needs more life than cards left; the table's board has a full library, so here it is small
+#[test]
+fn doom_and_necropotence_wins_with_a_small_library() {
+    let r = table::rows().into_iter().find(|r| r.line == "Doctor Doom + Necro").unwrap();
+    let i = combos::combo_index(r.line).unwrap();
+    let mut g = table::build(&r);
+    g.player_mut(P).library.truncate(10);
+    for q in 1..4 {
+        g.player_mut(PlayerId(q)).hand.clear();
+    }
+    assert!(combos::ready_to_go(&g, P, i));
+    assert!(combos::attempt(&mut g, P, i as i64).unwrap());
+    let _ = sim_core::engine::life::check_state(&mut g);
+    assert_eq!(g.winner, Some(P));
+}
