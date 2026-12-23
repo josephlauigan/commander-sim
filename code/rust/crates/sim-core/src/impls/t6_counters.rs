@@ -282,7 +282,8 @@ pub fn bilbo_bounce(g: &mut Game, q: PlayerId, id: u32, gift: bool) -> Res<bool>
     let it = &mut g.stack[i];
     it.countered = true;
     it.countered_by = None;
-    g.player_mut(owner).hand.push(c);
+    let card = crate::impls::faces::real(g, c);
+    g.player_mut(owner).hand.push(card);
     Ok(true)
 }
 

@@ -897,13 +897,23 @@ pub fn count_is_cast(g: &mut Game, p: PlayerId) {
 
 // ------------------------------------------------------------------ casting a card
 /// the graveyard a spell goes to: its owner's (a card cast from an opponent's deck goes back to theirs)
-fn gy_of(ctx: &Ctx, p: PlayerId) -> PlayerId {
+pub fn gy_of(ctx: &Ctx, p: PlayerId) -> PlayerId {
     ctx.owner.unwrap_or(p)
 }
 
 /// p casts card c (already paid for) from zone ('hand', 'gy', 'cmd', 'escape', 'mgy', 'lib'). It goes on the stack;
 /// true if it resolved. Python's `cast_card`.
 pub fn cast_card(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> Res<bool> {
+    // a spell cast by a card's effect with its questions unanswered (modes, targets ...): they are answered now
+    let mut ctx = ctx;
+    if zone != "copy" && !crate::impls::vivi_cards::free_choices(g, p, c, zone, &mut ctx)? {
+        // not cast. A card its caller already took out of its zone stays exiled.
+        let pl = g.player_mut(ctx.owner.unwrap_or(p));
+        if !matches!(zone, "hand" | "gy" | "mgy" | "escape" | "cmd") {
+            pl.exile.push(c);
+        }
+        return Ok(false);
+    }
     // Payment has finished. Responses, triggers and resolution pay their own costs.
     let spending = g.player_mut(p).pool.spending.take();
     let paying = g.pay_for.take();
@@ -916,7 +926,9 @@ pub fn cast_card(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> R
 fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> Res<bool> {
     g.tick()?;
     crate::impls::t12_brago_meren::note_cast(g, c, zone); // --- Tiers 1/2 (brago-meren): Twilight Diviner's record
-    if g.locks_used && (spell_locked(g, p, c) || split_second_up(g)) {
+    // the spell on the stack: one half of a split card, an adventure, else the card itself
+    let spell = crate::impls::faces::cast_as(g, c, &ctx);
+    if g.locks_used && (spell_locked(g, p, spell) || split_second_up(g)) {
         return Ok(false); // a player cast lock or a split-second spell on the stack (callers check `castable` first)
     }
     if g.db.get(c).has_kw("split second") {
@@ -1001,10 +1013,15 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         // cast from exile (before `on_cast`: Prosper's Treasure)
         played_from_hand(g, p, c);
     }
+    if spell == c {
+        crate::impls::faces::leave_adventure(g, p, c); // the card itself is cast: it left the adventure
+    }
+    let c = spell;
+    let card = crate::impls::faces::real(g, c);
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
-    pl.cast_names.insert(c);
+    pl.cast_names.insert(card);
     crate::glog!(
         g,
         "  {} casts {}{}",
@@ -1016,7 +1033,7 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
     let prev = g.cur_cast.replace((c, ctx.clone(), zone)); // cast triggers see its targets and X
     let mut fin: Option<StackItem> = None; // the item as it left the stack (stolen, re-aimed)
     let r = (|| -> Res<Option<(bool, Option<CardId>, Ctx)>> {
-        let grants = crate::impls::t45_urdragon::rivaz_cast(g, p, c, zone)?;
+        let grants = crate::impls::t45_urdragon::rivaz_cast(g, p, card, zone)?;
         if let Some((_, current, _)) = g.cur_cast.as_mut() {
             current.rivaz_exile += grants;
         }
@@ -1112,6 +1129,7 @@ pub fn countered_to_zone(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: 
     let lt = by.map(|x| g.db.get(x));
     let land = g.db.get(c).land;
     let o = gy_of(ctx, p); // its owner: a card cast from another player's deck goes back to their zones
+    let c = crate::impls::faces::real(g, c); // the spell was countered; what moves is the card
     if g.player(p).is_commander(c) {
         // a countered commander that would go to the graveyard is put into it first (CR 903.9a), so its "put into a
         // graveyard from anywhere" trigger (Ulamog, the Infinite Gyre's) happens; to exile, hand or library (903.9b) it
@@ -1222,6 +1240,7 @@ fn to_gy_or_exile(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym, ex
     }
     let exile = exile || crate::impls::t0_stella::foundry_exiles(g, p, c); // Forger's Foundry
     let o = gy_of(ctx, p);
+    let c = crate::impls::faces::real(g, c);
     if zone == "gy" || ctx.exile_after || ctx.gy_exile || exile {
         g.player_mut(o).exile.push(c);
     } else {
@@ -1275,7 +1294,9 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
     if !perm && let Some(f) = g.registry.get(c).and_then(|i| i.resolve) {
         // hand-written spell (returns where it goes)
         let dest = f(g, p, c, ctx)?;
-        if dest != "handled" && zone != "copy" {
+        if dest == "adventure" && zone != "copy" {
+            crate::impls::faces::to_adventure(g, p, c, ctx, zone);
+        } else if dest != "handled" && zone != "copy" {
             to_gy_or_exile(g, p, c, ctx, zone, dest == "exile");
         }
         return Ok(());

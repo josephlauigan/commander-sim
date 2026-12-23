@@ -41,6 +41,7 @@ pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, sp
                 "cep" => is_c || ty.has(Types::ENCHANTMENT) || ty.has(Types::PLANESWALKER), // --- card-models-3: Get Lost
                 "nl" | "p" | "blue" => true,
                 "a" => ty.has(Types::ARTIFACT),
+                "e" => ty.has(Types::ENCHANTMENT), // Tear
                 "cna" => is_c && !ty.has(Types::ARTIFACT),
                 "ae" => ty.has(Types::ARTIFACT) || ty.has(Types::ENCHANTMENT),
                 "ac" => is_c || ty.has(Types::ARTIFACT),

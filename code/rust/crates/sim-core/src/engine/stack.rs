@@ -2931,9 +2931,10 @@ fn cast_counter_spell_core(
         g.db.get(ctr).name,
         t.card.map_or("an ability".into(), |c| g.db.get(c).name.to_string())
     );
-    paying(g, |g| on_cast(g, q, ctr))?; // (the triggers of the cast, and of its payment, go on the stack above it)
-    let name = g.db.get(ctr).name.to_string();
-    let it = new_item(g, q, Some(ctr), ctx.clone(), zone, t.imp.max(6.0), StackKind::Spell, name);
+    let spell = crate::impls::faces::cast_as(g, ctr, &ctx); // Spite, not Spite // Malice
+    paying(g, |g| on_cast(g, q, spell))?; // (the triggers of the cast, and of its payment, go on the stack above it)
+    let name = g.db.get(spell).name.to_string();
+    let it = new_item(g, q, Some(spell), ctx.clone(), zone, t.imp.max(6.0), StackKind::Spell, name);
     let out = stack_window_item(g, q, it)?; // --- card-models-2: its target may have been changed (Redirect Lightning)
     if !out.countered {
         if spree {
@@ -3083,7 +3084,7 @@ pub fn settle_stack(g: &mut Game) -> Res {
             if it.kind != StackKind::Spell {
                 continue;
             }
-            let c = it.card.unwrap();
+            let c = crate::impls::faces::real(g, it.card.unwrap());
             let o = it.ctx.owner.unwrap_or(p); // a card cast from another player's deck goes back to theirs
             let land = g.db.get(c).land;
             let to_gy = crate::engine::cast::countered_to_gy(g, &it.zone, &it.ctx, it.countered_by, land);

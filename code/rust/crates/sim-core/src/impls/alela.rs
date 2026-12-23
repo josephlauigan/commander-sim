@@ -424,20 +424,22 @@ fn malice(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<
 fn malice_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, t) = unpack(arg);
     let (c, t) = (CardId(c as u16), PermId(t));
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 3, "B", false) || !on_bf(g, t) {
+    let spell = super::faces::face(g, "Malice");
+    let (gn, pips) = cost_of(g, p, spell);
+    if !g.player(p).hand.contains(&c) || !on_bf(g, t) || !pay_spell(g, p, spell, gn, &pips, false)? {
         return Ok(false);
     }
-    pay_spell(g, p, c, 3, "B", false)?;
-    remove_first(&mut g.player_mut(p).hand, c);
-    g.player_mut(p).spells_this_turn += 1;
-    on_cast(g, p, c)?;
-    let ok = counter_window(g, p, c, 4.0, vec![])?;
-    g.player_mut(p).gy.push(c);
-    crate::glog!(g, "  {} casts Malice on {}", pname(g, p), name_of(g, t));
-    if ok && on_bf(g, t) && !untargetable(g, t) {
-        apply_removal(g, Some(p), t, "destroy", Some(c))?; // noregen tag
-    }
+    cast_card(g, p, c, "hand", Ctx { mode: Some("malice"), target: Some(t), ..Ctx::default() })?;
     Ok(true)
+}
+
+/// "Destroy target nonblack creature. It can't be regenerated." (the face's noregen tag)
+fn malice_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let legal = legal_targets(g, p, "destroy", "c", false, Some(c));
+    if let Some(t) = ctx.target.filter(|t| legal.contains(t) && !colors_of(g, *t).has('B')) {
+        apply_removal(g, Some(p), t, "destroy", Some(c))?;
+    }
+    Ok("gy")
 }
 
 /// Muddle the Mixture: transmute {1}{U}{U} (sorcery speed): the best two-mana card in the library, when it is worth
@@ -2248,6 +2250,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.cast = Some(plan_cast);
     c.prio = Some(plan_prio);
     r.card(db, "Fatehold Charm")?.hand_options = Some(fatehold_draw);
+    r.card(db, "Malice")?.resolve = Some(malice_resolve);
     r.card(db, "Spite // Malice")?.hand_options = Some(malice);
     r.card(db, "Muddle the Mixture")?.hand_options = Some(transmute);
     r.card(db, "Ray of Command")?.hand_options = Some(ray);

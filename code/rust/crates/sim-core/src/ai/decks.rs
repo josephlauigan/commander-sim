@@ -111,7 +111,12 @@ pub fn breach_candidates(g: &Game, p: PlayerId, need_mana: bool) -> Vec<(f64, Ca
         let t = &d.tags;
         // the kraum seat escapes its own wipes (Austere Command ...) when the table is far ahead on the board
         let kraum_wipe = t.has(Tag::Wipe) && !t.has(Tag::Ctr) && pl.key == "kraum" && behind_on_board(g, p);
-        if d.land || t.has(Tag::Ctr) || (t.has(Tag::Wipe) && !kraum_wipe) || t.has(Tag::Breach) {
+        if d.land
+            || t.has(Tag::Ctr)
+            || (t.has(Tag::Wipe) && !kraum_wipe)
+            || t.has(Tag::Breach)
+            || crate::impls::vivi_cards::ai_own_options(g, c)
+        {
             continue;
         }
         const SPECIALX: [Tag; 7] = [Tag::Rean, Tag::Fill, Tag::Yawg, Tag::Avarice, Tag::Mastery, Tag::Crackle, Tag::X];

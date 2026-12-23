@@ -296,7 +296,6 @@ fn the_ai_keeps_warriors_oath_when_blockers_stop_the_attack() {
 }
 
 #[test]
-#[ignore = "adv: Warrior's Oath adds up damage one attacker can't split, the AI loses the game, open"]
 fn the_ai_keeps_warriors_oath_when_one_attacker_can_not_reach_both_opponents() {
     let mut g = game();
     let m = creature(&mut g, P, 4, 4);
@@ -310,7 +309,6 @@ fn the_ai_keeps_warriors_oath_when_one_attacker_can_not_reach_both_opponents() {
 }
 
 #[test]
-#[ignore = "adv: Warrior's Oath ignores locked life totals, the AI loses the game, open"]
 fn the_ai_keeps_warriors_oath_when_no_damage_can_kill() {
     let mut g = game();
     creature(&mut g, P, 9, 9);
@@ -359,7 +357,6 @@ fn the_ai_shoals_an_infect_attacker_for_ten_poison() {
 
 // ================================================================== Embereth Blaze
 #[test]
-#[ignore = "adv: blaze_cast skips cast_countered (Chalice of the Void, Void Mirror), open"]
 fn chalice_on_two_counters_embereth_blaze() {
     let mut g = game();
     let ch = perm(&mut g, Q, "Chalice of the Void");
@@ -375,7 +372,6 @@ fn chalice_on_two_counters_embereth_blaze() {
 }
 
 #[test]
-#[ignore = "adv: adv_done is never cleared, no second Blaze for the rest of the game, open"]
 fn embereth_blaze_can_be_cast_again_after_virtue_returns_to_hand() {
     let mut g = game();
     g.player_mut(Q).life = 40;
@@ -398,7 +394,6 @@ fn embereth_blaze_can_be_cast_again_after_virtue_returns_to_hand() {
 }
 
 #[test]
-#[ignore = "adv: blaze_cast leaves mana_spent set for the next spell, open"]
 fn embereth_blaze_leaves_no_paid_mana_for_the_next_free_spell() {
     let mut g = game();
     g.player_mut(Q).life = 2;
@@ -588,7 +583,6 @@ fn a_copied_spell_is_not_cast() {
 }
 
 #[test]
-#[ignore = "adv: common::ADVENTURE names 'Brazen Borrower', the card is 'Brazen Borrower // Petty Theft': never offered (older), open"]
 fn the_ai_is_offered_petty_theft_and_it_triggers_vivi() {
     let mut g = game();
     let vivi = perm(&mut g, P, "Vivi Ornitier");
@@ -694,7 +688,6 @@ fn the_ai_does_not_cast_twisted_image_with_an_empty_library() {
 }
 
 #[test]
-#[ignore = "adv: the AI's own damage decks it with Niv-Mizzet, Visionary, open"]
 fn the_ai_does_not_deck_itself_with_niv_mizzet_visionary_and_a_blaze() {
     let mut g = game();
     perm(&mut g, P, "Niv-Mizzet, Visionary");
@@ -799,7 +792,6 @@ fn harmonize_does_not_tap_the_attacker_the_ai_counts_for_lethal() {
 }
 
 #[test]
-#[ignore = "adv: harmonize taps a mana creature, then the payment that counted it fails, open"]
 fn a_failed_harmonize_payment_taps_nothing() {
     let mut g = game();
     let elf = perm(&mut g, P, "Llanowar Elves");
@@ -892,7 +884,6 @@ fn flash_back(
 }
 
 #[test]
-#[ignore = "adv: Invert, Secret Identity, Crowd's Favor and Blazing Shoal ask nothing from the graveyard and do nothing, open"]
 fn a_person_chooses_targets_for_the_new_spells_from_the_graveyard_too() {
     let mut wrong = vec![];
     for (name, pool, want) in [
@@ -958,7 +949,6 @@ fn flashed_back_for_nothing(names: &[&'static str]) -> Vec<&'static str> {
 }
 
 #[test]
-#[ignore = "adv: ai_own_options covers the hand only, a Snapcaster'd copy is cast with no target, open"]
 fn the_ai_does_not_flash_a_new_spell_back_for_nothing() {
     let wasted = flashed_back_for_nothing(&[
         "Twisted Image",
@@ -1010,7 +1000,6 @@ fn cast_for_nothing(names: &[&'static str], artifacts: bool) -> Vec<&'static str
 }
 
 #[test]
-#[ignore = "adv: Mogg Salvage and Thunderclap have a dsl value beside their rem tag, cast with no target or no kill, open"]
 fn the_ai_does_not_cast_a_free_spell_from_hand_for_nothing() {
     let names = [
         "Mogg Salvage",
@@ -1030,7 +1019,6 @@ fn the_ai_does_not_cast_a_free_spell_from_hand_for_nothing() {
 }
 
 #[test]
-#[ignore = "adv: the same dsl value from the graveyard, Boomerang Basics too, open"]
 fn the_ai_does_not_flash_removal_back_without_a_target_worth_it() {
     let old =
         flashed_back_for_nothing(&["Nature's Claim", "Abrade", "Into the Roil", "Unsummon", "Snapback", "Terminate"]);
@@ -1048,4 +1036,164 @@ fn infect_damage_is_remembered_as_noncombat_damage() {
     bowmasters_ping(&mut g, Q);
     assert_eq!(g.player(Q).poison, 1);
     assert!(g.player(Q).nc_dmg_this, "it was dealt noncombat damage this turn");
+}
+
+// ================================================================== a card's questions, however it is cast
+/// Secret Identity's mode and target are asked when it comes from the graveyard (Yawgmoth's Will, Underworld Breach)
+/// and when a cascade casts it free
+#[test]
+fn a_person_is_asked_under_yawgmoths_will_and_underworld_breach_and_on_a_cascade() {
+    for way in ["will", "breach", "cascade"] {
+        let mut g = game();
+        let m = creature(&mut g, P, 2, 5);
+        let c = card(&g, "Secret Identity");
+        choosing(&mut g, P, &["Reveal:", "2/5"]);
+        g.player_mut(P).pool.add('U', 2);
+        match way {
+            "cascade" => {
+                library(&mut g, P, &["Secret Identity"]);
+                assert!(sim_core::impls::legends::cascade(&mut g, P, 10, "Volcanic Torrent").unwrap());
+                life::check_state(&mut g).unwrap();
+            }
+            _ => {
+                let filler = [card(&g, "Island"), card(&g, "Island"), card(&g, "Island")];
+                g.player_mut(P).gy.extend(filler);
+                g.player_mut(P).gy.push(c);
+                if way == "will" {
+                    g.player_mut(P).yawg = true;
+                    g.player_mut(P).yawg_gy = vec![c];
+                } else {
+                    perm(&mut g, P, "Underworld Breach");
+                }
+                assert_eq!(act_cast(&mut g, c, "gy"), None, "{way}");
+            }
+        }
+        assert_eq!(pt(&g, m), (3, 4), "{way}: Reveal on the 2/5");
+    }
+}
+
+#[test]
+fn an_ai_cascade_aims_boomerang_basics_and_does_not_cast_a_shoal() {
+    let mut g = game();
+    let big = perm(&mut g, Q, "Blightsteel Colossus");
+    library(&mut g, P, &["Boomerang Basics"]);
+    assert!(sim_core::impls::legends::cascade(&mut g, P, 10, "Volcanic Torrent").unwrap());
+    life::check_state(&mut g).unwrap();
+    assert!(!g.perm(big).on_bf, "the free Boomerang returns it");
+    let c = card(&g, "Blazing Shoal");
+    library(&mut g, P, &["Blazing Shoal"]);
+    assert!(!sim_core::impls::legends::cascade(&mut g, P, 10, "Volcanic Torrent").unwrap());
+    assert!(g.player(P).library.contains(&c), "not cast: to the bottom with the rest");
+}
+
+/// the generic graveyard casts leave out the cards that are cast only by their own options
+#[test]
+fn the_ai_generic_graveyard_casts_leave_these_cards_out() {
+    for way in ["will", "breach"] {
+        let mut g = game();
+        creature(&mut g, P, 2, 5);
+        perm(&mut g, Q, "Sol Ring");
+        for _ in 0..4 {
+            perm(&mut g, P, "Volcanic Island");
+        }
+        let cards: Vec<CardId> =
+            ["Twisted Image", "Invert // Invent", "Secret Identity", "Crowd's Favor", "Blazing Shoal", "Wild Ride"]
+                .iter()
+                .map(|n| card(&g, n))
+                .collect();
+        g.player_mut(P).gy.extend(cards.clone());
+        if way == "will" {
+            g.player_mut(P).yawg = true;
+            g.player_mut(P).yawg_gy = cards;
+        } else {
+            perm(&mut g, P, "Underworld Breach");
+        }
+        let labels = labels(&mut g);
+        for name in ["Twisted Image", "Invert", "Secret Identity", "Crowd's Favor", "Blazing Shoal", "Wild Ride"] {
+            assert!(
+                !labels.iter().any(|l| l.contains(name) && (l.contains("Will") || l.contains("escape"))),
+                "{way}: {labels:?}"
+            );
+        }
+    }
+}
+
+// ================================================================== the review's open questions
+/// an ability used in response is not held back by the trigger being resolved: its draw happens at once
+#[test]
+fn damage_dealt_in_response_is_not_held_by_the_outer_trigger() {
+    let mut g = game();
+    let bm = perm(&mut g, P, "Orcish Bowmasters");
+    attach(&mut g, "Curiosity", bm);
+    let n = hand_len(&g, P);
+    noncombat_damage::dealing(&mut g, Some(bm), |g| {
+        noncombat_damage::outside(g, |g| {
+            noncombat_damage::dealing(g, Some(bm), |g| life::lose_life(g, Q, 1, Some(P), "triggers", None))?;
+            assert_eq!(hand_len(g, P), n + 1, "drawn before the response resolves");
+            Ok(())
+        })
+    })
+    .unwrap();
+}
+
+/// Hydroelectric Specimen takes a removal spell only if it is a legal target for it
+#[test]
+fn the_specimen_is_held_to_a_spells_own_target_limits() {
+    let g = game();
+    let s = card(&g, "Hydroelectric Specimen // Hydroelectric Laboratory");
+    let may = |name: &str| sim_core::human::legal::could_target(&g, Q, card(&g, name), s);
+    assert!(may("Lightning Bolt") && may("Swords to Plowshares") && may("Abrade"));
+    assert!(!may("Fatal Push"), "mana value 3 without revolt");
+}
+
+/// soulbond ends when either creature gets a new controller, and does not come back when control returns
+#[test]
+fn a_stolen_and_returned_tandem_lookout_stays_unpaired() {
+    let mut g = game();
+    let lookout = perm(&mut g, P, "Tandem Lookout");
+    let other = creature(&mut g, P, 2, 2);
+    g.perm_mut(lookout).data.set(sim_core::state::DataKey::Soulbond, sim_core::state::Val::Perm(other));
+    g.perm_mut(other).data.set(sim_core::state::DataKey::Soulbond, sim_core::state::Val::Perm(lookout));
+    assert!(sim_core::impls::vivi_cards::lookout_paired(&g, P, other));
+    use sim_core::engine::control::{Duration, gain_control, return_borrowed};
+    assert!(gain_control(&mut g, Q, lookout, Duration::EndOfTurn));
+    return_borrowed(&mut g, Q);
+    assert!(!sim_core::impls::vivi_cards::lookout_paired(&g, P, other));
+}
+
+/// combat damage from a switched commander counts its switched power toward commander damage
+#[test]
+fn a_switched_commanders_damage_counts_at_its_switched_power() {
+    let mut g = game();
+    let m = creature(&mut g, P, 1, 5);
+    g.perm_mut(m).is_cmd = true;
+    g.perm_mut(m).eot_switch = true;
+    attack(&mut g, m, Q);
+    assert_eq!(g.player(Q).cmd_dmg[P.0 as usize], 5);
+}
+
+/// a payment that fails leaves Jeweled Amulet charged and untapped
+#[test]
+fn a_failed_payment_leaves_the_amulet_charged() {
+    let mut g = game();
+    let a = perm(&mut g, P, "Jeweled Amulet");
+    g.perm_mut(a).data.set(sim_core::state::DataKey::Charge, sim_core::state::Val::Str("U"));
+    assert!(!sim_core::engine::mana::pay(&mut g, P, 3, "U", false).unwrap());
+    assert!(!g.perm(a).tapped);
+    assert!(sim_core::engine::mana::can_pay(&g, P, 0, "U", false), "still charged");
+}
+
+/// Urza's Bauble targets no hexproof player
+#[test]
+fn urzas_bauble_does_not_target_a_hexproof_player() {
+    let mut g = game();
+    g.log = Some(vec![]);
+    perm(&mut g, Q, "Shalai, Voice of Plenty");
+    perm(&mut g, P, "Urza's Bauble");
+    hand(&mut g, Q, &["Island", "Island", "Island"]);
+    ai_act(&mut g, "Urza's Bauble");
+    let log = g.log.clone().unwrap().join("\n");
+    let q = g.player(Q).name.to_string();
+    assert!(log.contains("a random card in the hand"), "{log}");
+    assert!(!log.contains(&format!("in the hand of {q}")), "{log}");
 }

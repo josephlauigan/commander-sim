@@ -653,6 +653,11 @@ fn tithe_afterlife(g: &mut Game, _src: Src, m: PermId, _cause: Sym) -> Res {
 /// rules.evasion_blocked: extra blocking restrictions: fear, Amrou Seekers, Signal Pest, Legion Loyalist's battalion
 /// (tokens can't block), intimidate, protection from creature types
 pub fn evasion_blocked(g: &Game, b: PermId, a: PermId) -> bool {
+    // "Brazen Borrower can block only creatures with flying."
+    let flies = |m: PermId| g.perm(m).fly || crate::dsl::has_kw(g, m, "flying");
+    if name_of(g, b) == "Brazen Borrower // Petty Theft" && !flies(a) {
+        return true;
+    }
     if g.perm(a).cd.is_none() {
         return false;
     }

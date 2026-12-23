@@ -13,7 +13,7 @@ use crate::cards::{CardDb, CardDef, Colors, Types};
 use crate::engine::cast::{cast_card, castable, on_cast};
 use crate::engine::hooks::{fire_trigger, hooked};
 use crate::engine::life::{check_state, gain, lose_life};
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, total_mana, total_mana_spell};
+use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana, total_mana_spell};
 use crate::engine::pool::Kind;
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl::{self, Ctr, On, Path};
@@ -2121,27 +2121,20 @@ fn eat_food(g: &mut Game, p: PlayerId, _arg: i64) -> Res<bool> {
     Ok(true)
 }
 
-/// common.ADVENTURE: (the adventure half's cost (generic, pips), its removal kind, its targets)
-const ADVENTURE: [(&str, (u32, &str), &str, &str); 1] = [
-    // Approximate: Petty Theft bounces a threat, then the Faerie is castable (as from exile)
-    ("Brazen Borrower", (1, "U"), "bounce", "nl"),
-];
-
-/// common.adventure_options: cast an adventure card's spell half at a real threat; the creature half is the card's
-/// normal cast later
+/// common.adventure_options: Petty Theft at a real threat (`impls::faces`); Brazen Borrower is the card's normal cast
+/// later, from the adventure
 pub fn adventure_options(g: &mut Game, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
     let mut o = vec![];
     for c in g.player(p).hand.clone() {
-        let Some(&(_, (generic, pips), kind, tgt)) = ADVENTURE.iter().find(|x| *x.0 == *g.db.get(c).name) else {
-            continue;
-        };
-        if g.player(p).adv_done.contains(&c) {
+        if &*g.db.get(c).name != "Brazen Borrower // Petty Theft" || g.player(p).adv_done.contains(&c) {
             continue;
         }
-        if !can_pay_spell(g, p, c, generic, pips, false) || !castable(g, p, c, "hand") {
+        let theft = super::faces::face(g, "Petty Theft");
+        let (generic, pips) = cost_of(g, p, theft);
+        if !can_pay_spell(g, p, theft, generic, &pips, false) || !castable(g, p, theft, "hand") {
             continue;
         }
-        let tg = legal_targets(g, p, kind, tgt, false, None);
+        let tg = legal_targets(g, p, "bounce", "nl", false, Some(theft));
         let Some(t) = max_by(&tg, |m| pval(g, m)) else { continue };
         if pval(g, t) < 4.0 {
             continue;
@@ -2157,23 +2150,13 @@ pub fn adventure_options(g: &mut Game, p: PlayerId, _post: Option<bool>) -> Res<
 
 fn adventure_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, t) = (CardId((arg & 0xffff) as u16), PermId((arg >> 16) as u32));
-    let Some(&(_, (generic, pips), kind, _)) = ADVENTURE.iter().find(|x| *x.0 == *g.db.get(c).name) else {
-        return Ok(false);
-    };
-    if !g.player(p).hand.contains(&c) || !g.perm(t).on_bf || !can_pay_spell(g, p, c, generic, pips, false) {
+    let theft = super::faces::face(g, "Petty Theft");
+    let (generic, pips) = cost_of(g, p, theft);
+    if !g.player(p).hand.contains(&c) || !g.perm(t).on_bf || !pay_spell(g, p, theft, generic, &pips, false)? {
         return Ok(false);
     }
-    pay_spell(g, p, c, generic, pips, false)?;
-    let pl = g.player_mut(p);
-    pl.spells_this_turn += 1;
-    pl.stat("spells_cast", 1);
-    on_cast(g, p, c)?;
-    crate::glog!(g, "  {} casts the adventure of {} -> {}", player_name(g, p), g.db.get(c).name, name_of(g, t));
-    apply_removal(g, Some(p), t, kind, None)?;
-    if !g.player(p).adv_done.contains(&c) {
-        g.player_mut(p).adv_done.push(c);
-    }
-    Ok(true)
+    let ctx = Ctx { mode: Some("adventure"), target: Some(t), ..Ctx::default() };
+    crate::engine::cast::cast_card(g, p, c, "hand", ctx)
 }
 
 /// pool_ai.special_options' card plays, in the Python's order: common.adventure_options, t2.evoke_options,

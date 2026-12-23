@@ -736,7 +736,9 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.attack = Some(trouble_attack);
     c.draw = Some(trouble_draw);
     c.cast = Some(trouble_cast);
-    r.card(db, "Wear // Tear")?.resolve = Some(weartear_resolve);
+    for name in ["Wear // Tear", "Wear", "Tear"] {
+        r.card(db, name)?.resolve = Some(weartear_resolve);
+    }
     r.card(db, "Angelic Skirmisher")?.each_combat = Some(skirmisher_combat);
     let c = r.card(db, "Odric, Lunarch Marshal")?;
     c.each_combat = Some(odric_combat);

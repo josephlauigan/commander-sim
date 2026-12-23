@@ -606,6 +606,12 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         return Ok(false);
     }
     let mut ctx0 = ctx0;
+    if !crate::human::is_human(g, p)
+        && crate::impls::vivi_cards::ai_own_options(g, c)
+        && !crate::impls::vivi_cards::answered(&ctx0)
+    {
+        return Ok(false); // cast only by its own options, which make its choices
+    }
     if !crate::human::is_human(g, p) {
         if super::guards::kills_caster(g, p, c, ctx0.x) {
             return Ok(false);
@@ -1398,7 +1404,8 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
     // flashback from the graveyard
     for c in g.player(p).gy.clone() {
         let d = g.db.get(c);
-        if d.tags.str(Tag::Fb).is_none() || (d.sorcery && !sorcery_ok) {
+        if d.tags.str(Tag::Fb).is_none() || (d.sorcery && !sorcery_ok) || crate::impls::vivi_cards::ai_own_options(g, c)
+        {
             continue;
         }
         // the printed cost, or the card's mana cost when Snapcaster Mage made that cheaper; every tax and reduction in it
@@ -1587,7 +1594,13 @@ fn gyp_generic(g: &mut Game, p: PlayerId, s: &Situation, c: CardId) -> Res<Optio
     let Some(Gyp::Way(w)) = gycast::gyp(g, p, c) else { return Ok(None) };
     let db = g.db.clone();
     let d = db.get(c);
-    if d.land || special(g, c) || d.tag(Tag::Rem) || d.tag(Tag::Wipe) || d.tag(Tag::Ctr) {
+    if d.land
+        || special(g, c)
+        || d.tag(Tag::Rem)
+        || d.tag(Tag::Wipe)
+        || d.tag(Tag::Ctr)
+        || crate::impls::vivi_cards::ai_own_options(g, c)
+    {
         return Ok(None);
     }
     if d.has_dsl() && !additional_cost(g, p, c, true)? {
@@ -1732,7 +1745,11 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
         // Yawgmoth's Will: spells from the graveyard (reanimation has its own path)
         for c in g.player(p).gy.clone() {
             let d = g.db.get(c);
-            if d.land || !g.player(p).yawg_gy.contains(&c) || special(g, c) {
+            if d.land
+                || !g.player(p).yawg_gy.contains(&c)
+                || special(g, c)
+                || crate::impls::vivi_cards::ai_own_options(g, c)
+            {
                 continue;
             }
             let Some(u) = card_utility(g, p, &s, c) else { continue };

@@ -57,16 +57,19 @@ fn takes(g: &Game, p: PlayerId, it: &StackItem, m: PermId) -> bool {
         return false;
     }
     // a player target can move to a creature only for "any target"; a permanent only if a creature is as legal
+    let removal = d.tags.has(Tag::Rem);
     let fits = match it.ctx.target {
-        Some(t) => g.is_creature(t) || d.tags.str(Tag::Tgt) == Some("nl"),
+        Some(t) => removal || g.is_creature(t) || d.tags.str(Tag::Tgt) == Some("nl"),
         None => d.tags.has(Tag::Face),
     };
+    // a removal spell's own limits (nonblack, toughness 4 or greater, mana value 4 or less ...)
+    let limits = !removal || legal::perm_allowed(g, it.controller, c, m);
     // "target creature you control": only the caster's own creatures
     let own_only = crate::human::specs::spec(&d.name).is_some_and(|a| {
         a.iter().any(|k| matches!(k, crate::human::specs::Ask::Target(crate::human::specs::Tk::OwnCreature)))
     });
     let hidden = if it.controller == p { untargetable_by_its_controller(g, m, d.colors) } else { untargetable(g, m) };
-    fits && (!own_only || it.controller == p) && !hidden && !protected_from(g, m, d.colors)
+    fits && limits && (!own_only || it.controller == p) && !hidden && !protected_from(g, m, d.colors)
 }
 
 /// the AI takes an opponent's removal or burn aimed at its controller or at a permanent worth more than the Specimen

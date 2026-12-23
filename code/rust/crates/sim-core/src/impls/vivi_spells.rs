@@ -9,13 +9,12 @@
 //! - **Boomerang Basics**, **Merchant Scroll**, **Warrior's Oath**.
 
 use super::partials::{eot_kw, remove_card};
-use super::vivi_cards::creature_targets;
+use super::vivi_cards::{Asked, Pay, Way, creature_targets, set_tapped};
 use crate::ai::lethal::{self, Blow};
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::altcost;
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::chars::{colors, land_types};
-use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay_spell, cost_of, pay_spell};
 use crate::engine::values::{
     epow, etgh, hand_proper, protected_from, pval, untargetable, untargetable_by_its_controller,
@@ -23,7 +22,6 @@ use crate::engine::values::{
 use crate::engine::zones::{bounce, draw, max_by, min_by};
 use crate::flow::Res;
 use crate::hooks::{Action, AltCost, Assign, Opt, Registry};
-use crate::human::abilities::Why;
 use crate::human::{Target, choices, is_human, legal, mana};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{Ctx, Game, Step};
@@ -34,7 +32,7 @@ const FAVOR: &str = "Crowd's Favor";
 const IDENTITY: &str = "Secret Identity";
 const BOOMERANG: &str = "Boomerang Basics";
 const PYRO: &str = "Pyrokinesis";
-const RIDE: &str = "Wild Ride";
+pub const RIDE: &str = "Wild Ride";
 const CAVE: &str = "Cave-In";
 
 fn cname(g: &Game, c: CardId) -> &str {
@@ -77,7 +75,7 @@ fn choose_pitch(g: &Game, p: PlayerId, cands: &[CardId], what: &str) -> Res<Opti
     Ok(choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?.map(|k| cands[k]))
 }
 
-fn exile_from_hand(g: &mut Game, p: PlayerId, x: CardId, what: &str) {
+pub fn exile_from_hand(g: &mut Game, p: PlayerId, x: CardId, what: &str) {
     let pl = g.player_mut(p);
     remove_card(&mut pl.hand, x);
     pl.exile.push(x);
@@ -222,27 +220,10 @@ fn cave_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 }
 
 // ================================================================== a person's payment and target
-/// a person's way to pay: the mana cost or the other way. `Some`: stop here (a reason, or None: backed out)
-type Stop = Option<Why>;
-
 /// choose a creature for `what`; None: backed out
 fn pick_creature(g: &Game, p: PlayerId, what: &str, cands: &[PermId]) -> Res<Option<PermId>> {
     let labels: Vec<String> = cands.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
     Ok(choices::choose(g, p, "target", what, &labels, Some("cancel"), None)?.map(|k| cands[k]))
-}
-
-fn blocked(g: &Game, p: PlayerId, c: CardId) -> Stop {
-    (!castable(g, p, c, "hand"))
-        .then(|| Some(format!("Something on the battlefield stops you casting {} right now.", cname(g, c))))
-}
-
-fn short(name: &str, why: String) -> Why {
-    Some(format!("Can't cast {name}. {why}"))
-}
-
-fn done(g: &mut Game) -> Res<Why> {
-    check_state(g)?;
-    Ok(None)
 }
 
 // ================================================================== Blazing Shoal
@@ -259,62 +240,60 @@ fn pitches(g: &Game, p: PlayerId, c: CardId) -> Vec<CardId> {
     red_cards(g, p, c)
 }
 
-fn person_shoal(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
-    if let Some(why) = blocked(g, p, c) {
-        return Ok(why);
-    }
-    let tax = altcost::tax(g, p, c);
-    let cands = pitches(g, p, c);
-    let can_pay = mana::card_cost_problem(g, p, c, tax, "RR");
-    let can_pitch = !cands.is_empty() && mana::card_cost_problem(g, p, c, tax, "").is_none();
+fn ask_shoal(g: &mut Game, p: PlayerId, c: CardId, way: &Way, ctx: &mut Ctx) -> Res<Asked> {
     let targets = creature_targets(g, p, red());
     if targets.is_empty() {
-        return Ok(Some(format!("{SHOAL} needs a creature to target.")));
+        return Ok(Asked::Refused(format!("{SHOAL} needs a creature to target.")));
     }
-    let mut labels = vec![];
-    if can_pay.is_none() {
-        labels.push("pay {X}{R}{R}".to_string());
-    }
-    if can_pitch {
-        labels.push("exile a red card with mana value X from your hand instead".to_string());
-    }
-    if labels.is_empty() {
-        return Ok(short(SHOAL, can_pay.unwrap_or_default()));
-    }
-    let prompt = format!("{SHOAL}: how do you pay?");
-    let Some(k) = choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)? else { return Ok(None) };
-    let pitch = can_pitch && k + 1 == labels.len();
-    let (x, card) = if pitch {
-        let names: Vec<String> = cands.iter().map(|&x| format!("{} (X = {})", cname(g, x), g.db.get(x).cmc)).collect();
-        let prompt = format!("{SHOAL}: exile which red card?");
-        let Some(k) = choices::choose(g, p, "choose", &prompt, &names, Some("cancel"), None)? else {
-            return Ok(None);
+    let mut pay = way.pay(); // `pips` {R}{R} and the taxes; X comes on top
+    let mut x = 0;
+    if !way.free {
+        let tax = altcost::tax(g, p, c);
+        let cands = pitches(g, p, c);
+        let can_pay = mana::card_cost_problem(g, p, c, pay.gn, &pay.pips);
+        let can_pitch = way.alt_ok && !cands.is_empty() && mana::card_cost_problem(g, p, c, tax, "").is_none();
+        let mut labels = vec![];
+        if can_pay.is_none() {
+            labels.push("pay {X}{R}{R}".to_string());
+        }
+        if can_pitch {
+            labels.push("exile a red card with mana value X from your hand instead".to_string());
+        }
+        if labels.is_empty() {
+            return Ok(Asked::Refused(format!("Can't cast {SHOAL}. {}", can_pay.unwrap_or_default())));
+        }
+        let prompt = format!("{SHOAL}: how do you pay?");
+        let Some(k) = choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)? else {
+            return Ok(Asked::Backed);
         };
-        (g.db.get(cands[k]).cmc, Some(cands[k]))
-    } else {
-        let mut top = 0;
-        while top < 40 && mana::card_cost_problem(g, p, c, tax + top + 1, "RR").is_none() {
-            top += 1;
-        }
-        let xs: Vec<String> = (0..=top).map(|x| format!("X = {x}")).collect();
-        let prompt = format!("{SHOAL}: choose X");
-        let Some(x) = choices::choose(g, p, "choose", &prompt, &xs, Some("cancel"), None)? else { return Ok(None) };
-        (x as u32, None)
-    };
-    let Some(t) = pick_creature(g, p, &format!("{SHOAL}: which creature gets +{x}/+0?"), &targets)? else {
-        return Ok(None);
-    };
-    match card {
-        Some(y) => {
-            mana::pay_card_from_pool(g, p, c, tax, "");
-            exile_from_hand(g, p, y, SHOAL);
-        }
-        None => {
-            mana::pay_card_from_pool(g, p, c, tax + x, "RR");
+        if can_pitch && k + 1 == labels.len() {
+            let names: Vec<String> =
+                cands.iter().map(|&x| format!("{} (X = {})", cname(g, x), g.db.get(x).cmc)).collect();
+            let prompt = format!("{SHOAL}: exile which red card?");
+            let Some(k) = choices::choose(g, p, "choose", &prompt, &names, Some("cancel"), None)? else {
+                return Ok(Asked::Backed);
+            };
+            x = g.db.get(cands[k]).cmc;
+            pay = Pay { gn: tax, pips: String::new(), pitch: Some(cands[k]), ..Pay::default() };
+        } else {
+            let mut top = 0;
+            while top < 40 && mana::card_cost_problem(g, p, c, pay.gn + top + 1, &pay.pips).is_none() {
+                top += 1;
+            }
+            let xs: Vec<String> = (0..=top).map(|x| format!("X = {x}")).collect();
+            let prompt = format!("{SHOAL}: choose X");
+            let Some(k) = choices::choose(g, p, "choose", &prompt, &xs, Some("cancel"), None)? else {
+                return Ok(Asked::Backed);
+            };
+            x = k as u32;
+            pay.gn += x;
         }
     }
-    cast_card(g, p, c, "hand", Ctx { target: Some(t), x: x as i32, ..Ctx::default() })?;
-    done(g)
+    let Some(t) = pick_creature(g, p, &format!("{SHOAL}: which creature gets +{x}/+0?"), &targets)? else {
+        return Ok(Asked::Backed);
+    };
+    (ctx.target, ctx.x) = (Some(t), x as i32);
+    Ok(Asked::Go(pay))
 }
 
 // ------------------------------------------------------------------ the AI's combat tricks
@@ -415,12 +394,6 @@ fn favor_plan(g: &mut Game, p: PlayerId, c: CardId, keep: &[PermId]) -> Option<(
     None
 }
 
-fn set_tapped(g: &mut Game, ms: &[PermId], on: bool) {
-    for &m in ms {
-        g.perm_mut(m).tapped = on;
-    }
-}
-
 fn favor_blocks(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], _d: PlayerId, assign: &mut Assign) -> Res {
     if is_human(g, p) || !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") {
         return Ok(());
@@ -443,19 +416,17 @@ fn favor_blocks(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], _d: Player
     Ok(())
 }
 
-fn person_favor(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
-    if let Some(why) = blocked(g, p, c) {
-        return Ok(why);
-    }
+fn ask_favor(g: &mut Game, p: PlayerId, c: CardId, way: &Way, ctx: &mut Ctx) -> Res<Asked> {
     let targets = creature_targets(g, p, red());
     if targets.is_empty() {
-        return Ok(Some(format!("{FAVOR} needs a creature to target.")));
+        return Ok(Asked::Refused(format!("{FAVOR} needs a creature to target.")));
     }
     let Some(t) = pick_creature(g, p, &format!("{FAVOR}: +1/+0 and first strike on which creature?"), &targets)? else {
-        return Ok(None);
+        return Ok(Asked::Backed);
     };
-    let (mut gen_left, pips) = cost_of(g, p, c);
-    let mut red_left = pips.len() as u32;
+    ctx.target = Some(t);
+    let mut pay = way.pay();
+    let (mut gen_left, mut red_left) = (pay.gn, pay.pips.len() as u32);
     let mut tap: Vec<PermId> = vec![];
     while gen_left + red_left > 0 {
         let cands: Vec<PermId> = untapped(g, p)
@@ -470,7 +441,7 @@ fn person_favor(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
         labels.push("pay the rest with mana".into());
         let prompt = format!("{FAVOR}: convoke with which creature?");
         let Some(k) = choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)? else {
-            return Ok(None);
+            return Ok(Asked::Backed);
         };
         let Some(&m) = cands.get(k) else { break };
         if convoke_one(g, m, &mut gen_left, &mut red_left) {
@@ -479,13 +450,13 @@ fn person_favor(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     }
     let rest = "R".repeat(red_left as usize);
     set_tapped(g, &tap, true);
-    if let Some(why) = mana::card_cost_problem(g, p, c, gen_left, &rest) {
-        set_tapped(g, &tap, false);
-        return Ok(short(FAVOR, why));
+    let why = mana::card_cost_problem(g, p, c, gen_left, &rest);
+    set_tapped(g, &tap, false);
+    if let Some(why) = why {
+        return Ok(Asked::Refused(format!("Can't cast {FAVOR}. {why}")));
     }
-    mana::pay_card_from_pool(g, p, c, gen_left, &rest);
-    cast_card(g, p, c, "hand", Ctx { target: Some(t), ..Ctx::default() })?;
-    done(g)
+    (pay.gn, pay.pips, pay.tap) = (gen_left, rest, tap);
+    Ok(Asked::Go(pay))
 }
 
 // ================================================================== Secret Identity
@@ -507,31 +478,25 @@ fn identity_targets(g: &Game, p: PlayerId) -> Vec<PermId> {
     creature_targets(g, p, blue()).into_iter().filter(|&m| owner(g, m) == p).collect()
 }
 
-fn person_identity(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
-    if let Some(why) = blocked(g, p, c) {
-        return Ok(why);
-    }
+fn ask_identity(g: &mut Game, p: PlayerId, way: &Way, ctx: &mut Ctx) -> Res<Asked> {
     let targets = identity_targets(g, p);
     if targets.is_empty() {
-        return Ok(Some(format!("{IDENTITY} needs a creature you control to target.")));
-    }
-    let (gn, pips) = cost_of(g, p, c);
-    if let Some(why) = mana::card_cost_problem(g, p, c, gn, &pips) {
-        return Ok(short(IDENTITY, why));
+        return Ok(Asked::Refused(format!("{IDENTITY} needs a creature you control to target.")));
     }
     let modes = [
         "Conceal: a Citizen, base 1/1, with hexproof".to_string(),
         "Reveal: a Hero, base 3/4, with flying and vigilance".to_string(),
     ];
     let prompt = format!("{IDENTITY}: choose one");
-    let Some(k) = choices::choose(g, p, "choose", &prompt, &modes, Some("cancel"), None)? else { return Ok(None) };
-    let Some(t) = pick_creature(g, p, &format!("{IDENTITY}: which creature of yours?"), &targets)? else {
-        return Ok(None);
+    let Some(k) = choices::choose(g, p, "choose", &prompt, &modes, Some("cancel"), None)? else {
+        return Ok(Asked::Backed);
     };
-    mana::pay_card_from_pool(g, p, c, gn, &pips);
-    let mode = Some(if k == 1 { "reveal" } else { "conceal" });
-    cast_card(g, p, c, "hand", Ctx { target: Some(t), mode, ..Ctx::default() })?;
-    done(g)
+    let Some(t) = pick_creature(g, p, &format!("{IDENTITY}: which creature of yours?"), &targets)? else {
+        return Ok(Asked::Backed);
+    };
+    ctx.target = Some(t);
+    ctx.mode = Some(if k == 1 { "reveal" } else { "conceal" });
+    Ok(Asked::Go(way.pay()))
 }
 
 /// the AI reveals an unblocked attacker when 3 power finishes the defender
@@ -751,26 +716,21 @@ fn nonland_targets(g: &Game, p: PlayerId) -> Vec<PermId> {
         .collect()
 }
 
-fn person_boomerang(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
-    if let Some(why) = legal::sorcery_timing(g, p) {
-        return Ok(Some(why));
-    }
-    if let Some(why) = blocked(g, p, c) {
-        return Ok(why);
+fn ask_boomerang(g: &mut Game, p: PlayerId, way: &Way, ctx: &mut Ctx) -> Res<Asked> {
+    if way.zone == "hand"
+        && !way.free
+        && let Some(why) = legal::sorcery_timing(g, p)
+    {
+        return Ok(Asked::Refused(why));
     }
     let targets = nonland_targets(g, p);
     if targets.is_empty() {
-        return Ok(Some(format!("{BOOMERANG} needs a nonland permanent to target.")));
-    }
-    let (gn, pips) = cost_of(g, p, c);
-    if let Some(why) = mana::card_cost_problem(g, p, c, gn, &pips) {
-        return Ok(short(BOOMERANG, why));
+        return Ok(Asked::Refused(format!("{BOOMERANG} needs a nonland permanent to target.")));
     }
     let prompt = format!("{BOOMERANG}: return which nonland permanent?");
-    let Some(t) = pick_creature(g, p, &prompt, &targets)? else { return Ok(None) };
-    mana::pay_card_from_pool(g, p, c, gn, &pips);
-    cast_card(g, p, c, "hand", Ctx { target: Some(t), ..Ctx::default() })?;
-    done(g)
+    let Some(t) = pick_creature(g, p, &prompt, &targets)? else { return Ok(Asked::Backed) };
+    ctx.target = Some(t);
+    Ok(Asked::Go(way.pay()))
 }
 
 // ================================================================== Pyrokinesis (a person's)
@@ -792,52 +752,46 @@ pub fn pyro_person_split(g: &mut Game, p: PlayerId, ctx: &Ctx) -> Res {
     Ok(())
 }
 
-fn person_pyro(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
-    if let Some(why) = blocked(g, p, c) {
-        return Ok(why);
-    }
+fn ask_pyro(g: &mut Game, p: PlayerId, c: CardId, way: &Way, ctx: &mut Ctx) -> Res<Asked> {
     let targets = creature_targets(g, p, red());
     if targets.is_empty() {
-        return Ok(Some(format!("{PYRO} needs a creature to damage.")));
+        return Ok(Asked::Refused(format!("{PYRO} needs a creature to damage.")));
     }
-    let (gn, pips) = cost_of(g, p, c);
-    let can_pay = mana::card_cost_problem(g, p, c, gn, &pips);
-    let can_pitch = altcost::available(g, p, c, None);
-    let mut labels = vec![];
-    if can_pay.is_none() {
-        labels.push(format!("pay {}", mana::cost_text(gn, &pips)));
+    let mut pay = way.pay();
+    if !way.free {
+        let can_pay = mana::card_cost_problem(g, p, c, pay.gn, &pay.pips);
+        let can_pitch = way.alt_ok && altcost::available(g, p, c, None);
+        let mut labels = vec![];
+        if can_pay.is_none() {
+            labels.push(format!("pay {}", mana::cost_text(pay.gn, &pay.pips)));
+        }
+        if can_pitch {
+            labels.push("exile a red card from your hand instead".to_string());
+        }
+        if labels.is_empty() {
+            return Ok(Asked::Refused(format!("Can't cast {PYRO}. {}", can_pay.unwrap_or_default())));
+        }
+        let prompt = format!("{PYRO}: how do you pay?");
+        let Some(k) = choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)? else {
+            return Ok(Asked::Backed);
+        };
+        if can_pitch && k + 1 == labels.len() {
+            pay = Pay { alt: true, ..Pay::default() };
+        }
     }
-    if can_pitch {
-        labels.push("exile a red card from your hand instead".to_string());
-    }
-    if labels.is_empty() {
-        return Ok(short(PYRO, can_pay.unwrap_or_default()));
-    }
-    let prompt = format!("{PYRO}: how do you pay?");
-    let Some(k) = choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)? else { return Ok(None) };
-    let pitch = can_pitch && k + 1 == labels.len();
     let names: Vec<String> = targets.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
     let mut points: Vec<PermId> = vec![];
     for i in 1..=4 {
         let prompt = format!("{PYRO}: point {i} of 4 of the damage goes to which creature?");
         let Some(k) = choices::choose(g, p, "target", &prompt, &names, Some("cancel"), None)? else {
-            return Ok(None);
+            return Ok(Asked::Backed);
         };
         points.push(targets[k]);
     }
-    if pitch {
-        if !altcost::pay_alt(g, p, c, None)? {
-            return Ok(None);
-        }
-    } else {
-        mana::pay_card_from_pool(g, p, c, gn, &pips);
-    }
-    cast_card(g, p, c, "hand", Ctx { perms: points, mode: Some("split"), ..Ctx::default() })?;
-    done(g)
+    (ctx.perms, ctx.mode) = (points, Some("split"));
+    Ok(Asked::Go(pay))
 }
 
-// ================================================================== Merchant Scroll, Warrior's Oath
-/// "Search your library for a blue instant card, reveal that card, put it into your hand, then shuffle."
 fn scroll_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     let blue_instant = |g: &Game, c: CardId| g.db.get(c).instant && g.db.get(c).colors.has('U');
     crate::impls::t1::tutor_named(g, p, &blue_instant, 1, "hand", "Merchant Scroll")?;
@@ -857,16 +811,53 @@ pub fn has_person_hand(g: &Game, c: CardId) -> bool {
     matches!(cname(g, c), SHOAL | FAVOR | IDENTITY | BOOMERANG | PYRO)
 }
 
-/// a person casts c from hand, when this module asks its questions (None: not one of its cards)
-pub fn person_hand(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<Why>> {
-    Ok(match cname(g, c) {
-        SHOAL => Some(person_shoal(g, p, c)?),
-        FAVOR => Some(person_favor(g, p, c)?),
-        IDENTITY => Some(person_identity(g, p, c)?),
-        BOOMERANG => Some(person_boomerang(g, p, c)?),
-        PYRO => Some(person_pyro(g, p, c)?),
-        _ => None,
-    })
+/// the person's answers for one of this module's cards (`vivi_cards::ask`)
+pub fn ask(g: &mut Game, p: PlayerId, c: CardId, way: &Way, ctx: &mut Ctx) -> Res<Asked> {
+    match cname(g, c) {
+        SHOAL => ask_shoal(g, p, c, way, ctx),
+        FAVOR => ask_favor(g, p, c, way, ctx),
+        IDENTITY => ask_identity(g, p, way, ctx),
+        BOOMERANG => ask_boomerang(g, p, way, ctx),
+        PYRO => ask_pyro(g, p, c, way, ctx),
+        // (a cast by a card's effect: a hand or graveyard cast asks these through `human::specs`)
+        "Twisted Image" | RIDE => {
+            let blue = cname(g, c) == "Twisted Image";
+            let colors = if blue { Colors::from_letters("U") } else { red() };
+            let targets = creature_targets(g, p, colors);
+            let prompt = format!("{}: which creature?", cname(g, c));
+            let Some(t) = pick_creature(g, p, &prompt, &targets)? else { return Ok(Asked::Backed) };
+            ctx.target = Some(t);
+            Ok(Asked::Go(way.pay()))
+        }
+        _ => Ok(Asked::Go(way.pay())),
+    }
+}
+
+/// cards of this module whose free cast needs choices from the AI
+pub fn ai_free_asks(g: &Game, c: CardId) -> bool {
+    matches!(cname(g, c), SHOAL | FAVOR | IDENTITY | RIDE | BOOMERANG)
+}
+
+/// the AI's choices for one of them cast by a card's effect; false: not worth casting
+pub fn ai_free(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> bool {
+    match cname(g, c) {
+        SHOAL | FAVOR => false, // a combat trick: X = 0 does nothing, and first strike outside combat neither
+        IDENTITY => {
+            let own = identity_targets(g, p);
+            let weak = own.into_iter().filter(|&m| epow(g, m) < 3).min_by_key(|&m| epow(g, m));
+            (ctx.target, ctx.mode) = (weak, Some("reveal"));
+            weak.is_some()
+        }
+        RIDE => {
+            ctx.target = ride_pick(g, p).map(|(t, _)| t);
+            ctx.target.is_some()
+        }
+        BOOMERANG => {
+            ctx.target = crate::ai::guards::removal_target(g, p, c);
+            ctx.target.is_some()
+        }
+        _ => true,
+    }
 }
 
 /// cards whose AI casts are this module's own options and combat tricks, never the generic cast

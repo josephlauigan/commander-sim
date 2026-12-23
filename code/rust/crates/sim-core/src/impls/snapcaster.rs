@@ -77,7 +77,10 @@ pub fn granted_options(g: &Game, p: PlayerId, s: &Situation, sorcery_ok: bool) -
     for c in marked(g, p) {
         let d = g.db.get(c);
         // a card with a printed flashback is offered at that cost by the printed-flashback loop
-        if d.tags.str(crate::tag::Tag::Fb).is_some() || (d.sorcery && !sorcery_ok) {
+        if d.tags.str(crate::tag::Tag::Fb).is_some()
+            || (d.sorcery && !sorcery_ok)
+            || crate::impls::vivi_cards::ai_own_options(g, c)
+        {
             continue;
         }
         let (cg, cp) = cost_of(g, p, c);
@@ -96,6 +99,9 @@ pub fn granted_options(g: &Game, p: PlayerId, s: &Situation, sorcery_ok: bool) -
 
 /// the AI's score for marking c (see the module comment)
 fn ai_score(g: &Game, p: PlayerId, s: &Situation, c: CardId) -> f64 {
+    if crate::impls::vivi_cards::ai_own_options(g, c) {
+        return -20.0; // no generic option casts it: the flashback would go unused
+    }
     let d = g.db.get(c);
     let oracle_line = matches!(&*d.name, "Demonic Consultation" | "Tainted Pact")
         && g.player(p).hand.iter().any(|&h| &*g.db.get(h).name == ORACLE);

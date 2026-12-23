@@ -349,8 +349,12 @@ impl CardDef {
         // casting code pays the optional {2}{B} separately when the target needs it.
         let (generic, pips, cmc) = match r.name.as_str() {
             "Bloodchief's Thirst" => (0, "B", 1),
-            // a split card's mana value is both halves' anywhere but the stack (CR 202.3d): {U/R} and {4}{U}{R}
+            // a split card's mana value and colours are both halves' anywhere but the stack (CR 202.3d, 709.4): its
+            // casts pay one half's cost, and the spell on the stack is that half (`impls/faces.rs`)
             "Invert // Invent" => (r.generic, r.pips.as_str(), 7),
+            "Wear // Tear" => (r.generic, r.pips.as_str(), 3),
+            "Spite // Malice" => (r.generic, r.pips.as_str(), 8),
+            "Expansion // Explosion" => (r.generic, r.pips.as_str(), 6),
             _ => (r.generic, r.pips.as_str(), d.cmc),
         };
         let start_loyalty = match &r.start_loyalty {
@@ -387,7 +391,14 @@ impl CardDef {
             } else if r.kws.iter().any(|k| k == "devoid") {
                 Colors::NONE // devoid (CR 702.114a): colourless in every zone, whatever the cost shows (identity is unchanged)
             } else {
-                Colors::from_letters(&r.pips).union(Colors::from_letters(&r.hybrid.concat()))
+                let other_half = match r.name.as_str() {
+                    "Wear // Tear" => "W",
+                    "Spite // Malice" => "B",
+                    _ => "",
+                };
+                Colors::from_letters(&r.pips)
+                    .union(Colors::from_letters(&r.hybrid.concat()))
+                    .union(Colors::from_letters(other_half))
             },
             identity: r.identity.as_deref().map(Colors::from_letters),
             counters_mult: repl::counters_mult_of(&abilities),
@@ -497,6 +508,34 @@ pub fn engine_made() -> Vec<RawCard> {
         b.tags = indexmap::IndexMap::new();
         b.derived = b.compute_derived();
         out.push(b);
+    }
+    // the halves of split cards and the spells of adventure cards (`impls/faces.rs`), with their printed costs
+    let faces: [(&str, &str, u32, &str, &str, &[(&str, &str)]); 9] = [
+        ("Embereth Blaze", "I", 1, "R", "", &[]),
+        ("Petty Theft", "I", 1, "U", "", &[]),
+        ("Fertile Footsteps", "S", 2, "G", "", &[]),
+        ("Invert", "I", 0, "U", "UR", &[]),
+        ("Invent", "I", 4, "UR", "", &[]),
+        ("Wear", "I", 1, "R", "", &[("rem", "destroy"), ("tgt", "a")]),
+        ("Tear", "I", 0, "W", "", &[("rem", "destroy"), ("tgt", "e")]),
+        ("Spite", "I", 3, "U", "", &[("ctr", "nc")]),
+        ("Malice", "I", 3, "B", "", &[("rem", "destroy"), ("noregen", ""), ("nonblack", "")]),
+    ];
+    for (name, types, generic, pips, hybrid, tags) in faces {
+        let mut f = r.clone();
+        f.name = name.into();
+        f.types = types.into();
+        f.generic = generic;
+        f.pips = pips.into();
+        f.hybrid = if hybrid.is_empty() { vec![] } else { vec![hybrid.into()] };
+        f.tags = tags
+            .iter()
+            .map(|&(k, v)| {
+                (k.to_string(), if v.is_empty() { TagValue::Flag(true) } else { TagValue::Value(v.to_string()) })
+            })
+            .collect();
+        f.derived = f.compute_derived();
+        out.push(f);
     }
     out
 }

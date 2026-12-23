@@ -311,6 +311,66 @@ fn tgt_ok(g: &Game, kind: &str, m: PermId) -> bool {
     }
 }
 
+/// may spell c of p's target permanent m (the card's kind of target, hexproof, protection and its own limits)?
+pub fn perm_allowed(g: &Game, p: PlayerId, c: CardId, m: PermId) -> bool {
+    let d = g.db.get(c);
+    let t = &d.tags;
+    let tgt = t.str(Tag::Tgt).unwrap_or("c");
+    let pips = d.colors;
+    let x = g.perm(m);
+    if x.phased || !tgt_ok(g, tgt, m) {
+        return false;
+    }
+    if t.has(Tag::Alsoart) && !g.is_creature(m) && !ty_has(g, m, Types::ARTIFACT) {
+        return false;
+    }
+    if untargetable(g, m)
+        || protected_from(g, m, pips)
+        || (x.owner != p && crate::impls::tymna_cards::hexproof_from(g, m, pips))
+    {
+        return false;
+    }
+    if t.has(Tag::Nonblack) && colors_of(g, m).has('B') {
+        return false;
+    }
+    if t.has(Tag::Evil) && !(ty_has(g, m, Types::ENCHANTMENT) || (g.is_creature(m) && etgh(g, m) >= 4)) {
+        return false; // Destroy Evil
+    }
+    if t.has(Tag::Verdict) && !g.in_combat.contains(&m) {
+        return false; // Divine Verdict
+    }
+    let mcd = x.cd.map(|c| g.db.get(c));
+    if t.has(Tag::Mv4) && mcd.is_some_and(|m| m.cmc > 4) {
+        return false;
+    }
+    if t.has(Tag::Newonly) && !engine::removal::entered_since_last_turn(g, p, m) {
+        return false;
+    }
+    if &*d.name == "Fatal Push"
+        && let Some(mc) = mcd
+        && mc.cmc > 2
+        && (mc.cmc > 4 || !crate::cardcode::revolt(g, p))
+    {
+        return false;
+    }
+    true
+}
+
+/// could card `it`, once on the battlefield as a creature, be a target of p's spell c?
+pub fn could_target(g: &Game, p: PlayerId, c: CardId, it: CardId) -> bool {
+    let d = g.db.get(c);
+    let (t, x) = (&d.tags, g.db.get(it));
+    let kind = t.str(Tag::Tgt).unwrap_or("c");
+    !matches!(kind, "a" | "ae" | "e")
+        && (kind != "blue" || x.colors.has('U'))
+        && (kind != "cna" || !x.types.has(Types::ARTIFACT))
+        && !(t.has(Tag::Nonblack) && x.colors.has('B'))
+        && !(t.has(Tag::Evil) && x.tgh < 4)
+        && !t.has(Tag::Verdict) // only attacking or blocking creatures
+        && !(t.has(Tag::Mv4) && x.cmc > 4)
+        && !(&*d.name == "Fatal Push" && x.cmc > 2 && (x.cmc > 4 || !crate::cardcode::revolt(g, p)))
+}
+
 /// What spell c may target, by the rules (not by what the AI would pick): a list of permanents and players, or None
 /// if c doesn't target. Your own permanents count too; hexproof, shroud and protection are respected.
 pub fn spell_targets(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<Target>> {
@@ -322,45 +382,11 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<Target>> {
     if &*d.name == "Prayer of Binding" {
         return None; // the enchantment is cast with no target: its enters trigger asks for the permanent (and it may take none)
     }
-    let tgt = t.str(Tag::Tgt).unwrap_or("c");
     let pips = d.colors;
     let mut out = vec![];
     for q in g.players.iter().filter(|q| q.alive) {
         for &m in &q.perms {
-            let x = g.perm(m);
-            if x.phased || !tgt_ok(g, tgt, m) {
-                continue;
-            }
-            if t.has(Tag::Alsoart) && !g.is_creature(m) && !ty_has(g, m, Types::ARTIFACT) {
-                continue;
-            }
-            if untargetable(g, m)
-                || protected_from(g, m, pips)
-                || (x.owner != p && crate::impls::tymna_cards::hexproof_from(g, m, pips))
-            {
-                continue;
-            }
-            if t.has(Tag::Nonblack) && colors_of(g, m).has('B') {
-                continue;
-            }
-            if t.has(Tag::Evil) && !(ty_has(g, m, Types::ENCHANTMENT) || (g.is_creature(m) && etgh(g, m) >= 4)) {
-                continue; // Destroy Evil
-            }
-            if t.has(Tag::Verdict) && !g.in_combat.contains(&m) {
-                continue; // Divine Verdict
-            }
-            let mcd = x.cd.map(|c| g.db.get(c));
-            if t.has(Tag::Mv4) && mcd.is_some_and(|m| m.cmc > 4) {
-                continue;
-            }
-            if t.has(Tag::Newonly) && !engine::removal::entered_since_last_turn(g, p, m) {
-                continue;
-            }
-            if &*d.name == "Fatal Push"
-                && let Some(mc) = mcd
-                && mc.cmc > 2
-                && (mc.cmc > 4 || !crate::cardcode::revolt(g, p))
-            {
+            if !perm_allowed(g, p, c, m) {
                 continue;
             }
             out.push(Target::Perm(m));
@@ -470,7 +496,8 @@ pub fn snuff_alt_open(g: &Game, p: PlayerId, c: CardId) -> bool {
 /// Mastery's {1}{B}), or Snuff Out's 4 life with a Swamp. None: none.
 pub fn spell_alt_label(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
     let d = g.db.get(c);
-    if d.tag(Tag::Ctr) || !g.player(p).hand.contains(&c) {
+    let gy = || crate::engine::gycast::gyp(g, p, c).is_some_and(|gp| !crate::engine::gycast::counter_mana_only(&gp));
+    if d.tag(Tag::Ctr) || !(g.player(p).hand.contains(&c) || gy()) {
         return None;
     }
     if d.tag(Tag::Freecmd) && engine::values::commander_out(g, p) && engine::altcost::tax_payable(g, p, c) {

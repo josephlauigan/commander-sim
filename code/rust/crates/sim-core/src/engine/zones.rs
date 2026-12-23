@@ -221,6 +221,7 @@ fn draw_cards(g: &mut Game, p: PlayerId, n: u32, step: bool, reveal: &mut Option
 /// discarding and countered spells; from the battlefield `to_zone_card` does the same.
 pub fn put_in_gy(g: &mut Game, o: PlayerId, c: CardId) {
     crate::impls::snapcaster::forget(g, o, c); // a new object in the graveyard: no flashback from an earlier mark
+    crate::impls::faces::leave_adventure(g, o, c);
     if crate::impls::karn_cards::shuffles_back(g, c) {
         shuffle_into_library(g, o, c);
     } else {

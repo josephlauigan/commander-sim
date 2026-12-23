@@ -209,7 +209,8 @@ pub fn cascade(g: &mut Game, o: PlayerId, mv: u32, who: &str) -> Res<bool> {
         } else {
             !g.db.get(h).tag(Tag::Ctr)
         };
-        if want && castable(g, o, h, "lib") {
+        let mut ctx = Ctx::default();
+        if want && castable(g, o, h, "lib") && crate::impls::vivi_cards::free_choices(g, o, h, "lib", &mut ctx)? {
             g.last_x = 0; // cast free: X is 0
             if jodah {
                 stat(g, o, "jodah_cascades", 1);
@@ -217,7 +218,7 @@ pub fn cascade(g: &mut Game, o: PlayerId, mv: u32, who: &str) -> Res<bool> {
                 stat(g, o, "jr_cascade_hits", 1);
             }
             crate::glog!(g, "    {who} reveals {} ({} other cards): cast free", cname(g, h), seen.len());
-            cast_card(g, o, h, "lib", Ctx::default())?;
+            cast_card(g, o, h, "lib", ctx)?;
             cast = true;
         } else {
             crate::glog!(g, "    {who} reveals {} ({} other cards): not cast", cname(g, h), seen.len());

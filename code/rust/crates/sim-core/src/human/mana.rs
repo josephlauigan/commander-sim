@@ -437,6 +437,11 @@ pub fn pay_card_from_pool(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pi
     let prev = g.player_mut(p).pool.spending.replace(Spending::Card(c));
     let result = pay_from_pool(g, p, generic, pips);
     g.player_mut(p).pool.spending = prev;
+    if result.is_none() {
+        // the record of mana spent on the spell (Vexing Bauble, Chalice of the Void, Void Mirror read it)
+        g.mana_spent += generic + pips.chars().count() as u32;
+        g.mana_colored |= pips.chars().any(|c| c != 'C');
+    }
     result
 }
 

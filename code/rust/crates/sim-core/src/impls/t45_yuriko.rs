@@ -678,12 +678,11 @@ pub fn specimen_response(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
         return Ok(false);
     }
     let harmful = d.tags.str(Tag::Rem).is_some();
-    let creature_ok = d.tags.str(Tag::Tgt).is_none_or(|s| s.contains('c') || s == "nl");
-    if !harmful || !creature_ok || !g.perm(t).on_bf || owner(g, t) != q || !(pval(g, t) >= 4.0 || g.perm(t).is_cmd) {
+    if !harmful || !g.perm(t).on_bf || owner(g, t) != q || !(pval(g, t) >= 4.0 || g.perm(t).is_cmd) {
         return Ok(false);
     }
     let Some(c) = g.player(q).hand.iter().copied().find(|&x| cname(g, x) == SPECIMEN) else { return Ok(false) };
-    if !castable(g, q, c, "hand") {
+    if !crate::human::legal::could_target(g, it.controller, spell, c) || !castable(g, q, c, "hand") {
         return Ok(false);
     }
     let (gn, pips) = cost_of(g, q, c);

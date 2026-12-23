@@ -10,16 +10,17 @@
 //! - **Twisted Image**, **Invert // Invent**: switch power and toughness (`Perm::eot_switch`); Invent's search.
 
 use super::common::aura;
+use super::faces;
 use super::noncombat_damage;
 use super::vivi_spells;
 use crate::ai::guards;
 use crate::cards::{CardDb, Colors};
-use crate::engine::cast::{cast_card, castable, on_cast};
+use crate::engine::cast::{cast_card, castable};
 use crate::engine::life::{check_state, gain, lose_life, lose_life_dealt};
-use crate::engine::mana::{can_pay_spell, pay_spell};
+use crate::engine::mana::{can_pay_spell, cost_of, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
-use crate::engine::stack::{counter_window, may_window, trigger_window};
+use crate::engine::stack::{may_window, trigger_window};
 use crate::engine::values::{epow, etgh, pval};
 use crate::engine::zones::{draw, max_by};
 use crate::flow::Res;
@@ -43,10 +44,6 @@ fn live(g: &Game, m: PermId) -> bool {
 
 fn cname(g: &Game, c: CardId) -> &str {
     &g.db.get(c).name
-}
-
-fn pname(g: &Game, p: PlayerId) -> crate::sym::Sym {
-    g.player(p).name
 }
 
 /// is m a Vivi Ornitier (the host or partner the AI prefers for a damage-to-cards engine)
@@ -224,9 +221,6 @@ fn exile_to_play(g: &mut Game, p: PlayerId, n: usize, why: &str) {
 // ================================================================== Virtue of Courage // Embereth Blaze
 pub const VIRTUE: &str = "Virtue of Courage // Embereth Blaze";
 /// an exiled card that stays castable (below the plot and foretell marks of `impulse_long`, above any turn number)
-const ADVENTURE_MARK: u32 = u32::MAX / 4;
-const BLAZE_COST: (u32, &str) = (1, "R");
-
 /// can p still cast c's adventure: the card in hand is not the one already on its adventure
 fn blaze_open(g: &Game, p: PlayerId, c: CardId) -> bool {
     g.player(p).hand.contains(&c) && !g.player(p).adv_done.contains(&c)
@@ -236,49 +230,29 @@ fn red() -> Colors {
     Colors::from_letters("R")
 }
 
-/// Embereth Blaze is cast (paid already) at `t`: 2 damage, then the card is exiled and Virtue may be cast from there
-fn blaze_cast(g: &mut Game, p: PlayerId, c: CardId, t: Target) -> Res {
-    let Some(i) = g.player(p).hand.iter().position(|&x| x == c) else { return Ok(()) };
-    g.player_mut(p).hand.remove(i);
-    crate::engine::zones::played_from_hand(g, p, c);
-    let what = match t {
-        Target::Player(q) => pname(g, q).to_string(),
-        Target::Perm(m) => g.perm(m).name.to_string(),
+/// "Embereth Blaze deals 2 damage to any target."
+fn blaze_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    // a spell whose target is gone on resolution does nothing, and is not exiled on its adventure (CR 608.2b)
+    let t = ctx.face.map(Target::Player).or(ctx.target.map(Target::Perm));
+    let Some(t) = t.filter(|t| choices::damage_targets(g, p, red()).contains(t)) else {
+        crate::glog!(g, "    Embereth Blaze fizzles (no legal target)");
+        return Ok("gy");
     };
-    crate::glog!(g, "  {} casts Embereth Blaze: 2 damage to {what}", pname(g, p));
-    let pl = g.player_mut(p);
-    pl.spells_this_turn += 1;
-    pl.stat("spells_cast", 1);
-    g.resolving += 1; // what the spell triggers waits until it has resolved
-    let r = blaze_resolve(g, p, c, t);
-    g.resolving -= 1;
-    r?;
-    check_state(g)?;
-    crate::engine::stack::flush_if_idle(g)
+    match t {
+        Target::Player(q) => lose_life(g, q, 2, Some(p), "burn", None)?,
+        Target::Perm(m) if g.is_creature(m) => apply_removal(g, Some(p), m, "dmg2", Some(c))?,
+        Target::Perm(m) => choices::apply_damage(g, p, Target::Perm(m), 2, "Embereth Blaze", "burn")?,
+    }
+    Ok("adventure")
 }
 
-fn blaze_resolve(g: &mut Game, p: PlayerId, c: CardId, t: Target) -> Res {
-    on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 2.0, vec![])? {
-        g.player_mut(p).gy.push(c);
-        return Ok(());
+/// the choices of Embereth Blaze cast at `t`
+fn blaze_ctx(t: Target) -> Ctx {
+    let ctx = Ctx { mode: Some("adventure"), ..Ctx::default() };
+    match t {
+        Target::Player(q) => Ctx { face: Some(q), ..ctx },
+        Target::Perm(m) => Ctx { target: Some(m), ..ctx },
     }
-    // a spell whose target is gone on resolution does nothing, and is not exiled on its adventure (CR 608.2b)
-    let legal = choices::damage_targets(g, p, red()).contains(&t);
-    if !legal {
-        g.player_mut(p).gy.push(c);
-        return Ok(());
-    }
-    noncombat_damage::dealing(g, None, |g| match t {
-        Target::Player(q) => lose_life(g, q, 2, Some(p), "burn", None),
-        Target::Perm(m) if g.is_creature(m) => apply_removal(g, Some(p), m, "dmg2", Some(c)),
-        Target::Perm(m) => choices::apply_damage(g, p, Target::Perm(m), 2, "Embereth Blaze", "burn"),
-    })?;
-    let pl = g.player_mut(p);
-    pl.hand.push(c);
-    pl.impulse_long.push((c, ADVENTURE_MARK));
-    pl.adv_done.push(c);
-    Ok(())
 }
 
 /// the AI's Blaze: an opponent it kills, else the creature it kills that is worth most (2 or more)
@@ -299,10 +273,12 @@ fn blaze_pick(g: &Game, p: PlayerId) -> Option<(Target, f64)> {
 }
 
 fn blaze_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
+    let blaze = faces::face(g, "Embereth Blaze");
+    let (gn, pips) = cost_of(g, p, blaze);
     if post.is_none() && g.active == Some(p)
         || !blaze_open(g, p, c)
-        || !castable(g, p, c, "hand")
-        || !can_pay_spell(g, p, c, BLAZE_COST.0, BLAZE_COST.1, false)
+        || !castable(g, p, blaze, "hand")
+        || !can_pay_spell(g, p, blaze, gn, &pips, false)
     {
         return Ok(vec![]);
     }
@@ -317,48 +293,84 @@ fn blaze_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
 fn blaze_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let Some((t, _)) = blaze_pick(g, p) else { return Ok(false) };
-    if !blaze_open(g, p, c) || !pay_spell(g, p, c, BLAZE_COST.0, BLAZE_COST.1, false)? {
+    let blaze = faces::face(g, "Embereth Blaze");
+    let (gn, pips) = cost_of(g, p, blaze);
+    if !blaze_open(g, p, c) || !castable(g, p, blaze, "hand") || !pay_spell(g, p, blaze, gn, &pips, false)? {
         return Ok(false);
     }
-    blaze_cast(g, p, c, t)?;
+    cast_card(g, p, c, "hand", blaze_ctx(t))?;
     Ok(true)
 }
 
-/// a person's Virtue of Courage: which half
-fn person_virtue(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
-    if blaze_open(g, p, c) {
-        let labels = [
-            "cast Virtue of Courage (the enchantment)".to_string(),
-            "Embereth Blaze ({1}{R} instant): 2 damage to any target; Virtue can be cast later from exile".to_string(),
-        ];
-        let prompt = format!("{VIRTUE}: which half?");
+/// the adventure card `c`: cast as which? (Virtue of Courage, Brazen Borrower, Beanstalk Giant). The permanent half is
+/// the only one without a question when the adventure can't be cast.
+fn ask_adventure(g: &mut Game, p: PlayerId, c: CardId, way: &Way, ctx: &mut Ctx) -> Res<Asked> {
+    let Some(spell) = faces::adventure_of(g, c) else { return Ok(Asked::Go(way.pay())) };
+    let name = cname(g, spell);
+    let (gn, pips) = way.price(g, p, spell);
+    let targets: Vec<Target> = match name {
+        "Embereth Blaze" => choices::damage_targets(g, p, red()),
+        "Petty Theft" => crate::engine::removal::legal_targets(g, p, "bounce", "nl", false, Some(spell))
+            .into_iter()
+            .map(Target::Perm)
+            .collect(),
+        _ => vec![],
+    };
+    let aimed = name != "Fertile Footsteps";
+    let open = !g.player(p).adv_done.contains(&c)
+        && castable(g, p, spell, way.zone)
+        && (way.free || mana::card_cost_problem(g, p, spell, gn, &pips).is_none())
+        && !(aimed && targets.is_empty());
+    if open {
+        let labels = match name {
+            "Embereth Blaze" => [
+                "cast Virtue of Courage (the enchantment)".to_string(),
+                "Embereth Blaze ({1}{R} instant): 2 damage to any target; Virtue can be cast later from exile"
+                    .to_string(),
+            ],
+            "Petty Theft" => [
+                "cast Brazen Borrower (the creature)".to_string(),
+                "Petty Theft ({1}{U} instant): return target nonland permanent of an opponent; Borrower later from exile"
+                    .to_string(),
+            ],
+            _ => [
+                "cast Beanstalk Giant (the creature)".to_string(),
+                "Fertile Footsteps ({2}{G} sorcery): a basic land; Giant later from exile".to_string(),
+            ],
+        };
+        let prompt = format!("{}: which half?", cname(g, c));
         let Some(k) = choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)? else {
-            return Ok(None);
+            return Ok(Asked::Backed);
         };
         if k == 1 {
-            return person_blaze(g, p, c);
+            if aimed {
+                let prompt = if name == "Embereth Blaze" {
+                    "Embereth Blaze: deal 2 damage to which target?".to_string()
+                } else {
+                    "Petty Theft: return which nonland permanent?".to_string()
+                };
+                let names: Vec<String> = targets.iter().map(|&x| legal::describe_target(g, p, x)).collect();
+                let Some(k) = choices::choose(g, p, "target", &prompt, &names, Some("cancel"), None)? else {
+                    return Ok(Asked::Backed);
+                };
+                match targets[k] {
+                    Target::Player(q) => ctx.face = Some(q),
+                    Target::Perm(m) => ctx.target = Some(m),
+                }
+            }
+            ctx.mode = Some("adventure");
+            return Ok(Asked::Go(Pay { gn, pips, ..way.pay() }));
         }
     }
-    if let Some(why) = legal::check_cast(g, p, c, "hand") {
-        return Ok(Some(why));
+    // the permanent half, at its own timing
+    if way.zone == "hand"
+        && !way.free
+        && let Some(why) = legal::check_cast(g, p, c, "hand")
+    {
+        return Ok(Asked::Refused(why));
     }
-    crate::human::human::cast(g, p, c, "hand")
-}
-
-fn person_blaze(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
-    if !castable(g, p, c, "hand") {
-        return Ok(Some("Something on the battlefield stops you casting Embereth Blaze right now.".into()));
-    }
-    if let Some(why) = mana::card_cost_problem(g, p, c, BLAZE_COST.0, BLAZE_COST.1) {
-        return Ok(Some(format!("Can't cast Embereth Blaze. {why}")));
-    }
-    let tg = choices::damage_targets(g, p, red());
-    let labels: Vec<String> = tg.iter().map(|&x| legal::describe_target(g, p, x)).collect();
-    let prompt = "Embereth Blaze: deal 2 damage to which target?";
-    let Some(k) = choices::choose(g, p, "target", prompt, &labels, Some("cancel"), None)? else { return Ok(None) };
-    mana::pay_card_from_pool(g, p, c, BLAZE_COST.0, BLAZE_COST.1);
-    blaze_cast(g, p, c, tg[k])?;
-    Ok(None)
+    ctx.mode = Some("permanent");
+    Ok(Asked::Go(way.pay()))
 }
 
 // ================================================================== switching power and toughness
@@ -436,7 +448,6 @@ fn twisted_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 // ------------------------------------------------------------------ Invert // Invent
 pub const INVERT: &str = "Invert // Invent";
-const INVENT_COST: (u32, &str) = (4, "UR");
 
 fn blue_red() -> Colors {
     Colors::from_letters("UR")
@@ -502,7 +513,9 @@ fn split_options(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> R
         let act = Some(Action::Plan { f: invert_go, arg: c.0 as i64 });
         out.push(Opt { utility, label: "Invert".into(), act });
     }
-    if can_pay_spell(g, p, c, INVENT_COST.0, INVENT_COST.1, false) {
+    let invent = faces::face(g, "Invent");
+    let (gn, pips) = cost_of(g, p, invent);
+    if castable(g, p, invent, "hand") && can_pay_spell(g, p, invent, gn, &pips, false) {
         let act = Some(Action::Plan { f: invent_go, arg: c.0 as i64 });
         out.push(Opt { utility: 3.0, label: "Invent".into(), act });
     }
@@ -512,66 +525,74 @@ fn split_options(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> R
 fn invert_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let perms: Vec<PermId> = switch_kills(g, p, blue_red()).into_iter().take(2).collect();
+    let invert = faces::face(g, "Invert");
+    let (gn, pips) = cost_of(g, p, invert);
     // {U/R}: blue, else red
     if perms.is_empty()
         || !g.player(p).hand.contains(&c)
-        || !(pay_spell(g, p, c, 0, "U", false)? || pay_spell(g, p, c, 0, "R", false)?)
+        || !castable(g, p, invert, "hand")
+        || !(pay_spell(g, p, invert, gn, &pips, false)? || pay_spell(g, p, invert, gn, "R", false)?)
     {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx { perms, ..Ctx::default() })
+    cast_card(g, p, c, "hand", Ctx { perms, mode: Some("invert"), ..Ctx::default() })
 }
 
 fn invent_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || !pay_spell(g, p, c, INVENT_COST.0, INVENT_COST.1, false)? {
+    let invent = faces::face(g, "Invent");
+    let (gn, pips) = cost_of(g, p, invent);
+    if !g.player(p).hand.contains(&c) || !castable(g, p, invent, "hand") || !pay_spell(g, p, invent, gn, &pips, false)?
+    {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx { mode: Some("invent"), ..Ctx::default() })
 }
 
-fn person_split(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
-    if !castable(g, p, c, "hand") {
-        return Ok(Some("Something on the battlefield stops you casting that right now.".into()));
-    }
+fn ask_split(g: &mut Game, p: PlayerId, way: &Way, ctx: &mut Ctx) -> Res<Asked> {
+    let (invert, invent) = (faces::face(g, "Invert"), faces::face(g, "Invent"));
     let halves = [
         "Invert ({U/R}): switch the power and toughness of up to two creatures".to_string(),
         "Invent ({4}{U}{R}): search for an instant and/or a sorcery".to_string(),
     ];
     let prompt = format!("{INVERT}: which half?");
-    let Some(k) = choices::choose(g, p, "choose", &prompt, &halves, Some("cancel"), None)? else { return Ok(None) };
+    let Some(k) = choices::choose(g, p, "choose", &prompt, &halves, Some("cancel"), None)? else {
+        return Ok(Asked::Backed);
+    };
     if k == 1 {
-        if let Some(why) = mana::card_cost_problem(g, p, c, INVENT_COST.0, INVENT_COST.1) {
-            return Ok(Some(format!("Can't cast Invent. {why}")));
+        let (gn, pips) = way.price(g, p, invent);
+        if let Some(why) = mana::card_cost_problem(g, p, invent, gn, &pips) {
+            return Ok(Asked::Refused(format!("Can't cast Invent. {why}")));
         }
-        mana::pay_card_from_pool(g, p, c, INVENT_COST.0, INVENT_COST.1);
-        cast_card(g, p, c, "hand", Ctx { mode: Some("invent"), ..Ctx::default() })?;
-    } else {
-        let pip = if mana::card_cost_problem(g, p, c, 0, "U").is_none() { "U" } else { "R" };
-        if let Some(why) = mana::card_cost_problem(g, p, c, 0, pip) {
-            return Ok(Some(format!("Can't cast Invert. {why}")));
-        }
-        let mut perms: Vec<PermId> = vec![];
-        for i in 1..=2 {
-            let left: Vec<PermId> =
-                creature_targets(g, p, blue_red()).into_iter().filter(|m| !perms.contains(m)).collect();
-            if left.is_empty() {
-                break;
-            }
-            let mut labels: Vec<String> = left.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
-            labels.push("no more targets".into());
-            let prompt = format!("Invert: target {i} of up to two creatures?");
-            let Some(k) = choices::choose(g, p, "target", &prompt, &labels, Some("cancel"), None)? else {
-                return Ok(None);
-            };
-            let Some(&m) = left.get(k) else { break };
-            perms.push(m);
-        }
-        mana::pay_card_from_pool(g, p, c, 0, pip);
-        cast_card(g, p, c, "hand", Ctx { perms, ..Ctx::default() })?;
+        ctx.mode = Some("invent");
+        return Ok(Asked::Go(Pay { gn, pips, ..way.pay() }));
     }
-    check_state(g)?;
-    Ok(None)
+    let (gn, mut pips) = way.price(g, p, invert);
+    // {U/R}: blue, else red
+    if pips == "U" && mana::card_cost_problem(g, p, invert, gn, "U").is_some() {
+        pips = "R".into();
+    }
+    if let Some(why) = mana::card_cost_problem(g, p, invert, gn, &pips) {
+        return Ok(Asked::Refused(format!("Can't cast Invert. {why}")));
+    }
+    let mut perms: Vec<PermId> = vec![];
+    for i in 1..=2 {
+        let left: Vec<PermId> = creature_targets(g, p, blue_red()).into_iter().filter(|m| !perms.contains(m)).collect();
+        if left.is_empty() {
+            break;
+        }
+        let mut labels: Vec<String> = left.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
+        labels.push("no more targets".into());
+        let prompt = format!("Invert: target {i} of up to two creatures?");
+        let Some(k) = choices::choose(g, p, "target", &prompt, &labels, Some("cancel"), None)? else {
+            return Ok(Asked::Backed);
+        };
+        let Some(&m) = left.get(k) else { break };
+        perms.push(m);
+    }
+    ctx.mode = Some("invert");
+    ctx.perms = perms;
+    Ok(Asked::Go(Pay { gn, pips, ..way.pay() }))
 }
 
 /// cards whose every AI cast is one of this module's own options (never the generic cast)
@@ -580,18 +601,128 @@ pub fn ai_own_options(g: &Game, c: CardId) -> bool {
 }
 
 // ================================================================== a person's casting
-/// does a person cast c through this module's own questions (`person_hand`)
+/// How a person is casting a card, in whatever zone it is: what the way charges, and what it allows. The card's own
+/// questions (modes, targets, X, division, alternative costs) are asked for every way (`ask`).
+#[derive(Debug, Clone)]
+pub struct Way {
+    pub zone: &'static str,
+    /// the mana the way charges for the printed card
+    pub gn: u32,
+    pub pips: String,
+    /// may an alternative cost be used (not beside flashback or another alternative cost, CR 118.9a)
+    pub alt_ok: bool,
+    /// cast without paying its mana cost: X is 0 (107.3b)
+    pub free: bool,
+    /// the graveyard permission this cast uses (its price at X, and its cap on X)
+    pub gyway: Option<crate::engine::gycast::GyWay>,
+}
+
+/// what there is to pay once the questions are answered
+#[derive(Debug, Clone, Default)]
+pub struct Pay {
+    pub gn: u32,
+    pub pips: String,
+    /// creatures convoking
+    pub tap: Vec<PermId>,
+    /// a card exiled from hand (Blazing Shoal)
+    pub pitch: Option<CardId>,
+    /// the card's alternative cost (`engine::altcost`)
+    pub alt: bool,
+}
+
+pub enum Asked {
+    Backed,
+    Refused(String),
+    Go(Pay),
+}
+
+impl Way {
+    pub fn pay(&self) -> Pay {
+        let (gn, pips) = if self.free { (0, String::new()) } else { (self.gn, self.pips.clone()) };
+        Pay { gn, pips, ..Pay::default() }
+    }
+
+    /// the mana for one half of the card
+    fn price(&self, g: &Game, p: PlayerId, face: CardId) -> (u32, String) {
+        if self.free { (0, String::new()) } else { cost_of(g, p, face) }
+    }
+}
+
+/// does a person cast c from hand through this module's questions (`person_hand`)
 pub fn has_person_hand(g: &Game, c: CardId) -> bool {
-    matches!(cname(g, c), VIRTUE | INVERT) || vivi_spells::has_person_hand(g, c)
+    matches!(cname(g, c), VIRTUE | INVERT | "Brazen Borrower // Petty Theft" | "Beanstalk Giant // Fertile Footsteps")
+        || vivi_spells::has_person_hand(g, c)
+}
+
+/// creatures convoking are tapped (or untapped again when the payment fails)
+pub fn set_tapped(g: &mut Game, ms: &[PermId], on: bool) {
+    for &m in ms {
+        g.perm_mut(m).tapped = on;
+    }
+}
+
+/// does c put questions of this module's to a person, however it is cast
+pub fn asks(g: &Game, c: CardId) -> bool {
+    has_person_hand(g, c) || faces::adventure_of(g, c).is_some()
+}
+
+/// have these choices been made already (the caster was asked before paying)?
+pub fn answered(ctx: &Ctx) -> bool {
+    ctx.target.is_some() || ctx.face.is_some() || ctx.mode.is_some() || !ctx.perms.is_empty()
+}
+
+/// does a cast of c with these choices still have to answer its questions: it was cast by a card's effect
+pub fn needs_choices(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> bool {
+    if answered(ctx) {
+        return false;
+    }
+    if is_human(g, p) {
+        asks(g, c) || matches!(cname(g, c), "Twisted Image" | vivi_spells::RIDE)
+    } else {
+        vivi_spells::ai_free_asks(g, c) || matches!(cname(g, c), "Twisted Image" | INVERT)
+    }
+}
+
+/// the choices of c cast without paying its mana cost by a card's effect (cascade, Beseech the Mirror ...), written
+/// into `ctx`; false: it is not cast. A free cast has X = 0 and uses no alternative cost.
+pub fn free_choices(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: &mut Ctx) -> Res<bool> {
+    if !needs_choices(g, p, c, ctx) {
+        return Ok(true);
+    }
+    if is_human(g, p) {
+        let way = Way { zone, gn: 0, pips: String::new(), alt_ok: false, free: true, gyway: None };
+        return Ok(matches!(ask(g, p, c, &way, ctx)?, Asked::Go(_)));
+    }
+    Ok(match cname(g, c) {
+        "Twisted Image" => twisted_pick(g, p).map(|(t, _)| ctx.target = Some(t)).is_some(),
+        INVERT => {
+            let kills: Vec<PermId> = switch_kills(g, p, blue_red()).into_iter().take(2).collect();
+            ctx.mode = Some(if kills.is_empty() { "invent" } else { "invert" });
+            ctx.perms = kills;
+            true
+        }
+        _ => vivi_spells::ai_free(g, p, c, ctx),
+    })
+}
+
+/// the person's answers for c, cast `way`, written into `ctx`
+pub fn ask(g: &mut Game, p: PlayerId, c: CardId, way: &Way, ctx: &mut Ctx) -> Res<Asked> {
+    match cname(g, c) {
+        INVERT => ask_split(g, p, way, ctx),
+        _ if faces::adventure_of(g, c).is_some() => ask_adventure(g, p, c, way, ctx),
+        _ => vivi_spells::ask(g, p, c, way, ctx),
+    }
 }
 
 /// a person casts c from hand, when this module asks its questions (None: not one of its cards)
 pub fn person_hand(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<Why>> {
-    Ok(match cname(g, c) {
-        VIRTUE => Some(person_virtue(g, p, c)?),
-        INVERT => Some(person_split(g, p, c)?),
-        _ => vivi_spells::person_hand(g, p, c)?,
-    })
+    if !has_person_hand(g, c) {
+        return Ok(None);
+    }
+    if !faces::adventure_of(g, c).is_some() && !castable(g, p, c, "hand") {
+        return Ok(Some(Some("Something on the battlefield stops you casting that right now.".into())));
+    }
+    Ok(Some(crate::human::human::cast(g, p, c, "hand")?))
 }
 
 // ================================================================== registration
@@ -609,6 +740,10 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
         Some(DamageWatch { combat: false, sees: yours_sees, run: niv_hit });
     r.card(db, "Thor, Guardian of Midgard")?.damage_opp =
         Some(DamageWatch { combat: false, sees: yours_sees, run: exile_hit });
+    r.card(db, "Embereth Blaze")?.resolve = Some(blaze_resolve);
+    for half in ["Invert", "Invent"] {
+        r.card(db, half)?.resolve = Some(split_resolve);
+    }
     let v = r.card(db, VIRTUE)?;
     v.damage_opp = Some(DamageWatch { combat: false, sees: yours_sees, run: exile_hit });
     v.hand_options = Some(blaze_options);

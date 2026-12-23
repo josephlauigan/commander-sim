@@ -1012,6 +1012,7 @@ fn mockingbird_pick(g: &mut Game, p: PlayerId, spent: u32, ctx: &mut Ctx) -> Res
 /// creature spell of the named type
 pub fn cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<String>> {
     let prev = std::mem::replace(&mut g.player_mut(p).pool.spending, Some(Spending::Card(c)));
+    (g.mana_spent, g.mana_colored) = (0, false); // what this cast's payments spend
     let r = cast_inner(g, p, c, zone);
     g.player_mut(p).pool.spending = prev;
     r
@@ -1139,6 +1140,28 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         }
         gymode = Some(kind);
     }
+    // may an alternative cost be paid this way? Not beside another one: escape, flashback, warp, Citadel, a free cast
+    let alt_ok = !cit && !free && (zone == "hand" || matches!(gymode, Some(legal::GyKind::Yawg | legal::GyKind::Way)));
+    // a card with questions of its own (modes, X, division, alternative cost ...): asked in every zone it is cast from
+    let mut asked: Option<crate::impls::vivi_cards::Pay> = None;
+    if crate::impls::vivi_cards::asks(g, c) {
+        let way = crate::impls::vivi_cards::Way {
+            zone: intern(&zone),
+            gn,
+            pips: pips.clone(),
+            alt_ok,
+            free: free || cit,
+            gyway: gyway.clone(),
+        };
+        match crate::impls::vivi_cards::ask(g, p, c, &way, &mut ctx)? {
+            crate::impls::vivi_cards::Asked::Backed => return Ok(None),
+            crate::impls::vivi_cards::Asked::Refused(why) => return Ok(Some(why)),
+            crate::impls::vivi_cards::Asked::Go(pay) => {
+                (gn, pips) = (pay.gn, pay.pips.clone());
+                asked = Some(pay);
+            }
+        }
+    }
     if d.tags.str(Tag::Wipe).is_some() && d.tags.has(Tag::Rem) && !cit && !free {
         // overload (Cyclonic Rift, Vandalblast)
         let (og, op) = crate::ai::decks::wipe_cost(g, p, c);
@@ -1204,7 +1227,9 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         }
         ctx.target = Some(pick!(choices::aura_cast_target(g, p, c, spec, true)?));
     }
-    if let Some(tgts) = legal::spell_targets(g, p, c) {
+    if asked.is_none()
+        && let Some(tgts) = legal::spell_targets(g, p, c)
+    {
         // targets are chosen before the spell is paid for
         if tgts.is_empty() {
             return Ok(Some(format!("{cname} has no legal target right now.")));
@@ -1220,7 +1245,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         pips.push_str(&ep);
         tgt_extra = (eg, ep.clone());
         if let Some(why) = mana::card_cost_problem(g, p, c, gn, &pips)
-            && !(zone == "hand" && !cit && !free && legal::spell_alt_label(g, p, c).is_some())
+            && !(alt_ok && legal::spell_alt_label(g, p, c).is_some())
         {
             return Ok(Some(format!("Can't cast {cname} on that target. {why}")));
         }
@@ -1230,7 +1255,8 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         }
     }
     // a card with its own resolve code and no Rem tag: what the person must choose (target, mode, cost ...)
-    let spec_costs = match specs::choose_pre(g, p, c, &mut ctx)? {
+    let pre = if asked.is_some() { specs::Pre::Ok(Default::default()) } else { specs::choose_pre(g, p, c, &mut ctx)? };
+    let spec_costs = match pre {
         specs::Pre::Cancel => return Ok(None),
         specs::Pre::Problem(why) => return Ok(Some(why)),
         specs::Pre::Ok(costs) => costs,
@@ -1300,9 +1326,8 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     // an alternative cost instead of the mana cost (Snapback's blue card, Baleful Mastery's {1}{B}, Deadly Rollick free
     // with your commander out): the person's choice when the mana cost can be paid too
     let mut snuff_alt = false; // Snuff Out's 4 life paid: no mana symbol is left to pay
-    if zone == "hand"
-        && !cit
-        && !free
+    if alt_ok
+        && asked.is_none()
         && let Some(label) = legal::spell_alt_label(g, p, c)
     {
         // (Snuff Out under K'rrik: the {B} can be paid with 2 life, so the mana way is open without black mana)
@@ -1413,8 +1438,19 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             return Ok(None); // cancelled
         }
     }
-    if let Some(why) = mana::pay_card_from_pool(g, p, c, gn, &pips) {
+    // convoke: the chosen creatures are tapped with the payment, and untapped again if it fails
+    let tap = asked.as_ref().map(|a| a.tap.clone()).unwrap_or_default();
+    crate::impls::vivi_cards::set_tapped(g, &tap, true);
+    if asked.as_ref().is_some_and(|a| a.alt) {
+        if !pay_spell_alt(g, p, c)? {
+            return Ok(Some(format!("Can't pay {cname}'s alternative cost.")));
+        }
+    } else if let Some(why) = mana::pay_card_from_pool(g, p, c, gn, &pips) {
+        crate::impls::vivi_cards::set_tapped(g, &tap, false);
         return Ok(Some(format!("Can't cast {cname}. {why}{}", legal::cost_changers(g, p, c))));
+    }
+    if let Some(y) = asked.as_ref().and_then(|a| a.pitch) {
+        crate::impls::vivi_spells::exile_from_hand(g, p, y, &cname);
     }
     if life > 0 {
         engine::life::lose_life(g, p, life, Some(p), "other", None)?;
@@ -1449,7 +1485,10 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     }
     // (a split card's record counts no {X}: Shatterskull Smashing)
     let smashing = crate::impls::vivi_lands::is_smashing(&d.name);
-    if !miracle0 && (tagged_x || (d.xcount > 0 || smashing) && !d.tags.has(Tag::Crackle) && !spec_x && !free) {
+    if asked.is_none()
+        && !miracle0
+        && (tagged_x || (d.xcount > 0 || smashing) && !d.tags.has(Tag::Crackle) && !spec_x && !free)
+    {
         // X: up to what's left in the pool. Every {X} in the cost costs X ({X}{X}: 2X each). Before 2026-11-07 only
         // the three tags asked, so Torment of Hailfire, Hangarback Walker and Mockingbird were cast with X = 0 in
         // practice mode. (A spell cast without paying its mana cost has X = 0, rule 107.3b: `free` is not asked.)
