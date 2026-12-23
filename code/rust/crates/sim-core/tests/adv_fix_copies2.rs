@@ -467,6 +467,17 @@ fn sakashima_as_errant_doomsayers_can_tap() {
     assert_eq!(both_options("Errant Doomsayers", set, Some(false)), (1, 1));
 }
 
+/// the AI's taps before another player's combat: `precombat` finds the tapper by its card and then looks its cost up by
+/// the permanent's name
+#[test]
+#[ignore = "adv: galadriel::precombat panics on a Sakashima that is a tapper, open"]
+fn a_sakashima_tapper_does_not_crash_the_next_combat() {
+    let (mut g, _, m) = sakashima_as("Errant Doomsayers");
+    g.perm_mut(m).sick = false;
+    g.active = Some(P1);
+    sim_core::impls::galadriel::precombat(&mut g, P0).unwrap();
+}
+
 #[test]
 #[ignore = "adv: galadriel.rs looks the ability up by the permanent's name, open"]
 fn sakashima_as_lawbringer_exiles_a_red_creature() {
