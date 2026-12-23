@@ -1889,8 +1889,11 @@ status = "Full"
 note = "top three: one to hand (two with an instant and a sorcery in the graveyard), the rest to the bottom"
 
 ["Flusterstorm"]
+types = "I"
+tags = "ctr=is soft=1"
+dsl = []
 status = "Full"
-note = "counter unless its controller pays {1} per copy (storm: a copy per spell cast before it this turn)"
+note = "counter an instant or sorcery spell unless its controller pays {1} per copy (storm: a copy per spell cast before it this turn)"
 
 ["Flux Channeler"]
 status = "Full"
@@ -4566,9 +4569,11 @@ status = "Full"
 note = "{1},{T}: two mana of its colours (net one coloured mana)"
 
 ["Siren Stormtamer"]
-pool_remove_tags = ["ctr"]
+types = "C"
+tags = "wizard pow=1 fly"
+dsl = []
 status = "Full"
-note = "flying; {U}, sacrifice: counters a spell targeting you or one of your creatures"
+note = "flying; {U}, sacrifice: counter target spell or ability that targets you or a creature you control (a person picks; the AI uses it against removal)"
 
 ["Sisay's Ring"]
 types = "A"
@@ -7191,9 +7196,9 @@ status = "Full"
 note = "flash, flying; when it enters, target Hero gains hexproof until end of turn (the Ring-bearer if a Hero, else the best Hero); whenever it attacks, tap target creature defending player controls"
 
 ["Hope-Ender Coatl"]
-add_tags = ["soft=1"]
+tags = "pow=2 fly flash ctr=opp soft=1"
 status = "Full"
-note = "devoid, flash, flying; when you cast it, counter target spell an opponent controls unless they pay {1} (cast as a counterspell with the soft tag; Mystic Snake pattern), then it enters"
+note = "devoid, flash, flying; when you cast it, counter target spell an opponent controls unless they pay {1} (the AI casts it as a counterspell; a person casts it and picks the target of the cast trigger)"
 
 ["Dune Mover"]
 status = "Full"
@@ -11064,3 +11069,44 @@ note = "taps for {B} only: the {T}, sacrifice a Swamp: add {B}{B}{B}{B} ability 
 
 ["Foot Headquarters"]
 paths_ok = "compiled: the enter life gain, the one path (zones::lands_entered fires a land's enter trigger through dsl::fire; Phase 3, land_etb_fx is gone); card code: the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
+
+# --- fix-counters-2026-12-22: each counterspell's printed restriction
+["Dispel"]
+types = "I"
+tags = "ctr=inst"
+dsl = []
+status = "Full"
+note = "counter target instant spell"
+
+["Warping Wail"]
+types = "I"
+tags = "ctr=sor rem=exile tgt=c"
+dsl = []
+status = "Full"
+note = "choose one: exile a creature with power or toughness 1 or less, counter a sorcery spell, or a 1/1 Eldrazi Scion"
+
+["Precise Redaction"]
+types = "I"
+tags = "ctr=wb"
+dsl = []
+status = "Full"
+note = "counter target white or black spell"
+
+["Rebuff the Wicked"]
+types = "I"
+tags = "ctr=yours"
+dsl = []
+status = "Full"
+note = "counter target spell that targets a permanent you control"
+
+["Spellstutter Sprite"]
+tags = "wizard pow=1 fly flash ctr=faeries"
+dsl = []
+status = "Full"
+note = "flash, flying; when it enters, counter target spell with mana value X or less, X = the Faeries you control"
+
+["Kozilek, the Great Distortion"]
+tags = "leg pow=12 bomb=9"
+dsl = []
+status = "Full"
+note = "menace; cast trigger: draw up to seven cards; discard a card with mana value X: counter target spell with mana value X"

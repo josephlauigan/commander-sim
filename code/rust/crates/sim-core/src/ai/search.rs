@@ -1137,7 +1137,7 @@ pub(crate) fn playout_counter(
             }
             counter_side_effects(&mut g2, q, p, ctr)?;
             if &*g2.db.get(ctr).name == "Mana Drain" {
-                let n = g2.db.get(c).cmc;
+                let n = crate::engine::stack::stack_mv(&g2, c);
                 g2.player_mut(q).drain_mana += n;
             }
             if let Some(id) = it2

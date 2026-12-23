@@ -240,7 +240,7 @@ pub fn redirect_counter(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
                 && x.kind == StackKind::Spell
                 && x.controller != q
                 && !x.countered
-                && x.card.is_some_and(|s| crate::engine::stack::counter_ok(g, ctr, s))
+                && crate::engine::stack::counter_ok_item(g, it.controller, ctr, x)
                 && crate::engine::stack::counterable(g, x)
         })
         .map(|x| {

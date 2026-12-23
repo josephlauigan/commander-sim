@@ -2138,6 +2138,16 @@ pub fn counterable_but_veil(g: &Game, it: &StackItem) -> bool {
     !(g.db.get(c).tag(Tag::Unc) || crate::engine::hooks::any_uncounterable(g, it.controller, c) || mistrised(g, c))
 }
 
+/// cards tagged as counterspells that only move their target (to the hand, or the library), so a spell that can't be
+/// countered is still a legal target for them
+pub const MOVES_NOT_COUNTERS: [&str; 3] = ["Bilbo's Gambit", "Fatehold Charm", "Sudden Setback"];
+
+/// does card c take a spell off the stack without countering it (Mindbreak Trap's exile, `MOVES_NOT_COUNTERS`)
+pub fn moves_spell(g: &Game, c: CardId) -> bool {
+    let n = &*g.db.get(c).name;
+    n == "Mindbreak Trap" || MOVES_NOT_COUNTERS.contains(&n)
+}
+
 /// can Mindbreak Trap take this item: any spell on the stack. It exiles, it does not counter, so a spell that can't be
 /// countered (an uncounterable card, Allosaurus Shepherd, Cavern of Souls, Veil of Summer) is still a legal target
 pub fn trap_exilable(_g: &Game, it: &StackItem) -> bool {
@@ -2247,11 +2257,17 @@ pub fn ai_respond(g: &mut Game, q: PlayerId) -> Res {
     if nc == 0 {
         return Ok(());
     }
-    let only = veiled.then_some("Mindbreak Trap");
-    let pk = pick_counter_only(g, q, c, only);
-    if only.is_some() && pk.is_none() {
+    let only = veiled
+        .then(|| {
+            std::iter::once("Mindbreak Trap")
+                .chain(MOVES_NOT_COUNTERS)
+                .find(|n| pick_counter_only(g, q, c, Some(n)).is_some())
+        })
+        .flatten();
+    if veiled && only.is_none() {
         return Ok(());
     }
+    let pk = pick_counter_only(g, q, c, only);
     if let Some(pk) = pk {
         // Force of Will pitched (no mana for it): two cards for one
         let (cg, cp) = counter_cost(g, pk, Some(c), Some(q));
@@ -2404,25 +2420,69 @@ pub fn value_seen_by(g: &Game, q: PlayerId, it: &StackItem) -> f64 {
 }
 
 // ------------------------------------------------------------------ counterspells
-/// can counterspell ctr counter spell c (its `ctr` tag's restriction)
-pub fn counter_ok(g: &Game, ctr: CardId, c: CardId) -> bool {
+/// the mana value of spell c on the stack with X = x (CR 202.3e: every {X} counts)
+pub fn spell_mv(g: &Game, c: CardId, x: i32) -> u32 {
     let d = g.db.get(c);
+    d.cmc + d.xcount * x.max(0) as u32
+}
+
+/// the topmost spell of card c on the stack
+fn spell_of(g: &Game, c: CardId) -> Option<&StackItem> {
+    g.stack.iter().rev().find(|x| x.kind == StackKind::Spell && x.card == Some(c))
+}
+
+/// the mana value of card c's spell on the stack (X = 0 when it is not there)
+pub fn stack_mv(g: &Game, c: CardId) -> u32 {
+    spell_mv(g, c, spell_of(g, c).map_or(0, |x| x.ctx.x))
+}
+
+/// can q's counterspell ctr counter spell c, by its printed restriction (the `ctr` tag)? The spell is read from the stack
+/// (its topmost item of that card: X, what it targets, who controls it).
+pub fn counter_ok(g: &Game, q: PlayerId, ctr: CardId, c: CardId) -> bool {
+    counter_restriction(g, q, ctr, c, spell_of(g, c))
+}
+
+/// `counter_ok` for one spell on the stack
+pub fn counter_ok_item(g: &Game, q: PlayerId, ctr: CardId, it: &StackItem) -> bool {
+    it.kind == StackKind::Spell && it.card.is_some_and(|c| counter_restriction(g, q, ctr, c, Some(it)))
+}
+
+fn counter_restriction(g: &Game, q: PlayerId, ctr: CardId, c: CardId, it: Option<&StackItem>) -> bool {
+    let d = g.db.get(c);
+    let mv = spell_mv(g, c, it.map_or(0, |x| x.ctx.x));
     match g.db.get(ctr).tags.str(Tag::Ctr) {
         Some("any") => true,
         Some("nc") => !d.creature,
-        Some("ise") => d.instant || d.sorcery || (d.types.has(crate::cards::Types::ENCHANTMENT) && !d.creature),
-        Some("is") => d.instant || d.sorcery, // Muddle the Mixture
-        Some("mv4") => d.cmc >= 4,
+        Some("inst") => d.instant,                // Dispel
+        Some("is" | "ise") => d.instant || d.sorcery, // Flusterstorm, Muddle the Mixture
+        Some("sor") => d.sorcery,                 // Warping Wail
+        // Swan Song: "enchantment, instant, or sorcery" (an enchantment creature is an enchantment)
+        Some("eis") => d.instant || d.sorcery || d.types.has(crate::cards::Types::ENCHANTMENT),
+        Some("wb") => d.colors.has('W') || d.colors.has('B'), // Precise Redaction
+        Some("mv4") => mv >= 4,
         Some("cre") => d.creature,
-        Some("mv1") => d.cmc == 1,                                // Mental Misstep
+        Some("mv1") => mv == 1,                                   // Mental Misstep
         Some("cre2") => d.creature && (d.pow <= 2 || d.tgh <= 2), // Stern Scolding
         Some("blue") => d.colors.has('U'),                        // Pyroblast / Red Elemental Blast
         Some("crleg") => d.creature || d.tag(Tag::Leg),           // Icy Reception: creature or legendary spell
+        // Rebuff the Wicked: a spell that targets a permanent q controls
+        Some("yours") => it.is_some_and(|x| {
+            x.ctx.target.iter().chain(x.ctx.perms.iter()).any(|&m| g.perm(m).on_bf && g.perm(m).owner == q)
+        }),
+        // Spellstutter Sprite, cast as a counterspell: mana value X or less, X = the Faeries q controls as it enters,
+        // itself one of them
+        Some("faeries") => mv <= faeries(g, q) + 1,
+        Some("opp") => it.is_none_or(|x| x.controller != q), // Hope-Ender Coatl: a spell an opponent controls
         // Disrupting Shoal counters a spell only if its mana value is X. The AI always chooses X equal to the spell's
         // mana value (`counter_cost`; the pitch needs a blue card of that value, `t6_counters::shoal_pitch`).
         Some("mvx") => true,
         _ => false,
     }
+}
+
+/// the Faeries q controls
+pub fn faeries(g: &Game, q: PlayerId) -> u32 {
+    g.player(q).perms.iter().filter(|&&m| !g.perm(m).phased && has_type(g, m, "faerie")).count() as u32
 }
 
 /// (generic, pips) a counterspell costs against this spell (Brush Off: {1}{U} against an instant or sorcery;
@@ -2446,7 +2506,7 @@ fn counter_cost_base(g: &Game, ctr: CardId, spell: Option<CardId>, q: Option<Pla
     if &*d.name == "Disrupting Shoal"
         && let Some(s) = spell
     {
-        return (g.db.get(s).cmc, d.pips.to_string()); // {X}{U}{U}, X = the spell's mana value
+        return (stack_mv(g, s), d.pips.to_string()); // {X}{U}{U}, X = the spell's mana value
     }
     if &*d.name == "Louisoix's Sacrifice" {
         return (d.generic + 2, d.pips.to_string()); // the additional cost: pay {2} (or sacrifice a legendary creature)
@@ -2535,7 +2595,7 @@ pub fn pick_counter_only(g: &Game, q: PlayerId, c: CardId, only: Option<&str>) -
             }
             continue;
         }
-        if !t.has(Tag::Ctr) || !counter_ok(g, ctr, c) {
+        if !t.has(Tag::Ctr) || !counter_ok(g, q, ctr, c) {
             continue;
         }
         if g.cast_checks() && !castable(g, q, ctr, zone) {
@@ -2861,6 +2921,9 @@ fn cast_counter_spell_core(
     }
     let spree = crate::impls::bulk_blue::spree_extra(g, q, ctr)?; // Phantom Interference: the Spirit mode too
     let mut ctx = Ctx { counter: Some(target), cards: also.to_vec(), ..Ctx::default() };
+    if &*g.db.get(ctr).name == "Disrupting Shoal" {
+        ctx.x = t.card.map_or(0, |s| spell_mv(g, s, t.ctx.x)) as i32; // its own mana value on the stack is X + 2
+    }
     let zone = match &gp {
         None => "hand",
         Some(gp) => {
@@ -2975,7 +3038,7 @@ fn resolve_counter_with(
         }
     };
     let (p, c) = (t.controller, t.card.unwrap());
-    if crate::engine::values::veil_shield(g, p) && &*g.db.get(ctr).name != "Mindbreak Trap" {
+    if crate::engine::values::veil_shield(g, p) && !moves_spell(g, ctr) {
         // Veil of Summer: the spell can't be countered, so the counterspell does nothing (Mindbreak Trap exiles)
         let (sn, cn) = (g.db.get(c).name.to_string(), g.db.get(ctr).name.to_string());
         crate::glog!(g, "    {sn} can't be countered (Veil of Summer): {cn} does nothing");
@@ -3001,10 +3064,13 @@ fn resolve_counter_with(
             return Ok(());
         }
     }
+    if &*g.db.get(ctr).name == "Perplex" && perplex_discard(g, p, &t)? {
+        return Ok(()); // "unless its controller discards their hand"
+    }
     crate::glog!(g, "    {} counters {} with {}", g.player(q).name, g.db.get(c).name, g.db.get(ctr).name);
     counter_side_effects(g, q, p, ctr)?;
     if &*g.db.get(ctr).name == "Mana Drain" {
-        g.player_mut(q).drain_mana += g.db.get(c).cmc;
+        g.player_mut(q).drain_mana += spell_mv(g, c, t.ctx.x);
     }
     g.player_mut(p).stat("spells_countered", 1);
     g.last_counter = Some(ctr);
@@ -3036,6 +3102,26 @@ fn resolve_counter_with(
         crate::impls::t6_counters::tibalt_after(g, q, p, c)?; // its controller mills, then casts a card free
     }
     Ok(())
+}
+
+/// Perplex: the controller of the targeted spell (p, stack item t) may discard their hand (an empty one too) to keep it.
+/// A person is asked. The AI does it with one card or none, or with three or fewer for a spell that matters a lot.
+fn perplex_discard(g: &mut Game, p: PlayerId, t: &StackItem) -> Res<bool> {
+    let hand = crate::engine::values::hand_proper(g, p);
+    let spell = t.card.map_or_else(String::new, |c| g.db.get(c).name.to_string());
+    let discard = if crate::human::is_human(g, p) {
+        let prompt = format!("Perplex: discard your hand ({} cards) so {spell} isn't countered?", hand.len());
+        crate::human::choices::yes_no(g, p, &prompt)?
+    } else {
+        hand.len() <= 1 || (t.imp >= 8.0 && hand.len() <= 3)
+    };
+    if discard {
+        crate::glog!(g, "    {} discards their hand: {spell} isn't countered", g.player(p).name);
+        if !hand.is_empty() {
+            crate::engine::zones::discard_cards(g, p, &hand)?;
+        }
+    }
+    Ok(discard)
 }
 
 /// The look-ahead: finish a copied game's stack at once (no more responses), top first, then the triggers waiting
@@ -3141,7 +3227,9 @@ pub fn counter_side_effects(g: &mut Game, q: PlayerId, p: PlayerId, ctr: CardId)
         lose_life(g, p, 3, Some(q), "triggers", Some(false))?; // life loss, not damage
     }
     if t.has(Tag::Swan) {
-        make_tokens(g, p, Tokens { fly: true, ..Tokens::new(1, 2) })?; // Swan Song gives the caster a Bird
+        // Swan Song gives the caster a 2/2 blue Bird with flying
+        let color = Some(crate::cards::Colors::from_letters("U"));
+        make_tokens(g, p, Tokens { fly: true, color, types: vec!["bird"], ..Tokens::new(1, 2) })?;
     }
     if name == "Absorb" {
         gain(g, q, 3)?;

@@ -508,7 +508,7 @@ fn check_counter_by(g: &Game, p: PlayerId, ctr: CardId, spell: CardId, tapping: 
     if !g.db.get(ctr).tag(Tag::Ctr) {
         return Some(format!("{} isn't a counterspell.", nm(g, ctr)));
     }
-    if !engine::stack::counter_ok(g, ctr, spell) {
+    if !engine::stack::counter_ok(g, p, ctr, spell) {
         return Some(format!("{} can't counter {}.", nm(g, ctr), nm(g, spell)));
     }
     if engine::values::silenced(g, p) {
