@@ -350,7 +350,9 @@ pub fn grants_flash(g: &Game, p: PlayerId, c: CardId) -> bool {
 /// can p cast c right now as far as locks go (Rule of Law, Drannith Magistrate, Grand Abolisher ...), and does the AI
 /// expect it to get through (Vexing Bauble, Chalice of the Void, Void Mirror: `ai_cast_countered`)
 pub fn castable(g: &Game, p: PlayerId, c: CardId, zone: &str) -> bool {
-    cast_allowed(g, p, c, zone) && (g.hooks.is_empty() || crate::human::is_human(g, p) || !ai_cast_countered(g, p, c))
+    cast_allowed(g, p, c, zone)
+        && (crate::human::is_human(g, p)
+            || (g.hooks.is_empty() || !ai_cast_countered(g, p, c)) && !crate::impls::doomsday::into_an_agent(g, p, c))
 }
 
 /// `castable` without the AI's counter estimate: only what forbids the cast (the locks, split second, Silence and the

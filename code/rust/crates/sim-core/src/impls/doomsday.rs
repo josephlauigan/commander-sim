@@ -1068,10 +1068,25 @@ fn zero_prio(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
     0 // cast only through `doomsday_options`
 }
 
+/// is c a Doomsday of p's that an opponent's Opposition Agent would search for: the AI never casts it then
+pub(crate) fn into_an_agent(g: &Game, p: PlayerId, c: CardId) -> bool {
+    &*g.db.get(c).name == "Doomsday" && crate::engine::zones::agent_for(g, p).is_some()
+}
+
 /// Doomsday resolves: the five chosen cards on top (top first), everything else of library and graveyard exiled, then
-/// half the life (rounded up) is lost
+/// half the life (rounded up) is lost. Under Opposition Agent its controller searches: the five they choose are exiled
+/// for them, so nothing goes on top
 fn resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let chosen = if crate::human::is_human(g, p) { human_pile(g, p)? } else { ai_pile(g, p) };
+    let pl = g.player(p);
+    let pool: Vec<CardId> = pl.library.iter().rev().chain(&pl.gy).copied().collect();
+    let taken = crate::engine::zones::agent_search(g, p, &pool, pool.len().min(5), "Doomsday", true)?;
+    let chosen = if taken {
+        vec![]
+    } else if crate::human::is_human(g, p) {
+        human_pile(g, p)?
+    } else {
+        ai_pile(g, p)
+    };
     apply(g, p, &chosen)?;
     g.player_mut(p).dd_novel = None; // (the novel line's plan is used up: `novel_go` reads it as "it resolved")
     Ok("gy")

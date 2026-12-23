@@ -598,7 +598,6 @@ fn declining_a_free_casts_tax_costs_nothing() {
 /// Doomsday is a search ("Search your library and graveyard for five cards"): the Agent's controller makes it and the
 /// cards found are exiled for them, so none goes on top of the caster's library
 #[test]
-#[ignore = "adv4: Doomsday ignores Opposition Agent, open"]
 fn doomsday_under_opposition_agent_leaves_the_caster_no_pile() {
     for human in [false, true] {
         let mut g = game_of(&["arzakon", KRAUM], 1);
@@ -618,7 +617,6 @@ fn doomsday_under_opposition_agent_leaves_the_caster_no_pile() {
 
 /// an Opposition Agent without abilities controls no search
 #[test]
-#[ignore = "adv4: an Agent without abilities still takes searches, open"]
 fn a_neutered_opposition_agent_takes_nothing() {
     let mut g = game();
     let m = perm(&mut g, Q, "Opposition Agent");

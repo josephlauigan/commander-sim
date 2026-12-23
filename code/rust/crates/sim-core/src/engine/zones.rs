@@ -2983,7 +2983,7 @@ pub fn agent_search(g: &mut Game, p: PlayerId, legal: &[CardId], k: usize, what:
             pool.sort_by(|&x, &y| g.db.get(x).name.cmp(&g.db.get(y).name));
             let labels: Vec<String> = pool.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
             let prompt = format!("Opposition Agent: you search {}'s library ({what})", g.player(p).name);
-            let way_out = (!(must && found.is_empty())).then_some("find nothing");
+            let way_out = (!must).then_some("find nothing");
             crate::human::choices::choose(g, a, "search", &prompt, &labels, way_out, None)?.map(|i| pool[i])
         } else {
             max_by(&left, |c| crate::engine::tutors::card_worth(g, p, c, false) * 100.0 + g.db.get(c).cmc as f64)
@@ -2992,9 +2992,12 @@ pub fn agent_search(g: &mut Game, p: PlayerId, legal: &[CardId], k: usize, what:
         if let Some(i) = left.iter().position(|&x| x == c) {
             left.remove(i);
         }
-        let lib = &mut g.player_mut(p).library;
-        if let Some(i) = lib.iter().position(|&x| x == c) {
-            lib.remove(i);
+        let pl = g.player_mut(p);
+        if let Some(i) = pl.library.iter().position(|&x| x == c) {
+            pl.library.remove(i);
+            found.push(c);
+        } else if let Some(i) = pl.gy.iter().position(|&x| x == c) {
+            pl.gy.remove(i); // a search of library and graveyard (Doomsday)
             found.push(c);
         }
     }
