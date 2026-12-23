@@ -92,7 +92,7 @@ fn lotho_drains_and_makes_a_treasure_on_each_players_second_spell_each_turn() {
     perm(&mut g, P0, "Lotho, Corrupt Shirriff");
     assert_eq!(g.player(P0).treasures, t0, "nothing happens when Lotho enters");
     g.active = Some(P1);
-    cast_free(&mut g, P1, "Lightning Bolt");
+    cast_free(&mut g, P1, "Dark Ritual"); // (not a Bolt: cast with no target given, it is aimed, at Lotho)
     assert_eq!(g.player(P0).treasures, t0, "the first spell does nothing");
     assert_eq!(g.player(P0).life, 40);
     cast_free(&mut g, P1, "Opt");
