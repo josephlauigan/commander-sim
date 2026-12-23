@@ -210,6 +210,12 @@ const TYPE_WORDS: [(&str, &str); 17] = [
     ("opponent", "opponent"),
 ];
 
+/// A search compiled to "a land" (basic or not): the words that narrow it further are unread.
+fn land_search_remainder(what: &str) {
+    let basic = if what.contains("basic") { r"\bbasic\b" } else { r"\bland\b" };
+    remainder("search filter", what, &[basic, r"\blands?\b", r"\b(?:a|an|one|two|three|up to|cards?)\b"]);
+}
+
 pub fn filt(phrase: &str) -> Obj {
     let f = filt_inner(phrase);
     filter_remainder(phrase, &f, false);
@@ -646,12 +652,17 @@ static EFFECT_RULES: &[(&str, RuleFn)] = &[
                 "top"
             };
             let n = if m.gs(1).contains("two") { 2 } else { 1 };
-            let filter = if !what.is_empty() && what != "a" { filt(what) } else { Obj::new() };
-            let mut e = obj! {"do" => "search", "filter" => filter, "to" => to, "n" => n, "tapped" => dest.contains("tapped") || rest.contains("tapped")};
-            if what.contains("basic land") || search(r"\b(forest|plains|island|swamp|mountain|land)\b", what).is_some()
+            let filter = if what.contains("basic land")
+                || search(r"\b(forest|plains|island|swamp|mountain|land)\b", what).is_some()
             {
-                e.set("filter", obj! {"type" => "land", "basic" => what.contains("basic")});
-            }
+                land_search_remainder(what);
+                obj! {"type" => "land", "basic" => what.contains("basic")}
+            } else if !what.is_empty() && what != "a" {
+                filt(what)
+            } else {
+                Obj::new()
+            };
+            let mut e = obj! {"do" => "search", "filter" => filter, "to" => to, "n" => n, "tapped" => dest.contains("tapped") || rest.contains("tapped")};
             let mut out = vec![];
             if rest.contains("the other into your hand") {
                 e.set("n", 1);
@@ -1641,11 +1652,21 @@ pub fn parse_cost(s: &str) -> Option<Obj> {
             // white creatures") is not one sacrifice: leave the line to card code
             return None;
         } else if x.starts_with("sacrifice") {
-            let f = filt(x);
+            // the verb is the cost itself, not a word of the filter: only what `sac` cannot hold is left over
+            let what = x.trim_start_matches("sacrifice").trim_start();
+            let f = filt_inner(x);
+            filter_remainder(what, &f, false);
+            let sac = f.get("type").and_then(J::as_str).unwrap_or("permanent");
+            let held = TYPE_WORDS.iter().find(|(_, t)| *t == sac).map_or("permanent", |(w, _)| w);
             remainder(
                 "sacrifice cost",
                 x,
-                &[r"^sacrifice (?:a|an|one) (?:artifact|creature|enchantment|land|permanent)$"],
+                &[
+                    r"^sacrifice (?:a|an|one) (?:artifact|creature|enchantment|land|permanent)$",
+                    r"^sacrifice\b",
+                    r"\b(?:a|an|one)\b",
+                    &format!(r"\b{held}s?\b"),
+                ],
             );
             cost.set("sac", f.get("type").cloned().unwrap_or("permanent".into()));
         } else if x.starts_with("pay") && x.contains("life") {

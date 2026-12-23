@@ -7,6 +7,7 @@ const USAGE: &str = "usage:
   cardgen audit [--deck KEY | --cards FILE | --mine | --md FILE | --hooks [--all]]
   cardgen audit --paths [--deck KEY] [--md FILE]
   cardgen audit --unread [--mine] [--deck KEY] [--json]  # offline Oracle coverage candidates; no status changes
+  cardgen audit --unread --write-baseline       regenerate that check's baseline (tests/fixtures/unread_known.json)
                                                 how faithfully the cards are modeled; what is left to port;
                                                 --paths: each card's paths into the sim and its doubles
   cardgen validate                              check every pool deck and each of your decks, under its own format
@@ -167,6 +168,7 @@ fn audit(project: &Project, args: &mut Vec<String>) -> Result<(), String> {
     let paths = flag(args, "--paths");
     let unread = flag(args, "--unread");
     let json = flag(args, "--json");
+    let write = flag(args, "--write-baseline");
     if let Some(f) = &md {
         // before anything else: a refused path writes nothing
         if paths { a::check_md_target_for(f, cardgen::paths::MD_HEADER)? } else { a::check_md_target(f)? }
@@ -187,12 +189,36 @@ fn audit(project: &Project, args: &mut Vec<String>) -> Result<(), String> {
     if json && !unread {
         return Err("audit --json requires --unread".into());
     }
+    if write && (!unread || json || mine || deck.is_some()) {
+        return Err("--write-baseline goes with --unread alone: the baseline covers every deck".into());
+    }
     if unread {
         if !args.is_empty() {
             return Err(format!("audit --unread: unknown arguments: {}", args.join(" ")));
         }
         let built = inp.build();
-        let cards = cardgen::unread::collect(&inp, &built.cards, mine, deck.as_deref())?;
+        let mut cards = cardgen::unread::collect(&inp, &built.cards, mine, deck.as_deref())?;
+        let path = project.root.join(cardgen::unread::BASELINE);
+        let mut base = match std::fs::read_to_string(&path) {
+            Ok(text) => cardgen::unread::Baseline::parse(&text)?,
+            // a missing baseline is written from nothing: every card unread
+            Err(e) if write && e.kind() == std::io::ErrorKind::NotFound => Default::default(),
+            Err(e) => return Err(format!("{}: {e}", path.display())),
+        };
+        if write {
+            let open = cardgen::unread::open_tests(&project.root)?;
+            let changes = cardgen::unread::check(&cards, &base, &open);
+            base = cardgen::unread::regenerate(&cards, &base, &open);
+            std::fs::write(&path, base.render()).map_err(|e| format!("{}: {e}", path.display()))?;
+            for c in &changes {
+                println!("{c}");
+            }
+            cardgen::unread::annotate(&mut cards, &base);
+            println!("{} written ({} change(s))", path.display(), changes.len());
+            print!("{}", cardgen::unread::counts(&cards));
+            return Ok(());
+        }
+        cardgen::unread::annotate(&mut cards, &base);
         if json {
             println!("{}", serde_json::to_string_pretty(&cards).map_err(|e| e.to_string())?);
         } else {
