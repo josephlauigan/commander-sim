@@ -11080,7 +11080,7 @@ note = "counter target instant spell"
 
 ["Warping Wail"]
 types = "I"
-tags = "ctr=sor rem=exile tgt=c"
+tags = "ctr=sor rem=exile tgt=c1"
 dsl = []
 status = "Full"
 note = "choose one: exile a creature with power or toughness 1 or less, counter a sorcery spell, or a 1/1 Eldrazi Scion"

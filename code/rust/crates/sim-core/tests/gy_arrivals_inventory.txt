@@ -30,7 +30,10 @@ human/choices.rs | fill | 4 | ticket |
 human/gaps_a.rs | scion_search | 1 | ticket | 
 human/human.rs | cast_counterspell_free | 1 | ticket | 
 human/human.rs | cast_rean | 2 | ticket | 
+human/modes.rs | louisoix | 1 | resolved-spell |
+human/modes.rs | spell | 1 | resolved-spell |
 human/protect.rs | deflecting_swat | 1 | ticket | 
+human/redirect.rs | cast_at | 2 | resolved-spell |
 impls/alela.rs | fatehold_go | 1 | ticket | 
 impls/alela.rs | malice_go | 1 | ticket | 
 impls/alela.rs | ray_go | 1 | ticket | 

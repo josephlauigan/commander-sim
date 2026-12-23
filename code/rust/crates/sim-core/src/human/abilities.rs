@@ -814,6 +814,64 @@ fn splendor(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     Ok(None)
 }
 
+pub const STORMTAMER: &str = "Siren Stormtamer";
+
+/// the spells and abilities on the stack that target p or a creature of theirs (their item ids, newest first)
+pub fn stormtamer_targets(g: &Game, p: PlayerId) -> Vec<u32> {
+    let mine = |m: PermId| g.player(p).perms.contains(&m) && g.is_creature(m);
+    g.stack
+        .iter()
+        .rev()
+        .filter(|it| !it.countered)
+        .filter(|it| {
+            it.ctx.face == Some(p)
+                || it.ctx.faces.contains(&p)
+                || it.ctx.target.is_some_and(mine)
+                || it.ctx.perms.iter().any(|&m| mine(m))
+        })
+        .map(|it| it.id)
+        .collect()
+}
+
+/// Siren Stormtamer ({U}, sacrifice it: counter target spell or ability that targets you or a creature you control)
+fn stormtamer(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+    let ids = stormtamer_targets(g, p);
+    if ids.is_empty() {
+        return Ok(Some("No spell or ability on the stack targets you or a creature you control.".into()));
+    }
+    let mut k = 0;
+    if ids.len() > 1 {
+        let labels: Vec<String> =
+            ids.iter().filter_map(|&id| g.stack.iter().find(|x| x.id == id)).map(|x| x.name.clone()).collect();
+        let prompt = format!("{STORMTAMER}: counter which?");
+        let Some(i) = super::choices::choose(g, p, "target", &prompt, &labels, Some("cancel"), None)? else {
+            return Ok(None);
+        };
+        k = i;
+    }
+    let id = ids[k];
+    let Some(card) = g.perm(m).cd else { return Ok(None) };
+    let imp = g.stack.iter().find(|x| x.id == id).map_or(4.0, |x| x.imp);
+    if let Some(why) = crate::human::mana::pay_from_pool(g, p, 0, "U") {
+        return Ok(Some(why));
+    }
+    crate::engine::zones::die(g, m, "sac")?;
+    crate::engine::stack::ability_run(g, p, None, Some(card), "counter", Some(imp), None, |g| {
+        let Some(it) = g.stack.iter().find(|x| x.id == id && !x.countered) else { return Ok(()) };
+        if it.kind == crate::state::StackKind::Spell && !crate::engine::stack::counterable(g, it) {
+            return Ok(()); // the ability resolves and the spell stays
+        }
+        let what = it.name.clone();
+        if let Some(x) = g.stack.iter_mut().find(|x| x.id == id) {
+            x.countered = true;
+            x.countered_by = Some(card);
+        }
+        crate::glog!(g, "    {what} is countered ({STORMTAMER})");
+        Ok(())
+    })?;
+    Ok(None)
+}
+
 /// Kozilek, the Great Distortion: the person picks the spell and the card to discard
 fn distortion(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     use crate::impls::eldrazi_core::{distort, distortion_fodder, distortion_targets};
@@ -821,7 +879,8 @@ fn distortion(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         .into_iter()
         .filter_map(|id| g.stack.iter().find(|x| x.id == id))
         .map(|it| {
-            let who = if it.controller == p { "your".to_string() } else { format!("{}'s", g.player(it.controller).name) };
+            let who =
+                if it.controller == p { "your".to_string() } else { format!("{}'s", g.player(it.controller).name) };
             let tail = if crate::engine::stack::counterable(g, it) { "" } else { " (can't be countered)" };
             (it.id, format!("{who} {}{tail}", it.name))
         })
@@ -881,6 +940,9 @@ pub fn permanent_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility>
     }
     if &*d.name == crate::impls::eldrazi_core::DISTORTION && !g.perm(m).neutered {
         out.push(ability("Discard a card with mana value X: counter target spell with mana value X", distortion));
+    }
+    if &*d.name == STORMTAMER && !g.perm(m).neutered {
+        out.push(ability("{U}, sacrifice: counter a spell or ability that targets you or your creature", stormtamer));
     }
     out.extend(loop_abilities(g, p, m));
     // Basalt Monolith + Rings of Brighthearth: the infinite-mana shortcut on each piece

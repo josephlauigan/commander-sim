@@ -1122,7 +1122,7 @@ pub fn countered_to_zone(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: 
     } else if lt.is_some_and(|x| x.tag(Tag::Lapse)) && !land {
         // Sudden Setback: its owner chooses the top or the bottom (bulk_blue.rs); Lapse of Certainty: the top
         let choose = lt.is_some_and(|x| &*x.name == "Sudden Setback");
-        crate::impls::bulk_blue::spell_to_library(g, o, c, choose);
+        crate::impls::bulk_blue::spell_to_library(g, o, c, choose)?;
     } else if lt.is_some_and(|x| &*x.name == "Venser, Shaper Savant" || x.tag(Tag::Remand)) {
         g.player_mut(o).hand.push(c); // Fatehold Charm: back to its owner's hand
     } else if g.bounced_spell {
@@ -1154,13 +1154,11 @@ pub fn flashback_grant(g: &mut Game, p: PlayerId) -> Res {
         .copied()
         .filter(|&x| {
             let d = g.db.get(x);
-            (d.instant || d.sorcery)
-                && ![Tag::Ctr, Tag::Fbgrant, Tag::Rem, Tag::Wipe].iter().any(|&k| d.tag(k))
-                && {
-                    // the card's mana cost as the base of the pipeline (601.2f: taxes, Emet-Selch's reduction)
-                    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, x, d.generic, &d.pips);
-                    can_pay_spell(g, p, x, gn, &pips, false)
-                }
+            (d.instant || d.sorcery) && ![Tag::Ctr, Tag::Fbgrant, Tag::Rem, Tag::Wipe].iter().any(|&k| d.tag(k)) && {
+                // the card's mana cost as the base of the pipeline (601.2f: taxes, Emet-Selch's reduction)
+                let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, x, d.generic, &d.pips);
+                can_pay_spell(g, p, x, gn, &pips, false)
+            }
         })
         .collect();
     let Some(x) = max_by(&cs, |c| {

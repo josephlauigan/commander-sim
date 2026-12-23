@@ -418,14 +418,14 @@ fn sudden_setback_tokens_cease_and_a_countered_spell_goes_to_the_library() {
     let setback = card(&g, "Sudden Setback");
     let s = card(&g, "Grave Titan");
     assert!(sim_core::engine::stack::counter_ok(&g, setback, s));
-    sim_core::impls::bulk_blue::spell_to_library(&mut g, P1, s, true);
+    sim_core::impls::bulk_blue::spell_to_library(&mut g, P1, s, true).unwrap();
     assert_eq!(g.player(P1).library.first(), Some(&s), "a card it doesn't value: bottom");
     let mut g = game();
     lands(&mut g, P1, "Swamp", 8, false);
     let w = wanted_permanent(&g);
-    sim_core::impls::bulk_blue::spell_to_library(&mut g, P1, w, true);
+    sim_core::impls::bulk_blue::spell_to_library(&mut g, P1, w, true).unwrap();
     assert_eq!(g.player(P1).library.last(), Some(&w), "with the lands: top");
-    sim_core::impls::bulk_blue::spell_to_library(&mut g, P1, s, false);
+    sim_core::impls::bulk_blue::spell_to_library(&mut g, P1, s, false).unwrap();
     assert_eq!(g.player(P1).library.last(), Some(&s), "Lapse of Certainty: always the top");
 }
 

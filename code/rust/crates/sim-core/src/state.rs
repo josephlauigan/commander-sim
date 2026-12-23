@@ -1571,6 +1571,9 @@ pub struct Game {
     /// practice mode: a person's Mystic Confluence modes, set as it is cast and used as it resolves: (counter modes,
     /// creatures to return, cards to draw) (`human::confluence`)
     pub confluence: Option<(u32, Vec<PermId>, u32)>,
+    /// practice mode: the further modes of the counterspell a person is casting (`mode`, `perms`, `kicks`, `victim`),
+    /// moved onto its `Ctx` as it goes on the stack (`human::modes`)
+    pub person_modes: Option<Box<Ctx>>,
     pub trig_queue: Vec<crate::hooks::Trigger>,
     /// > 0 while a spell or effect is resolving: its triggers wait until it's done
     pub resolving: u32,
@@ -1830,6 +1833,7 @@ impl Game {
             unc_cast: None,
             free_counter: false,
             confluence: None,
+            person_modes: None,
             trig_queue: vec![],
             resolving: 0,
             work: 0,

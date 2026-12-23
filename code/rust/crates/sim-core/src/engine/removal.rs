@@ -40,6 +40,7 @@ pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, sp
                 "ce" => is_c || ty.has(Types::ENCHANTMENT),
                 "cep" => is_c || ty.has(Types::ENCHANTMENT) || ty.has(Types::PLANESWALKER), // --- card-models-3: Get Lost
                 "nl" | "p" | "blue" => true,
+                "c1" => is_c && (crate::engine::values::epow(g, m) <= 1 || etgh(g, m) <= 1), // Warping Wail
                 "a" => ty.has(Types::ARTIFACT),
                 "cna" => is_c && !ty.has(Types::ARTIFACT),
                 "ae" => ty.has(Types::ARTIFACT) || ty.has(Types::ENCHANTMENT),

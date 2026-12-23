@@ -291,6 +291,13 @@ pub fn can_respond(g: &Game, q: PlayerId) -> bool {
     if engine::gycast::gy_counters(g, q).iter().any(|(c, _)| g.db.get(*c).cmc <= have) {
         return true; // --- gycast P2c: a counterspell the graveyard lets you cast (a mark, Vohar, the Strip, Yawgmoth's Will)
     }
+    // a counterspell (or Commandeer, Misdirection) they can cast for its alternative cost (Force of Will with no mana)
+    if g.player(q).hand.iter().any(|&c| {
+        g.db.get(c).instant
+            && g.stack.iter().filter_map(|it| it.card).any(|s| engine::altcost::available(g, q, c, Some(s)))
+    }) {
+        return true;
+    }
     if g.player(q).hand.iter().any(|&c| {
         let d = g.db.get(c);
         (legal::instant_speed(g, q, c)
@@ -313,6 +320,11 @@ pub fn can_respond(g: &Game, q: PlayerId) -> bool {
     }
     if !crate::impls::eldrazi_core::distortion_targets(g, q).is_empty() {
         return true; // Kozilek, the Great Distortion: a card in hand with the mana value of a spell on the stack
+    }
+    if !abilities::stormtamer_targets(g, q).is_empty()
+        && g.player(q).perms.iter().any(|&m| g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == abilities::STORMTAMER))
+    {
+        return true; // Siren Stormtamer: something on the stack targets them or their creature
     }
     g.player(q).perms.iter().any(|&m| g.perm(m).cd.is_some_and(|c| ABILITY_ANSWERS.contains(&&*g.db.get(c).name)))
 }
@@ -389,6 +401,8 @@ fn respond_loop(g: &mut Game, q: PlayerId, prompt: &str, spell: Option<CardId>, 
                 let pr = match card_name(g, c).as_str() {
                     super::protect::NOTW => Some(super::protect::not_of_this_world(g, q, c)?),
                     super::protect::SWAT => Some(super::protect::deflecting_swat(g, q, c)?),
+                    super::redirect::MISDIRECTION => Some(super::redirect::misdirection(g, q, c)?),
+                    super::redirect::COMMANDEER => Some(super::redirect::commandeer(g, q, c)?),
                     _ => None,
                 };
                 if let Some(r) = pr {
@@ -397,6 +411,14 @@ fn respond_loop(g: &mut Game, q: PlayerId, prompt: &str, spell: Option<CardId>, 
                         continue;
                     }
                     return Ok(());
+                }
+                if super::modes::handles(g, c) {
+                    if let Some(why) = super::modes::play(g, q, c)? {
+                        tell_invalid(&h, q, &why);
+                    } else if g.stack_pushes != n {
+                        return Ok(()); // it went on the stack and resolved
+                    }
+                    continue;
                 }
                 if g.db.get(c).tag(Tag::Ctr) {
                     if let Some(why) = cast_counterspell(g, q, c)? {
@@ -447,7 +469,10 @@ pub fn cast_counterspell(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Str
         g.confluence = None; // (resolved, countered, or not cast)
         return r;
     }
-    cast_counterspell_inner(g, q, c)
+    super::modes::ask_gift(g, q, c)?; // Bilbo's Gambit
+    let r = cast_counterspell_inner(g, q, c);
+    g.person_modes = None;
+    r
 }
 
 /// the spell on the stack counterspell c is cast at: the only one it can counter, or the one the person picks. Err: why
@@ -468,7 +493,7 @@ pub fn counter_cands(g: &Game, q: PlayerId, c: CardId) -> Vec<&StackItem> {
             let ok = !trap || exile;
             // (a counterspell targets a spell: --- gycast P2c: not an ability or a trigger, which has a source card)
             ok && it.kind == StackKind::Spell
-                && stack::counter_ok_item(g, q, c, it)
+                && (stack::counter_ok_item(g, q, c, it) || card_name(g, c) == "Pyroblast")
                 && (stack::counterable(g, it) || exile || stack::moves_spell(g, c))
         })
         .collect()
@@ -623,7 +648,7 @@ fn cast_counterspell_inner(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<S
 
 /// pay the alternative cost `legal::spell_alt_label` offered for spell c (from p's hand). The pitched card is the
 /// person's choice; the other slots pay as the AI's do (Baleful Mastery's {1}{B} from the pool). False if not paid
-fn pay_spell_alt(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
+pub(super) fn pay_spell_alt(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     if g.db.get(c).tag(Tag::Freecmd) && engine::values::commander_out(g, p) {
         return engine::altcost::pay_tax(g, p, c);
     }
@@ -639,18 +664,22 @@ fn pay_spell_alt(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
         return Ok(true);
     }
     let name = card_name(g, c);
-    if matches!(name.as_str(), "Snapback" | "Misdirection") {
-        let blues: Vec<CardId> =
+    if matches!(name.as_str(), "Snapback" | "Misdirection" | "Commandeer") {
+        let n = if name == "Commandeer" { 2 } else { 1 };
+        let mut blues: Vec<CardId> =
             g.player(p).hand.iter().copied().filter(|&x| x != c && stack::blue_card(g, x)).collect();
-        if blues.is_empty() || !engine::altcost::pay_tax(g, p, c)? {
+        if blues.len() < n || !engine::altcost::pay_tax(g, p, c)? {
             return Ok(false);
         }
-        let x = cards::pick_blue(g, p, &blues, &name)?;
-        let pl = g.player_mut(p);
-        if let Some(i) = pl.hand.iter().position(|&y| y == x) {
-            pl.hand.remove(i);
+        for _ in 0..n {
+            let x = cards::pick_blue(g, p, &blues, &name)?;
+            blues.retain(|&y| y != x);
+            let pl = g.player_mut(p);
+            if let Some(i) = pl.hand.iter().position(|&y| y == x) {
+                pl.hand.remove(i);
+            }
+            pl.exile.push(x);
         }
-        pl.exile.push(x);
         return Ok(true);
     }
     engine::altcost::pay_alt(g, p, c, None)
@@ -822,6 +851,9 @@ pub fn apply(g: &mut Game, p: PlayerId, act: &Value) -> Res<Option<String>> {
         if zone == "hand" && card_name(g, c) == super::confluence::NAME {
             // Mystic Confluence with nothing to counter: its other modes (an instant: any time you have priority)
             return super::confluence::cast_plain(g, p, c);
+        }
+        if zone == "hand" && super::modes::handles(g, c) {
+            return super::modes::play(g, p, c);
         }
         if zone == "hand" && cards::hand_override(g, c) {
             return cards::cast_from_hand(g, p, c);
@@ -1102,7 +1134,15 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
                 }
                 let k = if ws.len() > 1 {
                     let labels: Vec<String> = ws.iter().map(|w| engine::gycast::label(g, w)).collect();
-                    pick!(choices::choose(g, p, "choose", &format!("Cast {cname} from your graveyard how?"), &labels, Some("cancel"), None)?)
+                    pick!(choices::choose(
+                        g,
+                        p,
+                        "choose",
+                        &format!("Cast {cname} from your graveyard how?"),
+                        &labels,
+                        Some("cancel"),
+                        None
+                    )?)
                 } else {
                     0
                 };

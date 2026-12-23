@@ -126,11 +126,25 @@ pub fn pay_alt_cost(g: &mut Game, p: PlayerId, card: CardId, spell: Option<CardI
         "Daze" => {
             // return an Island you control to its owner's hand: an untapped one is kept for mana if there is a choice
             let is = islands(g, p);
-            let l = min_by(&is, |l| if g.perm(l).tapped { 0.0 } else { 1.0 }).unwrap();
+            let mut l = min_by(&is, |l| if g.perm(l).tapped { 0.0 } else { 1.0 }).unwrap();
+            if crate::human::is_human(g, p) && is.len() > 1 {
+                let labels: Vec<String> = is
+                    .iter()
+                    .map(|&l| format!("{}{}", g.perm(l).name, if g.perm(l).tapped { " (tapped)" } else { "" }))
+                    .collect();
+                let prompt = "Daze: return which Island to your hand?";
+                l = is[crate::human::choices::choose_one(g, p, "target", prompt, &labels)?];
+            }
             crate::engine::turn::remove_land(g, p, l, Some(crate::engine::zones::Zone::Hand));
         }
         "Flare of Denial" => {
-            let m = min_by(&flare_fodder(g, p), |m| sac_worth(g, m)).unwrap();
+            let fodder = flare_fodder(g, p);
+            let mut m = min_by(&fodder, |m| sac_worth(g, m)).unwrap();
+            if crate::human::is_human(g, p) && fodder.len() > 1 {
+                let labels: Vec<String> = fodder.iter().map(|&m| g.perm(m).name.to_string()).collect();
+                let prompt = "Flare of Denial: sacrifice which creature?";
+                m = fodder[crate::human::choices::choose_one(g, p, "target", prompt, &labels)?];
+            }
             crate::glog!(g, "    {} sacrifices {}", pname(g, p), g.perm(m).name);
             die(g, m, "sac")?;
         }
@@ -149,7 +163,11 @@ pub fn pay_alt_cost(g: &mut Game, p: PlayerId, card: CardId, spell: Option<CardI
         }
         "Disrupting Shoal" => {
             let x = stack_mv(g, spell.unwrap());
-            let c = shoal_pitch(g, p, card, x).unwrap();
+            let mut c = shoal_pitch(g, p, card, x).unwrap();
+            if crate::human::is_human(g, p) {
+                let cs: Vec<CardId> = blue_pitch(g, p, card).into_iter().filter(|&y| g.db.get(y).cmc == x).collect();
+                c = crate::human::cards::pick_blue(g, p, &cs, "Disrupting Shoal")?;
+            }
             exile_from_hand(g, p, c);
         }
         _ => {} // Mindbreak Trap: {0}
@@ -193,7 +211,7 @@ pub fn misdirect(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
             return Ok(false); // not aimed at us: leave it
         }
         let d = g.db.get(c);
-        let creature_only = d.tags.str(crate::tag::Tag::Tgt) == Some("c")
+        let creature_only = matches!(d.tags.str(crate::tag::Tag::Tgt), Some("c" | "c1"))
             || d.tags.str(crate::tag::Tag::Rem).is_some_and(|r| r.starts_with("dmg"));
         let alt: Vec<PermId> = g
             .player(caster)
@@ -213,6 +231,54 @@ pub fn misdirect(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
     }
     crate::glog!(g, "    {} redirects {} to {}", pname(g, q), cname(g, c), pname(g, caster));
     g.stack[i].ctx.face = Some(caster);
+    Ok(true)
+}
+
+/// The AI q with Misdirection answers a counterspell (stack item `id`) aimed at q's important spell: it changes the
+/// counterspell's target to another opponent's spell it can counter (the most valuable), or to Misdirection itself,
+/// which has left the stack by then, so the counterspell does nothing. True if Misdirection was cast.
+pub fn misdirect_counter(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
+    let Some(mis) = g.player(q).hand.iter().copied().find(|&c| cname(g, c) == "Misdirection") else {
+        return Ok(false);
+    };
+    if g.humans.get(q).is_some() || crate::engine::values::silenced(g, q) {
+        return Ok(false);
+    }
+    let Some(it) = g.stack.iter().find(|x| x.id == id).cloned() else { return Ok(false) };
+    let (Some(ctr), Some(aim)) = (it.card, it.ctx.counter) else { return Ok(false) };
+    if it.kind != StackKind::Spell || it.controller == q || it.countered {
+        return Ok(false);
+    }
+    let Some(mine) = g.stack.iter().find(|x| x.id == aim) else { return Ok(false) };
+    if mine.controller != q || mine.imp < 6.0 || mine.countered {
+        return Ok(false);
+    }
+    let other = g
+        .stack
+        .iter()
+        .filter(|x| {
+            x.id != id
+                && x.id != aim
+                && x.kind == StackKind::Spell
+                && x.controller != q
+                && !x.countered
+                && crate::engine::stack::counter_ok_item(g, it.controller, ctr, x)
+                && crate::engine::stack::counterable(g, x)
+        })
+        .max_by(|a, b| a.imp.total_cmp(&b.imp))
+        .map(|x| x.id);
+    // (no other spell: the counterspell must be able to target Misdirection itself)
+    if other.is_none() && !crate::engine::stack::counter_ok_by(g, it.controller, ctr, mis) {
+        return Ok(false);
+    }
+    if !pay_response(g, q, mis, ctr, true)? {
+        return Ok(false);
+    }
+    let to = other.and_then(|n| g.stack.iter().find(|x| x.id == n)).map_or("Misdirection".into(), |x| x.name.clone());
+    crate::glog!(g, "    Misdirection: {} now targets {to}", cname(g, ctr));
+    if let Some(x) = g.stack.iter_mut().find(|x| x.id == id) {
+        x.ctx.counter = Some(other.unwrap_or(0));
+    }
     Ok(true)
 }
 
@@ -356,11 +422,20 @@ pub fn tibalt_after(g: &mut Game, q: PlayerId, p: PlayerId, spell: CardId) -> Re
     }
     let mut cast = None;
     if let Some(h) = hit {
-        let want = !g.db.get(h).tag(crate::tag::Tag::Ctr);
-        if want && castable(g, p, h, "lib") {
+        let can = castable(g, p, h, "lib") && !g.db.get(h).tag(crate::tag::Tag::Ctr);
+        let want = can
+            && (!crate::human::is_human(g, p) || {
+                let prompt = format!("Tibalt's Trickery: cast {} without paying its mana cost?", cname(g, h));
+                crate::human::choices::yes_no(g, p, &prompt)?
+            });
+        if want {
             crate::glog!(g, "    Tibalt's Trickery ({}): {} casts {} free", pname(g, q), pname(g, p), cname(g, h));
             g.last_x = 0;
-            let ctx = spell_targets(g, p, h, None);
+            let ctx = if crate::human::is_human(g, p) {
+                crate::human::choices::copy_targets(g, p, h, &spell_targets(g, p, h, None))?
+            } else {
+                spell_targets(g, p, h, None)
+            };
             cast_card(g, p, h, "lib", ctx)?;
             cast = Some(h);
         } else {
@@ -611,7 +686,7 @@ pub(crate) fn would_redirect(g: &Game, q: PlayerId, id: u32) -> bool {
     let it = &g.stack[i];
     let (Some(c), Some(t)) = (it.card, it.ctx.target) else { return false };
     let d = g.db.get(c);
-    let creature_only = d.tags.str(crate::tag::Tag::Tgt) == Some("c")
+    let creature_only = matches!(d.tags.str(crate::tag::Tag::Tgt), Some("c" | "c1"))
         || d.tags.str(crate::tag::Tag::Rem).is_some_and(|r| r.starts_with("dmg"));
     g.perm(t).owner == q
         && g.player(it.controller)

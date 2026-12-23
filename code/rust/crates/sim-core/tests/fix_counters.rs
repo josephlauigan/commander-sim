@@ -4,9 +4,11 @@
 mod play_common;
 use play_common::*;
 use sim_core::engine::stack;
+use sim_core::hooks::Action;
 use sim_core::human::human::counter_cands;
 use sim_core::ids::CardId;
 use sim_core::state::{Ctx, StackItem, StackKind};
+use std::sync::Arc;
 
 /// p's spell `name` (out of the hand or deck) as a stack item with this context
 fn item_of(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> StackItem {
@@ -184,7 +186,8 @@ fn perplex_never_counters_an_ai_with_no_hand_and_counters_a_full_one() {
 
 #[test]
 fn a_card_that_moves_a_spell_may_target_one_that_cant_be_countered() {
-    for (ctr, may) in [("Fatehold Charm", true), ("Bilbo's Gambit", true), ("Sudden Setback", true), ("Cancel", false)] {
+    for (ctr, may) in [("Fatehold Charm", true), ("Bilbo's Gambit", true), ("Sudden Setback", true), ("Cancel", false)]
+    {
         let mut g = table(&["tymna_esior", "seph"]);
         g.active = Some(P1);
         let c = hand(&mut g, P0, &[ctr])[0];
@@ -298,4 +301,414 @@ fn kozilek_is_a_creature_that_draws_up_to_seven_as_it_is_cast() {
         assert!(sim_core::engine::combat::kw(&g, m[0], "menace"));
         assert_eq!(g.player(P0).hand.len(), others.len() + drawn);
     }
+}
+
+// ======================================================== item 5: Commandeer and Misdirection
+
+/// P1 casts `it`; the item as it leaves the stack
+fn cast_by_p1(g: &mut Game, it: StackItem) -> StackItem {
+    stack::stack_window_item(g, P1, it).unwrap()
+}
+
+/// cast card 0 in response, then `rest`, then pass
+fn respond_with(mut rest: Vec<F>) -> Vec<F> {
+    let mut v = vec![act(json!({"do": "cast", "card": 0}))];
+    v.append(&mut rest);
+    v.push(pass());
+    v
+}
+
+#[test]
+fn a_person_misdirects_removal_by_exiling_a_blue_card() {
+    let mut g = table(&["tymna_esior", "seph"]);
+    g.active = Some(P1);
+    let mine = perm(&mut g, P0, "Grave Titan");
+    let theirs = perm(&mut g, P1, "Sun Titan");
+    hand(&mut g, P0, &["Misdirection", "Brainstorm"]);
+    seat(&mut g, P0, respond_with(vec![by_text("Sun Titan")]));
+    let it = item_of(&mut g, P1, "Swords to Plowshares", Ctx { target: Some(mine), ..Ctx::default() });
+    let done = cast_by_p1(&mut g, it);
+    assert_eq!(done.ctx.target, Some(theirs));
+    assert!(g.player(P0).hand.is_empty(), "Misdirection cast, Brainstorm exiled");
+    assert_eq!(g.player(P0).exile.len(), 1);
+}
+
+#[test]
+fn a_person_misdirects_a_counterspell_to_misdirection_itself() {
+    let mut g = table(&["tymna_esior", "seph"]);
+    g.active = Some(P0);
+    hand(&mut g, P0, &["Misdirection", "Brainstorm"]);
+    let (mine, _) = on_stack(&mut g, P0, "Demonic Tutor", Ctx::default());
+    seat(&mut g, P0, respond_with(vec![by_text("Misdirection itself")]));
+    let it = item_of(&mut g, P1, "Counterspell", Ctx { counter: Some(mine), ..Ctx::default() });
+    let done = cast_by_p1(&mut g, it);
+    assert_eq!(done.ctx.counter, Some(0), "aimed at a spell that is gone");
+}
+
+#[test]
+fn the_ai_misdirects_a_counterspell_aimed_at_its_spell() {
+    let mut g = table(&["tymna_esior", "seph"]);
+    g.active = Some(P0);
+    hand(&mut g, P0, &["Misdirection", "Brainstorm"]);
+    let (mine, _) = on_stack(&mut g, P0, "Demonic Tutor", Ctx::default());
+    let it = item_of(&mut g, P1, "Counterspell", Ctx { counter: Some(mine), ..Ctx::default() });
+    let done = cast_by_p1(&mut g, it);
+    assert_eq!(done.ctx.counter, Some(0));
+    assert!(g.player(P0).hand.is_empty());
+}
+
+#[test]
+fn a_person_commandeers_a_spell() {
+    for paid_with_mana in [false, true] {
+        let mut g = table(&["tymna_esior", "seph"]);
+        g.active = Some(P1);
+        hand(&mut g, P0, &["Commandeer", "Brainstorm", "Ponder"]);
+        let answers = if paid_with_mana {
+            pool(&mut g, P0, &[('U', 7)]);
+            vec![by_text("pay")]
+        } else {
+            vec![by_text("Ponder")] // the first blue card to exile; the second is the only one left
+        };
+        seat(&mut g, P0, respond_with(answers));
+        let it = item_of(&mut g, P1, "Demonic Tutor", Ctx::default());
+        let done = cast_by_p1(&mut g, it);
+        assert_eq!((done.controller, done.ctx.owner), (P0, Some(P1)), "mana: {paid_with_mana}");
+        assert_eq!(g.player(P0).hand.len(), if paid_with_mana { 2 } else { 0 });
+    }
+}
+
+#[test]
+fn a_person_commandeers_a_counterspell_and_turns_it_on_another_spell() {
+    let mut g = table(&["tymna_esior", "seph"]);
+    g.active = Some(P0);
+    hand(&mut g, P0, &["Commandeer"]);
+    pool(&mut g, P0, &[('U', 7)]);
+    let (theirs, _) = on_stack(&mut g, P1, "Brainstorm", Ctx::default());
+    let (mine, _) = on_stack(&mut g, P0, "Demonic Tutor", Ctx::default());
+    seat(&mut g, P0, respond_with(vec![by_text("Counterspell"), by_text("Brainstorm")]));
+    let ctr = hand(&mut g, P1, &["Counterspell"])[0];
+    for land in ["Island", "Island"] {
+        lands(&mut g, P1, land, 1, false);
+    }
+    assert!(stack::cast_counter_spell(&mut g, P1, ctr, mine).unwrap());
+    let countered = |id| g.stack.iter().find(|x| x.id == id).unwrap().countered;
+    assert!(countered(theirs), "Brainstorm is countered instead");
+    assert!(!countered(mine));
+    assert!(g.player(P1).gy.contains(&ctr), "the card stays its owner's");
+}
+
+#[test]
+fn commandeer_and_misdirection_are_refused_with_nothing_to_act_on() {
+    for card in ["Commandeer", "Misdirection"] {
+        let mut g = table(&["tymna_esior", "seph"]);
+        hand(&mut g, P0, &[card, "Brainstorm", "Ponder"]);
+        let h = main(&mut g, P0, vec![act(json!({"do": "cast", "card": 0}))]);
+        assert!(told_last(&h).contains("in response"), "{card}: {:?}", h.told());
+        assert_eq!(g.player(P0).hand.len(), 3);
+    }
+}
+
+// ======================================================== item 3: every other mode and use
+
+/// P0's main phase: cast card 0 of the hand with the mana `mana`, answering `answers`
+fn cast_in_main(cards: &[&str], mana: &[(char, u32)], theirs: &[&str], answers: Vec<F>) -> (Game, Arc<ScriptHuman>) {
+    let mut g = table(&["tymna_esior", "seph"]);
+    for c in theirs {
+        perm(&mut g, P1, c);
+    }
+    hand(&mut g, P0, cards);
+    pool(&mut g, P0, mana);
+    let mut v = vec![act(json!({"do": "cast", "card": 0}))];
+    v.extend(answers);
+    let h = main(&mut g, P0, v);
+    (g, h)
+}
+
+#[test]
+fn a_person_destroys_a_blue_permanent_with_a_blast() {
+    for blast in ["Pyroblast", "Red Elemental Blast"] {
+        let (g, h) = cast_in_main(&[blast], &[('R', 1)], &["Snapcaster Mage"], vec![by_text("Snapcaster")]);
+        assert!(!has_perm(&g, P1, "Snapcaster Mage"), "{blast}: {:?}", h.told());
+        assert!(g.player(P0).hand.is_empty());
+        assert_eq!(g.player(P0).gy.len(), 1);
+    }
+}
+
+#[test]
+fn pyroblast_may_be_aimed_at_what_is_not_blue_and_does_nothing() {
+    let (g, _) = cast_in_main(&["Pyroblast"], &[('R', 1)], &["Grave Titan"], vec![by_text("Grave Titan")]);
+    assert!(has_perm(&g, P1, "Grave Titan"));
+    assert_eq!(g.player(P0).gy.len(), 1);
+    // Red Elemental Blast needs a blue permanent
+    let (g, h) = cast_in_main(&["Red Elemental Blast"], &[('R', 1)], &["Grave Titan"], vec![]);
+    assert_eq!(g.player(P0).hand.len(), 1, "{:?}", h.told());
+    // and at a spell that isn't blue
+    let mut g = table(&["tymna_esior", "seph"]);
+    assert!(!resolves_at(&mut g, "Pyroblast", "Demonic Tutor"));
+    assert!(resolves_at(&mut table(&["tymna_esior", "seph"]), "Pyroblast", "Brainstorm"));
+}
+
+#[test]
+fn the_ai_destroys_a_blue_permanent_with_a_blast() {
+    for blast in ["Pyroblast", "Red Elemental Blast"] {
+        let mut g = table(&["tymna_esior", "seph"]);
+        g.active = Some(P0);
+        perm(&mut g, P1, "Consecrated Sphinx");
+        let c = hand(&mut g, P0, &[blast])[0];
+        lands(&mut g, P0, "Mountain", 1, false);
+        let s = sim_core::ai::brain::Situation::new(&g, P0);
+        let opts = sim_core::ai::brain::removal_options(&g, P0, &s);
+        assert!(opts.iter().any(|o| matches!(o.act, Some(Action::Removal { card, .. }) if card == c)), "{blast}");
+    }
+}
+
+#[test]
+fn a_person_casts_ertai_as_a_creature_and_destroys() {
+    let (g, h) = cast_in_main(
+        &["Ertai Resurrected"],
+        &[('U', 2), ('B', 2)],
+        &["Grave Titan"],
+        vec![by_text("destroy Grave Titan")],
+    );
+    assert!(has_perm(&g, P0, "Ertai Resurrected"), "{:?}", h.told());
+    assert!(!has_perm(&g, P1, "Grave Titan"));
+    assert_eq!(g.player(P1).hand.len(), 1, "its controller draws a card");
+}
+
+#[test]
+fn a_persons_ertai_counters_a_spell_as_it_enters() {
+    let mut g = table(&["tymna_esior", "seph"]);
+    g.active = Some(P1);
+    hand(&mut g, P0, &["Ertai Resurrected"]);
+    pool(&mut g, P0, &[('U', 2), ('B', 2)]);
+    seat(&mut g, P0, respond_with(vec![by_text("Demonic Tutor")]));
+    let it = item_of(&mut g, P1, "Demonic Tutor", Ctx::default());
+    assert!(cast_by_p1(&mut g, it).countered);
+    assert!(has_perm(&g, P0, "Ertai Resurrected"));
+    assert_eq!(g.player(P1).hand.len(), 1);
+}
+
+#[test]
+fn the_ai_casts_ertai_to_destroy_a_threat() {
+    let mut g = table(&["tymna_esior", "seph"]);
+    g.active = Some(P0);
+    perm(&mut g, P1, "Consecrated Sphinx");
+    let c = hand(&mut g, P0, &["Ertai Resurrected"])[0];
+    lands(&mut g, P0, "Watery Grave", 4, false);
+    let f = g.registry.get(c).and_then(|i| i.hand_options).unwrap();
+    let opts = f(&mut g, c, P0, Some(false)).unwrap();
+    let Some(Action::Plan { f, arg }) = opts.first().and_then(|o| o.act.clone()) else { panic!("no destroy option") };
+    assert!(f(&mut g, P0, arg).unwrap());
+    assert!(has_perm(&g, P0, "Ertai Resurrected"));
+    assert!(!has_perm(&g, P1, "Consecrated Sphinx"));
+}
+
+#[test]
+fn creature_counterspells_may_be_cast_with_nothing_to_counter() {
+    for name in ["Mystic Snake", "Hope-Ender Coatl", "Spellstutter Sprite"] {
+        let (g, h) = cast_in_main(&[name], &[('U', 3), ('G', 2)], &[], vec![]);
+        assert!(has_perm(&g, P0, name), "{name}: {:?}", h.told());
+    }
+}
+
+#[test]
+fn a_person_puts_a_permanent_in_the_library_with_sudden_setback() {
+    let (g, h) = cast_in_main(&["Sudden Setback"], &[('U', 4)], &["Grave Titan"], vec![by_text("Grave Titan")]);
+    assert!(!has_perm(&g, P1, "Grave Titan"), "{:?}", h.told());
+    assert!(g.player(P1).library.iter().any(|&c| &*g.db.get(c).name == "Grave Titan"));
+}
+
+#[test]
+fn a_person_chooses_top_or_bottom_for_their_own_setback_spell() {
+    for top in [true, false] {
+        let mut g = table(&["tymna_esior", "seph"]);
+        let spell = take(&mut g, P0, "Demonic Tutor");
+        let by = take(&mut g, P1, "Sudden Setback");
+        seat(&mut g, P0, vec![if top { by_text("yes") } else { by_text("no") }]);
+        sim_core::engine::cast::countered_to_zone(&mut g, P0, spell, "hand", &Ctx::default(), Some(by)).unwrap();
+        let lib = &g.player(P0).library;
+        assert_eq!(if top { lib.last() } else { lib.first() }, Some(&spell), "top: {top}");
+    }
+}
+
+#[test]
+fn a_person_uses_each_mode_of_fatehold_charm() {
+    let mana = [('U', 1), ('W', 1)];
+    let (g, _) = cast_in_main(&["Fatehold Charm"], &mana, &[], vec![by_text("Jace")]);
+    assert_eq!(g.player(P0).hand.len(), 1);
+    assert!(sim_core::impls::alela::jace_token(&g, P0).is_some());
+    let answers = vec![by_text("creature to its owner"), by_text("Grave Titan")];
+    let (g, _) = cast_in_main(&["Fatehold Charm"], &mana, &["Grave Titan"], answers);
+    assert!(!has_perm(&g, P1, "Grave Titan"));
+    assert_eq!(g.player(P1).hand.len(), 1);
+    let mut g = table(&["tymna_esior", "seph"]);
+    let m = perm(&mut g, P0, "Snapcaster Mage");
+    hand(&mut g, P0, &["Fatehold Charm"]);
+    pool(&mut g, P0, &mana);
+    main(&mut g, P0, vec![act(json!({"do": "cast", "card": 0})), by_text("+1/+2")]);
+    assert_eq!(g.perm(m).eot_pt, (1, 2));
+}
+
+#[test]
+fn a_person_chooses_two_with_cryptic_command() {
+    let answers = vec![by_text("return target permanent"), by_text("draw"), by_text("Grave Titan")];
+    let (g, h) = cast_in_main(&["Cryptic Command"], &[('U', 4)], &["Grave Titan"], answers);
+    assert!(!has_perm(&g, P1, "Grave Titan"), "{:?}", h.told());
+    assert_eq!(g.player(P0).hand.len(), 1);
+    // counter and draw, in response
+    let mut g = table(&["tymna_esior", "seph"]);
+    g.active = Some(P1);
+    hand(&mut g, P0, &["Cryptic Command"]);
+    pool(&mut g, P0, &[('U', 4)]);
+    seat(&mut g, P0, respond_with(vec![by_text("counter target"), by_text("draw")]));
+    let it = item_of(&mut g, P1, "Demonic Tutor", Ctx::default());
+    assert!(cast_by_p1(&mut g, it).countered);
+    assert_eq!(g.player(P0).hand.len(), 1);
+}
+
+#[test]
+fn a_person_counters_and_taps_with_amazing_acrobatics() {
+    let mut g = table(&["tymna_esior", "seph"]);
+    g.active = Some(P1);
+    let a = perm(&mut g, P1, "Grave Titan");
+    let b = perm(&mut g, P1, "Sun Titan");
+    hand(&mut g, P0, &["Amazing Acrobatics"]);
+    pool(&mut g, P0, &[('U', 3)]);
+    seat(&mut g, P0, respond_with(vec![by_text("both"), by_text("Grave Titan"), by_text("Sun Titan")]));
+    let it = item_of(&mut g, P1, "Demonic Tutor", Ctx::default());
+    assert!(cast_by_p1(&mut g, it).countered);
+    assert!(g.perm(a).tapped && g.perm(b).tapped);
+}
+
+#[test]
+fn a_person_chooses_phantom_interferences_spree_modes() {
+    // the Spirit alone ({3}{U})
+    let (g, h) = cast_in_main(&["Phantom Interference"], &[('U', 4)], &[], vec![]);
+    assert_eq!(g.player(P0).perms.len(), 1, "{:?}", h.told());
+    // the counter alone leaves the mana and makes no Spirit; both cost {4}{U}
+    for (mode, spirits, left) in [("+{1}", 0, 3), ("both", 1, 0)] {
+        let mut g = table(&["tymna_esior", "seph"]);
+        g.active = Some(P1);
+        hand(&mut g, P0, &["Phantom Interference"]);
+        pool(&mut g, P0, &[('U', 5)]);
+        seat(&mut g, P0, respond_with(vec![by_text(mode)]));
+        let it = item_of(&mut g, P1, "Demonic Tutor", Ctx::default());
+        cast_by_p1(&mut g, it);
+        assert_eq!(g.player(P0).perms.len(), spirits, "{mode}");
+        assert_eq!(pool_total(&g, P0), left, "{mode}");
+    }
+}
+
+#[test]
+fn a_person_shrinks_an_attacker_with_icy_reception() {
+    let (g, h) = cast_in_main(&["Icy Reception"], &[('U', 2)], &["Grave Titan"], vec![by_text("Grave Titan")]);
+    let t = perms_named(&g, P1, "Grave Titan")[0];
+    assert_eq!(g.perm(t).eot_pt, (-5, 0), "{:?}", h.told());
+}
+
+#[test]
+fn a_person_uses_warping_wails_modes_and_neither_side_exiles_a_big_creature() {
+    let theirs = ["Grave Titan", "Birds of Paradise"];
+    let answers = vec![by_text("exile"), by_text("Birds")];
+    let (g, h) = cast_in_main(&["Warping Wail"], &[('C', 2)], &theirs, answers);
+    assert!(!has_perm(&g, P1, "Birds of Paradise"), "{:?}", h.told());
+    let (g, _) = cast_in_main(&["Warping Wail"], &[('C', 2)], &[], vec![]);
+    assert_eq!(g.player(P0).perms.len(), 1, "the Scion");
+    let mut g = table(&["tymna_esior", "seph"]);
+    let big = perm(&mut g, P1, "Grave Titan");
+    let c = hand(&mut g, P0, &["Warping Wail"])[0];
+    let ai = sim_core::engine::removal::legal_targets(&g, P0, "exile", "c1", false, Some(c));
+    assert!(!ai.contains(&big));
+}
+
+#[test]
+fn a_person_casts_malice() {
+    let theirs = ["Grave Titan", "Sun Titan"];
+    let answers = vec![by_text("Sun Titan")];
+    let (g, h) = cast_in_main(&["Spite // Malice"], &[('B', 4)], &theirs, answers);
+    assert!(!has_perm(&g, P1, "Sun Titan"), "{:?}", h.told());
+    assert!(has_perm(&g, P1, "Grave Titan"));
+}
+
+#[test]
+fn a_person_transmutes_muddle_and_perplex() {
+    // Muddle's mana value is 2, Perplex's 3
+    for (name, second, find) in [("Muddle the Mixture", 'U', "Counterspell"), ("Perplex", 'B', "Rhystic Study")] {
+        let mut g = table(&["tymna_esior", "seph"]);
+        let want = take(&mut g, P0, find);
+        g.player_mut(P0).library.push(want);
+        hand(&mut g, P0, &[name]);
+        pool(&mut g, P0, &[('U', 2), (second, 1)]);
+        main(&mut g, P0, vec![act(json!({"do": "cast", "card": 0})), by_text(find)]);
+        assert_eq!(g.player(P0).hand, vec![want], "{name}");
+    }
+}
+
+/// an activated ability of P1's on the stack
+fn ability_of_p1(g: &mut Game) -> u32 {
+    let mut it = item_of(g, P1, "Sun Titan", Ctx::default());
+    it.kind = StackKind::Ability;
+    it.name = "Sun Titan: ability".into();
+    let id = it.id;
+    g.stack.push(it);
+    id
+}
+
+#[test]
+fn a_person_counters_an_ability_with_louisoixs_sacrifice_and_picks_the_cost() {
+    for sacrifice in [true, false] {
+        let mut g = table(&["tymna_esior", "seph"]);
+        g.active = Some(P1);
+        perm(&mut g, P0, "Kinnan, Bonder Prodigy");
+        hand(&mut g, P0, &["Louisoix's Sacrifice"]);
+        pool(&mut g, P0, &[('U', 3)]);
+        let id = ability_of_p1(&mut g);
+        let cost = if sacrifice { by_text("sacrifice Kinnan") } else { by_text("pay") };
+        main(&mut g, P0, vec![act(json!({"do": "cast", "card": 0})), cost]);
+        assert!(g.stack.iter().any(|x| x.id == id && x.countered), "sacrifice: {sacrifice}");
+        assert_eq!(has_perm(&g, P0, "Kinnan, Bonder Prodigy"), !sacrifice);
+        assert_eq!(pool_total(&g, P0), if sacrifice { 2 } else { 0 });
+    }
+}
+
+#[test]
+fn a_person_may_promise_bilbos_gift() {
+    let mut g = table(&["tymna_esior", "seph"]);
+    g.active = Some(P1);
+    hand(&mut g, P0, &["Bilbo's Gambit"]);
+    pool(&mut g, P0, &[('W', 2)]);
+    seat(&mut g, P0, respond_with(vec![by_text("gift Seph")]));
+    let it = item_of(&mut g, P1, "Demonic Tutor", Ctx::default());
+    assert!(cast_by_p1(&mut g, it).countered);
+    assert_eq!(g.player(P1).treasures, 1);
+    let c = take(&mut g, P0, "Brainstorm");
+    assert!(sim_core::engine::cast::spell_locked(&g, P0, c), "nobody can cast spells this turn");
+}
+
+#[test]
+fn a_person_chooses_what_flare_of_denial_sacrifices() {
+    let mut g = table(&["tymna_esior", "seph"]);
+    g.active = Some(P1);
+    perm(&mut g, P0, "Snapcaster Mage");
+    perm(&mut g, P0, "Consecrated Sphinx");
+    hand(&mut g, P0, &["Flare of Denial"]);
+    seat(&mut g, P0, respond_with(vec![by_text("Consecrated Sphinx")]));
+    let it = item_of(&mut g, P1, "Demonic Tutor", Ctx::default());
+    assert!(cast_by_p1(&mut g, it).countered);
+    assert!(has_perm(&g, P0, "Snapcaster Mage"));
+    assert!(!has_perm(&g, P0, "Consecrated Sphinx"));
+}
+
+#[test]
+fn a_person_uses_siren_stormtamers_ability() {
+    let mut g = table(&["tymna_esior", "seph"]);
+    g.active = Some(P1);
+    perm(&mut g, P0, "Siren Stormtamer");
+    let mine = perm(&mut g, P0, "Snapcaster Mage");
+    pool(&mut g, P0, &[('U', 1)]);
+    let answers = vec![act(json!({"do": "use", "perm": 0})), by_text("sacrifice"), pass()];
+    seat(&mut g, P0, answers);
+    let it = item_of(&mut g, P1, "Swords to Plowshares", Ctx { target: Some(mine), ..Ctx::default() });
+    assert!(cast_by_p1(&mut g, it).countered);
+    assert!(!has_perm(&g, P0, "Siren Stormtamer"));
 }

@@ -204,7 +204,10 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
     if d.land {
         return Some(format!("{name} is a land: play it as your land drop instead."));
     }
-    if d.tag(Tag::Ctr) {
+    if matches!(&*d.name, crate::human::redirect::COMMANDEER | crate::human::redirect::MISDIRECTION) {
+        return Some(format!("{} targets a spell: cast it in response to one.", d.name));
+    }
+    if d.tag(Tag::Ctr) && !d.creature {
         return Some(format!("{name} counters a spell: cast it when a spell you can counter is cast."));
     }
     if engine::values::silenced(g, p) {
@@ -306,6 +309,7 @@ fn tgt_ok(g: &Game, kind: &str, m: PermId) -> bool {
         "cna" => cr && !a,
         "ae" => a || e,
         "blue" => colors_of(g, m).has('U'),
+        "c1" => cr && (engine::values::epow(g, m) <= 1 || etgh(g, m) <= 1), // Warping Wail
         "ac" => cr || a,
         _ => cr, // 'c' and anything unknown
     }
@@ -508,7 +512,8 @@ fn check_counter_by(g: &Game, p: PlayerId, ctr: CardId, spell: CardId, tapping: 
     if !g.db.get(ctr).tag(Tag::Ctr) {
         return Some(format!("{} isn't a counterspell.", nm(g, ctr)));
     }
-    if !engine::stack::counter_ok(g, p, ctr, spell) {
+    // (Pyroblast may be aimed at any spell: it does nothing unless it is blue)
+    if nm(g, ctr) != "Pyroblast" && !engine::stack::counter_ok_by(g, p, ctr, spell) {
         return Some(format!("{} can't counter {}.", nm(g, ctr), nm(g, spell)));
     }
     if engine::values::silenced(g, p) {
@@ -524,7 +529,8 @@ fn check_counter_by(g: &Game, p: PlayerId, ctr: CardId, spell: CardId, tapping: 
     }
     let (gn, pips) = engine::stack::counter_cost(g, ctr, Some(spell), Some(p));
     let problem = if tapping {
-        (!mana::can_tap_to_pay(g, p, gn, &pips)).then(|| format!("You can't pay {} by tapping your sources.", mana::cost_text(gn, &pips)))
+        (!mana::can_tap_to_pay(g, p, gn, &pips))
+            .then(|| format!("You can't pay {} by tapping your sources.", mana::cost_text(gn, &pips)))
     } else {
         mana::card_cost_problem(g, p, ctr, gn, &pips)
     };
@@ -710,7 +716,8 @@ fn check_cast_gy_by(g: &Game, p: PlayerId, c: CardId, tapping: bool) -> Option<S
         return Some(format!("{name} has no creature card to return."));
     }
     if tapping {
-        return (!mana::can_tap_to_pay(g, p, gn, &pips)).then(|| format!("Can't cast {name} from your graveyard: your sources can't pay for it."));
+        return (!mana::can_tap_to_pay(g, p, gn, &pips))
+            .then(|| format!("Can't cast {name} from your graveyard: your sources can't pay for it."));
     }
     mana::card_cost_problem(g, p, c, gn, &pips).map(|why| format!("Can't cast {name} from your graveyard. {why}"))
 }

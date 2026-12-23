@@ -9,10 +9,10 @@
 
 use crate::ai;
 use crate::engine::altcost;
-use crate::engine::gycast;
 use crate::engine::cast::discard_worst;
 use crate::engine::cast::{castable, on_cast};
 use crate::engine::choice::{AiPick, Spec, TrigChoice};
+use crate::engine::gycast;
 use crate::engine::hooks::run_hook;
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, pay};
@@ -20,8 +20,8 @@ use crate::engine::values::{colors_of, commander_out, has_type, pval};
 use crate::engine::zones::{Enter, Tokens, add_treasure, draw, enter, make_tokens};
 use crate::flow::{Probe, Res, Stop};
 use crate::hooks::{TrigAct, Trigger};
-use crate::impls::gy_casters;
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::impls::gy_casters;
 use crate::satsum::SatSum;
 use crate::state::{Ctx, DataKey, Game, StackItem, StackKind, Val};
 use crate::sym::Sym;
@@ -2221,16 +2221,21 @@ pub fn ai_respond(g: &mut Game, q: PlayerId) -> Res {
     if top.ctx.counter.is_some() && crate::cardcode::veil_respond(g, q, top_id)? {
         return Ok(());
     }
+    // a counterspell aimed at q's important spell: Misdirection changes its target
+    if top.ctx.counter.is_some() && crate::impls::t6_counters::misdirect_counter(g, q, top_id)? {
+        return Ok(());
+    }
     // --- card-models-2: a counterspell aimed at q's important spell: Redirect Lightning turns it on another spell
     if top.ctx.counter.is_some() && crate::impls::t6_redirects::redirect_counter(g, q, top_id)? {
         return Ok(());
     }
+    // nothing to respond with: no counter on top, none in hand, in the graveyard (gycast) or through a Bösium Strip
     if counter_on_top(g, q).is_none()
         && !hand.iter().any(|&x| g.db.get(x).tag(Tag::Ctr) || &*g.db.get(x).name == "Venser, Shaper Savant")
         && gycast::gy_counters(g, q).is_empty() // --- gycast P2c: a counterspell the graveyard lets q cast
-        && gy_casters::strip_counter(g, q).is_none() // ... or one a Bösium Strip would
+        && gy_casters::strip_counter(g, q).is_none()
     {
-        return Ok(()); // nothing to respond with
+        return Ok(());
     }
     // a spell that can't be countered (Veil of Summer, Cavern of Souls, Shepherd, an uncounterable card): only
     // Mindbreak Trap answers it (it exiles; it does not counter)
@@ -2351,7 +2356,8 @@ fn answer_with_counter(g: &mut Game, q: PlayerId, c: CardId, only: Option<&str>,
     let pays = gycast::with_now(g, q, ctr, None, |g| {
         let (cg, cp) = counter_cost(g, ctr, Some(c), Some(q));
         can_pay(g, q, cg + 3, &cp, false)
-            || (counter_alt_label(g, q, ctr, Some(c)).is_some() && can_pay(g, q, 3 + altcost::tax(g, q, ctr), "", false))
+            || (counter_alt_label(g, q, ctr, Some(c)).is_some()
+                && can_pay(g, q, 3 + altcost::tax(g, q, ctr), "", false))
     });
     if pays && gycast::with_now(g, q, ctr, None, |g| pick_counter_only(g, q, c, Some(&name))) == Some(ctr) {
         // the Strip's {3} must leave the sources the counterspell's own mana needs (the planner pays a generic cost from the most
@@ -2440,13 +2446,19 @@ pub fn stack_mv(g: &Game, c: CardId) -> u32 {
     spell_mv(g, c, spell_of(g, c).map_or(0, |x| x.ctx.x))
 }
 
-/// can q's counterspell ctr counter spell c, by its printed restriction (the `ctr` tag)? The spell is read from the stack
-/// (its topmost item of that card: X, what it targets, who controls it).
-pub fn counter_ok(g: &Game, q: PlayerId, ctr: CardId, c: CardId) -> bool {
+/// can counterspell ctr counter spell c, by its printed restriction (the `ctr` tag)? The spell is read from the stack
+/// (its topmost item of that card: X, what it targets, who controls it). Whose counterspell it is: whoever holds it.
+pub fn counter_ok(g: &Game, ctr: CardId, c: CardId) -> bool {
+    let q = g.players.iter().find(|p| p.hand.contains(&ctr)).map_or(PlayerId(0), |p| p.id);
+    counter_ok_by(g, q, ctr, c)
+}
+
+/// `counter_ok` for q's counterspell
+pub fn counter_ok_by(g: &Game, q: PlayerId, ctr: CardId, c: CardId) -> bool {
     counter_restriction(g, q, ctr, c, spell_of(g, c))
 }
 
-/// `counter_ok` for one spell on the stack
+/// `counter_ok_by` for one spell on the stack
 pub fn counter_ok_item(g: &Game, q: PlayerId, ctr: CardId, it: &StackItem) -> bool {
     it.kind == StackKind::Spell && it.card.is_some_and(|c| counter_restriction(g, q, ctr, c, Some(it)))
 }
@@ -2457,9 +2469,9 @@ fn counter_restriction(g: &Game, q: PlayerId, ctr: CardId, c: CardId, it: Option
     match g.db.get(ctr).tags.str(Tag::Ctr) {
         Some("any") => true,
         Some("nc") => !d.creature,
-        Some("inst") => d.instant,                // Dispel
+        Some("inst") => d.instant,                    // Dispel
         Some("is" | "ise") => d.instant || d.sorcery, // Flusterstorm, Muddle the Mixture
-        Some("sor") => d.sorcery,                 // Warping Wail
+        Some("sor") => d.sorcery,                     // Warping Wail
         // Swan Song: "enchantment, instant, or sorcery" (an enchantment creature is an enchantment)
         Some("eis") => d.instant || d.sorcery || d.types.has(crate::cards::Types::ENCHANTMENT),
         Some("wb") => d.colors.has('W') || d.colors.has('B'), // Precise Redaction
@@ -2516,7 +2528,10 @@ fn counter_cost_base(g: &Game, ctr: CardId, spell: Option<CardId>, q: Option<Pla
         return (d.generic + 2, d.pips.to_string()); // the additional cost: pay {2} (or sacrifice a legendary creature)
     }
     if &*d.name == "Phantom Interference" {
-        return (1, "U".into()); // spree: the counter mode costs {1} more (the Spirit mode: bulk_blue::spree_extra)
+        // spree: the counter mode costs {1} more (the Spirit mode: {3}; the AI's in bulk_blue::spree_extra, a person's
+        // chosen as they cast it, `human::modes`)
+        let spirit = g.person_modes.as_ref().is_some_and(|m| m.mode == Some("spirit"));
+        return (if spirit { 4 } else { 1 }, "U".into());
     }
     if &*d.name == "Wizard's Retort"
         && let Some(q) = q
@@ -2599,7 +2614,7 @@ pub fn pick_counter_only(g: &Game, q: PlayerId, c: CardId, only: Option<&str>) -
             }
             continue;
         }
-        if !t.has(Tag::Ctr) || !counter_ok(g, q, ctr, c) {
+        if !t.has(Tag::Ctr) || !counter_ok_by(g, q, ctr, c) {
             continue;
         }
         if g.cast_checks() && !castable(g, q, ctr, zone) {
@@ -2928,6 +2943,9 @@ fn cast_counter_spell_core(
     if &*g.db.get(ctr).name == "Disrupting Shoal" {
         ctx.x = t.card.map_or(0, |s| spell_mv(g, s, t.ctx.x)) as i32; // its own mana value on the stack is X + 2
     }
+    if let Some(m) = g.person_modes.take() {
+        (ctx.mode, ctx.perms, ctx.kicks, ctx.victim) = (m.mode, m.perms, m.kicks, m.victim);
+    }
     let zone = match &gp {
         None => "hand",
         Some(gp) => {
@@ -2975,7 +2993,12 @@ fn cast_counter_spell_core(
         // a person's Mindbreak Trap exiles the spells they chose; the AI's exiles every other spell that is not its own
         let chosen =
             (crate::human::is_human(g, q) && &*g.db.get(ctr).name == "Mindbreak Trap").then_some(&out.ctx.cards[..]);
-        resolve_counter_x(g, q, ctr, target, chosen)?;
+        // (Commandeer: its new controller's counterspell; the card stays its owner's)
+        let was_legal = g.stack.iter().any(|x| x.id == target && !x.countered);
+        resolve_counter_x(g, out.controller, ctr, target, chosen)?;
+        if out.ctx.mode.is_some() {
+            crate::human::modes::after_counter(g, out.controller, ctr, &out.ctx, was_legal)?;
+        }
         if gp.is_some() {
             g.player_mut(q).exile.push(ctr); // exiled instead of the graveyard (an instant or sorcery, never a creature)
         } else if g.db.get(ctr).creature {
@@ -3042,6 +3065,11 @@ fn resolve_counter_with(
         }
     };
     let (p, c) = (t.controller, t.card.unwrap());
+    // "counter target spell if it's blue": a person may aim Pyroblast at any spell
+    if &*g.db.get(ctr).name == "Pyroblast" && !g.db.get(c).colors.has('U') {
+        crate::glog!(g, "    {} is not blue: Pyroblast does nothing", g.db.get(c).name);
+        return Ok(());
+    }
     if crate::engine::values::veil_shield(g, p) && !moves_spell(g, ctr) {
         // Veil of Summer: the spell can't be countered, so the counterspell does nothing (Mindbreak Trap exiles)
         let (sn, cn) = (g.db.get(c).name.to_string(), g.db.get(ctr).name.to_string());
@@ -3238,7 +3266,7 @@ pub fn counter_side_effects(g: &mut Game, q: PlayerId, p: PlayerId, ctr: CardId)
     if name == "Absorb" {
         gain(g, q, 3)?;
     }
-    if name == "Amazing Acrobatics" {
+    if name == "Amazing Acrobatics" && !crate::human::is_human(g, q) {
         crate::impls::bulk_blue::acrobatics_tap(g, q)?; // its other mode: tap one or two creatures
     }
     if name == "Dismiss" {

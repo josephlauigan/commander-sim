@@ -212,14 +212,24 @@ fn wants_back(g: &Game, owner: PlayerId, c: CardId) -> bool {
     d.cmc <= lands + 2 && card_worth(g, owner, c, false) >= 45.0
 }
 
+/// its owner's choice of the top of their library (true) or the bottom: a person is asked
+fn owner_takes_top(g: &Game, owner: PlayerId, c: CardId) -> Res<bool> {
+    if !crate::human::is_human(g, owner) {
+        return Ok(wants_back(g, owner, c));
+    }
+    let prompt = format!("{}: put it on top of your library (no: on the bottom)?", g.db.get(c).name);
+    crate::human::choices::yes_no(g, owner, &prompt)
+}
+
 /// the card goes into its owner's library: on top, or (choose: its owner decides) on the bottom
-pub fn spell_to_library(g: &mut Game, o: PlayerId, c: CardId, choose: bool) {
-    let top = !choose || wants_back(g, o, c);
+pub fn spell_to_library(g: &mut Game, o: PlayerId, c: CardId, choose: bool) -> Res {
+    let top = !choose || owner_takes_top(g, o, c)?;
     if top {
         g.player_mut(o).library.push(c);
     } else {
         g.player_mut(o).library.insert(0, c);
     }
+    Ok(())
 }
 
 /// "the owner puts it on their choice of the top or bottom of their library" (a permanent): tokens cease to exist and
@@ -231,7 +241,10 @@ pub fn top_or_bottom(g: &mut Game, m: PermId) -> Res {
         return Ok(());
     }
     let owner = g.perm(m).orig;
-    let top = g.perm(m).cd.is_some_and(|c| !g.perm(m).token && wants_back(g, owner, c));
+    let top = match g.perm(m).cd.filter(|_| !g.perm(m).token) {
+        Some(c) => owner_takes_top(g, owner, c)?,
+        None => false,
+    };
     leave(g, m)?;
     let before = g.player(owner).library.len();
     to_zone_card(g, m, Zone::Top);
@@ -259,7 +272,11 @@ pub fn spirit_token(g: &mut Game, p: PlayerId) -> Res {
 /// Phantom Interference cast as a counterspell ({1}{U}) with {3} to spare: the Spirit mode too (spree). Pays the
 /// extra cost; true if it did.
 pub fn spree_extra(g: &mut Game, q: PlayerId, ctr: CardId) -> Res<bool> {
-    if &*g.db.get(ctr).name != "Phantom Interference" || !can_pay_spell(g, q, ctr, 3, "", false) {
+    // (a person chooses the Spirit mode themselves, `human::modes`)
+    if &*g.db.get(ctr).name != "Phantom Interference"
+        || crate::human::is_human(g, q)
+        || !can_pay_spell(g, q, ctr, 3, "", false)
+    {
         return Ok(false);
     }
     pay_spell(g, q, ctr, 3, "", false)?;
