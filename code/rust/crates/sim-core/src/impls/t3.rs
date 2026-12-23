@@ -19,7 +19,9 @@ use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, ability_window_card, counter_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
-use crate::engine::values::{epow, etgh, has_type, once_per_step, once_per_turn, pval, threat, unfired_this_step, untargetable};
+use crate::engine::values::{
+    epow, etgh, has_type, once_per_step, once_per_turn, pval, threat, unfired_this_step, untargetable,
+};
 use crate::engine::zones::{
     Enter, Tokens, die, discard_cards, draw, edict, enter, enter_token_copy_with, exile_perm, make_artifact_tokens,
     make_tokens, max_by, min_by, searchable,

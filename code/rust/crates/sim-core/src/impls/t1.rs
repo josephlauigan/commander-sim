@@ -736,7 +736,8 @@ fn leafcrowned(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     };
     if ok(g) && trigger_window(g, caster, Some(src), "pay {G}: draw a card", None)? && ok(g) {
         if person {
-            if !crate::human::defense::may_pay(g, caster, 0, "G", "a card", "Leaf-Crowned Visionary: pay {G} to draw?")? {
+            if !crate::human::defense::may_pay(g, caster, 0, "G", "a card", "Leaf-Crowned Visionary: pay {G} to draw?")?
+            {
                 return Ok(());
             }
         } else {

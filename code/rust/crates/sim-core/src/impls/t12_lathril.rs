@@ -591,10 +591,8 @@ fn tide(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 fn rhys_regen(g: &mut Game, m: PermId) -> Res<bool> {
     let p = owner(g, m);
     let person = crate::human::is_human(g, p);
-    let fod: Vec<PermId> = elves_of(g, p)
-        .into_iter()
-        .filter(|&x| x != m && !no_sac(g, x) && (person || !g.perm(x).is_cmd))
-        .collect();
+    let fod: Vec<PermId> =
+        elves_of(g, p).into_iter().filter(|&x| x != m && !no_sac(g, x) && (person || !g.perm(x).is_cmd)).collect();
     let f = if person {
         if fod.is_empty() || !crate::human::defense::can_pay(g, p, 0, "B") {
             return Ok(false);

@@ -4,9 +4,9 @@
 
 use sim_core::control::Answer;
 use sim_core::engine::{cast, combat, life, stack, zones};
-use sim_core::impls::{combos, urza_loop};
 use sim_core::human::script::ScriptHuman;
 use sim_core::ids::{CardId, PermId, PlayerId};
+use sim_core::impls::{combos, urza_loop};
 use sim_core::settings::Profile;
 use sim_core::state::{Ctx, Game, Step};
 use sim_core::testkit::*;
@@ -493,13 +493,8 @@ fn can_attack(g: &Game) -> Vec<PermId> {
 
 /// q dies to these attackers whatever it blocks with, each block assignment played by the engine's combat
 fn dies(g: &Game, q: PlayerId, atk: &[PermId]) -> bool {
-    let blockers: Vec<PermId> = g
-        .player(q)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&m| g.is_creature(m) && !g.perm(m).tapped)
-        .collect();
+    let blockers: Vec<PermId> =
+        g.player(q).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).tapped).collect();
     let choices = atk.len() + 1;
     (0..choices.pow(blockers.len() as u32)).all(|code| {
         let mut left = code;
@@ -661,7 +656,8 @@ fn a_draw_finishs_takes_hold_up_in_play() {
         if seed % 5 == 0 {
             perm(&mut g, Q, "Authority of the Consuls"); // what the loop puts in can't attack
         }
-        let claim = if combos::ready_to_go(&g, P, line) { combos::all()[line].takes.unwrap()(&g, P).who } else { vec![] };
+        let claim =
+            if combos::ready_to_go(&g, P, line) { combos::all()[line].takes.unwrap()(&g, P).who } else { vec![] };
         let h = play_finish(&g, finisher);
         let (claimed, most) = best_attack(&h, &claim);
         boards += 1;
@@ -673,7 +669,11 @@ fn a_draw_finishs_takes_hold_up_in_play() {
             wrong_no.push((seed, finisher, claim.len(), most));
         }
     }
-    eprintln!("draw finish: {boards} boards, {claims} claims, wrong yes {}, wrong no {}", wrong_yes.len(), wrong_no.len());
+    eprintln!(
+        "draw finish: {boards} boards, {claims} claims, wrong yes {}, wrong no {}",
+        wrong_yes.len(),
+        wrong_no.len()
+    );
     eprintln!("wrong yes: {:?}", &wrong_yes[..wrong_yes.len().min(12)]);
     eprintln!("wrong no: {:?}", &wrong_no[..wrong_no.len().min(12)]);
     assert!(wrong_yes.is_empty(), "{wrong_yes:?}");
@@ -682,10 +682,28 @@ fn a_draw_finishs_takes_hold_up_in_play() {
 /// an Urza board with no Ballista and no Oracle: what is left is an Aetherflux Reservoir among a random library
 fn reservoir_board(seed: u64) -> Game {
     const POOL: [&str; 22] = [
-        "Sol Ring", "Mind Stone", "Everflowing Chalice", "Counterspell", "Swan Song", "Force of Will",
-        "Pact of Negation", "Thoughtcast", "Brainstorm", "Ponder", "Thought Monitor", "Howling Mine", "Chrome Mox",
-        "Mox Opal", "Snap", "Cyclonic Rift", "Mystical Tutor", "Sapphire Medallion", "Grim Monolith",
-        "Isochron Scepter", "Island", "Island",
+        "Sol Ring",
+        "Mind Stone",
+        "Everflowing Chalice",
+        "Counterspell",
+        "Swan Song",
+        "Force of Will",
+        "Pact of Negation",
+        "Thoughtcast",
+        "Brainstorm",
+        "Ponder",
+        "Thought Monitor",
+        "Howling Mine",
+        "Chrome Mox",
+        "Mox Opal",
+        "Snap",
+        "Cyclonic Rift",
+        "Mystical Tutor",
+        "Sapphire Medallion",
+        "Grim Monolith",
+        "Isochron Scepter",
+        "Island",
+        "Island",
     ];
     let mut d = Dice(seed.wrapping_mul(0x9E37_79B9) | 1);
     let mut g = urza_board("jin_gitaxias", seed, Some(&[]));
@@ -771,7 +789,11 @@ fn urzas_reservoir_finish_holds_up_in_play() {
             wrong_no.push(seed);
         }
     }
-    eprintln!("reservoir: 400 boards, {claims} claims, {wins} play-outs win, wrong yes {}, wrong no {}", wrong_yes.len(), wrong_no.len());
+    eprintln!(
+        "reservoir: 400 boards, {claims} claims, {wins} play-outs win, wrong yes {}, wrong no {}",
+        wrong_yes.len(),
+        wrong_no.len()
+    );
     eprintln!("wrong yes: {:?}", &wrong_yes[..wrong_yes.len().min(12)]);
     eprintln!("wrong no: {:?}", &wrong_no[..wrong_no.len().min(12)]);
     assert!(wrong_yes.is_empty(), "{wrong_yes:?}");
@@ -1049,7 +1071,12 @@ fn one_or_more_triggers_fire_once_for_each_damage_step() {
                 give(&mut g, atk[0], "first strike");
             }
             fight(&mut g, &atk, &[]);
-            assert_eq!(got(&g, name), one * (1 + first_strikers), "{name}, {first_strikers} first strikers: {:?}", g.log);
+            assert_eq!(
+                got(&g, name),
+                one * (1 + first_strikers),
+                "{name}, {first_strikers} first strikers: {:?}",
+                g.log
+            );
             // and a second combat triggers it again
             for &a in &atk {
                 g.perm_mut(a).tapped = false;
@@ -1311,7 +1338,13 @@ fn random_combats_with_three_defenders_follow_the_rules() {
                             if x.link { " ll" } else { "" }
                         )
                     };
-                    format!("{} -> {}{} blocked {:?}", f(&l.a), l.d, if l.walker { "w" } else { "" }, l.b.as_ref().map(f))
+                    format!(
+                        "{} -> {}{} blocked {:?}",
+                        f(&l.a),
+                        l.d,
+                        if l.walker { "w" } else { "" },
+                        l.b.as_ref().map(f)
+                    )
                 })
                 .collect();
             bad.push(format!("seed {seed}: {wrong:?} {shape:?}"));

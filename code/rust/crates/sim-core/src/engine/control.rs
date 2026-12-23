@@ -178,13 +178,8 @@ pub fn leave_game(g: &mut Game, p: PlayerId) {
         }
     }
     // what p controls: another player's objects go back or are exiled, p's own leave
-    let others: Vec<PermId> = g
-        .player(p)
-        .lands
-        .iter()
-        .copied()
-        .filter(|&l| g.perm(l).orig != p && !g.player(p).perms.contains(&l))
-        .collect();
+    let others: Vec<PermId> =
+        g.player(p).lands.iter().copied().filter(|&l| g.perm(l).orig != p && !g.player(p).perms.contains(&l)).collect();
     g.player_mut(p).lands.retain(|l| !others.contains(l));
     for m in std::mem::take(&mut g.player_mut(p).perms).into_iter().chain(others) {
         let orig = g.perm(m).orig;

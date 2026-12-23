@@ -317,12 +317,15 @@ fn wrathfuls_for(g: &Game, m: PermId) -> usize {
 }
 
 /// the opponent of `faces` that n damage kills: the one with the most life that still dies
-fn wrathful_kill(g: &Game, p: PlayerId, faces: &[PlayerId], life: &dyn Fn(PlayerId) -> i32, n: i32) -> Option<PlayerId> {
-    let lethal: Vec<PlayerId> = faces
-        .iter()
-        .copied()
-        .filter(|&q| life(q) <= n && can_kill(g, p, q, Kill::Damage))
-        .collect();
+fn wrathful_kill(
+    g: &Game,
+    p: PlayerId,
+    faces: &[PlayerId],
+    life: &dyn Fn(PlayerId) -> i32,
+    n: i32,
+) -> Option<PlayerId> {
+    let lethal: Vec<PlayerId> =
+        faces.iter().copied().filter(|&q| life(q) <= n && can_kill(g, p, q, Kill::Damage)).collect();
     max_by(&lethal, |q| life(q) as f64)
 }
 

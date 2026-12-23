@@ -74,7 +74,14 @@ fn observer_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     if crate::human::is_human(g, o) {
-        if !crate::human::defense::may_pay(g, o, 2, "", "Tainted Observer", "Tainted Observer: pay {2} to proliferate?")? {
+        if !crate::human::defense::may_pay(
+            g,
+            o,
+            2,
+            "",
+            "Tainted Observer",
+            "Tainted Observer: pay {2} to proliferate?",
+        )? {
             return Ok(());
         }
     } else if !worth_proliferating(g, o) || !can_pay(g, o, 2, "", false) {

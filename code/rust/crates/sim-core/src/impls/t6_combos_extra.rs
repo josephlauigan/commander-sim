@@ -221,9 +221,7 @@ fn finale_takes(g: &Game, p: PlayerId) -> Takes {
         .perms
         .iter()
         .copied()
-        .filter(|&m| {
-            live(g, m) && g.is_creature(m) && !g.perm(m).tapped && !crate::dsl::has_kw(g, m, "defender")
-        })
+        .filter(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped && !crate::dsl::has_kw(g, m, "defender"))
         .map(|m| combos::Attacker::on_board(g, p, m, PUMP, false))
         .collect();
     if check::search_ok(g, p) {

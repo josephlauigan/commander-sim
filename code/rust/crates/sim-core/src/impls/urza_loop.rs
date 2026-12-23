@@ -27,9 +27,9 @@ use std::hash::{BuildHasherDefault, Hasher};
 use crate::cards::Types;
 use crate::engine::cast::{cast_allowed, cast_card};
 use crate::engine::mana::{can_pay_spell, cost_of, pay_spell};
+use crate::engine::pool::Kind;
 use crate::engine::stack::ability_run;
 use crate::engine::zones::{self, Enter};
-use crate::engine::pool::Kind;
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::combos::{casts_in_a_row, draws_freely, paid_by_colourless, stopped_once_out};
@@ -133,19 +133,11 @@ fn live(g: &Game, m: PermId) -> bool {
 }
 
 fn permanent(g: &Game, p: PlayerId, n: &str) -> Option<PermId> {
-    g.player(p)
-        .perms
-        .iter()
-        .copied()
-        .find(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| name(g, c) == n))
+    g.player(p).perms.iter().copied().find(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| name(g, c) == n))
 }
 
 fn land(g: &Game, p: PlayerId, n: &str) -> Option<PermId> {
-    g.player(p)
-        .lands
-        .iter()
-        .copied()
-        .find(|&l| !g.perm(l).tapped && g.perm(l).cd.is_some_and(|c| name(g, c) == n))
+    g.player(p).lands.iter().copied().find(|&l| !g.perm(l).tapped && g.perm(l).cd.is_some_and(|c| name(g, c) == n))
 }
 
 /// p's abilities of this card are not stopped
@@ -536,12 +528,13 @@ impl Odds {
         if s.cards() == 0 {
             return self.next(s);
         }
-        let hits = 1 + (0..self.specials.len())
-            .filter(|&k| {
-                let sp = self.specials[k];
-                sp.engine.wins() && sp.hand && sp.pips <= s.blue && s.unseen & (1 << k) != 0
-            })
-            .count();
+        let hits = 1
+            + (0..self.specials.len())
+                .filter(|&k| {
+                    let sp = self.specials[k];
+                    sp.engine.wins() && sp.hand && sp.pips <= s.blue && s.unseen & (1 << k) != 0
+                })
+                .count();
         let n = usize::from(s.n);
         let mut miss = 1.0;
         for k in 0..usize::from(3u16.saturating_sub(known)).min(n) {
@@ -977,8 +970,7 @@ fn use_held(g: &mut Game, p: PlayerId, used: &mut Vec<CardId>) -> Res<bool> {
             Engine::Captain | Engine::Seeker
                 if loyalty.is_some_and(|l| l >= 3)
                     && check::search_ok(g, p)
-                    && g.perm(m).data.get(DataKey::Used)
-                        != Some(&Val::Stamp(g.turn_stamp())) =>
+                    && g.perm(m).data.get(DataKey::Used) != Some(&Val::Stamp(g.turn_stamp())) =>
             {
                 let st = g.turn_stamp();
                 if e == Engine::Captain {
@@ -1146,8 +1138,8 @@ fn activate(g: &mut Game, p: PlayerId, searching: bool) -> Res<bool> {
     let Some(c) = got else { return Ok(true) };
     crate::glog!(g, "  Urza: {} off the top, free", name(g, c));
     let engine = engine_of(g, c).filter(|&e| searching && works_from_exile(g, p, e, c));
-    let holds_land_drop = searching
-        && g.player(p).library.iter().any(|&x| matches!(name(g, x), "Inventors' Fair" | "War Room"));
+    let holds_land_drop =
+        searching && g.player(p).library.iter().any(|&x| matches!(name(g, x), "Inventors' Fair" | "War Room"));
     let d = g.db.get(c);
     let cast = match engine {
         // an engine that draws more than the library holds stays in exile

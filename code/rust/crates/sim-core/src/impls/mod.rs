@@ -161,9 +161,9 @@ pub mod trostani_life; // --- trostani: life, populate and trigger cards, batch 
 pub mod trostani_misc; // --- trostani: combat and AI cards, batch C
 pub mod trostani_panther; // --- trostani (2026-11-28): Black Panther, Wakandan King
 pub mod tymna_cards;
-pub mod urza_loop;
 pub mod tymna_lines; // --- tymna_thrasios: the options-filter dispatcher of the four cards
 pub mod tymna_partners;
+pub mod urza_loop;
 pub mod vondam_elspeth; // --- yoshimaru: Syr Vondam, Sunstar Exemplar (and, with the emblem and the walker, Elspeth, Knight-Errant)
 pub mod yoshimaru_cards; // --- yoshimaru (2026-11-15): cards of the Yoshimaru/Tymna deck, modelled before it is registered
 pub mod yoshimaru_p6; // --- yoshimaru P6: Sunpearl Kirin

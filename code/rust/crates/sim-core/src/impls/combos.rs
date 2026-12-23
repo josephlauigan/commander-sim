@@ -1370,10 +1370,13 @@ fn spends_a_win(g: &Game, p: PlayerId, cmb: &Combo, casts: &[CardId]) -> bool {
     lines_of(g, p).iter().map(|&i| all()[i]).any(|other| {
         other.name != cmb.name
             && other.groups.iter().any(|grp| grp.iter().any(|n| spent.contains(n)))
-            && [g, &next].iter().any(|&at| (other.ready)(at, p).0 && other.takes.is_some_and(|f| {
-                let t = f(at, p);
-                t.chance.is_none() && t.full(at, p)
-            }))
+            && [g, &next].iter().any(|&at| {
+                (other.ready)(at, p).0
+                    && other.takes.is_some_and(|f| {
+                        let t = f(at, p);
+                        t.chance.is_none() && t.full(at, p)
+                    })
+            })
     })
 }
 
@@ -2136,8 +2139,7 @@ pub(crate) fn split_attack(
 ) {
     let life = |q: PlayerId| {
         let each = g.player(q).perms.iter().filter(|&&m| {
-            check::works(g, q, m)
-                && crate::engine::values::card_name(g, m).is_some_and(|n| GAINS_ON_ENTRY.contains(&n))
+            check::works(g, q, m) && crate::engine::values::card_name(g, m).is_some_and(|n| GAINS_ON_ENTRY.contains(&n))
         });
         let gained = if check::can_gain(g, q) { each.count() * entries } else { 0 };
         i64::from(g.player(q).life) + gained as i64
@@ -2174,8 +2176,7 @@ pub(crate) fn split_attack(
         let first = !a.first
             && (crate::dsl::has_kw(g, b, "first strike") || crate::dsl::has_kw(g, b, "double strike"))
             && (g.perm(b).dt && power > 0 || power >= a.tgh);
-        let soak =
-            if !a.trample || first { a.pow } else { a.pow.min(if a.dt { toughness.min(1) } else { toughness }) };
+        let soak = if !a.trample || first { a.pow } else { a.pow.min(if a.dt { toughness.min(1) } else { toughness }) };
         let gain = crate::engine::life::has_lifelink(g, b) && check::can_gain(g, q);
         soak + if gain { power } else { 0 }
     };

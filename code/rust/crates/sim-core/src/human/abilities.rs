@@ -821,10 +821,9 @@ pub fn permanent_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility>
     let mut out = vec![];
     // --- the abilities the AI takes through hooks (`human::defense`)
     match &*d.name {
-        "Spore Frog" => out.push(ability(
-            "sacrifice it: prevent all combat damage this turn",
-            super::defense::spore_frog,
-        )),
+        "Spore Frog" => {
+            out.push(ability("sacrifice it: prevent all combat damage this turn", super::defense::spore_frog))
+        }
         "Cromat" => {
             for (k, label) in [
                 "{W}{B}: destroy target creature blocking or blocked by it",
@@ -840,13 +839,10 @@ pub fn permanent_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility>
                 }));
             }
         }
-        "Sisters of Stone Death" => out.push(ability(
-            "{B}{G}: exile target creature blocking or blocked by it",
-            super::defense::sisters,
-        )),
-        "Tajic, Legion's Edge" => {
-            out.push(ability("{R}{W}: first strike until end of turn", super::defense::tajic))
+        "Sisters of Stone Death" => {
+            out.push(ability("{B}{G}: exile target creature blocking or blocked by it", super::defense::sisters))
         }
+        "Tajic, Legion's Edge" => out.push(ability("{R}{W}: first strike until end of turn", super::defense::tajic)),
         "Sensei's Divining Top" => {
             out.push(ability(
                 "{1}: look at the top three cards of your library and reorder them",

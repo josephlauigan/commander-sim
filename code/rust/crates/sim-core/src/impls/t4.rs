@@ -16,7 +16,9 @@ use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, target_window, trigger_window};
 use crate::engine::tutors::card_worth;
-use crate::engine::values::{epow, etgh, has_type, once_per_step, once_per_turn, pval, threat, unfired_this_step, untargetable};
+use crate::engine::values::{
+    epow, etgh, has_type, once_per_step, once_per_turn, pval, threat, unfired_this_step, untargetable,
+};
 use crate::engine::zones::{
     Enter, Tokens, bounce, die, draw, enter, enter_token_copy, leave, make_artifact_tokens, make_tokens, max_by,
 };
@@ -203,7 +205,10 @@ pub fn ninjutsu(g: &mut Game, p: PlayerId, atk: &mut Vec<PermId>, _d: PlayerId, 
             .iter()
             .copied()
             .filter(|&a| {
-                !assign.iter().any(|x| x.0 == a) && controls(g, p, a) && (person || !g.perm(a).is_cmd) && g.perm(a).on_bf
+                !assign.iter().any(|x| x.0 == a)
+                    && controls(g, p, a)
+                    && (person || !g.perm(a).is_cmd)
+                    && g.perm(a).on_bf
             })
             .collect();
         if unbl.is_empty() {
@@ -1511,8 +1516,7 @@ fn loop_long(g: &Game, p: PlayerId) -> bool {
 /// protection from everything and Veil of Summer's hexproof from black
 pub(crate) fn drain_targets(g: &Game, p: PlayerId, q: PlayerId) -> bool {
     let black = crate::cards::Colors::from_letters("B");
-    choice::player_legal(g, p, q, &|_, _| true)
-        && (q == p || !crate::engine::values::player_hexproof_from(g, q, black))
+    choice::player_legal(g, p, q, &|_, _| true) && (q == p || !crate::engine::values::player_hexproof_from(g, q, black))
 }
 
 /// the opponents a drain of p's can take out of the game: they can die, and a drain that targets can target them
@@ -1617,11 +1621,8 @@ fn drain(g: &mut Game, p: PlayerId, hit: &[PlayerId], n: i32, targeted: bool) ->
     }
     // read again after the windows: a loop that was opened drains once, and a targeted drain needs a legal target
     let long = loop_long(g, p);
-    let hit: Vec<PlayerId> = hit
-        .iter()
-        .copied()
-        .filter(|&q| g.player(q).alive && (!targeted || drain_targets(g, p, q)))
-        .collect();
+    let hit: Vec<PlayerId> =
+        hit.iter().copied().filter(|&q| g.player(q).alive && (!targeted || drain_targets(g, p, q))).collect();
     let hit = &hit[..];
     if loop_closed(g, p) {
         loop_step(g, p);

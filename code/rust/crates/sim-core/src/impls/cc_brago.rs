@@ -351,10 +351,8 @@ pub(crate) fn steal_finish(g: &mut Game, p: PlayerId) -> Res {
             for &c in &cands {
                 let was = g.perm(c).phased;
                 g.perm_mut(c).phased = true; // the board without it
-                let eases = hard
-                    .iter()
-                    .filter(|&&m| m != c && legal(g, m) && !crate::engine::ward::has_ward(g, m))
-                    .count();
+                let eases =
+                    hard.iter().filter(|&&m| m != c && legal(g, m) && !crate::engine::ward::has_ward(g, m)).count();
                 g.perm_mut(c).phased = was;
                 if eases > best.0 {
                     best = (eases, c);

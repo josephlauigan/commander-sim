@@ -4,10 +4,10 @@
 
 use super::{cards::pick_perm, choices, legal, mana};
 use crate::engine::values::untargetable;
-use crate::impls::vondam_elspeth::may_target;
 use crate::engine::{self, stack, zones};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::impls::vondam_elspeth::may_target;
 use crate::state::{Ctx, Game};
 use crate::sym::intern;
 
@@ -160,14 +160,8 @@ pub fn may_cast_free(g: &mut Game, p: PlayerId, c: CardId, owner: Option<PlayerI
 /// "... exiles a card from their hand or a permanent they control": the person chooses which
 pub fn exile_own(g: &mut Game, p: PlayerId, what: &str) -> Res {
     let hand = crate::engine::values::hand_proper(g, p);
-    let mine: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .chain(&g.player(p).lands)
-        .copied()
-        .filter(|&m| !g.perm(m).phased)
-        .collect();
+    let mine: Vec<PermId> =
+        g.player(p).perms.iter().chain(&g.player(p).lands).copied().filter(|&m| !g.perm(m).phased).collect();
     let mut labels: Vec<String> = hand.iter().map(|&c| format!("{} (from your hand)", g.db.get(c).name)).collect();
     labels.extend(mine.iter().map(|&m| format!("{} (on the battlefield)", g.perm(m).name)));
     if labels.is_empty() {
@@ -258,7 +252,8 @@ pub fn cromat(g: &mut Game, p: PlayerId, m: PermId, k: usize) -> Res<Option<Stri
     if let Some(why) = mana::pay_from_pool(g, p, 0, pips) {
         return Ok(Some(format!("Can't activate Cromat. {why}")));
     }
-    let what = ["destroy it", "flying until end of turn", "+1/+1 until end of turn", "on top of its owner's library"][k];
+    let what =
+        ["destroy it", "flying until end of turn", "+1/+1 until end of turn", "on top of its owner's library"][k];
     stack::ability_run_w(g, p, Some(m), None, what, None, target, 0.0, |g, _| {
         match (k, target) {
             (0, Some(t)) if stands(g, t) => {
@@ -360,35 +355,47 @@ pub fn scroll_rack(g: &mut Game, p: PlayerId, m: PermId) -> Res<Option<String>> 
         return Ok(Some(format!("Can't activate Scroll Rack. {why}")));
     }
     g.perm_mut(m).tapped = true;
-    stack::ability_run_w(g, p, Some(m), None, "exchange cards with the top of the library", None, None, 0.0, |g, _| {
-        let mut away: Vec<CardId> = vec![];
-        loop {
-            let hand = engine::values::hand_proper(g, p);
-            if hand.is_empty() {
-                break;
+    stack::ability_run_w(
+        g,
+        p,
+        Some(m),
+        None,
+        "exchange cards with the top of the library",
+        None,
+        None,
+        0.0,
+        |g, _| {
+            let mut away: Vec<CardId> = vec![];
+            loop {
+                let hand = engine::values::hand_proper(g, p);
+                if hand.is_empty() {
+                    break;
+                }
+                let labels: Vec<String> = hand.iter().map(|&c| g.db.get(c).name.to_string()).collect();
+                let prompt = "Scroll Rack: exile which card from your hand?";
+                let Some(k) = choices::choose(g, p, "choose", prompt, &labels, Some("that's all"), None)? else {
+                    break;
+                };
+                let pl = g.player_mut(p);
+                let i = pl.hand.iter().position(|&x| x == hand[k]).unwrap();
+                away.push(pl.hand.remove(i));
             }
-            let labels: Vec<String> = hand.iter().map(|&c| g.db.get(c).name.to_string()).collect();
-            let prompt = "Scroll Rack: exile which card from your hand?";
-            let Some(k) = choices::choose(g, p, "choose", prompt, &labels, Some("that's all"), None)? else { break };
-            let pl = g.player_mut(p);
-            let i = pl.hand.iter().position(|&x| x == hand[k]).unwrap();
-            away.push(pl.hand.remove(i));
-        }
-        let n = away.len().min(g.player(p).library.len());
-        for _ in 0..n {
-            if let Some(c) = g.player_mut(p).library.pop() {
-                g.player_mut(p).hand.push(c);
+            let n = away.len().min(g.player(p).library.len());
+            for _ in 0..n {
+                if let Some(c) = g.player_mut(p).library.pop() {
+                    g.player_mut(p).hand.push(c);
+                }
             }
-        }
-        let mut order = vec![]; // top first
-        while !away.is_empty() {
-            let labels: Vec<String> = away.iter().map(|&c| g.db.get(c).name.to_string()).collect();
-            let prompt = "Scroll Rack: which exiled card goes on top next?";
-            let k = choices::choose(g, p, "choose", prompt, &labels, None, None)?.unwrap_or(0);
-            order.push(away.remove(k));
-        }
-        g.player_mut(p).library.extend(order.iter().rev());
-        Ok(())
-    })?;
+            let mut order = vec![]; // top first
+            while !away.is_empty() {
+                let labels: Vec<String> = away.iter().map(|&c| g.db.get(c).name.to_string()).collect();
+                let prompt = "Scroll Rack: which exiled card goes on top next?";
+                let k = choices::choose(g, p, "choose", prompt, &labels, None, None)?.unwrap_or(0);
+                order.push(away.remove(k));
+            }
+            g.player_mut(p).library.extend(order.iter().rev());
+            Ok(())
+        },
+    )?;
     Ok(None)
 }
