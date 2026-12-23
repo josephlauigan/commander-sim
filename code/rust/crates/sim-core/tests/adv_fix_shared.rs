@@ -399,6 +399,17 @@ fn ai_does_not_clamp_the_only_payoff_of_its_ready_combo() {
 }
 
 #[test]
+#[ignore = "adv: the AI never clamps an indestructible X/1, though toughness 0 kills it, open"]
+fn ai_clamps_an_indestructible_x1() {
+    let mut g = game_for("lurrus");
+    lands(&mut g, P, "Plains", 1, false);
+    perm(&mut g, P, "Skullclamp");
+    let t = token(&mut g, P, 1);
+    g.perm_mut(t).data.set(DataKey::Indestr, Val::Bool(true));
+    assert!(offered(&mut g, P, "Skullclamp").is_some(), "it dies of the -1 and draws two");
+}
+
+#[test]
 fn ai_does_not_move_the_clamp_without_a_reason() {
     let mut g = game_for("lurrus");
     lands(&mut g, P, "Plains", 6, false);
