@@ -381,6 +381,19 @@ pub fn cast_allowed(g: &Game, p: PlayerId, c: CardId, zone: &str) -> bool {
     g.hooks.is_empty() || hooks::allowed(g, p, c, zone)
 }
 
+/// May q cast this card from hand at all now, whatever it costs? Silence and Orim's Chant, Ranger-Captain of Eos,
+/// Grand Abolisher, Teferi, Conqueror's Flail, Rule of Law, split second and the like (public: the locks and the board).
+pub fn may_cast(g: &Game, q: PlayerId, c: CardId) -> bool {
+    !crate::engine::values::silenced(g, q) && cast_allowed(g, q, c, "hand")
+}
+
+/// May q cast a noncreature spell now (`noncreature`), or any spell at all? Asked with an instant and a creature card
+/// standing for their kind, for an AI that reads the table without knowing q's hand.
+pub fn may_cast_spell(g: &Game, q: PlayerId, noncreature: bool) -> bool {
+    let may = |name| g.db.id(name).is_none_or(|c| may_cast(g, q, c));
+    may("Counterspell") || (!noncreature && may("Snapcaster Mage"))
+}
+
 /// The AI does not cast a spell that Vexing Bauble, Chalice of the Void, Void Mirror, Lavinia or Boromir would counter
 /// as it is cast. The mana it would spend is estimated from the cost, with what it would put into {X} or a kicker; a card
 /// with an alternative cost it can only use because the mana cost is out of reach spends what that cost spends. A person

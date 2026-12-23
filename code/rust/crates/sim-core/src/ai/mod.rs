@@ -664,7 +664,7 @@ pub fn combo_interrupted(g: &mut Game, p: PlayerId, which: &str, key: &[PermId])
     }
     let qs: Vec<PlayerId> = g.after(p).collect();
     for q in qs {
-        if !g.player(q).alive || q == p || g.over || crate::engine::values::silenced(g, q) {
+        if !g.player(q).alive || q == p || g.over {
             continue;
         }
         if g.rng.random() > 0.95 {
@@ -682,7 +682,10 @@ pub fn combo_interrupted(g: &mut Game, p: PlayerId, which: &str, key: &[PermId])
                 .filter(|m| key.contains(m))
                 .collect();
             let (generic, pips) = (d.generic, d.pips.to_string());
-            if tg.is_empty() || !can_pay_spell(g, q, c, generic, &pips, false) {
+            if tg.is_empty()
+                || !crate::engine::cast::may_cast(g, q, c)
+                || !can_pay_spell(g, q, c, generic, &pips, false)
+            {
                 continue;
             }
             pay_spell(g, q, c, generic, &pips, false)?;

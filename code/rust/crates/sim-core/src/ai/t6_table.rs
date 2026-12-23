@@ -43,9 +43,9 @@ fn is_free_ctr(g: &Game, q: PlayerId, c: CardId) -> bool {
         && (d.tag(Tag::Free) || d.tag(Tag::Pact) || d.tag(Tag::Misstep) || d.tag(Tag::Fon) || free_counter(g, q, c))
 }
 
-/// Silence, Orim's Chant or Ranger-Captain this turn: q can cast no noncreature spell
+/// Silence, Orim's Chant, Ranger-Captain, Grand Abolisher, Teferi ... : q can cast no noncreature spell now
 pub fn muted(g: &Game, q: PlayerId) -> bool {
-    g.silence.is_some_and(|(st, by)| st == g.turn_stamp() && by != q)
+    !crate::engine::cast::may_cast_spell(g, q, true)
 }
 
 /// P(q can stop one spell or ability of a player going for a win right now): free counters whatever its mana, counters
@@ -54,9 +54,14 @@ pub fn stop_chance(g: &Game, q: PlayerId) -> f64 {
     if g.player(q).hand.is_empty() {
         return 0.0;
     }
-    let mute = muted(g, q);
-    let can = |c: CardId| !mute || g.db.get(c).creature;
-    let free = prob_holding(g, q, |c| can(c) && is_free_ctr(g, q, c));
+    if !crate::engine::cast::may_cast_spell(g, q, false) {
+        return 0.0;
+    }
+    let can = |c: CardId| crate::engine::cast::may_cast(g, q, c);
+    // (a free counter into Vexing Bauble and the like stops nothing)
+    let free = prob_holding(g, q, |c| {
+        can(c) && is_free_ctr(g, q, c) && !crate::engine::cast::free_cast_countered(g, q, c, 0)
+    });
     let up = open_mana(g, q, Some('U'));
     let paid = prob_holding(g, q, |c| can(c) && g.db.get(c).tag(Tag::Ctr))
         * if up >= 2 {

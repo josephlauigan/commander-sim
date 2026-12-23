@@ -784,7 +784,6 @@ fn derevis_countered_ability_leaves_it_in_the_command_zone() {
 // ================================================================== 6. silenced opponents
 /// the same table after Silence, Orim's Chant or Ranger-Captain: opponents can't answer with a noncreature spell
 #[test]
-#[ignore = "adv: the AI doesn't see Silence or Orim's Chant as silencing, open"]
 fn silence_mutes_the_opponents_in_the_ais_reading() {
     for name in ["Silence", "Orim's Chant"] {
         let mut g = table(&[KRAUM, SISAY]);

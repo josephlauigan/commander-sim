@@ -748,10 +748,11 @@ fn quantity(g: &Game, p: PlayerId, q: Q, cx: Cx) -> f64 {
             open.map(|q| super::brain::open_mana(g, q, None)).max().unwrap_or(0) as f64
         }
         Q::ArchenemyMax => g.opps(p).map(|q| super::t6_table::archenemy_score(g, q)).fold(0.0, f64::max),
-        Q::OppCardsUp => {
-            g.opps(p).filter(|&q| !g.player(q).hand.is_empty() && super::brain::open_mana(g, q, None) >= 1).count()
-                as f64
-        }
+        Q::OppCardsUp => g
+            .opps(p)
+            .filter(|&q| !super::t6_table::muted(g, q))
+            .filter(|&q| !g.player(q).hand.is_empty() && super::brain::open_mana(g, q, None) >= 1)
+            .count() as f64,
         Q::OppSecondSpell => g
             .opps(p)
             .filter(|&q| {

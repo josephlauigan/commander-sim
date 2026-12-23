@@ -947,3 +947,16 @@ fn a_sacrificed_for_flare_is_not_thrown_into_vexing_bauble() {
     cast::on_cast(&mut g, P, spell).unwrap();
     assert!(g.player(P).hand.contains(&c) && g.perm(m).on_bf);
 }
+
+#[test]
+fn grand_abolisher_teferi_and_the_flail_mute_the_opponents_too() {
+    for name in ["Grand Abolisher", "Teferi, Time Raveler"] {
+        let mut g = game();
+        g.active = Some(P);
+        g.step = sim_core::state::Step::Main1;
+        lands(&mut g, Q, "Island", 2, false);
+        assert!(!sim_core::ai::t6_table::muted(&g, Q), "setup");
+        perm(&mut g, P, name);
+        assert!(sim_core::ai::t6_table::muted(&g, Q), "{name}");
+    }
+}
