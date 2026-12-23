@@ -661,13 +661,16 @@ fn urza_reservoir(g: &Game, p: PlayerId, pinged: &Takes, line: &[(CardId, &'stat
             Some(x.0)
         }
     };
-    // (a countered spell was still cast: the Reservoir's trigger counts it)
+    // (a countered spell was still cast: the Reservoir's trigger counts it). Urza's {5} casts what it exiles for
+    // nothing; a card in the hand still costs its mana, and the loop makes only colourless mana
+    let ours = |c: CardId| Some(c) == card || first.iter().any(|x| x.0 == c);
+    let held = paid_by_colourless(g, p, pl.hand.iter().copied().filter(|&c| !g.db.get(c).land && !ours(c)));
     let rest: Vec<(CardId, &'static str)> = pl
         .library
         .iter()
         .map(|&c| (c, "exile"))
-        .chain(pl.hand.iter().map(|&c| (c, "hand")))
-        .filter(|&(c, zone)| !g.db.get(c).land && Some(c) != card && cast_allowed(g, p, c, zone))
+        .chain(held.into_iter().map(|c| (c, "hand")))
+        .filter(|&(c, zone)| !g.db.get(c).land && !ours(c) && cast_allowed(g, p, c, zone))
         .collect();
     // a limit on the number of spells stops the chain: two more after the line's own stand for the rest
     let two = rest.iter().filter(|&&(c, zone)| check::free_cast_ok(g, p, c, zone)).take(2);
@@ -677,6 +680,38 @@ fn urza_reservoir(g: &Game, p: PlayerId, pinged: &Takes, line: &[(CardId, &'stat
     let shots: i64 = pinged.who.iter().map(|&q| (i64::from(g.player(q).life) + 49) / 50).sum();
     first.extend(two);
     i64::from(pl.life) + gained > 50 * shots && casts_in_a_row(g, p, &first)
+}
+
+/// which of `cards` p can cast one after another with unlimited colourless mana: each coloured symbol takes one mana
+/// from a source that makes that colour now, each source used once (cards asking the fewest symbols first)
+fn paid_by_colourless(g: &Game, p: PlayerId, cards: impl Iterator<Item = CardId>) -> Vec<CardId> {
+    let mut units: Vec<(Colors, u32)> =
+        crate::engine::mana::mana_units(g, p, false).iter().map(|u| (u.cols, u.amt)).collect();
+    let mut asked: Vec<(usize, CardId, Vec<char>)> = cards
+        .map(|c| {
+            let pips: Vec<char> = cost_of(g, p, c).1.chars().filter(|&x| "WUBRG".contains(x)).collect();
+            (pips.len(), c, pips)
+        })
+        .collect();
+    asked.sort_by_key(|x| x.0);
+    let mut out = vec![];
+    for (_, c, pips) in asked {
+        let mut left = units.clone();
+        let paid = pips.iter().all(|&pip| {
+            let best = left
+                .iter()
+                .enumerate()
+                .filter(|(_, u)| u.1 > 0 && u.0.has(pip))
+                .min_by_key(|(_, u)| "WUBRG".chars().filter(|&k| u.0.has(k)).count())
+                .map(|x| x.0);
+            best.map(|i| left[i].1 -= 1).is_some()
+        });
+        if paid {
+            units = left;
+            out.push(c);
+        }
+    }
+    out
 }
 
 fn can_pay_cost(g: &Game, p: PlayerId, c: CardId) -> bool {
@@ -1016,16 +1051,21 @@ pub fn run_steps(g: &mut Game, p: PlayerId, cmb: &Combo) -> Res<bool> {
     run_line(g, p, cmb, takes)
 }
 
-/// the line's loop has run: its own finish, else the opponents it takes out lose
+/// the line's loop has run: its own finish, else the opponents it takes out lose. Its pieces are read again around
+/// every loop window in there (`zones::loop_window`)
 fn finish_line(g: &mut Game, p: PlayerId, cmb: &Combo, takes: Option<Takes>) -> Res {
-    match (cmb.finish, takes) {
+    let before = std::mem::replace(&mut g.loop_groups, cmb.groups);
+    let r = match (cmb.finish, takes) {
         (Some(f), _) => f(g, p),
         (None, Some(t)) => crate::ai::win_over(g, p, &t, "combo"),
         (None, None) => crate::ai::win(g, p, "combo", Some(true)),
-    }
+    };
+    g.loop_groups = before;
+    r
 }
 
 fn run_line(g: &mut Game, p: PlayerId, cmb: &Combo, takes: Option<Takes>) -> Res<bool> {
+    g.window_passed.clear(); // a new line: everyone is asked again
     let (gn, pips) = cmb.mana;
     if gn > 0 || !pips.is_empty() {
         pay(g, p, gn, pips, false)?;
@@ -1096,8 +1136,21 @@ pub(crate) fn interrupted(g: &mut Game, p: PlayerId, keys: &[PermId]) -> Res<boo
     if keys.is_empty() {
         return Ok(false);
     }
+    let mut asked = false;
     for q in g.after(p).collect::<Vec<_>>() {
         if !g.player(q).alive || q == p || g.over {
+            continue;
+        }
+        if crate::human::is_human(g, q) {
+            // nothing of a person's is cast for them: they have priority (`persons_window`, once for all of them)
+            // and the board is looked at again
+            if !asked {
+                asked = true;
+                let countered = crate::engine::stack::persons_window(g, p, keys[0], "the loop's ability")?;
+                if countered || !keys_stand(g, p, keys) {
+                    return Ok(true);
+                }
+            }
             continue;
         }
         if !castable_any(g, q) {
@@ -1141,7 +1194,7 @@ pub(crate) fn interrupted(g: &mut Game, p: PlayerId, keys: &[PermId]) -> Res<boo
                 if let Some(i) = hand.iter().position(|&x| x == c) {
                     hand.remove(i);
                 }
-                enter(g, q, c, Enter::default())?;
+                enter(g, q, c, Enter { was_cast: true, ..Enter::default() })?;
                 g.player_mut(q).stat("combo_stops_ability", 1);
                 g.last_counter = Some(c);
                 return Ok(true);
@@ -1149,6 +1202,14 @@ pub(crate) fn interrupted(g: &mut Game, p: PlayerId, keys: &[PermId]) -> Res<boo
         }
     }
     Ok(false)
+}
+
+/// p still has every key permanent of the loop: on the battlefield, not phased out, under p's control
+pub(crate) fn keys_stand(g: &Game, p: PlayerId, keys: &[PermId]) -> bool {
+    keys.iter().all(|&k| {
+        let x = g.perm(k);
+        x.on_bf && !x.phased && x.owner == p
+    })
 }
 
 /// combos.castable_any: may q cast an instant now (no lock forbids it)? Python asks the locks about a blank
@@ -1586,10 +1647,15 @@ fn kiki(g: &Game, p: PlayerId) -> Ready {
     if kiki_takes(g, p).is_empty() || !check::enters_work(g, p, true) {
         return NOT_READY();
     }
-    if let Some(t) = any_bf(g, p, KIKI_TARGETS) {
+    // Felidar Guardian and Restoration Angel flicker Kiki, who does not come back past Containment Priest
+    let untaps: &[&str] = match repl::contained(g) {
+        true => &["Zealous Conscripts", "Pestermite", "Deceiver Exarch"],
+        false => KIKI_TARGETS,
+    };
+    if let Some(t) = any_bf(g, p, untaps) {
         return (true, vec![k, t], vec![]);
     }
-    if let Some(c) = any_hand(g, p, KIKI_TARGETS)
+    if let Some(c) = any_hand(g, p, untaps)
         && can_pay_cost(g, p, c)
         && casts_in_a_row(g, p, &[(c, "hand")])
     {
@@ -1836,6 +1902,9 @@ pub(crate) fn draw_finish(g: &Game, p: PlayerId, repeat: Option<(u32, &str)>) ->
             found[i].get_or_insert(c);
         }
     }
+    if repl::contained(g) {
+        found[2] = None; // Finale puts Craterhoof onto the battlefield uncast
+    }
     // the finisher the loop draws to, if it can be cast
     let drawn = |i: usize| {
         found[i].filter(|&c| casts_in_a_row(g, p, &[(c, "hand")]) && (!free(c) || check::free_cast_ok(g, p, c, "hand")))
@@ -1887,35 +1956,106 @@ pub(crate) fn draw_finish(g: &Game, p: PlayerId, repeat: Option<(u32, &str)>) ->
     if finale.is_none() && hoof.is_none() {
         return Takes::none();
     }
+    // what attacks: the creatures that can now, and (with haste) the creature cards the loop can put into play
     let here = pl.perms.iter().copied().filter(|&m| check::live(g, m) && g.is_creature(m));
-    let attacks = |m: PermId| !g.perm(m).noatk && !crate::dsl::has_kw(g, m, "defender");
-    // creature cards the loop can put into play (all of them new, so sick)
-    let new =
-        pl.hand.iter().chain(&pl.library).filter(|&&c| g.db.get(c).creature && (free(c) || repeat.is_some())).count();
+    let attacks = |m: PermId| {
+        // (under Intruder Alarm every creature entering untaps them all)
+        !g.perm(m).noatk && !crate::dsl::has_kw(g, m, "defender") && (repeat.is_some() || !g.perm(m).tapped)
+    };
+    let new: Vec<CardId> = pl
+        .hand
+        .iter()
+        .chain(&pl.library)
+        .copied()
+        .filter(|&c| g.db.get(c).creature && (free(c) || repeat.is_some()))
+        .collect();
     let mut takes = check::attacked(g, p, true);
     if finale.is_some() {
-        // haste for all, no trample: each opponent's untapped creatures block one attacker each
-        let mut left = here.clone().filter(|&m| attacks(m)).count() + new;
-        let blockers = |q: PlayerId| {
-            g.player(q).perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).phased && !g.perm(m).tapped).count()
-        };
-        takes.who.sort_by_key(|&q| blockers(q));
-        takes.who.retain(|&q| {
-            let need = blockers(q) + 1;
-            let goes = need <= left;
-            if goes {
-                left -= need;
-            }
-            goes
-        });
+        // +10/+10 and haste, no trample
+        let mut power: Vec<i64> = here
+            .clone()
+            .filter(|&m| attacks(m))
+            .map(|m| i64::from(crate::engine::values::epow(g, m)) + 10)
+            .chain(new.iter().map(|&c| i64::from(g.db.get(c).pow.max(0)) + 10))
+            .collect();
+        power.sort_unstable();
+        split_attack(g, p, &mut takes, power, repeat.is_some(), None);
     } else {
-        // Craterhoof: trample, and +X/+X for X creatures; only it and the creatures already unsick attack
-        let ready = 1 + here.clone().filter(|&m| attacks(m) && !g.perm(m).sick).count();
-        let x = (here.count() + new + 1) as i64;
-        takes.who.retain(|&q| i64::from(g.player(q).life) <= x);
-        takes.who.truncate(ready);
+        // Craterhoof: +X/+X and trample for X creatures; it has haste, the others that came with the loop do not
+        let x = (here.clone().count() + new.len() + usize::from(!hoof.is_some_and(|c| new.contains(&c)))) as i64;
+        let ready: Vec<PermId> = here.clone().filter(|&m| attacks(m) && !g.perm(m).sick).collect();
+        let hoof_pow = hoof.map_or(0, |c| i64::from(g.db.get(c).pow.max(0)));
+        let mut power: Vec<i64> = ready.iter().map(|&m| i64::from(crate::engine::values::epow(g, m)) + x).collect();
+        power.push(hoof_pow + x);
+        power.sort_unstable();
+        let smallest_toughness = ready
+            .iter()
+            .map(|&m| i64::from(crate::engine::values::etgh(g, m)) + x)
+            .chain(std::iter::once(hoof_pow + x))
+            .min()
+            .unwrap_or(x);
+        split_attack(g, p, &mut takes, power, repeat.is_some(), Some(smallest_toughness));
     }
     takes
+}
+
+/// keep the opponents one attack by creatures of these powers (ascending) takes out, each creature attacking one of them
+/// and each opposing creature blocking one attacker. Without trample a blocked attacker deals nothing; with it (`trample`:
+/// the smallest toughness among the attackers) a blocker soaks up its own toughness, all of the attacker's damage when
+/// it is protected or kills it first. The defender blocks the biggest attackers.
+fn split_attack(g: &Game, p: PlayerId, takes: &mut Takes, mut pool: Vec<i64>, untaps: bool, trample: Option<i64>) {
+    let soak = |q: PlayerId| {
+        let mut v: Vec<i64> = g
+            .player(q)
+            .perms
+            .iter()
+            .copied()
+            .filter(|&m| g.is_creature(m) && !g.perm(m).phased && (untaps || !g.perm(m).tapped))
+            .map(|m| match trample {
+                None => i64::MAX,
+                Some(low) => {
+                    let kills_first = crate::dsl::has_kw(g, m, "first strike")
+                        && (g.perm(m).dt || i64::from(crate::engine::values::epow(g, m)) >= low);
+                    if kills_first || !crate::engine::values::prot_colors(g, m).is_empty() {
+                        i64::MAX
+                    } else {
+                        i64::from(crate::engine::values::etgh(g, m).max(0))
+                    }
+                }
+            })
+            .collect();
+        v.sort_unstable_by(|a, b| b.cmp(a));
+        v
+    };
+    let mut order: Vec<(i64, PlayerId, Vec<i64>)> = takes
+        .who
+        .iter()
+        .map(|&q| {
+            let s = soak(q);
+            let wall = s.iter().fold(0i64, |a, &b| a.saturating_add(b.min(1000)));
+            (wall.saturating_add(i64::from(g.player(q).life)), q, s)
+        })
+        .collect();
+    order.sort_by_key(|x| (x.0, x.1.0));
+    let mut out = vec![];
+    for (_, q, soak) in order {
+        // attackers from the biggest down until what gets past the blockers is enough
+        let need = i64::from(g.player(q).life);
+        let (mut through, mut used) = (0i64, 0);
+        for (i, &power) in pool.iter().rev().enumerate() {
+            through += power - soak.get(i).map_or(0, |&s| s.min(power));
+            used = i + 1;
+            if through >= need {
+                break;
+            }
+        }
+        if through >= need && used > 0 {
+            pool.truncate(pool.len() - used);
+            out.push(q);
+        }
+    }
+    takes.who.retain(|q| out.contains(q));
+    let _ = p;
 }
 
 /// the Aluren loop: free casts only
@@ -1969,12 +2109,17 @@ fn drain_takes(g: &Game, p: PlayerId, casts: &[CardId], gone: Option<PermId>) ->
     }
     // an opponent who loses life for ever without losing makes it a draw (CR 104.4b): never start that, unless p can
     // break the loop
+    let reaches = |q| crate::impls::t4::drain_targets(g, p, q);
     let endless =
-        g.opps(p).any(|q| !g.player(q).life_locked && (each || targets(g, p, q)) && !crate::impls::t4::can_die(g, q));
+        g.opps(p).any(|q| !g.player(q).life_locked && (each || reaches(q)) && !crate::impls::t4::can_die(g, q));
     if endless && crate::impls::t4::loop_break(g, p, casts).is_none() {
         return Takes::none();
     }
-    check::drained(g, p, each)
+    let mut takes = check::drained(g, p, each);
+    if !each {
+        takes.who.retain(|&q| reaches(q));
+    }
+    takes
 }
 
 /// what makes the first life change; `casts`: the halves of the loop still to cast. A creature the loop needs is never
@@ -2069,15 +2214,17 @@ fn started(g: &Game, p: PlayerId, pair: Ready) -> Option<(Vec<PermId>, Vec<CardI
 pub(crate) fn bond_start(g: &mut Game, p: PlayerId) -> Res {
     // the whole loop is one shortcut: those it would take out answer it first
     for q in drain_takes(g, p, &[], None).who {
-        crate::engine::zones::loop_window(g, q)?;
-        if g.over {
+        if !crate::engine::zones::loop_window(g, p, q)? {
             return Ok(());
         }
     }
     match bond_starter(g, p, &[]) {
         Some(Starter::Sacrifice(outlet, m)) => crate::impls::common::sac_through(g, p, outlet, m)?,
         Some(Starter::Ping(m)) => {
-            let Some(q) = crate::impls::t4::bond_pick(g, p, 1) else { return Ok(()) };
+            // damage: an opponent it can be dealt to
+            let can = check::pinged(g, p).who;
+            let pick = crate::impls::t4::bond_pick(g, p, 1).filter(|q| can.contains(q));
+            let Some(q) = pick.or_else(|| can.first().copied()) else { return Ok(()) };
             g.perm_mut(m).plus -= 1;
             lose_life(g, q, 1, Some(p), "drain", Some(true))?;
         }
@@ -2348,9 +2495,8 @@ fn yawg_finish(g: &mut Game, p: PlayerId) -> Res {
     for q in g.opps(p).collect::<Vec<_>>() {
         // the rest of the loop is a shortcut: a player it does not take out answers it before their creatures die
         if !takes.who.contains(&q) && g.player(q).perms.iter().any(|&m| g.is_creature(m)) {
-            crate::engine::zones::loop_window(g, q)?;
-            if g.over {
-                return Ok(());
+            if !crate::engine::zones::loop_window(g, p, q)? {
+                return Ok(()); // the loop is broken: the rest of the shortcut does not happen
             }
         }
         for m in g.player(q).perms.clone() {
@@ -2379,7 +2525,7 @@ fn yawg_plan(g: &Game, p: PlayerId) -> Option<(Vec<PermId>, Takes)> {
     }
     let pl = g.player(p);
     // undying is a death trigger of a card in the graveyard
-    if pl.life < 12 || !check::deaths_work(g, p) {
+    if pl.life < 12 || !check::deaths_work(g, p) || repl::contained(g) {
         return None;
     }
     let mik = on_bf(g, p, "Mikaeus, the Unhallowed");

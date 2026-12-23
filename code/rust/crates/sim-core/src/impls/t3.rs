@@ -307,21 +307,37 @@ fn trail(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 fn trail_sac(g: &mut Game, src: Src, p: PlayerId, what: Sacrificed) -> Res {
     if p != g.perm(src).owner
         || what != Sacrificed::Token("Food")
-        || !can_pay(g, p, 1, "", false)
-        || g.player(p).library.len() <= 5
+        || (!crate::human::is_human(g, p) && (!can_pay(g, p, 1, "", false) || g.player(p).library.len() <= 5))
     {
         return Ok(());
     }
-    if !trigger_window(g, p, Some(src), "pay 1: look at the top two", Some(2.0))? || !can_pay(g, p, 1, "", false) {
+    if !trigger_window(g, p, Some(src), "pay 1: look at the top two", Some(2.0))? {
         return Ok(());
     }
-    pay(g, p, 1, "", false)?;
+    let person = crate::human::is_human(g, p);
+    if person {
+        let ask = "Trail of Crumbs: pay {1} to look at the top two cards?";
+        if !crate::human::defense::may_pay(g, p, 1, "", "Trail of Crumbs", ask)? {
+            return Ok(());
+        }
+    } else if !can_pay(g, p, 1, "", false) {
+        return Ok(());
+    } else {
+        pay(g, p, 1, "", false)?;
+    }
     let mut top = vec![];
     for _ in 0..g.player(p).library.len().min(2) {
         top.push(g.player_mut(p).library.pop().unwrap());
     }
     let perm: Vec<CardId> = top.iter().copied().filter(|&c| g.db.get(c).perm || g.db.get(c).land).collect();
-    if let Some(c) = max_by(&perm, |c| card_worth(g, p, c, false)) {
+    let pick = if person && !perm.is_empty() {
+        let labels: Vec<String> = perm.iter().map(|&c| g.db.get(c).name.to_string()).collect();
+        let ask = "Trail of Crumbs: put which card into your hand?";
+        crate::human::choices::choose(g, p, "choose", ask, &labels, Some("none"), None)?.map(|k| perm[k])
+    } else {
+        max_by(&perm, |c| card_worth(g, p, c, false))
+    };
+    if let Some(c) = pick {
         remove_card(&mut top, c);
         g.player_mut(p).hand.push(c);
     }
@@ -468,7 +484,7 @@ fn gravecrawler_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     g.player_mut(p).spells_this_turn += 1;
     on_cast(g, p, c)?;
     if counter_window(g, p, c, 3.0, vec![])? {
-        enter(g, p, c, Enter::default())?;
+        enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
     } else {
         g.player_mut(p).gy.push(c);
     }
@@ -556,7 +572,23 @@ fn fable_lore(g: &mut Game, src: Src, p: PlayerId) -> Res {
         return Ok(());
     }
     let lore = g.perm(src).data.int(DataKey::Lore);
-    if lore == 2 {
+    if lore == 2 && crate::human::is_human(g, p) {
+        let mut thrown = 0;
+        while thrown < 2 {
+            let hand = crate::engine::values::hand_proper(g, p);
+            let labels: Vec<String> = hand.iter().map(|&c| g.db.get(c).name.to_string()).collect();
+            let ask = "Fable of the Mirror-Breaker II: discard a card (then draw one)?";
+            if hand.is_empty() {
+                break;
+            }
+            let Some(k) = crate::human::choices::choose(g, p, "choose", ask, &labels, Some("no more"), None)? else {
+                break;
+            };
+            discard_cards(g, p, &[hand[k]])?;
+            thrown += 1;
+        }
+        draw(g, p, thrown, false)?;
+    } else if lore == 2 {
         let k = g.player(p).hand.len().min(2);
         let mut hand = g.player(p).hand.clone();
         sort_asc(&mut hand, |c| card_worth(g, p, c, false));

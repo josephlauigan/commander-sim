@@ -40,8 +40,8 @@ pub fn note_phase_holder(g: &mut Game, m: PermId, old: PlayerId) {
 
 /// `gain_control`: `new` gains control of m. Returns false if m is not on the battlefield. Control that was borrowed
 /// until end of turn is forgotten when a permanent change follows (the later effect wins); a creature already under
-/// `new`'s control only gets the longer duration. Attachments the creature carries stay attached; an Aura or
-/// Equipment itself is unattached when it changes hands.
+/// `new`'s control only gets the longer duration. Attachments the creature carries stay attached, and so does an Aura
+/// that changes hands (control of an Aura doesn't move it, CR 303.4e); an Equipment that changes hands is unattached.
 pub fn gain_control(g: &mut Game, new: PlayerId, m: PermId, dur: Duration) -> bool {
     if !g.perm(m).on_bf {
         return false;
@@ -54,9 +54,12 @@ pub fn gain_control(g: &mut Game, new: PlayerId, m: PermId, dur: Duration) -> bo
         let land = g.player(old).lands.contains(&m); // (a creature token land: Astral Dragon's copy)
         g.player_mut(old).lands.retain(|&x| x != m);
         g.player_mut(old).borrowed.retain(|&x| x != m);
+        let aura = g.perm(m).cd.is_some_and(|c| g.db.get(c).has_subtype("aura"));
         let x = g.perm_mut(m);
         x.owner = new;
-        x.attached = None;
+        if !aura {
+            x.attached = None;
+        }
         x.data.remove(DataKey::Kyodai); // Kyodai's "for as long as you control" grants end when he changes hands
         // a land that is no creature token is listed in `lands` alone
         if perm || !land {
@@ -143,6 +146,107 @@ pub fn end_links(g: &mut Game) {
         note_phase_holder(g, link.stolen, link.holder);
         gain_control(g, to, link.stolen, Duration::Permanent);
     }
+}
+
+/// CR 800.4a, as p leaves the game (the linked control effects have ended: `end_links`): every object p owns leaves
+/// with them, whoever controls it; the other control effects that gave p control end; what p still controls after that
+/// (it entered under p's control) is exiled. Spells and abilities of p's on the stack cease to exist.
+pub fn leave_game(g: &mut Game, p: PlayerId) {
+    let gone = |g: &mut Game, m: PermId| {
+        g.perm_mut(m).on_bf = false;
+        g.perm_mut(m).data.remove(DataKey::PhaseInWith);
+    };
+    // p's objects that others control
+    for q in 0..g.players.len() {
+        let q = PlayerId(q as u8);
+        if q == p {
+            continue;
+        }
+        let owned: Vec<PermId> =
+            g.player(q).perms.iter().chain(&g.player(q).lands).copied().filter(|&m| g.perm(m).orig == p).collect();
+        if owned.is_empty() {
+            continue;
+        }
+        let pl = g.player_mut(q);
+        pl.perms.retain(|m| !owned.contains(m));
+        pl.lands.retain(|m| !owned.contains(m));
+        pl.borrowed.retain(|m| !owned.contains(m));
+        for m in owned {
+            gone(g, m);
+        }
+    }
+    // what p controls: another player's objects go back or are exiled, p's own leave
+    let others: Vec<PermId> = g
+        .player(p)
+        .lands
+        .iter()
+        .copied()
+        .filter(|&l| g.perm(l).orig != p && !g.player(p).perms.contains(&l))
+        .collect();
+    g.player_mut(p).lands.retain(|l| !others.contains(l));
+    for m in std::mem::take(&mut g.player_mut(p).perms).into_iter().chain(others) {
+        let orig = g.perm(m).orig;
+        if orig == p || !g.player(orig).alive || !g.perm(m).on_bf {
+            gone(g, m);
+            continue;
+        }
+        let land = g.player(p).lands.contains(&m);
+        g.player_mut(p).lands.retain(|&x| x != m);
+        let under = match g.perm(m).data.get(DataKey::EnteredUnder) {
+            Some(&Val::Player(q)) => Some(q),
+            _ => None,
+        };
+        if under == Some(p) {
+            gone(g, m); // no control effect to end: it is exiled
+            if !g.perm(m).token
+                && let Some(c) = g.perm(m).cd
+            {
+                g.player_mut(orig).exile.push(c);
+            }
+            continue;
+        }
+        let to = under.filter(|&q| g.player(q).alive).unwrap_or(orig);
+        let x = g.perm_mut(m);
+        x.owner = to;
+        x.sick = true;
+        x.data.remove(DataKey::Kyodai);
+        // a land that is no creature token is listed in `lands` alone
+        let creature_token = land && g.is_creature(m);
+        if !land || creature_token {
+            g.player_mut(to).perms.push(m);
+        }
+        if land {
+            g.player_mut(to).lands.push(m);
+        }
+        crate::glog!(g, "    {} returns to {}", g.perm(m).name, g.player(to).name);
+    }
+    // token artifacts kept as counts: those p owns leave with p, those p held go back
+    for (holder, owner, n) in std::mem::take(&mut g.token_loans) {
+        if holder != p && owner != p {
+            g.token_loans.push((holder, owner, n));
+            continue;
+        }
+        let h = g.player_mut(holder);
+        let take = [n[0].min(h.treasures), n[1].min(h.clues), n[2].min(h.foods), n[3].min(h.bloods)];
+        h.treasures -= take[0];
+        h.clues -= take[1];
+        h.foods -= take[2];
+        h.bloods -= take[3];
+        h.tapped_treasures = h.tapped_treasures.min(h.treasures);
+        if holder == p && g.player(owner).alive {
+            let o = g.player_mut(owner);
+            o.treasures += take[0];
+            o.clues += take[1];
+            o.foods += take[2];
+            o.bloods += take[3];
+        }
+    }
+    for it in g.stack.iter_mut() {
+        if it.controller == p || it.ctx.owner == Some(p) {
+            it.countered = true;
+        }
+    }
+    g.bf_ver += 1;
 }
 
 /// the end-step return of creatures borrowed until end of turn by p (control goes back to the owner)

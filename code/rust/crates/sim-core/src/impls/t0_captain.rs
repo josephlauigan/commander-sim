@@ -901,8 +901,13 @@ fn sac_pick(g: &Game, p: PlayerId) -> Option<PermId> {
 /// Heroic Sacrifice (instant): until end of turn all damage that would be dealt to you and your creatures goes to the
 /// chosen creature instead. The AI casts it as the defender, after blocks, when the attack is dangerous
 /// (`sac_defend`); damage is redirected in combat (`sac_active`, `sac_payoff`).
-fn sac_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    if let Some(t) = sac_pick(g, p) {
+fn sac_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let chosen = if crate::human::is_human(g, p) {
+        ctx.target.filter(|&t| live(g, t) && g.perm(t).owner == p) // their target (human::specs)
+    } else {
+        sac_pick(g, p)
+    };
+    if let Some(t) = chosen {
         g.t0c.sac = Some((p, t, g.turn_stamp()));
         crate::glog!(
             g,
@@ -926,19 +931,26 @@ pub fn sac_active(g: &Game, d: PlayerId) -> Option<PermId> {
 pub fn sac_payoff(g: &mut Game, p: PlayerId, t: PermId, plus: i32) -> Res {
     let others: Vec<PermId> =
         g.player(p).perms.iter().copied().filter(|&m| m != t && live(g, m) && g.is_creature(m)).collect();
-    if let Some(m) = max_by(&others, |m| pval(g, m)) {
-        if plus > 0 {
-            repl::put_plus(g, m, plus);
-        }
-        draw(g, p, 1, false)?;
-        crate::glog!(
-            g,
-            "    Heroic Sacrifice: {} dies; its counters move to {} and {} draws",
-            g.perm(t).name,
-            g.perm(m).name,
-            pname(g, p)
-        );
+    // "put its counters on up to one target creature you control and draw a card": the draw needs no target
+    let to = if crate::human::is_human(g, p) {
+        let ask = "Heroic Sacrifice: which creature gets the counters?";
+        crate::human::cards::pick_perm(g, p, "target", ask, &others, Some("none"))?
+    } else {
+        max_by(&others, |m| pval(g, m))
+    };
+    if let Some(m) = to
+        && plus > 0
+    {
+        repl::put_plus(g, m, plus);
     }
+    draw(g, p, 1, false)?;
+    crate::glog!(
+        g,
+        "    Heroic Sacrifice: {} dies; its counters move to {} and {} draws",
+        g.perm(t).name,
+        to.map_or("no creature", |m| &*g.perm(m).name),
+        pname(g, p)
+    );
     Ok(())
 }
 

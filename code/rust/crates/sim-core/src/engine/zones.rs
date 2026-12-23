@@ -1001,14 +1001,51 @@ pub fn last_chance(g: &mut Game, q: PlayerId) -> Res<bool> {
         || grace_last_chance(g, q)?) // --- card-models-3: Angel's Grace (can't lose this turn)
 }
 
-/// the window before a shortcut loop takes q out, or takes q's permanents: a person gets priority to answer it, the AI
-/// casts what saves it (`last_chance`). True: q's life total can't change now
-pub fn loop_window(g: &mut Game, q: PlayerId) -> Res<bool> {
-    if g.humans.get(q).is_some() {
+fn window_key(g: &Game, q: PlayerId) -> (PlayerId, crate::state::TurnStamp, u64, usize) {
+    (q, g.turn_stamp(), g.bf_ver, g.player(q).hand.len())
+}
+
+/// person q was just given priority in a loop's window: with the board and their hand unchanged they passed it
+pub fn note_passed(g: &mut Game, q: PlayerId) {
+    let key = window_key(g, q);
+    g.window_passed.push(key);
+}
+
+/// which groups of the running line's pieces (`Game::loop_groups`) p has on the battlefield
+fn line_standing(g: &Game, p: PlayerId) -> Vec<bool> {
+    let pl = g.player(p);
+    g.loop_groups
+        .iter()
+        .map(|names| {
+            pl.perms.iter().chain(&pl.lands).any(|&m| {
+                let x = g.perm(m);
+                x.on_bf && !x.phased && x.owner == p && x.cd.is_some_and(|c| names.contains(&&*g.db.get(c).name))
+            })
+        })
+        .collect()
+}
+
+/// The window before a shortcut loop of p's takes q out, or takes q's permanents: a person gets priority to answer it,
+/// the AI casts what saves it (`last_chance`). Then what the loop needs is read again: false, a piece of p's line left
+/// (or the game ended) and the loop goes no further. Whether q can still lose is `still_dies`.
+pub fn loop_window(g: &mut Game, p: PlayerId, q: PlayerId) -> Res<bool> {
+    let before = line_standing(g, p);
+    if g.humans.get(q).is_none() {
+        last_chance(g, q)?;
+    } else if !g.window_passed.contains(&window_key(g, q)) {
         crate::human::human::loop_priority(g, q)?;
-        return Ok(g.player(q).life_locked);
+        note_passed(g, q);
     }
-    last_chance(g, q)
+    Ok(!g.over && g.player(p).alive && line_standing(g, p).iter().zip(&before).all(|(&now, &was)| now || !was))
+}
+
+/// losing to damage or life loss would still take q out: in the game, its life total can change, and nothing says it
+/// can't lose (read after every loop window)
+pub fn still_dies(g: &Game, q: PlayerId) -> bool {
+    g.player(q).alive
+        && !g.player(q).life_locked
+        && !crate::impls::t0_giada::cant_lose(g, q)
+        && !crate::impls::t6_stax::grace_active(g, q)
 }
 
 /// Angel's Grace in force for q this turn, or cast now (a Tier 6 seat holding it with {W} open): q can't lose
@@ -1725,6 +1762,18 @@ fn make_entry(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Made> {
             exc = Some(CopyExc { haste: a.haste || b.haste, revert_to: b.revert_to.or(a.revert_to), ..a });
         }
     }
+    // Containment Priest (614.1c, judged on the object as it would be there: a copy effect first)
+    if !how.was_cast && !how.token && !how.not_creature && g.db.get(cd).creature && repl::contained(g) {
+        let owner = how.orig.unwrap_or(p);
+        let card = phys.unwrap_or(cd);
+        if g.player(owner).is_commander(card) {
+            g.player_mut(owner).set_cmd_zone(card, true);
+        } else {
+            g.player_mut(owner).exile.push(card);
+        }
+        crate::glog!(g, "    Containment Priest: {} is exiled instead of entering", g.db.get(card).name);
+        return Ok(Made::Gone(g.new_perm(p, Some(cd), "Token", 0, 0))); // never on the battlefield
+    }
     let m = g.new_perm(p, Some(cd), "Token", 0, 0);
     g.perm_mut(m).token = how.token;
     g.enter_no += 1;
@@ -1745,6 +1794,9 @@ fn make_entry(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Made> {
     let (v_loy, v_undying, v_plus) = repl::enter_counters(g, p, m, loyalty, plus);
     let x = g.perm_mut(m);
     x.orig = how.orig.unwrap_or(p);
+    if x.orig != p {
+        x.data.set(DataKey::EnteredUnder, Val::Player(p));
+    }
     x.sick = how.sick && !haste;
     x.phys = phys;
     x.born = born;
@@ -2706,7 +2758,9 @@ pub fn archon_trig(g: &mut Game, p: PlayerId, q: Option<PlayerId>) -> Res {
     let Some(q) = q.or_else(|| max_by(&opps, |o| threat(g, p, o))) else { return Ok(()) };
     edict(g, q, false)?;
     let n = hand_count(g, q) as u64;
-    if n > 0 {
+    if crate::human::is_human(g, q) {
+        crate::engine::cast::discard_worst(g, q, 1)?; // the person chooses the card
+    } else if n > 0 {
         let i = g.rng.below(n) as usize;
         discard_index(g, q, i)?;
     }

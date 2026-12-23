@@ -819,6 +819,7 @@ fn horror_takes(g: &Game, p: PlayerId) -> Takes {
     let unlimited = g.perm(m).cd.map_or(Colors::NONE, |out| rock_colours(g, out)).union(rock_colours(g, c));
     let out = bf(g, p, THRASIOS);
     let found = out.is_none()
+        && !crate::engine::repl::contained(g)
         && unlimited.has('G')
         && unlimited.has('U')
         && bf(g, p, KINNAN).is_some_and(|k| check::works(g, p, k))

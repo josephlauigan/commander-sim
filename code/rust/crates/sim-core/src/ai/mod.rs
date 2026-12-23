@@ -223,13 +223,25 @@ fn cant_lose_now(g: &Game, q: PlayerId) -> bool {
 
 /// the opponents a line takes out (`takes`) lose; p wins when none is left
 pub fn win_over(g: &mut Game, p: PlayerId, takes: &crate::impls::line_check::Takes, how: &'static str) -> Res {
+    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let by_life = |q: PlayerId| !takes.alt && !takes.alt_who.contains(&q);
+    // the loop is one shortcut: everyone it would take out through their life answers it before anyone is gone, and
+    // then everything is read again
+    for &q in &opps {
+        if takes.who.contains(&q) && by_life(q) && !cant_lose_now(g, q) {
+            if !crate::engine::zones::loop_window(g, p, q)? {
+                crate::glog!(g, "    {}'s loop is broken before it finishes", g.player(p).name);
+                return crate::engine::life::check_state(g);
+            }
+        }
+    }
     let mut left = vec![];
-    for q in g.opps(p).collect::<Vec<_>>() {
+    for q in opps {
         if !takes.who.contains(&q) || cant_lose_now(g, q) {
             left.push(q);
             continue;
         }
-        if !takes.alt && !takes.alt_who.contains(&q) && crate::engine::zones::loop_window(g, q)? {
+        if by_life(q) && !crate::engine::zones::still_dies(g, q) {
             crate::glog!(g, "    {} survives: its life total can't change", g.player(q).name);
             left.push(q);
             continue;
@@ -671,8 +683,23 @@ pub fn combo_interrupted(g: &mut Game, p: PlayerId, which: &str, key: &[PermId])
         return Ok(true);
     }
     let qs: Vec<PlayerId> = g.after(p).collect();
+    let mut asked = false;
     for q in qs {
-        if !g.player(q).alive || q == p || g.over || crate::engine::values::silenced(g, q) {
+        if !g.player(q).alive || q == p || g.over {
+            continue;
+        }
+        if crate::human::is_human(g, q) {
+            // nothing of a person's is cast for them: they have priority and the board is looked at again
+            if !asked && let Some(&src) = key.first() {
+                asked = true;
+                let countered = crate::engine::stack::persons_window(g, p, src, "the loop's ability")?;
+                if countered || !crate::impls::combos::keys_stand(g, p, key) {
+                    return Ok(true);
+                }
+            }
+            continue;
+        }
+        if crate::engine::values::silenced(g, q) {
             continue;
         }
         if g.rng.random() > 0.95 {

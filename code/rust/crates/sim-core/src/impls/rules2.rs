@@ -395,7 +395,7 @@ fn woe_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     on_cast(g, p, c)?;
     let (ok, by) = crate::engine::stack::counter_window_by(g, p, c, 3.0, vec![])?;
     if ok {
-        enter(g, p, c, Enter { plus: 2, ..Enter::default() })?;
+        enter(g, p, c, Enter { was_cast: true, plus: 2, ..Enter::default() })?;
     } else {
         // countered: an escaped spell goes where the counter sends it, the graveyard for an ordinary one (the library for
         // Memory Lapse, the hand for Remand); escape exiles nothing afterwards
@@ -816,6 +816,7 @@ fn obnix_casualty(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = g.perm(src).owner;
+    let person = crate::human::is_human(g, o);
     let fod: Vec<PermId> = g
         .player(o)
         .perms
@@ -823,13 +824,17 @@ fn obnix_casualty(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         .copied()
         .filter(|&x| {
             g.is_creature(x)
-                && !g.perm(x).is_cmd
                 && x != src
-                && (g.perm(x).token || pval(g, x) < 3.0)
-                && epow(g, x) >= 2
+                && (person || (!g.perm(x).is_cmd && (g.perm(x).token || pval(g, x) < 3.0) && epow(g, x) >= 2))
         })
         .collect();
-    let Some(x) = max_by(&fod, |x| epow(g, x) as f64) else { return Ok(()) };
+    let x = if person {
+        let ask = "Ob Nixilis casualty: sacrifice which creature (X is its power)?";
+        crate::human::cards::pick_perm(g, o, "choose", ask, &fod, Some("none"))?
+    } else {
+        max_by(&fod, |x| epow(g, x) as f64)
+    };
+    let Some(x) = x else { return Ok(()) };
     let n = epow(g, x);
     die(g, x, "sac")?; // casualty: a cost paid as it's cast
     obnix_copy(g, o, src, n)
@@ -1431,7 +1436,12 @@ fn tithes_block(
     }
     let mut kept = vec![];
     for (a, b) in assign.drain(..).collect::<Vec<_>>() {
-        if can_pay(g, d, 1, "", false) {
+        if crate::human::is_human(g, d) {
+            let ask = format!("Archangel of Tithes: pay {{1}} so that {} can block?", g.perm(b).name);
+            if crate::human::defense::may_pay(g, d, 1, "", "Archangel of Tithes", &ask)? {
+                kept.push((a, b));
+            }
+        } else if can_pay(g, d, 1, "", false) {
             pay(g, d, 1, "", false)?;
             kept.push((a, b));
         }

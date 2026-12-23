@@ -210,6 +210,7 @@ fn dack_takes(g: &Game, p: PlayerId) -> Takes {
 fn ready_dack_spell(g: &Game, p: PlayerId) -> Ready {
     ready_with(
         dack_pieces(g, p).is_some()
+            && !repl::contained(g)
             && flicker_spell(g, p).is_some_and(|c| casts_in_a_row(g, p, &[(c, "hand")]))
             && !dack_takes(g, p).is_empty(),
     )
@@ -218,6 +219,7 @@ fn ready_dack_spell(g: &Game, p: PlayerId) -> Ready {
 fn ready_dack_running(g: &Game, p: PlayerId) -> Ready {
     ready_with(
         dack_pieces(g, p).is_some()
+            && !repl::contained(g)
             && flicker_spell(g, p).is_none()
             && preston_loop_capped(g, p)
             && !dack_takes(g, p).is_empty(),
@@ -359,7 +361,9 @@ fn current_line(g: &Game, p: PlayerId, spell_ok: bool) -> Option<DackLine> {
 
 fn ready_dack_flip(g: &Game, p: PlayerId) -> Ready {
     let spell = flicker_spell(g, p);
-    let Some(line) = current_line(g, p, spell.is_some()) else { return ready_with(false) };
+    let Some(line) = current_line(g, p, spell.is_some()).filter(|_| !repl::contained(g)) else {
+        return ready_with(false); // the flip puts its creatures onto the battlefield uncast
+    };
     let ok = match (line.spell, spell) {
         (true, Some(c)) => {
             let (gn, pips) = cost_of(g, p, c);
@@ -519,7 +523,8 @@ fn get_piece(g: &Game, p: PlayerId, names: &[&str]) -> Option<Src> {
         return None; // --- c1-t6-lines: Cursed Totem, a Pithing Needle naming Sisay, Arrest: the fetch can't be activated
     }
     let power = crate::engine::values::epow(g, sis);
-    names.iter().filter_map(|n| lib_card(g, p, n)).find(|&c| (g.db.get(c).cmc as i32) < power).map(Src::Fetch)
+    let fits = |c: CardId| (g.db.get(c).cmc as i32) < power && !(g.db.get(c).creature && repl::contained(g));
+    names.iter().filter_map(|n| lib_card(g, p, n)).find(|&c| fits(c)).map(Src::Fetch)
 }
 
 impl Plan {
@@ -760,6 +765,9 @@ fn colors_among(g: &Game, p: PlayerId, casts: &[CardId]) -> u32 {
 /// enter trigger untaps it again, so a tapped Tender no longer makes the line not ready (it stopped Unicorn "for no
 /// game reason" after the first fetch)
 fn uni_plan(g: &Game, p: PlayerId, in_line: bool) -> Option<Plan> {
+    if repl::contained(g) {
+        return None; // Emiel's blinks: Derevi does not come back
+    }
     let mut plan = Plan::default();
     if bf(g, p, DEREVI).is_none() {
         plan.add(get_piece(g, p, &[DEREVI])?);
@@ -1017,6 +1025,9 @@ fn x_tutor(g: &Game, p: PlayerId, piece: &str) -> Option<(CardId, u32, String)> 
     }
     let c = lib_card(g, p, piece)?;
     let d = g.db.get(c);
+    if repl::contained(g) && d.creature {
+        return None; // the tutor puts it onto the battlefield uncast
+    }
     let (green, human) = (d.colors.has('G'), d.has_subtype("human"));
     X_TUTORS.iter().find_map(|&(t, any, humans)| {
         if (!any && !green) || (!humans && human) {

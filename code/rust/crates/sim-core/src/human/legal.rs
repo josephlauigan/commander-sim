@@ -11,10 +11,11 @@ use crate::state::{Game, Perm, Step};
 use crate::tag::Tag;
 use std::sync::OnceLock;
 
-/// Teferi's Protection and The One Ring give protection from everything.
+/// Teferi's Protection and The One Ring give protection from everything; shroud (Solitary Confinement) stops q's own
+/// spells and abilities too.
 pub fn player_targetable(g: &Game, q: PlayerId) -> bool {
-    let q = g.player(q);
-    q.alive && !q.life_locked && !q.ring_prot
+    let x = g.player(q);
+    x.alive && !x.life_locked && !x.ring_prot && !crate::engine::hooks::any_player_shroud(g, q)
 }
 
 type Guesser = fn(&Game, &Perm) -> Option<String>;
@@ -204,7 +205,8 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
     if d.land {
         return Some(format!("{name} is a land: play it as your land drop instead."));
     }
-    if d.tag(Tag::Ctr) {
+    // (Icy Reception and Amazing Acrobatics have a mode that counters nothing)
+    if d.tag(Tag::Ctr) && !matches!(&*name, "Icy Reception" | "Amazing Acrobatics") {
         return Some(format!("{name} counters a spell: cast it when a spell you can counter is cast."));
     }
     if engine::values::silenced(g, p) {

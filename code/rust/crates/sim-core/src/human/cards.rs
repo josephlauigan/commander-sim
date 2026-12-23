@@ -1665,6 +1665,9 @@ fn hand_ways(name: &str) -> Option<Vec<(&'static str, HandFn)>> {
             ("cast it ({W}{W})", cast_normally),
             ("cast it face down as a 2/2 creature for {3} (morph)", morph_cast),
         ],
+        "Talon Gates of Madara" => {
+            vec![("put it onto the battlefield ({4}, at instant speed)", crate::impls::t6_lands::gates_person)]
+        }
         "Everflowing Chalice" => {
             vec![("cast it, kicked as many times as you choose (multikicker {2})", chalice_person)]
         }

@@ -27,12 +27,12 @@ use crate::engine::mana::{can_pay_spell, cost_of};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::trigger_window;
-use crate::engine::values::{card_name, epow, etgh, has_type, pval, untargetable};
+use crate::engine::values::{card_name, epow, etgh, has_type, indestructible, pval, untargetable};
 use crate::engine::zones::{draw, enter_token_copy_with, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::impls::combos::{Combo, Ready};
+use crate::impls::combos::{Combo, Kill, Ready, can_kill};
 use crate::impls::lands::{can_pay_without, pay_without, sac_land};
 use crate::impls::line_check::{self as check, Takes};
 use crate::impls::t45_urdragon::dragon_card;
@@ -316,6 +316,16 @@ fn wrathfuls_for(g: &Game, m: PermId) -> usize {
     named(g, owner(g, m), WRATHFUL).into_iter().map(|w| 1 + crate::engine::stack::extra_for(g, w)).sum()
 }
 
+/// the opponent of `faces` that n damage kills: the one with the most life that still dies
+fn wrathful_kill(g: &Game, p: PlayerId, faces: &[PlayerId], life: &dyn Fn(PlayerId) -> i32, n: i32) -> Option<PlayerId> {
+    let lethal: Vec<PlayerId> = faces
+        .iter()
+        .copied()
+        .filter(|&q| life(q) <= n && can_kill(g, p, q, Kill::Damage))
+        .collect();
+    max_by(&lethal, |q| life(q) as f64)
+}
+
 /// p's Dragon deals n damage to any target that isn't a Dragon: an opponent it kills (the one with the most life
 /// that still dies), else the best non-Dragon creature it kills, else the opponent with the least life
 pub fn wrathful_deal(g: &mut Game, p: PlayerId, n: i32) -> Res {
@@ -326,8 +336,7 @@ pub fn wrathful_deal(g: &mut Game, p: PlayerId, n: i32) -> Res {
     let opps: Vec<PlayerId> = g.opps(p).collect();
     let mut faces = crate::engine::choice::target_opps(g, p);
     faces.retain(|&q| !crate::engine::life::prevents_damage(g, q, Some(p)));
-    let lethal: Vec<PlayerId> = faces.iter().copied().filter(|&q| g.player(q).life <= n.saturating_mul(mult)).collect();
-    if let Some(q) = max_by(&lethal, |q| g.player(q).life as f64) {
+    if let Some(q) = wrathful_kill(g, p, &faces, &|q| g.player(q).life, n.saturating_mul(mult)) {
         crate::glog!(g, "    Wrathful Red Dragon: {} damage to {}", n, g.player(q).name);
         crate::engine::life::lose_life(g, q, n, Some(p), "triggers", None)?;
         return crate::engine::life::check_state(g);
@@ -341,6 +350,7 @@ pub fn wrathful_deal(g: &mut Game, p: PlayerId, n: i32) -> Res {
                 && !has_type(g, m, "dragon")
                 && !untargetable(g, m)
                 && !repl::no_damage(g, m)
+                && !indestructible(g, m)
                 && etgh(g, m) <= n.saturating_mul(mult)
         })
         .collect();
@@ -348,7 +358,10 @@ pub fn wrathful_deal(g: &mut Game, p: PlayerId, n: i32) -> Res {
         crate::glog!(g, "    Wrathful Red Dragon: {} damage to {}", n, g.perm(b).name);
         return apply_removal(g, Some(p), b, &format!("dmg{}", n.saturating_mul(mult)), None);
     }
-    if let Some(q) = crate::engine::zones::min_by(&faces, |q| g.player(q).life as f64) {
+    // damage that wears down an opponent who can die, the lowest life first
+    let can: Vec<PlayerId> = faces.iter().copied().filter(|&q| can_kill(g, p, q, Kill::Damage)).collect();
+    let rest = if can.is_empty() { &faces } else { &can };
+    if let Some(q) = crate::engine::zones::min_by(rest, |q| g.player(q).life as f64) {
         crate::glog!(g, "    Wrathful Red Dragon: {} damage to {}", n, g.player(q).name);
         crate::engine::life::lose_life(g, q, n, Some(p), "triggers", None)?;
         crate::engine::life::check_state(g)?;
@@ -410,20 +423,22 @@ pub fn chunks_kill(lives: &mut [i32], chunks: usize, n: i32) -> usize {
     dead
 }
 
-/// the opponents the Dragons' 13-damage hits (one target each) kill, the lowest life first
+/// the opponents the Dragons' 13-damage hits (one target each) kill, each aimed as `wrathful_deal` aims it
 fn act_takes(g: &Game, p: PlayerId) -> Takes {
-    let mut left = wrathful_wipe(g, 13).into_iter().filter(|x| x.0 == p).count();
-    let mut opps = check::pinged(g, p).who;
-    opps.sort_by_key(|&q| g.player(q).life);
-    opps.retain(|&q| {
-        let need = ((g.player(q).life.max(1) + 12) / 13) as usize;
-        let dies = need <= left;
-        if dies {
-            left -= need;
+    let hits = wrathful_wipe(g, 13).into_iter().filter(|x| x.0 == p).count();
+    let mut left: Vec<(PlayerId, i32)> = check::pinged(g, p).who.iter().map(|&q| (q, g.player(q).life)).collect();
+    let mut dead = vec![];
+    for _ in 0..hits {
+        let faces: Vec<PlayerId> = left.iter().map(|x| x.0).collect();
+        let life = |q: PlayerId| left.iter().find(|x| x.0 == q).map_or(0, |x| x.1);
+        if let Some(q) = wrathful_kill(g, p, &faces, &life, 13) {
+            left.retain(|x| x.0 != q);
+            dead.push(q);
+        } else if let Some(q) = crate::engine::zones::min_by(&faces, |q| life(q) as f64) {
+            left.iter_mut().filter(|x| x.0 == q).for_each(|x| x.1 -= 13);
         }
-        dies
-    });
-    Takes::life(opps)
+    }
+    Takes::life(dead)
 }
 
 /// Wrathful Red Dragon on the battlefield and Blasphemous Act castable from hand: 13 damage per Dragon of yours (per

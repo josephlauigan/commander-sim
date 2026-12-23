@@ -279,7 +279,14 @@ fn serpents(g: &Game, p: PlayerId, koma: PermId) -> Vec<PermId> {
 
 /// sacrifice another Serpent (its cost): false when there is none
 fn sac_serpent(g: &mut Game, p: PlayerId, koma: PermId) -> Res<bool> {
-    let Some(&s) = serpents(g, p, koma).first() else { return Ok(false) };
+    let all = serpents(g, p, koma);
+    let s = if crate::human::is_human(g, p) {
+        let ask = "Koma: sacrifice which other Serpent for indestructible?";
+        crate::human::cards::pick_perm(g, p, "choose", ask, &all, Some("none"))?
+    } else {
+        all.first().copied()
+    };
+    let Some(s) = s else { return Ok(false) };
     crate::glog!(g, "    {} sacrifices {} (Koma)", pname(g, p), g.perm(s).name);
     crate::engine::zones::die(g, s, "sac")?;
     Ok(true)

@@ -1031,7 +1031,6 @@ fn aluren_line_needs_no_mana() {
 
 /// Containment Priest: a creature that enters and wasn't cast is exiled, so no flicker loop
 #[test]
-#[ignore = "adv3: Containment Priest does nothing in the engine, open"]
 fn containment_priest_stops_the_flicker_line() {
     let (mut g, part) = board("flicker");
     perm(&mut g, Q, "Containment Priest");

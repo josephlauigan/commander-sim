@@ -60,6 +60,8 @@ pub enum ReplFx {
     Manufactor,
     /// Hushbringer: creatures entering or dying don't trigger abilities
     Hushbringer,
+    /// Containment Priest: a nontoken creature that would enter without having been cast is exiled instead
+    Containment,
     /// Laboratory Maniac, Jace, Wielder of Mysteries: a draw from an empty library wins instead
     LabMan,
     /// Spelunking: lands you control enter untapped
@@ -82,7 +84,8 @@ pub struct Named {
 }
 
 /// the named replacement effects: one entry per card the engine knew by name
-pub const NAMED: [Named; 16] = [
+pub const NAMED: [Named; 17] = [
+    Named { name: "Containment Priest", ev: Ev::Enter, fx: ReplFx::Containment },
     Named { name: "Hardened Scales", ev: Ev::Counters, fx: ReplFx::Scales },
     Named { name: "Vorinclex, Monstrous Raider", ev: Ev::Counters, fx: ReplFx::Vorinclex },
     Named { name: "Solemnity", ev: Ev::Counters, fx: ReplFx::Solemnity },
@@ -746,11 +749,15 @@ pub fn no_damage(g: &Game, m: PermId) -> bool {
         && !g.unpreventable()
 }
 
+/// the until-end-of-turn mark of a creature whose combat damage is prevented (Kor Haven)
+pub const NO_COMBAT_DAMAGE: &str = "no_combat_damage";
+
 /// all damage m would deal is prevented (Old Fat Spider's chapter II; Arachnogenesis and Galadhrim Ambush: combat
-/// damage by non-Spiders / non-Elves this turn)
+/// damage by non-Spiders / non-Elves this turn; Kor Haven)
 pub fn source_prevented(g: &Game, m: PermId) -> bool {
     !g.unpreventable()
-        && (crate::impls::mine::damage_prevented(g, m)
+        && (g.perm(m).eot_kw.contains(&NO_COMBAT_DAMAGE)
+            || crate::impls::mine::damage_prevented(g, m)
             || crate::impls::titania::spider_fog(g, m)
             || crate::impls::t3_marwyn::elf_fog(g, m))
 }
@@ -818,6 +825,11 @@ pub fn no_graveyard(g: &Game, p: PlayerId) -> bool {
 /// Laboratory Maniac / Jace: p controls one: a draw from an empty library wins
 pub fn labman(g: &Game, p: PlayerId) -> bool {
     controls(g, p, ReplFx::LabMan)
+}
+
+/// Containment Priest, anyone's: a nontoken creature that would enter without having been cast is exiled instead
+pub fn contained(g: &Game) -> bool {
+    g.players.iter().filter(|q| q.alive).any(|q| controls(g, q.id, ReplFx::Containment))
 }
 
 // ================================================================== triggers

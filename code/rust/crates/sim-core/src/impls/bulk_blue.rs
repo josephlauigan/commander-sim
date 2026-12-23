@@ -259,10 +259,19 @@ pub fn spirit_token(g: &mut Game, p: PlayerId) -> Res {
 /// Phantom Interference cast as a counterspell ({1}{U}) with {3} to spare: the Spirit mode too (spree). Pays the
 /// extra cost; true if it did.
 pub fn spree_extra(g: &mut Game, q: PlayerId, ctr: CardId) -> Res<bool> {
-    if &*g.db.get(ctr).name != "Phantom Interference" || !can_pay_spell(g, q, ctr, 3, "", false) {
+    if &*g.db.get(ctr).name != "Phantom Interference" {
         return Ok(false);
     }
-    pay_spell(g, q, ctr, 3, "", false)?;
+    if crate::human::is_human(g, q) {
+        let ask = "Phantom Interference: pay {3} more for a 2/2 Spirit too?";
+        if !crate::human::defense::may_pay(g, q, 3, "", "the Spirit mode", ask)? {
+            return Ok(false);
+        }
+    } else if !can_pay_spell(g, q, ctr, 3, "", false) {
+        return Ok(false);
+    } else {
+        pay_spell(g, q, ctr, 3, "", false)?;
+    }
     crate::glog!(g, "    {} also chooses the Spirit mode", pname(g, q));
     Ok(true)
 }
@@ -270,6 +279,10 @@ pub fn spree_extra(g: &mut Game, q: PlayerId, ctr: CardId) -> Res<bool> {
 /// Amazing Acrobatics countered a spell: its other mode taps one or two target creatures (opposing ones: the biggest
 /// that are untapped)
 pub fn acrobatics_tap(g: &mut Game, q: PlayerId) -> Res {
+    if crate::human::is_human(g, q) {
+        // "one or both": whether to tap, and which creatures, is theirs
+        return crate::human::defense::tap_creatures(g, q, "Amazing Acrobatics");
+    }
     tap_best(g, q, 2);
     Ok(())
 }

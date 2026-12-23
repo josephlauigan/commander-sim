@@ -1361,7 +1361,7 @@ fn use_protector(g: &mut Game, p: PlayerId, i: usize, src: Option<PermId>, m: Op
             g.player_mut(p).cast_names.insert(c);
             on_cast(g, p, c)?;
             if name == "Restoration Angel" {
-                enter(g, p, c, Enter::default())?;
+                enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
             }
         }
         _ => {

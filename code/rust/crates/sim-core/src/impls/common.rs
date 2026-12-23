@@ -896,7 +896,8 @@ fn hero_of_iroas(g: &Game, src: Src, caster: PlayerId, c: CardId) -> i32 {
 type SacFx = fn(&mut Game, PlayerId, PermId, PermId) -> Res;
 
 fn bombard(g: &mut Game, p: PlayerId, _src: PermId, _m: PermId) -> Res {
-    let os = crate::engine::choice::target_opps(g, p);
+    let mut os = crate::engine::choice::target_opps(g, p);
+    os.retain(|&q| !crate::engine::life::prevents_damage(g, q, Some(p)));
     if os.is_empty() {
         return Ok(());
     }
@@ -2827,7 +2828,7 @@ pub(crate) fn dauthi_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res
     g.player_mut(q).exile.take(c);
     crate::glog!(g, "  Dauthi Voidwalker: {} plays {} free", player_name(g, p), g.db.get(c).name);
     if g.db.get(c).perm {
-        enter(g, p, c, Enter { orig: Some(q), ..Enter::default() })?;
+        enter(g, p, c, Enter { was_cast: true, orig: Some(q), ..Enter::default() })?;
     } else {
         g.player_mut(p).hand.push(c);
         cast_card(g, p, c, "hand", Ctx { owner: Some(q), ..Ctx::default() })?; // still q's: back to q's graveyard
@@ -3013,8 +3014,8 @@ fn spore_frog(
     d: PlayerId,
     assign: &mut Vec<(PermId, PermId)>,
 ) -> Res {
-    if d != owner(g, src) || g.fog == Some(g.turn_stamp()) {
-        return Ok(());
+    if d != owner(g, src) || g.fog == Some(g.turn_stamp()) || crate::human::is_human(g, d) {
+        return Ok(()); // (a person sacrifices theirs: `human::defense`)
     }
     let incoming: i32 = atk.iter().filter(|&&a| !assign.iter().any(|x| x.0 == a)).map(|&a| epow(g, a)).ssum();
     if incoming as f64 >= (6.0f64).max(g.player(d).life as f64 * 0.35) {

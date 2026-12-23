@@ -209,6 +209,7 @@ pub fn cascade(g: &mut Game, o: PlayerId, mv: u32, who: &str) -> Res<bool> {
         } else {
             !g.db.get(h).tag(Tag::Ctr)
         };
+        let person = human_of(g, o).is_some();
         if want && castable(g, o, h, "lib") {
             g.last_x = 0; // cast free: X is 0
             if jodah {
@@ -218,8 +219,16 @@ pub fn cascade(g: &mut Game, o: PlayerId, mv: u32, who: &str) -> Res<bool> {
             }
             crate::glog!(g, "    {who} reveals {} ({} other cards): cast free", cname(g, h), seen.len());
             crate::engine::cast::clear_mana_record(g);
-            cast_card(g, o, h, "lib", Ctx::default())?;
-            cast = true;
+            if person {
+                // their targets; cancelled: it goes to the bottom with the rest
+                cast = crate::human::defense::cast_free(g, o, h, None)?;
+                if !cast {
+                    seen.push(h);
+                }
+            } else {
+                cast_card(g, o, h, "lib", Ctx::default())?;
+                cast = true;
+            }
         } else {
             crate::glog!(g, "    {who} reveals {} ({} other cards): not cast", cname(g, h), seen.len());
             seen.push(h);
@@ -1247,7 +1256,12 @@ pub fn discover(g: &mut Game, o: PlayerId, n: u32, src_name: &str) -> Res {
         seen.push(x);
     }
     if let Some(h) = hit {
-        if castable(g, o, h, "lib") && !(g.db.get(h).tag(Tag::Ctr) && g.stack.is_empty()) {
+        if crate::human::is_human(g, o) {
+            // "cast it without paying its mana cost or put it into your hand": theirs to say
+            if !crate::human::defense::may_cast_free(g, o, h, None, src_name)? {
+                g.player_mut(o).hand.push(h);
+            }
+        } else if castable(g, o, h, "lib") && !(g.db.get(h).tag(Tag::Ctr) && g.stack.is_empty()) {
             g.last_x = 0;
             crate::glog!(g, "    {src_name}: discover {n} casts {}", cname(g, h));
             crate::engine::cast::clear_mana_record(g);
@@ -1295,10 +1309,17 @@ fn caparocti(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) 
 /// (pub(crate) for card-models-2: Skithiryx)
 pub(crate) fn regen(g: &mut Game, m: PermId, gn: u32, pips: &str) -> Res<bool> {
     let p = owner(g, m);
-    if !can_pay(g, p, gn, pips, false) {
+    if crate::human::is_human(g, p) {
+        let name = g.perm(m).name;
+        let ask = format!("{name} would be destroyed: pay to regenerate it?");
+        if !crate::human::defense::may_pay(g, p, gn, pips, "regeneration", &ask)? {
+            return Ok(false);
+        }
+    } else if !can_pay(g, p, gn, pips, false) {
         return Ok(false);
+    } else {
+        pay(g, p, gn, pips, false)?;
     }
-    pay(g, p, gn, pips, false)?;
     g.perm_mut(m).tapped = true;
     crate::glog!(g, "    {} regenerates", g.perm(m).name);
     Ok(true)
@@ -1317,7 +1338,7 @@ fn korlash_regen(g: &mut Game, m: PermId) -> Res<bool> {
 /// Cromat, before attacking: {U}{R} for flying when the defenders have no fliers to block, {R}{W} pumps with spare
 /// mana (the blocker-destroy and top-of-library abilities are not used)
 fn cromat_combat(g: &mut Game, src: Src, p: PlayerId) -> Res {
-    if p != owner(g, src) || g.perm(src).tapped || g.perm(src).sick {
+    if p != owner(g, src) || g.perm(src).tapped || g.perm(src).sick || crate::human::is_human(g, p) {
         return Ok(());
     }
     let opp_fly = g
@@ -1581,8 +1602,8 @@ fn darien_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 /// Sisters of Stone Death: {B}{G}: exile a creature blocking the Sisters (the lure and the {2}{B} reanimation of
 /// exiled creatures are not used; Python also notes the exiled card in `data['sisters']`, which nothing reads)
 fn sisters(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: PlayerId, assign: &mut Assign) -> Res {
-    if p != owner(g, src) || !atk.contains(&src) {
-        return Ok(());
+    if p != owner(g, src) || !atk.contains(&src) || crate::human::is_human(g, p) {
+        return Ok(()); // (a person activates it: `human::defense`)
     }
     let Some(b) = assign.iter().find(|x| x.0 == src).map(|x| x.1) else { return Ok(()) };
     if on(g, d, b) && can_pay(g, p, 0, "BG", false) && !untargetable(g, b) {

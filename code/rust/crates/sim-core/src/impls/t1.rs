@@ -723,15 +723,25 @@ fn lys(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
 
 /// Elf lord; pays G to draw on Elf casts when it can
 fn leafcrowned(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
-    if caster == g.perm(src).owner
-        && g.db.get(c).creature
-        && card_sub(g, c, "elf")
-        && can_pay(g, caster, 0, "G", false)
-        && g.player(caster).hand.len() < 7
-        && trigger_window(g, caster, Some(src), "pay {G}: draw a card", None)?
-        && can_pay(g, caster, 0, "G", false)
-    {
-        pay(g, caster, 0, "G", false)?;
+    if caster != g.perm(src).owner || !g.db.get(c).creature || !card_sub(g, c, "elf") {
+        return Ok(());
+    }
+    let person = crate::human::is_human(g, caster);
+    let ok = |g: &Game| {
+        if person {
+            crate::human::defense::can_pay(g, caster, 0, "G")
+        } else {
+            g.player(caster).hand.len() < 7 && can_pay(g, caster, 0, "G", false)
+        }
+    };
+    if ok(g) && trigger_window(g, caster, Some(src), "pay {G}: draw a card", None)? && ok(g) {
+        if person {
+            if !crate::human::defense::may_pay(g, caster, 0, "G", "a card", "Leaf-Crowned Visionary: pay {G} to draw?")? {
+                return Ok(());
+            }
+        } else {
+            pay(g, caster, 0, "G", false)?;
+        }
         draw(g, caster, 1, false)?;
     }
     Ok(())

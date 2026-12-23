@@ -242,7 +242,19 @@ pub fn unblockable_by(g: &Game, b: PermId, a: PermId) -> bool {
 
 /// Venomous Brutalizer: when it enters, you may pay {1}{G}; if you do, proliferate
 fn brutalizer_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
-    if m != src || !can_pay(g, p, 1, "G", false) {
+    if m != src {
+        return Ok(());
+    }
+    if crate::human::is_human(g, p) {
+        if crate::human::defense::can_pay(g, p, 1, "G")
+            && trigger_window(g, p, Some(src), "pay {1}{G}: proliferate", None)?
+            && crate::human::defense::may_pay(g, p, 1, "G", "Venomous Brutalizer", "Pay {1}{G} to proliferate?")?
+        {
+            super::common::proliferate(g, p, 1)?;
+        }
+        return Ok(());
+    }
+    if !can_pay(g, p, 1, "G", false) {
         return Ok(());
     }
     let (total, _) = doubling_gain(g, p);

@@ -154,8 +154,11 @@ fn obedience_extort(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res
     if caster != owner(g, src) || g.perm(src).phased || !g.perm(src).on_bf {
         return Ok(());
     }
+    let person = crate::human::is_human(g, caster);
     let hybrid = |g: &Game| -> Option<&'static str> {
-        if total_mana(g, caster, false) < 3 {
+        if person {
+            ["W", "B"].into_iter().find(|c| crate::human::defense::can_pay(g, caster, 0, c))
+        } else if total_mana(g, caster, false) < 3 {
             None
         } else if can_pay(g, caster, 0, "W", false) {
             Some("W")
@@ -169,7 +172,13 @@ fn obedience_extort(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res
         return Ok(());
     }
     let Some(sym) = hybrid(g) else { return Ok(()) };
-    pay(g, caster, 0, sym, false)?;
+    if person {
+        if !crate::human::defense::may_pay(g, caster, 0, sym, "extort", "Extort: pay {W/B}?")? {
+            return Ok(());
+        }
+    } else {
+        pay(g, caster, 0, sym, false)?;
+    }
     let mut n = 0;
     for q in g.opps(caster).collect::<Vec<_>>() {
         lose_life(g, q, 1, Some(caster), intern("drain"), None)?;

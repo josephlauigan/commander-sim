@@ -360,7 +360,8 @@ function onEvent(ev, draw = true) {
       return;
     }
     const winner = ev.winner && ev.winner === me.seat ? 'you won' : ((me.names && me.names[ev.winner]) || ev.winner || 'no winner');
-    $('#prompt').replaceChildren(el('h3', {}, `Game over: ${winner}${ev.how ? ` (${ev.how})` : ''}`),
+    const result = ev.how === 'draw' ? 'the game is a draw' : `${winner}${ev.how ? ` (${ev.how})` : ''}`;
+    $('#prompt').replaceChildren(el('h3', {}, `Game over: ${result}`),
       el('div', { class: 'row' }, tools.compare ? el('button', { class: 'primary', onclick: showReview }, 'Review the game') : null,
         me.host && !two() ? el('button', { onclick: sameSeed }, 'Play this seed again') : null,
         me.host ? el('button', { onclick: saveGame }, 'Save game') : null,
@@ -606,7 +607,7 @@ function renderReview() {
   const { summary: m, decisions } = reviewData;
   const rows = decisions.filter((d) => !diffsOnly || d.differs);
   $('#review').replaceChildren(
-    el('h2', {}, m.won ? `You won in round ${m.rounds}` : m.winner ? `${m.winner} won in round ${m.rounds}${m.how ? ` (${m.how})` : ''}` : `No winner after ${m.rounds} rounds`),
+    el('h2', {}, m.won ? `You won in round ${m.rounds}` : m.winner ? `${m.winner} won in round ${m.rounds}${m.how ? ` (${m.how})` : ''}` : m.how === 'draw' ? `A draw in round ${m.rounds}` : `No winner after ${m.rounds} rounds`),
     el('p', { class: 'summary' }, `${m.answers} answers in all; ${m.decisions} decisions the AI weighs, ${m.compared} compared: `,
       el('b', {}, `${m.matched} matched the AI`), `, `, el('b', { class: 'worse' }, `${m.worse} clearly worse`),
       ` (the AI's choice scored ${m.worse_margin} or more higher).`),

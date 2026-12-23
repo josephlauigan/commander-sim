@@ -260,10 +260,28 @@ fn ready_prismari(g: &Game, p: PlayerId) -> Ready {
         gn += bg;
         pips.push_str(&bp);
     }
-    if !can_pay(g, p, gn, &pips, false) {
+    if !can_pay(g, p, gn, &pips, false) || !loop_reaches(g, p, act) {
         return no();
     }
     ok_ready()
+}
+
+/// whether the loop's mana, fuel and cards last until every opponent's library is empty: the steps played on a copy of
+/// the game in which p's library holds as many plain cards (and Prismari), so no order is read and nothing milled adds
+/// mana, and the opponents hold no cards (they answer at the real steps)
+fn loop_reaches(g: &Game, p: PlayerId, act: bool) -> bool {
+    let Some(plain) = g.db.id("Island") else { return false };
+    let mut c = g.clone();
+    c.log = None;
+    let mut lib = vec![plain; c.player(p).library.len()];
+    if act && let (Some(top), Some(x)) = (lib.last_mut(), g.db.id(PRISMARI)) {
+        *top = x;
+    }
+    c.player_mut(p).library = lib;
+    for q in g.opps(p) {
+        c.player_mut(q).hand.clear();
+    }
+    PRISMARI_STEPS.iter().all(|s| matches!((s.run)(&mut c, p), Ok(true)))
 }
 
 /// the combos of this module (chained after the others by `combos::all`)

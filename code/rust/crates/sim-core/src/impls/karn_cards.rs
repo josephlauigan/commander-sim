@@ -697,6 +697,12 @@ fn portal_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     for q in g.opps(p).collect::<Vec<_>>() {
+        if crate::human::is_human(g, q) {
+            for i in 1..=3 {
+                crate::engine::zones::edict_nth(g, q, false, i, 3)?; // the person chooses
+            }
+            continue;
+        }
         let mut cs: Vec<PermId> =
             g.player(q).perms.iter().copied().filter(|&x| live(g, x) && g.is_creature(x)).collect();
         cs.sort_by(|&a, &b| pval(g, a).total_cmp(&pval(g, b)));

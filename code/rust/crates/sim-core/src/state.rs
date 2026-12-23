@@ -88,6 +88,9 @@ pub enum DataKey {
     /// wherever it is by then (a Silumgar steal that ended, any change of control while phased out; see
     /// `control::note_phase_holder`). Every site that phases a permanent in or takes it off the battlefield must clear it.
     PhaseInWith,
+    /// it entered the battlefield under this player's control with a card another owns (a reanimation, a free cast):
+    /// no control effect gave them it, so it is exiled when they leave the game (CR 800.4a)
+    EnteredUnder,
     /// Ferocity of the Hunt was on the creature as it died: its card returns to the battlefield tapped
     Ferocity,
     /// Kaya's Ghostform was on the creature as it left: its card returns under this player (a `Val::Player`)
@@ -1442,6 +1445,8 @@ pub struct Game {
     pub pump_live: bool,
     /// blocking creatures in the combat being resolved
     pub blocking: Vec<PermId>,
+    /// who blocks whom in that combat: (attacker, blocker)
+    pub block_pairs: Vec<(PermId, PermId)>,
     /// a fog this turn (Spore Frog): no combat damage
     pub fog: Option<TurnStamp>,
     /// "end the combat phase" (Mandate of Peace) was cast: the current combat skips its remaining steps (cleared by `combat`)
@@ -1669,6 +1674,14 @@ pub struct Game {
     /// the life-gain / life-loss loops of this turn (Sanguine Bond with Exquisite Blood and their like): each player's
     /// steps, and the opponent a person named for theirs (`impls/t4.rs`)
     pub drain_loop: crate::impls::t4::LoopRecord,
+    /// the card names (one group per piece) of the combo line now running, read around its loop windows
+    pub loop_groups: &'static [&'static [&'static str]],
+    /// the colours of the source whose targets are being chosen or checked (CR 702.11c: hexproof from a colour)
+    pub targeting: crate::cards::Colors,
+    /// token artifacts kept as counts that changed hands: (holder, their owner, [Treasures, Clues, Food, Blood])
+    pub token_loans: Vec<(PlayerId, PlayerId, [u32; 4])>,
+    /// the persons who passed a loop's window, at what board and hand size: not asked again there for the same loop
+    pub window_passed: Vec<(PlayerId, TurnStamp, u64, usize)>,
     /// creatures that died this turn while Mahadi, Emporium Master was out (t4's `g.deaths_turn`, current turn only)
     pub deaths_turn: Option<(TurnStamp, i32)>,
     /// The Eternal Wanderer's exiles, back at their owner's next end step: (owner, card) (zur's `g.zur_due`)
@@ -1780,6 +1793,7 @@ impl Game {
             selfpt: false,
             pump_live: false,
             blocking: vec![],
+            block_pairs: vec![],
             fog: None,
             end_combat: false,
             fog_spiders: None,
@@ -1879,6 +1893,10 @@ impl Game {
             blink_depth: 0,
             sphinx_depth: 0,
             drain_loop: (None, 0, vec![]),
+            loop_groups: &[],
+            targeting: crate::cards::Colors::NONE,
+            token_loans: vec![],
+            window_passed: vec![],
             deaths_turn: None,
             zur_due: vec![],
             resto_target: None,

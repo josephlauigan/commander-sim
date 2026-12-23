@@ -464,8 +464,26 @@ fn etali_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
         }
     }
     got.sort_by(|a, b| card_worth(g, o, b.0, false).total_cmp(&card_worth(g, o, a.0, false)));
+    let person = crate::human::is_human(g, o);
     for (c, q) in got {
-        if g.over || !g.player(o).alive || !etali_wants(g, c) || !castable(g, o, c, "lib") {
+        if g.over || !g.player(o).alive || g.db.get(c).land || !castable(g, o, c, "lib") {
+            continue;
+        }
+        if person {
+            // "you may cast any number of them": each is asked
+            let ask = format!("Etali: cast {} without paying its mana cost?", cname(g, c));
+            if !crate::human::choices::yes_no(g, o, &ask)? {
+                continue;
+            }
+            let Some(i) = g.player(q).exile.iter().position(|&x| x == c) else { continue };
+            g.player_mut(q).exile.remove(i);
+            mark_exile_cast(g, o, c);
+            if !crate::human::defense::cast_free(g, o, c, (q != o).then_some(q))? {
+                g.player_mut(q).exile.push(c);
+            }
+            continue;
+        }
+        if !etali_wants(g, c) {
             continue;
         }
         let Some(i) = g.player(q).exile.iter().position(|&x| x == c) else { continue };

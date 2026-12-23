@@ -590,16 +590,34 @@ fn tide(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 /// {B}, sacrifice another Elf (the least valuable, worth less than Rhys): regenerate
 fn rhys_regen(g: &mut Game, m: PermId) -> Res<bool> {
     let p = owner(g, m);
-    if !can_pay(g, p, 0, "B", false) {
-        return Ok(false);
-    }
-    let fod: Vec<PermId> =
-        elves_of(g, p).into_iter().filter(|&x| x != m && !no_sac(g, x) && !g.perm(x).is_cmd).collect();
-    let Some(f) = min_by(&fod, |x| sac_worth(g, x)) else { return Ok(false) };
-    if pval(g, f) >= pval(g, m) {
-        return Ok(false);
-    }
-    pay(g, p, 0, "B", false)?;
+    let person = crate::human::is_human(g, p);
+    let fod: Vec<PermId> = elves_of(g, p)
+        .into_iter()
+        .filter(|&x| x != m && !no_sac(g, x) && (person || !g.perm(x).is_cmd))
+        .collect();
+    let f = if person {
+        if fod.is_empty() || !crate::human::defense::can_pay(g, p, 0, "B") {
+            return Ok(false);
+        }
+        let ask = "Rhys the Exiled would be destroyed: sacrifice which Elf to regenerate him ({B})?";
+        let Some(f) = crate::human::cards::pick_perm(g, p, "choose", ask, &fod, Some("let him die"))? else {
+            return Ok(false);
+        };
+        if !crate::human::mana::pay_cost_ask(g, p, 0, "B", "regeneration", None)? {
+            return Ok(false);
+        }
+        f
+    } else {
+        if !can_pay(g, p, 0, "B", false) {
+            return Ok(false);
+        }
+        let Some(f) = min_by(&fod, |x| sac_worth(g, x)) else { return Ok(false) };
+        if pval(g, f) >= pval(g, m) {
+            return Ok(false);
+        }
+        pay(g, p, 0, "B", false)?;
+        f
+    };
     crate::glog!(g, "    {} pays {{B}} and sacrifices {} to regenerate Rhys", pname(g, p), g.perm(f).name);
     die(g, f, "sac")?;
     if !ability_window(g, p, Some(m), "regenerate Rhys the Exiled", Some(3.0), Some(m))? || !g.perm(m).on_bf {

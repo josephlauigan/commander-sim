@@ -660,7 +660,8 @@ pub fn blocks_hooks(g: &mut Game, p: PlayerId, atk: &[PermId], d: PlayerId, assi
 
 /// After blocks (ais.py): cards in the attacker's hand ('hand_blocks'); an outside
 /// defender's 'defend' hooks (Yawgmoth), hand answers ('hand_defend') and lands ('land_defend'); an outside attacker's
-/// ninjutsu.
+/// ninjutsu. These are the AI's plays: nothing a person holds is cast, activated or paid here. A person has the declare
+/// blockers step's priority for their own (`human::defense` for the cards that need it) and is asked about ninjutsu.
 pub fn defend_hooks(
     g: &mut Game,
     p: PlayerId,
@@ -668,12 +669,15 @@ pub fn defend_hooks(
     d: PlayerId,
     assign: &mut Vec<(PermId, PermId)>,
 ) -> Res {
-    for c in g.player(p).hand.clone() {
-        if let Some(f) = imp_of(g, c).and_then(|i| i.hand_blocks) {
-            f(g, c, p, atk, d, assign)?;
+    let (person_atk, person_def) = (crate::human::is_human(g, p), crate::human::is_human(g, d));
+    if !person_atk {
+        for c in g.player(p).hand.clone() {
+            if let Some(f) = imp_of(g, c).and_then(|i| i.hand_blocks) {
+                f(g, c, p, atk, d, assign)?;
+            }
         }
     }
-    if !crate::ai::is_main(hand_key(g, d)) {
+    if !person_def && !crate::ai::is_main(hand_key(g, d)) {
         if !g.hooks.is_empty() {
             for (src, imp) in hooks::hooked(g, Event::Defend) {
                 (imp.defend.unwrap())(g, src, d, p, atk, assign)?;
@@ -696,7 +700,7 @@ pub fn defend_hooks(
             }
         }
     }
-    if !crate::ai::is_main(hand_key(g, p)) {
+    if person_atk || !crate::ai::is_main(hand_key(g, p)) {
         ninjutsu(g, p, atk, d, assign)?;
     }
     Ok(())
@@ -776,6 +780,9 @@ pub fn ring_attack(g: &mut Game, p: PlayerId, atk: &[PermId]) -> Res {
 
 /// CI.hand_cards(p, 'hand_attack'): cards in p's hand as p attacks d
 pub fn hand_attack(g: &mut Game, p: PlayerId, atk: &[PermId], d: PlayerId) -> Res {
+    if crate::human::is_human(g, p) {
+        return Ok(()); // the AI's plays from hand: a person casts theirs with their own priority
+    }
     for c in g.player(p).hand.clone() {
         if let Some(f) = imp_of(g, c).and_then(|i| i.hand_attack) {
             f(g, c, p, atk, d)?;

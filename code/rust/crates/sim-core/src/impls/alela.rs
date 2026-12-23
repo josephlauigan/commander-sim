@@ -778,7 +778,11 @@ fn prison_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if p != g.perm(src).owner {
         return Ok(());
     }
-    if g.player(p).energy >= 1 && g.perm(src).data.truthy(DataKey::Oring) {
+    let has = g.player(p).energy >= 1 && g.perm(src).data.truthy(DataKey::Oring);
+    let pays = has
+        && (!crate::human::is_human(g, p)
+            || crate::human::choices::yes_no(g, p, "Static Prison: pay {E}? (otherwise it is sacrificed)")?);
+    if pays {
         g.player_mut(p).energy -= 1;
         crate::glog!(g, "    Static Prison: {} pays {{E}} ({} left)", pname(g, p), g.player(p).energy);
     } else if trigger_window(g, p, Some(src), "sacrifice it (no energy)", Some(2.0))? && controls(g, p, src) {

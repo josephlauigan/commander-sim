@@ -245,9 +245,9 @@ pub fn untargetable_by_its_controller(g: &Game, m: PermId, source: Colors) -> bo
     crate::impls::zur::untargetable_by_you(g, m) || equipped(g, m, Tag::Cloak) || protected_from(g, m, source)
 }
 
-/// q can't be the target of opponents' spells and abilities (Shalai, Voice of Plenty)
+/// q can't be the target of opponents' spells and abilities (Shalai, Voice of Plenty; shroud stops them too)
 pub fn player_hexproof(g: &Game, q: PlayerId) -> bool {
-    crate::engine::hooks::any_player_hexproof(g, q)
+    crate::engine::hooks::any_player_hexproof(g, q) || crate::engine::hooks::any_player_shroud(g, q)
 }
 
 /// Veil of Summer has resolved for p this turn: p's spells can't be countered, and p has hexproof from blue and black

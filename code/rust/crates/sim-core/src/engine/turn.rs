@@ -925,7 +925,14 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
 fn random_discards(g: &mut Game, p: PlayerId) -> Res {
     for q in g.opps(p).collect::<Vec<_>>() {
         let n = crate::engine::values::hand_count(g, q) as u64;
-        if n > 0 {
+        if crate::human::is_human(g, q) {
+            // the person chooses (Nicol Bolas: "exiles a card from their hand or a permanent they control")
+            if g.player(p).perms.iter().any(|&m| g.perm(m).cd.is_some_and(|c| g.db.get(c).tag(Tag::Bolas))) {
+                crate::human::defense::exile_own(g, q, "Nicol Bolas")?;
+            } else {
+                crate::engine::cast::discard_worst(g, q, 1)?;
+            }
+        } else if n > 0 {
             let i = g.rng.below(n) as usize;
             discard_index(g, q, i)?;
         }

@@ -51,10 +51,18 @@ fn worth_proliferating(g: &Game, p: PlayerId) -> bool {
 // ================================================================== Ezuri, Stalker of Spheres
 fn ezuri_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let o = g.perm(src).owner;
-    if m != src || !worth_proliferating(g, o) || !can_pay(g, o, 3, "", false) {
+    if m != src {
         return Ok(());
     }
-    pay(g, o, 3, "", false)?;
+    if crate::human::is_human(g, o) {
+        if !crate::human::defense::may_pay(g, o, 3, "", "Ezuri", "Ezuri: pay {3} to proliferate twice?")? {
+            return Ok(());
+        }
+    } else if !worth_proliferating(g, o) || !can_pay(g, o, 3, "", false) {
+        return Ok(());
+    } else {
+        pay(g, o, 3, "", false)?;
+    }
     crate::glog!(g, "    Ezuri: pays {{3}} and proliferates twice");
     proliferate(g, o, 2)
 }
@@ -65,10 +73,15 @@ fn observer_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if m == src || g.perm(m).owner != o || !g.is_creature(m) || !live(g, src) {
         return Ok(());
     }
-    if !worth_proliferating(g, o) || !can_pay(g, o, 2, "", false) {
+    if crate::human::is_human(g, o) {
+        if !crate::human::defense::may_pay(g, o, 2, "", "Tainted Observer", "Tainted Observer: pay {2} to proliferate?")? {
+            return Ok(());
+        }
+    } else if !worth_proliferating(g, o) || !can_pay(g, o, 2, "", false) {
         return Ok(());
+    } else {
+        pay(g, o, 2, "", false)?;
     }
-    pay(g, o, 2, "", false)?;
     crate::glog!(g, "    Tainted Observer: pays {{2}} and proliferates");
     proliferate(g, o, 1)
 }

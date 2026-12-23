@@ -211,6 +211,13 @@ pub fn gy_left(g: &mut Game, p: PlayerId, n: usize) -> Res {
 // ------------------------------------------------------------------ the spells
 /// a hand-reveal discard: the opponent with the best card `ok` accepts loses it (you choose)
 fn hand_attack(g: &mut Game, p: PlayerId, ok: fn(&Game, CardId) -> bool, what: &str) -> Res {
+    if crate::human::is_human(g, p) {
+        // "target opponent reveals their hand; you choose": a person chooses both
+        let opps = alive_opps(g, p);
+        let Some(q) = crate::human::defense::pick_opponent(g, p, &opps, what)? else { return Ok(()) };
+        let cands: Vec<CardId> = crate::engine::values::hand_proper(g, q).into_iter().filter(|&c| ok(g, c)).collect();
+        return crate::human::defense::take_from(g, p, q, &cands, what);
+    }
     let mut best: Option<(PlayerId, CardId, f64)> = None;
     for q in alive_opps(g, p) {
         for &c in &g.player(q).hand {
@@ -346,6 +353,10 @@ fn omens(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let opps = alive_opps(g, p);
     // the opponent hurt most: the one holding the most cards
     let Some(q) = max_by(&opps, |q| g.player(q).hand.len() as f64) else { return Ok("gy") };
+    if crate::human::is_human(g, q) {
+        crate::engine::cast::discard_worst(g, q, x as u32)?; // the person chooses
+        return Ok("gy");
+    }
     for _ in 0..x {
         let hand = g.player(q).hand.clone();
         let Some(c) = min_by(&hand, |c| card_worth(g, q, c, false)) else { break };

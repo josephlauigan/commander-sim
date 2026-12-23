@@ -1018,6 +1018,9 @@ fn agent_piece(g: &Game, p: PlayerId) -> Option<(Vec<PermId>, Vec<CardId>)> {
 /// blinks; re-pairing Deadeye with Agent of Treachery takes every permanent
 fn deadeye_ready(g: &Game, p: PlayerId) -> Ready {
     let (Some(d), Some(n)) = (mine(g, p, DRAKE), mine(g, p, DEADEYE)) else { return not_ready() };
+    if crate::engine::repl::contained(g) {
+        return not_ready(); // the blinked creatures do not come back
+    }
     // the blink is the pair's ability, the untap and the theft enters triggers
     // (Drake untaps the lands, which must make more than the {1}{U} of the blink for the Agent's blinks: three lands, or
     // fewer that make three)

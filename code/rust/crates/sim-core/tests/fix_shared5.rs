@@ -191,8 +191,8 @@ fn a_draw_loop_needs_a_finisher_and_the_draws() {
     for _ in 0..3 {
         token(&mut g, P, 1);
     }
-    // (Chulane, three tokens, the Drake and Craterhoof: +6/+6 takes nobody from 40)
-    assert_eq!(show(&g, LINE), "-");
+    // (six creatures, +6/+6; the Drake is sick: Chulane 8, three tokens 7 each and Craterhoof 11 are 40, one player)
+    assert_eq!(show(&g, LINE), "1");
     for q in [Q, R, S] {
         g.player_mut(q).life = 6;
     }
@@ -306,7 +306,7 @@ fn the_ai_breaks_an_endless_drain_with_a_sacrifice_or_it_is_a_draw() {
     let mut g = endless(false);
     life::gain(&mut g, P, 1).unwrap();
     stack::settle_stack(&mut g).unwrap();
-    assert_eq!((g.over, g.winner, g.wintype), (true, None, Some("timeout")));
+    assert_eq!((g.over, g.winner, g.wintype), (true, None, Some("draw")));
 }
 
 #[test]

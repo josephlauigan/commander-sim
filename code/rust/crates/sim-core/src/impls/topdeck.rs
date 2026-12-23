@@ -197,6 +197,7 @@ fn visions(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 /// Sensei's Divining Top: {1}: look at the top three and rearrange them (each upkeep, before the draw)
 fn top_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if p != g.perm(src).owner
+        || crate::human::is_human(g, p)
         || g.perm(src).tapped
         || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)
     {
@@ -212,8 +213,8 @@ fn top_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
 /// combo piece, or with Bolas's Citadel, where Top can be cast again for 1 life)
 fn top_draw(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
     let Some(&c) = g.player(p).library.last() else { return Ok(vec![]) };
-    if p != g.perm(src).owner || g.perm(src).tapped {
-        return Ok(vec![]);
+    if p != g.perm(src).owner || g.perm(src).tapped || crate::human::is_human(g, p) {
+        return Ok(vec![]); // a person's is listed with their abilities (`human::defense`)
     }
     let citadel = g.player(p).perms.iter().any(|&m| g.perm(m).cd.is_some_and(|x| g.db.get(x).tag(Tag::Citadel)));
     if !citadel && desire(g, p, c) < 150.0 {
@@ -236,6 +237,13 @@ fn top_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !ability_window(g, p, Some(src), "draw, then Top goes on top", None, None)? {
         return Ok(true);
     }
+    draw_then_top(g, p, src)?;
+    Ok(true)
+}
+
+/// Sensei's Divining Top's {T} ability as it resolves: draw a card, then put Top on top of its owner's library
+pub fn draw_then_top(g: &mut Game, p: PlayerId, src: PermId) -> Res {
+    let on = |g: &Game| g.perm(src).on_bf && g.perm(src).owner == p;
     draw(g, p, 1, false)?;
     if on(g) {
         leave(g, src)?;
@@ -244,7 +252,7 @@ fn top_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         }
     }
     crate::glog!(g, "  {} draws with Sensei's Divining Top (Top goes on top)", g.player(p).name);
-    Ok(true)
+    Ok(())
 }
 
 /// Scroll Rack: {1}, {T}: exile any number of cards from hand face down, put that many from the top into hand, then
@@ -253,6 +261,7 @@ fn top_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 fn rack(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let pl = g.player(p);
     if p != g.perm(src).owner
+        || crate::human::is_human(g, p)
         || g.perm(src).tapped
         || !can_pay(g, p, 1, "", false)
         || pl.hand.is_empty()

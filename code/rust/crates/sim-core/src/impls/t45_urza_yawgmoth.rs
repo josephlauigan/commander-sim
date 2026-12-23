@@ -1004,6 +1004,7 @@ fn plunderer_plan(g: &Game, p: PlayerId) -> Plan {
     let in_gy = |n: &str| g.player(p).gy.iter().copied().find(|&c| cname(g, c) == n);
     // the Skeleton returns by its own ability, Gravecrawler is cast again each time
     let skel = !stopped(g, SKELETON)
+        && !crate::engine::repl::contained(g)
         && !crate::impls::t6_stax::needle_stops(g, SKELETON)
         && (on_bf(g, p, SKELETON).is_some() || (in_gy(SKELETON).is_some() && can_pay(g, p, 1, "B", false)));
     let zombie =

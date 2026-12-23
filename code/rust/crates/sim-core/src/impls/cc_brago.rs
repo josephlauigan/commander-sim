@@ -150,7 +150,9 @@ const AGENT_STEP: Step = Step {
 /// Ghostly Flicker castable in hand, and a way to Agent of Treachery
 pub fn flicker_ready(g: &Game, p: PlayerId) -> Ready {
     let (Some(d), Some(a)) = (mine(g, p, DRAKE), mine(g, p, ARCH)) else { return (false, vec![], vec![]) };
-    let Some(f) = castable_held(g, p, FLICKER) else { return (false, vec![], vec![]) };
+    let Some(f) = castable_held(g, p, FLICKER).filter(|_| !crate::engine::repl::contained(g)) else {
+        return (false, vec![], vec![]);
+    };
     // Archaeomancer's trigger returns the Flicker, cast again and again
     let again = check::graveyard_works(g, p) && check::recasts(g, p, f, "hand");
     if lands(g, p) < 4 || !again || !check::enters_work(g, p, true) {
@@ -216,7 +218,9 @@ fn kitten_pick(g: &Game, p: PlayerId) -> Option<(PermId, CardId)> {
 
 fn kitten_ready(g: &Game, p: PlayerId) -> Ready {
     let (Some(k), Some(a)) = (mine(g, p, KITTEN), mine(g, p, ARCH)) else { return (false, vec![], vec![]) };
-    let Some((m, c)) = kitten_pick(g, p) else { return (false, vec![], vec![]) };
+    let Some((m, c)) = kitten_pick(g, p).filter(|_| !crate::engine::repl::contained(g)) else {
+        return (false, vec![], vec![]);
+    };
     // (Archaeomancer takes the flicker spell back from the graveyard)
     if !check::graveyard_works(g, p) || !check::recasts(g, p, c, "hand") || !check::enters_work(g, p, true) {
         return (false, vec![], vec![]);
@@ -259,6 +263,44 @@ const KITTEN_STEPS: &[Step] = &[
 /// the mana a loop that untaps p's lands again and again adds: far more than any turn can use
 const LOOP_MANA: u32 = 60;
 
+/// Treasures, Food, Clues and Blood are kept as counts, but they are permanents: the Agent takes them like any other (not
+/// those of a player whose permanents are phased out: Teferi's Protection)
+fn take_token_artifacts(g: &mut Game, p: PlayerId, opps: &[PlayerId]) {
+    for &q in opps {
+        let x = g.player_mut(q);
+        if x.ring_prot && x.life_locked {
+            continue;
+        }
+        let got = (
+            std::mem::take(&mut x.treasures),
+            std::mem::take(&mut x.tapped_treasures),
+            std::mem::take(&mut x.clues),
+            std::mem::take(&mut x.foods),
+            std::mem::take(&mut x.bloods),
+        );
+        if got == (0, 0, 0, 0, 0) {
+            continue;
+        }
+        g.token_loans.push((p, q, [got.0, got.2, got.3, got.4]));
+        let me = g.player_mut(p);
+        me.treasures += got.0;
+        me.tapped_treasures += got.1;
+        me.clues += got.2;
+        me.foods += got.3;
+        me.bloods += got.4;
+        crate::glog!(
+            g,
+            "    {} takes {}'s Treasures ({}), Clues ({}), Food ({}) and Blood ({})",
+            g.player(p).name,
+            g.player(q).name,
+            got.0,
+            got.2,
+            got.3,
+            got.4
+        );
+    }
+}
+
 /// The loop blinks Agent of Treachery again and again: p takes every opposing permanent the Agent can legally target and,
 /// since the mana creature untaps the lands each time, has any amount of the mana they make. Nobody is out of the game for
 /// it: the game goes on.
@@ -267,8 +309,7 @@ pub(crate) fn steal_finish(g: &mut Game, p: PlayerId) -> Res {
     let opps: Vec<PlayerId> = g.opps(p).collect();
     // a shortcut: each opponent may answer it first (Teferi's Protection phases their permanents out)
     for &q in &opps {
-        crate::engine::zones::loop_window(g, q)?;
-        if g.over {
+        if !crate::engine::zones::loop_window(g, p, q)? {
             return Ok(());
         }
     }
@@ -290,19 +331,38 @@ pub(crate) fn steal_finish(g: &mut Game, p: PlayerId) -> Res {
     }
     g.player_mut(p).mana.add(Kind::C, LOOP_MANA);
     crate::glog!(g, "    {} has unlimited mana", g.player(p).name);
-    // each blink is a new enters trigger with its own target (ward is paid from the loop's mana)
-    let targets: Vec<PermId> =
-        opps.iter().flat_map(|&q| g.player(q).perms.iter().chain(&g.player(q).lands).copied()).collect();
-    for m in targets {
-        if !check::enters_work(g, p, true) {
-            break; // the loop took what stops it (none is taken that way today)
+    take_token_artifacts(g, p, &opps);
+    // each blink is a new enters trigger with its own target (ward is paid from the loop's mana). A permanent that
+    // makes others harder to take (the ward or hexproof it gives them) is taken first
+    let mut tried: Vec<PermId> = vec![];
+    while check::enters_work(g, p, true) {
+        let left: Vec<PermId> = opps
+            .iter()
+            .flat_map(|&q| g.player(q).perms.iter().chain(&g.player(q).lands).copied())
+            .filter(|m| !tried.contains(m) && !g.player(p).perms.contains(m) && !g.player(p).lands.contains(m))
+            .collect();
+        let legal = |g: &Game, m: PermId| crate::engine::choice::perm_legal(g, p, Some(agent), m, &|_, _| true);
+        let cands: Vec<PermId> = left.iter().copied().filter(|&m| legal(g, m)).collect();
+        let Some(&first) = cands.first() else { break };
+        let hard: Vec<PermId> =
+            left.iter().copied().filter(|&m| !legal(g, m) || crate::engine::ward::has_ward(g, m)).collect();
+        let mut best = (0, first);
+        if !hard.is_empty() {
+            for &c in &cands {
+                let was = g.perm(c).phased;
+                g.perm_mut(c).phased = true; // the board without it
+                let eases = hard
+                    .iter()
+                    .filter(|&&m| m != c && legal(g, m) && !crate::engine::ward::has_ward(g, m))
+                    .count();
+                g.perm_mut(c).phased = was;
+                if eases > best.0 {
+                    best = (eases, c);
+                }
+            }
         }
-        if g.player(p).perms.contains(&m) || g.player(p).lands.contains(&m) {
-            continue;
-        }
-        if crate::engine::choice::perm_legal(g, p, Some(agent), m, &|_, _| true) {
-            crate::engine::control::steal(g, p, m, crate::engine::control::Duration::Permanent)?;
-        }
+        tried.push(best.1);
+        crate::engine::control::steal(g, p, best.1, crate::engine::control::Duration::Permanent)?;
         if g.over {
             return Ok(());
         }

@@ -350,7 +350,13 @@ pub static COMBOS: [Combo; 1] = [Combo {
 /// When it enters, sacrifice two lands: the least useful others, itself when there aren't two
 fn lotus_etb(g: &mut Game, p: PlayerId, l: PermId) -> Res {
     for _ in 0..2 {
-        let x = worst_land(g, p, Some(l)).unwrap_or(l);
+        let x = if crate::human::is_human(g, p) {
+            let lands = g.player(p).lands.clone();
+            let ask = "Lotus Field: sacrifice which land?";
+            crate::human::cards::pick_perm(g, p, "choose", ask, &lands, None)?.unwrap_or(l)
+        } else {
+            worst_land(g, p, Some(l)).unwrap_or(l)
+        };
         if !g.player(p).lands.contains(&x) {
             break;
         }

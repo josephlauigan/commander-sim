@@ -1218,13 +1218,19 @@ fn gitrog_up(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if !trigger_window(g, p, Some(src), "sacrifice it unless you sacrifice a land", None)? || !on(g, p, src) {
         return Ok(());
     }
-    if g.player(p).lands.len() >= 4 {
-        let lands = g.player(p).lands.clone();
-        let l = first_min(&lands, |l| {
+    let lands = g.player(p).lands.clone();
+    let chosen = if crate::human::is_human(g, p) {
+        let ask = "The Gitrog Monster: sacrifice which land? (none: the Monster is sacrificed)";
+        crate::human::cards::pick_perm(g, p, "choose", ask, &lands, Some("none"))?
+    } else if lands.len() >= 4 {
+        first_min(&lands, |l| {
             let land = g.perm(l);
             (!land.tapped, g.db.get(land.card()).tags.str(Tag::C).map_or(0, |s| s.chars().count()))
         })
-        .unwrap();
+    } else {
+        None
+    };
+    if let Some(l) = chosen {
         let cd = g.perm(l).card();
         if remove_land(g, p, l, Some(crate::engine::zones::Zone::Gy)) {
             crate::engine::hooks::fire_trigger_for_land(g, l, Event::LandGy, Call::Cards { p, cards: vec![cd] })?;
@@ -1822,7 +1828,7 @@ fn value_blink_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         }
     } else {
         g.resto_target = t; // its enters trigger blinks this one
-        let r = enter(g, p, c, Enter::default());
+        let r = enter(g, p, c, Enter { was_cast: true, ..Enter::default() });
         g.resto_target = None;
         r?;
     }

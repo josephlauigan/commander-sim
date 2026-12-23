@@ -3104,7 +3104,9 @@ fn ralz_minus1(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if ability_window_card(g, p, cd, "-1", None, None)? {
         for q in g.opps(p).collect::<Vec<_>>() {
             let n = crate::engine::values::hand_count(g, q);
-            if n > 0 {
+            if crate::human::is_human(g, q) {
+                crate::engine::cast::discard_worst(g, q, 1)?; // the person chooses the card
+            } else if n > 0 {
                 let i = g.rng.below(n as u64) as usize;
                 discard_index(g, q, i)?;
             }
@@ -4193,9 +4195,10 @@ fn loop_kills(name: &str, names: &[&str]) -> bool {
     name.starts_with("Nim") && names.contains(&"Triskelion") // infinite mana: Deathmantle keeps returning Triskelion
 }
 
-/// mine.loops_blocked: graveyard hate or Hushbringer: nothing that dies comes back, or its triggers don't happen
+/// mine.loops_blocked: graveyard hate, Hushbringer or Containment Priest: nothing that dies comes back, or its triggers
+/// don't happen
 pub(crate) fn loops_blocked(g: &Game, p: PlayerId) -> bool {
-    repl::no_graveyard(g, p) || repl::hushed(g)
+    repl::no_graveyard(g, p) || repl::hushed(g) || repl::contained(g)
 }
 
 /// mine.seph_loops: the loops p can run now: (loop index, key permanents, kills)
@@ -4482,7 +4485,7 @@ pub fn resto_cast(g: &mut Game, p: PlayerId, m: PermId, why: &str) -> Res<bool> 
     }
     remove_card(&mut g.player_mut(p).gy, c);
     g.resto_target = Some(m);
-    let r = enter(g, p, c, Enter::default());
+    let r = enter(g, p, c, Enter { was_cast: true, ..Enter::default() });
     g.resto_target = None;
     r?;
     g.player_mut(p).stat(intern(&format!("resto_{why}")), 1);
@@ -4957,7 +4960,7 @@ pub fn triad_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
             crate::engine::turn::play_land_card(g, p, c, "plays")?; // Triple Triad: a land drop
         } else if perm {
             g.player_mut(d).exile.remove(i);
-            enter(g, p, c, Enter { orig: Some(d), ..Enter::default() })?;
+            enter(g, p, c, Enter { was_cast: true, orig: Some(d), ..Enter::default() })?;
         } else if castable(g, p, c, "hand") {
             g.player_mut(d).exile.remove(i);
             g.player_mut(p).hand.push(c);

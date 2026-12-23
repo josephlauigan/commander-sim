@@ -911,7 +911,21 @@ fn smash_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
 /// does it in its own main phase when the land drop is spent (to phase out a creature before combat), and as the
 /// defender against an attacker worth at least 5 (phasing it out of the attack)
 fn gates_phase(g: &mut Game, p: PlayerId, l: PermId) -> Res<Option<PermId>> {
-    let Some(t) = super::common::best_opp_creature(g, p, |m| pval(g, m) >= 3.0) else { return Ok(None) };
+    let t = if crate::human::is_human(g, p) {
+        // "up to one target creature": anyone's, or none
+        let all: Vec<PermId> = g
+            .players
+            .iter()
+            .filter(|q| q.alive)
+            .flat_map(|q| q.perms.iter().copied())
+            .filter(|&m| g.is_creature(m) && !g.perm(m).phased && crate::impls::vondam_elspeth::may_target(g, p, m))
+            .collect();
+        let ask = "Talon Gates of Madara: which creature phases out?";
+        crate::human::cards::pick_perm(g, p, "target", ask, &all, Some("none"))?
+    } else {
+        super::common::best_opp_creature(g, p, |m| pval(g, m) >= 3.0)
+    };
+    let Some(t) = t else { return Ok(None) };
     if ability_window_card(g, p, g.perm(l).card(), "target creature phases out", None, Some(t))? && g.perm(t).on_bf {
         g.perm_mut(t).phased = true;
         if !g.control_links.is_empty() {
@@ -951,7 +965,38 @@ fn gates_put(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<PermId>> {
     Ok(t)
 }
 
+/// q holds Talon Gates and has the {4} to put it onto the battlefield at instant speed (a person's reason to be given
+/// priority)
+pub fn gates_ready(g: &Game, q: PlayerId, c: CardId, have: u32) -> bool {
+    &*g.db.get(c).name == "Talon Gates of Madara" && have >= 4 && g.player(q).hand.contains(&c)
+}
+
+/// a person's "{4}: Put this card from your hand onto the battlefield", paid from their pool
+pub fn gates_person(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<String>> {
+    if !g.player(p).hand.contains(&c) {
+        return Ok(Some("Talon Gates of Madara is not in your hand.".into()));
+    }
+    if crate::impls::t6_stax::needle_stops(g, &g.db.get(c).name) {
+        return Ok(Some("Pithing Needle names Talon Gates: its activated abilities can't be activated.".into()));
+    }
+    if let Some(why) = crate::human::mana::pay_from_pool(g, p, 4, "") {
+        return Ok(Some(format!("Can't put Talon Gates onto the battlefield. {why}")));
+    }
+    let i = g.player(p).hand.iter().position(|&x| x == c).unwrap();
+    g.player_mut(p).hand.remove(i);
+    let l = g.add_land(p, c, false);
+    crate::glog!(g, "  {} puts Talon Gates of Madara onto the battlefield", g.player(p).name);
+    for _ in 0..crate::engine::hooks::enters_trigger_times(g, p, Some(l), Some(l)) {
+        gates_phase(g, p, l)?;
+    }
+    crate::engine::zones::landfall(g, p)?;
+    Ok(None)
+}
+
 fn gates_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
+    if crate::human::is_human(g, p) {
+        return Ok(vec![]); // a person's: `gates_person` (human::cards::hand_ways)
+    }
     let pl = g.player(p);
     let allowed = 1 + crate::cardcode::extra_lands(g, p) + pl.extra_land_now;
     if post != Some(false) || g.active != Some(p) || pl.lands_played < allowed || !pl.hand.contains(&c) {

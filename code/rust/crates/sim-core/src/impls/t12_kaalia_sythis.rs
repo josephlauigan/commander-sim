@@ -707,13 +707,22 @@ fn weaver_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     if caster != o || !live(g, src) || x.tapped || x.sick || !g.db.get(c).types.has(Types::ENCHANTMENT) {
         return Ok(());
     }
-    if !DRAW_ENGINES.iter().any(|n| mine(g, o, n).is_some_and(|m| is_ench(g, m))) || !can_pay(g, o, 0, "G", false) {
+    let person = crate::human::is_human(g, o);
+    let can = if person { crate::human::defense::can_pay(g, o, 0, "G") } else { can_pay(g, o, 0, "G", false) };
+    if !DRAW_ENGINES.iter().any(|n| mine(g, o, n).is_some_and(|m| is_ench(g, m))) || !can {
         return Ok(());
     }
     if crate::cardcode::ability_locked(g, src, o) {
         return Ok(());
     }
-    pay(g, o, 0, "G", false)?;
+    if person {
+        let ask = "Weaver of Harmony: pay {G} and tap it to copy the draw trigger?";
+        if !crate::human::defense::may_pay(g, o, 0, "G", "Weaver of Harmony", ask)? {
+            return Ok(());
+        }
+    } else {
+        pay(g, o, 0, "G", false)?;
+    }
     g.perm_mut(src).tapped = true;
     if ability_window(g, o, Some(src), "copy an enchantment's draw trigger", None, None)? {
         crate::glog!(g, "    Weaver of Harmony copies the draw trigger");

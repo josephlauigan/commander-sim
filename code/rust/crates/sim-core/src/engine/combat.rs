@@ -1161,6 +1161,7 @@ fn resolve_damage(
         }
         if last {
             g.blocking.clear();
+            g.block_pairs.clear();
         }
         check_state(g)
     })();
@@ -1553,6 +1554,7 @@ fn damage_steps(g: &mut Game, p: PlayerId, combats: &[DamageCombat], totals: &mu
         }
     }
     g.blocking.clear();
+    g.block_pairs.clear();
     Ok(conn)
 }
 
@@ -1589,6 +1591,7 @@ fn resolve_blocks_inner(
         }
     }
     g.blocking.extend(assign.iter().map(|x| x.1));
+    g.block_pairs.extend_from_slice(&assign);
     let ringblk: Vec<PermId> =
         assign.iter().filter(|&&(a, b)| cardcode::ring_blocked(g, p, a, b)).map(|x| x.1).collect();
     let to_walker =
@@ -1596,6 +1599,7 @@ fn resolve_blocks_inner(
     cardcode::defend_hooks(g, p, &mut atk, d, &mut assign)?; // Aetherize, Yawgmoth, Kor Haven, ninjutsu ...
     if g.end_combat {
         g.blocking.clear();
+        g.block_pairs.clear();
         return Ok(vec![]); // --- card-models-3: Mandate of Peace, cast once the blockers were declared
     }
     crate::impls::tymna_partners::combat_trick(g, p, &atk, &assign)?; // thrasios, kraum: Blossoming Defense, Dark Endurance
@@ -1607,6 +1611,7 @@ fn resolve_blocks_inner(
         step_priority(g, "blockers", Some(d), &atk)?; // practice mode: the declare blockers step's priority
         if g.end_combat {
             g.blocking.clear();
+            g.block_pairs.clear();
             return Ok(vec![]);
         }
     }
@@ -2001,6 +2006,7 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
         g.in_combat = atk.clone(); // attacking creatures (Divine Verdict's targets)
         let mut conn = vec![];
         g.blocking.clear();
+        g.block_pairs.clear();
         let r = (|| -> Res {
             // every defending player declares blocks, then all combat damage is dealt together (CR 509.1, 510.2)
             let mut pending = vec![];
@@ -2026,6 +2032,7 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
         if g.end_combat {
             g.end_combat = false; // the attackers and blockers are out of combat; later combat phases still happen
             g.blocking.clear();
+            g.block_pairs.clear();
         }
         r?;
         if g.over || !g.player(p).alive {

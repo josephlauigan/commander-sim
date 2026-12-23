@@ -188,7 +188,9 @@ pub fn perm_legal(
 /// is player `q` a legal target of `ctl`'s ability, by `filter`: still in the game, not unable to be targeted (Leyline
 /// of Sanctity and Shalai keep an opponent from targeting them)
 pub fn player_legal(g: &Game, ctl: PlayerId, q: PlayerId, filter: &dyn Fn(&Game, PlayerId) -> bool) -> bool {
-    legal::player_targetable(g, q) && (q == ctl || !crate::engine::values::player_hexproof(g, q)) && filter(g, q)
+    legal::player_targetable(g, q)
+        && (q == ctl || !crate::engine::values::player_hexproof_from(g, q, g.targeting))
+        && filter(g, q)
 }
 
 /// is graveyard card `c` still in `owner`'s graveyard (CR 400.7: a card that left it is a new object; the engine has no

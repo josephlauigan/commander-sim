@@ -778,6 +778,14 @@ fn mardu_charm(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 /// most among the cards really in it (`hand_proper`); one discard event (`zones::discard_cards`)
 pub fn mardu_discard(g: &mut Game, p: PlayerId) -> Res {
     let os: Vec<PlayerId> = g.opps(p).collect();
+    if crate::human::is_human(g, p) {
+        let Some(q) = crate::human::defense::pick_opponent(g, p, &os, "Mardu Charm")? else { return Ok(()) };
+        let cands: Vec<CardId> = crate::engine::values::hand_proper(g, q)
+            .into_iter()
+            .filter(|&x| !g.db.get(x).creature && !g.db.get(x).land)
+            .collect();
+        return crate::human::defense::take_from(g, p, q, &cands, "Mardu Charm");
+    }
     let q = max_by(&os, |q| threat(g, p, q)).unwrap();
     let cs: Vec<CardId> = crate::engine::values::hand_proper(g, q)
         .into_iter()
@@ -926,6 +934,23 @@ fn rabble_play(g: &mut Game, src: Src, p: PlayerId, _atk: &[PermId], _d: PlayerI
             return Ok(vec![]);
         }
         let Some(Val::Card(c)) = g.perm_mut(src).data.remove(DataKey::Hidden) else { return Ok(vec![]) };
+        if crate::human::is_human(g, p) {
+            // "you may play the exiled card": theirs to say; unplayed, it stays hidden
+            let played = if g.db.get(c).land {
+                let ask = format!("Rabble Rousing: play the hidden {}?", g.db.get(c).name);
+                let yes = crate::human::choices::yes_no(g, p, &ask)?;
+                if yes {
+                    g.add_land(p, c, false);
+                }
+                yes
+            } else {
+                crate::human::defense::may_cast_free(g, p, c, None, "Rabble Rousing")?
+            };
+            if !played {
+                g.perm_mut(src).data.set(DataKey::Hidden, Val::Card(c));
+            }
+            return Ok(vec![]);
+        }
         crate::glog!(g, "    Rabble Rousing plays the hidden {}", g.db.get(c).name);
         if g.db.get(c).land {
             g.add_land(p, c, false);
@@ -1214,7 +1239,7 @@ fn eyes_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::glog!(g, "  {} escapes Sentinel's Eyes", pname(g, p));
     on_cast(g, p, c)?;
     if counter_window(g, p, c, 3.0, vec![])? {
-        enter(g, p, c, Enter::default())?;
+        enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
     } else {
         g.player_mut(p).exile.push(c);
     }
@@ -1320,7 +1345,12 @@ fn incubate_go(g: &mut Game, p: PlayerId, _arg: i64) -> Res<bool> {
 // ======================================================== Tajic, Legion's Edge
 /// {R}{W}: first strike when it attacks (with the mana to spare)
 fn tajic_fs(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> Res<Vec<PermId>> {
-    if g.perm(src).owner == p && atk.contains(&src) && can_pay(g, p, 0, "RW", false) && total_mana(g, p, false) >= 4 {
+    if g.perm(src).owner == p
+        && !crate::human::is_human(g, p)
+        && atk.contains(&src)
+        && can_pay(g, p, 0, "RW", false)
+        && total_mana(g, p, false) >= 4
+    {
         pay(g, p, 0, "RW", false)?;
         eot_kw(g, src, "first strike");
     }
@@ -1937,7 +1967,14 @@ fn extort(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res {
     if caster != g.perm(src).owner || g.perm(src).phased {
         return Ok(());
     }
-    let ok = |g: &Game| total_mana(g, caster, false) >= 3 && can_pay(g, caster, 0, "B", false);
+    let person = crate::human::is_human(g, caster);
+    let ok = |g: &Game| {
+        if person {
+            ["W", "B"].iter().any(|c| crate::human::defense::can_pay(g, caster, 0, c))
+        } else {
+            total_mana(g, caster, false) >= 3 && can_pay(g, caster, 0, "B", false)
+        }
+    };
     if ok(g) {
         if !trigger_window(g, caster, Some(src), "extort", None)? {
             return Ok(());
@@ -1945,7 +1982,14 @@ fn extort(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res {
         if !ok(g) {
             return Ok(());
         }
-        pay(g, caster, 0, "B", false)?;
+        if person {
+            let ask = "Extort: pay {W/B}?";
+            if !crate::human::defense::may_pay_either(g, caster, "W", "B", "extort", ask)? {
+                return Ok(());
+            }
+        } else {
+            pay(g, caster, 0, "B", false)?;
+        }
         let mut n = 0;
         for q in g.opps(caster).collect::<Vec<_>>() {
             lose_life(g, q, 1, Some(caster), "drain", None)?;
@@ -2060,9 +2104,13 @@ fn draco_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
         return Ok(());
     }
     let n = (10 - 2 * domain(g, p)).max(0) as u32;
-    if can_pay(g, p, n, "", false) {
-        pay(g, p, n, "", false)?;
+    let ask = format!("Draco: pay {{{n}}}? (otherwise it is sacrificed)");
+    let paid = if crate::human::is_human(g, p) {
+        crate::human::defense::may_pay(g, p, n, "", "Draco", &ask)?
     } else {
+        can_pay(g, p, n, "", false) && pay(g, p, n, "", false)?
+    };
+    if !paid {
         crate::glog!(g, "    {} sacrifices Draco", pname(g, p));
         die(g, src, "sac")?;
     }
@@ -3005,8 +3053,12 @@ fn protege_cascade(g: &mut Game, o: PlayerId, src: PermId) -> Res {
         if !d.land && d.cmc < 6 {
             crate::glog!(g, "    cascade: {}", d.name);
             cs.push(c);
-            crate::engine::cast::clear_mana_record(g);
-            cast_card(g, o, c, "lib", Ctx::default())?;
+            if crate::human::is_human(g, o) {
+                crate::human::defense::may_cast_free(g, o, c, None, "cascade")?;
+            } else {
+                crate::engine::cast::clear_mana_record(g);
+                cast_card(g, o, c, "lib", Ctx::default())?;
+            }
             break;
         }
         cs.push(c);

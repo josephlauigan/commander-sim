@@ -1272,6 +1272,18 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
         to_gy_or_exile(g, p, c, ctx, zone, false);
         return Ok(());
     }
+    // a person's Aetherize, Constant Mists, Razorgrass Ambush ... (the AI plays them through hooks of their own)
+    if !g.db.get(c).perm
+        && crate::human::is_human(g, p)
+        && let Some(back) = crate::human::defense::resolve_spell(g, p, c, ctx)?
+    {
+        if back && zone != "copy" {
+            g.player_mut(p).hand.push(c); // bought back
+        } else {
+            to_gy_or_exile(g, p, c, ctx, zone, false);
+        }
+        return Ok(());
+    }
     // a person's Akroma's Will / Winds of Abandon / Galadriel's Dismissal: the modes and targets they chose as they cast
     if !g.db.get(c).perm && crate::human::is_human(g, p) && crate::human::cloud::resolve_spell(g, p, c, ctx)? {
         to_gy_or_exile(g, p, c, ctx, zone, false);

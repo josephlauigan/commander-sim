@@ -1182,6 +1182,30 @@ fn window_choosing(
     ab: Option<u8>,
     may: Option<&str>,
 ) -> Res<Option<TrigChoice>> {
+    let colours = src.map_or(crate::cards::Colors::NONE, |s| colors_of(g, s));
+    aimed(g, colours, |g| window_aimed(g, p, src, name, imp, spec, ai, ab, may))
+}
+
+/// `f` with the colours of the source whose targets are chosen and checked inside it (`choice::player_legal`)
+fn aimed<T>(g: &mut Game, colours: crate::cards::Colors, f: impl FnOnce(&mut Game) -> T) -> T {
+    let old = std::mem::replace(&mut g.targeting, colours);
+    let r = f(g);
+    g.targeting = old;
+    r
+}
+
+#[allow(clippy::too_many_arguments)]
+fn window_aimed(
+    g: &mut Game,
+    p: PlayerId,
+    src: Option<PermId>,
+    name: &str,
+    imp: Option<f64>,
+    spec: &Spec,
+    ai: AiPick,
+    ab: Option<u8>,
+    may: Option<&str>,
+) -> Res<Option<TrigChoice>> {
     let bit = ab.map_or(0, |a| 1u8 << a);
     if g.trig_probe {
         g.probe_chooses = true;
@@ -1379,7 +1403,8 @@ pub fn target_window_card(
     }
     // a spell cast while an outer hook's stored choice waits must not take it (`window_choosing` takes it)
     let prev = g.trig_choice.take();
-    let r = target_window_card_inner(g, p, cd, name, imp, spec, ai, may);
+    let colours = g.db.get(cd).colors;
+    let r = aimed(g, colours, |g| target_window_card_inner(g, p, cd, name, imp, spec, ai, may));
     g.trig_choice = prev;
     r
 }
@@ -1648,6 +1673,40 @@ pub fn ability_window(
     let it =
         new_item(g, p, card, Ctx { source: src, target, ..Ctx::default() }, "ability", imp, StackKind::Ability, full);
     stack_window(g, p, it)
+}
+
+/// The persons' window before a shortcut (a combo line carried out as a loop, CR 732.2a): the loop's ability, from
+/// `src`, waits on the stack and each person among p's opponents, in turn order, has priority on it with whatever they
+/// hold. The AI answers such a loop in its own code (`combos::interrupted`), so it is given no window here. True: a
+/// person countered the ability (the caller still has to look at the board again).
+pub fn persons_window(g: &mut Game, p: PlayerId, src: PermId, name: &str) -> Res<bool> {
+    let persons: Vec<PlayerId> =
+        g.after(p).filter(|&q| q != p && g.player(q).alive && crate::human::is_human(g, q)).collect();
+    if persons.is_empty() || g.over {
+        return Ok(false);
+    }
+    let card = g.perm(src).cd;
+    let full = format!("{}: {name}", src_name(g, Some(src)));
+    let ctx = Ctx { source: Some(src), ..Ctx::default() };
+    let it = new_item(g, p, card, ctx, "ability", 9.0, StackKind::Ability, full);
+    let id = it.id;
+    g.stack_pushes = g.stack_pushes.max(id);
+    g.stack.push(it);
+    let mut r = Ok(());
+    'window: for &q in persons.iter() {
+        if g.over || !g.player(q).alive || !on_stack(g, id) || item_countered(g, id) {
+            break 'window;
+        }
+        r = crate::human::human::loop_priority(g, q);
+        if r.is_err() {
+            break;
+        }
+        crate::engine::zones::note_passed(g, q);
+    }
+    let countered = item_countered(g, id);
+    remove_item(g, id);
+    r?;
+    Ok(countered)
 }
 
 /// --- card-models-2: how an ability put on the stack by `ability_window_ex` left it

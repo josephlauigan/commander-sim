@@ -413,13 +413,21 @@ fn techno_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = owner(g, src);
-    if techno_fodder(g, o, src).is_none() {
+    let person = crate::human::is_human(g, o);
+    if !person && techno_fodder(g, o, src).is_none() {
         return Ok(()); // the AI says no
     }
     if !trigger_window(g, o, Some(src), "sacrifice a creature for Treasures", None)? {
         return Ok(());
     }
-    let Some(f) = techno_fodder(g, o, src) else { return Ok(()) };
+    let fod = if person {
+        let mine: Vec<PermId> = creatures_of(g, o).into_iter().filter(|&x| x != src && !no_sac(g, x)).collect();
+        let ask = "Ruthless Technomancer: sacrifice which other creature for Treasures?";
+        crate::human::cards::pick_perm(g, o, "choose", ask, &mine, Some("none"))?
+    } else {
+        techno_fodder(g, o, src)
+    };
+    let Some(f) = fod else { return Ok(()) };
     let n = epow(g, f);
     crate::glog!(g, "    {} sacrifices {} for {n} Treasures", pname(g, o), g.perm(f).name);
     die(g, f, "sac")?;

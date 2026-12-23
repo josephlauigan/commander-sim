@@ -478,10 +478,16 @@ fn surveyor_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
 /// **Spectral Lynx**: protection from green is the card data's; {B}: regenerate (the AI pays when it can)
 fn lynx_regen(g: &mut Game, m: PermId) -> Res<bool> {
     let p = owner(g, m);
-    if !can_pay(g, p, 0, "B", false) {
+    if crate::human::is_human(g, p) {
+        let ask = "Spectral Lynx would be destroyed: pay {B} to regenerate it?";
+        if !crate::human::defense::may_pay(g, p, 0, "B", "regeneration", ask)? {
+            return Ok(false);
+        }
+    } else if !can_pay(g, p, 0, "B", false) {
         return Ok(false);
+    } else {
+        pay(g, p, 0, "B", false)?;
     }
-    pay(g, p, 0, "B", false)?;
     g.perm_mut(m).tapped = true;
     crate::glog!(g, "    {} regenerates", g.perm(m).name);
     Ok(true)

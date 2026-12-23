@@ -9,6 +9,7 @@
 //!
 //! Never reached for an AI seat.
 
+use super::cards::pick_perm;
 use super::{Target, choices, legal, mana};
 use crate::cards::{Colors, Types};
 use crate::engine::values::{protected_from, untargetable};
@@ -31,6 +32,8 @@ pub enum Tk {
     Player,
     /// a creature you don't control
     OppCreature,
+    /// an attacking or blocking creature
+    Fighting,
 }
 
 /// One thing the person is asked as the spell is cast.
@@ -74,6 +77,10 @@ pub enum Ask {
     Overload,
     /// Galadriel's Dismissal: a target creature, or kicked {2}{W}: a target player; `ctx.mode` = kicked when kicked
     Dismissal,
+    /// Constant Mists' buyback: you may sacrifice a land as you cast it; `ctx.mode` = buyback
+    Buyback,
+    /// Amazing Acrobatics: one or two target creatures -> `ctx.perms`
+    Tap,
 }
 
 const SPLATTER: &[(&str, &str)] =
@@ -110,6 +117,11 @@ pub fn spec(name: &str) -> Option<&'static [Ask]> {
         "Akroma's Will" => &[Ask::Will],
         "Winds of Abandon" => &[Ask::Overload],
         "Galadriel's Dismissal" => &[Ask::Dismissal],
+        "Constant Mists" => &[Ask::Buyback],
+        "Razorgrass Ambush // Razorgrass Field" => &[Ask::Target(Tk::Fighting)],
+        "Dizzy Spell" | "Icy Reception" => &[Ask::Target(Tk::Creature)],
+        "Heroic Sacrifice" => &[Ask::Target(Tk::OwnCreature)],
+        "Amazing Acrobatics" => &[Ask::Tap],
         _ => return None,
     })
 }
@@ -119,6 +131,7 @@ pub fn spec(name: &str) -> Option<&'static [Ask]> {
 pub struct Costs {
     pub sac: Option<PermId>,
     pub discard: Option<CardId>,
+    pub land: Option<PermId>,
 }
 
 /// The outcome of the questions before payment.
@@ -132,6 +145,9 @@ pub enum Pre {
 
 fn perm_cands(g: &Game, p: PlayerId, c: CardId, kind: Tk) -> Vec<PermId> {
     let pips = g.db.get(c).colors;
+    if kind == Tk::Fighting {
+        return crate::impls::yoshimaru_p7::combatants(g, p, pips);
+    }
     let mut out = vec![];
     for q in g.players.iter().filter(|q| q.alive) {
         for &m in &q.perms {
@@ -143,7 +159,7 @@ fn perm_cands(g: &Game, p: PlayerId, c: CardId, kind: Tk) -> Vec<PermId> {
                 Tk::CreatureOrPw => cr || pw,
                 Tk::OwnCreature => cr && x.owner == p,
                 Tk::OppCreature => cr && x.owner != p,
-                Tk::Player => false,
+                Tk::Player | Tk::Fighting => false,
             };
             if !ok || x.phased || (x.owner != p && (untargetable(g, m) || protected_from(g, m, pips))) {
                 continue;
@@ -504,6 +520,32 @@ pub fn choose_pre(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Pre> {
                     ctx.target = Some(ms[k]);
                 }
             }
+            Ask::Buyback => {
+                let lands = g.player(p).lands.clone();
+                let pr = format!("{name}: buyback — sacrifice which land? (none: no buyback)");
+                if let Some(l) = pick_perm(g, p, "choose", &pr, &lands, Some("none"))? {
+                    costs.land = Some(l);
+                    ctx.mode = Some(intern("buyback"));
+                }
+            }
+            Ask::Tap => {
+                let ms = perm_cands(g, p, c, Tk::Creature);
+                if ms.is_empty() {
+                    continue; // (the counter mode, or nothing to tap)
+                }
+                for i in 0..2 {
+                    let rest: Vec<PermId> = ms.iter().copied().filter(|m| !ctx.perms.contains(m)).collect();
+                    let pr = format!("{name}: tap which creature? ({} of up to 2)", i + 1);
+                    let done = if i == 0 { "cancel" } else { "no more" };
+                    let Some(m) = pick_perm(g, p, "target", &pr, &rest, Some(done))? else {
+                        if i == 0 {
+                            return Ok(Pre::Cancel);
+                        }
+                        break;
+                    };
+                    ctx.perms.push(m);
+                }
+            }
             Ask::Dismissal => {
                 // kicker {2}{W}: each creature target player controls phases out instead of one target creature
                 let can = mana::card_cost_problem(g, p, c, 2, "WW").is_none();
@@ -553,6 +595,10 @@ pub fn choose_pre(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Pre> {
 /// Pay the additional costs chosen in `choose_pre`, once the mana is paid.
 pub fn pay_costs(g: &mut Game, p: PlayerId, c: CardId, costs: &Costs) -> Res {
     let name = g.db.get(c).name.to_string();
+    if let Some(l) = costs.land {
+        crate::glog!(g, "  {} sacrifices {} for {name} (buyback)", g.player(p).name, g.db.get(g.perm(l).card()).name);
+        crate::impls::lands::sac_land(g, p, l)?;
+    }
     if let Some(f) = costs.sac {
         crate::glog!(g, "  {} sacrifices {} for {name}", g.player(p).name, g.perm(f).name);
         zones::die(g, f, "sac")?;
