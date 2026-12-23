@@ -15,6 +15,34 @@ fn read_json(p: &Project, f: &str) -> J {
     json::parse(&std::fs::read_to_string(p.data(f)).unwrap()).unwrap()
 }
 
+/// A creature without its power is exported as a 1/1 (seven were, until 2026-12-23), so a gap in the cache must fail here.
+#[test]
+fn every_cached_card_has_its_printed_stats() {
+    let cache = read_json(&project(), "scryfall_cache.json");
+    let mut gaps = vec![];
+    for (_, card) in cache.as_obj().unwrap().iter() {
+        // a card with faces keeps its stats on them
+        let faces = card.get("card_faces").and_then(|f| f.as_arr()).filter(|f| !f.is_empty());
+        let parts: Vec<&J> = faces.map_or_else(|| vec![card], |f| f.iter().collect());
+        for part in parts {
+            let types = part.s_or("type_line");
+            let mut need = vec![];
+            if ["Creature", "Vehicle", "Spacecraft"].iter().any(|t| types.contains(t)) {
+                need.extend(["power", "toughness"]);
+            }
+            if types.contains("Planeswalker") {
+                need.push("loyalty");
+            }
+            for field in need {
+                if part.s_or(field).is_empty() {
+                    gaps.push(format!("{}: no {field}", part.s_or("name")));
+                }
+            }
+        }
+    }
+    assert!(gaps.is_empty(), "data/scryfall_cache.json lacks printed stats (add them, then re-export): {gaps:#?}");
+}
+
 #[test]
 fn export_matches_committed_files() {
     let p = project();
