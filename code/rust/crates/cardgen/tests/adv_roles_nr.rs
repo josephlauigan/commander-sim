@@ -148,7 +148,6 @@ fn one_turn_protection_standing_stax_fabricate_and_discover_follow_the_changed_c
 
 #[test]
 fn required_and_forbidden_sub_tags_match_the_standard_and_never_replace_their_roles() {
-    // Assumed new API: Assignment.subs: BTreeMap<String, BTreeSet<String>>.
     // Keep EVERY access to that provisional field in this one test so API adaptation stays local.
     let mut failures = Vec::new();
     for case in cases() {
@@ -163,7 +162,8 @@ fn required_and_forbidden_sub_tags_match_the_standard_and_never_replace_their_ro
             }
         }
         let actual = assigned(&case.name);
-        let subs: &BTreeMap<String, BTreeSet<String>> = &actual.subs;
+        let subs: BTreeMap<String, BTreeSet<String>> =
+            actual.sub_tags.iter().map(|(role, tags)| (role.clone(), tags.iter().cloned().collect())).collect();
         for (role, tags) in &case.subs {
             for tag in tags {
                 if !subs.get(role).is_some_and(|actual_tags| actual_tags.contains(tag)) {
@@ -178,7 +178,7 @@ fn required_and_forbidden_sub_tags_match_the_standard_and_never_replace_their_ro
                 }
             }
         }
-        for (role, tags) in subs {
+        for (role, tags) in &subs {
             if !tags.is_empty() && !actual.roles.contains(role) {
                 failures.push(format!("{}: sub-tags {tags:?} without role {role}; Actual: {actual:?}", case.name));
             }
