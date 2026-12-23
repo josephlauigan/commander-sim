@@ -1083,16 +1083,21 @@ pub fn spell_imp(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> (f64, Vec<(Play
 }
 
 fn base_imp(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> (f64, Vec<(PlayerId, f64)>) {
-    tagged_imp(g, p, c, ctx).unwrap_or_else(|| {
-        let line = crate::impls::combos::combo_imp_cast(g, p, c, Some(ctx.x));
-        (line.max(ai::spell_importance(g, p, c)), vec![])
-    })
+    let line = || crate::impls::combos::combo_imp_cast(g, p, c, Some(ctx.x));
+    match tagged_imp(g, p, c, ctx) {
+        None => (line().max(ai::spell_importance(g, p, c)), vec![]),
+        // a commander (or any card rated by what it is) that completes a line is rated as the line too
+        Some((v, aff)) => match line() {
+            l if l >= LIKELY_IMP => (v.max(l), aff),
+            _ => (v, aff),
+        },
+    }
 }
 
-/// is spell c rated by the combo lines it is a piece of (nothing about its target, tags or its being a commander
-/// decides its importance first)
+/// is spell c rated by the combo lines it is a piece of: nothing about its target, tags or its being a commander
+/// decides its importance first, or it completes a line as things stand
 pub(crate) fn rated_by_lines(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> bool {
-    tagged_imp(g, p, c, ctx).is_none()
+    tagged_imp(g, p, c, ctx).is_none() || crate::impls::combos::combo_imp_cast(g, p, c, Some(ctx.x)) >= LIKELY_IMP
 }
 
 /// the importance of spell c apart from any way it could win: what a player it would not take out reads
