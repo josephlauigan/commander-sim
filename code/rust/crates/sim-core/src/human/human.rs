@@ -176,8 +176,14 @@ pub fn stack_priority(g: &mut Game, q: PlayerId) -> Res {
     {
         return Ok(());
     }
-    let who =
-        if top.controller == q { "You cast".to_string() } else { format!("{} casts", name_of(g, top.controller)) };
+    // (a copy nobody cast, `cast::copy_spell`, is nobody's cast)
+    let copied = top.zone == "copy" && top.name.starts_with("copy of ");
+    let who = match (top.controller == q, copied) {
+        (true, false) => "You cast".to_string(),
+        (false, false) => format!("{} casts", name_of(g, top.controller)),
+        (true, true) => "Your copy of".to_string(),
+        (false, true) => format!("{}'s copy of", name_of(g, top.controller)),
+    };
     let tc = top.card.map(|c| card_name(g, c)).unwrap_or_default();
     let aim = top.ctx.counter.or(top.ctx.aim);
     let what = match aim.and_then(|t| g.stack.iter().find(|x| x.id == t)).and_then(|x| x.card) {

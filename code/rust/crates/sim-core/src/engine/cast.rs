@@ -1758,6 +1758,7 @@ pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast:
         let (imp, aff) = spell_imp(g, p, c, &ctx);
         let mut it = crate::engine::stack::spell_item(g, p, c, ctx, imp);
         (it.zone, it.aff) = ("copy", aff);
+        it.name = format!("copy of {}", it.name); // not cast: the prompts say whose copy it is
         let done = crate::engine::stack::stack_window_item(g, p, it)?;
         if done.countered || g.over || !g.player(done.controller).alive {
             return Ok(()); // (a copy goes to no zone)
