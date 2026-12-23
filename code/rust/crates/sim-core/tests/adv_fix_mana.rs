@@ -875,7 +875,13 @@ fn blood_moon_makes_the_eye_and_the_city_plain_mountains() {
 
 /// what the page's land button reads (practice/src/view.rs `land_has_ability`)
 fn page_offers(g: &Game, l: PermId) -> bool {
-    !sim_core::human::abilities::land_abilities(g, P0, l).is_empty() || sim_core::human::alt::land_hook(g, l)
+    !sim_core::human::abilities::land_abilities(g, P0, l).is_empty()
+        || sim_core::human::alt::land_hook(g, l)
+        || (!sim_core::engine::mana::moon_land(g, l)
+            && sim_core::dsl::human_abilities(g, P0, l).iter().any(|&(_, idx)| {
+                matches!(&g.db.get(g.perm(l).card()).abilities[idx as usize],
+                    sim_core::dsl::model::Ability::Activated { cost, .. } if cost.discard.is_none() || cost.tap == Some(true))
+            }))
 }
 
 #[test]
@@ -886,7 +892,6 @@ fn the_page_offers_city_of_shadows_counter() {
 }
 
 #[test]
-#[ignore = "adv: the page has no button for Eye of Ugin's search, open"]
 fn the_page_offers_eye_of_ugins_search() {
     let mut g = person();
     let e = land(&mut g, "Eye of Ugin");
