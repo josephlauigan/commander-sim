@@ -2261,14 +2261,21 @@ fn bowmasters_ping_pick(g: &Game, p: PlayerId, src: PermId, drew: PlayerId) -> c
         .filter(|&x| {
             g.is_creature(x)
                 && etgh(g, x) - crate::human::combos::marked(g, x) <= 1
+                && !crate::engine::values::indestructible(g, x)
                 && pval(g, x) >= 2.0
                 && !untargetable(g, x)
                 && legal.contains(&Tgt::Perm(x))
         })
         .collect();
-    match max_by(&dies, |x| pval(g, x)) {
-        Some(b) => TrigChoice::of_perm(b),
-        None => TrigChoice::of_player(drew),
+    if let Some(b) = max_by(&dies, |x| pval(g, x)) {
+        return TrigChoice::of_perm(b);
+    }
+    // the player who drew, else another opponent, else an opposing creature or planeswalker: only a legal target
+    let players: Vec<PlayerId> =
+        std::iter::once(drew).chain(g.opps(p)).filter(|&q| legal.contains(&Tgt::Player(q))).collect();
+    match players.first() {
+        Some(&q) => TrigChoice::of_player(q),
+        None => opposing_perm_pick(g, p, &legal).unwrap_or_else(|| TrigChoice::of_player(p)),
     }
 }
 

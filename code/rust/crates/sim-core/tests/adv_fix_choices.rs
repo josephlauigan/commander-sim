@@ -651,7 +651,6 @@ fn dizzy_transmute_is_offered_without_a_match() {
 }
 
 #[test]
-#[ignore = "adv: transmute does not use the stack, open"]
 fn transmute_can_be_answered() {
     let mut g = game();
     library(&mut g, P, &["Rhystic Study"]);
@@ -1581,7 +1580,6 @@ fn bowmasters_ignore_the_first_draw_of_the_draw_step() {
 }
 
 #[test]
-#[ignore = "adv: the Bowmasters ping hits a player with hexproof, open"]
 fn bowmasters_do_not_target_a_hexproof_player() {
     let mut g = game();
     perm(&mut g, P, "Orcish Bowmasters");
@@ -1606,7 +1604,6 @@ fn two_bowmasters_do_not_both_shoot_the_same_creature() {
 }
 
 #[test]
-#[ignore = "adv: the AI shoots an indestructible creature, open"]
 fn bowmasters_ping_skips_an_indestructible_creature() {
     let mut g = game();
     perm(&mut g, P, "Orcish Bowmasters");
@@ -1837,7 +1834,6 @@ fn an_ais_free_counterspell_is_countered_by_vexing_bauble() {
 }
 
 #[test]
-#[ignore = "adv: Touch's channel does not use the stack, open"]
 fn channel_can_be_answered() {
     let mut g = game();
     let elf = perm(&mut g, P, "Eternal Witness");

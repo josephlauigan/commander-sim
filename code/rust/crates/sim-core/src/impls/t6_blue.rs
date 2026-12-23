@@ -21,7 +21,7 @@ use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
-use crate::engine::stack::{target_window, trigger_window};
+use crate::engine::stack::{ability_run, target_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library, tutor};
 use crate::engine::values::{colors_of, has_type, pval, untargetable};
 use crate::engine::zones::{
@@ -404,15 +404,8 @@ fn drift_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     }])
 }
 
-fn drift_transmute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
-    let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "UU", false) {
-        return Ok(false);
-    }
-    pay(g, p, 1, "UU", false)?;
-    crate::glog!(g, "  {} transmutes Drift of Phantasms", g.player(p).name);
-    discard_cards(g, p, &[c])?;
-    let mv = g.db.get(c).cmc;
+/// transmute's effect: a card with mana value mv from p's library to their hand, then shuffle
+fn transmute_search(g: &mut Game, p: PlayerId, mv: u32) -> Res {
     let found = if crate::human::is_human(g, p) {
         let same = |g: &Game, x: CardId| g.db.get(x).cmc == mv;
         let prompt = format!("Search your library for a card with mana value {mv}");
@@ -441,6 +434,20 @@ fn drift_transmute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !crate::human::is_human(g, p) {
         shuffle_library(g, p); // (a person's search shuffled already)
     }
+    Ok(())
+}
+
+fn drift_transmute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+    let c = CardId(arg as u16);
+    if !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "UU", false) {
+        return Ok(false);
+    }
+    pay(g, p, 1, "UU", false)?;
+    crate::glog!(g, "  {} transmutes Drift of Phantasms", g.player(p).name);
+    discard_cards(g, p, &[c])?;
+    // an activated ability: it goes on the stack, and the search happens as it resolves
+    let mv = g.db.get(c).cmc;
+    ability_run(g, p, None, Some(c), "transmute", None, None, |g| transmute_search(g, p, mv))?;
     Ok(true)
 }
 

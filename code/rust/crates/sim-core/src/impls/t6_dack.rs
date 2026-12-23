@@ -23,7 +23,7 @@ use crate::engine::control::{Duration, GoadFor, gain_control, goad};
 use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::removal::apply_removal;
-use crate::engine::stack::{ability_window, target_window, trigger_window};
+use crate::engine::stack::{ability_run, ability_window, target_window, trigger_window};
 use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{epow, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{Enter, die, discard_cards, enter, enter_token_copy_with, exile_perm, max_by};
@@ -170,23 +170,33 @@ pub fn touch_channel(g: &mut Game, p: PlayerId, c: CardId, target: PermId) -> Re
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "W", false) {
         return Ok(false);
     }
-    let x = g.perm(target);
-    if !x.on_bf || x.phased || !is_art_or_creature(g, target) || (x.owner != p && untargetable(g, target)) {
+    let legal = move |g: &Game| {
+        let x = g.perm(target);
+        x.on_bf && !x.phased && is_art_or_creature(g, target) && (x.owner == p || !untargetable(g, target))
+    };
+    if !legal(g) {
         return Ok(false);
     }
     pay(g, p, 1, "W", false)?;
     discard_cards(g, p, &[c])?;
     crate::glog!(g, "    {} channels Touch the Spirit Realm on {}", g.player(p).name, g.perm(target).name);
-    let (cd, orig, tok) = (g.perm(target).phys.or(g.perm(target).cd), g.perm(target).orig, g.perm(target).token);
-    apply_removal(g, Some(p), target, "exile", Some(c))?;
-    if !tok
-        && !g.perm(target).on_bf
-        && let Some(cd) = cd
-        && !g.player(orig).is_commander(cd)
-        && g.player(orig).exile.contains(&cd)
-    {
-        g.eot_returns.push((orig, cd));
-    }
+    // an activated ability: it goes on the stack, and its target is checked as it resolves
+    ability_run(g, p, None, Some(c), "channel: exile until the next end step", None, Some(target), |g| {
+        if !legal(g) {
+            return Ok(());
+        }
+        let (cd, orig, tok) = (g.perm(target).phys.or(g.perm(target).cd), g.perm(target).orig, g.perm(target).token);
+        apply_removal(g, Some(p), target, "exile", Some(c))?;
+        if !tok
+            && !g.perm(target).on_bf
+            && let Some(cd) = cd
+            && !g.player(orig).is_commander(cd)
+            && g.player(orig).exile.contains(&cd)
+        {
+            g.eot_returns.push((orig, cd));
+        }
+        Ok(())
+    })?;
     Ok(true)
 }
 

@@ -16,7 +16,7 @@ use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable, casts_this_turn, spell_targets};
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::removal::apply_removal;
-use crate::engine::stack::counter_window;
+use crate::engine::stack::{ability_run, counter_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, pval, untargetable};
 use crate::engine::zones::{Tokens, die, draw, make_tokens, max_by, min_by, sac_worth};
@@ -452,8 +452,12 @@ fn dizzy_transmute_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.gy.push(c);
     let mv = g.db.get(c).cmc;
     crate::glog!(g, "  {} transmutes Dizzy Spell", pname(g, p));
-    let pred = move |g: &Game, x: CardId| g.db.get(x).cmc == mv;
-    super::t1::tutor_named(g, p, &pred, 1, "hand", "Dizzy Spell")?;
+    // an activated ability: it goes on the stack, and the search happens as it resolves
+    ability_run(g, p, None, Some(c), "transmute", None, None, |g| {
+        let pred = move |g: &Game, x: CardId| g.db.get(x).cmc == mv;
+        super::t1::tutor_named(g, p, &pred, 1, "hand", "Dizzy Spell")?;
+        Ok(())
+    })?;
     Ok(true)
 }
 
