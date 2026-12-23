@@ -679,7 +679,8 @@ fn replicator_cast(g: &mut Game, src: Src, p: PlayerId, c: CardId) -> Res {
     if g.perm(src).token && g.player(p).perms.iter().filter(|&&m| g.perm(m).token).count() >= 30 {
         return Ok(());
     }
-    if !trigger_window(g, p, Some(src), "pay {1}: copy Mishra's Self-Replicator", Some(3.0))? || !live(g, src) {
+    // (a Replicator that left in response is copied as it last was)
+    if !trigger_window(g, p, Some(src), "pay {1}: copy Mishra's Self-Replicator", Some(3.0))? {
         return Ok(());
     }
     if human {

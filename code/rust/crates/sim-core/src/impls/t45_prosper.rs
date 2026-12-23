@@ -573,7 +573,7 @@ fn master_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = owner(g, src);
-    if !trigger_window(g, o, Some(src), "fabricate 3", None)? || !live(g, src) {
+    if !trigger_window(g, o, Some(src), "fabricate 3", None)? {
         return Ok(());
     }
     let pl = g.player(o);
@@ -581,7 +581,8 @@ fn master_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         + pl.clues
         + pl.foods
         + pl.perms.iter().filter(|&&x| x != src && live(g, x) && is_artifact(g, x)).count() as u32;
-    if fodder >= 2 {
+    // with the Master gone no counter can be put on it: the Servos (CR 702.123a)
+    if fodder >= 2 && live(g, src) {
         repl::put_plus(g, src, 3);
         crate::glog!(g, "    fabricate 3: three +1/+1 counters");
     } else {

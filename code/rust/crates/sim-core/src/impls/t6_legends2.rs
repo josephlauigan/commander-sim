@@ -637,6 +637,15 @@ pub fn searched(g: &mut Game, p: PlayerId) {
     }
 }
 
+/// the counter goes on Wan Shi Tong while it is there; the card is drawn either way
+fn wan_counter_and_draw(g: &mut Game, tong: PermId, o: PlayerId) -> Res {
+    if live(g, tong) {
+        repl::put_plus(g, tong, 1);
+    }
+    draw(g, o, 1, false)?;
+    Ok(())
+}
+
 /// Wan Shi Tong's searches still to answer: a trigger each ("put a +1/+1 counter on Wan Shi Tong and draw a card")
 fn wan_sba(g: &mut Game, src: Src) -> Res {
     let n = g.perm(src).data.int(crate::state::DataKey::T45Search);
@@ -645,13 +654,9 @@ fn wan_sba(g: &mut Game, src: Src) -> Res {
     }
     g.perm_mut(src).data.remove(crate::state::DataKey::T45Search);
     for _ in 0..n {
-        if !live(g, src) {
-            break;
-        }
         let o = owner(g, src);
-        if trigger_window(g, o, Some(src), "+1/+1 counter and draw a card", None)? && live(g, src) {
-            repl::put_plus(g, src, 1);
-            draw(g, o, 1, false)?;
+        if trigger_window(g, o, Some(src), "+1/+1 counter and draw a card", None)? {
+            wan_counter_and_draw(g, src, o)?;
         }
     }
     Ok(())
@@ -667,9 +672,8 @@ pub fn wan_shi_tong_searched(g: &mut Game, searcher: PlayerId) -> Res {
         .collect();
     for m in tongs {
         let o = owner(g, m);
-        if live(g, m) && trigger_window(g, o, Some(m), "+1/+1 counter and draw a card", None)? {
-            repl::put_plus(g, m, 1);
-            draw(g, o, 1, false)?;
+        if trigger_window(g, o, Some(m), "+1/+1 counter and draw a card", None)? {
+            wan_counter_and_draw(g, m, o)?;
         }
     }
     Ok(())

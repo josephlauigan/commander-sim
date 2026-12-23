@@ -8,7 +8,7 @@ use sim_core::engine::values::etgh;
 use sim_core::engine::{cast, stack};
 use sim_core::human::script::ScriptHuman;
 use sim_core::ids::{CardId, PermId, PlayerId};
-use sim_core::state::{Ctx, Game};
+use sim_core::state::{Ctx, DataKey, Game, Val};
 use sim_core::testkit::*;
 use std::sync::Arc;
 
@@ -143,4 +143,20 @@ fn each_copy_of_grapeshot_is_asked_for_ward() {
     stack::settle_stack(&mut g).unwrap();
     assert_eq!(ward_questions(&h), 2, "{:?}", asked(&h));
     assert!(g.perm(t).on_bf);
+}
+
+// ================================================================== D10: a trigger outlives its source
+/// Wan Shi Tong, Librarian: "put a +1/+1 counter on Wan Shi Tong and draw a card": the card is drawn though the Tong
+/// has left with its search still unanswered
+#[test]
+fn wan_shi_tong_draws_when_it_has_left() {
+    let mut g = game();
+    let w = perm(&mut g, P0, "Wan Shi Tong, Librarian");
+    g.perm_mut(w).data.set(DataKey::T45Search, Val::Int(1));
+    let f = g.registry.get(g.perm(w).cd.unwrap()).and_then(|i| i.sba).unwrap();
+    sim_core::engine::zones::leave(&mut g, w).unwrap();
+    let before = g.player(P0).hand.len();
+    f(&mut g, w).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert_eq!(g.player(P0).hand.len(), before + 1);
 }

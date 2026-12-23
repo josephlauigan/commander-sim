@@ -549,7 +549,6 @@ fn an_uncrewed_mech_does_not_block() {
 // ================================================================== enters triggers whose source has left
 /// Fabricate (702.123a): "you may put N +1/+1 counters on it. If you don't, create N Servos": with it gone, Servos
 #[test]
-#[ignore = "adv: fabricate does nothing when the source has left, open"]
 fn fabricate_makes_servos_when_the_source_has_left() {
     let mut g = game();
     let m = perm(&mut g, P0, "Marionette Master");
@@ -929,7 +928,6 @@ fn a_crewed_mech_is_a_creature_until_the_turn_ends() {
 // ================================================================== a source that left before its trigger resolved
 /// Fiend Hunter: "exile another target creature" has no "until": with the Hunter gone it is exiled for good
 #[test]
-#[ignore = "adv: Fiend Hunter's exile needs the Hunter, open"]
 fn a_fiend_hunter_that_left_still_exiles() {
     let mut g = game();
     let t = perm(&mut g, P1, TITAN);
@@ -1022,7 +1020,6 @@ fn responder(g: &mut Game, what: &'static str, victim: &'static str) -> Arc<Scri
 /// Mishra's Self-Replicator: "you may pay {1}. If you do, create a token that's a copy of this creature": exiled in
 /// response, it is copied as it last was
 #[test]
-#[ignore = "adv: the Self-Replicator's copy needs the Replicator, open"]
 fn a_self_replicator_that_left_is_still_copied() {
     let mut g = game();
     let m = perm(&mut g, P0, "Mishra's Self-Replicator");

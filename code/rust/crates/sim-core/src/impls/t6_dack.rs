@@ -38,7 +38,8 @@ use crate::sym::intern;
 /// Full: "you may exile another target creature"; the exiled card returns under its owner's control when Fiend
 /// Hunter leaves (a leaves trigger). The AI takes the best opposing creature worth taking (pval >= 1).
 fn hunter_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
-    if m == src && trigger_window(g, p, Some(src), "exile another target creature", Some(5.0))? && g.perm(src).on_bf {
+    // (no "until": a Hunter that left before this resolves still exiles, and its leaves trigger has already gone by)
+    if m == src && trigger_window(g, p, Some(src), "exile another target creature", Some(5.0))? {
         oring_exile(g, src, p, |g, x| x != src && g.is_creature(x), false, true)?;
     }
     Ok(())
