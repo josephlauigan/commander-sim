@@ -2,15 +2,19 @@
 //! Marvin, Shang-Chi, Tyvar, Loki's Scepter). Cards only: no shared engine code is changed here (what the engine
 //! must still learn is in rust/agents/engine-needs-legends1.md). Each card's doc comment says how it is modeled.
 
-use crate::engine::mana::{can_pay, pay};
+use crate::cards::Colors;
+use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
+use crate::engine::mana::{Source, Unit, can_pay, pay};
+use crate::engine::pool::Restr;
 use crate::engine::repl;
-use crate::engine::stack::{may_window_ask, trigger_window};
+use crate::engine::stack::{may_window_ask, target_window, trigger_window};
 use crate::engine::values::{epow, pval, untargetable};
 use crate::engine::zones::{die, draw, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
-use crate::ids::{PermId, PlayerId};
-use crate::state::Game;
+use crate::ids::{CardId, PermId, PlayerId};
+use crate::impls::partials::{pack, unpack};
+use crate::state::{DataKey, Game, Val};
 use crate::tag::Tag;
 
 fn owner(g: &Game, m: PermId) -> PlayerId {
@@ -59,54 +63,57 @@ fn untap_land(g: &Game, p: PlayerId) -> Option<(crate::ids::PermId, f64)> {
         })
 }
 
-/// Derevi's "tap or untap target permanent": untap the tapped mana source (or creature) of the most worth; else,
-/// on p's own turn, tap the best untapped creature an opponent could block with. Returns false if nothing was worth it.
-fn derevi_pick(g: &mut Game, src: PermId, p: PlayerId) -> Res<bool> {
+/// the AI's target for Derevi: its own tapped mana source (or creature) of the most worth; else, on p's own turn, the
+/// best untapped creature an opponent could block with. None: nothing worth it.
+fn derevi_pick(g: &Game, p: PlayerId) -> Option<PermId> {
     let mine: Vec<PermId> = g.player(p).perms.clone();
     let bp = max_by(&mine, |m| untap_gain(g, p, m)).filter(|&m| untap_gain(g, p, m) > 0.0);
     let bl = untap_land(g, p);
     let pv = bp.map_or(0.0, |m| untap_gain(g, p, m));
     let lv = bl.map_or(0.0, |x| x.1);
-    let opp = if g.active == Some(p) {
-        let cs: Vec<PermId> = g
-            .opps(p)
-            .flat_map(|q| g.player(q).perms.clone())
-            .filter(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped && !untargetable(g, m))
-            .collect();
-        max_by(&cs, |m| pval(g, m)).filter(|&m| epow(g, m) >= 2)
-    } else {
-        None
-    };
     if pv > 0.0 && pv >= lv {
-        let m = bp.unwrap();
-        if !trigger_window(g, p, Some(src), "untap target permanent", None)? {
-            return Ok(false);
-        }
-        g.perm_mut(m).tapped = false;
-        crate::glog!(g, "    Derevi untaps {}", g.perm(m).name);
-        return Ok(true);
+        return bp;
     }
-    if let Some((l, v)) = bl.filter(|x| x.1 > 0.0 && lv > 0.0) {
-        let _ = v;
-        if !trigger_window(g, p, Some(src), "untap target permanent", None)? {
-            return Ok(false);
-        }
-        g.perm_mut(l).tapped = false;
-        crate::glog!(g, "    Derevi untaps a land");
-        return Ok(true);
+    if let Some((l, _)) = bl.filter(|x| x.1 > 0.0) {
+        return Some(l);
     }
-    if let Some(m) = opp {
-        if !trigger_window(g, p, Some(src), "tap target permanent", None)? {
-            return Ok(false);
-        }
-        if !crate::engine::ward::pay_ward(g, p, m)? {
-            return Ok(true); // (a ward countered it)
-        }
-        g.perm_mut(m).tapped = true;
-        crate::glog!(g, "    Derevi taps {}", g.perm(m).name);
-        return Ok(true);
+    if g.active != Some(p) {
+        return None;
     }
-    Ok(false)
+    let cs: Vec<PermId> = g
+        .opps(p)
+        .flat_map(|q| g.player(q).perms.clone())
+        .filter(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped && !untargetable(g, m))
+        .collect();
+    max_by(&cs, |m| pval(g, m)).filter(|&m| epow(g, m) >= 2)
+}
+
+/// Derevi's "tap or untap target permanent": any permanent is chosen as the trigger goes on the stack; whether to tap it,
+/// untap it or do neither is chosen as it resolves (the AI untaps its own and taps an opponent's)
+fn derevi_trigger(g: &mut Game, src: PermId, p: PlayerId) -> Res {
+    let any = |_: &Game, _: PermId| true;
+    let cands = |g: &Game| choice::perms_where(g, p, Some(src), &any);
+    let legal = |g: &Game, t: Tgt| matches!(t, Tgt::Perm(m) if choice::perm_legal(g, p, Some(src), m, &any));
+    let slot = Slot::one("Derevi: tap or untap which permanent?", &cands, &legal);
+    let ai = |g: &Game| derevi_pick(g, p).map(TrigChoice::of_perm);
+    let name = "tap or untap target permanent";
+    let Some(ch) = target_window(g, p, Some(src), name, None, &Spec::single(&slot), &ai)? else { return Ok(()) };
+    let Some(m) = ch.perm(0) else { return Ok(()) };
+    let tap = if crate::human::is_human(g, p) {
+        let prompt = format!("Derevi: tap or untap {}?", g.perm(m).name);
+        let labels = ["tap it".to_string(), "untap it".to_string()];
+        let pick = crate::human::choices::choose(g, p, "choose", &prompt, &labels, Some("neither"), None)?;
+        let Some(k) = pick else { return Ok(()) };
+        k == 0
+    } else {
+        g.perm(m).owner != p
+    };
+    if g.perm(m).owner != p && !crate::engine::ward::pay_ward(g, p, m)? {
+        return Ok(()); // (a ward countered it)
+    }
+    g.perm_mut(m).tapped = tap;
+    crate::glog!(g, "    Derevi {} {}", if tap { "taps" } else { "untaps" }, g.perm(m).name);
+    Ok(())
 }
 
 /// When Derevi enters: tap or untap target permanent
@@ -114,8 +121,7 @@ fn derevi_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if m != src || p != owner(g, src) {
         return Ok(());
     }
-    derevi_pick(g, src, p)?;
-    Ok(())
+    derevi_trigger(g, src, p)
 }
 
 /// whenever a creature you control deals combat damage to a player: tap or untap target permanent
@@ -123,8 +129,7 @@ fn derevi_hit(g: &mut Game, src: Src, p: PlayerId, _a: PermId, d: PlayerId, _dmg
     if p != owner(g, src) || d == p || !live(g, src) {
         return Ok(());
     }
-    derevi_pick(g, src, p)?;
-    Ok(())
+    derevi_trigger(g, src, p)
 }
 
 // ================================================================== Emiel the Blessed
@@ -195,9 +200,55 @@ fn selvala_mana(g: &Game, p: PlayerId, _m: PermId) -> u32 {
 }
 
 // ================================================================== Agatha's Soul Cauldron
-/// the creature card in an opponent's graveyard worth exiling most: (owner, card)
-fn cauldron_pick(g: &Game, p: PlayerId) -> Option<(PlayerId, crate::ids::CardId)> {
-    let mut best: Option<(PlayerId, crate::ids::CardId, f64)> = None;
+const CAULDRON: &str = "Agatha's Soul Cauldron";
+
+/// p's Cauldrons whose abilities work
+fn cauldrons(g: &Game, p: PlayerId) -> impl Iterator<Item = PermId> + '_ {
+    g.player(p).perms.iter().copied().filter(|&m| {
+        let x = g.perm(m);
+        live(g, m) && !x.neutered && x.cd.is_some_and(|c| &*g.db.get(c).name == CAULDRON)
+    })
+}
+
+/// "You may spend mana as though it were mana of any color to activate abilities of creatures you control." (The
+/// person's pool and the compiled abilities read this; the AI's hand-written abilities still pay their colours.)
+pub fn wild_mana(g: &Game, p: PlayerId, m: PermId) -> bool {
+    g.perm(m).owner == p && g.is_creature(m) && cauldrons(g, p).next().is_some()
+}
+
+/// the creature cards exiled with p's Cauldrons whose activated abilities creature m has: m has a +1/+1 counter
+pub fn donors(g: &Game, p: PlayerId, m: PermId) -> Vec<CardId> {
+    let mut out: Vec<CardId> = vec![];
+    let x = g.perm(m);
+    if x.plus <= 0 || x.owner != p || !live(g, m) || !g.is_creature(m) {
+        return out;
+    }
+    for src in cauldrons(g, p) {
+        let Some(Val::List(v)) = g.perm(src).data.get(DataKey::Exiled) else { continue };
+        for e in v {
+            let Val::List(pair) = e else { continue };
+            if let (Some(Val::Card(c)), Some(Val::Player(q))) = (pair.first(), pair.get(1))
+                && g.player(*q).exile.contains(c)
+                && g.db.get(*c).creature
+                && !out.contains(c)
+            {
+                out.push(*c);
+            }
+        }
+    }
+    out
+}
+
+/// does the card have an activated ability a creature could use with it (a mana ability counts)
+fn has_activated(g: &Game, c: CardId) -> bool {
+    let d = g.db.get(c);
+    d.tag(Tag::Dork) || g.registry.get(c).is_some_and(|i| i.options.is_some()) || d.has_dsl()
+}
+
+/// the card the AI exiles: the best creature card in an opponent's graveyard (denying reanimation and recursion),
+/// else one of its own with an activated ability its countered creatures would get
+fn cauldron_pick(g: &Game, p: PlayerId) -> Option<(PlayerId, CardId)> {
+    let mut best: Option<(PlayerId, CardId, f64)> = None;
     for q in g.opps(p) {
         for &c in &g.player(q).gy {
             if !g.db.get(c).creature {
@@ -209,41 +260,186 @@ fn cauldron_pick(g: &Game, p: PlayerId) -> Option<(PlayerId, crate::ids::CardId)
             }
         }
     }
-    best.map(|b| (b.0, b.1))
+    best.map(|b| (b.0, b.1)).or_else(|| {
+        g.player(p).gy.iter().copied().find(|&c| g.db.get(c).creature && has_activated(g, c)).map(|c| (p, c))
+    })
+}
+
+fn my_creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
+    g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect()
 }
 
 /// **Agatha's Soul Cauldron**: {T}: exile target card from a graveyard; when a creature card is exiled this way, put a
-/// +1/+1 counter on target creature you control. The AI exiles the best creature card from an opponent's graveyard
-/// (denying reanimation and recursion) onto its best creature, in the second main phase or the end-of-turn window.
-/// Not modeled: spending mana as any colour on creature abilities, and the exiled creatures' abilities for creatures
-/// with +1/+1 counters (see engine-needs-legends1.md).
+/// +1/+1 counter on target creature you control. A person exiles any card at any time. The AI exiles a creature card
+/// (`cauldron_pick`) onto its best creature, in the second main phase or the end-of-turn window, and uses what the
+/// countered creatures gain (`granted_options`).
 fn cauldron_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post == Some(false) || !live(g, src) || owner(g, src) != p || g.perm(src).tapped {
+    if !live(g, src) || owner(g, src) != p {
         return Ok(vec![]);
     }
-    if cauldron_pick(g, p).is_none() || !g.player(p).perms.iter().any(|&m| live(g, m) && g.is_creature(m)) {
-        return Ok(vec![]);
+    let person = crate::human::is_human(g, p);
+    let mut out = vec![];
+    let exile = if person {
+        g.players.iter().any(|q| !q.gy.is_empty())
+    } else {
+        post != Some(false) && cauldron_pick(g, p).is_some() && !my_creatures(g, p).is_empty()
+    };
+    if exile && !g.perm(src).tapped {
+        out.push(Opt {
+            utility: 1.0,
+            label: if person {
+                "{T}: exile a card from a graveyard (a creature card: +1/+1 counter on your creature)".into()
+            } else {
+                "exile a creature card from a graveyard (Cauldron)".into()
+            },
+            act: Some(Action::Ability { src, f: cauldron_go, arg: 0 }),
+        });
     }
-    Ok(vec![Opt {
-        utility: 1.0,
-        label: "exile a creature card from a graveyard (Cauldron)".into(),
-        act: Some(Action::Ability { src, f: cauldron_go, arg: 0 }),
-    }])
+    // (a person finds what a creature gained on that creature, `human::human::abilities_of`)
+    if !person && cauldrons(g, p).next() == Some(src) {
+        out.extend(granted_options(g, p, post)?);
+    }
+    Ok(out)
+}
+
+/// the activated abilities the AI's countered creatures gained: the compiled ones and the cards' own `options`
+fn granted_options(g: &mut Game, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
+    let sorcery_ok = g.active == Some(p) && matches!(g.step, crate::state::Step::Main1 | crate::state::Step::Main2);
+    let mut out = vec![];
+    for m in my_creatures(g, p) {
+        let cards = donors(g, p, m);
+        if cards.is_empty() || crate::cardcode::ability_locked(g, m, p) {
+            continue;
+        }
+        for (cd, idx, u) in crate::dsl::borrowed_options(g, p, m, sorcery_ok)? {
+            out.push(Opt {
+                utility: u,
+                label: format!("{} uses {}'s ability (Cauldron)", g.perm(m).name, g.db.get(cd).name),
+                act: Some(Action::Ability { src: m, f: granted_go, arg: pack(cd.0 as u32, idx as u32) }),
+            });
+        }
+        for cd in cards {
+            let name = g.db.get(cd).name.to_string();
+            if crate::impls::newcards_b::NOT_ACTIVATED.contains(&name.as_str()) {
+                continue;
+            }
+            let Some(f) = g.registry.get(cd).and_then(|i| i.options) else { continue };
+            for mut o in f(g, m, p, post)? {
+                o.label = format!("{name} (Cauldron): {}", o.label);
+                out.push(o);
+            }
+        }
+    }
+    Ok(out)
+}
+
+/// activate a compiled ability creature `src` gained: `arg` packs (card, ability index)
+pub fn granted_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
+    let (cd, idx) = unpack(arg);
+    crate::dsl::activate_borrowed(g, p, src, CardId(cd as _), idx as u16)
 }
 
 fn cauldron_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !live(g, src) || owner(g, src) != p || g.perm(src).tapped {
         return Ok(false);
     }
-    let Some((q, c)) = cauldron_pick(g, p) else { return Ok(false) };
-    let mine: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
-    let Some(t) = max_by(&mine, |m| pval(g, m)) else { return Ok(false) };
+    let (q, c) = if crate::human::is_human(g, p) {
+        let cards: Vec<(PlayerId, CardId)> = g.players.iter().flat_map(|q| q.gy.iter().map(|&c| (q.id, c))).collect();
+        let labels: Vec<String> = cards
+            .iter()
+            .map(|&(q, c)| format!("{} ({}'s graveyard)", crate::human::choices::card_label(g, c), g.player(q).name))
+            .collect();
+        let prompt = "Agatha's Soul Cauldron: exile which card?";
+        let pick = crate::human::choices::choose(g, p, "target", prompt, &labels, Some("cancel"), None)?;
+        let Some(k) = pick else { return Ok(false) };
+        cards[k]
+    } else {
+        let Some(x) = cauldron_pick(g, p) else { return Ok(false) };
+        if my_creatures(g, p).is_empty() {
+            return Ok(false);
+        }
+        x
+    };
     g.perm_mut(src).tapped = true;
+    let name = "exile a card from a graveyard";
+    crate::engine::stack::ability_run(g, p, Some(src), None, name, None, None, |g| cauldron_exile(g, src, p, q, c))?;
+    Ok(true)
+}
+
+fn cauldron_exile(g: &mut Game, src: PermId, p: PlayerId, q: PlayerId, c: CardId) -> Res {
+    if !g.player(q).gy.contains(&c) {
+        return Ok(()); // its target left the graveyard: nothing happens
+    }
     g.player_mut(q).gy.retain(|&x| x != c);
     g.player_mut(q).exile.push(c);
-    repl::put_plus(g, t, 1);
-    crate::glog!(g, "  Agatha's Soul Cauldron exiles {}, +1/+1 counter on {}", g.db.get(c).name, g.perm(t).name);
-    Ok(true)
+    crate::glog!(g, "  Agatha's Soul Cauldron exiles {}", g.db.get(c).name);
+    if g.db.get(c).has_dsl() {
+        g.dsl_on = true; // its compiled abilities may be used by a countered creature
+    }
+    let mut all = match g.perm(src).data.get(DataKey::Exiled) {
+        Some(Val::List(v)) => v.clone(),
+        _ => vec![],
+    };
+    all.push(Val::List(vec![Val::Card(c), Val::Player(q)]));
+    g.perm_mut(src).data.set(DataKey::Exiled, Val::List(all));
+    if !g.db.get(c).creature {
+        return Ok(());
+    }
+    // "when a creature card is exiled this way, put a +1/+1 counter on target creature you control"
+    let cs: Vec<PermId> = my_creatures(g, p);
+    let t = if crate::human::is_human(g, p) {
+        let labels: Vec<String> =
+            cs.iter().map(|&m| crate::human::legal::describe_target(g, p, crate::human::Target::Perm(m))).collect();
+        if cs.is_empty() {
+            None
+        } else {
+            let prompt = "Agatha's Soul Cauldron: put a +1/+1 counter on which creature you control?";
+            Some(cs[crate::human::choices::choose_one(g, p, "target", prompt, &labels)?])
+        }
+    } else {
+        max_by(&cs, |m| pval(g, m))
+    };
+    if let Some(t) = t {
+        repl::put_plus(g, t, 1);
+        crate::glog!(g, "    +1/+1 counter on {}", g.perm(t).name);
+    }
+    Ok(())
+}
+
+/// the countered creatures' mana abilities from the exiled cards (`extra_mana`): one unit per creature with none yet
+fn cauldron_mana(g: &Game, src: Src, p: PlayerId, units: &[Unit]) -> Vec<Unit> {
+    if owner(g, src) != p || cauldrons(g, p).next() != Some(src) {
+        return vec![];
+    }
+    let mut out = vec![];
+    for m in my_creatures(g, p) {
+        if g.perm(m).tapped
+            || crate::engine::combat::tap_sick(g, m)
+            || crate::cardcode::ability_locked(g, m, p)
+            || units.iter().any(|u| u.src == Source::Perm(m))
+        {
+            continue;
+        }
+        let mut cols = Colors::NONE;
+        let mut any = false;
+        for cd in donors(g, p, m) {
+            let d = g.db.get(cd);
+            let Some(dork) = d.tags.str(Tag::Dork) else { continue };
+            if d.mana_restr != Restr::None || crate::engine::values::stopped(g, &d.name) {
+                continue;
+            }
+            any = true;
+            cols = cols.union(match dork {
+                "A" => g.player(p).ident,
+                "C" => Colors::NONE,
+                s => Colors::from_letters(s),
+            });
+        }
+        if any {
+            out.push(Unit::free(Source::Perm(m), cols, 1));
+        }
+    }
+    out
 }
 
 // ================================================================== Deadpool, Trading Card
@@ -286,7 +482,9 @@ pub fn register(r: &mut Registry, db: &crate::cards::CardDb) -> Result<(), Strin
     let c = r.card(db, "Selvala, Heart of the Wilds")?;
     c.etb = Some(selvala_etb);
     c.dyn_mana_perm = Some(selvala_mana);
-    r.card(db, "Agatha's Soul Cauldron")?.options = Some(cauldron_options);
+    let c = r.card(db, CAULDRON)?;
+    c.options = Some(cauldron_options);
+    c.extra_mana = Some(cauldron_mana);
     r.card(db, "Deadpool, Trading Card")?.options = Some(deadpool_options);
     Ok(())
 }

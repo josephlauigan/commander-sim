@@ -19,8 +19,9 @@
 
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable};
+use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
-use crate::engine::stack::trigger_window;
+use crate::engine::stack::{target_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library, tutor};
 use crate::engine::values::{colors_of, has_type, pval, untargetable};
 use crate::engine::zones::{
@@ -383,6 +384,14 @@ fn drift_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
         return Ok(vec![]);
     }
     let mv = g.db.get(c).cmc;
+    if crate::human::is_human(g, p) {
+        // a person decides whether it is worth it
+        return Ok(vec![Opt {
+            utility: 1.0,
+            label: "transmute Drift of Phantasms".into(),
+            act: Some(Action::Plan { f: drift_transmute, arg: c.0 as i64 }),
+        }]);
+    }
     let Some(t) = transmute_pick(g, p, mv) else { return Ok(vec![]) };
     let v = card_worth(g, p, t, false) / 10.0 + 0.2;
     if v < 0.6 {
@@ -404,10 +413,20 @@ fn drift_transmute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::glog!(g, "  {} transmutes Drift of Phantasms", g.player(p).name);
     discard_cards(g, p, &[c])?;
     let mv = g.db.get(c).cmc;
-    if let Some(t) = transmute_pick(g, p, mv) {
-        let lib = &mut g.player_mut(p).library;
-        let i = lib.iter().position(|&x| x == t).unwrap();
-        lib.remove(i);
+    let found = if crate::human::is_human(g, p) {
+        let same = |g: &Game, x: CardId| g.db.get(x).cmc == mv;
+        let prompt = format!("Search your library for a card with mana value {mv}");
+        crate::human::choices::search(g, p, &same, 1, &prompt, true)?.first().copied()
+    } else {
+        let t = transmute_pick(g, p, mv);
+        if let Some(t) = t {
+            let lib = &mut g.player_mut(p).library;
+            let i = lib.iter().position(|&x| x == t).unwrap();
+            lib.remove(i);
+        }
+        t
+    };
+    if let Some(t) = found {
         if let Some(a) = agent_for(g, p) {
             agent_take(g, a, p, t);
         } else {
@@ -419,7 +438,9 @@ fn drift_transmute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
             crate::ai::rules::mark_tutored(g, p, t); // --- phase4-rules
         }
     }
-    shuffle_library(g, p);
+    if !crate::human::is_human(g, p) {
+        shuffle_library(g, p); // (a person's search shuffled already)
+    }
     Ok(true)
 }
 
@@ -468,23 +489,27 @@ fn silas_value(g: &Game, p: PlayerId, c: CardId) -> f64 {
 }
 
 /// Silas Renn: whenever it deals combat damage to a player, choose target artifact card in your graveyard; you may
-/// cast that card this turn. The AI picks the artifact card it values most and marks it for the turn; `silas_options`
-/// casts it from the graveyard in a main phase (artifacts are sorcery speed).
+/// cast that card this turn. The AI picks the artifact card it values most, a person any of them; it is marked for the
+/// turn and `silas_options` casts it from the graveyard in a main phase (artifacts are sorcery speed).
 fn silas_damage(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32) -> Res {
     if a != src || g.perm(src).owner != p {
         return Ok(());
     }
-    let cands: Vec<CardId> = g
-        .player(p)
-        .gy
-        .iter()
-        .copied()
-        .filter(|&c| g.db.get(c).types.has(Types::ARTIFACT) && !g.db.get(c).land)
-        .collect();
-    let Some(c) = max_by(&cands, |c| silas_value(g, p, c)) else { return Ok(()) };
-    if !trigger_window(g, p, Some(src), "choose an artifact card in your graveyard to cast", Some(3.0))? {
+    let artifact = |g: &Game, c: CardId| g.db.get(c).types.has(Types::ARTIFACT);
+    let cands = |g: &Game| -> Vec<Tgt> {
+        g.player(p).gy.iter().filter(|&&c| artifact(g, c)).map(|&c| Tgt::Card(c, p)).collect()
+    };
+    let legal = |g: &Game, t: Tgt| matches!(t, Tgt::Card(c, _) if choice::card_legal(g, p, c) && artifact(g, c));
+    let slot = Slot::one("Silas Renn: cast which artifact card in your graveyard this turn?", &cands, &legal);
+    let ai = |g: &Game| {
+        let cs: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&c| artifact(g, c) && !g.db.get(c).land).collect();
+        max_by(&cs, |c| silas_value(g, p, c)).map(|c| TrigChoice::of(Tgt::Card(c, p)))
+    };
+    let name = "choose an artifact card in your graveyard to cast";
+    let Some(ch) = target_window(g, p, Some(src), name, Some(3.0), &Spec::single(&slot), &ai)? else {
         return Ok(());
-    }
+    };
+    let Some(c) = ch.card(0) else { return Ok(()) };
     let st = g.turn_stamp();
     g.player_mut(p).flag_turn.insert(silas_key(c), st);
     crate::glog!(g, "    Silas Renn: {} may cast {} from the graveyard this turn", g.player(p).name, g.db.get(c).name);
@@ -505,8 +530,8 @@ fn silas_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
             continue;
         }
         let v = silas_value(g, p, c);
-        if v <= 0.4 {
-            continue;
+        if v <= 0.4 && !crate::human::is_human(g, p) {
+            continue; // a person is offered whatever they chose
         }
         out.push(Opt {
             utility: v,
@@ -519,6 +544,14 @@ fn silas_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
 
 fn silas_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
+    if crate::human::is_human(g, p) {
+        // the person's own cast: targets, X and the pool, as from the hand
+        if !silas_chosen(g, p, c) || crate::human::human::cast(g, p, c, "mgy")?.is_some() {
+            return Ok(false);
+        }
+        g.player_mut(p).flag_turn.shift_remove(silas_key(c));
+        return Ok(true);
+    }
     let (gn, pips) = cost_of(g, p, c);
     if !silas_chosen(g, p, c) || !can_pay_spell(g, p, c, gn, &pips, false) {
         return Ok(false);

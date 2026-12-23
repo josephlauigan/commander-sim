@@ -970,6 +970,73 @@ fn dementia(g: &mut Game, p: PlayerId, _m: PermId, pw: i32) -> Res {
     Ok(())
 }
 
+/// Grinding Station: {T}, sacrifice an artifact (itself, or a Treasure, Clue, Food or Blood too): target player mills
+/// three cards
+fn station() -> Vec<PermAbility> {
+    vec![ability(
+        "{T}, sacrifice an artifact: target player mills three cards",
+        |g: &mut Game, p: PlayerId, m: PermId| {
+            use crate::engine::choice::player_legal;
+            if let Some(why) = tapped(g, m, None) {
+                return Ok(Some(why));
+            }
+            let ps: Vec<PlayerId> =
+                g.players.iter().filter(|q| q.alive && player_legal(g, p, q.id, &|_, _| true)).map(|q| q.id).collect();
+            let labels: Vec<String> =
+                ps.iter().map(|&q| format!("{}{}", pname(g, q), if q == p { " (you)" } else { "" })).collect();
+            let prompt = "Grinding Station: which player mills three cards?";
+            let Some(k) = pick(g, p, "target", prompt, &labels)? else { return Ok(None) };
+            let q = ps[k];
+            let arts: Vec<PermId> = g
+                .player(p)
+                .perms
+                .iter()
+                .copied()
+                .filter(|&x| !g.perm(x).phased && crate::impls::partials::of_type(g, x, crate::cards::Types::ARTIFACT))
+                .collect();
+            let pl = g.player(p);
+            let kinds = [("Treasure", pl.treasures), ("Clue", pl.clues), ("Food", pl.foods), ("Blood", pl.bloods)];
+            let tokens: Vec<&'static str> = kinds.iter().filter(|x| x.1 > 0).map(|x| x.0).collect();
+            let mut labels: Vec<String> = arts.iter().map(|&x| legal::describe_target(g, p, Target::Perm(x))).collect();
+            labels.extend(tokens.iter().map(|k| format!("a {k} token")));
+            let prompt = "Grinding Station: sacrifice which artifact?";
+            let Some(k) = pick(g, p, "choose", prompt, &labels)? else { return Ok(None) };
+            g.perm_mut(m).tapped = true;
+            crate::glog!(g, "  {} activates Grinding Station", pname(g, p));
+            if let Some(&x) = arts.get(k) {
+                crate::engine::zones::die(g, x, "sac")?;
+            } else {
+                sacrifice_token(g, p, tokens[k - arts.len()])?;
+            }
+            let name = "target player mills three cards";
+            crate::engine::stack::ability_run(g, p, Some(m), None, name, None, None, |g| {
+                crate::engine::zones::mill(g, q, 3)?;
+                Ok(())
+            })?;
+            crate::engine::life::check_state(g)?;
+            Ok(None)
+        },
+    )]
+}
+
+/// sacrifice one of p's Treasure, Clue, Food or Blood tokens (kept as counters on the player)
+fn sacrifice_token(g: &mut Game, p: PlayerId, kind: &'static str) -> Res {
+    use crate::hooks::{Call, Event, Sacrificed};
+    let pl = g.player_mut(p);
+    match kind {
+        "Treasure" => pl.sac_treasure(),
+        "Food" => pl.foods -= 1,
+        "Clue" => pl.clues -= 1,
+        _ => pl.bloods -= 1,
+    }
+    crate::glog!(g, "  {} sacrifices a {kind} token", pname(g, p));
+    if !g.hooks.is_empty() {
+        let what = Call::Sacrifice { p, what: Sacrificed::Token(kind) };
+        crate::engine::hooks::fire_trigger(g, Event::Sacrifice, what)?;
+    }
+    Ok(())
+}
+
 fn coalition(_g: &Game) -> Vec<PermAbility> {
     vec![ability(
         "{T}: put a charge counter on it (each one is a mana of any colour at your next precombat main phase)",
@@ -1094,7 +1161,7 @@ fn citadel(g: &Game, p: PlayerId) -> Vec<PermAbility> {
 /// Cards that have compiled (DSL) abilities AND an entry in `abilities` below that asks the person what the Oracle text
 /// lets them choose: the entry stands alone, the compiled abilities (which choose for the person) aren't listed too.
 pub fn replaces_dsl(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| matches!(&*g.db.get(c).name, "Blightspeaker"))
+    g.perm(m).cd.is_some_and(|c| matches!(&*g.db.get(c).name, "Blightspeaker" | "Grinding Station"))
 }
 
 /// cards.abilities: the abilities of your permanent m, or None when its card isn't listed here (its card-code
@@ -1139,6 +1206,7 @@ pub fn abilities(g: &Game, p: PlayerId, m: PermId) -> Option<Vec<PermAbility>> {
             Ok(())
         }),
         "Goblin Bombardment" => bombardment(g),
+        "Grinding Station" => station(),
         "Altar of Dementia" => outlet("target player mills cards equal to the sacrificed creature's power", dementia),
         "Coalition Relic" => coalition(g),
         "Vraska, Betrayal's Sting" => walker(&[

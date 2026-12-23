@@ -228,6 +228,14 @@ impl ManaPool {
     /// (any-colour mana last); generic from colourless first, then the most plentiful colour, then any-colour.
     /// Restricted mana (Secluded Courtyard) is spent first when it may be.
     fn plan(&self, g: &Game, owner: PlayerId, generic: u32, pips: &str) -> Option<Left> {
+        // Agatha's Soul Cauldron: mana of any colour for the abilities of your creatures ({C} stays)
+        let (generic, pips) = match self.spending {
+            Some(Spending::Perm(m)) if crate::impls::t6_legends1::wild_mana(g, owner, m) => {
+                let c = pips.matches('C').count();
+                (generic + (pips.len() - c) as u32, "C".repeat(c))
+            }
+            _ => (generic, pips.to_string()),
+        };
         let mut k = self.k_ok(g, owner).then_some(self.k);
         let mut dragon = self.dragon;
         let dragon_ok = matches!(self.spending, Some(Spending::Card(c))
@@ -434,9 +442,26 @@ pub fn card_cost_problem(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &
 
 /// Pay only the mana cost of casting c, without carrying that context into its resolution.
 pub fn pay_card_from_pool(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Option<String> {
+    g.mana_spent = 0;
+    g.mana_colored = false;
+    pay_card_extra(g, p, c, generic, pips)
+}
+
+/// a further payment for the same spell (X, a kicker): it adds to the record of mana spent on it, which the cast takes
+/// (`Ctx::mana_spent`, `mana_colored`: Lavinia, Vexing Bauble, Void Mirror, Chalice of the Void)
+pub fn pay_card_extra(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Option<String> {
+    let coloured = |m: &ManaPool| {
+        m.total() - m.m[5] - m.k[5] - m.art - m.eldrazi - m.cless // every other bucket holds coloured mana
+    };
+    gather_floating(g, p);
+    let (total, before) = (g.player(p).pool.total(), coloured(&g.player(p).pool));
     let prev = g.player_mut(p).pool.spending.replace(Spending::Card(c));
     let result = pay_from_pool(g, p, generic, pips);
     g.player_mut(p).pool.spending = prev;
+    if result.is_none() {
+        g.mana_spent += total - g.player(p).pool.total();
+        g.mana_colored |= coloured(&g.player(p).pool) < before;
+    }
     result
 }
 

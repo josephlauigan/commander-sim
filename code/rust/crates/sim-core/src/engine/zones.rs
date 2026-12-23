@@ -195,9 +195,8 @@ fn draw_cards(g: &mut Game, p: PlayerId, n: u32, step: bool, reveal: &mut Option
                                 Some(bm),
                             )?;
                         } else {
-                            let ll = crate::engine::life::has_lifelink(g, bm);
-                            let dealt = crate::engine::life::lose_life_dealt(g, p, 1, Some(q), "triggers", None)?;
-                            crate::engine::life::lifelink(g, bm, ll, dealt)?;
+                            let ch = bowmasters_ping_pick(g, q, bm, p);
+                            bowmasters_apply(g, q, bm, &ch)?;
                         }
                     }
                 }
@@ -2246,6 +2245,31 @@ fn bowmasters_pick(g: &Game, p: PlayerId, src: PermId) -> Option<crate::engine::
     }
     let named: Vec<PlayerId> = opps.iter().copied().filter(|&q| legal.contains(&Tgt::Player(q))).collect();
     max_by(&named, |o| threat(g, p, o)).map(TrigChoice::of_player).or_else(|| opposing_perm_pick(g, p, &legal))
+}
+
+/// the AI's target for Bowmasters' 1 damage on an opponent's extra draw: an opponent's last point of life, else a key
+/// creature it kills, else the player who drew
+fn bowmasters_ping_pick(g: &Game, p: PlayerId, src: PermId, drew: PlayerId) -> crate::engine::choice::TrigChoice {
+    use crate::engine::choice::{Tgt, TrigChoice};
+    let legal = crate::engine::choice::any_target(g, p, Some(src));
+    if let Some(o) = g.opps(p).find(|&o| g.player(o).life <= 1 && legal.contains(&Tgt::Player(o))) {
+        return TrigChoice::of_player(o);
+    }
+    let dies: Vec<PermId> = g
+        .opps(p)
+        .flat_map(|q| g.player(q).perms.iter().copied())
+        .filter(|&x| {
+            g.is_creature(x)
+                && etgh(g, x) - crate::human::combos::marked(g, x) <= 1
+                && pval(g, x) >= 2.0
+                && !untargetable(g, x)
+                && legal.contains(&Tgt::Perm(x))
+        })
+        .collect();
+    match max_by(&dies, |x| pval(g, x)) {
+        Some(b) => TrigChoice::of_perm(b),
+        None => TrigChoice::of_player(drew),
+    }
 }
 
 /// no opponent can be named: the legal creature or planeswalker of an opponent's that is worth most, never one of `p`'s own

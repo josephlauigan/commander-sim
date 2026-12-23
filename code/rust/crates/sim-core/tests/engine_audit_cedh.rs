@@ -182,7 +182,6 @@ fn ai_fetch_breeding_pool_pays_for_needed_untapped_mana() {
 }
 
 #[test]
-#[ignore = "engine audit: eternal witness can return a land outside the fixed list, open"]
 fn eternal_witness_can_return_a_land_outside_the_fixed_list() {
     // Oracle: target card (any type); ai/mod.rs:228.
     let mut g = game();
@@ -252,7 +251,6 @@ fn dramatic_reversal_normally_untaps_nonlands_only() {
 }
 
 #[test]
-#[ignore = "engine audit: lavinia counters a zero mana spell after it is cast, open"]
 fn lavinia_counters_a_zero_mana_spell_after_it_is_cast() {
     // Oracle no mana spent -> counter (not a prohibition on casting); impls/common.rs:3659.
     let mut g = game();
@@ -263,7 +261,6 @@ fn lavinia_counters_a_zero_mana_spell_after_it_is_cast() {
 }
 
 #[test]
-#[ignore = "engine audit: bowmasters ai aims draw ping at a lethal combo creature, open"]
 fn bowmasters_ai_aims_draw_ping_at_a_lethal_combo_creature() {
     // Oracle any target; engine/zones.rs:197 unconditionally damages the drawer.
     let mut g = game();
@@ -315,7 +312,6 @@ fn persons_uncracked_fetch_cannot_be_tapped_for_mana() {
 }
 
 #[test]
-#[ignore = "engine audit: ai ranger captain offers silence for an oracle win, open"]
 fn ai_ranger_captain_offers_silence_for_an_oracle_win() {
     let mut g = game_for("kraum-tymna-blue-breach-midrange");
     perm(&mut g, P, "Ranger-Captain of Eos");
@@ -802,7 +798,6 @@ fn springheart_nantuko_offers_bestow() {
 }
 
 #[test]
-#[ignore = "engine audit: wan shi tong normal cast receives x counters and draws, open"]
 fn wan_shi_tong_normal_cast_receives_x_counters_and_draws() {
     let mut g = game();
     let c = hand(&mut g, P, &["Wan Shi Tong, Librarian"])[0];
@@ -813,7 +808,6 @@ fn wan_shi_tong_normal_cast_receives_x_counters_and_draws() {
 }
 
 #[test]
-#[ignore = "engine audit: cauldron can exile a noncreature card from own graveyard, open"]
 fn cauldron_can_exile_a_noncreature_card_from_own_graveyard() {
     let mut g = game();
     let c = perm(&mut g, P, "Agatha's Soul Cauldron");
@@ -874,7 +868,6 @@ fn teferi_time_raveler_stops_instants_during_opponents_own_upkeep() {
 }
 
 #[test]
-#[ignore = "engine audit: crop rotation sacrifices a land even if countered, open"]
 fn crop_rotation_sacrifices_a_land_even_if_countered() {
     let mut g = game();
     let land = lands(&mut g, P, "Forest", 1, false)[0];
@@ -902,7 +895,6 @@ fn crop_rotation_sacrifices_a_land_even_if_countered() {
 }
 
 #[test]
-#[ignore = "engine audit: crop rotation can find an ordinary basic land, open"]
 fn crop_rotation_can_find_an_ordinary_basic_land() {
     let mut g = game();
     lands(&mut g, P, "Island", 1, false);
@@ -974,7 +966,6 @@ fn person_activated_abilities_are_not_gated_by_ai_value() {
 }
 
 #[test]
-#[ignore = "engine audit: person derevi is asked for target and tap or untap, open"]
 fn person_derevi_is_asked_for_target_and_tap_or_untap() {
     let mut g = game();
     lands(&mut g, P, "Forest", 1, true);
@@ -987,7 +978,6 @@ fn person_derevi_is_asked_for_target_and_tap_or_untap() {
 }
 
 #[test]
-#[ignore = "engine audit: person chrome mox chooses imprint, open"]
 fn person_chrome_mox_chooses_imprint() {
     let mut g = game();
     hand(&mut g, P, &["Brainstorm", "Demonic Tutor"]);
@@ -1272,7 +1262,6 @@ fn person_sisay_chooses_a_legendary_permanent_to_search_for() {
 }
 
 #[test]
-#[ignore = "engine audit: person silas chooses the artifact from the graveyard, open"]
 fn person_silas_chooses_the_artifact_from_the_graveyard() {
     let mut g = game();
     let s = perm(&mut g, P, "Silas Renn, Seeker Adept");
@@ -1335,7 +1324,6 @@ fn person_shifting_woodland_chooses_its_graveyard_copy() {
 }
 
 #[test]
-#[ignore = "engine audit: cauldron grants the activated ability of its exiled creature, open"]
 fn cauldron_grants_the_activated_ability_of_its_exiled_creature() {
     let mut g = game();
     let c = perm(&mut g, P, "Agatha's Soul Cauldron");
@@ -1359,7 +1347,6 @@ fn noxious_revival_can_return_a_land_card() {
 }
 
 #[test]
-#[ignore = "engine audit: person hullbreaker chooses the bounce mode and own nonland target, open"]
 fn person_hullbreaker_chooses_the_bounce_mode_and_own_nonland_target() {
     let mut g = game();
     perm(&mut g, P, "Hullbreaker Horror");
@@ -1430,7 +1417,6 @@ fn person_walkers_choose_their_untap_targets() {
 }
 
 #[test]
-#[ignore = "engine audit: person beseech may decline bargain, open"]
 fn person_beseech_may_decline_bargain() {
     let mut g = game();
     token(&mut g, P, 1);
@@ -1563,7 +1549,6 @@ fn person_shatterskull_smashing_chooses_x_on_a_normal_cast() {
 }
 
 #[test]
-#[ignore = "engine audit: person sowing mycospawn offers its kicker, open"]
 fn person_sowing_mycospawn_offers_its_kicker() {
     let mut g = game();
     lands(&mut g, Q, "Forest", 1, false);

@@ -565,7 +565,19 @@ pub fn chrome_imprint_cands(g: &Game, p: PlayerId) -> Vec<CardId> {
 pub fn chrome_imprint(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     let ident = g.player(p).ident;
     let cs = chrome_imprint_cands(g, p); // --- t6 fast mana: the filter is shared with the Tier 6 must-cast rule
-    let Some(c) = min_by(&cs, |c| card_worth(g, p, c, false)) else { return Ok(()) };
+    let c = if crate::human::is_human(g, p) {
+        let labels: Vec<String> = cs.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
+        let prompt = "Chrome Mox: exile a nonartifact, nonland card from your hand?";
+        let pick = if cs.is_empty() {
+            None
+        } else {
+            crate::human::choices::choose(g, p, "choose", prompt, &labels, Some("exile nothing"), None)?
+        };
+        pick.map(|k| cs[k])
+    } else {
+        min_by(&cs, |c| card_worth(g, p, c, false))
+    };
+    let Some(c) = c else { return Ok(()) };
     let pl = g.player_mut(p);
     let i = pl.hand.iter().position(|&x| x == c).unwrap();
     pl.hand.remove(i);

@@ -37,6 +37,7 @@ pub mod values; // --- phase4-values
 
 use crate::engine::mana::{can_pay_spell, pay_spell};
 use crate::engine::repl;
+use crate::engine::tutors::card_worth;
 use crate::engine::values::epow;
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
@@ -223,8 +224,40 @@ pub fn win(g: &mut Game, p: PlayerId, how: &'static str, through_life: Option<bo
     Ok(())
 }
 
-/// ais.regrow (Eternal Witness, Mnemonic Wall): the first card of this list in the graveyard back to hand
+/// Eternal Witness ("return target card") and Mnemonic Wall ("target instant or sorcery card"), both "you may": a
+/// person picks any such card in their graveyard or none; the AI takes the most valuable one.
 pub fn regrow(g: &mut Game, p: PlayerId, only_is: bool) -> Res {
+    let cands: Vec<CardId> =
+        g.player(p).gy.iter().copied().filter(|&c| !only_is || g.db.get(c).instant || g.db.get(c).sorcery).collect();
+    if cands.is_empty() {
+        return Ok(());
+    }
+    let pick = if crate::human::is_human(g, p) {
+        let labels: Vec<String> = cands.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
+        let who = if only_is { "Mnemonic Wall" } else { "Eternal Witness" };
+        let prompt = format!("{who}: return which card to your hand?");
+        crate::human::choices::choose(g, p, "choose", &prompt, &labels, Some("return nothing"), None)?.map(|k| cands[k])
+    } else {
+        let worth = |c: CardId| regrow_worth(g, p, c);
+        cands.iter().copied().max_by(|&a, &b| worth(a).total_cmp(&worth(b)))
+    };
+    let Some(c) = pick else { return Ok(()) };
+    let d = g.db.get(c);
+    let key = crate::engine::zones::KEYSPELL.iter().any(|&t| d.tag(t));
+    let pl = g.player_mut(p);
+    if let Some(i) = pl.gy.iter().position(|&x| x == c) {
+        pl.gy.remove(i);
+        pl.hand.push(c);
+        if key {
+            pl.stat("key_regrown", 1);
+        }
+    }
+    Ok(())
+}
+
+/// what a card in the graveyard is worth getting back: the recursion, tutor and interaction spells first (they were
+/// the whole list the old regrow knew), then what the card is worth to keep
+fn regrow_worth(g: &Game, p: PlayerId, c: CardId) -> f64 {
     const ORDER: [&str; 17] = [
         "Reanimate",
         "Animate Dead",
@@ -244,24 +277,11 @@ pub fn regrow(g: &mut Game, p: PlayerId, only_is: bool) -> Res {
         "Swords to Plowshares",
         "Assassin's Trophy",
     ];
-    for n in ORDER {
-        let Some(c) = g.db.id(n) else { continue };
-        let d = g.db.get(c);
-        if only_is && !(d.instant || d.sorcery) {
-            continue;
-        }
-        let key = crate::engine::zones::KEYSPELL.iter().any(|&t| d.tag(t));
-        let pl = g.player_mut(p);
-        if let Some(i) = pl.gy.iter().position(|&x| x == c) {
-            pl.gy.remove(i);
-            pl.hand.push(c);
-            if key {
-                pl.stat("key_regrown", 1);
-            }
-            return Ok(());
-        }
-    }
-    Ok(())
+    let d = g.db.get(c);
+    let listed = ORDER.iter().position(|&n| &*d.name == n).map_or(0.0, |i| 100.0 - i as f64);
+    // a land that is not a basic one does more than a basic
+    let land = if d.land && !d.basic { 1.0 } else { 0.0 };
+    listed + land + card_worth(g, p, c, false)
 }
 
 /// ais.necro_floor: the life to keep: the biggest board one opponent could swing at you plus 6, never under 10

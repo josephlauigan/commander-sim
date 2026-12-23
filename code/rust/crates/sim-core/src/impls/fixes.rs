@@ -14,13 +14,13 @@ use crate::engine::repl;
 use crate::engine::stack::{ability_window, counter_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library, tutor};
 use crate::engine::values::{epow, has_type, pval, threat};
-use crate::engine::zones::{Enter, Tokens, bounce, die, enter, landfall, leave, make_tokens, min_by, searchable};
+use crate::engine::zones::{Enter, Tokens, bounce, die, enter, leave, make_tokens, min_by, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::satsum::SatSum;
 use crate::state::{Ctx, Game};
-use crate::sym::Sym;
+use crate::sym::{Sym, intern};
 use crate::tag::Tag;
 
 fn pname(g: &Game, p: PlayerId) -> Sym {
@@ -691,47 +691,79 @@ fn crop_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     if target.is_none() || gain < 2 { 0 } else { 80.min(50 + 6 * gain) }
 }
 
-/// Approximate: sacrifices your least useful land (tapped first) for Gaea's Cradle with three or more creatures, or a
-/// fetch land when landfall payoffs are out; held otherwise
-fn crop_rotation(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    if g.player(p).lands.is_empty() {
-        return Ok("gy");
-    }
-    let lands = g.player(p).lands.clone();
-    let mut keys = vec![];
-    for &l in &lands {
-        let d = g.db.get(g.perm(l).card());
-        // --- Tiers 1/2 (windgrace): Dark Depths and Thespian's Stage stay too
-        let keep = matches!(&*d.name, "Gaea's Cradle" | "Ancient Tomb" | "Dark Depths" | "Thespian's Stage");
-        let k = (keep, !g.perm(l).tapped, d.tags.str(Tag::C).map_or(0, |s| s.chars().count()), g.rng.random());
-        keys.push(k);
-    }
-    let i = first_min(&(0..lands.len()).collect::<Vec<_>>(), |i| keys[i]).unwrap();
-    let sac = lands[i];
-    let (target, _) = crop_target(g, p);
-    let cd = g.perm(sac).real_card();
-    let went = crate::engine::turn::remove_land(g, p, sac, Some(crate::engine::zones::Zone::Gy));
+/// the additional cost: sacrifice land `l` (Crop Rotation)
+pub fn sacrifice_land_cost(g: &mut Game, p: PlayerId, l: PermId, by: &str) -> Res {
+    let cd = g.perm(l).real_card();
+    crate::glog!(g, "  {} sacrifices {} for {by}", pname(g, p), g.db.get(cd).name);
+    let went = crate::engine::turn::remove_land(g, p, l, Some(crate::engine::zones::Zone::Gy));
     if went && !g.hooks.is_empty() {
-        crate::engine::hooks::fire_trigger_for_land(g, sac, Event::LandGy, Call::Cards { p, cards: vec![cd] })?;
+        crate::engine::hooks::fire_trigger_for_land(g, l, Event::LandGy, Call::Cards { p, cards: vec![cd] })?;
     }
-    let Some(target) = target.filter(|t| g.player(p).library.contains(t)) else { return Ok("gy") };
-    remove_card(&mut g.player_mut(p).library, target);
-    shuffle_library(g, p);
+    // a person paid this as they cast it (`human::specs`): `crop_cost` must not take a second land
+    let st = g.turn_stamp();
+    g.player_mut(p).flag_turn.insert(intern("crop_paid"), st);
+    Ok(())
+}
+
+/// The cost, paid as the spell is cast, countered or not: the AI sacrifices its least useful land (tapped first). A
+/// person chose theirs before paying (`human::specs`); a cast that did not come through there asks here.
+fn crop_cost(g: &mut Game, p: PlayerId, _c: CardId) -> Res {
+    let paid = g.player_mut(p).flag_turn.shift_remove(intern("crop_paid")) == Some(g.turn_stamp());
+    let lands = g.player(p).lands.clone();
+    if paid || lands.is_empty() {
+        return Ok(());
+    }
+    let sac = if crate::human::is_human(g, p) {
+        let labels: Vec<String> =
+            lands.iter().map(|&l| crate::human::legal::describe_target(g, p, crate::human::Target::Perm(l))).collect();
+        lands[crate::human::choices::choose_one(g, p, "choose", "Crop Rotation: sacrifice which land?", &labels)?]
+    } else {
+        let mut keys = vec![];
+        for &l in &lands {
+            let d = g.db.get(g.perm(l).card());
+            // --- Tiers 1/2 (windgrace): Dark Depths and Thespian's Stage stay too
+            let keep = matches!(&*d.name, "Gaea's Cradle" | "Ancient Tomb" | "Dark Depths" | "Thespian's Stage");
+            let k = (keep, !g.perm(l).tapped, d.tags.str(Tag::C).map_or(0, |s| s.chars().count()), g.rng.random());
+            keys.push(k);
+        }
+        lands[first_min(&(0..lands.len()).collect::<Vec<_>>(), |i| keys[i]).unwrap()]
+    };
+    sacrifice_land_cost(g, p, sac, "Crop Rotation")?;
+    g.player_mut(p).flag_turn.shift_remove(intern("crop_paid"));
+    Ok(())
+}
+
+/// the land the AI takes when no line wants a particular one: the most new colours, then a nonbasic
+fn crop_any(g: &Game, p: PlayerId) -> Option<CardId> {
+    let colours = |c: CardId| g.db.get(c).tags.str(Tag::C).unwrap_or("").to_string();
+    let have: String = g.player(p).lands.iter().map(|&l| colours(g.perm(l).card())).collect();
+    let lib: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();
+    let worth = |c: &CardId| {
+        let new = colours(*c).chars().filter(|&x| !have.contains(x)).count();
+        (new, !g.db.get(*c).basic)
+    };
+    lib.iter().copied().max_by_key(worth)
+}
+
+/// Full: sacrifice a land as you cast it; search for any land card and put it onto the battlefield. The AI casts it
+/// for Gaea's Cradle with three or more creatures, or a fetch land when landfall payoffs are out; held otherwise
+fn crop_rotation(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
+    let found = if crate::human::is_human(g, p) {
+        let land = |g: &Game, c: CardId| g.db.get(c).land;
+        let prompt = "Search your library for a land card to put onto the battlefield";
+        crate::human::choices::search(g, p, &land, 1, prompt, true)?.first().copied()
+    } else {
+        let t = crop_target(g, p).0.filter(|t| g.player(p).library.contains(t)).or_else(|| crop_any(g, p));
+        if let Some(t) = t {
+            remove_card(&mut g.player_mut(p).library, t);
+        }
+        shuffle_library(g, p);
+        t
+    };
+    let Some(target) = found else { return Ok("gy") };
     g.player_mut(p).stat("tutored", 1);
-    let tapped = crate::engine::turn::land_enters_tapped(g, p, target);
-    g.add_land(p, target, tapped);
-    crate::glog!(
-        g,
-        "    Crop Rotation: {} sacrifices {} for {}",
-        pname(g, p),
-        g.db.get(cd).name,
-        g.db.get(target).name
-    );
-    landfall(g, p)?;
-    if g.db.get(target).tag(Tag::F) {
-        let l = *g.player(p).lands.last().unwrap(); // `p.lands[-1]`, after the landfall triggers
-        crate::engine::turn::crack_fetch(g, p, l)?;
-    }
+    crate::glog!(g, "    Crop Rotation: {} puts {} onto the battlefield", pname(g, p), g.db.get(target).name);
+    crate::impls::common::put_land(g, p, target)?;
     Ok("gy")
 }
 
@@ -808,6 +840,7 @@ fn register_phase6(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     at_once(c, Event::Etb, false);
     c.extra_mana = Some(rishkar_mana);
     let c = r.card(db, "Crop Rotation")?;
+    c.self_cast = Some(crop_cost);
     c.resolve = Some(crop_rotation);
     c.prio = Some(crop_prio);
     let c = r.card(db, "Mana Vault")?;

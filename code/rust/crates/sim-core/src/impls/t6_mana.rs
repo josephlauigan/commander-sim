@@ -10,7 +10,7 @@ use crate::engine::life::lose_life;
 use crate::engine::mana::{Source, Unit, mana_units, plan_pay};
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::pool::Kind;
-use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
+use crate::engine::stack::{ability_window, ability_window_card, may_window_ask, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, pval};
 use crate::engine::zones::{die, draw, max_by, min_by};
@@ -366,14 +366,15 @@ fn amulet_tap(g: &mut Game, _p: PlayerId, m: PermId, _used: u32) -> Res {
 
 // ================================================================== Grinding Station
 /// **Grinding Station** ({2} artifact): {T}, sacrifice an artifact: target player mills three cards (the compiled
-/// ability); whenever an artifact enters (any player's, itself included), you may untap this artifact (always taken
-/// when it is tapped).
+/// ability); whenever an artifact enters (any player's, itself included), you may untap this artifact (a person is
+/// asked; the AI always does when it is tapped).
 fn station_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if !live(g, src) || !g.perm(src).tapped || !is_artifact(g, m) {
         return Ok(());
     }
     let o = owner(g, src);
-    if trigger_window(g, o, Some(src), "untap Grinding Station", None)? && live(g, src) {
+    let prompt = "Grinding Station: untap it?";
+    if may_window_ask(g, o, Some(src), "untap Grinding Station", None, prompt)? && live(g, src) {
         g.perm_mut(src).tapped = false;
         crate::glog!(g, "    Grinding Station untaps ({} entered)", g.perm(m).name);
     }

@@ -64,6 +64,20 @@ pub const PUSH_CHOICE: &[(&str, Event, PushKind, &str)] = &[
     ("Thought-Knot Seer", Event::Leaves, PushKind::Required, "tks_leaves"),
     // "Whenever a Swamp you control enters, choose one: draw a card and lose 1 life; or this creature deals 2 damage to any target and you gain 2 life."
     ("Dread Presence", Event::Etb, PushKind::Modal, "dread_etb"),
+    // "When Derevi enters and whenever a creature you control deals combat damage to a player, you may tap or untap
+    // target permanent."
+    ("Derevi, Empyrial Tactician", Event::Etb, PushKind::Required, "derevi_trigger"),
+    ("Derevi, Empyrial Tactician", Event::CombatDamage, PushKind::Required, "derevi_trigger"),
+    // "Whenever Silas Renn deals combat damage to a player, choose target artifact card in your graveyard."
+    ("Silas Renn, Seeker Adept", Event::CombatDamage, PushKind::Required, "silas_damage"),
+    // "When this creature enters, up to one target player puts all the cards from their graveyard on the bottom ..."
+    ("Endurance", Event::Etb, PushKind::Optional, "endurance_etb"),
+    // "When Loki's Scepter enters, gain control of target creature until end of turn."
+    ("Loki's Scepter", Event::Etb, PushKind::Required, "loki_etb"),
+    // "When this enchantment enters, exile up to one target artifact or creature until this enchantment leaves ..."
+    ("Touch the Spirit Realm", Event::Etb, PushKind::Optional, "touch_etb"),
+    // "Whenever you cast a spell, choose up to one: return target spell ...; or return target nonland permanent ..."
+    ("Hullbreaker Horror", Event::Cast, PushKind::Modal, "hullbreaker_cast"),
 ];
 
 /// Mark each listed hook. The hook must already be registered (this runs late in `impls::registry`) and be a queued

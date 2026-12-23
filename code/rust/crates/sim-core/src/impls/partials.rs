@@ -2848,7 +2848,7 @@ fn symbiote(g: &Game, src: Src, p: PlayerId, _u: &[Unit]) -> Vec<Unit> {
 
 // ======================================================== Ranger-Captain of Eos: silence for a combo turn
 /// partials.ranger_silence: before a combo or a big spell: sacrifice Ranger-Captain so opponents can't cast
-/// noncreature spells (no AI calls it: the Python's is unused)
+/// noncreature spells
 pub fn ranger_silence(g: &mut Game, p: PlayerId) -> Res<bool> {
     let Some(m) =
         g.player(p).perms.iter().copied().find(|&m| name_of(g, m) == "Ranger-Captain of Eos" && !g.perm(m).phased)
@@ -2863,6 +2863,30 @@ pub fn ranger_silence(g: &mut Game, p: PlayerId) -> Res<bool> {
         pname(g, p)
     );
     Ok(true)
+}
+
+/// the AI sacrifices Ranger-Captain before a win it is about to attempt, while an opponent holds cards to answer it
+/// with (a person has the practice ability, `human::gaps_a`)
+fn ranger_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
+    let exposed = post.is_some()
+        && !crate::human::is_human(g, p)
+        && g.perm(src).owner == p
+        && !g.perm(src).phased
+        && g.silence.is_none_or(|(st, q)| st != g.turn_stamp() || q != p)
+        && g.opps(p).any(|q| !g.player(q).hand.is_empty())
+        && crate::impls::combos::ready_line(g, p).is_some();
+    if !exposed {
+        return Ok(vec![]);
+    }
+    Ok(vec![Opt {
+        utility: 16.0, // above the line itself (14 less its counter risk)
+        label: "sacrifice Ranger-Captain of Eos before the combo (no noncreature spells)".into(),
+        act: Some(Action::Ability { src, f: ranger_go, arg: 0 }),
+    }])
+}
+
+fn ranger_go(g: &mut Game, _src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
+    ranger_silence(g, p)
 }
 
 /// partials.silence_active (engine.castable reads `g.silence` itself)
@@ -3635,6 +3659,7 @@ fn register_phase6(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, "Paradise Druid")?.grant_kw = Some(pdruid);
     r.card(db, "Pashalik Mons")?.options = Some(mons);
     r.card(db, "Quirion Ranger")?.extra_mana = Some(quirion);
+    r.card(db, "Ranger-Captain of Eos")?.options = Some(ranger_options);
     r.card(db, "Wirewood Symbiote")?.extra_mana = Some(symbiote);
     for name in ["Wheel of Fortune", "Reforge the Soul"] {
         let c = r.card(db, name)?;

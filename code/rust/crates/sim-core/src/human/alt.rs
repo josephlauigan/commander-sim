@@ -60,9 +60,9 @@ fn activated_label(label: &str) -> bool {
 pub fn hand_alts(g: &mut Game, p: PlayerId, c: CardId) -> Res<Vec<(String, Opt)>> {
     let Some(f) = g.registry.get(c).and_then(|i| i.hand_options) else { return Ok(vec![]) };
     let needled = needled(g, c);
-    if super::specs::spec(&g.db.get(c).name).is_some() {
-        return Ok(vec![]); // its own cast asks the person (specs.rs); the hook is only the AI's plan for that cast
-    }
+    // a card whose own cast asks the person (specs.rs): there the hook is only the AI's plan for that cast, but an
+    // activated ability it offers (Dizzy Spell's transmute) is still the person's
+    let asks = super::specs::spec(&g.db.get(c).name).is_some();
     // a "can't cast spells" effect (Conqueror's Flail) leaves the activated abilities: cycling and channel
     let silenced = crate::engine::values::silenced(g, p);
     // cycling and channel are activated abilities from the hand: any time the person has priority, not only at the
@@ -71,10 +71,13 @@ pub fn hand_alts(g: &mut Game, p: PlayerId, c: CardId) -> Res<Vec<(String, Opt)>
     let mut out: Vec<(String, Opt)> = f(g, c, p, Some(false))?
         .into_iter()
         .filter(|o| o.act.is_some() && !plain_cast(o, c) && !(needled && activated_label(&o.label)))
+        .filter(|o| !asks || activated_label(&o.label))
         .filter(|o| (on_time && !silenced) || instant_ability(&o.label))
+        // transmute is an activated ability but only at sorcery speed, whatever the card's own speed
+        .filter(|o| !o.label.to_lowercase().contains("transmute") || legal::sorcery_timing(g, p).is_none())
         .map(|o| (named(g, c, &o.label), o))
         .collect();
-    if out.is_empty() && on_time && !silenced {
+    if out.is_empty() && on_time && !silenced && !asks {
         out.extend(forced_hand(g, c));
     }
     Ok(out)

@@ -899,6 +899,34 @@ pub fn combo_options(g: &mut Game, p: PlayerId, ctr_risk: f64, post: Option<bool
     Ok(out)
 }
 
+/// a catalogued line p is about to attempt (`combo_options` would offer it now), so protection is used first
+pub fn ready_line(g: &Game, p: PlayerId) -> Option<&'static str> {
+    if crate::ai::is_main(hand_key(g, p)) {
+        return None; // JD's decks run their lines from their own code
+    }
+    let held: std::collections::HashSet<&str> = {
+        let pl = g.player(p);
+        let mut s: std::collections::HashSet<&str> = pl.hand.iter().map(|&c| name_of(g, c)).collect();
+        s.extend(pl.perms.iter().filter(|&&m| !g.perm(m).phased).filter_map(|&m| g.perm(m).cd).map(|c| name_of(g, c)));
+        s
+    };
+    all().iter().find_map(|cmb| {
+        if !cmb.groups.iter().any(|grp| grp.iter().any(|n| held.contains(n)))
+            && (cmb.steps.is_empty() || !(cmb.ready)(g, p).0)
+        {
+            return None;
+        }
+        if g.player(p).combo_turn == Some((g.player(p).turns, cmb.name)) {
+            return None;
+        }
+        let (ok, _, casts) = (cmb.ready)(g, p);
+        let go = ok
+            && playable(g, p, cmb, &casts)
+            && (!crate::impls::t6_plans::go_rules(g, p) || crate::ai::t6_table::go_ok(g, p, cmb.name));
+        go.then_some(cmb.name)
+    })
+}
+
 // --- ai-fix: C
 /// What ritual `r` is worth to p's catalogued lines: the utility of going for a line that is ready now, can't be paid
 /// for from the open mana, and can once `r` is cast (`after`: p's mana units then), gated as `combo_options` gates its

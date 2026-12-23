@@ -8,11 +8,14 @@ use super::t5::is_artifact;
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::discard_worst;
 use crate::engine::cast::{castable, on_cast};
+use crate::engine::choice::{self, Modes, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, ability_window_card, counter_window, trigger_window};
+use crate::engine::stack::{
+    ability_window, ability_window_card, counter_window, counterable, target_window, trigger_window,
+};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{card_name, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{
@@ -375,10 +378,11 @@ fn ertai_target(g: &Game, p: PlayerId) -> Option<PermId> {
 
 /// **Ertai Resurrected** ({2}{U}{B}, flash 3/2): when it enters, choose up to one: counter target spell, activated
 /// ability or triggered ability, its controller draws a card; or destroy another target creature or planeswalker, its
-/// controller draws a card. The counter-a-spell mode is the engine's (the card's `ctr=any` tag makes it a flash
-/// counter like Mystic Snake, cast in response; the countered spell is marked `countered_by` Ertai), so on entering
-/// from that response this hook gives the spell's controller their card. Otherwise it takes the destroy mode on the
-/// opponents' best creature or planeswalker when that is worth 3 or more. Countering an ability is `ertai_answer`.
+/// controller draws a card. The AI flashes it in to counter a spell (the card's `ctr=any` tag makes it a flash counter
+/// like Mystic Snake; the countered spell is marked `countered_by` Ertai) or an ability (`ertai_answer`), and on
+/// entering from that response this hook gives the controller their card. Otherwise the modes are chosen here: a
+/// person picks either mode with any legal target, or none; the AI counters an important opposing item, else destroys
+/// the opponents' best creature or planeswalker when that is worth 3 or more.
 fn ertai_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if m != src || !live(g, src) {
         return Ok(());
@@ -388,8 +392,53 @@ fn ertai_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         crate::glog!(g, "    Ertai Resurrected: {} draws a card", g.player(q).name);
         return draw(g, q, 1, false);
     }
-    let Some(t) = ertai_target(g, o) else { return Ok(()) };
-    if trigger_window(g, o, Some(src), &format!("destroy {}", g.perm(t).name), Some(5.0))? && live(g, t) {
+    let item_cands =
+        |g: &Game| -> Vec<Tgt> { g.stack.iter().filter(|it| !it.countered).map(|it| Tgt::Item(it.id)).collect() };
+    let item_legal =
+        |g: &Game, t: Tgt| matches!(t, Tgt::Item(id) if g.stack.iter().any(|it| it.id == id && !it.countered));
+    let walker_or_creature = |g: &Game, x: PermId| {
+        x != src && (g.is_creature(x) || g.perm(x).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER)))
+    };
+    let cands = |g: &Game| choice::perms_where(g, o, Some(src), &walker_or_creature);
+    let legal =
+        |g: &Game, t: Tgt| matches!(t, Tgt::Perm(x) if choice::perm_legal(g, o, Some(src), x, &walker_or_creature));
+    let slots = [
+        Slot::one("Ertai Resurrected: counter which spell or ability?", &item_cands, &item_legal).in_mode(0),
+        Slot::one("Ertai Resurrected: destroy which creature or planeswalker?", &cands, &legal).in_mode(1),
+    ];
+    let modes = Modes {
+        labels: &["Counter target spell or ability", "Destroy another target creature or planeswalker"],
+        min: 0,
+        max: 1,
+        each: "",
+    };
+    // (no mode chosen is `Some` with no mode: a forced choice would destroy something the AI wants to keep)
+    let ai = |g: &Game| {
+        let item = g.stack.iter().rev().find(|it| !it.countered && it.controller != o && it.imp >= 6.0);
+        if let Some(it) = item {
+            return Some(TrigChoice::with_modes(0b01).and(0, Tgt::Item(it.id)));
+        }
+        Some(ertai_target(g, o).map_or_else(TrigChoice::none, |t| TrigChoice::with_modes(0b10).and(1, Tgt::Perm(t))))
+    };
+    let name = "counter a spell or ability, or destroy a creature or planeswalker";
+    let Some(ch) = target_window(g, o, Some(src), name, Some(5.0), &Spec::modal(modes, &slots), &ai)? else {
+        return Ok(());
+    };
+    if let Some(Tgt::Item(id)) = ch.slot(0).next() {
+        let cd = g.perm(src).cd;
+        let Some(i) = g.stack.iter().position(|it| it.id == id) else { return Ok(()) };
+        let q = g.stack[i].controller;
+        // an uncounterable spell stays; its controller draws all the same
+        if g.stack[i].kind != StackKind::Spell || counterable(g, &g.stack[i]) {
+            crate::glog!(g, "    Ertai Resurrected counters {}", g.stack[i].name);
+            g.stack[i].countered = true;
+            g.stack[i].countered_by = cd;
+        }
+        return draw(g, q, 1, false);
+    }
+    if let Some(t) = ch.perm(1)
+        && (owner(g, t) == o || crate::engine::ward::pay_ward(g, o, t)?)
+    {
         let q = owner(g, t);
         apply_removal(g, Some(o), t, "destroy", None)?;
         draw(g, q, 1, false)?;
@@ -611,13 +660,23 @@ pub fn wan_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         g.player_mut(p).gy.push(c);
         return Ok(true);
     }
-    let m = enter(g, p, c, Enter { was_cast: true, sick: false, ..Enter::default() })?;
-    // "When Wan Shi Tong enters, put X +1/+1 counters on him. Then draw half X cards": a triggered ability
-    for _ in 0..crate::engine::hooks::enters_trigger_times(g, p, Some(m), Some(m)) {
-        repl::put_plus(g, m, x);
-        draw(g, p, (x / 2) as u32, false)?;
-    }
+    enter(g, p, c, Enter { was_cast: true, sick: false, x, ..Enter::default() })?; // `wan_etb` does the rest
     Ok(true)
+}
+
+/// "When Wan Shi Tong enters, put X +1/+1 counters on him. Then draw half X cards, rounded down." X is what the spell
+/// was cast with (0 when it did not enter from a cast)
+fn wan_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
+    let x = g.perm(src).data.int(crate::state::DataKey::CastX);
+    if m != src || x <= 0 {
+        return Ok(());
+    }
+    let o = owner(g, src);
+    if trigger_window(g, o, Some(src), "X +1/+1 counters, then draw half X", Some(4.0))? {
+        repl::put_plus(g, src, x as i32);
+        draw(g, o, (x / 2) as u32, false)?;
+    }
+    Ok(())
 }
 
 /// --- card-models-2: p searched its library (`tutors::shuffle_library`, the shuffle after a search, as Archivist of
@@ -686,6 +745,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     at_once(c, Event::Draw, false);
     walker(r, db, "Teferi, Who Slows the Sunset", &TEFERI)?;
     let c = r.card(db, WAN_SHI_TONG)?;
+    c.etb = Some(wan_etb);
     c.hand_options = Some(wan_options);
     c.prio = Some(wan_prio); // never cast with X = 0
     c.sba = Some(wan_sba); // --- card-models-2: the searches of opponents (`searched`)

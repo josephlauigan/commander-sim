@@ -9,7 +9,7 @@
 //! graveyard hate, proliferate, the dynamic mana cards ...), registered by `register_phase6`.
 
 use crate::ai::hand_key; // --- phase4-hand-off
-use crate::cards::{CardDb, CardDef, Colors, Types};
+use crate::cards::{CardDb, CardDef, Colors, EnterRule, Types};
 use crate::engine::cast::{cast_card, castable, on_cast};
 use crate::engine::hooks::{fire_trigger, hooked};
 use crate::engine::life::{check_state, gain, lose_life};
@@ -714,7 +714,6 @@ pub fn oring_exile_min(
     creature_only: bool,
     min_value: f64,
 ) -> Res {
-    let src_cd = g.perm(src).cd;
     let pips = colors_of(g, src); // Leyline of the Guildpact recolours the Ring
     let groups: Vec<Vec<PlayerId>> =
         if per_opponent { g.opps(p).map(|q| vec![q]).collect() } else { vec![g.opps(p).collect()] };
@@ -738,8 +737,14 @@ pub fn oring_exile_min(
             targets.push(best);
         }
     }
+    oring_take(g, src, p, &targets)
+}
+
+/// exile `targets` until src leaves the battlefield (targets already chosen and legal)
+pub fn oring_take(g: &mut Game, src: PermId, p: PlayerId, targets: &[PermId]) -> Res {
+    let src_cd = g.perm(src).cd;
     let mut exiled = vec![];
-    for m in targets {
+    for &m in targets {
         let o = owner(g, m);
         apply_removal(g, Some(p), m, "exile", src_cd)?;
         let x = g.perm(m);
@@ -3661,8 +3666,35 @@ fn lavinia(g: &Game, src: Src, caster: PlayerId, c: CardId, _zone: Sym) -> bool 
     if caster == owner(g, src) || d.creature {
         return true;
     }
+    // (the AI doesn't try a free spell it could not pay for: `lavinia_counter` would only counter it)
     d.cmc as usize <= g.player(caster).lands.len()
-        && !(d.tag(Tag::Free) && !can_pay(g, caster, d.generic, &d.pips, false))
+        && !(d.tag(Tag::Free) && !crate::human::is_human(g, caster) && !can_pay(g, caster, d.generic, &d.pips, false))
+}
+
+/// "Whenever an opponent casts a spell, if no mana was spent to cast it, counter that spell."
+fn lavinia_counter(g: &Game, src: Src, caster: PlayerId, c: CardId, ctx: &Ctx) -> bool {
+    let x = g.perm(src);
+    x.on_bf && !x.phased && !x.neutered && caster != x.owner && !g.db.get(c).land && ctx.mana_spent == 0
+}
+
+/// put land card `c` (already taken from its zone) onto p's battlefield by an effect: it enters tapped by its own rule
+/// (a person is asked about paying life), then its enters abilities, landfall and a fetch land's crack run
+pub fn put_land(g: &mut Game, p: PlayerId, c: CardId) -> Res<PermId> {
+    let tapped = match g.db.get(c).enters_rule {
+        Some(EnterRule::Pay(n)) if crate::human::is_human(g, p) && !crate::engine::mana::moon_card(g, c) => {
+            let prompt = format!("{}: pay {n} life so it enters untapped?", g.db.get(c).name);
+            let paid = crate::human::choices::yes_no(g, p, &prompt)?;
+            if paid {
+                crate::engine::life::lose_life(g, p, n, Some(p), "other", None)?;
+            }
+            !paid
+        }
+        _ => crate::engine::turn::land_enters_tapped(g, p, c),
+    };
+    let l = g.add_land(p, c, tapped);
+    crate::cardcode::land_etb(g, p, l)?;
+    crate::engine::turn::land_arrives(g, p, l, c)?;
+    Ok(l)
 }
 
 /// Thalia, Heretic Cathar: creatures your opponents control enter tapped (the `enters_tapped` replacement; their nonbasic
@@ -4123,7 +4155,9 @@ fn register_phase6(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     }
     r.card(db, "Drannith Magistrate")?.can_cast = Some(drannith);
     r.card(db, "Grand Abolisher")?.can_cast = Some(abolisher);
-    r.card(db, "Lavinia, Azorius Renegade")?.can_cast = Some(lavinia);
+    let c = r.card(db, "Lavinia, Azorius Renegade")?;
+    c.can_cast = Some(lavinia);
+    c.cast_counter = Some(lavinia_counter);
     let c = r.card(db, "Thalia, Heretic Cathar")?;
     c.enters_tapped = Some(thalia_hc);
     // staples

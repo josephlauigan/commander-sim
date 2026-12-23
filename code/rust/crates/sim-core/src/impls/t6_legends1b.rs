@@ -5,8 +5,9 @@
 use super::common::best_opp_nonland;
 use super::common::{WalkerAb, walker};
 use crate::cards::CardDb;
+use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::hooks as eh;
-use crate::engine::stack::{ability_window, trigger_window};
+use crate::engine::stack::{ability_window, target_window};
 use crate::engine::values::pval;
 use crate::engine::zones::{Enter, enter, max_by, mill};
 use crate::flow::Res;
@@ -237,22 +238,27 @@ static TYVAR_AB: [WalkerAb; 2] = [
 // ================================================================== Loki's Scepter
 /// **Loki's Scepter** ({2}{R}, legendary artifact): when it enters, gain control of target creature until end of turn,
 /// untap it, it gains haste (it also becomes a Villain: no effect here); "{T}: Add one mana of any color" is the
-/// card's `rock` tag. The AI steals the best opposing creature worth at least 3 (not a commander), as Conscripts does.
+/// card's `rock` tag. Any creature is a legal target, the person's choice; the AI steals the best opposing creature
+/// worth at least 3 (not a commander), as Conscripts does.
 fn loki_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if m != src {
         return Ok(());
     }
     let o = owner(g, src);
-    let Some(t) = best_opp_nonland(g, o, |x| g.is_creature(x)) else { return Ok(()) };
-    if pval(g, t) < 3.0 || g.perm(t).is_cmd {
-        return Ok(());
-    }
-    let label = format!("gain control of {}", g.perm(t).name);
-    if !trigger_window(g, o, Some(src), &label, Some(6.0))? || !g.perm(t).on_bf {
-        return Ok(());
-    }
+    let creature = |g: &Game, x: PermId| live(g, x) && g.is_creature(x);
+    let cands = |g: &Game| choice::perms_where(g, o, Some(src), &creature);
+    let legal = |g: &Game, t: Tgt| matches!(t, Tgt::Perm(x) if choice::perm_legal(g, o, Some(src), x, &creature));
+    let slot = Slot::one("Loki's Scepter: gain control of which creature?", &cands, &legal);
+    let ai = |g: &Game| {
+        best_opp_nonland(g, o, |x| g.is_creature(x))
+            .filter(|&t| pval(g, t) >= 3.0 && !g.perm(t).is_cmd)
+            .map(TrigChoice::of_perm)
+    };
+    let name = "gain control of target creature";
+    let Some(ch) = target_window(g, o, Some(src), name, Some(6.0), &Spec::single(&slot), &ai)? else { return Ok(()) };
+    let Some(t) = ch.perm(0) else { return Ok(()) };
     let (q, cd) = (owner(g, t), g.perm(src).cd);
-    if crate::ai::protect_response(g, q, t, "steal", Some(o), cd)? || !g.perm(t).on_bf {
+    if q != o && (crate::ai::protect_response(g, q, t, "steal", Some(o), cd)? || !g.perm(t).on_bf) {
         return Ok(());
     }
     crate::engine::control::steal(g, o, t, crate::engine::control::Duration::EndOfTurn)?;

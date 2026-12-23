@@ -18,18 +18,19 @@
 
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::cast_card;
+use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::control::{Duration, GoadFor, gain_control, goad};
 use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::removal::apply_removal;
-use crate::engine::stack::{ability_window, trigger_window};
+use crate::engine::stack::{ability_window, target_window, trigger_window};
 use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{epow, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{Enter, die, discard_cards, enter, enter_token_copy_with, exile_perm, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::impls::common::{WalkerAb, best_opp_creature, oring_exile, oring_return, walker};
+use crate::impls::common::{WalkerAb, best_opp_creature, oring_exile, oring_return, oring_take, walker};
 use crate::impls::t2::flicker_worth;
 use crate::state::{CopyExc, Ctx, DataKey, Game, Val};
 use crate::sym::intern;
@@ -120,11 +121,30 @@ fn is_art_or_creature(g: &Game, m: PermId) -> bool {
     g.is_creature(m) || g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))
 }
 
-/// Full (both halves): the enchantment's ETB exiles up to one target artifact or creature until it leaves (the AI
-/// takes the best opposing one); Channel is `touch_channel`.
+/// Full (both halves): the enchantment's ETB exiles up to one target artifact or creature until it leaves (a person
+/// chooses any, their own included, or none; the AI takes the best opposing one); Channel is `touch_channel`.
 fn touch_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
-    if m == src && trigger_window(g, p, Some(src), "exile an artifact or creature", Some(5.0))? && g.perm(src).on_bf {
-        oring_exile(g, src, p, is_art_or_creature, false, false)?;
+    if m != src {
+        return Ok(());
+    }
+    let cands = |g: &Game| choice::perms_where(g, p, Some(src), &is_art_or_creature);
+    let legal =
+        |g: &Game, t: Tgt| matches!(t, Tgt::Perm(x) if choice::perm_legal(g, p, Some(src), x, &is_art_or_creature));
+    let slot = Slot::up_to(1, "Touch the Spirit Realm: exile which artifact or creature?", &cands, &legal);
+    let ai = |g: &Game| {
+        let cs: Vec<PermId> = g
+            .opps(p)
+            .flat_map(|q| g.player(q).perms.clone())
+            .filter(|&x| choice::perm_legal(g, p, Some(src), x, &is_art_or_creature))
+            .collect();
+        max_by(&cs, |x| pval(g, x)).filter(|&x| pval(g, x) >= 1.0).map(TrigChoice::of_perm)
+    };
+    let name = "exile an artifact or creature";
+    let Some(ch) = target_window(g, p, Some(src), name, Some(5.0), &Spec::single(&slot), &ai)? else { return Ok(()) };
+    let Some(t) = ch.perm(0) else { return Ok(()) };
+    // gone before this resolves: nothing is exiled (CR 610.3b)
+    if g.perm(src).on_bf && (g.perm(t).owner == p || crate::engine::ward::pay_ward(g, p, t)?) {
+        oring_take(g, src, p, &[t])?;
     }
     Ok(())
 }
@@ -151,7 +171,7 @@ pub fn touch_channel(g: &mut Game, p: PlayerId, c: CardId, target: PermId) -> Re
         return Ok(false);
     }
     let x = g.perm(target);
-    if !x.on_bf || x.phased || !is_art_or_creature(g, target) || untargetable(g, target) {
+    if !x.on_bf || x.phased || !is_art_or_creature(g, target) || (x.owner != p && untargetable(g, target)) {
         return Ok(false);
     }
     pay(g, p, 1, "W", false)?;
@@ -175,10 +195,40 @@ fn touch_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     touch_channel(g, p, c, m)
 }
 
+/// a person's channel: the target is any artifact or creature, chosen as they activate it
+fn touch_ask_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+    let c = CardId(arg as u16);
+    let cands = channel_targets(g, p);
+    let labels: Vec<String> =
+        cands.iter().map(|&m| crate::human::legal::describe_target(g, p, crate::human::Target::Perm(m))).collect();
+    let prompt = "Touch the Spirit Realm (channel): exile which artifact or creature until the next end step?";
+    let Some(k) = crate::human::choices::choose(g, p, "target", prompt, &labels, Some("cancel"), None)? else {
+        return Ok(false);
+    };
+    touch_channel(g, p, c, cands[k])
+}
+
+fn channel_targets(g: &Game, p: PlayerId) -> Vec<PermId> {
+    choice::all_perms(g).into_iter().filter(|&m| choice::perm_legal(g, p, None, m, &is_art_or_creature)).collect()
+}
+
 /// the AI channels it on its own turn to flicker its best enters-the-battlefield creature (it comes back at the end
 /// step, summoning sick but untapped), or to clear a good opposing blocker for the turn
 fn touch_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post.is_none() || g.active != Some(p) || !can_pay(g, p, 1, "W", false) {
+    if post.is_none() || !can_pay(g, p, 1, "W", false) {
+        return Ok(vec![]);
+    }
+    if crate::human::is_human(g, p) {
+        if channel_targets(g, p).is_empty() {
+            return Ok(vec![]);
+        }
+        return Ok(vec![Opt {
+            utility: 1.0,
+            label: "Touch the Spirit Realm (channel)".into(),
+            act: Some(Action::Plan { f: touch_ask_go, arg: c.0 as i64 }),
+        }]);
+    }
+    if g.active != Some(p) {
         return Ok(vec![]);
     }
     let arg = |m: PermId| ((c.0 as i64) << 32) | m.0 as i64;

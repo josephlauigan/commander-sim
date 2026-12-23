@@ -13,6 +13,8 @@
 //!   -2 the artifact card in exile to take.
 //! - **Teferi, Time Raveler**: +1 (no effect here), -3 the artifact, creature or enchantment to bounce (or none), then draw.
 //! - **Wrenn and Six**: +1 the land card to take back (or none), -1 the target of the damage, -7 the emblem.
+//! - **Tyvar, Jubilant Brawler**: +1 the creature to untap (any player's, or none), -2 the creature card to return after
+//!   the mill, or none (asked as it resolves).
 //! - **Arzakon**: +2 the target of the 3 damage (any player, creature, planeswalker or battle but Arzakon itself), -3 and -7
 //!   ask nothing.
 //! - **Venser, the Sojourner**: +2 the permanent you own to exile until the next end step, -1 (the AI's creatures-can't-be-
@@ -114,6 +116,14 @@ pub fn abilities(nm: &str) -> Option<Vec<PermAbility>> {
                 lh_minus7,
             ),
         ]),
+        "Tyvar, Jubilant Brawler" => walker(&[
+            (1, "untap up to one target creature", tyvar_plus),
+            (
+                -2,
+                "mill three cards, then you may return a creature card with mana value 2 or less from your graveyard to the battlefield",
+                tyvar_minus,
+            ),
+        ]),
         "The Wandering Emperor" => walker(&[
             (
                 1,
@@ -187,6 +197,48 @@ fn pick_one(g: &Game, p: PlayerId, prompt: &str, cands: &[PermId], optional: boo
 
 fn on_table(g: &Game, m: PermId) -> bool {
     g.perm(m).on_bf && g.players.iter().any(|q| q.perms.contains(&m) || q.lands.contains(&m))
+}
+
+// ------------------------------------------------------------------ Tyvar, Jubilant Brawler
+fn tyvar_plus(g: &mut Game, p: PlayerId, m: PermId) -> Res<Ready> {
+    let legal = move |g: &Game, x: PermId| {
+        g.is_creature(x) && crate::engine::choice::perm_legal(g, p, Some(m), x, &|_, _| true)
+    };
+    let cands = permanents(g, p, legal);
+    let t = if cands.is_empty() { None } else { pick_one(g, p, "Tyvar +1: untap which creature?", &cands, true)? };
+    go(move |g| {
+        if let Some(t) = t
+            && legal(g, t)
+            && (g.perm(t).owner == p || crate::engine::ward::pay_ward(g, p, t)?)
+        {
+            g.perm_mut(t).tapped = false;
+            crate::glog!(g, "    Tyvar untaps {}", g.perm(t).name);
+        }
+        Ok(())
+    })
+}
+
+/// -2: mill three, then the person may return a creature card of mana value 2 or less (one just milled too)
+fn tyvar_minus(_g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
+    go(move |g| {
+        lh::hold_triggers(g, |g| {
+            crate::engine::zones::mill(g, p, 3)?;
+            let cands: Vec<CardId> =
+                g.player(p).gy.iter().copied().filter(|&c| g.db.get(c).creature && g.db.get(c).cmc <= 2).collect();
+            if cands.is_empty() {
+                return Ok(());
+            }
+            let labels: Vec<String> = cands.iter().map(|&c| choices::card_label(g, c)).collect();
+            let prompt = "Tyvar -2: return which creature card from your graveyard to the battlefield?";
+            if let Some(k) = choices::choose(g, p, "choose", prompt, &labels, Some("return none"), None)? {
+                let c = cands[k];
+                g.player_mut(p).gy.retain(|&x| x != c);
+                crate::glog!(g, "    Tyvar returns {}", g.db.get(c).name);
+                crate::engine::zones::enter(g, p, c, Default::default())?;
+            }
+            Ok(())
+        })
+    })
 }
 
 // ------------------------------------------------------------------ Karn Liberated

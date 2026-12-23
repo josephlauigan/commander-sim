@@ -130452,10 +130452,7 @@
    "identity": "G",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "Devoid",
-    "When you cast ~, if it was kicked, exile target land."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 4,
     "land": false,

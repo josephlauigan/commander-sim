@@ -883,6 +883,7 @@ pub fn abilities_of(g: &mut Game, p: PlayerId, m: PermId) -> Res<Vec<(String, Ab
         }
     }
     out.extend(cards::marvin_outlets(g, p, m).into_iter().map(|a| (a.label, AbilityKind::Extra(a.act))));
+    out.extend(cauldron_abilities(g, p, m, post)?);
     let marvin = perm_name(g, m) == crate::impls::newcards_b::MARVIN;
     if marvin {
         // --- model-gaps-a4: the creatures it borrows from that have a person path: the same questions, Marvin as the source
@@ -912,7 +913,60 @@ pub fn abilities_of(g: &mut Game, p: PlayerId, m: PermId) -> Res<Vec<(String, Ab
     Ok(out)
 }
 
+/// Agatha's Soul Cauldron: the activated abilities m gained from the exiled creature cards: each card's own practice
+/// entries, else its compiled abilities and card-code options
+fn cauldron_abilities(g: &mut Game, p: PlayerId, m: PermId, post: Option<bool>) -> Res<Vec<(String, AbilityKind)>> {
+    let mut out = vec![];
+    for cd in crate::impls::t6_legends1::donors(g, p, m) {
+        let name = g.db.get(cd).name.to_string();
+        // the person's entries are found by the card on the permanent: read them from a copy of the game where m is the
+        // exiled card (the entries act on m in the real game)
+        let mut view = g.clone();
+        view.perm_mut(m).cd = Some(cd);
+        view.perm_mut(m).name = intern(&name);
+        let mut own = abilities::permanent_abilities(&view, p, m);
+        own.extend(super::karn::perm_abilities(&view, p, m));
+        own.extend(super::cloud::perm_abilities(&view, p, m));
+        own.extend(cards::abilities(&view, p, m).unwrap_or_default());
+        let listed = !own.is_empty();
+        out.extend(own.into_iter().map(|a| (format!("{name} (Cauldron): {}", a.label), AbilityKind::Extra(a.act))));
+        if listed {
+            continue;
+        }
+        for (from, idx) in crate::dsl::borrowed_abilities(g, p, m) {
+            if from == cd {
+                let arg = crate::impls::partials::pack(cd.0 as u32, idx as u32);
+                let act = Action::Ability { src: m, f: crate::impls::t6_legends1::granted_go, arg };
+                let text = crate::dsl::ability_label(g, p, m, from, idx);
+                out.push((format!("{name} (Cauldron): {text}"), AbilityKind::Hook(act)));
+            }
+        }
+        if crate::impls::newcards_b::NOT_ACTIVATED.contains(&name.as_str()) {
+            continue;
+        }
+        if let Some(f) = g.registry.get(cd).and_then(|i| i.options) {
+            for o in f(g, m, p, post)? {
+                if let Some(a) = o.act {
+                    out.push((format!("{name} (Cauldron): {}", o.label), AbilityKind::Hook(a)));
+                }
+            }
+        }
+    }
+    Ok(out)
+}
+
+/// use an ability of your permanent m: its mana is paid as that permanent's (Agatha's Soul Cauldron)
 fn use_perm(g: &mut Game, p: PlayerId, m: PermId) -> Res<Option<String>> {
+    if !crate::impls::t6_legends1::wild_mana(g, p, m) {
+        return use_perm_inner(g, p, m);
+    }
+    let prev = g.player_mut(p).pool.spending.replace(Spending::Perm(m));
+    let r = use_perm_inner(g, p, m);
+    g.player_mut(p).pool.spending = prev;
+    r
+}
+
+fn use_perm_inner(g: &mut Game, p: PlayerId, m: PermId) -> Res<Option<String>> {
     let abil = abilities_of(g, p, m)?;
     let mname = perm_name(g, m);
     if abil.is_empty() {
@@ -1096,7 +1150,15 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
                 }
                 let k = if ws.len() > 1 {
                     let labels: Vec<String> = ws.iter().map(|w| engine::gycast::label(g, w)).collect();
-                    pick!(choices::choose(g, p, "choose", &format!("Cast {cname} from your graveyard how?"), &labels, Some("cancel"), None)?)
+                    pick!(choices::choose(
+                        g,
+                        p,
+                        "choose",
+                        &format!("Cast {cname} from your graveyard how?"),
+                        &labels,
+                        Some("cancel"),
+                        None
+                    )?)
                 } else {
                     0
                 };
@@ -1426,7 +1488,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         let labels: Vec<String> = (0..=top).map(|x| format!("X = {x}")).collect();
         let prompt = format!("{cname}: choose X (it costs {{X}}{{X}}{{X}} more; 5X damage to each of up to X targets)");
         let k = choices::choose(g, p, "choose", &prompt, &labels, None, None)?.unwrap_or(0) as u32;
-        mana::pay_card_from_pool(g, p, c, 3 * k, "");
+        mana::pay_card_extra(g, p, c, 3 * k, "");
         ctx.x = k as i32;
     }
     specs::choose_post(g, p, c, &mut ctx)?;
@@ -1457,15 +1519,10 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             0
         };
         let x_paid = if gy_x.is_some() { 0 } else { per * x }; // (already in `gn` for a graveyard permission)
-        mana::pay_card_from_pool(g, p, c, x_paid, "");
+        mana::pay_card_extra(g, p, c, x_paid, "");
         ctx.x = x as i32;
         if d.tags.has(Tag::Xtutor) {
             g.last_x = (per * x) as i32; // Walking Ballista reads the X mana paid (`karn_engines::enters_with`)
-        }
-        if !tagged_x {
-            // the mana spent on it, which an enters effect reads (Chalice of the Void; Hangarback Walker reads `Enter::x`
-            // instead); the pool payment keeps no such record
-            g.mana_spent = gn + pips.chars().count() as u32 + x_paid;
         }
         if &*d.name == "Mockingbird" {
             mockingbird_pick(g, p, gn + pips.chars().count() as u32 + x_paid, &mut ctx)?;

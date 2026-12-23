@@ -2416,6 +2416,11 @@ fn ability_mana_with(g: &Game, p: PlayerId, src: PermId, cost: &model::Cost, aur
             crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, gn, colored)
         };
     }
+    if crate::impls::t6_legends1::wild_mana(g, p, src) {
+        // Agatha's Soul Cauldron: any colour pays a creature's abilities ({C} stays)
+        let c = pips.matches('C').count();
+        return (gn + (pips.len() - c) as u32, "C".repeat(c));
+    }
     (gn, pips)
 }
 
@@ -2768,6 +2773,16 @@ pub fn human_abilities(g: &Game, p: PlayerId, src: PermId) -> Vec<(String, u16)>
     out
 }
 
+/// the text of card `from`'s activated ability `idx` as permanent `src` would activate it (a borrowed ability)
+pub fn ability_label(g: &Game, p: PlayerId, src: PermId, from: CardId, idx: u16) -> String {
+    match abilities(g, from).get(idx as usize) {
+        Some(Ability::Activated { cost, effects, .. }) => {
+            format!("{}: {}", cost_text(g, p, src, cost), effects_text(effects))
+        }
+        _ => String::new(),
+    }
+}
+
 /// does a Power Artifact on `src` make this ability's mana cost less (than Forensic Gadgeteer alone does)
 fn aura_reduces(g: &Game, p: PlayerId, src: PermId, cost: &model::Cost) -> bool {
     crate::impls::power_artifact::count_on(g, src) > 0
@@ -3093,7 +3108,17 @@ pub fn borrowed_abilities(g: &Game, p: PlayerId, src: PermId) -> Vec<(CardId, u1
         return out;
     }
     let me = g.perm(src).name;
-    for &m in &g.player(p).perms {
+    // Marvin borrows from the other creatures; Agatha's Soul Cauldron gives its exiled cards' abilities to a creature
+    // with a +1/+1 counter
+    let marvin = g.perm(src).cd.is_some_and(|c| &*g.db.get(c).name == crate::impls::newcards_b::MARVIN);
+    for cd in crate::impls::t6_legends1::donors(g, p, src) {
+        for (i, a) in abilities(g, cd).iter().enumerate() {
+            if matches!(a, Ability::Activated { .. }) && !out.contains(&(cd, i as u16)) {
+                out.push((cd, i as u16));
+            }
+        }
+    }
+    for &m in g.player(p).perms.iter().filter(|_| marvin) {
         let x = g.perm(m);
         let Some(cd) = x.cd else { continue };
         if m == src

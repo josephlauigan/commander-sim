@@ -58,8 +58,11 @@ pub enum Ask {
     Scout,
     /// Comet Storm: kicks, X, and one distinct target for each
     Comet,
-    /// a kicker of these coloured pips, from what is left in the pool; `ctx.kicks` = 1 if paid (Orim's Chant)
-    Kick(&'static str),
+    /// a kicker of this generic and these pips, from what is left in the pool; `ctx.kicks` = 1 if paid (Orim's Chant,
+    /// Sowing Mycospawn)
+    Kick(u32, &'static str),
+    /// additional cost: sacrifice a land (Crop Rotation)
+    SacLand,
     /// a storm spell (Brain Freeze, Grapeshot): the target of the spell and of each copy, asked as it is cast
     Storm,
     /// a creature you control that does the work of a sweeper (Chandra's Ignition, Nibelheim Aflame) -> `ctx.host`
@@ -101,7 +104,10 @@ pub fn spec(name: &str) -> Option<&'static [Ask]> {
         "Victimize" => &[Ask::Gy { n: 2, min: 2, max_cmc: None, pw: false }, Ask::Sac],
         "Daydream" => &[Ask::Target(Tk::OwnCreature)],
         "Scout the City" => &[Ask::Scout],
-        "Orim's Chant" => &[Ask::Target(Tk::Player), Ask::Kick("W")],
+        "Orim's Chant" => &[Ask::Target(Tk::Player), Ask::Kick(0, "W")],
+        "Sowing Mycospawn" => &[Ask::Kick(1, "C")],
+        "Crop Rotation" => &[Ask::SacLand],
+        "Dizzy Spell" => &[Ask::Target(Tk::Creature)],
         "Brain Freeze" | "Grapeshot" => &[Ask::Storm],
         "Glimpse the Unthinkable" | "Hymn to Tourach" => &[Ask::Target(Tk::Player)],
         "Chandra's Ignition" | "Nibelheim Aflame" => &[Ask::Host],
@@ -118,6 +124,7 @@ pub fn spec(name: &str) -> Option<&'static [Ask]> {
 #[derive(Debug, Default)]
 pub struct Costs {
     pub sac: Option<PermId>,
+    pub sac_land: Option<PermId>,
     pub discard: Option<CardId>,
 }
 
@@ -227,6 +234,9 @@ pub fn problem(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
             }
             Ask::Sac | Ask::SacModified if my_creatures(g, p, None).is_empty() => {
                 return Some(format!("{} needs a creature to sacrifice as you cast it, and you control none.", d.name));
+            }
+            Ask::SacLand if g.player(p).lands.is_empty() => {
+                return Some(format!("{} needs a land to sacrifice as you cast it, and you control none.", d.name));
             }
             Ask::Host if perm_cands(g, p, c, Tk::OwnCreature).is_empty() => {
                 return Some(format!("{} needs a creature you control.", d.name));
@@ -544,7 +554,16 @@ pub fn choose_pre(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Pre> {
                     ctx.target = Some(ms[k]);
                 }
             }
-            Ask::X | Ask::Comet | Ask::Kick(_) => {} // after the mana is paid (choose_post)
+            Ask::SacLand => {
+                let ls = g.player(p).lands.clone();
+                let t: Vec<Target> = ls.iter().map(|&m| Target::Perm(m)).collect();
+                let pr = format!("{name}: sacrifice which land?");
+                let Some(k) = choices::choose(g, p, "choose", &pr, &labels_of(g, p, &t), Some("cancel"), None)? else {
+                    return Ok(Pre::Cancel);
+                };
+                costs.sac_land = Some(ls[k]);
+            }
+            Ask::X | Ask::Comet | Ask::Kick(..) => {} // after the mana is paid (choose_post)
         }
     }
     Ok(Pre::Ok(costs))
@@ -556,6 +575,9 @@ pub fn pay_costs(g: &mut Game, p: PlayerId, c: CardId, costs: &Costs) -> Res {
     if let Some(f) = costs.sac {
         crate::glog!(g, "  {} sacrifices {} for {name}", g.player(p).name, g.perm(f).name);
         zones::die(g, f, "sac")?;
+    }
+    if let Some(l) = costs.sac_land {
+        crate::impls::fixes::sacrifice_land_cost(g, p, l, &name)?;
     }
     if let Some(x) = costs.discard {
         zones::discard_cards(g, p, &[x])?;
@@ -578,15 +600,17 @@ pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
                 } else {
                     0
                 };
-                mana::pay_card_from_pool(g, p, c, x, "");
+                mana::pay_card_extra(g, p, c, x, "");
                 ctx.x = x as i32;
             }
-            Ask::Kick(pips) => {
-                let ok = mana::card_cost_problem(g, p, c, 0, pips).is_none();
-                let pr = format!("{name}: pay the kicker {{{pips}}}?");
-                let labels = vec![format!("kick it ({{{pips}}})"), "no kicker".to_string()];
+            Ask::Kick(generic, pips) => {
+                let ok = mana::card_cost_problem(g, p, c, generic, pips).is_none();
+                let mut cost = if generic > 0 { format!("{{{generic}}}") } else { String::new() };
+                cost.extend(pips.chars().map(|x| format!("{{{x}}}")));
+                let pr = format!("{name}: pay the kicker {cost}?");
+                let labels = vec![format!("kick it ({cost})"), "no kicker".to_string()];
                 if ok && choices::choose(g, p, "choose", &pr, &labels, None, None)? == Some(0) {
-                    mana::pay_card_from_pool(g, p, c, 0, pips);
+                    mana::pay_card_extra(g, p, c, generic, pips);
                     ctx.kicks = 1;
                 }
             }
@@ -608,7 +632,7 @@ pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
                 let xl: Vec<String> = (0..=rest).map(|x| format!("X = {x}")).collect();
                 let pr = format!("{name}: choose X (damage to each target)");
                 let x = choices::choose(g, p, "choose", &pr, &xl, None, None)?.unwrap_or(0) as u32;
-                mana::pay_card_from_pool(g, p, c, x + k as u32, "");
+                mana::pay_card_extra(g, p, c, x + k as u32, "");
                 ctx.x = x as i32;
                 ctx.kicks = k as u32;
                 let mut left = tg;
@@ -626,12 +650,12 @@ pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
             }
             Ask::Overload if ctx.mode.is_some_and(|m| m == "overload") => {
                 // {4}{W}{W} in all, {1}{W} of it paid with the spell; if the pool can't pay the rest, it is not overloaded
-                if mana::pay_card_from_pool(g, p, c, 3, "W").is_some() {
+                if mana::pay_card_extra(g, p, c, 3, "W").is_some() {
                     ctx.mode = None;
                 }
             }
             Ask::Dismissal if ctx.mode.is_some_and(|m| m == "kicked") => {
-                if mana::pay_card_from_pool(g, p, c, 2, "W").is_some() {
+                if mana::pay_card_extra(g, p, c, 2, "W").is_some() {
                     ctx.mode = None;
                     ctx.face = None;
                 } else {
