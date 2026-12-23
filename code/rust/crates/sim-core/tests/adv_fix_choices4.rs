@@ -1019,7 +1019,6 @@ fn angels_grace_saves_from_damage() {
 
 /// "You can't lose the game this turn and your opponents can't win the game this turn": it stops an Oracle's trigger
 #[test]
-#[ignore = "adv4: Angel's Grace is not cast at, and does not stop, an alternate win, open"]
 fn angels_grace_stops_an_opponents_oracle() {
     let mut g = game_of(&[KRAUM, "dack-fayden-white-stax"], 1);
     lands(&mut g, Q, "Plains", 1, false);

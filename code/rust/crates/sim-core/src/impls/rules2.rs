@@ -471,7 +471,7 @@ fn woe_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::glog!(g, "  {} escapes Woe Strider", pname(g, p));
     let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if through.window(g, p, c, 3.0, vec![])? {
-        enter(g, p, c, Enter { plus: 2, ..Enter::default() })?;
+        enter(g, p, c, Enter { plus: 2, was_cast: true, ..Enter::default() })?;
     } else {
         // countered: an escaped spell goes where the counter sends it, the graveyard for an ordinary one (the library for
         // Memory Lapse, the hand for Remand); escape exiles nothing afterwards

@@ -87,6 +87,18 @@ pub fn lose_life_dealt(
     if damage && crate::impls::tymna_cards::unlife_infect(g, p, n) {
         return Ok(dealt); // Phyrexian Unlife at 0 or less life: the damage is dealt as poison counters
     }
+    // Angel's Grace is cast before the loss that would kill (a Tier 6 seat holding it), so that what its cast sets off
+    // happens while it is still on the stack
+    if n >= g.player(p).life
+        && g.humans.get(p).is_none()
+        && crate::impls::t6_plans::is_t6(g, p)
+        && !crate::impls::t6_stax::grace_active(g, p)
+    {
+        crate::ai::t6_table::grace_save(g, p)?;
+        if !g.player(p).alive {
+            return Ok(0);
+        }
+    }
     // --- card-models-3: Angel's Grace: damage that would reduce p's life total to less than 1 reduces it to 1
     let n = if damage && n > 0 && crate::impls::t6_stax::grace_active(g, p) {
         n.min((g.player(p).life - 1).max(0))

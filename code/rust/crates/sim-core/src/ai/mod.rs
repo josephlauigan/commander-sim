@@ -205,6 +205,21 @@ pub fn win(g: &mut Game, p: PlayerId, how: &'static str, through_life: Option<bo
         crate::glog!(g, "    {} can't win the game", g.player(p).name);
         return Ok(());
     }
+    if !through_life {
+        for q in g.opps(p).collect::<Vec<_>>() {
+            if !g.player(q).alive {
+                continue;
+            }
+            crate::engine::zones::grace_window(g, q)?;
+            if g.over || !g.player(p).alive {
+                return Ok(());
+            }
+            if cant_lose_now(g, q) {
+                crate::glog!(g, "    {} can't win the game", g.player(p).name);
+                return Ok(());
+            }
+        }
+    }
     let all = g.opps(p).collect();
     win_over(
         g,

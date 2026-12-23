@@ -1036,6 +1036,33 @@ fn end_turn_plays(g: &mut Game) {
     }
 }
 
+/// the permanents to be exiled at the beginning of this end step (`DataKey::EndExile`), of every player
+fn end_exiles_due(g: &Game) -> Vec<(PlayerId, PermId)> {
+    g.players
+        .iter()
+        .flat_map(|pl| pl.perms.iter().copied())
+        .filter_map(|m| match g.perm(m).data.get(crate::state::DataKey::EndExile) {
+            Some(crate::state::Val::Player(q)) => Some((*q, m)),
+            _ => None,
+        })
+        .collect()
+}
+
+/// the delayed exiles `end_exiles_due` took: used up either way; a permanent that is phased out or gone stays as it is
+fn end_exile(g: &mut Game, due: Vec<(PlayerId, PermId)>) -> Res {
+    for (q, m) in due {
+        g.perm_mut(m).data.remove(crate::state::DataKey::EndExile);
+        if !g.perm(m).on_bf || g.perm(m).phased {
+            continue;
+        }
+        let name = format!("exile {} (end step)", g.perm(m).name);
+        if trigger_window(g, q, None, &name, Some(1.0))? && g.perm(m).on_bf && !g.perm(m).phased {
+            crate::engine::zones::exile_perm(g, m)?;
+        }
+    }
+    Ok(())
+}
+
 pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
     // Capture delayed triggers at the beginning: an activation during this step waits for the next end step.
     let sneak_sacs: Vec<_> = g
@@ -1058,6 +1085,7 @@ pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
         })
         .collect();
     let copy_sacs = copy_sacs_due(g); // The Fire Crystal's token copies, captured the same way
+    let end_exiles = end_exiles_due(g); // Manaform Hellkite's Dragons, captured the same way
     cardcode::necro_deliver(g, p)?;
     cardcode::delayed_end_step(g, p)?; // Marchesa, The Eternal Wanderer, Eerie Interlude, Memory Jar
     if !g.player(p).emblems.is_empty() {
@@ -1105,6 +1133,7 @@ pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
         }
     }
     sacrifice_copies(g, copy_sacs)?;
+    end_exile(g, end_exiles)?;
     for (q, m) in sneak_sacs {
         g.perm_mut(m).data.set(crate::state::DataKey::SneakAttack, crate::state::Val::Bool(true));
         // Only the player instructed to sacrifice can do so. The delayed trigger is used up either way.

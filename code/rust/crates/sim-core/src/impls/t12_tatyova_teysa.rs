@@ -517,7 +517,7 @@ fn indebted_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(true);
     }
     if !live(g, host) {
-        enter(g, p, c, Enter::default())?; // its target is gone: it resolves as a creature
+        enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?; // its target is gone: it resolves as a creature
         return Ok(true);
     }
     let data = &mut g.perm_mut(host).data;

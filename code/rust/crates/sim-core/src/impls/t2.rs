@@ -1833,7 +1833,7 @@ fn value_blink_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         }
     } else {
         g.resto_target = t; // its enters trigger blinks this one
-        let r = enter(g, p, c, Enter::default());
+        let r = enter(g, p, c, Enter { was_cast: true, ..Enter::default() });
         g.resto_target = None;
         r?;
     }

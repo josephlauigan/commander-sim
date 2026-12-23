@@ -304,12 +304,12 @@ fn abigale_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 
 // ================================================================== Cuboid Colony
 /// **Cuboid Colony** (flash, flying, trample): increment, a +1/+1 counter whenever you cast a spell with more mana
-/// spent than its power or toughness. The mana spent is the spell's mana value (an X spell's X is not counted).
+/// spent than its power or toughness (`cast::spent_record`).
 fn colony_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     if caster != owner(g, src) {
         return Ok(());
     }
-    let spent = g.db.get(c).cmc as i32;
+    let spent = crate::engine::cast::mana_spent_on(g, c) as i32;
     if spent > epow(g, src).min(etgh(g, src)) && trigger_window(g, caster, Some(src), "increment", None)? {
         repl::put_plus(g, src, 1);
     }
@@ -318,11 +318,12 @@ fn colony_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
 
 // ================================================================== Elemental Mascot
 /// **Elemental Mascot** (flying, vigilance): opus. The +1/+0 for an instant or sorcery is the compiled ability; this
-/// is the rest: with five or more mana spent (the spell's mana value), exile the top card of your library, playable
-/// until the end of your next turn.
+/// is the rest: with five or more mana spent, exile the top card of your library, playable until the end of your next
+/// turn.
 fn mascot_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     let d = g.db.get(c);
-    if caster != owner(g, src) || !(d.instant || d.sorcery) || d.cmc < 5 || g.player(caster).library.is_empty() {
+    let five = crate::engine::cast::mana_spent_on(g, c) >= 5;
+    if caster != owner(g, src) || !(d.instant || d.sorcery) || !five || g.player(caster).library.is_empty() {
         return Ok(());
     }
     if !trigger_window(g, caster, Some(src), "exile the top card", None)? {

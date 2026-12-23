@@ -1225,7 +1225,7 @@ fn eyes_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::glog!(g, "  {} escapes Sentinel's Eyes", pname(g, p));
     let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if through.window(g, p, c, 3.0, vec![])? {
-        enter(g, p, c, Enter::default())?;
+        enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
     } else {
         crate::engine::cast::countered(g, p, c, "mgy", &through)?; // an escaped spell countered is no exile (CR 702.138)
     }

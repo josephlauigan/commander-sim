@@ -913,14 +913,30 @@ pub fn pay_spell(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str,
 /// Can p pay for casting c by a cost card code names (a flash line, a blitz, an evoke or an adventure, a protector's
 /// cast, another face)? The cost increases and reductions apply to it as to any cast (CR 601.2f)
 pub fn can_pay_cast(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> bool {
-    let (generic, pips) = cost_of_alt(g, p, c, generic, pips);
+    let (generic, pips) = named_cost(g, p, c, generic, pips);
     can_pay_spell(g, p, c, generic, &pips, false)
 }
 
 /// pay it (`can_pay_cast`); false (nothing paid) if p can't
 pub fn pay_cast(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Res<bool> {
-    let (generic, pips) = cost_of_alt(g, p, c, generic, pips);
+    let (generic, pips) = named_cost(g, p, c, generic, pips);
     pay_spell(g, p, c, generic, &pips, false)
+}
+
+/// `cost_of_alt` with a Phyrexian symbol the caller named kept as mana: card code that offers 2 life for it asks for the
+/// cost without it
+fn named_cost(g: &Game, p: PlayerId, c: CardId, generic: u32, named: &str) -> (u32, String) {
+    let (generic, mut pips) = cost_of_alt(g, p, c, generic, named);
+    let mut seen = String::new();
+    for col in g.db.get(c).phyrexian.chars() {
+        if !seen.contains(col) {
+            seen.push(col);
+            for _ in pips.matches(col).count()..named.matches(col).count() {
+                pips.push(col);
+            }
+        }
+    }
+    (generic, pips)
 }
 
 /// Mana usable for this spell, for X and other cast-affordability estimates.

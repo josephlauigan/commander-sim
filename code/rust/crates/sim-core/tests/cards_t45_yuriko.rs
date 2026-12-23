@@ -199,6 +199,7 @@ fn satoru_draws_when_a_creature_enters_without_being_cast() {
     zones::enter(&mut g, P0, c, zones::Enter::default()).unwrap();
     assert_eq!(g.player(P0).hand.len(), h + 1, "put onto the battlefield: draw");
     let c = take(&mut g, P0, "Faerie Seer");
+    g.entering_spent = 1; // cast for its cost
     zones::enter(&mut g, P0, c, zones::Enter { was_cast: true, ..zones::Enter::default() }).unwrap();
     assert_eq!(g.player(P0).hand.len(), h + 1, "a cast creature draws nothing");
     token(&mut g, P0, 1);

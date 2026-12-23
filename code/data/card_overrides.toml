@@ -529,6 +529,11 @@ note = "Oracle verified (cards_fullauto_verify): enters makes each player sacrif
 status = "Full"
 note = "{1}{U} instant: look at the top four cards of your library (fewer if the library is shorter), put one into your hand and the rest on the bottom in any order (card code, impls/thrax_spells.rs impulse_resolve; the compiled draw tag only feeds the AI's cast value, the resolve is the hand-written one, so the hand grows by exactly one). A person sees the cards, picks the one for their hand (no cancel) and then orders the rest for the bottom (the first picked is the highest of them, the last the very bottom; not asked for one card); the AI keeps the card with the highest `card_worth` and bottoms the rest in the order they were. Limit found, open for JD (not accepted): T1-L12 the AI's pick is the hand-worth measure (`card_worth`), unmeasured. tests/cards_thrax_spells.rs, tests/practice_thrax_spells.rs"
 
+["Manaform Hellkite"]
+dsl = []
+status = "Full"
+note = "flying; whenever you cast a noncreature spell: an X/X red Dragon Illusion with flying and haste, X the mana spent on the spell, exiled at the beginning of the next end step (mine.rs)"
+
 ["Phyrexian Metamorph"]
 status = "Partial"
 note = "Partial while T1-L7 and T1-L9 are open for JD (not accepted). {3}{U/P} artifact creature: \"You may have this creature enter as a copy of any artifact or creature on the battlefield, except it's an artifact in addition to its other types.\" The {U/P} is paid with {U} or 2 life by every cast: the AI pays 2 life only when its mana, last-resort Treasures and Priest sacrifices included, can't pay the {U}, and only while its life is above 10 before the payment (T1-L2: engine::mana `phyrexian_split`, `PHYREXIAN_LIFE_FLOOR`, PROVISIONAL), a person is asked \"pay {U/P} with mana or life?\" (one way to pay: no question); no Phyrexian life is paid while the life total can't change (CR 119.8: Teferi's Protection, Flare of Fortitude) or is below the payment (CR 119.4). The copy is a replacement effect (`enter_copy`, impls/thrax_spells.rs metamorph_copy): a person picks any artifact or creature on the battlefield, on any side, not phased out (a commander, a legendary and a token that is a card's copy too) or declines, and then it enters as a 0/0 and dies; the AI copies the creature or artifact worth most (`pval`; never a commander, never an unentered Clone card, not phased out; its legend rule with its own legendary is as before), and with nothing to copy it enters as a 0/0 and dies. Both get artifact in addition. The copy takes the chosen permanent's copy exceptions too (a token's power and toughness, colour and types, CR 707.9b). Limits found, each open for JD (not accepted): T1-L3 the AI never copies a commander; T1-L7 a token with no card behind it (a Treasure, a Soldier) can't be copied by anyone (the copy is made from a card), a person can copy a token that is a card's copy; T1-L8 the AI's cast priority does not look for something to copy, so it may cast it with nothing worth copying (it then dies as a 0/0); T1-L9 an artifact land can't be copied (lands are not in the permanent list; copying an Astral Dragon land token would put a land card in as a nonland permanent: the same gap). tests/cards_thrax_spells.rs, tests/practice_thrax_spells.rs"
@@ -7642,12 +7647,12 @@ note = "flying; becomes prepared whenever you cast a creature spell; while prepa
 
 ["Cuboid Colony"]
 status = "Full"
-note = "flash, flying, trample; increment: a +1/+1 counter whenever you cast a spell whose mana value is greater than its power or toughness (an X spell's X is not counted)"
+note = "flash, flying, trample; increment: a +1/+1 counter whenever the mana spent on a spell you cast is greater than its power or toughness"
 
 ["Elemental Mascot"]
 status = "Full"
 paths_ok = "opus: the compiled cast trigger gives +1/+0, the card code (tymna_cards.rs) exiles the top card when five or more mana was spent"
-note = "flying, vigilance; opus: +1/+0 until end of turn per instant or sorcery you cast (compiled); with a mana value of 5 or more the top card of the library is exiled and playable until the end of your next turn"
+note = "flying, vigilance; opus: +1/+0 until end of turn per instant or sorcery you cast (compiled); with five or more mana spent the top card of the library is exiled and playable until the end of your next turn"
 
 ["Falcon and Redwing"]
 tags = "leg human pow=1 tgh=2 fly"

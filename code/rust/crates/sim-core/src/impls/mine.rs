@@ -4508,7 +4508,7 @@ pub fn resto_cast(g: &mut Game, p: PlayerId, m: PermId, why: &str) -> Res<bool> 
     }
     remove_card(&mut g.player_mut(p).gy, c);
     g.resto_target = Some(m);
-    let r = enter(g, p, c, Enter::default());
+    let r = enter(g, p, c, Enter { was_cast: true, ..Enter::default() });
     g.resto_target = None;
     r?;
     g.player_mut(p).stat(intern(&format!("resto_{why}")), 1);
@@ -4834,6 +4834,32 @@ fn sneak_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     if sneak_candidates(g, p).is_empty() { 30 } else { 70 }
 }
 
+/// **Manaform Hellkite** (flying): "Whenever you cast a noncreature spell, create an X/X red Dragon Illusion creature
+/// token with flying and haste, where X is the amount of mana spent to cast that spell. Exile that token at the
+/// beginning of the next end step."
+fn manaform(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
+    let o = g.perm(src).owner;
+    if caster != o || g.db.get(c).creature || g.db.get(c).land {
+        return Ok(());
+    }
+    let x = crate::engine::cast::mana_spent_on(g, c) as i32;
+    if !trigger_window(g, o, Some(src), &format!("a {x}/{x} Dragon Illusion"), Some(2.0))? {
+        return Ok(());
+    }
+    let mut data = crate::state::PermData::default();
+    data.set(DataKey::EndExile, Val::Player(o));
+    let spec = Tokens {
+        fly: true,
+        sick: false,
+        color: Some(crate::cards::Colors::from_letters("R")),
+        types: vec![intern("dragon"), intern("illusion")],
+        data,
+        ..Tokens::new(1, x)
+    };
+    make_tokens(g, o, spec)?;
+    Ok(())
+}
+
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     let sneak = r.card(db, "Sneak Attack")?;
     sneak.options = Some(sneak_options);
@@ -4863,6 +4889,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     k.attack = Some(kindred_attack);
     // Sephiroth
     r.card(db, "Displacer Kitten")?.cast = Some(kitten);
+    r.card(db, "Manaform Hellkite")?.cast = Some(manaform);
     let k = r.card(db, "Nim Deathmantle")?;
     k.creature_to_gy = Some(nim_return);
     k.options = Some(nim_equip);

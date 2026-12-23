@@ -215,6 +215,7 @@ fn elemental_mascot_pumps_once_and_exiles_one_card_for_a_big_spell() {
     let m = perm(&mut g, P0, "Elemental Mascot");
     let base = sim_core::engine::values::epow(&g, m);
     let c = hand(&mut g, P0, &["Embrace the Paradox"])[0]; // mana value 5
+    (g.mana_spent, g.mana_colored) = (5, true); // cast for its cost: what was paid
     cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     settle(&mut g);
     assert_eq!(sim_core::engine::values::epow(&g, m), base + 1, "+1/+0 once");

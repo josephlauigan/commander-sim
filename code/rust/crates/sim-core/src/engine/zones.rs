@@ -1018,6 +1018,19 @@ pub fn loop_window(g: &mut Game, q: PlayerId) -> Res<bool> {
     last_chance(g, q)
 }
 
+/// the window before an opponent wins outright ("you win the game"): q may cast Angel's Grace ("your opponents can't
+/// win the game this turn"); a person holding it gets priority
+pub fn grace_window(g: &mut Game, q: PlayerId) -> Res {
+    if g.humans.get(q).is_some() {
+        if crate::engine::values::hand_proper(g, q).iter().any(|&c| &*g.db.get(c).name == "Angel's Grace") {
+            crate::human::human::loop_priority(g, q)?;
+        }
+        return Ok(());
+    }
+    grace_last_chance(g, q)?;
+    Ok(())
+}
+
 /// Angel's Grace in force for q this turn, or cast now (a Tier 6 seat holding it with {W} open): q can't lose
 fn grace_last_chance(g: &mut Game, q: PlayerId) -> Res<bool> {
     use crate::impls::t6_stax::grace_active;

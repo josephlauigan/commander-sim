@@ -304,10 +304,11 @@ fn skullsnatcher(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _d
 }
 
 // ======================================================== Satoru, the Infiltrator
-/// a nontoken creature of yours entering without being cast: draw a card
+/// a nontoken creature of yours entering without being cast, or cast with no mana spent: draw a card
 fn satoru(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     let o = owner(g, src);
-    if p != o || owner(g, m) != o || g.perm(m).token || !g.is_creature(m) || g.last_cast_etb {
+    let paid_for = g.last_cast_etb && g.entering_spent > 0;
+    if p != o || owner(g, m) != o || g.perm(m).token || !g.is_creature(m) || paid_for {
         return Ok(());
     }
     if trigger_window(g, o, Some(src), "draw a card", None)? {

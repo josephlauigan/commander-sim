@@ -47163,7 +47163,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "split_mv": 6
   },
   {
    "name": "Expedition Map",
@@ -86104,34 +86105,7 @@
    "pow": 1,
    "tgh": 1,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "triggered",
-     "effects": [
-      {
-       "do": "token",
-       "n": 1,
-       "pow": 1,
-       "tgh": 1,
-       "keywords": [
-        "flying",
-        "haste"
-       ],
-       "attacking": false,
-       "warrior": false,
-       "types": [
-        "dragon",
-        "illusion"
-       ],
-       "color": "R"
-      }
-     ],
-     "event": "cast",
-     "who": "you",
-     "spell": "noncreature",
-     "nth": null
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [
     "flying"
@@ -86143,10 +86117,8 @@
    "ward": 0,
    "identity": "R",
    "game_changer": false,
-   "source": "scryfall+dsl",
-   "unparsed": [
-    "Whenever you cast a noncreature spell, create an X/X red Dragon Illusion creature token with flying and haste, where X is the amount of mana spent to cast that spell. Exile that token at the beginning of the next end step.   [partly: exile that token at the beginning of the next end step]"
-   ],
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 4,
     "land": false,
@@ -105279,7 +105251,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "split_mv": 7
   },
   {
    "name": "Polluted Delta",
@@ -132211,7 +132184,8 @@
    "python_hooks": [
     "hand_options"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "split_mv": 8
   },
   {
    "name": "Splatter Technique",
@@ -159923,7 +159897,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "split_mv": 3
   },
   {
    "name": "Weathered Wayfarer",

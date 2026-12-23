@@ -494,7 +494,7 @@ fn freestrider_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if m != src || g.perm(m).owner != p {
         return Ok(());
     }
-    if flag_set(g, p, "green_plot_free") || !g.last_cast_etb {
+    if flag_set(g, p, "green_plot_free") || !g.last_cast_etb || g.entering_spent == 0 {
         crate::glog!(g, "    Freestrider Commando enters with two +1/+1 counters");
         repl::put_plus(g, m, 2);
     }

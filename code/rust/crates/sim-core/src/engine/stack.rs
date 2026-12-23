@@ -3147,6 +3147,7 @@ pub fn settle_stack(g: &mut Game) -> Res {
             continue;
         }
         if g.db.get(c).perm && !it.generic {
+            (g.entering_spent, g.entering_colored) = (it.ctx.mana_spent, it.ctx.mana_colored);
             enter(g, p, c, Enter { was_cast: true, finality: it.ctx.finality, ..Enter::default() })?; // (--- gycast: Noctis)
             continue;
         }

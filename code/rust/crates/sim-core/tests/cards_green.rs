@@ -32,6 +32,7 @@ fn take_option(g: &mut Game, p: PlayerId, post: bool, label: &str) -> bool {
 
 fn cast_spell(g: &mut Game, p: PlayerId, name: &str) -> CardId {
     let c = hand(g, p, &[name])[0];
+    (g.mana_spent, g.mana_colored) = (g.db.get(c).cmc, true); // cast for its cost: what was paid
     cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
     c
 }
@@ -518,6 +519,7 @@ fn scales_adds_to_increment_and_the_hydra() {
     perm(&mut g, P0, "Hardened Scales");
     let lec = perm(&mut g, P0, "Topiary Lecturer"); // 1/2
     let spell = hand(&mut g, P0, &["Cultivate"])[0]; // three mana
+    (g.mana_spent, g.mana_colored) = (3, true); // cast for its cost: what was paid
     cast::cast_card(&mut g, P0, spell, "hand", Ctx::default()).unwrap();
     assert_eq!(g.perm(lec).plus, 2, "increment: one counter, plus one for Hardened Scales");
 }

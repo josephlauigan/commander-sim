@@ -475,7 +475,7 @@ fn gravecrawler_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     g.player_mut(p).spells_this_turn += 1;
     let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if through.window(g, p, c, 3.0, vec![])? {
-        enter(g, p, c, Enter::default())?;
+        enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
     } else {
         crate::engine::cast::countered(g, p, c, "hand", &through)?;
     }

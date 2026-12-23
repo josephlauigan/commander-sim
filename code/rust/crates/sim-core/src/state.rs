@@ -84,6 +84,9 @@ pub enum DataKey {
     /// the next end step is put on the stack by `turn::end_step` with the beginning-of-end-step triggers
     /// (`TrigAct::WarpExile`, `generic_paths::warp_exile`), whatever the permanent can do by then
     WarpExile,
+    /// a token to be exiled at the beginning of the next end step (Manaform Hellkite's Dragon): the player who controls
+    /// the delayed trigger (`Val::Player`); captured as that step begins (`turn::end_step`)
+    EndExile,
     /// The player a phased-out permanent phased out under (`Val::Player`): it phases in at that player's untap step
     /// wherever it is by then (a Silumgar steal that ended, any change of control while phased out; see
     /// `control::note_phase_holder`). Every site that phases a permanent in or takes it off the battlefield must clear it.

@@ -280,3 +280,78 @@ fn a_payment_inside_a_payment_leaves_the_outer_record() {
     assert!(g.player(P).lands.iter().all(|&l| g.perm(l).tapped), "Trail paid {{1}} with the third Forest");
     assert_eq!(g.mana_spent, 3);
 }
+
+/// Manaform Hellkite: "create an X/X red Dragon Illusion creature token with flying and haste, where X is the amount of
+/// mana spent to cast that spell. Exile that token at the beginning of the next end step" (the next one, whoever's)
+#[test]
+fn manaform_hellkites_dragon_is_as_big_as_the_mana_spent_and_leaves_at_the_next_end_step() {
+    let mut g = game_of(&[SISAY, KRAUM], 1);
+    lands(&mut g, P, "Command Tower", 2, false);
+    ready_perm(&mut g, P, "Manaform Hellkite");
+    perm(&mut g, Q, "Sphere of Resistance");
+    lands(&mut g, P, "Command Tower", 1, false);
+    let c = hand(&mut g, P, &["Night's Whisper"])[0];
+    g.active = Some(Q);
+    assert!(brain::do_cast(&mut g, P, c, None).unwrap());
+    let dragons = |g: &Game| -> Vec<i32> {
+        g.player(P).perms.iter().filter(|&&m| g.perm(m).token).map(|&m| g.perm(m).tgh).collect()
+    };
+    assert_eq!(dragons(&g), [3], "{{1}}{{B}} and the Sphere's {{1}}");
+    sim_core::engine::turn::end_step(&mut g, Q).unwrap();
+    assert_eq!(dragons(&g), Vec::<i32>::new(), "exiled at the opponent's end step");
+}
+
+// ------------------------------------------------------------------ Angel's Grace, and no window after the game
+/// Grace cast at a lethal hit is on the stack while its cast triggers happen: Kaervek kills the player at 1 first
+#[test]
+fn angels_grace_is_cast_before_the_hit_so_its_cast_triggers_come_first() {
+    let mut g = game_of(&[KRAUM, "dack-fayden-white-stax"], 1);
+    lands(&mut g, Q, "Plains", 1, false);
+    let c = hand(&mut g, Q, &["Angel's Grace"])[0];
+    ready_perm(&mut g, P, "Kaervek the Merciless");
+    g.player_mut(Q).life = 1;
+    sim_core::engine::life::lose_life(&mut g, Q, 5, Some(P), sim_core::sym::intern("damage"), None).unwrap();
+    sim_core::engine::life::check_state(&mut g).unwrap();
+    assert!(!g.player(Q).alive, "Kaervek's 1 damage resolves before Grace does");
+    assert!(!g.player(Q).hand.contains(&c), "Grace was cast");
+}
+
+/// a cast made by card code after the game is over, or by a caster who has left, opens no window
+#[test]
+fn no_window_opens_once_the_game_is_over() {
+    for over in [true, false] {
+        let mut g = game_of(&[SISAY, KRAUM], 1);
+        let asked = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let n = asked.clone();
+        let h = Arc::new(ScriptHuman::from_fn(move |_: &Request| {
+            n.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            Answer::Action(serde_json::json!({"do":"pass"}))
+        }));
+        g.humans.add(Q, h);
+        lands(&mut g, Q, "Island", 2, false);
+        hand(&mut g, Q, &["Counterspell"]);
+        let c = card(&g, "Night's Whisper");
+        let mut through = cast::cast_unstacked(&mut g, P, c).unwrap();
+        if over {
+            g.over = true;
+        } else {
+            g.player_mut(P).alive = false;
+        }
+        assert!(!through.window(&mut g, P, c, cast::WIN_IMP, vec![]).unwrap());
+        assert_eq!(asked.load(std::sync::atomic::Ordering::SeqCst), 0, "over {over}");
+    }
+}
+
+// ------------------------------------------------------------------ item 12: a spell card code casts was cast
+/// Restoration Angel flashed in was cast with mana: Satoru draws for the creature it blinks, not for the Angel
+#[test]
+fn a_creature_cast_by_card_code_enters_as_a_cast_creature() {
+    let mut g = game_of(&[SISAY, KRAUM], 1);
+    lands(&mut g, P, "Plains", 4, false);
+    perm(&mut g, P, "Satoru, the Infiltrator");
+    let m = ready_perm(&mut g, P, "Llanowar Elves");
+    hand(&mut g, P, &["Restoration Angel"]);
+    let before = g.player(P).hand.len();
+    assert!(sim_core::impls::mine::resto_cast(&mut g, P, m, "test").unwrap(), "the Elves got away");
+    assert_eq!(g.player(P).hand.len(), before - 1 + 1, "the Angel left the hand; one draw, for the Elves");
+}

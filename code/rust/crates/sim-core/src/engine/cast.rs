@@ -631,8 +631,12 @@ pub struct Cast {
 }
 
 impl Cast {
-    /// the round of priority on the cast spell (`stack::counter_window_by`): false if it is (or already was) countered
+    /// the round of priority on the cast spell (`stack::counter_window_by`): false if it is (or already was) countered.
+    /// No window opens, and nothing resolves, once the game is over or the caster has left it
     pub fn window(&mut self, g: &mut Game, p: PlayerId, c: CardId, imp: f64, aff: Vec<(PlayerId, f64)>) -> Res<bool> {
+        if g.over || !g.player(p).alive {
+            self.resolves = false;
+        }
         if self.resolves {
             (self.resolves, self.by) = counter_window_by(g, p, c, imp, aff)?;
         }
@@ -676,6 +680,7 @@ fn cast_unstacked_with(g: &mut Game, p: PlayerId, c: CardId, spell: Ctx) -> Res<
     let triggers = on_cast(g, p, c);
     g.cur_paid = outer;
     triggers?;
+    (g.entering_spent, g.entering_colored) = (mana_spent, mana_colored); // for a permanent it enters as
     // a cast trigger can end p's game (state-based actions are checked before the spell resolves): then it never does
     let resolves = g.player(p).alive && !countered_as_cast(g, p, c, &Ctx { mana_spent, mana_colored, ..spell });
     Ok(Cast { resolves, by: None, ctx: Ctx::default() })
@@ -896,7 +901,7 @@ pub fn magecraft(g: &mut Game, p: PlayerId, c: Option<CardId>, copy: bool) -> Re
             continue;
         }
         if let Some(mut base) = t.int(Tag::Ping) {
-            if t.has(Tag::Opus3) && c.is_some_and(|c| g.db.get(c).cmc >= 5) {
+            if t.has(Tag::Opus3) && c.is_some_and(|c| mana_spent_on(g, c) >= 5) {
                 base = 3; // Thunderdrum Soloist, 5+ mana spell
             }
             let dmg = (base + thor) * mult as i32;
@@ -955,7 +960,7 @@ pub fn magecraft(g: &mut Game, p: PlayerId, c: Option<CardId>, copy: bool) -> Re
         if t.has(Tag::Spellloot) {
             // Muse Seeker: draw, then discard unless 5+ mana spent
             draw(g, p, mult, false)?;
-            if !c.is_some_and(|c| g.db.get(c).cmc >= 5) {
+            if !c.is_some_and(|c| mana_spent_on(g, c) >= 5) {
                 discard_worst(g, p, mult)?;
             }
         }
