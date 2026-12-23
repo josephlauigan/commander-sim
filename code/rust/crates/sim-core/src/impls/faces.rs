@@ -95,7 +95,9 @@ pub fn to_adventure(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) 
     let card = real(g, c);
     let o = crate::engine::cast::gy_of(ctx, p);
     let pl = g.player_mut(o);
-    if zone == "gy" || ctx.exile_after || ctx.gy_exile {
+    // (p != o: its controller is not its owner, after a Commandeer or a cast from another player's deck. The permission
+    // is the controller's, CR 715.3d, which a card in another player's hand cannot say: nobody gets it)
+    if zone == "gy" || ctx.exile_after || ctx.gy_exile || p != o {
         pl.exile.push(card);
         return;
     }

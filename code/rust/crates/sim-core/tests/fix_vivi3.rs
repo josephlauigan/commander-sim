@@ -574,3 +574,167 @@ fn a_countered_face_left_on_a_copied_stack_is_the_printed_card_in_the_graveyard(
     let printed = card(&h, "Spite // Malice");
     assert_eq!(h.player(P).gy, [printed]);
 }
+
+// ================================================================== 8. what the review did not cover
+#[test]
+fn a_countered_face_goes_where_the_counter_sends_it_as_the_printed_card() {
+    let mut g = game();
+    let face = card(&g, "Invert");
+    let printed = card(&g, "Invert // Invent");
+    let lapse = card(&g, "Memory Lapse");
+    cast::countered_to_zone(&mut g, P, face, "hand", &Ctx::default(), Some(lapse)).unwrap();
+    assert_eq!(g.player(P).library.last(), Some(&printed), "Memory Lapse: on top");
+    g.bounced_spell = true; // Remand, a bounced spell
+    cast::countered_to_zone(&mut g, P, face, "hand", &Ctx::default(), None).unwrap();
+    assert_eq!(g.player(P).hand, [printed], "Remand: to the hand");
+    assert!(g.player(P).gy.is_empty() && g.player(P).exile.is_empty());
+}
+
+#[test]
+fn a_commandeered_face_returns_to_its_owner_as_the_printed_card() {
+    let mut g = game();
+    let c = card(&g, "Spite");
+    let item = stack::spell_item(&mut g, P, c, Ctx::default(), 1.0);
+    let id = item.id;
+    g.stack.push(item);
+    assert!(t6_counters::commandeer(&mut g, Q, id).unwrap());
+    stack::settle_stack(&mut g).unwrap();
+    let printed = card(&g, "Spite // Malice");
+    assert_eq!(g.player(P).gy, [printed]);
+    assert!(g.player(Q).gy.is_empty());
+}
+
+#[test]
+fn an_adventure_another_player_controls_gives_its_owner_no_permission() {
+    // Q casts P's Petty Theft (from another player's deck): the card is P's, the recast would be Q's (CR 715.3d), which
+    // a card in P's hand cannot say: it stays exiled
+    let mut g = game();
+    let t = creature(&mut g, P, 2, 2);
+    let c = card(&g, "Petty Theft");
+    let ctx = Ctx { target: Some(t), owner: Some(P), ..Ctx::default() };
+    cast::cast_card(&mut g, Q, c, "lib", ctx).unwrap();
+    assert!(!g.perm(t).on_bf, "it resolved");
+    let printed = card(&g, "Brazen Borrower // Petty Theft");
+    let warhorse = card(&g, "Armored Warhorse");
+    assert_eq!(g.player(P).exile.to_vec(), [printed]);
+    assert_eq!(g.player(P).hand, [warhorse], "only the bounced creature");
+    assert!(g.player(P).impulse_long.is_empty() && g.player(Q).impulse_long.is_empty());
+    assert!(g.player(Q).hand.is_empty());
+}
+
+#[test]
+fn a_copy_of_a_face_moves_no_card() {
+    for face in ["Spite", "Explosion", "Petty Theft", "Embereth Blaze", "Fertile Footsteps"] {
+        let mut g = game();
+        creature(&mut g, P, 2, 2);
+        creature(&mut g, Q, 2, 2);
+        let c = card(&g, face);
+        let before: Vec<_> = [P, Q].map(|q| (g.player(q).gy.len(), g.player(q).exile.len())).into();
+        cast::copy_spell(&mut g, P, c, None, false).unwrap();
+        life::check_state(&mut g).unwrap();
+        assert!(g.player(P).impulse_long.is_empty(), "{face}: no permission for a card that is not there");
+        assert!(!g.player(P).gy.iter().chain(&g.player(P).exile).any(|&x| x == c), "{face}");
+        let after: Vec<_> = [P, Q].map(|q| (g.player(q).gy.len(), g.player(q).exile.len())).into();
+        assert_eq!(before[0], after[0], "{face}");
+    }
+}
+
+#[test]
+fn a_face_counts_once_for_storm() {
+    let mut g = game();
+    mana(&mut g);
+    creature(&mut g, Q, 2, 2);
+    for (n, name) in [(1, "Brazen Borrower // Petty Theft"), (2, "Expansion // Explosion"), (3, "Invert // Invent")] {
+        let c = hand(&mut g, P, &[name])[0];
+        assert!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap(), "{name}");
+        assert_eq!(g.player(P).spells_this_turn, n, "{name}");
+    }
+}
+
+#[test]
+fn a_long_mandatory_loop_that_wins_is_still_a_win() {
+    // Niv-Mizzet, Parun paired with Tandem Lookout: draw, ping, draw. 3,000 pings are about 6,000 trigger batches, under
+    // the 10,000 at which a loop is called a draw
+    let mut g = game();
+    let niv = perm(&mut g, P, "Niv-Mizzet, Parun");
+    let lookout = perm(&mut g, P, "Tandem Lookout");
+    stack::flush_triggers(&mut g).unwrap();
+    assert_eq!(sim_core::impls::bulk_white::soulbond_partner(&g, lookout), Some(niv));
+    for q in [Q, R] {
+        g.player_mut(q).life = 1500;
+    }
+    let c = card(&g, "Island");
+    g.player_mut(P).library = vec![c; 3100];
+    sim_core::engine::zones::draw(&mut g, P, 1, false).unwrap();
+    life::check_state(&mut g).unwrap();
+    assert!(!g.player(Q).alive && !g.player(R).alive, "{:?} {:?}", g.player(Q).life, g.wintype);
+    assert!(g.wintype != Some("draw"));
+}
+
+/// the labels of P's options that play something, after checking the guard runs on this board
+fn guarded(g: &mut Game) -> Vec<String> {
+    assert!(guards::draw_risk(g, P), "the guard runs");
+    let opts = brain::main_options(g, P, false).unwrap();
+    opts.into_iter().filter(|o| o.act.is_some()).map(|o| o.label).collect()
+}
+
+#[test]
+fn the_draw_guard_leaves_the_doomsday_lines_available() {
+    let mut g = table(&["tymna_thrasios_retired", "sheoldred"]);
+    g.active = Some(P);
+    g.step = Step::Main1;
+    g.player_mut(P).hand.clear();
+    g.player_mut(Q).hand.clear();
+    perm(&mut g, P, "Doctor Doom, Unrivaled");
+    perm(&mut g, P, "Necropotence");
+    perm(&mut g, P, "Tandem Lookout"); // damage draws: the guard looks at every option
+    hand(&mut g, P, &["Doomsday"]);
+    lands(&mut g, P, "Swamp", 3, false);
+    let labels = guarded(&mut g);
+    assert!(labels.iter().any(|l| l.starts_with("Doomsday (Vault")), "{labels:?}");
+}
+
+#[test]
+fn the_draw_guard_leaves_the_breach_and_necropotence_lines_available() {
+    for (hand_, board, want) in [
+        (&["Lion's Eye Diamond", "Brain Freeze", "Underworld Breach"][..], &[][..], "Brain Freeze"),
+        (&["Lion's Eye Diamond", "Brain Freeze"][..], &["Underworld Breach"][..], "Brain Freeze"),
+        (&["Necropotence"][..], &[][..], "Necropotence"),
+    ] {
+        let mut g = seat("rograkh-silas-turbo-breach");
+        mana(&mut g);
+        for &n in board {
+            perm(&mut g, P, n);
+        }
+        gy(&mut g, P, &["Ponder", "Opt", "Island", "Island", "Island", "Island"]);
+        g.player_mut(P).library.truncate(8);
+        hand(&mut g, P, hand_);
+        let labels = guarded(&mut g);
+        assert!(labels.iter().any(|l| l.contains(want)), "{hand_:?}: {labels:?}");
+    }
+}
+
+#[test]
+fn ad_nauseam_and_peer_into_the_abyss_draw_nobody_out() {
+    // Ad Nauseam reveals into the hand and Peer into the Abyss draws half: neither is a loss by the guard's rule
+    for name in ["Ad Nauseam", "Peer into the Abyss"] {
+        let mut g = seat("arzakon");
+        mana(&mut g);
+        lands(&mut g, P, "Swamp", 2, false);
+        g.player_mut(P).library.truncate(8);
+        let c = hand(&mut g, P, &[name])[0];
+        let a = sim_core::hooks::Action::Cast { card: c, zone: None };
+        assert!(!guards::draws_out(&mut g, P, &a), "{name}");
+        assert!(!guards::kills_player(&g, P, &a), "{name}");
+    }
+    // and the AI casts Ad Nauseam at the end of the turn before its own, on a small library
+    let mut g = seat("arzakon");
+    mana(&mut g);
+    lands(&mut g, P, "Swamp", 2, false);
+    g.player_mut(P).library.truncate(30);
+    hand(&mut g, P, &["Ad Nauseam"]);
+    g.active = Some(Q);
+    g.step = Step::End;
+    brain::end_of_turn_window(&mut g, P).unwrap();
+    assert!(g.player(P).hand.len() > 4 && g.player(P).alive, "{}", g.player(P).hand.len());
+}
