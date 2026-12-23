@@ -336,7 +336,6 @@ fn image_of(g: &mut Game, p: PlayerId, name: &str) -> PermId {
 // ================================================================== temporary copies
 /// CR 707.2: what a copy was "except" is copied. Seat 0's Mirage Mirror copies a Spark Double that is its own legend
 #[test]
-#[ignore = "adv: a temporary copy loses the copied exceptions, open"]
 fn a_mirage_mirror_copy_of_a_spark_double_is_not_legendary() {
     let mut g = game();
     perm(&mut g, P0, "Sheoldred, the Apocalypse");
@@ -356,7 +355,6 @@ fn a_mirage_mirror_copy_of_a_spark_double_is_not_legendary() {
 
 /// an AI's Mirage Mirror that copies a Metamorph's Angel is an artifact too
 #[test]
-#[ignore = "adv: a temporary copy loses the copied exceptions, open"]
 fn a_mirage_mirror_copy_of_a_metamorph_is_an_artifact() {
     let mut g = game();
     let a = perm(&mut g, P1, "Archon of Cruelty");

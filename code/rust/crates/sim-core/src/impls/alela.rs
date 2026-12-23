@@ -1694,11 +1694,53 @@ pub(crate) fn temp_copy(g: &mut Game, m: PermId, cd: CardId) {
     g.perm_mut(m).phys = Some(real);
 }
 
+/// `temp_copy` of a permanent: what is copied is its copiable values with the exceptions it was itself copied with
+/// (CR 707.2, 707.9b): a copy of a Spark Double's copy is not legendary. False when t is nothing that can be copied
+pub(crate) fn temp_copy_of(g: &mut Game, m: PermId, t: PermId) -> bool {
+    let Some(c) = crate::impls::t6_copies::copy_of_perm(g, t, CopyExc::default()) else { return false };
+    let src = g.perm(t).clone();
+    temp_copy(g, m, c.cd);
+    let (p, e) = (g.perm(m).owner, c.exc);
+    let x = g.perm_mut(m);
+    x.exc = e;
+    if let Some((pow, tgh)) = e.pt {
+        (x.pow, x.tgh) = (pow, tgh);
+    }
+    x.fly |= e.fly;
+    for s in e.only_subtype.into_iter().chain(e.added_subtypes()) {
+        if !x.ttypes.contains(&s) {
+            x.ttypes.push(s);
+        }
+    }
+    if let Some(name) = e.name {
+        g.perm_mut(m).name = crate::sym::intern(&g.db.get(name).name); // "except its name is ..."
+    } else if e.nameless {
+        g.perm_mut(m).name = crate::sym::intern("");
+    }
+    if e.back {
+        crate::impls::t6_copies::show_back_face(g, p, m, &src);
+    }
+    true
+}
+
 /// a temporary copy ends: m is what it was. False when it was no temporary copy.
 pub(crate) fn end_temp_copy(g: &mut Game, m: PermId) -> bool {
     let Some(was) = g.perm_mut(m).before_copy.take() else { return false };
     set_face(g, m, was.cd);
     let x = g.perm_mut(m);
+    // the creature types and the face the ending copy effect gave go with it
+    let now = x.exc;
+    for s in now.only_subtype.into_iter().chain(now.added_subtypes()) {
+        if was.exc.only_subtype != Some(s) && !was.exc.added_subtypes().any(|w| w == s) {
+            x.ttypes.retain(|&t| t != s);
+        }
+    }
+    if now.back && !was.exc.back {
+        for k in [DataKey::Reflection, DataKey::Flipped, DataKey::Anim] {
+            x.data.remove(k);
+        }
+    }
+    x.fly |= was.exc.fly;
     (x.phys, x.name, x.exc, x.under) = (was.phys, was.name, was.exc, was.under);
     if was.exc.pt.is_some() {
         (x.pow, x.tgh) = was.pt;
@@ -1734,7 +1776,9 @@ fn mirror_targets(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
 
 /// pay {2} and become a copy of t until end of turn
 fn mirror_become(g: &mut Game, src: PermId, p: PlayerId, t: PermId) -> Res<bool> {
-    let Some(tcd) = g.perm(t).cd else { return Ok(false) };
+    if g.perm(t).cd.is_none() {
+        return Ok(false);
+    }
     if !controls(g, p, src)
         || !on_bf(g, t)
         || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)
@@ -1749,7 +1793,7 @@ fn mirror_become(g: &mut Game, src: PermId, p: PlayerId, t: PermId) -> Res<bool>
         return Ok(true); // the target left: the ability fizzles
     }
     crate::glog!(g, "  {} Mirage Mirror becomes a copy of {}", pname(g, p), name_of(g, t));
-    temp_copy(g, src, tcd);
+    temp_copy_of(g, src, t);
     g.perm_mut(src).data.set(DataKey::MirageMirror, Val::Bool(true));
     Ok(true)
 }

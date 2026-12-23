@@ -507,7 +507,7 @@ fn mirage_mirror(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
             }
         }
         let Some(tcd) = g.perm(t).cd.filter(|_| g.perm(t).on_bf && g.perm(m).on_bf) else { return Ok(()) };
-        crate::impls::alela::temp_copy(g, m, tcd);
+        crate::impls::alela::temp_copy_of(g, m, t);
         g.perm_mut(m).data.set(DataKey::MirageMirror, Val::Bool(true));
         crate::impls::alela::mirror_lists(g, m, g.db.get(tcd).land);
         crate::engine::life::check_state(g) // a copy of your own legend: the legend rule (you keep one)
