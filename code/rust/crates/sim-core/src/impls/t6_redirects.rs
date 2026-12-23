@@ -171,13 +171,19 @@ fn cast_redirect(g: &mut Game, q: PlayerId, c: CardId, id: u32) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
     pl.stat("spells_cast", 1);
-    on_cast(g, q, c)?;
     let name = g.stack.iter().find(|x| x.id == id).map_or(String::new(), |x| x.name.clone());
     crate::glog!(g, "    {} casts {REDIRECT} at {name}", pname(g, q));
-    let ok = !g.over && crate::engine::stack::counter_window(g, q, c, 6.0, vec![])?;
+    let cast = crate::engine::stack::cast_window(g, q, c, Ctx::default(), 6.0, vec![])?;
     g.player_mut(q).gy.push(c);
     g.stack_pushes += 1; // q acted: the exchange of responses goes another round (`stack::priority`)
-    Ok(ok && !g.over && g.stack.iter().any(|x| x.id == id && !x.countered))
+    let there = !g.over && g.stack.iter().any(|x| x.id == id && !x.countered);
+    match cast {
+        Ok((who, _)) if there && who != q => {
+            crate::human::redirect::retarget_by(g, who, id)?; // taken: its new controller redirects
+            Ok(false)
+        }
+        cast => Ok(cast.is_ok() && there),
+    }
 }
 
 /// "Change the target of target spell or ability with a single target", on an opponent's ability on the stack (item

@@ -23,6 +23,7 @@ use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, restr_ok};
 use crate::engine::pool::Restr;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
+use crate::engine::stack::cast_window;
 use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
 use crate::engine::values::{card_name, epow, etgh, has_type, once_per_turn, pval, subtypes, untargetable};
 use crate::engine::zones::{Enter, bounce, die, draw, enter, max_by};
@@ -999,9 +1000,8 @@ fn sac_defend(
     atk: &mut Vec<PermId>,
     assign: &mut Vec<(PermId, PermId)>,
 ) -> Res {
-    use crate::engine::cast::{castable, on_cast};
+    use crate::engine::cast::castable;
     use crate::engine::mana::cost_of;
-    use crate::engine::stack::counter_window;
     if !g.player(d).hand.contains(&c) || !castable(g, d, c, "hand") || g.t0c.sac.is_some_and(|x| x.2 == g.turn_stamp())
     {
         return Ok(());
@@ -1031,9 +1031,8 @@ fn sac_defend(
         g.player_mut(d).hand.remove(i);
     }
     crate::glog!(g, "  {} casts Heroic Sacrifice", pname(g, d));
-    on_cast(g, d, c)?;
-    if counter_window(g, d, c, 4.0, vec![])? {
-        sac_resolve(g, d, c, &Ctx::default())?;
+    if let Ok((who, now)) = cast_window(g, d, c, Ctx::default(), 4.0, vec![])? {
+        sac_resolve(g, who, c, &now)?;
     }
     g.player_mut(d).gy.push(c);
     Ok(())

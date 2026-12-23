@@ -7,14 +7,15 @@ use super::partials::{at_once, best_opp_creature, best_opp_nonland, eot_kw, firs
 use super::t5::is_artifact;
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::discard_worst;
-use crate::engine::cast::{cast_card, castable, on_cast};
+use crate::engine::cast::{cast_card, castable};
 use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
+use crate::engine::stack::cast_window;
 use crate::engine::stack::{
-    ability_window, ability_window_card, ai_counter_threshold, counter_aim, counter_window, resolve_counter,
-    trigger_window, value_seen_by,
+    ability_window, ability_window_card, ai_counter_threshold, counter_aim, resolve_counter, trigger_window,
+    value_seen_by,
 };
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{card_name, once_per_turn, pval, threat, untargetable};
@@ -542,8 +543,7 @@ pub fn ertai_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
     }
     remove_card(&mut g.player_mut(q).hand, c);
     crate::glog!(g, "    {} flashes in Ertai Resurrected to counter {}", g.player(q).name, it.name);
-    on_cast(g, q, c)?;
-    if !counter_window(g, q, c, 4.0, vec![])? {
+    if !crate::engine::stack::cast_resolves(g, q, c, Ctx::default(), 4.0)? {
         g.player_mut(q).gy.push(c);
         return Ok(true);
     }
@@ -600,8 +600,10 @@ pub fn legolas_cast(g: &mut Game, who: PlayerId, c: CardId, t: PermId) -> Res<bo
     }
     remove_card(&mut g.player_mut(who).hand, c);
     crate::glog!(g, "  {} casts {} on {}", g.player(who).name, LEGOLAS, g.perm(t).name);
-    on_cast(g, who, c)?;
-    if counter_window(g, who, c, 5.0, vec![])? && live(g, t) {
+    if let Ok((_, now)) = cast_window(g, who, c, Ctx { target: Some(t), ..Ctx::default() }, 5.0, vec![])?
+        && let Some(t) = now.target
+        && live(g, t)
+    {
         legolas_effect(g, t);
     }
     g.player_mut(who).gy.push(c);
@@ -725,8 +727,7 @@ pub fn wan_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.stat("spells_cast", 1);
     g.last_x = x;
     crate::glog!(g, "  {} casts Wan Shi Tong for X={}", g.player(p).name, x);
-    on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 5.0, vec![])? {
+    if !crate::engine::stack::cast_resolves(g, p, c, Ctx { x, ..Ctx::default() }, 5.0)? {
         g.player_mut(p).gy.push(c);
         return Ok(true);
     }

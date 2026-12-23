@@ -14,11 +14,12 @@
 use super::common::{AURA, AuraSpec, WalkerAb, aura, eot, walker};
 use super::galadriel::blink_value;
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{cast_card, cast_spell_copy, castable, discard_worst, on_cast};
+use crate::engine::cast::{cast_card, cast_spell_copy, castable, discard_worst};
 use crate::engine::mana::{can_pay_spell, cost_of, pay_spell};
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
-use crate::engine::stack::{counter_window, trigger_window};
+use crate::engine::stack::cast_window;
+use crate::engine::stack::trigger_window;
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{card_name, epow, pval, untargetable};
 use crate::engine::zones::{Tokens, Zone, draw, enter_token_copy, leave, make_tokens, max_by, to_zone_card};
@@ -585,8 +586,7 @@ fn acrobatics_attack(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], d: Pl
     pay_spell(g, p, c, gn, &pips, false)?;
     remove_card(&mut g.player_mut(p).hand, c);
     crate::glog!(g, "  {} casts Amazing Acrobatics: taps blockers", pname(g, p));
-    on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 4.0, vec![])? {
+    if !crate::engine::stack::cast_resolves(g, p, c, Ctx::default(), 4.0)? {
         g.player_mut(p).gy.push(c);
         return Ok(());
     }
@@ -634,11 +634,11 @@ fn icy_defend(
     pay_spell(g, d, c, gn, &pips, false)?;
     remove_card(&mut g.player_mut(d).hand, c);
     crate::glog!(g, "  {} casts Icy Reception: {} gets -5/-0", pname(g, d), g.perm(big).name);
-    on_cast(g, d, c)?;
-    if !counter_window(g, d, c, 4.0, vec![])? {
+    let Ok((_, now)) = cast_window(g, d, c, Ctx { target: Some(big), ..Ctx::default() }, 4.0, vec![])? else {
         g.player_mut(d).gy.push(c);
         return Ok(());
-    }
+    };
+    let big = now.target.unwrap_or(big);
     if g.perm(big).on_bf {
         eot(g, big, -5, 0);
     }

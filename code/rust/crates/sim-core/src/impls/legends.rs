@@ -15,13 +15,13 @@ use super::common::{WalkerAb, best_opp_creature, best_opp_nonland, oring_exile, 
 use super::lands::{can_pay_without, sac_land};
 use super::partials::{at_once, eot_kw, first_max, first_min, on, pack, remove_card, unpack};
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{cast_card, castable, copy_spell, on_cast};
+use crate::engine::cast::{cast_card, castable, copy_spell};
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, restr_ok, total_mana, total_mana_spell};
 use crate::engine::pool::Restr;
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, ability_window_card, counter_window, equip_to, trigger_window};
+use crate::engine::stack::{ability_window, ability_window_card, equip_to, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library, tutor};
 use crate::engine::values::{
     board_power, colors_of, epow, etgh, once_per_turn, protected_from, pval, threat, untargetable,
@@ -1721,14 +1721,24 @@ fn purge_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c); // the card report counts a card as cast from this set
     crate::glog!(g, "  {} casts Kaervek's Purge -> {} (X={x})", pname(g, p), g.perm(t).name);
-    on_cast(g, p, c)?;
-    let ok = counter_window(g, p, c, 4.0, vec![])?;
+    let cast = crate::engine::stack::cast_window(
+        g,
+        p,
+        c,
+        Ctx { target: Some(t), x: x as i32, ..Ctx::default() },
+        4.0,
+        vec![],
+    )?;
     g.player_mut(p).gy.push(c);
-    if ok && g.perm(t).on_bf && !untargetable(g, t) {
+    if let Ok((who, now)) = cast
+        && let Some(t) = crate::engine::stack::still_aimed(g, who, p, c, &now)
+        && g.perm(t).on_bf
+        && !untargetable(g, t)
+    {
         let (q, power) = (owner(g, t), epow(g, t));
-        apply_removal(g, Some(p), t, "destroy", Some(c))?;
+        apply_removal(g, Some(who), t, "destroy", Some(c))?;
         if !on(g, q, t) && power != 0 {
-            lose_life(g, q, power, Some(p), "burn", Some(true))?;
+            lose_life(g, q, power, Some(who), "burn", Some(true))?;
         }
     }
     Ok(true)

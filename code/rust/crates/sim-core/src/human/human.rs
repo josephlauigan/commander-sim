@@ -1700,7 +1700,6 @@ fn cast_rean(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: Ctx, flash_s
     pl.stat(intern("spells_cast"), 1);
     pl.cast_names.insert(c);
     engine::gycast::spend(g, &ctx); // --- gycast: a Lurrus cast of a reanimation spell uses the permission, countered or not
-    cast::on_cast(g, p, c)?;
     let (cd, src) = (ctx.rean_target.unwrap(), ctx.rean_src.unwrap());
     let extra = if src != p { format!(" in {}'s graveyard", name_of(g, src)) } else { String::new() };
     crate::glog!(g, "  {} casts {} targeting {}{extra}", name_of(g, p), card_name(g, c), card_name(g, cd));
@@ -1720,18 +1719,26 @@ fn cast_rean(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: Ctx, flash_s
         return Ok(None);
     }
     let value = ctx.rean_value;
-    if !stack::counter_window(g, p, c, value, vec![])?
-        || (!g.hooks.is_empty() && crate::cardcode::gy_response(g, p, value, src)?)
-    {
+    let cast = stack::cast_window(g, p, c, ctx.clone(), value, vec![])?;
+    // (its target may have been changed, and its controller: the creature returns for whoever controls it)
+    let resolved = match cast {
+        Ok((who, now)) if g.hooks.is_empty() => Some((who, now)),
+        Ok((who, now)) => {
+            (!crate::cardcode::gy_response(g, who, value, now.rean_src.unwrap_or(src))?).then_some((who, now))
+        }
+        Err(_) => None,
+    };
+    let Some((who, now)) = resolved else {
         dest_push!(c);
         return Ok(None);
-    }
-    let n0 = g.player(p).perms.len();
-    crate::ai::seph_rean_resolve(g, p, c, &ctx)?;
+    };
+    let cd = now.rean_target.unwrap_or(cd);
+    let n0 = g.player(who).perms.len();
+    crate::ai::seph_rean_resolve(g, who, c, &now)?;
     if flash_sac {
         // Necromancy at instant speed: its enter effects, then gone
         let new: Vec<PermId> =
-            g.player(p).perms.iter().skip(n0).copied().filter(|&m| g.perm(m).cd == Some(cd)).collect();
+            g.player(who).perms.iter().skip(n0).copied().filter(|&m| g.perm(m).cd == Some(cd)).collect();
         for m in new {
             crate::glog!(g, "    {} is sacrificed (Necromancy was cast at instant speed)", perm_name(g, m));
             zones::die(g, m, "sac")?;

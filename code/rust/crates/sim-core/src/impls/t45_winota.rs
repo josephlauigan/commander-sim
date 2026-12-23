@@ -48,12 +48,13 @@
 //! infinite combats), `COMBOS`, chained in combos::all.
 
 use crate::cards::{CardDb, Colors};
-use crate::engine::cast::{castable, casts_this_turn, on_cast};
+use crate::engine::cast::{castable, casts_this_turn};
 use crate::engine::control::{Duration, GoadFor, gain_control, goad};
 use crate::engine::life::prevents_damage;
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, counter_window, trigger_window, trigger_window_card};
+use crate::engine::stack::cast_window;
+use crate::engine::stack::{ability_window, trigger_window, trigger_window_card};
 use crate::engine::values::{card_name, epow, etgh, has_type, no_sac, pval, untargetable};
 use crate::engine::zones::{Enter, Tokens, die, enter, land_ramp, make_tokens};
 use crate::flow::Res;
@@ -259,14 +260,12 @@ pub fn flare_last_chance(g: &mut Game, q: PlayerId) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
-    on_cast(g, q, c)?;
+    let cast = cast_window(g, q, c, Ctx::default(), 9.0, vec![])?;
     g.player_mut(q).gy.push(c);
-    if !counter_window(g, q, c, 9.0, vec![])? {
-        return Ok(false);
-    }
-    flare_effect(g, q);
-    g.player_mut(q).stat("protection_used", 1);
-    Ok(true)
+    let Ok((who, _)) = cast else { return Ok(false) };
+    flare_effect(g, who);
+    g.player_mut(who).stat("protection_used", 1);
+    Ok(who == q)
 }
 
 // ================================================================== High Noon

@@ -20,6 +20,7 @@ use crate::engine::values::{colors_of, commander_out, has_type, pval};
 use crate::engine::zones::{Enter, Tokens, add_treasure, die, draw, enter, make_tokens};
 use crate::flow::{Probe, Res, Stop};
 use crate::hooks::{TrigAct, Trigger};
+use crate::human::Target;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::gy_casters;
 use crate::state::{Ctx, DataKey, Game, StackItem, StackKind, Val};
@@ -2107,12 +2108,7 @@ pub fn counter_window_by(
 ) -> Res<(bool, Option<CardId>)> {
     // a spell that can't be countered still gets its round of priority with a person at the table: it may be targeted
     // for a counterspell's other effects, taken (Commandeer) or changed
-    if !g.humans.any()
-        && (g.db.get(c).tag(Tag::Unc)
-            || crate::engine::hooks::any_uncounterable(g, p, c)
-            || mistrised(g, c)
-            || crate::engine::values::veil_shield(g, p))
-    {
+    if !g.humans.any() && uncounterable(g, p, c) {
         return Ok((true, None));
     }
     let name = g.db.get(c).name.to_string();
@@ -2125,8 +2121,13 @@ pub fn counter_window_by(
     } else if out.controller != p {
         // taken (Commandeer): its new controller carries out what the card's tags say, and the caller does nothing
         if g.player(out.controller).alive {
-            let sym = crate::sym::intern("copy"); // (no card moves: the caller puts it where a spell that left goes)
-            crate::engine::cast::resolve(g, out.controller, c, &out.ctx, sym)?;
+            // the draw mode the card's own code casts (`alela`); for every other card, what its tags say
+            if &*g.db.get(c).name == "Fatehold Charm" {
+                crate::impls::alela::fatehold_effect(g, out.controller)?;
+            } else {
+                let sym = crate::sym::intern("copy"); // (no card moves: the caller puts it where a spell that left goes)
+                crate::engine::cast::resolve(g, out.controller, c, &out.ctx, sym)?;
+            }
         }
         return Ok((false, None));
     }
@@ -2145,6 +2146,179 @@ pub fn carry_targets(ctx: &mut Ctx, sent: &Ctx, now: &Ctx) {
         )*};
     }
     carry!(target, face, perms, faces, cards, rean_target, rean_src, counter, also, owner);
+}
+
+// ------------------------------------------------------------------ a spell cast by its own card code
+/// what became of a spell cast by its own card code. Ok: it resolves; the player is who controls it now (the caster, or
+/// whoever took it, and it does what it says for them) and the `Ctx` is what it has now (a target a response changed). Err:
+/// it doesn't; the card that countered it (the caller puts the card where that sends it, `cast::countered_to_zone`, or in
+/// the graveyard), None when the game or its controller left first
+pub type Resolution = Result<(PlayerId, Ctx), Option<CardId>>;
+
+/// a card-coded spell on the stack, its cast triggers above it, ahead of its round of priority (`cast_finish`)
+pub struct Pending {
+    id: u32,
+    card: CardId,
+    sent: Ctx,
+    /// the cast triggers queued before it: those after this go above it
+    mark: usize,
+}
+
+/// p's card c, cast by its own card code (not `cast_card`) and already paid for: it goes on the stack with `ctx` (its
+/// targets, so that a response can see and change them), then its cast triggers above it (CR 601.2a, 601.2i)
+pub fn cast_begin(g: &mut Game, p: PlayerId, c: CardId, ctx: Ctx, imp: f64, aff: Vec<(PlayerId, f64)>) -> Res<Pending> {
+    let spell = cast_push(g, p, c, ctx.clone(), imp, aff);
+    // cast triggers see its targets and X; a caller that already says what they are is left alone
+    let mine = g.cur_cast.as_ref().is_none_or(|x| x.0 != c);
+    let outer = mine.then(|| g.cur_cast.replace((c, ctx.clone(), "hand")));
+    let r = on_cast(g, p, c).and_then(|()| flush_since(g, spell.mark));
+    if let Some(outer) = outer {
+        g.cur_cast = outer;
+    }
+    if let Err(e) = r {
+        remove_item(g, spell.id);
+        return Err(e);
+    }
+    Ok(spell)
+}
+
+/// `cast_begin` without the cast triggers: a caller that carries them out itself (a cast copy) does so between this and
+/// `cast_finish`, with `flush_above`
+pub fn cast_push(g: &mut Game, p: PlayerId, c: CardId, ctx: Ctx, imp: f64, aff: Vec<(PlayerId, f64)>) -> Pending {
+    let name = g.db.get(c).name.to_string();
+    let mut it = new_item(g, p, Some(c), ctx.clone(), "hand", imp, StackKind::Spell, name);
+    it.aff = aff;
+    let mark = g.trig_queue.len();
+    Pending { id: push_item(g, it), card: c, sent: ctx, mark }
+}
+
+/// the triggers queued since `spell` went on the stack go above it (CR 601.2i), also while something else resolves
+pub fn flush_above(g: &mut Game, spell: &Pending) -> Res {
+    flush_since(g, spell.mark)
+}
+
+/// the round of priority of a card-coded spell, and what became of it
+pub fn cast_finish(g: &mut Game, p: PlayerId, spell: Pending) -> Res<Resolution> {
+    let Pending { id, card: c, sent, .. } = spell;
+    let Some(it) = item(g, id).cloned() else { return Ok(Err(None)) };
+    // (nobody at the table and nothing can answer it: no round of priority, as `counter_window_by`)
+    let quiet = !g.humans.any() && uncounterable(g, p, c);
+    let out = if g.over || !g.player(p).alive || it.countered || quiet {
+        remove_item(g, id);
+        it
+    } else {
+        window_pushed(g, p, id, false)?
+    };
+    if out.countered {
+        g.last_counter = out.countered_by;
+        return Ok(Err(out.countered_by));
+    }
+    if g.over || !g.player(p).alive || !g.player(out.controller).alive {
+        return Ok(Err(None));
+    }
+    let mut ctx = sent.clone();
+    carry_targets(&mut ctx, &sent, &out.ctx);
+    Ok(Ok((out.controller, ctx)))
+}
+
+/// `cast_begin` and `cast_finish`
+pub fn cast_window(
+    g: &mut Game,
+    p: PlayerId,
+    c: CardId,
+    ctx: Ctx,
+    imp: f64,
+    aff: Vec<(PlayerId, f64)>,
+) -> Res<Resolution> {
+    let spell = cast_begin(g, p, c, ctx, imp, aff)?;
+    cast_finish(g, p, spell)
+}
+
+/// `cast_window` for a spell that does the same whoever controls it: a permanent spell with no target, or one whose
+/// targets whoever takes it may keep (CR 115.7: "you may choose new targets"). True if it resolves
+pub fn cast_resolves(g: &mut Game, p: PlayerId, c: CardId, ctx: Ctx, imp: f64) -> Res<bool> {
+    Ok(cast_window(g, p, c, ctx, imp, vec![])?.is_ok())
+}
+
+/// The spells cast by their own card code whose target their tags don't name: what `p`, their controller now, may target
+/// with card c, and whether it helps what it targets. None: any other spell. (Twinflame has any number: `own_target`)
+pub fn coded_targets(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Option<(Vec<Target>, bool)> {
+    use crate::cards::Types;
+    if ctx.counter.is_some() || (ctx.target.is_none() && ctx.face.is_none()) {
+        return None;
+    }
+    let d = g.db.get(c);
+    let name = d.name.split(" // ").next().unwrap_or_default();
+    let mine = |m: PermId| g.player(p).perms.contains(&m);
+    let creature = |m: PermId| g.is_creature(m);
+    let alive = || g.players.iter().filter(|q| q.alive).map(|q| q.id);
+    let perms = |ok: &dyn Fn(PermId) -> bool| {
+        g.players
+            .iter()
+            .flat_map(|q| q.perms.iter().copied())
+            .filter(|&m| ok(m) && crate::engine::values::may_target(g, p, d.colors, m))
+            .map(Target::Perm)
+            .collect::<Vec<_>>()
+    };
+    Some(match name {
+        "Bloodsoaked Insight" => (g.opps(p).map(Target::Player).collect(), false),
+        "Boros Charm" => (alive().map(Target::Player).collect(), false),
+        "Ephemerate" | "Momentary Blink" | "Royal Treatment" | "Blossoming Defense" | "Electroduplicate" => {
+            (perms(&|m| mine(m) && creature(m)), true)
+        }
+        "Molten Duplication" => {
+            let artifact = |m: PermId| g.perm(m).cd.is_some_and(|x| g.db.get(x).types.has(Types::ARTIFACT));
+            (perms(&|m| mine(m) && (creature(m) || artifact(m))), true)
+        }
+        "Dark Endurance" | "Benevolent Blessing" | "Legolas's Quick Reflexes" | "Heat Shimmer" => {
+            (perms(&creature), true)
+        }
+        "Dizzy Spell" | "Icy Reception" | "Razorgrass Ambush" => (perms(&creature), false),
+        "Spite" => (perms(&|m| creature(m) && !crate::engine::values::colors_of(g, m).has('B')), false),
+        "Ray of Command" => (perms(&|m| creature(m) && !mine(m)), false),
+        "Kaervek's Purge" => {
+            let x = |m: PermId| g.perm(m).cd.map_or(0, |x| g.db.get(x).cmc as i32);
+            (perms(&|m| creature(m) && x(m) == ctx.x), false)
+        }
+        _ => return None,
+    })
+}
+
+/// the permanent a card-coded spell is aimed at as it resolves for `who`: the one on its stack item, while that is a
+/// legal target for them (a taken spell's old one may not be; its caster's own was checked as it was cast)
+pub fn still_aimed(g: &Game, who: PlayerId, caster: PlayerId, c: CardId, ctx: &Ctx) -> Option<PermId> {
+    let t = ctx.target?;
+    (who == caster || coded_targets(g, who, c, ctx).is_none_or(|x| x.0.contains(&Target::Perm(t)))).then_some(t)
+}
+
+/// One creature of a taken "any number of target creatures you control" spell (Twinflame): `who`, its new controller,
+/// may choose a new one among their own (a person is asked, and may choose none; the AI takes its most valuable)
+pub fn own_target(g: &Game, who: PlayerId, taken: &[PermId], spell: CardId) -> Res<Option<PermId>> {
+    let cands: Vec<PermId> = g
+        .player(who)
+        .perms
+        .iter()
+        .copied()
+        .filter(|&m| g.is_creature(m) && !g.perm(m).phased && !taken.contains(&m))
+        .collect();
+    if cands.is_empty() {
+        return Ok(None);
+    }
+    if crate::human::is_human(g, who) {
+        let labels: Vec<String> = cands.iter().map(|&m| g.perm(m).name.to_string()).collect();
+        let prompt = format!("{}: choose a new target", g.db.get(spell).name);
+        let k = crate::human::choices::choose(g, who, "target", &prompt, &labels, Some("none"), None)?;
+        return Ok(k.map(|k| cands[k]));
+    }
+    Ok(cands.into_iter().max_by(|&a, &b| pval(g, a).total_cmp(&pval(g, b))))
+}
+
+/// can a spell card c of p's not be countered at all
+fn uncounterable(g: &Game, p: PlayerId, c: CardId) -> bool {
+    g.db.get(c).tag(Tag::Unc)
+        || crate::engine::hooks::any_uncounterable(g, p, c)
+        || mistrised(g, c)
+        || crate::engine::values::veil_shield(g, p)
 }
 
 /// stack_window, also returning the card that countered the item
@@ -3246,16 +3420,18 @@ fn counter_cast(g: &mut Game, q: PlayerId, ctr: CardId, gp: Option<gycast::Gyp>,
         return Ok(true); // its controller left the game, and the spell with them
     }
     if !out.countered {
-        if spree {
-            crate::impls::bulk_blue::spirit_token(g, q)?;
-        }
         let target = out.ctx.counter.unwrap_or(target);
         // a person's Mindbreak Trap exiles the spells they chose; the AI's exiles every other spell that is not its own
         let chosen =
             (crate::human::is_human(g, q) && &*g.db.get(ctr).name == "Mindbreak Trap").then_some(&out.ctx.also[..]);
         // (Commandeer: its new controller's counterspell; the card stays its owner's)
-        let was_legal = g.stack.iter().any(|x| x.id == target && !x.countered);
         let own_x = (&*g.db.get(ctr).name == "Disrupting Shoal").then_some(out.ctx.x);
+        let was_legal =
+            item(g, target).is_some_and(|x| !x.countered && target_still_legal(g, out.controller, ctr, own_x, x));
+        // (a spell whose only target is gone or illegal does nothing at all, CR 608.2b)
+        if spree && was_legal {
+            crate::impls::bulk_blue::spirit_token(g, out.controller)?;
+        }
         if !on_enter && !on_cast_trigger {
             g.confluence = modes;
             let resolved = resolve_counter_x(g, out.controller, ctr, target, chosen, own_x);

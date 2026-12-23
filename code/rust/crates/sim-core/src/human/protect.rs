@@ -108,14 +108,19 @@ pub fn deflecting_swat(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Strin
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
-    engine::cast::on_cast(g, q, c)?;
     crate::glog!(g, "  {} casts {SWAT} at {}", g.player(q).name, cname(g, spell));
-    let resolved = stack::counter_window(g, q, c, 4.0, vec![])?;
+    let cast = stack::cast_window(g, q, c, crate::state::Ctx::default(), 4.0, vec![])?;
     g.player_mut(q).gy.push(c);
-    if resolved && g.stack.iter().any(|x| x.id == id && !x.countered) {
-        // (the old target wherever the spell records it)
-        super::redirect::retarget(g, id, super::redirect::New::Target(Target::Perm(new)));
-        crate::glog!(g, "    {} now targets {}", cname(g, spell), g.perm(new).name);
+    if let Ok((who, _)) = cast
+        && g.stack.iter().any(|x| x.id == id && !x.countered)
+    {
+        if who == q {
+            // (the old target wherever the spell records it)
+            super::redirect::retarget(g, id, super::redirect::New::Target(Target::Perm(new)));
+            crate::glog!(g, "    {} now targets {}", cname(g, spell), g.perm(new).name);
+        } else {
+            super::redirect::retarget_by(g, who, id)?; // (taken: the new target is its new controller's choice)
+        }
     }
     Ok(None)
 }

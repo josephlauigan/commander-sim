@@ -6,12 +6,13 @@
 
 use super::lands::{can_pay_without, pay_without};
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{cast_card, castable, discard_worst, on_cast};
+use crate::engine::cast::{cast_card, castable, discard_worst};
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window_card, counter_window};
+use crate::engine::stack::ability_window_card;
+use crate::engine::stack::cast_window;
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{etgh, pval, threat, untargetable};
 use crate::engine::zones::max_by;
@@ -740,13 +741,13 @@ fn razorgrass_cast(g: &mut Game, c: CardId, who: PlayerId, t: PermId) -> Res<boo
     let i = g.player(who).hand.iter().position(|&x| x == c).unwrap();
     g.player_mut(who).hand.remove(i);
     crate::glog!(g, "  {} casts Razorgrass Ambush: 3 damage to {}", g.player(who).name, g.perm(t).name);
-    on_cast(g, who, c)?;
-    if !counter_window(g, who, c, 4.0, vec![])? {
+    let Ok((by, now)) = cast_window(g, who, c, Ctx { target: Some(t), ..Ctx::default() }, 4.0, vec![])? else {
         g.player_mut(who).gy.push(c);
         return Ok(true);
-    }
+    };
+    let t = now.target.unwrap_or(t);
     if g.perm(t).on_bf {
-        apply_removal(g, Some(who), t, "dmg3", Some(c))?;
+        apply_removal(g, Some(by), t, "dmg3", Some(c))?;
     }
     g.player_mut(who).gy.push(c);
     Ok(true)

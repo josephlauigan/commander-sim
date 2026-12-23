@@ -28,13 +28,12 @@
 //!   dies: a 1/1 white Spirit with flying.
 
 use crate::cards::{CardDb, Colors};
-use crate::engine::cast::on_cast;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, counter_window, trigger_window};
+use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{colors_of, epow, pval, untargetable};
 use crate::engine::zones::{Enter, Tokens, die, enter, land_ramp, landfall, make_tokens, max_by, sac_worth};
@@ -161,8 +160,7 @@ fn footsteps_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     crate::glog!(g, "  {} casts Fertile Footsteps (the adventure of Beanstalk Giant)", pname(g, p));
-    on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 1.5, vec![])? {
+    if !crate::engine::stack::cast_resolves(g, p, c, Ctx::default(), 1.5)? {
         g.player_mut(p).gy.push(c);
         return Ok(true);
     }
@@ -509,8 +507,7 @@ fn indebted_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     crate::glog!(g, "  {} bestows Indebted Spirit on {}", pname(g, p), g.perm(host).name);
-    on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 2.0, vec![])? {
+    if !crate::engine::stack::cast_resolves(g, p, c, Ctx::default(), 2.0)? {
         g.player_mut(p).gy.push(c);
         return Ok(true);
     }

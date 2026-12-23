@@ -22,9 +22,9 @@ use crate::engine::pool::Kind;
 use crate::engine::pool::Restr;
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
+use crate::engine::stack::cast_window;
 use crate::engine::stack::{
-    abilities_answered, ability_run, ability_window, ability_window_card, counter_window, equip_to, stack_window,
-    trigger_window,
+    abilities_answered, ability_run, ability_window, ability_window_card, equip_to, stack_window, trigger_window,
 };
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{
@@ -769,12 +769,11 @@ fn harnfel_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pay_spell(g, p, c, gn, &pips, false)?;
     g.player_mut(p).spells_this_turn += 1;
     crate::glog!(g, "  {} casts {HARNFEL} (the back face of Birgi)", g.player(p).name);
-    on_cast(g, p, h)?;
-    if !counter_window(g, p, h, 3.0, vec![])? {
+    let Ok((who, _)) = cast_window(g, p, h, Ctx::default(), 3.0, vec![])? else {
         g.player_mut(p).gy.push(c); // countered: the card (Birgi) goes to the graveyard
         return Ok(true);
-    }
-    let m = enter(g, p, h, Enter { was_cast: true, ..Enter::default() })?;
+    };
+    let m = enter(g, who, h, Enter { was_cast: true, orig: (who != p).then_some(p), ..Enter::default() })?;
     g.perm_mut(m).phys = Some(c);
     Ok(true)
 }
@@ -2012,16 +2011,20 @@ fn necro_flash_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
-    on_cast(g, p, c)?;
     crate::glog!(g, "  {} flashes in Necromancy for {}", g.player(p).name, g.db.get(cd).name);
-    if !counter_window(g, p, c, 6.0, vec![])? || (!g.hooks.is_empty() && crate::cardcode::gy_response(g, p, 6.0, src)?)
-    {
+    let aimed = Ctx { rean_target: Some(cd), rean_src: Some(src), ..Ctx::default() };
+    let Ok((who, now)) = cast_window(g, p, c, aimed, 6.0, vec![])? else {
+        g.player_mut(p).gy.push(c);
+        return Ok(true);
+    };
+    let (cd, src) = (now.rean_target.unwrap_or(cd), now.rean_src.unwrap_or(src));
+    if !g.hooks.is_empty() && crate::cardcode::gy_response(g, who, 6.0, src)? {
         g.player_mut(p).gy.push(c);
         return Ok(true);
     }
-    let n0 = g.player(p).perms.len();
-    crate::ai::seph_rean_resolve(g, p, c, &Ctx { rean_target: Some(cd), rean_src: Some(src), ..Ctx::default() })?;
-    let new: Vec<PermId> = g.player(p).perms.iter().skip(n0).copied().filter(|&m| g.perm(m).cd == Some(cd)).collect();
+    let n0 = g.player(who).perms.len();
+    crate::ai::seph_rean_resolve(g, who, c, &now)?;
+    let new: Vec<PermId> = g.player(who).perms.iter().skip(n0).copied().filter(|&m| g.perm(m).cd == Some(cd)).collect();
     for m in new {
         die(g, m, "sac")?; // cast when a sorcery couldn't be: sacrificed at cleanup
     }
@@ -2600,8 +2603,8 @@ fn prepared_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 /// cast triggers, Thousand-Year Storm), no card moves. Named, it goes on the stack, where it can be countered.
 /// `effect` is the copy's effect (prepared_effect's number).
 pub fn cast_copy(g: &mut Game, p: PlayerId, effect: Option<u8>, name: Option<&str>, instant: bool, imp: f64) -> Res {
-    cast_copy_with(g, p, effect, name, instant, imp, &mut |g| match effect {
-        Some(e) => prepared_effect(g, p, e),
+    cast_copy_with(g, p, effect, name, instant, imp, &mut |g, who| match effect {
+        Some(e) => prepared_effect(g, who, e),
         None => Ok(()),
     })
 }
@@ -2615,18 +2618,14 @@ pub fn cast_copy_with(
     name: Option<&str>,
     _instant: bool,
     imp: f64,
-    run: &mut dyn FnMut(&mut Game) -> Res,
+    run: &mut dyn FnMut(&mut Game, PlayerId) -> Res,
 ) -> Res {
-    if let Some(name) = name {
+    // a named copy goes on the stack, under its cast triggers (below); `run` acts for whoever controls it as it resolves
+    let spell = name.map(|name| {
         crate::glog!(g, "  {} casts a copy of {name}", g.player(p).name);
         let c = g.db.id(name).expect("the back face is in the card data or made by the engine (cards::engine_made)");
-        if !counter_window(g, p, c, imp, vec![])? {
-            let pl = g.player_mut(p);
-            pl.spells_this_turn += 1;
-            pl.stat("spells_cast", 1);
-            return Ok(());
-        }
-    }
+        crate::engine::stack::cast_push(g, p, c, Ctx::default(), imp, vec![])
+    });
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
@@ -2645,7 +2644,13 @@ pub fn cast_copy_with(
             draw(g, q, 1, false)?;
         }
     }
-    run(g)?;
+    let mut who = p;
+    if let Some(spell) = spell {
+        crate::engine::stack::flush_above(g, &spell)?;
+        let Ok((by, _)) = crate::engine::stack::cast_finish(g, p, spell)? else { return check_state(g) };
+        who = by;
+    }
+    run(g, who)?;
     check_state(g)
 }
 
@@ -2883,11 +2888,10 @@ fn rtf_copy_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
-    on_cast(g, p, c)?;
     crate::glog!(g, "  {} casts Return the Favor: copy {}", g.player(p).name, g.db.get(spell).name);
-    if counter_window(g, p, c, 5.0, vec![])? {
+    if let Ok((who, _)) = cast_window(g, p, c, Ctx::default(), 5.0, vec![])? {
         let ctx = cast_ctx(g, spell);
-        crate::engine::cast::copy_spell(g, p, spell, ctx.as_ref(), false)?;
+        crate::engine::cast::copy_spell(g, who, spell, ctx.as_ref(), false)?;
     }
     g.player_mut(p).gy.push(c);
     Ok(())
@@ -2910,9 +2914,9 @@ fn cast_response(g: &mut Game, owner: PlayerId, c: CardId, gn: u32, pips: &str) 
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
     pl.stat("spells_cast", 1);
-    on_cast(g, owner, c)?;
+    let resolved = crate::engine::stack::cast_resolves(g, owner, c, Ctx::default(), 4.0)?;
     g.player_mut(owner).gy.push(c);
-    Ok(true)
+    Ok(resolved)
 }
 
 /// Deflecting Swat answering removal aimed at the owner's key permanent (any deck holding it: `ai::decks::protect_response`)
@@ -3895,12 +3899,28 @@ fn twinflame_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         let names: Vec<&str> = targets.iter().map(|&m| g.perm(m).name).collect();
         crate::glog!(g, "  {} casts Twinflame copying {}", g.player(p).name, names.join(", "));
     }
-    on_cast(g, p, c)?;
-    if g.over || !g.player(p).alive {
-        return Ok(true);
-    }
-    if !counter_window(g, p, c, 3.0, vec![])? {
+    let aimed = Ctx { perms: targets.clone(), ..Ctx::default() };
+    let Ok((who, _)) = cast_window(g, p, c, aimed, 3.0, vec![])? else {
         g.player_mut(p).gy.push(c);
+        return Ok(true);
+    };
+    if who != p {
+        // taken: as many of the new controller's creatures as they choose
+        let mut own: Vec<PermId> = vec![];
+        for _ in &targets {
+            let Some(t) = crate::engine::stack::own_target(g, who, &own, c)? else { break };
+            own.push(t);
+        }
+        for m in own {
+            let cd = g.perm(m).cd.unwrap();
+            for _ in 0..repl::tokens(g, who, 1).min(TOKEN_CAP as u32) {
+                let Some(cp) = enter_token_copy(g, who, cd)? else { break };
+                g.perm_mut(cp).sick = false;
+                g.perm_mut(cp).temp = true;
+            }
+        }
+        g.player_mut(p).gy.push(c);
+        check_state(g)?;
         return Ok(true);
     }
     let mut made = 0u32;
@@ -4446,12 +4466,21 @@ pub fn ephemerate_cast(g: &mut Game, p: PlayerId, m: PermId, why: &str) -> Res<b
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
-    on_cast(g, p, c)?;
     crate::glog!(g, "  {} casts Ephemerate on {} ({why})", g.player(p).name, g.perm(m).name);
-    if g.over || !counter_window(g, p, c, if why == "protection" { 6.0 } else { 3.0 }, vec![])? {
+    let imp = if why == "protection" { 6.0 } else { 3.0 };
+    let Ok((who, now)) = cast_window(g, p, c, Ctx { target: Some(m), ..Ctx::default() }, imp, vec![])? else {
         g.player_mut(p).gy.push(c);
         return Ok(false);
+    };
+    if who != p {
+        // taken: it blinks a creature of theirs if they aimed it at one, and there is no rebound for them
+        g.player_mut(p).gy.push(c);
+        if let Some(t) = crate::engine::stack::still_aimed(g, who, p, c, &now) {
+            t2_blink(g, who, t)?;
+        }
+        return Ok(false);
     }
+    let m = now.target.unwrap_or(m);
     let pl = g.player_mut(p);
     pl.exile.push(c);
     pl.rebound.push(c);
@@ -4537,7 +4566,6 @@ pub fn momentary_blink_cast(g: &mut Game, p: PlayerId, m: PermId, why: &str) -> 
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
-    on_cast(g, p, c)?;
     crate::glog!(
         g,
         "  {} casts Momentary Blink{} on {} ({why})",
@@ -4545,16 +4573,23 @@ pub fn momentary_blink_cast(g: &mut Game, p: PlayerId, m: PermId, why: &str) -> 
         if from_hand { "" } else { " (flashback)" },
         g.perm(m).name
     );
-    let countered = g.over || !counter_window(g, p, c, if why == "protection" { 6.0 } else { 3.0 }, vec![])?;
+    let imp = if why == "protection" { 6.0 } else { 3.0 };
+    let cast = cast_window(g, p, c, Ctx { target: Some(m), ..Ctx::default() }, imp, vec![])?;
+    let countered = cast.is_err();
     let pl = g.player_mut(p);
     if from_hand || countered {
         pl.gy.push(c)
     } else {
         pl.exile.push(c)
     }
-    if countered {
+    let Ok((who, now)) = cast else { return Ok(false) };
+    if who != p {
+        if let Some(t) = crate::engine::stack::still_aimed(g, who, p, c, &now) {
+            t2_blink(g, who, t)?;
+        }
         return Ok(false);
     }
+    let m = now.target.unwrap_or(m);
     g.player_mut(p).stat(intern(&format!("momentary_blink_{why}")), 1);
     if on_bf_of(g, p, m) {
         t2_blink(g, p, m)?;

@@ -50,13 +50,14 @@
 //!   Walking Ballista (or Thrasios drawing the deck to it).
 
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{castable, copy_spell, discard_worst, on_cast};
+use crate::engine::cast::{castable, copy_spell, discard_worst};
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{
     Source, Unit, can_pay, can_pay_spell, cost_of, land_colors_now, mana_units, pay, pay_spell, plan_pay,
 };
 use crate::engine::removal::apply_removal;
-use crate::engine::stack::{ability_window, counter_window, trigger_window};
+use crate::engine::stack::cast_window;
+use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::values::{epow, etgh, has_type, ptypes, pval, untargetable};
 use crate::engine::zones::{bounce, exile_perm, max_by, min_by};
 use crate::flow::Res;
@@ -64,7 +65,7 @@ use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::combos::{Combo, Ready};
 use crate::impls::partials::{at_once, eot_kw};
-use crate::state::{DataKey, Game, Val};
+use crate::state::{Ctx, DataKey, Game, Val};
 use crate::sym::Sym;
 use crate::tag::Tag;
 
@@ -551,11 +552,12 @@ fn vastlands_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts Explore the Vastlands", pname(g, p));
-    on_cast(g, p, c)?;
-    let ok = counter_window(g, p, c, 2.0, vec![])?;
+    let cast = cast_window(g, p, c, Ctx::default(), 2.0, vec![])?;
     g.player_mut(p).gy.push(c);
-    if ok && !g.over {
-        explore_vastlands(g, p)?;
+    if let Ok((who, _)) = cast
+        && !g.over
+    {
+        explore_vastlands(g, who)?;
     }
     Ok(true)
 }

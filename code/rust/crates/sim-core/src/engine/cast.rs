@@ -10,9 +10,7 @@ use crate::engine::mana::{can_pay, can_pay_spell, pay_spell, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::removal::{apply_removal, apply_wipe, legal_targets};
 use crate::engine::repl;
-use crate::engine::stack::{
-    carry_targets, counter_window, counterable, flush_since, push_item, trigger_window, window_pushed,
-};
+use crate::engine::stack::{carry_targets, counterable, flush_since, push_item, trigger_window, window_pushed};
 use crate::engine::tutors::{ad_nauseam, card_worth, jeskas_will, pile_tutor, tutor, tutor_to_top};
 use crate::engine::values::*;
 use crate::engine::zones::*;
@@ -1249,10 +1247,15 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
     };
     // a person's Teferi's Protection (practice mode): the engine's effect (the AI casts it through its own code);
     // "Exile Teferi's Protection"
-    if &*g.db.get(c).name == crate::engine::zones::TEFERIS_PROTECTION && crate::human::is_human(g, p) {
+    // (one taken from its caster, "copy", protects whoever took it and moves no card: its caster's code exiled it)
+    if &*g.db.get(c).name == crate::engine::zones::TEFERIS_PROTECTION
+        && (zone == "copy" || crate::human::is_human(g, p))
+    {
         crate::engine::zones::teferis_protection(g, p);
         g.player_mut(p).stat("protection_used", 1);
-        g.player_mut(p).exile.push(c);
+        if zone != "copy" {
+            g.player_mut(ctx.owner.unwrap_or(p)).exile.push(c);
+        }
         return Ok(());
     }
     // a person's Mystic Confluence cast with no counter mode (practice mode): the modes they chose
@@ -1761,19 +1764,28 @@ pub fn cast_spell_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) 
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     crate::glog!(g, "  {} casts a copy of {}", g.player(p).name, g.db.get(c).name);
-    on_cast(g, p, c)?;
-    crate::impls::card_models3::spell_targeted(g, &ctx)?; // the copy is a spell: its target "becomes the target of a spell"
-    if g.over || !g.player(p).alive {
-        return Ok(false);
-    }
     let (imp, aff) = spell_imp(g, p, c, &ctx);
-    if (imp > 0.0 || !aff.is_empty()) && !counter_window(g, p, c, imp, aff)? {
-        return Ok(false);
-    }
-    let (n_gy, n_ex) = (g.player(p).gy.len(), g.player(p).exile.len());
-    resolve(g, p, c, &ctx, "hand")?;
+    let spell = if imp > 0.0 || !aff.is_empty() {
+        Some(crate::engine::stack::cast_begin(g, p, c, ctx.clone(), imp, aff)?)
+    } else {
+        on_cast(g, p, c)?;
+        None
+    };
+    crate::impls::card_models3::spell_targeted(g, &ctx)?; // the copy is a spell: its target "becomes the target of a spell"
+    let (who, ctx) = match spell {
+        Some(spell) => match crate::engine::stack::cast_finish(g, p, spell)? {
+            Ok(x) => x,
+            Err(_) => return Ok(false),
+        },
+        None if g.over || !g.player(p).alive => return Ok(false),
+        None => (p, ctx),
+    };
+    // taken, its card (a copy) still goes where its owner's would
+    let owner = ctx.owner.unwrap_or(who);
+    let (n_gy, n_ex) = (g.player(owner).gy.len(), g.player(owner).exile.len());
+    resolve(g, who, c, &ctx, "hand")?;
     // the copy ceases to exist instead of going to a zone
-    let pl = g.player_mut(p);
+    let pl = g.player_mut(owner);
     if let Some(i) = (n_gy..pl.gy.len()).rev().find(|&i| pl.gy[i] == c) {
         pl.gy.remove(i);
     } else if let Some(i) = (n_ex..pl.exile.len()).rev().find(|&i| pl.exile[i] == c) {

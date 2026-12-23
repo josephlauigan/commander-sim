@@ -129,7 +129,7 @@ fn aboard_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
-    super::mine::cast_copy_with(g, p, None, None, true, 3.0, &mut |g| {
+    super::mine::cast_copy_with(g, p, None, None, true, 3.0, &mut |g, _| {
         if live(g, t) {
             crate::glog!(g, "    All Aboard: {} is exiled and returns", g.perm(t).name);
             super::t2::blink(g, p, t)?;

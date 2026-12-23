@@ -5,6 +5,7 @@ use serde_json::{Value, json};
 use sim_core::engine::stack;
 use sim_core::human::{human, modes};
 use sim_core::ids::CardId;
+use sim_core::impls::{mine, tymna_cards};
 use sim_core::state::Ctx;
 
 fn game() -> Game {
@@ -100,4 +101,76 @@ fn a_swatted_tap_spell_taps_the_new_creature() {
     let h = seat(&mut g, P0, passes(vec![act(json!({"do": "cast", "card": 0})), by_text("Grave Titan")]));
     modes::play(&mut g, P1, c).unwrap();
     assert!(g.perm(theirs).tapped && !g.perm(mine).tapped, "{:?}", h.asked());
+}
+
+// ================================================================== a card-coded spell taken from its caster
+/// P1's AI casts through `cast`; P0, a person with Commandeer, takes it, and where offered a choice that names `pick`,
+/// takes that
+fn commandeered<T>(g: &mut Game, pick: &'static str, cast: impl FnOnce(&mut Game) -> T) -> T {
+    g.active = Some(P1);
+    hand(g, P0, &["Commandeer"]);
+    pool(g, P0, &[('U', 7)]);
+    let mut first = true;
+    let h = ScriptHuman::from_fn(move |r| {
+        if r.kind == "priority" {
+            let act = if std::mem::take(&mut first) { json!({"do": "cast", "card": 0}) } else { json!({"do": "pass"}) };
+            return Answer::Action(act);
+        }
+        Answer::Pick(r.choices.iter().position(|x| x.contains(pick)).unwrap_or(0))
+    });
+    g.humans.add(P0, std::sync::Arc::new(h));
+    let out = cast(g);
+    assert_eq!(pool_total(g, P0), 0, "Commandeer was cast");
+    out
+}
+
+#[test]
+fn a_taken_ephemerate_blinks_the_new_controllers_creature() {
+    let mut g = game();
+    let theirs = perm(&mut g, P1, "Grave Titan");
+    let mine_ = perm(&mut g, P0, "Llanowar Elves");
+    let c = hand(&mut g, P1, &["Ephemerate"])[0];
+    lands(&mut g, P1, "Plains", 1, false);
+    let away = commandeered(&mut g, "Llanowar", |g| mine::ephemerate_cast(g, P1, theirs, "protection").unwrap());
+    assert!(!away, "its caster's creature stayed");
+    assert!(g.player(P1).perms.contains(&theirs));
+    assert!(!g.player(P0).perms.contains(&mine_) && has_perm(&g, P0, "Llanowar Elves"), "theirs was blinked");
+    assert!(g.player(P1).rebound.is_empty() && g.player(P1).gy.contains(&c), "no rebound; its owner's graveyard");
+}
+
+#[test]
+fn a_taken_copy_of_ancestral_recall_keeps_its_chosen_player() {
+    let mut g = game();
+    let before = (g.player(P0).hand.len(), g.player(P1).hand.len());
+    commandeered(&mut g, "Ancestral", |g| {
+        mine::cast_copy(g, P1, Some(1), Some("Ancestral Recall"), true, 9.0).unwrap()
+    });
+    assert_eq!(g.player(P0).hand.len(), before.0 + 3, "its new controller draws");
+    assert_eq!(g.player(P1).hand.len(), before.1);
+}
+
+#[test]
+fn a_taken_dark_endurance_protects_the_new_controllers_creature() {
+    let mut g = game();
+    let theirs = perm(&mut g, P1, "Grave Titan");
+    let mine_ = perm(&mut g, P0, "Llanowar Elves");
+    let c = hand(&mut g, P1, &["Dark Endurance"])[0];
+    lands(&mut g, P1, "Swamp", 2, false);
+    let saved = commandeered(&mut g, "Llanowar", |g| tymna_cards::cast_endurance(g, P1, c, theirs).unwrap());
+    assert!(!saved);
+    assert_eq!((g.perm(theirs).eot_pt.0, g.perm(mine_).eot_pt.0), (0, 2));
+}
+
+#[test]
+fn a_taken_removal_spell_may_be_aimed_at_the_casters_creature() {
+    let mut g = game();
+    let theirs = perm(&mut g, P1, "Grave Titan");
+    let mine_ = perm(&mut g, P0, "Llanowar Elves");
+    hand(&mut g, P1, &["Dark Endurance"]);
+    let c = g.player(P1).hand[0];
+    lands(&mut g, P1, "Swamp", 2, false);
+    // kept: "target creature" is legal for anyone, so the old target stands unless its new controller changes it
+    let saved = commandeered(&mut g, "keep", |g| tymna_cards::cast_endurance(g, P1, c, theirs).unwrap());
+    assert!(!saved, "not the caster's spell any more");
+    assert_eq!((g.perm(theirs).eot_pt.0, g.perm(mine_).eot_pt.0), (2, 0));
 }

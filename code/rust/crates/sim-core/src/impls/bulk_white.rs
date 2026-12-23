@@ -22,7 +22,7 @@ use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana_spell};
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, counter_window, may_window, trigger_ability_window, trigger_window};
+use crate::engine::stack::{ability_window, may_window, trigger_ability_window, trigger_window};
 use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{card_name, epow, pval, untargetable};
 use crate::engine::zones::{
@@ -204,8 +204,7 @@ pub(crate) fn cast_down(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         pname(g, p),
         if up_cost(name_of(g, c)) == Some((2, "WW")) { "morph" } else { "disguise" }
     );
-    crate::engine::cast::on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 3.0, vec![])? {
+    if !crate::engine::stack::cast_resolves(g, p, c, Ctx::default(), 3.0)? {
         g.player_mut(p).gy.push(c);
         return Ok(true);
     }

@@ -42,12 +42,12 @@
 //!   and graveyard onto the battlefield tapped.
 
 use crate::cards::{CardDb, Colors};
-use crate::engine::cast::{cast_card, castable, on_cast};
+use crate::engine::cast::{cast_card, castable};
 use crate::engine::hooks::hooked;
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, land_colors_now, pay, pay_spell, total_mana, total_mana_spell};
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, ability_window_card, counter_window, trigger_window};
+use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::epow;
 use crate::engine::zones::{
@@ -845,8 +845,7 @@ fn mists_defend(
         crate::glog!(g, "    buyback: {} sacrifices {}", pname(g, d), lname(g, l));
         sac_land(g, d, l)?;
     }
-    on_cast(g, d, c)?;
-    if !counter_window(g, d, c, 4.0, vec![])? {
+    if !crate::engine::stack::cast_resolves(g, d, c, Ctx::default(), 4.0)? {
         g.player_mut(d).gy.push(c);
         return Ok(());
     }

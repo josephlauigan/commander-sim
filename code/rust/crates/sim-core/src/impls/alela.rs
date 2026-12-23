@@ -22,13 +22,14 @@ use super::galadriel::{best_steal, blink, blink_value, steal};
 use super::partials::at_once;
 use crate::ai::decks::protect_response;
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{cast_card, castable, on_cast};
+use crate::engine::cast::{cast_card, castable};
 use crate::engine::combat::{can_block, first_strike, has_haste, kw};
 use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, land_colors_now, pay, pay_spell};
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
-use crate::engine::stack::{ability_run, ability_run_w, ability_window, counter_window, may_window, trigger_window};
+use crate::engine::stack::cast_window;
+use crate::engine::stack::{ability_run, ability_run_w, ability_window, may_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{card_name, colors_of, epow, etgh, no_sac, pval, untargetable};
 use crate::engine::zones::{
@@ -392,15 +393,20 @@ fn fatehold_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pay_spell(g, p, c, 0, "WU", false)?;
     remove_first(&mut g.player_mut(p).hand, c);
     g.player_mut(p).spells_this_turn += 1;
-    on_cast(g, p, c)?;
-    let ok = counter_window(g, p, c, 2.0, vec![])?;
+    let cast = cast_window(g, p, c, Ctx::default(), 2.0, vec![])?;
     g.player_mut(p).gy.push(c);
-    if ok {
-        draw(g, p, 1, false)?;
-        empower(g, p, 2);
+    if let Ok((who, _)) = cast {
+        fatehold_effect(g, who)?;
     }
     crate::glog!(g, "  {} casts Fatehold Charm: draw a card, empower Jace 2", pname(g, p));
     Ok(true)
+}
+
+/// what Fatehold Charm's draw mode does, for whoever controls it as it resolves
+pub fn fatehold_effect(g: &mut Game, who: PlayerId) -> Res {
+    draw(g, who, 1, false)?;
+    empower(g, who, 2);
+    Ok(())
 }
 
 // ------------------------------------------------------------------ removal and control
@@ -430,12 +436,16 @@ fn malice_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pay_spell(g, p, c, 3, "B", false)?;
     remove_first(&mut g.player_mut(p).hand, c);
     g.player_mut(p).spells_this_turn += 1;
-    on_cast(g, p, c)?;
-    let ok = counter_window(g, p, c, 4.0, vec![])?;
-    g.player_mut(p).gy.push(c);
     crate::glog!(g, "  {} casts Malice on {}", pname(g, p), name_of(g, t));
-    if ok && on_bf(g, t) && !untargetable(g, t) {
-        apply_removal(g, Some(p), t, "destroy", Some(c))?; // noregen tag
+    let cast = cast_window(g, p, c, Ctx { target: Some(t), ..Ctx::default() }, 4.0, vec![])?;
+    g.player_mut(p).gy.push(c);
+    if let Ok((who, now)) = cast
+        && let Some(t) = now.target
+        && on_bf(g, t)
+        && !untargetable(g, t)
+        && !colors_of(g, t).has('B')
+    {
+        apply_removal(g, Some(who), t, "destroy", Some(c))?; // noregen tag
     }
     Ok(true)
 }
@@ -517,17 +527,18 @@ fn ray_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pay_spell(g, p, c, 3, "U", false)?;
     remove_first(&mut g.player_mut(p).hand, c);
     g.player_mut(p).spells_this_turn += 1;
-    on_cast(g, p, c)?;
-    let ok = counter_window(g, p, c, 4.0, vec![])?;
+    let cast = cast_window(g, p, c, Ctx { target: Some(t), ..Ctx::default() }, 4.0, vec![])?;
     g.player_mut(p).gy.push(c);
-    if !ok || !on_bf(g, t) || g.perm(t).owner == p || untargetable(g, t) {
+    let Ok((who, now)) = cast else { return Ok(true) };
+    let Some(t) = now.target else { return Ok(true) };
+    if !on_bf(g, t) || g.perm(t).owner == who || untargetable(g, t) {
         return Ok(true);
     }
     let to = g.perm(t).owner;
-    if protect_response(g, to, t, "steal", Some(p), Some(c))? || !on_bf(g, t) {
+    if protect_response(g, to, t, "steal", Some(who), Some(c))? || !on_bf(g, t) {
         return Ok(true);
     }
-    steal(g, p, t, true)?;
+    steal(g, who, t, true)?;
     g.perm_mut(t).data.set(DataKey::TapOnReturn, Val::Bool(true));
     Ok(true)
 }

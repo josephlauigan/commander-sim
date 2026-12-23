@@ -22,7 +22,8 @@
 use crate::cards::CardDb;
 use crate::engine::mana::{can_pay_spell, cost_of, pay_spell, total_mana};
 use crate::engine::removal::apply_removal;
-use crate::engine::stack::{counter_window, trigger_window};
+use crate::engine::stack::cast_window;
+use crate::engine::stack::trigger_window;
 use crate::engine::values::{card_name, epow, etgh, pval};
 use crate::engine::zones::{Tokens, make_tokens, max_by};
 use crate::flow::Res;
@@ -634,14 +635,12 @@ pub fn cast_protect(g: &mut Game, p: PlayerId, name: &str, m: PermId, gives: fn(
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {} -> {}", g.player(p).name, name, g.perm(m).name);
-    crate::engine::cast::on_cast(g, p, c)?;
-    let ok = counter_window(g, p, c, 6.0, vec![])?;
+    let cast = cast_window(g, p, c, Ctx { target: Some(m), ..Ctx::default() }, 6.0, vec![])?;
     g.player_mut(p).gy.push(c);
-    if !ok {
-        return Ok(false);
-    }
+    let Ok((who, now)) = cast else { return Ok(false) };
+    let Some(m) = crate::engine::stack::still_aimed(g, who, p, c, &now) else { return Ok(false) };
     gives(g, m);
-    Ok(true)
+    Ok(who == p)
 }
 
 pub fn blossom_apply(g: &mut Game, m: PermId) {

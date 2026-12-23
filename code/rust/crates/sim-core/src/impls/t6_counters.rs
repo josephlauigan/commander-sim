@@ -16,8 +16,9 @@ use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable, casts_this_turn, on_cast, spell_targets};
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::removal::apply_removal;
+use crate::engine::stack::cast_window;
 use crate::engine::stack::{
-    counter_aim, counter_window, queue_triggers, resolve_counter, stack_mv, trigger_counter_target, trigger_window,
+    counter_aim, queue_triggers, resolve_counter, stack_mv, trigger_counter_target, trigger_window,
 };
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, pval};
@@ -332,9 +333,39 @@ pub fn commandeer(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
     // "you may choose new targets": the best the new controller has for it
     let fresh = spell_targets(g, q, c, Some(&g.stack[i].ctx.clone()));
     let it = &mut g.stack[i];
-    it.ctx.target = fresh.target;
-    it.ctx.face = fresh.face;
+    // (a card whose tags name no target is aimed by its own code: it keeps the old one, which is legal, CR 115.7)
+    if fresh.target.is_some() || fresh.face.is_some() {
+        it.ctx.target = fresh.target;
+        it.ctx.face = fresh.face;
+    }
+    aim_coded(g, q, i, c);
     Ok(true)
+}
+
+/// the AI q's new target for the card-coded spell it took (stack index i): the best of its own for one that helps, of an
+/// opponent's for one that harms; with none it keeps the old one
+fn aim_coded(g: &mut Game, q: PlayerId, i: usize, c: CardId) {
+    let Some((legal, helps)) = crate::engine::stack::coded_targets(g, q, c, &g.stack[i].ctx) else { return };
+    let perm = legal
+        .iter()
+        .filter_map(|&t| match t {
+            crate::human::Target::Perm(m) if g.player(q).perms.contains(&m) == helps => Some(m),
+            _ => None,
+        })
+        .max_by(|&a, &b| pval(g, a).total_cmp(&pval(g, b)));
+    let player = legal
+        .iter()
+        .filter_map(|&t| match t {
+            crate::human::Target::Player(x) if (x == q) == helps => Some(x),
+            _ => None,
+        })
+        .min_by_key(|&x| g.player(x).life);
+    let ctx = &mut g.stack[i].ctx;
+    if let Some(m) = perm {
+        (ctx.target, ctx.face) = (Some(m), None);
+    } else if let Some(x) = player {
+        (ctx.target, ctx.face) = (None, Some(x));
+    }
 }
 
 /// The AI q's Siren Stormtamer ({U}, sacrifice it: counter target spell or ability that targets q or a creature of
@@ -430,8 +461,10 @@ pub fn substitute(g: &mut Game, id: u32, m: PermId) -> Res<bool> {
     it.controller = cp;
     let fresh = spell_targets(g, cp, c, Some(&g.stack[i].ctx.clone()));
     let it = &mut g.stack[i];
-    it.ctx.target = fresh.target;
-    it.ctx.face = fresh.face;
+    if fresh.target.is_some() || fresh.face.is_some() {
+        it.ctx.target = fresh.target;
+        it.ctx.face = fresh.face;
+    }
     Ok(true)
 }
 
@@ -595,11 +628,11 @@ fn dizzy_defend(
     pay_spell(g, d, c, gn, &pips, false)?;
     remove_card(&mut g.player_mut(d).hand, c);
     crate::glog!(g, "  {} casts Dizzy Spell: {} gets -3/-0", pname(g, d), g.perm(big).name);
-    on_cast(g, d, c)?;
-    if !counter_window(g, d, c, 4.0, vec![])? {
+    let Ok((_, now)) = cast_window(g, d, c, Ctx { target: Some(big), ..Ctx::default() }, 4.0, vec![])? else {
         g.player_mut(d).gy.push(c);
         return Ok(());
-    }
+    };
+    let big = now.target.unwrap_or(big);
     if g.perm(big).on_bf {
         super::common::eot(g, big, -3, 0);
     }
@@ -872,14 +905,15 @@ pub fn louisoix_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
     }
     remove_card(&mut g.player_mut(q).hand, c);
     crate::glog!(g, "    {} casts Louisoix's Sacrifice: {} is countered", pname(g, q), it.name);
-    on_cast(g, q, c)?;
-    if !counter_window(g, q, c, 4.0, vec![])? {
+    let aimed = Ctx { counter: Some(item), ..Ctx::default() };
+    let Ok((who, now)) = cast_window(g, q, c, aimed, 4.0, vec![])? else {
         g.player_mut(q).gy.push(c);
         return Ok(true);
-    }
+    };
+    let item = now.counter.unwrap_or(item);
     g.last_counter = Some(c);
     if let Some(owner) = g.stack.iter().find(|x| x.id == item).map(|x| x.controller) {
-        crate::t6stats::counter_hit(g, q, c, owner);
+        crate::t6stats::counter_hit(g, who, c, owner);
     }
     if let Some(x) = g.stack.iter_mut().find(|x| x.id == item) {
         x.countered = true;

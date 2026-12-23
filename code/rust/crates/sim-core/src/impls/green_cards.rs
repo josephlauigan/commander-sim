@@ -23,7 +23,7 @@ use crate::cards::CardDb;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl::{self, Ctr, On, Path};
-use crate::engine::stack::{counter_window, may_window, trigger_window};
+use crate::engine::stack::{may_window, trigger_window};
 use crate::engine::values::{card_name, epow, etgh, pval};
 use crate::engine::zones::{discard_cards, land_to_hand};
 use crate::engine::zones::{draw, max_by};
@@ -765,8 +765,7 @@ fn radical_down(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts a face-down creature (disguise)", pname(g, p));
-    crate::engine::cast::on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 3.0, vec![])? {
+    if !crate::engine::stack::cast_resolves(g, p, c, Ctx::default(), 3.0)? {
         g.player_mut(p).gy.push(c);
         return Ok(true);
     }
@@ -812,7 +811,9 @@ fn firstyear_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> 
         return Ok(false);
     }
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
-    super::mine::cast_copy_with(g, p, None, None, false, 2.0, &mut |g| crate::engine::zones::land_ramp(g, p, 1, true))?;
+    super::mine::cast_copy_with(g, p, None, None, false, 2.0, &mut |g, _| {
+        crate::engine::zones::land_ramp(g, p, 1, true)
+    })?;
     Ok(true)
 }
 

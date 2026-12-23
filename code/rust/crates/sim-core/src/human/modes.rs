@@ -707,12 +707,14 @@ fn louisoix(g: &mut Game, p: PlayerId, c: CardId, ability: bool) -> Res<Why> {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
-    engine::cast::on_cast(g, p, c)?;
-    let (ok, by) = stack::counter_window_by(g, p, c, 4.0, vec![])?;
-    if !ok {
-        engine::cast::countered_to_zone(g, p, c, "hand", &Ctx::default(), by)?;
-        return Ok(None);
-    }
+    let aimed = Ctx { counter: Some(id), ..Ctx::default() };
+    let id = match stack::cast_window(g, p, c, aimed, 4.0, vec![])? {
+        Ok((_, now)) => now.counter.unwrap_or(id),
+        Err(by) => {
+            engine::cast::countered_to_zone(g, p, c, "hand", &Ctx::default(), by)?;
+            return Ok(None);
+        }
+    };
     g.player_mut(p).gy.push(c);
     if let Some(it) = g.stack.iter_mut().find(|x| x.id == id && !x.countered) {
         it.countered = true;

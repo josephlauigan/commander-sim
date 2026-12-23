@@ -1399,7 +1399,7 @@ fn leech_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     }
     pay(g, p, 0, "B", false)?;
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
-    crate::impls::mine::cast_copy_with(g, p, None, None, false, 3.0, &mut |g| {
+    crate::impls::mine::cast_copy_with(g, p, None, None, false, 3.0, &mut |g, _| {
         crate::glog!(g, "  {} casts a copy of Bloodletting", g.player(p).name);
         for q in g.opps(p).collect::<Vec<_>>() {
             lose_life(g, q, 2, Some(p), "drain", None)?;

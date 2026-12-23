@@ -17,7 +17,8 @@ use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, total_mana, to
 use crate::engine::pool::Kind;
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl::{self, Ctr, On, Path};
-use crate::engine::stack::{ability_window, ability_window_card, counter_window, trigger_window};
+use crate::engine::stack::cast_window;
+use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{
     colors_of, epow, etgh, has_type, once_per_turn, protected_from, pval, stopped, untargetable,
@@ -2678,10 +2679,13 @@ fn ephemerate_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
-    on_cast(g, p, c)?;
     crate::glog!(g, "  {} casts Ephemerate from exile (rebound) on {}", player_name(g, p), name_of(g, t));
-    if !g.over && counter_window(g, p, c, 3.0, vec![])? && on(g, t, p) && blink_worth(g, p, t) > 0.0 {
-        blink(g, p, t)?;
+    if let Ok((who, now)) = cast_window(g, p, c, Ctx { target: Some(t), ..Ctx::default() }, 3.0, vec![])?
+        && let Some(t) = crate::engine::stack::still_aimed(g, who, p, c, &now)
+        && on(g, t, who)
+        && (who != p || blink_worth(g, who, t) > 0.0)
+    {
+        blink(g, who, t)?;
     }
     g.player_mut(p).gy.push(c);
     Ok(())

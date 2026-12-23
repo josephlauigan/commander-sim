@@ -7,6 +7,7 @@ use super::{Target, choices, legal};
 use crate::engine::repl;
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::state::Ctx;
 use crate::state::Game;
 
 /// `hc.choose(g, p, kind, prompt, [legal.describe_target(g, p, m) for m in cands], cancel=...)`: the permanent the
@@ -122,10 +123,12 @@ pub fn ephemerate_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
-    crate::engine::cast::on_cast(g, p, c)?;
     crate::glog!(g, "  {} casts Ephemerate from exile (rebound) on {}", g.player(p).name, g.perm(m).name);
-    if !g.over && crate::engine::stack::counter_window(g, p, c, 3.0, vec![])? && g.player(p).perms.contains(&m) {
-        blink(g, p, m)?;
+    let aimed = Ctx { target: Some(m), ..Ctx::default() };
+    if let Ok((who, now)) = crate::engine::stack::cast_window(g, p, c, aimed, 3.0, vec![])?
+        && let Some(t) = crate::engine::stack::still_aimed(g, who, p, c, &now)
+    {
+        blink(g, who, t)?;
     }
     g.player_mut(p).gy.push(c);
     Ok(())
@@ -673,7 +676,7 @@ fn prepared(g: &Game, m: PermId) -> Vec<PermAbility> {
         }
         // the copy's effect; the number is prepared_effect's, for Thousand-Year Storm's copies of the cast
         let mut num: Option<u8> = None;
-        let mut eff: Box<dyn FnMut(&mut Game) -> Res> = match spell {
+        let mut eff: Box<dyn FnMut(&mut Game, PlayerId) -> Res> = match spell {
             "Ancestral Recall" => {
                 let Some(q) = any_player(g, p, "Ancestral Recall: which player draws three?")? else {
                     return Ok(None);
@@ -681,7 +684,7 @@ fn prepared(g: &Game, m: PermId) -> Vec<PermAbility> {
                 if q == p {
                     num = Some(1);
                 }
-                Box::new(move |g| crate::engine::zones::draw(g, q, 3, false))
+                Box::new(move |g, _| crate::engine::zones::draw(g, q, 3, false))
             }
             "Lightning Bolt" => {
                 let tg = choices::damage_targets(g, p, crate::cards::Colors::from_letters("R"));
@@ -693,18 +696,18 @@ fn prepared(g: &Game, m: PermId) -> Vec<PermAbility> {
                     return Ok(None);
                 };
                 let x = tg[k];
-                Box::new(move |g| damage(g, p, x, 3, "Lightning Bolt", "burn"))
+                Box::new(move |g, who| damage(g, who, x, 3, "Lightning Bolt", "burn"))
             }
             "Seething Song" => {
                 num = Some(0);
-                Box::new(move |g| {
-                    g.player_mut(p).pool.add('R', 5);
+                Box::new(move |g, who| {
+                    g.player_mut(who).pool.add('R', 5);
                     Ok(())
                 })
             }
             _ => {
                 num = Some(2);
-                Box::new(move |g| crate::engine::tutors::tutor(g, p, "is", "Wild Idea"))
+                Box::new(move |g, who| crate::engine::tutors::tutor(g, who, "is", "Wild Idea"))
             }
         };
         super::mana::pay_from_pool(g, p, gn, pips);
@@ -1367,8 +1370,20 @@ pub fn land_abilities(g: &Game, _p: PlayerId, l: PermId) -> Vec<LandAbility> {
 
 // ================================================================== casting from hand: modes the card code keeps for the AI
 /// cards._spell_cast: the steps of casting c from hand once it is paid for: on the stack, cast triggers, a window for
-/// opponents. True if it resolves (the caller carries out its effect and puts the card away)
-fn spell_cast(g: &mut Game, p: PlayerId, c: CardId, imp: f64, what: Option<&str>) -> Res<bool> {
+/// opponents. None if it doesn't resolve; else who controls it now (the caster, or whoever took it): the caller carries
+/// out its effect for them and puts the card away
+fn spell_cast(g: &mut Game, p: PlayerId, c: CardId, imp: f64, what: Option<&str>) -> Res<Option<PlayerId>> {
+    Ok(spell_cast_aimed(g, p, c, imp, what)?.map(|x| x.0))
+}
+
+/// `spell_cast`, also giving the targets the spell has as it resolves
+fn spell_cast_aimed(
+    g: &mut Game,
+    p: PlayerId,
+    c: CardId,
+    imp: f64,
+    what: Option<&str>,
+) -> Res<Option<(PlayerId, Ctx)>> {
     if let Some(i) = g.player(p).hand.iter().position(|&x| x == c) {
         g.player_mut(p).hand.remove(i);
     }
@@ -1378,11 +1393,9 @@ fn spell_cast(g: &mut Game, p: PlayerId, c: CardId, imp: f64, what: Option<&str>
     pl.cast_names.insert(c);
     let shown = what.map_or_else(|| cname(g, c), str::to_string);
     crate::glog!(g, "  {} casts {}", pname(g, p), shown);
-    crate::engine::cast::on_cast(g, p, c)?;
-    if g.over || !g.player(p).alive {
-        return Ok(false);
-    }
-    crate::engine::stack::counter_window(g, p, c, imp, vec![])
+    // (its targets, where the caller gave them in `cur_cast`, go on the stack with it)
+    let ctx = g.cur_cast.as_ref().filter(|x| x.0 == c).map(|x| x.1.clone()).unwrap_or_default();
+    Ok(crate::engine::stack::cast_window(g, p, c, ctx, imp, vec![])?.ok())
 }
 
 /// cards._cast_normally
@@ -1460,11 +1473,20 @@ fn twinflame(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     let prev = g.cur_cast.replace((c, ctx, crate::sym::intern("hand")));
     let cast = spell_cast(g, p, c, 3.0, Some(&what));
     g.cur_cast = prev;
-    if !cast? {
+    let Some(who) = cast? else {
         gy_push(g, p, c);
         return Ok(None);
+    };
+    // taken, its targets are no longer "creatures you control": the new controller may choose as many of their own
+    let mut tokens = picked.clone();
+    if who != p {
+        tokens.clear();
+        for _ in &picked {
+            let Some(t) = crate::engine::stack::own_target(g, who, &tokens, c)? else { break };
+            tokens.push(t);
+        }
     }
-    super::urdragon::twinflame_tokens(g, p, &picked, None)?;
+    super::urdragon::twinflame_tokens(g, who, &tokens, None)?;
     gy_push(g, p, c);
     crate::engine::life::check_state(g)?;
     Ok(None)
@@ -1488,15 +1510,24 @@ fn ephemerate(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     };
     super::mana::pay_card_from_pool(g, p, c, 0, "W");
     let what = format!("Ephemerate on {}", g.perm(m).name);
-    if !spell_cast(g, p, c, 3.0, Some(&what))? {
+    let prev = g.cur_cast.replace((c, Ctx { target: Some(m), ..Ctx::default() }, crate::sym::intern("hand")));
+    let cast = spell_cast_aimed(g, p, c, 3.0, Some(&what));
+    g.cur_cast = prev;
+    let Some((who, now)) = cast? else {
         gy_push(g, p, c);
         return Ok(None);
+    };
+    if who == p {
+        let pl = g.player_mut(p);
+        pl.exile.push(c);
+        pl.rebound.push(c);
+    } else {
+        gy_push(g, p, c); // (rebound is for a caster's own spell)
     }
-    let pl = g.player_mut(p);
-    pl.exile.push(c);
-    pl.rebound.push(c);
-    if g.player(p).perms.contains(&m) {
-        blink(g, p, m)?;
+    if let Some(t) = crate::engine::stack::still_aimed(g, who, p, c, &now)
+        && g.player(who).perms.contains(&t)
+    {
+        blink(g, who, t)?;
     }
     Ok(None)
 }
@@ -1616,14 +1647,23 @@ fn insight(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     let q = opps[k];
     super::mana::pay_card_from_pool(g, p, c, gn, ok);
     let what = format!("Bloodsoaked Insight on {}", pname(g, q));
-    if !spell_cast(g, p, c, 2.0, Some(&what))? {
+    let prev = g.cur_cast.replace((c, Ctx { face: Some(q), ..Ctx::default() }, crate::sym::intern("hand")));
+    let cast = spell_cast_aimed(g, p, c, 2.0, Some(&what));
+    g.cur_cast = prev;
+    let Some((who, now)) = cast? else {
+        gy_push(g, p, c);
+        return Ok(None);
+    };
+    // (taken: the new controller's target, an opponent of theirs)
+    let q = now.face.unwrap_or(q);
+    if q == who {
         gy_push(g, p, c);
         return Ok(None);
     }
     let n = 3.min(g.player(q).library.len());
     let top: Vec<CardId> = (0..n).map(|_| g.player_mut(q).library.pop().unwrap()).collect();
-    let until = g.player(p).turns + 1;
-    let pl = g.player_mut(p);
+    let until = g.player(who).turns + 1;
+    let pl = g.player_mut(who);
     pl.hand.extend(top.iter().copied());
     pl.impulse_long.extend(top.iter().map(|&x| (x, until)));
     let names: Vec<String> = top.iter().map(|&x| cname(g, x)).collect();
@@ -1827,12 +1867,31 @@ fn concealment(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
         return Ok(Some(why));
     }
     let what = format!("Clever Concealment on {}", names_of(g, &picked));
-    if !spell_cast(g, p, c, 4.0, Some(&what))? {
+    let prev = g.cur_cast.replace((c, Ctx { perms: picked.clone(), ..Ctx::default() }, crate::sym::intern("hand")));
+    let cast = spell_cast(g, p, c, 4.0, Some(&what));
+    g.cur_cast = prev;
+    let Some(who) = cast? else {
         gy_push(g, p, c);
         return Ok(None);
+    };
+    if who != p {
+        // taken: "permanents you control" are the new controller's to choose (a person, up to as many)
+        let most = picked.len();
+        picked.clear();
+        while crate::human::is_human(g, who) && picked.len() < most {
+            let left: Vec<PermId> =
+                g.player(who).perms.iter().copied().filter(|&m| !picked.contains(&m) && !g.perm(m).phased).collect();
+            if left.is_empty() {
+                break;
+            }
+            let prompt = format!("Clever Concealment: a new target? ({} so far)", picked.len());
+            let Some(m) = pick_perm(g, who, "target", &prompt, &left, Some("done"))? else { break };
+            picked.push(m);
+        }
     }
+    let p_of = who;
     for &m in &picked {
-        if g.player(p).perms.contains(&m) {
+        if g.player(p_of).perms.contains(&m) {
             g.perm_mut(m).phased = true;
             let all: Vec<PermId> = g
                 .player(p)
@@ -1864,11 +1923,11 @@ fn rootborn(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
         return Ok(Some(if keep { why } else { format!("Can't cast {}. {why}", cname(g, c)) }));
     }
     super::mana::pay_card_from_pool(g, p, c, 2, "W");
-    if !spell_cast(g, p, c, 3.0, None)? {
+    let Some(who) = spell_cast(g, p, c, 3.0, None)? else {
         gy_push(g, p, c);
         return Ok(None);
-    }
-    crate::impls::zur::rootborn(g, p)?;
+    };
+    crate::impls::zur::rootborn(g, who)?;
     gy_push(g, p, c);
     Ok(None)
 }
@@ -1881,15 +1940,15 @@ fn triplicate(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     if let Some(why) = convoke_pay(g, p, c, 4, "WW")? {
         return Ok(Some(why));
     }
-    if !spell_cast(g, p, c, 3.0, None)? {
+    let Some(who) = spell_cast(g, p, c, 3.0, None)? else {
         gy_push(g, p, c);
         return Ok(None);
-    }
+    };
     let mut spec = crate::engine::zones::Tokens::new(3, 1);
     spec.fly = true;
     spec.color = Some(crate::cards::Colors::from_letters("W"));
     spec.types = vec!["spirit"];
-    crate::engine::zones::make_tokens(g, p, spec)?;
+    crate::engine::zones::make_tokens(g, who, spec)?;
     gy_push(g, p, c);
     Ok(None)
 }
@@ -1900,7 +1959,7 @@ fn morph_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
         return Ok(Some(why.replace("Can't activate", "Can't cast")));
     }
     super::mana::pay_card_from_pool(g, p, c, 3, "");
-    if !spell_cast(g, p, c, 2.0, Some("a face-down creature (morph)"))? {
+    if spell_cast(g, p, c, 2.0, Some("a face-down creature (morph)"))?.is_none() {
         gy_push(g, p, c);
         return Ok(None);
     }
@@ -2163,12 +2222,17 @@ pub fn copy_in_response(g: &mut Game, p: PlayerId, c: CardId, spell: Option<Card
     }
     super::mana::pay_card_from_pool(g, p, c, chosen.len() as u32, "RR");
     let what = format!("Return the Favor ({}) at {}", chosen.join(" and "), sname);
-    if !spell_cast(g, p, c, 5.0, Some(&what))? {
+    let Some(who) = spell_cast(g, p, c, 5.0, Some(&what))? else {
         gy_push(g, p, c);
         return Ok(None);
-    }
+    };
     let mut ctx = ctx;
-    if let (Some(n), Some(_)) = (new, ctx.as_ref()) {
+    if who != p && new.is_some() {
+        // taken: the new target is its new controller's choice
+        if let Some(id) = g.stack.iter().rev().find(|x| x.card == Some(spell) && !x.countered).map(|x| x.id) {
+            super::redirect::retarget_by(g, who, id)?;
+        }
+    } else if let (Some(n), Some(_)) = (new, ctx.as_ref()) {
         // the spell on the stack changes (every field that records the old target), and the live context with it
         if let Some(id) = g.stack.iter().rev().find(|x| x.card == Some(spell) && !x.countered).map(|x| x.id) {
             super::redirect::retarget(g, id, super::redirect::New::Target(n));
@@ -2185,7 +2249,7 @@ pub fn copy_in_response(g: &mut Game, p: PlayerId, c: CardId, spell: Option<Card
         crate::glog!(g, "    {} now targets {}", sname, legal::describe_target(g, p, n));
     }
     if chosen.contains(&"copy") {
-        crate::engine::cast::copy_spell(g, p, spell, ctx.as_ref(), false)?;
+        crate::engine::cast::copy_spell(g, who, spell, ctx.as_ref(), false)?;
     }
     gy_push(g, p, c);
     Ok(None)

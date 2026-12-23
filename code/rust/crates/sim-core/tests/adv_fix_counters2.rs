@@ -288,7 +288,6 @@ fn a_misdirection_that_resolves_is_not_reported_as_invalid() {
 }
 
 #[test]
-#[ignore = "adv: a taken Teferi's Protection adds a card, open"]
 fn a_taken_teferis_protection_moves_one_card() {
     let mut g = game();
     g.active = Some(P0);
@@ -341,7 +340,6 @@ fn a_taken_spell_resolves_once_for_its_new_controller() {
 }
 
 #[test]
-#[ignore = "adv: a taken Phantom Interference's Spirit goes to its caster, open"]
 fn a_taken_counterspells_spirit_goes_to_its_new_controller() {
     let mut g = game();
     g.active = Some(P0);
@@ -366,7 +364,6 @@ fn a_taken_counterspells_spirit_goes_to_its_new_controller() {
 }
 
 #[test]
-#[ignore = "adv: a fizzled Phantom Interference makes a Spirit, open"]
 fn a_fizzled_phantom_interference_makes_no_spirit() {
     let mut g = game();
     g.active = Some(P1);
@@ -1068,7 +1065,6 @@ fn a_cast_trigger_of_a_counterspell_waits_above_it() {
 }
 
 #[test]
-#[ignore = "adv: a taken card-coded spell loses its effect, open"]
 fn a_taken_card_coded_instant_does_what_it_says() {
     let mut g = game();
     g.active = Some(P1);

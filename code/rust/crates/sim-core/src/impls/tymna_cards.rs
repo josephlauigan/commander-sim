@@ -294,7 +294,7 @@ fn abigale_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
-    super::mine::cast_copy_with(g, p, None, None, false, 2.0, &mut |g| {
+    super::mine::cast_copy_with(g, p, None, None, false, 2.0, &mut |g, _| {
         if g.perm(t).on_bf {
             crate::glog!(g, "    Heroic Stanza: a +1/+1 counter on {}", g.perm(t).name);
             repl::put_plus(g, t, 1);
@@ -1694,10 +1694,13 @@ fn blessing_protect(
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {}", g.player(owner_p).name, BLESSING);
-    crate::engine::cast::on_cast(g, owner_p, c)?;
-    if !crate::engine::stack::counter_window(g, owner_p, c, 6.0, vec![])? || !g.perm(m).on_bf {
+    let aimed = crate::state::Ctx { target: Some(m), ..Default::default() };
+    let Ok((who, now)) = crate::engine::stack::cast_window(g, owner_p, c, aimed, 6.0, vec![])? else {
         return Ok(false);
-    }
+    };
+    let Some(m) = crate::engine::stack::still_aimed(g, who, owner_p, c, &now).filter(|&m| g.perm(m).on_bf) else {
+        return Ok(false);
+    };
     match choice {
         Some(ch) => eot_kw(g, m, pro_kw(ch).unwrap()),
         None => eot_kw(g, m, intern("pro_artifacts")),
@@ -1708,8 +1711,8 @@ fn blessing_protect(
         g.perm(m).name,
         choice.map_or("artifacts".into(), |c| c.to_string())
     );
-    g.player_mut(owner_p).stat("protection_used", 1);
-    Ok(true)
+    g.player_mut(who).stat("protection_used", 1);
+    Ok(who == owner_p)
 }
 
 /// protection from artifacts until end of turn (Apostle's Blessing): `m` can't be dealt damage by artifact creature
@@ -2204,13 +2207,15 @@ pub fn cast_endurance(g: &mut Game, owner_p: PlayerId, c: CardId, m: PermId) -> 
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {} on {}", g.player(owner_p).name, ENDURANCE, g.perm(m).name);
-    crate::engine::cast::on_cast(g, owner_p, c)?;
-    let ok = crate::engine::stack::counter_window(g, owner_p, c, 6.0, vec![])?;
+    let aimed = crate::state::Ctx { target: Some(m), ..Default::default() };
+    let cast = crate::engine::stack::cast_window(g, owner_p, c, aimed, 6.0, vec![])?;
     g.player_mut(owner_p).gy.push(c);
-    if ok && g.perm(m).on_bf {
-        endurance_apply(g, m);
-    }
-    Ok(ok && g.perm(m).on_bf)
+    let Ok((who, now)) = cast else { return Ok(false) };
+    let Some(t) = crate::engine::stack::still_aimed(g, who, owner_p, c, &now).filter(|&t| g.perm(t).on_bf) else {
+        return Ok(false);
+    };
+    endurance_apply(g, t);
+    Ok(who == owner_p)
 }
 
 /// Dark Endurance for a commander a destroy sweeper would kill (the kraum seat): indestructible until the

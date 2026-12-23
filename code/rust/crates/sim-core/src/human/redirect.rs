@@ -138,6 +138,12 @@ pub(super) fn new_targets(g: &Game, q: PlayerId, id: u32, misdirection: Option<C
     if matches!(old, Target::Player(_)) && !g.db.get(card).tag(Tag::Rem) {
         all = g.players.iter().filter(|p| p.alive).map(|p| Target::Player(p.id)).collect();
     }
+    // a spell its own card code aims (not one a person cast through `cast_card`, whose targets are those above)
+    if !it.generic
+        && let Some((coded, _)) = stack::coded_targets(g, caster, card, &it.ctx)
+    {
+        all = coded;
+    }
     all.into_iter()
         .filter(|&t| t != old)
         .filter(|&t| match t {
@@ -198,8 +204,8 @@ fn pick_spell(g: &Game, q: PlayerId, what: &str, items: &[u32]) -> Res<Option<u3
 }
 
 /// q casts c at the spell `id`: they choose how to pay, the spell goes on the stack (it can be countered), and if it
-/// resolves and `id` is still there, true. Err: why it couldn't be cast
-fn cast_at(g: &mut Game, q: PlayerId, c: CardId, id: u32) -> Res<Result<bool, String>> {
+/// resolves and `id` is still there, who controls it as it does (q, or whoever took it). Err: why it couldn't be cast
+fn cast_at(g: &mut Game, q: PlayerId, c: CardId, id: u32) -> Res<Result<Option<PlayerId>, String>> {
     let name = cname(g, c);
     if let Some(why) = super::modes::may_cast(g, q, c) {
         return Ok(Err(why)); // timing and locks
@@ -233,20 +239,23 @@ fn cast_at(g: &mut Game, q: PlayerId, c: CardId, id: u32) -> Res<Result<bool, St
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
-    engine::cast::on_cast(g, q, c)?;
     let Some((owner, imp, what)) = item(g, id).map(|x| (x.controller, x.imp, x.name.clone())) else {
+        engine::cast::on_cast(g, q, c)?;
         g.player_mut(q).gy.push(c);
-        return Ok(Ok(false));
+        return Ok(Ok(None));
     };
     crate::glog!(g, "  {} casts {name} at {what}", g.player(q).name);
     let aff = if owner == q { vec![] } else { vec![(owner, imp.max(4.0))] };
-    let (ok, by) = stack::counter_window_by(g, q, c, imp.max(4.0), aff)?;
-    if !ok {
-        engine::cast::countered_to_zone(g, q, c, "hand", &Ctx::default(), by)?;
-        return Ok(Ok(false));
+    match stack::cast_window(g, q, c, Ctx::default(), imp.max(4.0), aff)? {
+        Err(by) => {
+            engine::cast::countered_to_zone(g, q, c, "hand", &Ctx::default(), by)?;
+            Ok(Ok(None))
+        }
+        Ok((who, _)) => {
+            g.player_mut(q).gy.push(c);
+            Ok(Ok(item(g, id).is_some_and(|x| !x.countered).then_some(who)))
+        }
     }
-    g.player_mut(q).gy.push(c);
-    Ok(Ok(item(g, id).is_some_and(|x| !x.countered)))
 }
 
 /// Misdirection, cast by q in response: None, or why not
@@ -266,8 +275,12 @@ pub fn misdirection(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<String>>
     // (legal with no other target to move it to: it then does nothing)
     match cast_at(g, q, c, id)? {
         Err(why) => return Ok(Some(why)),
-        Ok(false) => return Ok(None),
-        Ok(true) => {}
+        Ok(None) => return Ok(None),
+        Ok(Some(who)) if who != q => {
+            retarget_by(g, who, id)?; // taken: its new controller redirects
+            return Ok(None);
+        }
+        Ok(Some(_)) => {}
     }
     // the new target, chosen as Misdirection resolves (the spell has one target, so it must change if it can)
     let news = new_targets(g, q, id, Some(c));
@@ -282,6 +295,23 @@ pub fn misdirection(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<String>>
     crate::glog!(g, "    {spell} now targets {}", news[k].0);
     retarget(g, id, news[k].1);
     Ok(None)
+}
+
+/// A "change the target" effect that `who` controls because they took the spell that has it: they pick the new target of
+/// stack item `id` (a person from every legal one; the AI as with Misdirection)
+pub fn retarget_by(g: &mut Game, who: PlayerId, id: u32) -> Res {
+    if !crate::human::is_human(g, who) {
+        crate::impls::t6_counters::misdirect(g, who, id)?;
+        return Ok(());
+    }
+    let news = new_targets(g, who, id, None);
+    if news.is_empty() {
+        return Ok(());
+    }
+    let labels: Vec<String> = news.iter().map(|n| n.0.clone()).collect();
+    let k = choices::choose_one(g, who, "target", "Choose a new target", &labels)?;
+    retarget(g, id, news[k].1);
+    Ok(())
 }
 
 /// Commandeer, cast by q in response: None, or why not
@@ -304,11 +334,16 @@ pub fn commandeer(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<String>> {
         return Ok(Some(format!("{COMMANDEER} takes a noncreature spell on the stack: there is none it can take.")));
     }
     let Some(id) = pick_spell(g, q, COMMANDEER, &spells)? else { return Ok(Some("Cancelled.".into())) };
-    match cast_at(g, q, c, id)? {
+    let q = match cast_at(g, q, c, id)? {
         Err(why) => return Ok(Some(why)),
-        Ok(false) => return Ok(None),
-        Ok(true) => {}
-    }
+        Ok(None) => return Ok(None),
+        // taken itself: whoever took it gains control of the spell
+        Ok(Some(who)) if !crate::human::is_human(g, who) => {
+            crate::impls::t6_counters::commandeer(g, who, id)?;
+            return Ok(None);
+        }
+        Ok(Some(who)) => who,
+    };
     let Some(it) = g.stack.iter_mut().find(|x| x.id == id) else { return Ok(None) };
     if it.controller != q {
         it.ctx.owner.get_or_insert(it.controller);

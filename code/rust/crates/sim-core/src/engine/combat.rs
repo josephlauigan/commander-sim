@@ -649,18 +649,12 @@ fn attack_triggers_once(
                         let draws = d2.tags.int(Tag::Draw);
                         let (name, instant) = (d2.name.to_string(), d2.instant);
                         // a named copy goes on the stack, where it can be countered (a counter skips the draw)
-                        crate::impls::mine::cast_copy_with(
-                            g,
-                            p,
-                            None,
-                            Some(&name),
-                            instant,
-                            4.0,
-                            &mut |g| match draws {
-                                Some(k) => draw(g, p, k.max(0) as u32, false),
+                        crate::impls::mine::cast_copy_with(g, p, None, Some(&name), instant, 4.0, &mut |g, who| {
+                            match draws {
+                                Some(k) => draw(g, who, k.max(0) as u32, false),
                                 None => Ok(()),
-                            },
-                        )?;
+                            }
+                        })?;
                     }
                     g.player_mut(p).exile.push(c);
                 }

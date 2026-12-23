@@ -560,14 +560,14 @@ fn researcher_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
         return Ok(false);
     }
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
-    super::mine::cast_copy_with(g, p, None, Some("Reanimate"), true, 6.0, &mut |g| {
+    super::mine::cast_copy_with(g, p, None, Some("Reanimate"), true, 6.0, &mut |g, who| {
         if g.player(o).gy.contains(&c) {
             let mv = g.db.get(c).cmc as i32;
-            if let Some(m) = take_from_gy(g, p, c, o)? {
+            if let Some(m) = take_from_gy(g, who, c, o)? {
                 crate::glog!(g, "    Reanimate (prepared copy) takes {}", g.perm(m).name);
-                lose_life(g, p, mv, Some(p), "life", None)?;
-                stat(g, p, "sf_steals", 1);
-                stat(g, p, "sf_reanimate", 1);
+                lose_life(g, who, mv, Some(who), "life", None)?;
+                stat(g, who, "sf_steals", 1);
+                stat(g, who, "sf_reanimate", 1);
             }
         }
         Ok(())

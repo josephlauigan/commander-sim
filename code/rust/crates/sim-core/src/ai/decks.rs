@@ -4,11 +4,9 @@
 use super::{is_main, pool};
 use crate::ai::hand_key; // --- phase4-hand-off
 use crate::cards::Types;
-use crate::engine::cast::on_cast;
 use crate::engine::combat::blocked;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::removal::legal_targets;
-use crate::engine::stack::counter_window;
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{army_of, epow, etgh, find, has, pval, silenced, threat};
 use crate::engine::zones::{max_by, searchable};
@@ -16,7 +14,7 @@ use crate::flow::Res;
 use crate::hooks::{Action, Opt};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::pysum::PySum;
-use crate::state::Game;
+use crate::state::{Ctx, Game};
 use crate::sym::Sym;
 use crate::tag::Tag;
 
@@ -799,8 +797,7 @@ pub fn pay_card(g: &mut Game, p: PlayerId, c: CardId, kicked: u32) -> Res<bool> 
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {}", g.player(p).name, g.db.get(c).name);
-    on_cast(g, p, c)?;
-    counter_window(g, p, c, 6.0, vec![])
+    crate::engine::stack::cast_resolves(g, p, c, Ctx::default(), 6.0)
 }
 
 pub fn remove_from_hand(g: &mut Game, p: PlayerId, c: CardId) {

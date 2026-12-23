@@ -543,11 +543,6 @@ fn dread_flashback_go(g: &mut Game, p: PlayerId, arg: i64) -> crate::flow::Res<b
     let Some(i) = gy.iter().position(|&x| x == c) else { return Ok(true) };
     gy.remove(i);
     g.player_mut(p).spells_this_turn += 1;
-    crate::engine::cast::on_cast(g, p, c)?;
-    if g.over || !g.player(p).alive {
-        g.player_mut(p).exile.push(c);
-        return Ok(true);
-    }
     let pl = g.player_mut(p);
     pl.stat("sf_dread_flashback", 1);
     pl.stat("spells_cast", 1);
@@ -558,12 +553,12 @@ fn dread_flashback_go(g: &mut Game, p: PlayerId, arg: i64) -> crate::flow::Res<b
         g.player(p).name,
         g.db.get(cd).name
     );
-    if crate::engine::stack::counter_window(g, p, c, val, vec![])? {
-        let still = g.player(src).gy.contains(&cd);
-        if still {
-            let ctx = crate::state::Ctx { rean_target: Some(cd), rean_src: Some(src), ..crate::state::Ctx::default() };
-            crate::ai::seph_rean_resolve(g, p, c, &ctx)?;
-        }
+    let aimed = crate::state::Ctx { rean_target: Some(cd), rean_src: Some(src), ..crate::state::Ctx::default() };
+    if let Ok((who, now)) = crate::engine::stack::cast_window(g, p, c, aimed, val, vec![])?
+        && let (Some(cd), Some(src)) = (now.rean_target, now.rean_src)
+        && g.player(src).gy.contains(&cd)
+    {
+        crate::ai::seph_rean_resolve(g, who, c, &now)?;
     }
     g.player_mut(p).exile.push(c); // flashback: exiled whether it resolved or was countered
     Ok(true)

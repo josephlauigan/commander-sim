@@ -4,7 +4,7 @@
 use super::common;
 use crate::cardcode;
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{cast_card, castable, casts_this_turn, on_cast};
+use crate::engine::cast::{cast_card, castable, casts_this_turn};
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{
@@ -12,7 +12,8 @@ use crate::engine::mana::{
 };
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
-use crate::engine::stack::{abilities_answered, ability_window, counter_window, stack_window, trigger_window};
+use crate::engine::stack::cast_window;
+use crate::engine::stack::{abilities_answered, ability_window, stack_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{epow, etgh, has_type, indestructible, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{
@@ -413,8 +414,7 @@ fn bestow_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     remove_card(&mut g.player_mut(p).hand, c);
     pay_spell(g, p, c, 2, "WW", false)?;
     crate::glog!(g, "  {} bestows Eidolon of Countless Battles on {}", pname(g, p), g.perm(host).name);
-    on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 4.0, vec![])? {
+    if !crate::engine::stack::cast_resolves(g, p, c, Ctx::default(), 4.0)? {
         g.player_mut(p).gy.push(c);
         return Ok(true);
     }
@@ -624,8 +624,7 @@ pub fn jaxis_blitz_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     remove_card(&mut g.player_mut(p).hand, c);
     pay_spell(g, p, c, 1, "R", false)?;
     crate::glog!(g, "  {} casts Jaxis for its blitz cost", pname(g, p));
-    on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 3.0, vec![])? {
+    if !crate::engine::stack::cast_resolves(g, p, c, Ctx::default(), 3.0)? {
         g.player_mut(p).gy.push(c);
         return Ok(true);
     }
@@ -1211,9 +1210,9 @@ fn eyes_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     exile_fodder(g, p, c, 2);
     remove_card(&mut g.player_mut(p).gy, c);
     crate::glog!(g, "  {} escapes Sentinel's Eyes", pname(g, p));
-    on_cast(g, p, c)?;
-    if counter_window(g, p, c, 3.0, vec![])? {
-        enter(g, p, c, Enter::default())?;
+    // Sentinel's Eyes: a noncreature permanent, so it can be taken (and then enters for its new controller)
+    if let Ok((who, _)) = cast_window(g, p, c, Ctx::default(), 3.0, vec![])? {
+        enter(g, who, c, Enter { orig: (who != p).then_some(p), ..Enter::default() })?;
     } else {
         g.player_mut(p).exile.push(c);
     }
@@ -1355,8 +1354,7 @@ pub fn tidebinder_response(g: &mut Game, p: PlayerId, m: PermId) -> Res<bool> {
             pname(g, q),
             g.perm(m).name
         );
-        on_cast(g, q, c)?;
-        if !counter_window(g, q, c, 4.0, vec![])? {
+        if !crate::engine::stack::cast_resolves(g, q, c, Ctx::default(), 4.0)? {
             g.player_mut(q).gy.push(c);
             return Ok(false);
         }
@@ -1413,8 +1411,7 @@ pub fn answer_ability(g: &mut Game, q: PlayerId, item: u32) -> Res {
     pay_cost(g, q, c)?;
     remove_card(&mut g.player_mut(q).hand, c);
     crate::glog!(g, "    {} flashes in Tishana's Tidebinder: {} is countered", pname(g, q), it.name);
-    on_cast(g, q, c)?;
-    if !counter_window(g, q, c, 4.0, vec![])? {
+    if !crate::engine::stack::cast_resolves(g, q, c, Ctx::default(), 4.0)? {
         g.player_mut(q).gy.push(c);
         return Ok(());
     }

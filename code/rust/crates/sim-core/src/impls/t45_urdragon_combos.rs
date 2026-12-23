@@ -43,11 +43,11 @@
 use super::combos::{Combo, Ready, Step, StepKind, done, no_keys, no_src};
 use super::t6_combos_godo::{affordable, bf, bf_last, cname, cost, in_hand, in_lib, live, nm, no, ok_ready};
 use crate::cards::Colors;
-use crate::engine::cast::{cast_card, castable, on_cast};
+use crate::engine::cast::{cast_card, castable};
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay_spell, pay_spell};
 use crate::engine::repl;
-use crate::engine::stack::counter_window;
+use crate::engine::stack::cast_window;
 use crate::engine::zones::{TOKEN_CAP, Tokens, enter_token_copy_with, make_tokens};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
@@ -326,17 +326,21 @@ fn cast_twinflame(g: &mut Game, p: PlayerId) -> Res<bool> {
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts Twinflame -> {}", g.player(p).name, nm(g, target));
-    on_cast(g, p, c)?;
-    if g.over || !counter_window(g, p, c, 6.0, vec![])? {
+    let Ok((who, now)) = cast_window(g, p, c, Ctx { target: Some(target), ..Ctx::default() }, 6.0, vec![])? else {
         g.player_mut(p).gy.push(c);
         return Ok(false);
-    }
+    };
+    let kept = if who == p { now.target } else { crate::engine::stack::own_target(g, who, &[], c)? };
+    let Some(target) = kept else {
+        g.player_mut(p).gy.push(c);
+        return Ok(false);
+    };
     let mut made = 0;
     if live(g, target) {
         let cd = g.perm(target).cd.unwrap();
         let exc = CopyExc { haste: true, not_legendary: true, ..CopyExc::default() };
-        for _ in 0..repl::tokens(g, p, 1).min(2) {
-            if let Some(t) = enter_token_copy_with(g, p, cd, Some(exc))?
+        for _ in 0..repl::tokens(g, who, 1).min(2) {
+            if let Some(t) = enter_token_copy_with(g, who, cd, Some(exc))?
                 && g.perm(t).on_bf
             {
                 let x = g.perm_mut(t);
@@ -380,14 +384,28 @@ fn cast_regrowth_copy(g: &mut Game, p: PlayerId) -> Res<bool> {
     }
     pay_spell(g, p, rg, gn, &pips, false)?;
     crate::glog!(g, "  {} casts a copy of Regrowth", g.player(p).name);
-    if g.over || !counter_window(g, p, rg, 6.0, vec![])? {
-        return Ok(false);
-    }
-    let Some(i) = g.player(p).gy.iter().position(|&c| cname(g, c) == TWINFLAME) else { return Ok(false) };
-    let c = g.player_mut(p).gy.remove(i);
-    g.player_mut(p).hand.push(c);
+    let Ok((who, _)) = cast_window(g, p, rg, Ctx::default(), 6.0, vec![])? else { return Ok(false) };
+    // taken: "a card in your graveyard" is the new controller's to choose
+    let i = if who == p {
+        g.player(p).gy.iter().position(|&c| cname(g, c) == TWINFLAME)
+    } else if crate::human::is_human(g, who) {
+        let labels: Vec<String> = g.player(who).gy.iter().map(|&c| cname(g, c).to_string()).collect();
+        match labels.is_empty() {
+            true => None,
+            false => {
+                Some(crate::human::choices::choose_one(g, who, "choose", "Regrowth: return which card?", &labels)?)
+            }
+        }
+    } else {
+        let gy = &g.player(who).gy;
+        let worth = |i: usize| crate::engine::tutors::card_worth(g, who, gy[i], true);
+        (0..gy.len()).max_by(|&a, &b| worth(a).total_cmp(&worth(b)))
+    };
+    let Some(i) = i else { return Ok(false) };
+    let c = g.player_mut(who).gy.remove(i);
+    g.player_mut(who).hand.push(c);
     crate::glog!(g, "    Regrowth returns {}", cname(g, c));
-    Ok(true)
+    Ok(who == p)
 }
 
 fn garth_keys(g: &Game, p: PlayerId) -> Vec<PermId> {

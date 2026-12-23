@@ -10,14 +10,14 @@
 use super::common::{WalkerAb, best_opp_creature, best_opp_nonland, death_value, outlets, sac_food, walker};
 use super::partials::{at_once, eot_kw, first_max, name_of, remove_card};
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{discard_worst, on_cast};
+use crate::engine::cast::discard_worst;
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, total_mana_spell};
 use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, ability_window_card, counter_window, trigger_window};
+use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{epow, etgh, has_type, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{
@@ -465,8 +465,7 @@ fn gravecrawler_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     remove_card(&mut g.player_mut(p).gy, c);
     pay_spell(g, p, c, 0, "B", false)?;
     g.player_mut(p).spells_this_turn += 1;
-    on_cast(g, p, c)?;
-    if counter_window(g, p, c, 3.0, vec![])? {
+    if crate::engine::stack::cast_resolves(g, p, c, Ctx::default(), 3.0)? {
         enter(g, p, c, Enter::default())?;
     } else {
         g.player_mut(p).gy.push(c);
