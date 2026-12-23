@@ -1,11 +1,12 @@
 # Role taxonomy v1. The LLM prompt is built from `shared`, each role's `definition` and `clauses`, and the cross-role `clause`s;
 # nothing in a definition names a card (the model has no internet). Guards apply to the cited Oracle line.
-# FROZEN CONFIGURATION (2026-11-22). Add-only merge: `keep_rule = true` for ALL 26 roles, so the LLM never removes a
+# FROZEN CONFIGURATION (2026-11-22). Add-only merge: `keep_rule = true` for ALL 32 roles, so the LLM never removes a
 # rule role (a rule-found, non-certain role is kept on a routed card the LLM omitted); the LLM may only ADD roles, and
-# `llm_add = false` for ALL 26 roles: the production run's additions are unaudited, so none reaches `roles.json` or
+# `llm_add = false` for ALL 32 roles: the production run's additions are unaudited, so none reaches `roles.json` or
 # `find --role`; see documents/card-knowledge.md "LLM results (2026-11-22)". Flip a role to true (or delete its line)
 # only after its additions pass the audit. This supersedes JD's 16/10 keep split of 2026-11-21 (per-role
 # keep_rule = false is still supported by the merge, just not set).
+# `sub_tags` lists what `--role ROLE:SUB` can filter on; it is not part of the prompt.
 version = 1
 shared = """Label a card with a role only for a MAIN or REPEATABLE effect: what the card is for. An incidental rider, a cost, a drawback or a keyword that affects only the card itself gives no role, with three exceptions: any Creature, Treasure or Clue token the card makes is `tokens` even as a rider; printed lifelink is `lifegain`, listed last; and an alternate mode that is a real function of the card counts although it is used once (channel, landcycling, the spell face of a two-faced card). Zero roles is allowed. Give at most four roles, most prominent first. Judge the Oracle text alone, never combo, commander or deck context. A land gets roles only beyond tapping for one mana. A card whose type line reads 'A // B' is judged as one card; the land back of a modal double-faced card has been removed. A creature that 'becomes prepared' or 'enters prepared' can cast a copy of its second face's spell: give it the roles of that spell and of its own abilities. Planeswalker ultimates have been removed."""
 
@@ -86,7 +87,7 @@ no = "a land that only taps for one mana (any single mana, even of any colour); 
 src = "rules"
 guard = """\
 (?i)add|less to (?:cast|activate)|cost.*less|pay .*life rather than|search .*library|additional land|\
-untap.*lands?|land creature token|affinity|return.*land cards?.*battlefield|treasure|land cards?[^.]*onto the battlefield|land card[.] put that card onto|create (?:a |two )?tapped (?:powerstone|vibranium)|abilities of all lands|spells you cast have improvise|spell you cast.*without paying|with a luck counter|double the amount of each type of unspent mana"""
+untap.*lands?|land creature token|affinity|return.*land cards?.*battlefield|treasure|land cards?[^.]*onto the battlefield|land card[.] put that card onto|create (?:a |two )?tapped (?:powerstone|vibranium)|abilities of all lands|spells you cast have improvise|spell you cast.*without paying|with a luck counter|double the amount of each type of unspent mana|permanent cards?[^.]*onto the battlefield|land card.*the chosen cards onto the battlefield"""
 keep_rule = true
 llm_add = false
 
@@ -105,7 +106,7 @@ llm_add = false
 
 [[role]]
 id = "draw"
-definition = "nets cards: draws two or more cards, draws repeatedly (a trigger or an activation), draws a card for each of something, impulse draws and plays cards from the top of the library, wheels, becomes the monarch repeatably."
+definition = "nets cards: draws two or more cards, draws repeatedly (a trigger or an activation), draws a card for each of something, impulse draws and plays cards from the top of the library, cascade and discover (once or repeated), wheels, becomes the monarch repeatably."
 clauses = [
   "The monarch draws a card every end step: becoming the monarch repeatably is draw.",
 ]
@@ -113,7 +114,19 @@ no = "drawing ONE fixed card once: a spell's cantrip, 'when this enters or dies,
 src = "rules"
 guard = """\
 (?i)draw|monarch|(?:play|cast|plot).*?(?:library|exiled)|(?:put|return).*?hand|cascade|investigate|clue token|\
-junk token|may (?:play|cast) (?:it|that card|those cards|one of those cards)|ripple|exile the top card of your library face down|(?:beginning of|[{]t[}]:).*discover [0-9]+"""
+junk token|may (?:play|cast) (?:it|that card|those cards|one of those cards)|ripple|exile the top card of your library face down|discover (?:[0-9]+|x|again)"""
+keep_rule = true
+llm_add = false
+
+[[role]]
+id = "wheel"
+definition = "a player discards or shuffles away their hand and draws a new one (even only you)."
+clauses = [
+  "A wheel is also `draw`, not `discard`.",
+]
+no = "looting (`selection`); a discard with no new hand (`discard`)."
+src = "rules"
+guard = '(?i)\bdraws?\b'
 keep_rule = true
 llm_add = false
 
@@ -133,7 +146,7 @@ llm_add = false
 id = "tutor"
 definition = "searches the library for a card that can be nonland (any card, a creature, an artifact...) and puts it into your hand, onto the battlefield, onto the library or into the graveyard; transmute."
 clauses = [
-  "A search that puts the chosen card into your graveyard is a tutor AND `self-mill`.",
+  "A search that puts the chosen card into your graveyard is a tutor AND `graveyard-fill`.",
   "Roles never come from combo or commander context: a tutor is not a finisher for finding a combo.",
 ]
 no = "a search for a land only (`ramp` or `fixing`); a search for a card named ~ (a copy of itself); looking at the top cards without searching (`selection`)."
@@ -144,17 +157,31 @@ llm_add = false
 
 [[role]]
 id = "removal"
-definition = "removes, steals or neutralises ONE opposing permanent for good: destroy, exile, bounce, -X/-X, fight, an edict, a permanent steal (gain control of it), damage that can hit a creature, repeatable pinging (even 1 damage)."
+definition = "removes or neutralises ONE opposing permanent for good: destroy, exile, bounce, lowering an opposing creature's toughness (-X/-X, +3/-3, -N/-N Auras, -1/-1 counters), fight, an edict, damage that can hit a creature, repeatable pinging (even 1 damage)."
 clauses = [
   "Targeted multi-permanent destruction ('destroy target artifact, target creature, ...') is removal, not wipe.",
   "Damage that can hit creatures is removal, not also drain.",
 ]
-no = "bare tapping; a temporary steal ('until end of turn'); combat-only damage; a 1-damage enter trigger; exile and return of your own permanents (`blink`); sacrificing your own permanent as a cost."
+no = "bare tapping; lowering power only; taking control of it, a temporary steal included (`theft`); combat-only damage; a 1-damage enter trigger; exile and return of your own permanents (`blink`); sacrificing your own permanent as a cost."
+sub_tags = ["shrink"]
 src = "rules+llm"
 guard = """\
 (?i)destroy|exile|return|damage|-[0-9x]+/-|fight|sacrifice|control of|control enchanted (?:creature|\
 permanent)|annihilator|put (?:up to [a-z]+ )?target.*library|shuffles.*library|at the beginning.*tap|enchanted.*(?:tap|untap|\
-attack|loses)|it gets -|target permanent.*untap|tap.*target.*(?:creature|permanent|land|artifact|enchantment)|target creature gets [+][0-9x]+/-[0-9]+"""
+attack|loses)|it gets -|target permanent.*untap|tap.*target.*(?:creature|permanent|land|artifact|enchantment)|gets? (?:an additional )?[+][0-9x]+/-[0-9x]+|blights? [0-9x]+|owner puts it on"""
+keep_rule = true
+llm_add = false
+
+[[role]]
+id = "theft"
+definition = "gains control of a permanent or spell you do not control: for good, while an Aura or permanent stays, by exchange or for a turn."
+clauses = [
+  "A separate removal effect is also `removal`.",
+]
+no = "giving control away; playing or casting an opponent's cards (`draw`); a creature from an opponent's graveyard (`reanimate`)."
+sub_tags = ["temporary"]
+src = "rules"
+guard = '(?i)(?:gains?|exchanges?) control|you control enchanted|under your control'
 keep_rule = true
 llm_add = false
 
@@ -164,7 +191,7 @@ definition = "removes or damages every creature or permanent at once: destroy, e
 clauses = []
 no = "targeted multi-permanent destruction ('target X, target Y': that is `removal`); damage only to players; a 1-damage enter trigger at one target."
 src = "rules"
-guard = '(?i)\b(?:all|each)\b|overload|destroy the rest|creatures.*get -[0-9x]+/-[0-9x]+'
+guard = '(?i)\b(?:all|each)\b|overload|destroy the rest|creatures.*get [+-][0-9x]+/-[0-9x]+'
 keep_rule = true
 llm_add = false
 
@@ -180,11 +207,11 @@ llm_add = false
 
 [[role]]
 id = "protection"
-definition = "protects your permanents or you: gives hexproof, shroud, indestructible, protection from or ward to OTHER permanents (a team grant of only protection keywords is protection, not anthem), phasing out, a Fog (prevent all combat damage), prevents the damage dealt by a source, equipment that grants hexproof."
+definition = "protects your permanents or you: gives hexproof, shroud, indestructible, protection from or ward to OTHER permanents (a team grant of only protection keywords is protection, not anthem), phasing out, stopping opponents casting or acting for ONE turn, a Fog (prevent all combat damage), prevents the damage dealt by a source, equipment that grants hexproof."
 clauses = []
 no = "keywords printed on the card that affect only itself (hexproof, ward, indestructible, protection from, flying...); 'can't be countered'; an attack tax (`stax`); tapping a creature."
 src = "rules+llm"
-guard = '''(?i)hexproof|shroud|indestructible|protection|phase|prevent.*damage|regenerate|ward|umbra armor|damage that would be dealt to you|would deal .*damage to you|source of your choice would deal damage|would lose the game|target land would be destroyed|you can't lose the game|don't lose the game|move a shield counter|change the target|creatures you control can't be the targets'''
+guard = '''(?i)hexproof|shroud|indestructible|protection|phase|prevent.*damage|regenerate|ward|umbra armor|damage that would be dealt to you|would deal .*damage to you|source of your choice would deal damage|would lose the game|target land would be destroyed|you can't lose the game|don't lose the game|move a shield counter|change the target|creatures you control can't be the targets|can't (?:cast|activate)|creatures can't attack this turn'''
 keep_rule = true
 llm_add = false
 
@@ -195,7 +222,7 @@ clauses = [
   "Attack taxes and restrictions on players count.",
   "A tax whose payoff is a card for you ('draw a card unless that player pays') is stax AND draw.",
 ]
-no = "keywords printed on the card; bare tapping; a restriction on the card itself ('this creature can't block'); making one creature unable to be blocked (`evasion`)."
+no = "keywords printed on the card; bare tapping; a restriction on the card itself ('this creature can't block'); making one creature unable to be blocked (`evasion`); stopping opponents casting or acting for ONE turn (`protection`)."
 src = "llm"
 guard = """\
 (?i)can't|cannot|cost|unless.*pay|only.*(?:spell|turn)|loses all abilities|enter tapped|don't untap|\
@@ -204,10 +231,20 @@ keep_rule = true
 llm_add = false
 
 [[role]]
+id = "goad"
+definition = "goads creatures or forces creatures you do not control to attack."
+clauses = []
+no = "your own creatures having to attack; 'must be blocked'."
+src = "rules"
+guard = '(?i)goad|must attack|attacks?.*(?:if able|each combat)'
+keep_rule = true
+llm_add = false
+
+[[role]]
 id = "discard"
 definition = "makes opponents discard: each opponent or a target opponent discards, reveal-and-discard."
 clauses = []
-no = "your own discard as a cost, echo or a loot; a one-shot hand dump; random self-discard; a mana-plus-discard activation."
+no = "your own discard as a cost, echo or a loot; a one-shot hand dump; random self-discard; a mana-plus-discard activation; a discard that comes with a new hand (`wheel`)."
 src = "rules"
 guard = '(?i)discard|(?:target (?:opponent|player)|each opponent|that player|an opponent) exiles? (?:a|an|one|two|three|four|five|x) cards? (?:at random )?from their hand|reveals their hand. you (?:may )?choose|reveals their hand and you (?:may )?choose'
 keep_rule = true
@@ -251,26 +288,47 @@ keep_rule = true
 llm_add = false
 
 [[role]]
-id = "self-mill"
-definition = "puts your own cards into your graveyard: mill yourself, a search or a choice that puts a chosen card into the graveyard, a free repeatable discard outlet (the only cost is discarding a card)."
+id = "cheat"
+definition = "puts a nonland permanent card from your hand or library onto the battlefield without casting it (revealed-until cards included, whoever's creature is replaced)."
 clauses = [
-  "Cards you choose to put into your graveyard (search then put it there, pick which looked-at cards) count.",
+  "With a search it is also `tutor`; replacing an opposing creature is also `removal`.",
 ]
-no = "discarding or sacrificing as the cost of the card's own effect; echo; a one-shot hand dump; random discard; a mana-plus-discard activation; a pile an opponent splits; milling an opponent."
+no = "lands (`ramp`); from a graveyard (`reanimate`); blink returns; tokens; free casting; the card putting only itself into play."
 src = "rules"
-guard = '(?i)mill|discard|graveyard|manifest dread'
+guard = '(?i)onto the battlefield'
+keep_rule = true
+llm_add = false
+
+[[role]]
+id = "mill"
+definition = "puts cards from the top of any player's library into the graveyard."
+clauses = []
+no = "a search, choice, leftovers or discard that fills your graveyard (`graveyard-fill`)."
+sub_tags = ["self", "opponent"]
+src = "rules"
+guard = '(?i)mill|library.*graveyard|dredge [0-9]+|rad counter'
+keep_rule = true
+llm_add = false
+
+[[role]]
+id = "graveyard-fill"
+definition = "puts your own cards into your graveyard without milling: a search or a choice that puts a card there, looked-at or revealed leftovers put there, a free repeatable discard outlet (the only cost is discarding a card)."
+clauses = []
+no = "milling (`mill`); discarding or sacrificing as the cost of the card's own effect; echo; a one-shot hand dump; random discard; a mana-plus-discard activation; a pile an opponent splits."
+src = "rules"
+guard = '(?i)discard|graveyard|manifest dread'
 keep_rule = true
 llm_add = false
 
 [[role]]
 id = "tokens"
-definition = "creates creature, Treasure or Clue tokens, even as a rider on another effect: investigate, amass, populate, a token copy of a creature."
+definition = "creates creature, Treasure or Clue tokens, even as a rider on another effect: investigate, amass, populate, fabricate, a token copy of a creature."
 clauses = [
   "Creature, Treasure and Clue tokens count.",
 ]
 no = "Food, Blood, Map, Junk and other artifact tokens; manifest (a face-down card, not a token); tokens made for an opponent as compensation."
 src = "rules"
-guard = '(?i)token|investigate|amass|populate|incubate|mobilize|afterlife|recruit'
+guard = '(?i)token|investigate|amass|populate|incubate|mobilize|afterlife|recruit|fabricate [0-9x]+'
 keep_rule = true
 llm_add = false
 
@@ -324,15 +382,17 @@ llm_add = false
 
 [[role]]
 id = "counters"
-definition = "puts +1/+1 or other counters on creatures or other permanents, or grows itself repeatedly: backup, bolster, support, adapt, a trigger that adds a counter each time, proliferate."
+definition = "puts +1/+1, -1/-1 or other counters on creatures or other permanents, or grows itself repeatedly: backup, bolster, support, adapt, a trigger that adds a counter each time, proliferate."
 clauses = [
   "Repeatable self-counter triggers, counters placed on other permanents and proliferate count.",
+  "-1/-1 counters that can hit an opposing creature are also `removal`.",
 ]
-no = "counters the card enters with once; renown; bookkeeping counters (ki, suspect, void, finality, time, fade, charge); counters on players (poison, energy, experience); counters removed as a cost; the spell-counter kind (`counter`)."
+no = "counters the card enters with once; renown; bookkeeping counters (ki, suspect, void, finality, time, fade, charge); counters on players (poison, energy, experience); counters removed as a cost; the spell-counter kind (`counter`); -1/-1 counters only on your own creature as a cost; fabricate (`tokens`)."
+sub_tags = ["minus"]
 src = "rules"
 guard = """\
 (?i)counter|proliferate|backup|bolster|support|adapt|awaken|connive|dethrone|mentor|evolve|training|amass|\
-map token|gains? sunburst|has bloodthirst"""
+map token|gains? sunburst|has bloodthirst|blights? [0-9x]+"""
 keep_rule = true
 llm_add = false
 
@@ -355,6 +415,16 @@ clauses = [
 no = "being prepared (casting a copy of its own spell face); a card that only copies itself."
 src = "rules+llm"
 guard = '(?i)cop(?:y|ies)|casualty|conspire|replicate|storm|(?:have|has) myriad'
+keep_rule = true
+llm_add = false
+
+[[role]]
+id = "untap"
+definition = "untaps permanents other than only itself; 'untap up to N lands' on a spell counts."
+clauses = []
+no = "untapping only itself or a creature you just stole; the untap of an extra combat (`extra-phase`); vigilance."
+src = "rules"
+guard = '(?i)untap'
 keep_rule = true
 llm_add = false
 

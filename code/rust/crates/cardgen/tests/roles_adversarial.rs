@@ -2409,7 +2409,7 @@ fn taxonomy_ids_match_the_classifier_and_every_rule_names_a_taxonomy_role() {
     assert_eq!(rule_ids.len(), RULES.len(), "rule ids must be unique");
     // every rule's role has at least one rule and roles.json evidence can only cite these ids
     for id in IDS {
-        assert!(RULES.iter().any(|r| r.role == id), "role {id} has no rule (stax/finisher etc. are rule-backed too)");
+        assert!(RULES.iter().any(|r| r.role == id), "role {id}: rule-backed (stax/finisher too)");
     }
     assert!(roles::check_role("ramp").is_ok());
     for bad in ["", "RAMP", "ramp ", "Ramp"] {
