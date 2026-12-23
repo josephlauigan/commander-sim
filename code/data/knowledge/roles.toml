@@ -226,7 +226,7 @@ no = "keywords printed on the card; bare tapping; a restriction on the card itse
 src = "llm"
 guard = """\
 (?i)can't|cannot|cost|stun counter|unless.*pay|only.*(?:spell|turn)|loses all abilities|enter tapped|don't untap|\
-lands are Mountains|shuffle their library|instead.*sacrifices.*land|^each [^.]*doesn't untap during its controller's|target [^.]*doesn't untap during its controller's|tap target [^.]*[.] it doesn't untap during its controller's|taps an? (?:snow )?land for mana.*that land doesn't untap|no more than [a-z]+ creatures? can attack|that player may pay|(?:that|each) player (?:skips|taps)|a player would (?:draw|begin an extra)|player's maximum hand size is (?:one|two|three|four|five|six|seven|[0-9])|whenever a land (?:an opponent controls )?is tapped for mana, (?:tap|return)|they lose [0-9]+ life for each|tap all untapped [^.]*that player controls|cause abilities|cast spells only any time|would begin an extra turn"""
+lands are Mountains|shuffle their library|instead.*sacrifices.*land|^each [^.]*doesn't untap during its controller's|target [^.]*doesn't untap during its controller's|tap target [^.]*[.] it doesn't untap during its controller's|taps an? (?:snow )?land for mana.*that land doesn't untap|no more than [a-z]+ creatures? can attack|that player may pay|(?:that|each) player (?:skips|taps)|a player would (?:draw|begin an extra)|player's maximum hand size is (?:one|two|three|four|five|six|seven|[0-9])|whenever a land (?:an opponent controls )?is tapped for mana, (?:tap|return)|they lose [0-9]+ life for each|tap all untapped [^.]*that player controls|cause abilities|cast spells only any time|would begin an extra turn|skips? (?:their|his or her) (?:untap|upkeep|draw) steps?"""
 keep_rule = true
 llm_add = false
 
@@ -362,7 +362,7 @@ definition = "makes opponents lose life as the effect: each opponent loses life 
 clauses = [
   "Repeatable opposing life loss, or a spell making each opponent lose life, counts.",
 ]
-no = "one-shot burn or damage to one player on a spell; damage that can hit a creature or any target (`removal`); life you pay or lose yourself; combat-damage triggers."
+no = "one-shot burn or damage to one player on a spell; damage that can hit a creature or any target (`removal`); life you pay or lose yourself; combat-damage triggers that do not hit each other opponent."
 src = "rules+llm"
 guard = '(?i)loses? .*life|damage|extort'
 keep_rule = true

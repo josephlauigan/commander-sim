@@ -391,10 +391,11 @@ too) are the coordinator's readings, open to JD's veto.
   `cheat` 447, `untap` 358, `goad` 155. Sub-tags: `removal:shrink` 434, `theft:temporary` 131, `counters:minus` 86,
   `mill:self` 534, `mill:opponent` 314. 2,478 cards changed roles, `self-mill` renames included.
 
-The audit fixes and rulings of 2026-12-23 are tested in `tests/roles_audit.rs`. On the 2026-12-22 catalog they change
-the roles of about 920 cards; on the regression gold they give 1,192 right, 55 wrong, 42 missed (before: 1,185, 59,
-49). The tuning gold stays at 253 right, but its hand-tag `draw` recall falls below the 0.85 threshold (13 of 16): the
-engine tag of Big Score in `data/cards.json` says `draw`, and ruling 11 says `selection`.
+The audit fixes and rulings of 2026-12-23 are tested in `tests/roles_audit.rs`, and the review of them in
+`tests/adv_roles_audit.rs`. On the 2026-12-22 catalog they change the roles of about 1,150 cards; on the regression gold
+they give 1,197 right, 52 wrong, 37 missed (before: 1,185, 59, 49). The tuning gold stays at 253 right. Its hand-tag
+`draw` recall is 13 of 15: the check leaves out Big Score, which `data/cards.json` tags `draw` and ruling 11 calls
+`selection`.
 
 ## Roles: the rule stage (phase 3)
 

@@ -432,11 +432,6 @@ add = ["tutor"]
 note = "Hand patch 2026-12-22: 'Boast: Target player searches their library for a card, then shuffles and puts that card on top' can target yourself and finds any card (tutor), repeatable each turn it attacks."
 
 [[patch]]
-name = "Pithing Needle"
-add = ["stax"]
-note = "Hand patch 2026-12-22: 'Activated abilities of sources with the chosen name can't be activated unless they're mana abilities' restricts opponents' abilities (stax)."
-
-[[patch]]
 name = "Urborg, Tomb of Yawgmoth"
 add = ["fixing"]
 note = "Hand patch 2026-12-22: 'Each land is a Swamp in addition to its other land types' makes every land tap for {B}, so a deck whose lands lack black gets black mana from them. That is colour fixing by the definition (mana of colours you need) even though it names one colour; it adds no mana beyond the land drop, so not ramp. JD ruled 2026-12-22: a written exception to 'a source of ONE colour is not fixing', because every other land keeps its own colours and gains black."

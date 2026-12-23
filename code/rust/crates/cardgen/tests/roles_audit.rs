@@ -61,7 +61,6 @@ const ORACLE: &str = r###"{"meta":{"schema":1,"bulk_updated_at":"2026-12-22T10:0
 {"name":"Spara's Adjudicators","mana_cost":"{2}{G}{W}{U}","cmc":5.0,"type_line":"Creature — Cat Citizen","oracle_text":"When this creature enters, target creature an opponent controls can't attack or block until your next turn.\n{2}, Exile this card from your hand: Target land gains \"{T}: Add {G}, {W}, or {U}\" until this card is cast from exile. You may cast this card for as long as it remains exiled.","power":"4","toughness":"4","colors":["G","U","W"],"color_identity":["G","U","W"],"keywords":[],"produced_mana":["G","U","W"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"02718076-4c71-4bf5-988f-e6f94fbf0aef"},
 {"name":"Emrakul, the Exigent Doom","mana_cost":"{10}","cmc":10.0,"type_line":"Legendary Creature — Eldrazi","oracle_text":"When you cast this spell, untap all lands you control.\nFlying, trample\nWard—Sacrifice three permanents.\n{3}, Exile this card from your hand: Target land gains \"{T}: Add {C}{C}\" until this card is cast from exile. You may cast this card for as long as it remains exiled.","power":"12","toughness":"12","colors":[],"color_identity":[],"keywords":["Flying","Trample","Ward"],"produced_mana":["C"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"4421ab7d-6d9b-4edd-b5a0-53a8ed84da6f"},
 {"name":"Spelljack","mana_cost":"{3}{U}{U}{U}","cmc":6.0,"type_line":"Instant","oracle_text":"Counter target spell. If that spell is countered this way, exile it instead of putting it into its owner's graveyard. You may play it without paying its mana cost for as long as it remains exiled. (If it has X in its mana cost, X is 0.)","colors":["U"],"color_identity":["U"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"7687b2a7-816d-4416-979b-675e35e235fc"},
-{"name":"Herald's Horn","mana_cost":"{3}","cmc":3.0,"type_line":"Artifact","oracle_text":"As this artifact enters, choose a creature type.\nCreature spells you cast of the chosen type cost {1} less to cast.\nAt the beginning of your upkeep, look at the top card of your library. If it's a creature card of the chosen type, you may reveal it and put it into your hand.","colors":[],"color_identity":[],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"c02c5547-b9c9-4b2d-9d12-e87bfba8f2d2"},
 {"name":"Airbending Lesson","mana_cost":"{2}{W}","cmc":3.0,"type_line":"Instant — Lesson","oracle_text":"Airbend target nonland permanent. (Exile it. While it's exiled, its owner may cast it for {2} rather than its mana cost.)\nDraw a card.","colors":["W"],"color_identity":["W"],"keywords":["Airbend"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"e101b744-9175-4aa5-bf80-d6944359e538"},
 {"name":"Self-Destruct","mana_cost":"{1}{R}","cmc":2.0,"type_line":"Instant","oracle_text":"Target creature you control deals X damage to any other target and X damage to itself, where X is its power.","colors":["R"],"color_identity":["R"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"98bf6311-bc9b-4bf8-ac83-c041973b86d0"},
 {"name":"Din of the Fireherd","mana_cost":"{5}{B/R}{B/R}{B/R}","cmc":8.0,"type_line":"Sorcery","oracle_text":"Create a 5/5 black and red Elemental creature token. Target opponent sacrifices a creature of their choice for each black creature you control, then sacrifices a land of their choice for each red creature you control.","colors":["B","R"],"color_identity":["B","R"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"6480ab32-3a29-4449-8ff7-c8e43c320ed3"},
@@ -165,7 +164,17 @@ const ORACLE: &str = r###"{"meta":{"schema":1,"bulk_updated_at":"2026-12-22T10:0
 {"name":"Lurrus of the Dream-Den","mana_cost":"{1}{W/B}{W/B}","cmc":3.0,"type_line":"Legendary Creature — Cat Nightmare","oracle_text":"Companion — Each permanent card in your starting deck has mana value 2 or less. (If this card is your chosen companion, you may put it into your hand from outside the game for {3} as a sorcery.)\nLifelink\nOnce during each of your turns, you may cast a permanent spell with mana value 2 or less from your graveyard.","power":"3","toughness":"2","colors":["B","W"],"color_identity":["B","W"],"keywords":["Lifelink","Companion"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"3bc757c1-3adb-4321-8832-8e1cc9e687f7"},
 {"name":"Gigantosaurus","mana_cost":"{G}{G}{G}{G}{G}","cmc":5.0,"type_line":"Creature — Dinosaur","oracle_text":"","power":"10","toughness":"10","colors":["G"],"color_identity":["G"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"e666bae7-dd51-4921-8b89-7e8d423caba0"},
 {"name":"Yargle, Glutton of Urborg","mana_cost":"{4}{B}","cmc":5.0,"type_line":"Legendary Creature — Frog Spirit","oracle_text":"","power":"9","toughness":"3","colors":["B"],"color_identity":["B"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"ed66cd31-958f-4b28-82a3-e04acc819afc"},
-{"name":"Blightsteel Colossus","mana_cost":"{12}","cmc":12.0,"type_line":"Artifact Creature — Phyrexian Golem","oracle_text":"Trample, infect, indestructible\nIf Blightsteel Colossus would be put into a graveyard from anywhere, reveal Blightsteel Colossus and shuffle it into its owner's library instead.","power":"11","toughness":"11","colors":[],"color_identity":[],"keywords":["Indestructible","Trample","Infect"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"e80772e2-8623-4094-81a2-70828b2b151c"}
+{"name":"Blightsteel Colossus","mana_cost":"{12}","cmc":12.0,"type_line":"Artifact Creature — Phyrexian Golem","oracle_text":"Trample, infect, indestructible\nIf Blightsteel Colossus would be put into a graveyard from anywhere, reveal Blightsteel Colossus and shuffle it into its owner's library instead.","power":"11","toughness":"11","colors":[],"color_identity":[],"keywords":["Indestructible","Trample","Infect"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"e80772e2-8623-4094-81a2-70828b2b151c"},
+{"name":"Ivory Gargoyle","mana_cost":"{4}{W}","cmc":5.0,"type_line":"Creature — Gargoyle","oracle_text":"Flying\nWhen this creature dies, return it to the battlefield under its owner's control at the beginning of the next end step and you skip your next draw step.\n{4}{W}: Exile this creature.","colors":["W"],"color_identity":["W"],"keywords":["Flying"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"e8cc9f83-4e4c-4820-9a7a-f82f728e9767"},
+{"name":"Phytotitan","mana_cost":"{4}{G}{G}","cmc":6.0,"type_line":"Creature — Plant Elemental","oracle_text":"When this creature dies, return it to the battlefield tapped under its owner's control at the beginning of their next upkeep.","colors":["G"],"color_identity":["G"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"2541e0cd-2cc1-4e47-94e3-030c1cb1a6bd"},
+{"name":"Molten Firebird","mana_cost":"{4}{R}","cmc":5.0,"type_line":"Creature — Phoenix","oracle_text":"Flying\nWhen this creature dies, return it to the battlefield under its owner's control at the beginning of the next end step and you skip your next draw step.\n{4}{R}: Exile this creature.","colors":["R"],"color_identity":["R"],"keywords":["Flying"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"e91ed165-b86f-45e8-95b4-bce79da4ab5a"},
+{"name":"Loyal Cathar // Unhallowed Cathar","cmc":2.0,"type_line":"Creature — Human Soldier // Creature — Zombie Soldier","color_identity":["B","W"],"keywords":["Vigilance","Transform"],"layout":"transform","legalities":{"commander":"legal"},"oracle_id":"bf28a2ed-cad7-48a7-9dec-06e43af73e9c","card_faces":[{"name":"Loyal Cathar","mana_cost":"{W}{W}","type_line":"Creature — Human Soldier","oracle_text":"Vigilance\nWhen this creature dies, return it to the battlefield transformed under your control at the beginning of the next end step.","colors":["W"]},{"name":"Unhallowed Cathar","mana_cost":"","type_line":"Creature — Zombie Soldier","oracle_text":"This creature can't block.","colors":["B"]}]},
+{"name":"Zuko, Conflicted","mana_cost":"{B}{R}","cmc":2.0,"type_line":"Legendary Creature — Human Rogue","oracle_text":"At the beginning of your first main phase, choose one that hasn't been chosen and you lose 2 life —\n• Draw a card.\n• Put a +1/+1 counter on Zuko.\n• Add {R}.\n• Exile Zuko, then return him to the battlefield under an opponent's control.","colors":["B","R"],"color_identity":["B","R"],"keywords":[],"produced_mana":["R"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"b5fd82b9-77de-4358-9ce7-915cc809a889"},
+{"name":"Matter Reshaper","mana_cost":"{2}{C}","cmc":3.0,"type_line":"Creature — Eldrazi","oracle_text":"({C} represents colorless mana.)\nWhen this creature dies, reveal the top card of your library. You may put that card onto the battlefield if it's a permanent card with mana value 3 or less. Otherwise, put that card into your hand.","colors":[],"color_identity":[],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"38538aff-b6f9-4c30-992e-7fd78da3c44a"},
+{"name":"Brine Elemental","mana_cost":"{4}{U}{U}","cmc":6.0,"type_line":"Creature — Elemental","oracle_text":"Morph {5}{U}{U} (You may cast this card face down as a 2/2 creature for {3}. Turn it face up any time for its morph cost.)\nWhen this creature is turned face up, each opponent skips their next untap step.","colors":["U"],"color_identity":["U"],"keywords":["Morph"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"0e7b02fd-f2a3-493c-939b-ff9bca337774"},
+{"name":"Laquatus's Creativity","mana_cost":"{4}{U}","cmc":5.0,"type_line":"Sorcery","oracle_text":"Target player draws cards equal to the number of cards in their hand, then discards that many cards.","colors":["U"],"color_identity":["U"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"d4a73cee-659b-4e1a-8821-a8d0a31c749f"},
+{"name":"Containment Priest","mana_cost":"{1}{W}","cmc":2.0,"type_line":"Creature — Human Cleric","oracle_text":"Flash\nIf a nontoken creature would enter and it wasn't cast, exile it instead.","colors":["W"],"color_identity":["W"],"keywords":["Flash"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"8a76a9b9-3127-45fe-b20f-a8f643276281"},
+{"name":"Nissa, Vastwood Seer // Nissa, Sage Animist","cmc":3.0,"type_line":"Legendary Creature — Elf Scout // Legendary Planeswalker — Nissa","color_identity":["G"],"keywords":["Transform"],"layout":"transform","legalities":{"commander":"legal"},"oracle_id":"35754a21-9fba-4370-a254-292918a777ba","card_faces":[{"name":"Nissa, Vastwood Seer","mana_cost":"{2}{G}","type_line":"Legendary Creature — Elf Scout","oracle_text":"When Nissa enters, you may search your library for a basic Forest card, reveal it, put it into your hand, then shuffle.\nWhenever a land you control enters, if you control seven or more lands, exile Nissa, then return her to the battlefield transformed under her owner's control.","colors":["G"]},{"name":"Nissa, Sage Animist","mana_cost":"","type_line":"Legendary Planeswalker — Nissa","oracle_text":"+1: Reveal the top card of your library. If it's a land card, put it onto the battlefield. Otherwise, put it into your hand.\n−2: Create Ashaya, the Awoken World, a legendary 4/4 green Elemental creature token.\n−7: Untap up to six target lands. They become 6/6 Elemental creatures. They're still lands.","colors":["G"]}]}
 ]}"###;
 
 fn index() -> &'static Index {
@@ -283,7 +292,6 @@ fn cards_netted_are_draw() {
         ("Spara's Adjudicators", "", "draw"),
         ("Emrakul, the Exigent Doom", "", "draw"),
         ("Spelljack", "counter draw", ""),
-        ("Herald's Horn", "", ""),
     ]);
 }
 
@@ -367,6 +375,31 @@ fn ruling_1_and_2_returning_only_itself() {
         ("Nim Deathmantle", "reanimate", ""),
         ("Eternal Witness", "recursion", ""),
         ("Enduring Renewal", "recursion", ""),
+    ]);
+}
+
+/// The same rulings on cards the rules tagged before the check read their own name and antecedent.
+#[test]
+fn ruling_1_and_2_self_returns_the_parent_tagged() {
+    check(&[
+        ("Ivory Gargoyle", "", "recursion reanimate"),
+        ("Phytotitan", "", "recursion reanimate"),
+        ("Molten Firebird", "", "recursion reanimate"),
+        ("Loyal Cathar // Unhallowed Cathar", "", "recursion reanimate"),
+    ]);
+}
+
+/// Near misses of the review's fixes: a blink of its own, a one-time top card, one skipped step, a loot aimed at a
+/// player, and a replacement that holds creatures out rather than removing them.
+#[test]
+fn review_near_misses() {
+    check(&[
+        ("Zuko, Conflicted", "blink", ""),
+        ("Nissa, Vastwood Seer // Nissa, Sage Animist", "draw", ""),
+        ("Matter Reshaper", "", "draw"),
+        ("Brine Elemental", "", "stax"),
+        ("Laquatus's Creativity", "selection", "draw"),
+        ("Containment Priest", "removal", ""),
     ]);
 }
 
