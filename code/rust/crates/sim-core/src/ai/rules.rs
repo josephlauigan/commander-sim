@@ -236,11 +236,12 @@ fn cname(g: &Game, c: CardId) -> &str {
 }
 
 /// a spent piece: an instant or sorcery (gone once it resolves) that does nothing toward the line alone: it draws no
-/// card, makes no mana and searches for nothing (those dig for the missing piece themselves)
+/// card, makes no mana and searches for nothing (those dig for the missing piece themselves; Ad Nauseam digs too)
 pub fn spent_piece(g: &Game, p: PlayerId, c: CardId) -> bool {
     let d = g.db.get(c);
     !d.perm
         && !d.land
+        && !d.tag(Tag::Adnaus)
         && !super::brain::draws_cards(g, c)
         && crate::engine::mana::ritual_net(g, p, c) <= 0
         && super::planner::tutor_rule(g, c).is_none()
