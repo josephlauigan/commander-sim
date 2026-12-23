@@ -66,10 +66,12 @@ pub fn derevi_person(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<Option<
     Ok(Some(None))
 }
 
-/// the AI uses the ability once the commander tax makes casting Derevi dearer than it
+/// the AI uses the ability once the commander tax makes casting Derevi dearer than it, or when it may not cast Derevi
+/// (Drannith Magistrate, a Rule of Law already used): the ability is no cast
 pub fn derevi_options(g: &Game, p: PlayerId) -> Vec<Opt> {
     let c = g.player(p).cmds_in_zone().find(|&c| derevi_ability_ok(g, p, c));
-    let Some(c) = c.filter(|&c| g.player(p).tax_of(c) >= 2 && can_pay(g, p, 1, "GWU", false)) else {
+    let better = |c| g.player(p).tax_of(c) >= 2 || !crate::engine::cast::castable(g, p, c, "cmd");
+    let Some(c) = c.filter(|&c| can_pay(g, p, 1, "GWU", false) && better(c)) else {
         return vec![];
     };
     let act = Some(Action::Plan { f: derevi_go, arg: c.0 as i64 });

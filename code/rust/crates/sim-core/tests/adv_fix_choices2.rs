@@ -750,7 +750,6 @@ fn the_ai_uses_derevis_ability_under_tax_and_is_not_charged_for_it() {
 
 /// Drannith Magistrate or a one-spell lock: the ability is the only way in, tax or not
 #[test]
-#[ignore = "adv: the AI ignores Derevi's ability when casting is forbidden, open"]
 fn the_ai_uses_derevis_ability_when_it_may_not_cast_it() {
     let mut g = derevi_table();
     perm(&mut g, Q, "Drannith Magistrate");
