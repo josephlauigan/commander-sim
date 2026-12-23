@@ -330,7 +330,7 @@ only `removal:shrink`; `theft`, `wheel`, `cheat`, `untap` and `goad` have no rul
 | Role or sub-tag | Meaning | Not included |
 |---|---|---|
 | `theft` | gain control of a permanent or spell you do not control (for good, while a permanent stays, by exchange, or for a turn: `theft:temporary`); no longer `removal` | giving control away; playing an opponent's cards (`draw`); their creature card from a graveyard (`reanimate`) |
-| `removal:shrink` | removal by lowering toughness: -X/-X, +3/-3, -N/-N Auras, -1/-1 counters | lowering power only; a temporary +N/-M is plain `removal` |
+| `removal:shrink` | removal by lowering toughness: -X/-X, +3/-3, -N/-N Auras, -1/-1 counters, for a turn or for good | lowering power only |
 | `counters:minus` | puts -1/-1 counters on things (also `removal` if it can hit an opponent's creature) | counters on your own creature only as a cost or drawback (no role) |
 | `mill` | cards from the top of a library into the graveyard; `mill:self` if you can be milled, `mill:opponent` if an opponent can | searches, choices and discards that fill your graveyard |
 | `graveyard-fill` | your own cards into your graveyard without milling: a search or choice, looked-at leftovers, a free repeatable discard outlet | surveil (`selection`); an outlet that also taps or costs mana |
