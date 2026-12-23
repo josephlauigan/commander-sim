@@ -443,6 +443,28 @@ pub fn players_from(g: &Game, p: PlayerId, w: Option<&str>, ctx: &DslCtx, cols: 
     }
 }
 
+/// `players_from` for an effect that takes something: the AI's own spell aimed at one player is aimed at the most
+/// threatening opponent it takes something from
+fn aimed_players(
+    g: &Game,
+    p: PlayerId,
+    e: &Effect,
+    (ctx, spell, cols): (&DslCtx, Option<CardId>, Colors),
+    or: &str,
+    has: impl Fn(&Game, PlayerId) -> bool,
+) -> Vec<PlayerId> {
+    let who = e.who.as_deref().unwrap_or(or);
+    let one = matches!(who, "target_player" | "target_opponent");
+    if one && spell.is_some() && ctx.face.is_none() && !crate::human::is_human(g, p) {
+        let ok: Vec<PlayerId> =
+            g.opps(p).filter(|&q| has(g, q) && !crate::engine::values::player_hexproof_from(g, q, cols)).collect();
+        if let Some(q) = max_by(&ok, |q| threat(g, p, q)) {
+            return vec![q];
+        }
+    }
+    players_from(g, p, Some(who), ctx, cols)
+}
+
 fn src_colors(g: &Game, src: Option<PermId>, spell: Option<CardId>) -> Colors {
     match (spell, src) {
         (Some(s), _) => g.db.get(s).colors,
@@ -1196,7 +1218,8 @@ fn run(
             }
         }
         "discard" => {
-            for q in players_from(g, p, Some(e.who.as_deref().unwrap_or("each_opponent")), ctx, cols) {
+            let has_cards = |g: &Game, q: PlayerId| !g.player(q).hand.is_empty();
+            for q in aimed_players(g, p, e, (ctx, spell, cols), "each_opponent", has_cards) {
                 let k = n(g, ctx);
                 // the discarding player chooses what goes (an AI opponent too: it discards its least useful card, as a
                 // player would); only a "discards at random" effect is random
@@ -1463,7 +1486,8 @@ fn run(
             }
         }
         "exile_graveyard" => {
-            for q in players_from(g, p, Some(e.who.as_deref().unwrap_or("each_player")), ctx, cols) {
+            let has_cards = |g: &Game, q: PlayerId| !g.player(q).gy.is_empty();
+            for q in aimed_players(g, p, e, (ctx, spell, cols), "each_player", has_cards) {
                 let gy = std::mem::take(&mut g.player_mut(q).gy);
                 g.player_mut(q).exile.extend(gy);
             }
@@ -2353,6 +2377,9 @@ pub fn mode_value(g: &Game, p: PlayerId, ms: &[Effect], spell: Option<CardId>, c
     if spell.is_some_and(|c| crate::ai::guards::mode_kill(g, p, c, ms).is_some()) {
         return KILL_MODE; // a mode that takes an opponent out of the game is the first one picked
     }
+    if spell.is_some_and(|c| crate::ai::guards::comes_to_nothing(g, p, c, ms)) {
+        return EMPTY_MODE; // (no creature card to return, nobody with a card to discard)
+    }
     let sac_only = !ms.is_empty()
         && ms.iter().all(|e| {
             e.kind == "sacrifice"
@@ -2388,6 +2415,8 @@ pub fn mode_value(g: &Game, p: PlayerId, ms: &[Effect], spell: Option<CardId>, c
 
 const LETHAL_MODE: f64 = -100.0;
 const KILL_MODE: f64 = 100.0;
+/// below any mode that does something, above one that hits its caster's own permanent
+const EMPTY_MODE: f64 = -0.25;
 
 /// 0-9 estimate of how good casting c is now (used when no hand-written priority exists)
 pub fn card_value(g: &Game, p: PlayerId, c: CardId) -> f64 {

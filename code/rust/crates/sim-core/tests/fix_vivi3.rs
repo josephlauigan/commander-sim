@@ -93,6 +93,31 @@ fn a_modal_removal_card_is_offered_for_a_mode_that_is_possible_now() {
 }
 
 #[test]
+fn the_ai_does_not_pick_a_mode_that_comes_to_nothing_over_one_that_does_something() {
+    // Kolaghan's Command, two modes, no creature card to return: the discard it is cast for happens, at whichever
+    // opponent has a card
+    for victim in [Q, R] {
+        let mut g = game();
+        mana(&mut g);
+        hand(&mut g, victim, &["Ponder"]);
+        hand(&mut g, P, &["Kolaghan's Command"]);
+        let o = offers(&mut g, "Kolaghan's Command");
+        act::perform(&mut g, P, o[0].act.as_ref().unwrap()).unwrap();
+        assert!(g.player(victim).hand.is_empty(), "the card is discarded");
+    }
+    // Rakdos Charm: the graveyard it exiles is one with cards in it
+    for victim in [Q, R] {
+        let mut g = game();
+        mana(&mut g);
+        gy(&mut g, victim, &["Ponder"]);
+        hand(&mut g, P, &["Rakdos Charm"]);
+        let o = offers(&mut g, "Rakdos Charm");
+        act::perform(&mut g, P, o[0].act.as_ref().unwrap()).unwrap();
+        assert!(g.player(victim).gy.is_empty(), "the graveyard is exiled");
+    }
+}
+
+#[test]
 fn a_mode_that_takes_a_players_last_life_is_a_reason_to_cast() {
     // Misery Charm: target player loses 2 life. Kolaghan's Command: 2 damage to any target
     for (name, life, want) in [

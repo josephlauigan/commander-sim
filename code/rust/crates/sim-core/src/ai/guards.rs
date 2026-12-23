@@ -309,6 +309,18 @@ fn does_something(g: &Game, p: PlayerId, c: CardId, e: &Effect) -> bool {
     }
 }
 
+/// could nothing come of the mode, resolving now? (Only the effects whose use is plain from the zones they read)
+pub fn comes_to_nothing(g: &Game, p: PlayerId, c: CardId, mode: &[Effect]) -> bool {
+    let read = |e: &Effect| match e.kind.as_str() {
+        "counters" => e.what.as_ref().is_some_and(|s| s.sel.as_deref() == Some("all")),
+        "discard" => e.who.as_deref() != Some("you"),
+        "regrow" => e.from.as_deref().is_none_or(|f| f == "yours"),
+        "exile_graveyard" | "untap" => true,
+        _ => false,
+    };
+    !mode.is_empty() && mode.iter().all(|e| read(e) && !does_something(g, p, c, e))
+}
+
 /// what c, a removal spell, does when cast now with nothing worth removing, on `dsl::value_of`'s scale (None: nothing,
 /// removing something is all it can do). Read from its data: the modes of its compiled spell that can be chosen now,
 /// the effects of a spell that needs nothing to aim at, the draw and token tags of a card with no compiled spell, and
