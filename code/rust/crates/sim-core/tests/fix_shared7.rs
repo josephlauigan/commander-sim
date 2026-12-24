@@ -6,7 +6,7 @@ use sim_core::control::Answer;
 use sim_core::engine::{cast, life, stack, turn, zones};
 use sim_core::human::{human, script::ScriptHuman};
 use sim_core::ids::{CardId, PermId, PlayerId};
-use sim_core::impls::combos;
+use sim_core::impls::{combos, urza_loop};
 use sim_core::settings::Profile;
 use sim_core::state::{Ctx, Game, Step};
 use sim_core::testkit::*;
@@ -21,6 +21,12 @@ const KR: &str = "kraum-tymna-blue-breach-midrange";
 const KRENKO: &str = "krenko-mono-red-goblins";
 const EDGAR: &str = "edgar-markov-mardu-vampires";
 const MARWYN: &str = "marwyn-mono-green-elves";
+
+fn big<T: Send>(f: impl FnOnce() -> T + Send) -> T {
+    std::thread::scope(|s| {
+        std::thread::Builder::new().stack_size(256 << 20).spawn_scoped(s, f).unwrap().join().unwrap()
+    })
+}
 
 fn seats(keys: &[&str]) -> Game {
     let mut g = table(keys);
@@ -383,4 +389,65 @@ fn a_partial_kill_waits_for_the_table_unless_it_takes_the_threat() {
         let offered = brain::main_options(&mut g, P, false).unwrap().iter().any(|o| o.label.contains(THRASIOS_LINE));
         assert_eq!(offered, taken.contains(&threat), "threat {threat:?}, taken {taken:?}: {:?}", g.log);
     }
+}
+
+// ------------------------------------------------------------------ Urza's odds on a full library
+
+/// an Urza board with every kind of draw engine still among some ninety cards
+fn urza_full(seed: u64) -> Game {
+    let mut g = table_with(&["urza-mono-blue-artifacts", KR, KRENKO, EDGAR], seed, 40);
+    let mut s = (*g.settings).clone();
+    s.profile = Profile::Loose;
+    g.settings = Arc::new(s);
+    g.active = Some(P);
+    g.step = Step::Main1;
+    for q in 0..4 {
+        g.player_mut(PlayerId(q)).hand.clear();
+    }
+    lands(&mut g, P, "Island", 3, false);
+    let engines = [
+        "Walking Ballista",
+        "Fabricate",
+        "Trinket Mage",
+        "Mystic Forge",
+        "The One Ring",
+        "Sensei's Divining Top",
+        "Thought Monitor",
+        "Thoughtcast",
+        "Brainstorm",
+        "Ponder",
+    ];
+    let mut library: Vec<CardId> = engines.iter().map(|n| card(&g, n)).collect();
+    for (n, k) in [("Island", 45), ("Counterspell", 15), ("Mind Stone", 22)] {
+        library.extend(std::iter::repeat_n(card(&g, n), k));
+    }
+    g.player_mut(P).library = library;
+    for n in ["Urza, Lord High Artificer", "Basalt Monolith", "Rings of Brighthearth"] {
+        let m = perm(&mut g, P, n);
+        g.perm_mut(m).sick = false;
+    }
+    g
+}
+
+/// too many states to work out: the odds are played out, in well under a second, and hold against the loop itself
+#[test]
+fn urzas_odds_on_a_full_library_are_quick_and_hold() {
+    big(|| {
+        let i = combos::combo_index("Power Artifact / Rings of Brighthearth + Monolith").unwrap();
+        let start = std::time::Instant::now();
+        let odds = urza_loop::chance(&urza_full(1), P, &[]).unwrap();
+        let took = start.elapsed();
+        assert!(took.as_millis() < 1500, "{took:?}");
+        let (games, mut wins) = (600, 0);
+        for seed in 0..games {
+            let mut g = urza_full(seed);
+            assert!(combos::ready_to_go(&g, P, i), "control: offered");
+            combos::attempt(&mut g, P, i as i64).unwrap();
+            settle(&mut g);
+            wins += u32::from([Q, R, S].iter().all(|&q| !g.player(q).alive));
+        }
+        let (want, sd) = (odds * f64::from(games as u32), (odds * (1.0 - odds) * f64::from(games as u32)).sqrt());
+        eprintln!("odds {odds:.3} in {took:?}; won {wins} of {games}");
+        assert!((want - f64::from(wins)).abs() < 4.0 * sd + 1.0, "offered at {want:.0} of {games}, won {wins}");
+    });
 }

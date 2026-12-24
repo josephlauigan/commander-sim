@@ -358,6 +358,13 @@ thread_local! {
     static WORKED: RefCell<HashMap<Asked, f64>> = RefCell::new(HashMap::new());
 }
 
+/// a card of the library picked by chance (`Odds::pick`)
+enum Pick {
+    Ballista,
+    Special(usize),
+    Other(u32),
+}
+
 struct Odds {
     specials: Vec<Special>,
     /// the cards that do nothing for the loop as it starts, and those of them the Forge casts from the top
@@ -366,7 +373,16 @@ struct Odds {
     /// the junk a Brainstorm still asks for (0 without one)
     junk_cap: u8,
     seen: Seen,
+    /// more states came up than are worked out exactly (`STATES`)
+    over: bool,
+    /// Some: one way through is played by chance at each branch instead of all of them (the seed's state)
+    dice: Option<u64>,
 }
+
+/// the states worked out exactly (about a tenth of a second); a start with more is played out `TRIALS` times instead
+const STATES: usize = 150_000;
+/// the odds are then within 0.004 (one standard error)
+const TRIALS: u32 = 20_000;
 
 impl Odds {
     /// the Forge is found: how many of the filler cards still in the library it casts is read off what was there at the
@@ -378,6 +394,14 @@ impl Odds {
         }
         let left = u32::from(s.n).saturating_sub(1 + s.unseen.count_ones()).min(u32::from(self.fillers));
         let (all, good) = (u32::from(self.fillers), u32::from(self.castable));
+        if self.dice.is_some() {
+            let mut c = 0;
+            for drawn in 0..left {
+                c += u32::from(self.roll(all - drawn) < good - c);
+            }
+            s.c = c as u16;
+            return self.next(s);
+        }
         // hypergeometric: `left` of `all` fillers remain, c of them among the `good`
         let low = left.saturating_sub(all - good);
         let mut weight = 1.0;
@@ -393,6 +417,35 @@ impl Odds {
             x += weight * self.next(s);
         }
         if total > 0.0 { x / total } else { 0.0 }
+    }
+
+    /// a number under `n`, by chance (only while playing out)
+    fn roll(&mut self, n: u32) -> u32 {
+        let d = self.dice.as_mut().expect("playing out");
+        // splitmix64
+        *d = d.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = *d;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        ((u64::from((z >> 32) as u32) * u64::from(n)) >> 32) as u32
+    }
+
+    /// one card of the library by chance: the Ballista, a special still among them, or the how-manyeth other card
+    fn pick(&mut self, s: State) -> Pick {
+        let r = self.roll(u32::from(s.n));
+        if r == 0 {
+            return Pick::Ballista;
+        }
+        let mut left = r - 1;
+        for i in 0..self.specials.len() {
+            if s.unseen & (1 << i) != 0 {
+                if left == 0 {
+                    return Pick::Special(i);
+                }
+                left -= 1;
+            }
+        }
+        Pick::Other(left)
     }
 
     fn without(&self, mut s: State, i: usize) -> State {
@@ -418,8 +471,14 @@ impl Odds {
     /// what follows: the next draw, the next engine in hand, the Forge's look or Urza's next activation
     fn next(&mut self, s: State) -> f64 {
         let key = s.key();
-        if let Some(&x) = self.seen.get(&key) {
-            return x;
+        if self.dice.is_none() {
+            if let Some(&x) = self.seen.get(&key) {
+                return x;
+            }
+            if self.over || self.seen.len() >= STATES {
+                self.over = true;
+                return 0.0;
+            }
         }
         let x = if s.pending > 0 {
             self.draw(s)
@@ -448,7 +507,9 @@ impl Odds {
         } else {
             self.activate(s)
         };
-        self.seen.insert(key, x);
+        if self.dice.is_none() {
+            self.seen.insert(key, x);
+        }
         x
     }
 
@@ -542,6 +603,10 @@ impl Odds {
         }
         s.shuffle();
         s.pending = 1;
+        if self.dice.is_some() {
+            let hit = f64::from(self.roll(1 << 30)) >= miss * f64::from(1u32 << 30);
+            return if hit { 1.0 } else { self.next(s) };
+        }
         (1.0 - miss) + miss * self.next(s)
     }
 
@@ -582,6 +647,19 @@ impl Odds {
         if s.n == 0 {
             return 0.0;
         }
+        if self.dice.is_some() {
+            return match self.pick(s) {
+                Pick::Ballista => 1.0,
+                Pick::Special(i) => {
+                    let t = self.without(s, i);
+                    self.drawn_card(t, i)
+                }
+                Pick::Other(k) => {
+                    let t = self.junked(s);
+                    self.other(t, k)
+                }
+            };
+        }
         let n = f64::from(s.n);
         let mut x = 1.0 / n; // the Ballista, into the hand
         let mut rest = usize::from(s.n) - 1;
@@ -595,6 +673,15 @@ impl Odds {
         }
         let t = self.junked(s);
         x + self.fillers(t, rest, n)
+    }
+
+    /// the `k`th of the other cards leaves the library, the ones the Forge casts counted first
+    fn other(&mut self, mut s: State, k: u32) -> f64 {
+        if s.c != UNREAD && k < u32::from(s.c) {
+            s.c -= 1;
+        }
+        s.n -= 1;
+        self.next(s)
     }
 
     /// a card of no use to the loop leaves the library
@@ -621,6 +708,16 @@ impl Odds {
         if s.n == 0 {
             return 0.0;
         }
+        if self.dice.is_some() {
+            return match self.pick(s) {
+                Pick::Ballista => 0.0,
+                Pick::Special(i) => {
+                    let t = self.without(s, i);
+                    self.have(t, i)
+                }
+                Pick::Other(k) => self.other(s, k),
+            };
+        }
         let n = f64::from(s.n);
         let mut x = 0.0; // (the Ballista exiled: lost)
         let mut rest = usize::from(s.n) - 1;
@@ -639,6 +736,17 @@ impl Odds {
     fn look(&mut self, s: State) -> f64 {
         if s.n == 0 {
             return 0.0;
+        }
+        if self.dice.is_some() {
+            return match self.pick(s) {
+                Pick::Ballista => 1.0,
+                Pick::Special(i) if self.specials[i].top => {
+                    let t = self.without(s, i);
+                    self.have(t, i)
+                }
+                Pick::Other(k) if s.c != UNREAD && k < u32::from(s.c) => self.other(s, k),
+                _ => self.activate(s),
+            };
         }
         let n = f64::from(s.n);
         let mut x = 1.0 / n; // the Ballista on top
@@ -825,11 +933,18 @@ pub fn chance(g: &Game, p: PlayerId, line: &[(CardId, &'static str)]) -> Option<
     // (a Forge in hand is one of the engines held: it reads its count as it is cast)
     let asked: Asked = (specials, s.key(), fillers, castable, junk_cap);
     let x = WORKED.with(|w| w.borrow().get(&asked).copied()).unwrap_or_else(|| {
-        let mut odds = Odds { specials: asked.0.clone(), fillers, castable, junk_cap, seen: Seen::default() };
+        let specials = asked.0.clone();
+        let (seen, over, dice) = (Seen::default(), false, None);
+        let mut odds = Odds { specials, fillers, castable, junk_cap, seen, over, dice };
         if s.forge {
             s.c = castable;
         }
-        let x = odds.next(s);
+        let mut x = odds.next(s);
+        if odds.over {
+            // (seeded by the start, so that the same start is always read the same)
+            odds.dice = Some(asked.1 as u64 ^ u64::from(fillers) << 32 ^ u64::from(castable) << 48);
+            x = (0..TRIALS).map(|_| odds.next(s)).sum::<f64>() / f64::from(TRIALS);
+        }
         WORKED.with(|w| {
             let mut w = w.borrow_mut();
             if w.len() > 4096 {
