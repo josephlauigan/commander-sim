@@ -373,11 +373,56 @@ fn removal_aims_only_at_what_its_text_names() {
     assert!(person.contains(&elf) && person.contains(&angel), "{person:?}");
 }
 
+/// "creature, enchantment, or planeswalker" is all three, and a damage mode is not bound by the words of the other
+/// mode's "destroy target artifact or enchantment"
+#[test]
+fn a_type_list_and_another_modes_filter_take_no_target_away() {
+    let mut g = game();
+    let elf = perm(&mut g, P1, "Llanowar Elves");
+    let prayer = perm(&mut g, P1, "Ghostly Prison");
+    let walker = perm(&mut g, P1, "Elspeth Tirel");
+    let (ai, person) = aims(&g, "Get Lost", "destroy", "cep");
+    for tg in [&ai, &person] {
+        assert!(tg.contains(&elf) && tg.contains(&prayer) && tg.contains(&walker), "{tg:?}");
+    }
+    // (the AI aims damage only at creatures it kills, so no planeswalker for it)
+    let (ai, person) = aims(&g, "Rip Apart", "dmg3", "cp");
+    assert!(ai.contains(&elf), "{ai:?}");
+    assert!(person.contains(&elf) && person.contains(&walker), "{person:?}");
+}
+
+/// "destroy all Equipment attached to that creature" is no board wipe: only the creature the damage kills goes
+#[test]
+fn blastfire_bolt_wipes_no_board() {
+    let mut g = game();
+    perm(&mut g, P1, "Llanowar Elves");
+    perm(&mut g, P1, "Serra Angel");
+    perm(&mut g, P0, "Courser of Kruphix");
+    resolve(&mut g, P0, "Blastfire Bolt");
+    let left: usize = [P0, P1].iter().map(|&p| g.player(p).perms.len()).sum();
+    assert_eq!(left, 2);
+}
+
+/// Haywire Mite's "noncreature artifact or noncreature enchantment" is neither a planeswalker nor an artifact creature
+#[test]
+fn haywire_mite_exiles_no_planeswalker() {
+    let mut g = game();
+    lands(&mut g, P0, "Forest", 1, false);
+    let mite = perm(&mut g, P0, "Haywire Mite");
+    let walker = perm(&mut g, P1, "Elspeth Tirel");
+    let colossus = perm(&mut g, P1, "Darksteel Colossus");
+    let ring = perm(&mut g, P1, "Sol Ring");
+    let (_, i) = sim_core::dsl::human_abilities(&g, P0, mite).remove(0);
+    assert!(sim_core::dsl::activate(&mut g, P0, mite, i).unwrap());
+    stack::settle_stack(&mut g).unwrap();
+    assert!(g.perm(walker).on_bf && g.perm(colossus).on_bf && !g.perm(ring).on_bf);
+}
+
 #[test]
 fn a_removal_whose_condition_nothing_says_aims_at_nothing() {
     let mut g = game();
     perm(&mut g, P1, "Serra Angel");
-    for name in ["Power Word Kill", "Divine Verdict"] {
+    for name in ["Power Word Kill", "Divine Verdict", "Rending Vines"] {
         let d = g.db.get(card(&g, name));
         assert!(!d.tags.has(sim_core::tag::Tag::Rem), "{name}");
     }

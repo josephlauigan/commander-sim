@@ -263,6 +263,7 @@ fn type_ok(g: &Game, m: PermId, t: &str) -> Option<bool> {
         "ac" => cre || has_t(Types::ARTIFACT),
         "acp" => cre || has_t(Types::ARTIFACT) || has_t(Types::PLANESWALKER),
         "ce" => cre || has_t(Types::ENCHANTMENT),
+        "cep" => cre || has_t(Types::ENCHANTMENT) || has_t(Types::PLANESWALKER),
         "ae" => has_t(Types::ARTIFACT) || has_t(Types::ENCHANTMENT),
         "nonartifact_creature" => cre && !has_t(Types::ARTIFACT),
         "noncreature" => !cre,
@@ -387,6 +388,7 @@ pub fn card_matches_except(g: &Game, c: CardId, f: Option<&Filter>, except: Opti
         Some("ac") => d.creature || ty(Types::ARTIFACT),
         Some("acp") => d.creature || ty(Types::ARTIFACT) || ty(Types::PLANESWALKER),
         Some("ce") => d.creature || ty(Types::ENCHANTMENT),
+        Some("cep") => d.creature || ty(Types::ENCHANTMENT) || ty(Types::PLANESWALKER),
         Some("ae") => ty(Types::ARTIFACT) || ty(Types::ENCHANTMENT),
         Some("nonartifact_creature") => d.creature && !ty(Types::ARTIFACT),
         Some(_) => true,
@@ -414,6 +416,8 @@ pub fn card_matches_except(g: &Game, c: CardId, f: Option<&Filter>, except: Opti
         || f.max_tgh.is_some_and(|v| d.tgh > v)
         || f.max_pt.is_some_and(|v| d.pow + d.tgh > v)
         || f.not_type.as_deref().is_some_and(|t| match t {
+            "artifact" => d.types.has(Types::ARTIFACT),
+            "creature" => d.creature,
             "enchantment" => d.types.has(Types::ENCHANTMENT),
             "planeswalker" => d.types.has(Types::PLANESWALKER),
             _ => false,
@@ -581,12 +585,14 @@ pub fn choose_target(
 }
 
 /// The filters of the targeted removal card c was compiled to (the spell's or its enters trigger's, every mode's):
-/// what a removal target has to satisfy besides the card's tags ("with toughness 4 or greater" is in no tag). Empty:
-/// nothing compiled says
+/// what a removal target has to satisfy besides the card's tags ("with toughness 4 or greater" is in no tag). Only the
+/// effects of the kind the `rem` tag names: the words of a "destroy" mode say nothing about a damage mode (Rip Apart).
+/// Empty: nothing compiled says
 fn removal_filters(g: &Game, c: CardId) -> Vec<Filter> {
-    fn walk(effects: &[Effect], out: &mut Vec<Filter>) {
+    fn walk(effects: &[Effect], rem: Option<&str>, out: &mut Vec<Filter>) {
         for e in effects {
             if matches!(e.kind.as_str(), "destroy" | "exile" | "bounce" | "tuck")
+                && rem.is_none_or(|k| k == e.kind)
                 && let Some(s) = &e.what
                 && matches!(s.sel.as_deref(), Some("target"))
                 && let Some(f) = &s.filter
@@ -594,18 +600,19 @@ fn removal_filters(g: &Game, c: CardId) -> Vec<Filter> {
                 out.push(f.clone());
             }
             for mode in &e.modes {
-                walk(mode, out);
+                walk(mode, rem, out);
             }
         }
     }
     let mut out = vec![];
+    let rem = g.db.get(c).tags.str(Tag::Rem);
     for a in abilities(g, c).iter() {
         match a {
-            Ability::Spell { effects } => walk(effects, &mut out),
+            Ability::Spell { effects } => walk(effects, rem, &mut out),
             Ability::Triggered { event, source, effects, .. }
                 if event == "etb" && source.as_deref() == Some("self") =>
             {
-                walk(effects, &mut out)
+                walk(effects, rem, &mut out)
             }
             _ => {}
         }

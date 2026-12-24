@@ -13441,8 +13441,7 @@
    "pips": "R",
    "tags": {
     "rem": "dmg5",
-    "tgt": "c",
-    "wipe": "destroy"
+    "tgt": "c"
    },
    "pow": 0,
    "tgh": 0,
@@ -13461,15 +13460,6 @@
         },
         "upto": false
        }
-      },
-      {
-       "do": "destroy",
-       "what": {
-        "sel": "all",
-        "filter": {
-         "type": "creature"
-        }
-       }
       }
      ]
     }
@@ -13482,7 +13472,9 @@
    "identity": "R",
    "game_changer": false,
    "source": "scryfall+dsl",
-   "unparsed": [],
+   "unparsed": [
+    "~ deals 5 damage to target creature. Destroy all Equipment attached to that creature.   [partly: destroy all equipment attached to that creature]"
+   ],
    "derived": {
     "cmc": 6,
     "land": false,
@@ -43508,7 +43500,10 @@
    "types": "I",
    "generic": 0,
    "pips": "G",
-   "tags": {},
+   "tags": {
+    "rem": "destroy",
+    "tgt": "nl"
+   },
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
@@ -43531,6 +43526,19 @@
            "upto": false
           }
          }
+        ],
+        [
+         {
+          "do": "destroy",
+          "what": {
+           "sel": "target",
+           "filter": {
+            "type": "enchantment",
+            "subtype": "non-aura"
+           },
+           "upto": false
+          }
+         }
         ]
        ]
       }
@@ -43546,7 +43554,6 @@
    "game_changer": false,
    "source": "scryfall+dsl",
    "unparsed": [
-    "• destroy target non-aura enchantment",
     "• target creature loses flying until end of turn"
    ],
    "derived": {
@@ -56080,7 +56087,7 @@
        "what": {
         "sel": "target",
         "filter": {
-         "type": "creature"
+         "type": "cep"
         },
         "upto": false
        }
@@ -64128,7 +64135,8 @@
        "what": {
         "sel": "target",
         "filter": {
-         "type": "noncreature"
+         "type": "ae",
+         "not_type": "creature"
         },
         "upto": false
        }
@@ -100087,7 +100095,7 @@
        "what": {
         "sel": "target",
         "filter": {
-         "type": "creature"
+         "type": "cep"
         },
         "upto": false
        }
@@ -106873,10 +106881,7 @@
    "types": "S",
    "generic": 0,
    "pips": "W",
-   "tags": {
-    "rem": "exile",
-    "tgt": "nl"
-   },
+   "tags": {},
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
@@ -106891,7 +106896,9 @@
    "identity": "W",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [],
+   "unparsed": [
+    "Converge — Exile target nonland permanent if its mana value is less than or equal to the number of colors of mana spent to cast ~."
+   ],
    "derived": {
     "cmc": 1,
     "land": false,
@@ -113144,8 +113151,6 @@
    "generic": 1,
    "pips": "GG",
    "tags": {
-    "rem": "destroy",
-    "tgt": "nl",
     "draw": "1"
    },
    "pow": 0,
@@ -113155,16 +113160,6 @@
     {
      "type": "spell",
      "effects": [
-      {
-       "do": "destroy",
-       "what": {
-        "sel": "target",
-        "filter": {
-         "type": "ae"
-        },
-        "upto": false
-       }
-      },
       {
        "do": "draw",
        "n": 1,
@@ -113183,7 +113178,9 @@
    "identity": "G",
    "game_changer": false,
    "source": "scryfall+dsl",
-   "unparsed": [],
+   "unparsed": [
+    "Destroy target artifact or enchantment if its mana value is less than or equal to the number of cards in your hand."
+   ],
    "derived": {
     "cmc": 3,
     "land": false,
@@ -160038,7 +160035,8 @@
         "sel": "target",
         "filter": {
          "type": "creature",
-         "other": true
+         "other": true,
+         "subtype": "non-fox"
         },
         "upto": true
        },

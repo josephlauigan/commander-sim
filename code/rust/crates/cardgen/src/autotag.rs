@@ -157,7 +157,8 @@ pub fn front(rec: &J) -> (J, Vec<Option<String>>) {
 /// language can say
 fn readable_target(line: &str) -> bool {
     let Some(m) = search(r"(?:destroy|exile) (?:up to one )?(?:another )?(target [^.]*)", line) else { return true };
-    let phrase = sub(r"\bnonblack |with mana value 4 or less", "", m.gs(1));
+    // (what follows the object is another instruction, or how long it lasts)
+    let phrase = sub(r"\bnonblack |with mana value 4 or less| until .*|, then .*", "", m.gs(1));
     narrowed(&phrase, false).is_some()
 }
 

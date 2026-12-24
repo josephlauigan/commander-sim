@@ -110,6 +110,7 @@ pub fn hints(abilities: &[Obj], types: &str) -> Obj {
                     Some("cp") => "cp",
                     Some("acp") | Some("ac") => "cap",
                     Some("ce") => "ce",
+                    Some("cep") => "cep",
                     Some("nonland") => "nl",
                     Some("permanent") => "p",
                     Some("artifact") => "a",

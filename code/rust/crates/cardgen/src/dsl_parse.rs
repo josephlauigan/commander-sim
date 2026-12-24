@@ -125,9 +125,10 @@ pub fn mana_str(s: &str) -> String {
 }
 
 // ------------------------------------------------------------------ filters and selectors
-const TYPE_WORDS: [(&str, &str); 18] = [
+const TYPE_WORDS: [(&str, &str); 19] = [
     ("nonland permanent", "nonland"),
     ("artifact, creature, or planeswalker", "acp"),
+    ("creature, enchantment, or planeswalker", "cep"),
     ("artifact or creature", "ac"),
     ("creature or planeswalker", "cp"),
     ("creature or enchantment", "ce"),
@@ -221,6 +222,22 @@ fn card_filt(phrase: &str) -> Obj {
     f
 }
 
+/// The conditions `narrowed` sets on the filter, to be taken out of an object's words. The last one is not said, but
+/// leaving it out only makes the effect reach less (Essence Reliquary's Auras go to the graveyard, not to hand)
+const SAID_CONDITIONS: [&str; 8] = [
+    r" and all auras you control attached to it\b",
+    r"\b(?:with )?mana value \d+ or (?:less|greater)\b",
+    r"\bwith total power and toughness \d+ or less\b",
+    r"\bwith (?:power|toughness) \d+ or (?:less|greater)\b",
+    r"\bwith (?:flying|defender)\b",
+    r"\bwith no counters on (?:it|them)\b",
+    r"\b(?:that )?(?:aren't|are not) enchanted\b",
+    r"\b(?:you control|you don't control|you own|an opponent controls|(?:your )?opponents control|(?:that player|target player|target opponent|defending player) controls)\b",
+];
+
+/// an object made of nothing but these words
+const PLAIN_OBJECT: &str = r"^(?:(?:~|it|this|target|all|each|another|other|up|to|one|two|three|the|and|or|nonland|noncreature|nonartifact|nontoken|nonlegendary|nonenchantment|nonplaneswalker|non-dragon|legendary|permanents?|creatures?|artifacts?|enchantments?|planeswalkers?|lands?|spells?|dragons?|white|blue|black|red|green|tapped|untapped|enchanted|unenchanted)(?:[ ,]+|$))*$";
+
 /// A selection from the words of a destroy, exile or bounce effect. None when the words carry a condition the filter
 /// cannot say: compiled without it the effect would reach more than the card does, so it stays unread
 pub(crate) fn narrowed(phrase: &str, mass: bool) -> Option<Obj> {
@@ -254,10 +271,31 @@ pub(crate) fn narrowed(phrase: &str, mass: bool) -> Option<Obj> {
         f.set("enchanted", true);
     }
     if let Some(m) = search(r"\bnon(artifact|enchantment|planeswalker) (?:creature|permanent)s?\b", &p)
-        && m.gs(1) != "artifact"
+        && !p.contains("nonartifact creature")
     {
         f.set("not_type", m.gs(1));
         f.set("type", if p.contains("creature") { "creature" } else { "permanent" });
+    }
+    // "noncreature artifact or noncreature enchantment" (Haywire Mite): not every noncreature permanent
+    if let Some(m) = search(r"\bnoncreature (artifact|enchantment)\b", &p) {
+        let both = p.contains("artifact") && p.contains("enchantment");
+        f.set("type", if both { "ae" } else { m.gs(1) });
+        f.set("not_type", "creature");
+    }
+    // "non-Fox creature": the hyphen marks a creature type, and the filter names one
+    let negated = search(r"\bnon-([a-z]+)\b", &p)
+        .filter(|m| {
+            !matches!(
+                m.gs(1),
+                "white" | "blue" | "black" | "red" | "green" | "basic" | "token" | "land" | "creature" | "legendary"
+            )
+        })
+        .map(|m| format!("non-{}", m.gs(1)));
+    if let Some(n) = &negated {
+        if f.contains("subtype") && n != "non-dragon" {
+            return None;
+        }
+        f.set("subtype", n.clone());
     }
     // "with total power and toughness 5 or less" (Cut Down)
     if let Some(m) = search(r"total power and toughness (\d+) or less", &p) {
@@ -290,28 +328,30 @@ pub(crate) fn narrowed(phrase: &str, mass: bool) -> Option<Obj> {
         }
         f.set("controller", "opp");
     }
-    let said = |k: &str| f.contains(k);
-    let lost = has(r"\b(white|blue|black|red|green)\b") && !said("color")
-        || has(r"\b(multicolored|monocolored)\b")
-        || has(r"\benchanted\b|\bunenchanted\b") && !said("enchanted")
-        || has(r"\bequipped\b")
-        || has(r"\b(attacking|blocking|blocked|unblocked)\b")
-        || has(r"\bwithout\b")
-        || has(r"\bwith (flying|reach|defender|shadow|horsemanship)\b") && !said("keyword")
-        || has(r"\bwith (mana value|converted mana cost)\b") && !(said("max_mv") || said("min_mv"))
-        || has(r"\bpower or toughness\b")
-        || has(r"\btoughness\b") && !(said("max_tgh") || said("min_tgh") || said("max_pt"))
-        || has(r"\bpower\b") && !(said("max_pow") || said("min_pow") || said("max_pt"))
-        || has(r"\bcounters?\b") && !said("counters")
-        || has(
-            r"\bnon-?(white|blue|black|red|green|basic|angel|demon|devil|elf|goblin|zombie|human|vampire|god|spirit|wall|aura|token creature)\b",
-        )
-        || has(r"\bnon-?enchantment\b|\bnonplaneswalker\b") && !said("not_type")
-        || has(
-            r"\b(that (?:was|were|entered|dealt|attacked|blocked|share)|dealt damage|this turn|since|chosen|same name|except|face.down|among)\b",
-        )
-        || has(r"\bx\b");
-    if lost {
+    // the words left once the conditions set above are taken out have to be the object itself: any other word is a
+    // condition ("attached to that creature", "if its mana value is ...") or a kind of thing the filter cannot name
+    let mut rest = negated.map_or_else(|| p.clone(), |n| p.replacen(&n, "", 1));
+    for said in SAID_CONDITIONS {
+        rest = sub(said, "", &rest);
+    }
+    // every "non..." word has to be one the filter says, not only the one its type was read from ("noncreature,
+    // nonland permanent")
+    let of = |k: &str, v: &str| f.0.iter().any(|(key, val)| key == k && *val == J::from(v));
+    let unsaid = [
+        ("nonland", of("type", "nonland")),
+        ("noncreature", of("type", "noncreature") || of("not_type", "creature")),
+        ("nonartifact", of("type", "nonartifact_creature") || of("not_type", "artifact")),
+        ("nontoken", f.contains("nontoken")),
+        ("nonlegendary", f.contains("nonlegendary")),
+        ("nonenchantment", of("not_type", "enchantment")),
+        ("nonplaneswalker", of("not_type", "planeswalker")),
+    ]
+    .iter()
+    .any(|&(word, said)| !said && p.contains(word));
+    if unsaid
+        || has(r"\b(white|blue|black|red|green)\b") && !f.contains("color")
+        || search(PLAIN_OBJECT, rest.trim()).is_none()
+    {
         return None;
     }
     if let Some(slot) = sel.get_mut("filter") {
