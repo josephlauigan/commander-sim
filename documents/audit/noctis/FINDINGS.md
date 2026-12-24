@@ -15,7 +15,7 @@ plan file is `data/plans/noctis.toml` (`emet_selch.toml` until 2026-12-17).
 - **Roles (odds of at least one in 12 cards, about turn 5; hypergeometric, 98-card library):** draw engines without a discard 1 => 2 (12% => 23%); recast routes and returns 8 => 7 (66% => 61%).
 - **Counts:** creatures 21, artifacts in all 21, instants 16, sorceries 11, lands 34, curve and Game Changers (3) unchanged.
 - **Checks:** Archmage of Runes is Commander-legal, identity U (inside W/U/B), not a Game Changer; Sauron was in the `noctis` list on 0378def54. Commander Spellbook refetched 2026-12-23: 0 included combinations, 41 near-misses as before, none naming Archmage.
-- **Ownership:** Archmage of Runes `have` (JD, 2026-12-23; no printing line yet). Sauron was `have` (ltr 310) and leaves with no spare record.
+- **Ownership:** Archmage of Runes `have` (JD, 2026-12-23; printing fdn 450, JD 2026-12-24). Sauron was `have` (ltr 310) and leaves with no spare record.
 - **Engine facts (after the verdict; not a reason for or against):** Archmage of Runes is Full-auto (new record: the discount and the cast trigger are both compiled from Oracle text, not hand-verified). Sauron was Full.
 - **KB:** `cardgen find --name NAME --full` for Archmage of Runes, Sauron, the Necromancer and The Theorist, Jace Beleren (data 2026-12-23, roles rules-only).
 

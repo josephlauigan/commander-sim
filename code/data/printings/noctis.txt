@@ -3,6 +3,7 @@
 1 Arcane Denial (all) 22a
 1 Arcane Sanctum (brc) 173
 1 Arcane Signet (msc) 191
+1 Archmage of Runes (fdn) 450
 1 Baleful Strix (blc) 86
 1 Barrin, Master Wizard (usg) 63
 1 Bitter Triumph (soa) 26

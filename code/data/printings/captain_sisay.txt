@@ -12,6 +12,7 @@
 1 Chord of Calling (rvr) 134
 1 Command Tower (tdc) 107
 1 Conclave Mentor (2x2) 195
+1 Conjurer's Closet (inr) 321
 1 Craterhoof Behemoth (tdm) 404
 1 Darksteel Mutation (cmm) 623
 1 Delighted Halfling (hoc) 25

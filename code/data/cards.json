@@ -158280,6 +158280,52 @@
    "spell_prio": false
   },
   {
+   "name": "Volrath the Fallen",
+   "types": "C",
+   "generic": 3,
+   "pips": "BBB",
+   "tags": {
+    "leg": true,
+    "pow": "6",
+    "tgh": "4",
+    "bomb": "6"
+   },
+   "pow": 6,
+   "tgh": 4,
+   "bomb": 6,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [
+    "phyrexian",
+    "shapeshifter"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "B",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "{1}{B}, Discard a creature card: Volrath gets +X/+X until end of turn, where X is the discarded card's mana value."
+   ],
+   "derived": {
+    "cmc": 6,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Volrath's Stronghold",
    "types": "L",
    "generic": 0,
