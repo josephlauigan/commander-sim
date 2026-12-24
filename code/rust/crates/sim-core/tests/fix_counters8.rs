@@ -763,12 +763,28 @@ fn under_the_flail_abilities_and_cycling_are_still_offered() {
     pool(&mut g, P0, &[('B', 1), ('W', 1)]);
     let got = alts(&mut g, P0, c);
     assert!(got.iter().any(|x| x.contains("cycling")), "{got:?}");
-    // a face-down creature is turned up; no spell is cast
+    let bolt = take(&mut g, P0, "Lightning Bolt");
+    assert!(!sim_core::engine::cast::castable(&g, P0, bolt, "hand"), "but no spell is cast");
+    // a land card's channel is an ability, and a land's own abilities are used, under the Flail
+    lands(&mut g, P0, "Island", 6, false);
+    let otawara = take(&mut g, P0, "Otawara, Soaring City");
+    g.player_mut(P0).hand.push(otawara);
+    assert!(sim_core::human::cards::hand_override(&g, otawara));
+    seat(&mut g, P0, vec![pick(0), pick(0), pick(0)]);
+    pool(&mut g, P0, &[('U', 4)]);
+    let titans = g.player(P1).perms.len();
+    let why = sim_core::human::cards::cast_from_hand(&mut g, P0, otawara).unwrap();
+    assert!(why.is_none() && g.player(P0).gy.contains(&otawara), "channelled: {why:?}");
+    assert!(g.player(P1).perms.len() < titans, "one of P1's permanents went back");
+    lands(&mut g, P0, "Strip Mine", 1, false);
+    let w = *g.player(P0).lands.last().unwrap();
+    lands(&mut g, P1, "Otawara, Soaring City", 1, false);
+    let got = sim_core::human::abilities::land_abilities(&g, P0, w);
+    assert!(!got.is_empty(), "Strip Mine under the Flail");
+    // a face-down creature is turned up
     let angel = face_down_angel(&mut g, P0);
     let up = sim_core::human::cards::abilities(&mut g, P0, angel).unwrap_or_default();
     assert!(up.iter().any(|a| a.label.contains("face up")));
-    let bolt = take(&mut g, P0, "Lightning Bolt");
-    assert!(!sim_core::engine::cast::castable(&g, P0, bolt, "hand"));
 }
 
 /// the Flail's lock reaches the face-down cast and the back face of an adventure, like every cast
