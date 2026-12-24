@@ -44,9 +44,7 @@ use crate::cards::{CardDb, Types};
 use crate::engine::cast::castable;
 use crate::engine::mana::{Shape, Source, Unit, cost_of, mana_units, plan_pay, ritual_net, total_mana};
 use crate::engine::pool::Kind;
-use crate::engine::values::{
-    artifact_count, artifact_perms, epow, etgh, hand_count, has, indestructible, pval,
-};
+use crate::engine::values::{artifact_count, artifact_perms, epow, etgh, hand_count, has, indestructible, pval};
 use crate::engine::zones::enter_token_copy;
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
@@ -153,7 +151,8 @@ fn arz_plus_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let perm = if let Tgt::Perm(m) = t { Some(m) } else { None };
-    walker_pay_run(g, src, p, 0, perm, &mut |g| {
+    walker_pay_run(g, src, p, 0, perm, &mut |g, now| {
+        let t = now.map_or(t, Tgt::Perm);
         ping(g, p, src, t, DAMAGE)?;
         crate::engine::life::check_state(g)
     })

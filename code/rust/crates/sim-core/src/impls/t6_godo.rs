@@ -3,7 +3,6 @@
 //! card's doc comment says how it is modeled and what is left out; what needs the shared engine is in
 //! rust/agents/engine-needs-godo.md). Helm of the Host itself is already modeled (`t3::helm`, `combat_start`).
 
-use crate::engine::values::{artifact_perms, is_artifact_perm as is_artifact};
 use crate::cards::{CardDb, Types};
 use crate::engine::cast::discard_worst;
 use crate::engine::mana::{can_pay, pay};
@@ -12,6 +11,7 @@ use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::shuffle_library;
 use crate::engine::values::epow;
 use crate::engine::values::once_per_turn;
+use crate::engine::values::{artifact_perms, is_artifact_perm as is_artifact};
 use crate::engine::zones::{Enter, die, enter, max_by, min_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
@@ -341,7 +341,16 @@ pub(crate) fn welder_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Re
     }
     let Some((s, c)) = swap_plan(g, p, None) else { return Ok(false) };
     g.perm_mut(src).tapped = true;
-    if ability_window(g, p, Some(src), "swap an artifact with an artifact card in the graveyard", Some(6.0), Some(s))? {
+    let mut s = s;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        "swap an artifact with an artifact card in the graveyard",
+        Some(6.0),
+        crate::engine::stack::aim(&mut s, crate::engine::stack::rule::artifact)
+            .map(crate::engine::stack::Aim::one_of_more),
+    )? {
         swap(g, p, s, c)?;
     }
     Ok(true)

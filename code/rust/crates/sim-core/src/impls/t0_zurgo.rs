@@ -560,7 +560,15 @@ fn witch_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     pay(g, p, 1, "B", false)?;
     die(g, f, "sac")?;
-    if ability_window(g, p, Some(src), "-2/-2", None, Some(t))? {
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        "-2/-2",
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::creature),
+    )? {
         shrink(g, p, t, 2)?;
     }
     Ok(true)

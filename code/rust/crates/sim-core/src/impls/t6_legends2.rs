@@ -4,7 +4,6 @@
 
 use super::common::{WalkerAb, walker};
 use super::partials::{at_once, best_opp_creature, best_opp_nonland, eot_kw, first_max, on};
-use crate::engine::values::is_artifact_perm as is_artifact;
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::discard_worst;
 use crate::engine::cast::{cast_card, castable};
@@ -21,6 +20,7 @@ use crate::engine::stack::{
     value_seen_by,
 };
 use crate::engine::tutors::{card_worth, shuffle_library};
+use crate::engine::values::is_artifact_perm as is_artifact;
 use crate::engine::values::{card_name, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{
     Enter, Tokens, add_treasure, agent_for, agent_take, draw, enter, make_tokens, max_by, min_by, searchable,
@@ -717,7 +717,16 @@ fn turtle_bounce_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     crate::glog!(g, "  {} channels Colossal Skyturtle: bounces {}", g.player(p).name, g.perm(t).name);
-    if ability_window_card(g, p, c, "return target creature to its owner's hand", None, Some(t))? && live(g, t) {
+    let mut t = t;
+    if ability_window_card(
+        g,
+        p,
+        c,
+        "return target creature to its owner's hand",
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::creature),
+    )? && live(g, t)
+    {
         apply_removal(g, Some(p), t, "bounce", None)?;
     }
     Ok(true)

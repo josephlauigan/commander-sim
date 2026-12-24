@@ -435,12 +435,10 @@ fn sweep(decks: &[&str]) -> BTreeMap<String, Out> {
 /// abilities that are not offered Rings' copy, each with why. They are decisions for JD (see
 /// `rust/agents/report-model-gaps-b2.md`): not one of them is an activated ability Rings could copy, or the probe cannot
 /// set the position up. An entry that is now offered (or no longer found) fails the test: take it off the list.
-const EXCEPTIONS: &[(&str, &str)] = &[
-    (
-        "noctis: Bolas's Citadel #0",
-        "playing the top card of the library (Citadel's static permission): a spell cast, not an ability",
-    ),
-];
+const EXCEPTIONS: &[(&str, &str)] = &[(
+    "noctis: Bolas's Citadel #0",
+    "playing the top card of the library (Citadel's static permission): a spell cast, not an ability",
+)];
 
 /// both boards: a key is bad if either board shows it unanswered, offered if either board offers it
 fn both_boards() -> BTreeMap<String, Out> {

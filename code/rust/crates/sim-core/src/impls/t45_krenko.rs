@@ -222,7 +222,16 @@ pub fn chirurgeon_regen(g: &mut Game, m: PermId) -> Res<bool> {
     crate::glog!(g, "    {} sacrifices {} to Goblin Chirurgeon", g.player(p).name, g.perm(f).name);
     die(g, f, "sac")?;
     let label = format!("regenerate {}", g.perm(m).name);
-    if !ability_window(g, p, Some(ch), &label, Some(4.0), Some(m))? || !g.perm(m).on_bf {
+    let mut m = m;
+    if !ability_window(
+        g,
+        p,
+        Some(ch),
+        &label,
+        Some(4.0),
+        crate::engine::stack::aim(&mut m, crate::engine::stack::rule::creature),
+    )? || !g.perm(m).on_bf
+    {
         return Ok(false);
     }
     g.perm_mut(m).tapped = true;
@@ -436,7 +445,16 @@ fn untap_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)?;
     g.perm_mut(src).tapped = true;
     let label = format!("untap {}", g.perm(m).name);
-    if ability_window(g, p, Some(src), &label, None, Some(m))? && live(g, m) {
+    let mut m = m;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        &label,
+        None,
+        crate::engine::stack::aim(&mut m, move |g: &Game, n| crate::engine::stack::rule::yours(p)(g, n)),
+    )? && live(g, m)
+    {
         g.perm_mut(m).tapped = false;
         crate::glog!(g, "    {} untaps {}", g.perm(src).name, g.perm(m).name);
     }

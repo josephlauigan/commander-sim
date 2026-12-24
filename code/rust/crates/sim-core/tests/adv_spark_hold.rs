@@ -477,7 +477,10 @@ fn f2_garth_in_library_with_an_uncastable_tutor_does_not_hold_spark() {
 /// a tax: Sphere of Resistance (each spell costs {1} more) makes Garth six with five mana sources
 #[test]
 fn f3_a_tax_that_prices_garth_out_of_next_turns_mana_releases_the_hold() {
-    let mut g = build("scion_dragons_retired", &Cfg { garth: G::Z(Z::Hand), season: Z::Hand, twin: Z::Hand, tutors: 0, lands: 5 });
+    let mut g = build(
+        "scion_dragons_retired",
+        &Cfg { garth: G::Z(Z::Hand), season: Z::Hand, twin: Z::Hand, tutors: 0, lands: 5 },
+    );
     assert!(spark_hold(&g, P0));
     assert!(g.db.id("Sphere of Resistance").is_some(), "Sphere of Resistance is in the card database");
     perm(&mut g, P1, "Sphere of Resistance");
@@ -491,7 +494,10 @@ fn f3_a_tax_that_prices_garth_out_of_next_turns_mana_releases_the_hold() {
 /// Garth countered after Spark was held: the hold ends, Spark is offered
 #[test]
 fn f4_garth_countered_releases_the_hold() {
-    let mut g = build("scion_dragons_retired", &Cfg { garth: G::Z(Z::Hand), season: Z::Hand, twin: Z::Hand, tutors: 0, lands: 7 });
+    let mut g = build(
+        "scion_dragons_retired",
+        &Cfg { garth: G::Z(Z::Hand), season: Z::Hand, twin: Z::Hand, tutors: 0, lands: 7 },
+    );
     assert!(spark_hold(&g, P0));
     put(&mut g, P0, GARTH, Z::Gy);
     assert!(!spark_hold(&g, P0));
@@ -512,7 +518,10 @@ fn f5_stolen_phased_token_garth_release_and_spark_copies_something_else_consiste
 /// four lands and no land in hand: next turn four mana against Garth's five, so the hold is off
 #[test]
 fn f6_four_lands_and_no_land_in_hand_cannot_reach_garths_five() {
-    let g = build("scion_dragons_retired", &Cfg { garth: G::Z(Z::Hand), season: Z::Hand, twin: Z::Hand, tutors: 0, lands: 4 });
+    let g = build(
+        "scion_dragons_retired",
+        &Cfg { garth: G::Z(Z::Hand), season: Z::Hand, twin: Z::Hand, tutors: 0, lands: 4 },
+    );
     assert!(!spark_hold(&g, P0));
 }
 

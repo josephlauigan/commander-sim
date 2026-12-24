@@ -805,7 +805,10 @@ fn passage_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     g.perm_mut(l).tapped = true;
     let cd = g.perm(l).card();
-    run_w(g, p, None, Some(cd), "can't be blocked", Some(m), 0.0, |g, _| {
+    let at = std::cell::Cell::new(m);
+    let aim = crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::creature);
+    run_w(g, p, None, Some(cd), "can't be blocked", aim, 0.0, |g, _| {
+        let m = at.get();
         if live(g, m) {
             let st = g.turn_stamp();
             g.perm_mut(m).data.set(DataKey::Unbl, Val::Stamp(st));
@@ -1032,27 +1035,39 @@ pub(crate) fn torque_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
-    ability_run_w(g, p, Some(src), None, "target permanent becomes an artifact", None, Some(t), 0.0, |g, is_copy| {
-        let mut t = t;
-        if is_copy && crate::human::is_human(g, p) {
-            // "you may choose a new target for the copy": a nonland permanent
-            let now: Vec<PermId> = crate::human::karn::targets(g, p)
-                .into_iter()
-                .filter(|&x| !g.perm(x).ttypes.contains(&"land"))
-                .collect();
-            let prompt = "The copy of Liquimetal Torque's ability: which permanent becomes an artifact?";
-            if !now.is_empty()
-                && let Some(x) = crate::human::cards::pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
-            {
-                t = x;
+    let at = std::cell::Cell::new(t);
+    ability_run_w(
+        g,
+        p,
+        Some(src),
+        None,
+        "target permanent becomes an artifact",
+        None,
+        crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::nonland),
+        0.0,
+        |g, is_copy| {
+            let mut t = at.get();
+            if is_copy && crate::human::is_human(g, p) {
+                // "you may choose a new target for the copy": a nonland permanent
+                let now: Vec<PermId> = crate::human::karn::targets(g, p)
+                    .into_iter()
+                    .filter(|&x| !g.perm(x).ttypes.contains(&"land"))
+                    .collect();
+                let prompt = "The copy of Liquimetal Torque's ability: which permanent becomes an artifact?";
+                if !now.is_empty()
+                    && let Some(x) =
+                        crate::human::cards::pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
+                {
+                    t = x;
+                }
             }
-        }
-        if live(g, t) {
-            let st = g.turn_stamp();
-            g.perm_mut(t).data.set(DataKey::Artifact, Val::Stamp(st));
-        }
-        Ok(())
-    })?;
+            if live(g, t) {
+                let st = g.turn_stamp();
+                g.perm_mut(t).data.set(DataKey::Artifact, Val::Stamp(st));
+            }
+            Ok(())
+        },
+    )?;
     Ok(true)
 }
 
@@ -1159,7 +1174,7 @@ fn run_w(
     src: Option<PermId>,
     cd: Option<CardId>,
     name: &str,
-    target: Option<PermId>,
+    target: Option<crate::engine::stack::AimCell>,
     worth: f64,
     eff: impl FnMut(&mut Game, bool) -> crate::flow::Res,
 ) -> crate::flow::Res<bool> {

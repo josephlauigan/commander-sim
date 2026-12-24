@@ -22,10 +22,7 @@ use crate::engine::pool::Restr;
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::cast_window;
-use crate::engine::stack::{
-    abilities_answered, ability_run, ability_window, ability_window_card, equip_to, stack_window, target_window,
-    trigger_window,
-};
+use crate::engine::stack::{ability_run, ability_window, ability_window_card, equip_to, target_window, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{
     card_name, card_tag, chasm, commander_out, epow, equipped, etgh, find, has, has_type, indestructible,
@@ -42,7 +39,7 @@ use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::t45_urdragon_combos::{garth_line_alive, ready_garth, scion_seat};
 use crate::pysum::PySum;
 use crate::satsum::SatSum;
-use crate::state::{Ctx, DataKey, Game, StackItem, StackKind, Val};
+use crate::state::{Ctx, DataKey, Game, Val};
 use crate::sym::{Sym, intern};
 use crate::tag::Tag;
 use indexmap::IndexMap;
@@ -58,37 +55,6 @@ fn first_max<T: Copy, K: PartialOrd>(xs: &[T], key: impl Fn(T) -> K) -> Option<T
         }
     }
     best.map(|b| b.0)
-}
-
-/// Python's `ability_window(g, p, src.cd, ...)`: an activated ability whose source is a card (a land, or a
-/// planeswalker's loyalty ability named by its card): {imp} 3 unless given, no source permanent
-fn card_ability_window(
-    g: &mut Game,
-    p: PlayerId,
-    cd: CardId,
-    name: &str,
-    imp: Option<f64>,
-    target: Option<PermId>,
-) -> Res<bool> {
-    if g.over || !abilities_answered(g, Some(p)) {
-        return Ok(true);
-    }
-    let it = StackItem {
-        id: g.stack_pushes + 1,
-        controller: p,
-        card: Some(cd),
-        ctx: Ctx { target, ..Ctx::default() },
-        zone: "ability",
-        imp: imp.unwrap_or(3.0),
-        aff: vec![],
-        generic: false,
-        kind: StackKind::Ability,
-        name: format!("{}: {name}", g.db.get(cd).name),
-        passed: vec![],
-        countered: false,
-        countered_by: None,
-    };
-    stack_window(g, p, it)
 }
 
 fn is_creature_card(g: &Game, c: CardId) -> bool {
@@ -582,7 +548,16 @@ fn vraska_minus2(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
     let cd = g.perm(src).cd.unwrap();
     pw_use(g, src, -2)?;
     crate::glog!(g, "  {} uses Vraska -2: {} becomes a Treasure", g.player(p).name, g.perm(t).name);
-    if card_ability_window(g, p, cd, "-2", None, Some(t))? && g.perm(t).on_bf {
+    let mut t = t;
+    if crate::engine::stack::ability_window_card(
+        g,
+        p,
+        cd,
+        "-2",
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::creature),
+    )? && g.perm(t).on_bf
+    {
         // the card itself goes nowhere (Python: leave without to_zone_card)
         let q = g.perm(t).owner;
         leave(g, t)?;
@@ -598,7 +573,7 @@ fn vraska_minus9(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
     }
     let cd = g.perm(src).cd.unwrap();
     pw_use(g, src, -9)?;
-    if !card_ability_window(g, p, cd, "-9", Some(10.0), None)? {
+    if !crate::engine::stack::ability_window_card(g, p, cd, "-9", Some(10.0), None)? {
         return Ok(true);
     }
     if repl::poison_ok(g, q) {
@@ -4704,7 +4679,11 @@ fn latulla_hit(g: &mut Game, src: Src, _p: PlayerId, a: PermId, d: PlayerId, _dm
         .perms
         .iter()
         .copied()
-        .filter(|&m| !g.perm(m).phased && crate::engine::values::is_artifact_perm(g, m) && !crate::engine::values::untargetable(g, m))
+        .filter(|&m| {
+            !g.perm(m).phased
+                && crate::engine::values::is_artifact_perm(g, m)
+                && !crate::engine::values::untargetable(g, m)
+        })
         .collect();
     let Some(t) = first_max(&arts, |m| crate::engine::values::pval(g, m)) else { return Ok(()) };
     if trigger_window(g, o, Some(src), "destroy an artifact", None)? {

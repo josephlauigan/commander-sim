@@ -586,9 +586,11 @@ fn glitters(g: &Game, p: PlayerId, _a: PermId, _m: PermId) -> (i32, i32) {
     let pl = g.player(p);
     let both = Types::union(Types::ARTIFACT, Types::ENCHANTMENT);
     let lands = pl.lands.iter().filter(|l| !pl.perms.contains(l));
-    let here = pl.perms.iter().chain(lands).filter(|&&x| {
-        g.perm(x).on_bf && !g.perm(x).phased && crate::engine::values::ptypes(g, x).has(both)
-    });
+    let here = pl
+        .perms
+        .iter()
+        .chain(lands)
+        .filter(|&&x| g.perm(x).on_bf && !g.perm(x).phased && crate::engine::values::ptypes(g, x).has(both));
     let k = here.count() as i32 + crate::engine::values::artifact_tokens(g, p) as i32;
     (k, k)
 }
@@ -2099,7 +2101,15 @@ fn walker_go(g: &mut Game, src: PermId, p: PlayerId, i: i64) -> Res<bool> {
     };
     let perm = aim.iter().flatten().find_map(|&t| if let Tgt::Perm(m) = t { Some(m) } else { None });
     g.walker_aim = aim;
-    let r = walker_pay_run(g, src, p, i as usize, perm, &mut |g| (ab.eff)(g, p, src));
+    let r = walker_pay_run(g, src, p, i as usize, perm, &mut |g, now| {
+        // a target changed on the stack is the one the ability acts on (CR 115.7)
+        if let (Some(was), Some(now), Some(aim)) = (perm, now, g.walker_aim.as_mut()) {
+            for t in aim.iter_mut().filter(|t| **t == Tgt::Perm(was)) {
+                *t = Tgt::Perm(now);
+            }
+        }
+        (ab.eff)(g, p, src)
+    });
     g.walker_aim = None;
     r
 }
@@ -2172,6 +2182,25 @@ pub(crate) fn aimed_player(g: &mut Game, pick: impl FnOnce(&Game) -> Option<Play
     aim.into_iter().find_map(|t| if let Tgt::Player(q) = t { Some(q) } else { None }).filter(|&q| g.player(q).alive)
 }
 
+/// may the target of loyalty ability `i` of p's walker `name` be permanent `n`? (its card's words)
+fn walker_target(g: &Game, name: &str, i: usize, p: PlayerId, n: PermId) -> bool {
+    use crate::engine::stack::rule;
+    let colored = || crate::engine::values::colors_of(g, n) != crate::cards::Colors::NONE;
+    match (name, i) {
+        ("Ugin, the Ineffable", 1) => colored(),
+        ("Ugin, the Spirit Dragon", 0) => rule::creature_or_walker(g, n),
+        ("Karn Liberated", 1) => true,
+        ("Teferi, Time Raveler", 1) => rule::artifact_or_creature(g, n) || rule::artifact_or_enchantment(g, n),
+        ("Sorin, Imperious Bloodlord", 0) => g.is_creature(n) && g.perm(n).owner == p,
+        ("Tezzeret the Seeker", 0) => rule::artifact(g, n),
+        ("Tezzeret, Cruel Captain", 0) => rule::artifact_or_creature(g, n),
+        (THEORIST, 1) => rule::artifact_or_creature(g, n) && g.perm(n).owner != p,
+        ("Teferi, Who Slows the Sunset", 0) => rule::artifact_or_creature(g, n) || !rule::nonland(g, n),
+        (crate::impls::arzakon::ARZAKON, 0) => rule::creature_or_walker(g, n),
+        _ => g.is_creature(n),
+    }
+}
+
 /// The body of `walker_go`: pay loyalty ability `i` of `src` (p's walker), run it through the ability window with
 /// `target` (None for an ability that aims at nothing, or chooses as it resolves), then `eff` as it resolves. False if the
 /// ability cannot be used now. A walker whose ability must commit its target on activation (`options` swaps `walker_go`
@@ -2182,7 +2211,7 @@ pub(crate) fn walker_pay_run(
     p: PlayerId,
     i: usize,
     target: Option<PermId>,
-    eff: &mut dyn FnMut(&mut Game) -> Res,
+    eff: &mut dyn FnMut(&mut Game, Option<PermId>) -> Res,
 ) -> Res<bool> {
     let ab = walker_abilities(g, src)[i];
     let delta = ab.delta + loyalty_extra(g, p);
@@ -2206,7 +2235,14 @@ pub(crate) fn walker_pay_run(
     }
     let imp = if delta <= -5 { Some(8.0) } else { None };
     // the person's Rings of Brighthearth may copy it (a copy runs the effect again, choosing anew)
-    crate::engine::stack::ability_run(g, p, Some(src), None, &format!("{delta:+}"), imp, target, eff)?;
+    let at = target.map(std::cell::Cell::new);
+    let name = card_name(g, src).to_string();
+    let more = g.walker_aim.as_ref().is_some_and(|a| a.len() > 1);
+    let aim = at.as_ref().and_then(|c| crate::engine::stack::aim_cell(c, move |g, n| walker_target(g, &name, i, p, n)));
+    let aim = if more { aim.map(crate::engine::stack::AimCell::one_of_more) } else { aim };
+    crate::engine::stack::ability_run(g, p, Some(src), None, &format!("{delta:+}"), imp, aim, |g| {
+        eff(g, at.as_ref().map(std::cell::Cell::get))
+    })?;
     if on(g, src, p) && g.perm(src).loyalty.unwrap_or(0) <= 0 {
         leave(g, src)?;
         to_zone_card(g, src, Zone::Gy);
@@ -2586,7 +2622,22 @@ fn otawara_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::glog!(g, "  {} channels Otawara", player_name(g, p));
     // an ability on the stack: it can be countered
     let what = "return target permanent to its owner's hand";
-    if crate::engine::stack::ability_window_card(g, p, c, what, None, Some(t))? && g.perm(t).on_bf {
+    let mut t = t;
+    if crate::engine::stack::ability_window_card(
+        g,
+        p,
+        c,
+        what,
+        None,
+        crate::engine::stack::aim(&mut t, |g, n| {
+            let k = crate::engine::values::ptypes(g, n);
+            k.has(Types::union(
+                Types::union(Types::ARTIFACT, Types::CREATURE),
+                Types::union(Types::ENCHANTMENT, Types::PLANESWALKER),
+            ))
+        }),
+    )? && g.perm(t).on_bf
+    {
         apply_removal(g, Some(p), t, "bounce", None)?;
     }
     Ok(true)
@@ -3398,8 +3449,13 @@ fn theorist_bounce(g: &mut Game, p: PlayerId, src: PermId) -> Res {
 /// paid and the ability can be responded to. As it resolves only the committed targets that are still legal are
 /// bounced (CR 608.2b); it never switches to another one.
 fn theorist_go(g: &mut Game, src: PermId, p: PlayerId, i: i64) -> Res<bool> {
-    let ts = theorist_targets(g, p, src);
-    walker_pay_run(g, src, p, i as usize, ts.first().copied(), &mut |g| {
+    let mut ts = theorist_targets(g, p, src);
+    let first = ts.first().copied();
+    g.walker_aim = Some(ts.iter().map(|&t| Tgt::Perm(t)).collect()); // (how many: one redirect may not take "the" target)
+    let r = walker_pay_run(g, src, p, i as usize, first, &mut |g, now| {
+        if let (Some(n), Some(t)) = (now, ts.first_mut()) {
+            *t = n; // changed on the stack
+        }
         let cols = crate::engine::values::colors_of(g, src);
         for &t in &ts {
             if theorist_legal(g, p, cols, t) {
@@ -3407,7 +3463,9 @@ fn theorist_go(g: &mut Game, src: PermId, p: PlayerId, i: i64) -> Res<bool> {
             }
         }
         Ok(())
-    })
+    });
+    g.walker_aim = None;
+    r
 }
 
 /// the framework's options, with the -2's action swapped for `theorist_go` (the same `arg`, so it is still ability 1)

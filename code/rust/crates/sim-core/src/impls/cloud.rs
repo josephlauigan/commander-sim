@@ -617,7 +617,18 @@ fn squire_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     }
     let Some((e, to)) = squire_target(g, p, src) else { return Ok(false) };
     g.perm_mut(src).tapped = true;
-    if ability_window(g, p, Some(src), "attach Equipment", Some(5.0), Some(to))? && live(g, e) && live(g, to) {
+    let mut to = to;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        "attach Equipment",
+        Some(5.0),
+        crate::engine::stack::aim(&mut to, crate::engine::stack::rule::yours(p))
+            .map(crate::engine::stack::Aim::one_of_more),
+    )? && live(g, e)
+        && live(g, to)
+    {
         attach(g, e, to);
     }
     Ok(true)
@@ -955,6 +966,7 @@ pub fn zack_sacrifice_with(g: &mut Game, src: PermId, p: PlayerId, target: i64, 
         Some(e) => vec![e],
         None => max_by(&all, |e| pval(g, e)).into_iter().collect(),
     };
+    let at = std::cell::Cell::new(t);
     crate::engine::zones::die(g, src, intern("sac"))?; // Zack is sacrificed as a cost: it happens first
     crate::engine::stack::ability_run_w(
         g,
@@ -963,10 +975,10 @@ pub fn zack_sacrifice_with(g: &mut Game, src: PermId, p: PlayerId, target: i64, 
         None,
         "sacrifice: indestructible",
         Some(8.0),
-        Some(t),
+        crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::yours(p)),
         0.0,
         |g, is_copy| {
-            let mut t = t;
+            let mut t = at.get();
             if is_copy && crate::human::is_human(g, p) {
                 // "you may choose a new target for the copy": another creature you control
                 let now: Vec<PermId> =

@@ -580,15 +580,26 @@ fn activate_key(g: &mut Game, p: PlayerId, k: PermId, w: PermId) -> Res<bool> {
     }
     g.perm_mut(k).tapped = true; // the cost
     crate::glog!(g, "  {} activates {}: untap Thran Weaponry", g.player(p).name, g.perm(k).name);
-    ability_run(g, p, Some(k), None, "untap Thran Weaponry", Some(4.0), Some(w), |g| {
-        if key_target_ok(g, k, w) && g.perm(w).tapped {
-            g.perm_mut(w).tapped = false;
-            untapped(g, w);
-            crate::glog!(g, "    Thran Weaponry untaps");
-            crate::engine::life::check_state(g)?; // the pump has ended: creatures that need it die now
-        }
-        Ok(())
-    })?;
+    let at = std::cell::Cell::new(w);
+    ability_run(
+        g,
+        p,
+        Some(k),
+        None,
+        "untap Thran Weaponry",
+        Some(4.0),
+        crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::artifact),
+        |g| {
+            let w = at.get();
+            if key_target_ok(g, k, w) && g.perm(w).tapped {
+                g.perm_mut(w).tapped = false;
+                untapped(g, w);
+                crate::glog!(g, "    Thran Weaponry untaps");
+                crate::engine::life::check_state(g)?; // the pump has ended: creatures that need it die now
+            }
+            Ok(())
+        },
+    )?;
     Ok(live(g, w) && !g.perm(w).tapped)
 }
 

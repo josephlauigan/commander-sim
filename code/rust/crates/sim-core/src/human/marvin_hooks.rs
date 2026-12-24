@@ -131,22 +131,33 @@ fn aimed(
     let name = format!("{what}: {}", g.perm(t).name);
     let cd = g.perm(m).cd;
     let (src, card) = if gone { (None, cd) } else { (Some(m), None) };
-    stack::ability_run_w(g, p, src, card, &name, None, Some(t), 0.0, |g, is_copy| {
-        let mut t = t;
-        if is_copy {
-            let c: Vec<PermId> = cands.iter().copied().filter(|&x| live(g, x)).collect();
-            let prompt = format!("The copy of {}'s ability: which target?", g.perm(m).name);
-            if !c.is_empty()
-                && let Some(x) = pick_perm(g, p, "target", &prompt, &c, Some("keep the target"))?
-            {
-                t = x;
+    let at = std::cell::Cell::new(t);
+    stack::ability_run_w(
+        g,
+        p,
+        src,
+        card,
+        &name,
+        None,
+        crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::among(&cands)),
+        0.0,
+        |g, is_copy| {
+            let mut t = at.get();
+            if is_copy {
+                let c: Vec<PermId> = cands.iter().copied().filter(|&x| live(g, x)).collect();
+                let prompt = format!("The copy of {}'s ability: which target?", g.perm(m).name);
+                if !c.is_empty()
+                    && let Some(x) = pick_perm(g, p, "target", &prompt, &c, Some("keep the target"))?
+                {
+                    t = x;
+                }
             }
-        }
-        if live(g, t) {
-            eff(g, t)?;
-        }
-        Ok(())
-    })?;
+            if live(g, t) {
+                eff(g, t)?;
+            }
+            Ok(())
+        },
+    )?;
     crate::engine::life::check_state(g)?;
     Ok(None)
 }
@@ -540,16 +551,31 @@ fn damage_ability(
         Tgt::Player(q) => g.player(q).name.to_string(),
         Tgt::Perm(x) => g.perm(x).name.to_string(),
     };
-    stack::ability_run_w(g, p, src, card, &format!("{n} damage to {what}"), None, tp, 0.0, |g, is_copy| {
-        let mut t = t;
-        if is_copy
-            && let Some(x) =
-                pick_any_target(g, p, m, &format!("The copy of {human_name}'s ability: {n} damage to which target?"))?
-        {
-            t = x;
-        }
-        ping(g, p, m, t, n)
-    })?;
+    let at = tp.map(std::cell::Cell::new);
+    stack::ability_run_w(
+        g,
+        p,
+        src,
+        card,
+        &format!("{n} damage to {what}"),
+        None,
+        at.as_ref().and_then(|c| crate::engine::stack::aim_cell(c, crate::engine::stack::rule::creature_or_walker)),
+        0.0,
+        |g, is_copy| {
+            let mut t = at.as_ref().map_or(t, |c| Tgt::Perm(c.get()));
+            if is_copy
+                && let Some(x) = pick_any_target(
+                    g,
+                    p,
+                    m,
+                    &format!("The copy of {human_name}'s ability: {n} damage to which target?"),
+                )?
+            {
+                t = x;
+            }
+            ping(g, p, m, t, n)
+        },
+    )?;
     crate::engine::life::check_state(g)?;
     Ok(None)
 }

@@ -392,7 +392,17 @@ fn captivating_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool>
         g.perm_mut(m).tapped = true;
     }
     let label = format!("gain control of {}", g.perm(t).name);
-    if ability_window(g, p, Some(src), &label, Some(5.0), Some(t))? && live(g, t) && owner(g, t) != p {
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        &label,
+        Some(5.0),
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::creature),
+    )? && live(g, t)
+        && owner(g, t) != p
+    {
         take_as_vampire(g, p, t, CAPTIVATING)?;
     }
     Ok(true)

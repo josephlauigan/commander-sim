@@ -140,24 +140,35 @@ fn angelic_page(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     g.perm_mut(m).tapped = true;
     let tn = g.perm(t).name;
     crate::glog!(g, "  {} activates Angelic Page: {} gets +1/+1", pname(g, p), tn);
-    stack::ability_run_w(g, p, Some(m), None, &format!("+1/+1 on {tn}"), None, Some(t), 0.0, |g, is_copy| {
-        let mut t = t;
-        if is_copy {
-            // "you may choose a new target for the copy"
-            let now: Vec<PermId> = cre.iter().copied().filter(|&x| alive(g, x)).collect();
-            let prompt = "The copy of Angelic Page's ability: which attacking or blocking creature gets +1/+1?";
-            if !now.is_empty()
-                && let Some(x) = cards::pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
-            {
-                t = x;
+    let at = std::cell::Cell::new(t);
+    stack::ability_run_w(
+        g,
+        p,
+        Some(m),
+        None,
+        &format!("+1/+1 on {tn}"),
+        None,
+        crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::combatant),
+        0.0,
+        |g, is_copy| {
+            let mut t = at.get();
+            if is_copy {
+                // "you may choose a new target for the copy"
+                let now: Vec<PermId> = cre.iter().copied().filter(|&x| alive(g, x)).collect();
+                let prompt = "The copy of Angelic Page's ability: which attacking or blocking creature gets +1/+1?";
+                if !now.is_empty()
+                    && let Some(x) = cards::pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
+                {
+                    t = x;
+                }
             }
-        }
-        if alive(g, t) {
-            let y = g.perm_mut(t);
-            y.eot_pt = (y.eot_pt.0 + 1, y.eot_pt.1 + 1);
-        }
-        Ok(())
-    })?;
+            if alive(g, t) {
+                let y = g.perm_mut(t);
+                y.eot_pt = (y.eot_pt.0 + 1, y.eot_pt.1 + 1);
+            }
+            Ok(())
+        },
+    )?;
     Ok(None)
 }
 
@@ -246,20 +257,31 @@ fn patriarch(g: &mut Game, p: PlayerId, m: PermId, sac: bool) -> Res<Why> {
     }
     let tn = g.perm(t).name;
     crate::glog!(g, "  {} activates Cabal Patriarch: -2/-2 on {}", pname(g, p), tn);
-    stack::ability_run_w(g, p, Some(m), None, &format!("-2/-2 on {tn}"), None, Some(t), 0.0, |g, is_copy| {
-        let mut t = t;
-        if is_copy {
-            // "you may choose a new target for the copy"
-            let now: Vec<PermId> = tg.iter().copied().filter(|&x| g.perm(x).on_bf).collect();
-            let prompt = "The copy of Cabal Patriarch's ability: -2/-2 on which creature?";
-            if !now.is_empty()
-                && let Some(x) = cards::pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
-            {
-                t = x;
+    let at = std::cell::Cell::new(t);
+    stack::ability_run_w(
+        g,
+        p,
+        Some(m),
+        None,
+        &format!("-2/-2 on {tn}"),
+        None,
+        crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::creature),
+        0.0,
+        |g, is_copy| {
+            let mut t = at.get();
+            if is_copy {
+                // "you may choose a new target for the copy"
+                let now: Vec<PermId> = tg.iter().copied().filter(|&x| g.perm(x).on_bf).collect();
+                let prompt = "The copy of Cabal Patriarch's ability: -2/-2 on which creature?";
+                if !now.is_empty()
+                    && let Some(x) = cards::pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
+                {
+                    t = x;
+                }
             }
-        }
-        shrink(g, p, t, 2)
-    })?;
+            shrink(g, p, t, 2)
+        },
+    )?;
     Ok(None)
 }
 
@@ -496,28 +518,39 @@ fn mirage_mirror(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     mana::pay_from_pool(g, p, 2, "");
     let tn = g.perm(t).name;
     crate::glog!(g, "  {} activates Mirage Mirror: a copy of {}", pname(g, p), tn);
-    stack::ability_run_w(g, p, Some(m), None, &format!("becomes a copy of {tn}"), None, Some(t), 0.0, |g, is_copy| {
-        let mut t = t;
-        if is_copy {
-            // "you may choose a new target for the copy"
-            let now: Vec<PermId> = tg.iter().copied().filter(|&x| g.perm(x).on_bf).collect();
-            let prompt = "The copy of Mirage Mirror's ability: become a copy of which permanent?";
-            if !now.is_empty()
-                && let Some(x) = cards::pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
-            {
-                t = x;
+    let at = std::cell::Cell::new(t);
+    stack::ability_run_w(
+        g,
+        p,
+        Some(m),
+        None,
+        &format!("becomes a copy of {tn}"),
+        None,
+        crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::among(&tg)),
+        0.0,
+        |g, is_copy| {
+            let mut t = at.get();
+            if is_copy {
+                // "you may choose a new target for the copy"
+                let now: Vec<PermId> = tg.iter().copied().filter(|&x| g.perm(x).on_bf).collect();
+                let prompt = "The copy of Mirage Mirror's ability: become a copy of which permanent?";
+                if !now.is_empty()
+                    && let Some(x) = cards::pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
+                {
+                    t = x;
+                }
             }
-        }
-        let Some(tcd) = g.perm(t).cd.filter(|_| g.perm(t).on_bf && g.perm(m).on_bf) else { return Ok(()) };
-        // already a copy this turn (a second activation): the Mirror's own card is the one it was before
-        let own = if g.perm(m).data.truthy(DataKey::MirageMirror) { g.perm(m).phys } else { g.perm(m).cd };
-        crate::impls::alela::set_face(g, m, tcd);
-        let x = g.perm_mut(m);
-        x.phys = own;
-        x.data.set(DataKey::MirageMirror, Val::Bool(true));
-        crate::impls::alela::mirror_lists(g, m, g.db.get(tcd).land);
-        crate::engine::life::check_state(g) // a copy of your own legend: the legend rule (you keep one)
-    })?;
+            let Some(tcd) = g.perm(t).cd.filter(|_| g.perm(t).on_bf && g.perm(m).on_bf) else { return Ok(()) };
+            // already a copy this turn (a second activation): the Mirror's own card is the one it was before
+            let own = if g.perm(m).data.truthy(DataKey::MirageMirror) { g.perm(m).phys } else { g.perm(m).cd };
+            crate::impls::alela::set_face(g, m, tcd);
+            let x = g.perm_mut(m);
+            x.phys = own;
+            x.data.set(DataKey::MirageMirror, Val::Bool(true));
+            crate::impls::alela::mirror_lists(g, m, g.db.get(tcd).land);
+            crate::engine::life::check_state(g) // a copy of your own legend: the legend rule (you keep one)
+        },
+    )?;
     Ok(None)
 }
 

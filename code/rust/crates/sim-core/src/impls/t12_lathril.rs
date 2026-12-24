@@ -554,7 +554,16 @@ fn shepherd_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let Some(ts) = tappers(g, p, 4, |_| true) else { return Ok(false) };
     tap_all(g, &ts)?;
     crate::glog!(g, "  {} taps four creatures: destroy {} (Nullmage Shepherd)", pname(g, p), g.perm(t).name);
-    if ability_window(g, p, Some(src), "destroy target artifact or enchantment", None, Some(t))? && live(g, t) {
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        "destroy target artifact or enchantment",
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::artifact_or_enchantment),
+    )? && live(g, t)
+    {
         crate::engine::removal::apply_removal(g, Some(p), t, "destroy", None)?;
     }
     Ok(true)
@@ -600,7 +609,16 @@ fn rhys_regen(g: &mut Game, m: PermId) -> Res<bool> {
     pay(g, p, 0, "B", false)?;
     crate::glog!(g, "    {} pays {{B}} and sacrifices {} to regenerate Rhys", pname(g, p), g.perm(f).name);
     die(g, f, "sac")?;
-    if !ability_window(g, p, Some(m), "regenerate Rhys the Exiled", Some(3.0), Some(m))? || !g.perm(m).on_bf {
+    let mut itself = m;
+    if !ability_window(
+        g,
+        p,
+        Some(m),
+        "regenerate Rhys the Exiled",
+        Some(3.0),
+        crate::engine::stack::aim(&mut itself, crate::engine::stack::rule::untargeted),
+    )? || !g.perm(m).on_bf
+    {
         return Ok(false);
     }
     g.perm_mut(m).tapped = true;

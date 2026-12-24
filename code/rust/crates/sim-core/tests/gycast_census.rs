@@ -34,7 +34,12 @@ fn allowed() -> BTreeSet<String> {
 fn refers(g: &Game, o: &Opt, c: CardId) -> bool {
     o.label.contains(&*g.db.get(c).name)
         || match &o.act {
-            Some(Action::Cast { card, .. } | Action::Removal { card, .. } | Action::Wipe { card, .. } | Action::Face { card, .. }) => *card == c,
+            Some(
+                Action::Cast { card, .. }
+                | Action::Removal { card, .. }
+                | Action::Wipe { card, .. }
+                | Action::Face { card, .. },
+            ) => *card == c,
             Some(Action::Plan { arg, .. } | Action::Ability { arg, .. }) => *arg == c.0 as i64,
             _ => false,
         }
@@ -42,7 +47,10 @@ fn refers(g: &Game, o: &Opt, c: CardId) -> bool {
 
 fn report(failures: Vec<String>, allow: &BTreeSet<String>, used: &BTreeSet<String>) {
     let stale: Vec<&String> = allow.iter().filter(|a| !used.contains(*a)).collect();
-    assert!(failures.is_empty() && stale.is_empty(), "missing (add a way, or a line to gycast_census_allow.txt): {failures:#?}\nlines no longer needed: {stale:#?}");
+    assert!(
+        failures.is_empty() && stale.is_empty(),
+        "missing (add a way, or a line to gycast_census_allow.txt): {failures:#?}\nlines no longer needed: {stale:#?}"
+    );
 }
 
 #[test]
@@ -50,8 +58,10 @@ fn every_cheap_permanent_of_the_noctis_deck_has_a_lurrus_way_and_every_artifact_
     let allow: BTreeSet<String> = allowed().into_iter().filter(|a| !a.starts_with("emet")).collect();
     let (mut failures, mut used) = (vec![], BTreeSet::new());
     // the live Lurrus and Noctis decks and the retired old Noctis list (a test seat) are all checked
-    let seats: Vec<(&str, String)> =
-        ["lurrus", "noctis", "noctis_retired"].into_iter().flat_map(|k| deck(k).into_iter().map(move |n| (k, n))).collect();
+    let seats: Vec<(&str, String)> = ["lurrus", "noctis", "noctis_retired"]
+        .into_iter()
+        .flat_map(|k| deck(k).into_iter().map(move |n| (k, n)))
+        .collect();
     for (key, name) in seats {
         let mut g = table(&[key, "mikaeus"]);
         g.active = Some(P0);
@@ -139,6 +149,9 @@ fn every_emet_selch_instant_and_sorcery_the_ai_casts_from_the_hand_is_cast_from_
     let allow_emet: BTreeSet<String> = allow.iter().filter(|a| a.starts_with("emet")).cloned().collect();
     let stale: Vec<&String> = allow_emet.iter().filter(|a| !used.contains(*a)).collect();
     // (a counterspell is never in the hand's main options: those lines are kept as a note for P2c and are not stale)
-    let stale: Vec<&&String> = stale.iter().filter(|a| !["Counterspell", "Arcane Denial", "Mindbreak Trap"].iter().any(|n| a.ends_with(n))).collect();
+    let stale: Vec<&&String> = stale
+        .iter()
+        .filter(|a| !["Counterspell", "Arcane Denial", "Mindbreak Trap"].iter().any(|n| a.ends_with(n)))
+        .collect();
     assert!(failures.is_empty() && stale.is_empty(), "missing: {failures:#?}\nlines no longer needed: {stale:#?}");
 }

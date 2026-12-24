@@ -404,7 +404,20 @@ fn boseiju_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::glog!(g, "  {} channels Boseiju", g.player(p).name);
     // an ability on the stack: it can be countered
     let what = "destroy target artifact, enchantment or nonbasic land";
-    if crate::engine::stack::ability_window_card(g, p, c, what, None, Some(t))? && g.perm(t).on_bf {
+    let mut t = t;
+    if crate::engine::stack::ability_window_card(
+        g,
+        p,
+        c,
+        what,
+        None,
+        crate::engine::stack::aim(&mut t, move |g: &Game, n| {
+            g.perm(n).owner != p
+                && (crate::engine::stack::rule::artifact_or_enchantment(g, n)
+                    || (!crate::engine::stack::rule::nonland(g, n) && !g.db.get(g.perm(n).card()).basic))
+        }),
+    )? && g.perm(t).on_bf
+    {
         apply_removal(g, Some(p), t, "destroy", None)?;
     }
     Ok(true)
@@ -808,7 +821,22 @@ fn pendelhaven_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.perm_mut(l).tapped = true;
-    if ability_window_card(g, p, g.perm(l).card(), "+1/+2", None, Some(m))? && g.perm(m).on_bf && g.perm(m).owner == p {
+    let mut m = m;
+    if ability_window_card(
+        g,
+        p,
+        g.perm(l).card(),
+        "+1/+2",
+        None,
+        crate::engine::stack::aim(&mut m, move |g: &Game, n| {
+            g.is_creature(n)
+                && g.perm(n).owner == p
+                && crate::engine::values::epow(g, n) == 1
+                && crate::engine::values::etgh(g, n) == 1
+        }),
+    )? && g.perm(m).on_bf
+        && g.perm(m).owner == p
+    {
         let x = g.perm_mut(m);
         x.eot_pt.0 += 1;
         x.eot_pt.1 += 2;

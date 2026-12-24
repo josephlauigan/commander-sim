@@ -169,7 +169,11 @@ fn a_person_who_declines_emet_selch_is_asked_once_per_event_and_again_at_the_nex
     for q in [P1, P2] {
         life::lose_life(&mut g, q, 1, Some(P0), "drain", None).unwrap(); // one effect, two opponents
     }
-    assert_eq!(asked.load(std::sync::atomic::Ordering::SeqCst), 1, "one question for the opponents who lose life together");
+    assert_eq!(
+        asked.load(std::sync::atomic::Ordering::SeqCst),
+        1,
+        "one question for the opponents who lose life together"
+    );
     assert!(g.player(P0).gy.contains(&ex), "declined: still in the graveyard");
     assert!(!gycast::used_this_turn(&g, emet), "declining keeps the once-each-turn permission unused");
     g.tick().unwrap(); // the engine moves on: a new event
@@ -218,7 +222,8 @@ fn a_person_casts_the_top_of_the_graveyard_chain_under_bosium_strip_and_each_is_
 fn a_person_with_a_bosium_strip_chooses_which_milled_card_goes_on_top() {
     let mut g = game();
     perm(&mut g, P0, STRIP);
-    let (island, nw, ritual) = (take(&mut g, P0, "Island"), take(&mut g, P0, "Night's Whisper"), take(&mut g, P0, "Dark Ritual"));
+    let (island, nw, ritual) =
+        (take(&mut g, P0, "Island"), take(&mut g, P0, "Night's Whisper"), take(&mut g, P0, "Dark Ritual"));
     g.player_mut(P0).library.extend([island, nw, ritual]);
     let asked = Arc::new(std::sync::atomic::AtomicUsize::new(0));
     let a = asked.clone();
@@ -233,7 +238,11 @@ fn a_person_with_a_bosium_strip_chooses_which_milled_card_goes_on_top() {
         })),
     );
     zones::mill(&mut g, P0, 3).unwrap();
-    assert_eq!(asked.load(std::sync::atomic::Ordering::SeqCst), 2, "the whole batch is arranged: three cards, two questions");
+    assert_eq!(
+        asked.load(std::sync::atomic::Ordering::SeqCst),
+        2,
+        "the whole batch is arranged: three cards, two questions"
+    );
     assert_eq!(g.player(P0).gy.last(), Some(&nw), "the chosen card is on top");
 }
 

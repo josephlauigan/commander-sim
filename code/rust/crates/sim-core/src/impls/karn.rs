@@ -381,7 +381,16 @@ pub fn combat_pumps(g: &mut Game, p: PlayerId, atk: &[PermId], d: PlayerId, assi
                 continue;
             }
             g.perm_mut(s).tapped = true;
-            if !crate::engine::stack::ability_window(g, q, Some(s), &what, None, Some(w))? || !live(g, w) {
+            let mut w = w;
+            if !crate::engine::stack::ability_window(
+                g,
+                q,
+                Some(s),
+                &what,
+                None,
+                crate::engine::stack::aim(&mut w, |g, n| crate::engine::values::has_type(g, n, "assembly-worker")),
+            )? || !live(g, w)
+            {
                 continue;
             }
             let x = g.perm_mut(w);

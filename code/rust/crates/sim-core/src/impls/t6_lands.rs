@@ -208,8 +208,15 @@ fn eiganjo_channel(g: &mut Game, c: CardId, who: PlayerId, t: PermId) -> Res<boo
     }
     crate::engine::zones::channel_discard(g, who, c)?; // a discard: one event, before the ability
     crate::glog!(g, "  {} channels Eiganjo: 4 damage to {}", g.player(who).name, g.perm(t).name);
-    if ability_window_card(g, who, c, "4 damage to an attacking or blocking creature", None, Some(t))?
-        && g.perm(t).on_bf
+    let mut t = t;
+    if ability_window_card(
+        g,
+        who,
+        c,
+        "4 damage to an attacking or blocking creature",
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::combatant),
+    )? && g.perm(t).on_bf
     {
         apply_removal(g, Some(who), t, "dmg4", None)?;
     }
@@ -910,7 +917,16 @@ fn smash_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
 /// defender against an attacker worth at least 5 (phasing it out of the attack)
 fn gates_phase(g: &mut Game, p: PlayerId, l: PermId) -> Res<Option<PermId>> {
     let Some(t) = super::common::best_opp_creature(g, p, |m| pval(g, m) >= 3.0) else { return Ok(None) };
-    if ability_window_card(g, p, g.perm(l).card(), "target creature phases out", None, Some(t))? && g.perm(t).on_bf {
+    let mut t = t;
+    if ability_window_card(
+        g,
+        p,
+        g.perm(l).card(),
+        "target creature phases out",
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::creature),
+    )? && g.perm(t).on_bf
+    {
         g.perm_mut(t).phased = true;
         if !g.control_links.is_empty() {
             crate::engine::control::end_links(g);
@@ -999,7 +1015,16 @@ fn gates_defend(
     for _ in 0..crate::engine::hooks::enters_trigger_times(g, d, Some(l), Some(l)) {
         let remaining: Vec<_> = mine.iter().copied().filter(|&a| !g.perm(a).phased && g.perm(a).on_bf).collect();
         let Some(big) = max_by(&remaining, |a| pval(g, a)).filter(|&a| pval(g, a) >= 5.0) else { break };
-        if ability_window_card(g, d, c, "target creature phases out", None, Some(big))? && g.perm(big).on_bf {
+        let mut big = big;
+        if ability_window_card(
+            g,
+            d,
+            c,
+            "target creature phases out",
+            None,
+            crate::engine::stack::aim(&mut big, crate::engine::stack::rule::creature),
+        )? && g.perm(big).on_bf
+        {
             g.perm_mut(big).phased = true;
             if !g.control_links.is_empty() {
                 crate::engine::control::end_links(g);

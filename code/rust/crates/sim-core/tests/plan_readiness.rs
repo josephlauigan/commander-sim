@@ -108,7 +108,11 @@ fn readiness_reads_held_and_in_play_per_pieces_row() {
     lands(&mut g, P0, "Swamp", 1, false);
     let r = plan_data::readiness(&l, &g, P0);
     assert_eq!(r[4], (true, true), "Swamp on the battlefield");
-    assert_eq!(r[5], (true, false), "counts [2]: a Swamp on the battlefield and an Island in hand: two held, one in play");
+    assert_eq!(
+        r[5],
+        (true, false),
+        "counts [2]: a Swamp on the battlefield and an Island in hand: two held, one in play"
+    );
     lands(&mut g, P0, "Island", 1, false);
     let r = plan_data::readiness(&l, &g, P0);
     assert_eq!(r[5], (true, true), "a Swamp and an Island on the battlefield");

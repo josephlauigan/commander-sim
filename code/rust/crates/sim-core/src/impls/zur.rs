@@ -217,7 +217,16 @@ fn guildmage_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     pay(g, p, 2, "W", false)?;
     crate::glog!(g, "  {} activates Azorius Guildmage: tap {}", pname(g, p), g.perm(t).name);
     let name = format!("tap {}", g.perm(t).name);
-    if ability_window(g, p, Some(src), &name, None, Some(t))? && crate::engine::ward::pay_ward(g, p, t)? {
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        &name,
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::creature),
+    )? && crate::engine::ward::pay_ward(g, p, t)?
+    {
         g.perm_mut(t).tapped = true;
     }
     Ok(true)
@@ -308,7 +317,16 @@ fn wanderer_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         let x = g.perm_mut(src);
         x.loyalty = Some(x.loyalty.unwrap_or(0) + 1);
         crate::glog!(g, "  {} uses The Eternal Wanderer +1", pname(g, p));
-        if ability_window(g, p, Some(src), "+1", None, Some(t))? && g.perm(t).on_bf {
+        let mut t = t;
+        if ability_window(
+            g,
+            p,
+            Some(src),
+            "+1",
+            None,
+            crate::engine::stack::aim(&mut t, crate::engine::stack::rule::artifact_or_creature),
+        )? && g.perm(t).on_bf
+        {
             wanderer_exile(g, p, t)?;
         }
     } else if arg == WANDERER_ZERO {

@@ -395,7 +395,16 @@ fn shizo_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.perm_mut(l).tapped = true;
-    if ability_window_card(g, p, g.perm(l).card(), "gains fear", None, Some(m))? && live(g, m) {
+    let mut m = m;
+    if ability_window_card(
+        g,
+        p,
+        g.perm(l).card(),
+        "gains fear",
+        None,
+        crate::engine::stack::aim(&mut m, |g, n| g.is_creature(n) && crate::cardcode::is_legendary(g, n)),
+    )? && live(g, m)
+    {
         eot_kw(g, m, "fear");
         crate::glog!(g, "    {} gains fear until end of turn (Shizo)", g.perm(m).name);
     }

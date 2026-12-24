@@ -584,23 +584,34 @@ fn obelisk(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     g.perm_mut(m).tapped = true;
     die(g, m, "sac")?;
     crate::glog!(g, "  {} activates Unstable Obelisk", g.player(p).name);
-    stack::ability_run_w(g, p, Some(m), None, "destroy target permanent", Some(6.0), Some(t), 0.0, |g, is_copy| {
-        let mut t = t;
-        if is_copy {
-            // "you may choose a new target for the copy"
-            let now = targets(g, p);
-            let prompt = "The copy of Unstable Obelisk's ability: destroy which permanent?";
-            if !now.is_empty()
-                && let Some(x) = cards::pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
-            {
-                t = x;
+    let at = std::cell::Cell::new(t);
+    stack::ability_run_w(
+        g,
+        p,
+        Some(m),
+        None,
+        "destroy target permanent",
+        Some(6.0),
+        crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::permanent),
+        0.0,
+        |g, is_copy| {
+            let mut t = at.get();
+            if is_copy {
+                // "you may choose a new target for the copy"
+                let now = targets(g, p);
+                let prompt = "The copy of Unstable Obelisk's ability: destroy which permanent?";
+                if !now.is_empty()
+                    && let Some(x) = cards::pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
+                {
+                    t = x;
+                }
             }
-        }
-        if live(g, t) && !(g.perm(t).owner != p && untargetable(g, t)) {
-            crate::engine::removal::apply_removal(g, Some(p), t, "destroy", None)?;
-        }
-        Ok(())
-    })?;
+            if live(g, t) && !(g.perm(t).owner != p && untargetable(g, t)) {
+                crate::engine::removal::apply_removal(g, Some(p), t, "destroy", None)?;
+            }
+            Ok(())
+        },
+    )?;
     crate::engine::life::check_state(g)?;
     Ok(None)
 }
@@ -747,8 +758,9 @@ fn ping_once(g: &mut Game, p: PlayerId, m: PermId, t: Target) -> Res {
     g.bf_ver += 1;
     super::combos::die_if_lethal(g, m)?; // 0/0: it dies before anyone has priority, and the ping still resolves
     crate::glog!(g, "  {} removes a counter from Walking Ballista", g.player(p).name);
-    let tp = if let Target::Perm(x) = t { Some(x) } else { None };
+    let at = if let Target::Perm(x) = t { Some(std::cell::Cell::new(x)) } else { None };
     let mut hit = |g: &mut Game| -> Res {
+        let t = at.as_ref().map_or(t, |c| Target::Perm(c.get())); // changed on the stack
         let alive = match t {
             Target::Player(q) => g.player(q).alive,
             Target::Perm(x) => live(g, x),
@@ -759,10 +771,28 @@ fn ping_once(g: &mut Game, p: PlayerId, m: PermId, t: Target) -> Res {
         Ok(())
     };
     if live(g, m) {
-        stack::ability_run(g, p, Some(m), None, "1 damage", None, tp, &mut hit)?;
+        stack::ability_run(
+            g,
+            p,
+            Some(m),
+            None,
+            "1 damage",
+            None,
+            at.as_ref().and_then(|c| crate::engine::stack::aim_cell(c, crate::engine::stack::rule::creature_or_walker)),
+            &mut hit,
+        )?;
     } else {
         let cd = g.perm(m).cd;
-        stack::ability_run(g, p, None, cd, "1 damage", None, tp, &mut hit)?; // the ability, whose source is gone
+        stack::ability_run(
+            g,
+            p,
+            None,
+            cd,
+            "1 damage",
+            None,
+            at.as_ref().and_then(|c| crate::engine::stack::aim_cell(c, crate::engine::stack::rule::creature_or_walker)),
+            &mut hit,
+        )?; // the ability, whose source is gone
     }
     crate::engine::life::check_state(g)
 }
@@ -831,25 +861,36 @@ fn pump(
     cands: &[PermId],
 ) -> Res<Why> {
     let what = format!("{} gets +{}/+{}", g.perm(t).name, by.0, by.1);
-    stack::ability_run_w(g, p, src, card, &what, None, Some(t), 0.0, |g, is_copy| {
-        let mut t = t;
-        if is_copy {
-            let now: Vec<PermId> = cands.iter().copied().filter(|&x| live(g, x)).collect();
-            let prompt = format!("The copy of the ability: which Assembly-Worker gets +{}/+{}?", by.0, by.1);
-            if !now.is_empty()
-                && let Some(x) = cards::pick_perm(g, p, "target", &prompt, &now, Some("keep the target"))?
-            {
-                t = x;
+    let at = std::cell::Cell::new(t);
+    stack::ability_run_w(
+        g,
+        p,
+        src,
+        card,
+        &what,
+        None,
+        crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::among(cands)),
+        0.0,
+        |g, is_copy| {
+            let mut t = at.get();
+            if is_copy {
+                let now: Vec<PermId> = cands.iter().copied().filter(|&x| live(g, x)).collect();
+                let prompt = format!("The copy of the ability: which Assembly-Worker gets +{}/+{}?", by.0, by.1);
+                if !now.is_empty()
+                    && let Some(x) = cards::pick_perm(g, p, "target", &prompt, &now, Some("keep the target"))?
+                {
+                    t = x;
+                }
             }
-        }
-        if live(g, t) {
-            g.perm_mut(t).eot_pt.0 += by.0;
-            g.perm_mut(t).eot_pt.1 += by.1;
-            g.bf_ver += 1;
-            crate::glog!(g, "    {} gets +{}/+{} until end of turn", g.perm(t).name, by.0, by.1);
-        }
-        Ok(())
-    })?;
+            if live(g, t) {
+                g.perm_mut(t).eot_pt.0 += by.0;
+                g.perm_mut(t).eot_pt.1 += by.1;
+                g.bf_ver += 1;
+                crate::glog!(g, "    {} gets +{}/+{} until end of turn", g.perm(t).name, by.0, by.1);
+            }
+            Ok(())
+        },
+    )?;
     Ok(None)
 }
 

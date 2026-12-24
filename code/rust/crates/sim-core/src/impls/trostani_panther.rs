@@ -174,7 +174,15 @@ fn mine_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         return Ok(false);
     }
     crate::glog!(g, "  {} activates {}: Mine Vibranium", g.player(p).name, PANTHER);
-    if ability_window(g, p, Some(src), "move all +1/+1 counters from a land onto a creature", None, Some(target))? {
+    let mut target = target;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        "move all +1/+1 counters from a land onto a creature",
+        None,
+        crate::engine::stack::aim(&mut target, crate::engine::stack::rule::creature),
+    )? {
         mine_resolve(g, src, p, land, target)?;
     }
     Ok(true)

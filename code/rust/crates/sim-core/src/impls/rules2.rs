@@ -1346,7 +1346,16 @@ fn aura_silence_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool
     die(g, src, "sac")?;
     let cd = g.perm(src).cd.unwrap();
     let name = format!("destroy {}", g.perm(t).name);
-    if crate::engine::stack::ability_window_card(g, p, cd, &name, None, Some(t))? && g.perm(t).on_bf {
+    let mut t = t;
+    if crate::engine::stack::ability_window_card(
+        g,
+        p,
+        cd,
+        &name,
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::artifact_or_enchantment),
+    )? && g.perm(t).on_bf
+    {
         apply_removal(g, Some(p), t, "destroy", None)?;
     }
     Ok(true)
@@ -1510,7 +1519,16 @@ pub(crate) fn fang_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<b
         die(g, m, "sac")?;
     }
     let name = format!("+{x}/-{x} to {}", g.perm(t).name);
-    if !ability_window(g, p, Some(src), &name, None, Some(t))? || !g.perm(t).on_bf {
+    let mut t = t;
+    if !ability_window(
+        g,
+        p,
+        Some(src),
+        &name,
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::creature),
+    )? || !g.perm(t).on_bf
+    {
         return Ok(true);
     }
     if !untargetable(g, t) && crate::engine::ward::pay_ward(g, p, t)? {
@@ -1628,7 +1646,16 @@ fn displacer_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     pay(g, p, 3, "", false)?;
     let name = format!("blink {}", g.perm(t).name);
-    if ability_window(g, p, Some(src), &name, None, Some(t))? && g.perm(t).on_bf {
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        &name,
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::other(src)),
+    )? && g.perm(t).on_bf
+    {
         leave(g, t)?;
         crate::engine::zones::exiled_from_bf(g, t, None)?;
         crate::glog!(g, "  {} blinks {} with Eldrazi Displacer (a token: gone)", pname(g, p), g.perm(t).name);

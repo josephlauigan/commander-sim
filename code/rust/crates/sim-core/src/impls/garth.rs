@@ -114,7 +114,9 @@ fn garth_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let mask = g.perm(src).data.int(DataKey::Garth) | (1 << i);
     g.perm_mut(src).data.set(DataKey::Garth, Val::Int(mask));
     crate::glog!(g, "  {} chooses {}: a copy of it", g.perm(src).name, NAMES[i]);
-    if !ability_window(g, p, Some(src), &format!("create a copy of {}", NAMES[i]), None, target)? {
+    let mut copied = target; // (what the copy targets, not the ability)
+    let aim = copied.as_mut().and_then(|t| crate::engine::stack::aim(t, crate::engine::stack::rule::untargeted));
+    if !ability_window(g, p, Some(src), &format!("create a copy of {}", NAMES[i]), None, aim)? {
         return Ok(true); // countered: no copy
     }
     cast_copy(g, p, c, target, x)?;

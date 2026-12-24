@@ -895,7 +895,16 @@ fn timberwatch_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool
     g.perm_mut(src).tapped = true;
     let Some(t) = first_max(&atk, |m| (g.perm(m).fly || g.perm(m).is_cmd, epow(g, m))) else { return Ok(true) };
     let name = format!("{} gets +{x}/+{x}", g.perm(t).name);
-    if ability_window(g, p, Some(src), &name, None, Some(t))? && controls(g, p, t) {
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        &name,
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::creature),
+    )? && controls(g, p, t)
+    {
         eot(g, t, x, x);
     }
     Ok(true)

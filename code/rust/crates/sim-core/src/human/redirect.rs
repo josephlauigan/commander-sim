@@ -141,6 +141,11 @@ pub(super) fn new_targets(g: &Game, q: PlayerId, id: u32, misdirection: Option<C
 /// `new_targets` for the target `old` of the spell (never one it already has)
 fn new_targets_for(g: &Game, q: PlayerId, id: u32, misdirection: Option<CardId>, old: Old) -> Vec<(String, New)> {
     let Some(it) = item(g, id) else { return vec![] };
+    if it.kind == crate::state::StackKind::Ability {
+        // an ability: the permanents its own restriction allows (the card's spell targeting is not the ability's)
+        let perms = stack::ability_new_targets(g, it).into_iter();
+        return perms.map(Target::Perm).map(|t| (legal::describe_target(g, q, t), New::Target(t))).collect();
+    }
     let (caster, Some(card)) = (it.controller, it.card) else { return vec![] };
     let now = old_targets(&it.ctx);
     if matches!(old, Old::Item(_)) {

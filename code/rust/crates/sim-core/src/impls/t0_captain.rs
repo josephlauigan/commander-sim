@@ -542,7 +542,15 @@ fn hawkeye_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     g.perm_mut(src).tapped = true;
     became_tapped(g, src);
     let target = (arg >= 0).then(|| PermId(arg as u32)).filter(|&t| live(g, t) && etgh(g, t) <= 1);
-    if !ability_window(g, p, Some(src), "1 damage to any target", Some(3.0), target)? {
+    let mut target = target;
+    if !ability_window(
+        g,
+        p,
+        Some(src),
+        "1 damage to any target",
+        Some(3.0),
+        target.as_mut().and_then(|t| crate::engine::stack::aim(t, crate::engine::stack::rule::creature_or_walker)),
+    )? {
         return Ok(true);
     }
     if let Some(t) = target {

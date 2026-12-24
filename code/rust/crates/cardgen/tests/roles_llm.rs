@@ -1054,8 +1054,11 @@ fn taxonomy_prompt_text_hash_and_guards() {
     assert_ne!(Taxonomy::parse(&edited).unwrap().hash(), t.hash());
     let guard = TAXONOMY.replacen("(?i)counter|exile.*spells?", "(?i)counter|exile.*spells? ", 1);
     assert_eq!(Taxonomy::parse(&guard).unwrap().hash(), t.hash());
-    let keep =
-        TAXONOMY.replacen(DISCARD_GUARD_KEPT, DISCARD_GUARD_KEPT.replace("keep_rule = true", "keep_rule = false").as_str(), 1);
+    let keep = TAXONOMY.replacen(
+        DISCARD_GUARD_KEPT,
+        DISCARD_GUARD_KEPT.replace("keep_rule = true", "keep_rule = false").as_str(),
+        1,
+    );
     let kept = Taxonomy::parse(&keep).unwrap();
     assert!(!kept.keep_rule("discard") && kept.hash() == t.hash());
     // malformed taxonomies are errors

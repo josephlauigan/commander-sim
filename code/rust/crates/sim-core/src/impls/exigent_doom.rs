@@ -273,9 +273,17 @@ fn exile_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         g.db.get(c).name,
         g.perm(land).name
     );
-    ability_run(g, p, None, Some(c), "target land gains {T}: Add {C}{C}", Some(4.0), Some(land), |g| {
-        grant_resolves(g, p, id, land)
-    })?;
+    let at = std::cell::Cell::new(land);
+    ability_run(
+        g,
+        p,
+        None,
+        Some(c),
+        "target land gains {T}: Add {C}{C}",
+        Some(4.0),
+        crate::engine::stack::aim_cell(&at, |g, n| !crate::engine::stack::rule::nonland(g, n)),
+        |g| grant_resolves(g, p, id, at.get()),
+    )?;
     crate::engine::life::check_state(g)?;
     Ok(true)
 }

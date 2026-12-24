@@ -334,46 +334,57 @@ fn use_jitte(g: &mut Game, p: PlayerId, src: PermId, mode: i64, target: Option<P
     };
     crate::glog!(g, "  {} removes a charge counter from Umezawa's Jitte ({left} left): {what}", g.player(p).name);
     let tp = if mode == MODE_SHRINK { target } else { None };
-    ability_run_w(g, p, Some(src), None, what, Some(imp), tp, 0.0, |g, is_copy| {
-        match mode {
-            MODE_PUMP => {
-                if let Some(c) = g.perm(src).attached.filter(|&c| live(g, c) && g.is_creature(c)) {
-                    let x = g.perm_mut(c);
-                    x.eot_pt = (x.eot_pt.0 + 2, x.eot_pt.1 + 2);
-                    crate::glog!(g, "    {} gets +2/+2 until end of turn", g.perm(c).name);
-                }
-            }
-            MODE_SHRINK => {
-                let mut t = target;
-                if is_copy && human(g, p) {
-                    // "you may choose a new target for the copy" (a person's Rings of Brighthearth)
-                    let cands: Vec<PermId> = crate::human::cards::creatures(g, p, false)
-                        .into_iter()
-                        .filter(|&m| targetable_by(g, src, m))
-                        .collect();
-                    let prompt = "The copy of Umezawa's Jitte's ability: -1/-1 on which creature?";
-                    if let Some(m) =
-                        crate::human::cards::pick_perm(g, p, "target", prompt, &cands, Some("keep the target"))?
-                    {
-                        t = Some(m);
+    let at = tp.map(std::cell::Cell::new);
+    ability_run_w(
+        g,
+        p,
+        Some(src),
+        None,
+        what,
+        Some(imp),
+        at.as_ref().and_then(|c| crate::engine::stack::aim_cell(c, crate::engine::stack::rule::creature)),
+        0.0,
+        |g, is_copy| {
+            match mode {
+                MODE_PUMP => {
+                    if let Some(c) = g.perm(src).attached.filter(|&c| live(g, c) && g.is_creature(c)) {
+                        let x = g.perm_mut(c);
+                        x.eot_pt = (x.eot_pt.0 + 2, x.eot_pt.1 + 2);
+                        crate::glog!(g, "    {} gets +2/+2 until end of turn", g.perm(c).name);
                     }
                 }
-                if let Some(t) = t.filter(|&t| targetable_by(g, src, t)) {
-                    let foreign = owner(g, t) != p;
-                    if !foreign || crate::engine::ward::pay_ward(g, p, t)? {
-                        let x = g.perm_mut(t);
-                        x.eot_pt = (x.eot_pt.0 - 1, x.eot_pt.1 - 1);
-                        crate::glog!(g, "    {} gets -1/-1 until end of turn", g.perm(t).name);
-                        if etgh(g, t) <= 0 {
-                            die(g, t, "sba")?;
+                MODE_SHRINK => {
+                    let mut t = at.as_ref().map(|c| c.get()).or(target);
+                    if is_copy && human(g, p) {
+                        // "you may choose a new target for the copy" (a person's Rings of Brighthearth)
+                        let cands: Vec<PermId> = crate::human::cards::creatures(g, p, false)
+                            .into_iter()
+                            .filter(|&m| targetable_by(g, src, m))
+                            .collect();
+                        let prompt = "The copy of Umezawa's Jitte's ability: -1/-1 on which creature?";
+                        if let Some(m) =
+                            crate::human::cards::pick_perm(g, p, "target", prompt, &cands, Some("keep the target"))?
+                        {
+                            t = Some(m);
+                        }
+                    }
+                    if let Some(t) = t.filter(|&t| targetable_by(g, src, t)) {
+                        let foreign = owner(g, t) != p;
+                        if !foreign || crate::engine::ward::pay_ward(g, p, t)? {
+                            let x = g.perm_mut(t);
+                            x.eot_pt = (x.eot_pt.0 - 1, x.eot_pt.1 - 1);
+                            crate::glog!(g, "    {} gets -1/-1 until end of turn", g.perm(t).name);
+                            if etgh(g, t) <= 0 {
+                                die(g, t, "sba")?;
+                            }
                         }
                     }
                 }
+                _ => gain(g, p, 2)?,
             }
-            _ => gain(g, p, 2)?,
-        }
-        check_state(g)
-    })?;
+            check_state(g)
+        },
+    )?;
     Ok(true)
 }
 

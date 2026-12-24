@@ -1722,7 +1722,17 @@ fn mirror_become(g: &mut Game, src: PermId, p: PlayerId, t: PermId) -> Res<bool>
         return Ok(false);
     }
     pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)?;
-    if !ability_window(g, p, Some(src), &format!("becomes a copy of {}", name_of(g, t)), None, Some(t))? {
+    let mut t = t;
+    if !ability_window(
+        g,
+        p,
+        Some(src),
+        &format!("becomes a copy of {}", name_of(g, t)),
+        None,
+        crate::engine::stack::aim(&mut t, |g, n| {
+            g.is_creature(n) || !crate::engine::values::ptypes(g, n).has(Types::PLANESWALKER)
+        }),
+    )? {
         return Ok(true);
     }
     if !controls(g, p, src) || !on_bf(g, t) {
@@ -1894,7 +1904,16 @@ fn page_blocks(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: PlayerId,
     }
     let Some(t) = pick else { return Ok(()) };
     g.perm_mut(src).tapped = true;
-    if ability_window(g, o, Some(src), &format!("+1/+1 on {}", name_of(g, t)), None, Some(t))? && on_bf(g, t) {
+    let mut t = t;
+    if ability_window(
+        g,
+        o,
+        Some(src),
+        &format!("+1/+1 on {}", name_of(g, t)),
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::combatant),
+    )? && on_bf(g, t)
+    {
         let y = g.perm_mut(t);
         y.eot_pt = (y.eot_pt.0 + 1, y.eot_pt.1 + 1);
         crate::glog!(g, "    Angelic Page gives {} +1/+1", g.perm(t).name);
@@ -2052,7 +2071,15 @@ fn patriarch_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
             }
         }
         did = true;
-        if ability_window(g, p, Some(src), "-2/-2", None, Some(t))? {
+        let mut t = t;
+        if ability_window(
+            g,
+            p,
+            Some(src),
+            "-2/-2",
+            None,
+            crate::engine::stack::aim(&mut t, crate::engine::stack::rule::creature),
+        )? {
             shrink(g, p, t, 2)?;
         }
     }
@@ -2237,23 +2264,35 @@ pub(crate) fn greaves_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Re
         return Ok(false);
     }
     crate::glog!(g, "  {} moves Lightning Greaves to {} (for an Aura)", pname(g, p), name_of(g, to));
-    ability_run_w(g, p, Some(src), None, "equip {0}", None, Some(to), 0.0, |g, is_copy| {
-        let mut to = to;
-        if is_copy && crate::human::is_human(g, p) {
-            // "you may choose a new target for the copy" (a person's Rings of Brighthearth / Peter Parker's Camera)
-            let now: Vec<PermId> = creatures(g, p).into_iter().filter(|&m| m != src).collect();
-            let prompt = "The copy of Lightning Greaves' equip: attach it to which creature?";
-            if !now.is_empty()
-                && let Some(x) = crate::human::cards::pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
-            {
-                to = x;
+    let at = std::cell::Cell::new(to);
+    ability_run_w(
+        g,
+        p,
+        Some(src),
+        None,
+        "equip {0}",
+        None,
+        crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::yours(p)),
+        0.0,
+        |g, is_copy| {
+            let mut to = at.get();
+            if is_copy && crate::human::is_human(g, p) {
+                // "you may choose a new target for the copy" (a person's Rings of Brighthearth / Peter Parker's Camera)
+                let now: Vec<PermId> = creatures(g, p).into_iter().filter(|&m| m != src).collect();
+                let prompt = "The copy of Lightning Greaves' equip: attach it to which creature?";
+                if !now.is_empty()
+                    && let Some(x) =
+                        crate::human::cards::pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
+                {
+                    to = x;
+                }
             }
-        }
-        if on_bf(g, to) {
-            g.perm_mut(src).attached = Some(to);
-        }
-        Ok(())
-    })?;
+            if on_bf(g, to) {
+                g.perm_mut(src).attached = Some(to);
+            }
+            Ok(())
+        },
+    )?;
     Ok(true)
 }
 

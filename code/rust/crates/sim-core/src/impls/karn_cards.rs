@@ -289,25 +289,37 @@ pub(crate) fn stone_mark(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Re
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
-    ability_run_w(g, p, Some(src), None, "fate counter", None, Some(t), 0.0, |g, is_copy| {
-        let mut t = t;
-        if is_copy && crate::human::is_human(g, p) {
-            // "you may choose a new target for the copy"
-            let now = crate::human::karn::targets(g, p);
-            let prompt = "The copy of Oblivion Stone's ability: a fate counter on which permanent?";
-            if !now.is_empty()
-                && let Some(x) = crate::human::cards::pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
-            {
-                t = x;
+    let at = std::cell::Cell::new(t);
+    ability_run_w(
+        g,
+        p,
+        Some(src),
+        None,
+        "fate counter",
+        None,
+        crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::permanent),
+        0.0,
+        |g, is_copy| {
+            let mut t = at.get();
+            if is_copy && crate::human::is_human(g, p) {
+                // "you may choose a new target for the copy"
+                let now = crate::human::karn::targets(g, p);
+                let prompt = "The copy of Oblivion Stone's ability: a fate counter on which permanent?";
+                if !now.is_empty()
+                    && let Some(x) =
+                        crate::human::cards::pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
+                {
+                    t = x;
+                }
             }
-        }
-        if live(g, t) {
-            let n = fate(g, t) + 1;
-            g.perm_mut(t).data.set(DataKey::Fate, Val::Int(n));
-            crate::glog!(g, "    a fate counter on {} (Oblivion Stone)", name_of(g, t));
-        }
-        Ok(())
-    })?;
+            if live(g, t) {
+                let n = fate(g, t) + 1;
+                g.perm_mut(t).data.set(DataKey::Fate, Val::Int(n));
+                crate::glog!(g, "    a fate counter on {} (Oblivion Stone)", name_of(g, t));
+            }
+            Ok(())
+        },
+    )?;
     Ok(true)
 }
 
@@ -834,8 +846,15 @@ fn obelisk_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     }
     g.perm_mut(src).tapped = true;
     die(g, src, "sac")?;
-    if ability_window(g, p, Some(src), "destroy target permanent", Some(6.0), Some(t))?
-        && live(g, t)
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        "destroy target permanent",
+        Some(6.0),
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::permanent),
+    )? && live(g, t)
         && !untargetable(g, t)
     {
         crate::engine::removal::apply_removal(g, Some(p), t, "destroy", None)?;

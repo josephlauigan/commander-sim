@@ -622,7 +622,16 @@ fn archers_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     g.perm_mut(src).tapped = true;
     let label = format!("{n} damage to {}", g.perm(t).name);
-    if ability_window(g, p, Some(src), &label, None, Some(t))? && g.perm(t).on_bf {
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        &label,
+        None,
+        crate::engine::stack::aim(&mut t, |g, n| g.is_creature(n) && crate::dsl::has_kw(g, n, "flying")),
+    )? && g.perm(t).on_bf
+    {
         apply_removal(g, Some(p), t, &format!("dmg{n}"), None)?;
     }
     Ok(true)
@@ -749,7 +758,16 @@ fn jaxis_copy_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
     remove_card(&mut g.player_mut(p).hand, x);
     g.player_mut(p).gy.push(x);
     let label = format!("copy {}", g.perm(t).name);
-    if !ability_window(g, p, Some(src), &label, None, Some(t))? || !on(g, p, t) {
+    let mut t = t;
+    if !ability_window(
+        g,
+        p,
+        Some(src),
+        &label,
+        None,
+        crate::engine::stack::aim(&mut t, move |g: &Game, n| crate::engine::stack::rule::yours(p)(g, n) && n != src),
+    )? || !on(g, p, t)
+    {
         return Ok(true);
     }
     let cd = g.perm(t).cd.unwrap();
@@ -900,7 +918,15 @@ fn pia_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let label = format!("{} can't block", g.perm(b).name);
-    if !ability_window(g, p, Some(src), &label, None, Some(b))? {
+    let mut b = b;
+    if !ability_window(
+        g,
+        p,
+        Some(src),
+        &label,
+        None,
+        crate::engine::stack::aim(&mut b, crate::engine::stack::rule::creature),
+    )? {
         return Ok(true);
     }
     eot_kw(g, b, "cant_block");
@@ -2237,8 +2263,8 @@ fn gix_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         } else {
             let ctx = Ctx { owner: Some(q), ..Ctx::default() };
             // a land that cannot be played, and a spell that is not cast, stay exiled
-            let cast = !is_land
-                && crate::engine::cast::cast_held(g, p, c, "lib", "exile", ctx, |_| Ok(true))?.was_cast();
+            let cast =
+                !is_land && crate::engine::cast::cast_held(g, p, c, "lib", "exile", ctx, |_| Ok(true))?.was_cast();
             if !cast {
                 g.player_mut(q).exile.push(c);
             }
@@ -2272,7 +2298,23 @@ fn cratermaker_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool>
     die(g, src, "sac")?;
     let cd = g.perm(src).cd.unwrap();
     let label = g.perm(t).name.to_string();
-    if crate::engine::stack::ability_window_card(g, p, cd, &label, None, Some(t))? && g.perm(t).on_bf {
+    let mut t = t;
+    if crate::engine::stack::ability_window_card(
+        g,
+        p,
+        cd,
+        &label,
+        None,
+        crate::engine::stack::aim(&mut t, move |g: &Game, n| {
+            if dmg != 0 {
+                g.is_creature(n)
+            } else {
+                crate::engine::stack::rule::nonland(g, n)
+                    && crate::engine::values::colors_of(g, n) == crate::cards::Colors::NONE
+            }
+        }),
+    )? && g.perm(t).on_bf
+    {
         apply_removal(g, Some(p), t, if dmg != 0 { "dmg2" } else { "destroy" }, None)?;
     }
     Ok(true)
@@ -2387,7 +2429,16 @@ fn hireling_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     crate::glog!(g, "  {} sacrifices {} Treasures: {} gets -{}/-{}", pname(g, p), x, g.perm(t).name, x, x);
     let label = format!("-{x}/-{x} to {}", g.perm(t).name);
-    if !ability_window(g, p, Some(src), &label, None, Some(t))? || !g.perm(t).on_bf {
+    let mut t = t;
+    if !ability_window(
+        g,
+        p,
+        Some(src),
+        &label,
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::creature),
+    )? || !g.perm(t).on_bf
+    {
         return Ok(true);
     }
     if !untargetable(g, t) && crate::engine::ward::pay_ward(g, p, t)? {
@@ -2675,7 +2726,16 @@ fn fanatic_ping(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     die(g, src, "sac")?;
     let cd = g.perm(src).cd.unwrap();
     let label = format!("1 damage to {}", g.perm(t).name);
-    if crate::engine::stack::ability_window_card(g, p, cd, &label, None, Some(t))? && g.perm(t).on_bf {
+    let mut t = t;
+    if crate::engine::stack::ability_window_card(
+        g,
+        p,
+        cd,
+        &label,
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::creature_or_walker),
+    )? && g.perm(t).on_bf
+    {
         apply_removal(g, Some(p), t, "dmg1", None)?;
     }
     Ok(true)
@@ -3253,7 +3313,15 @@ fn sabertooth_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
     }
     pay(g, p, 1, "G", false)?;
     let label = format!("return {} to hand", g.perm(m).name);
-    if !ability_window(g, p, Some(src), &label, None, Some(m))? {
+    let mut m = m;
+    if !ability_window(
+        g,
+        p,
+        Some(src),
+        &label,
+        None,
+        crate::engine::stack::aim(&mut m, move |g: &Game, n| crate::engine::stack::rule::yours(p)(g, n) && n != src),
+    )? {
         return Ok(true);
     }
     if on(g, p, m) {
@@ -3460,9 +3528,7 @@ fn whirler(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: PlayerId) -> 
         .copied()
         .filter(|&m| {
             let x = g.perm(m);
-            !x.tapped
-                && !atk.contains(&m)
-                && of_type(g, m, Types::ARTIFACT)
+            !x.tapped && !atk.contains(&m) && of_type(g, m, Types::ARTIFACT)
         })
         .collect();
     if arts.len() < 2 {

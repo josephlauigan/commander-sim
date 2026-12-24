@@ -309,8 +309,15 @@ pub(crate) fn face_up_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     match name.as_str() {
         FAMILIAR => {
             // return another target permanent you control to its owner's hand and put a +1/+1 counter on this creature
-            if let Some((_, t)) = familiar_target(g, p, Some(m))
-                && ability_window(g, p, Some(m), "return a permanent, +1/+1 counter", Some(3.0), Some(t))?
+            if let Some((_, mut t)) = familiar_target(g, p, Some(m))
+                && ability_window(
+                    g,
+                    p,
+                    Some(m),
+                    "return a permanent, +1/+1 counter",
+                    Some(3.0),
+                    crate::engine::stack::aim(&mut t, move |g: &Game, n| g.perm(n).owner == p && n != m),
+                )?
                 && live(g, t)
                 && live(g, m)
             {
@@ -319,8 +326,17 @@ pub(crate) fn face_up_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
             }
         }
         GATEKEEPER => {
-            if let Some((_, t)) = gatekeeper_target(g, p, Some(m))
-                && ability_window(g, p, Some(m), "exile another nonland permanent", Some(4.0), Some(t))?
+            if let Some((_, mut t)) = gatekeeper_target(g, p, Some(m))
+                && ability_window(
+                    g,
+                    p,
+                    Some(m),
+                    "exile another nonland permanent",
+                    Some(4.0),
+                    crate::engine::stack::aim(&mut t, move |g: &Game, n| {
+                        n != m && crate::engine::stack::rule::nonland(g, n)
+                    }),
+                )?
                 && live(g, t)
             {
                 let ctl = owner(g, t);
@@ -341,8 +357,15 @@ pub(crate) fn face_up_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
             }
         }
         EXIT => {
-            if let Some((_, t)) = exit_target(g, p, Some(m))
-                && ability_window(g, p, Some(m), "return another creature to its owner's hand", Some(3.0), Some(t))?
+            if let Some((_, mut t)) = exit_target(g, p, Some(m))
+                && ability_window(
+                    g,
+                    p,
+                    Some(m),
+                    "return another creature to its owner's hand",
+                    Some(3.0),
+                    crate::engine::stack::aim(&mut t, crate::engine::stack::rule::other(m)),
+                )?
                 && live(g, t)
             {
                 bounce(g, t)?;
@@ -925,7 +948,16 @@ fn patriot_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
-    if ability_window(g, p, Some(src), "+2/+0 and hexproof", Some(2.0), Some(t))? && live(g, t) {
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        "+2/+0 and hexproof",
+        Some(2.0),
+        crate::engine::stack::aim(&mut t, move |g: &Game, n| crate::engine::stack::rule::yours(p)(g, n) && n != src),
+    )? && live(g, t)
+    {
         let x = g.perm_mut(t);
         x.eot_pt.0 += 2;
         if !x.eot_kw.contains(&"hexproof") {
@@ -1565,7 +1597,16 @@ fn balan_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         return Ok(false);
     }
     pay(g, p, 1, "W", false)?;
-    if ability_window(g, p, Some(src), "attach all Equipment", Some(5.0), Some(src))? && live(g, src) {
+    let mut itself = src;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        "attach all Equipment",
+        Some(5.0),
+        crate::engine::stack::aim(&mut itself, crate::engine::stack::rule::untargeted),
+    )? && live(g, src)
+    {
         for e in balan_pull(g, p, src) {
             super::cloud::attach(g, e, src);
         }

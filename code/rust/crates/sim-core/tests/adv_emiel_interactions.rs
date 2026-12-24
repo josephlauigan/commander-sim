@@ -168,10 +168,7 @@ fn trostani_gains_again_for_each_reentry() {
 fn aura_shards_triggers_once_per_creature_entering() {
     let mut g = tbl();
     perm(&mut g, P0, "Aura Shards");
-    let theirs: Vec<PermId> = TARGETS[..5]
-        .iter()
-        .map(|n| perm(&mut g, P1, n))
-        .collect();
+    let theirs: Vec<PermId> = TARGETS[..5].iter().map(|n| perm(&mut g, P1, n)).collect();
     let own = perm(&mut g, P0, "Sol Ring");
     perm(&mut g, P0, WATCHER);
     settle(&mut g);
@@ -203,10 +200,7 @@ fn aura_shards_five_creatures_five_triggers() {
     let mut g = tbl();
     perm(&mut g, P0, "Aura Shards");
     perm(&mut g, P0, "Doubling Season");
-    let theirs: Vec<PermId> = TARGETS
-        .iter()
-        .map(|n| perm(&mut g, P1, n))
-        .collect();
+    let theirs: Vec<PermId> = TARGETS.iter().map(|n| perm(&mut g, P1, n)).collect();
     perm(&mut g, P0, WATCHER);
     settle(&mut g);
     let gone = theirs.iter().filter(|&&m| !g.perm(m).on_bf).count();
@@ -233,7 +227,8 @@ fn practice_mode_is_asked_for_each_aura_shards_trigger() {
     for n in &TARGETS[..4] {
         perm(&mut g, P1, n);
     }
-    let h = seat(&mut g, P0, vec![by_text("Memnite"), by_text("Vault Skirge"), by_text("Porcelain"), cancel(), cancel()]);
+    let h =
+        seat(&mut g, P0, vec![by_text("Memnite"), by_text("Vault Skirge"), by_text("Porcelain"), cancel(), cancel()]);
     perm(&mut g, P0, WATCHER);
     settle(&mut g);
     let asked = h.asked().iter().filter(|r| r.prompt.contains("Aura Shards")).count();

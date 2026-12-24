@@ -204,7 +204,8 @@ fn the_look_ahead_copy_casts_a_graveyard_counterspell_too() {
 // ------------------------------------------------------------------ the price, the discount
 
 #[test]
-fn emet_selchs_two_less_applies_to_a_counterspell_cast_under_any_permission_and_the_card_never_leaves_the_graveyard_first() {
+fn emet_selchs_two_less_applies_to_a_counterspell_cast_under_any_permission_and_the_card_never_leaves_the_graveyard_first()
+ {
     let mut g = game();
     perm(&mut g, P0, EMET);
     let fow = grave(&mut g, P0, "Force of Will");
@@ -212,7 +213,11 @@ fn emet_selchs_two_less_applies_to_a_counterspell_cast_under_any_permission_and_
     g.player_mut(P0).gy_grant = Some((st, vec![fow])); // Vohar
     let isl = lands(&mut g, P0, "Island", 3, false);
     let (id, spell) = on_stack(&mut g, P1, "Lightning Bolt");
-    assert_eq!(stack::counter_cost(&g, fow, Some(spell), Some(P0)), (1, "UU".to_string()), "{{3}}{{U}}{{U}} less {{2}}");
+    assert_eq!(
+        stack::counter_cost(&g, fow, Some(spell), Some(P0)),
+        (1, "UU".to_string()),
+        "{{3}}{{U}}{{U}} less {{2}}"
+    );
     assert_eq!(stack::pick_counter(&g, P0, spell), Some(fow), "three Islands pay it");
     let hand_before = g.player(P0).hand.clone();
     assert!(stack::cast_counter_spell(&mut g, P0, fow, id).unwrap());
@@ -221,14 +226,26 @@ fn emet_selchs_two_less_applies_to_a_counterspell_cast_under_any_permission_and_
     assert!(countered(&g, id) && in_exile(&g, P0, fow));
     // the same card in the hand pays the full cost
     let hand_fow = hand(&mut g, P0, &["Counterspell"])[0];
-    assert_eq!(stack::counter_cost(&g, hand_fow, Some(spell), Some(P0)), (0, "UU".to_string()), "a card in the hand is not reduced");
+    assert_eq!(
+        stack::counter_cost(&g, hand_fow, Some(spell), Some(P0)),
+        (0, "UU".to_string()),
+        "a card in the hand is not reduced"
+    );
     let cancel_hand = hand(&mut g, P0, &["Cancel"])[0];
-    assert_eq!(stack::counter_cost(&g, cancel_hand, Some(spell), Some(P0)), (1, "UU".to_string()), "{{1}}{{U}}{{U}} in the hand");
+    assert_eq!(
+        stack::counter_cost(&g, cancel_hand, Some(spell), Some(P0)),
+        (1, "UU".to_string()),
+        "{{1}}{{U}}{{U}} in the hand"
+    );
     g.player_mut(P0).hand.retain(|&c| c != cancel_hand); // (a definition id: the same card is not in two zones)
     let cancel_gy = grave(&mut g, P0, "Cancel");
     assert_eq!(cancel_hand, cancel_gy);
     assert!(gycast::from_gy(&g, P0, cancel_gy));
-    assert_eq!(stack::counter_cost(&g, cancel_gy, Some(spell), Some(P0)), (0, "UU".to_string()), "{{1}}{{U}}{{U}} less {{2}}");
+    assert_eq!(
+        stack::counter_cost(&g, cancel_gy, Some(spell), Some(P0)),
+        (0, "UU".to_string()),
+        "{{1}}{{U}}{{U}} less {{2}}"
+    );
 }
 
 #[test]
@@ -388,7 +405,11 @@ fn emet_selchs_two_less_comes_after_a_tax_in_the_graveyard_price() {
     let st = g.turn_stamp();
     g.player_mut(P0).gy_grant = Some((st, vec![fow])); // Vohar
     let (_, spell) = on_stack(&mut g, P1, "Lightning Bolt");
-    assert_eq!(stack::counter_cost(&g, fow, Some(spell), Some(P0)), (4, "UU".to_string()), "{{3}}{{U}}{{U}} + {{3}} - {{2}}");
+    assert_eq!(
+        stack::counter_cost(&g, fow, Some(spell), Some(P0)),
+        (4, "UU".to_string()),
+        "{{3}}{{U}}{{U}} + {{3}} - {{2}}"
+    );
 }
 
 #[test]
@@ -497,7 +518,10 @@ fn a_graveyard_mystic_confluence_is_not_cast_as_a_counter() {
     lands(&mut g, P0, "Island", 5, false);
     let (id, spell) = on_stack(&mut g, P1, "Lightning Bolt");
     assert_eq!(stack::pick_counter(&g, P0, spell), None);
-    assert!(!stack::cast_counter_spell(&mut g, P0, c, id).unwrap(), "its three modes are chosen by the hand-cast code only (GYC-L11)");
+    assert!(
+        !stack::cast_counter_spell(&mut g, P0, c, id).unwrap(),
+        "its three modes are chosen by the hand-cast code only (GYC-L11)"
+    );
     assert!(in_gy(&g, P0, c) && !countered(&g, id));
 }
 

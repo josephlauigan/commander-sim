@@ -301,7 +301,8 @@ fn a_finality_creature_that_is_destroyed_or_sacrificed_is_exiled() {
     for cause in ["destroy", "sac"] {
         let mut g = game();
         let c = take(&mut g, P0, "Burnished Hart");
-        let m = zones::enter(&mut g, P0, c, zones::Enter { sick: false, finality: true, ..Default::default() }).unwrap();
+        let m =
+            zones::enter(&mut g, P0, c, zones::Enter { sick: false, finality: true, ..Default::default() }).unwrap();
         zones::die(&mut g, m, cause).unwrap();
         assert!(!g.perm(m).on_bf, "{cause}");
         assert!(in_exile(&g, P0, c), "{cause}: exiled instead");
@@ -358,7 +359,8 @@ fn the_legend_rule_exiles_a_finality_legend() {
     let mut g = game();
     let c = take(&mut g, P0, "Rhys the Redeemed");
     let first = zones::enter(&mut g, P0, c, zones::Enter { sick: false, ..Default::default() }).unwrap();
-    let second = zones::enter(&mut g, P0, c, zones::Enter { sick: false, finality: true, ..Default::default() }).unwrap();
+    let second =
+        zones::enter(&mut g, P0, c, zones::Enter { sick: false, finality: true, ..Default::default() }).unwrap();
     life::check_state(&mut g).unwrap();
     assert!(g.perm(first).on_bf, "the older Rhys is kept");
     assert!(!g.perm(second).on_bf, "the finality Rhys left");
@@ -632,9 +634,17 @@ fn sacrifice_flashback_still_pays_mana_taxes() {
     use sim_core::human::legal::{self, GyKind};
     let mut g = game();
     let c = grave(&mut g, P0, "Dread Return");
-    assert_eq!(legal::gy_mode(&g, P0, c), Some((GyKind::Sac3, 0, String::new())), "control: nothing to pay but the creatures");
+    assert_eq!(
+        legal::gy_mode(&g, P0, c),
+        Some((GyKind::Sac3, 0, String::new())),
+        "control: nothing to pay but the creatures"
+    );
     perm(&mut g, P1, "Thalia, Guardian of Thraben");
-    assert_eq!(legal::gy_mode(&g, P0, c), Some((GyKind::Sac3, 1, String::new())), "Thalia: {{1}} for a noncreature spell");
+    assert_eq!(
+        legal::gy_mode(&g, P0, c),
+        Some((GyKind::Sac3, 1, String::new())),
+        "Thalia: {{1}} for a noncreature spell"
+    );
 }
 
 #[test]
@@ -726,7 +736,11 @@ fn the_card_flashback_pays_thalias_tax() {
         }
         cast::flashback_grant(&mut g, P0).unwrap();
         settle(&mut g);
-        assert_eq!(in_exile(&g, P0, bs), !taxed, "taxed = {taxed}: {{1}}{{U}} with Thalia can't be paid with one Island");
+        assert_eq!(
+            in_exile(&g, P0, bs),
+            !taxed,
+            "taxed = {taxed}: {{1}}{{U}} with Thalia can't be paid with one Island"
+        );
         assert_eq!(in_gy(&g, P0, bs), taxed);
     }
 }

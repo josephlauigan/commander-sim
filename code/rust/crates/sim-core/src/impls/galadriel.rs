@@ -809,8 +809,18 @@ pub fn bringer_use(g: &mut Game, p: PlayerId, src: PermId, t: PermId) -> Res<boo
     crate::glog!(g, "  {} sacrifices {}: exile {}", pname(g, p), sname, name_of(g, t));
     die(g, src, "sac")?;
     let cd = g.perm(src).cd.unwrap();
-    if ability_window_card(g, p, cd, &format!("exile {}", name_of(g, t)), Some(6.0), Some(t))?
-        && on_bf(g, t)
+    let colour = if name_of(g, src) == "Lawbringer" { 'R' } else { 'B' };
+    let mut t = t;
+    if ability_window_card(
+        g,
+        p,
+        cd,
+        &format!("exile {}", name_of(g, t)),
+        Some(6.0),
+        crate::engine::stack::aim(&mut t, move |g: &Game, n| {
+            g.is_creature(n) && crate::engine::values::colors_of(g, n).has(colour)
+        }),
+    )? && on_bf(g, t)
         && !untargetable(g, t)
     {
         apply_removal(g, Some(p), t, "exile", None)?;
@@ -858,8 +868,18 @@ fn tapper_use(g: &mut Game, p: PlayerId, src: PermId, t: PermId, gen_: u32, pips
     pay(g, p, gen_, pips, false)?;
     g.perm_mut(src).tapped = true;
     crate::glog!(g, "  {} activates {}: tap {}", pname(g, p), name_of(g, src), name_of(g, t));
-    if ability_window(g, p, Some(src), &format!("tap {}", name_of(g, t)), None, Some(t))?
-        && on_bf(g, t)
+    let most = if name_of(g, src) == "Errant Doomsayers" { 2 } else { i32::MAX };
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        &format!("tap {}", name_of(g, t)),
+        None,
+        crate::engine::stack::aim(&mut t, move |g: &Game, n| {
+            g.is_creature(n) && (most == i32::MAX || crate::engine::values::etgh(g, n) <= most)
+        }),
+    )? && on_bf(g, t)
         && crate::engine::ward::pay_ward(g, p, t)?
     {
         g.perm_mut(t).tapped = true;
@@ -976,8 +996,15 @@ fn ballista_use(g: &mut Game, p: PlayerId, src: PermId, t: PermId, x: u32) -> Re
     pay(g, p, x, "W", false)?;
     g.perm_mut(src).tapped = true;
     crate::glog!(g, "  {} activates Ballista Squad: {x} damage to {}", pname(g, p), name_of(g, t));
-    if ability_window(g, p, Some(src), &format!("{x} damage to {}", name_of(g, t)), Some(5.0), Some(t))?
-        && on_bf(g, t)
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        &format!("{x} damage to {}", name_of(g, t)),
+        Some(5.0),
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::combatant),
+    )? && on_bf(g, t)
         && !repl::no_damage(g, t)
         && etgh(g, t) <= x as i32
     {

@@ -680,32 +680,44 @@ fn untap_key(g: &mut Game, p: PlayerId, m: PermId, what: &str, cost: u32) -> Res
     }
     crate::glog!(g, "  {} activates {what}: untap {}", g.player(p).name, g.perm(t).name);
     let nm = format!("untap {}", g.perm(t).name);
-    stack::ability_run_w(g, p, Some(m), None, &nm, None, Some(t), 0.0, |g, is_copy| {
-        let mut x = t;
-        if is_copy {
-            // "you may choose new targets for the copy"
-            let cands = key_targets(g, p, m);
-            if let Some(y) = super::cards::pick_perm(
-                g,
-                p,
-                "target",
-                &format!("{what} (copy): untap which artifact?"),
-                &cands,
-                Some("keep the target"),
-            )? {
-                x = y;
+    let at = std::cell::Cell::new(t);
+    stack::ability_run_w(
+        g,
+        p,
+        Some(m),
+        None,
+        &nm,
+        None,
+        crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::artifact),
+        0.0,
+        |g, is_copy| {
+            let mut x = at.get();
+            if is_copy {
+                // "you may choose new targets for the copy"
+                let cands = key_targets(g, p, m);
+                if let Some(y) = super::cards::pick_perm(
+                    g,
+                    p,
+                    "target",
+                    &format!("{what} (copy): untap which artifact?"),
+                    &cands,
+                    Some("keep the target"),
+                )? {
+                    x = y;
+                }
             }
-        }
-        // the target must still be a legal one as the ability resolves (not phased out, not shrouded now)
-        // an opposing artifact with ward: the Key's controller pays it or the ability is countered
-        if g.perm(x).tapped && crate::impls::kr_weaponry::key_target_ok(g, m, x) && engine::ward::pay_ward(g, p, x)? {
-            g.perm_mut(x).tapped = false;
-            crate::impls::kr_weaponry::untapped(g, x); // Thran Weaponry: its pump ends
-            crate::glog!(g, "    {} untaps", g.perm(x).name);
-            engine::life::check_state(g)?; // creatures that only the ended pump kept alive die before anyone acts
-        }
-        Ok(())
-    })?;
+            // the target must still be a legal one as the ability resolves (not phased out, not shrouded now)
+            // an opposing artifact with ward: the Key's controller pays it or the ability is countered
+            if g.perm(x).tapped && crate::impls::kr_weaponry::key_target_ok(g, m, x) && engine::ward::pay_ward(g, p, x)?
+            {
+                g.perm_mut(x).tapped = false;
+                crate::impls::kr_weaponry::untapped(g, x); // Thran Weaponry: its pump ends
+                crate::glog!(g, "    {} untaps", g.perm(x).name);
+                engine::life::check_state(g)?; // creatures that only the ended pump kept alive die before anyone acts
+            }
+            Ok(())
+        },
+    )?;
     Ok(None)
 }
 
@@ -976,11 +988,20 @@ fn copy_own_spell(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
 
 const SPELLSKITE: &str = "Spellskite";
 
-/// the spells and triggered abilities on the stack with a target that could become Spellskite m: (the item, the target)
+/// the spells and abilities on the stack with a target that could become Spellskite m: (the item, the target)
 fn skite_targets(g: &Game, m: PermId) -> Vec<(u32, super::redirect::Old)> {
     use super::redirect::Old;
     let mut out = vec![];
-    for it in g.stack.iter().rev().filter(|it| !it.countered && it.kind != crate::state::StackKind::Ability) {
+    for it in g.stack.iter().rev().filter(|it| !it.countered) {
+        if it.kind == crate::state::StackKind::Ability {
+            // an activated or loyalty ability: its own restriction says whether Spellskite could be its target
+            if let Some(t) = it.ctx.target
+                && stack::ability_may_retarget(g, it, m)
+            {
+                out.push((it.id, Old::Perm(t)));
+            }
+            continue;
+        }
         let colors = it.card.map_or_else(Default::default, |c| g.db.get(c).colors);
         let olds = super::redirect::old_targets(&it.ctx);
         if olds.contains(&Old::Perm(m)) || !crate::engine::values::may_target(g, it.controller, colors, m) {
@@ -1156,22 +1177,33 @@ fn passage(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     crate::glog!(g, "  {} activates Rogue's Passage: {} can't be blocked this turn", g.player(p).name, g.perm(m).name);
     let cd = g.perm(l).card();
     let nm = format!("{} can't be blocked", g.perm(m).name);
-    stack::ability_run_w(g, p, None, Some(cd), &nm, None, Some(m), 0.0, |g, is_copy| {
-        let mut t = m;
-        if is_copy {
-            // "you may choose a new target for the copy"
-            let labels: Vec<String> = cre.iter().map(|&x| legal::describe_target(g, p, Target::Perm(x))).collect();
-            let prompt = "Rogue's Passage (copy): which creature can't be blocked this turn?";
-            if let Some(j) = choices::choose(g, p, "target", prompt, &labels, Some("keep the target"), None)? {
-                t = cre[j];
+    let at = std::cell::Cell::new(m);
+    stack::ability_run_w(
+        g,
+        p,
+        None,
+        Some(cd),
+        &nm,
+        None,
+        crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::creature),
+        0.0,
+        |g, is_copy| {
+            let mut t = at.get();
+            if is_copy {
+                // "you may choose a new target for the copy"
+                let labels: Vec<String> = cre.iter().map(|&x| legal::describe_target(g, p, Target::Perm(x))).collect();
+                let prompt = "Rogue's Passage (copy): which creature can't be blocked this turn?";
+                if let Some(j) = choices::choose(g, p, "target", prompt, &labels, Some("keep the target"), None)? {
+                    t = cre[j];
+                }
             }
-        }
-        if g.perm(t).on_bf {
-            let st = g.turn_stamp();
-            g.perm_mut(t).data.set(DataKey::Unbl, Val::Stamp(st));
-        }
-        Ok(())
-    })?;
+            if g.perm(t).on_bf {
+                let st = g.turn_stamp();
+                g.perm_mut(t).data.set(DataKey::Unbl, Val::Stamp(st));
+            }
+            Ok(())
+        },
+    )?;
     Ok(None)
 }
 

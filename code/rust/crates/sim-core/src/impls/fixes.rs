@@ -484,7 +484,16 @@ fn trashmaster_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool>
     }
     die(g, f, "sac")?;
     let label = format!("destroy {}", g.perm(t).name);
-    if ability_window(g, p, Some(src), &label, None, Some(t))? && g.perm(t).on_bf {
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        &label,
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::artifact),
+    )? && g.perm(t).on_bf
+    {
         apply_removal(g, Some(p), t, "destroy", None)?;
     }
     Ok(true)

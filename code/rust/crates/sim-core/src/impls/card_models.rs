@@ -315,7 +315,15 @@ fn tinder_blocks(g: &mut Game, src: Src, _p: PlayerId, _atk: &[PermId], d: Playe
     let cd = g.perm(src).cd;
     crate::engine::zones::die(g, src, "sac")?;
     g.player_mut(d).stat("jr_tinder_wall", 1);
-    if ability_window(g, d, None, "Tinder Wall: 2 damage to the creature it blocks", None, Some(a))? && g.perm(a).on_bf
+    let mut blocked = a;
+    if ability_window(
+        g,
+        d,
+        None,
+        "Tinder Wall: 2 damage to the creature it blocks",
+        None,
+        crate::engine::stack::aim(&mut blocked, crate::engine::stack::rule::among(&[a])),
+    )? && g.perm(a).on_bf
     {
         crate::engine::removal::apply_removal(g, Some(d), a, "dmg2", cd)?;
     }

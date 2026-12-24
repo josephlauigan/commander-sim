@@ -571,7 +571,16 @@ fn vilis_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     pay(g, p, 0, "B", false)?;
     lose_life(g, p, 2, Some(p), "life", Some(false))?;
-    if ability_window(g, p, Some(src), "target creature gets -1/-1", None, Some(t))? && live(g, t) {
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        "target creature gets -1/-1",
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::creature),
+    )? && live(g, t)
+    {
         let x = g.perm_mut(t);
         x.eot_pt = (x.eot_pt.0 - 1, x.eot_pt.1 - 1);
         if g.is_creature(t) && etgh(g, t) <= 0 {

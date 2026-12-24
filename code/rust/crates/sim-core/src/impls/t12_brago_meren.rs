@@ -313,8 +313,15 @@ fn relic_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     let t = (arg >= 0).then(|| PermId(arg as u32));
     die(g, src, "sac")?;
-    if ability_window(g, p, Some(src), "put a stun counter on a tapped creature", None, t)?
-        && let Some(t) = t.filter(|&t| live(g, t) && g.perm(t).tapped)
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        "put a stun counter on a tapped creature",
+        None,
+        t.as_mut().and_then(|t| crate::engine::stack::aim(t, |g, n| g.is_creature(n) && g.perm(n).tapped)),
+    )? && let Some(t) = t.filter(|&t| live(g, t) && g.perm(t).tapped)
     {
         let n = g.perm(t).data.int(DataKey::Stun);
         g.perm_mut(t).data.set(DataKey::Stun, Val::Int(n + 1));

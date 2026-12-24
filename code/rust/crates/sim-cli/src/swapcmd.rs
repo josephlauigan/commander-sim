@@ -386,7 +386,8 @@ mod tests {
         let j = base.iter().position(|c| c == golem).unwrap();
         assert_eq!((var[ci].as_str(), var[j].as_str()), ("Aurelia, the Warleader", k));
         // a swap that brings the new commander into the 99 too is the singleton clash: refused
-        let err = check(&s, "zirda", k, "Aurelia, the Warleader", &pairs(&[(golem, "Aurelia, the Warleader")])).unwrap_err();
+        let err =
+            check(&s, "zirda", k, "Aurelia, the Warleader", &pairs(&[(golem, "Aurelia, the Warleader")])).unwrap_err();
         assert!(err.contains("already in the 99"), "{err}");
     }
 

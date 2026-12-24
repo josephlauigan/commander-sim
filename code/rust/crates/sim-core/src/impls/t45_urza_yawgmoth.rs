@@ -56,6 +56,7 @@ use crate::engine::life::{check_state, gain};
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
+use crate::engine::values::is_artifact_perm as is_artifact;
 use crate::engine::values::{epow, etgh, has_type, pval};
 use crate::engine::zones::{Enter, Tokens, agent_for, agent_take, die, enter, make_tokens, max_by};
 use crate::flow::Res;
@@ -63,7 +64,6 @@ use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::combos::{Combo, QUIET, Ready};
 use crate::impls::partials::at_once;
-use crate::engine::values::is_artifact_perm as is_artifact;
 use crate::state::{Ctx, DataKey, Game, Perm, PermData, Step, Val};
 use crate::sym::{Sym, intern};
 use crate::tag::Tag;
@@ -325,7 +325,16 @@ pub fn welding_jar(g: &mut Game, m: PermId) -> Res<bool> {
     let Some(jar) = all_named(g, p, JAR).into_iter().find(|&j| j != m) else { return Ok(false) };
     let label = format!("Welding Jar: regenerate {}", g.perm(m).name);
     die(g, jar, intern("sac"))?;
-    if !ability_window(g, p, Some(jar), &label, Some(pval(g, m)), Some(m))? || !g.perm(m).on_bf {
+    let mut m = m;
+    if !ability_window(
+        g,
+        p,
+        Some(jar),
+        &label,
+        Some(pval(g, m)),
+        crate::engine::stack::aim(&mut m, crate::engine::stack::rule::artifact),
+    )? || !g.perm(m).on_bf
+    {
         return Ok(false);
     }
     g.perm_mut(m).tapped = true;

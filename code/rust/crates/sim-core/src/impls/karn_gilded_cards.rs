@@ -410,32 +410,42 @@ fn breya_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         1 => "target creature gets -4/-4",
         _ => "you gain 5 life",
     };
-    ability_run(g, p, Some(src), None, what, Some(5.0), target, |g| {
-        match mode {
-            0 => {
-                if let Some(q) = victim {
-                    lose_life_dealt(g, q, 3, Some(p), "triggers", None)?;
+    let at = target.map(std::cell::Cell::new);
+    ability_run(
+        g,
+        p,
+        Some(src),
+        None,
+        what,
+        Some(5.0),
+        at.as_ref().and_then(|c| crate::engine::stack::aim_cell(c, crate::engine::stack::rule::creature)),
+        |g| {
+            match mode {
+                0 => {
+                    if let Some(q) = victim {
+                        lose_life_dealt(g, q, 3, Some(p), "triggers", None)?;
+                    }
                 }
-            }
-            1 => {
-                if let Some(t) = target.filter(|&t| live(g, t)) {
-                    let foreign = owner(g, t) != p;
-                    if targetable_by(g, src, t) && (!foreign || crate::engine::ward::pay_ward(g, p, t)?) {
-                        let x = g.perm_mut(t);
-                        x.eot_pt = (x.eot_pt.0 - 4, x.eot_pt.1 - 4);
-                        crate::glog!(g, "    {} gets -4/-4 until end of turn (Breya)", g.perm(t).name);
-                        for m in g.players.iter().flat_map(|q| q.perms.clone()).collect::<Vec<_>>() {
-                            if g.perm(m).on_bf && g.is_creature(m) && etgh(g, m) <= 0 {
-                                die(g, m, "sba")?;
+                1 => {
+                    if let Some(t) = at.as_ref().map(|c| c.get()).filter(|&t| live(g, t)) {
+                        let foreign = owner(g, t) != p;
+                        if targetable_by(g, src, t) && (!foreign || crate::engine::ward::pay_ward(g, p, t)?) {
+                            let x = g.perm_mut(t);
+                            x.eot_pt = (x.eot_pt.0 - 4, x.eot_pt.1 - 4);
+                            crate::glog!(g, "    {} gets -4/-4 until end of turn (Breya)", g.perm(t).name);
+                            for m in g.players.iter().flat_map(|q| q.perms.clone()).collect::<Vec<_>>() {
+                                if g.perm(m).on_bf && g.is_creature(m) && etgh(g, m) <= 0 {
+                                    die(g, m, "sba")?;
+                                }
                             }
                         }
                     }
                 }
+                _ => gain(g, p, 5)?,
             }
-            _ => gain(g, p, 5)?,
-        }
-        check_state(g)
-    })?;
+            check_state(g)
+        },
+    )?;
     Ok(true)
 }
 
@@ -1265,19 +1275,32 @@ fn heirloom_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         };
         t
     };
+    let at = std::cell::Cell::new(t);
     g.perm_mut(src).tapped = true; // the cost
-    ability_run(g, p, Some(src), None, "trample and a card for combat damage", Some(2.0), Some(t), |g| {
-        if live(g, t) && epow(g, t) >= 4 {
-            crate::impls::partials::eot_kw(g, t, "trample");
-            crate::impls::partials::eot_kw(g, t, HEIRLOOM_DRAW);
-            crate::glog!(
-                g,
-                "    {} gains trample and draws on combat damage to a player (Herd Heirloom)",
-                g.perm(t).name
-            );
-        }
-        Ok(())
-    })?;
+    ability_run(
+        g,
+        p,
+        Some(src),
+        None,
+        "trample and a card for combat damage",
+        Some(2.0),
+        crate::engine::stack::aim_cell(&at, move |g: &Game, n| {
+            crate::engine::stack::rule::yours(p)(g, n) && crate::engine::values::epow(g, n) >= 4
+        }),
+        |g| {
+            let t = at.get();
+            if live(g, t) && epow(g, t) >= 4 {
+                crate::impls::partials::eot_kw(g, t, "trample");
+                crate::impls::partials::eot_kw(g, t, HEIRLOOM_DRAW);
+                crate::glog!(
+                    g,
+                    "    {} gains trample and draws on combat damage to a player (Herd Heirloom)",
+                    g.perm(t).name
+                );
+            }
+            Ok(())
+        },
+    )?;
     Ok(true)
 }
 
@@ -1438,18 +1461,30 @@ pub fn fire_crystal_go(g: &mut Game, p: PlayerId, src: PermId) -> Res<Option<Str
 fn crystal_activate(g: &mut Game, p: PlayerId, src: PermId, t: PermId) -> Res<bool> {
     crate::glog!(g, "  {} activates The Fire Crystal: a token copy of {}", pname(g, p), g.perm(t).name);
     let what = format!("a token copy of {}", g.perm(t).name);
-    ability_run_w(g, p, Some(src), None, &what, Some(4.0), Some(t), 0.0, |g, is_copy| {
-        let mut t = t;
-        if is_copy && human(g, p) {
-            // "you may choose a new target for the copy"
-            let now = crystal_targets(g, p, src);
-            let prompt = "The copy of The Fire Crystal's ability: copy which creature?";
-            if let Some(n) = crate::human::cards::pick_perm(g, p, "target", prompt, &now, Some("keep the target"))? {
-                t = n;
+    let at = std::cell::Cell::new(t);
+    ability_run_w(
+        g,
+        p,
+        Some(src),
+        None,
+        &what,
+        Some(4.0),
+        crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::yours(p)),
+        0.0,
+        |g, is_copy| {
+            let mut t = at.get();
+            if is_copy && human(g, p) {
+                // "you may choose a new target for the copy"
+                let now = crystal_targets(g, p, src);
+                let prompt = "The copy of The Fire Crystal's ability: copy which creature?";
+                if let Some(n) = crate::human::cards::pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
+                {
+                    t = n;
+                }
             }
-        }
-        crystal_resolve(g, p, src, t)
-    })
+            crystal_resolve(g, p, src, t)
+        },
+    )
 }
 
 // ------------------------------------------------------------------ the AI's copy

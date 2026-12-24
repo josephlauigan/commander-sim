@@ -1911,8 +1911,15 @@ pub(crate) fn skrelv_activate(g: &mut Game, s: PermId, p: PlayerId, target: Perm
         g.perm(target).name,
         ch
     );
-    if !ability_window(g, p, Some(s), "toxic 1 and hexproof from a colour", Some(3.0), Some(target))?
-        || !g.perm(target).on_bf
+    let mut target = target;
+    if !ability_window(
+        g,
+        p,
+        Some(s),
+        "toxic 1 and hexproof from a colour",
+        Some(3.0),
+        crate::engine::stack::aim(&mut target, move |g: &Game, n| crate::engine::stack::rule::yours(p)(g, n) && n != s),
+    )? || !g.perm(target).on_bf
     {
         return Ok(true); // countered; the cost is paid
     }

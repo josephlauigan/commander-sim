@@ -18,7 +18,12 @@ use sim_core::ids::CardId;
 const CUBE: &str = "Cosmic Cube";
 
 fn tbl() -> Game {
-    let mut g = table(&["scion_dragons_retired", "miirym-temur-dragons", "urza-mono-blue-artifacts", "zur-esper-enchantment-control"]);
+    let mut g = table(&[
+        "scion_dragons_retired",
+        "miirym-temur-dragons",
+        "urza-mono-blue-artifacts",
+        "zur-esper-enchantment-control",
+    ]);
     g.active = Some(P0);
     g
 }

@@ -776,13 +776,24 @@ fn heliod(_g: &Game) -> Vec<PermAbility> {
             };
             super::mana::pay_from_pool(g, p, 1, "W");
             crate::glog!(g, "  {} activates Heliod, Sun-Crowned: {} gains lifelink", pname(g, p), g.perm(t).name);
-            crate::engine::stack::ability_run(g, p, Some(m), None, "lifelink", None, Some(t), |g| {
-                // still a legal target as it resolves, and a ward on it is paid or the ability is countered
-                if crate::impls::t4::heliod_grant_legal(g, p, m, t) && crate::engine::ward::pay_ward(g, p, t)? {
-                    crate::impls::partials::eot_kw(g, t, "lifelink");
-                }
-                Ok(())
-            })?;
+            let at = std::cell::Cell::new(t);
+            crate::engine::stack::ability_run(
+                g,
+                p,
+                Some(m),
+                None,
+                "lifelink",
+                None,
+                crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::other(m)),
+                |g| {
+                    let t = at.get();
+                    // still a legal target as it resolves, and a ward on it is paid or the ability is countered
+                    if crate::impls::t4::heliod_grant_legal(g, p, m, t) && crate::engine::ward::pay_ward(g, p, t)? {
+                        crate::impls::partials::eot_kw(g, t, "lifelink");
+                    }
+                    Ok(())
+                },
+            )?;
             Ok(None)
         },
     )]
@@ -802,14 +813,26 @@ fn triskelion(_g: &Game) -> Vec<PermAbility> {
         g.perm_mut(m).plus -= 1;
         crate::glog!(g, "  {} removes a counter from Triskelion", pname(g, p));
         let tp = if let Target::Perm(t) = tg[k] { Some(t) } else { None };
-        crate::engine::stack::ability_run_w(g, p, Some(m), None, "1 damage", None, tp, 0.0, |g, is_copy| {
-            let t = if is_copy {
-                new_damage_target(g, p, "The copy of Triskelion's ability: 1 damage to which target?", tg[k])?
-            } else {
-                tg[k]
-            };
-            damage_by(g, p, t, 1, "Triskelion", "triggers", by).map(|_| ())
-        })?;
+        let at = tp.map(std::cell::Cell::new);
+        crate::engine::stack::ability_run_w(
+            g,
+            p,
+            Some(m),
+            None,
+            "1 damage",
+            None,
+            at.as_ref().and_then(|c| crate::engine::stack::aim_cell(c, crate::engine::stack::rule::creature_or_walker)),
+            0.0,
+            |g, is_copy| {
+                let now = at.as_ref().map_or(tg[k], |c| Target::Perm(c.get()));
+                let t = if is_copy {
+                    new_damage_target(g, p, "The copy of Triskelion's ability: 1 damage to which target?", now)?
+                } else {
+                    now
+                };
+                damage_by(g, p, t, 1, "Triskelion", "triggers", by).map(|_| ())
+            },
+        )?;
         if g.player(p).perms.contains(&m) {
             super::combos::die_if_lethal(g, m)?; // no counters left, or its own pings marked on it
         }
@@ -840,20 +863,32 @@ fn bombardment(_g: &Game) -> Vec<PermAbility> {
         crate::glog!(g, "  {} sacrifices {} to Goblin Bombardment", pname(g, p), g.perm(x).name);
         crate::engine::zones::die(g, x, "sac")?;
         let tp = if let Target::Perm(t) = tg[k] { Some(t) } else { None };
-        crate::engine::stack::ability_run_w(g, p, Some(m), None, "1 damage", None, tp, 0.0, |g, is_copy| {
-            let t = if is_copy {
-                new_damage_target_from(
-                    g,
-                    p,
-                    "The copy of Goblin Bombardment's ability: 1 damage to which target?",
-                    tg[k],
-                    red,
-                )?
-            } else {
-                tg[k]
-            };
-            damage_by(g, p, t, 1, "Goblin Bombardment", "triggers", by).map(|_| ())
-        })?;
+        let at = tp.map(std::cell::Cell::new);
+        crate::engine::stack::ability_run_w(
+            g,
+            p,
+            Some(m),
+            None,
+            "1 damage",
+            None,
+            at.as_ref().and_then(|c| crate::engine::stack::aim_cell(c, crate::engine::stack::rule::creature_or_walker)),
+            0.0,
+            |g, is_copy| {
+                let now = at.as_ref().map_or(tg[k], |c| Target::Perm(c.get()));
+                let t = if is_copy {
+                    new_damage_target_from(
+                        g,
+                        p,
+                        "The copy of Goblin Bombardment's ability: 1 damage to which target?",
+                        now,
+                        red,
+                    )?
+                } else {
+                    now
+                };
+                damage_by(g, p, t, 1, "Goblin Bombardment", "triggers", by).map(|_| ())
+            },
+        )?;
         crate::engine::life::check_state(g)?;
         Ok(None)
     })]
@@ -872,23 +907,35 @@ fn aetherflux(_g: &Game) -> Vec<PermAbility> {
         crate::engine::life::lose_life(g, p, 50, Some(p), "other", None)?;
         crate::glog!(g, "  {} pays 50 life: Aetherflux Reservoir", pname(g, p));
         let tp = if let Target::Perm(t) = tg[k] { Some(t) } else { None };
-        crate::engine::stack::ability_run_w(g, p, Some(m), None, "50 damage", Some(9.0), tp, 0.0, |g, is_copy| {
-            let t = if is_copy {
-                new_damage_target(
-                    g,
-                    p,
-                    "The copy of Aetherflux Reservoir's ability: 50 damage to which target?",
-                    tg[k],
-                )?
-            } else {
-                tg[k]
-            };
-            let pl = g.player_mut(p);
-            pl.stat(crate::sym::intern("aether_shots"), 1);
-            let turns = pl.turns;
-            pl.milestone.entry(crate::sym::intern("aether")).or_insert(turns);
-            damage(g, p, t, 50, "Aetherflux Reservoir", "aether")
-        })?;
+        let at = tp.map(std::cell::Cell::new);
+        crate::engine::stack::ability_run_w(
+            g,
+            p,
+            Some(m),
+            None,
+            "50 damage",
+            Some(9.0),
+            at.as_ref().and_then(|c| crate::engine::stack::aim_cell(c, crate::engine::stack::rule::creature_or_walker)),
+            0.0,
+            |g, is_copy| {
+                let now = at.as_ref().map_or(tg[k], |c| Target::Perm(c.get()));
+                let t = if is_copy {
+                    new_damage_target(
+                        g,
+                        p,
+                        "The copy of Aetherflux Reservoir's ability: 50 damage to which target?",
+                        now,
+                    )?
+                } else {
+                    now
+                };
+                let pl = g.player_mut(p);
+                pl.stat(crate::sym::intern("aether_shots"), 1);
+                let turns = pl.turns;
+                pl.milestone.entry(crate::sym::intern("aether")).or_insert(turns);
+                damage(g, p, t, 50, "Aetherflux Reservoir", "aether")
+            },
+        )?;
         Ok(None)
     })]
 }
@@ -1584,24 +1631,36 @@ fn eiganjo(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     crate::engine::zones::channel_discard(g, p, c)?; // a discard: one event, before the ability
     let what = format!("4 damage to {}", g.perm(t).name);
     crate::glog!(g, "  {} channels Eiganjo: {}", pname(g, p), what);
-    crate::engine::stack::ability_run_w(g, p, None, Some(c), &what, None, Some(t), 0.0, |g, is_copy| {
-        let mut t = t;
-        if is_copy {
-            // "you may choose a new target for the copy"
-            let now = crate::impls::yoshimaru_p7::combatants(g, p, none);
-            let prompt = "The copy of Eiganjo's ability: 4 damage to which attacking or blocking creature?";
-            if !now.is_empty()
-                && let Some(x) = pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
-            {
-                t = x;
+    let attacking = crate::engine::stack::rule::among(&crate::impls::yoshimaru_p7::combatants(g, p, none));
+    let at = std::cell::Cell::new(t);
+    crate::engine::stack::ability_run_w(
+        g,
+        p,
+        None,
+        Some(c),
+        &what,
+        None,
+        crate::engine::stack::aim_cell(&at, attacking),
+        0.0,
+        |g, is_copy| {
+            let mut t = at.get();
+            if is_copy {
+                // "you may choose a new target for the copy"
+                let now = crate::impls::yoshimaru_p7::combatants(g, p, none);
+                let prompt = "The copy of Eiganjo's ability: 4 damage to which attacking or blocking creature?";
+                if !now.is_empty()
+                    && let Some(x) = pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
+                {
+                    t = x;
+                }
             }
-        }
-        if crate::impls::yoshimaru_p7::combatants(g, p, none).contains(&t) {
-            // real damage: a creature with toughness over 4 survives with it marked
-            super::choices::apply_damage_by(g, p, Target::Perm(t), 4, "Eiganjo", "burn", None)?;
-        }
-        Ok(())
-    })?;
+            if crate::impls::yoshimaru_p7::combatants(g, p, none).contains(&t) {
+                // real damage: a creature with toughness over 4 survives with it marked
+                super::choices::apply_damage_by(g, p, Target::Perm(t), 4, "Eiganjo", "burn", None)?;
+            }
+            Ok(())
+        },
+    )?;
     Ok(None)
 }
 
@@ -1744,46 +1803,58 @@ fn channel(g: &mut Game, p: PlayerId, c: CardId, which: u8) -> Res<Why> {
     crate::engine::zones::channel_discard(g, p, c)?; // a discard: one event, before the ability
     crate::glog!(g, "  {} channels {short}", pname(g, p));
     let what = target.map_or_else(|| format!("{short}'s channel"), |t| format!("{short} on {}", g.perm(t).name));
-    crate::engine::stack::ability_run_w(g, p, None, Some(c), &what, None, target, 0.0, |g, _| {
-        if let Some(x) = card {
-            if let Some(i) = g.player(p).gy.iter().position(|&y| y == x) {
-                g.player_mut(p).gy.remove(i);
-                g.player_mut(p).hand.push(x);
-            }
-            return Ok(());
-        }
-        let Some(t) = target else { return crate::engine::zones::land_ramp(g, p, 1, true) };
-        // (still there and still targetable as the ability resolves)
-        if !channel_targets(g, p, c, which).contains(&t) {
-            return Ok(());
-        }
-        let owner = g.perm(t).owner;
-        match name.as_str() {
-            "Boseiju, Who Endures" => {
-                if g.player(owner).lands.contains(&t) {
-                    crate::impls::fixes::destroy_land(g, owner, t)?;
-                } else {
-                    crate::engine::removal::apply_removal(g, Some(p), t, "destroy", None)?;
+    let at = target.map(std::cell::Cell::new);
+    let could = channel_targets(g, p, c, which);
+    crate::engine::stack::ability_run_w(
+        g,
+        p,
+        None,
+        Some(c),
+        &what,
+        None,
+        at.as_ref().and_then(|x| crate::engine::stack::aim_cell(x, crate::engine::stack::rule::among(&could))),
+        0.0,
+        |g, _| {
+            if let Some(x) = card {
+                if let Some(i) = g.player(p).gy.iter().position(|&y| y == x) {
+                    g.player_mut(p).gy.remove(i);
+                    g.player_mut(p).hand.push(x);
                 }
-                crate::engine::zones::land_ramp(g, owner, 1, false) // its owner may search for a basic land
+                return Ok(());
             }
-            "Touch the Spirit Realm" => {
-                let x = g.perm(t);
-                let (cd, orig, token) = (x.phys.or(x.cd), x.orig, x.token);
-                crate::engine::removal::apply_removal(g, Some(p), t, "exile", Some(c))?;
-                if !token
-                    && !g.perm(t).on_bf
-                    && let Some(cd) = cd
-                    && !g.player(orig).is_commander(cd)
-                    && g.player(orig).exile.contains(&cd)
-                {
-                    g.eot_returns.push((orig, cd)); // back at the next end step
+            let Some(t) = at.as_ref().map(|x| x.get()) else { return crate::engine::zones::land_ramp(g, p, 1, true) };
+            // (still there and still targetable as the ability resolves)
+            if !channel_targets(g, p, c, which).contains(&t) {
+                return Ok(());
+            }
+            let owner = g.perm(t).owner;
+            match name.as_str() {
+                "Boseiju, Who Endures" => {
+                    if g.player(owner).lands.contains(&t) {
+                        crate::impls::fixes::destroy_land(g, owner, t)?;
+                    } else {
+                        crate::engine::removal::apply_removal(g, Some(p), t, "destroy", None)?;
+                    }
+                    crate::engine::zones::land_ramp(g, owner, 1, false) // its owner may search for a basic land
                 }
-                Ok(())
+                "Touch the Spirit Realm" => {
+                    let x = g.perm(t);
+                    let (cd, orig, token) = (x.phys.or(x.cd), x.orig, x.token);
+                    crate::engine::removal::apply_removal(g, Some(p), t, "exile", Some(c))?;
+                    if !token
+                        && !g.perm(t).on_bf
+                        && let Some(cd) = cd
+                        && !g.player(orig).is_commander(cd)
+                        && g.player(orig).exile.contains(&cd)
+                    {
+                        g.eot_returns.push((orig, cd)); // back at the next end step
+                    }
+                    Ok(())
+                }
+                _ => crate::engine::removal::apply_removal(g, Some(p), t, "bounce", None),
             }
-            _ => crate::engine::removal::apply_removal(g, Some(p), t, "bounce", None),
-        }
-    })?;
+        },
+    )?;
     Ok(None)
 }
 
@@ -2220,21 +2291,32 @@ fn guildmage_tap(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     super::mana::pay_from_pool(g, p, 2, "W");
     crate::glog!(g, "  {} activates Azorius Guildmage: tap {}", pname(g, p), g.perm(t).name);
     let what = format!("tap {}", g.perm(t).name);
-    crate::engine::stack::ability_run_w(g, p, Some(m), None, &what, None, Some(t), 0.0, |g, is_copy| {
-        let mut t = t;
-        if is_copy {
-            // "you may choose a new target for the copy"
-            let cre = creatures(g, p, false);
-            let prompt = "The copy of Azorius Guildmage's ability: tap which creature?";
-            if !cre.is_empty()
-                && let Some(x) = pick_perm(g, p, "target", prompt, &cre, Some("keep the target"))?
-            {
-                t = x;
+    let at = std::cell::Cell::new(t);
+    crate::engine::stack::ability_run_w(
+        g,
+        p,
+        Some(m),
+        None,
+        &what,
+        None,
+        crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::creature),
+        0.0,
+        |g, is_copy| {
+            let mut t = at.get();
+            if is_copy {
+                // "you may choose a new target for the copy"
+                let cre = creatures(g, p, false);
+                let prompt = "The copy of Azorius Guildmage's ability: tap which creature?";
+                if !cre.is_empty()
+                    && let Some(x) = pick_perm(g, p, "target", prompt, &cre, Some("keep the target"))?
+                {
+                    t = x;
+                }
             }
-        }
-        g.perm_mut(t).tapped = true;
-        Ok(())
-    })?;
+            g.perm_mut(t).tapped = true;
+            Ok(())
+        },
+    )?;
     Ok(None)
 }
 
@@ -2368,13 +2450,18 @@ pub(super) fn favor_copies(g: &Game) -> Vec<u32> {
     g.stack.iter().rev().filter(|it| spells.contains(&it.id) || ability(it)).map(|it| it.id).collect()
 }
 
-/// the spells on the stack with a single target, the top first (Return the Favor's other mode)
+/// the spells and activated abilities on the stack with a single target, the top first (Return the Favor's other mode)
 pub(super) fn retargetable_spells(g: &Game) -> Vec<u32> {
-    let spells = g.stack.iter().rev().filter(|it| !it.countered && it.kind == StackKind::Spell && it.card.is_some());
-    spells
-        .filter(|it| super::redirect::single_target(it) && (it.ctx.target.is_some() || it.ctx.face.is_some()))
-        .map(|it| it.id)
-        .collect()
+    let single = |it: &&StackItem| super::redirect::single_target(it);
+    let spell = |it: &&StackItem| {
+        it.kind == StackKind::Spell && single(it) && (it.ctx.target.is_some() || it.ctx.face.is_some())
+    };
+    let ability = |it: &&StackItem| {
+        let one = it.ctx.aim_rule.as_ref().is_none_or(|r| !r.more);
+        it.kind == StackKind::Ability && one && !crate::engine::stack::ability_new_targets(g, it).is_empty()
+    };
+    let items = g.stack.iter().rev().filter(|it| !it.countered && it.card.is_some());
+    items.filter(|it| spell(it) || ability(it)).map(|it| it.id).collect()
 }
 
 /// the spell `id` if it is still on the stack to be acted on: (its card, its controller, its targets)
@@ -2493,7 +2580,7 @@ pub fn copy_in_response(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
         modes.push(("copy", format!("copy {what} (you may choose new targets)")));
     }
     if !moves.is_empty() {
-        modes.push(("redirect", "change the target of a spell".to_string()));
+        modes.push(("redirect", "change the target of a spell or ability".to_string()));
     }
     if modes.is_empty() {
         return Ok(Some("Return the Favor has nothing on the stack to copy or to redirect.".into()));
@@ -2516,13 +2603,20 @@ pub fn copy_in_response(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
         copy = Some(id);
     }
     let mut redirect: Option<(u32, Target)> = None;
+    let mut of_ability = false;
     if chosen.contains(&"redirect") {
-        let Some(id) = pick_spell(g, p, "Return the Favor: change the target of which spell?", &moves)? else {
+        let prompt = "Return the Favor: change the target of which spell or ability?";
+        let Some(id) = pick_spell(g, p, prompt, &moves)? else {
             return Ok(None);
         };
         let Some((card, by, cx)) = spell_there(g, id) else { return Ok(None) };
-        let tg: Vec<Target> = legal::spell_targets(g, by, card)
-            .unwrap_or_default()
+        let ability = g.stack.iter().find(|x| x.id == id && x.kind == StackKind::Ability);
+        of_ability = ability.is_some();
+        let all = match ability {
+            Some(it) => crate::engine::stack::ability_new_targets(g, it).into_iter().map(Target::Perm).collect(),
+            None => legal::spell_targets(g, by, card).unwrap_or_default(),
+        };
+        let tg: Vec<Target> = all
             .into_iter()
             .filter(|x| match x {
                 Target::Perm(m) => cx.target != Some(*m),
@@ -2553,6 +2647,7 @@ pub fn copy_in_response(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
             super::redirect::retarget(g, id, super::redirect::New::Target(n));
             if let Some((cc, live, _)) = g.cur_cast.as_mut()
                 && *cc == card
+                && !of_ability
             {
                 live.target = None;
                 live.face = None;
@@ -2976,22 +3071,33 @@ fn bringer(colour: char, word: &'static str) -> Vec<PermAbility> {
         crate::engine::zones::die(g, m, "sac")?;
         let cd = g.perm(m).cd.unwrap();
         let what = format!("exile {}", g.perm(t).name);
-        crate::engine::stack::ability_run_w(g, p, None, Some(cd), &what, Some(6.0), Some(t), 0.0, |g, is_copy| {
-            let mut t = t;
-            if is_copy {
-                let now: Vec<PermId> = cre.iter().copied().filter(|&x| g.perm(x).on_bf).collect();
-                let prompt = format!("The copy of {sname}'s ability: exile which {word} creature?");
-                if !now.is_empty()
-                    && let Some(x) = pick_perm(g, p, "target", &prompt, &now, Some("keep the target"))?
-                {
-                    t = x;
+        let at = std::cell::Cell::new(t);
+        crate::engine::stack::ability_run_w(
+            g,
+            p,
+            None,
+            Some(cd),
+            &what,
+            Some(6.0),
+            crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::among(&cre)),
+            0.0,
+            |g, is_copy| {
+                let mut t = at.get();
+                if is_copy {
+                    let now: Vec<PermId> = cre.iter().copied().filter(|&x| g.perm(x).on_bf).collect();
+                    let prompt = format!("The copy of {sname}'s ability: exile which {word} creature?");
+                    if !now.is_empty()
+                        && let Some(x) = pick_perm(g, p, "target", &prompt, &now, Some("keep the target"))?
+                    {
+                        t = x;
+                    }
                 }
-            }
-            if g.perm(t).on_bf && !crate::engine::values::untargetable(g, t) {
-                crate::engine::removal::apply_removal(g, Some(p), t, "exile", None)?;
-            }
-            Ok(())
-        })?;
+                if g.perm(t).on_bf && !crate::engine::values::untargetable(g, t) {
+                    crate::engine::removal::apply_removal(g, Some(p), t, "exile", None)?;
+                }
+                Ok(())
+            },
+        )?;
         Ok(None)
     })]
 }
@@ -3038,30 +3144,41 @@ fn ballista(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     let tn = g.perm(t).name;
     crate::glog!(g, "  {} activates Ballista Squad: {} damage to {}", pname(g, p), x, tn);
     let what = format!("{x} damage to {tn}");
-    crate::engine::stack::ability_run_w(g, p, Some(m), None, &what, None, Some(t), 0.0, |g, is_copy| {
-        let mut t = t;
-        if is_copy {
-            // "you may choose a new target for the copy"
-            let now: Vec<PermId> = cre.iter().copied().filter(|&y| g.perm(y).on_bf).collect();
-            let prompt = "The copy of Ballista Squad's ability: damage to which attacking or blocking creature?";
-            if !now.is_empty()
-                && let Some(y) = pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
-            {
-                t = y;
+    let at = std::cell::Cell::new(t);
+    crate::engine::stack::ability_run_w(
+        g,
+        p,
+        Some(m),
+        None,
+        &what,
+        None,
+        crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::among(&cre)),
+        0.0,
+        |g, is_copy| {
+            let mut t = at.get();
+            if is_copy {
+                // "you may choose a new target for the copy"
+                let now: Vec<PermId> = cre.iter().copied().filter(|&y| g.perm(y).on_bf).collect();
+                let prompt = "The copy of Ballista Squad's ability: damage to which attacking or blocking creature?";
+                if !now.is_empty()
+                    && let Some(y) = pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
+                {
+                    t = y;
+                }
             }
-        }
-        let tn = g.perm(t).name;
-        if g.player(g.perm(t).owner).perms.contains(&t) {
-            if repl::no_damage(g, t) {
-                crate::glog!(g, "    the damage to {} is prevented", tn);
-            } else if crate::engine::values::etgh(g, t) <= x as i32 {
-                crate::engine::removal::apply_removal(g, Some(p), t, &format!("dmg{x}"), None)?;
-            } else {
-                crate::glog!(g, "    {} survives", tn);
+            let tn = g.perm(t).name;
+            if g.player(g.perm(t).owner).perms.contains(&t) {
+                if repl::no_damage(g, t) {
+                    crate::glog!(g, "    the damage to {} is prevented", tn);
+                } else if crate::engine::values::etgh(g, t) <= x as i32 {
+                    crate::engine::removal::apply_removal(g, Some(p), t, &format!("dmg{x}"), None)?;
+                } else {
+                    crate::glog!(g, "    {} survives", tn);
+                }
             }
-        }
-        Ok(())
-    })?;
+            Ok(())
+        },
+    )?;
     Ok(None)
 }
 
@@ -3085,6 +3202,7 @@ fn tapper(gn: u32, pips: &'static str, tough: i32, label: &'static str) -> Vec<P
         g.perm_mut(m).tapped = true;
         let tn = g.perm(t).name;
         crate::glog!(g, "  {} activates {}: tap {}", pname(g, p), nm, tn);
+        let at = std::cell::Cell::new(t);
         crate::engine::stack::ability_run_w(
             g,
             p,
@@ -3092,10 +3210,10 @@ fn tapper(gn: u32, pips: &'static str, tough: i32, label: &'static str) -> Vec<P
             None,
             &format!("tap {tn}"),
             None,
-            Some(t),
+            crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::among(&cre)),
             0.0,
             |g, is_copy| {
-                let mut t = t;
+                let mut t = at.get();
                 if is_copy {
                     // "you may choose a new target for the copy"
                     let now: Vec<PermId> = cre.iter().copied().filter(|&y| g.perm(y).on_bf).collect();

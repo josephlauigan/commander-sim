@@ -152,7 +152,8 @@ fn every_deck_validates_and_arzakon_under_commander_fails_on_exactly_four() {
     );
     assert!(probs.is_empty(), "{probs:?}");
     let arzakon = report.iter().find(|(d, ..)| d.key == "arzakon").unwrap().0.clone();
-    let (probs, _) = card_problems(&cmd, &arzakon.cards, &[arzakon.commander.as_str()], None, None, &|n| c.get(n).cloned());
+    let (probs, _) =
+        card_problems(&cmd, &arzakon.cards, &[arzakon.commander.as_str()], None, None, &|n| c.get(n).cloned());
     assert_eq!(probs, ["banned in Commander: Dockside Extortionist, Mana Crypt, Tinker, Yawgmoth's Bargain"]);
 }
 

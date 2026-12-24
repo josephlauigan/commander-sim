@@ -635,7 +635,16 @@ fn blink_option_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool
     }
     pay(g, p, cg, cp, false)?;
     let label = format!("blink {}", g.perm(t).name);
-    if ability_window(g, p, Some(src), &label, None, Some(t))? && on(g, p, t) {
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        &label,
+        None,
+        crate::engine::stack::aim(&mut t, move |g: &Game, n| crate::engine::stack::rule::yours(p)(g, n) && n != src),
+    )? && on(g, p, t)
+    {
         blink(g, p, t)?;
     }
     Ok(true)

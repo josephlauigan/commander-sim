@@ -790,7 +790,15 @@ fn staff_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     let Some(t) = staff_target(g, p) else { return Ok(false) };
     g.perm_mut(src).tapped = true;
     crate::engine::life::lose_life(g, p, 1, Some(p), intern("pay"), None)?;
-    if !ability_window(g, p, Some(src), "Staff of Compleation: destroy", None, Some(t))? {
+    let mut t = t;
+    if !ability_window(
+        g,
+        p,
+        Some(src),
+        "Staff of Compleation: destroy",
+        None,
+        crate::engine::stack::aim(&mut t, move |g: &Game, n| g.perm(n).orig == p),
+    )? {
         return Ok(true);
     }
     if g.perm(t).on_bf {

@@ -2,12 +2,12 @@
 mod play_common;
 
 use play_common::*;
-use std::sync::{Arc, Mutex};
 use sim_core::engine::cast::{self, CastOutcome};
 use sim_core::engine::stack;
 use sim_core::engine::zones::{self, Enter};
 use sim_core::hooks::Action;
 use sim_core::state::{CastLock, Ctx, DataKey, LockEnd, LockKind, Step, Val};
+use std::sync::{Arc, Mutex};
 
 fn game() -> Game {
     let mut g = table(&["tymna_esior", "seph", "zirda"]);
@@ -105,7 +105,9 @@ fn a_refused_cast_of_a_taken_card_exiles_it_and_forgets_the_payment() {
 #[test]
 fn a_locked_graveyard_ability_pays_nothing() {
     let mut bad = vec![];
-    for (src, card, mana) in [("Emry, Lurker of the Loch", "Mox Amber", "Island"), ("Conduit of Worlds", "Sol Ring", "Island")] {
+    for (src, card, mana) in
+        [("Emry, Lurker of the Loch", "Mox Amber", "Island"), ("Conduit of Worlds", "Sol Ring", "Island")]
+    {
         let mut g = game();
         let m = perm(&mut g, P1, src);
         g.perm_mut(m).sick = false;
@@ -244,9 +246,7 @@ fn no_blink_valuation_wants_a_stolen_permanent() {
     zones::enter(&mut g, P1, c, Enter { orig: Some(P0), sick: false, ..Default::default() }).unwrap();
     let stolen = perms_named(&g, P1, "Wall of Omens")[0];
     let own = perm(&mut g, P1, "Wall of Omens");
-    let worth = |m| {
-        (t2::blink_value(&g, P1, m), mine::blink_worth(&g, P1, m), bulk_white::reenter_value(&g, P1, m))
-    };
+    let worth = |m| (t2::blink_value(&g, P1, m), mine::blink_worth(&g, P1, m), bulk_white::reenter_value(&g, P1, m));
     assert_eq!(worth(stolen), (0, 0.0, 0.0));
     let (a, b, c) = worth(own);
     assert!(a > 0 && b > 0.0 && c > 0.0);
@@ -329,7 +329,9 @@ fn an_ability_does_nothing_to_a_target_that_gained_hexproof() {
         done |= go;
         Answer::Action(if go { json!({"do":"cast","card":0}) } else { json!({"do":"pass"}) })
     });
-    let resolves = stack::ability_window(&mut g, P1, Some(src), "tap it", None, Some(t)).unwrap();
+    let mut at = t;
+    let aim = stack::aim(&mut at, stack::rule::permanent);
+    let resolves = stack::ability_window(&mut g, P1, Some(src), "tap it", None, aim).unwrap();
     assert!(g.player(P0).hand.is_empty(), "the response was cast");
     assert!(!resolves);
 }
@@ -393,7 +395,10 @@ fn artifacts_are_counted_in_one_place() {
         for st in code.join("\n").split(';').flat_map(|x| x.split("\n}\n")) {
             let has = |w: &str| st.contains(w);
             // Zurgo counts the kinds of token; Korvold's spare artifacts are the ones worth giving up
-            if has("treasures") && has("clues") && has("+") && !matches!(&*name, "impls/t0_zurgo.rs" | "impls/t3_korvold.rs")
+            if has("treasures")
+                && has("clues")
+                && has("+")
+                && !matches!(&*name, "impls/t0_zurgo.rs" | "impls/t3_korvold.rs")
             {
                 bad.push(format!("{name}: adds up the token counters: {}", st.trim()));
             }
@@ -412,7 +417,8 @@ fn artifacts_are_counted_in_one_place() {
 fn under_the_lattice_lands_are_artifacts() {
     let mut g = game();
     let island = lands(&mut g, P0, "Island", 1, false)[0];
-    let reaches = |g: &Game| sim_core::engine::removal::legal_targets(g, P1, "destroy", "a", false, None).contains(&island);
+    let reaches =
+        |g: &Game| sim_core::engine::removal::legal_targets(g, P1, "destroy", "a", false, None).contains(&island);
     assert!(!reaches(&g));
     perm(&mut g, P1, "Mycosynth Lattice");
     assert!(reaches(&g));
@@ -435,4 +441,96 @@ fn a_mandatory_enters_trigger_takes_itself_when_it_is_the_only_target() {
     zones::enter(&mut g, P0, c, Default::default()).unwrap();
     stack::settle_stack(&mut g).unwrap();
     assert!(g.player(P0).hand.contains(&c), "\"return target creature\": it is the only one");
+}
+
+// ------------------------------------------------------------------ redirected abilities reach the card code
+
+/// seat p: at its first priority with an ability on top it takes `action`; every choice takes the label holding `want`
+fn responds(g: &mut Game, p: PlayerId, action: Value, want: &'static str) {
+    let mut done = false;
+    watch(g, p, move |g, r| {
+        if is_priority(r) {
+            let go = !done && g.stack.last().is_some_and(|x| x.kind == sim_core::state::StackKind::Ability);
+            done |= go;
+            Answer::Action(if go { action.clone() } else { json!({"do":"pass"}) })
+        } else if r.choices.is_empty() {
+            Answer::Yes
+        } else {
+            Answer::Pick(r.choices.iter().position(|c| c.contains(want)).unwrap_or(0))
+        }
+    });
+}
+
+/// Spellskite takes the target of an ability a card's own code carries out: the code acts on Spellskite
+#[test]
+fn spellskite_moves_what_the_abilitys_own_code_acts_on() {
+    let mut g = game();
+    let titan = perm(&mut g, P0, "Grave Titan");
+    let skite = perm(&mut g, P0, "Spellskite");
+    let src = perm(&mut g, P1, "Walking Ballista");
+    pool(&mut g, P0, &[('U', 1)]);
+    let i = g.player(P0).perms.iter().position(|&m| m == skite).unwrap();
+    responds(&mut g, P0, json!({"do":"use","perm":i}), "Grave Titan");
+    let mut at = titan;
+    let aim = stack::aim(&mut at, stack::rule::creature_or_walker);
+    assert!(stack::ability_window(&mut g, P1, Some(src), "1 damage", Some(5.0), aim).unwrap());
+    assert_eq!(at, skite, "the ping now hits Spellskite");
+}
+
+/// Return the Favor moves it the same way, and only to what the ability's card allows
+#[test]
+fn return_the_favor_moves_an_ability_only_where_its_card_allows() {
+    let mut g = game();
+    let titan = perm(&mut g, P0, "Grave Titan");
+    let other = perm(&mut g, P2, "Sun Titan");
+    let ring = perm(&mut g, P2, "Sol Ring");
+    let src = perm(&mut g, P1, "Walking Ballista");
+    let c = take(&mut g, P0, "Return the Favor");
+    g.player_mut(P0).hand.push(c);
+    pool(&mut g, P0, &[('R', 4)]);
+    let offered = Arc::new(Mutex::new(vec![]));
+    let seen = offered.clone();
+    let mut done = false;
+    watch(&mut g, P0, move |g, r| {
+        if is_priority(r) {
+            let go = !done && g.stack.last().is_some_and(|x| x.kind == sim_core::state::StackKind::Ability);
+            done |= go;
+            Answer::Action(if go { json!({"do":"cast","card":0}) } else { json!({"do":"pass"}) })
+        } else if r.choices.is_empty() {
+            Answer::Yes
+        } else {
+            seen.lock().unwrap().extend(r.choices.iter().cloned());
+            Answer::Pick(r.choices.iter().position(|c| c.contains("Sun Titan")).unwrap_or(0))
+        }
+    });
+    let mut at = titan;
+    let aim = stack::aim(&mut at, stack::rule::creature_or_walker);
+    assert!(stack::ability_window(&mut g, P1, Some(src), "1 damage", Some(5.0), aim).unwrap());
+    let offered = offered.lock().unwrap().clone();
+    assert_eq!(at, other, "{offered:?}");
+    assert!(!offered.iter().any(|c| c.contains("Sol Ring")), "\"any target\" is no artifact: {offered:?}");
+    assert!(g.perm(ring).on_bf);
+}
+
+/// the same for an ability whose effect is a closure (`ability_run_w`: Rogue's Passage)
+#[test]
+fn a_redirected_rogues_passage_lets_spellskite_through() {
+    let mut g = game();
+    let titan = perm(&mut g, P1, "Grave Titan");
+    let skite = perm(&mut g, P0, "Spellskite");
+    let l = lands(&mut g, P1, "Rogue's Passage", 1, false)[0];
+    watch(&mut g, P1, |_, r| {
+        if is_priority(r) {
+            return Answer::Action(json!({"do":"pass"}));
+        }
+        Answer::Pick(r.choices.iter().position(|c| c.contains("Grave Titan")).unwrap_or(0))
+    });
+    pool(&mut g, P0, &[('U', 1)]);
+    pool(&mut g, P1, &[('C', 4)]);
+    let i = g.player(P0).perms.iter().position(|&m| m == skite).unwrap();
+    responds(&mut g, P0, json!({"do":"use","perm":i}), "Grave Titan");
+    let i = g.player(P1).lands.iter().position(|&m| m == l).unwrap();
+    let why = sim_core::human::human::apply(&mut g, P1, &json!({"do":"use","land":i})).unwrap();
+    let marked = |g: &Game, m| g.perm(m).data.get(DataKey::Unbl).is_some();
+    assert!(marked(&g, skite) && !marked(&g, titan), "{why:?} {:?}", g.log);
 }

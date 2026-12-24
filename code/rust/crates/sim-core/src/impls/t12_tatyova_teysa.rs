@@ -635,7 +635,17 @@ fn scion_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if g.over {
         return Ok(true);
     }
-    if ability_window(g, p, Some(src), "exile target creature", None, Some(t))? && live(g, t) && !untargetable(g, t) {
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        "exile target creature",
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::creature),
+    )? && live(g, t)
+        && !untargetable(g, t)
+    {
         apply_removal(g, Some(p), t, "exile", None)?;
     }
     Ok(true)

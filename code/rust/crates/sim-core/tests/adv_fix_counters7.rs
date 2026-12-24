@@ -505,7 +505,6 @@ fn ability_at(g: &mut Game, by: PermId, at: PermId) -> u32 {
 }
 
 #[test]
-#[ignore = "advc7: Spellskite is not offered for an activated ability, open"]
 fn spellskite_can_take_the_target_of_an_activated_ability() {
     let mut g = game();
     let titan = perm(&mut g, P0, "Grave Titan");
@@ -722,7 +721,6 @@ fn an_ais_jin_gitaxias_copies_x() {
 }
 
 #[test]
-#[ignore = "advc7: Return the Favor is not offered for an ability, open"]
 fn return_the_favor_can_redirect_an_ability() {
     let mut g = game();
     let titan = perm(&mut g, P0, "Grave Titan");
@@ -731,7 +729,9 @@ fn return_the_favor_can_redirect_an_ability() {
     let c = hand(&mut g, P0, &["Return the Favor"])[0];
     pool(&mut g, P0, &[('R', 4)]);
     let log = answers(&mut g, P0, "Sun Titan", |g| top_is(g, StackKind::Ability));
-    stack::ability_window(&mut g, P1, Some(src), "1 damage", Some(5.0), Some(titan)).unwrap();
+    let mut at = titan;
+    let aim = stack::aim(&mut at, stack::rule::creature_or_walker);
+    stack::ability_window(&mut g, P1, Some(src), "1 damage", Some(5.0), aim).unwrap();
     assert!(
         !g.player(P0).hand.contains(&c),
         "\"target spell or ability with a single target\": {:?}",

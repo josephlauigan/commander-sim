@@ -363,7 +363,10 @@ fn a_commander_deck_with_a_black_lotus_card_is_refused_at_a_cali_table_but_garth
     // a Cali deck at a Cali table is not re-checked by `admits` (cardgen's validate owns its legality); the list ban
     // applies to a Commander deck sat at a Cali table
     let e = engine_with("lotus", |_| {}).unwrap();
-    assert!(e.admits("zirda", "cali").is_ok(), "no Black Lotus card in the list (Garth's Lotus, in the retired Scion list, was a token)");
+    assert!(
+        e.admits("zirda", "cali").is_ok(),
+        "no Black Lotus card in the list (Garth's Lotus, in the retired Scion list, was a token)"
+    );
     let e = engine_with("lotus2", |v| {
         let d = v["mine"].as_array_mut().unwrap().iter_mut().find(|d| d["key"] == "zirda").unwrap();
         let cards = d["cards"].as_array_mut().unwrap();
@@ -382,7 +385,10 @@ fn the_old_deck_keys_do_not_exist_and_the_new_one_has_both_partners() {
     assert_eq!(d.commander2.as_deref(), Some("Esior, Wardwing Familiar"));
     assert_eq!(d.format, None);
     assert!(!d.cards.iter().any(|c| c == "Kyodai, Soul of Kamigawa"), "Kyodai is no longer in the partner list");
-    assert!(deck("scion_dragons_retired").cards.iter().any(|c| c == "Kyodai, Soul of Kamigawa"), "Kyodai remains in the retired scion list");
+    assert!(
+        deck("scion_dragons_retired").cards.iter().any(|c| c == "Kyodai, Soul of Kamigawa"),
+        "Kyodai remains in the retired scion list"
+    );
     assert_eq!(d.cards.len(), 100);
     for name in [&d.commander, d.commander2.as_ref().unwrap()] {
         assert_eq!(d.cards.iter().filter(|c| *c == name).count(), 1);

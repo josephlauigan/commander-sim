@@ -15,7 +15,9 @@ use crate::engine::repl;
 use crate::engine::stack::may_target_window;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library, tutor, tutor_to_top};
-use crate::engine::values::{artifact_perms, epow, etgh, has_type, is_artifact_perm as is_artifact, pval, threat, untargetable};
+use crate::engine::values::{
+    artifact_perms, epow, etgh, has_type, is_artifact_perm as is_artifact, pval, threat, untargetable,
+};
 use crate::engine::zones::{
     Enter, Tokens, die, discard_cards, draw, enter, enter_token_copy, make_tokens, max_by, mill, minus_counter,
     searchable,
@@ -511,7 +513,18 @@ pub(crate) fn kiki_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<b
     }
     g.perm_mut(src).tapped = true;
     let label = format!("copy {}", g.perm(t).name);
-    if !ability_window(g, p, Some(src), &label, None, Some(t))? || !on(g, p, t) {
+    let mut t = t;
+    if !ability_window(
+        g,
+        p,
+        Some(src),
+        &label,
+        None,
+        crate::engine::stack::aim(&mut t, move |g: &Game, n| {
+            crate::engine::stack::rule::yours(p)(g, n) && !crate::cardcode::is_legendary(g, n)
+        }),
+    )? || !on(g, p, t)
+    {
         return Ok(true);
     }
     let cd = g.perm(t).cd.unwrap();
@@ -910,8 +923,15 @@ fn yawg_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     die(g, m, "sac")?;
     // "up to one target creature", chosen as it is activated and checked again as it resolves
     let t: Vec<PermId> = opp_creatures(g, p).into_iter().filter(|&x| etgh(g, x) <= 1 && !untargetable(g, x)).collect();
-    let aim = first_max(&t, |x| (pval(g, x), epow(g, x)));
-    if !ability_window(g, p, Some(src), "a -1/-1 counter, draw a card", None, aim)? {
+    let mut aim = first_max(&t, |x| (pval(g, x), epow(g, x)));
+    if !ability_window(
+        g,
+        p,
+        Some(src),
+        "a -1/-1 counter, draw a card",
+        None,
+        aim.as_mut().and_then(|t| crate::engine::stack::aim(t, crate::engine::stack::rule::creature)),
+    )? {
         return Ok(true);
     }
     if let Some(x) = aim {

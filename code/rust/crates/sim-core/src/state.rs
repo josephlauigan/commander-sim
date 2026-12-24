@@ -1196,6 +1196,27 @@ pub enum StackKind {
     Trigger,
 }
 
+/// may permanent `n` be the target of a card-code ability, by the restriction its card states? `stack::rule` names the
+/// common ones
+#[derive(Clone)]
+pub struct AimRule {
+    pub ok: std::sync::Arc<dyn Fn(&Game, PermId) -> bool + Send + Sync>,
+    /// the ability has another target beside this one: not an ability "with a single target"
+    pub more: bool,
+}
+
+impl std::fmt::Debug for AimRule {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("AimRule")
+    }
+}
+
+impl PartialEq for AimRule {
+    fn eq(&self, o: &AimRule) -> bool {
+        std::sync::Arc::ptr_eq(&self.ok, &o.ok) && self.more == o.more
+    }
+}
+
 /// A spell's targets and choices (Python's `ctx` dict). Fields are added as the code that sets them is ported.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Ctx {
@@ -1272,6 +1293,8 @@ pub struct Ctx {
     /// --- model-gaps-a3: a hand-written (card code) activated ability on the stack whose caller carries out its copies
     /// (`stack::ability_run_w`): what a Peter Parker's Camera copy is worth to the AI (0: only a person copies it)
     pub copy_worth: Option<f64>,
+    /// such an ability with one target: what else it may be changed to (`stack::Aim`, whose caller reads it back)
+    pub aim_rule: Option<AimRule>,
     /// --- gycast (`engine::gycast`): the spell goes to exile, not the graveyard, where it would have reached one (it
     /// resolved, fizzled or was countered into the graveyard); a counter that sends it to the hand or library still does
     pub gy_exile: bool,
