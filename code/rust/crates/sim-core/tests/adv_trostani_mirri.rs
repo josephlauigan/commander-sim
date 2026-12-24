@@ -308,7 +308,6 @@ fn actual_blink_cards_exile_a_spirit_and_return_its_card_once() {
         let (_, sp, top) = linked_spirit(&mut g);
         // The human route permits the legal token target even when the AI prefers another play.
         let c = hand(&mut g, P0, &[spell])[0];
-        eprintln!("{spell}: start");
         if spell == "Ephemerate" {
             pool(&mut g, P0, &[('W', 1)]);
             seat(&mut g, P0, vec![by_text("Spirit")]);
@@ -317,7 +316,6 @@ fn actual_blink_cards_exile_a_spirit_and_return_its_card_once() {
             // the target is picked as the ability goes on the stack, and Restoration Angel's "you may" is asked as it
             // resolves (CR 603.3d, 608.2d)
             let h = std::sync::Arc::new(ScriptHuman::from_fn(|r| {
-                eprintln!("ASK {} | {} | {:?}", r.kind, r.prompt, r.choices);
                 match r.choices.iter().position(|x| x.contains("Spirit")) {
                     Some(i) => Answer::Pick(i),
                     None => Answer::Yes,
@@ -327,7 +325,6 @@ fn actual_blink_cards_exile_a_spirit_and_return_its_card_once() {
             assert!(sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", Default::default()).unwrap());
         }
         flush_triggers(&mut g).unwrap();
-        eprintln!("{spell}: flushed");
         assert!(!g.perm(sp).on_bf, "{spell}");
         assert!(spirits(&g).is_empty(), "{spell}: the token cannot return");
         assert_eq!(g.player(P0).hand.iter().filter(|&&x| x == top).count(), 1, "{spell}");

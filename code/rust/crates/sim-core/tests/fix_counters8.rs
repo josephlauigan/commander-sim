@@ -333,3 +333,23 @@ fn an_ability_does_nothing_to_a_target_that_gained_hexproof() {
     assert!(g.player(P0).hand.is_empty(), "the response was cast");
     assert!(!resolves);
 }
+
+/// CR 707.10: a copy of a permanent spell has its X; the original, still on the stack, keeps its own
+#[test]
+fn a_copy_of_an_x_creature_spell_has_its_x_and_leaves_the_originals() {
+    for name in ["Walking Ballista", "Genesis Hydra"] {
+        let mut g = game();
+        perm(&mut g, P1, "Jin-Gitaxias, Progress Tyrant");
+        g.player_mut(P1).library.clear();
+        let c = hand(&mut g, P1, &[name])[0];
+        g.last_x = if name == "Walking Ballista" { 6 } else { 3 };
+        let ctx = Ctx { x: 3, ..Ctx::default() };
+        if name == "Genesis Hydra" {
+            cast::copy_spell(&mut g, P1, c, Some(&ctx), false).unwrap(); // (no artifact, so Jin-Gitaxias does not)
+        }
+        cast::cast_card(&mut g, P1, c, "hand", ctx).unwrap();
+        stack::settle_stack(&mut g).unwrap();
+        let v: Vec<i32> = perms_named(&g, P1, name).iter().map(|&m| g.perm(m).plus).collect();
+        assert_eq!(v, [3, 3], "{name}");
+    }
+}

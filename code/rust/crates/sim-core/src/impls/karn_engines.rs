@@ -872,11 +872,13 @@ fn hangar_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
 }
 
 /// Walking Ballista enters with X +1/+1 counters, X being half the mana its cast paid (`last_x`): read by
-/// `green_cards::enters_with` (`zones::enter`) before the creature check, which would kill a 0/0 (a copy, or a card put
-/// onto the battlefield, enters with none and dies as the Oracle says)
-pub fn enters_with(g: &Game, cd: CardId, was_cast: bool) -> i32 {
+/// `green_cards::enters_with` (`zones::enter`) before the creature check, which would kill a 0/0 (a card put onto the
+/// battlefield, or a token copy of the permanent, enters with none and dies as the Oracle says; a copy of the spell has
+/// its X: `Enter::x`, CR 707.10)
+pub fn enters_with(g: &Game, cd: CardId, was_cast: bool, x: i32) -> i32 {
     match &*g.db.get(cd).name {
         "Walking Ballista" if was_cast => g.last_x.div_euclid(2), // {X}{X}: the X mana its cast paid (`last_x`)
+        "Walking Ballista" => x.max(0),
         _ => 0,
     }
 }

@@ -328,13 +328,17 @@ fn archaic_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
 /// +1/+1 counters a creature card enters with because of Wildgrowth Archaic (`engine::zones::enter`, for a card that was
 /// cast): the Archaic itself enters with one per color spent (converge); any creature cast while an Archaic was out
 /// (the flag its cast hook set) enters with that many more. Hardened Scales applies to the total.
-pub fn enters_with(g: &Game, p: PlayerId, cd: CardId, was_cast: bool) -> i32 {
-    if !was_cast || !g.db.get(cd).creature {
+pub fn enters_with(g: &Game, p: PlayerId, cd: CardId, was_cast: bool, x: i32) -> i32 {
+    if !g.db.get(cd).creature {
         return 0;
+    }
+    let x = crate::impls::karn_engines::enters_with(g, cd, was_cast, x); // Walking Ballista's X, a copy's included
+    if !was_cast {
+        return x;
     }
     let own = if &*g.db.get(cd).name == "Wildgrowth Archaic" { colors_spent(g, p, cd) } else { 0 };
     let more = i32::from(g.player(p).flag_turn.get(&archaic_key(cd)) == Some(&g.turn_stamp()));
-    own + more + crate::impls::karn_engines::enters_with(g, cd, was_cast) // Hangarback Walker's X
+    own + more + x
 }
 
 // ================================================================== Royal Treatment

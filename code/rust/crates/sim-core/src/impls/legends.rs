@@ -1373,8 +1373,15 @@ fn hydra_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = owner(g, src);
-    let x = std::mem::take(&mut g.last_x);
-    if x > 0 {
+    // a token is a copy: of the spell, with the copied X (`Enter::x`, CR 707.10) and no cast trigger to reveal cards; the
+    // X paid is the original's, still on the stack
+    let copy = g.perm(m).token;
+    let x = match g.perm(m).data.get(DataKey::CastX) {
+        _ if !copy => std::mem::take(&mut g.last_x),
+        Some(Val::Int(x)) => *x as i32,
+        _ => 0,
+    };
+    if x > 0 && !copy {
         let mut top = take_top(g, o, x as usize);
         if !top.is_empty() {
             // "reveal the top X cards": the whole table sees them, whether or not one is put onto the battlefield

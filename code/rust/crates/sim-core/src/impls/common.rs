@@ -3887,9 +3887,10 @@ fn thalia_hc(g: &Game, src: Src, p: PlayerId, m: Option<PermId>) -> bool {
 // ======================================================== staples: Walking Ballista, tutors, Solitude, Magus
 /// Walking Ballista (Approximate): cast with X = spare mana ({X}{X}: two mana per counter). The counters are given as
 /// it enters (`karn_engines::enters_with`, before the 0/0 check; Python added them here, after it, so a cast Ballista
-/// died); this only clears the X so it isn't read again
+/// died); this only clears the X so it isn't read again. A copy (a token) has its own X (`Enter::x`), and the X of the
+/// spell it copies, still on the stack, is not its to clear
 fn ballista(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
-    if m == src {
+    if m == src && !g.perm(m).token {
         g.last_x = 0;
     }
     Ok(())

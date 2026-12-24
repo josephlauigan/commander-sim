@@ -1951,6 +1951,14 @@ fn copy_window_on_stack(
 /// only "cast or copy" triggers see it. cast=true: "you may cast the copy" (Mizzix's Mastery): a real cast. No card
 /// moves either way.
 pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast: bool) -> Res {
+    // a copy has the X, kickers and mode chosen for the spell (CR 707.10), whoever picks its targets
+    let chosen = g.cur_cast.as_ref().filter(|x| x.0 == c && ctx.is_none()).map(|(_, x, _)| Ctx {
+        x: x.x,
+        kicks: x.kicks,
+        mode: x.mode,
+        ..Ctx::default()
+    });
+    let ctx = ctx.or(chosen.as_ref());
     if g.db.get(c).perm && !cast {
         return copy_permanent_spell(g, p, c, ctx);
     }

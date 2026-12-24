@@ -573,7 +573,6 @@ fn a_permission_is_spent_by_a_main_phase_cast() {
 
 /// a response cast free from exile and returned by Reprieve goes to its owner's hand
 #[test]
-#[ignore = "advc7: a card cast from exile and returned to hand goes back to exile, open"]
 fn a_waived_response_returned_by_reprieve_goes_to_hand() {
     let mut g = game();
     let mine = perm(&mut g, P0, "Grave Titan");
@@ -700,7 +699,6 @@ fn two_people_are_each_asked_again_before_the_copy_that_kills_them() {
 
 /// Teferi, Time Raveler: an opponent casts only when they could cast a sorcery, so not while another spell resolves
 #[test]
-#[ignore = "advc7: Teferi does not stop a cast while a spell resolves, open"]
 fn teferi_stops_a_free_cast_during_a_resolution() {
     let mut g = game();
     perm(&mut g, P0, "Teferi, Time Raveler");
@@ -716,7 +714,6 @@ fn teferi_stops_a_free_cast_during_a_resolution() {
 
 /// CR 707.10: a copy of a spell has its X
 #[test]
-#[ignore = "advc7: the AI's copy of a spell with X has X = 0, open"]
 fn an_ais_jin_gitaxias_copies_x() {
     let mut g = game();
     perm(&mut g, P1, "Jin-Gitaxias, Progress Tyrant");

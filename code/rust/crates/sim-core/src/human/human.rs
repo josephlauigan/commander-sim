@@ -895,29 +895,39 @@ fn cast_waived(g: &mut Game, q: PlayerId, c: CardId, route: impl FnOnce(&mut Gam
         return Ok(Response::Refused(format!("Can't pay the extra cost of casting {}.", card_name(g, c))));
     }
     let copies = |v: &[CardId]| v.iter().filter(|&&x| x == c).count();
-    let (held, gy, exiled, lib) = {
+    let (gy, exiled, lib) = {
         let pl = g.player(q);
-        (copies(&pl.hand), copies(&pl.gy), copies(&pl.exile), copies(&pl.library))
+        (copies(&pl.gy), copies(&pl.exile), copies(&pl.library))
     };
     g.player_mut(owner).exile.take(c);
     g.player_mut(q).hand.push(c);
     let lent = lend(g, q, c, owner);
     let before = g.waived.replace((q, c));
+    // every cast path records the card in `cast_names`: taken out for the route and put back where it was, that says
+    // whether it was cast. (Where it is does not: it may be back in hand since, Reprieve)
+    let had = g.player(q).cast_names.get_index_of(&c);
+    g.player_mut(q).cast_names.shift_remove(&c);
     let answered = route(g);
     g.waived = before;
+    let cast = g.player(q).cast_names.contains(&c);
+    if let Some(i) = had {
+        let names = &mut g.player_mut(q).cast_names;
+        names.shift_remove(&c);
+        names.shift_insert(i.min(names.len()), c);
+    }
     if lent {
         g.player_mut(q).stolen.shift_remove(&c); // (a cast has taken it: the spell carries its owner)
     }
-    if copies(&g.player(q).hand) <= held {
-        permission_used(g, q, c);
-    }
-    if copies(&g.player(q).hand) > held {
+    if !cast {
         // not cast after all
         if let Some(i) = g.player(q).hand.iter().rposition(|&x| x == c) {
             g.player_mut(q).hand.remove(i);
             g.player_mut(owner).exile.push(c);
         }
-    } else if owner != q {
+        return answered;
+    }
+    permission_used(g, q, c);
+    if owner != q {
         // still theirs: from wherever it went among q's cards to the same place among the owner's
         if copies(&g.player(q).gy) > gy
             && let Some(i) = g.player(q).gy.iter().rposition(|&x| x == c)
