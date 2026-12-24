@@ -2750,6 +2750,36 @@ pub const RULE_WORDS: &[(&[&str], &[&str])] = &[
     (&["endure"], &["endure"]),
     (&["counter-entry", "counter-subset-grant"], &["counter"]),
     (&["spell-rummage"], &["discard"]),
+    // Older rules whose patterns cost the most on lines they cannot match.
+    (
+        &["create-token"],
+        &["create", "investigate", "amass", "populate", "incubate", "mobilize", "afterlife", "recruit", "fabricate"],
+    ),
+    (&["gain-life"], &["life", "food"]),
+    (&["double-strike-grant"], &["double strike"]),
+    (&["landwalk-grant"], &["walk"]),
+    (&["graveyard-exile"], &["graveyard"]),
+    (&["graveyard-reuse"], &["graveyard", "soulshift"]),
+    (&["copy"], &["cop", "casualty", "conspire", "replicate", "storm", "populate"]),
+    (
+        &["counters"],
+        &[
+            "counter",
+            "proliferate",
+            "backup",
+            "bolster",
+            "support",
+            "adapt",
+            "awaken",
+            "connive",
+            "dethrone",
+            "mentor",
+            "evolve",
+            "training",
+            "amass",
+            "map token",
+        ],
+    ),
 ];
 
 pub struct Classifier {
@@ -2785,12 +2815,15 @@ impl Classifier {
         let mut modal_face = None;
         // Each face's text, for the roles that depend on the other lines of the face (ruling 11).
         let mut face_texts: BTreeMap<Option<usize>, String> = BTreeMap::new();
+        let mut lowered = Vec::with_capacity(lines.len());
         for &(face, original) in &lines {
+            let s = normalize(card, original).to_lowercase();
             let text = face_texts.entry(face).or_default();
-            text.push_str(&normalize(card, original).to_lowercase());
+            text.push_str(&s);
             text.push('\n');
+            lowered.push(s);
         }
-        for (line, &(face, original)) in lines.iter().enumerate() {
+        for ((line, &(face, original)), s) in lines.iter().enumerate().zip(lowered) {
             let f = face.and_then(|i| card.raw.card_faces.as_ref()?.get(i));
             let typ = f.map_or(card.raw.type_line.as_str(), |f| &f.type_line);
             let land = typ.contains("Land");
@@ -2802,8 +2835,6 @@ impl Classifier {
                 Some(Skip::LandBack) => continue,
                 None => {}
             }
-            let text = normalize(card, original);
-            let s = text.to_lowercase();
             if !s.starts_with('•') {
                 modal_repeat =
                     has(&s, &["at the beginning", "whenever", ":"]) && has(&s, &["choose one", "choose up to"]);
