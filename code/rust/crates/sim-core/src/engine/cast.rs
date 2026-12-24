@@ -1248,6 +1248,13 @@ pub fn still_targetable(g: &Game, p: PlayerId, c: CardId, t: PermId) -> bool {
     crate::engine::values::may_target(g, p, g.db.get(c).colors, t)
 }
 
+/// c is a removal Aura (Arrest, Kenrith's Transformation) and the target it was cast at may no longer be taken: it
+/// does not look for another
+fn aura_target_lost(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> bool {
+    g.db.get(c).tags.str(Tag::Rem).is_some_and(crate::engine::zones::rem_is_static)
+        && ctx.target.is_some_and(|t| !g.perm(t).on_bf || !still_targetable(g, p, c, t))
+}
+
 /// does `c`'s kind of target take `t` (`legal::spell_targets`: its type, colour, mana value ...). A spell with modes
 /// is not read: its kind is its mode's
 fn right_kind(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> bool {
@@ -1480,8 +1487,9 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
         return enter_permanent_copy(g, p, c, ctx); // a copy of a permanent spell becomes a token, with its X
     }
     if perm
-        && let Some(spec) = crate::impls::common::cast_target_spec(g, c)
-        && !crate::impls::common::cast_target_legal(g, p, c, spec, ctx.target)
+        && (crate::impls::common::cast_target_spec(g, c)
+            .is_some_and(|spec| !crate::impls::common::cast_target_legal(g, p, c, spec, ctx.target))
+            || aura_target_lost(g, p, c, ctx))
     {
         // CR 608.2b: an Aura spell whose target is gone or no longer legal (destroyed, bounced, phased out, hexproof,
         // no longer an artifact, protected) does not resolve: it is put into its owner's graveyard and never enters, so
@@ -1898,8 +1906,8 @@ fn copy_permanent_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>)
 /// the permanent spell copy c resolves: a token, attached to the target an Aura copy has (if that is still legal)
 pub fn enter_permanent_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res {
     let spec = crate::impls::common::cast_target_spec(g, c);
-    if let Some(spec) = spec
-        && !ctx.target.is_some_and(|t| crate::impls::common::cast_target_legal(g, p, c, spec, Some(t)))
+    if spec.is_some_and(|s| !ctx.target.is_some_and(|t| crate::impls::common::cast_target_legal(g, p, c, s, Some(t))))
+        || aura_target_lost(g, p, c, ctx)
     {
         crate::glog!(g, "    the copy of {} has no legal target and ceases to exist", g.db.get(c).name);
         return Ok(());
@@ -1907,7 +1915,9 @@ pub fn enter_permanent_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> 
     let prev = std::mem::replace(&mut g.aim_intent, ctx.aim);
     // (put onto the battlefield attached to the target: nothing is targeted twice)
     g.attach_to = spec.and(ctx.target);
+    let aimed = std::mem::replace(&mut g.cast_target, ctx.target); // a removal Aura takes the spell's target
     let r = crate::engine::zones::enter_token_copy_x(g, p, c, ctx.x);
+    g.cast_target = aimed;
     g.attach_to = None;
     g.aim_intent = prev;
     r?;

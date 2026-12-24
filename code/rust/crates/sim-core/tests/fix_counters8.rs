@@ -860,3 +860,81 @@ fn a_prepared_copy_goes_on_the_stack() {
     let names = seen.lock().unwrap().clone();
     assert!(names.iter().any(|n| n.contains("Bloodletting")), "{names:?}");
 }
+
+// ------------------------------------------------------------------ copies of Auras, counterspells and permanent spells
+
+/// P1's Grave Titan cast and on the stack
+fn titan_on_stack(g: &mut Game) -> (sim_core::ids::CardId, u32) {
+    let c = take(g, P1, "Grave Titan");
+    let it = stack::spell_item(g, P1, c, Ctx::default(), 8.0);
+    (c, stack::push_item(g, it))
+}
+
+/// a copy of a counterspell does what the card does: once, and no card moves to a zone for it
+#[test]
+fn a_counterspell_copy_counters_and_is_no_card() {
+    for ctr in ["Counterspell", "Reprieve", "Mana Drain", "Force of Will"] {
+        let mut g = game();
+        let (titan, id) = titan_on_stack(&mut g);
+        let c = take(&mut g, P0, ctr);
+        let before = (g.player(P0).gy.len(), g.player(P0).hand.len(), g.player(P0).exile.len());
+        let ctx = Ctx { counter: Some(id), ..Ctx::default() };
+        cast::copy_spell(&mut g, P0, c, Some(&ctx), false).unwrap();
+        assert!(g.stack.iter().all(|x| x.id != id || x.countered), "{ctr}: the Titan is countered");
+        let drew = usize::from(ctr == "Reprieve");
+        let after = (g.player(P0).gy.len(), g.player(P0).hand.len(), g.player(P0).exile.len());
+        assert_eq!(after, (before.0, before.1 + drew, before.2), "{ctr}");
+        let _ = titan;
+    }
+}
+
+/// an Aura copy enters attached to its target as a token; with the target gone or protected it ceases to exist
+#[test]
+fn an_aura_copy_needs_its_target() {
+    for (hexproof, want) in [(false, 1), (true, 0)] {
+        let mut g = game();
+        let titan = perm(&mut g, P1, "Grave Titan");
+        if hexproof {
+            g.perm_mut(titan).eot_kw.push("hexproof");
+        }
+        let aura = take(&mut g, P0, "Kenrith's Transformation");
+        let ctx = Ctx { target: Some(titan), ..Ctx::default() };
+        cast::copy_spell(&mut g, P0, aura, Some(&ctx), false).unwrap();
+        let tokens = g.player(P0).perms.iter().filter(|&&m| g.perm(m).token).count();
+        assert_eq!(tokens, want, "hexproof {hexproof}");
+        assert!(!g.player(P0).gy.contains(&aura), "a copy goes to no zone");
+    }
+}
+
+/// many copies of a permanent spell, each a spell on the stack: each resolves into its own token, or is answered
+#[test]
+fn a_storm_of_permanent_spell_copies() {
+    let mut g = game();
+    seat(&mut g, P1, (0..200).map(|_| pass()).collect());
+    let c = take(&mut g, P0, "Grave Titan");
+    for _ in 0..20 {
+        cast::copy_spell(&mut g, P0, c, None, false).unwrap();
+    }
+    let titans = g.player(P0).perms.iter().filter(|&&m| g.perm(m).name == "Grave Titan").count();
+    assert_eq!(titans, 20);
+    assert!(g.stack.is_empty() && !g.player(P0).gy.contains(&c));
+}
+
+/// an Aura spell whose one target became illegal does not resolve: it takes no other permanent (CR 608.2b)
+#[test]
+fn an_aura_spell_takes_no_other_target() {
+    for (hexproof, elk) in [(false, true), (true, false)] {
+        let mut g = game();
+        let titan = perm(&mut g, P1, "Grave Titan");
+        let other = perm(&mut g, P2, "Grave Titan");
+        let aura = take(&mut g, P0, "Kenrith's Transformation");
+        if hexproof {
+            g.perm_mut(titan).eot_kw.push("hexproof");
+        }
+        let ctx = Ctx { target: Some(titan), ..Ctx::default() };
+        cast::resolve(&mut g, P0, aura, &ctx, sim_core::sym::intern("hand")).unwrap();
+        assert_eq!(g.perm(titan).neutered, elk);
+        assert!(!g.perm(other).neutered, "another permanent was taken");
+        assert_eq!(g.player(P0).gy.contains(&aura), !elk, "it did not resolve");
+    }
+}
