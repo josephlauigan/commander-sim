@@ -4003,6 +4003,8 @@
 
   "Dizzy Spell": {"state":"faulty","why":["audit 2026-12-23, rules: \"Discard this card\": transmute moves it to the graveyard directly: no discard event, and the ability is not on the stack","audit 2026-12-23, person: \"Target creature gets -3/-0\": a person casting it is asked for no target (no spec, no Rem tag, no dsl), so it resolves doing nothing","audit 2026-12-23, person: \"Transmute only as a sorcery\": a person is offered transmute whenever they have priority on their own turn (upkeep, combat, spell on stack)","audit 2026-12-23, ai: \"search for a card with the same mana value\": no Vivi plan file or wish list, so the AI cannot know which mana-value-1 card to fetch (Curiosity with Vivi out)"]},
 
+  "Dockside Chef": {"state":"faulty","why":["unread check 2026-12-23, rules: \"Sacrifice an artifact or creature\": the Chef cannot sacrifice itself"]},
+
   "Dockside Extortionist": {"state":"faulty","why":["challenge F7: \"any color\" gives only the commander's colours","challenge F10: an Incubator token is not counted as an artifact","witness card_text_challenge::dockside_counts_an_incubator_token"],"oracle":"6716e533bed3eeca","printed":"2913585eca3532db","tags":"pow=1 tgh=2","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"etb, named in engine code, prio","data":"-"},
 
   "Donate": {"state":"faulty","why":["audit 2026-12-23, rules: \"Target player gains control of target permanent you control\": nothing happens","audit 2026-12-23, ai: \"Target player gains control\": the Illusions + Donate line has no effect","audit 2026-12-23, person: \"target player / target permanent\": neither is asked"],"oracle":"4b64cbaa94abf74f","printed":"f98feb7db60f24bb","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"","data":"-"},
@@ -6130,6 +6132,8 @@
   "Skrelv, Defector Mite": {"state":"unread","oracle":"16f19568c63842e8","printed":"b1f5b8fd18daf1c8","tags":"leg pow=1","dsl":"91d2648469838013","enters":"-","hooks":"named in engine code, options","data":"-"},
 
   "Skullclamp": {"state":"faulty","why":["audit 2026-12-23, rules: \"Equipped creature gets +1/-1 / Whenever equipped creature dies, draw two cards\": no static and no dies trigger exist; only the AI's equip-onto-X/1 shortcut draws","audit 2026-12-23, ai: \"Equip {1}\": only onto toughness-1 fodder, main phases; never onto a bigger creature for a later draw or +1 power","audit 2026-12-23, person: \"Equip {1}\": never offered: no equip cost for tag clamp and no card-code option"],"oracle":"62ccf04ae42f02bc","printed":"48d03929f7a6dbf9","tags":"clamp","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code","data":"-"},
+
+  "Skullport Merchant": {"state":"faulty","why":["unread check 2026-12-23, rules: \"Sacrifice another creature or a Treasure\": a Treasure cannot be sacrificed"]},
 
   "Skullsnatcher": {"state":"unread","oracle":"57b0f2ce31ef83a4","printed":"c31047090129590e","tags":"pow=2 tgh=1","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"combat_damage, named in engine code","data":"-"},
 
