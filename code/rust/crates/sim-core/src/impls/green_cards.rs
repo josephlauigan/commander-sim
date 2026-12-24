@@ -809,6 +809,7 @@ fn firstyear_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) ->
         || !x.data.truthy(DataKey::Prepared)
         || g.active != Some(p)
         || !can_pay(g, p, 1, "G", false)
+        || !crate::impls::mine::copy_allowed(g, p, "Rampant Growth")
         || g.player(p).library.is_empty()
     {
         return Ok(vec![]);
@@ -822,15 +823,18 @@ fn firstyear_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) ->
 }
 
 fn firstyear_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !g.perm(src).data.truthy(DataKey::Prepared) || !can_pay(g, p, 1, "G", false) {
+    if !g.perm(src).data.truthy(DataKey::Prepared)
+        || !can_pay(g, p, 1, "G", false)
+        || !crate::impls::mine::copy_allowed(g, p, "Rampant Growth")
+    {
         return Ok(false);
     }
     if !crate::engine::mana::pay(g, p, 1, "G", false)? {
         return Ok(false);
     }
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
-    super::mine::cast_copy_with(g, p, None, None, false, 2.0, &mut |g, _| {
-        crate::engine::zones::land_ramp(g, p, 1, true)
+    super::mine::cast_copy_with(g, p, None, Some("Rampant Growth"), false, 2.0, &mut |g, who| {
+        crate::engine::zones::land_ramp(g, who, 1, true)
     })?;
     Ok(true)
 }

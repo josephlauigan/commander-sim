@@ -494,6 +494,19 @@ pub fn engine_made() -> Vec<RawCard> {
         b.derived = b.compute_derived();
         out.push(b);
     }
+    // the other prepared cards' back faces, at their printed costs: the locks and the counterspells read them
+    for (name, types, generic, pips) in
+        [("All Aboard", "I", 0, "U"), ("Heroic Stanza", "S", 1, "W"), ("Bloodletting", "S", 0, "B")]
+    {
+        let mut b = r.clone();
+        b.name = name.into();
+        b.types = types.into();
+        b.generic = generic;
+        b.pips = pips.into();
+        b.tags = indexmap::IndexMap::new();
+        b.derived = b.compute_derived();
+        out.push(b);
+    }
     out
 }
 

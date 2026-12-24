@@ -1373,6 +1373,7 @@ fn leech_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         || post.is_none()
         || g.active != Some(p)
         || !can_pay(g, p, 0, "B", false)
+        || !crate::impls::mine::copy_allowed(g, p, "Bloodletting")
         || human(g, p)
     {
         return Ok(vec![]);
@@ -1387,15 +1388,17 @@ fn leech_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
 }
 
 fn leech_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !g.perm(src).data.truthy(DataKey::Prepared) || !can_pay(g, p, 0, "B", false) {
+    if !g.perm(src).data.truthy(DataKey::Prepared)
+        || !can_pay(g, p, 0, "B", false)
+        || !crate::impls::mine::copy_allowed(g, p, "Bloodletting")
+    {
         return Ok(false);
     }
     pay(g, p, 0, "B", false)?;
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
-    crate::impls::mine::cast_copy_with(g, p, None, None, false, 3.0, &mut |g, _| {
-        crate::glog!(g, "  {} casts a copy of Bloodletting", g.player(p).name);
-        for q in g.opps(p).collect::<Vec<_>>() {
-            lose_life(g, q, 2, Some(p), "drain", None)?;
+    crate::impls::mine::cast_copy_with(g, p, None, Some("Bloodletting"), false, 3.0, &mut |g, who| {
+        for q in g.opps(who).collect::<Vec<_>>() {
+            lose_life(g, q, 2, Some(who), "drain", None)?;
         }
         Ok(())
     })?;

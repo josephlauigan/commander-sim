@@ -280,6 +280,7 @@ fn abigale_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> R
         || !g.perm(src).data.truthy(DataKey::Prepared)
         || stanza_pip(g, p).is_none()
         || counter_target(g, p).is_none()
+        || !crate::impls::mine::copy_allowed(g, p, "Heroic Stanza")
     {
         return Ok(vec![]);
     }
@@ -290,11 +291,14 @@ fn abigale_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> R
 fn abigale_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     let Some(pip) = stanza_pip(g, p) else { return Ok(false) };
     let Some(t) = counter_target(g, p) else { return Ok(false) };
-    if !g.perm(src).data.truthy(DataKey::Prepared) || !pay(g, p, 1, pip, false)? {
+    if !g.perm(src).data.truthy(DataKey::Prepared)
+        || !crate::impls::mine::copy_allowed(g, p, "Heroic Stanza")
+        || !pay(g, p, 1, pip, false)?
+    {
         return Ok(false);
     }
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
-    super::mine::cast_copy_with(g, p, None, None, false, 2.0, &mut |g, _| {
+    super::mine::cast_copy_with(g, p, None, Some("Heroic Stanza"), false, 2.0, &mut |g, _| {
         if g.perm(t).on_bf {
             crate::glog!(g, "    Heroic Stanza: a +1/+1 counter on {}", g.perm(t).name);
             repl::put_plus(g, t, 1);

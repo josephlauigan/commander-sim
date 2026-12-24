@@ -116,7 +116,7 @@ fn conductor_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -
         return Ok(vec![]);
     }
     let Some((_, s)) = aboard_target(g, p, src) else { return Ok(vec![]) };
-    if s < 2.5 || !can_pay(g, p, 0, "U", false) {
+    if s < 2.5 || !can_pay(g, p, 0, "U", false) || !crate::impls::mine::copy_allowed(g, p, "All Aboard") {
         return Ok(vec![]);
     }
     Ok(vec![ability(s - 0.5, "All Aboard (Skycoach Conductor, prepared copy)", src, aboard_go, 0)])
@@ -125,11 +125,15 @@ fn conductor_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -
 /// cast a copy of All Aboard ({U}): blink the target, unprepare
 fn aboard_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     let Some((t, s)) = aboard_target(g, p, src) else { return Ok(false) };
-    if s < 2.5 || !g.perm(src).data.truthy(DataKey::Prepared) || !pay(g, p, 0, "U", false)? {
+    if s < 2.5
+        || !g.perm(src).data.truthy(DataKey::Prepared)
+        || !crate::impls::mine::copy_allowed(g, p, "All Aboard")
+        || !pay(g, p, 0, "U", false)?
+    {
         return Ok(false);
     }
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
-    super::mine::cast_copy_with(g, p, None, None, true, 3.0, &mut |g, _| {
+    super::mine::cast_copy_with(g, p, None, Some("All Aboard"), true, 3.0, &mut |g, _| {
         if live(g, t) {
             crate::glog!(g, "    All Aboard: {} is exiled and returns", g.perm(t).name);
             super::t2::blink(g, p, t)?;

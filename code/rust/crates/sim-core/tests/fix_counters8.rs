@@ -2,6 +2,7 @@
 mod play_common;
 
 use play_common::*;
+use sim_core::ai::brain;
 use sim_core::engine::cast::{self, CastOutcome};
 use sim_core::engine::stack;
 use sim_core::engine::zones::{self, Enter};
@@ -738,4 +739,124 @@ fn every_face_down_card_is_turned_up_under_split_second() {
         }
     }
     assert!(bad.is_empty(), "{bad:#?}");
+}
+
+// ------------------------------------------------------------------ Conqueror's Flail stops casting only
+
+/// P1's turn with Conqueror's Flail on P1's Titan
+fn flail_game() -> Game {
+    let mut g = game();
+    g.active = Some(P1);
+    let titan = perm(&mut g, P1, "Grave Titan");
+    let flail = perm(&mut g, P1, "Conqueror's Flail");
+    g.perm_mut(flail).attached = Some(titan);
+    assert!(sim_core::engine::values::silenced(&g, P0));
+    g
+}
+
+#[test]
+fn under_the_flail_abilities_and_cycling_are_still_offered() {
+    let mut g = flail_game();
+    seat(&mut g, P0, vec![]);
+    let c = take(&mut g, P0, "Locust Spray");
+    g.player_mut(P0).hand.push(c);
+    pool(&mut g, P0, &[('B', 1), ('W', 1)]);
+    let got = alts(&mut g, P0, c);
+    assert!(got.iter().any(|x| x.contains("cycling")), "{got:?}");
+    // a face-down creature is turned up; no spell is cast
+    let angel = face_down_angel(&mut g, P0);
+    let up = sim_core::human::cards::abilities(&mut g, P0, angel).unwrap_or_default();
+    assert!(up.iter().any(|a| a.label.contains("face up")));
+    let bolt = take(&mut g, P0, "Lightning Bolt");
+    assert!(!sim_core::engine::cast::castable(&g, P0, bolt, "hand"));
+}
+
+/// the Flail's lock reaches the face-down cast and the back face of an adventure, like every cast
+#[test]
+fn under_a_lock_no_face_or_back_face_is_cast() {
+    let mut bad = vec![];
+    for card in [ANGEL, "Brazen Borrower // Petty Theft", "Sink into Stupor // Soporific Springs"]
+    {
+        let mut g = flail_game();
+        seat(&mut g, P0, vec![pick(0), pick(0), pick(0)]);
+        lands(&mut g, P0, "Island", 6, false);
+        lands(&mut g, P0, "Mountain", 4, false);
+        let Some(c) = g.db.id(card) else { continue };
+        g.player_mut(P0).hand.push(c);
+        pool(&mut g, P0, &[('U', 6), ('R', 4), ('W', 4)]);
+        let n = g.stack.len();
+        eprintln!("{card}: {:?}", alts(&mut g, P0, c));
+        for (label, o) in sim_core::human::alt::hand_alts(&mut g, P0, c).unwrap() {
+            if label.contains("land") {
+                continue;
+            }
+            let why = sim_core::human::alt::run(&mut g, P0, c, &o).unwrap();
+            if g.stack.len() > n || !g.player(P0).hand.contains(&c) {
+                bad.push(format!("{card}: {label} was cast ({why:?})"));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
+}
+
+// ------------------------------------------------------------------ prepared copies are spells
+
+/// the back faces of the prepared cards with a copy the AI casts
+const PREPARED_COPIES: [(&str, &str); 4] = [
+    ("Leech Collector // Bloodletting", "Bloodletting"),
+    ("Studious First-Year", "Rampant Growth"),
+    ("Skycoach Conductor // All Aboard", "All Aboard"),
+    ("Abigale, Poet Laureate // Heroic Stanza", "Heroic Stanza"),
+];
+
+/// P0's main phase with `card` prepared and every kind of mana
+fn prepared(card: &str) -> (Game, PermId) {
+    let mut g = game();
+    g.active = Some(P0);
+    let m = perm(&mut g, P0, card);
+    g.perm_mut(m).data.set(DataKey::Prepared, Val::Bool(true));
+    for land in ["Plains", "Island", "Swamp", "Forest"] {
+        lands(&mut g, P0, land, 2, false);
+    }
+    (g, m)
+}
+
+/// Silence forbids a prepared copy as it forbids any cast: none is offered, so nothing is paid and none unprepares
+#[test]
+fn no_prepared_copy_is_offered_under_a_lock() {
+    let mut bad = vec![];
+    for (card, spell) in PREPARED_COPIES {
+        let (mut g, _) = prepared(card);
+        let end = LockEnd::Turn(g.turn_stamp());
+        g.player_mut(P0).cast_locks.push(CastLock { kind: LockKind::AllSpells, end });
+        g.locks_used = true;
+        let s = brain::Situation::new(&g, P0);
+        for post in [Some(false), Some(true), None] {
+            let opts = brain::hook_options(&mut g, P0, &s, post).unwrap();
+            if opts.iter().any(|o| o.label.contains("prepared copy")) {
+                bad.push(format!("{spell}: {opts:?}"));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
+}
+
+/// a cast copy is a spell on the stack, where it can be answered
+#[test]
+fn a_prepared_copy_goes_on_the_stack() {
+    let (mut g, _) = prepared("Leech Collector // Bloodletting");
+    let seen = Arc::new(Mutex::new(vec![]));
+    let log = seen.clone();
+    watch(&mut g, P1, move |g, r| {
+        log.lock().unwrap().extend(g.stack.iter().map(|x| x.name.clone()));
+        if is_priority(r) { Answer::Action(json!({"do":"pass"})) } else { Answer::Pick(0) }
+    });
+    let s = brain::Situation::new(&g, P0);
+    let opts = brain::hook_options(&mut g, P0, &s, Some(false)).unwrap();
+    let o = opts.into_iter().find(|o| o.label.contains("Bloodletting")).expect("offered");
+    let before = g.player(P1).life;
+    sim_core::ai::act::perform(&mut g, P0, &o.act.unwrap()).unwrap();
+    assert_eq!(g.player(P1).life, before - 2);
+    let names = seen.lock().unwrap().clone();
+    assert!(names.iter().any(|n| n.contains("Bloodletting")), "{names:?}");
 }
