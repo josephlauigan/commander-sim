@@ -1198,11 +1198,13 @@ pub enum StackKind {
     Trigger,
 }
 
+pub type AimCheck = dyn Fn(&Game, PermId) -> bool + Send + Sync;
+
 /// may permanent `n` be the target of a card-code ability, by the restriction its card states? `stack::rule` names the
 /// common ones
 #[derive(Clone)]
 pub struct AimRule {
-    pub ok: std::sync::Arc<dyn Fn(&Game, PermId) -> bool + Send + Sync>,
+    pub ok: std::sync::Arc<AimCheck>,
     /// the ability has another target beside this one: not an ability "with a single target"
     pub more: bool,
 }
