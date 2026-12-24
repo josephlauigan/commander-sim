@@ -1776,9 +1776,9 @@ fn archfiend_save(g: &mut Game, src: PermId, p: PlayerId) -> Res<bool> {
     crate::glog!(g, "  {} casts {} in response to the oil counter trigger", g.player(p).name, RESTO);
     g.resto_target = Some(src);
     let pay = |h: &mut Game| pay_spell(h, p, c, 3, "W", false);
-    let r = crate::engine::cast::cast_held(g, p, c, "hand", crate::state::Ctx::default(), pay);
+    let r = crate::engine::cast::cast_held(g, p, c, "hand", "hand", crate::state::Ctx::default(), pay);
     g.resto_target = None;
-    r?;
+    let _ = r?;
     let saved = !g.perm(src).on_bf;
     if saved {
         g.player_mut(p).stat("archfiend_saved", 1);

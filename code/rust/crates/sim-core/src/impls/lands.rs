@@ -1038,7 +1038,7 @@ fn mosswort_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     // a spell that would not be cast stays hidden, and nothing is paid
     let mut asked = crate::state::Ctx::default();
-    if !g.db.get(c).land && !crate::engine::cast::will_cast(g, p, c, "lib", &mut asked)? {
+    if !g.db.get(c).land && !crate::engine::cast::will_cast(g, p, c, "lib", "exile", &mut asked)? {
         return Ok(false);
     }
     if !pay_without(g, p, l, 0, "G")? {
@@ -1055,7 +1055,7 @@ fn mosswort_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         play_land_card_free(g, p, c);
     } else {
         // asked again as the ability resolves: not cast then, it stays hidden
-        crate::engine::cast::cast_held(g, p, c, "lib", asked, |h| {
+        let _ = crate::engine::cast::cast_held(g, p, c, "lib", "exile", asked, |h| {
             take_hidden(h, l, c);
             Ok(true)
         })?;

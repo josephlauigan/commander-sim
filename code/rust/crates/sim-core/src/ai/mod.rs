@@ -670,7 +670,9 @@ pub fn combo_interrupted(g: &mut Game, p: PlayerId, which: &str, key: &[PermId])
                 continue;
             }
             let ctx = Ctx { target: Some(tg[0]), ..Ctx::default() };
-            crate::engine::cast::cast_held(g, q, c, "hand", ctx, |h| pay_spell(h, q, c, generic, &pips, false))?;
+            let _ = crate::engine::cast::cast_held(g, q, c, "hand", "hand", ctx, |h| {
+                pay_spell(h, q, c, generic, &pips, false)
+            })?;
             let x = g.perm(tg[0]);
             if !x.on_bf || x.owner != p || x.phased {
                 g.player_mut(q).stat("combo_stops_removal", 1);

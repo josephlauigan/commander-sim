@@ -140,14 +140,14 @@ pub fn resolve(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         crate::glog!(g, "    {} casts {name} for its madness cost", g.player(p).name);
         let ctx = Ctx { target, ..Ctx::default() };
         // not cast (it would kill p): nothing is paid, and it goes to the graveyard as when declined
-        crate::engine::cast::cast_held(g, p, c, intern("madness"), ctx, |h| {
+        crate::engine::cast::cast_held(g, p, c, intern("madness"), "exile", ctx, |h| {
             let paid = pay_spell(h, p, c, generic, &pips, false)?;
             if paid {
                 leave_exile(h, p, c);
             }
             Ok(paid)
         })?
-        .is_some()
+        .was_cast()
     } else {
         false
     };

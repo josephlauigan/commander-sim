@@ -75,7 +75,7 @@ fn cast_hand(g: &mut Game, p: PlayerId, name: &str) -> Res<bool> {
         return Ok(false);
     }
     let pay = |h: &mut Game| pay_spell(h, p, c, gn, &pips, false);
-    Ok(crate::engine::cast::cast_held(g, p, c, "hand", Ctx::default(), pay)? == Some(true))
+    Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay)?.resolved())
 }
 
 /// `cast_hand` for a card of one of these names in the graveyard that has flashback until end of turn (Snapcaster Mage):
@@ -93,7 +93,7 @@ fn cast_marked(g: &mut Game, p: PlayerId, names: &[&str]) -> Res<bool> {
         return Ok(false);
     }
     let pay = |h: &mut Game| pay_spell(h, p, c, gn, &pips, false);
-    Ok(crate::engine::cast::cast_held(g, p, c, "gy", Ctx::default(), pay)? == Some(true))
+    Ok(crate::engine::cast::cast_held(g, p, c, "gy", "gy", Ctx::default(), pay)?.resolved())
 }
 
 /// a step that casts this card unless it is already on the battlefield

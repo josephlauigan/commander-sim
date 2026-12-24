@@ -676,7 +676,7 @@ fn cast_presumed(g: &mut Game, p: PlayerId, t: PermId) -> Res<bool> {
     }
     let ctx = Ctx { target: Some(t), ..Ctx::default() };
     let pay = |h: &mut Game| pay_spell(h, p, c, 1, "B", false);
-    if crate::engine::cast::cast_held(g, p, c, "hand", ctx, pay)?.is_none() {
+    if !crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, pay)?.was_cast() {
         return Ok(false);
     }
     stat(g, p, "sf_presumed", 1);

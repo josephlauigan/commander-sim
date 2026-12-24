@@ -2844,7 +2844,7 @@ pub(crate) fn dauthi_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res
         }
         Some(ctx) => {
             // still q's (`ctx.owner`): back to q's graveyard; not cast, it stays exiled
-            crate::engine::cast::cast_held(g, p, c, "hand", ctx, |h| {
+            let _ = crate::engine::cast::cast_held(g, p, c, "hand", "exile", ctx, |h| {
                 h.player_mut(q).exile.take(c);
                 h.player_mut(p).hand.push(c);
                 Ok(true)

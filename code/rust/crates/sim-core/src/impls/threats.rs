@@ -544,7 +544,7 @@ fn dualcaster_copy_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Re
     let ctx = g.cur_cast.as_ref().filter(|x| x.0 == spell).map(|x| x.1.clone());
     crate::glog!(g, "  {} flashes in Dualcaster Mage: copy {}", g.player(p).name, g.db.get(spell).name);
     let pay = |h: &mut Game| pay_spell(h, p, c, 1, "RR", false);
-    if crate::engine::cast::cast_held(g, p, c, "hand", Ctx::default(), pay)? != Some(true) {
+    if !crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay)?.resolved() {
         return Ok(()); // countered, or not cast
     }
     let Some(m) = dualcaster_perm(g, p, c) else { return Ok(()) };

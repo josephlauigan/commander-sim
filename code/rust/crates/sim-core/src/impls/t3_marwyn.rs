@@ -484,7 +484,7 @@ pub fn ambush_response(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId]) -
     crate::glog!(g, "  {} answers the attack with Galadhrim Ambush ({} attackers)", pname(g, d), atk.len());
     let ctx = Ctx { x: atk.len() as i32, ..Ctx::default() };
     let pay = |h: &mut Game| pay_spell(h, d, c, gn, &pips, false);
-    Ok(crate::engine::cast::cast_held(g, d, c, "hand", ctx, pay)?.is_some())
+    Ok(crate::engine::cast::cast_held(g, d, c, "hand", "hand", ctx, pay)?.was_cast())
 }
 
 fn zero_prio(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {

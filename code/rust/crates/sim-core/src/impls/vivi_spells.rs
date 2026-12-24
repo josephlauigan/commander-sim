@@ -327,7 +327,7 @@ fn shoal_blocks(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], d: PlayerI
     let pitch = card.filter(|_| can_pay_spell(g, p, c, tax, "", false));
     let x = pitch.map_or(need, |y| g.db.get(y).cmc as i32);
     let ctx = Ctx { target: Some(t), x, ..Ctx::default() };
-    crate::engine::cast::cast_held(g, p, c, "hand", ctx, |h| match pitch {
+    let _ = crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, |h| match pitch {
         Some(y) => {
             if !pay_spell(h, p, c, tax, "", false)? {
                 return Ok(false);
@@ -409,7 +409,7 @@ fn favor_blocks(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], _d: Player
     let Some(t) = pick else { return Ok(()) };
     let Some((tap, gn, pips)) = favor_plan(g, p, c, atk) else { return Ok(()) };
     let ctx = Ctx { target: Some(t), ..Ctx::default() };
-    crate::engine::cast::cast_held(g, p, c, "hand", ctx, |h| {
+    let _ = crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, |h| {
         set_tapped(h, &tap, true); // convoke
         let paid = pay_spell(h, p, c, gn, &pips, false)?;
         if !paid {
@@ -516,7 +516,7 @@ fn identity_blocks(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], d: Play
     let (gn, pips) = cost_of(g, p, c);
     let ctx = Ctx { target: Some(t), mode: Some("reveal"), ..Ctx::default() };
     let pay = |h: &mut Game| pay_spell(h, p, c, gn, &pips, false);
-    crate::engine::cast::cast_held(g, p, c, "hand", ctx, pay)?;
+    let _ = crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, pay)?;
     Ok(())
 }
 

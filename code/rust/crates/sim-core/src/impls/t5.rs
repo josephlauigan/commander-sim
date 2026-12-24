@@ -151,7 +151,7 @@ pub fn urza_top(g: &mut Game, src: PermId, p: PlayerId) -> Res {
             } else {
                 g.player_mut(p).exile.push(c);
             }
-        } else if castable(g, p, c, "hand")
+        } else if castable(g, p, c, "exile")
             && !d.tag(Tag::Ctr)
             && let Some(ctx) = crate::impls::vivi_cards::effect_ctx(g, p, c, None)?
         {
@@ -159,7 +159,7 @@ pub fn urza_top(g: &mut Game, src: PermId, p: PlayerId) -> Res {
                 h.player_mut(p).hand.push(c);
                 Ok(true)
             };
-            if crate::engine::cast::cast_held(g, p, c, "hand", ctx, lend)?.is_none() {
+            if !crate::engine::cast::cast_held(g, p, c, "hand", "exile", ctx, lend)?.was_cast() {
                 g.player_mut(p).exile.push(c);
             }
         } else {

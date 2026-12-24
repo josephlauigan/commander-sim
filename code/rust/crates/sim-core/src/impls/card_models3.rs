@@ -339,7 +339,7 @@ fn mandate_defend(
     }
     crate::glog!(g, "  {} casts {MANDATE} ({unblocked} damage coming)", g.player(d).name);
     let pay = |h: &mut Game| crate::engine::mana::pay_spell(h, d, c, gn, &pips, false);
-    crate::engine::cast::cast_held(g, d, c, "hand", Ctx::default(), pay)?;
+    let _ = crate::engine::cast::cast_held(g, d, c, "hand", "hand", Ctx::default(), pay)?;
     Ok(())
 }
 

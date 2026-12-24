@@ -173,7 +173,6 @@ fn own_way(spell: &str) -> Game {
 
 // ================================================================== 2. every card in exactly one zone
 #[test]
-#[ignore = "advv4: Golgari Charm and Hunter's Insight are also put into the graveyard when they went elsewhere, open"]
 fn a_spell_cast_in_a_cards_own_way_ends_in_one_zone() {
     let mut wrong = vec![];
     for spell in ["Golgari Charm", "Hunter's Insight"] {
@@ -195,7 +194,6 @@ fn a_spell_cast_in_a_cards_own_way_ends_in_one_zone() {
 }
 
 #[test]
-#[ignore = "advv4: cast_held moves and pays for a card that a lock then forbids, open"]
 fn a_card_an_effect_holds_is_not_moved_or_paid_for_when_a_lock_forbids_it() {
     let mut wrong = vec![];
     for land in ["Mosswort Bridge", "Windbrisk Heights"] {

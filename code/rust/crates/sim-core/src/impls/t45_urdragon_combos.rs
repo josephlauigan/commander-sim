@@ -235,9 +235,9 @@ fn cast_from_hand(g: &mut Game, p: PlayerId, name: &str) -> Res<bool> {
     }
     g.combo_spell = true;
     let pay = |h: &mut Game| pay_spell(h, p, c, gn, &pips, false);
-    let r = crate::engine::cast::cast_held(g, p, c, "hand", Ctx::default(), pay);
+    let r = crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay);
     g.combo_spell = false;
-    Ok(r? == Some(true))
+    Ok(r?.resolved())
 }
 
 // ------------------------------------------------------------------ ready checks

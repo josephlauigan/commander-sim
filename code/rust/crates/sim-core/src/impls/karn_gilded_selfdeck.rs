@@ -326,7 +326,7 @@ fn cast_spell(g: &mut Game, p: PlayerId, c: CardId, keep: &[PermId]) -> Res<bool
         }
         paid
     };
-    Ok(crate::engine::cast::cast_held(g, p, c, "hand", Ctx::default(), pay)? == Some(true))
+    Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay)?.resolved())
 }
 
 /// play the line: the exile spell (its effect is the spell's own resolution, `resolve_exile_spell`, also for a copy of it),

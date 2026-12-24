@@ -210,7 +210,7 @@ pub fn cascade(g: &mut Game, o: PlayerId, mv: u32, who: &str) -> Res<bool> {
             !g.db.get(h).tag(Tag::Ctr)
         };
         let mut ctx = Ctx::default();
-        if want && castable(g, o, h, "lib") && will_cast(g, o, h, "lib", &mut ctx)? {
+        if want && castable(g, o, h, "exile") && will_cast(g, o, h, "lib", "exile", &mut ctx)? {
             g.last_x = 0; // cast free: X is 0
             if jodah {
                 stat(g, o, "jodah_cascades", 1);
@@ -1248,9 +1248,9 @@ pub fn discover(g: &mut Game, o: PlayerId, n: u32, src_name: &str) -> Res {
     }
     if let Some(h) = hit {
         let mut ctx = Ctx::default();
-        if castable(g, o, h, "lib")
+        if castable(g, o, h, "exile")
             && !(g.db.get(h).tag(Tag::Ctr) && g.stack.is_empty())
-            && will_cast(g, o, h, "lib", &mut ctx)?
+            && will_cast(g, o, h, "lib", "exile", &mut ctx)?
         {
             g.last_x = 0;
             crate::glog!(g, "    {src_name}: discover {n} casts {}", cname(g, h));

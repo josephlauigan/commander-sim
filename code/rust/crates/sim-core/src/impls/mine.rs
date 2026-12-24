@@ -478,7 +478,7 @@ fn witch(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
     let mut rest = held.clone();
     remove_card(&mut rest, c);
     // not cast, it stays exiled with her
-    let cast = crate::engine::cast::cast_held(g, p, c, "lib", ctx, |h| {
+    let cast = crate::engine::cast::cast_held(g, p, c, "lib", "exile", ctx, |h| {
         h.player_mut(p).exile.take(c);
         save(h, &rest);
         crate::glog!(h, "    Scarlet Witch: {} casts {} free", h.player(p).name, h.db.get(c).name);
@@ -487,7 +487,7 @@ fn witch(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
         }
         Ok(true)
     })?;
-    if cast.is_none() {
+    if !cast.was_cast() {
         save(g, &held);
     }
     Ok(())

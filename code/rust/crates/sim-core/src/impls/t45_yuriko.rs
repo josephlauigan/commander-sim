@@ -269,7 +269,7 @@ fn nashi(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
     let own = if q == p { None } else { Some(q) };
     let Some(ctx) = crate::impls::vivi_cards::effect_ctx(g, p, c, own)? else { return Ok(()) };
     crate::glog!(g, "    {} casts {} with Nashi for {} life", pname(g, p), cname(g, c), mv);
-    crate::engine::cast::cast_held(g, p, c, "hand", ctx, |h| {
+    let _ = crate::engine::cast::cast_held(g, p, c, "hand", "exile", ctx, |h| {
         h.player_mut(q).exile.take(c);
         lose_life(h, p, mv, Some(p), "other", None)?; // the life is the cost
         h.player_mut(p).hand.push(c);
@@ -694,7 +694,7 @@ pub fn specimen_response(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
     }
     // cast like any spell (it can be countered); its enters trigger takes the removal (`vivi_lands`)
     let pay = |h: &mut Game| pay_spell(h, q, c, gn, &pips, false);
-    Ok(crate::engine::cast::cast_held(g, q, c, "hand", Ctx::default(), pay)?.is_some())
+    Ok(crate::engine::cast::cast_held(g, q, c, "hand", "hand", Ctx::default(), pay)?.was_cast())
 }
 
 // ======================================================== Clearwater Pathway // Murkwater Pathway

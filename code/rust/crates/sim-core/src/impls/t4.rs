@@ -418,7 +418,7 @@ fn shinobi(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i3
             && let Some(ctx) = crate::impls::vivi_cards::effect_ctx(g, p, c, Some(d))?
         {
             // back to d's graveyard (`ctx.owner`); not cast, it stays exiled
-            crate::engine::cast::cast_held(g, p, c, "hand", ctx, |h| {
+            let _ = crate::engine::cast::cast_held(g, p, c, "hand", "exile", ctx, |h| {
                 h.player_mut(d).exile.take(c);
                 h.player_mut(p).hand.push(c);
                 Ok(true)
@@ -446,7 +446,7 @@ fn oni(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i32) -
         enter(g, p, c, Enter { orig: Some(d), ..Enter::default() })?;
     } else if let Some(ctx) = crate::impls::vivi_cards::effect_ctx(g, p, c, Some(d))? {
         // back to d's graveyard (`ctx.owner`); not cast, it stays in d's hand
-        crate::engine::cast::cast_held(g, p, c, "hand", ctx, |h| {
+        let _ = crate::engine::cast::cast_held(g, p, c, "hand", "their_hand", ctx, |h| {
             remove_first(&mut h.player_mut(d).hand, c);
             h.player_mut(p).hand.push(c);
             Ok(true)
@@ -872,14 +872,14 @@ fn chandra_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
         && can_pay_spell(g, p, c, gen_, &pips, false)
         && !d.tag(Tag::Ctr)
         && let Some(ctx) = crate::impls::vivi_cards::effect_ctx(g, p, c, None)?
-        && crate::engine::cast::cast_held(g, p, c, "hand", ctx, |h| {
+        && crate::engine::cast::cast_held(g, p, c, "hand", "exile", ctx, |h| {
             let paid = pay_spell(h, p, c, gen_, &pips, false)?;
             if paid {
                 h.player_mut(p).hand.push(c);
             }
             Ok(paid)
         })?
-        .is_some()
+        .was_cast()
     {
     } else {
         g.player_mut(p).exile.push(c);
@@ -1309,7 +1309,7 @@ fn scepter_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     let Some(c) = imprinted(g, src) else { return Ok(false) };
     let mut asked = Ctx { target: (arg >= 0).then_some(PermId(arg as u32)), ..Ctx::default() };
-    if !crate::engine::cast::will_cast(g, p, c, "lib", &mut asked)? {
+    if !crate::engine::cast::will_cast(g, p, c, "lib", "copy", &mut asked)? {
         return Ok(false); // the copy would not be cast: nothing is activated
     }
     pay(g, p, cost, "", false)?;

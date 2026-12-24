@@ -359,7 +359,7 @@ pub fn tibalt_after(g: &mut Game, q: PlayerId, p: PlayerId, spell: CardId) -> Re
     if let Some(h) = hit {
         let want = !g.db.get(h).tag(crate::tag::Tag::Ctr);
         let mut ctx = if want { spell_targets(g, p, h, None) } else { Ctx::default() };
-        if want && castable(g, p, h, "lib") && crate::engine::cast::will_cast(g, p, h, "lib", &mut ctx)? {
+        if want && castable(g, p, h, "exile") && crate::engine::cast::will_cast(g, p, h, "lib", "exile", &mut ctx)? {
             crate::glog!(g, "    Tibalt's Trickery ({}): {} casts {} free", pname(g, q), pname(g, p), cname(g, h));
             g.last_x = 0;
             cast_card(g, p, h, "lib", ctx)?;

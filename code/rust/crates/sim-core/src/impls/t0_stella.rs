@@ -14,7 +14,7 @@
 
 use crate::ai::brain::{max_x, pay_x};
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{cast_card, casts_this_turn, copy_spell, is_casts, spell_targets};
+use crate::engine::cast::{CastOutcome, cast_card, casts_this_turn, copy_spell, is_casts, spell_targets};
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana};
 use crate::engine::pool::Kind;
@@ -143,19 +143,20 @@ pub(crate) fn free_worth(g: &Game, p: PlayerId, c: CardId) -> Option<f64> {
     Some(card_worth(g, p, c, false).max(d.cmc as f64))
 }
 
-/// cast card c without paying its mana cost; `exile_after`: exiled instead of going to the graveyard. `take` takes it
-/// from where it lies, once it is known to be cast (`cast::cast_held`). None: not cast, and it stays there
+/// cast card c without paying its mana cost; `exile_after`: exiled instead of going to the graveyard. `from` is the zone
+/// it lies in; `take` takes it from there, once it is known to be cast (`cast::cast_held`). `NotCast`: it stays there
 pub(crate) fn free_cast(
     g: &mut Game,
     p: PlayerId,
     c: CardId,
+    from: &str,
     exile_after: bool,
     take: impl Fn(&mut Game) -> Res<bool>,
-) -> Res<Option<bool>> {
+) -> Res<CastOutcome> {
     g.last_x = 0; // X is 0
     let ctx = Ctx { exile_after, ..spell_targets(g, p, c, None) };
     crate::glog!(g, "    {} casts {} without paying its mana cost", pname(g, p), cname(g, c));
-    crate::engine::cast::cast_held(g, p, c, "lib", ctx, take)
+    crate::engine::cast::cast_held(g, p, c, "lib", from, ctx, take)
 }
 
 /// storm: a copy for each spell cast before c this turn (the copies go on the stack above it)
@@ -600,7 +601,7 @@ fn baral_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
         g.last_x = 0; // X is 0
         let ctx = if g.db.get(x).perm { Ctx::default() } else { spell_targets(g, p, x, None) };
         // from the hand: not cast, it stays there
-        crate::engine::cast::cast_held(g, p, x, "hand", ctx, |_| Ok(true))?;
+        let _ = crate::engine::cast::cast_held(g, p, x, "hand", "hand", ctx, |_| Ok(true))?;
     }
     Ok(intern("gy"))
 }
@@ -720,7 +721,7 @@ fn experiment_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<S
         if g.over || !g.player(p).alive {
             break;
         }
-        if free_cast(g, p, x, false, |_| Ok(true))?.is_some() {
+        if free_cast(g, p, x, "exile", false, |_| Ok(true))?.was_cast() {
             remove_card(&mut pile, x); // one not cast goes to the graveyard with the rest
         }
     }
@@ -764,7 +765,7 @@ pub fn free_from_gy(g: &mut Game, p: PlayerId, x: u32) -> Res<bool> {
     if !g.player(p).gy.contains(&c) {
         return Ok(false);
     }
-    Ok(free_cast(g, p, c, true, |h| Ok(remove_card(&mut h.player_mut(p).gy, c)))? == Some(true))
+    Ok(free_cast(g, p, c, "gy", true, |h| Ok(remove_card(&mut h.player_mut(p).gy, c)))?.resolved())
 }
 
 fn promise_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
@@ -807,7 +808,7 @@ fn promise_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym>
         if g.over || !g.player(p).alive || !g.player(p).gy.contains(&x) {
             continue;
         }
-        if free_cast(g, p, x, true, |h| Ok(remove_card(&mut h.player_mut(p).gy, x)))?.is_none() {
+        if !free_cast(g, p, x, "gy", true, |h| Ok(remove_card(&mut h.player_mut(p).gy, x)))?.was_cast() {
             continue;
         }
         if ctx.x >= 10 {
@@ -1150,7 +1151,7 @@ fn foundry_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
             continue;
         }
         // cast from exile: exiled again unless it is a copy; not cast, it stays with the Foundry
-        free_cast(g, p, x, true, |h| {
+        let _ = free_cast(g, p, x, "exile", true, |h| {
             if !h.player_mut(p).exile.take(x) {
                 return Ok(false);
             }

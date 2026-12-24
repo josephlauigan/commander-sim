@@ -930,7 +930,7 @@ fn rabble_play(g: &mut Game, src: Src, p: PlayerId, _atk: &[PermId], _d: PlayerI
         }
         let Some(&Val::Card(c)) = g.perm(src).data.get(DataKey::Hidden) else { return Ok(vec![]) };
         let mut ctx = Ctx::default();
-        if !g.db.get(c).land && !crate::engine::cast::will_cast(g, p, c, "lib", &mut ctx)? {
+        if !g.db.get(c).land && !crate::engine::cast::will_cast(g, p, c, "lib", "exile", &mut ctx)? {
             return Ok(vec![]); // not cast: it stays hidden
         }
         g.perm_mut(src).data.remove(DataKey::Hidden);
@@ -1917,7 +1917,7 @@ fn snoop(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt
     let d = g.db.get(top);
     let goblin = d.has_subtype("goblin");
     let mut o = vec![];
-    if post == Some(false) && goblin && d.creature && can_pay_cost(g, p, top) && castable(g, p, top, "hand") {
+    if post == Some(false) && goblin && d.creature && can_pay_cost(g, p, top) && castable(g, p, top, "lib") {
         let label = format!("Snoop: cast {}", d.name);
         o.push(opt_ability(2.0 + card_worth(g, p, top, false) / 20.0, label, src, snoop_go, top.0 as i64));
     }
@@ -1937,7 +1937,8 @@ fn snoop_go(g: &mut Game, _src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let mut ctx = Ctx::default();
-    if !crate::impls::vivi_cards::free_choices(g, p, top, "lib", &mut ctx)?
+    if !crate::engine::cast::cast_allowed(g, p, top, "lib")
+        || !crate::impls::vivi_cards::free_choices(g, p, top, "lib", &mut ctx)?
         || crate::ai::guards::kills_caster(g, p, top, |h| snoop_go(h, _src, p, arg))
     {
         return Ok(false); // nothing is paid and it stays on top
@@ -2299,7 +2300,7 @@ fn golgari_ench(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 /// partials._cast_mode: Golgari Charm cast for this mode
 fn cast_mode(g: &mut Game, p: PlayerId, c: CardId, mode: Sym) -> Res<bool> {
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 0, "BG", false) {
+    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, 0, "BG", false) {
         return Ok(false);
     }
     if crate::ai::guards::kills_caster(g, p, c, |h| cast_mode(h, p, c, mode)) {
@@ -2308,9 +2309,6 @@ fn cast_mode(g: &mut Game, p: PlayerId, c: CardId, mode: Sym) -> Res<bool> {
     pay_spell(g, p, c, 0, "BG", false)?;
     g.cleared = Some(c);
     cast_card(g, p, c, "hand", Ctx { mode: Some(mode), ..Ctx::default() })?;
-    if !g.player(p).gy.contains(&c) {
-        g.player_mut(p).gy.push(c);
-    }
     Ok(true)
 }
 
@@ -2448,7 +2446,11 @@ fn insight_opt(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
 fn insight_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, t) = unpack(arg);
     let (c, t) = (CardId(c as u16), PermId(t));
-    if !g.player(p).hand.contains(&c) || !on(g, p, t) || !can_pay_spell(g, p, c, 2, "G", false) {
+    if !g.player(p).hand.contains(&c)
+        || !on(g, p, t)
+        || !castable(g, p, c, "hand")
+        || !can_pay_spell(g, p, c, 2, "G", false)
+    {
         return Ok(false);
     }
     if crate::ai::guards::kills_caster(g, p, c, |h| insight_go(h, p, arg)) {
@@ -2457,9 +2459,6 @@ fn insight_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pay_spell(g, p, c, 2, "G", false)?;
     g.cleared = Some(c);
     cast_card(g, p, c, "hand", Ctx { host: Some(t), ..Ctx::default() })?;
-    if !g.player(p).gy.contains(&c) {
-        g.player_mut(p).gy.push(c);
-    }
     Ok(true)
 }
 
@@ -3037,7 +3036,7 @@ fn protege_cascade(g: &mut Game, o: PlayerId, src: PermId) -> Res {
             crate::glog!(g, "    cascade: {}", d.name);
             cs.push(c);
             let mut ctx = Ctx::default();
-            if crate::engine::cast::will_cast(g, o, c, "lib", &mut ctx)? {
+            if crate::engine::cast::will_cast(g, o, c, "lib", "exile", &mut ctx)? {
                 cast_card(g, o, c, "lib", ctx)?;
             }
             break;

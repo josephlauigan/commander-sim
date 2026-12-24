@@ -958,7 +958,7 @@ pub fn rebirth_protect(g: &mut Game, p: PlayerId, m: PermId, kind: Sym) -> Res<b
     }
     let ctx = Ctx { target: Some(m), ..Ctx::default() };
     let pay = |h: &mut Game| pay_spell(h, p, c, 0, "B", false);
-    Ok(crate::engine::cast::cast_held(g, p, c, "hand", ctx, pay)? == Some(true))
+    Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, pay)?.resolved())
 }
 
 /// the back face, Malakir Mire: played as a land when it is the land drop's only use (as the other spell // lands)

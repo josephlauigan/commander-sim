@@ -665,12 +665,13 @@ fn attempt_run(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
         }
         g.combo_spell = true;
         let pay = |h: &mut Game| pay_spell(h, p, c, gn, &pips, false);
-        let r = crate::engine::cast::cast_held(g, p, c, "hand", Ctx::default(), pay);
+        let r = crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay);
         g.combo_spell = false;
-        let Some(resolved) = r? else {
-            return Ok(i > 0); // not cast (it would kill p): nothing was paid, the state is as it was
-        };
-        if !resolved {
+        let r = r?;
+        if !r.was_cast() {
+            return Ok(i > 0); // not cast (forbidden, or it would kill p): nothing was paid, the state is as it was
+        }
+        if !r.resolved() {
             crate::glog!(g, "    ...{} is countered: {} stopped", name_of(g, c), cmb.name);
             g.player_mut(p).stat("combo_stopped", 1);
             let by = stop_by(g, &format!("cast of {}", name_of(g, c)), None);
@@ -811,7 +812,7 @@ pub(crate) fn interrupted(g: &mut Game, p: PlayerId, keys: &[PermId]) -> Res<boo
             let (gn, pips) = cost_of(g, q, c);
             let ctx = Ctx { target: Some(tg[0]), ..Ctx::default() };
             let pay = |h: &mut Game| pay_spell(h, q, c, gn, &pips, false);
-            if crate::engine::cast::cast_held(g, q, c, "hand", ctx, pay)?.is_none() {
+            if !crate::engine::cast::cast_held(g, q, c, "hand", "hand", ctx, pay)?.was_cast() {
                 continue;
             }
             g.last_counter = Some(c);

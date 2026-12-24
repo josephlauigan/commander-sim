@@ -378,7 +378,19 @@ pub fn cast_allowed(g: &Game, p: PlayerId, c: CardId, zone: &str) -> bool {
             return false;
         }
     }
-    g.hooks.is_empty() || hooks::allowed(g, p, c, zone)
+    g.hooks.is_empty() || hooks::allowed(g, p, c, lies_in(g, p, c, zone))
+}
+
+/// the zone the rules say c is cast from, for what forbids a cast from a zone (Drannith Magistrate, Soulless Jailer):
+/// a cast from a graveyard by any way, a madness cast and a copy are from the graveyard or exile, and a card p holds
+/// only as an exiled card it may play (an impulse draw, a card taken from an opponent) is in exile
+fn lies_in<'a>(g: &Game, p: PlayerId, c: CardId, zone: &'a str) -> &'a str {
+    match zone {
+        "escape" | "mgy" => "gy",
+        "madness" | "copy" => "exile",
+        "hand" if g.player(p).hand.contains(&c) && !crate::engine::values::hand_proper(g, p).contains(&c) => "exile",
+        _ => zone,
+    }
 }
 
 /// The AI does not cast a spell that Vexing Bauble, Chalice of the Void or Void Mirror would counter as it is cast. The
@@ -901,39 +913,66 @@ pub fn gy_of(ctx: &Ctx, p: PlayerId) -> PlayerId {
     ctx.owner.unwrap_or(p)
 }
 
-/// will `cast_card` cast c for p: its questions answered (into `ctx`) and, for the AI, without killing its caster? An
-/// effect that does something else with a card that is not cast, and a caller that pays first, ask this before they move
-/// or pay anything
-pub fn will_cast(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: &mut Ctx) -> Res<bool> {
-    Ok(crate::impls::vivi_cards::free_choices(g, p, c, zone, ctx)?
+/// What became of a cast (`cast_held`)
+#[must_use]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CastOutcome {
+    /// nothing was cast (forbidden, no target, refused, the card gone): the card is where it was and nothing was paid
+    NotCast,
+    /// cast, then countered or stopped: the card has gone where a countered spell goes
+    Countered,
+    /// cast, and resolved
+    Resolved,
+}
+
+impl CastOutcome {
+    pub fn was_cast(self) -> bool {
+        self != CastOutcome::NotCast
+    }
+    pub fn resolved(self) -> bool {
+        self == CastOutcome::Resolved
+    }
+}
+
+/// will `cast_card` cast c for p: nothing forbids casting it from `from`, the zone it really lies in, its questions are
+/// answered (into `ctx`) and, for the AI, it does not kill its caster? An effect that does something else with a card
+/// that is not cast, and a caller that pays first, ask this before they move or pay anything
+pub fn will_cast(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, from: &str, ctx: &mut Ctx) -> Res<bool> {
+    Ok(cast_allowed(g, p, c, from)
+        && crate::impls::vivi_cards::free_choices(g, p, c, zone, ctx)?
         && !crate::ai::guards::kills_caster(g, p, c, |h| cast_card(h, p, c, zone, ctx.clone())))
 }
 
-/// p casts c, which still lies where an effect or a permission holds it, or is still to be paid for. c is asked about
-/// and tried out first, `take` included, and only then does `take` run: c out of where it lies (into p's hand for a card
-/// lent to p, `zone` "hand") and whatever the cast costs; false from it: it could not. None: not cast, and nothing moved
-/// or paid; Some: cast (true if it resolved)
+/// p casts c, which still lies where an effect or a permission holds it, or is still to be paid for. `from` is the zone
+/// it really lies in ("hand", "lib", "exile", "gy", "their_hand"); `zone` is what `cast_card` is given ("hand" for a
+/// card lent to p through its hand). Whether anything forbids the cast is asked first, then c's questions, then the
+/// whole cast is tried out, `take` included, and only then does `take` run: c out of where it lies and whatever the cast
+/// costs; false from it: it could not. `NotCast`: nothing moved or paid. `Countered` and `Resolved`: c was taken and
+/// cast, and lies where the stack put it
 pub fn cast_held(
     g: &mut Game,
     p: PlayerId,
     c: CardId,
     zone: Sym,
+    from: &str,
     ctx: Ctx,
     take: impl Fn(&mut Game) -> Res<bool>,
-) -> Res<Option<bool>> {
+) -> Res<CastOutcome> {
     let mut ctx = ctx;
-    if zone != "copy" && !crate::impls::vivi_cards::free_choices(g, p, c, zone, &mut ctx)? {
-        return Ok(None);
+    if !cast_allowed(g, p, c, from)
+        || zone != "copy" && !crate::impls::vivi_cards::free_choices(g, p, c, zone, &mut ctx)?
+    {
+        return Ok(CastOutcome::NotCast);
     }
-    let go = |h: &mut Game| -> Res<Option<bool>> {
+    let go = |h: &mut Game| -> Res<CastOutcome> {
         if !take(h)? {
-            return Ok(None);
+            return Ok(CastOutcome::NotCast);
         }
         h.cleared = Some(c); // tried out here: `cast_card` does not try it again
-        cast_card(h, p, c, zone, ctx.clone()).map(Some)
+        cast_outcome(h, p, c, zone, ctx.clone())
     };
-    if zone != "copy" && crate::ai::guards::kills_caster(g, p, c, |h| go(h).map(|r| r == Some(true))) {
-        return Ok(None);
+    if zone != "copy" && crate::ai::guards::kills_caster(g, p, c, |h| go(h).map(CastOutcome::resolved)) {
+        return Ok(CastOutcome::NotCast);
     }
     go(g)
 }
@@ -941,6 +980,10 @@ pub fn cast_held(
 /// p casts card c (already paid for) from zone ('hand', 'gy', 'cmd', 'escape', 'mgy', 'lib'). It goes on the stack;
 /// true if it resolved. Python's `cast_card`.
 pub fn cast_card(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> Res<bool> {
+    Ok(cast_outcome(g, p, c, zone, ctx)?.resolved())
+}
+
+fn cast_outcome(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> Res<CastOutcome> {
     // a spell cast by a card's effect with its questions unanswered (modes, targets ...): they are answered now
     let mut ctx = ctx;
     // (the AI's own casting code has tried this one out already: not twice)
@@ -954,7 +997,7 @@ pub fn cast_card(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> R
         if !matches!(zone, "hand" | "gy" | "mgy" | "escape" | "cmd") {
             pl.exile.push(c);
         }
-        return Ok(false);
+        return Ok(CastOutcome::NotCast);
     }
     // Payment has finished. Responses, triggers and resolution pay their own costs.
     let spending = g.player_mut(p).pool.spending.take();
@@ -967,13 +1010,13 @@ pub fn cast_card(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> R
     result
 }
 
-fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> Res<bool> {
+fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> Res<CastOutcome> {
     g.tick()?;
     crate::impls::t12_brago_meren::note_cast(g, c, zone); // --- Tiers 1/2 (brago-meren): Twilight Diviner's record
     // the spell on the stack: one half of a split card, an adventure, else the card itself
     let spell = crate::impls::faces::cast_as(g, c, &ctx);
     if g.locks_used && (spell_locked(g, p, spell) || split_second_up(g)) {
-        return Ok(false); // a player cast lock or a split-second spell on the stack (callers check `castable` first)
+        return Ok(CastOutcome::NotCast); // a player cast lock or a split-second spell (callers check `castable` first)
     }
     if g.db.get(c).has_kw("split second") {
         g.locks_used = true; // from now on `castable` looks at the stack for it
@@ -996,7 +1039,7 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
             // what the payment spent is not the next spell's
             let _ = (std::mem::take(&mut g.mana_spent), std::mem::take(&mut g.mana_colored));
             let _ = std::mem::take(&mut g.treasure_paid);
-            return Ok(false);
+            return Ok(CastOutcome::NotCast);
         }
     }
     if zone != "gy" && zone != "copy" {
@@ -1008,7 +1051,7 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
     match zone {
         "hand" => {
             let pl = g.player_mut(p);
-            let Some(i) = pl.hand.iter().position(|&x| x == c) else { return Ok(false) }; // paying moved it
+            let Some(i) = pl.hand.iter().position(|&x| x == c) else { return Ok(CastOutcome::NotCast) }; // paying moved it
             pl.hand.remove(i);
         }
         "gy" | "escape" | "mgy" => {
@@ -1142,7 +1185,7 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
     })();
     let ctx_now = g.cur_cast.take().map(|x| x.1);
     g.cur_cast = prev;
-    let Some((ok, by, _)) = r? else { return Ok(false) };
+    let Some((ok, by, _)) = r? else { return Ok(CastOutcome::Countered) }; // cast, and the game or the caster ended
     let mut ctx = ctx_now.unwrap_or(ctx);
     // a response changed the spell: Misdirection re-aimed it, Commandeer / Sudden Substitution gave it a new controller
     // (it resolves under them, new targets chosen; the card still goes to its owner's zones: `ctx.owner`)
@@ -1157,11 +1200,11 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         crate::t6stats::flow_countered(g, p, c); // --- ai-flow
         g.last_counter = by.or(g.last_counter); // --- c1-t6-lines: keep the card the stack window named
         countered_to_zone(g, p, c, &zone, &ctx, by)?;
-        return Ok(false);
+        return Ok(CastOutcome::Countered);
     }
     resolve(g, rp, c, &ctx, zone)?;
     check_state(g)?;
-    Ok(true)
+    Ok(CastOutcome::Resolved)
 }
 
 /// Where a countered spell goes (cast from `zone` with `ctx`, countered by `by`, `p` its caster): its owner's graveyard, unless

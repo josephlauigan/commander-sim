@@ -721,7 +721,7 @@ fn sunforger_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(true);
     }
     let mut ctx = spell_targets(g, p, c, None);
-    if !crate::engine::cast::will_cast(g, p, c, "lib", &mut ctx)? {
+    if !crate::engine::cast::will_cast(g, p, c, "lib", "lib", &mut ctx)? {
         shuffle_library(g, p); // not cast: it stays in the library
         return Ok(true);
     }

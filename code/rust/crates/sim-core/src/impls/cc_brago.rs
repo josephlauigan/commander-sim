@@ -95,9 +95,9 @@ fn cast_start(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     }
     g.combo_spell = true;
     let pay = |h: &mut Game| pay_spell(h, p, c, gn, &pips, false);
-    let r = crate::engine::cast::cast_held(g, p, c, "hand", Ctx::default(), pay);
+    let r = crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay);
     g.combo_spell = false;
-    Ok(r? == Some(true))
+    Ok(r?.resolved())
 }
 
 /// the loop's mana pays for Agent of Treachery (dug out of the library first if need be); its cast can be countered

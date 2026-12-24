@@ -1231,7 +1231,7 @@ fn will_blocks(
         return Ok(());
     }
     let pay = |h: &mut Game| pay_spell(h, p, c, 3, "W", false);
-    crate::engine::cast::cast_held(g, p, c, "hand", crate::state::Ctx::default(), pay)?;
+    let _ = crate::engine::cast::cast_held(g, p, c, "hand", "hand", crate::state::Ctx::default(), pay)?;
     Ok(())
 }
 
@@ -1400,7 +1400,7 @@ pub fn cast_judgment(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
         return Ok(false);
     }
     let pay = |h: &mut Game| pay_spell(h, p, c, gn, &pips, false);
-    Ok(crate::engine::cast::cast_held(g, p, c, "hand", crate::state::Ctx::default(), pay)? == Some(true))
+    Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", crate::state::Ctx::default(), pay)?.resolved())
 }
 
 fn judgment_in_hand(g: &Game, p: PlayerId) -> Option<CardId> {

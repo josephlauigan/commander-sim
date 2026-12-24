@@ -368,7 +368,7 @@ fn feign_cast(g: &mut Game, p: PlayerId, c: CardId, m: PermId) -> Res<bool> {
     }
     let ctx = Ctx { target: Some(m), ..Ctx::default() };
     let pay = |h: &mut Game| pay_spell(h, p, c, generic, &pips, false);
-    Ok(crate::engine::cast::cast_held(g, p, c, "hand", ctx, pay)? == Some(true))
+    Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, pay)?.resolved())
 }
 
 /// the AI in response to destroy / damage / -X/-X removal or an edict aimed at its creature m: Feign Death on it. The

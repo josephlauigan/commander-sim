@@ -827,7 +827,7 @@ fn splatter_cast(g: &mut Game, p: PlayerId, arg: i64, mode: &'static str) -> Res
     }
     let ctx = Ctx { mode: Some(intern(mode)), ..Ctx::default() };
     let pay = |h: &mut Game| pay_spell(h, p, c, 1, "UURR", false);
-    Ok(crate::engine::cast::cast_held(g, p, c, "hand", ctx, pay)?.is_some())
+    Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, pay)?.was_cast())
 }
 
 fn splatter_draw(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {

@@ -740,10 +740,10 @@ pub(crate) fn cast_aura_on(
     }
     g.attach_to = Some(m);
     let ctx = Ctx { target: Some(m), ..Ctx::default() };
-    let r = crate::engine::cast::cast_held(g, p, c, "hand", ctx, |h| pay_spell(h, p, c, gn, pips, false));
+    let r = crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, |h| pay_spell(h, p, c, gn, pips, false));
     g.attach_to = None;
     g.perm_mut(m).data.remove(DataKey::ChosenColor);
-    Ok(r? == Some(true) && live(g, m))
+    Ok(r?.resolved() && live(g, m))
 }
 
 // ------------------------------------------------------------------ protection from removal and wipes
@@ -839,7 +839,8 @@ pub fn cast_holy(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     if foretold_turn(g, p, c).is_some() && !from_exile {
         return Ok(false); // foretold this turn: not yet
     }
-    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, 2, "W", false) {
+    let from = if from_exile { "exile" } else { "hand" };
+    if !castable(g, p, c, from) || !can_pay_spell(g, p, c, 2, "W", false) {
         return Ok(false);
     }
     let pay = |h: &mut Game| {
@@ -852,9 +853,9 @@ pub fn cast_holy(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
         }
         Ok(true)
     };
-    let r = crate::engine::cast::cast_held(g, p, c, "hand", Ctx::default(), pay);
+    let r = crate::engine::cast::cast_held(g, p, c, "hand", from, Ctx::default(), pay);
     g.player_mut(p).flag_turn.shift_remove(&intern("white_foretold_cast"));
-    Ok(r? == Some(true))
+    Ok(r?.resolved())
 }
 
 /// Permanents you control gain indestructible until end of turn. If this spell was cast from exile, prevent all damage

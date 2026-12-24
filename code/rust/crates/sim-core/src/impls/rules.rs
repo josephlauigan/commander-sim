@@ -119,7 +119,7 @@ pub fn veil_respond(g: &mut Game, q: PlayerId, top_id: u32) -> Res<bool> {
     }
     crate::glog!(g, "    {} responds with Veil of Summer", pname(g, q));
     let pay = |h: &mut Game| pay_spell(h, q, v, gn, &pips, false);
-    Ok(crate::engine::cast::cast_held(g, q, v, "hand", Ctx::default(), pay)?.is_some())
+    Ok(crate::engine::cast::cast_held(g, q, v, "hand", "hand", Ctx::default(), pay)?.was_cast())
 }
 
 pub const VEIL: &str = "Veil of Summer";
