@@ -227,7 +227,9 @@ pub fn win_over(g: &mut Game, p: PlayerId, takes: &crate::impls::line_check::Tak
     let by_life = |q: PlayerId| !takes.alt && !takes.alt_who.contains(&q);
     // the loop is one shortcut: everyone it would take out through their life answers it before anyone is gone, and
     // then everything is read again
-    let reread = g.loop_takes;
+    // (only where someone has something to answer with: else nothing can change, and the reading is not free)
+    let answerable = opps.iter().any(|&q| g.humans.get(q).is_some() || !g.player(q).hand.is_empty());
+    let reread = g.loop_takes.filter(|_| answerable);
     let was = reread.map(|f| f(g, p));
     for &q in &opps {
         if takes.who.contains(&q) && by_life(q) && !cant_lose_now(g, q) && !crate::engine::zones::loop_window(g, p, q)?
