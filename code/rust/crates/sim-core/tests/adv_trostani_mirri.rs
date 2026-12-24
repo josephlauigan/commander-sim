@@ -585,10 +585,10 @@ fn guide_import_types_packages_fixture_and_export_agree() {
     for (heading, count) in [
         ("Ramp", 15),
         ("Loop pieces", 2),
-        ("Blink engine", 1),
+        ("Blink engines", 2),
         ("Blink creatures", 3),
         ("Token engines", 8),
-        ("Backgrounds", 2),
+        ("Background", 1),
         ("Finishers", 4),
         ("Tutors", 7),
         ("Value and bodies", 10),

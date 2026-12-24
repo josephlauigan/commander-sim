@@ -92,6 +92,9 @@ const SISAY_PAIRS: &[(&str, &str)] = &[
 // and Gavony Township (a proxy) out for Karn's Bastion (JD's copy)
 const MANA_PAIRS: &[(&str, &str)] = &[("Temple Garden", "Canopy Vista"), ("Gavony Township", "Karn's Bastion")];
 
+// 2026-12-24 (JD): Master Chef (a proxy) out for Conjurer's Closet (JD's copy, from the Lurrus deck)
+const CLOSET_PAIRS: &[(&str, &str)] = &[("Master Chef", "Conjurer's Closet")];
+
 // The approved baseline, frozen from 7824f7a8:data/decks.json, not the PR's retired copy or regenerated fixture.
 const BASELINE: &str = r#"Aetherflux Reservoir
 Akroma's Will
@@ -258,6 +261,10 @@ fn live_list_is_exactly_the_approved_pairs_placements_and_faster_package_and_com
         assert_eq!(expected.remove(out), Some(1), "mana-base cut {out}");
         assert_eq!(expected.insert(incoming, 1), None, "mana-base card {incoming}");
     }
+    for &(out, incoming) in CLOSET_PAIRS {
+        assert_eq!(expected.remove(out), Some(1), "Closet cut {out}");
+        assert_eq!(expected.insert(incoming, 1), None, "Closet card {incoming}");
+    }
     assert_eq!(counts(d.cards.iter().map(String::as_str)), expected);
     assert_eq!(d.cards.len(), 100);
     // Captain Sisay is the commander; Emiel the Blessed is one of the 99
@@ -392,13 +399,15 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
         "Mondrak, Glory Dominus",
         "Elspeth, Storm Slayer",
         "Ojer Taq, Deepest Foundation // Temple of Civilization",
-        "Master Chef",
         "Inspiring Leader",
         "Selvala, Heart of the Wilds",
         "Three Tree City",
     ] {
         assert_eq!(recorded.get(n), Some(&"proxy"), "{n}");
     }
+    // 2026-12-24: Conjurer's Closet is JD's copy, moved from Lurrus; Master Chef (a proxy) has no row now
+    assert_eq!(recorded.get("Conjurer's Closet"), Some(&"have"));
+    assert_eq!(recorded.get("Master Chef"), None);
     assert_eq!(recorded.get("Emiel the Blessed"), Some(&"have"));
     for &(out, _) in SISAY_PAIRS {
         assert_eq!(recorded.get(out), None, "{out} left the list");
@@ -511,7 +520,7 @@ fn song_and_ultima_are_removal_and_gargaroth_and_path_are_gone() {
             && guide.contains("**Sorceries (5).**")
             && guide.contains("**Instants (7).**")
     );
-    assert!(guide.contains("**Enchantments (13).**") && guide.contains("**Planeswalkers (2).**"));
+    assert!(guide.contains("**Enchantments (12).**") && guide.contains("**Planeswalkers (2).**"));
     assert!(guide.contains("**Commander (1).** Captain Sisay"));
     assert!(!guide.contains("Elder Gargaroth"));
     // Ultima: a sorcery with no engine effect (below Full: the engine cannot end the turn), so the AI never casts it.
