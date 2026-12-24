@@ -3468,7 +3468,7 @@ fn more_abilities(g: &Game, p: PlayerId, m: PermId, nm: &str) -> Option<Vec<Perm
         "Ballista Squad" => vec![ability("{X}{W}, {T}: X damage to target attacking or blocking creature", ballista)],
         "Errant Doomsayers" => tapper(0, "", 2, "{T}: tap target creature with toughness 2 or less"),
         "Whipcorder" => {
-            if g.perm(m).data.truthy(crate::state::DataKey::Facedown) {
+            if crate::impls::galadriel::face_down(g.perm(m)) {
                 vec![ability("turn it face up ({W})", turn_up)]
             } else {
                 tapper(0, "W", 999, "{W}, {T}: tap target creature")

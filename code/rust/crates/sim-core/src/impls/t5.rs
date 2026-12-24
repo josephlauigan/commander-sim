@@ -19,7 +19,7 @@ use crate::engine::values::{
     artifact_perms, epow, etgh, has_type, is_artifact_perm as is_artifact, pval, threat, untargetable,
 };
 use crate::engine::zones::{
-    Enter, Tokens, die, discard_cards, draw, enter, enter_token_copy, make_tokens, max_by, mill, minus_counter,
+    Enter, Tokens, die, discard_cards, draw, enter, make_tokens, max_by, mill, minus_counter,
     searchable,
 };
 use crate::flow::Res;
@@ -527,8 +527,7 @@ pub(crate) fn kiki_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<b
     {
         return Ok(true);
     }
-    let cd = g.perm(t).cd.unwrap();
-    if let Some(c) = enter_token_copy(g, p, cd)? {
+    if let Some(c) = crate::engine::zones::enter_copy_of(g, p, t, None)? {
         let x = g.perm_mut(c);
         x.sick = false;
         x.temp = true;

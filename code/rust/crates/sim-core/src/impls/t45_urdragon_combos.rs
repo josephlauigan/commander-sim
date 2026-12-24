@@ -48,7 +48,7 @@ use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay_spell, pay_spell};
 use crate::engine::repl;
 use crate::engine::stack::cast_window;
-use crate::engine::zones::{TOKEN_CAP, Tokens, enter_token_copy_with, make_tokens};
+use crate::engine::zones::{TOKEN_CAP, Tokens, make_tokens};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{CopyExc, Ctx, Game, Step as TurnStep};
@@ -334,10 +334,9 @@ fn cast_twinflame(g: &mut Game, p: PlayerId) -> Res<bool> {
     };
     let mut made = 0;
     if live(g, target) {
-        let cd = g.perm(target).cd.unwrap();
         let exc = CopyExc { haste: true, not_legendary: true, ..CopyExc::default() };
         for _ in 0..repl::tokens(g, who, 1).min(2) {
-            if let Some(t) = enter_token_copy_with(g, who, cd, Some(exc))?
+            if let Some(t) = crate::engine::zones::enter_copy_of(g, who, target, Some(exc))?
                 && g.perm(t).on_bf
             {
                 let x = g.perm_mut(t);

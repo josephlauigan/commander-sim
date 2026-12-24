@@ -22,7 +22,7 @@ use crate::engine::stack::cast_window;
 use crate::engine::stack::trigger_window;
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{card_name, epow, pval, untargetable};
-use crate::engine::zones::{Tokens, Zone, draw, enter_token_copy, leave, make_tokens, max_by, to_zone_card};
+use crate::engine::zones::{Tokens, Zone, draw, leave, make_tokens, max_by, to_zone_card};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, PlanFn, Registry};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -391,9 +391,11 @@ fn land_copy_value(g: &Game, p: PlayerId) -> f64 {
 }
 
 fn token_copy(g: &mut Game, p: PlayerId, m: PermId) -> Res {
-    let Some(cd) = g.perm(m).cd else { return Ok(()) };
+    if g.perm(m).cd.is_none() {
+        return Ok(());
+    }
     crate::glog!(g, "    {} creates a token copy of {}", pname(g, p), g.perm(m).name);
-    let tok = enter_token_copy(g, p, cd)?;
+    let tok = crate::engine::zones::enter_copy_of(g, p, m, None)?;
     if let Some(t) =
         tok.filter(|&t| super::garland::is_my_garland(g, t) && super::garland::garland_of(g, p).is_some_and(|o| o != t))
     {

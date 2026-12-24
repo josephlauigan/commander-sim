@@ -1709,25 +1709,57 @@ pub fn mirror(g: &mut Game, p: PlayerId, x: i32) -> Res {
 /// up for its morph cost (practice mode, phase 9)
 pub fn enter_face_down(g: &mut Game, p: PlayerId, c: CardId) -> Res<PermId> {
     let m = enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
-    let x = g.perm_mut(m);
-    x.data.set(DataKey::Facedown, Val::List(vec![Val::Int(x.pow as i64), Val::Int(x.tgh as i64)]));
-    x.pow = 2;
-    x.tgh = 2;
-    x.neutered = true;
+    make_blank(g, m, None);
     crate::glog!(g, "    {} has a face-down 2/2 creature", pname(g, p));
     Ok(m)
+}
+
+/// the third element of `DataKey::Facedown`: a copy of a face-down permanent (not face down itself), and a face-down
+/// permanent an effect has since turned into something else with no abilities (it stays that when turned face up)
+const BLANK_COPY: &str = "copy";
+const TRANSFORMED: &str = "transformed";
+
+/// m takes a face-down permanent's characteristics (CR 708.2): a 2/2 creature with no name, types, colours or
+/// abilities; its own power and toughness are kept for when it is turned face up. `copy`: it only copies one
+pub fn make_blank(g: &mut Game, m: PermId, copy: Option<()>) {
+    let x = g.perm_mut(m);
+    let mut kept = vec![Val::Int(x.pow as i64), Val::Int(x.tgh as i64)];
+    if copy.is_some() {
+        kept.push(Val::Str(BLANK_COPY));
+        (x.fly, x.dt, x.vig, x.lifelink) = (false, false, false, false);
+    }
+    x.data.set(DataKey::Facedown, Val::List(kept));
+    (x.pow, x.tgh) = (2, 2);
+    x.neutered = true;
+}
+
+/// is x face down (a copy of a face-down permanent is not: nothing turns it up, and it has no disguise ward)
+pub fn face_down(x: &crate::state::Perm) -> bool {
+    x.data.truthy(DataKey::Facedown)
+        && !matches!(x.data.get(DataKey::Facedown), Some(Val::List(v)) if v.get(2) == Some(&Val::Str(BLANK_COPY)))
+}
+
+/// an effect made the face-down m something else with no abilities, with the power and toughness it has now
+pub fn transformed_face_down(g: &mut Game, m: PermId) {
+    let x = g.perm_mut(m);
+    if x.data.truthy(DataKey::Facedown) {
+        let kept = vec![Val::Int(x.pow as i64), Val::Int(x.tgh as i64), Val::Str(TRANSFORMED)];
+        x.data.set(DataKey::Facedown, Val::List(kept));
+    }
 }
 
 /// galadriel.turn_face_up (practice mode, phase 9)
 pub fn turn_face_up(g: &mut Game, p: PlayerId, m: PermId) {
     let x = g.perm_mut(m);
-    let (pw, tg) = match x.data.get(DataKey::Facedown) {
-        Some(Val::List(v)) if v.len() == 2 => (v[0].int() as i32, v[1].int() as i32),
-        _ => (x.pow, x.tgh),
+    let (pw, tg, blank) = match x.data.get(DataKey::Facedown) {
+        Some(Val::List(v)) if v.len() >= 2 => {
+            (v[0].int() as i32, v[1].int() as i32, v.get(2) == Some(&Val::Str(TRANSFORMED)))
+        }
+        _ => (x.pow, x.tgh, false),
     };
     x.pow = pw;
     x.tgh = tg;
-    x.neutered = false;
+    x.neutered = blank;
     x.data.remove(DataKey::Facedown);
     crate::glog!(g, "  {} turns {} face up", pname(g, p), name_of(g, m));
 }

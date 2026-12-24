@@ -544,6 +544,9 @@ fn mirage_mirror(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
             // already a copy this turn (a second activation): the Mirror's own card is the one it was before
             let own = if g.perm(m).data.truthy(DataKey::MirageMirror) { g.perm(m).phys } else { g.perm(m).cd };
             crate::impls::alela::set_face(g, m, tcd);
+            if g.perm(t).data.truthy(DataKey::Facedown) {
+                crate::impls::galadriel::make_blank(g, m, Some(()));
+            }
             let x = g.perm_mut(m);
             x.phys = own;
             x.data.set(DataKey::MirageMirror, Val::Bool(true));

@@ -17,7 +17,7 @@ use crate::engine::stack::{abilities_answered, ability_window, stack_window, tri
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{epow, etgh, has_type, indestructible, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{
-    Enter, Tokens, bounce, die, discard_cards, draw, enter, enter_token_copy, exile_perm, leave, make_tokens, max_by,
+    Enter, Tokens, bounce, die, discard_cards, draw, enter, exile_perm, leave, make_tokens, max_by,
     min_by,
 };
 use crate::flow::Res;
@@ -770,8 +770,7 @@ fn jaxis_copy_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
     {
         return Ok(true);
     }
-    let cd = g.perm(t).cd.unwrap();
-    if let Some(tok) = enter_token_copy(g, p, cd)? {
+    if let Some(tok) = crate::engine::zones::enter_copy_of(g, p, t, None)? {
         let y = g.perm_mut(tok);
         y.sick = false;
         y.data.set(DataKey::JaxisCopy, Val::Bool(true));
@@ -3093,8 +3092,7 @@ fn protege(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         leave(g, src)?;
         let cd = g.perm(src).cd.unwrap();
         remove_card(&mut g.player_mut(o).gy, cd);
-        let tcd = g.perm(t).cd.unwrap();
-        enter_token_copy(g, o, tcd)?;
+        crate::engine::zones::enter_copy_of(g, o, t, None)?;
     }
     Ok(())
 }

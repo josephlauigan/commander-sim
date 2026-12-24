@@ -445,8 +445,7 @@ fn jaxis_go(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
             if !live(g, t) {
                 return Ok(());
             }
-            let cd = g.perm(t).cd.unwrap();
-            if let Some(tok) = zones::enter_token_copy(g, p, cd)? {
+            if let Some(tok) = zones::enter_copy_of(g, p, t, None)? {
                 let y = g.perm_mut(tok);
                 y.sick = false; // haste
                 y.data.set(DataKey::JaxisCopy, Val::Bool(true)); // drawn for and sacrificed at the end step (Jaxis's own hook)
@@ -569,7 +568,7 @@ fn twinflame_tokens_in(g: &mut Game, p: PlayerId, targets: &[PermId], spell: Opt
             continue;
         }
         let cp = match g.perm(m).cd {
-            Some(cd) => zones::enter_token_copy(g, p, cd)?,
+            Some(_) => zones::enter_copy_of(g, p, m, None)?,
             None => {
                 // a token with no card: the same creature token
                 let x = g.perm(m);
@@ -686,11 +685,10 @@ fn dualcaster_loop(g: &mut Game, p: PlayerId, dm: PermId) -> Res {
         return Ok(());
     }
     let n = loop_tokens(g, p);
-    let cd = g.perm(dm).cd.unwrap();
     let mut made = 0;
     let batch = choices::batch_begin(g, p); // Terror of the Peaks and the like: one question for all the tokens
     for _ in 0..n {
-        let r = zones::enter_token_copy(g, p, cd);
+        let r = zones::enter_copy_of(g, p, dm, None);
         let Some(t) = r.inspect_err(|_| choices::batch_end(g, batch))? else { break };
         let x = g.perm_mut(t);
         x.sick = false;
@@ -935,9 +933,8 @@ fn garth_finish<const R: usize>(g: &mut Game, p: PlayerId) -> Res {
         let mut made = 0;
         last.clear();
         'round: for &t in &targets {
-            let Some(cd) = g.perm(t).cd else { continue };
             for _ in 0..per {
-                let Some(tok) = zones::enter_token_copy_with(g, p, cd, Some(exc))? else { break 'round };
+                let Some(tok) = zones::enter_copy_of(g, p, t, Some(exc))? else { break 'round };
                 if g.perm(tok).on_bf {
                     let x = g.perm_mut(tok);
                     x.sick = false; // haste

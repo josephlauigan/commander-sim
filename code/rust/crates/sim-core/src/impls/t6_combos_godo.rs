@@ -323,8 +323,7 @@ pub(crate) fn cast_copy_spell(g: &mut Game, p: PlayerId, c: CardId, target: Perm
         return Ok(false);
     };
     if resolve && live(g, target) {
-        let cd = g.perm(target).cd.unwrap();
-        if let Some(t) = enter_token_copy(g, who, cd)?
+        if let Some(t) = crate::engine::zones::enter_copy_of(g, who, target, None)?
             && g.perm(t).on_bf
         {
             let x = g.perm_mut(t);

@@ -1714,6 +1714,9 @@ fn make_entry(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Made> {
         if e.vanishing > 0 {
             x.data.set(DataKey::Vanish, crate::state::Val::Int(e.vanishing as i64)); // --- card-models-2
         }
+        if e.blank {
+            crate::impls::galadriel::make_blank(g, m, Some(())); // before anything of the card's sees it enter
+        }
     }
     Ok(Made::On(Entry {
         m,
@@ -1763,7 +1766,9 @@ fn place_entry(g: &mut Game, e: &Entry) -> Res {
         g.perm_mut(m).tapped = true;
     }
     let entered = g.perm(m).plus; // the counters it entered with (the enter step's, undying's, Hangarback's X)
-    cardcode::as_enters(g, p, m)?; // naming a creature type
+    if !g.perm(m).data.truthy(DataKey::Facedown) {
+        cardcode::as_enters(g, p, m)?; // naming a creature type
+    }
     if entered > 0 && g.perm(m).on_bf {
         repl::scourge_grows(g, m); // counters it enters with are counters put on it (CR 122.6): Wildwood Scourge
     }
@@ -1802,7 +1807,8 @@ fn entry_events(g: &mut Game, e: &Entry, together: bool) -> Res {
             creature_entered(g, p, m)?;
         }
     }
-    if g.perm(m).on_bf {
+    // (a copy of a face-down permanent has none of its card's abilities)
+    if g.perm(m).on_bf && !g.perm(m).data.truthy(DataKey::Facedown) {
         do_etb(g, p, m)?;
     }
     if g.dsl_on && g.perm(m).on_bf {
@@ -1892,6 +1898,19 @@ pub fn enter_token_copy_x(g: &mut Game, p: PlayerId, cd: CardId, x: i32) -> Res<
 /// enters, so its own enters triggers see them
 pub fn enter_token_copy_with(g: &mut Game, p: PlayerId, cd: CardId, exc: Option<CopyExc>) -> Res<Option<PermId>> {
     enter_token_copy_inner(g, p, cd, exc, 0)
+}
+
+/// the exceptions of a copy of permanent `src`: `exc`, and what a face-down permanent gives a copy (nothing of its card:
+/// CR 707.2, 708.2). Every copy of a card-backed permanent takes its exceptions from here
+pub fn copy_exc(g: &Game, src: PermId, exc: CopyExc) -> CopyExc {
+    CopyExc { blank: exc.blank || g.perm(src).data.truthy(DataKey::Facedown), ..exc }
+}
+
+/// p creates a token that's a copy of card-backed permanent `src`'s card, with the exceptions `exc`
+pub fn enter_copy_of(g: &mut Game, p: PlayerId, src: PermId, exc: Option<CopyExc>) -> Res<Option<PermId>> {
+    let Some(cd) = g.perm(src).cd else { return Ok(None) };
+    let exc = copy_exc(g, src, exc.unwrap_or_default());
+    enter_token_copy_with(g, p, cd, (exc != CopyExc::default()).then_some(exc))
 }
 
 /// Data keys that define a token made by `make_tokens` (abilities or characteristics its creator gave it in `spec.data`,

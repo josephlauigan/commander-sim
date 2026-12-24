@@ -220,7 +220,7 @@ fn metamorph_copy(g: &mut Game, p: PlayerId, c: CardId) -> Option<CopyOf> {
     // and types, CR 707.9b), and an artifact in addition; what only lasts a while (`revert_to`) is not a copiable value
     let o = g.perm(t).exc;
     let exc = CopyExc { add_types: o.add_types.union(Types::ARTIFACT), revert_to: None, ..o };
-    Some(CopyOf { cd: g.perm(t).cd?, exc })
+    Some(CopyOf { cd: g.perm(t).cd?, exc: crate::engine::zones::copy_exc(g, t, exc) })
 }
 
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {

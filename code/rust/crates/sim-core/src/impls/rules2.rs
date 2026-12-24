@@ -1902,10 +1902,9 @@ fn rionya_x(g: &mut Game, src: Src, p: PlayerId) -> Res<Vec<PermId>> {
     let cs = rionya_cands(g, p, src);
     let Some(t) = max_by(&cs, |m| epow(g, m) as f64 + etb_val(g, m)) else { return Ok(vec![]) };
     let x = 1 + casts_isc(g, p);
-    let cd = g.perm(t).cd.unwrap();
     let mut out = vec![];
     for _ in 0..x {
-        if let Some(tok) = enter_token_copy(g, p, cd)? {
+        if let Some(tok) = crate::engine::zones::enter_copy_of(g, p, t, None)? {
             g.perm_mut(tok).sick = false;
             g.perm_mut(tok).data.set(DataKey::Rionya, Val::Bool(true));
             out.push(tok);

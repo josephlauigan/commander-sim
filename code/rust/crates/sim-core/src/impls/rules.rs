@@ -234,6 +234,7 @@ pub fn transform_away(g: &mut Game, m: PermId, kind: Sym) -> Res {
     if kind == "mutate" {
         x.plus = x.plus.min(0);
     }
+    crate::impls::galadriel::transformed_face_down(g, m);
     g.bf_ver += 1;
     crate::glog!(
         g,

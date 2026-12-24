@@ -481,8 +481,7 @@ fn thousand_faced(g: &mut Game, src: Src, _p: PlayerId, m: PermId, atk: &mut Vec
     let others: Vec<PermId> =
         atk.iter().copied().filter(|&x| x != src && g.perm(x).cd.is_some() && controls(g, owner(g, x), x)).collect();
     if let Some(b) = max_by(&others, |x| pval(g, x)) {
-        let cd = g.perm(b).cd.unwrap();
-        if let Some(t) = enter_token_copy(g, owner(g, src), cd)? {
+        if let Some(t) = crate::engine::zones::enter_copy_of(g, owner(g, src), b, None)? {
             let x = g.perm_mut(t);
             x.tapped = true;
             x.sick = false;

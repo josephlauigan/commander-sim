@@ -590,7 +590,8 @@ fn a_person_cycles_locust_spray() {
 /// a spell returned to hand was not countered, and the log doesn't say it was
 #[test]
 fn the_log_says_what_happened_to_a_spell_taken_off_the_stack() {
-    for (ctr, want) in [("Reprieve", "returns Grave Titan to its owner's hand"), ("Counterspell", "counters Grave Titan")]
+    for (ctr, want) in
+        [("Reprieve", "returns Grave Titan to its owner's hand"), ("Counterspell", "counters Grave Titan")]
     {
         let mut g = game();
         g.log = Some(vec![]);
@@ -623,4 +624,87 @@ fn the_specimen_names_its_target_on_the_stack() {
     sim_core::human::redirect::specimen(&mut g, P0, m).unwrap();
     let names = seen.lock().unwrap().clone();
     assert!(names.iter().any(|n| n.contains("Lightning Bolt") && n.contains("Specimen")), "{names:?}");
+}
+
+// ------------------------------------------------------------------ face-down permanents
+
+const ANGEL: &str = "Exalted Angel";
+
+/// p's face-down Exalted Angel
+fn face_down_angel(g: &mut Game, p: PlayerId) -> PermId {
+    let c = take(g, p, ANGEL);
+    sim_core::impls::galadriel::enter_face_down(g, p, c).unwrap()
+}
+
+/// a face-down permanent is a 2/2 creature with no colour, types or abilities
+fn assert_blank(g: &Game, m: PermId) {
+    assert_eq!((g.perm(m).pow, g.perm(m).tgh), (2, 2), "2/2");
+    assert!(g.is_creature(m));
+    assert!(sim_core::engine::values::subtypes(g, m).is_empty(), "{:?}", sim_core::engine::values::subtypes(g, m));
+    assert_eq!(sim_core::engine::values::colors_of(g, m), sim_core::cards::Colors::NONE);
+    assert!(!sim_core::engine::chars::has_keyword(g, m, "flying"));
+}
+
+#[test]
+fn a_face_down_permanent_has_no_colour_type_or_ability() {
+    let mut g = game();
+    let m = face_down_angel(&mut g, P0);
+    assert_blank(&g, m);
+}
+
+/// turned face up it is the card again; blinked, it comes back face up; stolen, it stays face down for its new
+/// controller
+#[test]
+fn a_face_down_permanent_turned_up_blinked_and_stolen() {
+    let mut g = game();
+    let m = face_down_angel(&mut g, P0);
+    sim_core::impls::galadriel::turn_face_up(&mut g, P0, m);
+    assert_eq!((g.perm(m).pow, g.perm(m).tgh), (4, 5));
+    assert!(sim_core::engine::values::subtypes(&g, m).contains(&"angel"));
+
+    let m = face_down_angel(&mut g, P0);
+    let back = sim_core::impls::t2::blink(&mut g, P0, m).unwrap().unwrap();
+    assert_eq!((g.perm(back).pow, g.perm(back).tgh), (4, 5), "a new object, face up");
+
+    let m = face_down_angel(&mut g, P1);
+    assert!(sim_core::engine::control::gain_control(&mut g, P0, m, sim_core::engine::control::Duration::Permanent));
+    assert_blank(&g, m);
+}
+
+/// an effect that turns the face-down creature into something with no abilities outlasts turning it face up
+#[test]
+fn turning_face_up_keeps_a_transformation() {
+    let mut g = game();
+    let m = face_down_angel(&mut g, P0);
+    sim_core::cardcode::transform_away(&mut g, m, "elk").unwrap();
+    assert_eq!((g.perm(m).pow, g.perm(m).tgh), (3, 3));
+    sim_core::impls::galadriel::turn_face_up(&mut g, P0, m);
+    assert!((g.perm(m).pow, g.perm(m).tgh) == (3, 3) && g.perm(m).neutered);
+}
+
+/// a copy of a face-down permanent copies the blank 2/2, not the card (CR 707.2, 708.2), and nothing turns it up:
+/// token copies of the card and clones
+#[test]
+fn a_copy_of_a_face_down_permanent_is_blank() {
+    let mut g = game();
+    let m = face_down_angel(&mut g, P0);
+    let t = sim_core::engine::zones::enter_copy_of(&mut g, P0, m, None).unwrap().unwrap();
+    assert_blank(&g, t);
+    assert!(!sim_core::impls::galadriel::face_down(g.perm(t)), "the copy is not face down");
+    // a copy of the copy is blank too
+    let u = sim_core::engine::zones::enter_copy_of(&mut g, P0, t, None).unwrap().unwrap();
+    assert_blank(&g, u);
+    for v in sim_core::engine::zones::token_copy_of(&mut g, P0, m, &[]).unwrap() {
+        assert_blank(&g, v);
+    }
+}
+
+#[test]
+fn a_clone_of_a_face_down_permanent_is_blank() {
+    let mut g = game();
+    face_down_angel(&mut g, P1);
+    let c = take(&mut g, P0, "Clever Impersonator");
+    seat(&mut g, P0, vec![pick(0)]);
+    let m = sim_core::engine::zones::enter(&mut g, P0, c, Default::default()).unwrap();
+    assert_blank(&g, m);
 }

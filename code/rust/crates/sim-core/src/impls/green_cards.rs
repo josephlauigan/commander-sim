@@ -691,7 +691,7 @@ const RADICAL: &str = "Greenbelt Radical";
 
 /// a face-down Greenbelt Radical (a 2/2 with ward {2}; `galadriel::enter_face_down`)
 fn is_face_down_radical(g: &Game, m: PermId) -> bool {
-    live(g, m) && g.perm(m).data.truthy(DataKey::Facedown) && card_name(g, m) == Some(RADICAL)
+    live(g, m) && super::galadriel::face_down(g.perm(m)) && card_name(g, m) == Some(RADICAL)
 }
 
 /// turn a face-down Radical face up for {5}{G}{G}: a +1/+1 counter on each creature you control, which gain trample
@@ -705,7 +705,9 @@ fn radical_up(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     super::galadriel::turn_face_up(g, p, m);
-    g.perm_mut(m).neutered = false;
+    if g.perm(m).neutered {
+        return Ok(true); // turned into something with no abilities: nothing more happens
+    }
     for x in creatures(g, p) {
         repl::put_plus(g, x, 1);
         super::partials::eot_kw(g, x, "trample");

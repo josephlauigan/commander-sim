@@ -2732,10 +2732,8 @@ fn spark_copy(g: &mut Game, p: PlayerId, _c: CardId) -> Option<crate::state::Cop
     };
     let best = best?;
     crate::glog!(g, "    Spark Double enters as a copy of {}", g.perm(best).name);
-    Some(crate::state::CopyOf {
-        cd: g.perm(best).cd.unwrap(),
-        exc: crate::state::CopyExc { not_legendary: true, ..crate::state::CopyExc::default() },
-    })
+    let exc = crate::state::CopyExc { not_legendary: true, ..crate::state::CopyExc::default() };
+    Some(crate::state::CopyOf { cd: g.perm(best).cd.unwrap(), exc: crate::engine::zones::copy_exc(g, best, exc) })
 }
 
 /// the extra counter Spark Double's copy enters with (`zones::enter`): 1 when `phys` (the card that entered) is Spark

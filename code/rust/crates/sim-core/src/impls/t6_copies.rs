@@ -19,7 +19,7 @@ use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of_x, pay, pay_spell};
 use crate::engine::stack::cast_window;
 use crate::engine::values::{epow, pval, untargetable};
-use crate::engine::zones::{die, enter_token_copy_with, max_by};
+use crate::engine::zones::{die, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -145,7 +145,7 @@ pub(crate) fn clone_copy(g: &mut Game, p: PlayerId, c: CardId) -> Option<CopyOf>
     };
     let exc = clone_exc(name);
     crate::glog!(g, "    {} enters as a copy of {}", name, g.perm(t).name);
-    Some(CopyOf { cd: g.perm(t).cd?, exc })
+    Some(CopyOf { cd: g.perm(t).cd?, exc: crate::engine::zones::copy_exc(g, t, exc) })
 }
 
 /// the AI casts a clone only when something worth copying is out
@@ -288,11 +288,10 @@ fn token_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
         crate::glog!(g, "    {n}: no target");
         return Ok("gy");
     };
-    let cd = g.perm(t).cd.unwrap();
     crate::glog!(g, "    {n}: a token copy of {}", g.perm(t).name);
     // Molten Duplication's token is an artifact in addition to its other types
     let exc = (n == "Molten Duplication").then(|| CopyExc { add_types: Types::ARTIFACT, ..CopyExc::default() });
-    if let Some(m) = enter_token_copy_with(g, p, cd, exc)?
+    if let Some(m) = crate::engine::zones::enter_copy_of(g, p, t, exc)?
         && g.perm(m).on_bf
     {
         if !lasting {

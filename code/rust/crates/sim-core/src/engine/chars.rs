@@ -176,7 +176,7 @@ pub fn subtypes(g: &Game, m: PermId) -> Vec<Sym> {
         return vec![s]; // a copy that has only this creature type (Preston's Illusions)
     }
     let Some(c) = x.cd else { return x.ttypes.clone() };
-    if x.data.truthy(DataKey::LandFace) {
+    if x.data.truthy(DataKey::LandFace) || x.data.truthy(DataKey::Facedown) {
         return x.ttypes.clone(); // the land face has no creature types
     }
     let d = g.db.get(c);
@@ -231,8 +231,8 @@ pub fn colors(g: &Game, m: PermId) -> Colors {
     if let Some(c) = x.exc.colors {
         return c;
     }
-    if x.data.truthy(DataKey::LandFace) {
-        return Colors::NONE; // a land has no colour, whatever the front face costs
+    if x.data.truthy(DataKey::LandFace) || x.data.truthy(DataKey::Facedown) {
+        return Colors::NONE; // a land has no colour, whatever the front face costs; nor has a face-down permanent
     }
     match x.cd {
         Some(c) if g.db.get(c).kws.iter().any(|k| &**k == "devoid") => Colors::NONE, // Spawn-Gang Commander

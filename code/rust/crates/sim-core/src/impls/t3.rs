@@ -22,7 +22,7 @@ use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{epow, etgh, has_type, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{
-    Enter, Tokens, die, discard_cards, draw, edict, enter, enter_token_copy_with, exile_perm, make_artifact_tokens,
+    Enter, Tokens, die, discard_cards, draw, edict, enter, exile_perm, make_artifact_tokens,
     make_tokens, max_by, min_by, searchable,
 };
 use crate::flow::Res;
@@ -1074,7 +1074,7 @@ fn helm(g: &mut Game, src: Src, p: PlayerId) -> Res<Vec<PermId>> {
     let name = g.perm(a).name; // the copy can make the legend rule remove the equipped original
     // the token is a copy except it isn't legendary
     let exc = CopyExc { not_legendary: true, ..CopyExc::default() };
-    let Some(t) = enter_token_copy_with(g, p, g.perm(a).cd.unwrap(), Some(exc))? else { return Ok(vec![]) };
+    let Some(t) = crate::engine::zones::enter_copy_of(g, p, a, Some(exc))? else { return Ok(vec![]) };
     g.perm_mut(t).sick = false;
     crate::glog!(g, "    Helm of the Host copies {name}");
     // a token that entered tapped (Blind Obedience, Spider-Woman) has haste but can't attack

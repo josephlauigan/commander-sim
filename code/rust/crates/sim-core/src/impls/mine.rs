@@ -3913,9 +3913,8 @@ fn twinflame_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         let mut own = now.perms;
         own.retain(|m| g.player(who).perms.contains(m) && g.is_creature(*m) && !g.perm(*m).phased);
         for m in own {
-            let cd = g.perm(m).cd.unwrap();
             for _ in 0..repl::tokens(g, who, 1).min(TOKEN_CAP as u32) {
-                let Some(cp) = enter_token_copy(g, who, cd)? else { break };
+                let Some(cp) = crate::engine::zones::enter_copy_of(g, who, m, None)? else { break };
                 g.perm_mut(cp).sick = false;
                 g.perm_mut(cp).temp = true;
             }
@@ -3937,10 +3936,9 @@ fn twinflame_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         if !on_bf_of(g, p, m) {
             continue;
         }
-        let cd = g.perm(m).cd.unwrap();
         // Doubling Season and company: `repl::tokens` copies of each target, while the token cap leaves room
         for _ in 0..repl::tokens(g, p, 1).min(TOKEN_CAP as u32) {
-            let Some(cp) = enter_token_copy(g, p, cd)? else { break };
+            let Some(cp) = crate::engine::zones::enter_copy_of(g, p, m, None)? else { break };
             g.perm_mut(cp).sick = false; // haste; exiled at the end step
             g.perm_mut(cp).temp = true;
             made += 1;

@@ -1638,6 +1638,12 @@ fn scrap_self(g: &mut Game, _src: Src, m: PermId, _cause: Sym) -> Res {
 /// the permanent's face becomes card `cd` (name, body, keywords, hooks), as a copy; no enter effects; a station card
 /// gets its printed P/T (`yoshimaru_cards::printed_pt`) unless an animation already set the permanent's P/T
 pub(crate) fn set_face(g: &mut Game, m: PermId, cd: CardId) {
+    // (a copy of a face-down permanent stops being blank when it becomes something else)
+    let x = g.perm_mut(m);
+    if x.data.truthy(DataKey::Facedown) && !crate::impls::galadriel::face_down(x) {
+        x.data.remove(DataKey::Facedown);
+        x.neutered = false;
+    }
     // --- scion: also Scion of the Ur-Dragon's "becomes a copy" (impls/t6_scion.rs)
     let (name, pow, tgh, fly, dt, vig, ll, war, noatk, dsl) = {
         let d = g.db.get(cd);
@@ -1741,6 +1747,9 @@ fn mirror_become(g: &mut Game, src: PermId, p: PlayerId, t: PermId) -> Res<bool>
     let own = g.perm(src).cd;
     crate::glog!(g, "  {} Mirage Mirror becomes a copy of {}", pname(g, p), name_of(g, t));
     set_face(g, src, tcd);
+    if g.perm(t).data.truthy(DataKey::Facedown) {
+        crate::impls::galadriel::make_blank(g, src, Some(()));
+    }
     let x = g.perm_mut(src);
     x.phys = own;
     x.data.set(DataKey::MirageMirror, Val::Bool(true));

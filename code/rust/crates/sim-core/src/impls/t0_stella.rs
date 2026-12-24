@@ -1121,7 +1121,7 @@ fn mirror_copy(g: &mut Game, p: PlayerId, c: CardId) -> Option<crate::state::Cop
     };
     crate::glog!(g, "    Cursed Mirror becomes a copy of {} until end of turn", g.perm(t).name);
     let exc = crate::state::CopyExc { haste: true, revert_to: Some(c), ..Default::default() };
-    Some(crate::state::CopyOf { cd: g.perm(t).cd?, exc })
+    Some(crate::state::CopyOf { cd: g.perm(t).cd?, exc: crate::engine::zones::copy_exc(g, t, exc) })
 }
 
 /// engine/turn.rs, at the start of every turn: a Cursed Mirror that was a copy is the artifact again (the Mirror's card

@@ -26,7 +26,7 @@ use crate::engine::stack::target_window;
 use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
 use crate::engine::values::colors_of;
 use crate::engine::values::{card_name, commander_out, epow, etgh, has_type, pval};
-use crate::engine::zones::{Tokens, die, draw, enter_token_copy, exile_perm, make_tokens, max_by, min_by};
+use crate::engine::zones::{Tokens, die, draw, exile_perm, make_tokens, max_by, min_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -288,12 +288,12 @@ fn myriad_copies(g: &mut Game, p: PlayerId, m: PermId, q: PlayerId) -> Res<Vec<P
             g.perm_mut(t).vig |= x.vig;
             made.push(t);
         }
-    } else if let Some(cd) = g.perm(m).cd {
+    } else if g.perm(m).cd.is_some() {
         if divine_visitation(g, p) {
             made = make_tokens(g, p, Tokens { attacking: true, sick: false, ..Tokens::new(1, 4) })?;
         } else {
             for _ in 0..repl::token_mult(g, p) {
-                if let Some(t) = enter_token_copy(g, p, cd)? {
+                if let Some(t) = crate::engine::zones::enter_copy_of(g, p, m, None)? {
                     let x = g.perm_mut(t);
                     x.tapped = true;
                     x.sick = false;
