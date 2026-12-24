@@ -906,3 +906,165 @@ fn dromoka_stops_the_answer_to_a_combo() {
     assert!(answered(false), "control: without Dromoka the piece is answered");
     assert!(!answered(true), "Swords to Plowshares was cast during Dromoka's controller's turn");
 }
+
+// ================================================================== the ten owned cards still unread, fifth round
+
+#[test]
+#[ignore = "card-text: a person's Flare of Fortitude resolves and does nothing, open"]
+fn flare_of_fortitude_does_its_work_for_a_person() {
+    says("Flare of Fortitude", "your life total can't change, and permanents you control gain hexproof");
+    let mut g = game();
+    person(&mut g, P, "");
+    let m = perm(&mut g, P, "Spirited Companion");
+    pool(&mut g, P, "WWWW");
+    cast_person(&mut g, "Flare of Fortitude");
+    assert!(g.player(P).life_locked, "the life total can't change");
+    assert!(dsl::has_kw(&g, m, "hexproof") && dsl::has_kw(&g, m, "indestructible"), "the creature is protected");
+}
+
+#[test]
+#[ignore = "card-text: Flare of Fortitude gives lands neither hexproof nor indestructible, open"]
+fn flare_of_fortitude_protects_lands() {
+    says("Flare of Fortitude", "permanents you control gain hexproof and indestructible");
+    let mut g = game();
+    lands(&mut g, P, "Plains", 4, false);
+    let l = lands(&mut g, P, "Wastes", 1, false)[0];
+    let m = perm(&mut g, P, "Serra Angel");
+    hand(&mut g, P, &["Flare of Fortitude"]);
+    assert!(zones::last_chance(&mut g, P).unwrap(), "control: the AI casts it");
+    assert!(dsl::has_kw(&g, m, "indestructible"), "control: the creature gets it");
+    assert!(dsl::has_kw(&g, l, "hexproof") && dsl::has_kw(&g, l, "indestructible"), "a land is a permanent");
+}
+
+#[test]
+#[ignore = "card-text: Teferi's Protection taps lands instead of phasing them out, open"]
+fn teferis_protection_phases_lands_out() {
+    says("Teferi's Protection", "All permanents you control phase out.");
+    let mut g = game();
+    let l = lands(&mut g, P, "Wastes", 1, false)[0];
+    let m = perm(&mut g, P, "Serra Angel");
+    zones::teferis_protection(&mut g, P);
+    assert!(g.perm(m).phased, "control: a creature phases out");
+    assert!(g.perm(l).phased, "a land is a permanent: it phases out");
+}
+
+#[test]
+#[ignore = "card-text: Vedalken Orrery grants no flash, open"]
+fn vedalken_orrery_grants_flash() {
+    says("Vedalken Orrery", "You may cast spells as though they had flash.");
+    let mut g = game();
+    perm(&mut g, P, "Vedalken Orrery");
+    let c = hand(&mut g, P, &["Damnation"])[0];
+    assert!(sim_core::engine::cast::grants_flash(&g, P, c), "a sorcery may be cast as though it had flash");
+}
+
+#[test]
+#[ignore = "card-text: a person is never offered Emergence Zone's sacrifice ability, open"]
+fn a_person_can_activate_emergence_zone() {
+    says("Emergence Zone", "Sacrifice this land: You may cast spells this turn as though they had flash.");
+    let mut g = game();
+    person(&mut g, P, "");
+    let z = lands(&mut g, P, "Emergence Zone", 1, false)[0];
+    lands(&mut g, P, "Wastes", 2, false);
+    pool(&mut g, P, "CC");
+    g.active = Some(Q);
+    assert!(!sim_core::human::alt::land_alts(&mut g, P, z).unwrap().is_empty(), "offered on an opponent's turn");
+}
+
+#[test]
+#[ignore = "card-text: the AI gets Necropotence's cards at the end step it pays in, a turn early, open"]
+fn necropotence_gives_the_ai_its_cards_at_the_next_end_step() {
+    says("Necropotence", "Put that card into your hand at the beginning of your next end step.");
+    let mut g = game();
+    perm(&mut g, P, "Necropotence");
+    let life = g.player(P).life;
+    turn::end_step(&mut g, P).unwrap();
+    assert!(g.player(P).life < life, "control: the AI pays at its end step");
+    assert_eq!(g.player(P).hand.len(), 0, "the cards wait, exiled face down, for the next end step");
+}
+
+/// the cards Q holds after P casts `name`, Q having an Archivist of Oghma
+fn archivist_draws_on(name: &str, mana: &str) -> usize {
+    let mut g = game();
+    perm(&mut g, Q, "Archivist of Oghma");
+    lands(&mut g, P, "Island", 2, false);
+    lands(&mut g, P, "Swamp", 3, false);
+    let c = hand(&mut g, P, &[name])[0];
+    pool(&mut g, P, mana);
+    assert!(brain::do_cast(&mut g, P, c, None).unwrap(), "control: {name} is cast");
+    stack::settle_stack(&mut g).unwrap();
+    life::check_state(&mut g).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    g.player(Q).hand.len()
+}
+
+#[test]
+#[ignore = "card-text: a shuffle without a search counts as a search (Archivist of Oghma, Wan Shi Tong), open"]
+fn a_wheel_is_not_a_search() {
+    says("Timetwister", "Each player shuffles their hand and graveyard into their library, then draws seven cards.");
+    assert_eq!(archivist_draws_on("Timetwister", "UUU"), 7, "the seven of the wheel and nothing more");
+}
+
+#[test]
+#[ignore = "card-text: Doomsday's search of library and graveyard is no search to Archivist of Oghma, open"]
+fn doomsday_is_a_search() {
+    says("Doomsday", "Search your library and graveyard for five cards");
+    assert_eq!(archivist_draws_on("Doomsday", "BBB"), 1, "the Archivist sees the search");
+}
+
+#[test]
+#[ignore = "card-text: Yawgmoth's Bargain does not skip the draw step, open"]
+fn yawgmoths_bargain_skips_the_draw_step() {
+    says("Yawgmoth's Bargain", "Skip your draw step.");
+    let drawn = |bargain: bool| {
+        let mut g = game();
+        if bargain {
+            perm(&mut g, P, "Yawgmoth's Bargain");
+        }
+        g.player_mut(P).turns = 5;
+        let cards = g.player(P).library.len();
+        turn::step_start(&mut g, P).unwrap();
+        cards - g.player(P).library.len()
+    };
+    assert_eq!(drawn(false), 1, "control: the draw step draws");
+    assert_eq!(drawn(true), 0, "skipped");
+}
+
+/// Q's creatures left after P's AI casts the wipe `name`, Q's AI holding Teferi's Protection with the mana for it
+fn board_after_a_wipe(name: &str) -> usize {
+    let mut g = game();
+    for n in ["Serra Angel", "Lyra Dawnbringer", "Elesh Norn, Mother of Machines", "Baleful Strix"] {
+        perm(&mut g, Q, n);
+    }
+    lands(&mut g, Q, "Plains", 3, false);
+    hand(&mut g, Q, &["Teferi's Protection"]);
+    lands(&mut g, P, "Plains", 7, false);
+    let c = hand(&mut g, P, &[name])[0];
+    assert!(brain::do_cast(&mut g, P, c, None).unwrap(), "control: {name} is cast");
+    stack::settle_stack(&mut g).unwrap();
+    g.player(Q).perms.len()
+}
+
+#[test]
+#[ignore = "card-text: the AI never answers All Is Dust with Teferi's Protection, open"]
+fn the_ai_phases_out_against_all_is_dust() {
+    says("Teferi's Protection", "All permanents you control phase out.");
+    assert_eq!(board_after_a_wipe("Wrath of God"), 4, "control: it phases out against a destroying wipe");
+    assert_eq!(board_after_a_wipe("All Is Dust"), 4, "and against the sacrifice");
+}
+
+#[test]
+#[ignore = "card-text: a land put onto the battlefield by an effect ignores that it enters tapped, open"]
+fn a_land_put_onto_the_battlefield_keeps_its_enters_tapped() {
+    says("Arcane Sanctum", "This land enters tapped.");
+    says("Coiling Oracle", "If it's a land card, put it onto the battlefield.");
+    let mut g = game();
+    library(&mut g, P, &["Island", "Arcane Sanctum"]);
+    lands(&mut g, P, "Forest", 1, false);
+    lands(&mut g, P, "Island", 1, false);
+    let c = hand(&mut g, P, &["Coiling Oracle"])[0];
+    assert!(brain::do_cast(&mut g, P, c, None).unwrap(), "control: cast");
+    stack::settle_stack(&mut g).unwrap();
+    let l = *g.player(P).lands.iter().find(|&&l| &*g.perm(l).name == "Arcane Sanctum").expect("control: it arrives");
+    assert!(g.perm(l).tapped, "it enters tapped");
+}

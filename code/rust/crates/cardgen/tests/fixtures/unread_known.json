@@ -3275,7 +3275,7 @@
 
   "Artisan of Kozilek": {"state":"faulty","why":["audit 2026-12-23, rules: \"When you cast this spell (trigger above the spell)\": ELD-CAST: the cast trigger resolves before the spell is put on the stack, so the spell cannot be answered while the trigger waits (all cas...","audit 2026-12-23, rules: \"Annihilator 2: defending player sacrifices two permanents\": ELD-TOK/ELD-L2: Treasure/Food/Clue/Blood are counts, and drain observers lost in the same sacrifice event miss later deaths"],"oracle":"298a14da701d71e5","printed":"c2ff842770751304","tags":"annihilator=2 bomb=9 pow=10 tgh=9","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"attack, named in engine code, self_cast","data":"-"},
 
-  "Arzakon": {"state":"unread","oracle":"59176bb20b77c55b","printed":"b634f03bffbc7544","tags":"leg","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code, options, walker","data":"walker +2 3 damage to any other target | -3 a Black Lotus token | -7 each player shuffles hand and graveyard into the library, then draws seven"},
+  "Arzakon": {"state":"faulty","why":["audit 2026-12-23, rules: \"each player shuffles their hand and graveyard into their library\": the wheel shuffles with the after-search shuffle, so Archivist of Oghma and Wan Shi Tong answer it as a search (impls/t6_blue.rs:109)","audit 2026-12-23, ai: \"each player shuffles their hand and graveyard into their library\": fixed floors: never with three or more nonland cards in hand, under 2 mana or a hand gap under 3 (impls/arzakon.rs:249, 259)","audit 2026-12-23, ai: \"3 damage to any other target\": the AI never aims at a battle (impls/arzakon.rs:119)","witness card_text_second::a_wheel_is_not_a_search"],"oracle":"59176bb20b77c55b","printed":"b634f03bffbc7544","tags":"leg","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code, options, walker","data":"walker +2 3 damage to any other target | -3 a Black Lotus token | -7 each player shuffles hand and graveyard into the library, then draws seven"},
 
   "Ash Barrens": {"state":"faulty","why":["audit 2026-12-23, rules: \"Basic landcycling {1}\": not implemented: not in the CYCLING table and no card code; the only mention of the card is the tutor reveal list. It is a colourless land only","audit 2026-12-23, ai: \"Basic landcycling {1}\": AI can never landcycle for a colour it is missing","audit 2026-12-23, person: \"Basic landcycling {1}\": no hand ability is offered"],"oracle":"4d15d09e53b9edd1","printed":"74cc873a9fc3f8c9","tags":"c=C","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code","data":"-"},
 
@@ -3513,7 +3513,7 @@
 
   "Boreal Druid": {"state":"unread","oracle":"571d932f39185b19","printed":"dd7cef41a8d36d03","tags":"dork=C noatk pow=1","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"","data":"-"},
 
-  "Borne Upon a Wind": {"state":"unread","oracle":"83e4170b1a89c7a4","printed":"1210f6d7465762f1","tags":"draw=1","dsl":"d789fd8c3e0338fa","enters":"-","hooks":"named in engine code, resolve","data":"-"},
+  "Borne Upon a Wind": {"state":"faulty","why":["audit 2026-12-23, ai: \"Draw a card\": never cast for its draw or its flash with fewer than 8 cards in the library (ai/brain.rs:377)"],"oracle":"83e4170b1a89c7a4","printed":"1210f6d7465762f1","tags":"draw=1","dsl":"d789fd8c3e0338fa","enters":"-","hooks":"named in engine code, resolve","data":"-"},
 
   "Boros Charm": {"state":"unread","oracle":"329fe8f60f3f1144","printed":"dc6d941ad8c1f789","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"event hand_options, hand_options, named in engine code","data":"-"},
 
@@ -3681,7 +3681,7 @@
 
   "Changeling Outcast": {"state":"unread","oracle":"bc81baa3073aca7e","printed":"df95f5d36a5bb254","tags":"noblock pow=1","dsl":"f3331317942c5489","enters":"-","hooks":"","data":"-"},
 
-  "Chaos Warp": {"state":"faulty","why":["audit 2026-12-23, rules: \"target permanent\": lands cannot be targeted (only Player::perms are candidates)","unsure; audit 2026-12-23, rules: \"they put it onto the battlefield\": a revealed land is added with no enters/landfall handling","audit 2026-12-23, rules: \"(fizzle)\": if the target gains hexproof/protection in response the owner still reveals and may get a permanent","audit 2026-12-23, person: \"target permanent\": lands are not offered","audit 2026-12-23, ai: \"target permanent\": AI never targets lands"],"oracle":"95f0712f21384a14","printed":"5c5c1718ad4b5676","tags":"rem=tuck tgt=p","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"event resolve, named in engine code, resolve","data":"-"},
+  "Chaos Warp": {"state":"faulty","why":["audit 2026-12-23, rules: \"target permanent\": lands cannot be targeted (only Player::perms are candidates)","unsure; audit 2026-12-23, rules: \"they put it onto the battlefield\": a revealed land is added with no enters/landfall handling","audit 2026-12-23, rules: \"(fizzle)\": if the target gains hexproof/protection in response the owner still reveals and may get a permanent","audit 2026-12-23, person: \"target permanent\": lands are not offered","audit 2026-12-23, ai: \"target permanent\": AI never targets lands","audit 2026-12-23, rules: \"they put it onto the battlefield\": a land put onto the battlefield this way ignores its own enters-tapped rule (impls/partials.rs:292)","witness card_text_second::a_land_put_onto_the_battlefield_keeps_its_enters_tapped"],"oracle":"95f0712f21384a14","printed":"5c5c1718ad4b5676","tags":"rem=tuck tgt=p","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"event resolve, named in engine code, resolve","data":"-"},
 
   "Charismatic Conqueror": {"state":"faulty","why":["audit 2026-12-23, rules: \"they may tap that permanent. If they don't, you create a ... token with lifelink\": the token is made once as it enters (the generic tok tag, engine/zones.rs:2539), and never by its printed trigger (AI and person), with no lifelink"],"oracle":"745d40a59a01d3d7","printed":"831fe81c39414ef5","tags":"pow=2 tok=1 tokp=1 vig","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"","data":"-"},
 
@@ -3743,7 +3743,7 @@
 
   "Coat of Arms": {"state":"unread","oracle":"834af3e5ae7ea9d9","printed":"bd96aa3490fc2ac0","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"etb, event etb, named in engine code","data":"at_once=etb"},
 
-  "Coiling Oracle": {"state":"unread","oracle":"f8f1004119f36d48","printed":"c7af14088e3e6e04","tags":"pow=1","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"etb, event etb, named in engine code","data":"-"},
+  "Coiling Oracle": {"state":"faulty","why":["audit 2026-12-23, rules: \"put it onto the battlefield\": a land put onto the battlefield this way ignores its own enters-tapped rule (impls/t1.rs:1684)","witness card_text_second::a_land_put_onto_the_battlefield_keeps_its_enters_tapped"],"oracle":"f8f1004119f36d48","printed":"c7af14088e3e6e04","tags":"pow=1","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"etb, event etb, named in engine code","data":"-"},
 
   "Collector's Vault": {"state":"faulty","why":["challenge F7: \"any color\" gives only the commander's colours","challenge F5: keeps working after losing all abilities","witness card_text_challenge::elk_offers_no_ability","witness card_text_challenge::elk_ability_is_not_an_ai_option"],"oracle":"659605e7574e13ac","printed":"0bcd05908f9ff4e7","tags":"","dsl":"5615172ae459f812","enters":"-","hooks":"","data":"-"},
 
@@ -4015,7 +4015,7 @@
 
   "Doomed Traveler": {"state":"unread","oracle":"02d989095a47cbd9","printed":"cc23abfcd9a801c3","tags":"human pow=1","dsl":"44db41a39f374d31","enters":"-","hooks":"","data":"-"},
 
-  "Doomsday": {"state":"unread","oracle":"58fcd000441ec8df","printed":"6d7ad71675c1ba06","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"hand_options, named in engine code, prio, resolve","data":"-"},
+  "Doomsday": {"state":"faulty","why":["audit 2026-12-23, rules: \"Search your library and graveyard for five cards\": it is no search: Archivist of Oghma, Wan Shi Tong and the search locks do not see it, AI and person (impls/doomsday.rs:1129)","witness card_text_second::doomsday_is_a_search"],"oracle":"58fcd000441ec8df","printed":"6d7ad71675c1ba06","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"hand_options, named in engine code, prio, resolve","data":"-"},
 
   "Doomwake Giant": {"state":"faulty","why":["challenge F13: creatures that die together die one at a time","witness card_text_challenge::doomwake_giant_kills_at_the_same_time"],"oracle":"b5a89519fe0a4651","printed":"056495b7c5266cca","tags":"pow=4 tgh=6","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"etb, named in engine code","data":"-"},
 
@@ -4169,7 +4169,7 @@
 
   "Emerald Medallion": {"state":"unread","oracle":"06f8433289919f77","printed":"13447d301699bfb0","tags":"","dsl":"f723a96b3490c81e","enters":"-","hooks":"","data":"-"},
 
-  "Emergence Zone": {"state":"unread","oracle":"714c7030f6abeaed","printed":"8a8ff9e215ba55cd","tags":"c=C","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"land_options, named in engine code","data":"-"},
+  "Emergence Zone": {"state":"faulty","why":["audit 2026-12-23, person: \"{1}, {T}, Sacrifice this land: You may cast spells this turn as though they had flash\": never offered: the land options are asked with a main-phase marker that the ability refuses (human/alt.rs:118, impls/t6_lands.rs:393)","audit 2026-12-23, ai: \"You may cast spells this turn as though they had flash\": used only on an opponent's turn and only for a creature card in hand, never for another spell (impls/t6_lands.rs:393-404)","witness card_text_second::a_person_can_activate_emergence_zone"],"oracle":"714c7030f6abeaed","printed":"8a8ff9e215ba55cd","tags":"c=C","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"land_options, named in engine code","data":"-"},
 
   "Emeria Angel": {"state":"unread","oracle":"b80c814d664cad4f","printed":"ea44e940dd241c41","tags":"fly pow=3","dsl":"932c04e7d1330619","enters":"-","hooks":"","data":"-"},
 
@@ -4351,7 +4351,7 @@
 
   "Finale of Promise": {"state":"unread","oracle":"22e87727d07121e7","printed":"6af2450879381c7b","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"hand_options, named in engine code, prio, resolve","data":"-"},
 
-  "Finale of Revelation": {"state":"unread","oracle":"911d863b6eb97746","printed":"84ebd5e39548de94","tags":"draw=2","dsl":"5a7c9750adefc7f3","enters":"-","hooks":"hand_options, named in engine code, prio, resolve","data":"-"},
+  "Finale of Revelation": {"state":"faulty","why":["audit 2026-12-23, rules: \"shuffle your graveyard into your library\": not a search, but shuffled with the after-search shuffle: Archivist of Oghma and Wan Shi Tong answer it (impls/t0_stella.rs:853)","witness card_text_second::a_wheel_is_not_a_search"],"oracle":"911d863b6eb97746","printed":"84ebd5e39548de94","tags":"draw=2","dsl":"5a7c9750adefc7f3","enters":"-","hooks":"hand_options, named in engine code, prio, resolve","data":"-"},
 
   "Firebender Ascension": {"state":"unread","oracle":"51ce392ffabd211b","printed":"b6a0c3dbc17bfa03","tags":"tok=1 tokp=2","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"attack, named in engine code","data":"-"},
 
@@ -4365,7 +4365,7 @@
 
   "Flare of Duplication": {"state":"faulty","why":["audit 2026-12-23, person: \"Copy target instant or sorcery spell.\": hand_cast is skipped for humans and the person copy window lists only Return the Favor and Dualcaster Mage; card has no resolve, so a normal cast does...","audit 2026-12-23, ai: \"Copy target instant or sorcery spell.\": copy value counts only draw/tutor/burn/removal/mastery/Jeska, so wheels, rituals and counters are never copied","audit 2026-12-23, ai: \"You may sacrifice a nontoken red creature\": AI never sacrifices a commander (e.g. Rograkh) to it"],"oracle":"5386afca8578a2d5","printed":"2bf4c8b4f7f800c0","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"hand_cast, hand_opp_cast, named in engine code, prio","data":"-"},
 
-  "Flare of Fortitude": {"state":"unread","oracle":"21b947ac1c5d989e","printed":"e805955791ed7cc5","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code, prio","data":"-"},
+  "Flare of Fortitude": {"state":"faulty","why":["audit 2026-12-23, person: \"Until end of turn, your life total can't change\": a person's cast resolves and does nothing, and the sacrifice instead of the mana cost is not offered: only the AI's response code acts (impls/t45_winota.rs:734)","audit 2026-12-23, rules: \"permanents you control gain hexproof and indestructible\": lands get neither (impls/t45_winota.rs:211-219)","audit 2026-12-23, ai: \"You may sacrifice a nontoken white creature\": about to lose the game, it still keeps its commander and any creature worth 3.5 or more (impls/t45_winota.rs:192-207)","witness card_text_second::flare_of_fortitude_does_its_work_for_a_person","witness card_text_second::flare_of_fortitude_protects_lands"],"oracle":"21b947ac1c5d989e","printed":"e805955791ed7cc5","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code, prio","data":"-"},
 
   "Flare of Malice": {"state":"unread","oracle":"79cc7b2b8ed28f43","printed":"62fd2af02d0619cd","tags":"","dsl":"eaab324b6ed1dcae","enters":"-","hooks":"hand_options, named in engine code, prio, resolve","data":"-"},
 
@@ -5039,7 +5039,7 @@
 
   "Liliana, the Last Hope": {"state":"faulty","why":["witness card_text_second::the_ai_uses_the_last_hopes_minus_two_with_25_cards","audit 2026-12-23, ai: \"Mill two cards, then you may return\": the AI never uses the -2 with 25 or fewer cards in its library unless the card completes a loop (impls/self_mill.rs:58, lili_last_hope.rs minus2_val)"],"oracle":"f671c17ceafa0303","printed":"3baedbfb46265143","tags":"leg","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code, options, walker","data":"walker +1 up to one target creature gets -2/-1 until your next turn | -2 mill two cards, then you may return a creature card from your graveyard to your hand | -7 you get an emblem: at the beginning of your end step, create X 2/2 black Zombie creature tokens"},
 
-  "Lim-Dûl's Vault": {"state":"faulty","why":["audit 2026-12-23, ai: \"Instant\": AI's end-of-turn window skips instant tutors: never cast at instant speed; priority 0 with an empty wish list","audit 2026-12-23, person: \"As many times as you choose... in any order\": No is_human branch: the AI's wish list decides how often to pay, when to stop and the order on top"],"oracle":"2827855c37eac316","printed":"b0cb08f68d68c45e","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"event resolve, named in engine code, prio, resolve, spell prio","data":"-"},
+  "Lim-Dûl's Vault": {"state":"faulty","why":["audit 2026-12-23, ai: \"Instant\": AI's end-of-turn window skips instant tutors: never cast at instant speed; priority 0 with an empty wish list","audit 2026-12-23, person: \"As many times as you choose... in any order\": No is_human branch: the AI's wish list decides how often to pay, when to stop and the order on top","audit 2026-12-23, rules: \"Then shuffle and put the last cards\": not a search, but shuffled with the after-search shuffle: Archivist of Oghma and Wan Shi Tong answer it (impls/partials.rs:2472)","witness card_text_second::a_wheel_is_not_a_search"],"oracle":"2827855c37eac316","printed":"b0cb08f68d68c45e","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"event resolve, named in engine code, prio, resolve, spell prio","data":"-"},
 
   "Lingering Souls": {"state":"unread","oracle":"375155d802b2b078","printed":"a53a0f4221b6bfa8","tags":"fb=1B","dsl":"33a0f5621f441b7b","enters":"-","hooks":"named in engine code","data":"-"},
 
@@ -5067,7 +5067,7 @@
 
   "Loran's Escape": {"state":"unread","oracle":"f795e236ca0a9020","printed":"faa074b69dd457ac","tags":"prot=hexind","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"","data":"-"},
 
-  "Lord Windgrace": {"state":"unread","oracle":"e187dbc069605bf0","printed":"6e5e00a2ae4b917a","tags":"leg","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"event options, named in engine code, options, walker","data":"walker +2 discard, draw | -3 two lands back | -11 ultimate"},
+  "Lord Windgrace": {"state":"faulty","why":["audit 2026-12-23, rules: \"Return up to two target land cards from your graveyard to the battlefield\": a land put onto the battlefield this way ignores its own enters-tapped rule (impls/t2.rs:1122)","witness card_text_second::a_land_put_onto_the_battlefield_keeps_its_enters_tapped"],"oracle":"e187dbc069605bf0","printed":"6e5e00a2ae4b917a","tags":"leg","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"event options, named in engine code, options, walker","data":"walker +2 discard, draw | -3 two lands back | -11 ultimate"},
 
   "Lord of the Void": {"state":"unread","oracle":"918b6d374c3a6c12","printed":"d2de7c2f4d18bb5a","tags":"bomb=7 fly pow=7","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"combat_damage, named in engine code","data":"-"},
 
@@ -5197,7 +5197,7 @@
 
   "Miara, Thorn of the Glade": {"state":"unread","oracle":"51487af484e3858d","printed":"8138773ed70a3433","tags":"leg pow=1 tgh=2","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"dies, named in engine code, self_dies","data":"-"},
 
-  "Midnight Clock": {"state":"unread","oracle":"717fa610a532c8fc","printed":"6e5b977032ca9c28","tags":"rock=1:U","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code, options, upkeep","data":"-"},
+  "Midnight Clock": {"state":"faulty","why":["audit 2026-12-23, rules: \"shuffle your hand and graveyard into your library\": not a search, but shuffled with the after-search shuffle: Archivist of Oghma and Wan Shi Tong answer it (impls/t0_stella.rs:1240)","witness card_text_second::a_wheel_is_not_a_search"],"oracle":"717fa610a532c8fc","printed":"6e5b977032ca9c28","tags":"rock=1:U","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code, options, upkeep","data":"-"},
 
   "Midnight Reaper": {"state":"faulty","why":["audit 2026-12-23, rules: \"Whenever Midnight Reaper or another nontoken creature you control dies\": only a `dies` hook is registered (no self_dies) and leaving removes it from the hook list, so the Reaper's own death d...","audit 2026-12-23, rules: \"dies (simultaneous deaths)\": hand-written dies hooks do not see creatures that die after the Reaper in the same wipe","audit 2026-12-23, rules: \"deals 1 damage to you\": modelled as lose_life, so not damage (no prevention/damage hooks)"],"oracle":"0ad280ff662b3ccd","printed":"f09f6516fdb8804c","tags":"pow=3 tgh=2","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"dies, event dies, named in engine code","data":"-"},
 
@@ -5347,11 +5347,11 @@
 
   "Nature's Rhythm": {"state":"faulty","why":["audit 2026-12-23, person: \"You may tap a creature you control\": harmonize taps the biggest creature automatically and sets X itself; X below 3 is not offered","audit 2026-12-23, ai: \"Harmonize {X}{G}{G}{G}{G}\": prio needs 5 total mana and harmonize is only offered in the first main phase with X>=3"],"oracle":"686264444bdfcd20","printed":"41f0127a13f54475","tags":"xtutor","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"event gy_options, event resolve, gy_options, named in engine code, prio, resolve, spell prio","data":"-"},
 
-  "Near-Death Experience": {"state":"unread","oracle":"00354fb000506c76","printed":"954b9f8a918d946b","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"end_step, named in engine code, upkeep","data":"at_once=end_step; first=upkeep; checks_on_trigger=upkeep"},
+  "Near-Death Experience": {"state":"read","oracle":"00354fb000506c76","printed":"954b9f8a918d946b","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"end_step, named in engine code, upkeep","data":"at_once=end_step; first=upkeep; checks_on_trigger=upkeep"},
 
   "Necroblossom Snarl": {"state":"unread","oracle":"5eda445162b8a85f","printed":"f68911e80f385189","tags":"c=BG t","dsl":"5b9bc4ba528108e4","enters":"[\"reveal\",[\"forest\",\"swamp\"]]","hooks":"","data":"-"},
 
-  "Necropotence": {"state":"unread","oracle":"1aacabf2140e9e7d","printed":"c8e16ccd044f2bc3","tags":"necro","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"discard, named in engine code, pval","data":"pval=6; late=discard"},
+  "Necropotence": {"state":"faulty","why":["audit 2026-12-23, ai: \"Put that card into your hand at the beginning of your next end step\": the AI takes the cards in the same end step it pays in, a turn early, with no ability to respond to (engine/turn.rs:1141, ai/decks.rs:933-957)","witness card_text_second::necropotence_gives_the_ai_its_cards_at_the_next_end_step"],"oracle":"1aacabf2140e9e7d","printed":"c8e16ccd044f2bc3","tags":"necro","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"discard, named in engine code, pval","data":"pval=6; late=discard"},
 
   "Necroskitter": {"state":"unread","oracle":"e1be692ec2e820b3","printed":"6dbbc4f5f2393efa","tags":"pow=1 tgh=4","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"creature_to_gy, named in engine code","data":"-"},
 
@@ -5609,7 +5609,7 @@
 
   "Polluted Mire": {"state":"faulty","why":["audit 2026-12-23, ai: \"Cycling {2}\": the AI cycles it only with 4 or more lands on the battlefield or a discard payoff, never with fewer than 8 cards in its library, and never in response (impls/discard_engine.rs:485-520)"],"oracle":"6452a19541e6fde7","printed":"d3fa52d55341dea3","tags":"c=B t","dsl":"c9aa592cd5f653bd","enters":"-","hooks":"hand_options, named in engine code","data":"-"},
 
-  "Ponder": {"state":"faulty","why":["audit 2026-12-23, ai: \"Draw a card\": never cast by the AI with 10 or fewer cards in its library (impls/topdeck.rs:95-96)"],"oracle":"b75abeecd2e6b54d","printed":"afba64dacffe65a8","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"event resolve, named in engine code, prio, resolve, spell prio","data":"-"},
+  "Ponder": {"state":"faulty","why":["audit 2026-12-23, ai: \"Draw a card\": never cast by the AI with 10 or fewer cards in its library (impls/topdeck.rs:95-96)","audit 2026-12-23, rules: \"You may shuffle\": not a search, but shuffled with the after-search shuffle: Archivist of Oghma and Wan Shi Tong answer it (impls/topdeck.rs:152, 160)","witness card_text_second::a_wheel_is_not_a_search"],"oracle":"b75abeecd2e6b54d","printed":"afba64dacffe65a8","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"event resolve, named in engine code, prio, resolve, spell prio","data":"-"},
 
   "Pongify": {"state":"unread","oracle":"6ae133e4b50b8fb4","printed":"f337e86c9a4a2c12","tags":"rem=destroy rtok=3 tgt=c","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"","data":"-"},
 
@@ -6411,7 +6411,7 @@
 
   "Teeka's Dragon": {"state":"faulty","why":["audit 2026-12-23, rules: \"rampage 4\": no code anywhere for rampage"],"oracle":"c10dda415210f9de","printed":"b4c18c567814e81e","tags":"bomb=5 fly pow=5 trample","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"","data":"-"},
 
-  "Teferi's Protection": {"state":"unread","oracle":"2c58dc9b75a48ea1","printed":"4a15d489aa2ca49e","tags":"prot=phase","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code","data":"-"},
+  "Teferi's Protection": {"state":"faulty","why":["audit 2026-12-23, rules: \"All permanents you control phase out\": lands are tapped, not phased out: they can still be destroyed or exiled (engine/zones.rs:925-928)","witness card_text_second::teferis_protection_phases_lands_out","audit 2026-12-23, ai: \"All permanents you control phase out\": never cast against All Is Dust: its resolve goes past the protection window every other wipe asks (impls/sweepers.rs:182-184)","witness card_text_second::the_ai_phases_out_against_all_is_dust"],"oracle":"2c58dc9b75a48ea1","printed":"4a15d489aa2ca49e","tags":"prot=phase","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code","data":"-"},
 
   "Teferi, Hero of Dominaria": {"state":"unread","oracle":"297a237c4714bc36","printed":"fb4d56a9b03207e6","tags":"leg","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"event options, named in engine code, options, walker","data":"walker +1 draw, untap two lands | -3 tuck a threat | -8 emblem"},
 
@@ -6493,7 +6493,7 @@
 
   "The Meathook Massacre": {"state":"unread","oracle":"494a445987439239","printed":"44b1c5d65765439c","tags":"leg","dsl":"ca1eb6eb92964804","enters":"-","hooks":"cast_x, etb, named in engine code, prio","data":"-"},
 
-  "The Mending of Dominaria": {"state":"unread","oracle":"b9b4ef672df9373c","printed":"3d81b734fe4904ea","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"etb, main1, named in engine code, saga","data":"enter_setup=etb"},
+  "The Mending of Dominaria": {"state":"faulty","why":["audit 2026-12-23, rules: \"shuffle your graveyard into your library\": not a search, but shuffled with the after-search shuffle: Archivist of Oghma and Wan Shi Tong answer it (impls/t0_anikthea.rs:219)","witness card_text_second::a_wheel_is_not_a_search","audit 2026-12-23, rules: \"Return all land cards from your graveyard to the battlefield\": a land put onto the battlefield this way ignores its own enters-tapped rule (impls/t0_anikthea.rs:214)","witness card_text_second::a_land_put_onto_the_battlefield_keeps_its_enters_tapped"],"oracle":"b9b4ef672df9373c","printed":"3d81b734fe4904ea","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"etb, main1, named in engine code, saga","data":"enter_setup=etb"},
 
   "The Mightstone and Weakstone": {"state":"faulty","why":["challenge F8: its artifact-only mana casts anything for a person","challenge F5: keeps working after losing all abilities","witness card_text_challenge::elk_makes_no_mana_ai","witness card_text_challenge::elk_makes_no_mana_person","witness card_text_challenge::mightstone_mana_casts_no_nonartifact_spell_for_a_person"],"oracle":"2b1ff1f3701432ae","printed":"15cd49730751c274","tags":"leg pstone rock=2:C","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"etb, named in engine code","data":"push_choice=etb"},
 
@@ -6583,7 +6583,7 @@
 
   "Timely Ward": {"state":"unread","oracle":"ae74553834a9a95c","printed":"d5d72b1b486e7b9e","tags":"aura","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"aura, etb, event etb, named in engine code","data":"aura +0/+0 kws=indestructible prot= target=own host=Creature back=- []; at_once=etb"},
 
-  "Timetwister": {"state":"faulty","why":["audit 2026-12-23, ai: \"shuffles their hand and graveyard into their library, then draws seven cards\": the AI won't cast it with fewer than 8 cards in its library (ai/brain.rs:376-381), though the shuffle comes first"],"oracle":"60382a5211873a7a","printed":"dd2505f4d1e59245","tags":"draw=7","dsl":"36012ae92169139c","enters":"-","hooks":"named in engine code, resolve","data":"-"},
+  "Timetwister": {"state":"faulty","why":["audit 2026-12-23, ai: \"shuffles their hand and graveyard into their library, then draws seven cards\": the AI won't cast it with fewer than 8 cards in its library (ai/brain.rs:376-381), though the shuffle comes first","audit 2026-12-23, rules: \"shuffles their hand and graveyard into their library\": not a search, but shuffled with the after-search shuffle: Archivist of Oghma and Wan Shi Tong answer it (impls/t6_blue.rs:83, 109)","witness card_text_second::a_wheel_is_not_a_search"],"oracle":"60382a5211873a7a","printed":"dd2505f4d1e59245","tags":"draw=7","dsl":"36012ae92169139c","enters":"-","hooks":"named in engine code, resolve","data":"-"},
 
   "Tinker": {"state":"faulty","why":["audit 2026-12-23, rules: \"then shuffle\": The AI's DSL search does not shuffle"],"oracle":"7776facf49c64cfa","printed":"6adb3ce8453bce4b","tags":"","dsl":"efba474830fbb40a","enters":"-","hooks":"named in engine code","data":"-"},
 
@@ -6745,7 +6745,7 @@
 
   "Urza's Tower": {"state":"faulty","why":["audit 2026-12-23, ai: \"If you control an Urza's Mine and an Urza's Power-Plant\": No Tron-completion term in land-drop scoring"],"oracle":"14a4a42093a44734","printed":"2c1577663015ca3c","tags":"c=C","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"dyn_mana_land, named in engine code","data":"-"},
 
-  "Urza, Lord High Artificer": {"state":"faulty","why":["audit 2026-12-23, rules: \"Construct gets +1/+1 for each artifact you control\": construct_bonus counts only artifacts in perms: artifact lands (Player::lands) and Treasure/Clue/Food counters are not counted","audit 2026-12-23, rules: \"Tap an untapped artifact you control: Add {U}\": urza_mana cannot tap Treasure/Clue/Food or artifact lands, and an artifact already making its own mana cannot be tapped for {U} instead","audit 2026-12-23, rules: \"{5}: exile top card, you may play it this turn without paying\": Casts via castable(..,\"hand\") so hand-only locks/permissions apply to an exiled card (Drannith Magistrate bypass); land only if...","audit 2026-12-23, ai: \"{5}: ... you may play it until end of turn\": AI activates only in its own main phases (returns when post is None), never at an opponent's end of turn","audit 2026-12-23, ai: \"play that card this turn\": AI casts immediately on resolution; counterspells or unplayable cards stay exiled and are lost, instants are not held"],"oracle":"40442f460d8a7754","printed":"d4ca91cf4e1a80ca","tags":"human leg pow=1 tgh=4","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"as_enters, etb, event etb, event extra_mana, event options, extra_mana, named in engine code, options, pval","data":"pval=8"},
+  "Urza, Lord High Artificer": {"state":"faulty","why":["audit 2026-12-23, rules: \"Construct gets +1/+1 for each artifact you control\": construct_bonus counts only artifacts in perms: artifact lands (Player::lands) and Treasure/Clue/Food counters are not counted","audit 2026-12-23, rules: \"Tap an untapped artifact you control: Add {U}\": urza_mana cannot tap Treasure/Clue/Food or artifact lands, and an artifact already making its own mana cannot be tapped for {U} instead","audit 2026-12-23, rules: \"{5}: exile top card, you may play it this turn without paying\": Casts via castable(..,\"hand\") so hand-only locks/permissions apply to an exiled card (Drannith Magistrate bypass); land only if...","audit 2026-12-23, ai: \"{5}: ... you may play it until end of turn\": AI activates only in its own main phases (returns when post is None), never at an opponent's end of turn","audit 2026-12-23, ai: \"play that card this turn\": AI casts immediately on resolution; counterspells or unplayable cards stay exiled and are lost, instants are not held","audit 2026-12-23, rules: \"Shuffle your library, then exile the top card\": not a search, but shuffled with the after-search shuffle: Archivist of Oghma and Wan Shi Tong answer it (impls/t5.rs:137)","witness card_text_second::a_wheel_is_not_a_search"],"oracle":"40442f460d8a7754","printed":"d4ca91cf4e1a80ca","tags":"human leg pow=1 tgh=4","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"as_enters, etb, event etb, event extra_mana, event options, extra_mana, named in engine code, options, pval","data":"pval=8"},
 
   "Uthros, Titanic Godcore": {"state":"unread","oracle":"f42f67d4c3788b68","printed":"e840653319a05d2f","tags":"c=U t","dsl":"c9aa592cd5f653bd","enters":"-","hooks":"dyn_mana_land, land_options, named in engine code","data":"-"},
 
@@ -6783,7 +6783,7 @@
 
   "Vault of the Archangel": {"state":"faulty","why":["audit 2026-12-23, rules: \"Creatures you control gain deathtouch and lifelink\": combat reads only the deathtouch flag set as a permanent is made (engine/combat.rs:1084, 1097, 1204, 1232); this grant is a keyword, so it kills nothing in combat (AI and person)"],"oracle":"f3de9ccb90249148","printed":"f4308b7d6b80048e","tags":"c=C","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"event land_options, land_options, named in engine code","data":"-"},
 
-  "Vedalken Orrery": {"state":"unread","oracle":"1fcf28f8b678b888","printed":"c5230c2f14e5614c","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"","data":"-"},
+  "Vedalken Orrery": {"state":"faulty","why":["audit 2026-12-23, rules: \"You may cast spells as though they had flash\": nothing reads it: it is a blank artifact for the AI and a person (engine/cast.rs:336-348)","witness card_text_second::vedalken_orrery_grants_flash"],"oracle":"1fcf28f8b678b888","printed":"c5230c2f14e5614c","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"","data":"-"},
 
   "Veil of Summer": {"state":"faulty","why":["audit 2026-12-23, ai: \"Draw a card ... hexproof from blue and from black\": AI casts it only in answer to a counterspell on an important spell; never against blue/black removal or discard, or to draw"],"oracle":"3afb63ee5161ff48","printed":"3fce3173a8f37a1a","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code, resolve","data":"-"},
 
@@ -7001,7 +7001,7 @@
 
   "Yavimaya, Cradle of Growth": {"state":"unread","oracle":"20891784259d666f","printed":"a038c665af677ffc","tags":"c=G leg","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named effect, named in engine code","data":"-"},
 
-  "Yawgmoth's Bargain": {"state":"unread","oracle":"454f0d3b21684e28","printed":"611765812c411a13","tags":"","dsl":"d8e3569f7caa1b93","enters":"-","hooks":"","data":"-"},
+  "Yawgmoth's Bargain": {"state":"faulty","why":["audit 2026-12-23, rules: \"Skip your draw step\": not compiled: its controller draws as usual, AI and person (data/cards.json unparsed; engine/turn.rs:1460)","audit 2026-12-23, ai: \"Pay 1 life: Draw a card\": never at 6 life or less (dsl/mod.rs:2442)","witness card_text_second::yawgmoths_bargain_skips_the_draw_step"],"oracle":"454f0d3b21684e28","printed":"611765812c411a13","tags":"","dsl":"d8e3569f7caa1b93","enters":"-","hooks":"","data":"-"},
 
   "Yawgmoth's Will": {"state":"faulty","why":["audit 2026-12-23, rules: \"If a card would be put into your graveyard from anywhere this turn, exile that card instead.\": exile happens only at cleanup: a Lotus Petal or LED cast from the graveyard returns there and ca...","unsure; audit 2026-12-23, ai: \"play lands and cast spells from your graveyard\": AI casts Will only for a storm card or three cheap spells (ritual list omits LED, lands ignored)"],"oracle":"a9a2d8a64e3260e4","printed":"fae5663bff573388","tags":"yawg","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"hand_options, named in engine code","data":"-"},
 
