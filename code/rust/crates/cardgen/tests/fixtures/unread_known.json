@@ -3653,7 +3653,7 @@
 
   "Cathars' Crusade": {"state":"faulty","why":["audit 2026-12-23, rules: \"Whenever a creature you control enters (triggered ability)\": Counters are placed immediately, not by a trigger on the stack (no response, no ordering with other ETBs)"],"oracle":"4bff584d3169883e","printed":"309e944bce225568","tags":"crusade","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code","data":"-"},
 
-  "Cauldron of Essence": {"state":"unread","oracle":"3953ba9793d3fe16","printed":"7c264254a5e2f7b4","tags":"","dsl":"cbf66f07a4310acb","enters":"-","hooks":"named in engine code","data":"-"},
+  "Cauldron of Essence": {"state":"faulty","why":["unread check 2026-12-23, person: \"Activate only as a sorcery\": a person may activate it at any time on their own turn (dsl::human_abilities checks only whose turn it is; the cause of card_text_second::fiend_artisans_search_is_a_sorcery_for_a_person)"],"oracle":"3953ba9793d3fe16","printed":"7c264254a5e2f7b4","tags":"","dsl":"cbf66f07a4310acb","enters":"-","hooks":"named in engine code","data":"-"},
 
   "Cave-In": {"state":"faulty","why":["audit 2026-12-23, rules: \"You may exile a red card from your hand rather than pay this spell's mana cost\": nothing built. Reuse Pyrokinesis' red_pitch / AltCost (impls/t6_redirects.rs:293,758)","unsure; audit 2026-12-23, rules: \"deals 2 damage to each creature and each player\": nothing built; cardgen's damage pattern (dsl_parse.rs:401) should compile it","audit 2026-12-23, ai: \"sweeper\": wipe_options only casts cards with a wipe tag (ai/brain.rs:1227): a compiled damage sweeper needs the tag and a 2-damage eval, or lethal-on-players logic","audit 2026-12-23, person: \"alternative cost\": person must pick the exiled card (existing path picks for them)"]},
 
@@ -6125,7 +6125,7 @@
 
   "Sisay, Weatherlight Captain": {"state":"faulty","why":["audit 2026-12-23, person: \"Search your library for a legendary permanent card\": Predicate requires d.perm, which is false for lands: Gaea's Cradle and Mount Doom can't be fetched.","audit 2026-12-23, ai: \"{W}{U}{B}{R}{G} activated (instant speed)\": Used only on own turn or, for tier-6 decks, the end-of-turn window; never in response (toolbox answers)."],"oracle":"d4bd05a9aef5c132","printed":"625ea39b56795731","tags":"human leg pow=2 tgh=2","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"as_enters, event options, named in engine code, options, pval, self_pt","data":"pval=8"},
 
-  "Skemfar Elderhall": {"state":"unread","oracle":"283d5bcfe3c94b1b","printed":"506fbcb2b86002c5","tags":"c=G t","dsl":"8f5d9a4634732c60","enters":"-","hooks":"","data":"-"},
+  "Skemfar Elderhall": {"state":"faulty","why":["unread check 2026-12-23, person: \"Activate only as a sorcery\": a person may activate it at any time on their own turn (dsl::human_abilities checks only whose turn it is; the cause of card_text_second::fiend_artisans_search_is_a_sorcery_for_a_person)"],"oracle":"283d5bcfe3c94b1b","printed":"506fbcb2b86002c5","tags":"c=G t","dsl":"8f5d9a4634732c60","enters":"-","hooks":"","data":"-"},
 
   "Skemfar Shadowsage": {"state":"unread","oracle":"f659e35489644092","printed":"3f89cce8e8d92c4e","tags":"pow=2 tgh=5","dsl":"710a27263cbcbf76","enters":"-","hooks":"","data":"-"},
 
@@ -6505,7 +6505,7 @@
 
   "The Queen of Dale": {"state":"faulty","why":["audit 2026-12-23, rules: \"their first noncreature spell each turn\": The 'earlier' count removes every entry with the same card id, so recasting the same card in a turn (Breach, LED loop) triggers again."],"oracle":"e6ef6e1512061944","printed":"8b39fd5f9833589b","tags":"human leg pow=2 tgh=1","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"cast, named in engine code","data":"-"},
 
-  "The Raven Man": {"state":"unread","oracle":"89b6c50994137f42","printed":"315570de92dbf22d","tags":"human leg pow=2 tgh=1 wizard","dsl":"d2ac3ec4151049ba","enters":"-","hooks":"end_step, named in engine code","data":"checks_on_trigger=end_step"},
+  "The Raven Man": {"state":"faulty","why":["unread check 2026-12-23, person: \"Activate only as a sorcery\": a person may activate it at any time on their own turn (dsl::human_abilities checks only whose turn it is; the cause of card_text_second::fiend_artisans_search_is_a_sorcery_for_a_person)"],"oracle":"89b6c50994137f42","printed":"315570de92dbf22d","tags":"human leg pow=2 tgh=1 wizard","dsl":"d2ac3ec4151049ba","enters":"-","hooks":"end_step, named in engine code","data":"checks_on_trigger=end_step"},
 
   "The Reality Chip": {"state":"unread","oracle":"8d383581ea9707a6","printed":"c643cb5037141f94","tags":"leg pow=0 tgh=4","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"lands_from_top, named in engine code, options","data":"-"},
 
