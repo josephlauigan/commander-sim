@@ -168,7 +168,8 @@ pub fn ring_tempt(g: &mut Game, p: PlayerId) -> Res {
             draw(g, p, 4, false)?;
             crate::glog!(g, "    {} discards the hand and draws four (Sauron)", g.player(p).name);
         }
-    } else if !find(g, p, Tag::Sauron).is_empty() && g.player(p).hand.len() <= 3 && g.player(p).library.len() >= 4 {
+    } else if !find(g, p, Tag::Sauron).is_empty() && g.player(p).hand.len() <= 3 && crate::ai::guards::may_draw(g, p, 4)
+    {
         // Sauron, the Dark Lord: you may discard your hand, then draw four (not when that would draw from an empty
         // library)
         let hand = g.player(p).hand.clone();

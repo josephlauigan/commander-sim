@@ -1042,7 +1042,10 @@ fn bloodgift(g: &mut Game, src: Src, p: PlayerId) -> Res {
         }
         return Ok(());
     }
-    if p == owner(g, src) && g.player(p).life > 10 && trigger_window(g, p, Some(src), "draw a card, lose 1 life", None)?
+    if p == owner(g, src)
+        && g.player(p).life > 10
+        && crate::ai::guards::may_draw(g, p, 1)
+        && trigger_window(g, p, Some(src), "draw a card, lose 1 life", None)?
     {
         draw(g, p, 1, false)?;
         lose_life(g, p, 1, Some(p), "other", None)?;
@@ -1238,7 +1241,10 @@ fn gitrog_up(g: &mut Game, src: Src, p: PlayerId) -> Res {
 
 /// a land card of yours went to the graveyard: draw
 fn gitrog_draw(g: &mut Game, src: Src, p: PlayerId, _cd: CardId) -> Res {
-    if p == owner(g, src) && g.player(p).library.len() > 8 && trigger_window(g, p, Some(src), "draw a card", None)? {
+    if p == owner(g, src)
+        && crate::ai::guards::may_draw(g, p, 1)
+        && trigger_window(g, p, Some(src), "draw a card", None)?
+    {
         draw(g, p, 1, false)?;
     }
     Ok(())
@@ -1253,7 +1259,7 @@ fn own_one(g: &Game, src: Src, p: PlayerId) -> i32 {
 fn gitrog_discards(g: &mut Game, src: Src, q: PlayerId, cards: &[CardId]) -> Res {
     if q == owner(g, src)
         && cards.iter().any(|&c| g.db.get(c).land)
-        && g.player(q).library.len() > 8
+        && crate::ai::guards::may_draw(g, q, 1)
         && trigger_window(g, q, Some(src), "draw a card", None)?
     {
         draw(g, q, 1, false)?;

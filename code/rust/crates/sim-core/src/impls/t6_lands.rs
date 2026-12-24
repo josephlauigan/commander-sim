@@ -515,7 +515,7 @@ fn vault_options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> Re
     }
     let x = artifacts(g, p);
     let spare_land = g.player(p).hand.iter().any(|&c| g.db.get(c).land);
-    if x < 3 && !(x == 2 && spare_land) || g.player(p).library.len() < x as usize {
+    if x < 3 && !(x == 2 && spare_land) || !crate::ai::guards::may_draw(g, p, 1) {
         return Ok(vec![]);
     }
     Ok(vec![Opt {

@@ -67,7 +67,8 @@ pub fn whisperer_usable(g: &Game, p: PlayerId, src: PermId) -> bool {
 fn whisperer_ai_ready(g: &Game, p: PlayerId, src: PermId) -> bool {
     whisperer_usable(g, p, src)
         && g.player(p).life >= WHISPERER_LIFE_FLOOR
-        && g.player(p).library.len() >= WHISPERER_MIN_LIBRARY
+        && crate::ai::guards::may_draw(g, p, 1)
+        && (!crate::ai::guards::empty_is_loss(g, p) || g.player(p).library.len() >= WHISPERER_MIN_LIBRARY)
         && g.player(p).act_uses.get(&(src, WHISPERER_SLOT)).is_none_or(|&(st, _)| st != g.turn_stamp())
 }
 

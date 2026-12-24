@@ -626,7 +626,7 @@ fn thrasher_spare(g: &Game, p: PlayerId) -> bool {
 /// a spare card (`thrasher_spare`) and keeps the card it wants most (`topdeck::desire`). Missing: "noncreature spells
 /// you cast from exile have convoke" (rust/agents/engine-needs-godo.md).
 fn thrasher_main1(g: &mut Game, src: Src, p: PlayerId) -> Res {
-    if owner(g, src) != p || !live(g, src) || g.player(p).library.len() < 2 || !thrasher_spare(g, p) {
+    if owner(g, src) != p || !live(g, src) || !crate::ai::guards::may_draw(g, p, 2) || !thrasher_spare(g, p) {
         return Ok(());
     }
     if !trigger_window(g, p, Some(src), "discard a card, exile the top two, play one", Some(3.0))? {

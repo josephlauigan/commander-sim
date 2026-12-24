@@ -320,7 +320,6 @@ fn wipe_beside(wipe: &str, watcher: &str, life_: i32) -> bool {
 }
 
 #[test]
-#[ignore = "advv4: permanents that punish a death are not in PUNISHERS: a wipe kills its caster, open"]
 fn a_wipe_is_not_cast_into_the_deaths_that_kill_its_caster() {
     let mut dead = vec![];
     for wipe in ["Damnation", "Toxic Deluge", "Blasphemous Act"] {
@@ -347,7 +346,6 @@ fn at_six_life_or_less_a_wipe_is_not_cast_into_the_deaths_that_kill_its_caster()
 }
 
 #[test]
-#[ignore = "advv4: the punisher census reads only texts that name an opponent's creature: 'another creature dies' is missed, open"]
 fn every_permanent_that_takes_life_for_a_death_is_a_punisher() {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
     let read = |f: &str| -> serde_json::Value {
@@ -368,7 +366,8 @@ fn every_permanent_that_takes_life_for_a_death_is_a_punisher() {
                 ["each opponent loses", "target opponent loses", "target player loses", "damage to each opponent"];
             head.contains("creature") && head.contains(" dies") && taken.iter().any(|t| does.contains(t))
         };
-        if text.lines().any(punishes) && !guards::PUNISHERS.iter().any(|p| p.0 == name) {
+        let db = sim_core::testkit::db();
+        if text.lines().any(punishes) && guards::death_take(db.get(db.id(name).unwrap())).is_none() {
             missing.push(name.to_string());
         }
     }
@@ -571,7 +570,6 @@ fn yawgmoths_bargain_skips_the_draw_step_so_an_empty_library_is_no_loss() {
 }
 
 #[test]
-#[ignore = "advv4: library_reserve misses the draws card code makes at the upkeep and the monarch's, open"]
 fn the_reserve_counts_the_draws_card_code_makes() {
     let mut short = vec![];
     for name in [

@@ -55,6 +55,9 @@ fn a_tag_an_override_writes_is_not_replaced_by_the_one_its_abilities_suggest() {
 fn the_reserve_is_what_the_next_draws_need() {
     let reserve = |board: &[(PlayerId, &str)]| {
         let mut g = seat3("arzakon");
+        fill(&mut g, P, "Island", 1); // (a hand: Solitary Confinement is sacrificed without a card to discard)
+        let c = g.player_mut(P).library.pop().unwrap();
+        g.player_mut(P).hand.push(c);
         for &(p, name) in board {
             perm(&mut g, p, name);
         }

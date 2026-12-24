@@ -250,7 +250,7 @@ fn korvold_sac(g: &mut Game, src: Src, p: PlayerId, what: Sacrificed) -> Res {
             return Ok(());
         }
         repl::put_plus(g, src, 1);
-        if g.player(p).library.len() > 10 {
+        if crate::ai::guards::may_draw(g, p, 1) {
             draw(g, p, 1, false)?;
         }
     }
@@ -307,7 +307,7 @@ fn trail_sac(g: &mut Game, src: Src, p: PlayerId, what: Sacrificed) -> Res {
     if p != g.perm(src).owner
         || what != Sacrificed::Token("Food")
         || !can_pay(g, p, 1, "", false)
-        || g.player(p).library.len() <= 5
+        || !crate::ai::guards::may_draw(g, p, 1)
     {
         return Ok(());
     }
@@ -1471,7 +1471,7 @@ fn opp_discard(g: &mut Game, src: Src, q: PlayerId, c: CardId) -> Res {
         "Liliana's Caress" => lose_life(g, q, 2, Some(o), "drain", None),
         "Megrim" => lose_life(g, q, 2, Some(o), "triggers", None),
         "Geth's Grimoire" => {
-            if g.player(o).library.len() > 10 {
+            if crate::ai::guards::may_draw(g, o, 1) {
                 draw(g, o, 1, false)?;
             }
             Ok(())
@@ -1842,7 +1842,7 @@ fn gix(g: &mut Game, src: Src, _p: PlayerId, a: PermId, d: PlayerId, _dmg: i32) 
         return Ok(());
     }
     let human = crate::human::is_human(g, who);
-    if !human && !(g.player(who).life > 10 && g.player(who).library.len() > 10) {
+    if !human && !(g.player(who).life > 10 && crate::ai::guards::may_draw(g, who, 1)) {
         return Ok(());
     }
     if !crate::engine::stack::trigger_window(g, o, Some(src), "its controller may pay 1 life: draw a card", None)? {

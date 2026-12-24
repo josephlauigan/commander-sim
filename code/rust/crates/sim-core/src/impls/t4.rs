@@ -1009,7 +1009,7 @@ fn sphinx(g: &mut Game, src: Src, p: PlayerId) -> Res {
             if choices::yes_no(g, o, &format!("Consecrated Sphinx: {who} drew. Draw two cards?"))? {
                 draw(g, o, 2, false)?;
             }
-        } else if g.player(o).library.len() > 12
+        } else if crate::ai::guards::may_draw(g, o, 2)
             && g.sphinx_depth < 4
             && !(crate::impls::t6_plans::is_t6(g, o) && g.player(o).hand.len() >= 10)
         {

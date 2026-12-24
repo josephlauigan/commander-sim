@@ -703,7 +703,7 @@ fn tymna(g: &mut Game, src: Src, p: PlayerId) -> Res {
         let pay_it = if human_of(g, p).is_some() {
             choices::yes_no(g, p, &format!("Tymna the Weaver: pay {x} life to draw {x}?"))?
         } else {
-            g.player(p).life - x >= crate::ai::necro_floor(g, p) && g.player(p).library.len() > x as usize
+            g.player(p).life - x >= crate::ai::necro_floor(g, p) && crate::ai::guards::may_draw(g, p, x as usize)
         };
         if !pay_it {
             continue;

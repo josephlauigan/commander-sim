@@ -192,8 +192,8 @@ fn niv_hit(g: &mut Game, src: Src, hit: Damage) -> Res {
 /// turn." The AI declines only when too few cards would be left for its next draws (`guards::library_reserve`).
 fn exile_hit(g: &mut Game, src: Src, hit: Damage) -> Res {
     let o = owner(g, src);
-    let left = g.player(o).library.len().saturating_sub(hit.n as usize);
-    if !is_human(g, o) && left < guards::library_reserve(g, o) {
+    let taken = g.player(o).library.len().min(hit.n as usize);
+    if !guards::may_draw(g, o, taken) {
         return Ok(());
     }
     if !may_window(g, o, Some(src), &format!("exile {} cards to play this turn", hit.n), Some(5.0))? {

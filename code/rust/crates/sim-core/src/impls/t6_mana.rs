@@ -441,7 +441,7 @@ fn historic(g: &Game, c: CardId) -> bool {
 /// put it into your hand, the rest go to the bottom in a random order. The AI uses it in the second main phase or
 /// the end-of-turn window with the mana to spare, when a historic card is on top (it looks at the real top five).
 fn henge_options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post == Some(false) || g.perm(l).tapped || g.player(p).library.len() < 5 {
+    if post == Some(false) || g.perm(l).tapped || !crate::ai::guards::may_draw(g, p, 1) {
         return Ok(vec![]);
     }
     if !can_pay_without(g, p, l, 2, "WW") {

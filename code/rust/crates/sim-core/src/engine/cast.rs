@@ -497,7 +497,7 @@ pub fn on_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
                 amass(g, q, 1)?;
             }
         }
-        if has(g, q, Tag::Rhystic) {
+        if has(g, q, Tag::Rhystic) && crate::ai::guards::may_draw(g, q, 1) {
             let src = find(g, q, Tag::Rhystic)[0];
             if crate::engine::stack::may_window(g, q, Some(src), "draw unless they pay {1}", None)? {
                 // --- ai-flow: the tax decision, counted (stats only)

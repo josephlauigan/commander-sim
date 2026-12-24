@@ -1170,7 +1170,7 @@ const DOWSER: &str = "Leyline Dowser";
 /// {1}, {T}: mill a card; you may put an instant or sorcery card milled this way into your hand. Tap an untapped
 /// legendary creature you control: untap the Dowser.
 fn dowser_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if owner(g, src) != p || !can_tap(g, src) || !can_pay(g, p, 1, "", false) || g.player(p).library.len() < 12 {
+    if owner(g, src) != p || !can_tap(g, src) || !can_pay(g, p, 1, "", false) || !crate::ai::guards::may_draw(g, p, 1) {
         return Ok(vec![]);
     }
     // a hole in the mana: at the end of an opponent's turn, or after combat on your own with the mana to spare

@@ -170,7 +170,7 @@ pub(crate) static CURIOSITY: AuraSpec =
 /// yshtola.may_draw: the AI leaves the cards its next draws need (`guards::library_reserve`)
 fn may_draw(g: &Game, p: PlayerId) -> bool {
     let left = g.player(p).library.len();
-    left > 0 && (crate::human::is_human(g, p) || left > crate::ai::guards::library_reserve(g, p)) // a person decides for themselves
+    left > 0 && crate::ai::guards::may_draw(g, p, 1) // a person decides for themselves
 }
 
 /// "enchanted creature deals damage to an opponent", combat or not, as the damage is dealt

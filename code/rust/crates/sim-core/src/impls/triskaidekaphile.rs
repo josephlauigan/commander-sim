@@ -88,7 +88,7 @@ pub fn necro_target(g: &Game, p: PlayerId, floor: i32) -> Option<i32> {
 /// Thrasios's {4} would draw a card now (or the library is too short for it): not while Triskaidekaphile is live with thirteen
 /// cards or more in the hand, nor with under two cards in the library (`tymna_cards::thrasios_options`)
 pub fn thrasios_barred(g: &Game, p: PlayerId) -> bool {
-    trisk_live(g, p).is_some() && (held(g, p) >= THIRTEEN || g.player(p).library.len() < 2)
+    trisk_live(g, p).is_some() && (held(g, p) >= THIRTEEN || !crate::ai::guards::may_draw(g, p, 1))
 }
 
 // ------------------------------------------------------------------ the upkeep win

@@ -221,7 +221,7 @@ fn banner_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 
 // ================================================================== Bounty of Skemfar
 fn bounty_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
-    if g.player(p).library.len() >= 6 { 52 } else { 0 }
+    if crate::ai::guards::may_draw(g, p, 2) { 52 } else { 0 }
 }
 
 fn bounty(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {

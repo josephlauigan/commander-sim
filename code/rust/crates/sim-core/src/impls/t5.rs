@@ -113,7 +113,7 @@ fn urza_mana(g: &Game, _src: Src, p: PlayerId, u: &[Unit]) -> Vec<Unit> {
 /// {5}: shuffle, then play the top card for free
 fn urza_five(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let Some(post) = post else { return Ok(vec![]) };
-    if !can_pay(g, p, 5, "", false) || g.player(p).library.len() < 5 {
+    if !can_pay(g, p, 5, "", false) || !crate::ai::guards::may_draw(g, p, 1) {
         return Ok(vec![]);
     }
     Ok(vec![ability(if post { 1.5 } else { 0.8 }, "Urza: free card".into(), src, urza_go, 0)])

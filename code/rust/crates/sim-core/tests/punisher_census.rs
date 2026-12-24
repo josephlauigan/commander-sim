@@ -2,7 +2,7 @@
 //! (draw, cast, discard, have a land or creature enter, die or be sacrificed) is in the list, or named here with why a
 //! play need not be tried out beside it.
 
-use sim_core::ai::guards::PUNISHERS;
+use sim_core::ai::guards::{DEATH_CODE, PUNISHERS, Takes, compiled_death, death_take};
 use std::collections::BTreeSet;
 use std::path::Path;
 
@@ -12,7 +12,6 @@ const NOT: &[(&str, &str)] = &[
     ("Wound Reflection", "at the end step, for life already lost"),
     ("Seizan, Perverter of Truth", "at each upkeep: no play of the player's"),
     ("Asylum Visitor", "its own controller's life"),
-    ("Zurgo Stormrender", "its own controller's tokens"),
     ("Hawkeye, Avenging Archer", "its controller draws; the damage was dealt before"),
 ];
 
@@ -63,5 +62,65 @@ fn every_punisher_in_the_pool_is_tried_out_beside() {
     let names: BTreeSet<&str> =
         cards["cards"].as_array().unwrap().iter().map(|c| c["name"].as_str().unwrap()).collect();
     let gone: Vec<&str> = known.iter().copied().filter(|n| !names.contains(n)).collect();
+    assert!(gone.is_empty(), "NO LONGER FOUND: {gone:?}");
+}
+
+/// takes life, or looks like it in the text, but not for a death: nothing to try out
+const NOT_DEATH: &[(&str, &str)] = &[
+    ("Hawkeye, Avenging Archer", "its controller draws; the damage was dealt before"),
+    ("Jaxis, the Troublemaker", "its token draws"),
+    ("Ob Nixilis, the Adversary", "the Devil token's death trigger is not modelled"),
+    ("Polluted Cistern // Dim Oubliette", "cards milled from its controller's library, not a death"),
+];
+
+/// a card's text takes life when something dies or leaves the battlefield
+fn takes_for_a_death(text: &str) -> bool {
+    text.lines().any(|line| {
+        let l = line.to_lowercase();
+        let Some(at) = l.find("whenever ").or_else(|| l.find("when ")) else { return false };
+        let Some((head, does)) = l[at..].split_once(',') else { return false };
+        let gone = head.contains(" dies")
+            || head.contains("leaves the battlefield")
+            || head.contains("leave the battlefield")
+            || head.contains("put into a graveyard from the battlefield");
+        let loses = |w: &str| does.split(w).skip(1).any(|x| x.split('.').next().unwrap().contains("life"));
+        let harm = does.contains("damage") || loses("lose ") || loses("loses ");
+        gone && harm
+    })
+}
+
+/// every card of the pool whose text takes life for a death is read by `death_take` (or counted in `PUNISHERS` by
+/// its controller's opponents' creatures); and nothing is read that its text does not say
+#[test]
+fn every_death_that_takes_life_is_read() {
+    let (cards, cache) = (data("cards.json"), data("scryfall_cache.json"));
+    let db = sim_core::testkit::db();
+    let (mut unread, mut wrong) = (vec![], vec![]);
+    let mut named = BTreeSet::new();
+    for c in cards["cards"].as_array().unwrap() {
+        let name = c["name"].as_str().unwrap();
+        named.insert(name);
+        let rec = &cache[name.to_lowercase()];
+        let mut text = rec["oracle_text"].as_str().unwrap_or("").to_string();
+        for f in rec["card_faces"].as_array().into_iter().flatten() {
+            text = format!("{text}\n{}", f["oracle_text"].as_str().unwrap_or(""));
+        }
+        let d = db.get(db.id(name).unwrap());
+        let listed = PUNISHERS.iter().any(|x| x.0 == name && matches!(x.1, Takes::Deaths(_)));
+        let other = NOT_DEATH.iter().any(|x| x.0 == name);
+        if takes_for_a_death(&text) {
+            if death_take(d).is_none() && !listed && !other {
+                unread.push(name);
+            }
+        } else if death_take(d).is_some() {
+            wrong.push(name);
+        }
+        if DEATH_CODE.iter().any(|x| x.0 == name) && compiled_death(d).is_some() {
+            wrong.push(name); // a compiled ability says it: no line in the list
+        }
+    }
+    assert!(unread.is_empty() && wrong.is_empty(), "NOT READ: {unread:?}; READ WRONGLY OR TWICE: {wrong:?}");
+    let gone: Vec<&str> =
+        DEATH_CODE.iter().map(|x| x.0).chain(NOT_DEATH.iter().map(|x| x.0)).filter(|n| !named.contains(n)).collect();
     assert!(gone.is_empty(), "NO LONGER FOUND: {gone:?}");
 }

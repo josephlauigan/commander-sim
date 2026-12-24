@@ -1138,7 +1138,9 @@ pub fn dakmor_dredge(g: &mut Game, p: PlayerId) -> Res<bool> {
         return Ok(false);
     };
     let pl = g.player(p);
-    if pl.library.len() < 25 || pl.hand.iter().filter(|&&x| g.db.get(x).land).count() >= 1 {
+    // (dredging mills two: it needs two cards; the margin of play is kept only while an empty library loses)
+    let short = pl.library.len() < 2 || crate::ai::guards::empty_is_loss(g, p) && pl.library.len() < 25;
+    if short || pl.hand.iter().filter(|&&x| g.db.get(x).land).count() >= 1 {
         return Ok(false);
     }
     mill(g, p, 2)?;

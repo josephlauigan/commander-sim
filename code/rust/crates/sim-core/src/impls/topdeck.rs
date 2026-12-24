@@ -93,7 +93,8 @@ pub fn put_back(g: &mut Game, p: PlayerId, n: usize, exclude: Option<CardId>) ->
 
 // ------------------------------------------------------------------ cantrips
 fn cantrip_prio(n: i32) -> impl Fn(&Game, PlayerId) -> i32 {
-    move |g, p| if g.player(p).library.len() > 10 { n } else { 0 }
+    // (Brainstorm takes three before it puts two back)
+    move |g, p| if crate::ai::guards::may_draw(g, p, 3) { n } else { 0 }
 }
 
 fn prio_40(g: &Game, p: PlayerId, _c: CardId) -> i32 {
@@ -327,6 +328,9 @@ fn library(g: &mut Game, src: Src, p: PlayerId) -> Res {
     }
     if crate::human::is_human(g, p) {
         return crate::human::triggers_t1::sylvan_library(g, p); // the person chooses (may draw; pay 4 life or put back)
+    }
+    if !crate::ai::guards::may_draw(g, p, 2) {
+        return Ok(());
     }
     let before = g.player(p).hand.len();
     draw(g, p, 2, false)?;

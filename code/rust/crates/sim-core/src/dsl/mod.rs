@@ -777,8 +777,12 @@ fn run(
                         continue;
                     }
                 }
-                let k = n(g, ctx);
-                zones::draw(g, q, k.max(0) as u32, false)?;
+                let k = n(g, ctx).max(0) as u32;
+                // (the AI turns down a "you may draw" that would take the cards its next draws need)
+                if e.optional == Some(true) && !crate::ai::guards::may_draw(g, q, k as usize) {
+                    continue;
+                }
+                zones::draw(g, q, k, false)?;
             }
         }
         "damage" => {

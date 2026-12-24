@@ -668,7 +668,9 @@ pub fn crack_fetch(g: &mut Game, p: PlayerId, l: PermId) -> Res {
 pub fn loam_dredge(g: &mut Game, p: PlayerId) -> Res<bool> {
     let pl = g.player(p);
     let Some(c) = pl.gy.iter().copied().find(|&x| g.db.get(x).tag(Tag::Loam)) else { return Ok(false) };
-    if pl.library.len() < 25 || pl.hand.iter().filter(|&&x| g.db.get(x).land).count() >= 2 {
+    // (dredging mills three: it needs three cards; the margin of play is kept only while an empty library loses)
+    let short = pl.library.len() < 3 || crate::ai::guards::empty_is_loss(g, p) && pl.library.len() < 25;
+    if short || pl.hand.iter().filter(|&&x| g.db.get(x).land).count() >= 2 {
         return Ok(false);
     }
     mill(g, p, 3)?;
@@ -698,8 +700,14 @@ pub fn more_lands(g: &mut Game, p: PlayerId) -> Res {
     let allowed = 1 + cardcode::extra_lands(g, p) + g.player(p).extra_land_now;
     let top_ok = cardcode::lands_from_top(g, p);
     let gy_ok = cardcode::lands_from_gy(g, p);
-    let safe = 12 + 4 * landfall_draws(g, p) as usize; // optional land drops stop before they deck you
-    while g.player(p).lands_played < allowed && !g.over && g.player(p).library.len() > safe {
+    // optional land drops stop before they deck you (the margin of play only while an empty library loses)
+    let draws = landfall_draws(g, p) as usize;
+    let safe = 12 + 4 * draws;
+    while g.player(p).lands_played < allowed
+        && !g.over
+        && g.player(p).library.len() >= draws
+        && (!crate::ai::guards::empty_is_loss(g, p) || g.player(p).library.len() > safe)
+    {
         let pl = g.player(p);
         if top_ok && pl.library.last().is_some_and(|&c| g.db.get(c).land) {
             let c = g.player_mut(p).library.pop().unwrap();
@@ -1444,7 +1452,9 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
     if g.over || !g.player(p).alive {
         return Ok(());
     }
-    step_priority(g, "upkeep", None, &[])?;
+    if !g.sizing {
+        step_priority(g, "upkeep", None, &[])?;
+    }
     if g.over || !g.player(p).alive {
         return Ok(());
     }
@@ -1490,10 +1500,15 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
                 return Ok(());
             }
         }
-        step_priority(g, "draw", None, &[])?;
+        if !g.sizing {
+            step_priority(g, "draw", None, &[])?;
+        }
         if g.over || !g.player(p).alive {
             return Ok(());
         }
+    }
+    if g.sizing {
+        return Ok(());
     }
     end_step_pools(g); // the draw step ends (rule 500.4): the upkeep's and draw step's mana is gone
     let drain = std::mem::take(&mut g.player_mut(p).drain_mana);

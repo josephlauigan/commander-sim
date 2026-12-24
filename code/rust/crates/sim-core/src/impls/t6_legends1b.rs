@@ -212,7 +212,7 @@ fn tyvar_pick(g: &Game, p: PlayerId) -> Option<CardId> {
 
 fn tyvar_minus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
     let l = g.perm(src).loyalty.unwrap_or(3);
-    (l >= 3 && tyvar_pick(g, p).is_some() && g.player(p).library.len() > 8).then_some(3.5)
+    (l >= 3 && tyvar_pick(g, p).is_some() && crate::ai::guards::may_draw(g, p, 3)).then_some(3.5)
 }
 
 /// -2: mill three cards, then you may return a creature card with mana value 2 or less from your graveyard to the

@@ -12,7 +12,7 @@ use crate::human::is_human;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::pysum::PySum;
 use crate::rng::Rng;
-use crate::state::Game;
+use crate::state::{Game, Step};
 use crate::tag::Tag;
 
 // ------------------------------------------------------------------ what p cannot see
@@ -170,20 +170,130 @@ pub const PUNISHERS: &[(&str, Takes)] = &[
     ("The Lord of Pain", Takes::ManaValue),
 ];
 
+/// what a permanent takes from a player when creatures die or permanents leave
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Death {
+    /// from its own controller, not from the others
+    pub own: bool,
+    /// the life for each of them (0: as much as its power)
+    pub each: i32,
+    pub of: Of,
+}
+
+/// what a `Death` counts
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Of {
+    /// every creature, whoever's: all that can die
+    Creatures,
+    /// every permanent (artifacts and tokens leaving count too)
+    Permanents,
+    /// its own death
+    Itself,
+}
+
+const fn others(each: i32, of: Of) -> Death {
+    Death { own: false, each, of }
+}
+const fn owners(each: i32, of: Of) -> Death {
+    Death { own: true, each, of }
+}
+
+/// the cards that take life for a death or a permanent leaving by card code; a compiled ability is read instead
+/// (`compiled_death`). `tests/punisher_census.rs` holds both against the pool's card texts
+pub const DEATH_CODE: &[(&str, Death)] = &[
+    ("Al Bhed Salvagers", others(1, Of::Permanents)),
+    ("Blood Artist", others(1, Of::Creatures)),
+    ("Boggart Shenanigans", others(1, Of::Creatures)),
+    ("Cruel Celebrant", others(1, Of::Creatures)),
+    ("Disciple of the Vault", others(1, Of::Permanents)),
+    ("Goblin Arsonist", others(1, Of::Itself)),
+    ("Juri, Master of the Revue", others(0, Of::Itself)),
+    ("Marionette Apprentice", others(1, Of::Permanents)),
+    ("Marionette Master", others(0, Of::Permanents)),
+    ("Nadier's Nightblade", others(1, Of::Permanents)),
+    ("Omnath, Locus of Rage", others(3, Of::Creatures)),
+    ("Outpost Siege", others(1, Of::Creatures)),
+    ("Pashalik Mons", others(1, Of::Creatures)),
+    ("Rapacious Guest", others(0, Of::Itself)),
+    ("Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel", others(1, Of::Creatures)),
+    ("Susurian Voidborn", others(1, Of::Permanents)),
+    ("Syr Konrad, the Grim", others(1, Of::Creatures)),
+    ("Vindictive Vampire", others(1, Of::Creatures)),
+    ("Zulaport Cutthroat", others(1, Of::Creatures)),
+    ("Zurgo Stormrender", others(1, Of::Permanents)),
+    ("Bone Devourer", owners(0, Of::Itself)),
+    ("Callous Inspector", owners(1, Of::Itself)),
+    ("Dark Prophecy", owners(1, Of::Creatures)),
+    ("Illusions of Grandeur", owners(20, Of::Itself)),
+    ("Midnight Reaper", owners(1, Of::Creatures)),
+    ("Skemfar Avenger", owners(1, Of::Creatures)),
+];
+
+/// the life a card's compiled "dies" trigger takes, if it takes any
+pub fn compiled_death(d: &crate::cards::CardDef) -> Option<Death> {
+    if !d.has_dsl() {
+        return None;
+    }
+    d.abilities.iter().find_map(|a| {
+        let Ability::Triggered { event, source, effects, .. } = a else { return None };
+        if event != "dies" {
+            return None;
+        }
+        let of = if source.as_deref() == Some("self") { Of::Itself } else { Of::Creatures };
+        effects.iter().find_map(|e| {
+            let own = match e.kind.as_str() {
+                "lose_life" => e.who.as_deref() == Some("you"),
+                "damage" => match &e.to {
+                    Some(To::Sel(s)) if matches!(s.sel.as_deref(), Some("player" | "any_target")) => {
+                        s.who.as_deref() == Some("you")
+                    }
+                    _ => return None,
+                },
+                _ => return None,
+            };
+            let each = match e.n {
+                Some(Num::Int(k)) => k,
+                _ => 0,
+            };
+            Some(Death { own, each, of })
+        })
+    })
+}
+
+/// what card d takes from a player for a death or a leaving
+pub fn death_take(d: &crate::cards::CardDef) -> Option<Death> {
+    DEATH_CODE.iter().find(|x| x.0 == &*d.name).map(|x| x.1).or_else(|| compiled_death(d))
+}
+
 /// could what the punishers on the battlefield take for a play of p's (casting `c`, when the play is a card) reach p's
 /// life total? Twice the amount counts, as for the spell's own harm
 fn punished(g: &Game, p: PlayerId, c: Option<CardId>) -> bool {
     let pl = g.player(p);
     let mut bound = 0i32;
+    let many = |a: i32, n: usize| a.saturating_mul(i32::try_from(n).unwrap_or(i32::MAX));
     for q in g.players.iter().filter(|q| q.alive) {
         for &m in &q.perms {
             let x = g.perm(m);
+            if x.phased || x.neutered || !x.on_bf {
+                continue;
+            }
+            if let Some(d) = x.cd.and_then(|cd| death_take(g.db.get(cd))).filter(|d| d.own == (q.id == p)) {
+                let n = match d.of {
+                    Of::Creatures => {
+                        let all = g.players.iter().flat_map(|q| &q.perms);
+                        all.filter(|&&m| g.is_creature(m)).count() + 1
+                    }
+                    Of::Permanents => g.players.iter().map(|q| q.perms.len()).sum::<usize>() + 1,
+                    Of::Itself => 1,
+                };
+                let each = if d.each == 0 { crate::engine::values::epow(g, m).max(1) } else { d.each };
+                bound = bound.saturating_add(many(each, n));
+            }
             // (Liesa takes life from every player, her controller too)
-            if x.phased || x.neutered || !x.on_bf || q.id == p && x.name != "Liesa, Shroud of Dusk" {
+            if q.id == p && x.name != "Liesa, Shroud of Dusk" {
                 continue;
             }
             let Some(&(_, takes)) = PUNISHERS.iter().find(|(n, _)| *n == &*x.name) else { continue };
-            let many = |a: i32, n: usize| a.saturating_mul(i32::try_from(n).unwrap_or(i32::MAX));
             bound = bound.saturating_add(match takes {
                 Takes::Once(a) => a,
                 Takes::ManaValue => c.map_or(16, |c| g.db.get(c).cmc as i32),
@@ -548,44 +658,53 @@ pub fn empty_is_loss(g: &Game, p: PlayerId) -> bool {
     !crate::impls::t0_giada::cant_lose(g, p) && !crate::engine::repl::labman(g, p)
 }
 
-/// the cards p must keep in its library: what it is made to draw up to and including its next draw step (its upkeep's
-/// draws, delayed draws, the draw step with each Howling Mine, unless that step is skipped). 0 where an empty library is
-/// no loss, and on the turn p tries to win
+/// the size from which a library holds more than one turn's upkeep and draw step can take (with `delayed_draws`): the
+/// pool's draws there are a few from each permanent, and no seat's cards together reach this many. Below it the reserve
+/// is asked
+pub const SMALL_LIBRARY: usize = 20;
+
+/// the cards p's library has to keep for the draws p cannot turn down before p can act again: what p's next upkeep and
+/// draw step take, played on a copy (no optional draw is taken there), and the monarch's card at the end of this turn.
+/// 0 for a player an empty library does not put out, and on the turn p tries to win
 pub fn library_reserve(g: &Game, p: PlayerId) -> usize {
+    if g.sizing {
+        return usize::MAX / 2; // inside the trial itself: nothing optional is drawn
+    }
     if g.t6_going == Some(p) || !empty_is_loss(g, p) {
         return 0;
     }
-    let pl = g.player(p);
-    let mut n = pl.delayed_draws as usize;
-    let on = |m: PermId| g.perm(m).on_bf && !g.perm(m).phased;
-    for &m in pl.perms.iter().filter(|&&m| on(m)) {
-        let Some(c) = g.perm(m).cd else { continue };
-        let d = g.db.get(c);
-        let engine = d.tag(Tag::Eng)
-            && !crate::cardcode::replaced_tag_engine(&d.name)
-            && !(d.tag(Tag::Remora) && g.perm(m).age > 4)
-            && !(&*d.name == "Sylvan Library" && pl.life <= 20);
-        n += usize::from(engine || d.tag(Tag::Spider) && (1..=2).contains(&g.perm(m).age));
-        for a in d.abilities.iter() {
-            if let Ability::Triggered { event, who, effects, .. } = a
-                && event == "upkeep"
-                && who.as_deref().unwrap_or("you") != "opponent"
-            {
-                for e in effects.iter().filter(|e| e.kind == "draw" && e.who.as_deref().unwrap_or("you") == "you") {
-                    n += match e.n {
-                        Some(Num::Int(k)) => k.max(0) as usize,
-                        _ => 1,
-                    };
-                }
-            }
-        }
+    let crown = g.monarch == Some(p) && g.active == Some(p) && g.step != Step::End;
+    next_draws(g, p) + usize::from(crown)
+}
+
+/// may p take `n` cards it does not have to from its own library (a draw or a mill it chooses)? A person decides for
+/// themselves; the AI leaves what its next draws need
+pub fn may_draw(g: &Game, p: PlayerId, n: usize) -> bool {
+    let left = g.player(p).library.len();
+    !g.sizing
+        && (is_human(g, p)
+            || left >= n + SMALL_LIBRARY + g.player(p).delayed_draws as usize
+            || left >= n.saturating_add(library_reserve(g, p)))
+}
+
+/// the cards p's next upkeep and draw step take from its library, on a copy: everyone's hand is lands (nothing to
+/// answer with) and p's library is lands nothing is lost to
+fn next_draws(g: &Game, p: PlayerId) -> usize {
+    const FILL: usize = 2 * SMALL_LIBRARY;
+    let Some(filler) = g.db.id("Wastes") else { return 1 };
+    let mut h = crate::ai::search::copy_of(g);
+    (h.tolling, h.in_search, h.sizing) = (true, true, true);
+    h.humans = Default::default();
+    for q in &mut h.players {
+        q.hand.fill(filler);
     }
-    let boards = || g.players.iter().filter(|q| q.alive).flat_map(|q| q.perms.iter().copied()).filter(|&m| on(m));
-    n += 2 * boards().filter(|&m| g.perm(m).name == "Seizan, Perverter of Truth").count();
-    if !(crate::engine::values::has(g, p, Tag::Necro) || crate::cardcode::skip_draw(g, p)) {
-        n += 1 + boards().filter(|&m| !g.perm(m).tapped && g.perm(m).name == "Howling Mine").count();
-    }
-    n
+    h.player_mut(p).library = vec![filler; FILL];
+    (h.step, h.active) = (Step::End, g.opps(p).last());
+    h.work_cap = h.work + h.settings.search.playout_work;
+    h.board_cap = Some(h.settings.search.board_limit);
+    // (an error is a spent budget or a game that ended: what was drawn until then is read)
+    let _ = crate::engine::turn::step_start(&mut h, p);
+    FILL.saturating_sub(h.player(p).library.len())
 }
 
 /// the library size from which no single play draws it out

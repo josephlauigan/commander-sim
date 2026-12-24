@@ -88,7 +88,7 @@ fn thrasios_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
     if crate::engine::values::once_per_turn(g, p, crate::sym::intern(&format!("ty_th_f_{when}"))) {
         g.player_mut(p).stat(crate::sym::intern(&format!("ty_th_turns_{when}")), 1);
     }
-    if !can_pay(g, p, cost, "", false) || g.player(p).library.len() < 3 || super::doomsday::active(g, p) {
+    if !can_pay(g, p, cost, "", false) || !crate::ai::guards::may_draw(g, p, 1) || super::doomsday::active(g, p) {
         return Ok(vec![]);
     }
     if when == "main2" {
@@ -1213,7 +1213,7 @@ fn prison_options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> R
         return Ok(vec![]);
     }
     let pl = g.player(p);
-    if pl.lands.len() < 6 || pl.hand.iter().any(|&c| g.db.get(c).land) || pl.library.len() < 8 {
+    if pl.lands.len() < 6 || pl.hand.iter().any(|&c| g.db.get(c).land) || !crate::ai::guards::may_draw(g, p, 1) {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -1589,7 +1589,11 @@ pub const FARMLAND: &str = "Irrigated Farmland";
 /// another land in hand; never to draw itself out.
 fn farmland_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let pl = g.player(p);
-    if post == Some(true) || !pl.hand.contains(&c) || pl.library.len() < 8 || !can_pay(g, p, 2, "", false) {
+    if post == Some(true)
+        || !pl.hand.contains(&c)
+        || !crate::ai::guards::may_draw(g, p, 1)
+        || !can_pay(g, p, 2, "", false)
+    {
         return Ok(vec![]);
     }
     let in_play = pl.lands.len();

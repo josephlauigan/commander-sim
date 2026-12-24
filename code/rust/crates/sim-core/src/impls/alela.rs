@@ -1554,7 +1554,8 @@ fn voucher_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> R
     }
     let junk = junk_in_hand(g, p).len();
     let need = if post == Some(false) { 2 } else { 1 };
-    if junk < need || g.player(p).library.len() <= junk {
+    // (it draws as many as it shuffles in, so the library ends as large as it was)
+    if junk < need {
         return Ok(vec![]);
     }
     Ok(vec![ability(0.8 + 0.3 * junk as f64, format!("Credit Voucher: put back {junk} card(s)"), src, voucher_go, 0)])

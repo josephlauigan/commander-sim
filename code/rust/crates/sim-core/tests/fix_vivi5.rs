@@ -8,7 +8,7 @@
 //! `hand_options` hook, so `human/alt.rs`'s forced warp for it is never reached) and `t6_dack.rs stalker_warp`
 //! (`WARP_RECAST_SUPPORTED` is false).
 
-use sim_core::ai::{act, brain};
+use sim_core::ai::{act, brain, guards};
 use sim_core::control::{Answer, Human, Request};
 use sim_core::engine::pool::Kind;
 use sim_core::engine::{cast, combat, life, turn, zones};
@@ -1284,4 +1284,51 @@ fn a_countered_hideaway_ability_leaves_the_card_hidden() {
         assert_eq!(census(&g), before, "{land}: {log}");
         assert!(g.perm(l).data.get(DataKey::Hidden).is_some(), "{land}: {log}");
     }
+}
+
+/// the AI turns down every optional draw that would take the card its next draw step needs (a compiled "you may draw",
+/// a card-code one, Sylvan Library), and takes it where the step is skipped and an empty library loses nothing
+#[test]
+fn the_ai_leaves_the_card_its_next_draw_needs() {
+    for (necro, left) in [(false, 1), (true, 0)] {
+        let mut g = base("cloud");
+        if necro {
+            perm(&mut g, P, "Necropotence");
+        }
+        perm(&mut g, P, "Verduran Enchantress");
+        g.player_mut(P).library.truncate(1);
+        g.player_mut(P).hand.clear();
+        let c = hand(&mut g, P, &["Rhystic Study"])[0];
+        cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
+        assert_eq!(g.player(P).library.len(), left, "Verduran Enchantress, necro {necro}: {:?}", g.log);
+    }
+    // Sylvan Library draws two before it puts two back: not from a library the draw step has left with two
+    let mut g = base("cloud");
+    perm(&mut g, P, "Sylvan Library");
+    g.player_mut(P).library.truncate(3);
+    turn::step_start(&mut g, P).unwrap();
+    life::check_state(&mut g).unwrap();
+    assert!(g.player(P).alive && g.player(P).library.len() == 2, "{:?}", g.log);
+}
+
+/// extra turns change nothing about the next draw step's card, and each delayed draw adds one
+#[test]
+fn the_reserve_counts_delayed_draws_once_and_extra_turns_not_at_all() {
+    let mut g = base("cloud");
+    assert_eq!(guards::library_reserve(&g, P), 1);
+    g.extra_turns.push((P, false));
+    assert_eq!(guards::library_reserve(&g, P), 1);
+    g.player_mut(P).delayed_draws = 2;
+    assert_eq!(guards::library_reserve(&g, P), 3);
+}
+
+/// a reanimated Uro did not escape: it is sacrificed as it enters
+#[test]
+fn a_reanimated_uro_is_sacrificed() {
+    let mut g = base("cloud");
+    let c = card(&g, "Uro, Titan of Nature's Wrath");
+    zones::enter(&mut g, P, c, zones::Enter::default()).unwrap();
+    life::check_state(&mut g).unwrap();
+    assert!(g.player(P).perms.iter().all(|&m| g.perm(m).cd != Some(c)), "{:?}", g.log);
+    assert!(g.player(P).gy.contains(&c), "{:?}", g.log);
 }

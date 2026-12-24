@@ -269,7 +269,7 @@ pub fn siege_resolve(g: &mut Game, p: PlayerId, src: PermId, t: Tgt, worth_a_cop
 /// the AI's value of one mill: the creature cards it expects to put into a graveyard, each 1 damage to every opponent
 /// (Konrad's trigger), and None when milling would hurt (its own library nearly empty)
 fn konrad_value(g: &Game, p: PlayerId) -> Option<f64> {
-    if g.player(p).library.len() < 8 {
+    if !crate::ai::guards::may_draw(g, p, 1) {
         return None;
     }
     let opps = g.opps(p).count() as f64;
@@ -368,7 +368,7 @@ pub fn face_breaker_resolve(g: &mut Game, p: PlayerId, src: PermId) -> Res {
 /// open, or a nonland card the mana left pays for (colours ignored)
 fn face_breaker_chance(g: &Game, p: PlayerId) -> f64 {
     let pl = g.player(p);
-    if pl.library.len() < 5 || pl.treasures == 0 {
+    if !crate::ai::guards::may_draw(g, p, 1) || pl.treasures == 0 {
         return 0.0;
     }
     // a tapped Treasure is free to give up; a live one is a mana less

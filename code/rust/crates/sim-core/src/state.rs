@@ -1598,6 +1598,9 @@ pub struct Game {
     pub chump_policy: Option<bool>,
     /// a copy on which a cast is tried out for what it takes from its caster (`ai::guards::toll`): no cast is refused
     pub tolling: bool,
+    /// a copy on which its player's next upkeep and draw step are played to count the cards they take
+    /// (`ai::guards::library_reserve`): the turn stops after the draw step and no optional draw is taken
+    pub sizing: bool,
     /// on a copy made to ask what a play casts (`ai::guards::locked_as_made`): whose casts are watched, and the first one
     /// made or refused, as (the card, the spell: a split card's half)
     pub cast_watch: Option<(PlayerId, Option<(CardId, CardId)>)>,
@@ -1864,6 +1867,7 @@ impl Game {
             in_search: false,
             chump_policy: None,
             tolling: false,
+            sizing: false,
             cast_watch: None,
             cleared: None,
             cast_depth: 0,

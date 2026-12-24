@@ -832,7 +832,8 @@ fn citadel_ready(g: &Game, p: PlayerId) -> Ready {
     let (Some(c), Some(r)) = (on_bf(g, p, CITADEL), on_bf(g, p, RESERVOIR)) else { return no() };
     let top_up = on_bf(g, p, TOP).filter(|&t| !g.perm(t).tapped);
     let top_on_top = g.player(p).library.last().is_some_and(|&x| cname(g, x) == TOP);
-    if g.player(p).library.len() < 15 {
+    // the loop plays from the top: a margin, kept only while an empty library loses
+    if crate::ai::guards::empty_is_loss(g, p) && g.player(p).library.len() < 15 {
         return no();
     }
     match top_up {

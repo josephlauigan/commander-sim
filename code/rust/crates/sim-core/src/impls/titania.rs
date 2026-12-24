@@ -776,7 +776,8 @@ pub fn titania_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
         "Overwhelming Stampede" | "End-Raze Forerunners" => finisher_prio(g, p, name, base),
         // the graveyard fillers: before Titania while no fetch land waits in the graveyard
         "Satyr Wayfinder" | "Malevolent Rumble" | "Something Worth Saving" | "Scout the City" => {
-            if pl.library.len() <= 12 {
+            // (they mill: a margin of play, kept only while an empty library loses)
+            if crate::ai::guards::empty_is_loss(g, p) && pl.library.len() <= 12 {
                 0
             } else if filler {
                 86
