@@ -690,7 +690,6 @@ fn dryad_arbor_is_a_creature_on_the_battlefield() {
 }
 
 #[test]
-#[ignore = "engine audit: dryad arbor has its green colour indicator, open"]
 fn dryad_arbor_has_its_green_colour_indicator() {
     let g = game();
     let c = card(&g, "Dryad Arbor");

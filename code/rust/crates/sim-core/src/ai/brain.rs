@@ -370,6 +370,9 @@ pub fn card_utility(g: &Game, p: PlayerId, s: &Situation, c: CardId) -> Option<f
     if (d.has_dsl() || crate::impls::draconic_visitor::piece(&d.name)) && super::plan_data::held_back(g, p, c) {
         return None;
     }
+    if d.has_dsl() && !crate::human::is_human(g, p) && crate::dsl::nothing_to_aim_at(g, p, c) {
+        return None;
+    }
     let main = is_main(hand_key(g, p));
     let mut base = decks::deck_prio_f(g, p, c);
     // (karn_gilded alone: a live Laboratory Maniac or Jace turns a draw from a small or empty library into a win)

@@ -1007,11 +1007,14 @@ const TO_FIX: &[&str] = &[
     "zirda: Fable of the Mirror-Breaker // Reflection of Kiki-Jiki (Start)", // found 2026-12-19 (JD put it in the Zirda list): the driven chapter ("you may discard up to two cards, then draw that many") resolves without asking; cause not investigated, open for JD (not accepted).
     "zirda: Goldspan Dragon (Combat)", // found 2026-12-19 (JD put it in the Zirda list): the attack/target Treasure trigger resolves without asking the person; cause not investigated, open for JD (not accepted).
     "zirda: Grenzo, Havoc Raiser (Combat)", // found 2026-12-19 (JD put it in the Zirda list): the combat-damage "choose one" resolves without asking the person; cause not investigated, open for JD (not accepted).
-    "molecule_man: Bag of Holding (Activate(1))", // found 2026-12-21 (JD put it in the Molecule Man list, the Library of Leng package): the {2}, {T} loot (draw, then discard) resolves without asking the person; Bag of Holding is Partial (its discard-exile trigger is not modelled); cause not investigated, open for JD (not accepted).
 ];
 
 /// listed by the probe but not a gap, each with why
 const FALSE_ALARMS: &[(&str, &str)] = &[
+    (
+        "molecule_man: Bag of Holding (Activate(1), Discard)",
+        "no choice: the loot's discard is asked as a cost or effect of the ability and the mandatory discard trigger exiles that card, as Necropotence's does (tests/fix_copies8.rs)",
+    ),
     (
         "mikaeus: Necropotence (Discard)",
         "no choice: Necropotence's mandatory discard trigger exiles the discarded card; a person orders it against their other discard triggers through the trigger-order prompt (tests/cards_gix_discard.rs)",

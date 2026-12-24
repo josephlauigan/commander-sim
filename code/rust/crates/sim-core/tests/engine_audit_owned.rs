@@ -344,7 +344,6 @@ fn academy_rector_fetches_an_enchantment_onto_the_battlefield_when_it_dies() {
 }
 
 #[test]
-#[ignore = "engine audit: Bag of Holding discard trigger, open"]
 fn bag_of_holding_exiles_discarded_cards() {
     let mut g = game();
     perm(&mut g, P, "Bag of Holding");
@@ -354,7 +353,6 @@ fn bag_of_holding_exiles_discarded_cards() {
 }
 
 #[test]
-#[ignore = "engine audit: Bag of Holding bounces the table, open"]
 fn bag_of_holding_does_not_bounce_the_table() {
     // Oracle: {4}, {T}, sacrifice: return all cards exiled with this artifact to their owner's hand.
     let mut g = game();
@@ -485,7 +483,6 @@ fn abrade_can_destroy_a_noncreature_artifact_for_a_person() {
 }
 
 #[test]
-#[ignore = "engine audit: Cut Down limit, open"]
 fn cut_down_only_targets_total_five_or_less() {
     let mut g = game();
     let small = tok(&mut g, Q, 2, 3, |_| {});
@@ -790,7 +787,6 @@ fn coalition_relic_charge_reaches_the_main_phase() {
 }
 
 #[test]
-#[ignore = "engine audit: Elspeth Tirel -5, open"]
 fn elspeth_tirel_destroys_other_nonland_permanents() {
     let mut g = game();
     let e = perm(&mut g, P, "Elspeth Tirel");
@@ -840,7 +836,6 @@ fn myr_battlesphere_makes_artifact_tokens() {
 }
 
 #[test]
-#[ignore = "engine audit: Skyclave Apparition exiles tokens, open"]
 fn skyclave_apparition_cannot_exile_a_token() {
     let mut g = game();
     let t = token(&mut g, Q, 20);
@@ -860,7 +855,6 @@ fn skyclave_apparition_cannot_exile_a_token() {
 }
 
 #[test]
-#[ignore = "engine audit: Martyr's Cry, open"]
 fn martyrs_cry_exiles_only_white_creatures() {
     let mut g = game();
     let w = tok(&mut g, Q, 2, 2, |t| t.color = Some(Colors::from_letters("W")));
@@ -1138,7 +1132,6 @@ fn ai_offers_replenish_with_a_full_graveyard() {
 }
 
 #[test]
-#[ignore = "engine audit: AI fires Bag of Holding as a bounce, open"]
 fn ai_bag_of_holding_is_not_a_board_bounce() {
     let mut g = game_for("mikaeus");
     lands(&mut g, P, "Swamp", 4, false);
@@ -1180,7 +1173,6 @@ fn ai_offers_wipes_and_tutors_with_no_code() {
 }
 
 #[test]
-#[ignore = "engine audit: AI Cut Down limit, open"]
 fn ai_cut_down_does_not_aim_at_a_large_creature() {
     let mut g = game_for("mikaeus");
     lands(&mut g, P, "Swamp", 1, false);

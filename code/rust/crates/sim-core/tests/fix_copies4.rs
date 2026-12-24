@@ -81,14 +81,15 @@ fn declined_twice(g: &Game, h: &ScriptHuman, t: PermId) {
 fn a_copied_compiled_ability_is_asked_for_ward_itself() {
     let mut g = game();
     let t = perm(&mut g, P1, WARDED);
-    let k = perm(&mut g, P0, "Lieutenant Kirtar");
+    let k = perm(&mut g, P0, "Sinew Dancer");
     g.perm_mut(k).sick = false;
     perm(&mut g, P0, RINGS);
     g.player_mut(P0).mana.add(Kind::W, 12);
-    let h = person_with(&mut g, P0, &[("ward {", "no")]);
+    let h = person_with(&mut g, P0, &[("ward {", "no"), ("", "Greenbelt Radical")]);
     assert!(sim_core::dsl::activate(&mut g, P0, k, 0).unwrap());
     stack::settle_stack(&mut g).unwrap();
     declined_twice(&g, &h, t);
+    assert!(!g.perm(t).tapped);
 }
 
 /// `dsl::use_loyalty`

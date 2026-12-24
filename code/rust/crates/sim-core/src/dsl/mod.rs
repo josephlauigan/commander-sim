@@ -619,6 +619,51 @@ pub fn removal_allows(g: &Game, p: PlayerId, c: CardId, m: PermId) -> bool {
     fs.is_empty() || fs.iter().any(|f| matches(g, p, m, Some(f), None))
 }
 
+/// card c's compiled spell has to destroy, exile or bounce a target and p has none it would take: cast, it would do
+/// nothing (CR 601.2c: it couldn't be cast at all without a legal target)
+pub fn nothing_to_aim_at(g: &Game, p: PlayerId, c: CardId) -> bool {
+    let d = g.db.get(c);
+    if !(d.instant || d.sorcery) || g.registry.get(c).is_some_and(|i| i.resolve.is_some()) {
+        return false;
+    }
+    abilities(g, c).iter().any(|a| {
+        matches!(a, Ability::Spell { effects } if effects.iter().any(|e| {
+            matches!(e.kind.as_str(), "destroy" | "exile" | "bounce" | "tuck")
+                && e.what.as_ref().is_some_and(|s| {
+                    s.sel.as_deref() == Some("target")
+                        && !s.upto.unwrap_or(false)
+                        && choose_target(g, p, s, true, &DslCtx::default(), None, Some(c)).is_none()
+                })
+        }))
+    })
+}
+
+/// may person p aim card c's spell at m? A card with its own resolving code answers for its targets (Heartless Act
+/// also removes counters). A modal spell's mode is chosen afterwards, so one mode that takes m, or that aims at no
+/// permanent, is enough
+pub fn spell_allows(g: &Game, p: PlayerId, c: CardId, m: PermId) -> bool {
+    if g.registry.get(c).is_some_and(|i| i.resolve.is_some()) {
+        return true;
+    }
+    let abs = abilities(g, c);
+    let mut modes = abs.iter().filter_map(|a| match a {
+        Ability::Spell { effects } => Some(effects),
+        _ => None,
+    });
+    let modes: Vec<&Vec<Effect>> = modes.by_ref().flatten().flat_map(|e| e.modes.iter()).collect();
+    if modes.is_empty() {
+        return removal_allows(g, p, c, m);
+    }
+    modes.iter().any(|mode| {
+        let aimed: Vec<&Filter> = mode
+            .iter()
+            .filter_map(|e| e.what.as_ref().filter(|s| s.sel.as_deref() == Some("target")))
+            .filter_map(|s| s.filter.as_ref())
+            .collect();
+        aimed.is_empty() || aimed.iter().any(|f| matches(g, p, m, Some(f), None))
+    })
+}
+
 /// the filter of the mass destroy or exile card c's spell was compiled to
 pub fn mass_filter(g: &Game, c: CardId) -> Option<Filter> {
     abilities(g, c).iter().find_map(|a| match a {

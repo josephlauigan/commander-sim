@@ -346,7 +346,7 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<Target>> {
             {
                 continue;
             }
-            if !crate::dsl::removal_allows(g, p, c, m) {
+            if !crate::dsl::spell_allows(g, p, c, m) {
                 continue;
             }
             if t.has(Tag::Nonblack) && colors_of(g, m).has('B') {

@@ -361,15 +361,16 @@ fn removal_aims_only_at_what_its_text_names() {
     let courser = perm(&mut g, P1, "Courser of Kruphix");
     for name in ["Destroy Evil", "Valorous Stance"] {
         let (ai, person) = aims(&g, name, "destroy", "c");
-        for tg in [&ai, &person] {
-            assert!(!tg.contains(&elf) && tg.contains(&angel) && tg.contains(&courser), "{name} {tg:?}");
-        }
+        assert!(!ai.contains(&elf) && ai.contains(&angel) && ai.contains(&courser), "{name} {ai:?}");
+        // a person picks the mode afterwards: Valorous Stance's other mode takes any creature
+        assert_eq!(person.contains(&elf), name == "Valorous Stance", "{name} {person:?}");
+        assert!(person.contains(&angel) && person.contains(&courser), "{name} {person:?}");
     }
     g.perm_mut(angel).plus = 1;
     let (ai, person) = aims(&g, "Heartless Act", "destroy", "c");
-    for tg in [&ai, &person] {
-        assert!(tg.contains(&elf) && !tg.contains(&angel), "{tg:?}");
-    }
+    assert!(ai.contains(&elf) && !ai.contains(&angel), "{ai:?}");
+    // a person may aim it at the counters themselves (its other mode, card code)
+    assert!(person.contains(&elf) && person.contains(&angel), "{person:?}");
 }
 
 #[test]
