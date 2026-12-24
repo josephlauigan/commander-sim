@@ -3264,11 +3264,28 @@ pub fn choose_on_push(
         };
     } else if let Some(e) = effects.iter().find(|e| e.kind == "modal") {
         let k = (e.choose.unwrap_or(1) as usize).min(e.modes.len());
-        c.modes = Some(if person {
+        let picked = if person {
             crate::human::choices::pick_modes(g, p, &e.modes, k, &name)?
         } else {
             best_modes(g, p, e, k, None, &c, cols)
-        });
+        };
+        // the chosen mode's target goes with the mode (CR 603.3c, 603.3d). Modes with two different targets, or a
+        // player or "any target", are left to be chosen as the ability resolves
+        let sels: Vec<(&str, &Sel)> = picked
+            .iter()
+            .filter_map(|&i| e.modes.get(i))
+            .flatten()
+            .filter_map(|x| effect_target(x).map(|s| (x.kind.as_str(), s)))
+            .collect();
+        c.modes = Some(picked);
+        if let Some(&(kind, sel)) = sels.first() {
+            if c.target.is_some() || sel.sel.as_deref() != Some("target") || sels.iter().any(|x| x.1 != sel) {
+                c.locked = false;
+                return Ok(Some(c));
+            }
+            let harmful = matches!(kind, "destroy" | "exile" | "bounce" | "tuck" | "damage" | "tap");
+            c.target = choose_target(g, p, sel, harmful, &c, src, None);
+        }
     } else {
         return Ok(None);
     }

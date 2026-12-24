@@ -256,7 +256,6 @@ fn hullbreaker_returns_the_spell_a_person_picks() {
 // ------------------------------------------------------------------ compiled triggers with modes
 
 #[test]
-#[ignore = "advc7: a person's modal trigger with a target does nothing, open"]
 fn a_modal_landfall_trigger_targets_its_creature() {
     let mut bad = vec![];
     for (name, person) in [

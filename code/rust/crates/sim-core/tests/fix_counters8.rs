@@ -251,3 +251,52 @@ fn no_blink_valuation_wants_a_stolen_permanent() {
     let (a, b, c) = worth(own);
     assert!(a > 0 && b > 0.0 && c > 0.0);
 }
+
+// ------------------------------------------------------------------ a modal trigger's target goes with its mode
+
+/// a person who picks mode `mode`, targets what holds `prey`, and passes otherwise
+fn picks_mode(g: &mut Game, p: PlayerId, mode: usize, prey: &'static str) {
+    watch(g, p, move |_, r| {
+        if is_priority(r) {
+            Answer::Action(json!({"do":"pass"}))
+        } else if r.prompt.contains("choose a mode") {
+            Answer::Pick(mode)
+        } else {
+            Answer::Pick(r.choices.iter().position(|c| c.contains(prey)).unwrap_or(0))
+        }
+    });
+}
+
+#[test]
+fn a_persons_modal_enters_triggers_hit_the_target_of_the_mode() {
+    let mut bad = vec![];
+    for (name, mode, prey) in [
+        ("Aether Channeler", 1, "Dark Confidant"),
+        ("Craftwork Crusher", 0, "Dark Confidant"),
+        ("Divining Duelist", 0, "Dark Confidant"),
+        ("Knight of Autumn", 1, "Sol Ring"),
+    ] {
+        let mut g = game();
+        let t = perm(&mut g, P0, prey);
+        picks_mode(&mut g, P1, mode, prey);
+        let c = take(&mut g, P1, name);
+        zones::enter(&mut g, P1, c, Enter::default()).unwrap();
+        stack::settle_stack(&mut g).unwrap();
+        if g.perm(t).on_bf && !g.perm(t).tapped {
+            bad.push(name);
+        }
+    }
+    assert!(bad.is_empty(), "nothing happened to the target: {bad:?}");
+}
+
+#[test]
+fn a_persons_glissa_trigger_destroys_the_enchantment() {
+    let mut g = game();
+    g.step = Step::Combat;
+    perm(&mut g, P0, "Rule of Law");
+    let glissa = perm(&mut g, P1, "Glissa Sunslayer");
+    picks_mode(&mut g, P1, 1, "Rule of Law");
+    sim_core::engine::combat::resolve_combat(&mut g, P1, &[glissa], P0, &[]).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(!has_perm(&g, P0, "Rule of Law"));
+}
