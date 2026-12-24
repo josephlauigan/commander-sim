@@ -110,7 +110,11 @@ pub fn documents(code: &Path) -> PathBuf {
 /// the repository root, the base of the paths shown to people: `C` when the layout is flat (`decklists/`, `audit/` or
 /// `documents/` sits in `C`), else the folder holding `C`
 pub fn repo_root(code: &Path) -> PathBuf {
-    if is_flat(code) { code.to_path_buf() } else { parent_of(code) }
+    if is_flat(code) {
+        code.to_path_buf()
+    } else {
+        parent_of(code)
+    }
 }
 
 /// `path` as shown to people: relative to the repository root, else relative to `code`, else as given

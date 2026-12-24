@@ -369,7 +369,13 @@ fn line_free_plan_loads_and_tutors_only_request_cards_still_in_the_deck() {
         .copied()
         .chain(loaded.lines.iter().flat_map(|(gs, _)| gs.iter().flatten().map(String::as_str)))
         .collect();
-    for want in ["Eyeless Watcher", "Kozilek's Predator", "Doubling Season", "Parallel Lives", "Craterhoof Behemoth"] {
+    for want in [
+        "Eyeless Watcher",
+        "Kozilek's Predator",
+        "Doubling Season",
+        "Parallel Lives",
+        "Craterhoof Behemoth",
+    ] {
         assert!(wished.contains(want), "a wish row names {want}");
     }
     for never in ["Genesis Hydra", "Wildwood Scourge"] {
@@ -608,11 +614,7 @@ fn guide_import_types_packages_fixture_and_export_agree() {
     let creatures =
         exported.iter().filter(|n| cache[n.to_lowercase()]["type_line"].as_str().unwrap().contains("Creature")).count();
     let walkers = exported.iter().filter(|n| db.get(db.id(n).unwrap()).types.has(Types::PLANESWALKER)).count();
-    assert_eq!(
-        (creatures, walkers),
-        (35, 2),
-        "35 creature cards (Captain Sisay and Emiel among them), Elspeth, Sun's Champion and Elspeth, Storm Slayer"
-    );
+    assert_eq!((creatures, walkers), (35, 2), "35 creature cards (Captain Sisay and Emiel among them), Elspeth, Sun's Champion and Elspeth, Storm Slayer");
     let normalize =
         |s: &str| s.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect::<String>();
     let mut typed = Vec::new();

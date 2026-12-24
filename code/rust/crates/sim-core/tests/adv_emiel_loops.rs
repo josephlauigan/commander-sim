@@ -116,7 +116,6 @@ fn watcher_with_doubling_season_loop_ends_the_turn() {
 /// Emiel + Predator + Parallel Lives + Doubling Season: eight Spawn a blink
 #[test]
 fn predator_with_both_doublers_loop_ends_the_turn() {
-    let (_, n) =
-        run_loop("predator + both doublers", &[PREDATOR, "Parallel Lives", "Doubling Season", "Guardian Project"], 0);
+    let (_, n) = run_loop("predator + both doublers", &[PREDATOR, "Parallel Lives", "Doubling Season", "Guardian Project"], 0);
     eprintln!("predator: blinks per turn {n:?}");
 }

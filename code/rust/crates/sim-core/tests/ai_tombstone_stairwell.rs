@@ -378,8 +378,7 @@ fn ai_skullclamp_goes_on_a_doomed_tombspawn_in_the_second_main_phase() {
 // ------------------------------------------------------------------ T-AI8
 #[test]
 fn ai8_three_rounds_on_the_deck_table() {
-    let keys =
-        ["emet_selch_retired", "korvold-jund-sacrifice", "krenko-mono-red-goblins", "edgar-markov-mardu-vampires"];
+    let keys = ["emet_selch_retired", "korvold-jund-sacrifice", "krenko-mono-red-goblins", "edgar-markov-mardu-vampires"];
     let mut g = table_with(&keys, 7, 40);
     g.log = Some(vec![]);
     gy_creatures(&mut g, P0, 0, 5);
