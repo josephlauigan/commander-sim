@@ -386,7 +386,6 @@ fn an_ais_urza_casts_nothing_under_drannith() {
 // ------------------------------------------------------------------ one count of artifacts
 
 #[test]
-#[ignore = "advc7: All That Glitters misses Treasures and artifact lands, open"]
 fn metalcraft_and_glitters_count_every_artifact() {
     let mut g = game();
     lands(&mut g, P1, "Seat of the Synod", 1, false);
@@ -403,7 +402,6 @@ fn metalcraft_and_glitters_count_every_artifact() {
 }
 
 #[test]
-#[ignore = "advc7: the AI's metalcraft check misses Treasures, open"]
 fn an_ai_with_metalcraft_from_treasures_may_cast_dispatch() {
     let mut g = game();
     perm(&mut g, P0, "Grave Titan");
@@ -416,7 +414,6 @@ fn an_ai_with_metalcraft_from_treasures_may_cast_dispatch() {
 }
 
 #[test]
-#[ignore = "advc7: Tezzeret the Seeker misses artifact lands, open"]
 fn tezzerets_untap_and_ultimate_reach_artifact_lands() {
     let mut g = game();
     let seat = lands(&mut g, P1, "Seat of the Synod", 1, true)[0];
@@ -602,7 +599,6 @@ fn a_waived_response_returned_by_reprieve_goes_to_hand() {
 
 /// Venser: "return target spell or permanent" is no "you may" and no "up to one", and Venser himself is a permanent
 #[test]
-#[ignore = "advc7: Venser offers no target and leaves itself out, open"]
 fn venser_offers_a_person_exactly_the_legal_targets() {
     let mut g = game();
     perm(&mut g, P1, "Sol Ring");
@@ -910,7 +906,6 @@ fn a_batch_of_copies_is_quick_for_a_person() {
 
 /// Deadly Dispute sacrifices "an artifact or creature": a Clue, a Food and an artifact land are artifacts
 #[test]
-#[ignore = "advc7: Deadly Dispute accepts a Treasure but no other artifact token or land, open"]
 fn deadly_dispute_may_sacrifice_any_artifact() {
     let mut bad = vec![];
     for what in ["treasure", "clue", "food", "blood", "Seat of the Synod"] {
@@ -939,7 +934,6 @@ fn deadly_dispute_may_sacrifice_any_artifact() {
 
 /// Mycosynth Lattice makes each permanent an artifact, once: lands and creatures with it, and the counted tokens stay one
 #[test]
-#[ignore = "advc7: Mycosynth Lattice makes nothing an artifact, open"]
 fn lattice_counts_each_permanent_once() {
     let mut g = game();
     perm(&mut g, P1, "Mycosynth Lattice");
@@ -949,7 +943,8 @@ fn lattice_counts_each_permanent_once() {
     lands(&mut g, P1, "Seat of the Synod", 1, false);
     let theirs = perm(&mut g, P0, "Grave Titan");
     g.player_mut(P1).treasures = 2;
-    assert_eq!(values::artifact_count(&g, P1), 8);
+    // (the Titan's two Zombies are permanents too: ten)
+    assert_eq!(values::artifact_count(&g, P1), 10);
     assert!(values::is_artifact_perm(&g, theirs) && values::ptypes(&g, theirs).has(Types::ARTIFACT));
 }
 

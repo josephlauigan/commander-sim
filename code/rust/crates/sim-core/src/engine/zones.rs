@@ -2412,7 +2412,10 @@ fn with_etb_spec_mut<R>(
                 spells(g).into_iter().map(|x| Tgt::Item(x.0)).chain(perms).collect()
             };
             let legal = move |g: &Game, t: Tgt| cands(g).contains(&t);
-            let slot = Slot::up_to(1, &label, &cands, &legal);
+            // (a person is offered "none" only where the card says so, CR 603.3d; the AI takes none when nothing is
+            // worth it either way)
+            let may = !crate::human::is_human(g, p) || crate::engine::removal::etb_target_optional(g, cd);
+            let slot = if may { Slot::up_to(1, &label, &cands, &legal) } else { Slot::one(&label, &cands, &legal) };
             let ai = move |g: &Game| -> Option<TrigChoice> {
                 // the spell it was cast to answer; else a permanent worth it; else an opponent's spell
                 let item = |id| TrigChoice { targets: vec![(0, Tgt::Item(id))], ..TrigChoice::default() };

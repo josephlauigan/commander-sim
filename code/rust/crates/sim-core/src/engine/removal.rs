@@ -398,13 +398,24 @@ pub fn etb_removal_ai(g: &Game, p: PlayerId, cd: CardId) -> Option<PermId> {
 
 /// the permanents an enters trigger of removal (permanent `m`, card `cd`) may target: a person's set is the card's legal
 /// targets (`human::legal::spell_targets`, but not the permanent itself), the AI's is `legal_targets`. Pure.
+/// "return target spell or permanent" (Venser), "return target creature" (Man-o'-War), "1 damage to target creature"
+/// (Forge Devil): the creature that entered is a legal target of its own trigger
+const MAY_TARGET_ITSELF: [&str; 3] = ["Venser, Shaper Savant", "Man-o'-War", "Forge Devil"];
+
+/// the enters triggers of the card tags that say "you may" or "up to one" target: the others must take a target
+const OPTIONAL_TARGET: [&str; 2] = ["Noxious Gearhulk", "Skyclave Apparition"];
+
+pub fn etb_target_optional(g: &Game, cd: CardId) -> bool {
+    OPTIONAL_TARGET.contains(&&*g.db.get(cd).name)
+}
+
 pub fn etb_removal_cands(g: &Game, p: PlayerId, m: PermId, cd: CardId) -> Vec<PermId> {
     if crate::human::human_of(g, p).is_some() {
         let mut ms: Vec<PermId> = crate::human::legal::spell_targets(g, p, cd)
             .unwrap_or_default()
             .into_iter()
             .filter_map(|x| match x {
-                crate::human::Target::Perm(x) if x != m => Some(x),
+                crate::human::Target::Perm(x) if x != m || MAY_TARGET_ITSELF.contains(&&*g.db.get(cd).name) => Some(x),
                 _ => None,
             })
             .collect();

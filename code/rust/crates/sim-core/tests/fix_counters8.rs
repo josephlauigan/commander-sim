@@ -353,3 +353,86 @@ fn a_copy_of_an_x_creature_spell_has_its_x_and_leaves_the_originals() {
         assert_eq!(v, [3, 3], "{name}");
     }
 }
+
+/// what is an artifact is read in one place (`values`, from `chars::card_types`): no file reads the marks itself or adds
+/// up the permanents and the token counters its own way
+#[test]
+fn artifacts_are_counted_in_one_place() {
+    fn walk(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+        for e in std::fs::read_dir(dir).unwrap() {
+            let p = e.unwrap().path();
+            if p.is_dir() {
+                walk(&p, out);
+            } else if p.extension().is_some_and(|x| x == "rs") {
+                out.push(p);
+            }
+        }
+    }
+    let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let mut files = vec![];
+    walk(&src, &mut files);
+    assert!(files.len() > 100);
+    let mut bad = vec![];
+    for f in files {
+        let name = f.strip_prefix(&src).unwrap().to_string_lossy().into_owned();
+        let text = std::fs::read_to_string(&f).unwrap();
+        let code: Vec<&str> = text.lines().filter(|l| !l.trim_start().starts_with("//")).collect();
+        if name != "engine/chars.rs" {
+            // (zones.rs makes and copies the tokens that carry the mark)
+            for l in &code {
+                let mark = l.contains("DataKey::Artifact") && name != "engine/zones.rs" && !l.contains(".set(");
+                if mark || l.contains("ttypes.contains(&\"artifact\")") {
+                    bad.push(format!("{name}: reads the artifact mark: {}", l.trim()));
+                }
+            }
+        }
+        if name == "engine/values.rs" {
+            continue;
+        }
+        // statement by statement, never across a function's end
+        for st in code.join("\n").split(';').flat_map(|x| x.split("\n}\n")) {
+            let has = |w: &str| st.contains(w);
+            // Zurgo counts the kinds of token; Korvold's spare artifacts are the ones worth giving up
+            if has("treasures") && has("clues") && has("+") && !matches!(&*name, "impls/t0_zurgo.rs" | "impls/t3_korvold.rs")
+            {
+                bad.push(format!("{name}: adds up the token counters: {}", st.trim()));
+            }
+            let art = has("ARTIFACT") || has("is_artifact(") || has("is_art(");
+            // (the two allowed: Korvold's spare artifacts, and the plan's edict depth of creatures and artifacts)
+            if art && has(".count()") && has(".perms") && !matches!(&*name, "impls/t3_korvold.rs" | "ai/plans.rs") {
+                bad.push(format!("{name}: counts artifact permanents: {}", st.trim()));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "use values::artifact_count / artifact_perms: {bad:#?}");
+}
+
+/// Mycosynth Lattice: a land is an artifact, so artifact removal reaches it and Collector Ouphe stops its mana
+#[test]
+fn under_the_lattice_lands_are_artifacts() {
+    let mut g = game();
+    let island = lands(&mut g, P0, "Island", 1, false)[0];
+    let reaches = |g: &Game| sim_core::engine::removal::legal_targets(g, P1, "destroy", "a", false, None).contains(&island);
+    assert!(!reaches(&g));
+    perm(&mut g, P1, "Mycosynth Lattice");
+    assert!(reaches(&g));
+    let claim = take(&mut g, P1, "Nature's Claim");
+    let t = sim_core::human::legal::spell_targets(&g, P1, claim).unwrap();
+    assert!(t.contains(&sim_core::human::Target::Perm(island)), "a person is offered the land too");
+    assert!(sim_core::engine::mana::can_pay(&g, P0, 0, "U", false));
+    perm(&mut g, P1, "Collector Ouphe");
+    assert!(!sim_core::engine::mana::can_pay(&g, P0, 0, "U", false), "no mana ability of an artifact works");
+    sim_core::engine::removal::apply_removal(&mut g, Some(P1), island, "destroy", None).unwrap();
+    assert!(!g.player(P0).lands.contains(&island) && g.player(P0).gy.len() == 1, "the land is destroyed");
+}
+
+/// an enters trigger with no "may" must take a target, the creature that entered included where its text allows it
+#[test]
+fn a_mandatory_enters_trigger_takes_itself_when_it_is_the_only_target() {
+    let mut g = game();
+    seat(&mut g, P0, vec![]);
+    let c = take(&mut g, P0, "Man-o'-War");
+    zones::enter(&mut g, P0, c, Default::default()).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(g.player(P0).hand.contains(&c), "\"return target creature\": it is the only one");
+}
