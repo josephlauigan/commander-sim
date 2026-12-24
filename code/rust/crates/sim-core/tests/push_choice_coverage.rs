@@ -344,8 +344,9 @@ fn every_hook_that_chooses_on_push_is_listed_or_exempt() {
             problems.push(format!("{name}: listed, but the cache has no Oracle text"));
             continue;
         };
-        // (a Saga's chapter line, "II — ...", is a triggered ability too)
-        let chapter = |l: &String| l.split_once(" — ").is_some_and(|(n, t)| n.chars().all(|c| c == 'I') && chooses(t));
+        // (a Saga's chapter line, "II — ..." or "I, II — ...", is a triggered ability too)
+        let numeral = |n: &str| n.starts_with('I') && n.chars().all(|c| "IV, ".contains(c));
+        let chapter = |l: &String| l.split_once(" — ").is_some_and(|(n, t)| numeral(n) && chooses(t));
         if choosing_lines(&lines).is_empty() && !lines.iter().any(chapter) {
             problems.push(format!("{name}: listed, but its Oracle text has no target or mode"));
         }

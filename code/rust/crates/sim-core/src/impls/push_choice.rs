@@ -113,6 +113,8 @@ pub const PUSH_CHOICE: &[(&str, Event, PushKind, &str)] = &[
     ("Braids's Frightful Return", Event::Upkeep, PushKind::Modal, "braids_chapter"),
     ("The Cruelty of Gix", Event::Etb, PushKind::Modal, "gix_chapter"),
     ("The Cruelty of Gix", Event::Upkeep, PushKind::Modal, "gix_chapter"),
+    // chapter I, in the enters hook (chapter II runs at once from the main-phase hook, choosing before its window)
+    ("Summon: Bahamut", Event::Etb, PushKind::Optional, "bahamut_destroy"),
 ];
 
 /// hooks that run at once only to queue their own trigger for the same event, which chooses as it goes on the stack
