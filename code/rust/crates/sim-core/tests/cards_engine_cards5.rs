@@ -74,7 +74,7 @@ fn klauth_ai_pays_spells_first_but_never_abilities_equip_ward_or_taxes() {
     let amount = trigger_klauth(&mut g);
     assert_eq!(g.player(P0).mana.spell(), amount);
     assert!(!mana::can_pay(&g, P0, 1, "", false));
-    assert!(!mana::pay(&mut g, P0, 1, "", false).unwrap());
+    assert!(!parts::pay(&mut g, P0, 1, "", false).unwrap());
     let victim = perm(&mut g, P1, "Goldspan Dragon");
     // Rith grants ward {2} to the opponent's other Dragon.
     perm(&mut g, P1, "Rith, Liberated Primeval");
@@ -83,7 +83,7 @@ fn klauth_ai_pays_spells_first_but_never_abilities_equip_ward_or_taxes() {
     assert!(!stack::equip_to(&mut g, P0, equip, equip, 1).unwrap());
     g.player_mut(P0).mana.add(Kind::R, 2);
     g.pay_for = Some(card(&g, "Shivan Dragon"));
-    assert!(mana::pay(&mut g, P0, 1, "RR", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 1, "RR", false).unwrap());
     assert_eq!(g.player(P0).mana.get(Kind::R), 2, "restricted mana pays pips and generic first");
     assert_eq!(g.player(P0).mana.spell(), amount - 3);
     g.pay_for = None;
@@ -626,7 +626,7 @@ fn klauth_ai_casts_heroic_intervention_in_combat_with_only_its_spell_mana() {
     g.perm_mut(target).is_cmd = true;
     let swords = card(&g, "Swords to Plowshares");
     hand(&mut g, P1, &["Swords to Plowshares"]);
-    cast::cast_card(&mut g, P1, swords, "hand", Ctx { target: Some(target), ..Default::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P1, swords, "hand", Ctx { target: Some(target), ..Default::default() }).unwrap();
     assert!(g.perm(target).on_bf);
     assert!(g.player(P0).gy.contains(&card(&g, "Heroic Intervention")));
     assert_eq!(g.player(P0).mana.spell(), amount - 2);
@@ -703,7 +703,7 @@ fn klauth_person_casts_paid_deflecting_swat_in_response() {
     }));
     g.humans.add(P0, h.clone());
     let swords = card(&g, "Swords to Plowshares");
-    cast::cast_card(&mut g, P1, swords, "hand", Ctx { target: Some(target), ..Default::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P1, swords, "hand", Ctx { target: Some(target), ..Default::default() }).unwrap();
     assert!(g.perm(target).on_bf, "{:?}", h.told());
     assert!(!g.perm(other).on_bf);
     assert!(g.player(P0).gy.contains(&card(&g, "Deflecting Swat")));
@@ -749,7 +749,7 @@ fn spell_helpers_restore_context_and_do_not_enable_ability_payments() {
     g.perm_mut(perms_named(&g, P0, "Sol Ring")[0]).tapped = true;
     g.pay_for = None;
     assert!(!mana::can_pay(&g, P0, 1, "", false));
-    assert!(!mana::pay(&mut g, P0, 1, "", false).unwrap());
+    assert!(!parts::pay(&mut g, P0, 1, "", false).unwrap());
     assert_eq!(g.player(P0).mana.spell(), 1);
 }
 

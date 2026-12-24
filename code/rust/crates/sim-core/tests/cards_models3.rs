@@ -351,7 +351,8 @@ fn venerated_rotpriest_poisons_an_opponent_when_your_creature_is_targeted_by_a_s
     // through a real cast: an opponent's removal spell aimed at our creature
     lands(&mut g, P1, "Plains", 1, false);
     let stp = hand(&mut g, P1, &["Swords to Plowshares"])[0];
-    sim_core::engine::cast::cast_card(&mut g, P1, stp, "hand", Ctx { target: Some(t), ..Ctx::default() }).unwrap();
+    let _ =
+        sim_core::engine::cast::cast_card(&mut g, P1, stp, "hand", Ctx { target: Some(t), ..Ctx::default() }).unwrap();
     assert_eq!(g.player(PlayerId(2)).poison, 5);
 }
 

@@ -403,7 +403,9 @@ fn engineer_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 0, "R", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "R", false)?;
+    if !pay(g, p, 0, "R", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     if !live(g, s) {
         // paying used the artifact (a Lotus Petal): sacrifice the next one, if there is another

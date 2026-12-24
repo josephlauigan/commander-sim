@@ -288,7 +288,9 @@ fn crown_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).gy.contains(&c) || !can_pay(g, p, 2, "G", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "G", false)?;
+    if !pay(g, p, 2, "G", false)?.checked() {
+        return Ok(false);
+    }
     let gy = &mut g.player_mut(p).gy;
     if let Some(i) = gy.iter().position(|&x| x == c) {
         gy.remove(i);
@@ -502,7 +504,9 @@ fn miara_draw(g: &mut Game, src: Src, me: PlayerId) -> Res {
         return Ok(());
     }
     if trigger_window(g, me, Some(src), "pay {1} and 1 life: draw a card", None)? && can_pay(g, me, 1, "", false) {
-        pay(g, me, 1, "", false)?;
+        if !pay(g, me, 1, "", false)?.checked() {
+            return Ok(());
+        }
         lose_life(g, me, 1, Some(me), "other", None)?;
         draw(g, me, 1, false)?;
     }
@@ -599,7 +603,9 @@ fn rhys_regen(g: &mut Game, m: PermId) -> Res<bool> {
     if pval(g, f) >= pval(g, m) {
         return Ok(false);
     }
-    pay(g, p, 0, "B", false)?;
+    if !pay(g, p, 0, "B", false)?.checked() {
+        return Ok(false);
+    }
     crate::glog!(g, "    {} pays {{B}} and sacrifices {} to regenerate Rhys", pname(g, p), g.perm(f).name);
     die(g, f, "sac")?;
     if !ability_window(g, p, Some(m), "regenerate Rhys the Exiled", Some(3.0), Some(m))? || !g.perm(m).on_bf {

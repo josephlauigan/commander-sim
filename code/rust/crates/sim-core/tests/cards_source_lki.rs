@@ -214,7 +214,7 @@ fn doubled_aura_exile_links_return_both_cards() {
         let b = perm(&mut g, B, "Steel Hellkite");
         let c = hand(&mut g, A, &[aura])[0];
         lands(&mut g, A, "Plains", 5, false);
-        cast::cast_card(&mut g, A, c, "hand", Ctx { target: Some(host), ..Default::default() }).unwrap();
+        let _ = cast::cast_card(&mut g, A, c, "hand", Ctx { target: Some(host), ..Default::default() }).unwrap();
         assert!(!g.perm(a).on_bf && !g.perm(b).on_bf, "{aura}");
         let m = *g.player(A).perms.iter().find(|&&m| g.perm(m).cd == Some(c)).unwrap();
         zones::die(&mut g, m, "destroy").unwrap();

@@ -421,7 +421,7 @@ fn a_construct_spell_is_cast_and_its_mark_used_up() {
     let d = hand(&mut g, P0, &["Dark Ritual"])[0];
     zones::discard_cards(&mut g, P0, &[d]).unwrap();
     assert_eq!(g.player(P0).impulse, vec![d]);
-    cast::cast_card(&mut g, P0, d, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, d, "hand", Ctx::default()).unwrap();
     assert!(g.player(P0).impulse.is_empty() && g.player(P0).hand.is_empty());
 }
 
@@ -1022,7 +1022,7 @@ fn gamble_table(necro: bool) -> (Game, [CardId; 2]) {
     let other = card(&g, "Swamp");
     let found = card(&g, "Dark Ritual");
     g.player_mut(P0).library = vec![found];
-    cast::cast_card(&mut g, P0, gamble, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, gamble, "hand", Ctx::default()).unwrap();
     (g, [other, found])
 }
 

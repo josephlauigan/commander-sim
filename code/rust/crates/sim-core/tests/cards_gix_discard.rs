@@ -653,7 +653,7 @@ fn delirium_skeins_ai_opponent_chooses_not_random() {
             hand(g, P1, &NINE);
         }
         let c = hand(&mut a, P0, &[SKEINS])[0];
-        cast::cast_card(&mut a, P0, c, "hand", Ctx::default()).unwrap();
+        let _ = cast::cast_card(&mut a, P0, c, "hand", Ctx::default()).unwrap();
         // what the opponent's AI discards by choice, three cards, as one discard
         cast::discard_worst(&mut b, P1, 3).unwrap();
         assert_eq!(gy_names(&a, P1), gy_names(&b, P1), "the opponent chose its three worst cards, seed {seed}");
@@ -780,7 +780,7 @@ fn a_played_exiled_card_leaves_no_mark() {
     g.player_mut(P0).hand.clear();
     let dr = hand(&mut g, P0, &["Dark Ritual"])[0];
     g.player_mut(P0).impulse.push(dr);
-    cast::cast_card(&mut g, P0, dr, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, dr, "hand", Ctx::default()).unwrap();
     assert_eq!(logged(), vec!["cast Dark Ritual from exile true".to_string()]);
     assert!(g.player(P0).impulse.is_empty());
     g.player_mut(P0).library.push(dr);
@@ -791,7 +791,7 @@ fn a_played_exiled_card_leaves_no_mark() {
     // a card cast from the hand with no mark is not cast from exile (the flag is per turn: another card)
     let sr = hand(&mut g, P0, &["Mana Vault"])[0];
     LOG.with(|l| l.borrow_mut().clear());
-    cast::cast_card(&mut g, P0, sr, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, sr, "hand", Ctx::default()).unwrap();
     assert_eq!(logged(), vec!["cast Mana Vault from exile false".to_string()]);
 }
 
@@ -810,7 +810,7 @@ fn ragavans_card_cast_clears_its_marks() {
     g.player_mut(P0).impulse.push(dr);
     g.player_mut(P0).agent_ids.push(dr);
     g.player_mut(P0).stolen.insert(dr, P1);
-    cast::cast_card(&mut g, P0, dr, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, dr, "hand", Ctx::default()).unwrap();
     let pl = g.player(P0);
     assert!(pl.stolen.is_empty() && pl.agent_ids.is_empty() && pl.impulse.is_empty(), "all the marks are used up");
     assert!(g.player(P1).gy.contains(&dr), "the owner is set as before: the card goes to its owner's graveyard");

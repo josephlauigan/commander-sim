@@ -463,7 +463,7 @@ fn hunger_exiling_a_seer_makes_its_controllers_opponent_draw() {
     perm(&mut g, P1, "Sol Ring");
     let c = hand(&mut g, P0, &[HUNGER])[0];
     let n0 = g.player(P0).hand.len() - 1;
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).hand.len(), n0 + 1, "P1's Seer left: P0 draws: {:?}", g.log);
 }
 
@@ -530,7 +530,7 @@ fn hunger_exiled_seer_of_the_caster_draws_for_an_opponent_not_the_caster() {
     let c = hand(&mut g, P0, &[HUNGER])[0];
     let n0 = g.player(P0).hand.len() - 1;
     let n1 = g.player(P1).hand.len();
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).hand.len(), n0, "{:?}", g.log);
     assert_eq!(g.player(P1).hand.len(), n1 + 1, "{:?}", g.log);
 }

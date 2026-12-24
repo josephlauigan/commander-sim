@@ -24,7 +24,7 @@ fn gy_has(g: &Game, p: PlayerId, name: &str) -> bool {
 
 fn cast_hand(g: &mut Game, p: PlayerId, name: &str) -> CardId {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
     c
 }
 
@@ -206,7 +206,7 @@ fn twincast_copies_a_worthwhile_spell_in_response() {
     lands(&mut g, P0, "Island", 2, false);
     hand(&mut g, P0, &["Twincast"]);
     let bolt = hand(&mut g, P0, &["Harmonize"])[0];
-    cast::cast_card(&mut g, P0, bolt, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, bolt, "hand", Ctx::default()).unwrap();
     assert!(gy_has(&g, P0, "Twincast"), "Twincast was cast");
     assert!(g.player(P0).spells_this_turn >= 2);
 }
@@ -218,7 +218,7 @@ fn flare_of_duplication_can_sacrifice_a_red_creature() {
     let fodder = perm(&mut g, P0, "Goblin Guide");
     hand(&mut g, P0, &["Flare of Duplication"]);
     let bolt = hand(&mut g, P0, &["Harmonize"])[0];
-    cast::cast_card(&mut g, P0, bolt, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, bolt, "hand", Ctx::default()).unwrap();
     assert!(gy_has(&g, P0, "Flare of Duplication"));
     assert!(!g.perm(fodder).on_bf, "the red creature was sacrificed");
 }
@@ -293,7 +293,7 @@ fn mockingbird_copying_a_wizard_is_a_flying_bird_wizard() {
     let t = perm(&mut g, P1, "Archaeomancer");
     let c = hand(&mut g, P0, &["Mockingbird"])[0];
     // the target is chosen as it is cast (X = 3, four mana spent, mana value 4)
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { x: 3, target: Some(t), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { x: 3, target: Some(t), ..Ctx::default() }).unwrap();
     let m = copy_of(&g, P0, "Archaeomancer", c).expect("a copy of Archaeomancer");
     let subs = subtypes(&g, m);
     assert!(subs.contains(&"bird") && subs.contains(&"wizard") && subs.contains(&"human"), "{subs:?}");

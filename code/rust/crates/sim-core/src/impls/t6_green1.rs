@@ -112,7 +112,9 @@ fn oboro_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !can_pay(g, p, cost, "", false) {
         return Ok(false);
     }
-    pay(g, p, cost, "", false)?;
+    if !pay(g, p, cost, "", false)?.checked() {
+        return Ok(false);
+    }
     // the cost: return a land you control to its owner's hand
     if !land_on(g, p, b) {
         return Ok(true);
@@ -263,7 +265,9 @@ fn candelabra_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
     } else {
         crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, ls.len() as u32, 0)
     };
-    pay(g, p, cost, "", false)?;
+    if !pay(g, p, cost, "", false)?.ok() {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true; // the cost
     if !ability_window(g, p, Some(src), "untap target lands", None, None)? {
         return Ok(true);
@@ -379,7 +383,9 @@ fn speaker_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         None if !land_on(g, p, PermId(arg as _)) => return Ok(false),
         _ => {}
     }
-    pay(g, p, cost, "", false)?;
+    if !pay(g, p, cost, "", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     if !ability_window(g, p, Some(src), "untap target permanent", None, None)? {
         return Ok(true);

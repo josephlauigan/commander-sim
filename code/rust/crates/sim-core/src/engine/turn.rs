@@ -781,9 +781,7 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
                     die(g, m, "destroy")?;
                     g.player_mut(p).stat("tabernacle_lost", 1);
                 }
-            } else if pval(g, m) >= 0.5 && can_pay(g, p, 1, "", false) {
-                pay(g, p, 1, "", false)?;
-            } else {
+            } else if !(pval(g, m) >= 0.5 && can_pay(g, p, 1, "", false) && pay(g, p, 1, "", false)?.checked()) {
                 die(g, m, "destroy")?;
                 g.player_mut(p).stat("tabernacle_lost", 1);
             }
@@ -947,7 +945,9 @@ pub fn erebos_draw(g: &mut Game, p: PlayerId) -> Res<bool> {
     if g.player(p).life < 16 || g.player(p).erebos_t == Some(st) || !can_pay(g, p, 1, "B", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "B", false)?;
+    if !pay(g, p, 1, "B", false)?.checked() {
+        return Ok(false);
+    }
     lose_life(g, p, 2, Some(p), "other", None)?;
     draw(g, p, 1, false)?;
     g.player_mut(p).erebos_t = Some(st);

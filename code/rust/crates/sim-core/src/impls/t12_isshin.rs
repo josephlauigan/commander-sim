@@ -366,7 +366,7 @@ fn otharri_gy(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<V
 fn otharri_return(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let Some(r) = rebel(g, p) else { return Ok(false) };
-    if !g.player(p).gy.contains(&c) || !can_pay(g, p, 2, "RW", false) || !pay(g, p, 2, "RW", false)? {
+    if !g.player(p).gy.contains(&c) || !can_pay(g, p, 2, "RW", false) || !pay(g, p, 2, "RW", false)?.ok() {
         return Ok(false);
     }
     g.perm_mut(r).tapped = true;

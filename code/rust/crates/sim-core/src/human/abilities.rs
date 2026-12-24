@@ -145,7 +145,9 @@ pub fn tortured(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     else {
         return Ok(None); // targets first, then the costs
     };
-    mana::pay_from_pool(g, p, 0, "B");
+    if let Some(why) = mana::pay_from_pool(g, p, 0, "B") {
+        return Ok(Some(why));
+    }
     let d = choices::pick_cards(g, p, &fodder, 1, "Tortured Existence: discard a creature card", "choose")?[0];
     zones::discard_cards(g, p, &[d])?;
     let c = tg[k];
@@ -902,7 +904,9 @@ fn passage(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     else {
         return Ok(None);
     };
-    mana::pay_from_pool(g, p, 4, "");
+    if let Some(why) = mana::pay_from_pool(g, p, 4, "") {
+        return Ok(Some(why));
+    }
     g.perm_mut(l).tapped = true;
     let m = cre[k];
     crate::glog!(g, "  {} activates Rogue's Passage: {} can't be blocked this turn", g.player(p).name, g.perm(m).name);

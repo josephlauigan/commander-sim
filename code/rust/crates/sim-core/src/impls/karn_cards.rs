@@ -216,7 +216,7 @@ fn disk_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
 
 /// {1}, {T}: destroy all artifacts, creatures and enchantments
 pub(crate) fn disk_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !live(g, src) || owner(g, src) != p || g.perm(src).tapped || !pay(g, p, 1, "", false)? {
+    if !live(g, src) || owner(g, src) != p || g.perm(src).tapped || !pay(g, p, 1, "", false)?.ok() {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -281,7 +281,7 @@ pub(crate) fn stone_mark(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Re
         || owner(g, src) != p
         || g.perm(src).tapped
         || !live(g, t)
-        || !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 4, 0), "", false)?
+        || !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 4, 0), "", false)?.ok()
     {
         return Ok(false);
     }
@@ -313,7 +313,7 @@ pub(crate) fn stone_wipe(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> R
     if !live(g, src)
         || owner(g, src) != p
         || g.perm(src).tapped
-        || !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 5, 0), "", false)?
+        || !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 5, 0), "", false)?.ok()
     {
         return Ok(false);
     }
@@ -677,7 +677,7 @@ fn replicator_cast(g: &mut Game, src: Src, p: PlayerId, c: CardId) -> Res {
         if !crate::human::mana::pay_tax_ask(g, p, 1, "Mishra's Self-Replicator", prompt)?.ok() {
             return Ok(());
         }
-    } else if !pay(g, p, 1, "", false)? {
+    } else if !pay(g, p, 1, "", false)?.ok() {
         return Ok(());
     }
     let cd = g.db.id(REPLICATOR).expect("Mishra's Self-Replicator");
@@ -818,7 +818,7 @@ fn obelisk_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let Some(t) = obelisk_target(g, p) else { return Ok(false) };
-    if !pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 7, 0), "", false)? {
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 7, 0), "", false)?.ok() {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -949,7 +949,7 @@ pub fn hellkite_pump_lethal(
     for _ in 0..need {
         // the table answers between pumps (an Aura destroyed in response): each pump costs what it costs now
         let pump = pump_cost(g);
-        if !can_pay(g, p, pump, "", false) || !pay(g, p, pump, "", false)? {
+        if !can_pay(g, p, pump, "", false) || !pay(g, p, pump, "", false)?.ok() {
             break;
         }
         if !ability_window(g, p, Some(h), "+1/+0", Some(5.0), None)? || !live(g, h) {
@@ -969,7 +969,7 @@ pub(crate) fn hellkite_go(g: &mut Game, src: PermId, p: PlayerId, x: i64) -> Res
         return Ok(false);
     }
     let hit = hit_players(g, src);
-    if hit.is_empty() || !pay(g, p, x as u32, "", false)? {
+    if hit.is_empty() || !pay(g, p, x as u32, "", false)?.ok() {
         return Ok(false);
     }
     let st = g.turn_stamp();
@@ -1085,7 +1085,7 @@ fn leveler_unearth_opts(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>
 
 fn leveler_unearth(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).gy.contains(&c) || !pay(g, p, 8, "", false)? {
+    if !g.player(p).gy.contains(&c) || !pay(g, p, 8, "", false)?.ok() {
         return Ok(false);
     }
     ability_run(g, p, None, Some(c), "unearth", None, None, |g| {
@@ -1326,7 +1326,7 @@ fn amulet_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
 /// ability resolves (the chosen one when it is still in hand, else the best wanted one; none when nothing is left)
 fn amulet_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let cost = amulet_cost(g, p, src);
-    if !amulet_ready(g, p, src) || !can_pay(g, p, cost, "", false) || !pay(g, p, cost, "", false)? {
+    if !amulet_ready(g, p, src) || !can_pay(g, p, cost, "", false) || !pay(g, p, cost, "", false)?.ok() {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true; // the cost

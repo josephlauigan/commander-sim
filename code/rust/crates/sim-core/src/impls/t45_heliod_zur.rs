@@ -180,7 +180,7 @@ fn well_gain(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
         return Ok(());
     }
     let x = x(g);
-    if x == 0 || !pay(g, p, x, "", false)? {
+    if x == 0 || !pay(g, p, x, "", false)?.ok() {
         return Ok(());
     }
     crate::glog!(g, "    {} pays {} to draw {} (Well of Lost Dreams)", pname(g, p), x, x);
@@ -451,7 +451,9 @@ fn cleric_level_up(g: &mut Game, src: PermId, p: PlayerId, level: i64) -> Res<bo
     if !live(g, src) || owner(g, src) != p || class_level(g, src) != level - 1 || !can_pay(g, p, generic, "W", false) {
         return Ok(false);
     }
-    pay(g, p, generic, "W", false)?;
+    if !pay(g, p, generic, "W", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(src).data.set(DataKey::Level, Val::Int(level));
     crate::glog!(g, "  {} levels up Cleric Class to {}", pname(g, p), level);
     if level == 3 {

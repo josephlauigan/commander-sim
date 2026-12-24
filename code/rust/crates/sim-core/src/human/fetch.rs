@@ -97,7 +97,9 @@ pub fn crack(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
         if let Some(why) = mana::cost_problem(g, p, gn, "") {
             return Ok(Some(format!("Can't activate {name}. {why}")));
         }
-        mana::pay_from_pool(g, p, gn, "");
+        if let Some(why) = mana::pay_from_pool(g, p, gn, "") {
+            return Ok(Some(why));
+        }
     }
     g.perm_mut(l).tapped = true;
     if life > 0 {

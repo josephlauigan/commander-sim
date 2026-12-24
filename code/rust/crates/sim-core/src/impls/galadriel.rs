@@ -358,7 +358,9 @@ fn maskwood_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.perm(src).tapped || !can_pay(g, p, cost, "", false) {
         return Ok(false);
     }
-    pay(g, p, cost, "", false)?;
+    if !pay(g, p, cost, "", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     crate::glog!(g, "  {} activates Maskwood Nexus", pname(g, p));
     if ability_window(g, p, Some(src), "a 2/2 Shapeshifter", None, None)? {
@@ -660,7 +662,9 @@ fn searcher_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !searcher_ok(g, p, src) || !can_pay(g, p, cost, "", false) {
         return Ok(false);
     }
-    pay(g, p, cost, "", false)?;
+    if !pay(g, p, cost, "", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     crate::glog!(g, "  {} activates {}", pname(g, p), name);
     if ability_window(g, p, Some(src), &format!("search for a Rebel (mana value {cap} or less)"), None, None)? {
@@ -708,7 +712,9 @@ fn lin_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !searcher_ok(g, p, src) || !can_pay(g, p, x, "", false) {
         return Ok(false);
     }
-    pay(g, p, x, "", false)?;
+    if !pay(g, p, x, "", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     crate::glog!(g, "  {} activates Lin Sivvi, X = {x}", pname(g, p));
     if ability_window(g, p, Some(src), &format!("search for a Rebel (mana value {x} or less)"), None, None)? {
@@ -722,7 +728,9 @@ fn lin_back(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).gy.contains(&c2) || !can_pay(g, p, 3, "", false) {
         return Ok(false);
     }
-    pay(g, p, 3, "", false)?;
+    if !pay(g, p, 3, "", false)?.checked() {
+        return Ok(false);
+    }
     let n = g.db.get(c2).name.clone();
     crate::glog!(g, "  {} activates Lin Sivvi: {} to the bottom of the library", pname(g, p), n);
     if ability_window(g, p, Some(src), &format!("put {n} on the bottom of the library"), None, None)?
@@ -752,7 +760,9 @@ fn revivalist_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
     if !searcher_ok(g, p, src) || !can_pay(g, p, 6, "", false) || !g.player(p).gy.contains(&c) {
         return Ok(false); // (the target must be in the graveyard to activate)
     }
-    pay(g, p, 6, "", false)?;
+    if !pay(g, p, 6, "", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     crate::glog!(g, "  {} activates Ramosian Revivalist, targeting {}", pname(g, p), g.db.get(c).name);
     if ability_window(g, p, Some(src), &format!("return {} to the battlefield", g.db.get(c).name), None, None)? {
@@ -854,7 +864,9 @@ fn tapper_use(g: &mut Game, p: PlayerId, src: PermId, t: PermId, gen_: u32, pips
     if !searcher_ok(g, p, src) || !on_bf(g, t) || g.perm(t).tapped || !can_pay(g, p, gen_, pips, false) {
         return Ok(false);
     }
-    pay(g, p, gen_, pips, false)?;
+    if !pay(g, p, gen_, pips, false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     crate::glog!(g, "  {} activates {}: tap {}", pname(g, p), name_of(g, src), name_of(g, t));
     if ability_window(g, p, Some(src), &format!("tap {}", name_of(g, t)), None, Some(t))?
@@ -972,7 +984,9 @@ fn ballista_use(g: &mut Game, p: PlayerId, src: PermId, t: PermId, x: u32) -> Re
     if !searcher_ok(g, p, src) || !on_bf(g, t) || !can_pay(g, p, x, "W", false) {
         return Ok(false);
     }
-    pay(g, p, x, "W", false)?;
+    if !pay(g, p, x, "W", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     crate::glog!(g, "  {} activates Ballista Squad: {x} damage to {}", pname(g, p), name_of(g, t));
     if ability_window(g, p, Some(src), &format!("{x} damage to {}", name_of(g, t)), Some(5.0), Some(t))?
@@ -1027,8 +1041,7 @@ fn nimbus_regen(g: &mut Game, m: PermId) -> Res<bool> {
                 g.perm_mut(m).data.set(DataKey::Noregen, Val::Stamp(st));
                 return Ok(false);
             }
-        } else if can_pay(g, q, 2, "", false) && pval(g, m) >= 1.5 {
-            pay(g, q, 2, "", false)?;
+        } else if can_pay(g, q, 2, "", false) && pval(g, m) >= 1.5 && pay(g, q, 2, "", false)?.checked() {
             crate::glog!(g, "    {} pays {{2}}: Knight of the Holy Nimbus can't regenerate", pname(g, q));
             g.perm_mut(m).data.set(DataKey::Noregen, Val::Stamp(st));
             return Ok(false);

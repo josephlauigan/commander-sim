@@ -708,7 +708,9 @@ fn splendor_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.perm(src).on_bf || !g.player(q).alive || !can_pay(g, p, 2, "W", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "W", false)?;
+    if !pay(g, p, 2, "W", false)?.checked() {
+        return Ok(false);
+    }
     if !crate::engine::stack::ability_window(g, p, Some(src), "two target players each draw a card", Some(3.0), None)? {
         return Ok(true);
     }

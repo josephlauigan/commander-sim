@@ -826,7 +826,9 @@ fn equip_protection(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.perm(best).on_bf || g.perm(best).owner != p || !can_pay(g, p, n, "", false) {
         return Ok(false);
     }
-    pay(g, p, n, "", false)?;
+    if !pay(g, p, n, "", false)?.checked() {
+        return Ok(false);
+    }
     let en = g.perm(e).name;
     crate::glog!(g, "  {} equips {} to {}", g.player(p).name, en, g.perm(best).name);
     crate::engine::stack::equip_ability(g, p, e, best)?;
@@ -1553,7 +1555,9 @@ fn use_protector(g: &mut Game, p: PlayerId, i: usize, src: Option<PermId>, m: Op
                         if !can_pay(g, p, cg, cp, false) {
                             return Ok(false);
                         }
-                        pay(g, p, cg, cp, false)?;
+                        if !pay(g, p, cg, cp, false)?.checked() {
+                            return Ok(false);
+                        }
                     }
                     die(g, s, "sac")?;
                 }

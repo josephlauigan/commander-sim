@@ -262,7 +262,7 @@ fn pilferer_gy(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
 fn pilferer_encore(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let Some(i) = g.player(p).gy.iter().position(|&x| x == c) else { return Ok(false) };
-    if !can_pay(g, p, 3, "R", false) || !pay(g, p, 3, "R", false)? {
+    if !can_pay(g, p, 3, "R", false) || !pay(g, p, 3, "R", false)?.ok() {
         return Ok(false);
     }
     g.player_mut(p).gy.remove(i);
@@ -474,7 +474,7 @@ fn techno_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
             return Ok(false);
         }
     }
-    if !pay(g, p, 2, "B", false)? {
+    if !pay(g, p, 2, "B", false)?.ok() {
         return Ok(false);
     }
     crate::glog!(g, "  {} activates Ruthless Technomancer (X={x}): {}", pname(g, p), g.db.get(c).name);

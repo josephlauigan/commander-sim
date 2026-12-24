@@ -351,7 +351,7 @@ fn novel_pile_does_not_exile_duplicate_basics_to_keep_fewer_than_five() {
     g.player_mut(P0).gy.clear();
     hand(&mut g, P0, &[DD]);
     let c = card(&g, DD);
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).library.len(), 5, "Doomsday requires five cards, not five names: {:?}", g.log);
 }
 
@@ -740,7 +740,7 @@ fn f2_does_not_add_own_spell_windows_for_other_decks_or_other_spells() {
                 if r.kind == "priority" { Answer::Action(json!({"do":"pass"})) } else { Answer::Pick(0) }
             }));
             g.humans.add(P0, h.clone());
-            cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+            let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
             assert!(!h.asked().iter().any(|r| r.kind == "priority" && r.prompt.contains("You cast")), "{key}: {spell}");
         }
     }

@@ -194,9 +194,9 @@ fn the_ai_answers_a_big_burn_spell_aimed_at_it_but_not_a_small_one() {
         lands(&mut g, P1, "Mountain", 5, false);
         let c = hand(&mut g, P1, &[spell])[0];
         let (gn, pips) = parts::cost_of(&g, P1, c);
-        assert!(mana::pay(&mut g, P1, gn, &pips, false).unwrap());
+        assert!(parts::pay(&mut g, P1, gn, &pips, false).unwrap());
         let life = g.player(P0).life;
-        cast::cast_card(&mut g, P1, c, "hand", Ctx { face: Some(P0), ..Ctx::default() }).unwrap();
+        let _ = cast::cast_card(&mut g, P1, c, "hand", Ctx { face: Some(P0), ..Ctx::default() }).unwrap();
         assert_eq!(in_gy(&g, P0, JUDGMENT), cast_it, "{spell}");
         if cast_it {
             assert_eq!(g.player(P0).life, life, "the burn spell was prevented");

@@ -84,7 +84,7 @@ fn free(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> CardId {
     let c = hand(g, p, &[name])[0];
     cast::clear_mana_record(g);
     g.last_x = 0;
-    cast::cast_card(g, p, c, "hand", ctx).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", ctx).unwrap();
     c
 }
 
@@ -450,7 +450,7 @@ fn a_persons_earlier_coloured_payment_does_not_colour_a_pitched_spells_tax() {
     perm(&mut g, Q, "Sphere of Resistance");
     let _h = person(&mut g, P, &[]);
     pool(&mut g, P, "R");
-    assert!(sim_core::engine::mana::pay(&mut g, P, 1, "", false).unwrap(), "an ability's {{1}} paid with red");
+    assert!(parts::pay(&mut g, P, 1, "", false).unwrap(), "an ability's {{1}} paid with red");
     let c = hand(&mut g, P, &["Snapback", "Ponder"])[0];
     pool(&mut g, P, "C");
     let at = Some(card(&g, "Opt"));
@@ -514,7 +514,7 @@ fn hosers_read_the_record_of_the_payment_that_was_made() {
                     }
                     assert!(cast::pay_free(&mut g, P, c, "hand").unwrap().ok(), "{h} {paid} human {human}");
                 }
-                cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
+                let _ = cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
                 assert_eq!(!has(&g, P, "Mox Amber"), want, "{h}: {{{paid}}} paid, human {human}");
                 assert_eq!(zone_of(&g, c).len(), 1, "{h} {paid} {human}: {:?}", zone_of(&g, c));
             }
@@ -795,7 +795,7 @@ fn every_search_spell_gives_its_finds_to_the_agents_controller() {
             cast::clear_mana_record(&mut g);
             g.last_x = 4;
             let ctx = Ctx { x: 4, ..cast::spell_targets(&g, P, c, None) };
-            cast::cast_card(&mut g, P, c, "hand", ctx).unwrap();
+            let _ = cast::cast_card(&mut g, P, c, "hand", ctx).unwrap();
             for x in &g.player(P).library {
                 lost.remove(lost.iter().position(|y| y == x).unwrap());
             }

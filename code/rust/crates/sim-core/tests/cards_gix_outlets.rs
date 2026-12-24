@@ -655,7 +655,7 @@ fn delirium_skeins_one_event_per_player_tergrid_takes_permanents() {
     hand(&mut g, P1, &["Mana Vault", "Arcane Signet", "Swamp"]);
     let perms = g.player(P0).perms.len();
     let lands_before = g.player(P0).lands.len();
-    cast::cast_card(&mut g, P0, skeins, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, skeins, "hand", Ctx::default()).unwrap();
     let mut b = batches();
     b.sort();
     assert_eq!(b, ["batch 3 p0", "batch 3 p1"], "one event for each player");
@@ -723,7 +723,7 @@ fn mox_diamond_land_is_a_discard_both_sites() {
         let mox = hand(&mut g, P0, &["Mox Diamond"])[0];
         let sw = hand(&mut g, P0, &["Swamp"])[0];
         if entered == "cast" {
-            cast::cast_card(&mut g, P0, mox, "hand", Ctx::default()).unwrap();
+            let _ = cast::cast_card(&mut g, P0, mox, "hand", Ctx::default()).unwrap();
         } else {
             g.player_mut(P0).hand.retain(|&x| x != mox);
             zones::enter(&mut g, P0, mox, zones::Enter { was_cast: false, ..Default::default() }).unwrap();
@@ -741,7 +741,7 @@ fn mox_diamond_land_is_a_discard_both_sites() {
     perm(&mut g, P0, PROBE);
     let mox = hand(&mut g, P0, &["Mox Diamond"])[0];
     hand(&mut g, P0, &["Dark Ritual"]);
-    cast::cast_card(&mut g, P0, mox, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, mox, "hand", Ctx::default()).unwrap();
     assert!(g.player(P0).gy.contains(&mox) && logged().is_empty());
 }
 
@@ -757,7 +757,7 @@ fn mox_diamond_a_person_picks_the_land_or_none() {
             Some(0)
         }
     });
-    cast::cast_card(&mut g, P0, mox, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, mox, "hand", Ctx::default()).unwrap();
     assert!(g.player(P0).gy.contains(&lands_in_hand[1]) && g.player(P0).hand.contains(&lands_in_hand[0]));
     assert!(questions(&h).iter().any(|q| q.starts_with("Mox Diamond: discard which land card instead?")));
     // none: the Mox goes to the graveyard and the land stays
@@ -765,7 +765,7 @@ fn mox_diamond_a_person_picks_the_land_or_none() {
     let mox = hand(&mut g, P0, &["Mox Diamond"])[0];
     let sw = hand(&mut g, P0, &["Swamp"])[0];
     person(&mut g, P0, |_, _| None);
-    cast::cast_card(&mut g, P0, mox, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, mox, "hand", Ctx::default()).unwrap();
     assert!(g.player(P0).gy.contains(&mox) && g.player(P0).hand.contains(&sw));
 }
 
@@ -775,7 +775,7 @@ fn mox_diamond_never_discards_an_exiled_land_held_in_the_hand() {
     let mox = hand(&mut g, P0, &["Mox Diamond"])[0];
     let sw = hand(&mut g, P0, &["Swamp"])[0];
     g.player_mut(P0).impulse.push(sw); // an exiled card the player may play
-    cast::cast_card(&mut g, P0, mox, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, mox, "hand", Ctx::default()).unwrap();
     assert!(g.player(P0).gy.contains(&mox), "the only land card is in exile: no land to discard");
     assert!(g.player(P0).hand.contains(&sw));
 }
@@ -788,7 +788,7 @@ fn mox_diamond_with_construct_replays_the_land() {
     perm(&mut g, P0, CONSTRUCT);
     let mox = hand(&mut g, P0, &["Mox Diamond"])[0];
     let sw = hand(&mut g, P0, &["Swamp"])[0];
-    cast::cast_card(&mut g, P0, mox, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, mox, "hand", Ctx::default()).unwrap();
     assert!(g.player(P0).hand.contains(&sw), "Construct exiled the discarded land: it is back, playable this turn");
     assert!(g.player(P0).impulse.contains(&sw));
     assert!(!g.player(P0).gy.contains(&sw));

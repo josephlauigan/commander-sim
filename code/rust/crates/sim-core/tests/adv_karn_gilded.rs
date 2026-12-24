@@ -506,7 +506,7 @@ fn a_metamorph_copy_of_karn_draws_for_the_original_and_the_legend_rule_keeps_the
     let a = perm(&mut g, P0, KARN);
     let meta = hand(&mut g, P0, &["Phyrexian Metamorph"])[0];
     let before = hand_size(&g) - 1;
-    cast_card(&mut g, P0, meta, "hand", Ctx::default()).unwrap();
+    let _ = cast_card(&mut g, P0, meta, "hand", Ctx::default()).unwrap();
     let drew = hand_size(&g) - before;
     let on: Vec<_> =
         g.player(P0).perms.iter().filter(|&&m| g.perm(m).on_bf).map(|&m| g.perm(m).name.to_string()).collect();

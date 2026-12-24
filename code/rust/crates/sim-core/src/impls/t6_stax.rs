@@ -169,7 +169,9 @@ fn obedience_extort(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res
         return Ok(());
     }
     let Some(sym) = hybrid(g) else { return Ok(()) };
-    pay(g, caster, 0, sym, false)?;
+    if !pay(g, caster, 0, sym, false)?.checked() {
+        return Ok(());
+    }
     let mut n = 0;
     for q in g.opps(caster).collect::<Vec<_>>() {
         lose_life(g, q, 1, Some(caster), intern("drain"), None)?;

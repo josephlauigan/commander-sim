@@ -270,7 +270,7 @@ fn brain_freeze_copies() {
     let mut g = board(2, 0, 20);
     let bf = hand(&mut g, P0, &["Brain Freeze"])[0];
     let ctx = Ctx { storm: Some(2), mill: vec![P1, P1, P1], ..Ctx::default() };
-    cast::cast_card(&mut g, P0, bf, "hand", ctx).unwrap();
+    let _ = cast::cast_card(&mut g, P0, bf, "hand", ctx).unwrap();
     assert_eq!(g.player(P1).library.len(), 20 - 9);
 }
 
@@ -279,7 +279,7 @@ fn grapeshot_kills_the_lowest_life_first() {
     let mut g = board(0, 2, 20);
     g.player_mut(P1).life = 3;
     let gs = hand(&mut g, P0, &["Grapeshot"])[0];
-    cast::cast_card(&mut g, P0, gs, "hand", Ctx { storm: Some(4), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, gs, "hand", Ctx { storm: Some(4), ..Ctx::default() }).unwrap();
     assert!(!g.player(P1).alive);
     assert_eq!(g.players[2..].iter().map(|q| 40 - q.life).sum::<i32>(), 2);
 }

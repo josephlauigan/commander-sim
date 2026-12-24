@@ -310,7 +310,7 @@ pub fn bridge_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
     if !pick_now(g, p, src, eot).is_some_and(|(_, v)| v >= MIN_VALUE) {
         return Ok(false);
     }
-    if !pay(g, p, cost, "", false)? {
+    if !pay(g, p, cost, "", false)?.ok() {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true; // the {T} cost

@@ -965,7 +965,9 @@ pub(crate) fn kefka_ruin_do(g: &mut Game, src: PermId, p: PlayerId) -> Res<bool>
     if !g.perm(src).on_bf || g.perm(src).owner != p || !can_pay(g, p, 8, "", false) {
         return Ok(false);
     }
-    pay(g, p, 8, "", false)?;
+    if !pay(g, p, 8, "", false)?.checked() {
+        return Ok(false);
+    }
     ability_run(g, p, Some(src), None, "{8}: each opponent sacrifices a permanent", Some(7.0), None, |g| {
         for q in g.opps(p).collect::<Vec<_>>() {
             if crate::human::is_human(g, q) {
@@ -1248,7 +1250,9 @@ fn mirror_imprint(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    pay(g, p, cmc, "", false)?;
+    if !pay(g, p, cmc, "", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(m).tapped = true;
     let pl = g.player_mut(p);
     remove_card(&mut pl.hand, c);
@@ -1832,7 +1836,9 @@ fn nim_return(g: &mut Game, src: Src, m: PermId) -> Res {
     if pval(g, m) < 3.0 && etb_value(g, p, m) < 2.5 {
         return Ok(());
     }
-    pay(g, p, 4, "", false)?;
+    if !pay(g, p, 4, "", false)?.checked() {
+        return Ok(());
+    }
     if !g.player(p).gy.contains(&cd) {
         // left the graveyard while paying (a Treasure's sacrifice set off a sweep): no return
         crate::glog!(g, "    {} pays 4, but {name} has left the graveyard", g.player(p).name);
@@ -2639,7 +2645,9 @@ fn prepared_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.perm(src).data.truthy(DataKey::Prepared) || !can_pay(g, p, gn, pips, false) {
         return Ok(false);
     }
-    pay(g, p, gn, pips, false)?;
+    if !pay(g, p, gn, pips, false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
     cast_copy(g, p, Some(arg as u8), Some(spell), instant, 4.0)?;
     Ok(true)
@@ -3089,7 +3097,9 @@ fn recon_cycle_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)?.checked() {
+        return Ok(false);
+    }
     crate::engine::zones::discard_cards(g, p, &[c])?; // cycling discards it: a cost
     draw(g, p, 1, false)?;
     Ok(true)
@@ -4833,7 +4843,9 @@ fn sneak_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.perm(src).on_bf || g.perm(src).phased || !can_pay(g, p, 0, "R", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "R", false)?;
+    if !pay(g, p, 0, "R", false)?.checked() {
+        return Ok(false);
+    }
     ability_run(
         g,
         p,

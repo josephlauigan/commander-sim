@@ -251,7 +251,7 @@ fn exquisite_blood_and_sanguine_bond_loop_ends_without_a_panic() {
     perm(&mut g, P0, "Exquisite Blood");
     perm(&mut g, P0, "Sanguine Bond");
     let ritual = hand(&mut g, P0, &["Dark Ritual"])[0];
-    cast::cast_card(&mut g, P0, ritual, "hand", Ctx::default()).unwrap(); // (the game ends inside the cast)
+    let _ = cast::cast_card(&mut g, P0, ritual, "hand", Ctx::default()).unwrap(); // (the game ends inside the cast)
     assert!(!g.player(P1).alive, "the black spell started the loop, and it runs until the opponent is dead");
     assert!(life_of(&g, P0) > 40);
     assert_eq!(g.resolving, 0, "the loop holds nothing back");

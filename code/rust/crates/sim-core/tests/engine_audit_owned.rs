@@ -44,7 +44,7 @@ fn library(g: &mut Game, p: PlayerId, names: &[&str]) {
 // cast_card is the engine's already-paid cast entry; payment is tested separately where relevant.
 fn resolve(g: &mut Game, p: PlayerId, name: &str) -> CardId {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
     c
 }
 
@@ -1200,7 +1200,7 @@ fn clean_vivid_meadow_has_two_charges() {
     let l = lands(&mut g, P, "Vivid Meadow", 1, false)[0];
     for _ in 0..2 {
         g.perm_mut(l).tapped = false;
-        assert!(mana::pay(&mut g, P, 0, "U", false).unwrap());
+        assert!(parts::pay(&mut g, P, 0, "U", false).unwrap());
     }
     g.perm_mut(l).tapped = false;
     assert!(!mana::can_pay(&g, P, 0, "U", false) && mana::can_pay(&g, P, 0, "W", false), "only {{W}} is left");
@@ -1221,7 +1221,7 @@ fn clean_captain_lannery_storm_grows_with_a_treasure_spent_on_mana() {
     let mut g = game();
     let m = perm(&mut g, P, "Captain Lannery Storm");
     zones::add_treasure(&mut g, P, 1).unwrap();
-    assert!(mana::pay(&mut g, P, 0, "U", false).unwrap());
+    assert!(parts::pay(&mut g, P, 0, "U", false).unwrap());
     stack::settle_stack(&mut g).unwrap();
     assert_eq!(values::epow(&g, m), 3, "a Treasure was sacrificed");
 }
@@ -1793,10 +1793,10 @@ fn clean_talismans_hurt_only_for_colour() {
     ] {
         let mut g = game();
         let t = perm(&mut g, P, name);
-        assert!(mana::pay(&mut g, P, 1, "", false).unwrap());
+        assert!(parts::pay(&mut g, P, 1, "", false).unwrap());
         assert_eq!(g.player(P).life, 40, "{name}: colourless is free");
         g.perm_mut(t).tapped = false;
-        assert!(mana::pay(&mut g, P, 0, colour, false).unwrap());
+        assert!(parts::pay(&mut g, P, 0, colour, false).unwrap());
         assert_eq!(g.player(P).life, 39, "{name}: a colour costs one");
     }
 }

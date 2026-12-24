@@ -8,6 +8,7 @@ use sim_core::engine::{cast, combat, removal, values, zones};
 use sim_core::hooks::Opt;
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::state::{Ctx, DataKey, Game};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -240,7 +241,7 @@ fn faeburrow_elder_scales_with_colours_and_taps_for_each() {
     assert_eq!(sim_core::engine::mana::total_mana(&g, P0, false), 3 + 0);
     assert!(sim_core::engine::mana::can_pay(&g, P0, 0, "GWU", false), "one mana of each colour");
     assert!(!sim_core::engine::mana::can_pay(&g, P0, 0, "GGW", false), "but only one of each");
-    assert!(sim_core::engine::mana::pay(&mut g, P0, 0, "GWU", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "GWU", false).unwrap());
     assert!(g.perm(e).tapped);
 }
 
@@ -1208,7 +1209,7 @@ fn gut_shot_deals_one_damage_to_a_player_too() {
     let mut g = kraum_tbl();
     lands(&mut g, P0, "Mountain", 1, false);
     let c = hand(&mut g, P0, &["Gut Shot"])[0];
-    sim_core::engine::mana::pay(&mut g, P0, 0, "R", false).unwrap();
+    parts::pay(&mut g, P0, 0, "R", false).unwrap();
     let mut ctx = Ctx::default();
     ctx.face = Some(P1);
     assert!(cast::cast_card(&mut g, P0, c, "hand", ctx).map(sim_core::engine::cast::CastOutcome::resolved).unwrap());

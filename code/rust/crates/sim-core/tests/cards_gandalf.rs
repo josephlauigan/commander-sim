@@ -246,7 +246,7 @@ fn gandalf_adds_nothing_to_a_cast_trigger() {
     g.active = Some(P1);
     for n in ["Opt", "Brainstorm"] {
         let c = hand(&mut g, P1, &[n])[0];
-        cast::cast_card(&mut g, P1, c, "hand", Ctx::default()).unwrap();
+        let _ = cast::cast_card(&mut g, P1, c, "hand", Ctx::default()).unwrap();
     }
     assert_eq!(g.player(P0).treasures, t0 + 1, "a cast is not an entering");
 }

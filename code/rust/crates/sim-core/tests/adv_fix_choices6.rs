@@ -442,7 +442,7 @@ fn a_person_with_angels_grace_is_asked_before_an_outright_win() {
     g.humans.add(Q, h);
     g.player_mut(P).library.clear();
     let c = hand(&mut g, P, &["Thassa's Oracle"])[0];
-    cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
     let v = asked.lock().unwrap().clone();
     println!("{v:?} {:?}", g.winner);
     assert!(v.iter().any(|x| x.contains("combo loop")), "{v:?}");

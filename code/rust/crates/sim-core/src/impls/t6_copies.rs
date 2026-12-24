@@ -462,7 +462,9 @@ pub fn camera_copy(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
     if it.controller != q || it.countered || !crate::engine::stack::copyable(&it) || !can_pay(g, q, 2, "", false) {
         return Ok(false);
     }
-    pay(g, q, 2, "", false)?;
+    if !pay(g, q, 2, "", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(cam).tapped = true;
     let n = g.perm(cam).data.int(DataKey::Counters);
     g.perm_mut(cam).data.set(DataKey::Counters, Val::Int(n - 1));

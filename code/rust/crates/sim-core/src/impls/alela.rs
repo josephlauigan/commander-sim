@@ -487,7 +487,9 @@ fn transmute_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    pay(g, p, 1, "UU", false)?;
+    if !pay(g, p, 1, "UU", false)?.checked() {
+        return Ok(false);
+    }
     crate::engine::zones::discard_cards(g, p, &[c])?; // the discard is a cost
     let imp = super::t6_blue::transmute_imp(g, p);
     ability_run_w(g, p, None, Some(c), "transmute", imp, None, 0.0, |g, _is_copy| {
@@ -1204,7 +1206,9 @@ fn thopter_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).gy.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)?.checked() {
+        return Ok(false);
+    }
     if !g.player(p).unearthed.contains(&c) {
         g.player_mut(p).unearthed.push(c);
     }
@@ -1586,7 +1590,9 @@ fn voucher_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)?;
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     die(g, src, "sac")?; // the sacrifice is a cost
     if !ability_window(g, p, Some(src), "shuffle cards from hand into the library, draw that many", None, None)? {
@@ -1721,7 +1727,9 @@ fn mirror_become(g: &mut Game, src: PermId, p: PlayerId, t: PermId) -> Res<bool>
     {
         return Ok(false);
     }
-    pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)?;
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)?.checked() {
+        return Ok(false);
+    }
     if !ability_window(g, p, Some(src), &format!("becomes a copy of {}", name_of(g, t)), None, Some(t))? {
         return Ok(true);
     }
@@ -2042,7 +2050,9 @@ fn patriarch_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
             break;
         }
         let Some(cost) = patriarch_costs(g, p, src, 1).and_then(|v| v.first().copied()) else { break };
-        pay(g, p, 2, "B", false)?;
+        if !pay(g, p, 2, "B", false)?.checked() {
+            break;
+        }
         match cost {
             Pay::Sac(m) => die(g, m, "sac")?,
             Pay::Gy(c) => {
@@ -2184,7 +2194,9 @@ pub(crate) fn chimes_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Re
     {
         return Ok(false);
     }
-    pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 3, 0), "", false)?;
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 3, 0), "", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     die(g, src, "sac")?;
     ability_run(g, p, Some(src), None, "return all enchantment cards from the graveyard to hand", None, None, |g| {

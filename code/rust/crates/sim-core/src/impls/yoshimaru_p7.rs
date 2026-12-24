@@ -312,7 +312,7 @@ fn takenuma_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !crate::engine::values::hand_proper(g, p).contains(&c) || !can_pay(g, p, cost, "B", false) {
         return Ok(false);
     }
-    if !pay(g, p, cost, "B", false)? {
+    if !pay(g, p, cost, "B", false)?.ok() {
         return Ok(false);
     }
     takenuma_channel(g, p, c)?;

@@ -37,7 +37,9 @@ fn maelstrom(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     if let Some(why) = mana::cost_problem(g, p, 4, "") {
         return Ok(Some(format!("Can't activate Maelstrom of the Spirit Dragon. {why}")));
     }
-    mana::pay_from_pool(g, p, 4, "");
+    if let Some(why) = mana::pay_from_pool(g, p, 4, "") {
+        return Ok(Some(why));
+    }
     g.perm_mut(l).tapped = true;
     let cd = g.perm(l).card();
     crate::glog!(g, "  {} sacrifices Maelstrom of the Spirit Dragon", g.player(p).name);

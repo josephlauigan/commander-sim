@@ -986,8 +986,8 @@ fn attempt_run(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
         }
     }
     let (gn, pips) = cmb.mana;
-    if gn > 0 || !pips.is_empty() {
-        pay(g, p, gn, pips, false)?;
+    if (gn > 0 || !pips.is_empty()) && !pay(g, p, gn, pips, false)?.checked() {
+        return Ok(false);
     }
     // the Power Artifact route is read again once the table has had its window: the Aura still on that Monolith, the
     // Monolith still p's and not locked (the Rings route is not)
@@ -1030,8 +1030,8 @@ fn finish_line(g: &mut Game, p: PlayerId, cmb: &Combo, takes: Option<Takes>) -> 
 
 fn run_line(g: &mut Game, p: PlayerId, cmb: &Combo, takes: Option<Takes>) -> Res<bool> {
     let (gn, pips) = cmb.mana;
-    if gn > 0 || !pips.is_empty() {
-        pay(g, p, gn, pips, false)?;
+    if (gn > 0 || !pips.is_empty()) && !pay(g, p, gn, pips, false)?.ok() {
+        return Ok(false); // the line's own mana is not there: nothing of it happens
     }
     let mut earlier: Option<CardId> = None; // --- t6-stops: the last answer an earlier step met
     for (n, st) in cmb.steps.iter().enumerate() {
@@ -1041,12 +1041,10 @@ fn run_line(g: &mut Game, p: PlayerId, cmb: &Combo, takes: Option<Takes>) -> Res
             StepKind::Spell | StepKind::Engine => (st.run)(g, p)?,
             StepKind::Trigger | StepKind::Ability | StepKind::Equip => {
                 let (cg, cp) = st.pay;
-                if !can_pay(g, p, cg, cp, false) {
+                if !can_pay(g, p, cg, cp, false) || ((cg > 0 || !cp.is_empty()) && !pay(g, p, cg, cp, false)?.checked())
+                {
                     false
                 } else {
-                    if cg > 0 || !cp.is_empty() {
-                        pay(g, p, cg, cp, false)?;
-                    }
                     let src = (st.src)(g, p);
                     if st.kind == StepKind::Equip {
                         // model-gaps-a4: the equip is on the stack as a copyable ability (Camera, Rings)
@@ -1975,13 +1973,13 @@ fn probe_spell(probe: &mut Game, p: PlayerId, c: CardId, i: usize, resolved: boo
     public_hand(probe, p, c, i, held);
     let pl = probe.player(p);
     let out = pl.perms.iter().chain(&pl.lands).any(|&m| probe.perm(m).cd == Some(c));
-    if !out && !pl.cmds_in_zone().any(|x| x == c) {
-        if !(resolved && probe.db.get(c).perm && crate::engine::zones::place_quietly(probe, p, c).is_ok()) {
-            probe.player_mut(p).hand.push(c);
-            if casting {
-                let cost = crate::engine::mana::cost_of(probe, p, c);
-                probe.player_mut(p).mana.add(crate::engine::pool::Kind::Any, cost.total());
-            }
+    let held_back = !out && !pl.cmds_in_zone().any(|x| x == c);
+    // (a permanent spell that resolved is on the battlefield already)
+    if held_back && !(resolved && probe.db.get(c).perm && crate::engine::zones::place_quietly(probe, p, c).is_ok()) {
+        probe.player_mut(p).hand.push(c);
+        if casting {
+            let cost = crate::engine::mana::cost_of(probe, p, c);
+            probe.player_mut(p).mana.add(crate::engine::pool::Kind::Any, cost.total());
         }
     }
 }

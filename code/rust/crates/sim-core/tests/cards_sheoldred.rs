@@ -27,7 +27,7 @@ fn life(g: &Game, p: PlayerId) -> i32 {
 
 fn cast_spell(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> CardId {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", ctx).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", ctx).unwrap();
     c
 }
 
@@ -816,7 +816,7 @@ fn dark_deal_discards_every_hand_and_draws_one_fewer() {
     let d = hand(&mut g, P0, &["Dark Deal", "Terror", "Terror", "Terror"])[0];
     hand(&mut g, P1, &["Terror", "Terror", "Terror", "Terror", "Terror"]);
     hand(&mut g, P1, &["Terror"]);
-    cast::cast_card(&mut g, P0, d, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, d, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).hand.len(), 2, "3 cards left in hand, draws 3 - 1");
     assert_eq!(g.player(P1).hand.len(), 5, "6 cards, draws 5");
     assert!(in_gy(&g, P0, "Dark Deal"));
@@ -830,7 +830,7 @@ fn dark_deal_with_one_card_or_none_draws_nothing_and_feeds_sheoldred_otherwise()
     lands(&mut g, P0, "Swamp", 3, false);
     let d = hand(&mut g, P0, &["Dark Deal"])[0];
     hand(&mut g, P1, &["Terror"]);
-    cast::cast_card(&mut g, P0, d, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, d, "hand", Ctx::default()).unwrap();
     assert_eq!((g.player(P0).hand.len(), g.player(P1).hand.len()), (0, 0));
     assert_eq!(life(&g, P1), 40);
     let mut g = game();
@@ -838,7 +838,7 @@ fn dark_deal_with_one_card_or_none_draws_nothing_and_feeds_sheoldred_otherwise()
     lands(&mut g, P0, "Swamp", 3, false);
     let d = hand(&mut g, P0, &["Dark Deal"])[0];
     hand(&mut g, P1, &["Terror", "Terror", "Terror", "Terror"]);
-    cast::cast_card(&mut g, P0, d, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, d, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P1).hand.len(), 3);
     assert_eq!(life(&g, P1), 40 - 6, "Sheoldred drains 2 per redrawn card");
 }
@@ -848,7 +848,7 @@ fn painful_lesson_draws_two_then_loses_two() {
     let mut g = game();
     lands(&mut g, P0, "Swamp", 3, false);
     let c = hand(&mut g, P0, &["Painful Lesson"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { face: Some(P1), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { face: Some(P1), ..Ctx::default() }).unwrap();
     assert_eq!((g.player(P1).hand.len(), life(&g, P1)), (2, 38));
     assert_eq!(life(&g, P0), 40);
 }
@@ -1135,7 +1135,7 @@ fn mind_stone_commanders_sphere_and_charcoal_diamond_make_mana() {
     for (name, tapped) in [("Mind Stone", false), ("Commander's Sphere", false), ("Charcoal Diamond", true)] {
         let mut g = game();
         let c = hand(&mut g, P0, &[name])[0];
-        cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+        let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
         let m = on_bf(&g, P0, name).unwrap_or_else(|| panic!("{name} is on the battlefield"));
         assert_eq!(g.perm(m).tapped, tapped, "{name} entering tapped?");
         g.perm_mut(m).tapped = false;

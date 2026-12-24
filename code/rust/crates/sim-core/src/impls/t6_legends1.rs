@@ -61,7 +61,9 @@ pub fn derevi_person(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<Option<
             None => return Ok(Some(None)),
         }
     }
-    crate::human::mana::pay_from_pool(g, p, 1, "GWU");
+    if let Some(why) = crate::human::mana::pay_from_pool(g, p, 1, "GWU") {
+        return Ok(Some(Some(why)));
+    }
     derevi_enter(g, p, c)?;
     Ok(Some(None))
 }
@@ -83,7 +85,9 @@ fn derevi_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !derevi_ability_ok(g, p, c) || !can_pay(g, p, 1, "GWU", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "GWU", false)?;
+    if !pay(g, p, 1, "GWU", false)?.checked() {
+        return Ok(false);
+    }
     derevi_enter(g, p, c)?;
     Ok(true)
 }
@@ -213,7 +217,8 @@ fn emiel_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     };
     // ("you may pay": a person is asked at resolution; for the AI this is `trigger_window`, its value test above)
     let ask = "Emiel the Blessed: pay {G/W} for a +1/+1 counter?";
-    if !may_window_ask(g, p, Some(src), "pay {G/W} for a +1/+1 counter", None, ask)? || !pay(g, p, 0, col, false)? {
+    if !may_window_ask(g, p, Some(src), "pay {G/W} for a +1/+1 counter", None, ask)? || !pay(g, p, 0, col, false)?.ok()
+    {
         return Ok(());
     }
     let n = if crate::engine::values::has_type(g, m, "unicorn") { 2 } else { 1 };
@@ -572,7 +577,7 @@ fn deadpool_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
 }
 
 fn deadpool_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !live(g, src) || owner(g, src) != p || !pay(g, p, 3, "", false)? {
+    if !live(g, src) || owner(g, src) != p || !pay(g, p, 3, "", false)?.ok() {
         return Ok(false);
     }
     crate::glog!(g, "  {} sacrifices Deadpool", g.player(p).name);

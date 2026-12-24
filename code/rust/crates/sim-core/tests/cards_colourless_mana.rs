@@ -177,7 +177,7 @@ fn void_mirror_sees_any_colour_mana_as_coloured() {
         let (gn, pips) = cost_of(&g, P0, c);
         assert_eq!((gn, pips.as_str()), (3, "C"));
         assert!(pay_spell(&mut g, P0, c, gn, &pips, false).unwrap());
-        cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+        let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
         g.player(P0).gy.contains(&c)
     };
     assert!(!cast_seer(true), "Coalition Relic's mana is coloured: Void Mirror does not counter it");
@@ -460,16 +460,16 @@ fn casting_a_colourless_spell_gains_two_life() {
     perm(&mut g, P0, "Forsaken Monument");
     let life = g.player(P0).life;
     let sol = hand(&mut g, P0, &["Sol Ring"])[0];
-    cast::cast_card(&mut g, P0, sol, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, sol, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).life, life + 2, "Sol Ring is a colourless spell");
     let elf = hand(&mut g, P0, &["Llanowar Elves"])[0];
-    cast::cast_card(&mut g, P0, elf, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, elf, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).life, life + 2, "a green spell gains nothing");
     // a card cast from the library (a cascade) is cast
     let mind = take(&mut g, P0, "Mind Stone");
     g.player_mut(P0).library.push(mind);
     g.player_mut(P0).library.pop();
-    cast::cast_card(&mut g, P0, mind, "lib", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, mind, "lib", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).life, life + 4, "a colourless spell cast by cascade");
 }
 
@@ -479,14 +479,14 @@ fn an_opponents_colourless_spell_gains_the_monuments_controller_nothing() {
     perm(&mut g, P0, "Forsaken Monument");
     let life = g.player(P0).life;
     let sol = hand(&mut g, P1, &["Sol Ring"])[0];
-    cast::cast_card(&mut g, P1, sol, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P1, sol, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).life, life, "'whenever you cast': only its controller's spells");
     // and an opponent's Monument does nothing for a spell of mine
     let mut g = tbl();
     perm(&mut g, P1, "Forsaken Monument");
     let life = g.player(P0).life;
     let sol = hand(&mut g, P0, &["Sol Ring"])[0];
-    cast::cast_card(&mut g, P0, sol, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, sol, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).life, life);
 }
 

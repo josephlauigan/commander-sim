@@ -325,7 +325,7 @@ fn a_clone_of_karn_counts_the_original() {
     perm(&mut g, P0, KARN);
     let meta = hand(&mut g, P0, &["Phyrexian Metamorph"])[0];
     let before = hand_size(&g) - 1; // the Metamorph leaves the hand
-    cast_card(&mut g, P0, meta, "hand", Ctx::default()).unwrap();
+    let _ = cast_card(&mut g, P0, meta, "hand", Ctx::default()).unwrap();
     assert_eq!(hand_size(&g), before + 5, "the copy draws for the original Karn: five colours");
     let karns = g.player(P0).perms.iter().filter(|&&m| g.perm(m).on_bf && &*g.perm(m).name == KARN).count();
     assert_eq!(karns, 1, "the legend rule keeps one of the two");
@@ -339,7 +339,7 @@ fn cursed_mirror_copy_of_an_opponents_karn_counts_only_its_own_controllers_artif
     perm(&mut g, P0, COURIER);
     let mirror = hand(&mut g, P0, &["Cursed Mirror"])[0];
     let before = hand_size(&g) - 1;
-    cast_card(&mut g, P0, mirror, "hand", Ctx::default()).unwrap();
+    let _ = cast_card(&mut g, P0, mirror, "hand", Ctx::default()).unwrap();
     let copy = g
         .player(P0)
         .perms

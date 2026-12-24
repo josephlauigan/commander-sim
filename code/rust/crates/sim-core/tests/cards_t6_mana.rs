@@ -6,6 +6,7 @@ use sim_core::engine::pool::Kind;
 use sim_core::hooks::Opt;
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::state::Game;
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -65,7 +66,7 @@ fn desperate_ritual_adds_rrr_for_two_mana() {
     let mut g = tbl();
     lands(&mut g, P0, "Mountain", 2, false);
     let c = hand(&mut g, P0, &["Desperate Ritual"])[0];
-    assert!(sim_core::engine::mana::pay(&mut g, P0, 1, "R", false).unwrap(), "{{1}}{{R}}");
+    assert!(parts::pay(&mut g, P0, 1, "R", false).unwrap(), "{{1}}{{R}}");
     assert!(
         sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", Default::default())
             .map(sim_core::engine::cast::CastOutcome::resolved)
@@ -83,7 +84,7 @@ fn rite_of_flame_adds_rr_and_one_more_per_copy_in_a_graveyard() {
     let mut g = tbl();
     lands(&mut g, P0, "Mountain", 1, false);
     let c = hand(&mut g, P0, &["Rite of Flame"])[0];
-    assert!(sim_core::engine::mana::pay(&mut g, P0, 0, "R", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "R", false).unwrap());
     assert!(
         sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", Default::default())
             .map(sim_core::engine::cast::CastOutcome::resolved)
@@ -152,7 +153,8 @@ fn manifold_key_makes_the_best_attacker_unblockable_for_three() {
 // ======================================================== Honor-Worn Shaku
 #[test]
 fn shaku_taps_a_legendary_permanent_to_untap_for_more_mana() {
-    use sim_core::engine::mana::{can_pay, pay, total_mana};
+    use sim_core::engine::mana::{can_pay, total_mana};
+    use sim_core::testkit::parts::pay;
     let mut g = tbl();
     let shaku = perm(&mut g, P0, "Honor-Worn Shaku");
     assert_eq!(total_mana(&g, P0, false), 1, "just {{C}} with no legendary permanent");
@@ -166,7 +168,8 @@ fn shaku_taps_a_legendary_permanent_to_untap_for_more_mana() {
 
 #[test]
 fn shaku_uses_one_mana_when_only_one_is_needed() {
-    use sim_core::engine::mana::{pay, total_mana};
+    use sim_core::engine::mana::total_mana;
+    use sim_core::testkit::parts::pay;
     let mut g = tbl();
     let shaku = perm(&mut g, P0, "Honor-Worn Shaku");
     let apple = perm(&mut g, P0, "Apple of Eden, Isu Relic");
@@ -188,7 +191,8 @@ fn shaku_does_not_tap_a_creature_that_can_attack() {
 // ======================================================== Metalworker
 #[test]
 fn metalworker_makes_cc_for_each_artifact_card_in_hand() {
-    use sim_core::engine::mana::{pay, total_mana};
+    use sim_core::engine::mana::total_mana;
+    use sim_core::testkit::parts::pay;
     let mut g = tbl();
     let mw = perm(&mut g, P0, "Metalworker");
     assert_eq!(total_mana(&g, P0, false), 0, "no artifact card revealed, no mana");
@@ -212,7 +216,8 @@ fn metalworker_is_summoning_sick_like_any_creature() {
 // ======================================================== Treasonous Ogre
 #[test]
 fn treasonous_ogre_pays_three_life_per_red_mana_after_lands() {
-    use sim_core::engine::mana::{can_pay, pay, total_mana};
+    use sim_core::engine::mana::{can_pay, total_mana};
+    use sim_core::testkit::parts::pay;
     let mut g = tbl();
     lands(&mut g, P0, "Mountain", 2, false);
     let ogre = perm(&mut g, P0, "Treasonous Ogre");
@@ -280,8 +285,9 @@ fn ignoble_hierarch_taps_for_b_r_or_g_and_has_exalted() {
 // ======================================================== Jeweled Amulet
 #[test]
 fn jeweled_amulet_stores_a_mana_of_the_noted_type_for_later() {
-    use sim_core::engine::mana::{can_pay, pay, total_mana};
+    use sim_core::engine::mana::{can_pay, total_mana};
     use sim_core::state::{DataKey, Val};
+    use sim_core::testkit::parts::pay;
     let mut g = tbl();
     lands(&mut g, P0, "Plains", 2, false);
     let am = perm(&mut g, P0, "Jeweled Amulet");
@@ -458,7 +464,7 @@ fn a_land_tapped_for_more_than_the_payment_uses_floats_the_rest() {
     sim_core::testkit::lands(&mut g, p, "Gaea's Cradle", 1, false);
     sim_core::testkit::lands(&mut g, p, "Plains", 1, false);
     assert_eq!(sim_core::engine::mana::total_mana(&g, p, false), 5);
-    assert!(sim_core::engine::mana::pay(&mut g, p, 0, "WG", false).unwrap());
+    assert!(parts::pay(&mut g, p, 0, "WG", false).unwrap());
     assert_eq!(g.player(p).mana.get(Kind::G), 3, "Cradle made four green, one was spent");
     assert!(sim_core::engine::mana::can_pay(&g, p, 0, "GGG", false), "the three float for the next payment");
 }

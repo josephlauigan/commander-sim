@@ -13,6 +13,7 @@ use sim_core::flow::Res;
 use sim_core::hooks::{Call, Event, Src};
 use sim_core::ids::CardId;
 use sim_core::state::{CopyExc, Ctx, DataKey, Step, Val};
+use sim_core::testkit::parts;
 use std::{cell::RefCell, sync::Arc};
 
 const NOBLE: &str = "Falkenrath Noble";
@@ -441,7 +442,7 @@ fn land_city_of_traitors_double_check_only_sacrifices_city_once() {
 }
 fn landfall_payment(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if p == g.perm(src).owner {
-        let paid = sim_core::engine::mana::pay(g, p, 1, "", false)?;
+        let paid = parts::pay(g, p, 1, "", false)?;
         SEEN.with(|s| s.borrow_mut().push((format!("paid={paid}"), vec![], 0, 0)));
     }
     Ok(())

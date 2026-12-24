@@ -26,7 +26,7 @@ fn named(g: &Game, p: PlayerId, name: &str) -> Vec<PermId> {
 
 fn cast_free(g: &mut Game, p: PlayerId, name: &str) -> CardId {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
     c
 }
 
@@ -269,7 +269,7 @@ fn fateful_absence_destroys_and_the_controller_investigates() {
     let mut g = tbl();
     let t = token(&mut g, P1, 3);
     let c = hand(&mut g, P0, &["Fateful Absence"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(t), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(t), ..Ctx::default() }).unwrap();
     assert!(!g.perm(t).on_bf);
     assert_eq!(g.player(P1).clues, 1);
     assert_eq!(g.player(P0).clues, 0);

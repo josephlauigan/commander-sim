@@ -137,7 +137,7 @@ fn starting_town_coloured_mana_costs_one_life() {
     // Oracle: {T}, Pay 1 life; engine/mana.rs:1161.
     let mut g = game();
     lands(&mut g, P, "Starting Town", 1, false);
-    assert!(mana::pay(&mut g, P, 0, "U", false).unwrap());
+    assert!(parts::pay(&mut g, P, 0, "U", false).unwrap());
     assert_eq!(g.player(P).life, 39, "the coloured ability costs one life");
 }
 
@@ -147,7 +147,7 @@ fn tarnished_citadel_coloured_mana_deals_three_damage() {
     // Oracle: coloured ability deals 3 damage; engine/mana.rs:1161.
     let mut g = game();
     lands(&mut g, P, "Tarnished Citadel", 1, false);
-    assert!(mana::pay(&mut g, P, 0, "G", false).unwrap());
+    assert!(parts::pay(&mut g, P, 0, "G", false).unwrap());
     assert_eq!(g.player(P).life, 37, "Citadel's coloured ability deals three damage");
 }
 
@@ -280,7 +280,7 @@ fn yawgmoths_will_exiles_a_recast_lotus_petal_on_sacrifice() {
     resolve(&mut g, P, "Yawgmoth's Will");
     assert!(g.player(P).yawg);
     assert!(brain::do_cast(&mut g, P, petal, Some("yawg")).unwrap());
-    assert!(mana::pay(&mut g, P, 0, "G", false).unwrap());
+    assert!(parts::pay(&mut g, P, 0, "G", false).unwrap());
     let exiled_on_sacrifice = g.player(P).exile.contains(&petal);
     let recast =
         if g.player(P).gy.contains(&petal) { brain::do_cast(&mut g, P, petal, Some("yawg")).unwrap() } else { false };
@@ -425,7 +425,7 @@ macro_rules! dork_attack {
                 );
             }
             assert!(!mana::can_pay(&g, P, 0, "C", false), "coloured mana is not colourless");
-            assert!(mana::pay(&mut g, P, 0, &$colours[..1], false).unwrap());
+            assert!(parts::pay(&mut g, P, 0, &$colours[..1], false).unwrap());
             assert!(g.perm(m).tapped);
             assert_eq!(mana::total_mana(&g, P, false), 0, "cannot tap twice");
         }
@@ -919,7 +919,7 @@ fn sandstone_needle_is_sacrificed_after_second_use() {
     let l = lands(&mut g, P, "Sandstone Needle", 1, false)[0];
     for _ in 0..2 {
         g.perm_mut(l).tapped = false;
-        assert!(mana::pay(&mut g, P, 0, "RR", false).unwrap());
+        assert!(parts::pay(&mut g, P, 0, "RR", false).unwrap());
     }
     assert!(!g.player(P).lands.contains(&l), "after two depletion counters are removed, Needle must be sacrificed");
 }

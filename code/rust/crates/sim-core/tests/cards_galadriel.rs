@@ -14,6 +14,7 @@ use sim_core::hooks::{Action, Opt};
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::impls::galadriel as gal;
 use sim_core::state::{Ctx, DataKey, Game, Step, Val};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -203,7 +204,7 @@ fn door_of_destinies_and_the_banner() {
     let r = perm(&mut g, P0, "Ramosian Sergeant");
     let n = g.player(P0).hand.len();
     let c = hand(&mut g, P0, &["Ramosian Lieutenant"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(g.perm(door).data.int(DataKey::Charge), 1);
     assert_eq!(g.player(P0).hand.len(), n + 1, "drew one (the Banner)");
     assert_eq!(values::epow(&g, r), 1 + 1 + 1, "base 1, the Door's counter, the Banner");
@@ -318,7 +319,7 @@ fn abduction_leaving_gives_the_creature_back() {
 fn bribery() {
     let mut g = table(&["galadriel", "sauron"]);
     let c = hand(&mut g, P0, &["Bribery"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(g.player(P0).perms.iter().any(|&x| g.is_creature(x) && g.perm(x).orig == P1));
 }
 
@@ -404,7 +405,7 @@ fn mana_springleaf_drum_and_elvish_archdruid() {
     assert_eq!(sim_core::cardcode::dyn_mana_perm(&g, P0, d), Some(0), "no creature to tap");
     let q = perm(&mut g, P0, "Jhovall Queen");
     assert_eq!(sim_core::cardcode::dyn_mana_perm(&g, P0, d), Some(1));
-    assert!(mana::pay(&mut g, P0, 1, "", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 1, "", false).unwrap());
     assert!(g.perm(q).tapped);
     let a = perm(&mut g, P0, "Elvish Archdruid");
     perm(&mut g, P0, "Farhaven Elf");
@@ -417,7 +418,7 @@ fn return_to_dust_takes_two_in_your_main_phase() {
     let a = perm(&mut g, P1, "Sol Ring");
     let b = perm(&mut g, P1, "Mind Stone");
     let c = hand(&mut g, P0, &["Return to Dust"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(a), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(a), ..Ctx::default() }).unwrap();
     assert!(!g.perm(a).on_bf && !g.perm(b).on_bf);
 }
 
@@ -426,7 +427,7 @@ fn unbreakable_formation_addendum() {
     let mut g = table(&["galadriel", "cloud"]);
     let m = perm(&mut g, P0, "Jhovall Queen");
     let c = hand(&mut g, P0, &["Unbreakable Formation"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(g.perm(m).plus, 1);
     assert!(values::indestructible(&g, m));
     g.step = Step::Combat; // outside your main phase: no addendum
@@ -472,7 +473,7 @@ fn planar_genesis_puts_a_land_onto_the_battlefield_tapped() {
     }
     let c = hand(&mut g, P0, &["Planar Genesis"])[0];
     let lib = g.player(P0).library.len();
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     let l = *g.player(P0).lands.last().unwrap();
     assert_eq!(&*g.db.get(g.perm(l).card()).name, "Forest", "the first land of the top four");
     assert!(g.perm(l).tapped);

@@ -432,7 +432,9 @@ fn inheritance_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool>
     if !g.perm(src).on_bf || g.perm(src).owner != p || !can_pay(g, p, 5, "B", false) || !g.player(t).alive {
         return Ok(false);
     }
-    pay(g, p, 5, "B", false)?;
+    if !pay(g, p, 5, "B", false)?.checked() {
+        return Ok(false);
+    }
     inheritance_sac(g, p, src, t)?;
     Ok(true)
 }
@@ -521,7 +523,9 @@ fn syphon_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !x.on_bf || x.owner != p || x.tapped || !hand_has(g, p, worst) || !can_pay(g, p, 2, "B", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "B", false)?;
+    if !pay(g, p, 2, "B", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     discard_cards(g, p, &[worst])?;
     syphon(g, p, src)?;
@@ -831,7 +835,9 @@ fn cap_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !x.on_bf || x.owner != p || x.tapped || !can_pay(g, p, cost, "", false) || !g.player(q).alive {
         return Ok(false);
     }
-    pay(g, p, cost, "", false)?;
+    if !pay(g, p, cost, "", false)?.checked() {
+        return Ok(false);
+    }
     cap_use(g, p, src, q)?;
     Ok(true)
 }

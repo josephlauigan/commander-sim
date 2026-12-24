@@ -117,7 +117,7 @@ fn rhystic_study_draw_on_our_turn_is_a_free_cast_during_their_spell() {
     let c = top(&mut g, P1, "Basalt Monolith");
     let spell = take(&mut g, P0, "Sol Ring");
     g.player_mut(P0).hand.push(spell);
-    sim_core::engine::cast::cast_card(&mut g, P0, spell, "hand", sim_core::state::Ctx::default()).unwrap();
+    let _ = sim_core::engine::cast::cast_card(&mut g, P0, spell, "hand", sim_core::state::Ctx::default()).unwrap();
     assert!(on_bf(&g, P1, "Basalt Monolith"), "Rhystic drew it (P0 could not pay) and the free cast went through");
     assert!(!g.player(P1).hand.contains(&c));
     assert!(g.player(P1).miracle.is_none());

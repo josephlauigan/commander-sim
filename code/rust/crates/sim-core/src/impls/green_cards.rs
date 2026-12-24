@@ -97,7 +97,7 @@ fn double_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !live(g, src) || !can_pay(g, p, 3, "GG", false) {
         return Ok(false);
     }
-    if !crate::engine::mana::pay(g, p, 3, "GG", false)? {
+    if !crate::engine::mana::pay(g, p, 3, "GG", false)?.ok() {
         return Ok(false);
     }
     crate::glog!(g, "  {} doubles the counters on their creatures (Bristly Bill)", pname(g, p));
@@ -247,7 +247,7 @@ fn brutalizer_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     let poison = g.opps(p).any(|q| g.player(q).poison > 0);
     if (total > 0 || poison)
         && trigger_window(g, p, Some(src), "pay {1}{G}: proliferate", None)?
-        && crate::engine::mana::pay(g, p, 1, "G", false)?
+        && crate::engine::mana::pay(g, p, 1, "G", false)?.ok()
     {
         super::common::proliferate(g, p, 1)?;
     }
@@ -459,7 +459,7 @@ fn plot_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || exiled_turn(g, p, c).is_some() || !can_pay(g, p, gn, pips, false) {
         return Ok(false);
     }
-    if !crate::engine::mana::pay(g, p, gn, pips, false)? {
+    if !crate::engine::mana::pay(g, p, gn, pips, false)?.ok() {
         return Ok(false);
     }
     mark_exiled(g, p, c);
@@ -559,7 +559,7 @@ fn lifestream_foretell(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || exiled_turn(g, p, c).is_some() || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    if !crate::engine::mana::pay(g, p, 2, "", false)? {
+    if !crate::engine::mana::pay(g, p, 2, "", false)?.ok() {
         return Ok(false);
     }
     mark_exiled(g, p, c);
@@ -702,7 +702,7 @@ fn radical_up(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !is_face_down_radical(g, m) || !can_pay(g, p, 5, "GG", false) {
         return Ok(false);
     }
-    if !crate::engine::mana::pay(g, p, 5, "GG", false)? {
+    if !crate::engine::mana::pay(g, p, 5, "GG", false)?.ok() {
         return Ok(false);
     }
     super::galadriel::turn_face_up(g, p, m);
@@ -822,7 +822,7 @@ fn firstyear_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> 
     if !g.perm(src).data.truthy(DataKey::Prepared) || !can_pay(g, p, 1, "G", false) {
         return Ok(false);
     }
-    if !crate::engine::mana::pay(g, p, 1, "G", false)? {
+    if !crate::engine::mana::pay(g, p, 1, "G", false)?.ok() {
         return Ok(false);
     }
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
@@ -1025,7 +1025,9 @@ fn adept_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)?.checked() {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} basic landcycles Vinelasher Adept", pname(g, p));
     discard_cards(g, p, &[c])?;
     land_to_hand(g, p)?;

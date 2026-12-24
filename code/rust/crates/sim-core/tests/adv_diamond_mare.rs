@@ -380,7 +380,7 @@ fn activating_an_ability_and_playing_a_land_are_not_casts() {
     assert!(!g.perm(leech).data.truthy(DataKey::Prepared));
     // A mana ability adds black mana, but no black spell is cast.
     g.humans = Default::default();
-    assert!(mana::pay(&mut g, P0, 0, "B", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "B", false).unwrap());
     assert_eq!(g.player(P0).life, 40);
 }
 

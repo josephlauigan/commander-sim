@@ -162,7 +162,7 @@ fn a_person_s_yoshimaru_asks_nothing() {
 // ------------------------------------------------------------------ Kambal, Consul of Allocation
 fn cast_from_hand(g: &mut Game, p: PlayerId, name: &str) {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
 }
 
 #[test]

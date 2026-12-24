@@ -127,7 +127,7 @@ pub fn thanos_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
         return Ok(false);
     }
     let (gn, pips) = cost(g, src);
-    if !can_pay(g, p, gn, pips, false) || !pay(g, p, gn, pips, false)? {
+    if !can_pay(g, p, gn, pips, false) || !pay(g, p, gn, pips, false)?.ok() {
         return Ok(false);
     }
     let born = g.perm(src).born as i64;

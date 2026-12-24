@@ -63,7 +63,9 @@ fn clue(g: &mut Game, p: PlayerId) -> Res<bool> {
     if g.player(p).clues == 0 || !can_pay(g, p, cost, "", false) {
         return Ok(false);
     }
-    pay(g, p, cost, "", false)?;
+    if !pay(g, p, cost, "", false)?.checked() {
+        return Ok(false);
+    }
     g.player_mut(p).clues -= 1;
     draw(g, p, 1, false)?;
     if !g.hooks.is_empty() {

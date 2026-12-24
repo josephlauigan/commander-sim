@@ -38,7 +38,7 @@ fn in_gy(g: &Game, p: PlayerId, name: &str) -> bool {
 
 fn cast_hand(g: &mut Game, p: PlayerId, name: &str) -> CardId {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
     c
 }
 

@@ -259,7 +259,7 @@ fn exile_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         let Some(l) = ai_land(g, p) else { return Ok(false) };
         l
     };
-    if !pay(g, p, 3, "", false)? {
+    if !pay(g, p, 3, "", false)?.ok() {
         return Ok(false);
     }
     let pl = g.player_mut(p);

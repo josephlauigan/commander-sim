@@ -238,7 +238,7 @@ fn loot_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res
 /// the number of lands you control from among them and put it onto the battlefield. Put the rest on the bottom in a
 /// random order.
 fn loot_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !live(g, src) || g.perm(src).tapped || !can_pay(g, p, 4, "GG", false) || !pay(g, p, 4, "GG", false)? {
+    if !live(g, src) || g.perm(src).tapped || !can_pay(g, p, 4, "GG", false) || !pay(g, p, 4, "GG", false)?.ok() {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -451,7 +451,7 @@ fn drivnod_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if cs.len() < 3 || !live(g, src) {
         return Ok(false);
     }
-    if !pips.is_empty() && !pay(g, p, 0, pips, false)? {
+    if !pips.is_empty() && !pay(g, p, 0, pips, false)?.ok() {
         return Ok(false);
     }
     if life > 0 {

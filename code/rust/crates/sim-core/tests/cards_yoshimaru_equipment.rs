@@ -445,7 +445,7 @@ fn puresteel_draws_when_an_equipment_is_cast_and_not_for_a_non_equipment_artifac
     assert_eq!(lib_len(&g, P0), lib - 1, "one card drawn");
     let lib = lib_len(&g, P0);
     let c = card(&g, "Sol Ring");
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(on(&g, P0, "Sol Ring").is_some());
     assert_eq!(lib_len(&g, P0), lib, "Sol Ring is not an Equipment");
 }

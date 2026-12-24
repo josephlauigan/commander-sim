@@ -418,7 +418,9 @@ fn reclaimer_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> 
     if !live(g, src) || g.perm(src).tapped || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     let Some(l) = worst_land(g, p, None) else { return Ok(false) };
     crate::glog!(g, "  {} activates Elvish Reclaimer, sacrificing {}", pname(g, p), lname(g, l));
@@ -462,7 +464,9 @@ fn mina_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !live(g, src) || !can_pay(g, p, 0, "RG", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "RG", false)?;
+    if !pay(g, p, 0, "RG", false)?.checked() {
+        return Ok(false);
+    }
     // a tapped land first (it comes back untapped), a fetch land or bounce land before a basic
     let ls = g.player(p).lands.clone();
     let Some(l) = max_by(&ls, |l| {

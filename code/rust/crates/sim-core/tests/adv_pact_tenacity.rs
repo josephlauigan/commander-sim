@@ -24,7 +24,7 @@ fn game() -> Game {
 
 fn pact(g: &mut Game, target: PlayerId, x: i32) {
     let c = hand(g, P0, &[PACT])[0];
-    cast::cast_card(g, P0, c, "hand", Ctx { face: Some(target), x, ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(g, P0, c, "hand", Ctx { face: Some(target), x, ..Ctx::default() }).unwrap();
 }
 
 fn options(g: &mut Game) -> Vec<Opt> {
@@ -418,7 +418,7 @@ fn tenacity_reanimation_starts_a_new_creature_cycle() {
     assert!(tenacities(&g, P0).is_empty());
     let c = hand(&mut g, P0, &["Reanimate"])[0];
     let ten = card(&g, TEN);
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { rean_target: Some(ten), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { rean_target: Some(ten), ..Ctx::default() }).unwrap();
     let fresh = tenacities(&g, P0);
     assert_eq!(fresh.len(), 1);
     assert!(g.is_creature(fresh[0]));
@@ -449,7 +449,7 @@ fn tenacity_enchantment_survives_creature_edicts_and_keeps_black_devotion() {
     assert!(values::ptypes(&g, back).has(Types::ENCHANTMENT));
     assert!(!removal::legal_targets(&g, P1, "destroy", "c", false, None).contains(&back));
     let c = hand(&mut g, P0, &["Gray Merchant of Asphodel"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).life, 48, "two black pips on each permanent; two opponents drain four each");
     assert_eq!(g.player(P1).life + g.player(P2).life, 80 - 8 - 8);
 }
@@ -495,7 +495,7 @@ fn pact_stale_plan_rechecks_a_new_silence_before_spending_mana() {
     let ls = lands(&mut g, P0, "Swamp", 7, false);
     let o = options(&mut g);
     let s = hand(&mut g, P1, &["Silence"])[0];
-    cast::cast_card(&mut g, P1, s, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P1, s, "hand", Ctx::default()).unwrap();
     assert!(!cast::castable(&g, P0, card(&g, PACT), "hand"), "Silence forbids this cast");
     let did_play = play(&mut g, &o[0]);
     // BUG: pact_plan never rechecks castable, so it casts and spends mana after Silence resolves.
@@ -563,7 +563,7 @@ fn tenacity_enchantment_drains_the_total_exsanguinate_gain_once() {
     let mut g = game();
     returned(&mut g);
     let c = hand(&mut g, P0, &["Exsanguinate"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { x: 3, ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { x: 3, ..Ctx::default() }).unwrap();
     assert_eq!(g.player(P0).life, 46);
     assert_eq!(g.player(P1).life + g.player(P2).life, 80 - 6 - 6);
     assert_eq!(g.resolving, 0); // the loop holds nothing back

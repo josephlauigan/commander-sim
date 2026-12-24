@@ -222,7 +222,10 @@ fn drs_pay(g: &mut Game, src: PermId, p: PlayerId, q: PlayerId, x: CardId, pip: 
         return Ok(false);
     }
     remove_card(&mut g.player_mut(q).gy, x);
-    pay(g, p, 0, pip, false)?;
+    if !pay(g, p, 0, pip, false)?.checked() {
+        g.player_mut(q).gy.push(x); // nothing was paid: the card goes back
+        return Ok(false);
+    }
     g.player_mut(q).exile.push(x);
     Ok(true)
 }
@@ -278,7 +281,9 @@ fn clancaller_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
     if g.perm(src).tapped || find(g).is_none() || !can_pay(g, p, 4, "GG", false) {
         return Ok(false);
     }
-    pay(g, p, 4, "GG", false)?;
+    if !pay(g, p, 4, "GG", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     if !ability_window(g, p, Some(src), "search for Elvish Clancaller", None, None)? {
         return Ok(true);
@@ -575,7 +580,9 @@ fn foundry_untap(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
     if !g.perm(src).tapped || !can_pay(g, p, cost, "", false) {
         return Ok(false);
     }
-    pay(g, p, cost, "", false)?;
+    if !pay(g, p, cost, "", false)?.checked() {
+        return Ok(false);
+    }
     if ability_window(g, p, Some(src), "untap", None, None)? {
         g.perm_mut(src).tapped = false;
     }
@@ -595,7 +602,9 @@ fn foundry_make(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    pay(g, p, cost, "", false)?;
+    if !pay(g, p, cost, "", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     if let Some(f) = fod {
         leave(g, f)?;
@@ -824,7 +833,9 @@ fn vault_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if avail - 1 < need {
         return Ok(());
     }
-    pay(g, o, 4, "", false)?;
+    if !pay(g, o, 4, "", false)?.checked() {
+        return Ok(());
+    }
     g.perm_mut(src).tapped = false;
     crate::glog!(g, "    {} pays {{4}} to untap Mana Vault", pname(g, o));
     Ok(())

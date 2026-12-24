@@ -128,7 +128,9 @@ fn thrasios_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         let when = if g.active == Some(p) { "own" } else { "eot" };
         g.player_mut(p).stat(crate::sym::intern(&format!("mn|dig|{when}")), 1);
     }
-    pay(g, p, cost, "", false)?;
+    if !pay(g, p, cost, "", false)?.checked() {
+        return Ok(false);
+    }
     if !ability_window(g, p, Some(src), "scry 1, then a land or a card", None, None)? {
         return Ok(true);
     }
@@ -165,11 +167,11 @@ fn pay_leaving(g: &mut Game, p: PlayerId, generic: u32, rest: &(u32, String)) ->
     let units = crate::engine::mana::mana_units(g, p, false);
     let set_aside = crate::engine::mana::plan_pay(g, &units, rest.0, &rest.1);
     let Some((reserved, _)) = set_aside.filter(|_| units.iter().all(|w| w.amt == 1)) else {
-        return pay(g, p, generic, "", false);
+        return pay(g, p, generic, "", false).map(crate::engine::cost::Paid::ok);
     };
     let free: Vec<Unit> = units.iter().enumerate().filter(|(i, _)| reserved[*i] == 0).map(|(_, w)| *w).collect();
     let Some((used, col)) = crate::engine::mana::plan_pay(g, &free, generic, "") else {
-        return pay(g, p, generic, "", false);
+        return pay(g, p, generic, "", false).map(crate::engine::cost::Paid::ok);
     };
     if !g.spent_keep {
         crate::engine::cast::clear_mana_record(g);
@@ -288,7 +290,7 @@ fn abigale_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> R
 fn abigale_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     let Some(pip) = stanza_pip(g, p) else { return Ok(false) };
     let Some(t) = counter_target(g, p) else { return Ok(false) };
-    if !g.perm(src).data.truthy(DataKey::Prepared) || !pay(g, p, 1, pip, false)? {
+    if !g.perm(src).data.truthy(DataKey::Prepared) || !pay(g, p, 1, pip, false)?.ok() {
         return Ok(false);
     }
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
@@ -480,7 +482,9 @@ fn lynx_regen(g: &mut Game, m: PermId) -> Res<bool> {
     if !can_pay(g, p, 0, "B", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "B", false)?;
+    if !pay(g, p, 0, "B", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(m).tapped = true;
     crate::glog!(g, "    {} regenerates", g.perm(m).name);
     Ok(true)
@@ -1607,7 +1611,9 @@ fn farmland_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)?.checked() {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} cycles Irrigated Farmland", g.player(p).name);
     crate::engine::zones::discard_cards(g, p, &[c])?;
     draw(g, p, 1, false)?;
@@ -1894,9 +1900,7 @@ pub(crate) fn skrelv_activate(g: &mut Game, s: PermId, p: PlayerId, target: Perm
     {
         return Ok(false);
     }
-    if can_pay(g, p, 0, "W", false) {
-        pay(g, p, 0, "W", false)?;
-    } else {
+    if !(can_pay(g, p, 0, "W", false) && pay(g, p, 0, "W", false)?.checked()) {
         crate::engine::life::lose_life(g, p, 2, Some(p), "life", None)?;
     }
     g.perm_mut(s).tapped = true;

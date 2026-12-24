@@ -46,10 +46,9 @@ fn pay_ward_inner(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
                 return countered(g);
             }
         } else {
-            if !can_pay(g, actor, ward, "", false) {
+            if !(can_pay(g, actor, ward, "", false) && pay(g, actor, ward, "", false)?.checked()) {
                 return countered(g);
             }
-            pay(g, actor, ward, "", false)?;
         }
     }
     if card_tag(g, m, Tag::Sauron) {

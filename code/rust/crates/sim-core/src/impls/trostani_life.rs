@@ -119,7 +119,7 @@ fn trostani_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     }
     // {T} is a cost like the mana: Trostani is tapped first, so her own mana ability can't pay for it (CR 602.2b)
     g.perm_mut(src).tapped = true;
-    if !pay(g, p, 1, "GW", false)? {
+    if !pay(g, p, 1, "GW", false)?.ok() {
         g.perm_mut(src).tapped = false;
         return Ok(false);
     }

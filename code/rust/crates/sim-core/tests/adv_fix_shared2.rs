@@ -192,7 +192,7 @@ fn hand_only(g: &mut Game, p: PlayerId, names: &[&str]) {
 
 fn cast_now(g: &mut Game, p: PlayerId, name: &str, target: Option<PermId>) {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx { target, ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx { target, ..Ctx::default() }).unwrap();
     settle(g);
 }
 
@@ -1267,7 +1267,7 @@ fn undying_mikaeus_dies_at_the_same_time_every_way() {
                     let c = hand(&mut g, Q, &[how])[0];
                     let ctx = Ctx { x: 7, ..Ctx::default() };
                     pool(&mut g, Q, "BBBBBBBBB");
-                    cast::cast_card(&mut g, Q, c, "hand", ctx).unwrap();
+                    let _ = cast::cast_card(&mut g, Q, c, "hand", ctx).unwrap();
                     settle(&mut g);
                 }
             }

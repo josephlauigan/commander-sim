@@ -631,7 +631,9 @@ fn blink_option_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool
     if !on(g, p, t) || !can_pay(g, p, cg, cp, false) {
         return Ok(false);
     }
-    pay(g, p, cg, cp, false)?;
+    if !pay(g, p, cg, cp, false)?.checked() {
+        return Ok(false);
+    }
     let label = format!("blink {}", g.perm(t).name);
     if ability_window(g, p, Some(src), &label, None, Some(t))? && on(g, p, t) {
         blink(g, p, t)?;
@@ -1289,10 +1291,7 @@ fn mulch_prio(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
 
 /// kicked when {2} more is available
 fn grow(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let n = if can_pay(g, p, 2, "", false) { 2 } else { 1 };
-    if n == 2 {
-        pay(g, p, 2, "", false)?;
-    }
+    let n = if can_pay(g, p, 2, "", false) && pay(g, p, 2, "", false)?.checked() { 2 } else { 1 };
     land_ramp(g, p, n, false)?;
     Ok("gy")
 }
@@ -1465,7 +1464,9 @@ fn survival_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&d) || !can_pay(g, p, 0, "G", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "G", false)?;
+    if !pay(g, p, 0, "G", false)?.checked() {
+        return Ok(false);
+    }
     discard_cards(g, p, &[d])?;
     if !ability_window(g, p, Some(src), "search for a creature", None, None)? {
         return Ok(true);
@@ -1604,7 +1605,9 @@ fn leap_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !on(g, p, m) || !can_pay(g, p, 0, "G", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "G", false)?;
+    if !pay(g, p, 0, "G", false)?.checked() {
+        return Ok(false);
+    }
     die(g, m, "sac")?;
     if !ability_window(g, p, Some(src), "reveal until a creature", None, None)? {
         return Ok(true);

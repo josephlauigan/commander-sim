@@ -326,7 +326,7 @@ fn noon_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res
 
 /// {4}{R}, Sacrifice this enchantment: It deals 5 damage to any target.
 fn noon_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !live(g, src) || !pay(g, p, 4, "R", false)? {
+    if !live(g, src) || !pay(g, p, 4, "R", false)?.ok() {
         return Ok(false);
     }
     crate::glog!(g, "  {} sacrifices {NOON}: 5 damage", pname(g, p));
@@ -453,7 +453,7 @@ fn ginger_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
 }
 
 fn ginger_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !live(g, src) || !pay(g, p, 1, "", false)? {
+    if !live(g, src) || !pay(g, p, 1, "", false)?.ok() {
         return Ok(false);
     }
     if ability_window(g, p, Some(src), "can't be blocked except by creatures with haste", None, None)? && live(g, src) {
@@ -605,7 +605,7 @@ pub fn gy_attack(g: &mut Game, p: PlayerId, atk: &[PermId]) -> Res<Vec<PermId>> 
             continue;
         }
         let Some(i) = g.player(p).gy.iter().position(|&x| x == c) else { continue };
-        if !can_pay(g, p, 0, "RR", false) || !pay(g, p, 0, "RR", false)? {
+        if !can_pay(g, p, 0, "RR", false) || !pay(g, p, 0, "RR", false)?.ok() {
             continue;
         }
         g.player_mut(p).gy.remove(i);

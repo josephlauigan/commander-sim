@@ -478,7 +478,7 @@ fn pest_go(g: &mut Game, src: PermId, p: PlayerId, n: i64) -> Res<bool> {
     }
     let mut done = 0;
     for i in 1..=n as i32 {
-        if !pay(g, p, 0, "B", false)? {
+        if !pay(g, p, 0, "B", false)?.ok() {
             break;
         }
         done += 1;
@@ -556,7 +556,7 @@ fn researcher_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
     let Some(&(_, c, o)) = steal_targets(g, p).iter().find(|&&(_, c, _)| life - g.db.get(c).cmc as i32 >= 8) else {
         return Ok(false);
     };
-    if !g.perm(src).data.truthy(DataKey::Prepared) || !pay(g, p, 0, "B", false)? {
+    if !g.perm(src).data.truthy(DataKey::Prepared) || !pay(g, p, 0, "B", false)?.ok() {
         return Ok(false);
     }
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));

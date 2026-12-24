@@ -560,7 +560,7 @@ fn unfinished_business_returns_cloud_with_two_equipment() {
         g.player_mut(P0).gy.push(c);
     }
     let c: CardId = hand(&mut g, P0, &["Unfinished Business"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     let cl = on_bf(&g, P0, "Cloud, Midgar Mercenary").expect("Cloud is back");
     assert_eq!(cloud::equipment_on(&g, cl).len(), 2, "up to two Equipment");
     assert!(in_gy(&g, P0, "Unfinished Business"));

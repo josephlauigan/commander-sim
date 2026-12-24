@@ -422,7 +422,9 @@ fn drift_transmute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "UU", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "UU", false)?;
+    if !pay(g, p, 1, "UU", false)?.checked() {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} transmutes Drift of Phantasms", g.player(p).name);
     discard_cards(g, p, &[c])?;
     // an activated ability: it goes on the stack, and the search happens as it resolves

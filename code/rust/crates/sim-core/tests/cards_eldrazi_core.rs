@@ -156,7 +156,7 @@ fn ulamog_cast_target_still_destroyed_when_ulamog_is_countered() {
     lands(&mut g, P1, "Island", 3, false);
     hand(&mut g, P1, &["Counterspell"]);
     let c = hand(&mut g, P0, &[ULAMOG])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(!on(&g, victim), "the cast trigger resolved whatever happened to the spell");
     // the spell either resolved or was countered: either way the trigger had gone first
     assert!(log_has(&g, "destroy Lyra Dawnbringer"));
@@ -207,7 +207,7 @@ fn ulamog_cast_from_command_zone_triggers() {
     let mut g = tbl();
     let victim = perm(&mut g, P1, "Lyra Dawnbringer");
     let u = g.player(P0).cmd;
-    cast::cast_card(&mut g, P0, u, "cmd", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, u, "cmd", Ctx::default()).unwrap();
     assert!(!on(&g, victim));
 }
 
@@ -220,7 +220,7 @@ fn kozilek_cast_draws_four_even_if_countered() {
     hand(&mut g, P1, &["Counterspell"]);
     let before = g.player(P0).hand.len();
     let c = hand(&mut g, P0, &[KOZILEK])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     // Kozilek left the hand (cast), four cards came in
     assert_eq!(g.player(P0).hand.len(), before + 4, "{:?}", g.log);
 }

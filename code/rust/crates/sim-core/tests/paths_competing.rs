@@ -423,7 +423,7 @@ fn sowing_mycospawn_puts_one_land_onto_the_battlefield() {
     lands(&mut g, P0, "Forest", 4, false);
     set_library(&mut g, P0, &["Forest", "Island", "Mountain", "Plains"]);
     let c = hand(&mut g, P0, &["Sowing Mycospawn"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     stack::flush_triggers(&mut g).unwrap();
     stack::settle_stack(&mut g).unwrap();
     assert!(g.player(P0).perms.iter().any(|&m| g.perm(m).cd == Some(c) && g.perm(m).on_bf), "it resolved");

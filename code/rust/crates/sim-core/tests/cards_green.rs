@@ -33,7 +33,7 @@ fn take_option(g: &mut Game, p: PlayerId, post: bool, label: &str) -> bool {
 fn cast_spell(g: &mut Game, p: PlayerId, name: &str) -> CardId {
     let c = hand(g, p, &[name])[0];
     (g.mana_spent, g.mana_colored) = (g.db.get(c).cmc, true); // cast for its cost: what was paid
-    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
     c
 }
 
@@ -249,7 +249,7 @@ fn canopy_at_mana_value_four_does_not_proliferate() {
     g.perm_mut(bill).plus = 2;
     let ds = perm(&mut g, P1, "Doubling Season"); // mana value 5
     let c = hand(&mut g, P0, &["Carnivorous Canopy"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(ds), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(ds), ..Ctx::default() }).unwrap();
     assert!(!g.perm(ds).on_bf);
     assert_eq!(g.perm(bill).plus, 2);
 }
@@ -520,7 +520,7 @@ fn scales_adds_to_increment_and_the_hydra() {
     let lec = perm(&mut g, P0, "Topiary Lecturer"); // 1/2
     let spell = hand(&mut g, P0, &["Cultivate"])[0]; // three mana
     (g.mana_spent, g.mana_colored) = (3, true); // cast for its cost: what was paid
-    cast::cast_card(&mut g, P0, spell, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, spell, "hand", Ctx::default()).unwrap();
     assert_eq!(g.perm(lec).plus, 2, "increment: one counter, plus one for Hardened Scales");
 }
 
@@ -573,7 +573,7 @@ fn cast_harrow(g: &mut Game) {
     let cd = g.perm(l).card();
     g.player_mut(P0).gy.push(cd);
     g.player_mut(P0).hand.push(c);
-    cast::cast_card(g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, P0, c, "hand", Ctx::default()).unwrap();
 }
 
 #[test]
@@ -683,7 +683,7 @@ fn increment_ignores_spells_cast_by_opponents() {
     let mut g = game();
     let lec = perm(&mut g, P0, "Topiary Lecturer");
     let c = hand(&mut g, P1, &["Terror"])[0];
-    cast::cast_card(&mut g, P1, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P1, c, "hand", Ctx::default()).unwrap();
     assert_eq!(g.perm(lec).plus, 0);
 }
 

@@ -935,7 +935,7 @@ pub fn pay_spell(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost, convoke: boo
     let (generic, pips) = (cost.generic(), cost.pips());
     let prev = g.pay_for.replace(c);
     let spending = g.player_mut(p).pool.spending.replace(crate::human::mana::Spending::Card(c));
-    let result = pay(g, p, generic, pips, convoke).map(Paid);
+    let result = pay(g, p, generic, pips, convoke);
     g.player_mut(p).pool.spending = spending;
     g.pay_for = prev;
     result
@@ -977,7 +977,7 @@ pub fn total_mana_spell(g: &Game, p: PlayerId, c: CardId, convoke: bool) -> u32 
 }
 
 /// p pays the cost; false (nothing paid) if it can't
-pub fn pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -> Res<bool> {
+pub fn pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -> Res<Paid> {
     if crate::human::is_human(g, p) {
         let ok = crate::human::mana::pay_from_pool(g, p, generic, pips).is_none();
         if ok {
@@ -988,13 +988,13 @@ pub fn pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -
             g.mana_spent += generic + pips.chars().count() as u32; // the pool does not say which mana paid
             g.mana_colored |= pips.chars().any(|c| c != 'C'); // a {C} pip is colourless mana
         }
-        return Ok(ok);
+        return Ok(Paid(ok));
     }
     if !g.spent_keep {
         crate::engine::cast::clear_mana_record(g);
     }
     let u = mana_units(g, p, convoke);
-    let Some((used, col)) = plan_pay(g, &u, generic, pips) else { return Ok(false) };
+    let Some((used, col)) = plan_pay(g, &u, generic, pips) else { return Ok(Paid(false)) };
     for (i, w) in u.iter().enumerate() {
         if used[i] > 0 {
             spend_unit(g, p, *w, used[i], &col[i])?;
@@ -1007,7 +1007,7 @@ pub fn pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -
             }
         }
     }
-    Ok(true)
+    Ok(Paid(true))
 }
 
 /// The mana a land or permanent made beyond what the payment used stays in the pool, as in the rules: Gaea's Cradle
@@ -1351,7 +1351,7 @@ pub fn pay_phyrexian(g: &mut Game, p: PlayerId, gn: u32, pips: &str, phy: &str, 
     }
     let mut left = pips.to_string();
     let life = phyrexian_split(g, p, gn, &mut left, phy, |gn, pips| can_pay(g, p, gn, pips, false));
-    if !can_pay(g, p, gn, &left, false) || !pay(g, p, gn, &left, false)? {
+    if !can_pay(g, p, gn, &left, false) || !pay(g, p, gn, &left, false)?.ok() {
         return Ok(None);
     }
     if life > 0 {

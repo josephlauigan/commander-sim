@@ -328,7 +328,7 @@ fn a_milled_new_object_loses_the_old_grant() {
     let c = grave(&mut g, P0, "Dark Ritual");
     perm(&mut g, P0, SNAP);
     let revival = hand(&mut g, P0, &["Noxious Revival"])[0];
-    cast::cast_card(&mut g, P0, revival, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, revival, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).library.last(), Some(&c));
     assert!(marked(&g, P0).is_empty());
     zones::mill(&mut g, P0, 1).unwrap();
@@ -435,7 +435,7 @@ fn a_target_removed_in_response_still_sends_the_flashback_spell_to_exile() {
         }
         None
     });
-    cast::cast_card(&mut g, P0, c, "gy", Ctx { target: Some(t), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "gy", Ctx { target: Some(t), ..Ctx::default() }).unwrap();
     assert!(!g.perm(t).on_bf);
     assert!(g.player(P1).gy.contains(&removal), "target was removed by the real response");
     assert_eq!(g.player(P1).life, 38, "only Grasp's life loss; no life gain from the fizzled Swords");
@@ -584,7 +584,7 @@ fn split_second_stops_responses_to_a_granted_flashback_spell() {
         assert!(r.kind != "priority", "split second gives no spell/ability response: {r:?}");
         None
     });
-    cast::cast_card(&mut g, P0, c, "gy", Ctx { target: Some(target), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "gy", Ctx { target: Some(target), ..Ctx::default() }).unwrap();
     assert!(!g.perm(target).on_bf);
     assert!(g.player(P0).exile.contains(&c));
     assert!(h.asked().is_empty());

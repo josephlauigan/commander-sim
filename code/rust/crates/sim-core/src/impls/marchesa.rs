@@ -506,7 +506,9 @@ fn stairwell_ai_pays(g: &mut Game, src: PermId, p: PlayerId, age: i64) -> Res<bo
     if !stair_live(g, src) || !can_pay(g, p, n, &pips, false) {
         return Ok(false);
     }
-    pay(g, p, n, &pips, false)?;
+    if !pay(g, p, n, &pips, false)?.checked() {
+        return Ok(false);
+    }
     crate::glog!(g, "    {} pays {{{}}}{} for Tombstone Stairwell", g.player(p).name, n, pips.replace('B', "{B}"));
     Ok(true)
 }

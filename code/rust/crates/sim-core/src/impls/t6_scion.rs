@@ -124,7 +124,9 @@ pub fn activate(g: &mut Game, src: PermId, p: PlayerId, dragons: &[&str]) -> Res
     if k == 0 || !live(g, src) || g.perm(src).owner != p || !own || !can_pay(g, p, 2 * k, "", false) {
         return Ok(false);
     }
-    pay(g, p, 2 * k, "", false)?;
+    if !pay(g, p, 2 * k, "", false)?.checked() {
+        return Ok(false);
+    }
     for name in dragons.iter().rev() {
         crate::glog!(g, "  {} activates Scion of the Ur-Dragon: search for {name}", g.player(p).name);
         let label = format!("search for {name}, become a copy of it");

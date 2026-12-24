@@ -245,7 +245,7 @@ fn fireball_foretell(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || foretold_turn(g, p, c).is_some() || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, 2, "", false)? {
+    if !pay(g, p, 2, "", false)?.ok() {
         return Ok(false);
     }
     let pl = g.player_mut(p);

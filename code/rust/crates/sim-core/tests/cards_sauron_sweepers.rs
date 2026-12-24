@@ -29,7 +29,7 @@ fn army(g: &mut Game, p: PlayerId, counters: i32) -> PermId {
 
 fn cast_spell(g: &mut Game, p: PlayerId, name: &str) {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
 }
 
 fn options(g: &mut Game, p: PlayerId) -> Vec<Opt> {

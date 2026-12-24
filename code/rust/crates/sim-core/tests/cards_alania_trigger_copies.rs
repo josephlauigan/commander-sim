@@ -12,7 +12,7 @@ fn check_copies(copier: Option<&str>, expected: usize) {
     }
     let before = g.player(q).hand.len() + g.player(r).hand.len();
     let c = hand(&mut g, p, &["Lightning Bolt"])[0];
-    cast::cast_card(&mut g, p, c, "hand", Ctx { face: Some(q), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, p, c, "hand", Ctx { face: Some(q), ..Ctx::default() }).unwrap();
     assert_eq!(g.player(q).hand.len() + g.player(r).hand.len(), before + expected);
     assert_eq!(g.player(q).life + g.player(r).life, 80 - 3 * (1 + expected as i32));
 }

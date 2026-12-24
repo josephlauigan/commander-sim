@@ -714,7 +714,9 @@ fn prepared(g: &Game, m: PermId) -> Vec<PermAbility> {
             }
         };
         crate::engine::cast::clear_mana_record(g);
-        super::mana::pay_from_pool(g, p, gn, pips);
+        if let Some(why) = super::mana::pay_from_pool(g, p, gn, pips) {
+            return Ok(Some(why));
+        }
         g.mana_spent = gn + pips.len() as u32; // the prepared spell's cost (`cast_copy_with` takes the record)
         g.mana_colored = pips.chars().any(|c| c != 'C');
         g.perm_mut(m).data.set(DataKey::Prepared, Val::Bool(false));
@@ -729,7 +731,9 @@ fn mind_stone(_g: &Game) -> Vec<PermAbility> {
         if let Some(why) = tapped(g, m, None).or_else(|| cost(g, p, 1, "", "Mind Stone")) {
             return Ok(Some(why));
         }
-        super::mana::pay_from_pool(g, p, 1, "");
+        if let Some(why) = super::mana::pay_from_pool(g, p, 1, "") {
+            return Ok(Some(why));
+        }
         g.perm_mut(m).tapped = true;
         crate::glog!(g, "  {} sacrifices Mind Stone: draw a card", pname(g, p));
         let cd = g.perm(m).cd;
@@ -773,7 +777,9 @@ fn heliod(_g: &Game) -> Vec<PermAbility> {
             else {
                 return Ok(None);
             };
-            super::mana::pay_from_pool(g, p, 1, "W");
+            if let Some(why) = super::mana::pay_from_pool(g, p, 1, "W") {
+                return Ok(Some(why));
+            }
             crate::glog!(g, "  {} activates Heliod, Sun-Crowned: {} gains lifelink", pname(g, p), g.perm(t).name);
             crate::engine::stack::ability_run(g, p, Some(m), None, "lifelink", None, Some(t), |g| {
                 // still a legal target as it resolves, and a ward on it is paid or the ability is countered
@@ -1323,7 +1329,9 @@ fn lighthouse(_g: &Game) -> Vec<LandAbility> {
         {
             return Ok(Some(why));
         }
-        super::mana::pay_from_pool(g, p, 1, "UR");
+        if let Some(why) = super::mana::pay_from_pool(g, p, 1, "UR") {
+            return Ok(Some(why));
+        }
         g.perm_mut(l).tapped = true;
         crate::glog!(g, "  {} loots with Desolate Lighthouse", pname(g, p));
         let cd = g.perm(l).card();
@@ -1340,7 +1348,9 @@ fn summit(_g: &Game) -> Vec<LandAbility> {
         if let Some(why) = land_tapped(g, l, "Spectacle Summit").or_else(|| cost(g, p, 2, "UR", "Spectacle Summit")) {
             return Ok(Some(why));
         }
-        super::mana::pay_from_pool(g, p, 2, "UR");
+        if let Some(why) = super::mana::pay_from_pool(g, p, 2, "UR") {
+            return Ok(Some(why));
+        }
         g.perm_mut(l).tapped = true;
         let cd = g.perm(l).card();
         crate::engine::stack::ability_run(g, p, None, Some(cd), "surveil 1", None, None, |g| {
@@ -1404,7 +1414,9 @@ fn mistrise(_g: &Game) -> Vec<LandAbility> {
             {
                 return Ok(Some(why));
             }
-            super::mana::pay_from_pool(g, p, 0, "U");
+            if let Some(why) = super::mana::pay_from_pool(g, p, 0, "U") {
+                return Ok(Some(why));
+            }
             g.perm_mut(l).tapped = true;
             crate::glog!(
                 g,
@@ -1491,7 +1503,9 @@ fn cycle2(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     if let Some(why) = super::mana::cost_problem(g, p, 2, "") {
         return Ok(Some(format!("Can't cycle {}. {why}", cname(g, c))));
     }
-    super::mana::pay_from_pool(g, p, 2, "");
+    if let Some(why) = super::mana::pay_from_pool(g, p, 2, "") {
+        return Ok(Some(why));
+    }
     crate::glog!(g, "  {} cycles {}", pname(g, p), cname(g, c));
     crate::engine::zones::discard_cards(g, p, &[c])?; // a discard: the payoffs and Tergrid see it
     crate::engine::stack::ability_run(g, p, None, Some(c), "cycling: draw a card", None, None, |g| {
@@ -1614,7 +1628,9 @@ fn sokenzan(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     if let Some(why) = super::mana::cost_problem(g, p, n, "R") {
         return Ok(Some(format!("Can't channel Sokenzan. {why}")));
     }
-    super::mana::pay_from_pool(g, p, n, "R");
+    if let Some(why) = super::mana::pay_from_pool(g, p, n, "R") {
+        return Ok(Some(why));
+    }
     crate::engine::zones::channel_discard(g, p, c)?; // a discard: one event, before the ability
     crate::glog!(g, "  {} channels Sokenzan: two 1/1 Spirits with haste", pname(g, p));
     crate::engine::stack::ability_run_w(g, p, None, Some(c), "two 1/1 Spirits", None, None, 0.0, |g, _| {
@@ -1646,7 +1662,9 @@ fn eiganjo(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     }
     let prompt = "Eiganjo: 4 damage to which attacking or blocking creature?";
     let Some(t) = pick_perm(g, p, "target", prompt, &cre, Some("cancel"))? else { return Ok(None) };
-    super::mana::pay_from_pool(g, p, n, "W");
+    if let Some(why) = super::mana::pay_from_pool(g, p, n, "W") {
+        return Ok(Some(why));
+    }
     crate::engine::zones::channel_discard(g, p, c)?; // a discard: one event, before the ability
     let what = format!("4 damage to {}", g.perm(t).name);
     crate::glog!(g, "  {} channels Eiganjo: {}", pname(g, p), what);
@@ -1684,7 +1702,9 @@ fn takenuma(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     if let Some(why) = super::mana::cost_problem(g, p, n, "B") {
         return Ok(Some(format!("Can't channel Takenuma. {why}")));
     }
-    super::mana::pay_from_pool(g, p, n, "B");
+    if let Some(why) = super::mana::pay_from_pool(g, p, n, "B") {
+        return Ok(Some(why));
+    }
     crate::impls::yoshimaru_p7::takenuma_channel(g, p, c)?;
     Ok(None)
 }
@@ -2111,7 +2131,9 @@ fn guildmage_tap(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     let Some(t) = pick_perm(g, p, "target", "Azorius Guildmage: tap which creature?", &cre, Some("cancel"))? else {
         return Ok(None);
     };
-    super::mana::pay_from_pool(g, p, 2, "W");
+    if let Some(why) = super::mana::pay_from_pool(g, p, 2, "W") {
+        return Ok(Some(why));
+    }
     crate::glog!(g, "  {} activates Azorius Guildmage: tap {}", pname(g, p), g.perm(t).name);
     let what = format!("tap {}", g.perm(t).name);
     crate::engine::stack::ability_run_w(g, p, Some(m), None, &what, None, Some(t), 0.0, |g, is_copy| {
@@ -2156,7 +2178,9 @@ fn guildmage_counter(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         k = i;
     }
     let (id, name, _) = abil[k].clone();
-    super::mana::pay_from_pool(g, p, 2, "U");
+    if let Some(why) = super::mana::pay_from_pool(g, p, 2, "U") {
+        return Ok(Some(why));
+    }
     crate::glog!(g, "  {} activates Azorius Guildmage: counter {}", pname(g, p), name);
     crate::engine::stack::ability_run_w(
         g,
@@ -2483,10 +2507,7 @@ pub(super) fn creature_tap_ok(g: &Game, m: PermId) -> Why {
 pub(super) fn gal_pay(g: &mut Game, p: PlayerId, m: PermId, gn: u32, pips: &str, what: &str) -> Why {
     use super::mana::Spending;
     let prev = std::mem::replace(&mut g.player_mut(p).pool.spending, Some(Spending::Perm(m)));
-    let why = cost(g, p, gn, pips, what).or_else(|| {
-        super::mana::pay_from_pool(g, p, gn, pips);
-        None
-    });
+    let why = cost(g, p, gn, pips, what).or_else(|| super::mana::pay_from_pool(g, p, gn, pips));
     g.player_mut(p).pool.spending = prev;
     why
 }
@@ -2856,7 +2877,9 @@ fn maskwood(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = tapped(g, m, None).or_else(|| cost(g, p, 3, "", "Maskwood Nexus")) {
         return Ok(Some(why));
     }
-    super::mana::pay_from_pool(g, p, 3, "");
+    if let Some(why) = super::mana::pay_from_pool(g, p, 3, "") {
+        return Ok(Some(why));
+    }
     g.perm_mut(m).tapped = true;
     crate::glog!(g, "  {} activates Maskwood Nexus", pname(g, p));
     crate::engine::stack::ability_run(g, p, Some(m), None, "a 2/2 Shapeshifter with changeling", None, None, |g| {
@@ -2961,7 +2984,9 @@ fn turn_up(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = cost(g, p, 0, "W", "turn Whipcorder face up") {
         return Ok(Some(why));
     }
-    super::mana::pay_from_pool(g, p, 0, "W");
+    if let Some(why) = super::mana::pay_from_pool(g, p, 0, "W") {
+        return Ok(Some(why));
+    }
     crate::impls::galadriel::turn_face_up(g, p, m);
     Ok(None)
 }
@@ -3010,7 +3035,9 @@ fn syphon_mage(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     let cs = own_hand(g, p);
     let labels: Vec<String> = cs.iter().map(|&c| choices::card_label(g, c)).collect();
     let Some(k) = pick(g, p, "choose", "Urborg Syphon-Mage: discard which card?", &labels)? else { return Ok(None) };
-    super::mana::pay_from_pool(g, p, 2, "B");
+    if let Some(why) = super::mana::pay_from_pool(g, p, 2, "B") {
+        return Ok(Some(why));
+    }
     g.perm_mut(m).tapped = true;
     crate::engine::zones::discard_cards(g, p, &[cs[k]])?;
     crate::impls::yshtola::syphon(g, p, m)?;
@@ -3029,7 +3056,9 @@ fn inheritance(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     let Some(k) = pick(g, p, "target", "Ill-Gotten Inheritance: 4 damage to which opponent?", &labels)? else {
         return Ok(None);
     };
-    super::mana::pay_from_pool(g, p, 5, "B");
+    if let Some(why) = super::mana::pay_from_pool(g, p, 5, "B") {
+        return Ok(Some(why));
+    }
     crate::impls::yshtola::inheritance_sac(g, p, m, opps[k])?;
     Ok(None)
 }
@@ -3044,7 +3073,9 @@ fn jesters_cap(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     let Some(k) = pick(g, p, "target", "Jester's Cap: search which player's library?", &labels)? else {
         return Ok(None);
     };
-    super::mana::pay_from_pool(g, p, 2, "");
+    if let Some(why) = super::mana::pay_from_pool(g, p, 2, "") {
+        return Ok(Some(why));
+    }
     crate::impls::yshtola::cap_use(g, p, m, ps[k])?;
     Ok(None)
 }

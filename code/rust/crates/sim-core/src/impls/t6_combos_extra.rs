@@ -292,7 +292,7 @@ fn mirage_keys(g: &Game, p: PlayerId) -> Vec<PermId> {
 fn basalt_start(g: &mut Game, p: PlayerId) -> Res<bool> {
     let Some(b) = bf(g, p, BASALT) else { return Ok(false) };
     let startup = if g.perm(b).tapped { 3 } else { 0 };
-    if !can_pay(g, p, startup, "GG", false) || !pay(g, p, startup, "GG", false)? {
+    if !can_pay(g, p, startup, "GG", false) || !pay(g, p, startup, "GG", false)?.ok() {
         return Ok(false);
     }
     if startup > 0 {

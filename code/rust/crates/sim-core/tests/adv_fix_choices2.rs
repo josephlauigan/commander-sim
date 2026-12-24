@@ -8,6 +8,7 @@ use sim_core::human::{human, script::ScriptHuman};
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::settings::Profile;
 use sim_core::state::{Ctx, Game, Step};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 use std::sync::Arc;
 
@@ -44,7 +45,7 @@ fn pool(g: &mut Game, p: PlayerId, mana: &str) {
 /// cast a card with nothing paid for it
 fn free(g: &mut Game, p: PlayerId, name: &str) -> CardId {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
     c
 }
 
@@ -196,7 +197,7 @@ fn a_free_commander_goes_back_to_the_command_zone_when_countered() {
     let c = take(&mut g, P, "Ragavan, Nimble Pilferer");
     set_commander(&mut g, P, "Ragavan, Nimble Pilferer");
     g.player_mut(P).set_cmd_zone(c, false);
-    cast::cast_card(&mut g, P, c, "cmd", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P, c, "cmd", Ctx::default()).unwrap();
     assert_eq!(places(&g, c), ["command"]);
 }
 
@@ -320,7 +321,7 @@ fn flare_of_duplication_for_a_creature_is_free_after_ability_mana() {
     let c = hand(&mut g, P, &["Flare of Duplication"])[0];
     let spell = take(&mut g, P, "Jeska's Will");
     g.log = Some(Default::default());
-    assert!(mana::pay(&mut g, P, 2, "", false).unwrap(), "an activated ability was paid for earlier");
+    assert!(parts::pay(&mut g, P, 2, "", false).unwrap(), "an activated ability was paid for earlier");
     cast::on_cast(&mut g, P, spell).unwrap();
     assert!(g.player(P).gy.contains(&c), "setup: Flare was cast for the creature");
     let log = g.log.as_ref().unwrap().join("\n");
@@ -399,7 +400,7 @@ fn the_ai_does_not_cast_beseechs_find_free_into_vexing_bauble() {
     let c = hand(&mut g, P, &["Beseech the Mirror"])[0];
     g.mana_spent = 4;
     g.mana_colored = true;
-    cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
     assert_eq!(places(&g, x), ["hand"], "cast free it is countered: into the hand instead");
 }
 
@@ -412,7 +413,7 @@ fn the_ais_free_x_spell_from_beseech_has_x_zero() {
     let c = hand(&mut g, P, &["Beseech the Mirror"])[0];
     g.mana_spent = 4;
     g.mana_colored = true;
-    cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
     sim_core::engine::life::check_state(&mut g).unwrap();
     assert!(!has(&g, P, "Walking Ballista"), "X is 0: it dies as a 0/0 ({:?})", places(&g, x));
 }
@@ -866,7 +867,7 @@ fn the_ai_does_not_protect_with_a_free_spell_vexing_bauble_counters() {
         g.mana_spent = 4;
         g.mana_colored = true;
         let w = hand(&mut g, Q, &["Wrath of God"])[0];
-        cast::cast_card(&mut g, Q, w, "hand", Ctx::default()).unwrap();
+        let _ = cast::cast_card(&mut g, Q, w, "hand", Ctx::default()).unwrap();
         if bauble {
             assert!(g.player(P).hand.contains(&c), "it would be countered: a card for nothing");
         } else {
@@ -915,7 +916,7 @@ fn free_casts_leave_no_record_and_are_countered_after_a_paid_spell() {
         let mut g = game();
         perm(&mut g, Q, hoser);
         lands(&mut g, P, "Island", 4, false);
-        assert!(mana::pay(&mut g, P, 2, "UU", false).unwrap());
+        assert!(parts::pay(&mut g, P, 2, "UU", false).unwrap());
         let c = take(&mut g, P, "Night's Whisper");
         let _ = c;
         let n = g.player(P).hand.len();
@@ -990,7 +991,7 @@ fn countered(keys: &[&str], setup: impl Fn(&mut Game) -> (CardId, Ctx)) -> usize
             let ctr = hand(&mut g, Q, &["Counterspell"])[0];
             lands(&mut g, Q, "Island", 3, false);
             (g.mana_spent, g.mana_colored) = (2, true);
-            cast::cast_card(&mut g, P, c, "hand", ctx).unwrap();
+            let _ = cast::cast_card(&mut g, P, c, "hand", ctx).unwrap();
             g.player(Q).gy.contains(&ctr)
         })
         .count()

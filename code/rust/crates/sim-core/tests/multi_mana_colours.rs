@@ -7,10 +7,11 @@
 //!   mana of each colour in the set.
 //! What a payment leaves over floats as the colour it was made in, never as "any colour".
 
-use sim_core::engine::mana::{can_pay, pay, total_mana};
+use sim_core::engine::mana::{can_pay, total_mana};
 use sim_core::engine::pool::Kind;
 use sim_core::ids::PlayerId;
 use sim_core::state::Game;
+use sim_core::testkit::parts::pay;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);

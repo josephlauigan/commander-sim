@@ -195,7 +195,8 @@ fn preston_ignores_tokens_cast_creatures_and_opponents() {
     // a cast creature
     lands(&mut g, P0, "Plains", 4, false);
     let c = hand(&mut g, P0, &["Serra Angel"])[0];
-    sim_core::engine::cast::cast_card(&mut g, P0, c, sim_core::sym::intern("hand"), Default::default()).unwrap();
+    let _ =
+        sim_core::engine::cast::cast_card(&mut g, P0, c, sim_core::sym::intern("hand"), Default::default()).unwrap();
     assert!(illusions_of(&g, P0).is_empty(), "a cast creature isn't copied");
 }
 

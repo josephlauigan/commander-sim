@@ -28,7 +28,7 @@ fn in_gy(g: &Game, p: PlayerId, name: &str) -> bool {
 fn swords_at(g: &mut Game, t: PermId) {
     let sw = hand(g, P1, &["Swords to Plowshares"])[0];
     lands(g, P1, "Plains", 1, false);
-    cast::cast_card(g, P1, sw, "hand", Ctx { target: Some(t), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(g, P1, sw, "hand", Ctx { target: Some(t), ..Ctx::default() }).unwrap();
 }
 
 // ======================================================== redirect (the removal-response hook)
@@ -93,7 +93,7 @@ fn commandeer_makes_the_artifact_ours() {
     hand(&mut g, P0, &["Commandeer"]);
     let sw = hand(&mut g, P1, &["Sword of Fire and Ice"])[0];
     lands(&mut g, P1, "Plains", 3, false);
-    cast::cast_card(&mut g, P1, sw, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P1, sw, "hand", Ctx::default()).unwrap();
     assert!(on_bf(&g, P0, "Sword of Fire and Ice").is_some(), "it entered under our control");
     assert!(on_bf(&g, P1, "Sword of Fire and Ice").is_none());
     assert!(in_gy(&g, P0, "Commandeer"));
@@ -107,7 +107,7 @@ fn sudden_substitution_trades_a_creature_for_the_spell() {
     hand(&mut g, P0, &["Sudden Substitution"]);
     let sw = hand(&mut g, P1, &["Batterskull"])[0];
     lands(&mut g, P1, "Plains", 3, false);
-    cast::cast_card(&mut g, P1, sw, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P1, sw, "hand", Ctx::default()).unwrap();
     assert!(on_bf(&g, P0, "Batterskull").is_some(), "the Sword is ours");
     assert_eq!(g.perm(tok).owner, P1, "the exchanged creature changed hands");
     assert!(g.player(P1).perms.contains(&tok), "the creature went to the caster");

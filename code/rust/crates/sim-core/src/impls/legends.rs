@@ -436,7 +436,9 @@ fn sisay_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    pay(g, p, 0, "WUBRG", false)?;
+    if !pay(g, p, 0, "WUBRG", false)?.checked() {
+        return Ok(false);
+    }
     stat(g, p, "jr_sisay", 1);
     crate::glog!(g, "  {} activates Sisay: {}", pname(g, p), cname(g, t));
     if !ability_window(g, p, Some(src), &format!("search for {}", cname(g, t)), None, None)?
@@ -493,7 +495,9 @@ fn shalai_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !on(g, p, src) || !can_pay(g, p, 4, "GG", false) {
         return Ok(false);
     }
-    pay(g, p, 4, "GG", false)?;
+    if !pay(g, p, 4, "GG", false)?.checked() {
+        return Ok(false);
+    }
     if !ability_window(g, p, Some(src), "+1/+1 counters", None, None)? {
         return Ok(true);
     }
@@ -567,7 +571,9 @@ pub(crate) fn sundering_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> 
     if !on(g, p, src) || g.perm(src).tapped || !g.perm(t).on_bf || !can_pay(g, p, 7, "", false) {
         return Ok(false);
     }
-    pay(g, p, 7, "", false)?;
+    if !pay(g, p, 7, "", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     stat(g, p, "jr_venat_sunder", 1);
     crate::glog!(g, "  {} activates Hero's Sundering: exile {}, transform Venat", pname(g, p), g.perm(t).name);
@@ -907,7 +913,9 @@ fn kaldra_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 1, "", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "", false)?;
+    if !pay(g, p, 1, "", false)?.checked() {
+        return Ok(false);
+    }
     if !ability_window(g, p, Some(src), "create Kaldra", None, None)? {
         return Ok(true);
     }
@@ -1307,7 +1315,9 @@ pub(crate) fn regen(g: &mut Game, m: PermId, gn: u32, pips: &str) -> Res<bool> {
     if !can_pay(g, p, gn, pips, false) {
         return Ok(false);
     }
-    pay(g, p, gn, pips, false)?;
+    if !pay(g, p, gn, pips, false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(m).tapped = true;
     crate::glog!(g, "    {} regenerates", g.perm(m).name);
     Ok(true)
@@ -1333,14 +1343,20 @@ fn cromat_combat(g: &mut Game, src: Src, p: PlayerId) -> Res {
         .opps(p)
         .flat_map(|q| g.player(q).perms.iter().copied())
         .any(|m| g.perm(m).fly && g.is_creature(m) && !g.perm(m).tapped);
-    if !g.perm(src).fly && !opp_fly && can_pay(g, p, 0, "UR", false) && total_mana(g, p, false) >= 4 {
-        pay(g, p, 0, "UR", false)?;
+    if !g.perm(src).fly
+        && !opp_fly
+        && can_pay(g, p, 0, "UR", false)
+        && total_mana(g, p, false) >= 4
+        && pay(g, p, 0, "UR", false)?.checked()
+    {
         eot_kw(g, src, "flying");
         g.dsl_on = true;
         crate::glog!(g, "  Cromat gains flying");
     }
     while total_mana(g, p, false) >= 4 && can_pay(g, p, 0, "RW", false) {
-        pay(g, p, 0, "RW", false)?;
+        if !pay(g, p, 0, "RW", false)?.checked() {
+            break;
+        }
         let x = g.perm_mut(src);
         x.eot_pt = (x.eot_pt.0 + 1, x.eot_pt.1 + 1);
         g.dsl_on = true;
@@ -1539,7 +1555,9 @@ fn urza_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.perm(src).tapped || !can_pay(g, p, 1, "", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "", false)?;
+    if !pay(g, p, 1, "", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     if !ability_window(g, p, Some(src), "draw, then discard", None, None)? {
         return Ok(true);
@@ -1576,7 +1594,9 @@ fn darien_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 3, "GW", false) {
         return Ok(false);
     }
-    pay(g, p, 3, "GW", false)?;
+    if !pay(g, p, 3, "GW", false)?.checked() {
+        return Ok(false);
+    }
     if !ability_window(g, p, Some(src), "a counter and a Soldier", None, None)? {
         return Ok(true);
     }
@@ -1594,8 +1614,7 @@ fn sisters(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: PlayerId, ass
         return Ok(());
     }
     let Some(b) = assign.iter().find(|x| x.0 == src).map(|x| x.1) else { return Ok(()) };
-    if on(g, d, b) && can_pay(g, p, 0, "BG", false) && !untargetable(g, b) {
-        pay(g, p, 0, "BG", false)?;
+    if on(g, d, b) && can_pay(g, p, 0, "BG", false) && !untargetable(g, b) && pay(g, p, 0, "BG", false)?.checked() {
         if !crate::engine::ward::pay_ward(g, p, b)? {
             return Ok(());
         }
@@ -1761,7 +1780,9 @@ fn profane_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "B", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "B", false)?;
+    if !pay(g, p, 1, "B", false)?.checked() {
+        return Ok(false);
+    }
     let pl = g.player_mut(p);
     remove_card(&mut pl.hand, c);
     pl.exile.push(c);
@@ -1830,7 +1851,9 @@ fn mirari(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     if !trigger_window(g, o, Some(src), &label, None)? {
         return Ok(());
     }
-    pay(g, o, 3, "", false)?;
+    if !pay(g, o, 3, "", false)?.checked() {
+        return Ok(());
+    }
     copy_spell(g, o, c, None, false)
 }
 

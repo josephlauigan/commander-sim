@@ -8,6 +8,7 @@ use sim_core::engine::values::{epow, etgh};
 use sim_core::hooks::Opt;
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::state::{Ctx, Game, Step};
+use sim_core::testkit::parts;
 use sim_core::testkit::parts::cost_of;
 use sim_core::testkit::*;
 
@@ -200,17 +201,17 @@ fn dionus_untaps_an_elf_tapped_on_your_turn_once() {
     let mut g = tbl();
     perm(&mut g, P0, "Dionus, Elvish Archdruid");
     let e = perm(&mut g, P0, "Llanowar Elves");
-    assert!(sim_core::engine::mana::pay(&mut g, P0, 0, "G", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "G", false).unwrap());
     assert!(!g.perm(e).tapped, "untapped by Dionus");
     assert_eq!(g.perm(e).plus, 1, "with a +1/+1 counter");
-    assert!(sim_core::engine::mana::pay(&mut g, P0, 0, "G", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "G", false).unwrap());
     assert!(g.perm(e).tapped, "only once each turn");
     assert_eq!(g.perm(e).plus, 1);
     // not on an opponent's turn
     let o = perm(&mut g, P1, "Dionus, Elvish Archdruid");
     let _ = o;
     let e1 = perm(&mut g, P1, "Llanowar Elves");
-    assert!(sim_core::engine::mana::pay(&mut g, P1, 0, "G", false).unwrap());
+    assert!(parts::pay(&mut g, P1, 0, "G", false).unwrap());
     assert!(g.perm(e1).tapped, "Dionus only works during its controller's turn");
 }
 

@@ -308,7 +308,7 @@ fn relic_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
 }
 
 fn relic_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
-    if !live(g, src) || !pay(g, p, 1, "U", false)? {
+    if !live(g, src) || !pay(g, p, 1, "U", false)?.ok() {
         return Ok(false);
     }
     let t = (arg >= 0).then(|| PermId(arg as u32));
@@ -739,7 +739,7 @@ pub fn resonator_wants(g: &Game, q: PlayerId, it: &StackItem) -> bool {
 pub fn resonator_copy(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
     let Some(r) = resonator(g, q) else { return Ok(false) };
     let Some(it) = g.stack.iter().find(|x| x.id == item).cloned() else { return Ok(false) };
-    if !resonator_wants(g, q, &it) || !pay(g, q, 2, "", false)? {
+    if !resonator_wants(g, q, &it) || !pay(g, q, 2, "", false)?.ok() {
         return Ok(false);
     }
     g.perm_mut(r).tapped = true;
@@ -949,7 +949,7 @@ fn atzal_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.perm_mut(l).tapped = true;
-    if !can_pay(g, p, 3, "BG", false) || !pay(g, p, 3, "BG", false)? {
+    if !can_pay(g, p, 3, "BG", false) || !pay(g, p, 3, "BG", false)?.ok() {
         g.perm_mut(l).tapped = false;
         return Ok(false);
     }

@@ -4,6 +4,7 @@ use deck_fixture::table;
 use sim_core::engine::mana;
 use sim_core::ids::PlayerId;
 use sim_core::state::Game;
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -18,7 +19,7 @@ fn confluence_pays_for_generic_and_each_colour() {
         let mut g = game();
         lands(&mut g, P0, "Mana Confluence", 1, false);
         let before = g.player(P0).life;
-        assert!(mana::pay(&mut g, P0, u32::from(pips.is_empty()), pips, false).unwrap());
+        assert!(parts::pay(&mut g, P0, u32::from(pips.is_empty()), pips, false).unwrap());
         assert_eq!(g.player(P0).life, before - 1);
     }
 }
@@ -28,7 +29,7 @@ fn two_confluences_pay_two_life() {
     let mut g = game();
     lands(&mut g, P0, "Mana Confluence", 2, false);
     let before = g.player(P0).life;
-    assert!(mana::pay(&mut g, P0, 0, "WU", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "WU", false).unwrap());
     assert_eq!(g.player(P0).life, before - 2);
 }
 
@@ -39,7 +40,7 @@ fn moon_removes_confluence_cost() {
     perm(&mut g, P0, "Blood Moon");
     assert!(mana::moon_land(&g, l));
     let before = g.player(P0).life;
-    assert!(mana::pay(&mut g, P0, 0, "R", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "R", false).unwrap());
     assert_eq!(g.player(P0).life, before);
 }
 
@@ -49,7 +50,7 @@ fn leyline_grants_confluence_a_free_mana_ability() {
     lands(&mut g, P0, "Mana Confluence", 1, false);
     perm(&mut g, P0, "Leyline of the Guildpact");
     let before = g.player(P0).life;
-    assert!(mana::pay(&mut g, P0, 0, "U", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "U", false).unwrap());
     assert_eq!(g.player(P0).life, before, "the Island ability has no life cost");
 }
 
@@ -60,7 +61,7 @@ fn lantern_grants_confluence_a_free_mana_ability() {
     let rock = perm(&mut g, P0, "Chromatic Lantern");
     g.perm_mut(rock).tapped = true;
     let before = g.player(P0).life;
-    assert!(mana::pay(&mut g, P0, 0, "U", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "U", false).unwrap());
     assert_eq!(g.player(P0).life, before, "the Lantern-granted ability has no life cost");
 }
 
@@ -77,7 +78,7 @@ fn payment_does_not_reduce_the_ai_to_zero_life() {
     let mut g = game();
     lands(&mut g, P0, "Mana Confluence", 1, false);
     g.player_mut(P0).life = 1;
-    let result = mana::pay(&mut g, P0, 1, "", false);
+    let result = parts::pay(&mut g, P0, 1, "", false);
     assert_eq!(g.player(P0).life, 1, "the AI must decline its lethal payment: {result:?}");
 }
 
@@ -119,7 +120,7 @@ fn life_locked_payment_does_not_tap_confluence_for_free() {
     let l = lands(&mut g, P0, "Mana Confluence", 1, false)[0];
     g.player_mut(P0).life_locked = true;
     let before = g.player(P0).life;
-    let result = mana::pay(&mut g, P0, 1, "", false);
+    let result = parts::pay(&mut g, P0, 1, "", false);
     assert_eq!(g.player(P0).life, before);
     assert!(!g.perm(l).tapped, "the cost cannot be paid, but payment returned {result:?}");
 }
@@ -131,7 +132,7 @@ fn damage_prevention_does_not_prevent_confluence_cost() {
         lands(&mut g, P0, name, 1, false);
         g.player_mut(P0).ring_prot = true;
         let before = g.player(P0).life;
-        assert!(mana::pay(&mut g, P0, 0, "U", false).unwrap());
+        assert!(parts::pay(&mut g, P0, 0, "U", false).unwrap());
         assert_eq!(g.player(P0).life, before - expected_loss, "{name}");
     }
 }
@@ -151,7 +152,7 @@ fn nyxbloom_triples_mana_without_tripling_the_cost() {
     lands(&mut g, P0, "Mana Confluence", 1, false);
     perm(&mut g, P0, "Nyxbloom Ancient");
     let before = g.player(P0).life;
-    assert!(mana::pay(&mut g, P0, 3, "", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 3, "", false).unwrap());
     assert_eq!(g.player(P0).life, before - 1);
 }
 
@@ -164,7 +165,7 @@ fn prefer_a_free_rainbow_land_for_generic_in_either_order() {
             lands(&mut g, P0, name, 1, false);
         }
         let before = g.player(P0).life;
-        assert!(mana::pay(&mut g, P0, 1, "", false).unwrap());
+        assert!(parts::pay(&mut g, P0, 1, "", false).unwrap());
         losses.push(before - g.player(P0).life);
     }
     assert_eq!(losses, [0, 0], "free mana is available in both land orders");
@@ -188,7 +189,7 @@ fn lantern_tomb_coloured_ability_is_painless() {
     let rock = perm(&mut g, P0, "Chromatic Lantern");
     g.perm_mut(rock).tapped = true;
     let before = g.player(P0).life;
-    assert!(mana::pay(&mut g, P0, 0, "U", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "U", false).unwrap());
     assert_eq!(g.player(P0).life, before);
 }
 

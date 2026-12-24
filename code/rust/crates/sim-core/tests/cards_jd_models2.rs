@@ -5,6 +5,7 @@
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::impls::t6_green2 as green2;
 use sim_core::state::Game;
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -401,11 +402,11 @@ fn rain_of_filth_lets_lands_be_sacrificed_for_black_mana() {
     );
     assert!(sim_core::impls::t6_blue::rain_of_filth_active(&g, P0));
     assert!(!g.perm(sw[0]).tapped, "(cast_card leaves the payment to its caller)");
-    assert!(sim_core::engine::mana::pay(&mut g, P0, 0, "B", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "B", false).unwrap());
     assert!(g.perm(sw[0]).tapped, "the Swamp is tapped, not sacrificed, for the first {{B}}");
     assert!(sim_core::engine::mana::can_pay(&g, P0, 2, "BB", false), "four tapped lands: {{B}} each");
     assert!(!sim_core::engine::mana::can_pay(&g, P0, 3, "BB", false));
-    assert!(sim_core::engine::mana::pay(&mut g, P0, 0, "BB", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "BB", false).unwrap());
     assert_eq!(g.player(P0).lands.len(), 2, "two of the four lands sacrificed");
     assert_eq!(g.player(P0).gy.iter().filter(|&&c| g.db.get(c).land).count(), 2);
 }
@@ -422,7 +423,7 @@ fn lands_are_sacrificed_only_when_other_mana_runs_out() {
             .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
-    assert!(sim_core::engine::mana::pay(&mut g, P0, 1, "B", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 1, "B", false).unwrap());
     assert_eq!(g.player(P0).lands.len(), 3, "the two untapped Swamps tapped, none sacrificed");
 }
 
@@ -473,7 +474,7 @@ fn dreamtide_whale_vanishes_and_proliferates_on_second_spells() {
         let c = hand(&mut g, P1, &[name])[0];
         g.active = Some(P1);
         lands(&mut g, P1, "Island", 1, false);
-        sim_core::engine::cast::cast_card(&mut g, P1, c, "hand", sim_core::state::Ctx::default()).unwrap();
+        let _ = sim_core::engine::cast::cast_card(&mut g, P1, c, "hand", sim_core::state::Ctx::default()).unwrap();
         let want = if i == 0 { 1 } else { 2 };
         assert_eq!(g.player(P1).poison, want, "proliferate on the second spell only");
     }

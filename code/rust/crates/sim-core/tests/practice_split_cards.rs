@@ -173,7 +173,7 @@ fn the_ai_seat_still_targets_itself_with_sign_in_blood() {
     let mine = hand_len(&g, P0);
     let c = hand(&mut g, P0, &["Sign in Blood"])[0];
     // an AI seat's cast carries no target player: it draws for itself
-    sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", Default::default()).unwrap();
+    let _ = sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", Default::default()).unwrap();
     assert_eq!((hand_len(&g, P0), g.player(P0).life), (mine + 2, 38));
 }
 

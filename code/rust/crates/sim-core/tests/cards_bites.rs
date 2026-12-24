@@ -36,7 +36,7 @@ fn take_option(g: &mut Game, prefix: &str) -> bool {
 /// cast a spell from hand with these choices (nothing is paid)
 fn cast_with(g: &mut Game, name: &str, ctx: Ctx) -> CardId {
     let c = hand(g, P0, &[name])[0];
-    cast::cast_card(g, P0, c, "hand", ctx).unwrap();
+    let _ = cast::cast_card(g, P0, c, "hand", ctx).unwrap();
     c
 }
 

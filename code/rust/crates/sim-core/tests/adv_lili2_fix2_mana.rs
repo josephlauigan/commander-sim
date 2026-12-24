@@ -63,7 +63,7 @@ fn granted_mana_confluence_at_one_life_pays_colourless_only_and_costs_no_life() 
     g.player_mut(P0).life = 1;
     assert!(!mana::can_pay(&g, P0, 0, "G", false), "its own ability makes no mana at 1 life: no coloured pip");
     assert!(mana::can_pay(&g, P0, 0, "CC", false), "the grant still makes {{C}}{{C}}");
-    assert!(mana::pay(&mut g, P0, 2, "", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 2, "", false).unwrap());
     assert_eq!(g.player(P0).life, 1, "the grant costs no life");
     assert!(g.player(P0).alive);
 }
@@ -75,7 +75,7 @@ fn granted_forest_under_damping_sphere_still_makes_g() {
     grant(&mut g, P0, forest);
     perm(&mut g, P1, "Damping Sphere");
     assert!(mana::can_pay(&g, P0, 0, "G", false), "Sphere changes only a tap for two or more mana");
-    assert!(mana::pay(&mut g, P0, 0, "G", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "G", false).unwrap());
     assert!(g.perm(forest).tapped);
 }
 
@@ -113,7 +113,7 @@ fn spell_paid_only_with_the_grants_colourless_mana_is_seen_as_colourless_by_void
     assert!(parts::pay_spell(&mut g, P0, c, 2, "", false).unwrap());
     assert!(g.perm(forest).tapped);
     assert!(!g.mana_colored, "the grant's {{C}}{{C}} is not coloured mana, though the land makes coloured mana itself");
-    sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", sim_core::state::Ctx::default()).unwrap();
+    let _ = sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", sim_core::state::Ctx::default()).unwrap();
     assert!(countered(&g, c), "Void Mirror counters a spell cast with no coloured mana");
 }
 
@@ -123,7 +123,7 @@ fn control_granted_forest_paying_g_is_coloured_and_not_countered() {
     assert!(parts::pay_spell(&mut g, P0, c, 0, "G", false).unwrap());
     assert!(g.perm(forest).tapped);
     assert!(g.mana_colored, "the Forest's own {{G}} is coloured mana");
-    sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", sim_core::state::Ctx::default()).unwrap();
+    let _ = sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", sim_core::state::Ctx::default()).unwrap();
     assert!(!countered(&g, c), "coloured mana was spent: Void Mirror does not counter");
 }
 

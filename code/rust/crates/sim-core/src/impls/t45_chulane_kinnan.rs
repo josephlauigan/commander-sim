@@ -403,12 +403,11 @@ fn skite_redirect(
     if !(g.perm(m).is_cmd || pval(g, m) > pval(g, s) + 0.5) || !skite_legal(g, m, &kind, spell) {
         return Ok(false);
     }
-    if can_pay(g, p, 0, "U", false) {
-        pay(g, p, 0, "U", false)?;
-    } else if g.player(p).life > 10 {
+    if !(can_pay(g, p, 0, "U", false) && pay(g, p, 0, "U", false)?.checked()) {
+        if g.player(p).life <= 10 {
+            return Ok(false);
+        }
         lose_life(g, p, 2, Some(p), "other", None)?;
-    } else {
-        return Ok(false);
     }
     if !ability_window(g, p, Some(s), "Spellskite redirects the removal", Some(5.0), None)? || !live(g, s) {
         return Ok(false);
@@ -500,8 +499,7 @@ fn archaic_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
         if crate::human::choices::pay_tax(g, caster, 2, "Wandering Archaic (or its owner may copy the spell)")? {
             return Ok(());
         }
-    } else if worth >= 2.0 && can_pay(g, caster, 2, "", false) {
-        pay(g, caster, 2, "", false)?;
+    } else if worth >= 2.0 && can_pay(g, caster, 2, "", false) && pay(g, caster, 2, "", false)?.checked() {
         crate::glog!(g, "    {} pays {{2}} (Wandering Archaic)", pname(g, caster));
         return Ok(());
     }

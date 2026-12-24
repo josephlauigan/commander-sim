@@ -212,7 +212,7 @@ pub(crate) fn mazemind_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> R
         return Ok(false);
     }
     if arg == 1 {
-        if !can_pay(g, p, 2, "", false) || !pay(g, p, 2, "", false)? {
+        if !can_pay(g, p, 2, "", false) || !pay(g, p, 2, "", false)?.ok() {
             return Ok(false);
         }
     }
@@ -253,7 +253,7 @@ fn urzas_tome_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
     if !live(g, src) || owner(g, src) != p || g.perm(src).tapped || !can_pay(g, p, 3, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, 3, "", false)? {
+    if !pay(g, p, 3, "", false)?.ok() {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -348,7 +348,7 @@ fn mirror_pay(g: &mut Game, src: Src, o: PlayerId, c: CardId, worth: f64) -> Res
     {
         return Ok(false);
     }
-    pay(g, o, 2, "", false)
+    Ok(pay(g, o, 2, "", false)?.ok())
 }
 
 /// The same for an artifact land played as the land drop (Darksteel Citadel, Treasure Vault): `land_play`, since a land
@@ -483,7 +483,7 @@ fn blueprints_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let hand = g.player(p).hand.len();
     let pays = can_pay(g, p, 6, "", false) && g.player(p).library.len() > 12 && (total >= 9 || hand <= 2);
     g.perm_mut(src).data.set(DataKey::Echo, Val::Str("done"));
-    if pays && pay(g, p, 6, "", false)? {
+    if pays && pay(g, p, 6, "", false)?.ok() {
         crate::glog!(g, "    {} pays {{6}} for Urza's Blueprints' echo", pname(g, p));
     } else if live(g, src) {
         crate::glog!(g, "    {} doesn't pay Urza's Blueprints' echo", pname(g, p));
@@ -716,7 +716,7 @@ fn map_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !live(g, src)
         || g.perm(src).tapped
         || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 2, 0), "", false)
-        || !pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 2, 0), "", false)?
+        || !pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 2, 0), "", false)?.ok()
     {
         return Ok(false);
     }
@@ -855,7 +855,7 @@ pub(crate) fn atlas_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res
         || g.perm(src).tapped
         || !atlas_ready(g, p)
         || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)
-        || !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)?
+        || !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)?.ok()
     {
         return Ok(false);
     }
@@ -965,7 +965,7 @@ fn skull_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
 pub(crate) fn skull_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !live(g, src)
         || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 3, 0), "", false)
-        || !pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 3, 0), "", false)?
+        || !pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 3, 0), "", false)?.ok()
     {
         return Ok(false);
     }

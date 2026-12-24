@@ -270,7 +270,7 @@ fn faith_discard(g: &mut Game, src: Src, q: PlayerId, _c: CardId) -> Res {
         let prompt = "Faith of the Devoted: pay {1}? Each opponent loses 2 life and you gain 2 life.".to_string();
         crate::human::mana::pay_tax_ask(g, o, 1, "Faith of the Devoted", Some(prompt))?.ok()
     } else {
-        pay(g, o, 1, "", false)?
+        pay(g, o, 1, "", false)?.ok()
     };
     if !paid {
         return Ok(());
@@ -453,7 +453,7 @@ pub fn cycle_ready(g: &Game, p: PlayerId, c: CardId) -> bool {
 /// resolves before the ability), then the draw goes on the stack. False (nothing done) if it can't.
 pub fn cycle(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     let Some((generic, pips)) = cycling_cost(g, c) else { return Ok(false) };
-    if !can_cycle(g, p, c) || !can_pay(g, p, generic, pips, false) || !pay(g, p, generic, pips, false)? {
+    if !can_cycle(g, p, c) || !can_pay(g, p, generic, pips, false) || !pay(g, p, generic, pips, false)?.ok() {
         return Ok(false);
     }
     crate::glog!(g, "  {} cycles {}", g.player(p).name, g.db.get(c).name);

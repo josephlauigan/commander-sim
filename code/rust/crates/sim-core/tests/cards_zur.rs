@@ -31,7 +31,7 @@ fn cmd(g: &mut Game, p: PlayerId) -> PermId {
 /// cast a card from hand (already paid for), with the target chosen as it's cast; the permanent it became
 fn cast_at(g: &mut Game, p: PlayerId, name: &str, target: Option<PermId>) -> Option<PermId> {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx { target, ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx { target, ..Ctx::default() }).unwrap();
     g.player(p).perms.iter().copied().find(|&m| g.perm(m).cd == Some(c))
 }
 
@@ -108,7 +108,7 @@ fn a_locked_creature_is_worth_less() {
 fn no_target_no_aura() {
     let mut g = table3();
     let c = hand(&mut g, P0, &["Bound in Silence"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(g.player(P0).gy.contains(&c));
     assert!(!has_card_on_bf(&g, P0, "Bound in Silence"));
 }

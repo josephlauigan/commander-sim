@@ -19,7 +19,7 @@ fn game() -> Game {
 
 fn cast_free(g: &mut Game, p: PlayerId, name: &str) -> CardId {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
     c
 }
 
@@ -159,7 +159,7 @@ fn sevinnes_reclamation_flashback_is_copied_and_exiled() {
     put_gy(&mut g, P0, "Sol Ring");
     put_gy(&mut g, P0, "Fellwar Stone");
     let rec = put_gy(&mut g, P0, "Sevinne's Reclamation");
-    cast::cast_card(&mut g, P0, rec, "gy", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, rec, "gy", Ctx::default()).unwrap();
     assert!(on_bf(&g, P0, "Sol Ring") && on_bf(&g, P0, "Fellwar Stone"), "the copy returns a second card");
     assert!(g.player(P0).exile.contains(&rec), "flashback exiles it");
     assert!(!g.player(P0).gy.contains(&rec));

@@ -586,7 +586,7 @@ fn mox_diamond_discards_one_land_card_of_two_copies_when_one_is_an_exiled_card()
     let mox = hand(&mut g, P0, &["Mox Diamond"])[0];
     let sw = hand(&mut g, P0, &["Swamp", "Swamp"])[0]; // the same id twice
     mark_exiled(&mut g, P0, sw);
-    cast::cast_card(&mut g, P0, mox, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, mox, "hand", Ctx::default()).unwrap();
     assert!(g.player(P0).perms.iter().any(|&m| g.perm(m).cd == Some(mox)), "the Mox is on the battlefield");
     assert_eq!(g.player(P0).hand.iter().filter(|&&c| c == sw).count(), 1, "one copy left in the hand");
     assert_eq!(g.player(P0).gy.iter().filter(|&&c| c == sw).count(), 1, "one in the graveyard");
@@ -599,7 +599,7 @@ fn mox_diamond_with_necropotence_exiles_the_discarded_land() {
     perm(&mut g, P0, NECRO);
     let mox = hand(&mut g, P0, &["Mox Diamond"])[0];
     let sw = hand(&mut g, P0, &["Swamp"])[0];
-    cast::cast_card(&mut g, P0, mox, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, mox, "hand", Ctx::default()).unwrap();
     assert!(g.player(P0).exile.contains(&sw) && !g.player(P0).gy.contains(&sw));
 }
 
@@ -610,7 +610,7 @@ fn mox_diamond_discards_a_land_creature_and_a_stealing_tergrid_takes_it() {
     let mox = hand(&mut g, P0, &["Mox Diamond"])[0];
     let arbor = hand(&mut g, P0, &["Dryad Arbor"])[0];
     let n = g.player(P1).lands.len();
-    cast::cast_card(&mut g, P0, mox, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, mox, "hand", Ctx::default()).unwrap();
     assert!(!g.player(P0).hand.contains(&arbor), "the land card was the one discarded");
     assert!(!g.player(P0).gy.contains(&arbor), "and Tergrid took it");
     assert!(g.player(P1).lands.len() > n || g.player(P1).perms.iter().any(|&m| g.perm(m).cd == Some(arbor)));
@@ -622,7 +622,7 @@ fn mox_diamond_with_no_hooked_card_still_discards_and_records_the_turn() {
     g.hooks.clear();
     let mox = hand(&mut g, P0, &["Mox Diamond"])[0];
     let sw = hand(&mut g, P0, &["Swamp"])[0];
-    cast::cast_card(&mut g, P0, mox, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, mox, "hand", Ctx::default()).unwrap();
     assert!(g.player(P0).gy.contains(&sw));
     assert_eq!(g.player(P0).discarded_turn, Some(g.turn_stamp()));
 }

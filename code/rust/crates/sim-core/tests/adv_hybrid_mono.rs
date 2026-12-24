@@ -382,7 +382,7 @@ fn metamorph_copy_of_courier_is_five_colours() {
     let mut g = tbl();
     let original = perm(&mut g, P0, COURIER);
     let meta = hand(&mut g, P0, &["Phyrexian Metamorph"])[0];
-    cast::cast_card(&mut g, P0, meta, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, meta, "hand", Ctx::default()).unwrap();
     let copies: Vec<_> = g
         .player(P0)
         .perms

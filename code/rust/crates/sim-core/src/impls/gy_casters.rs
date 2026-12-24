@@ -522,7 +522,9 @@ fn vohar_grant(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !gycast::spell_cards(g, p).contains(&c) {
         return Ok(false);
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)?.checked() {
+        return Ok(false);
+    }
     die(g, src, "sac")?; // the sacrifice is a cost
     // a copy of the ability (Rings of Brighthearth) names a card of its own
     ability_run_w(g, p, Some(src), None, "cast target instant or sorcery card from your graveyard this turn", None, None, 0.0, |g, copy| {
@@ -613,7 +615,9 @@ fn strip_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_tap_perm(g, src) || !can_pay(g, p, 3, "", false) {
         return Ok(false);
     }
-    pay(g, p, 3, "", false)?;
+    if !pay(g, p, 3, "", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     ability_run_w(g, p, Some(src), None, "cast instant and sorcery spells from the top of your graveyard this turn", None, None, 0.0, |g, _| {
         g.player_mut(p).strip_turn = Some(g.turn_stamp());

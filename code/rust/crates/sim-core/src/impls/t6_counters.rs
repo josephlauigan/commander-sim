@@ -456,7 +456,9 @@ fn dizzy_transmute_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "UU", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "UU", false)?;
+    if !pay(g, p, 1, "UU", false)?.checked() {
+        return Ok(false);
+    }
     crate::engine::zones::discard_cards(g, p, &[c])?; // the discard is a cost
     let mv = g.db.get(c).cmc;
     crate::glog!(g, "  {} transmutes Dizzy Spell", pname(g, p));

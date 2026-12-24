@@ -372,7 +372,7 @@ fn dead_shalai_and_veil_targets_fizzle_in_three_and_four_seat_tables() {
                     _ => g.player_mut(target).veil_turn = Some(g.turn_stamp()),
                 }
                 let before: Vec<_> = g.players.iter().map(|p| (p.hand.len(), p.life, p.library.len())).collect();
-                cast::cast_card(
+                let _ = cast::cast_card(
                     &mut g,
                     P0,
                     c,
@@ -478,7 +478,7 @@ fn self_targets_remain_legal_through_hexproof_for_direct_casts_and_plans() {
             if let Some(o) = o {
                 assert!(run(&mut g, &o), "{name}");
             } else {
-                cast::cast_card(&mut g, P0, c, "hand", Ctx { face: Some(P0), x: 3, ..Ctx::default() }).unwrap();
+                let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { face: Some(P0), x: 3, ..Ctx::default() }).unwrap();
             }
             assert_eq!(g.player(P0).hand.len(), draws, "{name}, plan={plan}");
             assert_eq!(g.player(P0).life, if name == PEER { 20 } else { 40 - draws as i32 });
@@ -496,7 +496,7 @@ fn brilliance_does_not_redirect_its_illegal_creature_target() {
     zones::die(&mut g, gone, "destroy").unwrap();
     g.player_mut(P1).alive = false;
     let c = hand(&mut g, P0, &[BRILLIANCE])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { face: Some(P1), host: Some(gone), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { face: Some(P1), host: Some(gone), ..Ctx::default() }).unwrap();
     assert_eq!(values::epow(&g, survivor), 2, "both targets illegal: no replacement target for the counter");
     assert!(g.player(P0).gy.contains(&c));
 }

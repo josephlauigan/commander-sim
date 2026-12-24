@@ -437,7 +437,9 @@ fn innkeeper_level_up(g: &mut Game, src: PermId, p: PlayerId, level: i64) -> Res
     {
         return Ok(false);
     }
-    crate::engine::mana::pay(g, p, generic, "G", false)?;
+    if !crate::engine::mana::pay(g, p, generic, "G", false)?.checked() {
+        return Ok(false);
+    }
     if crate::engine::stack::ability_window(g, p, Some(src), &format!("level {level}"), None, None)? && live(g, src) {
         g.perm_mut(src).data.set(DataKey::Level, Val::Int(level));
         crate::glog!(g, "  {} levels {INNKEEPER} to {level}", g.player(p).name);

@@ -529,7 +529,7 @@ fn emeritus_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
 }
 
 fn emeritus_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !g.perm(src).data.truthy(DataKey::Prepared) || !can_pay(g, p, 1, "B", false) || !pay(g, p, 1, "B", false)? {
+    if !g.perm(src).data.truthy(DataKey::Prepared) || !can_pay(g, p, 1, "B", false) || !pay(g, p, 1, "B", false)?.ok() {
         return Ok(false);
     }
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));

@@ -9,6 +9,7 @@ use sim_core::hooks::{Call, Event, Opt};
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::impls::kefka;
 use sim_core::state::{Ctx, DataKey, Game, Val};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -170,11 +171,11 @@ fn ichor_slick_is_minus_three_minus_three() {
     let mut g = table2();
     let bear = perm(&mut g, P1, "Llanowar Elves");
     let c = hand(&mut g, P0, &["Ichor Slick"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(bear), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(bear), ..Ctx::default() }).unwrap();
     assert!(!g.perm(bear).on_bf);
     let big = perm(&mut g, P1, "Grave Titan");
     let c = hand(&mut g, P0, &["Ichor Slick"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(big), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(big), ..Ctx::default() }).unwrap();
     assert!(g.perm(big).on_bf);
     assert_eq!((values::epow(&g, big), values::etgh(&g, big)), (3, 3)); // 6/6 -3/-3 until end of turn
 }
@@ -362,7 +363,7 @@ fn extinguish_the_light_gains_three_for_a_cheap_creature() {
     let bear = perm(&mut g, P1, "Llanowar Elves");
     let l0 = g.player(P0).life;
     let c = hand(&mut g, P0, &["Extinguish the Light"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(bear), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(bear), ..Ctx::default() }).unwrap();
     assert!(!g.perm(bear).on_bf);
     assert_eq!(g.player(P0).life, l0 + 3);
 }
@@ -373,7 +374,7 @@ fn extinguish_the_light_on_an_expensive_creature_gains_nothing() {
     let titan = perm(&mut g, P1, "Grave Titan");
     let l0 = g.player(P0).life;
     let c = hand(&mut g, P0, &["Extinguish the Light"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(titan), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(titan), ..Ctx::default() }).unwrap();
     assert!(!g.perm(titan).on_bf);
     assert_eq!(g.player(P0).life, l0);
 }
@@ -411,7 +412,7 @@ fn disintegrate_goes_face_or_exiles_a_creature() {
     lands(&mut g, P0, "Mountain", 5, false);
     let titan = perm(&mut g, P1, "Grave Titan");
     let c = hand(&mut g, P0, &["Disintegrate"])[0];
-    cast::cast_card(
+    let _ = cast::cast_card(
         &mut g,
         P0,
         c,
@@ -430,7 +431,7 @@ fn stargaze_takes_x_of_twice_x_and_costs_x_life() {
     set_top(&mut g, &["Lightning Bolt", "Sol Ring", "Forest", "Forest"]);
     let c = hand(&mut g, P0, &["Stargaze"])[0];
     let (l0, h0, lib0) = (g.player(P0).life, g.player(P0).hand.len(), g.player(P0).library.len());
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { x: 2, ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { x: 2, ..Ctx::default() }).unwrap();
     assert_eq!(g.player(P0).life, l0 - 2);
     assert_eq!(g.player(P0).hand.len(), h0 - 1 + 2);
     assert_eq!(g.player(P0).library.len(), lib0 - 4);
@@ -642,7 +643,7 @@ fn gemstone_mine_has_three_uses() {
     let ls = lands(&mut g, P0, "Gemstone Mine", 1, false);
     for i in 0..3 {
         assert!(g.perm(ls[0]).on_bf, "use {i}");
-        let ok = sim_core::engine::mana::pay(&mut g, P0, 1, "", false).unwrap();
+        let ok = parts::pay(&mut g, P0, 1, "", false).unwrap();
         assert!(ok);
         g.perm_mut(ls[0]).tapped = false;
     }
@@ -759,13 +760,13 @@ fn oppression_makes_every_caster_discard_a_card() {
     hand(&mut g, P0, &["Duress", "Island", "Swamp"]);
     let d = g.player(P0).hand[0];
     let b0 = g.player(P0).hand.len();
-    cast::cast_card(&mut g, P0, d, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, d, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).hand.len(), b0 - 2, "Kefka discards too");
     // an empty hand: nothing to discard, no panic
     g.player_mut(P2).hand.clear();
     hand(&mut g, P2, &["Counterspell"]);
     let e = g.player(P2).hand[0];
-    cast::cast_card(&mut g, P2, e, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P2, e, "hand", Ctx::default()).unwrap();
     assert!(g.player(P2).hand.is_empty());
 }
 

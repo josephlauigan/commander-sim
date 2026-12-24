@@ -455,7 +455,7 @@ fn vibrance_paid_state_is_thread_independent() {
     assert!(parts::pay_spell(&mut g, P0, c, gn, &pi, false).unwrap());
     let before = g.player(P0).life;
     let after = std::thread::spawn(move || {
-        cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+        let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
         g.player(P0).life
     })
     .join()
@@ -483,7 +483,7 @@ fn karoo_leyline_can_make_blue() {
     let mut g = game();
     leyline(&mut g, P0);
     lands(&mut g, P0, "Golgari Rot Farm", 1, false);
-    assert!(mana::pay(&mut g, P0, 0, "U", false).unwrap(), "Rot Farm has an Island ability");
+    assert!(parts::pay(&mut g, P0, 0, "U", false).unwrap(), "Rot Farm has an Island ability");
     assert_eq!(g.player(P0).mana.total(), 0);
 }
 /// A zero-creature Cradle still has basic-type abilities under Leyline.
@@ -493,7 +493,7 @@ fn empty_cradle_still_has_leyline_ability() {
     let mut g = game();
     leyline(&mut g, P0);
     lands(&mut g, P0, "Gaea's Cradle", 1, false);
-    assert!(mana::pay(&mut g, P0, 0, "U", false).unwrap(), "zero creatures must not remove Island ability");
+    assert!(parts::pay(&mut g, P0, 0, "U", false).unwrap(), "zero creatures must not remove Island ability");
 }
 /// Coffers can use its Island ability without the printed ability's two-mana activation.
 #[test]
@@ -502,7 +502,7 @@ fn coffers_leyline_free_blue_with_no_other_sources() {
     let mut g = game();
     leyline(&mut g, P0);
     lands(&mut g, P0, "Cabal Coffers", 1, false);
-    assert!(mana::pay(&mut g, P0, 0, "U", false).unwrap(), "Island ability requires no 2-mana activation");
+    assert!(parts::pay(&mut g, P0, 0, "U", false).unwrap(), "Island ability requires no 2-mana activation");
 }
 /// Damping Sphere replaces CC but not the separate single-blue ability.
 #[test]
@@ -512,7 +512,7 @@ fn sphere_preserves_tombs_single_blue_ability() {
     leyline(&mut g, P0);
     lands(&mut g, P0, "Ancient Tomb", 1, false);
     perm(&mut g, P1, "Damping Sphere");
-    assert!(mana::pay(&mut g, P0, 0, "U", false).unwrap(), "Sphere only replaces two or more mana");
+    assert!(parts::pay(&mut g, P0, 0, "U", false).unwrap(), "Sphere only replaces two or more mana");
     assert_eq!(g.player(P0).life, 40);
 }
 /// Nyxbloom triples the gained Island ability: UUU without Tomb damage.
@@ -523,7 +523,7 @@ fn nyxbloom_triples_tombs_blue_ability_without_pain() {
     leyline(&mut g, P0);
     lands(&mut g, P0, "Ancient Tomb", 1, false);
     perm(&mut g, P0, "Nyxbloom Ancient");
-    assert!(mana::pay(&mut g, P0, 0, "UUU", false).unwrap(), "Nyxbloom triples selected Island ability");
+    assert!(parts::pay(&mut g, P0, 0, "UUU", false).unwrap(), "Nyxbloom triples selected Island ability");
     assert_eq!(g.player(P0).life, 40);
 }
 /// Crypt Ghast sees the gained Swamp type: one Tomb makes UB without Tomb damage.
@@ -534,7 +534,7 @@ fn crypt_ghast_adds_black_to_leyline_blue() {
     leyline(&mut g, P0);
     lands(&mut g, P0, "Ancient Tomb", 1, false);
     perm(&mut g, P0, "Crypt Ghast");
-    assert!(mana::pay(&mut g, P0, 0, "UB", false).unwrap(), "tap Swamp for U, Ghast adds B");
+    assert!(parts::pay(&mut g, P0, 0, "UB", false).unwrap(), "tap Swamp for U, Ghast adds B");
     assert_eq!(g.player(P0).life, 40);
 }
 /// At one/two life Tomb's gained ability works; invalid payments spend nothing and cannot double-use it.
@@ -546,11 +546,11 @@ fn tomb_low_life_and_atomic_failed_payments() {
         let t = lands(&mut g, P0, "Ancient Tomb", 1, false)[0];
         g.player_mut(P0).life = hp;
         for pi in ["WU", "CCW", "CW"] {
-            assert!(!mana::pay(&mut g, P0, 0, pi, false).unwrap(), "cannot double-use Tomb for {pi}");
+            assert!(!parts::pay(&mut g, P0, 0, pi, false).unwrap(), "cannot double-use Tomb for {pi}");
             assert!(!g.perm(t).tapped);
             assert_eq!(g.player(P0).life, hp);
         }
-        assert!(mana::pay(&mut g, P0, 0, "U", false).unwrap());
+        assert!(parts::pay(&mut g, P0, 0, "U", false).unwrap());
         assert_eq!(g.player(P0).life, hp);
     }
 }
@@ -662,7 +662,7 @@ fn later_leyline_adds_types_after_blood_moon() {
         Colors::from_letters("WUBRG"),
         "later additive type effect applies after Moon"
     );
-    assert!(mana::pay(&mut g, P0, 0, "U", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "U", false).unwrap());
 }
 /// Additive Urborg/Yavimaya/Leyline type effects commute and affect the appropriate controllers.
 #[test]
@@ -819,7 +819,7 @@ fn alt_planner_preserves_large_own_ability_for_generic_cost() {
     }
     lands(&mut g, P0, "Gaea's Cradle", 1, false);
     lands(&mut g, P0, "Ancient Tomb", 1, false);
-    assert!(mana::pay(&mut g, P0, 3, "U", false).unwrap(), "Tomb U plus Cradle GGG pays 3U");
+    assert!(parts::pay(&mut g, P0, 3, "U", false).unwrap(), "Tomb U plus Cradle GGG pays 3U");
     assert_eq!(g.player(P0).life, 40);
 }
 /// A person's selected U ability is tripled by Nyxbloom just like its other mana abilities.

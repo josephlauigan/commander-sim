@@ -446,7 +446,7 @@ fn sea_gate_restoration_draws_for_the_real_hand_and_the_hand_size_ignores_ragava
     library(&mut g, P0, &lib);
     // hand: Sol Ring, Mind Stone, Ragavan's card, Sea Gate (cast: 3 left in hand, 2 of them real): draws 2 + 1
     let before = g.player(P0).hand.len();
-    sim_core::engine::cast::cast_card(&mut g, P0, sea, "hand", Ctx::default()).unwrap();
+    let _ = sim_core::engine::cast::cast_card(&mut g, P0, sea, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).hand.len(), before - 1 + 3, "drew three, not four");
     // seven real cards and Ragavan's: no end-of-turn discard question for a person
     g.player_mut(P0).hand.clear();

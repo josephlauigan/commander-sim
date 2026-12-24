@@ -16,7 +16,7 @@ fn on_bf(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
 
 fn cast_hand(g: &mut Game, p: PlayerId, name: &str) -> CardId {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
     c
 }
 
@@ -77,7 +77,7 @@ fn fblthp_costs_x_gg_and_fetches_one_basic() {
 }
 
 fn cast_hand_existing(g: &mut Game, c: CardId) {
-    cast::cast_card(g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, P0, c, "hand", Ctx::default()).unwrap();
 }
 
 #[test]

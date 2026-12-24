@@ -217,7 +217,7 @@ fn elemental_mascot_pumps_once_and_exiles_one_card_for_a_big_spell() {
     let base = sim_core::engine::values::epow(&g, m);
     let c = hand(&mut g, P0, &["Embrace the Paradox"])[0]; // mana value 5
     (g.mana_spent, g.mana_colored) = (5, true); // cast for its cost: what was paid
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     settle(&mut g);
     assert_eq!(sim_core::engine::values::epow(&g, m), base + 1, "+1/+0 once");
     assert_eq!(g.player(P0).impulse_long.len(), 1, "one card exiled");
@@ -248,7 +248,7 @@ fn snap_bounces_its_target_and_untaps_exactly_two_lands() {
     lands(&mut g, P0, "Island", 4, true);
     let t = perm(&mut g, P1, "Grave Titan");
     let c = hand(&mut g, P0, &["Snap"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(t), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(t), ..Ctx::default() }).unwrap();
     settle(&mut g);
     assert!(!g.perm(t).on_bf && g.player(P1).hand.contains(&card(&g, "Grave Titan")), "bounced to its owner");
     let untapped = g.player(P0).lands.iter().filter(|&&l| !g.perm(l).tapped).count();

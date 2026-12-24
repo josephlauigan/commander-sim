@@ -6,6 +6,7 @@ use sim_core::engine::zones::{self, Tokens};
 use sim_core::hooks::{Call, Event, Sacrificed};
 use sim_core::ids::PlayerId;
 use sim_core::state::Game;
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -206,7 +207,7 @@ fn treasure_mana_drains() {
     perm(&mut g, P0, "Mirkwood Bats");
     zones::add_treasure(&mut g, P0, 1).unwrap();
     let before = lives(&g);
-    assert!(sim_core::engine::mana::pay(&mut g, P0, 1, "", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 1, "", false).unwrap());
     assert_eq!(g.player(P0).treasures, 0);
     assert_eq!(drained(&g, before), (1, 1, 0));
 }

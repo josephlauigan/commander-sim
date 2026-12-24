@@ -184,7 +184,7 @@ fn a_dead_elenda_does_not_wake_a_wildwood_scourge() {
 fn cast_wipe(g: &mut Game, p: PlayerId, name: &str) {
     lands(g, p, "Swamp", 8, false);
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
     stack::settle_stack(g).unwrap();
 }
 

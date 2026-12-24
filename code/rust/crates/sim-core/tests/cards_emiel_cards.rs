@@ -14,6 +14,7 @@ use sim_core::ai::planner;
 use sim_core::engine::{chars, mana, stack, zones};
 use sim_core::ids::CardId;
 use sim_core::state::{Ctx, Step};
+use sim_core::testkit::parts;
 
 const WATCHER: &str = "Eyeless Watcher";
 const PREDATOR: &str = "Kozilek's Predator";
@@ -275,7 +276,7 @@ fn scions_pay_generic_costs_while_summoning_sick_and_never_coloured_ones() {
     assert!(!mana::can_pay(&g, P0, 0, "GGG", false), "not Craterhoof's {{G}}{{G}}{{G}}");
     assert!(!mana::can_pay(&g, P0, 0, "GW", false), "not Gavony Township's {{G}}{{W}}");
     // paying {3} sacrifices three of them
-    assert!(mana::pay(&mut g, P0, 3, "", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 3, "", false).unwrap());
     assert_eq!(scions(&g), 1);
 }
 

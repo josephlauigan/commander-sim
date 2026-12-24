@@ -200,7 +200,7 @@ fn eiganjo_channel(g: &mut Game, c: CardId, who: PlayerId, t: PermId) -> Res<boo
     let gn = eiganjo_cost(g, who);
     if !crate::engine::values::hand_proper(g, who).contains(&c)
         || !can_pay(g, who, gn, "W", false)
-        || !pay(g, who, gn, "W", false)?
+        || !pay(g, who, gn, "W", false)?.ok()
     {
         return Ok(false);
     }
@@ -958,7 +958,7 @@ fn gates_etb(g: &mut Game, p: PlayerId, l: PermId) -> Res {
 /// {4}: put Gates onto the battlefield (not a land play: no land drop, no "play another land" trigger); its enter trigger
 /// phases out `target` when it is still the best choice, else the best opposing creature
 fn gates_put(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<PermId>> {
-    if !g.player(p).hand.contains(&c) || !can_pay(g, p, 4, "", false) || !pay(g, p, 4, "", false)? {
+    if !g.player(p).hand.contains(&c) || !can_pay(g, p, 4, "", false) || !pay(g, p, 4, "", false)?.ok() {
         return Ok(None);
     }
     let i = g.player(p).hand.iter().position(|&x| x == c).unwrap();
@@ -1025,7 +1025,7 @@ fn gates_defend(
     if !mine.iter().any(|&a| pval(g, a) >= 5.0) {
         return Ok(());
     }
-    if !pay(g, d, 4, "", false)? {
+    if !pay(g, d, 4, "", false)?.ok() {
         return Ok(());
     }
     let i = g.player(d).hand.iter().position(|&x| x == c).unwrap();

@@ -1,5 +1,6 @@
 //! Hall's physical identity, target restrictions, turn-boundary legend safety and mana-aware AI.
 use sim_core::testkit::parts;
+use sim_core::testkit::parts::pay;
 use sim_core::{
     engine::{
         life::check_state,

@@ -575,7 +575,7 @@ fn turtle_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
 fn turtle_channel(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Res<bool> {
     if !crate::engine::values::hand_proper(g, p).contains(&c)
         || !can_pay(g, p, generic, pips, false)
-        || !pay(g, p, generic, pips, false)?
+        || !pay(g, p, generic, pips, false)?.ok()
     {
         return Ok(false);
     }

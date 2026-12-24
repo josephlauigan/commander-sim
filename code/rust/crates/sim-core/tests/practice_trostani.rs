@@ -287,7 +287,7 @@ fn answer_card(prompt: &'static str, want: Option<&'static str>) -> impl Fn(&Req
 
 fn cast_from_hand(g: &mut Game, name: &str) {
     let c = hand(g, P0, &[name])[0];
-    sim_core::engine::cast::cast_card(g, P0, c, "hand", sim_core::state::Ctx::default()).unwrap();
+    let _ = sim_core::engine::cast::cast_card(g, P0, c, "hand", sim_core::state::Ctx::default()).unwrap();
 }
 
 /// the choices of the first question whose prompt contains `text`

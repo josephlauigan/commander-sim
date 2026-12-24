@@ -300,7 +300,9 @@ fn crawler_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    crate::engine::mana::pay(g, p, 2, "", false)?;
+    if !crate::engine::mana::pay(g, p, 2, "", false)?.checked() {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} swampcycles Canyon Crawler", g.player(p).name);
     discard_cards(g, p, &[c])?;
     let swamp =
@@ -613,7 +615,9 @@ fn apex_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)?.checked() {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} basic landcycles Apex Witchstalker", pname(g, p));
     discard_cards(g, p, &[c])?;
     land_to_hand(g, p)?;
@@ -758,7 +762,9 @@ fn reveler_drain(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !on_bf(g, m) || !flipped(g, m) || !can_pay(g, p, 4, "B", false) {
         return Ok(false);
     }
-    pay(g, p, 4, "B", false)?;
+    if !pay(g, p, 4, "B", false)?.checked() {
+        return Ok(false);
+    }
     ability_run(g, p, Some(m), None, "each opponent loses 2 life and you gain 2", Some(3.0), None, |g| {
         let opps: Vec<PlayerId> = g.opps(p).collect();
         for q in opps {
@@ -774,7 +780,9 @@ pub(crate) fn blood_rummage(g: &mut Game, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.player(p).bloods == 0 || g.player(p).hand.is_empty() || !can_pay(g, p, cost, "", false) {
         return Ok(false);
     }
-    pay(g, p, cost, "", false)?;
+    if !pay(g, p, cost, "", false)?.checked() {
+        return Ok(false);
+    }
     discard_worst(g, p, 1)?;
     sac_blood(g, p, 1)?;
     draw(g, p, 1, false)?;
@@ -1178,7 +1186,9 @@ fn spray_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 0, "B", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "B", false)?;
+    if !pay(g, p, 0, "B", false)?.checked() {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} cycles Locust Spray", pname(g, p));
     discard_cards(g, p, &[c])?;
     draw(g, p, 1, false)?;
@@ -1316,7 +1326,9 @@ fn tome_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)?;
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     add_pages(g, src, -1);
     ability_run(g, p, Some(src), None, "draw a card", Some(2.0), None, |g| draw(g, p, 1, false))?;
@@ -1358,7 +1370,9 @@ fn diary_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !on_bf(g, src) || g.perm(src).tapped || !can_pay(g, p, cost, "", false) {
         return Ok(false);
     }
-    pay(g, p, cost, "", false)?;
+    if !pay(g, p, cost, "", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     ability_run(g, p, Some(src), None, "draw a card", Some(2.0), None, |g| draw(g, p, 1, false))?;
     Ok(true)
@@ -1402,7 +1416,9 @@ fn leech_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !g.perm(src).data.truthy(DataKey::Prepared) || !can_pay(g, p, 0, "B", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "B", false)?;
+    if !pay(g, p, 0, "B", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
     crate::impls::mine::cast_copy_with(g, p, None, Some("Bloodletting"), false, 3.0, &mut |g| {
         for q in g.opps(p).collect::<Vec<_>>() {

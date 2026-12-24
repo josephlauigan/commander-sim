@@ -181,7 +181,7 @@ fn crop_rotation_finds_the_missing_half_and_keeps_dark_depths() {
     // cast: the land is sacrificed as a cost, not as the spell resolves
     let c = take(&mut g, P0, "Crop Rotation");
     g.player_mut(P0).hand.push(c);
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(land_named(&g, P0, "Thespian's Stage").is_some() && land_named(&g, P0, "Dark Depths").is_some());
     assert!(in_gy(&g, P0, "Forest"));
 }

@@ -8,6 +8,7 @@ use sim_core::human::{human, script::ScriptHuman};
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::settings::Profile;
 use sim_core::state::{Ctx, Game};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 use std::sync::Arc;
 
@@ -37,7 +38,7 @@ fn library(g: &mut Game, p: PlayerId, names: &[&str]) -> Vec<CardId> {
 /// cast a card that is already paid for
 fn resolve(g: &mut Game, p: PlayerId, name: &str) -> CardId {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
     c
 }
 
@@ -555,7 +556,7 @@ fn mycospawn_ai_pays_the_kicker_when_it_can() {
     let theirs = lands(&mut g, Q, "Gaea's Cradle", 1, false)[0];
     lands(&mut g, P, "Ancient Tomb", 1, false);
     let c = hand(&mut g, P, &["Sowing Mycospawn"])[0];
-    cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
     assert!(!g.perm(theirs).on_bf);
     assert!(g.player(P).lands.iter().any(|&l| g.perm(l).name == "Ancient Tomb" && g.perm(l).tapped));
 }
@@ -811,7 +812,7 @@ fn cauldron_grants_mana_abilities_to_countered_creatures() {
     assert_eq!(g.perm(t).plus, 1);
     g.humans = Default::default();
     assert!(mana::can_pay(&g, P, 0, "G", false), "the countered token taps for the Elves' {{G}}");
-    assert!(mana::pay(&mut g, P, 0, "G", false).unwrap());
+    assert!(parts::pay(&mut g, P, 0, "G", false).unwrap());
     assert!(g.perm(t).tapped);
 }
 
@@ -1020,7 +1021,7 @@ fn a_commander_spell_countered_as_card_code_casts_it_may_go_back_to_the_command_
 
 fn free(g: &mut Game, p: PlayerId, name: &str) {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
 }
 
 /// Opposition Agent (Q's) takes what a search by card code finds, for a person and the AI

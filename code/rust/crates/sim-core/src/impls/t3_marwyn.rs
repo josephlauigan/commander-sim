@@ -417,7 +417,9 @@ fn eladamri_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.perm(src).tapped || !can_pay(g, p, 0, "G", false) || eladamri_pick(g, p).is_none() {
         return Ok(false);
     }
-    pay(g, p, 0, "G", false)?;
+    if !pay(g, p, 0, "G", false)?.checked() {
+        return Ok(false);
+    }
     for m in [src, a, b] {
         g.perm_mut(m).tapped = true;
         on_tapped(g, m)?;

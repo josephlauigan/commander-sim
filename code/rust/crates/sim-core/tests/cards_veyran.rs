@@ -168,7 +168,7 @@ fn unsummon_returns_a_creature() {
 // ======================================================== Alania, Divergent Storm (test_play_veyran.Alania, the AI)
 fn bolt(g: &mut Game, target: PlayerId) {
     let c = hand(g, P0, &["Lightning Bolt"])[0];
-    cast::cast_card(g, P0, c, "hand", Ctx { face: Some(target), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(g, P0, c, "hand", Ctx { face: Some(target), ..Ctx::default() }).unwrap();
 }
 
 fn opp_hands(g: &Game) -> usize {
@@ -184,7 +184,7 @@ fn alania_copies_the_first_instant_once() {
     assert_eq!(opp_hands(&g), before + 1); // one opponent drew for the copy
     assert_eq!(g.player(P1).life + g.player(P2).life, 80 - 6); // the Bolt and its copy
     let c = hand(&mut g, P0, &["Burst Lightning"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { face: Some(P1), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { face: Some(P1), ..Ctx::default() }).unwrap();
     assert_eq!(opp_hands(&g), before + 1); // not the first instant: no copy
 }
 
@@ -205,7 +205,7 @@ fn alania_copies_the_first_sorcery_too_and_not_a_counterspell() {
     perm(&mut g, P0, "Alania, Divergent Storm");
     let before = opp_hands(&g);
     let c = hand(&mut g, P0, &["Stock Up"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(opp_hands(&g), before + 1);
     let ctr = hand(&mut g, P0, &["Counterspell"])[0];
     g.log = Some(vec![]);
@@ -220,7 +220,7 @@ fn alania_counts_a_spell_cast_before_it() {
     perm(&mut g, P0, "Alania, Divergent Storm");
     let before = opp_hands(&g);
     let c = hand(&mut g, P0, &["Burst Lightning"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { face: Some(P1), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { face: Some(P1), ..Ctx::default() }).unwrap();
     assert_eq!(opp_hands(&g), before);
 }
 
@@ -232,7 +232,7 @@ fn thousand_year_storm_copies_per_earlier_spell() {
     let mut g = table(&["kefka", "seph", "sauron"]);
     perm(&mut g, P0, "Thousand-Year Storm");
     let qs = hand(&mut g, P0, &["Quick Study"])[0];
-    cast::cast_card(&mut g, P0, qs, "hand", Ctx::default()).unwrap(); // the first: no copy
+    let _ = cast::cast_card(&mut g, P0, qs, "hand", Ctx::default()).unwrap(); // the first: no copy
     assert_eq!(g.player(P0).hand.len(), 2);
     bolt(&mut g, P1); // the second: one copy
     assert_eq!(g.player(P1).life + g.player(P2).life, 80 - 6);
@@ -241,7 +241,7 @@ fn thousand_year_storm_copies_per_earlier_spell() {
     perm(&mut g, P0, "Thousand-Year Storm");
     perm(&mut g, P0, "Veyran, Voice of Duality");
     let qs = hand(&mut g, P0, &["Quick Study"])[0];
-    cast::cast_card(&mut g, P0, qs, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, qs, "hand", Ctx::default()).unwrap();
     bolt(&mut g, P1);
     assert_eq!(g.player(P1).life + g.player(P2).life, 80 - 9); // the Bolt and two copies
 }
@@ -271,7 +271,7 @@ fn thousand_year_storm_copies_a_prepared_copy() {
     perm(&mut g, P0, "Thousand-Year Storm");
     perm(&mut g, P0, "Emeritus of Ideation // Ancestral Recall");
     let qs = hand(&mut g, P0, &["Quick Study"])[0];
-    cast::cast_card(&mut g, P0, qs, "hand", Ctx::default()).unwrap(); // a spell before it
+    let _ = cast::cast_card(&mut g, P0, qs, "hand", Ctx::default()).unwrap(); // a spell before it
     let n = g.player(P0).hand.len();
     assert!(take_option(&mut g, P0, "Ancestral Recall (prepared copy)"));
     assert_eq!(g.player(P0).hand.len(), n + 6); // the copy and Storm's copy of it
@@ -313,7 +313,7 @@ fn ral_storm_conduit_copies_the_next_spell() {
     assert_eq!(g.player(P0).ral_copy, Some(g.turn_stamp()));
     assert!(options(&mut g, P0, false).iter().all(|o| !o.label.starts_with("Ral, Storm Conduit"))); // once a turn
     let life = g.player(P1).life + g.player(P2).life;
-    cast::cast_card(&mut g, P0, qs, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, qs, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).hand.len(), 4); // Quick Study and its copy
     assert_eq!(g.player(P0).ral_copy, None);
     // Ral's magecraft pings the most threatening opponent, for the spell and for its copy
@@ -326,7 +326,7 @@ fn expressive_iteration_flow_state_and_stock_up() {
     let c = hand(&mut g, P0, &["Expressive Iteration"])[0];
     // the top three after the spell leaves the library (it can be one of them, 11/04 Kefka list)
     let top3: Vec<CardId> = g.player(P0).library.iter().rev().take(3).copied().collect();
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     let pl = g.player(P0);
     assert_eq!(pl.hand.len(), 2); // one to hand, one exiled and playable this turn
     assert_eq!(pl.impulse.len(), 1);
@@ -334,7 +334,7 @@ fn expressive_iteration_flow_state_and_stock_up() {
     // Flow State: one card (two with an instant and a sorcery in the graveyard)
     let mut g = table(&["kefka", "seph"]);
     let c = hand(&mut g, P0, &["Flow State"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).hand.len(), 1);
     let mut g = table(&["kefka", "seph"]);
     for n in ["Lightning Bolt", "Light Up the Stage"] {
@@ -343,14 +343,14 @@ fn expressive_iteration_flow_state_and_stock_up() {
     }
     let c = hand(&mut g, P0, &["Flow State"])[0];
     let lib = g.player(P0).library.len();
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).hand.len(), 2);
     assert_eq!(g.player(P0).library.len(), lib - 2);
     // Stock Up: two of the top five
     let mut g = table(&["kefka", "seph"]);
     let c = hand(&mut g, P0, &["Stock Up"])[0];
     let lib = g.player(P0).library.len();
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).hand.len(), 2);
     assert_eq!(g.player(P0).library.len(), lib - 2);
 }
@@ -361,13 +361,13 @@ fn prismari_charm_picks_its_mode() {
     g.player_mut(P1).life = 1;
     g.player_mut(P2).life = 1;
     let c = hand(&mut g, P0, &["Prismari Charm"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     life::check_state(&mut g).unwrap();
     assert!(!g.player(P1).alive && !g.player(P2).alive); // two players at 1: ping both
     // nothing to ping or bounce: surveil 2 and draw
     let mut g = table(&["kefka", "seph"]);
     let c = hand(&mut g, P0, &["Prismari Charm"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).hand.len(), 1);
 }
 
@@ -375,7 +375,7 @@ fn prismari_charm_picks_its_mode() {
 fn visions_of_beyond_draws_three_with_a_big_graveyard() {
     let mut g = table(&["kefka", "seph"]);
     let c = hand(&mut g, P0, &["Visions of Beyond"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).hand.len(), 1);
     let mut g = table(&["kefka", "seph"]);
     let rest = {
@@ -384,7 +384,7 @@ fn visions_of_beyond_draws_three_with_a_big_graveyard() {
     };
     g.player_mut(P1).gy.extend(rest);
     let c = hand(&mut g, P0, &["Visions of Beyond"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).hand.len(), 3);
 }
 

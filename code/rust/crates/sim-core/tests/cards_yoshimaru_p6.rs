@@ -621,7 +621,7 @@ fn warp_is_not_offered_or_cast_under_rule_of_law() {
     pool(&mut g, P0, &[('W', 1)]);
     let c = hand(&mut g, P0, &[HALIYA, "Sol Ring"])[0];
     let sol = card(&g, "Sol Ring");
-    cast::cast_card(&mut g, P0, sol, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, sol, "hand", Ctx::default()).unwrap();
     hand(&mut g, P0, &["Ornithopter", "Memnite"]);
     assert!(!cast::castable(&g, P0, c, "hand"), "the one spell this turn is cast");
     assert!(hook_opts(&mut g, c).is_empty(), "no warp option for the AI");

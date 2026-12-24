@@ -13,6 +13,7 @@ use sim_core::human::alt;
 use sim_core::ids::CardId;
 use sim_core::impls::{exigent_doom as ed, generic_paths};
 use sim_core::state::{Ctx, DataKey, Step, Val};
+use sim_core::testkit::parts;
 use sim_core::testkit::parts::{can_pay_spell, cost_of, pay_spell};
 
 const EM: &str = "Emrakul, the Exigent Doom";
@@ -100,7 +101,7 @@ fn cast_untaps_lands_not_rocks_and_pays_with_lands_first() {
     assert!(!g.perm(sol).tapped && !g.perm(stone).tapped, "the rocks were not tapped");
     // the cast trigger untaps the lands
     g.player_mut(P0).mana = Default::default();
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(tapped_count(&g, &ls), 0, "when you cast it, untap all lands you control");
     assert!(on_bf(&g, P0, EM).is_some());
 }
@@ -118,7 +119,7 @@ fn cast_untaps_only_lands() {
         g.perm_mut(l).tapped = true;
     }
     let c = hand(&mut g, P0, &[EM])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(tapped_count(&g, &ls), 0, "lands untap");
     assert!(g.perm(sol).tapped && g.perm(rock).tapped, "rocks do not");
 }
@@ -132,7 +133,7 @@ fn stun_counter_takes_a_counter_instead_of_untapping() {
     }
     g.perm_mut(ls[0]).data.set(DataKey::Stun, Val::Int(1));
     let c = hand(&mut g, P0, &[EM])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(g.perm(ls[0]).tapped, "a stunned land stays tapped");
     assert_eq!(g.perm(ls[0]).data.int(DataKey::Stun), 0, "and loses the counter");
     assert!(!g.perm(ls[1]).tapped);
@@ -146,7 +147,7 @@ fn countered_still_untaps() {
     let c = hand(&mut g, P0, &[EM])[0];
     // (the AI would not cast into a Void Mirror: pay and cast by hand)
     assert!(pay_em(&mut g, c));
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(tapped_count(&g, &ls), 0, "the trigger is independent of the spell");
     assert!(in_gy(&g, P0, EM) && on_bf(&g, P0, EM).is_none(), "Void Mirror countered it");
 }
@@ -507,13 +508,13 @@ fn granted_workshop_tomb_tower_sphere_cases() {
     assert_eq!(mana::total_mana(&g, P0, false), 0, "no Tomb at 2 life");
     g.perm_mut(t).data.set(DataKey::ExigentGrant, Val::List(vec![Val::Player(P0), Val::Int(0)]));
     assert_eq!(mana::total_mana(&g, P0, false), 2);
-    assert!(mana::pay(&mut g, P0, 2, "", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 2, "", false).unwrap());
     assert_eq!(g.player(P0).life, 2, "the granted {{C}}{{C}} deals no damage");
     // and above 2 life too: the payer takes the painless ability
     let mut g = tbl();
     let t = lands(&mut g, P0, "Ancient Tomb", 1, false)[0];
     g.perm_mut(t).data.set(DataKey::ExigentGrant, Val::List(vec![Val::Player(P0), Val::Int(0)]));
-    assert!(mana::pay(&mut g, P0, 2, "", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 2, "", false).unwrap());
     assert_eq!(g.player(P0).life, 40, "a granted Tomb never hurts");
 
     // Urza's Tower with the other Tron lands keeps its three
@@ -547,12 +548,12 @@ fn granted_swamp_alt() {
     assert!(!mana::can_pay(&g, P0, 0, "BB", false), "one ability per tap");
     assert!(!mana::can_pay(&g, P0, 1, "B", false), "{{B}} and one more: no");
     assert!(!mana::can_pay(&g, P0, 3, "", false));
-    assert!(mana::pay(&mut g, P0, 0, "B", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "B", false).unwrap());
     assert!(g.perm(s).tapped);
     let mut g = tbl();
     let s = lands(&mut g, P0, "Swamp", 1, false)[0];
     g.perm_mut(s).data.set(DataKey::ExigentGrant, Val::List(vec![Val::Player(P0), Val::Int(0)]));
-    assert!(mana::pay(&mut g, P0, 2, "", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 2, "", false).unwrap());
     assert!(g.perm(s).tapped);
 }
 

@@ -56,7 +56,7 @@ fn star_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
-    if !pay(g, p, 1, "", false)? {
+    if !pay(g, p, 1, "", false)?.ok() {
         g.perm_mut(src).tapped = false;
         return Ok(false);
     }
@@ -154,7 +154,7 @@ fn key_untap(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     }
     let Some(t) = key_untap_target(g, p, src) else { return Ok(false) };
     g.perm_mut(src).tapped = true;
-    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)? {
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)?.ok() {
         g.perm_mut(src).tapped = false;
         return Ok(false);
     }
@@ -174,7 +174,7 @@ fn key_unblock(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     }
     let Some(t) = key_unblockable_target(g, p) else { return Ok(false) };
     g.perm_mut(src).tapped = true;
-    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 3, 0), "", false)? {
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 3, 0), "", false)?.ok() {
         g.perm_mut(src).tapped = false;
         return Ok(false);
     }
@@ -335,7 +335,7 @@ fn amulet_charge(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
     }
     let Some(kind) = spent_type(g, p) else { return Ok(false) };
     g.perm_mut(src).tapped = true;
-    if !pay(g, p, 1, "", false)? {
+    if !pay(g, p, 1, "", false)?.ok() {
         g.perm_mut(src).tapped = false;
         return Ok(false);
     }

@@ -5,6 +5,7 @@ use play_common::*;
 use sim_core::engine::{cast, combat, control, hooks, mana, removal, stack, turn, values, zones};
 use sim_core::hooks::{Call, Event, Sacrificed};
 use sim_core::state::{CopyExc, Ctx, DataKey, Val};
+use sim_core::testkit::parts;
 use std::sync::Arc;
 
 const THRAX: &str = "Thraximundar";
@@ -608,7 +609,7 @@ fn pawn_spawn_sacrificed_for_mana_gives_a_counter() {
     zones::die(&mut g, fodder, "sac").unwrap();
     assert_eq!(g.perm(t).plus, 1);
     let spawn = g.player(P0).perms.iter().copied().find(|&m| g.perm(m).ttypes.contains(&"spawn")).unwrap();
-    assert!(mana::pay(&mut g, P0, 1, "", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 1, "", false).unwrap());
     assert!(!g.perm(spawn).on_bf);
     assert_eq!(g.perm(t).plus, 2);
 }

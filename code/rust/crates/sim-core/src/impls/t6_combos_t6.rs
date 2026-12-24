@@ -413,7 +413,9 @@ fn preston_fetch(g: &mut Game, p: PlayerId) -> Res<bool> {
             if !can_pay(g, p, 1, "W", false) {
                 return Ok(false);
             }
-            pay(g, p, 1, "W", false)?;
+            if !pay(g, p, 1, "W", false)?.checked() {
+                return Ok(false);
+            }
             let src = preston_src(g, p);
             ability_window(g, p, src, "Preston's ability takes Radiant Solar back", Some(6.0), None)
         }

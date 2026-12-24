@@ -258,7 +258,11 @@ fn payable(g: &mut Game, p: PlayerId, n: u32) -> bool {
 fn pay_guarded(g: &mut Game, p: PlayerId, n: u32) -> Res<bool> {
     let keep = reserved(g, p); // computed now: a Key cast a moment ago is on the battlefield and keeps its {T} for its own cost
     let held = hold_down(g, &keep);
-    let ok = if can_pay(g, p, n, "", false) { pay(g, p, n, "", false) } else { Ok(false) };
+    let ok = if can_pay(g, p, n, "", false) {
+        pay(g, p, n, "", false).map(crate::engine::cost::Paid::ok)
+    } else {
+        Ok(false)
+    };
     release(g, held);
     ok
 }

@@ -86,7 +86,9 @@ fn cloud_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)?.checked() {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} cycles Cloud of Faeries", pname(g, p));
     discard_cards(g, p, &[c])?;
     draw(g, p, 1, false)?;
@@ -171,7 +173,7 @@ fn mycospawn_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     } else if crate::impls::fixes::best_opp_land(g, p).is_some() && can_pay(g, p, 1, "C", false) {
         // the kicker is part of this spell's cost, paid late: it must not be read as the next spell's mana
         let record = crate::engine::cast::take_mana_record(g, p);
-        let paid = pay(g, p, 1, "C", false)?;
+        let paid = pay(g, p, 1, "C", false)?.ok();
         crate::engine::cast::put_mana_record(g, record);
         paid
     } else {
@@ -567,10 +569,15 @@ fn woodland_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let was = g.perm(l).tapped;
     if !was && can_pay_besides(g, p, l) {
         g.perm_mut(l).tapped = true;
-        pay(g, p, 2, "GG", false)?;
+        let paid = pay(g, p, 2, "GG", false)?.checked();
         g.perm_mut(l).tapped = false;
+        if !paid {
+            return Ok(false);
+        }
     } else {
-        pay(g, p, 2, "GG", false)?;
+        if !pay(g, p, 2, "GG", false)?.checked() {
+            return Ok(false);
+        }
     }
     let label = format!("Shifting Woodland becomes a copy of {}", cname(g, t));
     if !ability_window(g, p, Some(l), &label, Some(3.0), None)? {

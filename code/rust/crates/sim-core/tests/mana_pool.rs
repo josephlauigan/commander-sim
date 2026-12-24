@@ -2,10 +2,11 @@
 //! and a keep, emptied as steps and phases end (rule 500.4); restricted sources' leftover mana keeps its restriction;
 //! Cavern of Souls' "can't be countered". Seat 0 plays the karn deck, seat 1 the seph deck.
 
-use sim_core::engine::mana::{can_pay, pay};
+use sim_core::engine::mana::can_pay;
 use sim_core::engine::pool::{Keep, Key, Kind, Pool, Restr};
 use sim_core::ids::PlayerId;
 use sim_core::state::{DataKey, Game, Val};
+use sim_core::testkit::parts::pay;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);

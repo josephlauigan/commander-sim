@@ -126,7 +126,7 @@ fn conductor_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -
 /// cast a copy of All Aboard ({U}): blink the target, unprepare
 fn aboard_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     let Some((t, s)) = aboard_target(g, p, src) else { return Ok(false) };
-    if s < 2.5 || !g.perm(src).data.truthy(DataKey::Prepared) || !pay(g, p, 0, "U", false)? {
+    if s < 2.5 || !g.perm(src).data.truthy(DataKey::Prepared) || !pay(g, p, 0, "U", false)?.ok() {
         return Ok(false);
     }
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
@@ -303,7 +303,7 @@ fn pathmage_target(g: &Game, p: PlayerId) -> Option<PermId> {
 
 fn pathmage_go(g: &mut Game, _src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     let Some(t) = pathmage_target(g, p) else { return Ok(false) };
-    if !pay(g, p, 2, "U", false)? {
+    if !pay(g, p, 2, "U", false)?.ok() {
         return Ok(false);
     }
     let st = g.turn_stamp();

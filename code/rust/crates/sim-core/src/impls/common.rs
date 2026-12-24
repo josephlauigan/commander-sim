@@ -876,8 +876,11 @@ fn sentinel(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
         }
         return draw(g, o, 1, false);
     }
-    if x != 0 && can_pay(g, caster, x.max(0) as u32, "", false) && total_mana(g, caster, false) as i32 >= x + 2 {
-        pay(g, caster, x.max(0) as u32, "", false)?;
+    if x != 0
+        && can_pay(g, caster, x.max(0) as u32, "", false)
+        && total_mana(g, caster, false) as i32 >= x + 2
+        && pay(g, caster, x.max(0) as u32, "", false)?.checked()
+    {
         crate::t6stats::flow_tax(g, o, "Esper Sentinel", true); // --- ai-flow
         return Ok(());
     }
@@ -1577,7 +1580,9 @@ fn mind_stone_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
         g.perm_mut(src).tapped = false;
         return Ok(false);
     }
-    pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)?;
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)?.checked() {
+        return Ok(false);
+    }
     die(g, src, "sac")?;
     crate::engine::stack::ability_run_w(g, p, Some(src), None, "draw a card", None, None, 0.0, |g, _| {
         draw(g, p, 1, false)
@@ -1746,7 +1751,9 @@ fn soul_stone_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
         g.perm_mut(src).tapped = false;
         return Ok(false);
     }
-    pay(g, p, 6, "B", false)?;
+    if !pay(g, p, 6, "B", false)?.checked() {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} exiles {} and harnesses The Soul Stone", g.player(p).name, g.perm(f).name);
     exile_perm(g, f)?;
     g.perm_mut(src).data.set(DataKey::Harnessed, Val::Bool(true)); // a special action: harnessing can't be responded to
@@ -1831,7 +1838,9 @@ fn the_mind_stone_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<b
         g.perm_mut(src).tapped = false;
         return Ok(false);
     }
-    pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 5, 1), "W", false)?;
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 5, 1), "W", false)?.checked() {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} harnesses The Mind Stone", g.player(p).name);
     g.perm_mut(src).data.set(DataKey::Harnessed, Val::Bool(true)); // a special action: harnessing can't be responded to
     Ok(true)
@@ -1888,7 +1897,9 @@ fn deed_go(g: &mut Game, src: PermId, p: PlayerId, x: i64) -> Res<bool> {
     if !on(g, src, p) || !can_pay(g, p, x, "", false) {
         return Ok(false);
     }
-    pay(g, p, x, "", false)?;
+    if !pay(g, p, x, "", false)?.checked() {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} sacrifices Pernicious Deed (X={x})", player_name(g, p));
     die(g, src, "sac")?;
     let label = format!("destroy everything with mana value {x} or less");
@@ -2097,7 +2108,9 @@ fn eat_food(g: &mut Game, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.player(p).foods < 1 || !can_pay(g, p, cost, "", false) {
         return Ok(false);
     }
-    pay(g, p, cost, "", false)?;
+    if !pay(g, p, cost, "", false)?.checked() {
+        return Ok(false);
+    }
     sac_food(g, p, 1)?;
     gain(g, p, 3)?;
     Ok(true)
@@ -2417,7 +2430,9 @@ fn otawara_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !crate::engine::values::hand_proper(g, p).contains(&c) || !g.perm(t).on_bf || !can_pay(g, p, n, "U", false) {
         return Ok(false);
     }
-    pay(g, p, n, "U", false)?;
+    if !pay(g, p, n, "U", false)?.checked() {
+        return Ok(false);
+    }
     crate::engine::zones::channel_discard(g, p, c)?; // a discard: one event, before the ability
     crate::glog!(g, "  {} channels Otawara", player_name(g, p));
     if g.perm(t).on_bf {
@@ -2865,7 +2880,9 @@ fn gy_hate(g: &mut Game, src: Src, _reanimator: PlayerId, gy_owner: PlayerId) ->
     if g.perm(src).tapped || !can_pay(g, o, 0, "", false) {
         return Ok(false);
     }
-    pay(g, o, 0, "", false)?;
+    if !pay(g, o, 0, "", false)?.checked() {
+        return Ok(false);
+    }
     die(g, src, "sac")?;
     let name = card_name(g, src).to_string();
     exile_gy(g, gy_owner, Some(&name));
@@ -2890,7 +2907,9 @@ fn gy_hate_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !on(g, src, p) || !can_pay(g, p, 0, "", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "", false)?;
+    if !pay(g, p, 0, "", false)?.checked() {
+        return Ok(false);
+    }
     die(g, src, "sac")?;
     let cd = g.perm(src).cd.unwrap();
     let name = g.db.get(cd).name.to_string();
@@ -2956,9 +2975,7 @@ fn grass(g: &mut Game, src: Src, p: PlayerId) -> Res {
     }
     let age = g.perm(src).data.get(DataKey::Age).map_or(0, Val::int) + 1;
     g.perm_mut(src).data.set(DataKey::Age, Val::Int(age));
-    if age <= 3 && can_pay(g, p, age as u32, "", false) {
-        pay(g, p, age as u32, "", false)?;
-    } else {
+    if !(age <= 3 && can_pay(g, p, age as u32, "", false) && pay(g, p, age as u32, "", false)?.checked()) {
         die(g, src, "sac")?;
     }
     Ok(())
@@ -3002,7 +3019,9 @@ fn grove_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !on(g, src, p) || !can_pay(g, p, 1, "", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "", false)?;
+    if !pay(g, p, 1, "", false)?.checked() {
+        return Ok(false);
+    }
     die(g, src, "sac")?;
     let cd = g.perm(src).cd.unwrap();
     if !ability_window_card(g, p, cd, "an enchantment on top", None, None)? {
@@ -3924,7 +3943,9 @@ fn saga_construct(g: &mut Game, p: PlayerId, l: PermId) -> Res {
         g.perm_mut(l).tapped = false;
         return Ok(());
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)?.checked() {
+        return Ok(());
+    }
     make_construct(g, p, arts)
 }
 

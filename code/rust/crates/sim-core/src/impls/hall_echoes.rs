@@ -50,7 +50,7 @@ fn pay_besides(g: &mut Game, p: PlayerId, l: PermId) -> Res<bool> {
     g.perm_mut(l).tapped = true;
     let besides = can_pay(g, p, 5, "", false);
     g.perm_mut(l).tapped = was || besides;
-    let result = pay(g, p, 5, "", false);
+    let result = pay(g, p, 5, "", false).map(crate::engine::cost::Paid::ok);
     if besides {
         g.perm_mut(l).tapped = was;
     }

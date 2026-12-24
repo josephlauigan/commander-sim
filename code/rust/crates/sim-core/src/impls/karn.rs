@@ -384,7 +384,7 @@ pub fn combat_pumps(g: &mut Game, p: PlayerId, atk: &[PermId], d: PlayerId, assi
                 && !(if is_land {
                     super::lands::pay_without(g, q, s, cost, "")?
                 } else {
-                    crate::engine::mana::pay(g, q, cost, "", false)?
+                    crate::engine::mana::pay(g, q, cost, "", false)?.ok()
                 })
             {
                 continue;

@@ -144,7 +144,7 @@ fn jin_gitaxias_copies_kefkas_first_spell_and_counters_theirs() {
     hand(&mut g, P0, &["Duress"]);
     hand(&mut g, P1, &["Forest", "Sol Ring", "Counterspell"]);
     let c = card(&g, "Duress");
-    sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     // the copy of Duress takes a second noncreature card
     assert_eq!(g.player(P1).hand.len(), 1);
 }

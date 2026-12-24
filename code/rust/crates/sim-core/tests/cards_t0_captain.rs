@@ -32,7 +32,7 @@ fn labels(o: &[Opt]) -> Vec<String> {
 
 fn cast_free(g: &mut Game, p: PlayerId, name: &str) {
     let c = hand(g, p, &[name])[0];
-    sim_core::engine::cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+    let _ = sim_core::engine::cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
 }
 
 fn plus(g: &Game, m: PermId) -> i32 {

@@ -6,6 +6,7 @@ use sim_core::engine::pool::Kind;
 use sim_core::hooks::Opt;
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::state::Game;
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -90,7 +91,7 @@ fn cub_adds_an_additional_g_when_a_creature_is_tapped_for_mana() {
     perm(&mut g, P0, "Badgermole Cub");
     perm(&mut g, P0, "Birds of Paradise");
     assert_eq!(g.player(P0).mana.get(Kind::G), 0);
-    assert!(sim_core::engine::mana::pay(&mut g, P0, 1, "", false).unwrap(), "Birds pays {{1}}");
+    assert!(parts::pay(&mut g, P0, 1, "", false).unwrap(), "Birds pays {{1}}");
     assert_eq!(g.player(P0).mana.get(Kind::G), 1, "the additional {{G}}");
 }
 
@@ -99,13 +100,13 @@ fn cub_ignores_lands_and_two_cubs_add_two() {
     let mut g = tbl();
     perm(&mut g, P0, "Badgermole Cub");
     lands(&mut g, P0, "Forest", 1, false);
-    assert!(sim_core::engine::mana::pay(&mut g, P0, 1, "", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 1, "", false).unwrap());
     assert_eq!(g.player(P0).mana.get(Kind::G), 0, "a land is not a creature");
     let mut g = tbl();
     perm(&mut g, P0, "Badgermole Cub");
     perm(&mut g, P0, "Badgermole Cub");
     perm(&mut g, P0, "Birds of Paradise");
-    assert!(sim_core::engine::mana::pay(&mut g, P0, 1, "", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 1, "", false).unwrap());
     assert_eq!(g.player(P0).mana.get(Kind::G), 2, "each Cub adds one");
 }
 

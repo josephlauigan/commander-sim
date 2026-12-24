@@ -175,7 +175,9 @@ pub(crate) fn untap_monolith(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, m, 4, 0), "", false)?;
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, m, 4, 0), "", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(m).tapped = false;
     crate::glog!(g, "  {} untaps Grim Monolith", g.player(p).name);
     Ok(true)

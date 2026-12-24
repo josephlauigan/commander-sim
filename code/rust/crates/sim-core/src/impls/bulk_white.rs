@@ -297,7 +297,7 @@ pub(crate) fn face_up_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     let name = card_name(g, m).unwrap().to_string();
     let (gn, pips) = up_cost(&name).unwrap();
-    if !can_pay(g, p, gn, pips, false) || !pay(g, p, gn, pips, false)? {
+    if !can_pay(g, p, gn, pips, false) || !pay(g, p, gn, pips, false)?.ok() {
         return Ok(false);
     }
     super::galadriel::turn_face_up(g, p, m);
@@ -897,7 +897,7 @@ fn holy_foretell(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || foretold_turn(g, p, c).is_some() || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, 2, "", false)? {
+    if !pay(g, p, 2, "", false)?.ok() {
         return Ok(false);
     }
     let pl = g.player_mut(p);
@@ -915,7 +915,7 @@ fn patriot_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !live(g, src) || s.tapped || s.sick || s.neutered || !live(g, t) || t == src || owner(g, t) != p {
         return Ok(false);
     }
-    if !can_pay(g, p, 2, "", false) || !pay(g, p, 2, "", false)? {
+    if !can_pay(g, p, 2, "", false) || !pay(g, p, 2, "", false)?.ok() {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -969,7 +969,7 @@ fn officer_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !live(g, src) || g.perm(src).neutered || !can_pay(g, p, 3, "W", false) || g.player(p).library.is_empty() {
         return Ok(false);
     }
-    if !pay(g, p, 3, "W", false)? {
+    if !pay(g, p, 3, "W", false)?.ok() {
         return Ok(false);
     }
     if !ability_window(g, p, Some(src), "look at the top four cards", Some(2.0), None)? {
@@ -1554,7 +1554,9 @@ fn balan_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !live(g, src) || !can_pay(g, p, 1, "W", false) || balan_pull(g, p, src).is_empty() {
         return Ok(false);
     }
-    pay(g, p, 1, "W", false)?;
+    if !pay(g, p, 1, "W", false)?.checked() {
+        return Ok(false);
+    }
     if ability_window(g, p, Some(src), "attach all Equipment", Some(5.0), Some(src))? && live(g, src) {
         for e in balan_pull(g, p, src) {
             super::cloud::attach(g, e, src);

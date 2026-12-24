@@ -147,7 +147,7 @@ fn voltaic_key_untap_mana_is_not_coloured_for_void_mirror() {
         pay_spell(&mut g, P0, c, gn, &pips, false).unwrap(),
         "Sol Ring + Wastes + Voltaic Key's net mana pay {{3}}{{C}}"
     );
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(g.player(P0).gy.contains(&c), "every mana was colourless: Void Mirror counters it");
 }
 
@@ -161,7 +161,7 @@ fn control_sol_ring_and_wastes_into_void_mirror() {
     let c = hand(&mut g, P0, &["Thought-Knot Seer"])[0];
     let (gn, pips) = cost_of(&g, P0, c);
     assert!(pay_spell(&mut g, P0, c, gn, &pips, false).unwrap());
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(g.player(P0).gy.contains(&c), "every mana was colourless: Void Mirror counters it");
 }
 

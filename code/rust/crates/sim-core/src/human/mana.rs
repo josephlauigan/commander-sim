@@ -484,6 +484,7 @@ pub fn cost_problem(g: &Game, p: PlayerId, generic: u32, pips: &str) -> Option<S
 }
 
 /// Pay a cost from p's pool and the engine's floating mana (rituals). Returns None, or the reason it can't.
+#[must_use = "nothing was spent when a reason comes back: the ability stops there"]
 pub fn pay_from_pool(g: &mut Game, p: PlayerId, generic: u32, pips: &str) -> Option<String> {
     gather_floating(g, p);
     let mut pool = std::mem::take(&mut g.player_mut(p).pool);

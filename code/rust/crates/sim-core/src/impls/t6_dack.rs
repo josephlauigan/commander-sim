@@ -178,7 +178,9 @@ pub fn touch_channel(g: &mut Game, p: PlayerId, c: CardId, target: PermId) -> Re
     if !legal(g) {
         return Ok(false);
     }
-    pay(g, p, 1, "W", false)?;
+    if !pay(g, p, 1, "W", false)?.checked() {
+        return Ok(false);
+    }
     discard_cards(g, p, &[c])?;
     crate::glog!(g, "    {} channels Touch the Spirit Realm on {}", g.player(p).name, g.perm(target).name);
     // an activated ability: it goes on the stack, and its target is checked as it resolves
@@ -315,7 +317,9 @@ pub fn solar_discard(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 0, "W", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "W", false)?;
+    if !pay(g, p, 0, "W", false)?.checked() {
+        return Ok(false);
+    }
     discard_cards(g, p, &[c])?;
     venture(g, p)?;
     gain(g, p, 3)?;
@@ -424,7 +428,9 @@ pub fn preston_exile(g: &mut Game, src: PermId, p: PlayerId, target: PermId) -> 
     if !g.perm(src).on_bf || ills.len() < 5 || !tgt_ok || !can_pay(g, p, 1, "W", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "W", false)?;
+    if !pay(g, p, 1, "W", false)?.checked() {
+        return Ok(false);
+    }
     // sacrifice the least valuable five
     let mut ills = ills;
     ills.sort_by(|&a, &b| pval(g, a).partial_cmp(&pval(g, b)).unwrap_or(std::cmp::Ordering::Equal));
@@ -738,7 +744,9 @@ fn paladin_level_up(g: &mut Game, src: PermId, p: PlayerId, level: i64) -> Res<b
     {
         return Ok(false);
     }
-    pay(g, p, generic, "W", false)?;
+    if !pay(g, p, generic, "W", false)?.checked() {
+        return Ok(false);
+    }
     if ability_window(g, p, Some(src), &format!("level {level}"), None, None)? && g.perm(src).on_bf {
         g.perm_mut(src).data.set(DataKey::Level, Val::Int(level));
         g.selfpt = true; // the Level 2 anthem (paladin_pt)

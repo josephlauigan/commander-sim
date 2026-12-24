@@ -30,7 +30,7 @@ fn cast(g: &mut Game, name: &str) {
     let c = hand(g, P, &[name])[0];
     let (n, s) = parts::cost_of(g, P, c);
     assert!(parts::pay_spell(g, P, c, n, &s, false).unwrap());
-    sim_core::engine::cast::cast_card(g, P, c, "hand", Ctx::default()).unwrap();
+    let _ = sim_core::engine::cast::cast_card(g, P, c, "hand", Ctx::default()).unwrap();
 }
 #[test]
 fn g1_complete_counter_and_floor() {

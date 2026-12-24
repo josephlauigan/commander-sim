@@ -556,6 +556,9 @@ pub mod parts {
     pub fn pay_spell(g: &mut Game, p: PlayerId, c: CardId, gn: u32, pips: &str, convoke: bool) -> Res<bool> {
         Ok(mana::pay_spell(g, p, c, &Cost::stated(gn, pips), convoke)?.ok())
     }
+    pub fn pay(g: &mut Game, p: PlayerId, gn: u32, pips: &str, convoke: bool) -> Res<bool> {
+        Ok(mana::pay(g, p, gn, pips, convoke)?.ok())
+    }
     pub fn use_alt(g: &Game, p: PlayerId, c: CardId, spell: Option<CardId>, gn: u32, pips: &str) -> bool {
         crate::engine::altcost::use_alt(g, p, c, spell, &Cost::stated(gn, pips))
     }

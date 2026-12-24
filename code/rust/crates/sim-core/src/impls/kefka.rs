@@ -479,7 +479,9 @@ fn slick_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)?.checked() {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} cycles Ichor Slick", pname(g, p));
     discard_cards(g, p, &[c])?;
     draw(g, p, 1, false)?;

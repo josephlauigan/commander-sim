@@ -73,7 +73,7 @@ fn free(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> CardId {
     let c = hand(g, p, &[name])[0];
     cast::clear_mana_record(g);
     g.last_x = 0;
-    cast::cast_card(g, p, c, "hand", ctx).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", ctx).unwrap();
     c
 }
 
@@ -530,7 +530,7 @@ fn stolen_generic_spells_return_to_their_owners_graveyard() {
     let mut g = game();
     perm(&mut g, Q, "Vexing Bauble");
     let c = hand(&mut g, P, &["Ponder"])[0];
-    cast::cast_card(&mut g, P, c, "hand", Ctx { owner: Some(Q), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P, c, "hand", Ctx { owner: Some(Q), ..Ctx::default() }).unwrap();
     assert!(g.player(Q).gy.contains(&c));
     assert!(!g.player(P).gy.contains(&c));
 }

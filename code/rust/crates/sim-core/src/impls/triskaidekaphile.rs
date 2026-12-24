@@ -121,7 +121,7 @@ fn trisk_draw(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !human && g.player(p).library.len() < 2 {
         return Ok(false);
     }
-    if !pay(g, p, 3, "U", false)? {
+    if !pay(g, p, 3, "U", false)?.ok() {
         return Ok(false);
     }
     crate::glog!(g, "  {} draws with Triskaidekaphile ({{3}}{{U}})", g.player(p).name);

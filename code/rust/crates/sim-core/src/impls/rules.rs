@@ -886,7 +886,9 @@ pub fn ezuri_regen(g: &mut Game, m: PermId) -> Res<bool> {
     if pval(g, m) < 3.0 || !can_pay(g, p, 0, "G", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "G", false)?;
+    if !pay(g, p, 0, "G", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(m).tapped = true;
     crate::glog!(g, "    Ezuri regenerates {}", g.perm(m).name);
     Ok(true)
@@ -1005,8 +1007,7 @@ fn remora(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
         if choices::pay_tax(g, caster, 4, "Mystic Remora (or its owner draws a card)")? {
             return Ok(());
         }
-    } else if crate::cardcode::spare_after(g, caster, 4) {
-        pay(g, caster, 4, "", false)?;
+    } else if crate::cardcode::spare_after(g, caster, 4) && pay(g, caster, 4, "", false)?.checked() {
         crate::t6stats::flow_tax(g, o, "Mystic Remora", true); // --- ai-flow
         return Ok(());
     }
@@ -1031,9 +1032,7 @@ pub fn remora_age(g: &mut Game, src: Src, p: PlayerId) -> Res {
         to_zone_card(g, src, Zone::Gy);
         return Ok(());
     }
-    if age <= 3 && can_pay(g, p, age as u32, "", false) {
-        pay(g, p, age as u32, "", false)?;
-    } else {
+    if !(age <= 3 && can_pay(g, p, age as u32, "", false) && pay(g, p, age as u32, "", false)?.checked()) {
         crate::glog!(g, "    {} sacrifices Mystic Remora (cumulative upkeep {})", pname(g, p), age);
         leave(g, src)?;
         to_zone_card(g, src, Zone::Gy);

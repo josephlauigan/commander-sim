@@ -321,7 +321,9 @@ fn camera_go(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     else {
         return Ok(None);
     };
-    mana::pay_from_pool(g, p, 2, "");
+    if let Some(why) = mana::pay_from_pool(g, p, 2, "") {
+        return Ok(Some(why));
+    }
     g.perm_mut(m).tapped = true;
     let n = g.perm(m).data.int(DataKey::Counters);
     g.perm_mut(m).data.set(DataKey::Counters, Val::Int(n - 1));
@@ -401,7 +403,9 @@ fn jaxis_go(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     let t = cre[k];
     let hand = g.player(p).hand.clone();
     let d = choices::pick_cards(g, p, &hand, 1, "Jaxis: discard a card", "choose")?[0];
-    mana::pay_from_pool(g, p, 0, "R");
+    if let Some(why) = mana::pay_from_pool(g, p, 0, "R") {
+        return Ok(Some(why));
+    }
     g.perm_mut(m).tapped = true;
     zones::discard_cards(g, p, &[d])?;
     crate::glog!(g, "  {} activates Jaxis: copy {} (discards {})", pname(g, p), g.perm(t).name, cards_name(g, d));

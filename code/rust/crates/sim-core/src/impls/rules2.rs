@@ -128,7 +128,9 @@ fn spear_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 1, "", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "", false)?;
+    if !pay(g, p, 1, "", false)?.checked() {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} activates Shadowspear", pname(g, p));
     if ability_window(g, p, Some(src), "opponents lose hexproof and indestructible", None, None)? {
         g.spear = Some(g.turn_stamp());
@@ -155,8 +157,9 @@ pub fn annex_life(g: &mut Game, p: PlayerId, d: PlayerId, xs: Vec<PermId>) -> Re
             let prompt = format!("Norn's Annex: attacking with {} costs {{W/P}}", g.perm(m).name);
             match crate::human::choices::choose(g, p, "choose", &prompt, &labels, Some("don't attack with it"), None)? {
                 Some(k) if labels[k] == "pay {W}" => {
-                    pay(g, p, 0, "W", false)?;
-                    out.push(m);
+                    if pay(g, p, 0, "W", false)?.ok() {
+                        out.push(m);
+                    }
                 }
                 Some(_) => {
                     lose_life(g, p, 2, Some(p), "other", None)?;
@@ -166,8 +169,7 @@ pub fn annex_life(g: &mut Game, p: PlayerId, d: PlayerId, xs: Vec<PermId>) -> Re
             }
             continue;
         }
-        if can_pay(g, p, 0, "W", false) {
-            pay(g, p, 0, "W", false)?;
+        if can_pay(g, p, 0, "W", false) && pay(g, p, 0, "W", false)?.checked() {
             out.push(m);
         } else if g.player(p).life > 12 {
             lose_life(g, p, 2, Some(p), "other", None)?;
@@ -1005,7 +1007,9 @@ fn joraga_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 1, "G", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "G", false)?;
+    if !pay(g, p, 1, "G", false)?.checked() {
+        return Ok(false);
+    }
     if !ability_window(g, p, Some(src), "level up", None, None)? || !on(g, p, src) {
         return Ok(true);
     }
@@ -1052,7 +1056,9 @@ fn adapt_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.perm(src).plus > 0 || !can_pay(g, p, 3, "GG", false) {
         return Ok(false);
     }
-    pay(g, p, 3, "GG", false)?;
+    if !pay(g, p, 3, "GG", false)?.checked() {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} adapts Incubation Druid", pname(g, p));
     if ability_window(g, p, Some(src), "adapt 3", None, None)? && on(g, p, src) && g.perm(src).plus <= 0 {
         repl::put_plus(g, src, 3);
@@ -1380,8 +1386,7 @@ fn transmute(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     })?;
     let Some(&best) = got.first() else { return Ok("gy") };
     let diff = g.db.get(best).cmc.saturating_sub(mv);
-    if can_pay(g, p, diff, "", false) {
-        pay(g, p, diff, "", false)?;
+    if can_pay(g, p, diff, "", false) && pay(g, p, diff, "", false)?.checked() {
         enter(g, p, best, Enter::default())?;
     } else {
         g.player_mut(p).gy.push(best);
@@ -1403,7 +1408,9 @@ fn unearth_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)?.checked() {
+        return Ok(false);
+    }
     crate::engine::zones::discard_cards(g, p, &[c])?;
     crate::engine::stack::ability_run(g, p, None, Some(c), "cycling: draw a card", None, None, |g| {
         draw(g, p, 1, false)
@@ -1476,7 +1483,9 @@ fn wishclaw_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.perm(src).tapped || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false) {
         return Ok(false);
     }
-    pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)?;
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     let w = wishes(g, src) - 1;
     g.perm_mut(src).data.set(DataKey::Wishes, Val::Int(w));
@@ -1575,7 +1584,9 @@ pub(crate) fn lantern_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> R
     if !on(g, p, src) || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false) {
         return Ok(false);
     }
-    pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)?;
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)?.checked() {
+        return Ok(false);
+    }
     die(g, src, "sac")?;
     let cd = g.perm(src).cd.unwrap();
     if ability_window_card(g, p, cd, "draw a card")? {
@@ -1616,8 +1627,7 @@ fn tithes_block(
     }
     let mut kept = vec![];
     for (a, b) in assign.drain(..).collect::<Vec<_>>() {
-        if can_pay(g, d, 1, "", false) {
-            pay(g, d, 1, "", false)?;
+        if can_pay(g, d, 1, "", false) && pay(g, d, 1, "", false)?.checked() {
             kept.push((a, b));
         }
     }
@@ -1694,7 +1704,9 @@ pub(crate) fn fang_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<b
     if !g.perm(t).on_bf || !can_pay(g, p, 0, "B", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "B", false)?;
+    if !pay(g, p, 0, "B", false)?.checked() {
+        return Ok(false);
+    }
     for m in squirrels(g, p).into_iter().take(x.max(0) as usize) {
         die(g, m, "sac")?;
     }
@@ -1815,7 +1827,9 @@ fn displacer_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.perm(t).on_bf || !can_pay(g, p, 3, "", false) {
         return Ok(false);
     }
-    pay(g, p, 3, "", false)?;
+    if !pay(g, p, 3, "", false)?.checked() {
+        return Ok(false);
+    }
     let name = format!("blink {}", g.perm(t).name);
     if ability_window(g, p, Some(src), &name, None, Some(t))? && g.perm(t).on_bf {
         leave(g, t)?;
@@ -1925,7 +1939,9 @@ fn bcg_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 1, "R", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "R", false)?;
+    if !pay(g, p, 1, "R", false)?.checked() {
+        return Ok(false);
+    }
     g.player_mut(p).bcg_turn = Some(g.turn_stamp());
     if !ability_window(g, p, Some(src), "Goblins get +1/+0", None, None)? {
         return Ok(true);
@@ -1981,7 +1997,9 @@ fn purph_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 2, "R", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "R", false)?;
+    if !pay(g, p, 2, "R", false)?.checked() {
+        return Ok(false);
+    }
     g.player_mut(p).purph_turn = Some(g.turn_stamp());
     if !ability_window(g, p, Some(src), "creatures get +1/+0", None, None)? {
         return Ok(true);
@@ -2017,7 +2035,9 @@ fn scourge_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !can_pay(g, p, gn, "R", false) {
         return Ok(false);
     }
-    pay(g, p, gn, "R", false)?;
+    if !pay(g, p, gn, "R", false)?.checked() {
+        return Ok(false);
+    }
     if ability_window(g, p, Some(src), &format!("+{n}/+0"), None, None)? && on(g, p, src) {
         super::t3::eot(g, src, n, 0);
     }
@@ -2036,7 +2056,9 @@ fn resplendent_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool
     if !can_pay(g, p, 3, "WWW", false) {
         return Ok(false);
     }
-    pay(g, p, 3, "WWW", false)?;
+    if !pay(g, p, 3, "WWW", false)?.checked() {
+        return Ok(false);
+    }
     if ability_window(g, p, Some(src), "+2/+2 and lifelink", None, None)? && on(g, p, src) {
         super::t3::eot(g, src, 2, 2);
         eot_kw(g, src, "lifelink");
@@ -2115,7 +2137,9 @@ fn sfm_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || g.perm(src).tapped || !can_pay(g, p, 1, "W", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "W", false)?;
+    if !pay(g, p, 1, "W", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     let name = format!("put {} onto the battlefield", g.db.get(c).name);
     if !ability_window(g, p, Some(src), &name, Some(5.0), None)? || !g.player(p).hand.contains(&c) {
@@ -2142,7 +2166,9 @@ fn goose_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.perm(src).tapped || !can_pay(g, p, 1, "G", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "G", false)?;
+    if !pay(g, p, 1, "G", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     if ability_window(g, p, Some(src), "a Food", None, None)? {
         make_artifact_tokens(g, p, "Food", 1)?;
@@ -2174,7 +2200,9 @@ fn spinner_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !can_pay(g, p, 3, "G", false) || g.player(p).lands.len() < 2 {
         return Ok(false);
     }
-    pay(g, p, 3, "G", false)?;
+    if !pay(g, p, 3, "G", false)?.checked() {
+        return Ok(false);
+    }
     if !ability_window(g, p, Some(src), "animate a land", None, None)? || g.player(p).lands.is_empty() {
         return Ok(true);
     }

@@ -182,7 +182,7 @@ fn mine_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         let pool = if mine.is_empty() { &to } else { &mine };
         (l, max_by(pool, |m| pval(g, m)).unwrap_or(pool[0]))
     };
-    if !pay(g, p, COST, "", false)? {
+    if !pay(g, p, COST, "", false)?.ok() {
         return Ok(false);
     }
     crate::glog!(g, "  {} activates {}: Mine Vibranium", g.player(p).name, PANTHER);

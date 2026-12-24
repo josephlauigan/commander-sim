@@ -555,7 +555,9 @@ fn witch_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !can_pay(g, p, 1, "B", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "B", false)?;
+    if !pay(g, p, 1, "B", false)?.checked() {
+        return Ok(false);
+    }
     die(g, f, "sac")?;
     if ability_window(g, p, Some(src), "-2/-2", None, Some(t))? {
         shrink(g, p, t, 2)?;
@@ -586,7 +588,9 @@ fn drover_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !on_bf(g, src) || owner(g, src) != p || g.perm(src).plus < 1 || !can_pay(g, p, 2, "W", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "W", false)?;
+    if !pay(g, p, 2, "W", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(src).plus -= 1;
     if ability_window(g, p, Some(src), "two 1/1 flying Spirits", None, None)? {
         let spec =
@@ -1356,7 +1360,7 @@ fn idol_draw(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 fn idol_eldrazi(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !on_bf(g, src)
         || g.perm(src).tapped
-        || !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 8, 0), "", false)?
+        || !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 8, 0), "", false)?.ok()
     {
         return Ok(false);
     }

@@ -5,6 +5,7 @@ use sim_core::engine::mana::{self, Source, land_colors_now, mana_units};
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::state::Game;
 use sim_core::tag::Tag;
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -89,7 +90,7 @@ fn hall_of_the_bandit_lord_costs_three_life_per_mana() {
     let mut g = table(&["krenko-mono-red-goblins", "cloud"]);
     let hall = lands(&mut g, P0, "Hall of the Bandit Lord", 1, false)[0];
     assert_eq!(amt(&g, hall), 1);
-    assert!(mana::pay(&mut g, P0, 1, "", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 1, "", false).unwrap());
     assert_eq!(g.player(P0).life, 37, "paid 3 life");
     g.perm_mut(hall).tapped = false;
     g.player_mut(P0).life = 3;

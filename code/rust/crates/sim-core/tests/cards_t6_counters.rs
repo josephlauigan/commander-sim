@@ -64,7 +64,7 @@ fn dizzy_spell_gives_minus_three_power_until_end_of_turn() {
     let mut g = game();
     let t = perm(&mut g, P1, "Grave Titan");
     let c = hand(&mut g, P0, &["Dizzy Spell"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(t), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(t), ..Ctx::default() }).unwrap();
     assert_eq!(g.perm(t).eot_pt, (-3, 0));
     assert!(in_gy(&g, P0, "Dizzy Spell"));
 }
@@ -115,7 +115,7 @@ fn flood_maw_bounces_a_creature_without_a_gift() {
     let t = perm(&mut g, P1, "Grave Titan");
     let before = g.player(P1).perms.len();
     let c = hand(&mut g, P0, &["Into the Flood Maw"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(t), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(t), ..Ctx::default() }).unwrap();
     assert!(!g.perm(t).on_bf);
     assert!(in_hand(&g, P1, "Grave Titan"));
     assert!(g.player(P1).perms.len() < before, "no Fish: the creature simply left");
@@ -127,7 +127,7 @@ fn flood_maw_gift_mode_bounces_a_nonland_permanent_and_gives_a_tapped_fish() {
     let mut g = game();
     let t = perm(&mut g, P1, "Sol Ring");
     let c = hand(&mut g, P0, &["Into the Flood Maw"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(t), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(t), ..Ctx::default() }).unwrap();
     assert!(!g.perm(t).on_bf);
     assert!(in_hand(&g, P1, "Sol Ring"));
     let fish = g.player(P1).perms.iter().copied().find(|&m| g.perm(m).token && g.perm(m).on_bf).expect("a Fish");
@@ -141,7 +141,7 @@ fn abeyance_draws_and_flags_the_opponent() {
     let mut g = game();
     let before = g.player(P0).hand.len();
     let c = hand(&mut g, P0, &["Abeyance"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).hand.len(), before + 1, "Abeyance out, a card drawn");
     let bolt = sim_core::testkit::card(&g, "Lightning Bolt");
     let ring = sim_core::testkit::card(&g, "Counterspell");

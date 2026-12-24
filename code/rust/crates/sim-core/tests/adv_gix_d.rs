@@ -679,7 +679,7 @@ fn adv_heros_downfall_an_indestructible_creature_survives_it() {
     let t = perm(&mut g, P1, "Blightsteel Colossus");
     let c = hand(&mut g, P0, &[DOWNFALL])[0];
     lands(&mut g, P0, "Swamp", 3, false);
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(g.perm(t).on_bf, "indestructible: {:?}", g.log);
 }
 

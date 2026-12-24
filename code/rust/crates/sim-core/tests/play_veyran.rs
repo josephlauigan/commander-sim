@@ -16,7 +16,7 @@ fn gy_push(g: &mut Game, p: PlayerId, name: &str) -> sim_core::ids::CardId {
 
 fn cast_card_ctx(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) {
     let c = hand(g, p, &[name])[0];
-    cast_card(g, p, c, "hand", ctx).unwrap();
+    let _ = cast_card(g, p, c, "hand", ctx).unwrap();
 }
 
 fn cast_cast() -> F {

@@ -309,7 +309,7 @@ fn minus_three_makes_a_black_lotus_token_that_pays_three_of_one_colour() {
     // one colour only: {U}{U}{U} yes, {U}{B}{R} no
     assert!(!mana::can_pay(&g, P0, 0, "UBR", false), "all three mana are one colour");
     assert!(mana::can_pay(&g, P0, 0, "UUU", false));
-    assert!(mana::pay(&mut g, P0, 0, "UUU", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "UUU", false).unwrap());
     assert!(!g.perm(t).on_bf, "sacrificed as it was tapped");
     assert_eq!(total_mana(&g, P0, false), 0);
 }
@@ -654,7 +654,7 @@ fn a_cali_table_makes_and_spends_a_lotus_token_without_a_refusal() {
     hand(&mut g, P0, &["Demonic Tutor"]);
     ai_use(&mut g, w, "-3");
     assert_eq!(lotus_tokens(&g, P0).len(), 1);
-    assert!(mana::pay(&mut g, P0, 0, "BBB", false).unwrap(), "spent for three of one colour");
+    assert!(parts::pay(&mut g, P0, 0, "BBB", false).unwrap(), "spent for three of one colour");
     assert!(lotus_tokens(&g, P0).is_empty());
 }
 

@@ -308,7 +308,7 @@ fn launcher_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
                 break;
             }
             let cost = launcher_cost(g, p);
-            if !pay(g, p, cost, "", false)? {
+            if !pay(g, p, cost, "", false)?.ok() {
                 break;
             }
             launcher_spent(g, m);
@@ -319,7 +319,7 @@ fn launcher_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         }
     } else if let Some(x) = launcher_victim(g, p, m) {
         let cost = launcher_cost(g, p);
-        if !pay(g, p, cost, "", false)? {
+        if !pay(g, p, cost, "", false)?.ok() {
             return Ok(false);
         }
         launcher_spent(g, m);
@@ -343,7 +343,7 @@ fn person_launch(g: &mut Game, p: PlayerId, m: PermId) -> Res<bool> {
         Target::Perm(x) => Tgt::Perm(x),
     };
     let cost = launcher_cost(g, p);
-    if !pay(g, p, cost, "", false)? {
+    if !pay(g, p, cost, "", false)?.ok() {
         return Ok(false);
     }
     launcher_spent(g, m);

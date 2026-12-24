@@ -49,7 +49,7 @@ fn cast_p1(g: &mut Game, name: &str) {
     } else {
         Ctx::default()
     };
-    sim_core::engine::cast::cast_card(g, P1, c, "hand".into(), ctx).unwrap();
+    let _ = sim_core::engine::cast::cast_card(g, P1, c, "hand".into(), ctx).unwrap();
     sim_core::engine::stack::flush_triggers(g).unwrap();
 }
 
@@ -290,7 +290,7 @@ fn painful_quandary_the_person_chooses_to_discard_or_lose_life() {
     let life = g.player(P0).life;
     let x = take(&mut g, P0, "Mind Stone");
     g.player_mut(P0).hand.push(x);
-    sim_core::engine::cast::cast_card(&mut g, P0, x, "hand".into(), Ctx::default()).unwrap();
+    let _ = sim_core::engine::cast::cast_card(&mut g, P0, x, "hand".into(), Ctx::default()).unwrap();
     assert!(asked(&h, "Painful Quandary"), "the person was asked");
     assert!(gy_has(&g, P0, "Island"), "the picked card was discarded");
     assert_eq!(g.player(P0).life, life, "and no life was lost");
@@ -303,7 +303,7 @@ fn painful_quandary_the_person_chooses_to_discard_or_lose_life() {
     let life = g.player(P0).life;
     let x = take(&mut g, P0, "Mind Stone");
     g.player_mut(P0).hand.push(x);
-    sim_core::engine::cast::cast_card(&mut g, P0, x, "hand".into(), Ctx::default()).unwrap();
+    let _ = sim_core::engine::cast::cast_card(&mut g, P0, x, "hand".into(), Ctx::default()).unwrap();
     assert_eq!(g.player(P0).life, life - 5, "the person chose to lose 5 life");
     assert!(hand_has(&g, P0, "Island") && hand_has(&g, P0, "Lightning Bolt"), "and kept every card");
 }
@@ -416,7 +416,7 @@ fn wandering_archaic_the_person_decides_whether_to_pay_two() {
         g.player_mut(P0).hand.push(x);
         let tapped = |g: &Game| g.player(P0).lands.iter().filter(|&&l| g.perm(l).tapped).count();
         let before = tapped(&g);
-        sim_core::engine::cast::cast_card(&mut g, P0, x, "hand".into(), Ctx::default()).unwrap();
+        let _ = sim_core::engine::cast::cast_card(&mut g, P0, x, "hand".into(), Ctx::default()).unwrap();
         assert!(asked(&h, "Wandering Archaic"), "the person was asked");
         if pay {
             assert!(tapped(&g) >= before + 2, "the person paid {{2}}");

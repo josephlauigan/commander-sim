@@ -362,7 +362,9 @@ fn drake_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !g.perm(src).on_bf || owner(g, src) != p || !can_pay(g, p, 2, "U", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "U", false)?;
+    if !pay(g, p, 2, "U", false)?.checked() {
+        return Ok(false);
+    }
     let st = g.turn_stamp();
     crate::engine::zones::die(g, src, "sac")?; // sacrifice is a cost
     if ability_window(g, p, None, "Thunderclap Drake: copy your next instant or sorcery", Some(4.0), None)? {
@@ -912,7 +914,9 @@ fn refrain_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "R", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "R", false)?;
+    if !pay(g, p, 1, "R", false)?.checked() {
+        return Ok(false);
+    }
     let pl = g.player_mut(p);
     remove_card(&mut pl.hand, c);
     pl.exile.push(c);
@@ -1035,7 +1039,9 @@ fn adversary_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if !trigger_window(g, p, Some(src), &format!("pay {{2}}{{R}} x{k}: counters and copies"), None)? {
         return Ok(());
     }
-    pay(g, p, 2 * k, &"R".repeat(k as usize), false)?;
+    if !pay(g, p, 2 * k, &"R".repeat(k as usize), false)?.checked() {
+        return Ok(());
+    }
     repl::put_plus(g, m, k as i32);
     for (_, x) in cands.into_iter().take(k as usize) {
         if g.over || !g.player(p).alive || !remove_card(&mut g.player_mut(p).gy, x) {
@@ -1152,7 +1158,9 @@ fn foundry_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_tap(g, src) || owner(g, src) != p || !can_pay(g, p, 3, "UU", false) {
         return Ok(false);
     }
-    pay(g, p, 3, "UU", false)?;
+    if !pay(g, p, 3, "UU", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     if !ability_window(g, p, Some(src), "cast the exiled spells free", None, None)? {
         return Ok(true);
@@ -1201,7 +1209,9 @@ fn dowser_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         if !can_tap(g, src) || !can_pay(g, p, 1, "", false) || g.player(p).library.len() < 8 {
             break;
         }
-        pay(g, p, 1, "", false)?;
+        if !pay(g, p, 1, "", false)?.checked() {
+            break;
+        }
         g.perm_mut(src).tapped = true;
         done = true;
         if ability_window(g, p, Some(src), "mill a card", None, None)? {
@@ -1299,7 +1309,9 @@ fn clock_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !g.perm(src).on_bf || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 1), "U", false) {
         return Ok(false);
     }
-    pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 1), "U", false)?;
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 1), "U", false)?.checked() {
+        return Ok(false);
+    }
     if ability_window(g, p, Some(src), "an hour counter", None, None)? {
         add_hours(g, src, 1)?;
     }
@@ -1339,7 +1351,9 @@ fn pteramander_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool
     if !g.perm(src).on_bf || g.perm(src).plus != 0 || !can_pay(g, p, gn, "U", false) {
         return Ok(false);
     }
-    pay(g, p, gn, "U", false)?;
+    if !pay(g, p, gn, "U", false)?.checked() {
+        return Ok(false);
+    }
     if ability_window(g, p, Some(src), "adapt 4", None, None)? && g.perm(src).on_bf && g.perm(src).plus == 0 {
         repl::put_plus(g, src, 4);
     }
@@ -1403,7 +1417,7 @@ fn plot_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || plotted_turn(g, p, c).is_some() || !can_pay(g, p, gn, pips, false) {
         return Ok(false);
     }
-    if !pay(g, p, gn, pips, false)? {
+    if !pay(g, p, gn, pips, false)?.ok() {
         return Ok(false);
     }
     let pl = g.player_mut(p);
@@ -1561,7 +1575,9 @@ fn typhoon_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || x < 1 || !can_pay(g, p, 1 + x as u32, "U", false) {
         return Ok(false);
     }
-    pay(g, p, 1 + x as u32, "U", false)?;
+    if !pay(g, p, 1 + x as u32, "U", false)?.checked() {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} cycles Shark Typhoon (X = {x})", pname(g, p));
     discard_cards(g, p, &[c])?;
     if trigger_window(g, p, None, &format!("cycle: a {x}/{x} flying Shark"), Some(4.0))? {

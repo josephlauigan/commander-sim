@@ -16,6 +16,7 @@ use sim_core::engine::mana::{self, Source};
 use sim_core::engine::{stack, turn};
 use sim_core::hooks::Opt;
 use sim_core::state::Step;
+use sim_core::testkit::parts;
 
 const STRONGHOLD: &str = "Volrath's Stronghold";
 const DREAD: &str = "Dread Presence";
@@ -242,7 +243,7 @@ fn the_ai_sacrifices_the_cheapest_artifact_it_can_spare_for_black_mana_equal_to_
     let u = priest_units(&g, P0);
     assert_eq!(u, vec![(pr, cheap, 2)], "one unit, for the cheapest spare artifact");
     // paying {B} with it: the Priest is tapped, the artifact sacrificed, the second {B} floats
-    assert!(mana::pay(&mut g, P0, 0, "B", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "B", false).unwrap());
     assert!(g.perm(pr).tapped, "{{T}}");
     assert!(!g.perm(cheap).on_bf, "sacrificed");
     assert!(g.player(P0).gy.contains(&card(&g, "Lightning Greaves")), "into the graveyard");
@@ -277,7 +278,7 @@ fn a_summoning_sick_priest_cannot_tap_and_the_ai_uses_it_last() {
     let pr = perm(&mut g, P0, PRIEST);
     let art = perm(&mut g, P0, "Lightning Greaves");
     let sw = lands(&mut g, P0, "Swamp", 1, false)[0];
-    assert!(mana::pay(&mut g, P0, 0, "B", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "B", false).unwrap());
     assert!(g.perm(sw).tapped, "the Swamp paid");
     assert!(!g.perm(pr).tapped && g.perm(art).on_bf, "the sacrifice is the last resort");
 }

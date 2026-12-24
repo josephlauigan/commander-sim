@@ -259,7 +259,7 @@ fn blinking_dionus_does_not_give_an_elf_a_second_untap() {
     perm(&mut g, P0, EMIEL); // after the Elf: Emiel's {G/W} offer would otherwise tap the Elf itself
     settle(&mut g);
     // the Elf taps for mana: the first tap this turn untaps it and puts a counter on it
-    assert!(mana::pay(&mut g, P0, 0, "G", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "G", false).unwrap());
     assert!(!g.perm(elf).tapped, "untapped by Dionus's trigger");
     assert_eq!(g.perm(elf).plus, 1);
     // blink Dionus (Emiel's {3}: exile it and return it, a new object)
@@ -269,7 +269,7 @@ fn blinking_dionus_does_not_give_an_elf_a_second_untap() {
     settle(&mut g);
     // tapped again: no second untap (the engine keys the once-a-turn limit by the Elf)
     g.perm_mut(elf).tapped = false;
-    assert!(mana::pay(&mut g, P0, 0, "G", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "G", false).unwrap());
     assert!(g.perm(elf).tapped, "no second untap after the blink");
     assert_eq!(g.perm(elf).plus, 1, "and no second counter");
 }

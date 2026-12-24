@@ -400,7 +400,7 @@ fn flickerform_on(g: &Game, p: PlayerId, m: PermId) -> Option<PermId> {
 
 /// activate Flickerform f on m: true once m is exiled
 fn flicker_go(g: &mut Game, p: PlayerId, f: PermId, m: PermId) -> Res<bool> {
-    if !pay(g, p, 2, "WW", false)? {
+    if !pay(g, p, 2, "WW", false)?.ok() {
         return Ok(false);
     }
     if !ability_window(g, p, Some(f), "exile enchanted creature and its Auras", None, None)? || !live(g, m) {

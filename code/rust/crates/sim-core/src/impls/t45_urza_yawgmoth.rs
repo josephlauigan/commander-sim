@@ -457,7 +457,9 @@ fn chip_attach(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !live(g, h) || owner(g, h) != p || !can_pay(g, p, 2, "U", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "U", false)?;
+    if !pay(g, p, 2, "U", false)?.checked() {
+        return Ok(false);
+    }
     if !ability_window(g, p, Some(src), "reconfigure", None, None)? || !live(g, h) {
         return Ok(true);
     }
@@ -688,7 +690,9 @@ pub fn miner_crime(g: &mut Game, p: PlayerId) -> Res {
         if !g.player(p).gy.contains(&miner) || !can_pay(g, p, 0, "B", false) {
             return Ok(());
         }
-        pay(g, p, 0, "B", false)?;
+        if !pay(g, p, 0, "B", false)?.checked() {
+            break;
+        }
         remove_card(&mut g.player_mut(p).gy, miner);
         crate::glog!(g, "    a crime: {} returns Forsaken Miner", pname(g, p));
         enter(g, p, miner, Enter::default())?;

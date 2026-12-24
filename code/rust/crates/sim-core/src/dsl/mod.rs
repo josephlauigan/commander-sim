@@ -2543,14 +2543,18 @@ fn pay_ability_cost_in(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cos
         }
     }
     if land_tap {
-        crate::impls::lands::pay_without(g, p, src, gn, &pips)?;
+        if !crate::impls::lands::pay_without(g, p, src, gn, &pips)? {
+            return Ok(false);
+        }
     } else if self_tap {
         g.perm_mut(src).tapped = true;
         let paid = pay(g, p, gn, &pips, false);
         g.perm_mut(src).tapped = false; // the {T} cost below taps it, with its tap triggers
-        paid?;
-    } else {
-        pay(g, p, gn, &pips, false)?;
+        if !paid?.checked() {
+            return Ok(false);
+        }
+    } else if !pay(g, p, gn, &pips, false)?.checked() {
+        return Ok(false);
     }
     if cost.tap == Some(true) {
         g.perm_mut(src).tapped = true;
@@ -3089,7 +3093,9 @@ pub fn equip(g: &mut Game, p: PlayerId, src: PermId, target: PermId, n: u32) -> 
     if !can_pay(g, p, n, "", false) || !g.perm(target).on_bf || g.perm(target).owner != p {
         return Ok(false);
     }
-    pay(g, p, n, "", false)?;
+    if !pay(g, p, n, "", false)?.checked() {
+        return Ok(false);
+    }
     crate::impls::cloud::note_equip(g, p); // Forge Anew: the first equip of the turn is spent
     crate::glog!(g, "  {} equips {} to {}", g.player(p).name, g.perm(src).name, g.perm(target).name);
     if crate::impls::t6_copies::image_targeted(g, target)? && !g.perm(target).on_bf {

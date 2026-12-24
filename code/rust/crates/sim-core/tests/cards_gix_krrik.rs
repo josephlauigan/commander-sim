@@ -19,7 +19,7 @@ fn gix_game() -> Game {
 
 fn cast_gix(g: &mut Game) {
     let c = hand(g, P0, &[GIX])[0];
-    cast::cast_card(g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, P0, c, "hand", Ctx::default()).unwrap();
 }
 
 fn bury(g: &mut Game, p: PlayerId, name: &str) {

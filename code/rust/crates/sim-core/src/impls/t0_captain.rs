@@ -850,7 +850,7 @@ fn wave_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) {
         return Ok(false);
     }
-    if !can_pay(g, p, 6, "WW", false) || !pay(g, p, 6, "WW", false)? {
+    if !can_pay(g, p, 6, "WW", false) || !pay(g, p, 6, "WW", false)?.ok() {
         return Ok(false);
     }
     crate::engine::zones::discard_cards(g, p, &[c])?; // cycling discards it: a cost

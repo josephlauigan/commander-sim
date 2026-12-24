@@ -194,7 +194,7 @@ fn a_persons_agent_chooses_the_doomsday_five() {
     let life = g.player(P).life;
     let c = hand(&mut g, P, &["Doomsday"])[0];
     cast::clear_mana_record(&mut g);
-    cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
     let taken: Vec<String> = g.player(Q).agent_ids.iter().map(|&x| g.db.get(x).name.to_string()).collect();
     assert_eq!(taken.len(), 5, "{taken:?}");
     assert!(taken.iter().any(|n| n == "Thassa's Oracle"), "{taken:?}");
@@ -278,7 +278,7 @@ fn a_payment_inside_a_payment_leaves_the_outer_record() {
     ready_perm(&mut g, P, "Gilded Goose");
     perm(&mut g, P, "Trail of Crumbs");
     g.player_mut(P).foods = 1;
-    assert!(sim_core::engine::mana::pay(&mut g, P, 2, "U", false).unwrap());
+    assert!(parts::pay(&mut g, P, 2, "U", false).unwrap());
     assert_eq!(g.player(P).foods, 0, "the Goose made the blue");
     assert!(g.player(P).lands.iter().all(|&l| g.perm(l).tapped), "Trail paid {{1}} with the third Forest");
     assert_eq!(g.mana_spent, 3);
@@ -708,7 +708,7 @@ fn a_caster_who_leaves_mid_cast_resolves_nothing() {
     let c = hand(&mut g, P, &["Brainstorm"])[0];
     let hand_before = g.player(P).library.len();
     assert!(parts::pay_spell(&mut g, P, c, 0, "U", false).unwrap());
-    cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
     assert!(!g.player(P).alive);
     assert!(g.stack.is_empty());
     assert_eq!(g.player(P).library.len(), hand_before, "nothing was drawn");
@@ -721,7 +721,7 @@ fn x_with_a_counter_doubler_enters_with_twice_the_counters() {
     perm(&mut g, P, "Doubling Season");
     let c = hand(&mut g, P, &["Walking Ballista"])[0];
     g.last_x = 6; // the {X}{X} mana a cast with X = 3 leaves here
-    cast::cast_card(&mut g, P, c, "hand", Ctx { x: 3, ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P, c, "hand", Ctx { x: 3, ..Ctx::default() }).unwrap();
     let m = g.player(P).perms.iter().copied().find(|&m| g.perm(m).name == "Walking Ballista").unwrap();
     assert_eq!(g.perm(m).plus, 6);
 }

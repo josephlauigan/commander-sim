@@ -183,7 +183,7 @@ fn temple_transform(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.perm_mut(l).tapped = true; // {T}: the cost, before the mana is paid (it cannot pay for itself)
-    if !pay(g, p, 2, "B", false)? {
+    if !pay(g, p, 2, "B", false)?.ok() {
         g.perm_mut(l).tapped = false;
         return Ok(false);
     }

@@ -34,7 +34,7 @@ const P1: PlayerId = PlayerId(1);
 
 fn cast_free(g: &mut Game, p: PlayerId, name: &str, ctx: sim_core::state::Ctx) {
     let c = hand(g, p, &[name])[0];
-    sim_core::engine::cast::cast_card(g, p, c, "hand", ctx).unwrap();
+    let _ = sim_core::engine::cast::cast_card(g, p, c, "hand", ctx).unwrap();
 }
 
 #[test]

@@ -47,7 +47,7 @@ fn pool(g: &mut Game, p: PlayerId, mana: &str) {
 /// cast a card with nothing paid for it
 fn free(g: &mut Game, p: PlayerId, name: &str) -> CardId {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
     c
 }
 
@@ -228,7 +228,7 @@ fn ability_mana_is_not_the_next_zero_cost_spells() {
     perm(&mut g, Q, "Vexing Bauble");
     person(&mut g, P, &[]);
     pool(&mut g, P, "UU");
-    assert!(mana::pay(&mut g, P, 2, "", false).unwrap());
+    assert!(parts::pay(&mut g, P, 2, "", false).unwrap());
     let c = hand(&mut g, P, &["Ornithopter"])[0];
     assert_eq!(play(&mut g, P, c), None);
     assert!(!has(&g, P, "Ornithopter"));
@@ -243,7 +243,7 @@ fn ability_mana_is_not_an_evoked_endurances() {
     person(&mut g, P, &[("exile which green card", "Llanowar"), ("Endurance: whose", q), ("which?", "evoke")]);
     pool(&mut g, P, "UU");
     let cs = hand(&mut g, P, &["Endurance", "Llanowar Elves"]);
-    assert!(mana::pay(&mut g, P, 2, "", false).unwrap(), "an activated ability was paid for earlier");
+    assert!(parts::pay(&mut g, P, 2, "", false).unwrap(), "an activated ability was paid for earlier");
     assert_eq!(play(&mut g, P, cs[0]), None);
     assert!(g.player(P).gy.contains(&cs[0]));
     assert_eq!(g.player(Q).gy.len(), 1, "no mana was spent on it: Boromir counters it, its trigger never happens");
@@ -362,7 +362,7 @@ fn ai_kicker_mana_is_not_the_next_spells() {
     let c = hand(&mut g, Q, &["Sowing Mycospawn"])[0];
     // paid with other mana, so Boromir leaves it alone
     g.mana_spent = 4;
-    cast::cast_card(&mut g, Q, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, Q, c, "hand", Ctx::default()).unwrap();
     assert!(has(&g, Q, "Sowing Mycospawn") && !has(&g, P, "Gaea's Cradle"), "kicked");
     let bird = free(&mut g, Q, "Ornithopter");
     assert!(g.player(Q).gy.contains(&bird), "nothing was spent on Ornithopter: countered");
@@ -415,7 +415,7 @@ fn a_pitched_force_of_will_is_countered_by_vexing_bauble() {
     let elf = hand(&mut g, Q, &["Llanowar Elves"])[0];
     lands(&mut g, Q, "Forest", 1, false);
     assert!(parts::pay_spell(&mut g, Q, elf, 0, "G", false).unwrap());
-    cast::cast_card(&mut g, Q, elf, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, Q, elf, "hand", Ctx::default()).unwrap();
     assert!(g.player(P).exile.contains(&cs[1]), "setup: Force of Will was cast for its pitch cost: {:?}", h.asked());
     assert!(has(&g, Q, "Llanowar Elves"), "no mana was spent on Force of Will: countered, the Elves resolve");
 }
@@ -790,7 +790,7 @@ fn mycospawn_countered_still_fetches_and_exiles() {
     person(&mut g, P, &[("exile which land", "Island")]);
     let c = hand(&mut g, P, &["Sowing Mycospawn"])[0];
     // a cast that spent nothing on it, marked kicked
-    cast::cast_card(&mut g, P, c, "hand", Ctx { kicks: 1, ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P, c, "hand", Ctx { kicks: 1, ..Ctx::default() }).unwrap();
     assert!(g.player(P).gy.contains(&c), "countered");
     assert!(has(&g, P, "Swamp") && !g.perm(l).on_bf);
 }
@@ -1720,7 +1720,7 @@ fn hullbreaker_ai_answers_with_a_plain_instant_and_no_counterspell() {
     let e = hand(&mut g, Q, &["Thassa's Oracle"])[0];
     g.mana_spent = 2;
     g.active = Some(Q);
-    cast::cast_card(&mut g, Q, e, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, Q, e, "hand", Ctx::default()).unwrap();
     assert!(g.player(Q).hand.contains(&e), "Brainstorm triggers the Horror: the Oracle goes back to the hand");
 }
 

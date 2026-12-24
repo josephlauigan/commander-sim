@@ -1028,7 +1028,9 @@ fn use_perm_inner(g: &mut Game, p: PlayerId, m: PermId) -> Res<Option<String>> {
             if let Some(why) = legal::check_equip(g, p, m, t) {
                 return Ok(Some(why));
             }
-            mana::pay_from_pool(g, p, legal::equip_cost_to(g, p, m, t).unwrap_or(0), ""); // with the discounts
+            if let Some(why) = mana::pay_from_pool(g, p, legal::equip_cost_to(g, p, m, t).unwrap_or(0), "") {
+                return Ok(Some(why));
+            } // with the discounts
             crate::impls::cloud::note_equip(g, p); // Forge Anew: the first equip of the turn is spent
             crate::glog!(g, "  {} equips {} to {}", name_of(g, p), mname, perm_name(g, t));
             stack::equip_ability(g, p, m, t)?;

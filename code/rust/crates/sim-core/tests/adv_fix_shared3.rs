@@ -75,7 +75,7 @@ fn pool(g: &mut Game, p: PlayerId, mana: &str) {
 
 fn cast_now(g: &mut Game, p: PlayerId, name: &str, target: Option<PermId>) {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx { target, ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx { target, ..Ctx::default() }).unwrap();
     settle(g);
 }
 
@@ -1469,7 +1469,7 @@ fn lavinia_reads_each_spells_own_mana() {
         let c = hand(g, p, &[name])[0];
         let (n, pips) = parts::cost_of(g, p, c);
         assert!(parts::pay_spell(g, p, c, n, &pips, false).unwrap(), "{name} is paid for");
-        cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+        let _ = cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
         settle(g);
     };
     cast_now(&mut g, P, "Ornithopter", None);

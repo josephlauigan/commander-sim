@@ -75,7 +75,9 @@ fn archivist_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> 
     if x.owner != p || !x.on_bf || x.tapped || x.sick || !archivist_worth(g, p) || !can_pay(g, p, 0, "U", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "U", false)?;
+    if !pay(g, p, 0, "U", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     let t = g.player(p).turns;
     g.player_mut(p).arch_t = Some(t);

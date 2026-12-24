@@ -402,7 +402,7 @@ fn breya_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if fodder.len() < 2 || fodder.iter().any(|&m| !live(g, m) || owner(g, m) != p) {
         return Ok(false);
     }
-    if !pay(g, p, 2, "", false)? {
+    if !pay(g, p, 2, "", false)?.ok() {
         return Ok(false);
     }
     for m in fodder {
@@ -1772,7 +1772,7 @@ fn fire_crystal_ai(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool
         return Ok(false);
     }
     let v = copy_value(g, p, src, t, at_eot);
-    if copy_utility(v, at_eot).is_none() || !pay(g, p, 4, "RR", false)? {
+    if copy_utility(v, at_eot).is_none() || !pay(g, p, 4, "RR", false)?.ok() {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true; // the cost

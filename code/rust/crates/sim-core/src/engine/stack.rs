@@ -1927,7 +1927,7 @@ pub fn ability_run_w(
 
 /// pay equip {n} for equipment e onto m; it attaches if the ability resolves and both are still there
 pub fn equip_to(g: &mut Game, p: PlayerId, e: PermId, m: PermId, n: u32) -> Res<bool> {
-    if !pay(g, p, n, "", false)? {
+    if !pay(g, p, n, "", false)?.ok() {
         return Ok(false);
     }
     crate::impls::cloud::note_equip(g, p); // Forge Anew: the first equip of the turn is spent
@@ -3074,8 +3074,7 @@ fn resolve_counter_with(
         let paid = if crate::human::is_human(g, p) {
             crate::human::choices::pay_tax(g, p, soft as u32, &ctr_name)?
         } else {
-            pay(g, p, soft as u32, "", false)?;
-            true
+            pay(g, p, soft as u32, "", false)?.checked()
         };
         if paid {
             crate::glog!(g, "    {} pays {}", g.player(p).name, soft);

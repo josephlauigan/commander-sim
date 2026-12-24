@@ -104,7 +104,7 @@ fn urza_trio_keeps_seven_colourless_or_three_single_colours() {
             assert!(fits(&g, l, 0, "U"));
             assert!(!fits(&g, l, 0, "UU"));
         }
-        assert!(mana::pay(&mut g, P0, 0, "WUB", false).unwrap());
+        assert!(parts::pay(&mut g, P0, 0, "WUB", false).unwrap());
         assert_eq!(g.player(P0).mana.total(), 0);
     }
 }
@@ -123,7 +123,7 @@ fn tomb_low_life_and_necessary_pain_sources() {
             assert_eq!(mana::can_pay(&g, P0, 2, "", false), life > 2);
             assert_eq!(mana::can_pay(&g, P0, 0, "U", false), grants);
             if grants {
-                assert!(mana::pay(&mut g, P0, 0, "U", false).unwrap());
+                assert!(parts::pay(&mut g, P0, 0, "U", false).unwrap());
                 assert_eq!(g.player(P0).life, life);
             }
         }
@@ -134,7 +134,7 @@ fn tomb_low_life_and_necessary_pain_sources() {
             let l = lands(&mut g, P0, name, 1, false)[0];
             lands(&mut g, P0, "Command Tower", 1, false);
             g.player_mut(P0).life = life;
-            assert!(mana::pay(&mut g, P0, 2, "", false).unwrap());
+            assert!(parts::pay(&mut g, P0, 2, "", false).unwrap());
             assert!(g.perm(l).tapped, "{name} was needed");
             assert_eq!(g.player(P0).life, life - 1);
         }
@@ -214,7 +214,7 @@ fn nyxbloom_triples_the_granted_ability_too() {
         assert_eq!(mana::total_mana(&g, P0, false), 6);
         assert!(!mana::can_pay(&g, P0, 0, "UUUU", false));
         let life = g.player(P0).life;
-        if !mana::pay(&mut g, P0, 0, "UUU", false).unwrap() {
+        if !parts::pay(&mut g, P0, 0, "UUU", false).unwrap() {
             refused.push(both);
         }
         assert_eq!(g.player(P0).life, life);
@@ -252,7 +252,7 @@ fn moon_controls_only_the_two_named_ignored_limits() {
     grant(&mut g, "Chromatic Lantern");
     let moon = perm(&mut g, P0, "Blood Moon");
     g.player_mut(P0).life = 1;
-    assert!(mana::pay(&mut g, P0, 0, "R", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "R", false).unwrap());
     assert_eq!(g.player(P0).life, 1);
     g.perm_mut(g.player(P0).lands[0]).tapped = false;
     assert!(!mana::can_pay(&g, P0, 0, "U", false)); // accepted named limit
@@ -262,7 +262,7 @@ fn moon_controls_only_the_two_named_ignored_limits() {
     lands(&mut g, P0, "Mana Confluence", 2, false);
     g.player_mut(P0).life = 2;
     assert!(mana::can_pay(&g, P0, 0, "WU", false)); // accepted combined-life limit
-    assert!(mana::pay(&mut g, P0, 0, "WU", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "WU", false).unwrap());
     assert_eq!(g.player(P0).life, 0);
 }
 
@@ -426,7 +426,7 @@ fn actual_teferi_and_flare_effects_block_only_the_costed_ability() {
             }
             assert!(g.player(P0).life_locked);
             assert_eq!(mana::total_mana(&g, P0, false), u32::from(free));
-            assert_eq!(mana::pay(&mut g, P0, 1, "", false).unwrap(), free);
+            assert_eq!(parts::pay(&mut g, P0, 1, "", false).unwrap(), free);
             assert_eq!(g.player(P0).life, 40);
         }
     }
@@ -442,7 +442,7 @@ fn world_tree_grants_confluence_free_mana_at_one_life_or_under_lock() {
         g.player_mut(P0).life = 1;
         g.player_mut(P0).life_locked = locked;
         assert_eq!(mana::total_mana(&g, P0, false), 1);
-        assert!(mana::pay(&mut g, P0, 0, "U", false).unwrap());
+        assert!(parts::pay(&mut g, P0, 0, "U", false).unwrap());
         assert_eq!(g.player(P0).life, 1);
     }
 }

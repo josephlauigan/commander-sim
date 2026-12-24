@@ -752,7 +752,9 @@ fn cid_regrow(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 2, "", false) || g.perm(src).tapped {
         return Ok(false);
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)?.checked() {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     if ability_window(g, p, Some(src), "return an Equipment", None, None)?
         && let Some(i) = g.player(p).gy.iter().position(|&x| x == c)
@@ -954,7 +956,9 @@ pub fn zack_sacrifice_with(g: &mut Game, src: PermId, p: PlayerId, target: i64, 
     {
         return Ok(false);
     }
-    pay(g, p, 1, "", false)?;
+    if !pay(g, p, 1, "", false)?.checked() {
+        return Ok(false);
+    }
     let counters = g.perm(src).plus.max(0);
     // "attach an Equipment that was attached to Zack Fair": one, the most valuable
     let all = equipment_on(g, src);

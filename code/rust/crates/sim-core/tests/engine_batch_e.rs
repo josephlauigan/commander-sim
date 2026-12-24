@@ -34,7 +34,7 @@ fn ragavan_lets_you_cast_an_exiled_instant_this_turn() {
     assert_eq!(cost_of(&g, P0, c), (0, "R".to_string()));
     // cast: it resolves and goes to its owner's graveyard
     let life = g.player(P1).life;
-    sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", Ctx { face: Some(P1), ..Ctx::default() }).unwrap();
+    let _ = sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", Ctx { face: Some(P1), ..Ctx::default() }).unwrap();
     sim_core::engine::stack::settle_stack(&mut g).unwrap();
     assert!(!g.player(P0).hand.contains(&c));
     assert!(g.player(P1).gy.contains(&c) && !g.player(P0).gy.contains(&c), "back to its owner's graveyard");
@@ -74,6 +74,7 @@ fn goldspan_dragon_makes_a_treasure_when_a_spell_targets_it() {
     // through a real cast: an opponent's removal spell aimed at the Dragon makes its owner a Treasure
     lands(&mut g, P1, "Plains", 1, false);
     let stp = hand(&mut g, P1, &["Swords to Plowshares"])[0];
-    sim_core::engine::cast::cast_card(&mut g, P1, stp, "hand", Ctx { target: Some(d), ..Ctx::default() }).unwrap();
+    let _ =
+        sim_core::engine::cast::cast_card(&mut g, P1, stp, "hand", Ctx { target: Some(d), ..Ctx::default() }).unwrap();
     assert_eq!(g.player(P0).treasures, t0 + 2, "once for that spell");
 }

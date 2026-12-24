@@ -217,7 +217,7 @@ fn siege_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let Some(f) = siege_fodder(g, p, src, lethal) else { return Ok(false) };
-    if !pay(g, p, 1, "R", false)? {
+    if !pay(g, p, 1, "R", false)?.ok() {
         return Ok(false);
     }
     die(g, f, "sac")?;
@@ -295,7 +295,7 @@ fn konrad_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
 }
 
 fn konrad_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !usable(g, src, p) || !pay(g, p, 1, "B", false)? {
+    if !usable(g, src, p) || !pay(g, p, 1, "B", false)?.ok() {
         return Ok(false);
     }
     konrad_resolve(g, p, src)?;
@@ -423,7 +423,7 @@ fn tinybones_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -
 }
 
 fn tinybones_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !usable(g, src, p) || !pay(g, p, 4, "BB", false)? {
+    if !usable(g, src, p) || !pay(g, p, 4, "BB", false)?.ok() {
         return Ok(false);
     }
     tinybones_resolve(g, p, src)?;
@@ -547,7 +547,7 @@ fn ezuri_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
 }
 
 fn ezuri_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !usable(g, src, p) || !pay(g, p, 2, "GGG", false)? {
+    if !usable(g, src, p) || !pay(g, p, 2, "GGG", false)?.ok() {
         return Ok(false);
     }
     ezuri_resolve(g, p, src)?;

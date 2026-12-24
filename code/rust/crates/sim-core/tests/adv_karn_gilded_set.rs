@@ -123,7 +123,7 @@ fn a1_heirloom_pays_no_ability_tax_equip_or_noncreature_spell_and_is_not_tapped_
     let h = perm(&mut g, P0, HEIRLOOM);
     ready(&mut g, h);
     assert!(!can_pay(&g, P0, 2, "", false), "Heirloom + 1 land is one real mana for an ability");
-    assert!(!mana::pay(&mut g, P0, 2, "", false).unwrap());
+    assert!(!parts::pay(&mut g, P0, 2, "", false).unwrap());
     assert!(!g.perm(h).tapped, "a failed payment leaves the Heirloom untapped");
     assert_eq!(mana::total_mana(&g, P0, false), 1);
     let ring = hand(&mut g, P0, &["Sol Ring"])[0]; // an artifact spell, {1}
@@ -774,7 +774,7 @@ fn g1_vorinclex_doubles_the_nest_counter() {
     perm(&mut g, P0, "Vorinclex, Monstrous Raider");
     let d = perm(&mut g, P0, DOLL);
     ready(&mut g, d);
-    assert!(mana::pay(&mut g, P0, 0, "G", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "G", false).unwrap());
     assert_eq!(g.perm(d).data.int(DataKey::Counters), 2, "Vorinclex doubles a counter its controller puts");
 }
 

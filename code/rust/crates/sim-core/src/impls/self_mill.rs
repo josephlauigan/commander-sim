@@ -300,7 +300,7 @@ fn lili_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
             None => return Ok(false),
         }
     };
-    if !pay(g, p, 5, "B", false)? {
+    if !pay(g, p, 5, "B", false)?.ok() {
         return Ok(false);
     }
     g.perm_mut(src).data.set(DataKey::Exhausted, Val::Bool(true));
