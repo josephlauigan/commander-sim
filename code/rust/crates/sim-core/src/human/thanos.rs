@@ -308,8 +308,9 @@ fn grapeshot(g: &mut Game, p: PlayerId, ctx: &Ctx) -> Res {
             choices::apply_damage(g, p, Target::Player(q), 1, "Grapeshot", "burn")?;
         }
     }
+    let storm = g.db.id("Grapeshot");
     for &m in &ctx.perms {
-        if g.perm(m).on_bf {
+        if storm.is_some_and(|c| crate::engine::cast::still_targetable(g, p, c, m)) {
             choices::apply_damage(g, p, Target::Perm(m), 1, "Grapeshot", "burn")?;
         }
     }

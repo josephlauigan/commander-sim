@@ -226,7 +226,6 @@ fn the_circle_does_not_blink_a_mana_creature_as_a_rock() {
 // ------------------------------------------------------------------ Hullbreaker Horror
 
 #[test]
-#[ignore = "advc7: Hullbreaker Horror counters the spell in place of returning it, open"]
 fn hullbreaker_returns_the_spell_a_person_picks() {
     let mut bad = vec![];
     for name in ["Demonic Tutor", "Supreme Verdict"] {
@@ -436,7 +435,6 @@ fn tezzerets_untap_and_ultimate_reach_artifact_lands() {
 /// creatures get hexproof (Heroic Intervention), or the Titan goes back to their hand (Unsummon). The spell's one target
 /// is illegal, so none of its instructions happen
 #[test]
-#[ignore = "advc7: removal still does its riders to a target that gained hexproof, open"]
 fn removal_does_nothing_to_a_target_that_became_illegal() {
     let db = db();
     let names: std::collections::BTreeSet<String> = decks()
@@ -546,7 +544,6 @@ fn one_cast_uses_one_dauthi_permission() {
 
 /// the freely cast card is countered into exile: a new object, and the permission that let P0 cast it is spent
 #[test]
-#[ignore = "advc7: a card countered into exile may be cast free again, open"]
 fn a_permission_is_spent_by_a_main_phase_cast() {
     let mut bad = vec![];
     for by in ["Urza", "Dauthi"] {

@@ -1019,7 +1019,7 @@ fn not_cast(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: &Ctx) {
     }
 }
 
-fn cast_outcome(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> Res<CastOutcome> {
+pub(crate) fn cast_outcome(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> Res<CastOutcome> {
     // Payment has finished. Responses, triggers and resolution pay their own costs.
     let spending = g.player_mut(p).pool.spending.take();
     let paying = g.pay_for.take();
@@ -1058,6 +1058,7 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
             return Ok(CastOutcome::NotCast);
         }
     }
+    let typed = right_kind(g, p, c, &ctx); // asked again as it resolves
     if zone != "gy" && zone != "copy" {
         crate::impls::snapcaster::forget(g, p, c); // a card cast from another zone is a new object: no flashback from a mark
     }
@@ -1228,9 +1229,9 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         countered_to_zone(g, p, c, &zone, &ctx, by)?;
         return Ok(CastOutcome::Countered);
     }
-    // CR 608.2b: a spell whose only target is gone does not resolve
-    if fizzles(g, rp, c, &ctx) {
-        crate::glog!(g, "    {} fizzles (its target is gone)", g.db.get(c).name);
+    // CR 608.2b: a spell whose targets are all gone or illegal does not resolve
+    if fizzles(g, rp, c, &ctx, typed) {
+        crate::glog!(g, "    {} fizzles (its target is gone or no longer legal)", g.db.get(c).name);
         to_gy_or_exile(g, rp, c, &ctx, zone, false);
         crate::engine::stack::flush_gy_shuffles(g)?;
         return Ok(CastOutcome::Countered);
@@ -1241,14 +1242,39 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
     Ok(if rp == p { CastOutcome::Resolved } else { CastOutcome::Countered })
 }
 
-/// an instant or sorcery whose one target, a permanent, has left the battlefield or phased out
-fn fizzles(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> bool {
-    !g.db.get(c).perm
-        && ctx.face.is_none()
-        && ctx.perms.is_empty()
-        && ctx.cards.is_empty()
-        && ctx.target.is_some_and(|t| !g.perm(t).on_bf || g.perm(t).phased)
-        && crate::human::legal::spell_targets(g, p, c).is_some()
+/// is `t`, a permanent spell `c` was aimed at, still one `p` may target: on the battlefield, not phased out, and no
+/// hexproof, shroud or protection that stops it (CR 608.2b)
+pub fn still_targetable(g: &Game, p: PlayerId, c: CardId, t: PermId) -> bool {
+    crate::engine::values::may_target(g, p, g.db.get(c).colors, t)
+}
+
+/// does `c`'s kind of target take `t` (`legal::spell_targets`: its type, colour, mana value ...). A spell with modes
+/// is not read: its kind is its mode's
+fn right_kind(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> bool {
+    ctx.mode.is_none()
+        && ctx.target.is_some_and(|t| {
+            crate::human::legal::spell_targets(g, p, c).is_some_and(|ts| ts.contains(&crate::human::Target::Perm(t)))
+        })
+}
+
+/// an instant or sorcery all of whose targets are permanents that are gone or illegal. `typed`: its one target was of
+/// the right kind as it was aimed, so it must still be
+fn fizzles(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx, typed: bool) -> bool {
+    if g.db.get(c).perm
+        || ctx.face.is_some()
+        || !ctx.faces.is_empty()
+        || !ctx.cards.is_empty()
+        || ctx.counter.is_some()
+    {
+        return false;
+    }
+    let gone = |t: PermId| !still_targetable(g, p, c, t);
+    if !ctx.perms.is_empty() {
+        return ctx.perms.iter().all(|&t| gone(t));
+    }
+    ctx.target.is_some_and(|t| {
+        crate::human::legal::spell_targets(g, p, c).is_some() && (gone(t) || typed && !right_kind(g, p, c, ctx))
+    })
 }
 
 /// Where a countered spell goes (cast from `zone` with `ctx`, countered by `by`, `p` its caster): its owner's graveyard, unless
@@ -1278,8 +1304,8 @@ pub fn countered_to_zone(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: 
         // Sudden Setback: its owner chooses the top or the bottom (bulk_blue.rs); Lapse of Certainty: the top
         let choose = lt.is_some_and(|x| &*x.name == "Sudden Setback");
         crate::impls::bulk_blue::spell_to_library(g, o, c, choose)?;
-    } else if lt.is_some_and(|x| &*x.name == "Venser, Shaper Savant" || x.tag(Tag::Remand)) {
-        g.player_mut(o).hand.push(c); // Fatehold Charm: back to its owner's hand
+    } else if lt.is_some_and(returns_to_hand) {
+        g.player_mut(o).hand.push(c); // Fatehold Charm, Hullbreaker Horror: back to its owner's hand
     } else if g.bounced_spell {
         g.bounced_spell = false;
         g.player_mut(o).hand.push(c);
@@ -1332,6 +1358,11 @@ pub fn flashback_grant(g: &mut Game, p: PlayerId) -> Res {
     Ok(())
 }
 
+/// does this card take the spell it stops back to its owner's hand (Remand, Venser, Hullbreaker Horror)
+pub(crate) fn returns_to_hand(d: &crate::cards::CardDef) -> bool {
+    matches!(&*d.name, "Venser, Shaper Savant" | "Hullbreaker Horror") || d.tag(Tag::Remand)
+}
+
 /// Does a countered spell (cast from `zone`, with `ctx`, countered by `by`) go to its owner's graveyard? Not when it was
 /// cast from a graveyard or exiles itself (flashback), or the counter sends it elsewhere: exile (Dissipate, Force of
 /// Negation), the library (Lapse of Certainty), the hand (Remand, a bounced spell) or Desertion's controller. A land is
@@ -1341,7 +1372,7 @@ pub fn countered_to_gy(g: &Game, zone: &str, ctx: &Ctx, by: Option<CardId>, land
     !(zone == "gy"
         || ctx.exile_after
         || (lt.is_some_and(|x| x.tag(Tag::Lapse)) && !land)
-        || lt.is_some_and(|x| &*x.name == "Venser, Shaper Savant" || x.tag(Tag::Remand))
+        || lt.is_some_and(returns_to_hand)
         || g.bounced_spell
         || ctx.desert_to.is_some_and(|q| g.player(q).alive)
         || (lt.is_some_and(|x| x.tag(Tag::Ctrexile) || x.tag(Tag::Fon)) && !land)

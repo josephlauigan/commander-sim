@@ -383,12 +383,14 @@ fn decimate(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     if crate::human::is_human(g, p) && ctx.perms.len() == 4 {
         // the person chose an artifact, a creature, an enchantment and a land as they cast it
         for &t in &ctx.perms[..3] {
-            if g.perm(t).on_bf && !g.perm(t).phased {
+            if crate::engine::cast::still_targetable(g, p, _c, t) {
                 apply_removal(g, Some(p), t, "destroy", None)?;
             }
         }
         let l = ctx.perms[3];
-        if let Some(q) = g.players.iter().find(|q| q.lands.contains(&l)).map(|q| q.id) {
+        if crate::engine::cast::still_targetable(g, p, _c, l)
+            && let Some(q) = g.players.iter().find(|q| q.lands.contains(&l)).map(|q| q.id)
+        {
             destroy_land(g, q, l)?;
         }
         return Ok("gy");

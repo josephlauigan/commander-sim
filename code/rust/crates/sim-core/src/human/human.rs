@@ -960,6 +960,7 @@ fn permission_used(g: &mut Game, q: PlayerId, c: CardId) {
             let mut left = v.clone();
             left.remove(i);
             x.data.set(DataKey::Dauthi, Val::List(left));
+            return; // one cast uses one permission: another Voidwalker's is for another card
         }
     }
 }
@@ -2183,7 +2184,9 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     if ctx.rean_target.is_some() {
         return cast_rean(g, p, c, &zone, ctx, flash_sac);
     }
-    cast::cast_card(g, p, c, intern(&zone), ctx)?;
+    if cast::cast_outcome(g, p, c, intern(&zone), ctx)? != cast::CastOutcome::NotCast && free {
+        permission_used(g, p, c); // cast in a main phase: the card exiled again needs a new one
+    }
     Ok(None)
 }
 

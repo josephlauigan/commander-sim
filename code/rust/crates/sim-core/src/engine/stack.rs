@@ -1708,7 +1708,18 @@ pub fn ability_window(
     let full = format!("{}: {name}", src_name(g, src));
     let it =
         new_item(g, p, card, Ctx { source: src, target, ..Ctx::default() }, "ability", imp, StackKind::Ability, full);
-    stack_window(g, p, it)
+    Ok(stack_window(g, p, it)? && !target_lost(g, p, src, card, target))
+}
+
+/// CR 608.2b: the one target of an ability of `src` (or card `cd`) can no longer be targeted as it resolves (hexproof,
+/// shroud, protection, phased out), so it does nothing. (A source that names itself does not target.)
+fn target_lost(g: &Game, p: PlayerId, src: Option<PermId>, cd: Option<CardId>, target: Option<PermId>) -> bool {
+    let colors = match (src, cd) {
+        (Some(m), _) => crate::engine::values::colors_of(g, m),
+        (None, Some(c)) => g.db.get(c).colors,
+        (None, None) => crate::cards::Colors::NONE,
+    };
+    target.is_some_and(|t| Some(t) != src && g.perm(t).on_bf && !crate::engine::values::may_target(g, p, colors, t))
 }
 
 /// --- card-models-2: how an ability put on the stack by `ability_window_ex` left it
@@ -1752,7 +1763,8 @@ pub fn ability_window_ex(
     let it = new_item(g, p, card, ctx, "ability", imp, StackKind::Ability, full);
     let out = window_item(g, p, it, crate::human::is_human(g, p))?; // the person's Rings of Brighthearth may copy it
     let copies = ability_copies(g, &out);
-    Ok(AbilityRes { resolves: !out.countered, target: out.ctx.target, copies })
+    let resolves = !out.countered && !target_lost(g, p, src, card, out.ctx.target);
+    Ok(AbilityRes { resolves, target: out.ctx.target, copies })
 }
 
 /// ability_window for an ability whose source is a card, not a permanent (a land's ability, a card in hand or the
@@ -1773,7 +1785,7 @@ pub fn ability_window_card(
     let full = format!("{}: {name}", g.db.get(cd).name);
     let ctx = Ctx { target, ..Ctx::default() };
     let it = new_item(g, p, Some(cd), ctx, "ability", imp.unwrap_or(3.0), StackKind::Ability, full);
-    stack_window(g, p, it)
+    Ok(stack_window(g, p, it)? && !target_lost(g, p, None, Some(cd), target))
 }
 
 // ------------------------------------------------------------------ Rings of Brighthearth (practice mode)
@@ -1894,7 +1906,7 @@ pub fn ability_window_card_rc(
     let ctx = Ctx { target, ..Ctx::default() };
     let it = new_item(g, p, Some(cd), ctx, "ability", imp.unwrap_or(3.0), StackKind::Ability, full);
     let out = window_item(g, p, it, true)?;
-    Ok((!out.countered, ability_copies(g, &out)))
+    Ok((!out.countered && !target_lost(g, p, None, Some(cd), out.ctx.target), ability_copies(g, &out)))
 }
 
 /// An activated ability of the person's (cost paid) put on the stack and carried out: `eff` runs once for each
@@ -1934,7 +1946,8 @@ pub fn ability_window_card_ex(
     let it = new_item(g, p, Some(cd), ctx, "ability", imp.unwrap_or(3.0), StackKind::Ability, full);
     let out = window_item(g, p, it, crate::human::is_human(g, p))?;
     let copies = ability_copies(g, &out);
-    Ok(AbilityRes { resolves: !out.countered, target: out.ctx.target, copies })
+    let resolves = !out.countered && !target_lost(g, p, None, Some(cd), out.ctx.target);
+    Ok(AbilityRes { resolves, target: out.ctx.target, copies })
 }
 
 /// --- model-gaps-a3: a hand-written activated ability (card code) whose cost is already paid, split from its effect:
@@ -2483,13 +2496,14 @@ pub fn counterable_but_veil(g: &Game, it: &StackItem) -> bool {
 
 /// cards tagged as counterspells that only move their target (to the hand, or the library), so a spell that can't be
 /// countered is still a legal target for them
-pub const MOVES_NOT_COUNTERS: [&str; 6] = [
+pub const MOVES_NOT_COUNTERS: [&str; 7] = [
     "Bilbo's Gambit",
     "Fatehold Charm",
     "Sudden Setback",
     "Reprieve",
     "Sink into Stupor // Soporific Springs",
     "Venser, Shaper Savant",
+    "Hullbreaker Horror",
 ];
 
 /// does card c take a spell off the stack without countering it (Mindbreak Trap's exile, `MOVES_NOT_COUNTERS`)
@@ -3974,7 +3988,7 @@ pub fn settle_stack(g: &mut Game) -> Res {
                     crate::engine::zones::gy_arrival(g, o, c, false); // its graveyard trigger, then the command zone
                 }
                 g.player_mut(o).set_cmd_zone(c, true);
-            } else if it.ctx.gy_exile {
+            } else if it.ctx.gy_exile || it.countered_by.is_some_and(|x| crate::engine::cast::returns_to_hand(g.db.get(x))) {
                 // --- gycast: exiled instead of reaching the graveyard, but a counter that sends it to the library or the hand
                 // (or exiles it itself) decides first: the same destinations as the live path
                 crate::engine::cast::countered_to_zone(g, p, c, &it.zone, &it.ctx, it.countered_by)?;

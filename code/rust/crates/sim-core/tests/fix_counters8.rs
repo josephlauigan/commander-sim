@@ -314,3 +314,22 @@ fn only_effects_that_are_wasted_twice_claim_their_target() {
         assert_eq!(claim_of(name), None, "{name}");
     }
 }
+
+/// an ability whose target gains hexproof while it waits does nothing
+#[test]
+fn an_ability_does_nothing_to_a_target_that_gained_hexproof() {
+    let mut g = game();
+    let src = perm(&mut g, P1, "Azorius Guildmage");
+    let t = perm(&mut g, P0, "Grave Titan");
+    hand(&mut g, P0, &["Heroic Intervention"]);
+    pool(&mut g, P0, &[('G', 2)]);
+    let mut done = false;
+    watch(&mut g, P0, move |_, r| {
+        let go = !done && is_priority(r);
+        done |= go;
+        Answer::Action(if go { json!({"do":"cast","card":0}) } else { json!({"do":"pass"}) })
+    });
+    let resolves = stack::ability_window(&mut g, P1, Some(src), "tap it", None, Some(t)).unwrap();
+    assert!(g.player(P0).hand.is_empty(), "the response was cast");
+    assert!(!resolves);
+}
