@@ -410,6 +410,8 @@ catalog they change the roles of about 1,250 cards; on the regression gold they 
 out Big Score, which `data/cards.json` tags `draw` and ruling 11 calls `selection`. Rulings 15 to 20 came later that day
 (`tests/roles_rulings_2.rs`): on the 2026-12-23 catalog they change the roles of 84 more cards, and the regression gold
 gives 1,198 right, 50 wrong, 36 missed, with no gold label changed.
+Their review is `tests/adv_roles_rulings_2.rs`. Its three ignored tests are known gaps older than these rulings: Planar
+Void and Niv-Mizzet's Diary lack `gy-hate`; Tsabo's Web, Temporal Distortion and Merchant Raiders lack `stax`.
 
 A one-turn `protection` that rides on a +1/+1 counter, or that the permanent gives when it enters (unless it covers your
 whole team), ranks after the lasting effects, both for the primary role and at the four-role cap (The One Ring is `draw`
