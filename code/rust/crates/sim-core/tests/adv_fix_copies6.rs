@@ -50,7 +50,6 @@ fn arbor(g: &mut Game, p: PlayerId) -> PermId {
 /// Braids, Cabal Minion: "that player sacrifices an artifact, creature, or land": the AI gives up the least it has. Only a
 /// creature that is a land costs a land as well
 #[test]
-#[ignore = "adv6: Braids: is_land_creature is true of every creature card (new), open"]
 fn braids_takes_the_cheapest_creature() {
     let mut g = game();
     let big = perm(&mut g, P1, ANGEL);
@@ -61,7 +60,6 @@ fn braids_takes_the_cheapest_creature() {
 }
 
 #[test]
-#[ignore = "adv6: Braids: is_land_creature is true of every creature card (new), open"]
 fn braids_takes_a_small_creature_before_a_mana_rock() {
     let mut g = game();
     let small = perm(&mut g, P1, ELVES);
@@ -87,7 +85,6 @@ fn nabbed(active: PlayerId) -> (Game, PermId) {
 
 /// "gain control of that artifact until the end of your next turn"
 #[test]
-#[ignore = "adv6: Treasure Nabber gives back at the end of this turn (new), open"]
 fn treasure_nabber_keeps_the_artifact_through_its_controllers_turn() {
     let (mut g, ring) = nabbed(P1);
     turn::end_step(&mut g, P1).unwrap();
@@ -101,7 +98,6 @@ fn treasure_nabber_keeps_the_artifact_through_its_controllers_turn() {
 
 /// tapped in P0's own turn, "your next turn" is the one after
 #[test]
-#[ignore = "adv6: Treasure Nabber's \"your next turn\" taken as this one, open"]
 fn treasure_nabber_in_its_own_turn_keeps_it_for_the_next() {
     let (mut g, ring) = nabbed(P0);
     turn::end_step(&mut g, P0).unwrap();
@@ -111,7 +107,6 @@ fn treasure_nabber_in_its_own_turn_keeps_it_for_the_next() {
 // ------------------------------------------------------------------ Dryad Arbor
 
 #[test]
-#[ignore = "adv6: attack walks miss creature lands, open"]
 fn dryad_arbor_can_attack() {
     let mut g = game();
     let a = arbor(&mut g, P0);
@@ -121,7 +116,6 @@ fn dryad_arbor_can_attack() {
 }
 
 #[test]
-#[ignore = "adv6: the toughness check misses creature lands, open"]
 fn dryad_arbor_with_no_toughness_dies() {
     let mut g = game();
     let a = arbor(&mut g, P0);
@@ -131,7 +125,6 @@ fn dryad_arbor_with_no_toughness_dies() {
 }
 
 #[test]
-#[ignore = "adv6: sacrifice costs miss creature lands, open"]
 fn dryad_arbor_pays_a_creature_sacrifice() {
     let mut g = game();
     arbor(&mut g, P0);
@@ -256,7 +249,6 @@ fn a_wipe_of_nonland_permanents_leaves_dryad_arbor() {
 }
 
 #[test]
-#[ignore = "adv6: attack walks miss creature lands, open"]
 fn the_ai_attacks_with_dryad_arbor() {
     let mut g = game();
     let a = arbor(&mut g, P0);
@@ -276,7 +268,6 @@ fn cast_wipe(g: &mut Game, name: &str) {
 
 /// "treated as though it doesn't exist": a phased-out land's static ability does nothing
 #[test]
-#[ignore = "adv6: a phased-out Tabernacle still taxes, open"]
 fn a_phased_out_tabernacle_taxes_nobody() {
     let mut g = game();
     lands(&mut g, P1, "The Tabernacle at Pendrell Vale", 1, false);
@@ -288,7 +279,6 @@ fn a_phased_out_tabernacle_taxes_nobody() {
 }
 
 #[test]
-#[ignore = "adv6: a phased-out Urborg still makes Swamps, open"]
 fn a_phased_out_urborg_makes_no_swamps() {
     let mut g = game();
     lands(&mut g, P1, "Urborg, Tomb of Yawgmoth", 1, false);
@@ -299,7 +289,6 @@ fn a_phased_out_urborg_makes_no_swamps() {
 }
 
 #[test]
-#[ignore = "adv6: land removal is aimed at phased-out lands, open"]
 fn a_phased_out_land_is_not_picked_for_removal() {
     let mut g = game();
     let l = lands(&mut g, P1, "Ancient Tomb", 1, false)[0];
@@ -309,29 +298,26 @@ fn a_phased_out_land_is_not_picked_for_removal() {
 
 /// three Treasures, one tapped, phase out; one is made while they are away
 #[test]
-#[ignore = "adv6: a tapped Treasure that phased out counts twice, open"]
 fn a_treasure_made_while_others_are_phased_out_can_be_spent() {
     let mut g = game();
-    g.player_mut(P0).treasures = 3;
-    g.player_mut(P0).tapped_treasures = 1;
+    g.player_mut(P0).tokens.put("Treasure", 3);
+    g.player_mut(P0).tokens.set_tapped(1);
     zones::teferis_protection(&mut g, P0);
     assert_eq!(g.player(P0).live_treasures(), 0);
-    g.player_mut(P0).treasures += 1;
+    g.player_mut(P0).tokens.make("Treasure", 1, false);
     assert_eq!(g.player(P0).live_treasures(), 1, "the new one is there and untapped");
 }
 
 #[test]
-#[ignore = "adv6: phased-out Treasures pay costs, open"]
 fn a_phased_out_treasure_pays_no_cost() {
     let mut g = game();
-    g.player_mut(P0).treasures = 2;
+    g.player_mut(P0).tokens.put("Treasure", 2);
     zones::teferis_protection(&mut g, P0);
     assert!(cast::sac_fodder(&g, P0, "artifact", None).is_none(), "no artifact is there to sacrifice");
 }
 
 /// what is attached to a land phases out with it, also while a creature stands in for the land
 #[test]
-#[ignore = "adv6: an Aura on an animated land stays when it phases out, open"]
 fn an_aura_on_an_animated_land_phases_out_with_it() {
     let mut g = game();
     let l = lands(&mut g, P0, "Forest", 1, false)[0];
@@ -344,7 +330,6 @@ fn an_aura_on_an_animated_land_phases_out_with_it() {
 
 /// 611.2b, 702.26e: an Aura that phases out alone isn't there, so it controls nothing until it is back
 #[test]
-#[ignore = "adv6: a phased-out control Aura still controls, open"]
 fn a_control_aura_that_phased_out_controls_nothing() {
     let mut g = game();
     let t = perm(&mut g, P1, ANGEL);
@@ -366,7 +351,7 @@ fn everything_phases_out_and_in_once() {
     g.perm_mut(own).attached = Some(m);
     g.perm_mut(theirs).attached = Some(m);
     let man = animate(&mut g, P1, ls[0], 2, 2, &[], false);
-    g.player_mut(P1).treasures = 2;
+    g.player_mut(P1).tokens.put("Treasure", 2);
     zones::teferis_protection(&mut g, P1);
     for x in [ls[1], ls[2], m, own, theirs, man] {
         assert!(g.perm(x).phased, "{} is phased out", g.perm(x).name);
@@ -403,7 +388,6 @@ fn a_phased_out_board_survives_a_wipe_and_its_owners_death_takes_it() {
 /// 800.4c: with every effect over, an object goes back to the player it entered under; if that player has left, it is
 /// exiled (it does not go to its owner)
 #[test]
-#[ignore = "adv6: 800.4c exile goes to the owner's side instead, open"]
 fn a_permanent_that_entered_under_a_player_who_left_is_exiled() {
     let mut g = game();
     let t = perm(&mut g, P1, ANGEL);
@@ -420,7 +404,6 @@ fn a_permanent_that_entered_under_a_player_who_left_is_exiled() {
 
 /// Ray of Command: "When you lose control of the creature, tap it": once, when that happens
 #[test]
-#[ignore = "adv6: Ray of Command does not tap when another player takes it, open"]
 fn a_tap_on_return_is_for_the_first_loss_only() {
     let mut g = game();
     let t = perm(&mut g, P1, ANGEL);
@@ -560,7 +543,6 @@ fn random_control_effects_follow_the_model() {
 
 /// a chain of "for as long as you control" longer than the settling's passes
 #[test]
-#[ignore = "adv6: control settling stops after 16 passes, open"]
 fn a_long_chain_of_control_effects_ends_together() {
     for order in [false, true] {
         let mut g = game();
@@ -585,7 +567,6 @@ fn a_long_chain_of_control_effects_ends_together() {
 
 /// a spell that targets a land still has its target when the land is a creature too by the time it resolves
 #[test]
-#[ignore = "adv6: a land animated in response is no longer the target, open"]
 fn a_land_animated_in_response_is_still_the_target() {
     let mut g = game();
     let l = lands(&mut g, P1, "Mutavault", 1, false)[0];
@@ -626,7 +607,6 @@ fn references_follow_an_animation_both_ways() {
 /// Druid Class level 3: "target land you control becomes a creature with haste": with four untapped lands left after its
 /// cost, the AI animates one of them, not a tapped one that cannot attack
 #[test]
-#[ignore = "adv6: Druid Class level 3 animates a tapped land (new), open"]
 fn druid_class_animates_a_land_that_can_attack() {
     let mut g = game();
     lands(&mut g, P0, "Forest", 9, false);
@@ -647,7 +627,6 @@ fn druid_class_animates_a_land_that_can_attack() {
 
 /// "loses all abilities": no mana ability either
 #[test]
-#[ignore = "adv6: a permanent without abilities still taps for mana, open"]
 fn an_elk_taps_for_no_mana() {
     let mut bad = vec![];
     for name in [ELVES, "Sol Ring", "Birds of Paradise", "Arcane Signet"] {
@@ -702,18 +681,17 @@ fn shields_cover_what_their_cards_say() {
 }
 
 #[test]
-#[ignore = "adv6: known open 2, artifact wipes leave Treasures, open"]
 fn a_wipe_of_artifacts_takes_the_counted_tokens() {
     let mut bad = vec![];
-    for (name, kind) in [("Farewell", "farewell"), ("Austere Command", "austere"), ("Vandalblast", "vandal")] {
+    for (name, kind) in [("Farewell", "farewell"), ("Austere Command", "austere2"), ("Vandalblast", "vandal")] {
         let mut g = game();
-        g.player_mut(P1).treasures = 3;
+        g.player_mut(P1).tokens.put("Treasure", 3);
         perm(&mut g, P1, "Sol Ring");
         perm(&mut g, P1, "Mana Vault");
         lands(&mut g, P0, "Command Tower", 8, false);
         let c = card(&g, name);
         removal::apply_wipe(&mut g, P0, sim_core::sym::intern(kind), Some(c), &Ctx::default()).unwrap();
-        if g.player(P1).treasures > 0 {
+        if g.player(P1).tokens_there().treasures > 0 {
             bad.push(name);
         }
     }
