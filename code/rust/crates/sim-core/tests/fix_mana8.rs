@@ -39,7 +39,7 @@ fn with(names: &[&str]) -> Game {
 
 fn find(g: &Game, name: &str) -> PermId {
     let pl = g.player(P0);
-    pl.lands.iter().chain(&pl.perms).copied().find(|&m| &*g.perm(m).name == name).unwrap()
+    pl.lands.iter().chain(&pl.perms).copied().find(|&m| g.perm(m).name == name).unwrap()
 }
 
 /// the person taps the first source listed under a name starting with `name` for `colour`
@@ -298,13 +298,13 @@ fn chromatic_star_is_sacrificed_as_a_last_resort_and_draws() {
     assert!(pay(&mut h, P0, 1, "", false).unwrap());
     assert!(h.perm(find(&h, "Chromatic Star")).on_bf, "a generic cost leaves the Star");
     assert!(pay(&mut g, P0, 0, "U", false).unwrap());
-    assert!(!g.player(P0).perms.iter().any(|&m| &*g.perm(m).name == "Chromatic Star"), "sacrificed");
+    assert!(!g.player(P0).perms.iter().any(|&m| g.perm(m).name == "Chromatic Star"), "sacrificed");
     assert_eq!(g.player(P0).hand.len(), hand + 1, "it draws as it dies");
     // a person is asked before an automatic payment sacrifices it
     let mut g = with(&["Mountain", "Chromatic Star"]);
     seat(&mut g, P0, vec![no()]);
     assert!(!hm::tap_to_pay(&mut g, P0, 0, "U").unwrap());
-    assert!(g.player(P0).perms.iter().any(|&m| &*g.perm(m).name == "Chromatic Star"));
+    assert!(g.player(P0).perms.iter().any(|&m| g.perm(m).name == "Chromatic Star"));
 }
 
 #[test]

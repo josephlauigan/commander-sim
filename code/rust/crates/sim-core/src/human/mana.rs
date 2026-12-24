@@ -709,7 +709,7 @@ pub fn sources(g: &Game, p: PlayerId) -> Vec<SourceInfo> {
         if let (Shape::Filter, Some(act)) = (u.shape, u.act)
             && act.spec.plain != Plain::None
         {
-            d.name.push_str(&format!(" ({}, {{T}})", act_cost_text(&act)));
+            d.name.push_str(&format!(" ({}, {{T}})", act_cost_text(act)));
         }
         if u.extra != Extra::NONE {
             d.name.push_str(&format!(" (+ {})", extra_text(u.extra)));
@@ -1011,12 +1011,12 @@ fn tap_source(g: &mut Game, p: PlayerId, source_id: i64, colour: Option<char>) -
         return Ok(None);
     }
     if let (Shape::Filter, Some(act)) = (u.shape, u.act)
-        && !pay_activation(g, p, u.src, &act)?
+        && !pay_activation(g, p, u.src, act)?
     {
         return Ok(Some(format!(
             "{} costs {} to activate: tap something else for mana first.",
             source_name(g, u.src),
-            act_cost_text(&act)
+            act_cost_text(act)
         )));
     }
     // (how what it makes divides among its colours, and what that mana may be spent on)

@@ -277,7 +277,7 @@ fn explore(
     }
     (best, seen)
 }
-fn rank_of(cards: &[(&str, bool)], life: i32, mask: u16, now: i32) -> (bool, u32, u32) {
+fn rank_of(_cards: &[(&str, bool)], life: i32, mask: u16, now: i32) -> (bool, u32, u32) {
     let lasts = (mask >> LAST).count_ones();
     let lost = (life - now) as u32;
     if now <= 5 { (true, lost, lasts) } else { (false, lasts, lost) }
@@ -553,11 +553,11 @@ fn build(cards: &[(&str, bool)], r: R, life: i32) -> Game {
 /// the last resorts still there: Treasures, Petals, Stars, Arenas of Glory not exerted
 fn lasts(g: &Game) -> u32 {
     let pl = g.player(P0);
-    let perms = pl.perms.iter().filter(|&&m| matches!(&*g.perm(m).name, "Lotus Petal" | "Chromatic Star")).count();
+    let perms = pl.perms.iter().filter(|&&m| matches!(&g.perm(m).name[..], "Lotus Petal" | "Chromatic Star")).count();
     let arenas = pl
         .lands
         .iter()
-        .filter(|&&l| &*g.perm(l).name == "Arena of Glory" && g.perm(l).data.int(sim_core::state::DataKey::Frozen) == 0)
+        .filter(|&&l| g.perm(l).name == "Arena of Glory" && g.perm(l).data.int(sim_core::state::DataKey::Frozen) == 0)
         .count();
     pl.treasures + (perms + arenas) as u32
 }
