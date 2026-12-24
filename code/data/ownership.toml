@@ -254,6 +254,7 @@ missing = []
 
 
 [deck.noctis]
+# 2026-12-23 (JD: "i own archmage"; list change only, not simulated by the engine): Sauron, the Necromancer (`have`) out, no spare record, for Archmage of Runes (`have`: JD's copy, no printing line yet).
 # 2026-12-21 (JD, his tagged list): Choked Estuary and Fetid Pools (`proxy`) out for Watery Grave and Morphic Pool (`proxy`, back); Arcane Sanctum is his copy (`have`, brc 173).
 # 2026-12-21 (JD): Adarkar Wastes (`proxy`) out for Port Town (`have`: JD's copy, no printing line yet).
 # 2026-12-21 (JD, Bracket 3 mana bases; list change only, not simulated by the engine): Polluted Delta => Swamp, Scalding Tarn => Plains, Hallowed Fountain => Adarkar Wastes, Watery Grave => Choked Estuary, Raffine's Tower => Arcane Sanctum, Morphic Pool => Fetid Pools. The six outgoing lands were `proxy` and leave no spare record (Morphic Pool and Raffine's Tower stay `proxy` in other decks). The four incoming nonbasics are `proxy`, PROVISIONAL (JD has not said whether JD owns them; no printing lines); basics are never listed.
@@ -275,6 +276,7 @@ have = [
   "Arcane Denial",
   "Arcane Sanctum",
   { card = "Arcane Signet", copies = 4 },
+  "Archmage of Runes",
   "Baleful Strix",
   "Barrin, Master Wizard",
   { card = "Bitter Triumph", copies = 3 },
@@ -322,7 +324,6 @@ have = [
   "Prairie Stream",
   "Rewrite Regrets",
   "Sai, Master Thopterist",
-  "Sauron, the Necromancer",
   { card = "Skullclamp", copies = 2 },
   "Smothering Tithe",
   "Snapcaster Mage",

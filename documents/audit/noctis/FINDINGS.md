@@ -7,6 +7,18 @@ work. Updated after every run. Newest evidence first; numbers are look-ahead, lo
 tiers (t3, t4: `data/my_decks.toml`) unless noted. The guide is `decklists/JD/noctis_artifact_recursion.md` (`emet_selch_spells.md` until 2026-12-17); the
 plan file is `data/plans/noctis.toml` (`emet_selch.toml` until 2026-12-17).
 
+## 2026-12-23: Sauron, the Necromancer => Archmage of Runes (JD's choice; list change only, not simulated by the engine)
+- **Why:** JD wants to play his Archmage of Runes; of his decks this is the closest fit (27 instants and sorceries, with graveyard recasts through Emet-Selch, Yawgmoth's Will, Snapcaster Mage and Bösium Strip).
+- **Out => In:** mana value 5 => 5, creature for creature, but a recast route for a draw engine: a package pair, not slot for slot.
+- **Job lost (Sauron):** a 4/4 menace attacker whose attack exiled a creature card from the graveyard for a temporary attacking copy: enter triggers again, and an Imotekh trigger when the card was an artifact creature. He was the weakest route: he has to survive and attack, he spends the card he copies, and he is not an artifact.
+- **Job gained (Archmage of Runes):** a card for each instant or sorcery cast, {1} off their generic cost, and a 3/6 body that survives Toxic Deluge for X of 5 or less. It does nothing for the artifact drain itself: a consistency gain in draw, not an upgrade of the main plan.
+- **Roles (odds of at least one in 12 cards, about turn 5; hypergeometric, 98-card library):** draw engines without a discard 1 => 2 (12% => 23%); recast routes and returns 8 => 7 (66% => 61%).
+- **Counts:** creatures 21, artifacts in all 21, instants 16, sorceries 11, lands 34, curve and Game Changers (3) unchanged.
+- **Checks:** Archmage of Runes is Commander-legal, identity U (inside W/U/B), not a Game Changer; Sauron was in the `noctis` list on 0378def54. Commander Spellbook refetched 2026-12-23: 0 included combinations, 41 near-misses as before, none naming Archmage.
+- **Ownership:** Archmage of Runes `have` (JD, 2026-12-23; no printing line yet). Sauron was `have` (ltr 310) and leaves with no spare record.
+- **Engine facts (after the verdict; not a reason for or against):** Archmage of Runes is Full-auto (new record: the discount and the cast trigger are both compiled from Oracle text, not hand-verified). Sauron was Full.
+- **KB:** `cardgen find --name NAME --full` for Archmage of Runes, Sauron, the Necromancer and The Theorist, Jace Beleren (data 2026-12-23, roles rules-only).
+
 ## 2026-12-21 (last): Choked Estuary => Watery Grave, Fetid Pools => Morphic Pool (JD's physical deck; list change only, not simulated by the engine)
 - **Why:** JD's physical deck kept Watery Grave and Morphic Pool and made the day's other four land swaps; the records now match it (checked against JD's tagged Archidekt list of 2026-12-21, which lists 99 cards: Port Town is the one not on it).
 - **Out => In (land for land):** Choked Estuary => Watery Grave (Island Swamp; 2 life or tapped); Fetid Pools => Morphic Pool (untapped with two or more opponents).
