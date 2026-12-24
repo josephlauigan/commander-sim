@@ -1390,7 +1390,10 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
     o.extend(crate::impls::snapcaster::granted_options(g, p, s, sorcery_ok));
     // Crackle with Power ({X}{X}{X}{R}{R}): the most X its cost allows
     for &c in &g.player(p).hand {
-        if !g.db.get(c).tag(Tag::Crackle) || !(sorcery_ok || has(g, p, Tag::Gandalf)) {
+        if !g.db.get(c).tag(Tag::Crackle)
+            || !(sorcery_ok || has(g, p, Tag::Gandalf))
+            || (g.cast_checks() && !castable(g, p, c, "hand"))
+        {
             continue;
         }
         let x = max_x(g, p, c, 3, false);

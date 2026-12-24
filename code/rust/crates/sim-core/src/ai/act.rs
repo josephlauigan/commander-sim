@@ -49,7 +49,10 @@ fn face(g: &mut Game, p: PlayerId, c: CardId, q: crate::ids::PlayerId, kick: u32
 
 /// Crackle with Power for X
 fn crackle(g: &mut Game, p: PlayerId, c: CardId, x: u32) -> Res<bool> {
-    if !g.player(p).hand.contains(&c) || !brain::pay_x(g, p, c, x as i32, 3, false)? {
+    if !g.player(p).hand.contains(&c)
+        || (g.cast_checks() && !crate::engine::cast::castable(g, p, c, "hand"))
+        || !brain::pay_x(g, p, c, x as i32, 3, false)?
+    {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx { x: x as i32, ..Ctx::default() })?;

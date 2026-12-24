@@ -953,3 +953,25 @@ fn an_aura_spell_takes_no_other_target() {
         assert_eq!(g.player(P0).gy.contains(&aura), !elk, "it did not resolve");
     }
 }
+
+/// Crackle with Power is cast by the AI's own payment of {X}: under a lock it is not offered and nothing is paid
+#[test]
+fn a_locked_crackle_pays_nothing() {
+    let mut g = game();
+    lands(&mut g, P1, "Mountain", 8, false);
+    let c = take(&mut g, P1, "Crackle with Power");
+    g.player_mut(P1).hand = vec![c];
+    let offered = |g: &mut Game| {
+        let s = brain::Situation::new(g, P1);
+        brain::extra_options(g, P1, &s, false, true)
+            .into_iter()
+            .filter_map(|o| o.act)
+            .find(|a| matches!(a, Action::Crackle { .. }))
+    };
+    let a = offered(&mut g).expect("offered with no lock");
+    silence(&mut g, P1);
+    assert!(offered(&mut g).is_none(), "offered under a lock");
+    perform(&mut g, P1, &a);
+    assert!(g.player(P1).hand.contains(&c));
+    assert_eq!(untapped_lands(&g, P1), 8);
+}
