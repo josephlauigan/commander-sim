@@ -134,13 +134,11 @@ fn copier_pays_first(name: &'static str) {
 }
 
 #[test]
-#[ignore = "advc7: the AI taps and pays for Kitsa only as the copy ability resolves, open"]
 fn an_ais_kitsa_pays_before_the_responses() {
     copier_pays_first("Kitsa, Otterball Elite");
 }
 
 #[test]
-#[ignore = "advc7: the AI taps Stella Lee only as the copy ability resolves, open"]
 fn an_ais_stella_lee_pays_before_the_responses() {
     copier_pays_first("Stella Lee, Wild Card");
 }
@@ -159,13 +157,11 @@ fn copier_needs_its_spell(name: &'static str) {
 }
 
 #[test]
-#[ignore = "advc7: Kitsa copies a target that was countered in response, open"]
 fn an_ais_kitsa_does_not_copy_a_countered_spell() {
     copier_needs_its_spell("Kitsa, Otterball Elite");
 }
 
 #[test]
-#[ignore = "advc7: Stella Lee copies a target that was countered in response, open"]
 fn an_ais_stella_lee_does_not_copy_a_countered_spell() {
     copier_needs_its_spell("Stella Lee, Wild Card");
 }
@@ -299,7 +295,6 @@ fn a_modal_landfall_trigger_targets_its_creature() {
 // ------------------------------------------------------------------ a refused cast loses nothing
 
 #[test]
-#[ignore = "advc7: a suspended card under a lock is lost, open"]
 fn a_suspended_card_that_cannot_be_cast_stays_exiled() {
     let mut bad = vec![];
     for lock in ["Teferi, Time Raveler", "Drannith Magistrate", "Silence", "Rule of Law"] {
@@ -326,7 +321,6 @@ fn a_suspended_card_that_cannot_be_cast_stays_exiled() {
 }
 
 #[test]
-#[ignore = "advc7: Beseech the Mirror's card is lost under Drannith Magistrate, open"]
 fn beseech_bargained_under_drannith_loses_no_card() {
     let mut g = game();
     perm(&mut g, P0, "Drannith Magistrate");
@@ -342,7 +336,6 @@ fn beseech_bargained_under_drannith_loses_no_card() {
 }
 
 #[test]
-#[ignore = "advc7: Gix's exiled spells are lost under Drannith Magistrate, open"]
 fn gix_under_drannith_loses_no_card() {
     let mut g = game();
     perm(&mut g, P0, "Drannith Magistrate");
@@ -366,7 +359,6 @@ fn gix_under_drannith_loses_no_card() {
 
 /// Silent-Blade Oni casts a card of the damaged player's hand: under a lock that player keeps it
 #[test]
-#[ignore = "advc7: a refused free cast leaves the card in the caster's hand, open"]
 fn an_oni_under_a_lock_does_not_steal_the_card() {
     let mut g = game();
     perm(&mut g, P2, "Rule of Law");
@@ -381,12 +373,14 @@ fn an_oni_under_a_lock_does_not_steal_the_card() {
 
 /// Urza's free card is cast from exile: Drannith Magistrate stops it
 #[test]
-#[ignore = "advc7: Urza's free cast is asked as a cast from hand, open"]
 fn an_ais_urza_casts_nothing_under_drannith() {
     let mut g = game();
     perm(&mut g, P0, "Drannith Magistrate");
     let urza = perm(&mut g, P1, "Urza, Lord High Artificer");
     let ring = take(&mut g, P1, "Sol Ring");
+    for p in [P0, P2] {
+        g.player_mut(p).library.clear(); // (their own Sol Rings are not the card under test)
+    }
     g.player_mut(P1).library = vec![ring];
     sim_core::impls::t5::urza_top(&mut g, urza, P1).unwrap();
     stack::settle_stack(&mut g).unwrap();

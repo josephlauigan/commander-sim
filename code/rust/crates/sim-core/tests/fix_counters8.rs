@@ -1,0 +1,233 @@
+//! The sixth review of the counterspell, redirect and priority-stop set: the casts and effects beyond its own tests.
+mod play_common;
+
+use play_common::*;
+use std::sync::{Arc, Mutex};
+use sim_core::engine::cast::{self, CastOutcome};
+use sim_core::engine::stack;
+use sim_core::hooks::Action;
+use sim_core::state::{CastLock, Ctx, DataKey, LockEnd, LockKind, Step, Val};
+
+fn game() -> Game {
+    let mut g = table(&["tymna_esior", "seph", "zirda"]);
+    g.active = Some(P1);
+    g.step = Step::Main1;
+    for p in [P0, P1, P2] {
+        g.player_mut(p).hand.clear();
+    }
+    g
+}
+
+type Eye = Box<dyn FnMut(&Game, &Request) -> Answer + Send>;
+
+/// a person who sees the game with each question
+struct Watch(Mutex<Eye>);
+
+impl Human for Watch {
+    fn ask(&self, g: &Game, _: PlayerId, r: Request) -> Answer {
+        (self.0.lock().unwrap())(g, &r)
+    }
+    fn tell(&self, _: PlayerId, _: &'static str, _: &str) {}
+    fn autopass(&self) -> Option<&'static str> {
+        Some("all")
+    }
+}
+
+fn watch(g: &mut Game, p: PlayerId, f: impl FnMut(&Game, &Request) -> Answer + Send + 'static) {
+    g.humans.add(p, Arc::new(Watch(Mutex::new(Box::new(f)))));
+}
+
+fn is_priority(r: &Request) -> bool {
+    r.kind == "priority" || r.kind == "respond"
+}
+
+fn silence(g: &mut Game, p: PlayerId) {
+    let end = LockEnd::Turn(g.turn_stamp());
+    g.player_mut(p).cast_locks.push(CastLock { kind: LockKind::AllSpells, end });
+    g.locks_used = true;
+}
+
+/// what permanent (or land) `m` offers its controller p, at each window
+fn options(g: &mut Game, p: PlayerId, m: PermId) -> Vec<sim_core::hooks::Opt> {
+    let imp = g.registry.get(g.perm(m).card()).copied().unwrap();
+    let f = imp.options.or(imp.land_options).expect("it has abilities");
+    [Some(false), Some(true), None].into_iter().flat_map(|post| f(g, m, p, post).unwrap()).collect()
+}
+
+/// the action of the first of them whose label holds `want`
+fn option_of(g: &mut Game, p: PlayerId, m: PermId, want: &str) -> Action {
+    let all = options(g, p, m);
+    let labels: Vec<String> = all.iter().map(|o| o.label.clone()).collect();
+    all.into_iter().find(|o| o.label.contains(want)).unwrap_or_else(|| panic!("no {want:?}: {labels:?}")).act.unwrap()
+}
+
+fn perform(g: &mut Game, p: PlayerId, a: &Action) {
+    sim_core::ai::act::perform(g, p, a).unwrap();
+    stack::settle_stack(g).unwrap();
+}
+
+fn untapped_lands(g: &Game, p: PlayerId) -> usize {
+    g.player(p).lands.iter().filter(|&&m| !g.perm(m).tapped).count()
+}
+
+/// a refused cast takes nothing and pays nothing
+#[test]
+fn a_forbidden_held_cast_takes_nothing() {
+    let mut g = game();
+    silence(&mut g, P1);
+    let c = hand(&mut g, P1, &["Night's Whisper"])[0];
+    let took = std::cell::Cell::new(false);
+    let r = cast::cast_held(&mut g, P1, c, "hand", "hand", Ctx::default(), |_| {
+        took.set(true);
+        Ok(true)
+    })
+    .unwrap();
+    assert_eq!(r, CastOutcome::NotCast);
+    assert!(!took.get(), "the card was taken or paid for");
+    assert!(g.player(P1).hand.contains(&c));
+}
+
+/// a card its caller already took out of its zone stays exiled, and what was spent on it is not the next spell's
+#[test]
+fn a_refused_cast_of_a_taken_card_exiles_it_and_forgets_the_payment() {
+    let mut g = game();
+    silence(&mut g, P1);
+    let c = take(&mut g, P1, "Night's Whisper");
+    g.mana_spent = 2;
+    g.treasure_paid = 1;
+    assert!(!cast::cast_card(&mut g, P1, c, "lib", Ctx::default()).unwrap());
+    assert!(g.player(P1).exile.contains(&c), "the card is gone");
+    assert_eq!((g.mana_spent, g.treasure_paid), (0, 0));
+}
+
+/// an ability that casts from the graveyard: a lock that arrives after it was offered costs nothing
+#[test]
+fn a_locked_graveyard_ability_pays_nothing() {
+    let mut bad = vec![];
+    for (src, card, mana) in [("Emry, Lurker of the Loch", "Mox Amber", "Island"), ("Conduit of Worlds", "Sol Ring", "Island")] {
+        let mut g = game();
+        let m = perm(&mut g, P1, src);
+        g.perm_mut(m).sick = false;
+        lands(&mut g, P1, mana, 3, false);
+        let c = take(&mut g, P1, card);
+        g.player_mut(P1).gy = vec![c];
+        let a = option_of(&mut g, P1, m, "");
+        silence(&mut g, P1);
+        perform(&mut g, P1, &a);
+        if !g.player(P1).gy.contains(&c) || untapped_lands(&g, P1) != 3 {
+            bad.push(format!(
+                "{src}: in graveyard {}, untapped lands {}",
+                g.player(P1).gy.contains(&c),
+                untapped_lands(&g, P1)
+            ));
+        }
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
+}
+
+/// Bolas's Citadel: no life for a spell that is not cast, and it stays on top
+#[test]
+fn a_locked_citadel_cast_costs_no_life() {
+    let mut g = game();
+    perm(&mut g, P1, "Bolas's Citadel");
+    let c = take(&mut g, P1, "Night's Whisper");
+    g.player_mut(P1).library.push(c); // the top card
+    g.player_mut(P1).life = 40;
+    let a = sim_core::impls::mine::breach_gc_options(&mut g, P1)
+        .unwrap()
+        .into_iter()
+        .find(|o| o.label.contains("Citadel: cast"))
+        .expect("the top card is offered")
+        .act
+        .unwrap();
+    silence(&mut g, P1);
+    perform(&mut g, P1, &a);
+    assert_eq!((g.player(P1).life, g.player(P1).library.last()), (40, Some(&c)));
+}
+
+/// the mana flashback would take is not spent for a card a lock keeps in the graveyard
+#[test]
+fn flashback_grant_asks_the_lock_before_paying() {
+    let mut g = game();
+    perm(&mut g, P0, "Drannith Magistrate");
+    lands(&mut g, P1, "Swamp", 3, false);
+    let c = take(&mut g, P1, "Night's Whisper");
+    g.player_mut(P1).gy = vec![c];
+    cast::flashback_grant(&mut g, P1).unwrap();
+    assert_eq!((untapped_lands(&g, P1), g.player(P1).gy.contains(&c)), (3, true));
+}
+
+/// hideaway: a spell that would not be cast stays hidden, and nothing is paid
+#[test]
+fn a_hidden_spell_stays_hidden_under_a_lock() {
+    let mut bad = vec![];
+    for (land, pip) in [("Mosswort Bridge", "Forest"), ("Windbrisk Heights", "Plains")] {
+        let mut g = game();
+        let l = lands(&mut g, P1, land, 1, false)[0];
+        lands(&mut g, P1, pip, 2, false);
+        let c = take(&mut g, P1, "Night's Whisper");
+        g.perm_mut(l).data.set(DataKey::Hidden, Val::Card(c));
+        for _ in 0..3 {
+            let m = perm(&mut g, P1, "Grave Titan");
+            g.perm_mut(m).sick = false;
+        }
+        g.player_mut(P1).atk_count = (Some(g.turn_stamp()), 3);
+        let acts: Vec<Action> = options(&mut g, P1, l).into_iter().filter_map(|o| o.act).collect();
+        assert!(!acts.is_empty(), "{land}: no option to play the hidden card");
+        silence(&mut g, P1);
+        for a in &acts {
+            let mut sim = g.clone();
+            perform(&mut sim, P1, a);
+            let hidden = matches!(sim.perm(l).data.get(DataKey::Hidden), Some(&Val::Card(x)) if x == c);
+            if !hidden || untapped_lands(&sim, P1) != 3 {
+                bad.push(format!("{land}: hidden {hidden}, untapped lands {}", untapped_lands(&sim, P1)));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
+}
+
+/// Sunforger: the instant it finds under a lock stays in the library
+#[test]
+fn sunforger_under_drannith_loses_no_card() {
+    let mut g = game();
+    perm(&mut g, P0, "Drannith Magistrate");
+    let m = perm(&mut g, P1, "Sunforger");
+    let host = perm(&mut g, P1, "Grave Titan");
+    g.perm_mut(m).attached = Some(host);
+    lands(&mut g, P1, "Mountain", 3, false);
+    lands(&mut g, P1, "Plains", 3, false);
+    let c = take(&mut g, P1, "Swords to Plowshares");
+    g.player_mut(P1).library = vec![c];
+    perm(&mut g, P0, "Grave Titan");
+    for o in options(&mut g, P1, m) {
+        let mut sim = g.clone();
+        perform(&mut sim, P1, &o.act.unwrap());
+        let held = sim.player(P1).library.contains(&c) || sim.player(P1).hand.contains(&c);
+        assert!(held, "{}: the card is gone", o.label);
+    }
+}
+
+// ------------------------------------------------------------------ costs first, then the responses
+
+/// the sacrifice is a cost: the Expedition is gone before anyone responds to the search
+#[test]
+fn khalni_heart_is_sacrificed_before_the_responses() {
+    let mut g = game();
+    let m = perm(&mut g, P1, "Khalni Heart Expedition");
+    g.perm_mut(m).data.set(DataKey::Counters, Val::Int(3));
+    let a = option_of(&mut g, P1, m, "two basic lands");
+    hand(&mut g, P0, &["Tishana's Tidebinder"]);
+    lands(&mut g, P0, "Island", 3, false);
+    let seen = Arc::new(Mutex::new(vec![]));
+    let s = seen.clone();
+    watch(&mut g, P0, move |g, r| {
+        if is_priority(r) {
+            s.lock().unwrap().push(has_perm(g, P1, "Khalni Heart Expedition"));
+        }
+        Answer::Action(json!({"do":"pass"}))
+    });
+    perform(&mut g, P1, &a);
+    let seen = seen.lock().unwrap();
+    assert!(!seen.is_empty() && seen.iter().all(|&there| !there), "{seen:?}");
+}

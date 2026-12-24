@@ -322,11 +322,7 @@ fn stella_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     }
     // (a person activates it themselves, `human::abilities`)
     if n >= 3 && !crate::human::is_human(g, o) && is_isc(g, c) && can_tap(g, src) && free_worth(g, o, c).is_some() {
-        let label = format!("copy {}", cname(g, c));
-        if ability_window(g, o, Some(src), &label, None, None)? && can_tap(g, src) {
-            g.perm_mut(src).tapped = true;
-            copy_spell(g, o, c, None, false)?;
-        }
+        copy_own(g, src, o, c, None)?;
     }
     Ok(())
 }
@@ -344,10 +340,27 @@ fn kitsa_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     if crate::human::is_human(g, o) || !ready(g) || free_worth(g, o, c).is_none() {
         return Ok(());
     }
+    copy_own(g, src, o, c, Some(2))
+}
+
+/// the AI's "{T}: copy target instant or sorcery spell you control" (`mana`: a generic mana cost on top) at its spell c:
+/// {T} and the mana are paid as it is activated (CR 602.2b), the table may respond, and nothing is copied if the spell
+/// is gone by then
+fn copy_own(g: &mut Game, src: PermId, p: PlayerId, c: CardId, mana: Option<u32>) -> Res {
+    let item = crate::engine::stack::spell_item_of(g, c);
+    let countered = g.stack.iter().any(|x| x.card == Some(c) && x.countered);
+    if item.is_none() && countered {
+        return Ok(()); // countered before the ability could target it
+    }
+    if let Some(n) = mana
+        && !pay(g, p, n, "", false)?
+    {
+        return Ok(());
+    }
+    g.perm_mut(src).tapped = true;
     let label = format!("copy {}", cname(g, c));
-    if ability_window(g, o, Some(src), &label, None, None)? && ready(g) && pay(g, o, 2, "", false)? {
-        g.perm_mut(src).tapped = true;
-        copy_spell(g, o, c, None, false)?;
+    if ability_window(g, p, Some(src), &label, None, None)? && crate::engine::stack::still_copyable(g, item) {
+        copy_spell(g, p, c, None, false)?;
     }
     Ok(())
 }

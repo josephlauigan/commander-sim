@@ -689,11 +689,10 @@ fn khalni_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.perm_mut(src).data.set(DataKey::Counters, Val::Int(0));
+    die(g, src, "sac")?; // the sacrifice is a cost
     if !ability_window(g, p, Some(src), "search for two basic lands", None, None)? {
-        die(g, src, "sac")?;
         return Ok(true);
     }
-    die(g, src, "sac")?; // the sacrifice is a cost
     crate::engine::zones::land_ramp(g, p, 2, true)?;
     Ok(true)
 }

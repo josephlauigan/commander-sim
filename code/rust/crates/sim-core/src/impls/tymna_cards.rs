@@ -537,11 +537,11 @@ fn darien_save(g: &mut Game, owner_p: PlayerId, worth: f64) -> Res<bool> {
     if worth <= pval(g, k) + 0.5 {
         return Ok(false);
     }
+    crate::glog!(g, "    King Darien is sacrificed: tokens gain hexproof and indestructible");
+    die(g, k, "sac")?; // the sacrifice is a cost
     if !ability_window(g, owner_p, Some(k), "creature tokens gain hexproof and indestructible", None, None)? {
         return Ok(false);
     }
-    crate::glog!(g, "    King Darien is sacrificed: tokens gain hexproof and indestructible");
-    die(g, k, "sac")?;
     for m in g.player(owner_p).perms.clone() {
         if g.perm(m).on_bf && g.perm(m).token && g.is_creature(m) {
             eot_kw(g, m, intern("hexproof"));
