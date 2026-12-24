@@ -88,7 +88,7 @@ fn thrasios_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
     if crate::engine::values::once_per_turn(g, p, crate::sym::intern(&format!("ty_th_f_{when}"))) {
         g.player_mut(p).stat(crate::sym::intern(&format!("ty_th_turns_{when}")), 1);
     }
-    if !can_pay(g, p, cost, "", false) || !crate::ai::guards::may_draw(g, p, 1) || super::doomsday::active(g, p) {
+    if !can_pay(g, p, cost, "", false) || thrasios_short(g, p) || super::doomsday::active(g, p) {
         return Ok(vec![]);
     }
     if when == "main2" {
@@ -113,12 +113,19 @@ fn thrasios_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
     Ok(vec![ability(u, "Thrasios: scry 1, a land or a card", src, thrasios_go, 0)])
 }
 
+/// is the library too short for Thrasios's {4}? Never for a person who has a card to decide about; the AI leaves what
+/// its next draws need, and its plan keeps a margin of three cards, only while an empty library loses
+fn thrasios_short(g: &Game, p: PlayerId) -> bool {
+    !crate::ai::guards::may_draw(g, p, 1)
+        || !crate::human::is_human(g, p) && crate::ai::guards::empty_is_loss(g, p) && g.player(p).library.len() < 3
+}
+
 fn thrasios_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     let cost = crate::impls::t6_green1::creature_ability_cost(g, p, 4);
     if super::triskaidekaphile::thrasios_barred(g, p)
         || !g.perm(src).on_bf
         || !can_pay(g, p, cost, "", false)
-        || g.player(p).library.len() < 3
+        || thrasios_short(g, p)
         || super::doomsday::active(g, p)
     {
         return Ok(false);

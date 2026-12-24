@@ -14,11 +14,11 @@
 //!   cards, no more than the life above the floor allows and always leaving one card in the library; the hand size of 8 is
 //!   replaced by 13 (the cleanup does not discard).
 //! - In the window before its own turn (`end_of_turn_window`, `post` None, p the next player): under thirteen cards it
-//!   draws with the {3}{U} ability (utility 10; Thrasios's {4} only while under thirteen, and never at a library of
-//!   under three); over thirteen it casts what leaves the hand smaller by one, the cheapest first: Dark Ritual, an instant
+//!   draws with the {3}{U} ability (utility 10; Thrasios's {4} only while under thirteen, and never at a library of under
+//!   three while an empty library loses); over thirteen it casts what leaves the hand smaller by one, the cheapest first: Dark Ritual, an instant
 //!   tutor that puts the card on top, a removal instant with a target; at exactly thirteen `filter_opts` drops every
 //!   option whose action changes the number of cards in the real hand (tried on a copy of the game).
-//! - It never draws its last card: no {3}{U} draw and no Thrasios with under two cards in the library.
+//! - It leaves the cards its next draws need (`ai::guards::may_draw`): neither {3}{U} nor Thrasios takes them.
 //! - In its second main phase with Necropotence out and nine or more cards in hand it moves Lightning Greaves onto
 //!   Triskaidekaphile (shroud for the turn cycle), unless Greaves is on a summoning-sick Doctor Doom that needs it.
 
@@ -107,9 +107,8 @@ fn trisk_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
 }
 
 // ------------------------------------------------------------------ {3}{U}: draw a card
-/// {3}{U}: draw a card. A person may always (when the mana is there); the AI never draws its last card
+/// {3}{U}: draw a card. A person may always (when the mana is there); the AI leaves what its next draws need
 fn trisk_draw(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    let human = crate::human::is_human(g, p);
     if !g.perm(src).on_bf
         || g.perm(src).phased
         || g.perm(src).neutered
@@ -118,7 +117,7 @@ fn trisk_draw(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    if !human && g.player(p).library.len() < 2 {
+    if !crate::ai::guards::may_draw(g, p, 1) {
         return Ok(false);
     }
     if !pay(g, p, 3, "U", false)? {
@@ -219,7 +218,7 @@ fn trisk_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
     }
     let h = held(g, p);
     if post.is_none() && before_own_turn(g, p) {
-        if h < THIRTEEN && g.player(p).library.len() >= 2 && can_draw {
+        if h < THIRTEEN && crate::ai::guards::may_draw(g, p, 1) && can_draw {
             return Ok(vec![draw_opt(TUNE_UTILITY)]);
         }
         if h > THIRTEEN {

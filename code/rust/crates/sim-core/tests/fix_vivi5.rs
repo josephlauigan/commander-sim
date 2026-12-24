@@ -1644,3 +1644,25 @@ fn the_staff_loop_keeps_its_margin_only_while_an_empty_library_loses() {
         assert_eq!(g.player(P).library.len(), left, "maniac {maniac}");
     }
 }
+
+/// an ability that takes from your own library: a person may always, the AI leaves what its next draws need
+#[test]
+fn thrasios_leaves_the_ai_its_next_draw_and_a_person_any_card() {
+    for (person, takes) in [(false, false), (true, true)] {
+        let mut g = base("cloud");
+        out(&mut g, "Thrasios, Triton Hero");
+        let w = card(&g, "Wastes");
+        g.player_mut(P).library = vec![w];
+        if person {
+            g.humans.add(P, Arc::new(Picks(std::sync::Mutex::new((vec![], vec![])))));
+        }
+        float(&mut g, P);
+        let c = card(&g, "Thrasios, Triton Hero");
+        let opts = options(&mut g, c, "thrasios");
+        assert_eq!(opts.is_empty(), !takes, "person {person}: {:?}", opts.iter().map(|o| &o.label).collect::<Vec<_>>());
+        if let Some(a) = opts.first().and_then(|o| o.act.as_ref()) {
+            assert!(act::perform(&mut g, P, a).unwrap());
+            assert!(g.player(P).library.is_empty(), "{:?}", g.log);
+        }
+    }
+}

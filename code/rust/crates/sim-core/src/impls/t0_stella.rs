@@ -1191,7 +1191,10 @@ fn dowser_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
 fn dowser_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let mut done = false;
     for _ in 0..3 {
-        if !can_tap(g, src) || !can_pay(g, p, 1, "", false) || g.player(p).library.len() < 8 {
+        // (the margin of eight is a choice of the AI's play, kept only while an empty library loses)
+        let margin =
+            !crate::human::is_human(g, p) && crate::ai::guards::empty_is_loss(g, p) && g.player(p).library.len() < 8;
+        if !can_tap(g, src) || !can_pay(g, p, 1, "", false) || !crate::ai::guards::may_draw(g, p, 1) || margin {
             break;
         }
         pay(g, p, 1, "", false)?;

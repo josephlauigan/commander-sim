@@ -786,11 +786,9 @@ pub fn titania_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
             }
         }
         "Follow the Lumarets" => {
-            if pl.library.len() > 12 {
-                48
-            } else {
-                0
-            }
+            // (it takes cards: a margin of play, kept only while an empty library loses)
+            let deep = !crate::ai::guards::empty_is_loss(g, p) || pl.library.len() > 12;
+            if deep && crate::ai::guards::may_draw(g, p, 1) { 48 } else { 0 }
         }
         // ramp and landfall in one card (two lands from the top seven, tapped): early, before the threats
         "Cartographer's Survey" => {

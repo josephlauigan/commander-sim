@@ -323,7 +323,9 @@ fn decorum_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     if flipped(g, p) && !alive_opps(g, p).is_empty() {
         return 70;
     }
-    if g.player(p).life > 12 && g.player(p).library.len() > 12 { 46 } else { 0 }
+    // (the margin of twelve cards is a choice of play, kept only while an empty library loses)
+    let deep = !crate::ai::guards::empty_is_loss(g, p) || g.player(p).library.len() > 12;
+    if g.player(p).life > 12 && deep && crate::ai::guards::may_draw(g, p, 2) { 46 } else { 0 }
 }
 
 /// the Paradigm copy at the beginning of your precombat main phase (called from `turn.rs` once the phase starts)
