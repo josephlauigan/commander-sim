@@ -220,8 +220,8 @@ pub fn card_record(cd: &Cd, cache: &Cache, hooks: Option<&Hooks>) -> J {
         "spell_prio" => hooks.is_some_and(|h| h.prio),
     };
     // a colour its cost doesn't show (a colour indicator: Dryad Arbor, Rograkh, Pact of Negation); only those cards
-    // carry the field
-    if let Some(r) = scryfall_of(cd, cache) {
+    // carry the field. A split card has none: the engine casts its front half, whose colour its cost shows (709.3b)
+    if let Some(r) = scryfall_of(cd, cache).filter(|r| r.s("layout") != Some("split")) {
         let shown = format!("{}{}{}", cd.pips, hybrid.concat(), cardinfo::phyrexian(cache, cd));
         let unshown: String = r.strs("colors").concat().chars().filter(|&c| !shown.contains(c)).collect();
         if !unshown.is_empty() {

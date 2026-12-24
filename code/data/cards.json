@@ -132269,8 +132269,7 @@
    "python_hooks": [
     "hand_options"
    ],
-   "spell_prio": false,
-   "indicator": "B"
+   "spell_prio": false
   },
   {
    "name": "Splatter Technique",
@@ -159986,8 +159985,7 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false,
-   "indicator": "W"
+   "spell_prio": false
   },
   {
    "name": "Weathered Wayfarer",

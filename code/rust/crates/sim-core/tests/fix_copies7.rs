@@ -1029,3 +1029,16 @@ fn counted_tokens_are_written_through_their_functions() {
         );
     }
 }
+
+#[test]
+fn a_split_card_cast_as_its_front_half_has_that_halfs_colour() {
+    // CR 709.3b: on the stack a split card has only the characteristics of the half cast. The engine casts the front
+    // half (Wear {1}{R}, Spite {3}{U}), so a white cost reducer does not reach Wear.
+    let mut g = game();
+    let c = hand(&mut g, P0, &["Wear // Tear", "Spite // Malice"]);
+    let plain = sim_core::engine::mana::cost_of(&g, P0, c[0]);
+    perm(&mut g, P0, "Pearl Medallion");
+    assert_eq!(sim_core::engine::mana::cost_of(&g, P0, c[0]), plain, "Pearl Medallion reduces white spells only");
+    assert!(!g.db.get(c[0]).colors.has('W'));
+    assert!(!g.db.get(c[1]).colors.has('B'));
+}
