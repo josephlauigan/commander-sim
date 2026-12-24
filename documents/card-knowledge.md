@@ -387,6 +387,10 @@ too) are the coordinator's readings, open to JD's veto.
     trigger only on entering or dying, and a drawback on the card or your own permanents are not.
 19. A land that gains 2 or more life, or a variable amount, is `lifegain`. Lands that gain 1 as they enter stay without.
 20. A card that puts only itself back into the library is not `recursion` (Gate Colossus), as rulings 1 and 2.
+21. A repeatable freeze that lasts for as long as something holds is `stax` too, as well as `removal` (Amber Prison, Rust
+    Tick). A freeze that happens once, on entering, and an Aura on one creature stay `removal` only (JD, 2026-12-24).
+22. When a card earns more than four roles, a passive exile line (ruling 16) ranks after its active roles, so Garruk,
+    Veiled Butcher keeps `discard`. Printed lifelink still ranks last (JD, 2026-12-24).
 
 **Measured** on the 32-role taxonomy (before the 2026-12-23 audit fixes):
 - Tuning gold (`roles_gold.toml`, 207 cards): 253 role assignments right, 0 wrong, 0 missed. Regression gold (932 cards):
@@ -410,8 +414,12 @@ catalog they change the roles of about 1,250 cards; on the regression gold they 
 out Big Score, which `data/cards.json` tags `draw` and ruling 11 calls `selection`. Rulings 15 to 20 came later that day
 (`tests/roles_rulings_2.rs`): on the 2026-12-23 catalog they change the roles of 84 more cards, and the regression gold
 gives 1,198 right, 50 wrong, 36 missed, with no gold label changed.
-Their review is `tests/adv_roles_rulings_2.rs`. Its three ignored tests are known gaps older than these rulings: Planar
-Void and Niv-Mizzet's Diary lack `gy-hate`; Tsabo's Web, Temporal Distortion and Merchant Raiders lack `stax`.
+Their review is `tests/adv_roles_rulings_2.rs`. Rulings 21 and 22 (`tests/roles_rulings_3.rs`) change 23 more cards,
+among them five misses that review found: Planar Void and Niv-Mizzet's Diary are `gy-hate`; Tsabo's Web, Temporal
+Distortion and Merchant Raiders are `stax`.
+Their review is `tests/adv_roles_rulings_3.rs`. Its five ignored tests are known gaps older than rulings 21 and 22:
+Shipbreaker Kraken is `stax` where it should be `removal`; Merchant Raiders, Ty Lee, Chi Blocker and Spider-Woman, Secret
+Agent lack `removal`; Giant Oyster, Mindbender Spores and Freyalise's Winds lack `stax`.
 
 A one-turn `protection` that rides on a +1/+1 counter, or that the permanent gives when it enters (unless it covers your
 whole team), ranks after the lasting effects, both for the primary role and at the four-role cap (The One Ring is `draw`

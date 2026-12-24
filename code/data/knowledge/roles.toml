@@ -259,7 +259,7 @@ clauses = [
 ]
 no = "exiling your own card to pay a cost (an additional cost, escape); your own flashback exiling the card; putting cards into a graveyard."
 src = "rules"
-guard = '(?i)graveyard|would die, [^.]*exile|opponent controls would die'
+guard = '(?i)graveyard|would die, [^.]*exile|opponent controls would die|exile it as it resolves'
 keep_rule = true
 llm_add = false
 
