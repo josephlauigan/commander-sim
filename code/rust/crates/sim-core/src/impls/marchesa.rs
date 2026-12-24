@@ -242,7 +242,7 @@ fn thief_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !crate::engine::mana::pay_cast(g, p, c, 2, "UB")?.checked() {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx::default())?;
+    cast_card(g, p, c, "hand", Ctx::default())?.checked();
     Ok(true)
 }
 

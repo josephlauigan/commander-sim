@@ -220,17 +220,16 @@ fn buster_hit(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, dmg:
         buster_pick(g, p, dmg)
     };
     let Some(x) = pick else { return Ok(()) };
-    if !crate::engine::cast::pay_free(g, p, x)?.ok() {
+    if !crate::engine::cast::pay_free(g, p, x, "hand")?.ok() {
         return Ok(());
     }
-    g.player_mut(p).hand.retain(|&y| y != x);
     g.player_mut(p).stat("jr_buster_free", 1);
     if g.db.get(x).perm {
         g.last_x = 0;
         crate::glog!(g, "    {} casts {} free (Buster Sword)", g.player(p).name, g.db.get(x).name);
-        crate::engine::cast::cast_card(g, p, x, "lib", Ctx::default())?;
+        crate::engine::cast::cast_card(g, p, x, "hand", Ctx::default())?.checked();
     } else {
-        crate::impls::t0_stella::free_cast(g, p, x, false)?;
+        crate::impls::t0_stella::free_cast(g, p, x, "hand", false)?.checked();
     }
     Ok(())
 }

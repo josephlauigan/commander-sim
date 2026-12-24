@@ -80,7 +80,7 @@ fn cast_from_hand(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> Res<bool> 
     if !pay_spell(g, p, c, &cost, false)?.checked() {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", ctx)
+    cast_card(g, p, c, "hand", ctx).map(crate::engine::cast::CastOutcome::resolved)
 }
 
 /// escape a card of this name with Underworld Breach: its mana cost, and three other graveyard cards exiled (the
@@ -107,7 +107,7 @@ fn escape(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> Res<bool> {
         }
     }
     crate::glog!(g, "  {} escapes {} with Underworld Breach", g.player(p).name, name);
-    cast_card(g, p, c, "escape", ctx)
+    cast_card(g, p, c, "escape", ctx).map(crate::engine::cast::CastOutcome::resolved)
 }
 
 /// from hand if it is there, else escaped from the graveyard

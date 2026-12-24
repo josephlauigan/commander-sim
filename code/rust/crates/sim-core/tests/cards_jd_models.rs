@@ -28,7 +28,7 @@ fn fire(g: &mut Game, e: Event, p: PlayerId) {
 #[allow(dead_code)]
 fn cast_from_hand(g: &mut Game, p: PlayerId, name: &str) -> bool {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap()
+    cast::cast_card(g, p, c, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
 }
 
 fn pt(g: &Game, m: PermId) -> (i32, i32) {

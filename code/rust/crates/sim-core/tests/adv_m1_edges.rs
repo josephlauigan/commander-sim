@@ -34,7 +34,11 @@ fn feign(g: &mut Game, m: PermId) {
     lands(g, P0, "Swamp", 1, false);
     let (n, pips) = parts::cost_of(g, P0, c);
     assert!(parts::pay_spell(g, P0, c, n, &pips, false).unwrap());
-    assert!(cast::cast_card(g, P0, c, "hand", Ctx { target: Some(m), ..Default::default() }).unwrap());
+    assert!(
+        cast::cast_card(g, P0, c, "hand", Ctx { target: Some(m), ..Default::default() })
+            .map(sim_core::engine::cast::CastOutcome::resolved)
+            .unwrap()
+    );
 }
 
 fn loop_ix() -> usize {
@@ -173,7 +177,11 @@ fn two_feign_grants_survive_one_countered_dies_trigger() {
     let c = hand(&mut g, P1, &[FEIGN])[0];
     lands(&mut g, P1, "Swamp", 1, false);
     assert!(parts::pay_spell(&mut g, P1, c, 0, "B", false).unwrap());
-    assert!(cast::cast_card(&mut g, P1, c, "hand", Ctx { target: Some(m), ..Default::default() }).unwrap());
+    assert!(
+        cast::cast_card(&mut g, P1, c, "hand", Ctx { target: Some(m), ..Default::default() })
+            .map(sim_core::engine::cast::CastOutcome::resolved)
+            .unwrap()
+    );
     hand(&mut g, P1, &["Tishana's Tidebinder"]);
     lands(&mut g, P1, "Island", 3, false);
     zones::die(&mut g, m, "sac").unwrap();

@@ -51,7 +51,11 @@ fn servant(g: &mut Game, library: &[&str]) -> PermId {
 /// P0 casts Unsummon on m
 fn unsummon(g: &mut Game, m: PermId) {
     let c = hand(g, P0, &[UNSUMMON])[0];
-    assert!(cast::cast_card(g, P0, c, "hand".into(), Ctx { target: Some(m), ..Ctx::default() }).unwrap());
+    assert!(
+        cast::cast_card(g, P0, c, "hand".into(), Ctx { target: Some(m), ..Ctx::default() })
+            .map(sim_core::engine::cast::CastOutcome::resolved)
+            .unwrap()
+    );
 }
 
 /// a person at P0: `f` answers first; then the search gets its first choice, priority passes, anything else declines

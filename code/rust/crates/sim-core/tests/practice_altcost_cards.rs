@@ -33,7 +33,9 @@ fn responder(g: &mut Game, p: PlayerId, first: Value, answers: Vec<F>) -> Arc<Sc
 /// P1 casts `spell` from hand; true if it was countered
 fn opponent_casts(g: &mut Game, spell: &str) -> bool {
     let s = hand(g, P1, &[spell])[0];
-    let resolved = sim_core::engine::cast::cast_card(g, P1, s, "hand", Ctx::default()).unwrap_or(true);
+    let resolved = sim_core::engine::cast::cast_card(g, P1, s, "hand", Ctx::default())
+        .map(sim_core::engine::cast::CastOutcome::resolved)
+        .unwrap_or(true);
     !resolved
 }
 

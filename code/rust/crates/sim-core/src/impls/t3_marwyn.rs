@@ -481,7 +481,7 @@ pub fn ambush_response(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId]) -
         return Ok(false);
     }
     crate::glog!(g, "  {} answers the attack with Galadhrim Ambush ({} attackers)", pname(g, d), atk.len());
-    cast_card(g, d, c, "hand", Ctx { x: atk.len() as i32, ..Ctx::default() })?;
+    cast_card(g, d, c, "hand", Ctx { x: atk.len() as i32, ..Ctx::default() })?.checked();
     Ok(true)
 }
 
@@ -543,7 +543,7 @@ fn kick_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let before: Vec<PermId> = g.player(p).perms.clone();
-    if !cast_card(g, p, c, "hand", Ctx { kicks: k, ..Ctx::default() })? {
+    if !cast_card(g, p, c, "hand", Ctx { kicks: k, ..Ctx::default() })?.resolved() {
         return Ok(true);
     }
     let Some(m) = g.player(p).perms.iter().copied().find(|&m| !before.contains(&m) && g.perm(m).cd == Some(c)) else {

@@ -240,7 +240,7 @@ fn cast_from_hand(g: &mut Game, p: PlayerId, name: &str) -> Res<bool> {
     g.combo_spell = true;
     let r = cast_card(g, p, c, "hand", Ctx::default());
     g.combo_spell = false;
-    r
+    r.map(crate::engine::cast::CastOutcome::resolved)
 }
 
 // ------------------------------------------------------------------ ready checks

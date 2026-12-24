@@ -440,6 +440,7 @@ fn feign_on(g: &mut Game, m: PermId) {
             "hand",
             sim_core::state::Ctx { target: Some(m), ..Default::default() }
         )
+        .map(sim_core::engine::cast::CastOutcome::resolved)
         .unwrap()
     );
 }

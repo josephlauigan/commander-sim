@@ -206,32 +206,9 @@ pub fn win(g: &mut Game, p: PlayerId, how: &'static str, through_life: Option<bo
         crate::glog!(g, "    {} can't win the game", g.player(p).name);
         return Ok(());
     }
-    if !through_life {
-        for q in g.opps(p).collect::<Vec<_>>() {
-            if !g.player(q).alive {
-                continue;
-            }
-            crate::engine::zones::grace_window(g, q)?;
-            if g.over || !g.player(p).alive {
-                return Ok(());
-            }
-            if cant_lose_now(g, q) {
-                crate::glog!(g, "    {} can't win the game", g.player(p).name);
-                return Ok(());
-            }
-        }
-    }
+    use crate::impls::line_check::Takes;
     let all = g.opps(p).collect();
-    win_over(
-        g,
-        p,
-        &if through_life {
-            crate::impls::line_check::Takes::life(all)
-        } else {
-            crate::impls::line_check::Takes::alt(all)
-        },
-        how,
-    )
+    win_over(g, p, &if through_life { Takes::life(all) } else { Takes { outright: true, ..Takes::alt(all) } }, how)
 }
 
 fn cant_lose_now(g: &Game, q: PlayerId) -> bool {
@@ -240,6 +217,19 @@ fn cant_lose_now(g: &Game, q: PlayerId) -> bool {
 
 /// the opponents a line takes out (`takes`) lose; p wins when none is left
 pub fn win_over(g: &mut Game, p: PlayerId, takes: &crate::impls::line_check::Takes, how: &'static str) -> Res {
+    // a win or an emptied library, which no life total answers: each opponent it takes gets their Angel's Grace window
+    for q in g.opps(p).collect::<Vec<_>>() {
+        if g.player(q).alive && (takes.outright || takes.alt_who.contains(&q)) {
+            crate::engine::zones::grace_window(g, q)?;
+            if g.over || !g.player(p).alive {
+                return Ok(());
+            }
+            if takes.outright && cant_lose_now(g, q) {
+                crate::glog!(g, "    {} can't win the game", g.player(p).name);
+                return Ok(());
+            }
+        }
+    }
     let mut left = vec![];
     for q in g.opps(p).collect::<Vec<_>>() {
         if !takes.who.contains(&q) || cant_lose_now(g, q) {
@@ -757,7 +747,7 @@ pub fn combo_interrupted(g: &mut Game, p: PlayerId, which: &str, key: &[PermId])
             {
                 continue;
             }
-            cast_card(g, q, c, "hand", ctx)?;
+            cast_card(g, q, c, "hand", ctx)?.checked();
             let x = g.perm(tg[0]);
             if !x.on_bf || x.owner != p || x.phased {
                 g.player_mut(q).stat("combo_stops_removal", 1);

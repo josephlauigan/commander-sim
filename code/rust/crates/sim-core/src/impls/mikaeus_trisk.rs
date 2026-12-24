@@ -228,7 +228,7 @@ fn nightmare_loop_recast(g: &mut Game, p: PlayerId) -> Res<bool> {
     if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, &cost, false) || !pay_spell(g, p, c, &cost, false)?.ok() {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx::default())
+    cast_card(g, p, c, "hand", Ctx::default()).map(crate::engine::cast::CastOutcome::resolved)
 }
 
 /// an Eldrazi Spawn token of p's (Pawn of Ulamog's)

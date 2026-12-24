@@ -977,7 +977,7 @@ fn attempt_run(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
         let mv = (x > 0).then(|| crate::engine::cast::mv_for_x_mana(g, c, x));
         let r = cast_card(g, p, c, "hand", Ctx { mv, ..Ctx::default() });
         g.combo_spell = false;
-        if !r? {
+        if !r?.resolved() {
             crate::glog!(g, "    ...{} is countered: {} stopped", name_of(g, c), cmb.name);
             g.player_mut(p).stat("combo_stopped", 1);
             let by = stop_by(g, &format!("cast of {}", name_of(g, c)), None);
@@ -1127,7 +1127,7 @@ pub(crate) fn interrupted(g: &mut Game, p: PlayerId, keys: &[PermId]) -> Res<boo
             if !crate::engine::mana::pay_spell(g, q, c, &cost, false)?.checked() {
                 continue;
             }
-            cast_card(g, q, c, "hand", Ctx { target: Some(tg[0]), ..Ctx::default() })?;
+            cast_card(g, q, c, "hand", Ctx { target: Some(tg[0]), ..Ctx::default() })?.checked();
             g.last_counter = Some(c);
             if !g.perm(tg[0]).on_bf || g.perm(tg[0]).phased {
                 g.player_mut(q).stat("combo_stops_removal", 1);

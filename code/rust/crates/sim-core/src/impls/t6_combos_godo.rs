@@ -474,7 +474,7 @@ pub(crate) fn cast_dualcaster(g: &mut Game, p: PlayerId) -> Res<bool> {
     }
     crate::glog!(g, "  {} flashes in Dualcaster Mage over its own copy spell", g.player(p).name);
     let ok = crate::engine::cast::cast_card(g, p, c, "hand", crate::state::Ctx::default())?;
-    Ok(ok && bf(g, p, DUALCASTER).is_some())
+    Ok(ok.resolved() && bf(g, p, DUALCASTER).is_some())
 }
 
 pub(crate) fn dualcaster_src(g: &Game, p: PlayerId) -> Option<PermId> {

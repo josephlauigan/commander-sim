@@ -1041,7 +1041,8 @@ fn mosswort_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     if !has_land(g, p, l)
         || g.perm(l).tapped
-        || (!g.db.get(c).land && crate::engine::cast::ai_wastes_free_cast(g, p, c))
+        || (!g.db.get(c).land
+            && (!crate::engine::cast::castable(g, p, c, "exile") || crate::engine::cast::ai_wastes_free_cast(g, p, c)))
         || !pay_without(g, p, l, 0, "G")?
     {
         return Ok(false);
@@ -1054,11 +1055,13 @@ fn mosswort_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     if g.db.get(c).land {
         play_land_card_free(g, p, c);
-    } else if !crate::engine::cast::pay_free(g, p, c)?.ok() {
-        put_hidden(g, l, c); // a cost increase is unpaid: it is not cast
+    } else if !crate::engine::cast::pay_free(g, p, c, "exile")?.ok() {
+        put_hidden(g, l, c); // forbidden, or a cost increase is unpaid: it is not cast
     } else {
         g.last_x = 0; // X is 0
-        crate::engine::cast::cast_card(g, p, c, "lib", crate::state::Ctx::default())?;
+        if !crate::engine::cast::cast_held(g, p, c, p, crate::state::Ctx::default())?.was_cast() {
+            put_hidden(g, l, c);
+        }
     }
     Ok(true)
 }

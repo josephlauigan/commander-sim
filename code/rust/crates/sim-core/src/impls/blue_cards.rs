@@ -675,7 +675,7 @@ fn warp_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     g.player_mut(p).flag_turn.insert(intern("elrond_warp_cast"), st);
     let r = cast_card(g, p, c, "hand", Ctx::default());
     g.player_mut(p).flag_turn.shift_remove(&intern("elrond_warp_cast"));
-    r?;
+    r?.checked();
     let found = g.player(p).perms.iter().copied().find(|&m| g.perm(m).on_bf && g.perm(m).cd == Some(c));
     if let Some(m) = found {
         g.perm_mut(m).data.set(DataKey::Warp, Val::Bool(true));

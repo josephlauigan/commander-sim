@@ -231,7 +231,7 @@ fn mockingbird_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     // it enters as a copy of the creature chosen as it was cast (`clone_copy`)
-    cast_card(g, p, c, "hand", Ctx { x: x as i32, target: Some(t), ..Ctx::default() })?;
+    cast_card(g, p, c, "hand", Ctx { x: x as i32, target: Some(t), ..Ctx::default() })?.checked();
     Ok(true)
 }
 
@@ -340,7 +340,7 @@ fn photo_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !crate::engine::mana::pay_cast(g, p, c, 2, "UU")?.ok() {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx { target: Some(t), ..Ctx::default() })?;
+    cast_card(g, p, c, "hand", Ctx { target: Some(t), ..Ctx::default() })?.checked();
     Ok(true)
 }
 
@@ -397,7 +397,7 @@ fn copier_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId, sac: Option<Pe
     }
     if let Some(m) = sac {
         // the sacrifice instead of the mana cost: the cost increases are still paid
-        if !crate::engine::cast::pay_free(g, p, c)?.ok() {
+        if !crate::engine::cast::pay_free(g, p, c, "hand")?.ok() {
             return Ok(());
         }
         let spent = crate::engine::cast::take_mana_record(g, p);

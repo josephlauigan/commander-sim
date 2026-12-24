@@ -440,7 +440,7 @@ fn omens_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         crate::engine::mana::spend_unit(g, p, w, n, &if col == 'B' { "B".to_string() } else { String::new() })?;
     }
     g.pay_for = None;
-    cast_card(g, p, c, "hand", Ctx { x: x as i32, ..Ctx::default() })?;
+    cast_card(g, p, c, "hand", Ctx { x: x as i32, ..Ctx::default() })?.checked();
     Ok(true)
 }
 
@@ -551,7 +551,7 @@ fn grab_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let spent = crate::engine::cast::take_mana_record(g, p);
     discard_cards(g, p, &[d])?;
     crate::engine::cast::put_mana_record(g, spent);
-    cast_card(g, p, c, "hand", Ctx { x: nonland as i32, ..Ctx::default() })?;
+    cast_card(g, p, c, "hand", Ctx { x: nonland as i32, ..Ctx::default() })?.checked();
     Ok(true)
 }
 
@@ -609,7 +609,7 @@ fn twinned_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let spent = crate::engine::cast::take_mana_record(g, p);
     discard_cards(g, p, &[d])?;
     crate::engine::cast::put_mana_record(g, spent);
-    cast_card(g, p, c, "gy", Ctx { x: 1, ..Ctx::default() })?;
+    cast_card(g, p, c, "gy", Ctx { x: 1, ..Ctx::default() })?.checked();
     gy_left(g, p, 1)?;
     Ok(true)
 }
@@ -691,7 +691,7 @@ fn stargaze_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !crate::ai::brain::pay_x(g, p, c, x as i32, 1, false)? {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx { x: x as i32, ..Ctx::default() })?;
+    cast_card(g, p, c, "hand", Ctx { x: x as i32, ..Ctx::default() })?.checked();
     Ok(true)
 }
 
@@ -764,7 +764,7 @@ fn disintegrate_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !crate::ai::brain::pay_x(g, p, c, x as i32, 1, false)? {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", ctx)?;
+    cast_card(g, p, c, "hand", ctx)?.checked();
     Ok(true)
 }
 
@@ -841,7 +841,7 @@ fn splatter_cast(g: &mut Game, p: PlayerId, arg: i64, mode: &'static str) -> Res
     if !crate::engine::mana::pay_cast(g, p, c, 1, "UURR")?.checked() {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx { mode: Some(intern(mode)), ..Ctx::default() })?;
+    cast_card(g, p, c, "hand", Ctx { mode: Some(intern(mode)), ..Ctx::default() })?.checked();
     Ok(true)
 }
 
@@ -894,7 +894,7 @@ fn embrace_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     lose_life(g, p, 3, Some(p), "life", None)?;
     discard_cards(g, p, &[d])?;
     crate::engine::cast::put_mana_record(g, spent);
-    cast_card(g, p, c, "escape", Ctx::default())?;
+    cast_card(g, p, c, "escape", Ctx::default())?.checked();
     gy_left(g, p, 1)?;
     Ok(true)
 }
@@ -961,7 +961,7 @@ pub(crate) fn mayhem_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     crate::glog!(g, "  {} casts {} from the graveyard (mayhem)", pname(g, p), cname(g, c));
-    cast_card(g, p, c, "escape", Ctx::default())?;
+    cast_card(g, p, c, "escape", Ctx::default())?.checked();
     gy_left(g, p, 1)?;
     Ok(true)
 }
@@ -1278,7 +1278,7 @@ pub(crate) fn voidborn_warp(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !crate::engine::mana::pay_cast(g, p, c, 0, "B")?.checked() {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx::default())?;
+    cast_card(g, p, c, "hand", Ctx::default())?.checked();
     let found = g.player(p).perms.iter().copied().find(|&m| g.perm(m).on_bf && g.perm(m).cd == Some(c));
     if let Some(m) = found {
         g.perm_mut(m).data.set(DataKey::Warp, Val::Bool(true));

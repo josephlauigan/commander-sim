@@ -747,7 +747,7 @@ pub(crate) fn cast_aura_on(
     let r = cast_card(g, p, c, "hand", Ctx { target: Some(m), ..Ctx::default() });
     g.attach_to = None;
     g.perm_mut(m).data.remove(DataKey::ChosenColor);
-    Ok(r? && live(g, m))
+    Ok(r?.resolved() && live(g, m))
 }
 
 // ------------------------------------------------------------------ protection from removal and wipes
@@ -855,7 +855,7 @@ pub fn cast_holy(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     }
     let r = cast_card(g, p, c, "hand", Ctx::default());
     g.player_mut(p).flag_turn.shift_remove(&intern("white_foretold_cast"));
-    r
+    r.map(crate::engine::cast::CastOutcome::resolved)
 }
 
 /// Permanents you control gain indestructible until end of turn. If this spell was cast from exile, prevent all damage
@@ -1059,6 +1059,7 @@ fn fate_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx { target: Some(t), ..Ctx::default() })
+        .map(crate::engine::cast::CastOutcome::resolved)
 }
 
 /// Destroy target creature. Its controller creates a 1/1 white and black Inkling creature token with flying.

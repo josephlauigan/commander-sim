@@ -1322,7 +1322,7 @@ fn cast_one(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     if life > 0 {
         crate::engine::life::lose_life(g, p, life, Some(p), "life", None)?;
     }
-    cast_card(g, p, c, "hand", ctx)
+    cast_card(g, p, c, "hand", ctx).map(crate::engine::cast::CastOutcome::resolved)
 }
 
 /// the mana the line from `acts` on needs, as (generic, pips): what `pile_dig` leaves untapped

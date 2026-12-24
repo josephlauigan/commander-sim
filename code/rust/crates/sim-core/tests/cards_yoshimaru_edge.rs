@@ -58,7 +58,7 @@ fn cast_free(g: &mut Game, p: PlayerId, name: &str, zone: sim_core::sym::Sym) {
     } else {
         g.player_mut(p).exile.push(c);
     }
-    assert!(cast::cast_card(g, p, c, zone, Ctx::default()).unwrap());
+    assert!(cast::cast_card(g, p, c, zone, Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap());
 }
 
 #[test]
@@ -484,7 +484,9 @@ fn kambal_countered_spell_still_triggers() {
     g.humans.add(P0, h.clone());
     let c = hand(&mut g, P1, &["Sol Ring"])[0];
     assert!(
-        !cast::cast_card(&mut g, P1, c, "hand", Ctx::default()).unwrap(),
+        !cast::cast_card(&mut g, P1, c, "hand", Ctx::default())
+            .map(sim_core::engine::cast::CastOutcome::resolved)
+            .unwrap(),
         "Sol Ring countered: {:?}",
         h.asked().iter().map(|r| &r.prompt).collect::<Vec<_>>()
     );
@@ -508,9 +510,17 @@ fn yoshimaru_partner_command_zone_casts() {
     let tymna = card(&g, "Tymna the Weaver");
     g.player_mut(P0).cmd = y;
     g.player_mut(P0).set_partner(Some(tymna));
-    assert!(cast::cast_card(&mut g, P0, y, "cmd", Ctx::default()).unwrap());
+    assert!(
+        cast::cast_card(&mut g, P0, y, "cmd", Ctx::default())
+            .map(sim_core::engine::cast::CastOutcome::resolved)
+            .unwrap()
+    );
     let yp = g.player(P0).perms.iter().copied().find(|&m| g.perm(m).cd == Some(y)).unwrap();
-    assert!(cast::cast_card(&mut g, P0, tymna, "cmd", Ctx::default()).unwrap());
+    assert!(
+        cast::cast_card(&mut g, P0, tymna, "cmd", Ctx::default())
+            .map(sim_core::engine::cast::CastOutcome::resolved)
+            .unwrap()
+    );
     assert_eq!(g.perm(yp).plus, 1);
     assert!(!g.player(P0).cmd_in_zone && !g.player(P0).cmd2_in_zone);
 }

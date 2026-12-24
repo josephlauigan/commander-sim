@@ -5,7 +5,7 @@ use super::common::{WalkerAb, best_opp_nonland, death_value};
 use super::partials::{at_once, eot_kw, first_max, first_min, on, remove_card};
 use super::t2::{blink, blink_value};
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{cast_card, castable, discard_worst};
+use crate::engine::cast::discard_worst;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{Source, Unit, can_pay, pay, total_mana_spell};
 use crate::engine::pool::Kind;
@@ -151,14 +151,14 @@ pub fn urza_top(g: &mut Game, src: PermId, p: PlayerId) -> Res {
             } else {
                 g.player_mut(p).exile.push(c);
             }
-        } else if castable(g, p, c, "hand")
-            && !d.tag(Tag::Ctr)
+        } else if !d.tag(Tag::Ctr)
             && !crate::engine::cast::ai_wastes_free_cast(g, p, c)
-            && crate::engine::cast::pay_free(g, p, c)?.ok()
+            && crate::engine::cast::pay_free(g, p, c, "exile")?.ok()
         {
-            g.player_mut(p).hand.push(c);
             g.last_x = 0; // X is 0
-            cast_card(g, p, c, "hand", Ctx::default())?;
+            if !crate::engine::cast::cast_held(g, p, c, p, Ctx::default())?.was_cast() {
+                g.player_mut(p).exile.push(c);
+            }
         } else {
             g.player_mut(p).exile.push(c);
         }

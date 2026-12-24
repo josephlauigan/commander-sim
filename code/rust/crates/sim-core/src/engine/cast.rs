@@ -353,35 +353,40 @@ pub fn grants_flash(g: &Game, p: PlayerId, c: CardId) -> bool {
 pub fn castable(g: &Game, p: PlayerId, c: CardId, zone: &str) -> bool {
     cast_allowed(g, p, c, zone)
         && (crate::human::is_human(g, p)
-            || (g.hooks.is_empty() || !ai_cast_countered(g, p, c)) && !crate::impls::doomsday::into_an_agent(g, p, c))
+            || (g.hooks.is_empty() || !ai_cast_countered(g, p, c) && !crate::impls::common::lavinia_unpayable(g, p, c))
+                && !crate::impls::doomsday::into_an_agent(g, p, c))
 }
 
 /// `castable` without the AI's counter estimate: only what forbids the cast (the locks, split second, Silence and the
 /// `allowed` hooks). For a caller whose mana is not known yet, which the estimate reads from `cost_of` (a Walking Ballista
 /// cast for X >= 1 from a loop's coloured mana is not countered by a Chalice of the Void on 0 or a Vexing Bauble)
 pub fn cast_allowed(g: &Game, p: PlayerId, c: CardId, zone: &str) -> bool {
+    // an Aura whose host is a target (Power Artifact) with no legal artifact to enchant
+    let d = g.db.get(c);
+    !cast_forbidden(g, p, c, zone) && (!d.perm || crate::impls::common::cast_host_available(g, p, c))
+}
+
+/// a rule or a permanent says p can't cast c from that zone now (a locked turn, Silence, Drannith Magistrate, High Noon)
+pub fn cast_forbidden(g: &Game, p: PlayerId, c: CardId, zone: &str) -> bool {
     let d = g.db.get(c);
     if crate::impls::t0_giada::cast_locked(g, p, c) {
-        return false; // Serra Avenger: not on your first three turns
+        return true; // Serra Avenger: not on your first three turns
     }
     if crate::impls::card_models3::cast_restricted(g, c) {
-        return false; // --- card-models-3: Mandate of Peace: only during combat
+        return true; // --- card-models-3: Mandate of Peace: only during combat
     }
     if spell_locked(g, p, c) || (g.locks_used && split_second_up(g)) {
-        return false;
-    }
-    if d.perm && !crate::impls::common::cast_host_available(g, p, c) {
-        return false; // an Aura whose host is a target (Power Artifact) with no legal artifact to enchant
+        return true;
     }
     if !d.creature && !d.land {
         if let Some((st, q)) = g.silence
             && st == g.turn_stamp()
             && q != p
         {
-            return false;
+            return true;
         }
     }
-    g.hooks.is_empty() || hooks::allowed(g, p, c, zone)
+    !g.hooks.is_empty() && !hooks::allowed(g, p, c, zone)
 }
 
 /// May q cast this card from hand at all now, whatever it costs? Silence and Orim's Chant, Ranger-Captain of Eos,
@@ -503,17 +508,27 @@ pub fn ai_wastes_free_cast(g: &Game, p: PlayerId, c: CardId) -> bool {
 
 /// Starts the record of the mana spent on a spell cast without paying its mana cost, or for an alternative cost that is
 /// no mana (a sacrifice, a pitched card, life): the cost increases are still paid (CR 601.2f, 118.9d), and are the mana
-/// spent on it. Every such cast calls this before it commits. False, nothing paid: they can't be paid (or the person
-/// declines), and the spell is not cast.
-pub fn pay_free(g: &mut Game, p: PlayerId, c: CardId) -> Res<Paid> {
-    pay_free_asking(g, p, c, None)
+/// spent on it. Every such cast calls this before it commits, with the zone the card is really cast from. False, nothing
+/// paid: p may not cast it (`castable`), the increases can't be paid (or the person declines), and the spell is not cast.
+pub fn pay_free(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Paid> {
+    pay_free_asking(g, p, c, zone, None)
 }
 
 /// `pay_free`, with the question a person is asked when the card that lets them cast free words its own
-pub fn pay_free_asking(g: &mut Game, p: PlayerId, c: CardId, prompt: Option<&dyn Fn(u32) -> String>) -> Res<Paid> {
+pub fn pay_free_asking(
+    g: &mut Game,
+    p: PlayerId,
+    c: CardId,
+    zone: &str,
+    prompt: Option<&dyn Fn(u32) -> String>,
+) -> Res<Paid> {
     clear_mana_record(g);
     if g.db.get(c).land {
         return Ok(Paid(true));
+    }
+    // what the rules forbid; whether the AI wants a spell that would be countered is its chooser's question (`castable`)
+    if !cast_allowed(g, p, c, zone) {
+        return Ok(Paid(false));
     }
     let cost = crate::engine::mana::cost_of_free(g, p, c);
     let t = cost.total();
@@ -1221,9 +1236,38 @@ fn gy_of(ctx: &Ctx, p: PlayerId) -> PlayerId {
     ctx.owner.unwrap_or(p)
 }
 
+/// What became of a cast (`cast_card`)
+#[must_use]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CastOutcome {
+    /// nothing was cast (forbidden, no target, the card gone): the card is where it was
+    NotCast,
+    /// cast, then countered or stopped: the card has gone where a countered spell goes
+    Countered,
+    /// cast, and resolved
+    Resolved,
+}
+
+impl CastOutcome {
+    pub fn was_cast(self) -> bool {
+        self != CastOutcome::NotCast
+    }
+    pub fn resolved(self) -> bool {
+        self == CastOutcome::Resolved
+    }
+    /// for a cast whose permission the caller asked for before it paid: not casting it then is a bug. True: cast
+    pub fn checked(self) -> bool {
+        debug_assert!(self != CastOutcome::NotCast, "a cast refused after it was allowed and paid for");
+        self.was_cast()
+    }
+}
+
 /// p casts card c (already paid for) from zone ('hand', 'gy', 'cmd', 'escape', 'mgy', 'lib'). It goes on the stack;
 /// true if it resolved. Python's `cast_card`.
-pub fn cast_card(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> Res<bool> {
+/// Zones: "hand", "gy" / "escape" / "mgy", "cmd" and "exile" (the owner's, `ctx.owner`) are left by the card here, as
+/// the cast is committed; "lib" (library, or exile, of a free cast the caller has already taken it from), "copy" and
+/// "madness" are the caller's. A card that is not cast (`Cast::NotCast`) has not moved: a caller that took it puts it back
+pub fn cast_card(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> Res<CastOutcome> {
     // Payment has finished. Responses, triggers and resolution pay their own costs.
     let spending = g.player_mut(p).pool.spending.take();
     let paying = g.pay_for.take();
@@ -1233,11 +1277,24 @@ pub fn cast_card(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> R
     result
 }
 
-fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> Res<bool> {
+/// `cast_card` for a card the caller holds out of every zone, as cards exiled from `owner` are (a cascade, a discover, a
+/// hidden card, the pile of an effect that casts "from among them"): it is put in that exile and cast from there. Not
+/// cast, it is taken back and the caller puts it where the effect says
+pub fn cast_held(g: &mut Game, p: PlayerId, c: CardId, owner: PlayerId, ctx: Ctx) -> Res<CastOutcome> {
+    g.player_mut(owner).exile.push(c);
+    let ctx = Ctx { owner: (owner != p).then_some(owner), ..ctx };
+    let r = cast_card(g, p, c, "exile", ctx)?;
+    if !r.was_cast() {
+        g.player_mut(owner).exile.take(c);
+    }
+    Ok(r)
+}
+
+fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> Res<CastOutcome> {
     g.tick()?;
-    crate::impls::t12_brago_meren::note_cast(g, c, zone); // --- Tiers 1/2 (brago-meren): Twilight Diviner's record
     if g.locks_used && (spell_locked(g, p, c) || split_second_up(g)) {
-        return Ok(false); // a player cast lock or a split-second spell on the stack (callers check `castable` first)
+        clear_mana_record(g);
+        return Ok(CastOutcome::NotCast); // a player cast lock or a split-second spell (callers check `castable` first)
     }
     if g.db.get(c).has_kw("split second") {
         g.locks_used = true; // from now on `castable` looks at the stack for it
@@ -1259,9 +1316,14 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         if ctx.target.is_none() {
             // what the payment spent is not the next spell's
             clear_mana_record(g);
-            return Ok(false);
+            return Ok(CastOutcome::NotCast);
         }
     }
+    if zone == "hand" && !g.player(p).hand.contains(&c) {
+        clear_mana_record(g);
+        return Ok(CastOutcome::NotCast); // paying moved it
+    }
+    crate::impls::t12_brago_meren::note_cast(g, c, zone); // --- Tiers 1/2 (brago-meren): Twilight Diviner's record
     if zone != "gy" && zone != "copy" {
         crate::impls::snapcaster::forget(g, p, c); // a card cast from another zone is a new object: no flashback from a mark
     }
@@ -1273,8 +1335,13 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
     match zone {
         "hand" => {
             let pl = g.player_mut(p);
-            let Some(i) = pl.hand.iter().position(|&x| x == c) else { return Ok(false) }; // paying moved it
-            pl.hand.remove(i);
+            if let Some(i) = pl.hand.iter().position(|&x| x == c) {
+                pl.hand.remove(i);
+            }
+        }
+        "exile" => {
+            g.player_mut(ctx.owner.unwrap_or(p)).exile.take(c);
+            crate::impls::t45_prosper::mark_exile_cast(g, p, c);
         }
         "gy" | "escape" | "mgy" => {
             let st = g.turn_stamp();
@@ -1298,7 +1365,7 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
             pl.set_cmd_zone(c, false);
             pl.add_tax(c);
         }
-        _ => {} // 'lib': Bolas's Citadel, already off the top of the library
+        _ => {} // "lib", "copy", "madness": the caller has the card
     }
     // Casting is the commit point: failed payments and cancelled choices never get here.
     if let Some(src) = ctx.rivaz_permission {
@@ -1401,7 +1468,7 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
     })();
     let ctx_now = g.cur_cast.take().map(|x| x.1);
     g.cur_cast = prev;
-    let Some((ok, by, _)) = r? else { return Ok(false) };
+    let Some((ok, by, _)) = r? else { return Ok(CastOutcome::Countered) }; // the game or the caster is gone
     let mut ctx = ctx_now.unwrap_or(ctx);
     // a response changed the spell: Misdirection re-aimed it, Commandeer / Sudden Substitution gave it a new controller
     // (it resolves under them, new targets chosen; the card still goes to its owner's zones: `ctx.owner`)
@@ -1416,11 +1483,11 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         crate::t6stats::flow_countered(g, p, c); // --- ai-flow
         g.last_counter = by.or(g.last_counter); // --- c1-t6-lines: keep the card the stack window named
         countered_to_zone(g, p, c, &zone, &ctx, by)?;
-        return Ok(false);
+        return Ok(CastOutcome::Countered);
     }
     resolve(g, rp, c, &ctx, zone)?;
     check_state(g)?;
-    Ok(true)
+    Ok(CastOutcome::Resolved)
 }
 
 /// Where a countered spell goes (cast from `zone` with `ctx`, countered by `by`, `p` its caster): its owner's graveyard, unless
@@ -1499,7 +1566,7 @@ pub fn flashback_grant(g: &mut Game, p: PlayerId) -> Res {
     if !pay_spell(g, p, x, &cost, false)?.checked() {
         return Ok(());
     }
-    cast_card(g, p, x, "gy", Ctx::default())?;
+    cast_card(g, p, x, "gy", Ctx::default())?.checked();
     Ok(())
 }
 
@@ -1748,9 +1815,9 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
             })
             .collect();
         if let Some(x) = max_by(&free, |x| g.db.get(x).cmc as f64 * 1000.0 + card_worth(g, p, x, false)) {
-            if pay_free(g, p, x)?.ok() {
+            if pay_free(g, p, x, "hand")?.ok() {
                 g.last_x = 0; // X is 0
-                cast_card(g, p, x, "hand", Ctx::default())?;
+                cast_card(g, p, x, "hand", Ctx::default())?.checked();
             }
         }
     }
@@ -2050,7 +2117,7 @@ pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast:
     };
     let mut through = true;
     if cast {
-        if !pay_free(g, p, c)?.ok() {
+        if !pay_free(g, p, c, "copy")?.ok() {
             return Ok(()); // a cost increase is unpaid: the copy is not cast
         }
         let pl = g.player_mut(p);
@@ -2079,7 +2146,7 @@ pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast:
 /// cast a copy of instant/sorcery card c (Panoptic Mirror): a real cast that can be countered; no card moves
 pub fn cast_spell_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Res<bool> {
     let ctx = ctx.cloned().unwrap_or_default();
-    if !pay_free(g, p, c)?.ok() {
+    if !pay_free(g, p, c, "copy")?.ok() {
         return Ok(false); // a copy is cast without paying its mana cost, but not without the cost increases
     }
     let pl = g.player_mut(p);

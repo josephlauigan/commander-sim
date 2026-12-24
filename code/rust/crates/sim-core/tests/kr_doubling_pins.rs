@@ -39,7 +39,12 @@ fn cast_with(doubler: Option<&str>, name: &str) -> (Game, sim_core::ids::CardId)
     g.log = Some(vec![]); // the cast alone
     let c = card(&g, name);
     g.player_mut(P0).hand.push(c);
-    assert!(cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap(), "{name} resolves");
+    assert!(
+        cast::cast_card(&mut g, P0, c, "hand", Ctx::default())
+            .map(sim_core::engine::cast::CastOutcome::resolved)
+            .unwrap(),
+        "{name} resolves"
+    );
     life::check_state(&mut g).unwrap();
     (g, c)
 }

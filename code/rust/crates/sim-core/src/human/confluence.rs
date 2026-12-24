@@ -89,7 +89,7 @@ pub fn cast_with(g: &mut Game, p: PlayerId, c: CardId, m: (u32, Vec<PermId>, u32
     g.confluence = Some(m);
     let r = engine::cast::cast_card(g, p, c, "hand", Ctx::default());
     g.confluence = None; // (resolved, or countered)
-    r?;
+    r?.checked();
     engine::life::check_state(g)?;
     Ok(None)
 }

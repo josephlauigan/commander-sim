@@ -15,7 +15,7 @@ use super::common::{WalkerAb, best_opp_creature, best_opp_nonland, oring_exile, 
 use super::lands::{can_pay_without, sac_land};
 use super::partials::{at_once, eot_kw, first_max, first_min, on, pack, remove_card, unpack};
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{cast_card, castable, copy_spell};
+use crate::engine::cast::{cast_card, copy_spell};
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, restr_ok, total_mana, total_mana_spell};
 use crate::engine::pool::Restr;
@@ -210,9 +210,8 @@ pub fn cascade(g: &mut Game, o: PlayerId, mv: u32, who: &str) -> Res<bool> {
             !g.db.get(h).tag(Tag::Ctr)
         };
         if want
-            && castable(g, o, h, "lib")
             && !crate::engine::cast::ai_wastes_free_cast(g, o, h)
-            && crate::engine::cast::pay_free(g, o, h)?.ok()
+            && crate::engine::cast::pay_free(g, o, h, "exile")?.ok()
         {
             g.last_x = 0; // cast free: X is 0
             if jodah {
@@ -222,8 +221,10 @@ pub fn cascade(g: &mut Game, o: PlayerId, mv: u32, who: &str) -> Res<bool> {
             }
             crate::glog!(g, "    {who} reveals {} ({} other cards): cast free", cname(g, h), seen.len());
             g.last_x = 0; // X is 0
-            cast_card(g, o, h, "lib", Ctx::default())?;
-            cast = true;
+            cast = crate::engine::cast::cast_held(g, o, h, o, Ctx::default())?.was_cast();
+            if !cast {
+                seen.push(h);
+            }
         } else {
             crate::glog!(g, "    {who} reveals {} ({} other cards): not cast", cname(g, h), seen.len());
             seen.push(h);
@@ -356,7 +357,7 @@ fn prio_50(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
 
 /// Maelstrom Wanderer: cascade, cascade (cast triggers: they resolve before the Wanderer)
 fn wanderer_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
-    let mv = g.db.get(c).cmc;
+    let mv = crate::engine::cast::spell_mv(g, c);
     let label = format!("{}: cascade", cname(g, c));
     for _ in 0..2 {
         if !g.player(p).alive || g.over || !trigger_window(g, p, None, &label, Some(4.0))? {
@@ -1251,14 +1252,15 @@ pub fn discover(g: &mut Game, o: PlayerId, n: u32, src_name: &str) -> Res {
         seen.push(x);
     }
     if let Some(h) = hit {
-        if castable(g, o, h, "lib")
-            && !(g.db.get(h).tag(Tag::Ctr) && g.stack.is_empty())
+        if !(g.db.get(h).tag(Tag::Ctr) && g.stack.is_empty())
             && !crate::engine::cast::ai_wastes_free_cast(g, o, h)
-            && crate::engine::cast::pay_free(g, o, h)?.ok()
+            && crate::engine::cast::pay_free(g, o, h, "exile")?.ok()
         {
             g.last_x = 0;
             crate::glog!(g, "    {src_name}: discover {n} casts {}", cname(g, h));
-            cast_card(g, o, h, "lib", Ctx::default())?;
+            if !crate::engine::cast::cast_held(g, o, h, o, Ctx::default())?.was_cast() {
+                g.player_mut(o).hand.push(h);
+            }
         } else {
             g.player_mut(o).hand.push(h);
         }
@@ -1782,16 +1784,14 @@ pub fn suspend_upkeep(g: &mut Game, p: PlayerId) -> Res {
         if left > 0 {
             continue;
         }
-        if crate::engine::cast::ai_wastes_free_cast(g, p, c) || !crate::engine::cast::pay_free(g, p, c)?.ok() {
+        if crate::engine::cast::ai_wastes_free_cast(g, p, c) || !crate::engine::cast::pay_free(g, p, c, "exile")?.ok() {
             g.player_mut(p).suspended.remove(i); // "you may cast it": not into a hoser; it stays exiled
             continue;
         }
-        let pl = g.player_mut(p);
-        pl.suspended.remove(i);
-        pl.exile.take(c);
+        g.player_mut(p).suspended.remove(i);
         crate::glog!(g, "  {} casts {} from suspend", pname(g, p), cname(g, c));
         g.last_x = 0; // X is 0
-        cast_card(g, p, c, "lib", Ctx::default())?;
+        cast_card(g, p, c, "exile", Ctx::default())?.checked();
     }
     Ok(())
 }

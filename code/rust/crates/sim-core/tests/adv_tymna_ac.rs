@@ -331,7 +331,11 @@ fn vault_life_arithmetic_and_short_piles() {
         // With a tiny library the cheaper Necropotence line is ready; exercise the forced resolution separately.
         assert!(!offered, "a cheaper line exists: life {life}, k {k}");
         let c = card(&g, DD);
-        assert!(cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
+        assert!(
+            cast::cast_card(&mut g, P0, c, "hand", Ctx::default())
+                .map(sim_core::engine::cast::CastOutcome::resolved)
+                .unwrap()
+        );
         assert_eq!(g.player(P0).life, life / 2);
         assert_eq!(g.player(P0).library.len(), k);
         assert!(g.player(P0).dd_novel.is_none());
@@ -622,7 +626,11 @@ fn karn_exile_importance_and_resolution_preserve_both_replacements() {
             let want = if outlet == "Jace, Wielder of Mysteries" { 9.0 } else { 8.0 };
             assert_eq!(imp.spell_imp.unwrap()(&g, P0, c), want, "{outlet}, {spell}");
             g.exile_intent = Some((P0, c));
-            assert!(cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
+            assert!(
+                cast::cast_card(&mut g, P0, c, "hand", Ctx::default())
+                    .map(sim_core::engine::cast::CastOutcome::resolved)
+                    .unwrap()
+            );
             g.exile_intent = None;
             assert!(g.player(P0).library.is_empty(), "{outlet}, {spell}");
             zones::draw(&mut g, P0, 1, false).unwrap();
@@ -747,7 +755,11 @@ fn an_earlier_resolved_doomsday_does_not_disable_future_novel_options() {
     lands(&mut g, P0, "Island", 4, false);
     let c = card(&g, DD);
     assert!(parts::pay_spell(&mut g, P0, c, 0, "BBB", false).unwrap());
-    assert!(cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
+    assert!(
+        cast::cast_card(&mut g, P0, c, "hand", Ctx::default())
+            .map(sim_core::engine::cast::CastOutcome::resolved)
+            .unwrap()
+    );
     assert_eq!(g.player(P0).library.len(), 5);
     assert!(doomsday::active(&g, P0));
     // A later recovered Doomsday, with Gifts still held: the board has another complete winning line.

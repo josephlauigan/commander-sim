@@ -202,7 +202,7 @@ fn unsummon_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let ctx = crate::state::Ctx { target: Some(m), ..crate::state::Ctx::default() };
     let cost = cost_of(g, p, c);
     crate::engine::cast::put_mana_record(g, (cost.total(), true)); // priced by the option, not taken from a source
-    crate::engine::cast::cast_card(g, p, c, "hand", ctx)
+    crate::engine::cast::cast_card(g, p, c, "hand", ctx).map(crate::engine::cast::CastOutcome::resolved)
 }
 
 /// (bookkeeping) Garland entered under p: cast from the hand or the command zone, or a token copy

@@ -323,14 +323,14 @@ fn endurance_evoke_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     };
     let Some(x) = pitch else { return Ok(false) };
     // cost increases are paid on top of an alternative cost, and are the mana spent on the spell
-    if !crate::engine::cast::pay_free(g, p, c)?.ok() {
+    if !crate::engine::cast::pay_free(g, p, c, "hand")?.ok() {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, x);
     g.player_mut(p).exile.push(x);
     crate::glog!(g, "  {} evokes Endurance (exiling {})", pname(g, p), cname(g, x));
     let before = g.player(p).perms.clone();
-    cast_card(g, p, c, "hand", Ctx::default())?;
+    cast_card(g, p, c, "hand", Ctx::default())?.checked();
     // the creature this cast put onto the battlefield (none if it was countered), not an older Endurance
     let entered = |&m: &PermId| !before.contains(&m) && g.perm(m).cd == Some(c) && g.perm(m).on_bf;
     if let Some(m) = g.player(p).perms.iter().copied().find(entered) {

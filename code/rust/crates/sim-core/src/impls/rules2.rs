@@ -10,7 +10,7 @@ use super::partials::{
 };
 use super::t3::{ability, card_is, plan};
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{cast_card, castable, record_cast};
+use crate::engine::cast::{castable, record_cast};
 use crate::engine::choice::{self, Modes, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::cost::Cost;
 use crate::engine::hooks::fire_trigger;
@@ -828,7 +828,7 @@ fn solitude_pick_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 fn evoke_solitude(g: &mut Game, p: PlayerId, c: CardId, x: CardId) -> Res<bool> {
     if !evoke_allowed(g, p, c)
         || crate::engine::cast::ai_wastes_free_cast(g, p, c)
-        || !crate::engine::cast::pay_free(g, p, c)?.ok()
+        || !crate::engine::cast::pay_free(g, p, c, "hand")?.ok()
     {
         return Ok(false); // nothing is paid or exiled
     }
@@ -1265,15 +1265,16 @@ fn beseech(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
         && bargained
         && g.db.get(x).cmc <= 4
         && !g.db.get(x).land
-        && castable(g, p, x, "ex")
         && beseech_free_ok(g, p, x)
         && !crate::engine::cast::ai_wastes_free_cast(g, p, x)
-        && crate::engine::cast::pay_free(g, p, x)?.ok()
+        && crate::engine::cast::pay_free(g, p, x, "exile")?.ok()
     {
         remove_card(&mut g.player_mut(p).hand, x);
         crate::glog!(g, "    bargained: {} is cast free", g.db.get(x).name);
         g.last_x = 0; // X is 0
-        cast_card(g, p, x, "lib", Ctx::default())?;
+        if !crate::engine::cast::cast_held(g, p, x, p, Ctx::default())?.was_cast() {
+            g.player_mut(p).hand.push(x);
+        }
     }
     Ok("gy")
 }

@@ -23,7 +23,11 @@ mod thraximundar_tests {
         let mut g = table(&["emet_selch_retired", "yshtola", "sauron"]);
         set_commander(&mut g, P0, THRAX);
         let cmd = g.player(P0).cmd;
-        assert!(cast::cast_card(&mut g, P0, cmd, "cmd", Ctx::default()).unwrap());
+        assert!(
+            cast::cast_card(&mut g, P0, cmd, "cmd", Ctx::default())
+                .map(sim_core::engine::cast::CastOutcome::resolved)
+                .unwrap()
+        );
         let t = g.player(P0).perms.iter().copied().find(|&m| g.perm(m).cd == Some(cmd)).unwrap();
         (g, t)
     }
@@ -290,7 +294,7 @@ mod thraximundar_tests {
             return false;
         }
         assert!(parts::pay_spell(g, P0, cmd, generic, &pips, false).unwrap());
-        cast::cast_card(g, P0, cmd, "cmd", Ctx::default()).unwrap()
+        cast::cast_card(g, P0, cmd, "cmd", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
     }
 
     #[test]

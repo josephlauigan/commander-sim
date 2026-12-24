@@ -468,21 +468,18 @@ fn etali_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
         if g.over
             || !g.player(o).alive
             || !etali_wants(g, c)
-            || !castable(g, o, c, "lib")
+            || !castable(g, o, c, "exile")
             || crate::engine::cast::ai_wastes_free_cast(g, o, c)
         {
             continue;
         }
-        let Some(i) = g.player(q).exile.iter().position(|&x| x == c) else { continue };
-        if !crate::engine::cast::pay_free(g, o, c)?.ok() {
+        if !g.player(q).exile.contains(&c) || !crate::engine::cast::pay_free(g, o, c, "exile")?.ok() {
             continue;
         }
-        g.player_mut(q).exile.remove(i);
-        mark_exile_cast(g, o, c);
         g.last_x = 0; // cast free: X is 0
         crate::glog!(g, "    {} casts {} free (Etali)", pname(g, o), cname(g, c));
         let ctx = Ctx { owner: (q != o).then_some(q), ..crate::engine::cast::spell_targets(g, o, c, None) };
-        cast_card(g, o, c, "lib", ctx)?;
+        cast_card(g, o, c, "exile", ctx)?.checked();
     }
     Ok(vec![])
 }
@@ -561,13 +558,13 @@ fn ignite_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym>
             if !castable(g, p, c, "hand") || crate::engine::cast::ai_wastes_free_cast(g, p, c) {
                 continue;
             }
-            if !crate::engine::cast::pay_free(g, p, c)?.ok() {
+            if !crate::engine::cast::pay_free(g, p, c, "hand")?.ok() {
                 continue;
             }
             g.last_x = 0;
             crate::glog!(g, "    {} casts {} free (Ignite the Future)", pname(g, p), cname(g, c));
             let ctx = crate::engine::cast::spell_targets(g, p, c, None);
-            cast_card(g, p, c, "hand", ctx)?;
+            cast_card(g, p, c, "hand", ctx)?.checked();
         }
     }
     Ok("gy")
@@ -786,7 +783,7 @@ fn ardent_warp(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !crate::engine::mana::pay_cast(g, p, c, 0, "R")?.ok() {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx::default())?;
+    cast_card(g, p, c, "hand", Ctx::default())?.checked();
     let found = g.player(p).perms.iter().copied().find(|&m| g.perm(m).on_bf && g.perm(m).cd == Some(c));
     if let Some(m) = found {
         g.perm_mut(m).data.set(DataKey::Warp, Val::Bool(true));

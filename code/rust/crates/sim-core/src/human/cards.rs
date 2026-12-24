@@ -117,7 +117,7 @@ pub fn ephemerate_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     else {
         return Ok(());
     };
-    if !crate::engine::cast::pay_free(g, p, c)?.ok() {
+    if !crate::engine::cast::pay_free(g, p, c, "exile")?.ok() {
         return Ok(()); // the cost increase is declined or can't be paid: it stays in exile
     }
     let pl = g.player_mut(p);
@@ -3305,7 +3305,7 @@ pub fn embrace_person(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::engine::life::lose_life(g, p, 3, Some(p), "life", None)?;
     crate::engine::zones::discard_cards(g, p, &[hand[k]])?;
     crate::engine::cast::put_mana_record(g, spent);
-    crate::engine::cast::cast_card(g, p, c, "escape", crate::state::Ctx::default())?;
+    crate::engine::cast::cast_card(g, p, c, "escape", crate::state::Ctx::default())?.checked();
     crate::impls::kefka::gy_left(g, p, 1)?;
     Ok(true)
 }

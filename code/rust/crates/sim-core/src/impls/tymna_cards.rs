@@ -1782,7 +1782,7 @@ fn archfiend_save(g: &mut Game, src: PermId, p: PlayerId) -> Res<bool> {
     g.resto_target = Some(src);
     let r = crate::engine::cast::cast_card(g, p, c, "hand", crate::state::Ctx::default());
     g.resto_target = None;
-    r?;
+    r?.checked();
     let saved = !g.perm(src).on_bf;
     if saved {
         g.player_mut(p).stat("archfiend_saved", 1);
@@ -2085,7 +2085,7 @@ fn twilight_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !crate::ai::brain::pay_x(g, p, c, x as i32, 1, false)? {
         return Ok(false);
     }
-    crate::engine::cast::cast_card(g, p, c, "hand", crate::state::Ctx { x: x as i32, ..Default::default() })?;
+    crate::engine::cast::cast_card(g, p, c, "hand", crate::state::Ctx { x: x as i32, ..Default::default() })?.checked();
     Ok(true)
 }
 

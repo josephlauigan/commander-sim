@@ -2691,7 +2691,7 @@ fn ephemerate_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     if crate::engine::cast::ai_wastes_free_cast(g, p, c) {
         return Ok(()); // it stays in exile
     }
-    if !crate::engine::cast::pay_free(g, p, c)?.ok() {
+    if !crate::engine::cast::pay_free(g, p, c, "exile")?.ok() {
         return Ok(()); // a cost increase is unpaid: it stays in exile
     }
     let pl = g.player_mut(p);
@@ -2839,7 +2839,7 @@ pub(crate) fn dauthi_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res
     if !on(g, src, p) || !g.player(q).exile.contains(&c) {
         return Ok(false);
     }
-    if crate::engine::cast::ai_wastes_free_cast(g, p, c) {
+    if crate::engine::cast::ai_wastes_free_cast(g, p, c) || !crate::engine::cast::castable(g, p, c, "exile") {
         return Ok(false);
     }
     die(g, src, "sac")?;
@@ -2848,22 +2848,13 @@ pub(crate) fn dauthi_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res
     if !ability_window_card(g, p, cd, &label, Some(5.0), None)? || !g.player(q).exile.contains(&c) {
         return Ok(true);
     }
-    if !crate::engine::cast::pay_free(g, p, c)?.ok() {
+    if !crate::engine::cast::pay_free(g, p, c, "exile")?.ok() {
         return Ok(true); // a cost increase is unpaid: it stays in exile
     }
-    g.player_mut(q).exile.take(c);
     crate::glog!(g, "  Dauthi Voidwalker: {} plays {} free", player_name(g, p), g.db.get(c).name);
-    if g.db.get(c).perm {
-        // a permanent card played this way is cast: it can be countered and its casting is seen
-        g.last_x = 0; // X is 0
-        if !cast_card(g, p, c, "exile", Ctx { owner: Some(q), ..Ctx::default() })? {
-            g.player_mut(q).exile.push(c);
-        }
-    } else {
-        g.player_mut(p).hand.push(c);
-        g.last_x = 0; // X is 0
-        cast_card(g, p, c, "hand", Ctx { owner: Some(q), ..Ctx::default() })?; // still q's: back to q's graveyard
-    }
+    // cast from q's exile: it can be countered and its casting is seen; still q's card
+    g.last_x = 0; // X is 0
+    cast_card(g, p, c, "exile", Ctx { owner: Some(q), ..Ctx::default() })?.checked();
     Ok(true)
 }
 
@@ -3687,9 +3678,18 @@ fn lavinia(g: &Game, src: Src, caster: PlayerId, c: CardId, _zone: Sym) -> bool 
     if caster == owner(g, src) || d.creature {
         return true;
     }
-    // (the AI doesn't try a free spell it could not pay for: `lavinia_counter` would only counter it)
-    d.cmc as usize <= g.player(caster).lands.len()
-        && !(d.tag(Tag::Free) && !crate::human::is_human(g, caster) && !can_pay(g, caster, d.generic, &d.pips, false))
+    crate::engine::cast::spell_mv(g, c) as usize <= g.player(caster).lands.len()
+}
+
+/// the AI doesn't try a free spell it could not pay for under Lavinia: `lavinia_counter` would only counter it
+pub(crate) fn lavinia_unpayable(g: &Game, p: PlayerId, c: CardId) -> bool {
+    let d = g.db.get(c);
+    d.tag(Tag::Free)
+        && !d.creature
+        && crate::engine::hooks::hooked(g, crate::hooks::Event::CanCast)
+            .iter()
+            .any(|&(m, _)| g.perm(m).name == "Lavinia, Azorius Renegade" && g.perm(m).owner != p)
+        && !can_pay(g, p, d.generic, &d.pips, false)
 }
 
 /// "Whenever an opponent casts a spell, if no mana was spent to cast it, counter that spell."

@@ -263,7 +263,7 @@ fn countered(g: &mut Game, name: &str, from: &'static str) -> bool {
     }));
     g.humans.add(P0, h);
     let c = if from == "cmd" { g.player(P1).cmd } else { hand(g, P1, &[name])[0] };
-    !cast::cast_card(g, P1, c, from, Ctx::default()).unwrap_or(true)
+    !cast::cast_card(g, P1, c, from, Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap_or(true)
 }
 
 fn counter_table() -> Game {

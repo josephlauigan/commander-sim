@@ -1246,7 +1246,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
                 return Ok(Some(format!("Can't overload {cname}. {why}")));
             }
             crate::glog!(g, "  {me} casts {cname} overloaded");
-            engine::cast::cast_card(g, p, c, intern(&zone), Ctx::default())?;
+            engine::cast::cast_card(g, p, c, intern(&zone), Ctx::default())?.checked();
             return Ok(None);
         }
     }
@@ -1664,8 +1664,12 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             .or_else(|| g.players.iter().find(|q| q.exile.contains(&c)).map(|q| q.id))
     };
     if free && let Some(q) = holder(g) {
-        g.player_mut(q).exile.take(c);
         ctx.owner = Some(q); // still theirs: it goes back to their graveyard
+        if ctx.rean_target.is_some() {
+            g.player_mut(q).exile.take(c);
+        } else {
+            zone = "exile".into();
+        }
     }
     if warp {
         crate::impls::generic_paths::warp_leaves_exile(g, p, c);
@@ -1674,7 +1678,9 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     if ctx.rean_target.is_some() {
         return cast_rean(g, p, c, &zone, ctx, flash_sac);
     }
-    cast::cast_card(g, p, c, intern(&zone), ctx)?;
+    if !cast::cast_card(g, p, c, intern(&zone), ctx)?.checked() {
+        return Ok(Some(format!("Can't cast {cname} now.")));
+    }
     Ok(None)
 }
 

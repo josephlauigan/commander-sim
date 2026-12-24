@@ -164,7 +164,9 @@ fn it_is_cast_and_enters_with_no_scarecrow_to_trigger() {
     let big = perm(&mut g, P1, DRAGON);
     let c = take(&mut g, P0, RK);
     g.player_mut(P0).hand.push(c);
-    assert!(cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
+    assert!(
+        cast_card(&mut g, P0, c, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+    );
     assert_eq!(count(&g, P0, RK), 1);
     assert!(on(&g, big), "its own entry does not trigger it: it is not 'another' Scarecrow");
 }
@@ -844,7 +846,11 @@ fn cursed_mirror_as_a_tiller_triggers_it_and_the_ai_copies_the_scarecrow_with_it
     with_rk(&mut g);
     let mirror = hand(&mut g, P0, &["Cursed Mirror"])[0];
     perm(&mut g, P1, "Mind Stone");
-    assert!(cast_card(&mut g, P0, mirror, "hand", Ctx::default()).unwrap());
+    assert!(
+        cast_card(&mut g, P0, mirror, "hand", Ctx::default())
+            .map(sim_core::engine::cast::CastOutcome::resolved)
+            .unwrap()
+    );
     let copy = g.player(P0).perms.iter().copied().find(|&m| g.perm(m).phys == Some(mirror)).expect("the Mirror is out");
     assert_eq!(&*g.perm(copy).name, TILLER, "a copy of the Tiller: the Scarecrow with Reaper King out");
     assert_ne!(copy, t);
@@ -856,7 +862,11 @@ fn the_legend_rule_keeps_the_real_reaper_king_over_a_cursed_mirror_copy_of_an_op
     let mut g = tbl();
     perm(&mut g, P1, RK); // an opponent's Reaper King: the Mirror may copy it
     let mirror = hand(&mut g, P0, &["Cursed Mirror"])[0];
-    assert!(cast_card(&mut g, P0, mirror, "hand", Ctx::default()).unwrap());
+    assert!(
+        cast_card(&mut g, P0, mirror, "hand", Ctx::default())
+            .map(sim_core::engine::cast::CastOutcome::resolved)
+            .unwrap()
+    );
     let copy = g.player(P0).perms.iter().copied().find(|&m| g.perm(m).phys == Some(mirror));
     let Some(copy) = copy else { panic!("the Mirror did not copy Reaper King: the AI's choice changed") };
     assert_eq!(&*g.perm(copy).name, RK);

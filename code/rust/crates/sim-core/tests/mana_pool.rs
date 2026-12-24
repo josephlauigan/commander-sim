@@ -52,7 +52,9 @@ fn birgis_mana_is_kept_until_the_end_of_the_turn() {
     perm(&mut g, P0, "Birgi, God of Storytelling // Harnfel, Horn of Bounty");
     let c = hand(&mut g, P0, &["Dark Ritual"])[0];
     assert!(
-        sim_core::engine::cast::cast_card(&mut g, P0, c, sim_core::sym::intern("hand"), Default::default()).unwrap()
+        sim_core::engine::cast::cast_card(&mut g, P0, c, sim_core::sym::intern("hand"), Default::default())
+            .map(sim_core::engine::cast::CastOutcome::resolved)
+            .unwrap()
     );
     let kept = Key { restr: Restr::None, kind: Kind::R, keep: Keep::Turn };
     assert!(g.player(P0).mana.amount(kept) >= 1, "{:?}", g.player(P0).mana);

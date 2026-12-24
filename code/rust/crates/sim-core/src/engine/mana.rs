@@ -544,6 +544,10 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
         // Enduring Vitality add theirs through `extra_mana`)
         u.retain(|w| !matches!(w.src, Source::Perm(m) | Source::Scion(m) | Source::Priest(m, _) if g.keep_untapped.contains(&m)));
     }
+    // a card being cast is no mana for itself (a Spirit Guide paid for as a creature spell)
+    if let Some(c) = pay_for {
+        u.retain(|w| w.src != Source::HandCard(c));
+    }
     u
 }
 
@@ -898,12 +902,36 @@ pub fn can_pay_spell(g: &Game, p: PlayerId, c: CardId, cost: &Cost, convoke: boo
     if crate::human::is_human(g, p) {
         return crate::human::mana::card_cost_problem(g, p, c, cost).is_none();
     }
+    if forbidden_where_held(g, p, c) {
+        return false; // as `pay_spell`, so that a check and its payment agree
+    }
     let _peek = peek(c);
     plan_pay(g, &units(g, p, convoke, false, Some(c)), generic, pips).is_some()
 }
 
+/// a spell p may not cast from the zone it sits in now is not paid for (a card in no such zone, as one cast from the
+/// library, is its caller's question)
+fn forbidden_where_held(g: &Game, p: PlayerId, c: CardId) -> bool {
+    let pl = g.player(p);
+    let zone = if pl.hand.contains(&c) {
+        "hand"
+    } else if pl.cmds_in_zone().any(|x| x == c) {
+        "cmd"
+    } else if pl.gy.contains(&c) {
+        "gy"
+    } else if pl.exile.contains(&c) {
+        "exile"
+    } else {
+        return false;
+    };
+    crate::engine::cast::cast_forbidden(g, p, c, zone)
+}
+
 /// Pay a spell's cost, restoring both payment contexts even if payment is interrupted.
 pub fn pay_spell(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost, convoke: bool) -> Res<Paid> {
+    if forbidden_where_held(g, p, c) {
+        return Ok(Paid(false));
+    }
     let (generic, pips) = (cost.generic(), cost.pips());
     let prev = g.pay_for.replace(c);
     let spending = g.player_mut(p).pool.spending.replace(crate::human::mana::Spending::Card(c));

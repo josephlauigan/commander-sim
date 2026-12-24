@@ -878,7 +878,7 @@ fn smash_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !crate::ai::brain::pay_x(g, p, c, x, 1, false)? {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx { x, ..Ctx::default() })?;
+    cast_card(g, p, c, "hand", Ctx { x, ..Ctx::default() })?.checked();
     Ok(true)
 }
 

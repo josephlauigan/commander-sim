@@ -254,7 +254,7 @@ fn intervention_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let rem = if life_mode { None } else { Some(intern("destroy")) };
-    cast_card(g, p, c, "hand", Ctx { x, rem_kind: rem, ..Ctx::default() })?;
+    cast_card(g, p, c, "hand", Ctx { x, rem_kind: rem, ..Ctx::default() })?.checked();
     Ok(true)
 }
 
@@ -699,7 +699,7 @@ pub(crate) fn haliya_warp(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let mark = g.enter_no;
-    cast_card(g, p, c, "hand", Ctx::default())?;
+    cast_card(g, p, c, "hand", Ctx::default())?.checked();
     // the permanent the spell became: the first of this card to enter since the cast (a blink in response to its enters
     // trigger makes a newer object, which was not cast for its warp cost), if it is still there
     let found = (0..g.perms.len() as u32)

@@ -679,7 +679,7 @@ fn sephara_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         g.perm_mut(m).tapped = true;
     }
     crate::glog!(g, "    {} taps four flyers to cast Sephara", g.player(p).name);
-    crate::engine::cast::cast_card(g, p, c, "hand", Ctx::default())
+    crate::engine::cast::cast_card(g, p, c, "hand", Ctx::default()).map(crate::engine::cast::CastOutcome::resolved)
 }
 
 // ================================================================== Starnheim Aspirant

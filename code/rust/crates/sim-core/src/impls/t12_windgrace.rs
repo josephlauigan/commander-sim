@@ -573,7 +573,7 @@ fn retrace_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         cname(g, land)
     );
     crate::engine::cast::put_mana_record(g, spent);
-    cast_card(g, p, c, "mgy", Ctx::default())?;
+    cast_card(g, p, c, "mgy", Ctx::default())?.checked();
     Ok(true)
 }
 
@@ -667,7 +667,7 @@ fn emblem_retrace_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         cname(g, land)
     );
     crate::engine::cast::put_mana_record(g, spent);
-    cast_card(g, p, c, "mgy", ctx)?;
+    cast_card(g, p, c, "mgy", ctx)?.checked();
     Ok(true)
 }
 

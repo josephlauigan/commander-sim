@@ -14,7 +14,7 @@
 
 use crate::ai::brain::{max_x, pay_x};
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{cast_card, casts_this_turn, copy_spell, is_casts, spell_targets};
+use crate::engine::cast::{CastOutcome, cast_card, casts_this_turn, copy_spell, is_casts, spell_targets};
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, cost_of, pay, total_mana};
 use crate::engine::pool::Kind;
@@ -149,13 +149,13 @@ pub(crate) fn free_worth(g: &Game, p: PlayerId, c: CardId) -> Option<f64> {
     Some(card_worth(g, p, c, false).max(d.cmc as f64))
 }
 
-/// cast card c (already out of its zone) without paying its mana cost; `exile_after`: exiled instead of going to the
-/// graveyard. The caller has paid the cost increases (`cast::pay_free`) before it took c from its zone
-pub(crate) fn free_cast(g: &mut Game, p: PlayerId, c: CardId, exile_after: bool) -> Res<bool> {
+/// cast card c from `zone` (as `cast_card`'s) without paying its mana cost; `exile_after`: exiled instead of going to
+/// the graveyard. The caller has paid the cost increases (`cast::pay_free`, from the same zone)
+pub(crate) fn free_cast(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, exile_after: bool) -> Res<CastOutcome> {
     g.last_x = 0; // X is 0
     let ctx = Ctx { exile_after, ..spell_targets(g, p, c, None) };
     crate::glog!(g, "    {} casts {} without paying its mana cost", pname(g, p), cname(g, c));
-    cast_card(g, p, c, "lib", ctx)
+    cast_card(g, p, c, zone, ctx)
 }
 
 /// storm: a copy for each spell cast before c this turn (the copies go on the stack above it)
@@ -471,7 +471,7 @@ fn torrent_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     if !trigger_window(g, p, None, "Volcanic Torrent: cascade", Some(4.0))? {
         return Ok(());
     }
-    let mv = g.db.get(c).cmc;
+    let mv = crate::engine::cast::spell_mv(g, c);
     crate::impls::legends::cascade(g, p, mv, "Volcanic Torrent")?;
     Ok(())
 }
@@ -598,15 +598,13 @@ fn baral_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
         }
     }
     if let Some(x) = baral_pick(g, p, c)
-        && crate::engine::cast::pay_free(g, p, x)?.ok()
-        && remove_card(&mut g.player_mut(p).hand, x)
+        && crate::engine::cast::pay_free(g, p, x, "hand")?.ok()
     {
-        let ex = g.db.get(x).perm;
-        if ex {
+        if g.db.get(x).perm {
             g.last_x = 0;
-            cast_card(g, p, x, "lib", Ctx::default())?;
+            cast_card(g, p, x, "hand", Ctx::default())?.checked();
         } else {
-            free_cast(g, p, x, false)?;
+            free_cast(g, p, x, "hand", false)?.checked();
         }
     }
     Ok(intern("gy"))
@@ -658,7 +656,7 @@ fn swine_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if x < 1 || !pay_x(g, p, c, x, 1, false)? {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx { x, ..Ctx::default() })?;
+    cast_card(g, p, c, "hand", Ctx { x, ..Ctx::default() })?.checked();
     Ok(true)
 }
 
@@ -701,7 +699,7 @@ fn experiment_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || x < 1 || !pay_x(g, p, c, x, 1, false)? {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx { x, ..Ctx::default() })?;
+    cast_card(g, p, c, "hand", Ctx { x, ..Ctx::default() })?.checked();
     Ok(true)
 }
 
@@ -727,11 +725,15 @@ fn experiment_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<S
         if g.over || !g.player(p).alive {
             break;
         }
-        if !crate::engine::cast::pay_free(g, p, x)?.ok() {
+        if !crate::engine::cast::pay_free(g, p, x, "exile")?.ok() {
             continue;
         }
         remove_card(&mut pile, x);
-        free_cast(g, p, x, false)?;
+        g.player_mut(p).exile.push(x);
+        if !free_cast(g, p, x, "exile", false)?.was_cast() {
+            g.player_mut(p).exile.take(x);
+            pile.push(x);
+        }
     }
     g.player_mut(p).gy.extend(pile);
     Ok(intern("gy"))
@@ -770,10 +772,10 @@ pub fn free_from_gy(g: &mut Game, p: PlayerId, x: u32) -> Res<bool> {
         .filter_map(|c| cast_worth(g, p, c).map(|w| (w, c)))
         .max_by(|a, b| a.0.total_cmp(&b.0));
     let Some((_, c)) = best else { return Ok(false) };
-    if !crate::engine::cast::pay_free(g, p, c)?.ok() || !remove_card(&mut g.player_mut(p).gy, c) {
+    if !crate::engine::cast::pay_free(g, p, c, "mgy")?.ok() {
         return Ok(false);
     }
-    free_cast(g, p, c, true)
+    Ok(free_cast(g, p, c, "mgy", true)?.checked())
 }
 
 fn promise_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
@@ -805,7 +807,7 @@ fn promise_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if top.is_empty() || spare < x || !pay_x(g, p, c, x, 1, false)? {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx { x, ..Ctx::default() })?;
+    cast_card(g, p, c, "hand", Ctx { x, ..Ctx::default() })?.checked();
     Ok(true)
 }
 
@@ -815,12 +817,12 @@ fn promise_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym>
     for x in promise_picks(g, p, ctx.x.max(0) as u32) {
         if g.over
             || !g.player(p).alive
-            || !crate::engine::cast::pay_free(g, p, x)?.ok()
-            || !remove_card(&mut g.player_mut(p).gy, x)
+            || !g.player(p).gy.contains(&x)
+            || !crate::engine::cast::pay_free(g, p, x, "mgy")?.ok()
         {
             continue;
         }
-        free_cast(g, p, x, true)?;
+        free_cast(g, p, x, "mgy", true)?.checked();
         if ctx.x >= 10 {
             for _ in 0..2 {
                 copy_spell(g, p, x, None, false)?;
@@ -854,7 +856,7 @@ fn revelation_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || x < 1 || !pay_x(g, p, c, x, 1, false)? {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx { x, ..Ctx::default() })?;
+    cast_card(g, p, c, "hand", Ctx { x, ..Ctx::default() })?.checked();
     Ok(true)
 }
 
@@ -985,7 +987,7 @@ fn mastery_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !crate::engine::mana::pay_cast(g, p, c, gn, pips)?.checked() {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx { overload, ..Ctx::default() })?;
+    cast_card(g, p, c, "hand", Ctx { overload, ..Ctx::default() })?.checked();
     Ok(true)
 }
 
@@ -1161,15 +1163,15 @@ fn foundry_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     for (_, x) in pile {
         if g.over
             || !g.player(p).alive
-            || !crate::engine::cast::pay_free(g, p, x)?.ok()
-            || !g.player_mut(p).exile.take(x)
+            || !g.player(p).exile.contains(&x)
+            || !crate::engine::cast::pay_free(g, p, x, "exile")?.ok()
         {
             continue;
         }
         if let Some(e) = g.player_mut(p).t0s.foundry_exiled.iter_mut().find(|e| e.0 == src) {
             remove_card(&mut e.1, x);
         }
-        free_cast(g, p, x, true)?; // cast from exile: exiled again unless it is a copy
+        free_cast(g, p, x, "exile", true)?.checked(); // cast from exile: exiled again unless it is a copy
     }
     Ok(true)
 }
@@ -1419,13 +1421,13 @@ fn plot_free(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    if !crate::engine::cast::pay_free(g, p, c)?.ok() {
+    if !crate::engine::cast::pay_free(g, p, c, "hand")?.ok() {
         return Ok(false);
     }
     g.player_mut(p).impulse_long.retain(|x| x.0 != c);
     crate::glog!(g, "  {} casts the plotted {} for free", pname(g, p), cname(g, c));
     g.last_x = 0;
-    cast_card(g, p, c, "hand", Ctx::default())?;
+    cast_card(g, p, c, "hand", Ctx::default())?.checked();
     Ok(true)
 }
 
@@ -1502,7 +1504,7 @@ fn radical_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let spent = crate::engine::cast::take_mana_record(g, p);
     discard_cards(g, p, &[d])?;
     crate::engine::cast::put_mana_record(g, spent);
-    cast_card(g, p, c, "gy", Ctx::default())?; // from the graveyard: exiled after it resolves
+    cast_card(g, p, c, "gy", Ctx::default())?.checked(); // from the graveyard: exiled after it resolves
     Ok(true)
 }
 

@@ -587,7 +587,7 @@ fn entomb_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !pay_spell(g, p, c, &cost, false)?.checked() {
         return Ok(false);
     }
-    cast_card(g, p, c, intern("hand"), Ctx::default())?;
+    cast_card(g, p, c, intern("hand"), Ctx::default())?.checked();
     Ok(true)
 }
 

@@ -321,13 +321,22 @@ fn recast_from_command_zone_new_grant() {
     lands(&mut g, P0, "Plains", 8, false);
     let cmd = g.player(P0).cmd;
     assert_eq!(g.db.get(cmd).name.as_ref(), KYODAI);
-    assert!(cast::cast_card(&mut g, P0, cmd, "cmd", Ctx::default()).unwrap());
+    assert!(
+        cast::cast_card(&mut g, P0, cmd, "cmd", Ctx::default())
+            .map(sim_core::engine::cast::CastOutcome::resolved)
+            .unwrap()
+    );
     let k = g.player(P0).perms.iter().copied().find(|&m| g.perm(m).cd == Some(cmd) && live(&g, m)).unwrap();
     assert!(indestructible(&g, elf), "cast: the enter trigger");
     zones::die(&mut g, k, "destroy".into()).unwrap();
     assert!(!indestructible(&g, elf), "he died");
     assert!(g.player(P0).cmd_in_zone, "back in the command zone");
-    assert!(cast::cast_card(&mut g, P0, cmd, "cmd", Ctx::default()).unwrap(), "recast (with the tax)");
+    assert!(
+        cast::cast_card(&mut g, P0, cmd, "cmd", Ctx::default())
+            .map(sim_core::engine::cast::CastOutcome::resolved)
+            .unwrap(),
+        "recast (with the tax)"
+    );
     assert!(g.player(P0).tax > 0);
     assert!(indestructible(&g, elf), "the new Kyodai's trigger makes a new grant");
 }

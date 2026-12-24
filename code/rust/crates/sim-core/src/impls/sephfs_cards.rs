@@ -677,7 +677,7 @@ fn cast_presumed(g: &mut Game, p: PlayerId, t: PermId) -> Res<bool> {
     {
         return Ok(false);
     }
-    crate::engine::cast::cast_card(g, p, c, "hand", Ctx { target: Some(t), ..Ctx::default() })?;
+    crate::engine::cast::cast_card(g, p, c, "hand", Ctx { target: Some(t), ..Ctx::default() })?.checked();
     stat(g, p, "sf_presumed", 1);
     Ok(true)
 }

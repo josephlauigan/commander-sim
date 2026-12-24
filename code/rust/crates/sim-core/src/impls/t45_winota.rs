@@ -250,7 +250,7 @@ pub fn flare_last_chance(g: &mut Game, q: PlayerId) -> Res<bool> {
         return Ok(false);
     }
     // the sacrifice instead of the mana cost: the cost increases are still paid
-    if fodder.is_some() && !crate::engine::cast::pay_free(g, q, c)?.ok() {
+    if fodder.is_some() && !crate::engine::cast::pay_free(g, q, c, "hand")?.ok() {
         return Ok(false);
     }
     g.player_mut(q).hand.retain(|&x| x != c);
@@ -645,7 +645,7 @@ pub fn jailed(g: &Game) -> bool {
 
 /// Players can't cast noncreature spells from graveyards or exile.
 fn jailer_lock(g: &Game, src: Src, _caster: PlayerId, c: CardId, zone: Sym) -> bool {
-    !live(g, src) || g.db.get(c).creature || !matches!(zone, "gy" | "exile")
+    !live(g, src) || g.db.get(c).creature || !matches!(zone, "gy" | "escape" | "mgy" | "exile" | "madness")
 }
 
 // ================================================================== Sundering Eruption // Volcanic Fissure

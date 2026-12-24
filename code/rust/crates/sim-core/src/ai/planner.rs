@@ -355,7 +355,7 @@ fn plays(g: &Game, p: PlayerId, known: &[CardId], eot: bool) -> Vec<Step> {
         }
         // (`cost_of` and `cost_of_x` already add a commander's tax outside the hand)
         let cost = if x == 0 { cost_of(g, p, c) } else { cost_of_x(g, p, c, x as i32) };
-        can_pay_spell(g, p, c, &cost.plus(extra, ""), d.tag(Tag::Convoke))
+        can_pay_spell(g, p, c, &cost.no_slack().plus(extra, ""), d.tag(Tag::Convoke))
     };
     let castable_at = |c: CardId, zone: &str, extra: u32| castable_with(c, zone, 0, extra, false);
     let castable_now = |c: CardId, zone: &str| castable_at(c, zone, 0);

@@ -424,7 +424,7 @@ fn cast_spell(g: &mut Game, p: PlayerId, c: CardId, keep: &[PermId]) -> Res<bool
     if !r? {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx::default())
+    cast_card(g, p, c, "hand", Ctx::default()).map(crate::engine::cast::CastOutcome::resolved)
 }
 fn planning(g: &Game, p: PlayerId) -> Game {
     let mut copy = g.clone();

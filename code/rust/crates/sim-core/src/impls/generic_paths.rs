@@ -171,7 +171,7 @@ fn will_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !crate::engine::mana::pay_cast(g, p, w, 2, "B")?.checked() {
         return Ok(false);
     }
-    cast_card(g, p, w, "hand", Ctx::default())?;
+    cast_card(g, p, w, "hand", Ctx::default())?.checked();
     Ok(true)
 }
 
@@ -314,7 +314,7 @@ fn warped_from_exile(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let cost = cost_of(g, p, c);
     if !g.player(p).exile.contains(&c)
-        || !crate::engine::cast::castable(g, p, c, "lib")
+        || !crate::engine::cast::castable(g, p, c, "exile")
         || !can_pay_spell(g, p, c, &cost, false)
     {
         return Ok(false);
@@ -323,8 +323,7 @@ fn warped_from_exile(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     warp_leaves_exile(g, p, c);
-    cast_card(g, p, c, "lib", Ctx::default())?;
-    Ok(true)
+    Ok(cast_card(g, p, c, "lib", Ctx::default())?.checked())
 }
 
 // ================================================================== registry

@@ -1066,7 +1066,7 @@ fn plain_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !pay_spell(g, p, c, &cost, false)?.checked() {
         return Ok(false);
     }
-    crate::engine::cast::cast_card(g, p, c, "hand", Ctx::default())?;
+    crate::engine::cast::cast_card(g, p, c, "hand", Ctx::default())?.checked();
     Ok(true)
 }
 
@@ -1110,7 +1110,7 @@ fn dispute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         Fodder::Perm(m) => die(g, m, "sac")?,
     }
     crate::engine::cast::put_mana_record(g, spent);
-    crate::engine::cast::cast_card(g, p, c, "hand", Ctx::default())?;
+    crate::engine::cast::cast_card(g, p, c, "hand", Ctx::default())?.checked();
     Ok(true)
 }
 
@@ -1147,7 +1147,7 @@ fn reanimate(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         pl.cast_names.insert(c);
         return Ok(true);
     }
-    crate::engine::cast::cast_card(g, p, c, "hand", ctx)?;
+    crate::engine::cast::cast_card(g, p, c, "hand", ctx)?.checked();
     Ok(true)
 }
 
@@ -1484,7 +1484,7 @@ fn use_protector(g: &mut Game, p: PlayerId, i: usize, src: Option<PermId>, m: Op
                 None
             };
             // no mana cost (the creature, or the commander's permission): the cost increases are still paid
-            if (free || fodder.is_some()) && !crate::engine::cast::pay_free(g, p, c)?.ok() {
+            if (free || fodder.is_some()) && !crate::engine::cast::pay_free(g, p, c, "hand")?.ok() {
                 return Ok(false);
             }
             decks::remove_from_hand(g, p, c); // off the hand before paying: a Treasure payment can trigger responses

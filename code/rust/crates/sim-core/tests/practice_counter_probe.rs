@@ -49,6 +49,7 @@ fn try_counter(key: &str, name: &str, spell: &str) -> (bool, Vec<String>, Vec<St
         "hand",
         Ctx { target: (spell == "Swords to Plowshares").then_some(elf), ..Ctx::default() },
     )
+    .map(sim_core::engine::cast::CastOutcome::resolved)
     .unwrap_or(true);
     let countered = !resolved;
     if std::env::var("PROBE_DUMP").is_ok_and(|v| name.contains(v.as_str())) {

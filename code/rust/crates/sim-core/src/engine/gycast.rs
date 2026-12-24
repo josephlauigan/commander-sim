@@ -351,7 +351,7 @@ pub fn ai_cast(g: &mut Game, p: PlayerId, c: CardId, w: &GyWay) -> Res<bool> {
     }
     commit(w, &mut ctx);
     crate::glog!(g, "  {} casts {} from the graveyard ({})", g.player(p).name, name, label(g, w));
-    cast_card(g, p, c, "mgy", ctx)?;
+    cast_card(g, p, c, "mgy", ctx)?.checked();
     Ok(true)
 }
 
@@ -560,7 +560,7 @@ pub fn ai_cast_gyp(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
         g.last_x = d.xcount.max(1) as i32 * x;
     }
     crate::glog!(g, "  {} casts {} from the graveyard", g.player(p).name, d.name);
-    cast_card(g, p, c, "gy", Ctx { x, ..Ctx::default() })?;
+    cast_card(g, p, c, "gy", Ctx { x, ..Ctx::default() })?.checked();
     Ok(true)
 }
 

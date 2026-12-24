@@ -398,6 +398,7 @@ fn the_other_compiled_x_spells_still_get_their_x_grand_crescendo_by_the_ai_and_f
             sim_core::sym::intern("hand"),
             sim_core::state::Ctx { x: 4, ..Default::default() }
         )
+        .map(sim_core::engine::cast::CastOutcome::resolved)
         .unwrap()
     );
     stack::settle_stack(&mut g).unwrap();

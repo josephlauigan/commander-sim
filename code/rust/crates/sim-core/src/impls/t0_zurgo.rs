@@ -1138,7 +1138,8 @@ fn windbrisk_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !pl.lands.contains(&l) || g.perm(l).tapped || pl.atk_count.0 != Some(g.turn_stamp()) || pl.atk_count.1 < 3 {
         return Ok(false);
     }
-    if (!g.db.get(c).land && crate::engine::cast::ai_wastes_free_cast(g, p, c))
+    if (!g.db.get(c).land
+        && (!crate::engine::cast::castable(g, p, c, "exile") || crate::engine::cast::ai_wastes_free_cast(g, p, c)))
         || !crate::impls::lands::pay_without(g, p, l, 0, "W")?
     {
         return Ok(false);
@@ -1151,11 +1152,13 @@ fn windbrisk_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     if g.db.get(c).land {
         crate::impls::lands::play_land_card_free(g, p, c);
-    } else if !crate::engine::cast::pay_free(g, p, c)?.ok() {
-        super::lands::put_hidden(g, l, c); // a cost increase is unpaid: it is not cast
+    } else if !crate::engine::cast::pay_free(g, p, c, "exile")?.ok() {
+        super::lands::put_hidden(g, l, c); // forbidden, or a cost increase is unpaid: it is not cast
     } else {
         g.last_x = 0; // X is 0
-        crate::engine::cast::cast_card(g, p, c, "lib", Ctx::default())?;
+        if !crate::engine::cast::cast_held(g, p, c, p, Ctx::default())?.was_cast() {
+            super::lands::put_hidden(g, l, c);
+        }
     }
     Ok(true)
 }

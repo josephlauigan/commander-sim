@@ -364,6 +364,7 @@ fn feign_cast(g: &mut Game, p: PlayerId, c: CardId, m: PermId) -> Res<bool> {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx { target: Some(m), ..Ctx::default() })
+        .map(crate::engine::cast::CastOutcome::resolved)
 }
 
 /// the AI in response to destroy / damage / -X/-X removal or an edict aimed at its creature m: Feign Death on it. The

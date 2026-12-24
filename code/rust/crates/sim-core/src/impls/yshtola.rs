@@ -323,7 +323,7 @@ pub fn x_drain_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if xx < 1 || !pay_x(g, p, c, xx, 1, false)? {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx { x: xx, ..Ctx::default() })?;
+    cast_card(g, p, c, "hand", Ctx { x: xx, ..Ctx::default() })?.checked();
     Ok(true)
 }
 

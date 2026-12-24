@@ -334,7 +334,7 @@ fn torment_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !crate::ai::brain::pay_x(g, p, c, x, 1, false)? {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx { x, ..Ctx::default() })?;
+    cast_card(g, p, c, "hand", Ctx { x, ..Ctx::default() })?.checked();
     Ok(true)
 }
 
@@ -505,7 +505,7 @@ fn comet_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !crate::ai::brain::pay_x(g, p, c, x + k as i32, 1, false)? {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx { x, kicks: k, ..Ctx::default() })?;
+    cast_card(g, p, c, "hand", Ctx { x, kicks: k, ..Ctx::default() })?.checked();
     Ok(true)
 }
 
@@ -544,7 +544,7 @@ fn dualcaster_copy_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Re
         return Ok(());
     }
     crate::glog!(g, "  {} flashes in Dualcaster Mage: copy {}", g.player(p).name, g.db.get(spell).name);
-    if !cast_card(g, p, c, "hand", Ctx::default())? {
+    if !cast_card(g, p, c, "hand", Ctx::default())?.resolved() {
         return Ok(()); // countered
     }
     let Some(m) = dualcaster_perm(g, p, c) else { return Ok(()) };

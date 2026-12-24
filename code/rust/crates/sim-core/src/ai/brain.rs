@@ -817,7 +817,7 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         crate::engine::gycast::commit(w, &mut ctx);
     }
     crate::engine::cast::put_mana_record(g, spent);
-    cast_card(g, p, c, cast_zone, ctx)?; // from the graveyard: exiled after
+    cast_card(g, p, c, cast_zone, ctx)?.checked(); // from the graveyard: exiled after
     Ok(true)
 }
 
@@ -1254,7 +1254,7 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
         }
     } else if free {
         // free: only the cost increases are paid
-        if !crate::engine::cast::pay_free(g, p, c)?.ok() {
+        if !crate::engine::cast::pay_free(g, p, c, cz)?.ok() {
             return Ok(false);
         }
         if d.tag(Tag::Snuff) && !(d.tag(Tag::Freecmd) && commander_out(g, p)) {
@@ -1284,7 +1284,12 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
         crate::engine::gycast::commit(w, &mut ctx);
     }
     crate::engine::cast::put_mana_record(g, spent);
-    cast_card(g, p, c, cz, ctx)?;
+    if !cast_card(g, p, c, cz, ctx)?.checked() {
+        if zone == "lib" {
+            g.player_mut(p).library.push(c);
+        }
+        return Ok(false);
+    }
     g.player_mut(p).stat("removal_cast", 1);
     Ok(true)
 }
@@ -1403,7 +1408,12 @@ pub fn cast_wipe(g: &mut Game, p: PlayerId, c: CardId, victim: Option<PlayerId>)
         crate::engine::gycast::commit(w, &mut ctx);
     }
     crate::engine::cast::put_mana_record(g, spent);
-    cast_card(g, p, c, cz, ctx)?;
+    if !cast_card(g, p, c, cz, ctx)?.checked() {
+        if zone == "lib" {
+            g.player_mut(p).library.push(c);
+        }
+        return Ok(false);
+    }
     g.player_mut(p).stat("wipes_cast", 1);
     Ok(true)
 }

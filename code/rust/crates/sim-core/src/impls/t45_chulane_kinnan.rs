@@ -467,7 +467,7 @@ fn even(n: u32) -> bool {
 
 /// Your opponents can't cast spells with even mana values.
 fn winnower_cast(g: &Game, src: Src, caster: PlayerId, c: CardId, _zone: Sym) -> bool {
-    caster == owner(g, src) || !live(g, src) || !even(g.db.get(c).cmc)
+    caster == owner(g, src) || !live(g, src) || !even(crate::engine::cast::spell_mv(g, c))
 }
 
 /// Your opponents can't block with creatures with even mana values (the "cant_block" keyword).

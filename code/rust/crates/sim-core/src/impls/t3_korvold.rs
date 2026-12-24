@@ -608,7 +608,7 @@ fn edict_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !paid.ok() {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx::default())
+    cast_card(g, p, c, "hand", Ctx::default()).map(crate::engine::cast::CastOutcome::resolved)
 }
 
 // ================================================================== Bottomless Pit
@@ -646,7 +646,7 @@ pub fn imps_mischief(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
     let Some(c) = held(g, q, IMPS) else { return Ok(false) };
     let Some(it) = g.stack.iter().find(|x| x.id == id).cloned() else { return Ok(false) };
     let (Some(spell), Some(t)) = (it.card, it.ctx.target.filter(|_| it.ctx.face.is_none())) else { return Ok(false) };
-    let mv = g.db.get(spell).cmc as i32;
+    let mv = crate::engine::cast::spell_mv(g, spell) as i32;
     if g.perm(t).owner != q
         || !(pval(g, t) >= 4.0 || g.perm(t).is_cmd)
         || g.db.get(spell).land
@@ -832,7 +832,7 @@ fn flare_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
             return Ok(false);
         }
         // the sacrifice instead of the mana cost: the cost increases are still paid
-        if !crate::engine::cast::pay_free(g, p, c)?.ok() {
+        if !crate::engine::cast::pay_free(g, p, c, "hand")?.ok() {
             return Ok(false);
         }
         let spent = crate::engine::cast::take_mana_record(g, p);
@@ -840,7 +840,7 @@ fn flare_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         die(g, m, "sac")?;
         crate::engine::cast::put_mana_record(g, spent);
     }
-    cast_card(g, p, c, "hand", Ctx::default())
+    cast_card(g, p, c, "hand", Ctx::default()).map(crate::engine::cast::CastOutcome::resolved)
 }
 
 // ================================================================== Liliana, Waker of the Dead
@@ -976,6 +976,7 @@ pub fn rebirth_protect(g: &mut Game, p: PlayerId, m: PermId, kind: Sym) -> Res<b
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx { target: Some(m), ..Ctx::default() })
+        .map(crate::engine::cast::CastOutcome::resolved)
 }
 
 /// the back face, Malakir Mire: played as a land when it is the land drop's only use (as the other spell // lands)

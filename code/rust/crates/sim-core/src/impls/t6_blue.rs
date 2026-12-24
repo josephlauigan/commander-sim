@@ -556,7 +556,7 @@ fn silas_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     crate::glog!(g, "  {} casts {} from the graveyard (Silas Renn)", g.player(p).name, g.db.get(c).name);
-    cast_card(g, p, c, "mgy", Ctx::default())?;
+    cast_card(g, p, c, "mgy", Ctx::default())?.checked();
     Ok(true)
 }
 

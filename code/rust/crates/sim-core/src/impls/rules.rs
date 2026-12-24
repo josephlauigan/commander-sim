@@ -121,7 +121,7 @@ pub fn veil_respond(g: &mut Game, q: PlayerId, top_id: u32) -> Res<bool> {
         return Ok(false);
     }
     crate::glog!(g, "    {} responds with Veil of Summer", pname(g, q));
-    crate::engine::cast::cast_card(g, q, v, "hand", Ctx::default())?;
+    crate::engine::cast::cast_card(g, q, v, "hand", Ctx::default())?.checked();
     Ok(true)
 }
 

@@ -725,7 +725,9 @@ fn hullbreaker_person_returns_an_opposing_spell() {
         if r.choices.is_empty() { Answer::Yes } else { Answer::Pick(0) }
     }));
     g.humans.add(P, h.clone());
-    let resolved = cast::cast_card(&mut g, Q, brainstorm, "hand", Ctx::default()).unwrap();
+    let resolved = cast::cast_card(&mut g, Q, brainstorm, "hand", Ctx::default())
+        .map(sim_core::engine::cast::CastOutcome::resolved)
+        .unwrap();
     assert!(!resolved || g.player(Q).hand.contains(&brainstorm), "asked: {:?}", h.asked());
     assert!(g.player(Q).hand.contains(&brainstorm), "the opposing spell goes back to its owner's hand");
     assert!(g.player(P).gy.contains(&mine), "the spell that triggered Hullbreaker resolved");

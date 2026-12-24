@@ -101,7 +101,7 @@ fn opp_casts(g: &mut Game, q: PlayerId, name: &str) -> bool {
     let c = hand(g, q, &[name])[0];
     let (generic, pips) = parts::cost_of(g, q, c);
     mana::pay(g, q, generic, &pips, false).unwrap();
-    cast::cast_card(g, q, c, "hand", Ctx::default()).unwrap()
+    cast::cast_card(g, q, c, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
 }
 
 fn on_gy(g: &Game, p: PlayerId, c: CardId) -> bool {
@@ -377,7 +377,13 @@ fn heros_downfall_the_ai_aims_it_at_the_best_threat() {
     let big = perm(&mut g, P1, "Grave Titan");
     let c = hand(&mut g, P0, &[DOWNFALL])[0];
     lands(&mut g, P0, "Swamp", 3, false);
-    assert!(cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap(), "{:?}", g.log);
+    assert!(
+        cast::cast_card(&mut g, P0, c, "hand", Ctx::default())
+            .map(sim_core::engine::cast::CastOutcome::resolved)
+            .unwrap(),
+        "{:?}",
+        g.log
+    );
     assert!(!g.perm(big).on_bf && g.perm(small).on_bf, "{:?}", g.log);
     assert!(on_gy(&g, P0, c));
 }
@@ -403,7 +409,13 @@ fn fell_the_profane_spell_side() {
     let c = hand(&mut g, P0, &[FELL])[0];
     let w = perm(&mut g, P1, "Liliana of the Veil");
     lands(&mut g, P0, "Swamp", 4, false);
-    assert!(cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap(), "{:?}", g.log);
+    assert!(
+        cast::cast_card(&mut g, P0, c, "hand", Ctx::default())
+            .map(sim_core::engine::cast::CastOutcome::resolved)
+            .unwrap(),
+        "{:?}",
+        g.log
+    );
     assert!(!g.perm(w).on_bf, "{:?}", g.log);
 }
 

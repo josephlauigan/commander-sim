@@ -1072,6 +1072,7 @@ fn static_aura_under_an_opponents_elesh(name: &str, becomes_land: bool) {
             "hand",
             sim_core::state::Ctx { target: Some(target), ..Default::default() }
         )
+        .map(sim_core::engine::cast::CastOutcome::resolved)
         .unwrap()
     );
     if becomes_land {
@@ -1149,6 +1150,7 @@ fn an_opponents_elesh_blanks_prison_sentences_scry_but_not_its_lock() {
             "hand",
             sim_core::state::Ctx { target: Some(host), ..Default::default() }
         )
+        .map(sim_core::engine::cast::CastOutcome::resolved)
         .unwrap()
     );
     let aura = g.player(P0).perms.iter().copied().find(|&m| g.perm(m).cd == Some(c)).unwrap();
@@ -1172,7 +1174,11 @@ fn rest_in_peaces_enters_trigger_exiles_the_graveyards_and_an_opponents_elesh_bl
         let victim = card(&g, "Grave Titan");
         g.player_mut(P1).gy.push(victim);
         let c = hand(&mut g, P0, &["Rest in Peace"])[0];
-        assert!(sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", sim_core::state::Ctx::default()).unwrap());
+        assert!(
+            sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", sim_core::state::Ctx::default())
+                .map(sim_core::engine::cast::CastOutcome::resolved)
+                .unwrap()
+        );
         assert_eq!(g.player(P1).gy.contains(&victim), elesh, "elesh={elesh}");
         // what is put there from now on is exiled either way
         let m = perm(&mut g, P0, "Mother of Runes");
@@ -1221,6 +1227,7 @@ fn kenriths_transformation_applies_its_elk_as_a_static_effect_and_only_its_draw_
                 "hand",
                 sim_core::state::Ctx { target: Some(target), ..Default::default() }
             )
+            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
         );
         assert!(g.perm(target).neutered, "elesh={elesh}: loses all abilities");
@@ -1244,7 +1251,11 @@ fn a_spared_card_that_comes_back_is_exiled_when_it_dies_after_rest_in_peace() {
     let victim = card(&g, "Grave Titan");
     g.player_mut(P1).gy.push(victim);
     let c = hand(&mut g, P0, &["Rest in Peace"])[0];
-    assert!(sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", sim_core::state::Ctx::default()).unwrap());
+    assert!(
+        sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", sim_core::state::Ctx::default())
+            .map(sim_core::engine::cast::CastOutcome::resolved)
+            .unwrap()
+    );
     assert!(g.player(P1).gy.contains(&victim), "blanked: it is spared");
     // reanimated, a state check, then it dies: it is no longer spared
     g.player_mut(P1).gy.retain(|&x| x != victim);

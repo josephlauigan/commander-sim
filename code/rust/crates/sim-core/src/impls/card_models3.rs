@@ -173,7 +173,7 @@ fn zilortha_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     if crate::engine::cast::ai_wastes_free_cast(g, p, c) {
         return Ok(()); // it stays in exile
     }
-    if !crate::engine::cast::pay_free(g, p, c)?.ok() {
+    if !crate::engine::cast::pay_free(g, p, c, "exile")?.ok() {
         return Ok(());
     }
     let ex = &mut g.player_mut(p).exile;
@@ -291,7 +291,7 @@ pub fn cornucopia_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::glog!(g, "  {} casts {CORNUCOPIA} (X = {x})", g.player(p).name);
     let n0 = g.perms.len();
     let ctx = Ctx { x: x as i32, ..Ctx::default() };
-    if !crate::engine::cast::cast_card(g, p, c, "hand", ctx)? {
+    if !crate::engine::cast::cast_card(g, p, c, "hand", ctx)?.resolved() {
         return Ok(true);
     }
     let m = (n0..g.perms.len())
@@ -352,7 +352,7 @@ fn mandate_defend(
         return Ok(());
     }
     crate::glog!(g, "  {} casts {MANDATE} ({unblocked} damage coming)", g.player(d).name);
-    crate::engine::cast::cast_card(g, d, c, "hand", Ctx::default())?;
+    crate::engine::cast::cast_card(g, d, c, "hand", Ctx::default())?.checked();
     Ok(())
 }
 

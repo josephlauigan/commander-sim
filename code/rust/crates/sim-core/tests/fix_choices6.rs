@@ -735,13 +735,19 @@ fn angels_grace_on_the_stack_cannot_be_copied_by_a_spell() {
     g.stack.push(it);
     g.locks_used = true;
     let twincast = hand(&mut g, Q, &["Twincast"])[0];
-    assert!(!cast::cast_card(&mut g, Q, twincast, "hand", Ctx::default()).unwrap());
+    assert!(
+        !cast::cast_card(&mut g, Q, twincast, "hand", Ctx::default())
+            .map(sim_core::engine::cast::CastOutcome::resolved)
+            .unwrap()
+    );
     let brainstorm = card(&g, "Brainstorm");
     g.stack.clear();
     let it = stack::spell_item(&mut g, P, brainstorm, Ctx::default(), 5.0);
     g.stack.push(it);
     assert!(
-        cast::cast_card(&mut g, Q, twincast, "hand", Ctx::default()).unwrap(),
+        cast::cast_card(&mut g, Q, twincast, "hand", Ctx::default())
+            .map(sim_core::engine::cast::CastOutcome::resolved)
+            .unwrap(),
         "the control: Brainstorm can be copied"
     );
 }

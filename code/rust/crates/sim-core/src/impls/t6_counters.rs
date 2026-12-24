@@ -13,7 +13,7 @@
 //!   `mindbreak_exile`, and Tibalt's Trickery's side effect (`tibalt_after`).
 
 use crate::cards::{CardDb, Colors};
-use crate::engine::cast::{cast_card, castable, casts_this_turn, spell_targets};
+use crate::engine::cast::{castable, casts_this_turn, spell_targets};
 use crate::engine::cost::Paid;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::removal::apply_removal;
@@ -94,7 +94,7 @@ pub fn shoal_pitch(g: &Game, p: PlayerId, shoal: CardId, x: u32) -> Option<CardI
 /// Disrupting Shoal resolves: the spell is countered only if its mana value is X (X is the pitched card's value, or
 /// what was paid when it is cast for {X}{U}{U})
 pub fn shoal_counters(g: &Game, spell: CardId, x: u32) -> bool {
-    g.db.get(spell).cmc == x
+    crate::engine::cast::spell_mv(g, spell) == x
 }
 
 /// can p cast `card` for its alternative cost now? `spell` is the spell it answers (Disrupting Shoal needs its mana
@@ -105,7 +105,9 @@ pub fn alt_cost_ok(g: &Game, p: PlayerId, card: CardId, spell: Option<CardId>) -
         "Flare of Denial" => !flare_fodder(g, p).is_empty(),
         "Misdirection" | "Snapback" => !blue_pitch(g, p, card).is_empty(),
         "Commandeer" => blue_pitch(g, p, card).len() >= 2,
-        "Disrupting Shoal" => spell.is_some_and(|s| shoal_pitch(g, p, card, g.db.get(s).cmc).is_some()),
+        "Disrupting Shoal" => {
+            spell.is_some_and(|s| shoal_pitch(g, p, card, crate::engine::cast::spell_mv(g, s)).is_some())
+        }
         "Mindbreak Trap" => mindbreak_free(g, p),
         _ => false,
     }
@@ -149,7 +151,7 @@ pub fn pay_alt_cost(g: &mut Game, p: PlayerId, card: CardId, spell: Option<CardI
             }
         }
         "Disrupting Shoal" => {
-            let x = g.db.get(spell.unwrap()).cmc;
+            let x = crate::engine::cast::spell_mv(g, spell.unwrap());
             let c = shoal_pitch(g, p, card, x).unwrap();
             exile_from_hand(g, p, c);
         }
@@ -359,15 +361,17 @@ pub fn tibalt_after(g: &mut Game, q: PlayerId, p: PlayerId, spell: CardId) -> Re
     if let Some(h) = hit {
         let want = !g.db.get(h).tag(crate::tag::Tag::Ctr);
         if want
-            && castable(g, p, h, "lib")
             && !crate::engine::cast::ai_wastes_free_cast(g, p, h)
-            && crate::engine::cast::pay_free(g, p, h)?.ok()
+            && crate::engine::cast::pay_free(g, p, h, "exile")?.ok()
         {
             crate::glog!(g, "    Tibalt's Trickery ({}): {} casts {} free", pname(g, q), pname(g, p), cname(g, h));
             g.last_x = 0;
             let ctx = spell_targets(g, p, h, None);
-            cast_card(g, p, h, "lib", ctx)?;
-            cast = Some(h);
+            if crate::engine::cast::cast_held(g, p, h, p, ctx)?.was_cast() {
+                cast = Some(h);
+            } else {
+                seen.push(h);
+            }
         } else {
             seen.push(h);
         }

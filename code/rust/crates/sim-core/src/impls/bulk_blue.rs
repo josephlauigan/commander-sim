@@ -196,7 +196,7 @@ fn cast_paid(g: &mut Game, p: PlayerId, c: CardId, extra: u32, extra_pips: &str,
     if !can_pay_spell(g, p, c, &cost, false) || !pay_spell(g, p, c, &cost, false)?.checked() {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", ctx)?;
+    cast_card(g, p, c, "hand", ctx)?.checked();
     Ok(true)
 }
 
@@ -704,11 +704,11 @@ fn west_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
             .filter(|&h| !crate::engine::cast::ai_wastes_free_cast(g, p, h))
             .collect();
         if let Some(h) = max_by(&heroes, |h| g.db.get(h).cmc as f64 * 10.0 + card_worth(g, p, h, false) / 10.0)
-            && crate::engine::cast::pay_free(g, p, h)?.ok()
+            && crate::engine::cast::pay_free(g, p, h, "hand")?.ok()
         {
             crate::glog!(g, "    West Coast Expansion casts {} free", g.db.get(h).name);
             g.last_x = 0; // X is 0
-            cast_card(g, p, h, "hand", Ctx::default())?;
+            cast_card(g, p, h, "hand", Ctx::default())?.checked();
         }
     }
     Ok("gy")
@@ -745,7 +745,7 @@ fn west_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx { x, ..Ctx::default() })?;
+    cast_card(g, p, c, "hand", Ctx { x, ..Ctx::default() })?.checked();
     Ok(true)
 }
 

@@ -44,7 +44,7 @@ fn face(g: &mut Game, p: PlayerId, c: CardId, q: crate::ids::PlayerId, kick: u32
     if !pay_spell(g, p, c, &cost, false)?.checked() {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", ctx)?;
+    cast_card(g, p, c, "hand", ctx)?.checked();
     Ok(true)
 }
 
@@ -53,7 +53,7 @@ fn crackle(g: &mut Game, p: PlayerId, c: CardId, x: u32) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !brain::pay_x(g, p, c, x as i32, 3, false)? {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx { x: x as i32, ..Ctx::default() })?;
+    cast_card(g, p, c, "hand", Ctx { x: x as i32, ..Ctx::default() })?.checked();
     Ok(true)
 }
 

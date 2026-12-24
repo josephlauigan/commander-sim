@@ -1534,9 +1534,7 @@ fn genesis_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !crate::engine::mana::pay_cast(g, p, c, 0, "GU")?.checked() {
         return Ok(false);
     }
-    remove_first(&mut g.player_mut(p).hand, c);
-    g.player_mut(p).spells_this_turn += 1;
-    cast_card(g, p, c, "hand", Ctx::default())?;
+    cast_card(g, p, c, "hand", Ctx::default())?.checked(); // (it takes the card from the hand and counts it)
     Ok(true)
 }
 

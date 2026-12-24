@@ -254,7 +254,7 @@ fn nashi(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
             let d = g.db.get(c);
             !d.land
                 && (d.cmc as i32) < life - 8
-                && castable(g, p, c, "hand")
+                && castable(g, p, c, "exile")
                 && !crate::engine::cast::ai_wastes_free_cast(g, p, c)
         })
         .collect();
@@ -269,18 +269,15 @@ fn nashi(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
         return Ok(());
     }
     let mv = g.db.get(c).cmc as i32;
-    if !crate::engine::cast::pay_free(g, p, c)?.ok() {
+    if !crate::engine::cast::pay_free(g, p, c, "exile")?.ok() {
         return Ok(());
     }
     let spent = crate::engine::cast::take_mana_record(g, p);
-    g.player_mut(q).exile.take(c);
     lose_life(g, p, mv, Some(p), "other", None)?;
     crate::glog!(g, "    {} casts {} with Nashi for {} life", pname(g, p), cname(g, c), mv);
-    g.player_mut(p).hand.push(c);
-    let own = if q == p { None } else { Some(q) };
     crate::engine::cast::put_mana_record(g, spent);
     g.last_x = 0; // X is 0
-    cast_card(g, p, c, "hand", Ctx { owner: own, ..Ctx::default() })?;
+    cast_card(g, p, c, "exile", Ctx { owner: (q != p).then_some(q), ..Ctx::default() })?.checked();
     Ok(())
 }
 
@@ -547,7 +544,7 @@ fn mastery_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     g.player_mut(p).miracle = None;
     crate::glog!(g, "  {} casts Temporal Mastery for its miracle cost", pname(g, p));
-    cast_card(g, p, c, "hand", Ctx::default())?;
+    cast_card(g, p, c, "hand", Ctx::default())?.checked();
     Ok(true)
 }
 
@@ -649,7 +646,7 @@ fn agadeem_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !crate::ai::brain::pay_x(g, p, c, x, 1, false)? {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx { x, ..Ctx::default() })?;
+    cast_card(g, p, c, "hand", Ctx { x, ..Ctx::default() })?.checked();
     Ok(true)
 }
 

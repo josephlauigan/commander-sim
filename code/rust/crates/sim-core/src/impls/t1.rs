@@ -1149,7 +1149,7 @@ fn ward_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         return Ok(true);
     }
     if g.player(p).hand.contains(&c) {
-        cast_card(g, p, c, "hand", crate::state::Ctx::default())?;
+        cast_card(g, p, c, "hand", crate::state::Ctx::default())?.checked();
     }
     Ok(true)
 }

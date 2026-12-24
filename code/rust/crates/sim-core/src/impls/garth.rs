@@ -148,7 +148,7 @@ pub fn cast_copy_at(
     }
     let (n_gy, n_ex) = (g.player(p).gy.len(), g.player(p).exile.len());
     let ctx = Ctx { target, face, x: x as i32, ..Ctx::default() };
-    let ok = cast_card(g, p, c, "copy", ctx)?;
+    let ok = cast_card(g, p, c, "copy", ctx)?.resolved();
     // a countered copy ceases to exist instead of going to the graveyard
     let pl = g.player_mut(p);
     if let Some(k) = (n_gy..pl.gy.len()).rev().find(|&k| pl.gy[k] == c) {

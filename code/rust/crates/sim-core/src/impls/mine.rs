@@ -474,12 +474,11 @@ fn witch(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
             }
         }
     }
-    if !crate::engine::cast::pay_free(g, p, c)?.ok() {
-        save(g, &held); // a cost increase is unpaid: it stays exiled with her
+    if !crate::engine::cast::pay_free(g, p, c, "exile")?.ok() {
+        save(g, &held); // forbidden, or a cost increase is unpaid: it stays exiled with her
         return Ok(());
     }
     let spent = crate::engine::cast::take_mana_record(g, p);
-    g.player_mut(p).exile.take(c);
     remove_card(&mut held, c);
     save(g, &held);
     crate::glog!(g, "    Scarlet Witch: {} casts {} free", g.player(p).name, g.db.get(c).name);
@@ -492,7 +491,10 @@ fn witch(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
     };
     crate::engine::cast::put_mana_record(g, spent);
     g.last_x = 0; // X is 0
-    cast_card(g, p, c, "lib", ctx)?;
+    if !cast_card(g, p, c, "exile", ctx)?.was_cast() {
+        held.push(c);
+        save(g, &held);
+    }
     Ok(())
 }
 
@@ -1180,7 +1182,7 @@ fn breach_escape(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     crate::glog!(g, "  {} escapes {} with Underworld Breach", g.player(p).name, g.db.get(c).name);
     g.player_mut(p).stat("breach_escapes", 1);
-    cast_card(g, p, c, "escape", ctx)?;
+    cast_card(g, p, c, "escape", ctx)?.checked();
     if kefka {
         crate::impls::kefka::gy_left(g, p, 1)?; // and the escaped card itself leaving the graveyard
     }
@@ -1589,7 +1591,7 @@ fn citadel_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if let Some(kind) = t.str(Tag::Wipe) {
         ctx.victim = wipe_eval(g, p, kind).2;
     }
-    if !crate::engine::cast::pay_free(g, p, top)?.ok() {
+    if !crate::engine::cast::pay_free(g, p, top, "lib")?.ok() {
         return Ok(false);
     }
     let spent = crate::engine::cast::take_mana_record(g, p);
@@ -1599,7 +1601,10 @@ fn citadel_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::glog!(g, "  {} casts {} from the top for {cmc} life (Citadel)", g.player(p).name, g.db.get(top).name);
     crate::engine::cast::put_mana_record(g, spent);
     g.last_x = 0; // X is 0
-    cast_card(g, p, top, "lib", ctx)?;
+    if !cast_card(g, p, top, "lib", ctx)?.was_cast() {
+        g.player_mut(p).library.push(top);
+        return Ok(false);
+    }
     Ok(true)
 }
 
@@ -2345,7 +2350,7 @@ fn muldrotha_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     muld_mark(g, p, t);
     crate::glog!(g, "  {} casts {} from the graveyard (Muldrotha)", g.player(p).name, g.db.get(c).name);
-    cast_card(g, p, c, "mgy", Ctx::default())?;
+    cast_card(g, p, c, "mgy", Ctx::default())?.checked();
     Ok(true)
 }
 
@@ -2947,14 +2952,17 @@ fn rtf_copy_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
 /// mine._cast_response: cast c from hand as a response (paid unless free): its cast triggers (magecraft, Veyran)
 /// happen
 fn cast_response(g: &mut Game, owner: PlayerId, c: CardId, cost: Option<&Cost>) -> Res<bool> {
-    if !g.player(owner).hand.contains(&c) || (cost.is_none() && crate::engine::cast::ai_wastes_free_cast(g, owner, c)) {
+    if !g.player(owner).hand.contains(&c)
+        || !crate::engine::cast::cast_allowed(g, owner, c, "hand")
+        || (cost.is_none() && crate::engine::cast::ai_wastes_free_cast(g, owner, c))
+    {
         return Ok(false);
     }
     if let Some(cost) = cost {
         if !can_pay_spell(g, owner, c, cost, false) || !pay_spell(g, owner, c, cost, false)?.checked() {
             return Ok(false);
         }
-    } else if !crate::engine::cast::pay_free(g, owner, c)?.ok() {
+    } else if !crate::engine::cast::pay_free(g, owner, c, "hand")?.ok() {
         return Ok(false); // cast free: a cost increase is unpaid
     }
     let pl = g.player_mut(owner);
@@ -5037,31 +5045,12 @@ pub fn triad_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
             }
             g.player_mut(d).exile.remove(i);
             crate::engine::turn::play_land_card(g, p, c, "plays")?; // Triple Triad: a land drop
-        } else if perm {
-            // a permanent card played this way is cast
-            if castable(g, p, c, "hand")
-                && !crate::engine::cast::ai_wastes_free_cast(g, p, c)
-                && crate::engine::cast::pay_free(g, p, c)?.ok()
-            {
-                g.player_mut(d).exile.remove(i);
-                g.last_x = 0; // X is 0
-                if !cast_card(g, p, c, "exile", Ctx { owner: Some(d), ..Ctx::default() })? {
-                    g.player_mut(d).exile.push(c);
-                }
-            }
-        } else if castable(g, p, c, "hand")
-            && !crate::engine::cast::ai_wastes_free_cast(g, p, c)
-            && crate::engine::cast::pay_free(g, p, c)?.ok()
+        } else if !crate::engine::cast::ai_wastes_free_cast(g, p, c)
+            && crate::engine::cast::pay_free(g, p, c, "exile")?.ok()
         {
-            g.player_mut(d).exile.remove(i);
-            g.player_mut(p).hand.push(c);
-            let ctx = Ctx { owner: Some(d), ..Ctx::default() };
+            // cast from d's exile: not cast, it stays there; a spell goes back to d's graveyard
             g.last_x = 0; // X is 0
-            cast_card(g, p, c, "hand", ctx)?; // back to d's graveyard
-            if let Some(j) = g.player(p).hand.iter().position(|&x| x == c) {
-                g.player_mut(p).hand.remove(j); // not cast after all: still d's, in exile
-                g.player_mut(d).exile.push(c);
-            }
+            cast_card(g, p, c, "exile", Ctx { owner: Some(d), ..Ctx::default() })?.checked();
         }
     }
     Ok(())

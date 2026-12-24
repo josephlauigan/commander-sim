@@ -142,8 +142,11 @@ pub fn resolve(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     {
         leave_exile(g, p, c);
         crate::glog!(g, "    {} casts {name} for its madness cost", g.player(p).name);
-        cast_card(g, p, c, intern("madness"), Ctx { target, ..Ctx::default() })?;
-        true
+        let cast = cast_card(g, p, c, intern("madness"), Ctx { target, ..Ctx::default() })?.checked();
+        if !cast {
+            g.player_mut(p).exile.push(c);
+        }
+        cast
     } else {
         false
     };

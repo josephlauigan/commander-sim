@@ -103,7 +103,7 @@ fn cast_start(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     g.combo_spell = true;
     let r = cast_card(g, p, c, "hand", Ctx::default());
     g.combo_spell = false;
-    r
+    r.map(crate::engine::cast::CastOutcome::resolved)
 }
 
 /// the loop's mana pays for Agent of Treachery (dug out of the library first if need be); its cast can be countered
@@ -133,7 +133,7 @@ fn get_agent(g: &mut Game, p: PlayerId) -> Res<bool> {
     crate::engine::cast::put_mana_record(g, (g.db.get(c).cmc, true)); // the loop's mana pays for it
     let r = cast_card(g, p, c, "hand", Ctx::default());
     g.combo_spell = false;
-    Ok(r? && mine(g, p, AGENT).is_some())
+    Ok(r?.resolved() && mine(g, p, AGENT).is_some())
 }
 
 const AGENT_STEP: Step = Step {

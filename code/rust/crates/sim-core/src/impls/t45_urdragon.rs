@@ -966,7 +966,7 @@ fn rivaz_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     crate::glog!(g, "  {} casts {} from the graveyard (Rivaz of the Claw)", pname(g, p), cname(g, c));
-    cast_card(g, p, c, "mgy", Ctx { rivaz_permission: Some(src), ..Ctx::default() })?;
+    cast_card(g, p, c, "mgy", Ctx { rivaz_permission: Some(src), ..Ctx::default() })?.checked();
     Ok(true)
 }
 
@@ -1313,7 +1313,7 @@ fn cube_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId
         }
     } else if let Some(c) = cube_ai_pick(g, o, &top, cap)? {
         g.last_x = 0; // X is 0
-        if crate::engine::cast::pay_free(g, o, c)?.ok() {
+        if crate::engine::cast::pay_free(g, o, c, "lib")?.ok() {
             let ctx = if g.db.get(c).perm { Ctx::default() } else { spell_targets(g, o, c, None) };
             chosen = Some((c, ctx, None));
         }
@@ -1344,7 +1344,9 @@ fn cube_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId
     crate::glog!(g, "    {} casts {} free (Cosmic Cube, up to mana value {})", pname(g, o), cname(g, c), cap);
     g.player_mut(o).stat("jr_cube_cast", 1);
     g.player_mut(o).stat("jr_cube_mv", mv);
-    cast_card(g, o, c, "lib", ctx)?;
+    if !cast_card(g, o, c, "lib", ctx)?.checked() {
+        g.player_mut(o).library.insert(0, c);
+    }
     Ok(vec![])
 }
 

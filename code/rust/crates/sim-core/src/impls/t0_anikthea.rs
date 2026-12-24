@@ -1189,7 +1189,7 @@ fn demon_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if g.player(p).life - cmc < 12 {
         return Ok(false);
     }
-    if !crate::engine::cast::pay_free(g, p, c)?.ok() {
+    if !crate::engine::cast::pay_free(g, p, c, "hand")?.ok() {
         return Ok(false);
     }
     let spent = crate::engine::cast::take_mana_record(g, p);
@@ -1198,7 +1198,7 @@ fn demon_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     crate::glog!(g, "    {} casts {} for {} life", DEMON, g.db.get(c).name, cmc);
     crate::engine::cast::put_mana_record(g, spent);
     g.last_x = 0; // X is 0
-    crate::engine::cast::cast_card(g, p, c, "hand", crate::state::Ctx::default())?;
+    crate::engine::cast::cast_card(g, p, c, "hand", crate::state::Ctx::default())?.checked();
     Ok(true)
 }
 
@@ -1289,7 +1289,7 @@ fn rhetoric_go(g: &mut Game, _src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.player_mut(p).impulse_long.retain(|x| x.0 != c);
-    crate::engine::cast::cast_card(g, p, c, "hand", crate::state::Ctx::default())?;
+    crate::engine::cast::cast_card(g, p, c, "hand", crate::state::Ctx::default())?.checked();
     Ok(true)
 }
 

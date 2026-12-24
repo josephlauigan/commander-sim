@@ -6,7 +6,7 @@
 //! Dancer's combat_start, Valakut Exploration's landfall and end_step, and Purphoros, God of the Forge's etb.
 
 use crate::cards::{CardDb, Colors};
-use crate::engine::cast::{cast_allowed, cast_card, discard_worst};
+use crate::engine::cast::{cast_allowed, cast_card, castable, discard_worst};
 use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::hooks::hooked;
 use crate::engine::life::{gain, lose_life};
@@ -409,23 +409,13 @@ fn shinobi(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i3
         if def.land {
             continue;
         }
-        if def.perm {
-            // "play them": a permanent card is cast
-            if !crate::engine::cast::ai_wastes_free_cast(g, p, c) && crate::engine::cast::pay_free(g, p, c)?.ok() {
-                g.player_mut(d).exile.take(c);
-                g.last_x = 0; // X is 0
-                if !cast_card(g, p, c, "exile", Ctx { owner: Some(d), ..Ctx::default() })? {
-                    g.player_mut(d).exile.push(c);
-                }
-            }
-        } else if (def.instant || def.sorcery)
+        if (def.perm || def.instant || def.sorcery)
             && !crate::engine::cast::ai_wastes_free_cast(g, p, c)
-            && crate::engine::cast::pay_free(g, p, c)?.ok()
+            && crate::engine::cast::pay_free(g, p, c, "exile")?.ok()
         {
-            g.player_mut(d).exile.take(c);
-            g.player_mut(p).hand.push(c);
+            // "play them": cast from d's exile (not cast, it stays there; a spell goes back to d's graveyard)
             g.last_x = 0; // X is 0
-            cast_card(g, p, c, "hand", Ctx { owner: Some(d), ..Ctx::default() })?; // back to d's graveyard
+            cast_card(g, p, c, "exile", Ctx { owner: Some(d), ..Ctx::default() })?.checked();
         }
     }
     Ok(())
@@ -450,19 +440,14 @@ fn oni(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i32) -
     }
     let cs = cards(g);
     let Some(c) = max_by(&cs, |c| card_worth(g, d, c, false)) else { return Ok(()) };
-    if !crate::engine::cast::pay_free(g, p, c)?.ok() {
-        return Ok(()); // a cost increase is unpaid: not cast
+    // cast from d's hand, which is no hand of p's (Drannith Magistrate forbids it)
+    if !crate::engine::cast::pay_free(g, p, c, "lib")?.ok() {
+        return Ok(()); // forbidden, or a cost increase is unpaid: not cast
     }
     remove_first(&mut g.player_mut(d).hand, c);
-    if g.db.get(c).perm {
-        g.last_x = 0; // X is 0
-        if !cast_card(g, p, c, "exile", Ctx { owner: Some(d), ..Ctx::default() })? {
-            g.player_mut(d).hand.push(c);
-        }
-    } else {
-        g.player_mut(p).hand.push(c);
-        g.last_x = 0; // X is 0
-        cast_card(g, p, c, "hand", Ctx { owner: Some(d), ..Ctx::default() })?; // back to d's graveyard
+    g.last_x = 0; // X is 0
+    if !cast_card(g, p, c, "lib", Ctx { owner: Some(d), ..Ctx::default() })?.was_cast() {
+        g.player_mut(d).hand.push(c);
     }
     Ok(())
 }
@@ -876,16 +861,18 @@ fn staff(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 /// t4._chandra_plus: exile the top card: cast it, or 2 damage to each opponent
 fn chandra_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     let Some(c) = g.player_mut(p).library.pop() else { return Ok(()) };
+    g.player_mut(p).exile.push(c);
     let d = g.db.get(c);
     let (gen_, pips) = (d.generic, d.pips.to_string());
-    if !d.land && crate::engine::mana::can_pay_cast(g, p, c, gen_, &pips) && !d.tag(Tag::Ctr) {
-        g.player_mut(p).hand.push(c);
-        if !crate::engine::mana::pay_cast(g, p, c, gen_, &pips)?.checked() {
-            return Ok(());
+    if !d.land
+        && !d.tag(Tag::Ctr)
+        && castable(g, p, c, "exile")
+        && crate::engine::mana::can_pay_cast(g, p, c, gen_, &pips)
+    {
+        if crate::engine::mana::pay_cast(g, p, c, gen_, &pips)?.checked() {
+            cast_card(g, p, c, "exile", Ctx::default())?.checked();
         }
-        cast_card(g, p, c, "hand", Ctx::default())?;
     } else {
-        g.player_mut(p).exile.push(c);
         each_opp_loses(g, p, 2)?;
     }
     Ok(())
@@ -1340,11 +1327,11 @@ fn scepter_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if crate::human::is_human(g, p) {
         crate::engine::cast::clear_mana_record(g);
         person_copy(g, p, c)?;
-    } else if crate::engine::cast::pay_free(g, p, c)?.ok() {
+    } else if crate::engine::cast::pay_free(g, p, c, "copy")?.ok() {
         g.last_x = 0; // X is 0
         crate::glog!(g, "  {} casts a copy of {} with Isochron Scepter", pname(g, p), n);
         let ctx = Ctx { target: (arg >= 0).then_some(PermId(arg as u32)), ..Ctx::default() };
-        cast_card(g, p, c, "copy", ctx)?;
+        cast_card(g, p, c, "copy", ctx)?.checked();
     }
     Ok(true)
 }
@@ -1375,15 +1362,15 @@ fn person_copy(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         return Ok(());
     }
     let Some((ctx, costs)) = crate::human::triggers_t1::free_cast(g, p, c)? else { return Ok(()) };
-    if !crate::engine::cast::pay_free(g, p, c)?.ok() {
-        return Ok(()); // a cost increase is unpaid: the copy is not cast
+    if !crate::engine::cast::pay_free(g, p, c, "copy")?.ok() {
+        return Ok(()); // forbidden, or a cost increase is unpaid: the copy is not cast
     }
     let spent = crate::engine::cast::take_mana_record(g, p);
     crate::human::specs::pay_costs(g, p, c, &costs)?;
     crate::engine::cast::put_mana_record(g, spent);
     g.last_x = 0; // X is 0
     crate::glog!(g, "  {} casts a copy of {} with Isochron Scepter", pname(g, p), n);
-    cast_card(g, p, c, "copy", ctx)?;
+    cast_card(g, p, c, "copy", ctx)?.checked();
     Ok(())
 }
 

@@ -549,7 +549,9 @@ fn eladamris_call_without_creatures_does_not_take_a_noncreature() {
     // lands() removes matching basics from the library; restore the one-card library for the actual search.
     g.player_mut(P0).library = vec![card(&g, "Plains")];
     let c = hand(&mut g, P0, &["Eladamri's Call"])[0];
-    assert!(cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
+    assert!(
+        cast_card(&mut g, P0, c, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+    );
     assert!(g.player(P0).hand.is_empty());
     assert_eq!(g.player(P0).library.len(), 1);
 }
@@ -560,7 +562,9 @@ fn kodamas_reach_with_one_basic_puts_only_one_land_into_play() {
     lands(&mut g, P0, "Forest", 3, false);
     let c = hand(&mut g, P0, &["Kodama's Reach"])[0];
     g.player_mut(P0).library = vec![card(&g, "Plains")];
-    assert!(cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
+    assert!(
+        cast_card(&mut g, P0, c, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+    );
     assert_eq!(g.player(P0).lands.len(), 4);
     assert!(g.perm(*g.player(P0).lands.last().unwrap()).tapped);
     assert!(g.player(P0).hand.is_empty());

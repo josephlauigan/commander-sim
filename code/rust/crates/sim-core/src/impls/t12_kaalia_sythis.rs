@@ -498,7 +498,7 @@ fn valg_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
     let life = g.player(p).life;
     let cs: Vec<(CardId, PlayerId)> = valg_cards(g)
         .into_iter()
-        .filter(|&(c, _)| (g.db.get(c).cmc as i32) + 10 <= life && crate::engine::cast::castable(g, p, c, "lib"))
+        .filter(|&(c, _)| (g.db.get(c).cmc as i32) + 10 <= life && crate::engine::cast::castable(g, p, c, "exile"))
         .collect();
     let Some((c, q)) = max_by(&cs, |(c, _)| card_worth(g, p, c, false) + g.db.get(c).cmc as f64 * 5.0) else {
         return Ok(vec![]);
@@ -510,15 +510,18 @@ fn valg_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
 
 fn valg_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, q) = (CardId((arg & 0xffff) as u16), PlayerId((arg >> 16) as u8));
-    if !live(g, src) || !valg_cards(g).contains(&(c, q)) || crate::engine::cast::ai_wastes_free_cast(g, p, c) {
+    if !live(g, src)
+        || !valg_cards(g).contains(&(c, q))
+        || !crate::engine::cast::castable(g, p, c, "exile")
+        || crate::engine::cast::ai_wastes_free_cast(g, p, c)
+    {
         return Ok(false);
     }
     let mv = g.db.get(c).cmc as i32;
-    if !crate::engine::cast::pay_free(g, p, c)?.ok() {
+    if !crate::engine::cast::pay_free(g, p, c, "exile")?.ok() {
         return Ok(false);
     }
     let spent = crate::engine::cast::take_mana_record(g, p);
-    g.player_mut(q).exile.take(c);
     if let Some(i) = g.t12_void.iter().position(|&e| e == (c, q)) {
         g.t12_void.remove(i);
     }
@@ -527,7 +530,7 @@ fn valg_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     lose_life(g, p, mv, Some(p), "life", Some(false))?;
     crate::engine::cast::put_mana_record(g, spent);
     g.last_x = 0; // X is 0
-    cast_card(g, p, c, "lib", Ctx { owner: Some(q), ..Ctx::default() })?;
+    cast_card(g, p, c, "exile", Ctx { owner: Some(q), ..Ctx::default() })?.checked();
     Ok(true)
 }
 

@@ -149,7 +149,9 @@ fn cloudshift_blinks_karn_and_keeps_is_cmd() {
     lands(&mut g, P0, "Plains", 1, false);
     let c = hand(&mut g, P0, &["Cloudshift"])[0];
     let before = g.player(P0).hand.len() - 1;
-    assert!(cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
+    assert!(
+        cast_card(&mut g, P0, c, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+    );
     assert_blinked(&g, k, before, 2);
 }
 
@@ -490,7 +492,9 @@ fn two_blinks_in_one_turn_reread_the_guard() {
     library(&mut g, 6); // n = 2: four are left after one blink, but three are not enough after a second
     let c = hand(&mut g, P0, &["Cloudshift"])[0];
     let before = g.player(P0).hand.len() - 1;
-    assert!(cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
+    assert!(
+        cast_card(&mut g, P0, c, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+    );
     let k2 = assert_blinked(&g, k, before, 2);
     assert_eq!(g.player(P0).library.len(), 4);
     perm(&mut g, P0, "Teleportation Circle");

@@ -680,7 +680,9 @@ fn plain_cast(g: &mut Game, name: &str) {
     let c = card(g, name);
     let (gn, pips) = parts::cost_of(g, P0, c);
     assert!(parts::pay_spell(g, P0, c, gn, &pips, false).unwrap());
-    let resolved = sim_core::engine::cast::cast_card(g, P0, c, "hand", sim_core::state::Ctx::default()).unwrap();
+    let resolved = sim_core::engine::cast::cast_card(g, P0, c, "hand", sim_core::state::Ctx::default())
+        .map(sim_core::engine::cast::CastOutcome::resolved)
+        .unwrap();
     assert!(resolved, "the plain cast resolved: {:?}", g.log);
 }
 

@@ -80,7 +80,7 @@ fn cast_hand(g: &mut Game, p: PlayerId, name: &str) -> Res<bool> {
     if !pay_spell(g, p, c, &cost, false)?.checked() {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx::default())
+    cast_card(g, p, c, "hand", Ctx::default()).map(crate::engine::cast::CastOutcome::resolved)
 }
 
 /// `cast_hand` for a card of one of these names in the graveyard that has flashback until end of turn (Snapcaster Mage):
@@ -100,7 +100,7 @@ fn cast_marked(g: &mut Game, p: PlayerId, names: &[&str]) -> Res<bool> {
     if !pay_spell(g, p, c, &cost, false)?.checked() {
         return Ok(false);
     }
-    cast_card(g, p, c, "gy", Ctx::default())
+    cast_card(g, p, c, "gy", Ctx::default()).map(crate::engine::cast::CastOutcome::resolved)
 }
 
 /// a step that casts this card unless it is already on the battlefield
@@ -471,7 +471,7 @@ fn escape(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> Res<bool> {
     crate::glog!(g, "  {} escapes {} with Underworld Breach", g.player(p).name, name);
     let mv = g.db.get(c).cmc;
     crate::engine::cast::put_mana_record(g, (mv, mv > 0)); // Lion's Eye Diamond's mana pays for it
-    cast_card(g, p, c, "escape", ctx)
+    cast_card(g, p, c, "escape", ctx).map(crate::engine::cast::CastOutcome::resolved)
 }
 
 /// sacrifice Lion's Eye Diamond (a mana ability: nothing answers it): the hand is discarded, UUU is made

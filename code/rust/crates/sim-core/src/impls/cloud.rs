@@ -1231,7 +1231,7 @@ fn will_blocks(
     if !crate::engine::cast::castable(g, p, c, "hand") || !crate::engine::mana::pay_cast(g, p, c, 3, "W")?.ok() {
         return Ok(());
     }
-    crate::engine::cast::cast_card(g, p, c, "hand", crate::state::Ctx::default())?;
+    crate::engine::cast::cast_card(g, p, c, "hand", crate::state::Ctx::default())?.checked();
     Ok(())
 }
 
@@ -1400,6 +1400,7 @@ pub fn cast_judgment(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
         return Ok(false);
     }
     crate::engine::cast::cast_card(g, p, c, "hand", crate::state::Ctx::default())
+        .map(crate::engine::cast::CastOutcome::resolved)
 }
 
 fn judgment_in_hand(g: &Game, p: PlayerId) -> Option<CardId> {

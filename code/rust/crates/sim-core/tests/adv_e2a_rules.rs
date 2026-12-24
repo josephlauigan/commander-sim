@@ -64,7 +64,7 @@ use std::sync::Arc;
 
 fn cast_from_hand(g: &mut Game, p: PlayerId, name: &str) -> bool {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap()
+    cast::cast_card(g, p, c, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
 }
 
 // ------------------------------------------------------------------ Thought-Knot Seer

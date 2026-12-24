@@ -815,10 +815,8 @@ fn mardu_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !crate::engine::mana::pay_cast(g, p, c, 0, "RWB")?.checked() {
         return Ok(false);
     }
-    remove_card(&mut g.player_mut(p).hand, c);
     let mode = if arg >> 16 == 1 { Some("discard") } else { None };
-    cast_card(g, p, c, "lib", Ctx { mode, ..Ctx::default() })?;
-    Ok(true)
+    Ok(cast_card(g, p, c, "hand", Ctx { mode, ..Ctx::default() })?.checked())
 }
 
 // ======================================================== Pia Nalaar
@@ -937,9 +935,9 @@ fn rabble_play(g: &mut Game, src: Src, p: PlayerId, _atk: &[PermId], _d: PlayerI
         }
         if let Some(Val::Card(c)) = g.perm(src).data.get(DataKey::Hidden).cloned()
             && !g.db.get(c).land
-            && !crate::engine::cast::pay_free(g, p, c)?.ok()
+            && !crate::engine::cast::pay_free(g, p, c, "exile")?.ok()
         {
-            return Ok(vec![]); // a cost increase is unpaid: it stays hidden
+            return Ok(vec![]); // forbidden, or a cost increase is unpaid: it stays hidden
         }
         let Some(Val::Card(c)) = g.perm_mut(src).data.remove(DataKey::Hidden) else { return Ok(vec![]) };
         crate::glog!(g, "    Rabble Rousing plays the hidden {}", g.db.get(c).name);
@@ -947,7 +945,9 @@ fn rabble_play(g: &mut Game, src: Src, p: PlayerId, _atk: &[PermId], _d: PlayerI
             g.add_land(p, c, false);
         } else {
             g.last_x = 0; // X is 0
-            cast_card(g, p, c, "lib", Ctx::default())?;
+            if !crate::engine::cast::cast_held(g, p, c, p, Ctx::default())?.was_cast() {
+                g.perm_mut(src).data.set(DataKey::Hidden, Val::Card(c));
+            }
         }
     }
     Ok(vec![])
@@ -999,7 +999,7 @@ fn miracle_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     g.player_mut(p).miracle = None;
     crate::glog!(g, "  {} casts Reforge the Soul for its miracle cost", pname(g, p));
-    cast_card(g, p, c, "hand", Ctx::default())?;
+    cast_card(g, p, c, "hand", Ctx::default())?.checked();
     Ok(true)
 }
 
@@ -1912,7 +1912,7 @@ fn conduit_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(true); // the permanent is tapped
     }
     crate::glog!(g, "  {} casts {} from the graveyard with Conduit of Worlds", pname(g, p), g.db.get(c).name);
-    cast_card(g, p, c, "gy", Ctx::default())?;
+    cast_card(g, p, c, "gy", Ctx::default())?.checked();
     g.player_mut(p).conduit_lock = Some(g.turn_stamp());
     Ok(true)
 }
@@ -1931,7 +1931,7 @@ fn snoop(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt
     let d = g.db.get(top);
     let goblin = d.has_subtype("goblin");
     let mut o = vec![];
-    if post == Some(false) && goblin && d.creature && can_pay_cost(g, p, top) && castable(g, p, top, "hand") {
+    if post == Some(false) && goblin && d.creature && can_pay_cost(g, p, top) && castable(g, p, top, "lib") {
         let label = format!("Snoop: cast {}", d.name);
         o.push(opt_ability(2.0 + card_worth(g, p, top, false) / 20.0, label, src, snoop_go, top.0 as i64));
     }
@@ -1947,7 +1947,7 @@ fn snoop(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt
 
 fn snoop_go(g: &mut Game, _src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let top = CardId(arg as u16);
-    if g.player(p).library.last() != Some(&top) || !can_pay_cost(g, p, top) {
+    if g.player(p).library.last() != Some(&top) || !can_pay_cost(g, p, top) || !castable(g, p, top, "lib") {
         return Ok(false);
     }
     if !pay_cost(g, p, top)?.checked() {
@@ -1955,7 +1955,10 @@ fn snoop_go(g: &mut Game, _src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     g.player_mut(p).library.pop();
     crate::glog!(g, "  {} casts {} from the top of the library (Snoop)", pname(g, p), g.db.get(top).name);
-    cast_card(g, p, top, "lib", Ctx::default())?;
+    if !cast_card(g, p, top, "lib", Ctx::default())?.checked() {
+        g.player_mut(p).library.push(top);
+        return Ok(false);
+    }
     Ok(true)
 }
 
@@ -2200,12 +2203,13 @@ fn gix_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         if is_land && land_ok {
             crate::engine::turn::play_land_card(g, p, c, "plays (Gix)")?;
         } else if !is_land
-            && castable(g, p, c, "hand")
             && !crate::engine::cast::ai_wastes_free_cast(g, p, c)
-            && crate::engine::cast::pay_free(g, p, c)?.ok()
+            && crate::engine::cast::pay_free(g, p, c, "exile")?.ok()
         {
             g.last_x = 0; // X is 0
-            cast_card(g, p, c, "lib", Ctx { owner: Some(q), ..Ctx::default() })?;
+            if !crate::engine::cast::cast_held(g, p, c, q, Ctx::default())?.was_cast() {
+                g.player_mut(q).exile.push(c);
+            }
         } else {
             g.player_mut(q).exile.push(c);
         }
@@ -2306,12 +2310,7 @@ fn cast_mode(g: &mut Game, p: PlayerId, c: CardId, mode: Sym) -> Res<bool> {
     if !crate::engine::mana::pay_cast(g, p, c, 0, "BG")?.checked() {
         return Ok(false);
     }
-    remove_card(&mut g.player_mut(p).hand, c);
-    cast_card(g, p, c, "lib", Ctx { mode: Some(mode), ..Ctx::default() })?;
-    if !g.player(p).gy.contains(&c) {
-        g.player_mut(p).gy.push(c);
-    }
-    Ok(true)
+    Ok(cast_card(g, p, c, "hand", Ctx { mode: Some(mode), ..Ctx::default() })?.checked())
 }
 
 /// partials.regen_wipe: a destroy wipe is coming: Golgari Charm regenerates p's creatures
@@ -2454,12 +2453,7 @@ fn insight_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !crate::engine::mana::pay_cast(g, p, c, 2, "G")?.checked() {
         return Ok(false);
     }
-    remove_card(&mut g.player_mut(p).hand, c);
-    cast_card(g, p, c, "lib", Ctx { host: Some(t), ..Ctx::default() })?;
-    if !g.player(p).gy.contains(&c) {
-        g.player_mut(p).gy.push(c);
-    }
-    Ok(true)
+    Ok(cast_card(g, p, c, "hand", Ctx { host: Some(t), ..Ctx::default() })?.checked())
 }
 
 /// partials.insight_draw: the creature Hunter's Insight was cast on deals combat damage to a player: draw that many
@@ -3058,9 +3052,13 @@ fn protege_cascade(g: &mut Game, o: PlayerId, src: PermId) -> Res {
             crate::glog!(g, "    cascade: {}", d.name);
             cs.push(c);
             // (not into a permanent that counters free spells: it goes to the bottom with the rest)
-            if !crate::engine::cast::ai_wastes_free_cast(g, o, c) && crate::engine::cast::pay_free(g, o, c)?.ok() {
+            if !crate::engine::cast::ai_wastes_free_cast(g, o, c)
+                && crate::engine::cast::pay_free(g, o, c, "exile")?.ok()
+            {
                 g.last_x = 0; // X is 0
-                cast_card(g, o, c, "lib", Ctx::default())?;
+                if crate::engine::cast::cast_held(g, o, c, o, Ctx::default())?.was_cast() {
+                    cs.pop(); // wherever the spell goes now, it is not one of the cards put back
+                }
             }
             break;
         }

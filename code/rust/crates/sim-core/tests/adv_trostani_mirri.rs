@@ -315,7 +315,11 @@ fn actual_blink_cards_exile_a_spirit_and_return_its_card_once() {
             assert!(sim_core::human::cards::cast_from_hand(&mut g, P0, c).unwrap().is_none());
         } else {
             seat(&mut g, P0, vec![by_text("Spirit")]);
-            assert!(sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", Default::default()).unwrap());
+            assert!(
+                sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", Default::default())
+                    .map(sim_core::engine::cast::CastOutcome::resolved)
+                    .unwrap()
+            );
         }
         flush_triggers(&mut g).unwrap();
         assert!(!g.perm(sp).on_bf, "{spell}");

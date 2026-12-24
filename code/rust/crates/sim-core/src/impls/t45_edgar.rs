@@ -490,7 +490,7 @@ fn damn_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !paid?.ok() {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx { overload: true, ..Ctx::default() })?;
+    cast_card(g, p, c, "hand", Ctx { overload: true, ..Ctx::default() })?.checked();
     g.player_mut(p).stat("wipes_cast", 1);
     Ok(true)
 }

@@ -198,7 +198,11 @@ fn kirin_token_draw_and_all_four_artifact_token_choices_survive() {
         };
         let c = hand(&mut g, P0, &[KIRIN])[0];
         let library = g.player(P0).library.len();
-        assert!(cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
+        assert!(
+            cast_card(&mut g, P0, c, "hand", Ctx::default())
+                .map(sim_core::engine::cast::CastOutcome::resolved)
+                .unwrap()
+        );
         assert_eq!(g.player(P0).library.len(), library - 1, "{kind}: exactly one drawn card");
         if let Some(t) = t {
             assert!(!g.perm(t).on_bf);
@@ -606,7 +610,9 @@ fn austere_command_enchantment_mode_releases_prayers_card() {
     let modes = sim_core::ai::decks::wipe_modes(&g, P0, "austere2");
     assert!(modes.contains(&"ench"));
     let c = hand(&mut g, P0, &["Austere Command"])[0];
-    assert!(cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
+    assert!(
+        cast_card(&mut g, P0, c, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+    );
     assert!(!g.perm(pr).on_bf);
     assert!(has_perm(&g, P1, NIV), "returning during enchantment destruction does not add a creature mode");
 }

@@ -467,7 +467,11 @@ fn r17_ruinous_ultimatum_destroys_the_monument_and_the_creatures_stay() {
     lands(&mut g, P1, "Swamp", 3, false);
     let c = hand(&mut g, P1, &["Ruinous Ultimatum"])[0];
     g.active = Some(P1);
-    assert!(sim_core::engine::cast::cast_card(&mut g, P1, c, "hand", Ctx::default()).unwrap());
+    assert!(
+        sim_core::engine::cast::cast_card(&mut g, P1, c, "hand", Ctx::default())
+            .map(sim_core::engine::cast::CastOutcome::resolved)
+            .unwrap()
+    );
     assert!(!g.perm(m).on_bf, "the Monument is destroyed (every opponent's nonland permanent is)");
     assert!(g.perm(early).on_bf && g.perm(late).on_bf, "the creatures were indestructible as it was destroyed");
 }
@@ -516,7 +520,11 @@ fn r19b_ruinous_ultimatum_at_four_players_destroys_the_monument_and_spares_the_c
     lands(&mut g, P1, "Swamp", 3, false);
     let c = hand(&mut g, P1, &["Ruinous Ultimatum"])[0];
     g.active = Some(P1);
-    assert!(sim_core::engine::cast::cast_card(&mut g, P1, c, "hand", Ctx::default()).unwrap());
+    assert!(
+        sim_core::engine::cast::cast_card(&mut g, P1, c, "hand", Ctx::default())
+            .map(sim_core::engine::cast::CastOutcome::resolved)
+            .unwrap()
+    );
     assert!(!g.perm(m).on_bf && !g.perm(elves).on_bf);
     assert!(g.perm(early).on_bf && g.perm(late).on_bf);
 }

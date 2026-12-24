@@ -512,7 +512,7 @@ fn hosers_read_the_record_of_the_payment_that_was_made() {
                     } else {
                         lands(&mut g, P, if paid == "C" { "Darksteel Citadel" } else { "Mountain" }, 1, false);
                     }
-                    assert!(cast::pay_free(&mut g, P, c).unwrap().ok(), "{h} {paid} human {human}");
+                    assert!(cast::pay_free(&mut g, P, c, "hand").unwrap().ok(), "{h} {paid} human {human}");
                 }
                 cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
                 assert_eq!(!has(&g, P, "Mox Amber"), want, "{h}: {{{paid}}} paid, human {human}");
@@ -588,7 +588,7 @@ fn declining_a_free_casts_tax_costs_nothing() {
     person(&mut g, P, &[("cost increase", "no")]);
     pool(&mut g, P, "RR");
     let c = hand(&mut g, P, &["Sol Ring"])[0];
-    assert!(!cast::pay_free(&mut g, P, c).unwrap().ok());
+    assert!(!cast::pay_free(&mut g, P, c, "hand").unwrap().ok());
     assert_eq!(g.player(P).pool.total(), 2);
     assert_eq!(zone_of(&g, c), ["0hand"]);
     assert_eq!(cast::take_mana_record(&mut g, P), (0, false));

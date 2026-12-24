@@ -237,7 +237,7 @@ fn every_card_enters_as_its_oracle_text_says_under_an_opponents_elesh() {
                     cast::resolve(&mut g, P0, cd, &ctx, "hand").map(|_| true)
                 } else {
                     g.player_mut(P0).hand.push(cd);
-                    cast::cast_card(&mut g, P0, cd, "hand", ctx)
+                    cast::cast_card(&mut g, P0, cd, "hand", ctx).map(sim_core::engine::cast::CastOutcome::resolved)
                 }
             }));
             outcomes.push(match result {
@@ -444,6 +444,7 @@ fn double_modes(
                             let c = card(&g, "Serra Angel");
                             g.player_mut(P0).hand.push(c);
                             cast::cast_card(&mut g, P0, c, "hand", Ctx::default())
+                                .map(sim_core::engine::cast::CastOutcome::resolved)
                         }
                         "small-token" => zones::make_tokens(&mut g, P0, zones::Tokens::new(1, 1)).map(|_| true),
                         "big-token" => zones::make_tokens(&mut g, P0, zones::Tokens::new(1, 4)).map(|_| true),
@@ -471,7 +472,7 @@ fn double_modes(
                         cast::resolve(&mut g, P0, cd, &ctx, "hand").map(|_| true)
                     } else {
                         g.player_mut(P0).hand.push(cd);
-                        cast::cast_card(&mut g, P0, cd, "hand", ctx)
+                        cast::cast_card(&mut g, P0, cd, "hand", ctx).map(sim_core::engine::cast::CastOutcome::resolved)
                     }
                 }
             }));

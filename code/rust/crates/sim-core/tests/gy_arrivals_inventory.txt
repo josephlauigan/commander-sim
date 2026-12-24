@@ -40,8 +40,6 @@ impls/mine.rs | led_wheel_go | 1 | ticket |
 impls/mine.rs | momentary_blink_cast | 1 | ticket | 
 impls/mine.rs | necro_flash_go | 1 | ticket | 
 impls/mine.rs | twinflame_go | 1 | ticket | 
-impls/partials.rs | cast_mode | 1 | ticket | 
-impls/partials.rs | insight_go | 1 | ticket | 
 impls/partials.rs | wheel | 1 | ticket | 
 impls/rules.rs | fof | 3 | ticket | 
 impls/rules2.rs | grist_plus | 1 | ticket | 

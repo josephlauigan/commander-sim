@@ -1120,7 +1120,7 @@ pub(crate) fn warp_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !crate::engine::mana::pay_cast(g, p, c, 1, "B")?.checked() {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx::default())?;
+    cast_card(g, p, c, "hand", Ctx::default())?.checked();
     let found = g.player(p).perms.iter().copied().find(|&m| g.perm(m).on_bf && g.perm(m).cd == Some(c));
     if let Some(m) = found {
         g.perm_mut(m).data.set(DataKey::Warp, Val::Bool(true));
@@ -1970,7 +1970,7 @@ fn pact_plan(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         lose_life(g, p, life, Some(p), "life", None)?;
     }
     crate::engine::cast::put_mana_record(g, spent);
-    cast_card(g, p, c, "hand", Ctx { face: Some(face), x, ..Ctx::default() })?;
+    cast_card(g, p, c, "hand", Ctx { face: Some(face), x, ..Ctx::default() })?.checked();
     Ok(true)
 }
 

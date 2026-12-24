@@ -420,7 +420,9 @@ fn a_spell_cast_from_the_graveyard_that_is_countered_goes_where_any_spell_does()
     let mut g = game();
     let bs = grave(&mut g, P0, "Brainstorm");
     counterer(&mut g);
-    let resolved = cast::cast_card(&mut g, P0, bs, "mgy", Ctx::default()).unwrap();
+    let resolved = cast::cast_card(&mut g, P0, bs, "mgy", Ctx::default())
+        .map(sim_core::engine::cast::CastOutcome::resolved)
+        .unwrap();
     assert!(!resolved, "countered");
     assert!(in_gy(&g, P0, bs) && !in_exile(&g, P0, bs));
 }
@@ -431,7 +433,8 @@ fn a_spell_marked_exile_instead_is_exiled_when_countered() {
     let bs = grave(&mut g, P0, "Brainstorm");
     counterer(&mut g);
     let ctx = Ctx { gy_exile: true, ..Ctx::default() };
-    let resolved = cast::cast_card(&mut g, P0, bs, "mgy", ctx).unwrap();
+    let resolved =
+        cast::cast_card(&mut g, P0, bs, "mgy", ctx).map(sim_core::engine::cast::CastOutcome::resolved).unwrap();
     assert!(!resolved, "countered");
     assert!(in_exile(&g, P0, bs), "exiled instead of the graveyard");
     assert!(!in_gy(&g, P0, bs));
@@ -442,7 +445,7 @@ fn a_spell_marked_exile_instead_is_exiled_after_it_resolves() {
     let mut g = game();
     let bs = grave(&mut g, P0, "Brainstorm");
     let ctx = Ctx { gy_exile: true, ..Ctx::default() };
-    assert!(cast::cast_card(&mut g, P0, bs, "mgy", ctx).unwrap());
+    assert!(cast::cast_card(&mut g, P0, bs, "mgy", ctx).map(sim_core::engine::cast::CastOutcome::resolved).unwrap());
     assert!(in_exile(&g, P0, bs) && !in_gy(&g, P0, bs));
 }
 
@@ -460,7 +463,9 @@ fn memory_lapse_puts_a_graveyard_cast_spell_on_top_of_the_library() {
         if r.choices.is_empty() { Answer::Yes } else { Answer::Pick(0) }
     }));
     g.humans.add(P1, h);
-    let resolved = cast::cast_card(&mut g, P0, bs, "mgy", Ctx::default()).unwrap();
+    let resolved = cast::cast_card(&mut g, P0, bs, "mgy", Ctx::default())
+        .map(sim_core::engine::cast::CastOutcome::resolved)
+        .unwrap();
     assert!(!resolved, "countered");
     assert!(!in_gy(&g, P0, bs), "not the graveyard: Memory Lapse puts it on top of its owner's library");
     assert!(g.player(P0).library.contains(&bs));

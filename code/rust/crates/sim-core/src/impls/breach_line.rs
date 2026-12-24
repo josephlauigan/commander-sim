@@ -570,7 +570,7 @@ pub fn breach_line(g: &mut Game, p: PlayerId, execute: bool) -> Res<bool> {
                 if !pay_line(g, p, c, 1, "R")? {
                     break;
                 }
-                if !cast_card(g, p, c, "hand", Ctx::default())? || !has(g, p, Tag::Breach) {
+                if !cast_card(g, p, c, "hand", Ctx::default())?.resolved() || !has(g, p, Tag::Breach) {
                     crate::glog!(g, "    ...Underworld Breach is stopped");
                     break;
                 }
@@ -592,14 +592,14 @@ pub fn breach_line(g: &mut Game, p: PlayerId, execute: bool) -> Res<bool> {
                 g.jeska_mana = true; // in the line it's always the mana mode
                 let r = cast_card(g, p, c, zone_sym(zone), Ctx::default());
                 g.jeska_mana = false;
-                r?;
+                r?.checked();
             }
             LineAct::Setup => {
                 let (c, gn, pips) = st.setup_hand.clone().unwrap();
                 if !pay_line(g, p, c, gn, &pips)? {
                     break;
                 }
-                cast_card(g, p, c, "hand", Ctx::default())?;
+                cast_card(g, p, c, "hand", Ctx::default())?.checked();
                 if !g
                     .player(p)
                     .perms
@@ -618,7 +618,7 @@ pub fn breach_line(g: &mut Game, p: PlayerId, execute: bool) -> Res<bool> {
                 if !pay_line(g, p, c, gn, &pip)? {
                     break;
                 }
-                cast_card(g, p, c, zone_sym(zone), Ctx::default())?;
+                cast_card(g, p, c, zone_sym(zone), Ctx::default())?.checked();
             }
             LineAct::Card(act) => {
                 let zone = st.w(act).unwrap();
@@ -634,7 +634,7 @@ pub fn breach_line(g: &mut Game, p: PlayerId, execute: bool) -> Res<bool> {
                 }
                 let paid = match pay_for {
                     Some((gn, col)) => pay_line(g, p, c, gn, col)?,
-                    None => crate::engine::cast::pay_free(g, p, c)?.ok(), // (Lotus Petal: {0}, plus any cost increase)
+                    None => crate::engine::cast::pay_free(g, p, c, zone_sym(zone))?.ok(), // (Lotus Petal: {0}, plus any cost increase)
                 };
                 if !paid {
                     break;
@@ -642,7 +642,7 @@ pub fn breach_line(g: &mut Game, p: PlayerId, execute: bool) -> Res<bool> {
                 if act == BRAIN_FREEZE {
                     ctx.mill = mill_plan(p, &line_state(g, p), st.storm as i64 + 1); // as paid for
                 }
-                cast_card(g, p, c, zone_sym(zone), ctx)?; // a ritual floats its own colour (black or red)
+                cast_card(g, p, c, zone_sym(zone), ctx)?.checked(); // a ritual floats its own colour (black or red)
                 if act == PETAL
                     && let Some(m) = perm_named(g, p, PETAL, false)
                 {
@@ -680,10 +680,10 @@ fn line_led(g: &mut Game, p: PlayerId, st: &LineState) -> Res<bool> {
         if zone == Wh::Gy && !escape_fuel(g, p, None) {
             return Ok(false);
         }
-        if !crate::engine::cast::pay_free(g, p, c)?.ok() {
+        if !crate::engine::cast::pay_free(g, p, c, zone_sym(zone))?.ok() {
             return Ok(false); // {0}, and a cost increase is unpaid
         }
-        cast_card(g, p, c, zone_sym(zone), Ctx::default())?;
+        cast_card(g, p, c, zone_sym(zone), Ctx::default())?.checked();
     }
     let Some(m) = perm_named(g, p, LED, true) else { return Ok(false) }; // countered
     let hand = g.player(p).hand.clone();

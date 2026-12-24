@@ -607,7 +607,7 @@ fn gix(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
             let d = g.db.get(c);
             let my_main = g.active == Some(p) && matches!(g.step, Step::Main1 | Step::Main2);
             let land_ok = d.land && my_main && (g.player(p).lands_played as i32) < legal::land_drops(g, p);
-            let spell_ok = !d.land && engine::cast::castable(g, p, c, "hand");
+            let spell_ok = !d.land && engine::cast::castable(g, p, c, "exile");
             let play = (land_ok || spell_ok)
                 && choices::yes_no(
                     g,
@@ -616,15 +616,11 @@ fn gix(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
                 )?;
             if play && land_ok {
                 engine::turn::play_land_card(g, p, c, "plays (Gix)")?;
-            } else if play && engine::cast::pay_free(g, p, c)?.ok() {
+            } else if play && engine::cast::pay_free(g, p, c, "exile")?.ok() {
                 g.last_x = 0; // X is 0
-                engine::cast::cast_card(
-                    g,
-                    p,
-                    c,
-                    "lib".into(),
-                    crate::state::Ctx { owner: Some(q), ..Default::default() },
-                )?;
+                if !engine::cast::cast_held(g, p, c, q, Default::default())?.was_cast() {
+                    g.player_mut(q).exile.push(c);
+                }
             } else {
                 g.player_mut(q).exile.push(c);
             }

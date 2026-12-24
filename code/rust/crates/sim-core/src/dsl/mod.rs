@@ -187,7 +187,7 @@ pub fn num(g: &Game, p: PlayerId, n: Option<&Num>, ctx: &DslCtx, src: Option<Per
         "target_toughness" => ctx.snapshot.map_or(2, |s| s.1),
         "target_mv" => ctx.snapshot.map_or(2, |s| s.2 as i32),
         "last_lost" => ctx.lost,
-        "event_spell_mv" => ctx.spell.map_or(2, |c| g.db.get(c).cmc as i32),
+        "event_spell_mv" => ctx.spell.map_or(2, |c| crate::engine::cast::spell_mv(g, c) as i32),
         "source_power" => src.map_or(2, |m| epow(g, m)),
         // --- Tiers 1/2 (lathril): "you gain life equal to its toughness" in an enters trigger (Wolverine Riders)
         "event_toughness" => ctx.event_perm.map_or(0, |m| etgh(g, m).max(0)),

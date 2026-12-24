@@ -461,7 +461,7 @@ fn decay_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 // ================================================================== Annoyed Altisaur (cascade)
 /// cascade: exile cards from the top until a nonland card that costs less (mana value 7 here), cast it free
 fn altisaur_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
-    let mv = g.db.get(c).cmc;
+    let mv = crate::engine::cast::spell_mv(g, c);
     super::legends::cascade(g, p, mv, "Annoyed Altisaur")?;
     Ok(())
 }

@@ -108,7 +108,11 @@ fn putting_a_creature_in_is_not_a_cast_so_the_on_cast_trigger_and_cast_counts_do
     let mut g = tbl();
     let victim = perm(&mut g, P1, "Lyra Dawnbringer");
     let lev = hand(&mut g, P0, &["Cityscape Leveler"])[0];
-    assert!(cast::cast_card(&mut g, P0, lev, "hand", Ctx::default()).unwrap());
+    assert!(
+        cast::cast_card(&mut g, P0, lev, "hand", Ctx::default())
+            .map(sim_core::engine::cast::CastOutcome::resolved)
+            .unwrap()
+    );
     assert!(!on(&g, victim), "control: the cast trigger fires");
     assert_eq!(g.player(P0).spells_this_turn, 1);
     // the Amulet: no cast trigger, no spell counted, no Powerstone for the opponent

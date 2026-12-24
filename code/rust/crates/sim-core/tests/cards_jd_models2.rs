@@ -294,7 +294,11 @@ fn wan_shi_tong_answers_an_opponents_real_search() {
     let h = g.player(P0).hand.len();
     lands(&mut g, P1, "Swamp", 2, false);
     let tutor = hand(&mut g, P1, &["Demonic Tutor"])[0];
-    assert!(sim_core::engine::cast::cast_card(&mut g, P1, tutor, "hand", sim_core::state::Ctx::default()).unwrap());
+    assert!(
+        sim_core::engine::cast::cast_card(&mut g, P1, tutor, "hand", sim_core::state::Ctx::default())
+            .map(sim_core::engine::cast::CastOutcome::resolved)
+            .unwrap()
+    );
     sim_core::engine::life::check_state(&mut g).unwrap();
     assert_eq!(sim_core::engine::values::epow(&g, w), p + 1, "a +1/+1 counter");
     assert_eq!(g.player(P0).hand.len(), h + 1, "and a card");
@@ -366,7 +370,11 @@ fn mnemonic_betrayal_returns_the_uncast_cards_to_their_owners_graveyards() {
     lands(&mut g, P0, "Island", 2, false);
     lands(&mut g, P0, "Swamp", 2, false);
     let mb = hand(&mut g, P0, &["Mnemonic Betrayal"])[0];
-    assert!(sim_core::engine::cast::cast_card(&mut g, P0, mb, "hand", sim_core::state::Ctx::default()).unwrap());
+    assert!(
+        sim_core::engine::cast::cast_card(&mut g, P0, mb, "hand", sim_core::state::Ctx::default())
+            .map(sim_core::engine::cast::CastOutcome::resolved)
+            .unwrap()
+    );
     assert!(g.player(P0).hand.contains(&theirs[0]), "the nonland card can be cast this turn");
     assert!(g.player(P1).exile.contains(&theirs[1]), "the land is exiled");
     assert!(g.player(P0).exile.contains(&mb), "Betrayal exiles itself");
@@ -386,7 +394,11 @@ fn rain_of_filth_lets_lands_be_sacrificed_for_black_mana() {
     lands(&mut g, P0, "Island", 3, true); // tapped: only the sacrifice gets mana out of them
     let rain = hand(&mut g, P0, &["Rain of Filth"])[0];
     assert!(!sim_core::engine::mana::can_pay(&g, P0, 0, "BB", false));
-    assert!(sim_core::engine::cast::cast_card(&mut g, P0, rain, "hand", sim_core::state::Ctx::default()).unwrap());
+    assert!(
+        sim_core::engine::cast::cast_card(&mut g, P0, rain, "hand", sim_core::state::Ctx::default())
+            .map(sim_core::engine::cast::CastOutcome::resolved)
+            .unwrap()
+    );
     assert!(sim_core::impls::t6_blue::rain_of_filth_active(&g, P0));
     assert!(!g.perm(sw[0]).tapped, "(cast_card leaves the payment to its caller)");
     assert!(sim_core::engine::mana::pay(&mut g, P0, 0, "B", false).unwrap());
@@ -405,7 +417,11 @@ fn lands_are_sacrificed_only_when_other_mana_runs_out() {
     quiet_hands(&mut g);
     lands(&mut g, P0, "Swamp", 3, false);
     let rain = hand(&mut g, P0, &["Rain of Filth"])[0];
-    assert!(sim_core::engine::cast::cast_card(&mut g, P0, rain, "hand", sim_core::state::Ctx::default()).unwrap());
+    assert!(
+        sim_core::engine::cast::cast_card(&mut g, P0, rain, "hand", sim_core::state::Ctx::default())
+            .map(sim_core::engine::cast::CastOutcome::resolved)
+            .unwrap()
+    );
     assert!(sim_core::engine::mana::pay(&mut g, P0, 1, "B", false).unwrap());
     assert_eq!(g.player(P0).lands.len(), 3, "the two untapped Swamps tapped, none sacrificed");
 }

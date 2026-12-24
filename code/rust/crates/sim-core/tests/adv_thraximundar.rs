@@ -20,7 +20,9 @@ fn board() -> (Game, PermId) {
 fn commander(g: &mut Game, p: PlayerId, name: &str) -> PermId {
     set_commander(g, p, name);
     let c = card(g, name);
-    assert!(cast::cast_card(g, p, c, "cmd", Ctx::default()).unwrap());
+    assert!(
+        cast::cast_card(g, p, c, "cmd", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+    );
     g.player(p).perms.iter().copied().find(|&m| g.perm(m).on_bf && g.perm(m).is_cmd).unwrap()
 }
 
@@ -347,7 +349,11 @@ fn commander_tax_cast_count_damage_and_zone_flags_survive_undying() {
     zones::die(&mut g, back, "destroy").unwrap();
     assert!(g.player(P0).cmd_zone_of(cmd));
     assert_eq!(mana::cost_of(&g, P0, cmd), (6, "UBR".to_string()));
-    assert!(cast::cast_card(&mut g, P0, cmd, "cmd", Ctx::default()).unwrap());
+    assert!(
+        cast::cast_card(&mut g, P0, cmd, "cmd", Ctx::default())
+            .map(sim_core::engine::cast::CastOutcome::resolved)
+            .unwrap()
+    );
     assert_eq!(g.player(P0).tax_of(cmd), 4);
 }
 
@@ -359,7 +365,11 @@ fn partner_undying_does_not_modify_the_other_commanders_zone_or_tax() {
     let human = card(&g, "Tymna the Weaver");
     assert_eq!(g.player(P0).cmd2, Some(human));
     perm(&mut g, P0, MIK);
-    assert!(cast::cast_card(&mut g, P0, dog, "cmd", Ctx::default()).unwrap());
+    assert!(
+        cast::cast_card(&mut g, P0, dog, "cmd", Ctx::default())
+            .map(sim_core::engine::cast::CastOutcome::resolved)
+            .unwrap()
+    );
     let t = live(&g, P0, "Yoshimaru, Ever Faithful").unwrap();
     // Yoshimaru acquired a counter from no later legendary permanent, so undying is available.
     assert_eq!(g.perm(t).plus, 0);

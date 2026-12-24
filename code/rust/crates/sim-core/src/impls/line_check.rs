@@ -132,17 +132,19 @@ pub struct Takes {
     /// by an alternate win or an emptied library, which a life total that can't change does not stop
     pub alt: bool,
     pub alt_who: Vec<PlayerId>,
+    /// "you win the game": one opponent who says p can't win stops all of it
+    pub outright: bool,
 }
 
 pub type TakesFn = fn(&Game, PlayerId) -> Takes;
 
 impl Takes {
     pub(crate) fn life(who: Vec<PlayerId>) -> Takes {
-        Takes { who, alt: false, alt_who: vec![] }
+        Takes { who, alt: false, alt_who: vec![], outright: false }
     }
 
     pub(crate) fn alt(who: Vec<PlayerId>) -> Takes {
-        Takes { alt_who: who.clone(), who, alt: true }
+        Takes { alt_who: who.clone(), who, alt: true, outright: false }
     }
 
     pub fn none() -> Takes {
@@ -169,6 +171,7 @@ impl Takes {
             }
         }
         self.alt = if self.who.is_empty() { other.alt } else { self.alt && other.alt };
+        self.outright |= other.outright;
         for q in other.who {
             if !self.who.contains(&q) {
                 self.who.push(q);
@@ -218,7 +221,7 @@ pub(crate) fn outright(g: &Game, p: PlayerId) -> Takes {
     if g.opps(p).any(|q| g.player(q).alive && !can_lose(g, q)) {
         return Takes::none();
     }
-    Takes::alt(opps_where(g, p, |_| true))
+    Takes { outright: true, ..Takes::alt(opps_where(g, p, |_| true)) }
 }
 
 /// an attack that grows without bound, with a combat still to come: `one_swing`, one attack step with any number of

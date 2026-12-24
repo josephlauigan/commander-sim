@@ -178,7 +178,7 @@ fn pay_and_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     if !pay_spell(g, p, c, &cost, false)?.checked() {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx::default())?;
+    cast_card(g, p, c, "hand", Ctx::default())?.checked();
     Ok(true)
 }
 

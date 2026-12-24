@@ -1183,7 +1183,7 @@ pub(crate) fn emry_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<b
         return Ok(done);
     }
     crate::glog!(g, "  {} casts {} from the graveyard (Emry)", pname(g, p), g.db.get(c).name);
-    cast_card(g, p, c, "mgy", Ctx::default())?;
+    cast_card(g, p, c, "mgy", Ctx::default())?.checked();
     Ok(true)
 }
 

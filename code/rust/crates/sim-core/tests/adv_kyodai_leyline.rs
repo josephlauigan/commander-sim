@@ -26,7 +26,13 @@ fn leyline(g: &mut Game, p: PlayerId) -> PermId {
 fn paid_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &'static str) {
     let (gn, pi) = parts::cost_of(g, p, c);
     assert!(parts::pay_spell(g, p, c, gn, &pi, false).unwrap(), "payment for {}: {gn} {pi}", g.db.get(c).name);
-    assert!(cast::cast_card(g, p, c, zone.into(), Ctx::default()).unwrap(), "cast {}", g.db.get(c).name);
+    assert!(
+        cast::cast_card(g, p, c, zone.into(), Ctx::default())
+            .map(sim_core::engine::cast::CastOutcome::resolved)
+            .unwrap(),
+        "cast {}",
+        g.db.get(c).name
+    );
 }
 fn choose(g: &mut Game, p: PlayerId, word: &'static str) -> Arc<ScriptHuman> {
     let h = Arc::new(ScriptHuman::from_fn(move |r| {
@@ -353,7 +359,12 @@ fn hybrid_all_assignments_across_catalog_cards() {
             lands(&mut g, P0, "Wastes", generic as usize, false);
             let (gn, pi) = parts::cost_of(&g, P0, c);
             assert!(parts::pay_spell(&mut g, P0, c, gn, &pi, false).unwrap(), "{name}, assignment {mask}: {gn} {pi}");
-            assert!(cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap(), "cast {name}, assignment {mask}");
+            assert!(
+                cast::cast_card(&mut g, P0, c, "hand", Ctx::default())
+                    .map(sim_core::engine::cast::CastOutcome::resolved)
+                    .unwrap(),
+                "cast {name}, assignment {mask}"
+            );
         }
     }
 }
@@ -428,7 +439,11 @@ fn vibrance_pricing_other_game_does_not_rewrite_paid_cast() {
     let _ = parts::cost_of(&other, P0, c);
     let before = g.player(P0).life;
     let opp = g.player(P1).life;
-    assert!(cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
+    assert!(
+        cast::cast_card(&mut g, P0, c, "hand", Ctx::default())
+            .map(sim_core::engine::cast::CastOutcome::resolved)
+            .unwrap()
+    );
     assert_eq!(g.player(P1).life, opp - 3, "other game's estimate cannot change red-paid Vibrance");
     assert_eq!(g.player(P0).life, before);
 }

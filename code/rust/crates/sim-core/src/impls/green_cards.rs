@@ -475,7 +475,7 @@ fn plot_free(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    if !crate::engine::cast::pay_free(g, p, c)?.ok() {
+    if !crate::engine::cast::pay_free(g, p, c, "hand")?.ok() {
         return Ok(false);
     }
     clear_mark(g, p, c);
@@ -484,7 +484,7 @@ fn plot_free(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     g.last_x = 0; // X is 0
     let r = crate::engine::cast::cast_card(g, p, c, "hand", Ctx::default());
     clear_flag(g, p, "green_plot_free");
-    r?;
+    r?.checked();
     Ok(true)
 }
 
@@ -582,7 +582,7 @@ fn lifestream_cast_foretold(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     set_flag(g, p, "green_foretold");
     let r = crate::engine::cast::cast_card(g, p, c, "hand", Ctx::default());
     clear_flag(g, p, "green_foretold");
-    r?;
+    r?.checked();
     Ok(true)
 }
 
@@ -683,7 +683,7 @@ fn spider_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     crate::glog!(g, "  {} returns {} to hand (web-slinging)", pname(g, p), g.perm(m).name);
     crate::engine::zones::bounce(g, m)?;
-    crate::engine::cast::cast_card(g, p, c, "hand", Ctx::default())?;
+    crate::engine::cast::cast_card(g, p, c, "hand", Ctx::default())?.checked();
     Ok(true)
 }
 
@@ -913,7 +913,7 @@ fn hypothesis_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || x < 1 || !crate::ai::brain::pay_x(g, p, c, x, 1, false)? {
         return Ok(false);
     }
-    crate::engine::cast::cast_card(g, p, c, "hand", Ctx { x, ..Ctx::default() })?;
+    crate::engine::cast::cast_card(g, p, c, "hand", Ctx { x, ..Ctx::default() })?.checked();
     Ok(true)
 }
 
