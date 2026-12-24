@@ -129,7 +129,7 @@ protects = ["commander"]
 # the graveyard (a Saga, a board enchantment or a midrange card). Replenish, Resurgent Belief, Starfield of Nyx and the finish pieces
 # need a graveyard or a board, so they are not `pieces`.
 [sets]
-tutors = ["Demonic Tutor", "Vampiric Tutor", "Enlightened Tutor", "Mystical Tutor", "Grim Tutor", "Idyllic Tutor", "Imperial Seal"]
+tutors = ["Demonic Tutor", "Vampiric Tutor", "Enlightened Tutor", "Mystical Tutor", "Grim Tutor", "Imperial Seal"]
 engines = ["Trouble in Pairs", "Mystic Remora"]
 # 2026-12-20 (list change, not simulated): The One Ring left the list for Trouble in Pairs, which takes its place in `engines`, the turn-3 wish and the turn-6 prio row (PROVISIONAL, not measured) and joins `enchantments`; Teferi's Protection now protects only the commander.
 # 2026-12-20 (list change, not simulated): Elesh Norn left for Emiel (she was in no set); Overlord of the Mistmoors returns to

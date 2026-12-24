@@ -17,7 +17,6 @@
 1 Chrome Companion (eoe) 236
 1 Command Tower (sld) 1697
 1 Concealed Courtyard (sld) 1372
-1 Conjurer's Closet (inr) 321
 1 Cruel Celebrant (lcc) 267
 1 Dark Matter Manipulator (fra) 340
 1 Diabolic Edict (tmp) 128
@@ -68,7 +67,6 @@
 1 Talisman of Hierarchy (mh1) 233
 1 Tergrid, God of Fright // Tergrid's Lantern (khm) 307
 1 The Masamune (fin) 353
-1 Tithing Blade // Consuming Sepulcher (lci) 128
 1 Toxic Deluge (mh3) 412
 1 Urborg, Tomb of Yawgmoth (ltc) 375
 1 Varragoth, Bloodsky Sire (fca) 37

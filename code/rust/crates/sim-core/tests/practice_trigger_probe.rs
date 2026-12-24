@@ -1013,6 +1013,10 @@ const TO_FIX: &[&str] = &[
 /// listed by the probe but not a gap, each with why
 const FALSE_ALARMS: &[(&str, &str)] = &[
     (
+        "lurrus: Liliana, Dreadhorde General (Activate(0))",
+        "no choice for her controller: the probe drives the -9, where each opponent chooses what they keep (a person who is the opponent is asked, impls/rules.rs); her -4 asks the person through `edict_nth`",
+    ),
+    (
         "mikaeus: Necropotence (Discard)",
         "no choice: Necropotence's mandatory discard trigger exiles the discarded card; a person orders it against their other discard triggers through the trigger-order prompt (tests/cards_gix_discard.rs)",
     ),
