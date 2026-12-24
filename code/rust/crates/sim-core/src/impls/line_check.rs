@@ -191,6 +191,16 @@ pub(crate) fn can_lose(g: &Game, q: PlayerId) -> bool {
     g.player(q).alive && !crate::impls::t0_giada::cant_lose(g, q) && !crate::impls::t6_stax::grace_active(g, q)
 }
 
+/// the damage that takes q out: its life, and under Phyrexian Unlife the poison it still needs too
+pub(crate) fn damage_to_kill(g: &Game, q: PlayerId) -> i32 {
+    let pl = g.player(q);
+    if crate::impls::tymna_cards::unlife(g, q) {
+        pl.life.max(0) + 10i32.saturating_sub(pl.poison as i32).max(0)
+    } else {
+        pl.life.max(1)
+    }
+}
+
 /// unlimited damage aimed at one player at a time
 pub(crate) fn pinged(g: &Game, p: PlayerId) -> Takes {
     Takes::life(opps_where(g, p, |q| targets(g, p, q) && can_kill(g, p, q, Kill::Damage)))

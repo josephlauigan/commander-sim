@@ -196,7 +196,8 @@ fn nightmare_loop_ready(g: &Game, p: PlayerId) -> Ready {
         || !check::enters_work(g, p, true)
         || nightmare_takes(g, p).is_empty()
         || !loop_pays_for_itself(g, p, nm)
-        || crate::impls::common::spell_count_limited(g, g.perm(nm).card())
+        // (the Nightmare is cast again and again: Rule of Law allows one, Lavinia none above the land count)
+        || !check::recasts(g, p, g.perm(nm).card(), "hand")
     {
         return NOT_READY();
     }

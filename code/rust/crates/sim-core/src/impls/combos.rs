@@ -289,7 +289,7 @@ pub static BASE: [Combo; 14] = [
         takes: Some(staff_takes),
     },
     Combo {
-        name: "Karn, the Great Creator + Mycosynth Lattice",
+        name: KARN_LOCK,
         groups: &[&["Karn, the Great Creator"], &["Mycosynth Lattice"]],
         ready: karn,
         mana: (0, ""),
@@ -1687,6 +1687,10 @@ pub fn line_threat(g: &Game, p: PlayerId, c: CardId, x: Option<i32>, i: usize) -
     }
     let heliod = cmb.groups.iter().any(|grp| grp.contains(&"Heliod, Sun-Crowned"));
     let others = || cmb.groups.iter().copied().filter(|grp| !grp.contains(&name));
+    // (whatever else is out: a Ballista cast for too little dies as it enters)
+    if !x_enough(name, x, heliod) {
+        return None;
+    }
     // what the engine itself would do past the cards that stop lines, when any is out; else what the pieces' own
     // texts allow: a piece that cannot do its part, with no other card for it, and the combo cannot happen
     match past_stoppers(g, p, c, i) {
@@ -1700,7 +1704,8 @@ pub fn line_threat(g: &Game, p: PlayerId, c: CardId, x: Option<i32>, i: usize) -
             }
         }
     }
-    let imp = if others().all(|grp| grp.iter().any(|n| piece_in_place(g, p, n, heliod))) {
+    let all_out = others().all(|grp| grp.iter().any(|n| piece_in_place(g, p, n, heliod)));
+    let imp = if all_out || spell_fetches_the_rest(g, p, c, x, i) {
         // Heliod's lifelink costs {1}{W}: without it now (and no lifelink already), the win waits a turn
         if heliod && !heliod_lifelink(g, p) { crate::engine::cast::LIKELY_IMP } else { crate::engine::cast::WIN_IMP }
     } else {
@@ -1710,58 +1715,132 @@ pub fn line_threat(g: &Game, p: PlayerId, c: CardId, x: Option<i32>, i: usize) -
         }
         7.0
     };
+    // (no kill as it goes off: the table still has a turn. A real lock leaves it none)
+    let slow = cmb.takes.is_none() && cmb.name != KARN_LOCK;
+    let imp = if slow { imp.min(crate::engine::cast::LIKELY_IMP) } else { imp };
     let reach = line_reach(g, p, cmb);
     (!reach.is_empty()).then_some((imp, reach))
 }
 
-/// the permanents whose statics stop a line or its finish (Angel's Grace, cast earlier, too)
-const LINE_STOPPERS: &[&str] = &[
-    "Platinum Angel",
-    "Herald of Eternal Dawn",
-    "Hushbringer",
-    "Elesh Norn, Mother of Machines",
-    "Cursed Totem",
-    "Collector Ouphe",
-    "Karn, the Great Creator",
-    "Solemnity",
-    "Pithing Needle",
-    "Phyrexian Revoker",
-    "Rest in Peace",
-    "Narset, Parter of Veils",
-    "Opposition Agent",
-];
+/// the card named n of p's list that spell c itself searches p's library for, as it resolves or enters. Public: p's
+/// list, and that the card lies in nobody's graveyard, exile or battlefield
+fn spell_searches_for(g: &Game, p: PlayerId, c: CardId, x: Option<i32>, n: &str) -> bool {
+    let pl = g.player(p);
+    let Some(t) = pl.deck_names.iter().copied().chain(pl.commanders()).find(|&t| name_of(g, t) == n) else {
+        return false;
+    };
+    let d = g.db.get(t);
+    let wanted = match name_of(g, c) {
+        "Godo, Bandit Warlord" => d.has_subtype("equipment"),
+        "Goblin Engineer" => d.types.has(crate::cards::Types::ARTIFACT),
+        "Finale of Devastation" => d.creature && d.cmc <= x.unwrap_or(0).max(0) as u32,
+        _ => false,
+    };
+    wanted
+        && !g.players.iter().any(|q| {
+            q.gy.contains(&t)
+                || q.exile.contains(&t)
+                || q.perms.iter().chain(&q.lands).any(|&m| g.perm(m).cd == Some(t))
+        })
+}
 
-/// Would the engine's own `ready` offer line i once p's spell c has resolved? Asked only while a card that stops lines
-/// is out, of a copy of the game in which every other piece is at hand (from p's list, so what p really holds is not
-/// read), with and without those cards. Some(true): it would; Some(false): only without them, so they stop it; None:
-/// none of them is out, or the line is not ready here even without them
+/// line i with the pieces that are not out still in p's library, where spell c finds them: does the engine's `ready`
+/// say it goes through? (nobody may limit or take over p's search)
+fn spell_fetches_the_rest(g: &Game, p: PlayerId, c: CardId, x: Option<i32>, i: usize) -> bool {
+    let cmb = all()[i];
+    let name = name_of(g, c);
+    let heliod = cmb.groups.iter().any(|grp| grp.contains(&"Heliod, Sun-Crowned"));
+    let fed = cmb
+        .groups
+        .iter()
+        .filter(|grp| !grp.contains(&name) && !grp.iter().any(|n| piece_in_place(g, p, n, heliod)))
+        .all(|grp| grp.iter().any(|n| spell_searches_for(g, p, c, x, n)));
+    if !fed || crate::engine::hooks::min_search_limit(g, p).is_some() || crate::engine::zones::agent_for(g, p).is_some()
+    {
+        return false;
+    }
+    let mut probe = g.clone();
+    probe.humans = crate::control::Humans::none();
+    probe.log = None;
+    probe_spell(&mut probe, p, c, i, false, 0);
+    ready_and_castable(&probe, p, cmb)
+}
+
+/// the engine's `ready` on a probe, and the casts it names can be made one after another
+fn ready_and_castable(probe: &Game, p: PlayerId, cmb: &Combo) -> bool {
+    let (ok, _, casts) = (cmb.ready)(probe, p);
+    ok && {
+        let zone = |x: CardId| {
+            let pl = probe.player(p);
+            if pl.cmd_zone_of(x) {
+                "cmd"
+            } else if pl.gy.contains(&x) {
+                "gy"
+            } else {
+                "hand"
+            }
+        };
+        casts_in_a_row(probe, p, &casts.iter().map(|&x| (x, zone(x))).collect::<Vec<_>>())
+    }
+}
+
+/// Would p's line i go through once p's spell c has resolved? Asked of copies of the game in which p's hand and library
+/// are made up again from what everyone knows (`public_hand`), with and without whatever could stop it: no list of
+/// cards, the engine's own `ready` and cast checks say what stops. Some(true): it would; Some(false): only without them,
+/// so they stop it; None: nothing that could stop it is out, or it is not ready even without them (the pieces' own texts
+/// then decide)
 fn past_stoppers(g: &Game, p: PlayerId, c: CardId, i: usize) -> Option<bool> {
     let cmb = all()[i];
     let line_card = |n: &str| cmb.groups.iter().any(|grp| grp.contains(&n));
-    let stoppers: Vec<PermId> = g
+    // every permanent of an opponent
+    let theirs: Vec<PermId> = g
         .players
         .iter()
-        .filter(|q| q.alive)
-        .flat_map(|q| q.perms.iter().copied().map(move |m| (q.id, m)))
-        .filter(|&(q, m)| {
-            let x = g.perm(m);
-            !x.phased && LINE_STOPPERS.contains(&x.name) && !(q == p && line_card(x.name))
-        })
-        .map(|x| x.1)
+        .filter(|q| q.alive && q.id != p)
+        .flat_map(|q| q.perms.iter().chain(&q.lands).copied())
+        .filter(|&m| !g.perm(m).phased)
         .collect();
+    // and p's own, no part of the line: one that may stop is taken away alone (Urza makes its Cursed Totem a mana source
+    // too), and all together those that are no source of mana
+    let own: Vec<PermId> =
+        g.player(p).perms.iter().copied().filter(|&m| !g.perm(m).phased && !line_card(g.perm(m).name)).collect();
+    let mana: Vec<PermId> = crate::engine::mana::mana_units(g, p, false)
+        .iter()
+        .filter_map(|u| match u.src {
+            crate::engine::mana::Source::Perm(m) => Some(m),
+            _ => None,
+        })
+        .collect();
+    let idle: Vec<PermId> = own.iter().copied().filter(|m| !mana.contains(m)).collect();
+    let own_may: Vec<PermId> = own.iter().copied().filter(|&m| may_stop(g, m)).collect();
     let grace = crate::sym::intern("stax_grace");
     let graced: Vec<PlayerId> =
         g.opps(p).filter(|&q| g.player(q).flag_turn.get(&grace) == Some(&g.turn_stamp())).collect();
-    if stoppers.is_empty() && graced.is_empty() {
+    let locked = g.silence.is_some_and(|(st, q)| st == g.turn_stamp() && q != p) || !g.player(p).cast_locks.is_empty();
+    // nothing that could stop it is out: the permanents, and what the engine asks by name (a needle on a piece, an
+    // opponent that cannot lose or does not at 0 life, who searches for p and how much)
+    if own_may.is_empty()
+        && graced.is_empty()
+        && !locked
+        && !theirs.iter().any(|&m| may_stop(g, m))
+        && !cmb.groups.iter().any(|grp| grp.iter().any(|n| needled(g, n)))
+        && g.opps(p).all(|q| {
+            !g.player(q).alive || crate::impls::line_check::can_lose(g, q) && !crate::impls::tymna_cards::unlife(g, q)
+        })
+        && crate::engine::zones::agent_for(g, p).is_none()
+        && crate::engine::hooks::min_search_limit(g, p).is_none()
+    {
         return None;
     }
-    // two boards: c still to be cast by the line itself, and c already resolved
-    let ready = |stopped: bool| {
-        [false, true].into_iter().any(|resolved| {
+    // two boards: c still to be cast by the line itself, and c already resolved. `without`: the opponents' permanents
+    // and this turn's locks are gone. `off`: those of p's own are too
+    let goes = |without: bool, off: &[PermId], held: u8| {
+        // (an instant or sorcery leaves nothing on the battlefield: one board)
+        [false, true].into_iter().take(1 + usize::from(g.db.get(c).perm)).any(|resolved| {
             let mut probe = g.clone();
             probe.humans = crate::control::Humans::none();
             probe.log = None;
-            if !stopped {
+            if without {
                 // had Rest in Peace not been there, what it exiled would lie in the graveyard
                 if crate::engine::repl::no_graveyard(&probe, p) {
                     let pl = probe.player_mut(p);
@@ -1769,33 +1848,148 @@ fn past_stoppers(g: &Game, p: PlayerId, c: CardId, i: usize) -> Option<bool> {
                     pl.gy.extend(back);
                     pl.exile.clear();
                 }
-                stoppers.iter().for_each(|&m| probe.perm_mut(m).phased = true);
+                theirs.iter().for_each(|&m| probe.perm_mut(m).phased = true);
                 for &q in &graced {
                     probe.player_mut(q).flag_turn.shift_remove(&grace);
                 }
+                probe.silence = None;
+                probe.player_mut(p).cast_locks.clear();
             }
-            probe_board(&mut probe, p, c, i, resolved);
-            (cmb.ready)(&probe, p).0
+            off.iter().for_each(|&m| probe.perm_mut(m).phased = true);
+            probe_board(&mut probe, p, c, i, resolved, held);
+            ready_and_castable(&probe, p, cmb)
         })
     };
-    if ready(true) { Some(true) } else { ready(false).then_some(false) }
+    // the fewest assumptions first: the payoffs in the library and the mana that is there; then a payoff may be in p's
+    // hand, and last any card nobody sees (`public_hand`). Only when nothing is ready that way, with or without the
+    // stoppers, is mana taken out of the question (a probe with plenty skips the sources a stopper could be stopping)
+    // the fewest assumptions first: the payoffs in the library; then a payoff may be in p's hand, and last any card
+    // nobody sees (`public_hand`)
+    for held in 0..3 {
+        // p's own one at a time (a line may need the others: the Zombie for Gravecrawler), then all of them
+        let stoppers_gone = goes(true, &[], held)
+            || own_may.iter().any(|&m| goes(true, &[m], held))
+            || !own_may.is_empty() && idle.len() > 1 && goes(true, &idle, held);
+        // (what is not ready with the stoppers gone is not ready with them out)
+        if stoppers_gone {
+            return Some(goes(false, &[], held));
+        }
+    }
+    None
 }
 
-/// `past_stoppers`'s board: a card of p's list in hand for each part of line i that is neither out, in hand nor in the
-/// command zone, and spell c off the stack: back in hand, or (`resolved`, a permanent) out
-fn probe_board(probe: &mut Game, p: PlayerId, c: CardId, i: usize, resolved: bool) {
+/// could permanent m stop a line: it has a hook, a replacement effect or a static tag that can stop a cast, a search, a
+/// trigger, an activation, a draw, a graveyard's use, damage or a loss
+fn may_stop(g: &Game, m: PermId) -> bool {
+    use crate::hooks::Event as E;
+    // (a `draw` hook hears draws; the ones that stop or take them are `skip_draw`, `steal_draw` and the Narset tag)
+    const STOPS: [E; 15] = [
+        E::CanCast,
+        E::CastCounter,
+        E::Cost,
+        E::MinCost,
+        E::SearchLimit,
+        E::TriggerCopies,
+        E::ManaLock,
+        E::NoCreatureMana,
+        E::NoArtifactMana,
+        E::NoGraveyard,
+        E::Sba,
+        E::SkipDraw,
+        E::StealDraw,
+        E::PlayerHexproof,
+        E::PreventDamage,
+    ];
+    let x = g.perm(m);
+    crate::engine::repl::stops_lines(g, m)
+        || x.cd.is_some_and(|c| {
+            let d = g.db.get(c);
+            d.tag(Tag::Narset) || g.registry.get(c).is_some_and(|i| STOPS.iter().any(|&e| i.handles(e)))
+        })
+}
+
+/// is an ability of the card named `name` shut by a Needle, a Revoker or a Flute
+fn needled(g: &Game, name: &str) -> bool {
+    crate::engine::values::stopped(g, name) || crate::impls::t6_stax::needle_stops(g, name)
+}
+
+/// the one line that takes nobody out and still ends the game: a lock on every opponent
+const KARN_LOCK: &str = "Karn, the Great Creator + Mycosynth Lattice";
+
+/// the cards a line may win through, besides its own pieces
+const PAYOFFS: [&str; 10] = [
+    "Thassa's Oracle",
+    "Laboratory Maniac",
+    "Walking Ballista",
+    "Staff of Domination",
+    "Stroke of Genius",
+    "Aetherflux Reservoir",
+    "Finale of Devastation",
+    "Craterhoof Behemoth",
+    "Gray Merchant of Asphodel",
+    "Mycosynth Lattice",
+];
+
+/// p's hand and library in a probe, from what everyone knows. Which cards are in neither's sight is public (p's list less
+/// every card in plain sight); how they are split between hand and library, and the library's order, are not. So the
+/// two zones are pooled, sorted, and dealt again: the library keeps its size. `held`: 0, the hand holds only what
+/// `probe_board` adds; 1, the unseen payoffs too; 2, every unseen nonland card
+fn public_hand(probe: &mut Game, p: PlayerId, c: CardId, i: usize, held: u8) {
+    let pl = probe.player(p);
+    let unseen: Vec<CardId> = pl.hand.iter().chain(&pl.library).copied().filter(|&x| x != c).collect();
+    let size = pl.library.len();
+    let payoff = |x: CardId| {
+        let n = name_of(probe, x);
+        PAYOFFS.contains(&n) || SINK_TUTORS.iter().any(|t| t.0 == n)
+    };
+    let (mut hand, mut library): (Vec<CardId>, Vec<CardId>) = unseen.into_iter().partition(|&x| held == 1 && payoff(x));
+    if held == 2 {
+        hand.extend(library.iter().copied().filter(|&x| !probe.db.get(x).land));
+    }
+    // (the pieces and payoffs are the last to be left out of the library)
+    let other = |x: CardId| {
+        let n = name_of(probe, x);
+        !payoff(x) && !is_piece_name(n) && !all()[i].groups.iter().any(|grp| grp.contains(&n))
+    };
+    hand.sort_unstable_by_key(|x| x.0);
+    library.sort_by_cached_key(|&x| (other(x), x.0));
+    library.truncate(size);
+    let pl = probe.player_mut(p);
+    pl.hand.clear();
+    pl.hand.extend(hand);
+    pl.library.clear();
+    pl.library.extend(library);
+}
+
+/// a probe's p: hand and library made up from its list (`public_hand`), spell c off the stack and back in hand, or
+/// (`resolved`, a permanent) out. What was paid for a c that is cast once more is back in the pool
+fn probe_spell(probe: &mut Game, p: PlayerId, c: CardId, i: usize, resolved: bool, held: u8) {
+    let casting = probe.stack.iter().any(|it| it.card == Some(c));
     probe.stack.retain(|it| it.card != Some(c));
+    // (c was cast: it is cast once more below, so its first cast is not counted against it)
+    if let Some((_, cs)) = &mut probe.player_mut(p).turn_casts
+        && let Some(k) = cs.iter().rposition(|&x| x == c)
+    {
+        cs.remove(k);
+    }
+    public_hand(probe, p, c, i, held);
     let pl = probe.player(p);
     let out = pl.perms.iter().chain(&pl.lands).any(|&m| probe.perm(m).cd == Some(c));
     if !out && !pl.cmds_in_zone().any(|x| x == c) {
-        let pl = probe.player_mut(p);
-        if let Some(k) = pl.hand.iter().position(|&x| x == c) {
-            pl.hand.remove(k);
-        }
         if !(resolved && probe.db.get(c).perm && crate::engine::zones::place_quietly(probe, p, c).is_ok()) {
             probe.player_mut(p).hand.push(c);
+            if casting {
+                let cost = crate::engine::mana::cost_of(probe, p, c);
+                probe.player_mut(p).mana.add(crate::engine::pool::Kind::Any, cost.total());
+            }
         }
     }
+}
+
+/// `past_stoppers`'s board: `probe_spell`, and a card of p's list in hand for each part of line i that is neither out, in
+/// hand nor in the command zone
+fn probe_board(probe: &mut Game, p: PlayerId, c: CardId, i: usize, resolved: bool, held: u8) {
+    probe_spell(probe, p, c, i, resolved, held);
     for grp in all()[i].groups {
         let pl = probe.player(p);
         let has = |x: CardId| grp.contains(&name_of(probe, x));
@@ -1804,6 +1998,7 @@ fn probe_board(probe: &mut Game, p: PlayerId, c: CardId, i: usize, resolved: boo
         {
             continue;
         }
+        // (the card stays in the library too: a piece another card of the line searches for is found there)
         let found = pl.deck_names.iter().copied().chain(pl.commanders()).find(|&x| has(x));
         probe.player_mut(p).hand.extend(found);
     }
@@ -1939,10 +2134,14 @@ fn cast_piece_works(g: &Game, p: PlayerId, c: CardId, x: Option<i32>, heliod: bo
         return false;
     }
     if name == "Walking Ballista" {
-        let need = if heliod { 2 } else { 1 };
-        return !repl::solemnity(g) && x.is_none_or(|x| x >= need);
+        return !repl::solemnity(g) && x_enough(name, x, heliod);
     }
     true
+}
+
+/// a Ballista needs counters to live (two beside Heliod, to ping and live)
+fn x_enough(name: &str, x: Option<i32>, heliod: bool) -> bool {
+    name != "Walking Ballista" || x.is_none_or(|x| x >= if heliod { 2 } else { 1 })
 }
 
 /// is the piece `name` in place: a spell on the stack, or a permanent that is there and can do its part

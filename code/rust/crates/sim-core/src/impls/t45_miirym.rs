@@ -330,7 +330,7 @@ pub fn wrathful_deal(g: &mut Game, p: PlayerId, n: i32) -> Res {
     let lethal: Vec<PlayerId> = faces
         .iter()
         .copied()
-        .filter(|&q| g.player(q).life <= n.saturating_mul(mult))
+        .filter(|&q| check::damage_to_kill(g, q) <= n.saturating_mul(mult))
         .filter(|&q| crate::impls::combos::can_kill(g, p, q, crate::impls::combos::Kill::Damage))
         .collect();
     if let Some(q) = max_by(&lethal, |q| g.player(q).life as f64) {
@@ -420,9 +420,9 @@ pub fn chunks_kill(lives: &mut [i32], chunks: usize, n: i32) -> usize {
 fn act_takes(g: &Game, p: PlayerId) -> Takes {
     let mut left = wrathful_wipe(g, 13).into_iter().filter(|x| x.0 == p).count();
     let mut opps = check::pinged(g, p).who;
-    opps.sort_by_key(|&q| g.player(q).life);
+    opps.sort_by_key(|&q| check::damage_to_kill(g, q));
     opps.retain(|&q| {
-        let need = ((g.player(q).life.max(1) + 12) / 13) as usize;
+        let need = ((check::damage_to_kill(g, q) + 12) / 13) as usize;
         let dies = need <= left;
         if dies {
             left -= need;

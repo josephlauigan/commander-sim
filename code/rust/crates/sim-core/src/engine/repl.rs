@@ -134,6 +134,11 @@ fn is(g: &Game, m: PermId, f: ReplFx) -> bool {
     fx(g, m) == Some(f)
 }
 
+/// is m's replacement effect one that stops something from happening: Solemnity's counters, Hushbringer's triggers
+pub(crate) fn stops_lines(g: &Game, m: PermId) -> bool {
+    matches!(fx(g, m), Some(ReplFx::Solemnity | ReplFx::Hushbringer))
+}
+
 // ================================================================== the effects' readers
 /// a permanent's replacement effect applies: on the battlefield, not phased out, its abilities on (614: a static
 /// ability; Stage C made this one rule for every entry)
