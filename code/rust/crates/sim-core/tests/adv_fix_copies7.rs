@@ -584,7 +584,7 @@ fn the_godo_copy_line_still_wins_from_a_godo_without_abilities() {
         perm(&mut g, P0, "Hammer of Nazahn");
         let m = perm(&mut g, P0, "Godo, Bandit Warlord");
         g.perm_mut(m).neutered = neutered;
-        let helm = g.player(P0).perms.iter().copied().find(|&m| &*g.perm(m).name == "Helm of the Host");
+        let helm = g.player(P0).perms.iter().copied().find(|&m| g.perm(m).name == "Helm of the Host");
         if let Some(h) = helm {
             zones::die(&mut g, h, "sac").unwrap();
         }

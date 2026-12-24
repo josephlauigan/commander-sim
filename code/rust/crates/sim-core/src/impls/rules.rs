@@ -221,7 +221,7 @@ pub fn transform_away(g: &mut Game, m: PermId, kind: Sym) -> Res {
         g.rem_src.is_some_and(|a| g.perm(a).on_bf && g.perm(a).cd.is_some_and(|c| g.db.get(c).has_subtype("aura")));
     let x = g.perm_mut(m);
     x.neutered = true;
-    let made = match &*kind {
+    let made = match kind {
         "elk" if !from_aura => "oko",
         "elk" => "elk",
         "coward" => "coward",
