@@ -9042,25 +9042,7 @@
    "pow": 1,
    "tgh": 1,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "activated",
-     "cost": {
-      "mana": "2W",
-      "tap": true,
-      "discard": 1
-     },
-     "effects": [
-      {
-       "do": "gain_life",
-       "n": "target_toughness",
-       "who": "target_controller"
-      }
-     ],
-     "sorcery": false,
-     "once": false
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [],
    "subtypes": [
@@ -9071,9 +9053,9 @@
    "ward": 0,
    "identity": "W",
    "game_changer": false,
-   "source": "scryfall+dsl",
+   "source": "scryfall",
    "unparsed": [
-    "{2}{W}, {T}, Discard a card: Exile target attacking creature. Its controller gains life equal to its toughness.   [partly: exile target attacking creature]"
+    "{2}{W}, {T}, Discard a card: Exile target attacking creature. Its controller gains life equal to its toughness."
    ],
    "derived": {
     "cmc": 2,

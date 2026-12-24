@@ -1300,6 +1300,18 @@ pub fn parse_effects(text: &str) -> (Fx, Vec<String>) {
             bad.push(format!("{pre}{cl}"));
         }
     }
+    // a rider on the removed object ("its controller gains life equal to its toughness") means nothing without the
+    // removal that was refused (Avenger en-Dal)
+    let refused = bad.iter().any(|b| b.starts_with("destroy target ") || b.starts_with("exile target "));
+    let rider = |e: &Obj| {
+        ["who", "n"].iter().any(|k| {
+            matches!(e.get(k), Some(J::Str(s)) if matches!(s.as_str(), "target_controller" | "target_toughness" | "target_power"))
+        })
+    };
+    if refused && effs.iter().any(rider) {
+        effs.clear();
+        bad.push(text);
+    }
     (effs, bad)
 }
 
