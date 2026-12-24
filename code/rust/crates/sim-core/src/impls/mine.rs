@@ -1254,7 +1254,7 @@ pub fn mirror_upkeep(g: &mut Game, p: PlayerId) -> Res {
                 }
             }
             if let Some(kind) = t.str(Tag::Wipe) {
-                let (ol, ml, victim) = wipe_eval(g, p, kind);
+                let (ol, ml, victim) = crate::ai::decks::wipe_eval_of(g, p, kind, Some(c));
                 if ol - 1.2 * ml < 6.0 {
                     continue;
                 }

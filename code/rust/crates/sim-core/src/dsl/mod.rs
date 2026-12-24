@@ -59,6 +59,8 @@ pub struct DslCtx {
     pub lost: i32,
     /// permanents this ability destroyed so far ("for each creature destroyed this way")
     pub destroyed: i32,
+    /// the controller of each creature a mass effect of this ability removed ("its controller draws a card")
+    pub removed: Vec<PlayerId>,
     /// the mana value of the permanent sacrificed to pay for this ability
     pub sacrificed_mv: i32,
     /// `x` is the stand-in 3 (no X was chosen): reading it as "X" is counted in `x_fallbacks`
@@ -302,7 +304,7 @@ pub fn matches(g: &Game, p: PlayerId, m: PermId, f: Option<&Filter>, src: Option
     if f.max_pow.is_some_and(|v| epow(g, m) > v) || f.min_pow.is_some_and(|v| epow(g, m) < v) {
         return false;
     }
-    if f.tapped == Some(true) && !x.tapped {
+    if f.tapped.is_some_and(|t| t != x.tapped) {
         return false;
     }
     if f.nontoken == Some(true) && x.token {
@@ -318,6 +320,22 @@ pub fn matches(g: &Game, p: PlayerId, m: PermId, f: Option<&Filter>, src: Option
         && !((kw == "flying" && x.fly) || has_kw(g, m, kw))
     {
         return false; // "creatures you control with flying" (Alela)
+    }
+    // one of these colours, as the effects left them
+    if f.color
+        .as_deref()
+        .is_some_and(|c| !c.is_empty() && !c.chars().any(|ch| crate::engine::chars::colors(g, m).has(ch)))
+    {
+        return false;
+    }
+    if f.enchanted.is_some_and(|e| e != crate::impls::common::is_enchanted(g, m))
+        || f.counters.is_some_and(|c| c != crate::impls::card_models3::has_counters(g, m))
+        || f.min_tgh.is_some_and(|v| etgh(g, m) < v)
+        || f.max_tgh.is_some_and(|v| etgh(g, m) > v)
+        || f.max_pt.is_some_and(|v| epow(g, m) + etgh(g, m) > v)
+        || f.not_type.as_deref().is_some_and(|t| type_ok(g, m, t) == Some(true))
+    {
+        return false;
     }
     if (f.nonlegendary == Some(true) && crate::cardcode::is_legendary(g, m))
         || (f.legendary == Some(true) && !crate::cardcode::is_legendary(g, m))
@@ -388,6 +406,20 @@ pub fn card_matches_except(g: &Game, c: CardId, f: Option<&Filter>, except: Opti
     }
     if f.tapped == Some(true) || f.attacking == Some(true) || f.token == Some(true) {
         return false; // (a card is no token)
+    }
+    // (no card is enchanted or has counters; its toughness and types are the printed ones)
+    if f.enchanted == Some(true)
+        || f.counters == Some(true)
+        || f.min_tgh.is_some_and(|v| d.tgh < v)
+        || f.max_tgh.is_some_and(|v| d.tgh > v)
+        || f.max_pt.is_some_and(|v| d.pow + d.tgh > v)
+        || f.not_type.as_deref().is_some_and(|t| match t {
+            "enchantment" => d.types.has(Types::ENCHANTMENT),
+            "planeswalker" => d.types.has(Types::PLANESWALKER),
+            _ => false,
+        })
+    {
+        return false;
     }
     if f.nonlegendary == Some(true) && d.tag(Tag::Leg) {
         return false;
@@ -548,6 +580,56 @@ pub fn choose_target(
     if !mine.is_empty() { max_by(&mine, |m| pval(g, m)) } else { max_by(&cands, |m| pval(g, m)) }
 }
 
+/// The filters of the targeted removal card c was compiled to (the spell's or its enters trigger's, every mode's):
+/// what a removal target has to satisfy besides the card's tags ("with toughness 4 or greater" is in no tag). Empty:
+/// nothing compiled says
+fn removal_filters(g: &Game, c: CardId) -> Vec<Filter> {
+    fn walk(effects: &[Effect], out: &mut Vec<Filter>) {
+        for e in effects {
+            if matches!(e.kind.as_str(), "destroy" | "exile" | "bounce" | "tuck")
+                && let Some(s) = &e.what
+                && matches!(s.sel.as_deref(), Some("target"))
+                && let Some(f) = &s.filter
+            {
+                out.push(f.clone());
+            }
+            for mode in &e.modes {
+                walk(mode, out);
+            }
+        }
+    }
+    let mut out = vec![];
+    for a in abilities(g, c).iter() {
+        match a {
+            Ability::Spell { effects } => walk(effects, &mut out),
+            Ability::Triggered { event, source, effects, .. }
+                if event == "etb" && source.as_deref() == Some("self") =>
+            {
+                walk(effects, &mut out)
+            }
+            _ => {}
+        }
+    }
+    out
+}
+
+/// may card c's compiled removal, cast by p, target m? (true when nothing compiled says)
+pub fn removal_allows(g: &Game, p: PlayerId, c: CardId, m: PermId) -> bool {
+    let fs = removal_filters(g, c);
+    fs.is_empty() || fs.iter().any(|f| matches(g, p, m, Some(f), None))
+}
+
+/// the filter of the mass destroy or exile card c's spell was compiled to
+pub fn mass_filter(g: &Game, c: CardId) -> Option<Filter> {
+    abilities(g, c).iter().find_map(|a| match a {
+        Ability::Spell { effects } => effects.iter().find_map(|e| {
+            let s = e.what.as_ref().filter(|_| matches!(e.kind.as_str(), "destroy" | "exile"))?;
+            (s.sel.as_deref() == Some("all")).then(|| s.filter.clone()).flatten()
+        }),
+        _ => None,
+    })
+}
+
 pub fn select(
     g: &Game,
     p: PlayerId,
@@ -594,7 +676,11 @@ fn takes_counted_tokens(f: Option<&Filter>) -> bool {
         && f.keyword.is_none()
         && f.min_pow.is_none()
         && f.max_pow.is_none()
-        && [f.nontoken, f.legendary, f.tapped, f.attacking].iter().all(|&x| x != Some(true))
+        && [f.nontoken, f.legendary, f.tapped, f.attacking, f.enchanted, f.counters].iter().all(|&x| x != Some(true))
+        && f.color.as_deref().is_none_or(str::is_empty)
+        && f.min_tgh.is_none()
+        && f.max_tgh.is_none()
+        && f.max_pt.is_none()
 }
 
 fn snapshot(g: &Game, m: PermId, ctx: &mut DslCtx) {
@@ -748,6 +834,13 @@ fn run(
                 _ => 1,
             };
             crate::cardcode::scry(g, p, k, e.kind == "surveil")?;
+        }
+        "draw_per_removed" => {
+            for q in ctx.removed.clone() {
+                if g.player(q).alive {
+                    zones::draw(g, q, 1, false)?;
+                }
+            }
         }
         "draw" => {
             // practice mode: Braingeyser says "target player draws X cards" (written "you draw" for the AI, which
@@ -953,6 +1046,7 @@ fn run(
                         if !x.on_bf || x.phased {
                             continue;
                         }
+                        let owner = x.owner;
                         let pr = prot.iter().find(|y| y.0 == x.owner).and_then(|y| y.1);
                         if e.kind == "destroy" && crate::engine::removal::shields(g, pr, m) {
                             continue;
@@ -971,6 +1065,9 @@ fn run(
                                 }
                             }
                             _ => zones::tuck(g, m)?,
+                        }
+                        if !g.perm(m).on_bf {
+                            ctx.removed.push(owner);
                         }
                     }
                     Ok(())

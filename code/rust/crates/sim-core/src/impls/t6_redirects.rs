@@ -456,6 +456,21 @@ fn kozilek_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> 
     Ok("gy")
 }
 
+// ================================================================== March of Otherworldly Light
+pub(crate) const MARCH: &str = "March of Otherworldly Light";
+
+/// March of Otherworldly Light ({X}{W}): exile the target artifact, creature or enchantment with mana value X or less.
+/// (Exiling white cards from hand to make it cheaper is not modelled.)
+fn march_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    if let Some(t) = ctx.target.filter(|&t| g.perm(t).on_bf)
+        && crate::human::legal::tgt_ok(g, "ace", t)
+        && crate::engine::values::mana_value(g, t) as i32 <= ctx.x
+    {
+        apply_removal(g, Some(p), t, "exile", Some(c))?;
+    }
+    Ok("gy")
+}
+
 // ================================================================== Eldrazi Confluence
 /// Eldrazi Confluence ({2}{C}{C}, choose three, the same mode may be chosen more than once): the AI spends its three
 /// choices like this. +3/-3 on the opposing creatures worth the most per choice (a creature of toughness 4 to 6 takes
@@ -721,6 +736,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, "Pyrokinesis")?.resolve = Some(pyro_resolve);
     r.card(db, "Scout's Warning")?.resolve = Some(scout_resolve);
     r.card(db, "Kozilek's Command")?.resolve = Some(kozilek_resolve);
+    r.card(db, MARCH)?.resolve = Some(march_resolve);
     r.card(db, "Eldrazi Confluence")?.resolve = Some(confluence_resolve);
     r.card(db, "Get Lost")?.resolve = Some(get_lost_resolve);
     r.card(db, "Erode")?.resolve = Some(erode_resolve);

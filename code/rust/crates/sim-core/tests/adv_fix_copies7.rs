@@ -612,7 +612,6 @@ fn the_godo_copy_line_still_wins_from_a_godo_without_abilities() {
 
 /// each clause's condition is part of what it takes: "that aren't enchanted", "nonenchantment", "white", "artifacts and"
 #[test]
-#[ignore = "adv7: a wipe filter drops its condition, open"]
 fn a_wipe_takes_only_what_its_text_says() {
     let mut bad = vec![];
     // (spell, a creature it does not touch, attach an Aura to it)
@@ -640,7 +639,6 @@ fn a_wipe_takes_only_what_its_text_says() {
 
 /// Elspeth Tirel's -5: "destroy all other permanents except for lands and tokens"
 #[test]
-#[ignore = "adv7: Elspeth Tirel -5 destroys nothing, open"]
 fn elspeth_tirel_destroys_all_but_lands_and_tokens() {
     let mut g = game();
     let e = perm(&mut g, P0, "Elspeth Tirel");

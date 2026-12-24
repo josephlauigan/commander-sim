@@ -5,6 +5,7 @@
 //! spell-cast triggers, drains, anthems, protection, flashback, cost reductions). Every Oracle line it doesn't
 //! understand comes back in `unparsed`.
 
+use crate::dsl_parse::narrowed;
 use crate::json::{J, Obj};
 use crate::py;
 use crate::re::{findall, is, rmatch, search, starts, sub};
@@ -149,6 +150,15 @@ pub fn front(rec: &J) -> (J, Vec<Option<String>>) {
         }
     }
     (rec.clone(), vec![])
+}
+
+/// can the removal tags say which permanents "destroy (or exile) target ..." on this line may take? A colour that must
+/// not be black and a mana value of 4 or less are tags of their own (`nonblack`, `mv4`); the rest is what the ability
+/// language can say
+fn readable_target(line: &str) -> bool {
+    let Some(m) = search(r"(?:destroy|exile) (?:up to one )?(?:another )?(target [^.]*)", line) else { return true };
+    let phrase = sub(r"\bnonblack |with mana value 4 or less", "", m.gs(1));
+    narrowed(&phrase, false).is_some()
 }
 
 fn target_kind(phrase: &str) -> Option<&'static str> {
@@ -461,10 +471,18 @@ pub fn autotag(rec: &J) -> AutoTags {
             r"(destroy|exile) (up to one )?(another )?target ([^.]*?)(\.|$| and | with | you don't| an opponent controls| your opponents control)",
             l,
         ) {
-            if eff && !l.contains("from a graveyard") && !m.gs(4).contains("card") && !m.gs(4).contains("you control") {
+            if eff
+                && !l.contains("from a graveyard")
+                && !m.gs(4).contains("card")
+                && !m.gs(4).contains("you control")
+                && readable_target(l)
+            {
                 if let Some(k) = target_kind(m.gs(4)) {
                     add!("rem", if m.gs(1) == "destroy" { "destroy" } else { "exile" });
                     add!("tgt", k);
+                    if m.gs(4).contains("nonblack") {
+                        add!("nonblack");
+                    }
                     if etb && !spell {
                         add!("etb");
                     }
@@ -549,7 +567,11 @@ pub fn autotag(rec: &J) -> AutoTags {
             hit = true;
         }
         // --- sweepers
-        if is(r"destroy all creatures", l) {
+        if let Some(m) = search(r"(?:destroy|exile) all (creatures[^.]*)", l)
+            && narrowed(&format!("all {}", m.gs(1)), true).is_none()
+        {
+            // a condition nothing here can say: card code or an override, never a wipe of everything
+        } else if is(r"destroy all creatures", l) {
             add!("wipe", "destroy");
             hit = true;
         } else if is(r"exile all creatures", l) {

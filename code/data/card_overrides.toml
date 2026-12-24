@@ -8901,6 +8901,9 @@ note = "draws a card and lets the next creature card this turn be cast as though
 ["Kozilek's Command"]
 paths_ok = "the hand-written resolve does the card; the compiled spell, two of draw / exile a creature (no Spawn, scry, X limit or graveyard exile), never resolves and stays as the AI's value of the card (dsl::card_value) until the AI phase"
 tags = "tokx rem=exile tgt=c draw=1"
+dsl = [
+  { type = "spell", effects = [{ do = "modal", choose = 2, modes = [[{ do = "draw", n = 1, who = "you" }], [{ do = "exile", what = { sel = "target", filter = { type = "creature" }, upto = false } }]] }] },
+]
 status = "Full"
 note = "X = all spare mana; takes the best two of four modes: exile the best opposing creature with mana value X or less, scry X then draw, X 0/1 Eldrazi Spawn, exile up to X creature cards from opposing graveyards (its {X}{C}{C} cost has two real colourless pips: only {C} pays them, never a coloured or any-colour mana; tests/cards_colourless_mana.rs)"
 
@@ -9394,6 +9397,7 @@ status = "Full"
 note = "upkeep Treasure is the compiled upkeep ability; attacks: damage equal to your Treasures (counted as the trigger resolves) to a player it kills, else the most valuable creature or planeswalker it kills (opposing fliers and reach creatures count extra), else the opponent with the least life (impls/smaug.rs)"
 
 ["Rooftop Assassin"]
+tags = "pow=2 fly lifelink flash" # (the reader adds removal of any creature: the condition is in the card code)
 dsl = []
 status = "Full"
 note = "flash, flying, lifelink; enters: destroy the best creature an opponent controls that was dealt damage this turn (combat or burn damage; sheoldred.rs); cast for that when one exists"
@@ -11080,5 +11084,8 @@ status = "Full"
 note = "whenever you discard a card it is exiled from your graveyard under the Bag; {2}, {T}: draw then discard; {4}, {T}, sacrifice: the cards exiled with it return to their owner's hand (the AI uses it when the cards under it are worth it)"
 
 ["March of Otherworldly Light"]
+tags = "rem=exile tgt=ace"
+dsl = []
+paths_ok = "card code resolves it (t6_redirects march_resolve); the rem and tgt tags are what the AI and a person aim with"
 status = "Partial"
-note = "2026-12-23: not modelled: the {X} in its cost and its mana value limit, the cards it can exile besides a creature (artifact, enchantment), and exiling white cards to reduce the cost. The AI casts it for {W} as removal of any creature; a person cannot cast it at all (the optional cost is read as one that must be paid). Proposed, not accepted."
+note = "exiles an artifact, creature or enchantment with mana value X or less (the AI casts it with X = its target's mana value). Not modelled: exiling white cards from hand to make it cheaper. Proposed, not accepted."

@@ -13,7 +13,7 @@ use sim_core::engine::{chars, combat, stack, values, zones};
 use sim_core::hooks::{Call, Event};
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::impls::t3_aurelia;
-use sim_core::state::Game;
+use sim_core::state::{Ctx, Game};
 use sim_core::sym::intern;
 use sim_core::testkit::*;
 
@@ -289,4 +289,149 @@ fn the_ai_values_bag_of_holding_by_the_cards_under_it() {
     assert_eq!(best(0).len(), 1, "{:?}", best(0));
     let five = best(5);
     assert!(five.len() == 2 && five.iter().any(|(u, _)| *u > 3.0), "{five:?}");
+}
+
+// ---- conditions of destroy and exile effects (O3)
+
+fn resolve(g: &mut Game, p: PlayerId, name: &str) {
+    let c = card(g, name);
+    sim_core::engine::cast::resolve(g, p, c, &Ctx::default(), "hand").unwrap();
+    stack::settle_stack(g).unwrap();
+}
+
+#[test]
+fn martyrs_cry_draws_for_each_creatures_controller() {
+    let mut g = game();
+    for q in [P0, P1] {
+        lands(&mut g, q, "Swamp", 1, false);
+        g.player_mut(q).library = vec![card(&g, "Swamp"); 8];
+    }
+    let (a, b, c) = (perm(&mut g, P0, "Serra Angel"), perm(&mut g, P1, "Serra Angel"), perm(&mut g, P1, "Serra Angel"));
+    let green = perm(&mut g, P1, "Llanowar Elves");
+    resolve(&mut g, P0, "Martyr's Cry");
+    assert!(![a, b, c].iter().any(|&m| g.perm(m).on_bf) && g.perm(green).on_bf);
+    assert_eq!((g.player(P0).hand.len(), g.player(P1).hand.len()), (1, 2));
+}
+
+#[test]
+fn the_ai_counts_only_what_a_wipe_takes() {
+    let mut g = game();
+    let a = perm(&mut g, P1, "Serra Angel");
+    let c = card(&g, "Winds of Rath");
+    let value = |g: &Game| sim_core::ai::decks::wipe_eval_of(g, P0, "destroy", Some(c)).0;
+    assert!(value(&g) > 0.0);
+    let aura = perm(&mut g, P0, "Ethereal Armor");
+    g.perm_mut(aura).attached = Some(a);
+    g.auras.push(aura);
+    assert_eq!(value(&g), 0.0, "an enchanted creature survives Winds of Rath");
+    assert_eq!(sim_core::ai::decks::wipe_loss_of(&g, P1, "destroy", P0, Some(c)), 0.0);
+}
+
+#[test]
+fn the_ai_counts_no_indestructible_creature_in_a_destroy_wipe() {
+    let mut g = game();
+    perm(&mut g, P1, "Darksteel Colossus");
+    assert_eq!(sim_core::ai::decks::wipe_eval(&g, P0, "destroy").0, 0.0);
+    assert_eq!(sim_core::ai::decks::wipe_loss(&g, P1, "destroy", P0), 0.0);
+    assert!(sim_core::ai::decks::wipe_eval(&g, P0, "exile").0 > 0.0);
+}
+
+/// what `name`, in P0's hand, may be aimed at, by the AI and by a person
+fn aims(g: &Game, name: &str, kind: &str, tgt: &str) -> (Vec<PermId>, Vec<PermId>) {
+    let c = card(g, name);
+    let ai = sim_core::engine::removal::legal_targets(g, P0, kind, tgt, false, Some(c));
+    let person = sim_core::human::legal::spell_targets(g, P0, c)
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(|t| match t {
+            sim_core::human::Target::Perm(m) => Some(m),
+            _ => None,
+        })
+        .collect();
+    (ai, person)
+}
+
+#[test]
+fn removal_aims_only_at_what_its_text_names() {
+    let mut g = game();
+    // Elves 1/1, Angel 4/4, Courser 2/4
+    let elf = perm(&mut g, P1, "Llanowar Elves");
+    let angel = perm(&mut g, P1, "Serra Angel");
+    let courser = perm(&mut g, P1, "Courser of Kruphix");
+    for name in ["Destroy Evil", "Valorous Stance"] {
+        let (ai, person) = aims(&g, name, "destroy", "c");
+        for tg in [&ai, &person] {
+            assert!(!tg.contains(&elf) && tg.contains(&angel) && tg.contains(&courser), "{name} {tg:?}");
+        }
+    }
+    g.perm_mut(angel).plus = 1;
+    let (ai, person) = aims(&g, "Heartless Act", "destroy", "c");
+    for tg in [&ai, &person] {
+        assert!(tg.contains(&elf) && !tg.contains(&angel), "{tg:?}");
+    }
+}
+
+#[test]
+fn a_removal_whose_condition_nothing_says_aims_at_nothing() {
+    let mut g = game();
+    perm(&mut g, P1, "Serra Angel");
+    for name in ["Power Word Kill", "Divine Verdict"] {
+        let d = g.db.get(card(&g, name));
+        assert!(!d.tags.has(sim_core::tag::Tag::Rem), "{name}");
+    }
+}
+
+#[test]
+fn cut_down_takes_total_power_and_toughness_five_or_less_and_skyclave_no_token() {
+    let mut g = game();
+    let elf = perm(&mut g, P1, "Llanowar Elves");
+    let angel = perm(&mut g, P1, "Serra Angel");
+    let (ai, person) = aims(&g, "Cut Down", "destroy", "c");
+    for tg in [&ai, &person] {
+        assert!(tg.contains(&elf) && !tg.contains(&angel), "{tg:?}");
+    }
+    let t = token(&mut g, P1, 1);
+    let (ai, person) = aims(&g, "Skyclave Apparition", "exile", "nl");
+    for tg in [&ai, &person] {
+        assert!(tg.contains(&elf) && !tg.contains(&t), "{tg:?}");
+    }
+}
+
+#[test]
+fn march_exiles_up_to_the_x_paid() {
+    let mut g = game();
+    let ring = perm(&mut g, P1, "Sol Ring");
+    let angel = perm(&mut g, P1, "Serra Angel"); // mana value 5
+    let c = card(&g, "March of Otherworldly Light");
+    lands(&mut g, P0, "Plains", 5, false);
+    let tg = sim_core::engine::removal::legal_targets(&g, P0, "exile", "ace", false, Some(c));
+    assert!(tg.contains(&ring) && !tg.contains(&angel), "X is at most 4 with five Plains: {tg:?}");
+    lands(&mut g, P0, "Plains", 1, false);
+    hand(&mut g, P0, &["March of Otherworldly Light"]);
+    assert!(sim_core::ai::brain::cast_removal(&mut g, P0, c, &[angel], 0, None).unwrap());
+    stack::settle_stack(&mut g).unwrap();
+    assert!(!g.perm(angel).on_bf && g.perm(ring).on_bf);
+    assert!(g.player(P0).lands.iter().all(|&l| g.perm(l).tapped), "X = 5 and {{W}}");
+}
+
+#[test]
+fn a_person_picks_marchs_x_and_exiles_an_artifact() {
+    let mut g = game();
+    let ring = perm(&mut g, P1, "Sol Ring");
+    let h = std::sync::Arc::new(sim_core::human::script::ScriptHuman::from_fn(|r: &sim_core::control::Request| {
+        if r.kind == "priority" {
+            return sim_core::control::Answer::Action(serde_json::json!({"do": "pass"}));
+        }
+        if r.prompt.contains("choose X") {
+            return sim_core::control::Answer::Pick(r.choices.len() - 1);
+        }
+        sim_core::control::Answer::Pick(0)
+    }));
+    g.humans.add(P0, h.clone());
+    h.set_autopass("all");
+    let c = hand(&mut g, P0, &["March of Otherworldly Light"])[0];
+    g.player_mut(P0).pool.add('W', 3);
+    assert_eq!(sim_core::human::human::cast(&mut g, P0, c, "hand").unwrap(), None);
+    stack::settle_stack(&mut g).unwrap();
+    assert!(!g.perm(ring).on_bf, "{:?}", h.asked());
 }

@@ -41,6 +41,16 @@ pub struct Filter {
     pub color: Option<String>,
     /// Tier 3 (aurelia): "attacking creatures you control" (Blade Historian): only creatures in combat as attackers
     pub attacking: Option<bool>,
+    /// "creatures that aren't enchanted" (Winds of Rath): an Aura is on it, or none is
+    pub enchanted: Option<bool>,
+    /// "with no counters on it" (Heartless Act): false only
+    pub counters: Option<bool>,
+    pub min_tgh: Option<i32>,
+    pub max_tgh: Option<i32>,
+    /// "total power and toughness 5 or less" (Cut Down)
+    pub max_pt: Option<i32>,
+    /// "nonenchantment creatures" (Extinguish All Hope): a card type it must not have
+    pub not_type: Option<String>,
 }
 
 /// A selection: 'self', 'all' matching the filter, a 'target', 'any_target', a 'player', the 'event' permanent.

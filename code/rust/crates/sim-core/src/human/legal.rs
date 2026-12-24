@@ -307,7 +307,8 @@ pub(crate) fn tgt_ok(g: &Game, kind: &str, m: PermId) -> bool {
         "ae" => a || e,
         "blue" => colors_of(g, m).has('U'),
         "ac" => cr || a,
-        _ => cr, // 'c' and anything unknown
+        "ace" => cr || a || e, // March of Otherworldly Light
+        _ => cr,               // 'c' and anything unknown
     }
 }
 
@@ -329,8 +330,7 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<Target>> {
     for q in g.players.iter().filter(|q| q.alive) {
         let reach = |m: PermId| engine::removal::aura_reaches_land(g, kind, m);
         // lands are listed apart: an Aura that may enchant one reaches them, and a creature land is a creature
-        let lands =
-            q.lands.iter().copied().filter(|&l| (g.is_land_creature(l) || reach(l)) && !q.perms.contains(&l));
+        let lands = q.lands.iter().copied().filter(|&l| (g.is_land_creature(l) || reach(l)) && !q.perms.contains(&l));
         for m in q.perms.iter().copied().chain(lands) {
             let x = g.perm(m);
             let land = reach(m) && crate::engine::values::ptypes(g, m).has(Types::LAND);
@@ -346,6 +346,9 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<Target>> {
             {
                 continue;
             }
+            if !crate::dsl::removal_allows(g, p, c, m) {
+                continue;
+            }
             if t.has(Tag::Nonblack) && colors_of(g, m).has('B') {
                 continue;
             }
@@ -354,6 +357,9 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<Target>> {
             }
             if t.has(Tag::Verdict) && !g.in_combat.contains(&m) {
                 continue; // Divine Verdict
+            }
+            if x.token && &*d.name == "Skyclave Apparition" {
+                continue; // "nonland, nontoken permanent"
             }
             if t.has(Tag::Mv4) && engine::values::mana_value(g, m) > 4 {
                 continue;
@@ -525,7 +531,8 @@ fn check_counter_by(g: &Game, p: PlayerId, ctr: CardId, spell: CardId, tapping: 
     }
     let (gn, pips) = engine::stack::counter_cost(g, ctr, Some(spell), Some(p));
     let problem = if tapping {
-        (!mana::can_tap_to_pay(g, p, gn, &pips)).then(|| format!("You can't pay {} by tapping your sources.", mana::cost_text(gn, &pips)))
+        (!mana::can_tap_to_pay(g, p, gn, &pips))
+            .then(|| format!("You can't pay {} by tapping your sources.", mana::cost_text(gn, &pips)))
     } else {
         mana::card_cost_problem(g, p, ctr, gn, &pips)
     };
@@ -695,8 +702,7 @@ fn check_cast_gy_by(g: &Game, p: PlayerId, c: CardId, tapping: bool) -> Option<S
         return Some(format!("Something on the battlefield stops you casting {name} right now."));
     }
     let d = g.db.get(c);
-    if kind == GyKind::Sac3 && g.creature_field(p).filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count() < 3
-    {
+    if kind == GyKind::Sac3 && g.creature_field(p).filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count() < 3 {
         return Some(format!("{name}'s flashback needs three creatures to sacrifice."));
     }
     if let Some(l) = d.tags.int(Tag::Fblife)
@@ -711,7 +717,8 @@ fn check_cast_gy_by(g: &Game, p: PlayerId, c: CardId, tapping: bool) -> Option<S
         return Some(format!("{name} has no creature card to return."));
     }
     if tapping {
-        return (!mana::can_tap_to_pay(g, p, gn, &pips)).then(|| format!("Can't cast {name} from your graveyard: your sources can't pay for it."));
+        return (!mana::can_tap_to_pay(g, p, gn, &pips))
+            .then(|| format!("Can't cast {name} from your graveyard: your sources can't pay for it."));
     }
     mana::card_cost_problem(g, p, c, gn, &pips).map(|why| format!("Can't cast {name} from your graveyard. {why}"))
 }
@@ -844,6 +851,7 @@ pub fn what(kind: &str) -> &'static str {
         "a" => "artifact",
         "cna" => "nonartifact creature",
         "ae" => "artifact or enchantment",
+        "ace" => "artifact, creature or enchantment",
         "blue" => "blue permanent",
         "ac" => "artifact or creature",
         _ => "target",

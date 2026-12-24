@@ -9052,16 +9052,6 @@
      },
      "effects": [
       {
-       "do": "exile",
-       "what": {
-        "sel": "target",
-        "filter": {
-         "type": "creature"
-        },
-        "upto": false
-       }
-      },
-      {
        "do": "gain_life",
        "n": "target_toughness",
        "who": "target_controller"
@@ -9082,7 +9072,9 @@
    "identity": "W",
    "game_changer": false,
    "source": "scryfall+dsl",
-   "unparsed": [],
+   "unparsed": [
+    "{2}{W}, {T}, Discard a card: Exile target attacking creature. Its controller gains life equal to its toughness.   [partly: exile target attacking creature]"
+   ],
    "derived": {
     "cmc": 2,
     "land": false,
@@ -16526,30 +16518,7 @@
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "activated",
-     "cost": {
-      "mana": "1G",
-      "discard": 1
-     },
-     "effects": [
-      {
-       "do": "destroy",
-       "what": {
-        "sel": "target",
-        "filter": {
-         "type": "artifact",
-         "controller": "opp"
-        },
-        "upto": false
-       }
-      }
-     ],
-     "sorcery": false,
-     "once": false
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [
     "channel"
@@ -16559,7 +16528,7 @@
    "ward": 0,
    "identity": "G",
    "game_changer": false,
-   "source": "scryfall+dsl",
+   "source": "scryfall",
    "unparsed": [],
    "derived": {
     "cmc": 0,
@@ -24735,7 +24704,8 @@
        "what": {
         "sel": "target",
         "filter": {
-         "type": "creature"
+         "type": "creature",
+         "keyword": "defender"
         },
         "upto": false
        }
@@ -30837,7 +30807,8 @@
        "what": {
         "sel": "target",
         "filter": {
-         "type": "creature"
+         "type": "creature",
+         "max_pt": 5
         },
         "upto": false
        }
@@ -35211,7 +35182,8 @@
           "what": {
            "sel": "target",
            "filter": {
-            "type": "creature"
+            "type": "creature",
+            "min_tgh": 4
            },
            "upto": false
           }
@@ -36157,30 +36129,11 @@
    "types": "I",
    "generic": 0,
    "pips": "B",
-   "tags": {
-    "rem": "destroy",
-    "tgt": "c"
-   },
+   "tags": {},
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "spell",
-     "effects": [
-      {
-       "do": "destroy",
-       "what": {
-        "sel": "target",
-        "filter": {
-         "type": "creature"
-        },
-        "upto": false
-       }
-      }
-     ]
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [],
    "subtypes": [],
@@ -36188,8 +36141,10 @@
    "ward": 0,
    "identity": "B",
    "game_changer": false,
-   "source": "scryfall+dsl",
-   "unparsed": [],
+   "source": "scryfall",
+   "unparsed": [
+    "Destroy target creature with mana value X."
+   ],
    "derived": {
     "cmc": 1,
     "land": false,
@@ -36306,7 +36261,8 @@
        "what": {
         "sel": "target",
         "filter": {
-         "type": "ae"
+         "type": "ae",
+         "controller": "opp"
         },
         "upto": true
        }
@@ -36917,30 +36873,11 @@
    "types": "I",
    "generic": 3,
    "pips": "W",
-   "tags": {
-    "rem": "destroy",
-    "tgt": "c"
-   },
+   "tags": {},
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "spell",
-     "effects": [
-      {
-       "do": "destroy",
-       "what": {
-        "sel": "target",
-        "filter": {
-         "type": "creature"
-        },
-        "upto": false
-       }
-      }
-     ]
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [],
    "subtypes": [],
@@ -36948,8 +36885,10 @@
    "ward": 0,
    "identity": "W",
    "game_changer": false,
-   "source": "scryfall+dsl",
-   "unparsed": [],
+   "source": "scryfall",
+   "unparsed": [
+    "Destroy target attacking or blocking creature."
+   ],
    "derived": {
     "cmc": 4,
     "land": false,
@@ -42549,8 +42488,9 @@
        "what": {
         "sel": "all",
         "filter": {
-         "type": "land",
-         "other": true
+         "type": "nonland",
+         "other": true,
+         "nontoken": true
         }
        }
       }
@@ -43586,10 +43526,7 @@
    "types": "I",
    "generic": 0,
    "pips": "G",
-   "tags": {
-    "rem": "destroy",
-    "tgt": "nl"
-   },
+   "tags": {},
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
@@ -43612,18 +43549,6 @@
            "upto": false
           }
          }
-        ],
-        [
-         {
-          "do": "destroy",
-          "what": {
-           "sel": "target",
-           "filter": {
-            "type": "enchantment"
-           },
-           "upto": false
-          }
-         }
         ]
        ]
       }
@@ -43639,6 +43564,7 @@
    "game_changer": false,
    "source": "scryfall+dsl",
    "unparsed": [
+    "• destroy target non-aura enchantment",
     "• target creature loses flying until end of turn"
    ],
    "derived": {
@@ -47626,7 +47552,8 @@
        "what": {
         "sel": "all",
         "filter": {
-         "type": "creature"
+         "type": "creature",
+         "not_type": "enchantment"
         }
        }
       }
@@ -49045,26 +48972,7 @@
    "pow": 3,
    "tgh": 3,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "triggered",
-     "effects": [
-      {
-       "do": "destroy",
-       "what": {
-        "sel": "target",
-        "filter": {
-         "type": "creature",
-         "controller": "opp"
-        },
-        "upto": false
-       }
-      }
-     ],
-     "event": "etb",
-     "source": "self"
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [],
    "subtypes": [
@@ -49075,8 +48983,10 @@
    "ward": 0,
    "identity": "B",
    "game_changer": false,
-   "source": "scryfall+dsl",
-   "unparsed": [],
+   "source": "scryfall",
+   "unparsed": [
+    "When ~ enters, destroy target creature an opponent controls that was dealt damage this turn."
+   ],
    "derived": {
     "cmc": 4,
     "land": false,
@@ -51505,18 +51415,6 @@
            "upto": false
           }
          }
-        ],
-        [
-         {
-          "do": "destroy",
-          "what": {
-           "sel": "target",
-           "filter": {
-            "type": "land"
-           },
-           "upto": false
-          }
-         }
         ]
        ]
       }
@@ -51531,7 +51429,9 @@
    "identity": "R",
    "game_changer": false,
    "source": "scryfall+dsl",
-   "unparsed": [],
+   "unparsed": [
+    "• destroy target nonbasic land"
+   ],
    "derived": {
     "cmc": 5,
     "land": false,
@@ -64426,7 +64326,8 @@
           "what": {
            "sel": "target",
            "filter": {
-            "type": "creature"
+            "type": "creature",
+            "counters": false
            },
            "upto": false
           }
@@ -81419,29 +81320,7 @@
    "pow": 2,
    "tgh": 2,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "activated",
-     "cost": {
-      "mana": "1W",
-      "sac": "self"
-     },
-     "effects": [
-      {
-       "do": "exile",
-       "what": {
-        "sel": "target",
-        "filter": {
-         "type": "creature"
-        },
-        "upto": false
-       }
-      }
-     ],
-     "sorcery": false,
-     "once": false
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [
     "flying"
@@ -81454,8 +81333,10 @@
    "ward": 0,
    "identity": "W",
    "game_changer": false,
-   "source": "scryfall+dsl",
-   "unparsed": [],
+   "source": "scryfall",
+   "unparsed": [
+    "{1}{W}, Sacrifice ~: Exile target attacking creature."
+   ],
    "derived": {
     "cmc": 3,
     "land": false,
@@ -86552,32 +86433,12 @@
    "pips": "W",
    "tags": {
     "rem": "exile",
-    "tgt": "c"
+    "tgt": "ace"
    },
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "additional_cost",
-     "text": "as an additional cost to cast ~, you may exile any number of white cards from your hand. ~ costs {2} less to cast for each card exiled this way"
-    },
-    {
-     "type": "spell",
-     "effects": [
-      {
-       "do": "exile",
-       "what": {
-        "sel": "target",
-        "filter": {
-         "type": "creature"
-        },
-        "upto": false
-       }
-      }
-     ]
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [],
    "subtypes": [],
@@ -86585,7 +86446,7 @@
    "ward": 0,
    "identity": "W",
    "game_changer": false,
-   "source": "scryfall+dsl",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 1,
@@ -87169,9 +87030,13 @@
        "what": {
         "sel": "all",
         "filter": {
-         "type": "creature"
+         "type": "creature",
+         "color": "W"
         }
        }
+      },
+      {
+       "do": "draw_per_removed"
       }
      ]
     }
@@ -87184,9 +87049,7 @@
    "identity": "W",
    "game_changer": false,
    "source": "scryfall+dsl",
-   "unparsed": [
-    "Exile all white creatures. For each creature exiled this way, its controller draws a card.   [partly: for each creature exiled this way, its controller draws a card]"
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 2,
     "land": false,
@@ -98520,7 +98383,8 @@
        "what": {
         "sel": "target",
         "filter": {
-         "type": "creature"
+         "type": "creature",
+         "keyword": "defender"
         },
         "upto": false
        }
@@ -105104,7 +104968,7 @@
         "sel": "target",
         "filter": {
          "type": "creature",
-         "kw": "flying"
+         "keyword": "flying"
         },
         "upto": false
        }
@@ -105929,31 +105793,11 @@
    "types": "I",
    "generic": 1,
    "pips": "B",
-   "tags": {
-    "rem": "destroy",
-    "tgt": "c"
-   },
+   "tags": {},
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "spell",
-     "effects": [
-      {
-       "do": "destroy",
-       "what": {
-        "sel": "target",
-        "filter": {
-         "type": "creature",
-         "subtype": "non-dragon"
-        },
-        "upto": false
-       }
-      }
-     ]
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [],
    "subtypes": [],
@@ -105961,8 +105805,10 @@
    "ward": 0,
    "identity": "B",
    "game_changer": false,
-   "source": "scryfall+dsl",
-   "unparsed": [],
+   "source": "scryfall",
+   "unparsed": [
+    "Destroy target non-Angel, non-Demon, non-Devil, non-Dragon creature."
+   ],
    "derived": {
     "cmc": 2,
     "land": false,
@@ -106338,30 +106184,11 @@
    "types": "S",
    "generic": 1,
    "pips": "B",
-   "tags": {
-    "rem": "destroy",
-    "tgt": "c"
-   },
+   "tags": {},
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "spell",
-     "effects": [
-      {
-       "do": "destroy",
-       "what": {
-        "sel": "target",
-        "filter": {
-         "type": "creature"
-        },
-        "upto": false
-       }
-      }
-     ]
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [],
    "subtypes": [],
@@ -106369,8 +106196,10 @@
    "ward": 0,
    "identity": "B",
    "game_changer": false,
-   "source": "scryfall+dsl",
-   "unparsed": [],
+   "source": "scryfall",
+   "unparsed": [
+    "Destroy target nonblack creature that entered since your last turn ended."
+   ],
    "derived": {
     "cmc": 2,
     "land": false,
@@ -108338,31 +108167,11 @@
    "types": "I",
    "generic": 1,
    "pips": "W",
-   "tags": {
-    "rem": "destroy",
-    "tgt": "c"
-   },
+   "tags": {},
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "spell",
-     "effects": [
-      {
-       "do": "destroy",
-       "what": {
-        "sel": "target",
-        "filter": {
-         "type": "creature",
-         "max_pow": 3
-        },
-        "upto": false
-       }
-      }
-     ]
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [],
    "subtypes": [],
@@ -108370,8 +108179,10 @@
    "ward": 0,
    "identity": "W",
    "game_changer": false,
-   "source": "scryfall+dsl",
-   "unparsed": [],
+   "source": "scryfall",
+   "unparsed": [
+    "Destroy target attacking or blocking creature with power 3 or less."
+   ],
    "derived": {
     "cmc": 2,
     "land": false,
@@ -113413,30 +113224,11 @@
    "types": "I",
    "generic": 1,
    "pips": "W",
-   "tags": {
-    "rem": "destroy",
-    "tgt": "c"
-   },
+   "tags": {},
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "spell",
-     "effects": [
-      {
-       "do": "destroy",
-       "what": {
-        "sel": "target",
-        "filter": {
-         "type": "creature"
-        },
-        "upto": false
-       }
-      }
-     ]
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [],
    "subtypes": [],
@@ -113444,8 +113236,10 @@
    "ward": 0,
    "identity": "W",
    "game_changer": false,
-   "source": "scryfall+dsl",
-   "unparsed": [],
+   "source": "scryfall",
+   "unparsed": [
+    "Destroy target creature with power or toughness 4 or greater."
+   ],
    "derived": {
     "cmc": 2,
     "land": false,
@@ -122998,28 +122792,11 @@
    "types": "I",
    "generic": 2,
    "pips": "WW",
-   "tags": {
-    "wipe": "exile"
-   },
+   "tags": {},
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "spell",
-     "effects": [
-      {
-       "do": "exile",
-       "what": {
-        "sel": "all",
-        "filter": {
-         "type": "creature"
-        }
-       }
-      }
-     ]
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [],
    "subtypes": [],
@@ -123027,9 +122804,9 @@
    "ward": 0,
    "identity": "W",
    "game_changer": false,
-   "source": "scryfall+dsl",
+   "source": "scryfall",
    "unparsed": [
-    "Exile all attacking creatures target player controls. That player may search their library for that many basic land cards, put those cards onto the battlefield tapped, then shuffle.   [partly: that player may search their library for that many basic land cards; that player put those cards onto the battlefield tapped; that player]"
+    "Exile all attacking creatures target player controls. That player may search their library for that many basic land cards, put those cards onto the battlefield tapped, then shuffle."
    ],
    "derived": {
     "cmc": 4,
@@ -128496,30 +128273,11 @@
    "types": "I",
    "generic": 0,
    "pips": "W",
-   "tags": {
-    "rem": "destroy",
-    "tgt": "c"
-   },
+   "tags": {},
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "spell",
-     "effects": [
-      {
-       "do": "destroy",
-       "what": {
-        "sel": "target",
-        "filter": {
-         "type": "creature"
-        },
-        "upto": false
-       }
-      }
-     ]
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [],
    "subtypes": [],
@@ -128527,8 +128285,10 @@
    "ward": 0,
    "identity": "W",
    "game_changer": false,
-   "source": "scryfall+dsl",
-   "unparsed": [],
+   "source": "scryfall",
+   "unparsed": [
+    "Destroy target blocked creature."
+   ],
    "derived": {
     "cmc": 1,
     "land": false,
@@ -136905,7 +136665,7 @@
         "sel": "target",
         "filter": {
          "type": "creature",
-         "kw": "flying"
+         "keyword": "flying"
         },
         "upto": false
        }
@@ -136973,7 +136733,8 @@
           "what": {
            "sel": "target",
            "filter": {
-            "type": "creature"
+            "type": "creature",
+            "min_tgh": 4
            },
            "upto": false
           }
@@ -154879,7 +154640,8 @@
           "what": {
            "sel": "target",
            "filter": {
-            "type": "creature"
+            "type": "creature",
+            "min_tgh": 4
            },
            "upto": false
           }
@@ -156515,9 +156277,7 @@
    "types": "S",
    "generic": 2,
    "pips": "BG",
-   "tags": {
-    "wipe": "destroy"
-   },
+   "tags": {},
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
@@ -156525,20 +156285,6 @@
     {
      "type": "additional_cost",
      "text": "as an additional cost to cast ~, pay x life"
-    },
-    {
-     "type": "spell",
-     "effects": [
-      {
-       "do": "destroy",
-       "what": {
-        "sel": "all",
-        "filter": {
-         "type": "creature"
-        }
-       }
-      }
-     ]
     }
    ],
    "start_loyalty": null,
@@ -156549,7 +156295,9 @@
    "identity": "BG",
    "game_changer": false,
    "source": "scryfall+dsl",
-   "unparsed": [],
+   "unparsed": [
+    "Destroy all artifacts and creatures with mana value X or less."
+   ],
    "derived": {
     "cmc": 4,
     "land": false,
@@ -159217,8 +158965,6 @@
    "generic": 1,
    "pips": "C",
    "tags": {
-    "rem": "exile",
-    "tgt": "c",
     "ctr": "ise"
    },
    "pow": 0,
@@ -159232,18 +158978,6 @@
        "do": "modal",
        "choose": 1,
        "modes": [
-        [
-         {
-          "do": "exile",
-          "what": {
-           "sel": "target",
-           "filter": {
-            "type": "creature"
-           },
-           "upto": false
-          }
-         }
-        ],
         [
          {
           "do": "counter_spell",
@@ -159282,6 +159016,7 @@
    "game_changer": false,
    "source": "scryfall+dsl",
    "unparsed": [
+    "• exile target creature with power or toughness 1 or less",
     "• it has \"sacrifice this token: add {c}.\""
    ],
    "derived": {
@@ -161687,7 +161422,8 @@
        "what": {
         "sel": "all",
         "filter": {
-         "type": "creature"
+         "type": "creature",
+         "enchanted": false
         }
        }
       }

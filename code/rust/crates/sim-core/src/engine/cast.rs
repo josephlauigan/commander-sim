@@ -33,7 +33,9 @@ pub enum Fodder {
 pub fn sac_fodder(g: &Game, p: PlayerId, what: &str, exclude: Option<PermId>) -> Option<Fodder> {
     let art = what.contains("artifact") || what == "permanent";
     let cre = what.contains("creature") || what == "permanent";
-    let mut cands: Vec<PermId> = g.creature_field(p).copied()
+    let mut cands: Vec<PermId> = g
+        .creature_field(p)
+        .copied()
         .filter(|&m| {
             let x = g.perm(m);
             Some(m) != exclude
@@ -95,7 +97,9 @@ pub fn additional_cost(g: &mut Game, p: PlayerId, c: CardId, dry: bool) -> Res<b
             // of the kind but one that can't be sacrificed; a Treasure counts for an artifact cost
             let art = what.contains("artifact") || what == "permanent";
             let cre = what.contains("creature") || what == "permanent";
-            let mut cands: Vec<PermId> = g.creature_field(p).copied()
+            let mut cands: Vec<PermId> = g
+                .creature_field(p)
+                .copied()
                 .filter(|&m| {
                     let x = g.perm(m);
                     !x.phased
@@ -793,10 +797,13 @@ pub fn spell_imp(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> (f64, Vec<(Play
     // (an Aura that is cast with its host as a target, Power Artifact, keeps the importance it has with no target: the
     // importance of a spell that aims at a permanent is that permanent's, which it is not)
     if let Some(w) = t.str(Tag::Wipe) {
+        let only = crate::dsl::mass_filter(g, c);
         let aff = g
             .opps(p)
             .map(|q| {
-                let v: f64 = g.creature_field(q)
+                let v: f64 = g
+                    .creature_field(q)
+                    .filter(|&&m| only.as_ref().is_none_or(|f| crate::dsl::matches(g, p, m, Some(f), None)))
                     .filter(|&&m| g.is_creature(m) || matches!(w, "rift" | "rebuke"))
                     .map(|&m| pval(g, m))
                     .sum();
@@ -1152,13 +1159,11 @@ pub fn flashback_grant(g: &mut Game, p: PlayerId) -> Res {
         .copied()
         .filter(|&x| {
             let d = g.db.get(x);
-            (d.instant || d.sorcery)
-                && ![Tag::Ctr, Tag::Fbgrant, Tag::Rem, Tag::Wipe].iter().any(|&k| d.tag(k))
-                && {
-                    // the card's mana cost as the base of the pipeline (601.2f: taxes, Emet-Selch's reduction)
-                    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, x, d.generic, &d.pips);
-                    can_pay_spell(g, p, x, gn, &pips, false)
-                }
+            (d.instant || d.sorcery) && ![Tag::Ctr, Tag::Fbgrant, Tag::Rem, Tag::Wipe].iter().any(|&k| d.tag(k)) && {
+                // the card's mana cost as the base of the pipeline (601.2f: taxes, Emet-Selch's reduction)
+                let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, x, d.generic, &d.pips);
+                can_pay_spell(g, p, x, gn, &pips, false)
+            }
         })
         .collect();
     let Some(x) = max_by(&cs, |c| {
@@ -1415,8 +1420,7 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
         }
     }
     if t.has(Tag::Rishkar) {
-        let cr: Vec<PermId> =
-            g.creature_field(p).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
+        let cr: Vec<PermId> = g.creature_field(p).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
         let n = cr.iter().map(|&m| epow(g, m)).max().unwrap_or(0);
         draw(g, p, n.max(0) as u32, false)?;
         let free: Vec<CardId> = g
@@ -1562,8 +1566,7 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
     }
     if t.has(Tag::Drawcre) {
         // Shamanic Revelation
-        let cr: Vec<PermId> =
-            g.creature_field(p).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
+        let cr: Vec<PermId> = g.creature_field(p).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
         draw(g, p, cr.len() as u32, false)?;
         let big = cr.iter().filter(|&&m| epow(g, m) >= 4).count() as i32;
         gain(g, p, 4 * big)?;

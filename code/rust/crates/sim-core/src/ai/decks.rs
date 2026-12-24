@@ -10,7 +10,7 @@ use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::removal::legal_targets;
 use crate::engine::stack::counter_window;
 use crate::engine::tutors::card_worth;
-use crate::engine::values::{army_of, epow, etgh, find, has, pval, silenced, threat};
+use crate::engine::values::{army_of, epow, etgh, find, has, indestructible, pval, silenced, threat};
 use crate::engine::zones::{counter_token_value, max_by, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt};
@@ -542,12 +542,14 @@ pub struct WipeRule {
     victim: Option<PlayerId>,
     /// the sweepers of impls/sweepers.rs (Crippling Fear, Widespread Brutality, Chandra's Ignition)
     ext: Option<crate::impls::sweepers::Sweep>,
+    /// what the wipe spell's compiled text says it takes ("creatures that aren't enchanted")
+    only: Option<crate::dsl::model::Filter>,
 }
 
 impl WipeRule {
     pub fn new(g: &Game, caster: PlayerId, kind: &str) -> WipeRule {
         let kind = crate::sym::intern(kind);
-        let mut r = WipeRule { kind, caster, modes: vec![], biggest: None, x: 0, victim: None, ext: None };
+        let mut r = WipeRule { kind, caster, modes: vec![], biggest: None, x: 0, victim: None, ext: None, only: None };
         match kind {
             k if crate::impls::sweepers::is_kind(k) => {
                 r.ext = Some(crate::impls::sweepers::Sweep::new(g, caster, k, false))
@@ -564,6 +566,12 @@ impl WipeRule {
             _ => {}
         }
         r
+    }
+
+    /// `new` for the wipe spell `card`: its compiled condition narrows what it hits
+    pub fn of(g: &Game, caster: PlayerId, kind: &str, card: Option<CardId>) -> WipeRule {
+        let only = card.and_then(|c| crate::dsl::mass_filter(g, c));
+        WipeRule { only, ..WipeRule::new(g, caster, kind) }
     }
 
     /// does it take q's counted tokens (the artifact tokens kept as counts)?
@@ -592,13 +600,7 @@ impl WipeRule {
             "rift" => q != self.caster,
             "rebuke" => Some(q) == self.victim,
             k => {
-                if !g.is_creature(m) || Some(m) == self.biggest {
-                    return false;
-                }
-                // a destroy or damage wipe does nothing to a creature under its controller's Eldrazi Monument
-                if matches!(k, "destroy" | "dmg13" | "austere" | "nib")
-                    && crate::impls::marchesa::monument_shields(g, m)
-                {
+                if !g.is_creature(m) || Some(m) == self.biggest || !taken(g, self.caster, self.only.as_ref(), k, m) {
                     return false;
                 }
                 match k {
@@ -610,6 +612,17 @@ impl WipeRule {
             }
         }
     }
+}
+
+/// does a wipe of kind k by `caster` take creature m, as far as its condition (`only`) and m's indestructibility go?
+fn taken(g: &Game, caster: PlayerId, only: Option<&crate::dsl::model::Filter>, k: &str, m: PermId) -> bool {
+    // a destroy or damage wipe does nothing to an indestructible creature (an Eldrazi Monument's too)
+    if matches!(k, "destroy" | "dmg13" | "austere" | "austere2" | "nib")
+        && (indestructible(g, m) || crate::impls::marchesa::monument_shields(g, m))
+    {
+        return false;
+    }
+    only.is_none_or(|f| crate::dsl::matches(g, caster, m, Some(f), None))
 }
 
 /// Farewell's and Austere Command's modes: does the wipe hit m?
@@ -627,7 +640,12 @@ fn mode_hit(g: &Game, modes: &[Sym], m: PermId) -> bool {
 /// ais.wipe_loss: what q loses to caster's wipe of this kind, by the wipe's own rule: bounced cards count half (they
 /// can be recast), and a reanimator's bombs count less unless exiled
 pub fn wipe_loss(g: &Game, q: PlayerId, kind: &str, caster: PlayerId) -> f64 {
-    let rule = WipeRule::new(g, caster, kind);
+    wipe_loss_of(g, q, kind, caster, None)
+}
+
+/// `wipe_loss` for the wipe spell `card`
+pub fn wipe_loss_of(g: &Game, q: PlayerId, kind: &str, caster: PlayerId, card: Option<CardId>) -> f64 {
+    let rule = WipeRule::of(g, caster, kind, card);
     let mut loss = 0.0;
     for &m in g.creature_field(q) {
         let x = g.perm(m);
@@ -649,6 +667,11 @@ pub fn wipe_loss(g: &Game, q: PlayerId, kind: &str, caster: PlayerId) -> f64 {
 
 /// ais.wipe_eval: (what the opponents lose, what p loses, the one player a one-player wipe hits)
 pub fn wipe_eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerId>) {
+    wipe_eval_of(g, p, kind, None)
+}
+
+/// `wipe_eval` for the wipe spell `card`
+pub fn wipe_eval_of(g: &Game, p: PlayerId, kind: &str, card: Option<CardId>) -> (f64, f64, Option<PlayerId>) {
     if crate::impls::sweepers::is_kind(kind) {
         return crate::impls::sweepers::eval(g, p, kind);
     }
@@ -714,16 +737,11 @@ pub fn wipe_eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerI
         x = epow(g, b);
     }
     let (mut ol, mut ml) = (0.0, 0.0);
+    let only = card.and_then(|c| crate::dsl::mass_filter(g, c));
     for &q in &alive {
         for &m in g.creature_field(q) {
             let pm = g.perm(m);
-            if !g.is_creature(m) || pm.phased || Some(m) == biggest {
-                continue;
-            }
-            // a destroy or damage wipe does nothing to a creature under its controller's Eldrazi Monument
-            if matches!(kind, "destroy" | "dmg13" | "austere" | "austere2" | "nib")
-                && crate::impls::marchesa::monument_shields(g, m)
-            {
+            if !g.is_creature(m) || pm.phased || Some(m) == biggest || !taken(g, p, only.as_ref(), kind, m) {
                 continue;
             }
             let cmc = pm.cd.map(|_| crate::engine::values::mana_value(g, m));

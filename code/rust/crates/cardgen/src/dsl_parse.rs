@@ -221,6 +221,105 @@ fn card_filt(phrase: &str) -> Obj {
     f
 }
 
+/// A selection from the words of a destroy, exile or bounce effect. None when the words carry a condition the filter
+/// cannot say: compiled without it the effect would reach more than the card does, so it stays unread
+pub(crate) fn narrowed(phrase: &str, mass: bool) -> Option<Obj> {
+    let p = phrase.trim().to_lowercase();
+    // "all other permanents except for lands and tokens" (Elspeth Tirel)
+    if search(r"^all other permanents except (?:for )?lands and tokens$", &p).is_some() {
+        return Some(obj! {"sel" => "all", "filter" => obj!{"type" => "nonland", "other" => true, "nontoken" => true}});
+    }
+    if matches!(p.as_str(), "~" | "it" | "this creature" | "this permanent") {
+        return Some(selector(&p));
+    }
+    let mut sel = selector(&p);
+    let mut f = filt(&p);
+    let has = |re: &str| search(re, &p).is_some();
+    // the conditions the filter has a field for
+    if let Some(m) = search(r"\b(white|blue|black|red|green)\b", &p)
+        && !has(r"\bnon-?(white|blue|black|red|green)\b|\b(white|blue|black|red|green) (or|and) ")
+    {
+        let letter = match m.gs(1) {
+            "white" => "W",
+            "blue" => "U",
+            "black" => "B",
+            "red" => "R",
+            _ => "G",
+        };
+        f.set("color", letter);
+    }
+    if has(r"(?:aren't|that are not) enchanted|\bunenchanted\b") {
+        f.set("enchanted", false);
+    } else if has(r"\benchanted\b") {
+        f.set("enchanted", true);
+    }
+    if let Some(m) = search(r"\bnon(artifact|enchantment|planeswalker) (?:creature|permanent)s?\b", &p)
+        && m.gs(1) != "artifact"
+    {
+        f.set("not_type", m.gs(1));
+        f.set("type", if p.contains("creature") { "creature" } else { "permanent" });
+    }
+    // "with total power and toughness 5 or less" (Cut Down)
+    if let Some(m) = search(r"total power and toughness (\d+) or less", &p) {
+        f.set("max_pt", int(m.gs(1)));
+        f.0.retain(|(k, _)| !matches!(k.as_str(), "max_pow" | "min_pow"));
+    }
+    if !f.contains("max_pt") && !has(r"\bpower or toughness\b") {
+        if let Some(m) = search(r"toughness (\d+) or greater", &p) {
+            f.set("min_tgh", int(m.gs(1)));
+        }
+        if let Some(m) = search(r"toughness (\d+) or less", &p) {
+            f.set("max_tgh", int(m.gs(1)));
+        }
+    }
+    if has(r"\bwith no counters on (?:it|them)\b") {
+        f.set("counters", false);
+    }
+    if has(r"\buntapped\b") {
+        f.set("tapped", false);
+    }
+    if f.contains("kw") && !p.contains("without") {
+        f.0.retain(|(k, _)| k != "kw");
+        f.set("keyword", "flying"); // (`kw` is the printed keyword of a card: a permanent is asked what it has)
+    } else if has(r"\bwith defender\b") {
+        f.set("keyword", "defender");
+    }
+    if has(r"\b(that player|target player|target opponent|defending player) controls\b") {
+        if mass {
+            return None; // one player's permanents: the filter names only "you" or every opponent
+        }
+        f.set("controller", "opp");
+    }
+    let said = |k: &str| f.contains(k);
+    let lost = has(r"\b(white|blue|black|red|green)\b") && !said("color")
+        || has(r"\b(multicolored|monocolored)\b")
+        || has(r"\benchanted\b|\bunenchanted\b") && !said("enchanted")
+        || has(r"\bequipped\b")
+        || has(r"\b(attacking|blocking|blocked|unblocked)\b")
+        || has(r"\bwithout\b")
+        || has(r"\bwith (flying|reach|defender|shadow|horsemanship)\b") && !said("keyword")
+        || has(r"\bwith (mana value|converted mana cost)\b") && !(said("max_mv") || said("min_mv"))
+        || has(r"\bpower or toughness\b")
+        || has(r"\btoughness\b") && !(said("max_tgh") || said("min_tgh") || said("max_pt"))
+        || has(r"\bpower\b") && !(said("max_pow") || said("min_pow") || said("max_pt"))
+        || has(r"\bcounters?\b") && !said("counters")
+        || has(
+            r"\bnon-?(white|blue|black|red|green|basic|angel|demon|devil|elf|goblin|zombie|human|vampire|god|spirit|wall|aura|token creature)\b",
+        )
+        || has(r"\bnon-?enchantment\b|\bnonplaneswalker\b") && !said("not_type")
+        || has(
+            r"\b(that (?:was|were|entered|dealt|attacked|blocked|share)|dealt damage|this turn|since|chosen|same name|except|face.down|among)\b",
+        )
+        || has(r"\bx\b");
+    if lost {
+        return None;
+    }
+    if let Some(slot) = sel.get_mut("filter") {
+        *slot = J::Obj(f);
+    }
+    Some(sel)
+}
+
 pub fn selector(phrase: &str) -> Obj {
     let p = phrase.trim().to_lowercase();
     if matches!(p.as_str(), "~" | "it" | "this creature" | "this permanent") {
@@ -422,7 +521,6 @@ static EFFECT_RULES: &[(&str, RuleFn)] = &[
     (
         r"^(destroy|exile) (target|all|each|up to one target|another target|up to one other target|up to (?:one|two|three) target) ([^.]+?)( until (?:~|this [a-z]+) leaves the battlefield)?(?:\. (?:they|it) can't be regenerated)?$",
         |m| {
-            let what = selector(&format!("{} {}", m.gs(2), m.gs(3)));
             if m.gs(3).contains("card") && m.gs(3).contains("graveyard") {
                 return Some(eff(
                     obj! {"do" => "exile_graveyard", "who" => if m.gs(3).contains("target") { "target_player" } else { "each_player" }},
@@ -435,6 +533,7 @@ static EFFECT_RULES: &[(&str, RuleFn)] = &[
             if m.gs(3).contains("graveyard") {
                 return Some(eff(obj! {"do" => "exile_graveyard", "who" => "each_player"}));
             }
+            let what = narrowed(&format!("{} {}", m.gs(2), m.gs(3)), matches!(m.gs(2), "all" | "each"))?;
             if m.gs(1) == "exile" && !m.gs(4).is_empty() {
                 // "... until ~ leaves the battlefield": the card is held by the permanent and comes back (610.3)
                 return Some(eff(obj! {"do" => "exile", "what" => what, "until" => "leaves"}));
@@ -442,6 +541,10 @@ static EFFECT_RULES: &[(&str, RuleFn)] = &[
             Some(eff(obj! {"do" => m.gs(1), "what" => what}))
         },
     ),
+    // Martyr's Cry
+    (r"^for each creature exiled this way, its controller draws a card$", |_| {
+        Some(eff(obj! {"do" => "draw_per_removed"}))
+    }),
     // Bag of Holding: the cards it exiled, not a selection of permanents
     (r"^return all cards exiled with ~ to (?:its|their) owners?'s? hands?$", |_| {
         Some(eff(obj! {"do" => "return_exiled"}))
@@ -451,7 +554,8 @@ static EFFECT_RULES: &[(&str, RuleFn)] = &[
         if ph.contains("card") && ph.contains("graveyard") {
             return Some(eff(obj! {"do" => "regrow", "filter" => card_filt(py::first(ph, "card")), "from" => "yours"}));
         }
-        Some(eff(obj! {"do" => "bounce", "what" => selector(&format!("{} {}", m.gs(1), ph))}))
+        let what = narrowed(&format!("{} {}", m.gs(1), ph), matches!(m.gs(1), "all" | "each"))?;
+        Some(eff(obj! {"do" => "bounce", "what" => what}))
     }),
     (
         r"^(?:return|put) (?:target |up to one target |another target )?([^.]*?)cards? from (your|a|an opponent's|target player's) graveyard (?:to|onto) the battlefield(?: under your control)?(?: tapped)?(?: with (?:a|two|three) (?:additional )?\+1/\+1 counters? on it)?$",

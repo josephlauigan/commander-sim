@@ -440,7 +440,7 @@ fn innkeeper_level_up(g: &mut Game, src: PermId, p: PlayerId, level: i64) -> Res
 }
 
 /// a permanent with counters on it (+1/+1 or -1/-1, loyalty, charge, lore, time, the engine's other counters)
-fn has_counters(g: &Game, m: PermId) -> bool {
+pub(crate) fn has_counters(g: &Game, m: PermId) -> bool {
     let x = g.perm(m);
     x.plus != 0
         || x.loyalty.is_some_and(|l| l > 0)

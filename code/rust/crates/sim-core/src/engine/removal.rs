@@ -78,6 +78,7 @@ fn targets_of(
                 "cna" => is_c && !ty.has(Types::ARTIFACT),
                 "ae" => ty.has(Types::ARTIFACT) || ty.has(Types::ENCHANTMENT),
                 "ac" => is_c || ty.has(Types::ARTIFACT),
+                "ace" => is_c || ty.has(Types::ARTIFACT) || ty.has(Types::ENCHANTMENT),
                 "fe" => {
                     // Crushing Canopy: an enchantment or a creature with flying
                     ty.has(Types::ENCHANTMENT) || (is_c && (g.perm(m).fly || crate::dsl::has_kw(g, m, "flying")))
@@ -119,6 +120,11 @@ fn targets_of(
                 {
                     continue; // mana value at most the Plains you control
                 }
+                if &*s.name == crate::impls::t6_redirects::MARCH
+                    && crate::engine::values::mana_value(g, m) as i32 > crate::ai::brain::max_x(g, p, spell, 1, false)
+                {
+                    continue; // X is its mana value: more than can be paid
+                }
                 if &*s.name == "Depressurize" && crate::engine::values::epow(g, m) > 3 {
                     continue; // -3/-0 must leave it at 0 power or less
                 }
@@ -136,8 +142,11 @@ fn targets_of(
                 res.push(m); // Abrade: destroy target artifact mode
                 continue;
             }
-            if !ok {
+            if !ok || spell.is_some_and(|s| !crate::dsl::removal_allows(g, p, s, m)) {
                 continue;
+            }
+            if g.perm(m).token && st.is_some_and(|s| &*s.name == "Skyclave Apparition") {
+                continue; // "nonland, nontoken permanent"
             }
             if mv4 && crate::engine::values::mana_value(g, m) > 4 {
                 continue;

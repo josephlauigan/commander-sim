@@ -888,6 +888,15 @@ fn glitters(g: &Game, p: PlayerId, _a: PermId, _m: PermId) -> (i32, i32) {
     (k, k)
 }
 
+/// is an Aura on m (a permanent is "enchanted")
+pub(crate) fn is_enchanted(g: &Game, m: PermId) -> bool {
+    g.auras.iter().any(|&a| g.perm(a).attached == Some(m))
+        || g.players.iter().flat_map(|q| &q.perms).any(|&a| {
+            let x = g.perm(a);
+            x.attached == Some(m) && x.on_bf && x.cd.is_some_and(|c| g.db.get(c).has_subtype("aura"))
+        })
+}
+
 fn coronet_ok(g: &Game, _p: PlayerId, m: PermId) -> bool {
     g.auras.iter().any(|&a| g.perm(a).attached == Some(m))
 }

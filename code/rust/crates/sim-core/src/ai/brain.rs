@@ -726,6 +726,14 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
                 g.last_x = x as i32;
             }
         }
+        if &*d.name == crate::impls::t6_redirects::MARCH {
+            // X = the target's mana value
+            let x = ctx.target.map_or(0, |t| crate::engine::values::mana_value(g, t));
+            if x > 0 && !pay_spell(g, p, c, x, "", cv)? {
+                return Ok(false);
+            }
+            ctx.x = x as i32;
+        }
         if let Some(f) = hook_x {
             let spare = total_mana_spell(g, p, c, cv) / d.xcount;
             let x = f(g, p, c, spare).min(spare);
@@ -1163,6 +1171,15 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
     }
     let t = temp(g, p);
     let target = sample(&mut g.rng, &live, t).unwrap();
+    // March of Otherworldly Light: X is the target's mana value, paid with the cost
+    let x =
+        if &*d.name == crate::impls::t6_redirects::MARCH { crate::engine::values::mana_value(g, target) } else { 0 };
+    if x > 0 {
+        rg += x;
+        if !can_pay_for(g, p, c, rg + extra, &rp, cv) {
+            return Ok(false);
+        }
+    }
     if &*d.name == "Bloodchief's Thirst" && crate::engine::values::mana_value(g, target) > 2 {
         (rg, rp) = crate::engine::mana::cost_of_with(g, p, c, 2, "BB");
         if !can_pay_for(g, p, c, rg + extra, &rp, cv) {
@@ -1199,7 +1216,7 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
     if zone == "lib" {
         g.player_mut(p).library.pop(); // Mystic Forge: cast from the top
     }
-    let mut ctx = Ctx { target: Some(target), rem_kind: kind, ..Ctx::default() };
+    let mut ctx = Ctx { target: Some(target), rem_kind: kind, x: x as i32, ..Ctx::default() };
     if let Some(w) = &gy_way {
         crate::engine::gycast::pay_extra(g, p, w, &discards)?; // --- gycast: after the mana
         crate::engine::gycast::commit(w, &mut ctx);
@@ -1233,7 +1250,7 @@ pub fn wipe_options(g: &Game, p: PlayerId, s: &Situation, eot: bool) -> Vec<Opt>
         {
             continue;
         }
-        let (ol, ml, victim) = decks::wipe_eval(g, p, kind);
+        let (ol, ml, victim) = decks::wipe_eval_of(g, p, kind, Some(c));
         if ol <= 0.0 {
             continue; // hits nothing of theirs (Nibelheim Aflame with no creature of ours)
         }
@@ -1241,8 +1258,8 @@ pub fn wipe_options(g: &Game, p: PlayerId, s: &Situation, eot: bool) -> Vec<Opt>
         // about to lose
         if super::table_fixes::wipevalue_on() && !matches!(kind, "rift" | "rebuke" | "vandal") {
             let theirs: Vec<f64> =
-                g.opps(p).filter(|&q| g.player(q).alive).map(|q| decks::wipe_loss(g, q, kind, p)).collect();
-            if super::table_fixes::wipe_blocked(decks::wipe_loss(g, p, kind, p), &theirs, s.danger) {
+                g.opps(p).filter(|&q| g.player(q).alive).map(|q| decks::wipe_loss_of(g, q, kind, p, Some(c))).collect();
+            if super::table_fixes::wipe_blocked(decks::wipe_loss_of(g, p, kind, p, Some(c)), &theirs, s.danger) {
                 continue;
             }
         }
@@ -2311,7 +2328,7 @@ fn gandalf_wipe_response(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId])
         if !can_pay_spell(g, d, c, cg, &cp, false) {
             continue;
         }
-        let (ol, ml, victim) = decks::wipe_eval(g, d, kind);
+        let (ol, ml, victim) = decks::wipe_eval_of(g, d, kind, Some(c));
         // wipe_eval counts the attackers as board value; the attack we avoid is worth extra
         let swing = ol - 1.2 * ml + 0.5 * incoming as f64;
         if ol > ml && swing / 2.2 - 2.5 + 2.0 * s.danger.min(1.5) > 0.0 && best.is_none_or(|b| swing > b.0) {
