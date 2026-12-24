@@ -968,3 +968,28 @@ fn lattice_counts_each_permanent_once() {
     assert_eq!(values::artifact_count(&g, P1), 8);
     assert!(values::is_artifact_perm(&g, theirs) && values::ptypes(&g, theirs).has(Types::ARTIFACT));
 }
+
+/// two combat damage triggers of Derevi wait together: they untap two permanents, not one of them twice
+#[test]
+#[ignore = "advc7: two waiting triggers of an AI take one target when a person is seated, open"]
+fn two_derevi_triggers_untap_two_permanents() {
+    let mut left = vec![];
+    for person in [false, true] {
+        let mut g = game();
+        g.active = Some(P1);
+        g.step = Step::Combat;
+        if person {
+            answers(&mut g, P0, "", |_| false);
+        }
+        perm(&mut g, P1, "Derevi, Empyrial Tactician");
+        let dorks: Vec<PermId> = ["Bloom Tender", "Selvala, Heart of the Wilds"].map(|n| perm(&mut g, P1, n)).to_vec();
+        let hitters = [perm(&mut g, P1, "Serra Angel"), perm(&mut g, P1, "Serra Angel")];
+        for &m in &dorks {
+            g.perm_mut(m).tapped = true;
+        }
+        sim_core::engine::combat::resolve_combat(&mut g, P1, &hitters, P0, &hitters).unwrap();
+        stack::settle_stack(&mut g).unwrap();
+        left.push(dorks.iter().filter(|&&m| g.perm(m).tapped).count());
+    }
+    assert_eq!(left, [0, 0], "still tapped without a person, and with one");
+}
