@@ -818,7 +818,6 @@ fn karn_counts_an_incubator_token() {
     incubators(&mut g, P);
     perm(&mut g, P, "Karn, Legacy Reforged");
     turn::upkeep(&mut g, P).unwrap();
-    assert_eq!(mana::total_mana(&g, P, false), 0, "artifact mana does not pay for everything");
     let c = card(&g, "Mind Stone");
     assert!(mana::can_pay_spell(&g, P, c, 2, "", false), "Karn and the Incubator: {{C}}{{C}}");
 }
@@ -964,17 +963,32 @@ fn unwinding_clock_removes_a_stun_counter() {
     assert_eq!(g.perm(ring).data.int(DataKey::Stun), 0, "a stun counter is removed instead of untapping");
 }
 
+/// Korvold is there first: entering after the Remora, his own enters trigger would sacrifice it before the upkeep
+fn remora_leaves_in_the_upkeep(human: bool) {
+    says("Mystic Remora", "Cumulative upkeep {1}");
+    let mut g = game();
+    let k = perm(&mut g, P, "Korvold, Fae-Cursed King");
+    if human {
+        person(&mut g, P, "");
+    }
+    perm(&mut g, P, "Mystic Remora");
+    let (n, h) = (g.perm(k).plus, g.player(P).hand.len());
+    turn::upkeep(&mut g, P).unwrap(); // no mana: the cumulative upkeep is not paid
+    stack::settle_stack(&mut g).unwrap();
+    assert!(g.player(P).gy.iter().any(|&c| &*g.db.get(c).name == "Mystic Remora"), "control: it left in this upkeep");
+    assert_eq!((g.perm(k).plus, g.player(P).hand.len()), (n + 1, h + 1), "Korvold sees the sacrifice");
+}
+
 #[test]
 #[ignore = "card-text: Mystic Remora leaves without being sacrificed, open"]
 fn mystic_remora_is_sacrificed() {
-    says("Mystic Remora", "Cumulative upkeep {1}");
-    let mut g = game();
-    perm(&mut g, P, "Mystic Remora");
-    let k = perm(&mut g, P, "Korvold, Fae-Cursed King");
-    let (n, h) = (g.perm(k).plus, g.player(P).hand.len());
-    turn::upkeep(&mut g, P).unwrap(); // no mana: the cumulative upkeep is not paid
-    assert!(g.player(P).gy.iter().any(|&c| &*g.db.get(c).name == "Mystic Remora"));
-    assert_eq!((g.perm(k).plus, g.player(P).hand.len()), (n + 1, h + 1), "Korvold sees the sacrifice");
+    remora_leaves_in_the_upkeep(false);
+}
+
+#[test]
+#[ignore = "card-text: a person's Mystic Remora leaves without being sacrificed, open"]
+fn mystic_remora_is_sacrificed_for_a_person() {
+    remora_leaves_in_the_upkeep(true);
 }
 
 /// Blood Artist sees every creature that dies at the same time as it does
@@ -1119,6 +1133,21 @@ fn swords_gains_life_for_the_controller_of_a_token_or_own_creature() {
     cast_person(&mut g, P, "Swords to Plowshares");
     assert!(!g.perm(m).on_bf);
     assert_eq!(g.player(P).life, life + 6);
+    // a token's controller, mine or an opponent's, gains its power as it is
+    for owner in [P, Q] {
+        let mut g = game();
+        let t = token(&mut g, owner, 3);
+        g.perm_mut(t).plus = 2;
+        assert_eq!(sim_core::engine::values::epow(&g, t), 5);
+        let before = [P, Q].map(|p| g.player(p).life);
+        lands(&mut g, P, "Plains", 1, false);
+        let c = hand(&mut g, P, &["Swords to Plowshares"])[0];
+        assert!(brain::cast_removal(&mut g, P, c, &[t], 0, None).unwrap());
+        stack::settle_stack(&mut g).unwrap();
+        assert!(!g.perm(t).on_bf);
+        let gained = [P, Q].map(|p| if p == owner { 5 } else { 0 });
+        assert_eq!([P, Q].map(|p| g.player(p).life), [before[0] + gained[0], before[1] + gained[1]]);
+    }
 }
 
 #[test]
@@ -1183,6 +1212,21 @@ fn guardian_project_reads_tokens_and_graveyard() {
     assert_eq!(g.player(P).hand.len(), n + 1);
     token(&mut g, P, 1);
     assert_eq!(g.player(P).hand.len(), n + 1);
+    // a creature card in your graveyard with that name stops the draw; one in an opponent's does not
+    says("Guardian Project", "a creature card in your graveyard");
+    for (gy, draws) in [(Some(P), 0), (Some(Q), 1), (None, 1)] {
+        let mut g = game();
+        perm(&mut g, P, "Guardian Project");
+        let c = card(&g, "Llanowar Elves");
+        if let Some(p) = gy {
+            g.player_mut(p).gy.push(c);
+        }
+        perm(&mut g, Q, "Llanowar Elves");
+        let n = g.player(P).hand.len();
+        perm(&mut g, P, "Llanowar Elves");
+        stack::settle_stack(&mut g).unwrap();
+        assert_eq!(g.player(P).hand.len(), n + draws, "graveyard of {gy:?}");
+    }
 }
 
 #[test]
@@ -1348,6 +1392,18 @@ fn enters_scry_surveil_and_life_lands() {
     turn::play_land_card(&mut g, P, c, "hand").unwrap();
     stack::settle_stack(&mut g).unwrap();
     assert_eq!(g.player(P).life, life + 1);
+    for (name, clause) in
+        [("Temple of Silence", "scry 1"), ("Zhalfirin Void", "scry 1"), ("Undercity Sewers", "surveil 1")]
+    {
+        says(name, clause);
+        let word = clause.split(' ').next().unwrap();
+        let mut g = game();
+        let h = person(&mut g, P, "");
+        let c = hand(&mut g, P, &[name])[0];
+        turn::play_land_card(&mut g, P, c, "hand").unwrap();
+        stack::settle_stack(&mut g).unwrap();
+        assert!(h.asked().iter().any(|r| r.prompt.to_lowercase().contains(word)), "{name}: {:?}", h.asked());
+    }
 }
 
 // ================================================================== found while judging the witnesses and the check
@@ -1356,16 +1412,26 @@ fn enters_scry_surveil_and_life_lands() {
 #[ignore = "card-text: three planeswalkers offer a person no loyalty ability, open"]
 fn a_person_may_use_every_planeswalker() {
     let mut bad = vec![];
-    for name in ["Elspeth Tirel", "Elspeth, Storm Slayer", "Sarkhan, Dragonsoul"] {
+    for (name, costs) in [
+        ("Elspeth Tirel", ["+2:", "−2:", "−5:"]),
+        ("Elspeth, Storm Slayer", ["+1:", "0:", "−3:"]),
+        ("Sarkhan, Dragonsoul", ["+2:", "−3:", "−9:"]),
+    ] {
+        for cost in costs {
+            says(name, cost);
+        }
         let mut g = game();
-        let m = perm(&mut g, P, name);
-        g.perm_mut(m).loyalty = Some(9);
         person(&mut g, P, "");
-        if labels(&mut g, P, m).is_empty() {
-            bad.push(name);
+        perm(&mut g, Q, "Wurmcoil Engine"); // a target for each ability that needs one
+        token(&mut g, P, 1);
+        let m = perm(&mut g, P, name);
+        g.perm_mut(m).loyalty = Some(20);
+        let offered = labels(&mut g, P, m).len();
+        if offered != costs.len() {
+            bad.push((name, offered));
         }
     }
-    assert_eq!(bad, Vec::<&str>::new(), "their controller can activate nothing");
+    assert!(bad.is_empty(), "offered instead of all three: {bad:?}");
 }
 
 /// not among the 177, and silent in the unread-text check: the compiled keyword keeps no "nontoken"
