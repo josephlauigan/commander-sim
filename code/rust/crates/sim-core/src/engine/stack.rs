@@ -38,6 +38,13 @@ pub fn queue_triggers(g: &mut Game, entries: Vec<Trigger>) -> Res {
     if g.resolving == 0 { flush_triggers(g) } else { Ok(()) }
 }
 
+/// put `spent` in the record a permanent enters with (`Game::entering_spent`); returns what was there
+fn swap_entering(g: &mut Game, spent: (u32, bool)) -> (u32, bool) {
+    let was = (g.entering_spent, g.entering_colored);
+    (g.entering_spent, g.entering_colored) = spent;
+    was
+}
+
 /// `queue_triggers` without the flush: for a mover that moves several things first (a mill of ten) and flushes at its
 /// end (`flush_if_idle`, or `flush_gy_shuffles` for a graveyard shuffle).
 pub fn queue_triggers_no_flush(g: &mut Game, mut entries: Vec<Trigger>) {
@@ -46,6 +53,7 @@ pub fn queue_triggers_no_flush(g: &mut Game, mut entries: Vec<Trigger>) {
     }
     for t in &mut entries {
         t.cast_etb = g.last_cast_etb;
+        t.cast_spent = (g.entering_spent, g.entering_colored);
     }
     // Effects that make a trigger happen an additional time add up (CR 603.2d: a trigger happens 1 + n times, and such an
     // effect does not apply to what another one made). So each trigger that is not itself a repeat (a Panharmonicon-style
@@ -339,6 +347,7 @@ fn late_order(g: &Game, ts: Vec<Trigger>, late_last: bool) -> Vec<Trigger> {
 /// carry out a trigger's effect
 fn call(g: &mut Game, t: &Trigger) -> Res {
     let prev = std::mem::replace(&mut g.last_cast_etb, t.cast_etb);
+    let prev_spent = swap_entering(g, t.cast_spent);
     let r = match &t.act {
         TrigAct::RivazExile { m } => crate::impls::t45_urdragon::rivaz_exile(g, *m),
         TrigAct::WarpExile { caster, m } => crate::impls::generic_paths::warp_exile(g, *caster, *m),
@@ -365,6 +374,7 @@ fn call(g: &mut Game, t: &Trigger) -> Res {
         TrigAct::GyShuffle { owner, c } => crate::impls::eldrazi_core::gy_shuffle(g, *owner, *c),
     };
     g.last_cast_etb = prev;
+    swap_entering(g, prev_spent);
     r
 }
 
@@ -428,6 +438,7 @@ fn probe_on(g: &mut Game, t: &Trigger, fast: bool) -> Res<Option<Probe>> {
     let saved = (!fast).then(|| (g.players.iter().map(|q| q.stats.clone()).collect::<Vec<_>>(), g.rng.clone()));
     let queued = g.trig_queue.len();
     let prev_ce = std::mem::replace(&mut g.last_cast_etb, t.cast_etb);
+    let prev_spent = swap_entering(g, t.cast_spent);
     let prev = std::mem::replace(&mut g.trig_probe, true);
     let prev_wins = std::mem::take(&mut g.probe_wins);
     let prev_chooses = std::mem::replace(&mut g.probe_chooses, false);
@@ -437,6 +448,7 @@ fn probe_on(g: &mut Game, t: &Trigger, fast: bool) -> Res<Option<Probe>> {
     g.resolving -= 1;
     g.trig_probe = prev;
     g.last_cast_etb = prev_ce;
+    swap_entering(g, prev_spent);
     let wins = std::mem::replace(&mut g.probe_wins, prev_wins);
     let chose = std::mem::replace(&mut g.probe_chooses, prev_chooses);
     if chose && g.probe_audit.is_some() && !chooses_on_push(g, t) {

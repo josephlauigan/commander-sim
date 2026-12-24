@@ -1314,6 +1314,8 @@ pub struct Trigger {
     pub imp: Option<f64>,
     /// an enters trigger of a permanent that was cast
     pub cast_etb: bool,
+    /// and what was spent on that spell, with whether any of it was coloured
+    pub cast_spent: (u32, bool),
     /// one of the additional times an event made this ability trigger (a Panharmonicon-style copy, or a clone that
     /// `stack::queue_triggers` made for Cloud, Delney or Roaming Throne), not the first. The effects add up (CR 603.2d),
     /// so `queue_triggers` makes its own additional triggers only for the ones that are not repeats. Not a copy on the
@@ -1341,6 +1343,7 @@ impl Trigger {
             known: false,
             imp: None,
             cast_etb: false,
+            cast_spent: (0, false),
             repeat: false,
             abs: 0,
             choice: None,

@@ -662,6 +662,8 @@ pub struct Cast {
     pub by: Option<CardId>,
     /// its context as it left the stack (Desertion's controller: `Ctx::desert_to`)
     pub ctx: Ctx,
+    /// the mana spent on it, and whether any of it was coloured: what a permanent it becomes enters with
+    pub(crate) spent: (u32, bool),
 }
 
 impl Cast {
@@ -674,6 +676,8 @@ impl Cast {
         if self.resolves {
             (self.resolves, self.by) = counter_window_by(g, p, c, imp, aff)?;
         }
+        // (a creature cast and entering in response left its own record: this spell's is the one it enters with)
+        (g.entering_spent, g.entering_colored) = self.spent;
         Ok(self.resolves)
     }
 }
@@ -717,7 +721,7 @@ fn cast_unstacked_with(g: &mut Game, p: PlayerId, c: CardId, spell: Ctx) -> Res<
     (g.entering_spent, g.entering_colored) = (mana_spent, mana_colored); // for a permanent it enters as
     // a cast trigger can end p's game (state-based actions are checked before the spell resolves): then it never does
     let resolves = g.player(p).alive && !countered_as_cast(g, p, c, &Ctx { mana_spent, mana_colored, ..spell });
-    Ok(Cast { resolves, by: None, ctx: Ctx::default() })
+    Ok(Cast { resolves, by: None, ctx: Ctx::default(), spent: (mana_spent, mana_colored) })
 }
 
 // ------------------------------------------------------------------ casting triggers
