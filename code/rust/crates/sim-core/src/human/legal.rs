@@ -241,6 +241,7 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
     if let Some(t) = &tg
         && t.is_empty()
         && !d.tag(Tag::Wipe)
+        && open_modes(g, p, c).is_none_or(|x| x.is_empty())
     {
         return Some(format!("{name} has no legal target right now."));
     }
@@ -292,6 +293,10 @@ fn ty_has(g: &Game, m: PermId, t: Types) -> bool {
     }
 }
 
+fn flies(g: &Game, m: PermId) -> bool {
+    g.perm(m).fly || crate::dsl::has_kw(g, m, "flying")
+}
+
 fn tgt_ok(g: &Game, kind: &str, m: PermId) -> bool {
     let cr = g.is_creature(m);
     let (a, pw, e) =
@@ -304,6 +309,11 @@ fn tgt_ok(g: &Game, kind: &str, m: PermId) -> bool {
         "nl" | "p" => true,
         "a" => a,
         "cna" => cr && !a,
+        "cae" => cr || a || e,
+        "fe" => e || cr && flies(g, m),
+        "fa" => a || cr && flies(g, m) && etgh(g, m) <= 4,
+        "fae" => a || e || cr && flies(g, m),
+        "pw" => pw,
         "ae" => a || e,
         "blue" => colors_of(g, m).has('U'),
         "ac" => cr || a,
@@ -318,10 +328,14 @@ pub fn perm_allowed(g: &Game, p: PlayerId, c: CardId, m: PermId) -> bool {
     let tgt = t.str(Tag::Tgt).unwrap_or("c");
     let pips = d.colors;
     let x = g.perm(m);
-    if x.phased || !tgt_ok(g, tgt, m) || !crate::engine::removal::in_target_filter(g, p, c, m, None) {
-        return false;
-    }
-    if t.has(Tag::Alsoart) && !g.is_creature(m) && !ty_has(g, m, Types::ARTIFACT) {
+    // the card's `tgt`, or what another of its modes names (Abrade's artifact, Rip Apart's enchantment)
+    let any_target = t.has(Tag::Face) && tgt == "c" && ty_has(g, m, Types::PLANESWALKER);
+    let fits = (tgt_ok(g, tgt, m) || any_target) && crate::engine::removal::in_target_filter(g, p, c, m, None);
+    let other = t.has(Tag::Alsoart) && ty_has(g, m, Types::ARTIFACT)
+        || crate::engine::removal::spell_modes(d).is_some_and(|(modes, _)| {
+            modes.iter().any(|x| crate::engine::removal::mode_reach(g, p, c, x, m) == Some(true))
+        });
+    if x.phased || !(fits || other) {
         return false;
     }
     if untargetable(g, m)
@@ -336,7 +350,7 @@ pub fn perm_allowed(g: &Game, p: PlayerId, c: CardId, m: PermId) -> bool {
     if t.has(Tag::Evil) && !(ty_has(g, m, Types::ENCHANTMENT) || (g.is_creature(m) && etgh(g, m) >= 4)) {
         return false; // Destroy Evil
     }
-    if t.has(Tag::Verdict) && !g.in_combat.contains(&m) {
+    if t.has(Tag::Verdict) && !crate::engine::removal::fighting(g, m) {
         return false; // Divine Verdict
     }
     let mcd = x.cd.map(|c| g.db.get(c));
@@ -406,10 +420,59 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<Target>> {
     Some(out)
 }
 
-/// Additional spell costs for this target (Bloodchief's Thirst's kicker); ward is paid separately.
-pub fn target_extra_cost(g: &Game, _p: PlayerId, c: CardId, x: Target) -> (u32, String) {
+/// the permanents one mode of card c may target (None: the mode targets no permanent)
+pub fn mode_targets(g: &Game, p: PlayerId, c: CardId, mode: &[crate::dsl::model::Effect]) -> Option<Vec<Target>> {
+    let mut out = vec![];
+    for &m in g.players.iter().filter(|q| q.alive).flat_map(|q| q.perms.iter()) {
+        match crate::engine::removal::mode_reach(g, p, c, mode, m) {
+            None => return None,
+            Some(true) if perm_allowed(g, p, c, m) => out.push(Target::Perm(m)),
+            Some(_) => {}
+        }
+    }
+    // (an empty battlefield answers nothing: the mode is asked what it targets)
+    let targets = mode.iter().any(|e| {
+        let to = match &e.to {
+            Some(crate::dsl::model::To::Sel(s)) => Some(&**s),
+            _ => None,
+        };
+        e.what.as_ref().or(to).is_some_and(|s| s.sel.as_deref() == Some("target"))
+    });
+    targets.then_some(out)
+}
+
+/// the modes of modal card c that can be chosen as it is cast: those with nothing to target, and those with a target
+/// (a counter mode needs a spell, which only the response window has)
+pub fn open_modes(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<usize>> {
+    let (modes, _) = crate::engine::removal::spell_modes(g.db.get(c))?;
+    let open = |i: &usize| {
+        !modes[*i].iter().any(|e| e.kind == "counter_spell")
+            && mode_targets(g, p, c, &modes[*i]).is_none_or(|t| !t.is_empty())
+    };
+    Some((0..modes.len()).filter(open).collect())
+}
+
+/// the new targets a spell or a copy of it may be given: what c may target, within the modes chosen and the X paid
+pub fn new_targets(g: &Game, p: PlayerId, c: CardId, ctx: &crate::state::Ctx) -> Option<Vec<Target>> {
+    let modes = crate::engine::removal::spell_modes(g.db.get(c)).map(|x| x.0);
+    let keeps = |m: PermId| {
+        crate::engine::removal::x_allows(g, c, ctx.x, m)
+            && modes.is_none_or(|all| {
+                ctx.modes.is_empty()
+                    || ctx.modes.iter().any(|&i| crate::engine::removal::mode_reach(g, p, c, &all[i], m) == Some(true))
+            })
+    };
+    spell_targets(g, p, c).map(|t| t.into_iter().filter(|x| !matches!(x, Target::Perm(m) if !keeps(*m))).collect())
+}
+
+/// Additional spell costs for this target (Bloodchief's Thirst's kicker, the {X} of Disembowel and the like); ward is
+/// paid separately.
+pub fn target_extra_cost(g: &Game, p: PlayerId, c: CardId, x: Target) -> (u32, String) {
     let (mut gn, mut pips) = (0, String::new());
     if let Target::Perm(m) = x {
+        if let Some(extra) = crate::engine::removal::x_extra(g, p, c, m) {
+            return extra; // {X}: what this target's mana value asks
+        }
         let xm = g.perm(m);
         if let Some(cd) = xm.cd {
             let md = g.db.get(cd);
@@ -882,6 +945,11 @@ pub fn what(kind: &str) -> &'static str {
         "p" => "permanent",
         "a" => "artifact",
         "cna" => "nonartifact creature",
+        "cae" => "artifact, creature or enchantment",
+        "fe" => "enchantment or creature with flying",
+        "fa" => "artifact or creature with flying",
+        "fae" => "artifact, enchantment or creature with flying",
+        "pw" => "planeswalker",
         "ae" => "artifact or enchantment",
         "blue" => "blue permanent",
         "ac" => "artifact or creature",

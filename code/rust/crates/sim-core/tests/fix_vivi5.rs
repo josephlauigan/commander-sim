@@ -1004,7 +1004,7 @@ fn counter_places(g: &Game, k: &str, what: &str, from_gy: bool) -> Vec<String> {
         let flashback = from_gy || what.contains("[flashback_grant]");
         let redrawn = want == "library" && g.player(P).drawn_cards.contains(&c);
         let ok = at.contains(&want) || at.contains(&"command") || (flashback && at.contains(&"exile")) || redrawn;
-        if !ok && at.len() > 0 {
+        if !ok && !at.is_empty() {
             bad.push(format!("COUNTERED {what}: {name} is in {at:?}, not {want}"));
         }
     }
@@ -1015,6 +1015,7 @@ fn untapped(g: &Game) -> usize {
     g.player(P).lands.iter().chain(&g.player(P).perms).filter(|&&m| !g.perm(m).tapped).count()
 }
 
+#[allow(clippy::too_many_arguments)]
 fn check(
     plays: bool,
     h: &Game,
@@ -1331,4 +1332,300 @@ fn a_reanimated_uro_is_sacrificed() {
     life::check_state(&mut g).unwrap();
     assert!(g.player(P).perms.iter().all(|&m| g.perm(m).cd != Some(c)), "{:?}", g.log);
     assert!(g.player(P).gy.contains(&c), "{:?}", g.log);
+}
+
+// ------------------------------------------------------------------ what a removal spell's text lets it target
+
+/// P's main phase with every colour, and nothing on the battlefield but what is put there
+fn clear() -> Game {
+    let mut g = table(&["cloud", "yshtola", "cloud"]);
+    g.active = Some(P);
+    g.step = Step::Main1;
+    g.round = 6;
+    for q in [P, Q, R] {
+        g.player_mut(q).hand.clear();
+    }
+    for l in ["Plains", "Island", "Swamp", "Mountain", "Forest", "Wastes"] {
+        lands(&mut g, P, l, 4, false);
+    }
+    g
+}
+
+fn untapped_of_p(g: &Game) -> usize {
+    g.player(P).lands.iter().filter(|&&l| !g.perm(l).tapped).count()
+}
+
+/// four of each colour (and colourless) in p's pool, for a person casting by hand
+fn float(g: &mut Game, p: PlayerId) {
+    for k in [Kind::W, Kind::U, Kind::B, Kind::R, Kind::G, Kind::C] {
+        g.player_mut(p).mana.add(k, 4);
+    }
+}
+
+/// a question P was asked, with its choices
+type Asked = (String, Vec<String>);
+
+/// P answers each question with the first choice holding the next of `picks`; every question is kept
+struct Picks(std::sync::Mutex<(Vec<&'static str>, Vec<Asked>)>);
+impl Human for Picks {
+    fn ask(&self, _: &Game, _: PlayerId, r: Request) -> Answer {
+        if r.kind == "priority" {
+            return Answer::Action(serde_json::json!({"do": "pass"}));
+        }
+        let mut s = self.0.lock().unwrap();
+        let choices: Vec<String> = r.choices.iter().map(|c| c.to_string()).collect();
+        s.1.push((r.prompt.to_string(), choices.clone()));
+        if choices.is_empty() {
+            return Answer::Yes;
+        }
+        let want = if s.0.is_empty() { "" } else { s.0.remove(0) };
+        Answer::Pick(choices.iter().position(|c| c.contains(want)).unwrap_or(0))
+    }
+    fn tell(&self, _: PlayerId, _: &'static str, _: &str) {}
+}
+
+/// P casts `spell` by hand, answering with `picks`; the questions asked
+fn by_hand(g: &mut Game, spell: &str, picks: &[&'static str]) -> Vec<Asked> {
+    let c = hand(g, P, &[spell])[0];
+    let h = Arc::new(Picks(std::sync::Mutex::new((picks.to_vec(), vec![]))));
+    g.humans.add(P, h.clone());
+    float(g, P);
+    let said = sim_core::human::human::cast(g, P, c, "hand").unwrap();
+    assert_eq!(said, None, "{spell}");
+    life::check_state(g).unwrap();
+    h.0.lock().unwrap().1.clone()
+}
+
+#[test]
+fn a_person_chooses_the_mode_and_then_a_target_of_that_mode() {
+    for (mode, gone, kept) in
+        [("destroy", "Sol Ring", "Grave Titan"), ("damage", "Thalia, Guardian of Thraben", "Sol Ring")]
+    {
+        let mut g = clear();
+        let a = perm(&mut g, Q, gone);
+        let b = perm(&mut g, Q, kept);
+        let asked = by_hand(&mut g, "Rip Apart", &[mode, gone]);
+        assert!(asked[0].0.contains("choose a mode"), "{asked:?}");
+        assert!(asked[1].1.iter().all(|x| !x.contains(kept)), "{asked:?}");
+        assert_eq!(asked.len(), 2, "asked once: {asked:?}");
+        assert!(!g.perm(a).on_bf && g.perm(b).on_bf, "{mode}");
+    }
+    // Abrade has no compiled modes: its artifact is a target like any other
+    let mut g = clear();
+    let ring = perm(&mut g, Q, "Sol Ring");
+    by_hand(&mut g, "Abrade", &["Sol Ring"]);
+    assert!(!g.perm(ring).on_bf, "Abrade destroys the artifact");
+}
+
+#[test]
+fn the_ai_takes_the_mode_that_reaches_the_target_it_aimed_at() {
+    for (spell, at) in [("Destroy Evil", "Rhystic Study"), ("Rip Apart", "Sol Ring"), ("Rip Apart", "Grave Titan")] {
+        let mut g = clear();
+        let m = perm(&mut g, Q, at);
+        let c = hand(&mut g, P, &[spell])[0];
+        let cast = brain::cast_removal(&mut g, P, c, &[m], 0, None).unwrap();
+        life::check_state(&mut g).unwrap();
+        // (3 damage does not kill the Titan: the destroy mode takes no creature, so it is dealt the damage)
+        assert!(cast && (!g.perm(m).on_bf) == (at != "Grave Titan"), "{spell} at {at}");
+    }
+}
+
+#[test]
+fn a_removal_spell_pays_the_x_its_target_asks() {
+    for (spell, at, paid) in [
+        ("Disembowel", "Grave Titan", 7),
+        ("Disembowel", "Sol Ring", 0),
+        ("March of Otherworldly Light", "Sol Ring", 2),
+        ("March of Otherworldly Light", "Phyrexian Arena", 4),
+        ("Prismatic Ending", "Sol Ring", 1),
+        ("Prismatic Ending", "Phyrexian Arena", 3),
+    ] {
+        let mut g = clear();
+        let m = perm(&mut g, Q, at);
+        let c = hand(&mut g, P, &[spell])[0];
+        let aimable = sim_core::engine::removal::legal_targets(
+            &g,
+            P,
+            g.db.get(c).tags.str(sim_core::tag::Tag::Rem).unwrap(),
+            g.db.get(c).tags.str(sim_core::tag::Tag::Tgt).unwrap_or("c"),
+            false,
+            Some(c),
+        )
+        .contains(&m);
+        assert_eq!(aimable, paid > 0, "{spell} at {at}");
+        if paid == 0 {
+            continue; // (an artifact is no target of Disembowel's)
+        }
+        let before = untapped_of_p(&g);
+        assert!(brain::cast_removal(&mut g, P, c, &[m], 0, None).unwrap(), "{spell} at {at}");
+        assert!(!g.perm(m).on_bf, "{spell} at {at}");
+        assert_eq!(before - untapped_of_p(&g), paid, "{spell} at {at}: mana paid");
+        // and a person, asked only for the target (X is what it asks), pays the same
+        let mut g = clear();
+        let m = perm(&mut g, Q, at);
+        let asked = by_hand(&mut g, spell, &[at]);
+        assert_eq!(asked.len(), 1, "{spell} at {at}: {asked:?}");
+        assert!(!g.perm(m).on_bf, "{spell} at {at} by hand");
+        let left = g.player(P).pool.total() + g.player(P).mana.total();
+        assert_eq!(24 - left as usize, paid, "{spell} at {at} by hand: mana paid");
+    }
+    // converge: with Plains only, no second colour is spent
+    let mut g = table(&["cloud", "yshtola", "cloud"]);
+    lands(&mut g, P, "Plains", 8, false);
+    let m = perm(&mut g, Q, "Phyrexian Arena");
+    let c = hand(&mut g, P, &["Prismatic Ending"])[0];
+    assert!(!sim_core::engine::removal::legal_targets(&g, P, "exile", "nl", false, Some(c)).contains(&m));
+}
+
+#[test]
+fn a_blocked_or_blocking_creature_is_a_target_of_the_cards_that_say_so() {
+    let mut g = clear();
+    let attacker = perm(&mut g, P, "Serra Angel");
+    let blocker = perm(&mut g, Q, "Grave Titan");
+    let idle = perm(&mut g, Q, "Thalia, Guardian of Thraben");
+    (g.in_combat, g.blocking, g.blocked) = (vec![attacker], vec![blocker], vec![attacker]);
+    for (spell, want) in [("Smite", [true, false, false]), ("Divine Verdict", [true, true, false])] {
+        let c = g.db.id(spell).unwrap();
+        let got = [attacker, blocker, idle].map(|m| sim_core::human::legal::perm_allowed(&g, P, c, m));
+        assert_eq!(got, want, "{spell}");
+    }
+}
+
+#[test]
+fn a_person_casting_a_burn_spell_is_asked_for_its_target_once() {
+    let mut g = clear();
+    let elves = perm(&mut g, Q, "Llanowar Elves");
+    let titan = perm(&mut g, Q, "Grave Titan");
+    let asked = by_hand(&mut g, "Lightning Strike", &["Llanowar Elves"]);
+    assert_eq!(asked.len(), 1, "{asked:?}");
+    assert!(!g.perm(elves).on_bf, "{asked:?}");
+    assert!(g.perm(titan).on_bf);
+}
+
+#[test]
+fn reprieve_returns_a_spell_and_draws_a_card() {
+    let mut g = clear();
+    g.active = Some(Q);
+    lands(&mut g, Q, "Island", 6, false);
+    for _ in 0..3 {
+        let c = g.db.id("Wastes").unwrap();
+        g.player_mut(P).library.push(c);
+    }
+    let held = hand(&mut g, P, &["Reprieve"])[0];
+    let spell = hand(&mut g, Q, &["Divination"])[0];
+    g.humans.add(P, Arc::new(Answers(held, AtomicBool::new(false))));
+    float(&mut g, P);
+    let before = g.player(P).library.len();
+    cast::cast_card(&mut g, Q, spell, "hand", Ctx::default()).unwrap();
+    assert!(g.player(Q).hand.contains(&spell), "Divination went back to its owner's hand");
+    assert!(g.player(P).gy.contains(&held), "Reprieve resolved");
+    assert_eq!(g.player(P).library.len(), before - 1, "and drew a card");
+}
+
+#[test]
+fn lava_axe_hits_a_player_or_a_planeswalker_and_no_creature() {
+    let mut g = clear();
+    let angel = perm(&mut g, Q, "Serra Angel");
+    let jace = perm(&mut g, Q, "Jace, the Mind Sculptor");
+    let c = g.db.id("Lava Axe").unwrap();
+    assert!(!sim_core::human::legal::perm_allowed(&g, P, c, angel));
+    assert!(sim_core::human::legal::perm_allowed(&g, P, c, jace));
+    let life = g.player(Q).life;
+    let asked = by_hand(&mut g, "Lava Axe", &["Y'shtola (player"]);
+    assert_eq!(asked.len(), 1, "{asked:?}");
+    assert_eq!(g.player(Q).life + g.player(R).life, life * 2 - 5, "{asked:?}");
+}
+
+/// The sweep: every removal spell of the data may be aimed, by the AI and a person, at each kind of permanent its
+/// text says it destroys, exiles, returns or damages. Lands (no removal reaches them: they are kept apart) and spells
+/// (the response window) are left out
+#[test]
+fn every_removal_may_aim_at_each_kind_of_permanent_its_text_names() {
+    let data = |f: &str| -> serde_json::Value {
+        let text = std::fs::read_to_string(format!("{}/../../../data/{f}", env!("CARGO_MANIFEST_DIR"))).unwrap();
+        serde_json::from_str(&text).unwrap()
+    };
+    let (cards, cache) = (data("cards.json"), data("scryfall_cache.json"));
+    let kinds: [(&str, &[&str]); 4] = [
+        (
+            "creature",
+            &[
+                "Grave Titan",
+                "Thalia, Guardian of Thraben",
+                "Serra Angel",
+                "Llanowar Elves",
+                "Man-o'-War",
+                "Wall of Omens",
+            ],
+        ),
+        ("artifact", &["Sol Ring", "The One Ring", "Thought Monitor"]),
+        ("enchantment", &["Rhystic Study", "Smothering Tithe"]),
+        ("planeswalker", &["Jace, the Mind Sculptor"]),
+    ];
+    let mut wrong = std::collections::BTreeSet::new();
+    let mut seen = 0;
+    for card in cards["cards"].as_array().unwrap() {
+        let name = card["name"].as_str().unwrap();
+        let Some(rem) = card["tags"]["rem"].as_str() else { continue };
+        let types = card["types"].as_str().unwrap_or("");
+        if !types.contains(['I', 'S']) {
+            continue; // (an enters ability is the card's own code, not a spell's target)
+        }
+        let rec = &cache[name.to_lowercase()];
+        let mut text = rec["oracle_text"].as_str().unwrap_or("").to_string();
+        for f in rec["card_faces"].as_array().into_iter().flatten() {
+            text.push('\n');
+            text.push_str(f["oracle_text"].as_str().unwrap_or(""));
+        }
+        let text = text.to_lowercase();
+        seen += 1;
+        for (kind, reps) in kinds {
+            let named = text.split(['.', '\n', '•']).any(|s| {
+                let Some((verb, what)) = s.split_once("target ") else { return false };
+                let acts = ["destroy", "exile", "return", "damage", "owner of", "put"];
+                // the words of the target itself, up to what is said about it
+                let end = what.find(" with ").or_else(|| what.find(" you ")).or_else(|| what.find(" to "));
+                let what = &what[..end.unwrap_or(what.len())];
+                // ("any target": a creature or a planeswalker, not every permanent)
+                let any = (what.starts_with("any") || s.contains("any target"))
+                    && matches!(kind, "creature" | "planeswalker");
+                let permanent = what.contains("permanent") && kind != "planeswalker";
+                acts.iter().any(|a| verb.contains(a))
+                    && (any || permanent || what.split([',', ' ']).any(|w| w == kind || w == format!("{kind}s")))
+            }) || matches!(kind, "creature" | "planeswalker") && text.contains("any target");
+            if !named {
+                continue;
+            }
+            let mut g = clear();
+            let perms: Vec<_> = reps.iter().map(|n| perm(&mut g, Q, n)).collect();
+            // (one of them tapped: Methods of the Mighty)
+            g.perm_mut(perms[0]).tapped = true;
+            (g.in_combat, g.blocking, g.blocked) = (perms.clone(), perms.clone(), perms.clone());
+            for _ in 0..8 {
+                let w = g.db.id("Wastes").unwrap();
+                g.player_mut(P).hand.push(w);
+            }
+            let c = hand(&mut g, P, &[name])[0];
+            let d = g.db.get(c);
+            let tgt = d.tags.str(sim_core::tag::Tag::Tgt).unwrap_or("c");
+            let ai = sim_core::engine::removal::legal_targets(&g, P, rem, tgt, false, Some(c));
+            // (a mode that deals damage to any target asks for it as it resolves)
+            if card["dsl"].to_string().contains("any_target")
+                && sim_core::engine::removal::spell_modes(d).is_some()
+                && matches!(kind, "creature" | "planeswalker")
+            {
+                continue;
+            }
+            let person = perms.iter().any(|&m| sim_core::human::legal::perm_allowed(&g, P, c, m));
+            if !person {
+                wrong.insert(format!("{name}: a person may not aim at any {kind}"));
+            }
+            // (a shrink or damage removal is aimed by the AI only at what it kills)
+            if !perms.iter().any(|m| ai.contains(m)) && !(rem.starts_with("dmg") || rem.starts_with("shrink")) {
+                wrong.insert(format!("{name}: the AI may not aim at any {kind}"));
+            }
+        }
+    }
+    assert!(seen > 100, "{seen} removal spells read");
+    assert!(wrong.is_empty(), "{wrong:#?}");
 }

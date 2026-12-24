@@ -6,6 +6,7 @@ use sim_core::ai::{act, brain, guards, lethal};
 use sim_core::control::{Answer, Human, Request};
 use sim_core::engine::pool::Kind;
 use sim_core::engine::{cast, combat, life, removal, turn, zones};
+use sim_core::human::Target;
 use sim_core::human::legal;
 use sim_core::human::script::ScriptHuman;
 use sim_core::ids::{CardId, PermId, PlayerId};
@@ -625,13 +626,16 @@ fn may_aim(spell: &str, at: &str) -> (bool, bool) {
     let m = perm(&mut g, Q, at);
     let c = card(&g, spell);
     let t = g.db.get(c).tags.clone();
-    let (rem, tgt) = (t.str(Tag::Rem).unwrap(), t.str(Tag::Tgt).unwrap_or("c"));
+    // (a card that is no removal, Reprieve: the AI's removal never offers it, and a person is asked no target for it)
+    let Some(rem) = t.str(Tag::Rem) else {
+        return (false, legal::spell_targets(&g, P, c).is_some_and(|t| t.contains(&Target::Perm(m))));
+    };
+    let tgt = t.str(Tag::Tgt).unwrap_or("c");
     let ai = removal::legal_targets(&g, P, rem, tgt, t.has(Tag::Mv4), Some(c)).contains(&m);
     (ai, legal::perm_allowed(&g, P, c, m))
 }
 
 #[test]
-#[ignore = "advv4: removal that takes an artifact or enchantment is aimed at creatures only, open"]
 fn a_removal_spell_may_take_everything_its_text_names() {
     let mut never = vec![];
     for (spell, at) in [
@@ -654,7 +658,6 @@ fn a_removal_spell_may_take_everything_its_text_names() {
 }
 
 #[test]
-#[ignore = "advv4: Reprieve (a spell only) and Lava Axe (a player or planeswalker only) are aimed at creatures, open"]
 fn a_removal_spell_is_not_aimed_at_what_its_text_leaves_out() {
     let mut wrong = vec![];
     for (spell, at) in [("Reprieve", "Rhystic Study"), ("Reprieve", "Grave Titan"), ("Lava Axe", "Serra Angel")] {

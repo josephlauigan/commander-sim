@@ -966,6 +966,7 @@ fn resolve_blocks_inner(
         }
     }
     g.blocking = assign.iter().map(|x| x.1).collect();
+    g.blocked = assign.iter().map(|x| x.0).collect();
     let ringblk: Vec<PermId> =
         assign.iter().filter(|&&(a, b)| cardcode::ring_blocked(g, p, a, b)).map(|x| x.1).collect();
     let to_walker =
@@ -973,6 +974,7 @@ fn resolve_blocks_inner(
     cardcode::defend_hooks(g, p, &mut atk, d, &mut assign)?; // Aetherize, Yawgmoth, Kor Haven, ninjutsu ...
     if g.end_combat {
         g.blocking.clear();
+        g.blocked.clear();
         return Ok(vec![]); // --- card-models-3: Mandate of Peace, cast once the blockers were declared
     }
     crate::impls::tymna_partners::combat_trick(g, p, &atk, &assign)?; // thrasios, kraum: Blossoming Defense, Dark Endurance
@@ -984,6 +986,7 @@ fn resolve_blocks_inner(
         step_priority(g, "blockers", Some(d), &atk)?; // practice mode: the declare blockers step's priority
         if g.end_combat {
             g.blocking.clear();
+            g.blocked.clear();
             return Ok(vec![]);
         }
     }
@@ -1532,6 +1535,7 @@ fn resolve_damage(
             crate::impls::alela::wall_return(g, &assign)?; // Wall of Junk: back to its owner's hand at end of combat
         }
         g.blocking.clear();
+        g.blocked.clear();
         if !conn.is_empty() && has(g, p, Tag::Facebreaker) {
             let n = find(g, p, Tag::Facebreaker).len() as i32;
             add_treasure(g, p, n)?; // Professional Face-Breaker
@@ -1577,6 +1581,7 @@ fn fblthp_combats(g: &mut Game, p: PlayerId, combats: &[DamageCombat]) -> Res<Ve
                 continue;
             }
             g.blocking = c.assign.iter().map(|x| x.1).collect();
+            g.blocked = c.assign.iter().map(|x| x.0).collect();
             connected.extend(resolve_damage(g, p, c, &mut totals[i], if split { Some(&mut step) } else { None })?);
         }
         crate::impls::library_out::fblthp_damage_step(g, p, &sources, &connected)?;
@@ -1985,6 +1990,7 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
         if g.end_combat {
             g.end_combat = false; // the attackers and blockers are out of combat; later combat phases still happen
             g.blocking.clear();
+            g.blocked.clear();
         }
         r?;
         if g.over || !g.player(p).alive {

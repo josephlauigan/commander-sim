@@ -458,6 +458,21 @@ pub fn pick_modes(g: &Game, p: PlayerId, modes: &[Vec<Effect>], k: usize, name: 
     Ok(got)
 }
 
+/// the targets of spell c as a person casts it: a modal spell's mode is chosen first, and the targets are that mode's
+/// (CR 601.2b-c). None: it targets nothing, the chosen modes included
+pub fn cast_aim(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Option<Vec<Target>>> {
+    let all = legal::spell_targets(g, p, c);
+    let d = g.db.get(c);
+    let Some((modes, k)) = crate::engine::removal::spell_modes(d).filter(|_| all.is_some()) else { return Ok(all) };
+    let open = legal::open_modes(g, p, c).unwrap_or_default();
+    if open.is_empty() {
+        return Ok(Some(vec![]));
+    }
+    let offered: Vec<Vec<Effect>> = open.iter().map(|&i| modes[i].clone()).collect();
+    ctx.modes = pick_modes(g, p, &offered, k, &d.name)?.into_iter().map(|j| open[j]).collect();
+    Ok(ctx.modes.iter().find_map(|&i| legal::mode_targets(g, p, c, &modes[i])))
+}
+
 pub fn yes_no(g: &Game, p: PlayerId, prompt: &str) -> Res<bool> {
     Ok(choose_one(g, p, "choose", prompt, &["yes".to_string(), "no".to_string()])? == 0)
 }
@@ -869,7 +884,7 @@ pub fn alania(g: &Game, p: PlayerId, c: CardId, opps: &[PlayerId]) -> Res<Option
 pub fn copy_targets(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Ctx> {
     let mut ctx = ctx.clone();
     let old = ctx.target.map(Target::Perm).or(ctx.face.map(Target::Player));
-    let Some(tg) = legal::spell_targets(g, p, c) else { return Ok(ctx) };
+    let Some(tg) = legal::new_targets(g, p, c, &ctx) else { return Ok(ctx) };
     if tg.is_empty() {
         return Ok(ctx);
     }

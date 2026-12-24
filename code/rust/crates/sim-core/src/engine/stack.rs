@@ -2180,6 +2180,11 @@ pub fn counterable_but_veil(g: &Game, it: &StackItem) -> bool {
     !(g.db.get(c).tag(Tag::Unc) || crate::engine::hooks::any_uncounterable(g, it.controller, c) || mistrised(g, c))
 }
 
+/// does ctr return the spell instead of countering it (Reprieve, a remand)? It takes one that can't be countered too
+pub fn returns_spell(g: &Game, ctr: CardId) -> bool {
+    g.db.get(ctr).tag(Tag::Remand)
+}
+
 /// can Mindbreak Trap take this item: any spell on the stack. It exiles, it does not counter, so a spell that can't be
 /// countered (an uncounterable card, Allosaurus Shepherd, Cavern of Souls, Veil of Summer) is still a legal target
 pub fn trap_exilable(_g: &Game, it: &StackItem) -> bool {
@@ -3022,7 +3027,7 @@ fn resolve_counter_with(
         }
     };
     let (p, c) = (t.controller, t.card.unwrap());
-    if crate::engine::values::veil_shield(g, p) && &*g.db.get(ctr).name != "Mindbreak Trap" {
+    if crate::engine::values::veil_shield(g, p) && &*g.db.get(ctr).name != "Mindbreak Trap" && !returns_spell(g, ctr) {
         // Veil of Summer: the spell can't be countered, so the counterspell does nothing (Mindbreak Trap exiles)
         let (sn, cn) = (g.db.get(c).name.to_string(), g.db.get(ctr).name.to_string());
         crate::glog!(g, "    {sn} can't be countered (Veil of Summer): {cn} does nothing");
@@ -3048,7 +3053,8 @@ fn resolve_counter_with(
             return Ok(());
         }
     }
-    crate::glog!(g, "    {} counters {} with {}", g.player(q).name, g.db.get(c).name, g.db.get(ctr).name);
+    let verb = if returns_spell(g, ctr) { "returns" } else { "counters" };
+    crate::glog!(g, "    {} {verb} {} with {}", g.player(q).name, g.db.get(c).name, g.db.get(ctr).name);
     counter_side_effects(g, q, p, ctr)?;
     if &*g.db.get(ctr).name == "Mana Drain" {
         g.player_mut(q).drain_mana += g.db.get(c).cmc;
@@ -3197,8 +3203,8 @@ pub fn counter_side_effects(g: &mut Game, q: PlayerId, p: PlayerId, ctr: CardId)
     if name == "Amazing Acrobatics" {
         crate::impls::bulk_blue::acrobatics_tap(g, q)?; // its other mode: tap one or two creatures
     }
-    if name == "Dismiss" {
-        draw(g, q, 1, false)?; // Dismiss: counter target spell. Draw a card.
+    if name == "Dismiss" || name == "Reprieve" {
+        draw(g, q, 1, false)?; // Dismiss: counter target spell. Reprieve: return target spell. Both: draw a card.
     }
     if name == "Statute of Denial"
         && g.player(q).perms.iter().any(|&m| g.is_creature(m) && !g.perm(m).phased && colors_of(g, m).has('U'))

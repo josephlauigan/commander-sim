@@ -8,7 +8,7 @@ use crate::engine::hooks::{self, fire_trigger};
 use crate::engine::life::{check_state, gain, lose_life, lose_life_dealt};
 use crate::engine::mana::{can_pay, can_pay_spell, pay_spell, total_mana};
 use crate::engine::pool::Kind;
-use crate::engine::removal::{apply_removal, apply_wipe, legal_targets};
+use crate::engine::removal::{apply_removal, apply_wipe, copy_legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::{counter_window, counterable, stack_window_item, trigger_window};
 use crate::engine::tutors::{ad_nauseam, card_worth, jeskas_will, pile_tutor, tutor, tutor_to_top};
@@ -81,6 +81,11 @@ pub fn additional_cost(g: &mut Game, p: PlayerId, c: CardId, dry: bool) -> Res<b
         Behold(crate::impls::t12_lathril::Behold),
     }
     for t in texts {
+        // March of Otherworldly Light: "you may exile any number of white cards": paying nothing is allowed (the
+        // exile, and the {2} less each would take off, is not offered)
+        if t.contains("you may exile any number of") {
+            continue;
+        }
         let mut choice = None;
         if t.contains("sacrifice a land") {
             let lands = g.player(p).lands.clone();
@@ -1812,10 +1817,8 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Ctx
     }
     if let Some(r) = t.str(Tag::Rem) {
         let kind = ctx.rem_kind.unwrap_or(r);
-        let tg: Vec<PermId> = legal_targets(g, p, kind, t.str(Tag::Tgt).unwrap_or("c"), t.has(Tag::Mv4), Some(c))
-            .into_iter()
-            .filter(|&m| g.perm(m).owner != p)
-            .collect();
+        let tg: Vec<PermId> =
+            copy_legal_targets(g, p, kind, c, ctx.x).into_iter().filter(|&m| g.perm(m).owner != p).collect();
         let best = max_by(&tg, |m| pval(g, m));
         let opps: Vec<PlayerId> = g.opps(p).filter(|&q| !player_hexproof_from(g, q, g.db.get(c).colors)).collect();
         if let Some(b) = best

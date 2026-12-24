@@ -1233,6 +1233,9 @@ pub struct Ctx {
     pub rean_value: f64,
     /// Muldrotha: the permanent type it was cast as
     pub muld_type: Option<Sym>,
+    /// the modes a person chose as a modal spell was cast, by their place in the card's list (empty: chosen as it
+    /// resolves)
+    pub modes: Vec<usize>,
     /// Mizzix's Mastery overloaded
     pub overload: bool,
     /// Toxic Deluge's X when a person chose it
@@ -1450,6 +1453,8 @@ pub struct Game {
     pub pump_live: bool,
     /// blocking creatures in the combat being resolved
     pub blocking: Vec<PermId>,
+    /// and the attackers they block ("blocked creature": Smite)
+    pub blocked: Vec<PermId>,
     /// a fog this turn (Spore Frog): no combat damage
     pub fog: Option<TurnStamp>,
     /// "end the combat phase" (Mandate of Peace) was cast: the current combat skips its remaining steps (cleared by `combat`)
@@ -1804,6 +1809,7 @@ impl Game {
             selfpt: false,
             pump_live: false,
             blocking: vec![],
+            blocked: vec![],
             fog: None,
             end_combat: false,
             fog_spiders: None,

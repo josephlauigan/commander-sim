@@ -421,7 +421,11 @@ fn gy_exile_picks(g: &Game, p: PlayerId, x: i32) -> Vec<(PlayerId, CardId)> {
 /// exile up to X cards from graveyards: 1.5 when an opponent has a creature card there.
 fn kozilek_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let x = ctx.x.max(0);
-    let target = exile_target_for(g, p, x);
+    // the creature it was aimed at as it was cast, else the best X reaches
+    let target = ctx
+        .target
+        .filter(|&m| g.perm(m).on_bf && g.is_creature(m) && crate::engine::removal::x_allows(g, c, x, m))
+        .or_else(|| exile_target_for(g, p, x));
     let picks = gy_exile_picks(g, p, x);
     let mut modes: Vec<(f64, u8)> = vec![
         (2.0 + 0.01, 1),                                  // scry X, draw a card

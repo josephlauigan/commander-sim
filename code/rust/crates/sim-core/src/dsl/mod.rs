@@ -39,6 +39,8 @@ pub struct DslCtx {
     pub x: i32,
     /// a target chosen as the spell was cast
     pub target: Option<PermId>,
+    /// the modes a person chose as it was cast (`Ctx::modes`)
+    pub modes: Vec<usize>,
     /// practice mode: the target a person picked for an earlier effect of this ability, with its selection. A later
     /// effect with the same selection ("Target creature you control gets +2/+2 and gains hexproof", which compiles to
     /// two effects) reuses it instead of asking again; the AI already picks the same creature both times
@@ -246,6 +248,7 @@ fn type_ok(g: &Game, m: PermId, t: &str) -> Option<bool> {
         "acp" => cre || has_t(Types::ARTIFACT) || has_t(Types::PLANESWALKER),
         "ce" => cre || has_t(Types::ENCHANTMENT),
         "ae" => has_t(Types::ARTIFACT) || has_t(Types::ENCHANTMENT),
+        "cae" => cre || has_t(Types::ARTIFACT) || has_t(Types::ENCHANTMENT),
         "cep" => cre || has_t(Types::ENCHANTMENT) || has_t(Types::PLANESWALKER),
         "nonartifact_creature" => cre && !has_t(Types::ARTIFACT),
         "noncreature" => !cre,
@@ -797,7 +800,20 @@ fn run(
                 // a permanent's damage (not a spell's): a source with lifelink gains what it deals (CR 702.15b), read now
                 let by = crate::human::choices::by(g, src.filter(|_| spell.is_none()));
                 let mut dealt = 0; // what the effect dealt, to gain when the source has lifelink
+                // a person's target, chosen as the spell was cast (a modal spell's is its first targeted mode's)
+                let chosen = spell
+                    .filter(|&c| crate::engine::removal::spell_modes(g.db.get(c)).is_none())
+                    .and(ctx.face.map(crate::human::Target::Player).or(ctx.target.map(crate::human::Target::Perm)));
                 match to.sel.as_deref() {
+                    Some("any_target") if crate::human::is_human(g, p) && chosen.is_some() => {
+                        if let Some(t) = chosen.filter(|t| match t {
+                            crate::human::Target::Perm(m) => g.perm(*m).on_bf,
+                            crate::human::Target::Player(q) => g.player(*q).alive,
+                        }) {
+                            let what = spell.map_or_else(String::new, |c| g.db.get(c).name.to_string());
+                            crate::human::choices::apply_damage(g, p, t, dmg, &what, "burn")?;
+                        }
+                    }
                     Some("any_target") if crate::human::is_human(g, p) => {
                         let what = match spell.or(src.and_then(|m| g.perm(m).cd)) {
                             Some(c) => g.db.get(c).name.to_string(),
@@ -1519,7 +1535,11 @@ fn run(
         }
         "modal" => {
             let k = (e.choose.unwrap_or(1) as usize).min(e.modes.len());
-            if crate::human::is_human(g, p) {
+            if spell.is_some() && !ctx.modes.is_empty() {
+                for i in ctx.modes.clone().into_iter().filter(|&i| i < e.modes.len()) {
+                    execute(g, p, &e.modes[i], src, ctx, spell, depth + 1)?;
+                }
+            } else if crate::human::is_human(g, p) {
                 let what = match spell.or(src.and_then(|m| g.perm(m).cd)) {
                     Some(c) => g.db.get(c).name.to_string(),
                     None => "Choose".to_string(),
@@ -1529,10 +1549,27 @@ fn run(
                     execute(g, p, &e.modes[i], src, ctx, spell, depth + 1)?;
                 }
             } else {
-                let mut order: Vec<(usize, f64)> =
-                    e.modes.iter().enumerate().map(|(i, ms)| (i, pick_value(g, p, ms, spell, ctx, cols))).collect();
-                order.sort_by(|a, b| b.1.total_cmp(&a.1)); // stable, best first
-                for &(i, _) in order.iter().take(k) {
+                // (a removal spell already aimed: a mode that takes the target first, one that targets something else
+                // last; a mode that takes an opponent out of the game comes before both)
+                let reach = |ms: &[Effect]| match (spell, ctx.target.filter(|&m| g.perm(m).on_bf)) {
+                    (Some(c), Some(m)) => match crate::engine::removal::mode_reach(g, p, c, ms, m) {
+                        Some(true) => 2,
+                        None => 1,
+                        Some(false) => 0,
+                    },
+                    _ => 1,
+                };
+                let mut order: Vec<(usize, bool, u8, f64)> = e
+                    .modes
+                    .iter()
+                    .enumerate()
+                    .map(|(i, ms)| {
+                        let v = pick_value(g, p, ms, spell, ctx, cols);
+                        (i, v == KILL_MODE, reach(ms), v)
+                    })
+                    .collect();
+                order.sort_by(|a, b| (b.1, b.2).cmp(&(a.1, a.2)).then(b.3.total_cmp(&a.3))); // stable, best first
+                for &(i, ..) in order.iter().take(k) {
                     execute(g, p, &e.modes[i], src, ctx, spell, depth + 1)?;
                 }
             }
@@ -1754,6 +1791,7 @@ pub fn resolve_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res {
     let mut dctx = DslCtx {
         x: ctx.x,
         target: ctx.target,
+        modes: ctx.modes.clone(),
         face: ctx.face,
         card_target: ctx.cards.first().copied(),
         x_paid: g.db.get(c).xcount > 0,

@@ -1208,6 +1208,7 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
         .iter()
         .copied()
         .filter(|&m| g.perm(m).on_bf && !untargetable(g, m))
+        .filter(|&m| !free || crate::engine::removal::x_allows(g, c, 0, m)) // (cast free: X = 0)
         .map(|m| (super::values::pval_for(g, p, m) / 1.5, m))
         .collect();
     if live.is_empty() {
@@ -1220,6 +1221,15 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
         if !can_pay_for(g, p, c, rg + extra, &rp, cv) {
             return Ok(false);
         }
+    }
+    // Disembowel and the like: the {X} this target asks
+    let mut x = 0;
+    if let Some((eg, ep)) = crate::engine::removal::x_extra(g, p, c, target).filter(|_| !free) {
+        (rg, rp) = (rg + eg, format!("{rp}{ep}"));
+        if !can_pay_for(g, p, c, rg + extra, &rp, cv) {
+            return Ok(false);
+        }
+        x = g.perm(target).cd.map_or(0, |t| g.db.get(t).cmc as i32);
     }
     let mut fod = None;
     if d.tag(Tag::Needsac) || (d.tag(Tag::Sacor4) && !fods.is_empty()) {
@@ -1251,7 +1261,7 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
     if zone == "lib" {
         g.player_mut(p).library.pop(); // Mystic Forge: cast from the top
     }
-    let mut ctx = Ctx { target: Some(target), rem_kind: kind, ..Ctx::default() };
+    let mut ctx = Ctx { target: Some(target), rem_kind: kind, x, ..Ctx::default() };
     if &*d.name == crate::impls::gix_outlets::BITTER_TRIUMPH {
         crate::impls::gix_outlets::triumph_discard(g, p, c, &mut ctx)?; // "discard a card or pay 3 life"
     }

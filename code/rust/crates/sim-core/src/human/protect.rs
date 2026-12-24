@@ -82,7 +82,8 @@ pub fn deflecting_swat(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Strin
     let (id, spell, old) = items[k];
     let caster = g.stack.iter().find(|x| x.id == id).map(|x| x.controller).unwrap_or(q);
     // the new target: one the spell could have targeted (as its caster cast it), other than the old one
-    let news: Vec<PermId> = legal::spell_targets(g, caster, spell)
+    let as_cast = g.stack.iter().find(|x| x.id == id).map(|x| x.ctx.clone()).unwrap_or_default();
+    let news: Vec<PermId> = legal::new_targets(g, caster, spell, &as_cast)
         .unwrap_or_default()
         .into_iter()
         .filter_map(|t| if let Target::Perm(m) = t { Some(m) } else { None })

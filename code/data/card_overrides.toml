@@ -11202,3 +11202,61 @@ tags = "draw=3 lose=3"
 status = "Approximate"
 note = "converge is taken as three colours: draws 3 and loses 3, whatever mana was spent"
 
+
+# --- vivi-cards-2026-12-23: what a removal spell's text lets it target
+
+["Destroy Evil"]
+tags = "rem=destroy tgt=ce"
+status = "Full"
+note = "choose one: destroy a creature with toughness 4 or greater, or an enchantment"
+
+["Exorcise"]
+tags = "rem=exile tgt=cae"
+dsl = [{ type = "spell", effects = [{ do = "exile", what = { sel = "target", filter = { type = "cae" } } }] }]
+status = "Full"
+note = "exiles an artifact, an enchantment or a creature with power 4 or greater (the power limit is removal::text_ok's)"
+
+["Make Your Move"]
+tags = "rem=destroy tgt=cae"
+dsl = [{ type = "spell", effects = [{ do = "destroy", what = { sel = "target", filter = { type = "cae" } } }] }]
+status = "Full"
+note = "destroys an artifact, an enchantment or a creature with power 4 or greater (the power limit is removal::text_ok's)"
+
+["March of Otherworldly Light"]
+tags = "rem=exile tgt=cae"
+dsl = [{ type = "additional_cost", text = "as an additional cost to cast ~, you may exile any number of white cards from your hand. ~ costs {2} less to cast for each card exiled this way" }, { type = "spell", effects = [{ do = "exile", what = { sel = "target", filter = { type = "cae" } } }] }]
+status = "Approximate"
+note = "exiles an artifact, creature or enchantment with mana value X or less, X paid for the target; the white cards exiled to reduce the cost are not offered"
+
+["Kor Sanctifiers"]
+tags = "pow=2 tgh=3 rem=destroy tgt=ae etb"
+status = "Partial"
+note = "enters: destroys an artifact or enchantment; the kicker ({W}) is neither asked nor charged"
+
+["Reprieve"]
+tags = "ctr=any remand"
+dsl = []
+status = "Full"
+note = "a response to a spell: it returns to its owner's hand (one that can't be countered too) and Reprieve's caster draws a card"
+
+["Sink into Stupor // Soporific Springs"]
+tags = "rem=bounce tgt=nl ctr=any remand"
+status = "Full"
+note = "returns an opponent's spell or nonland permanent to its owner's hand; Soporific Springs is played as a land"
+
+["Lava Axe"]
+tags = "rem=dmg5 tgt=pw face"
+dsl = []
+status = "Full"
+note = "5 damage to a player or a planeswalker"
+
+["Flame of Anor"]
+tags = "rem=destroy tgt=a"
+dsl = [{ type = "spell", effects = [{ do = "modal", choose = 1, modes = [[{ do = "draw", n = 2, who = "target_player" }], [{ do = "destroy", what = { sel = "target", filter = { type = "artifact" } } }], [{ do = "damage", n = 5, to = { sel = "target", filter = { type = "creature" } } }]] }] }]
+status = "Partial"
+note = "one of: a player draws two, destroy an artifact, 5 damage to a creature; choosing two while you control a Wizard is not modeled"
+
+["Awaken the Inferno"]
+tags = "rem=dmg6 tgt=cp"
+status = "Full"
+note = "6 damage to a creature or planeswalker"

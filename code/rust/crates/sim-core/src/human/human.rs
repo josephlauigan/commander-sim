@@ -458,7 +458,7 @@ pub fn counter_cands(g: &Game, q: PlayerId, c: CardId) -> Vec<&StackItem> {
         .filter(|it| {
             // (Mindbreak Trap exiles "target spells": a spell that can't be countered is a legal target for it, an
             // ability, a trigger or a spell already countered is not)
-            let exile = trap && stack::trap_exilable(g, it) && !it.countered;
+            let exile = (trap || stack::returns_spell(g, c)) && stack::trap_exilable(g, it) && !it.countered;
             let ok = !trap || exile;
             // (a counterspell targets a spell: --- gycast P2c: not an ability or a trigger, which has a source card)
             ok && it.kind == StackKind::Spell
@@ -1227,9 +1227,12 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         }
         ctx.target = Some(pick!(choices::aura_cast_target(g, p, c, spec, true)?));
     }
-    if asked.is_none()
-        && let Some(tgts) = legal::spell_targets(g, p, c)
-    {
+    let aim = if asked.is_none() { choices::cast_aim(g, p, c, &mut ctx)? } else { None };
+    if let Some(mut tgts) = aim {
+        if free {
+            // cast without paying its mana cost: X = 0 (CR 107.3b)
+            tgts.retain(|x| !matches!(x, Target::Perm(m) if !engine::removal::x_allows(g, c, 0, *m)));
+        }
         // targets are chosen before the spell is paid for
         if tgts.is_empty() {
             return Ok(Some(format!("{cname} has no legal target right now.")));
@@ -1252,6 +1255,11 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         match x {
             Target::Player(q) => ctx.face = Some(q),
             Target::Perm(m) => ctx.target = Some(m),
+        }
+        if let Target::Perm(m) = x
+            && engine::removal::x_extra(g, p, c, m).is_some()
+        {
+            ctx.x = g.perm(m).cd.map_or(0, |x| g.db.get(x).cmc as i32);
         }
     }
     // a card with its own resolve code and no Rem tag: what the person must choose (target, mode, cost ...)
@@ -1354,7 +1362,12 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     // --- gycast: a graveyard permission's X is chosen first and the whole price at that X is paid at once (601.2b, 601.2f):
     // the X mana is not split from the cost reductions (Emet-Selch's {2} comes off the total), and the way's cap on X applies
     let mut gy_x: Option<u32> = None;
+    // Disembowel and the like: the X their target asks was paid with the cost, so it is not asked; Kozilek's Command,
+    // whose other modes read X too, may still take more
+    let aimed_x = ctx.target.filter(|&m| engine::removal::x_extra(g, p, c, m).is_some()).map(|_| ctx.x.max(0) as u32);
+    let may_ask_x = aimed_x.is_none() || cname == "Kozilek's Command";
     if let Some(w) = &gyway
+        && may_ask_x
         && d.xcount > 0
         && !free
     {
@@ -1487,6 +1500,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     let smashing = crate::impls::vivi_lands::is_smashing(&d.name);
     if asked.is_none()
         && !miracle0
+        && may_ask_x
         && (tagged_x || (d.xcount > 0 || smashing) && !d.tags.has(Tag::Crackle) && !spec_x && !free)
     {
         // X: up to what's left in the pool. Every {X} in the cost costs X ({X}{X}: 2X each). Before 2026-11-07 only
@@ -1499,7 +1513,8 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         } else if top > 0 {
             // every number up to 24, then round ones and the whole pool (infinite mana)
             let xs = choices::amount_choices(top);
-            let labels: Vec<String> = xs.iter().map(|x| format!("X = {x}")).collect();
+            let least = aimed_x.unwrap_or(0);
+            let labels: Vec<String> = xs.iter().map(|x| format!("X = {}", least + x)).collect();
             let each = if per > 1 { format!(", {per} mana for each") } else { String::new() };
             let prompt = format!("{cname}: choose X (paid from what is left in your pool{each})");
             xs[choices::choose(g, p, "choose", &prompt, &labels, None, None)?.unwrap_or(0)]
@@ -1508,7 +1523,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         };
         let x_paid = if gy_x.is_some() { 0 } else { per * x }; // (already in `gn` for a graveyard permission)
         mana::pay_card_from_pool(g, p, c, x_paid, "");
-        ctx.x = x as i32;
+        ctx.x = (aimed_x.unwrap_or(0) + x) as i32;
         if d.tags.has(Tag::Xtutor) {
             g.last_x = (per * x) as i32; // Walking Ballista reads the X mana paid (`karn_engines::enters_with`)
         }

@@ -2152,7 +2152,7 @@ pub fn copy_in_response(g: &mut Game, p: PlayerId, c: CardId, spell: Option<Card
     let mut new: Option<Target> = None;
     if chosen.contains(&"redirect") {
         let cx = ctx.clone().unwrap_or_default();
-        let tg: Vec<Target> = legal::spell_targets(g, caster, spell)
+        let tg: Vec<Target> = legal::new_targets(g, caster, spell, &cx)
             .unwrap_or_default()
             .into_iter()
             .filter(|x| match x {
