@@ -70,12 +70,12 @@ pub fn is_copy(g: &Game, m: PermId) -> bool {
 
 /// p's Scion of the Ur-Dragon on the battlefield as itself (with its ability)
 pub fn scion_of(g: &Game, p: PlayerId) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| cname(g, c) == SCION))
+    g.player(p).perms.iter().copied().find(|&m| live(g, m) && g.perm(m).ability_cd().is_some_and(|c| cname(g, c) == SCION))
 }
 
 /// p controls a Prismari (the card, or Scion as a copy of it): its instants and sorceries have storm
 pub fn prismari_on(g: &Game, p: PlayerId) -> bool {
-    g.player(p).perms.iter().any(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| cname(g, c) == PRISMARI))
+    g.player(p).perms.iter().any(|&m| live(g, m) && g.perm(m).ability_cd().is_some_and(|c| cname(g, c) == PRISMARI))
 }
 
 /// a Dragon permanent card of this name in p's library
@@ -115,7 +115,7 @@ pub fn copy_revert(g: &mut Game) {
 /// False if Scion can't activate (not itself, or the mana for every activation isn't there).
 pub fn activate(g: &mut Game, src: PermId, p: PlayerId, dragons: &[&str]) -> Res<bool> {
     let k = dragons.len() as u32;
-    let own = g.perm(src).cd.is_some_and(|c| cname(g, c) == SCION);
+    let own = g.perm(src).ability_cd().is_some_and(|c| cname(g, c) == SCION);
     if k == 0 || !live(g, src) || g.perm(src).owner != p || !own || !can_pay(g, p, 2 * k, "", false) {
         return Ok(false);
     }
@@ -192,7 +192,7 @@ fn ready(g: &Game, p: PlayerId, m: PermId) -> bool {
 
 /// p has a live permanent named `name` (a legendary copy target already there is skipped: the legend rule)
 fn controls_named(g: &Game, p: PlayerId, name: &str) -> bool {
-    g.player(p).perms.iter().any(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| cname(g, c) == name))
+    g.player(p).perms.iter().any(|&m| live(g, m) && g.perm(m).ability_cd().is_some_and(|c| cname(g, c) == name))
 }
 
 /// what The Ur-Dragon's attack trigger would put onto the battlefield from the hand now (as `ur_attack` picks it): a
@@ -273,7 +273,7 @@ pub fn urdragon_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>)
     let x = g.perm(src);
     if x.owner != p
         || !live(g, src)
-        || !x.cd.is_some_and(|c| cname(g, c) == SCION)
+        || !x.ability_cd().is_some_and(|c| cname(g, c) == SCION)
         || is_copy(g, src)
         || g.opps(p).next().is_none()
         || !can_pay(g, p, 2, "", false)
@@ -418,7 +418,7 @@ fn prismari_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
 
 /// is m Prismari (or Scion as a copy of it), which has "Ward—Pay 5 life": a pure check
 pub fn has_life_ward(g: &Game, m: PermId) -> bool {
-    !g.perm(m).neutered && g.perm(m).cd.is_some_and(|c| cname(g, c) == PRISMARI)
+    g.perm(m).ability_cd().is_some_and(|c| cname(g, c) == PRISMARI)
 }
 
 /// "Ward—Pay 5 life" on Prismari (or Scion as a copy of it): the actor pays 5 life, or (at 5 life or less) the

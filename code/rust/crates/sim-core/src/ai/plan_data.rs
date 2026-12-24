@@ -768,7 +768,7 @@ fn quantity(g: &Game, p: PlayerId, q: Q, cx: Cx) -> f64 {
             .count() as f64,
         Q::CardTax => cx.card.map_or(0, |c| pl.tax_of(c)) as f64,
         Q::Rocks => {
-            pl.perms.iter().filter(|&&m| g.perm(m).cd.is_some_and(|c| g.db.get(c).tag(Tag::Rock))).count() as f64
+            pl.perms.iter().filter(|&&m| g.perm(m).ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Rock))).count() as f64
         }
         Q::HandSize => hand.len() as f64,
         Q::CmdPower => cmd_perm(g, p, cx).map_or(0, |m| crate::engine::values::epow(g, m)) as f64,
@@ -799,7 +799,7 @@ fn quantity(g: &Game, p: PlayerId, q: Q, cx: Cx) -> f64 {
             .perms
             .iter()
             .filter(|&&m| {
-                g.perm(m).cd.is_some_and(|c| {
+                g.perm(m).ability_cd().is_some_and(|c| {
                     let d = g.db.get(c);
                     !d.land
                         && d.cmc <= 3

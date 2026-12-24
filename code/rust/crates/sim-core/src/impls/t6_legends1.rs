@@ -26,7 +26,7 @@ fn live(g: &Game, m: PermId) -> bool {
 /// more than one), or half its power value for another creature
 fn untap_gain(g: &Game, p: PlayerId, m: PermId) -> f64 {
     let x = g.perm(m);
-    let Some(c) = x.cd else { return 0.0 };
+    let Some(c) = x.ability_cd() else { return 0.0 };
     if !x.tapped || !live(g, m) {
         return 0.0;
     }

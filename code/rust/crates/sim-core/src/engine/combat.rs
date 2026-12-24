@@ -178,7 +178,7 @@ pub fn has_haste(g: &Game, m: PermId) -> bool {
         return true; // --- Tiers 1/2 (lathril): Tyvar Kell's emblem
     }
     g.player(g.perm(m).owner).perms.iter().any(|&e| {
-        g.perm(e).attached == Some(m) && g.perm(e).cd.is_some_and(|c| g.db.get(c).tags.str(Tag::Prot) == Some("boots"))
+        g.perm(e).attached == Some(m) && g.perm(e).ability_cd().is_some_and(|c| g.db.get(c).tags.str(Tag::Prot) == Some("boots"))
     })
 }
 

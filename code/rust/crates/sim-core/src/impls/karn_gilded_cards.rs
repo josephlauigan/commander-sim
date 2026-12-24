@@ -453,7 +453,7 @@ pub fn thopteryx_ward(g: &Game, m: PermId) -> u32 {
         .perms
         .iter()
         .filter(|&&t| {
-            live(g, t) && !g.perm(t).neutered && g.perm(t).cd.is_some_and(|c| &*g.db.get(c).name == THOPTERYX)
+            live(g, t) && g.perm(t).ability_cd().is_some_and(|c| &*g.db.get(c).name == THOPTERYX)
         })
         .count() as u32;
     2 * n
@@ -599,7 +599,7 @@ fn tiller_targets(g: &Game, src: PermId) -> Vec<PermId> {
 /// cap on returns in one turn (`zones::returns_left`) is not looked at: it changes state
 fn tiller_returns(g: &Game, t: PermId) -> bool {
     let x = g.perm(t);
-    let Some(cd) = x.cd else { return false };
+    let Some(cd) = x.ability_cd() else { return false };
     let p = x.owner;
     if x.token || x.orig != p || x.plus > 0 || g.player(p).is_commander(x.real_card()) || repl::no_graveyard(g, p) {
         return false;
@@ -927,7 +927,7 @@ fn rk_worth(g: &Game, o: PlayerId, t: PermId) -> f64 {
     if g.is_creature(t) && tiller_returns(g, t) {
         return -v; // it dies and comes back with a +1/+1 counter: a gift, not a kill
     }
-    if let Some(cd) = x.cd {
+    if let Some(cd) = x.ability_cd() {
         let d = g.db.get(cd);
         if crate::cardcode::is_combo_piece(g, cd) {
             v += RK_COMBO * crate::cardcode::combo_progress(g, q);
@@ -971,7 +971,7 @@ fn rk_worth(g: &Game, o: PlayerId, t: PermId) -> f64 {
 /// its owner that makes a colour of the owner's identity
 fn rk_land_worth(g: &Game, l: PermId) -> f64 {
     let q = g.perm(l).owner;
-    let Some(cd) = g.perm(l).cd else { return 0.0 };
+    let Some(cd) = g.perm(l).ability_cd() else { return 0.0 };
     let d = g.db.get(cd);
     let mut v = 0.0;
     if crate::impls::lands::KEY_LANDS.contains(&&*d.name) || d.tags.int(Tag::Amt).unwrap_or(1) >= 2 {
@@ -1037,7 +1037,7 @@ fn rk_own_pick(g: &Game, o: PlayerId, src: PermId, all: &[PermId]) -> Option<Per
         if is_land_perm(g, t) {
             // the colours of the identity that only this land makes, and a key land
             let mut w = rk_land_worth(g, t);
-            w += g.perm(t).cd.map_or(0.0, |c| g.db.get(c).tags.int(Tag::Amt).unwrap_or(1) as f64 * 0.1);
+            w += g.perm(t).ability_cd().map_or(0.0, |c| g.db.get(c).tags.int(Tag::Amt).unwrap_or(1) as f64 * 0.1);
             return (3, w);
         }
         (4, pval(g, t))
@@ -1528,7 +1528,7 @@ fn crystal_usable(g: &Game, p: PlayerId, src: PermId, window: bool) -> bool {
 
 /// the name of the card m is a copy or the card of (a token with no card record: None)
 fn card_name_of(g: &Game, m: PermId) -> Option<&str> {
-    g.perm(m).cd.map(|c| &*g.db.get(c).name)
+    g.perm(m).ability_cd().map(|c| &*g.db.get(c).name)
 }
 
 /// would a token copy of p's Thassa's Oracle `m` win now: the copy's trigger is not blanked and the library is inside the

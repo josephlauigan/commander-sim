@@ -1302,7 +1302,7 @@ fn d_keys(g: &Game, p: PlayerId) -> Vec<PermId> {
         .perms
         .iter()
         .copied()
-        .filter(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| cname(g, c) == CUB))
+        .filter(|&m| live(g, m) && g.perm(m).ability_cd().is_some_and(|c| cname(g, c) == CUB))
         .collect()
 }
 

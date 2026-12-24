@@ -29,7 +29,7 @@ fn owner(g: &Game, m: PermId) -> PlayerId {
 }
 
 fn cname(g: &Game, m: PermId) -> &str {
-    g.perm(m).cd.map_or("", |c| &g.db.get(c).name)
+    g.perm(m).ability_cd().map_or("", |c| &g.db.get(c).name)
 }
 
 fn on_bf(g: &Game, m: PermId) -> bool {

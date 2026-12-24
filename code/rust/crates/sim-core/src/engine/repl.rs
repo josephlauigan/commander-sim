@@ -115,7 +115,7 @@ pub fn ev_of(fx: ReplFx) -> Ev {
 /// permanent m's replacement effect (its copiable values' card)
 #[inline]
 pub fn fx(g: &Game, m: PermId) -> Option<ReplFx> {
-    g.perm(m).cd.and_then(|c| g.db.get(c).repl)
+    g.perm(m).ability_cd().and_then(|c| g.db.get(c).repl)
 }
 
 #[inline]
@@ -394,7 +394,7 @@ fn gather(g: &Game, o: PlayerId, actor: PlayerId, vor: &mut Mods) -> Seen {
     let mut s = Seen { solemnity: false, melira: false, mauhur: false, scales: 0, branching: 0, mult: 1 };
     for pl in &g.players {
         for &y in &pl.perms {
-            let Some(c) = g.perm(y).cd else { continue };
+            let Some(c) = g.perm(y).ability_cd() else { continue };
             let d = g.db.get(c);
             if (d.repl.is_none() && d.counters_mult == 1) || !src_on(g, y) {
                 continue;

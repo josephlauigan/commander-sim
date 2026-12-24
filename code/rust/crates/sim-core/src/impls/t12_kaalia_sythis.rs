@@ -84,7 +84,7 @@ fn live(g: &Game, m: PermId) -> bool {
 }
 
 fn named(g: &Game, m: PermId, name: &str) -> bool {
-    g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == name)
+    g.perm(m).ability_cd().is_some_and(|c| &*g.db.get(c).name == name)
 }
 
 fn cname(g: &Game, c: CardId) -> &str {

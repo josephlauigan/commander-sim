@@ -102,7 +102,7 @@ pub fn equipped(g: &Game, m: PermId, t: Tag) -> bool {
     let owner = g.perm(m).owner;
     g.player(owner).perms.iter().any(|&e| {
         let x = g.perm(e);
-        x.attached == Some(m) && !x.neutered && x.cd.is_some_and(|c| g.db.get(c).tag(t))
+        x.attached == Some(m) && x.ability_cd().is_some_and(|c| g.db.get(c).tag(t))
     })
 }
 
@@ -112,7 +112,9 @@ pub fn norn_vs(g: &Game, p: PlayerId) -> bool {
 }
 
 pub fn card_tag(g: &Game, m: PermId, t: Tag) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).tag(t))
+    // (legendary is a supertype, not an ability: a permanent that lost its abilities stays legendary)
+    let cd = if t == Tag::Leg { g.perm(m).cd } else { g.perm(m).ability_cd() };
+    cd.is_some_and(|c| g.db.get(c).tag(t))
 }
 
 /// m is an artifact: an artifact card (also as a copy gives it the type, or a Spacecraft with enough charge), or a token
@@ -124,7 +126,7 @@ pub fn is_artifact_perm(g: &Game, m: PermId) -> bool {
 }
 
 pub fn card_name(g: &Game, m: PermId) -> Option<&str> {
-    g.perm(m).cd.map(|c| &*g.db.get(c).name)
+    g.perm(m).ability_cd().map(|c| &*g.db.get(c).name)
 }
 
 // ------------------------------------------------------------------ power and toughness
@@ -242,7 +244,7 @@ pub fn untargetable(g: &Game, m: PermId) -> bool {
     g.player(x.owner).perms.iter().any(|&e| {
         let y = g.perm(e);
         y.attached == Some(m)
-            && y.cd.is_some_and(|c| {
+            && y.ability_cd().is_some_and(|c| {
                 let t = &g.db.get(c).tags;
                 t.str(Tag::Prot) == Some("boots") || t.has(Tag::Spider)
             })
@@ -406,7 +408,7 @@ fn pval_sized(g: &Game, m: PermId, copied: bool) -> f64 {
         return v;
     }
     let power = (epow(g, m) - if copied { uncopied_power(g, m) } else { 0 }) as f64;
-    let Some(c) = x.cd else { return 0.3 + power * 0.25 };
+    let Some(c) = x.ability_cd() else { return 0.3 + power * 0.25 };
     let cd = g.db.get(c);
     let t = &cd.tags;
     let mut v = crate::ai::values::pval_bomb(g, c); // --- phase4-values: the tag, or a derived-arm reader's threat

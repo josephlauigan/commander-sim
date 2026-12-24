@@ -40,7 +40,7 @@ fn owner(g: &Game, m: PermId) -> PlayerId {
 
 /// the card name of a permanent ("" for a token)
 fn card_name(g: &Game, m: PermId) -> &str {
-    g.perm(m).cd.map_or("", |c| &g.db.get(c).name)
+    g.perm(m).ability_cd().map_or("", |c| &g.db.get(c).name)
 }
 
 fn name(g: &Game, c: CardId) -> &str {

@@ -88,7 +88,7 @@ fn live(g: &Game, m: PermId) -> bool {
 }
 
 fn name_is(g: &Game, m: PermId, n: &str) -> bool {
-    g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == n)
+    g.perm(m).ability_cd().is_some_and(|c| &*g.db.get(c).name == n)
 }
 
 fn in_hand(g: &Game, p: PlayerId, n: &str) -> Option<CardId> {

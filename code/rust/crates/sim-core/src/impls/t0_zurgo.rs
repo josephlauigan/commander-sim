@@ -216,7 +216,7 @@ pub(crate) fn has_myriad(g: &Game, m: PermId, loyalty: bool) -> bool {
     if x.eot_kw.contains(&"myriad") || loyalty {
         return true;
     }
-    if x.cd.is_some_and(|c| !x.neutered && g.db.get(c).has_kw("myriad")) {
+    if x.ability_cd().is_some_and(|c| !x.neutered && g.db.get(c).has_kw("myriad")) {
         return true;
     }
     g.player(x.owner).perms.iter().any(|&e| g.perm(e).attached == Some(m) && card_name(g, e) == Some("Blade of Selves"))

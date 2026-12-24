@@ -640,7 +640,7 @@ fn bastion(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> Res<Vec<
             let x = g.perm(m);
             x.data.get(DataKey::Lore).is_some()
                 && !x.phased
-                && x.cd.and_then(|c| g.registry.get(c)).and_then(|i| i.saga).is_some_and(|s| (s.0)(g, p, m))
+                && x.ability_cd().and_then(|c| g.registry.get(c)).and_then(|i| i.saga).is_some_and(|s| (s.0)(g, p, m))
         })
         .count() as i32
         * 2;

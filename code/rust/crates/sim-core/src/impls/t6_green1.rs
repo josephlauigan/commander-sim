@@ -29,7 +29,7 @@ fn live(g: &Game, m: PermId) -> bool {
 }
 
 fn name_of(g: &Game, m: PermId) -> &str {
-    g.perm(m).cd.map_or("", |c| &g.db.get(c).name)
+    g.perm(m).ability_cd().map_or("", |c| &g.db.get(c).name)
 }
 
 fn ability(utility: f64, label: &str, src: PermId, f: crate::hooks::AbilityFn, arg: i64) -> Opt {
@@ -164,7 +164,7 @@ fn earthcraft_creature(g: &Game, p: PlayerId, src: PermId, post: bool) -> Option
         .copied()
         .filter(|&m| {
             let x = g.perm(m);
-            let d = x.cd.map(|c| g.db.get(c));
+            let d = x.ability_cd().map(|c| g.db.get(c));
             live(g, m)
                 && g.is_creature(m)
                 && m != src
@@ -318,7 +318,7 @@ fn untap_value(g: &Game, p: PlayerId, m: PermId) -> i64 {
     if !live(g, m) || !x.tapped || x.owner != p {
         return 0;
     }
-    let Some(c) = x.cd else { return 0 };
+    let Some(c) = x.ability_cd() else { return 0 };
     let name = &*g.db.get(c).name;
     if matches!(name, "Candelabra of Tawnos" | "Magus of the Candelabra") {
         let creature = g.is_creature(m);

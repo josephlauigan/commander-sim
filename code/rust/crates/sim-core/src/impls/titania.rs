@@ -548,7 +548,7 @@ fn set_face(g: &mut Game, m: PermId) {
 fn experts(g: &Game) -> Vec<PermId> {
     (0..g.players.len())
         .flat_map(|q| g.field(PlayerId(q as u8)))
-        .filter(|&m| live(g, m) && g.printed(m).cd.is_some_and(|c| &*g.db.get(c).name == EXPERT))
+        .filter(|&m| live(g, m) && g.printed(m).ability_cd().is_some_and(|c| &*g.db.get(c).name == EXPERT))
         .collect()
 }
 
@@ -823,7 +823,7 @@ pub fn worldly_pick(g: &Game, p: PlayerId, okn: &[CardId]) -> Option<CardId> {
     let mana = pl.lands.len()
         + pl.perms
             .iter()
-            .filter(|&&m| g.perm(m).on_bf && g.perm(m).cd.is_some_and(|c| g.db.get(c).tag(Tag::Dork)))
+            .filter(|&&m| g.perm(m).on_bf && g.perm(m).ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Dork)))
             .count();
     let fetch_in_gy = pl.gy.iter().any(|&x| g.db.get(x).land && is_fetch(g, x));
     if titania_of(g, p).is_none() && mana < 5 {

@@ -104,7 +104,7 @@ fn live(g: &Game, m: PermId) -> bool {
 }
 
 fn named(g: &Game, m: PermId, name: &str) -> bool {
-    g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == name)
+    g.perm(m).ability_cd().is_some_and(|c| &*g.db.get(c).name == name)
 }
 
 fn cname(g: &Game, c: CardId) -> &str {
@@ -197,7 +197,7 @@ fn land_value(g: &Game, p: PlayerId, l: PermId) -> f64 {
 
 /// how much p wants permanent m untapped (Static Orb): mana rocks and dorks first, then creatures
 fn perm_value(g: &Game, m: PermId) -> f64 {
-    let Some(c) = g.perm(m).cd else { return if g.is_creature(m) { 0.7 } else { 0.3 } };
+    let Some(c) = g.perm(m).ability_cd() else { return if g.is_creature(m) { 0.7 } else { 0.3 } };
     let d = g.db.get(c);
     if matches!(&*d.name, "Sol Ring" | "Mana Vault" | "Basalt Monolith" | "Grim Monolith") {
         return 2.5;

@@ -226,7 +226,7 @@ pub fn flute_pick(g: &Game, p: PlayerId) -> Option<(CardId, f64)> {
         }
         for &m in &ql.perms {
             let x = g.perm(m);
-            let Some(cd) = x.cd else { continue };
+            let Some(cd) = x.ability_cd() else { continue };
             if x.phased {
                 continue;
             }
@@ -1014,8 +1014,8 @@ pub fn braids_sacrifice(g: &mut Game, p: PlayerId) -> Res {
             } else {
                 6.0
             };
-            opts.push((pval(g, m).max(land), X::Perm(m)));
-        } else if let Some(c) = g.perm(m).cd
+            opts.push((pval(g, m) + land, X::Perm(m)));
+        } else if let Some(c) = g.perm(m).ability_cd()
             && g.db.get(c).types.has(Types::ARTIFACT)
         {
             let v = if g.db.get(c).tag(Tag::Rock) { 2.5 } else { pval(g, m).max(1.0) };

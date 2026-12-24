@@ -50,7 +50,7 @@ fn owner(g: &Game, m: PermId) -> PlayerId {
 }
 
 fn name_of(g: &Game, m: PermId) -> &str {
-    g.perm(m).cd.map_or("", |c| &g.db.get(c).name)
+    g.perm(m).ability_cd().map_or("", |c| &g.db.get(c).name)
 }
 
 fn on_bf_named(g: &Game, p: PlayerId, name: &str) -> Vec<PermId> {
@@ -1337,7 +1337,7 @@ const NEVER: f64 = -1000.0;
 
 /// the power Equipment `e` adds (its compiled `equip_bonus`; a Sword with no compiled ability counts as +2)
 fn equip_power(g: &Game, e: PermId) -> i32 {
-    let Some(cd) = g.perm(e).cd else { return 0 };
+    let Some(cd) = g.perm(e).ability_cd() else { return 0 };
     let d = g.db.get(cd);
     let compiled: i32 = d
         .abilities
@@ -1357,7 +1357,7 @@ fn is_flier(g: &Game, m: PermId) -> bool {
 /// does Equipment `e` give protection from white (a compiled `equip_protection` whose colours include W: Sword of
 /// Hearth and Home)? Sting, the Glinting Dagger does not: it is +1/+1, haste and an untap.
 fn gives_prot_white(g: &Game, e: PermId) -> bool {
-    let Some(cd) = g.perm(e).cd else { return false };
+    let Some(cd) = g.perm(e).ability_cd() else { return false };
     g.db.get(cd).abilities.iter().any(|a| {
         matches!(a, crate::dsl::model::Ability::Static { kind, colors, .. }
             if kind == "equip_protection" && colors.as_deref().is_some_and(|c| c.contains('W')))

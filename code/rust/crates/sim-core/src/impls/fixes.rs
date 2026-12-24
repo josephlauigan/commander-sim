@@ -654,7 +654,7 @@ fn rishkar_mana(g: &Game, _src: Src, p: PlayerId, u: &[Unit]) -> Vec<Unit> {
                 && !x.sick
                 && !x.phased
                 && !u.iter().any(|w| w.src == Source::Perm(m))
-                && !x.cd.is_some_and(|c| g.db.get(c).tag(Tag::Dork))
+                && !x.ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Dork))
         })
         .map(|m| Unit::free(Source::Perm(m), Colors::from_letters("G"), 1))
         .collect()

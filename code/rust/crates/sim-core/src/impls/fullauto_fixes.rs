@@ -38,7 +38,7 @@ pub const MV_SAC_WARDS: &[&str] = &["Ulamog's Dreadsire"];
 /// does `m` have the mana-value sacrifice ward (a pure check): it is one of `MV_SAC_WARDS` (a copy of it too) and has not
 /// lost its abilities
 pub fn has_mv_sac_ward(g: &Game, m: PermId) -> bool {
-    !g.perm(m).neutered && g.perm(m).cd.is_some_and(|c| MV_SAC_WARDS.contains(&&*g.db.get(c).name))
+    g.perm(m).ability_cd().is_some_and(|c| MV_SAC_WARDS.contains(&&*g.db.get(c).name))
 }
 
 /// what `actor` can sacrifice to the ward on `m`: its permanents (lands and abstract Treasure, Food, Clue and Blood are not

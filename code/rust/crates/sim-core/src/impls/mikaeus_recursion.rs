@@ -110,7 +110,7 @@ pub fn nightmare_can_activate(g: &Game, p: PlayerId, src: PermId) -> bool {
         && x.on_bf
         && !x.phased
         && x.owner == p
-        && x.cd.is_some_and(|c| &*g.db.get(c).name == NIGHTMARE)
+        && x.ability_cd().is_some_and(|c| &*g.db.get(c).name == NIGHTMARE)
         && !crate::cardcode::ability_locked(g, src, p)
 }
 
@@ -358,7 +358,7 @@ fn feign_target_ok(g: &Game, p: PlayerId, m: PermId) -> bool {
         && (!FEIGN_OWN_ONLY || x.orig == p && x.owner == p)
         && !x.eot_kw.contains(&FEIGN_KW)
         && !(FEIGN_SKIP_IF_UNDYING && undying_covers(g, p, m))
-        && !(x.orig == p && x.plus >= 0 && x.cd.is_some_and(|c| g.db.get(c).has_kw("persist"))) // persist returns it first
+        && !(x.orig == p && x.plus >= 0 && x.ability_cd().is_some_and(|c| g.db.get(c).has_kw("persist"))) // persist returns it first
         && !crate::engine::values::untargetable(g, m)
 }
 

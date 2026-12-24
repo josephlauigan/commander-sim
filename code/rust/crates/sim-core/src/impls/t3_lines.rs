@@ -80,7 +80,7 @@ const NOT_READY: fn() -> Ready = || (false, vec![], vec![]);
 
 // ------------------------------------------------------------------ helpers
 fn named(g: &Game, m: PermId, name: &str) -> bool {
-    g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == name)
+    g.perm(m).ability_cd().is_some_and(|c| &*g.db.get(c).name == name)
 }
 
 fn live(g: &Game, m: PermId) -> bool {
@@ -111,7 +111,7 @@ fn can_attack(g: &Game, m: PermId) -> bool {
 /// the mana a creature taps for (a mana creature's own count: Priest of Titania's Elves, Circle of Dreams Druid's
 /// creatures, Marwyn's power)
 fn dork_mana(g: &Game, p: PlayerId, m: PermId) -> u32 {
-    let Some(c) = g.perm(m).cd else { return 0 };
+    let Some(c) = g.perm(m).ability_cd() else { return 0 };
     if !g.db.get(c).tag(Tag::Dork) {
         return 0;
     }

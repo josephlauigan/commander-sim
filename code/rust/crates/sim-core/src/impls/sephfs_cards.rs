@@ -48,7 +48,7 @@ pub fn cmc_of(g: &Game, m: PermId) -> u32 {
 }
 
 pub fn is_seph(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == SEPH)
+    g.perm(m).ability_cd().is_some_and(|c| &*g.db.get(c).name == SEPH)
 }
 
 pub fn flipped(g: &Game, m: PermId) -> bool {
@@ -610,7 +610,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
 
 /// combat: `killer` dealt the damage that kills `victim`; a Dread Slaver marks it for its controller
 pub fn slaver_mark(g: &mut Game, killer: PermId, victim: PermId) {
-    if g.perm(killer).cd.is_some_and(|c| &*g.db.get(c).name == "Dread Slaver") {
+    if g.perm(killer).ability_cd().is_some_and(|c| &*g.db.get(c).name == "Dread Slaver") {
         let p = owner(g, killer);
         g.perm_mut(victim).data.set(DataKey::Slaver, Val::Player(p));
     }

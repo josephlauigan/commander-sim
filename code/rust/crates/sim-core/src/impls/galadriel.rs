@@ -257,7 +257,7 @@ fn typed_pt(g: &Game, m: PermId) -> (i32, i32) {
     let mut b = 0;
     for &x in &g.player(g.perm(m).owner).perms {
         let px = g.perm(x);
-        let Some(c) = px.cd else { continue };
+        let Some(c) = px.ability_cd() else { continue };
         let n = &*g.db.get(c).name;
         if px.phased || !matches!(n, "Patchwork Banner" | "Vanquisher's Banner" | "Door of Destinies") {
             continue;
@@ -1228,7 +1228,7 @@ fn abduction_leaves(g: &mut Game, src: Src, _m: PermId) -> Res {
 
 /// Abduction `a` is an Aura no longer (made a land): what it did ends
 pub(crate) fn abduction_detach(g: &mut Game, a: PermId) {
-    if g.perm(a).cd.is_some_and(|c| &*g.db.get(c).name == "Abduction") {
+    if g.perm(a).ability_cd().is_some_and(|c| &*g.db.get(c).name == "Abduction") {
         let _ = abduction_leaves(g, a, a); // (gives the creature back: it cannot fail)
     }
 }

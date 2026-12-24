@@ -30,7 +30,7 @@ fn live(g: &Game, m: PermId) -> bool {
 }
 
 fn name_of(g: &Game, m: PermId) -> &str {
-    g.perm(m).cd.map_or("", |c| &g.db.get(c).name)
+    g.perm(m).ability_cd().map_or("", |c| &g.db.get(c).name)
 }
 
 fn is_equipment_card(g: &Game, c: CardId) -> bool {
@@ -220,7 +220,7 @@ fn theft_plan(g: &Game, p: PlayerId) -> Option<(PermId, PermId)> {
         .filter(|&e| {
             live(g, e)
                 && g.perm(e).attached != Some(t)
-                && g.perm(e).cd.is_some_and(|c| is_equipment_card(g, c))
+                && g.perm(e).ability_cd().is_some_and(|c| is_equipment_card(g, c))
                 && (g.perm(e).attached.is_none() || name_of(g, e) == "Helm of the Host")
         })
         .collect();
@@ -440,7 +440,7 @@ fn engineer_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 // ================================================================== Tezzeret, Cruel Captain
 /// how much mana tapping artifact m makes (its `rock` tag or the card code's own count), 0 if none
 fn rock_amt(g: &Game, p: PlayerId, m: PermId) -> u32 {
-    let Some(c) = g.perm(m).cd else { return 0 };
+    let Some(c) = g.perm(m).ability_cd() else { return 0 };
     let Some(rock) = g.db.get(c).tags.str(Tag::Rock) else { return 0 };
     let a = rock.split_once(':').map_or(rock, |x| x.0);
     crate::cardcode::dyn_mana_perm(g, p, m).unwrap_or_else(|| a.parse().unwrap_or(1))
@@ -517,7 +517,7 @@ fn tez_emblem_cands(g: &Game, p: PlayerId) -> Vec<PermId> {
 
 fn tez_emblem_pick(g: &Game, p: PlayerId) -> Option<PermId> {
     max_by(&tez_emblem_cands(g, p), |m| {
-        let rock = g.perm(m).cd.is_some_and(|c| g.db.get(c).tags.str(Tag::Rock).is_some());
+        let rock = g.perm(m).ability_cd().is_some_and(|c| g.db.get(c).tags.str(Tag::Rock).is_some());
         let worth = crate::engine::values::pval(g, m);
         if g.is_creature(m) { 10.0 + worth } else { worth - if rock { 2.0 } else { 0.0 } }
     })

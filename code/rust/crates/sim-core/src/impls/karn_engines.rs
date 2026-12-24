@@ -284,7 +284,7 @@ fn urzas_tome_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
 /// What a token copy of artifact `m` is worth ({2} is paid for it): rocks and creatures, not another legend or a
 /// Walking Ballista / Hangarback Walker that enters with no counters.
 fn mirror_worth(g: &Game, m: PermId) -> f64 {
-    let Some(c) = g.perm(m).cd else { return 0.0 };
+    let Some(c) = g.perm(m).ability_cd() else { return 0.0 };
     let d = g.db.get(c);
     if d.tag(Tag::Leg) || matches!(&*d.name, "Walking Ballista" | "Hangarback Walker" | "Mishra's Self-Replicator") {
         return 0.0;
@@ -386,7 +386,7 @@ pub fn forge_top_card(g: &Game, p: PlayerId) -> Option<CardId> {
 }
 
 fn forge_up(g: &Game, p: PlayerId) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == FORGE))
+    g.player(p).perms.iter().copied().find(|&m| live(g, m) && g.perm(m).ability_cd().is_some_and(|c| &*g.db.get(c).name == FORGE))
 }
 
 /// You may cast artifact spells and colorless spells from the top of your library: the AI casts the top card when it
@@ -1070,7 +1070,7 @@ pub(crate) fn torque_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res
 /// untapped and two more)
 pub fn infinite_mana(g: &Game, p: PlayerId) -> bool {
     let has = |n: &str| {
-        g.player(p).perms.iter().any(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == n))
+        g.player(p).perms.iter().any(|&m| live(g, m) && g.perm(m).ability_cd().is_some_and(|c| &*g.db.get(c).name == n))
     };
     has("Basalt Monolith") && has("Rings of Brighthearth") && total_mana(g, p, false) >= 2
 }
@@ -1090,7 +1090,7 @@ pub fn staff_draw_down(g: &mut Game, p: PlayerId) -> Res<u32> {
             || pl
                 .perms
                 .iter()
-                .any(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == "Walking Ballista"))
+                .any(|&m| live(g, m) && g.perm(m).ability_cd().is_some_and(|c| &*g.db.get(c).name == "Walking Ballista"))
     };
     let cap = g.player(p).library.len() as u32; // never more draws than cards
     while g.player(p).library.len() > SAFE_LIBRARY && !have_ballista(g) && !g.over && n < cap {

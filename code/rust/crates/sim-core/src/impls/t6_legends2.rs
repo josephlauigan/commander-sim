@@ -50,7 +50,7 @@ const MAGDA: &str = "Magda, Brazen Outlaw";
 /// a Dwarf creature permanent (a changeling counts)
 fn is_dwarf(g: &Game, m: PermId) -> bool {
     g.is_creature(m)
-        && g.perm(m).cd.is_some_and(|c| {
+        && g.perm(m).ability_cd().is_some_and(|c| {
             let d = g.db.get(c);
             d.has_subtype("dwarf") || d.has_kw("changeling")
         })
@@ -271,7 +271,7 @@ fn aim_perm(
 }
 
 fn rock_worth(g: &Game, m: PermId) -> f64 {
-    let rock = g.perm(m).cd.is_some_and(|c| g.db.get(c).tags.str(Tag::Rock).is_some());
+    let rock = g.perm(m).ability_cd().is_some_and(|c| g.db.get(c).tags.str(Tag::Rock).is_some());
     if rock { 2.0 } else { 0.3 }
 }
 

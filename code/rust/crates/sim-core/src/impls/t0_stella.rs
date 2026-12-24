@@ -227,7 +227,7 @@ pub fn foundry_exiles(g: &mut Game, p: PlayerId, c: CardId) -> bool {
         .perms
         .iter()
         .copied()
-        .find(|&m| g.perm(m).on_bf && g.perm(m).cd.is_some_and(|x| &*g.db.get(x).name == FOUNDRY))
+        .find(|&m| g.perm(m).on_bf && g.perm(m).ability_cd().is_some_and(|x| &*g.db.get(x).name == FOUNDRY))
     else {
         return false;
     };
@@ -243,7 +243,7 @@ pub fn foundry_exiles(g: &mut Game, p: PlayerId, c: CardId) -> bool {
 pub fn boots_ward(g: &Game, m: PermId) -> u32 {
     let o = owner(g, m);
     let attached = g.player(o).perms.iter().any(|&e| {
-        g.perm(e).on_bf && g.perm(e).attached == Some(m) && g.perm(e).cd.is_some_and(|c| &*g.db.get(c).name == BOOTS)
+        g.perm(e).on_bf && g.perm(e).attached == Some(m) && g.perm(e).ability_cd().is_some_and(|c| &*g.db.get(c).name == BOOTS)
     });
     if attached { 4 } else { 0 }
 }

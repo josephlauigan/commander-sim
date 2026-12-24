@@ -1497,7 +1497,7 @@ fn base_checks(g: &Game, p: PlayerId, c: CardId, scn: Scn) -> Result<Option<Card
     let under_lock = g.opps(p).any(|q| {
         g.player(q).perms.iter().any(|&m| {
             !g.perm(m).phased
-                && g.perm(m).cd.is_some_and(|x| {
+                && g.perm(m).ability_cd().is_some_and(|x| {
                     matches!(
                         &*g.db.get(x).name,
                         "Opposition Agent"
@@ -1982,7 +1982,7 @@ fn protected_enough(g: &Game, p: PlayerId, total: &(u32, String)) -> bool {
 fn own_spell_limit(g: &Game, p: PlayerId, second_creature: bool) -> bool {
     g.player(p).perms.iter().any(|&m| {
         !g.perm(m).phased
-            && g.perm(m).cd.is_some_and(|x| match &*g.db.get(x).name {
+            && g.perm(m).ability_cd().is_some_and(|x| match &*g.db.get(x).name {
                 "Rule of Law" | "Archon of Emeria" | "Ethersworn Canonist" => true,
                 "Deafening Silence" => !second_creature,
                 _ => false,

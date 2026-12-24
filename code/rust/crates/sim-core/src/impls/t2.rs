@@ -56,7 +56,7 @@ fn card_sub(g: &Game, c: CardId, s: &str) -> bool {
 
 /// a permanent's card name ("" for a token without a card)
 fn cname(g: &Game, m: PermId) -> &str {
-    g.perm(m).cd.map_or("", |c| &g.db.get(c).name)
+    g.perm(m).ability_cd().map_or("", |c| &g.db.get(c).name)
 }
 
 /// `c.bomb or c.pow`
@@ -393,7 +393,7 @@ pub fn end_step_flicker(g: &mut Game, src: PermId, p: PlayerId, other: bool, roc
                 (m != src || !other)
                     && x.tapped
                     && !x.token
-                    && x.cd.is_some_and(|c| g.db.get(c).tag(Tag::Rock))
+                    && x.ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Rock))
                     && !g.is_creature(m)
                     && x.orig == p
                     && !crate::engine::values::protected_from(g, m, crate::engine::values::colors_of(g, src))

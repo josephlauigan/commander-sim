@@ -280,7 +280,7 @@ fn entry_listeners(g: &Game, p: PlayerId) -> usize {
             x.on_bf
                 && !x.phased
                 && !x.neutered
-                && x.cd.is_some_and(|c| {
+                && x.ability_cd().is_some_and(|c| {
                     g.registry.get(c).is_some_and(|i| i.handles(crate::hooks::Event::Etb))
                         || g.db.get(c).abilities.iter().any(|a| matches!(a, Ability::Triggered { .. }))
                 })

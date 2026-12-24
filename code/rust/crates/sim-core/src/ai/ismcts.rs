@@ -925,7 +925,7 @@ pub fn choose_wipe(g: &mut Game, q: PlayerId, kind: Sym, caster: PlayerId) -> cr
     if !on_b(g, q) {
         return Ok(None);
     }
-    if g.player(q).perms.iter().any(|&x| g.perm(x).cd.is_some_and(|c| &*g.db.get(c).name == "Lena, Selfless Champion"))
+    if g.player(q).perms.iter().any(|&x| g.perm(x).ability_cd().is_some_and(|c| &*g.db.get(c).name == "Lena, Selfless Champion"))
     {
         return Ok(None); // Lena's own rule: the heuristic
     }

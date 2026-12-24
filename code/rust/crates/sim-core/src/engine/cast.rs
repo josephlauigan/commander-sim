@@ -599,7 +599,7 @@ pub fn prowess(g: &mut Game, p: PlayerId) {
         if x.phased || !g.is_creature(m) {
             continue;
         }
-        let has_it = x.cd.is_some_and(|c| g.db.get(c).has_kw("prowess") || cardcode::is_prowess_card(g, c))
+        let has_it = x.ability_cd().is_some_and(|c| g.db.get(c).has_kw("prowess") || cardcode::is_prowess_card(g, c))
             || x.data.truthy(DataKey::Prowess);
         if has_it {
             let y = g.perm_mut(m);
@@ -625,7 +625,7 @@ pub fn magecraft(g: &mut Game, p: PlayerId, c: Option<CardId>, copy: bool) -> Re
     }
     for m in g.player(p).perms.clone() {
         let x = g.perm(m);
-        let Some(cd) = x.cd else { continue };
+        let Some(cd) = x.ability_cd() else { continue };
         if x.phased {
             continue;
         }

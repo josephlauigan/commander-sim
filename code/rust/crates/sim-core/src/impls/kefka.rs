@@ -64,7 +64,7 @@ fn pname(g: &Game, p: PlayerId) -> Sym {
 }
 
 fn name_of(g: &Game, m: PermId) -> &str {
-    g.perm(m).cd.map_or("", |c| &g.db.get(c).name)
+    g.perm(m).ability_cd().map_or("", |c| &g.db.get(c).name)
 }
 
 // ------------------------------------------------------------------ kefka's state

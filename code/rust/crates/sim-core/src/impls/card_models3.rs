@@ -168,7 +168,7 @@ pub const ZILORTHA: &str = "Zilortha, Apex of Ikoria";
 
 /// does x show Invasion of Ikoria's back face (whatever it is called: Sakashima's copy keeps its own name)?
 pub(crate) fn is_zilortha(x: &crate::state::Perm, db: &crate::cards::CardDb) -> bool {
-    x.data.truthy(DataKey::Anim) && x.cd.is_some_and(|c| &*db.get(c).name == super::t6_green2::IKORIA)
+    x.data.truthy(DataKey::Anim) && x.ability_cd().is_some_and(|c| &*db.get(c).name == super::t6_green2::IKORIA)
 }
 
 /// Invasion of Ikoria's back face, cast from exile without paying its mana cost: a legendary 8/8 Dinosaur with reach

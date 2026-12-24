@@ -665,7 +665,7 @@ fn opposition_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let mut srcs: Vec<(f64, Tapped, String)> = vec![];
     for &m in &g.player(p).perms {
         let x = g.perm(m);
-        let Some(cd) = x.cd else { continue };
+        let Some(cd) = x.ability_cd() else { continue };
         let Some(rock) = g.db.get(cd).tags.str(Tag::Rock) else { continue };
         if x.tapped || x.phased || untargetable(g, m) {
             continue;
@@ -745,7 +745,7 @@ fn opposition_mine(g: &mut Game, src: Src, p: PlayerId) -> Res {
                 && !x.tapped
                 && !x.phased
                 && !untargetable(g, m)
-                && (flier(g, m) || x.cd.is_some_and(|c| g.db.get(c).tag(Tag::Reach)))
+                && (flier(g, m) || x.ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Reach)))
         })
         .collect();
     sort_by_key(&mut blockers, |m| -pval(g, m));

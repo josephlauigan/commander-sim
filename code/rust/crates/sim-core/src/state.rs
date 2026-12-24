@@ -678,10 +678,20 @@ impl Perm {
 
     /// the name its abilities go by: the card it shows, also under a copy's "except its name is ..." (Sakashima the
     /// Impostor as Platinum Angel has Platinum Angel's abilities). Code that asks what a permanent does reads this;
+    /// the card whose abilities this permanent has: none once it lost them (Oko's Elk, Kenrith's Transformation, a
+    /// face-down creature: CR 613 layer 6, 708.2). Every reader of a card's abilities, tags or name-based effect reads
+    /// this; what it IS (types, mana cost, name, legendary) still reads `cd`
+    pub fn ability_cd(&self) -> Option<CardId> {
+        if self.neutered { None } else { self.cd }
+    }
+
     /// what asks what it is called (the legend rule, "with the same name") reads `name`
     pub fn ability_name(&self, db: &crate::cards::CardDb) -> Sym {
         match (self.exc.name, self.cd) {
             (Some(_), Some(_)) if crate::impls::card_models3::is_zilortha(self, db) => {
+        if self.neutered {
+            return crate::sym::intern("");
+        }
                 crate::sym::intern(crate::impls::card_models3::ZILORTHA)
             }
             (Some(_), Some(c)) => crate::sym::intern(&db.get(c).name),

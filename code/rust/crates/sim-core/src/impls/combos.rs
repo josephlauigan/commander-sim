@@ -332,7 +332,7 @@ fn name_of(g: &Game, c: CardId) -> &str {
 fn on_bf_with(g: &Game, p: PlayerId, name: &str, untapped: bool, unsick: bool) -> Option<PermId> {
     g.player(p).perms.iter().copied().find(|&m| {
         let x = g.perm(m);
-        x.cd.is_some_and(|c| name_of(g, c) == name)
+        x.ability_cd().is_some_and(|c| name_of(g, c) == name)
             && !x.phased
             && (!untapped || !x.tapped)
             && (!unsick || !x.sick || crate::dsl::has_kw(g, m, "haste"))
@@ -366,7 +366,7 @@ fn has_piece(g: &Game, p: PlayerId, grp: &[&str]) -> bool {
 fn free_outlet(g: &Game, p: PlayerId, only: Option<&[&str]>) -> Option<PermId> {
     g.player(p).perms.iter().copied().find(|&m| {
         let x = g.perm(m);
-        x.cd.is_some_and(|c| {
+        x.ability_cd().is_some_and(|c| {
             let n = name_of(g, c);
             crate::cardcode::is_sac_outlet(n)
                 && only.is_none_or(|o| o.contains(&n))
@@ -386,7 +386,7 @@ pub(crate) fn loop_payoff(g: &Game, p: PlayerId) -> Option<PermId> {
     let bomb = |m: PermId| g.perm(m).cd.is_some_and(|c| name_of(g, c) == "Goblin Bombardment");
     DRAIN_PAYOFFS.iter().filter_map(|n| on_bf(g, p, n)).find(|&m| !bomb(m)).or_else(|| {
         g.player(p).perms.iter().copied().find(|&m| {
-            !bomb(m) && g.perm(m).cd.is_some_and(|c| g.db.get(c).tag(Tag::Bartist) || g.db.get(c).tag(Tag::Drain))
+            !bomb(m) && g.perm(m).ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Bartist) || g.db.get(c).tag(Tag::Drain))
         })
     })
 }
@@ -1243,7 +1243,7 @@ fn nonland_mana(g: &Game, p: PlayerId) -> i32 {
     let mut n = 0;
     for &m in &g.player(p).perms {
         let x = g.perm(m);
-        let Some(c) = x.cd else { continue };
+        let Some(c) = x.ability_cd() else { continue };
         if x.phased {
             continue;
         }
@@ -1337,7 +1337,7 @@ fn kinnan_aura(g: &Game, p: PlayerId) -> Ready {
         !x.phased
             && g.is_creature(m)
             && (!x.sick || crate::dsl::has_kw(g, m, "haste"))
-            && x.cd.is_some_and(|c| g.db.get(c).tags.str(Tag::Dork).is_some_and(|s| s.contains(['U', 'A'])))
+            && x.ability_cd().is_some_and(|c| g.db.get(c).tags.str(Tag::Dork).is_some_and(|s| s.contains(['U', 'A'])))
     });
     let Some(d) = dork else { return NOT_READY() };
     if !mana_sink(g, p) {
@@ -1541,7 +1541,7 @@ fn yawg(g: &Game, p: PlayerId) -> Ready {
             g.is_creature(m)
                 && m != y
                 && !g.perm(m).token
-                && (g.perm(m).cd.is_some_and(|c| g.db.get(c).has_kw("undying"))
+                && (g.perm(m).ability_cd().is_some_and(|c| g.db.get(c).has_kw("undying"))
                     || (mik.is_some() && Some(m) != mik && !has_type(g, m, "human")))
         })
         .count();

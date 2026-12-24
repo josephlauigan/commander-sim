@@ -454,7 +454,7 @@ fn ready_attackers(g: &Game, p: PlayerId) -> Vec<PermId> {
 
 /// rules2.R_etb (partials.etb_val): what entering again is worth for m's card
 fn etb_val(g: &Game, m: PermId) -> f64 {
-    let Some(c) = g.perm(m).cd else { return 0.0 };
+    let Some(c) = g.perm(m).ability_cd() else { return 0.0 };
     let d = g.db.get(c);
     if d.has_dsl() {
         crate::dsl::etb_value(g, c) as f64
@@ -1101,7 +1101,7 @@ pub fn improvise_arts(g: &Game, p: PlayerId) -> Vec<PermId> {
             let y = g.perm(m);
             !y.tapped
                 && !y.phased
-                && ((card_is(g, m, Types::ARTIFACT) && !y.cd.is_some_and(|c| g.db.get(c).tag(Tag::Rock)))
+                && ((card_is(g, m, Types::ARTIFACT) && !y.ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Rock)))
                     || (y.token && y.ttypes.contains(&"artifact")))
         })
         .collect()

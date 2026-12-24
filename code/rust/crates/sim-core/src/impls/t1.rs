@@ -628,7 +628,7 @@ fn mana_three(_g: &Game, _p: PlayerId, _m: PermId) -> u32 {
 /// an untapped Elf that isn't a mana creature (Heritage Druid taps these)
 fn heritage_elf(g: &Game, x: PermId) -> bool {
     let y = g.perm(x);
-    g.is_creature(x) && !y.tapped && has_type(g, x, "elf") && !y.cd.is_some_and(|c| g.db.get(c).tag(Tag::Dork))
+    g.is_creature(x) && !y.tapped && has_type(g, x, "elf") && !y.ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Dork))
 }
 
 /// t1._heritage_amt: GGG per three untapped non-mana Elves (summoning-sick ones included, as on the card)
@@ -1112,7 +1112,7 @@ fn lightpaws(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 
 /// {W}: return to hand, recast for W: each cast re-triggers Light-Paws for a one-mana Aura
 fn ward_loop(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    let lp = g.player(p).perms.iter().any(|&m| g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == LIGHT_PAWS));
+    let lp = g.player(p).perms.iter().any(|&m| g.perm(m).ability_cd().is_some_and(|c| &*g.db.get(c).name == LIGHT_PAWS));
     if post.is_none() || !lp || !can_pay(g, p, 0, "WW", false) {
         return Ok(vec![]);
     }

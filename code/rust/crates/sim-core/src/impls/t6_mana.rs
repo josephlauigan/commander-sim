@@ -78,7 +78,7 @@ fn star_dies(g: &mut Game, _src: Src, m: PermId, _cause: Sym) -> Res {
 // ================================================================== Manifold Key
 /// how much mana tapping artifact m makes (its `rock` tag, or the card code's own count), 0 if it makes none
 fn rock_amt(g: &Game, p: PlayerId, m: PermId) -> u32 {
-    let Some(c) = g.perm(m).cd else { return 0 };
+    let Some(c) = g.perm(m).ability_cd() else { return 0 };
     let Some(rock) = g.db.get(c).tags.str(Tag::Rock) else { return 0 };
     let a = rock.split_once(':').map_or(rock, |x| x.0);
     crate::cardcode::dyn_mana_perm(g, p, m).unwrap_or_else(|| a.parse().unwrap_or(1))
@@ -196,7 +196,7 @@ fn shaku_legends(g: &Game, p: PlayerId, shaku: PermId) -> Vec<PermId> {
         .copied()
         .filter(|&m| {
             let x = g.perm(m);
-            let Some(c) = x.cd else { return false };
+            let Some(c) = x.ability_cd() else { return false };
             let d = g.db.get(c);
             m != shaku
                 && live(g, m)
@@ -231,7 +231,7 @@ fn shaku_tap(g: &mut Game, p: PlayerId, m: PermId, used: u32) -> Res {
 /// mana a source makes only as it is used (Honor-Worn Shaku: each extra {C} costs tapping another legend), so a
 /// payment that uses less leaves nothing to float (`mana::pay`)
 pub fn mana_on_demand(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == "Honor-Worn Shaku")
+    g.perm(m).ability_cd().is_some_and(|c| &*g.db.get(c).name == "Honor-Worn Shaku")
 }
 
 // ================================================================== Metalworker

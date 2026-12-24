@@ -1094,7 +1094,7 @@ fn citadel(g: &Game, p: PlayerId) -> Vec<PermAbility> {
 /// Cards that have compiled (DSL) abilities AND an entry in `abilities` below that asks the person what the Oracle text
 /// lets them choose: the entry stands alone, the compiled abilities (which choose for the person) aren't listed too.
 pub fn replaces_dsl(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| matches!(&*g.db.get(c).name, "Blightspeaker"))
+    g.perm(m).ability_cd().is_some_and(|c| matches!(&*g.db.get(c).name, "Blightspeaker"))
 }
 
 /// cards.abilities: the abilities of your permanent m, or None when its card isn't listed here (its card-code
@@ -1113,6 +1113,9 @@ pub fn abilities(g: &Game, p: PlayerId, m: PermId) -> Option<Vec<PermAbility>> {
                 }
             },
         )]);
+    }
+    if g.perm(m).neutered {
+        return Some(vec![]); // a permanent that lost its abilities has none of its card's
     }
     let nm = cname(g, cd);
     if let Some(own) = super::gaps_a::abilities(g, p, m, &nm) {

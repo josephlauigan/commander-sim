@@ -482,7 +482,7 @@ fn revoker_names(g: &Game, name: &str) -> bool {
             x.on_bf
                 && !x.phased
                 && !x.neutered
-                && x.cd.is_some_and(|c| &*g.db.get(c).name == "Phyrexian Revoker")
+                && x.ability_cd().is_some_and(|c| &*g.db.get(c).name == "Phyrexian Revoker")
                 && crate::impls::t6_stax::needle_name(g, m).is_some_and(|c| &*g.db.get(c).name == name)
         })
     })
@@ -664,7 +664,7 @@ pub fn evasion_blocked(g: &Game, b: PermId, a: PermId) -> bool {
         "Amrou Seekers" if !art_or('W') => return true,
         "Signal Pest" => {
             let y = g.perm(b);
-            let reach = y.cd.is_some_and(|c| g.db.get(c).tag(Tag::Reach));
+            let reach = y.ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Reach));
             if !(y.fly || reach || crate::dsl::has_kw(g, b, "flying") || crate::dsl::has_kw(g, b, "reach")) {
                 return true;
             }

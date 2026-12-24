@@ -87,7 +87,7 @@ pub(crate) fn first_min<T: Copy, K: PartialOrd>(xs: &[T], key: impl Fn(T) -> K) 
 
 /// a permanent's card name ("" for a token)
 pub(crate) fn name_of(g: &Game, m: PermId) -> &str {
-    g.perm(m).cd.map_or("", |c| &g.db.get(c).name)
+    g.perm(m).ability_cd().map_or("", |c| &g.db.get(c).name)
 }
 
 /// m is a card of type t (Python's `m.cd is not None and t in m.cd.types`)
@@ -673,7 +673,7 @@ fn jaxis_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
 
 /// partials.etb_val: what entering again is worth for m's card
 fn etb_val(g: &Game, m: PermId) -> f64 {
-    let Some(c) = g.perm(m).cd else { return 0.0 };
+    let Some(c) = g.perm(m).ability_cd() else { return 0.0 };
     let d = g.db.get(c);
     if d.has_dsl() {
         crate::dsl::etb_value(g, c) as f64
@@ -1150,7 +1150,7 @@ fn coralhelm(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let tapped: Vec<PermId> = g
         .creature_field(p)
         .copied()
-        .filter(|&m| g.is_creature(m) && g.perm(m).tapped && g.perm(m).cd.is_some_and(|c| g.db.get(c).tag(Tag::Dork)))
+        .filter(|&m| g.is_creature(m) && g.perm(m).tapped && g.perm(m).ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Dork)))
         .collect();
     if let Some(m) = max_by(&tapped, |m| cardcode::dyn_mana_perm(g, p, m).unwrap_or(1) as f64) {
         g.perm_mut(m).tapped = false;
@@ -1727,7 +1727,7 @@ fn chain_ai(g: &mut Game, c: PlayerId, recast: Option<u32>) -> Res<Option<Player
                 let x = g.perm(m);
                 x.on_bf
                     && !x.phased
-                    && x.cd.is_some_and(|cd| {
+                    && x.ability_cd().is_some_and(|cd| {
                         g.db.get(cd).cmc + mv <= room && g.registry.get(cd).is_some_and(|i| i.etb.is_some())
                     })
             })
@@ -2806,7 +2806,7 @@ fn best_dork(g: &Game, p: PlayerId) -> Option<(PermId, u32)> {
         .copied()
         .filter(|&m| {
             let x = g.perm(m);
-            g.is_creature(m) && x.tapped && x.cd.is_some_and(|c| g.db.get(c).tag(Tag::Dork)) && !x.sick
+            g.is_creature(m) && x.tapped && x.ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Dork)) && !x.sick
         })
         .collect();
     let amt = |m: PermId| cardcode::dyn_mana_perm(g, p, m).unwrap_or(1);
@@ -2839,7 +2839,7 @@ fn symbiote(g: &Game, src: Src, p: PlayerId, _u: &[Unit]) -> Vec<Unit> {
         g.is_creature(m)
             && m != src
             && has_type(g, m, "elf")
-            && g.perm(m).cd.is_some_and(|c| crate::engine::values::mana_value(g, m) <= 2 && !g.db.get(c).tag(Tag::Dork))
+            && g.perm(m).ability_cd().is_some_and(|c| crate::engine::values::mana_value(g, m) <= 2 && !g.db.get(c).tag(Tag::Dork))
     });
     let Some(elf) = cheap else { return vec![] };
     let Some((d, amt)) = best_dork(g, p) else { return vec![] };

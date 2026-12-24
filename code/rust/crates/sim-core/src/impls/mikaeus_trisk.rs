@@ -48,7 +48,7 @@ fn on_bf(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
         x.on_bf
             && !x.phased
             && !x.neutered
-            && x.cd.is_some_and(|c| &*g.db.get(c).name == name)
+            && x.ability_cd().is_some_and(|c| &*g.db.get(c).name == name)
             && !crate::engine::values::stopped(g, x.name)
     })
 }
@@ -113,7 +113,7 @@ fn start_in_gy(g: &Game, p: PlayerId, payoff: bool) -> Option<PermId> {
             !x.token
                 && !x.is_cmd
                 && x.orig == p // a borrowed creature goes to its owner's graveyard: this Nightmare could not return it
-                && x.cd.is_some_and(|c| {
+                && x.ability_cd().is_some_and(|c| {
                     let d = g.db.get(c);
                     let drains = DRAIN_PAYOFFS.contains(&&*d.name) || d.tag(Tag::Bartist) || d.tag(Tag::Drain);
                     &*d.name != PAWN

@@ -364,7 +364,7 @@ pub const OUTPUT_CARDS: [(&str, f64, bool); 9] = [
 /// what permanent m will produce in a turn cycle, in cards (mana converted at `MANA_CARD`)
 pub fn output_cards(g: &Game, m: crate::ids::PermId) -> f64 {
     let x = g.perm(m);
-    let Some(c) = x.cd else { return 0.0 };
+    let Some(c) = x.ability_cd() else { return 0.0 };
     let d = g.db.get(c);
     let t = &d.tags;
     let cards = if let Some(n) = t.int(Tag::Eng)

@@ -25,7 +25,7 @@ fn live(g: &Game, m: PermId) -> bool {
 }
 
 fn name_of(g: &Game, m: PermId) -> &str {
-    g.perm(m).cd.map_or("", |c| &g.db.get(c).name)
+    g.perm(m).ability_cd().map_or("", |c| &g.db.get(c).name)
 }
 
 const SHANG: &str = "Shang-Chi, Master of Kung Fu";
@@ -65,7 +65,7 @@ fn perm_worth(g: &Game, p: PlayerId, m: PermId) -> f64 {
     if !live(g, m) || !x.tapped || x.owner != p {
         return 0.0;
     }
-    let Some(c) = x.cd else { return 0.0 };
+    let Some(c) = x.ability_cd() else { return 0.0 };
     let t = &g.db.get(c).tags;
     let mut v = if t.has(Tag::Rock) || t.has(Tag::Dork) { 1.0 } else { 0.0 };
     if matches!(name_of(g, m), IORETH | MARVIN) {

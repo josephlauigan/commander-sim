@@ -123,7 +123,7 @@ pub fn land_live(d: &crate::cards::CardDef) -> bool {
 
 /// does m's card exile something "until this leaves the battlefield"?
 pub fn exiles_until_it_leaves(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| {
+    g.perm(m).ability_cd().is_some_and(|c| {
         g.db.get(c).abilities.iter().any(|a| {
             let effects = match a {
                 Ability::Spell { effects }
@@ -674,7 +674,7 @@ fn nonbasic_lands(g: &Game, q: PlayerId) -> i32 {
 fn gy_payoff(g: &Game, p: PlayerId) -> bool {
     let pl = g.player(p);
     pl.hand.iter().any(|&c| g.db.get(c).tag(Tag::Rean) || g.db.get(c).tag(Tag::Yawg))
-        || pl.perms.iter().any(|&m| g.perm(m).cd.is_some_and(|c| g.db.get(c).tag(Tag::Rean)))
+        || pl.perms.iter().any(|&m| g.perm(m).ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Rean)))
 }
 
 /// "Target player mills N cards" (Glimpse the Unthinkable): the AI mills itself when its graveyard pays off now,
@@ -2196,7 +2196,7 @@ pub fn cost_delta(g: &Game, p: PlayerId, c: CardId) -> i32 {
 /// damage to, on top of the damage
 pub fn toxic_amount(g: &Game, m: PermId) -> i32 {
     let x = g.perm(m);
-    let Some(cd) = x.cd.filter(|_| !x.neutered) else { return 0 };
+    let Some(cd) = x.ability_cd().filter(|_| !x.neutered) else { return 0 };
     g.db.get(cd)
         .abilities
         .iter()
@@ -2714,7 +2714,7 @@ pub fn ability_options(g: &mut Game, p: PlayerId, sorcery_ok: bool) -> Res<Vec<c
     srcs.extend(lands);
     for src in srcs {
         let x = g.perm(src);
-        let Some(cd) = x.cd else { continue };
+        let Some(cd) = x.ability_cd() else { continue };
         if x.phased || !g.db.get(cd).has_dsl() || crate::engine::values::stopped(g, x.name) {
             continue; // (Disruptor Flute)
         }
@@ -2982,7 +2982,7 @@ pub fn equip_options(g: &Game, p: PlayerId) -> Vec<crate::hooks::Opt> {
     let mut out = vec![];
     for &src in &g.player(p).perms {
         let x = g.perm(src);
-        let Some(cd) = x.cd else { continue };
+        let Some(cd) = x.ability_cd() else { continue };
         let d = g.db.get(cd);
         // --- plan-files-3: a plan's equip for Equipment whose equip is card code only (Champion's Helm)
         let extra = if d.has_dsl() {

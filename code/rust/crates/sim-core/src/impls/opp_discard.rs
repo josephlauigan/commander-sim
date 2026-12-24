@@ -211,7 +211,7 @@ fn transform_back(g: &mut Game, l: PermId) {
     x.sick = new;
     crate::engine::control::relist(g, l);
     let x = g.perm(l);
-    let live = x.cd.is_some_and(|c| g.registry.get(c).is_some_and(|i| i.live()));
+    let live = x.ability_cd().is_some_and(|c| g.registry.get(c).is_some_and(|i| i.live()));
     if live && !g.hooks.contains(&l) {
         g.hooks.push(l); // the creature's triggers
     }

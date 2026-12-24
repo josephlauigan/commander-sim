@@ -1222,7 +1222,7 @@ fn ribskiff_crew(g: &mut Game, src: Src, p: PlayerId) -> Res {
 }
 
 pub fn sheoldred_card(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| name_of(g, c) == SHEOLDRED)
+    g.perm(m).ability_cd().is_some_and(|c| name_of(g, c) == SHEOLDRED)
 }
 
 // ------------------------------------------------------------------ Tome of Legends and Diary of Dreams
@@ -2392,7 +2392,7 @@ fn seph_fodder(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
 }
 
 fn sheoldred_perm(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).tags.has(Tag::SheoA))
+    g.perm(m).ability_cd().is_some_and(|c| g.db.get(c).tags.has(Tag::SheoA))
 }
 
 /// Whenever Sephiroth enters or attacks, you may sacrifice another creature (any number, once it is One-Winged Angel);

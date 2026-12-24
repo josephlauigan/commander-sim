@@ -40,7 +40,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
 }
 
 fn name_of(g: &Game, m: PermId) -> &str {
-    g.perm(m).cd.map_or("", |c| &g.db.get(c).name)
+    g.perm(m).ability_cd().map_or("", |c| &g.db.get(c).name)
 }
 
 /// m is a Power Artifact
@@ -93,7 +93,7 @@ pub fn label_note(g: &Game, p: PlayerId, m: PermId, generic: u32, colored: u32) 
 /// (an {X} cost is never reduced), and the hand-coded ones the engine plays (Walking Ballista's {4} counter)
 fn reducible(g: &Game, m: PermId) -> u32 {
     use crate::dsl::model::Ability;
-    let Some(c) = g.perm(m).cd else { return 0 };
+    let Some(c) = g.perm(m).ability_cd() else { return 0 };
     let saved =
         |generic: u32, coloured: bool| generic - generic.saturating_sub(2).max(u32::from(!coloured).min(generic));
     let mut best = if &*g.db.get(c).name == "Walking Ballista" { saved(4, false) } else { 0 };

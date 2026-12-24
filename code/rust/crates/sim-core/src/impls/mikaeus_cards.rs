@@ -281,7 +281,7 @@ pub fn priest_fodder(g: &Game, p: PlayerId, m: PermId, person: bool, taken: &[Sa
         }
         let mv = artifact_mv(g, a);
         if !person {
-            let Some(c) = g.perm(a).cd else { continue };
+            let Some(c) = g.perm(a).ability_cd() else { continue };
             let d = g.db.get(c);
             if a == m
                 || taken.contains(&Sac::Perm(a))

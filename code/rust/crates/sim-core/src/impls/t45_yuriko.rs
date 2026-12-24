@@ -88,7 +88,7 @@ fn remove_first(v: &mut Vec<CardId>, c: CardId) -> bool {
 }
 
 fn named_perm(g: &Game, m: PermId, n: &str) -> bool {
-    g.perm(m).cd.is_some_and(|c| cname(g, c) == n)
+    g.perm(m).ability_cd().is_some_and(|c| cname(g, c) == n)
 }
 
 // ======================================================== ninjutsu costs and the ninjutsu choice

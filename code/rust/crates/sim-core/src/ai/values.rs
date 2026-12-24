@@ -639,7 +639,7 @@ pub fn worth_parts(g: &Game, p: PlayerId, c: CardId, held: bool) -> [f64; 8] {
     let mut fit = 0.0;
     if !d.land {
         let mana_perm = |m: PermId| {
-            g.perm(m).cd.is_some_and(|x| [Tag::Rock, Tag::Dork, Tag::Fastmana].iter().any(|&k| g.db.get(x).tag(k)))
+            g.perm(m).ability_cd().is_some_and(|x| [Tag::Rock, Tag::Dork, Tag::Fastmana].iter().any(|&k| g.db.get(x).tag(k)))
         };
         let sources = pl.lands.len() + pl.perms.iter().filter(|&&m| mana_perm(m)).count() + usize::from(!no_land);
         let (gn, pips) = crate::engine::mana::cost_of(g, p, c); // what it costs now (reductions included)

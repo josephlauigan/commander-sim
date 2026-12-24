@@ -53,7 +53,7 @@ fn name_of(g: &Game, m: PermId) -> &'static str {
 
 /// the card name of a permanent ("" for a token)
 fn card_name(g: &Game, m: PermId) -> &str {
-    g.perm(m).cd.map_or("", |c| &g.db.get(c).name)
+    g.perm(m).ability_cd().map_or("", |c| &g.db.get(c).name)
 }
 
 fn def(g: &Game, m: PermId) -> Option<&CardDef> {
@@ -550,7 +550,7 @@ pub(crate) fn aura_may_stay(g: &Game, a: PermId, host: PermId) -> bool {
     if g.is_creature(a) {
         return true;
     }
-    let Some(cd) = g.perm(a).cd else { return true };
+    let Some(cd) = g.perm(a).ability_cd() else { return true };
     let name = &g.db.get(cd).name;
     // (the usual line, and the usual case, first)
     g.is_creature(host) && !enchant_narrower(name) || enchantable(g, g.perm(a).owner, name, a, host)
@@ -748,7 +748,7 @@ pub fn attached_bonus(g: &Game, m: PermId) -> (i32, i32) {
     }
     if g.selfpt
         && g.player(x.owner).alive
-        && let Some(f) = x.cd.and_then(|c| g.registry.get(c)).and_then(|i| i.self_pt)
+        && let Some(f) = x.ability_cd().and_then(|c| g.registry.get(c)).and_then(|i| i.self_pt)
     {
         let (a, b) = f(g, x.owner, m);
         dp += a;
@@ -1064,7 +1064,7 @@ pub fn oring_exile_min(
 /// whatever it has become by then), and not give the card back with an ability of its own (607.2a: which it must still
 /// have as it leaves)?
 pub fn exiles_for_a_duration(g: &Game, src: PermId) -> bool {
-    match g.perm(src).cd.and_then(|c| g.registry.get(c)).filter(|i| i.leaves.is_some()) {
+    match g.perm(src).ability_cd().and_then(|c| g.registry.get(c)).filter(|i| i.leaves.is_some()) {
         Some(imp) => !crate::engine::hooks::leave_hook_is_trigger(imp, crate::hooks::Event::Leaves),
         None => crate::dsl::exiles_until_it_leaves(g, src),
     }
@@ -2300,7 +2300,7 @@ fn loyalty_extra(g: &Game, p: PlayerId) -> i32 {
 }
 
 fn walker_abilities(g: &Game, src: PermId) -> &'static [WalkerAb] {
-    g.perm(src).cd.and_then(|c| g.registry.get(c)).and_then(|i| i.walker).unwrap_or(&[])
+    g.perm(src).ability_cd().and_then(|c| g.registry.get(c)).and_then(|i| i.walker).unwrap_or(&[])
 }
 
 /// common.walker's options hook
@@ -3750,7 +3750,7 @@ pub fn proliferate(g: &mut Game, p: PlayerId, times: u32) -> Res {
                 g.perm_mut(m).loyalty = Some(l + repl::counters(g, p, On::Perm(m), Ctr::Loyalty, 1, Path::ALL));
             }
             if g.perm(m).data.get(DataKey::Lore).is_some()
-                && let Some(saga) = g.perm(m).cd.and_then(|c| g.registry.get(c)).and_then(|i| i.saga)
+                && let Some(saga) = g.perm(m).ability_cd().and_then(|c| g.registry.get(c)).and_then(|i| i.saga)
                 && (saga.0)(g, p, m)
             {
                 sagas.push((m, saga.1));
@@ -3965,7 +3965,7 @@ pub fn spell_count_limited(g: &Game, c: CardId) -> bool {
         x.on_bf
             && !x.phased
             && !x.neutered
-            && x.cd.is_some_and(|k| LIMITS.iter().any(|&(n, _, pred)| *g.db.get(k).name == *n && pred(d)))
+            && x.ability_cd().is_some_and(|k| LIMITS.iter().any(|&(n, _, pred)| *g.db.get(k).name == *n && pred(d)))
     })
 }
 

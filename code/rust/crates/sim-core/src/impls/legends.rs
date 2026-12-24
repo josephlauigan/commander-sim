@@ -43,7 +43,7 @@ pub const JODAH: &str = "Jodah, the Unifier";
 // ------------------------------------------------------------------ helpers
 /// a permanent's card name ("" for a token)
 fn name_of(g: &Game, m: PermId) -> &str {
-    g.perm(m).cd.map_or("", |c| &g.db.get(c).name)
+    g.perm(m).ability_cd().map_or("", |c| &g.db.get(c).name)
 }
 
 fn cname(g: &Game, c: CardId) -> &str {

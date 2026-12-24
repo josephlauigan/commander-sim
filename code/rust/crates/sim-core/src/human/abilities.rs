@@ -338,7 +338,7 @@ pub fn birthing_pod(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
 fn loop_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility> {
     use crate::impls::mine;
     let mut out = vec![];
-    let Some(cd) = g.perm(m).cd else { return out };
+    let Some(cd) = g.perm(m).ability_cd() else { return out };
     let nm = name(g, cd);
     out.extend(super::combos::yawg_loop_abilities(g, p, m)); // Mikaeus + Yawgmoth + two undying creatures
     out.extend(super::combos::niv_abilities(g, m));
@@ -487,7 +487,7 @@ fn pa_loop(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
 /// what they are (the cost as printed, the effect), never by the text of a label: a label shows the cost after reductions
 fn staff_abilities(g: &Game, m: PermId) -> Option<(u16, u16)> {
     use crate::dsl::model::Ability;
-    let cd = g.perm(m).cd?;
+    let cd = g.perm(m).ability_cd()?;
     let (mut untap, mut draw) = (None, None);
     for (i, a) in g.db.get(cd).abilities.iter().enumerate() {
         let Ability::Activated { cost, effects, .. } = a else { continue };
@@ -826,7 +826,7 @@ fn copy_return(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
 
 /// abilities.permanent_abilities: the abilities of permanent m
 pub fn permanent_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility> {
-    let Some(cd) = g.perm(m).cd else { return vec![] };
+    let Some(cd) = g.perm(m).ability_cd() else { return vec![] };
     let d = g.db.get(cd);
     let mut out = vec![];
     if d.tag(Tag::Archivist) {

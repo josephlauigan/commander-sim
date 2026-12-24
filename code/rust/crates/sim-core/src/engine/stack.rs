@@ -289,21 +289,21 @@ pub fn is_late(g: &Game, t: &Trigger) -> bool {
         return true; // after the controller's other triggers of the discard: Bone Miser's {B}{B} can pay the madness cost
     }
     let (TrigAct::Hook { event, .. }, Some(src)) = (&t.act, t.src) else { return false };
-    g.perm(src).cd.and_then(|c| g.registry.get(c)).is_some_and(|imp| imp.is_late(*event))
+    g.perm(src).ability_cd().and_then(|c| g.registry.get(c)).is_some_and(|imp| imp.is_late(*event))
 }
 
 /// Does this trigger resolve before the others that go on the stack with it (a hook marked `CardImpl::first` for its
 /// event: Near-Death Experience's and Triskaidekaphile's upkeep wins)?
 pub fn is_first(g: &Game, t: &Trigger) -> bool {
     let (TrigAct::Hook { event, .. }, Some(src)) = (&t.act, t.src) else { return false };
-    g.perm(src).cd.and_then(|c| g.registry.get(c)).is_some_and(|imp| imp.is_first(*event))
+    g.perm(src).ability_cd().and_then(|c| g.registry.get(c)).is_some_and(|imp| imp.is_first(*event))
 }
 
 /// Is this trigger a hook marked `CardImpl::checks_on_trigger` for its event (its ability has a CR 603.4 intervening
 /// "if")? The no-response path probes only these (`triggered_now`).
 fn checked_on_trigger(g: &Game, t: &Trigger) -> bool {
     let (TrigAct::Hook { event, .. }, Some(src)) = (&t.act, t.src) else { return false };
-    g.perm(src).cd.and_then(|c| g.registry.get(c)).is_some_and(|imp| imp.is_checked_on_trigger(*event))
+    g.perm(src).ability_cd().and_then(|c| g.registry.get(c)).is_some_and(|imp| imp.is_checked_on_trigger(*event))
 }
 
 /// Within each controller's group (`apnap` keeps a group together), the late triggers resolve last: after the others in
@@ -425,7 +425,7 @@ fn choose_on(g: &mut Game, t: &Trigger, fast: bool) -> Res<Option<Probe>> {
 /// stack)?
 fn chooses_on_push(g: &Game, t: &Trigger) -> bool {
     let (TrigAct::Hook { event, .. }, Some(src)) = (&t.act, t.src) else { return false };
-    g.perm(src).cd.and_then(|c| g.registry.get(c)).is_some_and(|imp| imp.chooses_on_push(*event))
+    g.perm(src).ability_cd().and_then(|c| g.registry.get(c)).is_some_and(|imp| imp.chooses_on_push(*event))
 }
 
 /// `probe`, saying which path asks: `fast` (the no-response path's `triggered_now` and `audit_drop`) only changes how

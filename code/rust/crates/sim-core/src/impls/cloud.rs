@@ -54,7 +54,7 @@ fn live(g: &Game, m: PermId) -> bool {
 }
 
 fn name_of(g: &Game, m: PermId) -> &str {
-    g.perm(m).cd.map_or("", |c| &g.db.get(c).name)
+    g.perm(m).ability_cd().map_or("", |c| &g.db.get(c).name)
 }
 
 fn card_name(g: &Game, c: CardId) -> &str {
@@ -112,13 +112,13 @@ fn in_hand(g: &Game, p: PlayerId, name: &str) -> bool {
 /// when he is equipped
 fn doubling_cloud(g: &Game, s: PermId) -> Option<PermId> {
     let x = g.perm(s);
-    let cd = x.cd?;
+    let cd = x.ability_cd()?;
     let cloud = if &*g.db.get(cd).name == CLOUD {
         s
     } else if let Some(t) = x.attached
         && g.perm(t).on_bf
         && g.db.get(cd).has_subtype("equipment")
-        && g.perm(t).cd.is_some_and(|c| &*g.db.get(c).name == CLOUD)
+        && g.perm(t).ability_cd().is_some_and(|c| &*g.db.get(c).name == CLOUD)
     {
         t
     } else {
@@ -315,7 +315,7 @@ fn cloud_pick(g: &Game, p: PlayerId) -> Option<CardId> {
         .player(p)
         .perms
         .iter()
-        .filter(|&&m| live(g, m) && g.perm(m).cd.is_some_and(|c| g.db.get(c).tag(crate::tag::Tag::Rock)))
+        .filter(|&&m| live(g, m) && g.perm(m).ability_cd().is_some_and(|c| g.db.get(c).tag(crate::tag::Tag::Rock)))
         .count();
     let mana = g.player(p).lands.iter().filter(|&&l| g.perm(l).on_bf).count() as u32 + 1 + rocks as u32;
     let (free_equips, shapers) = equip_engine(g, p);
@@ -1538,7 +1538,7 @@ fn forge_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 /// card has no such data
 fn equip_gain(g: &Game, e: PermId) -> f64 {
     use crate::dsl::model::Ability;
-    let Some(cd) = g.perm(e).cd else { return 0.0 };
+    let Some(cd) = g.perm(e).ability_cd() else { return 0.0 };
     let (mut v, mut known) = (0.0, false);
     for a in g.db.get(cd).abilities.iter() {
         match a {

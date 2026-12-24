@@ -107,7 +107,7 @@ fn cname(g: &Game, c: CardId) -> &str {
 }
 
 fn named(g: &Game, m: PermId, name: &str) -> bool {
-    g.perm(m).cd.is_some_and(|c| cname(g, c) == name)
+    g.perm(m).ability_cd().is_some_and(|c| cname(g, c) == name)
 }
 
 /// p's live permanent of this name

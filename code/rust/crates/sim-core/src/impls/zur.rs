@@ -39,7 +39,7 @@ fn controls(g: &Game, p: PlayerId, m: PermId) -> bool {
 
 /// the card name of a permanent ("" for a token)
 fn card_name(g: &Game, m: PermId) -> &str {
-    g.perm(m).cd.map_or("", |c| &g.db.get(c).name)
+    g.perm(m).ability_cd().map_or("", |c| &g.db.get(c).name)
 }
 
 fn pname(g: &Game, p: PlayerId) -> &'static str {
@@ -170,7 +170,7 @@ pub fn apply_lock(g: &mut Game, _actor: Option<PlayerId>, m: PermId, _kind: Sym)
 
 /// zur.activated: does m have activated abilities worth stopping (mana abilities included)?
 pub fn activated(g: &Game, m: PermId) -> bool {
-    let Some(c) = g.perm(m).cd else { return false };
+    let Some(c) = g.perm(m).ability_cd() else { return false };
     let d = g.db.get(c);
     if d.tag(Tag::Rock) || d.tag(Tag::Dork) || d.tag(Tag::Clamp) {
         return true;

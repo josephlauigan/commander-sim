@@ -106,14 +106,14 @@ pub fn dauthi_exiles(g: &Game, owner: PlayerId) -> bool {
 /// N of m's annihilator, read from its card as last known (it works after m left): `x` is its +1/+1 counters, any other
 /// value the number. None for a card without the ability.
 pub fn annihilator_n(g: &Game, m: PermId) -> Option<i32> {
-    let cd = g.perm(m).cd?;
+    let cd = g.perm(m).ability_cd()?;
     let v = g.db.get(cd).tags.str(Tag::Annihilator)?;
     if v == "x" { Some(g.perm(m).plus.max(0)) } else { v.parse().ok() }
 }
 
 /// does the card of permanent m "attack each combat if able"?
 pub fn must_attack(g: &Game, m: PermId) -> bool {
-    crate::engine::chars::abilities_on(g, m) && g.perm(m).cd.is_some_and(|c| MUST_ATTACK.contains(&&*g.db.get(c).name))
+    crate::engine::chars::abilities_on(g, m) && g.perm(m).ability_cd().is_some_and(|c| MUST_ATTACK.contains(&&*g.db.get(c).name))
 }
 
 // ------------------------------------------------------------------ annihilator

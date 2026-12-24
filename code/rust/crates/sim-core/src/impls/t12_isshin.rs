@@ -227,7 +227,7 @@ fn atk_trigs(g: &Game, p: PlayerId, atk: &[PermId]) -> Vec<(PermId, AtkTrig)> {
         if !live(g, m) || g.perm(m).owner != p {
             continue;
         }
-        let Some(c) = g.perm(m).cd else { continue };
+        let Some(c) = g.perm(m).ability_cd() else { continue };
         if g.dsl_on {
             for (i, a) in g.db.get(c).abilities.iter().enumerate() {
                 if let Ability::Triggered { event, source, .. } = a

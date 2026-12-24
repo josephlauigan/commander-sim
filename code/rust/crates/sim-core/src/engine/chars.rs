@@ -168,7 +168,7 @@ pub fn subtypes(g: &Game, m: PermId) -> Vec<Sym> {
     }
     let d = g.db.get(c);
     let mut s: Vec<Sym> = d.subtypes.iter().map(|t| crate::sym::intern(t)).collect();
-    if d.has_kw("changeling") {
+    if d.has_kw("changeling") && !x.neutered {
         s.extend(ALL_TYPES.iter().copied());
     }
     if s.is_empty() {
@@ -582,7 +582,7 @@ pub fn named_fx(name: &str) -> Option<NamedFx> {
 
 /// permanent m's named effect is `fx`
 fn is_fx(g: &Game, m: PermId, fx: NamedFx) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).named == Some(fx))
+    g.perm(m).ability_cd().is_some_and(|c| g.db.get(c).named == Some(fx))
 }
 
 /// the named effects of the Equipment attached to m (among its controller's permanents)
@@ -592,7 +592,7 @@ fn equipment_fx(g: &Game, m: PermId) -> impl Iterator<Item = NamedFx> + '_ {
         if x.attached != Some(m) || !x.on_bf || x.neutered || !crate::impls::cloud::is_equipment(g, e) {
             return None;
         }
-        g.db.get(x.cd?).named
+        g.db.get(x.ability_cd()?).named
     })
 }
 

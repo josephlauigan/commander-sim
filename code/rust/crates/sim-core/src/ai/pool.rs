@@ -651,7 +651,7 @@ pub fn special_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bo
     let post = post.unwrap();
     for e in g.player(p).perms.clone() {
         let x = g.perm(e);
-        let Some(cd) = x.cd else { continue };
+        let Some(cd) = x.ability_cd() else { continue };
         if x.phased {
             continue;
         }
@@ -744,7 +744,7 @@ fn equip_protection(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     // the cost again as it stands now (a Power Artifact may have come or gone since the option was made)
     let n = EQUIP_COST
         .iter()
-        .find(|y| g.perm(e).cd.is_some_and(|cd| *y.0 == *g.db.get(cd).name))
+        .find(|y| g.perm(e).ability_cd().is_some_and(|cd| *y.0 == *g.db.get(cd).name))
         .map_or(n, |&(_, base)| protection_equip_cost(g, p, e, base));
     if !g.perm(best).on_bf || g.perm(best).owner != p || !can_pay(g, p, n, "", false) {
         return Ok(false);
@@ -796,7 +796,7 @@ pub fn spell_options(g: &Game, p: PlayerId, s: &Situation, post: Option<bool>) -
                 || pl
                     .perms
                     .iter()
-                    .any(|&m| g.perm(m).cd.is_some_and(|x| &*g.db.get(x).name == "Meren of Clan Nel Toth")))
+                    .any(|&m| g.perm(m).ability_cd().is_some_and(|x| &*g.db.get(x).name == "Meren of Clan Nel Toth")))
         {
             o.push(Opt {
                 utility: 2.5,
@@ -1199,7 +1199,7 @@ fn worth_protecting(g: &Game, p: PlayerId, m: PermId) -> bool {
     pval(g, m) >= 4.0
         || x.is_cmd
         // --- phase4-plans: a plan file's holds name what they protect
-        || x.cd.is_some_and(|c| {
+        || x.ability_cd().is_some_and(|c| {
             let n = &g.db.get(c).name;
             kc.iter().any(|k| *k.0 == **n) || super::plan_data::protects(g, p, n)
         })
@@ -1211,7 +1211,7 @@ pub(super) fn worth_holding_for(g: &Game, p: PlayerId, m: PermId) -> bool {
     let x = g.perm(m);
     let kc = plans::config(g.player(p).key).key_cards;
     x.is_cmd
-        || x.cd.is_some_and(|c| {
+        || x.ability_cd().is_some_and(|c| {
             let n = &g.db.get(c).name;
             crate::cardcode::is_combo_piece(g, c)
                 || kc.iter().any(|k| *k.0 == **n)

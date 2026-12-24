@@ -75,7 +75,7 @@ fn saga_hook(g: &Game, m: PermId) -> Option<(crate::hooks::SagaWantsFn, crate::h
     if g.perm(m).data.get(DataKey::Lore).is_none() {
         return None;
     }
-    g.perm(m).cd.and_then(|c| g.registry.get(c)).and_then(|i| i.saga)
+    g.perm(m).ability_cd().and_then(|c| g.registry.get(c)).and_then(|i| i.saga)
 }
 
 /// what a permanent's counters are, for the list

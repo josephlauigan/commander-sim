@@ -815,7 +815,7 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
     crate::impls::common::dance_upkeep(g, p)?;
     for m in g.player(p).perms.clone() {
         let x = g.perm(m);
-        let Some(c) = x.cd else { continue };
+        let Some(c) = x.ability_cd() else { continue };
         if x.phased || !x.on_bf || x.owner != p {
             continue;
         }

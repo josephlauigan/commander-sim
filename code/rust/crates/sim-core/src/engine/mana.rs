@@ -289,6 +289,13 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
         if crate::engine::combat::tap_sick(g, l) {
             continue; // a creature land (Astral Dragon's copy) is summoning sick: no {T} ability, its mana included
         }
+        if land.neutered {
+            // it lost its abilities (an Elk): only what another effect gives it remains (Urborg, a Lantern, Emrakul)
+            let given = if anyc { ident } else { granted_cols_for(g, p, granted, false) };
+            let own = (!given.is_empty()).then(|| Unit::free(Source::Land(l), given, 1));
+            u.extend(with_exigent_grant(g, p, l, own, hooked, manual));
+            continue;
+        }
         let t = &g.db.get(land.card()).tags;
         // Blood Moon: a plain Mountain with no abilities of its own (the board-wide check was made above)
         let plain = moon && !BASIC_NAMES.contains(&&*g.db.get(land.card()).name);
@@ -386,9 +393,11 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
         if !g.auras.is_empty() && cardcode::locked(g, m, "noact") {
             continue; // Arrest, Encrust: no mana abilities either
         }
-        let Some(c) = x.cd else {
-            if rite && !crate::engine::combat::tap_sick(g, m) {
+        let Some(c) = x.ability_cd() else {
+            // a token, or a permanent that lost its abilities: what is given to it remains (Cryptolith Rite)
+            if rite && (x.cd.is_none() || g.is_creature(m)) && !crate::engine::combat::tap_sick(g, m) {
                 u.push(Unit::free(Source::Perm(m), ident, 1));
+            } else if x.neutered {
             } else if let Some(Val::Str(cols)) =
                 x.data.get(DataKey::Manatok).filter(|_| !crate::engine::combat::tap_sick(g, m))
             {
@@ -437,9 +446,6 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
                 u.push(Unit { src: Source::Perm(m), cols, amt, shape });
             }
         } else if let Some(dork) = t.str(Tag::Dork).filter(|_| !crate::engine::combat::tap_sick(g, m)) {
-            if d.mana_restr == Restr::DragonCreature && x.neutered {
-                continue;
-            }
             if !restr_ok_for(g, p, pay_for, d.mana_restr) && !(manual && d.mana_restr == Restr::DragonCreature) {
                 continue; // Giada (Angel spells), Hydro-Channeler (instants and sorceries), Rivaz (Dragon creatures)
             }
@@ -693,7 +699,7 @@ fn adjust_mana(g: &Game, p: PlayerId, mut u: Vec<Unit>) -> Vec<Unit> {
         if x.on_bf
             && !x.phased
             && !x.neutered
-            && x.cd.is_some_and(|c| &*g.db.get(c).name == crate::impls::newcards_b::MARVIN)
+            && x.ability_cd().is_some_and(|c| &*g.db.get(c).name == crate::impls::newcards_b::MARVIN)
         {
             for donor in ["Quirion Ranger", "Wirewood Symbiote"] {
                 let cd = g.player(p).perms.iter().copied().find_map(|d| {
@@ -1681,7 +1687,7 @@ pub fn seq_cost_x(g: &Game, p: PlayerId, cards: &[(CardId, i32)]) -> (u32, Strin
     let sphere = !g.hooks.is_empty()
         && hooks::hooked(g, Event::Cost)
             .iter()
-            .any(|(m, _)| g.perm(*m).cd.is_some_and(|c| &*g.db.get(c).name == "Damping Sphere"));
+            .any(|(m, _)| g.perm(*m).ability_cd().is_some_and(|c| &*g.db.get(c).name == "Damping Sphere"));
     let price = |g: &Game, c: CardId, x: i32| if x > 0 { cost_of_x(g, p, c, x) } else { cost_of(g, p, c) };
     let (mut gn, mut pips) = (0, String::new());
     for (i, &(c, x)) in cards.iter().enumerate() {
@@ -1995,7 +2001,7 @@ pub fn next_turn_perm_units(g: &Game, p: PlayerId) -> Vec<Unit> {
     let mut u = vec![];
     for &m in &pl.perms {
         let x = g.perm(m);
-        let Some(c) = x.cd else { continue };
+        let Some(c) = x.ability_cd() else { continue };
         if x.phased || (!g.auras.is_empty() && cardcode::locked(g, m, "noact")) {
             continue;
         }
@@ -2080,7 +2086,7 @@ fn marvin_donor(g: &Game, p: PlayerId, marvin: PermId) -> Option<(Unit, crate::i
 
 /// the card whose mana ability permanent m taps for: its own, or (Marvin) the creature whose ability it uses
 pub(crate) fn mana_card(g: &Game, m: PermId) -> Option<crate::ids::CardId> {
-    let cd = g.perm(m).cd?;
+    let cd = g.perm(m).ability_cd()?;
     if &*g.db.get(cd).name != crate::impls::newcards_b::MARVIN {
         return Some(cd);
     }

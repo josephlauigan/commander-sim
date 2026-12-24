@@ -112,11 +112,11 @@ pub(crate) fn copy_value(g: &Game, p: PlayerId, x: PermId) -> f64 {
     }
     let mut v = pval_copied(g, x) + 0.5 * copy_etb(g, p, x).max(0.0);
     v += crate::impls::karn_gilded_cards::reaper_king_bonus_perm(g, p, x); // a Scarecrow's copy makes Reaper King destroy
-    let mana = g.perm(x).cd.and_then(|c| g.db.get(c).tags.str(Tag::Rock).or_else(|| g.db.get(c).tags.str(Tag::Dork)));
+    let mana = g.perm(x).ability_cd().and_then(|c| g.db.get(c).tags.str(Tag::Rock).or_else(|| g.db.get(c).tags.str(Tag::Dork)));
     if let Some(r) = mana {
         v += 0.5 * r.split(':').next().and_then(|s| s.parse::<f64>().ok()).unwrap_or(1.0); // a rock or a dork: mana
     }
-    if g.perm(x).cd.is_some_and(|c| name_of(g, c) == "Cursed Mirror") {
+    if g.perm(x).ability_cd().is_some_and(|c| name_of(g, c) == "Cursed Mirror") {
         // a copy of the Mirror may enter as a hasty copy of the best creature
         v += creature_copies(g)
             .into_iter()
@@ -285,7 +285,7 @@ pub(crate) fn enter_copy_value(g: &Game, p: PlayerId, x: PermId, own: &CopyExc) 
         return 0.5 * copy_etb(g, p, x).max(0.0);
     }
     // Mox Diamond's replacement comes with the copy: with no land card to discard the copy card is lost
-    if g.perm(x).cd.is_some_and(|c| g.db.get(c).tag(Tag::Moxd))
+    if g.perm(x).ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Moxd))
         && !crate::engine::values::hand_proper(g, p).iter().any(|&c| g.db.get(c).land)
     {
         return -10.0;

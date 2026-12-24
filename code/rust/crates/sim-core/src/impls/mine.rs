@@ -2208,7 +2208,7 @@ pub fn spell_copy_value(g: &Game, p: PlayerId, c: CardId) -> f64 {
     }
     const PAY: [Tag; 4] = [Tag::Ping, Tag::Spelltok, Tag::Spelldraw, Tag::Kiln];
     let n =
-        g.player(p).perms.iter().filter(|&&m| g.perm(m).cd.is_some_and(|x| PAY.iter().any(|&k| g.db.get(x).tag(k))));
+        g.player(p).perms.iter().filter(|&&m| g.perm(m).ability_cd().is_some_and(|x| PAY.iter().any(|&k| g.db.get(x).tag(k))));
     v + 1.0 * n.count() as f64
 }
 
@@ -2526,7 +2526,7 @@ fn prepared_value(g: &Game, p: PlayerId, i: usize) -> f64 {
         * g.player(p)
             .perms
             .iter()
-            .filter(|&&m| g.perm(m).cd.is_some_and(|c| PAYOFF_TAGS.iter().any(|&k| g.db.get(c).tag(k))))
+            .filter(|&&m| g.perm(m).ability_cd().is_some_and(|c| PAYOFF_TAGS.iter().any(|&k| g.db.get(c).tag(k))))
             .count() as f64;
     match i {
         0 | 4 => {
@@ -3690,7 +3690,7 @@ fn foreign_triggers(g: &Game, p: PlayerId, quiet: bool) -> bool {
             g.player(q).perms.iter().copied().chain(crate::dsl::land_sources(g, q)).any(|s| {
                 let x = g.perm(s);
                 !x.phased
-                    && x.cd.is_some_and(|cd| {
+                    && x.ability_cd().is_some_and(|cd| {
                         g.db.get(cd).abilities.iter().any(|a| match a {
                             Ability::Triggered { event, source, who, .. } => match event.as_str() {
                                 "etb" => !quiet && matches!(source.as_deref(), Some("opp_creature" | "any_creature")),
@@ -3846,7 +3846,7 @@ fn twinflame_reach(g: &Game, p: PlayerId, tg: &[PermId], post: bool) -> Vec<(Pla
                     && (x.fly
                         || kw(g, b, "flying")
                         || kw(g, b, "reach")
-                        || x.cd.is_some_and(|cd| g.db.get(cd).tag(Tag::Reach)))
+                        || x.ability_cd().is_some_and(|cd| g.db.get(cd).tag(Tag::Reach)))
             });
             // attack restrictions are not modelled: a cap (Arbiter, Sandwurm, Crawlspace ...) can turn on with the cast and a tax
             // is paid from mana that may be restricted, wasted by the end of the phase or spent first, so any of them means no

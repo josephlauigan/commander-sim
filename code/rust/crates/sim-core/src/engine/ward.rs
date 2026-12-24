@@ -162,7 +162,7 @@ fn pay_ward_inner(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
 /// the card's own ward {N}: none for a permanent that lost its abilities
 fn own_ward(g: &Game, m: PermId) -> u32 {
     let x = g.perm(m);
-    x.cd.filter(|_| !x.neutered).map_or(0, |c| g.db.get(c).ward)
+    x.ability_cd().filter(|_| !x.neutered).map_or(0, |c| g.db.get(c).ward)
 }
 
 /// the name of what m shows (a land permanent has no name of its own)

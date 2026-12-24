@@ -84,7 +84,7 @@ fn cname(g: &Game, c: CardId) -> &str {
 }
 
 fn name_is(g: &Game, m: PermId, name: &str) -> bool {
-    g.perm(m).cd.is_some_and(|c| cname(g, c) == name)
+    g.perm(m).ability_cd().is_some_and(|c| cname(g, c) == name)
 }
 
 /// p's live, unneutered permanents of this name

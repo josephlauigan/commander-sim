@@ -537,7 +537,7 @@ fn tapped_mana_sources(g: &Game, p: PlayerId) -> Vec<(Option<PermId>, Option<cra
     let mut out = vec![];
     for &m in &g.player(p).perms {
         let x = g.perm(m);
-        let Some(cd) = x.cd else { continue };
+        let Some(cd) = x.ability_cd() else { continue };
         let d = g.db.get(cd);
         if x.on_bf && !x.phased && x.tapped && (d.tags.has(Tag::Rock) || d.tags.has(Tag::Dork)) {
             out.push((Some(m), None));

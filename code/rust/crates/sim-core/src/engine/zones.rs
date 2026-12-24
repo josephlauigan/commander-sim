@@ -1014,7 +1014,7 @@ pub fn destroy_counter_tokens(g: &mut Game, q: PlayerId) -> Res<u32> {
     }
     if !g.hooks.is_empty() {
         let on_death = |g: &Game, src: PermId| {
-            g.perm(src).cd.and_then(|c| g.registry.get(c)).is_some_and(|imp| imp.is_enter_trigger(Event::Sacrifice))
+            g.perm(src).ability_cd().and_then(|c| g.registry.get(c)).is_some_and(|imp| imp.is_enter_trigger(Event::Sacrifice))
         };
         for (kind, k) in kinds {
             for _ in 0..k {
@@ -1321,7 +1321,7 @@ fn dies_times(g: &Game, p: PlayerId, m: PermId) -> i32 {
 }
 
 fn card_tag_str(g: &Game, m: PermId, t: Tag) -> Option<&str> {
-    g.perm(m).cd.and_then(|c| g.db.get(c).tags.str(t))
+    g.perm(m).ability_cd().and_then(|c| g.db.get(c).tags.str(t))
 }
 
 fn hand_tag_death(g: &mut Game, q: PlayerId, p: PlayerId, m: PermId, creature: bool) -> Res {
@@ -1543,7 +1543,7 @@ fn exiled_from_bf_upto(g: &mut Game, m: PermId, last_born: Option<u32>) -> Res {
     if g.cur_batch.is_some() && g.is_creature(m) {
         crate::impls::vondam_elspeth::left_with(g, m, None)?; // Syr Vondam, if he left earlier in this wipe
     }
-    let imp = g.perm(m).cd.and_then(|c| g.registry.get(c).copied()).filter(|i| i.self_exiled.is_some());
+    let imp = g.perm(m).ability_cd().and_then(|c| g.registry.get(c).copied()).filter(|i| i.self_exiled.is_some());
     if let Some(imp) = imp {
         let o = g.perm(m).owner;
         // put into exile from the battlefield: a leaving that is not a death
@@ -3565,7 +3565,7 @@ pub fn agent_take(g: &mut Game, a: PlayerId, p: PlayerId, c: CardId) {
 pub const EVERY_TOKEN: &[&str] = &["Mirkwood Bats"];
 
 fn hears_every_token(g: &Game, src: PermId) -> bool {
-    g.perm(src).cd.is_some_and(|c| EVERY_TOKEN.contains(&&*g.db.get(c).name))
+    g.perm(src).ability_cd().is_some_and(|c| EVERY_TOKEN.contains(&&*g.db.get(c).name))
 }
 
 /// p created k permanent tokens (not the Treasure/Food/Clue/Blood counters, whose makers fire Event::TokenCreated for

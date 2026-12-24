@@ -88,7 +88,7 @@ fn unpair(g: &mut Game, m: PermId) {
 
 /// p's permanents changed types: the static animations that count them are redone
 fn retype(g: &mut Game, p: PlayerId) {
-    if g.field(p).iter().any(|&m| g.printed(m).cd.is_some_and(|c| &*g.db.get(c).name == "Starfield of Nyx")) {
+    if g.field(p).iter().any(|&m| g.printed(m).ability_cd().is_some_and(|c| &*g.db.get(c).name == "Starfield of Nyx")) {
         crate::impls::partials::starfield_update(g, p);
     }
 }
@@ -105,7 +105,7 @@ pub fn left(g: &mut Game, m: PermId) -> Res {
         g.land_auras.retain(|e| e.1 != m);
     }
     g.as_it_was(m, |g| {
-        let imp = g.perm(m).cd.and_then(|c| g.registry.get(c).copied()).filter(|i| i.leaves.is_some());
+        let imp = g.perm(m).ability_cd().and_then(|c| g.registry.get(c).copied()).filter(|i| i.leaves.is_some());
         if let Some(imp) = imp {
             if host && !leave_hook_is_trigger(&imp, Event::Leaves) {
                 (imp.leaves.expect("just filtered"))(g, m, m)?;

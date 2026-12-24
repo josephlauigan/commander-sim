@@ -30,7 +30,7 @@ fn stat(g: &mut Game, p: PlayerId, name: &str, n: i64) {
 
 /// is permanent m Garland (the commander or a token copy of him)?
 pub fn is_garland(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == GARLAND)
+    g.perm(m).ability_cd().is_some_and(|c| &*g.db.get(c).name == GARLAND)
 }
 
 /// p's Garland on the battlefield (the real card first)
@@ -242,7 +242,7 @@ pub fn is_my_garland(g: &Game, m: PermId) -> bool {
 /// Peerless Ropemaster's enter trigger ("return up to one target tapped creature") in the Garland deck: our own Garland,
 /// tapped from attacking, when entering again is worth it; None leaves the usual choice (an opposing tapped creature)
 pub fn ropemaster_target(g: &Game, p: PlayerId, src: PermId) -> Option<PermId> {
-    if g.player(p).key != KEY || g.perm(src).cd.is_none_or(|c| &*g.db.get(c).name != "Peerless Ropemaster") {
+    if g.player(p).key != KEY || g.perm(src).ability_cd().is_none_or(|c| &*g.db.get(c).name != "Peerless Ropemaster") {
         return None;
     }
     let m = garland_of(g, p).filter(|&m| g.perm(m).tapped && !g.perm(m).token)?;

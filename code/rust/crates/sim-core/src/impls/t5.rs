@@ -31,7 +31,7 @@ fn owner(g: &Game, m: PermId) -> PlayerId {
 
 /// a permanent's card name ("" for a token without a card)
 fn cname(g: &Game, m: PermId) -> &str {
-    g.perm(m).cd.map_or("", |c| &g.db.get(c).name)
+    g.perm(m).ability_cd().map_or("", |c| &g.db.get(c).name)
 }
 
 /// `c.bomb or c.pow`
@@ -838,7 +838,7 @@ static JACE_WOM_ABS: [WalkerAb; 1] = JACE_WOM;
 
 // ======================================================== Yawgmoth, Thran Physician
 fn undying_card(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).kws.iter().any(|k| &**k == "undying"))
+    g.perm(m).ability_cd().is_some_and(|c| g.db.get(c).kws.iter().any(|k| &**k == "undying"))
 }
 
 /// Yawgmoth's fodder: tokens, cheap creatures, and undying creatures without their counter

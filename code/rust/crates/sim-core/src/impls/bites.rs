@@ -88,7 +88,7 @@ fn plus_counter(g: &mut Game, m: PermId, n: i32) {
 /// p committed a crime: each Hardbristle Bandit of p's untaps (once each turn)
 pub fn crime(g: &mut Game, p: PlayerId) -> Res {
     for m in g.player(p).perms.clone() {
-        if live(g, m) && g.perm(m).cd.is_some_and(|c| name_of(g, c) == "Hardbristle Bandit") {
+        if live(g, m) && g.perm(m).ability_cd().is_some_and(|c| name_of(g, c) == "Hardbristle Bandit") {
             bandit_untap(g, m)?;
         }
     }
@@ -389,7 +389,7 @@ fn concocter_pt(g: &Game, p: PlayerId, _m: PermId) -> (i32, i32) {
 
 /// m becomes the target of a spell or ability a player other than its controller controls (`engine::removal::apply_removal`)
 pub fn becomes_target(g: &mut Game, m: PermId, _by: PlayerId) -> Res {
-    if g.perm(m).cd.is_none_or(|c| name_of(g, c) != "Tenured Concocter") || !live(g, m) {
+    if g.perm(m).ability_cd().is_none_or(|c| name_of(g, c) != "Tenured Concocter") || !live(g, m) {
         return Ok(());
     }
     let o = owner(g, m);

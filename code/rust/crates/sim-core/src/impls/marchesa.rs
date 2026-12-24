@@ -49,7 +49,7 @@ fn marchesa_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 pub fn marchesa_dies(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     let x = g.perm(m);
     let Some(mcd) = x.cd else { return Ok(()) };
-    let is_m = g.db.get(mcd).tag(Tag::Marchesa);
+    let is_m = x.ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Marchesa));
     let batch = g.cur_batch;
     if is_m && batch.is_some() {
         g.player_mut(p).marchesa_batch = batch;
@@ -97,7 +97,7 @@ pub fn marchesa_return(g: &mut Game) -> Res {
 fn returns(g: &Game, m: PermId) -> bool {
     let x = g.perm(m);
     let p = x.owner;
-    if x.token || x.plus <= 0 || !(marchesa_out(g, p) || x.cd.is_some_and(|c| g.db.get(c).tag(Tag::Marchesa))) {
+    if x.token || x.plus <= 0 || !(marchesa_out(g, p) || x.ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Marchesa))) {
         return false;
     }
     !repl::no_graveyard(g, p)
@@ -746,7 +746,7 @@ fn mon_tier(g: &Game, p: PlayerId, m: PermId) -> u8 {
     if returns(g, m) {
         return 1;
     }
-    if let Some(cd) = x.cd {
+    if let Some(cd) = x.ability_cd() {
         let d = g.db.get(cd);
         let back = x.plus <= 0
             && x.orig == p
