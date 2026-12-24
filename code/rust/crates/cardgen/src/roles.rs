@@ -1187,7 +1187,9 @@ const UNTAP_LOCK: &str = concat!(
     r"\b(?:artifacts|creatures|lands|permanents)\b[^.]*? don.t untap during their controllers. untap steps?\b|",
     // A creature type (Root Cage), or everything just tapped for as long as the source stays (Kill Switch).
     r"(?:^|\. )(?!they\b|those\b)[a-z-]+s don.t untap during their controllers. untap steps?\b|",
-    r"\btap all [^.]*\. they don.t untap during their controllers. untap steps?\b"
+    r"\btap all [^.]*\. they don.t untap during their controllers. untap steps?\b|",
+    // Every permanent of a kind, one by one (Tsabo's Web, Temporal Distortion).
+    r"(?:^|\. )each [a-z]+ with [^.]*? doesn.t untap during its controller.s untap step\b"
 );
 const ABILITY_LOCK: &str = concat!(
     r"\bactivated abilities of (?:artifacts|creatures|lands|planeswalkers)",
@@ -1206,16 +1208,19 @@ const DEATH_EXILE: &str = concat!(
     r"\bif (?:a|an|another|one or more) [^.\x22]*?\bwould (?:die|be put into (?:a|an opponent.s|their owner.s) graveyard)\b",
     r"[^.]*?, (?:instead )?exile (?:it|that card|that creature|that permanent|them)\b|",
     r"\byour opponents control [^.]*?\bgain \x22if this (?:creature|permanent) would die, exile it instead\b|",
-    r"\bexile it instead of putting it into a graveyard as it resolves\b"
+    r"\bexile it (?:instead of putting it into a graveyard )?as it resolves\b|",
+    // The same as a trigger (Planar Void).
+    r"\bwhenever (?:a|another) card is put into (?:a|an opponent.s) graveyard from anywhere, exile that card\b"
 );
 const OWN_DEATH: &str = r"^if (?:~|this \w+) would\b";
 // Ruling 17: a standing replacement on creatures that enter without being cast (Containment Priest).
 const ENTRY_LOCK: &str =
     r"\bif (?:a|an) (?:nontoken )?(?:creature|permanent) would enter\b[^.]*?\bwasn.t cast, exile it instead\b";
-// Ruling 18: a permanent kept from its controller's next untap step.
+// Ruling 18: a permanent kept from its controller's next untap step; ruling 21: or for as long as something holds.
 const FREEZE_LOCK: &str = concat!(
     r"\b(?:doesn.t|don.t) untap during (?:its controller.s|their controller.s|their controllers.|that player.s|",
-    r"the player.s|their) next (?:two )?untap steps?\b|\bskips? their next untap step\b"
+    r"the player.s|their) next (?:two )?untap steps?\b|\bskips? their next untap step\b|",
+    r"\b(?:doesn.t|don.t) untap during (?:its|their) controller(?:.s|s.) untap steps? for as long as\b"
 );
 // A freeze that can happen again: a trigger other than the card's own entry or death.
 const FREEZE_TRIGGER: &str = r"\bwhenever\b|\bat the beginning of\b|\bat end of combat\b|\benters or attacks\b";
@@ -1225,7 +1230,7 @@ const FREEZE_OWN: &str = concat!(
     r"\btarget (?:[a-z-]+ )*?(?:creature|permanent|land|artifact)s? you control\b[^.]*(?:\. [^.]*)?",
     r"\b(?:doesn.t|don.t) untap\b"
 );
-/// Ruling 18: a one-untap freeze is a lock only when it can happen again: not a spell, not an ability that uses the card
+/// Rulings 18 and 21: a freeze on one permanent is a lock only when it can happen again: not a spell, not an ability that uses the card
 /// up, not a trigger that happens once, and not a drawback on your own permanent.
 fn repeatable_freeze(full: &str, typ: &str) -> bool {
     !has(typ, &["Instant", "Sorcery"])
@@ -2822,7 +2827,7 @@ pub const RULE_WORDS: &[(&[&str], &[&str])] = &[
             "map token",
         ],
     ),
-    (&["death-exile"], &["would die", "would be put", "instead of putting"]),
+    (&["death-exile"], &["would die", "would be put", "as it resolves", "is put into"]),
     (&["entry-lock"], &["would enter"]),
     (&["freeze-lock"], &["untap"]),
 ];
@@ -2933,6 +2938,7 @@ impl Classifier {
                         || r.id == "top-card-netted"
                         || r.id == "edict-mass"
                         || r.id == "edict-clause"
+                        || r.id == "death-exile"
                         || r.id.starts_with("wheel-draw");
                 let effect = if whole_line { contextual.as_str() } else { effect_text(&contextual) };
                 let candidates: Vec<&str> = if per_sentence
@@ -3016,6 +3022,14 @@ impl Classifier {
                 if to_play >= 4 && to_hand < to_play && line(to_hand) == line(to_play) {
                     ranked.swap(to_hand, to_play);
                 }
+            }
+        }
+        // Ruling 22: at the cap a passive exile line gives way to the active roles, not to a rider or printed lifelink.
+        if ranked.len() > 4 {
+            if let Some(at) = ranked.iter().position(|(_, (_, e))| e.rule == "death-exile") {
+                let passive = ranked.remove(at);
+                let end = ranked.iter().position(|(_, (p, _))| *p >= usize::MAX - 1).unwrap_or(ranked.len());
+                ranked.insert(end, passive);
             }
         }
         if ranked.len() > 4 && ranked.iter().any(|(r, _)| *r == "copy") {
@@ -3108,6 +3122,10 @@ fn prominence(role: &str, s: &str, line: usize, typ: &str) -> usize {
         // On an instant or sorcery a land from hand or an extra land drop rides on the spell's main effect (Broken Bond,
         // Urban Evolution): it ranks after every other role on its line.
         "ramp" if has(typ, &["Instant", "Sorcery"]) && grammar!(EXTRA_LAND, s) => {
+            100 + line * LINE_RANK + IDS.len() + 1
+        }
+        // A freeze that only the tokens have follows the tokens (Mesmerizing Benthid).
+        "stax" if grammar!(r"\bcreates? [^.\x22]*\btokens? with \x22[^\x22]*\buntap\b", s) => {
             100 + line * LINE_RANK + IDS.len() + 1
         }
         _ => 100 + line * LINE_RANK + position(role),
@@ -3758,6 +3776,10 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str, f
             let s = s.split(", where x is ").next().unwrap_or(s);
             if r.id == "edict-clause" {
                 return !s.contains("unless") && !mass_edict(s);
+            }
+            // A spell exiled as it resolves was no permanent (Niv-Mizzet's Diary).
+            if s.contains("exile it as it resolves") {
+                return false;
             }
             // Ruling 17: exiling what would enter removes no permanent.
             if s.contains("would enter") && s.contains("wasn't cast") {
@@ -5265,8 +5287,13 @@ const EXCEPTIONS: &[(&str, &str)] = &[
         r"\byour opponents control [^.]*?\bgain \x22if this (?:creature|permanent) would die, exile it instead\b",
         SPARSE_AUDIT,
     ),
-    (r"\bexile it instead of putting it into a graveyard as it resolves\b", SPARSE_AUDIT),
+    (r"\bexile it (?:instead of putting it into a graveyard )?as it resolves\b", SPARSE_AUDIT),
+    (
+        r"\bwhenever (?:a|another) card is put into (?:a|an opponent.s) graveyard from anywhere, exile that card\b",
+        SPARSE_AUDIT,
+    ),
     (r"\btap all [^.]*\. they don.t untap during their controllers. untap steps?\b", SPARSE_AUDIT),
+    (r"(?:^|\. )each [a-z]+ with [^.]*? doesn.t untap during its controller.s untap step\b", SPARSE_AUDIT),
     (
         r"\b(?:each player|each opponent|your opponents|opponents|players) can (?:cast spells|activate abilities)(?: and activate abilities)? only during their own turns\b",
         SPARSE_AUDIT,

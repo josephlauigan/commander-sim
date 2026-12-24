@@ -1,8 +1,7 @@
 //! Adversarial review of role rulings 15 to 20 (commit 9ef5977b5). Every row is a real card with its real Oracle text;
 //! roles come from the rules alone (no hand patches).
 //!
-//! The `near_misses_*` and `long_lines_*` tests pass. The three `fails_*` tests are known gaps, ignored: they fail, and
-//! the cards in them were already wrong at its parent 59c188f9f; each says why above it.
+//! The last three tests cover cards that rulings 15 to 20 still missed; they pass since rulings 21 and 22 (2026-12-24).
 
 use cardgen::knowledge::{Card, Index};
 use cardgen::roles::{Assignment, Classifier, RouteReason};
@@ -248,29 +247,25 @@ fn long_lines_do_not_exhaust_the_new_patterns() {
     }
 }
 
-/// FAILS (the parent too). Ruling 16: "whenever another card is put into a graveyard from anywhere, exile that card" keeps
-/// every graveyard empty for as long as Planar Void stays, yet the card has no role at all: only the wording "if ... would
-/// ..., exile it instead" is read.
+/// Ruling 16: "whenever another card is put into a graveyard from anywhere, exile that card" keeps
+/// every graveyard empty for as long as Planar Void stays; the wording is a trigger,
+/// not "if ... would ..., exile it instead".
 #[test]
-#[ignore = "KNOWN GAP (before rulings 15 to 20 too): a trigger that exiles what reaches a graveyard is not read as gy-hate"]
-fn fails_ruling_16_planar_void_has_no_role() {
+fn ruling_16_planar_void_is_graveyard_hate() {
     check(&[("Planar Void", "gy-hate", "")]);
 }
 
-/// FAILS (the parent too). Ruling 16: Niv-Mizzet's Diary is River Song's Diary without the words "instead of putting it into
-/// a graveyard" ("exile it as it resolves"), so it is missed; `single-removal` reads the same line as removal. The card is
-/// not legal in Commander.
+/// Ruling 16: Niv-Mizzet's Diary is River Song's Diary without the words "instead of putting it into
+/// a graveyard" ("exile it as it resolves"), and exiling a spell is not `removal`. The card is not legal in Commander.
 #[test]
-#[ignore = "KNOWN GAP (before rulings 15 to 20 too): \"exile it as it resolves\" is not read as gy-hate"]
-fn fails_ruling_16_exile_as_it_resolves() {
+fn ruling_16_exile_as_it_resolves() {
     check(&[("Niv-Mizzet's Diary", "gy-hate", "removal")]);
 }
 
-/// FAILS (the parent too). Ruling 10: "repeatable or standing locks" are `stax`. The first two are standing locks on lands
-/// and creatures. Merchant Raiders repeats a freeze that lasts as long as it stays: longer than the one-turn freezes that
-/// ruling 18 now tags, yet all three cards have no role.
+/// Ruling 10: "repeatable or standing locks" are `stax`. The first two are standing locks on lands
+/// and creatures. Merchant Raiders repeats a freeze that lasts as long as it stays: longer than the one-turn freezes of
+/// ruling 18.
 #[test]
-#[ignore = "KNOWN GAP (before rulings 15 to 20 too): three standing or repeatable lock wordings are not read as stax"]
-fn fails_ruling_10_standing_and_repeatable_locks_without_a_role() {
+fn ruling_10_standing_and_repeatable_locks() {
     check(&[("Tsabo's Web", "stax", ""), ("Temporal Distortion", "stax", ""), ("Merchant Raiders", "stax", "")]);
 }
