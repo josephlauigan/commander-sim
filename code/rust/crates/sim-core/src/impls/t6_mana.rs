@@ -192,14 +192,15 @@ fn shaku_legends(g: &Game, p: PlayerId, shaku: PermId) -> Vec<PermId> {
         .copied()
         .filter(|&m| {
             let x = g.perm(m);
-            let Some(c) = x.ability_cd() else { return false };
-            let d = g.db.get(c);
+            // legendary is what it is; a mana source is one by its abilities
+            let source = x
+                .ability_cd()
+                .is_some_and(|c| [Tag::Rock, Tag::Dork].iter().any(|&t| g.db.get(c).tags.str(t).is_some()));
             m != shaku
                 && live(g, m)
                 && !x.tapped
-                && d.tag(Tag::Leg)
-                && d.tags.str(Tag::Rock).is_none()
-                && d.tags.str(Tag::Dork).is_none()
+                && crate::cardcode::is_legendary(g, m)
+                && !source
                 && (!g.is_creature(m) || x.sick)
         })
         .collect()

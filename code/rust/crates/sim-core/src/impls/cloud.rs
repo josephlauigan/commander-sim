@@ -1114,7 +1114,8 @@ fn body_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// what entering again is worth for Cloud (read by the blink choices in `common::blink_value` and
 /// `mine::etb_value`): his search finds an Equipment, but he lets go of what he wears. 0 for anything else.
 pub fn reenter_value(g: &Game, p: PlayerId, m: PermId) -> f64 {
-    if name_of(g, m) != CLOUD || g.perm(m).phased {
+    // (he searches again as he re-enters, abilities lost or not)
+    if g.perm(m).cd.is_none_or(|c| card_name(g, c) != CLOUD) || g.perm(m).phased {
         return 0.0;
     }
     let found = cloud_pick(g, p).map_or(0.0, |c| crate::engine::tutors::card_worth(g, p, c, false));

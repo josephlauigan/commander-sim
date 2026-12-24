@@ -275,18 +275,19 @@ pub fn priest_fodder(g: &Game, p: PlayerId, m: PermId, person: bool, taken: &[Sa
         }
         let mv = artifact_mv(g, a);
         if !person {
-            let Some(c) = g.perm(a).ability_cd() else { continue };
-            let d = g.db.get(c);
-            if a == m
-                || taken.contains(&Sac::Perm(a))
-                || g.perm(a).is_cmd
-                || mv < PRIEST_MIN_MV
-                || d.tag(Tag::Rock)
-                || d.tag(Tag::Chromemox)
-                || d.tag(Tag::Dork)
-                || crate::impls::common::is_sac_outlet(&d.name)
-                || PRIEST_KEEP.contains(&&*d.name)
-            {
+            if g.perm(a).cd.is_none() {
+                continue;
+            }
+            // what it does is worth keeping only while it has it: an artifact without abilities is fodder
+            let keep = g.perm(a).ability_cd().is_some_and(|c| {
+                let d = g.db.get(c);
+                d.tag(Tag::Rock)
+                    || d.tag(Tag::Chromemox)
+                    || d.tag(Tag::Dork)
+                    || crate::impls::common::is_sac_outlet(&d.name)
+                    || PRIEST_KEEP.contains(&&*d.name)
+            });
+            if a == m || taken.contains(&Sac::Perm(a)) || g.perm(a).is_cmd || mv < PRIEST_MIN_MV || keep {
                 continue;
             }
         }

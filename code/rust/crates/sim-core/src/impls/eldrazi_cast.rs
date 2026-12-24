@@ -32,7 +32,7 @@ use crate::cards::{CardDb, Colors};
 use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice, perm_legal, perms_where};
 use crate::engine::hooks::trigger_controller;
 use crate::engine::stack::{target_window, target_window_card, trigger_window, trigger_window_card};
-use crate::engine::values::{card_name, hand_count, hand_proper, pval, threat};
+use crate::engine::values::{hand_count, hand_proper, pval, threat};
 use crate::engine::zones::{Enter, Tokens, draw, enter, make_tokens};
 use crate::engine::{turn, tutors, ward};
 use crate::flow::Res;
@@ -366,7 +366,7 @@ pub fn reshaper_wants(g: &Game, p: PlayerId, c: CardId) -> bool {
         return true;
     }
     let pl = g.player(p);
-    !pl.perms.iter().chain(pl.lands.iter()).any(|&m| g.perm(m).on_bf && card_name(g, m) == Some(&*d.name))
+    !pl.perms.iter().chain(pl.lands.iter()).any(|&m| g.perm(m).on_bf && crate::engine::values::is_called(g, m, &d.name))
 }
 
 /// "When this creature dies, reveal the top card of your library. You may put that card onto the battlefield if it's a

@@ -2236,9 +2236,12 @@ pub fn cost_delta(g: &Game, p: PlayerId, c: CardId) -> i32 {
 /// damage to, on top of the damage
 pub fn toxic_amount(g: &Game, m: PermId) -> i32 {
     let x = g.perm(m);
-    let Some(cd) = x.ability_cd().filter(|_| !x.neutered) else { return 0 };
-    g.db.get(cd)
-        .abilities
+    x.ability_cd().map_or(0, |cd| printed_toxic(g.db.get(cd)))
+}
+
+/// the toxic N a card's compiled abilities give
+pub fn printed_toxic(d: &crate::cards::CardDef) -> i32 {
+    d.abilities
         .iter()
         .filter_map(|a| match a {
             Ability::Static { kind, amount, .. } if kind == "toxic" => *amount,

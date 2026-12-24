@@ -134,7 +134,6 @@ fn a_person_can_use_no_compiled_ability_of_a_neutered_permanent() {
 
 /// name and supertypes survive a loss of abilities: the legend rule still sees them
 #[test]
-#[ignore = "adv7: a neutered legend has no name for the AI, open"]
 fn a_neutered_legend_is_still_that_legend() {
     let mut g = game();
     perm(&mut g, P0, "Llanowar Elves");
@@ -146,7 +145,6 @@ fn a_neutered_legend_is_still_that_legend() {
 }
 
 #[test]
-#[ignore = "adv7: a neutered legend is no legend for the Shaku, open"]
 fn a_neutered_legend_still_untaps_the_shaku() {
     let mut g = game();
     perm(&mut g, P0, "Honor-Worn Shaku");
@@ -293,7 +291,6 @@ fn braids_takes_a_counted_token() {
 
 /// an artifact that lost its abilities is an artifact still
 #[test]
-#[ignore = "adv7: Braids reads the type through ability_cd, open"]
 fn braids_takes_an_artifact_without_abilities() {
     let mut g = game();
     perm(&mut g, P1, "Archon of Cruelty");
@@ -335,7 +332,6 @@ fn stealing_all_artifacts_takes_the_incubator() {
 
 /// a copy of a creature that lost its abilities has them all (CR 707.2: only copiable values): the AI rates the copy so
 #[test]
-#[ignore = "adv7: pval_copied of a neutered permanent, open"]
 fn a_copy_of_an_elk_is_rated_as_the_card() {
     let mut g = game();
     let a = perm(&mut g, P1, "Archon of Cruelty");
@@ -568,7 +564,6 @@ fn what_makes_every_permanent_indestructible_saves_the_counted_tokens() {
 /// Omnath, Locus of Rage as an Elk without abilities, next to a small creature: the copy is worth Omnath's abilities
 /// (in a same-seed game Mockingbird chose Thassa's Oracle for X = 1 over it)
 #[test]
-#[ignore = "adv7: pval_copied of a neutered permanent, open"]
 fn the_ai_still_copies_the_best_card_when_it_lost_its_abilities() {
     let picks = |neutered: bool| {
         let mut g = game();
@@ -591,7 +586,6 @@ fn the_ai_still_copies_the_best_card_when_it_lost_its_abilities() {
 /// Godo out as an Elk without abilities (Kenrith's Transformation, Oko), Hammer out, Helm in the library: a token copy
 /// of Godo has every ability (CR 707.2), so the line still wins. In a same-seed game it won on b90227e03
 #[test]
-#[ignore = "adv7: combo lines that copy a neutered piece are gone, open"]
 fn the_godo_copy_line_still_wins_from_a_godo_without_abilities() {
     use sim_core::impls::combos;
     let ready = |neutered: bool| {

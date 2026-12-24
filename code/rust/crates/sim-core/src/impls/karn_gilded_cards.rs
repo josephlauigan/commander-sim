@@ -1017,7 +1017,7 @@ fn rk_own_pick(g: &Game, o: PlayerId, src: PermId, all: &[PermId]) -> Option<Per
     let mine: Vec<PermId> = all.iter().copied().filter(|&t| g.perm(t).owner == o).collect();
     let rank = |t: PermId| -> (u8, f64) {
         let x = g.perm(t);
-        if x.is_cmd || card_name_of(g, t) == Some(crate::impls::karn_gilded::KARN_GILDED) {
+        if x.is_cmd || crate::engine::values::is_called(g, t, crate::impls::karn_gilded::KARN_GILDED) {
             return (6, 0.0); // never Karn while anything else is legal
         }
         if t == src {

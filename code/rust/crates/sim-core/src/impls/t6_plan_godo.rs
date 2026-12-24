@@ -8,7 +8,7 @@
 use crate::ids::{CardId, PlayerId};
 use crate::state::Game;
 
-use super::t6_combos_godo::{GODO, HELM, TOKEN_COPIERS, bf, cname, in_hand, in_lib};
+use super::t6_combos_godo::{GODO, HELM, TOKEN_COPIERS, bf, bf_copy, cname, in_hand, in_lib};
 
 const HAMMER: &str = "Hammer of Nazahn";
 
@@ -63,7 +63,7 @@ fn lands_in_hand(g: &Game, p: PlayerId) -> usize {
 }
 
 fn godo_out(g: &Game, p: PlayerId) -> bool {
-    bf(g, p, GODO).is_some()
+    bf_copy(g, p, GODO).is_some()
 }
 
 /// cast priority of `c` (0-100 scale like `deck_prio`; 0 or less keeps it in hand); None = no opinion
@@ -90,8 +90,8 @@ pub fn prio(g: &Game, p: PlayerId, c: CardId) -> Option<f64> {
 
 /// tutor wish list, best first; None = no opinion (the closest combo's missing pieces)
 pub fn wish(g: &Game, p: PlayerId) -> Option<Vec<CardId>> {
-    let hammer_out = bf(g, p, HAMMER).is_some();
-    let helm_out = bf(g, p, HELM).is_some();
+    let hammer_out = bf_copy(g, p, HAMMER).is_some();
+    let helm_out = bf_copy(g, p, HELM).is_some();
     let godo_on = godo_out(g, p);
     let copier_in_hand = count(g, p, TOKEN_COPIERS) > 0;
     let mut names: Vec<&str> = vec![];

@@ -675,7 +675,7 @@ fn jaxis_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
 
 /// partials.etb_val: what entering again is worth for m's card
 fn etb_val(g: &Game, m: PermId) -> f64 {
-    let Some(c) = g.perm(m).ability_cd() else { return 0.0 };
+    let Some(c) = g.perm(m).cd else { return 0.0 }; // it comes back, or is copied, as the card
     let d = g.db.get(c);
     if d.has_dsl() {
         crate::dsl::etb_value(g, c) as f64

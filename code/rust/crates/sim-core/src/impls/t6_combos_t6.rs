@@ -81,6 +81,11 @@ fn bf(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
     g.player(p).perms.iter().copied().find(|&m| live(g, m) && nm(g, m) == name)
 }
 
+/// a permanent that has this name's abilities when it is blinked or recast, also while it has lost them
+fn bf_copy(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
+    g.player(p).perms.iter().copied().find(|&m| live(g, m) && g.perm(m).copy_name(&g.db) == name)
+}
+
 fn bf_any(g: &Game, p: PlayerId, names: &[&str]) -> Option<PermId> {
     names.iter().find_map(|n| bf(g, p, n))
 }
@@ -186,8 +191,14 @@ const fn combo(
 /// Preston, a nontoken Felidar Guardian and a Radiant Solar (or a token copy of it), all p's
 fn dack_pieces(g: &Game, p: PlayerId) -> Option<[PermId; 3]> {
     let preston = bf(g, p, PRESTON)?;
-    let felidar = g.player(p).perms.iter().copied().find(|&m| live(g, m) && nm(g, m) == FELIDAR && !g.perm(m).token)?;
-    let solar = bf(g, p, SOLAR)?;
+    // (Preston's ability is used now; the Felidar and the Solar are blinked and copied: they come back as the cards)
+    let felidar = g
+        .player(p)
+        .perms
+        .iter()
+        .copied()
+        .find(|&m| live(g, m) && g.perm(m).copy_name(&g.db) == FELIDAR && !g.perm(m).token)?;
+    let solar = bf_copy(g, p, SOLAR)?;
     Some([preston, felidar, solar])
 }
 
@@ -340,7 +351,7 @@ fn dack_flip(g: &Game, p: PlayerId) -> Option<(u32, Option<usize>)> {
 
 /// the line Dack's first flip gives right now (Dack still out); `spell_ok`: a flicker spell may be used
 fn current_line(g: &Game, p: PlayerId, spell_ok: bool) -> Option<DackLine> {
-    bf(g, p, DACK)?;
+    bf_copy(g, p, DACK)?;
     let (pile, left) = dack_flip(g, p)?;
     dack_line(pile, left, spell_ok)
 }
@@ -368,7 +379,9 @@ fn flip_keys(g: &Game, p: PlayerId) -> Vec<PermId> {
     g.players
         .iter()
         .flat_map(|pl| pl.perms.iter().copied())
-        .filter(|&m| live(g, m) && g.perm(m).orig == p && !g.perm(m).token && want.contains(&nm(g, m)))
+        .filter(|&m| {
+            live(g, m) && g.perm(m).orig == p && !g.perm(m).token && want.contains(&g.perm(m).copy_name(&g.db))
+        })
         .collect()
 }
 
@@ -401,7 +414,7 @@ fn preston_fetch(g: &mut Game, p: PlayerId) -> Res<bool> {
 
 /// the first flicker trigger: Felidar's (donated, still out) or, without it, Dack's own re-entry
 fn flip_src(g: &Game, p: PlayerId) -> Option<PermId> {
-    flip_keys(g, p).into_iter().find(|&m| nm(g, m) == FELIDAR).or_else(|| bf(g, p, DACK))
+    flip_keys(g, p).into_iter().find(|&m| nm(g, m) == FELIDAR).or_else(|| bf_copy(g, p, DACK))
 }
 
 const S_FLIP_PIECES: Step = pieces("the flipped Preston, Felidar and banishers stay out", flip_keys);
@@ -412,19 +425,19 @@ const S_FLIP_LOOP: Step = trigger("the first flicker trigger (Felidar's, or Dack
 /// the real loop has more windows than one: each of these is a trigger the table can answer (Dack's second enters
 /// trigger, Preston's copy triggers, Radiant Solar's ventures, the next flicker)
 fn flip_dack_src(g: &Game, p: PlayerId) -> Option<PermId> {
-    bf(g, p, DACK)
+    bf_copy(g, p, DACK)
 }
 
 fn flip_solar_src(g: &Game, p: PlayerId) -> Option<PermId> {
     g.players
         .iter()
         .flat_map(|pl| pl.perms.iter().copied())
-        .find(|&m| live(g, m) && g.perm(m).orig == p && nm(g, m) == SOLAR)
-        .or_else(|| bf(g, p, DACK))
+        .find(|&m| live(g, m) && g.perm(m).orig == p && g.perm(m).copy_name(&g.db) == SOLAR)
+        .or_else(|| bf_copy(g, p, DACK))
 }
 
 fn flip_preston_src(g: &Game, p: PlayerId) -> Option<PermId> {
-    preston_src(g, p).or_else(|| bf(g, p, DACK))
+    preston_src(g, p).or_else(|| bf_copy(g, p, DACK))
 }
 
 const S_FLIP_DACK2: Step = trigger("Dack's second enters trigger (the rest of the creatures flip)", flip_dack_src);
@@ -1056,7 +1069,7 @@ fn gy_card(g: &Game, p: PlayerId, name: &str) -> Option<CardId> {
 fn plan_b(g: &Game, p: PlayerId) -> Option<Vec<CardId>> {
     land_on_bf(g, p, CRADLE)?;
     let (w, s) = (hand_card(g, p, &[WITNESS]), hand_card(g, p, &[SNAP]));
-    let w_out = bf(g, p, WITNESS).and_then(|m| g.perm(m).cd);
+    let w_out = bf_copy(g, p, WITNESS).and_then(|m| g.perm(m).cd); // bounced and recast
     let tutor = if w.is_none() && w_out.is_none() { Some(x_tutor(g, p, WITNESS)?) } else { None };
     if s.is_none() && (w_out.is_some() || gy_card(g, p, SNAP).is_none()) {
         return None;
@@ -1089,7 +1102,7 @@ fn ready_plan_b(g: &Game, p: PlayerId) -> Ready {
 /// with Snap in the graveyard, the enter trigger's one target is Snap (whatever card the engine's own pick returned
 /// goes back)
 fn cast_witness(g: &mut Game, p: PlayerId) -> Res<bool> {
-    if bf(g, p, WITNESS).is_some() {
+    if bf_copy(g, p, WITNESS).is_some() {
         return Ok(hand_card(g, p, &[SNAP]).is_some());
     }
     let snap_gy = if hand_card(g, p, &[SNAP]).is_none() { gy_card(g, p, SNAP) } else { None };
@@ -1146,7 +1159,7 @@ fn snap_witness(g: &mut Game, p: PlayerId) -> Res<bool> {
 }
 
 fn witness_src(g: &Game, p: PlayerId) -> Option<PermId> {
-    bf(g, p, WITNESS)
+    bf_copy(g, p, WITNESS)
 }
 
 fn b_keys(g: &Game, p: PlayerId) -> Vec<PermId> {

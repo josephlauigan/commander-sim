@@ -41,7 +41,7 @@
 //! paying for the first Twinflame (the mana must be open), the Regrowth copy's cast triggers.
 
 use super::combos::{Combo, Ready, Step, StepKind, done, no_keys, no_src};
-use super::t6_combos_godo::{affordable, bf, bf_last, cname, cost, in_hand, in_lib, live, nm, no, ok_ready};
+use super::t6_combos_godo::{affordable, bf, bf_copy, bf_last, cname, cost, in_hand, in_lib, live, nm, no, ok_ready};
 use crate::cards::Colors;
 use crate::engine::cast::{cast_card, castable, on_cast};
 use crate::engine::life::check_state;
@@ -76,7 +76,7 @@ fn precombat(g: &Game, p: PlayerId) -> bool {
 
 /// the Mirror as the artifact (a Mirror that became a creature copy is no longer one: the line needs the artifact)
 fn mirror_artifact(g: &Game, p: PlayerId) -> Option<PermId> {
-    bf(g, p, MIRROR).filter(|&m| !g.is_creature(m) && g.perm(m).exc.revert_to.is_none())
+    bf_copy(g, p, MIRROR).filter(|&m| !g.is_creature(m) && g.perm(m).exc.revert_to.is_none()) // copied by Astral Dragon
 }
 
 /// Spark Double's Garth: a Garth that is a copy made by the Spark Double card

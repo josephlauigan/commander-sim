@@ -58,9 +58,15 @@ pub(crate) fn bf(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
     g.player(p).perms.iter().copied().find(|&m| live(g, m) && g.perm(m).ability_name(&g.db) == name)
 }
 
-/// the last permanent of this name (the newest: a copy that just entered)
+/// a permanent whose copy (or return) has this name's abilities, also while it has lost them (`Perm::copy_name`): what
+/// a line copies, blinks or recasts, and what it need not fetch again. `bf` is for a piece whose abilities it uses now
+pub(crate) fn bf_copy(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
+    g.player(p).perms.iter().copied().find(|&m| live(g, m) && g.perm(m).copy_name(&g.db) == name)
+}
+
+/// the last such permanent (the newest: a copy that just entered)
 pub(crate) fn bf_last(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
-    g.player(p).perms.iter().rev().copied().find(|&m| live(g, m) && g.perm(m).ability_name(&g.db) == name)
+    g.player(p).perms.iter().rev().copied().find(|&m| live(g, m) && g.perm(m).copy_name(&g.db) == name)
 }
 
 pub(crate) fn in_hand(g: &Game, p: PlayerId, name: &str) -> Option<CardId> {
@@ -106,7 +112,8 @@ pub(crate) fn no() -> Ready {
 pub(crate) fn godo_base(g: &Game, p: PlayerId) -> Option<Cost> {
     let c = godo_card(g, p)?;
     let zone = if g.player(p).hand.contains(&c) { "hand" } else { "cmd" };
-    if bf(g, p, GODO).is_some() || bf(g, p, HELM).is_some() || !in_lib(g, p, HELM) || !castable(g, p, c, zone) {
+    if bf_copy(g, p, GODO).is_some() || bf_copy(g, p, HELM).is_some() || !in_lib(g, p, HELM) || !castable(g, p, c, zone)
+    {
         return None;
     }
     Some(cost(g, p, c))
@@ -199,7 +206,7 @@ pub(crate) fn ready_copy_spell(g: &Game, p: PlayerId) -> Ready {
 
 /// the Mirror line's card: Cursed Mirror, or Sculpting Steel with a Cursed Mirror on the battlefield to copy
 pub(crate) fn mirror_card(g: &Game, p: PlayerId) -> Option<CardId> {
-    in_hand(g, p, MIRROR).or_else(|| in_hand(g, p, STEEL).filter(|_| bf(g, p, MIRROR).is_some()))
+    in_hand(g, p, MIRROR).or_else(|| in_hand(g, p, STEEL).filter(|_| bf_copy(g, p, MIRROR).is_some()))
 }
 
 pub(crate) fn ready_mirror(g: &Game, p: PlayerId) -> Ready {
@@ -256,7 +263,8 @@ pub(crate) fn hammer_fetched(g: &mut Game, p: PlayerId) -> Res<bool> {
 /// the Helm is worn by a Godo
 pub(crate) fn helm_on_godo(g: &Game, p: PlayerId) -> bool {
     bf(g, p, HELM)
-        .is_some_and(|h| g.perm(h).attached.is_some_and(|t| live(g, t) && g.perm(t).ability_name(&g.db) == GODO))
+        // the Helm copies what wears it, abilities and all
+        .is_some_and(|h| g.perm(h).attached.is_some_and(|t| live(g, t) && g.perm(t).copy_name(&g.db) == GODO))
 }
 
 pub(crate) fn worn(g: &mut Game, p: PlayerId) -> Res<bool> {
@@ -296,7 +304,7 @@ pub(crate) fn cast_theft(g: &mut Game, p: PlayerId) -> Res<bool> {
 }
 
 pub(crate) fn godo_keys(g: &Game, p: PlayerId) -> Vec<PermId> {
-    [bf(g, p, GODO), bf(g, p, HELM)].into_iter().flatten().collect()
+    [bf_copy(g, p, GODO), bf(g, p, HELM)].into_iter().flatten().collect()
 }
 
 /// pay for, cast and (if `resolve`) resolve a copy spell aimed at `target`: the counter window is the normal one;
@@ -356,7 +364,7 @@ fn copy_spell_cast(g: &mut Game, p: PlayerId, c: CardId, target: PermId, resolve
 
 /// (c) a copy spell on Godo: the token's own enter trigger runs for real (fetches Helm; Hammer attaches it)
 pub(crate) fn cast_copier_on_godo(g: &mut Game, p: PlayerId) -> Res<bool> {
-    let (Some(c), Some(godo)) = (token_copier(g, p), bf(g, p, GODO)) else { return Ok(false) };
+    let (Some(c), Some(godo)) = (token_copier(g, p), bf_copy(g, p, GODO)) else { return Ok(false) };
     if !cast_copy_spell(g, p, c, godo, true)? {
         return Ok(false);
     }
@@ -383,9 +391,9 @@ pub(crate) fn cast_mirror(g: &mut Game, p: PlayerId) -> Res<bool> {
         g.player_mut(p).gy.push(c);
         return Ok(false);
     }
-    let godo = bf(g, p, GODO);
+    let godo = bf_copy(g, p, GODO);
     let prev = std::mem::replace(&mut g.cast_target, godo); // what `t0_stella::mirror_copy` copies
-    let mirror = (cname(g, c) == STEEL).then(|| bf(g, p, MIRROR)).flatten(); // and what Sculpting Steel copies
+    let mirror = (cname(g, c) == STEEL).then(|| bf_copy(g, p, MIRROR)).flatten(); // and what Sculpting Steel copies
     let prev_line = std::mem::replace(&mut g.line_copy, mirror);
     let r = enter(g, p, c, Enter { was_cast: true, ..Enter::default() });
     g.cast_target = prev;
@@ -416,7 +424,7 @@ pub(crate) fn jaxis_src(g: &Game, p: PlayerId) -> Option<PermId> {
 
 /// Jaxis: {R}, {T}: a hasty token copy of Godo (its enter trigger runs for real)
 pub(crate) fn jaxis_copy(g: &mut Game, p: PlayerId) -> Res<bool> {
-    let (Some(j), Some(godo)) = (bf(g, p, JAXIS), bf(g, p, GODO)) else { return Ok(false) };
+    let (Some(j), Some(godo)) = (bf(g, p, JAXIS), bf_copy(g, p, GODO)) else { return Ok(false) };
     g.perm_mut(j).tapped = true;
     for t in token_copy_of(g, p, godo, &[])? {
         g.perm_mut(t).sick = false; // "It gains haste": no part of the copy (CR 707.2)

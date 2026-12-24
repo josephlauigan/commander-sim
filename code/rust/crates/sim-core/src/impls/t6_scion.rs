@@ -196,7 +196,7 @@ fn ready(g: &Game, p: PlayerId, m: PermId) -> bool {
 
 /// p has a live permanent named `name` (a legendary copy target already there is skipped: the legend rule)
 fn controls_named(g: &Game, p: PlayerId, name: &str) -> bool {
-    g.player(p).perms.iter().any(|&m| live(g, m) && g.perm(m).ability_cd().is_some_and(|c| cname(g, c) == name))
+    g.player(p).perms.iter().any(|&m| live(g, m) && crate::engine::values::is_called(g, m, name))
 }
 
 /// what The Ur-Dragon's attack trigger would put onto the battlefield from the hand now (as `ur_attack` picks it): a

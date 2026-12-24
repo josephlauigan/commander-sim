@@ -52,11 +52,13 @@ fn ability(utility: f64, label: String, src: PermId, f: crate::hooks::AbilityFn,
 /// t5.is_artifact: an artifact card, or a token made as an artifact (a Construct, a Thopter)
 pub fn is_artifact(g: &Game, m: PermId) -> bool {
     let x = g.perm(m);
-    x.cd.is_some_and(|c| is_art_card(g, c))
+    // (an Aura that made it a creature and nothing else took the type; Liquimetal's later mark still gives it back)
+    let typeless = matches!(crate::engine::chars::remade(x), Some("elk" | "coward"));
+    (!typeless && x.cd.is_some_and(|c| is_art_card(g, c)))
         || match x.data.get(DataKey::Artifact) {
             // Liquimetal Torque: an artifact until the end of the turn it was marked on
             Some(Val::Stamp(st)) => *st == g.turn_stamp(),
-            _ => x.data.truthy(DataKey::Artifact),
+            _ => !typeless && x.data.truthy(DataKey::Artifact),
         }
 }
 
@@ -554,7 +556,9 @@ fn felidar(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
                 && !g.perm(x).token
                 && g.perm(x).cd.is_some()
                 && blink_value(g, o, x) > 0
-                && !["Felidar Guardian", "Restoration Angel"].contains(&cname(g, x))
+                && !g.perm(x).cd.is_some_and(|c| {
+                    ["Felidar Guardian", "Restoration Angel"].contains(&&*g.db.get(c).name) // back with its abilities
+                })
                 && !crate::engine::values::protected_from(g, x, crate::engine::values::colors_of(g, src)) // white: pro-white is no target
         })
         .collect();

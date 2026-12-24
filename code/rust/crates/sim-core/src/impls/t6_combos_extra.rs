@@ -766,9 +766,9 @@ const WELDER_STEPS: [Step; 7] = [
 /// Godo is on the battlefield with Hammer of Nazahn, Helm still in the library (his first trigger was answered): a copy
 /// of Godo has an enter trigger of its own that fetches Helm
 fn rebuild_base(g: &Game, p: PlayerId) -> bool {
-    bf(g, p, gd::GODO).is_some()
+    gd::bf_copy(g, p, gd::GODO).is_some() // he is what is copied
         && bf(g, p, gd::HAMMER).is_some()
-        && bf(g, p, gd::HELM).is_none()
+        && gd::bf_copy(g, p, gd::HELM).is_none()
         && in_lib(g, p, gd::HELM)
 }
 
@@ -789,7 +789,7 @@ fn ready_rebuild_spell(g: &Game, p: PlayerId) -> Ready {
 
 // ================================================================== Godo: Basalt Monolith + a copied Kinnan
 fn opp_kinnan(g: &Game, p: PlayerId) -> Option<PermId> {
-    g.opps(p).find_map(|q| bf(g, q, KINNAN))
+    g.opps(p).find_map(|q| gd::bf_copy(g, q, KINNAN))
 }
 
 /// Heat Shimmer (a token copy of any creature) or Cursed Mirror (becomes a copy)

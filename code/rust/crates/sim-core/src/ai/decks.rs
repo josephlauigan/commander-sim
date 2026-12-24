@@ -1044,10 +1044,10 @@ pub fn braids_sacrifice(g: &mut Game, p: PlayerId) -> Res {
                 6.0
             };
             opts.push((pval(g, m) + land, X::Perm(m)));
-        } else if let Some(c) = g.perm(m).ability_cd()
-            && g.db.get(c).types.has(Types::ARTIFACT)
-        {
-            let v = if g.db.get(c).tag(Tag::Rock) { 2.5 } else { pval(g, m).max(1.0) };
+        } else if crate::engine::values::is_artifact_perm(g, m) {
+            // it is an artifact with or without abilities; a rock is one by its ability
+            let rock = g.perm(m).ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Rock));
+            let v = if rock { 2.5 } else { pval(g, m).max(1.0) };
             opts.push((v, X::Perm(m)));
         }
     }

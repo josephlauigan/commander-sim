@@ -233,8 +233,9 @@ pub fn register(r: &mut Registry, db: &crate::cards::CardDb) -> Result<(), Strin
 }
 
 /// m is a Garland under the Garland deck's seat (other decks that happen to run the card keep their old behaviour)
+/// is m, once copied, blinked or returned, the Garland deck's Garland? (also without its abilities now)
 pub fn is_my_garland(g: &Game, m: PermId) -> bool {
-    is_garland(g, m) && g.player(g.perm(m).owner).key == KEY
+    g.perm(m).copy_cd().is_some_and(|c| &*g.db.get(c).name == GARLAND) && g.player(g.perm(m).owner).key == KEY
 }
 
 /// Peerless Ropemaster's enter trigger ("return up to one target tapped creature") in the Garland deck: our own Garland,

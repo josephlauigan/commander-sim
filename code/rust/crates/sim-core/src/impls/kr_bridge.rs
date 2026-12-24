@@ -190,7 +190,10 @@ pub fn fetch_value(g: &Game, p: PlayerId, c: CardId, x: &Ctx) -> f64 {
         return 0.0;
     }
     // a legendary card whose twin p already controls would only leave one of them to the legend rule
-    if d.tag(Tag::Leg) && on_bf(g, p, name) {
+    let pl = g.player(p);
+    let twin =
+        pl.perms.iter().chain(pl.lands.iter()).any(|&m| live(g, m) && crate::engine::values::is_called(g, m, name));
+    if d.tag(Tag::Leg) && twin {
         return 0.0;
     }
     let fast = |base: f64| if x.haste || x.eot { base + 15.0 } else { base };

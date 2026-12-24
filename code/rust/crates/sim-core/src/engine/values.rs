@@ -111,9 +111,18 @@ pub fn norn_vs(g: &Game, p: PlayerId) -> bool {
     opp_has(g, p, Tag::Normgc)
 }
 
+/// m's card has tag t. A tag that says what the permanent is (legendary, a creature type) holds without its abilities:
+/// legendary is a supertype and stays; a creature type stays unless the effect gave it another (`chars::remade`) or it is
+/// face down. Every other tag is an ability
 pub fn card_tag(g: &Game, m: PermId, t: Tag) -> bool {
-    // (legendary is a supertype, not an ability: a permanent that lost its abilities stays legendary)
-    let cd = if t == Tag::Leg { g.perm(m).cd } else { g.perm(m).ability_cd() };
+    let x = g.perm(m);
+    let cd = match t {
+        Tag::Leg => x.cd,
+        Tag::Human | Tag::Warrior | Tag::Shaman | Tag::Wizard if x.neutered => {
+            x.copy_cd().filter(|_| chars::remade(x).is_none())
+        }
+        _ => x.ability_cd(),
+    };
     cd.is_some_and(|c| g.db.get(c).tag(t))
 }
 
@@ -125,6 +134,14 @@ pub fn is_artifact_perm(g: &Game, m: PermId) -> bool {
         && (chars::card_types(g, m).has(crate::cards::Types::ARTIFACT) || crate::impls::t5::is_artifact(g, m))
 }
 
+/// What is it called? (the legend rule, "with the same name"): the name the effects left it. Losing its abilities changes
+/// nothing; a face-down permanent has no name (CR 708.2). What it DOES by name is `card_name` / `Perm::ability_name`
+pub fn is_called(g: &Game, m: PermId, name: &str) -> bool {
+    let x = g.perm(m);
+    x.name == name && !x.data.truthy(DataKey::Facedown)
+}
+
+/// the name its abilities go by: None for a permanent without abilities (`Perm::ability_cd`)
 pub fn card_name(g: &Game, m: PermId) -> Option<&str> {
     g.perm(m).ability_cd().map(|c| &*g.db.get(c).name)
 }
@@ -387,7 +404,12 @@ pub fn pval(g: &Game, m: PermId) -> f64 {
 /// the power a copy of creature m would not get: its counters and until-end-of-turn pumps (CR 707.2)
 pub fn uncopied_power(g: &Game, m: PermId) -> i32 {
     let x = g.perm(m);
-    (x.plus + x.eot_pt.0).max(0)
+    // the base power an effect that took its abilities set is not copied either (an Elk's 3): the card's is
+    let set = match x.copy_cd() {
+        Some(c) if x.neutered => x.pow - x.exc.pt.map_or(g.db.get(c).pow, |p| p.0),
+        _ => 0,
+    };
+    (x.plus + x.eot_pt.0).max(0) + set
 }
 
 /// `pval` of what a copy of m would be: its size without counters and pumps (CR 707.2)
@@ -406,7 +428,8 @@ fn pval_sized(g: &Game, m: PermId, copied: bool) -> f64 {
         return v;
     }
     let power = (epow(g, m) - if copied { uncopied_power(g, m) } else { 0 }) as f64;
-    let Some(c) = x.ability_cd() else { return 0.3 + power * 0.25 };
+    // a copy has the card's abilities (CR 707.2), the permanent itself only those it still has
+    let Some(c) = (if copied { x.copy_cd() } else { x.ability_cd() }) else { return 0.3 + power * 0.25 };
     let cd = g.db.get(c);
     let t = &cd.tags;
     let mut v = crate::ai::values::pval_bomb(g, c); // --- phase4-values: the tag, or a derived-arm reader's threat
@@ -416,7 +439,13 @@ fn pval_sized(g: &Game, m: PermId, copied: bool) -> f64 {
     // --- c3: an infect or toxic creature is a poison clock (ten counters kill as forty life do): worth more as
     // its victims' counters mount, so removal and blocks find it
     if cd.creature {
-        let ph = crate::engine::combat::poison_hit(g, m);
+        let ph = if copied && x.neutered {
+            let infect = if cd.has_kw("infect") { (power as i32).max(0) } else { 0 };
+            let n = infect + crate::dsl::printed_toxic(cd);
+            n * if cd.has_kw("double strike") { 2 } else { 1 }
+        } else {
+            crate::engine::combat::poison_hit(g, m)
+        };
         if ph > 0 {
             let worst = g.opps(p).map(|q| g.player(q).poison).max().unwrap_or(0) as f64;
             v += 0.6 * ph.min(6) as f64 * (1.0 + 0.25 * worst);

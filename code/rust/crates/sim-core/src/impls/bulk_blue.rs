@@ -332,16 +332,18 @@ pub fn kasmina_detach(g: &mut Game, a: PermId) {
 fn copy_value(g: &Game, p: PlayerId, m: PermId) -> f64 {
     let Some(cd) = g.perm(m).cd else { return 0.0 };
     let d = g.db.get(cd);
-    if super::garland::is_garland(g, m) && g.perm(m).owner == p && g.player(p).key == super::garland::KEY {
+    if super::garland::is_my_garland(g, m) && g.perm(m).owner == p {
         return super::garland::recrown_value(g, p) + 1.0; // a copy of Garland enters and crowns again; the legend rule keeps one
     }
     if d.tag(Tag::Leg) || !on_bf(g, m) || (g.perm(m).owner != p && untargetable(g, m)) {
         return 0.0; // the legend rule would put one of them straight back
     }
+    // (a permanent without abilities is rated as the card its copy is)
+    let worth = if g.perm(m).neutered { crate::engine::values::pval_copied(g, m) } else { pval(g, m) };
     if g.is_creature(m) {
-        pval(g, m) + 0.5 * crate::ai::card_etb_value(g, p, cd) + 1.0
+        worth + 0.5 * crate::ai::card_etb_value(g, p, cd) + 1.0
     } else if d.types.has(Types::ARTIFACT) {
-        pval(g, m).min(5.0)
+        worth.min(5.0)
     } else {
         0.0
     }

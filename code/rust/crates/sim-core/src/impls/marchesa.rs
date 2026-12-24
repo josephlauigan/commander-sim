@@ -669,8 +669,11 @@ fn stairwell_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     if stair_cycle(g, p) < STAIR_CAST_MIN {
         return 0;
     }
-    let crawler =
-        controls_named(g, p, "Gravecrawler") || g.player(p).gy.iter().any(|&c| &*g.db.get(c).name == "Gravecrawler");
+    // (the Crawler is sacrificed and cast again: the card, whatever abilities the permanent has now)
+    let crawler = g.player(p).perms.iter().any(|&m| {
+        let x = g.perm(m);
+        x.on_bf && !x.phased && x.copy_name(&g.db) == "Gravecrawler"
+    }) || g.player(p).gy.iter().any(|&c| &*g.db.get(c).name == "Gravecrawler");
     let other_zombie = g.creature_field(p).any(|&m| {
         g.is_creature(m)
             && !g.perm(m).phased

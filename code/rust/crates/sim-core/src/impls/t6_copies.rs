@@ -101,8 +101,9 @@ fn dies_as_copy(g: &Game, x: PermId) -> bool {
     if !g.is_creature(x) || pm.exc.pt.is_some() || pm.data.get(DataKey::Land).is_some() {
         return false;
     }
-    crate::engine::values::etgh(g, x) - pm.plus - pm.eot_pt.1 <= 0
-        && crate::impls::karn_engines::enters_with(g, cd, false) == 0
+    // the copy has the card's toughness, not the one an effect that took its abilities set
+    let base = if pm.neutered { g.db.get(cd).tgh } else { crate::engine::values::etgh(g, x) - pm.plus - pm.eot_pt.1 };
+    base <= 0 && crate::impls::karn_engines::enters_with(g, cd, false) == 0
 }
 
 /// what a copy of x is worth to p: the worth of what is copied (no counters or pumps), plus what entering does
@@ -112,14 +113,12 @@ pub(crate) fn copy_value(g: &Game, p: PlayerId, x: PermId) -> f64 {
     }
     let mut v = pval_copied(g, x) + 0.5 * copy_etb(g, p, x).max(0.0);
     v += crate::impls::karn_gilded_cards::reaper_king_bonus_perm(g, p, x); // a Scarecrow's copy makes Reaper King destroy
-    let mana = g
-        .perm(x)
-        .ability_cd()
-        .and_then(|c| g.db.get(c).tags.str(Tag::Rock).or_else(|| g.db.get(c).tags.str(Tag::Dork)));
+    let mana =
+        g.perm(x).copy_cd().and_then(|c| g.db.get(c).tags.str(Tag::Rock).or_else(|| g.db.get(c).tags.str(Tag::Dork)));
     if let Some(r) = mana {
         v += 0.5 * r.split(':').next().and_then(|s| s.parse::<f64>().ok()).unwrap_or(1.0); // a rock or a dork: mana
     }
-    if g.perm(x).ability_cd().is_some_and(|c| name_of(g, c) == "Cursed Mirror") {
+    if g.perm(x).copy_cd().is_some_and(|c| name_of(g, c) == "Cursed Mirror") {
         // a copy of the Mirror may enter as a hasty copy of the best creature
         v += creature_copies(g)
             .into_iter()
@@ -288,7 +287,7 @@ pub(crate) fn enter_copy_value(g: &Game, p: PlayerId, x: PermId, own: &CopyExc) 
         return 0.5 * copy_etb(g, p, x).max(0.0);
     }
     // Mox Diamond's replacement comes with the copy: with no land card to discard the copy card is lost
-    if g.perm(x).ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Moxd))
+    if g.perm(x).copy_cd().is_some_and(|c| g.db.get(c).tag(Tag::Moxd))
         && !crate::engine::values::hand_proper(g, p).iter().any(|&c| g.db.get(c).land)
     {
         return -10.0;
@@ -311,7 +310,7 @@ pub(crate) fn enter_copy_value(g: &Game, p: PlayerId, x: PermId, own: &CopyExc) 
     }
     // Necropotence: card draw on demand (a second one adds nothing)
     let has = |n: &str| g.player(p).perms.iter().any(|&y| g.perm(y).ability_name(&g.db) == n);
-    if g.perm(x).ability_name(&g.db) == "Necropotence" && !has("Necropotence") {
+    if g.perm(x).copy_name(&g.db) == "Necropotence" && !has("Necropotence") {
         v += 3.0;
     }
     v

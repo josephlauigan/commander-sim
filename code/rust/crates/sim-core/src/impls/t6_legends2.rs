@@ -50,10 +50,8 @@ const MAGDA: &str = "Magda, Brazen Outlaw";
 /// a Dwarf creature permanent (a changeling counts)
 fn is_dwarf(g: &Game, m: PermId) -> bool {
     g.is_creature(m)
-        && g.perm(m).ability_cd().is_some_and(|c| {
-            let d = g.db.get(c);
-            d.has_subtype("dwarf") || d.has_kw("changeling")
-        })
+        && (crate::engine::values::has_type(g, m, "dwarf")
+            || g.perm(m).ability_cd().is_some_and(|c| g.db.get(c).has_kw("changeling")))
 }
 
 /// the Magdas p controls (not phased out), other than `except`

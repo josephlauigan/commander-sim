@@ -678,18 +678,36 @@ impl Perm {
         self.phys.or(self.cd).expect("a permanent with a card")
     }
 
-    /// the card whose abilities this permanent has: none once it lost them (Oko's Elk, Kenrith's Transformation, a
-    /// face-down creature: CR 613 layer 6, 708.2). Every reader of a card's abilities, tags or name-based effect reads
-    /// this; what it IS (types, mana cost, name, legendary) still reads `cd`
+    // Three questions are asked of a permanent, each with its own reader:
+    // - "which abilities does it have now?": `ability_cd`, `ability_name` (none once it lost them);
+    // - "what is it?": `name` (`values::is_called`), `chars::card_types` / `subtypes` / `colors`,
+    //   `values::mana_value`, `mine::is_legendary`: what the effects left it, never the ability readers;
+    // - "what would a copy, a blink or a return of it be?": the card, or the copy it is (CR 707.2): `cd` for a blink or
+    //   a return, `copy_cd` / `copy_name` for a copy (a face-down permanent's copy is a blank 2/2)
+
+    /// Which abilities does it have now? The card whose abilities this permanent has: none once it lost them (Oko's
+    /// Elk, Kenrith's Transformation, a face-down creature: CR 613 layer 6, 708.2). Every reader of what it does now (a
+    /// card's abilities, tags or name-based effect) reads this
     pub fn ability_cd(&self) -> Option<CardId> {
         if self.neutered { None } else { self.cd }
     }
 
-    /// the name its abilities go by: the card it shows, also under a copy's "except its name is ..." (Sakashima the
-    /// Impostor as Platinum Angel has Platinum Angel's abilities). Code that asks what a permanent does reads this;
-    /// what asks what it is called (the legend rule, "with the same name") reads `name`
+    /// Which abilities does it have now? The name they go by: empty once it lost them. What it is called (the legend
+    /// rule, "with the same name") is `name`
     pub fn ability_name(&self, db: &crate::cards::CardDb) -> Sym {
-        if self.neutered {
+        if self.neutered { crate::sym::intern("") } else { self.copy_name(db) }
+    }
+
+    /// What would a copy of it be? The card it is, or the copy it is: losing its abilities is no copiable value (CR
+    /// 707.2). None for a token with no card, and for a face-down permanent (its copy is a blank 2/2)
+    pub fn copy_cd(&self) -> Option<CardId> {
+        if self.data.truthy(DataKey::Facedown) { None } else { self.cd }
+    }
+
+    /// What would a copy of it do, by name? The name of the card it shows, also under a copy's "except its name is ..."
+    /// (Sakashima the Impostor as Platinum Angel has Platinum Angel's abilities); empty for a face-down permanent
+    pub fn copy_name(&self, db: &crate::cards::CardDb) -> Sym {
+        if self.data.truthy(DataKey::Facedown) {
             return crate::sym::intern("");
         }
         match (self.exc.name, self.cd) {

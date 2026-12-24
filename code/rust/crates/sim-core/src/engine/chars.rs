@@ -114,9 +114,33 @@ pub fn is_creature(g: &Game, m: PermId) -> bool {
         && !m.data.truthy(DataKey::NotCreature) // --- Tiers 4/5 (chulane-kinnan): Enduring Vitality's return
 }
 
+/// What the effect that took x's abilities made of it (`rules::transform_away`), for as long as they are lost: "oko"
+/// (a green 3/3 Elk creature, other card types kept), "elk" (Kenrith's Transformation: a green Elk creature, no other
+/// card type), "coward" (Reprobation: a Coward creature only), "mutate" (Darksteel Mutation: an Insect artifact
+/// creature)
+pub(crate) fn remade(x: &crate::state::Perm) -> Option<Sym> {
+    match x.data.get(DataKey::Elk) {
+        Some(&Val::Str(s)) if x.neutered => Some(s),
+        _ => None,
+    }
+}
+
+/// a face-down permanent: a 2/2 creature with no name, subtypes or colour (CR 708.2)
+fn face_down(x: &crate::state::Perm) -> bool {
+    x.neutered && x.data.truthy(DataKey::Facedown)
+}
+
 /// m's card types, including those a copy has in addition (Copy Artifact's enchantment); a token has creature
 pub fn card_types(g: &Game, m: PermId) -> Types {
     let x = g.perm(m);
+    if x.neutered {
+        match remade(x) {
+            Some("elk" | "coward") => return Types::CREATURE,
+            Some("mutate") => return Types::union(Types::ARTIFACT, Types::CREATURE),
+            _ if face_down(x) => return Types::CREATURE,
+            _ => {}
+        }
+    }
     let base = if x.data.truthy(DataKey::LandFace) {
         Types::LAND // the back face is a land, whatever the front face's card data says
     } else if x.exc.vehicle {
@@ -155,6 +179,25 @@ pub const NONCREATURE_TYPES: [&str; 9] =
 /// m's subtypes (lower case): printed for Scryfall-built cards, set on tokens by their maker (Python's `subtypes`)
 pub fn subtypes(g: &Game, m: PermId) -> Vec<Sym> {
     let x = g.perm(m);
+    if x.neutered {
+        if face_down(x) {
+            return vec![];
+        }
+        if let Some(kind) = remade(x) {
+            let one = match kind {
+                "coward" => "coward",
+                "mutate" => "insect",
+                _ => "elk",
+            };
+            let mut s = vec![one];
+            if kind == "oko" {
+                // Oko's Elk keeps its other card types, and their subtypes
+                let printed = x.cd.into_iter().flat_map(|c| g.db.get(c).subtypes.iter().map(|t| crate::sym::intern(t)));
+                s.extend(printed.filter(|t| NONCREATURE_TYPES.contains(t)));
+            }
+            return s;
+        }
+    }
     if let Some(s) = x.exc.only_subtype {
         // a copy that has only this creature type (Preston's Illusions), and what a later copy adds to it
         return std::iter::once(s).chain(x.exc.added_subtypes().filter(|&t| t != s)).collect();
@@ -214,6 +257,14 @@ pub fn colors(g: &Game, m: PermId) -> Colors {
     // colour. Lands (manlands and a land's other face too) keep theirs. Only a game with hooked cards pays for the scan
     if !g.hooks.is_empty() && !is_land_perm(g, m) && leyline(g, x.owner) {
         return Colors::from_letters("WUBRG");
+    }
+    if x.neutered {
+        if face_down(x) {
+            return Colors::NONE;
+        }
+        if matches!(remade(x), Some("oko" | "elk")) {
+            return Colors::from_letters("G");
+        }
     }
     if let Some(c) = x.exc.colors {
         return c;

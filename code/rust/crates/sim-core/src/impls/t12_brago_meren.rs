@@ -132,9 +132,9 @@ fn worth(g: &Game, m: PermId) -> f64 {
     if x.token {
         return if g.is_creature(m) { v.max(0.5 + 0.5 * epow(g, m) as f64) } else { v };
     }
-    let Some(c) = x.ability_cd() else { return v };
+    let Some(c) = x.cd else { return v }; // its mana value is what it is
     let d = g.db.get(c);
-    let rock = if d.tag(crate::tag::Tag::Rock) { 1.5 } else { 0.0 };
+    let rock = if x.ability_cd().is_some() && d.tag(crate::tag::Tag::Rock) { 1.5 } else { 0.0 };
     v.max(0.4 * d.cmc as f64 + rock)
 }
 
@@ -524,7 +524,7 @@ fn flicker_picks(g: &Game, p: PlayerId) -> Vec<(f64, PermId)> {
         })
         .map(|m| {
             let x = g.perm(m);
-            let rock = x.tapped && x.ability_cd().is_some_and(|c| g.db.get(c).tag(crate::tag::Tag::Rock));
+            let rock = x.tapped && x.cd.is_some_and(|c| g.db.get(c).tag(crate::tag::Tag::Rock)); // back with its mana
             (blink_value(g, p, m) as f64 + if rock { 1.5 } else { 0.0 }, m)
         })
         .filter(|x| x.0 >= 1.0)

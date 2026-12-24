@@ -216,11 +216,20 @@ pub fn transform_away(g: &mut Game, m: PermId, kind: Sym) -> Res {
         crate::glog!(g, "    {was} becomes a {}", g.perm(l).name);
         return crate::engine::life::sba_attachments(g);
     }
+    // an Aura's "is a ... creature" takes the other card types; Oko's Elk keeps them (`chars::remade`)
+    let from_aura =
+        g.rem_src.is_some_and(|a| g.perm(a).on_bf && g.perm(a).cd.is_some_and(|c| g.db.get(c).has_subtype("aura")));
     let x = g.perm_mut(m);
     x.neutered = true;
+    let made = match &*kind {
+        "elk" if !from_aura => "oko",
+        "elk" => "elk",
+        "coward" => "coward",
+        _ => "mutate",
+    };
+    x.data.set(DataKey::Elk, Val::Str(made));
     if kind == "elk" {
         (x.pow, x.tgh) = (3, 3);
-        x.data.set(DataKey::Elk, Val::Bool(true));
     } else if kind == "coward" {
         (x.pow, x.tgh) = (0, 1); // --- Tiers 1/2 (lightpaws): Reprobation, a 0/1 Coward (not indestructible)
     } else {

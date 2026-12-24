@@ -284,7 +284,7 @@ fn urzas_tome_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
 /// What a token copy of artifact `m` is worth ({2} is paid for it): rocks and creatures, not another legend or a
 /// Walking Ballista / Hangarback Walker that enters with no counters.
 fn mirror_worth(g: &Game, m: PermId) -> f64 {
-    let Some(c) = g.perm(m).ability_cd() else { return 0.0 };
+    let Some(c) = g.perm(m).copy_cd() else { return 0.0 };
     let d = g.db.get(c);
     if d.tag(Tag::Leg) || matches!(&*d.name, "Walking Ballista" | "Hangarback Walker" | "Mishra's Self-Replicator") {
         return 0.0;
