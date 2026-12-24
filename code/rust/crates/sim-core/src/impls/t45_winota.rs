@@ -212,7 +212,7 @@ fn flare_effect(g: &mut Game, p: PlayerId) {
     let pl = g.player_mut(p);
     pl.life_locked = true;
     pl.life_lock_eot = true;
-    for m in g.player(p).perms.clone() {
+    for m in g.creature_field(p).copied().collect::<Vec<_>>() {
         eot_kw(g, m, "hexproof");
         eot_kw(g, m, "indestructible");
     }

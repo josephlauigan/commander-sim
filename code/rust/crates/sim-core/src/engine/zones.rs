@@ -2547,7 +2547,7 @@ pub fn opposing_perm_pick(
     use crate::engine::choice::{Tgt, TrigChoice};
     let ms: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| {
             let walker = g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(crate::cards::Types::PLANESWALKER));
             (g.is_creature(m) || walker) && legal.contains(&Tgt::Perm(m))
@@ -2770,7 +2770,7 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         draw(g, p, n.max(0) as u32, false)?;
     }
     if t.has(Tag::Skate) {
-        for x in g.player(p).perms.clone() {
+        for x in g.creature_field(p).copied().collect::<Vec<_>>() {
             let y = g.perm_mut(x);
             if y.plus > 0 {
                 y.plus = (y.plus * 2).min(200);

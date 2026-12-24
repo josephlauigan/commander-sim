@@ -1230,11 +1230,7 @@ fn dowser_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         if arg == 0 || !can_pay(g, p, 1, "", false) {
             break;
         }
-        let legs: Vec<PermId> = g
-            .player(p)
-            .perms
-            .iter()
-            .copied()
+        let legs: Vec<PermId> = g.creature_field(p).copied()
             .filter(|&m| {
                 let x = g.perm(m);
                 x.on_bf && !x.tapped && !x.phased && g.is_creature(m) && crate::impls::legends::legendary(g, m)

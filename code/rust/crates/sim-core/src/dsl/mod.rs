@@ -236,7 +236,7 @@ pub fn num(g: &Game, p: PlayerId, n: Option<&Num>, ctx: &DslCtx, src: Option<Per
                 g.players.iter().filter(|q| q.alive).map(|q| q.id).collect()
             };
             qs.iter()
-                .flat_map(|&q| g.player(q).perms.iter())
+                .flat_map(|&q| g.creature_field(q))
                 .filter(|&&m| !g.perm(m).phased && has_type(g, m, t))
                 .count() as i32
         }
@@ -1402,11 +1402,7 @@ fn run(
                 // only blink a nontoken creature that gets something from entering again
                 let pl_c = g.player(p);
                 let (cmd, cmd2) = (pl_c.cmd, pl_c.cmd2);
-                let cands: Vec<PermId> = g
-                    .player(p)
-                    .perms
-                    .iter()
-                    .copied()
+                let cands: Vec<PermId> = g.creature_field(p).copied()
                     .filter(|&m| {
                         let x = g.perm(m);
                         g.is_creature(m)
@@ -2502,11 +2498,7 @@ fn pay_ability_cost_in(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cos
             fod = Some(all[0]);
             human_pick = Some((all, format!("{}: sacrifice which {sac}?", g.perm(src).name)));
         }
-        let fods: Vec<PermId> = g
-            .player(p)
-            .perms
-            .iter()
-            .copied()
+        let fods: Vec<PermId> = g.creature_field(p).copied()
             .filter(|&m| {
                 fod.is_none()
                     && m != src

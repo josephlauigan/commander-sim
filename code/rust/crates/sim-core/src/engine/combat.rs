@@ -1758,11 +1758,7 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
             (best, gs)
         } else {
             let haste_all = g.player(p).haste_all;
-            let mut atk: Vec<PermId> = g
-                .player(p)
-                .perms
-                .iter()
-                .copied()
+            let mut atk: Vec<PermId> = g.creature_field(p).copied()
                 .filter(|&m| {
                     let x = g.perm(m);
                     g.is_creature(m)

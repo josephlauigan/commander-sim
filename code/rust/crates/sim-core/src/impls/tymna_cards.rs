@@ -1270,7 +1270,7 @@ fn blocked_by(g: &Game, p: PlayerId, e: Option<&str>, m: PermId) -> usize {
         .filter(|&q| g.player(q).alive)
         .filter(|&q| {
             let nonbasic = g.player(q).lands.iter().any(|&l| g.perm(l).on_bf && !g.db.get(g.perm(l).card()).basic);
-            g.player(q).perms.iter().any(|&b| {
+            g.creature_field(q).any(|&b| {
                 let y = g.perm(b);
                 if !y.on_bf || y.phased || y.tapped || !g.is_creature(b) || !crate::engine::combat::can_block(g, b, m) {
                     return false;
@@ -2214,7 +2214,7 @@ fn endurance_wipe(g: &mut Game, q: PlayerId) -> Res {
     let Some(c) = g.player(q).hand.iter().copied().find(|&x| &*g.db.get(x).name == "Dark Endurance") else {
         return Ok(());
     };
-    let cmd = g.player(q).perms.iter().copied().find(|&m| {
+    let cmd = g.creature_field(q).copied().find(|&m| {
         let x = g.perm(m);
         x.on_bf && !x.phased && x.is_cmd && g.is_creature(m) && !crate::engine::values::indestructible(g, m)
     });

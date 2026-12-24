@@ -779,7 +779,7 @@ fn passage_options(g: &mut Game, l: crate::ids::PermId, p: PlayerId, post: Optio
         return Ok(vec![]);
     }
     let st = g.turn_stamp();
-    let atk = g.player(p).perms.iter().copied().filter(|&m| {
+    let atk = g.creature_field(p).copied().filter(|&m| {
         let x = g.perm(m);
         live(g, m)
             && g.is_creature(m)

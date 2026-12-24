@@ -536,7 +536,7 @@ pub fn twinflame_tokens(g: &mut Game, p: PlayerId, targets: &[PermId], spell: Op
 
 fn twinflame_tokens_in(g: &mut Game, p: PlayerId, targets: &[PermId], spell: Option<(CardId, &Ctx)>) -> Res {
     for &m in targets {
-        if !g.player(p).perms.contains(&m) {
+        if !g.creature_field(p).any(|&y| y == m) {
             continue;
         }
         for cp in zones::token_copy_with(g, p, m, &[], CopyExc { haste: true, ..CopyExc::default() })? {
@@ -755,9 +755,7 @@ fn attackers_needed(g: &Game, p: PlayerId, pow: i32) -> usize {
 
 /// p's creatures that are named `name`, can attack now (untapped, not summoning sick)
 fn ready_attackers(g: &Game, p: PlayerId, name: &str) -> usize {
-    g.player(p)
-        .perms
-        .iter()
+    g.creature_field(p)
         .filter(|&&m| {
             let x = g.perm(m);
             live(g, m) && g.is_creature(m) && !x.tapped && !x.sick && x.cd.is_some_and(|c| cards_name(g, c) == name)

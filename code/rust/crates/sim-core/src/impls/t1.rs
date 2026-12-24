@@ -110,7 +110,7 @@ pub fn count_type(g: &Game, p: PlayerId, t: &str, everyone: bool) -> i32 {
     let ps: Vec<PlayerId> =
         if everyone { g.players.iter().filter(|q| q.alive).map(|q| q.id).collect() } else { vec![p] };
     ps.iter()
-        .flat_map(|&q| g.player(q).perms.iter().copied())
+        .flat_map(|&q| g.creature_field(q).copied())
         .filter(|&m| !g.perm(m).phased && has_type(g, m, t))
         .count() as i32
 }
@@ -651,7 +651,7 @@ fn heritage_tap(g: &mut Game, p: PlayerId, m: PermId, used: u32) -> Res {
 /// an Elf Warrior if you control another Elf
 fn dwynen(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if m == src
-        && g.player(p).perms.iter().any(|&x| x != src && has_type(g, x, "elf"))
+        && g.creature_field(p).any(|&x| x != src && has_type(g, x, "elf"))
         && trigger_window(g, p, Some(src), "create a 1/1 Elf Warrior", None)?
     {
         elf_tokens(g, p, 1)?;
@@ -861,10 +861,7 @@ fn skemfar(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
 
 /// p's creatures that could attack this turn, other than src
 fn timberwatch_targets(g: &Game, src: PermId, p: PlayerId) -> Vec<PermId> {
-    g.player(p)
-        .perms
-        .iter()
-        .copied()
+    g.creature_field(p).copied()
         .filter(|&m| {
             let x = g.perm(m);
             g.is_creature(m) && !x.tapped && !x.sick && m != src && !x.noatk
@@ -975,7 +972,7 @@ fn guardian(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if g.perm(m).owner == o
         && g.is_creature(m)
         && !g.perm(m).token
-        && !g.player(o).perms.iter().any(|&x| x != m && g.perm(x).cd == Some(cd))
+        && !g.creature_field(o).any(|&x| x != m && g.perm(x).cd == Some(cd))
         && !g.player(o).gy.contains(&cd)
         && trigger_window(g, o, Some(src), "draw a card", None)?
     {

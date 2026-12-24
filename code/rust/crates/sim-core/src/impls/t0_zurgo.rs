@@ -166,11 +166,7 @@ pub fn goaded_by(g: &Game, m: PermId) -> Option<PlayerId> {
 
 /// combat::combat: goaded creatures attack if able, and a player other than the goader if able
 pub fn goad_attackers(g: &mut Game, p: PlayerId, groups: &mut Vec<(PlayerId, Vec<PermId>)>, _d: PlayerId) -> Res {
-    let cands: Vec<(PermId, PlayerId)> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
+    let cands: Vec<(PermId, PlayerId)> = g.creature_field(p).copied()
         .filter_map(|m| {
             let x = g.perm(m);
             if !x.on_bf
@@ -802,10 +798,7 @@ const TOKEN_SPELLS: [&str; 6] = [
 ];
 
 fn kaya_minus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
-    let attackers = g
-        .player(p)
-        .perms
-        .iter()
+    let attackers = g.creature_field(p)
         .filter(|&&m| {
             let x = g.perm(m);
             !x.sick

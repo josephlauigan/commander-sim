@@ -261,11 +261,7 @@ fn pathmage_target(g: &Game, p: PlayerId) -> Option<PermId> {
         return None;
     }
     let st = g.turn_stamp();
-    let cs: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
+    let cs: Vec<PermId> = g.creature_field(p).copied()
         .filter(|&m| {
             let x = g.perm(m);
             live(g, m)

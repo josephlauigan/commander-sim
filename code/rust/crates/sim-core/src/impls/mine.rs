@@ -1816,11 +1816,7 @@ fn nim_equip(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec
         return Ok(vec![]);
     }
     let mikaeus = has(g, p, Tag::Mikaeus);
-    let cre: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
+    let cre: Vec<PermId> = g.creature_field(p).copied()
         .filter(|&m| {
             let x = g.perm(m);
             g.is_creature(m) && !x.phased && x.cd.is_some() && !(card_name(g, m) == Some("Triskelion") && mikaeus) // +2/+2 would stop its loop needing no outlet
@@ -3422,10 +3418,7 @@ fn twinflame_best(g: &Game, p: PlayerId, c: CardId, post: bool) -> Option<(f64, 
         }
         // Twinflame is red: a creature with protection from red is not a legal target
         let red = crate::cards::Colors::from_letters("R");
-        let mut ranked: Vec<(f64, PermId)> = g
-            .player(p)
-            .perms
-            .iter()
+        let mut ranked: Vec<(f64, PermId)> = g.creature_field(p)
             .filter(|&&m| !protected_from(g, m, red))
             .map(|&m| (twinflame_value(g, p, m, post, Some(spells)), m))
             .collect();
@@ -3747,10 +3740,7 @@ fn twinflame_reach(g: &Game, p: PlayerId, tg: &[PermId], post: bool) -> Vec<(Pla
     let red = crate::cards::Colors::from_letters("R");
     let pacify = !g.auras.is_empty();
     // the flying power p can attack with: its ready fliers and the flying copies
-    let mut fliers: i32 = g
-        .player(p)
-        .perms
-        .iter()
+    let mut fliers: i32 = g.creature_field(p)
         .filter(|&&m| {
             let x = g.perm(m);
             g.is_creature(m)
@@ -3837,7 +3827,7 @@ fn twinflame_reach(g: &Game, p: PlayerId, tg: &[PermId], post: bool) -> Vec<(Pla
             if !clean(g, p, q) {
                 return None;
             }
-            let blocked_in_the_air = g.player(q).perms.iter().any(|&b| {
+            let blocked_in_the_air = g.creature_field(q).any(|&b| {
                 let x = g.perm(b);
                 g.is_creature(b)
                     && x.on_bf
@@ -4611,10 +4601,7 @@ fn relic_mana(g: &Game, src: Src, p: PlayerId, units: &[Unit]) -> Vec<Unit> {
     let used: Vec<PermId> =
         units.iter().filter_map(|w| if let Source::Perm(m) = w.src { Some(m) } else { None }).collect();
     let free_now = g.active != Some(p) || matches!(g.step, crate::state::Step::Main2 | crate::state::Step::End);
-    g.player(p)
-        .perms
-        .iter()
-        .copied()
+    g.creature_field(p).copied()
         .filter(|&m| {
             let x = g.perm(m);
             !x.tapped

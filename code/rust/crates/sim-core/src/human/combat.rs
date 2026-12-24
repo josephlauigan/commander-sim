@@ -38,7 +38,7 @@ pub fn attack_candidates(g: &Game, p: PlayerId) -> Vec<PermId> {
     if chasm(g, p) {
         return vec![]; // Glacial Chasm: your creatures can't attack
     }
-    g.player(p).perms.iter().copied().filter(|&m| can_attack(g, p, m)).collect()
+    g.creature_field(p).copied().filter(|&m| can_attack(g, p, m)).collect()
 }
 
 pub const SPLIT: &str = "split them: choose a player for each creature";
@@ -241,7 +241,7 @@ pub fn human_blocks(
     let mut used: Vec<PermId> = vec![];
     let blockers: Vec<PermId> =
         g.creature_field(d).copied().filter(|&m| g.is_creature(m) && !g.perm(m).tapped && !g.perm(m).phased).collect();
-    let total: i32 = atk.iter().filter(|&&a| g.player(p).perms.contains(&a)).map(|&a| epow(g, a)).ssum();
+    let total: i32 = atk.iter().filter(|&&a| g.creature_field(p).any(|&y| y == a)).map(|&a| epow(g, a)).ssum();
     let Some(h) = human_of(g, d) else { return Ok(vec![]) };
     let show = h.live();
     let attackers: Vec<Value> = if show {
@@ -253,7 +253,7 @@ pub fn human_blocks(
     let mut order = atk.to_vec();
     order.sort_by_key(|&m| -epow(g, m)); // stable
     for a in order {
-        if unbl.contains(&a) || !g.player(p).perms.contains(&a) {
+        if unbl.contains(&a) || !g.creature_field(p).any(|&y| y == a) {
             continue;
         }
         let cands: Vec<PermId> =

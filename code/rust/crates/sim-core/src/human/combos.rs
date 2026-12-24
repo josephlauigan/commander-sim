@@ -97,7 +97,7 @@ fn yawg_sacrifice(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return Ok(Some("You can't pay 1 life.".into()));
     }
     let fodder: Vec<PermId> =
-        creatures(g, p, false).into_iter().filter(|&x| x != m && g.player(p).perms.contains(&x)).collect();
+        creatures(g, p, false).into_iter().filter(|&x| x != m && g.creature_field(p).any(|&y| y == x)).collect();
     if fodder.is_empty() {
         return Ok(Some("You have no other creature to sacrifice.".into()));
     }
@@ -180,10 +180,7 @@ const TRISK: &str = "Triskelion";
 /// creatures that come back from a sacrifice: undying from Mikaeus (non-Humans) or their own
 fn fodder_pool(g: &Game, p: PlayerId, yawg: PermId) -> Vec<PermId> {
     let mik = named(g, p, MIKAEUS).is_some();
-    g.player(p)
-        .perms
-        .iter()
-        .copied()
+    g.creature_field(p).copied()
         .filter(|&m| {
             let x = g.perm(m);
             let Some(cd) = x.cd else { return false };

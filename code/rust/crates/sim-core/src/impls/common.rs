@@ -326,11 +326,7 @@ pub fn own_host(g: &Game, p: PlayerId, spec: &AuraSpec, aura_perm: Option<PermId
             g.creature_field(p).copied().filter(|&m| can_attach_host(g, spec, colors, aura_perm, m)).collect();
         return crate::impls::power_artifact::best_host(g, &cands);
     }
-    let mut cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
+    let mut cands: Vec<PermId> = g.creature_field(p).copied()
         .filter(|&m| {
             let x = g.perm(m);
             let cr = g.is_creature(m);
@@ -1333,10 +1329,7 @@ pub fn outlet_name<'a>(g: &'a Game, p: PlayerId, x: PermId) -> &'a str {
     if n != super::newcards_b::MARVIN || is_sac_outlet(n) {
         return n;
     }
-    g.player(p)
-        .perms
-        .iter()
-        .copied()
+    g.creature_field(p).copied()
         .filter(|&m| {
             let y = g.perm(m);
             m != x && y.cd.is_some() && y.on_bf && !y.phased && !y.neutered && g.is_creature(m)
@@ -1490,10 +1483,7 @@ pub fn aristocrat_options(g: &mut Game, p: PlayerId, post: Option<bool>) -> Res<
     // commander) out of the fodder, as JD's decks do: a fresh Blood Artist sacrificed for its own drain loses the loop
     let keep = main || g.player(p).key == super::cc_teysa::DECK;
     let fod_for = |g: &Game, src: PermId| -> Vec<PermId> {
-        g.player(p)
-            .perms
-            .iter()
-            .copied()
+        g.creature_field(p).copied()
             .filter(|&m| {
                 let x = g.perm(m);
                 let cr = g.is_creature(m);
@@ -1994,7 +1984,7 @@ fn hero(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> Re
 /// Full: a deathtouch Snake each upkeep when you have none
 fn ophiomancer(g: &mut Game, src: Src, _p: PlayerId) -> Res {
     let o = owner(g, src);
-    let none = |g: &Game| !g.player(o).perms.iter().any(|&m| has_type(g, m, "snake"));
+    let none = |g: &Game| !g.creature_field(o).any(|&m| has_type(g, m, "snake"));
     if none(g) && trigger_window(g, o, Some(src), "create a deathtouch Snake", None)? && none(g) {
         let spec =
             Tokens { dt: true, color: Some(Colors::from_letters("B")), types: vec!["snake"], ..Tokens::new(1, 1) };
@@ -2016,10 +2006,7 @@ fn soul_stone_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 /// the creature exiled to harness it: a token or the cheapest body, never the commander
 fn soul_stone_fodder(g: &Game, p: PlayerId) -> Option<PermId> {
     let pl = g.player(p);
-    let cs: Vec<PermId> = pl
-        .perms
-        .iter()
-        .copied()
+    let cs: Vec<PermId> = g.creature_field(pl.id).copied()
         .filter(|&m| {
             let x = g.perm(m);
             g.is_creature(m) && !x.phased && !x.phys.or(x.cd).is_some_and(|c| pl.is_commander(c))
@@ -2790,11 +2777,7 @@ fn reflector_lock(g: &Game, _src: Src, caster: PlayerId, c: CardId, _zone: Sym) 
 /// Garth line: with Doubling Season and Twinflame in hand or out (or a tutor for the missing one), it copies Garth
 /// (`t45_urdragon_combos::spark_garth_target`).
 fn spark_copy(g: &mut Game, p: PlayerId, _c: CardId) -> Option<crate::state::CopyOf> {
-    let cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
+    let cands: Vec<PermId> = g.creature_field(p).copied()
         .filter(|&x| {
             let y = g.perm(x);
             y.on_bf && !y.phased && (g.is_creature(x) || card_is(g, x, Types::PLANESWALKER))
@@ -4015,7 +3998,7 @@ fn ballista_ping(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
     }
     let os = opps(g, p);
     let lethal = os.iter().copied().find(|&q| g.player(q).life <= plus);
-    let tg = os.iter().flat_map(|&q| g.player(q).perms.iter().copied()).find(|&m| {
+    let tg = os.iter().flat_map(|&q| g.creature_field(q).copied()).find(|&m| {
         let v = pval(g, m);
         g.is_creature(m) && etgh(g, m) <= 1 && !untargetable(g, m) && v >= 2.5
     });

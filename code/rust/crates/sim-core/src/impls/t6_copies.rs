@@ -816,11 +816,7 @@ const FLARE: &str = "Flare of Duplication";
 
 /// a nontoken red creature p can sacrifice to Flare of Duplication that isn't worth more than the copy
 fn flare_fodder(g: &Game, p: PlayerId, worth: f64) -> Option<PermId> {
-    let cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
+    let cands: Vec<PermId> = g.creature_field(p).copied()
         .filter(|&m| {
             let x = g.perm(m);
             x.on_bf
@@ -944,7 +940,7 @@ fn stormdrake_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let energy = g.player(o).energy + 4;
     let cands: Vec<PermId> = g
         .opps(o)
-        .flat_map(|q| g.player(q).perms.clone())
+        .flat_map(|q| g.creature_field(q).copied().collect::<Vec<_>>())
         .filter(|&x| {
             let y = g.perm(x);
             y.on_bf

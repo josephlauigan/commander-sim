@@ -1834,7 +1834,7 @@ pub fn combat_reserve(g: &Game, p: PlayerId) -> Option<(u32, String)> {
     if !yuriko && costs.is_empty() {
         return None;
     }
-    let ready = pl.perms.iter().any(|&m| {
+    let ready = g.creature_field(pl.id).any(|&m| {
         let x = g.perm(m);
         g.is_creature(m) && !x.sick && !x.tapped && !x.noatk && evasive(g, m)
     });

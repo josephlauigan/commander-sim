@@ -195,11 +195,7 @@ fn chatter_ready(g: &Game, p: PlayerId) -> Ready {
 /// Staff itself if it is tapped)
 fn staff_dork(g: &Game, p: PlayerId, staff: PermId) -> Option<PermId> {
     let staff_tapped = g.perm(staff).tapped as u32;
-    let cs: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
+    let cs: Vec<PermId> = g.creature_field(p).copied()
         .filter(|&m| {
             let x = g.perm(m);
             live(g, m)

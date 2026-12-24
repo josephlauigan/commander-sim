@@ -294,10 +294,7 @@ fn vitality_mana(g: &Game, src: Src, p: PlayerId, units: &[Unit]) -> Vec<Unit> {
     if g.perm(src).owner != p || !g.perm(src).on_bf || g.perm(src).phased {
         return vec![];
     }
-    g.player(p)
-        .perms
-        .iter()
-        .copied()
+    g.creature_field(p).copied()
         .filter(|&m| {
             let x = g.perm(m);
             x.on_bf

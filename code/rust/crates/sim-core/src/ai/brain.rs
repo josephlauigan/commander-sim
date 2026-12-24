@@ -537,11 +537,7 @@ pub(crate) fn special(g: &Game, c: CardId) -> bool {
 /// brain.spare_creature: the creature p would sacrifice to pay a spell's cost: the cheapest, never its commander or
 /// the Army, and nothing worth more than a utility body; None: wait for a better time
 pub fn spare_creature(g: &Game, p: PlayerId) -> Option<PermId> {
-    let cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
+    let cands: Vec<PermId> = g.creature_field(p).copied()
         .filter(|&m| {
             let x = g.perm(m);
             g.is_creature(m) && !x.phased && (!x.is_cmd || free_commander(g, m)) && !x.army
@@ -780,10 +776,7 @@ fn swamp_land(g: &Game, p: PlayerId) -> bool {
 /// sacrifice fodder for removal costs: creatures that are tokens or no bomb
 fn rem_fodder(g: &Game, p: PlayerId) -> Vec<PermId> {
     let fodder_max = if super::values::on(g, p) { super::values::BOMB } else { f64::MIN_POSITIVE }; // --- phase4-values
-    g.player(p)
-        .perms
-        .iter()
-        .copied()
+    g.creature_field(p).copied()
         .filter(|&m| {
             let x = g.perm(m);
             g.is_creature(m) && (x.token || x.cd.is_none_or(|cd| super::values::bomb_of(g, p, cd) < fodder_max))
@@ -1989,11 +1982,7 @@ pub fn choose_defender(g: &mut Game, p: PlayerId) -> PlayerId {
     if g.player(p).key == crate::impls::garland::KEY {
         opps = crate::impls::garland::attack_targets(g, p, opps); // never the monarch: the hit would end the steals
     }
-    let able: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
+    let able: Vec<PermId> = g.creature_field(p).copied()
         .filter(|&m| {
             let x = g.perm(m);
             g.is_creature(m) && !x.tapped && !x.noatk && !x.sick

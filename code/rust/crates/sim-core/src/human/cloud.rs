@@ -255,7 +255,7 @@ fn protect(g: &mut Game, p: PlayerId, m: PermId, name: &str, giver: bool) -> Res
             }
         }
         // the target must still be a legal one (and yours) as it resolves; if not the ability does nothing
-        if g.player(p).perms.contains(&t) && legal_target(g, p, m, t) {
+        if g.creature_field(p).any(|&y| y == t) && legal_target(g, p, m, t) {
             crate::impls::partials::eot_kw(g, t, intern(opts[k].1));
             crate::glog!(g, "    {} gains protection from {} until end of turn", g.perm(t).name, opts[k].0);
         }

@@ -297,11 +297,7 @@ fn folk_hero(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
         return Ok(());
     }
     let spell = g.db.get(c);
-    let cmds: Vec<PermId> = g
-        .player(caster)
-        .perms
-        .iter()
-        .copied()
+    let cmds: Vec<PermId> = g.creature_field(caster).copied()
         .filter(|&m| {
             let x = g.perm(m);
             live(g, m) && x.is_cmd && x.orig == caster && g.is_creature(m) && {
@@ -1059,7 +1055,7 @@ fn speed(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
         g.players
             .iter()
             .filter(|q| q.alive)
-            .flat_map(|q| q.perms.iter().copied())
+            .flat_map(|q| g.creature_field(q.id).copied())
             .filter(|&m| {
                 let x = g.perm(m);
                 x.on_bf

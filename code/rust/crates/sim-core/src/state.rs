@@ -2264,7 +2264,8 @@ impl Game {
         let d = self.db.get(cd);
         // a creature land (Dryad Arbor) has a creature's size
         let size = d.creature.then_some((d.pow, d.tgh));
-        self.land_creatures |= d.creature;
+        let d_creature = d.creature;
+        self.land_creatures |= d_creature;
         let x = self.perm_mut(id);
         x.tapped = tapped;
         x.sick = false;

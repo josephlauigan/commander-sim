@@ -512,11 +512,7 @@ fn exile_until_end(g: &mut Game, p: PlayerId, m: PermId) -> Res {
 // ================================================================== Ghostly Flicker
 /// p's artifacts and creatures worth exiling and returning, best first (a tapped mana rock comes back untapped)
 fn flicker_picks(g: &Game, p: PlayerId) -> Vec<(f64, PermId)> {
-    let mut v: Vec<(f64, PermId)> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
+    let mut v: Vec<(f64, PermId)> = g.creature_field(p).copied()
         .filter(|&m| {
             let x = g.perm(m);
             live(g, m)

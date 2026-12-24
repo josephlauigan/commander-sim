@@ -781,11 +781,7 @@ fn monument_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if !trigger_window(g, ctl, Some(src), "sacrifice a creature", Some(4.0))? {
         return Ok(());
     }
-    let cr: Vec<PermId> = g
-        .player(ctl)
-        .perms
-        .iter()
-        .copied()
+    let cr: Vec<PermId> = g.creature_field(ctl).copied()
         .filter(|&m| {
             let x = g.perm(m);
             x.on_bf && !x.phased && g.is_creature(m) && !no_sac(g, m)

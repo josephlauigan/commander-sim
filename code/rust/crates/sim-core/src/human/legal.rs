@@ -328,7 +328,9 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<Target>> {
     let kind = t.str(Tag::Rem).unwrap_or("destroy");
     for q in g.players.iter().filter(|q| q.alive) {
         let reach = |m: PermId| engine::removal::aura_reaches_land(g, kind, m);
-        let lands = q.lands.iter().copied().filter(|&l| reach(l) && !q.perms.contains(&l));
+        // lands are listed apart: an Aura that may enchant one reaches them, and a creature land is a creature
+        let lands =
+            q.lands.iter().copied().filter(|&l| (g.is_land_creature(l) || reach(l)) && !q.perms.contains(&l));
         for m in q.perms.iter().copied().chain(lands) {
             let x = g.perm(m);
             let land = reach(m) && crate::engine::values::ptypes(g, m).has(Types::LAND);

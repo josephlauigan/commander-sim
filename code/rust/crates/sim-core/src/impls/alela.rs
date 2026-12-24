@@ -592,11 +592,7 @@ fn karmic_prio(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
 /// alela._tappers: q's untapped creatures to tap for Opposition, cheapest first (no {T} in the cost: summoning
 /// sickness is fine)
 fn tappers(g: &Game, q: PlayerId) -> Vec<PermId> {
-    let mut t: Vec<PermId> = g
-        .player(q)
-        .perms
-        .iter()
-        .copied()
+    let mut t: Vec<PermId> = g.creature_field(q).copied()
         .filter(|&m| {
             let x = g.perm(m);
             g.is_creature(m) && !x.tapped && !x.phased && !x.is_cmd
@@ -697,11 +693,7 @@ pub fn opposition_precombat(g: &mut Game, q: PlayerId) -> Res {
     let Some(&src) = named_as(g, q, "Opposition").first() else { return Ok(()) };
     let Some(a) = g.active else { return Ok(()) };
     let _ = src;
-    let mut cands: Vec<PermId> = g
-        .player(a)
-        .perms
-        .iter()
-        .copied()
+    let mut cands: Vec<PermId> = g.creature_field(a).copied()
         .filter(|&m| {
             let x = g.perm(m);
             g.is_creature(m)
@@ -738,7 +730,7 @@ fn opposition_mine(g: &mut Game, src: Src, p: PlayerId) -> Res {
         .collect();
     let mut blockers: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| {
             let x = g.perm(m);
             g.is_creature(m)
@@ -1243,11 +1235,7 @@ fn skycoach_crew(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if p != x.owner || x.tapped || x.sick {
         return Ok(());
     }
-    let mut cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
+    let mut cands: Vec<PermId> = g.creature_field(p).copied()
         .filter(|&m| {
             let y = g.perm(m);
             g.is_creature(m) && !y.tapped && !y.phased && m != src && !y.is_cmd
@@ -1453,11 +1441,7 @@ fn venser_blink_target(g: &Game, p: PlayerId) -> Option<PermId> {
 
 /// alela._venser_unbl_value: Venser's -1 (creatures can't be blocked this turn): what the attack it frees is worth
 fn venser_unbl_value(g: &Game, p: PlayerId) -> f64 {
-    let dmg: i32 = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
+    let dmg: i32 = g.creature_field(p).copied()
         .filter(|&m| {
             let x = g.perm(m);
             g.is_creature(m) && !x.tapped && !x.phased && !x.noatk && (!x.sick || has_haste(g, m))

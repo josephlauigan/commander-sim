@@ -694,7 +694,7 @@ fn adjust_mana(g: &Game, p: PlayerId, mut u: Vec<Unit>) -> Vec<Unit> {
     }
     // --- model-gaps-a3: Marvin, Murderous Mimic has Quirion Ranger's and Wirewood Symbiote's untap abilities (their
     // units, with Marvin as the source: it is Marvin that may use it once each turn)
-    for &m in &g.player(p).perms {
+    for &m in g.creature_field(p) {
         let x = g.perm(m);
         if x.on_bf
             && !x.phased
@@ -702,7 +702,7 @@ fn adjust_mana(g: &Game, p: PlayerId, mut u: Vec<Unit>) -> Vec<Unit> {
             && x.ability_cd().is_some_and(|c| &*g.db.get(c).name == crate::impls::newcards_b::MARVIN)
         {
             for donor in ["Quirion Ranger", "Wirewood Symbiote"] {
-                let cd = g.player(p).perms.iter().copied().find_map(|d| {
+                let cd = g.creature_field(p).copied().find_map(|d| {
                     let y = g.perm(d);
                     (y.on_bf && !y.phased && !y.neutered && g.is_creature(d) && y.name == donor)
                         .then_some(y.cd)

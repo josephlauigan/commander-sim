@@ -894,11 +894,7 @@ pub fn precombat(g: &mut Game, q: PlayerId) -> Res {
             continue;
         }
         let tough = if name == "Errant Doomsayers" { 2 } else { 99 };
-        let cands: Vec<PermId> = g
-            .player(a)
-            .perms
-            .iter()
-            .copied()
+        let cands: Vec<PermId> = g.creature_field(a).copied()
             .filter(|&m| {
                 let x = g.perm(m);
                 g.is_creature(m)
@@ -1452,11 +1448,7 @@ fn flicker(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
 
 /// galadriel.flicker_target
 pub fn flicker_target(g: &Game, p: PlayerId) -> Option<PermId> {
-    let mine: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
+    let mine: Vec<PermId> = g.creature_field(p).copied()
         .filter(|&m| {
             let x = g.perm(m);
             !x.token && g.is_creature(m) && !x.phased && x.cd.is_some()

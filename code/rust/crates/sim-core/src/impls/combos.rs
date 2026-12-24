@@ -1332,7 +1332,7 @@ fn kinnan_aura(g: &Game, p: PlayerId) -> Ready {
     else {
         return NOT_READY();
     };
-    let dork = g.player(p).perms.iter().copied().find(|&m| {
+    let dork = g.creature_field(p).copied().find(|&m| {
         let x = g.perm(m);
         !x.phased
             && g.is_creature(m)
@@ -1483,10 +1483,7 @@ fn gravecrawler(g: &Game, p: PlayerId) -> Ready {
     if !gc {
         return NOT_READY();
     }
-    let zombies = g
-        .player(p)
-        .perms
-        .iter()
+    let zombies = g.creature_field(p)
         .any(|&m| has_type(g, m, "zombie") && !g.perm(m).cd.is_some_and(|c| name_of(g, c) == "Gravecrawler"));
     let Some(payoff) = loop_payoff(g, p) else { return NOT_READY() };
     if !zombies {

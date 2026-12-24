@@ -180,10 +180,7 @@ fn hordechief_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -
     {
         return Ok(vec![]);
     }
-    let ready = g
-        .player(p)
-        .perms
-        .iter()
+    let ready = g.creature_field(p)
         .filter(|&&m| {
             let x = g.perm(m);
             g.is_creature(m) && !x.sick && !x.tapped && !x.noatk
@@ -2406,11 +2403,7 @@ fn insight_opt(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
     if post != Some(false) || !can_pay_spell(g, p, c, 2, "G", false) {
         return Ok(vec![]);
     }
-    let good: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
+    let good: Vec<PermId> = g.creature_field(p).copied()
         .filter(|&m| {
             let x = g.perm(m);
             g.is_creature(m) && !x.sick && !x.tapped && !x.noatk
@@ -2799,11 +2792,7 @@ fn mons_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 
 // ======================================================== Quirion Ranger / Wirewood Symbiote
 fn best_dork(g: &Game, p: PlayerId) -> Option<(PermId, u32)> {
-    let dorks: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
+    let dorks: Vec<PermId> = g.creature_field(p).copied()
         .filter(|&m| {
             let x = g.perm(m);
             g.is_creature(m) && x.tapped && x.ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Dork)) && !x.sick

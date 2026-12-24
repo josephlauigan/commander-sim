@@ -820,11 +820,7 @@ pub fn fill(g: &mut Game, p: PlayerId, kind: &str) -> Res {
 
 /// An additional cost: sacrifice an artifact or creature (a Treasure counts). False if p has none.
 pub fn sac_artifact_or_creature(g: &mut Game, p: PlayerId, what: &str) -> Res<bool> {
-    let cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
+    let cands: Vec<PermId> = g.creature_field(p).copied()
         .filter(|&m| {
             let x = g.perm(m);
             (g.is_creature(m) || x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))) && !x.phased

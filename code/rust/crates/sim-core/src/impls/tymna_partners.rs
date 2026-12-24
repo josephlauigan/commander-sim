@@ -29,9 +29,7 @@ fn evasive_card(g: &Game, c: CardId) -> bool {
 
 /// evasive creatures p has on the battlefield
 fn evasive_out(g: &Game, p: PlayerId) -> usize {
-    g.player(p)
-        .perms
-        .iter()
+    g.creature_field(p)
         .filter(|&&m| {
             let x = g.perm(m);
             x.on_bf && !x.phased && g.is_creature(m) && x.cd.is_some_and(|c| evasive_card(g, c)) && !x.is_cmd
@@ -330,7 +328,7 @@ pub fn protection_held(g: &Game, p: PlayerId, c: CardId) -> bool {
         return false;
     }
     &*g.db.get(c).name == "Dark Endurance"
-        && g.player(p).perms.iter().any(|&m| {
+        && g.creature_field(p).any(|&m| {
             let x = g.perm(m);
             x.on_bf && !x.phased && g.is_creature(m) && (x.is_cmd || pval(g, m) >= 4.0)
         })

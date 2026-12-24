@@ -441,10 +441,7 @@ pub fn prot_unblockable(g: &Game, b: PermId, a: PermId) -> bool {
 // ================================================================== helpers
 /// rules2.ready_attackers: p's creatures that could attack now
 fn ready_attackers(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p)
-        .perms
-        .iter()
-        .copied()
+    g.creature_field(p).copied()
         .filter(|&m| {
             let x = g.perm(m);
             g.is_creature(m) && !x.tapped && !x.phased && !x.noatk && (!x.sick || crate::dsl::has_kw(g, m, "haste"))
@@ -914,10 +911,7 @@ fn joraga_elves(g: &Game, src: Src, p: PlayerId, units: &[Unit]) -> Vec<Unit> {
     if g.perm(src).owner != p || joraga_level(g, src) < 5 {
         return vec![];
     }
-    g.player(p)
-        .perms
-        .iter()
-        .copied()
+    g.creature_field(p).copied()
         .filter(|&m| {
             let x = g.perm(m);
             g.is_creature(m)

@@ -418,7 +418,7 @@ fn vampire(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         crate::impls::t0_captain::became_tapped(g, x);
     }
     aimed(g, p, m, false, "gain control", t, cands, |g, t| {
-        if g.perm(t).owner != p || !g.player(p).perms.contains(&t) {
+        if g.perm(t).owner != p || !g.creature_field(p).any(|&y| y == t) {
             crate::impls::t45_edgar::take_as_vampire(g, p, t, "Captivating Vampire")?;
         }
         Ok(())
@@ -811,7 +811,7 @@ fn sabertooth(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     plain(g, p, m, false, "return a creature", move |g| {
         if let Some(t) = t
             && live(g, t)
-            && g.player(p).perms.contains(&t)
+            && g.creature_field(p).any(|&y| y == t)
         {
             zones::bounce(g, t)?;
             crate::impls::partials::eot_kw(g, m, "indestructible");

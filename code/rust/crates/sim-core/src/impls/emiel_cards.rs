@@ -24,10 +24,7 @@ pub const RINGER: &str = "Village Bell-Ringer";
 
 /// p's creatures that are tapped, on the battlefield and phased in: what the Ringer's trigger would untap
 fn tapped_creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p)
-        .perms
-        .iter()
-        .copied()
+    g.creature_field(p).copied()
         .filter(|&m| {
             let x = g.perm(m);
             x.on_bf && x.tapped && !x.phased && g.is_creature(m)

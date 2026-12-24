@@ -74,7 +74,7 @@ pub fn plus_targets(g: &Game, p: PlayerId, src: PermId) -> Vec<Tgt> {
         }
     }
     for q in g.players.iter().filter(|q| q.alive) {
-        for &m in &q.perms {
+        for &m in g.creature_field(q.id) {
             if m != src && ping_legal(g, p, src, Tgt::Perm(m)) {
                 out.push(Tgt::Perm(m));
             }

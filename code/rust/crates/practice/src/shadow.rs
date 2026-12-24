@@ -221,7 +221,7 @@ fn situation(g: &Game, p: PlayerId) -> String {
         pl.life,
         pl.hand.len(),
         pl.lands.len(),
-        pl.perms.iter().filter(|&&m| g.is_creature(m)).count(),
+        g.creature_field(p).filter(|&&m| g.is_creature(m)).count(),
         opps.join(", ")
     )
 }

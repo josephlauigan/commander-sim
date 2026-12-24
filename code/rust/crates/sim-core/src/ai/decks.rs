@@ -442,9 +442,7 @@ pub fn rean_options(g: &Game, p: PlayerId) -> Vec<(CardId, Sym, u32, String)> {
             "dread" => {
                 // --- phase4-values: fodder is no bomb by the reader's reading
                 let fodder_max = if super::values::on(g, p) { super::values::BOMB } else { f64::MIN_POSITIVE };
-                let fod = pl
-                    .perms
-                    .iter()
+                let fod = g.creature_field(pl.id)
                     .filter(|&&m| {
                         let x = g.perm(m);
                         g.is_creature(m)
@@ -620,7 +618,7 @@ fn mode_hit(g: &Game, modes: &[Sym], m: PermId) -> bool {
 pub fn wipe_loss(g: &Game, q: PlayerId, kind: &str, caster: PlayerId) -> f64 {
     let rule = WipeRule::new(g, caster, kind);
     let mut loss = 0.0;
-    for &m in &g.player(q).perms {
+    for &m in g.creature_field(q) {
         let x = g.perm(m);
         if x.phased || !rule.hits(g, m, q) {
             continue;
@@ -744,7 +742,7 @@ pub fn wipe_modes(g: &Game, p: PlayerId, kind: &str) -> Vec<Sym> {
         let mut v = 0.0;
         for q in g.players.iter().filter(|q| q.alive) {
             let s = if q.id == p { -1.2 } else { 1.0 };
-            for &m in &q.perms {
+            for &m in g.creature_field(q.id) {
                 if !g.perm(m).phased && pred(m) {
                     v += s * pval(g, m);
                 }

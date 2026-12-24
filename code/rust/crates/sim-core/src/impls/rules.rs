@@ -776,7 +776,7 @@ fn thirst(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 // ================================================================== more mana sources
 /// Mox Amber: mana only while you control a legendary creature or planeswalker
 fn moxamber(g: &Game, p: PlayerId, _m: PermId) -> u32 {
-    g.player(p).perms.iter().any(|&x| {
+    g.creature_field(p).any(|&x| {
         let y = g.perm(x);
         y.cd.is_some_and(|c| g.db.get(c).tag(Tag::Leg))
             && (g.is_creature(x) || card_is(g, x, Types::PLANESWALKER))
@@ -1429,11 +1429,7 @@ fn oko_steal_target(g: &Game, p: PlayerId) -> Option<PermId> {
 /// Oko -5: exchange a spare creature (or Food) for their best creature with power 3 or less (targeted: it can be
 /// answered)
 fn oko_exchange(g: &mut Game, p: PlayerId, src: PermId) -> Res {
-    let mine: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
+    let mine: Vec<PermId> = g.creature_field(p).copied()
         .filter(|&m| {
             let x = g.perm(m);
             !x.phased && ((x.token && x.ttypes.contains(&"food")) || (g.is_creature(m) && pval(g, m) < 2.0))

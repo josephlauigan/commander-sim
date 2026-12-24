@@ -445,7 +445,7 @@ pub(crate) fn skeleton_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 fn gravecrawler(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     if post.is_none()
         || !can_pay_spell(g, p, c, 0, "B", false)
-        || !g.player(p).perms.iter().any(|&m| has_type(g, m, "zombie"))
+        || !g.creature_field(p).any(|&m| has_type(g, m, "zombie"))
     {
         return Ok(vec![]);
     }

@@ -33,11 +33,7 @@ pub enum Fodder {
 pub fn sac_fodder(g: &Game, p: PlayerId, what: &str, exclude: Option<PermId>) -> Option<Fodder> {
     let art = what.contains("artifact") || what == "permanent";
     let cre = what.contains("creature") || what == "permanent";
-    let mut cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
+    let mut cands: Vec<PermId> = g.creature_field(p).copied()
         .filter(|&m| {
             let x = g.perm(m);
             Some(m) != exclude
@@ -99,11 +95,7 @@ pub fn additional_cost(g: &mut Game, p: PlayerId, c: CardId, dry: bool) -> Res<b
             // of the kind but one that can't be sacrificed; a Treasure counts for an artifact cost
             let art = what.contains("artifact") || what == "permanent";
             let cre = what.contains("creature") || what == "permanent";
-            let mut cands: Vec<PermId> = g
-                .player(p)
-                .perms
-                .iter()
-                .copied()
+            let mut cands: Vec<PermId> = g.creature_field(p).copied()
                 .filter(|&m| {
                     let x = g.perm(m);
                     !x.phased

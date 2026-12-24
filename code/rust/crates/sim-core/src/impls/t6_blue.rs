@@ -605,11 +605,7 @@ fn floodcaller_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res 
     if caster != o || g.db.get(c).creature {
         return Ok(());
     }
-    let mine: Vec<PermId> = g
-        .player(o)
-        .perms
-        .iter()
-        .copied()
+    let mine: Vec<PermId> = g.creature_field(o).copied()
         .filter(|&m| {
             g.perm(m).on_bf && !g.perm(m).phased && ["bird", "frog", "otter", "rat"].iter().any(|t| has_type(g, m, t))
         })

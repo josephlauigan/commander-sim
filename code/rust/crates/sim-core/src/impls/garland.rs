@@ -93,10 +93,7 @@ pub fn attack_targets(g: &Game, p: PlayerId, opps: Vec<PlayerId>) -> Vec<PlayerI
     if opps.len() <= 1 || g.garland_list.iter().all(|x| x.0 != p) && garland_of(g, p).is_none() {
         return opps;
     }
-    let power: i32 = g
-        .player(p)
-        .perms
-        .iter()
+    let power: i32 = g.creature_field(p)
         .filter(|&&m| {
             let x = g.perm(m);
             g.is_creature(m) && !x.tapped && !x.noatk && !x.sick

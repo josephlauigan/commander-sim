@@ -692,7 +692,7 @@ fn cmd_blockers(g: &Game, p: PlayerId, m: PermId, cx: Cx, kill: bool) -> usize {
         None => g.opps(p).collect(),
     };
     defs.iter()
-        .flat_map(|&q| g.player(q).perms.iter().copied())
+        .flat_map(|&q| g.creature_field(q).copied())
         .filter(|&b| {
             let x = g.perm(b);
             x.on_bf
@@ -1698,7 +1698,7 @@ pub fn equip_utility(g: &Game, p: PlayerId, m: PermId) -> f64 {
 /// Equipment e, worn by another of p's creatures, is to move onto the holder (out, and not wearing it)
 pub fn equip_moves(g: &Game, p: PlayerId, e: PermId) -> bool {
     equip_plan(g, p).is_some_and(|q| q.moves.unwrap_or(true))
-        && g.player(p).perms.iter().any(|&m| {
+        && g.creature_field(p).any(|&m| {
             let x = g.perm(m);
             is_holder(g, p, m) && x.on_bf && !x.phased && g.is_creature(m) && g.perm(e).attached != Some(m)
         })

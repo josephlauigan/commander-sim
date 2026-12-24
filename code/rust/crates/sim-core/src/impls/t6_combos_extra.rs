@@ -202,11 +202,7 @@ pub fn can_pay_ug(g: &Game, p: PlayerId) -> bool {
 // ------------------------------------------------------------------ the other outlets
 fn finale_combat(g: &Game, p: PlayerId) -> bool {
     let opponents: Vec<_> = g.opps(p).collect();
-    let attackers = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
+    let attackers = g.creature_field(p).copied()
         .filter(|&m| {
             let x = g.perm(m);
             live(g, m) && g.is_creature(m) && !x.sick && !x.tapped && !x.noatk && !crate::dsl::has_kw(g, m, "defender")

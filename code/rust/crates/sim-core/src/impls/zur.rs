@@ -226,11 +226,7 @@ fn guildmage_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 /// zur.guildmage_target: an untapped opposing creature that could block your best attacker (your commander first)
 /// and win the fight (also Galadriel's tappers)
 pub fn guildmage_target(g: &Game, p: PlayerId) -> Option<PermId> {
-    let mine: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
+    let mine: Vec<PermId> = g.creature_field(p).copied()
         .filter(|&m| {
             let x = g.perm(m);
             g.is_creature(m) && !x.tapped && !x.phased && (!x.sick || x.is_cmd)
@@ -239,7 +235,7 @@ pub fn guildmage_target(g: &Game, p: PlayerId) -> Option<PermId> {
     let a = max_by(&mine, |m| (g.perm(m).is_cmd as i32 * 5 + epow(g, m)) as f64)?;
     let blockers: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&b| {
             let x = g.perm(b);
             g.is_creature(b)
@@ -347,7 +343,7 @@ fn wanderer_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 fn wanderer_target(g: &Game, p: PlayerId) -> Option<PermId> {
     let cands: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| {
             let x = g.perm(m);
             !x.phased && !untargetable(g, m) && !x.token && (g.is_creature(m) || is_artifact(g, m))
@@ -471,7 +467,7 @@ fn prayer(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
             let pips = crate::engine::values::colors_of(g, src); // Leyline of the Guildpact recolours the enchantment
             let cands: Vec<PermId> = g
                 .opps(o)
-                .flat_map(|q| g.player(q).perms.iter().copied())
+                .flat_map(|q| g.creature_field(q).copied())
                 .filter(|&x| {
                     !g.perm(x).phased
                         && !untargetable(g, x)

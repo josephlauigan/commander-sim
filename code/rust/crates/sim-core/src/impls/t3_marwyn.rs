@@ -659,7 +659,7 @@ fn mantle_ready(g: &Game, p: PlayerId) -> Ready {
     let Some(mantle) = on_bf(g, p, MANTLE) else { return no() };
     let cs: Vec<PermId> = g.creature_field(p).copied().filter(|&m| loops(g, p, m)).collect();
     let Some(dork) = max_by(&cs, |m| dork_mana(g, p, m) as f64) else { return no() };
-    let attacker = g.player(p).perms.iter().any(|&m| {
+    let attacker = g.creature_field(p).any(|&m| {
         let x = g.perm(m);
         live(g, m)
             && g.is_creature(m)

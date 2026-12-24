@@ -104,11 +104,7 @@ fn key_unblockable_target(g: &Game, p: PlayerId) -> Option<PermId> {
         return None;
     }
     let st = g.turn_stamp();
-    let cs: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
+    let cs: Vec<PermId> = g.creature_field(p).copied()
         .filter(|&m| {
             let x = g.perm(m);
             live(g, m)
@@ -190,10 +186,7 @@ fn key_unblock(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 /// the legendary permanents p could tap to untap Shaku: untapped, not mana sources themselves, and not a creature
 /// that could still attack or block usefully (a summoning-sick one is fine: it is tapped only until p's next untap)
 fn shaku_legends(g: &Game, p: PlayerId, shaku: PermId) -> Vec<PermId> {
-    g.player(p)
-        .perms
-        .iter()
-        .copied()
+    g.creature_field(p).copied()
         .filter(|&m| {
             let x = g.perm(m);
             let Some(c) = x.ability_cd() else { return false };

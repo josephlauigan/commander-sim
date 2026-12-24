@@ -376,7 +376,7 @@ pub fn behold_pick(g: &Game, p: PlayerId, c: CardId, ty: &str) -> Option<Behold>
             consider(0.5 * card_worth(g, p, h, false), Behold::Hand(h));
         }
     }
-    for &m in &g.player(p).perms {
+    for &m in g.creature_field(p) {
         let x = g.perm(m);
         if live(g, m) && !x.is_cmd && has_type(g, m, ty) {
             consider(pval(g, m) * if x.token { 1.0 } else { 0.8 }, Behold::Perm(m));

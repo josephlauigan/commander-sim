@@ -122,7 +122,7 @@ pub fn ephemerate_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     pl.cast_names.insert(c);
     crate::engine::cast::on_cast(g, p, c)?;
     crate::glog!(g, "  {} casts Ephemerate from exile (rebound) on {}", g.player(p).name, g.perm(m).name);
-    if !g.over && crate::engine::stack::counter_window(g, p, c, 3.0, vec![])? && g.player(p).perms.contains(&m) {
+    if !g.over && crate::engine::stack::counter_window(g, p, c, 3.0, vec![])? && g.creature_field(p).any(|&y| y == m) {
         blink(g, p, m)?;
     }
     g.player_mut(p).gy.push(c);
@@ -546,7 +546,7 @@ fn vraska_minus2(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
     };
     go(move |g| {
         if g.perm(t).on_bf
-            && g.player(g.perm(t).owner).perms.contains(&t)
+            && g.creature_field(g.perm(t).owner).any(|&y| y == t)
             && crate::engine::ward::pay_ward(g, p, t)?
             && g.perm(t).on_bf
         {
@@ -1518,7 +1518,7 @@ fn ephemerate(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     let pl = g.player_mut(p);
     pl.exile.push(c);
     pl.rebound.push(c);
-    if g.player(p).perms.contains(&m) {
+    if g.creature_field(p).any(|&y| y == m) {
         blink(g, p, m)?;
     }
     Ok(None)
@@ -1937,7 +1937,7 @@ fn wanderer_plus(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
     };
     let Some(t) = t else { return go(|_| Ok(())) };
     go(move |g| {
-        if g.perm(t).on_bf && g.player(g.perm(t).owner).perms.contains(&t) {
+        if g.perm(t).on_bf && g.creature_field(g.perm(t).owner).any(|&y| y == t) {
             crate::impls::zur::wanderer_exile(g, p, t)?;
         }
         Ok(())
@@ -2637,7 +2637,7 @@ fn ballista(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         .into_iter()
         .filter(|&x| {
             g.perm(x).on_bf
-                && g.player(g.perm(x).owner).perms.contains(&x)
+                && g.creature_field(g.perm(x).owner).any(|&y| y == x)
                 && !(g.perm(x).owner != p && crate::engine::values::untargetable(g, x))
                 && !crate::engine::values::protected_from(g, x, w)
         })
@@ -2677,7 +2677,7 @@ fn ballista(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
             }
         }
         let tn = g.perm(t).name;
-        if g.player(g.perm(t).owner).perms.contains(&t) {
+        if g.creature_field(g.perm(t).owner).any(|&y| y == t) {
             if repl::no_damage(g, t) {
                 crate::glog!(g, "    the damage to {} is prevented", tn);
             } else if crate::engine::values::etgh(g, t) <= x as i32 {
@@ -2732,7 +2732,7 @@ fn tapper(gn: u32, pips: &'static str, tough: i32, label: &'static str) -> Vec<P
                         t = y;
                     }
                 }
-                if g.player(g.perm(t).owner).perms.contains(&t)
+                if g.creature_field(g.perm(t).owner).any(|&y| y == t)
                     && crate::engine::ward::pay_ward(g, p, t)?
                     && g.perm(t).on_bf
                 {

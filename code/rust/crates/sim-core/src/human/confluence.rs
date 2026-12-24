@@ -21,7 +21,7 @@ pub fn modes(g: &Game, p: PlayerId, counter: bool) -> Res<Option<(u32, Vec<PermI
             .players
             .iter()
             .filter(|q| q.alive)
-            .flat_map(|q| q.perms.iter().copied())
+            .flat_map(|q| g.creature_field(q.id).copied())
             .filter(|&m| {
                 let x = g.perm(m);
                 x.on_bf && !x.phased && g.is_creature(m) && (x.owner == p || !engine::values::untargetable(g, m))

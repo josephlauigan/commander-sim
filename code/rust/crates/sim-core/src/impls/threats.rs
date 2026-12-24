@@ -383,7 +383,7 @@ fn comet_targets(g: &Game, p: PlayerId, x: i32, n: usize) -> Vec<(Tgt, f64, bool
         if s > 0.0 {
             all.push((Tgt::Face(q), s, k));
         }
-        for &m in &g.player(q).perms {
+        for &m in g.creature_field(q) {
             let (s, k) = comet_score(g, p, Tgt::Perm(m), x);
             if s > 0.0 {
                 all.push((Tgt::Perm(m), s, k));

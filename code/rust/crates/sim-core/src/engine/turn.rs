@@ -1165,7 +1165,7 @@ pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
         // Atraxa, Praetors' Voice
         let src = find(g, p, Tag::Pvprolif)[0];
         if trigger_window(g, p, Some(src), "proliferate", None)? {
-            for m in g.player(p).perms.clone() {
+            for m in g.creature_field(p).copied().collect::<Vec<_>>() {
                 if g.perm(m).plus > 0 {
                     repl::put_plus(g, m, 1);
                 }

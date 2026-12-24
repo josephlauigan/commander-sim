@@ -566,9 +566,7 @@ pub(crate) fn locthwain_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 /// creatures you control can attack: untapped, not summoning sick, able to attack
 fn ready_attackers(g: &Game, p: PlayerId) -> usize {
-    g.player(p)
-        .perms
-        .iter()
+    g.creature_field(p)
         .filter(|&&m| {
             let x = g.perm(m);
             g.is_creature(m) && !x.sick && !x.tapped && !x.noatk
@@ -768,7 +766,7 @@ fn pendelhaven(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> Res<
     if post != Some(false) || g.perm(l).tapped {
         return Ok(vec![]);
     }
-    let one = g.player(p).perms.iter().copied().find(|&m| {
+    let one = g.creature_field(p).copied().find(|&m| {
         let x = g.perm(m);
         g.is_creature(m) && epow(g, m) == 1 && etgh(g, m) == 1 && !x.sick && !x.tapped
     });

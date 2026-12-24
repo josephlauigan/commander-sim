@@ -118,7 +118,7 @@ fn angelic_page(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         .into_iter()
         .filter(|&x| {
             g.perm(x).on_bf
-                && g.player(g.perm(x).owner).perms.contains(&x)
+                && g.creature_field(g.perm(x).owner).any(|&y| y == x)
                 && !(g.perm(x).owner != p && values::untargetable(g, x))
                 && !values::protected_from(g, x, white)
         })

@@ -273,7 +273,7 @@ fn malfunction_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<
     }
     let mut blockers: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.clone())
+        .flat_map(|q| g.creature_field(q).copied().collect::<Vec<_>>())
         .filter(|&m| {
             let x = g.perm(m);
             x.on_bf && !x.phased && !x.tapped && g.is_creature(m) && !untargetable(g, m)
@@ -314,7 +314,7 @@ pub fn pay_pyro_pitch(g: &mut Game, p: PlayerId, card: CardId) -> Res<bool> {
 pub fn pyro_split(g: &Game, p: PlayerId, first: Option<PermId>) -> Vec<(PermId, i32)> {
     let mut cs: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.clone())
+        .flat_map(|q| g.creature_field(q).copied().collect::<Vec<_>>())
         .filter(|&m| {
             let x = g.perm(m);
             x.on_bf && !x.phased && g.is_creature(m) && !untargetable(g, m) && pval(g, m) >= 0.5
@@ -381,7 +381,7 @@ fn scout_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
 fn exile_target_for(g: &Game, p: PlayerId, x: i32) -> Option<PermId> {
     let cs: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.clone())
+        .flat_map(|q| g.creature_field(q).copied().collect::<Vec<_>>())
         .filter(|&m| {
             let o = g.perm(m);
             o.on_bf
@@ -466,7 +466,7 @@ fn confluence_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<
     let mut left = 3;
     let mut cs: Vec<(PermId, i32, f64)> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.clone())
+        .flat_map(|q| g.creature_field(q).copied().collect::<Vec<_>>())
         .filter(|&m| {
             let x = g.perm(m);
             x.on_bf && !x.phased && g.is_creature(m) && !untargetable(g, m)

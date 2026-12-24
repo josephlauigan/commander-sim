@@ -206,7 +206,7 @@ pub fn cast_value(g: &Game, p: PlayerId, c: CardId) -> f64 {
     }
     if cols.has('G') {
         let precombat = g.active == Some(p) && matches!(g.step, crate::state::Step::Main1);
-        let ready = g.player(p).perms.iter().any(|&m| crate::human::combat::can_attack(g, p, m));
+        let ready = g.creature_field(p).any(|&m| crate::human::combat::can_attack(g, p, m));
         if precombat && ready {
             v += 0.5 * n;
         }

@@ -309,10 +309,7 @@ fn connectors(g: &Game, p: PlayerId) -> Vec<(PermId, PlayerId)> {
     if chasm(g, p) || super::t6_stax::attack_lock(g) {
         return vec![];
     }
-    g.player(p)
-        .perms
-        .iter()
-        .copied()
+    g.creature_field(p).copied()
         .filter(|&a| {
             let x = g.perm(a);
             g.is_creature(a)

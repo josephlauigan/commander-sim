@@ -508,11 +508,7 @@ fn uthros_mana(g: &Game, p: PlayerId, l: PermId) -> u32 {
 /// station as a sorcery: the strongest untapped creature that won't attack this turn (after combat, or summoning sick)
 fn station_pick(g: &Game, p: PlayerId) -> Option<PermId> {
     let after = g.step == Step::Main2;
-    let cs: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
+    let cs: Vec<PermId> = g.creature_field(p).copied()
         .filter(|&m| {
             let x = g.perm(m);
             live(g, m) && g.is_creature(m) && !x.tapped && epow(g, m) >= 1 && (after || x.sick)
@@ -954,7 +950,7 @@ fn plunderer_loop(g: &Game, p: PlayerId) -> Ready {
     let in_gy = |n: &str| g.player(p).gy.iter().any(|&c| cname(g, c) == n);
     let skel = on_bf(g, p, SKELETON).is_some() || (in_gy(SKELETON) && can_pay(g, p, 1, "B", false));
     let zombie =
-        g.player(p).perms.iter().any(|&m| live(g, m) && has_type(g, m, "zombie") && !named(g, m, GRAVECRAWLER));
+        g.creature_field(p).any(|&m| live(g, m) && has_type(g, m, "zombie") && !named(g, m, GRAVECRAWLER));
     let crawler =
         zombie && (on_bf(g, p, GRAVECRAWLER).is_some() || (in_gy(GRAVECRAWLER) && can_pay(g, p, 0, "B", false)));
     if !(skel || crawler) {

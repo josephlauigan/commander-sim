@@ -373,10 +373,7 @@ fn sba_toughness(g: &mut Game) -> Res {
         if !g.players[i].alive {
             continue;
         }
-        let doomed: Vec<_> = g.players[i]
-            .perms
-            .iter()
-            .copied()
+        let doomed: Vec<_> = g.creature_field(g.players[i].id).copied()
             .filter(|&m| {
                 let x = g.perm(m);
                 x.on_bf

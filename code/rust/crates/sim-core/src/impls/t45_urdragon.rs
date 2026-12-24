@@ -992,7 +992,7 @@ fn rivaz_mana(_g: &Game, _p: PlayerId, _m: PermId) -> u32 {
 // ================================================================== Mox Jasper
 /// Mox Jasper: mana only while you control a Dragon
 fn jasper_mana(g: &Game, p: PlayerId, _m: PermId) -> u32 {
-    g.player(p).perms.iter().any(|&x| live(g, x) && has_type(g, x, "dragon")) as u32
+    g.creature_field(p).any(|&x| live(g, x) && has_type(g, x, "dragon")) as u32
 }
 
 // ================================================================== Scion of Draco
@@ -1163,7 +1163,7 @@ fn silumgar_targets(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
     g.players
         .iter()
         .filter(|pl| pl.alive)
-        .flat_map(|pl| pl.perms.iter().copied())
+        .flat_map(|pl| g.creature_field(pl.id).copied())
         .filter(|&m| {
             let x = g.perm(m);
             x.on_bf

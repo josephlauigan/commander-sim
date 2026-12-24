@@ -642,10 +642,7 @@ fn rishkar(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 }
 
 fn rishkar_mana(g: &Game, _src: Src, p: PlayerId, u: &[Unit]) -> Vec<Unit> {
-    g.player(p)
-        .perms
-        .iter()
-        .copied()
+    g.creature_field(p).copied()
         .filter(|&m| {
             let x = g.perm(m);
             g.is_creature(m)
