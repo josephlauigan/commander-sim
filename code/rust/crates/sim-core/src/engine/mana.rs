@@ -4572,22 +4572,26 @@ fn plain_leftover(w: &Unit, n: u32, pips: &str, elsewhere: &dyn Fn(char) -> u32)
 /// how much mana of colour c the units other than i still have or leave floating: a whole set's mana (a Karoo, a
 /// Signet) leaves only the colours that paid no pip
 /// how much of colour c the player has apart from unit i, to tell which of i's leftover colours to keep: the more, the
-/// sooner one is spent. A source not tapped that needs mana first does not count, and a colour that only an untapped
-/// source's activation asks for is the one to keep (0)
+/// sooner one is spent. Mana ready counts twice what a source that needs mana first could make; a colour that pays what
+/// activates an untapped source, and that nothing else ready makes, is the one to keep (0)
 fn spare_elsewhere(u: &[Unit], used: &[u32], col: &[String], i: usize, c: char) -> u32 {
+    let Some(k) = WUBRG.iter().position(|&x| x == c) else { return 0 };
     let untapped = |j: usize| used[j] == 0 && !col[j].contains(OWN_FILTER);
-    let spare: u32 = (0..u.len())
-        .filter(|&j| j != i && u[j].colours().has(c))
-        .filter(|&j| !(untapped(j) && u[j].shape == Shape::Filter))
-        .filter(|&j| !(used[j] > 0 && u[j].shape == Shape::Each && u[j].colours().count() > 1 && col[j].contains(c)))
-        .map(|j| u[j].amt - used[j].min(u[j].amt))
-        .sum();
-    let asks = |a: &Act| WUBRG.iter().position(|&x| x == c).is_some_and(|k| a.pips[k] > 0);
-    if spare == 0 && (0..u.len()).any(|j| j != i && untapped(j) && u[j].act.is_some_and(|a| asks(&a))) {
-        0
-    } else {
-        spare.saturating_add(1)
+    let needs_mana = |j: usize| untapped(j) && u[j].shape == Shape::Filter;
+    let ready = |but: Option<usize>| -> u32 {
+        (0..u.len())
+            .filter(|&j| j != i && Some(j) != but && u[j].colours().has(c) && !needs_mana(j))
+            .filter(|&j| {
+                !(used[j] > 0 && u[j].shape == Shape::Each && u[j].colours().count() > 1 && col[j].contains(c))
+            })
+            .fold(0, |n, j| n.saturating_add(u[j].amt - used[j].min(u[j].amt)))
+    };
+    let asks = |a: &Act| a.pips[k] > 0 || a.hybrid.has(c);
+    if (0..u.len()).any(|j| j != i && untapped(j) && u[j].act.is_some_and(|a| asks(&a)) && ready(Some(j)) == 0) {
+        return 0;
     }
+    let later = (0..u.len()).any(|j| j != i && needs_mana(j) && u[j].act.is_some_and(|a| a.cols.has(c)));
+    ready(None).saturating_mul(2).saturating_add(1 + u32::from(later))
 }
 
 /// The units left once a payment `plan_pay` planned is made (for a look ahead; `pay` floats the same mana): a unit it
