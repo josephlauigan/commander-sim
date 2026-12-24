@@ -7,8 +7,8 @@ use cardgen::data::Project;
 use cardgen::dsl_parse::{compile_card, compile_card_unread};
 use cardgen::export::Inputs;
 use cardgen::unread::{
-    Baseline, CardText, Reviewed, State, check, collect, collect_with, mark, missing_words, open_tests, regenerate,
-    vocabulary,
+    Baseline, CardText, DELEGATES, Reviewed, State, check, collect, collect_with, mark, missing_words, open_tests,
+    regenerate, repaired, vocabulary,
 };
 use sim_core::ids::PlayerId;
 use sim_core::testkit::{hand, perm, table};
@@ -159,7 +159,10 @@ fn a_new_finding_and_a_repaired_one_both_fail() {
     assert_eq!(check(fixture(), &base, &open()), [gone]);
     let mut base = baseline();
     base.strings.insert("No Such Card".into(), BTreeSet::from(["clause: x".into()]));
-    assert_eq!(check(fixture(), &base, &open()), ["No Such Card | in no deck any more, remove it from the baseline"]);
+    assert_eq!(
+        check(fixture(), &base, &open()),
+        ["No Such Card | in no deck any more, remove its findings from the baseline"]
+    );
 }
 
 #[test]
@@ -188,25 +191,73 @@ fn marking_a_card_is_one_step_and_refused_while_a_witness_is_open() {
         let e = mark(cards, &base, &open(), name, state, None).unwrap_err();
         assert!(e.contains("still open"), "{e}");
     }
-    let mut repaired = open();
-    repaired.retain(|w| !base.cards[name].why.contains(&format!("witness {w}")));
-    let gone = regenerate(cards, &base, &repaired);
+    let mut mended = open();
+    mended.retain(|w| !base.cards[name].why.contains(&format!("witness {w}")));
+    let gone = regenerate(cards, &base, &mended);
     assert_eq!(gone.cards[name].state, State::Faulty);
+    // the gone witnesses are still reasons: "read" and "unread" are refused until each is taken away by name
     for state in [State::Read, State::Unread] {
-        let new = mark(cards, &gone, &repaired, name, state, None).unwrap();
-        assert_eq!((new.cards[name].state, new.cards[name].why.len()), (state, 0));
-        assert!(check(cards, &new, &repaired).is_empty(), "{:?}", check(cards, &new, &repaired));
-        // one card, nothing else
-        assert_eq!(new.strings, gone.strings);
-        assert!(new.cards.iter().all(|(n, r)| n == name || gone.cards[n] == *r));
+        let e = mark(cards, &gone, &mended, name, state, None).unwrap_err();
+        assert!(e.contains("--repaired") && gone.cards[name].why.iter().all(|w| e.contains(w.as_str())), "{e}");
     }
-    // a fault needs a reason; a new one replaces the gone witness's line
-    assert!(mark(cards, &gone, &repaired, name, State::Faulty, None).is_err());
-    let new = mark(cards, &gone, &repaired, name, State::Faulty, Some("another fault")).unwrap();
+    let mut now = gone.clone();
+    while !now.cards[name].why.is_empty() {
+        let reason = now.cards[name].why[0].clone();
+        let (next, taken) = repaired(cards, &now, &mended, name, "1").unwrap();
+        assert_eq!((taken, next.cards[name].why.len() + 1), (reason, now.cards[name].why.len()));
+        now = next;
+    }
+    assert_eq!(now.cards[name].state, State::Unread, "read is a separate word");
+    let read = mark(cards, &now, &mended, name, State::Read, None).unwrap();
+    assert_eq!((read.cards[name].state, read.cards[name].why.len()), (State::Read, 0));
+    assert!(check(cards, &read, &mended).is_empty(), "{:?}", check(cards, &read, &mended));
+    // one card, nothing else
+    assert_eq!(read.strings, gone.strings);
+    assert!(read.cards.iter().all(|(n, r)| n == name || gone.cards[n] == *r));
+    // a fault needs a reason; a gone witness's line stays as the fault it stood for
+    assert!(mark(cards, &gone, &mended, name, State::Faulty, None).is_err());
+    let new = mark(cards, &gone, &mended, name, State::Faulty, Some("another fault")).unwrap();
     assert!(new.cards[name].why.iter().any(|w| w == "another fault"));
+    assert_eq!(new.cards[name].why.len(), gone.cards[name].why.len() + 1);
     assert!(new.cards[name].why.iter().all(|w| !w.ends_with("check and edit by hand")), "{:?}", new.cards[name].why);
     assert!(mark(cards, &base, &open(), name, State::Faulty, Some("witness card_text_owned::no_such")).is_err());
     assert!(mark(cards, &base, &open(), "No Such Card", State::Read, None).is_err());
+}
+
+#[test]
+fn a_reason_leaves_only_by_its_name_or_number() {
+    let (cards, base) = (fixture(), baseline());
+    let name = "Mondrak, Glory Dominus";
+    let why = base.cards[name].why.clone();
+    for which in ["0", "99", "not one of them", ""] {
+        let e = repaired(cards, &base, &open(), name, which).unwrap_err();
+        assert!(e.contains(&why[0]), "{which:?}: {e}");
+    }
+    for which in [why[1].as_str(), "2"] {
+        let (new, taken) = repaired(cards, &base, &open(), name, which).unwrap();
+        assert_eq!((taken.as_str(), new.cards[name].state), (why[1].as_str(), State::Faulty), "{which}");
+        assert_eq!(new.cards[name].why, [&why[..1], &why[2..]].concat());
+    }
+    // an open witness is not repaired
+    let w = base.cards["Night's Whisper"].why.iter().position(|w| w.starts_with("witness ")).unwrap() + 1;
+    let e = repaired(cards, &base, &open(), "Night's Whisper", &w.to_string()).unwrap_err();
+    assert!(e.contains("still open"), "{e}");
+}
+
+#[test]
+fn every_hook_that_runs_the_compiled_spell_is_listed() {
+    // each call of `dsl::resolve_spell` in card code is one card's hook: a new one belongs in `DELEGATES`
+    let src = project().root.join("rust/crates/sim-core/src/impls");
+    let calls: usize = std::fs::read_dir(&src)
+        .unwrap()
+        .map(|f| std::fs::read_to_string(f.unwrap().path()).unwrap_or_default())
+        .map(|text| {
+            text.lines().filter(|l| !l.trim_start().starts_with("//") && l.contains("dsl::resolve_spell(")).count()
+        })
+        .sum();
+    assert_eq!(calls, DELEGATES.len(), "{DELEGATES:?}");
+    let built = Inputs::load(&project()).unwrap().build().cards;
+    assert!(DELEGATES.iter().all(|n| built.contains_key(*n)));
 }
 
 #[test]
@@ -250,10 +301,12 @@ fn a_file_with_conflict_markers_says_how_to_resolve_it() {
 #[test]
 fn losing_nights_whispers_draw_fails() {
     let failures = after(|_, built| built.get_mut("Night's Whisper").unwrap().remove_tag("draw"));
-    // Night's Whisper is faulty, so the line also says how a person marks the repair
-    let want = "Night's Whisper | changed since its digest was reviewed: tags ('draw=2' -> ''); it is faulty: \
-                if this repairs it, `cardgen audit --unread --mark \"Night's Whisper\" read`";
-    assert_eq!(failures, [want]);
+    // Night's Whisper is faulty, so the line also says how a person marks a repair, and lists its reasons
+    let want = "Night's Whisper | changed since its digest was reviewed: tags ('draw=2' -> ''); it is faulty: ";
+    assert_eq!(failures.len(), 1, "{failures:?}");
+    assert!(failures[0].starts_with(want), "{failures:?}");
+    assert!(failures[0].contains("--mark \"Night's Whisper\" --repaired NUMBER"), "{failures:?}");
+    assert!(baseline().cards["Night's Whisper"].why.iter().all(|w| failures[0].contains(w.as_str())));
 }
 
 #[test]
@@ -451,7 +504,7 @@ fn the_baseline_is_not_written_from_nothing_without_the_flag() {
     base.cards.insert("Card Of No Deck".into(), entry);
     std::fs::write(&written, base.render()).unwrap();
     for (name, ok) in [("Card Of No Deck", true), ("No Such Card", false)] {
-        let out = run(&["audit", "--unread", "--mark", name, "unread"]);
+        let out = run(&["audit", "--unread", "--mark", name, "--repaired", "a fault"]);
         assert_eq!(out.status.success(), ok, "{name}: {}", String::from_utf8_lossy(&out.stderr));
     }
     let left = Baseline::parse(&std::fs::read_to_string(&written).unwrap()).unwrap();

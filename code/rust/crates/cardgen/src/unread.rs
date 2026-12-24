@@ -9,10 +9,11 @@
 //!   leaves every deck keeps its entry (with no strings) until it comes back.
 //!
 //! **Regenerate the baseline** after reviewing what failed: `cardgen audit --unread --write-baseline`. It keeps the
-//! review state of an unchanged card and sends a changed "read" card back to "unread". It never takes a card out of
-//! "faulty" and never writes "read". A person settles one card with `cardgen audit --unread --mark CARD STATE`
-//! ([`mark`]): after reading it clause by clause, or after repairing it. A merge conflict in the file is resolved by hand,
-//! line by line.
+//! review state of an unchanged card and sends a "read" card with a change or a new finding back to "unread". It never
+//! takes a card out of "faulty", never drops a reason and never writes "read". A person settles one card: `--mark CARD
+//! --repaired REASON` takes one named reason away ([`repaired`]), and `--mark CARD read|unread|faulty` ([`mark`]) says
+//! what the card is; "read" and "unread" are refused while a reason is left. A merge conflict in the file is resolved by
+//! hand, one line per card.
 
 use crate::audit::{Audit, engine_db_from};
 use crate::cd::Cd;
@@ -20,12 +21,14 @@ use crate::dsl_parse;
 use crate::export::{Inputs, card_record};
 use crate::json::J;
 use crate::re::is;
+use serde::de::{Deserializer, Error as _, MapAccess, Visitor};
 use serde::{Deserialize, Serialize};
 use sim_core::cards::{CardDb, CardDef, Colors, EnterRule};
 use sim_core::hooks::{CardImpl, EVENTS, Registry};
 use sim_core::impls::common::AuraSpec;
 use sim_core::tag::Tag;
 use std::collections::{BTreeMap, BTreeSet};
+use std::marker::PhantomData;
 use std::path::{Path, PathBuf};
 
 /// The baseline file, from the project root.
@@ -98,6 +101,9 @@ pub struct Reviewed {
     /// why it is faulty; `witness <file>::<test>` names an ignored test in `sim-core/tests/card_text_*.rs`
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub why: Vec<String>,
+    /// a "read" card in no deck: the hashes of the findings it was read with, its strings being gone
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub seen: Vec<String>,
     #[serde(flatten, skip_serializing_if = "Digest::is_empty")]
     pub digest: Digest,
 }
@@ -105,15 +111,42 @@ pub struct Reviewed {
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Baseline {
     /// card -> findings
+    #[serde(deserialize_with = "one_line_each")]
     pub strings: BTreeMap<String, BTreeSet<String>>,
     /// card -> review state and digest
+    #[serde(deserialize_with = "one_line_each")]
     pub cards: BTreeMap<String, Reviewed>,
+}
+
+/// A map that refuses a name written twice: a plain map keeps the last line and drops the other unsaid.
+fn one_line_each<'de, D: Deserializer<'de>, V: Deserialize<'de>>(d: D) -> Result<BTreeMap<String, V>, D::Error> {
+    struct OneLineEach<V>(PhantomData<V>);
+    impl<'de, V: Deserialize<'de>> Visitor<'de> for OneLineEach<V> {
+        type Value = BTreeMap<String, V>;
+
+        fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+            f.write_str("one line per card")
+        }
+
+        fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
+            let mut out = BTreeMap::new();
+            while let Some((name, value)) = map.next_entry::<String, V>()? {
+                if out.contains_key(&name) {
+                    return Err(A::Error::custom(format!("{name} is on two lines")));
+                }
+                out.insert(name, value);
+            }
+            Ok(out)
+        }
+    }
+    d.deserialize_map(OneLineEach(PhantomData))
 }
 
 impl Baseline {
     pub fn parse(text: &str) -> Result<Baseline, String> {
-        const BY_HAND: &str = "resolve it by hand, line by line (one line is one card: keep both sides' edits); taking one \
-                               side and regenerating drops the other side's reviews";
+        const BY_HAND: &str = "resolve it by hand, line by line: one line per card in each block, and where both sides edited a card \
+                               combine the reasons of both on its one line; taking one side and regenerating drops the \
+                               other side's reviews";
         if text.lines().any(|l| l.starts_with("<<<<<<<") || l.starts_with(">>>>>>>")) {
             return Err(format!("unread baseline: merge conflict markers: {BY_HAND}"));
         }
@@ -140,6 +173,8 @@ impl Baseline {
 #[derive(Debug, Clone, Serialize)]
 pub struct CardText {
     pub name: String,
+    /// the name the card cache gives it (the full name of a double-faced card that a deck lists by its front face)
+    pub known_as: String,
     /// Owned-deck status when applicable, otherwise pool status; `deck_status` disambiguates shared cards.
     pub status: String,
     pub deck_status: BTreeMap<String, String>,
@@ -374,6 +409,10 @@ pub fn missing_words(
 ) -> Vec<String> {
     missing_in(name, oracle, types, loyalty, words, false)
 }
+
+/// Cards whose `resolve` hook runs the compiled spell (`dsl::resolve_spell`), so their spell lines are what runs. The
+/// test `every_hook_that_runs_the_compiled_spell_is_listed` compares this with the engine's source.
+pub const DELEGATES: [&str; 3] = ["Baleful Mastery", "Cornered by Black Mages", "Damn"];
 
 /// The "another" of a "Sacrifice another ..." cost: the engine never offers the source for a compiled sacrifice cost,
 /// so nothing is lost with the word.
@@ -667,14 +706,16 @@ pub fn collect_with(
         let (compiled, residual) = dsl_parse::compile_card_unread(&name, front_text, &cd.types, loyalty);
         // only where the compiler's abilities are what runs (an override's own abilities are read in its digest)
         let imp = reg.get(d.id);
-        let resolves = imp.is_some_and(|i| i.resolve.is_some());
+        let resolves = imp.is_some_and(|i| i.resolve.is_some()) && !DELEGATES.contains(&name.as_str());
         let mut missing = if cd.dsl.as_ref() == Some(&compiled) {
             missing_in(&name, front_text, &cd.types, loyalty, &words, resolves)
         } else {
             vec![]
         };
+        // the engine's table of fetch lands holds the types the search line prints; other lines keep their words
         let fetched = fetch_types(&name, front_text);
-        missing.retain(|m| !fetched.iter().any(|t| m.starts_with(&format!("missing word: \"{t}\" "))));
+        let in_search = |m: &str| m.to_lowercase().contains("search your library");
+        missing.retain(|m| !in_search(m) || !fetched.iter().any(|t| m.starts_with(&format!("missing word: \"{t}\" "))));
         let mut cp = crate::paths::card_paths(d, imp, "", false, None);
         let default_land = imp.is_some_and(sim_core::impls::t6_lands::is_default_land_etb);
         if default_land {
@@ -754,6 +795,7 @@ pub fn collect_with(
             faults.push(format!("status/note review: {status}, but its note names a gap or limit"));
         }
         out.push(CardText {
+            known_as: rec.s("name").unwrap_or(&name).to_string(),
             digest: digest(inp, cd, rec, &hooks, imp),
             groups: groups.remove(&name).unwrap_or_default(),
             name,
@@ -825,6 +867,10 @@ fn tokens(src: &str) -> Vec<Tok> {
             }
             let w: String = s[start..i].iter().collect();
             let hashes = (i..).take_while(|&j| at(j) == '#').count();
+            if w == "r" && hashes == 1 && word(at(i + 1)) {
+                i += 1; // a raw identifier: `r#name` is the name
+                continue;
+            }
             if matches!(w.as_str(), "r" | "br" | "cr") && at(i + hashes) == '"' {
                 i += hashes + 1; // a raw string ends at a quote followed by as many #
                 while i < s.len() && !(s[i] == '"' && (1..=hashes).all(|k| at(i + k) == '#')) {
@@ -843,8 +889,8 @@ fn tokens(src: &str) -> Vec<Tok> {
     out
 }
 
-/// The ignored tests of a source file: a `fn` under an `ignore` attribute (or a `cfg_attr` that ignores it), and the
-/// name given to an `open!` macro.
+/// The ignored tests of a source file, each with its modules (`mod::test`, as the test binary lists it): a `fn` under an
+/// `ignore` attribute (or a `cfg_attr` that ignores it), and the name given to an `open!` macro.
 fn ignored_tests(src: &str) -> Vec<String> {
     let t = tokens(src);
     let is = |i: usize, c: char| t.get(i) == Some(&Tok::Punct(c));
@@ -869,7 +915,16 @@ fn ignored_tests(src: &str) -> Vec<String> {
         i
     };
     let (mut i, mut ignored, mut out) = (0, false, vec![]);
+    let mut braces: Vec<Option<&str>> = vec![]; // one per open brace: the module's name, if a module's
     while i < t.len() {
+        let named = |braces: &[Option<&str>], name: &str| {
+            braces.iter().flatten().chain([&name]).copied().collect::<Vec<_>>().join("::")
+        };
+        if is(i, '{') {
+            braces.push(if i >= 2 && word(i - 2) == Some("mod") { word(i - 1) } else { None });
+        } else if is(i, '}') {
+            braces.pop();
+        }
         if is(i, '#') && is(i + 1, '[') {
             let end = past(i + 1);
             let has_ignore = (i + 3..end).any(|j| word(j) == Some("ignore"));
@@ -878,12 +933,12 @@ fn ignored_tests(src: &str) -> Vec<String> {
             continue;
         }
         match word(i) {
-            Some("open") if is(i + 1, '!') => out.extend(word(i + 3).map(String::from)),
-            Some("fn") if ignored => out.extend(word(i + 1).map(String::from)),
+            Some("open") if is(i + 1, '!') => out.extend(word(i + 3).map(|n| named(&braces, n))),
+            Some("fn") if ignored => out.extend(word(i + 1).map(|n| named(&braces, n))),
             _ => {}
         }
         match word(i) {
-            Some("pub") if is(i + 1, '(') => i = past(i + 1),
+            Some("pub") if is(i + 1, '(') => i = past(i + 1), // (no braces inside)
             Some("pub" | "async" | "unsafe" | "const") => i += 1,
             _ => {
                 ignored = false;
@@ -923,22 +978,85 @@ fn settle_command(name: &str, state: &str) -> String {
     format!("cardgen audit --unread --mark \"{name}\" {state}")
 }
 
+/// The command that takes one repaired reason away.
+fn repaired_command(name: &str, reason: &str) -> String {
+    format!("cardgen audit --unread --mark \"{name}\" --repaired {reason}")
+}
+
+/// A card's reasons with the numbers `--repaired` takes.
+pub fn listed(why: &[String]) -> String {
+    why.iter().enumerate().map(|(i, w)| format!("\n    {}. {w}", i + 1)).collect()
+}
+
+/// The front face of a name.
+fn front(name: &str) -> &str {
+    name.split(" // ").next().unwrap_or(name)
+}
+
+/// The entry that holds a card's review: under its name, or under another form of it (its front face, the full name of a
+/// double-faced card, the card cache's own name).
+pub fn entry_key<'a>(entries: &'a BTreeMap<String, Reviewed>, name: &str, known_as: &str) -> Option<&'a String> {
+    let exact = |n: &str| entries.get_key_value(n).map(|x| x.0);
+    let face = |n: &str| entries.keys().find(|k| front(k) == front(n));
+    exact(name).or_else(|| exact(known_as)).or_else(|| face(name)).or_else(|| face(known_as))
+}
+
+/// The card a person means by `asked`, as the decks or the entries name it: exact, then front face, then in any case,
+/// then by the card cache's own name (`cached`), which also names a card that has no entry yet.
+pub fn resolve_name(cards: &[CardText], base: &Baseline, asked: &str, cached: Option<&str>) -> Option<String> {
+    let names = || cards.iter().map(|c| c.name.as_str()).chain(base.cards.keys().map(String::as_str));
+    let loose = |n: &str| n.trim().to_lowercase();
+    let find = |want: &str| {
+        names()
+            .find(|n| *n == want)
+            .or_else(|| names().find(|n| front(n) == front(want)))
+            .or_else(|| names().find(|n| loose(n) == loose(want)))
+            .or_else(|| names().find(|n| loose(front(n)) == loose(front(want))))
+            .map(String::from)
+    };
+    find(asked).or_else(|| cached.map(|c| find(c).unwrap_or_else(|| c.to_string())))
+}
+
+/// The findings of a card that its entry has not seen: neither in the baseline's strings, nor, for a "read" card that
+/// was in no deck, among those it was read with.
+fn new_findings(c: &CardText, key: Option<&String>, base: &Baseline) -> Vec<String> {
+    let known = |f: &String| {
+        [Some(&c.name), key].into_iter().flatten().any(|k| base.strings.get(k).is_some_and(|s| s.contains(f)))
+            || key.and_then(|k| base.cards.get(k)).is_some_and(|r| r.seen.contains(&hash(f)))
+    };
+    c.findings().into_iter().filter(|f| !known(f)).collect()
+}
+
 /// The ratchet over every card of every deck: what must be reviewed, and what must leave the baseline. Empty: passes.
 pub fn check(cards: &[CardText], base: &Baseline, open: &BTreeSet<String>) -> Vec<String> {
     let mut out = vec![];
     let none = BTreeSet::new();
+    let names: BTreeSet<&String> = cards.iter().map(|c| &c.name).collect();
+    let mut used = BTreeSet::new();
     for c in cards {
         let name = &c.name;
+        let key = entry_key(&base.cards, name, &c.known_as);
+        used.extend(key);
         let now = c.findings();
         let known = base.strings.get(name).unwrap_or(&none);
-        out.extend(now.difference(known).map(|s| format!("{name} | new: {s}")));
+        out.extend(new_findings(c, key, base).iter().map(|s| format!("{name} | new: {s}")));
         out.extend(
             known.difference(&now).map(|s| format!("{name} | no longer found, remove it from the baseline: {s}")),
         );
-        let Some(r) = base.cards.get(name) else {
+        let Some((key, r)) = key.map(|k| (k, &base.cards[k])) else {
             out.push(format!("{name} | no reviewed digest"));
             continue;
         };
+        for other in base.cards.keys().filter(|k| *k != key && !names.contains(k) && front(k) == front(name)) {
+            out.push(format!("{name} | two entries: \"{key}\" and \"{other}\": put their reasons on one line"));
+        }
+        if key != name {
+            out.push(format!(
+                "{name} | its entry is under \"{key}\", {} ({}): `--write-baseline` moves it",
+                r.state.name(),
+                r.why.join("; ")
+            ));
+        }
         if r.digest.is_empty() {
             out.push(format!(
                 "{name} | now in a deck, and its entry counts: {} ({})",
@@ -950,23 +1068,43 @@ pub fn check(cards: &[CardText], base: &Baseline, open: &BTreeSet<String>) -> Ve
             if !changed.is_empty() {
                 let mut line = format!("{name} | changed since its digest was reviewed: {}", changed.join(", "));
                 if r.state == State::Faulty {
-                    let how = settle_command(name, "read");
-                    line += &format!("; it is faulty: if this repairs it, `{how}`");
+                    let how = repaired_command(name, "NUMBER");
+                    line += &format!(
+                        "; it is faulty: take each reason this repairs away with `{how}`, and once none is left read it \
+                         and `{}`. Reasons:{}",
+                        settle_command(name, "read"),
+                        listed(&r.why)
+                    );
                 }
                 out.push(line);
             }
         }
+    }
+    for (name, r) in &base.cards {
         if r.state == State::Faulty && r.why.is_empty() {
             out.push(format!("{name} | faulty with no reason given"));
         }
-        let settle = || {
-            format!(
-                "if the fault is repaired, remove it from the baseline with `{}`; if not, `{} --why TEXT`",
-                settle_command(name, "read"),
-                settle_command(name, "faulty")
-            )
-        };
-        for w in &r.why {
+        if r.state != State::Faulty && !r.why.is_empty() {
+            out.push(format!(
+                "{name} | {}, but reasons are left: mark it faulty (`{} --why TEXT`) or take each away with `{}`. \
+                 Reasons:{}",
+                r.state.name(),
+                settle_command(name, "faulty"),
+                repaired_command(name, "NUMBER"),
+                listed(&r.why)
+            ));
+        }
+        for (i, w) in r.why.iter().enumerate() {
+            let settle = || {
+                format!(
+                    "if that fault is repaired, `{}`; if not, `{} --why TEXT`. Once no reason is left, read the card \
+                     and `{}`. Reasons:{}",
+                    repaired_command(name, &(i + 1).to_string()),
+                    settle_command(name, "faulty"),
+                    settle_command(name, "read"),
+                    listed(&r.why)
+                )
+            };
             if let Some(w) = witness(w).filter(|w| !open.contains(*w)) {
                 out.push(format!("{name} | witness {w} is no longer an open test: {}", settle()));
             } else if w.ends_with(GONE) {
@@ -974,19 +1112,27 @@ pub fn check(cards: &[CardText], base: &Baseline, open: &BTreeSet<String>) -> Ve
             }
         }
     }
-    let names: BTreeSet<&String> = cards.iter().map(|c| &c.name).collect();
-    let kept = |n: &String| base.cards.get(n).is_some_and(|r| r.state != State::Unread);
-    let gone: BTreeSet<&String> =
-        base.strings.keys().chain(base.cards.keys().filter(|n| !kept(n))).filter(|n| !names.contains(n)).collect();
-    out.extend(gone.iter().map(|n| format!("{n} | in no deck any more, remove it from the baseline")));
+    let faulty = base.cards.values().filter(|r| r.state == State::Faulty);
+    let claimed: BTreeSet<&str> = faulty.flat_map(|r| r.why.iter().filter_map(|w| witness(w))).collect();
+    out.extend(open.iter().filter(|w| !claimed.contains(w.as_str())).map(|w| {
+        format!("witness {w} | an open test that no faulty entry names: `--mark CARD faulty --why \"witness {w}\"`")
+    }));
+    // a card in no deck: its findings go; its entry stays when somebody reviewed it
+    let kept = |n: &String| base.cards.get(n).is_some_and(|r| r.state != State::Unread || !r.why.is_empty());
+    let with_strings = base.strings.keys().filter(|n| !names.contains(n));
+    out.extend(with_strings.map(|n| format!("{n} | in no deck any more, remove its findings from the baseline")));
+    let unreviewed = base.cards.keys().filter(|n| !names.contains(n) && !used.contains(n) && !kept(n));
+    out.extend(
+        unreviewed
+            .filter(|n| !base.strings.contains_key(*n))
+            .map(|n| format!("{n} | in no deck any more and reviewed by nobody: `--write-baseline` drops its digest")),
+    );
     out
 }
 
-/// A review carried into a new baseline: a faulty card stays faulty (a witness that is gone stays as a reason).
+/// A review carried into a new baseline: a faulty card stays faulty (a witness that is gone stays as a reason), and no
+/// reason is dropped.
 fn carried(mut r: Reviewed, open: &BTreeSet<String>) -> Reviewed {
-    if r.state != State::Faulty {
-        r.why.clear();
-    }
     for w in &mut r.why {
         if let Some(t) = witness(w).filter(|t| !open.contains(*t)) {
             *w = format!("witness {t}{GONE}");
@@ -998,31 +1144,76 @@ fn carried(mut r: Reviewed, open: &BTreeSet<String>) -> Reviewed {
 /// The baseline for the cards as they are now, keeping the reviews that still hold (see the module doc).
 pub fn regenerate(cards: &[CardText], old: &Baseline, open: &BTreeSet<String>) -> Baseline {
     let mut out = Baseline::default();
+    let mut used = BTreeSet::new();
     for c in cards {
         let now = c.findings();
         if !now.is_empty() {
             out.strings.insert(c.name.clone(), now);
         }
-        let mut r = old.cards.get(&c.name).cloned().unwrap_or_default();
-        if r.state == State::Read && r.digest != c.digest {
+        let key = entry_key(&old.cards, &c.name, &c.known_as);
+        used.extend(key);
+        let mut r = key.map(|k| old.cards[k].clone()).unwrap_or_default();
+        if r.state == State::Read && (r.digest != c.digest || !new_findings(c, key, old).is_empty()) {
             r.state = State::Unread;
         }
         r = carried(r, open);
+        r.seen.clear();
         r.digest = c.digest.clone();
         out.cards.insert(c.name.clone(), r);
     }
     // a card in no deck keeps a review somebody made, for when it comes back
     for (name, r) in &old.cards {
-        if r.state != State::Unread && !out.cards.contains_key(name) {
-            out.cards.insert(name.clone(), carried(r.clone(), open));
+        if (r.state != State::Unread || !r.why.is_empty()) && !out.cards.contains_key(name) && !used.contains(name) {
+            let mut r = carried(r.clone(), open);
+            if let Some(s) = old.strings.get(name).filter(|_| r.state == State::Read) {
+                r.seen = s.iter().map(|f| hash(f)).collect();
+            }
+            out.cards.insert(name.clone(), r);
         }
     }
     out
 }
 
-/// A person's word on one card, and nothing else changes. `read` and `unread` are refused while a witness it names is
-/// still open; `faulty` needs a reason, which is added to the card's (a gone witness's line is dropped). A card that is
-/// in no deck can only be marked faulty or unread.
+/// The entry of `name` in `base`, moved under that name when it was under another form of it that no card goes by.
+fn take_entry(base: &mut Baseline, cards: &[CardText], name: &str) -> Reviewed {
+    let known_as = cards.iter().find(|c| c.name == name).map_or(name, |c| &c.known_as);
+    let Some(key) = entry_key(&base.cards, name, known_as).cloned() else { return Reviewed::default() };
+    if key != name && !cards.iter().any(|c| c.name == key) {
+        base.cards.remove(&key).unwrap()
+    } else {
+        base.cards[&key].clone()
+    }
+}
+
+/// Puts a settled card back: its digest and strings as the card is now; an entry of a card in no deck with nothing to
+/// say goes.
+fn put_entry(base: &mut Baseline, cards: &[CardText], name: &str, mut r: Reviewed) {
+    r.seen.clear();
+    match cards.iter().find(|c| c.name == name) {
+        Some(c) => {
+            r.digest = c.digest.clone();
+            let now = c.findings();
+            if now.is_empty() {
+                base.strings.remove(name);
+            } else {
+                base.strings.insert(name.into(), now);
+            }
+            base.cards.insert(name.into(), r);
+        }
+        None => {
+            base.strings.remove(name);
+            if r.state == State::Unread && r.why.is_empty() {
+                base.cards.remove(name);
+            } else {
+                base.cards.insert(name.into(), r);
+            }
+        }
+    }
+}
+
+/// A person's word on one card, and nothing else changes. `read` and `unread` are refused while the card has a reason
+/// left ([`repaired`] takes them away one by one). `faulty` needs a reason, which is added to the card's; a witness that
+/// is gone stays as the fault it stood for. A card that is in no deck can only be marked faulty or unread.
 pub fn mark(
     cards: &[CardText],
     base: &Baseline,
@@ -1032,56 +1223,79 @@ pub fn mark(
     why: Option<&str>,
 ) -> Result<Baseline, String> {
     let mut out = base.clone();
-    let card = cards.iter().find(|c| c.name == name);
-    let mut r = out.cards.get(name).cloned().unwrap_or_default();
+    let mut r = take_entry(&mut out, cards, name);
     let why = why.map(str::trim).filter(|w| !w.is_empty());
     if state == State::Faulty {
         let why = why.ok_or("marking a card faulty needs --why TEXT")?;
         if let Some(w) = witness(why).filter(|w| !open.contains(*w)) {
             return Err(format!("{w} is not an open test"));
         }
-        r.why.retain(|w| !w.ends_with(GONE) && w != why);
+        for w in &mut r.why {
+            let dead = witness(w)
+                .filter(|t| !open.contains(*t))
+                .or_else(|| w.strip_suffix(GONE).and_then(|w| w.strip_prefix("witness ")));
+            if let Some(t) = dead {
+                *w = format!("the fault of the former witness {t}");
+            }
+        }
+        r.why.retain(|w| w != why);
         r.why.push(why.into());
     } else {
         if why.is_some() {
             return Err("--why goes with faulty".into());
         }
+        if state == State::Read && !cards.iter().any(|c| c.name == name) {
+            return Err(format!("{name} is in no deck: there is nothing to read it against"));
+        }
         if let Some(w) = r.why.iter().filter_map(|w| witness(w)).find(|w| open.contains(*w)) {
             return Err(format!("{name}: witness {w} is still open: repair the card and un-ignore the test first"));
         }
-        r.why.clear();
+        if !r.why.is_empty() {
+            return Err(format!(
+                "{name} still has reasons: once one is repaired, take it away with `{}`. Reasons:{}",
+                repaired_command(name, "NUMBER"),
+                listed(&r.why)
+            ));
+        }
     }
     r.state = state;
-    match card {
-        Some(c) => {
-            r.digest = c.digest.clone();
-            let now = c.findings();
-            if now.is_empty() {
-                out.strings.remove(name);
-            } else {
-                out.strings.insert(name.into(), now);
-            }
-        }
-        None if state == State::Read => {
-            return Err(format!("{name} is in no deck: there is nothing to read it against"));
-        }
-        None => {
-            out.strings.remove(name);
-        }
-    }
-    if card.is_none() && state == State::Unread {
-        out.cards.remove(name);
-    } else {
-        out.cards.insert(name.into(), r);
-    }
+    put_entry(&mut out, cards, name, r);
     Ok(out)
 }
 
-/// Put each card's review state on it. A "read" card that changed since it was read is not read.
+/// Takes one repaired reason off a card: `which` is its number in the list or its whole text. Refused for a witness that
+/// is still open. With the last one gone the card is "unread": "read" is a separate word. Returns the reason.
+pub fn repaired(
+    cards: &[CardText],
+    base: &Baseline,
+    open: &BTreeSet<String>,
+    name: &str,
+    which: &str,
+) -> Result<(Baseline, String), String> {
+    let mut out = base.clone();
+    let mut r = take_entry(&mut out, cards, name);
+    let number = which.parse::<usize>().ok().filter(|n| (1..=r.why.len()).contains(n)).map(|n| n - 1);
+    let Some(at) = number.or_else(|| r.why.iter().position(|w| w == which.trim())) else {
+        return Err(format!("{name} has no reason {which:?}. Reasons:{}", listed(&r.why)));
+    };
+    if let Some(w) = witness(&r.why[at]).filter(|w| open.contains(*w)) {
+        return Err(format!("{name}: witness {w} is still open: repair the card and un-ignore the test first"));
+    }
+    let taken = r.why.remove(at);
+    if r.why.is_empty() {
+        r.state = State::Unread;
+    }
+    put_entry(&mut out, cards, name, r);
+    Ok((out, taken))
+}
+
+/// Put each card's review state on it. A "read" card with a change or a new finding is not read.
 pub fn annotate(cards: &mut [CardText], base: &Baseline) {
     for c in cards {
-        if let Some(r) = base.cards.get(&c.name) {
-            c.review = if r.state == State::Read && r.digest != c.digest { State::Unread } else { r.state };
+        let key = entry_key(&base.cards, &c.name, &c.known_as);
+        if let Some(r) = key.map(|k| &base.cards[k]) {
+            let stale = r.digest != c.digest || !new_findings(c, key, base).is_empty();
+            c.review = if r.state == State::Read && stale { State::Unread } else { r.state };
             c.why = r.why.clone();
         }
     }
@@ -1108,6 +1322,8 @@ pub fn counts(cards: &[CardText]) -> String {
         out.push_str(&row);
         out.push('\n');
     }
+    let quiet = cards.iter().filter(|c| c.review == State::Unread && c.findings().is_empty()).count();
+    out.push_str(&format!("unread, nothing flagged: {quiet}\n"));
     out
 }
 

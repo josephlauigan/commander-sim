@@ -91,7 +91,6 @@ fn said(o: &Output) -> String {
 
 // ================================================================== a fault leaves the baseline without a decision
 #[test]
-#[ignore = "advt: a repaired witness's advice, --mark CARD read, drops the card's other faults unsaid, open"]
 fn a_repaired_witness_does_not_take_the_other_faults_along() {
     // one fault of a card is repaired; the check says to run `--mark CARD read`; the card's audit faults are still there
     let (base, all) = (baseline(), open());
@@ -115,7 +114,6 @@ fn a_repaired_witness_does_not_take_the_other_faults_along() {
 }
 
 #[test]
-#[ignore = "advt: --mark CARD read or unread prints nothing about the reasons it deletes, open"]
 fn the_mark_command_names_the_reasons_it_drops() {
     let reason = baseline().cards[MONDRAK].why[0].clone();
     for state in ["read", "unread"] {
@@ -126,7 +124,6 @@ fn the_mark_command_names_the_reasons_it_drops() {
 }
 
 #[test]
-#[ignore = "advt: a card written on two lines (both sides of a conflict kept) is read as its last line, open"]
 fn a_card_on_two_lines_is_refused() {
     // the advice for a conflict is "one line is one card: keep both sides' edits"
     let text = include_str!("fixtures/unread_known.json");
@@ -138,7 +135,6 @@ fn a_card_on_two_lines_is_refused() {
 }
 
 #[test]
-#[ignore = "advt: an open witness that no entry names passes, so a fault dropped by hand or in a merge is unseen, open"]
 fn an_open_witness_without_a_faulty_card_is_reported() {
     let (cards, open) = (fixture(), open());
     // Night's Whisper is settled by hand as `--mark` would refuse to: its witnesses are still ignored and failing
@@ -150,7 +146,6 @@ fn an_open_witness_without_a_faulty_card_is_reported() {
 }
 
 #[test]
-#[ignore = "advt: reasons on a card whose state is not faulty pass the check and the command deletes them, open"]
 fn reasons_of_a_card_that_is_not_faulty_are_reported() {
     let mut base = baseline();
     base.cards.get_mut(MONDRAK).unwrap().state = State::Unread; // a merge took one side's state and the other's reasons
@@ -161,7 +156,6 @@ fn reasons_of_a_card_that_is_not_faulty_are_reported() {
 }
 
 #[test]
-#[ignore = "advt: a read card stays read when the check finds something new in it, open"]
 fn a_read_card_with_a_new_finding_is_not_read() {
     let mut base = baseline();
     let name = "Lyra Dawnbringer";
@@ -174,7 +168,6 @@ fn a_read_card_with_a_new_finding_is_not_read() {
 
 // ================================================================== names
 #[test]
-#[ignore = "advt: an entry under the full name does not count when a deck lists the front face's name, open"]
 fn a_front_face_name_finds_the_cards_entry() {
     // the Godo and Winota lists (decklists/pool/retired) print "1 Shatterskull Smashing"; the kept entry is the full name
     let (front, full) = ("Shatterskull Smashing", "Shatterskull Smashing // Shatterskull, the Hammer Pass");
@@ -188,7 +181,6 @@ fn a_front_face_name_finds_the_cards_entry() {
 }
 
 #[test]
-#[ignore = "advt: --mark takes a card's name in another spelling and writes an entry no deck will ever use, open"]
 fn marking_a_name_in_another_spelling_marks_that_card() {
     for name in ["counterspell", "Counterspell "] {
         let p = Copy::new(|d| d);
@@ -229,7 +221,6 @@ fn marking_reads_its_arguments_right() {
 }
 
 #[test]
-#[ignore = "advt: the printed `--mark CARD faulty --why` leaves the dead witness's line until the baseline is written, open"]
 fn the_printed_command_settles_a_gone_witness() {
     // Night's Whisper's test was renamed: the check prints two commands, "repaired" and "if not"; the second one is run
     let (base, mut now) = (baseline(), open());
@@ -266,7 +257,6 @@ fn a_read_card_that_left_changed_and_came_back_is_unread() {
 
 // ================================================================== what the filters hide
 #[test]
-#[ignore = "advt: \"Sacrifice a land\" counts as read, but no engine path can pay it (Zuran Orb, Sylvan Safekeeper), open"]
 fn a_land_sacrifice_cost_is_named() {
     let base = baseline();
     let silent: Vec<&str> = fixture()
@@ -279,7 +269,6 @@ fn a_land_sacrifice_cost_is_named() {
 }
 
 #[test]
-#[ignore = "advt: a resolve hook that runs the compiled spell (Damn) hides the words that spell misses, open"]
 fn a_hook_that_runs_the_compiled_spell_hides_no_missing_word() {
     // Beast Within's second sentence: the compiled token keeps neither "green" nor "Beast"
     let more = "Destroy target creature. Its controller creates a 3/3 green Beast creature token.";
@@ -293,7 +282,6 @@ fn a_hook_that_runs_the_compiled_spell_hides_no_missing_word() {
 }
 
 #[test]
-#[ignore = "advt: a fetch land's two types are dropped from every line of the card, not only from its search, open"]
 fn a_fetch_lands_other_lines_keep_their_words() {
     let line = "Other Island creatures you control get +1/+1 and have first strike.";
     let island = |c: &CardText| c.missing.iter().any(|m| m.starts_with("missing word: \"island\"") && m.contains(line));
@@ -333,7 +321,6 @@ fn odd_rust_does_not_confuse_the_reader() {
 }
 
 #[test]
-#[ignore = "advt: a test in a module is recorded without the module, so its twin elsewhere in the file keeps it open, open"]
 fn a_modules_test_is_told_from_its_twin() {
     let p = Copy::new(|d| d);
     let f = p.0.join("rust/crates/sim-core/tests/card_text_x.rs");

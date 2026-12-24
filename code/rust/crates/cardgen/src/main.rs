@@ -12,7 +12,9 @@ const USAGE: &str = "usage:
                                                 --from-nothing: there is no file, and every review is lost
   cardgen audit --unread --mark CARD read|unread|faulty [--why TEXT]
                                                 a person's word on one card (faulty needs --why; read and unread are
-                                                refused while a witness of the card is open)
+                                                refused while the card has a reason left)
+  cardgen audit --unread --mark CARD --repaired REASON
+                                                take one repaired reason (its number or its text) off the card
                                                 how faithfully the cards are modeled; what is left to port;
                                                 --paths: each card's paths into the sim and its doubles
   cardgen validate                              check every pool deck and each of your decks, under its own format
@@ -176,11 +178,13 @@ fn audit(project: &Project, args: &mut Vec<String>) -> Result<(), String> {
     let write = flag(args, "--write-baseline");
     let from_nothing = flag(args, "--from-nothing");
     let why = opt(args, "--why")?;
+    let repaired = opt(args, "--repaired")?;
     let mark = match opt(args, "--mark")? {
+        Some(card) if repaired.is_some() => Some((card, String::new())),
         Some(card) => {
             let at = args.iter().position(|a| matches!(a.as_str(), "read" | "unread" | "faulty"));
-            let state = args.remove(at.ok_or("--mark CARD needs a state: read, unread or faulty")?);
-            Some((card, state))
+            let need = "--mark CARD needs a state (read, unread or faulty) or --repaired REASON";
+            Some((card, args.remove(at.ok_or(need)?)))
         }
         None => None,
     };
@@ -207,8 +211,11 @@ fn audit(project: &Project, args: &mut Vec<String>) -> Result<(), String> {
     if (write || mark.is_some()) && (!unread || json || mine || deck.is_some() || write && mark.is_some()) {
         return Err("--write-baseline and --mark go with --unread alone: the baseline covers every deck".into());
     }
-    if from_nothing && !write || why.is_some() && mark.is_none() {
-        return Err("--from-nothing goes with --write-baseline, --why with --mark".into());
+    if from_nothing && !write || (why.is_some() || repaired.is_some()) && mark.is_none() {
+        return Err("--from-nothing goes with --write-baseline, --why and --repaired with --mark".into());
+    }
+    if why.is_some() && repaired.is_some() {
+        return Err("--why goes with faulty, not with --repaired".into());
     }
     if unread {
         if !args.is_empty() {
@@ -232,18 +239,30 @@ fn audit(project: &Project, args: &mut Vec<String>) -> Result<(), String> {
         let open = u::open_tests(&project.root)?;
         let save =
             |base: &u::Baseline| std::fs::write(&path, base.render()).map_err(|e| format!("{}: {e}", path.display()));
-        if let Some((card, state)) = &mark {
-            let known = cards.iter().any(|c| c.name == *card) || base.cards.contains_key(card);
-            if !known && inp.cache.get(card).is_none() {
-                return Err(format!("{card}: no such card"));
+        if let Some((asked, state)) = &mark {
+            let cached = inp.cache.get(asked.trim()).and_then(|r| r.s("name"));
+            let card = &u::resolve_name(&cards, &base, asked, cached).ok_or(format!("{asked}: no such card"))?;
+            let left = |base: &u::Baseline| base.cards.get(card).map_or_else(Vec::new, |r| r.why.clone());
+            if let Some(which) = &repaired {
+                let (new, taken) = u::repaired(&cards, &base, &open, card, which)?;
+                save(&new)?;
+                let why = left(&new);
+                println!("{card}: took away: {taken}");
+                if why.is_empty() {
+                    println!("no reason left, so it is unread: read it, then `--mark \"{card}\" read`");
+                } else {
+                    println!("left:{}", u::listed(&why));
+                }
+                return Ok(());
             }
             let state = match state.as_str() {
                 "read" => u::State::Read,
                 "unread" => u::State::Unread,
                 _ => u::State::Faulty,
             };
-            save(&u::mark(&cards, &base, &open, card, state, why.as_deref())?)?;
-            println!("{card}: {}", state.name());
+            let new = u::mark(&cards, &base, &open, card, state, why.as_deref())?;
+            save(&new)?;
+            println!("{card}: {}{}", state.name(), u::listed(&left(&new)));
             return Ok(());
         }
         if write {
@@ -269,6 +288,15 @@ fn audit(project: &Project, args: &mut Vec<String>) -> Result<(), String> {
             .filter(|f| !selected || f.split(" | ").next().is_some_and(|n| shown.contains(n)))
             .collect();
         u::annotate(&mut cards, &base);
+        // the entries no card of a deck uses: kept reviews, some under names that nothing knows
+        let in_use: std::collections::BTreeSet<&String> =
+            cards.iter().filter_map(|c| u::entry_key(&base.cards, &c.name, &c.known_as)).collect();
+        let undecked: Vec<&String> = base.cards.keys().filter(|n| !in_use.contains(n)).collect();
+        let unknown: Vec<&str> = undecked
+            .iter()
+            .filter(|n| !built.cards.contains_key(n.as_str()) && inp.cache.get(n).is_none())
+            .map(|n| n.as_str())
+            .collect();
         if json {
             println!("{}", serde_json::to_string_pretty(&cards).map_err(|e| e.to_string())?);
             for line in &failures {
@@ -279,6 +307,10 @@ fn audit(project: &Project, args: &mut Vec<String>) -> Result<(), String> {
             println!("\nCheck against the baseline: {} line(s) to review", failures.len());
             for line in &failures {
                 println!("{line}");
+            }
+            if !selected {
+                println!("Entries for cards in no deck: {}", undecked.len());
+                println!("  of these, no known card has the name ({}): {}", unknown.len(), unknown.join("; "));
             }
         }
         return Ok(());

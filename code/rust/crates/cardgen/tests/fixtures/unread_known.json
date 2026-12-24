@@ -762,7 +762,7 @@
 
   "Earthcraft": ["clause: Tap an untapped creature you control: Untap target basic land"],
 
-  "Earthquake Dragon": ["clause: {2}{G}, Sacrifice a land: Return ~ from your graveyard to your hand","clause: ~ costs {X} less to cast, where X is the total mana value of Dragons you control"],
+  "Earthquake Dragon": ["clause: {2}{G}, Sacrifice a land: Return ~ from your graveyard to your hand","clause: ~ costs {X} less to cast, where X is the total mana value of Dragons you control","sacrifice cost: sacrifice a land [unread: land]"],
 
   "Echoes of Eternity": ["clause: If a triggered ability of a colorless spell you control or another colorless permanent you control triggers, that ability triggers an additional time","clause: Whenever you cast a colorless spell, copy it. You may choose new targets for the copy"],
 
@@ -2550,6 +2550,8 @@
 
   "Sylvan Library": ["clause: At the beginning of your draw step, you may draw two additional cards. If you do, choose two cards in your hand drawn this turn. For each of those cards, pay 4 life or put the card on top of your library.   [partly: if you do, choose two cards in your hand drawn this turn; for each of those cards, pay 4 life or put the card on top of your library]","trigger timing: the beginning of your draw step"],
 
+  "Sylvan Safekeeper": ["sacrifice cost: sacrifice a land [unread: land]"],
+
   "Syphon Mind": ["amount: card discarded this way","clause: Each other player discards a card. You draw a card for each card discarded this way.   [partly: each other player discards a card]"],
 
   "Syr Konrad, the Grim": ["clause: Whenever another creature dies, or a creature card is put into a graveyard from anywhere other than the battlefield, or a creature card leaves your graveyard, ~ deals 1 damage to each opponent"],
@@ -3104,6 +3106,8 @@
 
   "Zur the Enchanter": ["clause: Whenever Zur attacks, you may search your library for an enchantment card with mana value 3 or less, put it onto the battlefield, then shuffle","search filter: card with mana value 3 or less"],
 
+  "Zuran Orb": ["sacrifice cost: sacrifice a land [unread: land]"],
+
   "Zurgo Stormrender": ["clause: Mobilize 1","clause: Whenever a creature token you control leaves the battlefield, draw a card if it was attacking. Otherwise, each opponent loses 1 life"]
  },
  "cards": {
@@ -3157,7 +3161,7 @@
 
   "Ainok Strike Leader": {"state":"unread","oracle":"b637d6d1f015c976","printed":"24c1fd26f49ec8fc","tags":"pow=2 tgh=2 warrior","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"attack, named in engine code","data":"-"},
 
-  "Ajani, Sleeper Agent": {"state":"unread","oracle":"c0b6f31a305b0e9f","printed":"0d23eb89e8564046","tags":"leg","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code, options, walker","data":"walker +1 reveal the top card | -3 three +1/+1 counters | -6 emblem: poison per creature spell"},
+  "Ajani, Sleeper Agent": {"state":"faulty","why":["witness card_text_second::ajanis_hybrid_phyrexian_pip_takes_white","unread check 2026-12-23, rules: \"If life was paid, this planeswalker enters with two fewer loyalty counters\": nothing removes them (the same gap as Vraska; unreachable for Ajani while life cannot be paid)"],"oracle":"c0b6f31a305b0e9f","printed":"0d23eb89e8564046","tags":"leg","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code, options, walker","data":"walker +1 reveal the top card | -3 three +1/+1 counters | -6 emblem: poison per creature spell"},
 
   "Akroma's Will": {"state":"faulty","why":["audit 2026-12-23, rules: \"If you control a commander as you cast this spell\": the AI version checks the commander at resolution","audit 2026-12-23, ai: \"Choose one ... protection mode; instant\": AI casts it only after blocks on its own attack (double strike test); never the protection mode alone, never against a wipe or removal"],"oracle":"78e758726111a4f1","printed":"a01efbea1c773e09","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"hand_blocks, named in engine code, prio, resolve","data":"-"},
 
@@ -3325,7 +3329,7 @@
 
   "Awakening Zone": {"state":"faulty","why":["audit 2026-12-23, rules: \"you may create a 0/1 colorless Eldrazi Spawn\": Creation is forced (no may)"],"oracle":"fc36ea74ec32812f","printed":"b0495cda79429a4b","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"event upkeep, named in engine code, upkeep","data":"-"},
 
-  "Ayara, First of Locthwain": {"state":"faulty","why":["unread check 2026-12-23, rules: \"Sacrifice another black creature\": any creature may be sacrificed, whatever its colour"],"oracle":"4e04bbc21422fe06","printed":"6ea7ee90572a0b67","tags":"leg pow=2 tgh=3","dsl":"f84dd1ef81f71294","enters":"-","hooks":"","data":"-"},
+  "Ayara, First of Locthwain": {"state":"faulty","why":["unread check 2026-12-23, rules: \"Sacrifice another black creature\": any creature may be sacrificed, whatever its colour","unread check 2026-12-23, ai: \"{T}, Sacrifice another black creature: Draw a card\": the AI uses it only at its main phase and at the end of a turn, never in response, and sacrifices only a token or a permanent it rates under 3, never its commander"],"oracle":"4e04bbc21422fe06","printed":"6ea7ee90572a0b67","tags":"leg pow=2 tgh=3","dsl":"f84dd1ef81f71294","enters":"-","hooks":"","data":"-"},
 
   "Azorius Chancery": {"state":"unread","oracle":"0d3ebe46e100ccdc","printed":"392c783e430e4a96","tags":"amt=2 bounceland c=WU t","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"","data":"-"},
 
@@ -3361,7 +3365,7 @@
 
   "Barrin, Master Wizard": {"state":"faulty","why":["audit 2026-12-23, rules: \"Sacrifice a permanent\": Only non-land permanents other than Barrin are offered: lands, Barrin itself and Treasure/Clue tokens cannot be sacrificed","audit 2026-12-23, person: \"Sacrifice a permanent\": Same list for a person: cannot sacrifice a land or Barrin","audit 2026-12-23, ai: \"{2}, Sacrifice a permanent: bounce\": Used only at main/end of turn (never in response), at most 3 times a turn, fodder only tokens or permanents of value under 3","audit 2026-12-23, ai: \"Sacrifice a permanent\": AI never sacrifices the commander here: the AI never sacrifices its commander here"],"oracle":"aa561f754635d912","printed":"410a3d89e8aba5aa","tags":"human leg pow=1 wizard","dsl":"7d3d4a9a252540ff","enters":"-","hooks":"","data":"-"},
 
-  "Bartolomé del Presidio": {"state":"faulty","why":["unread check 2026-12-23, rules: \"Sacrifice another creature or artifact\": only creatures may be sacrificed"],"oracle":"5c6bcfdd4af76a42","printed":"2e64640231b04a54","tags":"leg pow=2 tgh=1","dsl":"00a97a79922b3568","enters":"-","hooks":"","data":"-"},
+  "Bartolomé del Presidio": {"state":"faulty","why":["unread check 2026-12-23, rules: \"Sacrifice another creature or artifact\": only creatures may be sacrificed","unread check 2026-12-23, ai: \"Sacrifice another creature or artifact\": the AI uses it only at its main phase and at the end of a turn, never in response, and sacrifices only a token or a permanent it rates under 3, never its commander","unread check 2026-12-23, rules: \"Sacrifice another creature or artifact\": Treasure and Clue tokens (counts on the player) cannot be sacrificed, AI and person"],"oracle":"5c6bcfdd4af76a42","printed":"2e64640231b04a54","tags":"leg pow=2 tgh=1","dsl":"00a97a79922b3568","enters":"-","hooks":"","data":"-"},
 
   "Basalt Monolith": {"state":"faulty","why":["audit 2026-12-23, rules: \"This artifact doesn't untap during your untap step\": record has only rock 3:C, no nountap tag, so the untap step untaps it: {C}{C}{C} every turn","audit 2026-12-23, ai: \"{3}: Untap this artifact (Kinnan loop)\": kinnan_basalt needs a mana sink of Walking Ballista/Urza/Thrasios; with none the infinite-mana loop is never taken and Kinnan's own {5}{G}{U} is not trea...","audit 2026-12-23, ai: \"{3}: Untap this artifact\": outside combos the dsl untap scores 0.3 minus mana cost, so no AI ever pays {3} to untap (matters once the untap-step bug is fixed)"],"oracle":"39533fc0a0a63d9f","printed":"a5472a5360135a36","tags":"rock=3:C","dsl":"e3101fa480fe9a1a","enters":"-","hooks":"named in engine code","data":"-"},
 
@@ -3549,7 +3553,7 @@
 
   "Brightstone Ritual": {"state":"unread","oracle":"e8afebbb805dfdd7","printed":"d659cb41aebeca60","tags":"","dsl":"db467dbda6f90375","enters":"-","hooks":"","data":"-"},
 
-  "Brilliant Restoration": {"state":"faulty","why":["witness card_text_pool::brilliant_restoration_returns_enchantments"],"oracle":"f87b211c14250a56","printed":"b4dad7b2715e3f5b","tags":"rean=evil","dsl":"c19b918d12c7d83b","enters":"-","hooks":"","data":"-"},
+  "Brilliant Restoration": {"state":"faulty","why":["witness card_text_pool::brilliant_restoration_returns_enchantments","witness card_text_second::a_persons_brilliant_restoration_returns_artifacts_and_enchantments"],"oracle":"f87b211c14250a56","printed":"b4dad7b2715e3f5b","tags":"rean=evil","dsl":"c19b918d12c7d83b","enters":"-","hooks":"","data":"-"},
 
   "Brimaz, King of Oreskos": {"state":"unread","oracle":"83c2e8d83c2fd2cf","printed":"54dcb3fca0936cf3","tags":"leg pow=3 tgh=4 vig","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"attack, blocks, event attack, event blocks, named in engine code","data":"-"},
 
@@ -3625,7 +3629,7 @@
 
   "Carrion Feeder": {"state":"faulty","why":["audit 2026-12-23, ai: \"Sacrifice a creature\": AI never sacrifices the commander here: the AI never feeds its commander to it, even in response to exile"],"oracle":"e1f8679267299406","printed":"bb06f909db6ba8a0","tags":"noatk noblock pow=1 sac","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code","data":"-"},
 
-  "Cartel Aristocrat": {"state":"faulty","why":["audit 2026-12-23, person: \"Sacrifice another creature: protection from the color of your choice\": A person has no ability on it at all (not in cards::abilities, no dsl, no hook): the outlet cannot be used","audit 2026-12-23, rules: \"gains protection from the color of your choice until end of turn\": Protection exists only as a counter to targeted coloured removal; it gives no combat protection (unblockable by that colour,...","audit 2026-12-23, ai: \"protection from a color\": The AI never activates it to get through or survive combat","audit 2026-12-23, ai: \"Sacrifice another creature\": AI never sacrifices the commander here"],"oracle":"1da69b7da144bb72","printed":"b4522d5d34be0d3a","tags":"human pow=2 sac","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code","data":"-"},
+  "Cartel Aristocrat": {"state":"faulty","why":["audit 2026-12-23, person: \"Sacrifice another creature: protection from the color of your choice\": A person has no ability on it at all (not in cards::abilities, no dsl, no hook): the outlet cannot be used","audit 2026-12-23, rules: \"gains protection from the color of your choice until end of turn\": Protection exists only as a counter to targeted coloured removal; it gives no combat protection (unblockable by that colour,...","audit 2026-12-23, ai: \"protection from a color\": The AI never activates it to get through or survive combat","audit 2026-12-23, ai: \"Sacrifice another creature\": AI never sacrifices the commander here","witness card_text_second::a_copy_of_an_outlet_is_not_sacrificed_to_itself"],"oracle":"1da69b7da144bb72","printed":"b4522d5d34be0d3a","tags":"human pow=2 sac","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code","data":"-"},
 
   "Cartographer's Survey": {"state":"unread","oracle":"fca05fc0b1f8981b","printed":"b1d777363e828f76","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"event resolve, named in engine code, prio, resolve, spell prio","data":"-"},
 
@@ -3903,7 +3907,7 @@
 
   "Dazzling Angel": {"state":"unread","oracle":"5bc80879e15daeb8","printed":"3470e9a70eca8bce","tags":"fly pow=2 tgh=3","dsl":"d9ce93e793648f86","enters":"-","hooks":"","data":"-"},
 
-  "Deadapult": {"state":"faulty","why":["unread check 2026-12-23, rules: \"{R}, Sacrifice a Zombie\": any permanent may be sacrificed"]},
+  "Deadapult": {"state":"faulty","why":["unread check 2026-12-23, rules: \"{R}, Sacrifice a Zombie\": any permanent may be sacrificed","unread check 2026-12-23, ai: \"{R}, Sacrifice a Zombie: 2 damage to any target\": the AI uses it only at its main phase and at the end of a turn, never in response, and sacrifices only a token or a permanent it rates under 3, never its commander"]},
 
   "Deadly Dispute": {"state":"faulty","why":["audit 2026-12-23, rules: \"sacrifice an artifact or creature\": artifact lands (in Player::lands) cannot be sacrificed","audit 2026-12-23, person: \"sacrifice an artifact or creature\": artifact lands are not offered","audit 2026-12-23, ai: \"Instant\": AI casts it only in its main phases, never in response to removal or at end of turn","audit 2026-12-23, ai: \"sacrifice a creature\": AI never sacrifices the commander here"],"oracle":"58d10c8812df0c5c","printed":"1b42a7ea56f4db0f","tags":"draw=2 fill=dispute","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code","data":"-"},
 
@@ -3927,7 +3931,7 @@
 
   "Deflecting Swat": {"state":"faulty","why":["audit 2026-12-23, person: \"choose new targets for target spell or ability\": only items whose target is a permanent: no player targets, no counterspells on the stack","audit 2026-12-23, ai: \"target spell or ability\": AI casts it only against removal aimed at its own key permanent; never in counter wars","audit 2026-12-23, rules: \"new targets must be legal\": AI redirect applies the removal to any of the caster's permanents, not checking the spell's target restriction"],"oracle":"2d5c6d94b27f2ec2","printed":"d7c11339ecf415ae","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code","data":"-"},
 
-  "Defy Death": {"state":"unread","oracle":"4fb18aa71eed888a","printed":"975c2dced2648ec8","tags":"rean=evil","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code, prio, resolve","data":"-"},
+  "Defy Death": {"state":"faulty","why":["witness card_text_second::a_persons_defy_death_gives_counters_to_an_angel_only"],"oracle":"4fb18aa71eed888a","printed":"975c2dced2648ec8","tags":"rean=evil","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code, prio, resolve","data":"-"},
 
   "Delayed Blast Fireball": {"state":"unread","oracle":"4544f1948d5434b9","printed":"e06f210df6bc73ad","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"hand_options, named in engine code, prio, resolve, self_cast, self_cost","data":"-"},
 
@@ -3935,7 +3939,7 @@
 
   "Delney, Streetwise Lookout": {"state":"unread","oracle":"ff57d1583c58fb51","printed":"7edbca351450503f","tags":"human leg pow=2","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code","data":"-"},
 
-  "Demon of Fate's Design": {"state":"faulty","why":["unread check 2026-12-23, person: \"cast an enchantment spell by paying life equal to its mana value\": refused unless 12 or more life remains after paying","unread check 2026-12-23, ai: \"{2}{B}, Sacrifice another enchantment: +X/+0\": the AI is offered it in neither main phase and has no combat window for it"],"oracle":"22cbe4b99e45381d","printed":"e7b862f8aaa220c6","tags":"bomb=6 fly pow=6 trample","dsl":"f3a955d6d48fc1bb","enters":"-","hooks":"named in engine code, options","data":"-"},
+  "Demon of Fate's Design": {"state":"faulty","why":["unread check 2026-12-23, person: \"cast an enchantment spell by paying life equal to its mana value\": refused unless 12 or more life remains after paying","unread check 2026-12-23, ai: \"{2}{B}, Sacrifice another enchantment: +X/+0\": the AI activates it in its main phase when its only other choice is to stop, giving up a cheap enchantment for a pump it has no use for; it has no combat window for it"],"oracle":"22cbe4b99e45381d","printed":"e7b862f8aaa220c6","tags":"bomb=6 fly pow=6 trample","dsl":"f3a955d6d48fc1bb","enters":"-","hooks":"named in engine code, options","data":"-"},
 
   "Demon's Disciple": {"state":"unread","oracle":"ec88eccbd6431df1","printed":"13a48846a7f91f10","tags":"human pow=3 tgh=1","dsl":"84af96099cd4d0bf","enters":"-","hooks":"","data":"-"},
 
@@ -3989,7 +3993,7 @@
 
   "Dismantling Wave": {"state":"unread","oracle":"c6aee21eb3ee6498","printed":"03cd05c008159142","tags":"rem=destroy tgt=nl","dsl":"6afa7f4079289ed5","enters":"-","hooks":"hand_options, named in engine code","data":"-"},
 
-  "Dismember": {"state":"faulty","why":["audit 2026-12-23, rules: \"Target creature gets -5/-5 until end of turn\": only 'dies if toughness <=5'; a bigger creature gets no -5/-5 at all","audit 2026-12-23, ai: \"-5/-5\": AI never uses it to shrink a creature in combat","audit 2026-12-23, ai: \"{B/P} paid with 2 life\": AI pays life only while above 10"],"oracle":"f6c820cea155a91c","printed":"b564b78d7ac44583","tags":"rem=shrink5 tgt=c","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"","data":"-"},
+  "Dismember": {"state":"faulty","why":["audit 2026-12-23, rules: \"Target creature gets -5/-5 until end of turn\": only 'dies if toughness <=5'; a bigger creature gets no -5/-5 at all","audit 2026-12-23, ai: \"-5/-5\": AI never uses it to shrink a creature in combat","audit 2026-12-23, ai: \"{B/P} paid with 2 life\": AI pays life only while above 10","witness card_text_second::a_person_can_pay_life_for_a_targeted_phyrexian_spell"],"oracle":"f6c820cea155a91c","printed":"b564b78d7ac44583","tags":"rem=shrink5 tgt=c","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"","data":"-"},
 
   "Dispel": {"state":"faulty","why":["audit 2026-12-23, rules: \"Counter target instant spell.\": tag ctr=ise also accepts sorceries and noncreature enchantments, for AI and person","witness card_text_pool::dispel_rejects_sorceries"],"oracle":"4f413bd79f31a3ae","printed":"a4581099015d0e69","tags":"ctr=ise","dsl":"84102b9d318cd4d0","enters":"-","hooks":"","data":"-"},
 
@@ -4001,9 +4005,9 @@
 
   "Divine Visitation": {"state":"unread","oracle":"3ab699b6ca4c53fc","printed":"fb1fb5a2a29dccf3","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code, prio","data":"-"},
 
-  "Dizzy Spell": {"state":"faulty","why":["audit 2026-12-23, rules: \"Discard this card\": transmute moves it to the graveyard directly: no discard event, and the ability is not on the stack","audit 2026-12-23, person: \"Target creature gets -3/-0\": a person casting it is asked for no target (no spec, no Rem tag, no dsl), so it resolves doing nothing","audit 2026-12-23, person: \"Transmute only as a sorcery\": a person is offered transmute whenever they have priority on their own turn (upkeep, combat, spell on stack)","audit 2026-12-23, ai: \"search for a card with the same mana value\": no Vivi plan file or wish list, so the AI cannot know which mana-value-1 card to fetch (Curiosity with Vivi out)"]},
+  "Dizzy Spell": {"state":"faulty","why":["audit 2026-12-23, rules: \"Discard this card\": transmute moves it to the graveyard directly: no discard event, and the ability is not on the stack","audit 2026-12-23, person: \"Target creature gets -3/-0\": a person casting it is asked for no target (no spec, no Rem tag, no dsl), so it resolves doing nothing","audit 2026-12-23, person: \"Transmute only as a sorcery\": a person is offered transmute whenever they have priority on their own turn (upkeep, combat, spell on stack)","audit 2026-12-23, ai: \"search for a card with the same mana value\": no Vivi plan file or wish list, so the AI cannot know which mana-value-1 card to fetch (Curiosity with Vivi out)","unread check 2026-12-23, person: \"Search your library for a card with the same mana value\": a person's transmute search does not count as a search","unread check 2026-12-23, ai: \"Target creature gets -3/-0 until end of turn\": the AI never casts it for this"]},
 
-  "Dockside Chef": {"state":"faulty","why":["unread check 2026-12-23, rules: \"Sacrifice an artifact or creature\": the Chef cannot sacrifice itself"]},
+  "Dockside Chef": {"state":"faulty","why":["unread check 2026-12-23, rules: \"Sacrifice an artifact or creature\": the Chef cannot sacrifice itself","witness card_text_second::an_artifact_token_kept_as_a_count_can_be_sacrificed","unread check 2026-12-23, ai: \"{1}{B}, Sacrifice an artifact or creature: Draw a card\": the AI uses it only at its main phase and at the end of a turn, never in response, and sacrifices only a token or a permanent it rates under 3, never its commander"]},
 
   "Dockside Extortionist": {"state":"faulty","why":["challenge F7: \"any color\" gives only the commander's colours","challenge F10: an Incubator token is not counted as an artifact","witness card_text_challenge::dockside_counts_an_incubator_token"],"oracle":"6716e533bed3eeca","printed":"2913585eca3532db","tags":"pow=1 tgh=2","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"etb, named in engine code, prio","data":"-"},
 
@@ -4081,7 +4085,7 @@
 
   "Earthcraft": {"state":"faulty","why":["audit 2026-12-23, person: \"Tap an untapped creature you control: Untap target basic land\": only the AI option hook: person can use it only in own turn when a sink exists, and creature and land are chosen for them","audit 2026-12-23, ai: \"Tap an untapped creature\": never taps a mana creature and only untaps an already tapped basic, so a mana dork plus an enchanted or bounced basic (net mana) is missed; no instant-window use"],"oracle":"cd09dbda1c181251","printed":"82e20581061dd762","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code, options","data":"-"},
 
-  "Earthquake Dragon": {"state":"unread","oracle":"071a06a7377d8235","printed":"e054ca2d4f810f31","tags":"bomb=9 fly pow=10 trample","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"gy_options, named in engine code, self_cost","data":"-"},
+  "Earthquake Dragon": {"state":"faulty","why":["witness card_text_second::earthquake_dragon_returns_from_the_graveyard"],"oracle":"071a06a7377d8235","printed":"e054ca2d4f810f31","tags":"bomb=9 fly pow=10 trample","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"gy_options, named in engine code, self_cost","data":"-"},
 
   "Echoes of Eternity": {"state":"faulty","why":["audit 2026-12-23, rules: \"colorless triggers trigger an additional time; copy colorless spells you cast\": Both abilities unparsed, no code","audit 2026-12-23, ai: \"cast Echoes\": Worth 0, never cast","audit 2026-12-23, person: \"choose new targets for the copy\": No copy, no prompt"],"oracle":"3f6077e2d90d9e33","printed":"89caa8ef471efc28","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"","data":"-"},
 
@@ -4195,7 +4199,7 @@
 
   "Enlightened Tutor": {"state":"faulty","why":["audit 2026-12-23, ai: \"Instant ... put that card on top\": tagged tut=any without top/seal, so no end-of-turn cast; AI casts it at sorcery timing"],"oracle":"7ff620972c0a1a57","printed":"169e41742116a505","tags":"tut=any","dsl":"bfe8cbb52aecc200","enters":"-","hooks":"named in engine code","data":"-"},
 
-  "Entish Restoration": {"state":"read","oracle":"8e246de69728696e","printed":"1846af186c9d4daf","tags":"","dsl":"31c295fabbffe111","enters":"-","hooks":"named in engine code, resolve","data":"-"},
+  "Entish Restoration": {"state":"faulty","why":["witness card_text_second::a_snow_covered_basic_is_a_basic_land_card"],"oracle":"8e246de69728696e","printed":"1846af186c9d4daf","tags":"","dsl":"31c295fabbffe111","enters":"-","hooks":"named in engine code, resolve","data":"-"},
 
   "Entomb": {"state":"faulty","why":["audit 2026-12-23, rules: \"put that card into your graveyard\": Neither the AI's nor the person's Entomb fires Event::CardsToGy, so Syr Konrad and other graveyard-arrival triggers miss it","audit 2026-12-23, ai: \"Search your library for a card\": AI only considers creature cards, and casts only with a reanimation spell or Unearth in hand or a self-returning creature in the library; it never bins enchantme..."],"oracle":"c5eaf355ee57f2e0","printed":"010e877b2f035225","tags":"fill=entomb","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"hand_options, named in engine code, resolve","data":"-"},
 
@@ -4207,7 +4211,7 @@
 
   "Eris, Roar of the Storm": {"state":"unread","oracle":"3d7d3e16d2a41f15","printed":"b89855a200b1c23b","tags":"eris fly leg pow=4","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code","data":"-"},
 
-  "Erode": {"state":"read","oracle":"f00c6c5ab7329d0c","printed":"c0fc65ce0fde5515","tags":"rem=destroy tgt=cp","dsl":"fa11847db6f83283","enters":"-","hooks":"named in engine code, resolve","data":"-"},
+  "Erode": {"state":"faulty","why":["witness card_text_second::erodes_search_is_a_search","witness card_text_second::a_snow_covered_basic_is_a_basic_land_card"],"oracle":"f00c6c5ab7329d0c","printed":"c0fc65ce0fde5515","tags":"rem=destroy tgt=cp","dsl":"fa11847db6f83283","enters":"-","hooks":"named in engine code, resolve","data":"-"},
 
   "Errant Doomsayers": {"state":"unread","oracle":"54d75d7f8b924830","printed":"c8827b867a2fd5a6","tags":"human noatk pow=1","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"event options, named in engine code, options","data":"-"},
 
@@ -4327,7 +4331,7 @@
 
   "Field of the Dead": {"state":"faulty","why":["audit 2026-12-23, rules: \"create a 2/2 black Zombie creature token\": the token has no creature type (no Zombie)","audit 2026-12-23, rules: \"Whenever this land or another land you control enters, if ...\": tokens are made inside landfall with no trigger window, so it can't be responded to and the seven-names condition is not re-che..."],"oracle":"d3e4b75d56f6fe2f","printed":"858a47286c0a0696","tags":"c=C fotd t","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code","data":"-"},
 
-  "Fiend Artisan": {"state":"faulty","why":["unread check 2026-12-23, rules: \"creature card with mana value X or less\": X is not applied: any creature card can be fetched (X=3 offers a six-drop)"],"oracle":"5a354053a30b29b6","printed":"f13e35a610e3fa8e","tags":"pow=1","dsl":"a980bcaedf3d277b","enters":"-","hooks":"","data":"-"},
+  "Fiend Artisan": {"state":"faulty","why":["unread check 2026-12-23, rules: \"creature card with mana value X or less\": X is not applied: any creature card can be fetched (X=3 offers a six-drop)","witness card_text_second::fiend_artisans_hybrid_mana_takes_green","unread check 2026-12-23, rules: \"then shuffle\": a compiled search neither shuffles nor counts as a search (Archivist of Oghma, Wan Shi Tong), AI and person; card_text_second::a_compiled_search_is_a_search shows it on Moonsilver Key","witness card_text_second::fiend_artisans_search_is_a_sorcery_for_a_person"],"oracle":"5a354053a30b29b6","printed":"f13e35a610e3fa8e","tags":"pow=1","dsl":"a980bcaedf3d277b","enters":"-","hooks":"","data":"-"},
 
   "Fiend Hunter": {"state":"unread","oracle":"a517ad5194baf5e5","printed":"355e4e9ef2d5b5c4","tags":"human pow=1 tgh=3","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"etb, leaves, named in engine code","data":"-"},
 
@@ -4473,11 +4477,11 @@
 
   "Geralf's Messenger": {"state":"unread","oracle":"10fea46aaa0a3c0b","printed":"ac2b81f6e6d86bf6","tags":"pow=3 tgh=2","dsl":"ff0932843c0ba276","enters":"-","hooks":"named in engine code","data":"-"},
 
-  "Get Lost": {"state":"faulty","why":["unread check 2026-12-23, rules: \"Its controller creates two Map tokens\": no Map token is made"],"oracle":"7fcf7c19a68914ea","printed":"debda65f778fcba1","tags":"rem=destroy tgt=cep","dsl":"bf13dfdb5ec952d1","enters":"-","hooks":"named in engine code, resolve","data":"-"},
+  "Get Lost": {"state":"faulty","why":["unread check 2026-12-23, rules: \"Its controller creates two Map tokens\": no Map token is made","witness card_text_second::get_lost_does_nothing_when_its_target_is_gone"],"oracle":"7fcf7c19a68914ea","printed":"debda65f778fcba1","tags":"rem=destroy tgt=cep","dsl":"bf13dfdb5ec952d1","enters":"-","hooks":"named in engine code, resolve","data":"-"},
 
   "Geth's Grimoire": {"state":"unread","oracle":"11ed6403c99df803","printed":"881527eb0dad608e","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"discard, event discard, named in engine code","data":"-"},
 
-  "Ghave, Guru of Spores": {"state":"faulty","why":["unread check 2026-12-23, rules: \"{1}, Sacrifice a creature\": Ghave cannot sacrifice itself"]},
+  "Ghave, Guru of Spores": {"state":"faulty","why":["unread check 2026-12-23, rules: \"{1}, Sacrifice a creature\": Ghave cannot sacrifice itself","witness card_text_second::ghave_enters_with_five_counters_and_makes_a_saproling","unread check 2026-12-23, ai: \"{1}, Remove a +1/+1 counter\" and \"{1}, Sacrifice a creature\": the AI is offered neither ability in its main phase (counters on Ghave, a creature token and mana available)"]},
 
   "Ghostly Flicker": {"state":"unread","oracle":"99c21fe240e069bc","printed":"cb9a9bc68b18f86a","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"hand_options, named in engine code, prio, resolve","data":"-"},
 
@@ -4615,7 +4619,7 @@
 
   "Guardian Project": {"state":"read","oracle":"d71d63f459e5c691","printed":"7ceae780004a09ae","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"etb, event etb, named in engine code","data":"checks_on_trigger=etb"},
 
-  "Gut Shot": {"state":"faulty","why":["audit 2026-12-23, rules: \"1 damage to any target\": creatures and players only: a planeswalker or battle can't be targeted (tgt=c)","audit 2026-12-23, person: \"any target\": planeswalkers are not in the person's target list","audit 2026-12-23, ai: \"1 damage to any target\": the AI shoots only toughness-1 creatures (value 0.9+) or a lethal face; never a planeswalker, and never as a noncreature spell to trigger Vivi (or draw with Niv/Thor)"]},
+  "Gut Shot": {"state":"faulty","why":["audit 2026-12-23, rules: \"1 damage to any target\": creatures and players only: a planeswalker or battle can't be targeted (tgt=c)","audit 2026-12-23, person: \"any target\": planeswalkers are not in the person's target list","audit 2026-12-23, ai: \"1 damage to any target\": the AI shoots only toughness-1 creatures (value 0.9+) or a lethal face; never a planeswalker, and never as a noncreature spell to trigger Vivi (or draw with Niv/Thor)","witness card_text_second::a_person_can_pay_life_for_a_targeted_phyrexian_spell"]},
 
   "Guttersnipe": {"state":"unread","oracle":"52480b8985526a5f","printed":"39093b6a00384db0","tags":"noatk ping=2 pow=2 shaman","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"","data":"-"},
 
@@ -4691,7 +4695,7 @@
 
   "Heroic Intervention": {"state":"faulty","why":["audit 2026-12-23, rules: \"Permanents you control gain hexproof and indestructible until end of turn\": No lasting effect: the AI's response only saves the one targeted permanent (or one wipe); a second removal that tur...","audit 2026-12-23, rules: \"Instant (can be countered)\": The AI's protection cast gets no counter window","audit 2026-12-23, ai: \"Permanents you control gain hexproof and indestructible\": Only cast against targeted removal or a wipe; never in combat","audit 2026-12-23, person: \"Permanents you control gain hexproof and indestructible\": No person handler and nothing reads tag prot=hi on resolution: a person's cast does nothing"],"oracle":"6dd18da4d66cda5e","printed":"7116ee07b4500611","tags":"prot=hi","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code","data":"-"},
 
-  "Heroic Return": {"state":"faulty","why":["unread check 2026-12-23, person: \"Return target creature card from your graveyard\": the card is picked for the person"],"oracle":"e4181441ed5999bb","printed":"95f5b3e4b4b286aa","tags":"rean=evil","dsl":"bdf2d62d97bcd3c3","enters":"-","hooks":"named in engine code, resolve, self_cost","data":"-"},
+  "Heroic Return": {"state":"faulty","why":["witness card_text_second::a_persons_heroic_return_gives_counters_to_a_hero_only"],"oracle":"e4181441ed5999bb","printed":"95f5b3e4b4b286aa","tags":"rean=evil","dsl":"bdf2d62d97bcd3c3","enters":"-","hooks":"named in engine code, resolve, self_cost","data":"-"},
 
   "Heroic Sacrifice": {"state":"unread","oracle":"ba5c3878c9a5cb35","printed":"9553f7a1c0ada5c7","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"hand_defend, named in engine code, resolve","data":"-"},
 
@@ -4763,7 +4767,7 @@
 
   "Impact Tremors": {"state":"unread","oracle":"ff52b3e869d29d77","printed":"a4606a0be4b39834","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"etb, event etb, named in engine code, pval, tokens_enter","data":"pval=5; enter_trigger=tokens_enter"},
 
-  "Imperial Recruiter": {"state":"faulty","why":["audit 2026-12-23, ai: \"search your library for a creature card with power 2 or less\": no Vivi plan file or wish list, so the AI cannot know to fetch Tandem Lookout (the combo creature); it takes the highest generic pr..."]},
+  "Imperial Recruiter": {"state":"faulty","why":["audit 2026-12-23, ai: \"search your library for a creature card with power 2 or less\": no Vivi plan file or wish list, so the AI cannot know to fetch Tandem Lookout (the combo creature); it takes the highest generic pr...","witness card_text_second::a_persons_tutor_is_a_search"]},
 
   "Imperial Seal": {"state":"faulty","why":["challenge F16: a person's search is not seen as a search","challenge F17: a person may find nothing with an unrestricted search","witness card_text_challenge::a_persons_search_is_a_search","witness card_text_challenge::an_unrestricted_search_must_find_a_card"],"oracle":"6daaa87b8d4aabb8","printed":"6b7a5268fa8be2ec","tags":"seal","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code","data":"-"},
 
@@ -4781,7 +4785,7 @@
 
   "Indebted Spirit": {"state":"unread","oracle":"9bf5038caf05539a","printed":"4e09176992f6a487","tags":"pow=1","dsl":"d2360ee9f36a2993","enters":"-","hooks":"hand_options, named in engine code","data":"-"},
 
-  "Indulgent Aristocrat": {"state":"faulty","why":["unread check 2026-12-23, rules: \"{2}, Sacrifice a creature\": the Aristocrat cannot sacrifice itself"],"oracle":"2e6faad60aedc972","printed":"295c682c8ef2654d","tags":"lifelink pow=1","dsl":"4248551645703d94","enters":"-","hooks":"","data":"-"},
+  "Indulgent Aristocrat": {"state":"faulty","why":["unread check 2026-12-23, rules: \"{2}, Sacrifice a creature\": the Aristocrat cannot sacrifice itself","unread check 2026-12-23, ai: \"{2}, Sacrifice a creature\": the AI uses it only at its main phase and at the end of a turn, never in response, and sacrifices only a token or a permanent it rates under 3, never its commander"],"oracle":"2e6faad60aedc972","printed":"295c682c8ef2654d","tags":"lifelink pow=1","dsl":"4248551645703d94","enters":"-","hooks":"","data":"-"},
 
   "Inexorable Tide": {"state":"unread","oracle":"93b2d20b053389cd","printed":"18413bfddefb8d25","tags":"prolif prolifall","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"cast, event cast, named in engine code","data":"-"},
 
@@ -4953,7 +4957,7 @@
 
   "Kozilek, the Great Distortion": {"state":"faulty","why":["audit 2026-12-23, rules: \"Discard a card with mana value X: Counter target spell with mana value X\": modelled as tag ctr=any: Kozilek himself is cast from hand at instant speed as a counterspell against any spell, the...","audit 2026-12-23, rules: \"When you cast this spell, if you have fewer than seven cards in hand, draw cards equal to the difference\": not implemented","audit 2026-12-23, ai: \"cast Kozilek\": the ctr tag makes the AI priority 0: it never casts him as a creature, only as a 'counter'","audit 2026-12-23, person: \"cast Kozilek\": person is refused: 'counters a spell: cast it when a spell you can counter is cast'","audit 2026-12-23, person: \"Discard a card with mana value X\": never offered"],"oracle":"5a7cade734737bfe","printed":"c9b0df0049c7f1a3","tags":"bomb=9 ctr=any leg pow=12","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"","data":"-"},
 
-  "Krark-Clan Ironworks": {"state":"faulty","why":["unread check 2026-12-23, rules: \"Sacrifice an artifact\": the Ironworks cannot sacrifice itself"]},
+  "Krark-Clan Ironworks": {"state":"faulty","why":["unread check 2026-12-23, rules: \"Sacrifice an artifact\": the Ironworks cannot sacrifice itself","witness card_text_second::an_artifact_token_kept_as_a_count_can_be_sacrificed"]},
 
   "Kraum, Ludevic's Opus": {"state":"read","oracle":"474cafd23acd589b","printed":"5272cef384f8721f","tags":"fly haste leg pow=4","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"cast, etb, named in engine code","data":"at_once=etb"},
 
@@ -5133,9 +5137,9 @@
 
   "Marble Diamond": {"state":"unread","oracle":"8f6c9a3bc09a8d2f","printed":"66dad15ac0be9733","tags":"rock=1:W","dsl":"c9aa592cd5f653bd","enters":"-","hooks":"","data":"-"},
 
-  "March of Otherworldly Light": {"state":"faulty","why":["unread check 2026-12-23, rules: \"Exile target artifact, creature, or enchantment\": only creatures can be targeted"],"oracle":"465f61a1114b5b60","printed":"22befa98e4cd1ee4","tags":"rem=exile tgt=c","dsl":"14b1b567a705035b","enters":"-","hooks":"","data":"-"},
+  "March of Otherworldly Light": {"state":"faulty","why":["unread check 2026-12-23, rules: \"Exile target artifact, creature, or enchantment\": only creatures can be targeted","witness card_text_second::a_person_can_cast_march_of_otherworldly_light","witness card_text_second::march_of_otherworldly_light_needs_x"],"oracle":"465f61a1114b5b60","printed":"22befa98e4cd1ee4","tags":"rem=exile tgt=c","dsl":"14b1b567a705035b","enters":"-","hooks":"","data":"-"},
 
-  "Mardu Ascendancy": {"state":"faulty","why":["unread check 2026-12-23, rules: \"Whenever a nontoken creature you control attacks\": an attacking token makes a Goblin too"],"oracle":"35fa0a8f689cb1bb","printed":"7a36f349a0595252","tags":"","dsl":"39ba6cfd4386f667","enters":"-","hooks":"","data":"-"},
+  "Mardu Ascendancy": {"state":"faulty","why":["unread check 2026-12-23, rules: \"Whenever a nontoken creature you control attacks\": an attacking token makes a Goblin too","witness card_text_second::the_ai_keeps_mardu_ascendancy_until_it_needs_the_toughness"],"oracle":"35fa0a8f689cb1bb","printed":"7a36f349a0595252","tags":"","dsl":"39ba6cfd4386f667","enters":"-","hooks":"","data":"-"},
 
   "Mardu Charm": {"state":"faulty","why":["unread check 2026-12-23, person: \"Choose one\": a person is asked only for a creature target: the Warriors and discard modes cannot be chosen"],"oracle":"c791183eeae99c7b","printed":"24d9fd1ea4a692b2","tags":"rem=dmg4 tgt=c","dsl":"7098a391a3266313","enters":"-","hooks":"event hand_options, event resolve, hand_options, named in engine code, resolve","data":"-"},
 
@@ -5171,7 +5175,7 @@
 
   "Mental Misstep": {"state":"faulty","why":["audit 2026-12-23, rules: \"spell with mana value 1\": uses printed cmc, so X spells on the stack count as if X=0"],"oracle":"d54e20ac7d01f93f","printed":"8c1812f1c09265f5","tags":"ctr=mv1 misstep","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"","data":"-"},
 
-  "Merchant Scroll": {"state":"faulty","why":["audit 2026-12-23, rules: \"Search your library for a blue instant card\": compiled filter instant_or_sorcery: any instant or sorcery of any colour (tag tut=is too)","audit 2026-12-23, person: \"a blue instant card\": the person's search lists every instant and sorcery","audit 2026-12-23, ai: \"a blue instant card\": no Vivi plan file or wish list, so the AI cannot know what to fetch, and may take an illegal red or sorcery card"]},
+  "Merchant Scroll": {"state":"faulty","why":["audit 2026-12-23, rules: \"Search your library for a blue instant card\": compiled filter instant_or_sorcery: any instant or sorcery of any colour (tag tut=is too)","audit 2026-12-23, person: \"a blue instant card\": the person's search lists every instant and sorcery","audit 2026-12-23, ai: \"a blue instant card\": no Vivi plan file or wish list, so the AI cannot know what to fetch, and may take an illegal red or sorcery card","unread check 2026-12-23, rules: \"then shuffle\": a compiled search neither shuffles nor counts as a search (Archivist of Oghma, Wan Shi Tong), AI and person; card_text_second::a_compiled_search_is_a_search shows it on Moonsilver Key"]},
 
   "Merchant of Truth": {"state":"unread","oracle":"fcb91460494bc62f","printed":"b364ca929ea664aa","tags":"fly pow=2 tgh=5","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"attack, dies, named in engine code, self_dies","data":"at_once=attack"},
 
@@ -5179,7 +5183,7 @@
 
   "Mesa Enchantress": {"state":"unread","oracle":"c858e514ed445e0a","printed":"3cd76c699817612e","tags":"human pow=0 tgh=2","dsl":"912441764992d9d7","enters":"-","hooks":"","data":"-"},
 
-  "Metallic Mimic": {"state":"unread","oracle":"9e750a0bffd79e3a","printed":"8e3a1c98b307559c","tags":"mimic noatk pow=2 tgh=1","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"etb, event etb, named in engine code","data":"at_once=etb"},
+  "Metallic Mimic": {"state":"faulty","why":["witness card_text_second::metallic_mimic_chooses_its_creature_type"],"oracle":"9e750a0bffd79e3a","printed":"8e3a1c98b307559c","tags":"mimic noatk pow=2 tgh=1","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"etb, event etb, named in engine code","data":"at_once=etb"},
 
   "Metalworker": {"state":"faulty","why":["challenge F5: keeps working after losing all abilities","witness card_text_challenge::elk_makes_no_mana_ai","witness card_text_challenge::elk_makes_no_mana_person"],"oracle":"9a76a73825baec69","printed":"1a2cd114e04432ba","tags":"dork=C noatk pow=1 tgh=2","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"dyn_mana_perm, named in engine code","data":"-"},
 
@@ -5269,7 +5273,7 @@
 
   "Moon-Circuit Hacker": {"state":"unread","oracle":"da2b096184f4a653","printed":"f60f1c7243620183","tags":"human pow=2 tgh=1","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"combat_damage, event combat_damage, named in engine code","data":"-"},
 
-  "Moonsilver Key": {"state":"faulty","why":["unread check 2026-12-23, rules: \"an artifact card with a mana ability or a basic land card\": any artifact can be fetched and no basic land can"],"oracle":"868b4b87f312930f","printed":"e080d971d71960b4","tags":"","dsl":"92d10fdd3c8432e6","enters":"-","hooks":"named in engine code","data":"-"},
+  "Moonsilver Key": {"state":"faulty","why":["unread check 2026-12-23, rules: \"an artifact card with a mana ability or a basic land card\": any artifact can be fetched and no basic land can","witness card_text_second::a_compiled_search_is_a_search"],"oracle":"868b4b87f312930f","printed":"e080d971d71960b4","tags":"","dsl":"92d10fdd3c8432e6","enters":"-","hooks":"named in engine code","data":"-"},
 
   "Morbid Opportunist": {"state":"unread","oracle":"37eb1b67b657bf36","printed":"6c2676d0b17de23e","tags":"human pow=1 tgh=3","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"dies, event dies, named in engine code","data":"-"},
 
@@ -5309,7 +5313,7 @@
 
   "Muxus, Goblin Grandee": {"state":"unread","oracle":"5b1bbaf8dbe36940","printed":"3d0e386f88945298","tags":"leg pow=4","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"attack, etb, event attack, event etb, named in engine code","data":"-"},
 
-  "Mycologist": {"state":"faulty","why":["unread check 2026-12-23, rules: \"Sacrifice a Saproling\": any permanent may be sacrificed"]},
+  "Mycologist": {"state":"faulty","why":["unread check 2026-12-23, rules: \"Sacrifice a Saproling\": any permanent may be sacrificed","witness card_text_second::mycologist_grows_spores","unread check 2026-12-23, ai: \"Sacrifice a Saproling: You gain 2 life\": the AI uses it only at its main phase and at the end of a turn, never in response, and sacrifices only a token or a permanent it rates under 3, never its commander"]},
 
   "Mycosynth Golem": {"state":"faulty","why":["challenge F10: an Incubator token is not counted as an artifact","witness card_text_owned::golem_incubator_affinity"],"oracle":"dc7938d42ad5ddd3","printed":"473d435f9731ab32","tags":"bomb=7 pow=4 tgh=5","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"cost, named in engine code, self_cost","data":"-"},
 
@@ -5411,7 +5415,7 @@
 
   "Nyxbloom Ancient": {"state":"unread","oracle":"844bb98c2e10ec24","printed":"b7ca6d0a59042f0a","tags":"bomb=5 pow=5 trample","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"extra_mana, named in engine code","data":"-"},
 
-  "Nyxborn Behemoth": {"state":"faulty","why":["unread check 2026-12-23, ai: \"{1}{G}, Sacrifice another enchantment: indestructible\": the AI never activates it"],"oracle":"c223432ef6435ef4","printed":"5be8149ad16f49ac","tags":"bomb=9 pow=10 trample","dsl":"8ffefe6ff7462857","enters":"-","hooks":"named in engine code, self_cost","data":"-"},
+  "Nyxborn Behemoth": {"state":"faulty","why":["unread check 2026-12-23, ai: \"{1}{G}, Sacrifice another enchantment: indestructible until end of turn\": the AI activates it in its main phase with nothing to stop, giving up a cheap enchantment; never in response"],"oracle":"c223432ef6435ef4","printed":"5be8149ad16f49ac","tags":"bomb=9 pow=10 trample","dsl":"8ffefe6ff7462857","enters":"-","hooks":"named in engine code, self_cost","data":"-"},
 
   "Oath of Teferi": {"state":"unread","oracle":"4d3293017276f22c","printed":"693fb9c2b98f28ad","tags":"leg","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"end_step, etb, event end_step, event etb, named in engine code","data":"-"},
 
@@ -5447,7 +5451,7 @@
 
   "Opalescence": {"state":"faulty","why":["audit 2026-12-23, rules: \"Each other non-Aura enchantment is a creature ... base power and base toughness each equal to its mana value\": nothing implemented","audit 2026-12-23, ai: \"(cast it)\": worth 0, not in BASE combos: never cast"],"oracle":"c8b1f19cbb6661e4","printed":"2fa836ab50efe23a","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"","data":"-"},
 
-  "Open the Armory": {"state":"read","oracle":"beea3fc0115f53c0","printed":"bc6a9782687570ff","tags":"tut=any","dsl":"f6e2c846a61f6b56","enters":"-","hooks":"named in engine code, resolve","data":"-"},
+  "Open the Armory": {"state":"faulty","why":["witness card_text_second::open_the_armory_is_a_search_for_a_person"],"oracle":"beea3fc0115f53c0","printed":"bc6a9782687570ff","tags":"tut=any","dsl":"f6e2c846a61f6b56","enters":"-","hooks":"named in engine code, resolve","data":"-"},
 
   "Ophidian Eye": {"state":"faulty","why":["audit 2026-12-23, rules: \"Flash\": nothing built","audit 2026-12-23, rules: \"Enchant creature\": nothing built; aura()/AuraSpec (impls/common.rs:134,188) with cast_target=true","audit 2026-12-23, rules: \"Whenever enchanted creature deals damage to an opponent, you may draw\": nothing built; Curiosity's code is name-gated and combat-only (impls/yshtola.rs:201): generalise with a damage-to-playe...","audit 2026-12-23, ai: \"cast on Vivi, hold with flash\": no AI: host pick and flash timing","audit 2026-12-23, person: \"may draw / host\": needs cast-time target and the may prompt"]},
 
@@ -5731,7 +5735,7 @@
 
   "Ravenous Chupacabra": {"state":"faulty","why":["audit 2026-12-23, ai: \"destroy target creature an opponent controls\": AI picks the most valuable creature without excluding indestructible ones"],"oracle":"1fd9dabe63108929","printed":"90fb5c4c9f2a433a","tags":"pow=2","dsl":"514c711e94e149bf","enters":"-","hooks":"","data":"-"},
 
-  "Razaketh, the Foulblooded": {"state":"faulty","why":["unread check 2026-12-23, rules: \"Pay 2 life, Sacrifice another creature\": refused at 7 life or less (AI and person)","unread check 2026-12-23, ai: \"Search your library for a card\": the AI uses it only at its main phase and at the end of a turn, never in response, and sacrifices only a token or a permanent it rates under 3, never its commander"],"oracle":"3c69340bfac3e829","printed":"de5ce7b3166e59c4","tags":"bomb=8 fly leg pow=8 trample","dsl":"58388039ddae3628","enters":"-","hooks":"","data":"-"},
+  "Razaketh, the Foulblooded": {"state":"faulty","why":["unread check 2026-12-23, rules: \"Pay 2 life, Sacrifice another creature\": refused at 7 life or less (AI and person)","unread check 2026-12-23, ai: \"Search your library for a card\": the AI uses it only at its main phase and at the end of a turn, never in response, and sacrifices only a token or a permanent it rates under 3, never its commander","unread check 2026-12-23, rules: \"then shuffle\": a compiled search neither shuffles nor counts as a search (Archivist of Oghma, Wan Shi Tong), AI and person; card_text_second::a_compiled_search_is_a_search shows it on Moonsilver Key"],"oracle":"3c69340bfac3e829","printed":"de5ce7b3166e59c4","tags":"bomb=8 fly leg pow=8 trample","dsl":"58388039ddae3628","enters":"-","hooks":"","data":"-"},
 
   "Razorgrass Ambush // Razorgrass Field": {"state":"unread","oracle":"34a4b72dabf47335","printed":"025df246c41216b2","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"hand_blocks, hand_defend, hand_options, land_cols, named in engine code","data":"-"},
 
@@ -5813,7 +5817,7 @@
 
   "Retrofitter Foundry": {"state":"faulty","why":["audit 2026-12-23, rules: \"Sacrifice a Servo / a Thopter\": the token is removed with `leave`, not sacrificed: no sacrifice or dies triggers","audit 2026-12-23, ai: \"{2}, {T}: Create a Servo / {1},{T} / {T}\": never activated outside its own main phases (the hook returns nothing when post is None), so no end-of-turn use","audit 2026-12-23, person: \"four activated abilities\": a person only gets the AI hook's single pick (one of untap / Construct / Thopter / Servo by AI priority and its mana threshold), and nothing at instant speed on an..."],"oracle":"6b58c8f9344ba970","printed":"c822ad35ca2f7c9a","tags":"","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"event options, named in engine code, options","data":"-"},
 
-  "Return Upon the Tide": {"state":"faulty","why":["unread check 2026-12-23, person: \"Return target creature card from your graveyard\": the card is picked for the person","unread check 2026-12-23, rules: \"Foretell {3}{B}\": foretell is not implemented"],"oracle":"96fb2d20cb543c62","printed":"928add4650820526","tags":"rean=evil","dsl":"bdf2d62d97bcd3c3","enters":"-","hooks":"named in engine code, resolve","data":"-"},
+  "Return Upon the Tide": {"state":"faulty","why":["unread check 2026-12-23, rules: \"Foretell {3}{B}\": foretell is not implemented","witness card_text_second::a_persons_return_upon_the_tide_makes_elves_and_no_counters"],"oracle":"96fb2d20cb543c62","printed":"928add4650820526","tags":"rean=evil","dsl":"bdf2d62d97bcd3c3","enters":"-","hooks":"named in engine code, resolve","data":"-"},
 
   "Return of the Wildspeaker": {"state":"unread","oracle":"2c60873bfbfac02c","printed":"c797eee6a8acea7b","tags":"rotw","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"","data":"-"},
 
@@ -6133,7 +6137,7 @@
 
   "Skullclamp": {"state":"faulty","why":["audit 2026-12-23, rules: \"Equipped creature gets +1/-1 / Whenever equipped creature dies, draw two cards\": no static and no dies trigger exist; only the AI's equip-onto-X/1 shortcut draws","audit 2026-12-23, ai: \"Equip {1}\": only onto toughness-1 fodder, main phases; never onto a bigger creature for a later draw or +1 power","audit 2026-12-23, person: \"Equip {1}\": never offered: no equip cost for tag clamp and no card-code option"],"oracle":"62ccf04ae42f02bc","printed":"48d03929f7a6dbf9","tags":"clamp","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code","data":"-"},
 
-  "Skullport Merchant": {"state":"faulty","why":["unread check 2026-12-23, rules: \"Sacrifice another creature or a Treasure\": a Treasure cannot be sacrificed"]},
+  "Skullport Merchant": {"state":"faulty","why":["unread check 2026-12-23, rules: \"Sacrifice another creature or a Treasure\": a Treasure cannot be sacrificed","witness card_text_second::an_artifact_token_kept_as_a_count_can_be_sacrificed","unread check 2026-12-23, ai: \"{1}{B}, Sacrifice another creature or a Treasure: Draw a card\": the AI uses it only at its main phase and at the end of a turn, never in response, and sacrifices only a token or a permanent it rates under 3, never its commander"]},
 
   "Skullsnatcher": {"state":"unread","oracle":"57b0f2ce31ef83a4","printed":"c31047090129590e","tags":"pow=2 tgh=1","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"combat_damage, named in engine code","data":"-"},
 
@@ -6223,7 +6227,7 @@
 
   "Spirited Companion": {"state":"read","oracle":"4d7d088169cc9462","printed":"320006500db56492","tags":"pow=1","dsl":"08e364bf11d52bdf","enters":"-","hooks":"","data":"-"},
 
-  "Splendid Reclamation": {"state":"unread","oracle":"8f7ec5853562819e","printed":"050205861337ab3c","tags":"rean=evil","dsl":"792282709c856250","enters":"-","hooks":"","data":"-"},
+  "Splendid Reclamation": {"state":"faulty","why":["witness card_text_second::a_persons_splendid_reclamation_returns_the_lands"],"oracle":"8f7ec5853562819e","printed":"050205861337ab3c","tags":"rean=evil","dsl":"792282709c856250","enters":"-","hooks":"","data":"-"},
 
   "Spore Frog": {"state":"unread","oracle":"343a4bd39bed1b3f","printed":"b6c9ce6fd228d894","tags":"pow=1","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"blocks, event blocks, named in engine code","data":"-"},
 
@@ -6347,7 +6351,7 @@
 
   "Sylvan Library": {"state":"faulty","why":["audit 2026-12-23, rules: \"At the beginning of your draw step\": hooked on any draw event in your turn (once per turn): an upkeep draw or a cantrip cast after Library enters triggers it","audit 2026-12-23, person: \"At the beginning of your draw step\": the person is asked at that same wrong time"],"oracle":"dd6ee376db06927e","printed":"6216408b8d29abd2","tags":"eng=1","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"draw, event draw, named in engine code, pval","data":"pval=4"},
 
-  "Sylvan Safekeeper": {"state":"unread","oracle":"a14fba8e53c145ba","printed":"4ce46d421f9004d7","tags":"human pow=1 wizard","dsl":"1f7c9d3f9641b714","enters":"-","hooks":"","data":"-"},
+  "Sylvan Safekeeper": {"state":"faulty","why":["witness card_text_second::a_land_can_be_sacrificed_for_a_compiled_cost"],"oracle":"a14fba8e53c145ba","printed":"4ce46d421f9004d7","tags":"human pow=1 wizard","dsl":"1f7c9d3f9641b714","enters":"-","hooks":"","data":"-"},
 
   "Sylvan Scrying": {"state":"faulty","why":["challenge F4: a search does not shuffle","challenge F16: a person's search is not seen as a search","witness card_text_challenge::search_shuffles_ai","witness card_text_challenge::a_persons_search_is_a_search"],"oracle":"593db2cd47babe2c","printed":"ba405a1620ceb326","tags":"","dsl":"8bd7bfd25ed21172","enters":"-","hooks":"named in engine code","data":"-"},
 
@@ -6685,7 +6689,7 @@
 
   "Umbra Mystic": {"state":"unread","oracle":"74ff0be845e67920","printed":"341bbfe9e7b08133","tags":"human pow=2 wizard","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code","data":"-"},
 
-  "Umbral Collar Zealot": {"state":"faulty","why":["unread check 2026-12-23, rules: \"Sacrifice another creature or artifact\": only creatures may be sacrificed"],"oracle":"f861a0e5e79f8618","printed":"022d0e61053ab252","tags":"human pow=3 tgh=2","dsl":"0e5ce5bea285fedf","enters":"-","hooks":"","data":"-"},
+  "Umbral Collar Zealot": {"state":"faulty","why":["unread check 2026-12-23, rules: \"Sacrifice another creature or artifact\": only creatures may be sacrificed","unread check 2026-12-23, ai: \"Sacrifice another creature or artifact\": the AI uses it only at its main phase and at the end of a turn, never in response, and sacrifices only a token or a permanent it rates under 3, never its commander","unread check 2026-12-23, rules: \"Sacrifice another creature or artifact\": Treasure and Clue tokens (counts on the player) cannot be sacrificed, AI and person"],"oracle":"f861a0e5e79f8618","printed":"022d0e61053ab252","tags":"human pow=3 tgh=2","dsl":"0e5ce5bea285fedf","enters":"-","hooks":"","data":"-"},
 
   "Umbral Mantle": {"state":"unread","oracle":"47d7e5b224f9694c","printed":"d9f3122a7e08cbc1","tags":"","dsl":"f86ec6c8246af3da","enters":"-","hooks":"named in engine code","data":"-"},
 
@@ -6729,7 +6733,7 @@
 
   "Urza's Cave": {"state":"unread","oracle":"c147403fa4a2e61b","printed":"3d6653fb2af9d056","tags":"c=C","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"land_options, named in engine code","data":"-"},
 
-  "Urza's Factory": {"state":"read","oracle":"77a21aa69a4a1052","printed":"dd1656c2e49797fe","tags":"c=C","dsl":"907a11bdda69cfca","enters":"-","hooks":"named in engine code","data":"-"},
+  "Urza's Factory": {"state":"faulty","why":["witness card_text_second::urzas_factory_makes_an_artifact_creature"],"oracle":"77a21aa69a4a1052","printed":"dd1656c2e49797fe","tags":"c=C","dsl":"907a11bdda69cfca","enters":"-","hooks":"named in engine code","data":"-"},
 
   "Urza's Incubator": {"state":"faulty","why":["audit 2026-12-23, rules: \"Creature spells of the chosen type cost {2} less to cast\": only the controller's spells are reduced; the card reduces every player's"],"oracle":"aa547a0b2d667536","printed":"798ae7f96f34af9c","tags":"","dsl":"c1cae738fa1ed88e","enters":"-","hooks":"as_enters, cost, named in engine code","data":"-"},
 
@@ -6853,7 +6857,7 @@
 
   "Vraska's Fall": {"state":"faulty","why":["witness card_text_pool::vraskas_fall_poison"],"oracle":"86474d0d55a30677","printed":"39c750d146ee1579","tags":"","dsl":"eaab324b6ed1dcae","enters":"-","hooks":"","data":"-"},
 
-  "Vraska, Betrayal's Sting": {"state":"unread","oracle":"20f5b712eddcdd61","printed":"60d9dd6e3beaff96","tags":"vraska","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"event options, named in engine code, options","data":"-"},
+  "Vraska, Betrayal's Sting": {"state":"faulty","why":["witness card_text_second::a_compleated_walker_paid_with_life_enters_with_two_fewer_loyalty"],"oracle":"20f5b712eddcdd61","printed":"60d9dd6e3beaff96","tags":"vraska","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"event options, named in engine code, options","data":"-"},
 
   "Vraska, Golgari Queen": {"state":"unread","oracle":"b10728ccf7a26813","printed":"4ba87c650b0f6f24","tags":"leg","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"event options, named in engine code, options, walker","data":"walker +2 sacrifice: gain 1, draw | -3 destroy MV 3 or less | -9 emblem"},
 
@@ -6917,7 +6921,7 @@
 
   "Whitemane Lion": {"state":"unread","oracle":"ad31395cda547a5b","printed":"93b5933dbe4c02eb","tags":"flash pow=2","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"etb, event etb, named in engine code","data":"-"},
 
-  "Wight of the Reliquary": {"state":"faulty","why":["unread check 2026-12-23, rules: \"Search your library for a land card\": only a basic land can be fetched"],"oracle":"8b0d7e5b409aba61","printed":"8a7b6cb1392295b8","tags":"pow=2 vig","dsl":"79ae24f2b7662b4a","enters":"-","hooks":"","data":"-"},
+  "Wight of the Reliquary": {"state":"faulty","why":["unread check 2026-12-23, rules: \"Search your library for a land card\": only a basic land can be fetched","unread check 2026-12-23, rules: \"then shuffle\": its land search neither shuffles nor counts as a search (zones::land_ramp), AI and person","unread check 2026-12-23, ai: \"{T}, Sacrifice another creature\": the AI uses it only at its main phase and at the end of a turn, never in response, and sacrifices only a token or a permanent it rates under 3, never its commander"],"oracle":"8b0d7e5b409aba61","printed":"8a7b6cb1392295b8","tags":"pow=2 vig","dsl":"79ae24f2b7662b4a","enters":"-","hooks":"","data":"-"},
 
   "Wild Growth": {"state":"faulty","why":["audit 2026-12-23, rules: \"Enchant land; whenever enchanted land is tapped for mana add {G}\": no aura: it is a free-standing rock tapping for {G}; castable with no land, survives land destruction/bounce, usable alone (...","audit 2026-12-23, ai: \"enchanted land\": AI treats it as a second source; can't untap the land+aura together (Earthcraft, Candelabra lose the bonus)","audit 2026-12-23, person: \"Enchant land\": person is never asked which land"],"oracle":"22d4d8b4e8bd7238","printed":"afcfd483d763785b","tags":"rock=1:G","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"","data":"-"},
 
@@ -6961,7 +6965,7 @@
 
   "Within Range": {"state":"unread","oracle":"1b782740759c2f0f","printed":"76c6f0582681a602","tags":"","dsl":"b035e113f0816ef4","enters":"-","hooks":"named in engine code","data":"-"},
 
-  "Woe Strider": {"state":"faulty","why":["audit 2026-12-23, person: \"Escape—{3}{B}{B}, exile four other cards from your graveyard\": Person is not asked which four cards to exile: the AI picker chooses","audit 2026-12-23, rules: \"Escape is casting the spell\": woe_go has no cast_allowed/castable check: escapes under Drannith Magistrate / Rule of Law / Silence","audit 2026-12-23, rules: \"0/1 white Goat token\": The Goat token has no colour","audit 2026-12-23, ai: \"Escape at any time a creature spell can be cast\": AI escapes only in its precombat main","audit 2026-12-23, ai: \"Sacrifice another creature: Scry 1\": AI never sacrifices the commander here (impls/common.rs:1163)"],"oracle":"ed794520c33a06c5","printed":"a4f6e9f3242c3434","tags":"pow=3 tgh=2","dsl":"0c66a1d8e7e3a24b","enters":"-","hooks":"event gy_options, gy_options, named in engine code","data":"-"},
+  "Woe Strider": {"state":"faulty","why":["audit 2026-12-23, person: \"Escape—{3}{B}{B}, exile four other cards from your graveyard\": Person is not asked which four cards to exile: the AI picker chooses","audit 2026-12-23, rules: \"Escape is casting the spell\": woe_go has no cast_allowed/castable check: escapes under Drannith Magistrate / Rule of Law / Silence","audit 2026-12-23, rules: \"0/1 white Goat token\": The Goat token has no colour","audit 2026-12-23, ai: \"Escape at any time a creature spell can be cast\": AI escapes only in its precombat main","audit 2026-12-23, ai: \"Sacrifice another creature: Scry 1\": AI never sacrifices the commander here (impls/common.rs:1163)","witness card_text_second::a_copy_of_an_outlet_is_not_sacrificed_to_itself"],"oracle":"ed794520c33a06c5","printed":"a4f6e9f3242c3434","tags":"pow=3 tgh=2","dsl":"0c66a1d8e7e3a24b","enters":"-","hooks":"event gy_options, gy_options, named in engine code","data":"-"},
 
   "Wojek Investigator": {"state":"unread","oracle":"292c603412d28025","printed":"79ce4dbf6e94dd02","tags":"fly pow=2 tgh=4 vig","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"named in engine code, upkeep","data":"-"},
 
@@ -6991,7 +6995,7 @@
 
   "Xorn": {"state":"unread","oracle":"629cac8f7230d1af","printed":"58ca8d3feb468ad5","tags":"pow=3 tgh=2","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"event token_created, named in engine code, token_created","data":"at_once=token_created"},
 
-  "Yahenni, Undying Partisan": {"state":"faulty","why":["unread check 2026-12-23, ai: \"Sacrifice another creature: Yahenni gains indestructible\": the AI's sacrifice-outlet path sacrifices for Yahenni without granting indestructible"],"oracle":"6ea2aeda8cbd817f","printed":"70c8f91eb8e5f11a","tags":"haste leg pow=2","dsl":"17298e8655158493","enters":"-","hooks":"named in engine code","data":"-"},
+  "Yahenni, Undying Partisan": {"state":"faulty","why":["unread check 2026-12-23, ai: \"Sacrifice another creature: Yahenni gains indestructible\": the AI's sacrifice-outlet path sacrifices for Yahenni without granting indestructible","witness card_text_second::a_copy_of_an_outlet_is_not_sacrificed_to_itself"],"oracle":"6ea2aeda8cbd817f","printed":"70c8f91eb8e5f11a","tags":"haste leg pow=2","dsl":"17298e8655158493","enters":"-","hooks":"named in engine code","data":"-"},
 
   "Yavimaya Coast": {"state":"faulty","why":["audit 2026-12-23, rules: \"{T}: Add {C}\": a {C} pip cannot be paid from it (its unit always has colours)"],"oracle":"c3ee25881fe51e8b","printed":"9a8e082ea19aa0bd","tags":"c=GU pain","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"","data":"-"},
 
@@ -7035,7 +7039,7 @@
 
   "Zur the Enchanter": {"state":"unread","oracle":"a2f257b7740d8309","printed":"91a1c22d14bd50a7","tags":"fly human leg pow=1 tgh=4 wizard","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"attack, event attack, named in engine code, pval","data":"pval=7"},
 
-  "Zuran Orb": {"state":"unread","oracle":"ff6ba142ef732443","printed":"11487349c51d9cc2","tags":"","dsl":"c16ba2c51b779989","enters":"-","hooks":"","data":"-"},
+  "Zuran Orb": {"state":"faulty","why":["witness card_text_second::a_land_can_be_sacrificed_for_a_compiled_cost"],"oracle":"ff6ba142ef732443","printed":"11487349c51d9cc2","tags":"","dsl":"c16ba2c51b779989","enters":"-","hooks":"","data":"-"},
 
   "Zurgo Stormrender": {"state":"unread","oracle":"0865a26a4221c79f","printed":"555e673a8d49b3ec","tags":"leg pow=3 warrior","dsl":"5b9bc4ba528108e4","enters":"-","hooks":"attack, named in engine code","data":"-"}
  }

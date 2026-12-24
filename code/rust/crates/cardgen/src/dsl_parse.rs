@@ -1657,12 +1657,13 @@ pub fn parse_cost(s: &str) -> Option<Obj> {
             let f = filt_inner(x);
             filter_remainder(what, &f, false);
             let sac = f.get("type").and_then(J::as_str).unwrap_or("permanent");
-            let held = TYPE_WORDS.iter().find(|(_, t)| *t == sac).map_or("permanent", |(w, _)| w);
+            // the engine pays no "sacrifice a land" cost yet (its `type_ok` matches no land): leave those words unread
+            let held = TYPE_WORDS.iter().find(|(_, t)| *t == sac && sac != "land").map_or("permanent", |(w, _)| w);
             remainder(
                 "sacrifice cost",
                 x,
                 &[
-                    r"^sacrifice (?:a|an|one) (?:artifact|creature|enchantment|land|permanent)$",
+                    r"^sacrifice (?:a|an|one) (?:artifact|creature|enchantment|permanent)$",
                     r"^sacrifice\b",
                     r"\b(?:a|an|one|another)\b", // the source is never offered for a sacrifice cost
                     &format!(r"\b{held}s?\b"),

@@ -3,7 +3,7 @@
 use sim_core::ai::brain;
 use sim_core::control::Answer;
 use sim_core::dsl;
-use sim_core::engine::{life, stack, turn, values, zones};
+use sim_core::engine::{stack, values, zones};
 use sim_core::human::{human, script::ScriptHuman};
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::settings::Profile;
@@ -56,10 +56,6 @@ fn pool(g: &mut Game, p: PlayerId, mana: &str) {
     for c in mana.chars() {
         g.player_mut(p).pool.add(c, 1);
     }
-}
-
-fn library(g: &mut Game, p: PlayerId, names: &[&str]) {
-    g.player_mut(p).library = names.iter().map(|n| card(g, n)).collect(); // the last is the top
 }
 
 fn cast_person(g: &mut Game, name: &str) {

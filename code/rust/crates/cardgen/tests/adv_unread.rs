@@ -107,13 +107,14 @@ fn a_fault_survives_a_renamed_witness() {
         if r.state == State::Faulty && r.why.iter().all(|w| w.starts_with("witness ")) {
             for w in &r.why {
                 let w = w.strip_prefix("witness ").unwrap();
-                assert!(now.remove(w));
+                // one witness may stand for several cards: it is renamed once
+                assert!(now.remove(w) || now.contains(&format!("{w}_renamed")), "{name}: {w}");
                 now.insert(format!("{w}_renamed")); // still ignored, still failing
             }
             lost.push(name.clone());
         }
     }
-    assert_eq!(lost.len(), 12, "cards whose only reason is a witness: {lost:?}");
+    assert_eq!(lost.len(), 24, "cards whose only reason is a witness: {lost:?}");
     let new = regenerate(fixture(), &base, &now);
     lost.retain(|n| new.cards.get(n).is_none_or(|r| r.state != State::Faulty));
     assert!(lost.is_empty(), "no longer faulty, though no test was repaired: {lost:?}");
