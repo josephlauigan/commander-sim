@@ -417,6 +417,9 @@ gives 1,198 right, 50 wrong, 36 missed, with no gold label changed.
 Their review is `tests/adv_roles_rulings_2.rs`. Rulings 21 and 22 (`tests/roles_rulings_3.rs`) change 23 more cards,
 among them five misses that review found: Planar Void and Niv-Mizzet's Diary are `gy-hate`; Tsabo's Web, Temporal
 Distortion and Merchant Raiders are `stax`.
+Their review is `tests/adv_roles_rulings_3.rs`. Its five ignored tests are known gaps older than rulings 21 and 22:
+Shipbreaker Kraken is `stax` where it should be `removal`; Merchant Raiders, Ty Lee, Chi Blocker and Spider-Woman, Secret
+Agent lack `removal`; Giant Oyster, Mindbender Spores and Freyalise's Winds lack `stax`.
 
 A one-turn `protection` that rides on a +1/+1 counter, or that the permanent gives when it enters (unless it covers your
 whole team), ranks after the lasting effects, both for the primary role and at the four-role cap (The One Ring is `draw`
