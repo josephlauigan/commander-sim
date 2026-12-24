@@ -456,7 +456,8 @@ fn is_artifact(g: &Game, m: PermId) -> bool {
 /// an opponent tapped an artifact for mana: take it until the end of your next turn (it stays tapped)
 fn nabber(g: &mut Game, src: Src, p: PlayerId, m: PermId, _n: u32) -> Res {
     let o = owner(g, src);
-    if p == o || !live(g, src) || !g.perm(m).on_bf || owner(g, m) != p || !is_artifact(g, m) {
+    // (another Nabber's trigger may have taken it already: this one still takes it as it resolves)
+    if p == o || !live(g, src) || !g.perm(m).on_bf || !is_artifact(g, m) {
         return Ok(());
     }
     let next = Duration::EndOfTurnOf { player: o, turn: g.player(o).turns + 1 };

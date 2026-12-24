@@ -30,7 +30,7 @@ use crate::engine::repl;
 use crate::engine::stack::trigger_window;
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{army_of, epow, etgh, pval, untargetable};
-use crate::engine::zones::{amass, die, discard_cards, max_by};
+use crate::engine::zones::{Sacrifice, amass, die, discard_cards, max_by, sacrifice_one, sacrificeable};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -106,7 +106,8 @@ fn invasion_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Play
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Give {
     Card(CardId),
-    Perm(PermId),
+    /// a nonland permanent, or one of its counted tokens
+    Sac(Sacrifice),
     Life,
 }
 
@@ -116,7 +117,7 @@ fn life_cost(life: i32) -> f64 {
 }
 
 /// the cheapest way out for q: (the item, its worth), None when nothing is left to give
-fn cheapest(g: &Game, q: PlayerId, skip_c: &[CardId], skip_m: &[PermId]) -> Option<(Give, f64)> {
+fn cheapest(g: &Game, q: PlayerId, skip_c: &[CardId], skip_m: &[Sacrifice]) -> Option<(Give, f64)> {
     let pl = g.player(q);
     let mut best: Option<(Give, f64)> = None;
     for &c in &pl.hand {
@@ -129,20 +130,36 @@ fn cheapest(g: &Game, q: PlayerId, skip_c: &[CardId], skip_m: &[PermId]) -> Opti
             best = Some((Give::Card(c), w));
         }
     }
-    for &m in &pl.perms {
-        if skip_m.contains(&m) || g.perm(m).phased {
+    for x in nonland_fodder(g, q) {
+        // (one counted entry stands for every token of its kind: each can be given once)
+        let have = match x {
+            Sacrifice::Perm(_) => 1,
+            Sacrifice::Token(kind) => pl.tokens_there().of(kind),
+        };
+        if skip_m.iter().filter(|&&y| y == x).count() as u32 >= have {
             continue;
         }
-        let w = pval(g, m) + if g.perm(m).is_cmd { 6.0 } else { 0.0 } + crate::ai::table_fixes::steal_cost(g, q, m); // --- ai-table-fixes: AI_SACSTEAL
+        let w = match x {
+            Sacrifice::Perm(m) => {
+                let steal = crate::ai::table_fixes::steal_cost(g, q, m); // --- ai-table-fixes: AI_SACSTEAL
+                pval(g, m) + if g.perm(m).is_cmd { 6.0 } else { 0.0 } + steal
+            }
+            Sacrifice::Token(_) => x.worth(g, q),
+        };
         if best.is_none_or(|b| w < b.1) {
-            best = Some((Give::Perm(m), w));
+            best = Some((Give::Sac(x), w));
         }
     }
     best
 }
 
+/// q's nonland permanents and counted tokens
+fn nonland_fodder(g: &Game, q: PlayerId) -> Vec<Sacrifice> {
+    sacrificeable(g, q).into_iter().filter(|x| !x.is_land(g)).collect()
+}
+
 /// one iteration of the process for q at `life` with the given items already given up: what q does
-fn torment_pick(g: &Game, q: PlayerId, life: i32, skip_c: &[CardId], skip_m: &[PermId]) -> (Give, f64) {
+fn torment_pick(g: &Game, q: PlayerId, life: i32, skip_c: &[CardId], skip_m: &[Sacrifice]) -> (Give, f64) {
     match cheapest(g, q, skip_c, skip_m) {
         Some((item, w)) if w < life_cost(life) || life <= 3 => (item, w),
         _ => (Give::Life, life_cost(life).min(30.0)),
@@ -152,7 +169,7 @@ fn torment_pick(g: &Game, q: PlayerId, life: i32, skip_c: &[CardId], skip_m: &[P
 /// the whole process for q, played on paper: (life lost, the worth of what was given up)
 fn torment_sim(g: &Game, q: PlayerId, x: i32) -> (i32, f64) {
     let (mut life, mut lost, mut worth) = (g.player(q).life, 0, 0.0);
-    let (mut sc, mut sm): (Vec<CardId>, Vec<PermId>) = (vec![], vec![]);
+    let (mut sc, mut sm): (Vec<CardId>, Vec<Sacrifice>) = (vec![], vec![]);
     for _ in 0..x {
         if life <= 0 {
             break;
@@ -162,8 +179,8 @@ fn torment_sim(g: &Game, q: PlayerId, x: i32) -> (i32, f64) {
                 sc.push(c);
                 worth += w;
             }
-            (Give::Perm(m), w) => {
-                sm.push(m);
+            (Give::Sac(x), w) => {
+                sm.push(x);
                 worth += w;
             }
             (Give::Life, _) => {
@@ -177,13 +194,7 @@ fn torment_sim(g: &Game, q: PlayerId, x: i32) -> (i32, f64) {
 
 /// the person's turn in the process: lose 3 life, sacrifice a nonland permanent, or discard a card
 fn torment_human(g: &mut Game, p: PlayerId, q: PlayerId, i: i32, x: i32) -> Res {
-    let perms: Vec<PermId> = g
-        .player(q)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&m| !g.perm(m).phased && g.perm(m).cd.is_some_and(|c| !g.db.get(c).land))
-        .collect();
+    let perms = nonland_fodder(g, q);
     let mut labels = vec!["lose 3 life".to_string()];
     let mut kinds = vec![0];
     if !perms.is_empty() {
@@ -204,12 +215,9 @@ fn torment_human(g: &mut Game, p: PlayerId, q: PlayerId, i: i32, x: i32) -> Res 
         &labels,
     )?;
     match kinds[k] {
-        1 => crate::human::choices::sacrifice_permanent(
-            g,
-            q,
-            &perms,
-            "Torment of Hailfire: sacrifice a nonland permanent",
-        ),
+        1 => {
+            crate::human::choices::sacrifice_one_of(g, q, &perms, "Torment of Hailfire: sacrifice a nonland permanent")
+        }
         2 => crate::human::choices::discard(g, q, 1, "Torment of Hailfire: discard a card"),
         _ => lose_life(g, q, 3, Some(p), "drain", None),
     }
@@ -234,10 +242,7 @@ fn torment_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym>
                     crate::glog!(g, "      {} discards {}", g.player(q).name, g.db.get(c).name);
                     discard_cards(g, q, &[c])?;
                 }
-                (Give::Perm(m), _) => {
-                    crate::glog!(g, "      {} sacrifices {}", g.player(q).name, g.perm(m).name);
-                    die(g, m, "sac")?;
-                }
+                (Give::Sac(x), _) => sacrifice_one(g, q, x)?,
                 (Give::Life, _) => {
                     lose_life(g, q, 3, Some(p), "drain", None)?;
                 }

@@ -11,7 +11,6 @@ use super::common::{WalkerAb, best_opp_creature, best_opp_nonland, death_value, 
 use super::partials::{at_once, eot_kw, first_max, name_of, remove_card};
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{discard_worst, on_cast};
-use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, total_mana_spell};
 use crate::engine::pool::Kind;
@@ -158,13 +157,9 @@ pub fn sac_worst_permanent(g: &mut Game, p: PlayerId, exclude: Option<PermId>) -
         sac_food(g, p, 1)?;
         return Ok(Some(Sacrificed::Token("Food")));
     }
-    for (kind, have) in [("Clue", g.player(p).tokens_there().clues), ("Treasure", g.player(p).tokens_there().treasures)]
-    {
-        if have > 0 {
-            g.player_mut(p).tokens.sacrifice(kind, 1);
-            if !g.hooks.is_empty() {
-                fire_trigger(g, Event::Sacrifice, Call::Sacrifice { p, what: Sacrificed::Token(kind) })?;
-            }
+    for kind in ["Clue", "Blood", "Treasure", "Incubator"] {
+        if g.player(p).tokens_there().of(kind) > 0 {
+            crate::engine::zones::sacrifice_one(g, p, crate::engine::zones::Sacrifice::Token(kind))?;
             return Ok(Some(Sacrificed::Token(kind)));
         }
     }
@@ -1776,11 +1771,23 @@ fn braids(g: &mut Game, src: Src, p: PlayerId) -> Res {
     }
     let fod = fodder(g);
     let Some(m) = min_by(&fod, |m| pval(g, m)) else { return Ok(()) };
+    // "a permanent of their own that shares a card type with it": an artifact creature lets them give an artifact, a
+    // counted token too
+    let types = crate::engine::chars::card_types(g, m);
     die(g, m, "sac")?;
     for q in g.opps(p).collect::<Vec<_>>() {
-        let cr = creatures(g, q);
-        if let Some(x) = min_by(&cr, |m| pval(g, m)) {
-            die(g, x, "sac")?;
+        use crate::engine::zones::Sacrifice;
+        let shares: Vec<Sacrifice> = crate::engine::zones::sacrificeable(g, q)
+            .into_iter()
+            .filter(|&x| {
+                matches!(x, Sacrifice::Perm(y) if g.is_creature(y))
+                    || (types.has(Types::ARTIFACT) && x.is_artifact(g))
+                    || matches!(x, Sacrifice::Perm(y) if types.has(Types::ENCHANTMENT)
+                        && crate::engine::chars::card_types(g, y).has(Types::ENCHANTMENT))
+            })
+            .collect();
+        if !shares.is_empty() {
+            crate::engine::zones::sacrifice_cheapest(g, q, &shares)?;
         } else {
             lose_life(g, q, 2, Some(p), "drain", None)?;
             draw(g, p, 1, false)?;
@@ -1803,21 +1810,16 @@ fn obliterator(g: &mut Game, src: Src, p: PlayerId, _atk: &[PermId], d: PlayerId
     for (a, b) in assign.clone() {
         if b == src {
             for _ in 0..epow(g, a) {
-                let ps: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&x| !g.perm(x).phased).collect();
-                if crate::human::is_human(g, p) {
-                    if ps.is_empty() {
-                        break;
-                    }
-                    crate::human::choices::sacrifice_permanent(
-                        g,
-                        p,
-                        &ps,
-                        "Phyrexian Obliterator: sacrifice a permanent",
-                    )?;
-                    continue;
+                let ps = crate::engine::zones::sacrificeable(g, p); // lands and counted tokens are permanents too
+                if ps.is_empty() {
+                    break;
                 }
-                let Some(x) = min_by(&ps, |x| pval(g, x)) else { break };
-                die(g, x, "sac")?;
+                if crate::human::is_human(g, p) {
+                    let why = "Phyrexian Obliterator: sacrifice a permanent";
+                    crate::human::choices::sacrifice_one_of(g, p, &ps, why)?;
+                } else {
+                    crate::engine::zones::sacrifice_cheapest(g, p, &ps)?;
+                }
             }
         }
     }

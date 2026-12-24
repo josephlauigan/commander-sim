@@ -100,9 +100,8 @@ impl CountedTokens {
 
     /// a Treasure's mana ability: tap it and sacrifice it (an untapped one). False if none is left.
     pub fn spend_treasure(&mut self) -> bool {
-        let had = self.there.treasures > 0;
-        self.there.treasures = self.there.treasures.saturating_sub(1);
-        self.there.tapped_treasures = self.there.tapped_treasures.min(self.there.treasures);
+        let had = self.there.treasures > self.there.tapped_treasures;
+        self.there.treasures -= u32::from(had);
         had
     }
 
@@ -123,10 +122,9 @@ impl CountedTokens {
         std::mem::take(&mut self.there)
     }
 
-    /// `from`'s Treasure, Food, Clue and Blood tokens (the Incubator is no part of this) come under this player's control
+    /// `from`'s counted tokens (all artifacts, the Incubator too) come under this player's control
     pub fn steal(&mut self, from: &mut CountedTokens) -> TokenCounts {
-        let mut t = from.destroy_all();
-        from.there.incubator = std::mem::take(&mut t.incubator);
+        let t = from.destroy_all();
         self.there.add(t);
         t
     }

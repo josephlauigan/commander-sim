@@ -1043,80 +1043,50 @@ pub fn necro_deliver(g: &mut Game, p: PlayerId) -> Res {
 /// ais.braids_sacrifice: Braids, Cabal Minion: at the beginning of each player's upkeep, that player sacrifices an
 /// artifact, creature, or land (the cheapest to lose)
 pub fn braids_sacrifice(g: &mut Game, p: PlayerId) -> Res {
-    enum X {
-        Perm(PermId),
-        Land(crate::ids::PermId),
+    use crate::engine::zones::Sacrifice;
+    let cands: Vec<Sacrifice> = crate::engine::zones::sacrificeable(g, p)
+        .into_iter()
+        .filter(|&x| x.is_artifact(g) || x.is_land(g) || matches!(x, Sacrifice::Perm(m) if g.is_creature(m)))
+        .collect();
+    if cands.is_empty() {
+        return Ok(());
     }
-    let mut opts: Vec<(f64, X)> = vec![];
-    for &m in g.creature_field(p) {
-        if g.perm(m).phased {
-            continue;
-        }
-        if g.is_creature(m) {
+    // what the AI gives up with it
+    let nl = g.player(p).lands.len();
+    let worth = |x: Sacrifice| match x {
+        Sacrifice::Token(_) => x.worth(g, p),
+        Sacrifice::Perm(m) if g.is_creature(m) => {
             // (a creature land is a land lost as well: more than either alone)
             let land = if !g.is_land_creature(m) {
                 0.0
-            } else if g.player(p).lands.len() >= 6 {
+            } else if nl >= 6 {
                 3.0
             } else {
                 6.0
             };
-            opts.push((pval(g, m) + land, X::Perm(m)));
-        } else if crate::engine::values::is_artifact_perm(g, m) {
+            pval(g, m) + land
+        }
+        Sacrifice::Perm(m) if !x.is_land(g) && x.is_artifact(g) => {
             // it is an artifact with or without abilities; a rock is one by its ability
             let rock = g.perm(m).ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Rock));
-            let v = if rock { 2.5 } else { pval(g, m).max(1.0) };
-            opts.push((v, X::Perm(m)));
+            if rock { 2.5 } else { pval(g, m).max(1.0) }
         }
-    }
-    let nl = g.player(p).lands.len();
-    // (a creature land is among the creatures already: sacrificed as one, it dies)
-    for &l in g.player(p).lands.iter().filter(|&&l| !g.is_land_creature(l)) {
-        opts.push((if nl >= 6 { 3.0 } else { 6.0 }, X::Land(l)));
-    }
-    let chosen = if crate::human::is_human(g, p) {
-        // practice mode: the person picks what to sacrifice
-        let cands: Vec<PermId> = opts
-            .iter()
-            .map(|o| match o.1 {
-                X::Perm(m) | X::Land(m) => m,
-            })
-            .collect();
-        if cands.is_empty() {
-            return Ok(());
-        }
-        let m = crate::human::cards::pick_perm(
-            g,
-            p,
-            "choose",
-            "Braids, Cabal Minion: sacrifice an artifact, creature, or land",
-            &cands,
-            None,
-        )?
-        .unwrap_or(cands[0]);
-        if opts.iter().any(|o| matches!(o.1, X::Land(l) if l == m)) { X::Land(m) } else { X::Perm(m) }
-    } else {
-        let mut best: Option<usize> = None;
-        for (i, o) in opts.iter().enumerate() {
-            if best.is_none_or(|b| o.0 < opts[b].0) {
-                best = Some(i);
-            }
-        }
-        let Some(b) = best else { return Ok(()) };
-        opts.swap_remove(b).1
+        Sacrifice::Perm(_) => x.worth(g, p),
     };
-    match chosen {
-        X::Land(l) => {
-            let cd = g.perm(l).card();
-            if crate::engine::turn::remove_land(g, p, l, Some(crate::engine::zones::Zone::Gy)) {
-                crate::engine::zones::tergrid_steal(g, p, cd, p)?;
-            }
-            crate::glog!(g, "    Braids: {} sacrifices {}", g.player(p).name, g.db.get(cd).name);
+    let mut best: Option<(f64, Sacrifice)> = None;
+    for &x in &cands {
+        let w = worth(x);
+        if best.is_none_or(|b| w < b.0) {
+            best = Some((w, x));
         }
-        X::Perm(m) => {
-            crate::glog!(g, "    Braids: {} sacrifices {}", g.player(p).name, g.perm(m).name);
-            crate::engine::zones::die(g, m, "sac")?;
-        }
+    }
+    let Some((_, best)) = best else { return Ok(()) };
+    if crate::human::is_human(g, p) {
+        // practice mode: the person picks what to sacrifice
+        let why = "Braids, Cabal Minion: sacrifice an artifact, creature, or land";
+        crate::human::choices::sacrifice_one_of(g, p, &cands, why)?;
+    } else {
+        crate::engine::zones::sacrifice_one(g, p, best)?;
     }
     g.player_mut(p).stat("braids_sacs", 1);
     Ok(())

@@ -940,35 +940,20 @@ pub(crate) fn kefka_ruin_do(g: &mut Game, src: PermId, p: PlayerId) -> Res<bool>
         for q in g.opps(p).collect::<Vec<_>>() {
             if crate::human::is_human(g, q) {
                 // their choice: any permanent, a land included
-                let perms: Vec<PermId> = g.player(q).perms.iter().copied().filter(|&m| !g.perm(m).phased).collect();
-                let lands: Vec<_> = g.player(q).lands.clone();
-                let mut labels: Vec<String> = perms
-                    .iter()
-                    .map(|&m| crate::human::legal::describe_target(g, q, crate::human::Target::Perm(m)))
-                    .collect();
-                labels.extend(lands.iter().map(|&l| format!("{} (land)", g.db.get(g.perm(l).card()).name)));
-                if labels.is_empty() {
-                    continue;
-                }
-                let k = crate::human::choices::choose_one(
-                    g,
-                    q,
-                    "choose",
-                    "Kefka, Ruler of Ruin: sacrifice a permanent of your choice",
-                    &labels,
-                )?;
-                if k < perms.len() {
-                    die(g, perms[k], "sac")?;
-                } else {
-                    let l = lands[k - perms.len()];
-                    crate::engine::turn::remove_land(g, q, l, Some(crate::engine::zones::Zone::Gy));
-                }
+                let all = crate::engine::zones::sacrificeable(g, q);
+                let why = "Kefka, Ruler of Ruin: sacrifice a permanent of your choice";
+                crate::human::choices::sacrifice_one_of(g, q, &all, why)?;
                 continue;
             }
             let toks: Vec<PermId> =
                 g.player(q).perms.iter().copied().filter(|&m| g.perm(m).token && !g.perm(m).phased).collect();
-            if !toks.is_empty() {
-                let m = min_by(&toks, |m| pval(g, m)).unwrap(); // their choice: the cheapest thing
+            let cheapest = min_by(&toks, |m| pval(g, m)); // their choice: the cheapest thing
+            let counted = crate::engine::zones::sacrificeable(g, q)
+                .into_iter()
+                .find(|x| matches!(x, crate::engine::zones::Sacrifice::Token(_)));
+            if let Some(x) = counted.filter(|x| cheapest.is_none_or(|m| x.worth(g, q) < pval(g, m))) {
+                crate::engine::zones::sacrifice_one(g, q, x)?;
+            } else if let Some(m) = cheapest {
                 die(g, m, "sac")?;
             } else if g.player(q).lands.len() > 4 {
                 sac_last_land(g, q);

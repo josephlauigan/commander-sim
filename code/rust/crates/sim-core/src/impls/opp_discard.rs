@@ -293,15 +293,10 @@ pub fn lantern_effect(g: &mut Game, p: PlayerId, q: PlayerId) -> Res {
         return Ok(());
     }
     let cards = crate::engine::values::hand_proper(g, q);
-    let perms: Vec<PermId> = g
-        .player(q)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&m| {
-            let x = g.perm(m);
-            x.on_bf && !x.phased && !x.data.truthy(DataKey::LandFace) && !g.player(q).lands.contains(&m)
-        })
+    use crate::engine::zones::Sacrifice;
+    let perms: Vec<Sacrifice> = crate::engine::zones::sacrificeable(g, q)
+        .into_iter()
+        .filter(|&x| !x.is_land(g) && !matches!(x, Sacrifice::Perm(m) if g.perm(m).data.truthy(DataKey::LandFace)))
         .collect();
     // 0: lose 3 life, 1: sacrifice, 2: discard
     let pick = if crate::human::is_human(g, q) {
@@ -326,7 +321,7 @@ pub fn lantern_effect(g: &mut Game, p: PlayerId, q: PlayerId) -> Res {
     } else {
         let worst =
             cards.iter().map(|&c| crate::engine::tutors::card_worth(g, q, c, false)).fold(f64::INFINITY, f64::min);
-        let cheap = perms.iter().map(|&m| crate::engine::zones::sac_worth(g, m)).fold(f64::INFINITY, f64::min);
+        let cheap = perms.iter().map(|&x| x.worth(g, q)).fold(f64::INFINITY, f64::min);
         if g.player(q).life > 12 {
             0
         } else if !cards.is_empty() && worst < 30.0 {
@@ -343,21 +338,12 @@ pub fn lantern_effect(g: &mut Game, p: PlayerId, q: PlayerId) -> Res {
     };
     match pick {
         1 => {
-            let m = if crate::human::is_human(g, q) {
-                crate::human::cards::pick_perm(
-                    g,
-                    q,
-                    "choose",
-                    "Tergrid's Lantern: sacrifice which nonland permanent?",
-                    &perms,
-                    None,
-                )?
-                .unwrap_or(perms[0])
+            if crate::human::is_human(g, q) {
+                let why = "Tergrid's Lantern: sacrifice which nonland permanent?";
+                crate::human::choices::sacrifice_one_of(g, q, &perms, why)
             } else {
-                crate::engine::zones::min_by(&perms, |m| crate::engine::zones::sac_worth(g, m)).unwrap_or(perms[0])
-            };
-            crate::glog!(g, "    {} sacrifices {} (Tergrid's Lantern)", g.player(q).name, g.perm(m).name);
-            crate::engine::zones::die(g, m, "sac")
+                crate::engine::zones::sacrifice_cheapest(g, q, &perms)
+            }
         }
         2 => discard_worst(g, q, 1),
         _ => crate::engine::life::lose_life(g, q, 3, Some(p), "other", None),

@@ -1168,10 +1168,15 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
             if !moon_land(g, l) && (!granted || TAP_TRIGGER_LANDS.contains(&&*g.db.get(g.perm(l).card()).name)) {
                 cardcode::on_tap_land(g, p, l, n)?;
             }
-            // an artifact land tapped for mana is an artifact tapped for mana (Treasure Nabber; the other watchers of
-            // this event ask for a creature or for themselves)
-            if !g.hooks.is_empty() && g.db.get(g.perm(l).card()).types.has(crate::cards::Types::ARTIFACT) {
-                for (src, imp) in hooks::hooked(g, Event::ManaTapped) {
+            // an artifact land tapped for mana is an artifact tapped for mana (Treasure Nabber), a creature land a creature
+            // (Badgermole Cub), which "becomes tapped" too (Captain America, Legolas)
+            let creature = g.is_land_creature(l);
+            if creature {
+                crate::impls::t0_captain::became_tapped(g, l);
+                crate::impls::t3_marwyn::on_tapped(g, l)?;
+            }
+            if !g.hooks.is_empty() && (creature || crate::engine::values::is_artifact_perm(g, l)) {
+                for (src, imp) in tap_watchers(g) {
                     (imp.mana_tapped.unwrap())(g, src, p, l, n)?;
                 }
             }
@@ -1196,7 +1201,7 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
             g.tap_cols = Colors::from_letters(col);
             cardcode::on_tap_perm(g, p, m, n)?;
             if !g.hooks.is_empty() {
-                for (src, imp) in hooks::hooked(g, Event::ManaTapped) {
+                for (src, imp) in tap_watchers(g) {
                     (imp.mana_tapped.unwrap())(g, src, p, m, n)?;
                 }
             }
@@ -1209,6 +1214,17 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
         }
     }
     Ok(())
+}
+
+/// what watches a tap for mana, in the order their triggers resolve: in turn order onto the stack (CR 603.3b), so the
+/// last of the turn order resolves first
+fn tap_watchers(g: &Game) -> Vec<(PermId, crate::hooks::CardImpl)> {
+    let mut w = hooks::hooked(g, Event::ManaTapped);
+    if w.len() > 1 {
+        let order = crate::engine::zones::apnap_players(g);
+        w.sort_by_key(|&(src, _)| std::cmp::Reverse(order.iter().position(|&q| q == g.perm(src).owner)));
+    }
+    w
 }
 
 pub fn total_mana(g: &Game, p: PlayerId, convoke: bool) -> u32 {

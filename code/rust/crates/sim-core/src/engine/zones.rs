@@ -3021,6 +3021,105 @@ pub fn archon_trig(g: &mut Game, p: PlayerId, q: Option<PlayerId>) -> Res {
     draw(g, p, 1, false)
 }
 
+/// Something a player can sacrifice: a permanent, or one of the tokens kept as a count, by kind (Treasure, Food,
+/// Clue, Blood, the Incubator: artifacts, none a creature or a land)
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Sacrifice {
+    Perm(PermId),
+    Token(&'static str),
+}
+
+/// Everything q can sacrifice: its permanents that are there, lands among them, then its counted tokens (one entry per
+/// kind). The one list: an effect takes from it what its text names.
+pub fn sacrificeable(g: &Game, q: PlayerId) -> Vec<Sacrifice> {
+    let pl = g.player(q);
+    let lands = pl.lands.iter().filter(|l| !pl.perms.contains(l));
+    let mut out: Vec<Sacrifice> =
+        pl.perms.iter().chain(lands).filter(|&&m| !g.perm(m).phased).map(|&m| Sacrifice::Perm(m)).collect();
+    let there = pl.tokens_there();
+    out.extend(
+        ["Treasure", "Food", "Clue", "Blood", "Incubator"]
+            .into_iter()
+            .filter(|k| there.of(k) > 0)
+            .map(Sacrifice::Token),
+    );
+    out
+}
+
+impl Sacrifice {
+    pub fn is_land(self, g: &Game) -> bool {
+        matches!(self, Sacrifice::Perm(m) if crate::impls::common::is_land_object(g, m) || g.player(g.perm(m).owner).lands.contains(&m))
+    }
+
+    pub fn is_artifact(self, g: &Game) -> bool {
+        match self {
+            Sacrifice::Perm(m) => crate::engine::values::is_artifact_perm(g, m),
+            Sacrifice::Token(_) => true,
+        }
+    }
+
+    /// what the AI gives up with it (a counted token: its share of `counter_token_value`; a land that is no creature:
+    /// more the fewer there are)
+    pub fn worth(self, g: &Game, q: PlayerId) -> f64 {
+        match self {
+            Sacrifice::Token(_) => 0.8,
+            Sacrifice::Perm(m) if self.is_land(g) && !g.is_creature(m) => {
+                if g.player(q).lands.len() >= 6 {
+                    3.0
+                } else {
+                    6.0
+                }
+            }
+            Sacrifice::Perm(m) => sac_worth(g, m),
+        }
+    }
+}
+
+/// q sacrifices x (of `sacrificeable`)
+pub fn sacrifice_one(g: &mut Game, q: PlayerId, x: Sacrifice) -> Res {
+    match x {
+        Sacrifice::Token(kind) => {
+            if kind == "Incubator" {
+                g.player_mut(q).tokens.hatch_incubator(); // (gone: its counters with it)
+            } else {
+                g.player_mut(q).tokens.sacrifice(kind, 1);
+            }
+            crate::glog!(g, "    {} sacrifices a {kind}", g.player(q).name);
+            if !g.hooks.is_empty() {
+                fire_trigger(g, Event::Sacrifice, Call::Sacrifice { p: q, what: Sacrificed::Token(kind) })?;
+            }
+            Ok(())
+        }
+        Sacrifice::Perm(m) if !g.is_creature(m) && g.player(q).lands.contains(&m) => {
+            let cd = g.perm(m).card();
+            crate::glog!(g, "    {} sacrifices {}", g.player(q).name, g.db.get(cd).name);
+            if crate::engine::turn::remove_land(g, q, m, Some(Zone::Gy)) {
+                tergrid_steal(g, q, cd, q)?;
+            }
+            Ok(())
+        }
+        Sacrifice::Perm(m) => {
+            crate::glog!(g, "    {} sacrifices {}", g.player(q).name, g.perm(m).name);
+            die(g, m, "sac")
+        }
+    }
+}
+
+/// the AI's sacrifice of one of `cands`: the one it gives up least by
+pub fn sacrifice_cheapest(g: &mut Game, q: PlayerId, cands: &[Sacrifice]) -> Res {
+    let mut best: Option<(f64, Sacrifice)> = None;
+    for &x in cands {
+        let w = x.worth(g, q);
+        if best.is_none_or(|b| w < b.0) {
+            best = Some((w, x));
+        }
+    }
+    match best {
+        Some((_, x)) => sacrifice_one(g, q, x),
+        None => Ok(()),
+    }
+}
+
 /// what losing m to a sacrifice costs its controller: its value, or less when Marchesa will return it
 pub fn sac_worth(g: &Game, m: PermId) -> f64 {
     let v = pval(g, m);

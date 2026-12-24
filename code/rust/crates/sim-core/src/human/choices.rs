@@ -254,6 +254,22 @@ pub fn sacrifice_permanent(g: &mut Game, q: PlayerId, cands: &[PermId], why: &st
     sacrifice_creature(g, q, cands, why)
 }
 
+/// q picks one of `cands` (permanents, lands and counted tokens) and sacrifices it
+pub fn sacrifice_one_of(g: &mut Game, q: PlayerId, cands: &[zones::Sacrifice], why: &str) -> Res {
+    if cands.is_empty() {
+        return Ok(());
+    }
+    let labels: Vec<String> = cands
+        .iter()
+        .map(|&x| match x {
+            zones::Sacrifice::Perm(m) => legal::describe_target(g, q, Target::Perm(m)),
+            zones::Sacrifice::Token(kind) => format!("a {kind} token"),
+        })
+        .collect();
+    let k = choose_one(g, q, "choose", why, &labels)?;
+    zones::sacrifice_one(g, q, cands[k])
+}
+
 // ------------------------------------------------------------------ searching the library
 /// p searches their library for up to k cards matching `pred`; returns them (taken out of the library, not yet put
 /// anywhere). Then the library is shuffled.

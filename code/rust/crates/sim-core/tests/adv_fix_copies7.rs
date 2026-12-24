@@ -198,7 +198,6 @@ fn walker_use(g: &mut Game, m: PermId, label: &str) {
 
 /// 0: "exile Ajani and each artifact and creature your opponents control"
 #[test]
-#[ignore = "adv7: Ajani 0 leaves the counted tokens, open"]
 fn ajani_exiles_the_counted_tokens() {
     let mut g = game();
     let a = perm(&mut g, P0, "Ajani, Strength of the Pride");
@@ -243,7 +242,6 @@ fn zones_resolve(g: &mut Game, p: PlayerId, c: sim_core::ids::CardId) {
 
 /// {B}, sacrifice X Treasures: the Treasure that pays {B} is not one of the X
 #[test]
-#[ignore = "adv7: one Treasure pays {B} and counts for X, open"]
 fn grim_hireling_sacrifices_the_treasures_it_counts() {
     let mut g = game();
     let h = perm(&mut g, P0, "Grim Hireling");
@@ -263,7 +261,6 @@ fn grim_hireling_sacrifices_the_treasures_it_counts() {
 
 /// a Treasure's mana ability needs {T}: one that is tapped makes no mana
 #[test]
-#[ignore = "adv7: spend_treasure takes a tapped one, open"]
 fn a_tapped_treasure_is_not_spent() {
     let mut g = game();
     mk(&mut g, P0, "Treasure", 2);
@@ -273,7 +270,6 @@ fn a_tapped_treasure_is_not_spent() {
 
 /// "sacrifices an artifact, creature, or land": a Treasure is an artifact, and the cheapest thing there is
 #[test]
-#[ignore = "adv7: Braids does not see counted tokens, open"]
 fn braids_takes_a_counted_token() {
     let mut g = game();
     let a = perm(&mut g, P1, "Archon of Cruelty");
@@ -297,7 +293,6 @@ fn braids_takes_an_artifact_without_abilities() {
 /// "loses 3 life unless that player sacrifices a nonland permanent of their choice or discards a card": at 3 life with
 /// no hand, a Food goes before the Archon
 #[test]
-#[ignore = "adv7: Torment does not see counted tokens, open"]
 fn torment_of_hailfire_takes_a_counted_token() {
     let mut g = game();
     mk(&mut g, P1, "Food", 3);
@@ -313,7 +308,6 @@ fn torment_of_hailfire_takes_a_counted_token() {
 
 /// Hellkite Tyrant: "gain control of all artifacts that player controls", the Incubator token too
 #[test]
-#[ignore = "adv7: steal leaves the Incubator, open"]
 fn stealing_all_artifacts_takes_the_incubator() {
     let mut g = game();
     g.player_mut(P1).tokens.incubate(3);
@@ -339,7 +333,6 @@ fn a_copy_of_an_elk_is_rated_as_the_card() {
 /// "Whenever you tap a creature for mana, add an additional {G}": Dryad Arbor is a creature (both are in the
 /// Rograkh/Thrasios deck)
 #[test]
-#[ignore = "adv7: no ManaTapped for a creature land, open"]
 fn badgermole_cub_sees_dryad_arbor_tapped_for_mana() {
     let mut g = game();
     perm(&mut g, P0, "Badgermole Cub");

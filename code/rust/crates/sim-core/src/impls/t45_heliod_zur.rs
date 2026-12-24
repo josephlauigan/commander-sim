@@ -314,7 +314,8 @@ fn ajani_zero_v(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
     if g.player(p).life < g.player(p).start_life + 15 {
         return None;
     }
-    let worth: f64 = ajani_victims(g, p).iter().map(|&m| pval(g, m)).sum();
+    let tokens: f64 = g.opps(p).map(|q| crate::engine::zones::counter_token_value(g, q)).sum();
+    let worth: f64 = ajani_victims(g, p).iter().map(|&m| pval(g, m)).sum::<f64>() + tokens;
     let mine = pval(g, src);
     (worth >= 4.0 && worth >= 0.75 * mine).then_some(1.0 + 0.5 * worth)
 }
@@ -328,6 +329,9 @@ fn ajani_zero(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     crate::glog!(g, "    Ajani exiles itself and each opposing artifact and creature");
     if live(g, src) {
         exile_perm(g, src)?;
+    }
+    for q in g.opps(p).collect::<Vec<_>>() {
+        crate::engine::zones::sweep_counter_tokens(g, q, crate::engine::zones::Swept::Exiled)?;
     }
     for m in ajani_victims(g, p) {
         if live(g, m) {

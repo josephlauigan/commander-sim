@@ -1781,8 +1781,8 @@ fn scoundrel(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
             0 => {
                 crate::impls::model_gaps_a4::sac_treasure(g, p)?;
             }
-            1 => _ = g.player_mut(p).tokens.sacrifice("Food", 1),
-            _ => _ = g.player_mut(p).tokens.sacrifice("Clue", 1),
+            1 => zones::sacrifice_one(g, p, zones::Sacrifice::Token("Food"))?,
+            _ => zones::sacrifice_one(g, p, zones::Sacrifice::Token("Clue"))?,
         }
     }
     plain(g, p, m, false, "flip a coin", move |g| {

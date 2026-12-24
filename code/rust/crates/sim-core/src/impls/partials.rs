@@ -867,7 +867,7 @@ fn pia_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if let Some(&a) = arts.first().filter(|&&a| on(g, p, a)) {
         die(g, a, "sac")?;
     } else if g.player(p).tokens_there().treasures > 0 {
-        g.player_mut(p).tokens.sacrifice("Treasure", 1);
+        crate::engine::zones::sacrifice_one(g, p, crate::engine::zones::Sacrifice::Token("Treasure"))?;
     } else {
         return Ok(false);
     }
@@ -2313,13 +2313,21 @@ pub fn regen_wipe(g: &mut Game, p: PlayerId) -> Res<bool> {
 /// Full: {B}, sacrifice X Treasures: -X/-X to a creature
 fn hireling(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let tr = g.player(p).tokens_there().treasures as i32;
-    if g.perm(src).owner != p || post != Some(false) || !can_pay(g, p, 0, "B", false) || tr < 1 {
+    if g.perm(src).owner != p || post != Some(false) || tr < 1 {
         return Ok(vec![]);
     }
     let Some(t) = best_opp_creature(g, p, |g, m| etgh(g, m) <= tr).filter(|&t| pval(g, t) >= 4.0) else {
         return Ok(vec![]);
     };
     let x = etgh(g, t);
+    // {B} has to come from somewhere else than the X Treasures
+    let kept = g.player(p).tokens;
+    g.player_mut(p).tokens.sacrifice("Treasure", x.max(0) as u32);
+    let payable = can_pay(g, p, 0, "B", false);
+    g.player_mut(p).tokens = kept;
+    if !payable {
+        return Ok(vec![]);
+    }
     let label = format!("Grim Hireling -> {}", g.perm(t).name);
     Ok(vec![opt_ability(pval(g, t) - 1.0 - 0.6 * x as f64, label, src, hireling_go, pack(t.0, x as u32))])
 }
@@ -2327,12 +2335,17 @@ fn hireling(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<
 fn hireling_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let (t, x) = unpack(arg);
     let (t, x) = (PermId(t), x as i32);
-    if !g.perm(t).on_bf || (g.player(p).tokens_there().treasures as i32) < x || !can_pay(g, p, 0, "B", false) {
+    if !g.perm(t).on_bf || (g.player(p).tokens_there().treasures as i32) < x {
+        return Ok(false);
+    }
+    // the X Treasures are set aside first: none of them can pay the {B} as well
+    let kept = g.player(p).tokens;
+    g.player_mut(p).tokens.sacrifice("Treasure", x.max(0) as u32);
+    if !can_pay(g, p, 0, "B", false) {
+        g.player_mut(p).tokens = kept;
         return Ok(false);
     }
     pay(g, p, 0, "B", false)?;
-    let pl = g.player_mut(p);
-    pl.tokens.sacrifice("Treasure", x.max(0) as u32);
     for _ in 0..x {
         if !g.hooks.is_empty() {
             fire_trigger(g, Event::Sacrifice, Call::Sacrifice { p, what: Sacrificed::Token("Treasure") })?;
