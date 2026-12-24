@@ -11129,3 +11129,6 @@ note = "returns an opponent's spell (one that can't be countered too) or nonland
 
 ["Thor, Asgard's Avenger"]
 tags = "leg pow=4 thor"
+
+["Kitsa, Otterball Elite"]
+paths_ok = "compiled: {T}, draw a card then discard a card; card code: the {2}, {T} copy of your instant or sorcery (t0_stella.rs for the AI, human/abilities.rs for a person)"
