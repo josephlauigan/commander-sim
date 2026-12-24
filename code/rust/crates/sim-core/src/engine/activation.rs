@@ -170,6 +170,13 @@ pub static SPECS: [Spec; 45] = [
 /// "{G}, {T}: Untap target Elf": the Elf taps again, so the Lodge stands for that second tap
 pub static LODGE: Spec = Spec { pips: "G", ..spec("Wirewood Lodge", 0, Makes::Elf, Plain::Colorless) };
 
+/// (equal entries share a name, and each name is one string of the table: where it is tells them apart)
+impl std::hash::Hash for Spec {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        self.name.as_ptr().hash(state);
+    }
+}
+
 pub fn activation(name: &str) -> Option<&'static Spec> {
     SPECS.iter().find(|s| s.name == name).or_else(|| (name == LODGE.name).then_some(&LODGE))
 }

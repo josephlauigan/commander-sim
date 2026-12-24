@@ -61,7 +61,7 @@ impl Source {
 }
 
 /// How the `amt` mana of one unit divide among the colours in `cols` (one permanent that makes several mana).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Hash)]
 pub enum Shape {
     /// each mana is any one of `cols`, chosen separately (a dork, a Treasure, one mana of a land)
     #[default]
@@ -106,11 +106,12 @@ pub struct Unit {
     pub last: bool,
     /// the source's mana ability whose cost includes mana. A tap is for one ability: a unit whose shape is `Filter`
     /// shows this one (`activated`), with `cols`, `amt` and `last` its own; any other shows the plain one
-    pub act: Option<Act>,
+    /// (kept by reference: a unit is copied far more often than such an ability is read, and most have none)
+    pub act: Option<&'static Act>,
 }
 
 /// The mana ability of a source whose cost includes mana (`engine::activation`), as the board makes it now.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Act {
     /// the generic part of the cost, and its coloured pips (WUBRG)
     pub generic: u8,
@@ -124,6 +125,35 @@ pub struct Act {
     /// Nykthos: the amount for each colour (all zero: `amt` whatever the colour)
     pub per: [u8; 5],
     pub spec: &'static crate::engine::activation::Spec,
+}
+
+/// a multiply-and-fold hash: these keys are a few small numbers, hashed once for every unit listed
+#[derive(Default)]
+struct Fold(u64);
+
+impl std::hash::Hasher for Fold {
+    fn finish(&self) -> u64 {
+        self.0
+    }
+
+    fn write(&mut self, bytes: &[u8]) {
+        for chunk in bytes.chunks(8) {
+            let mut word = [0; 8];
+            word[..chunk.len()].copy_from_slice(chunk);
+            self.0 = (self.0.rotate_left(5) ^ u64::from_le_bytes(word)).wrapping_mul(0x517c_c1b7_2722_0a95);
+        }
+    }
+}
+
+type Acts = std::collections::HashMap<Act, &'static Act, std::hash::BuildHasherDefault<Fold>>;
+
+thread_local! {
+    static ACTS: std::cell::RefCell<Acts> = Default::default();
+}
+
+/// the one kept copy of `a` on this thread (a board shows few different ones, and they recur)
+fn kept(a: Act) -> &'static Act {
+    ACTS.with(|x| *x.borrow_mut().entry(a).or_insert_with(|| Box::leak(Box::new(a))))
 }
 
 impl Act {
@@ -617,8 +647,9 @@ fn lodge_elf(g: &Game, p: PlayerId) -> Option<LodgeElf> {
 
 /// the unit of a source that has such an ability, `(cols, amt)` its plain one: it shows the activated one where there is
 /// no plain one
+#[inline]
 fn with_act(src: Source, cols: Colors, amt: u32, shape: Shape, act: Option<Act>) -> Unit {
-    let plain = Unit { act, ..Unit::shaped(src, cols, amt, shape) };
+    let plain = Unit { act: act.map(kept), ..Unit::shaped(src, cols, amt, shape) };
     if amt == 0 && act.is_some() { activated(&plain) } else { plain }
 }
 
@@ -1120,16 +1151,33 @@ pub(crate) const COST_PIPS: [char; 5] = ['w', 'u', 'b', 'r', 'g'];
 /// all of them pay an activation
 pub(crate) fn counts(col: &str) -> [u8; 8] {
     let mut r = [0u8; 8];
-    for c in col.chars() {
-        let cost = c == 'S' || c == 'T' || c.is_ascii_lowercase();
-        if let Some(k) = PIPS.iter().position(|&x| x == c.to_ascii_uppercase() && (c != 's' && c != 'c')) {
-            r[k] = r[k].saturating_add(1);
-        }
-        if cost {
-            r[7] = r[7].saturating_add(1);
-        }
-    }
+    col.chars().for_each(|c| count_pip(&mut r, c));
     r
+}
+
+/// `counts`, one pip more (`PIPS`: W U B R G C S, then the activation's)
+#[inline]
+fn count_pip(r: &mut [u8; 8], c: char) {
+    let (colour, cost) = match c {
+        'W' => (0, false),
+        'U' => (1, false),
+        'B' => (2, false),
+        'R' => (3, false),
+        'G' => (4, false),
+        'C' => (5, false),
+        'S' => (6, true),
+        'T' => (7, false),
+        'w' => (0, true),
+        'u' => (1, true),
+        'b' => (2, true),
+        'r' => (3, true),
+        'g' => (4, true),
+        _ => return,
+    };
+    r[colour] = r[colour].saturating_add(1);
+    if cost {
+        r[7] = r[7].saturating_add(1);
+    }
 }
 
 /// The colours, mana per tap (extras included) and shape of one ability of unit w: its own (`second` false; for a
@@ -1340,6 +1388,22 @@ pub fn attack_weight_of(g: &Game, m: PermId, power: i32) -> u32 {
     if lent_attacker(g, m) { 1 + power.max(0) as u32 } else { 0 }
 }
 
+/// the Sphere and the Ancient see what a land's activation makes as any other tap
+#[inline(never)]
+fn adjust_land_act(g: &Game, p: PlayerId, l: PermId, a: &mut Act, nyx: u32) {
+    let made = a.amt;
+    if made >= 2 && hooks::land_colorless(g, p, l, made) {
+        (a.cols, a.amt, a.shape, a.per) = (Colors::NONE, 1, Shape::Free, [0; 5]);
+    }
+    if nyx > 1 {
+        if made < 2 && hooks::land_colorless(g, p, l, made * nyx) {
+            (a.cols, a.amt, a.shape, a.per) = (Colors::NONE, 1, Shape::Free, [0; 5]);
+        } else {
+            a.triple(nyx);
+        }
+    }
+}
+
 fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<CardId>) -> Vec<Unit> {
     let pl = g.player(p);
     let ident = pl.ident;
@@ -1390,7 +1454,10 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
             Some(_) => Colors::NONE,
             None => land_cols(g, p, l, false, moon, false),
         };
-        let mut act = spec.and_then(|s| act_of(g, p, Some(l), s, pay_for, manual));
+        let mut act = match spec {
+            None => None,
+            Some(s) => act_of(g, p, Some(l), s, pay_for, manual),
+        };
         if !plain && !coloured_cost(g, l).is_none_or(|c| affordable(g, p, c)) {
             cols = Colors::NONE; // only its free {C}
         }
@@ -1405,21 +1472,8 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
                 (cols, amt) = (Colors::NONE, 1);
             }
         }
-        // (the Sphere and the Ancient see what the activation makes as any other tap)
-        if let Some(a) = &mut act
-            && hooked
-        {
-            let made = a.amt;
-            if made >= 2 && hooks::land_colorless(g, p, l, made) {
-                (a.cols, a.amt, a.shape, a.per) = (Colors::NONE, 1, Shape::Free, [0; 5]);
-            }
-            if nyx > 1 {
-                if made < 2 && hooks::land_colorless(g, p, l, made * nyx) {
-                    (a.cols, a.amt, a.shape, a.per) = (Colors::NONE, 1, Shape::Free, [0; 5]);
-                } else {
-                    a.triple(nyx);
-                }
-            }
+        if hooked && let Some(a) = &mut act {
+            adjust_land_act(g, p, l, a, nyx);
         }
         // Under Damping Sphere and Nyxbloom Ancient: a tap for one mana is a tap for three, which the Sphere makes one
         // {C} (CR 616.1f: it applies once it can), not tripled again. A tap for two or more the Sphere makes {C} first
@@ -1445,7 +1499,10 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
         } else {
             Shape::Free
         };
-        let own = with_act(Source::Land(l), cols, amt, shape, act);
+        let own = match act {
+            None => Unit::shaped(Source::Land(l), cols, amt, shape),
+            Some(_) => with_act(Source::Land(l), cols, amt, shape, act),
+        };
         let (lent_n, hurts) = (lent_n as u32, flat.is_some() || (manual && own_restricted(g, Source::Land(l))));
         // Eldrazi Temple, Shrine of the Forsaken Gods: a second ability, {T}: Add {C}{C}, spent only on what it names. Not
         // under Blood Moon (`plain`), with Emrakul's grant (an unrestricted {C}{C} already), under Damping Sphere (one {C},
@@ -1558,7 +1615,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
                 cols = Colors::NONE;
                 for q in g.opps(p) {
                     for l in crate::impls::lands::controlled(g, q) {
-                        cols = cols.union(land_colors_now(g, q, l));
+                        cols = cols.union(land_colors_could(g, q, l));
                     }
                 }
             }
@@ -1849,10 +1906,12 @@ fn adjust_mana(g: &Game, p: PlayerId, mut u: Vec<Unit>, whole: &[PermId]) -> Vec
                 w.lent_n = w.lent_n.saturating_sub(x).saturating_mul(nyx).saturating_add(x);
             }
             // (a land's activated ability was looked at with its Damping Sphere, in `units`)
-            if let Some(act) = &mut w.act
+            if let Some(act) = w.act
                 && matches!(w.src, Source::Perm(_))
             {
-                act.triple(nyx);
+                let mut a = *act;
+                a.triple(nyx);
+                w.act = Some(kept(a));
             }
         }
     };
@@ -1896,12 +1955,12 @@ fn adjust_mana(g: &Game, p: PlayerId, mut u: Vec<Unit>, whole: &[PermId]) -> Vec
     if monuments > 0 {
         for w in &mut u {
             // (an activated ability that makes {C}: the Damping Sphere's)
-            if let Some(act) = &mut w.act
+            if let Some(act) = w.act
                 && act.cols.is_empty()
                 && act.spec.makes != Makes::Elf
                 && matches!(w.src, Source::Land(_) | Source::Perm(_))
             {
-                act.amt += monuments;
+                w.act = Some(kept(Act { amt: act.amt + monuments, ..*act }));
             }
             if w.amt > 0
                 && matches!(w.src, Source::Land(_) | Source::Perm(_) | Source::RestrLand(_))
@@ -2128,6 +2187,9 @@ pub(crate) fn activation_mana(u: &[Unit], col: &[String]) -> u32 {
 /// directly or in a circle, an Aura's mana on its own land included): the activated units, or None if there is none.
 /// `u`: the units as the plan taps them (`activated`)
 pub(crate) fn activation_order(g: &Game, u: &[Unit], used: &[u32], col: &[String]) -> Option<Vec<usize>> {
+    if u.iter().all(|w| w.act.is_none()) {
+        return Some(vec![]); // (the common board)
+    }
     let host = if u.iter().any(|w| matches!(w.src, Source::LandAura(_))) { hosts(g, u) } else { vec![] };
     let tapped = |i: usize| used[i] > 0 || (0..host.len()).any(|a| used[a] > 0 && host[a] == Some(i));
     let on: Vec<usize> =
@@ -2751,7 +2813,7 @@ const EXACT_MANA: u32 = 20;
 /// activated is not told apart from the others by sets of colours (its {1} and a colour want the same source)
 struct Pools {
     /// per unit: (the activation cost of this way, the mana it makes: a byte of count for each of the six kinds)
-    ways: Vec<Vec<(Option<Act>, u64)>>,
+    ways: Vec<Vec<(Option<&'static Act>, u64)>>,
 }
 
 impl Pools {
@@ -2815,7 +2877,7 @@ impl Pools {
             }
             ways
         });
-        let mut ways: Vec<Vec<(Option<Act>, u64)>> = ways.collect();
+        let mut ways: Vec<Vec<(Option<&'static Act>, u64)>> = ways.collect();
         // an Aura's mana comes with a tap of its land, so it can't pay what activates that land: where the land has
         // such an ability, the Aura's mana is part of each way of tapping it
         if u.iter().any(|w| matches!(w.src, Source::LandAura(_))) {
@@ -3005,13 +3067,16 @@ fn each_choice(g: &Game, u: &[Unit], mut f: impl FnMut(Vec<Unit>, &[usize], &str
                 }
                 v[i] = activated(&v[i]);
                 chosen.push(i);
-                let Some(act) = &mut v[i].act else { continue };
+                let Some(mut act) = v[i].act else { continue };
                 any += u32::from(act.generic);
                 if !act.hybrid.is_empty() {
+                    let mut chosen_hybrid = *act;
                     let of: Vec<usize> = (0..5).filter(|&c| act.hybrid.has(PIPS[c])).collect();
                     let c = of[usize::from(j < second).min(of.len() - 1)];
-                    act.pips[c] += 1;
-                    act.hybrid = Colors::NONE;
+                    chosen_hybrid.pips[c] += 1;
+                    chosen_hybrid.hybrid = Colors::NONE;
+                    act = kept(chosen_hybrid);
+                    v[i].act = Some(act);
                 }
                 for (&pip, &n) in COST_PIPS.iter().zip(&act.pips) {
                     coloured.extend(std::iter::repeat_n(pip, usize::from(n)));
@@ -3073,6 +3138,9 @@ fn plan_filtered(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: boo
 /// `most` where a source has a mana ability that costs mana: the most of any choice of activations whose costs can be
 /// paid, what they cost taken off
 pub(crate) fn most_activated(g: &Game, p: PlayerId, u: &[Unit]) -> u32 {
+    if let Some(total) = most_by_gain(g, p, u) {
+        return total;
+    }
     let mut best = 0;
     each_choice(g, u, |v, _, costs| {
         let cost = costs.len() as u32;
@@ -3103,6 +3171,48 @@ pub(crate) fn most_activated(g: &Game, p: PlayerId, u: &[Unit]) -> u32 {
         false
     });
     best
+}
+
+/// `most_activated` with no search, for the usual board: every ability that adds more than it costs asks generic mana
+/// only, any mana it can be paid with will do, and no tap of anything costs life. Then each such ability that can be paid
+/// for adds its gain, the cheapest first (the pool only grows). None: search
+fn most_by_gain(g: &Game, p: PlayerId, u: &[Unit]) -> Option<u32> {
+    if u.iter().any(|w| matches!(w.src, Source::LandAura(_)) || can_hurt(g, w.src) || !w.lent.is_empty()) {
+        return None;
+    }
+    let plain: Vec<Unit> = u.iter().map(not_activated).collect();
+    // (cost, what activating adds beyond the plain ability, that ability's mana)
+    let mut gains: Vec<(u32, u32, u32)> = vec![];
+    let mut own_too = 0;
+    for (w, off) in u.iter().zip(&plain) {
+        let Some(act) = w.act else { continue };
+        let gain = activated(w).amt.saturating_sub(act.cost() + off.amt);
+        if gain == 0 {
+            continue;
+        }
+        if act.pips != [0; 5] || !act.hybrid.is_empty() || act.spec.restr != Restr::None {
+            return None;
+        }
+        // (two with a plain ability of their own: one's cost may take the other's)
+        own_too += u32::from(off.amt > 0);
+        gains.push((act.cost(), gain, if seeds(g, off) { off.amt } else { 0 }));
+    }
+    if own_too > 1 {
+        return None;
+    }
+    let mut total = crate::engine::mana_search::most_plain(g, p, &plain);
+    if gains.is_empty() {
+        return Some(total);
+    }
+    let mut pool: u32 = plain.iter().filter(|w| seeds(g, w)).map(|w| w.amt).sum();
+    gains.sort_unstable();
+    for (cost, gain, own) in gains {
+        if pool.saturating_sub(own) >= cost {
+            pool = pool.saturating_add(gain);
+            total = total.saturating_add(gain);
+        }
+    }
+    Some(total)
 }
 
 /// a payment: how many of each unit's mana it uses, the pips each pays, and what it costs in life
@@ -3202,9 +3312,7 @@ fn greedy_plan(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool)
                 continue;
             }
             let mut r = counts(&col[i]);
-            for (k, n) in counts(c.encode_utf8(&mut [0; 4])).into_iter().enumerate() {
-                r[k] = r[k].saturating_add(n);
-            }
+            count_pip(&mut r, c);
             // a unit of several mana pays only the colours it can make together (`Shape`)
             let own = (fresh || !mode[i]) && fits(g, w, false, used[i] + 1, r);
             let lent = !w.lent.is_empty() && (fresh || mode[i]) && fits(g, w, true, used[i] + 1, r);
@@ -4745,7 +4853,7 @@ pub fn next_turn_mana(g: &Game, p: PlayerId) -> u32 {
     let mut activated_adds = |m: PermId, spec: &'static Spec| {
         let plain = u32::from(spec.plain != Plain::None);
         if let Some(act) = act_of(g, p, Some(m), spec, None, true) {
-            let made = Unit { act: Some(act), ..Unit::free(Source::Perm(m), Colors::NONE, plain) };
+            let made = Unit { act: Some(kept(act)), ..Unit::free(Source::Perm(m), Colors::NONE, plain) };
             filters += activated(&made).amt.saturating_sub(act.cost()).saturating_sub(plain);
         }
         plain
