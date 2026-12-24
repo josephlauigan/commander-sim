@@ -11074,6 +11074,11 @@ note = "as it enters it may become a copy of any creature on the battlefield (a 
 status = "Full"
 note = "as it enters it may become a copy of any creature on the battlefield, except its name is Sakashima the Impostor, it is legendary in addition, and it has {2}{U}{U}: return it to its owner's hand at the beginning of the next end step (t6_copies::return_activated / end_step_returns; the AI uses it after combat when something else is worth much more to copy). Declined, it is the printed 3/1. tests/fix_copies.rs"
 
+["Bag of Holding"]
+paths_ok = "card code: the discard trigger that exiles the card under it (impls/discard_engine.rs bag_discard); compiled: the two activated abilities"
+status = "Full"
+note = "whenever you discard a card it is exiled from your graveyard under the Bag; {2}, {T}: draw then discard; {4}, {T}, sacrifice: the cards exiled with it return to their owner's hand (the AI uses it when the cards under it are worth it)"
+
 ["March of Otherworldly Light"]
 status = "Partial"
 note = "2026-12-23: not modelled: the {X} in its cost and its mana value limit, the cards it can exile besides a creature (artifact, enchantment), and exiling white cards to reduce the cost. The AI casts it for {W} as removal of any creature; a person cannot cast it at all (the optional cost is read as one that must be paid). Proposed, not accepted."

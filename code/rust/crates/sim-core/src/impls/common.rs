@@ -1106,6 +1106,34 @@ pub fn linked(g: &Game, e: &Val) -> Option<(CardId, PlayerId, usize)> {
     Some((*cd, *q, i))
 }
 
+/// src has just exiled card `cd` of q's, and an ability of src's will look for it ("exiled with this artifact", CR
+/// 607.2a): no duration, so nothing gives it back when src leaves
+pub fn exile_with(g: &mut Game, src: PermId, q: PlayerId, cd: CardId) {
+    let held = link_exiled(g, q, cd, src);
+    let mut all = match g.perm(src).data.get(DataKey::ExiledWith) {
+        Some(Val::List(v)) => v.clone(),
+        _ => vec![],
+    };
+    all.push(held);
+    g.perm_mut(src).data.set(DataKey::ExiledWith, Val::List(all));
+}
+
+/// the entries `exile_with` made for src whose card is still in exile
+pub fn exiled_with(g: &Game, src: PermId) -> Vec<Val> {
+    let Some(Val::List(v)) = g.perm(src).data.get(DataKey::ExiledWith) else { return vec![] };
+    v.iter().filter(|e| linked(g, e).is_some_and(|(_, q, _)| g.player(q).alive)).cloned().collect()
+}
+
+/// "Return all cards exiled with this artifact to their owner's hand"
+pub fn return_exiled_to_hand(g: &mut Game, src: PermId) {
+    for e in exiled_with(g, src) {
+        let Some((cd, q, i)) = linked(g, &e) else { continue };
+        g.player_mut(q).exile.remove(i);
+        g.player_mut(q).hand.push(cd);
+        crate::glog!(g, "    {} returns to {}'s hand", g.db.get(cd).name, g.player(q).name);
+    }
+}
+
 /// the permanent is a land: a land card on the battlefield or an animated land (its stand-in lives in `perms` and its land in `lands`)
 pub fn is_land_object(g: &Game, m: PermId) -> bool {
     g.players.iter().any(|q| q.lands.contains(&m))

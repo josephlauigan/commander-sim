@@ -442,6 +442,10 @@ static EFFECT_RULES: &[(&str, RuleFn)] = &[
             Some(eff(obj! {"do" => m.gs(1), "what" => what}))
         },
     ),
+    // Bag of Holding: the cards it exiled, not a selection of permanents
+    (r"^return all cards exiled with ~ to (?:its|their) owners?'s? hands?$", |_| {
+        Some(eff(obj! {"do" => "return_exiled"}))
+    }),
     (r"^return (target|all|each|up to one target|another target) ([^.]+?) to (?:its|their) owners?'s? hands?$", |m| {
         let ph = m.gs(2);
         if ph.contains("card") && ph.contains("graveyard") {

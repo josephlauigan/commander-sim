@@ -9,7 +9,7 @@ use sim_core::cardcode::transform_away;
 use sim_core::cards::{Colors, Types};
 use sim_core::engine::hooks::fire_trigger;
 use sim_core::engine::removal::apply_wipe;
-use sim_core::engine::{chars, combat, stack, values};
+use sim_core::engine::{chars, combat, stack, values, zones};
 use sim_core::hooks::{Call, Event};
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::impls::t3_aurelia;
@@ -239,4 +239,54 @@ fn a_neutered_marvin_offers_a_person_nothing() {
     g.perm_mut(m).neutered = true;
     let l = sim_core::human::human::abilities_of(&mut g, P0, m).unwrap();
     assert!(l.is_empty(), "{:?}", l.iter().map(|a| &a.0).collect::<Vec<_>>());
+}
+
+// ---- Bag of Holding
+
+fn use_bag(g: &mut Game, b: PermId) {
+    let l = sim_core::dsl::human_abilities(g, P0, b);
+    let i = l.iter().find(|x| x.0.contains("acrifice")).unwrap_or_else(|| panic!("{l:?}")).1;
+    assert!(sim_core::dsl::activate(g, P0, b, i).unwrap());
+    stack::settle_stack(g).unwrap();
+}
+
+#[test]
+fn bag_of_holding_keeps_what_you_discard_and_returns_it() {
+    let mut g = game();
+    let b = perm(&mut g, P0, "Bag of Holding");
+    lands(&mut g, P0, "Swamp", 6, false);
+    let c = card(&g, "Llanowar Elves");
+    let other = card(&g, "Spell Pierce");
+    g.player_mut(P0).exile.push(other); // exiled by something else
+    g.player_mut(P0).hand.push(c);
+    zones::discard_cards(&mut g, P0, &[c]).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(g.player(P0).gy.is_empty() && g.player(P0).exile.contains(&c), "exiled from the graveyard");
+    // the AI uses it by the cards under it
+    assert!(sim_core::dsl::ability_options(&mut g, P0, true).unwrap().iter().all(|o| o.utility < 0.5));
+    use_bag(&mut g, b);
+    assert!(!g.perm(b).on_bf);
+    assert_eq!(g.player(P0).hand, [c]);
+    assert!(g.player(P0).exile.contains(&other) && !g.player(P0).exile.contains(&c));
+}
+
+#[test]
+fn the_ai_values_bag_of_holding_by_the_cards_under_it() {
+    let best = |n: usize| {
+        let mut g = game();
+        perm(&mut g, P0, "Bag of Holding");
+        lands(&mut g, P0, "Swamp", 6, false);
+        let c = card(&g, "Llanowar Elves");
+        for _ in 0..n {
+            g.player_mut(P0).hand.push(c);
+            zones::discard_cards(&mut g, P0, &[c]).unwrap();
+            stack::settle_stack(&mut g).unwrap();
+        }
+        let o = sim_core::dsl::ability_options(&mut g, P0, true).unwrap();
+        o.iter().map(|o| (o.utility, o.label.clone())).collect::<Vec<_>>()
+    };
+    // (nothing under it: only the draw-and-discard)
+    assert_eq!(best(0).len(), 1, "{:?}", best(0));
+    let five = best(5);
+    assert!(five.len() == 2 && five.iter().any(|(u, _)| *u > 3.0), "{five:?}");
 }

@@ -648,6 +648,7 @@ fn ask_may(g: &mut Game, p: PlayerId, e: &Effect, src: Option<PermId>, spell: Op
         "search" => "search your library".to_string(),
         "reanimate" => "return a creature card from your graveyard to the battlefield".to_string(),
         "regrow" => "return a card from your graveyard to your hand".to_string(),
+        "return_exiled" => "return the cards exiled with it to their owner's hand".to_string(),
         "destroy" => "destroy it".to_string(),
         "exile" => "exile it".to_string(),
         "bounce" => "return it to its owner's hand".to_string(),
@@ -1519,6 +1520,11 @@ fn run(
             if let Some(q) = ctx.target_owner.filter(|&q| g.player(q).alive) {
                 let k = n(g, ctx);
                 zones::add_treasure(g, q, k)?;
+            }
+        }
+        "return_exiled" => {
+            if let Some(src) = src {
+                crate::impls::common::return_exiled_to_hand(g, src);
             }
         }
         "exile_graveyard" => {
@@ -2726,6 +2732,14 @@ fn activated_utility(
     }
     cost_v += x_cost;
     let mut u = value_of(g, p, effects, None) - cost_v;
+    if effects.iter().any(|e| e.kind == "return_exiled") {
+        // worth the cards under it: each one a card drawn; none, nothing to do
+        let n = crate::impls::common::exiled_with(g, src).len();
+        if n == 0 {
+            return Ok(None);
+        }
+        u += eff_value("draw") * n as f64;
+    }
     if let Some(mn) = ai_min {
         u = u.max(mn); // card data can insist the AI uses it
     }

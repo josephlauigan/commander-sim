@@ -32,6 +32,8 @@ pub const MAX_SEATS: usize = 4;
 pub enum DataKey {
     /// set while an ability of this permanent resolves (`stack::resolving`): CR 113.7a, `Perm::lost_abilities`
     Resolving,
+    /// the cards a permanent exiled and an ability of it looks for (`common::exile_with`): a `Val::List` of entries
+    ExiledWith,
     Abducted,
     Act,
     Age,

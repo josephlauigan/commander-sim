@@ -156,7 +156,6 @@ fn a_neutered_legend_still_untaps_the_shaku() {
 
 /// Bag of Holding returns the cards exiled with it, and no permanent
 #[test]
-#[ignore = "adv7: Bag of Holding compiled as bounce all, open"]
 fn bag_of_holding_returns_no_permanent() {
     let mut g = game();
     let b = perm(&mut g, P0, "Bag of Holding");
@@ -172,7 +171,6 @@ fn bag_of_holding_returns_no_permanent() {
 
 /// the AI has no reason to use it: nothing was exiled with it
 #[test]
-#[ignore = "adv7: Bag of Holding compiled as bounce all, open"]
 fn the_ai_does_not_wipe_the_table_with_bag_of_holding() {
     let mut g = game();
     perm(&mut g, P0, "Bag of Holding");

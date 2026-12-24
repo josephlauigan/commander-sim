@@ -55,6 +55,7 @@ use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{DataKey, Game, Step, Val};
 
 pub const NECROPOTENCE: &str = "Necropotence";
+pub const BAG: &str = "Bag of Holding";
 pub const ARCHFIEND: &str = "Archfiend of Ifnir";
 pub const BONE_MISER: &str = "Bone Miser";
 pub const CONSTRUCT: &str = "Containment Construct";
@@ -150,6 +151,24 @@ fn take_discarded(g: &mut Game, q: PlayerId, c: CardId, ev: u32) -> bool {
     }
     g.player_mut(q).gy.remove(i);
     true
+}
+
+// ------------------------------------------------------------------ Bag of Holding
+/// whenever you discard a card, exile that card from your graveyard: it waits under the Bag for its return ability
+fn bag_discard(g: &mut Game, src: Src, q: PlayerId, c: CardId) -> Res {
+    let o = crate::engine::hooks::trigger_controller(g, src);
+    let ev = g.discard_ev;
+    if q != o || !has_discard_pending(g, q, c, ev) || !g.player(q).gy.contains(&c) {
+        return Ok(());
+    }
+    if !trigger_window(g, o, Some(src), "exile the discarded card from your graveyard", None)? {
+        return Ok(()); // countered
+    }
+    if take_discarded(g, q, c, ev) {
+        g.player_mut(q).exile.push(c);
+        crate::impls::common::exile_with(g, src, q, c);
+    }
+    Ok(())
 }
 
 // ------------------------------------------------------------------ Archfiend of Ifnir
@@ -613,6 +632,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     let c = r.card(db, NECROPOTENCE)?;
     c.discard = Some(necro_discard);
     *c = c.late(Event::Discard); // after the controller's other triggers from the same discard
+    r.card(db, BAG)?.discard = Some(bag_discard);
     r.card(db, ARCHFIEND)?.discard = Some(archfiend_discard);
     r.card(db, BONE_MISER)?.discard = Some(miser_discard);
     r.card(db, CONSTRUCT)?.discard = Some(construct_discard);
