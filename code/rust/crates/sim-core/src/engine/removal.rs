@@ -4,8 +4,8 @@
 use crate::ai;
 use crate::cardcode;
 use crate::cards::{Colors, Types};
-use crate::engine::life::{mark, marked};
 use crate::engine::life::{check_state, gain, lose_life};
+use crate::engine::life::{mark, marked};
 use crate::engine::mana::can_pay;
 use crate::engine::repl;
 use crate::engine::values::*;

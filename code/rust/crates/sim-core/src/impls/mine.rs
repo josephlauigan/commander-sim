@@ -3062,7 +3062,10 @@ fn ralz(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>
         act: Some(Action::Ability { src, f: ralz_plus1, arg: 0 }),
     }];
     let black = crate::cards::Colors::from_letters("B");
-    let hands = crate::engine::values::target_opponents(g, p, black).into_iter().filter(|&q| !g.player(q).hand.is_empty()).count();
+    let hands = crate::engine::values::target_opponents(g, p, black)
+        .into_iter()
+        .filter(|&q| !g.player(q).hand.is_empty())
+        .count();
     if hands > 0 && loyalty >= 2 {
         out.push(Opt {
             utility: 0.8 + 0.5 * hands as f64,
@@ -3883,7 +3886,11 @@ fn twinflame_reach(g: &Game, p: PlayerId, tg: &[PermId], post: bool) -> Vec<(Pla
             let combat =
                 if blocked_in_the_air || capped || taxed || fogged || shielded || guarded { 0 } else { fliers };
             // Terror's triggers do not depend on blockers; a hexproof player can't be targeted, whatever the engine's aim
-            let hit = if !crate::engine::values::may_target_player(g, p, q, crate::cards::Colors::from_letters("R")) { 0 } else { taken.iter().find(|x| x.0 == q).map_or(0, |x| x.1) };
+            let hit = if !crate::engine::values::may_target_player(g, p, q, crate::cards::Colors::from_letters("R")) {
+                0
+            } else {
+                taken.iter().find(|x| x.0 == q).map_or(0, |x| x.1)
+            };
             Some((q, combat as i64 + hit))
         })
         .collect()

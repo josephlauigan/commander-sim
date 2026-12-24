@@ -406,7 +406,16 @@ fn is_niv(g: &Game, m: PermId) -> bool {
 pub fn standing_ping(g: &Game, m: PermId) -> Option<PlayerId> {
     match g.perm(m).data.get(DataKey::Ping) {
         Some(Val::List(v)) if v.len() == 2 && v[0] == Val::Stamp(g.turn_stamp()) => match v[1] {
-            Val::Player(q) if crate::engine::values::may_target_player(g, g.perm(m).owner, q, crate::engine::values::colors_of(g, m)) => Some(q),
+            Val::Player(q)
+                if crate::engine::values::may_target_player(
+                    g,
+                    g.perm(m).owner,
+                    q,
+                    crate::engine::values::colors_of(g, m),
+                ) =>
+            {
+                Some(q)
+            }
             _ => None,
         },
         _ => None,

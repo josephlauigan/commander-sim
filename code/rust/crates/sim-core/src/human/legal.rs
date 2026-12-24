@@ -365,9 +365,7 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<Target>> {
         out.extend(
             g.players
                 .iter()
-                .filter(|q| {
-                    crate::engine::values::may_target_player(g, p, q.id, pips)
-                })
+                .filter(|q| crate::engine::values::may_target_player(g, p, q.id, pips))
                 .map(|q| Target::Player(q.id)),
         );
     }

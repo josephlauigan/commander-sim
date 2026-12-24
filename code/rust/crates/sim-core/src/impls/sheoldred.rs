@@ -7,6 +7,7 @@
 //! their `Full` verdicts stayed in the overrides; they are modeled here again, keyed by card name.
 
 use crate::ai::plan_data::plays;
+use crate::cards::Colors;
 use crate::cards::{CardDb, Types};
 use crate::engine::cast::{cast_card, castable, discard_worst};
 use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
@@ -19,7 +20,6 @@ use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::{ability_run, may_window, may_window_ask, target_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
-use crate::cards::Colors;
 use crate::engine::values::{epow, etgh, may_target_player, pval, untargetable};
 use crate::engine::zones::{
     Enter, Zone, discard_cards, draw, enter, exile_perm, land_to_hand, leave, make_artifact_tokens, max_by, min_by,
@@ -464,7 +464,11 @@ fn salvagers_drain(g: &mut Game, src: Src) -> Res {
     }
     // practice mode: "target opponent" is the person's pick, not the weakest (asked after the window: the engine
     // probes a trigger up to its first window, and a question before it would be asked twice)
-    let picked = if human(g, o) { crate::human::gaps_t2::pick_opponent(g, o, "Al Bhed Salvagers", crate::cards::Colors::from_letters("B"))? } else { None };
+    let picked = if human(g, o) {
+        crate::human::gaps_t2::pick_opponent(g, o, "Al Bhed Salvagers", crate::cards::Colors::from_letters("B"))?
+    } else {
+        None
+    };
     if let Some(q) = picked.or_else(|| weakest_opp(g, o)).filter(|&q| g.player(q).alive) {
         lose_life(g, q, 1, Some(o), "drain", Some(false))?;
         gain(g, o, 1)?;
@@ -2496,7 +2500,11 @@ fn seph_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId
 /// target opponent (the one with the least life) loses 1 life and p gains 1
 fn seph_drain(g: &mut Game, p: PlayerId) -> Res {
     // practice mode: "target opponent" is the person's pick, not the one with the least life
-    let picked = if human(g, p) { crate::human::gaps_t2::pick_opponent(g, p, "Sephiroth", crate::cards::Colors::from_letters("B"))? } else { None };
+    let picked = if human(g, p) {
+        crate::human::gaps_t2::pick_opponent(g, p, "Sephiroth", crate::cards::Colors::from_letters("B"))?
+    } else {
+        None
+    };
     if let Some(q) = picked.or_else(|| weakest_opp(g, p)) {
         lose_life(g, q, 1, Some(p), "drain", Some(false))?;
     }

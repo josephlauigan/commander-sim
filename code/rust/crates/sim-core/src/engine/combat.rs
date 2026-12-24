@@ -9,9 +9,9 @@ use crate::ai::hand_key; // --- phase4-hand-off
 use crate::cardcode;
 use crate::cards::Types;
 use crate::engine::chars::card_types;
-use crate::engine::life::{mark, marked, unmark};
 use crate::engine::hooks::{self, fire_trigger};
 use crate::engine::life::{check_state, gain, lose_life, prevents_damage};
+use crate::engine::life::{mark, marked, unmark};
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::repl;
 use crate::engine::stack::{step_priority, trigger_window};
@@ -410,9 +410,7 @@ pub fn split_attack(
             .iter()
             .chain(held)
             .copied()
-            .filter(|&a| {
-                dest(&to, a).unwrap_or(d) == d && !blockable(g, q, a) && !d_kill.contains(&a) && hit(a) > 0
-            })
+            .filter(|&a| dest(&to, a).unwrap_or(d) == d && !blockable(g, q, a) && !d_kill.contains(&a) && hit(a) > 0)
             .collect();
         free.sort_by_key(|&a| std::cmp::Reverse(hit(a)));
         if free.iter().map(|&a| hit(a)).ssum() < g.player(q).life {
@@ -1703,9 +1701,8 @@ pub fn walker_attacks(
         if wanderer {
             avail.reverse();
         }
-        let hit = |a: PermId| {
-            epow(g, a).saturating_mul(if double_strike(g, a) { 2 } else { 1 }).saturating_mul(fiery(g, p))
-        };
+        let hit =
+            |a: PermId| epow(g, a).saturating_mul(if double_strike(g, a) { 2 } else { 1 }).saturating_mul(fiery(g, p));
         let sent = out.len();
         for a in avail {
             if need <= 0 || cap <= 0 {

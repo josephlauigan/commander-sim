@@ -879,7 +879,9 @@ fn braids_chapter(g: &mut Game, src: PermId, p: PlayerId, n: i64) -> Res {
                 |g: &Game, q: PlayerId| g.player(q).perms.iter().filter(|&&m| live(g, m) && !g.perm(m).token).count();
             let q = if human && !g.trig_probe {
                 // a person controlling the card chooses which opponent is the target
-                let Some(q) = crate::human::choices::target_opponent(g, p, BRAIDS, crate::cards::Colors::from_letters("B"))? else {
+                let Some(q) =
+                    crate::human::choices::target_opponent(g, p, BRAIDS, crate::cards::Colors::from_letters("B"))?
+                else {
                     return Ok(());
                 };
                 q
@@ -1097,7 +1099,9 @@ fn gix_chapter(g: &mut Game, src: PermId, p: PlayerId, n: i64) -> Res {
                 return Ok(());
             }
             let pick = if human {
-                if let Some(q) = crate::human::choices::target_opponent(g, p, GIX, crate::cards::Colors::from_letters("B"))? {
+                if let Some(q) =
+                    crate::human::choices::target_opponent(g, p, GIX, crate::cards::Colors::from_letters("B"))?
+                {
                     let cands: Vec<CardId> =
                         g.player(q).hand.iter().copied().filter(|&c| g.db.get(c).creature || is_pw(g, c)).collect();
                     let labels: Vec<String> = cands.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();

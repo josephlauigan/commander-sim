@@ -25,9 +25,7 @@ use crate::engine::mana::{
 };
 use crate::engine::removal::legal_targets;
 use crate::engine::stack::free_counter;
-use crate::engine::values::{
-    commander_out, epow, etgh, has, pval, shielded, threat, untargetable,
-};
+use crate::engine::values::{commander_out, epow, etgh, has, pval, shielded, threat, untargetable};
 use crate::engine::zones::{die, draw, max_by, min_by, sac_worth};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt};
