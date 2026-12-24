@@ -215,7 +215,13 @@ const EXTRA_ORACLE: &str = r###"{"meta":{"schema":1,"bulk_updated_at":"2026-12-1
 {"name":"Scrounge","mana_cost":"{2}{B}","cmc":3.0,"type_line":"Sorcery","oracle_text":"Target opponent chooses an artifact card in their graveyard. Put that card onto the battlefield under your control.","colors":["B"],"color_identity":["B"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"e6f0d7a9-41bd-4297-a07a-b81554a30262"},
 {"name":"Curse of Exhaustion","mana_cost":"{2}{W}{W}","cmc":4.0,"type_line":"Enchantment — Aura Curse","oracle_text":"Enchant player\nEnchanted player can't cast more than one spell each turn.","colors":["W"],"color_identity":["W"],"keywords":["Enchant"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"6659fae5-09d9-4095-8de3-643afd6ad3be"},
 {"name":"Mortuary","mana_cost":"{3}{B}","cmc":4.0,"type_line":"Enchantment","oracle_text":"Whenever a creature is put into your graveyard from the battlefield, put that card on top of your library.","colors":["B"],"color_identity":["B"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"8bd2af55-5a48-4300-a893-ae6cd548db24"},
-{"name":"Duskmantle Seer","mana_cost":"{2}{U}{B}","cmc":4.0,"type_line":"Creature — Vampire Wizard","oracle_text":"Flying\nAt the beginning of your upkeep, each player reveals the top card of their library, loses life equal to that card's mana value, then puts it into their hand.","colors":["B","U"],"color_identity":["B","U"],"keywords":["Flying"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"d8d9c7e2-8ae7-4e1c-9859-bb3b85a48117","power":"4","toughness":"4"}
+{"name":"Duskmantle Seer","mana_cost":"{2}{U}{B}","cmc":4.0,"type_line":"Creature — Vampire Wizard","oracle_text":"Flying\nAt the beginning of your upkeep, each player reveals the top card of their library, loses life equal to that card's mana value, then puts it into their hand.","colors":["B","U"],"color_identity":["B","U"],"keywords":["Flying"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"d8d9c7e2-8ae7-4e1c-9859-bb3b85a48117","power":"4","toughness":"4"},
+{"name":"Kalitas, Traitor of Ghet","mana_cost":"{2}{B}{B}","cmc":4.0,"type_line":"Legendary Creature — Vampire Warrior","oracle_text":"Lifelink\nIf a nontoken creature an opponent controls would die, instead exile that card and create a 2/2 black Zombie creature token.\n{2}{B}, Sacrifice another Vampire or Zombie: Put two +1/+1 counters on Kalitas.","power":"3","toughness":"4","color_identity":["B"],"keywords":["Lifelink"],"layout":"normal","oracle_id":"e1cfd1cb-44a5-429f-a5c1-e6d29bad1c71","legalities":{"commander":"legal"}},
+{"name":"Anger of the Gods","mana_cost":"{1}{R}{R}","cmc":3.0,"type_line":"Sorcery","oracle_text":"Anger of the Gods deals 3 damage to each creature. If a creature dealt damage this way would die this turn, exile it instead.","color_identity":["R"],"keywords":[],"layout":"normal","oracle_id":"3a7fe095-8278-4b1d-bec4-19b35bdcdd1b","legalities":{"commander":"legal"}},
+{"name":"Containment Priest","mana_cost":"{1}{W}","cmc":2.0,"type_line":"Creature — Human Cleric","oracle_text":"Flash\nIf a nontoken creature would enter and it wasn't cast, exile it instead.","power":"2","toughness":"2","color_identity":["W"],"keywords":["Flash"],"layout":"normal","oracle_id":"8a76a9b9-3127-45fe-b20f-a8f643276281","legalities":{"commander":"legal"}},
+{"name":"Hallowed Moonlight","mana_cost":"{1}{W}","cmc":2.0,"type_line":"Instant","oracle_text":"Until end of turn, if a creature would enter and it wasn't cast, exile it instead.\nDraw a card.","color_identity":["W"],"keywords":[],"layout":"normal","oracle_id":"e9541db2-2874-4307-b896-c403f6d82e68","legalities":{"commander":"legal"}},
+{"name":"Barl's Cage","mana_cost":"{4}","cmc":4.0,"type_line":"Artifact","oracle_text":"{3}: Target creature doesn't untap during its controller's next untap step.","color_identity":[],"keywords":[],"layout":"normal","oracle_id":"eb260cd3-9060-4a5e-bc60-a8ca13d542cc","legalities":{"commander":"legal"}},
+{"name":"Sleeper Dart","mana_cost":"{2}","cmc":2.0,"type_line":"Artifact","oracle_text":"When this artifact enters, draw a card.\n{T}, Sacrifice this artifact: Target creature doesn't untap during its controller's next untap step.","color_identity":[],"keywords":[],"layout":"normal","oracle_id":"1f1b6130-3f18-4989-922b-438e41d683da","legalities":{"commander":"legal"}}
 ]}"###;
 fn extra_index() -> Index {
     // Tests share a process, so each call needs its own directory.
@@ -374,6 +380,9 @@ fn every_rule_has_real_positive_and_decoy_oracle_text() {
         ("target-shield", "Samite Blessing", "Reverse Damage"),
         ("step-skip", "Stasis", "Brine Elemental"),
         ("aura-lock", "Curse of Exhaustion", "Pacifism"),
+        ("death-exile", "Kalitas, Traitor of Ghet", "Anger of the Gods"),
+        ("entry-lock", "Containment Priest", "Hallowed Moonlight"),
+        ("freeze-lock", "Barl's Cage", "Sleeper Dart"),
     ];
     let i = index();
     let extra = extra_index();
@@ -966,15 +975,18 @@ fn round_three_precision_audit_regressions() {
         ("Moldgraf Millipede", &["mill"]),
         ("Armed Response", &["removal"]),
         ("Mount Doom", &["drain", "fixing", "wipe"]),
-        ("Guan Yu, Sainted Warrior", &["recursion"]),
+        // Ruling 20 (2026-12-23): the card only puts itself back into the library.
+        ("Guan Yu, Sainted Warrior", &[]),
         ("Summon: Knights of Round", &["anthem", "counters", "protection", "tokens"]),
         ("Aeronaut Admiral", &["anthem", "evasion"]),
         ("It That Betrays", &["reanimate", "removal"]),
-        ("Frost Titan", &["removal"]),
+        // Ruling 18 (2026-12-23): a freeze on each attack is a repeatable lock.
+        ("Frost Titan", &["removal", "stax"]),
         ("Kyren Negotiations", &["drain"]),
         ("Clamavus", &["anthem"]),
         ("Vraska, the Cutting Glare", &["removal"]),
-        ("Enigma Sphinx", &["draw", "recursion"]),
+        // Ruling 20 (2026-12-23): the card only puts itself back into the library.
+        ("Enigma Sphinx", &["draw"]),
         ("Pull Through the Weft", &["ramp", "recursion"]),
         ("Confessor", &["lifegain"]),
         ("Polymorphist's Jest", &["wipe"]),

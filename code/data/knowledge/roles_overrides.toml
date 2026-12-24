@@ -160,11 +160,6 @@ add = ["tokens"]
 note = "Colourless role review 2026-12-12: blind Opus audit adds tokens."
 
 [[patch]]
-name = "Glimmerpost"
-remove = ["lifegain"]
-note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
-
-[[patch]]
 name = "Guardian Automaton"
 remove = ["lifegain"]
 note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
@@ -255,19 +250,9 @@ add = ["fixing"]
 note = "Colourless role review 2026-12-12: blind Opus audit adds fixing."
 
 [[patch]]
-name = "Plaza of Harmony"
-remove = ["lifegain"]
-note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
-
-[[patch]]
 name = "Prismite"
 remove = ["ramp"]
 note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
-
-[[patch]]
-name = "Radiant Fountain"
-remove = ["lifegain"]
-note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
 
 [[patch]]
 name = "Radiant Lotus"
@@ -548,3 +533,23 @@ note = "Hand patch 2026-12-22 (3c precision check): 'When this Siege enters, it 
 name = "Mind's Desire"
 add = ["draw"]
 note = "Hand patch 2026-12-22 (3c precision check): 'exile the top card of your library. Until end of turn, you may play that card' with Storm copies the impulse once per earlier spell, so it plays several cards (convention 3); the one-card impulse filter cannot see storm."
+
+[[patch]]
+name = "Mirri, Weatherlight Duelist"
+add = ["evasion"]
+note = "JD's ruling 15 (2026-12-23): Mirri, Weatherlight Duelist is also `evasion`."
+
+[[patch]]
+name = "Unbreakable Formation"
+add = ["anthem"]
+note = "JD's ruling 15 (2026-12-23): Unbreakable Formation is also `anthem`."
+
+[[patch]]
+name = "Beluna Grandsquall // Seek Thrills"
+add = ["draw"]
+note = "JD's ruling 15 (2026-12-23): Beluna Grandsquall is also `draw`."
+
+[[patch]]
+name = "Boiling Rock Rioter"
+add = ["recursion"]
+note = "JD's ruling 15 (2026-12-23): Boiling Rock Rioter is also `recursion`."
