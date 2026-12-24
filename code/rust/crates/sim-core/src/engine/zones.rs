@@ -1032,7 +1032,7 @@ pub fn sweep_counter_tokens(g: &mut Game, q: PlayerId, how: Swept) -> Res<u32> {
         return Ok(0);
     }
     if how == Swept::Destroyed {
-        return if artifacts_indestructible(g, q) { Ok(0) } else { destroy_counter_tokens(g, q) };
+        return if counted_tokens_indestructible(g, q) { Ok(0) } else { destroy_counter_tokens(g, q) };
     }
     if there.incubator > 0 {
         crate::impls::t0_giada::sleuth_saw_counters_leave(g, q)?; // the Incubator token left with counters on it
@@ -1046,15 +1046,33 @@ pub fn sweep_counter_tokens(g: &mut Game, q: PlayerId, how: Swept) -> Res<u32> {
     Ok(there.total())
 }
 
-/// Darksteel Forge: the artifacts q controls are indestructible, the counted tokens among them (Shadowspear takes that
-/// from an opponent of the player who used it)
-fn artifacts_indestructible(g: &Game, q: PlayerId) -> bool {
-    let forge = |&m: &PermId| {
-        let x = g.perm(m);
-        !x.phased && !x.neutered && x.ability_name(&g.db) == "Darksteel Forge"
-    };
-    g.player(q).perms.iter().any(forge) && !(g.spear == Some(g.turn_stamp()) && g.active != Some(q))
+/// Are q's counted artifact tokens (Treasure, Food, Clue, Blood, the Incubator) indestructible now? The same static
+/// effects `indestructible` asks (Darksteel Forge, Avacyn, Elspeth's emblem, any "permanents / artifacts you control
+/// have indestructible"), asked of one noncreature artifact token of q's on a copy of the game, since the counted ones
+/// are no permanents; and a turn effect that covered q's permanents (`TOKENS_INDES`). Shadowspear takes it away from an
+/// opponent of the player who used it. (A protector cast in answer to the sweep is the caller's `removal::reaches_tokens`)
+pub fn counted_tokens_indestructible(g: &Game, q: PlayerId) -> bool {
+    if g.spear == Some(g.turn_stamp()) && g.active != Some(q) {
+        return false;
+    }
+    if g.player(q).flag_turn.get(&TOKENS_INDES) == Some(&g.turn_stamp()) {
+        return true;
+    }
+    // (the copy is made only when something could grant it)
+    let may = g.player(q).emblems.contains(&crate::impls::vondam_elspeth::EMBLEM)
+        || !crate::engine::hooks::hooked(g, Event::GrantKw).is_empty()
+        || crate::dsl::statics(g, "keyword").next().is_some();
+    let Some(card) = g.db.id(crate::cards::COPIED_ARTIFACT_TOKEN).filter(|_| may) else { return false };
+    let mut probe = crate::impls::near_death::copy_of(g);
+    let m = probe.new_perm(q, Some(card), "Treasure", 0, 0);
+    let x = probe.perm_mut(m);
+    (x.token, x.on_bf, x.sick) = (true, true, false);
+    probe.player_mut(q).perms.push(m);
+    crate::engine::values::indestructible(&probe, m)
 }
+
+/// `Player::flag_turn`: an effect of this turn gave the player's permanents indestructible (the counted tokens with them)
+pub const TOKENS_INDES: &str = "tokens_indes";
 
 /// what the AI's wipe valuations count q's counted tokens for: each a little less than a small permanent
 pub fn counter_token_value(g: &Game, q: PlayerId) -> f64 {

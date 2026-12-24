@@ -7,7 +7,8 @@
 
 use sim_core::cardcode::transform_away;
 use sim_core::cards::{Colors, Types};
-use sim_core::engine::{chars, values};
+use sim_core::engine::removal::apply_wipe;
+use sim_core::engine::{chars, stack, values};
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::state::Game;
 use sim_core::sym::intern;
@@ -139,4 +140,35 @@ fn cloud_returned_from_under_an_elk_searches_again() {
     assert!(v > 0.0);
     oko(&mut g, a);
     assert_eq!(sim_core::impls::cloud::reenter_value(&g, P0, a), v);
+}
+
+// ---- the counted tokens and the protectors that only were read (N4)
+
+fn wiped_behind(protector: &str, land: &[&str]) -> (bool, bool, u32) {
+    // (a seat of an outside deck: those answer a wipe with the protector list)
+    let mut g = table(&["sheoldred", "meren-golgari-recursion", "sauron"]);
+    g.players.iter_mut().for_each(|p| p.hand.clear());
+    g.player_mut(P1).tokens.make("Treasure", 3, false);
+    let a = perm(&mut g, P1, "Wurmcoil Engine");
+    let r = perm(&mut g, P1, "Mana Vault");
+    hand(&mut g, P1, &[protector]);
+    for l in land {
+        lands(&mut g, P1, l, 1, false);
+    }
+    let c = card(&g, "Vandalblast");
+    apply_wipe(&mut g, P0, intern("vandal"), Some(c), &Default::default()).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(!g.player(P1).hand.iter().any(|&c| &*g.db.get(c).name == protector), "{protector} was not cast");
+    (g.perm(a).on_bf, g.perm(r).on_bf, g.player(P1).tokens_there().total())
+}
+
+#[test]
+fn boros_charm_saves_the_counted_tokens_with_the_permanents() {
+    assert_eq!(wiped_behind("Boros Charm", &["Mountain", "Plains"]), (true, true, 3));
+}
+
+/// "Creatures you control gain indestructible": no counted token is one, nor is the Vault
+#[test]
+fn flawless_maneuver_saves_no_counted_token() {
+    assert_eq!(wiped_behind("Flawless Maneuver", &["Plains", "Plains", "Plains"]), (true, false, 0));
 }

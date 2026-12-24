@@ -543,7 +543,6 @@ fn the_colour_indicators_are_read() {
 // ---- 7. protections, both ways
 
 #[test]
-#[ignore = "adv7: Avacyn does not protect counted tokens, open"]
 fn what_makes_every_permanent_indestructible_saves_the_counted_tokens() {
     let mut bad = vec![];
     for name in ["Avacyn, Angel of Hope", "Darksteel Forge"] {

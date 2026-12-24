@@ -863,6 +863,7 @@ pub fn cast_holy(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
 /// Permanents you control gain indestructible until end of turn. If this spell was cast from exile, prevent all damage
 /// that would be dealt to you this turn.
 fn holy_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
+    flag_now(g, p, crate::engine::zones::TOKENS_INDES);
     for m in g.player(p).perms.clone() {
         let x = g.perm_mut(m);
         if !x.eot_kw.contains(&"indestructible") {
