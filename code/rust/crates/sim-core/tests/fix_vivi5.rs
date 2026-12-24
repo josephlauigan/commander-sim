@@ -1629,3 +1629,18 @@ fn every_removal_may_aim_at_each_kind_of_permanent_its_text_names() {
     assert!(seen > 100, "{seen} removal spells read");
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
+
+/// Staff of Domination's loop keeps three cards back only while an empty library would lose the game
+#[test]
+fn the_staff_loop_keeps_its_margin_only_while_an_empty_library_loses() {
+    for (maniac, left) in [(false, sim_core::impls::karn_engines::SAFE_LIBRARY), (true, 0)] {
+        let mut g = base("jin_gitaxias");
+        if maniac {
+            perm(&mut g, P, "Laboratory Maniac");
+        }
+        let c = card(&g, "Wastes");
+        g.player_mut(P).library = vec![c; 8];
+        sim_core::impls::karn_engines::staff_draw_down(&mut g, P).unwrap();
+        assert_eq!(g.player(P).library.len(), left, "maniac {maniac}");
+    }
+}

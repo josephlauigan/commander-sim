@@ -1075,8 +1075,13 @@ pub fn infinite_mana(g: &Game, p: PlayerId) -> bool {
 /// win need no further draws.
 pub const SAFE_LIBRARY: usize = 3;
 
+/// The margin is a choice of play: it is kept only while an empty library loses (`guards::empty_is_loss`)
+fn staff_floor(g: &Game, p: PlayerId) -> usize {
+    if crate::ai::guards::empty_is_loss(g, p) { SAFE_LIBRARY } else { 0 }
+}
+
 /// Draw cards with Staff of Domination's loop until a Walking Ballista (the win) is in the hand or on the battlefield,
-/// or only `SAFE_LIBRARY` cards remain. The cards drawn.
+/// or only `staff_floor` cards remain. The cards drawn.
 pub fn staff_draw_down(g: &mut Game, p: PlayerId) -> Res<u32> {
     let mut n = 0;
     let have_ballista = |g: &Game| {
@@ -1088,7 +1093,7 @@ pub fn staff_draw_down(g: &mut Game, p: PlayerId) -> Res<u32> {
                 .any(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == "Walking Ballista"))
     };
     let cap = g.player(p).library.len() as u32; // never more draws than cards
-    while g.player(p).library.len() > SAFE_LIBRARY && !have_ballista(g) && !g.over && n < cap {
+    while g.player(p).library.len() > staff_floor(g, p) && !have_ballista(g) && !g.over && n < cap {
         let before = g.player(p).library.len();
         draw(g, p, 1, false)?;
         n += 1;
@@ -1103,7 +1108,7 @@ fn staff_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
     if post.is_none() || owner(g, src) != p || !live(g, src) || locked(g, src, p) {
         return Ok(vec![]);
     }
-    if !infinite_mana(g, p) || g.player(p).library.len() <= SAFE_LIBRARY {
+    if !infinite_mana(g, p) || g.player(p).library.len() <= staff_floor(g, p) {
         return Ok(vec![]);
     }
     Ok(vec![ability(12.0, "Staff of Domination: draw with infinite mana".into(), src, staff_go, 0)])
