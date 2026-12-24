@@ -4,9 +4,9 @@
 //! Resistance (all spells cost {1} more) and Trinisphere (a spell costs at least three) are the taxes.
 //! Damping Sphere is not used: it taxes by the spells already cast this turn, which `cost_of_x` does not change.
 
-use sim_core::engine::mana::{cost_of, cost_of_x};
 use sim_core::ids::PlayerId;
 use sim_core::state::Game;
+use sim_core::testkit::parts::{cost_of, cost_of_x};
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);

@@ -514,7 +514,7 @@ fn valg_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let mv = g.db.get(c).cmc as i32;
-    if !crate::engine::cast::pay_free(g, p, c)? {
+    if !crate::engine::cast::pay_free(g, p, c)?.ok() {
         return Ok(false);
     }
     let spent = crate::engine::cast::take_mana_record(g, p);

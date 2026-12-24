@@ -289,10 +289,17 @@ fn rabid_option(g: &mut Game, p: PlayerId) -> Option<crate::hooks::Opt> {
     if g.active != Some(p) || !crate::engine::cast::castable(g, p, c, "hand") {
         return None;
     }
-    let d = g.db.get(c);
     let follow = follow_up_cost(g, p)?;
     let mine = all_creatures(g).iter().filter(|&&(q, m)| q == p && !is_seph(g, m)).count();
-    if mine < 2 || !crate::engine::mana::can_pay_spell(g, p, c, d.generic + follow, &d.pips, false) {
+    if mine < 2
+        || !crate::engine::mana::can_pay_spell(
+            g,
+            p,
+            c,
+            &crate::engine::mana::cost_of(g, p, c).no_slack().plus(follow, ""),
+            false,
+        )
+    {
         return None;
     }
     Some(Opt {
@@ -531,7 +538,7 @@ fn dread_flashback_go(g: &mut Game, p: PlayerId, arg: i64) -> crate::flow::Res<b
         return Ok(false);
     }
     // the flashback cost is the sacrifice; the cost increases are still paid (CR 601.2f)
-    if !crate::engine::cast::pay_free(g, p, c)? {
+    if !crate::engine::cast::pay_free(g, p, c)?.ok() {
         return Ok(false);
     }
     let spent = crate::engine::cast::take_mana_record(g, p);

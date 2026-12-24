@@ -66,8 +66,8 @@ fn is_walker(g: &Game, m: PermId) -> bool {
 }
 
 fn affordable(g: &Game, p: PlayerId, c: CardId) -> bool {
-    let (cg, cp) = cost_of(g, p, c);
-    can_pay_spell(g, p, c, cg, &cp, false) && castable(g, p, c, "hand")
+    let cost = cost_of(g, p, c);
+    can_pay_spell(g, p, c, &cost, false) && castable(g, p, c, "hand")
 }
 
 fn zero_prio(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
@@ -1117,7 +1117,9 @@ pub(crate) fn warp_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 1, "B") {
         return Ok(false);
     }
-    crate::engine::mana::pay_cast(g, p, c, 1, "B")?;
+    if !crate::engine::mana::pay_cast(g, p, c, 1, "B")?.checked() {
+        return Ok(false);
+    }
     cast_card(g, p, c, "hand", Ctx::default())?;
     let found = g.player(p).perms.iter().copied().find(|&m| g.perm(m).on_bf && g.perm(m).cd == Some(c));
     if let Some(m) = found {
@@ -1845,8 +1847,8 @@ fn pact_max_x(g: &Game, p: PlayerId, c: CardId) -> i32 {
     }
     let total = total_mana_spell(g, p, c, false) as i32;
     let payable = |x: i32| {
-        let (gn, pips) = cost_of_x(g, p, c, x);
-        can_pay_spell(g, p, c, gn, &pips, false)
+        let cost = cost_of_x(g, p, c, x);
+        can_pay_spell(g, p, c, &cost, false)
     };
     if !payable(1) {
         return 0;
@@ -1919,7 +1921,7 @@ fn pact_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
     // counts its whole cost (the spell plus their toll), ignoring our own gain.
     // (the life the black pips cost with K'rrik out comes off first)
     // at the most X it could pay: the more X, the fewer {B} the mana covers, so that is the most life the pips cost
-    let pips_life = phyrexian_life(g, p, c, &cost_of_x(g, p, c, xmax).1);
+    let pips_life = phyrexian_life(g, p, c, cost_of_x(g, p, c, xmax).pips());
     let foe = foe_toll(g, p);
     let pl = g.player(p);
     let floor = if foe == 0 && sheoldred_out(g, p) { 7 } else { 12 };
@@ -1954,13 +1956,15 @@ fn pact_plan(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || x < 1 || !player_target_ok(g, p, c, face) || !castable(g, p, c, "hand") {
         return Ok(false);
     }
-    let (gn, pips) = cost_of_x(g, p, c, x);
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    let cost = cost_of_x(g, p, c, x);
+    if !can_pay_spell(g, p, c, &cost, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_spell(g, p, c, &cost, false)?.checked() {
+        return Ok(false);
+    }
     // K'rrik: each {B} it left out of the mana is paid with 2 life (as `do_cast_with` does)
-    let life = phyrexian_life(g, p, c, &pips);
+    let life = phyrexian_life(g, p, c, cost.pips());
     let spent = crate::engine::cast::take_mana_record(g, p);
     if life > 0 {
         lose_life(g, p, life, Some(p), "life", None)?;

@@ -3,12 +3,13 @@
 
 use sim_core::ai::brain;
 use sim_core::control::{Answer, Request};
-use sim_core::engine::{cast, mana, stack, zones};
+use sim_core::engine::{cast, stack, zones};
 use sim_core::human::script::ScriptHuman;
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::impls::combos;
 use sim_core::settings::Profile;
 use sim_core::state::{Ctx, Game, Step};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 use std::sync::Arc;
 
@@ -623,7 +624,7 @@ fn trinisphere_raises_an_alternative_mana_cost_to_three_in_all() {
     hand(&mut g, P, &["Baleful Mastery"]);
     let c = g.db.id("Baleful Mastery").unwrap();
     assert!(sim_core::engine::altcost::available(&g, P, c, None));
-    assert!(sim_core::engine::altcost::pay_alt(&mut g, P, c, None).unwrap());
+    assert!(sim_core::engine::altcost::pay_alt(&mut g, P, c, None).unwrap().ok());
     let open = g.player(P).lands.iter().filter(|&&l| !g.perm(l).tapped).count();
     assert_eq!(open, 0, "three mana in all");
 }
@@ -706,7 +707,7 @@ fn a_caster_who_leaves_mid_cast_resolves_nothing() {
     lands(&mut g, P, "Island", 2, false);
     let c = hand(&mut g, P, &["Brainstorm"])[0];
     let hand_before = g.player(P).library.len();
-    assert!(mana::pay_spell(&mut g, P, c, 0, "U", false).unwrap());
+    assert!(parts::pay_spell(&mut g, P, c, 0, "U", false).unwrap());
     cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
     assert!(!g.player(P).alive);
     assert!(g.stack.is_empty());

@@ -347,8 +347,8 @@ pub fn urdragon_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>)
     // (b) a nonlegendary reanimation target into the graveyard now
     let mut now: Option<(f64, Opt)> = None;
     if let Some((spell, kind)) = rean_spell(g, p) {
-        let (cg, cp) = cost_of(g, p, spell);
-        if can_pay(g, p, 2 + cg, &cp, false)
+        let cost = cost_of(g, p, spell);
+        if can_pay(g, p, 2 + cost.generic(), cost.pips(), false)
             && let Some((t, v)) = rean_pick(g, p, kind, false)
             && v > gy_best(g, p, kind) + 1.0
         {

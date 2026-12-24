@@ -18,6 +18,7 @@ use sim_core::ids::CardId;
 use sim_core::impls::combos;
 use sim_core::impls::mikaeus_recursion as mr;
 use sim_core::state::Step;
+use sim_core::testkit::parts;
 
 const NM: &str = "Recurring Nightmare";
 const FEIGN: &str = "Feign Death";
@@ -430,7 +431,7 @@ fn l10_the_index_of_the_existing_lines_is_kept_and_the_new_line_follows_the_tris
 fn feign_on(g: &mut Game, m: PermId) {
     let c = hand(g, P0, &[FEIGN])[0];
     lands(g, P0, "Swamp", 1, false);
-    assert!(sim_core::engine::mana::pay_spell(g, P0, c, 0, "B", false).unwrap());
+    assert!(parts::pay_spell(g, P0, c, 0, "B", false).unwrap());
     assert!(
         sim_core::engine::cast::cast_card(
             g,

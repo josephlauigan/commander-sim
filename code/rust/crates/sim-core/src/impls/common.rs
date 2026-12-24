@@ -1123,8 +1123,8 @@ pub fn mana_needed_now(g: &Game, p: PlayerId, extra: u32) -> bool {
         if d.land {
             return false;
         }
-        let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-        let n = gn + pips.len() as u32;
+        let cost = crate::engine::mana::cost_of(g, p, c);
+        let n = cost.total();
         n > have && n <= have + extra
     })
 }
@@ -2146,7 +2146,9 @@ fn adventure_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    crate::engine::mana::pay_cast(g, p, c, generic, pips)?;
+    if !crate::engine::mana::pay_cast(g, p, c, generic, pips)?.checked() {
+        return Ok(false);
+    }
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
@@ -2689,7 +2691,7 @@ fn ephemerate_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     if crate::engine::cast::ai_wastes_free_cast(g, p, c) {
         return Ok(()); // it stays in exile
     }
-    if !crate::engine::cast::pay_free(g, p, c)? {
+    if !crate::engine::cast::pay_free(g, p, c)?.ok() {
         return Ok(()); // a cost increase is unpaid: it stays in exile
     }
     let pl = g.player_mut(p);
@@ -2846,7 +2848,7 @@ pub(crate) fn dauthi_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res
     if !ability_window_card(g, p, cd, &label, Some(5.0), None)? || !g.player(q).exile.contains(&c) {
         return Ok(true);
     }
-    if !crate::engine::cast::pay_free(g, p, c)? {
+    if !crate::engine::cast::pay_free(g, p, c)?.ok() {
         return Ok(true); // a cost increase is unpaid: it stays in exile
     }
     g.player_mut(q).exile.take(c);

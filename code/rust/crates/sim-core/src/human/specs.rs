@@ -11,6 +11,7 @@
 
 use super::{Target, choices, legal, mana};
 use crate::cards::{Colors, Types};
+use crate::engine::cost::Cost;
 use crate::engine::values::{protected_from, untargetable};
 use crate::engine::zones;
 use crate::flow::Res;
@@ -75,6 +76,8 @@ pub enum Ask {
     /// Winds of Abandon: its overload {4}{W}{W} (every creature you don't control) or a target creature you don't
     /// control; `ctx.mode` = overload when overloaded
     Overload,
+    /// Savage Beating: entwine {1}{R} (double strike too); `ctx.mode` = entwine
+    Entwine,
     /// Galadriel's Dismissal: a target creature, or kicked {2}{W}: a target player; `ctx.mode` = kicked when kicked
     Dismissal,
 }
@@ -115,6 +118,7 @@ pub fn spec(name: &str) -> Option<&'static [Ask]> {
         "Decimate" => &[Ask::Decimate],
         "Akroma's Will" => &[Ask::Will],
         "Winds of Abandon" => &[Ask::Overload],
+        "Savage Beating" => &[Ask::Entwine],
         "Galadriel's Dismissal" => &[Ask::Dismissal],
         _ => return None,
     })
@@ -484,7 +488,8 @@ pub fn choose_pre(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Pre> {
             }
             Ask::Overload => {
                 // overload {4}{W}{W} (instead of {1}{W}): offered when the pool can pay it; it has no target
-                let can = mana::card_cost_problem(g, p, c, 4, "WW").is_none();
+                let whole = crate::engine::mana::named_cost(g, p, c, 4, "WW");
+                let can = mana::card_cost_problem(g, p, c, &whole).is_none();
                 let mut over = false;
                 if can {
                     let labels = vec![
@@ -514,9 +519,19 @@ pub fn choose_pre(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Pre> {
                     ctx.target = Some(ms[k]);
                 }
             }
+            Ask::Entwine => {
+                // offered when the pool can pay both costs together
+                let whole = crate::engine::mana::cost_of(g, p, c).plus(1, "R");
+                if mana::card_cost_problem(g, p, c, &whole).is_none()
+                    && choices::yes_no(g, p, &format!("{name}: entwine it for {{1}}{{R}} (double strike as well)?"))?
+                {
+                    ctx.mode = Some(intern("entwine"));
+                }
+            }
             Ask::Dismissal => {
                 // kicker {2}{W}: each creature target player controls phases out instead of one target creature
-                let can = mana::card_cost_problem(g, p, c, 2, "WW").is_none();
+                let kicked_cost = crate::engine::mana::cost_of(g, p, c).plus(2, "W");
+                let can = mana::card_cost_problem(g, p, c, &kicked_cost).is_none();
                 let mut kicked = false;
                 if can {
                     let labels = vec![
@@ -586,7 +601,7 @@ pub fn pay_costs(g: &mut Game, p: PlayerId, c: CardId, costs: &Costs) -> Res {
 }
 
 /// What comes out of the mana left in the pool (X, kicks) and the targets that depend on it. Pays that mana.
-pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx, no_x: bool) -> Res {
+pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx, no_x: bool, paid_for: &Cost) -> Res {
     let name = g.db.get(c).name.to_string();
     let Some(asks) = spec(&name) else { return Ok(()) };
     for a in asks {
@@ -601,18 +616,21 @@ pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx, no_x: bo
                 } else {
                     0
                 };
-                mana::pay_card_extra(g, p, c, x, "");
-                ctx.x = x as i32;
+                let more = paid_for.still_due(x, "");
+                let paid = mana::pay_card_extra(g, p, c, more.generic(), more.pips()).is_none();
+                ctx.x = if paid { x as i32 } else { 0 };
             }
             Ask::Kick(generic, pips) => {
-                let ok = mana::card_cost_problem(g, p, c, generic, pips).is_none();
+                let more = paid_for.still_due(generic, pips);
+                let ok = mana::card_extra_problem(g, p, c, more.generic(), more.pips()).is_none();
                 let mut cost = if generic > 0 { format!("{{{generic}}}") } else { String::new() };
                 cost.extend(pips.chars().map(|x| format!("{{{x}}}")));
                 let pr = format!("{name}: pay the kicker {cost}?");
                 let labels = vec![format!("kick it ({cost})"), "no kicker".to_string()];
                 if ok && choices::choose(g, p, "choose", &pr, &labels, None, None)? == Some(0) {
-                    mana::pay_card_extra(g, p, c, generic, pips);
-                    ctx.kicks = 1;
+                    if mana::pay_card_extra(g, p, c, more.generic(), more.pips()).is_none() {
+                        ctx.kicks = 1;
+                    }
                 }
             }
             Ask::Comet => {
@@ -637,7 +655,9 @@ pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx, no_x: bo
                     let pr = format!("{name}: choose X (damage to each target)");
                     choices::choose(g, p, "choose", &pr, &xl, None, None)?.unwrap_or(0) as u32
                 };
-                mana::pay_card_extra(g, p, c, x + k as u32, "");
+                let more = paid_for.still_due(x + k as u32, "");
+                let paid = mana::pay_card_extra(g, p, c, more.generic(), more.pips()).is_none();
+                let (x, k) = if paid { (x, k) } else { (0, 0) };
                 ctx.x = x as i32;
                 ctx.kicks = k as u32;
                 let mut left = tg;
@@ -653,20 +673,7 @@ pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx, no_x: bo
                     }
                 }
             }
-            Ask::Overload if ctx.mode.is_some_and(|m| m == "overload") => {
-                // {4}{W}{W} in all, {1}{W} of it paid with the spell; if the pool can't pay the rest, it is not overloaded
-                if mana::pay_card_extra(g, p, c, 3, "W").is_some() {
-                    ctx.mode = None;
-                }
-            }
-            Ask::Dismissal if ctx.mode.is_some_and(|m| m == "kicked") => {
-                if mana::pay_card_extra(g, p, c, 2, "W").is_some() {
-                    ctx.mode = None;
-                    ctx.face = None;
-                } else {
-                    ctx.kicks = 1;
-                }
-            }
+            Ask::Dismissal if ctx.mode.is_some_and(|m| m == "kicked") => ctx.kicks = 1, // paid with the spell
             _ => {}
         }
     }

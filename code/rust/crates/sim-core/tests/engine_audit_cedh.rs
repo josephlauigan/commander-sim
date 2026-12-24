@@ -9,6 +9,7 @@ use sim_core::human::{human, legal, script::ScriptHuman};
 use sim_core::ids::{CardId, PlayerId};
 use sim_core::settings::Profile;
 use sim_core::state::{Ctx, DataKey, Game, Step, Val};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 use std::sync::Arc;
 
@@ -767,7 +768,7 @@ fn shang_chi_makes_two_coloured_mana_for_creature_abilities() {
     // Ability payment, not spell payment; no other source exists.
     assert!(mana::can_pay(&g, P, 0, "GG", false), "Shang-Chi produces two mana of one chosen colour for abilities");
     let ring = card(&g, "Sol Ring");
-    assert!(!mana::can_pay_spell(&g, P, ring, 1, "", false), "Shang-Chi mana cannot cast a spell");
+    assert!(!parts::can_pay_spell(&g, P, ring, 1, "", false), "Shang-Chi mana cannot cast a spell");
 }
 
 #[test]

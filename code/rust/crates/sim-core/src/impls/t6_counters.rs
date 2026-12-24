@@ -14,6 +14,7 @@
 
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable, casts_this_turn, spell_targets};
+use crate::engine::cost::Paid;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::ability_run;
@@ -118,9 +119,9 @@ fn exile_from_hand(g: &mut Game, p: PlayerId, c: CardId) {
 
 /// pay `card`'s alternative cost (see `alt_cost_ok`): the AI gives up the least useful card. False (nothing paid) if
 /// it cannot be paid.
-pub fn pay_alt_cost(g: &mut Game, p: PlayerId, card: CardId, spell: Option<CardId>) -> Res<bool> {
+pub fn pay_alt_cost(g: &mut Game, p: PlayerId, card: CardId, spell: Option<CardId>) -> Res<Paid> {
     if !alt_cost_ok(g, p, card, spell) {
-        return Ok(false);
+        return Ok(Paid(false));
     }
     match cname(g, card) {
         "Daze" => {
@@ -154,7 +155,7 @@ pub fn pay_alt_cost(g: &mut Game, p: PlayerId, card: CardId, spell: Option<CardI
         }
         _ => {} // Mindbreak Trap: {0}
     }
-    Ok(true)
+    Ok(Paid(true))
 }
 
 /// cards' worth of value the alternative cost gives up (the AI's price, 1.5 threshold points per card; see
@@ -360,7 +361,7 @@ pub fn tibalt_after(g: &mut Game, q: PlayerId, p: PlayerId, spell: CardId) -> Re
         if want
             && castable(g, p, h, "lib")
             && !crate::engine::cast::ai_wastes_free_cast(g, p, h)
-            && crate::engine::cast::pay_free(g, p, h)?
+            && crate::engine::cast::pay_free(g, p, h)?.ok()
         {
             crate::glog!(g, "    Tibalt's Trickery ({}): {} casts {} free", pname(g, q), pname(g, p), cname(g, h));
             g.last_x = 0;
@@ -399,8 +400,8 @@ fn dizzy_defend(
     if !g.player(d).hand.contains(&c) || !castable(g, d, c, "hand") {
         return Ok(());
     }
-    let (gn, pips) = cost_of(g, d, c);
-    if !can_pay_spell(g, d, c, gn, &pips, false) {
+    let cost = cost_of(g, d, c);
+    if !can_pay_spell(g, d, c, &cost, false) {
         return Ok(());
     }
     let open: Vec<PermId> = atk
@@ -416,7 +417,9 @@ fn dizzy_defend(
     if !worth {
         return Ok(());
     }
-    pay_spell(g, d, c, gn, &pips, false)?;
+    if !pay_spell(g, d, c, &cost, false)?.checked() {
+        return Ok(());
+    }
     remove_card(&mut g.player_mut(d).hand, c);
     crate::glog!(g, "  {} casts Dizzy Spell: {} gets -3/-0", pname(g, d), g.perm(big).name);
     let mut through = crate::engine::cast::cast_unstacked(g, d, c)?;
@@ -520,10 +523,12 @@ pub(crate) fn pay_response(g: &mut Game, q: PlayerId, card: CardId, spell: CardI
     if !g.player(q).hand.contains(&card) || !castable(g, q, card, "hand") {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, q, card);
-    if can_pay_spell(g, q, card, gn, &pips, false) {
-        pay_spell(g, q, card, gn, &pips, false)?;
-    } else if !(alt_ok && crate::engine::altcost::pay_alt(g, q, card, Some(spell))?) {
+    let cost = cost_of(g, q, card);
+    if can_pay_spell(g, q, card, &cost, false) {
+        if !pay_spell(g, q, card, &cost, false)?.checked() {
+            return Ok(false);
+        }
+    } else if !(alt_ok && crate::engine::altcost::pay_alt(g, q, card, Some(spell))?.ok()) {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(q).hand, card);
@@ -571,9 +576,9 @@ pub fn stack_response(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
         && !land
         && would_redirect(g, q, id)
     {
-        let (gn, pips) = cost_of(g, q, mis);
+        let cost = cost_of(g, q, mis);
         let affordable =
-            can_pay_spell(g, q, mis, gn, &pips, false) || crate::engine::altcost::available(g, q, mis, Some(spell));
+            can_pay_spell(g, q, mis, &cost, false) || crate::engine::altcost::available(g, q, mis, Some(spell));
         if affordable && pay_response(g, q, mis, spell, true)? {
             return misdirect(g, q, id);
         }
@@ -588,8 +593,8 @@ pub fn stack_response(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
         return Ok(false);
     }
     if let Some(com) = com {
-        let (gn, pips) = cost_of(g, q, com);
-        let mana = can_pay_spell(g, q, com, gn, &pips, false);
+        let cost = cost_of(g, q, com);
+        let mana = can_pay_spell(g, q, com, &cost, false);
         if (mana || it.imp >= 6.0 || value >= 4.0 || aimed_at_us) && pay_response(g, q, com, spell, true)? {
             return commandeer(g, q, id);
         }
@@ -661,11 +666,12 @@ pub fn louisoix_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
     if g.humans.get(q).is_some() || !castable(g, q, c, "hand") {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, q, c);
-    let with_mana = can_pay_spell(g, q, c, gn + 2, &pips, false);
+    let cost = cost_of(g, q, c);
+    let extra = cost.plus(2, "");
+    let with_mana = can_pay_spell(g, q, c, &extra, false);
     let sac = if with_mana {
         None
-    } else if can_pay_spell(g, q, c, gn, &pips, false) {
+    } else if can_pay_spell(g, q, c, &cost, false) {
         let legends: Vec<PermId> = g
             .player(q)
             .perms
@@ -686,10 +692,10 @@ pub fn louisoix_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
     if let Some(m) = sac {
         crate::glog!(g, "    {} sacrifices {} to Louisoix's Sacrifice", pname(g, q), g.perm(m).name);
         die(g, m, "sac")?;
-        if !pay_spell(g, q, c, gn, &pips, false)? {
+        if !pay_spell(g, q, c, &cost, false)?.ok() {
             return Ok(false);
         }
-    } else if !pay_spell(g, q, c, gn + 2, &pips, false)? {
+    } else if !pay_spell(g, q, c, &extra, false)?.checked() {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(q).hand, c);

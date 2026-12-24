@@ -164,11 +164,11 @@ pub fn unsummon_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>
     }
     if g.active == Some(p) {
         // our own turn, after combat: a stalled crown is moved on
-        let (gn, pips) = cost_of(g, p, c);
-        if post != Some(true) || !can_pay_spell(g, p, c, gn, &pips, false) {
+        let cost = cost_of(g, p, c);
+        if post != Some(true) || !can_pay_spell(g, p, c, &cost, false) {
             return Ok(vec![]);
         }
-        let Some(_) = own_turn_recrown(g, p, gn + pips.len() as u32) else { return Ok(vec![]) };
+        let Some(_) = own_turn_recrown(g, p, cost.total()) else { return Ok(vec![]) };
         let v = recrown_value(g, p);
         return Ok(vec![Opt {
             utility: v,
@@ -181,9 +181,9 @@ pub fn unsummon_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>
     }
     let Some(m) = garland_of(g, p) else { return Ok(vec![]) };
     let v = recrown_value(g, p);
-    let (gn, pips) = cost_of(g, p, c);
+    let cost = cost_of(g, p, c);
     // the mana for Unsummon and then Garland (4) must be there on our turn: untapped lands now are for Unsummon only
-    if v < 2.5 || !can_pay_spell(g, p, c, gn, &pips, false) || g.perm(m).token {
+    if v < 2.5 || !can_pay_spell(g, p, c, &cost, false) || g.perm(m).token {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -200,8 +200,8 @@ fn unsummon_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let ctx = crate::state::Ctx { target: Some(m), ..crate::state::Ctx::default() };
-    let (gn, pips) = cost_of(g, p, c);
-    crate::engine::cast::put_mana_record(g, (gn + pips.len() as u32, true)); // priced by the option, not taken from a source
+    let cost = cost_of(g, p, c);
+    crate::engine::cast::put_mana_record(g, (cost.total(), true)); // priced by the option, not taken from a source
     crate::engine::cast::cast_card(g, p, c, "hand", ctx)
 }
 

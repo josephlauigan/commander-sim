@@ -13,6 +13,7 @@
 //! (which may hold pending triggers) stays plain data.
 
 use crate::cards::CardDb;
+use crate::engine::cost::Paid;
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{Ctx, Game};
@@ -416,7 +417,9 @@ pub struct AltCost {
     /// the coloured symbols of that mana ("B")
     pub pips: &'static str,
     pub ok: fn(&Game, PlayerId, CardId, Option<CardId>) -> bool,
-    pub pay: fn(&mut Game, PlayerId, CardId, Option<CardId>) -> Res<bool>,
+    /// pays what the alternative cost takes besides its mana (the engine pays `mana` and `pips` first, with the
+    /// increases: `altcost::pay_alt`)
+    pub pay: fn(&mut Game, PlayerId, CardId, Option<CardId>) -> Res<Paid>,
     pub lost: fn(&Game, PlayerId, CardId, Option<CardId>) -> f64,
 }
 

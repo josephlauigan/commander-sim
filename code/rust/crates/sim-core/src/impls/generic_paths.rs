@@ -124,8 +124,8 @@ pub fn will_value(g: &Game, p: PlayerId) -> Option<f64> {
     }
     let left = total_mana_spell(g, p, w, false).saturating_sub(3);
     let cost = |c: CardId| {
-        let (cg, cp) = cost_of(g, p, c);
-        cg + cp.chars().count() as u32
+        let cost = cost_of(g, p, c);
+        cost.total()
     };
     let rituals = pl
         .gy
@@ -168,7 +168,9 @@ fn will_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&w) || will_value(g, p).is_none() {
         return Ok(false);
     }
-    crate::engine::mana::pay_cast(g, p, w, 2, "B")?;
+    if !crate::engine::mana::pay_cast(g, p, w, 2, "B")?.checked() {
+        return Ok(false);
+    }
     cast_card(g, p, w, "hand", Ctx::default())?;
     Ok(true)
 }
@@ -189,9 +191,9 @@ pub fn exile_options(g: &mut Game, p: PlayerId, post: Option<bool>) -> Res<Vec<O
             continue;
         }
         let Some(c) = g.player(p).exile.iter().copied().find(|&c| &*g.db.get(c).name == name) else { continue };
-        let (cg, cp) = cost_of(g, p, c);
+        let cost = cost_of(g, p, c);
         // (cast from exile is a cast from the "lib" zone to the can_cast hooks: Drannith Magistrate stops it)
-        if !crate::engine::cast::castable(g, p, c, "lib") || !can_pay_spell(g, p, c, cg, &cp, false) {
+        if !crate::engine::cast::castable(g, p, c, "lib") || !can_pay_spell(g, p, c, &cost, false) {
             continue;
         }
         out.push(Opt {
@@ -218,8 +220,8 @@ fn may_cast_options(g: &Game, p: PlayerId) -> Res<Vec<Opt>> {
         {
             continue; // (an instant or sorcery would be cast at its own time: nothing here needs it yet)
         }
-        let (cg, cp) = cost_of(g, p, c);
-        if !crate::engine::cast::castable(g, p, c, "lib") || !can_pay_spell(g, p, c, cg, &cp, false) {
+        let cost = cost_of(g, p, c);
+        if !crate::engine::cast::castable(g, p, c, "lib") || !can_pay_spell(g, p, c, &cost, false) {
             continue;
         }
         let Some(u) = crate::ai::brain::card_utility(g, p, &s, c) else { continue };
@@ -310,14 +312,16 @@ pub fn warp_leaves_exile(g: &mut Game, p: PlayerId, c: CardId) {
 
 fn warped_from_exile(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let (cg, cp) = cost_of(g, p, c);
+    let cost = cost_of(g, p, c);
     if !g.player(p).exile.contains(&c)
         || !crate::engine::cast::castable(g, p, c, "lib")
-        || !can_pay_spell(g, p, c, cg, &cp, false)
+        || !can_pay_spell(g, p, c, &cost, false)
     {
         return Ok(false);
     }
-    pay_spell(g, p, c, cg, &cp, false)?;
+    if !pay_spell(g, p, c, &cost, false)?.checked() {
+        return Ok(false);
+    }
     warp_leaves_exile(g, p, c);
     cast_card(g, p, c, "lib", Ctx::default())?;
     Ok(true)

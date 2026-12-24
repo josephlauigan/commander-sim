@@ -10,6 +10,7 @@
 //! raise the counter threshold by 1.5 per card (`stack::ai_respond`), removal and wipes lower their utility by 1.5.
 
 use crate::engine::cast::castable;
+use crate::engine::cost::{Cost, Paid};
 use crate::engine::mana::{can_pay_spell, pay_spell};
 use crate::flow::Res;
 use crate::hooks::AltCost;
@@ -25,8 +26,8 @@ pub fn slot(g: &Game, c: CardId) -> Option<AltCost> {
 /// Grid's {3} off the caster's turn, Thalia, Disruptor Flute, Trinisphere's floor of three), less any reductions, never
 /// below 0. The one price a free cast has (`mana::cost_of_free`).
 pub fn tax(g: &Game, p: PlayerId, c: CardId) -> u32 {
-    let (generic, pips) = crate::engine::mana::cost_of_free(g, p, c);
-    generic + pips.chars().count() as u32
+    let cost = crate::engine::mana::cost_of_free(g, p, c);
+    cost.total()
 }
 
 /// What casting c for its alternative cost takes beyond the mana that cost itself spends: every increase and reduction
@@ -35,32 +36,32 @@ pub fn tax(g: &Game, p: PlayerId, c: CardId) -> u32 {
 pub fn extra(g: &Game, p: PlayerId, c: CardId) -> u32 {
     let Some(a) = slot(g, c).filter(|a| a.mana > 0) else { return tax(g, p, c) };
     let generic = a.mana - a.pips.len() as u32;
-    let (generic, pips) = crate::engine::mana::cost_of_alt(g, p, c, generic, a.pips);
-    (generic + pips.chars().count() as u32).saturating_sub(a.mana)
+    let cost = crate::engine::mana::cost_of_alt(g, p, c, generic, a.pips);
+    (cost.total()).saturating_sub(a.mana)
 }
 
 /// can p pay the alternative cost's mana and what it takes beyond that, together
 fn alt_payable(g: &Game, p: PlayerId, c: CardId, a: &AltCost) -> bool {
     let more = extra(g, p, c);
     match a.mana {
-        0 => more == 0 || can_pay_spell(g, p, c, more, "", false),
-        m => can_pay_spell(g, p, c, m - a.pips.len() as u32 + more, a.pips, false),
+        0 => more == 0 || can_pay_spell(g, p, c, &Cost::new(more, String::new(), 0), false),
+        m => can_pay_spell(g, p, c, &Cost::new(m - a.pips.len() as u32 + more, a.pips.to_string(), 0), false),
     }
 }
 
 /// can p pay the tax of casting c for free (always true when nothing taxes it)
 pub fn tax_payable(g: &Game, p: PlayerId, c: CardId) -> bool {
-    let t = tax(g, p, c);
-    t == 0 || can_pay_spell(g, p, c, t, "", false)
+    let t = crate::engine::mana::cost_of_free(g, p, c);
+    t.total() == 0 || can_pay_spell(g, p, c, &t, false)
 }
 
 /// pay the tax of a free cast; false (nothing paid) if p can't
-pub fn pay_tax(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
-    let t = tax(g, p, c);
-    if t == 0 {
-        return Ok(true);
+pub fn pay_tax(g: &mut Game, p: PlayerId, c: CardId) -> Res<Paid> {
+    let t = crate::engine::mana::cost_of_free(g, p, c);
+    if t.total() == 0 {
+        return Ok(Paid(true));
     }
-    pay_spell(g, p, c, t, "", false)
+    pay_spell(g, p, c, &t, false)
 }
 
 /// can p cast `c` from hand for its alternative cost now (the cost itself, the card's locks, and the tax)? `spell` is
@@ -88,30 +89,29 @@ pub fn lost(g: &Game, p: PlayerId, c: CardId, spell: Option<CardId>) -> f64 {
 
 /// should the AI pay `c`'s alternative cost, given that its mana cost is `(generic, pips)`? Yes when it can and the mana
 /// cost can't be paid, or the alternative costs nothing of value.
-pub fn use_alt(g: &Game, p: PlayerId, c: CardId, spell: Option<CardId>, generic: u32, pips: &str) -> bool {
-    available(g, p, c, spell) && (!can_pay_spell(g, p, c, generic, pips, false) || lost(g, p, c, spell) <= 0.0)
+pub fn use_alt(g: &Game, p: PlayerId, c: CardId, spell: Option<CardId>, cost: &Cost) -> bool {
+    available(g, p, c, spell) && (!can_pay_spell(g, p, c, cost, false) || lost(g, p, c, spell) <= 0.0)
 }
 
 /// pay `c`'s alternative cost and its tax. False, nothing paid, if it can't be paid.
-pub fn pay_alt(g: &mut Game, p: PlayerId, c: CardId, spell: Option<CardId>) -> Res<bool> {
+pub fn pay_alt(g: &mut Game, p: PlayerId, c: CardId, spell: Option<CardId>) -> Res<Paid> {
     if !available(g, p, c, spell) {
-        return Ok(false);
+        return Ok(Paid(false));
     }
     let a = slot(g, c).unwrap();
     // the mana the tax and the alternative cost spend adds up as the mana spent on the spell
     crate::engine::cast::clear_mana_record(g);
     g.spent_keep = true;
-    let more = extra(g, p, c);
+    let more = Cost::new(extra(g, p, c), String::new(), 0);
     let r = (|| -> Res<bool> {
         // (the cost's own coloured mana first, so what is added is paid from what is left)
-        if a.mana > 0 {
-            return Ok((a.pay)(g, p, c, spell)? && (more == 0 || pay_spell(g, p, c, more, "", false)?));
-        }
-        if more > 0 && !pay_spell(g, p, c, more, "", false)? {
+        // the alternative cost's mana and what is added to it are one payment, the one `alt_payable` checked
+        let mana = Cost::new(a.mana - a.pips.len() as u32 + more.generic(), a.pips.to_string(), 0);
+        if mana.total() > 0 && !pay_spell(g, p, c, &mana, false)?.ok() {
             return Ok(false);
         }
-        (a.pay)(g, p, c, spell)
+        Ok((a.pay)(g, p, c, spell)?.ok())
     })();
     g.spent_keep = false;
-    r
+    Ok(Paid(r?))
 }

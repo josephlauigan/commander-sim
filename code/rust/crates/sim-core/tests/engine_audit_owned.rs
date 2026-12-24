@@ -10,6 +10,7 @@ use sim_core::human::{alt, human, legal, script::ScriptHuman};
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::settings::Profile;
 use sim_core::state::{Ctx, DataKey, Game, Step};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 use std::sync::Arc;
 
@@ -1318,11 +1319,11 @@ fn clean_artifact_reducers_stack_and_spare_coloured_mana() {
     let mut g = game();
     perm(&mut g, P, "Etherium Sculptor");
     perm(&mut g, P, "Foundry Inspector");
-    assert_eq!(legal::base_cost(&g, P, card(&g, "Thran Dynamo")).0, 2);
-    assert_eq!(legal::base_cost(&g, P, card(&g, "Sol Ring")).0, 0);
-    let strix = legal::base_cost(&g, P, card(&g, "Baleful Strix"));
+    assert_eq!(parts::base_cost(&g, P, card(&g, "Thran Dynamo")).0, 2);
+    assert_eq!(parts::base_cost(&g, P, card(&g, "Sol Ring")).0, 0);
+    let strix = parts::base_cost(&g, P, card(&g, "Baleful Strix"));
     assert_eq!((strix.0, strix.1.len()), (0, 2), "coloured symbols stay");
-    assert_eq!(legal::base_cost(&g, P, card(&g, "Rhystic Study")).0, 2, "not an artifact");
+    assert_eq!(parts::base_cost(&g, P, card(&g, "Rhystic Study")).0, 2, "not an artifact");
 }
 
 #[test]
@@ -1404,10 +1405,10 @@ fn clean_mycosynth_golem_affinity_counts_artifact_lands_and_tokens() {
     lands(&mut g, P, "Seat of the Synod", 1, false);
     zones::add_treasure(&mut g, P, 2).unwrap();
     perm(&mut g, P, "Sol Ring");
-    assert_eq!(legal::base_cost(&g, P, card(&g, "Mycosynth Golem")).0, 7);
+    assert_eq!(parts::base_cost(&g, P, card(&g, "Mycosynth Golem")).0, 7);
     perm(&mut g, P, "Mycosynth Golem");
-    assert_eq!(legal::base_cost(&g, P, card(&g, "Wurmcoil Engine")).0, 1, "artifact creature spells gain affinity");
-    assert_eq!(legal::base_cost(&g, P, card(&g, "Thran Dynamo")).0, 4, "a noncreature artifact doesn't");
+    assert_eq!(parts::base_cost(&g, P, card(&g, "Wurmcoil Engine")).0, 1, "artifact creature spells gain affinity");
+    assert_eq!(parts::base_cost(&g, P, card(&g, "Thran Dynamo")).0, 4, "a noncreature artifact doesn't");
 }
 
 #[test]
@@ -1477,7 +1478,7 @@ fn clean_scion_of_draco_domain_and_keywords() {
     let mut g = game();
     lands(&mut g, P, "Overgrown Tomb", 1, false);
     lands(&mut g, P, "Island", 1, false);
-    assert_eq!(legal::base_cost(&g, P, card(&g, "Scion of Draco")).0, 6, "three basic land types");
+    assert_eq!(parts::base_cost(&g, P, card(&g, "Scion of Draco")).0, 6, "three basic land types");
     let s = perm(&mut g, P, "Baleful Strix");
     assert!(!values::untargetable(&g, s));
     perm(&mut g, P, "Scion of Draco");
@@ -1695,8 +1696,8 @@ fn clean_test_of_endurance_threshold() {
 fn clean_ugin_the_ineffable_discounts_only_colourless_spells() {
     let mut g = game();
     perm(&mut g, P, "Ugin, the Ineffable");
-    assert_eq!(legal::base_cost(&g, P, card(&g, "Thran Dynamo")).0, 2);
-    assert_eq!(legal::base_cost(&g, P, card(&g, "Rhystic Study")).0, 2);
+    assert_eq!(parts::base_cost(&g, P, card(&g, "Thran Dynamo")).0, 2);
+    assert_eq!(parts::base_cost(&g, P, card(&g, "Rhystic Study")).0, 2);
 }
 
 #[test]
@@ -1878,9 +1879,9 @@ fn clean_dragon_cost_reducers_leave_coloured_mana() {
     let mut g = game();
     perm(&mut g, P, "Dragonspeaker Shaman");
     perm(&mut g, P, "Dragonlord's Servant");
-    let (n, pips) = legal::base_cost(&g, P, card(&g, "Thundermaw Hellkite"));
+    let (n, pips) = parts::base_cost(&g, P, card(&g, "Thundermaw Hellkite"));
     assert_eq!((n, &*pips), (0, "RR"));
-    assert_eq!(legal::base_cost(&g, P, card(&g, "Solemn Simulacrum")).0, 4);
+    assert_eq!(parts::base_cost(&g, P, card(&g, "Solemn Simulacrum")).0, 4);
 }
 
 #[test]

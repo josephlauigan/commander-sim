@@ -2,12 +2,12 @@
 //! impls/t45_urdragon.rs `scion_options`): the copy of The Ur-Dragon and of Old Gnawbone, the AI's copy and
 //! reanimation-target choices, the legend-rule guard, and the decks that must not change.
 
-use sim_core::engine::mana::cost_of;
 use sim_core::hooks::Opt;
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::impls::t6_scion::{self, COPPER, GNAWBONE, SCION};
 use sim_core::impls::t45_urdragon::{BRASS, UR_DRAGON};
 use sim_core::state::Game;
+use sim_core::testkit::parts::cost_of;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);

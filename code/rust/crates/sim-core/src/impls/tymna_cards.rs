@@ -806,8 +806,8 @@ fn charm_modes(g: &Game, p: PlayerId) -> Vec<(f64, i64, Option<PermId>)> {
 }
 
 fn charm_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    let (cg, cp) = crate::engine::mana::cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, cg, &cp, false) || !crate::engine::cast::castable(g, p, c, "hand") {
+    let cost = crate::engine::mana::cost_of(g, p, c);
+    if !can_pay_spell(g, p, c, &cost, false) || !crate::engine::cast::castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
     let label = |m: i64| match m {
@@ -922,8 +922,8 @@ fn witherbloom_modes(g: &Game, p: PlayerId) -> Vec<(f64, i64, Option<PermId>)> {
 }
 
 fn witherbloom_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    let (cg, cp) = crate::engine::mana::cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, cg, &cp, false) || !crate::engine::cast::castable(g, p, c, "hand") {
+    let cost = crate::engine::mana::cost_of(g, p, c);
+    if !can_pay_spell(g, p, c, &cost, false) || !crate::engine::cast::castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
     let label = |m: i64| match m {
@@ -1680,11 +1680,12 @@ fn blessing_protect(
     if !by_mana && !(g.player(owner_p).life > 6 && crate::engine::mana::can_pay_cast(g, owner_p, c, 1, "")) {
         return Ok(false);
     }
+    let pips = if by_mana { "W" } else { "" };
+    if !crate::engine::mana::pay_cast(g, owner_p, c, 1, pips)?.checked() {
+        return Ok(false);
+    }
     crate::ai::decks::remove_from_hand(g, owner_p, c);
-    if by_mana {
-        crate::engine::mana::pay_cast(g, owner_p, c, 1, "W")?;
-    } else {
-        crate::engine::mana::pay_cast(g, owner_p, c, 1, "")?;
+    if !by_mana {
         let spent = crate::engine::cast::take_mana_record(g, owner_p);
         crate::engine::life::lose_life(g, owner_p, 2, Some(owner_p), "life", None)?;
         crate::engine::cast::put_mana_record(g, spent);
@@ -1774,7 +1775,9 @@ fn archfiend_save(g: &mut Game, src: PermId, p: PlayerId) -> Res<bool> {
     if !crate::engine::mana::can_pay_cast(g, p, c, 3, "W") {
         return Ok(false);
     }
-    crate::engine::mana::pay_cast(g, p, c, 3, "W")?;
+    if !crate::engine::mana::pay_cast(g, p, c, 3, "W")?.checked() {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} casts {} in response to the oil counter trigger", g.player(p).name, RESTO);
     g.resto_target = Some(src);
     let r = crate::engine::cast::cast_card(g, p, c, "hand", crate::state::Ctx::default());
@@ -2007,8 +2010,8 @@ fn skrelv_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 /// engine's Phyrexian payment). The AI kills a creature with toughness 1 that is worth a card (an elf or other mana
 /// creature, a token that attacks, anything pval 0.9 or more, which an elf is) at any time it has the mana, and otherwise holds it.
 fn gut_shot_options(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
-    let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    let cost = crate::engine::mana::cost_of(g, p, c);
+    if !can_pay_spell(g, p, c, &cost, false) {
         return Ok(vec![]);
     }
     let tg: Vec<PermId> = crate::engine::removal::legal_targets(g, p, "dmg1", "c", false, Some(c))
@@ -2198,8 +2201,10 @@ fn endurance_protect(g: &mut Game, owner_p: PlayerId, m: PermId, kind: Sym, acto
 /// pay for and cast Dark Endurance `c` on m ({1}{B}), apply it if it resolves; true when m has it
 pub fn cast_endurance(g: &mut Game, owner_p: PlayerId, c: CardId, m: PermId) -> Res<bool> {
     const ENDURANCE: &str = "Dark Endurance";
+    if !crate::engine::mana::pay_cast(g, owner_p, c, 1, "B")?.checked() {
+        return Ok(false);
+    }
     crate::ai::decks::remove_from_hand(g, owner_p, c);
-    crate::engine::mana::pay_cast(g, owner_p, c, 1, "B")?;
     let pl = g.player_mut(owner_p);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);

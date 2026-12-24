@@ -8,10 +8,12 @@ use play_common::*;
 use sim_core::ai::act;
 use sim_core::cardcode;
 use sim_core::cards::{Colors, Types};
-use sim_core::engine::mana::{self, can_pay, can_pay_spell, cost_of};
+use sim_core::engine::mana::{self, can_pay};
 use sim_core::engine::{chars, combat, values, ward, zones};
 use sim_core::hooks::{Action, Opt};
 use sim_core::state::{DataKey, Step, Val};
+use sim_core::testkit::parts;
+use sim_core::testkit::parts::{can_pay_spell, cost_of};
 
 const KARN: &str = "Karn, Gilded Guardian";
 const STATION: &str = "Infinite Guideline Station";
@@ -109,7 +111,7 @@ fn a1_rivaz_still_pays_dragons_only_and_the_heirloom_does_not_change_it() {
     let h = perm(&mut g, P0, HEIRLOOM);
     ready(&mut g, h);
     assert!(can_pay_spell(&g, P0, elves, 0, "G", false), "the Heirloom pays the Elves");
-    assert!(mana::pay_spell(&mut g, P0, elves, 0, "G", false).unwrap());
+    assert!(parts::pay_spell(&mut g, P0, elves, 0, "G", false).unwrap());
     assert!(g.perm(h).tapped, "the Heirloom paid, not Rivaz");
     assert!(!g.perm(riv).tapped, "Rivaz's Dragon-only mana was not wasted on an Elf");
 }

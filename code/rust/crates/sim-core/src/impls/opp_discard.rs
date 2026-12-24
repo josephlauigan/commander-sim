@@ -246,8 +246,8 @@ fn lantern_options(g: &mut Game, c: crate::ids::CardId, p: PlayerId, post: Optio
         return Ok(vec![]);
     }
     let Some(l) = g.db.id(LANTERN) else { return Ok(vec![]) };
-    let (gn, pips) = crate::engine::mana::cost_of(g, p, l);
-    if !crate::engine::mana::can_pay_spell(g, p, c, gn, &pips, false) {
+    let cost = crate::engine::mana::cost_of(g, p, l);
+    if !crate::engine::mana::can_pay_spell(g, p, c, &cost, false) {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -264,12 +264,14 @@ fn lantern_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     use crate::engine::zones::{Enter, enter};
     let c = crate::ids::CardId(arg as u16);
     let Some(l) = g.db.id(LANTERN) else { return Ok(false) };
-    let (gn, pips) = cost_of(g, p, l);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) || !castable(g, p, l, "hand") {
+    let cost = cost_of(g, p, l);
+    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, &cost, false) || !castable(g, p, l, "hand") {
+        return Ok(false);
+    }
+    if !pay_spell(g, p, c, &cost, false)?.checked() {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    pay_spell(g, p, c, gn, &pips, false)?;
     g.player_mut(p).spells_this_turn += 1;
     crate::glog!(g, "  {} casts {LANTERN} (the back face of Tergrid)", g.player(p).name);
     let mut through = crate::engine::cast::cast_unstacked(g, p, l)?;

@@ -7,9 +7,10 @@
 
 mod play_common;
 use play_common::*;
-use sim_core::engine::mana::{can_pay_spell, cost_of, cost_of_base_probed, cost_of_free_with_extra, cost_of_x};
+use sim_core::engine::mana::{cost_of_base_probed, cost_of_free_with_extra};
 use sim_core::hooks::Opt;
 use sim_core::state::{DataKey, Val};
+use sim_core::testkit::parts::{can_pay_spell, cost_of, cost_of_x};
 use sim_core::testkit::{set_commander, table};
 
 const KARN: &str = "Karn, Gilded Guardian";

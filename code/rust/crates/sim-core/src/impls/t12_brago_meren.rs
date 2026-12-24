@@ -171,12 +171,11 @@ fn together(g: &mut Game, f: impl FnOnce(&mut Game) -> Res) -> Res {
 
 /// pay a hand card's cost and cast it
 fn pay_and_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
-    let (cg, cp) = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, cg, &cp, false) {
+    let cost = cost_of(g, p, c);
+    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, &cost, false) {
         return Ok(false);
     }
-    let ok = pay_spell(g, p, c, cg, &cp, false)?;
-    if !ok {
+    if !pay_spell(g, p, c, &cost, false)?.checked() {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx::default())?;
@@ -559,8 +558,8 @@ fn flicker_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
     if post.is_some() && g.active != Some(p) {
         return Ok(vec![]);
     }
-    let (cg, cp) = cost_of(g, p, c);
-    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, cg, &cp, false) {
+    let cost = cost_of(g, p, c);
+    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, &cost, false) {
         return Ok(vec![]);
     }
     let v: f64 = flicker_picks(g, p).iter().map(|x| x.0).sum();
@@ -845,8 +844,8 @@ fn buried_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
     if post.is_some() && g.active != Some(p) {
         return Ok(vec![]);
     }
-    let (cg, cp) = cost_of(g, p, c);
-    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, cg, &cp, false) || !can_return(g, p) {
+    let cost = cost_of(g, p, c);
+    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, &cost, false) || !can_return(g, p) {
         return Ok(vec![]);
     }
     let picks = buried_picks(g, p);

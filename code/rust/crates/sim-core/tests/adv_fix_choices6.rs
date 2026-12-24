@@ -178,7 +178,6 @@ fn answer_under_grid(plains: usize, seed: u64) -> (usize, usize) {
 }
 
 #[test]
-#[ignore = "adv6: the taxed cost is taxed again, and an unpaid answer is cast, open"]
 fn an_answer_to_a_combo_line_pays_its_taxed_cost_once() {
     let mut bad = vec![];
     for plains in [3, 4, 6, 7, 8] {
@@ -196,7 +195,6 @@ fn an_answer_to_a_combo_line_pays_its_taxed_cost_once() {
 
 /// Wear // Tear under Defense Grid: {4}{R} for Wear
 #[test]
-#[ignore = "adv6: the taxed cost is taxed again, open"]
 fn wear_tear_answers_a_combo_piece_at_its_taxed_cost() {
     let mut bad = vec![];
     for n in [4, 5, 7, 8, 9] {
@@ -220,7 +218,6 @@ fn wear_tear_answers_a_combo_piece_at_its_taxed_cost() {
 
 /// Momentary Blink's flashback under Emet-Selch ("spells you cast from your graveyard cost {2} less"): {1}{U}
 #[test]
-#[ignore = "adv6: paid after the card left its zone, at another price, open"]
 fn a_flashback_is_paid_at_the_price_it_was_checked_at() {
     let mut bad = vec![];
     for n in [1, 2, 3, 4, 5] {
@@ -676,7 +673,6 @@ fn disrupting_shoal_reads_the_mana_value_on_the_stack() {
 
 /// Gitaxian Probe paid with {U}: a coloured mana was spent on it (Void Mirror, Lavinia, Vexing Bauble let it be)
 #[test]
-#[ignore = "adv6: the Probe is paid for as it resolves, open"]
 fn a_probe_paid_with_blue_mana_is_a_spell_with_mana_spent() {
     let mut g = game_of(&["rograkh-silas-turbo-breach", KRAUM], 1);
     perm(&mut g, Q, "Void Mirror");

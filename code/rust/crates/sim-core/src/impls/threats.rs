@@ -540,7 +540,9 @@ fn dualcaster_copy(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
 
 fn dualcaster_copy_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
     let ctx = g.cur_cast.as_ref().filter(|x| x.0 == spell).map(|x| x.1.clone());
-    crate::engine::mana::pay_cast(g, p, c, 1, "RR")?;
+    if !crate::engine::mana::pay_cast(g, p, c, 1, "RR")?.checked() {
+        return Ok(());
+    }
     crate::glog!(g, "  {} flashes in Dualcaster Mage: copy {}", g.player(p).name, g.db.get(spell).name);
     if !cast_card(g, p, c, "hand", Ctx::default())? {
         return Ok(()); // countered

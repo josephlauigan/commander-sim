@@ -325,7 +325,7 @@ fn cloud_pick(g: &Game, p: PlayerId) -> Option<CardId> {
     let (free_equips, shapers) = equip_engine(g, p);
     // cast + equip cost of a card (Cid is in the cast cost; free-equip engines and Steelshapers lower the equip cost)
     let total = |c: CardId| -> u32 {
-        let cast = crate::engine::mana::cost_of(g, p, c).0;
+        let cast = crate::engine::mana::cost_of(g, p, c).generic();
         let d = g.db.get(c);
         let eq = d
             .abilities
@@ -1156,8 +1156,8 @@ fn equip_engine(g: &Game, p: PlayerId) -> (bool, u32) {
 
 /// mana value of casting c now (generic plus coloured pips, after cost changes)
 fn cast_cost(g: &Game, p: PlayerId, c: CardId) -> u32 {
-    let (n, pips) = crate::engine::mana::cost_of(g, p, c);
-    n + pips.chars().filter(|ch| ch.is_ascii_alphabetic()).count() as u32
+    let n_cost = crate::engine::mana::cost_of(g, p, c);
+    n_cost.generic() + n_cost.pips().chars().filter(|ch| ch.is_ascii_alphabetic()).count() as u32
 }
 
 // ------------------------------------------------------------------ double strike package (cloud-ds)
@@ -1228,7 +1228,7 @@ fn will_blocks(
     if !(cloud_swung || extra >= 4) {
         return Ok(());
     }
-    if !crate::engine::cast::castable(g, p, c, "hand") || !crate::engine::mana::pay_cast(g, p, c, 3, "W")? {
+    if !crate::engine::cast::castable(g, p, c, "hand") || !crate::engine::mana::pay_cast(g, p, c, 3, "W")?.ok() {
         return Ok(());
     }
     crate::engine::cast::cast_card(g, p, c, "hand", crate::state::Ctx::default())?;
@@ -1395,8 +1395,8 @@ pub fn cast_judgment(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     if judgment_up(g, p) || !g.player(p).hand.contains(&c) || !crate::engine::cast::castable(g, p, c, "hand") {
         return Ok(false);
     }
-    let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, gn, &pips, false) || !pay_spell(g, p, c, gn, &pips, false)? {
+    let cost = crate::engine::mana::cost_of(g, p, c);
+    if !can_pay_spell(g, p, c, &cost, false) || !pay_spell(g, p, c, &cost, false)?.ok() {
         return Ok(false);
     }
     crate::engine::cast::cast_card(g, p, c, "hand", crate::state::Ctx::default())

@@ -1007,8 +1007,8 @@ fn sac_defend(
     {
         return Ok(());
     }
-    let (gn, pips) = cost_of(g, d, c);
-    if !can_pay_spell(g, d, c, gn, &pips, false) {
+    let cost = cost_of(g, d, c);
+    if !can_pay_spell(g, d, c, &cost, false) {
         return Ok(());
     }
     let Some(t) = sac_pick(g, d) else { return Ok(()) };
@@ -1027,7 +1027,9 @@ fn sac_defend(
     if !(open >= life.min(8).max(life / 3) || at_risk >= 5.0) {
         return Ok(());
     }
-    pay_spell(g, d, c, gn, &pips, false)?;
+    if !pay_spell(g, d, c, &cost, false)?.checked() {
+        return Ok(());
+    }
     if let Some(i) = g.player(d).hand.iter().position(|&x| x == c) {
         g.player_mut(d).hand.remove(i);
     }

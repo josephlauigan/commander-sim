@@ -8,6 +8,7 @@
 //!   as Deflecting Swat / Return the Favor in `mine.rs`, plus `redirect_spell` for a spell on the stack.
 
 use crate::cards::CardDb;
+use crate::engine::cost::Paid;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::removal::apply_removal;
@@ -107,27 +108,28 @@ pub fn redirect_removal(
         match name {
             "Redirect Lightning" => {
                 let Some(life) = redirect_lightning_life(g, owner) else { continue };
+                if !crate::engine::mana::pay_cast(g, owner, c, if life { 0 } else { 2 }, "R")?.checked() {
+                    continue;
+                }
                 if life {
-                    crate::engine::mana::pay_cast(g, owner, c, 0, "R")?;
                     lose_life(g, owner, 5, Some(owner), "other", None)?;
-                } else {
-                    crate::engine::mana::pay_cast(g, owner, c, 2, "R")?;
                 }
             }
             "Untimely Malfunction" => {
-                if !crate::engine::mana::can_pay_cast(g, owner, c, 1, "R") {
+                if !crate::engine::mana::can_pay_cast(g, owner, c, 1, "R")
+                    || !crate::engine::mana::pay_cast(g, owner, c, 1, "R")?.checked()
+                {
                     continue;
                 }
-                crate::engine::mana::pay_cast(g, owner, c, 1, "R")?;
             }
             _ => {
                 // Ricochet Trap: change the target of a spell; {R} if an opponent cast a blue spell this turn
                 let (gn, pips) = if blue_spell_this_turn(g, owner) { (0, "R") } else { (3, "R") };
-                let (gn, pips) = crate::engine::mana::cost_of_alt(g, owner, c, gn, pips);
-                if !crate::engine::mana::can_pay_cast(g, owner, c, gn, &pips) {
+                if !crate::engine::mana::can_pay_cast(g, owner, c, gn, pips)
+                    || !crate::engine::mana::pay_cast(g, owner, c, gn, pips)?.checked()
+                {
                     continue;
                 }
-                crate::engine::mana::pay_cast(g, owner, c, gn, &pips)?;
             }
         }
         if !cast_from_hand(g, owner, c)? {
@@ -162,11 +164,11 @@ fn redirect_held(g: &Game, q: PlayerId) -> Option<CardId> {
 /// (the caller then changes the item's target); the card is in the graveyard either way.
 fn cast_redirect(g: &mut Game, q: PlayerId, c: CardId, id: u32) -> Res<bool> {
     let Some(life) = redirect_lightning_life(g, q) else { return Ok(false) };
+    if !crate::engine::mana::pay_cast(g, q, c, if life { 0 } else { 2 }, "R")?.checked() {
+        return Ok(false);
+    }
     if life {
-        crate::engine::mana::pay_cast(g, q, c, 0, "R")?;
         lose_life(g, q, 5, Some(q), "other", None)?;
-    } else {
-        crate::engine::mana::pay_cast(g, q, c, 2, "R")?;
     }
     remove_card(&mut g.player_mut(q).hand, c);
     let pl = g.player_mut(q);
@@ -739,16 +741,16 @@ fn pyro_alt_ok(g: &Game, p: PlayerId, card: CardId, _spell: Option<CardId>) -> b
     !red_pitch(g, p, card).is_empty()
 }
 
-fn pyro_alt_pay(g: &mut Game, p: PlayerId, card: CardId, _spell: Option<CardId>) -> Res<bool> {
-    pay_pyro_pitch(g, p, card)
+fn pyro_alt_pay(g: &mut Game, p: PlayerId, card: CardId, _spell: Option<CardId>) -> Res<Paid> {
+    pay_pyro_pitch(g, p, card).map(Paid)
 }
 
 fn sunscour_alt_ok(g: &Game, p: PlayerId, card: CardId, _spell: Option<CardId>) -> bool {
     white_pitch(g, p, card).len() >= 2
 }
 
-fn sunscour_alt_pay(g: &mut Game, p: PlayerId, card: CardId, _spell: Option<CardId>) -> Res<bool> {
-    pay_sunscour_pitch(g, p, card)
+fn sunscour_alt_pay(g: &mut Game, p: PlayerId, card: CardId, _spell: Option<CardId>) -> Res<Paid> {
+    pay_sunscour_pitch(g, p, card).map(Paid)
 }
 
 /// Pyrokinesis gives up one card, Sunscour two

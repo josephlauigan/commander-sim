@@ -356,8 +356,8 @@ fn emry(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     let labels: Vec<String> = arts
         .iter()
         .map(|&c| {
-            let (gn, pips) = engine::mana::cost_of(g, p, c);
-            format!("{} (costs {})", choices::card_label(g, c), mana::cost_text(gn, &pips))
+            let cost = engine::mana::cost_of(g, p, c);
+            format!("{} (costs {})", choices::card_label(g, c), mana::cost_text(cost.generic(), cost.pips()))
         })
         .collect();
     let Some(k) = choices::choose(
@@ -616,7 +616,7 @@ fn gix(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
                 )?;
             if play && land_ok {
                 engine::turn::play_land_card(g, p, c, "plays (Gix)")?;
-            } else if play && engine::cast::pay_free(g, p, c)? {
+            } else if play && engine::cast::pay_free(g, p, c)?.ok() {
                 g.last_x = 0; // X is 0
                 engine::cast::cast_card(
                     g,

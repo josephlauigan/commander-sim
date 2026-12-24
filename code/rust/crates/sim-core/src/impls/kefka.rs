@@ -18,6 +18,7 @@ use super::partials::remove_card;
 use super::yshtola::take_card;
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, copy_spell};
+use crate::engine::cost::Cost;
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of_x, pay, pay_spell, phyrexian_life, total_mana};
 use crate::engine::pool::Kind;
@@ -412,8 +413,8 @@ fn omens_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<V
         return Ok(vec![]);
     }
     // (the generic part with every cost increase and reduction, CR 601.2f)
-    let (gn, _) = crate::engine::mana::cost_of_alt(g, p, c, 4, "B");
-    let Some((_, x)) = converge_plan(g, p, gn, 'B') else { return Ok(vec![]) };
+    let cost = crate::engine::mana::cost_of_alt(g, p, c, 4, "B");
+    let Some((_, x)) = converge_plan(g, p, cost.generic(), 'B') else { return Ok(vec![]) };
     if !crate::engine::mana::can_pay_cast(g, p, c, 4, "B") {
         return Ok(vec![]);
     }
@@ -431,8 +432,8 @@ fn omens_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 4, "B") {
         return Ok(false);
     }
-    let (gn, _) = crate::engine::mana::cost_of_alt(g, p, c, 4, "B");
-    let Some((plan, x)) = converge_plan(g, p, gn, 'B') else { return Ok(false) };
+    let cost = crate::engine::mana::cost_of_alt(g, p, c, 4, "B");
+    let Some((plan, x)) = converge_plan(g, p, cost.generic(), 'B') else { return Ok(false) };
     g.pay_for = Some(c);
     crate::engine::cast::clear_mana_record(g); // the units spent below add up
     for (w, n, col) in plan {
@@ -544,7 +545,9 @@ fn grab_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let hand: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&x| x != c).collect();
     let Some(d) = discard_choice(g, p, &hand, 0) else { return Ok(false) };
     let nonland = !g.db.get(d).land;
-    crate::engine::mana::pay_cast(g, p, c, 1, "R")?;
+    if !crate::engine::mana::pay_cast(g, p, c, 1, "R")?.checked() {
+        return Ok(false);
+    }
     let spent = crate::engine::cast::take_mana_record(g, p);
     discard_cards(g, p, &[d])?;
     crate::engine::cast::put_mana_record(g, spent);
@@ -561,10 +564,10 @@ fn twinned_vision(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> 
 
 /// Twinned Vision's flashback {1}{U/R}{U/R} as the base of the cost pipeline (601.2f: every tax and reduction applies): the first
 /// colour choice p can pay, with its price
-fn twinned_price(g: &Game, p: PlayerId, c: CardId) -> Option<(u32, String)> {
+fn twinned_price(g: &Game, p: PlayerId, c: CardId) -> Option<Cost> {
     ["UU", "UR", "RR"].into_iter().find_map(|x| {
-        let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, c, 1, x);
-        can_pay_spell(g, p, c, gn, &pips, false).then_some((gn, pips))
+        let cost = crate::engine::mana::cost_of_alt(g, p, c, 1, x);
+        can_pay_spell(g, p, c, &cost, false).then_some(cost)
     })
 }
 
@@ -588,7 +591,7 @@ fn twinned_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).gy.contains(&c) {
         return Ok(false);
     }
-    let Some((gn, pips)) = twinned_price(g, p, c) else { return Ok(false) };
+    let Some(cost) = twinned_price(g, p, c) else { return Ok(false) };
     let hand = g.player(p).hand.clone();
     let d = if crate::human::is_human(g, p) {
         // the person chooses the card the flashback discards
@@ -600,7 +603,9 @@ fn twinned_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         let Some(d) = discard_choice(g, p, &hand, 0) else { return Ok(false) };
         d
     };
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_spell(g, p, c, &cost, false)?.checked() {
+        return Ok(false);
+    }
     let spent = crate::engine::cast::take_mana_record(g, p);
     discard_cards(g, p, &[d])?;
     crate::engine::cast::put_mana_record(g, spent);
@@ -675,8 +680,8 @@ fn stargaze_x(g: &Game, p: PlayerId, c: CardId) -> u32 {
     // the most X its cost allows (`cost_of_x`: a reducer applies to the generic part with X); with K'rrik out the life for
     // the {B} the mana leaves unpaid comes off the life the spell may spend, as the X life it loses does
     let spare = crate::ai::brain::max_x(g, p, c, 1, false) as u32;
-    let (_, pips) = cost_of_x(g, p, c, spare as i32);
-    let by_life = (pl.life - phyrexian_life(g, p, c, &pips) - 10).max(0) as u32;
+    let cost = cost_of_x(g, p, c, spare as i32);
+    let by_life = (pl.life - phyrexian_life(g, p, c, cost.pips()) - 10).max(0) as u32;
     let by_lib = (pl.library.len() / 2) as u32;
     spare.min(5).min(by_life).min(by_lib)
 }
@@ -833,7 +838,9 @@ fn splatter_cast(g: &mut Game, p: PlayerId, arg: i64, mode: &'static str) -> Res
     if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 1, "UURR") {
         return Ok(false);
     }
-    crate::engine::mana::pay_cast(g, p, c, 1, "UURR")?;
+    if !crate::engine::mana::pay_cast(g, p, c, 1, "UURR")?.checked() {
+        return Ok(false);
+    }
     cast_card(g, p, c, "hand", Ctx { mode: Some(intern(mode)), ..Ctx::default() })?;
     Ok(true)
 }
@@ -880,7 +887,9 @@ fn embrace_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     let hand = g.player(p).hand.clone();
     let Some(d) = discard_choice(g, p, &hand, 0) else { return Ok(false) };
-    crate::engine::mana::pay_cast(g, p, c, 1, "BB")?;
+    if !crate::engine::mana::pay_cast(g, p, c, 1, "BB")?.checked() {
+        return Ok(false);
+    }
     let spent = crate::engine::cast::take_mana_record(g, p);
     lose_life(g, p, 3, Some(p), "life", None)?;
     discard_cards(g, p, &[d])?;
@@ -948,7 +957,9 @@ pub(crate) fn mayhem_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !crate::engine::mana::can_pay_cast(g, p, c, gn, pip) {
         return Ok(false);
     }
-    crate::engine::mana::pay_cast(g, p, c, gn, pip)?;
+    if !crate::engine::mana::pay_cast(g, p, c, gn, pip)?.checked() {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} casts {} from the graveyard (mayhem)", pname(g, p), cname(g, c));
     cast_card(g, p, c, "escape", Ctx::default())?;
     gy_left(g, p, 1)?;
@@ -1007,7 +1018,9 @@ fn professor_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).gy.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 1, "B") {
         return Ok(false);
     }
-    crate::engine::mana::pay_cast(g, p, c, 1, "B")?;
+    if !crate::engine::mana::pay_cast(g, p, c, 1, "B")?.checked() {
+        return Ok(false);
+    }
     remove_card(&mut g.player_mut(p).gy, f);
     g.player_mut(p).exile.push(f);
     crate::glog!(g, "  {} exiles {} to return Postmortem Professor", pname(g, p), cname(g, f));
@@ -1245,8 +1258,8 @@ fn voidborn_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
         return Ok(vec![]);
     }
     // warp pays when the full cost can't be paid this turn, or there is more to cast than mana
-    let (cg, cp) = crate::engine::mana::cost_of(g, p, c);
-    if crate::engine::mana::can_pay_cast(g, p, c, cg, &cp) {
+    let cost = crate::engine::mana::cost_of(g, p, c);
+    if crate::engine::mana::can_pay_spell(g, p, c, &cost, false) {
         return Ok(vec![]);
     }
     let _ = c;
@@ -1262,7 +1275,9 @@ pub(crate) fn voidborn_warp(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 0, "B") {
         return Ok(false);
     }
-    crate::engine::mana::pay_cast(g, p, c, 0, "B")?;
+    if !crate::engine::mana::pay_cast(g, p, c, 0, "B")?.checked() {
+        return Ok(false);
+    }
     cast_card(g, p, c, "hand", Ctx::default())?;
     let found = g.player(p).perms.iter().copied().find(|&m| g.perm(m).on_bf && g.perm(m).cd == Some(c));
     if let Some(m) = found {

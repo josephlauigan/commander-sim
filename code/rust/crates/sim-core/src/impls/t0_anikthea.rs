@@ -1189,7 +1189,7 @@ fn demon_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if g.player(p).life - cmc < 12 {
         return Ok(false);
     }
-    if !crate::engine::cast::pay_free(g, p, c)? {
+    if !crate::engine::cast::pay_free(g, p, c)?.ok() {
         return Ok(false);
     }
     let spent = crate::engine::cast::take_mana_record(g, p);
@@ -1252,9 +1252,12 @@ fn rhetoric_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
                     act: Some(Action::Ability { src, f: rhetoric_go, arg: c.0 as i64 }),
                 });
             }
-        } else if d.face_mv > 0 && !crate::engine::mana::can_pay_spell(g, p, c, d.generic, &d.pips, false) {
+        } else if d.face_mv > 0
+            && !crate::engine::mana::can_pay_spell(g, p, c, &crate::engine::mana::cost_of(g, p, c), false)
+        {
             // not payable with its own colours: pay the whole mana value as generic
-            if crate::engine::mana::can_pay_spell(g, p, c, d.face_mv, "", false) && !d.tag(crate::tag::Tag::Ctr) {
+            let any = crate::engine::mana::cost_of(g, p, c).any_colour();
+            if crate::engine::mana::can_pay_spell(g, p, c, &any, false) && !d.tag(crate::tag::Tag::Ctr) {
                 out.push(Opt {
                     utility: 1.0 + 0.5 * d.face_mv as f64,
                     label: format!("Cunning Rhetoric: cast {} with any colour", d.name),
@@ -1281,7 +1284,8 @@ fn rhetoric_go(g: &mut Game, _src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         crate::engine::turn::play_land_card(g, p, c, "plays")?;
         return Ok(true);
     }
-    if !crate::engine::mana::pay_spell(g, p, c, d.face_mv, "", false)? {
+    let any = crate::engine::mana::cost_of(g, p, c).any_colour();
+    if !crate::engine::mana::pay_spell(g, p, c, &any, false)?.ok() {
         return Ok(false);
     }
     g.player_mut(p).impulse_long.retain(|x| x.0 != c);

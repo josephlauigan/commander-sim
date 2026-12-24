@@ -8,6 +8,7 @@ use sim_core::human::{alt, human, script::ScriptHuman};
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::settings::Profile;
 use sim_core::state::{Ctx, Game, StackItem, StackKind, Step};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 use std::sync::Arc;
 
@@ -413,7 +414,7 @@ fn a_pitched_force_of_will_is_countered_by_vexing_bauble() {
     g.humans.add(P, h.clone());
     let elf = hand(&mut g, Q, &["Llanowar Elves"])[0];
     lands(&mut g, Q, "Forest", 1, false);
-    assert!(mana::pay_spell(&mut g, Q, elf, 0, "G", false).unwrap());
+    assert!(parts::pay_spell(&mut g, Q, elf, 0, "G", false).unwrap());
     cast::cast_card(&mut g, Q, elf, "hand", Ctx::default()).unwrap();
     assert!(g.player(P).exile.contains(&cs[1]), "setup: Force of Will was cast for its pitch cost: {:?}", h.asked());
     assert!(has(&g, Q, "Llanowar Elves"), "no mana was spent on Force of Will: countered, the Elves resolve");

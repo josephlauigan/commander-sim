@@ -7,6 +7,7 @@
 
 use crate::cardcode;
 use crate::cards::Colors;
+use crate::engine::cost::{Cost, Paid};
 use crate::engine::hooks;
 use crate::engine::life::lose_life;
 use crate::engine::pool::{Keep, Key, Kind, Restr, Rider};
@@ -892,19 +893,21 @@ pub fn can_pay(g: &Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -
 }
 
 /// Affordability for a spell, including sources restricted to casting it and the colours its mana hooks give for it.
-pub fn can_pay_spell(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str, convoke: bool) -> bool {
+pub fn can_pay_spell(g: &Game, p: PlayerId, c: CardId, cost: &Cost, convoke: bool) -> bool {
+    let (generic, pips) = (cost.generic(), cost.pips());
     if crate::human::is_human(g, p) {
-        return crate::human::mana::card_cost_problem(g, p, c, generic, pips).is_none();
+        return crate::human::mana::card_cost_problem(g, p, c, cost).is_none();
     }
     let _peek = peek(c);
     plan_pay(g, &units(g, p, convoke, false, Some(c)), generic, pips).is_some()
 }
 
 /// Pay a spell's cost, restoring both payment contexts even if payment is interrupted.
-pub fn pay_spell(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str, convoke: bool) -> Res<bool> {
+pub fn pay_spell(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost, convoke: bool) -> Res<Paid> {
+    let (generic, pips) = (cost.generic(), cost.pips());
     let prev = g.pay_for.replace(c);
     let spending = g.player_mut(p).pool.spending.replace(crate::human::mana::Spending::Card(c));
-    let result = pay(g, p, generic, pips, convoke);
+    let result = pay(g, p, generic, pips, convoke).map(Paid);
     g.player_mut(p).pool.spending = spending;
     g.pay_for = prev;
     result
@@ -913,20 +916,20 @@ pub fn pay_spell(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str,
 /// Can p pay for casting c by a cost card code names (a flash line, a blitz, an evoke or an adventure, a protector's
 /// cast, another face)? The cost increases and reductions apply to it as to any cast (CR 601.2f)
 pub fn can_pay_cast(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> bool {
-    let (generic, pips) = named_cost(g, p, c, generic, pips);
-    can_pay_spell(g, p, c, generic, &pips, false)
+    can_pay_spell(g, p, c, &named_cost(g, p, c, generic, pips), false)
 }
 
 /// pay it (`can_pay_cast`); false (nothing paid) if p can't
-pub fn pay_cast(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Res<bool> {
-    let (generic, pips) = named_cost(g, p, c, generic, pips);
-    pay_spell(g, p, c, generic, &pips, false)
+pub fn pay_cast(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Res<Paid> {
+    let cost = named_cost(g, p, c, generic, pips);
+    pay_spell(g, p, c, &cost, false)
 }
 
 /// `cost_of_alt` with a Phyrexian symbol the caller named kept as mana: card code that offers 2 life for it asks for the
 /// cost without it
-fn named_cost(g: &Game, p: PlayerId, c: CardId, generic: u32, named: &str) -> (u32, String) {
-    let (generic, mut pips) = cost_of_alt(g, p, c, generic, named);
+pub fn named_cost(g: &Game, p: PlayerId, c: CardId, generic: u32, named: &str) -> Cost {
+    let cost = cost_of_alt(g, p, c, generic, named);
+    let mut pips = cost.pips().to_string();
     let mut seen = String::new();
     for col in g.db.get(c).phyrexian.chars() {
         if !seen.contains(col) {
@@ -936,7 +939,7 @@ fn named_cost(g: &Game, p: PlayerId, c: CardId, generic: u32, named: &str) -> (u
             }
         }
     }
-    (generic, pips)
+    Cost::new(cost.generic(), pips, 0)
 }
 
 /// Mana usable for this spell, for X and other cast-affordability estimates.
@@ -1344,15 +1347,15 @@ pub fn can_pay_phyrexian(g: &Game, p: PlayerId, gn: u32, pips: &str, phy: &str) 
 /// is priced at that X, so what `cost_of` says is what the cast pays. A card without a usable X on an AI seat gets 99
 /// more generic mana (uncastable) unless its cost is the same whatever X is (Tamiyo's emblem, `x_free`). A person's seat
 /// is priced at x = 0: practice mode asks for X and charges it as it is cast (`human::cast_inner`).
-pub fn cost_of(g: &Game, p: PlayerId, c: CardId) -> (u32, String) {
+pub fn cost_of(g: &Game, p: PlayerId, c: CardId) -> Cost {
     let xcount = g.db.get(c).xcount;
     if xcount > 0 && !crate::human::is_human(g, p) {
         // (one field read for every other card; the slot is looked up only for an {X} card)
         match cardcode::auto_x(g, p, c) {
             Some(Some(x)) => return cost_of_x(g, p, c, x.max(0).saturating_mul(xcount as i32)),
             Some(None) if !x_free(g, p, c) => {
-                let (gn, pips) = cost_of_x(g, p, c, 0);
-                return (gn.saturating_add(99), pips);
+                let cost = cost_of_x(g, p, c, 0);
+                return Cost::new(cost.generic().saturating_add(99), cost.pips().to_string(), 0);
             }
             _ => {}
         }
@@ -1379,7 +1382,7 @@ pub fn x_free(g: &Game, p: PlayerId, c: CardId) -> bool {
 /// does), and a card with several {X} symbols needs the caller to pass x times the symbol count. A negative x counts
 /// as 0. The arithmetic is done in i64, so any i32 x is safe; the result is the true generic cost, saturating at
 /// `u32::MAX`.
-pub fn cost_of_x(g: &Game, p: PlayerId, c: CardId, x: i32) -> (u32, String) {
+pub fn cost_of_x(g: &Game, p: PlayerId, c: CardId, x: i32) -> Cost {
     cost_of_with(g, p, c, x, &g.db.get(c).pips)
 }
 
@@ -1389,7 +1392,7 @@ pub fn cost_of_x(g: &Game, p: PlayerId, c: CardId, x: i32) -> (u32, String) {
 /// be passed in x. Every step that reads the cost's symbols works on `pips`, not the printed ones: the Trinisphere
 /// minimum counts them, Opposition Agent, hybrid and Morophon see them, and so do the Phyrexian and K'rrik choices (those
 /// two look at the printed card's own Phyrexian symbols, `d.phyrexian`, and at its black pips in the string).
-pub fn cost_of_with(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str) -> (u32, String) {
+pub fn cost_of_with(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str) -> Cost {
     let hybrid = &g.db.get(c).hybrid;
     if !hybrid.is_empty() && hybrid.contains('2') {
         return crate::engine::hybrid::mono_cost(g, p, c, x, pips); // {2/W}: the {2} is chosen first (engine::hybrid)
@@ -1411,7 +1414,7 @@ pub fn cost_of_with(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str) -> (u3
 /// (the previous body, which floored at 0 after each step) and prints each distinct (deck key, card, old, new) to stderr
 /// once per thread, only where the two differ. The coordinator records that table; a later commit deletes the legacy body
 /// and this switch. Without the variable the legacy body never runs and the switch costs one cached atomic load.
-pub(crate) fn cost_of_base(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str) -> (u32, String) {
+pub(crate) fn cost_of_base(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str) -> Cost {
     cost_of_base_probed(g, p, c, x, pips, price_shadow_on())
 }
 
@@ -1420,7 +1423,7 @@ pub(crate) fn cost_of_base(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str)
 /// `Game::hybrid_paid` are put back afterwards, so the real run's hybrid choice is the new body's. Temporary, see
 /// `cost_of_base`.
 #[doc(hidden)]
-pub fn cost_of_base_probed(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str, shadow: bool) -> (u32, String) {
+pub fn cost_of_base_probed(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str, shadow: bool) -> Cost {
     let old = shadow.then(|| {
         let kept = g.hybrid_paid.borrow().clone();
         let old = cost_of_base_legacy(g, p, c, x, pips);
@@ -1429,9 +1432,9 @@ pub fn cost_of_base_probed(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str,
     });
     let new = cost_of_pipeline(g, p, c, x, pips, None, false, false);
     if let Some(old) = old
-        && old != new
+        && new != old
     {
-        price_shadow_report(g, p, c, &old, &new);
+        price_shadow_report(g, p, c, &old, &(new.generic(), new.pips().to_string()));
     }
     new
 }
@@ -1441,14 +1444,14 @@ pub fn cost_of_base_probed(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str,
 /// additional cost is added to it, and every increase and reduction, the Trinisphere minimum (counting these symbols)
 /// and the rest apply as to any cost. Only for a card cast from the hand under Tamiyo's emblem (the caller checks); it prices
 /// the emblem's {0} base whatever the card's own cost is.
-pub fn cost_of_free_with_extra(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> (u32, String) {
+pub fn cost_of_free_with_extra(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Cost {
     cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)), false, false)
 }
 
 /// what a spell cast for an alternative cost of `generic` and `pips` costs p (601.2f): that cost is the base, then every
 /// increase and reduction applies (Jet Medallion takes {1} off madness {1}{B}) with the Trinisphere minimum and the
 /// rest. The card may be in any zone (a madness card in exile). X is 0; the card's own mana cost is not looked at.
-pub fn cost_of_alt(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> (u32, String) {
+pub fn cost_of_alt(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Cost {
     // a card's own hybrid symbols keep their choice when the cost passed is its mana cost; any other cost names its colours
     let fixed = pips != &*g.db.get(c).pips;
     cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)), true, fixed)
@@ -1456,7 +1459,7 @@ pub fn cost_of_alt(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -
 
 /// `cost_of_alt` for a mode that is one way of paying a hybrid cost, with exactly these colours: Vibrance evoked with
 /// {R}{R}, whose 3 damage asks what was spent. A cost increase adds generic mana and changes none of them
-pub fn cost_of_mode(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> (u32, String) {
+pub fn cost_of_mode(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Cost {
     cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)), true, true)
 }
 
@@ -1465,7 +1468,7 @@ pub fn cost_of_mode(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) 
 /// Silence's {2} or Thalia's {1} is paid even for a free cast; Eminence, Urza's Incubator and the like still take theirs off).
 /// The card may be in any zone (a card Cosmic Cube cast from the library). X is 0; no additional cost is counted. Only the
 /// Cosmic Cube's code calls it (`impls::t45_urdragon::cube_attack`): every other free cast pays nothing, as before
-pub fn cost_of_free(g: &Game, p: PlayerId, c: CardId) -> (u32, String) {
+pub fn cost_of_free(g: &Game, p: PlayerId, c: CardId) -> Cost {
     cost_of_pipeline(g, p, c, 0, "", None, true, false)
 }
 
@@ -1512,7 +1515,7 @@ fn cost_of_pipeline(
     extra: Option<(i64, &str)>,
     free: bool,
     fixed: bool,
-) -> (u32, String) {
+) -> Cost {
     let d = g.db.get(c);
     let pl = g.player(p);
     let t = &d.tags;
@@ -1579,24 +1582,32 @@ fn cost_of_pipeline(
         delta += pl.tax_of(c) as i64; // no tax from hand
     }
     // 3. the one floor
+    // (a reduction with nothing left to take covers that much of a cost added later: `Cost::plus`)
+    let mut slack = (-(gn + delta)).max(0);
     gn = (gn + delta).max(0);
     // 4. after the floor: Trinisphere's minimum, delve, Phyrexian life, K'rrik, Opposition Agent, hybrid (as before)
     if !g.hooks.is_empty() {
         // Trinisphere: the minimum applies to the total cost, every symbol counted (the pips a player may later pay with
         // life are part of it), after every reduction and tax (601.2f)
         let floor = hooks::max_min_cost(g, p, c);
-        gn = gn.max(floor as i64 - pips.chars().count() as i64);
+        let raised = gn.max(floor as i64 - pips.chars().count() as i64);
+        slack += raised - gn;
+        gn = raised;
     }
     if delve {
         gn = (gn + cardcode::self_cost(g, p, c) as i64).max(0);
     }
     // Paying life for a coloured pip is decided against the generic cost as it now stands, after every reduction and tax
     // above (a reducer such as Jet Medallion may make the mana enough, so no life is paid) and before Opposition Agent
-    phyrexian_split(g, p, to_u32(gn), &mut pips, &d.phyrexian, |gn, pips| can_pay_spell(g, p, c, gn, pips, false));
+    phyrexian_split(g, p, to_u32(gn), &mut pips, &d.phyrexian, |gn, pips| {
+        can_pay_spell(g, p, c, &Cost::new(gn, pips.to_string(), 0), false)
+    });
     // K'rrik: 2 life for a {B}. Not for an alternative cost (`cost_of_alt`: flashback, escape, madness): `phyrexian_life` counts
     // K'rrik's life against the card's printed mana-cost pips, so a pip dropped from another cost would be paid for nothing
     if !(free && extra.is_some()) {
-        crate::impls::krrik::drop_black(g, p, c, gn.clamp(i32::MIN as i64, i32::MAX as i64) as i32, &mut pips);
+        crate::impls::krrik::drop_black(g, p, c, &mut pips, |pips| {
+            can_pay_spell(g, p, c, &Cost::new(to_u32(gn), pips.to_string(), 0), false)
+        });
     }
     if pl.agent_ids.contains(&c) {
         // Opposition Agent: spend mana as though it were mana of any type (a pip turned into generic keeps the total
@@ -1610,7 +1621,7 @@ fn cost_of_pipeline(
     if !fixed {
         crate::engine::hybrid::resolve(g, p, c, to_u32(gn), &mut pips); // {G/W}: the other colour when the first can't be paid
     }
-    (to_u32(gn), pips)
+    Cost::new(to_u32(gn), pips, to_u32(slack))
 }
 
 /// The body `cost_of_base` had before the 601.2f restructure, verbatim: every step floored the generic part at 0 before the
@@ -1698,13 +1709,15 @@ fn cost_of_base_legacy(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str) -> 
         if pl.life - paid_life > 10
             && can_pay_life(g, p, paid_life + 2)
             && pips.contains(col)
-            && !can_pay_spell(g, p, c, to_u32(gn), &pips, false)
+            && !can_pay_spell(g, p, c, &Cost::new(to_u32(gn), pips.clone(), 0), false)
         {
             pips = pips.replacen(col, "", 1);
             paid_life += 2;
         }
     }
-    crate::impls::krrik::drop_black(g, p, c, gn.clamp(i32::MIN as i64, i32::MAX as i64) as i32, &mut pips); // K'rrik: 2 life for a {B}
+    crate::impls::krrik::drop_black(g, p, c, &mut pips, |pips| {
+        can_pay_spell(g, p, c, &Cost::new(to_u32(gn), pips.to_string(), 0), false)
+    }); // K'rrik: 2 life for a {B}
     if pl.agent_ids.contains(&c) {
         // Opposition Agent: spend mana as though it were mana of any type (a pip turned into generic keeps the total
         // the same, so the minimum above is unaffected)
@@ -1746,7 +1759,7 @@ pub fn seq_cost_x(g: &Game, p: PlayerId, cards: &[(CardId, i32)]) -> (u32, Strin
     let (mut gn, mut pips) = (0, String::new());
     for (i, &(c, x)) in cards.iter().enumerate() {
         let before: Vec<CardId> = cards[..i].iter().map(|&(b, _)| b).filter(|&b| !g.db.get(b).land).collect();
-        let (cg, cp) = if sphere && !before.is_empty() {
+        let cost = if sphere && !before.is_empty() {
             let mut g2 = g.clone();
             let st = g2.turn_stamp();
             let mut done: Vec<CardId> = match &g2.player(p).turn_casts {
@@ -1759,8 +1772,8 @@ pub fn seq_cost_x(g: &Game, p: PlayerId, cards: &[(CardId, i32)]) -> (u32, Strin
         } else {
             price(g, c, x)
         };
-        gn += cg;
-        pips.push_str(&cp);
+        gn += cost.generic();
+        pips.push_str(cost.pips());
     }
     (gn, pips)
 }
@@ -1825,16 +1838,15 @@ pub fn ritual_out(g: &Game, p: PlayerId, c: CardId) -> Option<(u32, Colors)> {
 /// what a ritual nets: the mana it adds less its cost now (0 for a card that is no ritual)
 pub fn ritual_net(g: &Game, p: PlayerId, c: CardId) -> i32 {
     let Some((out, _)) = ritual_out(g, p, c) else { return 0 };
-    let (gn, pips) = cost_of(g, p, c);
-    out as i32 - gn as i32 - pips.chars().count() as i32
+    out as i32 - cost_of(g, p, c).total() as i32
 }
 
 /// p's mana units once ritual `c` is cast from `u`: its cost paid, its mana added. None: no ritual, or `u` can't pay
 /// for it. A source that made more than the cost used keeps the rest (it floats, as `pay` leaves it).
 pub fn units_after_ritual(g: &Game, p: PlayerId, c: CardId, u: &[Unit]) -> Option<Vec<Unit>> {
     let made = ritual_mana(g, p, c)?;
-    let (gn, pips) = cost_of(g, p, c);
-    let (used, col) = plan_pay(g, u, gn, &pips)?;
+    let cost = cost_of(g, p, c);
+    let (used, col) = plan_pay(g, u, cost.generic(), cost.pips())?;
     let mut v: Vec<Unit> = units_left(u, &used, &col);
     // each kind floats as that colour (the same units `mana_units` makes of the pool)
     let ident = g.player(p).ident;
@@ -1889,8 +1901,8 @@ pub fn units_after_cast(g: &Game, p: PlayerId, c: CardId, u: &[Unit]) -> Option<
     if ritual_out(g, p, c).is_some() {
         return units_after_ritual(g, p, c, u);
     }
-    let (gn, pips) = cost_of(g, p, c);
-    let (used, col) = plan_pay(g, u, gn, &pips)?;
+    let cost = cost_of(g, p, c);
+    let (used, col) = plan_pay(g, u, cost.generic(), cost.pips())?;
     let mut v: Vec<Unit> = units_left(u, &used, &col);
     let d = g.db.get(c);
     if !d.creature
@@ -1942,9 +1954,9 @@ pub fn choose_one_colour(g: &Game, p: PlayerId, n: u32) -> Kind {
     let want: Vec<(u32, String, bool)> = cards
         .iter()
         .map(|&c| {
-            let (gn, pips) = cost_of(g, p, c);
-            let now = plan_pay(g, &u, gn, &pips).is_some();
-            (gn, pips, now)
+            let cost = cost_of(g, p, c);
+            let now = plan_pay(g, &u, cost.generic(), cost.pips()).is_some();
+            (cost.generic(), cost.pips().to_string(), now)
         })
         .collect();
     let mut best: Option<(Kind, (u32, u32))> = None;

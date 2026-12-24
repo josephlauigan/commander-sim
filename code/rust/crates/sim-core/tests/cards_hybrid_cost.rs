@@ -4,10 +4,10 @@
 
 mod play_common;
 use play_common::*;
-use sim_core::engine::mana::{can_pay_spell, cost_of, pay_spell};
 use sim_core::engine::{stack, zones};
 use sim_core::ids::CardId;
 use sim_core::state::{Ctx, StackItem, StackKind};
+use sim_core::testkit::parts::{can_pay_spell, cost_of, pay_spell};
 
 const P0: PlayerId = PlayerId(0);
 const P1: PlayerId = PlayerId(1);

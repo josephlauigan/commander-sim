@@ -6,7 +6,7 @@
 mod play_common;
 use play_common::*;
 use sim_core::engine::chars;
-use sim_core::engine::mana::{can_pay_spell, cost_of};
+use sim_core::testkit::parts::{can_pay_spell, cost_of};
 use sim_core::testkit::{set_commander, table};
 
 const KARN: &str = "Karn, Gilded Guardian";

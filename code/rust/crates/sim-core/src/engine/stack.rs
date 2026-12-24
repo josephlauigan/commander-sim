@@ -12,6 +12,7 @@ use crate::engine::altcost;
 use crate::engine::cast::discard_worst;
 use crate::engine::cast::{self, castable, on_cast};
 use crate::engine::choice::{AiPick, Spec, TrigChoice};
+use crate::engine::cost::{Cost, Paid};
 use crate::engine::gycast;
 use crate::engine::hooks::run_hook;
 use crate::engine::life::{check_state, gain, lose_life};
@@ -1767,7 +1768,7 @@ fn rings_offer(g: &mut Game, p: PlayerId, id: u32) -> Res<()> {
             Some(true) => None,
             None => Some(format!("Rings of Brighthearth: pay {{2}} to copy {}?", it.name)),
         };
-        if !crate::human::mana::pay_tax_ask(g, p, 2, "Rings of Brighthearth", prompt)? {
+        if !crate::human::mana::pay_tax_ask(g, p, 2, "Rings of Brighthearth", prompt)?.ok() {
             continue;
         }
         let saved = g.trig_current.take(); // this is a new trigger, not the one being resolved
@@ -2255,10 +2256,10 @@ pub fn ai_respond(g: &mut Game, q: PlayerId) -> Res {
     }
     if let Some(pk) = pk {
         // Force of Will pitched (no mana for it): two cards for one
-        let (cg, cp) = counter_cost(g, pk, Some(c), Some(q));
-        if g.db.get(pk).tag(Tag::Free) && !crate::engine::mana::can_pay_spell(g, q, pk, cg, &cp, false) {
+        let cost = counter_cost(g, pk, Some(c), q);
+        if g.db.get(pk).tag(Tag::Free) && !crate::engine::mana::can_pay_spell(g, q, pk, &cost, false) {
             thr += 1.5;
-        } else if altcost::use_alt(g, q, pk, Some(c), cg, &cp) {
+        } else if altcost::use_alt(g, q, pk, Some(c), &cost) {
             thr += 1.5 * altcost::lost(g, q, pk, Some(c)); // cards given up for the alternative cost
         }
     }
@@ -2330,8 +2331,8 @@ fn answer_with_counter(g: &mut Game, q: PlayerId, c: CardId, only: Option<&str>,
     // allowed its alternative costs as it then is). The Strip's {3} is paid first, so what is left must pay the counterspell:
     // its mana cost, or an alternative cost with the cost increases it still pays (Defense Grid)
     let pays = gycast::with_now(g, q, ctr, None, |g| {
-        let (cg, cp) = counter_cost(g, ctr, Some(c), Some(q));
-        can_pay(g, q, cg + 3, &cp, false)
+        let cost = counter_cost(g, ctr, Some(c), q);
+        can_pay(g, q, cost.generic() + 3, cost.pips(), false)
             || (counter_alt_label(g, q, ctr, Some(c)).is_some()
                 && can_pay(g, q, 3 + altcost::tax(g, q, ctr), "", false))
     });
@@ -2368,13 +2369,13 @@ fn answer_with_counter(g: &mut Game, q: PlayerId, c: CardId, only: Option<&str>,
 /// tap by itself; none when that mana can't be paid after the Strip's {3} (the counterspell is then paid by an alternative cost)
 fn counter_lands(g: &mut Game, q: PlayerId, ctr: CardId, c: CardId) -> Vec<PermId> {
     use crate::engine::mana::{self, Source};
-    let (cg, cp) = gycast::with_now(g, q, ctr, None, |g| counter_cost(g, ctr, Some(c), Some(q)));
-    if !can_pay(g, q, cg + 3, &cp, false) {
+    let cost = gycast::with_now(g, q, ctr, None, |g| counter_cost(g, ctr, Some(c), q));
+    if !can_pay(g, q, cost.generic() + 3, cost.pips(), false) {
         return vec![];
     }
     let prev = g.pay_for.replace(ctr);
     let u = mana::mana_units(g, q, false);
-    let plan = mana::plan_pay(g, &u, cg, &cp);
+    let plan = mana::plan_pay(g, &u, cost.generic(), cost.pips());
     g.pay_for = prev;
     let Some((used, _)) = plan else { return vec![] };
     u.iter()
@@ -2470,20 +2471,21 @@ pub fn counter_ok(g: &Game, ctr: CardId, c: CardId) -> bool {
     }
 }
 
-/// (generic, pips) a counterspell costs against this spell (Brush Off: {1}{U} against an instant or sorcery;
-/// Wizard's Retort: {1} less while q controls a Wizard)
-pub fn counter_cost(g: &Game, ctr: CardId, spell: Option<CardId>, q: Option<PlayerId>) -> (u32, String) {
+/// what q pays to cast the counterspell against this spell: its own cost (Brush Off: {1}{U} against an instant or
+/// sorcery; Wizard's Retort: {1} less while q controls a Wizard) as the base of the cost pipeline, so every reduction,
+/// every tax (Defense Grid, Thalia) and the Trinisphere minimum apply to it, from the hand as from the graveyard
+/// (CR 601.2f)
+pub fn counter_cost(g: &Game, ctr: CardId, spell: Option<CardId>, q: PlayerId) -> Cost {
     let (gn, pips) = counter_cost_base(g, ctr, spell, q);
-    // --- gycast P2c: a counterspell cast from its caster's graveyard (it is still there as it is priced) is priced through the
-    // cost pipeline with the cost above as its base: Emet-Selch's {2}, every other reduction, every tax (Defense Grid, Thalia),
-    // the Trinisphere minimum (CR 601.2f). A hand counterspell keeps its raw cost, as before
-    match q {
-        Some(q) if g.player(q).gy.contains(&ctr) => crate::engine::mana::cost_of_alt(g, q, ctr, gn, &pips),
-        _ => (gn, pips),
+    // from the hand a Phyrexian symbol stays in the price: the 2 life is one of the ways the cast offers
+    // (`counter_alt_label`). From the graveyard there is only the mana cost, so the price leaves it out for want of mana
+    match g.player(q).gy.contains(&ctr) {
+        true => crate::engine::mana::cost_of_alt(g, q, ctr, gn, &pips),
+        false => crate::engine::mana::named_cost(g, q, ctr, gn, &pips),
     }
 }
 
-fn counter_cost_base(g: &Game, ctr: CardId, spell: Option<CardId>, q: Option<PlayerId>) -> (u32, String) {
+fn counter_cost_base(g: &Game, ctr: CardId, spell: Option<CardId>, q: PlayerId) -> (u32, String) {
     let d = g.db.get(ctr);
     if d.tag(Tag::Brushoff) && spell.is_some_and(|s| g.db.get(s).instant || g.db.get(s).sorcery) {
         return (1, "U".into());
@@ -2500,7 +2502,6 @@ fn counter_cost_base(g: &Game, ctr: CardId, spell: Option<CardId>, q: Option<Pla
         return (1, "U".into()); // spree: the counter mode costs {1} more (the Spirit mode: bulk_blue::spree_extra)
     }
     if &*d.name == "Wizard's Retort"
-        && let Some(q) = q
         && g.player(q).perms.iter().any(|&m| g.is_creature(m) && !g.perm(m).phased && has_type(g, m, "wizard"))
     {
         return (d.generic.saturating_sub(1), d.pips.to_string());
@@ -2509,7 +2510,7 @@ fn counter_cost_base(g: &Game, ctr: CardId, spell: Option<CardId>, q: Option<Pla
 }
 
 /// a blue card, for "exile a blue card from your hand" (Force of Will, Force of Negation, Snapback ...): a {U} in its
-/// cost, a Phyrexian {U/P} (Gitaxian Probe, whose cost has no plain {U}), or blue among its colours (hybrid)
+/// cost, a Phyrexian {U/P} (which K'rrik or the AI may pay with life), or blue among its colours (hybrid)
 pub fn blue_card(g: &Game, c: CardId) -> bool {
     let d = g.db.get(c);
     d.pips.contains('U') || d.phyrexian.contains('U') || d.colors.has('U')
@@ -2571,8 +2572,8 @@ pub fn pick_counter_only(g: &Game, q: PlayerId, c: CardId, only: Option<&str>) -
             && g.settings.counter_threshold(g.player(q).key).is_none()
             && !t.has(Tag::Ctr)
         {
-            let (cg, cp) = counter_cost(g, ctr, Some(c), Some(q));
-            if crate::engine::mana::can_pay_spell(g, q, ctr, cg, &cp, false)
+            let cost = counter_cost(g, ctr, Some(c), q);
+            if crate::engine::mana::can_pay_spell(g, q, ctr, &cost, false)
                 && castable(g, q, ctr, zone)
                 && cheaper(best, ctr)
             {
@@ -2590,8 +2591,8 @@ pub fn pick_counter_only(g: &Game, q: PlayerId, c: CardId, only: Option<&str>) -
         let taxed_ok = altcost::tax_payable(g, q, ctr);
         if gp.is_some_and(gycast::counter_mana_only) {
             // a flashback mark: the mana cost only, no alternative cost
-            let (cg, cp) = counter_cost(g, ctr, Some(c), Some(q));
-            if crate::engine::mana::can_pay_spell(g, q, ctr, cg, &cp, false) && (cheaper(best, ctr) || loose) {
+            let cost = counter_cost(g, ctr, Some(c), q);
+            if crate::engine::mana::can_pay_spell(g, q, ctr, &cost, false) && (cheaper(best, ctr) || loose) {
                 best = Some(ctr);
                 loose = false;
             }
@@ -2612,10 +2613,10 @@ pub fn pick_counter_only(g: &Game, q: PlayerId, c: CardId, only: Option<&str>) -
         if t.has(Tag::Fon) && g.active != Some(q) && !blue_in_hand(g, q, ctr).is_empty() && taxed_ok {
             return Some(ctr); // Force of Negation: free on others' turns
         }
-        let (cg, cp) = counter_cost(g, ctr, Some(c), Some(q));
+        let cost = counter_cost(g, ctr, Some(c), q);
         if t.has(Tag::Free) {
             if ((!blue_in_hand(g, q, ctr).is_empty() && taxed_ok)
-                || crate::engine::mana::can_pay_spell(g, q, ctr, cg, &cp, false))
+                || crate::engine::mana::can_pay_spell(g, q, ctr, &cost, false))
                 && best.is_none()
             {
                 best = Some(ctr);
@@ -2623,7 +2624,7 @@ pub fn pick_counter_only(g: &Game, q: PlayerId, c: CardId, only: Option<&str>) -
             }
             continue;
         }
-        if altcost::use_alt(g, q, ctr, Some(c), cg, &cp) {
+        if altcost::use_alt(g, q, ctr, Some(c), &cost) {
             // an alternative cost (Daze, Flare of Denial, Disrupting Shoal, Mindbreak Trap): taken at once when it gives
             // up nothing, else (the mana cost can't be paid) like a Force of Will pitch
             if altcost::lost(g, q, ctr, Some(c)) <= 0.0 {
@@ -2635,7 +2636,7 @@ pub fn pick_counter_only(g: &Game, q: PlayerId, c: CardId, only: Option<&str>) -
             }
             continue;
         }
-        if crate::engine::mana::can_pay_spell(g, q, ctr, cg, &cp, false) && (cheaper(best, ctr) || loose) {
+        if crate::engine::mana::can_pay_spell(g, q, ctr, &cost, false) && (cheaper(best, ctr) || loose) {
             best = Some(ctr);
             loose = false;
         }
@@ -2698,34 +2699,34 @@ pub fn pay_counter_alt(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<Car
         Ok(true)
     };
     if t.has(Tag::Fierce) && commander_out(g, q) {
-        return altcost::pay_tax(g, q, ctr);
+        return altcost::pay_tax(g, q, ctr).map(Paid::ok);
     }
     if t.has(Tag::Pact) {
-        if !altcost::pay_tax(g, q, ctr)? {
+        if !altcost::pay_tax(g, q, ctr)?.ok() {
             return Ok(false);
         }
         g.player_mut(q).pacts += 1;
         return Ok(true);
     }
     if t.has(Tag::Misstep) && g.player(q).life >= 2 {
-        if !altcost::pay_tax(g, q, ctr)? {
+        if !altcost::pay_tax(g, q, ctr)?.ok() {
             return Ok(false);
         }
         lose_life(g, q, 2, Some(q), "other", None)?;
         return Ok(true);
     }
     if t.has(Tag::Fon) && g.active != Some(q) {
-        return Ok(altcost::pay_tax(g, q, ctr)? && pitch(g)?);
+        return Ok(altcost::pay_tax(g, q, ctr)?.ok() && pitch(g)?);
     }
     if t.has(Tag::Free) {
-        if !(altcost::pay_tax(g, q, ctr)? && pitch(g)?) {
+        if !(altcost::pay_tax(g, q, ctr)?.ok() && pitch(g)?) {
             return Ok(false);
         }
         lose_life(g, q, 1, Some(q), "other", None)?;
         return Ok(true);
     }
     if altcost::slot(g, ctr).is_some() {
-        return altcost::pay_alt(g, q, ctr, spell);
+        return altcost::pay_alt(g, q, ctr, spell).map(Paid::ok);
     }
     Ok(false)
 }
@@ -2751,11 +2752,11 @@ fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardI
     if mana_only {
         // the mana cost through the pipeline; a Phyrexian symbol it left out because the mana was missing (Mental Misstep's
         // {U/P}: not a second alternative cost, CR 107.4f) is paid with 2 life, after the mana
-        let (cg, cp) = counter_cost(g, ctr, spell, Some(q));
-        if !crate::engine::mana::pay_spell(g, q, ctr, cg, &cp, false)? {
+        let cost = counter_cost(g, ctr, spell, q);
+        if !crate::engine::mana::pay_spell(g, q, ctr, &cost, false)?.ok() {
             return Ok(false);
         }
-        let life = crate::engine::mana::phyrexian_life(g, q, ctr, &cp);
+        let life = crate::engine::mana::phyrexian_life(g, q, ctr, cost.pips());
         if life > 0 {
             lose_life(g, q, life, Some(q), "other", None)?;
         }
@@ -2767,7 +2768,7 @@ fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardI
         || t.has(Tag::Pact)
         || (t.has(Tag::Misstep) && g.player(q).life > 10)
         || (t.has(Tag::Fon) && g.active != Some(q) && !blue_in_hand(g, q, ctr).is_empty());
-    if tax_free_cast && !altcost::pay_tax(g, q, ctr)? {
+    if tax_free_cast && !altcost::pay_tax(g, q, ctr)?.ok() {
         return Ok(false);
     }
     if t.has(Tag::Fierce) && commander_out(g, q) {
@@ -2800,20 +2801,20 @@ fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardI
         pitch(g, b)?;
         return Ok(true);
     }
-    let (cg, cp) = counter_cost(g, ctr, spell, Some(q));
-    if t.has(Tag::Free) && !crate::engine::mana::can_pay_spell(g, q, ctr, cg, &cp, false) {
+    let cost = counter_cost(g, ctr, spell, q);
+    if t.has(Tag::Free) && !crate::engine::mana::can_pay_spell(g, q, ctr, &cost, false) {
         let blues = blue_in_hand(g, q, ctr);
-        if blues.is_empty() || !altcost::pay_tax(g, q, ctr)? {
+        if blues.is_empty() || !altcost::pay_tax(g, q, ctr)?.ok() {
             return Ok(false);
         }
         pitch(g, blues)?;
         lose_life(g, q, 1, Some(q), "other", None)?;
         return Ok(true);
     }
-    if altcost::use_alt(g, q, ctr, spell, cg, &cp) {
-        return altcost::pay_alt(g, q, ctr, spell); // Daze, Flare of Denial, Disrupting Shoal, Mindbreak Trap
+    if altcost::use_alt(g, q, ctr, spell, &cost) {
+        return altcost::pay_alt(g, q, ctr, spell).map(Paid::ok); // Daze, Flare of Denial, Disrupting Shoal, Mindbreak Trap
     }
-    crate::engine::mana::pay_spell(g, q, ctr, cg, &cp, false)
+    crate::engine::mana::pay_spell(g, q, ctr, &cost, false).map(Paid::ok)
 }
 
 /// --- gycast P2c: run a counterspell's payment (a Force of Will's life, a Phyrexian symbol's life) so that a trigger it causes

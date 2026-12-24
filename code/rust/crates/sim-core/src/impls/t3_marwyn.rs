@@ -28,6 +28,7 @@
 use crate::ai::brain::{Situation, card_utility, do_cast_with};
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable};
+use crate::engine::cost::Cost;
 use crate::engine::mana::{
     can_pay, can_pay_spell, cost_of, cost_of_with, pay, pay_spell, total_mana, total_mana_spell,
 };
@@ -321,9 +322,9 @@ pub(crate) fn top_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool
     {
         let s = Situation::new(g, p);
         if let Some(u) = card_utility(g, p, &s, top) {
-            let (cg, cp) = cost_of(g, p, top);
+            let cost = cost_of(g, p, top);
             g.pay_for = Some(top);
-            let ok = can_pay_spell(g, p, top, cg, &cp, false) && (!g.cast_checks() || castable(g, p, top, "lib"));
+            let ok = can_pay_spell(g, p, top, &cost, false) && (!g.cast_checks() || castable(g, p, top, "lib"));
             g.pay_for = None;
             if ok {
                 out.push(plan(
@@ -475,9 +476,8 @@ pub fn ambush_response(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId]) -
     if incoming * 5 < life && mine.len() < 3 && incoming < life {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, d, c);
-    if !can_pay_spell(g, d, c, gn, &pips, false) || !castable(g, d, c, "hand") || !pay_spell(g, d, c, gn, &pips, false)?
-    {
+    let cost = cost_of(g, d, c);
+    if !can_pay_spell(g, d, c, &cost, false) || !castable(g, d, c, "hand") || !pay_spell(g, d, c, &cost, false)?.ok() {
         return Ok(false);
     }
     crate::glog!(g, "  {} answers the attack with Galadhrim Ambush ({} attackers)", pname(g, d), atk.len());
@@ -493,7 +493,7 @@ fn zero_prio(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
 /// what casting c with k extra payments of {1}{G} costs p: the extra payments are an additional cost added before every
 /// increase and reduction, so the engine prices them with the printed cost (CR 601.2f: a discount the spell's own cost had no
 /// generic mana to take goes to the kicker: Emerald Medallion on Joraga Warcaller; a tax is added to the same total)
-fn kicked_cost(g: &Game, p: PlayerId, c: CardId, k: u32) -> (u32, String) {
+fn kicked_cost(g: &Game, p: PlayerId, c: CardId, k: u32) -> Cost {
     let pips = format!("{}{}", g.db.get(c).pips, "G".repeat(k as usize));
     cost_of_with(g, p, c, k as i32, &pips)
 }
@@ -503,8 +503,8 @@ fn max_kicks(g: &mut Game, p: PlayerId, c: CardId) -> u32 {
     g.pay_for = Some(c);
     let mut k = 0;
     while k < 6 {
-        let (gn, pips) = kicked_cost(g, p, c, k + 1);
-        if !can_pay_spell(g, p, c, gn, &pips, false) {
+        let cost = kicked_cost(g, p, c, k + 1);
+        if !can_pay_spell(g, p, c, &cost, false) {
             break;
         }
         k += 1;
@@ -537,8 +537,8 @@ fn kick_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let k = max_kicks(g, p, c);
-    let (gn, pips) = kicked_cost(g, p, c, k);
-    let ok = can_pay_spell(g, p, c, gn, &pips, false) && pay_spell(g, p, c, gn, &pips, false)?;
+    let cost = kicked_cost(g, p, c, k);
+    let ok = can_pay_spell(g, p, c, &cost, false) && pay_spell(g, p, c, &cost, false)?.checked();
     if !ok {
         return Ok(false);
     }
@@ -687,8 +687,8 @@ fn mantle_plan(g: &Game, p: PlayerId) -> Option<(Vec<PermId>, Vec<CardId>, Takes
         return check::works(g, p, e).then(|| (vec![mantle, dork, e], vec![], takes));
     }
     let c = in_hand(g, p, EZURI)?;
-    let (gn, pips) = cost_of(g, p, c);
-    let ok = can_pay_spell(g, p, c, gn, &pips, false)
+    let cost = cost_of(g, p, c);
+    let ok = can_pay_spell(g, p, c, &cost, false)
         && casts_in_a_row(g, p, &[(c, "hand")])
         && !stopped_once_out(g, p, EZURI, true);
     ok.then(|| (vec![mantle, dork], vec![c], takes))

@@ -9,6 +9,7 @@ use super::{Target, human_of, legal};
 use crate::cards::Types;
 use crate::control::{Answer, Request};
 use crate::dsl::model::{Effect, Num, To};
+use crate::engine::cost::Paid;
 use crate::engine::repl;
 use crate::engine::values::{etgh, protected_from, untargetable, untargetable_by_its_controller};
 use crate::engine::zones::{self, Zone};
@@ -726,7 +727,7 @@ pub fn etb_removal(g: &mut Game, p: PlayerId, m: PermId) -> Res {
 /// An opponent's tax (Rhystic Study, Smothering Tithe, Mystic Remora): ask p whether to pay {n}. Paid from p's
 /// floating mana first, then by tapping p's sources (as you would at the table). Returns true if paid.
 pub fn pay_tax(g: &mut Game, p: PlayerId, n: u32, what: &str) -> Res<bool> {
-    super::mana::pay_tax(g, p, n, what)
+    super::mana::pay_tax(g, p, n, what).map(Paid::ok)
 }
 
 // ------------------------------------------------------------------ reanimation and filling the graveyard

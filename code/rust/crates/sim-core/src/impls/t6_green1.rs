@@ -458,8 +458,8 @@ fn vibrance_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
         return Ok(o);
     }
     // the full cast ({3}{R}{R}) is the engine's own; evoke is for when that is out of reach
-    let (fg, fp) = crate::engine::mana::cost_of(g, p, c);
-    if can_pay_spell(g, p, c, fg, &fp, false) {
+    let fg_cost = crate::engine::mana::cost_of(g, p, c);
+    if can_pay_spell(g, p, c, &fg_cost, false) {
         return Ok(o);
     }
     let plan = |u: f64, l: &str, mode: i64| Opt {
@@ -468,8 +468,8 @@ fn vibrance_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
         act: Some(Action::Plan { f: vibrance_evoke, arg: mode }),
     };
     let evoke = |g: &Game, pips: &str| {
-        let (n, s) = crate::engine::mana::cost_of_mode(g, p, c, 0, pips); // the evoke cost with the cost increases
-        can_pay_spell(g, p, c, n, &s, false)
+        let n_cost = crate::engine::mana::cost_of_mode(g, p, c, 0, pips); // the evoke cost with the cost increases
+        can_pay_spell(g, p, c, &n_cost, false)
     };
     if evoke(g, "RR") {
         let kill = g
@@ -493,12 +493,14 @@ fn vibrance_evoke(g: &mut Game, p: PlayerId, mode: i64) -> Res<bool> {
     let Some(c) = g.db.id("Vibrance") else { return Ok(false) };
     let pips = if mode == 2 { "GG" } else { "RR" };
     let Some(i) = g.player(p).hand.iter().position(|&x| x == c) else { return Ok(false) };
-    let (n, cost) = crate::engine::mana::cost_of_mode(g, p, c, 0, pips);
-    if !can_pay_spell(g, p, c, n, &cost, false) {
+    let n_cost = crate::engine::mana::cost_of_mode(g, p, c, 0, pips);
+    if !can_pay_spell(g, p, c, &n_cost, false) {
+        return Ok(false);
+    }
+    if !pay_spell(g, p, c, &n_cost, false)?.checked() {
         return Ok(false);
     }
     g.player_mut(p).hand.remove(i);
-    pay_spell(g, p, c, n, &cost, false)?;
     g.player_mut(p).spells_this_turn += 1;
     crate::glog!(g, "  {} evokes Vibrance ({})", g.player(p).name, pips);
     let through = crate::engine::cast::cast_unstacked(g, p, c)?;

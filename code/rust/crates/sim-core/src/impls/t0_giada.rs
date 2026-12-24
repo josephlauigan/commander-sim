@@ -672,7 +672,7 @@ fn sephara_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || fl.len() < 4 || !crate::engine::mana::can_pay_cast(g, p, c, 0, "W") {
         return Ok(false);
     }
-    if !crate::engine::mana::pay_cast(g, p, c, 0, "W")? {
+    if !crate::engine::mana::pay_cast(g, p, c, 0, "W")?.ok() {
         return Ok(false);
     }
     for &m in fl.iter().take(4) {

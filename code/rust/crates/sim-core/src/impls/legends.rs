@@ -212,7 +212,7 @@ pub fn cascade(g: &mut Game, o: PlayerId, mv: u32, who: &str) -> Res<bool> {
         if want
             && castable(g, o, h, "lib")
             && !crate::engine::cast::ai_wastes_free_cast(g, o, h)
-            && crate::engine::cast::pay_free(g, o, h)?
+            && crate::engine::cast::pay_free(g, o, h)?.ok()
         {
             g.last_x = 0; // cast free: X is 0
             if jodah {
@@ -258,8 +258,8 @@ pub fn jodah_payable(g: &Game, p: PlayerId) -> bool {
     if !(pl.cmd_in_zone || pl.hand.contains(&pl.cmd)) {
         return false;
     }
-    let (gn, pips) = cost_of(g, p, pl.cmd);
-    can_pay_spell(g, p, pl.cmd, gn, &pips, false)
+    let cost = cost_of(g, p, pl.cmd);
+    can_pay_spell(g, p, pl.cmd, &cost, false)
 }
 
 const KALDRA: [&str; 3] = ["Sword of Kaldra", "Shield of Kaldra", "Helm of Kaldra"];
@@ -293,10 +293,10 @@ fn beacon(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> Res<Vec<O
     }
     let cmd = pl.cmd;
     let tax = pl.tax;
-    let (gn, pips) = cost_of(g, p, cmd);
+    let cost = cost_of(g, p, cmd);
     g.pay_for = Some(cmd); // Plaza of Heroes' colours count
-    let after = can_pay_without(g, p, l, gn.saturating_sub(tax), &pips);
-    let now = can_pay(g, p, gn, &pips, false);
+    let after = can_pay_without(g, p, l, cost.generic().saturating_sub(tax), cost.pips());
+    let now = can_pay(g, p, cost.generic(), cost.pips(), false);
     g.pay_for = None;
     if !after || (now && tax < 4) {
         return Ok(vec![]);
@@ -1254,7 +1254,7 @@ pub fn discover(g: &mut Game, o: PlayerId, n: u32, src_name: &str) -> Res {
         if castable(g, o, h, "lib")
             && !(g.db.get(h).tag(Tag::Ctr) && g.stack.is_empty())
             && !crate::engine::cast::ai_wastes_free_cast(g, o, h)
-            && crate::engine::cast::pay_free(g, o, h)?
+            && crate::engine::cast::pay_free(g, o, h)?.ok()
         {
             g.last_x = 0;
             crate::glog!(g, "    {src_name}: discover {n} casts {}", cname(g, h));
@@ -1705,7 +1705,7 @@ fn purge(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Op
     }
     let tg: Vec<PermId> = legal_targets(g, p, "destroy", "c", false, Some(c))
         .into_iter()
-        .filter(|&m| g.perm(m).cd.is_some_and(|cd| can_pay_spell(g, p, c, g.db.get(cd).cmc, "BR", false)))
+        .filter(|&m| g.perm(m).cd.is_some_and(|cd| crate::engine::mana::can_pay_cast(g, p, c, g.db.get(cd).cmc, "BR")))
         .collect();
     let Some(t) = max_by(&tg, |m| pval(g, m) + 0.2 * epow(g, m) as f64) else { return Ok(vec![]) };
     if pval(g, t) < 3.0 {
@@ -1723,7 +1723,9 @@ fn purge_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, x, "BR") || !g.perm(t).on_bf {
         return Ok(false);
     }
-    crate::engine::mana::pay_cast(g, p, c, x, "BR")?;
+    if !crate::engine::mana::pay_cast(g, p, c, x, "BR")?.checked() {
+        return Ok(false);
+    }
     remove_card(&mut g.player_mut(p).hand, c);
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
@@ -1780,7 +1782,7 @@ pub fn suspend_upkeep(g: &mut Game, p: PlayerId) -> Res {
         if left > 0 {
             continue;
         }
-        if crate::engine::cast::ai_wastes_free_cast(g, p, c) || !crate::engine::cast::pay_free(g, p, c)? {
+        if crate::engine::cast::ai_wastes_free_cast(g, p, c) || !crate::engine::cast::pay_free(g, p, c)?.ok() {
             g.player_mut(p).suspended.remove(i); // "you may cast it": not into a hoser; it stays exiled
             continue;
         }

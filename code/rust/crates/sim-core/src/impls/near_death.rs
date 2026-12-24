@@ -198,11 +198,14 @@ fn nde_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
 /// Teferi's Protection's price for the line, with Silence's cost when `with_silence` and p holds it (the reservation and the
 /// line's own check read it): (generic, pips)
 fn line_cost(g: &Game, p: PlayerId, tp: Option<CardId>, with_silence: bool) -> (u32, String) {
-    let (mut gn, mut pips) = tp.map_or((2, "W".to_string()), |c| cost_of(g, p, c));
+    let (mut gn, mut pips) = tp.map_or((2, "W".to_string()), |c| {
+        let cost = cost_of(g, p, c);
+        (cost.generic(), cost.pips().to_string())
+    });
     if with_silence && let Some(s) = silence_in_hand(g, p) {
-        let (sg, sp) = cost_of(g, p, s);
-        gn += sg;
-        pips.push_str(&sp);
+        let sg_cost = cost_of(g, p, s);
+        gn += sg_cost.generic();
+        pips.push_str(sg_cost.pips());
     }
     (gn, pips)
 }
@@ -257,8 +260,8 @@ pub fn nde_line_possible(g: &Game, p: PlayerId, tp_arriving: bool) -> bool {
     }
     match tp_in_hand(g, p) {
         Some(c) => {
-            let (gn, pips) = cost_of(g, p, c);
-            if silenced(g, p) || !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, gn, &pips, false) {
+            let cost = cost_of(g, p, c);
+            if silenced(g, p) || !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, &cost, false) {
                 return false;
             }
         }

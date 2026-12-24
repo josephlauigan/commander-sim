@@ -1531,7 +1531,9 @@ fn genesis_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 0, "GU") {
         return Ok(false);
     }
-    crate::engine::mana::pay_cast(g, p, c, 0, "GU")?;
+    if !crate::engine::mana::pay_cast(g, p, c, 0, "GU")?.checked() {
+        return Ok(false);
+    }
     remove_first(&mut g.player_mut(p).hand, c);
     g.player_mut(p).spells_this_turn += 1;
     cast_card(g, p, c, "hand", Ctx::default())?;

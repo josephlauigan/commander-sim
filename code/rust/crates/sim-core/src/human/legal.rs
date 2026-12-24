@@ -3,6 +3,7 @@
 
 use super::{Target, mana};
 use crate::cards::Types;
+use crate::engine::cost::Cost;
 use crate::engine::values::{colors_of, epow, etgh, protected_from, untargetable};
 use crate::engine::{self, cast, hooks};
 use crate::hooks::Event;
@@ -168,8 +169,9 @@ pub fn cost_changers(g: &Game, p: PlayerId, c: CardId) -> String {
 /// What c costs to cast (before target-dependent extras), with every Phyrexian symbol counted as its mana (the
 /// person chooses mana or life as they cast it: `phyrexian_ways`). The engine stores a few cards at the cost the AI
 /// always pays; the person pays the printed cost.
-pub fn base_cost(g: &Game, p: PlayerId, c: CardId) -> (u32, String) {
-    let (gn, mut pips) = engine::mana::cost_of(g, p, c);
+pub fn base_cost(g: &Game, p: PlayerId, c: CardId) -> Cost {
+    let cost = engine::mana::cost_of(g, p, c);
+    let mut pips = cost.pips().to_string();
     let d = g.db.get(c);
     let mut seen = vec![];
     for col in phyrexian(g, p, c).chars() {
@@ -181,7 +183,7 @@ pub fn base_cost(g: &Game, p: PlayerId, c: CardId) -> (u32, String) {
             pips.push(col); // the engine may have dropped one for the AI
         }
     }
-    (gn, pips)
+    cost.with_pips(pips)
 }
 
 /// The ways to pay c's Phyrexian symbols you can afford now: [(life paid, pips left to pay with mana)], each symbol
@@ -241,15 +243,12 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
     }
     if split {
         // each half has its own cost and targets
-        let pays = |g: &Game, gn: u32, pips: &str| mana::card_cost_problem(g, p, c, gn, pips).is_none();
+        let pays = |g: &Game, half: &Cost| mana::card_cost_problem(g, p, c, half).is_none();
         if !crate::impls::split::open(g, p, c, &pays).is_empty() {
             return None;
         }
-        let way = crate::impls::split::open(g, p, c, &|_, _, _| true).first().copied();
-        let why = way.and_then(|w| {
-            let (gn, pips) = crate::impls::split::cost(g, p, c, w);
-            mana::card_cost_problem(g, p, c, gn, &pips)
-        });
+        let way = crate::impls::split::open(g, p, c, &|_, _| true).first().copied();
+        let why = way.and_then(|w| mana::card_cost_problem(g, p, c, &crate::impls::split::cost(g, p, c, w)));
         return Some(match why {
             Some(why) => format!("Can't cast {name}. {why}{}", cost_changers(g, p, c)),
             None => format!("{name} has no legal target right now."),
@@ -282,12 +281,12 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
     if let Some(why) = super::specs::problem(g, p, c) {
         return Some(why);
     }
-    let (gn, pips) = base_cost(g, p, c);
+    let cost = base_cost(g, p, c);
     let phy = phyrexian(g, p, c);
-    if !phy.is_empty() && !phyrexian_ways(g, p, c, gn, &pips).is_empty() {
+    if !phy.is_empty() && !phyrexian_ways(g, p, c, cost.generic(), cost.pips()).is_empty() {
         return None; // mana, life, or a mix
     }
-    if let Some(why) = mana::card_cost_problem(g, p, c, gn, &pips) {
+    if let Some(why) = mana::card_cost_problem(g, p, c, &cost) {
         if zone == "hand" && spell_alt_label(g, p, c).is_some() {
             return None; // its alternative cost (asked as it is cast)
         }
@@ -540,11 +539,12 @@ fn check_counter_by(g: &Game, p: PlayerId, ctr: CardId, spell: CardId, tapping: 
     if g.cast_checks() && !cast::castable(g, p, ctr, zone) {
         return Some(format!("Something on the battlefield stops you casting {} right now.", nm(g, ctr)));
     }
-    let (gn, pips) = engine::stack::counter_cost(g, ctr, Some(spell), Some(p));
+    let cost = engine::stack::counter_cost(g, ctr, Some(spell), p);
     let problem = if tapping {
-        (!mana::can_tap_to_pay(g, p, gn, &pips)).then(|| format!("You can't pay {} by tapping your sources.", mana::cost_text(gn, &pips)))
+        (!mana::can_tap_to_pay(g, p, cost.generic(), cost.pips()))
+            .then(|| format!("You can't pay {} by tapping your sources.", mana::cost_text(cost.generic(), cost.pips())))
     } else {
-        mana::card_cost_problem(g, p, ctr, gn, &pips)
+        mana::card_cost_problem(g, p, ctr, &cost)
     };
     let mana_only = gp.as_ref().is_some_and(engine::gycast::counter_mana_only);
     match problem {
@@ -575,7 +575,7 @@ pub enum GyKind {
 /// How p may cast card c from their graveyard now: (kind, generic, pips), or None. Yawgmoth's Will: the normal
 /// cost; flashback: its own cost; Dread Return: sacrifice three creatures; Underworld Breach: the normal cost plus
 /// three other cards from your graveyard exiled.
-pub fn gy_mode(g: &Game, p: PlayerId, c: CardId) -> Option<(GyKind, u32, String)> {
+pub fn gy_mode(g: &Game, p: PlayerId, c: CardId) -> Option<(GyKind, Cost)> {
     let pl = g.player(p);
     let d = g.db.get(c);
     if !pl.gy.contains(&c) || d.land {
@@ -583,18 +583,18 @@ pub fn gy_mode(g: &Game, p: PlayerId, c: CardId) -> Option<(GyKind, u32, String)
     }
     // --- gycast: Emet-Selch's trigger is resolving: its way first (the cast stamps its once-each-turn permission)
     if engine::gycast::emet_now(g, p, c)
-        && let Some((gn, pips)) = gycast_way_price(g, p, c)
+        && let Some(cost) = gycast_way_price(g, p, c)
     {
-        return Some((GyKind::Way, gn, pips));
+        return Some((GyKind::Way, cost));
     }
     if (pl.yawg && pl.yawg_gy.contains(&c)) || super::gaps_c::emry_permits(g, p, c) {
         // Yawgmoth's Will, or a person's Emry this turn: the normal cost
-        let (gn, pips) = engine::mana::cost_of(g, p, c);
-        return Some((GyKind::Yawg, gn, pips));
+        let cost = engine::mana::cost_of(g, p, c);
+        return Some((GyKind::Yawg, cost));
     }
     if rivaz_source(g, p, c).is_some() {
-        let (gn, pips) = engine::mana::cost_of(g, p, c);
-        return Some((GyKind::Yawg, gn, pips));
+        let cost = engine::mana::cost_of(g, p, c);
+        return Some((GyKind::Yawg, cost));
     }
     // flashback costs the engine's tags leave out
     let mut fb: Option<String> = d.tags.str(Tag::Fb).filter(|s| !s.is_empty()).map(String::from);
@@ -606,46 +606,45 @@ pub fn gy_mode(g: &Game, p: PlayerId, c: CardId) -> Option<(GyKind, u32, String)
     }
     if fb.as_deref() == Some("sac3") {
         // the flashback cost is the three sacrifices; the mana the pipeline adds to it (a tax) is still paid (601.2f)
-        let (gn, pips) = engine::mana::cost_of_alt(g, p, c, 0, "");
-        return Some((GyKind::Sac3, gn, pips));
+        let cost = engine::mana::cost_of_alt(g, p, c, 0, "");
+        return Some((GyKind::Sac3, cost));
     }
     // a flashback cost is the base of the cost pipeline: every tax and reduction applies to it (601.2f); a card with a
     // printed flashback that was also given flashback (Snapcaster Mage) takes the cheaper of the two
     let granted = (d.instant || d.sorcery) && super::cards::granted_flashback(g, p, c);
     if let Some((gn, pips)) = fb_cost {
-        let (gn, pips) = engine::mana::cost_of_alt(g, p, c, gn, &pips);
-        return Some((GyKind::Flashback, gn, pips));
+        let cost = engine::mana::cost_of_alt(g, p, c, gn, &pips);
+        return Some((GyKind::Flashback, cost));
     }
     if fb.is_some() || granted {
-        let (gn, pips) = engine::gycast::flashback_price(g, p, c)?;
-        return Some((GyKind::Flashback, gn, pips));
+        return Some((GyKind::Flashback, engine::gycast::flashback_price(g, p, c)?));
     }
     // --- gycast: a permission with its own extra cost (Lurrus, Noctis, Rona)
-    if let Some((gn, pips)) = gycast_way_price(g, p, c) {
-        return Some((GyKind::Way, gn, pips));
+    if let Some(cost) = gycast_way_price(g, p, c) {
+        return Some((GyKind::Way, cost));
     }
     if engine::values::has(g, p, Tag::Breach) && pl.gy.len() >= 4 {
-        let (gn, pips) = engine::mana::cost_of(g, p, c);
-        return Some((GyKind::Escape, gn, pips));
+        let cost = engine::mana::cost_of(g, p, c);
+        return Some((GyKind::Escape, cost));
     }
     if crate::cardcode::muld_types(g, p, c) {
         // Muldrotha: a permanent of an unused type
-        let (gn, pips) = engine::mana::cost_of(g, p, c);
-        return Some((GyKind::Muldrotha, gn, pips));
+        let cost = engine::mana::cost_of(g, p, c);
+        return Some((GyKind::Muldrotha, cost));
     }
     if pl.emblems.contains(&crate::impls::t12_windgrace::WRENN_EMBLEM)
         && (d.instant || d.sorcery)
         && pl.hand.iter().any(|&h| g.db.get(h).land)
     {
-        let (gn, pips) = engine::mana::cost_of(g, p, c);
-        return Some((GyKind::Retrace, gn, pips));
+        let cost = engine::mana::cost_of(g, p, c);
+        return Some((GyKind::Retrace, cost));
     }
     None
 }
 
 /// --- gycast: the price (at X = 0: a person chooses X as they cast, capped by the way) when some permission lets p cast c
 /// from the graveyard now (`engine::gycast::ways`: Lurrus, Noctis, Rona). The price does not depend on the way
-pub fn gycast_way_price(g: &Game, p: PlayerId, c: CardId) -> Option<(u32, String)> {
+pub fn gycast_way_price(g: &Game, p: PlayerId, c: CardId) -> Option<Cost> {
     (!engine::gycast::ways(g, p, c).is_empty()).then(|| engine::gycast::price(g, p, c, 0))
 }
 
@@ -670,7 +669,7 @@ pub fn check_cast_gy_tapping(g: &Game, p: PlayerId, c: CardId) -> Option<String>
 
 fn check_cast_gy_by(g: &Game, p: PlayerId, c: CardId, tapping: bool) -> Option<String> {
     let name = nm(g, c).to_string();
-    let Some((kind, gn, pips)) = gy_mode(g, p, c) else {
+    let Some((kind, cost)) = gy_mode(g, p, c) else {
         if crate::impls::t45_urdragon::rivaz_used(g, p, c) {
             return Some("Each Rivaz of the Claw has already been used this turn.".into());
         }
@@ -728,9 +727,10 @@ fn check_cast_gy_by(g: &Game, p: PlayerId, c: CardId, tapping: bool) -> Option<S
         return Some(format!("{name} has no creature card to return."));
     }
     if tapping {
-        return (!mana::can_tap_to_pay(g, p, gn, &pips)).then(|| format!("Can't cast {name} from your graveyard: your sources can't pay for it."));
+        return (!mana::can_tap_to_pay(g, p, cost.generic(), cost.pips()))
+            .then(|| format!("Can't cast {name} from your graveyard: your sources can't pay for it."));
     }
-    mana::card_cost_problem(g, p, c, gn, &pips).map(|why| format!("Can't cast {name} from your graveyard. {why}"))
+    mana::card_cost_problem(g, p, c, &cost).map(|why| format!("Can't cast {name} from your graveyard. {why}"))
 }
 
 /// Why p can't cast the exiled card c now (a Dauthi Voidwalker permission of the turn: no mana cost; the timing of the
@@ -844,8 +844,8 @@ pub fn check_cast_warp(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
     if !cast::castable(g, p, c, "lib") {
         return Some(format!("Something on the battlefield stops you casting {name} right now."));
     }
-    let (gn, pips) = base_cost(g, p, c);
-    mana::card_cost_problem(g, p, c, gn, &pips).map(|why| format!("Can't cast {name} from exile. {why}"))
+    let cost = base_cost(g, p, c);
+    mana::card_cost_problem(g, p, c, &cost).map(|why| format!("Can't cast {name} from exile. {why}"))
 }
 
 /// `legal.WHAT`: how a spell's target kind reads in a prompt

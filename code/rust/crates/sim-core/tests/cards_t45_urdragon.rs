@@ -2,12 +2,12 @@
 //! "Dragons you control have" lines, and the hooks marked `// --- Tiers 4/5 (urdragon)`) on hand-built positions. Each
 //! expectation follows the card's Oracle text.
 
-use sim_core::engine::mana::cost_of;
 use sim_core::engine::pool::Kind;
 use sim_core::hooks::{Action, Opt};
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::impls::t45_urdragon as u;
 use sim_core::state::{DataKey, Game, Step, Val};
+use sim_core::testkit::parts::cost_of;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);

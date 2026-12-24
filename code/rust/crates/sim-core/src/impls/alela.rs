@@ -390,7 +390,9 @@ fn fatehold_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 0, "WU") {
         return Ok(false);
     }
-    crate::engine::mana::pay_cast(g, p, c, 0, "WU")?;
+    if !crate::engine::mana::pay_cast(g, p, c, 0, "WU")?.checked() {
+        return Ok(false);
+    }
     remove_first(&mut g.player_mut(p).hand, c);
     g.player_mut(p).spells_this_turn += 1;
     let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
@@ -439,7 +441,9 @@ fn malice_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 3, "B") || !on_bf(g, t) {
         return Ok(false);
     }
-    crate::engine::mana::pay_cast(g, p, c, 3, "B")?;
+    if !crate::engine::mana::pay_cast(g, p, c, 3, "B")?.checked() {
+        return Ok(false);
+    }
     remove_first(&mut g.player_mut(p).hand, c);
     g.player_mut(p).spells_this_turn += 1;
     let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
@@ -525,7 +529,9 @@ fn ray_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 3, "U") || !on_bf(g, t) {
         return Ok(false);
     }
-    crate::engine::mana::pay_cast(g, p, c, 3, "U")?;
+    if !crate::engine::mana::pay_cast(g, p, c, 3, "U")?.checked() {
+        return Ok(false);
+    }
     remove_first(&mut g.player_mut(p).hand, c);
     g.player_mut(p).spells_this_turn += 1;
     let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
@@ -1139,8 +1145,8 @@ fn emry_cast(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec
         .filter(|&c| g.db.get(c).types.has(Types::ARTIFACT) && !g.db.get(c).land && castable(g, p, c, "gy"))
         .collect();
     for c in gy {
-        let (gn, pips) = cost_of(g, p, c);
-        if !can_pay_spell(g, p, c, gn, &pips, false) {
+        let cost = cost_of(g, p, c);
+        if !can_pay_spell(g, p, c, &cost, false) {
             continue;
         }
         let v = crate::ai::decks::deck_prio(g, p, c);
@@ -1158,9 +1164,9 @@ pub(crate) fn emry_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<b
     if g.perm(src).tapped || !g.player(p).gy.contains(&c) {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, p, c);
+    let cost = cost_of(g, p, c);
     let r = (|| -> Res<Option<bool>> {
-        if !can_pay_spell(g, p, c, gn, &pips, false) {
+        if !can_pay_spell(g, p, c, &cost, false) {
             return Ok(Some(false));
         }
         g.perm_mut(src).tapped = true;
@@ -1168,7 +1174,9 @@ pub(crate) fn emry_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<b
         if !ability_window(g, p, Some(src), &text, None, None)? {
             return Ok(Some(true));
         }
-        pay_spell(g, p, c, gn, &pips, false)?;
+        if !pay_spell(g, p, c, &cost, false)?.checked() {
+            return Ok(Some(false));
+        }
         Ok(None)
     })();
     if let Some(done) = r? {

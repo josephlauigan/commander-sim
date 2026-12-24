@@ -431,9 +431,9 @@ fn chip_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
         {
             let s = Situation::new(g, p);
             if let Some(u) = card_utility(g, p, &s, top) {
-                let (cg, cp) = cost_of(g, p, top);
+                let cost = cost_of(g, p, top);
                 g.pay_for = Some(top);
-                let ok = can_pay_spell(g, p, top, cg, &cp, false) && (!g.cast_checks() || castable(g, p, top, "lib"));
+                let ok = can_pay_spell(g, p, top, &cost, false) && (!g.cast_checks() || castable(g, p, top, "lib"));
                 g.pay_for = None;
                 if ok {
                     let label = format!("cast {} from the top of the library (The Reality Chip)", g.db.get(top).name);
@@ -569,8 +569,8 @@ fn entomb_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
     if crate::ai::is_main(hand_key(g, p)) || crate::human::is_human(g, p) {
         return Ok(vec![]);
     }
-    let (cg, cp) = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, cg, &cp, false) || !castable(g, p, c, "hand") {
+    let cost = cost_of(g, p, c);
+    if !can_pay_spell(g, p, c, &cost, false) || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
     let Some(pick) = entomb_pick(g, p) else { return Ok(vec![]) };
@@ -580,12 +580,11 @@ fn entomb_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
 
 fn entomb_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let (cg, cp) = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, cg, &cp, false) {
+    let cost = cost_of(g, p, c);
+    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, &cost, false) {
         return Ok(false);
     }
-    let ok = pay_spell(g, p, c, cg, &cp, false)?;
-    if !ok {
+    if !pay_spell(g, p, c, &cost, false)?.checked() {
         return Ok(false);
     }
     cast_card(g, p, c, intern("hand"), Ctx::default())?;
@@ -942,7 +941,7 @@ fn horror_plan(g: &Game, p: PlayerId) -> Plan {
     let mut casts = vec![];
     if horror.is_none() {
         let h = in_hand(g, p, HORROR)?;
-        if !castable(g, p, h, "hand") || !can_pay_spell(g, p, h, g.db.get(h).generic, &g.db.get(h).pips, false) {
+        if !castable(g, p, h, "hand") || !can_pay_spell(g, p, h, &cost_of(g, p, h), false) {
             return None;
         }
         casts.push(h);

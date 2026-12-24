@@ -8,10 +8,11 @@ use play_common::*;
 use sim_core::ai::act;
 use sim_core::cardcode;
 use sim_core::dsl;
-use sim_core::engine::mana::{self, can_pay, can_pay_spell, cost_of};
+use sim_core::engine::mana::{self, can_pay};
 use sim_core::engine::{chars, values, zones};
 use sim_core::hooks::{Action, Opt};
 use sim_core::state::{DataKey, Step, Val};
+use sim_core::testkit::parts::{can_pay_spell, cost_of};
 
 const KARN: &str = "Karn, Gilded Guardian";
 const STATION: &str = "Infinite Guideline Station";

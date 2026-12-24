@@ -3,6 +3,7 @@
 //! recorded in the cards' notes in data/card_overrides.toml (it is not a regression); remove the ignore when the gap is fixed.
 mod deck_fixture;
 use deck_fixture::table;
+use sim_core::testkit::parts;
 mod play_common;
 use play_common::*;
 use sim_core::cards::Colors;
@@ -23,8 +24,8 @@ fn leyline(g: &mut Game, p: PlayerId) -> PermId {
     perm(g, p, LEYLINE)
 }
 fn paid_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &'static str) {
-    let (gn, pi) = mana::cost_of(g, p, c);
-    assert!(mana::pay_spell(g, p, c, gn, &pi, false).unwrap(), "payment for {}: {gn} {pi}", g.db.get(c).name);
+    let (gn, pi) = parts::cost_of(g, p, c);
+    assert!(parts::pay_spell(g, p, c, gn, &pi, false).unwrap(), "payment for {}: {gn} {pi}", g.db.get(c).name);
     assert!(cast::cast_card(g, p, c, zone.into(), Ctx::default()).unwrap(), "cast {}", g.db.get(c).name);
 }
 fn choose(g: &mut Game, p: PlayerId, word: &'static str) -> Arc<ScriptHuman> {
@@ -172,7 +173,7 @@ fn kyodai_four_commander_casts_tax_and_grants() {
         for l in g.player(P0).lands.clone() {
             g.perm_mut(l).tapped = false;
         }
-        let (gn, pi) = mana::cost_of(&g, P0, c);
+        let (gn, pi) = parts::cost_of(&g, P0, c);
         assert_eq!(gn + pi.len() as u32, 4 + 2 * n, "commander total cost");
         paid_cast(&mut g, P0, c, "cmd");
         let k = perms_named(&g, P0, KYODAI)[0];
@@ -298,7 +299,7 @@ fn hybrid_spell_colours_for_blast_counterspells() {
     let mut g = game();
     let c = hand(&mut g, P0, &["Yorion, Sky Nomad"])[0];
     lands(&mut g, P0, "Plains", 5, false);
-    let _ = mana::cost_of(&g, P0, c);
+    let _ = parts::cost_of(&g, P0, c);
     for n in ["Pyroblast", "Red Elemental Blast"] {
         assert!(stack::counter_ok(&g, card(&g, n), c), "Yorion is blue when paid WW: {n}");
     }
@@ -350,8 +351,8 @@ fn hybrid_all_assignments_across_catalog_cards() {
                 token(&mut g, P0, 2);
             }
             lands(&mut g, P0, "Wastes", generic as usize, false);
-            let (gn, pi) = mana::cost_of(&g, P0, c);
-            assert!(mana::pay_spell(&mut g, P0, c, gn, &pi, false).unwrap(), "{name}, assignment {mask}: {gn} {pi}");
+            let (gn, pi) = parts::cost_of(&g, P0, c);
+            assert!(parts::pay_spell(&mut g, P0, c, gn, &pi, false).unwrap(), "{name}, assignment {mask}: {gn} {pi}");
             assert!(cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap(), "cast {name}, assignment {mask}");
         }
     }
@@ -379,8 +380,8 @@ fn hybrid_nonland_mana_sources() {
                 lands(&mut g, P0, "City of Brass", 4, false);
             }
         }
-        let (gn, pi) = mana::cost_of(&g, P0, c);
-        assert!(mana::pay_spell(&mut g, P0, c, gn, &pi, false).unwrap(), "{kind}: {pi}");
+        let (gn, pi) = parts::cost_of(&g, P0, c);
+        assert!(parts::pay_spell(&mut g, P0, c, gn, &pi, false).unwrap(), "{kind}: {pi}");
     }
 }
 /// Hybrid assignments work on graveyard/exile casting paths as on hand casts.
@@ -420,11 +421,11 @@ fn vibrance_pricing_other_game_does_not_rewrite_paid_cast() {
     let mut g = game();
     lands(&mut g, P0, "Mountain", 5, false);
     let c = hand(&mut g, P0, &["Vibrance"])[0];
-    let (gn, pi) = mana::cost_of(&g, P0, c);
-    assert!(mana::pay_spell(&mut g, P0, c, gn, &pi, false).unwrap());
+    let (gn, pi) = parts::cost_of(&g, P0, c);
+    assert!(parts::pay_spell(&mut g, P0, c, gn, &pi, false).unwrap());
     let mut other = game();
     lands(&mut other, P0, "Forest", 5, false);
-    let _ = mana::cost_of(&other, P0, c);
+    let _ = parts::cost_of(&other, P0, c);
     let before = g.player(P0).life;
     let opp = g.player(P1).life;
     assert!(cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
@@ -437,8 +438,8 @@ fn vibrance_paid_state_is_thread_independent() {
     let mut g = game();
     lands(&mut g, P0, "Forest", 5, false);
     let c = hand(&mut g, P0, &["Vibrance"])[0];
-    let (gn, pi) = mana::cost_of(&g, P0, c);
-    assert!(mana::pay_spell(&mut g, P0, c, gn, &pi, false).unwrap());
+    let (gn, pi) = parts::cost_of(&g, P0, c);
+    assert!(parts::pay_spell(&mut g, P0, c, gn, &pi, false).unwrap());
     let before = g.player(P0).life;
     let after = std::thread::spawn(move || {
         cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
@@ -456,9 +457,9 @@ fn workshop_leyline_ability_pays_nonartifact_spell() {
     leyline(&mut g, P0);
     lands(&mut g, P0, "Mishra's Workshop", 1, false);
     let c = hand(&mut g, P0, &["Llanowar Elves"])[0];
-    let (gn, pi) = mana::cost_of(&g, P0, c);
+    let (gn, pi) = parts::cost_of(&g, P0, c);
     assert!(
-        mana::pay_spell(&mut g, P0, c, gn, &pi, false).unwrap(),
+        parts::pay_spell(&mut g, P0, c, gn, &pi, false).unwrap(),
         "Workshop's Forest ability has no artifact restriction"
     );
 }
@@ -845,7 +846,7 @@ fn hybrid_spell_protection_includes_unpaid_half() {
     g.perm_mut(t).eot_kw.push("pro_W");
     let c = card(&g, "Steel of the Godhead");
     lands(&mut g, P0, "Island", 3, false);
-    assert_eq!(mana::cost_of(&g, P0, c).1, "U");
+    assert_eq!(parts::cost_of(&g, P0, c).1, "U");
     assert!(
         sim_core::engine::values::protected_from(&g, t, g.db.get(c).colors),
         "white half of W/U makes Steel a white source"
@@ -859,8 +860,8 @@ fn hybrid_insufficient_mixed_sources_spend_nothing() {
     perm(&mut g, P0, "Lotus Petal");
     g.player_mut(P0).treasures = 1;
     let c = hand(&mut g, P0, &[LEYLINE])[0];
-    let (gn, pi) = mana::cost_of(&g, P0, c);
-    assert!(!mana::pay_spell(&mut g, P0, c, gn, &pi, false).unwrap());
+    let (gn, pi) = parts::cost_of(&g, P0, c);
+    assert!(!parts::pay_spell(&mut g, P0, c, gn, &pi, false).unwrap());
     assert_eq!(g.player(P0).treasures, 1);
     assert!(!g.perm(g.player(P0).lands[0]).tapped);
     assert!(has_perm(&g, P0, "Lotus Petal"));

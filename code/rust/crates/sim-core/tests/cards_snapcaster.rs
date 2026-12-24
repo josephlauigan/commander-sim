@@ -8,10 +8,11 @@ use play_common::*;
 use sim_core::ai::brain::{self, Situation};
 use sim_core::engine::{cast, stack, zones};
 use sim_core::hooks::Action;
-use sim_core::human::legal::{GyKind, check_cast_gy, gy_mode};
+use sim_core::human::legal::{GyKind, check_cast_gy};
 use sim_core::ids::CardId;
 use sim_core::impls::snapcaster::marked;
 use sim_core::state::{Ctx, Step};
+use sim_core::testkit::parts::gy_mode;
 use std::sync::{Arc, Mutex};
 
 const SNAP: &str = "Snapcaster Mage";

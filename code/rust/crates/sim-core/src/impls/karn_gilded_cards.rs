@@ -1851,8 +1851,8 @@ pub fn crystal_reserve_broken(g: &Game, p: PlayerId, c: CardId) -> bool {
     {
         return false;
     }
-    let (cg, cp) = crate::engine::mana::cost_of(g, p, c);
-    !can_pay(g, p, cg + 4, &format!("{cp}RR"), false)
+    let cost = crate::engine::mana::cost_of(g, p, c);
+    !can_pay(g, p, cost.generic() + 4, &format!("{}RR", cost.pips()), false)
 }
 
 // ================================================================== registration

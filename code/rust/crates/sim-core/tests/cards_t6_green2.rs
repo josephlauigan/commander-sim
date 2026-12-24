@@ -5,6 +5,7 @@ use sim_core::engine::cast;
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::impls::t6_green2 as t6;
 use sim_core::state::{Ctx, Game};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -125,7 +126,7 @@ fn noxious_revival_puts_the_best_graveyard_card_on_top_of_the_library() {
 fn noxious_revival_costs_g_or_two_life() {
     let mut g = game();
     let c = hand(&mut g, P0, &["Noxious Revival"])[0];
-    assert_eq!(sim_core::engine::mana::cost_of(&g, P0, c).0, 0);
+    assert_eq!(parts::cost_of(&g, P0, c).0, 0);
     assert_eq!(sim_core::engine::mana::phyrexian_life(&g, P0, c, ""), 2, "unpaid {{G/P}} is 2 life");
     assert_eq!(sim_core::engine::mana::phyrexian_life(&g, P0, c, "G"), 0);
 }

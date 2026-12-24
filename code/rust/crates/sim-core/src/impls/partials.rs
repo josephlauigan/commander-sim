@@ -5,11 +5,10 @@ use super::common;
 use crate::cardcode;
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable, casts_this_turn};
+use crate::engine::cost::Paid;
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{check_state, gain, lose_life};
-use crate::engine::mana::{
-    Source, Unit, can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana, total_mana_spell,
-};
+use crate::engine::mana::{Source, Unit, can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{abilities_answered, ability_window, stack_window, trigger_window};
@@ -162,14 +161,14 @@ fn pname(g: &Game, p: PlayerId) -> Sym {
 }
 
 /// the card's own cost, paid (Python's `pay(g, p, *cost_of(p, c))`)
-fn pay_cost(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
-    let (gn, pips) = cost_of(g, p, c);
-    pay_spell(g, p, c, gn, &pips, false)
+fn pay_cost(g: &mut Game, p: PlayerId, c: CardId) -> Res<Paid> {
+    let cost = cost_of(g, p, c);
+    pay_spell(g, p, c, &cost, false)
 }
 
 fn can_pay_cost(g: &Game, p: PlayerId, c: CardId) -> bool {
-    let (gn, pips) = cost_of(g, p, c);
-    can_pay_spell(g, p, c, gn, &pips, false)
+    let cost = cost_of(g, p, c);
+    can_pay_spell(g, p, c, &cost, false)
 }
 
 // ======================================================== Brutal Hordechief: you choose how they block
@@ -411,8 +410,10 @@ fn bestow_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !on(g, p, host) || !crate::engine::mana::can_pay_cast(g, p, c, 2, "WW") {
         return Ok(false);
     }
+    if !crate::engine::mana::pay_cast(g, p, c, 2, "WW")?.checked() {
+        return Ok(false);
+    }
     remove_card(&mut g.player_mut(p).hand, c);
-    crate::engine::mana::pay_cast(g, p, c, 2, "WW")?;
     crate::glog!(g, "  {} bestows Eidolon of Countless Battles on {}", pname(g, p), g.perm(host).name);
     let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if !through.window(g, p, c, 4.0, vec![])? {
@@ -622,8 +623,10 @@ pub fn jaxis_blitz_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 1, "R") {
         return Ok(false);
     }
+    if !crate::engine::mana::pay_cast(g, p, c, 1, "R")?.checked() {
+        return Ok(false);
+    }
     remove_card(&mut g.player_mut(p).hand, c);
-    crate::engine::mana::pay_cast(g, p, c, 1, "R")?;
     crate::glog!(g, "  {} casts Jaxis for its blitz cost", pname(g, p));
     let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if !through.window(g, p, c, 3.0, vec![])? {
@@ -809,8 +812,10 @@ fn mardu_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 0, "RWB") {
         return Ok(false);
     }
+    if !crate::engine::mana::pay_cast(g, p, c, 0, "RWB")?.checked() {
+        return Ok(false);
+    }
     remove_card(&mut g.player_mut(p).hand, c);
-    crate::engine::mana::pay_cast(g, p, c, 0, "RWB")?;
     let mode = if arg >> 16 == 1 { Some("discard") } else { None };
     cast_card(g, p, c, "lib", Ctx { mode, ..Ctx::default() })?;
     Ok(true)
@@ -932,7 +937,7 @@ fn rabble_play(g: &mut Game, src: Src, p: PlayerId, _atk: &[PermId], _d: PlayerI
         }
         if let Some(Val::Card(c)) = g.perm(src).data.get(DataKey::Hidden).cloned()
             && !g.db.get(c).land
-            && !crate::engine::cast::pay_free(g, p, c)?
+            && !crate::engine::cast::pay_free(g, p, c)?.ok()
         {
             return Ok(vec![]); // a cost increase is unpaid: it stays hidden
         }
@@ -989,7 +994,9 @@ fn miracle_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 1, "R") {
         return Ok(false);
     }
-    crate::engine::mana::pay_cast(g, p, c, 1, "R")?;
+    if !crate::engine::mana::pay_cast(g, p, c, 1, "R")?.checked() {
+        return Ok(false);
+    }
     g.player_mut(p).miracle = None;
     crate::glog!(g, "  {} casts Reforge the Soul for its miracle cost", pname(g, p));
     cast_card(g, p, c, "hand", Ctx::default())?;
@@ -1182,9 +1189,9 @@ fn coralhelm(g: &mut Game, src: Src, p: PlayerId) -> Res {
 /// escape {W} and two other graveyard cards
 fn eyes_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     // the escape cost is the base of the cost pipeline: every tax and reduction applies (601.2f)
-    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, c, 0, "W");
+    let cost = crate::engine::mana::cost_of_alt(g, p, c, 0, "W");
     if post != Some(false)
-        || !can_pay_spell(g, p, c, gn, &pips, false)
+        || !can_pay_spell(g, p, c, &cost, false)
         || !g.player(p).perms.iter().any(|&m| g.is_creature(m))
     {
         return Ok(vec![]);
@@ -1215,11 +1222,13 @@ pub(crate) fn exile_fodder(g: &mut Game, p: PlayerId, c: CardId, n: usize) {
 
 fn eyes_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, c, 0, "W");
-    if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) {
+    let cost = crate::engine::mana::cost_of_alt(g, p, c, 0, "W");
+    if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, &cost, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_spell(g, p, c, &cost, false)?.checked() {
+        return Ok(false);
+    }
     exile_fodder(g, p, c, 2);
     remove_card(&mut g.player_mut(p).gy, c);
     crate::glog!(g, "  {} escapes Sentinel's Eyes", pname(g, p));
@@ -1359,7 +1368,9 @@ pub fn tidebinder_response(g: &mut Game, p: PlayerId, m: PermId) -> Res<bool> {
         if !castable(g, q, c, "hand") || !can_pay_cost(g, q, c) {
             continue;
         }
-        pay_cost(g, q, c)?;
+        if !pay_cost(g, q, c)?.checked() {
+            continue;
+        }
         remove_card(&mut g.player_mut(q).hand, c);
         crate::glog!(
             g,
@@ -1422,7 +1433,9 @@ pub fn answer_ability(g: &mut Game, q: PlayerId, item: u32) -> Res {
     if g.humans.get(q).is_some() || !castable(g, q, c, "hand") || !can_pay_cost(g, q, c) {
         return Ok(());
     }
-    pay_cost(g, q, c)?;
+    if !pay_cost(g, q, c)?.checked() {
+        return Ok(());
+    }
     remove_card(&mut g.player_mut(q).hand, c);
     crate::glog!(g, "    {} flashes in Tishana's Tidebinder: {} is countered", pname(g, q), it.name);
     let mut through = crate::engine::cast::cast_unstacked(g, q, c)?;
@@ -1895,7 +1908,9 @@ fn conduit_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !ability_window(g, p, Some(src), &label, None, None)? || !g.player(p).gy.contains(&c) {
         return Ok(true);
     }
-    pay_cost(g, p, c)?;
+    if !pay_cost(g, p, c)?.checked() {
+        return Ok(true); // the permanent is tapped
+    }
     crate::glog!(g, "  {} casts {} from the graveyard with Conduit of Worlds", pname(g, p), g.db.get(c).name);
     cast_card(g, p, c, "gy", Ctx::default())?;
     g.player_mut(p).conduit_lock = Some(g.turn_stamp());
@@ -1935,8 +1950,10 @@ fn snoop_go(g: &mut Game, _src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if g.player(p).library.last() != Some(&top) || !can_pay_cost(g, p, top) {
         return Ok(false);
     }
+    if !pay_cost(g, p, top)?.checked() {
+        return Ok(false);
+    }
     g.player_mut(p).library.pop();
-    pay_cost(g, p, top)?;
     crate::glog!(g, "  {} casts {} from the top of the library (Snoop)", pname(g, p), g.db.get(top).name);
     cast_card(g, p, top, "lib", Ctx::default())?;
     Ok(true)
@@ -2123,22 +2140,9 @@ fn mastermind(g: &mut Game, src: Src, p: PlayerId) -> Res {
 }
 
 // ======================================================== Gitaxian Probe: Phyrexian mana
-/// Full: {U} or 2 life; draw a card (looking at a hand has no effect in the sim)
+/// Full: {U} or 2 life; draw a card (looking at a hand has no effect in the sim). The {U/P} is part of the cost, paid
+/// with mana or life as the spell is cast (`cardcode::cast_option`, `human::specs`)
 fn probe(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    // {U/P}: a person is asked how to pay as they cast it (human::human, phyrexian_ways), so nothing is paid here (it was
-    // paid twice before); the Doomsday pile pays what keeps its line winning; otherwise {U} when three mana is up, else 2 life
-    if !crate::human::is_human(g, p) {
-        let can_u = can_pay_spell(g, p, _c, 0, "U", false);
-        let life = match crate::impls::doomsday::pile_probe_life(g, p) {
-            Some(l) => l || !can_u,
-            None => !(can_u && total_mana_spell(g, p, _c, false) >= 3),
-        };
-        if life {
-            lose_life(g, p, 2, Some(p), "other", None)?;
-        } else {
-            pay_spell(g, p, _c, 0, "U", false)?;
-        }
-    }
     draw(g, p, 1, false)?;
     Ok("gy")
 }
@@ -2198,7 +2202,7 @@ fn gix_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         } else if !is_land
             && castable(g, p, c, "hand")
             && !crate::engine::cast::ai_wastes_free_cast(g, p, c)
-            && crate::engine::cast::pay_free(g, p, c)?
+            && crate::engine::cast::pay_free(g, p, c)?.ok()
         {
             g.last_x = 0; // X is 0
             cast_card(g, p, c, "lib", Ctx { owner: Some(q), ..Ctx::default() })?;
@@ -2299,8 +2303,10 @@ fn cast_mode(g: &mut Game, p: PlayerId, c: CardId, mode: Sym) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 0, "BG") {
         return Ok(false);
     }
+    if !crate::engine::mana::pay_cast(g, p, c, 0, "BG")?.checked() {
+        return Ok(false);
+    }
     remove_card(&mut g.player_mut(p).hand, c);
-    crate::engine::mana::pay_cast(g, p, c, 0, "BG")?;
     cast_card(g, p, c, "lib", Ctx { mode: Some(mode), ..Ctx::default() })?;
     if !g.player(p).gy.contains(&c) {
         g.player_mut(p).gy.push(c);
@@ -2445,8 +2451,10 @@ fn insight_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !on(g, p, t) || !crate::engine::mana::can_pay_cast(g, p, c, 2, "G") {
         return Ok(false);
     }
+    if !crate::engine::mana::pay_cast(g, p, c, 2, "G")?.checked() {
+        return Ok(false);
+    }
     remove_card(&mut g.player_mut(p).hand, c);
-    crate::engine::mana::pay_cast(g, p, c, 2, "G")?;
     cast_card(g, p, c, "lib", Ctx { host: Some(t), ..Ctx::default() })?;
     if !g.player(p).gy.contains(&c) {
         g.player_mut(p).gy.push(c);
@@ -2950,12 +2958,12 @@ pub fn t6_refill(g: &Game, p: PlayerId, c: CardId) -> bool {
         .iter()
         .filter(|&&x| x != c && !g.db.get(x).land)
         .filter(|&&x| {
-            let (xg, xp) = cost_of(g, p, x);
-            can_pay_spell(g, p, x, xg, &xp, false)
+            let xg_cost = cost_of(g, p, x);
+            can_pay_spell(g, p, x, &xg_cost, false)
         })
         .count();
-    let (cg, cp) = cost_of(g, p, c);
-    let spare = total_mana(g, p, false) as i64 - (cg as i64 + cp.chars().count() as i64);
+    let cost = cost_of(g, p, c);
+    let spare = total_mana(g, p, false) as i64 - (cost.generic() as i64 + cost.pips().chars().count() as i64);
     let theirs = g.opps(p).map(|q| g.player(q).hand.len()).max().unwrap_or(0);
     live <= 1 && spare >= 2 && theirs <= 5
 }
@@ -3050,7 +3058,7 @@ fn protege_cascade(g: &mut Game, o: PlayerId, src: PermId) -> Res {
             crate::glog!(g, "    cascade: {}", d.name);
             cs.push(c);
             // (not into a permanent that counters free spells: it goes to the bottom with the rest)
-            if !crate::engine::cast::ai_wastes_free_cast(g, o, c) && crate::engine::cast::pay_free(g, o, c)? {
+            if !crate::engine::cast::ai_wastes_free_cast(g, o, c) && crate::engine::cast::pay_free(g, o, c)?.ok() {
                 g.last_x = 0; // X is 0
                 cast_card(g, o, c, "lib", Ctx::default())?;
             }
@@ -3245,8 +3253,8 @@ fn sabertooth(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Ve
         if v <= 0.0 {
             continue;
         }
-        let (gn, pips) = cost_of(g, p, x.cd.unwrap());
-        if !can_pay(g, p, 2 + gn, &format!("G{pips}"), false) {
+        let cost = cost_of(g, p, x.cd.unwrap());
+        if !can_pay(g, p, 2 + cost.generic(), &format!("G{}", cost.pips()), false) {
             continue;
         }
         cs.push((v, m));

@@ -11,6 +11,7 @@ use crate::ai::decks::{breach_candidates, wipe_eval};
 use crate::cards::{CardDb, Types};
 use crate::engine::cast::{cast_card, cast_spell_copy, castable, casts_this_turn, discard_worst, is_casts, magecraft};
 use crate::engine::combat::{attack_restrictions, blocked, has_haste, kw};
+use crate::engine::cost::Cost;
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{check_state, lose_life, prevents_damage};
 use crate::engine::mana::{
@@ -473,7 +474,7 @@ fn witch(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
             }
         }
     }
-    if !crate::engine::cast::pay_free(g, p, c)? {
+    if !crate::engine::cast::pay_free(g, p, c)?.ok() {
         save(g, &held); // a cost increase is unpaid: it stays exiled with her
         return Ok(());
     }
@@ -690,6 +691,16 @@ pub fn insight_cost(g: &Game, p: PlayerId) -> u32 {
     (5 - lost).max(0) as u32
 }
 
+/// what Bloodsoaked Insight costs p now with these two symbols: {5}, the increases, then {1} less for each life
+/// opponents lost this turn (601.2f)
+pub(crate) fn insight_price(g: &Game, p: PlayerId, c: CardId, pips: &str) -> Cost {
+    let floor = match g.hooks.is_empty() {
+        true => 0,
+        false => crate::engine::hooks::max_min_cost(g, p, c) as u32,
+    };
+    crate::engine::mana::named_cost(g, p, c, 5, pips).reduced(5 - insight_cost(g, p), floor)
+}
+
 /// cast the front face ({5}{B/R}{B/R}, {1} less per life opponents lost this turn): the top three of an opponent's
 /// library, playable until the end of your next turn; otherwise it is a land (Sanguine Morass)
 fn insight(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
@@ -712,8 +723,10 @@ fn insight_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, gn + 1, "B") {
         return Ok(false);
     }
+    if !crate::engine::mana::pay_cast(g, p, c, gn + 1, "B")?.checked() {
+        return Ok(false);
+    }
     remove_card(&mut g.player_mut(p).hand, c);
-    crate::engine::mana::pay_cast(g, p, c, gn + 1, "B")?;
     g.player_mut(p).spells_this_turn += 1;
     let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if !through.resolves {
@@ -760,8 +773,8 @@ fn harnfel_opt(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
         return Ok(vec![]);
     }
     let Some(h) = g.db.id(HARNFEL) else { return Ok(vec![]) };
-    let (gn, pips) = cost_of(g, p, h);
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, h);
+    if !can_pay_spell(g, p, c, &cost, false) {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -774,12 +787,14 @@ fn harnfel_opt(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
 fn harnfel_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let Some(h) = g.db.id(HARNFEL) else { return Ok(false) };
-    let (gn, pips) = cost_of(g, p, h);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) || !castable(g, p, h, "hand") {
+    let cost = cost_of(g, p, h);
+    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, &cost, false) || !castable(g, p, h, "hand") {
+        return Ok(false);
+    }
+    if !pay_spell(g, p, c, &cost, false)?.checked() {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    pay_spell(g, p, c, gn, &pips, false)?;
     g.player_mut(p).spells_this_turn += 1;
     crate::glog!(g, "  {} casts {HARNFEL} (the back face of Birgi)", g.player(p).name);
     let mut through = crate::engine::cast::cast_unstacked(g, p, h)?;
@@ -1132,11 +1147,13 @@ fn breach_escape(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if g.cast_checks() && !castable(g, p, c, "gy") {
         return Ok(false); // Drannith Magistrate, Rule of Law ...
     }
-    let (cg, cp) = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, cg, &cp, false) {
+    let cost = cost_of(g, p, c);
+    if !can_pay_spell(g, p, c, &cost, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, cg, &cp, false)?;
+    if !pay_spell(g, p, c, &cost, false)?.checked() {
+        return Ok(false);
+    }
     let mut others: Vec<(f64, CardId)> = g
         .player(p)
         .gy
@@ -1353,8 +1370,8 @@ fn led_uses(g: &Game, p: PlayerId, ignore: Option<CardId>) -> Option<(f64, bool)
     let avail = tot + 3;
     let mut uses: Vec<f64> = vec![];
     if pl.cmd_in_zone {
-        let (cg, cp) = cost_of(g, p, pl.cmd);
-        let need = cg + cp.chars().count() as u32;
+        let cost = cost_of(g, p, pl.cmd);
+        let need = cost.total();
         if need > tot && need <= avail {
             uses.push(8.0);
         }
@@ -1362,8 +1379,8 @@ fn led_uses(g: &Game, p: PlayerId, ignore: Option<CardId>) -> Option<(f64, bool)
     for &c in &pl.gy {
         if g.db.get(c).tags.str(Tag::Fb).is_some() {
             // the flashback price with every tax and reduction (`gycast::flashback_price`)
-            let Some((fg, fp)) = crate::engine::gycast::flashback_price(g, p, c) else { continue };
-            let need = fg + fp.chars().count() as u32;
+            let Some(fb) = crate::engine::gycast::flashback_price(g, p, c) else { continue };
+            let need = fb.total();
             if need > tot && need <= avail {
                 uses.push(3.0);
             }
@@ -1400,13 +1417,13 @@ fn led_wheel_plan(g: &Game, p: PlayerId, w: CardId) -> Option<char> {
             return None;
         }
     }
-    let (cg, cp) = cost_of(g, p, w);
-    let colour = cp.chars().next()?;
-    if cp.chars().any(|c| c != colour) || cp.chars().count() > 3 {
+    let cost = cost_of(g, p, w);
+    let colour = cost.pips().chars().next()?;
+    if cost.pips().chars().any(|c| c != colour) || cost.pips().chars().count() > 3 {
         return None;
     }
-    let rest = (cg + cp.chars().count() as u32).saturating_sub(3);
-    (rest == 0 || can_pay_spell(g, p, w, rest, "", false)).then_some(colour)
+    let rest = (cost.total()).saturating_sub(3);
+    (rest == 0 || can_pay_spell(g, p, w, &cost.left(rest, String::new()), false)).then_some(colour)
 }
 
 /// --- t6-ai-b: Lion's Eye Diamond on the table, a wheel in hand the deck wants to cast now (`card_utility`): crack the
@@ -1572,7 +1589,7 @@ fn citadel_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if let Some(kind) = t.str(Tag::Wipe) {
         ctx.victim = wipe_eval(g, p, kind).2;
     }
-    if !crate::engine::cast::pay_free(g, p, top)? {
+    if !crate::engine::cast::pay_free(g, p, top)?.ok() {
         return Ok(false);
     }
     let spent = crate::engine::cast::take_mana_record(g, p);
@@ -2030,8 +2047,10 @@ fn necro_flash_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
+    if !crate::engine::mana::pay_cast(g, p, c, 2, "B")?.checked() {
+        return Ok(false);
+    }
     remove_card(&mut g.player_mut(p).hand, c);
-    crate::engine::mana::pay_cast(g, p, c, 2, "B")?;
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
@@ -2297,8 +2316,8 @@ fn muldrotha(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec
         if ts.is_empty() || g.db.get(c).land || !castable(g, p, c, "gy") {
             continue;
         }
-        let (gn, pips) = cost_of(g, p, c);
-        if !can_pay_spell(g, p, c, gn, &pips, false) {
+        let cost = cost_of(g, p, c);
+        if !can_pay_spell(g, p, c, &cost, false) {
             continue;
         }
         let v = crate::ai::decks::deck_prio(g, p, c) as f64 / 10.0 + 0.3 * card_worth(g, p, c, true) / 10.0;
@@ -2317,11 +2336,13 @@ fn muldrotha(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec
 
 fn muldrotha_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, t) = (CardId(arg as u16), MULD_TYPES[(arg >> 32) as usize].0);
-    let (gn, pips) = cost_of(g, p, c);
-    if !g.player(p).gy.contains(&c) || !muld_types(g, p, c).contains(&t) || !can_pay_spell(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !g.player(p).gy.contains(&c) || !muld_types(g, p, c).contains(&t) || !can_pay_spell(g, p, c, &cost, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_spell(g, p, c, &cost, false)?.checked() {
+        return Ok(false);
+    }
     muld_mark(g, p, t);
     crate::glog!(g, "  {} casts {} from the graveyard (Muldrotha)", g.player(p).name, g.db.get(c).name);
     cast_card(g, p, c, "mgy", Ctx::default())?;
@@ -2467,8 +2488,8 @@ fn ral(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>>
         .iter()
         .filter(|&&c| {
             let d = g.db.get(c);
-            let (gn, pips) = cost_of(g, p, c);
-            (d.instant || d.sorcery) && can_pay_spell(g, p, c, gn, &pips, false)
+            let cost = cost_of(g, p, c);
+            (d.instant || d.sorcery) && can_pay_spell(g, p, c, &cost, false)
         })
         .map(|&c| spell_copy_value(g, p, c))
         .fold(0.0, f64::max);
@@ -2555,8 +2576,8 @@ fn prepared_value(g: &Game, p: PlayerId, i: usize) -> f64 {
             // Seething Song: {2}{R} for five red, worth it to reach a spell
             let tot = total_mana(g, p, false);
             let reach = g.player(p).hand.iter().any(|&c| {
-                let (gn, pips) = cost_of(g, p, c);
-                let need = gn + pips.chars().count() as u32;
+                let cost = cost_of(g, p, c);
+                let need = cost.total();
                 !g.db.get(c).land && tot < need && need <= tot + 2
             });
             base + if reach { 3.0 } else { 0.0 } - 0.5
@@ -2905,8 +2926,10 @@ pub(crate) fn rtf_copy(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> R
 }
 
 fn rtf_copy_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
+    if !crate::engine::mana::pay_cast(g, p, c, 1, "RR")?.checked() {
+        return Ok(());
+    }
     remove_card(&mut g.player_mut(p).hand, c);
-    crate::engine::mana::pay_cast(g, p, c, 1, "RR")?;
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
@@ -2923,18 +2946,15 @@ fn rtf_copy_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
 
 /// mine._cast_response: cast c from hand as a response (paid unless free): its cast triggers (magecraft, Veyran)
 /// happen
-fn cast_response(g: &mut Game, owner: PlayerId, c: CardId, gn: u32, pips: &str) -> Res<bool> {
-    if !g.player(owner).hand.contains(&c)
-        || (gn == 0 && pips.is_empty() && crate::engine::cast::ai_wastes_free_cast(g, owner, c))
-    {
+fn cast_response(g: &mut Game, owner: PlayerId, c: CardId, cost: Option<&Cost>) -> Res<bool> {
+    if !g.player(owner).hand.contains(&c) || (cost.is_none() && crate::engine::cast::ai_wastes_free_cast(g, owner, c)) {
         return Ok(false);
     }
-    if gn > 0 || !pips.is_empty() {
-        if !can_pay_spell(g, owner, c, gn, pips, false) {
+    if let Some(cost) = cost {
+        if !can_pay_spell(g, owner, c, cost, false) || !pay_spell(g, owner, c, cost, false)?.checked() {
             return Ok(false);
         }
-        pay_spell(g, owner, c, gn, pips, false)?;
-    } else if !crate::engine::cast::pay_free(g, owner, c)? {
+    } else if !crate::engine::cast::pay_free(g, owner, c)?.ok() {
         return Ok(false); // cast free: a cost increase is unpaid
     }
     let pl = g.player_mut(owner);
@@ -3413,7 +3433,7 @@ pub(crate) fn twinflame_value(g: &Game, p: PlayerId, m: PermId, post: bool, spel
 /// what Twinflame costs for n targets: the printed {1}{R} and strive's {2}{R} for each target beyond the first, which is a
 /// cost increase (601.2f): the {2} goes in as X and the {R} in the coloured part, so `cost_of_with` applies every reducer,
 /// tax and the Trinisphere minimum to the whole cost in the engine's order. One target is exactly `cost_of`
-fn twinflame_cost(g: &Game, p: PlayerId, c: CardId, n: usize) -> (u32, String) {
+pub(crate) fn twinflame_cost(g: &Game, p: PlayerId, c: CardId, n: usize) -> Cost {
     let extra = n.saturating_sub(1);
     // Tamiyo's emblem casts the spell without paying its mana cost, but strive is an additional cost and is still paid
     // (601.2f, 118.9d): the engine prices the emblem's {0} with the strive added, so the taxes, Disruptor Flute and the
@@ -3439,9 +3459,9 @@ fn twinflame_best(g: &Game, p: PlayerId, c: CardId, post: bool) -> Option<(f64, 
     let mut best: Option<(f64, Vec<PermId>)> = None;
     for n in 1..6usize {
         // n targets: {1}{R} + {2}{R} per extra one, and what the cost pipeline adds (a spell tax)
-        let (cgn, cpips) = twinflame_cost(g, p, c, n);
-        let cost = cgn as i64 + cpips.chars().count() as i64;
-        if !can_pay_spell(g, p, c, cgn, &cpips, false) {
+        let price = twinflame_cost(g, p, c, n);
+        let cost = price.total() as i64;
+        if !can_pay_spell(g, p, c, &price, false) {
             break;
         }
         let (mut left, mut spells) = (mana - cost, 0usize);
@@ -3479,8 +3499,7 @@ fn twinflame_best(g: &Game, p: PlayerId, c: CardId, post: bool) -> Option<(f64, 
 pub(crate) fn twinflame(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let Some(post) = post else { return Ok(vec![]) };
     if g.active != Some(p) || !g.player(p).hand.contains(&c) || {
-        let (gn, pips) = twinflame_cost(g, p, c, 1);
-        !can_pay_spell(g, p, c, gn, &pips, false)
+        !can_pay_spell(g, p, c, &twinflame_cost(g, p, c, 1), false)
     } {
         return Ok(vec![]);
     }
@@ -3912,12 +3931,11 @@ fn twinflame_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || targets.is_empty() {
         return Ok(false);
     }
-    let (gn, pips) = twinflame_cost(g, p, c, targets.len());
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    let cost = twinflame_cost(g, p, c, targets.len());
+    if !can_pay_spell(g, p, c, &cost, false) || !pay_spell(g, p, c, &cost, false)?.checked() {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    pay_spell(g, p, c, gn, &pips, false)?;
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
@@ -4496,12 +4514,10 @@ pub fn flicker_worth(g: &Game, p: PlayerId, m: PermId) -> f64 {
 /// removal spell aimed at it fizzles). True if m got away
 pub fn resto_cast(g: &mut Game, p: PlayerId, m: PermId, why: &str) -> Res<bool> {
     let Some(c) = g.db.id("Restoration Angel").filter(|c| g.player(p).hand.contains(c)) else { return Ok(false) };
-    let d = g.db.get(c);
     if !on_bf_of(g, p, m)
         || g.perm(m).token
         || has_type(g, m, "angel")
         || !castable(g, p, c, "hand")
-        || !can_pay_spell(g, p, c, d.generic, &d.pips, false)
         || !crate::ai::decks::pay_card(g, p, c, 0)?
     {
         return Ok(false);
@@ -4527,8 +4543,10 @@ pub fn ephemerate_cast(g: &mut Game, p: PlayerId, m: PermId, why: &str) -> Res<b
     {
         return Ok(false);
     }
+    if !crate::engine::mana::pay_cast(g, p, c, 0, "W")?.checked() {
+        return Ok(false);
+    }
     remove_card(&mut g.player_mut(p).hand, c);
-    crate::engine::mana::pay_cast(g, p, c, 0, "W")?;
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
@@ -4618,12 +4636,14 @@ pub fn momentary_blink_cast(g: &mut Game, p: PlayerId, m: PermId, why: &str) -> 
     if crate::engine::values::protected_from(g, m, g.db.get(c).colors) {
         return Ok(false);
     }
+    if !crate::engine::mana::pay_cast(g, p, c, gn, pips)?.checked() {
+        return Ok(false);
+    }
     if from_hand {
         remove_card(&mut g.player_mut(p).hand, c);
     } else {
         remove_card(&mut g.player_mut(p).gy, c);
     }
-    crate::engine::mana::pay_cast(g, p, c, gn, pips)?;
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
@@ -4768,8 +4788,8 @@ fn sneak_candidates(g: &Game, p: PlayerId) -> Vec<CardId> {
         .copied()
         .filter(|&c| {
             let d = g.db.get(c);
-            let (gn, pips) = cost_of(g, p, c);
-            d.creature && d.tgh > 0 && !can_pay_spell(g, p, c, gn, &pips, false)
+            let cost = cost_of(g, p, c);
+            d.creature && d.tgh > 0 && !can_pay_spell(g, p, c, &cost, false)
         })
         .collect()
 }
@@ -5021,7 +5041,7 @@ pub fn triad_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
             // a permanent card played this way is cast
             if castable(g, p, c, "hand")
                 && !crate::engine::cast::ai_wastes_free_cast(g, p, c)
-                && crate::engine::cast::pay_free(g, p, c)?
+                && crate::engine::cast::pay_free(g, p, c)?.ok()
             {
                 g.player_mut(d).exile.remove(i);
                 g.last_x = 0; // X is 0
@@ -5031,7 +5051,7 @@ pub fn triad_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
             }
         } else if castable(g, p, c, "hand")
             && !crate::engine::cast::ai_wastes_free_cast(g, p, c)
-            && crate::engine::cast::pay_free(g, p, c)?
+            && crate::engine::cast::pay_free(g, p, c)?.ok()
         {
             g.player_mut(d).exile.remove(i);
             g.player_mut(p).hand.push(c);
@@ -5077,13 +5097,9 @@ fn veyran_protect_swat(g: &mut Game, owner: PlayerId, kind: Sym, actor: PlayerId
             .copied()
             .filter(|&x| !g.perm(x).phased && !untargetable(g, x) && (g.is_creature(x) || kind != "dmg"))
             .collect();
-        // free with the commander out, but still taxed (Defense Grid): `altcost::tax` is 0 when nothing taxes spells
-        let (swat_generic, swat_pips) = if free {
-            (crate::engine::altcost::tax(g, owner, sw), String::new())
-        } else {
-            crate::engine::mana::cost_of_alt(g, owner, sw, 2, "R")
-        };
-        if !alt.is_empty() && cast_response(g, owner, sw, swat_generic, &swat_pips)? {
+        // free with the commander out, but still taxed (Defense Grid): `pay_free` pays the increases
+        let cost = (!free).then(|| crate::engine::mana::named_cost(g, owner, sw, 2, "R"));
+        if !alt.is_empty() && cast_response(g, owner, sw, cost.as_ref())? {
             let t = first_max(&alt, |x| pval(g, x)).unwrap();
             crate::glog!(
                 g,

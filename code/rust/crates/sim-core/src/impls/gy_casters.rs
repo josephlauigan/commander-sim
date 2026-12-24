@@ -27,6 +27,7 @@
 
 use crate::ai::brain::{Situation, card_utility};
 use crate::cards::CardDb;
+use crate::engine::cost::Cost;
 use crate::engine::gycast::{self, GyWay, Way};
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{can_pay, cost_of, pay};
@@ -155,8 +156,8 @@ fn emet_person(g: &mut Game, src: Src, o: PlayerId, cands: Vec<CardId>) -> Res {
         if per > 0 {
             let mut top = 0;
             while top < 30 {
-                let (gn, pips) = gycast::price(g, o, c, top + 1);
-                if !mana::can_tap_to_pay(g, o, gn, &pips) {
+                let next = gycast::price(g, o, c, top + 1);
+                if !mana::can_tap_to_pay(g, o, next.generic(), next.pips()) {
                     break;
                 }
                 top += 1;
@@ -169,7 +170,7 @@ fn emet_person(g: &mut Game, src: Src, o: PlayerId, cands: Vec<CardId>) -> Res {
                 price = gycast::price(g, o, c, x);
             }
         }
-        if !mana::tap_to_pay(g, o, price.0, &price.1)? {
+        if !mana::tap_to_pay(g, o, price.generic(), price.pips())? {
             return Ok(());
         }
         if let Some(why) = crate::human::human::cast(g, o, c, "gy")? {
@@ -185,8 +186,8 @@ fn emet_person(g: &mut Game, src: Src, o: PlayerId, cands: Vec<CardId>) -> Res {
 fn emet_person_counter(g: &mut Game, src: Src, o: PlayerId, c: CardId) -> Res {
     gycast::with_now(g, o, c, Some(src), |g| {
         let spell = crate::human::human::counter_cands(g, o, c).first().and_then(|it| it.card);
-        let (gn, pips) = crate::engine::stack::counter_cost(g, c, spell, Some(o));
-        crate::human::mana::tap_to_pay(g, o, gn, &pips)?;
+        let cost = crate::engine::stack::counter_cost(g, c, spell, o);
+        crate::human::mana::tap_to_pay(g, o, cost.generic(), cost.pips())?;
         if let Some(why) = crate::human::human::cast_counterspell(g, o, c)? {
             crate::glog!(g, "    {}", why);
         }
@@ -255,8 +256,8 @@ fn source_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>, nocti
     let mut best: Option<(f64, CardId, GyWay)> = None;
     for (c, w) in cands {
         let Some(x) = gycast::ai_x(g, p, c, &w) else { continue };
-        let (gn, pips) = gycast::price(g, p, c, x);
-        if !crate::engine::cast::castable(g, p, c, "mgy") || !gycast::affordable(g, p, c, gn, &pips) {
+        let cost = gycast::price(g, p, c, x);
+        if !crate::engine::cast::castable(g, p, c, "mgy") || !gycast::affordable(g, p, c, &cost) {
             continue;
         }
         let Some(u) = card_utility(g, p, &s, c) else { continue };
@@ -303,8 +304,8 @@ fn rona_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
     }
     let Some(w) = gycast::ways(g, p, c).into_iter().find(|w| w.way == Way::Rona) else { return Ok(vec![]) };
     let Some(x) = gycast::ai_x(g, p, c, &w) else { return Ok(vec![]) };
-    let (gn, pips) = gycast::price(g, p, c, x);
-    if !crate::engine::cast::castable(g, p, c, "mgy") || !gycast::affordable(g, p, c, gn, &pips) {
+    let cost = gycast::price(g, p, c, x);
+    if !crate::engine::cast::castable(g, p, c, "mgy") || !gycast::affordable(g, p, c, &cost) {
         return Ok(vec![]);
     }
     let s = Situation::new(g, p);
@@ -333,12 +334,12 @@ fn tergrid_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
         return Ok(vec![]);
     }
     let Some(l) = g.db.id(crate::impls::opp_discard::LANTERN) else { return Ok(vec![]) };
-    let (gn, pips) = lantern_price(g, p, c, l);
+    let cost = lantern_price(g, p, c, l);
     Ok(vec![Opt {
         utility: 1.0,
         label: format!(
             "Tergrid's Lantern ({}): the back face from the graveyard (Noctis: 3 life, finality counter)",
-            crate::human::mana::cost_text(gn, &pips)
+            crate::human::mana::cost_text(cost.generic(), cost.pips())
         ),
         act: Some(Action::Plan { f: lantern_gy_go, arg: c.0 as i64 }),
     }])
@@ -348,15 +349,14 @@ fn tergrid_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
 /// spell it is (the Lantern's card `l`, so Thalia's and the artifact taxes and reducers see an artifact, not Tergrid's
 /// creature face), with Emet-Selch's {2} off for each of p's Emet-Selch: its hook asks where the card is, and `l` is in no
 /// zone, so the reduction is applied here for the card in the graveyard (c), then the Trinisphere minimum again.
-fn lantern_price(g: &Game, p: PlayerId, c: CardId, l: CardId) -> (u32, String) {
-    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, l, 3, "B");
+fn lantern_price(g: &Game, p: PlayerId, c: CardId, l: CardId) -> Cost {
+    let cost = crate::engine::mana::cost_of_alt(g, p, l, 3, "B");
     let off = 2 * gycast::sources(g, p, EMET).len() as u32 * gycast::from_gy(g, p, c) as u32;
-    let mut gn = gn.saturating_sub(off);
-    if off > 0 && !g.hooks.is_empty() {
-        let floor = crate::engine::hooks::max_min_cost(g, p, l);
-        gn = gn.max((floor as u32).saturating_sub(pips.chars().count() as u32));
-    }
-    (gn, pips)
+    let floor = match off > 0 && !g.hooks.is_empty() {
+        true => crate::engine::hooks::max_min_cost(g, p, l) as u32,
+        false => 0,
+    };
+    cost.reduced(off, floor)
 }
 
 /// why p can't cast the Lantern from the graveyard card c now (None: they can)
@@ -366,8 +366,8 @@ fn lantern_block(g: &Game, p: PlayerId, c: CardId) -> Option<&'static str> {
     if !gycast::from_gy(g, p, c) || !g.player(p).perms.iter().any(|&m| gycast::noctis_live(g, p, m)) {
         return Some("no Noctis");
     }
-    let (gn, pips) = lantern_price(g, p, c, l);
-    if !can_pay_life(g, p, 3) || !can_pay_spell(g, p, l, gn, &pips, false) || !crate::engine::cast::castable(g, p, l, "mgy")
+    let cost = lantern_price(g, p, c, l);
+    if !can_pay_life(g, p, 3) || !can_pay_spell(g, p, l, &cost, false) || !crate::engine::cast::castable(g, p, l, "mgy")
     {
         return Some("can't pay");
     }
@@ -382,8 +382,8 @@ fn lantern_gy_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let l = g.db.id(crate::impls::opp_discard::LANTERN).unwrap();
-    let (gn, pips) = lantern_price(g, p, c, l);
-    if !pay_spell(g, p, l, gn, &pips, false)? {
+    let cost = lantern_price(g, p, c, l);
+    if !pay_spell(g, p, l, &cost, false)?.checked() {
         return Ok(false);
     }
     crate::impls::partials::remove_card(&mut g.player_mut(p).gy, c);
@@ -409,8 +409,8 @@ fn lantern_gy_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 fn best_granted(g: &mut Game, p: PlayerId, cands: &[CardId], extra: u32) -> Res<Option<(f64, CardId)>> {
     let mut best: Option<(f64, CardId)> = None;
     for &c in cands {
-        let (gn, pips) = cost_of(g, p, c);
-        if g.db.get(c).xcount == 0 && !can_pay(g, p, gn + extra, &pips, false) {
+        let cost = cost_of(g, p, c);
+        if g.db.get(c).xcount == 0 && !can_pay(g, p, cost.generic() + extra, cost.pips(), false) {
             continue;
         }
         if g.db.get(c).xcount > 0 && !can_pay(g, p, extra + 1, "", false) {

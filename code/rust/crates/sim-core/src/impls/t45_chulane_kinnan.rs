@@ -142,15 +142,15 @@ fn rebuy_value(g: &Game, p: PlayerId, x: PermId) -> f64 {
     if px.token || px.is_cmd || !g.is_creature(x) || g.player(p).is_commander(cd) {
         return 0.0;
     }
-    let (gn, pips) = cost_of(g, p, cd);
+    let cost = cost_of(g, p, cd);
     let free = mine(g, p, ALUREN).is_some() && g.db.get(cd).cmc <= 3; // Aluren: cast without paying its mana cost
-    if !free && !can_pay_spell(g, p, cd, gn, &pips, false) {
+    if !free && !can_pay_spell(g, p, cd, &cost, false) {
         return 0.0;
     }
     let chulane = mine(g, p, CHULANE).is_some();
     let etb = crate::dsl::etb_value(g, cd) as f64
         + if g.registry.get(cd).is_some_and(|i| i.etb.is_some()) { 1.0 } else { 0.0 };
-    let v = etb + if chulane { 2.0 } else { 0.0 } - if free { 0.0 } else { (gn + pips.len() as u32) as f64 * 0.5 };
+    let v = etb + if chulane { 2.0 } else { 0.0 } - if free { 0.0 } else { (cost.total()) as f64 * 0.5 };
     // a creature that taps for mana loses a turn of mana to summoning sickness
     let dork = g.db.get(cd).tags.str(Tag::Dork).is_some() && !px.sick;
     if dork && !free { 0.0 } else { v }
@@ -541,8 +541,10 @@ fn vastlands_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 3, "") {
         return Ok(false);
     }
+    if !crate::engine::mana::pay_cast(g, p, c, 3, "")?.checked() {
+        return Ok(false);
+    }
     crate::ai::decks::remove_from_hand(g, p, c);
-    crate::engine::mana::pay_cast(g, p, c, 3, "")?;
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
@@ -605,9 +607,9 @@ fn creatures_pay(g: &Game, p: PlayerId, generic: u32, pips: &str) -> bool {
 fn alarm_ready(g: &Game, p: PlayerId) -> Ready {
     let Some(ch) = mine(g, p, CHULANE) else { return (false, vec![], vec![]) };
     let Some(b) = [DRAKE, LION].iter().find_map(|n| held(g, p, n)) else { return (false, vec![], vec![]) };
-    let (gn, pips) = cost_of(g, p, b);
+    let cost = cost_of(g, p, b);
     // the bounce and the untap are enters triggers, and each round casts the bouncer again
-    if !creatures_pay(g, p, gn, &pips)
+    if !creatures_pay(g, p, cost.generic(), cost.pips())
         || !check::recasts(g, p, b, "hand")
         || !check::enters_work(g, p, true)
         || alarm_takes(g, p).is_empty()
@@ -626,8 +628,8 @@ fn alarm_ready(g: &Game, p: PlayerId) -> Ready {
 /// the Alarm loop's finish: each round casts the bouncer again and untaps the creatures
 fn alarm_takes(g: &Game, p: PlayerId) -> Takes {
     let Some(b) = [DRAKE, LION].iter().find_map(|n| held(g, p, n)) else { return Takes::none() };
-    let (gn, pips) = cost_of(g, p, b);
-    super::combos::draw_finish(g, p, Some((gn, &pips)))
+    let cost = cost_of(g, p, b);
+    super::combos::draw_finish(g, p, Some((cost.generic(), cost.pips())))
 }
 
 /// the Curio loop's finish: free casts only

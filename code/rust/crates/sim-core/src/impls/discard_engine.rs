@@ -99,8 +99,8 @@ fn land_drop_left(g: &Game, p: PlayerId) -> bool {
 
 /// the mana a card costs now, generic and coloured together
 fn total_cost(g: &Game, p: PlayerId, c: CardId) -> u32 {
-    let (generic, pips) = cost_of(g, p, c);
-    generic + pips.chars().count() as u32
+    let cost = cost_of(g, p, c);
+    cost.total()
 }
 
 /// `c` can be played this turn if Containment Construct exiles it: a land with the land drop unused, or a spell the mana
@@ -114,8 +114,8 @@ fn playable_this_turn(g: &Game, o: PlayerId, c: CardId) -> bool {
     if d.land {
         return land_drop_left(g, o);
     }
-    let (generic, pips) = cost_of(g, o, c);
-    (g.active == Some(o) || d.instant || d.has_kw("flash")) && can_pay(g, o, generic, &pips, false)
+    let cost = cost_of(g, o, c);
+    (g.active == Some(o) || d.instant || d.has_kw("flash")) && can_pay(g, o, cost.generic(), cost.pips(), false)
 }
 
 /// ... and if Moonstone exiles it (until the end of the controller's next turn): a land, or a spell the mana sources pay
@@ -268,7 +268,7 @@ fn faith_discard(g: &mut Game, src: Src, q: PlayerId, _c: CardId) -> Res {
     }
     let paid = if human {
         let prompt = "Faith of the Devoted: pay {1}? Each opponent loses 2 life and you gain 2 life.".to_string();
-        crate::human::mana::pay_tax_ask(g, o, 1, "Faith of the Devoted", Some(prompt))?
+        crate::human::mana::pay_tax_ask(g, o, 1, "Faith of the Devoted", Some(prompt))?.ok()
     } else {
         pay(g, o, 1, "", false)?
     };

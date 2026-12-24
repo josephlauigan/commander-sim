@@ -173,7 +173,7 @@ fn zilortha_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     if crate::engine::cast::ai_wastes_free_cast(g, p, c) {
         return Ok(()); // it stays in exile
     }
-    if !crate::engine::cast::pay_free(g, p, c)? {
+    if !crate::engine::cast::pay_free(g, p, c)?.ok() {
         return Ok(());
     }
     let ex = &mut g.player_mut(p).exile;
@@ -343,12 +343,12 @@ fn mandate_defend(
     if unblocked < life && (unblocked < 10 || 2 * unblocked < life) {
         return Ok(());
     }
-    let (gn, pips) = crate::engine::mana::cost_of(g, d, c);
-    if !crate::engine::mana::can_pay_spell(g, d, c, gn, &pips, false) {
+    let cost = crate::engine::mana::cost_of(g, d, c);
+    if !crate::engine::mana::can_pay_spell(g, d, c, &cost, false) {
         return Ok(());
     }
-    let paid = crate::engine::mana::pay_spell(g, d, c, gn, &pips, false);
-    if !paid? {
+    let paid = crate::engine::mana::pay_spell(g, d, c, &cost, false);
+    if !paid?.ok() {
         return Ok(());
     }
     crate::glog!(g, "  {} casts {MANDATE} ({unblocked} damage coming)", g.player(d).name);

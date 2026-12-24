@@ -153,7 +153,7 @@ fn footsteps_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     if !g.player(p).hand.contains(&c)
         || !crate::engine::mana::can_pay_cast(g, p, c, 2, "G")
-        || !crate::engine::mana::pay_cast(g, p, c, 2, "G")?
+        || !crate::engine::mana::pay_cast(g, p, c, 2, "G")?.ok()
     {
         return Ok(false);
     }
@@ -503,7 +503,7 @@ fn indebted_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    if !crate::engine::mana::pay_cast(g, p, c, 2, "W")? {
+    if !crate::engine::mana::pay_cast(g, p, c, 2, "W")?.ok() {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);

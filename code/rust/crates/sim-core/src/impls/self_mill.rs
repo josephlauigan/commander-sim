@@ -352,8 +352,8 @@ fn stairwell_pending(g: &Game, p: PlayerId) -> bool {
     g.player(p).perms.iter().any(|&m| live(g, m) && &*g.perm(m).name == STAIRWELL)
         || g.player(p).hand.iter().any(|&c| {
             name_is(g, c, STAIRWELL) && g.registry.get(c).and_then(|i| i.prio).is_some_and(|f| f(g, p, c) > 0) && {
-                let (gn, pips) = cost_of(g, p, c);
-                can_pay_spell(g, p, c, gn, &pips, false)
+                let cost = cost_of(g, p, c);
+                can_pay_spell(g, p, c, &cost, false)
             }
         })
 }
@@ -563,8 +563,8 @@ fn unmarked_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) ->
     if crate::ai::is_main(crate::ai::hand_key(g, p)) || is_human(g, p) || post.is_none() || !sorcery_time(g, p) {
         return Ok(vec![]);
     }
-    let (gn, cp) = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, gn, &cp, false) || !castable(g, p, c, "hand") || !unmarked_wanted(g, p, c) {
+    let cost = cost_of(g, p, c);
+    if !can_pay_spell(g, p, c, &cost, false) || !castable(g, p, c, "hand") || !unmarked_wanted(g, p, c) {
         return Ok(vec![]);
     }
     let Some((pick, _)) = unmarked_pick(g, p) else { return Ok(vec![]) };
@@ -573,11 +573,11 @@ fn unmarked_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) ->
 
 fn unmarked_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let (gn, cp) = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gn, &cp, false) {
+    let cost = cost_of(g, p, c);
+    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, &cost, false) {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, gn, &cp, false)? {
+    if !pay_spell(g, p, c, &cost, false)?.ok() {
         return Ok(false);
     }
     cast_card(g, p, c, intern("hand"), Ctx::default())?;

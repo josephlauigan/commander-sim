@@ -12,6 +12,7 @@ use sim_core::human::script::ScriptHuman;
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::settings::Profile;
 use sim_core::state::{Ctx, DataKey, Game, StackItem, StackKind, Val};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 use std::sync::Arc;
 
@@ -492,7 +493,7 @@ fn hybrid_paid_entirely_with_green_still_triggers_a_white_mare_once() {
     g.humans = Default::default();
     lands(&mut g, P0, "Forest", 3, false);
     let c = hand(&mut g, P0, &["Kitchen Finks"])[0];
-    assert!(mana::pay_spell(&mut g, P0, c, 1, "GG", false).unwrap());
+    assert!(parts::pay_spell(&mut g, P0, c, 1, "GG", false).unwrap());
     assert!(cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
     assert_eq!(g.player(P0).life, 43, "1 from Mare, 2 from Finks; payment does not change color");
 }
@@ -582,7 +583,7 @@ fn colored_x_spell_gains_once_for_casting_independently_of_x() {
         g.humans = Default::default();
         lands(&mut g, P0, "Swamp", 5, false);
         let c = hand(&mut g, P0, &["Exsanguinate"])[0];
-        assert!(mana::pay_spell(&mut g, P0, c, x as u32, "BB", false).unwrap());
+        assert!(parts::pay_spell(&mut g, P0, c, x as u32, "BB", false).unwrap());
         assert!(cast::cast_card(&mut g, P0, c, "hand", Ctx { x, ..Ctx::default() }).unwrap());
         assert_eq!(g.player(P0).life, 41 + x, "1 from casting, X from resolving");
         assert_eq!(g.player(P1).life, 40 - x);

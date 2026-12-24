@@ -730,10 +730,10 @@ fn extra_turn_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
     } else {
         pl.hand.iter().copied().find(|&h| &*g.db.get(h).name == "Godo, Bandit Warlord").unwrap()
     };
-    let (gn, pips) = crate::engine::mana::cost_of(g, p, godo_card);
-    let need = gn + pips.len() as u32 + 2; // Godo and an equip
+    let cost = crate::engine::mana::cost_of(g, p, godo_card);
+    let need = cost.total() + 2; // Godo and an equip
     let fortune = crate::engine::mana::cost_of(g, p, c);
-    let now = crate::engine::mana::total_mana(g, p, false).saturating_sub(fortune.0 + fortune.1.len() as u32);
+    let now = crate::engine::mana::total_mana(g, p, false).saturating_sub(fortune.total());
     let tapped = pl.lands.iter().filter(|&&l| g.perm(l).tapped).count() as u32
         + pl.perms.iter().filter(|&&m| live(g, m) && g.perm(m).tapped && is_artifact(g, m)).count() as u32;
     let all = crate::engine::mana::total_mana(g, p, false) + tapped;

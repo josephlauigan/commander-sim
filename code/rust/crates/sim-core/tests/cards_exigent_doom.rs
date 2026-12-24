@@ -7,12 +7,13 @@ mod play_common;
 use play_common::*;
 use sim_core::ai::act::perform;
 use sim_core::engine::exile::ExileId;
-use sim_core::engine::mana::{self, Source, can_pay_spell, cost_of, pay_spell};
+use sim_core::engine::mana::{self, Source};
 use sim_core::engine::{cast, removal, values, ward, zones};
 use sim_core::human::alt;
 use sim_core::ids::CardId;
 use sim_core::impls::{exigent_doom as ed, generic_paths};
 use sim_core::state::{Ctx, DataKey, Step, Val};
+use sim_core::testkit::parts::{can_pay_spell, cost_of, pay_spell};
 
 const EM: &str = "Emrakul, the Exigent Doom";
 

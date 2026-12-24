@@ -5,6 +5,7 @@ use super::{is_main, pool};
 use crate::ai::hand_key; // --- phase4-hand-off
 use crate::cards::Types;
 use crate::engine::combat::blocked;
+use crate::engine::cost::Cost;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay};
 use crate::engine::removal::legal_targets;
 use crate::engine::tutors::card_worth;
@@ -120,8 +121,8 @@ pub fn breach_candidates(g: &Game, p: PlayerId, need_mana: bool) -> Vec<(f64, Ca
             continue;
         }
         if need_mana {
-            let (cg, cp) = cost_of(g, p, c);
-            if !can_pay_spell(g, p, c, cg, &cp, false) {
+            let cost = cost_of(g, p, c);
+            if !can_pay_spell(g, p, c, &cost, false) {
                 continue;
             }
         }
@@ -440,8 +441,8 @@ pub fn rean_options(g: &Game, p: PlayerId) -> Vec<(CardId, Sym, u32, String)> {
         let Some(r) = d.tags.str(Tag::Rean) else { continue };
         match r {
             "rites" => {
-                let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, c, 3, "W"); // flashback {3}{W}, taxes and all (601.2f)
-                out.push((c, "fb", gn, pips));
+                let cost = crate::engine::mana::cost_of_alt(g, p, c, 3, "W"); // flashback {3}{W}, taxes and all (601.2f)
+                out.push((c, "fb", cost.generic(), cost.pips().to_string()));
             }
             "dread" => {
                 // --- phase4-values: fodder is no bomb by the reader's reading
@@ -456,8 +457,8 @@ pub fn rean_options(g: &Game, p: PlayerId) -> Vec<(CardId, Sym, u32, String)> {
                     })
                     .count();
                 if fod >= 3 {
-                    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, c, 0, ""); // the three sacrifices, taxes still paid
-                    out.push((c, "fbsac", gn, pips));
+                    let cost = crate::engine::mana::cost_of_alt(g, p, c, 0, ""); // the three sacrifices, taxes still paid
+                    out.push((c, "fbsac", cost.generic(), cost.pips().to_string()));
                 }
             }
             _ => {
@@ -733,7 +734,7 @@ pub fn wipe_eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerI
 }
 
 /// ais.wipe_cost: Cyclonic Rift overloaded, Vandalblast overloaded, or the card's cost
-pub fn wipe_cost(g: &Game, p: PlayerId, c: CardId) -> (u32, String) {
+pub fn wipe_cost(g: &Game, p: PlayerId, c: CardId) -> Cost {
     match g.db.get(c).tags.str(Tag::Wipe) {
         Some("rift") => crate::engine::mana::cost_of_alt(g, p, c, 6, "U"), // overload, with cost increases
         Some("vandal") => crate::engine::mana::cost_of_alt(g, p, c, 4, "R"),
@@ -796,8 +797,10 @@ pub fn pay_card(g: &mut Game, p: PlayerId, c: CardId, kicked: u32) -> Res<bool> 
     if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, gn, &pips) {
         return Ok(false);
     }
+    if !crate::engine::mana::pay_cast(g, p, c, gn, &pips)?.checked() {
+        return Ok(false);
+    }
     remove_from_hand(g, p, c);
-    crate::engine::mana::pay_cast(g, p, c, gn, &pips)?;
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);

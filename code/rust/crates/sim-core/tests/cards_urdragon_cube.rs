@@ -9,9 +9,9 @@
 
 mod deck_fixture;
 use deck_fixture::{table, table_with};
+use sim_core::testkit::parts::{cost_of, cost_of_free};
 mod play_common;
 use play_common::*;
-use sim_core::engine::mana::{cost_of, cost_of_free};
 use sim_core::engine::{combat, removal, stack, zones};
 use sim_core::ids::CardId;
 

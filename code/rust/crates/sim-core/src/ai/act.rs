@@ -32,9 +32,8 @@ pub fn perform(g: &mut Game, p: PlayerId, a: &Action) -> Res<bool> {
 /// burn at q's face (kicked: 2 more damage)
 fn face(g: &mut Game, p: PlayerId, c: CardId, q: crate::ids::PlayerId, kick: u32) -> Res<bool> {
     let d = g.db.get(c);
-    let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-    let gn = gn + kick;
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) {
+    let cost = crate::engine::mana::cost_of(g, p, c).plus(kick, "");
+    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, &cost, false) {
         return Ok(false);
     }
     let mut ctx = Ctx { face: Some(q), ..Ctx::default() };
@@ -42,7 +41,9 @@ fn face(g: &mut Game, p: PlayerId, c: CardId, q: crate::ids::PlayerId, kick: u32
         let r = d.tags.str(Tag::Rem).unwrap_or("dmg0");
         ctx.rem_kind = Some(intern(&format!("dmg{}", r[3..].parse::<i32>().unwrap_or(0) + 2)));
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_spell(g, p, c, &cost, false)?.checked() {
+        return Ok(false);
+    }
     cast_card(g, p, c, "hand", ctx)?;
     Ok(true)
 }

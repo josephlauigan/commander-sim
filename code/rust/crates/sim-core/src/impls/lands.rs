@@ -1054,7 +1054,7 @@ fn mosswort_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     if g.db.get(c).land {
         play_land_card_free(g, p, c);
-    } else if !crate::engine::cast::pay_free(g, p, c)? {
+    } else if !crate::engine::cast::pay_free(g, p, c)?.ok() {
         put_hidden(g, l, c); // a cost increase is unpaid: it is not cast
     } else {
         g.last_x = 0; // X is 0

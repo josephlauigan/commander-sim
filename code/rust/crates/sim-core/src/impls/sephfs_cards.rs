@@ -673,7 +673,7 @@ fn cast_presumed(g: &mut Game, p: PlayerId, t: PermId) -> Res<bool> {
     let Some(c) = g.player(p).hand.iter().copied().find(|&c| &*g.db.get(c).name == PRESUMED) else { return Ok(false) };
     if !crate::engine::cast::castable(g, p, c, "hand")
         || !crate::engine::mana::can_pay_cast(g, p, c, 1, "B")
-        || !crate::engine::mana::pay_cast(g, p, c, 1, "B")?
+        || !crate::engine::mana::pay_cast(g, p, c, 1, "B")?.ok()
     {
         return Ok(false);
     }

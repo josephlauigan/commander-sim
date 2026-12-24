@@ -12,6 +12,7 @@ use sim_core::engine::{cast, life, stack, zones};
 use sim_core::hooks::Action;
 use sim_core::ids::CardId;
 use sim_core::state::Ctx;
+use sim_core::testkit::parts;
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
@@ -85,10 +86,10 @@ fn counterer(g: &mut Game) -> Arc<ScriptHuman> {
 fn forbidden_alchemy_flashback_is_6b_and_4b_with_emet_selch() {
     let mut g = game();
     let fa = grave(&mut g, P0, "Forbidden Alchemy");
-    assert_eq!(gycast::flashback_price(&g, P0, fa), Some((6, "B".to_string())), "printed flashback {{6}}{{B}}");
+    assert_eq!(parts::flashback_price(&g, P0, fa), Some((6, "B".to_string())), "printed flashback {{6}}{{B}}");
     perm(&mut g, P0, EMET);
     assert_eq!(
-        gycast::flashback_price(&g, P0, fa),
+        parts::flashback_price(&g, P0, fa),
         Some((4, "B".to_string())),
         "Emet-Selch: spells you cast from your graveyard cost {{2}} less"
     );
@@ -99,7 +100,7 @@ fn an_opponents_emet_selch_does_not_reduce_my_flashback() {
     let mut g = game();
     let fa = grave(&mut g, P0, "Forbidden Alchemy");
     perm(&mut g, P1, EMET);
-    assert_eq!(gycast::flashback_price(&g, P0, fa), Some((6, "B".to_string())));
+    assert_eq!(parts::flashback_price(&g, P0, fa), Some((6, "B".to_string())));
 }
 
 #[test]
@@ -108,7 +109,7 @@ fn emet_selch_takes_generic_only_and_never_below_zero() {
     // Think Twice: flashback {2}{U}; two off leaves {U}
     let tt = grave(&mut g, P0, "Think Twice");
     perm(&mut g, P0, EMET);
-    assert_eq!(gycast::flashback_price(&g, P0, tt), Some((0, "U".to_string())));
+    assert_eq!(parts::flashback_price(&g, P0, tt), Some((0, "U".to_string())));
 }
 
 #[test]
@@ -117,12 +118,12 @@ fn thalia_taxes_a_flashback_cast_and_emet_selch_takes_it_off_again() {
     let fa = grave(&mut g, P0, "Forbidden Alchemy");
     perm(&mut g, P1, "Thalia, Guardian of Thraben");
     assert_eq!(
-        gycast::flashback_price(&g, P0, fa),
+        parts::flashback_price(&g, P0, fa),
         Some((7, "B".to_string())),
         "a noncreature spell costs {{1}} more, flashback included"
     );
     perm(&mut g, P0, EMET);
-    assert_eq!(gycast::flashback_price(&g, P0, fa), Some((5, "B".to_string())), "7 - 2, one floor over the sum");
+    assert_eq!(parts::flashback_price(&g, P0, fa), Some((5, "B".to_string())), "7 - 2, one floor over the sum");
 }
 
 #[test]
@@ -163,10 +164,10 @@ fn a_countered_escaped_woe_strider_goes_to_the_graveyard_and_the_fodder_stays_ex
 fn a_snapcaster_mark_on_a_card_with_printed_flashback_offers_the_cheaper_cost() {
     let mut g = game();
     let tt = grave(&mut g, P0, "Think Twice");
-    assert_eq!(gycast::flashback_price(&g, P0, tt), Some((2, "U".to_string())), "printed {{2}}{{U}}");
+    assert_eq!(parts::flashback_price(&g, P0, tt), Some((2, "U".to_string())), "printed {{2}}{{U}}");
     perm(&mut g, P0, "Snapcaster Mage");
     assert_eq!(
-        gycast::flashback_price(&g, P0, tt),
+        parts::flashback_price(&g, P0, tt),
         Some((1, "U".to_string())),
         "granted flashback costs the mana cost {{1}}{{U}}, the cheaper of the two"
     );
@@ -235,7 +236,7 @@ fn lurrus_walking_ballista_and_hangarback_walker_are_capped_at_x_one() {
         assert_eq!(w.x_cap, Some(1), "{{X}}{{X}} has mana value 2 on the stack at X = 1 and 4 at X = 2");
         assert_eq!(gycast::ai_x(&g, P0, c, &w), Some(1), "six lands would pay for more");
     }
-    assert_eq!(gycast::price(&g, P0, ballista, 1).0, 2, "{{2}}: X = 1 twice");
+    assert_eq!(parts::gycast_price(&g, P0, ballista, 1).0, 2, "{{2}}: X = 1 twice");
     let w = one_way(&g, ballista);
     assert!(gycast::ai_cast(&mut g, P0, ballista, &w).unwrap());
     let m = perms_named(&g, P0, "Walking Ballista");
@@ -249,9 +250,9 @@ fn lurrus_cost_reductions_apply_to_the_permission_cast() {
     let mut g = game();
     perm(&mut g, P0, LURRUS);
     let sig = grave(&mut g, P0, "Arcane Signet");
-    assert_eq!(gycast::price(&g, P0, sig, 0).0, 2);
+    assert_eq!(parts::gycast_price(&g, P0, sig, 0).0, 2);
     perm(&mut g, P0, EMET);
-    assert_eq!(gycast::price(&g, P0, sig, 0).0, 0, "Emet-Selch: {{2}} less, down to {{0}}");
+    assert_eq!(parts::gycast_price(&g, P0, sig, 0).0, 0, "Emet-Selch: {{2}} less, down to {{0}}");
 }
 
 // ------------------------------------------------------------------ Noctis, Prince of Lucis
@@ -407,9 +408,9 @@ fn rona_is_cast_from_the_graveyard_with_the_normal_cost_and_emet_selch_reduces_i
     let mut g = game();
     g.player_mut(P0).hand.clear();
     let rona = grave(&mut g, P0, RONA);
-    assert_eq!(gycast::price(&g, P0, rona, 0).0, 1, "{{1}}{{U}}{{B}}{{B}}");
+    assert_eq!(parts::gycast_price(&g, P0, rona, 0).0, 1, "{{1}}{{U}}{{B}}{{B}}");
     perm(&mut g, P0, EMET);
-    assert_eq!(gycast::price(&g, P0, rona, 0).0, 0);
+    assert_eq!(parts::gycast_price(&g, P0, rona, 0).0, 0);
 }
 
 // ------------------------------------------------------------------ where a countered or exile-marked spell goes
@@ -477,7 +478,7 @@ fn noctis_metamorph_pays_both_life_costs() {
     lands(&mut g, P0, "Swamp", 3, false);
     let before = g.player(P0).life;
     let w = one_way(&g, c);
-    assert_eq!(gycast::price(&g, P0, c, 0), (3, String::new()), "the Phyrexian symbol is left out of the mana");
+    assert_eq!(parts::gycast_price(&g, P0, c, 0), (3, String::new()), "the Phyrexian symbol is left out of the mana");
     assert!(gycast::ai_cast(&mut g, P0, c, &w).unwrap());
     assert_eq!(g.player(P0).life, before - 5, "2 for {{U/P}} and 3 for Noctis");
 }
@@ -629,12 +630,20 @@ fn the_look_ahead_lets_memory_lapse_decide_before_an_exile_instead_mark() {
 
 #[test]
 fn sacrifice_flashback_still_pays_mana_taxes() {
-    use sim_core::human::legal::{self, GyKind};
+    use sim_core::human::legal::GyKind;
     let mut g = game();
     let c = grave(&mut g, P0, "Dread Return");
-    assert_eq!(legal::gy_mode(&g, P0, c), Some((GyKind::Sac3, 0, String::new())), "control: nothing to pay but the creatures");
+    assert_eq!(
+        parts::gy_mode(&g, P0, c),
+        Some((GyKind::Sac3, 0, String::new())),
+        "control: nothing to pay but the creatures"
+    );
     perm(&mut g, P1, "Thalia, Guardian of Thraben");
-    assert_eq!(legal::gy_mode(&g, P0, c), Some((GyKind::Sac3, 1, String::new())), "Thalia: {{1}} for a noncreature spell");
+    assert_eq!(
+        parts::gy_mode(&g, P0, c),
+        Some((GyKind::Sac3, 1, String::new())),
+        "Thalia: {{1}} for a noncreature spell"
+    );
 }
 
 #[test]
@@ -672,7 +681,7 @@ fn krrik_does_not_drop_the_black_pips_of_an_alternative_cost() {
     perm(&mut g, P0, "K'rrik, Son of Yawgmoth");
     let woe = grave(&mut g, P0, "Woe Strider");
     lands(&mut g, P0, "Swamp", 4, false); // {3}{B}{B} is five mana
-    assert_eq!(sim_core::engine::mana::cost_of_alt(&g, P0, woe, 3, "BB"), (3, "BB".to_string()));
+    assert_eq!(parts::cost_of_alt(&g, P0, woe, 3, "BB"), (3, "BB".to_string()));
 }
 
 #[test]

@@ -730,7 +730,7 @@ fn sunforger_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let ctx = spell_targets(g, p, c, None);
     crate::glog!(g, "    {} casts {} without paying its mana cost (Sunforger)", pname(g, p), cname(g, c));
     let casts = g.player(p).spells_this_turn;
-    if crate::engine::cast::cast_allowed(g, p, c, "lib") && crate::engine::cast::pay_free(g, p, c)? {
+    if crate::engine::cast::cast_allowed(g, p, c, "lib") && crate::engine::cast::pay_free(g, p, c)?.ok() {
         cast_card(g, p, c, "lib", ctx)?;
     }
     // not cast (forbidden, a cost increase unpaid, no target): the card stays in the library (the search shuffled it)

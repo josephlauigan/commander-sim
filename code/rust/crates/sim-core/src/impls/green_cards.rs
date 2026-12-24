@@ -475,7 +475,7 @@ fn plot_free(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    if !crate::engine::cast::pay_free(g, p, c)? {
+    if !crate::engine::cast::pay_free(g, p, c)?.ok() {
         return Ok(false);
     }
     clear_mark(g, p, c);
@@ -575,7 +575,7 @@ fn lifestream_cast_foretold(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    if !crate::engine::mana::pay_cast(g, p, c, 4, "G")? {
+    if !crate::engine::mana::pay_cast(g, p, c, 4, "G")?.ok() {
         return Ok(false);
     }
     clear_mark(g, p, c);
@@ -646,8 +646,8 @@ fn spider_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
     if post.is_none() || g.active != Some(p) || !crate::engine::mana::can_pay_cast(g, p, c, 2, "G") {
         return Ok(vec![]);
     }
-    let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-    if crate::engine::mana::can_pay_cast(g, p, c, gn, &pips) {
+    let cost = crate::engine::mana::cost_of(g, p, c);
+    if crate::engine::mana::can_pay_spell(g, p, c, &cost, false) {
         return Ok(vec![]); // cast it for its mana cost
     }
     let Some((m, lose)) = web_victim(g, p) else { return Ok(vec![]) };
@@ -678,7 +678,7 @@ fn spider_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    if !crate::engine::mana::pay_cast(g, p, c, 2, "G")? {
+    if !crate::engine::mana::pay_cast(g, p, c, 2, "G")?.ok() {
         return Ok(false);
     }
     crate::glog!(g, "  {} returns {} to hand (web-slinging)", pname(g, p), g.perm(m).name);
@@ -764,11 +764,11 @@ fn castable(g: &Game, p: PlayerId, c: CardId) -> bool {
 
 fn radical_down(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let (n, pips) = crate::engine::mana::cost_of_alt(g, p, c, 3, ""); // {3} with the cost increases
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, n, &pips, false) || !castable(g, p, c) {
+    let n_cost = crate::engine::mana::cost_of_alt(g, p, c, 3, ""); // {3} with the cost increases
+    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, &n_cost, false) || !castable(g, p, c) {
         return Ok(false);
     }
-    if !crate::engine::mana::pay_spell(g, p, c, n, &pips, false)? {
+    if !crate::engine::mana::pay_spell(g, p, c, &n_cost, false)?.ok() {
         return Ok(false);
     }
     let pl = g.player_mut(p);

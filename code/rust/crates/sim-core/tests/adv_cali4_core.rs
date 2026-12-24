@@ -9,6 +9,7 @@ use sim_core::ids::PlayerId;
 use sim_core::impls::{combos, doomsday, t6_plans};
 use sim_core::settings::{AiMode, Profile, Settings};
 use sim_core::state::Game;
+use sim_core::testkit::parts::can_pay_spell;
 use sim_core::testkit::*;
 use std::sync::Arc;
 
@@ -252,7 +253,6 @@ fn adv5_the_gate_end_to_end_cover_only_for_a_seat_that_casts_it() {
 
 /// the body of `go_risk_covered` on origin/main (f5dd0a30), re-implemented from public pieces
 fn old_go_risk_covered(g: &Game, p: PlayerId, covered: bool) -> f64 {
-    use sim_core::engine::mana::can_pay_spell;
     use sim_core::tag::Tag;
     let mut miss = 1.0;
     for q in g.opps(p) {

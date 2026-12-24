@@ -487,7 +487,7 @@ fn damn_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let paid = crate::engine::mana::pay_cast(g, p, c, 2, "WW");
-    if !paid? {
+    if !paid?.ok() {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx { overload: true, ..Ctx::default() })?;

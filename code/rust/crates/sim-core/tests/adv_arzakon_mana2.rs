@@ -1,6 +1,7 @@
 //! Independent probes of dd15c5b0 against Oracle text in the local Scryfall cache.
 mod deck_fixture;
 use deck_fixture::table;
+use sim_core::testkit::parts;
 mod play_common;
 use play_common::*;
 use sim_core::cards::Colors;
@@ -183,8 +184,8 @@ fn workshop_granted_mana_is_unrestricted() {
     lands(&mut g, P0, "Mishra's Workshop", 1, false);
     grant(&mut g, "Chromatic Lantern");
     let c = card(&g, "Swords to Plowshares");
-    assert!(mana::can_pay_spell(&g, P0, c, 0, "W", false), "restriction belongs to Workshop's own ability");
-    assert!(mana::pay_spell(&mut g, P0, c, 0, "W", false).unwrap());
+    assert!(parts::can_pay_spell(&g, P0, c, 0, "W", false), "restriction belongs to Workshop's own ability");
+    assert!(parts::pay_spell(&mut g, P0, c, 0, "W", false).unwrap());
 }
 
 #[test]
@@ -282,8 +283,8 @@ fn confluence_locks_grants_and_estimates_agree() {
                 assert_eq!(mana::total_mana(&g, P0, false), u32::from(expected));
                 let spell = card(&g, "Swords to Plowshares");
                 assert_eq!(mana::total_mana_spell(&g, P0, spell, false), u32::from(expected));
-                assert_eq!(mana::can_pay_spell(&g, P0, spell, 0, "W", false), expected);
-                assert_eq!(mana::pay_spell(&mut g, P0, spell, 0, "W", false).unwrap(), expected);
+                assert_eq!(parts::can_pay_spell(&g, P0, spell, 0, "W", false), expected);
+                assert_eq!(parts::pay_spell(&mut g, P0, spell, 0, "W", false).unwrap(), expected);
                 assert_eq!(g.player(P0).life, life - i32::from(expected && effect.is_empty()));
             }
         }
@@ -401,8 +402,8 @@ fn confluence_x_estimate_matches_a_payable_cost_under_locks() {
                 let c = card(&g, "Exsanguinate");
                 let x = sim_core::ai::brain::max_x(&g, P0, c, 1, false);
                 assert_eq!(x, i32::from(free || (!locked && life > 1)));
-                let (gn, pips) = mana::cost_of_x(&g, P0, c, x);
-                assert!(mana::pay_spell(&mut g, P0, c, gn, &pips, false).unwrap());
+                let (gn, pips) = parts::cost_of_x(&g, P0, c, x);
+                assert!(parts::pay_spell(&mut g, P0, c, gn, &pips, false).unwrap());
             }
         }
     }

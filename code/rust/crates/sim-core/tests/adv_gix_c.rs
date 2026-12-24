@@ -15,6 +15,7 @@ use sim_core::hooks::{Call, Event, Src, TrigAct};
 use sim_core::ids::CardId;
 use sim_core::impls::madness;
 use sim_core::state::{Ctx, DataKey, Step};
+use sim_core::testkit::parts;
 use std::cell::RefCell;
 use std::sync::Arc;
 
@@ -411,17 +412,17 @@ fn jet_medallion_and_other_price_changes_apply_to_every_madness_cost_and_nothing
     let vis = hand(&mut g, P0, &[VISITOR])[0];
     let baron = hand(&mut g, P0, &[BARON])[0];
     let slick = hand(&mut g, P0, &[SLICK])[0];
-    let plain = |g: &Game, c: CardId| mana::cost_of(g, P0, c);
+    let plain = |g: &Game, c: CardId| parts::cost_of(g, P0, c);
     let before: Vec<_> = [imp, vis, baron, slick].iter().map(|&c| plain(&g, c)).collect();
-    assert_eq!(madness::priced(&g, P0, imp), Some((0, "B".into())));
-    assert_eq!(madness::priced(&g, P0, vis), Some((1, "B".into())));
-    assert_eq!(madness::priced(&g, P0, baron), Some((2, "B".into())));
-    assert_eq!(madness::priced(&g, P0, slick), Some((3, "B".into())));
+    assert_eq!(parts::madness_priced(&g, P0, imp), Some((0, "B".into())));
+    assert_eq!(parts::madness_priced(&g, P0, vis), Some((1, "B".into())));
+    assert_eq!(parts::madness_priced(&g, P0, baron), Some((2, "B".into())));
+    assert_eq!(parts::madness_priced(&g, P0, slick), Some((3, "B".into())));
     perm(&mut g, P0, "Jet Medallion");
-    assert_eq!(madness::priced(&g, P0, vis), Some((0, "B".into())), "{{1}}{{B}} less {{1}}");
-    assert_eq!(madness::priced(&g, P0, baron), Some((1, "B".into())));
-    assert_eq!(madness::priced(&g, P0, slick), Some((2, "B".into())));
-    assert_eq!(madness::priced(&g, P0, imp), Some((0, "B".into())), "the pips are never reduced");
+    assert_eq!(parts::madness_priced(&g, P0, vis), Some((0, "B".into())), "{{1}}{{B}} less {{1}}");
+    assert_eq!(parts::madness_priced(&g, P0, baron), Some((1, "B".into())));
+    assert_eq!(parts::madness_priced(&g, P0, slick), Some((2, "B".into())));
+    assert_eq!(parts::madness_priced(&g, P0, imp), Some((0, "B".into())), "the pips are never reduced");
     // the hard-cast costs read the card's own cost as before: only the Medallion's {1}
     let after: Vec<_> = [imp, vis, baron, slick].iter().map(|&c| plain(&g, c)).collect();
     for (b, a) in before.iter().zip(&after) {
@@ -436,7 +437,7 @@ fn trinisphere_and_a_tax_apply_to_a_madness_cost() {
     let imp = hand(&mut g, P0, &[IMP])[0];
     perm(&mut g, P1, "Trinisphere");
     // {B} costs at least three mana in all
-    let (gn, pips) = madness::priced(&g, P0, imp).unwrap();
+    let (gn, pips) = parts::madness_priced(&g, P0, imp).unwrap();
     assert_eq!(gn + pips.chars().count() as u32, 3, "Trinisphere: {gn} {pips}");
     // Trinisphere makes the Imp uncastable with two lands, castable with three
     let mut g = gix_table();
@@ -638,7 +639,7 @@ fn dark_withering_hard_cast_at_instant_speed_for_four_b_b() {
     lands(&mut g, P0, "Swamp", 6, false);
     let w = hand(&mut g, P0, &[WITHERING])[0];
     assert!(cast::castable(&g, P0, w, "hand"), "an instant: castable on the opponent's turn");
-    assert_eq!(mana::cost_of(&g, P0, w), (4, "BB".to_string()));
+    assert_eq!(parts::cost_of(&g, P0, w), (4, "BB".to_string()));
     let blue = perm(&mut g, P1, "Mulldrifter");
     cast::cast_card(&mut g, P0, w, "hand", Ctx { target: Some(blue), ..Ctx::default() }).unwrap();
     assert!(!g.perm(blue).on_bf);
@@ -1470,9 +1471,9 @@ fn cost_of_alt_leaves_every_ordinary_cost_alone() {
     perm(&mut g, P1, "Trinisphere");
     for n in [IMP, VISITOR, WITHERING, SLICK, BARON, HYMN, "Dark Ritual", "Grave Titan"] {
         let c = hand(&mut g, P0, &[n])[0];
-        let a = mana::cost_of(&g, P0, c);
-        let _ = mana::cost_of_alt(&g, P0, c, 0, "B");
-        assert_eq!(mana::cost_of(&g, P0, c), a, "{n}");
+        let a = parts::cost_of(&g, P0, c);
+        let _ = parts::cost_of_alt(&g, P0, c, 0, "B");
+        assert_eq!(parts::cost_of(&g, P0, c), a, "{n}");
     }
 }
 

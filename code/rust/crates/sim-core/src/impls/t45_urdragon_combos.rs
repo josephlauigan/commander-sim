@@ -46,6 +46,7 @@ use super::t6_combos_godo::{affordable, bf, bf_last, cname, cost, in_hand, in_li
 use crate::cards::Colors;
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::life::check_state;
+use crate::engine::mana::cost_of;
 use crate::engine::mana::{can_pay_spell, pay_spell};
 use crate::engine::repl;
 use crate::engine::zones::{TOKEN_CAP, Tokens, enter_token_copy_with, make_tokens};
@@ -189,8 +190,8 @@ pub fn spark_hold_shape(g: &Game, p: PlayerId) -> bool {
 /// the few with special rules are left out, so the answer can only err towards "not payable".
 fn payable_next_turn(g: &Game, p: PlayerId, c: CardId) -> bool {
     use crate::engine::mana::{cost_of, land_card_unit, mana_units, next_turn_mana, units_pay_with_rituals};
-    let (gn, pips) = cost_of(g, p, c);
-    if next_turn_mana(g, p) < gn + pips.len() as u32 {
+    let cost = cost_of(g, p, c);
+    if next_turn_mana(g, p) < cost.total() {
         return false;
     }
     let pl = g.player(p);
@@ -202,13 +203,13 @@ fn payable_next_turn(g: &Game, p: PlayerId, c: CardId) -> bool {
     }
     u.extend(crate::engine::mana::next_turn_perm_units(g, p));
     let skip = [c];
-    if units_pay_with_rituals(g, p, &u, gn, &pips, &skip) {
+    if units_pay_with_rituals(g, p, &u, cost.generic(), cost.pips(), &skip) {
         return true;
     }
     pl.hand.iter().copied().filter(|&h| g.db.get(h).land).any(|h| {
         let mut v = u.clone();
         v.push(land_card_unit(g, p, h));
-        units_pay_with_rituals(g, p, &v, gn, &pips, &skip)
+        units_pay_with_rituals(g, p, &v, cost.generic(), cost.pips(), &skip)
     })
 }
 
@@ -229,11 +230,13 @@ fn cast_from_hand(g: &mut Game, p: PlayerId, name: &str) -> Res<bool> {
     if !castable(g, p, c, "hand") {
         return Ok(false);
     }
-    let (gn, pips) = cost(g, p, c);
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !can_pay_spell(g, p, c, &cost, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_spell(g, p, c, &cost, false)?.checked() {
+        return Ok(false);
+    }
     g.combo_spell = true;
     let r = cast_card(g, p, c, "hand", Ctx::default());
     g.combo_spell = false;
@@ -334,11 +337,13 @@ fn miirym_keys(g: &Game, p: PlayerId) -> Vec<PermId> {
 /// the hasty token Garths (twice as many with Doubling Season; not legendary, exiled at the end step)
 fn cast_twinflame(g: &mut Game, p: PlayerId) -> Res<bool> {
     let (Some(c), Some(target)) = (in_hand(g, p, TWINFLAME), spark_garth(g, p)) else { return Ok(false) };
-    let (gn, pips) = cost(g, p, c);
-    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, &cost, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_spell(g, p, c, &cost, false)?.checked() {
+        return Ok(false);
+    }
     let hand = &mut g.player_mut(p).hand;
     if let Some(i) = hand.iter().position(|&x| x == c) {
         hand.remove(i);
@@ -396,11 +401,13 @@ fn cast_regrowth_copy(g: &mut Game, p: PlayerId) -> Res<bool> {
     if !g.player(p).gy.iter().any(|&c| cname(g, c) == TWINFLAME) {
         return Ok(false);
     }
-    let (gn, pips) = cost(g, p, rg);
-    if !can_pay_spell(g, p, rg, gn, &pips, false) {
+    let cost = cost_of(g, p, rg);
+    if !can_pay_spell(g, p, rg, &cost, false) {
         return Ok(false);
     }
-    pay_spell(g, p, rg, gn, &pips, false)?;
+    if !pay_spell(g, p, rg, &cost, false)?.checked() {
+        return Ok(false);
+    }
     if g.over {
         return Ok(false);
     }

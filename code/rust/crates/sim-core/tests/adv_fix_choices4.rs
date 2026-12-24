@@ -9,6 +9,7 @@ use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::impls::combos;
 use sim_core::settings::Profile;
 use sim_core::state::{Ctx, DataKey, Game, Step, Val};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 use std::sync::Arc;
 
@@ -453,7 +454,7 @@ fn a_persons_earlier_coloured_payment_does_not_colour_a_pitched_spells_tax() {
     let c = hand(&mut g, P, &["Snapback", "Ponder"])[0];
     pool(&mut g, P, "C");
     let at = Some(card(&g, "Opt"));
-    assert!(altcost::pay_alt(&mut g, P, c, at).unwrap());
+    assert!(altcost::pay_alt(&mut g, P, c, at).unwrap().ok());
     let (spent, coloured) = cast::take_mana_record(&mut g, P);
     assert_eq!((spent, coloured), (1, false), "one colourless mana was spent on Snapback");
 }
@@ -466,7 +467,7 @@ fn creatures_tapped_for_convoke_are_no_mana_spent() {
         ready_perm(&mut g, P, "Sram, Senior Edificer");
     }
     let c = hand(&mut g, P, &["Triplicate Spirits"])[0];
-    assert!(sim_core::engine::mana::pay_spell(&mut g, P, c, 3, "WW", true).unwrap());
+    assert!(parts::pay_spell(&mut g, P, c, 3, "WW", true).unwrap());
     assert_eq!(cast::take_mana_record(&mut g, P).0, 0);
 }
 
@@ -478,7 +479,7 @@ fn a_free_five_drop_is_not_five_mana_spent() {
     let n = g.player(Q).library.len();
     let c = hand(&mut g, P, &["Misdirection", "Ponder"])[0];
     let at = Some(card(&g, "Opt"));
-    assert!(altcost::pay_alt(&mut g, P, c, at).unwrap());
+    assert!(altcost::pay_alt(&mut g, P, c, at).unwrap().ok());
     g.player_mut(P).hand.retain(|&x| x != c);
     let _ = cast::cast_unstacked(&mut g, P, c).unwrap();
     assert_eq!(n - g.player(Q).library.len(), 3, "no mana was spent on the Misdirection");
@@ -511,7 +512,7 @@ fn hosers_read_the_record_of_the_payment_that_was_made() {
                     } else {
                         lands(&mut g, P, if paid == "C" { "Darksteel Citadel" } else { "Mountain" }, 1, false);
                     }
-                    assert!(cast::pay_free(&mut g, P, c).unwrap(), "{h} {paid} human {human}");
+                    assert!(cast::pay_free(&mut g, P, c).unwrap().ok(), "{h} {paid} human {human}");
                 }
                 cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
                 assert_eq!(!has(&g, P, "Mox Amber"), want, "{h}: {{{paid}}} paid, human {human}");
@@ -587,7 +588,7 @@ fn declining_a_free_casts_tax_costs_nothing() {
     person(&mut g, P, &[("cost increase", "no")]);
     pool(&mut g, P, "RR");
     let c = hand(&mut g, P, &["Sol Ring"])[0];
-    assert!(!cast::pay_free(&mut g, P, c).unwrap());
+    assert!(!cast::pay_free(&mut g, P, c).unwrap().ok());
     assert_eq!(g.player(P).pool.total(), 2);
     assert_eq!(zone_of(&g, c), ["0hand"]);
     assert_eq!(cast::take_mana_record(&mut g, P), (0, false));
@@ -880,7 +881,7 @@ fn split_halves_can_hit_artifact_and_enchantment_lands() {
     lands(&mut g, Q, "Darksteel Citadel", 1, false);
     lands(&mut g, Q, "Urza's Saga", 1, false);
     let c = hand(&mut g, P, &["Wear // Tear"])[0];
-    let open = sim_core::impls::split::open(&g, P, c, &|_, _, _| true);
+    let open = sim_core::impls::split::open(&g, P, c, &|_, _| true);
     let modes: Vec<&str> = open.iter().map(|w| w.mode).collect();
     assert_eq!(modes, ["wear", "tear", "fuse"]);
 }

@@ -3,12 +3,12 @@
 use sim_core::ai::act::perform;
 use sim_core::ai::brain::{self, Situation};
 use sim_core::engine::combat::{attack_triggers, can_block};
-use sim_core::engine::mana::cost_of;
 use sim_core::engine::values::{epow, etgh};
 use sim_core::engine::zones::die;
 use sim_core::hooks::Opt;
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::state::{Ctx, Game};
+use sim_core::testkit::parts::cost_of;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);

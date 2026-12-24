@@ -368,9 +368,9 @@ pub fn mana_held(g: &mut Game, p: PlayerId) {
         if !is_mana_card(g, c) || !makes_mana_now(g, p, c) {
             continue;
         }
-        let (cg, cp) = crate::engine::mana::cost_of(g, p, c);
+        let cost = crate::engine::mana::cost_of(g, p, c);
         g.pay_for = Some(c);
-        let ok = crate::engine::mana::can_pay_spell(g, p, c, cg, &cp, false);
+        let ok = crate::engine::mana::can_pay_spell(g, p, c, &cost, false);
         g.pay_for = None;
         if !ok {
             continue;

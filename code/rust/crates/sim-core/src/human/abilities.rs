@@ -379,7 +379,7 @@ fn basalt_loop(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Why> {
             "The loop needs Basalt Monolith and Rings of Brighthearth, and {5} in all to start it.".into(),
         ));
     };
-    if !mana::pay_tax_ask(g, p, 5, "the Basalt Monolith loop", None)? {
+    if !mana::pay_tax_ask(g, p, 5, "the Basalt Monolith loop", None)?.ok() {
         return Ok(Some("Can't pay the {5} to start the loop.".into()));
     }
     crate::glog!(g, "  {} starts the loop: Basalt Monolith and Rings of Brighthearth", g.player(p).name);
@@ -442,7 +442,7 @@ fn pa_loop(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
                 .into(),
         ));
     };
-    if need > 0 && !mana::pay_tax_ask(g, p, need, "the Monolith loop", None)? {
+    if need > 0 && !mana::pay_tax_ask(g, p, need, "the Monolith loop", None)?.ok() {
         return Ok(Some(format!("Can't pay the {{{need}}} to start the loop.")));
     }
     crate::glog!(g, "  {} starts the loop: {} with Power Artifact", g.player(p).name, g.perm(mono).name);

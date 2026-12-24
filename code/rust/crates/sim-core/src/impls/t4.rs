@@ -411,7 +411,7 @@ fn shinobi(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i3
         }
         if def.perm {
             // "play them": a permanent card is cast
-            if !crate::engine::cast::ai_wastes_free_cast(g, p, c) && crate::engine::cast::pay_free(g, p, c)? {
+            if !crate::engine::cast::ai_wastes_free_cast(g, p, c) && crate::engine::cast::pay_free(g, p, c)?.ok() {
                 g.player_mut(d).exile.take(c);
                 g.last_x = 0; // X is 0
                 if !cast_card(g, p, c, "exile", Ctx { owner: Some(d), ..Ctx::default() })? {
@@ -420,7 +420,7 @@ fn shinobi(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i3
             }
         } else if (def.instant || def.sorcery)
             && !crate::engine::cast::ai_wastes_free_cast(g, p, c)
-            && crate::engine::cast::pay_free(g, p, c)?
+            && crate::engine::cast::pay_free(g, p, c)?.ok()
         {
             g.player_mut(d).exile.take(c);
             g.player_mut(p).hand.push(c);
@@ -450,7 +450,7 @@ fn oni(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i32) -
     }
     let cs = cards(g);
     let Some(c) = max_by(&cs, |c| card_worth(g, d, c, false)) else { return Ok(()) };
-    if !crate::engine::cast::pay_free(g, p, c)? {
+    if !crate::engine::cast::pay_free(g, p, c)?.ok() {
         return Ok(()); // a cost increase is unpaid: not cast
     }
     remove_first(&mut g.player_mut(d).hand, c);
@@ -880,7 +880,9 @@ fn chandra_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     let (gen_, pips) = (d.generic, d.pips.to_string());
     if !d.land && crate::engine::mana::can_pay_cast(g, p, c, gen_, &pips) && !d.tag(Tag::Ctr) {
         g.player_mut(p).hand.push(c);
-        crate::engine::mana::pay_cast(g, p, c, gen_, &pips)?;
+        if !crate::engine::mana::pay_cast(g, p, c, gen_, &pips)?.checked() {
+            return Ok(());
+        }
         cast_card(g, p, c, "hand", Ctx::default())?;
     } else {
         g.player_mut(p).exile.push(c);
@@ -1338,7 +1340,7 @@ fn scepter_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if crate::human::is_human(g, p) {
         crate::engine::cast::clear_mana_record(g);
         person_copy(g, p, c)?;
-    } else if crate::engine::cast::pay_free(g, p, c)? {
+    } else if crate::engine::cast::pay_free(g, p, c)?.ok() {
         g.last_x = 0; // X is 0
         crate::glog!(g, "  {} casts a copy of {} with Isochron Scepter", pname(g, p), n);
         let ctx = Ctx { target: (arg >= 0).then_some(PermId(arg as u32)), ..Ctx::default() };
@@ -1373,7 +1375,7 @@ fn person_copy(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         return Ok(());
     }
     let Some((ctx, costs)) = crate::human::triggers_t1::free_cast(g, p, c)? else { return Ok(()) };
-    if !crate::engine::cast::pay_free(g, p, c)? {
+    if !crate::engine::cast::pay_free(g, p, c)?.ok() {
         return Ok(()); // a cost increase is unpaid: the copy is not cast
     }
     let spent = crate::engine::cast::take_mana_record(g, p);

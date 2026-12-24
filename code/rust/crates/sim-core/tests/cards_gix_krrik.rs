@@ -8,6 +8,7 @@ use sim_core::engine::{cast, turn, values};
 use sim_core::human::legal;
 use sim_core::impls::{krrik, sephfs_cards};
 use sim_core::state::{Ctx, DataKey};
+use sim_core::testkit::parts;
 
 const GIX: &str = "The Cruelty of Gix";
 const KRRIK: &str = "K'rrik, Son of Yawgmoth";
@@ -211,7 +212,7 @@ fn phyrexian_pips_stop_paying_life_at_ten() {
     g.player_mut(P0).life = 12;
     lands(&mut g, P0, "Swamp", 4, false);
     let c = hand(&mut g, P0, &[KRRIK])[0];
-    let (_, pips) = sim_core::engine::mana::cost_of(&g, P0, c);
+    let (_, pips) = parts::cost_of(&g, P0, c);
     assert_eq!(pips.len(), 2, "two {{B/P}} are left to pay with mana: {pips}");
     assert!(!brain::do_cast(&mut g, P0, c, None).unwrap_or(false), "4 Swamps can't pay {{4}}{{B}}{{B}}");
     assert_eq!(g.player(P0).life, 12);

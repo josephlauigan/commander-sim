@@ -11,6 +11,7 @@
 
 use crate::cards::{CardDb, Types};
 use crate::engine::cast::discard_worst;
+use crate::engine::cost::Paid;
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, total_mana};
 use crate::engine::stack::{ability_run, ability_run_w, ability_window, trigger_window};
@@ -338,7 +339,7 @@ fn mirror_pay(g: &mut Game, src: Src, o: PlayerId, c: CardId, worth: f64) -> Res
             return Ok(false);
         }
         let prompt = format!("Mirrorworks: pay {{2}} to create a token copy of {}?", g.db.get(c).name);
-        return crate::human::mana::pay_tax_ask(g, o, 2, "Mirrorworks", Some(prompt));
+        return crate::human::mana::pay_tax_ask(g, o, 2, "Mirrorworks", Some(prompt)).map(Paid::ok);
     }
     if !art_card(g, c) || worth < 1.0 || !can_pay(g, o, 2, "", false) {
         return Ok(false);
@@ -407,9 +408,9 @@ fn forge_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
     {
         let s = crate::ai::brain::Situation::new(g, p);
         if let Some(u) = crate::ai::brain::card_utility(g, p, &s, top) {
-            let (cg, cp) = cost_of(g, p, top);
+            let cost = cost_of(g, p, top);
             g.pay_for = Some(top);
-            let ok = can_pay_spell(g, p, top, cg, &cp, false)
+            let ok = can_pay_spell(g, p, top, &cost, false)
                 && (!g.cast_checks() || crate::engine::cast::castable(g, p, top, "lib"));
             g.pay_for = None;
             if ok {

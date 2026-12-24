@@ -85,8 +85,8 @@ pub fn cube_choose(
             if d.land || d.cmc as i32 > cap || !crate::engine::cast::castable(g, p, c, "lib") {
                 return false;
             }
-            let (n, _) = crate::engine::mana::cost_of_free(g, p, c);
-            n == 0 || mana::can_tap_to_pay(g, p, n, "")
+            let n_cost = crate::engine::mana::cost_of_free(g, p, c);
+            n_cost.generic() == 0 || mana::can_tap_to_pay(g, p, n_cost.generic(), "")
         })
         .collect();
     if ok.is_empty() {
@@ -101,7 +101,7 @@ pub fn cube_choose(
     let Some((ctx, costs)) = super::triggers_t1::free_cast(g, p, c)? else { return Ok(None) };
     let name = cards_name(g, c).to_string();
     let prompt = move |n: u32| format!("Cosmic Cube: pay {{{n}}} (a cost increase) to cast {name} free?");
-    if !crate::engine::cast::pay_free_asking(g, p, c, Some(&prompt))? {
+    if !crate::engine::cast::pay_free_asking(g, p, c, Some(&prompt))?.ok() {
         return Ok(None); // the cost increase is declined or can't be paid
     }
     Ok(Some((c, ctx, costs)))
@@ -686,10 +686,10 @@ pub fn dualcaster_flash(g: &mut Game, p: PlayerId, c: CardId, spell: CardId, ctx
     if !(sd.instant || sd.sorcery) {
         return Ok(Some(format!("Dualcaster Mage copies an instant or sorcery spell; {} is not one.", sd.name)));
     }
-    if let Some(why) = mana::card_cost_problem(g, p, c, 1, "RR") {
+    let cost = crate::engine::mana::named_cost(g, p, c, 1, "RR");
+    if let Some(why) = mana::pay_card_from_pool(g, p, c, &cost) {
         return Ok(Some(format!("Can't cast Dualcaster Mage. {why}")));
     }
-    mana::pay_card_from_pool(g, p, c, 1, "RR");
     crate::glog!(g, "  {} flashes in Dualcaster Mage to copy {}", pname(g, p), cards_name(g, spell));
     if crate::engine::cast::cast_card(g, p, c, "hand", Default::default())?
         && !g.over

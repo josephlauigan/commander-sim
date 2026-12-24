@@ -730,8 +730,8 @@ pub fn tutor_pick(g: &Game, p: PlayerId, ok: impl Fn(CardId) -> bool) -> Option<
 const EQUIP_COST: [(&str, u32); 3] = [("Lightning Greaves", 0), ("Swiftfoot Boots", 1), ("Whispersilk Cloak", 2)];
 
 fn can_pay_any(g: &Game, p: PlayerId, c: CardId) -> bool {
-    let (cg, cp) = cost_of(g, p, c);
-    can_pay_spell(g, p, c, cg, &cp, false) && castable(g, p, c, "hand")
+    let cost = cost_of(g, p, c);
+    can_pay_spell(g, p, c, &cost, false) && castable(g, p, c, "hand")
 }
 
 /// what p pays to equip the protection Equipment `e` (printed `base`): the Aura's {2} off, never under {1}; {0} stays {0}
@@ -927,8 +927,8 @@ pub fn spell_options(g: &Game, p: PlayerId, s: &Situation, post: Option<bool>) -
         let fill = t.str(Tag::Fill);
         let payable = || {
             castable(g, p, c, "hand") && {
-                let (cg, cp) = cost_of(g, p, c);
-                can_pay_spell(g, p, c, cg, &cp, false)
+                let cost = cost_of(g, p, c);
+                can_pay_spell(g, p, c, &cost, false)
             }
         };
         if fill == Some("grisly")
@@ -1059,11 +1059,13 @@ fn card_arg(arg: i64) -> CardId {
 /// cast a card from hand for its cost (`cost_of`: taxes included), no choices
 fn plain_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = card_arg(arg);
-    let (gn, pips) = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, &cost, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_spell(g, p, c, &cost, false)?.checked() {
+        return Ok(false);
+    }
     crate::engine::cast::cast_card(g, p, c, "hand", Ctx::default())?;
     Ok(true)
 }
@@ -1072,7 +1074,7 @@ fn plain_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 fn dispute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     use crate::engine::cast::Fodder;
     let c = card_arg(arg);
-    let (gn, pips) = cost_of(g, p, c);
+    let cost = cost_of(g, p, c);
     let fod = sac_fodder(g, p, "artifact or creature", None);
     if !g.player(p).hand.contains(&c) || fod.is_none() {
         return Ok(false);
@@ -1084,14 +1086,16 @@ fn dispute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if tre {
         g.player_mut(p).sac_treasure();
     }
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !can_pay_spell(g, p, c, &cost, false) {
         if tre {
             g.player_mut(p).treasures += 1;
             g.player_mut(p).tapped_treasures = saved;
         }
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_spell(g, p, c, &cost, false)?.checked() {
+        return Ok(false);
+    }
     let spent = crate::engine::cast::take_mana_record(g, p);
     match fod.unwrap() {
         Fodder::Treasure => {
@@ -1116,11 +1120,13 @@ fn reanimate(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let cd = CardId(((arg >> 16) & 0xffff) as u16);
     let src = PlayerId(((arg >> 32) & 0xff) as u8);
     let v = (arg >> 40) as f64 / 100.0;
-    let (gn, pips) = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !g.player(src).gy.contains(&cd) || !can_pay_spell(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !g.player(p).hand.contains(&c) || !g.player(src).gy.contains(&cd) || !can_pay_spell(g, p, c, &cost, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_spell(g, p, c, &cost, false)?.checked() {
+        return Ok(false);
+    }
     if !g.hooks.is_empty() && crate::cardcode::gy_response(g, p, v, src)? {
         decks::remove_from_hand(g, p, c);
         g.player_mut(p).gy.push(c);
@@ -1196,12 +1202,14 @@ fn primal_might(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 /// None: not cast. Some(false): cast and countered as it was cast
 fn wildspeaker_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<bool>> {
-    let (gn, pips) = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, &cost, false) {
+        return Ok(None);
+    }
+    if !pay_spell(g, p, c, &cost, false)?.checked() {
         return Ok(None);
     }
     decks::remove_from_hand(g, p, c);
-    pay_spell(g, p, c, gn, &pips, false)?;
     let through = crate::engine::cast::cast_unstacked(g, p, c)?;
     crate::engine::cast::spent_spell(g, p, c, &through)?;
     Ok(Some(through.resolves))
@@ -1465,9 +1473,9 @@ fn use_protector(g: &mut Game, p: PlayerId, i: usize, src: Option<PermId>, m: Op
             let wasted = crate::engine::cast::ai_wastes_free_cast(g, p, c);
             let free = ((free_cmd && commander_out(g, p)) || notw) && !wasted;
             let (cg, cp) = cost.unwrap();
-            let (cg, cp) = crate::engine::mana::cost_of_alt(g, p, c, cg, cp); // cost increases apply (CR 601.2f)
+            let cost = crate::engine::mana::cost_of_alt(g, p, c, cg, cp); // cost increases apply (CR 601.2f)
             // --- Tiers 4/5 (winota): Flare of Fortitude's alternative cost, a nontoken white creature
-            let fodder = if !free && !can_pay_spell(g, p, c, cg, &cp, false) {
+            let fodder = if !free && !can_pay_spell(g, p, c, &cost, false) {
                 match crate::impls::t45_winota::flare_fodder(g, p, name, None).filter(|_| !wasted) {
                     Some(f) => Some(f),
                     None => return Ok(false),
@@ -1476,7 +1484,7 @@ fn use_protector(g: &mut Game, p: PlayerId, i: usize, src: Option<PermId>, m: Op
                 None
             };
             // no mana cost (the creature, or the commander's permission): the cost increases are still paid
-            if (free || fodder.is_some()) && !crate::engine::cast::pay_free(g, p, c)? {
+            if (free || fodder.is_some()) && !crate::engine::cast::pay_free(g, p, c)?.ok() {
                 return Ok(false);
             }
             decks::remove_from_hand(g, p, c); // off the hand before paying: a Treasure payment can trigger responses
@@ -1484,8 +1492,9 @@ fn use_protector(g: &mut Game, p: PlayerId, i: usize, src: Option<PermId>, m: Op
                 let spent = crate::engine::cast::take_mana_record(g, p);
                 die(g, f, "sac")?;
                 crate::engine::cast::put_mana_record(g, spent);
-            } else if !free {
-                pay_spell(g, p, c, cg, &cp, false)?;
+            } else if !free && !pay_spell(g, p, c, &cost, false)?.checked() {
+                g.player_mut(p).hand.push(c); // nothing was paid: the card never left
+                return Ok(false);
             }
             let pl = g.player_mut(p);
             pl.spells_this_turn += 1;

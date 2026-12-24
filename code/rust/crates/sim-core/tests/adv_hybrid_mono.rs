@@ -8,9 +8,10 @@
 
 mod play_common;
 use play_common::*;
-use sim_core::engine::mana::{can_pay_spell, cost_of, cost_of_with, cost_of_x};
 use sim_core::engine::{cast, chars};
 use sim_core::ids::CardId;
+use sim_core::testkit::parts;
+use sim_core::testkit::parts::{can_pay_spell, cost_of, cost_of_with, cost_of_x};
 use sim_core::testkit::{set_commander, table};
 
 const KARN: &str = "Karn, Gilded Guardian";
@@ -323,7 +324,7 @@ fn the_persons_displayed_cost_with_an_empty_pool_follows_the_untapped_lands() {
     seat(&mut g, P0, vec![]);
     let c = hand(&mut g, P0, &[KARN])[0];
     src(&mut g, &[('W', 1), ('U', 1), ('B', 1), ('C', 4)]);
-    let (gn, pips) = sim_core::human::legal::base_cost(&g, P0, c);
+    let (gn, pips) = parts::base_cost(&g, P0, c);
     assert_eq!((gn, sorted(&pips)), (4, "BUW".to_string()), "the displayed cost: {{2}}{{2}}{{W}}{{U}}{{B}}");
 }
 

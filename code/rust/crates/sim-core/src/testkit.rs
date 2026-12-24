@@ -502,3 +502,67 @@ pub fn play_audited(keys: &[&str], seed: u64) -> Game {
 pub fn tier(t: &str) -> Vec<&'static str> {
     decks().iter().filter(|d| d.tier.as_deref() == Some(t)).map(|d| &*d.key).collect()
 }
+
+/// Costs as `(generic, pips)` for tests that state one or read its two parts: the engine's own functions take and
+/// return `engine::cost::Cost`, which card code cannot make or split (the census in `tests/fix_choices7.rs`)
+pub mod parts {
+    use crate::engine::cost::Cost;
+    use crate::engine::mana;
+    use crate::flow::Res;
+    use crate::ids::{CardId, PlayerId};
+    use crate::state::Game;
+
+    type Pair = (u32, String);
+
+    fn of(c: Cost) -> Pair {
+        c.parts()
+    }
+    pub fn cost_of(g: &Game, p: PlayerId, c: CardId) -> Pair {
+        of(mana::cost_of(g, p, c))
+    }
+    pub fn cost_of_x(g: &Game, p: PlayerId, c: CardId, x: i32) -> Pair {
+        of(mana::cost_of_x(g, p, c, x))
+    }
+    pub fn cost_of_with(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str) -> Pair {
+        of(mana::cost_of_with(g, p, c, x, pips))
+    }
+    pub fn cost_of_alt(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Pair {
+        of(mana::cost_of_alt(g, p, c, generic, pips))
+    }
+    pub fn cost_of_mode(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Pair {
+        of(mana::cost_of_mode(g, p, c, generic, pips))
+    }
+    pub fn cost_of_free(g: &Game, p: PlayerId, c: CardId) -> Pair {
+        of(mana::cost_of_free(g, p, c))
+    }
+    pub fn base_cost(g: &Game, p: PlayerId, c: CardId) -> Pair {
+        of(crate::human::legal::base_cost(g, p, c))
+    }
+    pub fn gy_mode(g: &Game, p: PlayerId, c: CardId) -> Option<(crate::human::legal::GyKind, u32, String)> {
+        crate::human::legal::gy_mode(g, p, c).map(|(k, cost)| (k, cost.generic(), cost.pips().to_string()))
+    }
+    pub fn gycast_price(g: &Game, p: PlayerId, c: CardId, x: i32) -> Pair {
+        of(crate::engine::gycast::price(g, p, c, x))
+    }
+    pub fn flashback_price(g: &Game, p: PlayerId, c: CardId) -> Option<Pair> {
+        crate::engine::gycast::flashback_price(g, p, c).map(of)
+    }
+    pub fn madness_priced(g: &Game, p: PlayerId, c: CardId) -> Option<Pair> {
+        crate::impls::madness::priced(g, p, c).map(of)
+    }
+    pub fn can_pay_spell(g: &Game, p: PlayerId, c: CardId, gn: u32, pips: &str, convoke: bool) -> bool {
+        mana::can_pay_spell(g, p, c, &Cost::stated(gn, pips), convoke)
+    }
+    pub fn pay_spell(g: &mut Game, p: PlayerId, c: CardId, gn: u32, pips: &str, convoke: bool) -> Res<bool> {
+        Ok(mana::pay_spell(g, p, c, &Cost::stated(gn, pips), convoke)?.ok())
+    }
+    pub fn use_alt(g: &Game, p: PlayerId, c: CardId, spell: Option<CardId>, gn: u32, pips: &str) -> bool {
+        crate::engine::altcost::use_alt(g, p, c, spell, &Cost::stated(gn, pips))
+    }
+    pub fn card_cost_problem(g: &Game, p: PlayerId, c: CardId, gn: u32, pips: &str) -> Option<String> {
+        crate::human::mana::card_cost_problem(g, p, c, &Cost::stated(gn, pips))
+    }
+    pub fn pay_card_from_pool(g: &mut Game, p: PlayerId, c: CardId, gn: u32, pips: &str) -> Option<String> {
+        crate::human::mana::pay_card_from_pool(g, p, c, &Cost::stated(gn, pips))
+    }
+}

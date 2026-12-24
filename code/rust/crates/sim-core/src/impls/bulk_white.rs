@@ -182,11 +182,11 @@ pub fn exit_blocked(g: &Game, b: PermId, a: PermId) -> bool {
 /// cast c face down for {3}: a 2/2 with no abilities (and ward {2} for a disguise card); `arg` is the card
 pub(crate) fn cast_down(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let (n, pips) = crate::engine::mana::cost_of_alt(g, p, c, 3, ""); // {3} with the cost increases
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, n, &pips, false) || !castable(g, p, c, "hand") {
+    let n_cost = crate::engine::mana::cost_of_alt(g, p, c, 3, ""); // {3} with the cost increases
+    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, &n_cost, false) || !castable(g, p, c, "hand") {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, n, &pips, false)? {
+    if !pay_spell(g, p, c, &n_cost, false)?.ok() {
         return Ok(false);
     }
     let pl = g.player_mut(p);
@@ -392,8 +392,8 @@ fn down_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
         return Ok(vec![]);
     }
     let name = name_of(g, c).to_string();
-    let (cg, cp) = cost_of(g, p, c);
-    let normal = crate::engine::mana::can_pay_cast(g, p, c, cg, &cp);
+    let cost = cost_of(g, p, c);
+    let normal = crate::engine::mana::can_pay_spell(g, p, c, &cost, false);
     let (gn, pips) = up_cost(&name).unwrap();
     let u = if name == EXALTED {
         if normal {
@@ -649,8 +649,8 @@ fn rean_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
     if post.is_none() || g.active != Some(p) || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
-    let (cg, cp) = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, cg, &cp, false) {
+    let cost = cost_of(g, p, c);
+    if !can_pay_spell(g, p, c, &cost, false) {
         return Ok(vec![]);
     }
     let Some((v, t)) = best_gy(g, p, name_of(g, c) == RECOMMISSION) else { return Ok(vec![]) };
@@ -736,7 +736,7 @@ pub(crate) fn cast_aura_on(
 ) -> Res<bool> {
     if !castable(g, p, c, "hand")
         || !crate::engine::mana::can_pay_cast(g, p, c, gn, pips)
-        || !crate::engine::mana::pay_cast(g, p, c, gn, pips)?
+        || !crate::engine::mana::pay_cast(g, p, c, gn, pips)?.ok()
     {
         return Ok(false);
     }
@@ -845,7 +845,7 @@ pub fn cast_holy(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     }
     if !castable(g, p, c, "hand")
         || !crate::engine::mana::can_pay_cast(g, p, c, 2, "W")
-        || !crate::engine::mana::pay_cast(g, p, c, 2, "W")?
+        || !crate::engine::mana::pay_cast(g, p, c, 2, "W")?.ok()
     {
         return Ok(false);
     }
@@ -881,10 +881,8 @@ pub fn damage_shield(g: &Game, p: PlayerId) -> bool {
 
 /// foretell {2} (your turn, after combat, mana to spare), cast later from exile for {2}{W}
 fn holy_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post != Some(true)
-        || g.active != Some(p)
-        || foretold_turn(g, p, c).is_some()
-        || !can_pay_spell(g, p, c, 2, "", false)
+    if post != Some(true) || g.active != Some(p) || foretold_turn(g, p, c).is_some() || !can_pay(g, p, 2, "", false)
+    // (foretelling is a special action: no spell is cast)
     {
         return Ok(vec![]);
     }
@@ -1057,7 +1055,7 @@ fn fate_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !live(g, t) || !g.perm(t).tapped || !g.is_creature(t) || untargetable(g, t) {
         return Ok(false);
     }
-    if !crate::engine::mana::can_pay_cast(g, p, c, 2, "W") || !crate::engine::mana::pay_cast(g, p, c, 2, "W")? {
+    if !crate::engine::mana::can_pay_cast(g, p, c, 2, "W") || !crate::engine::mana::pay_cast(g, p, c, 2, "W")?.ok() {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx { target: Some(t), ..Ctx::default() })
@@ -1126,8 +1124,8 @@ fn repel_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
 }
 
 fn repel_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    let (cg, cp) = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, cg, &cp, false) || !castable(g, p, c, "hand") {
+    let cost = cost_of(g, p, c);
+    if !can_pay_spell(g, p, c, &cost, false) || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
     let blockers = repel_targets(g, p);

@@ -4,9 +4,10 @@
 mod play_common;
 use play_common::*;
 use sim_core::engine::cast;
-use sim_core::engine::mana::{self, can_pay_spell, cost_of, pay_spell};
+use sim_core::engine::mana;
 use sim_core::engine::pool::{Kind, Restr};
 use sim_core::state::{Ctx, Step};
+use sim_core::testkit::parts::{can_pay_spell, cost_of, pay_spell};
 
 fn tbl() -> Game {
     let mut g = table(&["molecule_man", "sheoldred"]);

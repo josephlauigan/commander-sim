@@ -872,8 +872,8 @@ fn kaya_minus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
         .iter()
         .filter(|&&c| TOKEN_SPELLS.contains(&&*g.db.get(c).name))
         .filter(|&&c| {
-            let (cg, cp) = cost_of(g, p, c);
-            can_pay_spell(g, p, c, cg, &cp, false)
+            let cost = cost_of(g, p, c);
+            can_pay_spell(g, p, c, &cost, false)
         })
         .count();
     let v = 1.3 * attackers as f64 + 1.0 * spells as f64;
@@ -1033,8 +1033,8 @@ fn eliminate_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -
     if crate::human::is_human(g, p) || g.active != Some(p) || post.is_none() {
         return Ok(vec![]);
     }
-    let (cg, cp) = cost_of(g, p, c);
-    if !crate::engine::cast::castable(g, p, c, "hand") || !can_pay_spell(g, p, c, cg, &cp, false) {
+    let cost = cost_of(g, p, c);
+    if !crate::engine::cast::castable(g, p, c, "hand") || !can_pay_spell(g, p, c, &cost, false) {
         return Ok(vec![]);
     }
     let (x, gain) = eliminate_plan(g, p, c);
@@ -1050,8 +1050,8 @@ fn eliminate_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -
 
 fn eliminate_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, x) = (CardId((arg & 0xffff) as u16), (arg >> 16) as usize);
-    let (cg, cp) = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, cg, &cp, false) {
+    let cost = cost_of(g, p, c);
+    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, &cost, false) {
         return Ok(false);
     }
     let (best, _) = eliminate_plan(g, p, c);
@@ -1151,7 +1151,7 @@ fn windbrisk_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     if g.db.get(c).land {
         crate::impls::lands::play_land_card_free(g, p, c);
-    } else if !crate::engine::cast::pay_free(g, p, c)? {
+    } else if !crate::engine::cast::pay_free(g, p, c)?.ok() {
         super::lands::put_hidden(g, l, c); // a cost increase is unpaid: it is not cast
     } else {
         g.last_x = 0; // X is 0

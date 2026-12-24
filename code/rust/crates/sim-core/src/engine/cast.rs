@@ -4,6 +4,7 @@
 use crate::ai;
 use crate::cardcode;
 use crate::cards::Types;
+use crate::engine::cost::{Cost, Paid};
 use crate::engine::hooks::{self, fire_trigger};
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay_spell, total_mana};
@@ -405,14 +406,14 @@ fn ai_cast_countered(g: &Game, p: PlayerId, c: CardId) -> bool {
     if d.land || !hooks::any_cast_counter(g) {
         return false;
     }
-    let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-    let payable = |g: &Game, n: u32, s: &str| crate::engine::mana::can_pay_spell(g, p, c, n, s, false);
+    let cost = crate::engine::mana::cost_of(g, p, c);
+    let payable = |g: &Game, cost: &Cost| crate::engine::mana::can_pay_spell(g, p, c, cost, false);
     if let Some(a) = crate::engine::altcost::slot(g, c)
-        && !payable(g, gn, &pips)
+        && !payable(g, &cost)
     {
         return free_cast_countered(g, p, c, a.mana);
     }
-    let mut spent = gn + pips.chars().count() as u32;
+    let mut spent = cost.total();
     let mut mv = d.face_mv;
     if d.xcount > 0 {
         match crate::cardcode::auto_x(g, p, c) {
@@ -426,10 +427,10 @@ fn ai_cast_countered(g: &Game, p: PlayerId, c: CardId) -> bool {
                 mv += paid;
             }
         }
-    } else if spent == 0 && d.has_kw("multikicker") && payable(g, 2, "") {
+    } else if spent == 0 && d.has_kw("multikicker") && payable(g, &cost.plus(2, "")) {
         spent = 2; // Everflowing Chalice: it is cast for its kicks
     }
-    let colored = paid_colored(g, p, c, spent, &pips);
+    let colored = paid_colored(g, p, c, spent, cost.pips());
     would_be_countered(g, p, c, &Ctx { mana_spent: spent, mana_colored: colored, mv: Some(mv), ..Ctx::default() })
 }
 
@@ -438,7 +439,9 @@ fn ai_cast_countered(g: &Game, p: PlayerId, c: CardId) -> bool {
 fn paid_colored(g: &Game, p: PlayerId, c: CardId, spent: u32, pips: &str) -> bool {
     pips.chars().any(|ch| ch != 'C')
         || (spent > pips.chars().count() as u32
-            && "WUBRG".chars().any(|ch| crate::engine::mana::can_pay_spell(g, p, c, 0, &ch.to_string(), false)))
+            && "WUBRG"
+                .chars()
+                .any(|ch| crate::engine::mana::can_pay_spell(g, p, c, &Cost::new(0, ch.to_string(), 0), false)))
 }
 
 /// Would a permanent counter c as p casts it, cast as `spell` says (`mana_spent`, `mana_colored`, the mana value)? The
@@ -486,7 +489,7 @@ fn pays_with_colour(g: &Game, p: PlayerId, c: CardId, generic: u32) -> bool {
     }
     let mut g2 = g.clone();
     clear_mana_record(&mut g2);
-    matches!(pay_spell(&mut g2, p, c, generic, "", false), Ok(true)) && g2.mana_colored
+    matches!(pay_spell(&mut g2, p, c, &Cost::new(generic, String::new(), 0), false), Ok(Paid(true))) && g2.mana_colored
 }
 
 /// Would the AI throw c away by casting it for free? Every AI option that casts without paying asks this first: the card
@@ -502,21 +505,25 @@ pub fn ai_wastes_free_cast(g: &Game, p: PlayerId, c: CardId) -> bool {
 /// no mana (a sacrifice, a pitched card, life): the cost increases are still paid (CR 601.2f, 118.9d), and are the mana
 /// spent on it. Every such cast calls this before it commits. False, nothing paid: they can't be paid (or the person
 /// declines), and the spell is not cast.
-pub fn pay_free(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
+pub fn pay_free(g: &mut Game, p: PlayerId, c: CardId) -> Res<Paid> {
     pay_free_asking(g, p, c, None)
 }
 
 /// `pay_free`, with the question a person is asked when the card that lets them cast free words its own
-pub fn pay_free_asking(g: &mut Game, p: PlayerId, c: CardId, prompt: Option<&dyn Fn(u32) -> String>) -> Res<bool> {
+pub fn pay_free_asking(g: &mut Game, p: PlayerId, c: CardId, prompt: Option<&dyn Fn(u32) -> String>) -> Res<Paid> {
     clear_mana_record(g);
-    let t = if g.db.get(c).land { 0 } else { crate::engine::altcost::tax(g, p, c) };
+    if g.db.get(c).land {
+        return Ok(Paid(true));
+    }
+    let cost = crate::engine::mana::cost_of_free(g, p, c);
+    let t = cost.total();
     if t == 0 {
-        return Ok(true);
+        return Ok(Paid(true));
     }
     if crate::human::is_human(g, p) {
         crate::human::mana::pay_free_tax(g, p, c, t, prompt.map(|f| f(t)))
     } else {
-        pay_spell(g, p, c, t, "", false)
+        pay_spell(g, p, c, &cost, false)
     }
 }
 
@@ -1476,8 +1483,8 @@ pub fn flashback_grant(g: &mut Game, p: PlayerId) -> Res {
             let d = g.db.get(x);
             (d.instant || d.sorcery) && ![Tag::Ctr, Tag::Fbgrant, Tag::Rem, Tag::Wipe].iter().any(|&k| d.tag(k)) && {
                 // the card's mana cost as the base of the pipeline (601.2f: taxes, Emet-Selch's reduction)
-                let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, x, d.generic, &d.pips);
-                can_pay_spell(g, p, x, gn, &pips, false)
+                let cost = crate::engine::mana::cost_of_alt(g, p, x, d.generic, &d.pips);
+                can_pay_spell(g, p, x, &cost, false)
             }
         })
         .collect();
@@ -1488,8 +1495,10 @@ pub fn flashback_grant(g: &mut Game, p: PlayerId) -> Res {
         return Ok(());
     };
     let d = g.db.get(x);
-    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, x, d.generic, &d.pips);
-    pay_spell(g, p, x, gn, &pips, false)?;
+    let cost = crate::engine::mana::cost_of_alt(g, p, x, d.generic, &d.pips);
+    if !pay_spell(g, p, x, &cost, false)?.checked() {
+        return Ok(());
+    }
     cast_card(g, p, x, "gy", Ctx::default())?;
     Ok(())
 }
@@ -1739,7 +1748,7 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
             })
             .collect();
         if let Some(x) = max_by(&free, |x| g.db.get(x).cmc as f64 * 1000.0 + card_worth(g, p, x, false)) {
-            if pay_free(g, p, x)? {
+            if pay_free(g, p, x)?.ok() {
                 g.last_x = 0; // X is 0
                 cast_card(g, p, x, "hand", Ctx::default())?;
             }
@@ -2041,7 +2050,7 @@ pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast:
     };
     let mut through = true;
     if cast {
-        if !pay_free(g, p, c)? {
+        if !pay_free(g, p, c)?.ok() {
             return Ok(()); // a cost increase is unpaid: the copy is not cast
         }
         let pl = g.player_mut(p);
@@ -2070,7 +2079,7 @@ pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast:
 /// cast a copy of instant/sorcery card c (Panoptic Mirror): a real cast that can be countered; no card moves
 pub fn cast_spell_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Res<bool> {
     let ctx = ctx.cloned().unwrap_or_default();
-    if !pay_free(g, p, c)? {
+    if !pay_free(g, p, c)?.ok() {
         return Ok(false); // a copy is cast without paying its mana cost, but not without the cost increases
     }
     let pl = g.player_mut(p);

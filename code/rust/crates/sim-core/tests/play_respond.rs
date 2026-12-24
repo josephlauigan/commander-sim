@@ -7,6 +7,7 @@ use play_common::*;
 use sim_core::engine::{self, combat, mana as emana, stack};
 use sim_core::human::{human::respond, legal, mana};
 use sim_core::state::Ctx;
+use sim_core::testkit::parts;
 
 fn tap_all(g: &mut Game, p: PlayerId) {
     while let Some(s) = mana::sources(g, p).first() {
@@ -18,7 +19,7 @@ fn tap_all(g: &mut Game, p: PlayerId) {
 /// opponent q casts `name` from hand, paid automatically
 fn opp_casts(g: &mut Game, q: PlayerId, name: &str) -> bool {
     let c = hand(g, q, &[name])[0];
-    let (generic, pips) = emana::cost_of(g, q, c);
+    let (generic, pips) = parts::cost_of(g, q, c);
     emana::pay(g, q, generic, &pips, false).unwrap();
     engine::cast::cast_card(g, q, c, "hand", Ctx::default()).unwrap()
 }

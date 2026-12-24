@@ -187,17 +187,17 @@ const MOCKINGBIRD: &str = "Mockingbird";
 fn mockingbird_plan(g: &Game, p: PlayerId, c: CardId) -> Option<(u32, PermId, f64)> {
     // priced by `cost_of_x`: a reducer applies to the generic part that includes X, a tax after it
     let payable = |x: u32| {
-        let (gn, pips) = cost_of_x(g, p, c, x as i32);
-        can_pay_spell(g, p, c, gn, &pips, false)
+        let cost = cost_of_x(g, p, c, x as i32);
+        can_pay_spell(g, p, c, &cost, false)
     };
     if !payable(0) {
         return None;
     }
     let most = crate::ai::brain::max_x(g, p, c, 1, false) as u32;
-    // the mana spent (generic and pips, taxes included) is what a copy's mana value may not exceed
+    // the mana spent (generic and cost.pips(), taxes included) is what a copy's mana value may not exceed
     let spent = |x: u32| {
-        let (gn, pips) = cost_of_x(g, p, c, x as i32);
-        gn + pips.chars().count() as u32
+        let cost = cost_of_x(g, p, c, x as i32);
+        cost.total()
     };
     let (t, v) = best_copy(g, p, Kind::Creature, None, Some(spent(most)))?;
     let mv = g.db.get(g.perm(t).cd?).cmc;
@@ -337,7 +337,7 @@ fn photo_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !copyable(g, p, t, Kind::Any) || g.perm(t).owner != p {
         return Ok(false);
     }
-    if !crate::engine::mana::pay_cast(g, p, c, 2, "UU")? {
+    if !crate::engine::mana::pay_cast(g, p, c, 2, "UU")?.ok() {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx { target: Some(t), ..Ctx::default() })?;
@@ -378,8 +378,8 @@ fn copier_hook(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
     if worth < if flare { 4.0 } else { 3.0 } {
         return Ok(());
     }
-    let (gn, pips) = crate::engine::mana::cost_of(g, p, c); // {1}{R}{R} or {U}{U}, with the cost increases
-    let by_mana = can_pay_spell(g, p, c, gn, &pips, false);
+    let cost = crate::engine::mana::cost_of(g, p, c); // {1}{R}{R} or {U}{U}, with the cost increases
+    let by_mana = can_pay_spell(g, p, c, &cost, false);
     let fodder = if flare && !by_mana { flare_fodder(g, p, worth) } else { None };
     if !by_mana && fodder.is_none() {
         return Ok(());
@@ -397,7 +397,7 @@ fn copier_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId, sac: Option<Pe
     }
     if let Some(m) = sac {
         // the sacrifice instead of the mana cost: the cost increases are still paid
-        if !crate::engine::cast::pay_free(g, p, c)? {
+        if !crate::engine::cast::pay_free(g, p, c)?.ok() {
             return Ok(());
         }
         let spent = crate::engine::cast::take_mana_record(g, p);
@@ -405,8 +405,8 @@ fn copier_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId, sac: Option<Pe
         die(g, m, "sac")?;
         crate::engine::cast::put_mana_record(g, spent);
     } else {
-        let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-        if !pay_spell(g, p, c, gn, &pips, false)? {
+        let cost = crate::engine::mana::cost_of(g, p, c);
+        if !pay_spell(g, p, c, &cost, false)?.ok() {
             return Ok(());
         }
     }

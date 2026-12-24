@@ -4,10 +4,11 @@
 //! keep their tests in cards_t1.rs, cards_t6_legends2.rs and cards_t45_heliod_zur.rs.
 
 use sim_core::dsl;
-use sim_core::engine::{cast, combat, hooks, mana::cost_of, stack, zones};
+use sim_core::engine::{cast, combat, hooks, stack, zones};
 use sim_core::hooks::{Call, Event};
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::state::{Ctx, Game};
+use sim_core::testkit::parts::cost_of;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);

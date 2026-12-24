@@ -979,8 +979,10 @@ pub fn cast_teferis_protection_then(
     {
         return Ok(false);
     }
+    if !crate::engine::mana::pay_cast(g, q, c, gn, &pips)?.checked() {
+        return Ok(false);
+    }
     g.player_mut(q).hand.retain(|&x| x != c);
-    crate::engine::mana::pay_cast(g, q, c, gn, &pips)?;
     let pl = g.player_mut(q);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);

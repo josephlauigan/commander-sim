@@ -4,12 +4,13 @@
 //! Temple's and Shrine of the Forsaken Gods' second ability; Forsaken Monument's three abilities.
 mod play_common;
 use play_common::*;
-use sim_core::engine::mana::{self, Source, Unit, can_pay_spell, cost_of, cost_of_x, pay_spell};
+use sim_core::engine::mana::{self, Source, Unit};
 use sim_core::engine::pool::{Keep, Key, Kind, Restr};
 use sim_core::engine::{cast, values};
 use sim_core::impls::karn_engines::forge_top_card;
 use sim_core::state::{Ctx, DataKey, Step, Val};
 use sim_core::tag::Tag;
+use sim_core::testkit::parts::{can_pay_spell, cost_of, cost_of_x, pay_spell};
 
 fn tbl() -> Game {
     let mut g = table(&["molecule_man", "sheoldred"]);

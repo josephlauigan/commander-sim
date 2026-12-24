@@ -3,13 +3,14 @@
 //! in the situations the module's list names. A person's option is in `practice_planar_bridge.rs`.
 
 use sim_core::ai::{act, brain};
-use sim_core::engine::mana::{can_pay_spell, cost_of, total_mana};
+use sim_core::engine::mana::total_mana;
 use sim_core::engine::values::card_name;
 use sim_core::hooks::{Call, Event};
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::impls::karn;
 use sim_core::impls::kr_bridge::{BRIDGE, MIN_VALUE, best_fetch, bridge_go, context, fetch_value};
 use sim_core::state::Game;
+use sim_core::testkit::parts::{can_pay_spell, cost_of};
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);

@@ -70,8 +70,8 @@ fn card_of(g: &Game, i: usize) -> Option<CardId> {
 
 /// the mana p needs for card c as cost_of reads it, plus `x` more generic
 fn affordable(g: &Game, p: PlayerId, c: CardId, x: u32) -> bool {
-    let (gn, pips) = cost_of_x(g, p, c, x as i32); // the X is part of the generic cost: a reducer applies to it
-    can_pay_spell(g, p, c, gn, &pips, false)
+    let cost = cost_of_x(g, p, c, x as i32); // the X is part of the generic cost: a reducer applies to it
+    can_pay_spell(g, p, c, &cost, false)
 }
 
 // ================================================================== the ability
@@ -89,6 +89,7 @@ fn unpack(arg: i64) -> (usize, u32) {
 /// returns what the copy is cast with: (card, target, X).
 fn plan_for(g: &Game, p: PlayerId, i: usize, extra: u32) -> Option<(CardId, Option<PermId>, u32)> {
     let c = card_of(g, i)?;
+
     match i {
         TERROR | DISENCHANT => {
             let t = PermId(extra);
@@ -180,8 +181,8 @@ fn lotus_enables(g: &Game, p: PlayerId) -> bool {
     let pl = g.player(p);
     let cands = pl.hand.iter().copied().filter(|&c| !g.db.get(c).land).chain(pl.cmds_in_zone());
     cands.into_iter().any(|c| {
-        let (gn, pips) = cost_of(g, p, c);
-        let need = gn + pips.chars().count() as u32;
+        let cost = cost_of(g, p, c);
+        let need = cost.total();
         need > have && need <= have + 3 && castable(g, p, c, "hand")
     })
 }

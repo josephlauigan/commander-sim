@@ -6,6 +6,7 @@ use sim_core::engine::{cast, combat, life, values, zones};
 use sim_core::hooks::Opt;
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::state::{Ctx, DataKey, Game};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -231,12 +232,12 @@ fn ugin_makes_colourless_spells_cheaper_and_uses_both_abilities() {
     let ugin = perm(&mut g, P0, "Ugin, the Ineffable");
     assert_eq!(g.perm(ugin).loyalty, Some(4), "loyalty from Scryfall");
     let w = card(&g, "Wurmcoil Engine");
-    let (n, pips) = sim_core::engine::mana::cost_of(&g, P0, w);
+    let (n, pips) = parts::cost_of(&g, P0, w);
     assert_eq!((n, pips.as_str()), (4, ""), "{{6}} less {{2}}");
     let coloured = card(&g, "Grave Titan");
-    let (n, _) = sim_core::engine::mana::cost_of(&g, P0, coloured);
+    let (n, _) = parts::cost_of(&g, P0, coloured);
     assert_eq!(n, 4, "a coloured spell costs the usual 4 generic");
-    let (n, _) = sim_core::engine::mana::cost_of(&g, P1, w);
+    let (n, _) = parts::cost_of(&g, P1, w);
     assert_eq!(n, 6, "only for us");
     // -3 destroys the best coloured permanent
     let lyra = perm(&mut g, P1, BIG);

@@ -154,7 +154,7 @@ pub fn urza_top(g: &mut Game, src: PermId, p: PlayerId) -> Res {
         } else if castable(g, p, c, "hand")
             && !d.tag(Tag::Ctr)
             && !crate::engine::cast::ai_wastes_free_cast(g, p, c)
-            && crate::engine::cast::pay_free(g, p, c)?
+            && crate::engine::cast::pay_free(g, p, c)?.ok()
         {
             g.player_mut(p).hand.push(c);
             g.last_x = 0; // X is 0

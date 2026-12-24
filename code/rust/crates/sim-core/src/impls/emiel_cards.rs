@@ -57,8 +57,8 @@ fn ringer_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
     if g.active != Some(p) || !g.player(p).hand.contains(&c) || !crate::engine::cast::castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
-    let (cg, cp) = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, cg, &cp, false) {
+    let cost = cost_of(g, p, c);
+    if !can_pay_spell(g, p, c, &cost, false) {
         return Ok(vec![]);
     }
     // Elesh Norn (an opponent's) or Hushbringer stops the Ringer's enters trigger: no refund, so no untap option

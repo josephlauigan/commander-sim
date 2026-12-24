@@ -4,13 +4,13 @@
 mod play_common;
 use play_common::*;
 use sim_core::engine::cast::cast_card;
-use sim_core::engine::mana::{can_pay_spell, cost_of, pay_spell};
 use sim_core::engine::pool::Kind;
 use sim_core::engine::values::{epow, etgh};
 use sim_core::engine::{life, stack, zones};
 use sim_core::hooks::{Call, Event, Opt};
 use sim_core::impls::karn_gilded_cards as rk;
 use sim_core::state::{CopyExc, Ctx, DataKey, Step, Val};
+use sim_core::testkit::parts::{can_pay_spell, cost_of, pay_spell};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 

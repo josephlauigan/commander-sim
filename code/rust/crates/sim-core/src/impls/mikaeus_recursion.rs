@@ -359,11 +359,8 @@ fn feign_target_ok(g: &Game, p: PlayerId, m: PermId) -> bool {
 /// {B} Feign Death on m: paid and cast through the normal counter window. The result of the cast.
 fn feign_cast(g: &mut Game, p: PlayerId, c: CardId, m: PermId) -> Res<bool> {
     // the price with every tax and reduction (Thalia's {1} on a noncreature spell), not the printed {B}
-    let (generic, pips) = cost_of(g, p, c);
-    if !castable(g, p, c, "hand")
-        || !can_pay_spell(g, p, c, generic, &pips, false)
-        || !pay_spell(g, p, c, generic, &pips, false)?
-    {
+    let cost = cost_of(g, p, c);
+    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, &cost, false) || !pay_spell(g, p, c, &cost, false)?.ok() {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx { target: Some(m), ..Ctx::default() })

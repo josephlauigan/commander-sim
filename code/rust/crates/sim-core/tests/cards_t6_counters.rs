@@ -167,7 +167,7 @@ fn daze_returns_an_island() {
     assert!(!t6::alt_cost_ok(&g, P0, d, None), "a Swamp is no Island");
     lands(&mut g, P0, "Island", 2, false);
     assert!(t6::alt_cost_ok(&g, P0, d, None));
-    assert!(t6::pay_alt_cost(&mut g, P0, d, None).unwrap());
+    assert!(t6::pay_alt_cost(&mut g, P0, d, None).unwrap().ok());
     assert_eq!(t6::islands(&g, P0).len(), 1);
     assert!(in_hand(&g, P0, "Island"));
 }
@@ -182,7 +182,7 @@ fn flare_of_denial_sacrifices_a_nontoken_blue_creature() {
     assert!(!t6::alt_cost_ok(&g, P0, f, None), "a black creature doesn't count");
     let m = perm(&mut g, P0, "Mulldrifter");
     assert!(t6::alt_cost_ok(&g, P0, f, None));
-    assert!(t6::pay_alt_cost(&mut g, P0, f, None).unwrap());
+    assert!(t6::pay_alt_cost(&mut g, P0, f, None).unwrap().ok());
     assert!(!g.perm(m).on_bf);
     assert!(in_gy(&g, P0, "Mulldrifter"));
 }
@@ -196,7 +196,7 @@ fn blue_pitch_cards_exile_the_least_useful_blue_card() {
     assert!(!t6::alt_cost_ok(&g, P0, s, None), "a red card is not blue");
     hand(&mut g, P0, &["Counterspell"]);
     assert!(t6::alt_cost_ok(&g, P0, s, None));
-    assert!(t6::pay_alt_cost(&mut g, P0, s, None).unwrap());
+    assert!(t6::pay_alt_cost(&mut g, P0, s, None).unwrap().ok());
     assert!(g.player(P0).exile.iter().any(|&c| &*g.db.get(c).name == "Counterspell"));
     assert!(in_hand(&g, P0, "Lightning Bolt"));
 }
@@ -210,7 +210,7 @@ fn commandeer_and_misdirection_pitch_costs() {
     assert!(t6::alt_cost_ok(&g, P0, m, None), "Counterspell pitches to Misdirection");
     // Commandeer: two blue cards besides itself (Misdirection and Counterspell)
     assert!(t6::alt_cost_ok(&g, P0, c, None));
-    assert!(t6::pay_alt_cost(&mut g, P0, c, None).unwrap());
+    assert!(t6::pay_alt_cost(&mut g, P0, c, None).unwrap().ok());
     assert_eq!(g.player(P0).exile.len(), 2);
     assert!(!t6::alt_cost_ok(&g, P0, c, None), "nothing left to pitch");
 }
@@ -226,7 +226,7 @@ fn disrupting_shoal_pitches_a_blue_card_with_the_spells_mana_value() {
     assert!(t6::alt_cost_ok(&g, P0, s, Some(golem)));
     assert!(t6::shoal_counters(&g, golem, 2));
     assert!(!t6::shoal_counters(&g, bolt, 2));
-    assert!(t6::pay_alt_cost(&mut g, P0, s, Some(golem)).unwrap());
+    assert!(t6::pay_alt_cost(&mut g, P0, s, Some(golem)).unwrap().ok());
     assert!(g.player(P0).exile.iter().any(|&c| &*g.db.get(c).name == "Counterspell"));
 }
 
@@ -241,7 +241,7 @@ fn mindbreak_trap_is_free_after_three_opposing_spells() {
     assert!(!t6::alt_cost_ok(&g, P0, t, None), "two spells are not enough");
     g.player_mut(P1).turn_casts = Some((st, cs));
     assert!(t6::alt_cost_ok(&g, P0, t, None));
-    assert!(t6::pay_alt_cost(&mut g, P0, t, None).unwrap());
+    assert!(t6::pay_alt_cost(&mut g, P0, t, None).unwrap().ok());
 }
 
 // ======================================================== spells on the stack

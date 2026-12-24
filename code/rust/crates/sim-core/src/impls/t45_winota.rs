@@ -242,15 +242,15 @@ pub fn flare_last_chance(g: &mut Game, q: PlayerId) -> Res<bool> {
     if crate::engine::values::silenced(g, q) || !castable(g, q, c, "hand") {
         return Ok(false);
     }
-    let (gn, pips) = crate::engine::mana::cost_of(g, q, c); // {2}{W}{W} with the taxes
-    let fodder = if can_pay_spell(g, q, c, gn, &pips, false) { None } else { flare_fodder(g, q, FLARE, None) };
-    if (fodder.is_none() && !can_pay_spell(g, q, c, gn, &pips, false))
+    let cost = crate::engine::mana::cost_of(g, q, c); // {2}{W}{W} with the taxes
+    let fodder = if can_pay_spell(g, q, c, &cost, false) { None } else { flare_fodder(g, q, FLARE, None) };
+    if (fodder.is_none() && !can_pay_spell(g, q, c, &cost, false))
         || (fodder.is_some() && crate::engine::cast::ai_wastes_free_cast(g, q, c))
     {
         return Ok(false);
     }
     // the sacrifice instead of the mana cost: the cost increases are still paid
-    if fodder.is_some() && !crate::engine::cast::pay_free(g, q, c)? {
+    if fodder.is_some() && !crate::engine::cast::pay_free(g, q, c)?.ok() {
         return Ok(false);
     }
     g.player_mut(q).hand.retain(|&x| x != c);
@@ -262,7 +262,9 @@ pub fn flare_last_chance(g: &mut Game, q: PlayerId) -> Res<bool> {
             crate::engine::cast::put_mana_record(g, spent);
         }
         None => {
-            pay_spell(g, q, c, gn, &pips, false)?;
+            if !pay_spell(g, q, c, &cost, false)?.checked() {
+                return Ok(false);
+            }
         }
     }
     let pl = g.player_mut(q);

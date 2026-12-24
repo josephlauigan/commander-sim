@@ -1,6 +1,7 @@
 //! Klauth's spell-only kept mana and Rivaz's independent graveyard permission and cast trigger.
 mod deck_fixture;
 use deck_fixture::table;
+use sim_core::testkit::parts;
 mod play_common;
 use play_common::*;
 use sim_core::engine::pool::{Keep, Key, Kind, Pool, Restr};
@@ -135,7 +136,7 @@ fn klauth_person_does_not_pay_abilities_equip_ward_or_triggered_taxes_even_in_sp
     assert!(legal::check_equip(&g, P0, equip, target).unwrap().contains("Can't equip"));
     g.player_mut(P0).pool.spending = Some(hm::Spending::Card(dragon));
     g.pay_for = Some(dragon);
-    assert!(!hm::pay_tax_ask(&mut g, P0, 1, "Rhystic Study", None).unwrap());
+    assert!(!hm::pay_tax_ask(&mut g, P0, 1, "Rhystic Study", None).unwrap().ok());
     let victim = perm(&mut g, P1, GOLD);
     perm(&mut g, P1, "Rith, Liberated Primeval");
     assert!(!ward::pay_ward(&mut g, P0, victim).unwrap());
@@ -218,7 +219,7 @@ fn rivaz_person_permission_is_once_per_turn_and_not_consumed_by_failed_payment()
     let first = card(&g, "Shivan Dragon");
     let second = card(&g, GOLD);
     g.player_mut(P0).gy = vec![first, second];
-    assert!(matches!(legal::gy_mode(&g, P0, first), Some((legal::GyKind::Yawg, 4, _))));
+    assert!(matches!(parts::gy_mode(&g, P0, first), Some((legal::GyKind::Yawg, 4, _))));
     assert_eq!(legal::rivaz_source(&g, P0, first), Some(src));
     assert!(cast_gy(&mut g, first).unwrap().contains("mana"));
     assert!(g.perm(src).data.get(DataKey::T45Dragon).is_none());
@@ -228,7 +229,7 @@ fn rivaz_person_permission_is_once_per_turn_and_not_consumed_by_failed_payment()
     assert_eq!(g.perm(src).data.get(DataKey::T45Dragon), Some(&Val::Stamp(g.turn_stamp())));
     assert!(cast_gy(&mut g, second).unwrap().contains("already been used"));
     turn::step_start(&mut g, P1).unwrap();
-    assert!(legal::gy_mode(&g, P0, second).is_none(), "only during your own turns");
+    assert!(parts::gy_mode(&g, P0, second).is_none(), "only during your own turns");
     turn::step_start(&mut g, P0).unwrap();
     g.step = Step::Main1;
     pool(&mut g, P0, &[('A', 10)]);
@@ -255,7 +256,7 @@ fn rivaz_person_cancelled_permission_choice_does_not_consume_a_stamp_or_mana() {
     let dragon = card(&g, "Shivan Dragon");
     let non_dragon = card(&g, "Sol Ring");
     g.player_mut(P0).gy = vec![dragon, non_dragon];
-    assert!(legal::gy_mode(&g, P0, non_dragon).is_none());
+    assert!(parts::gy_mode(&g, P0, non_dragon).is_none());
     pool(&mut g, P0, &[('A', 10)]);
     seat(
         &mut g,
@@ -323,7 +324,7 @@ fn rivaz_grant_applies_to_another_graveyard_permission_but_not_when_absent_or_ph
         g.player_mut(P0).yawg = true;
         g.player_mut(P0).yawg_gy = vec![dragon];
         pool(&mut g, P0, &[('A', 10)]);
-        assert!(matches!(legal::gy_mode(&g, P0, dragon), Some((legal::GyKind::Yawg, ..))));
+        assert!(matches!(parts::gy_mode(&g, P0, dragon), Some((legal::GyKind::Yawg, ..))));
         assert!(cast_gy(&mut g, dragon).is_none());
         let m = perms_named(&g, P0, "Shivan Dragon")[0];
         if let Some(src) = src {
@@ -386,9 +387,9 @@ fn rivaz_person_normal_cost_includes_increases_and_reductions() {
     perm(&mut g, P1, "Sphere of Resistance");
     let dragon = card(&g, "Shivan Dragon");
     g.player_mut(P0).gy = vec![dragon];
-    let cost = mana::cost_of(&g, P0, dragon);
+    let cost = parts::cost_of(&g, P0, dragon);
     assert_eq!(cost, (4, "RR".into()), "-1 Dragon reduction and +1 spell increase");
-    assert_eq!(legal::gy_mode(&g, P0, dragon).unwrap().1, cost.0);
+    assert_eq!(parts::gy_mode(&g, P0, dragon).unwrap().1, cost.0);
     pool(&mut g, P0, &[('R', 2), ('C', 4)]);
     assert!(cast_gy(&mut g, dragon).is_none());
     assert_eq!(g.player(P0).pool.total(), 0);
@@ -593,7 +594,7 @@ fn rivaz_with_no_abilities_grants_no_mana_permission_or_dies_trigger() {
     g.perm_mut(src).neutered = true;
     let dragon = card(&g, "Shivan Dragon");
     g.player_mut(P0).gy = vec![dragon];
-    assert!(legal::gy_mode(&g, P0, dragon).is_none());
+    assert!(parts::gy_mode(&g, P0, dragon).is_none());
     assert!(hm::sources(&g, P0).iter().all(|s| s.perm.is_none()));
     assert!(cast::cast_card(&mut g, P0, dragon, "escape", Ctx::default()).unwrap());
     let m = perms_named(&g, P0, "Shivan Dragon")[0];
@@ -723,8 +724,8 @@ fn spell_helpers_restore_context_and_do_not_enable_ability_payments() {
     let outer = card(&g, GOLD);
     g.player_mut(P0).mana.add_kept_restr(Kind::Any, Restr::SpellOnly, 2);
     g.pay_for = Some(outer);
-    assert!(mana::can_pay_spell(&g, P0, spell, 1, "", false));
-    assert!(mana::pay_spell(&mut g, P0, spell, 1, "", false).unwrap());
+    assert!(parts::can_pay_spell(&g, P0, spell, 1, "", false));
+    assert!(parts::pay_spell(&mut g, P0, spell, 1, "", false).unwrap());
     assert_eq!(g.pay_for, Some(outer));
     g.player_mut(P0).hand.push(spell);
     assert!(cast::cast_card(&mut g, P0, spell, "hand", Ctx::default()).unwrap());
@@ -884,15 +885,15 @@ fn can_pay_spell_sees_the_same_hook_colours_as_pay_spell_for_cavern_of_souls() {
     let other = card(&g, "Mulldrifter");
     assert!(g.pay_for.is_none());
     // the Dragon's {R} pip: Cavern makes any colour only for a Dragon spell
-    assert!(mana::can_pay_spell(&g, P0, dragon, 0, "R", false));
-    assert!(!mana::can_pay_spell(&g, P0, other, 0, "R", false), "a non-Dragon creature: colourless only");
+    assert!(parts::can_pay_spell(&g, P0, dragon, 0, "R", false));
+    assert!(!parts::can_pay_spell(&g, P0, other, 0, "R", false), "a non-Dragon creature: colourless only");
     assert!(mana::paying(&g).is_none(), "the check puts the peeked spell back");
     // the peeked spell beats a different spell already being paid for
     g.pay_for = Some(other);
-    assert!(mana::can_pay_spell(&g, P0, dragon, 0, "R", false));
+    assert!(parts::can_pay_spell(&g, P0, dragon, 0, "R", false));
     assert_eq!(g.pay_for, Some(other));
     g.pay_for = None;
-    assert!(mana::pay_spell(&mut g, P0, dragon, 0, "R", false).unwrap(), "the payment agrees with the check");
+    assert!(parts::pay_spell(&mut g, P0, dragon, 0, "R", false).unwrap(), "the payment agrees with the check");
     assert!(g.pay_for.is_none());
 }
 
@@ -901,10 +902,10 @@ fn can_pay_spell_sees_the_same_hook_colours_as_pay_spell_for_plaza_of_heroes() {
     let (mut g, ids) = only_sources(&["Plaza of Heroes"]);
     let legendary = card(&g, KLAUTH);
     let plain = card(&g, "Mulldrifter");
-    assert!(mana::can_pay_spell(&g, P0, legendary, 0, "R", false), "Plaza: any colour for a legendary spell");
-    assert!(!mana::can_pay_spell(&g, P0, plain, 0, "R", false));
+    assert!(parts::can_pay_spell(&g, P0, legendary, 0, "R", false), "Plaza: any colour for a legendary spell");
+    assert!(!parts::can_pay_spell(&g, P0, plain, 0, "R", false));
     assert!(mana::paying(&g).is_none());
-    assert!(mana::pay_spell(&mut g, P0, legendary, 0, "R", false).unwrap());
+    assert!(parts::pay_spell(&mut g, P0, legendary, 0, "R", false).unwrap());
     assert!(g.perm(ids[0]).tapped);
     assert!(g.pay_for.is_none());
 }
@@ -916,8 +917,8 @@ fn can_pay_spell_sees_the_same_hook_colours_as_pay_spell_for_delighted_halfling(
     g.perm_mut(halfling).sick = false;
     let legendary = card(&g, KLAUTH);
     let plain = card(&g, "Mulldrifter");
-    assert!(mana::can_pay_spell(&g, P0, legendary, 0, "R", false), "Halfling: any colour for a legendary spell");
-    assert!(!mana::can_pay_spell(&g, P0, plain, 0, "R", false));
-    assert!(mana::pay_spell(&mut g, P0, legendary, 0, "R", false).unwrap());
+    assert!(parts::can_pay_spell(&g, P0, legendary, 0, "R", false), "Halfling: any colour for a legendary spell");
+    assert!(!parts::can_pay_spell(&g, P0, plain, 0, "R", false));
+    assert!(parts::pay_spell(&mut g, P0, legendary, 0, "R", false).unwrap());
     assert!(g.pay_for.is_none());
 }

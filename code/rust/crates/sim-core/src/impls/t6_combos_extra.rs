@@ -73,11 +73,13 @@ fn cast_hand(g: &mut Game, p: PlayerId, name: &str) -> Res<bool> {
     if !castable(g, p, c, "hand") {
         return Ok(false);
     }
-    let (gn, pips) = cost(g, p, c);
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !can_pay_spell(g, p, c, &cost, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_spell(g, p, c, &cost, false)?.checked() {
+        return Ok(false);
+    }
     cast_card(g, p, c, "hand", Ctx::default())
 }
 
@@ -91,11 +93,13 @@ fn cast_marked(g: &mut Game, p: PlayerId, names: &[&str]) -> Res<bool> {
     if !castable(g, p, c, "gy") {
         return Ok(false);
     }
-    let (gn, pips) = cost(g, p, c);
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !can_pay_spell(g, p, c, &cost, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_spell(g, p, c, &cost, false)?.checked() {
+        return Ok(false);
+    }
     cast_card(g, p, c, "gy", Ctx::default())
 }
 
@@ -790,8 +794,8 @@ fn rock_colours(g: &Game, c: CardId) -> Colors {
 /// the loop's cast of rock `c`, paid with the mana of the other rock, gets through (Chalice of the Void by its mana
 /// value, Void Mirror unless that mana is coloured, a Vexing Bauble for a free one)
 fn loop_cast(g: &Game, p: PlayerId, c: CardId, other: CardId) -> bool {
-    let (generic, pips) = cost_of(g, p, c);
-    let spent = generic + pips.chars().count() as u32;
+    let cost = cost_of(g, p, c);
+    let spent = cost.total();
     let coloured = spent > 0 && rock_colours(g, other) != Colors::NONE;
     let spell = Ctx { mana_spent: spent, mana_colored: coloured, ..Ctx::default() };
     !crate::engine::cast::would_be_countered(g, p, c, &spell)

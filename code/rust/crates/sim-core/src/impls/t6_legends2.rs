@@ -449,11 +449,11 @@ pub fn ertai_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
         return Ok(false);
     }
     let Some(c) = g.player(q).hand.iter().copied().find(|&x| &*g.db.get(x).name == ERTAI) else { return Ok(false) };
-    let (gn, pips) = cost_of(g, q, c);
-    if g.humans.get(q).is_some() || !castable(g, q, c, "hand") || !can_pay_spell(g, q, c, gn, &pips, false) {
+    let cost = cost_of(g, q, c);
+    if g.humans.get(q).is_some() || !castable(g, q, c, "hand") || !can_pay_spell(g, q, c, &cost, false) {
         return Ok(false);
     }
-    if !pay_spell(g, q, c, gn, &pips, false)? {
+    if !pay_spell(g, q, c, &cost, false)?.ok() {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(q).hand, c);
@@ -517,8 +517,8 @@ pub fn legolas_cast(g: &mut Game, who: PlayerId, c: CardId, t: PermId) -> Res<bo
     if !g.player(who).hand.contains(&c) || !castable(g, who, c, "hand") || !live(g, t) {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, who, c);
-    if !can_pay_spell(g, who, c, gn, &pips, false) || !pay_spell(g, who, c, gn, &pips, false)? {
+    let cost = cost_of(g, who, c);
+    if !can_pay_spell(g, who, c, &cost, false) || !pay_spell(g, who, c, &cost, false)?.ok() {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(who).hand, c);

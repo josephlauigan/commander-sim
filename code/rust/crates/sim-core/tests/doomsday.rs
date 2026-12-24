@@ -12,6 +12,7 @@ use sim_core::human::human::human_main;
 use sim_core::impls::combos;
 use sim_core::impls::doomsday::{self, NAME};
 use sim_core::state::{Ctx, Step};
+use sim_core::testkit::parts;
 
 fn ids(g: &Game, names: &[&str]) -> Vec<sim_core::ids::CardId> {
     names.iter().map(|n| card(g, n)).collect()
@@ -343,7 +344,7 @@ fn silence_stops_the_response_to_the_oracle() {
 /// the Doomsday cast of an option, without the pile that follows: the cast and resolve only
 fn cast_card_only_doomsday(g: &mut Game, _o: &sim_core::hooks::Opt) {
     let c = card(g, "Doomsday");
-    let (gn, pips) = sim_core::engine::mana::cost_of(g, P0, c);
+    let (gn, pips) = parts::cost_of(g, P0, c);
     sim_core::engine::mana::pay(g, P0, gn, &pips, false).unwrap();
     cast_card(g, P0, c, "hand", Ctx::default()).unwrap();
 }

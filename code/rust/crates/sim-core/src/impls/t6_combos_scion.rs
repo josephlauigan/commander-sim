@@ -73,11 +73,13 @@ fn cast_from_hand(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> Res<bool> 
     if !castable(g, p, c, "hand") {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !can_pay_spell(g, p, c, &cost, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_spell(g, p, c, &cost, false)?.checked() {
+        return Ok(false);
+    }
     cast_card(g, p, c, "hand", ctx)
 }
 
@@ -88,13 +90,15 @@ fn escape(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> Res<bool> {
     if bf(g, p, BREACH).is_none() || !castable(g, p, c, "gy") {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, p, c);
+    let cost = cost_of(g, p, c);
     let mut others: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&x| x != c).collect();
     others.sort_by_key(|&x| LINE.contains(&cname(g, x)));
-    if others.len() < 3 || !can_pay_spell(g, p, c, gn, &pips, false) {
+    if others.len() < 3 || !can_pay_spell(g, p, c, &cost, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_spell(g, p, c, &cost, false)?.checked() {
+        return Ok(false);
+    }
     for &x in others.iter().take(3) {
         let pl = g.player_mut(p);
         if let Some(i) = pl.gy.iter().position(|&y| y == x) {
@@ -252,13 +256,13 @@ fn ready_prismari(g: &Game, p: PlayerId) -> Ready {
     if fuel(g, p) < 3 * from_gy || g.player(p).library.len() < 12 {
         return no();
     }
-    let (mg, mp) = cost_of(g, p, mm);
-    let mut gn = mg + if act { 2 } else { 0 };
-    let mut pips = mp;
+    let mg_cost = cost_of(g, p, mm);
+    let mut gn = mg_cost.generic() + if act { 2 } else { 0 };
+    let mut pips = mg_cost.pips().to_string();
     if let Some(b) = breach_hand.filter(|_| !breach_out) {
-        let (bg, bp) = cost_of(g, p, b);
-        gn += bg;
-        pips.push_str(&bp);
+        let bg_cost = cost_of(g, p, b);
+        gn += bg_cost.generic();
+        pips.push_str(bg_cost.pips());
     }
     if !can_pay(g, p, gn, &pips, false) {
         return no();

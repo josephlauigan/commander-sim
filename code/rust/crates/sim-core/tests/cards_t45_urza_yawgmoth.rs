@@ -5,13 +5,14 @@
 use sim_core::cardcode;
 use sim_core::dsl::has_kw;
 use sim_core::engine::hooks::run_hook;
-use sim_core::engine::mana::{cost_of, total_mana};
+use sim_core::engine::mana::total_mana;
 use sim_core::engine::values::{epow, etgh, untargetable};
 use sim_core::engine::{cast, turn, zones};
 use sim_core::hooks::{Action, Call, Event, Opt};
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::impls::{combos, t45_urza_yawgmoth as t45};
 use sim_core::state::{Ctx, DataKey, Game, Step, Val};
+use sim_core::testkit::parts::cost_of;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);

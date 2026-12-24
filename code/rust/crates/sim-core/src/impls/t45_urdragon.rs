@@ -801,8 +801,8 @@ fn lathliss_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
         return Ok(vec![]);
     }
     let castable = g.player(p).hand.iter().any(|&c| {
-        let (gn, pips) = cost_of(g, p, c);
-        !g.db.get(c).land && can_pay_spell(g, p, c, gn, &pips, false)
+        let cost = cost_of(g, p, c);
+        !g.db.get(c).land && can_pay_spell(g, p, c, &cost, false)
     });
     let power: i32 = ds.iter().map(|&m| epow(g, m)).ssum();
     if castable || !crate::impls::lands::open_attack(g, p, power + k * ds.len() as i32, true) {
@@ -931,9 +931,9 @@ fn rivaz_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         if crate::impls::t6_scion::copy_clash(g, p, c) {
             continue; // Scion is a copy of this legendary card this turn: the legend rule would take one
         }
-        let (gn, pips) = cost_of(g, p, c);
+        let cost = cost_of(g, p, c);
         g.pay_for = Some(c);
-        let can = can_pay_spell(g, p, c, gn, &pips, false);
+        let can = can_pay_spell(g, p, c, &cost, false);
         g.pay_for = None;
         if can && crate::engine::cast::castable(g, p, c, "mgy") {
             ok.push(c);
@@ -960,8 +960,8 @@ fn rivaz_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, p, c);
-    let paid = can_pay_spell(g, p, c, gn, &pips, false) && pay_spell(g, p, c, gn, &pips, false)?;
+    let cost = cost_of(g, p, c);
+    let paid = can_pay_spell(g, p, c, &cost, false) && pay_spell(g, p, c, &cost, false)?.ok();
     if !paid {
         return Ok(false);
     }
@@ -1265,8 +1265,8 @@ fn cube_ai_pick(g: &mut Game, p: PlayerId, top: &[CardId], cap: i32) -> Res<Opti
         if !cube_wants(g, p, c, cap) {
             continue;
         }
-        let (n, pips) = cost_of_free(g, p, c);
-        if (n > 0 || !pips.is_empty()) && !can_pay_spell(g, p, c, n, &pips, false) {
+        let n_cost = cost_of_free(g, p, c);
+        if (n_cost.generic() > 0 || !n_cost.pips().is_empty()) && !can_pay_spell(g, p, c, &n_cost, false) {
             continue;
         }
         if g.db.get(c).has_dsl() && !additional_cost(g, p, c, true)? {
@@ -1313,7 +1313,7 @@ fn cube_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId
         }
     } else if let Some(c) = cube_ai_pick(g, o, &top, cap)? {
         g.last_x = 0; // X is 0
-        if crate::engine::cast::pay_free(g, o, c)? {
+        if crate::engine::cast::pay_free(g, o, c)?.ok() {
             let ctx = if g.db.get(c).perm { Ctx::default() } else { spell_targets(g, o, c, None) };
             chosen = Some((c, ctx, None));
         }

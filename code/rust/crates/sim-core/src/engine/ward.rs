@@ -42,7 +42,7 @@ fn pay_ward_inner(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
     if ward > 0 {
         if crate::human::is_human(g, actor) {
             let prompt = format!("{}: ward {{{ward}}}: pay it or the spell or ability is countered?", shown(g, m));
-            if !crate::human::mana::pay_tax_ask(g, actor, ward, "ward", Some(prompt))? {
+            if !crate::human::mana::pay_tax_ask(g, actor, ward, "ward", Some(prompt))?.ok() {
                 return countered(g);
             }
         } else {

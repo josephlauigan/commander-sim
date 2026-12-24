@@ -300,8 +300,8 @@ pub fn breach_prio(g: &Game, p: PlayerId) -> i32 {
         return 0;
     }
     let ok = crate::ai::decks::breach_candidates(g, p, false).into_iter().any(|(_, c)| {
-        let (cg, cp) = crate::engine::mana::cost_of(g, p, c);
-        can_pay_r(g, p, cg, &cp)
+        let cost = crate::engine::mana::cost_of(g, p, c);
+        can_pay_r(g, p, cost.generic(), cost.pips())
     });
     if ok { 72 } else { 0 }
 }

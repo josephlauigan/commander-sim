@@ -7,6 +7,7 @@
 //! have no effect modeled for either half.
 
 use crate::cards::Types;
+use crate::engine::cost::Cost;
 use crate::engine::mana::cost_of_alt;
 use crate::engine::values::indestructible;
 use crate::engine::values::{colors_of, protected_from, ptypes, untargetable};
@@ -51,7 +52,7 @@ pub fn ways(g: &Game, c: CardId) -> &'static [Way] {
 }
 
 /// what casting it this way costs p now, cost increases and reductions included
-pub fn cost(g: &Game, p: PlayerId, c: CardId, w: &Way) -> (u32, String) {
+pub fn cost(g: &Game, p: PlayerId, c: CardId, w: &Way) -> Cost {
     cost_of_alt(g, p, c, w.generic, w.pips)
 }
 
@@ -102,27 +103,24 @@ fn fusable(g: &Game, p: PlayerId, c: CardId) -> bool {
 }
 
 /// the ways p can cast c now: a target for each half, and `pays` says the cost is payable
-pub fn open<'a>(g: &Game, p: PlayerId, c: CardId, pays: &dyn Fn(&Game, u32, &str) -> bool) -> Vec<&'a Way> {
+pub fn open<'a>(g: &Game, p: PlayerId, c: CardId, pays: &dyn Fn(&Game, &Cost) -> bool) -> Vec<&'a Way> {
     ways(g, c)
         .iter()
         .filter(|w| w.mode != FUSE || fusable(g, p, c))
         .filter(|w| has_targets(g, p, w.mode))
-        .filter(|w| {
-            let (gn, pips) = cost(g, p, c, w);
-            pays(g, gn, &pips)
-        })
+        .filter(|w| pays(g, &cost(g, p, c, w)))
         .collect()
 }
 
 /// a person picks the way (when more than one is open) and its targets, into `ctx`. None: backed out, or nothing open
-pub fn choose(g: &Game, p: PlayerId, c: CardId, ways: &[&Way], ctx: &mut Ctx) -> Res<Option<(u32, String)>> {
+pub fn choose(g: &Game, p: PlayerId, c: CardId, ways: &[&Way], ctx: &mut Ctx) -> Res<Option<Cost>> {
     let name = g.db.get(c).name.to_string();
     let k = if ways.len() > 1 {
         let labels: Vec<String> = ways
             .iter()
             .map(|w| {
-                let (gn, pips) = cost(g, p, c, w);
-                format!("{}: {}", w.label, crate::human::mana::cost_text(gn, &pips))
+                let price = cost(g, p, c, w);
+                format!("{}: {}", w.label, crate::human::mana::cost_text(price.generic(), price.pips()))
             })
             .collect();
         let prompt = format!("{name}: cast which half?");
@@ -161,13 +159,10 @@ pub fn ai_way(
     p: PlayerId,
     c: CardId,
     target: PermId,
-    pays: &dyn Fn(&Game, u32, &str) -> bool,
+    pays: &dyn Fn(&Game, &Cost) -> bool,
 ) -> Option<(&'static Way, Option<PermId>)> {
     let [wear, tear, fuse] = &WEAR_TEAR_WAYS;
-    let affords = |w: &Way| {
-        let (gn, pips) = cost(g, p, c, w);
-        pays(g, gn, &pips)
-    };
+    let affords = |w: &Way| pays(g, &cost(g, p, c, w));
     for (first, other) in [(wear, tear), (tear, wear)] {
         if !legal(g, p, first.mode, target) {
             continue;
@@ -198,8 +193,8 @@ pub fn ai_prepare(
     c: CardId,
     target: PermId,
     ctx: &mut Ctx,
-    pays: &dyn Fn(&Game, u32, &str) -> bool,
-) -> Option<(u32, String)> {
+    pays: &dyn Fn(&Game, &Cost) -> bool,
+) -> Option<Cost> {
     let (w, second) = ai_way(g, p, c, target, pays)?;
     // fused, `target` is Wear's (the artifact) and the other is Tear's
     match second {

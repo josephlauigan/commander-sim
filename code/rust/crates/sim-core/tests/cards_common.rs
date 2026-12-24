@@ -5,11 +5,12 @@
 use sim_core::cardcode;
 use sim_core::dsl;
 use sim_core::engine::pool::Kind;
-use sim_core::engine::{cast, hooks, mana, removal, values, zones};
+use sim_core::engine::{cast, hooks, removal, values, zones};
 use sim_core::hooks::{Call, Event, Opt};
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::impls::common;
 use sim_core::state::Game;
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -372,16 +373,16 @@ fn aura_discounts() {
     // Danitha's discount is a cost hook; Starfield Mystic's and Pearl Medallion's are compiled (static:cost), so the
     // whole cost is what tells
     let (aura0, other0, white0) =
-        (mana::cost_of(&g, P0, aura).0, mana::cost_of(&g, P0, other).0, mana::cost_of(&g, P0, white).0);
+        (parts::cost_of(&g, P0, aura).0, parts::cost_of(&g, P0, other).0, parts::cost_of(&g, P0, white).0);
     assert_eq!(hooks::total_cost(&g, P0, aura), 0);
     perm(&mut g, P0, "Danitha Capashen, Paragon");
     perm(&mut g, P0, "Starfield Mystic");
     assert_eq!(hooks::total_cost(&g, P0, aura), -1); // Danitha (an Aura)
-    assert_eq!(mana::cost_of(&g, P0, aura).0, aura0.saturating_sub(2)); // an Aura and an enchantment
-    assert_eq!(mana::cost_of(&g, P0, other).0, other0.saturating_sub(1));
-    assert_eq!(mana::cost_of(&g, P1, aura).0, aura0); // only yours
+    assert_eq!(parts::cost_of(&g, P0, aura).0, aura0.saturating_sub(2)); // an Aura and an enchantment
+    assert_eq!(parts::cost_of(&g, P0, other).0, other0.saturating_sub(1));
+    assert_eq!(parts::cost_of(&g, P1, aura).0, aura0); // only yours
     perm(&mut g, P0, "Pearl Medallion");
-    assert_eq!(mana::cost_of(&g, P0, white).0, white0.saturating_sub(1));
+    assert_eq!(parts::cost_of(&g, P0, white).0, white0.saturating_sub(1));
 }
 
 #[test]
@@ -424,14 +425,14 @@ fn danitha_discounts_auras_and_equipment_only_and_stacks() {
     let aura = card(&g, "Hyena Umbra"); // {W}, generic 0
     let equip = card(&g, "Lightning Greaves"); // {2}
     let creature = card(&g, "Esper Sentinel");
-    let g0 = mana::cost_of(&g, P0, equip).0;
-    let c0 = mana::cost_of(&g, P0, creature).0;
+    let g0 = parts::cost_of(&g, P0, equip).0;
+    let c0 = parts::cost_of(&g, P0, creature).0;
     assert!(g0 >= 2);
     perm(&mut g, P0, "Danitha Capashen, Paragon");
     assert_eq!(hooks::total_cost(&g, P0, aura), -1);
-    assert_eq!(mana::cost_of(&g, P0, equip).0, g0 - 1);
-    assert_eq!(mana::cost_of(&g, P0, creature).0, c0);
-    assert_eq!(mana::cost_of(&g, P0, aura).0, 0); // never below the coloured part
+    assert_eq!(parts::cost_of(&g, P0, equip).0, g0 - 1);
+    assert_eq!(parts::cost_of(&g, P0, creature).0, c0);
+    assert_eq!(parts::cost_of(&g, P0, aura).0, 0); // never below the coloured part
     perm(&mut g, P0, "Danitha Capashen, Paragon");
-    assert_eq!(mana::cost_of(&g, P0, equip).0, g0 - 2);
+    assert_eq!(parts::cost_of(&g, P0, equip).0, g0 - 2);
 }

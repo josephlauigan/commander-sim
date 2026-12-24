@@ -239,7 +239,9 @@ fn thief_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 2, "UB") {
         return Ok(false);
     }
-    crate::engine::mana::pay_cast(g, p, c, 2, "UB")?;
+    if !crate::engine::mana::pay_cast(g, p, c, 2, "UB")?.checked() {
+        return Ok(false);
+    }
     cast_card(g, p, c, "hand", Ctx::default())?;
     Ok(true)
 }
@@ -460,7 +462,7 @@ fn cumulative_upkeep(g: &mut Game, src: PermId, ctl: PlayerId) -> Res {
         // practice mode: pay the cost (coloured pips included), or sacrifice it
         let what = format!("Tombstone Stairwell (cumulative upkeep, {age} age counters)");
         let cost: String = format!("{{{age}}}{}", pips.chars().map(|c| format!("{{{c}}}")).collect::<String>());
-        crate::human::mana::pay_cost_ask(g, ctl, age as u32, &pips, &what, Some(format!("{what}: pay {cost}?")))?
+        crate::human::mana::pay_cost_ask(g, ctl, age as u32, &pips, &what, Some(format!("{what}: pay {cost}?")))?.ok()
     } else {
         stairwell_ai_pays(g, src, ctl, age)?
     };

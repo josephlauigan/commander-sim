@@ -4,6 +4,7 @@ use sim_core::engine::{cast, mana, values, zones};
 use sim_core::hooks::{Action, Opt};
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::state::{Ctx, DataKey, Game, Val};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -39,12 +40,12 @@ fn x_in_label(opt: &Opt) -> i32 {
 fn expected_cost_of(g: &Game, c: CardId) -> (u32, String) {
     let xcount = g.db.get(c).xcount as i32;
     match sim_core::cardcode::auto_x(g, P0, c) {
-        Some(Some(x)) => mana::cost_of_x(g, P0, c, x * xcount),
+        Some(Some(x)) => parts::cost_of_x(g, P0, c, x * xcount),
         Some(None) if !mana::x_free(g, P0, c) => {
-            let (gn, pips) = mana::cost_of_x(g, P0, c, 0);
+            let (gn, pips) = parts::cost_of_x(g, P0, c, 0);
             (gn + 99, pips)
         }
-        _ => mana::cost_of_x(g, P0, c, 0),
+        _ => parts::cost_of_x(g, P0, c, 0),
     }
 }
 
@@ -57,9 +58,9 @@ fn x_zero_matches_cost_of_across_the_entire_database_and_boards() {
         }
         for d in g.db.iter() {
             // (every card but the two {X}{X} artifacts the AI casts for an X of its own choosing)
-            assert_eq!(expected_cost_of(&g, d.id), mana::cost_of(&g, P0, d.id), "{}: {board:?}", d.name);
+            assert_eq!(expected_cost_of(&g, d.id), parts::cost_of(&g, P0, d.id), "{}: {board:?}", d.name);
             if sim_core::cardcode::auto_x(&g, P0, d.id).is_none() {
-                assert_eq!(mana::cost_of_x(&g, P0, d.id, 0), mana::cost_of(&g, P0, d.id), "{}: {board:?}", d.name);
+                assert_eq!(parts::cost_of_x(&g, P0, d.id, 0), parts::cost_of(&g, P0, d.id), "{}: {board:?}", d.name);
             }
         }
     }
@@ -70,9 +71,9 @@ fn negative_x_is_zero_including_i32_min_across_the_database() {
     let g = game(3);
     for d in g.db.iter() {
         for x in [-1, i32::MIN] {
-            assert_eq!(mana::cost_of_x(&g, P0, d.id, x), mana::cost_of_x(&g, P0, d.id, 0), "{}: {x}", d.name);
+            assert_eq!(parts::cost_of_x(&g, P0, d.id, x), parts::cost_of_x(&g, P0, d.id, 0), "{}: {x}", d.name);
             if sim_core::cardcode::auto_x(&g, P0, d.id).is_none() {
-                assert_eq!(mana::cost_of_x(&g, P0, d.id, x), mana::cost_of(&g, P0, d.id), "{}: {x}", d.name);
+                assert_eq!(parts::cost_of_x(&g, P0, d.id, x), parts::cost_of(&g, P0, d.id), "{}: {x}", d.name);
             }
         }
     }
@@ -96,8 +97,8 @@ fn single_x_costs_have_only_zero_or_one_steps_through_all_floors() {
                 for name in [PACT, "Exsanguinate", "Diabolic Revelation"] {
                     let c = card(&g, name);
                     for x in 0..20 {
-                        let a = mana::cost_of_x(&g, P0, c, x);
-                        let b = mana::cost_of_x(&g, P0, c, x + 1);
+                        let a = parts::cost_of_x(&g, P0, c, x);
+                        let b = parts::cost_of_x(&g, P0, c, x + 1);
                         assert!(
                             b.0 >= a.0 && b.0 <= a.0 + 1,
                             "{name}: {reducers}/{tax}/{minimum}, X={x}: {a:?}->{b:?}"
@@ -119,11 +120,11 @@ fn non_x_input_is_an_unconditional_generic_increment_documented_by_the_helper() 
     // without inspecting xcount. Callers must pass zero for a non-X card (and scaled X for multiple symbols).
     let g = game(3);
     for d in g.db.iter().filter(|d| d.xcount == 0 && !d.land) {
-        assert_eq!(mana::cost_of_x(&g, P0, d.id, 0), mana::cost_of(&g, P0, d.id));
+        assert_eq!(parts::cost_of_x(&g, P0, d.id, 0), parts::cost_of(&g, P0, d.id));
     }
     let c = card(&g, "Sign in Blood"); // {B}{B}: no printed generic component
     for x in 0..=20 {
-        assert_eq!(mana::cost_of_x(&g, P0, c, x), (x as u32, "BB".into()));
+        assert_eq!(parts::cost_of_x(&g, P0, c, x), (x as u32, "BB".into()));
     }
 }
 
@@ -133,16 +134,16 @@ fn large_representable_x_keeps_its_value() {
     for name in [PACT, "Diabolic Revelation"] {
         let c = card(&g, name);
         let x = i32::MAX / 2;
-        assert_eq!(mana::cost_of_x(&g, P0, c, x).0, x as u32 + g.db.get(c).generic);
+        assert_eq!(parts::cost_of_x(&g, P0, c, x).0, x as u32 + g.db.get(c).generic);
     }
-    assert_eq!(mana::cost_of_x(&g, P0, card(&g, PACT), i32::MAX).0, i32::MAX as u32);
+    assert_eq!(parts::cost_of_x(&g, P0, card(&g, PACT), i32::MAX).0, i32::MAX as u32);
 }
 
 #[test]
 fn maximum_x_plus_printed_generic_does_not_overflow_i32() {
     // BUG: a valid u32 cost (i32::MAX + 3) panics in the initial signed addition.
     let g = game(3);
-    assert_eq!(mana::cost_of_x(&g, P0, card(&g, "Diabolic Revelation"), i32::MAX).0, i32::MAX as u32 + 3);
+    assert_eq!(parts::cost_of_x(&g, P0, card(&g, "Diabolic Revelation"), i32::MAX).0, i32::MAX as u32 + 3);
 }
 
 #[test]
@@ -150,7 +151,7 @@ fn maximum_x_plus_a_tax_does_not_overflow_i32() {
     // BUG: adding Sphere's tax to i32::MAX panics despite the result fitting the returned u32.
     let mut g = game(3);
     perm(&mut g, P1, "Sphere of Resistance");
-    assert_eq!(mana::cost_of_x(&g, P0, card(&g, PACT), i32::MAX).0, i32::MAX as u32 + 1);
+    assert_eq!(parts::cost_of_x(&g, P0, card(&g, PACT), i32::MAX).0, i32::MAX as u32 + 1);
 }
 
 fn pact_position(mana: usize, reducers: usize, tax: bool, minimum: bool, krrik: bool) -> Game {
@@ -185,8 +186,8 @@ fn pact_ai_maximum_matches_exhaustive_payability_in_512_positions() {
                         let c = card(&g, PACT);
                         // The largest possible X here is 15 lands + 3 reducers; 32 includes an unpaid sentinel.
                         let payable = |g: &Game, x| {
-                            let (gn, pips) = mana::cost_of_x(g, P0, c, x);
-                            mana::can_pay_spell(g, P0, c, gn, &pips, false)
+                            let (gn, pips) = parts::cost_of_x(g, P0, c, x);
+                            parts::can_pay_spell(g, P0, c, gn, &pips, false)
                         };
                         assert!(!payable(&g, 32));
                         let best = (1..=32).rev().find(|&x| payable(&g, x)).unwrap_or(0);
@@ -225,14 +226,14 @@ fn pact_ai_maximum_matches_exhaustive_payability_in_512_positions() {
 fn phyrexian_and_hybrid_pips_and_life_payments_survive_x_pricing() {
     let mut g = game(3);
     let dismember = card(&g, "Dismember");
-    assert_eq!(mana::cost_of_x(&g, P0, dismember, 0), (1, "".into()));
+    assert_eq!(parts::cost_of_x(&g, P0, dismember, 0), (1, "".into()));
     assert_eq!(mana::phyrexian_life(&g, P0, dismember, ""), 4);
     lands(&mut g, P0, "Plains", 2, false);
     let guildmage = card(&g, "Azorius Guildmage");
-    assert_eq!(mana::cost_of_x(&g, P0, guildmage, 0), (0, "WW".into()));
+    assert_eq!(parts::cost_of_x(&g, P0, guildmage, 0), (0, "WW".into()));
     let mut g = pact_position(0, 3, false, false, true);
     let c = card(&g, PACT);
-    assert_eq!(mana::cost_of_x(&g, P0, c, 3), (0, "".into()));
+    assert_eq!(parts::cost_of_x(&g, P0, c, 3), (0, "".into()));
     assert_eq!(mana::phyrexian_life(&g, P0, c, ""), 4);
     // Force the valid free X=3 plan through the real plan callback, independently of the broken maximum search.
     lands(&mut g, P0, "Swamp", 4, false);
@@ -254,10 +255,10 @@ fn kaza_reduction_consumes_x_and_expires_with_its_turn_stamp() {
     g.player_mut(P0).t0s.kaza = Some((g.turn_stamp(), 4));
     perm(&mut g, P0, "Jet Medallion");
     for x in 0..=20 {
-        assert_eq!(mana::cost_of_x(&g, P0, c, x).0, (x - 5).max(0) as u32);
+        assert_eq!(parts::cost_of_x(&g, P0, c, x).0, (x - 5).max(0) as u32);
     }
     g.round += 1;
-    assert_eq!(mana::cost_of_x(&g, P0, c, 8).0, 7);
+    assert_eq!(parts::cost_of_x(&g, P0, c, 8).0, 7);
 }
 
 #[test]
@@ -271,7 +272,7 @@ fn eminence_dsl_hooks_and_self_cost_all_contribute() {
     assert_eq!(sim_core::impls::t45_urdragon::eminence(&g, P0, c), -1);
     assert_eq!(sim_core::cardcode::self_cost(&g, P0, c), -mv);
     for x in 0..=20 {
-        assert_eq!(mana::cost_of_x(&g, P0, c, x).0, (14 + x - 1 - 1 + 1 - mv) as u32);
+        assert_eq!(parts::cost_of_x(&g, P0, c, x).0, (14 + x - 1 - 1 + 1 - mv) as u32);
     }
 }
 
@@ -283,18 +284,18 @@ fn graveyard_and_creature_count_reducers_keep_the_existing_floors() {
     g.player_mut(P0).gy.extend([bolt, bolt, lesson]);
     let eris = card(&g, "Eris, Roar of the Storm");
     let dawning = card(&g, "The Dawning Archaic");
-    assert_eq!(mana::cost_of_x(&g, P0, eris, 0), (4, "UR".into()));
-    assert_eq!(mana::cost_of_x(&g, P0, dawning, 0), (7, "".into()));
+    assert_eq!(parts::cost_of_x(&g, P0, eris, 0), (4, "UR".into()));
+    assert_eq!(parts::cost_of_x(&g, P0, dawning, 0), (7, "".into()));
     for owner in [P0, P1, PlayerId(2)] {
         token(&mut g, owner, 1);
     }
     let act = card(&g, "Blasphemous Act");
-    assert_eq!(mana::cost_of_x(&g, P0, act, 0), (5, "R".into()));
+    assert_eq!(parts::cost_of_x(&g, P0, act, 0), (5, "R".into()));
     g.player_mut(PlayerId(2)).alive = false;
-    assert_eq!(mana::cost_of_x(&g, P0, act, 0), (6, "R".into()));
+    assert_eq!(parts::cost_of_x(&g, P0, act, 0), (6, "R".into()));
     let stage = card(&g, "Light Up the Stage");
     g.player_mut(P0).hit_turn = g.player(P0).turns as i32;
-    assert_eq!(mana::cost_of_x(&g, P0, stage, 0), (0, "R".into()));
+    assert_eq!(parts::cost_of_x(&g, P0, stage, 0), (0, "R".into()));
 }
 
 #[test]
@@ -303,16 +304,16 @@ fn colored_reductions_free_dragons_and_agent_mana_are_preserved() {
     let gold = card(&g, "Goldspan Dragon");
     let morophon = perm(&mut g, P0, "Morophon, the Boundless");
     g.perm_mut(morophon).data.set(DataKey::Ctype, Val::Str("dragon"));
-    assert_eq!(mana::cost_of_x(&g, P0, gold, 0), (2, "R".into()));
+    assert_eq!(parts::cost_of_x(&g, P0, gold, 0), (2, "R".into()));
     perm(&mut g, P0, "Dracogenesis");
-    assert_eq!(mana::cost_of_x(&g, P0, gold, 20), (0, "".into()));
+    assert_eq!(parts::cost_of_x(&g, P0, gold, 20), (0, "".into()));
     let mut g = game(3);
     perm(&mut g, P0, "Defiler of Dreams");
     let c = card(&g, "Consecrated Sphinx"); // {4}{U}{U}; Defiler removes one U.
-    assert_eq!(mana::cost_of_x(&g, P0, c, 0), (4, "U".into()));
+    assert_eq!(parts::cost_of_x(&g, P0, c, 0), (4, "U".into()));
     let c = card(&g, "Lightning Bolt");
     g.player_mut(P0).agent_ids.push(c);
-    assert_eq!(mana::cost_of_x(&g, P0, c, 0), (1, "".into()));
+    assert_eq!(parts::cost_of_x(&g, P0, c, 0), (1, "".into()));
 }
 
 #[test]
@@ -321,8 +322,8 @@ fn multiple_x_symbols_require_caller_scaling_under_the_documented_raw_increment_
     let g = game(3);
     let c = card(&g, "Astral Cornucopia"); // {X}{X}{X}
     assert_eq!(g.db.get(c).xcount, 3);
-    assert_eq!(mana::cost_of_x(&g, P0, c, 2).0, 2);
-    assert_eq!(mana::cost_of_x(&g, P0, c, 3 * 2).0, 6);
+    assert_eq!(parts::cost_of_x(&g, P0, c, 2).0, 2);
+    assert_eq!(parts::cost_of_x(&g, P0, c, 3 * 2).0, 6);
 }
 
 #[test]
@@ -333,7 +334,7 @@ fn minimum_is_not_lost_to_a_later_self_reduction() {
     g.player_mut(P0).life = 20;
     lands(&mut g, P0, "Swamp", 3, false);
     perm(&mut g, P1, "Trinisphere");
-    assert_eq!(mana::cost_of_x(&g, P0, c, 0), (1, "BB".into()));
+    assert_eq!(parts::cost_of_x(&g, P0, c, 0), (1, "BB".into()));
 }
 
 #[test]
@@ -341,17 +342,17 @@ fn free_casts_flute_and_commander_tax_keep_the_existing_cost_pipeline() {
     let mut g = game(3);
     let c = hand(&mut g, P0, &[PACT])[0];
     g.player_mut(P0).emblems.push("tamiyo");
-    assert_eq!(mana::cost_of_x(&g, P0, c, 20), (0, "".into()));
+    assert_eq!(parts::cost_of_x(&g, P0, c, 20), (0, "".into()));
     g.player_mut(P0).emblems.clear();
     let flute = perm(&mut g, P1, "Disruptor Flute");
     g.flutes.clear();
     g.flutes.push((flute, c));
-    assert_eq!(mana::cost_of_x(&g, P0, c, 4), (7, "BB".into()));
+    assert_eq!(parts::cost_of_x(&g, P0, c, 4), (7, "BB".into()));
     let cmd = g.player(P0).cmd;
     g.player_mut(P0).tax = 6;
-    assert_eq!(mana::cost_of_x(&g, P0, cmd, 0).0, g.db.get(cmd).generic + 6);
+    assert_eq!(parts::cost_of_x(&g, P0, cmd, 0).0, g.db.get(cmd).generic + 6);
     hand(&mut g, P0, &[SHEO]);
-    assert_eq!(mana::cost_of_x(&g, P0, cmd, 0).0, g.db.get(cmd).generic);
+    assert_eq!(parts::cost_of_x(&g, P0, cmd, 0).0, g.db.get(cmd).generic);
 }
 
 #[test]

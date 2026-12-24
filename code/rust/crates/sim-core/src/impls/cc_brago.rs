@@ -93,12 +93,11 @@ fn finish_keys(f: &Finish) -> Vec<PermId> {
 
 /// the spell that starts the line: paid for and cast as any spell (it can be countered); true if it resolved
 fn cast_start(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
-    let (gn, pips) = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, &cost, false) {
         return Ok(false);
     }
-    let ok = pay_spell(g, p, c, gn, &pips, false)?;
-    if !ok {
+    if !pay_spell(g, p, c, &cost, false)?.checked() {
         return Ok(false);
     }
     g.combo_spell = true;
@@ -204,8 +203,8 @@ fn kitten_pick(g: &Game, p: PlayerId) -> Option<(PermId, CardId)> {
         let Some(m) = mine(g, p, mana_name) else { continue };
         for spell in [CLOUDSHIFT, BLINK, FLICKER] {
             let Some(c) = castable_held(g, p, spell) else { continue };
-            let (gn, pips) = cost_of(g, p, c);
-            let cost = (gn as usize + pips.len()) as i32;
+            let cost = cost_of(g, p, c);
+            let cost = (cost.generic() as usize + cost.pips().len()) as i32;
             let net = untap as i32 - cost;
             if net > 0 && best.is_none_or(|b| net > b.0) {
                 best = Some((net, m, c));

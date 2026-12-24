@@ -150,13 +150,12 @@ fn garth_resolve(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         .iter()
         .map(|&i| {
             let Some(c) = g.db.id(garth::NAMES[i]) else { return garth::NAMES[i].to_string() };
-            let (gn, pips) = cost_of(g, p, c);
-            let ok = mana::card_cost_problem(g, p, c, gn, &pips).is_none()
-                || mana::available(g, p) >= gn + pips.chars().count() as u32;
+            let cost = cost_of(g, p, c);
+            let ok = mana::card_cost_problem(g, p, c, &cost).is_none() || mana::available(g, p) >= cost.total();
             format!(
                 "{} {}{}",
                 garth::NAMES[i],
-                mana::cost_text(gn, &pips),
+                mana::cost_text(cost.generic(), cost.pips()),
                 if ok { "" } else { " (you can't pay for it now)" }
             )
         })
@@ -176,8 +175,8 @@ fn garth_resolve(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     let Some(c) = g.db.id(name) else { return Ok(()) };
     // "you may cast the copy": declined, the name stays used and the copy ceases to exist
     {
-        let (gn, pips) = cost_of(g, p, c);
-        let labels = vec![format!("cast {name} ({})", mana::cost_text(gn, &pips))];
+        let cost = cost_of(g, p, c);
+        let labels = vec![format!("cast {name} ({})", mana::cost_text(cost.generic(), cost.pips()))];
         let prompt = format!("Garth One-Eye: cast the copy of {name}?");
         if choices::choose(g, p, "choose", &prompt, &labels, Some("don't cast it"), None)?.is_none() {
             crate::glog!(g, "    {name} is not cast: the copy ceases to exist");
@@ -200,9 +199,9 @@ fn garth_resolve(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         target = Some(tgts[k]);
     }
     if name == "Braingeyser" {
-        let (gn, pips) = cost_of(g, p, c);
+        let cost = cost_of(g, p, c);
         let have = mana::available(g, p); // the pool and every untapped source (tapped into the pool before the cast)
-        let top = have.saturating_sub(gn + pips.chars().count() as u32);
+        let top = have.saturating_sub(cost.total());
         if top > 0 {
             let xs = choices::amount_choices(top);
             let labels: Vec<String> = xs.iter().map(|x| format!("X = {x}")).collect();
@@ -237,8 +236,8 @@ fn garth_resolve(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     }
     {
         // the costs come out of the pool: tap what it lacks, as the person would at the table
-        let (gn, pips) = cost_of(g, p, c);
-        mana::tap_to_pay(g, p, gn + x, &pips)?;
+        let cost = cost_of(g, p, c);
+        mana::tap_to_pay(g, p, cost.generic() + x, cost.pips())?;
     }
     if !garth::cast_copy_at(g, p, c, target, face, x)? {
         crate::glog!(

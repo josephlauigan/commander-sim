@@ -12,6 +12,7 @@ use sim_core::human::human::{AbilityKind, abilities_of, human_main};
 use sim_core::impls::model_gaps_a4::{Tgt, ping};
 use sim_core::settings::AiMode;
 use sim_core::state::Ctx;
+use sim_core::testkit::parts;
 
 const ARZ: &str = "Arzakon";
 
@@ -227,12 +228,12 @@ fn ur_table(seed: u64) -> Game {
 fn urzas_incubator_names_dragon_and_discounts_the_big_dragons_with_eminence() {
     let mut g = ur_table(5);
     let courser = card(&g, "Hellkite Courser");
-    let (gn0, pi0) = mana::cost_of(&g, P0, courser);
+    let (gn0, pi0) = parts::cost_of(&g, P0, courser);
     let m = perm(&mut g, P0, "Urza's Incubator");
     let named = sim_core::impls::galadriel::ctype(&g, m).map(|s| format!("{s:?}").to_lowercase());
     eprintln!("Incubator names {named:?}; Courser cost before {gn0}+{} after:", pi0.len());
     assert!(named.as_deref().is_some_and(|n| n.contains("dragon")), "the AI must name Dragon: {named:?}");
-    let (gn1, pi1) = mana::cost_of(&g, P0, courser);
+    let (gn1, pi1) = parts::cost_of(&g, P0, courser);
     assert_eq!(
         gn0 + pi0.len() as u32 - (gn1 + pi1.len() as u32),
         2,

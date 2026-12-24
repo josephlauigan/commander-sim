@@ -13,7 +13,7 @@ use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::discard_worst;
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{gain, lose_life};
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, total_mana_spell};
+use crate::engine::mana::{can_pay, pay, total_mana_spell};
 use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
@@ -470,8 +470,10 @@ fn gravecrawler_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).gy.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 0, "B") {
         return Ok(false);
     }
+    if !crate::engine::mana::pay_cast(g, p, c, 0, "B")?.checked() {
+        return Ok(false);
+    }
     remove_card(&mut g.player_mut(p).gy, c);
-    crate::engine::mana::pay_cast(g, p, c, 0, "B")?;
     g.player_mut(p).spells_this_turn += 1;
     let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if through.window(g, p, c, 3.0, vec![])? {
@@ -965,11 +967,10 @@ fn combat_spell_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 }
 
 /// an additional combat (Relentless Assault, Seize the Day; Savage Beating entwined: double strike)
-fn combat_spell(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
+fn combat_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     g.player_mut(p).extra_combats += 1;
     match &*g.db.get(c).name {
-        "Savage Beating" if can_pay_spell(g, p, c, 1, "R", false) => {
-            pay_spell(g, p, c, 1, "R", false)?;
+        "Savage Beating" if ctx.mode.is_some_and(|m| m == "entwine") => {
             for m in creatures(g, p) {
                 eot_kw(g, m, "double strike");
             }

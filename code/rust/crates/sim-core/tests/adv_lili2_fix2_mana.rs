@@ -7,6 +7,7 @@ use sim_core::human::mana as hm;
 use sim_core::ids::CardId;
 use sim_core::impls::exigent_doom as ed;
 use sim_core::state::{DataKey, Val};
+use sim_core::testkit::parts;
 use std::sync::Arc;
 
 const EM: &str = "Emrakul, the Exigent Doom";
@@ -39,7 +40,7 @@ fn granted_cavern_pays_generic_without_the_riders_uncounterable() {
     grant(&mut g, P0, cavern);
     let dragon = card(&g, "Goldspan Dragon");
     // {2} from one land can only be the grant's {C}{C}: Cavern's own ability makes one mana
-    assert!(mana::pay_spell(&mut g, P0, dragon, 2, "", false).unwrap());
+    assert!(parts::pay_spell(&mut g, P0, dragon, 2, "", false).unwrap());
     assert!(g.perm(cavern).tapped);
     assert!(!stack::mistrised(&g, dragon), "only Cavern's own coloured mana makes the spell uncounterable");
 }
@@ -50,7 +51,7 @@ fn ungranted_cavern_coloured_mana_still_makes_the_spell_uncounterable() {
     let cavern = lands(&mut g, P0, "Cavern of Souls", 1, false)[0];
     g.perm_mut(cavern).data.set(DataKey::Ctype, Val::Str(sim_core::sym::intern("dragon")));
     let dragon = card(&g, "Goldspan Dragon");
-    assert!(mana::pay_spell(&mut g, P0, dragon, 0, "R", false).unwrap());
+    assert!(parts::pay_spell(&mut g, P0, dragon, 0, "R", false).unwrap());
     assert!(stack::mistrised(&g, dragon));
 }
 
@@ -109,7 +110,7 @@ fn countered(g: &Game, c: CardId) -> bool {
 fn spell_paid_only_with_the_grants_colourless_mana_is_seen_as_colourless_by_void_mirror() {
     let (mut g, forest, c) = mirror_table();
     // {2} from one land can only be the grant's {C}{C}: Forest's own ability makes one mana
-    assert!(mana::pay_spell(&mut g, P0, c, 2, "", false).unwrap());
+    assert!(parts::pay_spell(&mut g, P0, c, 2, "", false).unwrap());
     assert!(g.perm(forest).tapped);
     assert!(!g.mana_colored, "the grant's {{C}}{{C}} is not coloured mana, though the land makes coloured mana itself");
     sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", sim_core::state::Ctx::default()).unwrap();
@@ -119,7 +120,7 @@ fn spell_paid_only_with_the_grants_colourless_mana_is_seen_as_colourless_by_void
 #[test]
 fn control_granted_forest_paying_g_is_coloured_and_not_countered() {
     let (mut g, forest, c) = mirror_table();
-    assert!(mana::pay_spell(&mut g, P0, c, 0, "G", false).unwrap());
+    assert!(parts::pay_spell(&mut g, P0, c, 0, "G", false).unwrap());
     assert!(g.perm(forest).tapped);
     assert!(g.mana_colored, "the Forest's own {{G}} is coloured mana");
     sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", sim_core::state::Ctx::default()).unwrap();

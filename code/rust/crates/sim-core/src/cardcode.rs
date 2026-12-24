@@ -3,6 +3,7 @@
 //! The engine calls these exactly where the Python does; each delegates to the ported card code (`impls/*`, `ai/*`).
 
 use crate::ai::hand_key; // --- phase4-hand-off
+use crate::engine::cost::Cost;
 use crate::engine::hooks;
 use crate::engine::repl;
 use crate::flow::Res;
@@ -10,7 +11,7 @@ use crate::hooks::{CardImpl, Event, Opt};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::pysum::PySum;
 use crate::state::{DataKey, Game, Val};
-use crate::sym::Sym;
+use crate::sym::{Sym, intern};
 
 /// cardimpl.blood_moon: Blood Moon / Magus of the Moon in play (nonbasic lands tap for R)
 pub fn blood_moon(g: &Game) -> bool {
@@ -157,8 +158,8 @@ pub fn spare_after(g: &Game, p: PlayerId, n: u32) -> bool {
             !d.land && (own || d.instant || d.tag(crate::tag::Tag::Flash) || crate::engine::cast::grants_flash(g, p, c))
         })
         .map(|&c| {
-            let (gn, pips) = cost_of(g, p, c);
-            gn + pips.len() as u32
+            let cost = cost_of(g, p, c);
+            cost.total()
         })
         .filter(|&mv| mv <= avail)
         .max()
@@ -1154,4 +1155,31 @@ pub fn tithe_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
 /// mine.flicker_worth (what flickering Sephiroth's creature m is worth); t2.flicker_worth calls it for Sephiroth's deck
 pub fn seph_flicker_worth(g: &Game, p: PlayerId, m: PermId) -> f64 {
     crate::impls::mine::flicker_worth(g, p, m)
+}
+
+/// A cost the AI chooses as it casts c (CR 601.2b, 601.2f: an overload, an entwine, 2 life for a Phyrexian symbol it
+/// would rather not pay with mana): the whole price it then pays and the mode the spell has on the stack. `cost` is the
+/// spell's cost without it. None: cast as priced. A person is asked in their own cast flow (`human::specs`)
+pub fn cast_option(g: &Game, p: PlayerId, c: CardId, cost: &Cost) -> Option<(Cost, Option<Sym>)> {
+    use crate::engine::mana::{can_pay_spell, named_cost, total_mana_spell};
+    let can = |x: &Cost| can_pay_spell(g, p, c, x, false);
+    match &*g.db.get(c).name {
+        // overload {4}{W}{W}, an alternative cost
+        "Winds of Abandon" => Some((named_cost(g, p, c, 4, "WW"), Some(intern("overload")))).filter(|x| can(&x.0)),
+        // entwine {1}{R}, an additional cost
+        "Savage Beating" => Some((cost.plus(1, "R"), Some(intern("entwine")))).filter(|x| can(&x.0)),
+        // {U/P}: the Doomsday pile pays what keeps its line winning; otherwise {U} when three mana is up, else 2 life
+        // (the caller charges the life for the symbol left out, `mana::phyrexian_life`)
+        "Gitaxian Probe" => {
+            if !cost.pips().contains('U') || !crate::engine::mana::can_pay_life(g, p, 2) {
+                return None;
+            }
+            let life = match crate::impls::doomsday::pile_probe_life(g, p) {
+                Some(l) => l || !can(cost),
+                None => !(can(cost) && total_mana_spell(g, p, c, false) >= 3),
+            };
+            life.then(|| (cost.with_pips(cost.pips().replacen('U', "", 1)), None))
+        }
+        _ => None,
+    }
 }

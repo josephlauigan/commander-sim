@@ -148,8 +148,8 @@ pub fn pays_for_land(g: &Game, p: PlayerId, cd: CardId, n: i32) -> bool {
     }
     let mana_after = total_mana(g, p, false) + 1;
     let fits = pl.hand.iter().filter(|&&c| !g.db.get(c).land && c != cd).any(|&c| {
-        let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-        gn + pips.chars().count() as u32 == mana_after
+        let cost = crate::engine::mana::cost_of(g, p, c);
+        cost.total() == mana_after
     });
     fits || (pl.turns <= 3 && pl.life >= 30)
 }
@@ -777,7 +777,7 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
             if human {
                 // practice mode: the person decides, creature by creature, whether to pay {1}
                 let what = format!("The Tabernacle at Pendrell Vale: pay {{1}} to keep {}?", g.perm(m).name);
-                if !crate::human::mana::pay_tax_ask(g, p, 1, "The Tabernacle at Pendrell Vale", Some(what))? {
+                if !crate::human::mana::pay_tax_ask(g, p, 1, "The Tabernacle at Pendrell Vale", Some(what))?.ok() {
                     die(g, m, "destroy")?;
                     g.player_mut(p).stat("tabernacle_lost", 1);
                 }

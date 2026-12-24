@@ -2,9 +2,10 @@
 //! cast (`Ctx::mana_spent`, `Ctx::mana_colored`): Vexing Bauble, Chalice of the Void, Void Mirror.
 
 use sim_core::engine::cast;
-use sim_core::engine::mana::{cost_of, pay};
+use sim_core::engine::mana::pay;
 use sim_core::ids::{CardId, PlayerId};
 use sim_core::state::{Ctx, Game};
+use sim_core::testkit::parts::cost_of;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);

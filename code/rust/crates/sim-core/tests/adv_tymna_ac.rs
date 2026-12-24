@@ -7,6 +7,7 @@ use sim_core::flow::Stop;
 use sim_core::hooks::{Action, Opt};
 use sim_core::impls::{combos, doomsday, library_out as out, tymna_lines};
 use sim_core::state::{Ctx, StackItem, StackKind, Step};
+use sim_core::testkit::parts;
 use std::sync::{Arc, Mutex};
 
 const FB: &str = "Fblthp, Impossibly Lost";
@@ -745,7 +746,7 @@ fn an_earlier_resolved_doomsday_does_not_disable_future_novel_options() {
     lands(&mut g, P0, "Swamp", 6, false);
     lands(&mut g, P0, "Island", 4, false);
     let c = card(&g, DD);
-    assert!(mana::pay_spell(&mut g, P0, c, 0, "BBB", false).unwrap());
+    assert!(parts::pay_spell(&mut g, P0, c, 0, "BBB", false).unwrap());
     assert!(cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
     assert_eq!(g.player(P0).library.len(), 5);
     assert!(doomsday::active(&g, P0));

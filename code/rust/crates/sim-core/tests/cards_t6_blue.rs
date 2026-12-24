@@ -5,6 +5,7 @@ use sim_core::engine::cast;
 use sim_core::ids::{CardId, PlayerId};
 use sim_core::impls::t6_blue as t6;
 use sim_core::state::{Ctx, Game};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -291,17 +292,17 @@ fn drift_of_phantasms_transmutes_only_at_sorcery_speed() {
 fn emrakul_costs_one_less_per_card_type_in_the_graveyard() {
     let mut g = game();
     let c = hand(&mut g, P0, &["Emrakul, the Promised End"])[0];
-    assert_eq!(sim_core::engine::mana::cost_of(&g, P0, c), (13, String::new()));
+    assert_eq!(parts::cost_of(&g, P0, c), (13, String::new()));
     put_gy(&mut g, P0, "Island");
     put_gy(&mut g, P0, "Forest"); // a second land adds nothing
     put_gy(&mut g, P0, "Opt");
     put_gy(&mut g, P0, "Grave Titan");
     assert_eq!(t6::graveyard_types(&g, P0), 3);
-    assert_eq!(sim_core::engine::mana::cost_of(&g, P0, c).0, 10, "land, instant, creature");
+    assert_eq!(parts::cost_of(&g, P0, c).0, 10, "land, instant, creature");
     put_gy(&mut g, P0, "Sol Ring");
     put_gy(&mut g, P0, "Mnemonic Betrayal");
-    assert_eq!(sim_core::engine::mana::cost_of(&g, P0, c).0, 8, "artifact and sorcery too");
-    assert_eq!(sim_core::engine::mana::cost_of(&g, P1, c).0, 13, "an opponent's graveyard does not count");
+    assert_eq!(parts::cost_of(&g, P0, c).0, 8, "artifact and sorcery too");
+    assert_eq!(parts::cost_of(&g, P1, c).0, 13, "an opponent's graveyard does not count");
 }
 
 // ======================================================== Rograkh, Son of Rohgahh

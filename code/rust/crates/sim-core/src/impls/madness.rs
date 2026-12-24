@@ -30,6 +30,7 @@ use super::kefka::slick_target;
 use super::tymna_cards::hexproof_from;
 use crate::cards::CardDb;
 use crate::engine::cast::{cast_allowed, cast_card};
+use crate::engine::cost::Cost;
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay_spell, cost_of_alt, pay_spell, total_mana};
@@ -65,7 +66,7 @@ pub fn madness_cost(g: &Game, c: CardId) -> Option<(u32, &'static str)> {
 }
 
 /// what p pays to cast c for its madness cost now: the madness cost with every increase and reduction applied
-pub fn priced(g: &Game, p: PlayerId, c: CardId) -> Option<(u32, String)> {
+pub fn priced(g: &Game, p: PlayerId, c: CardId) -> Option<Cost> {
     let (generic, pips) = madness_cost(g, c)?;
     Some(cost_of_alt(g, p, c, generic, pips))
 }
@@ -133,11 +134,11 @@ pub fn resolve(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     if !waiting(g) {
         return Ok(());
     }
-    let Some((generic, pips)) = priced(g, p, c) else { return decline(g, p, c) };
+    let Some(cost) = priced(g, p, c) else { return decline(g, p, c) };
     let cast = if crate::human::is_human(g, p) {
-        crate::human::gix::madness_cast(g, p, c, generic, &pips)?
+        crate::human::gix::madness_cast(g, p, c, &cost)?
     } else if let Some(target) = ai_wants(g, p, c)
-        && pay_spell(g, p, c, generic, &pips, false)?
+        && pay_spell(g, p, c, &cost, false)?.ok()
     {
         leave_exile(g, p, c);
         crate::glog!(g, "    {} casts {name} for its madness cost", g.player(p).name);
@@ -183,8 +184,8 @@ fn withering_target(g: &Game, p: PlayerId, c: CardId) -> Option<PermId> {
 /// the AI casts the madness card c when it can pay the priced cost and has a use for it: the target of the spell
 /// (`Some(None)`: a creature has none)
 fn ai_wants(g: &Game, p: PlayerId, c: CardId) -> Option<Option<PermId>> {
-    let (generic, pips) = priced(g, p, c)?;
-    if !can_pay_spell(g, p, c, generic, &pips, false) {
+    let cost = priced(g, p, c)?;
+    if !can_pay_spell(g, p, c, &cost, false) {
         return None;
     }
     aim(g, p, c)
@@ -194,12 +195,9 @@ fn ai_wants(g: &Game, p: PlayerId, c: CardId) -> Option<Option<PermId>> {
 /// ability)? For the discard choosers (`discard_engine::discard_bonus`, `gix_outlets::is_spare`). With `held` the
 /// colours are not checked, only the total.
 pub fn would_cast(g: &Game, p: PlayerId, c: CardId, held: u32) -> bool {
-    let Some((generic, pips)) = priced(g, p, c) else { return false };
-    let affordable = if held == 0 {
-        can_pay_spell(g, p, c, generic, &pips, false)
-    } else {
-        total_mana(g, p, false) >= held + generic + pips.chars().count() as u32
-    };
+    let Some(cost) = priced(g, p, c) else { return false };
+    let affordable =
+        if held == 0 { can_pay_spell(g, p, c, &cost, false) } else { total_mana(g, p, false) >= held + cost.total() };
     affordable && aim(g, p, c).is_some()
 }
 

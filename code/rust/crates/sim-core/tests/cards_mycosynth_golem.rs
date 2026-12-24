@@ -1,8 +1,8 @@
 //! Affinity counts, independent grant instances, locked spell prices and Karn integration.
+use sim_core::testkit::parts;
 use sim_core::{
     cards::Colors,
     engine::{
-        mana::*,
         pool,
         values::{epow, etgh},
         zones::{self, Tokens},
@@ -19,7 +19,7 @@ fn tbl() -> Game {
     table(&["jin_gitaxias", "scion_dragons_retired", "miirym-temur-dragons"])
 }
 fn cost(g: &Game, name: &str) -> u32 {
-    cost_of(g, P, card(g, name)).0
+    parts::cost_of(g, P, card(g, name)).0
 }
 fn construct(g: &mut Game) {
     let mut spec = Tokens { types: vec!["construct"], color: Some(Colors::default()), ..Tokens::new(1, 2) };
@@ -28,8 +28,8 @@ fn construct(g: &mut Game) {
 }
 fn cast(g: &mut Game, name: &str) {
     let c = hand(g, P, &[name])[0];
-    let (n, s) = cost_of(g, P, c);
-    assert!(pay_spell(g, P, c, n, &s, false).unwrap());
+    let (n, s) = parts::cost_of(g, P, c);
+    assert!(parts::pay_spell(g, P, c, n, &s, false).unwrap());
     sim_core::engine::cast::cast_card(g, P, c, "hand", Ctx::default()).unwrap();
 }
 #[test]
@@ -65,7 +65,7 @@ fn g2_grant_only_to_your_artifact_creatures_and_only_from_live_sources() {
     assert_eq!(cost(&g, "Sculpting Steel"), 3);
     assert_eq!(cost(&g, "Batterskull"), 5);
     assert_eq!(cost(&g, "Terror of the Peaks"), 3);
-    assert_eq!(cost_of(&g, Q, card(&g, "Wurmcoil Engine")).0, 6);
+    assert_eq!(parts::cost_of(&g, Q, card(&g, "Wurmcoil Engine")).0, 6);
     g.perm_mut(go).neutered = true;
     assert_eq!(cost(&g, "Wurmcoil Engine"), 6);
     g.perm_mut(go).neutered = false;
@@ -97,9 +97,9 @@ fn g5_treasures_pay_the_price_locked_before_payment() {
     let mut g = tbl();
     g.player_mut(P).treasures = 6;
     let c = card(&g, GOLEM);
-    let (n, s) = cost_of(&g, P, c);
+    let (n, s) = parts::cost_of(&g, P, c);
     assert_eq!(n, 5);
-    assert!(can_pay_spell(&g, P, c, n, &s, false));
+    assert!(parts::can_pay_spell(&g, P, c, n, &s, false));
     cast(&mut g, GOLEM);
     assert_eq!(g.player(P).treasures, 1);
     assert_eq!(g.player(P).perms.len(), 1);
@@ -111,15 +111,15 @@ fn g6_artifact_only_mana_can_pay_golem_not_a_nonartifact_spell() {
     cast(&mut g, GOLEM);
     g.player_mut(P).mana.add_art(10);
     let c = card(&g, "All Is Dust");
-    let (n, s) = cost_of(&g, P, c);
-    assert!(!can_pay_spell(&g, P, c, n, &s, false));
+    let (n, s) = parts::cost_of(&g, P, c);
+    assert!(!parts::can_pay_spell(&g, P, c, n, &s, false));
 }
 #[test]
 fn g7_x_cost_reductions_and_g8_trinisphere_floor() {
     let mut g = tbl();
     perm(&mut g, P, GOLEM);
     g.player_mut(P).treasures = 2;
-    assert_eq!(cost_of_x(&g, P, card(&g, "Hangarback Walker"), 6).0, 3);
+    assert_eq!(parts::cost_of_x(&g, P, card(&g, "Hangarback Walker"), 6).0, 3);
     let sphere = perm(&mut g, Q, "Trinisphere");
     g.player_mut(P).treasures = 20;
     assert_eq!(cost(&g, GOLEM), 3);

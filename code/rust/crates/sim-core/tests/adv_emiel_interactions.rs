@@ -13,6 +13,7 @@ use play_common::*;
 use sim_core::engine::{mana, stack, zones};
 use sim_core::ids::CardId;
 use sim_core::state::{Ctx, Step};
+use sim_core::testkit::parts;
 
 const EMIEL: &str = "Emiel the Blessed";
 const WATCHER: &str = "Eyeless Watcher";
@@ -113,14 +114,17 @@ fn emiel_policy_spends_the_green_a_finisher_needs() {
     lands(&mut g, P0, "Forest", 3, false);
     lands(&mut g, P0, "Wastes", 5, false);
     let hoof = hand(&mut g, P0, &["Craterhoof Behemoth"])[0];
-    let (cg, cp) = mana::cost_of(&g, P0, hoof);
-    assert!(mana::can_pay_spell(&g, P0, hoof, cg, &cp, false), "before: Craterhoof is castable");
+    let (cg, cp) = parts::cost_of(&g, P0, hoof);
+    assert!(parts::can_pay_spell(&g, P0, hoof, cg, &cp, false), "before: Craterhoof is castable");
     let p = perm(&mut g, P0, PREDATOR);
     settle(&mut g);
     let paid = g.perm(p).plus + counters_on_tokens(&g, P0, "spawn");
     assert_eq!(paid, 3, "the AI paid {{G/W}} for the Predator and each Spawn (three Forests)");
-    let (cg, cp) = mana::cost_of(&g, P0, hoof);
-    assert!(!mana::can_pay_spell(&g, P0, hoof, cg, &cp, false), "after: the green is gone, Craterhoof is not castable");
+    let (cg, cp) = parts::cost_of(&g, P0, hoof);
+    assert!(
+        !parts::can_pay_spell(&g, P0, hoof, cg, &cp, false),
+        "after: the green is gone, Craterhoof is not castable"
+    );
 }
 
 // ------------------------------------------------------------------ 5. Trostani

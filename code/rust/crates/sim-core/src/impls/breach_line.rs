@@ -9,6 +9,7 @@
 //! Grapeshot's {R}, and neither pays Brain Freeze's {U}.
 
 use crate::engine::cast::{cast_card, castable, casts_this_turn};
+use crate::engine::cost::Cost;
 use crate::engine::life::check_state;
 use crate::engine::mana::{Source, mana_units, pay_spell, total_mana};
 use crate::engine::pool::Kind;
@@ -386,15 +387,16 @@ fn line_step(st: &LineState) -> Option<LineAct> {
 /// mine._pay_line: pay for a spell of the line: the pip from a real source ({B} may use ritual mana), generic from
 /// ritual mana first
 fn pay_line(g: &mut Game, p: PlayerId, c: CardId, gn: u32, col: &str) -> Res<bool> {
-    let (gn, _) = crate::engine::mana::cost_of_alt(g, p, c, gn, col); // cost increases apply (CR 601.2f)
+    let cost = crate::engine::mana::cost_of_alt(g, p, c, gn, col); // cost increases apply (CR 601.2f)
     crate::engine::cast::clear_mana_record(g);
     g.spent_keep = true; // the pieces of one spell's price (ritual mana included) add up
-    let paid = pay_line_pieces(g, p, c, gn, col);
+    let paid = pay_line_pieces(g, p, c, &cost, col);
     g.spent_keep = false;
     paid
 }
 
-fn pay_line_pieces(g: &mut Game, p: PlayerId, c: CardId, gn: u32, col: &str) -> Res<bool> {
+fn pay_line_pieces(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost, col: &str) -> Res<bool> {
+    let gn = cost.generic();
     let (fb, fr, fa) = ritual_float(g, p);
     if col == "B" && fb + fa > 0 {
         g.player_mut(p).mana.take_kind(if fb > 0 { Kind::B } else { Kind::Any }, 1); // black ritual mana
@@ -402,7 +404,7 @@ fn pay_line_pieces(g: &mut Game, p: PlayerId, c: CardId, gn: u32, col: &str) -> 
     } else if col == "R" && fr > 0 {
         g.player_mut(p).mana.take_kind(Kind::R, 1); // red ritual mana
         (g.mana_spent, g.mana_colored) = (g.mana_spent + 1, true);
-    } else if !pay_spell(g, p, c, 0, col, false)? {
+    } else if !pay_spell(g, p, c, &cost.left(0, col.to_string()), false)?.ok() {
         return Ok(false);
     }
     // generic from ritual mana, black first (red also pays Grapeshot, Breach and the red rituals)
@@ -413,7 +415,7 @@ fn pay_line_pieces(g: &mut Game, p: PlayerId, c: CardId, gn: u32, col: &str) -> 
         k += t;
         (g.mana_spent, g.mana_colored) = (g.mana_spent + t, g.mana_colored || t > 0);
     }
-    Ok(gn - k == 0 || pay_spell(g, p, c, gn - k, "", false)?)
+    Ok(gn - k == 0 || pay_spell(g, p, c, &cost.left(gn - k, String::new()), false)?.ok())
 }
 
 /// escape: exile three other graveyard cards (the least useful, line cards and `skip` kept); false if there aren't
@@ -632,7 +634,7 @@ pub fn breach_line(g: &mut Game, p: PlayerId, execute: bool) -> Res<bool> {
                 }
                 let paid = match pay_for {
                     Some((gn, col)) => pay_line(g, p, c, gn, col)?,
-                    None => crate::engine::cast::pay_free(g, p, c)?, // (Lotus Petal: {0}, plus any cost increase)
+                    None => crate::engine::cast::pay_free(g, p, c)?.ok(), // (Lotus Petal: {0}, plus any cost increase)
                 };
                 if !paid {
                     break;
@@ -678,7 +680,7 @@ fn line_led(g: &mut Game, p: PlayerId, st: &LineState) -> Res<bool> {
         if zone == Wh::Gy && !escape_fuel(g, p, None) {
             return Ok(false);
         }
-        if !crate::engine::cast::pay_free(g, p, c)? {
+        if !crate::engine::cast::pay_free(g, p, c)?.ok() {
             return Ok(false); // {0}, and a cost increase is unpaid
         }
         cast_card(g, p, c, zone_sym(zone), Ctx::default())?;

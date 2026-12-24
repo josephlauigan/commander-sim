@@ -309,10 +309,11 @@ fn witch_plan(g: &Game, p: PlayerId) -> Option<(CardId, f64)> {
         if d.land {
             continue;
         }
-        let (generic, pips) = cost_of(g, p, e);
-        let others: String = pips.chars().filter(|&c| c != 'B').collect();
-        let cost = generic + pips.chars().count() as u32;
-        let enabled = !can_pay(g, p, generic, &pips, false) && now + 2 >= cost && can_pay(g, p, 0, &others, false);
+        let cost = cost_of(g, p, e);
+        let others: String = cost.pips().chars().filter(|&c| c != 'B').collect();
+        let enabled = !can_pay(g, p, cost.generic(), cost.pips(), false)
+            && now + 2 >= cost.total()
+            && can_pay(g, p, 0, &others, false);
         consider(Some(e), card_worth(g, p, e, false), enabled);
     }
     // Gix's ability, not affordable now, is with the {B}{B}{B}: the cards that stay are what it discards

@@ -15,6 +15,7 @@ use sim_core::hooks::{Call, Event, Src};
 use sim_core::ids::CardId;
 use sim_core::impls::madness;
 use sim_core::state::{Ctx, DataKey, Step};
+use sim_core::testkit::parts;
 use std::cell::RefCell;
 use std::sync::Arc;
 
@@ -176,7 +177,7 @@ fn asylum_visitor_madness_1b_jet_medallion_makes_it_b() {
     perm(&mut g, P0, "Jet Medallion");
     lands(&mut g, P0, "Swamp", 1, false);
     let v = hand(&mut g, P0, &[VISITOR])[0];
-    assert_eq!(madness::priced(&g, P0, v), Some((0, "B".to_string())));
+    assert_eq!(parts::madness_priced(&g, P0, v), Some((0, "B".to_string())));
     discard(&mut g, P0, &[v]);
     assert_eq!(bf(&g, P0, VISITOR), 1, "{:?}", g.log);
     assert_eq!(untapped_lands(&g, P0), 0);

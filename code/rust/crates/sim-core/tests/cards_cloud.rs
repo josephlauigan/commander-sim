@@ -7,6 +7,7 @@ use sim_core::hooks::{Call, Event, Opt};
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::impls::cloud;
 use sim_core::state::{Ctx, Game};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -458,7 +459,7 @@ fn cid_makes_equipment_cheaper_and_flies_on_your_turn() {
     let mut g = game();
     let cid = perm(&mut g, P0, "Cid, Freeflier Pilot");
     let sw = card(&g, "Sword of Kaldra");
-    let (generic, _) = sim_core::engine::mana::cost_of(&g, P0, sw);
+    let (generic, _) = parts::cost_of(&g, P0, sw);
     assert_eq!(generic, 3, "Sword of Kaldra costs {{1}} less");
     assert!(sim_core::dsl::has_kw(&g, cid, "flying"), "my turn");
     g.active = Some(P1);

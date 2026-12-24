@@ -3,6 +3,7 @@ mod play_common;
 use play_common::*;
 use sim_core::human::mana::{self, ManaPool, Spending};
 use sim_core::state::Step;
+use sim_core::testkit::parts;
 
 fn person() -> Game {
     let mut g = table(&["molecule_man", "sheoldred"]);
@@ -50,7 +51,7 @@ fn the_missing_text_counts_the_restricted_bucket() {
     g.player_mut(P0).pool.eldrazi = 2;
     g.player_mut(P0).pool.m[5] = 2; // two plain {C}
     // Reality Smasher {4}{C}: five mana wanted, four in the pool: one short
-    let why = mana::card_cost_problem(&g, P0, card(&g, "Reality Smasher"), 4, "C").expect("four mana cannot pay five");
+    let why = parts::card_cost_problem(&g, P0, card(&g, "Reality Smasher"), 4, "C").expect("four mana cannot pay five");
     assert!(why.contains("Missing {1}."), "one mana short, the message must say so: {why}");
 }
 
@@ -113,8 +114,8 @@ fn restricted_bucket_plus_any_colour_pays_an_eldrazi_with_a_c_pip() {
     g.player_mut(P0).pool.m[5] = 1;
     g.player_mut(P0).pool.m[6] = 2; // any colour: pays generic
     let c = card(&g, "Reality Smasher");
-    assert!(mana::card_cost_problem(&g, P0, c, 4, "C").is_none());
-    assert!(mana::pay_card_from_pool(&mut g, P0, c, 4, "C").is_none());
+    assert!(parts::card_cost_problem(&g, P0, c, 4, "C").is_none());
+    assert!(parts::pay_card_from_pool(&mut g, P0, c, 4, "C").is_none());
     assert_eq!(pool(&g).total(), 0, "{}", pool(&g).text());
 }
 

@@ -56,6 +56,7 @@
 use crate::ai::prereq;
 use crate::cards::CardDb;
 use crate::engine::cast::{cast_card, castable};
+use crate::engine::cost::Paid;
 use crate::engine::mana::{Source, can_pay_spell, cost_of, mana_units, pay_spell, plan_pay, units_after_cast};
 use crate::engine::repl;
 use crate::engine::tutors::card_worth;
@@ -184,8 +185,8 @@ struct Plan {
 }
 
 fn cost_key(g: &Game, p: PlayerId, c: CardId) -> usize {
-    let (gn, pips) = cost_of(g, p, c);
-    gn as usize + pips.chars().count()
+    let cost = cost_of(g, p, c);
+    cost.generic() as usize + cost.pips().chars().count()
 }
 
 /// the conditions that need no card: the AI's own main phase with an empty stack, a live outlet, a library to exile, and an
@@ -272,14 +273,16 @@ fn jace_plus(g: &mut Game, m: PermId, p: PlayerId) -> Res<bool> {
 /// is the authority.
 fn hold_back(g: &Game, p: PlayerId, first: CardId, second: CardId) -> Option<Vec<PermId>> {
     let units = mana_units(g, p, false);
-    let (g2, p2) = cost_of(g, p, second);
-    if units_after_cast(g, p, first, &units).is_some_and(|left| plan_pay(g, &left, g2, &p2).is_some()) {
+    let g2_cost = cost_of(g, p, second);
+    if units_after_cast(g, p, first, &units)
+        .is_some_and(|left| plan_pay(g, &left, g2_cost.generic(), g2_cost.pips()).is_some())
+    {
         return Some(vec![]);
     }
     let held: Vec<usize> =
         (0..units.len()).filter(|&i| matches!(units[i].src, Source::Land(_) | Source::Perm(_))).collect();
     let mut sets: Vec<Vec<usize>> = vec![vec![]]; // lists of places in `held`, increasing
-    for _ in 0..p2.chars().count() {
+    for _ in 0..g2_cost.pips().chars().count() {
         let mut next = vec![];
         for set in &sets {
             let from = set.last().map_or(0, |&k| k + 1);
@@ -291,7 +294,7 @@ fn hold_back(g: &Game, p: PlayerId, first: CardId, second: CardId) -> Option<Vec
             let Some(left) = units_after_cast(g, p, first, &rest) else { continue };
             let mut for_second: Vec<_> = chosen.iter().map(|&i| units[i]).collect();
             for_second.extend(left);
-            if plan_pay(g, &for_second, g2, &p2).is_some() {
+            if plan_pay(g, &for_second, g2_cost.generic(), g2_cost.pips()).is_some() {
                 return Some(
                     chosen
                         .iter()
@@ -314,11 +317,12 @@ fn cast_spell(g: &mut Game, p: PlayerId, c: CardId, keep: &[PermId]) -> Res<bool
     if !hand_proper(g, p).contains(&c) || !castable(g, p, c, "hand") {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, p, c);
+    let cost = cost_of(g, p, c);
     for &m in keep {
         g.perm_mut(m).tapped = true; // out of reach of the payment
     }
-    let paid = if can_pay_spell(g, p, c, gn, &pips, false) { pay_spell(g, p, c, gn, &pips, false) } else { Ok(false) };
+    let paid =
+        if can_pay_spell(g, p, c, &cost, false) { pay_spell(g, p, c, &cost, false).map(Paid::ok) } else { Ok(false) };
     for &m in keep {
         g.perm_mut(m).tapped = false;
     }

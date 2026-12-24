@@ -265,8 +265,8 @@ fn castable_tutors(g: &Game, p: PlayerId, except: CardId) -> Vec<(CardId, Vec<Ca
         if t == except {
             continue;
         }
-        let (gn, pips) = crate::engine::mana::cost_of(g, p, t);
-        if !crate::engine::mana::can_pay_spell(g, p, t, gn, &pips, false) {
+        let cost = crate::engine::mana::cost_of(g, p, t);
+        if !crate::engine::mana::can_pay_spell(g, p, t, &cost, false) {
             continue;
         }
         if let Some((_, finds)) = super::planner::tutor_targets(g, p, t) {

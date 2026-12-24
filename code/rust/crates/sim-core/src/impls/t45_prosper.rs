@@ -474,7 +474,7 @@ fn etali_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
             continue;
         }
         let Some(i) = g.player(q).exile.iter().position(|&x| x == c) else { continue };
-        if !crate::engine::cast::pay_free(g, o, c)? {
+        if !crate::engine::cast::pay_free(g, o, c)?.ok() {
             continue;
         }
         g.player_mut(q).exile.remove(i);
@@ -561,7 +561,7 @@ fn ignite_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym>
             if !castable(g, p, c, "hand") || crate::engine::cast::ai_wastes_free_cast(g, p, c) {
                 continue;
             }
-            if !crate::engine::cast::pay_free(g, p, c)? {
+            if !crate::engine::cast::pay_free(g, p, c)?.ok() {
                 continue;
             }
             g.last_x = 0;
@@ -767,11 +767,11 @@ fn ardent_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
     {
         return Ok(vec![]);
     }
-    let (cg, cp) = crate::engine::mana::cost_of(g, p, c);
+    let cost = crate::engine::mana::cost_of(g, p, c);
     let payoff = ["Prosper, Tome-Bound", "Passionate Archaeologist", "Wild-Magic Sorcerer"]
         .iter()
         .any(|n| on_bf(g, p, n).is_some());
-    if crate::engine::mana::can_pay_cast(g, p, c, cg, &cp) && !payoff {
+    if crate::engine::mana::can_pay_spell(g, p, c, &cost, false) && !payoff {
         return Ok(vec![]);
     }
     Ok(vec![plan(2.5, format!("{ARDENT} (warp)"), ardent_warp, c.0 as i64)])
@@ -783,7 +783,7 @@ fn ardent_warp(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    if !crate::engine::mana::pay_cast(g, p, c, 0, "R")? {
+    if !crate::engine::mana::pay_cast(g, p, c, 0, "R")?.ok() {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx::default())?;

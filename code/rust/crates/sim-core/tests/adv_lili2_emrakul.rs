@@ -7,6 +7,7 @@ use sim_core::human::{alt, mana as hm};
 use sim_core::ids::CardId;
 use sim_core::impls::{exigent_doom as ed, generic_paths};
 use sim_core::state::{Ctx, DataKey, Step, Val};
+use sim_core::testkit::parts;
 use std::sync::{Arc, Mutex};
 
 const EM: &str = "Emrakul, the Exigent Doom";
@@ -357,7 +358,7 @@ fn exile_cast_uses_grant_to_pay_then_ends_it_even_if_countered() {
     let (c, _) = exile(&mut g, P0, ls[0]);
     perm(&mut g, P1, "Void Mirror");
     // Force the post-payment cast, since the AI sensibly declines a countered spell.
-    assert!(mana::pay_spell(&mut g, P0, c, 10, "", false).unwrap());
+    assert!(parts::pay_spell(&mut g, P0, c, 10, "", false).unwrap());
     generic_paths::warp_leaves_exile(&mut g, P0, c);
     cast::cast_card(&mut g, P0, c, "lib", Ctx::default()).unwrap();
     assert!(!mana::exigent_grant(&g, ls[0]));

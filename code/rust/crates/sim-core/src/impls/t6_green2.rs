@@ -278,8 +278,8 @@ fn endurance_evoke(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
         return Ok(vec![]);
     }
     if !crate::human::is_human(g, p) {
-        let (gn, pips) = cost_of(g, p, c);
-        if (post.is_some() && can_pay_spell(g, p, c, gn, &pips, false))
+        let cost = cost_of(g, p, c);
+        if (post.is_some() && can_pay_spell(g, p, c, &cost, false))
             || endurance_target(g, p).is_none()
             || crate::engine::cast::free_cast_countered(g, p, c, 0)
             || !altcost::tax_payable(g, p, c)
@@ -323,7 +323,7 @@ fn endurance_evoke_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     };
     let Some(x) = pitch else { return Ok(false) };
     // cost increases are paid on top of an alternative cost, and are the mana spent on the spell
-    if !crate::engine::cast::pay_free(g, p, c)? {
+    if !crate::engine::cast::pay_free(g, p, c)?.ok() {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, x);

@@ -4,6 +4,7 @@
 //! The AI seats keep the engine's automatic payment (`engine::mana::pay`). A tapped source goes through
 //! `engine::mana::spend_unit`, so pain lands, Treasures and on-tap triggers behave exactly as they do for the AI.
 
+use crate::engine::cost::{Cost, Paid};
 use crate::engine::mana::{Shape, Source, Unit, human_sources, spend_unit};
 use crate::engine::pool::Kind;
 use crate::engine::values::has_type;
@@ -434,21 +435,28 @@ fn problem(g: &Game, pool: &ManaPool, generic: u32, pips: &str) -> String {
 }
 
 /// None if p's pool can pay this now, else the reason (nothing is spent).
-pub fn card_cost_problem(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Option<String> {
+pub fn card_cost_problem(g: &Game, p: PlayerId, c: CardId, cost: &Cost) -> Option<String> {
+    card_extra_problem(g, p, c, cost.generic(), cost.pips())
+}
+
+/// `card_cost_problem` for a further payment for a spell whose cost is paid (a kicker: `pay_card_extra`)
+pub fn card_extra_problem(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Option<String> {
     let mut pool = gathered(g, p);
     pool.spending = Some(Spending::Card(c));
     (!pool.can_pay(g, p, generic, pips)).then(|| problem(g, &pool, generic, pips))
 }
 
 /// Pay only the mana cost of casting c, without carrying that context into its resolution.
-pub fn pay_card_from_pool(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Option<String> {
+#[must_use = "the reason the cost was not paid: nothing is cast then"]
+pub fn pay_card_from_pool(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost) -> Option<String> {
     g.mana_spent = 0;
     g.mana_colored = false;
-    pay_card_extra(g, p, c, generic, pips)
+    pay_card_extra(g, p, c, cost.generic(), cost.pips())
 }
 
 /// a further payment for the same spell (X, a kicker): it adds to the record of mana spent on it, which the cast takes
 /// (`Ctx::mana_spent`, `mana_colored`: Lavinia, Vexing Bauble, Void Mirror, Chalice of the Void)
+#[must_use = "the reason the cost was not paid"]
 pub fn pay_card_extra(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Option<String> {
     gather_floating(g, p);
     let (total, before) = (g.player(p).pool.total(), coloured(&g.player(p).pool));
@@ -897,12 +905,12 @@ pub fn available(g: &Game, p: PlayerId) -> u32 {
 
 /// `choices::pay_tax`'s body: an opponent's tax (Rhystic Study, Smothering Tithe, Mystic Remora): ask p whether to
 /// pay {n}. Paid from p's floating mana first, then by tapping p's sources (as you would at the table).
-pub fn pay_tax(g: &mut Game, p: PlayerId, n: u32, what: &str) -> Res<bool> {
+pub fn pay_tax(g: &mut Game, p: PlayerId, n: u32, what: &str) -> Res<Paid> {
     pay_tax_ask(g, p, n, what, Some(format!("{what}: pay {{{n}}}?")))
 }
 
 /// `pay_tax` with its own question (None: no question, pay if it can)
-pub fn pay_tax_ask(g: &mut Game, p: PlayerId, n: u32, what: &str, prompt: Option<String>) -> Res<bool> {
+pub fn pay_tax_ask(g: &mut Game, p: PlayerId, n: u32, what: &str, prompt: Option<String>) -> Res<Paid> {
     pay_cost_ask(g, p, n, "", what, prompt)
 }
 
@@ -915,18 +923,18 @@ pub fn pay_cost_ask(
     pips: &str,
     what: &str,
     prompt: Option<String>,
-) -> Res<bool> {
+) -> Res<Paid> {
     let prev = g.player_mut(p).pool.spending.take();
     let prev_pay = g.pay_for.take();
     let result = pay_cost_inner(g, p, generic, pips, what, prompt);
     g.player_mut(p).pool.spending = prev;
     g.pay_for = prev_pay;
-    Ok(result?.is_some())
+    Ok(Paid(result?.is_some()))
 }
 
 /// p pays the cost increase {n} on spell c, cast without paying its mana cost (`cast::pay_free`): asked, then tapped for
 /// them as `pay_tax` does. It is the mana spent on the spell (`cast::take_mana_record`).
-pub fn pay_free_tax(g: &mut Game, p: PlayerId, c: CardId, n: u32, prompt: Option<String>) -> Res<bool> {
+pub fn pay_free_tax(g: &mut Game, p: PlayerId, c: CardId, n: u32, prompt: Option<String>) -> Res<Paid> {
     let name = g.db.get(c).name.to_string();
     let prev = g.player_mut(p).pool.spending.replace(Spending::Card(c));
     let prev_pay = g.pay_for.replace(c);
@@ -935,9 +943,9 @@ pub fn pay_free_tax(g: &mut Game, p: PlayerId, c: CardId, n: u32, prompt: Option
     let result = pay_cost_inner(g, p, n, "", &what, prompt);
     g.player_mut(p).pool.spending = prev;
     g.pay_for = prev_pay;
-    let Some(colour) = result? else { return Ok(false) };
+    let Some(colour) = result? else { return Ok(Paid(false)) };
     (g.mana_spent, g.mana_colored, g.pool_colored) = (n, colour, colour);
-    Ok(true)
+    Ok(Paid(true))
 }
 
 fn pay_cost_inner(
@@ -1104,7 +1112,7 @@ pub fn phyrexian_ways_cost(
             continue;
         }
         let problem = match spend {
-            Some(c) => card_cost_problem(g, p, c, gn, &left),
+            Some(c) => card_extra_problem(g, p, c, gn, &left),
             None => cost_problem(g, p, gn, &left),
         };
         if problem.is_none() {

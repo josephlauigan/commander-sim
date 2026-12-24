@@ -269,7 +269,7 @@ fn nashi(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
         return Ok(());
     }
     let mv = g.db.get(c).cmc as i32;
-    if !crate::engine::cast::pay_free(g, p, c)? {
+    if !crate::engine::cast::pay_free(g, p, c)?.ok() {
         return Ok(());
     }
     let spent = crate::engine::cast::take_mana_record(g, p);
@@ -542,7 +542,9 @@ fn mastery_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 1, "U") {
         return Ok(false);
     }
-    crate::engine::mana::pay_cast(g, p, c, 1, "U")?;
+    if !crate::engine::mana::pay_cast(g, p, c, 1, "U")?.checked() {
+        return Ok(false);
+    }
     g.player_mut(p).miracle = None;
     crate::glog!(g, "  {} casts Temporal Mastery for its miracle cost", pname(g, p));
     cast_card(g, p, c, "hand", Ctx::default())?;
@@ -696,8 +698,8 @@ pub fn specimen_response(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
     if !castable(g, q, c, "hand") {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, q, c);
-    if !can_pay_spell(g, q, c, gn, &pips, false) || !pay_spell(g, q, c, gn, &pips, false)? {
+    let cost = cost_of(g, q, c);
+    if !can_pay_spell(g, q, c, &cost, false) || !pay_spell(g, q, c, &cost, false)?.ok() {
         return Ok(false);
     }
     remove_first(&mut g.player_mut(q).hand, c);

@@ -11,6 +11,7 @@ use sim_core::hooks::{Call, Event, Opt};
 use sim_core::ids::CardId;
 use sim_core::impls::gix_backup as gb;
 use sim_core::state::{Ctx, DataKey, Step};
+use sim_core::testkit::parts;
 use std::sync::Arc;
 
 const BLOSSOM: &str = "Bitterblossom";
@@ -98,7 +99,7 @@ fn perform(g: &mut Game, p: PlayerId, o: &Opt) -> bool {
 /// an opponent q casts `name` from the hand, paid automatically (a spell for a person to respond to)
 fn opp_casts(g: &mut Game, q: PlayerId, name: &str) -> bool {
     let c = hand(g, q, &[name])[0];
-    let (generic, pips) = mana::cost_of(g, q, c);
+    let (generic, pips) = parts::cost_of(g, q, c);
     mana::pay(g, q, generic, &pips, false).unwrap();
     cast::cast_card(g, q, c, "hand", Ctx::default()).unwrap()
 }

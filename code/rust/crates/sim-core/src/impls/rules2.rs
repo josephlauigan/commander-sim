@@ -12,6 +12,7 @@ use super::t3::{ability, card_is, plan};
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable, record_cast};
 use crate::engine::choice::{self, Modes, Slot, Spec, Tgt, TrigChoice};
+use crate::engine::cost::Cost;
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{
@@ -322,8 +323,8 @@ pub fn hullbreaker_counter(g: &mut Game, q: PlayerId, c: CardId) -> Res<bool> {
         .copied()
         .filter(|&x| {
             let d = g.db.get(x);
-            let (gn, pips) = cost_of(g, q, x);
-            d.instant && !d.tag(Tag::Ctr) && can_pay_spell(g, q, x, gn, &pips, false) && castable(g, q, x, "hand")
+            let cost = cost_of(g, q, x);
+            d.instant && !d.tag(Tag::Ctr) && can_pay_spell(g, q, x, &cost, false) && castable(g, q, x, "hand")
         })
         .collect();
     while let Some(x) = first_min(&inst, |x| (g.db.get(x).cmc, card_worth(g, q, x, false))) {
@@ -445,9 +446,9 @@ pub fn seer(g: &mut Game, p: PlayerId, _src: PermId, _m: PermId) -> Res {
 /// escape {3}{B}{B}, exile four other cards: returns with two +1/+1 counters
 fn woe_escape(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     // the escape cost is the base of the cost pipeline: every tax and reduction applies to it (601.2f)
-    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, c, 3, "BB");
+    let cost = crate::engine::mana::cost_of_alt(g, p, c, 3, "BB");
     if post != Some(false)
-        || !can_pay_spell(g, p, c, gn, &pips, false)
+        || !can_pay_spell(g, p, c, &cost, false)
         || g.player(p).gy.iter().filter(|&&x| x != c).count() < 4
     {
         return Ok(vec![]);
@@ -461,11 +462,13 @@ fn woe_escape(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<V
 
 fn woe_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, c, 3, "BB");
-    if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) {
+    let cost = crate::engine::mana::cost_of_alt(g, p, c, 3, "BB");
+    if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, &cost, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_spell(g, p, c, &cost, false)?.checked() {
+        return Ok(false);
+    }
     exile_fodder(g, p, c, 4);
     remove_card(&mut g.player_mut(p).gy, c);
     crate::glog!(g, "  {} escapes Woe Strider", pname(g, p));
@@ -667,16 +670,18 @@ fn cleave_flash(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], _d: Player
     if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") {
         return Ok(());
     }
-    let (gn, pips) = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !can_pay_spell(g, p, c, &cost, false) {
         return Ok(());
     }
     if atk.len() < 2 && atk.iter().map(|&m| epow(g, m)).ssum() < 5 {
         return Ok(());
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    let (gn, pips) = cost_of(g, p, c);
-    pay_spell(g, p, c, gn, &pips, false)?;
+    let cost = cost_of(g, p, c);
+    if !pay_spell(g, p, c, &cost, false)?.checked() {
+        return Ok(());
+    }
     crate::glog!(g, "  {} flashes in Embercleave", pname(g, p));
     let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if !through.window(g, p, c, 5.0, vec![])? {
@@ -706,8 +711,8 @@ fn emperor_flash(
     if !g.player(d).hand.contains(&c) || !castable(g, d, c, "hand") {
         return Ok(());
     }
-    let (gn, pips) = cost_of(g, d, c);
-    if !can_pay_spell(g, d, c, gn, &pips, false) {
+    let cost = cost_of(g, d, c);
+    if !can_pay_spell(g, d, c, &cost, false) {
         return Ok(());
     }
     let tapped: Vec<PermId> = atk.iter().copied().filter(|&a| on(g, p, a) && g.perm(a).tapped).collect();
@@ -715,7 +720,9 @@ fn emperor_flash(
     if pval(g, t) < 4.0 {
         return Ok(());
     }
-    pay_spell(g, d, c, gn, &pips, false)?;
+    if !pay_spell(g, d, c, &cost, false)?.checked() {
+        return Ok(());
+    }
     remove_card(&mut g.player_mut(d).hand, c);
     crate::glog!(g, "  {} flashes in The Wandering Emperor", pname(g, d));
     record_cast(g, d, c);
@@ -760,8 +767,8 @@ fn solitude_evoke(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
         let label = "evoke Solitude: exile a white card from your hand".to_string();
         return Ok(vec![plan(0.0, label, solitude_pick_go, c.0 as i64)]);
     }
-    let (gn, pips) = cost_of(g, p, c);
-    if can_pay_spell(g, p, c, gn, &pips, false) && post.is_some() {
+    let cost = cost_of(g, p, c);
+    if can_pay_spell(g, p, c, &cost, false) && post.is_some() {
         return Ok(vec![]);
     }
     let whites = !white_cards(g, p, c).is_empty()
@@ -821,7 +828,7 @@ fn solitude_pick_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 fn evoke_solitude(g: &mut Game, p: PlayerId, c: CardId, x: CardId) -> Res<bool> {
     if !evoke_allowed(g, p, c)
         || crate::engine::cast::ai_wastes_free_cast(g, p, c)
-        || !crate::engine::cast::pay_free(g, p, c)?
+        || !crate::engine::cast::pay_free(g, p, c)?.ok()
     {
         return Ok(false); // nothing is paid or exiled
     }
@@ -860,8 +867,10 @@ pub(crate) fn ragavan_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 1, "R") {
         return Ok(false);
     }
+    if !crate::engine::mana::pay_cast(g, p, c, 1, "R")?.checked() {
+        return Ok(false);
+    }
     remove_card(&mut g.player_mut(p).hand, c);
-    crate::engine::mana::pay_cast(g, p, c, 1, "R")?;
     crate::glog!(g, "  {} dashes Ragavan", pname(g, p));
     let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if !through.window(g, p, c, 3.0, vec![])? {
@@ -948,11 +957,9 @@ fn winds_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 }
 
 /// exiles an opposing creature (its controller searches a basic), or overloaded for {4}{W}{W} every opposing creature.
-/// (Python's `p.winds_overload` is never set: the overload is paid whenever four more mana are there.)
+/// The AI overloads whenever it can pay the {4}{W}{W}, chosen and paid as it casts (`cardcode::cast_option`)
 fn winds(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let overload = total_mana_spell(g, p, c, false) >= 4;
-    if overload && can_pay_spell(g, p, c, 4, "", false) {
-        pay_spell(g, p, c, 4, "", false)?;
+    if ctx.mode.is_some_and(|m| m == "overload") {
         for q in g.opps(p).collect::<Vec<_>>() {
             let mut n = 0;
             for m in g.player(q).perms.clone() {
@@ -1073,17 +1080,14 @@ pub fn freyalise_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
 /// and reductions are summed first and the generic cost is floored once, 601.2f). None when even X' = 0 can't be paid.
 /// `max_x` at the printed {G}{G} bounds X' from above: with X' the alternative cost never costs less than the printed one
 fn harmonize_x(g: &Game, p: PlayerId, c: CardId) -> Option<i32> {
-    let ok = |x: i32| {
-        let (gn, pips) = harmonize_cost(g, p, c, x);
-        can_pay_spell(g, p, c, gn, &pips, false)
-    };
+    let ok = |x: i32| can_pay_spell(g, p, c, &harmonize_cost(g, p, c, x), false);
     (0..=crate::ai::brain::max_x(g, p, c, 1, false)).rev().find(|&x| ok(x))
 }
 
 /// what harmonize costs at X = x (the part the mana pays): {X}{G}{G}{G}{G} through the cost pipeline with the alternative
 /// cost's own four symbols, so the Trinisphere minimum counts them and not the printed {G}{G}. The printed generic part
 /// is 0, as the alternative cost's is
-fn harmonize_cost(g: &Game, p: PlayerId, c: CardId, x: i32) -> (u32, String) {
+fn harmonize_cost(g: &Game, p: PlayerId, c: CardId, x: i32) -> Cost {
     crate::engine::mana::cost_of_with(g, p, c, x, "GGGG")
 }
 
@@ -1114,8 +1118,8 @@ fn harmonize_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         g.perm_mut(m).tapped = true;
     }
     let Some(paid_x) = harmonize_x(g, p, c) else { return Ok(false) }; // X - r: the part of X the mana pays
-    let (gn, pips) = harmonize_cost(g, p, c, paid_x);
-    if !pay_spell(g, p, c, gn, &pips, false)? {
+    let cost = harmonize_cost(g, p, c, paid_x);
+    if !pay_spell(g, p, c, &cost, false)?.ok() {
         return Ok(false);
     }
     let xx = paid_x + r;
@@ -1264,7 +1268,7 @@ fn beseech(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
         && castable(g, p, x, "ex")
         && beseech_free_ok(g, p, x)
         && !crate::engine::cast::ai_wastes_free_cast(g, p, x)
-        && crate::engine::cast::pay_free(g, p, x)?
+        && crate::engine::cast::pay_free(g, p, x)?.ok()
     {
         remove_card(&mut g.player_mut(p).hand, x);
         crate::glog!(g, "    bargained: {} is cast free", g.db.get(x).name);

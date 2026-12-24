@@ -6,10 +6,10 @@
 
 mod deck_fixture;
 use deck_fixture::table;
+use sim_core::testkit::parts::{can_pay_spell, cost_of, pay_spell};
 mod play_common;
 use play_common::*;
 use sim_core::ai::decks::deck_prio_f;
-use sim_core::engine::mana::{can_pay_spell, cost_of, pay_spell};
 use sim_core::engine::zones::{self, Tokens};
 use sim_core::impls::karn_gilded::colours_among_other_artifacts as colours;
 use sim_core::state::Ctx;

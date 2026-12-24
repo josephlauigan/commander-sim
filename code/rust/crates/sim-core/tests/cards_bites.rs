@@ -2,11 +2,11 @@
 //! titania deck, seat 1 the seph deck.
 
 use sim_core::ai::{act, brain};
-use sim_core::engine::mana::cost_of;
 use sim_core::engine::{cast, combat, removal};
 use sim_core::hooks::Opt;
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::state::{Ctx, Game};
+use sim_core::testkit::parts::cost_of;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);

@@ -10,6 +10,7 @@ use sim_core::engine::{cast, combat, mana};
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::impls::cloud;
 use sim_core::state::{Ctx, Game};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -192,7 +193,7 @@ fn the_ai_answers_a_big_burn_spell_aimed_at_it_but_not_a_small_one() {
         hand(&mut g, P0, &[JUDGMENT]);
         lands(&mut g, P1, "Mountain", 5, false);
         let c = hand(&mut g, P1, &[spell])[0];
-        let (gn, pips) = mana::cost_of(&g, P1, c);
+        let (gn, pips) = parts::cost_of(&g, P1, c);
         assert!(mana::pay(&mut g, P1, gn, &pips, false).unwrap());
         let life = g.player(P0).life;
         cast::cast_card(&mut g, P1, c, "hand", Ctx { face: Some(P0), ..Ctx::default() }).unwrap();

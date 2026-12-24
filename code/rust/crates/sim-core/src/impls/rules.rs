@@ -113,11 +113,13 @@ pub fn veil_respond(g: &mut Game, q: PlayerId, top_id: u32) -> Res<bool> {
     let Some(v) = g.player(q).hand.iter().copied().find(|&c| &*g.db.get(c).name == VEIL) else {
         return Ok(false);
     };
-    let (gn, pips) = crate::engine::mana::cost_of(g, q, v);
-    if !castable(g, q, v, "hand") || !can_pay_spell(g, q, v, gn, &pips, false) {
+    let cost = crate::engine::mana::cost_of(g, q, v);
+    if !castable(g, q, v, "hand") || !can_pay_spell(g, q, v, &cost, false) {
         return Ok(false);
     }
-    pay_spell(g, q, v, gn, &pips, false)?;
+    if !pay_spell(g, q, v, &cost, false)?.checked() {
+        return Ok(false);
+    }
     crate::glog!(g, "    {} responds with Veil of Summer", pname(g, q));
     crate::engine::cast::cast_card(g, q, v, "hand", Ctx::default())?;
     Ok(true)
@@ -582,8 +584,10 @@ fn boros_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 0, "RW") {
         return Ok(false);
     }
+    if !crate::engine::mana::pay_cast(g, p, c, 0, "RW")?.checked() {
+        return Ok(false);
+    }
     remove_card(&mut g.player_mut(p).hand, c);
-    crate::engine::mana::pay_cast(g, p, c, 0, "RW")?;
     let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
     let ok = through.window(g, p, c, 6.0, vec![])?;
     if ok {

@@ -89,8 +89,8 @@ pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, sp
                 if &*s.name == "Bloodchief's Thirst"
                     && d.cmc > 2
                     && !{
-                        let (gn, pips) = crate::engine::mana::cost_of_with(g, p, spell, 2, "BB");
-                        crate::engine::mana::can_pay_spell(g, p, spell, gn, &pips, false)
+                        let cost = crate::engine::mana::cost_of_with(g, p, spell, 2, "BB");
+                        crate::engine::mana::can_pay_spell(g, p, spell, &cost, false)
                     }
                 {
                     continue;

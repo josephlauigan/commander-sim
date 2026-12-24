@@ -2034,11 +2034,10 @@ note = "flying; a Food on entry; {1}{G},{T}: Food (at end of turn); {T}, sacrifi
 
 ["Gitaxian Probe"]
 types = "S"
-cost = "0"
 tags = ""
 dsl = []
 status = "Full"
-note = "{U} or 2 life; draw a card (looking at a hand has no effect in the sim). A person chooses how to pay; the Doomsday pile pays what keeps its line winning; otherwise {U} when three mana is up"
+note = "{U/P}, paid as the spell is cast; draw a card (looking at a hand has no effect in the sim). A person chooses mana or life; the Doomsday pile pays what keeps its line winning; otherwise the AI pays {U} when three mana is up, else 2 life"
 
 ["Giver of Runes"]
 status = "Full"

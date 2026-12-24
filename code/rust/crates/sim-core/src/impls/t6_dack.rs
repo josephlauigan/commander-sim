@@ -80,8 +80,8 @@ fn stalker_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
         return Ok(vec![]);
     }
     // warp pays when the full cost can't be paid this turn
-    let (cg, cp) = cost_of(g, p, c);
-    if crate::engine::mana::can_pay_cast(g, p, c, cg, &cp) {
+    let cost = cost_of(g, p, c);
+    if crate::engine::mana::can_pay_spell(g, p, c, &cost, false) {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -96,7 +96,9 @@ fn stalker_warp(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 1, "W") {
         return Ok(false);
     }
-    crate::engine::mana::pay_cast(g, p, c, 1, "W")?;
+    if !crate::engine::mana::pay_cast(g, p, c, 1, "W")?.checked() {
+        return Ok(false);
+    }
     cast_card(g, p, c, "hand", Ctx::default())?;
     let found = g.player(p).perms.iter().copied().find(|&m| g.perm(m).on_bf && g.perm(m).cd == Some(c));
     if let Some(m) = found {
@@ -329,8 +331,8 @@ fn solar_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<V
         return Ok(vec![]);
     }
     // main phase 2 with {W} left over and the Angel not castable: cycle it into a room and 3 life
-    let (cg, cp) = cost_of(g, p, c);
-    if can_pay(g, p, cg + 1, &format!("{cp}W"), false) {
+    let cost = cost_of(g, p, c);
+    if can_pay(g, p, cost.generic() + 1, &format!("{}W", cost.pips()), false) {
         return Ok(vec![]);
     }
     Ok(vec![Opt {

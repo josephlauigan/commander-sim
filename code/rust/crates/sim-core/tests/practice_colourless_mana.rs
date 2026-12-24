@@ -5,6 +5,7 @@ mod play_common;
 use play_common::*;
 use sim_core::human::mana::{self, ManaPool, Spending};
 use sim_core::state::Step;
+use sim_core::testkit::parts;
 
 fn person() -> Game {
     let mut g = table(&["molecule_man", "sheoldred"]);
@@ -17,7 +18,7 @@ fn person() -> Game {
 
 /// the cost problem of casting `name` from the pool ({generic} and pips from the card's own cost)
 fn problem(g: &Game, name: &str, generic: u32, pips: &str) -> Option<String> {
-    mana::card_cost_problem(g, P0, card(g, name), generic, pips)
+    parts::card_cost_problem(g, P0, card(g, name), generic, pips)
 }
 
 fn source_named<'a>(s: &'a [mana::SourceInfo], what: &str) -> &'a mana::SourceInfo {
@@ -120,7 +121,7 @@ fn the_restricted_cc_pays_colourless_eldrazi_spells_only() {
     assert!(problem(&g, "Llanowar Elves", 0, "G").is_some());
     // paying takes the restricted mana
     let c = card(&g, "Kozilek's Command");
-    assert!(mana::pay_card_from_pool(&mut g, P0, c, 0, "CC").is_none());
+    assert!(parts::pay_card_from_pool(&mut g, P0, c, 0, "CC").is_none());
     assert_eq!(pool(&g).total(), 0);
 }
 

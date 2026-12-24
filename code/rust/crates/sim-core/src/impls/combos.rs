@@ -13,6 +13,7 @@ use crate::ai::plans::DRAIN_PAYOFFS;
 use crate::ai::prereq;
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_allowed, cast_card, castable};
+use crate::engine::cost::Cost;
 use crate::engine::hooks::hooked;
 use crate::engine::life::{check_state, lose_life, prevents_damage};
 use crate::engine::mana::{can_pay, can_pay_with_rituals, cost_of, cost_of_x, pay, seq_cost_x}; // --- ai-fix: C
@@ -681,15 +682,15 @@ fn urza_reservoir(g: &Game, p: PlayerId, pinged: &Takes, line: &[(CardId, &'stat
 }
 
 fn can_pay_cost(g: &Game, p: PlayerId, c: CardId) -> bool {
-    let (gn, pips) = cost_of(g, p, c);
-    can_pay_spell(g, p, c, gn, &pips, false)
+    let cost = cost_of(g, p, c);
+    can_pay_spell(g, p, c, &cost, false)
 }
 
 fn aluren_free(g: &Game, p: PlayerId, c: CardId) -> bool {
     g.db.get(c).creature && g.db.get(c).cmc <= 3 && on_bf(g, p, "Aluren").is_some()
 }
 
-fn combo_cost(g: &Game, p: PlayerId, c: CardId, x: u32) -> (u32, String) {
+fn combo_cost(g: &Game, p: PlayerId, c: CardId, x: u32) -> Cost {
     if aluren_free(g, p, c) {
         crate::engine::mana::cost_of_free(g, p, c)
     } else if x > 0 {
@@ -713,9 +714,9 @@ pub fn mana_need(g: &Game, p: PlayerId, cmb: &Combo, casts: &[CardId]) -> (u32, 
     let mut copy = None;
     for (i, &c) in casts.iter().enumerate() {
         let now = copy.as_ref().unwrap_or(g);
-        let (n, cs) = combo_cost(now, p, c, cmb.x_for(name_of(g, c)));
-        gn += n;
-        pips.push_str(&cs);
+        let n_cost = combo_cost(now, p, c, cmb.x_for(name_of(g, c)));
+        gn += n_cost.generic();
+        pips.push_str(n_cost.pips());
         if sphere && i + 1 < casts.len() {
             let next = copy.get_or_insert_with(|| g.clone());
             let st = next.turn_stamp();
@@ -957,8 +958,8 @@ fn attempt_run(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
         // the last pieces are cast normally: they can be countered. They cost what any cast costs (taxes included)
         // (a piece with an X is priced at it: the check and the payment are one price, as `mana_need` counted it)
         let x = cmb.x_for(name_of(g, c));
-        let (gn, pips) = combo_cost(g, p, c, x);
-        if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, gn, &pips, false) {
+        let cost = combo_cost(g, p, c, x);
+        if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, &cost, false) {
             if i > 0 {
                 crate::glog!(g, "    ...{} fizzles ({} is gone)", cmb.name, name_of(g, c));
                 g.player_mut(p).stat("combo_stopped", 1);
@@ -966,7 +967,7 @@ fn attempt_run(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
             }
             return Ok(i > 0); // something already happened: the turn state changed
         }
-        if !pay_spell(g, p, c, gn, &pips, false)? {
+        if !pay_spell(g, p, c, &cost, false)?.ok() {
             return Ok(i > 0); // (can_pay_spell said yes; nothing was paid, the state is as it was)
         }
         if x > 0 {
@@ -1122,8 +1123,10 @@ pub(crate) fn interrupted(g: &mut Game, p: PlayerId, keys: &[PermId]) -> Res<boo
             if tg.is_empty() || !can_pay_cost(g, q, c) {
                 continue;
             }
-            let (gn, pips) = cost_of(g, q, c);
-            crate::engine::mana::pay_cast(g, q, c, gn, &pips)?;
+            let cost = cost_of(g, q, c);
+            if !crate::engine::mana::pay_spell(g, q, c, &cost, false)?.checked() {
+                continue;
+            }
             cast_card(g, q, c, "hand", Ctx { target: Some(tg[0]), ..Ctx::default() })?;
             g.last_counter = Some(c);
             if !g.perm(tg[0]).on_bf || g.perm(tg[0]).phased {
@@ -1138,7 +1141,9 @@ pub(crate) fn interrupted(g: &mut Game, p: PlayerId, keys: &[PermId]) -> Res<boo
                 && crate::engine::mana::can_pay_cast(g, q, c, 2, "U")
                 && castable(g, q, c, "hand")
             {
-                crate::engine::mana::pay_cast(g, q, c, 2, "U")?;
+                if !crate::engine::mana::pay_cast(g, q, c, 2, "U")?.checked() {
+                    return Ok(false);
+                }
                 let hand = &mut g.player_mut(q).hand;
                 if let Some(i) = hand.iter().position(|&x| x == c) {
                     hand.remove(i);
@@ -1494,9 +1499,9 @@ pub(crate) fn mana_for_lines(g: &Game, p: PlayerId) -> Vec<CardId> {
                 if after.is_some_and(|v| units_pay_with_rituals(g, p, &v, gn, &pips, &skip)) {
                     now.push(c);
                 } else if rock && next < total {
-                    let (cg, cp) = cost_of(g, p, c);
+                    let cost = cost_of(g, p, c);
                     let out: u32 = d.tags.str(Tag::Rock).and_then(|r| r.split(':').next()?.parse().ok()).unwrap_or(1);
-                    if next + out >= total + cg + cp.chars().count() as u32 {
+                    if next + out >= total + cost.total() {
                         later.push(c);
                     }
                 }
@@ -2339,8 +2344,8 @@ pub(crate) fn draw_finish(g: &Game, p: PlayerId, repeat: Option<(u32, &str)>) ->
             );
             units
         });
-        let (gn, pips) = if x > 0 { cost_of_x(g, p, c, x) } else { cost_of(g, p, c) };
-        crate::engine::mana::plan_pay(g, units, gn, &pips).is_some()
+        let cost = if x > 0 { cost_of_x(g, p, c, x) } else { cost_of(g, p, c) };
+        crate::engine::mana::plan_pay(g, units, cost.generic(), cost.pips()).is_some()
     };
     for i in [0, 1] {
         if let Some(c) = drawn(i)
@@ -2990,8 +2995,8 @@ fn public_piece(g: &Game, q: PlayerId, grp: &[&str]) -> bool {
         on_bf(g, q, n).is_some()
             || pl.commanders().any(|c| {
                 pl.cmd_zone_of(c) && name_of(g, c) == *n && {
-                    let (gn, pips) = cost_of(g, q, c);
-                    can_pay_spell(g, q, c, gn, &pips, false) // (`cost_of` has the commander's tax)
+                    let cost = cost_of(g, q, c);
+                    can_pay_spell(g, q, c, &cost, false) // (`cost_of` has the commander's tax)
                 }
             })
     })
@@ -3341,7 +3346,7 @@ fn one_tutor_away(g: &Game, p: PlayerId, cmb: &Combo) -> bool {
     if piece.is_empty() {
         return false;
     }
-    let pc = piece.iter().map(|&c| cost_of(g, p, c)).min_by_key(|(gn, pips)| *gn + pips.len() as u32).unwrap();
+    let pc = piece.iter().map(|&c| cost_of(g, p, c)).min_by_key(Cost::total).unwrap();
     for &t in &pl.hand {
         // --- c1-t6-lines: a tutor that can't legally take the missing piece (Mystical Tutor for the Oracle, Green Sun's
         // Zenith for Basalt Monolith) is no tutor for this line; nor is a card that searches nothing (`tutor_for_piece`)
@@ -3349,7 +3354,9 @@ fn one_tutor_away(g: &Game, p: PlayerId, cmb: &Combo) -> bool {
             continue;
         }
         let tc = cost_of(g, p, t);
-        if can_pay(g, p, tc.0 + pc.0 + cmb.mana.0, &format!("{}{}{}", tc.1, pc.1, cmb.mana.1), false) {
+        let (gn, pips) =
+            (tc.generic() + pc.generic() + cmb.mana.0, format!("{}{}{}", tc.pips(), pc.pips(), cmb.mana.1));
+        if can_pay(g, p, gn, &pips, false) {
             return true;
         }
     }

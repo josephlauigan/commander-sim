@@ -1,12 +1,12 @@
 //! The Tier 5 miirym-temur-dragons cards (impls/t45_miirym.rs and the hooks marked `// --- Tiers 4/5 (miirym)`) on
 //! hand-built positions. Each expectation follows the card's Oracle text.
 
-use sim_core::engine::mana::cost_of;
 use sim_core::engine::values::{epow, etgh, has_type};
 use sim_core::hooks::{Action, Opt};
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::impls::t45_miirym as m;
 use sim_core::state::{Ctx, Game, Step};
+use sim_core::testkit::parts::cost_of;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);

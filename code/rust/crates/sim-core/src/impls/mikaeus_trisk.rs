@@ -101,8 +101,8 @@ const LOOP_RECASTS_PER_PAIR: u32 = 2;
 /// does a pair make at least as much mana as its recasts cost, at today's prices (a tax such as Thalia's makes the line
 /// finite: it runs out of mana, not of pairs)? `nm` is the Nightmare on the battlefield.
 fn loop_pays_for_itself(g: &Game, p: PlayerId, nm: PermId) -> bool {
-    let (generic, pips) = cost_of(g, p, g.perm(nm).card());
-    let cost = (generic + pips.chars().count() as u32) * LOOP_RECASTS_PER_PAIR;
+    let cost = cost_of(g, p, g.perm(nm).card());
+    let cost = (cost.total()) * LOOP_RECASTS_PER_PAIR;
     LOOP_PRIEST_MANA + LOOP_ALTAR_MANA * LOOP_SACRIFICES_PER_PAIR >= cost
 }
 
@@ -224,9 +224,8 @@ fn nightmare_loop_recast(g: &mut Game, p: PlayerId) -> Res<bool> {
     let Some(c) = g.player(p).hand.iter().copied().find(|&c| name_is(g, c, NIGHTMARE)) else { return Ok(false) };
     let (Some(altar), Some(spawn)) = (on_bf(g, p, ALTAR), spawn_of(g, p)) else { return Ok(false) };
     crate::impls::common::sac_through(g, p, altar, spawn)?;
-    let (gn, pips) = cost_of(g, p, c);
-    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, gn, &pips, false) || !pay_spell(g, p, c, gn, &pips, false)?
-    {
+    let cost = cost_of(g, p, c);
+    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, &cost, false) || !pay_spell(g, p, c, &cost, false)?.ok() {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx::default())

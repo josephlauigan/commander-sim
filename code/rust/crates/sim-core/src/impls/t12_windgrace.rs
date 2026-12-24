@@ -535,8 +535,8 @@ fn six_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<V
         if d.land || !d.perm || !castable(g, p, c, "gy") {
             continue;
         }
-        let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-        if !can_pay_spell(g, p, c, gn, &pips, false) {
+        let cost = crate::engine::mana::cost_of(g, p, c);
+        if !can_pay_spell(g, p, c, &cost, false) {
             continue;
         }
         let v = crate::ai::decks::deck_prio(g, p, c) as f64 / 10.0 + 0.3 * card_worth(g, p, c, true) / 10.0 - 0.3;
@@ -554,13 +554,15 @@ fn six_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<V
 
 fn retrace_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
+    let cost = crate::engine::mana::cost_of(g, p, c);
     let ls = hand_lands(g, p);
     let Some(land) = min_by(&ls, |x| land_want(g, p, x, &[])) else { return Ok(false) };
-    if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, &cost, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_spell(g, p, c, &cost, false)?.checked() {
+        return Ok(false);
+    }
     let spent = crate::engine::cast::take_mana_record(g, p);
     discard_cards(g, p, &[land])?;
     crate::glog!(
@@ -604,8 +606,8 @@ pub(crate) fn emblem_retrace_options(g: &mut Game, p: PlayerId, post: Option<boo
         if t.has(Tag::Wipe) || t.has(Tag::Ctr) || t.has(Tag::Tokx) || t.has(Tag::Xtutor) || t.has(Tag::Needsac) {
             continue;
         }
-        let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-        if !can_pay_spell(g, p, c, gn, &pips, false) || !castable(g, p, c, "gy") {
+        let cost = crate::engine::mana::cost_of(g, p, c);
+        if !can_pay_spell(g, p, c, &cost, false) || !castable(g, p, c, "gy") {
             continue;
         }
         let u = if t.has(Tag::Rem) {
@@ -636,12 +638,12 @@ pub(crate) fn emblem_retrace_options(g: &mut Game, p: PlayerId, post: Option<boo
 fn emblem_retrace_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let d = g.db.get(c);
-    let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
+    let cost = crate::engine::mana::cost_of(g, p, c);
     let ls = hand_lands(g, p);
     let Some(land) = min_by(&ls, |x| land_want(g, p, x, &[])) else { return Ok(false) };
     if !g.player(p).emblems.contains(&WRENN_EMBLEM)
         || !g.player(p).gy.contains(&c)
-        || !can_pay_spell(g, p, c, gn, &pips, false)
+        || !can_pay_spell(g, p, c, &cost, false)
     {
         return Ok(false);
     }
@@ -652,7 +654,9 @@ fn emblem_retrace_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         let Some(t) = max_by(&tg, |m| crate::ai::values::pval_for(g, p, m)) else { return Ok(false) };
         ctx.target = Some(t);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_spell(g, p, c, &cost, false)?.checked() {
+        return Ok(false);
+    }
     let spent = crate::engine::cast::take_mana_record(g, p);
     discard_cards(g, p, &[land])?;
     crate::glog!(
@@ -827,8 +831,8 @@ fn mists_defend(
     if g.fog == Some(st) || !g.player(d).hand.contains(&c) || !castable(g, d, c, "hand") {
         return Ok(());
     }
-    let (gn, pips) = crate::engine::mana::cost_of(g, d, c);
-    if !can_pay_spell(g, d, c, gn, &pips, false) {
+    let cost = crate::engine::mana::cost_of(g, d, c);
+    if !can_pay_spell(g, d, c, &cost, false) {
         return Ok(());
     }
     let power: i32 = atk
@@ -840,7 +844,9 @@ fn mists_defend(
     if power < life && (power as f64) < (7.0f64).max(life as f64 * 0.4) {
         return Ok(());
     }
-    pay_spell(g, d, c, gn, &pips, false)?;
+    if !pay_spell(g, d, c, &cost, false)?.checked() {
+        return Ok(());
+    }
     let spent = crate::engine::cast::take_mana_record(g, d);
     remove_card(&mut g.player_mut(d).hand, c);
     crate::glog!(g, "  {} casts Constant Mists", pname(g, d));

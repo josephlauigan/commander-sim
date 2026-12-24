@@ -23,6 +23,7 @@
 use super::combos::{Combo, QUIET, Ready, Step, StepKind, casts_in_a_row, done, no_keys, no_src, stopped_once_out};
 use super::line_check::{self as check, Takes, TakesFn};
 use crate::engine::cast::castable;
+use crate::engine::cost::Cost;
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, seq_cost};
 use crate::engine::pool::Kind;
@@ -124,19 +125,17 @@ fn cast_named(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
 /// pay for and cast an instant or sorcery as a spell whose effect is the shortcut (`free`: the cost is paid by the
 /// infinite mana): the counter window is the normal one; false if it was countered or can't be cast
 pub(crate) fn cast_abstract(g: &mut Game, p: PlayerId, c: CardId, free: bool) -> Res<bool> {
-    let (gn, pips) = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c)
-        || !castable(g, p, c, "hand")
-        || (!free && !can_pay_spell(g, p, c, gn, &pips, false))
+    let cost = cost_of(g, p, c);
+    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || (!free && !can_pay_spell(g, p, c, &cost, false))
     {
         return Ok(false);
     }
     if free {
         // the infinite mana (or the earthbent lands) pays the cost: it is mana spent, to what counters free spells
-        let spent = gn + pips.chars().count() as u32;
-        crate::engine::cast::put_mana_record(g, (spent, !pips.is_empty()));
-    } else {
-        pay_spell(g, p, c, gn, &pips, false)?;
+        let spent = cost.total();
+        crate::engine::cast::put_mana_record(g, (spent, !cost.pips().is_empty()));
+    } else if !pay_spell(g, p, c, &cost, false)?.checked() {
+        return Ok(false);
     }
     let hand = &mut g.player_mut(p).hand;
     if let Some(i) = hand.iter().position(|&x| x == c) {
@@ -370,9 +369,10 @@ fn ready_dack_flip(g: &Game, p: PlayerId) -> Ready {
     let Some(line) = current_line(g, p, spell.is_some()) else { return ready_with(false) };
     let ok = match (line.spell, spell) {
         (true, Some(c)) => {
-            let (gn, pips) = cost_of(g, p, c);
-            let (gn, pips) = if line.fetch { (gn + 1, format!("{pips}W")) } else { (gn, pips) };
-            can_pay(g, p, gn, &pips, false)
+            let cost = cost_of(g, p, c);
+
+            let cost = if line.fetch { cost.no_slack().plus(1, "W") } else { cost }; // the fetch's {1}{W}
+            can_pay(g, p, cost.generic(), cost.pips(), false)
         }
         (true, None) => false,
         (false, _) => !line.fetch || can_pay(g, p, 1, "W", false),
@@ -978,9 +978,9 @@ fn cast_thrasios(g: &mut Game, p: PlayerId) -> Res<bool> {
         return Ok(true);
     }
     let Some(c) = thrasios_card(g, p) else { return Ok(false) };
-    let (gn, pips) = cost_of(g, p, c);
+    let cost = cost_of(g, p, c);
     let before = g.player(p).mana.get(Kind::Any);
-    g.player_mut(p).mana.add(Kind::Any, gn + pips.chars().count() as u32);
+    g.player_mut(p).mana.add(Kind::Any, cost.total());
     crate::ai::brain::do_cast(g, p, c, None)?;
     let f = &mut g.player_mut(p).mana;
     let left = f.get(Kind::Any).min(before);
@@ -1018,8 +1018,8 @@ const X_TUTORS: [(&str, bool, bool); 4] =
     [(GSZ, false, true), (NATURES_RHYTHM, true, true), (CHORD, true, true), (INVASION, true, false)];
 
 /// a tutor in hand that puts `piece` (in the library) onto the battlefield, and its whole cost with X = the piece's
-/// mana value: (tutor, generic, pips)
-fn x_tutor(g: &Game, p: PlayerId, piece: &str) -> Option<(CardId, u32, String)> {
+/// mana value: (tutor, cost)
+fn x_tutor(g: &Game, p: PlayerId, piece: &str) -> Option<(CardId, Cost)> {
     if !check::search_ok(g, p) {
         return None;
     }
@@ -1034,19 +1034,21 @@ fn x_tutor(g: &Game, p: PlayerId, piece: &str) -> Option<(CardId, u32, String)> 
         if !castable(g, p, tc, "hand") {
             return None;
         }
-        let (gn, pips) = cost_of(g, p, tc);
-        Some((tc, gn + d.cmc, pips))
+        Some((tc, crate::engine::mana::cost_of_x(g, p, tc, d.cmc as i32)))
     })
 }
 
 /// cast the tutor for `piece` (X paid, a normal counter window) and put the piece onto the battlefield
 fn tutor_onto_bf(g: &mut Game, p: PlayerId, piece: &str) -> Res<bool> {
-    let Some((t, gn, pips)) = x_tutor(g, p, piece) else { return Ok(false) };
-    if !can_pay_spell(g, p, t, gn, &pips, false) {
+    let Some((t, cost)) = x_tutor(g, p, piece) else { return Ok(false) };
+    if !can_pay_spell(g, p, t, &cost, false) {
         return Ok(false);
     }
-    let x = gn - cost_of(g, p, t).0;
-    pay_spell(g, p, t, x, "", false)?;
+    // what is owed here besides the spell's cost without X, which `cast_abstract` pays
+    let x = cost.still_due(cost.total().saturating_sub(cost_of(g, p, t).total()), "");
+    if !pay_spell(g, p, t, &x, false)?.checked() {
+        return Ok(false);
+    }
     if !cast_abstract(g, p, t, false)? {
         return Ok(false);
     }
@@ -1068,7 +1070,7 @@ fn tutor_onto_bf(g: &mut Game, p: PlayerId, piece: &str) -> Res<bool> {
 enum Piece {
     Out,
     Cast(CardId),
-    Tutor(u32, String),
+    Tutor(Cost),
 }
 
 /// Oboro and the mana for the loop's first turn: (how Oboro comes, the extra mana besides a cast from hand)
@@ -1082,8 +1084,7 @@ fn plan_a(g: &Game, p: PlayerId) -> Option<(Piece, Vec<CardId>)> {
     } else if let Some(c) = hand_card(g, p, &[OBORO]) {
         Piece::Cast(c)
     } else {
-        let (_, gn, pips) = x_tutor(g, p, OBORO)?;
-        Piece::Tutor(gn, pips)
+        Piece::Tutor(x_tutor(g, p, OBORO)?.1)
     };
     // Cradle at 6: 6 + Gates 1 in, {2} (Oboro) + {4} (Gates back from hand) out; Training Grounds or Biomancer's
     // Familiar make Oboro's ability {1}, so Cradle at 5 is enough
@@ -1091,7 +1092,7 @@ fn plan_a(g: &Game, p: PlayerId) -> Option<(Piece, Vec<CardId>)> {
     let casts: Vec<CardId> = if let Piece::Cast(c) = oboro { vec![c] } else { vec![] };
     let coming = usize::from(!matches!(oboro, Piece::Out));
     let ok = match &oboro {
-        Piece::Tutor(gn, pips) => can_pay(g, p, gn + need as u32, pips, false),
+        Piece::Tutor(c) => can_pay(g, p, c.generic() + need as u32, c.pips(), false),
         _ => affordable(g, p, &casts, need as u32),
     };
     if creatures(g, p) + coming < need || !ok {
@@ -1194,9 +1195,9 @@ fn plan_b(g: &Game, p: PlayerId) -> Option<Vec<CardId>> {
         return None;
     }
     let ok = match &tutor {
-        Some((_, gn, pips)) => {
-            let (sg, sp) = cost_of(g, p, sc);
-            can_pay(g, p, gn + sg, &format!("{pips}{sp}"), false)
+        Some((_, tc)) => {
+            let sg_cost = cost_of(g, p, sc);
+            can_pay(g, p, tc.generic() + sg_cost.generic(), &format!("{}{}", tc.pips(), sg_cost.pips()), false)
         }
         None => affordable(g, p, &[w.or(w_out)?, sc], 0),
     };

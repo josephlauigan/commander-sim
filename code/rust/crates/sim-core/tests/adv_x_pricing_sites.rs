@@ -8,6 +8,7 @@ use sim_core::engine::{cast, mana};
 use sim_core::hooks::Opt;
 use sim_core::ids::{CardId, PlayerId};
 use sim_core::state::{Ctx, DataKey, Game};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P: PlayerId = PlayerId(0);
@@ -73,8 +74,8 @@ fn brute(g: &Game, c: CardId, per: i32) -> i32 {
     (0..=64)
         .rev()
         .find(|&x| {
-            let (gn, pips) = mana::cost_of_x(g, P, c, per * x);
-            mana::can_pay_spell(g, P, c, gn, &pips, false)
+            let (gn, pips) = parts::cost_of_x(g, P, c, per * x);
+            parts::can_pay_spell(g, P, c, gn, &pips, false)
         })
         .unwrap_or(0)
 }
@@ -151,7 +152,7 @@ fn hand_matrix(name: &str, med: &str, post: Option<bool>, cap: i32) {
             if let Some(o) = opts(&mut g, c, post).into_iter().next() {
                 let x = numbers(&o.label)[0];
                 assert_eq!(x, available.min(cap), "{name}/{n}/{mode}: {}", o.label);
-                let (gn, paid_pips) = mana::cost_of_x(&g, P, c, x);
+                let (gn, paid_pips) = parts::cost_of_x(&g, P, c, x);
                 let spent = gn + paid_pips.len() as u32;
                 let life = mana::phyrexian_life(&g, P, c, &paid_pips);
                 let life_effect = match name {
@@ -226,8 +227,8 @@ fn tokx_and_unplanned_xtutor_use_all_spare_mana_and_charge_life_once() {
                 let c = hand(&mut g, P, &[name])[0];
                 basics(&mut g, if black { "B" } else { "W" }, n);
                 let x = brute(&g, c, 1);
-                let (gn, pips) = mana::cost_of_x(&g, P, c, x);
-                let payable = mana::can_pay_spell(&g, P, c, gn, &pips, false);
+                let (gn, pips) = parts::cost_of_x(&g, P, c, x);
+                let payable = parts::can_pay_spell(&g, P, c, gn, &pips, false);
                 let life = mana::phyrexian_life(&g, P, c, &pips);
                 let before = g.player(P).perms.len();
                 assert_eq!(brain::do_cast(&mut g, P, c, None).unwrap(), payable, "{name}/{n}/{mode}");
@@ -260,8 +261,8 @@ fn planned_xtutor_pays_exactly_the_requested_x_or_changes_nothing() {
                 let c = hand(&mut g, P, &["Mind Twist"])[0];
                 basics(&mut g, "B", n);
                 g.player_mut(P).plan_x = Some(x as u32);
-                let (gn, pips) = mana::cost_of_x(&g, P, c, x);
-                let payable = mana::can_pay_spell(&g, P, c, gn, &pips, false);
+                let (gn, pips) = parts::cost_of_x(&g, P, c, x);
+                let payable = parts::can_pay_spell(&g, P, c, gn, &pips, false);
                 let life = mana::phyrexian_life(&g, P, c, &pips);
                 assert_eq!(brain::do_cast(&mut g, P, c, None).unwrap(), payable, "{n}/{mode}/{x}");
                 assert_eq!(tapped(&g), if payable { gn + pips.len() as u32 } else { 0 });
@@ -294,7 +295,7 @@ fn cornucopia_and_chalice_multikicker_pay_the_symbol_count_once() {
                 if x == 0 {
                     continue;
                 }
-                let (gn, pips) = mana::cost_of_x(&g, P, c, per * x);
+                let (gn, pips) = parts::cost_of_x(&g, P, c, per * x);
                 assert!(run(&mut g, &oo[0]));
                 assert_eq!(tapped(&g), gn + pips.len() as u32, "{name}/{n}/{mode}");
                 let m = g.player(P).perms.iter().copied().find(|&m| g.perm(m).cd == Some(c)).unwrap();
@@ -416,9 +417,9 @@ fn meathook_cast_hook_charges_the_selected_x_and_life_once() {
             }
             let c = hand(&mut g, P, &["The Meathook Massacre"])[0];
             let x = brute(&g, c, 1);
-            let (gn, pips) = mana::cost_of_x(&g, P, c, x);
+            let (gn, pips) = parts::cost_of_x(&g, P, c, x);
             let life = mana::phyrexian_life(&g, P, c, &pips);
-            let payable = mana::can_pay_spell(&g, P, c, gn, &pips, false);
+            let payable = parts::can_pay_spell(&g, P, c, gn, &pips, false);
             assert_eq!(brain::do_cast(&mut g, P, c, None).unwrap(), payable);
             if payable {
                 let m = g.player(P).perms.iter().copied().find(|&m| g.perm(m).cd == Some(c)).unwrap();
@@ -455,7 +456,7 @@ fn crackle_three_symbols_and_comet_multikicker_payment_matrix() {
                 if let Some(o) = oo.iter().find(|o| o.label.starts_with(name)) {
                     let ns = numbers(&o.label);
                     let raw = if name == "Crackle with Power" { 3 * ns[0] } else { ns[0] + ns[1] };
-                    let (gn, pips) = mana::cost_of_x(&g, P, c, raw);
+                    let (gn, pips) = parts::cost_of_x(&g, P, c, raw);
                     assert!(run(&mut g, o), "{name}/{n}/{mode}");
                     assert_eq!(tapped(&g), gn + pips.len() as u32, "{name}/{n}/{mode}");
                     assert!(!g.player(Q).alive);
@@ -493,7 +494,7 @@ fn target_limited_swine_and_intervention_pay_only_the_chosen_targets() {
                 }
                 for o in oo.iter().take(1) {
                     assert_eq!(numbers(&o.label)[0], expected);
-                    let (gn, pips) = mana::cost_of_x(&g, P, c, expected);
+                    let (gn, pips) = parts::cost_of_x(&g, P, c, expected);
                     assert!(run(&mut g, o));
                     assert_eq!(tapped(&g), gn + pips.len() as u32, "{name}/{n}/{mode}");
                 }
@@ -529,15 +530,15 @@ fn selected_x_for_smashing_disintegrate_mockingbird_and_agadeem_is_paid_once() {
                 let want = if name == "Mockingbird" {
                     (0..=20)
                         .find(|&x| {
-                            let (gn, pp) = mana::cost_of_x(&g, P, c, x);
+                            let (gn, pp) = parts::cost_of_x(&g, P, c, x);
                             gn + pp.chars().count() as u32 >= 6
                         })
                         .unwrap()
                 } else {
                     want
                 };
-                let (gn, paid_pips) = mana::cost_of_x(&g, P, c, want);
-                let payable = mana::can_pay_spell(&g, P, c, gn, &paid_pips, false);
+                let (gn, paid_pips) = parts::cost_of_x(&g, P, c, want);
+                let payable = parts::can_pay_spell(&g, P, c, gn, &paid_pips, false);
                 let life = mana::phyrexian_life(&g, P, c, &paid_pips);
                 let oo = opts(&mut g, c, Some(false));
                 let o = oo.iter().find(|o| o.label.contains("X") || o.label.starts_with("Disintegrate"));
@@ -580,7 +581,7 @@ fn krasis_and_primal_might_pool_paths_use_all_spare_mana() {
                     assert!(o.is_some(), "{name}/{n}/{mode}");
                 }
                 if let Some(o) = o {
-                    let (gn, pips) = mana::cost_of_x(&g, P, c, x);
+                    let (gn, pips) = parts::cost_of_x(&g, P, c, x);
                     assert!(run(&mut g, o));
                     assert_eq!(tapped(&g), gn + pips.len() as u32);
                     if name == "Hydroid Krasis" {
@@ -604,8 +605,8 @@ fn finale_of_promise_pays_its_selected_four_not_every_spare_mana() {
             let c = hand(&mut g, P, &["Finale of Promise"])[0];
             let target = card(&g, "Fact or Fiction");
             g.player_mut(P).gy.push(target);
-            let (gn, pips) = mana::cost_of_x(&g, P, c, 4);
-            let payable = mana::can_pay_spell(&g, P, c, gn, &pips, false);
+            let (gn, pips) = parts::cost_of_x(&g, P, c, 4);
+            let payable = parts::can_pay_spell(&g, P, c, gn, &pips, false);
             let oo = opts(&mut g, c, Some(false));
             assert_eq!(!oo.is_empty(), payable, "{n}/{mode}");
             if payable {
@@ -654,12 +655,12 @@ fn harmonize_normal_reducers_taxes_minimum_and_wrong_colours() {
             let oo = g.registry.get(c).unwrap().gy_options.unwrap()(&mut g, c, P, Some(false)).unwrap();
             // the part of X the mana pays, as the cost pipeline prices {X}{G}{G}{G}{G} (Trinisphere counts all four)
             let paid = (0..=64).rev().find(|&x| {
-                let (gn, pips) = mana::cost_of_with(&g, P, c, x, "GGGG");
-                mana::can_pay_spell(&g, P, c, gn, &pips, false)
+                let (gn, pips) = parts::cost_of_with(&g, P, c, x, "GGGG");
+                parts::can_pay_spell(&g, P, c, gn, &pips, false)
             });
             assert_eq!(!oo.is_empty(), paid.is_some(), "{n}/{mode}");
             if let Some(x) = paid {
-                let (gn, _) = mana::cost_of_with(&g, P, c, x, "GGGG");
+                let (gn, _) = parts::cost_of_with(&g, P, c, x, "GGGG");
                 assert!(run(&mut g, &oo[0]));
                 assert_eq!(tapped(&g), gn + 4, "{n}/{mode}");
             }
@@ -765,7 +766,7 @@ fn combo_mana_need_prices_x_exactly_with_an_artifact_reducer() {
     let c = hand(&mut g, P, &["Walking Ballista"])[0];
     let cmb = combos::all().iter().find(|c| c.name == "Heliod, Sun-Crowned + Walking Ballista").unwrap();
     let (gn, pips) = combos::mana_need(&g, P, cmb, &[c]);
-    let exact = mana::cost_of_x(&g, P, c, 2).0 + cmb.mana.0;
+    let exact = parts::cost_of_x(&g, P, c, 2).0 + cmb.mana.0;
     assert_eq!(exact, 2, "{{X}}{{X}} at X = 1 is {{2}}, the Sculptor takes {{1}} off, the loop needs {{W}}");
     assert_eq!(gn, exact, "the reducer applies to the generic part that includes X: nothing extra is reserved");
     assert_eq!(pips, "W");
@@ -838,7 +839,7 @@ fn xx_artifact_costs_are_exact_with_reducers_and_ignore_krrik() {
             g.player_mut(Q).library = vec![one; 20];
             let c = hand(&mut g, P, &[name])[0];
             let x = if name == "Hangarback Walker" { 2 } else { 1 };
-            let (gn, pips) = mana::cost_of(&g, P, c);
+            let (gn, pips) = parts::cost_of(&g, P, c);
             assert_eq!(
                 gn,
                 2 * x - 1,
@@ -887,7 +888,7 @@ fn garths_ai_braingeyser_prices_its_cap_and_reducers_once() {
             let o = oo.iter().find(|o| o.label.starts_with("Garth One-Eye: Braingeyser"));
             assert_eq!(o.is_some(), x >= 3, "{n}/{mode}");
             if let Some(o) = o {
-                let (gn, pips) = mana::cost_of_x(&g, P, c, x);
+                let (gn, pips) = parts::cost_of_x(&g, P, c, x);
                 assert!(run(&mut g, o));
                 assert_eq!(tapped(&g), gn + pips.len() as u32);
                 assert_eq!(g.player(P).hand.len(), x as usize);
@@ -919,10 +920,10 @@ fn jet_medallion_does_not_reduce_nonblack_x_spells() {
         let mut g = game();
         basics(&mut g, pips, 6);
         let c = card(&g, name);
-        let before = mana::cost_of_x(&g, P, c, 6);
+        let before = parts::cost_of_x(&g, P, c, 6);
         for _ in 0..2 {
             perm(&mut g, P, "Jet Medallion");
         }
-        assert_eq!(mana::cost_of_x(&g, P, c, 6), before);
+        assert_eq!(parts::cost_of_x(&g, P, c, 6), before);
     }
 }

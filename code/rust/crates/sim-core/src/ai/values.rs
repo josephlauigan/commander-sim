@@ -642,8 +642,8 @@ pub fn worth_parts(g: &Game, p: PlayerId, c: CardId, held: bool) -> [f64; 8] {
             g.perm(m).cd.is_some_and(|x| [Tag::Rock, Tag::Dork, Tag::Fastmana].iter().any(|&k| g.db.get(x).tag(k)))
         };
         let sources = pl.lands.len() + pl.perms.iter().filter(|&&m| mana_perm(m)).count() + usize::from(!no_land);
-        let (gn, pips) = crate::engine::mana::cost_of(g, p, c); // what it costs now (reductions included)
-        let cost = gn as f64 + pips.chars().count() as f64;
+        let cost = crate::engine::mana::cost_of(g, p, c); // what it costs now (reductions included)
+        let cost = cost.total() as f64;
         fit -= 0.4 * (cost - sources as f64).max(0.0);
         if pl.lands.len() >= 2 {
             let mut have = crate::cards::Colors::NONE;

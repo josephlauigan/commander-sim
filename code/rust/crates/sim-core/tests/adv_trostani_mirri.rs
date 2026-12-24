@@ -4,10 +4,11 @@ mod play_common;
 use play_common::*;
 use sim_core::ai::{act, brain, plan_data, plans};
 use sim_core::cards::{Colors, Types};
-use sim_core::engine::{combat, life, mana, stack::flush_triggers, turn, values, zones};
+use sim_core::engine::{combat, life, stack::flush_triggers, turn, values, zones};
 use sim_core::hooks::Opt;
 use sim_core::settings::{AiMode, Profile};
 use sim_core::state::DataKey;
+use sim_core::testkit::parts;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
@@ -177,10 +178,10 @@ fn ugin_discount_is_generic_only_and_only_for_its_controller() {
         [("Sol Ring", 0), ("Arcane Signet", 0), ("Talisman of Unity", 0), ("Aetherflux Reservoir", 2)]
     {
         let c = card(&g, name);
-        assert_eq!(mana::cost_of(&g, P0, c), (generic, String::new()), "{name}");
-        assert_eq!(mana::cost_of(&g, P1, c).0, g.db.get(c).cmc, "{name}: opponent pays full cost");
+        assert_eq!(parts::cost_of(&g, P0, c), (generic, String::new()), "{name}");
+        assert_eq!(parts::cost_of(&g, P1, c).0, g.db.get(c).cmc, "{name}: opponent pays full cost");
     }
-    assert_eq!(mana::cost_of(&g, P0, card(&g, MIRRI)), (1, "GW".to_string()));
+    assert_eq!(parts::cost_of(&g, P0, card(&g, MIRRI)), (1, "GW".to_string()));
 }
 
 #[test]

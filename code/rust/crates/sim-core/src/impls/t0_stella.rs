@@ -344,8 +344,8 @@ fn drake_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         .iter()
         .copied()
         .filter(|&c| {
-            let (gn, pips) = cost_of(g, p, c);
-            is_isc(g, c) && (gn as i32 + pips.chars().count() as i32) <= spare
+            let cost = cost_of(g, p, c);
+            is_isc(g, c) && (cost.generic() as i32 + cost.pips().chars().count() as i32) <= spare
         })
         .filter_map(|c| free_worth(g, p, c).map(|w| (w, c)))
         .max_by(|a, b| a.0.total_cmp(&b.0));
@@ -386,8 +386,8 @@ fn kaza_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
     }
     let wiz = wizards(g, p);
     let helps = g.player(p).hand.iter().any(|&c| {
-        let (gn, _) = cost_of(g, p, c);
-        is_isc(g, c) && gn > 0 && free_worth(g, p, c).is_some()
+        let cost = cost_of(g, p, c);
+        is_isc(g, c) && cost.generic() > 0 && free_worth(g, p, c).is_some()
     });
     if !helps {
         return Ok(vec![]);
@@ -598,7 +598,7 @@ fn baral_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
         }
     }
     if let Some(x) = baral_pick(g, p, c)
-        && crate::engine::cast::pay_free(g, p, x)?
+        && crate::engine::cast::pay_free(g, p, x)?.ok()
         && remove_card(&mut g.player_mut(p).hand, x)
     {
         let ex = g.db.get(x).perm;
@@ -727,7 +727,7 @@ fn experiment_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<S
         if g.over || !g.player(p).alive {
             break;
         }
-        if !crate::engine::cast::pay_free(g, p, x)? {
+        if !crate::engine::cast::pay_free(g, p, x)?.ok() {
             continue;
         }
         remove_card(&mut pile, x);
@@ -770,7 +770,7 @@ pub fn free_from_gy(g: &mut Game, p: PlayerId, x: u32) -> Res<bool> {
         .filter_map(|c| cast_worth(g, p, c).map(|w| (w, c)))
         .max_by(|a, b| a.0.total_cmp(&b.0));
     let Some((_, c)) = best else { return Ok(false) };
-    if !crate::engine::cast::pay_free(g, p, c)? || !remove_card(&mut g.player_mut(p).gy, c) {
+    if !crate::engine::cast::pay_free(g, p, c)?.ok() || !remove_card(&mut g.player_mut(p).gy, c) {
         return Ok(false);
     }
     free_cast(g, p, c, true)
@@ -815,7 +815,7 @@ fn promise_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym>
     for x in promise_picks(g, p, ctx.x.max(0) as u32) {
         if g.over
             || !g.player(p).alive
-            || !crate::engine::cast::pay_free(g, p, x)?
+            || !crate::engine::cast::pay_free(g, p, x)?.ok()
             || !remove_card(&mut g.player_mut(p).gy, x)
         {
             continue;
@@ -982,7 +982,9 @@ fn mastery_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, gn, pips) {
         return Ok(false);
     }
-    crate::engine::mana::pay_cast(g, p, c, gn, pips)?;
+    if !crate::engine::mana::pay_cast(g, p, c, gn, pips)?.checked() {
+        return Ok(false);
+    }
     cast_card(g, p, c, "hand", Ctx { overload, ..Ctx::default() })?;
     Ok(true)
 }
@@ -1157,7 +1159,11 @@ fn foundry_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         foundry_pile(g, p, src).into_iter().filter_map(|x| cast_worth(g, p, x).map(|w| (w, x))).collect();
     pile.sort_by(|a, b| b.0.total_cmp(&a.0));
     for (_, x) in pile {
-        if g.over || !g.player(p).alive || !crate::engine::cast::pay_free(g, p, x)? || !g.player_mut(p).exile.take(x) {
+        if g.over
+            || !g.player(p).alive
+            || !crate::engine::cast::pay_free(g, p, x)?.ok()
+            || !g.player_mut(p).exile.take(x)
+        {
             continue;
         }
         if let Some(e) = g.player_mut(p).t0s.foundry_exiled.iter_mut().find(|e| e.0 == src) {
@@ -1413,7 +1419,7 @@ fn plot_free(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    if !crate::engine::cast::pay_free(g, p, c)? {
+    if !crate::engine::cast::pay_free(g, p, c)?.ok() {
         return Ok(false);
     }
     g.player_mut(p).impulse_long.retain(|x| x.0 != c);
@@ -1490,7 +1496,9 @@ fn radical_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).gy.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 1, "U") {
         return Ok(false);
     }
-    crate::engine::mana::pay_cast(g, p, c, 1, "U")?;
+    if !crate::engine::mana::pay_cast(g, p, c, 1, "U")?.checked() {
+        return Ok(false);
+    }
     let spent = crate::engine::cast::take_mana_record(g, p);
     discard_cards(g, p, &[d])?;
     crate::engine::cast::put_mana_record(g, spent);

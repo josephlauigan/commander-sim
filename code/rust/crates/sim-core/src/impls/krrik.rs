@@ -46,7 +46,7 @@ pub fn life_pips(g: &Game, p: PlayerId, c: CardId) -> String {
 }
 
 /// cost_of: drop black pips of c that the mana can't pay, as long as p keeps `LIFE_FLOOR` life
-pub fn drop_black(g: &Game, p: PlayerId, c: CardId, gn: i32, pips: &mut String) {
+pub fn drop_black(g: &Game, p: PlayerId, c: CardId, pips: &mut String, can: impl Fn(&str) -> bool) {
     let d = g.db.get(c);
     if !d.pips.contains('B') || d.land || !out(g, p) {
         return;
@@ -54,10 +54,7 @@ pub fn drop_black(g: &Game, p: PlayerId, c: CardId, gn: i32, pips: &mut String) 
     let printed = d.pips.matches('B').count() as i32;
     loop {
         let missing = printed - pips.matches('B').count() as i32;
-        if !pips.contains('B')
-            || g.player(p).life - 2 * (missing + 1) < LIFE_FLOOR
-            || crate::engine::mana::can_pay_spell(g, p, c, gn.max(0) as u32, pips, false)
-        {
+        if !pips.contains('B') || g.player(p).life - 2 * (missing + 1) < LIFE_FLOOR || can(pips) {
             return;
         }
         *pips = pips.replacen('B', "", 1);

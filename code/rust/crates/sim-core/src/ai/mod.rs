@@ -36,6 +36,7 @@ pub mod tape;
 pub mod topdeck;
 pub mod values; // --- phase4-values
 
+use crate::engine::cost::Cost;
 use crate::engine::repl;
 use crate::engine::tutors::card_worth;
 use crate::engine::values::epow;
@@ -463,8 +464,8 @@ pub fn cleanup_discard(g: &Game, p: PlayerId, hand: &[CardId]) -> CardId {
     let sources =
         pl.lands.iter().filter(|&&l| g.perm(l).on_bf).count() + pl.perms.iter().filter(|&&m| mana_perm(m)).count();
     let cost = |c: CardId| {
-        let (gn, pips) = cost_of(g, p, c);
-        gn as usize + pips.chars().count()
+        let cost = cost_of(g, p, c);
+        cost.generic() as usize + cost.pips().chars().count()
     };
     let lands: Vec<CardId> = hand.iter().copied().filter(|&c| g.db.get(c).land && !is_piece(c)).collect();
     let nonl: Vec<CardId> = hand.iter().copied().filter(|&c| !g.db.get(c).land).collect();
@@ -743,17 +744,19 @@ pub fn combo_interrupted(g: &mut Game, p: PlayerId, which: &str, key: &[PermId])
                 continue;
             }
             let mut ctx = Ctx { target: Some(tg[0]), ..Ctx::default() };
-            let (mut generic, mut pips) = (d.generic, d.pips.to_string());
-            if &*d.name == crate::impls::split::WEAR_TEAR {
-                // the half that hits this target, or both, with its cost
-                let pays = |g: &Game, gn: u32, pips: &str| crate::engine::mana::can_pay_cast(g, q, c, gn, pips);
-                let Some(cost) = crate::impls::split::ai_prepare(g, q, c, tg[0], &mut ctx, &pays) else { continue };
-                (generic, pips) = cost;
-            }
-            if !crate::engine::mana::can_pay_cast(g, q, c, generic, &pips) {
+            let cost = if &*d.name == crate::impls::split::WEAR_TEAR {
+                // the half that hits this target, or both, with its cost (every increase already in it)
+                let pays = |g: &Game, way: &Cost| crate::engine::mana::can_pay_spell(g, q, c, way, false);
+                let Some(way) = crate::impls::split::ai_prepare(g, q, c, tg[0], &mut ctx, &pays) else { continue };
+                way
+            } else {
+                crate::engine::mana::named_cost(g, q, c, d.generic, &d.pips)
+            };
+            if !crate::engine::mana::can_pay_spell(g, q, c, &cost, false)
+                || !crate::engine::mana::pay_spell(g, q, c, &cost, false)?.checked()
+            {
                 continue;
             }
-            crate::engine::mana::pay_cast(g, q, c, generic, &pips)?;
             cast_card(g, q, c, "hand", ctx)?;
             let x = g.perm(tg[0]);
             if !x.on_bf || x.owner != p || x.phased {

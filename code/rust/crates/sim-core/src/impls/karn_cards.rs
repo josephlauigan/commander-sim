@@ -674,7 +674,7 @@ fn replicator_cast(g: &mut Game, src: Src, p: PlayerId, c: CardId) -> Res {
     if human {
         // "you may pay {1}": the person decides (the AI pays whenever it can)
         let prompt = Some("Mishra's Self-Replicator: pay {1} to create a token that's a copy of it?".to_string());
-        if !crate::human::mana::pay_tax_ask(g, p, 1, "Mishra's Self-Replicator", prompt)? {
+        if !crate::human::mana::pay_tax_ask(g, p, 1, "Mishra's Self-Replicator", prompt)?.ok() {
             return Ok(());
         }
     } else if !pay(g, p, 1, "", false)? {
@@ -1237,8 +1237,8 @@ fn amulet_twin(g: &Game, p: PlayerId, c: CardId) -> bool {
 
 /// what it costs p to cast c now, in mana
 fn cast_total(g: &Game, p: PlayerId, c: CardId) -> u32 {
-    let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-    gn + pips.chars().count() as u32
+    let cost = crate::engine::mana::cost_of(g, p, c);
+    cost.total()
 }
 
 /// the creature cards in p's hand the AI would put in: no twin of a legendary one already in play, and a cost above the
@@ -1257,8 +1257,8 @@ fn amulet_castable_now(g: &Game, p: PlayerId, c: CardId, at_eot: bool) -> bool {
     if at_eot && !(d.instant || d.tag(Tag::Flash) || crate::engine::cast::grants_flash(g, p, c)) {
         return false;
     }
-    let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-    crate::engine::mana::can_pay_spell(g, p, c, gn, &pips, false)
+    let cost = crate::engine::mana::cost_of(g, p, c);
+    crate::engine::mana::can_pay_spell(g, p, c, &cost, false)
         && (!g.cast_checks() || crate::engine::cast::castable(g, p, c, "hand"))
 }
 
@@ -1292,8 +1292,8 @@ fn amulet_competes(g: &Game, p: PlayerId, at_eot: bool) -> bool {
         if d.land || (at_eot && !(d.instant || d.tag(Tag::Flash))) {
             return false;
         }
-        let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-        crate::engine::mana::can_pay_spell(g, p, c, gn, &pips, d.tag(Tag::Convoke))
+        let cost = crate::engine::mana::cost_of(g, p, c);
+        crate::engine::mana::can_pay_spell(g, p, c, &cost, d.tag(Tag::Convoke))
             && (!g.cast_checks() || crate::engine::cast::castable(g, p, c, "hand"))
             && crate::ai::brain::card_utility(g, p, &s, c).is_some()
     })

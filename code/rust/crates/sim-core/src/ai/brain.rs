@@ -18,6 +18,7 @@ use crate::cards::Types;
 use crate::engine::altcost;
 use crate::engine::cast::{additional_cost, cast_card, castable, mv_for_x_mana, pact_affordable};
 use crate::engine::combat::double_strike;
+use crate::engine::cost::Cost;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{
     can_pay, can_pay_spell, cost_of, cost_of_x, mana_units, pay_spell, phyrexian_life, seq_cost, total_mana,
@@ -217,8 +218,8 @@ fn instant_removal(g: &Game, c: CardId) -> bool {
 
 /// p can pay what casting c costs now (`cost_of`: taxes such as Thorn of Amethyst included), not only its printed cost
 fn can_pay_now(g: &Game, p: PlayerId, c: CardId) -> bool {
-    let (cg, cp) = cost_of(g, p, c);
-    can_pay_spell(g, p, c, cg, &cp, false)
+    let cost = cost_of(g, p, c);
+    can_pay_spell(g, p, c, &cost, false)
 }
 
 /// --- engine-followups: an opponent of p with half or more of a catalogued combo's pieces on the table (public
@@ -506,8 +507,11 @@ pub fn extra_mana_play(
         .collect();
     cands.extend(pl.cmds_in_zone().map(|x| (x, "cmd")));
     for (x, zone) in cands {
-        let (xg, xp) = cost_of(g, p, x);
-        if plan_pay(g, u, xg, &xp).is_some() || plan_pay(g, after, xg, &xp).is_none() || !castable(g, p, x, zone) {
+        let xg_cost = cost_of(g, p, x);
+        if plan_pay(g, u, xg_cost.generic(), xg_cost.pips()).is_some()
+            || plan_pay(g, after, xg_cost.generic(), xg_cost.pips()).is_none()
+            || !castable(g, p, x, zone)
+        {
             continue; // payable without the extra mana, or not even with it
         }
         let d = g.db.get(x);
@@ -646,7 +650,7 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         }
     }
     let fblife = d.tags.int(Tag::Fblife);
-    let (cg, mut cp) = if zone == "gy" {
+    let mut cost = if zone == "gy" {
         if let Some(l) = fblife
             && g.player(p).life <= l + 5
         {
@@ -718,15 +722,15 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         if x == 0 && plain_x && dies_at_0 && !crate::engine::mana::x_free(g, p, c) {
             return Ok(false);
         }
-        let (gx, px) = cost_of_x(g, p, c, per as i32 * x);
+        let gx_cost = cost_of_x(g, p, c, per as i32 * x);
         let x_mana = (per as i32 * x).max(0) as u32;
-        if !can_pay_for(g, p, c, gx, &px, cv)
-            || crate::engine::cast::ai_wastes_cast_for(g, p, c, gx, &px, x_mana)
-            || !pay_spell(g, p, c, gx, &px, cv)?
+        if !can_pay_for(g, p, c, &gx_cost, cv)
+            || crate::engine::cast::ai_wastes_cast_for(g, p, c, gx_cost.generic(), gx_cost.pips(), x_mana)
+            || !pay_spell(g, p, c, &gx_cost, cv)?.ok()
         {
             return Ok(false);
         }
-        cp = px;
+        cost = gx_cost;
         ctx.x = x;
         if hook_x.is_none() {
             // the X mana paid: `x` itself for a `Tokx` card, X of each {X} symbol for a permanent
@@ -739,9 +743,15 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         // --- t6-xtutor: the planner pays X = its target's mana value (set only around its cast), not all the spare mana;
         // the X is paid with the cost
         let plan_x = g.player(p).plan_x.filter(|_| d.tag(Tag::Xtutor)).unwrap_or(0);
-        let ok = can_pay_for(g, p, c, cg + plan_x, &cp, cv);
-        let paid = if ok { pay_spell(g, p, c, cg + plan_x, &cp, cv) } else { Ok(false) };
-        if !ok || !paid? {
+        cost = cost.plus(plan_x, "");
+        if zone != "gy"
+            && !crate::human::is_human(g, p)
+            && let Some((whole, mode)) = crate::cardcode::cast_option(g, p, c, &cost)
+        {
+            cost = whole;
+            ctx.mode = mode.or(ctx.mode);
+        }
+        if !can_pay_for(g, p, c, &cost, cv) || !pay_spell(g, p, c, &cost, cv)?.checked() {
             return Ok(false);
         }
         if d.tag(Tag::Tokx) || d.tag(Tag::Xtutor) {
@@ -751,9 +761,9 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
                 None => {
                     let x = total_mana_spell(g, p, c, cv);
                     g.spent_keep = true; // X adds to what the cost took
-                    let paid = pay_spell(g, p, c, x, "", cv);
+                    let paid = pay_spell(g, p, c, &cost.still_due(x, ""), cv);
                     g.spent_keep = false;
-                    paid?;
+                    let x = if paid?.ok() { x } else { 0 };
                     x
                 }
             };
@@ -768,11 +778,12 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
             let x = f(g, p, c, spare).min(spare);
             if x > 0 {
                 g.spent_keep = true; // X adds to what the cost took
-                let paid = pay_spell(g, p, c, x * d.xcount, "", cv);
+                let paid = pay_spell(g, p, c, &cost.still_due(x * d.xcount, ""), cv);
                 g.spent_keep = false;
-                paid?;
+                ctx.x = if paid?.ok() { x as i32 } else { 0 };
+            } else {
+                ctx.x = x as i32;
             }
-            ctx.x = x as i32;
         }
     }
     let spent = crate::engine::cast::take_mana_record(g, p);
@@ -790,7 +801,7 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
     if zone != "gy" && !crate::impls::krrik::life_pips(g, p, c).is_empty() {
         // Phyrexian symbols paid with 2 life each (every zone priced by `cost_of`/`cost_of_x`: hand, command zone, and a
         // graveyard card cast through Yawgmoth's Will; a flashback pays its own printed cost above)
-        let life = phyrexian_life(g, p, c, &cp);
+        let life = phyrexian_life(g, p, c, cost.pips());
         if life > 0 {
             lose_life(g, p, life, Some(p), "life", None)?;
         }
@@ -832,15 +843,15 @@ fn rem_fodder(g: &Game, p: PlayerId) -> Vec<PermId> {
 }
 
 /// a removal spell castable for free (Fierce Guardianship-style with your commander out; Snuff Out for 4 life)
-/// what a removal spell costs: (generic, pips, life), from `cost_of` (taxes included). For a card with Phyrexian symbols
+/// what a removal spell costs: (cost, life), from `cost_of` (taxes included). For a card with Phyrexian symbols
 /// (Dismember) `cost_of` drops a {X/P} pip the mana can't pay, and the life is 2 per dropped pip.
-fn rem_cost(g: &Game, p: PlayerId, c: CardId) -> (u32, String, i32) {
-    let (gn, pips) = cost_of(g, p, c);
+fn rem_cost(g: &Game, p: PlayerId, c: CardId) -> (Cost, i32) {
+    let cost = cost_of(g, p, c);
     if g.db.get(c).phyrexian.is_empty() {
-        return (gn, pips, 0);
+        return (cost, 0);
     }
-    let life = phyrexian_life(g, p, c, &pips);
-    (gn, pips, life)
+    let life = phyrexian_life(g, p, c, cost.pips());
+    (cost, life)
 }
 
 fn free_removal(g: &Game, p: PlayerId, c: CardId) -> bool {
@@ -905,13 +916,13 @@ pub fn removal_options(g: &Game, p: PlayerId, s: &Situation) -> Vec<Opt> {
         }
         let fods = rem_fodder(g, p);
         let extra = if t.has(Tag::Sacor4) && fods.is_empty() { 4 } else { 0 };
-        let (rg, rp, _) = rem_cost(g, p, c);
+        let (cost, _) = rem_cost(g, p, c);
         // an alternative cost (Snapback, Pyrokinesis: cards exiled from hand) when the mana can't be paid
         let free = zone != "gyp" && free_removal(g, p, c);
-        let alt = !free && zone == "hand" && altcost::use_alt(g, p, c, None, rg + extra, &rp);
+        let alt = !free && zone == "hand" && altcost::use_alt(g, p, c, None, &cost.plus(extra, ""));
         // Wear // Tear: each way has its own cost, so what is payable depends on the target
         let split = &*d.name == split::WEAR_TEAR;
-        if !split && !free && !alt && !can_pay_spell(g, p, c, rg + extra, &rp, t.has(Tag::Convoke)) {
+        if !split && !free && !alt && !can_pay_spell(g, p, c, &cost.plus(extra, ""), t.has(Tag::Convoke)) {
             continue;
         }
         if t.has(Tag::Needart3)
@@ -927,7 +938,7 @@ pub fn removal_options(g: &Game, p: PlayerId, s: &Situation) -> Vec<Opt> {
         let (rk, tgt, mv4) = rem_spec(g, c);
         let mut tg = legal_targets(g, p, rk, tgt, mv4, Some(c));
         if split {
-            let pays = |g: &Game, gn: u32, pips: &str| can_pay_spell(g, p, c, gn, pips, false);
+            let pays = |g: &Game, way: &Cost| can_pay_spell(g, p, c, way, false);
             tg.retain(|&m| split::ai_way(g, p, c, m, &pays).is_some());
         }
         if !main && s.combo_near && crate::impls::t6_plans::is_t6(g, p) {
@@ -980,7 +991,7 @@ pub fn removal_options(g: &Game, p: PlayerId, s: &Situation) -> Vec<Opt> {
         });
         if let Some(k) = t.int(Tag::Kick)
             && rk.starts_with("dmg")
-            && can_pay_spell(g, p, c, rg + k as u32, &rp, false)
+            && can_pay_spell(g, p, c, &cost.plus(k as u32, ""), false)
         {
             let kd = format!("dmg{}", rk[3..].parse::<i32>().unwrap_or(0) + 2); // Burst Lightning kicked: 4 damage
             let tg4 = legal_targets(g, p, &kd, tgt, mv4, Some(c));
@@ -1044,9 +1055,9 @@ pub fn attack_response(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId]) -
     let mut best: Option<(f64, CardId, PermId)> = None;
     for &c in &rem {
         let x = g.db.get(c);
-        let (xg, xp, _) = rem_cost(g, d, c);
-        let alt = altcost::use_alt(g, d, c, None, xg, &xp);
-        if !alt && !can_pay_spell(g, d, c, xg, &xp, x.tag(Tag::Convoke)) {
+        let (cost, _) = rem_cost(g, d, c);
+        let alt = altcost::use_alt(g, d, c, None, &cost);
+        if !alt && !can_pay_spell(g, d, c, &cost, x.tag(Tag::Convoke)) {
             continue;
         }
         if x.tag(Tag::Needsac) || x.tag(Tag::Pactpay) {
@@ -1110,8 +1121,8 @@ pub fn max_x_upto(g: &Game, p: PlayerId, c: CardId, per: u32, cv: bool, cap: i32
     let margin = if crate::human::is_human(g, p) { 0 } else { 64 };
     let top = (total * per as i64 + margin).min((i32::MAX / per) as i64) as i32;
     let payable = |x: i32| {
-        let (gn, pips) = cost_of_x(g, p, c, per * x);
-        can_pay_spell(g, p, c, gn, &pips, cv)
+        let cost = cost_of_x(g, p, c, per * x);
+        can_pay_spell(g, p, c, &cost, cv)
     };
     let (mut lo, mut hi) = (0, top.min(cap.max(0))); // lo is payable or 0; the answer is in lo..=hi
     while lo < hi {
@@ -1137,22 +1148,22 @@ fn x_total(x: i32, per: u32) -> Option<i32> {
 /// can p pay `cost_of_x` of the spell at X = x (`per` as in `max_x`); false for an X too large to price
 pub fn can_pay_x(g: &Game, p: PlayerId, c: CardId, x: i32, per: u32, cv: bool) -> bool {
     let Some(xt) = x_total(x, per) else { return false };
-    let (gn, pips) = cost_of_x(g, p, c, xt);
-    can_pay_spell(g, p, c, gn, &pips, cv)
+    let cost = cost_of_x(g, p, c, xt);
+    can_pay_spell(g, p, c, &cost, cv)
 }
 
 /// pay `cost_of_x` of the spell at X = x (`per` as in `max_x`) in one payment, and charge the life its unpaid Phyrexian and
 /// K'rrik pips cost (2 each, as `do_cast_with` does). False, nothing paid, if the mana can't (or X is too large to price)
 pub fn pay_x(g: &mut Game, p: PlayerId, c: CardId, x: i32, per: u32, cv: bool) -> Res<bool> {
     let Some(xt) = x_total(x, per) else { return Ok(false) };
-    let (gn, pips) = cost_of_x(g, p, c, xt);
-    if !can_pay_spell(g, p, c, gn, &pips, cv)
-        || crate::engine::cast::ai_wastes_cast_for(g, p, c, gn, &pips, xt.max(0) as u32)
-        || !pay_spell(g, p, c, gn, &pips, cv)?
+    let cost = cost_of_x(g, p, c, xt);
+    if !can_pay_spell(g, p, c, &cost, cv)
+        || crate::engine::cast::ai_wastes_cast_for(g, p, c, cost.generic(), cost.pips(), xt.max(0) as u32)
+        || !pay_spell(g, p, c, &cost, cv)?.ok()
     {
         return Ok(false);
     }
-    let life = phyrexian_life(g, p, c, &pips);
+    let life = phyrexian_life(g, p, c, cost.pips());
     if life > 0 {
         lose_life(g, p, life, Some(p), "life", None)?;
     }
@@ -1160,15 +1171,11 @@ pub fn pay_x(g: &mut Game, p: PlayerId, c: CardId, x: i32, per: u32, cv: bool) -
 }
 
 /// can_pay with spell c being paid for (Karn's mana is not for nonartifact spells: `Game::pay_for`)
-fn can_pay_for(g: &mut Game, p: PlayerId, c: CardId, gn: u32, pips: &str, cv: bool) -> bool {
+fn can_pay_for(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost, cv: bool) -> bool {
     let prev = g.pay_for.replace(c);
-    let ok = can_pay_spell(g, p, c, gn, pips, cv);
+    let ok = can_pay_spell(g, p, c, cost, cv);
     g.pay_for = prev;
     ok
-}
-
-fn pay_for(g: &mut Game, p: PlayerId, c: CardId, gn: u32, pips: &str, cv: bool) -> Res<bool> {
-    pay_spell(g, p, c, gn, pips, cv)
 }
 
 /// brain.cast_removal: p casts removal spell c at one of tg (sampled by value), kicked for `kick` more
@@ -1181,7 +1188,7 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
     let Some(zone) = source_zone(g, p, c) else { return Ok(false) };
     let free = zone != "gyp" && free_removal(g, p, c);
     extra += kick;
-    let (mut rg, mut rp, rlife) = rem_cost(g, p, c);
+    let (mut cost, rlife) = rem_cost(g, p, c);
     // --- gycast: from the graveyard under a permission: the way's extra cost is planned now and paid after the mana
     let gp = if zone == "gyp" { crate::engine::gycast::gyp(g, p, c) } else { None };
     if zone == "gyp" && gp.is_none() {
@@ -1199,9 +1206,9 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
         None => vec![],
     };
     let cz = cast_zone_of(g, p, c, zone);
-    let alt = !free && kick == 0 && zone == "hand" && altcost::use_alt(g, p, c, None, rg + extra, &rp);
+    let alt = !free && kick == 0 && zone == "hand" && altcost::use_alt(g, p, c, None, &cost.plus(extra, ""));
     let split = &*d.name == split::WEAR_TEAR;
-    if !split && !free && !alt && !can_pay_for(g, p, c, rg + extra, &rp, cv) {
+    if !split && !free && !alt && !can_pay_for(g, p, c, &cost.plus(extra, ""), cv) {
         return Ok(false);
     }
     if g.cast_checks() && !castable(g, p, c, cz) {
@@ -1211,9 +1218,7 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
         .iter()
         .copied()
         .filter(|&m| g.perm(m).on_bf && !untargetable(g, m))
-        .filter(|&m| {
-            !split || split::ai_way(g, p, c, m, &|g, gn, pips| can_pay_spell(g, p, c, gn, pips, false)).is_some()
-        })
+        .filter(|&m| !split || split::ai_way(g, p, c, m, &|g, way| can_pay_spell(g, p, c, way, false)).is_some())
         .map(|m| (super::values::pval_for(g, p, m) / 1.5, m))
         .collect();
     if live.is_empty() {
@@ -1222,18 +1227,18 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
     let t = temp(g, p);
     let target = sample(&mut g.rng, &live, t).unwrap();
     if &*d.name == "Bloodchief's Thirst" && g.perm(target).cd.is_some_and(|x| g.db.get(x).cmc > 2) {
-        (rg, rp) = crate::engine::mana::cost_of_with(g, p, c, 2, "BB");
-        if !can_pay_for(g, p, c, rg + extra, &rp, cv) {
+        cost = crate::engine::mana::cost_of_with(g, p, c, 2, "BB");
+        if !can_pay_for(g, p, c, &cost.plus(extra, ""), cv) {
             return Ok(false);
         }
     }
     // which half, or both fused: its cost, mana value and second target
     let mut halves = Ctx::default();
     if split {
-        let pays = |g: &Game, gn: u32, pips: &str| can_pay_spell(g, p, c, gn, pips, false);
-        let Some(cost) = split::ai_prepare(g, p, c, target, &mut halves, &pays) else { return Ok(false) };
+        let pays = |g: &Game, way: &Cost| can_pay_spell(g, p, c, way, false);
+        let Some(way) = split::ai_prepare(g, p, c, target, &mut halves, &pays) else { return Ok(false) };
         if !free {
-            (rg, rp) = cost;
+            cost = way;
         }
     }
     let mut fod = None;
@@ -1244,19 +1249,21 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
         fod = min_by(&fods, |x| sac_worth(g, x));
     }
     if alt {
-        if !altcost::pay_alt(g, p, c, None)? {
+        if !altcost::pay_alt(g, p, c, None)?.ok() {
             return Ok(false);
         }
     } else if free {
         // free: only the cost increases are paid
-        if !crate::engine::cast::pay_free(g, p, c)? {
+        if !crate::engine::cast::pay_free(g, p, c)?.ok() {
             return Ok(false);
         }
         if d.tag(Tag::Snuff) && !(d.tag(Tag::Freecmd) && commander_out(g, p)) {
             lose_life(g, p, 4, Some(p), "life", None)?;
         }
     } else {
-        pay_for(g, p, c, rg + extra, &rp, cv)?;
+        if !pay_spell(g, p, c, &cost.plus(extra, ""), cv)?.checked() {
+            return Ok(false);
+        }
         if rlife > 0 {
             lose_life(g, p, rlife, Some(p), "life", None)?; // {B/P} paid with 2 life (Dismember)
         }
@@ -1299,9 +1306,9 @@ pub fn wipe_options(g: &Game, p: PlayerId, s: &Situation, eot: bool) -> Vec<Opt>
         if zone == "gyp" && overload_barred(g, p, c, kind) {
             continue; // flashback and overload are both alternative costs: a marked card is not overloaded (CR 118.9a)
         }
-        let (cg, cp) = decks::wipe_cost(g, p, c);
-        let alt = zone == "hand" && altcost::use_alt(g, p, c, None, cg, &cp); // Sunscour: two white cards instead of {5}{W}{W}
-        if (!alt && !can_pay_spell(g, p, c, cg, &cp, false))
+        let cost = decks::wipe_cost(g, p, c);
+        let alt = zone == "hand" && altcost::use_alt(g, p, c, None, &cost); // Sunscour: two white cards instead of {5}{W}{W}
+        if (!alt && !can_pay_spell(g, p, c, &cost, false))
             || (g.cast_checks() && !castable(g, p, c, cast_zone_of(g, p, c, zone)))
         {
             continue;
@@ -1350,7 +1357,7 @@ fn overload_barred(g: &Game, p: PlayerId, c: CardId, kind: &str) -> bool {
 
 /// the executor of a wipe option
 pub fn cast_wipe(g: &mut Game, p: PlayerId, c: CardId, victim: Option<PlayerId>) -> Res<bool> {
-    let (cg, cp) = decks::wipe_cost(g, p, c);
+    let cost = decks::wipe_cost(g, p, c);
     let Some(zone) = source_zone(g, p, c) else { return Ok(false) };
     if zone == "gyp" && g.db.get(c).tags.str(Tag::Wipe).is_some_and(|k| overload_barred(g, p, c, k)) {
         return Ok(false);
@@ -1372,19 +1379,19 @@ pub fn cast_wipe(g: &mut Game, p: PlayerId, c: CardId, victim: Option<PlayerId>)
         None => vec![],
     };
     let cz = cast_zone_of(g, p, c, zone);
-    let alt = zone == "hand" && altcost::use_alt(g, p, c, None, cg, &cp);
-    if !alt && !can_pay_for(g, p, c, cg, &cp, false) {
+    let alt = zone == "hand" && altcost::use_alt(g, p, c, None, &cost);
+    if !alt && !can_pay_for(g, p, c, &cost, false) {
         return Ok(false);
     }
     if g.cast_checks() && !castable(g, p, c, cz) {
         return Ok(false);
     }
     if alt {
-        if !altcost::pay_alt(g, p, c, None)? {
+        if !altcost::pay_alt(g, p, c, None)?.ok() {
             return Ok(false);
         }
-    } else {
-        pay_for(g, p, c, cg, &cp, false)?;
+    } else if !pay_spell(g, p, c, &cost, false)?.checked() {
+        return Ok(false);
     }
     let spent = crate::engine::cast::take_mana_record(g, p);
     if zone == "lib" {
@@ -1421,8 +1428,8 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
         if !g.db.get(c).tag(Tag::Flute) {
             continue;
         }
-        let (cg, cp) = cost_of(g, p, c);
-        if !can_pay_spell(g, p, c, cg, &cp, false) {
+        let cost = cost_of(g, p, c);
+        if !can_pay_spell(g, p, c, &cost, false) {
             continue;
         }
         if let Some((name, score)) = decks::flute_pick(g, p)
@@ -1443,8 +1450,8 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
             continue;
         }
         // the printed cost, or the card's mana cost when Snapcaster Mage made that cheaper; every tax and reduction in it
-        let Some((cg, cp)) = crate::engine::gycast::flashback_price(g, p, c) else { continue };
-        if !can_pay_spell(g, p, c, cg, &cp, false) {
+        let Some(cost) = crate::engine::gycast::flashback_price(g, p, c) else { continue };
+        if !can_pay_spell(g, p, c, &cost, false) {
             continue;
         }
         let mut u = card_utility(g, p, s, c);
@@ -1493,8 +1500,8 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
         let kick = match d.tags.int(Tag::Kick) {
             Some(k)
                 if {
-                    let (cg, cp) = cost_of(g, p, c);
-                    can_pay_spell(g, p, c, cg + k as u32, &cp, false)
+                    let cost = cost_of(g, p, c);
+                    can_pay_spell(g, p, c, &cost.plus(k as u32, ""), false)
                 } =>
             {
                 k as u32
@@ -1639,8 +1646,8 @@ fn gyp_generic(g: &mut Game, p: PlayerId, s: &Situation, c: CardId) -> Res<Optio
         return Ok(None);
     }
     let Some(u) = card_utility(g, p, s, c) else { return Ok(None) };
-    let (cg, cp) = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, cg, &cp, false) {
+    let cost = cost_of(g, p, c);
+    if !can_pay_spell(g, p, c, &cost, false) {
         return Ok(None);
     }
     Ok(Some(Opt {
@@ -1723,9 +1730,9 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
             continue; // Grim Servant at 3 life or less: its own "you lose 3 life" would end the game for its caster
         }
         let Some(mut u) = card_utility(g, p, &s, c) else { continue };
-        let (cg, cp) = cost_of(g, p, c);
+        let cost = cost_of(g, p, c);
         g.pay_for = Some(c);
-        let ok = can_pay_spell(g, p, c, cg, &cp, d.tag(Tag::Convoke));
+        let ok = can_pay_spell(g, p, c, &cost, d.tag(Tag::Convoke));
         g.pay_for = None;
         if !ok {
             continue;
@@ -1751,7 +1758,7 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
             u -= pen;
         }
         if let Some((rg, rp)) = &rsv
-            && !can_pay(g, p, cg + rg, &format!("{cp}{rp}"), false)
+            && !can_pay(g, p, cost.generic() + rg, &format!("{}{rp}", cost.pips()), false)
         {
             u -= 6.0; // outside decks: mana kept for combat (ninjutsu)
         }
@@ -1778,8 +1785,8 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
                 continue;
             }
             let Some(u) = card_utility(g, p, &s, c) else { continue };
-            let (cg, cp) = cost_of(g, p, c);
-            if !can_pay_spell(g, p, c, cg, &cp, false) {
+            let cost = cost_of(g, p, c);
+            if !can_pay_spell(g, p, c, &cost, false) {
                 continue;
             }
             opts.push(Opt {
@@ -1903,9 +1910,9 @@ fn stop_diag(g: &mut Game, p: PlayerId, opts: &[Opt], post: bool) {
         if d.land {
             continue;
         }
-        let (cg, cp) = cost_of(g, p, c);
+        let cost = cost_of(g, p, c);
         g.pay_for = Some(c);
-        let ok = can_pay_spell(g, p, c, cg, &cp, d.tag(Tag::Convoke));
+        let ok = can_pay_spell(g, p, c, &cost, d.tag(Tag::Convoke));
         g.pay_for = None;
         if !ok {
             continue;
@@ -2254,8 +2261,8 @@ pub fn end_of_turn_window(g: &mut Game, p: PlayerId) -> Res {
                 continue;
             }
             let cv = t.has(Tag::Convoke);
-            let (cg, cp) = cost_of(g, p, c);
-            if !can_pay_spell(g, p, c, cg, &cp, cv) || (g.cast_checks() && !castable(g, p, c, "hand")) {
+            let cost = cost_of(g, p, c);
+            if !can_pay_spell(g, p, c, &cost, cv) || (g.cast_checks() && !castable(g, p, c, "hand")) {
                 continue;
             }
             const EOT: [Tag; 8] =
@@ -2344,14 +2351,14 @@ fn confluence_draw(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let d = g.db.get(c);
     let n = d.tags.int_or_0(Tag::Eotdraw);
-    let (gn, pips) = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, &cost, false) {
         return Ok(false);
     }
-    let pl = g.player_mut(p);
-    let i = pl.hand.iter().position(|&x| x == c).unwrap();
-    pl.hand.remove(i);
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_spell(g, p, c, &cost, false)?.checked() {
+        return Ok(false);
+    }
+    decks::remove_from_hand(g, p, c);
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
@@ -2384,8 +2391,8 @@ fn gandalf_wipe_response(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId])
         if !x.sorcery {
             continue; // instants already have their own paths
         }
-        let (cg, cp) = decks::wipe_cost(g, d, c);
-        if !can_pay_spell(g, d, c, cg, &cp, false) {
+        let cost = decks::wipe_cost(g, d, c);
+        if !can_pay_spell(g, d, c, &cost, false) {
             continue;
         }
         let (ol, ml, victim) = decks::wipe_eval(g, d, kind);

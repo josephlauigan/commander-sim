@@ -20,6 +20,7 @@
 use super::abilities::{PermAbility, Why, ability};
 use super::{cards, choices, mana};
 use crate::engine::cast::{cast_allowed, cast_card};
+use crate::engine::cost::Cost;
 use crate::engine::values::{colors_of, hand_proper, protected_from};
 use crate::engine::zones::discard_cards;
 use crate::flow::Res;
@@ -162,7 +163,8 @@ pub fn mox_land(g: &Game, p: PlayerId, lands: &[CardId]) -> Res<Option<CardId>> 
 /// target of a spell that has one (Ichor Slick: a creature; Dark Withering: a nonblack creature), and pays from the pool
 /// and the untapped sources. True if it was cast; false (the card goes to the graveyard) when it cannot be, or the person
 /// says no or cancels the target.
-pub fn madness_cast(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Res<bool> {
+pub fn madness_cast(g: &mut Game, p: PlayerId, c: CardId, price: &Cost) -> Res<bool> {
+    let (generic, pips) = (price.generic(), price.pips());
     let name = g.db.get(c).name.to_string();
     let cost = mana::cost_text(generic, pips);
     if !cast_allowed(g, p, c, "madness") {
@@ -208,7 +210,7 @@ pub fn madness_cast(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &s
     } else {
         None
     };
-    if !mana::tap_to_pay(g, p, generic, pips)? || mana::pay_card_from_pool(g, p, c, generic, pips).is_some() {
+    if !mana::tap_to_pay(g, p, generic, pips)? || mana::pay_card_from_pool(g, p, c, price).is_some() {
         crate::glog!(g, "    {} can't pay {cost} for the madness of {name}", g.player(p).name);
         return Ok(false);
     }

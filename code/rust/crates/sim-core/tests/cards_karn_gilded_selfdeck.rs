@@ -12,6 +12,7 @@ use sim_core::ids::CardId;
 use sim_core::impls::karn_gilded::{DECKING, WIN, reenter_bonus};
 use sim_core::impls::karn_gilded_selfdeck::LINE;
 use sim_core::state::{Step, TurnStamp};
+use sim_core::testkit::parts;
 use std::sync::{Arc, Mutex};
 
 const MANIAC: &str = "Laboratory Maniac";
@@ -677,8 +678,8 @@ fn p1_counters(g: &mut Game, when: &'static str) {
 /// pay for and cast `name` from P0's hand the plain way (a flashback grant, a tutor cast: nothing of the line)
 fn plain_cast(g: &mut Game, name: &str) {
     let c = card(g, name);
-    let (gn, pips) = sim_core::engine::mana::cost_of(g, P0, c);
-    assert!(sim_core::engine::mana::pay_spell(g, P0, c, gn, &pips, false).unwrap());
+    let (gn, pips) = parts::cost_of(g, P0, c);
+    assert!(parts::pay_spell(g, P0, c, gn, &pips, false).unwrap());
     let resolved = sim_core::engine::cast::cast_card(g, P0, c, "hand", sim_core::state::Ctx::default()).unwrap();
     assert!(resolved, "the plain cast resolved: {:?}", g.log);
 }
