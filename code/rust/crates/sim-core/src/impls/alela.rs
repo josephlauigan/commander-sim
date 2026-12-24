@@ -1331,6 +1331,7 @@ fn daydream_target(g: &Game, p: PlayerId) -> Option<PermId> {
         .iter()
         .copied()
         .filter(|&m| g.is_creature(m) && !g.perm(m).token && !g.perm(m).phased && g.perm(m).cd.is_some())
+        .filter(|&m| g.perm(m).orig == p) // another player's creature would return to them
         .collect();
     max_by(&cs, |m| blink_value(g, p, m) + 0.1 * pval(g, m))
 }
@@ -1452,6 +1453,7 @@ fn venser_blink_target(g: &Game, p: PlayerId) -> Option<PermId> {
         .filter(|&m| {
             let x = g.perm(m);
             !x.token
+                && x.orig == p // another player's permanent would return to them
                 && !x.phased
                 && !x.is_cmd
                 && x.cd.is_some_and(|c| !g.db.get(c).tag(Tag::Tokpw) && &*g.db.get(c).name != "Venser, the Sojourner")

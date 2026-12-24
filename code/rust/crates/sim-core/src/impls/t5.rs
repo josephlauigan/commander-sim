@@ -3,7 +3,7 @@
 
 use super::common::{WalkerAb, best_opp_nonland, death_value};
 use super::partials::{at_once, eot_kw, first_max, first_min, on, remove_card};
-use super::t2::{blink, blink_value};
+use super::t2::{blink, blink_value, etb_again_value};
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{castable, discard_worst};
 use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
@@ -508,10 +508,10 @@ pub(crate) fn kiki(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> R
         .copied()
         .filter(|&m| g.is_creature(m) && g.perm(m).cd.is_some_and(|c| !g.db.get(c).tag(Tag::Leg)) && m != src)
         .collect();
-    let Some(t) = max_by(&cands, |m| blink_value(g, p, m) as f64 + epow(g, m) as f64 * 0.5) else {
+    let Some(t) = max_by(&cands, |m| etb_again_value(g, p, m) as f64 + epow(g, m) as f64 * 0.5) else {
         return Ok(vec![]);
     };
-    let u = 1.5 + 0.5 * blink_value(g, p, t) as f64 + 0.3 * epow(g, t) as f64;
+    let u = 1.5 + 0.5 * etb_again_value(g, p, t) as f64 + 0.3 * epow(g, t) as f64;
     Ok(vec![ability(u, format!("Kiki-Jiki copies {}", g.perm(t).name), src, kiki_go, t.0 as i64)])
 }
 

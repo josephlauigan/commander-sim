@@ -1382,6 +1382,7 @@ fn run(
                     .filter(|&m| {
                         let x = g.perm(m);
                         g.is_creature(m)
+                            && x.orig == p // another player's would return to them
                             && x.cd.is_some_and(|c| {
                                 // Karn, Gilded Guardian (his own draw, with the guards): his own value; his dsl is empty
                                 match crate::impls::karn_gilded::reenter_now(g, p, m) {

@@ -122,8 +122,8 @@ fn flag_is_now(g: &Game, p: PlayerId, key: &str) -> bool {
 pub fn reenter_value(g: &Game, p: PlayerId, m: PermId) -> f64 {
     let x = g.perm(m);
     let Some(cd) = x.cd else { return 0.0 };
-    if x.token {
-        return 0.0;
+    if x.token || x.orig != p {
+        return 0.0; // a token is gone for good; another player's permanent goes back to them
     }
     let mut v = if x.is_cmd { 0.0 } else { super::t2::blink_value(g, p, m) as f64 };
     if name_of(g, cd) == CLOUD && g.player(x.owner).library.iter().any(|&c| g.db.get(c).has_subtype("equipment")) {

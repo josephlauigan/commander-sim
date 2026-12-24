@@ -176,7 +176,6 @@ fn borrowed(g: &mut Game, name: &str) -> PermId {
 }
 
 #[test]
-#[ignore = "advc7: Teleportation Circle blinks a stolen rock back to its owner, open"]
 fn the_circle_does_not_give_back_a_stolen_mana_rock() {
     let mut g = game();
     let circle = perm(&mut g, P1, "Teleportation Circle");
@@ -188,7 +187,6 @@ fn the_circle_does_not_give_back_a_stolen_mana_rock() {
 }
 
 #[test]
-#[ignore = "advc7: a flicker blinks a stolen creature back to its owner, open"]
 fn a_flicker_does_not_give_back_a_stolen_creature() {
     for key in ["seph", "zirda", "brago-azorius-blink-control"] {
         let mut g = table(&["tymna_esior", key, "zirda"]);

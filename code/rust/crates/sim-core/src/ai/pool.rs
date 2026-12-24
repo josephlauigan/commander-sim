@@ -1264,7 +1264,10 @@ fn saves(g: &Game, how: How, kind: &str, m: Option<PermId>, spell: Option<CardId
         How::Interlude if !targeted => !matches!(kind, "vandal" | "evac"),
         _ if !targeted => false,
         How::AllTargeted => true,
-        How::Blink | How::Interlude => m.is_some_and(|m| g.is_creature(m) && !g.perm(m).token),
+        // (exiled and returned, a permanent taken from another player goes back to them: nothing is saved)
+        How::Blink | How::Interlude => {
+            m.is_some_and(|m| g.is_creature(m) && !g.perm(m).token && g.perm(m).orig == g.perm(m).owner)
+        }
         How::Color => spell.is_some_and(|s| g.db.get(s).pips.chars().any(|ch| "WUBRG".contains(ch))),
         How::Hexproof | How::PhaseOne => m.is_some_and(|m| g.is_creature(m)),
         How::Bounce => kind != "bounce" && m.is_some_and(|m| g.is_creature(m) && !g.perm(m).token && !g.perm(m).is_cmd),

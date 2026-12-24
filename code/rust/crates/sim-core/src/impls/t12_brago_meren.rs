@@ -68,7 +68,7 @@ use crate::hooks::{Action, Call, Event, Opt, Registry, Src, TrigAct, Trigger};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::combos::{Combo, Ready};
 use crate::impls::common::{AURA, AuraSpec, aura};
-use crate::impls::t2::{blink, blink_value};
+use crate::impls::t2::{blink, blink_value, etb_again_value};
 use crate::state::{Ctx, DataKey, Game, StackItem, StackKind, Step, Val};
 use crate::sym::Sym;
 
@@ -731,7 +731,7 @@ pub fn resonator_wants(g: &Game, q: PlayerId, it: &StackItem) -> bool {
         return false;
     }
     let from = it.ctx.source.filter(|&m| g.perm(m).owner == q && !is_named(g, m, RESONATOR));
-    let bv = from.map_or(0.0, |m| blink_value(g, q, m) as f64);
+    let bv = from.map_or(0.0, |m| etb_again_value(g, q, m) as f64);
     it.imp.max(bv) >= 4.0
 }
 

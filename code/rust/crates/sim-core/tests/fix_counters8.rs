@@ -5,6 +5,7 @@ use play_common::*;
 use std::sync::{Arc, Mutex};
 use sim_core::engine::cast::{self, CastOutcome};
 use sim_core::engine::stack;
+use sim_core::engine::zones::{self, Enter};
 use sim_core::hooks::Action;
 use sim_core::state::{CastLock, Ctx, DataKey, LockEnd, LockKind, Step, Val};
 
@@ -230,4 +231,23 @@ fn khalni_heart_is_sacrificed_before_the_responses() {
     perform(&mut g, P1, &a);
     let seen = seen.lock().unwrap();
     assert!(!seen.is_empty() && seen.iter().all(|&there| !there), "{seen:?}");
+}
+
+// ------------------------------------------------------------------ a blink gives a borrowed permanent back
+
+/// every valuation of exiling and returning a permanent finds nothing in one another player owns
+#[test]
+fn no_blink_valuation_wants_a_stolen_permanent() {
+    use sim_core::impls::{bulk_white, mine, t2};
+    let mut g = game();
+    let c = take(&mut g, P0, "Wall of Omens");
+    zones::enter(&mut g, P1, c, Enter { orig: Some(P0), sick: false, ..Default::default() }).unwrap();
+    let stolen = perms_named(&g, P1, "Wall of Omens")[0];
+    let own = perm(&mut g, P1, "Wall of Omens");
+    let worth = |m| {
+        (t2::blink_value(&g, P1, m), mine::blink_worth(&g, P1, m), bulk_white::reenter_value(&g, P1, m))
+    };
+    assert_eq!(worth(stolen), (0, 0.0, 0.0));
+    let (a, b, c) = worth(own);
+    assert!(a > 0 && b > 0.0 && c > 0.0);
 }

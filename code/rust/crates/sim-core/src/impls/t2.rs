@@ -285,8 +285,17 @@ fn blink_inner(g: &mut Game, _p: PlayerId, m: PermId) -> Res<PermId> {
     Ok(n)
 }
 
-/// t2.blink_value: how much re-entering is worth for p's permanent m
+/// t2.blink_value: how much exiling and returning is worth for p's permanent m. A permanent owned by another player
+/// is worth nothing: it returns under its owner's control
 pub fn blink_value(g: &Game, p: PlayerId, m: PermId) -> i32 {
+    if g.perm(m).orig != p {
+        return 0;
+    }
+    etb_again_value(g, p, m)
+}
+
+/// what m entering again is worth (a copy of it enters; a copy of its enters trigger)
+pub(crate) fn etb_again_value(g: &Game, p: PlayerId, m: PermId) -> i32 {
     if let Some(v) = crate::impls::karn_gilded::reenter_now(g, p, m) {
         return v.round() as i32; // Karn, Gilded Guardian: his draw, with the decking and hand-size guards
     }
@@ -371,6 +380,7 @@ pub fn end_step_flicker(g: &mut Game, src: PermId, p: PlayerId, other: bool, roc
             .filter(|&m| {
                 let x = g.perm(m);
                 !x.token
+                    && x.orig == p
                     && x.tapped
                     && x.cd.is_some_and(|c| {
                         let d = g.db.get(c);
