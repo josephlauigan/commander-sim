@@ -440,11 +440,13 @@ fn hullbreaker_horror_loops_free_artifacts_with_urza() {
     hand(&mut g, P0, &["Mox Opal"]);
     assert!(!combos::ready(&g, P0, i), "no Urza, no Sol Ring");
     perm(&mut g, P0, "Urza, Lord High Artificer");
-    // (the deck's Ballista has X = 0 when Urza's {5} finds it, and the One Ring may be found after it: no sure finisher)
-    assert!(!combos::ready(&g, P0, i));
+    // (the deck's Ballista has X = 0 when Urza's {5} finds it, and the One Ring may be found after it: no sure finisher,
+    // so the line is the random loop of the {5}, offered at its odds)
+    let odds = |g: &Game| combos::all()[i].takes.unwrap()(g, P0).chance;
+    assert!(combos::ready(&g, P0, i) && odds(&g).is_some_and(|c| c > 0.0 && c < 1.0), "{:?}", odds(&g));
     let oracle = card(&g, "Thassa's Oracle");
     g.player_mut(P0).library.push(oracle);
-    assert!(combos::ready(&g, P0, i));
+    assert!(combos::ready(&g, P0, i) && odds(&g).is_none(), "certain with the Oracle");
 }
 
 #[test]

@@ -1546,3 +1546,24 @@ fn a_shield_put_up_in_any_window_of_a_line_keeps_its_owner_in() {
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
+
+/// D2: Talon Gates from the hand is the person's own ability (any time, any creature or none), not the AI's option
+#[test]
+fn a_person_puts_talon_gates_in_and_picks_what_phases_out() {
+    let mut g = seats(&["jin_gitaxias", KR]);
+    let c = hand(&mut g, P, &["Talon Gates of Madara"])[0];
+    let theirs = body(&mut g, Q, 1, 1); // too small for the AI's choice
+    for _ in 0..4 {
+        g.player_mut(P).pool.add('C', 1);
+    }
+    let h = ScriptHuman::from_fn(|r| match r.kind {
+        "priority" => Answer::Action(serde_json::json!({"do":"pass"})),
+        _ => Answer::Pick(0),
+    });
+    g.humans.add(P, Arc::new(h));
+    let done = sim_core::impls::t6_lands::gates_person(&mut g, P, c).unwrap();
+    settle(&mut g);
+    assert_eq!(done, None, "{:?}", g.log);
+    assert!(g.player(P).hand.is_empty() && g.player(P).lands.len() == 1 && g.perm(theirs).phased, "{:?}", g.log);
+    assert_eq!(g.player(P).pool.m.iter().sum::<u32>(), 0, "{{4}} paid from the pool");
+}

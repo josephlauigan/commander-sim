@@ -227,8 +227,6 @@ const TO_FIX: &[&str] = &[
     "molecule_man: Helm of Possession", // Unmodeled: the sacrifice/control activation has no person path, open for JD (not accepted).
     "molecule_man: Phyrexian Portal", // Unmodeled: the opponent's piles and search activation are absent; CM-portal (documents/engine-limits.md, accepted by JD 2026-12-12).
     "molecule_man: Kozilek, the Great Distortion", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): Partial: the discard-to-counter ability is unparsed, so a person is offered no activation; open for JD (not accepted).
-    "molecule_man: Sensei's Divining Top", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): no person activation in the driven state, as for the Karn Reforged copy below: the rearrange and the {T} draw are the AI's automatic path; open for JD (not accepted).
-    "molecule_man: Scroll Rack", // [deferred] found 2026-12-14 (JD put it in the Ulamog list): no person activation in the driven state: the hand-for-top swap is the AI's automatic upkeep path; ticket PA-rack (documents/engine-limits.md, open), now also on the Ulamog deck; open for JD (not accepted).
     "molecule_man: Ugin's Labyrinth", // [deferred] found 2026-12-20 (JD put it in the Molecule Man list; found 2026-12-11 in the Karn Reforged list): Partial: its imprint and {T}: return-the-exiled-card ability are unparsed (land utility ignored), so a person is offered no activation; open for JD (not accepted).
     "molecule_man: Hall of Echoes", // found 2026-12-20 (JD put it in the Molecule Man list; engine4-practice in the Karn Reforged list): no person activation in the driven state.
     "molecule_man: Mutavault", // found 2026-12-20 (JD put it in the Molecule Man list): lands::manland_options retains AI attack/just-played guards; no unrestricted person path.
@@ -244,7 +242,6 @@ const TO_FIX: &[&str] = &[
     "zirda: Fable of the Mirror-Breaker // Reflection of Kiki-Jiki", // found 2026-12-19 (JD put it in the Zirda list): the Reflection's {1}, {T} copy ability is not offered to a person in the driven state (no nonlegendary copy target); cause not investigated, open for JD (not accepted).
     "zirda: Purphoros, Bronze-Blooded", // found 2026-12-19 (JD put it in the Zirda list): Partial: the {2}{R} put-onto-the-battlefield ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
     "zirda: Zirda, the Dawnwaker", // found 2026-12-19 (JD put it in the Zirda list): Partial, body only: the {1}, {T} can't-block ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
-    "jin_gitaxias: Sensei's Divining Top", // topdeck only offers the AI-desired draw; rearranging is automatic at upkeep.
 ];
 
 /// listed by the probe but not a gap, each with why
@@ -257,12 +254,8 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "jin_gitaxias: Isochron Scepter",
         "the probe's Scepter has nothing imprinted, so there is nothing to copy; a person imprints and activates it in tests/fix_shared.rs",
     ),
-    // Not a clean false alarm: this probe cannot see hand-zone abilities, so the wrong-zone reason below is true, but it
-    // hides a real gap. A person's only path to the {4} hand ability is `gates_options` (impls/t6_lands.rs), which offers
-    // it only under the AI's own conditions (own turn, main phase, land drop already spent, an opposing creature worth
-    // >= 3), while Oracle allows it at any time, at instant speed. That is a gap in the TO_FIX sense above (cannot
-    // activate in practice mode, or only when the AI's own conditions say so); it is kept here only because this probe
-    // reports the card for the wrong-zone reason. Pending for JD, not accepted (review of 15d329d1, finding 1).
+    // (a person uses it from the hand, at instant speed: `gates_person` in impls/t6_lands.rs, offered by
+    // human::cards::hand_ways. This probe cannot see hand-zone abilities)
     (
         "jin_gitaxias: Talon Gates of Madara",
         "the {4} ability is used from the hand; this probe puts the land onto the battlefield, where only its mana abilities remain",

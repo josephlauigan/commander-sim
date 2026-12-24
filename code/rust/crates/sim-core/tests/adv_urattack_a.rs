@@ -314,8 +314,8 @@ fn slot_accounting_lists_and_classifies_the_new_rule_exactly_once() {
     let (g, _) = setup();
     let imp = g.registry.get(card(&g, UR)).unwrap();
     let filled = imp.slot_fill();
-    assert_eq!(filled.len(), 107);
-    assert_eq!(SLOT_CLASS.len(), 107);
+    assert_eq!(filled.len(), 108);
+    assert_eq!(SLOT_CLASS.len(), 108);
     assert_eq!(filled.map(|(n, _)| n), SLOT_CLASS.map(|(n, _)| n));
     assert_eq!(filled.iter().filter(|&&(n, yes)| n == "attack_counts" && yes).count(), 1);
     assert!(imp.slots_of(SlotClass::Rule).contains(&"attack_counts"));

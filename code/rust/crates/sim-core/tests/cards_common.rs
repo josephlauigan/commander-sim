@@ -181,8 +181,10 @@ fn spirit_link_gains_the_combat_damage() {
     let mut g = table(&[LP, TEYSA]);
     let host = perm(&mut g, P0, "Esper Sentinel");
     perm(&mut g, P0, "Spirit Link");
-    combat_damage(&mut g, P0, host, P1, 3);
-    assert_eq!(g.player(P0).life, 43);
+    // (a real attack: Spirit Link reads all the damage dealt, not the hook for damage to a player)
+    g.perm_mut(host).pow = 3;
+    sim_core::engine::combat::resolve_combat(&mut g, P0, &[host], P1, &[host]).unwrap();
+    assert_eq!((g.player(P0).life, g.player(P1).life), (43, 37));
 }
 
 #[test]
