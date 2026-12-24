@@ -250,7 +250,10 @@ fn audit(project: &Project, args: &mut Vec<String>) -> Result<(), String> {
                 println!("{card}: took away: {taken}");
                 if why.is_empty() {
                     if cards.iter().any(|c| &c.name == card) {
-                        println!("no reason left, so it is unread: read it, then `{}`", u::settle_command(card, "read"));
+                        println!(
+                            "no reason left, so it is unread: read it, then `{}`",
+                            u::settle_command(card, "read")
+                        );
                     } else {
                         println!(
                             "no reason left, so it is unread: it is in no deck, so it can't be read until a deck holds it"

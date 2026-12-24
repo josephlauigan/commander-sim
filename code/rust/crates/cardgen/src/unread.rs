@@ -990,11 +990,7 @@ fn held<'a>(why: &'a str, open: &BTreeSet<String>) -> Option<&'a str> {
 /// `s` as one word of a shell command line: in double quotes when nothing in it means something there, else in single
 /// quotes.
 fn quoted(s: &str) -> String {
-    if s.contains(['"', '$', '`', '\\', '!']) {
-        format!("'{}'", s.replace('\'', r"'\''"))
-    } else {
-        format!("\"{s}\"")
-    }
+    if s.contains(['"', '$', '`', '\\', '!']) { format!("'{}'", s.replace('\'', r"'\''")) } else { format!("\"{s}\"") }
 }
 
 /// The command that settles a card.

@@ -334,8 +334,11 @@ fn the_printed_commands_run_in_a_shell() {
         let read = sh(&format!("cardgen audit --unread --mark '{}' unread", name.replace('\'', r"'\''")));
         assert!(!read.status.success(), "{}", text(&read));
         let said = text(&read);
-        let commands: Vec<&str> =
-            said.lines().map(str::trim).filter(|l| l.starts_with("cardgen audit") && l.contains(" --repaired ")).collect();
+        let commands: Vec<&str> = said
+            .lines()
+            .map(str::trim)
+            .filter(|l| l.starts_with("cardgen audit") && l.contains(" --repaired "))
+            .collect();
         assert_eq!(commands.len(), why.len(), "{said}");
         let mut last = String::new();
         for c in commands {

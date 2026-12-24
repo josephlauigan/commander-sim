@@ -787,7 +787,9 @@ fn minus_two_offered(cards: usize) -> bool {
     g.perm_mut(s).loyalty = Some(5);
     let cd = g.perm(s).cd.unwrap();
     let options = g.registry.get(cd).unwrap().options.unwrap()(&mut g, s, P, Some(false)).unwrap();
-    options.iter().any(|o| o.label.contains("-2") || o.label.contains("−2") || o.label.to_lowercase().contains("return"))
+    options
+        .iter()
+        .any(|o| o.label.contains("-2") || o.label.contains("−2") || o.label.to_lowercase().contains("return"))
 }
 
 #[test]
@@ -856,7 +858,10 @@ fn mavren_fein_makes_no_token_on_entering() {
     let mut g = game();
     pool(&mut g, P, "WWWW");
     cast_person_as_is(&mut g, "Mavren Fein, Dusk Apostle");
-    assert!(g.player(P).perms.iter().any(|&m| g.perm(m).name.starts_with("Mavren")), "control: it is on the battlefield");
+    assert!(
+        g.player(P).perms.iter().any(|&m| g.perm(m).name.starts_with("Mavren")),
+        "control: it is on the battlefield"
+    );
     assert_eq!(g.player(P).perms.iter().filter(|&&m| g.perm(m).token).count(), 0, "a Vampire token without an attack");
 }
 
@@ -1065,6 +1070,6 @@ fn a_land_put_onto_the_battlefield_keeps_its_enters_tapped() {
     let c = hand(&mut g, P, &["Coiling Oracle"])[0];
     assert!(brain::do_cast(&mut g, P, c, None).unwrap(), "control: cast");
     stack::settle_stack(&mut g).unwrap();
-    let l = *g.player(P).lands.iter().find(|&&l| &*g.perm(l).name == "Arcane Sanctum").expect("control: it arrives");
+    let l = *g.player(P).lands.iter().find(|&&l| g.perm(l).name == "Arcane Sanctum").expect("control: it arrives");
     assert!(g.perm(l).tapped, "it enters tapped");
 }
